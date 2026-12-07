@@ -9,8 +9,9 @@ extends Node
 ## crossing_worn.png, each the 640×360 view. Then (art-sprite-polish D3, D4) a shark pass from the
 ## east: crossing_shark_tell.png while its fin circles beside the raft, crossing_shark_strike.png
 ## after it struck. After aboard_1 (art-mood-pass C35) a coconut and a plank drift past:
-## crossing_flotsam.png. Last (art-sprite-polish D2) the rider thrown in on the north side, just above the
-## deck's top edge: crossing_swimmer_north.png.
+## crossing_flotsam.png. Then (art-sprite-polish D2) the rider thrown in on the north side, just above
+## the deck's top edge: crossing_swimmer_north.png. Last (art-crossing-hazards) the rider back aboard,
+## a rock and debris coming down beside the raft and a leak open on its deck: crossing_hazards.png.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SETTINGS_PATH: String = "user://capture_crossing.cfg"
@@ -87,6 +88,16 @@ func _ready() -> void:
 	body.global_position = Vector2(crossing.deck_center().x - NORTH_WEST_PX, crossing.deck_rect().position.y - NORTH_PX)
 	await _frames(SETTLE_FRAMES)
 	_save("crossing_swimmer_north")
+	# art-crossing-hazards: a rock east of the raft and debris west of it, still coming down, and a
+	# leak the debris of an earlier beat opened on the deck's east half.
+	crossing.bring_aboard(1)
+	crossing.plan = CrossingPlan.create(PLAN_S, [
+		CrossingBeat.create(crossing.elapsed_s + 2.2, CrossingBeat.Kind.ROCK, 4),
+		CrossingBeat.create(crossing.elapsed_s + 2.0, CrossingBeat.Kind.DEBRIS, -4),
+	])
+	crossing.hole_vessel(CrossingBeat.create(crossing.elapsed_s, CrossingBeat.Kind.DEBRIS, 1))
+	await get_tree().create_timer(1.0).timeout
+	_save("crossing_hazards")
 	get_tree().quit()
 
 

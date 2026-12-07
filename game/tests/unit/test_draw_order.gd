@@ -244,6 +244,16 @@ func test_the_crossing_sea_and_deck_lie_under_its_riders() -> void:
 		assert_true(DrawOrder.drawn_after(crests, sea), "crests over the sea")
 		assert_true(DrawOrder.drawn_after(wake, crests), "the wake over the crests")
 		assert_true(DrawOrder.drawn_after(hazards, wake), "the hazards over the wake")
+		# art-crossing-hazards: the rocks and debris at -30, under the deck; the leak spurts at -19,
+		# over the deck and under the riders.
+		assert_eq(DrawOrder.absolute_z(hazards), -30)
+		assert_true(DrawOrder.drawn_after(deck, hazards), "the deck over the hazards")
+		var spurts := hazards.get_node_or_null(^"Spurts") as CanvasItem
+		assert_not_null(spurts, "the leak spurts' child")
+		if spurts != null:
+			assert_eq(DrawOrder.absolute_z(spurts), -19)
+			assert_true(DrawOrder.drawn_after(spurts, deck), "the spurts over the deck")
+			assert_true(DrawOrder.drawn_after(rider, spurts), "and under a rider aboard")
 	assert_true(DrawOrder.drawn_after(rider, deck), "a rider aboard over the deck")
 	crossing.throw_in(1)
 	assert_true(DrawOrder.drawn_after(rider, sea), "a rider in the water over the sea")

@@ -449,6 +449,207 @@ func test_a_solo_plank_piece_uses_the_plank_art() -> void:
 	assert_eq((look["texture"] as Texture2D).resource_path, "res://assets/art/sea/plank.png")
 
 
+# --- art-crossing-hazards (D1-D5): rocks, debris and leaks ------------------------------------
+
+const ROCK := CrossingBeat.Kind.ROCK
+const DEBRIS := CrossingBeat.Kind.DEBRIS
+const SPURT_Z: int = -19
+## The collars' foam: the wake's colours, never the fin's #ffffff.
+const COLLAR_COLOURS: PackedStringArray = ["#cbdbfc", "#9badb7"]
+## The jet: a black and #222034 crack, #cbdbfc water with a #639bff core.
+const JET_COLOURS: PackedStringArray = ["#000000", "#222034", "#cbdbfc", "#639bff"]
+const ROCK_ART: String = "res://assets/art/sea/rock.png"
+const DEBRIS_ART: String = "res://assets/art/sea/debris.png"
+const PLANK_ART: String = "res://assets/art/sea/plank.png"
+const SPURT_ART: String = "res://assets/art/fx/leak_spurt.png"
+
+
+# The smallest rect holding every opaque texel of `image`.
+func _opaque_bounds(image: Image) -> Rect2i:
+	var bounds := Rect2i()
+	var found: bool = false
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			if image.get_pixel(x, y).a8 > 0:
+				var cell := Rect2i(x, y, 1, 1)
+				bounds = bounds.merge(cell) if found else cell
+				found = true
+	return bounds
+
+
+# A solo raft crossing with a rock in lane 2 reaching the deck at 6 s and debris in lane -1 at 6.5 s,
+# run until both are on the sea: [crossing, rock, debris].
+func _hazard_crossing() -> Array:
+	_start_solo()
+	var rock := CrossingBeat.create(6.0, ROCK, 2)
+	var debris := CrossingBeat.create(6.5, DEBRIS, -1)
+	var beats: Array[RefCounted] = [rock, debris]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, beats)
+	CrossingRig.run(crossing, 2.0)
+	return [crossing, rock, debris]
+
+
+## art-crossing-hazards 1.1 (D1-D3), one player offline: a rock in lane 2 and debris in lane -1 are
+## drawn from their own art, never the flotsam plank, centred where the crossing places them, each
+## outlined body exactly its lane's width at the raft's pixel scale, with a collar centred on its
+## waterline (the body's bottom row) that reaches at most hazard_collar_px past it a side, in foam
+## colours that are not the fin's white.
+func test_a_solo_raft_crossings_rock_and_debris_are_drawn_from_their_art_at_lane_width() -> void:
+	var made := _hazard_crossing()
+	var crossing: Crossing = made[0]
+	var hazards := crossing.get_node(^"Hazards") as CrossingHazards
+	var art := ArtTuning.standard()
+	assert_eq(hazards.shown_beats().size(), 2, "the rock and the debris are on the sea")
+	var cases: Array = [[made[1], ROCK_ART, crossing.tuning.rock_width_tiles], [made[2], DEBRIS_ART, crossing.tuning.debris_width_tiles]]
+	for one: Array in cases:
+		var beat: CrossingBeat = one[0]
+		var kind: String = CrossingBeat.Kind.keys()[beat.kind]
+		var look: Dictionary = CrossingArt.hazard_look(crossing, beat)
+		assert_false(look.is_empty(), "%s: a look" % kind)
+		if look.is_empty():
+			continue
+		var texture := look["texture"] as Texture2D
+		assert_eq(texture.resource_path, one[1], "%s: drawn from its own art" % kind)
+		assert_ne(texture.resource_path, PLANK_ART, "%s: never the flotsam plank" % kind)
+		var image: Image = ArtChecks.read_png(texture.resource_path)
+		var body: Rect2i = _opaque_bounds(image)
+		assert_eq(body.size.x, roundi(float(one[2]) * Crossing.TILE_PX), "%s: its outlined body exactly its lane's width" % kind)
+		var at: Vector2 = look["at"]
+		var centre: Vector2 = at + texture.get_size() / 2.0
+		var place: Vector2 = crossing.beat_center(beat) - hazards.global_position
+		assert_lte(absf(centre.x - place.x), 0.5, "%s: centred on its lane, %s against %s" % [kind, centre, place])
+		assert_lte(absf(centre.y - place.y), 0.5, "%s: centred on its place down the sea" % kind)
+		var surf := look["surf"] as Texture2D
+		assert_not_null(surf, "%s: a collar" % kind)
+		if surf == null:
+			continue
+		var frame: Vector2 = look["surf_size"]
+		var surf_at: Vector2 = look["surf_at"]
+		var line_y: float = at.y + float(body.end.y - 1)
+		assert_eq(surf_at.y + floorf(frame.y / 2.0), line_y, "%s: the collar centred on its waterline" % kind)
+		var reach: float = (frame.x - float(body.size.x)) / 2.0
+		assert_between(reach, 0.0, float(art.hazard_collar_px), "%s: the collar reaches at most %d px past it a side" % [kind, art.hazard_collar_px])
+		assert_eq(surf_at.x, at.x + float(body.position.x) - reach, "%s: the collar centred under it" % kind)
+		assert_eq(_only(_colours_of(surf), COLLAR_COLOURS), PackedStringArray(), "%s: the collar in foam colours, never the fin's white" % kind)
+		var frames: int = roundi(surf.get_width() / frame.x)
+		assert_between(int(look["surf_frame"]), 0, frames - 1, "%s: a collar frame" % kind)
+
+
+## art-crossing-hazards 1.1 (D4), one player offline: an open leak is a jet from fx/leak_spurt.png,
+## in its crack and water colours, its bottom middle on the leak's place, over the deck and under the
+## rider aboard.
+func test_a_solo_raft_crossings_leak_is_a_jet_over_the_deck_and_under_the_rider() -> void:
+	_start_solo()
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0)
+	crossing.hole_vessel(CrossingBeat.create(1.0, DEBRIS, 1))
+	CrossingRig.run(crossing, 0.2)
+	await wait_process_frames(2)
+	assert_eq(crossing.leaks.list.size(), 1, "an open leak")
+	assert_eq(crossing.rider_state(1), Crossing.Rider.ABOARD, "the rider is aboard")
+	if crossing.leaks.list.is_empty():
+		return
+	var hazards := crossing.get_node(^"Hazards") as CrossingHazards
+	var leak: Dictionary = crossing.leaks.list[0]
+	var look: Dictionary = CrossingArt.spurt_look(crossing, 0)
+	assert_false(look.is_empty(), "a jet")
+	if look.is_empty():
+		return
+	var texture := look["texture"] as Texture2D
+	assert_eq(texture.resource_path, SPURT_ART)
+	assert_eq(_only(_colours_of(texture), JET_COLOURS), PackedStringArray(), "a dark crack and a jet of water")
+	var size: Vector2 = look["size"]
+	var foot: Vector2 = (look["at"] as Vector2) + Vector2(size.x / 2.0, size.y)
+	var spot: Vector2 = crossing.leak_position(leak) - hazards.global_position
+	assert_lte(foot.distance_to(spot), 1.0, "its bottom middle on the leak's place: %s against %s" % [foot, spot])
+	var spurts := hazards.get_node_or_null(^"Spurts") as CanvasItem
+	assert_not_null(spurts, "the spurts' own child")
+	if spurts == null:
+		return
+	assert_eq(DrawOrder.absolute_z(spurts), SPURT_Z)
+	assert_true(DrawOrder.drawn_after(spurts, _deck_of(crossing)), "over the deck")
+	assert_true(DrawOrder.drawn_after(crossing.body_of(1), spurts), "under the rider")
+
+
+## art-crossing-hazards 1.1 (D2, D4, D5), one player offline: the collars' and the jet's frames step
+## with the plan clock at hazard_fps, offset by the beat's index in the plan or the leak's place in
+## the crossing's list of leaks, so two leaks open at one time never pulse together.
+func test_hazard_frames_step_with_the_plan_clock_and_two_leaks_differ() -> void:
+	var art := ArtTuning.standard()
+	assert_gt(art.hazard_fps, 0.0)
+	var step: float = 1.0 / art.hazard_fps
+	for frames: int in [2, 3]:
+		assert_eq(CrossingArt.hazard_frame(0, frames, 0.0), 0, "%d frames: the first at 0 s" % frames)
+		assert_eq(CrossingArt.hazard_frame(0, frames, step * 1.5), 1, "%d frames: the next a frame later" % frames)
+		assert_eq(CrossingArt.hazard_frame(0, frames, step * (frames + 0.5)), 0, "%d frames: and round again" % frames)
+		assert_eq(CrossingArt.hazard_frame(1, frames, step * 0.5), 1, "%d frames: offset by the index" % frames)
+	var made := _hazard_crossing()
+	var crossing: Crossing = made[0]
+	var rock: CrossingBeat = made[1]
+	var seen: Dictionary[int, bool] = {}
+	for i: int in 6:
+		var look: Dictionary = CrossingArt.hazard_look(crossing, rock)
+		assert_eq(int(look["surf_frame"]), CrossingArt.hazard_frame(crossing.plan.index_of(rock), 3, crossing.elapsed_s), "the rock's collar frame is the plan clock's")
+		seen[int(look["surf_frame"])] = true
+		CrossingRig.run(crossing, 0.1)
+	assert_eq(seen.size(), 3, "the rock's collar steps through its 3 frames: %s" % [seen.keys()])
+	crossing.hole_vessel(CrossingBeat.create(1.0, DEBRIS, 1))
+	crossing.hole_vessel(CrossingBeat.create(1.0, DEBRIS, -1))
+	assert_eq(crossing.leaks.list.size(), 2, "two leaks open")
+	if crossing.leaks.list.size() < 2:
+		return
+	var first: Dictionary = CrossingArt.spurt_look(crossing, 0)
+	var second: Dictionary = CrossingArt.spurt_look(crossing, 1)
+	assert_eq(int(first["frame"]), CrossingArt.hazard_frame(0, 3, crossing.elapsed_s), "the jet's frame is the plan clock's")
+	assert_eq(int(second["frame"]), CrossingArt.hazard_frame(1, 3, crossing.elapsed_s), "offset by its place in the list")
+	assert_ne(first["frame"], second["frame"], "two leaks never pulse together")
+
+
+## art-crossing-hazards 1.1 (D1-D3): the rock's and the debris's outline rings reach 3:1 on the deep
+## and on the shallows, and every collar frame on the deep, the crossing's own ground.
+func test_rocks_debris_and_their_collars_stand_out_on_the_deep() -> void:
+	var tuning := ArtTuning.standard()
+	var both: Dictionary[StringName, Color] = {&"shallows": tuning.water_grounds[&"shallows"], &"deep": tuning.water_grounds[&"deep"]}
+	var deep: Dictionary[StringName, Color] = {&"deep": tuning.water_grounds[&"deep"]}
+	var failures: PackedStringArray = []
+	for path: String in [ROCK_ART, DEBRIS_ART]:
+		var image: Image = ArtChecks.read_png(path)
+		failures.append_array(ArtChecks.check_water_contrast(path, image, Rect2i(Vector2i.ZERO, image.get_size()), both, tuning.contrast_min))
+	for pair: Array in [["res://assets/art/sea/rock_surf.png", 3], ["res://assets/art/sea/debris_surf.png", 2]]:
+		var image: Image = ArtChecks.read_png(pair[0])
+		var width: int = image.get_width() / int(pair[1])
+		for index: int in int(pair[1]):
+			var frame := Rect2i(index * width, 0, width, image.get_height())
+			failures.append_array(ArtChecks.check_water_contrast("%s[%d]" % [pair[0], index], image, frame, deep, tuning.contrast_min))
+	assert_eq(failures, PackedStringArray())
+
+
+## art-crossing-hazards (spec "Crossing hazard frames and drawing only"), one player offline: a raft
+## crossing with rocks, debris and the leak it opens runs the same with its hazards drawn and with
+## its Hazards node gone.
+func test_a_solo_crossing_runs_the_same_with_and_without_its_hazards_drawn() -> void:
+	_start_solo()
+	var runs: Array[Dictionary] = []
+	for drawn: bool in [true, false]:
+		var beats: Array[RefCounted] = [CrossingBeat.create(1.5, DEBRIS, 1), CrossingBeat.create(2.5, ROCK, 0), CrossingBeat.create(3.0, ROCK, 5)]
+		var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 90.0, beats)
+		# Only the test's own steps advance the crossing, so the frames waited for the look to draw add
+		# no time to either run.
+		crossing.set_physics_process(false)
+		if not drawn:
+			crossing.get_node(^"Hazards").free()
+		for second: int in 4:
+			CrossingRig.run(crossing, 1.0)
+			await wait_process_frames(1)
+		var placed: Array = []
+		for event: RefCounted in crossing.plan.events:
+			var beat := event as CrossingBeat
+			placed.append([beat.kind, beat.lane, beat.time_s])
+		runs.append({"integrity": crossing.integrity.value, "leaks": crossing.leaks.to_array(), "rider": crossing.rider_state(1), "beats": placed, "elapsed": crossing.elapsed_s})
+	assert_eq(runs[0], runs[1], "the same crossing with and without its hazards drawn")
+	assert_lt(float(runs[0]["integrity"]), 100.0, "the debris and the rock hit the raft")
+	assert_false((runs[0]["leaks"] as Array).is_empty(), "the debris opened a leak")
+
+
 # --- art-sprite-polish D2 (C22, SP5): a swimmer north of the deck goes under it ------------------
 
 ## Between the crossing's sea (-40) and its deck (-20): a swimmer just north of a drawn deck.
@@ -733,6 +934,24 @@ func test_host_and_client_draw_riders_and_the_shark_over_the_sea_and_the_deck() 
 	var client_crests: Array = (client_crossing.get_node(^"Crests") as CrossingCrests).shown()
 	assert_false(client_crests.is_empty(), "the client draws crests")
 	assert_eq(CrossingArt.crests_at(host_crossing, client_crossing.elapsed_s, client_crossing.steer.position), client_crests, "the host's crests at the client's time and position")
+	# art-crossing-hazards D5: with a rock on the sea and an open leak, the client's rock and jet are
+	# the host's at the client's plan time and position, as both draw them from the clock they share.
+	var beats: Array[RefCounted] = [CrossingBeat.create(host_crossing.elapsed_s + 3.0, ROCK, 3)]
+	host_crossing.plan = CrossingPlan.create(600.0, beats)
+	client_crossing.plan = CrossingPlan.from_array(host_crossing.plan.to_array())
+	host_crossing.hole_vessel(CrossingBeat.create(1.0, DEBRIS, -1))
+	var leaked := func() -> bool: return not client_crossing.leaks.list.is_empty() and client_crossing.leaks.to_array() == host_crossing.leaks.to_array()
+	assert_true(await wait_until(leaked, TIMEOUT_S), "the client has the host's leak")
+	await wait_process_frames(2)
+	var client_hazards := client_crossing.get_node(^"Hazards") as CrossingHazards
+	assert_eq(client_hazards.shown_beats().size(), 1, "the client draws the rock on its sea")
+	var client_rock: Dictionary = CrossingArt.hazard_look(client_crossing, client_crossing.plan.beat_at(0))
+	assert_false(client_rock.is_empty(), "the client's rock has a look")
+	assert_eq(CrossingArt.hazard_look_at(host_crossing, host_crossing.plan.beat_at(0), client_crossing.elapsed_s, client_crossing.steer.position), client_rock, "the host's rock and collar at the client's time and position")
+	if not client_crossing.leaks.list.is_empty():
+		var client_jet: Dictionary = CrossingArt.spurt_look(client_crossing, 0)
+		assert_false(client_jet.is_empty(), "the client's leak has a jet")
+		assert_eq(CrossingArt.spurt_look_at(host_crossing, 0, client_crossing.elapsed_s), client_jet, "the host's jet at the client's time")
 
 
 func test_a_late_joiner_draws_the_deck_at_the_host_integrity() -> void:

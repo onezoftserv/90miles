@@ -33,3 +33,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: crests.png (3 frames of an 8x3 crest in the deep ramp and #4a85a8), wake_bow.png (2 frames of a 16x3 bow ripple), wake_stern.png (3 frames of a 32x24 stern V of dashes), flotsam_ring.png (2 frames of an 18x5 dashed ring) and plank.png (a 16x5 board with two nails, outlined in black); all drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (art-mood-pass D6-D9)
+
+Work: 90 Millas crossing hazards
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rock.png (a 32x16 wet rock head lit from the upper left, outlined in black, its bottom row the waterline), rock_surf.png (3 frames of a 36x6 broken foam collar swelling outward), debris.png (a 16x10 splintered board crossed by a buckled strip of tin with a bent nail, outlined in black) and debris_surf.png (2 frames of an 18x4 foam collar); all drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (art-crossing-hazards D2, D3, D5)
