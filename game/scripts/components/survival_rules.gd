@@ -36,9 +36,10 @@ static func next_heat(heat: float, context: MeterContext, tuning: SurvivalTuning
 	return next
 
 
-## island-pressure D6: whether the sea cap holds `context`'s heat: a rider at sea, with the cap on. The
-## one switch for it: the island-stop toldo turns it off here (or a negative `sea_heat_cap` turns it off
-## for everyone).
+## island-pressure D6: whether the sea cap holds `context`'s heat: a rider at sea, with the cap on.
+## This is its one switch. Since the island-stop toldo shipped, the shipped tuning's negative
+## `sea_heat_cap` turns it off everywhere at sea (the owner's "until the toldo ships"; island-stop
+## design.md D7), and the toldo's shade is the counter to the sun aboard.
 static func sea_heat_capped(context: MeterContext, tuning: SurvivalTuning) -> bool:
 	return context.at_sea and tuning.sea_heat_cap >= 0.0
 

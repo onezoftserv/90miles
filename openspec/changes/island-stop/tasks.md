@@ -116,6 +116,14 @@ The owner answered (a) on all eight questions on 2026-11-15 (design.md "Owner de
   - The import ran twice and is clean, and the smoke run reports 0 problems.
   - GUT passes (see the PR).
   - Two processes on UDP 7798: host 20/20 and client 15/15, 0 engine errors. The client fits a toldo on the sandbar, both see it and the shaded deck at sea, and both see it on the raft beached on the coast cay.
+- [x] 3.9 Wire the seam with island-pressure's sea heat cap (island-pressure merged first, as #121). Write a 1-player test first (`test_toldo_heat.gd`), through a real shell crossing at 11:00:
+  - the shipped tuning's switch is off;
+  - a bare raft's rider is sunstruck;
+  - a toldo's rider's heat falls to 0;
+  - one who boards sunstruck under a toldo clears it within 55 s;
+  - with the switch back on, shade still falls past the cap.
+  Then set `sea_heat_cap = -1.0` in `survival_tuning.tres`, keep `MeterContext.at_sea`, move `test_sea_heat.gd` to a tuning copy with the cap on, and MODIFY survival-meters "Heat" (the scenarios "Solo midday at sea" and "Boarding sunstruck" keep their names with the toldo-era content). Verify that the tests and `openspec validate island-stop --strict` pass.
+
 ## 4. Integration check
 
 - [ ] 4.1 Play one solo run, offline, through the Godot MCP:

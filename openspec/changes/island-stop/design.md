@@ -241,7 +241,12 @@ When the vessel has `VESSEL_DECK_SHADE`, the crossing marks its deck cells as sh
 
 **With island-pressure's sea heat cap** (built 2026-11-23, not merged when PR 2 was built). Its D6 caps a rider's heat at sea at 59 (`sea_heat_cap`, in `SurvivalRules.next_heat` behind `MeterContext.at_sea`) so nobody is sunstruck at sea. The owner chose that cap "until the toldo ships", so the toldo replaces it:
 - **Together, before the cap goes:** they compose without conflict. Under a toldo the deck is shade, so heat falls and the cap never binds. On a bare raft at midday the cap holds heat at 59.
-- **The cap goes when both are on main:** `sea_heat_cap` (its `survival_tuning.gd` field, its `.tres` value and the `at_sea` branch of `next_heat`) and its tests are removed. `MeterContext.at_sea` stays, because island-pressure's D7 last stand at sea reads it. Whichever change merges second makes that removal.
+- **The cap goes when both are on main:** done in PR 2 when island-pressure merged first (#121, archived 2026-11-28).
+  - The cap kept its one switch, `SurvivalRules.sea_heat_capped`, so the code stays.
+  - The shipped `survival_tuning.tres` sets `sea_heat_cap` to -1, which turns it off everywhere at sea, on every vessel. That is the owner's "until the toldo ships", island-pressure's "the cap goes" and the survival-meters "Heat" text "the toldo replaces this cap".
+  - `MeterContext.at_sea` stays, because island-pressure's D7 last stand at sea reads it.
+  - island-pressure's `test_sea_heat.gd` now tests the switch on a tuning copy with the cap on. `test_toldo_heat.gd` tests the shipped behaviour through a real 1-player crossing.
+  - The survival-meters "Heat" delta in this change replaces the cap's scenarios.
 - **After the cap goes:** a bare raft's midday rider is sunstruck at about 67 s in calm weather again, and the toldo is the counter. That is this change's scenario "The same crossing without the toldo", as tested on main.
 - **Boards and the car** take no toldo, so once the cap goes their riders can be sunstruck at midday too (both are fixtures only today).
 
