@@ -56,6 +56,9 @@ var taken: bool = false
 ## A HUD panel holds the interact button (inventory-hud's crafting list, until interact is let go
 ## after it closes): the local intent carries no interact press meanwhile.
 var hud_holds_interact: bool = false
+## The run menu is open on this peer in co-op (coop-networking "Pause", run-menu design D2): the
+## local intent moves, runs and interacts with nothing, and keeps the last intent's crouch.
+var menu_holds_input: bool = false
 ## Scales the energy swimming spends: 0 where the crossing pays its own pace drain instead.
 var swim_energy_factor: float = 1.0
 ## The look slot (0-3) the host gave this body in its spawn payload (art-pass "Player look slots"):
@@ -86,6 +89,7 @@ func _ready() -> void:
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	refresh_local()
 	add_to_group(GROUP)
+	meters.at_sea_source = _departed
 	meters.downed_changed.connect(set_downed)
 	meters.last_stand_changed.connect(_on_last_stand_changed)
 	meters.died.connect(_on_died)
@@ -243,7 +247,23 @@ func _meter_context() -> MeterContext:
 	context.teammate_nearby = _has_living_teammate(radius_px)
 	context.near_fire = _near_lit_fire(radius_px)
 	context.crafting = crafter.is_crafting()
+	context.at_sea = _departed()
 	return context
+
+
+## This player rides a crossing: they left the island by a route (the session's departures, the rule
+## UsePlan refuses item use at sea by), or they walk on a crossing's sea under way in the session. Read
+## by duck typing: naming the crossing's class here would preload its scene from the player's script.
+func _departed() -> bool:
+	var session := CoopSession.of(self)
+	if session == null:
+		return false
+	if session.has_left(session.peer_of(self)):
+		return true
+	for child: Node in session.get_children():
+		if child.has_method(&"body_of") and child.get(&"sea") == terrain and not child.get(&"finished"):
+			return true
+	return false
 
 
 ## Another player who is not dead (downed counts) and not waiting out of play, within `within_px`.

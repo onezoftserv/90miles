@@ -48,6 +48,68 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_patrol(where, data))
 		errors.append_array(_check_squad(catalog, where, data))
 		errors.append_array(_check_vessel_recipe(where, data))
+		errors.append_array(_check_staged_recipe(where, data))
+		errors.append_array(_check_hud_words(where, data))
+	return errors
+
+
+# island-pressure (crafting-inventory "Build stages", "Work costs"): a staged recipe is a build site
+# whose stages add up to its inputs and its time, each stage with work time and names in both
+# languages; stages take items only, never tags. A work cost is never negative.
+static func _check_staged_recipe(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var recipe := data as RecipeData
+	if recipe == null:
+		return errors
+	if recipe.work_energy_per_s < 0.0 or recipe.work_thirst_per_s < 0.0:
+		errors.append("%s: a work cost is never negative" % where)
+	if recipe.exhausted_work_factor < 0.0 or recipe.exhausted_work_factor > 1.0:
+		errors.append("%s: the slow-work factor is between 0 and 1" % where)
+	if not recipe.is_staged():
+		return errors
+	if not recipe.build_site:
+		errors.append("%s: only a build site has stages" % where)
+	if not recipe.input_tags.is_empty():
+		errors.append("%s: a staged recipe takes items only, no tag inputs" % where)
+	var summed: Dictionary[StringName, int] = {}
+	var time_s: float = 0.0
+	for i: int in recipe.stages.size():
+		var stage: BuildStageData = recipe.stages[i]
+		if stage == null:
+			errors.append("%s: stage %d is empty" % [where, i + 1])
+			continue
+		if stage.name_es.strip_edges().is_empty() or stage.name_en.strip_edges().is_empty():
+			errors.append("%s: stage %d needs a Spanish and an English name" % [where, i + 1])
+		if stage.time_s <= 0.0:
+			errors.append("%s: stage %d has no work time (time_s must be above 0)" % [where, i + 1])
+		time_s += stage.time_s
+		for id: StringName in stage.inputs:
+			summed[id] = summed.get(id, 0) + stage.inputs[id]
+	if summed != recipe.inputs:
+		errors.append("%s: the stages' inputs %s do not add up to the recipe's %s" % [where, summed, recipe.inputs])
+	if absf(time_s - recipe.time_s) > 0.001:
+		errors.append("%s: the stages' times add up to %s s, not the recipe's %s s" % [where, time_s, recipe.time_s])
+	return errors
+
+
+# hud-clarity, content-data "Short names for counts" and "Launch lines": the objective row fits 27
+# glyphs, so a count noun is lower case and at most 8 characters and a launch line at most 27.
+static func _check_hud_words(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var item := data as ItemData if data is ItemData else null
+	if item != null:
+		for field: String in ["short_name_es", "short_name_en"]:
+			var noun: String = item.get(field)
+			if noun.length() > ItemData.SHORT_NAME_MAX:
+				errors.append("%s: %s \"%s\" is longer than %d characters" % [where, field, noun, ItemData.SHORT_NAME_MAX])
+			elif noun != noun.to_lower():
+				errors.append("%s: %s \"%s\" must be lower case" % [where, field, noun])
+	var layout := data as IslandLayoutData if data is IslandLayoutData else null
+	if layout != null:
+		for field: String in ["launch_line_es", "launch_line_en"]:
+			var line: String = layout.get(field)
+			if line.length() > IslandLayoutData.LAUNCH_LINE_MAX:
+				errors.append("%s: %s \"%s\" is longer than %d characters" % [where, field, line, IslandLayoutData.LAUNCH_LINE_MAX])
 	return errors
 
 
