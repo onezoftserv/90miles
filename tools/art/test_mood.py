@@ -145,11 +145,29 @@ class TrackedTests(unittest.TestCase):
 
     def test_the_tracked_sources_build_and_match_the_tracked_art(self):
         images = mood.build(mood.load_recipe(), mood.DEFAULT_FIXES, palette.load_palette())
-        # art-mood-pass group 5 adds the crossing's crests, wake, flotsam ring and plank.
-        self.assertEqual(sorted(images), ["fx/rain.png", "fx/splash.png", "sea/crests.png", "sea/flotsam_ring.png",
-                                          "sea/plank.png", "sea/wake_bow.png", "sea/wake_stern.png"])
+        # art-mood-pass group 5 adds the crossing's crests, wake, flotsam ring and plank;
+        # art-crossing-hazards its rock, debris, their collars and the leak's jet.
+        self.assertEqual(sorted(images), ["fx/leak_spurt.png", "fx/rain.png", "fx/splash.png", "sea/crests.png",
+                                          "sea/debris.png", "sea/debris_surf.png", "sea/flotsam_ring.png",
+                                          "sea/plank.png", "sea/rock.png", "sea/rock_surf.png",
+                                          "sea/wake_bow.png", "sea/wake_stern.png"])
         for target, image in images.items():
             self.assertEqual(png.read_png(palette.ART / target), image, f"{target} is the recipe's")
+
+    def test_the_hazards_collars_and_jet_refuse_the_fins_white(self):
+        """art-crossing-hazards D5: the collars' and the jet's colour sets hold no #ffffff, the shark
+        fin's foam, so a tracked source with one pixel turned white is refused."""
+        pieces = {piece["source"]: piece for piece in mood.load_recipe()["pieces"]}
+        for name in ("rock_surf.png", "debris_surf.png", "leak_spurt.png"):
+            piece = pieces[name]
+            self.assertNotIn("#ffffff", [colour.lower() for colour in piece["colours"]], name)
+            image = png.read_png(mood.DEFAULT_FIXES / name)
+            spot = next((x, y) for y in range(image.height) for x in range(image.width) if image.alpha(x, y))
+            image.set(spot[0], spot[1], WHITE + (255,))
+            with tempfile.TemporaryDirectory() as scratch:
+                png.write_png(pathlib.Path(scratch) / name, image)
+                with self.assertRaisesRegex(mood.MoodError, r"not one of its colours"):
+                    mood.build({"pieces": [piece]}, scratch, palette.load_palette())
 
     def test_the_rain_has_a_light_and_a_heavy_stage(self):
         rain = png.read_png(palette.ART / "fx" / "rain.png")

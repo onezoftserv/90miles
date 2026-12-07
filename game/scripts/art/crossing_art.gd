@@ -1,8 +1,8 @@
 class_name CrossingArt
 extends RefCounted
-## What the crossing's looks share (art-sprite-polish D2; art-mood-pass D6-D8): pure reads of the
-## crossing's synced state (its plan clock, its lateral position, its integrity), the same on every
-## peer. Drawing only; it never writes the crossing.
+## What the crossing's looks share (art-sprite-polish D2; art-mood-pass D6-D8; art-crossing-hazards
+## D5): pure reads of the crossing's synced state (its plan clock, its lateral position, its
+## integrity, its leaks), the same on every peer. Drawing only; it never writes the crossing.
 
 ## The crossing's scroll wraps at this many px (Crossing.advance: two lengths of the 32 px water
 ## texture); the wake's frames step a whole number of times per wrap so the wrap never shows.
@@ -16,6 +16,10 @@ const STERN_TUCK_PX: float = 2.0
 ## The stern V's size, and the small one a board gets (the full V's top middle, so it is the same V).
 const STERN_SIZE: Vector2 = Vector2(32.0, 24.0)
 const SMALL_STERN_SIZE: Vector2 = Vector2(16.0, 12.0)
+## art-crossing-hazards D2-D4: the frames in the rock's collar, the debris's and the leak's jet.
+const ROCK_SURF_FRAMES: int = 3
+const DEBRIS_SURF_FRAMES: int = 2
+const SPURT_FRAMES: int = 3
 
 
 ## The rects of `crossing`'s decks drawn now: each afloat board on a board route, else the shared
@@ -119,3 +123,94 @@ static func waterline_cut(image: Image, art: ArtTuning) -> Rect2i:
 static func bob(index: int, elapsed_s: float, art: ArtTuning) -> int:
 	var phase: float = float(TerrainArt.mix32(index) % 1000) / 1000.0 * 2.0
 	return 1 if fposmod(elapsed_s / art.flotsam_bob_s + phase, 2.0) >= 1.0 else 0
+
+
+## art-crossing-hazards D5: the frame of a `frames`-frame hazard loop at plan time `elapsed_s`,
+## stepped at `hazard_fps` and offset by `index` (a beat's index in the plan, a leak's place in the
+## list), so neighbours never pulse together and every peer, a late joiner included, draws the same.
+static func hazard_frame(index: int, frames: int, elapsed_s: float) -> int:
+	return posmod(floori(elapsed_s * ArtTuning.standard().hazard_fps) + index, maxi(1, frames))
+
+
+## art-crossing-hazards D1-D3: how rock or debris beat `beat` is drawn now (hazard_look_at at the
+## crossing's own plan time and lateral position).
+static func hazard_look(crossing: Crossing, beat: CrossingBeat) -> Dictionary:
+	if crossing == null:
+		return {}
+	return hazard_look_at(crossing, beat, crossing.elapsed_s, crossing.steer.position)
+
+
+## How rock or debris beat `beat` is drawn at plan time `elapsed_s` with the vessel `lateral_tiles`
+## off its line: {"texture" (the body's art, as wide as the lane it hits), "at" (its top left in the
+## Hazards node's coordinates), "surf" (its collar's frames), "surf_size" (one frame), "surf_at" (its
+## top left), "surf_frame"}. The body is centred where the crossing places the beat (Crossing's
+## beat_center rule at that time and position), and the collar centred under it on its waterline, the
+## body's bottom row. Empty for any other beat or with no art.
+static func hazard_look_at(crossing: Crossing, beat: CrossingBeat, elapsed_s: float, lateral_tiles: float) -> Dictionary:
+	var hazards := _hazards_of(crossing)
+	if hazards == null or beat == null or crossing.plan == null or crossing.tuning == null:
+		return {}
+	var texture: Texture2D = null
+	var surf: Texture2D = null
+	var frames: int = 1
+	match beat.kind:
+		CrossingBeat.Kind.ROCK:
+			texture = hazards.rock_texture
+			surf = hazards.rock_surf_texture
+			frames = ROCK_SURF_FRAMES
+		CrossingBeat.Kind.DEBRIS:
+			texture = hazards.debris_texture
+			surf = hazards.debris_surf_texture
+			frames = DEBRIS_SURF_FRAMES
+	if texture == null or surf == null:
+		return {}
+	var deck: Vector2 = crossing.deck_center()
+	var place := Vector2(deck.x + (beat.lane - lateral_tiles) * Crossing.TILE_PX, deck.y - (beat.time_s - elapsed_s) * crossing.beat_speed_px())
+	var centre: Vector2 = (place - hazards.global_position).round()
+	var size: Vector2 = texture.get_size()
+	var at: Vector2 = (centre - size / 2.0).floor()
+	var surf_size := Vector2(surf.get_width() / float(frames), surf.get_height())
+	var line_y: float = at.y + size.y - 1.0
+	return {
+		"texture": texture,
+		"at": at,
+		"surf": surf,
+		"surf_size": surf_size,
+		"surf_at": Vector2(at.x - floorf((surf_size.x - size.x) / 2.0), line_y - floorf(surf_size.y / 2.0)),
+		"surf_frame": hazard_frame(crossing.plan.index_of(beat), frames, elapsed_s),
+	}
+
+
+## art-crossing-hazards D4: how the open leak at `leak_index` in the crossing's list is drawn now
+## (spurt_look_at at the crossing's own plan time).
+static func spurt_look(crossing: Crossing, leak_index: int) -> Dictionary:
+	if crossing == null:
+		return {}
+	return spurt_look_at(crossing, leak_index, crossing.elapsed_s)
+
+
+## How the open leak at `leak_index` in the crossing's list (the host's order, which every peer
+## receives) is drawn at plan time `elapsed_s`: {"texture" (the jet's frames), "size" (one frame),
+## "at" (its top left in the Hazards node's coordinates, so its bottom middle sits on the leak's
+## place), "frame" (stepped by the clock, offset by its place in the list, so neighbours in the list,
+## such as the leaks of the shared deck, never pulse together)}. Empty with no such leak or no art.
+static func spurt_look_at(crossing: Crossing, leak_index: int, elapsed_s: float) -> Dictionary:
+	var hazards := _hazards_of(crossing)
+	if hazards == null or hazards.spurt_texture == null or leak_index < 0 or leak_index >= crossing.leaks.list.size():
+		return {}
+	var texture: Texture2D = hazards.spurt_texture
+	var size := Vector2(texture.get_width() / float(SPURT_FRAMES), texture.get_height())
+	var spot: Vector2 = (crossing.leak_position(crossing.leaks.list[leak_index]) - hazards.global_position).round()
+	return {
+		"texture": texture,
+		"size": size,
+		"at": Vector2(spot.x - floorf(size.x / 2.0), spot.y - size.y),
+		"frame": hazard_frame(leak_index, SPURT_FRAMES, elapsed_s),
+	}
+
+
+# The crossing's Hazards node (crossing.tscn), which holds the hazards' art.
+static func _hazards_of(crossing: Crossing) -> CrossingHazards:
+	if crossing == null:
+		return null
+	return crossing.get_node_or_null(^"Hazards") as CrossingHazards

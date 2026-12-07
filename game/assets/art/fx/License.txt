@@ -21,3 +21,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: decor_cigar.png (art-prop-polish D6: the cigar stub on the sand with its ember, and its smoke wisp swaying in 2 frames of 16x16, drawn by hand in tools/art/fixes/terrain/decor_cigar.png and copied by tools/art/terrain.py); post_ripple.png (the 12x5 ripple ring at a post's foot in the shallows, drawn by hand in tools/art/fixes/terrain/post_ripple.png)
+
+Work: 90 Millas leak spurt
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: leak_spurt.png (art-crossing-hazards D4: 3 frames of a 9x12 jet of #cbdbfc water with a #639bff core rising from a black and #222034 crack, 1 px higher each frame; drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py)

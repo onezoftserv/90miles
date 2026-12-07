@@ -2,28 +2,27 @@ class_name CrossingHazards
 extends Node2D
 ## What comes down the crossing's lanes (crossing "Scrolling hazards", "Flotsam"; design.md D2, D11):
 ## rocks, debris and flotsam pieces, drawn where the plan, the elapsed time and the vessel's lateral
-## position put them. Rocks and debris are placeholder shapes in the master palette, 1 px dark
-## outline, until their art; a flotsam piece is drawn as loot (art-mood-pass D8): the item's own
-## icon cut at its waterline, bobbing 1 px, with a dashed ring at the line, the plank its own board.
+## position put them. A rock or debris is its own hand-drawn body, exactly as wide as the lane it
+## hits, with a foam collar at its waterline (art-crossing-hazards D1-D3); a flotsam piece is drawn
+## as loot (art-mood-pass D8): the item's own icon cut at its waterline, bobbing 1 px, with a dashed
+## ring at the line, the plank its own board. Every frame steps with the plan clock (CrossingArt).
 ## It only reads its parent, every frame, so a client and a late joiner draw what they received;
 ## the crossing never names it. `Hazards` in crossing.tscn, at z −30: over the sea, under the deck.
-## Open leaks are drawn by a child at z −19, just over the deck, as spurts of water (crossing "Leaks").
+## Open leaks are drawn by a child at z −19, just over the deck, as jets of water rising from a crack
+## (crossing "Leaks"; art-crossing-hazards D4).
 
-## Master palette (docs/ASSETS.md): rock body and top, wood, outline, foam.
-const ROCK_COLOR: Color = Color("#595652")
-const ROCK_TOP: Color = Color("#847e87")
-const WOOD_COLOR: Color = Color("#8a6f30")
-const WOOD_DARK: Color = Color("#663931")
-const OUTLINE: Color = Color("#222034")
-const FOAM: Color = Color(1.0, 1.0, 1.0, 0.75)
-const NAIL: Color = Color("#9badb7")
-const SPURT: Color = Color("#cbdbfc")
-const SPURT_DARK: Color = Color("#639bff")
 ## Leak spurts sit just over the deck and under the riders.
 const SPURT_Z: int = -19
 
+## art-crossing-hazards D2-D4: the rock (32x16) and its collar (3 frames of 36x6), the debris (16x10)
+## and its collar (2 frames of 18x4), and the leak's jet (3 frames of 9x12).
+@export var rock_texture: Texture2D
+@export var rock_surf_texture: Texture2D
+@export var debris_texture: Texture2D
+@export var debris_surf_texture: Texture2D
+@export var spurt_texture: Texture2D
+
 var _spurts: Node2D
-var _clock_s: float = 0.0
 
 var _items: Dictionary[StringName, Texture2D] = {}
 ## art-mood-pass D8: each item icon's part above its waterline, cut once.
@@ -47,8 +46,7 @@ func _ready() -> void:
 	add_child(_spurts)
 
 
-func _process(delta: float) -> void:
-	_clock_s += delta
+func _process(_delta: float) -> void:
 	queue_redraw()
 	if _spurts != null:
 		_spurts.queue_redraw()
@@ -65,15 +63,17 @@ func shown_leaks() -> Array[Vector2]:
 	return spots
 
 
-# A leak: a little fountain of water that bobs.
+# A leak: a jet of water rising from a crack, its frame from the plan clock (CrossingArt.spurt_look).
 func _draw_spurts() -> void:
-	var rise: float = 1.0 + roundf(sin(_clock_s * 9.0))
-	for at: Vector2 in shown_leaks():
-		var base := at.round()
-		_spurts.draw_rect(Rect2(base + Vector2(-3, 1), Vector2(6, 2)), SPURT_DARK)
-		_spurts.draw_rect(Rect2(base + Vector2(-1, -2 - rise), Vector2(2, 3 + rise)), SPURT)
-		_spurts.draw_rect(Rect2(base + Vector2(-3, -1 - rise), Vector2(1, 1)), SPURT)
-		_spurts.draw_rect(Rect2(base + Vector2(2, -1 - rise), Vector2(1, 1)), SPURT)
+	var crossing := get_parent() as Crossing
+	if crossing == null or crossing.finished:
+		return
+	for index: int in crossing.leaks.list.size():
+		var look := CrossingArt.spurt_look(crossing, index)
+		if look.is_empty():
+			continue
+		var size: Vector2 = look["size"]
+		_spurts.draw_texture_rect_region(look["texture"], Rect2(look["at"], size), Rect2(Vector2(int(look["frame"]) * size.x, 0.0), size))
 
 
 ## The lane beats on the sea now, each as [beat, centre in the crossing's coordinates], for tests
@@ -100,37 +100,21 @@ func _draw() -> void:
 		return
 	for pair: Array in shown_beats():
 		var beat := pair[0] as CrossingBeat
-		var at: Vector2 = (pair[1] as Vector2).round()
 		match beat.kind:
-			CrossingBeat.Kind.ROCK:
-				_draw_rock(at, crossing.beat_width_tiles(beat) * Crossing.TILE_PX)
-			CrossingBeat.Kind.DEBRIS:
-				_draw_debris(at)
+			CrossingBeat.Kind.ROCK, CrossingBeat.Kind.DEBRIS:
+				_draw_hazard(crossing, beat)
 			CrossingBeat.Kind.FLOTSAM:
 				_draw_piece(beat)
 
 
-func _draw_rock(at: Vector2, width_px: float) -> void:
-	var half := Vector2(width_px * 0.5 - 1.0, 5.0)
-	draw_rect(Rect2(at - half - Vector2(1, 1), half * 2.0 + Vector2(2, 2)), FOAM)
-	var body := PackedVector2Array([
-		at + Vector2(-half.x, 2), at + Vector2(-half.x + 3, -half.y), at + Vector2(half.x - 4, -half.y - 1),
-		at + Vector2(half.x, 1), at + Vector2(half.x - 2, half.y), at + Vector2(-half.x + 2, half.y),
-	])
-	draw_colored_polygon(body, ROCK_COLOR)
-	draw_rect(Rect2(at + Vector2(-half.x + 4, -half.y + 1), Vector2(width_px * 0.4, 2)), ROCK_TOP)
-	body.append(body[0])
-	draw_polyline(body, OUTLINE, 1.0)
-
-
-func _draw_debris(at: Vector2) -> void:
-	var rect := Rect2(at - Vector2(7, 2), Vector2(14, 5))
-	draw_rect(rect.grow(1.0), FOAM)
-	draw_rect(rect, WOOD_COLOR)
-	draw_rect(Rect2(rect.position + Vector2(0, 3), Vector2(14, 2)), WOOD_DARK)
-	draw_rect(Rect2(rect.position + Vector2(3, 1), Vector2(1, 1)), NAIL)
-	draw_rect(Rect2(rect.position + Vector2(10, 1), Vector2(1, 1)), NAIL)
-	draw_rect(rect, OUTLINE, false, 1.0)
+# art-crossing-hazards D1-D3: a rock or debris body, then its collar over its base.
+func _draw_hazard(crossing: Crossing, beat: CrossingBeat) -> void:
+	var look := CrossingArt.hazard_look(crossing, beat)
+	if look.is_empty():
+		return
+	draw_texture(look["texture"], look["at"])
+	var frame: Vector2 = look["surf_size"]
+	draw_texture_rect_region(look["surf"], Rect2(look["surf_at"], frame), Rect2(Vector2(int(look["surf_frame"]) * frame.x, 0.0), frame))
 
 
 ## art-mood-pass D8: how flotsam beat `beat` is drawn now: {"texture", "region" (the part drawn),

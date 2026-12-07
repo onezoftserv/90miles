@@ -48,6 +48,17 @@ const HOST_CROSSING_S: float = 45.0
 const HOST_SHARK_AT_S: float = 12.0
 ## What a shark pass takes off the vessel (CrossingTuning.shark_hit): a client back after it sees 40.
 const SHARK_HIT: float = 20.0
+## art-crossing-hazards 5.2: the host's crossing also brings a rock and debris down lanes clear of the
+## raft (CrossingBeat.Kind ROCK and DEBRIS), and a leak is opened on its deck once the client has
+## checked the deck's integrity, so every peer draws the hazards' art.
+const KIND_ROCK: int = 3
+const KIND_DEBRIS: int = 4
+const HOST_ROCK_AT_S: float = 25.0
+const HOST_ROCK_LANE: int = 7
+const HOST_DEBRIS_AT_S: float = 27.0
+const HOST_DEBRIS_LANE: int = -7
+const HOST_LEAK_AT_S: float = 32.0
+const CROSSING_ART_PATH: String = "res://scripts/art/crossing_art.gd"
 ## Seconds the client waits after leaving before it joins the host's crossing again.
 const REJOIN_AFTER_S: float = 5.0
 ## The solo crossing: a squall throws the rider in, then the shark passes.
@@ -2158,9 +2169,13 @@ func _host_route() -> void:
 	Input.action_release(&"interact")
 	if not _check("host: holding E launched the raft with A beside it", crossing != null):
 		return
-	var shark_beat: Array[RefCounted] = [(load(BEAT_PATH) as Script).call("create", HOST_SHARK_AT_S, 2)]
+	var beat_script: Script = load(BEAT_PATH)
+	var shark_beat: Array[RefCounted] = [beat_script.call("create", HOST_SHARK_AT_S, 2),
+			beat_script.call("create", HOST_ROCK_AT_S, KIND_ROCK, HOST_ROCK_LANE),
+			beat_script.call("create", HOST_DEBRIS_AT_S, KIND_DEBRIS, HOST_DEBRIS_LANE)]
 	crossing.set("plan", (load(PLAN_PATH) as Script).call("create", HOST_CROSSING_S, shark_beat))
-	_hooked("host crossing plan %.0f s, a shark pass at %.0f s" % [HOST_CROSSING_S, HOST_SHARK_AT_S])
+	_hooked("host crossing plan %.0f s, a shark pass at %.0f s, a rock in lane %d at %.0f s and debris in lane %d at %.0f s" % [HOST_CROSSING_S, HOST_SHARK_AT_S, HOST_ROCK_LANE, HOST_ROCK_AT_S, HOST_DEBRIS_LANE, HOST_DEBRIS_AT_S])
+	_open_leak_later(crossing)
 	print("ARTRUN host crossing started")
 	var site_after: Node2D = session.get_node_or_null(^"RaftSite")
 	_note("host after the launch: Raft %s, RaftSite %s, structures %s" % [session.get_node_or_null(^"Raft"), _frame(site_after) if site_after != null else "none", _structure_frames()])
@@ -2518,6 +2533,7 @@ func _client_cross(me: int) -> bool:
 	var crossing: Node2D = (shell.get("crossings") as Array)[0]
 	_check("client: A rides the host's crossing, aboard", (crossing.call("peers") as Array).has(me) and int(crossing.call("rider_state", me)) == ABOARD, "peers %s, state %s" % [crossing.call("peers"), crossing.call("rider_state", me)])
 	await _check_crossing_view(crossing, "riding it", me)
+	await _check_hazard_looks(crossing)
 	# dropped-teammate-state: while B is away, A's row for B reads "Desconectado", never "Caído".
 	var words: Dictionary = {}
 	var landing_watch: Callable = func() -> bool:
@@ -2571,6 +2587,45 @@ func _check_crossing_view(crossing: Node2D, how: String, me: int = 0) -> void:
 		await physics_frame
 	_check("client: %s, the host's shark passes the deck, at the water line, over the sea" % how, shark_seen and shark_drawn, "seen %s" % shark_seen)
 	await _world_image("client_crossing_shark_%s" % how.replace(" ", "_"))
+
+
+# art-crossing-hazards 5.2: the host opens a leak on its raft at HOST_LEAK_AT_S, through the same hook
+# the GUT tests use (debris holing the vessel), so every peer draws a leak's jet.
+func _open_leak_later(crossing: Node2D) -> void:
+	while is_instance_valid(crossing) and not bool(crossing.get("finished")) and float(crossing.get("elapsed_s")) < HOST_LEAK_AT_S:
+		await physics_frame
+	if not is_instance_valid(crossing) or bool(crossing.get("finished")):
+		return
+	crossing.call("hole_vessel", (load(BEAT_PATH) as Script).call("create", HOST_LEAK_AT_S, KIND_DEBRIS, 1))
+	_hooked("host leak opened on the raft at %.0f s" % HOST_LEAK_AT_S)
+
+
+# art-crossing-hazards 5.2: the client draws the host's rock and debris from their art, each with its
+# collar, and the leak the host opened as a jet.
+func _check_hazard_looks(crossing: Node2D) -> void:
+	var art: Script = load(CROSSING_ART_PATH)
+	var hazards: Node2D = crossing.get_node(^"Hazards")
+	for want: Array in [[KIND_ROCK, "res://assets/art/sea/rock.png"], [KIND_DEBRIS, "res://assets/art/sea/debris.png"]]:
+		var found: Array = [null]
+		var shown := func() -> bool:
+			for pair: Array in hazards.call("shown_beats"):
+				if int((pair[0] as Object).get("kind")) == int(want[0]):
+					found[0] = pair[0]
+					return true
+			return false
+		if not await _wait_for("the host's %s on the client's sea" % want[1].get_file(), shown, 40.0):
+			_check("client: the host's %s is drawn on the sea" % want[1].get_file(), false)
+			continue
+		var look: Dictionary = art.call("hazard_look", crossing, found[0])
+		var texture: Texture2D = look.get("texture")
+		_check("client: the host's %s is drawn from its art with its collar" % want[1].get_file(), texture != null and texture.resource_path == want[1] and look.get("surf") != null, "look %s" % [look.keys()])
+	var leaked := func() -> bool: return not ((crossing.get("leaks") as Object).get("list") as Array).is_empty()
+	if not await _wait_for("the host's leak on the client's deck", leaked, 30.0):
+		_check("client: the host's leak is drawn as a jet", false)
+		return
+	var jet: Dictionary = art.call("spurt_look", crossing, 0)
+	var spurt: Texture2D = jet.get("texture")
+	_check("client: the host's leak is drawn as a jet", spurt != null and spurt.resource_path == "res://assets/art/fx/leak_spurt.png", "look %s" % [jet.keys()])
 
 
 # --- client B: the one that leaves and joins the crossing --------------------------------------------------

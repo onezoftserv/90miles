@@ -55,6 +55,10 @@ const STANDARD_PATH: String = "res://resources/art_tuning.tres"
 @export var flotsam_cut_rows: int
 @export var flotsam_min_rows: int
 @export var flotsam_bob_s: float
+## art-crossing-hazards D2-D5: the crossing hazards' collar and leak-jet frames per second of plan
+## time, and the most a rock's or debris's collar may reach past its body a side, in px.
+@export var hazard_fps: float
+@export var hazard_collar_px: int
 ## One pixel per colour: DawnBringer's 32 and the added colours (at most 64 in all).
 @export var master_palette: Texture2D
 ## Row 0 the clothing key ramp, rows 1-4 the look slots azul, rojo, amarillo and verde; columns
