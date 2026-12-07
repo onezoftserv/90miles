@@ -232,9 +232,28 @@ func test_the_crossing_sea_and_deck_lie_under_its_riders() -> void:
 	assert_eq(DrawOrder.absolute_z(sea), CROSSING_SEA_Z)
 	assert_eq(DrawOrder.absolute_z(deck), CROSSING_DECK_Z)
 	assert_true(DrawOrder.drawn_after(deck, sea), "the deck over the sea")
+	# art-mood-pass's z table: crests (-38) and the wake (-35) over the sea, under the hazards (-30).
+	var crests := crossing.get_node_or_null(^"Crests") as CanvasItem
+	var wake := crossing.get_node_or_null(^"Wake") as CanvasItem
+	var hazards := crossing.get_node_or_null(^"Hazards") as CanvasItem
+	assert_not_null(crests, "the crossing's crests")
+	assert_not_null(wake, "the crossing's wake")
+	if crests != null and wake != null and hazards != null:
+		assert_eq(DrawOrder.absolute_z(crests), -38)
+		assert_eq(DrawOrder.absolute_z(wake), -35)
+		assert_true(DrawOrder.drawn_after(crests, sea), "crests over the sea")
+		assert_true(DrawOrder.drawn_after(wake, crests), "the wake over the crests")
+		assert_true(DrawOrder.drawn_after(hazards, wake), "the hazards over the wake")
 	assert_true(DrawOrder.drawn_after(rider, deck), "a rider aboard over the deck")
 	crossing.throw_in(1)
 	assert_true(DrawOrder.drawn_after(rider, sea), "a rider in the water over the sea")
+	# art-sprite-polish D2: a swimmer just north of the deck is drawn under it, over the sea.
+	CrossingRig.run(crossing, 0.2)
+	rider.global_position = Vector2(crossing.deck_rect().get_center().x, crossing.deck_rect().position.y - 1.0)
+	var look := rider.get_node(^"Look") as PlayerLook
+	look.step(0.0)
+	assert_true(DrawOrder.drawn_after(look, sea), "a swimmer north of the deck over the sea")
+	assert_true(DrawOrder.drawn_after(deck, look), "and under the deck")
 
 
 func test_after_travel_a_player_on_the_coast_cay_is_drawn_over_its_terrain() -> void:
