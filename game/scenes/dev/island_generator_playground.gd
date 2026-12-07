@@ -20,9 +20,8 @@ const TIMINGS_FLAG: String = "--timings"
 @export var run_seed: int = 1
 ## The island index the chain is generated at.
 @export var index: int = 3
-## Off by default: with the reef's sharks and crabs spawned, quitting prints "resources still in
-## use" for the creature data (not traced yet; see design.md "Changes from the build plan").
-@export var with_creatures: bool = false
+## The reef's sharks and crabs. Turn off to walk the island alone.
+@export var with_creatures: bool = true
 
 var session: CoopSession = null
 var travel: IslandTravel = null
