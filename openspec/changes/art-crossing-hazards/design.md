@@ -123,7 +123,7 @@ Art only. Rebuild with `python -I tools/art/mood.py`, then import twice. Roll ba
 
 ## Build notes (2026-11-28)
 
-Built on `claude/art-crossing-hazards`, stacked on #129 (art-mood-pass group 5) as the coordinator asked on 2026-11-27, with QH1 (a).
+Built on `claude/art-crossing-hazards`, stacked on #129 (art-mood-pass group 5) as the coordinator asked on 2026-11-27, with QH1 (a). Main (a617b7a, with #129 and #133) was merged in before the final checks, and the PR targets main.
 
 - **The art** (hand sources drawn in `tools/art/fixes/mood/`, copied by `mood.py`):
   - `sea/rock.png`: a 32×16 head in two humps, lit from the upper left, with a crack; its bottom row is a straight black waterline. Its opaque bounds are the full 32 px.
@@ -149,8 +149,13 @@ Built on `claude/art-crossing-hazards`, stacked on #129 (art-mood-pass group 5) 
   - The spurt's sine bob gives way to the plan clock.
   - `shown_beats`, `shown_leaks`, z −30, z −19 and the flotsam drawing are unchanged.
 - **Drawing only:** a new 1-player test runs one crossing with its `Hazards` node and one without, each a debris hit, a rock hit and a rock that misses. Integrity, leaks, the rider's state, the elapsed time and every beat's kind, lane and time come out equal. The crossing's own physics step is frozen in both runs, so only the test's 0.1 s steps advance it.
-- **Captures:** the three windowed launches of `capture_crossing` took focus: `window_is_focused()` was true 3.2 s in, and about 1 s later the window was minimized. From then on the game ran on but nothing more was drawn, so every later shot repeats one frame. Per the owner's 2026-11-23 rule, windowed captures stopped and the coordinator was asked how to take them. Task 4.1 stays open.
+- **Captures:** the three windowed launches of `capture_crossing` took focus: `window_is_focused()` was true 3.2 s in, and about 1 s later the window was minimized. From then on the game ran on but nothing more was drawn, so every later shot repeats one frame. Per the owner's 2026-11-23 rule, windowed captures stopped and the coordinator was asked how to take them. On 2026-12-07 the coordinator said the question is with the owner and no windowed launch, off-screen or not, may run until they decide. Task 4.1 stays open.
   - The PR's images are composites on a real crossing frame (`crossing_aboard_0` from the run before the build): before, the removed placeholder geometry redrawn; after, the new art placed as `hazard_look` and `spurt_look` place it.
   - In the composite the jet draws over the HUD's prompt bar, which covers it in play.
   - `capture_crossing` gains its `crossing_hazards` shot for when captures resume.
 - **Co-op:** `art_pass_run`'s host crossing also brings a rock down lane 7 at 25 s and debris down lane −7 at 27 s, both clear of the raft, and opens a leak at 32 s. The client waits for each and checks it is drawn from its art: rock and debris with their collars, the leak as a jet.
+  - With main merged in, `art_pass_run` no longer reached the crossing. Main had changed two things under it, neither part of this change, and the harness was mended so 5.2 could run:
+    - island-pressure's staged raft is worked only while E is held (D2) and costs energy a second (D3). `_work_site` now holds E through a staged build. The raft's 120 s of work costs more than a full meter, and A works it from the shallows, where a body with no energy floats off on the current (a run went 250 tiles out to sea at 83% built). So the host fills A's hunger and energy before the raft and again whenever A's energy falls under 20, as it already fills A's inventory. The raft's limits grew to 240 s solo and 360 s on a client, and the host notes each tenth of the work with A's hold, meters and reach.
+    - island-pressure's launch in view (D4): by day the patrol boat sees every launch, so holding E at the raft no longer launched. As the crossing's GUT tests do, the harness takes the patrol boats off the island (`LaunchSight.boats_of`) before the solo and the host launch.
+    - run-menu's Controles button moved Créditos to the title's sixth place (`CREDITS_INDEX` 5).
+  - Host plus clients A and B then ran clean: host 35 of 35, A 74 of 74, B 27 of 27 checks, every process exiting 0. A drew the host's rock, debris and leak from their art. The solo route (`--mode=solo`) builds the raft whole with the same fixes. It still fails 4 checks that come from main, not from this change, and it is left for its own fix: on the crescent at night the player stops moving at (741, 903), the crab never raises its claws, Esc no longer pauses (run-menu), and by the launch the prompt is gone.

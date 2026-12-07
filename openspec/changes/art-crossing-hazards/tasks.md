@@ -28,7 +28,7 @@
 
 - [x] 3.1 Add `hazard_fps` and `hazard_collar_px` to `ArtTuning` and `art_tuning.tres`. Add `hazard_frame`, `hazard_look` and `spurt_look` to `CrossingArt`.
 - [x] 3.2 Replace `CrossingHazards._draw_rock`, `_draw_debris` and `_draw_spurts` with texture draws that consume those looks. Name the five textures on `Hazards` in `crossing.tscn`. Keep `shown_beats`, `shown_leaks`, the z values and the flotsam drawing as they are.
-- [ ] 3.3 Verify 1.1–1.3, `test_crossing_hazards.gd`, `test_crossing_leaks.gd`, `test_crossing_leaks_net.gd`, `test_crossing_flotsam.gd` and the Python art tests. Run the import twice, smoke and GUT.
+- [x] 3.3 Verify 1.1–1.3, `test_crossing_hazards.gd`, `test_crossing_leaks.gd`, `test_crossing_leaks_net.gd`, `test_crossing_flotsam.gd` and the Python art tests. Run the import twice, smoke and GUT.
 
 ## 4. Captures
 
@@ -36,9 +36,9 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Rebuild with `mood.py` to scratch and `cmp` each sheet against the tracked file. Run `check.py`, the Python art tests, the import twice, smoke and GUT. All must be clean.
-- [ ] 5.2 Co-op check, since the look reads synced state: run host and client locally, headless, through a raft crossing with a rock, debris and a leak, and read both logs for `ERROR:` lines.
-- [ ] 5.3 Update `TASKS.md` and this design's build notes, and run `openspec validate art-crossing-hazards --strict`.
+- [x] 5.1 Rebuild with `mood.py` to scratch and `cmp` each sheet against the tracked file. Run `check.py`, the Python art tests, the import twice, smoke and GUT. All must be clean.
+- [x] 5.2 Co-op check, since the look reads synced state: run host and client locally, headless, through a raft crossing with a rock, debris and a leak, and read both logs for `ERROR:` lines.
+- [x] 5.3 Update `TASKS.md` and this design's build notes, and run `openspec validate art-crossing-hazards --strict`.
 
 ## Workflow follow-up
 
