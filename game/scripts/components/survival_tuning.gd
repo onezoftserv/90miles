@@ -34,9 +34,11 @@ extends Resource
 @export var sunstroke_ends_below: float
 ## Speed multiplier during sunstroke.
 @export var sunstroke_speed_factor: float
-## A rider at sea never gains heat past this, and above it falls at the shade rate down to it
-## (island-pressure D6; below sunstroke_ends_below, so nobody is sunstruck at sea). Negative turns the
-## cap off; SurvivalRules.sea_heat_capped is its one switch, which the island-stop toldo replaces.
+## With the cap on, a rider at sea never gains heat past this, and above it falls at the shade rate
+## down to it (island-pressure D6: 59, below sunstroke_ends_below). Negative turns the cap off, and it
+## is off in the shipped tuning: the owner chose the cap "until the toldo ships", and the island-stop
+## toldo, which makes a raft's deck shade, replaced it everywhere at sea (island-stop design.md D7).
+## SurvivalRules.sea_heat_capped is its one switch.
 @export var sea_heat_cap: float
 
 @export_group("Energy")

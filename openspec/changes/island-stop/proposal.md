@@ -80,6 +80,7 @@ None.
   - ADDED: Raft maximum and fittings at sea, Defensas at sea, Toldo at sea, and Fittings ride with the raft.
   - MODIFIED: Vessel look on the crossing (the share is of the vessel's maximum, which a fitted raft raises). No in-flight change modifies it.
   - Not touched: "Raft integrity on the crossing", "Arrival" and "Joining during a crossing", which crossing-gameplay and balsero-lore already modify.
+- `survival-meters`, MODIFIED "Heat" (added when island-pressure merged first): island-pressure's sea cap is off everywhere at sea now that the toldo ships, and the sea scenarios follow.
 - `inventory-hud`, all ADDED:
   - The raft's prompt shows its state
   - Raft work list
