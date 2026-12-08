@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JourneyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/journey_data.gd" id="1_journey"]
+
+[resource]
+script = ExtResource("1_journey")
+total_miles = 90
+islands = Array[StringName]([&"sandbar", &"coast_cay", &"reef_traps", &"reef_traps", &"reef_traps", &"reef_traps"])
+island_miles = PackedInt32Array(0, 6, 20, 35, 50, 66)
+act_starts = PackedInt32Array(1, 3, 6)
+act_names_es = PackedStringArray("La costa", "El arrecife", "La corriente")
+act_names_en = PackedStringArray("The coast", "The reef", "The current")
+ramp_from_index = 2
