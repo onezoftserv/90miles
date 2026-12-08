@@ -200,3 +200,15 @@ func test_four_players_on_a_two_boat_coast_cay_get_four_boats_45_s_apart() -> vo
 func test_one_boat_alone_starts_its_horizon_at_once() -> void:
 	_spawner()
 	assert_eq((_boats()[0].brain as PatrolRoute).clock_s, 0.0)
+
+
+# The world and the watch point at each other; freeing the island must free both.
+func test_solo_a_freed_island_lets_its_world_and_watch_go() -> void:
+	_spawner()
+	var world_ref: WeakRef = weakref(spawner.world)
+	var watch_ref: WeakRef = weakref(spawner.watch)
+	spawner = null
+	session.free()
+	session = null
+	assert_null(world_ref.get_ref(), "the world outlives its island")
+	assert_null(watch_ref.get_ref(), "the watch outlives its island")
