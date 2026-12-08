@@ -31,9 +31,9 @@ func start(duration: float) -> void:
 	target = null
 
 
-## Starts timing a press on `on` for its hold time and locks it.
-func lock(on: Interactable) -> void:
-	start(on.hold_time_s)
+## Starts timing a press on `on` for its hold time (as `by` holds it, when given) and locks it.
+func lock(on: Interactable, by: Node = null) -> void:
+	start(on.hold_time_for(by))
 	target = on
 
 

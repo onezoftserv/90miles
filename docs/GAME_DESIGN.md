@@ -212,6 +212,7 @@ Full lore and behavior specs in `BESTIARY.md`. Summary:
 | Barracuda school | Swarm shiny objects | Brogue jackal pack |
 | Portuguese man o' war | Passive drifting trap; paralysis sting | SPD / Brogue traps |
 | Land crabs | Night thieves; steal from stashes | SPD sewer crab |
+| La cangrejera | From island 2, an announced night raid out of one nest per island: bites and steals carried food; water, the raft, a fire or an empty bag keep it off, and the nest grows each night until kicked in | DST hound wave and spider den |
 | Seagulls | Steal food and flee; the same species rides the final crossing as the *galleguito* | Brogue monkey |
 | Mosquito cloud | Energy drain at dusk | Brogue / DCSS gas |
 | American crocodile | Drags you under in still water | Brogue bog monster |
@@ -247,6 +248,13 @@ Any player can do anything; backgrounds do it better. Solo uses the same base nu
 - A raft needs everyone's materials; crafting a shared project pools inventories.
 - Downed players can be dragged, revived with water, and fed.
 - Morale is shared: losing a player hits everyone.
+- Hands (`coop-hands`, provisional numbers in `party_tuning.tres` and `crossing_tuning.tres`; each rule's solo case is in its spec):
+  - **Hand-over.** Hold the give button (G, gamepad Y) for 0.4 s to hand one unit of the selected item to the standing teammate within 1 tile. The host moves it; a teammate with no room or at the weight limit refuses ("Papo no puede con más peso."). Keepsakes stay with their owner and nothing changes hands at sea. Solo: the button does nothing.
+  - **Revive pays.** Standing a downed teammate up gives the reviver +15 morale. The revived player comes back at 30 health with no other penalty.
+  - **The downed cost.** Each downed teammate drains every standing player's morale by 4 a minute until they are revived or die (the −30 for a death stays). Solo: a last stand is not downed, so nothing drains.
+  - **Vigía.** A rider who stands at the bow of their deck for 2 s, untied and not paddling, is the lookout: the whole party sees each fin, rock and debris 2 s sooner and the squall's lines come 2 s sooner. Solo: the one rider can watch, but not watch and paddle.
+  - **Achicador.** A rider who has just plugged a leak plugs the next within 10 s in 1 s instead of 2. Solo: the same.
+  - **Who needs it more.** A drink or a meal you are about to take while your own meter is over 60 and a teammate within 5 tiles is under 25 reads "A Papo le hace más falta." Nothing is refused.
 - Difficulty scales per head (`la-travesia`): island consumables (coconuts and food pick-ups) ×(1 + 0.6 per extra player), the reef's seep gives 2, 3, 4, 5 cups, and the raft asks 2 more driftwood and 1 more rope per extra player (each island with a raft site holds that many more). Reefs thin 10% per ramp stage past the first. The secret cay is never scaled: its handmade contents are the same for 1–4 players and it has no patrols (`ISLANDS.md` "Secret: El cayo sin norte").
 - Voice chat is not built in; players use their own. Quick-chat wheel with Cuban phrases (*¡Dale!*, *¡Agua!*, *¡Pa'llá no!*, *¡Tiburón!*).
 
@@ -255,6 +263,8 @@ Any player can do anything; backgrounds do it better. Solo uses the same base nu
 Full backstories in `CHARACTERS.md`. Important NPCs (handwritten in v1, AI dialogue in v2) are **Ramón** the fisherman, **La Vieja Caridad** the lighthouse hermit, **Yunior** the kid, **El Capitán Rodríguez** (guardacostas), and the rescued balseros **Dayana**, **Papo** and **El Chino**. Minor NPCs use handwritten lines.
 
 Rescued balseros join your party as AI companions (like Brogue's freed captives). Each needs something to survive the trip and each changes the ending.
+
+**Built first (`first-voices`):** Ramón stands on the first reef of the journey (island 3), beside the lobster traps, and nothing can hurt or hunt him. A held interact opens a talk on the talking player's HUD only, and nothing pauses. The first talk introduces him and his question about a blue raft; later talks rotate. He asks one favour, once a run and shared by the party: 2 driftwood from the talking player mend a trap, and he pays 1 lobster and 2 rope. One player can do it alone. After the first talk the player's libreta gains a line about him. His lines, the favour and where he stands are data (`resources/npcs/ramon.tres`, `resources/dialogue/ramon_*.tres`); nothing is remembered between runs yet.
 
 ## 12. Found texts
 

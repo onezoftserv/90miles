@@ -16,6 +16,11 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var fin_west: PackedStringArray
 @export var fin_east: PackedStringArray
 @export var leak: PackedStringArray
+## coop-hands "Vigía": the line when a lookout takes the bow, and the lookout's early call of a rock
+## and of debris still beyond the sea's north edge.
+@export var lookout_on: PackedStringArray
+@export var early_rock: PackedStringArray
+@export var early_debris: PackedStringArray
 ## The vessel's name before its integrity on the strip, by DataEnums.Vessel.
 @export var vessel_names: Dictionary[int, PackedStringArray]
 ## What the strip says for a rider with no vessel (swimming).

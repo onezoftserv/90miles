@@ -2,7 +2,7 @@ class_name PartyTuning
 extends Resource
 ## la-travesia "Per head" and "The ramp" on islands: every number of the per-player and per-stage
 ## rules for what an island holds and what the raft asks, only in res://resources/party_tuning.tres
-## (the script has no defaults, like CrossingTuning). DifficultyScaling is the one reader.
+## (the script has no defaults, like CrossingTuning). DifficultyScaling reads those; the "Hands" group (coop-hands) holds the co-op numbers of the hand-over, the revive's morale, the downed drain and the nudge.
 
 const STANDARD_PATH: String = "res://resources/party_tuning.tres"
 
@@ -22,6 +22,20 @@ const STANDARD_PATH: String = "res://resources/party_tuning.tres"
 @export var thin_after_stage: int
 ## A thinned kind never drops below this many units while the island held any.
 @export var thin_floor_units: int
+
+@export_group("Hands")
+## coop-hands "Hand-over": seconds the give button is held before the request goes to the host.
+@export var handover_hold_s: float
+## coop-hands "Revive pays": morale the reviver gains when their use stands a downed teammate up.
+@export var revive_morale: float
+## coop-hands "The downed cost": morale each standing player loses per second for each teammate
+## who is downed (not dead, not out of play).
+@export var downed_teammate_morale_per_s: float
+## coop-hands "Who needs it more": the nudge shows when a teammate within `nudge_radius_tiles` has
+## the meter under `nudge_teammate_below` and the player's own is over `nudge_own_above`.
+@export var nudge_teammate_below: float
+@export var nudge_own_above: float
+@export var nudge_radius_tiles: float
 
 
 static func standard() -> PartyTuning:

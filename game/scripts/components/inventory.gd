@@ -55,6 +55,36 @@ func add(id: StringName, count: int = 1, uses: int = -1) -> int:
 	return added
 
 
+## Why one more unit of `id` would not go in (coop-hands "Hand-over"), as `add` decides it: the
+## weight first, then a slot. ROOM_OK when it fits.
+enum Room { ROOM_OK, TOO_HEAVY, NO_SLOT, UNKNOWN }
+
+
+func room_for(id: StringName) -> Room:
+	var item := item_for(id)
+	if item == null:
+		return Room.UNKNOWN
+	if weight() + item.weight > tuning.weight_limit + 0.0001:
+		return Room.TOO_HEAVY
+	return Room.ROOM_OK if _slot_for(id, item) != null else Room.NO_SLOT
+
+
+## Host: moves one unit from slot `index` into `to`, with the uses it has left (a half-used tool
+## stays half used). All or nothing: false, and both unchanged, when the slot is empty or `to`
+## has no room.
+func hand_unit(index: int, to: Inventory) -> bool:
+	if to == null or to == self or index < 0 or index >= slots.size() or slots[index].is_empty():
+		return false
+	var slot := slots[index]
+	if to.add(slot.item_id, 1, slot.uses_left) < 1:
+		return false
+	slot.count -= 1
+	if slot.count <= 0:
+		slot.clear()
+	changed.emit()
+	return true
+
+
 func count_id(id: StringName) -> int:
 	var total: int = 0
 	for slot: InventorySlot in slots:

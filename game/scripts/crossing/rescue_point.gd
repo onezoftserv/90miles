@@ -46,6 +46,13 @@ func usable_by(by: Node) -> bool:
 	return aboard and (kind == Kind.LASH or user != swimmer)
 
 
+## coop-hands "Achicador": a plug is quicker for a rider who has just plugged a leak.
+func hold_time_for(by: Node) -> float:
+	if kind == Kind.PLUG and is_instance_valid(crossing) and by is PlayerBody:
+		return crossing.plug_hold_s_for(crossing.peer_of(by as PlayerBody))
+	return hold_time_s
+
+
 ## A paddle paddles for as long as the button is held: letting go stops it.
 func release(by: Node) -> void:
 	if kind == Kind.PADDLE and is_instance_valid(crossing) and by is PlayerBody:

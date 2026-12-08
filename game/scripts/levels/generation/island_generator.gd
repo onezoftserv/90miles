@@ -80,7 +80,9 @@ static func attempt_island(run_seed: int, index: int, chain: ChainData, catalog:
 		"failures": failures, "terrain": painted["terrain"], "land_count": painted["land_count"],
 		"shore_width": painted["shore_width"], "land_target": painted["land_target"], "relaxed": relaxed, "spine_tiles": painted["spine_tiles"], "rolled_tiles": painted["rolled_tiles"],
 	}
-	if not placer.landing.is_empty():
+	# island-zones: an attempt whose placement already failed is not written, built or checked
+	# again; its failures are the placer's.
+	if not placer.landing.is_empty() and failures.is_empty():
 		island.layout = IslandLayoutWriter.emit(chain, index, placer, catalog)
 		island.built = IslandLayout.build(island.layout)
 		island.island_hash = IslandLayoutWriter.digest(island.layout)

@@ -6,6 +6,9 @@ extends GutTest
 ## (8, 6, 6, 6); the raft asks 2 more driftwood and 1 more rope per extra player, so an island with a
 ## raft site holds that many more (8, 10, 12, 14), handmade islands included, and the seep gives 2,
 ## 3, 4, 5 cups.
+## Re-pinned 2026-12-08 (island-zones): a solo reef holds 9 rope (6 at the traps, 2 on the flotsam
+## line, 1 at the empty raft), not 8, and two lobsters; the 8 driftwood lie in three places, and
+## every reef has a grove.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 
@@ -61,7 +64,7 @@ func test_the_reefs_driftwood_by_party_size() -> void:
 		var scene := _placed(players)
 		assert_eq(scene._session.island_difficulty().players, players, "%d living, connected players" % players)
 		assert_eq(_units(scene, &"driftwood"), expected[players - 1], "driftwood for %d players" % players)
-		assert_eq(_units(scene, &"rope"), 8 + players - 1, "6 trap rope and 2 flotsam rope, and 1 per extra player")
+		assert_eq(_units(scene, &"rope"), 9 + players - 1, "6 trap rope, 2 flotsam rope and the empty raft's 1, and 1 per extra player")
 		assert_eq(_units(scene, &"inner_tube"), 2, "the tubes are the same for any party")
 		assert_eq(_units(scene, &"rain_cup"), players + 1, "the seep gives 2, 3, 4, 5 cups")
 		var crewed: RecipeData = DifficultyScaling.for_players(players).crewed(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
@@ -84,14 +87,18 @@ func test_party_pickups_keep_every_cell_in_reading_order() -> void:
 func test_a_solo_reef_keeps_every_driftwood() -> void:
 	var scene := _placed(1)
 	assert_eq(_units(scene, &"driftwood"), 8)
-	assert_eq(_lying(scene, &"driftwood").size() + _lying(scene, &"rope").size() + _lying(scene, &"inner_tube").size() + _lying(scene, &"plastic_jug").size() + _lying(scene, &"rain_cup").size(), island.built.pickups.size(), "every pick-up lies there")
+	assert_eq(_units(scene, &"lobster"), 2, "two traps hold a lobster")
+	var lying: int = 0
+	for item_id: StringName in [&"driftwood", &"rope", &"inner_tube", &"plastic_jug", &"rain_cup", &"lobster", &"sea_grapes"]:
+		lying += _lying(scene, item_id).size()
+	assert_eq(lying, island.built.pickups.size(), "every pick-up lies there")
 
 
 func test_four_players_never_lose_the_raft() -> void:
 	var scene := _placed(4)
 	assert_eq(_units(scene, &"driftwood"), 14)
 	assert_eq(_units(scene, &"inner_tube"), 2)
-	assert_eq(_units(scene, &"rope"), 11, "6 trap rope, 2 flotsam rope and 3 for the party")
+	assert_eq(_units(scene, &"rope"), 12, "6 trap rope, 2 flotsam rope, the empty raft's 1 and 3 for the party")
 	assert_eq(IslandSource.hash_of(scene.layout), island.island_hash, "the island hash is the 1-player one")
 	assert_eq(IslandLayoutWriter.digest(scene.layout), island.island_hash)
 
@@ -161,7 +168,7 @@ func test_a_solo_reef_thins_with_the_stage() -> void:
 		assert_eq(nuts, expected_nuts[index - 3], "coconuts on island %d" % index)
 		assert_eq(_units(scene, &"rain_cup"), expected_cups[index - 3], "cups on island %d" % index)
 		assert_eq(_units(scene, &"driftwood"), 8, "the raft's materials never thin")
-		assert_eq(_units(scene, &"rope"), 8)
+		assert_eq(_units(scene, &"rope"), 9)
 
 
 func test_a_solo_players_seep_fills_again() -> void:

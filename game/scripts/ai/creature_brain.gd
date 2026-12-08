@@ -56,6 +56,11 @@ func shoo(_creature: Creature, _by: Node2D) -> bool:
 	return false
 
 
+## Whether its interaction is offered now; read on every peer from the synced state.
+func can_interact(_creature: Creature) -> bool:
+	return true
+
+
 ## Its shoo prompt's interaction priority: 1 beats the ground's 0 (a gull over its palm); a
 ## machine that stays by a rider ranks itself lower (creature-perch-ride).
 func interact_priority() -> int:

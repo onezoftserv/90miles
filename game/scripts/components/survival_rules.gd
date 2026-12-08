@@ -46,9 +46,11 @@ static func sea_heat_capped(context: MeterContext, tuning: SurvivalTuning) -> bo
 
 ## Morale change per second: a teammate restores; at night, having neither a teammate nor a lit
 ## fire nearby drains. A fire only stops the drain, so one player can hold morale alone.
+## Each downed teammate adds its own drain on top (coop-hands "The downed cost").
 static func morale_rate(context: MeterContext, tuning: SurvivalTuning) -> float:
+	var rate: float = 0.0
 	if context.teammate_nearby:
-		return tuning.morale_company_per_s
-	if context.phase == DataEnums.DayPhase.NIGHT and not context.near_fire:
-		return -tuning.morale_alone_night_per_s
-	return 0.0
+		rate = tuning.morale_company_per_s
+	elif context.phase == DataEnums.DayPhase.NIGHT and not context.near_fire:
+		rate = -tuning.morale_alone_night_per_s
+	return rate - maxf(context.downed_morale_drain_per_s, 0.0)

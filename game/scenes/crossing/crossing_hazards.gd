@@ -13,6 +13,8 @@ extends Node2D
 
 ## Leak spurts sit just over the deck and under the riders.
 const SPURT_Z: int = -19
+## coop-hands "Vigía": the lookout's early mark sits this far inside the sea's north edge.
+const EARLY_MARK_INSET_PX: float = 6.0
 
 ## art-crossing-hazards D2-D4: the rock (32x16) and its collar (3 frames of 36x6), the debris (16x10)
 ## and its collar (2 frames of 18x4), and the leak's jet (3 frames of 9x12).
@@ -68,6 +70,11 @@ func _draw_spurts() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.finished:
 		return
+	# coop-hands "Vigía": the bow spot on each deck, a 3 px mark that lights while a rider is on watch.
+	for spot: Vector2 in crossing.bow_spots():
+		var at: Vector2 = (spot - _spurts.global_position).round()
+		_spurts.draw_rect(Rect2(at - Vector2(2.0, 2.0), Vector2(5.0, 5.0)), HudStyle.OUTLINE)
+		_spurts.draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(3.0, 3.0)), HudStyle.SUN if crossing.lookout != 0 else HudStyle.CREAM)
 	for index: int in crossing.leaks.list.size():
 		var look := CrossingArt.spurt_look(crossing, index)
 		if look.is_empty():
@@ -94,10 +101,36 @@ func shown_beats() -> Array:
 	return shown
 
 
+## coop-hands "Vigía": where the lookout's early marks are drawn, in the crossing's coordinates: one
+## at the sea's north edge in the lane of each rock and debris called before it shows.
+func early_marks() -> Array[Vector2]:
+	var crossing := get_parent() as Crossing
+	var marks: Array[Vector2] = []
+	if crossing == null or crossing.plan == null or crossing.finished:
+		return marks
+	var sea := crossing.sea_rect()
+	for beat: CrossingBeat in crossing.early_beats():
+		var x: float = clampf(crossing.beat_center(beat).x, sea.position.x + EARLY_MARK_INSET_PX, sea.end.x - EARLY_MARK_INSET_PX)
+		marks.append(Vector2(roundf(x), sea.position.y + EARLY_MARK_INSET_PX) - global_position)
+	return marks
+
+
+# A small chevron pointing down the lane: sun yellow on a dark outline, the HUD's colours.
+func _draw_early_mark(at: Vector2) -> void:
+	for row: int in 3:
+		var half: float = 3.0 - row
+		draw_rect(Rect2(at + Vector2(-half - 1.0, row * 2.0 - 1.0), Vector2(half * 2.0 + 3.0, 4.0)), HudStyle.OUTLINE)
+	for row: int in 3:
+		var half: float = 3.0 - row
+		draw_rect(Rect2(at + Vector2(-half, row * 2.0), Vector2(half * 2.0 + 1.0, 2.0)), HudStyle.SUN)
+
+
 func _draw() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null:
 		return
+	for mark: Vector2 in early_marks():
+		_draw_early_mark(mark)
 	for pair: Array in shown_beats():
 		var beat := pair[0] as CrossingBeat
 		match beat.kind:

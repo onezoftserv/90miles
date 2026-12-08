@@ -14,6 +14,7 @@ No key, mouse button or gamepad button is bound to two of these actions (`test_i
 | `crouch` | Crouch while held | Ctrl or C | B (button 1) |
 | `interact` | Use what the prompt names; choose in the crafting list | E | A (button 0) |
 | `use_item` | Use the selected item (hold for its time) | F | X (button 2) |
+| `give_item` | Hand one unit of the selected item to the teammate within 1 tile (hold 0.4 s; co-op only, `coop-hands`) | G | Y (button 3) |
 | `slot_1` ... `slot_9` | Select screen slots 1 to 9 | 1 ... 9 (number row) | none |
 | `slot_10` | Select screen slot 10 | 0 | none |
 | `slot_11` | Select screen slot 11 | - (minus) | none |

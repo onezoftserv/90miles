@@ -36,6 +36,9 @@ var island_run_seed: int = 0
 ## Where creature ids are read from (the session's catalog; the game's content by default).
 var catalog: ContentCatalog = null
 
+## island-threats: the night raid's numbers (the raider's bites, the raft's safe radius, the kick).
+var threat: ThreatTuning = preload("res://resources/threat_tuning.tres")
+
 # The island's patrol loop and the rules' read-only sea distances, built once for every boat.
 var _patrol_loops: Dictionary[String, PatrolLoop] = {}
 var _patrol_rules: PatrolTriggers = null
@@ -152,6 +155,36 @@ func fire_covering(position: Vector2) -> Node2D:
 		if fire.global_position.distance_to(position) < light_radius_px():
 			return fire
 	return null
+
+
+## Beached rafts (island-threats "Raid counters"): built Raft structures, by position.
+func rafts() -> Array[Node2D]:
+	var found: Array[Node2D] = []
+	for node: Node in _tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+		if node is Raft and not node.is_queued_for_deletion():
+			found.append(node as Node2D)
+	return found
+
+
+## Whether `position` is on a beached raft: within the raft's safe radius.
+func on_raft(position: Vector2) -> bool:
+	var reach: float = threat.raft_safe_tiles * CreatureNav.TILE
+	for raft: Node2D in rafts():
+		if raft.global_position.distance_to(position) <= reach:
+			return true
+	return false
+
+
+## Whether `position` is in water (shallows included).
+func in_water(position: Vector2) -> bool:
+	return TerrainQuery.is_water(terrain.terrain_at(CreatureNav.cell_of(position)))
+
+
+## island-threats "Raid counters": a player standing in water, on a beached raft or in a lit fire's
+## light is out of a land raider's reach.
+func is_sheltered(body: PlayerBody) -> bool:
+	var at: Vector2 = body.global_position
+	return in_water(at) or is_swimming(body) or on_raft(at) or fire_covering(at) != null
 
 
 ## Food lying on the ground, in a stable order.

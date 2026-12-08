@@ -51,6 +51,9 @@ var _line: Label
 var _track_left_px: float = 60.0
 var _known_leaks: int = 0
 var _leak_line_until_s: float = -1.0
+# coop-hands "Vigía": whether a lookout stood watch last frame, and until when its line shows.
+var _had_lookout: bool = false
+var _lookout_line_until_s: float = -1.0
 
 
 func _ready() -> void:
@@ -187,18 +190,27 @@ func current_line(locale: String = "es") -> String:
 	var now: float = crossing.elapsed_s
 	if now < _leak_line_until_s:
 		return HudText.pick(text.leak, locale)
-	for item: RefCounted in crossing.plan.events:
-		var beat := item as CrossingBeat
+	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, a
+	# fin's line shows from when it was seen, and a rock or debris still beyond the north edge is
+	# called.
+	var lead: float = crossing.early_lead_s()
+	for index: int in crossing.plan.events.size():
+		var beat := crossing.plan.events[index] as CrossingBeat
 		match beat.kind:
 			CrossingBeat.Kind.SQUALL:
-				if _showing(now, beat.time_s - text.squall_near_s):
+				if _showing(now, beat.time_s - text.squall_near_s - lead):
 					return HudText.pick(text.squall_near, locale)
-				if _showing(now, beat.time_s - text.squall_far_s):
+				if _showing(now, beat.time_s - text.squall_far_s - lead):
 					return HudText.pick(text.squall_far, locale)
 			CrossingBeat.Kind.SHARK_PASS:
-				var warn_at: float = maxf(beat.time_s - crossing.tuning.shark_lead_s, 0.0)
+				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
+				var warn_at: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
 				if _showing(now, warn_at) and not crossing.is_shooed(beat):
 					return HudText.pick(text.fin_east if beat.side() == CrossingBeat.Side.EAST else text.fin_west, locale)
+	for beat: CrossingBeat in crossing.early_beats():
+		return HudText.pick(text.early_rock if beat.kind == CrossingBeat.Kind.ROCK else text.early_debris, locale)
+	if now < _lookout_line_until_s:
+		return HudText.pick(text.lookout_on, locale)
 	return ""
 
 
@@ -221,6 +233,12 @@ func _refresh() -> void:
 	if open > _known_leaks:
 		_leak_line_until_s = crossing.elapsed_s + text.line_s
 	_known_leaks = open
+	var has_lookout: bool = crossing.lookout != 0
+	if has_lookout and not _had_lookout:
+		_lookout_line_until_s = crossing.elapsed_s + text.line_s
+	elif not has_lookout:
+		_lookout_line_until_s = -1.0
+	_had_lookout = has_lookout
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
 	_track_left_px = minf(LABEL_INSET_PX + HudStyle.GLYPH_PX * _label.text.length() + TRACK_GAP_PX, STRIP_RECT.size.x - TRACK_RIGHT_PX - TRACK_MIN_PX)

@@ -514,6 +514,8 @@ func _build_run(as_client: bool = false) -> void:
 	travel.left_the_chain.connect(_check_run_over)
 	# la-travesia: this peer's libreta (its profile sits beside the settings file).
 	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
+	# first-voices: the run's standing NPCs (Ramón on the first reef).
+	NpcKeeper.attach(travel)
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)
@@ -542,6 +544,7 @@ func _enter_run() -> void:
 	add_child(hud)
 	hud.bind(session, session.multiplayer.get_unique_id(), session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
 	LibretaKeeper.of(session).open(hud)
+	NpcKeeper.of(session).open(hud)
 	# The run menu (run-menu design D1): its Ajustes saves into these settings, and "Abandonar"
 	# leaves as "Volver al inicio" does, for every role (design D5). Deferred: the menu is freed
 	# with the HUD.

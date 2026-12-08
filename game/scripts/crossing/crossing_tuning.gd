@@ -82,6 +82,18 @@ const PLANK_ID: StringName = &"plank"
 @export var grab_priority: int
 @export var plug_priority: int
 
+@export_group("Stations")
+## coop-hands "Vigía": a rider aboard, untied and not paddling, who has stood within
+## `vigia_reach_tiles` of their deck's bow spot for `vigia_stand_s` is the lookout; while there is
+## one, every fin, rock and debris is warned `vigia_lead_s` earlier and so are the squall's lines.
+@export var vigia_stand_s: float
+@export var vigia_lead_s: float
+@export var vigia_reach_tiles: float
+## coop-hands "Achicador": a rider who plugged a leak plugs the next one within `achique_window_s`
+## in `achique_hold_factor` of the plug hold.
+@export var achique_window_s: float
+@export var achique_hold_factor: float
+
 @export_group("Squall")
 ## The squall's blow: the seconds after its hit when paddling slows and no beat is rolled.
 @export var squall_blow_s: float

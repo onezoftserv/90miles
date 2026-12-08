@@ -64,3 +64,31 @@ static func seconds(astar: AStarGrid2D, from: Vector2i, to: Vector2i) -> float:
 
 static func by_text(a: StringName, b: StringName) -> bool:
 	return String(a) < String(b)
+
+
+## island-zones: the "collect everything" tour of a lone arrival, in seconds of walking: from the
+## first landing cell to the nearest pick-up not yet taken (palms count: their coconuts are
+## collected), again and again, then to the raft site. The next stop is chosen by the chamfer walk
+## map; each leg is timed on the AStarGrid2D, the measure the other walk tests use.
+static func tour_seconds(built: IslandLayout) -> float:
+	var grid := IslandGrid.new(built.size.x, built.size.y)
+	var walkable: PackedInt32Array = grid.mask_of(terrain_of(built), IslandLayout.WALKABLE)
+	var astar: AStarGrid2D = walk_grid(built)
+	var left: Array[Vector2i] = []
+	for pickup: Dictionary in built.pickups:
+		left.append(pickup["cell"])
+	left.append_array(built.palms)
+	var at: Vector2i = built.landing_cells()[0]
+	var total: float = 0.0
+	while not left.is_empty():
+		var walk: PackedInt32Array = grid.chamfer_walk(walkable, at)
+		var best: int = 0
+		for k: int in range(1, left.size()):
+			var a: int = walk[grid.index_of(left[k])]
+			var b: int = walk[grid.index_of(left[best])]
+			if a < b or a == b and (left[k].y < left[best].y or left[k].y == left[best].y and left[k].x < left[best].x):
+				best = k
+		var next: Vector2i = left.pop_at(best)
+		total += seconds(astar, at, next)
+		at = next
+	return total + seconds(astar, at, built.raft_site)

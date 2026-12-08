@@ -2,6 +2,10 @@ extends GutTest
 ## island-generation "Chain template as data" and "The reef cay's template loads": the reef cay's
 ## chain template, its four POI files, the creature rules that read REEF and the party-scaling
 ## default of a handmade glyph.
+## Re-pinned 2026-12-08 (island-zones): the reef is 128×96 with 2,000–2,600 land cells round a long
+## bent spine, its POIs are six zones at least 16 tiles apart with walk bands that put the raft's
+## materials far from the landing, the grove and the empty raft are guaranteed, the sea grape
+## thicket is rolled, two traps hold a lobster and the driftwood is split over three places.
 
 const T := DataEnums.Terrain
 
@@ -22,33 +26,34 @@ func test_the_reef_template_loads_with_every_value() -> void:
 	assert_not_null(chain, "chains/reef_traps.tres loads as ChainData")
 	if chain == null:
 		return
-	assert_eq(chain.grid_size, Vector2i(96, 64))
+	assert_eq(chain.grid_size, Vector2i(128, 96))
 	assert_eq(chain.edge_margin_tiles, 8)
-	assert_eq(chain.land_cells, Vector2i(1000, 1300))
+	assert_eq(chain.land_cells, Vector2i(2000, 2600))
 	assert_eq(chain.land_fraction, Vector2(0.16, 0.22))
 	assert_eq(chain.landmass_count, 1)
-	assert_eq(chain.max_inland_distance_tiles, 10)
+	assert_eq(chain.max_inland_distance_tiles, 16)
 	assert_eq(chain.shallows_width_tiles, Vector2i(2, 2))
 	assert_eq(chain.beach_width_tiles, Vector2i(2, 4))
 	assert_eq(chain.shore_terrain, T.ROCK)
 	assert_eq(chain.lee_terrain, T.BEACH)
 	assert_eq(chain.lee_facing, Vector2i(-1, 0))
 	assert_eq(chain.biome_weights, {T.SCRUB: 0.7, T.ROCK: 0.3})
-	assert_eq(chain.shape_length_tiles, Vector2i(50, 66))
-	assert_eq(chain.shape_bend_degrees, Vector2i(0, 60))
-	assert_eq(chain.shape_half_width_tiles, Vector2i(7, 11))
+	assert_eq(chain.shape_length_tiles, Vector2i(130, 170))
+	assert_eq(chain.shape_bend_degrees, Vector2i(150, 210))
+	assert_eq(chain.shape_half_width_tiles, Vector2i(6, 9))
 	assert_eq(chain.landing_cell_count, 4)
 	assert_eq(chain.landing_spread_tiles, 5)
-	assert_eq(chain.raft_site_walk_s, Vector2(0.5, 3.0))
-	assert_eq(chain.far_end_walk_s, Vector2(9.0, 22.0))
+	assert_eq(chain.raft_site_walk_s, Vector2(3.0, 8.0))
+	assert_eq(chain.far_end_walk_s, Vector2(25.0, 45.0))
 	assert_eq(chain.poi_walk_s, {
-		&"flotsam_line": Vector2(1, 7), &"limestone_cave": Vector2(6, 18),
-		&"lobster_traps": Vector2(6, 22), &"palm_grove": Vector2(3, 15),
+		&"flotsam_line": Vector2(4, 15), &"limestone_cave": Vector2(15, 40),
+		&"lobster_traps": Vector2(12, 45), &"palm_grove": Vector2(8, 30),
+		&"balsa_vacia": Vector2(20, 45), &"uvero": Vector2(10, 40),
 	})
-	assert_eq(chain.poi_count, Vector2i(3, 6))
+	assert_eq(chain.poi_count, Vector2i(5, 6))
 	assert_eq(chain.signature_poi_id, &"lobster_traps")
-	assert_eq(chain.guaranteed_poi_ids, [&"limestone_cave", &"flotsam_line"] as Array[StringName])
-	assert_eq(chain.poi_chances, {&"palm_grove": 0.5})
+	assert_eq(chain.guaranteed_poi_ids, [&"flotsam_line", &"palm_grove", &"limestone_cave", &"balsa_vacia"] as Array[StringName])
+	assert_eq(chain.poi_chances, {&"uvero": 0.5})
 	assert_eq(chain.route_count, Vector2i(2, 3))
 	assert_eq(chain.routes.size(), 2)
 	if chain.routes.size() == 2:
@@ -57,17 +62,25 @@ func test_the_reef_template_loads_with_every_value() -> void:
 		assert_eq(chain.routes[1].route_id, &"binoculars_swim")
 		assert_false(chain.routes[1].guaranteed)
 		assert_eq(chain.routes[1].weight, 1.0)
-	assert_eq(chain.ambient_resources.size(), 1)
-	if chain.ambient_resources.size() == 1:
+	assert_eq(chain.ambient_resources.size(), 2)
+	if chain.ambient_resources.size() == 2:
 		var wood: SpawnEntryData = chain.ambient_resources[0]
 		assert_eq(wood.ref_id, &"driftwood")
-		assert_eq(wood.count, Vector2i(8, 8))
+		assert_eq(wood.count, Vector2i(3, 3), "3 of the 8 driftwood lie on the beach")
 		assert_eq(wood.per_cell, 1)
 		assert_eq(wood.on_terrain, [T.BEACH] as Array[DataEnums.Terrain])
-		assert_eq(wood.apart_tiles, 3)
+		assert_eq(wood.apart_tiles, 6)
 		assert_eq(wood.respawn, DataEnums.RespawnTrigger.SQUALL)
 		assert_eq(wood.party_scaling_per_extra_player, 0.8)
 		assert_eq(wood.group, &"beach")
+		var rocks: SpawnEntryData = chain.ambient_resources[1]
+		assert_eq(rocks.ref_id, &"driftwood")
+		assert_eq(rocks.count, Vector2i(2, 2), "2 on the rock shore")
+		assert_eq(rocks.on_terrain, [T.ROCK] as Array[DataEnums.Terrain])
+		assert_eq(rocks.beside_terrain, [T.SHALLOWS] as Array[DataEnums.Terrain])
+		assert_eq(rocks.apart_tiles, 30)
+		assert_eq(rocks.respawn, DataEnums.RespawnTrigger.SQUALL)
+		assert_eq(rocks.group, &"rocks")
 	assert_eq(chain.set_piece_chance, 0.0)
 	assert_eq(chain.bottle_note_count, Vector2i(0, 0))
 	assert_eq(chain.important_text_count, 0)
@@ -86,8 +99,18 @@ func test_the_lobster_traps() -> void:
 		return
 	assert_eq(traps.placement, DataEnums.Placement.SHORELINE)
 	assert_eq(traps.anchor_terrain, [T.ROCK] as Array[DataEnums.Terrain])
-	assert_eq(traps.loot.size(), 1)
-	if traps.loot.size() == 1:
+	assert_eq(traps.min_distance_tiles, 16)
+	assert_eq(traps.loot.size(), 2)
+	if traps.loot.size() == 2:
+		var lobster: SpawnEntryData = traps.loot[1]
+		assert_eq(lobster.ref_id, &"lobster")
+		assert_eq(lobster.count, Vector2i(2, 2), "two of the traps hold a lobster")
+		assert_eq(lobster.on_terrain, [T.SHALLOWS] as Array[DataEnums.Terrain])
+		assert_eq(lobster.beside_terrain, [T.ROCK] as Array[DataEnums.Terrain])
+		assert_eq(lobster.within_tiles, 10)
+		assert_eq(lobster.apart_tiles, 3)
+		assert_eq(lobster.respawn, DataEnums.RespawnTrigger.NEVER)
+		assert_eq(lobster.group, &"traps")
 		var rope: SpawnEntryData = traps.loot[0]
 		assert_eq(rope.ref_id, &"rope")
 		assert_eq(rope.count, Vector2i(6, 6))
@@ -141,6 +164,7 @@ func test_the_palm_grove() -> void:
 	if grove == null:
 		return
 	assert_eq(grove.placement, DataEnums.Placement.BEACH)
+	assert_eq(grove.min_distance_tiles, 16)
 	assert_eq(grove.palm_count, Vector2i(3, 3))
 	assert_eq(grove.palm_coconuts, Vector2i(5, 5))
 	assert_eq(grove.palm_terrain, T.BEACH)
@@ -152,9 +176,50 @@ func test_the_palm_grove() -> void:
 		assert_eq(grove.harvest_effects[0].amount, -5.0)
 
 
+func test_the_empty_raft() -> void:
+	var wreck := _poi(&"balsa_vacia")
+	assert_not_null(wreck)
+	if wreck == null:
+		return
+	assert_eq(wreck.placement, DataEnums.Placement.SHORELINE)
+	assert_eq(wreck.anchor_terrain, [T.ROCK] as Array[DataEnums.Terrain])
+	assert_true(wreck.needs_shoreline_access)
+	assert_eq(wreck.min_distance_tiles, 16)
+	var counts: Dictionary = {}
+	for entry: SpawnEntryData in wreck.loot:
+		counts[entry.ref_id] = entry.count
+		assert_eq(entry.on_terrain, [T.ROCK] as Array[DataEnums.Terrain])
+		assert_eq(entry.within_tiles, 4)
+		assert_eq(entry.apart_tiles, 2)
+		assert_eq(entry.respawn, DataEnums.RespawnTrigger.NEVER)
+		assert_eq(entry.group, &"wreck")
+	assert_eq(counts, {&"driftwood": Vector2i(3, 3), &"rope": Vector2i(1, 1)})
+
+
+func test_the_sea_grape_thicket() -> void:
+	var thicket := _poi(&"uvero")
+	assert_not_null(thicket)
+	if thicket == null:
+		return
+	assert_eq(thicket.placement, DataEnums.Placement.INTERIOR)
+	assert_eq(thicket.anchor_terrain, [T.SCRUB] as Array[DataEnums.Terrain])
+	assert_eq(thicket.anchor_min_water_tiles, 5)
+	assert_eq(thicket.min_distance_tiles, 16)
+	assert_eq(thicket.loot.size(), 1)
+	if thicket.loot.size() == 1:
+		var grapes: SpawnEntryData = thicket.loot[0]
+		assert_eq(grapes.ref_id, &"sea_grapes")
+		assert_eq(grapes.count, Vector2i(4, 4))
+		assert_eq(grapes.on_terrain, [T.SCRUB] as Array[DataEnums.Terrain])
+		assert_eq(grapes.within_tiles, 4)
+		assert_eq(grapes.apart_tiles, 2)
+		assert_eq(grapes.respawn, DataEnums.RespawnTrigger.NEVER)
+		assert_eq(grapes.group, &"uvero")
+
+
 func test_every_new_file_speaks_spanish_and_english() -> void:
 	var entries: Array[ContentData] = [chain]
-	for poi_id: StringName in [&"lobster_traps", &"limestone_cave", &"flotsam_line", &"palm_grove"]:
+	for poi_id: StringName in [&"lobster_traps", &"limestone_cave", &"flotsam_line", &"palm_grove", &"balsa_vacia", &"uvero"]:
 		entries.append(_poi(poi_id))
 	for entry: ContentData in entries:
 		assert_not_null(entry)
@@ -162,6 +227,9 @@ func test_every_new_file_speaks_spanish_and_english() -> void:
 			continue
 		assert_false(entry.name_es.is_empty(), "%s has a Spanish name" % entry.id)
 		assert_false(entry.name_en.is_empty(), "%s has an English name" % entry.id)
+		if entry is PoiData:
+			assert_false((entry as PoiData).description_es.is_empty(), "%s is described in Spanish" % entry.id)
+			assert_false((entry as PoiData).description_en.is_empty(), "%s is described in English" % entry.id)
 	assert_eq(chain.name_es, "El cayo del arrecife")
 	assert_eq(chain.name_en, "The reef cay")
 	assert_false(chain.description_es.is_empty(), "the reef's lore in Spanish")

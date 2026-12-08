@@ -103,6 +103,20 @@ func arrive() -> Dictionary:
 	return entry
 
 
+## first-voices: an extra line about someone met on this island (`key` names who), written once a
+## run, shown and kept like an island's line; nothing while this peer's player is dead. Returns
+## the entry written, or an empty Dictionary.
+func note(key: StringName, line: DialogueLineData) -> Dictionary:
+	if _local_dead():
+		return {}
+	var entry: Dictionary = book().write_note(key, travel.history.current_index(), _day(), line)
+	if entry.is_empty():
+		return entry
+	_show(entry)
+	line_written.emit(entry)
+	return entry
+
+
 ## The party landed at the end of the journey: the line on land is written (once), unless this
 ## peer's player is dead. Returns its entry, or an empty Dictionary.
 func land() -> Dictionary:

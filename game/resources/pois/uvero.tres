@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_grapes"]
+script = ExtResource("2_spawn")
+ref_id = &"sea_grapes"
+count = Vector2i(4, 4)
+per_cell = 1
+on_terrain = Array[int]([7])
+within_tiles = 4
+apart_tiles = 2
+group = &"uvero"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"uvero"
+name_es = "El uvero"
+name_en = "Sea grape thicket"
+description_es = "Matas de uva caleta metidas en el monte, lejos de la orilla. Cuatro racimos maduros: no llenan, pero entretienen el hambre."
+description_en = "Sea grape bushes deep in the scrub, far from the shore. Four ripe bunches: they don't fill you, but they keep hunger busy."
+category = 0
+placement = 3
+min_distance_tiles = 16
+anchor_terrain = Array[int]([7])
+anchor_min_water_tiles = 5
+object_count = 4
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_grapes")])

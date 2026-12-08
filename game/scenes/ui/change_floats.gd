@@ -46,7 +46,11 @@ func _process(delta: float) -> void:
 
 ## Follows the players of `run_session` from now on, forgetting any before.
 func bind(run_session: CoopSession) -> void:
+	if is_instance_valid(session) and session.item_handed.is_connected(_on_item_handed):
+		session.item_handed.disconnect(_on_item_handed)
 	session = run_session
+	if is_instance_valid(session):
+		session.item_handed.connect(_on_item_handed)
 	for followed: _Followed in _bodies.values():
 		followed.free_floats()
 	_bodies.clear()
@@ -105,6 +109,31 @@ func shown_count() -> int:
 	for followed: _Followed in _bodies.values():
 		count += followed.labels.size()
 	return count
+
+
+## Floats `text` in `color` over `player` now (coop-hands "Hand-over": "+1 Coco"). Nothing for a
+## body this peer does not show.
+func float_over(player: PlayerBody, text: String, color: Color) -> void:
+	if not is_instance_valid(player) or not player.is_inside_tree():
+		return
+	var key: int = player.get_instance_id()
+	var followed: _Followed = _bodies.get(key)
+	if followed == null:
+		followed = _Followed.new(player, _tuning)
+		_bodies[key] = followed
+	_add(followed, text, color)
+
+
+# coop-hands "Hand-over": the host moved one unit; "-1 <item>" floats over the giver and
+# "+1 <item>" over the receiver, on every peer.
+func _on_item_handed(from_peer: int, to_peer: int, item_id: StringName) -> void:
+	if not is_instance_valid(session):
+		return
+	var item_name: String = HudText.item_name(item_id, locale)
+	if item_name.is_empty():
+		return
+	float_over(session.body(from_peer), _text.line(&"gave_float", locale) % item_name, HudStyle.CREAM)
+	float_over(session.body(to_peer), _text.line(&"give_float", locale) % item_name, HudStyle.CREAM)
 
 
 func _label(player: PlayerBody, text: String) -> Label:

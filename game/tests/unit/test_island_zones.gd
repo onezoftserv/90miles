@@ -1,0 +1,342 @@
+extends GutTest
+## island-zones "A deeper reef", "Zones along the island", "The raft's materials are spread",
+## "The collect-everything tour", "The reef still travels" and "Generation stays fast", on run
+## seeds 1–20 at island indexes 3 and 6 (the first and the last reef of a run). Nothing here reads
+## the party: the walks are a lone arrival's, measured from the first landing cell on the
+## AStarGrid2D the other walk tests use, at MovementModel.WALK_SPEED (4 tiles a second). The last
+## three tests run a real offline session with exactly 1 player (no hosting, no port, no second
+## peer): the walk to a mend's materials, the mend and the travel on to the next reef.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const T := DataEnums.Terrain
+const REEF: StringName = &"reef_traps"
+const SEEDS: int = 20
+const INDEXES: Array[int] = [3, 6]
+const MEND: StringName = &"raft_mend"
+const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
+## Seconds of walking for the tour. The design asked for 150 s; a 2,000–2,600 cell island cannot
+## give it (design.md "The tour"): measured 2026-12-08, these 40 islands gave 64–104 s, median 86
+## (46 s on the old reef).
+const TOUR_FLOOR_S: float = 60.0
+## The reef's fallback island (run seed 9090, index 0), recorded on Linux with Godot 4.7.2 on
+## 2026-12-08. Re-record on purpose when the template or the algorithm changes.
+const FALLBACK_HASH: String = "d9d43841ce126a9ab5944a5645fc8e1f973108a43e614fd9bb1fc7b9a922db2f"
+## Mean milliseconds per island the generator may take here; measured about 350 ms.
+const MEAN_MS_CAP: float = 2000.0
+
+var settings_path: String = UserTmp.path("test_island_zones_settings.cfg")
+var chain: ChainData
+var islands: Array[GeneratedIsland] = []
+var names: Array[String] = []
+
+
+func before_all() -> void:
+	chain = ReefSamples.chain()
+	for index: int in INDEXES:
+		for run_seed: int in range(1, SEEDS + 1):
+			islands.append(ReefSamples.island(run_seed) if index == ReefSamples.INDEX else IslandGenerator.generate(run_seed, index, chain))
+			names.append("island %d, run seed %d" % [index, run_seed])
+
+
+func before_each() -> void:
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+
+
+func after_each() -> void:
+	WeatherManager.stop()
+	NetManager.leave()
+	if FileAccess.file_exists(settings_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+
+
+func _anchor(island: GeneratedIsland, poi_id: StringName) -> Vector2i:
+	for placed: Dictionary in island.pois:
+		if placed["id"] == poi_id:
+			return placed["anchor"]
+	return Vector2i(-1, -1)
+
+
+func _is_land(built: IslandLayout, cell: Vector2i) -> bool:
+	return built.terrain.terrain_at(cell) in [T.BEACH, T.SCRUB, T.ROCK]
+
+
+# Seconds from the first landing cell to the farthest land (the farthest by the chamfer walk map).
+func _far_end_s(built: IslandLayout, astar: AStarGrid2D) -> float:
+	var grid := IslandGrid.new(built.size.x, built.size.y)
+	var terrain: PackedInt32Array = ReefSamples.terrain_of(built)
+	var walk: PackedInt32Array = grid.chamfer_walk(grid.mask_of(terrain, IslandLayout.WALKABLE), built.landing_cells()[0])
+	var far: int = 0
+	for i: int in walk.size():
+		if walk[i] > walk[far] and _is_land(built, grid.cell_of(i)):
+			far = i
+	return ReefSamples.seconds(astar, built.landing_cells()[0], grid.cell_of(far))
+
+
+func test_a_deeper_reef() -> void:
+	var lands: Array[int] = []
+	var fars: Array[float] = []
+	for k: int in islands.size():
+		var island: GeneratedIsland = islands[k]
+		var built: IslandLayout = island.built
+		assert_false(island.fallback, "%s: accepted without the fallback" % names[k])
+		assert_eq(built.size, Vector2i(128, 96), "%s: 128×96" % names[k])
+		var land: int = 0
+		for cell: Vector2i in built.terrain.cells:
+			if _is_land(built, cell):
+				land += 1
+		lands.append(land)
+		assert_between(land, 2000, 2600, "%s land cells" % names[k])
+		var far: float = _far_end_s(built, ReefSamples.walk_grid(built))
+		fars.append(far)
+		assert_between(far, 25.0, 45.0, "%s: seconds to the far end" % names[k])
+	lands.sort()
+	fars.sort()
+	gut.p("land cells %d-%d (median %d); far end %.1f-%.1f s (median %.1f)" % [lands[0], lands[-1], lands[lands.size() / 2], fars[0], fars[-1], fars[fars.size() / 2]])
+
+
+func test_zones_along_the_island_for_a_lone_arrival() -> void:
+	var bands: Dictionary[StringName, Vector2] = {
+		&"flotsam_line": Vector2(4, 15), &"palm_grove": Vector2(8, 30), &"lobster_traps": Vector2(12, 45),
+		&"limestone_cave": Vector2(15, 40), &"balsa_vacia": Vector2(20, 45), &"uvero": Vector2(10, 40),
+	}
+	var seen: Dictionary[StringName, Vector2] = {}
+	var rafts := Vector2(99.0, 0.0)
+	for k: int in islands.size():
+		var island: GeneratedIsland = islands[k]
+		var built: IslandLayout = island.built
+		var astar: AStarGrid2D = ReefSamples.walk_grid(built)
+		var from: Vector2i = built.landing_cells()[0]
+		assert_eq(from, built.solo_spawn, "%s: measured from where a lone arrival stands" % names[k])
+		var raft_s: float = ReefSamples.seconds(astar, from, built.raft_site)
+		rafts = Vector2(minf(rafts.x, raft_s), maxf(rafts.y, raft_s))
+		assert_between(raft_s, 3.0, 8.0, "%s: seconds to the raft site" % names[k])
+		assert_gte(island.pois.size(), 5, "%s: at least five zones" % names[k])
+		for poi_id: StringName in [&"flotsam_line", &"palm_grove", &"lobster_traps", &"limestone_cave", &"balsa_vacia"]:
+			assert_true(_anchor(island, poi_id).x >= 0, "%s has %s" % [names[k], poi_id])
+		for placed: Dictionary in island.pois:
+			var poi_id: StringName = placed["id"]
+			assert_true(bands.has(poi_id), "%s: %s has a walk band" % [names[k], poi_id])
+			var s: float = ReefSamples.seconds(astar, from, placed["anchor"])
+			var band: Vector2 = bands.get(poi_id, Vector2.ZERO)
+			assert_between(s, band.x, band.y, "%s: seconds to %s" % [names[k], poi_id])
+			var range_s: Vector2 = seen.get(poi_id, Vector2(99.0, 0.0))
+			seen[poi_id] = Vector2(minf(range_s.x, s), maxf(range_s.y, s))
+		for a: int in island.pois.size():
+			for b: int in range(a + 1, island.pois.size()):
+				var apart: float = Vector2(island.pois[a]["anchor"]).distance_to(Vector2(island.pois[b]["anchor"]))
+				assert_gte(apart, 16.0, "%s: %s and %s are 16 tiles apart" % [names[k], island.pois[a]["id"], island.pois[b]["id"]])
+	gut.p("raft site %.1f-%.1f s" % [rafts.x, rafts.y])
+	for poi_id: StringName in seen:
+		gut.p("%s %.1f-%.1f s" % [poi_id, seen[poi_id].x, seen[poi_id].y])
+
+
+## One offline player reaches every pick-up, palm, the cave and the raft site over land and
+## shallows, the island holds a raft and a mend for them, and no raft can be built from what lies
+## within 10 s of the landing.
+func test_the_rafts_materials_are_spread_and_all_in_reach() -> void:
+	var raft := GameState.content.get_entry(&"recipes", &"raft") as RecipeData
+	var mend := GameState.content.get_entry(&"recipes", MEND) as RecipeData
+	assert_not_null(mend, "the mend recipe")
+	for k: int in islands.size():
+		var island: GeneratedIsland = islands[k]
+		var built: IslandLayout = island.built
+		var astar: AStarGrid2D = ReefSamples.walk_grid(built)
+		var from: Vector2i = built.landing_cells()[0]
+		var stops: Array[Vector2i] = [built.raft_site, _anchor(island, &"limestone_cave")]
+		stops.append_array(built.palms)
+		var units: Dictionary[StringName, int] = {}
+		var near: Dictionary[StringName, int] = {}
+		var places: Dictionary[StringName, bool] = {}
+		for pickup: Dictionary in built.pickups:
+			stops.append(pickup["cell"])
+			var item_id: StringName = pickup["item_id"]
+			units[item_id] = units.get(item_id, 0) + pickup["count"]
+			if ReefSamples.seconds(astar, from, pickup["cell"]) <= 10.0 and not astar.get_id_path(from, pickup["cell"]).is_empty():
+				near[item_id] = near.get(item_id, 0) + pickup["count"]
+			if item_id == &"driftwood":
+				places[pickup["group"]] = true
+		for cell: Vector2i in stops:
+			assert_false(astar.get_id_path(from, cell).is_empty(), "%s: %s is reached on foot" % [names[k], cell])
+		for item_id: StringName in raft.inputs:
+			var mended: int = mend.inputs.get(item_id, 0) if mend != null else 0
+			assert_gte(units.get(item_id, 0), raft.inputs[item_id] + mended, "%s: %s for one player's raft and a mend" % [names[k], item_id])
+		assert_eq(units.get(&"driftwood", 0), 8, "%s: 8 driftwood" % names[k])
+		assert_eq(places.size(), 3, "%s: the driftwood lies in three places (beach, rock shore, empty raft)" % names[k])
+		assert_lt(near.get(&"driftwood", 0), raft.inputs[&"driftwood"], "%s: under a raft's driftwood within 10 s of the landing" % names[k])
+		assert_lt(near.get(&"rope", 0), raft.inputs[&"rope"], "%s: under a raft's rope within 10 s of the landing" % names[k])
+		assert_eq(units.get(&"lobster", 0), 2, "%s: two traps hold a lobster" % names[k])
+
+
+func test_the_collect_everything_tour() -> void:
+	var tours: Array[float] = []
+	for k: int in islands.size():
+		var tour: float = ReefSamples.tour_seconds(islands[k].built)
+		tours.append(tour)
+		assert_gte(tour, TOUR_FLOOR_S, "%s: seconds to collect everything and reach the raft site" % names[k])
+	tours.sort()
+	gut.p("tour %.0f-%.0f s (median %.0f)" % [tours[0], tours[-1], tours[tours.size() / 2]])
+
+
+func test_generation_stays_fast() -> void:
+	var total: float = 0.0
+	var attempts: int = 0
+	var worst: float = 0.0
+	for island: GeneratedIsland in islands:
+		total += island.report["generation_ms"]
+		worst = maxf(worst, island.report["generation_ms"])
+		attempts += island.attempts
+	var mean: float = total / islands.size()
+	gut.p("generation: mean %.0f ms per island, worst %.0f ms, %.2f attempts per island, %.0f ms per attempt" % [mean, worst, float(attempts) / islands.size(), total / attempts])
+	assert_lt(mean, MEAN_MS_CAP, "mean milliseconds per island")
+	assert_lte(float(attempts) / islands.size(), 3.0, "mean attempts per island")
+
+
+## The canonical text a mismatched client is sent fits the session's limits, and the text parses
+## back to the same island.
+func test_the_reef_still_travels() -> void:
+	var longest: int = 0
+	for k: int in islands.size():
+		var island: GeneratedIsland = islands[k]
+		var text: String = IslandLayoutWriter.write(island.layout)
+		longest = maxi(longest, text.to_utf8_buffer().size())
+		assert_lte(island.layout.rows.size(), IslandLayoutWriter.MAX_CELLS, "%s rows" % names[k])
+		assert_lte(island.layout.rows[0].length(), IslandLayoutWriter.MAX_CELLS, "%s columns" % names[k])
+		assert_true(CoopSession.is_travel(REEF, INDEXES[k / SEEDS], island.island_hash), "%s is a travel the session accepts" % names[k])
+		if k % SEEDS < 3:
+			var parsed: IslandLayoutData = IslandLayoutWriter.parse(text, GameState.content)
+			assert_not_null(parsed, "%s: the text parses" % names[k])
+			if parsed != null:
+				assert_eq(IslandLayoutWriter.digest(parsed), island.island_hash, "%s: the parsed island has the host's hash" % names[k])
+	gut.p("longest canonical text: %d bytes of %d" % [longest, CoopSession.MAX_ISLAND_TEXT])
+	assert_lt(longest, CoopSession.MAX_ISLAND_TEXT, "the island text fits receive_island's limit")
+
+
+## Validation "An island whose far end is too near is rerolled": the attempt stops at its far end.
+func test_an_attempt_with_a_near_far_end_stops_before_its_pois() -> void:
+	var stopped: int = 0
+	for run_seed: int in range(1, SEEDS + 1):
+		var attempt: GeneratedIsland = IslandGenerator.attempt_island(run_seed, 3, chain, GameState.content, 0, false)
+		var failures: PackedStringArray = attempt.report["failures"]
+		if failures.is_empty() or not failures[0].begins_with("walk: far end"):
+			continue
+		stopped += 1
+		assert_eq(failures.size(), 1, "run seed %d: rejected for its far end alone" % run_seed)
+		assert_eq(attempt.pois.size(), 0, "run seed %d: no POI was tried" % run_seed)
+		assert_null(attempt.layout, "run seed %d: the attempt was not written" % run_seed)
+		assert_ne(ReefSamples.island(run_seed).attempts, 1, "run seed %d: the island is a later attempt" % run_seed)
+	assert_gt(stopped, 0, "some first attempts land too near their far end")
+
+
+func test_the_fallback_island_is_valid_and_recorded() -> void:
+	var spare: GeneratedIsland = IslandGenerator.generate(chain.fallback_seed, 0, chain)
+	assert_false(spare.fallback, "the fallback island is found within the cap")
+	assert_eq(IslandValidator.check(chain, spare.built, spare.pois, GameState.content), PackedStringArray(), "it passes the new bands")
+	assert_eq(spare.island_hash, FALLBACK_HASH, "the fallback island of reef_traps (run seed 9090, index 0)")
+
+
+func _shell(run_seed: int) -> GameShell:
+	NetManager.start_solo()
+	var shell := SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell.session.body(1).player_input.enabled = false
+	shell.session.world_state["run_seed"] = run_seed
+	shell.island.with_creatures = false
+	return shell
+
+
+# The pick-up of `item_id` lying nearest `from` by walking, or null.
+func _nearest(shell: GameShell, astar: AStarGrid2D, from: Vector2i, item_id: StringName) -> WorldItem:
+	var best: WorldItem = null
+	var best_s: float = INF
+	for node: Node in shell.session.pickups.get_children():
+		var item := node as WorldItem
+		if item == null or item.item_id != item_id or item.is_queued_for_deletion():
+			continue
+		var cell: Vector2i = CreatureNav.cell_of(item.global_position)
+		if astar.get_id_path(from, cell).is_empty():
+			continue
+		var s: float = ReefSamples.seconds(astar, from, cell)
+		if s < best_s:
+			best_s = s
+			best = item
+	return best
+
+
+## Exactly 1 player, offline: a lone arrival on the first and on the last reef walks to the nearest
+## driftwood and rope, back to the beached raft, and mends it alone.
+func test_one_player_walks_to_a_mends_materials_and_mends() -> void:
+	for index: int in INDEXES:
+		var shell := _shell(1)
+		var expected: Dictionary = IslandSource.resolve(REEF, index, 1)
+		shell.session.travel_to(String(REEF), index, expected["island_hash"], {1: ARRIVAL}, 40.0)
+		await wait_process_frames(2)
+		assert_eq(shell.session.island_difficulty().players, 1, "exactly one player")
+		assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
+		var built: IslandLayout = shell.travel.island.built
+		assert_eq(built.size, Vector2i(128, 96), "island %d is the bigger reef" % index)
+		var body := shell.session.body(1)
+		var from: Vector2i = built.landing_cells()[0]
+		assert_eq(CreatureNav.cell_of(body.global_position), from, "island %d: on the first landing cell" % index)
+		var raft := shell.session.get_node_or_null("Raft") as Raft
+		assert_not_null(raft, "island %d: the raft is beached" % index)
+		if raft == null:
+			continue
+		assert_eq(CreatureNav.cell_of(raft.global_position), built.raft_site)
+		var before: float = raft.integrity
+		var astar: AStarGrid2D = ReefSamples.walk_grid(built)
+		var walked: float = 0.0
+		var at: Vector2i = from
+		for item_id: StringName in [&"driftwood", &"rope"]:
+			var item: WorldItem = _nearest(shell, astar, at, item_id)
+			assert_not_null(item, "island %d: %s lies in reach" % [index, item_id])
+			if item == null:
+				continue
+			var cell: Vector2i = CreatureNav.cell_of(item.global_position)
+			walked += ReefSamples.seconds(astar, at, cell)
+			at = cell
+			body.global_position = item.global_position
+			item.interactable.interacted.emit(body)
+			assert_gte(body.inventory.count_id(item_id), 1, "island %d: %s picked up" % [index, item_id])
+		walked += ReefSamples.seconds(astar, at, built.raft_site)
+		gut.p("island %d: %.0f s of walking for one mend" % [index, walked])
+		assert_lte(walked, 90.0, "island %d: a mend's walk is a short stop, not the whole tour" % index)
+		body.global_position = raft.work_point.global_position
+		assert_true(shell.session.craft_for(CoopSession.HOST_ID, MEND, shell.session.get_path_to(raft)), "island %d: a mend opens" % index)
+		raft.job.deposit(body)
+		assert_true(body.crafter.start_work(raft.job), "island %d: one player works the mend" % index)
+		body.crafter.advance(10.0)
+		assert_gt(raft.integrity, before, "island %d: the lashings are tighter" % index)
+		NetManager.leave()
+		shell.queue_free()
+		await wait_process_frames(2)
+
+
+## Exactly 1 player, offline: a solo crossing from the first reef lands on the second, the bigger
+## island the run seed names, with the raft beached on its site.
+func test_one_player_travels_from_reef_to_reef() -> void:
+	var shell := _shell(1)
+	shell.session.travel_to(String(REEF), 3, ReefSamples.island(1).island_hash, {1: ARRIVAL}, 0.0)
+	await wait_process_frames(2)
+	assert_eq(shell.travel.history.current_index(), 3)
+	var result := CrossingResult.new()
+	result.route_id = &"raft"
+	result.integrity = 100.0
+	result.riders[1] = {"health": 90.0, "energy": 60.0, "aboard": true, "dead": false}
+	shell.travel.crossing_ended(result)
+	assert_true(await wait_until(func() -> bool: return shell.travel.island.layout.id == &"reef_traps_4", 5.0), "the second reef loads")
+	var expected: Dictionary = IslandSource.resolve(REEF, 4, 1)
+	assert_eq(IslandSource.hash_of(shell.travel.island.layout), expected["island_hash"], "island 4 of the reef for run seed 1")
+	assert_ne(expected["island_hash"], ReefSamples.island(1).island_hash, "another island than the first reef")
+	assert_eq(shell.travel.island.built.size, Vector2i(128, 96))
+	assert_eq(shell.travel.history.current_index(), 4)
+	assert_eq(shell.session.island_difficulty().players, 1, "exactly one player")
+	assert_eq(CreatureNav.cell_of(shell.session.body(1).global_position), shell.travel.island.built.landing_cells()[0], "on the first landing cell")
+	var raft := shell.session.get_node_or_null("Raft") as Raft
+	assert_not_null(raft, "the raft is beached on its site")
+	if raft != null:
+		assert_eq(CreatureNav.cell_of(raft.global_position), shell.travel.island.built.raft_site)
+	assert_ne(shell.travel.check(), IslandTravel.Outcome.OVER, "the run goes on")
+	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")

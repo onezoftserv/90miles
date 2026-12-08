@@ -1,0 +1,130 @@
+class_name HandOver
+extends RefCounted
+## coop-hands "Hand-over" and "Who needs it more": the rules of giving one unit of an item to a
+## teammate, and of the nudge on a drink or a meal a teammate needs more. Pure and static: the HUD
+## runs them on the state its peer sees and the host runs them again before it moves anything
+## (`CoopSession.give_for`), so both reach the same answer from the same state. Solo has no
+## teammate: `receiver` and `needier` are null and nothing shows or changes.
+
+## Why a hand-over would be refused, or OK. NO_RECEIVER: no standing teammate in reach (solo
+## always). KEEPSAKE: a keepsake stays with its owner. FULL and TOO_HEAVY are the receiver's.
+enum Reason {
+	OK,
+	EMPTY,
+	NO_RECEIVER,
+	DOWN,
+	AT_SEA,
+	OUT_OF_REACH,
+	KEEPSAKE,
+	FULL,
+	TOO_HEAVY,
+}
+
+## The refusal line (HudText.refusals) for each reason that has one; the receiver's take their name.
+const REFUSAL_KEYS: Dictionary[Reason, StringName] = {
+	Reason.EMPTY: &"empty",
+	Reason.DOWN: &"down",
+	Reason.AT_SEA: &"at_sea",
+	Reason.KEEPSAKE: &"give_keepsake",
+	Reason.FULL: &"give_full",
+	Reason.TOO_HEAVY: &"give_heavy",
+}
+const NOT_NOW_KEY: StringName = &"not_now"
+
+
+## Whether `other` can be handed something: in play and on their feet (not dead, downed, in a last
+## stand, captive or waiting on the next shore).
+static func can_receive(other: PlayerBody) -> bool:
+	if other == null or other.left_island or other.captive or other.taken:
+		return false
+	return not (other.meters.dead or other.meters.downed or other.meters.last_stand)
+
+
+## The nearest teammate of `session` within 1 tile of `body` who can receive, or null (always
+## null with no session or no other player).
+static func receiver(body: PlayerBody, session: CoopSession) -> PlayerBody:
+	if body == null or session == null:
+		return null
+	var best: PlayerBody = null
+	var best_px: float = INF
+	for peer_id: int in session.peer_ids():
+		var other := session.body(peer_id)
+		if other == body or not can_receive(other):
+			continue
+		var distance_px: float = body.global_position.distance_to(other.global_position)
+		if distance_px <= InteractionPicker.REACH_PX and distance_px < best_px:
+			best = other
+			best_px = distance_px
+	return best
+
+
+## Why `giver` may not hand one unit of slot `slot` to `to` now, or OK. `departed`: the giver
+## rides a crossing (nothing changes hands at sea, as nothing is used there).
+static func check(giver: PlayerBody, slot: int, to: PlayerBody, departed: bool) -> Reason:
+	if giver == null or giver.meters.dead or giver.meters.downed or giver.meters.last_stand or giver.captive:
+		return Reason.DOWN
+	if departed:
+		return Reason.AT_SEA
+	var item := ItemUser.item_at(giver, slot)
+	if item == null:
+		return Reason.EMPTY
+	if to == null or to == giver or not can_receive(to):
+		return Reason.NO_RECEIVER
+	if giver.global_position.distance_to(to.global_position) > PlayerBody.HOLD_REACH_PX:
+		return Reason.OUT_OF_REACH
+	if item.tags.has(DataEnums.ItemTag.KEEPSAKE):
+		return Reason.KEEPSAKE
+	match to.inventory.room_for(giver.inventory.slots[slot].item_id):
+		Inventory.Room.ROOM_OK:
+			return Reason.OK
+		Inventory.Room.TOO_HEAVY:
+			return Reason.TOO_HEAVY
+	return Reason.FULL
+
+
+## Host: moves one unit of `giver`'s slot `slot` to `to`. Returns the item's id, or &"" when
+## nothing moved. The caller has run `check`.
+static func give(giver: PlayerBody, slot: int, to: PlayerBody) -> StringName:
+	var item := ItemUser.item_at(giver, slot)
+	if item == null or to == null:
+		return &""
+	return item.id if giver.inventory.hand_unit(slot, to.inventory) else &""
+
+
+## The refusal line for `reason`, naming the receiver where the line does.
+static func refusal_line(reason: Reason, receiver_name: String, words: HudText, locale: String = "es") -> String:
+	var line: String = words.refusal(REFUSAL_KEYS.get(reason, NOT_NOW_KEY), locale)
+	return line % receiver_name if line.contains("%s") else line
+
+
+## coop-hands "Who needs it more": the teammate a drink or a meal would serve better than `body`,
+## or null. `action` goes on `body` and raises thirst or hunger at once; `body`'s own meter is over
+## the tuning's `nudge_own_above`, and the teammate (alive and in play, standing or downed) is
+## within `nudge_radius_tiles` with that meter under `nudge_teammate_below`: the neediest one.
+## Nothing is refused: the HUD only says so.
+static func needier(body: PlayerBody, action: ItemUseData, session: CoopSession, tuning: PartyTuning) -> PlayerBody:
+	if body == null or action == null or session == null or tuning == null:
+		return null
+	var best: PlayerBody = null
+	var best_value: float = INF
+	for meter: DataEnums.Meter in [DataEnums.Meter.THIRST, DataEnums.Meter.HUNGER]:
+		if not _raises(action, meter) or body.meters.value(meter) <= tuning.nudge_own_above:
+			continue
+		for peer_id: int in session.peer_ids():
+			var other := session.body(peer_id)
+			if other == null or other == body or other.meters.dead or other.left_island or other.taken:
+				continue
+			if body.global_position.distance_to(other.global_position) > tuning.nudge_radius_tiles * PlayerBody.TILE_SIZE:
+				continue
+			var value: float = other.meters.value(meter)
+			if value < tuning.nudge_teammate_below and value < best_value:
+				best = other
+				best_value = value
+	return best
+
+
+static func _raises(action: ItemUseData, meter: DataEnums.Meter) -> bool:
+	for effect: EffectData in action.effects:
+		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == meter and effect.amount > 0.0 and effect.delay_s <= 0.0 and effect.duration_s <= 0.0:
+			return true
+	return false

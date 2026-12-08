@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="ThreatTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/threat_tuning.gd" id="1_threat"]
+
+[resource]
+script = ExtResource("1_threat")
+raid_creature_id = &"raid_crab"
+nest_creature_id = &"crab_nest"
+first_raid_index = 2
+raid_phases = Array[int]([3])
+night_delay_s = Vector2(20, 60)
+warning_s = 24.0
+warning_less_per_stage_s = 3.0
+warning_min_s = 12.0
+raid_length_s = 90.0
+wave_token = 2
+wave_base = 3
+wave_per_stage = 1
+group_discount = 0.75
+group_radius_tiles = 5.0
+wave_max = 24
+bites_per_raider = 2
+raft_safe_tiles = 1.25
+nest_terrain = Array[int]([7, 4, 3])
+nest_min_landing_tiles = 8
+nest_landing_tiles = 14
+growth_per_night = 2
+growth_max_nights = 3
+kick_energy = 15.0
+kick_loot_per_night = 1
+warning_es = "¡Ahí vienen los cangrejos!"
+warning_en = "Here come the crabs!"
+raid_es = "¡Los cangrejos, caballero! Pa'l agua o pa' la candela."
+raid_en = "Crabs! Into the water or by the fire."
+raid_line_s = 4.0
+warning_sound_id = &"compass_rattle"

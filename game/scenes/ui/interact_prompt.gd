@@ -375,7 +375,7 @@ func _lock_pressed() -> void:
 	target = null
 	if pressed_on != null and pressed_on.enabled:
 		target = pressed_on
-		_press.lock(target)
+		_press.lock(target, body)
 		var bench := target.get_parent() as Workbench
 		if bench != null:
 			bench_pressed.emit(bench)

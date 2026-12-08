@@ -88,7 +88,16 @@ var taken: Dictionary[int, int] = {}
 var fins: Dictionary[int, Vector2] = {}
 var shooed: Dictionary[int, bool] = {}
 
+## coop-hands "Raft stations": the rider on watch at the bow (the vigía), or 0; the beats warned
+## early because of one (beat index -> true); and each achicador's quick-plug window (peer -> the
+## crossing time it ends). The host decides all three; clients hold what it sent.
+var lookout: int = 0
+var early: Dictionary[int, bool] = {}
+var bailers: Dictionary[int, float] = {}
+
 var _session: CoopSession
+# Host: seconds each rider has stood at their bow spot, aboard, untied and not paddling.
+var _bow_s: Dictionary[int, float] = {}
 ## Host: the peers that have this crossing, so the only ones sent its messages (crossing-late-join).
 var _recipients: Array[int] = []
 var _peers: Array[int] = []
@@ -315,6 +324,7 @@ func advance(delta: float) -> void:
 	steer.step(delta, tuning, _active_paddlers(), in_blow())
 	# Leaks drain before this step's beats fire, so a leak opened now drains from the next step.
 	_drain_leaks(delta)
+	_watch_bow(delta)
 	_warn_sharks()
 	threats.tick(self, delta)
 	var reached_s: float = elapsed_s + EPSILON_S
@@ -391,6 +401,57 @@ func in_blow() -> bool:
 		return false
 	var hit: float = plan.squall_hit_s()
 	return hit >= 0.0 and elapsed_s >= hit - EPSILON_S and elapsed_s < hit + tuning.squall_blow_s
+
+
+## coop-hands "Vigía": where `peer`'s bow spot is: the middle of their deck's north edge (the shared
+## deck's, or their own board's nose), a quarter tile in.
+func bow_spot(peer: int) -> Vector2:
+	var rect: Rect2 = deck_rect_of(peer)
+	return Vector2(rect.get_center().x, rect.position.y + TILE_PX * 0.25)
+
+
+## Every bow spot with a deck under it now: the shared deck's, or each intact board's.
+func bow_spots() -> Array[Vector2]:
+	var spots: Array[Vector2] = []
+	if is_board_route():
+		for peer: int in _peers:
+			if boards.has(peer) and boards[peer].intact():
+				spots.append(bow_spot(peer))
+	elif integrity.intact():
+		spots.append(bow_spot(0))
+	return spots
+
+
+## Seconds earlier than usual a beat is warned now: the vigía's lead while a rider is on watch.
+func early_lead_s() -> float:
+	return tuning.vigia_lead_s if lookout != 0 else 0.0
+
+
+## Whether beat `index` was warned early by a lookout.
+func warned_early(index: int) -> bool:
+	return early.has(index)
+
+
+## The rocks and debris a lookout has called that are still beyond the sea's north edge.
+func early_beats() -> Array[CrossingBeat]:
+	var list: Array[CrossingBeat] = []
+	if plan == null:
+		return list
+	for index: int in early:
+		var beat := plan.beat_at(index)
+		if beat != null and beat.is_lane_beat() and elapsed_s < beat.time_s - tuning.hazard_lead_s - EPSILON_S:
+			list.append(beat)
+	return list
+
+
+## coop-hands "Achicador": whether `peer` plugged a leak within the window, so their next plug is quick.
+func is_bailing(peer: int) -> bool:
+	return bailers.get(peer, -1.0) > elapsed_s + EPSILON_S
+
+
+## Seconds `peer` holds to plug a leak now.
+func plug_hold_s_for(peer: int) -> float:
+	return tuning.plug_hold_s * (tuning.achique_hold_factor if is_bailing(peer) else 1.0)
 
 
 ## How fast a lane beat comes down the sea, in px/s: from the sea's north edge to the deck's middle
@@ -664,7 +725,10 @@ func play_state() -> Dictionary:
 	fin_map.merge(fins)
 	var shooed_list: Array = []
 	shooed_list.append_array(shooed.keys())
-	return {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list}
+	var bailer_map: Dictionary = {}
+	bailer_map.merge(bailers)
+	var crew: Dictionary = {"lookout": lookout, "early": early.keys(), "bailers": bailer_map}
+	return {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list, "crew": crew}
 
 
 ## Clients and joiners: the host's play state; malformed parts are ignored.
@@ -694,6 +758,28 @@ func apply_play(play: Dictionary) -> void:
 				shark_changed = true
 	if shark_changed:
 		_sync_shoo_points()
+	if play.get("crew") is Dictionary:
+		_apply_crew(play["crew"])
+
+
+# Clients: the host's stations (coop-hands "Raft stations"): the lookout (a rider, or 0), the beats
+# warned early (they only add up) and the achicadores' windows. Malformed parts are ignored.
+func _apply_crew(crew: Dictionary) -> void:
+	var watch: Variant = crew.get("lookout")
+	if watch is int and (watch == 0 or _peers.has(watch)):
+		lookout = watch
+	var count: int = plan.events.size() if plan != null else 0
+	if crew.get("early") is Array:
+		for index: Variant in crew["early"]:
+			if index is int and index >= 0 and index < count:
+				early[index] = true
+	if crew.get("bailers") is Dictionary:
+		var windows: Dictionary[int, float] = {}
+		for peer: Variant in crew["bailers"]:
+			var until: Variant = crew["bailers"][peer]
+			if peer is int and _peers.has(peer) and (until is float or until is int) and is_finite(float(until)):
+				windows[peer] = float(until)
+		bailers = windows
 
 
 ## Every board's integrity by rider, as plain values (empty off a board route).
@@ -975,6 +1061,7 @@ func _on_point_used(by: Node, point: RescuePoint) -> void:
 				steer.start(user, point.side)
 		RescuePoint.Kind.PLUG:
 			if point.usable_by(by) and leaks.plug(point.target_id):
+				bailers[user] = elapsed_s + tuning.achique_window_s
 				_dirty = true
 				_sync_plug_points()
 		RescuePoint.Kind.GRAB:
@@ -1032,6 +1119,14 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 		if paddle.swimmer == old_peer:
 			paddle.swimmer = new_peer
 	leaks.rename_vessel(old_peer, new_peer)
+	if lookout == old_peer:
+		lookout = new_peer
+	if bailers.has(old_peer):
+		bailers[new_peer] = bailers[old_peer]
+		bailers.erase(old_peer)
+	if _bow_s.has(old_peer):
+		_bow_s[new_peer] = _bow_s[old_peer]
+		_bow_s.erase(old_peer)
 	for leak_id: int in _plug_points:
 		if _plug_points[leak_id].swimmer == old_peer:
 			_plug_points[leak_id].swimmer = new_peer
@@ -1115,8 +1210,11 @@ func _warn_sharks() -> void:
 		var beat := plan.events[index] as CrossingBeat
 		if beat.kind != CrossingBeat.Kind.SHARK_PASS or fins.has(index) or shooed.has(index):
 			continue
-		if elapsed_s < beat.time_s - tuning.shark_lead_s - EPSILON_S or elapsed_s >= beat.time_s - EPSILON_S:
+		if elapsed_s < beat.time_s - tuning.shark_lead_s - early_lead_s() - EPSILON_S or elapsed_s >= beat.time_s - EPSILON_S:
 			continue
+		# coop-hands "Vigía": a fin the lookout saw before its usual warning.
+		if elapsed_s < beat.time_s - tuning.shark_lead_s - EPSILON_S:
+			early[index] = true
 		var spot: Vector2 = fin_spot(beat)
 		fins[index] = spot
 		threats.warn(beat, self, spot)
@@ -1137,6 +1235,40 @@ func _sync_shoo_points() -> void:
 		point.global_position = fins[index] + Vector2(signf(deck_center().x - fins[index].x) * TILE_PX * 0.5, 0.0)
 		var beat := plan.beat_at(index) if plan != null else null
 		point.enabled = beat != null and elapsed_s < beat.time_s and not shooed.has(index)
+
+
+# Host (coop-hands "Vigía"): who stands watch. A rider counts while aboard, untied, on their feet,
+# connected, not paddling and within reach of their bow spot; after `vigia_stand_s` of that they
+# are the lookout, and stay it until they stop counting (the first such rider in rider order when
+# the watch is free). While there is one, each rock and debris within the vigía's lead of its usual
+# warning is called early.
+func _watch_bow(delta: float) -> void:
+	var paddling: Array[int] = _active_paddlers()
+	var reach_px: float = tuning.vigia_reach_tiles * TILE_PX
+	var standing: Array[int] = []
+	for peer: int in _peers:
+		var body := body_of(peer)
+		var on_watch: bool = body != null and rider_state(peer) == Rider.ABOARD and not body.downed \
+			and not body.meters.dead and vessel_of(peer).intact() and not paddling.has(peer) \
+			and not (is_instance_valid(_session) and _session.is_dropped(peer)) \
+			and body.global_position.distance_to(bow_spot(peer)) <= reach_px
+		_bow_s[peer] = _bow_s.get(peer, 0.0) + delta if on_watch else 0.0
+		if _bow_s[peer] >= tuning.vigia_stand_s - EPSILON_S:
+			standing.append(peer)
+	var watch: int = lookout if standing.has(lookout) else (standing[0] if not standing.is_empty() else 0)
+	if watch != lookout:
+		lookout = watch
+		_dirty = true
+	if lookout == 0:
+		return
+	for index: int in plan.events.size():
+		var beat := plan.events[index] as CrossingBeat
+		if (beat.kind != CrossingBeat.Kind.ROCK and beat.kind != CrossingBeat.Kind.DEBRIS) or early.has(index):
+			continue
+		var usual_s: float = beat.time_s - tuning.hazard_lead_s
+		if elapsed_s >= usual_s - tuning.vigia_lead_s - EPSILON_S and elapsed_s < usual_s - EPSILON_S:
+			early[index] = true
+			_dirty = true
 
 
 # Host: the board the next single-board hit would take, without taking the turn.

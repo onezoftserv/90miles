@@ -2,6 +2,9 @@ extends GutTest
 ## island-generation "Validation": each check rejects an island broken on purpose (a generated
 ## island with its grid or placements edited in the test), every reef is accepted within the cap,
 ## "The cap gives the fallback island" and "The last attempts drop rolled POIs".
+## Re-pinned 2026-12-08 (island-zones): the grid is 128×96, land is 2,000–2,600 cells within 16
+## tiles of water, anchors are 16 tiles apart, the raft site is 3–8 s from the landing and the
+## rolled POI is the sea grape thicket.
 
 const T := DataEnums.Terrain
 
@@ -48,7 +51,7 @@ func test_land_outside_its_band() -> void:
 	var built := _fresh()
 	var removed: int = 0
 	for cell: Vector2i in built.terrain.cells.keys():
-		if removed < 400 and built.terrain.cells[cell] == T.SCRUB:
+		if removed < 700 and built.terrain.cells[cell] in [T.SCRUB, T.ROCK]:
 			built.terrain.set_cell(cell, T.DEEP)
 			removed += 1
 	var failures := _failures(built)
@@ -62,8 +65,8 @@ func test_land_in_the_margin() -> void:
 
 
 func _islet(built: IslandLayout) -> Vector2i:
-	for y: int in range(10, 54):
-		for x: int in range(10, 86):
+	for y: int in range(10, 86):
+		for x: int in range(10, 118):
 			var clear: bool = true
 			for dy: int in range(-4, 5):
 				for dx: int in range(-4, 5):
@@ -83,11 +86,11 @@ func test_two_landmasses() -> void:
 	assert_true(_has(_failures(built), "landmass"))
 
 
-func test_a_land_cell_11_tiles_from_water() -> void:
+func test_a_land_cell_17_tiles_from_water() -> void:
 	var built := _fresh()
-	var middle := Vector2i(48, 32)
-	for dy: int in range(-11, 12):
-		for dx: int in range(-11, 12):
+	var middle := Vector2i(64, 48)
+	for dy: int in range(-17, 18):
+		for dx: int in range(-17, 18):
 			built.terrain.set_cell(middle + Vector2i(dx, dy), T.SCRUB)
 	assert_true(_has(_failures(built), "inland"))
 
@@ -100,9 +103,9 @@ func test_a_missing_guaranteed_poi() -> void:
 	assert_true(_has(_failures(_fresh(), pois), "pois: guaranteed limestone_cave"))
 
 
-func test_two_anchors_11_tiles_apart() -> void:
+func test_two_anchors_15_tiles_apart() -> void:
 	var pois: Array[Dictionary] = _pois()
-	pois[1]["anchor"] = (pois[0]["anchor"] as Vector2i) + Vector2i(11, 0)
+	pois[1]["anchor"] = (pois[0]["anchor"] as Vector2i) + Vector2i(15, 0)
 	assert_true(_has(_failures(_fresh(), pois), "poi spacing"))
 
 
@@ -125,17 +128,17 @@ func test_a_landing_pair_6_tiles_apart() -> void:
 	assert_true(_has(_failures(built), "landing"))
 
 
-func test_a_raft_site_4_seconds_away() -> void:
+func test_a_raft_site_1_second_away() -> void:
 	var built := _fresh()
 	var grid := IslandGrid.new(built.size.x, built.size.y)
 	var terrain: PackedInt32Array = ReefSamples.terrain_of(built)
 	var walk: PackedInt32Array = grid.chamfer_walk(grid.mask_of(terrain, IslandLayout.WALKABLE), built.coop_spawns[0])
 	var site := Vector2i(-1, -1)
 	for i: int in walk.size():
-		if terrain[i] == T.BEACH and walk[i] >= 32 and walk[i] <= 33:
+		if terrain[i] == T.BEACH and walk[i] >= 8 and walk[i] <= 10 and not built.coop_spawns.has(grid.cell_of(i)):
 			site = grid.cell_of(i)
 			break
-	assert_ne(site, Vector2i(-1, -1), "a beach cell 4 s away")
+	assert_ne(site, Vector2i(-1, -1), "a beach cell 1 s away")
 	built.raft_site = site
 	assert_true(_has(_failures(built), "walk: raft site"))
 
@@ -152,7 +155,7 @@ func test_a_far_end_beyond_its_band() -> void:
 		if _land(built, grid.cell_of(i)):
 			far = maxi(far, walk[i])
 	var short := chain.duplicate() as ChainData
-	short.far_end_walk_s = Vector2(9.0, far / PoiPlacer.HALF_TILES_PER_S - 1.0)
+	short.far_end_walk_s = Vector2(25.0, far / PoiPlacer.HALF_TILES_PER_S - 1.0)
 	assert_true(_has(_failures(built, _pois(), short), "walk: far end"))
 	assert_false(_has(_failures(built), "walk: far end"), "inside the real band")
 
@@ -185,14 +188,16 @@ func test_the_cap_gives_the_fallback_island() -> void:
 
 func test_the_last_attempts_drop_rolled_pois() -> void:
 	var always := chain.duplicate() as ChainData
-	always.poi_chances = {&"palm_grove": 1.0}
+	always.poi_chances = {&"uvero": 1.0}
 	var late := func(candidate: GeneratedIsland) -> PackedStringArray:
 		return PackedStringArray() if candidate.report["relaxed"] else PackedStringArray(["test: too early"])
 	var relaxed: GeneratedIsland = IslandGenerator.generate(1, 3, always, GameState.content, late)
 	assert_false(relaxed.fallback)
-	assert_eq(relaxed.attempts, 46, "the first relaxed attempt")
+	# island-zones: the first relaxed attempt may itself be rerolled (a far end outside its band),
+	# so the accepted one is any of the relaxed five.
+	assert_between(relaxed.attempts, 46, 50, "one of the relaxed attempts")
 	for placed: Dictionary in relaxed.pois:
-		assert_ne(placed["id"], &"palm_grove", "no rolled POI in a relaxed attempt")
+		assert_ne(placed["id"], &"uvero", "no rolled POI in a relaxed attempt")
 	var attempts: Array = relaxed.report["attempts"]
 	for k: int in attempts.size():
 		assert_eq(attempts[k]["relaxed"], k >= 45, "attempt %d relaxed" % k)

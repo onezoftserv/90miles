@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/land_crab_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_flee"]
+script = ExtResource("3_counter")
+trigger = 9
+response = 0
+radius_tiles = 5.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"raid_crab"
+name_es = "Cangrejo colorao"
+name_en = "Red land crab"
+description_es = "De noche salen to' juntos de la cangrejera y van pa' donde huele a comida. Muerden un par de veces, se llevan lo que cargas y se van por donde vinieron. Al agua no entran y a la candela no se arriman."
+description_en = "At night they pour out of the nest together and head for the smell of food. They bite a couple of times, carry off what you hold and leave the way they came. They will not enter the water or come near a fire."
+hint_es = "Métete al agua hasta los tobillos, súbete a la balsa o prende candela. Lo que te comiste no te lo quitan."
+hint_en = "Stand ankle-deep in the water, get on the raft or light a fire. What you already ate they cannot take."
+category = 1
+sprite_frames = ExtResource("9_frames")
+health = 3
+speed_tiles_s = 3.0
+damage = 3.0
+attack_cooldown_s = 1.0
+domains = Array[int]([0])
+behavior = 15
+disposition = 0
+triggers = Array[int]([2])
+active_phases = Array[int]([3])
+sight_radius_tiles = 8.0
+steal_from = Array[int]([1, 5])
+steal_item_tags = Array[int]([0])
+steal_count = 1
+flees_after_steal = true
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_flee")])
+spawn_rules = Array[ExtResource("2_rule")]([])

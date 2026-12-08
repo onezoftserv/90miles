@@ -2,6 +2,10 @@ extends GutTest
 ## island-generation "The reef cay's POIs", "A solo reef's contents", "Where a solo reef's pieces
 ## lie", "The reef's landing", "A generated island builds like a handmade one" and "A reef with no
 ## grove is sound", over 200 run seeds.
+## Re-pinned 2026-12-08 (island-zones): five zones on every reef (traps, flotsam, grove, cave, the
+## empty raft) and the sea grape thicket on some, anchors 16 tiles apart; two traps hold a lobster;
+## the 8 driftwood are 3 on the beach, 2 on the rock shore and 3 at the empty raft; rope is 6 at the
+## traps, 2 on the flotsam line and 1 at the empty raft.
 
 const T := DataEnums.Terrain
 const R := DataEnums.RespawnTrigger
@@ -58,7 +62,7 @@ func _apart(pieces: Array[Dictionary], tiles: int, what: String) -> void:
 			assert_gte(d, float(tiles), "%s: two pieces %.1f tiles apart" % [what, d])
 
 
-func test_the_traps_cave_and_flotsam_on_every_reef_and_a_grove_on_about_half() -> void:
+func test_five_zones_on_every_reef_and_a_thicket_on_some() -> void:
 	var groves: int = 0
 	for k: int in islands.size():
 		var island: GeneratedIsland = islands[k]
@@ -67,16 +71,18 @@ func test_the_traps_cave_and_flotsam_on_every_reef_and_a_grove_on_about_half() -
 		for placed: Dictionary in island.pois:
 			assert_false(kinds.has(placed["id"]), "%s: %s once" % [what, placed["id"]])
 			kinds.append(placed["id"])
-		for poi_id: StringName in [&"lobster_traps", &"limestone_cave", &"flotsam_line"]:
+		for poi_id: StringName in [&"lobster_traps", &"limestone_cave", &"flotsam_line", &"palm_grove", &"balsa_vacia"]:
 			assert_true(kinds.has(poi_id), "%s has %s" % [what, poi_id])
-		if kinds.has(&"palm_grove"):
+		if kinds.has(&"uvero"):
 			groves += 1
-		assert_between(kinds.size(), 3, 4, "%s POI count" % what)
+		assert_between(kinds.size(), 5, 6, "%s POI count" % what)
 		for a: int in island.pois.size():
 			for b: int in range(a + 1, island.pois.size()):
 				var d: float = Vector2(island.pois[a]["anchor"]).distance_to(Vector2(island.pois[b]["anchor"]))
-				assert_gte(d, 12.0, "%s: %s and %s anchors" % [what, island.pois[a]["id"], island.pois[b]["id"]])
-	assert_between(float(groves) / islands.size(), 0.35, 0.65, "share of reefs with a grove")
+				assert_gte(d, 16.0, "%s: %s and %s anchors" % [what, island.pois[a]["id"], island.pois[b]["id"]])
+	# Rolled at 0.5; a thicket that finds no scrub 5 tiles from water in its band is skipped.
+	gut.p("reefs with a thicket: %d of %d" % [groves, islands.size()])
+	assert_between(float(groves) / islands.size(), 0.25, 0.65, "share of reefs with a thicket")
 
 
 func test_a_solo_reefs_contents() -> void:
@@ -86,20 +92,33 @@ func test_a_solo_reefs_contents() -> void:
 		var traps: Array[Dictionary] = _pieces(island, &"traps")
 		var flotsam: Array[Dictionary] = _pieces(island, &"flotsam")
 		var beach: Array[Dictionary] = _pieces(island, &"beach")
+		var rocks: Array[Dictionary] = _pieces(island, &"rocks")
+		var wreck: Array[Dictionary] = _pieces(island, &"wreck")
+		var thicket: Array[Dictionary] = _pieces(island, &"uvero")
 		var seep: Array[Dictionary] = _pieces(island, &"limestone_cave")
 		assert_eq(_units(traps, &"rope"), 6, "%s trap rope" % what)
-		assert_eq(traps.size(), 6, "%s: one rope per trap" % what)
+		assert_eq(_units(traps, &"lobster"), 2, "%s: two traps hold a lobster" % what)
+		assert_eq(traps.size(), 8, "%s: one rope per trap and two lobsters" % what)
 		assert_eq(_units(flotsam, &"inner_tube"), 2, "%s inner tubes" % what)
 		assert_between(_units(flotsam, &"plastic_jug"), 2, 3, "%s plastic jugs" % what)
 		assert_eq(_units(flotsam, &"rope"), 2, "%s flotsam rope" % what)
-		assert_eq(_units(beach, &"driftwood"), 8, "%s driftwood" % what)
+		assert_eq(_units(beach, &"driftwood"), 3, "%s beach driftwood" % what)
+		assert_eq(_units(rocks, &"driftwood"), 2, "%s rock-shore driftwood" % what)
+		assert_eq(_units(wreck, &"driftwood"), 3, "%s: the empty raft's planks" % what)
+		assert_eq(_units(wreck, &"rope"), 1, "%s: the empty raft's rope" % what)
+		assert_eq(wreck.size(), 4, "%s: nothing else at the empty raft" % what)
+		assert_eq(_units(island.built.pickups, &"driftwood"), 8, "%s driftwood in all" % what)
+		assert_eq(_units(island.built.pickups, &"rope"), 9, "%s rope in all" % what)
+		if _anchor(island, &"uvero").x >= 0:
+			assert_eq(_units(thicket, &"sea_grapes"), 4, "%s sea grapes" % what)
+		assert_eq(thicket.size(), 4 if _anchor(island, &"uvero").x >= 0 else 0, "%s: grapes only with a thicket" % what)
 		assert_eq(seep.size(), 1, "%s: one seep pick-up" % what)
 		if seep.size() == 1:
 			assert_eq(seep[0]["item_id"], &"rain_cup")
 			assert_eq(seep[0]["count"], 2, "%s: two cups" % what)
 			assert_eq(seep[0]["respawn"], R.DAILY)
 			assert_eq(seep[0]["cell"], _anchor(island, &"limestone_cave"), "%s: on the cave's anchor" % what)
-		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + seep.size(), "%s: nothing else lies there" % what)
+		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size(), "%s: nothing else lies there" % what)
 
 
 func test_where_a_solo_reefs_pieces_lie() -> void:
@@ -111,11 +130,31 @@ func test_where_a_solo_reefs_pieces_lie() -> void:
 		assert_eq(built.terrain.terrain_at(traps), T.ROCK, "%s: the traps' anchor is rock" % what)
 		for pickup: Dictionary in _pieces(island, &"traps"):
 			var cell: Vector2i = pickup["cell"]
-			assert_eq(built.terrain.terrain_at(cell), T.SHALLOWS, "%s trap rope in the shallows" % what)
-			assert_true(_beside(built, cell, T.ROCK), "%s trap rope beside rock" % what)
-			assert_lte(Vector2(cell).distance_to(Vector2(traps)), 10.0, "%s trap rope near the traps" % what)
+			assert_eq(built.terrain.terrain_at(cell), T.SHALLOWS, "%s trap piece in the shallows" % what)
+			assert_true(_beside(built, cell, T.ROCK), "%s trap piece beside rock" % what)
+			assert_lte(Vector2(cell).distance_to(Vector2(traps)), 10.0, "%s trap piece near the traps" % what)
 			assert_eq(pickup["respawn"], R.NEVER)
-		_apart(_pieces(island, &"traps"), 3, "%s traps" % what)
+		for item_id: StringName in [&"rope", &"lobster"]:
+			_apart(_of(_pieces(island, &"traps"), item_id), 3, "%s traps %s (apart within one entry)" % [what, item_id])
+		var wreck: Vector2i = _anchor(island, &"balsa_vacia")
+		assert_eq(built.terrain.terrain_at(wreck), T.ROCK, "%s: the empty raft's anchor is rock" % what)
+		assert_true(_beside(built, wreck, T.SHALLOWS), "%s: the empty raft touches the shallows" % what)
+		for pickup: Dictionary in _pieces(island, &"wreck"):
+			assert_eq(built.terrain.terrain_at(pickup["cell"]), T.ROCK, "%s wreck piece on rock" % what)
+			assert_lte(Vector2(pickup["cell"]).distance_to(Vector2(wreck)), 4.0, "%s wreck piece near the raft" % what)
+			assert_eq(pickup["respawn"], R.NEVER)
+		_apart(_of(_pieces(island, &"wreck"), &"driftwood"), 2, "%s wreck planks" % what)
+		var thicket: Vector2i = _anchor(island, &"uvero")
+		for pickup: Dictionary in _pieces(island, &"uvero"):
+			assert_eq(built.terrain.terrain_at(pickup["cell"]), T.SCRUB, "%s sea grapes in the scrub" % what)
+			assert_lte(Vector2(pickup["cell"]).distance_to(Vector2(thicket)), 4.0, "%s sea grapes near the thicket" % what)
+			assert_eq(pickup["respawn"], R.NEVER)
+		_apart(_pieces(island, &"uvero"), 2, "%s sea grapes" % what)
+		for pickup: Dictionary in _pieces(island, &"rocks"):
+			assert_eq(built.terrain.terrain_at(pickup["cell"]), T.ROCK, "%s rock-shore driftwood on rock" % what)
+			assert_true(_beside(built, pickup["cell"], T.SHALLOWS), "%s rock-shore driftwood beside the shallows" % what)
+			assert_eq(pickup["respawn"], R.SQUALL)
+		_apart(_pieces(island, &"rocks"), 30, "%s rock-shore driftwood" % what)
 		var flotsam: Vector2i = _anchor(island, &"flotsam_line")
 		assert_eq(built.terrain.terrain_at(flotsam), T.BEACH, "%s: the flotsam's anchor is beach" % what)
 		for pickup: Dictionary in _pieces(island, &"flotsam"):
@@ -127,9 +166,9 @@ func test_where_a_solo_reefs_pieces_lie() -> void:
 		for pickup: Dictionary in _pieces(island, &"beach"):
 			assert_eq(built.terrain.terrain_at(pickup["cell"]), T.BEACH, "%s driftwood on beach" % what)
 			assert_eq(pickup["respawn"], R.SQUALL)
-		_apart(_pieces(island, &"beach"), 3, "%s driftwood" % what)
+		_apart(_pieces(island, &"beach"), 6, "%s driftwood" % what)
 		for glyph: IslandGlyphData in island.layout.pickups:
-			var scaled: float = 0.8 if glyph.item_id == &"driftwood" else 1.0
+			var scaled: float = 0.8 if glyph.group in [&"beach", &"rocks"] else 1.0
 			assert_eq(glyph.party_scaling_per_extra_player, scaled, "%s %s scaling" % [what, glyph.item_id])
 
 
@@ -148,16 +187,13 @@ func test_the_cave_is_the_only_shade_and_its_nine_cells_are_land() -> void:
 				assert_true(built.terrain.terrain_at(cell) in [T.BEACH, T.SCRUB, T.ROCK], "%s: %s is land" % [what, cell])
 
 
-func test_three_palms_with_five_coconuts_or_none() -> void:
+func test_three_palms_with_five_coconuts() -> void:
 	for k: int in islands.size():
 		var island: GeneratedIsland = islands[k]
 		var built: IslandLayout = island.built
 		var what: String = "run seed %d" % (k + 1)
 		var grove: Vector2i = _anchor(island, &"palm_grove")
-		if grove.x < 0:
-			assert_eq(built.palms.size(), 0, "%s: no grove, no palms" % what)
-			assert_eq(island.layout.palm_glyph, "")
-			continue
+		assert_true(grove.x >= 0, "%s: the grove is guaranteed" % what)
 		assert_eq(built.palms.size(), 3, "%s palms" % what)
 		var coconuts: int = 0
 		for count: int in built.palm_coconuts:
@@ -209,10 +245,17 @@ func test_a_generated_island_builds_like_a_handmade_one() -> void:
 
 
 func test_a_reef_with_no_grove_is_sound() -> void:
+	# island-zones: the reef's grove is guaranteed now, so the palm-less island is made from a copy
+	# of the template without it.
+	var bare := ReefSamples.chain().duplicate() as ChainData
+	bare.guaranteed_poi_ids = [&"flotsam_line", &"limestone_cave", &"balsa_vacia"] as Array[StringName]
+	bare.poi_count = Vector2i(4, 6)
 	var without: int = 0
-	for island: GeneratedIsland in islands:
-		if _anchor(island, &"palm_grove").x >= 0:
-			continue
-		without += 1
+	for run_seed: int in [1, 2, 3]:
+		var island: GeneratedIsland = IslandGenerator.generate(run_seed, 3, bare)
+		assert_false(island.fallback, "run seed %d: accepted" % run_seed)
+		assert_eq(island.built.palms.size(), 0, "no grove, no palms")
+		assert_eq(island.layout.palm_glyph, "")
 		assert_eq(island.built.problems(), PackedStringArray(), "a palm-less reef reads with no problems")
+		without += 1
 	assert_gt(without, 0, "some reefs have no grove")

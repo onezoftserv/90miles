@@ -3,7 +3,10 @@ extends GutTest
 
 ## Island 3 of reef_traps for run seed 1. Re-record only on purpose, when the template or the
 ## algorithm changes, and say so in the commit; CI on Linux must pass it unchanged.
-const RECORDED_HASH: String = "cbac9cd5e6c91bab3a6d5d8237c8fd78c74d2d6424554604cad0bb668813b9ef"
+## Re-recorded 2026-12-08 (island-zones: the 128×96 template, six zones, spread materials and the
+## early far-end check), on Linux with Godot 4.7.2; it was cbac9cd5…b9ef. The first Windows run is
+## still the cross-platform check.
+const RECORDED_HASH: String = "311a66bc06fee82bba45eaa5a39b869099d19ed57aa956beea0af802e6e84d14"
 
 var island: GeneratedIsland
 

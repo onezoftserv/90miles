@@ -59,6 +59,10 @@ func place(landing_rng: RandomNumberGenerator, pois_rng: RandomNumberGenerator, 
 	if not _place_landing(landing_rng):
 		return
 	walk = grid.chamfer_walk(walkable, landing[0])
+	# island-zones: an island whose far end is outside its band is rejected here, before its POIs
+	# are tried (a landing in the middle of a long island is the usual reason for a reroll).
+	if not _far_end_fits():
+		return
 	_place_raft_site(landing_rng)
 	_place_pois(pois_rng, relaxed)
 	_place_ambient(pickups_rng)
@@ -68,6 +72,19 @@ func place(landing_rng: RandomNumberGenerator, pois_rng: RandomNumberGenerator, 
 ## The half-tile band of a band in seconds: the upper as it is, the lower raised by 7%.
 static func walk_band(seconds: Vector2) -> Vector2i:
 	return Vector2i(ceili(seconds.x * LOWER_BAND_RAISE * HALF_TILES_PER_S), floori(seconds.y * HALF_TILES_PER_S))
+
+
+# Whether the farthest land from the first landing cell lies inside the chain's far-end band.
+func _far_end_fits() -> bool:
+	var far: int = -1
+	for i: int in terrain.size():
+		if walk[i] > far and LAND_TERRAIN.has(terrain[i]):
+			far = walk[i]
+	var band: Vector2i = walk_band(chain.far_end_walk_s)
+	if far >= band.x and far <= band.y:
+		return true
+	failures.append("walk: far end is %.1f s away, not %.1f-%.1f" % [far / HALF_TILES_PER_S, chain.far_end_walk_s.x, chain.far_end_walk_s.y])
+	return false
 
 
 func _at(cell: Vector2i) -> int:

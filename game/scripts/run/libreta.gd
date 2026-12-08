@@ -92,9 +92,29 @@ func promise_kept() -> DialogueLineData:
 ## Whether island `index` already has its line.
 func has_entry(index: int) -> bool:
 	for entry: Dictionary in entries:
-		if entry["index"] == index:
+		if entry["index"] == index and not entry.has("note"):
 			return true
 	return false
+
+
+## Whether the note `key` is already written.
+func has_note(key: StringName) -> bool:
+	for entry: Dictionary in entries:
+		if entry.get("note", &"") == key:
+			return true
+	return false
+
+
+## Writes `line` as an extra entry of island `index` on `day` (first-voices: someone met on the
+## way) and returns it; the entry also carries `note` = `key`, and it is not the island's own line
+## (`has_entry` does not count it). Once per `key` a run: a second call returns an empty Dictionary.
+func write_note(key: StringName, index: int, day: int, line: DialogueLineData) -> Dictionary:
+	if line == null or key.is_empty() or has_note(key):
+		return {}
+	var entry: Dictionary = _entry(index, day, Journey.mile_at(index), line)
+	entry["note"] = key
+	entries.append(entry)
+	return entry
 
 
 ## Writes island `index`'s line on `day` and returns its entry, or an empty Dictionary when the

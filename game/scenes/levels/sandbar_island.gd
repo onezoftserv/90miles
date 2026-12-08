@@ -234,6 +234,7 @@ func _place_creatures() -> void:
 	spawner.auto_party = true
 	_session.add_child(spawner)
 	spawner.stage = Journey.stage(journey_index)
+	spawner.journey_index = journey_index
 	spawner.setup(_session, layout)
 	spawner.start()
 

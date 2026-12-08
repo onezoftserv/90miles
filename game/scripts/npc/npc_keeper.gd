@@ -1,0 +1,306 @@
+class_name NpcKeeper
+extends Node
+## The run's standing NPCs (first-voices). A child named Npcs of the run's IslandTravel on every
+## peer (the travel stays when an island's furniture goes), so its RPCs reach the same node.
+## - Host: each time an island loads, every NPC whose spawn rule lets it stand there is placed
+##   beside its rule's POI (NpcPlacement) and every peer is told where (`place`); a joiner is told
+##   on arrival. An NPC is told again each time its island loads, so a restart keeps it.
+## - Every peer: stands the NPC in the session at the same path (`Npc<Id>`), freed with the
+##   island's furniture, and keeps whether its favour is done (`set_quest`), which the prompt reads.
+## - Host: a player's completed hold on the NPC's talk point is a talk. NpcTalk says which lines
+##   that player hears; when they hand over the favour the host checks their inventory, takes the
+##   materials, pays the reward (what does not fit lies at the NPC's feet) and tells every peer
+##   the favour is done. Only the player who talked is sent the lines (`hear`).
+## - The peer that talked: its HUD's talk panel plays the lines (local; nothing pauses), and after
+##   a first meeting its libreta gets one line about the NPC, from `<npc id>_libreta`.
+## Nothing is kept between runs. Works the same with exactly one player offline.
+
+## Every peer: an NPC stands on this island.
+signal placed(npc_id: StringName)
+## This peer: its player was told these lines (`first`: the first meeting).
+signal heard(npc_id: StringName, line_ids: Array[StringName], first: bool)
+## Every peer: an NPC's favour was done for the party.
+signal quest_changed(npc_id: StringName, done: bool)
+
+const NODE_NAME: StringName = &"Npcs"
+const BODY_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
+const BODY_NAME: String = "Npc%s"
+const CONTENT_TYPE: StringName = &"npcs"
+## The libreta lines about an NPC: the dialogue `<npc id>_libreta`, state `met`.
+const LIBRETA_ID: String = "%s_libreta"
+const LIBRETA_STATE: StringName = &"met"
+const NOTE_KEY: String = "npc_%s"
+## A sanity bound on a host message.
+const MAX_HEARD: int = 16
+
+var travel: IslandTravel
+var session: CoopSession
+## Every peer: each NPC's talk state by id. Only the host's `talk` is ever called; a client reads
+## `quest_done`, the lines and the prompt's words.
+var talks: Dictionary[StringName, NpcTalk] = {}
+## This peer's talk panel, or null before `open` and after the HUD goes.
+var panel: NpcTalkPanel
+## This peer: the line ids its player heard last.
+var last_heard: Array[StringName] = []
+# Every peer: NPC id -> {index: int, position: Vector2}, as the host said.
+var _placements: Dictionary[StringName, Dictionary] = {}
+# Host: NPC id -> the island indices it has stood on this run (NpcData.max_per_run).
+var _stood_on: Dictionary[StringName, Array] = {}
+# This peer: the NPCs its own player has met, and the one whose libreta line waits for the panel.
+var _met_here: Dictionary[StringName, bool] = {}
+var _note_for: StringName = &""
+
+
+## Makes the keeper of `to`'s run and, on the host, places the NPCs of the island it is on.
+static func attach(to: IslandTravel) -> NpcKeeper:
+	var keeper := NpcKeeper.new()
+	keeper.name = NODE_NAME
+	keeper.travel = to
+	keeper.session = to.session
+	to.add_child(keeper)
+	to.island_loaded.connect(keeper._on_island_loaded)
+	to.session.join_state_sent.connect(keeper._tell_joiner)
+	keeper._place_all()
+	return keeper
+
+
+## The keeper of `of_session`'s run, or null.
+static func of(of_session: CoopSession) -> NpcKeeper:
+	var keeper_travel := IslandTravel.of(of_session) if of_session != null else null
+	if keeper_travel == null:
+		return null
+	return keeper_travel.get_node_or_null(NodePath(NODE_NAME)) as NpcKeeper
+
+
+## The run's HUD is up: the talk panel goes on it. While it shows, the HUD's prompt hides as it
+## does under a sign note.
+func open(hud: RunHud) -> void:
+	panel = NpcTalkPanel.new()
+	hud.add_child(panel)
+	panel.bind(session, hud)
+	panel.opened.connect(func() -> void: hud.list_open = true)
+	panel.closed.connect(func() -> void: hud.list_open = false)
+	panel.closed.connect(_after_talk)
+
+
+## The talk state of NPC `id` (made on first use), or null for an id the content does not have.
+func talk_of(id: StringName) -> NpcTalk:
+	if not talks.has(id):
+		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
+		if npc == null:
+			return null
+		talks[id] = NpcTalk.create(npc, GameState.content, travel.run_seed())
+	return talks[id]
+
+
+## The NPC `id` standing on this island, or null.
+func body_of(id: StringName) -> NpcBody:
+	return session.get_node_or_null(NodePath(_body_name(id))) as NpcBody
+
+
+## Whether this peer's own player has met NPC `id` this run.
+func met(id: StringName) -> bool:
+	return _met_here.has(id)
+
+
+## The prompt's words over NPC `id` for `by` in `locale`: the favour's hand-over once this peer's
+## player has met the NPC, the favour is open and `by` holds what it asks; else the talk.
+func prompt_for(id: StringName, by: PlayerBody, locale: String) -> String:
+	var talk := talk_of(id)
+	if talk == null:
+		return ""
+	return talk.prompt_text(locale, met(id) and talk.can_pay(by))
+
+
+# --- placing ---------------------------------------------------------------------------------------
+
+func _on_island_loaded(_loaded: SandbarIsland) -> void:
+	_show_placed()
+	_place_all()
+
+
+# Host: every NPC whose rule lets it stand on this island is placed, and every peer is told.
+func _place_all() -> void:
+	if not session.multiplayer.is_server() or travel.island == null:
+		return
+	var index: int = travel.history.current_index()
+	var island_id: StringName = IslandSource.source_id(travel.island.layout)
+	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
+		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
+		var rule := NpcPlacement.rule_for(npc, island_id, index)
+		if rule == null or not _may_stand(npc, index):
+			continue
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id))
+		if cell == NpcPlacement.NO_CELL:
+			continue
+		var stood: Array = _stood_on.get(id, [])
+		if not stood.has(index):
+			stood.append(index)
+		_stood_on[id] = stood
+		place.rpc(String(id), index, IslandLayout.cell_center(cell), talk_of(id).quest_done)
+
+
+# NpcData.max_per_run: an NPC stands on at most that many islands of a run (0: no limit); an
+# island it already stood on keeps it.
+func _may_stand(npc: NpcData, index: int) -> bool:
+	var stood: Array = _stood_on.get(npc.id, [])
+	return npc.max_per_run <= 0 or stood.has(index) or stood.size() < npc.max_per_run
+
+
+# The POIs of the island the host is on: a chain's generated island keeps them; a handmade layout
+# has none.
+func _pois(island_id: StringName, index: int) -> Array[Dictionary]:
+	var chain: ChainData = travel.chain_overrides.get(island_id, GameState.content.get_entry(&"chains", island_id) as ChainData)
+	if chain == null or GameState.content.get_entry(&"islands", island_id) != null:
+		return []
+	return IslandSource.generated_island(chain, index, travel.run_seed(), GameState.content).pois
+
+
+## Every peer, from the host: NPC `npc_id` stands at `at` (session coordinates) on island number
+## `index`, its favour done or not. Anything not from the host, or not shaped like this, is ignored.
+@rpc("authority", "call_local", "reliable")
+func place(npc_id: String, index: int, at: Vector2, quest_done: bool) -> void:
+	var id := StringName(npc_id)
+	if not _is_from_host() or not at.is_finite() or index < 1 or index > CoopSession.MAX_ISLAND_INDEX:
+		return
+	var talk := talk_of(id)
+	if talk == null:
+		return
+	talk.quest_done = quest_done
+	_placements[id] = {"index": index, "position": at}
+	_show_placed()
+
+
+# Stands every NPC placed on the island this peer is on that is not standing yet.
+func _show_placed() -> void:
+	for id: StringName in _placements:
+		var spot: Dictionary = _placements[id]
+		if spot["index"] != travel.history.current_index() or body_of(id) != null:
+			continue
+		var body := BODY_SCENE.instantiate() as NpcBody
+		body.name = _body_name(id)
+		body.position = spot["position"]
+		body.setup(talks[id].npc, self)
+		session.add_child(body)
+		body.interactable.interacted.connect(_on_talked.bind(id))
+		placed.emit(id)
+
+
+# Host: a joiner or a rejoined player hears where the NPCs stand.
+func _tell_joiner(peer_id: int) -> void:
+	if not session.multiplayer.is_server():
+		return
+	for id: StringName in _placements:
+		var spot: Dictionary = _placements[id]
+		place.rpc_id(peer_id, String(id), spot["index"], spot["position"], talks[id].quest_done)
+
+
+# --- talking (host) --------------------------------------------------------------------------------
+
+# Host: `by` completed the hold on NPC `id`'s talk point (interactions run only on the host).
+func _on_talked(by: Node, id: StringName) -> void:
+	var player := by as PlayerBody
+	var talk := talk_of(id)
+	var npc_body := body_of(id)
+	if player == null or talk == null or npc_body == null or not session.multiplayer.is_server():
+		return
+	var key: int = player.get_instance_id()
+	var result: Dictionary = talk.talk(key, talk.has_met(key) and talk.can_pay(player))
+	if result["paid"]:
+		_pay(talk, player, npc_body.position)
+		set_quest.rpc(String(id), true)
+	var lines := PackedStringArray()
+	for line_id: StringName in result["lines"]:
+		lines.append(String(line_id))
+	var peer: int = session.peer_of(player)
+	if peer == session.multiplayer.get_unique_id():
+		_hear(id, lines, result["first"])
+	elif session.peer_ids().has(peer) and not session.is_dropped(peer):
+		hear.rpc_id(peer, String(id), lines, result["first"])
+
+
+# Host: the favour's steps take what they ask from `player` and its rewards are paid to them; an
+# item that does not fit their inventory lies at the NPC's feet. The run records the favour.
+func _pay(talk: NpcTalk, player: PlayerBody, at: Vector2) -> void:
+	for step: QuestStepData in talk.quest.steps:
+		for effect: EffectData in step.on_complete:
+			EffectApplier.apply(effect, player, player)
+	for effect: EffectData in talk.quest.rewards:
+		if effect.kind != EffectData.Kind.GIVE_ITEM:
+			EffectApplier.apply(effect, player, player)
+			continue
+		var left: int = effect.count - player.inventory.add(effect.ref_id, effect.count)
+		if left > 0:
+			session.spawn_pickup(effect.ref_id, left, at)
+	session.run_record.set_flag(talk.done_flag())
+
+
+## Every peer, from the host: NPC `npc_id`'s favour is done (or not) for the party.
+@rpc("authority", "call_local", "reliable")
+func set_quest(npc_id: String, done: bool) -> void:
+	var talk := talk_of(StringName(npc_id)) if _is_from_host() else null
+	if talk == null:
+		return
+	talk.quest_done = done
+	quest_changed.emit(talk.npc.id, done)
+
+
+## The peer whose player talked, from the host: the lines NPC `npc_id` says to them, in order.
+@rpc("authority", "call_remote", "reliable")
+func hear(npc_id: String, line_ids: PackedStringArray, first: bool) -> void:
+	if _is_from_host() and line_ids.size() <= MAX_HEARD:
+		_hear(StringName(npc_id), line_ids, first)
+
+
+# --- hearing (the peer that talked) ----------------------------------------------------------------
+
+func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
+	var talk := talk_of(id)
+	if talk == null:
+		return
+	var lines: Array[DialogueLineData] = []
+	var ids: Array[StringName] = []
+	for line_id: String in line_ids:
+		var line := talk.line(StringName(line_id))
+		if line != null:
+			lines.append(line)
+			ids.append(line.id)
+	if lines.is_empty():
+		return
+	last_heard = ids
+	if first:
+		_met_here[id] = true
+		_note_for = id
+	heard.emit(id, ids, first)
+	if panel != null and is_instance_valid(panel):
+		panel.play(talk.npc, lines, body_of(id))
+	else:
+		_after_talk()
+
+
+# The talk is over (the panel closed, or there is no panel): after a first meeting this peer's
+# libreta gets its one line about the NPC, picked from the run seed and the player's slot.
+func _after_talk() -> void:
+	var id: StringName = _note_for
+	_note_for = &""
+	if id.is_empty():
+		return
+	var libreta := LibretaKeeper.of(session)
+	if libreta == null:
+		return
+	var pool := DeathLines.from_catalog(GameState.content, StringName(LIBRETA_ID % id))
+	if pool.count(LIBRETA_STATE) == 0:
+		return
+	var own := session.body(session.multiplayer.get_unique_id())
+	var slot: int = own.look_slot if own != null else 0
+	libreta.note(StringName(NOTE_KEY % id), pool.line_for(LIBRETA_STATE, travel.run_seed() + slot, 0))
+
+
+func _body_name(id: StringName) -> String:
+	return BODY_NAME % String(id).capitalize().replace(" ", "")
+
+
+# The RPC being handled came from the host, or is the host calling itself.
+func _is_from_host() -> bool:
+	var sender: int = multiplayer.get_remote_sender_id()
+	return sender == CoopSession.HOST_ID or (sender == 0 and multiplayer.is_server())

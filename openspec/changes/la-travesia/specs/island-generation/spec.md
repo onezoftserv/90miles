@@ -14,12 +14,12 @@ The host SHALL lay an island's contents for the living, connected players it cou
 #### Scenario: A solo reef is the layout
 - **GIVEN** the host of a 1-player run, offline, arriving on island 3 of `reef_traps`
 - **WHEN** the pick-ups are placed
-- **THEN** every pick-up of the layout lies there with its count: 8 driftwood, 8 rope, 2 inner tubes and a seep of 2 cups
+- **THEN** every pick-up of the layout lies there with its count: 8 driftwood, 9 rope (8 before `island-zones`), 2 inner tubes and a seep of 2 cups
 
 #### Scenario: The reef by party size
 - **GIVEN** island 3 of `reef_traps`
 - **WHEN** its host places the pick-ups for 1, 2, 3 and 4 living, connected players
-- **THEN** the driftwood is 8, 10, 12 and 14, the rope 8, 9, 10 and 11, the inner tubes 2 each time, the seep 2, 3, 4 and 5 cups, and the island hash is the same each time
+- **THEN** the driftwood is 8, 10, 12 and 14, the rope 9, 10, 11 and 12 (8 to 11 before `island-zones`), the inner tubes 2 each time, the seep 2, 3, 4 and 5 cups, and the island hash is the same each time
 
 #### Scenario: The coast cay for four
 - **GIVEN** the handmade coast cay, whose palms hold 10 coconuts
@@ -37,7 +37,7 @@ An island's consumables and water SHALL thin with its ramp stage: 10% fewer for 
 #### Scenario: Solo reefs thin out
 - **GIVEN** a 1-player run whose reef layouts hold a palm grove of 5 coconuts and a seep of 2 cups
 - **WHEN** the player reaches islands 3, 4, 5 and 6 (stages 1 to 4)
-- **THEN** the coconuts are 5, 5, 4 and 4, the cups 2, 2, 2 and 1, and the driftwood is 8 and the rope 8 on each
+- **THEN** the coconuts are 5, 5, 4 and 4, the cups 2, 2, 2 and 1, and the driftwood is 8 and the rope 9 on each
 
 #### Scenario: Four players on the last reef
 - **GIVEN** a 4-player run on island 6 (stage 4)

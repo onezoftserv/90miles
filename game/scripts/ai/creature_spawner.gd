@@ -1,6 +1,7 @@
 class_name CreatureSpawner
 extends Node
-## Host only: puts an island's creatures in the session from their spawn rules (creatures-ai).
+## Host only: puts an island's creatures in the session from their spawn rules (creatures-ai), and
+## runs its night raid (RaidDirector, island-threats).
 ## Rules without phases fire once at setup (the offshore shark); rules with phases fire when one of
 ## them begins and nothing of that rule is alive (crabs at night, gulls from dawn). A creature's
 ## despawn phases remove it. A creature with a FIRE_LIGHT-DISPERSE counter spawns half as many
@@ -24,6 +25,12 @@ var world: CreatureWorld = CreatureWorld.new()
 ## The spot meters' one stepper (guardacostas-stealth decision 5): the host steps it each physics
 ## tick, after the boats have moved. Patrol boats register here when they spawn.
 var watch: PatrolWatch = PatrolWatch.new()
+
+## The island's number in the run (1-based); 0 reads it from the session's IslandTravel (1 without
+## one). The island sets it before `setup`. island-threats: the raid's grace and token islands.
+var journey_index: int = 0
+## island-threats: the island's night raid and its nest (host only; made in `setup`).
+var raid: RaidDirector = RaidDirector.new()
 
 var _catalog: ContentCatalog
 var _live: Dictionary[String, Array] = {}
@@ -56,6 +63,7 @@ func setup(for_session: CoopSession, layout_data: IslandLayoutData, catalog: Con
 	world.island_id = layout.id
 	var run_seed: Variant = session.world_state.get("run_seed", 0)
 	world.island_run_seed = run_seed if run_seed is int else 0
+	raid.setup(self, _island_index(), stage)
 
 
 ## Host: spawns the creatures that need no phase (the offshore shark).
@@ -64,6 +72,7 @@ func spawn_permanent() -> void:
 		if auto_party:
 			party_size = session.island_difficulty().players
 		_spawn_rules(null)
+		raid.place_nest()
 
 
 ## Follows the day from now on. Deferred: the island is set up before the session's peer is
@@ -97,6 +106,7 @@ func _physics_process(delta: float) -> void:
 	if session != null and session.multiplayer.is_server():
 		check_fires()
 		watch.step(delta)
+		raid.step(delta)
 
 
 ## The island's living creatures of `id` (all of them when empty). A passing creature (the
@@ -122,6 +132,7 @@ func apply_phase(phase: DataEnums.DayPhase) -> void:
 			_remove(creature)
 	_fire_seen = not world.lit_fires().is_empty()
 	_spawn_rules(phase)
+	raid.on_phase(phase)
 
 
 ## A fire lit since the last check sends half the living fire-shy creatures away.
@@ -136,6 +147,14 @@ func check_fires() -> void:
 			for i: int in living.size() / 2:
 				_remove(living[living.size() - 1 - i])
 	_fire_seen = burning
+
+
+# The island's number in the run: the one set, else the session's travel history, else 1.
+func _island_index() -> int:
+	if journey_index > 0:
+		return journey_index
+	var travel := IslandTravel.of(session)
+	return maxi(travel.history.current_index(), 1) if travel != null else 1
 
 
 func _spawn_rules(phase: Variant) -> void:

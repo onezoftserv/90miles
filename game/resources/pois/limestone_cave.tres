@@ -11,6 +11,7 @@ description_es = "La única sombra del cayo. Gotea agua dulce de la roca, dos va
 description_en = "The cay's only shade. Fresh water drips from the rock, two cups a day, and everything you say echoes."
 category = 2
 placement = 3
+min_distance_tiles = 16
 anchor_terrain = Array[int]([6])
 anchor_min_water_tiles = 3
 shade_tiles = 1

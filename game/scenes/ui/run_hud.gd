@@ -75,6 +75,7 @@ var pause_menu: PauseMenu
 var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 ## The refusal line above the strip.
 var notice: HudNotice
+var raid_warning: RaidWarning
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
 var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
@@ -201,6 +202,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	add_child(capture_stage)
 	move_child(capture_stage, scene_panel.get_index())
 	capture_stage.bind(self, session)
+	# island-threats: the night raid's warning on the notice row.
+	raid_warning = RaidWarning.new()
+	add_child(raid_warning)
+	raid_warning.bind(session, notice)
 	for peer_id: int in session.peer_ids():
 		_follow(peer_id)
 	refresh()
@@ -287,6 +292,8 @@ func set_screen_shown(value: bool) -> void:
 	sign_note.set_screen_shown(value)
 	marks.screen_shown = value
 	patrol_horizon.screen_shown = value
+	if raid_warning != null:
+		raid_warning.screen_shown = value
 	floats.screen_shown = value
 	if scene_panel != null:
 		scene_panel.screen_shown = value

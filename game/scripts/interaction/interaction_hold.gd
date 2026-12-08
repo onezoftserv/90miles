@@ -34,7 +34,7 @@ func update(held: bool, delta: float, by: Node, candidate: Interactable) -> bool
 	if completed:
 		return false
 	progress_s += delta
-	if progress_s >= target.hold_time_s - TOLERANCE_S:
+	if progress_s >= target.hold_time_for(by) - TOLERANCE_S:
 		completed = true
 		target.use(by)
 		return true

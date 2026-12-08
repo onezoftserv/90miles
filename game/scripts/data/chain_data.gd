@@ -74,7 +74,7 @@ enum CrossingEvent {
 @export var layout_rule: LayoutRule = LayoutRule.CRESCENT
 ## Tileset used to paint the island (asset).
 @export var tileset: TileSet = null
-## Min/max land share of the 96×64 grid (0..1).
+## Min/max land share of the grid (0..1).
 @export var land_fraction: Vector2 = Vector2(0.2, 0.4)
 ## Separate land bodies (twin bars 2, buoy 0).
 @export var landmass_count: int = 1

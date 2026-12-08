@@ -248,7 +248,25 @@ func _meter_context() -> MeterContext:
 	context.near_fire = _near_lit_fire(radius_px)
 	context.crafting = crafter.is_crafting()
 	context.at_sea = _departed()
+	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s
 	return context
+
+
+## coop-hands "The downed cost": how many of this player's teammates lie downed (not dead, not out
+## of play) while this player stands. 0 for a player who is down themself, in a last stand, or in
+## no session; solo there is nobody to count.
+func _downed_teammates() -> int:
+	if meters.downed or meters.last_stand or meters.dead:
+		return 0
+	var session := CoopSession.of(self)
+	if session == null:
+		return 0
+	var count: int = 0
+	for peer_id: int in session.peer_ids():
+		var other := session.body(peer_id)
+		if other != null and other != self and other.meters.downed and not other.meters.dead and not other.left_island and not other.taken:
+			count += 1
+	return count
 
 
 ## This player rides a crossing: they left the island by a route (the session's departures, the rule

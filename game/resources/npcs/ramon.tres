@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="3_quest"]
+[ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="4_step"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+
+[sub_resource type="Resource" id="Rule_first_reef"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+poi_id = &"lobster_traps"
+min_island = 3
+max_island = 3
+
+[sub_resource type="Resource" id="Condition_wood"]
+script = ExtResource("5_condition")
+kind = 2
+ref_id = &"driftwood"
+scope = 0
+amount = 2.0
+
+[sub_resource type="Resource" id="Effect_take_wood"]
+script = ExtResource("6_effect")
+kind = 9
+ref_id = &"driftwood"
+count = 2
+
+[sub_resource type="Resource" id="Step_bring_wood"]
+script = ExtResource("4_step")
+id = &"bring_wood"
+description_es = "Llévale a Ramón 2 de madera de la costa."
+description_en = "Bring Ramón 2 driftwood."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_wood")])
+on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take_wood")])
+
+[sub_resource type="Resource" id="Effect_give_lobster"]
+script = ExtResource("6_effect")
+kind = 8
+ref_id = &"lobster"
+
+[sub_resource type="Resource" id="Effect_give_rope"]
+script = ExtResource("6_effect")
+kind = 8
+ref_id = &"rope"
+count = 2
+
+[sub_resource type="Resource" id="Quest_la_nasa"]
+script = ExtResource("3_quest")
+id = &"ramon_la_nasa"
+name_es = "La nasa"
+name_en = "The trap"
+description_es = "Ramón tiene una nasa desfondada y la espalda no le da. Con dos palos de madera de la costa la arregla, y él no pide de gratis."
+description_en = "Ramón has a trap with its bottom out and a bad back. Two pieces of driftwood mend it, and he doesn't ask for free."
+kind = 2
+steps = Array[ExtResource("4_step")]([SubResource("Step_bring_wood")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_lobster"), SubResource("Effect_give_rope")])
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Un pescador de sesenta y un años que cuida sus nasas en el arrecife. Habla despacio, y a to' el que pasa le pregunta por una balsa azul."
+description_en = "A fisherman of sixty-one who minds his traps on the reef. He talks slowly, and asks everyone who passes about a blue raft."
+category = 0
+age = 61
+dialogue_mode = 1
+dialogue_id = &"ramon_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_first_reef")])
+quests = Array[ExtResource("3_quest")]([SubResource("Quest_la_nasa")])
+id = &"ramon"
+name_es = "Ramón"
+name_en = "Ramón"

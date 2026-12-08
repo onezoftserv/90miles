@@ -64,6 +64,11 @@ signal capture_state_changed
 ## Host: a joiner or a rejoined player was sent the world state and its lobby reply; what it must
 ## hear once its island has loaded goes now (structure-state-sync design D6: the palms' counts).
 signal join_state_sent(peer_id: int)
+## Every peer (coop-hands "Hand-over"): the host moved one unit of `item_id` from `from_peer`'s
+## player to `to_peer`'s. The HUD floats it over both.
+signal item_handed(from_peer: int, to_peer: int, item_id: StringName)
+## This peer's hand-over was refused by the host (a HandOver.Reason), naming `to_peer`'s player.
+signal give_refused(reason: int, to_peer: int)
 
 ## LOBBY gathers names and spawns nobody; RUN spawns every player (and every joiner at once).
 enum Phase {
@@ -751,6 +756,61 @@ func request_deposit(site_path: NodePath) -> void:
 		deposit_for(_sender(), site_path)
 
 
+## This peer's player hands one unit of the item in `slot` to `target_peer`'s player (coop-hands
+## "Hand-over"). The host checks and moves it; nothing changes here until its inventories sync.
+func give_item(slot: int, target_peer: int) -> void:
+	request_give.rpc_id(HOST_ID, slot, target_peer)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_give(slot: int, target_peer: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender: int = _sender()
+	var reason: HandOver.Reason = give_for(sender, slot, target_peer)
+	if reason == HandOver.Reason.OK:
+		return
+	if sender == HOST_ID:
+		give_refused.emit(reason, target_peer)
+	elif _is_connected_peer(sender):
+		receive_give_refused.rpc_id(sender, reason, target_peer)
+
+
+## Host: moves one unit of `peer`'s own slot `slot` to `target_peer`'s player, who must stand
+## within reach with room for it (`HandOver.check`, the check the HUD runs too). The request names
+## a slot and a peer only; which item, whose inventories and every check are the host's. Returns
+## why it was refused, or OK once the unit moved and every peer was told (`show_handed`).
+func give_for(peer: int, slot: int, target_peer: int) -> HandOver.Reason:
+	var giver := _acting_body(peer)
+	if giver == null:
+		return HandOver.Reason.DOWN
+	var to: PlayerBody = body(target_peer) if target_peer != peer else null
+	var reason: HandOver.Reason = HandOver.check(giver, slot, to, has_left(peer))
+	if reason != HandOver.Reason.OK:
+		return reason
+	var item_id: StringName = HandOver.give(giver, slot, to)
+	if item_id.is_empty():
+		return HandOver.Reason.FULL
+	show_handed.rpc(peer, target_peer, String(item_id))
+	return HandOver.Reason.OK
+
+
+## Every peer: the host moved one unit of `item_id` from `from_peer` to `to_peer`.
+@rpc("authority", "call_local", "reliable")
+func show_handed(from_peer: int, to_peer: int, item_id: String) -> void:
+	if not _is_from_host() or item_id.length() > 64:
+		return
+	item_handed.emit(from_peer, to_peer, StringName(item_id))
+
+
+## The asking client: the host refused its hand-over.
+@rpc("authority", "call_remote", "reliable")
+func receive_give_refused(reason: int, to_peer: int) -> void:
+	if not _is_from_host() or reason <= HandOver.Reason.OK or reason >= HandOver.Reason.size():
+		return
+	give_refused.emit(reason, to_peer)
+
+
 ## Host: starts `peer`'s craft, or places the site of a build-site structure by that peer's own
 ## player at the bench (`_place_site`). Only that peer's own inventory, reach and recipe count; the
 ## request names no one else and no position. Returns whether it started.
@@ -891,7 +951,12 @@ func use_for(peer: int, slot: int, use_index: int, target_peer: int) -> bool:
 			return false
 	if UsePlan.actor_reason(player, has_left(peer), slot, use_index, target) != ItemUser.Reason.OK:
 		return false
-	return ItemUser.use(player, slot, use_index, target)
+	var was_downed: bool = target != null and target.meters.downed
+	var used: bool = ItemUser.use(player, slot, use_index, target)
+	# coop-hands "Revive pays": standing a downed teammate up lifts the reviver's morale.
+	if used and was_downed and not target.meters.downed and not target.meters.dead:
+		player.meters.add(DataEnums.Meter.MORALE, PartyTuning.standard().revive_morale)
+	return used
 
 
 ## This peer's player asks to start the route `route_id`; the host decides and picks the riders.
