@@ -70,6 +70,32 @@ func test_a_solo_crossing_lands_on_a_generated_reef() -> void:
 	GameState.content._cache.erase("islands/%s" % coast.id)
 
 
+## island-stop "Fittings ride with the raft" on a generated reef: a fitted raft beaches on the reef's
+## raft site with its fittings and its raised maximum.
+func test_a_fitted_raft_beaches_on_a_generated_reef_with_its_fittings() -> void:
+	var coast := (GameState.content.get_entry(&"islands", &"coast_cay") as IslandLayoutData).duplicate() as IslandLayoutData
+	coast.id = &"test_coast_to_reef_fitted"
+	coast.next_island = REEF
+	GameState.content._cache["islands/%s" % coast.id] = coast
+	var shell := _shell()
+	shell.session.travel_to(String(coast.id), 2, "", {1: ARRIVAL}, 0.0)
+	await wait_process_frames(2)
+	var result := CrossingResult.new()
+	result.route_id = &"raft"
+	result.integrity = 70.0
+	result.fittings.assign([&"raft_clavazon", &"raft_toldo"])
+	result.riders[1] = {"health": 90.0, "energy": 60.0, "aboard": true, "dead": false}
+	shell.travel.crossing_ended(result)
+	assert_true(await wait_until(func() -> bool: return shell.travel.island.layout.id == &"reef_traps_3", 3.0), "the reef loads")
+	var raft := shell.session.get_node_or_null("Raft") as Raft
+	assert_not_null(raft, "the raft is beached on its site")
+	if raft != null:
+		assert_eq(raft.fittings, [&"raft_clavazon", &"raft_toldo"] as Array[StringName], "the fittings ride with the raft")
+		assert_gt(raft.max_integrity, 100.0, "the clavazón raises the maximum")
+		assert_eq(raft.integrity, 70.0)
+		assert_eq(CreatureNav.cell_of(raft.global_position), shell.travel.island.built.raft_site)
+	GameState.content._cache.erase("islands/%s" % coast.id)
+
 func test_the_real_coast_cay_still_ends_the_run() -> void:
 	var shell := _shell()
 	shell.session.travel_to("coast_cay", 2, "", {1: ARRIVAL}, 0.0)
