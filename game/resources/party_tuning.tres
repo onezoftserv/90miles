@@ -10,7 +10,7 @@ raft_extra_inputs = Dictionary[StringName, int]({
 &"driftwood": 2,
 &"rope": 1
 })
-thin_per_stage = 0.1
+thin_per_stage = 0.2
 thin_after_stage = 1
 thin_floor_units = 1
 handover_hold_s = 0.4

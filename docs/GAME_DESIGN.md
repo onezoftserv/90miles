@@ -128,6 +128,8 @@ Night is cooler (thirst ×0.5) but dark. Searchlights, crocodiles and crabs come
 
 **Crafting** happens at a workbench (any flat rock or wreck table). Recipes are data (`.tres`). Core recipes: raft (6 driftwood + 2 tubes + 3 rope), solar still (jug + tarp + rocks), spear (driftwood + knife), rain catcher (tarp + 4 sticks), sail (tarp + mast + rope), mirror signal (any mirror), fire (3 driftwood + dry grass + friction or lighter).
 
+**Fire without a bench** (`fire-anywhere`, 2026-12-08). A *fogatica* is made anywhere on dry ground by holding E with 2 driftwood and 1 tinder in the bag: 12 s and 10 energy by friction, 1 s with a lighter. It is not made in water or within 1.5 tiles of the raft, its site or another structure. It burns 150 s, half a night, and leaves nothing. Any fire in its last 60 s burns low and takes 1 driftwood for 90 s more ("Echarle leña a la candela"). It does everything the bench's fire does: +5 morale when lit, company at night within 5 tiles, crabs stay out of its light, and patrols see it. Every reef has 2 dry grass in the scrub and 8 driftwood against the raft's 6, so the first fogatica is free and every stick after it comes out of the raft or a mend. A squall puts any fire out after 5 s.
+
 **Identification.** Unknown fruit shows as "fruta roja" until someone eats it or an NPC names it. Manchineel looks like a small green apple and burns you from the inside. Once one player learns a plant, the party knows it.
 
 **Using an item** (`damage-feedback`). The row above the selected item says what its use does, built from the item's own data:
@@ -255,7 +257,7 @@ Any player can do anything; backgrounds do it better. Solo uses the same base nu
   - **Vigía.** A rider who stands at the bow of their deck for 2 s, untied and not paddling, is the lookout: the whole party sees each fin, rock and debris 2 s sooner and the squall's lines come 2 s sooner. Solo: the one rider can watch, but not watch and paddle.
   - **Achicador.** A rider who has just plugged a leak plugs the next within 10 s in 1 s instead of 2. Solo: the same.
   - **Who needs it more.** A drink or a meal you are about to take while your own meter is over 60 and a teammate within 5 tiles is under 25 reads "A Papo le hace más falta." Nothing is refused.
-- Difficulty scales per head (`la-travesia`): island consumables (coconuts and food pick-ups) ×(1 + 0.6 per extra player), the reef's seep gives 2, 3, 4, 5 cups, and the raft asks 2 more driftwood and 1 more rope per extra player (each island with a raft site holds that many more). Reefs thin 10% per ramp stage past the first. The secret cay is never scaled: its handmade contents are the same for 1–4 players and it has no patrols (`ISLANDS.md` "Secret: El cayo sin norte").
+- Difficulty scales per head (`la-travesia`): island consumables (coconuts and food pick-ups) ×(1 + 0.6 per extra player), the reef's seep gives 2, 3, 4, 5 cups, and the raft asks 2 more driftwood and 1 more rope per extra player (each island with a raft site holds that many more). Reefs thin 20% per ramp stage past the first (`run-bot`, 2026-12-08; it was 10%): a lone player's grove holds 5, 4, 3 and 2 coconuts on islands 3 to 6. The secret cay is never scaled: its handmade contents are the same for 1–4 players and it has no patrols (`ISLANDS.md` "Secret: El cayo sin norte").
 - Voice chat is not built in; players use their own. Quick-chat wheel with Cuban phrases (*¡Dale!*, *¡Agua!*, *¡Pa'llá no!*, *¡Tiburón!*).
 
 ## 11. NPCs

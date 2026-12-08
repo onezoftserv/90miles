@@ -75,6 +75,16 @@ enum Availability {
 ## 0.25, a quarter speed), paying `work_thirst_per_s` per second held and no energy. 0 stops the work.
 @export var exhausted_work_factor: float = 0.0
 
+@export_group("Ground craft")
+## Made without a workbench (crafting-inventory "Ground craft", fire-anywhere): a STRUCTURE the
+## player makes on the cell they stand on by holding interact for `time_s` (or the carried fast
+## tool's time) with every input carried. Never a build site and never on the bench's list.
+@export var ground_craft: bool = false
+## Energy the hold costs when no fast tool is carried (lighting by friction).
+@export var ground_energy: float = 0.0
+## A fire's burn time in seconds when it is built from this recipe; 0 uses CraftingTuning.fire_burn_s.
+@export var burn_s: float = 0.0
+
 @export_group("Output")
 ## ITEM, STRUCTURE, VESSEL, VESSEL_UPGRADE or VESSEL_REPAIR.
 @export var output_kind: OutputKind = OutputKind.ITEM

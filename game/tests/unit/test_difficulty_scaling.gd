@@ -67,11 +67,13 @@ func test_the_ramp_thins_consumables_and_cups_past_stage_1() -> void:
 	for stage: int in 5:
 		coconuts.append(solo.consumables(5, stage))
 		cups.append(solo.water_cups(2, stage))
-	assert_eq(coconuts, [5, 5, 5, 4, 4] as Array[int], "5, 5, 4.5, 4, 3.5 rounded half up")
-	assert_eq(cups, [2, 2, 2, 2, 1] as Array[int], "2, 2, 1.8, 1.6, 1.4 rounded half up")
+	# run-bot (2026-12-08): thin_per_stage 0.1 → 0.2, so the last reefs squeeze; it was [5, 5, 5, 4, 4]
+	# and [2, 2, 2, 2, 1], and 10 coconuts and 4 cups for four.
+	assert_eq(coconuts, [5, 5, 4, 3, 2] as Array[int], "5, 5, 4, 3, 2")
+	assert_eq(cups, [2, 2, 2, 1, 1] as Array[int], "2, 2, 1.6, 1.2, 0.8 rounded half up, never below one")
 	var four := DifficultyScaling.for_players(4)
-	assert_eq(four.consumables(5, 4), 10, "14 × 0.7")
-	assert_eq(four.water_cups(2, 4), 4, "5 × 0.7 = 3.5")
+	assert_eq(four.consumables(5, 4), 6, "14 × 0.4 = 5.6")
+	assert_eq(four.water_cups(2, 4), 2, "5 × 0.4")
 	assert_eq(solo.water_cups(2, 40), 1, "never below one cup")
 	assert_eq(solo.consumables(5, 40), 1, "never below one")
 	assert_eq(solo.consumables(0, 0), 0, "an island with none gets none")

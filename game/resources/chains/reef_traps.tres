@@ -36,6 +36,15 @@ group = &"rocks"
 respawn = 1
 party_scaling_per_extra_player = 0.8
 
+[sub_resource type="Resource" id="Resource_dry_grass"]
+script = ExtResource("3_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([7])
+apart_tiles = 12
+group = &"scrub"
+
 [resource]
 script = ExtResource("1_chain")
 id = &"reef_traps"
@@ -89,6 +98,6 @@ signature_poi_id = &"lobster_traps"
 route_count = Vector2i(2, 3)
 routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim")])
 set_piece_chance = 0.0
-ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks")])
+ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0

@@ -11,6 +11,14 @@ extends Resource
 @export var fire_burn_s: float = 360.0
 ## Seconds the put-out interaction is held.
 @export var fire_put_out_hold_s: float = 2.0
+## fire-anywhere: a lit fire in its last this many seconds burns low and takes wood.
+@export var fire_low_s: float = 60.0
+## The item a low fire is fed, one unit at a time.
+@export var fire_feed_item_id: StringName = &"driftwood"
+## Seconds one fed unit adds.
+@export var fire_feed_s: float = 90.0
+## Seconds the feed interaction is held.
+@export var fire_feed_hold_s: float = 1.0
 ## Seconds of continuous rain before a rain catcher holds a cup.
 @export var rain_fill_s: float = 30.0
 ## Solar still: in-game hours per still cup (the still itself is a later change).

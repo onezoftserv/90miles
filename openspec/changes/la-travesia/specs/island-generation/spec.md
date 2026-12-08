@@ -32,17 +32,17 @@ The host SHALL lay an island's contents for the living, connected players it cou
 - **THEN** 2 more driftwood, 1 more rope and 1 more cup lie on the island, and nothing is laid twice
 
 ### Requirement: The ramp on islands
-An island's consumables and water SHALL thin with its ramp stage: 10% fewer for each stage past stage 1 (×1 at stages 0 and 1, then ×0.9, ×0.8, ×0.7), applied with the per-head factor and rounded half up, never below 1 unit of a kind the island holds. The raft's materials (driftwood, rope, inner tubes) never thin, so every reef keeps the materials for a raft and for mends. A creature spawn rule may name a stage from which it spawns one more (`extra_from_stage`): the reef's sharks are 3, and 4 from stage 3 (island 5). With exactly 1 player the same holds.
+An island's consumables and water SHALL thin with its ramp stage: 20% fewer for each stage past stage 1 (×1 at stages 0 and 1, then ×0.8, ×0.6, ×0.4; `run-bot`, 2026-12-08: it was 10%), applied with the per-head factor and rounded half up, never below 1 unit of a kind the island holds. The raft's materials (driftwood, rope, inner tubes) never thin, so every reef keeps the materials for a raft and for mends. A creature spawn rule may name a stage from which it spawns one more (`extra_from_stage`): the reef's sharks are 3, and 4 from stage 3 (island 5). With exactly 1 player the same holds.
 
 #### Scenario: Solo reefs thin out
 - **GIVEN** a 1-player run whose reef layouts hold a palm grove of 5 coconuts and a seep of 2 cups
 - **WHEN** the player reaches islands 3, 4, 5 and 6 (stages 1 to 4)
-- **THEN** the coconuts are 5, 5, 4 and 4, the cups 2, 2, 2 and 1, and the driftwood is 8 and the rope 9 on each
+- **THEN** the coconuts are 5, 4, 3 and 2, the cups 2, 2, 1 and 1, and the driftwood is 8 and the rope 9 on each
 
 #### Scenario: Four players on the last reef
 - **GIVEN** a 4-player run on island 6 (stage 4)
 - **WHEN** the island is laid
-- **THEN** a grove of 5 holds 10 coconuts and the seep gives 4 cups
+- **THEN** a grove of 5 holds 6 coconuts and the seep gives 2 cups
 
 #### Scenario: One more shark
 - **GIVEN** a 1-player run

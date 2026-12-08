@@ -6,6 +6,8 @@ extends GutTest
 ## empty raft) and the sea grape thicket on some, anchors 16 tiles apart; two traps hold a lobster;
 ## the 8 driftwood are 3 on the beach, 2 on the rock shore and 3 at the empty raft; rope is 6 at the
 ## traps, 2 on the flotsam line and 1 at the empty raft.
+## Re-pinned 2026-12-08 (fire-anywhere): every reef also holds 2 dry grass on scrub cells (group
+## "scrub"), the tinder of a fire made without a workbench.
 
 const T := DataEnums.Terrain
 const R := DataEnums.RespawnTrigger
@@ -96,6 +98,9 @@ func test_a_solo_reefs_contents() -> void:
 		var wreck: Array[Dictionary] = _pieces(island, &"wreck")
 		var thicket: Array[Dictionary] = _pieces(island, &"uvero")
 		var seep: Array[Dictionary] = _pieces(island, &"limestone_cave")
+		var scrub: Array[Dictionary] = _pieces(island, &"scrub")
+		assert_eq(_units(scrub, &"dry_grass"), 2, "%s dry grass" % what)
+		assert_eq(scrub.size(), 2, "%s: one dry grass per cell, nothing else in the scrub group" % what)
 		assert_eq(_units(traps, &"rope"), 6, "%s trap rope" % what)
 		assert_eq(_units(traps, &"lobster"), 2, "%s: two traps hold a lobster" % what)
 		assert_eq(traps.size(), 8, "%s: one rope per trap and two lobsters" % what)
@@ -118,7 +123,7 @@ func test_a_solo_reefs_contents() -> void:
 			assert_eq(seep[0]["count"], 2, "%s: two cups" % what)
 			assert_eq(seep[0]["respawn"], R.DAILY)
 			assert_eq(seep[0]["cell"], _anchor(island, &"limestone_cave"), "%s: on the cave's anchor" % what)
-		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size(), "%s: nothing else lies there" % what)
+		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size() + scrub.size(), "%s: nothing else lies there" % what)
 
 
 func test_where_a_solo_reefs_pieces_lie() -> void:

@@ -9,6 +9,8 @@ extends GutTest
 ## Re-pinned 2026-12-08 (island-zones): a solo reef holds 9 rope (6 at the traps, 2 on the flotsam
 ## line, 1 at the empty raft), not 8, and two lobsters; the 8 driftwood lie in three places, and
 ## every reef has a grove.
+## Re-pinned 2026-12-08 (fire-anywhere): a reef also holds 2 dry grass in the scrub, the tinder of
+## a fire made without a workbench.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 
@@ -89,7 +91,7 @@ func test_a_solo_reef_keeps_every_driftwood() -> void:
 	assert_eq(_units(scene, &"driftwood"), 8)
 	assert_eq(_units(scene, &"lobster"), 2, "two traps hold a lobster")
 	var lying: int = 0
-	for item_id: StringName in [&"driftwood", &"rope", &"inner_tube", &"plastic_jug", &"rain_cup", &"lobster", &"sea_grapes"]:
+	for item_id: StringName in [&"driftwood", &"rope", &"inner_tube", &"plastic_jug", &"rain_cup", &"lobster", &"sea_grapes", &"dry_grass"]:
 		lying += _lying(scene, item_id).size()
 	assert_eq(lying, island.built.pickups.size(), "every pick-up lies there")
 
@@ -149,8 +151,9 @@ func test_a_solo_reef_thins_with_the_stage() -> void:
 	assert_not_null(grove, "a reef with a palm grove")
 	if grove == null:
 		return
-	var expected_nuts: Array[int] = [5, 5, 4, 4]
-	var expected_cups: Array[int] = [2, 2, 2, 1]
+	# run-bot (2026-12-08): thin_per_stage 0.1 → 0.2; it was [5, 5, 4, 4] and [2, 2, 2, 1].
+	var expected_nuts: Array[int] = [5, 4, 3, 2]
+	var expected_cups: Array[int] = [2, 2, 1, 1]
 	for index: int in range(3, 7):
 		var session := CrossingRig.make_session(self, 1)
 		var scene := ISLAND_SCENE.instantiate() as SandbarIsland

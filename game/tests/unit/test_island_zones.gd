@@ -20,7 +20,8 @@ const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const TOUR_FLOOR_S: float = 60.0
 ## The reef's fallback island (run seed 9090, index 0), recorded on Linux with Godot 4.7.2 on
 ## 2026-12-08. Re-record on purpose when the template or the algorithm changes.
-const FALLBACK_HASH: String = "d9d43841ce126a9ab5944a5645fc8e1f973108a43e614fd9bb1fc7b9a922db2f"
+## Re-recorded 2026-12-08 (fire-anywhere: 2 dry grass in the scrub); it was d9d43841…db2f.
+const FALLBACK_HASH: String = "8889f3ae22e926df69d542e1472831eb6bd69e6f4bcb7f8fbde4cf0649bb4f49"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 

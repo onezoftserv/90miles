@@ -6,7 +6,9 @@ extends GutTest
 ## Re-recorded 2026-12-08 (island-zones: the 128×96 template, six zones, spread materials and the
 ## early far-end check), on Linux with Godot 4.7.2; it was cbac9cd5…b9ef. The first Windows run is
 ## still the cross-platform check.
-const RECORDED_HASH: String = "311a66bc06fee82bba45eaa5a39b869099d19ed57aa956beea0af802e6e84d14"
+## Re-recorded 2026-12-08 (fire-anywhere: the template lays 2 dry grass in the scrub, after every
+## other pick-up, so only the pick-up list grew); it was 311a66bc…4d14.
+const RECORDED_HASH: String = "f81c28bd07e3d12464e2faeb31658dde9e5f7a301114c4ccd6da558d1ff1ba46"
 
 var island: GeneratedIsland
 

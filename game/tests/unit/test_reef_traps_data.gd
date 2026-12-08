@@ -6,6 +6,7 @@ extends GutTest
 ## bent spine, its POIs are six zones at least 16 tiles apart with walk bands that put the raft's
 ## materials far from the landing, the grove and the empty raft are guaranteed, the sea grape
 ## thicket is rolled, two traps hold a lobster and the driftwood is split over three places.
+## Re-pinned 2026-12-08 (fire-anywhere): a third ambient entry, 2 dry grass in the scrub.
 
 const T := DataEnums.Terrain
 
@@ -62,8 +63,17 @@ func test_the_reef_template_loads_with_every_value() -> void:
 		assert_eq(chain.routes[1].route_id, &"binoculars_swim")
 		assert_false(chain.routes[1].guaranteed)
 		assert_eq(chain.routes[1].weight, 1.0)
-	assert_eq(chain.ambient_resources.size(), 2)
-	if chain.ambient_resources.size() == 2:
+	assert_eq(chain.ambient_resources.size(), 3)
+	if chain.ambient_resources.size() == 3:
+		var grass: SpawnEntryData = chain.ambient_resources[2]
+		assert_eq(grass.ref_id, &"dry_grass")
+		assert_eq(grass.count, Vector2i(2, 2), "tinder for two fires")
+		assert_eq(grass.per_cell, 1)
+		assert_eq(grass.on_terrain, [T.SCRUB] as Array[DataEnums.Terrain])
+		assert_eq(grass.apart_tiles, 12)
+		assert_eq(grass.respawn, DataEnums.RespawnTrigger.NEVER)
+		assert_eq(grass.party_scaling_per_extra_player, 1.0)
+		assert_eq(grass.group, &"scrub")
 		var wood: SpawnEntryData = chain.ambient_resources[0]
 		assert_eq(wood.ref_id, &"driftwood")
 		assert_eq(wood.count, Vector2i(3, 3), "3 of the 8 driftwood lie on the beach")
