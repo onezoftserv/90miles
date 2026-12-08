@@ -28,7 +28,8 @@ var landing: Array[Vector2i] = []
 var raft_site := Vector2i(-1, -1)
 ## Half-tile walk distances from the first landing cell; -1 where it cannot walk.
 var walk := PackedInt32Array()
-## Each placed POI: {id: StringName, anchor: Vector2i}.
+## Each placed POI: {id: StringName, anchor: Vector2i, centre: Vector2i}. The centre is where its walk
+## band is measured (owner, 2026-12-08): see `centre_of`.
 var pois: Array[Dictionary] = []
 var shaded: Array[Vector2i] = []
 var palms: Array[Vector2i] = []
@@ -191,6 +192,47 @@ func _place_pois(rng: RandomNumberGenerator, relaxed: bool) -> void:
 		failures.append("pois: %d placed, not %d-%d" % [pois.size(), chain.poi_count.x, chain.poi_count.y])
 
 
+## A POI's centre: of its cells (the anchor and every piece), the one reached from the landing that
+## lies nearest their integer mean, ties in reading order. A walk band is measured to it, so a spot
+## whose pieces spread out (the traps' rope, the grove's palms) is timed to its middle, not its marker.
+static func centre_of(cells: Array[Vector2i], grid_of: IslandGrid, walked: PackedInt32Array) -> Vector2i:
+	var total := Vector2i.ZERO
+	for cell: Vector2i in cells:
+		total += cell
+	var mean: Vector2i = total / maxi(1, cells.size())
+	var best := Vector2i(-1, -1)
+	for cell: Vector2i in _by_distance(cells, mean):
+		if grid_of.has(cell) and walked[grid_of.index_of(cell)] >= 0:
+			best = cell
+			break
+	return best
+
+
+# How far (tiles) a POI's pieces may lie from its anchor.
+static func _reach(poi: PoiData) -> int:
+	var reach: int = maxi(0, poi.shade_tiles)
+	if poi.palm_count.y > 0:
+		reach = maxi(reach, poi.palm_within_tiles)
+	for entry: SpawnEntryData in poi.loot:
+		reach = maxi(reach, entry.within_tiles)
+	return reach
+
+
+# The POI's cells: its anchor, then its shade, pick-ups and palms.
+static func _cells_of(anchor: Vector2i, pieces: Dictionary) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = [anchor]
+	for cell: Vector2i in pieces["shade"]:
+		if not cells.has(cell):
+			cells.append(cell)
+	for pickup: Dictionary in pieces["pickups"]:
+		if not cells.has(pickup["cell"]):
+			cells.append(pickup["cell"])
+	for cell: Vector2i in pieces["palms"]:
+		if not cells.has(cell):
+			cells.append(cell)
+	return cells
+
+
 func _anchor_fits(poi: PoiData, cell: Vector2i, band: Vector2i) -> bool:
 	var i: int = grid.index_of(cell)
 	if _taken.has(i) or walk[i] < 0 or walk[i] < band.x or walk[i] > band.y:
@@ -229,17 +271,25 @@ func _place_poi(poi: PoiData, rng: RandomNumberGenerator) -> bool:
 	var band := Vector2i(0, IslandGrid.FAR)
 	if chain.poi_walk_s.has(poi.id):
 		band = walk_band(chain.poi_walk_s[poi.id])
+	# The band is the centre's; an anchor may sit up to the POI's reach (3 half-tiles a tile, a
+	# diagonal step) either side of it.
+	var slack: int = 3 * _reach(poi)
+	var loose := Vector2i(maxi(0, band.x - slack), band.y + slack)
 	var candidates: Array[Vector2i] = []
 	for i: int in terrain.size():
 		var cell: Vector2i = grid.cell_of(i)
-		if _anchor_fits(poi, cell, band):
+		if _anchor_fits(poi, cell, loose):
 			candidates.append(cell)
 	for attempt: int in mini(ANCHOR_TRIES, candidates.size()):
 		var anchor: Vector2i = candidates.pop_at(rng.randi_range(0, candidates.size() - 1))
 		var pieces: Dictionary = _pieces(poi, anchor, rng)
 		if pieces.is_empty():
 			continue
-		_commit(poi, anchor, pieces)
+		var centre: Vector2i = centre_of(_cells_of(anchor, pieces), grid, walk)
+		var at: int = walk[grid.index_of(centre)] if centre.x >= 0 else -1
+		if at < band.x or at > band.y:
+			continue
+		_commit(poi, anchor, centre, pieces)
 		return true
 	return false
 
@@ -283,8 +333,8 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 	return {"shade": shade, "pickups": found, "palms": grove, "coconuts": nuts, "taken": taken}
 
 
-func _commit(poi: PoiData, anchor: Vector2i, pieces: Dictionary) -> void:
-	pois.append({"id": poi.id, "anchor": anchor})
+func _commit(poi: PoiData, anchor: Vector2i, centre: Vector2i, pieces: Dictionary) -> void:
+	pois.append({"id": poi.id, "anchor": anchor, "centre": centre})
 	_taken = pieces["taken"]
 	shaded.append_array(pieces["shade"])
 	pickups.append_array(pieces["pickups"])

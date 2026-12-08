@@ -132,7 +132,7 @@ static func walks_of(island: GeneratedIsland) -> Dictionary:
 	var walks: Dictionary = {}
 	walks["raft site"] = walk[grid.index_of(built.raft_site)] / PoiPlacer.HALF_TILES_PER_S
 	for placed: Dictionary in island.pois:
-		walks[String(placed["id"])] = walk[grid.index_of(placed["anchor"])] / PoiPlacer.HALF_TILES_PER_S
+		walks[String(placed["id"])] = walk[grid.index_of(placed.get("centre", placed["anchor"]))] / PoiPlacer.HALF_TILES_PER_S
 	return walks
 
 

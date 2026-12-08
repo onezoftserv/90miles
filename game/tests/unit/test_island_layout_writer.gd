@@ -3,7 +3,7 @@ extends GutTest
 
 ## Island 3 of reef_traps for run seed 1. Re-record only on purpose, when the template or the
 ## algorithm changes, and say so in the commit; CI on Linux must pass it unchanged.
-const RECORDED_HASH: String = "cbac9cd5e6c91bab3a6d5d8237c8fd78c74d2d6424554604cad0bb668813b9ef"
+const RECORDED_HASH: String = "14fec70f15e37f08aaf95039a5ffa5b9199315062b7487a323954a7245d46ed8"
 
 var island: GeneratedIsland
 
