@@ -14,6 +14,8 @@ const WORLD_SEED: int = 90
 ## The party the counts scale for; the island sets `auto_party` to read it from the session.
 var party_size: int = 1
 var auto_party: bool = false
+## The island's ramp stage (Journey.stage of its index); the island sets it before `setup`.
+var stage: int = 0
 var session: CoopSession
 var layout: IslandLayoutData
 var built: IslandLayout
@@ -195,6 +197,8 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData) -> Array:
 # halved while a fire burns for creatures that flee fire.
 func _count(data: CreatureData, rule: CreatureSpawnRuleData, dice: RandomNumberGenerator) -> int:
 	var count: int = dice.randi_range(rule.count.x, rule.count.y)
+	if rule.extra_from_stage >= 0 and stage >= rule.extra_from_stage:
+		count += 1
 	if data.party_extra_count_every_n_players > 0:
 		count += floori(float(maxi(party_size, 1)) / data.party_extra_count_every_n_players)
 	if rule.anchor == CreatureSpawnRuleData.Anchor.NONE:

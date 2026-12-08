@@ -196,6 +196,11 @@ func tick(delta: float, context: MeterContext) -> void:
 	heat = SurvivalRules.next_heat(heat, context, tuning, delta)
 	morale += SurvivalRules.morale_rate(context, tuning) * delta
 	_snap_empty()
+	# la-travesia "Hunger costs": an empty stomach wears health slowly. Thirst, ten times faster, is
+	# checked after it, so a player who is both is recorded as dying of thirst.
+	if hunger <= 0.0 and tuning.starving_health_per_s > 0.0:
+		_last_harm = DeathCause.HUNGER
+		health -= tuning.starving_health_per_s * delta
 	if thirst <= 0.0:
 		_last_harm = DeathCause.THIRST
 		health -= tuning.dry_health_per_s * delta

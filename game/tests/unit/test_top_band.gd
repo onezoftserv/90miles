@@ -4,6 +4,8 @@ extends GutTest
 ## clients for the teammate list): the needle sits at (384,20)-(408,44); with a squall, the compass,
 ## the longest objective lines in both languages and the note label all on show, the top band's
 ## pieces overlap none of each other, the teammate list's place, nor crossing-gameplay's strip and line.
+## la-travesia adds the journey row (152,20)-(380,30), moves the objective row under it, and counts the
+## raft chip at its lowest place.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
@@ -79,6 +81,10 @@ func test_the_top_band_holds_together() -> void:
 			"meters": hud.meters.panel_rect(),
 			"clock": (hud.get_node(^"PhasePanel") as Control).get_global_rect(),
 			"objective": hud.objective_row.get_global_rect(),
+			# la-travesia: the journey row between the clock and the objective row, and the raft chip
+			# under the meters window (its place with every meter row and both status rows on show).
+			"journey": hud.journey_row.get_global_rect(),
+			"raft chip": Rect2(4.0, 92.0, 132.0, 19.0),
 			"weather": hud.weather_panel.get_global_rect(),
 			"needle": hud.needle.get_global_rect(),
 			"note label": NOTE_LABEL,

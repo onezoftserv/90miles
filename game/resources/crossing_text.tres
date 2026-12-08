@@ -18,3 +18,4 @@ vessel_names = Dictionary[int, PackedStringArray]({
 6: PackedStringArray("Tabla", "Board")
 })
 swimming = PackedStringArray("A nado", "Swimming")
+raft_refused = PackedStringArray("La balsa no aguanta otro viaje.", "The raft won't take another trip.")

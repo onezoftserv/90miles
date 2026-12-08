@@ -1,0 +1,236 @@
+class_name LibretaKeeper
+extends Node
+## Keeps this peer's libreta through a run (la-travesia "The story: la libreta"). It is a child of
+## the run's IslandTravel (which stays when an island's furniture goes) and is local: nothing here is
+## sent to another peer and nothing changes the simulation. It shows the promise when the run
+## opens, writes and shows one line each time the party reaches an island, writes the landing line
+## when the party lands, hands the libreta to the run summary, keeps the run's last line in the
+## profile, and stands the note a run before left on the sandbar. Works the same with exactly one
+## player offline: it reads only what this peer's game already holds.
+## Tests call `arrive`, `land` and `close_run` directly; the game reaches them through
+## IslandTravel's `island_loaded` and `journey_landed` and the shell's run end.
+
+signal line_written(entry: Dictionary)
+
+const NODE_NAME: StringName = &"Libreta"
+const CARD_SCENE: PackedScene = preload("res://scenes/ui/libreta_card.tscn")
+## The note a run before left, on the sandbar (island 1), beside the hut note.
+const NOTE_NAME: StringName = &"LibretaNote"
+const NOTE_OFFSET: Vector2i = Vector2i(2, 0)
+const SANDBAR_INDEX: int = 1
+## A beached raft under this integrity is badly worn (the launch warning's line).
+const WORN_BELOW: float = 50.0
+const RAFT_NAME: StringName = &"Raft"
+const LANDED_SIGNAL: StringName = &"journey_landed"
+const LANDED_FLAG: StringName = &"landed"
+
+var travel: IslandTravel
+var session: CoopSession
+var lines: DeathLines
+var perfil: Perfil
+## This peer's libreta; made on first use, once the run seed and the player's slot are known.
+var libreta: Libreta
+## The card on the HUD, or null before `open` and after the HUD goes.
+var card: LibretaCard
+var _closed: bool = false
+
+
+## Makes the keeper of `to`'s run. The profile is read from (and later saved to) `profile_path`.
+static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH) -> LibretaKeeper:
+	var keeper := LibretaKeeper.new()
+	keeper.name = NODE_NAME
+	keeper.travel = to
+	keeper.session = to.session
+	keeper.lines = DeathLines.from_catalog(GameState.content, Libreta.CONTENT_ID)
+	keeper.perfil = Perfil.load_from(profile_path)
+	to.add_child(keeper)
+	to.island_loaded.connect(keeper._on_island_loaded)
+	if to.has_signal(LANDED_SIGNAL):
+		var extra: int = _argument_count(to, LANDED_SIGNAL)
+		to.connect(LANDED_SIGNAL, keeper._on_landed.unbind(extra) if extra > 0 else keeper._on_landed)
+	keeper._place_note()
+	return keeper
+
+
+## The keeper of `of_session`'s run, or null.
+static func of(of_session: CoopSession) -> LibretaKeeper:
+	var keeper_travel := IslandTravel.of(of_session) if of_session != null else null
+	if keeper_travel == null:
+		return null
+	return keeper_travel.get_node_or_null(NodePath(NODE_NAME)) as LibretaKeeper
+
+
+## The shell's one call at the run's end, before the summary shows: see `close_run`.
+static func close(of_session: CoopSession, summary: RunSummary) -> void:
+	var keeper := of(of_session)
+	if keeper != null:
+		keeper.close_run(summary)
+
+
+## The run's HUD is up: the card goes on it and the promise shows (once this peer's player exists).
+func open(hud: Node) -> void:
+	card = CARD_SCENE.instantiate() as LibretaCard
+	hud.add_child(card)
+	# One paper note at a time: a sign note opened by the player takes the card's place.
+	var note := hud.get(&"sign_note") as SignNote
+	if note != null:
+		note.opened.connect(card.clear)
+	if _local_body() != null:
+		_show_promise()
+	else:
+		session.player_spawned.connect(_on_player_spawned)
+
+
+## The libreta, made on first use from the run seed and this peer's player slot.
+func book() -> Libreta:
+	if libreta == null:
+		var body := _local_body()
+		libreta = Libreta.open(travel.run_seed(), body.look_slot if body != null else 0, lines)
+	return libreta
+
+
+## The party is on an island: its line is written and shown, unless the island already has one
+## (a restart after a capture), it is island 1, or this peer's player is dead. Returns the entry
+## written, or an empty Dictionary.
+func arrive() -> Dictionary:
+	if _local_dead():
+		return {}
+	var entry: Dictionary = book().write_arrival(travel.history.current_index(), _day(), _facts())
+	if entry.is_empty():
+		return entry
+	_show(entry)
+	line_written.emit(entry)
+	return entry
+
+
+## The party landed at the end of the journey: the line on land is written (once), unless this
+## peer's player is dead. Returns its entry, or an empty Dictionary.
+func land() -> Dictionary:
+	if _local_dead():
+		return {}
+	return book().write_landing(_day())
+
+
+## Whether the party has landed, as IslandTravel says or as this libreta wrote.
+func party_landed() -> bool:
+	return travel.get(LANDED_FLAG) == true or (libreta != null and libreta.landed())
+
+
+## The run is over: `summary` gets the libreta (its lines so far; after a landing also the line on
+## land and the promise's answer, and whether the ending card plays for this peer), and the run's
+## last line goes to the profile for the next run's sandbar. A second call changes nothing.
+func close_run(summary: RunSummary) -> void:
+	if _closed:
+		return
+	_closed = true
+	if card != null and is_instance_valid(card):
+		card.clear()
+	var locale: String = CoopSession.locale_of(session)
+	summary.landed = party_landed()
+	if summary.landed:
+		land()
+	var kept: Libreta = book()
+	for entry: Dictionary in kept.entries:
+		summary.libreta.append(_page(entry, locale))
+	if kept.landed():
+		summary.ending = true
+		summary.landing.append(_page(kept.landing, locale))
+		var answer := kept.promise_kept()
+		if answer != null:
+			summary.landing.append({"header": "", "text": DeathLines.text(answer, locale)})
+	var last: Dictionary = kept.last_entry()
+	if not last.is_empty():
+		perfil.keep_line(last["es"], last["en"])
+
+
+## The sandbar note's sign, or null when this island has none.
+func left_note() -> IslandSign:
+	return session.get_node_or_null(NodePath(NOTE_NAME)) as IslandSign
+
+
+func _on_island_loaded(_loaded: SandbarIsland) -> void:
+	_place_note()
+	arrive()
+
+
+func _on_landed() -> void:
+	land()
+
+
+func _on_player_spawned(peer_id: int, _body: PlayerBody) -> void:
+	if peer_id == session.multiplayer.get_unique_id():
+		session.player_spawned.disconnect(_on_player_spawned)
+		_show_promise()
+
+
+func _show_promise() -> void:
+	_show(book().promise_entry())
+
+
+func _show(entry: Dictionary) -> void:
+	if card == null or not is_instance_valid(card):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	card.show_page(Libreta.header(entry, locale), Libreta.text(entry, locale))
+
+
+static func _page(entry: Dictionary, locale: String) -> Dictionary:
+	return {"header": Libreta.header(entry, locale), "text": Libreta.text(entry, locale)}
+
+
+# On the sandbar, two cells east of the hut note: a sign with the line the last run left (this
+# peer's profile; the default line before any run). It goes with the island's furniture.
+func _place_note() -> void:
+	if travel.history.current_index() != SANDBAR_INDEX or left_note() != null:
+		return
+	var island: SandbarIsland = travel.island
+	if island == null or island.built.signs.is_empty():
+		return
+	var cell: Vector2i = island.built.signs[0]["cell"] + NOTE_OFFSET
+	if island.built.terrain.terrain_at(cell) != DataEnums.Terrain.BEACH:
+		return
+	var marker := IslandSign.new()
+	marker.name = NOTE_NAME
+	marker.position = IslandLayout.cell_center(cell)
+	marker.line_es = Libreta.left_note(lines, "es", perfil.last_line_es, perfil.last_line_en)
+	marker.line_en = Libreta.left_note(lines, "en", perfil.last_line_es, perfil.last_line_en)
+	session.add_child(marker)
+
+
+# What this peer holds on arrival: teammates dead so far, a badly worn beached raft, the night.
+func _facts() -> Dictionary:
+	var local: int = session.multiplayer.get_unique_id()
+	var deaths: int = 0
+	for peer_id: int in session.peer_ids():
+		var body := session.body(peer_id)
+		if peer_id != local and body != null and body.meters.dead:
+			deaths += 1
+	for cause: StringName in session.removed_causes():
+		if cause != DeathCause.REMOVED:
+			deaths += 1
+	var raft := session.get_node_or_null(NodePath(RAFT_NAME)) as Raft
+	return {
+		"deaths": deaths,
+		"worn": raft != null and raft.integrity < WORN_BELOW,
+		"night": WeatherManager.phase() == DataEnums.DayPhase.NIGHT,
+	}
+
+
+func _day() -> int:
+	return WeatherManager.sky.clock.day
+
+
+func _local_body() -> PlayerBody:
+	return session.body(session.multiplayer.get_unique_id())
+
+
+func _local_dead() -> bool:
+	var body := _local_body()
+	return body != null and body.meters.dead
+
+
+static func _argument_count(of_object: Object, signal_name: StringName) -> int:
+	for info: Dictionary in of_object.get_signal_list():
+		if info["name"] == signal_name:
+			return (info["args"] as Array).size()
+	return 0

@@ -1,8 +1,11 @@
 extends GutTest
-## island-generator design §7 ("Party scaling on generated islands", "Dawn refill"): the host scales
-## the reef's driftwood with the party it reads the way the creature spawner does, never below the
-## raft recipe, keeps handmade counts, and puts the seep's cups back when a dawn begins. Each case
-## runs one offline session; the solo cases have exactly 1 player.
+## island-generator design §7 ("Dawn refill") and la-travesia "Per head" and "The ramp": the host
+## lays what the party it reads gets (the way the creature spawner reads it) and puts the seep's cups
+## back when a dawn begins. Each case runs one offline session; the solo cases have exactly 1 player.
+## Re-pinned 2026-12-08 (la-travesia): the reef's driftwood no longer shrinks ×0.8 per extra player
+## (8, 6, 6, 6); the raft asks 2 more driftwood and 1 more rope per extra player, so an island with a
+## raft site holds that many more (8, 10, 12, 14), handmade islands included, and the seep gives 2,
+## 3, 4, 5 cups.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 
@@ -53,25 +56,29 @@ func _units(scene: SandbarIsland, item_id: StringName) -> int:
 
 
 func test_the_reefs_driftwood_by_party_size() -> void:
-	var expected: Array[int] = [8, 6, 6, 6]
+	var expected: Array[int] = [8, 10, 12, 14]
 	for players: int in range(1, 5):
 		var scene := _placed(players)
 		assert_eq(scene._session.island_difficulty().players, players, "%d living, connected players" % players)
 		assert_eq(_units(scene, &"driftwood"), expected[players - 1], "driftwood for %d players" % players)
+		assert_eq(_units(scene, &"rope"), 8 + players - 1, "6 trap rope and 2 flotsam rope, and 1 per extra player")
+		assert_eq(_units(scene, &"inner_tube"), 2, "the tubes are the same for any party")
+		assert_eq(_units(scene, &"rain_cup"), players + 1, "the seep gives 2, 3, 4, 5 cups")
+		var crewed: RecipeData = DifficultyScaling.for_players(players).crewed(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
+		for item_id: StringName in crewed.inputs:
+			assert_gte(_units(scene, item_id), crewed.inputs[item_id] + (1 if item_id != &"inner_tube" else 0), "%s for a %d-player raft and one mend" % [item_id, players])
 
 
-func test_party_pickups_keep_the_first_cells_in_reading_order() -> void:
-	var raft := GameState.content.get_entry(&"recipes", &"raft") as RecipeData
-	var three: Array[Dictionary] = SandbarIsland.party_pickups(island.built.pickups, 3, raft)
-	var driftwood: Array[Vector2i] = []
-	for spec: Dictionary in island.built.pickups:
-		if spec["item_id"] == &"driftwood":
-			driftwood.append(spec["cell"])
-	var kept: Array[Vector2i] = []
-	for spec: Dictionary in three:
-		if spec["item_id"] == &"driftwood":
-			kept.append(spec["cell"])
-	assert_eq(kept, driftwood.slice(0, 6), "the first 6 driftwood cells")
+func test_party_pickups_keep_every_cell_in_reading_order() -> void:
+	var three: Array[Dictionary] = SandbarIsland.party_pickups(island.built.pickups, DifficultyScaling.for_players(3), 1)
+	assert_eq(three.size(), island.built.pickups.size(), "one entry per layout pick-up")
+	var added: Array[int] = []
+	for i: int in three.size():
+		assert_eq(three[i]["cell"], island.built.pickups[i]["cell"])
+		if three[i]["item_id"] == &"driftwood":
+			added.append(three[i]["count"] - island.built.pickups[i]["count"])
+	assert_eq(added, [1, 1, 1, 1, 0, 0, 0, 0] as Array[int], "4 more driftwood, one on each of the first cells")
+	assert_eq(island.built.pickups[0]["count"], 1, "the layout's own entries are untouched")
 
 
 func test_a_solo_reef_keeps_every_driftwood() -> void:
@@ -82,17 +89,79 @@ func test_a_solo_reef_keeps_every_driftwood() -> void:
 
 func test_four_players_never_lose_the_raft() -> void:
 	var scene := _placed(4)
-	assert_eq(_units(scene, &"driftwood"), 6)
+	assert_eq(_units(scene, &"driftwood"), 14)
 	assert_eq(_units(scene, &"inner_tube"), 2)
-	assert_eq(_units(scene, &"rope"), 8, "6 trap rope and 2 flotsam rope")
+	assert_eq(_units(scene, &"rope"), 11, "6 trap rope, 2 flotsam rope and 3 for the party")
 	assert_eq(IslandSource.hash_of(scene.layout), island.island_hash, "the island hash is the 1-player one")
 	assert_eq(IslandLayoutWriter.digest(scene.layout), island.island_hash)
 
 
-func test_the_coast_cay_keeps_its_counts_for_four_players() -> void:
+func test_the_coast_cay_scales_for_four_players() -> void:
 	var coast := GameState.content.get_entry(&"islands", &"coast_cay") as IslandLayoutData
-	var scene := _placed(4, coast)
-	assert_eq(scene._placed.size(), scene.built.pickups.size(), "every handmade pick-up for 4 players")
+	var solo := _placed(1, coast)
+	var four := _placed(4, coast)
+	assert_eq(four._placed.size(), four.built.pickups.size(), "every handmade pick-up for 4 players")
+	assert_eq(_units(four, &"driftwood"), _units(solo, &"driftwood") + 6, "6 more driftwood for a 4-player raft")
+	assert_eq(_units(four, &"rope"), _units(solo, &"rope") + 3, "3 more rope")
+	assert_eq(_units(four, &"nails"), _units(solo, &"nails"), "what is neither food nor the raft's stays")
+	var nuts: int = 0
+	for palm: Palm in four.palms:
+		nuts += palm.coconuts
+	assert_eq(nuts, 28, "10 coconuts × 2.8")
+	nuts = 0
+	for palm: Palm in solo.palms:
+		nuts += palm.coconuts
+	assert_eq(nuts, 10, "solo keeps the layout's 10")
+
+
+func test_a_late_joiner_brings_their_share() -> void:
+	var scene := _placed(1)
+	assert_eq(_units(scene, &"driftwood"), 8)
+	var early := scene._session.get_node("RaftSite") as BuildSite
+	assert_eq(early.recipe.inputs[&"driftwood"], 6, "one player's site asks for the recipe")
+	early.deposited[&"driftwood"] = 6
+	scene._session._add_player(7)
+	scene._on_party_check()
+	assert_eq(_units(scene, &"driftwood"), 10, "2 more driftwood lie on the first cells")
+	assert_eq(_units(scene, &"rain_cup"), 3)
+	var site := scene._session.get_node("RaftSite") as BuildSite
+	assert_eq(site.recipe.inputs, {&"driftwood": 8, &"inner_tube": 2, &"rope": 4} as Dictionary[StringName, int], "the site asks for 2 more driftwood and 1 more rope")
+	assert_eq(site.party, 2)
+	assert_eq(site.deposited[&"driftwood"], 6, "what was deposited stays")
+	assert_eq(site.missing_items()[&"driftwood"], 2)
+	scene._on_party_check()
+	assert_eq(_units(scene, &"driftwood"), 10, "nothing is laid twice")
+
+
+func test_a_solo_reef_thins_with_the_stage() -> void:
+	var grove: GeneratedIsland = null
+	for run_seed: int in range(1, 40):
+		if ReefSamples.island(run_seed).layout.coconut_total > 0:
+			grove = ReefSamples.island(run_seed)
+			break
+	assert_not_null(grove, "a reef with a palm grove")
+	if grove == null:
+		return
+	var expected_nuts: Array[int] = [5, 5, 4, 4]
+	var expected_cups: Array[int] = [2, 2, 2, 1]
+	for index: int in range(3, 7):
+		var session := CrossingRig.make_session(self, 1)
+		var scene := ISLAND_SCENE.instantiate() as SandbarIsland
+		scene.layout = grove.layout
+		scene.with_creatures = false
+		scene.journey_index = index
+		session.get_parent().add_child(scene)
+		autofree(scene)
+		session.terrain = scene.terrain
+		scene.furnish(session)
+		scene.place_pickups(session)
+		var nuts: int = 0
+		for palm: Palm in scene.palms:
+			nuts += palm.coconuts
+		assert_eq(nuts, expected_nuts[index - 3], "coconuts on island %d" % index)
+		assert_eq(_units(scene, &"rain_cup"), expected_cups[index - 3], "cups on island %d" % index)
+		assert_eq(_units(scene, &"driftwood"), 8, "the raft's materials never thin")
+		assert_eq(_units(scene, &"rope"), 8)
 
 
 func test_a_solo_players_seep_fills_again() -> void:

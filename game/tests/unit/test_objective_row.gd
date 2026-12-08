@@ -1,10 +1,12 @@
 extends GutTest
 ## hud-clarity, ui-shell "Objective row" and "HUD layout", with exactly 1 player, offline: the row
-## shows under the clock inside (152,20)-(380,30), centred, in the session's language; it hides while
+## shows under the clock inside (152,32)-(380,42) (la-travesia moved it one row down: the journey row
+## took (152,20)-(380,30)), centred, in the session's language; it hides while
 ## a sign note is open and while a screen is over the run, and shows again after.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-const BAND: Rect2 = Rect2(152.0, 20.0, 228.0, 10.0)
+## Re-pinned by la-travesia: the journey row sits between the clock and this row.
+const BAND: Rect2 = Rect2(152.0, 32.0, 228.0, 10.0)
 const CLOCK_RECT: Rect2 = Rect2(152.0, 4.0, 228.0, 14.0)
 const MORNING_S: float = 90.0
 
@@ -28,6 +30,12 @@ func _shell() -> GameShell:
 	shell.session.body(1).player_input.enabled = false
 	WeatherManager.sky.weather.rolls_enabled = false
 	WeatherManager.sky.start_at(MORNING_S)
+	# la-travesia: a run opens on the libreta's paper card, in the sign note's place, and the rows
+	# under the clock yield to it as they do to a sign note (RunHud.paper_over_rows). These tests are
+	# about the row once the card is read, so the card leaves first.
+	for child: Node in shell.hud.get_children():
+		if child.has_method(&"card_rect") and child.has_method(&"clear"):
+			child.call(&"clear")
 	return shell
 
 

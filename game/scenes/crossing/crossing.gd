@@ -124,7 +124,18 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 	session.add_child(crossing)
 	var rolled: CrossingPlan = null
 	if session.multiplayer.is_server():
-		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size())
+		# la-travesia "The ramp": the island the party leaves sets the stage, and leaving the journey's
+		# last island is the final crossing. A session with no island keeper (tests) rolls stage 0.
+		# The keeper is found by its methods, not its class: naming IslandTravel here loads in a cycle
+		# (it preloads the island, whose raft reads the routes, which read this class).
+		var stage: int = 0
+		var final: bool = false
+		for child: Node in session.get_children():
+			if child.has_method(&"ramp_stage") and child.has_method(&"is_final_crossing"):
+				stage = child.call(&"ramp_stage")
+				final = child.call(&"is_final_crossing")
+				break
+		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
 	if rolled != null:
 		# Every peer in the run heard the route start just before, so it has this crossing. A peer

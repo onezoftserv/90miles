@@ -1,7 +1,9 @@
 extends GutTest
 ## island-generator task 8.1, with exactly 1 player, offline (no hosting, no port, no second peer):
 ## a solo crossing from a test copy of the coast cay lands on the reef the run seed names, and the
-## real coast cay still ends the run.
+## real coast cay leads to the reef too.
+## Re-pinned 2026-12-08 (la-travesia): the real coast cay no longer ends the run (the journey leads
+## it to the first reef), and the beached raft arrives with its lashings 30 looser.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const REEF: StringName = &"reef_traps"
@@ -63,20 +65,29 @@ func test_a_solo_crossing_lands_on_a_generated_reef() -> void:
 	var raft := shell.session.get_node_or_null("Raft") as Raft
 	assert_not_null(raft, "the raft is beached on its site")
 	if raft != null:
-		assert_eq(raft.integrity, 70.0)
+		# Re-pinned 2026-12-08 (la-travesia "Las amarras"): 70 less the arrival's 30.
+		assert_eq(raft.integrity, 40.0)
 		assert_eq(CreatureNav.cell_of(raft.global_position), shell.travel.island.built.raft_site)
 	assert_ne(shell.travel.check(), IslandTravel.Outcome.OVER, "the run goes on")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
 	GameState.content._cache.erase("islands/%s" % coast.id)
 
 
-func test_the_real_coast_cay_still_ends_the_run() -> void:
+# Re-pinned 2026-12-08 (la-travesia "Travel follows the journey"): this pinned that the real coast
+# cay, which names no next island, ended the run. The journey now leads it to island 3 of the reef;
+# the run ends at the journey's last island (test_la_travesia_run_solo.gd).
+func test_the_real_coast_cay_leads_to_the_reef() -> void:
 	var shell := _shell()
 	shell.session.travel_to("coast_cay", 2, "", {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
+	assert_true((GameState.content.get_entry(&"islands", &"coast_cay") as IslandLayoutData).next_island.is_empty(), "its layout still names none")
+	assert_eq(shell.travel.next_id(), REEF, "the journey names the reef")
 	var result := CrossingResult.new()
 	result.route_id = &"raft"
 	result.integrity = 70.0
 	result.riders[1] = {"health": 90.0, "energy": 60.0, "aboard": true, "dead": false}
 	shell.travel.crossing_ended(result)
-	assert_eq(shell.travel.check(), IslandTravel.Outcome.OVER, "the coast cay names no next island")
+	assert_ne(shell.travel.check(), IslandTravel.Outcome.OVER, "the run goes on")
+	assert_true(await wait_until(func() -> bool: return shell.travel.island.layout.id == &"reef_traps_3", 3.0), "the reef loads")
+	assert_eq(IslandSource.hash_of(shell.travel.island.layout), island.island_hash, "island 3 of the reef for run seed 1")
+	assert_false(shell.travel.landed)

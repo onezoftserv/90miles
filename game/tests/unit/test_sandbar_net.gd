@@ -170,6 +170,9 @@ func test_a_client_climbs_a_palm_and_pays_the_energy() -> void:
 	body.meters.energy = 80.0
 	body.global_position = palm.global_position
 	await wait_physics_frames(3)
+	# Re-pinned 2026-12-08 (la-travesia "Per head"): the host gives the palms the second player's
+	# share within a second of the join, so the count is read once that share is in.
+	islands[0]._on_party_check()
 	var before: int = palm.coconuts
 	await _hold_interact(a, islands[0].layout.climb_hold_s + 0.5)
 	assert_eq(palm.coconuts, before - 1)
@@ -192,6 +195,9 @@ func test_a_client_out_of_reach_cannot_climb_a_palm() -> void:
 	body.meters.energy = 80.0
 	body.global_position = palm.global_position + Vector2(64.0, 0.0)
 	await wait_physics_frames(3)
+	# Re-pinned 2026-12-08 (la-travesia "Per head"): the host gives the palms the second player's
+	# share within a second of the join, so the count is read once that share is in.
+	islands[0]._on_party_check()
 	var before: int = palm.coconuts
 	await _hold_interact(a, islands[0].layout.climb_hold_s + 0.5)
 	assert_eq(palm.coconuts, before)

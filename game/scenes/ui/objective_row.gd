@@ -1,12 +1,13 @@
 class_name ObjectiveRow
 extends PanelContainer
-## hud-clarity, ui-shell "Objective row": one thin dark row under the clock row naming the local
+## hud-clarity, ui-shell "Objective row" (la-travesia moved it one row down, under the journey row):
+## one thin dark row under the clock and journey rows naming the local
 ## player's goal (Objective), sized to its line and centred under the clock, inside BAND. An empty
 ## line hides it. RunHud decides the line each frame and when the row yields (a sign note, a screen);
 ## the row only redraws when its line changes. Drawing only.
 
-## The row's whole band: x 152 to 380 under the clock row, y 20 to 30.
-const BAND: Rect2 = Rect2(152.0, 20.0, 228.0, 10.0)
+## The row's whole band: x 152 to 380 under the journey row, y 32 to 42.
+const BAND: Rect2 = Rect2(152.0, 32.0, 228.0, 10.0)
 
 @onready var label: Label = $Line
 

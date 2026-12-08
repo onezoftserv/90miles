@@ -230,9 +230,10 @@ static func raft_fittings_line(raft: Raft, words: HudText, locale: String) -> St
 	return words.line(&"raft_fitting_sep", locale).join(names)
 
 
-## The lines a raft's launch prompt adds: its state, its fittings when it has any, then the warning
-## while it has less than half its maximum left. The warning never stops the launch. A raft with no
-## recipe yet adds none.
+## The lines a raft's launch prompt adds: its state, its fittings when it has any, then (la-travesia
+## "Las amarras") the refusal line while it stands under the refusal line (the launch is refused), or
+## the warning while it stands under the warning line (the launch still goes). A raft with no recipe
+## yet adds none.
 static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStringArray:
 	if raft.max_integrity <= 0.0:
 		return PackedStringArray()
@@ -240,7 +241,9 @@ static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStri
 	var fitted: String = raft_fittings_line(raft, words, locale)
 	if not fitted.is_empty():
 		shown.append(fitted)
-	if raft.integrity < raft.max_integrity / 2.0:
+	if IslandRoutes.too_loose(raft.integrity):
+		shown.append(CrossingText.pick(CrossingText.standard().raft_refused, locale))
+	elif IslandRoutes.loose(raft.integrity):
 		shown.append(words.line(&"raft_warning", locale))
 	return shown
 

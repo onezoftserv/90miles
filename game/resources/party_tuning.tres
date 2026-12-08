@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PartyTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/net/party_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+consumable_per_extra_player = 0.6
+water_cups_per_extra_player = 1
+raft_extra_inputs = Dictionary[StringName, int]({
+&"driftwood": 2,
+&"rope": 1
+})
+thin_per_stage = 0.1
+thin_after_stage = 1
+thin_floor_units = 1

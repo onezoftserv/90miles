@@ -20,7 +20,16 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var vessel_names: Dictionary[int, PackedStringArray]
 ## What the strip says for a rider with no vessel (swimming).
 @export var swimming: PackedStringArray
+## la-travesia "Las amarras": the launch prompt's line while the raft is refused.
+@export var raft_refused: PackedStringArray
 
 
 static func standard() -> CrossingText:
 	return load(STANDARD_PATH) as CrossingText
+
+
+## `pair` in `locale`: the Spanish line, or the English one for "en".
+static func pick(pair: PackedStringArray, locale: String) -> String:
+	if pair.is_empty():
+		return ""
+	return pair[1] if locale == "en" and pair.size() > 1 else pair[0]

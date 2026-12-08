@@ -512,6 +512,8 @@ func _build_run(as_client: bool = false) -> void:
 	travel.setup(session, island)
 	travel.island_loaded.connect(_on_island_loaded)
 	travel.left_the_chain.connect(_check_run_over)
+	# la-travesia: this peer's libreta (its profile sits beside the settings file).
+	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)
@@ -539,6 +541,7 @@ func _enter_run() -> void:
 	hud.world_view = world_view
 	add_child(hud)
 	hud.bind(session, session.multiplayer.get_unique_id(), session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer)
+	LibretaKeeper.of(session).open(hud)
 	# The run menu (run-menu design D1): its Ajustes saves into these settings, and "Abandonar"
 	# leaves as "Volver al inicio" does, for every role (design D5). Deferred: the menu is freed
 	# with the HUD.
@@ -660,6 +663,7 @@ func _check_run_over() -> void:
 	var solo: bool = session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
+	LibretaKeeper.close(session, made)
 	WeatherManager.stop()
 	# The HUD (and its pause menu) goes with the run: nothing under the summary can pause it. It
 	# stops taking input first, so no key reaches it in the frame before it is freed (inventory-hud).

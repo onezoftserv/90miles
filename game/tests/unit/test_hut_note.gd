@@ -112,10 +112,9 @@ func test_a_solo_player_reads_the_hut_note() -> void:
 	(shell.screen as TitleScreen).solo_requested.emit()
 	var body := shell.session.body(1)
 	body.player_input.enabled = false
-	var sign: IslandSign = null
-	for child: Node in shell.session.get_children():
-		if child is IslandSign:
-			sign = child as IslandSign
+	# By its name: la-travesia stands a second sign beside it (the note a run before left), which
+	# is not the layout's.
+	var sign := shell.session.get_node_or_null(SandbarIsland.SIGN_NAME % 0) as IslandSign
 	assert_not_null(sign, "the hut note is placed")
 	if sign == null:
 		return

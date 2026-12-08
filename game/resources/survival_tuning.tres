@@ -12,6 +12,7 @@ dry_health_per_s = 2.0
 hunger_per_s = 0.05
 hunger_work_factor = 2.0
 starving_energy_cap = 50.0
+starving_health_per_s = 0.2
 heat_rise_per_s = 0.75
 heat_fall_per_s = 0.75
 sunstroke_at = 100.0

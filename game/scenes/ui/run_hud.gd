@@ -25,6 +25,10 @@ extends CanvasLayer
 ## (`spectate`, ui-shell "Spectating a teammate"): the bottom band's `watching_panel` names them
 ## with the switch keys, the meters panel shows their meters and the strip hides; the step keys
 ## (`SPECTATE_PREV`, `SPECTATE_NEXT`) move between teammates. Solo never watches.
+## la-travesia: under the clock row the journey row (`journey_row`: the miles, a pip per stop, an
+## act's name on arrival) and under it the objective row; under the meters window the raft chip
+## (`raft_chip`: the built raft ashore, the viewer's vessel at sea). Each teammate block also shows
+## thirst. All of it reads what this peer already holds.
 
 const WHEEL_SCENE: PackedScene = preload("res://scenes/ui/quick_chat_wheel.tscn")
 const PAUSE_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
@@ -48,6 +52,12 @@ const FIGURE_HALF_PX: float = 8.0
 const OUTSIDE_PANEL_GROUP: StringName = &"hud_panel_outside"
 ## The session's island keeper (GameShell names its IslandTravel so); the objective row's launch line.
 const TRAVEL_NAME: NodePath = ^"Travel"
+## The crossing HUDs (CrossingHud joins it), which the journey row and the raft chip ask, by name,
+## for the viewer's crossing: its progress and its vessel. Asked by name so this HUD never loads the
+## crossing's scripts (the same cycle `objective_layout` keeps clear of).
+const CROSSING_HUD_GROUP: StringName = &"crossing_hud"
+## The gap between the meters window and the raft chip under it.
+const RAFT_CHIP_GAP_PX: float = 2.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
 ## A and D, the arrows (the engine's ui_left and ui_right), the D-pad and the mouse wheel. Each is
 ## an action that does nothing else for a dead or waiting player, so no input is bound twice
@@ -106,6 +116,8 @@ var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var phase_label: Label = %Phase
 @onready var clock: ClockStrip = $PhasePanel/Clock
 @onready var objective_row: ObjectiveRow = $ObjectiveRow
+@onready var journey_row: JourneyRow = $JourneyRow
+@onready var raft_chip: RaftChip = $RaftChip
 @onready var site_arrow: SiteArrow = $SiteArrow
 ## The island the objective row's launch line comes from; null reads the session's IslandTravel.
 var island_layout: IslandLayoutData = null
@@ -405,6 +417,8 @@ func refresh() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
 	refresh_objective(locale)
+	refresh_journey(locale)
+	refresh_raft(locale)
 	site_arrow.held = screen_shown or list_open
 	site_arrow.tick()
 	refresh_weather()
@@ -426,16 +440,69 @@ func refresh() -> void:
 	for i: int in others.size():
 		var player := session.body(others[i])
 		var state := state_word(player, session.is_dropped(others[i]))
-		(_teammates.get_child(i) as TeammateBlock).show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
+		var block := _teammates.get_child(i) as TeammateBlock
+		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
+		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
+		block.show_thirst(player.meters.thirst, not player.meters.dead)
 
 
-## hud-clarity, ui-shell "Objective row": the local player's goal under the clock, hidden while a
-## sign note is open or a screen is over the run, and when no goal applies.
+## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
+## hidden while a sign note is open (or another paper card covers it, la-travesia) or a screen is
+## over the run, and when no goal applies.
 func refresh_objective(locale: String) -> void:
 	var line: String = ""
-	if not screen_shown and not sign_note.is_open():
+	if not screen_shown and not paper_over_rows():
 		line = Objective.from(session, local_peer, objective_layout(), _text, locale).line
 	objective_row.show_line(line)
+
+
+## la-travesia, ui-shell "Journey row": the miles and the stops for the island the party is on, with
+## the viewer's crossing's progress while one runs. Hidden, like the objective row, while a paper
+## note covers it (`paper_over_rows`) or a screen is over the run.
+func refresh_journey(locale: String) -> void:
+	journey_row.visible = not screen_shown and not paper_over_rows()
+	var sea: Node = viewer_crossing_hud()
+	var progress: float = float(sea.call(&"progress")) if sea != null else -1.0
+	journey_row.show_journey(journey_index(), progress, _text, locale)
+
+
+## Whether a paper note covers the rows under the clock: the sign note, or any paper card another
+## piece put on this HUD in the sign note's place (the libreta's card; asked by name, `is_showing`
+## and `card_rect`, so this HUD does not depend on it).
+func paper_over_rows() -> bool:
+	if sign_note.is_open():
+		return true
+	for child: Node in get_children():
+		if child != sign_note and child.has_method(&"card_rect") and child.has_method(&"is_showing") and child.call(&"is_showing"):
+			return true
+	return false
+
+
+## The index (1-based) of the island the party is on: the island keeper's history, the same on every
+## peer; 1 without a keeper (a bare session).
+func journey_index() -> int:
+	var travel: Node = session.get_node_or_null(TRAVEL_NAME) if is_instance_valid(session) else null
+	var history := travel.get(&"history") as IslandHistory if travel != null else null
+	return history.current_index() if history != null else 1
+
+
+## The crossing HUD of the crossing the local player rides now, or null ashore.
+func viewer_crossing_hud() -> Node:
+	if not is_instance_valid(session) or not is_inside_tree():
+		return null
+	for node: Node in get_tree().get_nodes_in_group(CROSSING_HUD_GROUP):
+		if CoopSession.of(node) == session and node.has_method(&"shown_to_viewer") and node.call(&"shown_to_viewer"):
+			return node
+	return null
+
+
+## la-travesia, ui-shell "Raft chip": the raft's state under the meters window, following its
+## bottom edge and its width; hidden with no raft and while a screen is over the run.
+func refresh_raft(locale: String) -> void:
+	var source: Array[Node] = []
+	var readout: RaftReadout = null if screen_shown else RaftChip.find(session, _text, locale, CROSSING_HUD_GROUP, source)
+	var window: Rect2 = meters.panel_rect()
+	raft_chip.show_readout(readout, source[0] if not source.is_empty() else null, Vector2(window.position.x, window.end.y + RAFT_CHIP_GAP_PX), window.size.x)
 
 
 ## The island whose launch line the objective row reads: `island_layout`, else the current island.

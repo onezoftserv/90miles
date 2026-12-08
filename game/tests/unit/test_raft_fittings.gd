@@ -224,7 +224,9 @@ func test_solo_carries_a_toldo_to_the_coast_cay() -> void:
 	assert_not_null(beached, "a raft stands at the coast cay's raft site")
 	if beached == null:
 		return
-	assert_eq(beached.integrity, 70.0)
+	# Re-pinned 2026-12-08 (la-travesia "Las amarras"): the arrival loosens the lashings by 30, so
+	# the raft that ended its crossing at 70 is beached at 40, not 70. The maximum and fittings stay.
+	assert_eq(beached.integrity, 40.0)
 	assert_eq(beached.max_integrity, 100.0)
 	assert_eq(beached.fittings, _fit([TOLDO]), "with the toldo")
 
@@ -248,7 +250,8 @@ func test_a_nailed_raft_keeps_its_maximum_ashore() -> void:
 	var beached := shell.session.get_node_or_null("Raft") as Raft
 	assert_not_null(beached)
 	if beached != null:
-		assert_eq(beached.integrity, 110.0, "110 of 120 survives the beaching")
+		# Re-pinned 2026-12-08 (la-travesia "Las amarras"): 110 less the arrival's 30.
+		assert_eq(beached.integrity, 80.0, "80 of 120 after the beaching: 110 less the lashing wear")
 		assert_eq(beached.max_integrity, 120.0)
 
 

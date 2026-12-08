@@ -23,6 +23,8 @@ extends Resource
 @export var hunger_work_factor: float
 ## Highest energy while hunger is empty.
 @export var starving_energy_cap: float
+## Health lost per second while hunger is empty (la-travesia "Hunger costs").
+@export var starving_health_per_s: float
 
 @export_group("Heat")
 ## Rise per second in direct sun between 10:00 and 16:00, before the weather's heat factor.

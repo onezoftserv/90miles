@@ -36,6 +36,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	ShortJourney.restore()
 	FixtureIslands.take_out()
 	WeatherManager.stop()
 	NetManager.leave()
@@ -191,6 +192,9 @@ func test_a_maestro_below_60_fails_and_one_at_60_passes() -> void:
 
 # Spec "Released from the last island": the coast cay names no next island, so the run ends.
 func test_a_release_from_the_coast_cay_ends_the_run() -> void:
+	# Re-pinned 2026-12-08 (la-travesia): the shipped journey has six islands, so the coast cay is no
+	# longer the last one. This test is about a journey's last island, so it runs on a two-island one.
+	ShortJourney.use()
 	_start()
 	await _go(COAST)
 	FixtureBackgrounds.give(body, &"medico")

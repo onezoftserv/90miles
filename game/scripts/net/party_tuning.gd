@@ -1,0 +1,28 @@
+class_name PartyTuning
+extends Resource
+## la-travesia "Per head" and "The ramp" on islands: every number of the per-player and per-stage
+## rules for what an island holds and what the raft asks, only in res://resources/party_tuning.tres
+## (the script has no defaults, like CrossingTuning). DifficultyScaling is the one reader.
+
+const STANDARD_PATH: String = "res://resources/party_tuning.tres"
+
+@export_group("Per head")
+## Island consumables (coconuts on palms and food pick-ups) are multiplied by 1 + this for each
+## living, connected player past the first.
+@export var consumable_per_extra_player: float
+## A water pick-up's item (the reef's seep) gives this many more cups per such player.
+@export var water_cups_per_extra_player: int
+## What the raft's build asks more of per such player, by item id; an island with a raft site holds
+## that many more of each.
+@export var raft_extra_inputs: Dictionary[StringName, int]
+
+@export_group("Ramp")
+## Consumables and water lose this share for every Journey.stage past `thin_after_stage`.
+@export var thin_per_stage: float
+@export var thin_after_stage: int
+## A thinned kind never drops below this many units while the island held any.
+@export var thin_floor_units: int
+
+
+static func standard() -> PartyTuning:
+	return load(STANDARD_PATH) as PartyTuning

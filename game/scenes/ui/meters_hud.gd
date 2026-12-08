@@ -13,11 +13,20 @@ extends Control
 ## the rows read Salud, Sed, Hambre, Energía, Ánimo and Calor last, a thermometer; under them a status
 ## row shows while it applies: "Insolación" with the blur and its cooling bar (full at sunstroke_at,
 ## empty at sunstroke_ends_below), then "Sangrando" with the synced bleeding time's bar.
+## la-travesia (ui-shell "Trend marks on the meters", "Rows that rest hide"): a MeterTrend per bar
+## reads the bound body's recent rate from the same values and each bar shows its mark; the Calor
+## row hides while heat is 0 and not rising, the Ánimo row while morale is `MORALE_REST` or more and
+## not falling, and the window shrinks to the rows on show. Salud, Sed, Hambre and Energía always show.
 
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done); tests listen here.
 signal hurt_cued(id: StringName)
 
+## Ánimo at this or more, and not falling, is at rest: its row hides.
+const MORALE_REST: float = 80.0
+
 var _meters: SurvivalMeters = null
+# The recent rate of each bar's meter, by DataEnums.Meter.
+var _trends: Dictionary[int, MeterTrend] = {}
 var _tuning: HurtCueTuning = HurtCues.tuning()
 var _watches: Dictionary[int, MeterWatch] = {}
 # The value each bar's meter had on the last frame, by DataEnums.Meter.
@@ -57,11 +66,17 @@ func bind(meters: SurvivalMeters) -> void:
 	_unbind()
 	_forget()
 	_meters = meters
+	_trends.clear()
 	if meters == null:
 		_blur.visible = false
 		_sun_row.set_active(false)
 		_bleeding_row.set_active(false)
+		for bar: MeterBar in bars():
+			bar.show_trend(MeterTrend.Mark.NONE)
 		return
+	for bar: MeterBar in bars():
+		_trends[bar.meter] = MeterTrend.for_meter(bar.meter, meters.tuning)
+		bar.show_trend(MeterTrend.Mark.NONE)
 	meters.meter_changed.connect(_on_meter_changed)
 	meters.sunstroke_changed.connect(_on_sunstroke_changed)
 	meters.statuses_changed.connect(_on_statuses_changed)
@@ -71,6 +86,36 @@ func bind(meters: SurvivalMeters) -> void:
 	_sun_row.set_active(meters.sunstroke)
 	_bleeding_row.set_active(meters.has_status(DataEnums.Status.BLEEDING))
 	_fill_status_rows()
+	_refresh_rows()
+
+
+## The recent rate of `meter` on the bound body, or null before a bind.
+func trend_for(meter: DataEnums.Meter) -> MeterTrend:
+	return _trends.get(meter)
+
+
+## Whether `meter`'s row is on show now: Calor only above 0 or rising, Ánimo only under MORALE_REST
+## or falling, every other row always.
+func row_shown(meter: DataEnums.Meter) -> bool:
+	var bar := bar_for(meter)
+	if bar == null:
+		return false
+	var trend: MeterTrend = _trends.get(meter)
+	match meter:
+		DataEnums.Meter.HEAT:
+			return bar.bar.value > MeterBar.EPSILON or (trend != null and trend.rising())
+		DataEnums.Meter.MORALE:
+			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or (trend != null and trend.falling())
+	return true
+
+
+## The rows on show, top to bottom.
+func shown_bars() -> Array[MeterBar]:
+	var rows: Array[MeterBar] = []
+	for bar: MeterBar in bars():
+		if bar.visible:
+			rows.append(bar)
+	return rows
 
 
 ## The rows, top to bottom.
@@ -103,10 +148,12 @@ func step(delta: float) -> void:
 	for bar: MeterBar in bars():
 		if shown_meters != null:
 			jumped = _sort(bar, shown_meters, delta) or jumped
+			_step_trend(bar, shown_meters, delta)
 		bar.step(delta)
 	if jumped:
 		_cue(&"use_done")
 	_fill_status_rows()
+	_refresh_rows()
 	_step_flash(delta)
 	_since_drain_s += delta
 	if _draining and _since_drain_s >= _tuning.glow_linger_s:
@@ -155,6 +202,28 @@ func _unbind() -> void:
 		if _meters.statuses_changed.is_connected(_on_statuses_changed):
 			_meters.statuses_changed.disconnect(_on_statuses_changed)
 	_meters = null
+
+
+# Feeds `bar`'s trend this frame's value and shows its mark; a dead body has no trend.
+func _step_trend(bar: MeterBar, meters: SurvivalMeters, delta: float) -> void:
+	var trend: MeterTrend = _trends.get(bar.meter)
+	if trend == null:
+		return
+	if meters.dead:
+		trend.reset()
+	else:
+		trend.observe(meters.value(bar.meter), delta)
+	bar.show_trend(trend.mark())
+
+
+# Hides the rows at rest, shows the ones that are not, and keeps the window as small as its rows.
+func _refresh_rows() -> void:
+	for bar: MeterBar in bars():
+		var shown: bool = row_shown(bar.meter)
+		if bar.visible != shown:
+			bar.visible = shown
+	if _panel.size != _panel.get_combined_minimum_size():
+		_panel.reset_size()
 
 
 # Sorts `bar`'s meter this frame and hands the change on; returns whether it jumped.
@@ -242,6 +311,9 @@ func _on_meter_changed(meter: DataEnums.Meter, new_value: float) -> void:
 	var bar := bar_for(meter)
 	if bar != null:
 		bar.show_value(new_value)
+		# A row at rest comes back the moment its meter moves off its rest.
+		if bar.visible != row_shown(meter):
+			_refresh_rows()
 
 
 func _on_sunstroke_changed(active: bool) -> void:

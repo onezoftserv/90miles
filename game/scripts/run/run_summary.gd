@@ -6,6 +6,7 @@ extends RefCounted
 ## `peer` (0 for a removed player), and `route` (its name) and `route_id` only for a survivor who
 ## left by a route, whose one-liner is that route's (endings-progression "Survivor one-liners").
 ## Living players come first in peer order, then the removed in removal order.
+## It also carries this peer's libreta (la-travesia): see `landed`, `libreta`, `landing`, `ending`.
 
 var islands_reached: int = 1
 var days: int = 1
@@ -15,6 +16,16 @@ var companions_saved: int = 0
 var companions_lost: int = 0
 var texts_found: int = 0
 var entries: Array[Dictionary] = []
+## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
+## The party landed at the end of the journey.
+var landed: bool = false
+## This peer's libreta so far, one page per island reached: `header` ("Día 2 · Milla 20") and `text`.
+var libreta: Array[Dictionary] = []
+## After a landing this peer lived through: the line written on land, then the promise's answer
+## (a page with an empty header). Empty otherwise.
+var landing: Array[Dictionary] = []
+## Whether the landing card plays for this peer before the summary shows.
+var ending: bool = false
 
 
 ## The summary of `session`'s run, read from its players, their routes and the run seed.

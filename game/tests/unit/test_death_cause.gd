@@ -118,19 +118,72 @@ func test_a_plain_health_loss_is_other() -> void:
 	assert_eq(meters.death_cause, &"other")
 
 
-func test_hunger_heat_energy_and_morale_never_kill() -> void:
+# Re-pinned 2026-12-08 (la-travesia "Hunger costs"): this test pinned that an empty hunger never
+# costs health. Hunger at 0 now drains 0.2 health a second, so it is tested on its own below, and
+# this one keeps the meters that still never kill.
+func test_heat_energy_and_morale_never_kill() -> void:
 	var meters := _meters()
 	meters.solo = true
-	meters.hunger = 0.0
 	meters.energy = 0.0
 	meters.morale = 0.0
 	meters.heat = 100.0
-	meters.thirst = 100.0
 	for i: int in 300:
+		meters.thirst = 100.0
+		meters.hunger = 100.0
 		meters.tick(1.0, MeterContext.new())
 	assert_false(meters.dead)
 	assert_eq(meters.health, 100.0)
 	assert_eq(meters.death_cause, &"")
+
+
+## la-travesia "Hunger costs", with exactly 1 player: an empty hunger drains 0.2 health a second,
+## 500 s from full health to the last stand, and the death names hunger.
+func test_a_solo_player_starves_slowly_and_the_cause_is_hunger() -> void:
+	var meters := _meters()
+	meters.solo = true
+	meters.hunger = 0.0
+	for i: int in 300:
+		meters.thirst = 100.0
+		meters.tick(1.0, MeterContext.new())
+	assert_almost_eq(meters.health, 40.0, 0.001, "300 s at 0.2 a second")
+	assert_false(meters.dead)
+	assert_false(meters.last_stand)
+	for i: int in 199:
+		meters.thirst = 100.0
+		meters.tick(1.0, MeterContext.new())
+	assert_false(meters.last_stand, "not yet at 499 s")
+	for i: int in 2:
+		meters.thirst = 100.0
+		meters.tick(1.0, MeterContext.new())
+	assert_true(meters.last_stand, "health is out at 500 s")
+	meters.tick(60.0, MeterContext.new())
+	assert_true(meters.dead)
+	assert_eq(meters.death_cause, DeathCause.HUNGER)
+	assert_eq(DeathCause.label(DeathCause.HUNGER, null), "hambre")
+	assert_eq(DeathCause.checked(&"hunger", null), &"hunger", "the id crosses the network")
+
+
+func test_a_fed_player_loses_nothing_and_food_stops_the_drain() -> void:
+	var meters := _meters()
+	meters.hunger = 0.0
+	meters.thirst = 100.0
+	meters.tick(10.0, MeterContext.new())
+	assert_almost_eq(meters.health, 98.0, 0.001)
+	meters.eat(30.0)
+	meters.thirst = 100.0
+	meters.tick(10.0, MeterContext.new())
+	assert_almost_eq(meters.health, 98.0, 0.001, "no drain once fed")
+
+
+func test_thirst_names_the_death_when_both_are_empty() -> void:
+	var meters := _meters()
+	meters.solo = true
+	meters.hunger = 0.0
+	meters.thirst = 0.0
+	for i: int in 200:
+		meters.tick(1.0, MeterContext.new())
+	assert_true(meters.dead)
+	assert_eq(meters.death_cause, DeathCause.THIRST)
 
 
 func test_a_crab_pinch_names_the_crab() -> void:
