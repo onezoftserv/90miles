@@ -18,10 +18,12 @@ const STRUCTURE_ART_PATH: String = "res://scripts/art/structure_art.gd"
 const PLAN_PATH: String = "res://scripts/crossing/crossing_plan.gd"
 const BEAT_PATH: String = "res://scripts/crossing/crossing_beat.gd"
 const DRAW_ORDER_PATH: String = "res://tests/helpers/draw_order.gd"
+const LAUNCH_SIGHT_PATH: String = "res://scripts/stealth/launch_sight.gd"
 const FLOW_TITLE: int = 0
 const FLOW_RUN: int = 3
 const FLOW_CREDITS: int = 7
-const CREDITS_INDEX: int = 4
+## The title's buttons: Jugar solo, Hospedar partida, Unirse, Ajustes, Controles (run-menu), Créditos, Salir.
+const CREDITS_INDEX: int = 5
 const TILE: float = 16.0
 const BASE_SIZE: Vector2i = Vector2i(640, 360)
 ## DataEnums.Terrain: DEEP, SHALLOWS and BRACKISH are water; CLIFF is never walked.
@@ -29,6 +31,11 @@ const WATER_KINDS: Array[int] = [0, 1, 2]
 const DEEP: int = 0
 const CLIFF: int = 13
 const SCRUB: int = 7
+## DataEnums.Meter
+const METER_HUNGER: int = 2
+const METER_ENERGY: int = 4
+## The host fills A's energy again when it falls under this while A builds the raft.
+const RAFT_ENERGY_FLOOR: float = 20.0
 ## DayClock: day starts at 60 s, night at 420 s.
 const DAY_S: float = 120.0
 const NIGHT_START_S: float = 420.0
@@ -48,6 +55,17 @@ const HOST_CROSSING_S: float = 45.0
 const HOST_SHARK_AT_S: float = 12.0
 ## What a shark pass takes off the vessel (CrossingTuning.shark_hit): a client back after it sees 40.
 const SHARK_HIT: float = 20.0
+## art-crossing-hazards 5.2: the host's crossing also brings a rock and debris down lanes clear of the
+## raft (CrossingBeat.Kind ROCK and DEBRIS), and a leak is opened on its deck once the client has
+## checked the deck's integrity, so every peer draws the hazards' art.
+const KIND_ROCK: int = 3
+const KIND_DEBRIS: int = 4
+const HOST_ROCK_AT_S: float = 25.0
+const HOST_ROCK_LANE: int = 7
+const HOST_DEBRIS_AT_S: float = 27.0
+const HOST_DEBRIS_LANE: int = -7
+const HOST_LEAK_AT_S: float = 32.0
+const CROSSING_ART_PATH: String = "res://scripts/art/crossing_art.gd"
 ## Seconds the client waits after leaving before it joins the host's crossing again.
 const REJOIN_AFTER_S: float = 5.0
 ## The solo crossing: a squall throws the rider in, then the shark passes.
@@ -1313,18 +1331,31 @@ func _aim_at(node: Node2D) -> bool:
 
 
 # Works a site by E and staying beside it; the frames seen on the way.
-func _work_site(site: Node2D, label: String, limit_s: float) -> PackedStringArray:
+# `keep_up`, when given, is the worker's SurvivalMeters, filled again whenever its energy falls under
+# RAFT_ENERGY_FLOOR (solo only: a client's meters are the host's).
+func _work_site(site: Node2D, label: String, limit_s: float, keep_up: Object = null) -> PackedStringArray:
 	var seen: PackedStringArray = [_frame(site)]
 	var aimed: bool = await _aim_at(site)
 	_check("%s: the prompt beside the site reads '[E] Construir …'" % label, aimed and _prompt_lines()[0].contains("Construir"), "prompt %s" % _prompt_lines())
-	await _press_interact()
+	# A staged site (island-pressure D2: the raft) is worked only while E is held, so the player holds it
+	# through the build; any other site is worked from one press.
+	var staged: bool = bool((site.get("recipe") as Object).call("is_staged"))
+	if staged:
+		Input.action_press(&"interact")
+	else:
+		await _press_interact()
 	for i: int in ceili(limit_s * physics_hz):
 		if not is_instance_valid(site) or site.is_queued_for_deletion() or bool(site.get("built")):
 			break
+		if keep_up != null and float(keep_up.get("energy")) < RAFT_ENERGY_FLOOR:
+			keep_up.call("set_value", METER_ENERGY, 100.0)
 		var now: String = _frame(site)
 		if seen[-1] != now:
 			seen.append(now)
 		await physics_frame
+	if staged:
+		Input.action_release(&"interact")
+		await _frames(2)
 	_note("%s site frames: %s" % [label, seen])
 	return seen
 
@@ -1397,7 +1428,13 @@ func _raft() -> void:
 	if not added.is_empty():
 		_hooked("raft materials topped up: %s (the sandbar's driftwood went into the fire and catcher)" % ", ".join(added))
 	var at: Vector2 = site.global_position
-	var seen: PackedStringArray = await _work_site(site, "raft", 90.0)
+	# The staged raft costs more energy than a full meter (island-pressure D3), and the player works it
+	# from the shallows, where a body with no energy floats off: hunger and energy are kept up.
+	var meters: Object = body.get("meters")
+	meters.call("set_value", METER_HUNGER, 100.0)
+	meters.call("set_value", METER_ENERGY, 100.0)
+	_hooked("hunger and energy filled for the raft, and again whenever energy falls under %.0f (SurvivalMeters.set_value)" % RAFT_ENERGY_FLOOR)
+	var seen: PackedStringArray = await _work_site(site, "raft", 240.0, meters)
 	await _frames(4)
 	_check("the raft site went marked, materials, half built", seen.has("marked") and seen.has("materials") and seen.has("half_built"), "%s" % seen)
 	var raft: Node2D = session.get_node_or_null(^"Raft")
@@ -1704,6 +1741,17 @@ func _pause_check() -> void:
 	_check("the run resumes", not paused)
 
 
+# island-pressure D4: by day the island's patrol boat sees every launch, and the raft waits for the
+# night. These runs are about the crossing's art, so the host takes the patrol boats off the island
+# before the launch, as the crossing's GUT tests do (LaunchSight.boats_of).
+func _clear_launch_sight() -> void:
+	var boats: Array = (load(LAUNCH_SIGHT_PATH) as GDScript).call("boats_of", session)
+	for boat: Node in boats:
+		boat.get_parent().remove_child(boat)
+		boat.queue_free()
+	_hooked("%d patrol boat(s) taken off the island so the launch is not seen (LaunchSight.boats_of)" % boats.size())
+
+
 # --- 9.3 and 10.2: the crossing and the coast cay -------------------------------------------------
 
 func _crossing() -> void:
@@ -1711,6 +1759,7 @@ func _crossing() -> void:
 	if not _check("the raft is there to launch", raft != null):
 		return
 	_set_day("crossing captures")
+	_clear_launch_sight()
 	await _walk_to(raft.global_position + Vector2(0.0, -4.0), 2.0)
 	await _frames(3)
 	_note("prompt at the raft: %s" % _prompt_lines())
@@ -2017,6 +2066,29 @@ func _far_cell(from: Vector2, at_least: float) -> Vector2:
 
 
 # The raft site's frame, followed as it changes (appended to `seen`, then the raft's); true once the raft stands.
+# Host: a note each tenth of the raft's work, with what the work needs from A (island-pressure D2,
+# D3): E held, energy, in reach, able to act. A stalled build names its cause in the log.
+func _note_raft_work(a_body: Node2D, tenths: Array[int]) -> void:
+	var site: Node = session.get_node_or_null(^"RaftSite")
+	if site == null or site.is_queued_for_deletion():
+		return
+	var tenth: int = floori(float(site.call("progress")) * 10.0)
+	var second: int = floori(Time.get_ticks_msec() / 1000.0)
+	if tenth == tenths[0] and second % 30 != 0:
+		return
+	if tenth == tenths[0] and tenths.size() > 1 and tenths[1] == second:
+		return
+	tenths.resize(2)
+	tenths[0] = tenth
+	tenths[1] = second
+	var meters: Object = a_body.get("meters")
+	_note("raft work %.2f (stage %d): A holds E %s, energy %.1f, hunger %.1f, thirst %.1f, %.1f tiles off, downed %s, captive %s" % [
+		float(site.call("progress")), int(site.call("stage_index")),
+		(a_body.get("intent") as Object).get("interact_held"), float(meters.get("energy")), float(meters.get("hunger")),
+		float(meters.get("thirst")), a_body.global_position.distance_to((site as Node2D).global_position) / TILE,
+		a_body.get("downed"), a_body.get("captive")])
+
+
 func _watch_raft_site(seen: Array[String]) -> bool:
 	var site: Node = session.get_node_or_null(^"RaftSite")
 	if site != null and not site.is_queued_for_deletion():
@@ -2132,8 +2204,21 @@ func _host_route() -> void:
 	if not await _wait_for("A beside the raft site", func() -> bool: return a_body.global_position.distance_to(at) <= 4.0 * TILE, 300.0):
 		return
 	_feed(a_body, raft_site.get("recipe"), "A's inventory topped up for the raft")
+	# The staged raft costs energy a second worked (island-pressure D3), more than a full meter, and A
+	# works it from the shallows, where a body with no energy floats off on the current. The host keeps
+	# A's hunger and energy up through the build, as it fills A's inventory.
+	var a_meters: Object = a_body.get("meters")
+	a_meters.call("set_value", METER_HUNGER, 100.0)
+	a_meters.call("set_value", METER_ENERGY, 100.0)
+	_hooked("A's hunger and energy filled for the raft, and again whenever A's energy falls under %.0f (SurvivalMeters.set_value)" % RAFT_ENERGY_FLOOR)
 	var seen: Array[String] = [_frame(raft_site)]
-	if not await _wait_for("A to build the raft (the host's site frames are read meanwhile)", _watch_raft_site.bind(seen), 360.0):
+	var tenths: Array[int] = [-1]
+	var watch: Callable = func() -> bool:
+		if float(a_meters.get("energy")) < RAFT_ENERGY_FLOOR:
+			a_meters.call("set_value", METER_ENERGY, 100.0)
+		_note_raft_work(a_body, tenths)
+		return _watch_raft_site(seen)
+	if not await _wait_for("A to build the raft (the host's site frames are read meanwhile)", watch, 360.0):
 		return
 	_check("host: A's raft site went marked, materials, half built, and the raft stands whole", seen.has("marked") and seen.has("materials") and seen.has("half_built") and seen.has("raft whole"), "%s" % [seen])
 	# 7. The launch: the host holds E at the raft with A beside it; B stays away.
@@ -2147,6 +2232,7 @@ func _host_route() -> void:
 	var known: Array = (session.call("peer_ids") as Array).duplicate()
 	raft.set("integrity", HOST_RAFT_INTEGRITY)
 	_hooked("host raft integrity %.0f" % HOST_RAFT_INTEGRITY)
+	_clear_launch_sight()
 	Input.action_press(&"interact")
 	var crossing: Node2D = null
 	for i: int in 6 * physics_hz:
@@ -2158,9 +2244,13 @@ func _host_route() -> void:
 	Input.action_release(&"interact")
 	if not _check("host: holding E launched the raft with A beside it", crossing != null):
 		return
-	var shark_beat: Array[RefCounted] = [(load(BEAT_PATH) as Script).call("create", HOST_SHARK_AT_S, 2)]
+	var beat_script: Script = load(BEAT_PATH)
+	var shark_beat: Array[RefCounted] = [beat_script.call("create", HOST_SHARK_AT_S, 2),
+			beat_script.call("create", HOST_ROCK_AT_S, KIND_ROCK, HOST_ROCK_LANE),
+			beat_script.call("create", HOST_DEBRIS_AT_S, KIND_DEBRIS, HOST_DEBRIS_LANE)]
 	crossing.set("plan", (load(PLAN_PATH) as Script).call("create", HOST_CROSSING_S, shark_beat))
-	_hooked("host crossing plan %.0f s, a shark pass at %.0f s" % [HOST_CROSSING_S, HOST_SHARK_AT_S])
+	_hooked("host crossing plan %.0f s, a shark pass at %.0f s, a rock in lane %d at %.0f s and debris in lane %d at %.0f s" % [HOST_CROSSING_S, HOST_SHARK_AT_S, HOST_ROCK_LANE, HOST_ROCK_AT_S, HOST_DEBRIS_LANE, HOST_DEBRIS_AT_S])
+	_open_leak_later(crossing)
 	print("ARTRUN host crossing started")
 	var site_after: Node2D = session.get_node_or_null(^"RaftSite")
 	_note("host after the launch: Raft %s, RaftSite %s, structures %s" % [session.get_node_or_null(^"Raft"), _frame(site_after) if site_after != null else "none", _structure_frames()])
@@ -2498,7 +2588,7 @@ func _client_raft() -> bool:
 	await _aim_at(site)
 	if not await _wait_for("the raft's inputs in A's inventory (the host tops it up when A is beside the site)", func() -> bool: return _inputs_in_hand(site), 180.0):
 		return false
-	var seen: PackedStringArray = await _work_site(site, "raft", 240.0)
+	var seen: PackedStringArray = await _work_site(site, "raft", 360.0)
 	_check("client: the raft site went marked, materials, half built (the host's synced frames)", seen.has("marked") and seen.has("materials") and seen.has("half_built"), "%s" % [seen])
 	if not await _wait_for("the raft on this client", func() -> bool: return session.get_node_or_null(^"Raft") != null, 20.0):
 		return false
@@ -2518,6 +2608,7 @@ func _client_cross(me: int) -> bool:
 	var crossing: Node2D = (shell.get("crossings") as Array)[0]
 	_check("client: A rides the host's crossing, aboard", (crossing.call("peers") as Array).has(me) and int(crossing.call("rider_state", me)) == ABOARD, "peers %s, state %s" % [crossing.call("peers"), crossing.call("rider_state", me)])
 	await _check_crossing_view(crossing, "riding it", me)
+	await _check_hazard_looks(crossing)
 	# dropped-teammate-state: while B is away, A's row for B reads "Desconectado", never "Caído".
 	var words: Dictionary = {}
 	var landing_watch: Callable = func() -> bool:
@@ -2571,6 +2662,45 @@ func _check_crossing_view(crossing: Node2D, how: String, me: int = 0) -> void:
 		await physics_frame
 	_check("client: %s, the host's shark passes the deck, at the water line, over the sea" % how, shark_seen and shark_drawn, "seen %s" % shark_seen)
 	await _world_image("client_crossing_shark_%s" % how.replace(" ", "_"))
+
+
+# art-crossing-hazards 5.2: the host opens a leak on its raft at HOST_LEAK_AT_S, through the same hook
+# the GUT tests use (debris holing the vessel), so every peer draws a leak's jet.
+func _open_leak_later(crossing: Node2D) -> void:
+	while is_instance_valid(crossing) and not bool(crossing.get("finished")) and float(crossing.get("elapsed_s")) < HOST_LEAK_AT_S:
+		await physics_frame
+	if not is_instance_valid(crossing) or bool(crossing.get("finished")):
+		return
+	crossing.call("hole_vessel", (load(BEAT_PATH) as Script).call("create", HOST_LEAK_AT_S, KIND_DEBRIS, 1))
+	_hooked("host leak opened on the raft at %.0f s" % HOST_LEAK_AT_S)
+
+
+# art-crossing-hazards 5.2: the client draws the host's rock and debris from their art, each with its
+# collar, and the leak the host opened as a jet.
+func _check_hazard_looks(crossing: Node2D) -> void:
+	var art: Script = load(CROSSING_ART_PATH)
+	var hazards: Node2D = crossing.get_node(^"Hazards")
+	for want: Array in [[KIND_ROCK, "res://assets/art/sea/rock.png"], [KIND_DEBRIS, "res://assets/art/sea/debris.png"]]:
+		var found: Array = [null]
+		var shown := func() -> bool:
+			for pair: Array in hazards.call("shown_beats"):
+				if int((pair[0] as Object).get("kind")) == int(want[0]):
+					found[0] = pair[0]
+					return true
+			return false
+		if not await _wait_for("the host's %s on the client's sea" % want[1].get_file(), shown, 40.0):
+			_check("client: the host's %s is drawn on the sea" % want[1].get_file(), false)
+			continue
+		var look: Dictionary = art.call("hazard_look", crossing, found[0])
+		var texture: Texture2D = look.get("texture")
+		_check("client: the host's %s is drawn from its art with its collar" % want[1].get_file(), texture != null and texture.resource_path == want[1] and look.get("surf") != null, "look %s" % [look.keys()])
+	var leaked := func() -> bool: return not ((crossing.get("leaks") as Object).get("list") as Array).is_empty()
+	if not await _wait_for("the host's leak on the client's deck", leaked, 30.0):
+		_check("client: the host's leak is drawn as a jet", false)
+		return
+	var jet: Dictionary = art.call("spurt_look", crossing, 0)
+	var spurt: Texture2D = jet.get("texture")
+	_check("client: the host's leak is drawn as a jet", spurt != null and spurt.resource_path == "res://assets/art/fx/leak_spurt.png", "look %s" % [jet.keys()])
 
 
 # --- client B: the one that leaves and joins the crossing --------------------------------------------------

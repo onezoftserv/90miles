@@ -1,8 +1,10 @@
 extends GutTest
-## island-pressure task 4.1, 1 player, offline (survival-meters "Heat"): a rider at sea never gains heat
-## past the sea cap, 59, and above it falls at the shade rate down to it, so nobody is sunstruck at sea;
-## back on land the sun works as before. Then a real 1-player crossing from the shell at 11:00: the
-## rider's own context says at sea (the session's departures) and the heat stops at the cap.
+## island-pressure task 4.1, 1 player, offline (survival-meters "Heat"): the sea cap's one switch. With
+## the cap on (a tuning copy at 59), a rider at sea never gains heat past it and above it falls at the
+## shade rate down to it; back on land the sun works as before. Then a real 1-player crossing from the
+## shell at 11:00 with the switch on: the rider's own context says at sea and the heat stops at the
+## cap. The shipped tuning has the switch off since the island-stop toldo replaced the cap
+## (test_toldo_heat.gd covers that).
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const HOUR_S: float = 30.0
@@ -15,6 +17,14 @@ var shell: GameShell
 
 func before_each() -> void:
 	meters = autofree(SurvivalMeters.new()) as SurvivalMeters
+	meters.tuning = _capped(meters.tuning)
+
+
+# A copy of `tuning` with the sea cap's switch on, at island-pressure's 59.
+func _capped(tuning: SurvivalTuning) -> SurvivalTuning:
+	var capped := tuning.duplicate() as SurvivalTuning
+	capped.sea_heat_cap = 59.0
+	return capped
 
 
 func after_each() -> void:
@@ -41,8 +51,9 @@ func _tick(context: MeterContext, seconds: float) -> void:
 
 
 func test_the_cap_is_data() -> void:
-	assert_eq(meters.tuning.sea_heat_cap, 59.0)
-	assert_lt(meters.tuning.sea_heat_cap, meters.tuning.sunstroke_ends_below, "below where sunstroke ends")
+	var shipped := load("res://resources/survival_tuning.tres") as SurvivalTuning
+	assert_lt(shipped.sea_heat_cap, 0.0, "off in the shipped tuning: the toldo replaced it")
+	assert_lt(meters.tuning.sea_heat_cap, meters.tuning.sunstroke_ends_below, "on, it sits below where sunstroke ends")
 
 
 func test_solo_midday_at_sea() -> void:
@@ -109,8 +120,9 @@ func test_the_cap_holds_nothing_below_it() -> void:
 	assert_eq(meters.heat, 0.0, "night resets heat at sea too")
 
 
-# A real 1-player crossing launched at 11:00 (the island's boat taken away, so a day launch starts):
-# the rider in the midday sun on the deck never passes the cap and never gets sunstroke.
+# A real 1-player crossing launched at 11:00 (the island's boat taken away, so a day launch starts),
+# with the cap's switch on: the rider in the midday sun on the deck never passes the cap and never
+# gets sunstroke.
 func test_a_solo_crossing_at_11_never_sunstrikes() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
@@ -134,6 +146,7 @@ func test_a_solo_crossing_at_11_never_sunstrikes() -> void:
 	site.work(1.0)
 	var raft := session.get_node("Raft") as Raft
 	body.global_position = raft.global_position
+	body.meters.tuning = _capped(body.meters.tuning)
 	body.meters.heat = 40.0
 	raft.interactable.interacted.emit(body)
 	assert_true(session.has_left(CoopSession.HOST_ID), "the raft launched")

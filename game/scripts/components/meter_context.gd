@@ -22,7 +22,8 @@ var near_fire: bool = false
 ## Weather multiplier on heat gain: 2 in scorching calm.
 var heat_factor: float = 1.0
 ## A rider of a crossing (left the island by a route, the rule that also refuses item use at sea):
-## heat stops at the sea cap and a last stand has no base (island-pressure D6, D7).
+## a last stand has no base (island-pressure D7), and heat stops at the sea cap when its switch is on
+## (D6; off in the shipped tuning since the island-stop toldo replaced it).
 var at_sea: bool = false
 
 
