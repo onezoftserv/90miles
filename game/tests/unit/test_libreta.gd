@@ -197,7 +197,8 @@ func test_a_profile_from_a_newer_version_reads_as_empty() -> void:
 	config.set_value(Perfil.SECTION, "last_line_es", "del futuro")
 	config.save(perfil_path)
 	assert_false(Perfil.load_from(perfil_path).has_line())
-	assert_eq(Perfil.path_beside("user://test_tmp/9/x_settings.cfg"), "user://test_tmp/9/perfil.cfg")
+	var base: String = UserTmp.path("x_settings.cfg")
+	assert_eq(Perfil.path_beside(base), base.get_base_dir().path_join("perfil.cfg"))
 	assert_eq(Perfil.path_beside(GameSettings.DEFAULT_PATH), Perfil.DEFAULT_PATH)
 
 

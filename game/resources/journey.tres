@@ -1,6 +1,6 @@
 [gd_resource type="Resource" script_class="JourneyData" format=3]
 
-[ext_resource type="Script" path="res://scripts/data/journey_data.gd" id="1_journey"]
+[ext_resource type="Script" path="res://scripts/run/journey_data.gd" id="1_journey"]
 
 [resource]
 script = ExtResource("1_journey")
