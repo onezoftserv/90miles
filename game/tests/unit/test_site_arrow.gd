@@ -90,6 +90,9 @@ func test_a_solo_player_walks_off_west_of_the_site() -> void:
 func test_the_arrow_keeps_off_the_windows() -> void:
 	var shell := _shell()
 	var arrow := _arrow(shell)
+	# la-travesia (2026-12-10): the libreta's promise card opens the run at the frame's top edge; this
+	# test is about the windows that stay, so the card leaves first (the next test covers it).
+	LibretaKeeper.of(shell.session).card.clear()
 	for offset: Vector2 in [Vector2(FAR_PX, FAR_PX), Vector2(-FAR_PX, FAR_PX), Vector2(FAR_PX, -FAR_PX), Vector2(-FAR_PX, -FAR_PX), Vector2(0, FAR_PX), Vector2(0, -FAR_PX), Vector2(FAR_PX, 0), Vector2(-FAR_PX, 0)]:
 		await _stand(shell, offset)
 		assert_true(arrow.shown(), "shown for %s" % offset)
@@ -97,6 +100,30 @@ func test_the_arrow_keeps_off_the_windows() -> void:
 		assert_true(FRAME.encloses(rect), "inside the frame for %s" % offset)
 		for window: Rect2 in shell.hud.panel_rects():
 			assert_false(rect.intersects(window), "off the window %s for %s" % [window, offset])
+
+
+func test_the_arrow_stays_away_under_the_libreta_card() -> void:
+	var shell := _shell()
+	var arrow := _arrow(shell)
+	var card := LibretaKeeper.of(shell.session).card
+	card.clear()
+	card.show_page("La libreta", "Una línea larga pa' leer con calma, de las que llenan la hoja entera y siguen bajando renglón tras renglón hasta que la tarjeta llega a la franja de la flecha.", 30.0)
+	await wait_process_frames(2)
+	assert_true(card.is_showing())
+	var hidden: int = 0
+	for offset: Vector2 in [Vector2(0, FAR_PX), Vector2(FAR_PX, FAR_PX), Vector2(-FAR_PX, FAR_PX), Vector2(0, -FAR_PX), Vector2(FAR_PX, 0)]:
+		await _stand(shell, offset)
+		var would: Rect2 = SiteArrow.place(shell.hud.world_to_hud(_site(shell).get_global_transform_with_canvas().origin))
+		if would.intersects(card.card_rect()):
+			hidden += 1
+			assert_false(arrow.shown(), "away under the card for %s" % offset)
+		else:
+			assert_true(arrow.shown(), "shown beside the card for %s" % offset)
+	assert_gt(hidden, 0, "at least one direction lands under the card")
+	await _stand(shell, Vector2(0, FAR_PX))
+	card.clear()
+	await wait_process_frames(2)
+	assert_true(arrow.shown(), "back once the card leaves")
 
 
 func test_hidden_at_sea() -> void:

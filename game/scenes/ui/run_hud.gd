@@ -234,6 +234,7 @@ func _ready() -> void:
 	prompt.sign_pressed.connect(sign_note.open)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
+	site_arrow.avoid = panel_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
