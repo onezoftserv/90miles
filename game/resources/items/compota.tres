@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/compota.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("1_effect")
+meter = 2
+amount = 22.0
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("1_effect")
+meter = 1
+amount = 10.0
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("1_effect")
+meter = 3
+amount = -15.0
+
+[sub_resource type="Resource" id="Use_eat"]
+script = ExtResource("3_use")
+time_s = 2.0
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_0"), SubResource("Effect_1"), SubResource("Effect_2")])
+
+[resource]
+script = ExtResource("2_item")
+description_es = "Fruta hervía y dejá refrescar en la lata. Quita el hambre, la sed y el sofocón del mediodía."
+description_en = "Fruit boiled and left to cool in the can. It takes the hunger, the thirst and the midday swelter."
+sprite = ExtResource("icon")
+category = 1
+tags = Array[int]([0])
+short_name_es = "compota"
+short_name_en = "compote"
+stack_size = 3
+weight = 0.4
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_eat")])
+spoil_s = 2400.0
+id = &"compota"
+name_es = "Compota"
+name_en = "Fruit compote"

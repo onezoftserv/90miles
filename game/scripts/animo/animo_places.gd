@@ -29,6 +29,7 @@ const NAME: StringName = &"AnimoPlaces"
 const PLACE_NAME: StringName = &"Place"
 const POINT_NAME: String = "Rite%d"
 const CROSS_NAME: String = "Cruz%d"
+const PROMISE_NAME: StringName = &"Promesa"
 const HOST_ID: int = CoopSession.HOST_ID
 ## Mixed into the layout's hash so the places do not follow another system's rolls.
 const SEED_SALT: int = 0x0a71a0
@@ -55,6 +56,9 @@ const SHORE_STEPS: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT,
 
 var auras: AnimoAuraTable = AnimoAuraTable.standard()
 var tuning: DueloTuning = DueloTuning.standard()
+## la-promesa: the promise's numbers, and its point beside the shrine (null on most islands).
+var promesa: PromesaTuning = PromesaTuning.standard()
+var promise_point: PromisePoint = null
 var lines: DeathLines = null
 ## The island's number in the run and the id its layout was built from.
 var index: int = 1
@@ -162,7 +166,40 @@ func stand(piece: SetPieceData, at: Vector2) -> AnimoPlace:
 	add_child(place)
 	if piece.memorial:
 		_add_point(at + MEMORIAL_POINT_OFFSET, place)
+	if promesa != null and not promesa.piece_id.is_empty() and piece.id == promesa.piece_id:
+		_add_promise_point(at + promesa.point_offset)
 	return place
+
+
+## la-promesa: whether `by` may make the promise here now: alive and on their feet, with none made
+## this run and a maximum Salud that can pay it. Read on every peer (the prompt); the host checks it
+## again when the hold completes.
+func can_promise(by: Node) -> bool:
+	var player := by as PlayerBody
+	if player == null or promesa == null or promise_point == null:
+		return false
+	return player.meters.can_promise(promesa.health_cost, promesa.floor_max)
+
+
+# Host: the hold at the promise's point completed. The meters pay and remember; the maximum and the
+# mark reach every peer with the player's synced state, so nothing is sent from here.
+func _on_promise(by: Node) -> void:
+	if not is_inside_tree() or not multiplayer.is_server() or not can_promise(by):
+		return
+	var player := by as PlayerBody
+	if player.meters.make_promise(promesa.health_cost, promesa.rise_health, promesa.floor_max):
+		promise_point.lit = true
+
+
+func _add_promise_point(at: Vector2) -> PromisePoint:
+	promise_point = PromisePoint.new()
+	promise_point.name = PROMISE_NAME
+	promise_point.position = at
+	promise_point.keeper = self
+	promise_point.hold_time_s = promesa.hold_s
+	promise_point.interacted.connect(_on_promise)
+	add_child(promise_point)
+	return promise_point
 
 
 ## Whether `by` may hold the rite at `point` now: alive, and either carrying a death from an

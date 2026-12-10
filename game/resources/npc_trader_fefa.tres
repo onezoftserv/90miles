@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="TraderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
+[ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Offer_salt"]
+script = ExtResource("2_offer")
+id = &"salt"
+item_id = &"salt"
+count = 2
+value = 3
+stock = 2
+
+[sub_resource type="Resource" id="Offer_can"]
+script = ExtResource("2_offer")
+id = &"can"
+item_id = &"canned_food"
+count = 1
+value = 4
+stock = 2
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+meter = 1
+amount = 40.0
+
+[sub_resource type="Resource" id="Offer_limonada"]
+script = ExtResource("2_offer")
+id = &"limonada"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+name_es = "Un vaso de limonada"
+name_en = "A glass of lemonade"
+value = 2
+stock = 4
+
+[resource]
+script = ExtResource("1_trader")
+offers = Array[ExtResource("2_offer")]([SubResource("Offer_salt"), SubResource("Offer_can"), SubResource("Offer_limonada")])
+wary_start = 0.4
+wary_markup = 0.5
+calm_per_value = 0.1
+favour_calms = 1.0
+reach_tiles = 3.0
+ask_gap_s = 0.25

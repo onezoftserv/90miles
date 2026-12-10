@@ -115,6 +115,9 @@ enum IdentifyGroup {
 @export var drops_in_weather_ids: Array[StringName] = []
 ## Sharks treat the carrier as BLEEDING.
 @export var blood_scent_when_carried: bool = false
+## lo-que-se-lleva-el-mar (crossing "What the sea takes"): true keeps the item in the hand of a rider
+## who falls into the sea on a crossing (the knife, on its lanyard). Keepsakes never drop, flag or not.
+@export var kept_overboard: bool = false
 
 @export_group("Weapon")
 ## Attack style; THROWN gets Yusnavy's THROWN_DAMAGE bonus.

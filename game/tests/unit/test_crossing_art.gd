@@ -430,6 +430,10 @@ func test_every_flotsam_item_keeps_9_rows_above_its_waterline() -> void:
 	for item: StringName in tuning.flotsam_items:
 		if item == CrossingTuning.PLANK_ID:
 			continue
+		# Re-pinned 2026-12-10 (botella-al-mar): the bottle is no item; it floats with the icon its
+		# tuning names, which keeps the same rule.
+		if item == BottleTuning.PIECE_ID:
+			item = BottleTuning.standard().icon_item
 		var data := GameState.content.get_entry(&"items", item) as ItemData
 		var image: Image = ArtChecks.read_png(data.sprite.resource_path)
 		var cut: Rect2i = CrossingArt.waterline_cut(image, ArtTuning.standard())

@@ -20,6 +20,11 @@ const HEADER_ALPHA: float = LibretaEnding.HEADER_ALPHA
 ## The session's island keeper and its libreta keeper, by name (IslandTravel's and LibretaKeeper's
 ## scripts are not named here: the run HUD loads this page, and they load the island's scenes).
 const KEEPER_PATH: NodePath = ^"Travel/Libreta"
+## apuntes: the notes keeper beside it, by name for the same reason.
+const APUNTES_PATH: NodePath = ^"Travel/Apuntes"
+const APUNTE_IN_USE: String = "✓ %s"
+const APUNTE_KEPT: String = "· %s"
+const APUNTE_WITH_PERK: String = "%s: %s"
 const SCROLL_STEP_PX: int = 20
 const SCROLL_UP: StringName = &"ui_up"
 const SCROLL_DOWN: StringName = &"ui_down"
@@ -53,6 +58,11 @@ var _pages: Array[Dictionary] = []
 var _stop_labels: Array[Label] = []
 var _act_labels: Array[Label] = []
 var _signature: Array = []
+## apuntes: this peer's notes (null: none), listed under the lines; a press puts one in use or
+## takes it out. Local, like the libreta.
+var apuntes: Apuntes = null
+var _apunte_buttons: Array[Button] = []
+var _notes_version: int = -1
 
 @onready var page: PanelContainer = %Page
 @onready var title_label: Label = %Title
@@ -93,6 +103,7 @@ func follow() -> void:
 	if hud != null and is_instance_valid(hud) and hud.has_method(&"journey_index") and hud.has_method(&"journey_progress"):
 		at_index = hud.call(&"journey_index")
 		at_progress = hud.call(&"journey_progress")
+	apuntes = apuntes_of(session)
 	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session))
 
 
@@ -101,7 +112,8 @@ func follow() -> void:
 func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_locale: String = "es") -> void:
 	var pages: Array[Dictionary] = pages_of(libreta, in_locale)
 	var mile_now: int = Journey.mile_between(island_index, sea_progress) if sea_progress >= 0.0 else Journey.mile_at(island_index)
-	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data()]
+	var notes_version: int = apuntes.version if apuntes != null else -1
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version]
 	if signature == _signature:
 		return
 	_signature = signature
@@ -112,8 +124,9 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	route_title.text = text.line(&"libreta_route", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
 	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
-	if pages != _pages:
+	if pages != _pages or notes_version != _notes_version:
 		_pages = pages
+		_notes_version = notes_version
 		_write_pages()
 	_build_labels()
 	_track.queue_redraw()
@@ -129,6 +142,32 @@ static func book_of(run_session: CoopSession) -> Libreta:
 	if kept == null and keeper.has_method(&"book") and run_session.body(run_session.multiplayer.get_unique_id()) != null:
 		kept = keeper.call(&"book") as Libreta
 	return kept
+
+
+## apuntes: this peer's notes in `run_session`, or null.
+static func apuntes_of(run_session: CoopSession) -> Apuntes:
+	var keeper: Node = run_session.get_node_or_null(APUNTES_PATH) if run_session != null and is_instance_valid(run_session) else null
+	return keeper.get(&"apuntes") as Apuntes if keeper != null else null
+
+
+## apuntes: the notes' buttons, oldest note first (none before the first note).
+func apunte_buttons() -> Array[Button]:
+	return _apunte_buttons
+
+
+## apuntes: puts the note on `creature_id` in use or takes it out, and redraws.
+func toggle_apunte(creature_id: StringName) -> void:
+	if apuntes == null or not apuntes.toggle(creature_id):
+		return
+	_signature = []
+	if session != null and is_instance_valid(session):
+		follow()
+	else:
+		_notes_version = apuntes.version
+		_write_pages()
+	for button: Button in _apunte_buttons:
+		if button.get_meta(&"apunte", &"") == creature_id:
+			button.grab_focus()
 
 
 ## The page's entries, oldest first, each {header, text}: the promise, then every line written.
@@ -255,6 +294,47 @@ func _write_pages() -> void:
 		box.add_child(head)
 		box.add_child(_label(entry["text"], true))
 		_lines.add_child(box)
+	_write_apuntes()
+
+
+# apuntes: under the lines, the notes written: a heading with how many are in use, then one button
+# per note (its creature, its perk if it has one, a tick while in use). Left and right walk the
+# buttons and "Volver"; up and down still scroll.
+func _write_apuntes() -> void:
+	_apunte_buttons.clear()
+	back_button.focus_neighbor_left = NodePath()
+	back_button.focus_neighbor_right = NodePath()
+	if apuntes == null or apuntes.written.is_empty():
+		return
+	var head := _label(text.line(&"apuntes_title", locale) % [apuntes.in_use.size(), apuntes.table.max_in_use], true)
+	head.modulate.a = HEADER_ALPHA
+	_lines.add_child(head)
+	for row: Dictionary in apuntes.listing(locale):
+		var perk: String = row["perk"] if not (row["perk"] as String).is_empty() else text.line(&"apunte_no_perk", locale)
+		var shown: String = APUNTE_WITH_PERK % [row["name"], perk]
+		var button := Button.new()
+		button.theme_type_variation = &"FlatButton"
+		button.flat = true
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		button.add_theme_color_override(&"font_color", INK)
+		button.add_theme_color_override(&"font_hover_color", PARTY)
+		button.add_theme_color_override(&"font_focus_color", PARTY)
+		button.add_theme_font_size_override(&"font_size", get_theme_font_size(&"font_size", TEXT_VARIATION))
+		button.text = (APUNTE_IN_USE if row["in_use"] else APUNTE_KEPT) % shown
+		button.set_meta(&"apunte", row["id"])
+		button.pressed.connect(toggle_apunte.bind(row["id"]))
+		_lines.add_child(button)
+		_apunte_buttons.append(button)
+	for i: int in _apunte_buttons.size():
+		var button: Button = _apunte_buttons[i]
+		var next: Control = _apunte_buttons[i + 1] if i + 1 < _apunte_buttons.size() else back_button
+		var before: Control = _apunte_buttons[i - 1] if i > 0 else back_button
+		button.focus_neighbor_right = button.get_path_to(next)
+		button.focus_neighbor_left = button.get_path_to(before)
+	back_button.focus_neighbor_left = back_button.get_path_to(_apunte_buttons[-1])
+	back_button.focus_neighbor_right = back_button.get_path_to(_apunte_buttons[0])
 
 
 func _label(shown: String, wrapped: bool = false) -> Label:

@@ -26,13 +26,19 @@ const SHADOW_FIELDS: Array[String] = [
 	"SurvivalMeters:downed_time_left_s",
 	"SurvivalMeters:hallucinating",
 	"SurvivalMeters:health",
+	# la-promesa (2026-12-10): the maximum Salud a promise lowers, so a client's bar shows the part given up.
+	"SurvivalMeters:health_max",
 	"SurvivalMeters:heat",
 	"SurvivalMeters:hunger",
 	"SurvivalMeters:last_stand",
 	"SurvivalMeters:morale",
+	# la-promesa (2026-12-10): whether a promise is owed or kept, for the candle on the Salud row.
+	"SurvivalMeters:promise",
 	"SurvivalMeters:status_flags",
 	"SurvivalMeters:sunstroke",
 	"SurvivalMeters:thirst",
+	# empapao (2026-12-10): how wet the player is, so a client's "Mojao" bar drains with the host's.
+	"SurvivalMeters:wetness",
 ]
 
 

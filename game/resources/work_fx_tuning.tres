@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="WorkFxTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/work_fx_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/art/work_fx_row.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Row_wood"]
+script = ExtResource("2_row")
+id = &"wood"
+prompt_ids = Array[StringName]([&"build", &"raft_job", &"raft_work", &"dismantle", &"ground_craft", &"knock_coco", &"force_lock", &"kick_nest"])
+colours = PackedColorArray(0.560784, 0.337255, 0.231373, 1, 0.85098, 0.627451, 0.4, 1, 0.4, 0.223529, 0.192157, 1)
+sound_id = &"work_wood"
+
+[sub_resource type="Resource" id="Row_sand"]
+script = ExtResource("2_row")
+id = &"sand"
+prompt_ids = Array[StringName]([&"dig_cache", &"dig_cache_tool", &"stamp_out"])
+colours = PackedColorArray(0.964706, 0.862745, 0.705882, 1, 0.894118, 0.705882, 0.533333, 1, 0.752941, 0.541176, 0.352941, 1)
+sound_id = &"work_sand"
+
+[sub_resource type="Resource" id="Row_leaf"]
+script = ExtResource("2_row")
+id = &"leaf"
+prompt_ids = Array[StringName]([&"pick_up", &"tool_harvest", &"climb_palm", &"net_untangle"])
+colours = PackedColorArray(0.415686, 0.745098, 0.188235, 1, 0.294118, 0.411765, 0.184314, 1, 0.6, 0.898039, 0.313725, 1)
+sound_id = &"work_leaf"
+
+[resource]
+script = ExtResource("1_tuning")
+rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_sand"), SubResource("Row_leaf")])
+first_tick_s = 0.12
+tick_every_s = 0.45
+site_linger_s = 0.3
+wobble_px = 1.0
+wobble_s = 0.14
+squash_px = 1.0
+chips_min = 2
+chips_max = 3
+chip_rise_px = 6.0
+chip_side_px_s = 34.0
+chip_up_min_px_s = 30.0
+chip_up_max_px_s = 60.0
+chip_gravity_px_s2 = 260.0
+chip_life_s = 0.36
+chips_cap = 48
+hear_tiles = 16.0
+far_db = -14.0
+pan_full_tiles = 10.0
+pan_max = 0.7

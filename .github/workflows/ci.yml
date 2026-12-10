@@ -25,7 +25,7 @@ jobs:
   godot:
     name: Godot headless checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -115,6 +115,6 @@ jobs:
           fi
 
       - name: Unit tests (GUT)
-        # The suite takes about 16 minutes on the runner (3,540 tests by 2026-12-10, the reef generator's
-        # and the run bot's among the slow ones); 1,500 s leaves room inside the job's 40-minute limit.
-        run: timeout 1500 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit
+        # The suite takes about 16 minutes on the runner at 4,100 tests and 26 on a slow machine at 4,390
+        # (2026-12-10); 2,700 s leaves room inside the job's 60-minute limit.
+        run: timeout 2700 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit

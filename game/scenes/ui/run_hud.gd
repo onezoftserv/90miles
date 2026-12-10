@@ -180,6 +180,11 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	solo = is_solo
 	spectate.bind(session, local_peer, solo)
 	teammates_panel.visible = not solo
+	# anima: a dead co-op player's three keys, their hint and the marks; solo has none.
+	if not solo and get_node_or_null(NodePath(AnimaControl.NODE_NAME)) == null:
+		var anima_keys := AnimaControl.new()
+		anima_keys.hud = self
+		add_child(anima_keys)
 	if not solo:
 		wheel = WHEEL_SCENE.instantiate() as QuickChatWheel
 		wheel.phrases = session.phrases
@@ -481,6 +486,8 @@ func _collect_panels(node: Node, into: Array[Rect2]) -> void:
 func refresh() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	clock.show_climate(session.climate, _text, locale, phase_label)
+	# mareas (ui-shell "Tide mark"): the tide beside the clock, on an island.
+	TideMark.refresh_on(self, session, clock.get_parent() as Control)
 	refresh_objective(locale)
 	refresh_journey(locale)
 	refresh_raft(locale)
@@ -734,6 +741,8 @@ func _bind_local(player: PlayerBody) -> void:
 	_local_body = player
 	spectate.set_own(player)
 	meters.bind(player.meters)
+	# la-promesa: the local player's own promise lines on the notice row.
+	PromiseMark.announce(player.meters, notice, session)
 	strip.bind(player, session)
 	prompt.bind(player, session)
 	craft_list.bind(player, session)

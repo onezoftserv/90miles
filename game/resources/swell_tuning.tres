@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SwellTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/swell_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+chance = 0.5
+stage_chance = 0.1
+max_per_crossing = 1
+lead_s = 6.0
+brace_min_s = 0.3
+shove_tiles = 2.5
+hit = 12.0
+board_hit = 8.0
+brace_priority = 4
+line_s = 3.0
+from_west = PackedStringArray("¡Golpe de mar! Izquierda. ¡Agárrate!", "Swell on the left! Hold on!")
+from_east = PackedStringArray("¡Golpe de mar! Derecha. ¡Agárrate!", "Swell on the right! Hold on!")
+held = PackedStringArray("Aguantaste el golpe.", "You held through it.")
+swept = PackedStringArray("¡Te barrió el golpe de mar!", "The swell swept you off!")

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="TrollTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/troll_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+bites = Vector2i(1, 2)
+bite_margin_s = 12.0
+bite_apart_s = 20.0
+cast_hold_s = 1.0
+priority = 0
+point_offset_tiles = Vector2(1, 0.9)
+bite_window_s = 6.0
+rest_s = 1.6
+run_s = 1.2
+reel_per_s = 0.3
+slip_per_s = 0.08
+run_tension_per_s = 0.9
+ease_per_s = 0.6
+fight_max_s = 25.0
+landed_item = &"fish_raw"
+landed_count = 2
+land_wear = 1
+snap_wear = 3
+blood_delay_s = 8.0
+blood_sharks = 1
+send_s = 0.2
+line_s = 3.0
+bite = PackedStringArray("¡Picó! ¡Al cordel, a popa!", "A bite! To the line, astern!")
+landed = PackedStringArray("¡Pa' dentro! Sangra: ojo con la aleta.", "Aboard! It bleeds: watch for a fin.")
+snapped = PackedStringArray("¡Se partió el nylon! Afloja si tira.", "The line parted! Ease when it runs.")
+got_away = PackedStringArray("Se soltó. Ese no era pa' ti.", "It got off. Not yours, that one.")

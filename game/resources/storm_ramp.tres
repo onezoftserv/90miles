@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="StormRampTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/storm_ramp_tuning.gd" id="1_ramp"]
+
+[resource]
+script = ExtResource("1_ramp")
+weather_id = &"squall"
+forecast_strength = 0.15
+warning_from = 0.3
+warning_to = 0.9
+warning_steps = 4
+passing_from = 0.6
+passing_steps = 3
+passing_s = 18.0
+veil_color = Color(0.24705882, 0.24705882, 0.45490196, 1)
+veil_alpha = 0.3
+rain_from = 0.6
+rain_alpha = 0.7
+rain_fall_px_s = 80.0
+streaks_max = 14
+streak_px = 10.0
+streak_px_s = 220.0
+streak_s = 0.5
+streak_color = Color(0.79607844, 0.85882354, 0.9882353, 0.55)
+shelter_factor = 0.35
+shelter_ease_s = 0.5

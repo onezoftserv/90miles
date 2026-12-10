@@ -94,6 +94,9 @@ func test_the_standard_tuning_holds_every_new_number() -> void:
 	assert_eq([tuning.rock_weight[coast], tuning.debris_weight[coast], tuning.flotsam_weight[coast]], [0.12, 0.2, 0.68])
 	assert_eq(tuning.flotsam_items.size(), tuning.flotsam_weights.size(), "one weight per piece")
 	assert_true(tuning.flotsam_items.has(CrossingTuning.PLANK_ID))
+	# Re-pinned 2026-12-10 (botella-al-mar): the bottle, like the plank, is a piece that is no item
+	# (it is read, not carried); it keeps weight 0 so the paced roll never draws it.
 	for id: StringName in tuning.flotsam_items:
-		if id != CrossingTuning.PLANK_ID:
+		if id != CrossingTuning.PLANK_ID and id != BottleTuning.PIECE_ID:
 			assert_not_null(GameState.content.get_entry(&"items", id), "flotsam %s is an item" % id)
+	assert_eq(tuning.flotsam_weights[tuning.flotsam_items.find(BottleTuning.PIECE_ID)], 0.0, "the bottle is never a paced piece")

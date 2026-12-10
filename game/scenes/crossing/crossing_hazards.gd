@@ -226,6 +226,8 @@ func _cut(id: StringName, texture: Texture2D) -> Rect2i:
 
 func _texture(id: StringName) -> Texture2D:
 	if not _items.has(id):
-		var item := GameState.content.get_entry(&"items", id) as ItemData
+		# botella-al-mar: the bottle is no item; it floats with the icon its tuning names.
+		var item_id: StringName = BottleTuning.standard().icon_item if id == BottleTuning.PIECE_ID else id
+		var item := GameState.content.get_entry(&"items", item_id) as ItemData
 		_items[id] = item.sprite if item != null else null
 	return _items[id]

@@ -25,6 +25,8 @@ enum Status {
 	STUNG,
 	SUNBURN,
 	HALLUCINATING,
+	## empapao: soaked by a swim or a squall ("Mojao").
+	SOAKED,
 }
 
 enum DayPhase {

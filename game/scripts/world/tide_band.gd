@@ -1,0 +1,148 @@
+class_name TideBand
+extends RefCounted
+## Where the tide shows on an island (mareas "The tide band" and "The low-tide chamber"), worked out
+## from the built layout alone, after generation, so every peer finds the same cells with nothing
+## sent and the island generator untouched. Pure.
+
+## Mixed into the island's seed so the chamber does not follow another system's rolls.
+const SEED_SALT: int = 0x7a1de5
+const NO_CELL: Vector2i = Vector2i(-1, -1)
+const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
+
+
+## The seed of an island's chamber: its rows and its place in the journey, which every peer has.
+static func layout_seed(layout: IslandLayoutData, journey_index: int) -> int:
+	if layout == null:
+		return SEED_SALT
+	return hash("\n".join(layout.rows)) ^ (journey_index * 7919) ^ SEED_SALT
+
+
+## The band: every shallows cell within `tiles` steps of a beach cell, in reading order. A cell
+## something stands on (a pick-up, a drinking spot, a tide pool) keeps its water.
+static func cells(built: IslandLayout, tiles: int) -> Array[Vector2i]:
+	var band: Array[Vector2i] = []
+	if built == null or tiles <= 0:
+		return band
+	var kept: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in _standing(built):
+		kept[cell] = true
+	var depth: Dictionary[Vector2i, int] = {}
+	var queue: Array[Vector2i] = []
+	for cell: Vector2i in built.terrain.cells:
+		if built.terrain.cells[cell] == DataEnums.Terrain.BEACH:
+			depth[cell] = 0
+			queue.append(cell)
+	var head: int = 0
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
+		if depth[cell] >= tiles:
+			continue
+		for step: Vector2i in STEPS:
+			var next: Vector2i = cell + step
+			if depth.has(next) or built.terrain.cells.get(next, DataEnums.Terrain.DEEP) != DataEnums.Terrain.SHALLOWS or kept.has(next):
+				continue
+			depth[next] = depth[cell] + 1
+			queue.append(next)
+			band.append(next)
+	band.sort_custom(_reading_order)
+	return band
+
+
+## The cave of a layout: its shaded cells that lie on rock (the reef's limestone cave). Empty on an
+## island with no cave (the sandbar's shade is a hut on sand).
+static func cave_cells(built: IslandLayout) -> Array[Vector2i]:
+	var cave: Array[Vector2i] = []
+	if built == null:
+		return cave
+	for cell: Vector2i in built.hut_cells:
+		if built.terrain.cells.get(cell, DataEnums.Terrain.DEEP) == DataEnums.Terrain.ROCK:
+			cave.append(cell)
+	cave.sort_custom(_reading_order)
+	return cave
+
+
+## The cave's inner chamber for `chamber_seed`: up to `chamber_cells` joined rock cells between the
+## tuning's distances from the cave's shade, reachable on foot from the first landing cell and clear
+## of everything that stands on the island. Empty with no cave or no room. The first cell holds the
+## cache.
+static func chamber(built: IslandLayout, tuning: TideTuning, chamber_seed: int) -> Array[Vector2i]:
+	var picked: Array[Vector2i] = []
+	var cave: Array[Vector2i] = cave_cells(built)
+	if cave.is_empty() or tuning == null or tuning.chamber_cells <= 0 or built.landing_cells().is_empty():
+		return picked
+	var blocked: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in _standing(built):
+		for dy: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				blocked[cell + Vector2i(dx, dy)] = true
+	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(built.landing_cells()[0])
+	var free: Array[Vector2i] = []
+	for cell: Vector2i in walk:
+		if built.terrain.cells[cell] != DataEnums.Terrain.ROCK or blocked.has(cell) or built.terrain.is_shaded(cell):
+			continue
+		var near: int = _nearest(cell, cave)
+		if near >= tuning.chamber_min_tiles and near <= tuning.chamber_max_tiles:
+			free.append(cell)
+	if free.is_empty():
+		return picked
+	free.sort_custom(_reading_order)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = chamber_seed
+	picked.append(free[rng.randi_range(0, free.size() - 1)])
+	while picked.size() < tuning.chamber_cells:
+		var next: Array[Vector2i] = []
+		for cell: Vector2i in free:
+			if picked.has(cell):
+				continue
+			for step: Vector2i in STEPS:
+				if picked.has(cell + step):
+					next.append(cell)
+					break
+		if next.is_empty():
+			break
+		picked.append(next[rng.randi_range(0, next.size() - 1)])
+	return picked
+
+
+## Where the tide mark stands: the first walkable cell beside the chamber that is not part of it,
+## in reading order; NO_CELL with no chamber.
+static func mark_cell(built: IslandLayout, chamber_cells: Array[Vector2i]) -> Vector2i:
+	var beside: Array[Vector2i] = []
+	for cell: Vector2i in chamber_cells:
+		for step: Vector2i in STEPS:
+			var next: Vector2i = cell + step
+			if chamber_cells.has(next) or beside.has(next):
+				continue
+			var ground: DataEnums.Terrain = built.terrain.cells.get(next, DataEnums.Terrain.DEEP)
+			if ground == DataEnums.Terrain.ROCK or IslandLayout.LAND.has(ground):
+				beside.append(next)
+	if beside.is_empty():
+		return NO_CELL
+	beside.sort_custom(_reading_order)
+	return beside[0]
+
+
+# Everything that stands on the island (the same list the buried caches keep clear of).
+static func _standing(built: IslandLayout) -> Array[Vector2i]:
+	var taken: Array[Vector2i] = [built.solo_spawn, built.workbench, built.raft_site, built.chest]
+	taken.append_array(built.coop_spawns)
+	taken.append_array(built.palms)
+	taken.append_array(built.tide_pools)
+	taken.append_array(built.drink_spots)
+	for list: Array[Dictionary] in [built.pickups, built.signs, built.decor]:
+		for entry: Dictionary in list:
+			taken.append(entry["cell"])
+	return taken
+
+
+# Chebyshev distance in tiles from `cell` to the nearest of `others`.
+static func _nearest(cell: Vector2i, others: Array[Vector2i]) -> int:
+	var best: int = 1 << 20
+	for other: Vector2i in others:
+		best = mini(best, maxi(absi(cell.x - other.x), absi(cell.y - other.y)))
+	return best
+
+
+static func _reading_order(a: Vector2i, b: Vector2i) -> bool:
+	return a.y < b.y or (a.y == b.y and a.x < b.x)

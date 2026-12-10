@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="AnimaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/animo/anima_tuning.gd" id="1_anima"]
+
+[resource]
+script = ExtResource("1_anima")
+cooldown_s = PackedFloat32Array(6, 20, 30)
+min_gap_s = 2.0
+reach_tiles = 9.0
+warn_radius_tiles = 6.0
+nudge_reach_tiles = 1.5
+nudge_px = 12.0
+nudge_max_weight = 1.0
+nudge_max_count = 3
+mark_s = 2.5
+mark_alpha = 0.55
+gust_cue = &"anima_gust"
+hint_es = "Ánima:  %s Señalar  %s Avisar  %s Arrimar"
+hint_en = "Ánima:  %s Point  %s Warn  %s Nudge"

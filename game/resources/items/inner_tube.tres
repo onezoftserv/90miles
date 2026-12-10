@@ -6,11 +6,14 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_inner_tube")
+description_es = "Una cámara de camión, inflá a boca. Dos hacen falta pa' la balsa. La que sobre, tú decides: amarrá a la balsa de relleno o de defensa, o terciá en el cuerpo (en la mano) pa' flotar si te caes al agua: te cansas menos y subes más fácil, pero nadas más lento."
+description_en = "A truck inner tube, blown up by mouth. The raft takes two. A spare one is your call: lashed to the raft as padding or a fender, or slung on your body (in your hand) to float if you fall in: you tire less and climb back easier, but you swim slower."
 tags = Array[int]([4])
 short_name_es = "cámaras"
 short_name_en = "tubes"
 stack_size = 2
 weight = 2.0
+kept_overboard = true
 id = &"inner_tube"
 name_es = "Cámara"
 name_en = "Inner tube"

@@ -36,6 +36,9 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 	# salpreso: food that is pasado or podrido gives less, and podrido harms.
 	var action: ItemUseData = Spoilage.action_for(item.uses[use_index], Spoilage.state(item, slot))
 	var subject: PlayerBody = target if target != null else actor
+	# jaba-amarra: opening a sealed bundle brings out what fits; the bundle goes when it is empty.
+	if Jaba.opens(action):
+		return Jaba.open(actor.inventory, slot_index) > 0
 	_spend_consumed_tools(action, actor)
 	for effect: EffectData in action.effects:
 		EffectApplier.apply(effect, actor, subject)
@@ -65,6 +68,9 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 		return Reason.NOT_DOWNED_TARGET
 	if not ConditionCheck.all_hold(action.conditions, actor):
 		return Reason.CONDITION
+	# jaba-amarra: a bundle opens only while something inside has somewhere to go.
+	if Jaba.opens(action):
+		return Reason.OK if actor.inventory.bundle_room(slot_index) > 0 else Reason.NOTHING_TO_DO
 	# An item that leaves a remainder (a conch's horn) always gives something.
 	if item.remainder_item_id.is_empty() and UseOutcome.changes_nothing(action, actor, target):
 		return Reason.NOTHING_TO_DO

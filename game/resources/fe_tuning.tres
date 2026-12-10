@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="FeTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/fe_tuning.gd" id="1_fe"]
+
+[resource]
+script = ExtResource("1_fe")
+from_share = 0.55
+until_share = 0.85
+hope_at = 80.0
+false_lane_tiles = 5.0
+off_course_tiles = 2.0
+off_course_pace = 0.6
+notice_after_s = 6.0
+lights = 5
+light_gap_px = 6.0
+flicker_hz = 7.0
+flicker_lit_share = 0.6
+notice_es = "Esas luces no se acercan na'. Las de verdad no parpadean."
+notice_en = "Those lights are not getting any closer. The real ones do not flicker."

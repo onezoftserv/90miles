@@ -112,6 +112,10 @@ SPEC_IDS = {
     "footstep", "swim_stroke", "oar_stroke",
     # 2026-12-10, change danger-music: the danger stem and the patrol layer.
     "music_danger", "music_patrol",
+    # 2026-12-10, change work-wobble: a tick of work on wood, in sand and on leaf.
+    "work_wood", "work_sand", "work_leaf",
+    # 2026-12-10, changes radio-de-faena and el-monte-suena: the work radio and the three place beds.
+    "radio_faena", "surf", "monte", "laguna",
 }
 
 

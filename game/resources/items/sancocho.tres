@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/sancocho.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("1_effect")
+meter = 2
+amount = 38.0
+
+[sub_resource type="Resource" id="Use_eat"]
+script = ExtResource("3_use")
+time_s = 2.0
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_0")])
+
+[resource]
+script = ExtResource("2_item")
+description_es = "Lo que había, hervío en una lata. Sin sal y sin na', pero caliente y sin sorpresas: lo crudo ya no te cae mal."
+description_en = "Whatever there was, boiled in a can. No salt, no nothing, but hot and with no surprises: the raw stuff won't turn on you now."
+sprite = ExtResource("icon")
+category = 1
+tags = Array[int]([0, 14])
+short_name_es = "sancocho"
+short_name_en = "sancocho"
+stack_size = 3
+weight = 0.4
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_eat")])
+spoil_s = 1800.0
+id = &"sancocho"
+name_es = "Sancocho"
+name_en = "Sancocho"

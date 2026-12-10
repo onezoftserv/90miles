@@ -6,9 +6,15 @@ extends Node
 
 signal changed
 
+## jaba-amarra: a replicated bundle is read up to this many stacks, whatever a message says.
+const BUNDLE_NET_MAX: int = 8
+
 var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 var catalog: ContentCatalog = null
 var slots: Array[InventorySlot] = []
+## jaba-amarra: how fast what is tied up in a sealed bundle turns, against food carried loose
+## (1: the same; the session's bodies take JabaTuning's).
+var bundle_spoil_factor: float = 1.0
 
 # Items the catalog does not have (tests, later runtime items); consulted first.
 var _extra: Dictionary[StringName, ItemData] = {}
@@ -17,6 +23,7 @@ var _extra: Dictionary[StringName, ItemData] = {}
 func _init() -> void:
 	for i: int in tuning.slot_count:
 		slots.append(InventorySlot.new())
+	bundle_spoil_factor = JabaTuning.standard().spoil_factor
 
 
 ## Makes `item` known to this inventory without a file (tests).
@@ -81,6 +88,13 @@ func hand_unit(index: int, to: Inventory) -> bool:
 	if to == null or to == self or index < 0 or index >= slots.size() or slots[index].is_empty():
 		return false
 	var slot := slots[index]
+	# jaba-amarra: a sealed bundle changes hands whole, with what is inside.
+	if not slot.bundle.is_empty():
+		if not to.add_bundle(slot.item_id, slot.bundle):
+			return false
+		slot.clear()
+		changed.emit()
+		return true
 	if to.add(slot.item_id, 1, slot.uses_left, slot.spoil_left_s if spoils(slot.item_id) else -1.0) < 1:
 		return false
 	slot.count -= 1
@@ -103,16 +117,119 @@ func spoil(delta: float) -> void:
 		return
 	var turned: bool = false
 	for slot: InventorySlot in slots:
-		if slot.is_empty() or slot.spoil_left_s <= 0.0:
-			continue
-		var item := item_for(slot.item_id)
-		if item == null or item.spoil_s <= 0.0:
-			continue
-		var before: Spoilage.State = Spoilage.state(item, slot)
-		slot.spoil_left_s = maxf(slot.spoil_left_s - delta, 0.0)
-		turned = turned or Spoilage.state(item, slot) != before
+		# jaba-amarra: what is tied up in a bundle keeps turning, at the bundle's own pace.
+		for inner: InventorySlot in slot.bundle:
+			turned = _spoil_stack(inner, delta * bundle_spoil_factor) or turned
+		turned = _spoil_stack(slot, delta) or turned
 	if turned:
 		changed.emit()
+
+
+# `delta` seconds pass for one stack. Returns whether it changed state.
+func _spoil_stack(slot: InventorySlot, delta: float) -> bool:
+	if slot.is_empty() or slot.spoil_left_s <= 0.0 or delta <= 0.0:
+		return false
+	var item := item_for(slot.item_id)
+	if item == null or item.spoil_s <= 0.0:
+		return false
+	var before: Spoilage.State = Spoilage.state(item, slot)
+	slot.spoil_left_s = maxf(slot.spoil_left_s - delta, 0.0)
+	return Spoilage.state(item, slot) != before
+
+
+## jaba-amarra (crafting-inventory "Sealed bundle"), host: puts a sealed bundle `id` holding
+## `contents` in an empty slot. All or nothing: false, changing nothing, with no empty slot, with
+## nothing to hold, or when the bundle and its contents would pass the weight limit.
+func add_bundle(id: StringName, contents: Array[InventorySlot]) -> bool:
+	var item := item_for(id)
+	if item == null or contents.is_empty():
+		return false
+	var heft: float = item.weight + _stacks_weight(contents)
+	if weight() + heft > tuning.weight_limit + 0.0001:
+		return false
+	for slot: InventorySlot in slots:
+		if slot.is_empty():
+			slot.item_id = id
+			slot.count = 1
+			slot.uses_left = item.durability
+			slot.bundle = contents.duplicate()
+			changed.emit()
+			return true
+	return false
+
+
+## jaba-amarra, host: opens the bundle in slot `index`: every stack inside that fits goes into the
+## inventory as it was (count, uses left, freshness); what does not fit stays tied up. When nothing
+## is left inside, the bundle is gone and one `leaves_id` (its cloth) takes its place when given.
+## Returns how many units came out.
+func open_bundle(index: int, leaves_id: StringName = &"") -> int:
+	if index < 0 or index >= slots.size() or slots[index].bundle.is_empty():
+		return 0
+	var slot := slots[index]
+	var inside: Array[InventorySlot] = slot.bundle
+	# Out of the bundle while they are put in, so their weight is not counted twice.
+	slot.bundle = []
+	var kept: Array[InventorySlot] = []
+	var out: int = 0
+	for inner: InventorySlot in inside:
+		var moved: int = _add_stack(inner)
+		out += moved
+		inner.count -= moved
+		if inner.count > 0:
+			kept.append(inner)
+	slot.bundle = kept
+	if kept.is_empty():
+		slot.clear()
+		if not leaves_id.is_empty():
+			add(leaves_id, 1)
+	changed.emit()
+	return out
+
+
+## jaba-amarra: how many units of the bundle in slot `index` would come out now (`open_bundle`
+## on a copy of the slots, changing nothing).
+func bundle_room(index: int) -> int:
+	if index < 0 or index >= slots.size() or slots[index].bundle.is_empty():
+		return 0
+	var scratch := Inventory.new()
+	scratch.catalog = catalog
+	scratch._extra = _extra
+	scratch.tuning = tuning
+	for i: int in slots.size():
+		scratch.slots[i] = slots[i].copy()
+		for inner: InventorySlot in slots[i].bundle:
+			scratch.slots[i].bundle.append(inner.copy())
+	var out: int = scratch.open_bundle(index)
+	scratch.free()
+	return out
+
+
+# Adds the units of `stack` one by one, as they are. Returns how many fit.
+func _add_stack(stack: InventorySlot) -> int:
+	var item := item_for(stack.item_id)
+	if item == null:
+		return 0
+	return add(stack.item_id, stack.count, stack.uses_left, stack.spoil_left_s if item.spoil_s > 0.0 else -1.0)
+
+
+func _stacks_weight(stacks: Array[InventorySlot]) -> float:
+	var total: float = 0.0
+	for stack: InventorySlot in stacks:
+		var item := item_for(stack.item_id)
+		if item != null:
+			total += item.weight * stack.count
+	return total
+
+
+## jaba-amarra, host: takes the whole stack out of slot `index` (into an open bundle on the ground).
+## Null, changing nothing, for an empty slot or one that holds a sealed bundle.
+func take_stack(index: int) -> InventorySlot:
+	if index < 0 or index >= slots.size() or slots[index].is_empty() or not slots[index].bundle.is_empty():
+		return null
+	var stack: InventorySlot = slots[index].copy()
+	slots[index].clear()
+	changed.emit()
+	return stack
 
 
 ## salpreso: removes up to `count` units from slot `index` alone (the stack in hand, hung on the
@@ -184,6 +301,21 @@ func take_capability(capability: DataEnums.Capability, keep_tag: DataEnums.ItemT
 	for slot: InventorySlot in slots:
 		if slot.is_empty() or _has_tag(slot.item_id, keep_tag):
 			continue
+		# jaba-amarra: whoever takes these opens the bundle too; an emptied bundle goes with them.
+		if not slot.bundle.is_empty():
+			var kept: Array[InventorySlot] = []
+			for inner: InventorySlot in slot.bundle:
+				var inner_item := item_for(inner.item_id)
+				if inner_item != null and inner_item.capabilities.has(capability) and not _has_tag(inner.item_id, keep_tag):
+					for i: int in inner.count:
+						taken.append(inner.item_id)
+				else:
+					kept.append(inner)
+			if kept.size() != slot.bundle.size():
+				slot.bundle = kept
+				if kept.is_empty():
+					slot.clear()
+			continue
 		var item := item_for(slot.item_id)
 		if item == null or not item.capabilities.has(capability):
 			continue
@@ -235,6 +367,9 @@ func weight() -> float:
 		var item := item_for(slot.item_id)
 		if item != null:
 			total += item.weight * slot.count
+		# jaba-amarra: a bundle weighs what is tied up in it too.
+		if not slot.bundle.is_empty():
+			total += _stacks_weight(slot.bundle)
 	return total
 
 
@@ -244,12 +379,24 @@ func weight() -> float:
 func to_net() -> Array:
 	var out: Array = []
 	for slot: InventorySlot in slots:
-		var entry: Array = [String(slot.item_id), slot.count, slot.uses_left]
-		var item: ItemData = item_for(slot.item_id) if not slot.is_empty() else null
-		if item != null and item.spoil_s > 0.0:
-			entry.append(clampi(ceili(100.0 * slot.spoil_left_s / item.spoil_s - 0.0001), 0, 100))
+		var entry: Array = _net_entry(slot)
+		# jaba-amarra: a sealed bundle carries a fourth entry, the list of the stacks inside it in
+		# this same form (never a bundle inside a bundle).
+		if not slot.bundle.is_empty():
+			var inside: Array = []
+			for inner: InventorySlot in slot.bundle:
+				inside.append(_net_entry(inner))
+			entry.append(inside)
 		out.append(entry)
 	return out
+
+
+func _net_entry(slot: InventorySlot) -> Array:
+	var entry: Array = [String(slot.item_id), slot.count, slot.uses_left]
+	var item: ItemData = item_for(slot.item_id) if not slot.is_empty() else null
+	if item != null and item.spoil_s > 0.0:
+		entry.append(clampi(ceili(100.0 * slot.spoil_left_s / item.spoil_s - 0.0001), 0, 100))
+	return entry
 
 
 ## Replaces the slots with a host state. Malformed entries leave their slot empty.
@@ -257,26 +404,41 @@ func from_net(state: Array) -> void:
 	for i: int in slots.size():
 		var slot := slots[i]
 		slot.clear()
-		if i >= state.size() or not state[i] is Array or (state[i] as Array).size() < 3 or (state[i] as Array).size() > 4:
+		if i >= state.size() or not _read_entry(state[i], slot):
 			continue
+		# jaba-amarra: the stacks tied up inside, at most BUNDLE_NET_MAX of them; a malformed one
+		# is left out.
 		var entry: Array = state[i]
-		if typeof(entry[0]) != TYPE_STRING or typeof(entry[1]) != TYPE_INT or typeof(entry[2]) != TYPE_INT:
-			continue
-		slot.item_id = StringName(entry[0])
-		slot.count = maxi(entry[1], 0)
-		slot.uses_left = maxi(entry[2], 0)
-		if slot.count == 0:
-			slot.clear()
-			continue
-		# salpreso: the freshness in percent, when the host sent one; a stack that spoils and came
-		# with none is fresh.
-		var item := item_for(slot.item_id)
-		if item != null and item.spoil_s > 0.0:
-			var percent: int = 100
-			if entry.size() == 4 and typeof(entry[3]) == TYPE_INT:
-				percent = clampi(entry[3], 0, 100)
-			slot.spoil_left_s = item.spoil_s * percent / 100.0
+		if entry.size() == 4 and entry[3] is Array:
+			for raw: Variant in (entry[3] as Array).slice(0, BUNDLE_NET_MAX):
+				var inner := InventorySlot.new()
+				if _read_entry(raw, inner):
+					slot.bundle.append(inner)
 	changed.emit()
+
+
+# Fills `slot` from one replicated entry. False, leaving it empty, when the entry is malformed.
+func _read_entry(raw: Variant, slot: InventorySlot) -> bool:
+	if not raw is Array or (raw as Array).size() < 3 or (raw as Array).size() > 4:
+		return false
+	var entry: Array = raw
+	if typeof(entry[0]) != TYPE_STRING or typeof(entry[1]) != TYPE_INT or typeof(entry[2]) != TYPE_INT:
+		return false
+	slot.item_id = StringName(entry[0])
+	slot.count = maxi(entry[1], 0)
+	slot.uses_left = maxi(entry[2], 0)
+	if slot.count == 0:
+		slot.clear()
+		return false
+	# salpreso: the freshness in percent, when the host sent one; a stack that spoils and came
+	# with none is fresh.
+	var item := item_for(slot.item_id)
+	if item != null and item.spoil_s > 0.0:
+		var percent: int = 100
+		if entry.size() == 4 and typeof(entry[3]) == TYPE_INT:
+			percent = clampi(entry[3], 0, 100)
+		slot.spoil_left_s = item.spoil_s * percent / 100.0
+	return true
 
 
 # A slot that takes one more `id`: a partly filled stack first, else an empty one.

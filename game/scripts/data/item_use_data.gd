@@ -21,6 +21,8 @@ enum UseAction {
 	ACTIVATE,
 	## desbaratar: a carried kit is taken apart into what it was made of (the packed rain catcher).
 	TAKE_APART,
+	## jaba-amarra: a sealed bundle is opened and what was tied up in it comes out.
+	OPEN,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.

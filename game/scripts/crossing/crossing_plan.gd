@@ -7,8 +7,16 @@ extends RefCounted
 ## design.md D8): beats spread through the crossing so a rider always has something to decide, a
 ## squall's blow kept clear, and the reef line last.
 
+## Mixed into the roll's state for the beats added after the paced ones (golpe-de-mar,
+## botella-al-mar), so they take no draw from the crossing's own generator.
+const EXTRA_SALT: int = 0x60173
+
 var length_s: float = 0.0
 var events: Array[RefCounted] = []
+## pesca-de-arrastre (crossing "Blood in the water"): how many beats at the end of `events` the host
+## added while the crossing ran. They keep their place after the sorted ones on every peer, so the
+## indexes the wire names (fins, shooed passes, taken flotsam) never move.
+var appended: int = 0
 
 
 static func create(length: float, list: Array[RefCounted] = []) -> CrossingPlan:
@@ -39,7 +47,62 @@ static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, 
 	var has_shark: bool = rng.randf() < shark_chance
 	plan._pace(route, band, rng, tuning, maxi(riders, 1), has_shark, stage)
 	plan._sort()
+	plan._roll_extras(route, rng, tuning, stage)
+	plan._sort()
 	return plan
+
+
+## Host: adds `beat` after every other beat, whatever its time, and returns its index (a shark the
+## blood of a landed fish drew). The sorted beats before it keep their indexes.
+func append_late(beat: CrossingBeat) -> int:
+	events.append(beat)
+	appended += 1
+	return events.size() - 1
+
+
+## The beats added late, in the order they were added, as plain values (the play state's "late").
+func late_array() -> Array:
+	var list: Array = []
+	for index: int in range(events.size() - appended, events.size()):
+		list.append((events[index] as CrossingBeat).to_array())
+	return list
+
+
+## Clients: the host's late beats. The ones this plan does not have yet are added; a malformed
+## list, or one that is not shark passes, changes nothing. True when a beat was added.
+func read_late(data: Variant, max_late: int) -> bool:
+	if not data is Array or (data as Array).size() > max_late or (data as Array).size() <= appended:
+		return false
+	var list: Array = data
+	var fresh: Array[CrossingBeat] = []
+	for index: int in range(appended, list.size()):
+		var beat := CrossingBeat.from_array(list[index], 0)
+		if beat == null or beat.kind != CrossingBeat.Kind.SHARK_PASS or beat.time_s < 0.0 or beat.time_s > length_s:
+			return false
+		fresh.append(beat)
+	for beat: CrossingBeat in fresh:
+		append_late(beat)
+	return true
+
+
+## The first flotsam beat whose piece is `piece` (an index of the crossing tuning's table), or −1.
+func find_piece(piece: int) -> int:
+	for index: int in events.size():
+		var beat := events[index] as CrossingBeat
+		if beat.kind == CrossingBeat.Kind.FLOTSAM and beat.extra == piece:
+			return index
+	return -1
+
+
+## Host, before the plan is sent: the plan without its flotsam beats of `piece` (a bottle on a run
+## that already found one).
+func without_piece(piece: int) -> CrossingPlan:
+	var kept: Array[RefCounted] = []
+	for item: RefCounted in events:
+		var beat := item as CrossingBeat
+		if beat.kind != CrossingBeat.Kind.FLOTSAM or beat.extra != piece:
+			kept.append(beat)
+	return CrossingPlan.create(length_s, kept)
 
 
 ## The time of the plan's squall hit, or −1 with none.
@@ -71,21 +134,29 @@ func beat_at(index: int) -> CrossingBeat:
 	return events[index] as CrossingBeat if index >= 0 and index < events.size() else null
 
 
+## [length, beats], or [length, beats, appended] once the host has added late beats.
 func to_array() -> Array:
 	var list: Array = []
 	for item: RefCounted in events:
 		list.append((item as CrossingBeat).to_array())
+	if appended > 0:
+		return [length_s, list, appended]
 	return [length_s, list]
 
 
 ## Null for malformed data (a client never trusts what arrives). Flotsam indexes are checked
 ## against `pieces` (the crossing tuning's table by default).
 static func from_array(data: Variant, pieces: int = -1) -> CrossingPlan:
-	if not data is Array or (data as Array).size() != 2:
+	if not data is Array or ((data as Array).size() != 2 and (data as Array).size() != 3):
 		return null
 	var pair: Array = data
 	if not (pair[0] is float or pair[0] is int) or not pair[1] is Array or not is_finite(float(pair[0])):
 		return null
+	var late: int = 0
+	if pair.size() == 3:
+		if not pair[2] is int or pair[2] < 0 or pair[2] > (pair[1] as Array).size():
+			return null
+		late = pair[2]
 	if pieces < 0:
 		pieces = CrossingTuning.standard().flotsam_items.size()
 	var plan := CrossingPlan.new()
@@ -95,6 +166,7 @@ static func from_array(data: Variant, pieces: int = -1) -> CrossingPlan:
 		if event == null:
 			return null
 		plan.events.append(event)
+	plan.appended = late
 	plan._sort()
 	return plan
 
@@ -267,8 +339,71 @@ static func _rolled_piece(rng: RandomNumberGenerator, tuning: CrossingTuning) ->
 
 # By time, then kind, lane and extra, so beats at the same time (the reef line's two rocks) keep
 # one order on every peer and their indexes match.
+# Beats the host added late keep their place at the end, in the order they were added.
 func _sort() -> void:
-	events.sort_custom(func(a: RefCounted, b: RefCounted) -> bool: return CrossingPlan._before(a as CrossingBeat, b as CrossingBeat))
+	var by_time := func(a: RefCounted, b: RefCounted) -> bool: return CrossingPlan._before(a as CrossingBeat, b as CrossingBeat)
+	if appended <= 0:
+		events.sort_custom(by_time)
+		return
+	var head: Array[RefCounted] = events.slice(0, events.size() - appended)
+	var tail: Array[RefCounted] = events.slice(events.size() - appended)
+	head.sort_custom(by_time)
+	head.append_array(tail)
+	events = head
+
+
+# golpe-de-mar and botella-al-mar: the beats added once the paced ones stand. A vessel's crossing
+# may meet swells (the swell tuning's chance, more with the ramp) and, rarely, a bottle. Each takes
+# the middle of a gap between two beats that leaves the pacing's minimum on both sides, outside the
+# calm start, a squall's blow and the reef line, so the pacing's limits still hold. Rolled with a
+# generator of its own, seeded from the crossing's state: the crossing's generator takes no draw.
+func _roll_extras(route: RouteData, rng: RandomNumberGenerator, tuning: CrossingTuning, stage: int) -> void:
+	if route == null or route.riders_swim or route.vessel_integrity <= 0:
+		return
+	var swell := SwellTuning.standard()
+	var bottle := BottleTuning.standard()
+	var extra := RandomNumberGenerator.new()
+	extra.seed = hash([rng.state, length_s, events.size()]) ^ EXTRA_SALT
+	var slots: Array[float] = _open_slots(tuning, swell.lead_s)
+	var steps: int = maxi(stage, 0)
+	for count: int in swell.max_per_crossing:
+		if slots.is_empty():
+			break
+		if extra.randf() >= clampf(swell.chance + swell.stage_chance * steps, 0.0, 1.0):
+			continue
+		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
+		_add(at, CrossingBeat.Kind.SWELL, 0, extra.randi_range(0, 1))
+	var piece: int = tuning.flotsam_items.find(BottleTuning.PIECE_ID)
+	if piece >= 0 and not slots.is_empty() and extra.randf() < clampf(bottle.chance + bottle.stage_chance * steps, 0.0, 1.0):
+		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
+		var sign_value: int = 1 if extra.randf() < 0.5 else -1
+		_add(at, CrossingBeat.Kind.FLOTSAM, sign_value * extra.randi_range(tuning.flotsam_lanes.x, tuning.flotsam_lanes.y), piece)
+
+
+# The middles of the gaps a beat may still take: between two neighbours at least twice the minimum
+# gap apart, after the calm start and `lead_s`, and not from a squall's warning-side margin to the
+# end of its blow.
+func _open_slots(tuning: CrossingTuning, lead_s: float) -> Array[float]:
+	var marks: Array[float] = []
+	for item: RefCounted in events:
+		var beat := item as CrossingBeat
+		if beat.kind != CrossingBeat.Kind.SQUALL_WARN and not marks.has(beat.time_s):
+			marks.append(beat.time_s)
+	marks.sort()
+	var hit: float = squall_hit_s()
+	var slots: Array[float] = []
+	for index: int in range(1, marks.size()):
+		var before: float = marks[index - 1]
+		var after: float = marks[index]
+		if after - before < tuning.min_gap_s * 2.0:
+			continue
+		var at: float = (before + after) * 0.5
+		if at < tuning.calm_start_s + lead_s or at > length_s - tuning.reef_before_end_s:
+			continue
+		if hit >= 0.0 and at > hit - tuning.min_gap_s and at < hit + tuning.squall_blow_s + tuning.min_gap_s:
+			continue
+		slots.append(at)
+	return slots
 
 
 static func _before(a: CrossingBeat, b: CrossingBeat) -> bool:

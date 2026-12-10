@@ -76,8 +76,8 @@ flotsam_weight = Dictionary[int, float]({
 })
 hazard_lane_max = 4
 flotsam_lanes = Vector2i(2, 5)
-flotsam_items = Array[StringName]([&"coco", &"driftwood", &"rope", &"plastic_jug", &"cloth", &"inner_tube", &"plank"])
-flotsam_weights = Array[float]([1.0, 3.0, 2.0, 1.0, 1.0, 0.5, 0.5])
+flotsam_items = Array[StringName]([&"coco", &"driftwood", &"rope", &"plastic_jug", &"cloth", &"inner_tube", &"plank", &"botella"])
+flotsam_weights = Array[float]([1.0, 3.0, 2.0, 1.0, 1.0, 0.5, 0.5, 0.0])
 stage_length_s = 8.0
 max_length_s = 120.0
 stage_rock_weight = 0.03

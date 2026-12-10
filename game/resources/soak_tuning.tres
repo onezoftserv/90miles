@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SoakTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/components/soak_tuning.gd" id="1_soak"]
+
+[resource]
+script = ExtResource("1_soak")
+wet_max = 100.0
+swim_per_s = 50.0
+rain_per_s = 10.0
+dry_per_s = 1.0
+dry_noon_sun_factor = 2.5
+dry_sun_factor = 1.5
+dry_night_factor = 0.5
+dry_fire_per_s = 4.0
+fire_dry_tiles = 3.0
+heat_rise_factor = 0.6
+wet_hands_factor = 1.5
+slow_recipe_ids = Array[StringName]([&"fire", &"small_fire"])
+drip_count = 2
+drip_fall_px = 6.0
+drip_s = 0.9
+drip_color = Color(0.37254903, 0.8039216, 0.89411765, 1)

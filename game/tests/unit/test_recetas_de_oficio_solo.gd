@@ -243,7 +243,9 @@ func test_the_oficio_window_lists_the_six_and_keeps_the_pick() -> void:
 	var names := PackedStringArray()
 	for button: Button in screen.buttons():
 		names.append(button.text)
-	assert_eq(names, PackedStringArray(["Ex-militar", "Maestro", "Mecánico", "Médico", "Músico", "Pescador  ✓"]), "by Spanish name, the kept one marked")
+	# Re-pinned 2026-12-10 (el-recomendado): the hard background a landed run opens is listed last,
+	# closed on an install that has not landed yet.
+	assert_eq(names, PackedStringArray(["Ex-militar", "Maestro", "Mecánico", "Médico", "Músico", "Pescador  ✓", "El Recomendado  (cerrado)"]), "by Spanish name, the kept one marked")
 	assert_true(screen.buttons()[5].has_focus(), "the kept one has the focus")
 	assert_eq(screen.knows.text, "Sabe hacer: Salar la pesca")
 	assert_string_contains(screen.mania.text, "Manía: En tierra se desespera")

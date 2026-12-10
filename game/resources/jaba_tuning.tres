@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="JabaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/jaba_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+bundle_item_id = &"jaba_amarrada"
+open_recipe_id = &"jaba_abierta"
+max_stacks = 4
+tie_hold_s = 2.0
+leaves_item_id = &"cloth"
+refused_tags = Array[int]([7, 15])
+spoil_factor = 1.0

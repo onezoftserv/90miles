@@ -368,6 +368,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 	var locale := _locale()
 	if reason == ItemUser.Reason.NOTHING_TO_DO:
 		var item := ItemUser.item_at(body, slot)
+		# jaba-amarra: a bundle that cannot be opened has nowhere to put what is inside.
+		if Jaba.opens(item.uses[use_index]):
+			return text.refusal(&"jaba_no_room", locale)
 		var target_name: String = session.player_name(session.peer_of(target)) if target != null and session != null else ""
 		return wasted_line(item.uses[use_index], body, target, target_name, text, locale)
 	if reason == ItemUser.Reason.CONDITION:

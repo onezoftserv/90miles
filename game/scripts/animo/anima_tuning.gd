@@ -1,0 +1,56 @@
+class_name AnimaTuning
+extends Resource
+## anima: the limits and words of what a dead co-op player may still do, as data
+## (res://resources/anima_tuning.tres). The script has no numbers of its own.
+
+const PATH: String = "res://resources/anima_tuning.tres"
+
+@export_group("Limits")
+## Seconds before the same player may do each thing again: point, warn, nudge (Anima.Act order).
+@export var cooldown_s: PackedFloat32Array = PackedFloat32Array()
+## Seconds between any two things the same player does.
+@export var min_gap_s: float
+## The spot must be this close (tiles) to a living teammate in play.
+@export var reach_tiles: float
+
+@export_group("Warn")
+## A threat this close (tiles) to the spot answers a warning.
+@export var warn_radius_tiles: float
+
+@export_group("Nudge")
+## The loose item nearest the spot, this close (tiles), is the one moved.
+@export var nudge_reach_tiles: float
+## It moves this many pixels toward the nearest living teammate, and never onto water.
+@export var nudge_px: float
+## An item (ItemData.weight) heavier than this does not move.
+@export var nudge_max_weight: float
+## A stack of more than this many does not move.
+@export var nudge_max_count: int
+
+@export_group("View")
+## Seconds each mark stays on the living's screens, and its strongest alpha.
+@export var mark_s: float
+@export var mark_alpha: float
+## The sound cue (a sound bank id) of the cold gust; an id the bank lacks is silent.
+@export var gust_cue: StringName = &""
+## The line under the watching line for a dead player ("%s" three times: the point, warn and nudge
+## keys), Spanish first.
+@export var hint_es: String = ""
+@export var hint_en: String = ""
+
+static var _standard: AnimaTuning
+
+
+static func standard() -> AnimaTuning:
+	if _standard == null:
+		_standard = load(PATH) as AnimaTuning
+	return _standard
+
+
+## Seconds before `act` may be done again.
+func cooldown_for(act: int) -> float:
+	return cooldown_s[act] if act >= 0 and act < cooldown_s.size() else INF
+
+
+func hint(locale: String = "es") -> String:
+	return hint_en if locale.begins_with("en") and not hint_en.is_empty() else hint_es

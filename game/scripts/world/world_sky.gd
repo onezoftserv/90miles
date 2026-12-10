@@ -131,6 +131,7 @@ func _write_climate() -> void:
 	climate.day = clock.day
 	climate.heat_factor = weather.current.heat_gain_mult
 	climate.weather_id = weather.current.id
+	climate.rain = weather.current.rain
 
 
 func _on_phase_changed(phase: DataEnums.DayPhase) -> void:

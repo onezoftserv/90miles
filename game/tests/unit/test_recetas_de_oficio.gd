@@ -71,7 +71,9 @@ func test_the_six_backgrounds_ship_with_their_text_and_a_mania() -> void:
 	for id: StringName in GameState.content.list_ids(&"backgrounds"):
 		ids.append(String(id))
 	ids.sort()
-	assert_eq(ids, PackedStringArray(["ex_militar", "maestro", "mecanico", "medico", "musico", "pescador"]))
+	# Re-pinned 2026-12-10 (el-recomendado): a seventh file, the hard background a landed run opens;
+	# it has no skill and several drawbacks on purpose, so the six below are still checked alone.
+	assert_eq(ids, PackedStringArray(["el_recomendado", "ex_militar", "maestro", "mecanico", "medico", "musico", "pescador"]))
 	for id: StringName in BACKGROUNDS:
 		var data := GameState.content.get_entry(&"backgrounds", id) as BackgroundData
 		assert_not_null(data, String(id))

@@ -1,0 +1,98 @@
+class_name MonteAmbience
+extends Node
+## el-monte-suena: one per peer, under the run's HUD beside RunSounds. It reads the island's terrain
+## around this peer's own player (ShoreEar, from the layout every peer holds) and asks AudioManager
+## for three place beds:
+## - the surf, louder the nearer the sea and heard from the side the sea lies on (its own side bus,
+##   AudioManager.set_loop_pan), so in the dark the ear finds the shore;
+## - the inland bed (fronds, a cicada), by the growth around the listener, lower at night;
+## - the lagoon, by the distance to still water.
+## On a crossing, and for a player who is dead or gone, all three are silent (the sea loop of
+## RunSounds is the sea there). It writes nothing to the session or its bodies, adds no synced
+## property or RPC and draws no random number, so it never changes the simulation and works the same
+## solo and offline.
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: MonteTuning = null
+## Where the levels go: the AudioManager service unless a test hands each peer its own.
+var audio: Node = null
+## This peer's sky, read each frame; tests replace it.
+var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
+## The last reading, for checks.
+var reading: ShoreEar.Reading = ShoreEar.Reading.new()
+
+var _bound: bool = false
+var _read_cell: Vector2i = Vector2i.ZERO
+var _read_terrain: TerrainQuery = null
+var _has_reading: bool = false
+
+
+func _init() -> void:
+	name = "MonteAmbience"
+
+
+func _process(_delta: float) -> void:
+	step()
+
+
+func _exit_tree() -> void:
+	if _bound and tuning != null:
+		_send(0.0, 0.0, 0.0, 0.0)
+
+
+## Follows `run_session` from now on as `peer_id`'s player.
+func bind(run_session: CoopSession, peer_id: int) -> void:
+	session = run_session
+	local_peer = peer_id
+	if tuning == null:
+		tuning = load(MonteTuning.STANDARD_PATH) as MonteTuning
+	_has_reading = false
+	_bound = true
+	step()
+
+
+## One frame: reads the ground when the listener has changed tile, and sends the three levels.
+func step() -> void:
+	if not _bound or tuning == null or not is_instance_valid(session):
+		return
+	var body: PlayerBody = _listener()
+	if body == null or body.terrain == null:
+		_send(0.0, 0.0, 0.0, 0.0)
+		return
+	var cell: Vector2i = body.cell()
+	if not _has_reading or cell != _read_cell or body.terrain != _read_terrain:
+		reading = ShoreEar.read(body.terrain, cell, tuning)
+		_read_cell = cell
+		_read_terrain = body.terrain
+		_has_reading = true
+	var night: bool = phase_source.call() == DataEnums.DayPhase.NIGHT
+	_send(tuning.surf_at(reading.sea_tiles), tuning.surf_pan(reading.sea_lean),
+		tuning.monte_at(reading.green_share, night), tuning.lagoon_at(reading.lagoon_tiles))
+
+
+func _send(surf: float, pan: float, monte: float, lagoon: float) -> void:
+	var out: Node = audio if audio != null else AudioManager
+	if not is_instance_valid(out) or not out.has_method(&"has_loop"):
+		return
+	if out.call(&"has_loop", tuning.surf_id):
+		if surf > 0.0 and out.has_method(&"set_loop_pan"):
+			out.call(&"set_loop_pan", tuning.surf_id, pan)
+		out.call(&"set_loop_level", tuning.surf_id, surf)
+	if out.call(&"has_loop", tuning.monte_id):
+		out.call(&"set_loop_level", tuning.monte_id, monte)
+	if out.call(&"has_loop", tuning.lagoon_id):
+		out.call(&"set_loop_level", tuning.lagoon_id, lagoon)
+
+
+# This peer's player while they stand on an island: alive, with a body, on no crossing.
+func _listener() -> PlayerBody:
+	var body: PlayerBody = session.body(local_peer)
+	if not is_instance_valid(body) or body.meters == null or body.meters.dead or body.left_island:
+		return null
+	for node: Node in session.get_children():
+		var crossing := node as Crossing
+		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() and crossing.peers().has(local_peer):
+			return null
+	return body

@@ -150,7 +150,9 @@ const PLANK_ID: StringName = &"plank"
 @export var launch_refuse_below: float
 
 @export_group("Flotsam")
-## What drifts by, and how often: item ids (PLANK_ID for a plank) with their weights.
+## What drifts by, and how often: item ids (PLANK_ID for a plank) with their weights. The bottle
+## (BottleTuning.PIECE_ID, botella-al-mar) keeps weight 0 and stays last: the paced roll never
+## draws it; the plan adds it by the bottle tuning's own chance.
 @export var flotsam_items: Array[StringName]
 @export var flotsam_weights: Array[float]
 

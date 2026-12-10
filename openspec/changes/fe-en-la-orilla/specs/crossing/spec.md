@@ -1,0 +1,35 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: False lights
+On the run's last crossing, and on no other, lights SHALL show on the horizon from 55 % of the crossing's length (data). The true shore's lights stand on the line the vessel sails, burn steady, are shown to every rider and stay until the crossing ends. From 55 % to 85 % of the length, false lights stand 5 tiles off the line on one side, the same side on every peer, and flicker; each peer SHALL draw them only while its own player is alive and has Ánimo of 80 or more or is seeing things. A course mark sits under the lights that peer's player trusts: under the false ones while they are drawn, else under the true ones. The lights are drawing only and nothing about them is sent.
+
+The false lights SHALL NOT move the vessel. While they are out there and a shared vessel sits 2 tiles or more off the line on their side, the host SHALL run the crossing's clock at 60 % of its pace, and at its usual pace again as soon as the vessel is nearer the line than that. The other side, the time outside the window, swimmers and boards cost nothing. After 6 s off course in a row every rider reads one line saying the lights are not getting closer; it goes when the vessel steers back.
+
+Solo: with exactly 1 player the rule is the same. A lone rider who holds the line loses nothing, and the line after 6 s stands in for the teammate who would have said it.
+
+#### Scenario: Only the last crossing
+- **GIVEN** a crossing that is not the run's last
+- **WHEN** it runs to 70 % with the vessel 3 tiles east of the line
+- **THEN** no lights show and its clock ran at its usual pace
+
+#### Scenario: Two riders, two horizons
+- **GIVEN** the last crossing at 60 %, one rider with Ánimo 100 and one with Ánimo 60
+- **WHEN** each looks at the horizon on their own peer
+- **THEN** the first sees the steady lights ahead and flickering ones to one side, with the course mark under the flickering ones; the second sees only the steady lights, with the mark under them
+
+#### Scenario: Following them costs time until someone steers back
+- **GIVEN** the last crossing inside the window, the false lights to the east
+- **WHEN** the vessel sits 2 tiles east of the line for 10 s, then 1.5 tiles east for 5 s
+- **THEN** the clock advanced 6 s in the first 10 and every rider read the line; in the next 5 it advanced 5 s and the line was gone
+
+#### Scenario: One offline player holds the course
+- **GIVEN** one offline player with Ánimo 100 on the last crossing, who never leaves the line
+- **WHEN** the crossing runs
+- **THEN** they saw both sets of lights, and the crossing ended at its plan's length
+
+#### Scenario: The false lights go out before the landing
+- **GIVEN** the last crossing at 90 %
+- **WHEN** any rider looks at the horizon
+- **THEN** only the steady lights show, and being off the line costs nothing

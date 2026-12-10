@@ -23,6 +23,8 @@ var lines: DeathLines = null
 var held: bool = false
 
 var _voices: Dictionary[PlayerBody, MeterVoice] = {}
+# el-recomendado: dialogue id -> its line sets, read once.
+var _own_lines: Dictionary[StringName, DeathLines] = {}
 
 
 func bind(run_session: CoopSession) -> void:
@@ -65,12 +67,27 @@ func tick(delta: float) -> void:
 		var key: StringName = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
 		if key == &"":
 			continue
-		var line := lines.line_for(key, pick_seed(player), voice.said_counts[key] - 1) if lines.count(key) > 0 else null
+		# el-recomendado: a background with a voice of its own speaks from its own dialogue.
+		var spoken: DeathLines = lines_of(player)
+		if spoken.count(key) == 0:
+			spoken = lines
+		var line := spoken.line_for(key, pick_seed(player), voice.said_counts[key] - 1) if spoken.count(key) > 0 else null
 		if line == null:
 			continue
 		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session)), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
 		line_spoken.emit(peer_id, key, line.id)
+
+
+## el-recomendado: the line sets `player` speaks from: their background's own dialogue when it has
+## one (`Oficio.voice_of`) and that dialogue has lines, else the common ones.
+func lines_of(player: PlayerBody) -> DeathLines:
+	var voice_id: StringName = Oficio.voice_of(player)
+	if voice_id.is_empty():
+		return lines
+	if not _own_lines.has(voice_id):
+		_own_lines[voice_id] = DeathLines.from_catalog(GameState.content, voice_id)
+	return _own_lines[voice_id]
 
 
 ## The seed `player`'s lines are picked from: the run's seed and the player's look slot, so every

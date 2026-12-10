@@ -89,6 +89,8 @@ func talk_finished(id: StringName) -> void:
 	var talk := keeper.talk_of(id)
 	if trader == null or talk == null or not keeper.met(id) or panel == null or not is_instance_valid(panel):
 		return
+	if keeper.trade_closed(id):
+		return
 	panel.show_for(talk.npc, trader, keeper.body_of(id))
 
 
@@ -136,7 +138,7 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 	var talk := keeper.talk_of(id)
 	var npc_body := keeper.body_of(id)
 	var player := session().body(peer)
-	if trader == null or talk == null or npc_body == null or not NpcRole.can_act(player):
+	if trader == null or talk == null or npc_body == null or not NpcRole.can_act(player) or keeper.trade_closed(id):
 		return TradeRules.Answer.NOT_NOW
 	if not talk.has_met(player.get_instance_id()) or offer_index < GIFT or offer_index >= trader.offers.size():
 		return TradeRules.Answer.NOT_NOW

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="MonteTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/monte_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+surf_id = &"surf"
+monte_id = &"monte"
+lagoon_id = &"laguna"
+reach_tiles = 12
+sea_terrains = Array[int]([0, 1])
+lagoon_terrains = Array[int]([2])
+green_terrains = Array[int]([7, 5, 9, 10])
+surf_near_tiles = 1.5
+surf_far_tiles = 11.0
+surf_level = 1.0
+pan_full_lean = 0.6
+pan_max = 0.85
+pan_step = 0.05
+green_tiles = 3
+green_full_share = 0.3
+monte_level = 1.0
+monte_night_factor = 0.45
+lagoon_near_tiles = 1.5
+lagoon_far_tiles = 7.0
+lagoon_level = 1.0

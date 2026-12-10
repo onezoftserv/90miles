@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="BackgroundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Modifier_build"]
+script = ExtResource("2_modifier")
+stat = 7
+value = 0.85
+
+[sub_resource type="Resource" id="Modifier_repair"]
+script = ExtResource("2_modifier")
+stat = 8
+value = 0.85
+
+[resource]
+script = ExtResource("1_background")
+description_es = "Entró a la empresa por una carta de recomendación y nunca supo bien pa' qué. Veinte años de reuniones le dejaron dos cosas: no sabe hacer na' con las manos y ya no habla, recita."
+description_en = "Got into the state company on a letter of recommendation and never quite learned what for. Twenty years of meetings left him two things: he can't do a thing with his hands, and he no longer talks, he recites."
+skill_summary_es = "Ninguna: modo difícil. Habla en consignas"
+skill_summary_en = "None: hard mode. Speaks in slogans"
+modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_build"), SubResource("Modifier_repair")])
+mania_es = "To' le cuesta: trabaja más lento y la sed, el hambre, el cansancio y el desánimo le llegan antes."
+mania_en = "Everything costs him: he works slower, and thirst, hunger, tiredness and gloom reach him sooner."
+meter_drain_per_min = Dictionary[int, float]({
+1: 0.3,
+2: 0.3,
+4: 0.4,
+5: 0.3
+})
+needs_win = true
+voice_dialogue_id = &"recomendado_lemas"
+id = &"el_recomendado"
+name_es = "El Recomendado"
+name_en = "El Recomendado (the well-connected one)"

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/caldero.png" id="icon"]
+
+[resource]
+script = ExtResource("1_item")
+description_es = "La lata de carne rusa, vacía y tizná, con un alambre de asa: el caldero del balsero. En la mano, se monta en cualquier candela prendía; después échale dos o tres cosas de comer y cocina. Lo que salga depende de lo que le eches."
+description_en = "The carne rusa can, empty and sooty, with a wire for a handle: the rafter's pot. In your hand, it sets on any lit fire; then put two or three things to eat in it and cook. What comes out depends on what goes in."
+sprite = ExtResource("icon")
+category = 3
+tags = Array[int]([2, 9])
+short_name_es = "caldero"
+short_name_en = "pot"
+stack_size = 2
+weight = 0.4
+spawn_weight = 0.0
+id = &"caldero"
+name_es = "Caldero de lata"
+name_en = "Tin-can pot"

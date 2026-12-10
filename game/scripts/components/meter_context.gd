@@ -37,6 +37,11 @@ var downed_morale_drain_per_s: float = 0.0
 var aura_morale_per_s: float = 0.0
 var aura_keeps_company: bool = false
 
+## empapao: rain is falling (the weather's `rain`; a roof, tarp or canopy over the player is
+## `shaded`), and a lit fire is near enough to dry by (SoakTuning.fire_dry_tiles).
+var raining: bool = false
+var drying_fire: bool = false
+
 
 ## Day phase, on land, not in shade.
 func in_direct_sun() -> bool:

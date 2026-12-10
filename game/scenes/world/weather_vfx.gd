@@ -21,6 +21,9 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	# storm-overlay-ramp: the squall's build-up and the shelter's thinning, drawn beside the rain.
+	if get_node_or_null(NodePath(StormOverlay.NODE_NAME)) == null:
+		add_child(StormOverlay.new())
 	follow()
 
 

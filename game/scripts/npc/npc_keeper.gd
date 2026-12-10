@@ -60,6 +60,9 @@ var trade: TradeKeeper
 var informers: InformerKeeper
 var boatmen: BoatmanKeeper
 var locks: DominoKeeper
+var comite: ComiteKeeper
+var inspectors: InspectorKeeper
+var consignas: ConsignaKeeper
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
 # This peer: the NPC whose talk its panel is playing.
@@ -137,6 +140,14 @@ func prompt_for(id: StringName, by: PlayerBody, locale: String) -> String:
 	return talk.prompt_text(locale, met(id) and talk.can_pay(by))
 
 
+## Whether NPC `id` does not trade now: any role may close it (the Comité's post by night).
+func trade_closed(id: StringName) -> bool:
+	for role: NpcRole in roles:
+		if role.closes_trade(id):
+			return true
+	return false
+
+
 ## Host: the cells the NPCs placed on this island stand on (a lock is not put on one).
 func cells_taken() -> Array[Vector2i]:
 	var cells: Array[Vector2i] = []
@@ -169,6 +180,12 @@ func _add_roles() -> void:
 	trade = TradeKeeper.new()
 	locks = DominoKeeper.new()
 	roles = [informers, boatmen, trade, locks]
+	# comite-del-cayo, el-inspector, las-consignas: asked after the four above, except that the
+	# post and the inspector answer a talk before anyone else's default.
+	comite = ComiteKeeper.new()
+	inspectors = InspectorKeeper.new()
+	consignas = ConsignaKeeper.new()
+	roles.append_array([comite, inspectors, consignas] as Array[NpcRole])
 	for role: NpcRole in roles:
 		role.keeper = self
 		role.name = role.node_name()
@@ -303,6 +320,13 @@ func _on_talked(by: Node, id: StringName) -> void:
 			set_quest.rpc(String(id), true)
 			for role: NpcRole in roles:
 				role.favour_done(id)
+		# el-inspector: a role may put other lines in the place of the NPC's own (what was taken
+		# and paid above does not change).
+		var said: Array[StringName] = []
+		said.assign(result["lines"])
+		for role: NpcRole in roles:
+			said = role.reword(id, said, player, talk)
+		result["lines"] = said
 	var lines := PackedStringArray()
 	for line_id: StringName in result["lines"]:
 		lines.append(String(line_id))

@@ -24,6 +24,8 @@ var _terrain: GridTerrain
 var _dry: AStarGrid2D = null
 var _distance: Dictionary[Vector2i, int] = {}
 var _water: Dictionary[int, AStarGrid2D] = {}
+# mareas: the cells the tide has changed, and what each is now. Everything else reads `_terrain`.
+var _tide: Dictionary[Vector2i, DataEnums.Terrain] = {}
 
 
 static func build(terrain: GridTerrain, grid_size: Vector2i) -> CreatureNav:
@@ -55,6 +57,32 @@ func land_distance(cell: Vector2i) -> int:
 	return _distance.get(cell, FAR)
 
 
+## mareas (creatures-ai "Navigation follows the tide"): the tide made `cell` a cell of `kind`. The
+## land grid, the dry grid and every water grid built so far follow at once, and those built later
+## read it too. The distance to land stays as the island was generated (the tide band is the
+## shore's first cells, so a margin still means the same water).
+func set_tide_cell(cell: Vector2i, kind: DataEnums.Terrain) -> void:
+	if not Rect2i(Vector2i.ZERO, size).has_point(cell):
+		return
+	_tide[cell] = kind
+	land.set_point_solid(cell, kind == DataEnums.Terrain.DEEP)
+	land.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
+	if _dry != null:
+		_dry.set_point_solid(cell, TerrainQuery.is_water(kind))
+		_dry.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
+	for margin: int in _water:
+		_water[margin].set_point_solid(cell, not _water_open(cell, kind, margin))
+
+
+## What `cell` is now: what the tide made it, else the island's terrain.
+func kind_at(cell: Vector2i) -> DataEnums.Terrain:
+	return _tide.get(cell, _terrain.terrain_at(cell))
+
+
+func _water_open(cell: Vector2i, kind: DataEnums.Terrain, margin: int) -> bool:
+	return (kind == DataEnums.Terrain.DEEP or kind == DataEnums.Terrain.SHALLOWS) and land_distance(cell) >= margin
+
+
 ## The water grid for creatures that keep `margin` tiles off the shore (cached per margin).
 func water(margin: int) -> AStarGrid2D:
 	if _water.has(margin):
@@ -63,9 +91,7 @@ func water(margin: int) -> AStarGrid2D:
 	for y: int in size.y:
 		for x: int in size.x:
 			var cell := Vector2i(x, y)
-			var kind := _terrain.terrain_at(cell)
-			var open: bool = (kind == DataEnums.Terrain.DEEP or kind == DataEnums.Terrain.SHALLOWS) and land_distance(cell) >= margin
-			grid.set_point_solid(cell, not open)
+			grid.set_point_solid(cell, not _water_open(cell, kind_at(cell), margin))
 	_water[margin] = grid
 	return grid
 
@@ -78,7 +104,7 @@ func dry() -> AStarGrid2D:
 		for y: int in size.y:
 			for x: int in size.x:
 				var cell := Vector2i(x, y)
-				var kind := _terrain.terrain_at(cell)
+				var kind := kind_at(cell)
 				_dry.set_point_solid(cell, TerrainQuery.is_water(kind))
 				_dry.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
 	return _dry

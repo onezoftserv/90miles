@@ -1,0 +1,196 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_garrido_greet_1"]
+script = ExtResource("3_line")
+id = &"garrido_greet_1"
+speaker_id = &"garrido"
+text_es = "Buenos días. Inspector Garrido, Inspección Pesquera. Proceda a no alarmarse."
+text_en = "Good morning. Inspector Garrido, Fisheries Inspection. Proceed not to be alarmed."
+
+[sub_resource type="Resource" id="Line_garrido_greet_2"]
+script = ExtResource("3_line")
+id = &"garrido_greet_2"
+speaker_id = &"garrido"
+text_es = "Se le informa que la langosta es patrimonio del Estado. Usted puede mirarla. Portarla constituye una infracción."
+text_en = "You are hereby informed that the lobster is State property. You may look at it. Carrying it constitutes an infraction."
+
+[sub_resource type="Resource" id="Line_garrido_greet_3"]
+script = ExtResource("3_line")
+id = &"garrido_greet_3"
+speaker_id = &"garrido"
+text_es = "Al infractor se le decomisa el producto y se le aplica una multa. Al que corre, se le aplica la lancha."
+text_en = "The offender has the product confiscated and a fine applied. Whoever runs has the patrol boat applied."
+
+[sub_resource type="Resource" id="Line_garrido_greet_4"]
+script = ExtResource("3_line")
+id = &"garrido_greet_4"
+speaker_id = &"garrido"
+text_es = "Ahora bien: hay multas que se abonan por adelantado, en la mano, y ese día el inspector no inspecciona."
+text_en = "That said: some fines are settled in advance, in hand, and that day the inspector does not inspect."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_greet_1"), SubResource("Line_garrido_greet_2"), SubResource("Line_garrido_greet_3"), SubResource("Line_garrido_greet_4")])
+
+[sub_resource type="Resource" id="Line_garrido_demand_1"]
+script = ExtResource("3_line")
+id = &"garrido_demand_1"
+speaker_id = &"garrido"
+text_es = "El pago por adelantado se efectúa con algo de valor, a la vista y en la mano. Recibo no se emite."
+text_en = "Payment in advance is made with something of value, in plain view and in hand. No receipt is issued."
+
+[sub_resource type="Resource" id="Line_garrido_demand_2"]
+script = ExtResource("3_line")
+id = &"garrido_demand_2"
+speaker_id = &"garrido"
+text_es = "Mientras no conste el pago, aquí se inspecciona. Circule sin producto."
+text_en = "Until payment is on record, inspection is in force here. Move along without product."
+
+[sub_resource type="Resource" id="Line_garrido_demand_3"]
+script = ExtResource("3_line")
+id = &"garrido_demand_3"
+speaker_id = &"garrido"
+text_es = "Eso que ofrece no cubre el trámite. El trámite tiene su tarifa, aunque no figure en ningún papel."
+text_en = "What you offer does not cover the procedure. The procedure has its rate, even if it appears on no paper."
+
+[sub_resource type="Resource" id="State_demand"]
+script = ExtResource("2_state")
+state = &"demand"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_demand_1"), SubResource("Line_garrido_demand_2"), SubResource("Line_garrido_demand_3")])
+
+[sub_resource type="Resource" id="Line_garrido_bribed_1"]
+script = ExtResource("3_line")
+id = &"garrido_bribed_1"
+speaker_id = &"garrido"
+text_es = "Queda abonado. Por hoy, la langosta de este cayo no existe y usted tampoco."
+text_en = "Settled. For today, the lobster of this cay does not exist and neither do you."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_garrido_bribed_2"]
+script = ExtResource("3_line")
+id = &"garrido_bribed_2"
+speaker_id = &"garrido"
+text_es = "Mañana la norma vuelve a entrar en vigor. La norma descansa poco."
+text_en = "Tomorrow the regulation comes back into force. The regulation rests little."
+
+[sub_resource type="Resource" id="State_bribed"]
+script = ExtResource("2_state")
+state = &"bribed"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_bribed_1"), SubResource("Line_garrido_bribed_2")])
+
+[sub_resource type="Resource" id="Line_garrido_chat_bribed_1"]
+script = ExtResource("3_line")
+id = &"garrido_chat_bribed_1"
+speaker_id = &"garrido"
+text_es = "Hoy no veo langostas. Veo un cayo limpio y un informe corto."
+text_en = "Today I see no lobsters. I see a clean cay and a short report."
+
+[sub_resource type="Resource" id="Line_garrido_chat_bribed_2"]
+script = ExtResource("3_line")
+id = &"garrido_chat_bribed_2"
+speaker_id = &"garrido"
+text_es = "Circule con confianza. La confianza vence al amanecer."
+text_en = "Move along with confidence. The confidence expires at dawn."
+
+[sub_resource type="Resource" id="State_chat_bribed"]
+script = ExtResource("2_state")
+state = &"chat_bribed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_chat_bribed_1"), SubResource("Line_garrido_chat_bribed_2")])
+
+[sub_resource type="Resource" id="Line_garrido_call_halt_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_halt_1"
+speaker_id = &"garrido"
+text_es = "¡Alto! Inspección Pesquera. No se mueva de ahí."
+text_en = "Halt! Fisheries Inspection. Stay where you are."
+
+[sub_resource type="Resource" id="State_call_halt"]
+script = ExtResource("2_state")
+state = &"call_halt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_halt_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_seize_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_seize_1"
+speaker_id = &"garrido"
+text_es = "Producto decomisado. Y la multa, que consta en acta."
+text_en = "Product confiscated. And the fine, duly recorded."
+
+[sub_resource type="Resource" id="State_call_seize"]
+script = ExtResource("2_state")
+state = &"call_seize"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_seize_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_no_fine_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_no_fine_1"
+speaker_id = &"garrido"
+text_es = "Producto decomisado. Multa no hay de dónde cobrarla."
+text_en = "Product confiscated. There is nothing to collect a fine from."
+
+[sub_resource type="Resource" id="State_call_no_fine"]
+script = ExtResource("2_state")
+state = &"call_no_fine"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_no_fine_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_clean_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_clean_1"
+speaker_id = &"garrido"
+text_es = "No porta producto. Puede continuar."
+text_en = "No product on your person. You may carry on."
+
+[sub_resource type="Resource" id="State_call_clean"]
+script = ExtResource("2_state")
+state = &"call_clean"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_clean_1")])
+
+[sub_resource type="Resource" id="Line_garrido_call_ran_1"]
+script = ExtResource("3_line")
+id = &"garrido_call_ran_1"
+speaker_id = &"garrido"
+text_es = "¡Se dio a la fuga! ¡Se da parte a la lancha!"
+text_en = "Fled the scene! The patrol boat is being notified!"
+
+[sub_resource type="Resource" id="State_call_ran"]
+script = ExtResource("2_state")
+state = &"call_ran"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_call_ran_1")])
+
+[sub_resource type="Resource" id="Line_garrido_prompt_1"]
+script = ExtResource("3_line")
+id = &"garrido_prompt_1"
+speaker_id = &"garrido"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_prompt_1")])
+
+[sub_resource type="Resource" id="Line_garrido_bribe_prompt_1"]
+script = ExtResource("3_line")
+id = &"garrido_bribe_prompt_1"
+speaker_id = &"garrido"
+text_es = "Arreglarse con %s"
+text_en = "Settle up with %s"
+
+[sub_resource type="Resource" id="State_bribe_prompt"]
+script = ExtResource("2_state")
+state = &"bribe_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_garrido_bribe_prompt_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"garrido"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_demand"), SubResource("State_bribed"), SubResource("State_chat_bribed"), SubResource("State_call_halt"), SubResource("State_call_seize"), SubResource("State_call_no_fine"), SubResource("State_call_clean"), SubResource("State_call_ran"), SubResource("State_prompt"), SubResource("State_bribe_prompt")])
+id = &"garrido_talk"

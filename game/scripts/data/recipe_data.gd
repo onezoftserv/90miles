@@ -144,6 +144,10 @@ enum Availability {
 ## knows it. A player of another background makes it only once the run taught it to them (an NPC's
 ## favour, a found text: EffectData TEACH_RECIPE). Never set on a recipe a run needs to be won.
 @export var backgrounds: Array[StringName] = []
+## el-manual: no background knows it from the start. Only the run gives it: a solved puzzle teaches
+## it, or somebody lends it for a few uses (EffectData TEACH_RECIPE). Never set on a recipe a run
+## needs to be won.
+@export var taught_only: bool = false
 
 
 ## True when only some backgrounds know it from the start (recetas-de-oficio).
@@ -154,6 +158,8 @@ func is_oficio() -> bool:
 ## Whether a player of `background_id` knows it with nothing learned: an open recipe, or one of
 ## that background's own.
 func open_to(background_id: StringName) -> bool:
+	if taught_only:
+		return false
 	return backgrounds.is_empty() or (not background_id.is_empty() and backgrounds.has(background_id))
 
 
