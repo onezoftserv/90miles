@@ -119,6 +119,12 @@ var islands_limit: int = 0
 var log_events: bool = false
 ## With `log_events`: every task an agent starts is logged too.
 var trace: bool = false
+## run-bot-movie: above 0, one engine frame is drawn (with the tree paused, like `_pump`) every this
+## many game seconds, so Godot's movie writer records the run (tests/manual/run_bot_movie.tscn).
+## 0 (the table's default) draws nothing between the bot's own pumps.
+var frame_every_s: float = 0.0
+## run-bot-movie: frames drawn on the run's last screen before the bot leaves it.
+var hold_end_frames: int = 0
 
 var shell: GameShell
 var session: CoopSession
@@ -157,6 +163,7 @@ var _was_captive: Dictionary[int, bool] = {}
 var _events: PackedStringArray = []
 ## The use `_carried_source` chose for the slot it returned.
 var _source_use: int = -1
+var _next_frame_s: float = 0.0
 
 
 static func policy_of(name: String) -> Policy:
@@ -175,15 +182,17 @@ func play(host: Node, with_seed: int, with_policy: Policy, with_players: int = 1
 	_apply_policy()
 	await _start()
 	while not _over:
-		_ashore()
+		await _ashore()
 		if _over:
 			break
 		await _pump(2)
 		if _over:
 			break
-		_at_sea()
+		await _at_sea()
 		await _settle()
 	_finish()
+	if hold_end_frames > 0:
+		await _pump(hold_end_frames)
 	await _end()
 	return report
 
@@ -255,6 +264,14 @@ func _seeded(what: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash([run_seed, what])
 	return rng
+
+
+# run-bot-movie: draws a frame when the game time has reached the next one.
+func _watch() -> void:
+	if frame_every_s <= 0.0 or game_s < _next_frame_s:
+		return
+	_next_frame_s = game_s + frame_every_s - 0.000001
+	await _pump(1)
 
 
 # Engine frames with the tree paused: deferred calls and queued frees run, nothing simulates.
@@ -500,6 +517,9 @@ func _ashore() -> void:
 		if _steps % 1500 == 0 or _pump_wanted or shell.travel.get(&"_travel_queued"):
 			_pump_wanted = false
 			return
+		# A drawn frame runs deferred work too: never between a launch and the bot's own pumps.
+		if not _over and not _everyone_left():
+			await _watch()
 
 
 func _everyone_left() -> bool:
@@ -1507,6 +1527,9 @@ func _at_sea() -> void:
 		if skill > 0.0:
 			_ride(crossing)
 		_step()
+		# Never once the crossing is over: its frame would run the island travel before `_settle`.
+		if not _over and is_instance_valid(crossing) and not crossing.finished:
+			await _watch()
 		sea_s += dt
 		if log_events and is_instance_valid(crossing):
 			# What the sea took, and when: a hit is noted at once, a leak's slow drain as a total.
