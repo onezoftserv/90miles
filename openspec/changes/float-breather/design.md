@@ -29,7 +29,7 @@ The four-player row did not move: the same two seeds lose to thirst (4 and 8). T
 
 ## What is left
 
-- Four players, seeds 4 and 8: thirst on a late reef.
+- Four players, seeds 4 and 8: thirst on a late reef. Traced on seed 8: the party lands on island 5 at dawn, mends in 50 s, and then stands by the raft for 500 s because a patrol boat sees the beach all day and the launch is refused until night. A day's wait costs each player about 84 thirst; the reef gives ten coconuts of about 10 thirst each and three rain cups for four people. Solo has the same sums per head (three coconuts) and lives because it lands with more in hand. This is the game's pressure working as designed more than a fault; whether a day's wait on a late reef should be survivable by four without rain is an owner call, not tuned here.
 - Two solo runs drown on the last crossing; not looked at yet.
 - A patrol boat finds a solo player on a reef within 141 s of landing (seed 11); the bot's cover is brush, and a reef has little. Whether a reef needs a place to hide, or the bot should dive, is open.
 
