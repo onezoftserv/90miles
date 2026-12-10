@@ -130,7 +130,11 @@ static func _check_walks(chain: ChainData, grid: IslandGrid, built: IslandLayout
 		failures.append("raft site: none")
 	for placed: Dictionary in pois:
 		if chain.poi_walk_s.has(placed["id"]):
-			_band("poi %s" % placed["id"], walk[grid.index_of(placed["anchor"])], chain.poi_walk_s[placed["id"]], failures)
+			var centre: Vector2i = placed.get("centre", placed["anchor"])
+			if not grid.has(centre):
+				failures.append("walk: poi %s has no centre" % placed["id"])
+				continue
+			_band("poi %s" % placed["id"], walk[grid.index_of(centre)], chain.poi_walk_s[placed["id"]], failures)
 	var far: int = -1
 	for i: int in land.size():
 		if land[i] != 0:

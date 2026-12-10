@@ -1,6 +1,6 @@
 # Tasks
 
-Not to be built before the Milestone A/B playtest. Every group is test-first: write the listed tests, watch them fail for the right reason, then build until they pass. Every group ends with these commands passing (run the import twice on a fresh checkout):
+The playtest hold (not to be built before the Milestone A/B playtest) was lifted by the owner (recorded 2026-12-08). Every group is test-first: write the listed tests, watch them fail for the right reason, then build until they pass. Every group ends with these commands passing (run the import twice on a fresh checkout):
 
 - `godot --headless --path game --import`
 - `godot --headless --path game -s res://tests/smoke.gd`
@@ -81,4 +81,4 @@ Tests that loop over 200 run seeds generate their islands once in `before_all` a
 
 ## 11. Checks
 
-- [ ] 11.1 The import (twice), smoke run, GUT (twice), `godot --headless --path game --quit-after 300`, `openspec validate island-generator --type change --strict` and `openspec validate --all` pass with no `ERROR:` or `SCRIPT ERROR:` lines
+- [x] 11.1 The import (twice), smoke run, GUT (twice), `godot --headless --path game --quit-after 300`, `openspec validate island-generator --type change --strict` and `openspec validate --all` pass with no `ERROR:` or `SCRIPT ERROR:` lines (2026-12-08 on the rebased branch: import twice, smoke, GUT twice 3,272/3,272, quit-after 300 clean; openspec CLI 2.3.0 strict and --all pass)

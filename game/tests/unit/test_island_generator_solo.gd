@@ -101,6 +101,25 @@ func test_a_lone_arrivals_walks_on_the_reef() -> void:
 		assert_eq(reef.built.coop_spawns[0], reef.built.landing_cells()[0], "run seed %d: measured from the first landing cell" % run_seed)
 
 
+## "Reef cay walks", measured as the spec's scenario does: an AStarGrid2D walk at 4 tiles/s from the
+## first landing cell to each POI's centre (owner, 2026-12-08), the cell of the spot nearest its middle.
+func test_a_lone_arrival_reaches_each_spots_centre_inside_its_band() -> void:
+	var chain := ReefSamples.chain()
+	for run_seed: int in range(1, 51):
+		var reef: GeneratedIsland = ReefSamples.island(run_seed)
+		var astar := ReefSamples.walk_grid(reef.built)
+		var from: Vector2i = reef.built.landing_cells()[0]
+		for placed: Dictionary in reef.pois:
+			var centre: Vector2i = placed["centre"]
+			var reach: float = Vector2(centre).distance_to(Vector2(placed["anchor"] as Vector2i))
+			assert_lte(reach, 10.0, "run seed %d: %s's centre lies among its pieces" % [run_seed, placed["id"]])
+			assert_true(IslandLayout.WALKABLE.has(reef.built.terrain.terrain_at(centre)), "run seed %d: %s's centre can be walked to" % [run_seed, placed["id"]])
+			if not chain.poi_walk_s.has(placed["id"]):
+				continue
+			var band: Vector2 = chain.poi_walk_s[placed["id"]]
+			var s: float = ReefSamples.seconds(astar, from, centre)
+			assert_between(s, band.x, band.y, "run seed %d: %s's centre is %.1f s away" % [run_seed, placed["id"], s])
+
 func test_a_solo_player_builds_a_raft_on_the_reef() -> void:
 	var shell := await _on_the_reef()
 	var body := shell.session.body(1)

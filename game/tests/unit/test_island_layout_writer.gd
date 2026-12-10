@@ -8,7 +8,9 @@ extends GutTest
 ## still the cross-platform check.
 ## Re-recorded 2026-12-08 (fire-anywhere: the template lays 2 dry grass in the scrub, after every
 ## other pick-up, so only the pick-up list grew); it was 311a66bc…4d14.
-const RECORDED_HASH: String = "f81c28bd07e3d12464e2faeb31658dde9e5f7a301114c4ccd6da558d1ff1ba46"
+## Re-recorded 2026-12-10 after merging main (e486200: POI walks are timed to the centre); it was
+## f81c28bd…ba46.
+const RECORDED_HASH: String = "68121d3dc7f93fa46ec23a796609cc5b2db83200cd70c87045a1ee254e2704be"
 
 var island: GeneratedIsland
 

@@ -21,7 +21,9 @@ const TOUR_FLOOR_S: float = 60.0
 ## The reef's fallback island (run seed 9090, index 0), recorded on Linux with Godot 4.7.2 on
 ## 2026-12-08. Re-record on purpose when the template or the algorithm changes.
 ## Re-recorded 2026-12-08 (fire-anywhere: 2 dry grass in the scrub); it was d9d43841…db2f.
-const FALLBACK_HASH: String = "8889f3ae22e926df69d542e1472831eb6bd69e6f4bcb7f8fbde4cf0649bb4f49"
+## Re-recorded 2026-12-10 after merging main (e486200: POI walks are timed to the centre), on Linux
+## with Godot 4.7.2; it was 8889f3ae…4f49.
+const FALLBACK_HASH: String = "54886367195ccc943533d487120a4871c0c9afa61e52cbe4b4b732533f3719f1"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 
@@ -118,7 +120,9 @@ func test_zones_along_the_island_for_a_lone_arrival() -> void:
 		for placed: Dictionary in island.pois:
 			var poi_id: StringName = placed["id"]
 			assert_true(bands.has(poi_id), "%s: %s has a walk band" % [names[k], poi_id])
-			var s: float = ReefSamples.seconds(astar, from, placed["anchor"])
+			# Re-pinned 2026-12-10: main's island-generator fix (e486200, owner 2026-12-08) times each
+			# POI's walk to its centre, not its anchor, so this measures as the placer does.
+			var s: float = ReefSamples.seconds(astar, from, placed["centre"])
 			var band: Vector2 = bands.get(poi_id, Vector2.ZERO)
 			assert_between(s, band.x, band.y, "%s: seconds to %s" % [names[k], poi_id])
 			var range_s: Vector2 = seen.get(poi_id, Vector2(99.0, 0.0))
