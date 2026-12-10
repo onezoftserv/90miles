@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Seeded generation
-An island SHALL be generated deterministically from (run seed, island index, chain id). The host generates and sends the seed; clients regenerate locally and verify a hash. The run seed is the one the host keeps in the world state, which every joiner receives; the host's travel message names the chain, the island index and the island's hash, and every peer, a late joiner included, regenerates the island from them before anyone lands. Each stage (landmass, bands, landing, POIs, pick-ups, routes) draws from its own random stream whose seed is derived from the run seed, island index, chain id, attempt and stage name through SHA-256, never the engine's `hash()`, and every choice the generator makes is integer arithmetic, so peers on Windows and Linux build the same cells. The island hash is the SHA-256 of the island's canonical text (its rows, legend and marker fields in a fixed order). Party size, which peers are connected and anything drawn only for looks are never inputs. A client whose hash differs from the host's logs a warning and builds the host's layout instead, sent once by the host. Regenerating the same reference, as after a capture, gives the same island. With exactly 1 player, offline, the island is the one a host with three clients gets from the same run seed.
+An island SHALL be generated deterministically from (run seed, island index, chain id). The host generates and sends the seed; clients regenerate locally and verify a hash. Party size, which peers are connected and anything drawn only for looks are never inputs. Regenerating the same reference, as after a capture, gives the same island. With exactly 1 player, offline, the island is the one a host with three clients gets from the same run seed.
 
 #### Scenario: Client verifies the island
 - GIVEN the host generated island 3 of chain C from run seed S
@@ -15,23 +15,8 @@ An island SHALL be generated deterministically from (run seed, island index, cha
 - WHEN island 3 of `reef_traps` is generated twice offline, and once more by a host with one client and the same run seed
 - THEN the three islands have the same rows, the same legend and the same island hash
 
-#### Scenario: A POI roll never moves the land
-- GIVEN a 1-player run with run seed 1 and a copy of the `reef_traps` template whose palm grove chance is 1 instead of 0.5
-- WHEN island 3 is generated from each template
-- THEN the first attempt of each has the same terrain, cell for cell, though their POIs may differ
-
-#### Scenario: A late joiner builds the same island
-- GIVEN a host on island 3 of `reef_traps` generated from its run seed
-- WHEN a client joins and receives the world state
-- THEN the client builds island 3 of `reef_traps` from the run seed, island index and chain in the world state, and its island hash equals the host's
-
-#### Scenario: A mismatched client takes the host's island
-- GIVEN a host and a client on island 3 of `reef_traps`, where the client's regenerated island hash differs from the host's
-- WHEN the client checks the hash
-- THEN it logs a warning, asks the host once, receives the host's layout, and ends on an island whose hash is the host's
-
 ### Requirement: Landmass
-The generator SHALL produce a grid of the chain template's size (96×64 unless the template says otherwise) with a landmass shaped by the template's layout rule from seeded integer steps, never floating-point noise, with its land cell count inside the template's land band, no land inside the template's edge margin, and no land cell farther from water than the template allows. Land shares named elsewhere (sandbar ~15% land, lighthouse ~45%) become land bands when those templates are written. Bands from the shoreline: deep water, shallows (the template's width, 1–2 tiles), the shore band (2–4 tiles: beach, or the template's shore terrain with beach on its lee side), then the chain's interior biome (dune, mangrove, rock, scrub). With exactly 1 player the landmass is the one 4 players get. (Changes `docs/ISLANDS.md` "Generation": the "noise-shaped landmass on a 96×64 tile grid" becomes a template-sized grid shaped from integer steps, with a land-cell band per template.)
+The generator SHALL produce a grid of the chain template's size (96×64 unless the template says otherwise) with a landmass shaped by the template's layout rule from seeded integer steps, never floating-point noise, with its land cell count inside the template's land band, no land inside the template's edge margin, and no land cell farther from water than the template allows. With exactly 1 player the landmass is the one 4 players get.
 
 #### Scenario: Sandbar
 - GIVEN chain = sandbar
@@ -44,7 +29,7 @@ The generator SHALL produce a grid of the chain template's size (96×64 unless t
 - THEN every island is 96×64 with 1,000–1,300 land cells (16–22% of its cells) in one 4-connected landmass, no land within 8 cells of the grid's edge, every land cell within 10 tiles of water, every water cell within 2 tiles of land is shallows and every other water cell is deep, the shore band is 2–4 tiles deep with beach on the west-facing coast and rock elsewhere, and rock covers 20–40% of the interior beyond it with scrub on the rest
 
 ### Requirement: POI placement
-The generator SHALL place 3–6 POIs from the chain's table (`docs/ISLANDS.md`) honoring: minimum distance 12 tiles between POIs, shoreline access for boats/wrecks, no duplicate kinds, at most one set piece. Guaranteed POIs (e.g. binoculars cairn on rock) SHALL always be placed. The table is the chain template's: its signature and guaranteed POIs first, then the rolled ones by their chances, until the template's POI count; a rolled POI that finds no valid spot is skipped, never forced. Each POI's anchor goes on a cell its data allows (placement, anchor terrain, distance from water, shoreline access), at least its own minimum distance (12 tiles unless its data says otherwise) from every other POI's anchor, reachable from the first landing cell over land and shallows and inside the template's walk band for that POI; its pieces (pick-ups, palms, shaded cells, a water source) go on the cells its data names around the anchor. No data names a cell: where a POI may go is a data change. Until set pieces exist the generator places none. With exactly 1 player the same POIs are placed, and each can be reached alone.
+The generator SHALL place 3–6 POIs from the chain's table (`docs/ISLANDS.md`) honoring: minimum distance 12 tiles between POIs, shoreline access for boats/wrecks, no duplicate kinds, at most one set piece. Guaranteed POIs (e.g. binoculars cairn on rock) SHALL always be placed. The table is the chain template's: its signature and guaranteed POIs first, then the rolled ones by their chances; a rolled POI that finds no valid spot is skipped, never forced.
 
 #### Scenario: Rock island POIs
 - GIVEN chain = rock
@@ -70,17 +55,70 @@ The island's navigation data SHALL come from its terrain, handmade or generated,
 - THEN rock and scrub cells cost 1 on the land grid, every deep-water cell is solid on it, and the water grid holds only shallow and deep water
 
 ### Requirement: Validation
-A generated island SHALL be rejected and regenerated if any POI is unreachable from the player spawn by land+shallows, or if no escape route is reachable. The player spawn is the first landing cell. An island is also rejected if its land count or land share leaves the template's band, land lies inside the edge margin, it has more than one landmass, a land cell is farther from water than the template allows, a guaranteed POI is missing, two POI anchors are closer than their minimum distance, a landing cell, the raft build site, a pick-up, a palm or a shaded cell cannot be reached from the first landing cell over land and shallows, the landing is not the template's number of beach cells within its spread, a lone arrival's walk to the raft site, a POI anchor or the farthest land cell leaves the template's band, or its layout reads with problems. Each regeneration is the next attempt with its own derived seeds, so every peer makes the same attempts and accepts the same one. The template caps the attempts (50 for the reef cay) and names how many of the last ones skip rolled POIs (5); if every attempt fails, the island is the chain's fallback island, the first valid attempt from the template's own fallback seed, the same on every peer. No check depends on party size: the island that passes for one player is the island for four.
+A generated island SHALL be rejected and regenerated if any POI is unreachable from the player spawn by land+shallows, or if no escape route is reachable. The player spawn is the first landing cell. No check depends on party size: the island that passes for one player is the island for four.
 
 #### Scenario: Unreachable POI
 - GIVEN a generated island where one POI cannot be reached from the player spawn by land and shallows
 - WHEN validation runs
 - THEN the island is rejected and regenerated
 
+## ADDED Requirements
+
+### Requirement: Island seeds and hash
+Each stage of generation (landmass, bands, landing, POIs, pick-ups, routes) SHALL draw from its own random stream whose seed is derived from the run seed, island index, chain id, attempt and stage name through SHA-256, never the engine's `hash()`, and every choice the generator makes SHALL be integer arithmetic, so peers on Windows and Linux build the same cells. The island hash is the SHA-256 of the island's canonical text (its rows, legend and marker fields in a fixed order).
+
+#### Scenario: A POI roll never moves the land
+- GIVEN a 1-player run with run seed 1 and a copy of the `reef_traps` template whose palm grove chance is 1 instead of 0.5
+- WHEN island 3 is generated from each template
+- THEN the first attempt of each has the same terrain, cell for cell, though their POIs may differ
+
+### Requirement: Generated islands between peers
+The run seed SHALL be the one the host keeps in the world state, which every joiner receives. The host's travel message names the chain, the island index and the island's hash, and every peer, a late joiner included, regenerates the island from them before anyone lands. A client whose hash differs from the host's logs a warning and builds the host's layout instead, sent once by the host.
+
+#### Scenario: A late joiner builds the same island
+- GIVEN a host on island 3 of `reef_traps` generated from its run seed
+- WHEN a client joins and receives the world state
+- THEN the client builds island 3 of `reef_traps` from the run seed, island index and chain in the world state, and its island hash equals the host's
+
+#### Scenario: A mismatched client takes the host's island
+- GIVEN a host and a client on island 3 of `reef_traps`, where the client's regenerated island hash differs from the host's
+- WHEN the client checks the hash
+- THEN it logs a warning, asks the host once, receives the host's layout, and ends on an island whose hash is the host's
+
+### Requirement: Island bands
+A generated island's terrain SHALL run in bands from the shoreline: deep water, shallows (the template's width, 1–2 tiles), the shore band (2–4 tiles: beach, or the template's shore terrain with beach on its lee side), then the chain's interior biome (dune, mangrove, rock, scrub). Land shares named elsewhere (sandbar ~15% land, lighthouse ~45%) become land bands when those templates are written.
+
+#### Scenario: The reef cay's bands
+- GIVEN a 1-player run, offline
+- WHEN island 3 of `reef_traps` is generated for each of 200 run seeds
+- THEN every water cell within 2 tiles of land is shallows and every other water cell is deep, the shore band is 2–4 tiles deep with beach on the west-facing coast and rock elsewhere, and rock covers 20–40% of the interior beyond it with scrub on the rest
+
+### Requirement: POI anchors, pieces and centres
+Each POI's anchor SHALL go on a cell its data allows, at least its minimum distance from every other anchor and reachable from the first landing cell over land and shallows; its pieces (pick-ups, palms, shade, water) go on the cells its data names around it. Its centre, of its anchor and pieces the reached cell nearest their mean, is inside the template's walk band for that POI (owner, 2026-12-08). Solo, each POI can be reached alone.
+
+#### Scenario: A POI's walk is timed to its centre
+- GIVEN island 3 of `reef_traps` generated for a 1-player run, for each of 50 run seeds
+- WHEN a lone arrival's walk from the first landing cell to each POI's centre is measured at 4 tiles/s
+- THEN each centre lies among that POI's cells and every walk is inside that POI's band
+
+### Requirement: Template checks
+A generated island SHALL also be rejected if its land count or land share leaves the template's band, land lies inside the edge margin, it has more than one landmass, a land cell is farther from water than the template allows, a guaranteed POI is missing, or two POI anchors are closer than their minimum distance.
+
+#### Scenario: POIs too close
+- GIVEN a generated reef whose second POI anchor is moved to 11 tiles from the first
+- WHEN validation runs
+- THEN the island is rejected for the anchors' distance
+
+### Requirement: Reach and walk checks
+A generated island SHALL also be rejected if a landing cell, the raft build site, a pick-up, a palm or a shaded cell cannot be reached from the first landing cell over land and shallows, the landing is not the template's number of beach cells within its spread, a lone arrival's walk to the raft site, a POI's centre or the farthest land cell leaves the template's band, or its layout reads with problems.
+
 #### Scenario: A lone arrival reaches everything
 - GIVEN island 3 of `reef_traps` generated for a 1-player run, for each of 200 run seeds
 - WHEN paths over land and shallows are checked from the first landing cell
 - THEN every landing cell, the raft build site, every pick-up, every palm and every shaded cell can be reached, and every island was accepted within 50 attempts
+
+### Requirement: Attempts and the fallback island
+Each regeneration SHALL be the next attempt with its own derived seeds, so every peer makes the same attempts and accepts the same one. The template caps the attempts (50 for the reef cay) and names how many of the last ones skip rolled POIs (5); if every attempt fails, the island is the chain's fallback island, the first valid attempt from the template's own fallback seed, the same on every peer.
 
 #### Scenario: The cap gives the fallback island
 - GIVEN a 1-player run with run seed 1 and an extra check, added by the test, that rejects every attempt made from run seed 1
@@ -91,8 +129,6 @@ A generated island SHALL be rejected and regenerated if any POI is unreachable f
 - GIVEN a 1-player run, a copy of the `reef_traps` template with the palm grove at chance 1, and an extra check, added by the test, that rejects any island with a palm grove
 - WHEN island 3 is generated
 - THEN no attempt from the 46th on rolls a palm grove, and the accepted island has none
-
-## ADDED Requirements
 
 ### Requirement: Chain template as data
 A chain template SHALL be a `ChainData` file in `game/resources/chains/`, its POIs `PoiData` files in `game/resources/pois/`, together holding every number and rule the generator reads. The layout rule names a painter in code: a chain whose rule has a painter needs no script edit, and changing a POI, a pick-up or a number is a data change. Creature rules stay on the creatures' spawn rules. With exactly 1 player the template is read the same way.
@@ -142,7 +178,7 @@ Island `reef_traps` SHALL have a landing of 4 beach cells beside shallows on its
 - THEN there are 4, all beach and each beside shallows, every pair at most 5 tiles apart, the first is where a lone arrival stands, and the raft build site is a beach cell that is none of them
 
 ### Requirement: Reef cay walks
-A lone arrival's shortest walk over land and shallows at 4 tiles/s from the first landing cell of `reef_traps` SHALL be 0.5–3 s to the raft site, 1–7 s to every flotsam pick-up, 6–18 s to the cave's anchor, 6–22 s to every trap, 3–15 s to every palm, at most 20 s to every driftwood and 9–22 s to the farthest land cell, so exactly 1 player, offline, can reach and take everything and build the raft alone.
+A lone arrival's shortest walk over land and shallows at 4 tiles/s from the first landing cell of `reef_traps` SHALL be 0.5–3 s to the raft site, 1–7 s to the flotsam line's centre, 6–18 s to the cave's centre, 6–22 s to the traps' centre, 3–15 s to the palm grove's centre ("POI anchors, pieces and centres"), at most 20 s to every driftwood and 9–22 s to the farthest land cell, so exactly 1 player, offline, can reach and take everything and build the raft alone.
 
 #### Scenario: A lone arrival's walks on the reef
 - GIVEN island 3 of `reef_traps` generated for a 1-player run, for each of 50 run seeds, and one offline player on its first landing cell walking at 4 tiles/s
