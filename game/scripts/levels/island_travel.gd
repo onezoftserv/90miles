@@ -219,8 +219,9 @@ func travel(to_id: StringName) -> void:
 ## less the lashing wear of the island left (30, plus 5 per ramp stage), never below 0. At 0 the raft
 ## is lost and the next island's site is empty.
 func arrival_integrity() -> float:
-	var left: float = _beached_integrity()
-	return CrossingTuning.standard().worn(left, ramp_stage()) if left > 0.0 else 0.0
+	var best := _beached_result()
+	var left: float = best.integrity if best != null else 0.0
+	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum) if left > 0.0 else 0.0
 
 
 ## The island `island_id` names as island number `index` of this run (island-generator design §6):

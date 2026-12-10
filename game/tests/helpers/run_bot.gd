@@ -454,6 +454,21 @@ func _enter_island() -> void:
 		agent.body.auto_advance = false
 		agent.body.player_input.enabled = false
 	_note("island %d %s, raft %.0f" % [_stop["index"], _stop["id"], _stop["raft_in"]])
+	if log_events:
+		# What there is to drink and to build with on landing (tuning reads it off the events).
+		var nuts: int = 0
+		for palm: Palm in shell.island.palms:
+			nuts += palm.coconuts
+		var lying: Dictionary[StringName, int] = {}
+		for node: Node in session.pickups.get_children():
+			var item := node as WorldItem
+			if item != null and not item.is_queued_for_deletion():
+				lying[item.item_id] = lying.get(item.item_id, 0) + item.count
+		var spots: int = 0
+		for node: Node in session.get_children():
+			if node is DrinkSpot:
+				spots += 1
+		_note("stock: %d coconuts on %d palms, %d drink spots, lying %s" % [nuts, shell.island.palms.size(), spots, lying])
 
 
 func _close_stop() -> void:
@@ -797,7 +812,12 @@ func _build(agent: Agent) -> bool:
 
 func _mend(agent: Agent, raft: Raft) -> bool:
 	var refused: bool = IslandRoutes.too_loose(raft.integrity)
-	var wanted: bool = refused or raft.integrity < minf(mend_to, raft.max_integrity)
+	# amarras-que-aguantan: the careful player mends until the raft counts as whole, because a raft
+	# that sets out whole is never lost to the landing wear.
+	var goal: float = mend_to
+	if policy == Policy.ATTENTIVE:
+		goal = maxf(goal, raft.max_integrity * CrossingTuning.standard().lashing_hold_fraction)
+	var wanted: bool = refused or raft.integrity < minf(goal, raft.max_integrity)
 	if not wanted or raft.integrity >= raft.max_integrity:
 		return false
 	# One agent mends at a time.
@@ -1480,10 +1500,24 @@ func _at_sea() -> void:
 	_note("crossing %.0f s, %d beats" % [crossing.plan.length_s, crossing.plan.events.size()])
 	_stop["raft_out"] = crossing.integrity.value
 	dt = SEA_STEP_S
+	var was: float = crossing.integrity.value
+	var sea_s: float = 0.0
+	var leaking_s: float = 0.0
 	while not _over and is_instance_valid(crossing) and not crossing.finished:
 		if skill > 0.0:
 			_ride(crossing)
 		_step()
+		sea_s += dt
+		if log_events and is_instance_valid(crossing):
+			# What the sea took, and when: a hit is noted at once, a leak's slow drain as a total.
+			var now: float = crossing.integrity.value
+			if was - now >= 2.0:
+				_note("sea %.0f s: raft -%.0f (to %.0f)" % [sea_s, was - now, now])
+			elif was - now > 0.0:
+				leaking_s += was - now
+			was = now
+	if log_events and leaking_s > 0.0:
+		_note("sea: leaks took %.0f in all" % leaking_s)
 	dt = LAND_STEP_S
 	if is_instance_valid(crossing):
 		_note("crossing ended at %.0f%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else ""])

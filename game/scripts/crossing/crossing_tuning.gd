@@ -146,6 +146,11 @@ const PLANK_ID: StringName = &"plank"
 ## under `launch_refuse_below` (absolute integrity, whatever its fittings).
 @export var lashing_wear: float
 @export var lashing_wear_per_stage: float
+## amarras-que-aguantan: the landing wear never takes a raft that set out whole below this (0: it
+## may lose it).
+@export var lashing_wear_floor: float = 0.0
+## The share of its maximum a raft must set out with to count as whole (0: none does).
+@export var lashing_hold_fraction: float = 0.0
 @export var launch_warn_below: float
 @export var launch_refuse_below: float
 
@@ -194,9 +199,20 @@ func wear_at(stage: int) -> float:
 	return lashing_wear + lashing_wear_per_stage * maxi(stage, 0)
 
 
-## `integrity` after that wear, never below 0 (a raft at 0 is lost: nothing is beached).
-func worn(integrity: float, stage: int) -> float:
-	return maxf(integrity - wear_at(stage), 0.0)
+## `integrity` after that wear, never below 0 (a raft at 0 is lost: nothing is beached). A raft that
+## set out whole, at `lashing_hold_fraction` of its `maximum` or more (`launched`), is never lost to
+## the wear alone (amarras-que-aguantan): the wear stops at `lashing_wear_floor`, or at what the sea
+## left when that is less.
+func worn(integrity: float, stage: int, launched: float = 0.0, maximum: float = 0.0) -> float:
+	var floor_at: float = 0.0
+	if held_whole(launched, maximum):
+		floor_at = minf(maxf(integrity, 0.0), lashing_wear_floor)
+	return maxf(integrity - wear_at(stage), floor_at)
+
+
+## True when a raft that set out at `launched` of `maximum` keeps its lashings through the wear.
+func held_whole(launched: float, maximum: float) -> bool:
+	return lashing_wear_floor > 0.0 and lashing_hold_fraction > 0.0 and maximum > 0.0 and launched >= maximum * lashing_hold_fraction - 0.0001
 
 
 ## The flotsam piece at `index`, or &"" outside the table.

@@ -129,7 +129,8 @@ func test_the_coast_cay_scales_for_four_players() -> void:
 	var nuts: int = 0
 	for palm: Palm in four.palms:
 		nuts += palm.coconuts
-	assert_eq(nuts, 28, "10 coconuts × 2.8")
+	# 2026-12-10, tuning-pass-2: 0.8 per extra player (it was 28, 10 × 2.8).
+	assert_eq(nuts, 34, "10 coconuts × 3.4")
 	nuts = 0
 	for palm: Palm in solo.palms:
 		nuts += palm.coconuts
