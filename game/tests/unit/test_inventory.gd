@@ -62,3 +62,23 @@ func test_remove_and_net_round_trip() -> void:
 	copy.from_net(inventory.to_net())
 	assert_eq(copy.count_id(&"driftwood"), 1)
 	assert_eq(copy.to_net(), inventory.to_net())
+
+
+# remainder-drop: a remainder with nowhere to go is reported, never lost without a word.
+func test_a_remainder_that_does_not_fit_is_reported() -> void:
+	inventory.add(&"canned_food", 2)
+	for i: int in 11:
+		inventory.add(&"knife", 1)
+	watch_signals(inventory)
+	inventory.spend_use(0)
+	assert_eq(inventory.slots[0].count, 1, "one can is left in its slot")
+	assert_eq(inventory.count_id(&"caldero"), 0, "no slot for the empty can")
+	assert_signal_emitted_with_parameters(inventory, "overflowed", [&"caldero", 1])
+
+
+func test_a_remainder_that_fits_is_not_reported() -> void:
+	inventory.add(&"canned_food", 1)
+	watch_signals(inventory)
+	inventory.spend_use(0)
+	assert_eq(inventory.count_id(&"caldero"), 1)
+	assert_signal_not_emitted(inventory, "overflowed")

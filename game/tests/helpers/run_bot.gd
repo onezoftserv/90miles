@@ -25,7 +25,7 @@ extends RefCounted
 ## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire,
 ## rain catchers, fittings, the secret cay, trading and talking to NPCs.
 
-enum Policy { ATTENTIVE, RUSHER, IDLE }
+enum Policy { ATTENTIVE, RUSHER, IDLE, NOVICE }
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 ## The step at sea (the crossing tests' 0.1 s) and ashore (0.2 s: walking lands exactly on each
@@ -69,7 +69,9 @@ const BRACE_BEFORE_S: float = 1.5
 const SAFE_TILES: float = 0.3
 ## The tasks that work on a node of the island.
 const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch"]
-const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle"]
+const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
+## The novice explores in blocks of this many tiles a side.
+const BLOCK_TILES: int = 10
 
 
 class Agent extends RefCounted:
@@ -115,6 +117,10 @@ var breathe_to: float = 20.0
 ## Above this in both hunger and thirst, food is not eaten for energy alone (the breather is free).
 var spare_food_above: float = 70.0
 var spare_drinks: int = 4
+## Above 0 the bot knows only what has been within this many tiles of a player (about a screen):
+## pick-ups, palms and drink spots it has not seen do not exist for it, and it walks to ground it
+## has not seen when it wants something it knows no source of. 0: it knows the whole island.
+var sight_tiles: float = 0.0
 var spare_food: int = 2
 var mend_to: float = 80.0
 ## Stops the run on arriving past this many islands (0: the whole run); the report's cause is
@@ -165,6 +171,10 @@ var _pump_wanted: bool = false
 # The island the bot's grids were built for. A capture's scene runs on real frames, so its travel
 # can land before or after `_settle` looks: the island itself is compared, not the index.
 var _entered_id: int = 0
+# The novice's knowledge of the island it stands on: nodes seen, blocks walked, and when it last looked.
+var _known: Dictionary[int, bool] = {}
+var _walked: Dictionary[Vector2i, bool] = {}
+var _looked_at_s: float = -100.0
 var _skipped_at_s: float = -100.0
 var _stopped: bool = false
 var _was_captive: Dictionary[int, bool] = {}
@@ -218,6 +228,21 @@ func _apply_policy() -> void:
 			spare_food = 0
 			# tuning-pass-1: the rusher heeds the raft's orange warning (under 50), no more.
 			mend_to = CrossingTuning.standard().launch_warn_below
+		Policy.NOVICE:
+			# A first run, as a guess: the player reacts when the HUD shouts (a meter in its red, the
+			# raft's orange warning), carries nothing spare, misses more at sea, and knows only the
+			# ground they have walked. They are not careless: they hide from a patrol and wait out a raid.
+			energy_at = 10.0
+			top_energy = 0.0
+			drink_at = 35.0
+			eat_at = 25.0
+			top_thirst = 0.0
+			top_hunger = 0.0
+			spare_drinks = 0
+			spare_food = 0
+			skill = 0.6
+			mend_to = CrossingTuning.standard().launch_warn_below
+			sight_tiles = 11.0
 		Policy.IDLE:
 			energy_at = 0.0
 			top_energy = 0.0
@@ -463,6 +488,9 @@ func _enter_island() -> void:
 			_dry.set_point_solid(cell, _land.is_point_solid(cell) or TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
 	_claims.clear()
 	_bad.clear()
+	_known.clear()
+	_walked.clear()
+	_looked_at_s = -100.0
 	_pinchers.clear()
 	_pinchers_at = -100
 	_launch_tries_s = 0.0
@@ -519,6 +547,7 @@ func _ashore() -> void:
 			_stop["raids"] += 1
 			_note("raid")
 		_raid_was = raid
+		_look()
 		for agent: Agent in agents:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
@@ -651,6 +680,9 @@ func _choose(agent: Agent) -> void:
 	if meters.thirst < drink_at:
 		if _feed(agent, DataEnums.Meter.THIRST):
 			return
+		# The novice knows no water: it goes to look for some before anything else.
+		if _explore(agent):
+			return
 		# Nothing to drink can be had now: no task is dropped for it again for a while.
 		agent.dry_until_s = game_s + 20.0
 	if meters.hunger < eat_at and _feed(agent, DataEnums.Meter.HUNGER):
@@ -679,6 +711,9 @@ func _choose(agent: Agent) -> void:
 		return
 	if raft != null:
 		_begin(agent, &"launch", raft, raft.global_position)
+		return
+	# Nothing known to build with: the novice goes to look.
+	if _explore(agent):
 		return
 	_begin_wait(agent, body.global_position, 5.0)
 
@@ -800,7 +835,7 @@ func _fetch(agent: Agent, meter: DataEnums.Meter) -> bool:
 	if meter == DataEnums.Meter.THIRST:
 		for node: Node in session.get_children():
 			var spot := node as DrinkSpot
-			if spot == null or _bad.has(spot.get_instance_id()):
+			if spot == null or _bad.has(spot.get_instance_id()) or not _knows(spot):
 				continue
 			# A drink that costs more walking than a pick-up twice as far is not worth it.
 			var d: float = body.global_position.distance_to(spot.global_position) * 2.0
@@ -850,7 +885,10 @@ func _build(agent: Agent) -> bool:
 		return true
 	if missing.is_empty():
 		return false
-	# Something is missing and nothing lies about: wait (a teammate may be carrying it here).
+	# Something is missing and nothing known lies about: the novice goes to look; the others wait
+	# (a teammate may be carrying it here).
+	if _explore(agent):
+		return true
 	_begin_wait(agent, body.global_position, 3.0)
 	return true
 
@@ -879,6 +917,9 @@ func _mend(agent: Agent, raft: Raft) -> bool:
 	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == need)
 	if item != null:
 		_begin_pickup(agent, item)
+		return true
+	# The novice knows of none: it looks for some while the raft is under its mark.
+	if _explore(agent):
 		return true
 	# A teammate holds the other half: they mend.
 	return false
@@ -1438,8 +1479,63 @@ func _raid_on() -> bool:
 	return spawner.raid.state == RaidDirector.Stage.WARNING or (spawner.raid.state == RaidDirector.Stage.RAID and not spawner.raid.get(&"_called_home"))
 
 
+# --- what a novice knows ------------------------------------------------------------------------
+
+func _knows(node: Node2D) -> bool:
+	return sight_tiles <= 0.0 or _known.has(node.get_instance_id())
+
+
+# Twice a second: everything within sight of a living player is known from now on, and the block
+# they stand in is walked.
+func _look() -> void:
+	if sight_tiles <= 0.0 or game_s - _looked_at_s < 0.5 or session == null or not is_instance_valid(shell.island):
+		return
+	_looked_at_s = game_s
+	var reach: float = sight_tiles * TILE
+	for agent: Agent in agents:
+		var body := agent.body
+		if not is_instance_valid(body) or body.meters.dead or body.left_island:
+			continue
+		var cell: Vector2i = _cell(body.global_position)
+		for dy: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				_walked[_block(cell + Vector2i(dx, dy) * (BLOCK_TILES / 2))] = true
+		for node: Node in session.pickups.get_children():
+			var item := node as Node2D
+			if item != null and not _known.has(item.get_instance_id()) and item.global_position.distance_to(body.global_position) <= reach:
+				_known[item.get_instance_id()] = true
+		for palm: Palm in shell.island.palms:
+			if is_instance_valid(palm) and not _known.has(palm.get_instance_id()) and palm.global_position.distance_to(body.global_position) <= reach:
+				_known[palm.get_instance_id()] = true
+		for node: Node in session.get_children():
+			var spot := node as DrinkSpot
+			if spot != null and not _known.has(spot.get_instance_id()) and spot.global_position.distance_to(body.global_position) <= reach:
+				_known[spot.get_instance_id()] = true
+
+
+func _block(cell: Vector2i) -> Vector2i:
+	return Vector2i(floori(float(cell.x) / BLOCK_TILES), floori(float(cell.y) / BLOCK_TILES))
+
+
+# The novice walks to the nearest dry ground in a block nobody has walked. False when the bot knows
+# the island already or every block it can reach has been walked.
+func _explore(agent: Agent) -> bool:
+	if sight_tiles <= 0.0:
+		return false
+	var at: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
+		return not _walked.has(_block(cell)) and not TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+	if at == Vector2.INF:
+		return false
+	if trace:
+		_note("peer %d: explore %s" % [agent.peer, _cell(at)])
+	_begin_wait(agent, at, 0.5)
+	return true
+
+
 func _free_for(agent: Agent, node: Node2D) -> bool:
 	if not is_instance_valid(node) or node.is_queued_for_deletion() or _bad.has(node.get_instance_id()):
+		return false
+	if not _knows(node):
 		return false
 	return int(_claims.get(node.get_instance_id(), agent.peer)) == agent.peer
 
@@ -1481,7 +1577,7 @@ func _has_source(agent: Agent, meter: DataEnums.Meter) -> bool:
 				return true
 	if meter == DataEnums.Meter.THIRST:
 		for node: Node in session.get_children():
-			if node is DrinkSpot and not _bad.has(node.get_instance_id()):
+			if node is DrinkSpot and not _bad.has(node.get_instance_id()) and _knows(node as Node2D):
 				return true
 	return false
 

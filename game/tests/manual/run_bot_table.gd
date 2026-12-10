@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle --party=1,4 [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the

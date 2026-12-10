@@ -121,3 +121,33 @@ No code, data table or text comes from any of them.
 - The bot is one reading of "attentive". Its thresholds decide the lowest thirst more than the data does (call 1).
 - 20 seeds give a win rate to about ±10 points. The lone rows on seeds 1–20 and 21–40 differ by 20 points (85% and 65%).
 - The bot calls private functions of the game (`_tick_meters`, `_add_player`, `_on_party_check`, the spawner's `_physics_process`). A rename breaks it loudly, not silently: `test_run_bot.gd` fails.
+
+
+## The novice (added 2026-12-10)
+
+The adversarial review of 2026-12-10 said the tuning chased the careful bot, which knows every island's layout, while `GAME_DESIGN.md` §14 says "Most first runs end on island 2 or 3". The careful bot is an expert; it cannot say where a first run ends. A fourth policy, `novice`, is a guess at a first run. It changes the bot only.
+
+What it assumes, each a knob in `run_bot.gd`:
+
+- **It knows only what it has seen.** A pick-up, a palm or a drink spot does not exist for it until a player has been within 11 tiles of it (about a screen). When it wants something it knows no source of (water, the raft's wood, a mend), it walks to the nearest dry ground in a 10-tile block nobody has walked.
+- **It reacts when the HUD shouts.** It drinks at 35 and eats at 25, mends only under the raft's orange warning (50), and carries no spare water, food or mend kit.
+- **It misses more at sea**: it answers 60% of events (the careful bot 85%).
+- It is not careless: it hides from a patrol and waits out a raid, and it leaves as soon as the raft may.
+
+What it does not model: learning within the run, reading a prompt, lighting a fire, or giving up.
+
+### Measured (seeds 1 to 20, main 320f9ab plus this bot)
+
+| | wins | where the run ends (islands reached) | causes |
+| --- | --- | --- | --- |
+| novice solo | 0 of 20 | island 2: 1, island 3: 9, island 4: 5, island 5: 3, island 6 or later: 2 | thirst 16, drowning 4 |
+| novice four | 1 of 20 | island 4: 5, island 5: 5, island 6: 10 | thirst 10, drowning 9 |
+| careful solo | 17 of 20 | | |
+| careful four | 18 of 20 | | |
+| lone rusher | 3 of 20 | | |
+
+Read with the design's target: a first solo run ends on island 3 or 4 in 14 of 20 seeds, one island later than "2 or 3", and never wins. A player who knows the game wins most runs. That is the shape a roguelite wants (knowledge is the progression), so the safety nets of el-respiro, landing-grace and tuning-pass-2 did not make a first run easy; they made an expert's run reliable. Whether an expert should win 17 of 20 is a separate owner call.
+
+Four first-timers get further (island 5 or 6) because four pairs of eyes find water sooner and one of four answering at sea is enough. The party is easier than solo for novices, which the design does not ask for.
+
+The novice's typical death is the first reef: it lands with a raft at 0 to 35, has to find wood and rope it cannot see on a horseshoe 130 tiles long, and runs dry while looking (stays of 600 to 900 s).

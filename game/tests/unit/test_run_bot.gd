@@ -96,3 +96,14 @@ func _no_wall(report: Dictionary) -> Dictionary:
 	var copy: Dictionary = report.duplicate()
 	copy.erase("wall_ms")
 	return copy
+
+
+# The novice (2026-12-10): a first run as a guess. It knows only the ground it has walked, reacts
+# when the HUD shouts, carries nothing spare and misses more at sea. It must still play a whole
+# run without stalling, and it must find the raft's wood by walking, with exactly 1 player, offline.
+func test_a_novice_solo_explores_builds_a_raft_and_does_not_win_this_seed() -> void:
+	var report: Dictionary = await _play(RunBot.Policy.NOVICE)
+	assert_false(report["stalled"], "the bot never ran out of things to do: %s" % report["cause"])
+	assert_gte(int(report["builds"]), 1, "it found the wood and rope it could not see from the landing")
+	assert_gte(int(report["islands"]), 2, "it left the sandbar")
+	assert_false(report["won"], "seed %d is not a winning seed for a first run (%s)" % [SEED, report["cause"]])
