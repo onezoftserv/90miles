@@ -346,6 +346,7 @@ func tick(delta: float, context: MeterContext) -> void:
 	_soak(delta, context)
 	heat = _soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta))
 	morale += SurvivalRules.morale_rate(context, tuning) * delta
+	_breathe(delta, context)
 	_sink(delta)
 	_snap_empty()
 	# la-travesia "Hunger costs": an empty stomach wears health slowly. Thirst, ten times faster, is
@@ -402,6 +403,31 @@ func eat(hunger_amount: float) -> void:
 	hunger += hunger_amount
 	gain_energy(tuning.meal_energy)
 	_update_states()
+
+
+## el-respiro: seconds this player has stood still on dry land without spending energy (host).
+var _still_s: float = 0.0
+
+
+## el-respiro "Catching your breath": after `breather_delay_s` standing still (or floating), energy
+## comes back at `breather_energy_per_s` up to `breather_energy_cap`, never past the starving cap.
+## A step, a stroke, a craft or any energy spent starts the wait again. Not at sea on a crossing,
+## and not for a player who is down.
+func _breathe(delta: float, context: MeterContext) -> void:
+	if tuning.breather_delay_s <= 0.0 or tuning.breather_energy_per_s <= 0.0:
+		return
+	if not context.still or context.swimming or context.at_sea or context.crafting or downed or last_stand:
+		_still_s = 0.0
+		return
+	_still_s += delta
+	var cap: float = minf(tuning.breather_energy_cap, energy_cap())
+	if _still_s >= tuning.breather_delay_s and energy < cap:
+		energy = minf(energy + tuning.breather_energy_per_s * delta, cap)
+
+
+## True while a breather is giving energy back (the HUD's hint and the tests read it).
+func breathing() -> bool:
+	return tuning.breather_delay_s > 0.0 and _still_s >= tuning.breather_delay_s and energy < minf(tuning.breather_energy_cap, energy_cap())
 
 
 ## A full night in shelter.
@@ -529,6 +555,9 @@ func spend_energy(amount: float) -> float:
 		return 0.0
 	var before: float = energy
 	energy = before - amount
+	# el-respiro: any effort ends a breather and its wait.
+	if before - energy > 0.0:
+		_still_s = 0.0
 	return before - energy
 
 

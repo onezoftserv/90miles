@@ -247,7 +247,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"launch_night": PackedStringArray("La luz te 'tá alumbrando.", "The searchlight's on you."),
 &"missing": PackedStringArray("Falta:", "Needs:"),
 &"needs_more": PackedStringArray("A %s le hace más falta.", "%s needs it more."),
-&"no_strength": PackedStringArray("Sin fuerzas: come algo.", "No strength: eat something."),
+&"no_strength": PackedStringArray("Sin fuerzas: come o descansa.", "No strength: eat or rest."),
 &"needs_tool": PackedStringArray("Con qué %s", "Something to %s"),
 &"percent": PackedStringArray("%d %%", "%d%%"),
 &"raft_fitting_sep": PackedStringArray(" · ", " · "),

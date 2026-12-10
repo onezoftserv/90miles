@@ -272,6 +272,8 @@ func _meter_context() -> MeterContext:
 	# empapao: rain overhead, and a fire to dry by once wet.
 	context.raining = climate.rain
 	context.drying_fire = meters.wetness > 0.0 and meters.soak != null and _near_lit_fire(meters.soak.fire_dry_tiles * TILE_SIZE)
+	# el-respiro: a breather needs hands off the controls (a float on the current still counts).
+	context.still = intent.direction == Vector2.ZERO and not intent.interact_held and not downed and not captive and rest_state == 0
 	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s
 	return context
 

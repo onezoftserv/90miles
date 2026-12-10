@@ -390,10 +390,10 @@ func test_solo_out_of_strength() -> void:
 	site.deposit(body)
 	body.meters.energy = 0.0
 	_stand(body, site.global_position)
-	assert_true(hud.prompt.lines().has("Sin fuerzas: come algo."), "lines: %s" % hud.prompt.lines())
+	assert_true(hud.prompt.lines().has("Sin fuerzas: come o descansa."), "lines: %s" % hud.prompt.lines())
 	body.meters.energy = 10.0
 	_tick()
-	assert_false(hud.prompt.lines().has("Sin fuerzas: come algo."), "gone with energy")
+	assert_false(hud.prompt.lines().has("Sin fuerzas: come o descansa."), "gone with energy")
 
 
 # island-pressure, inventory-hud "Launch warning": a built raft on the sandbar with its patrol boat.

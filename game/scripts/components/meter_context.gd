@@ -42,6 +42,9 @@ var aura_keeps_company: bool = false
 var raining: bool = false
 var drying_fire: bool = false
 
+## el-respiro: hands off the controls: no move direction, no interact held, not down, not captive.
+var still: bool = false
+
 
 ## Day phase, on land, not in shade.
 func in_direct_sun() -> bool:
