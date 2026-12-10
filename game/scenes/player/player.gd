@@ -102,6 +102,7 @@ func _ready() -> void:
 	refresh_local()
 	add_to_group(GROUP)
 	meters.at_sea_source = _departed
+	inventory.overflowed.connect(_on_inventory_overflowed)
 	meters.downed_changed.connect(set_downed)
 	meters.last_stand_changed.connect(_on_last_stand_changed)
 	meters.died.connect(_on_died)
@@ -299,6 +300,16 @@ func _downed_teammates() -> int:
 ## This player rides a crossing: they left the island by a route (the session's departures, the rule
 ## UsePlan refuses item use at sea by), or they walk on a crossing's sea under way in the session. Read
 ## by duck typing: naming the crossing's class here would preload its scene from the player's script.
+# remainder-drop: host. A remainder with no room in the bag is laid where the player stands. On a
+# crossing there is no ground to lay it on, and it goes over the side.
+func _on_inventory_overflowed(item_id: StringName, count: int) -> void:
+	if not is_inside_tree() or not multiplayer.is_server() or left_island or _departed():
+		return
+	var session := CoopSession.of(self)
+	if session != null:
+		session.spawn_pickup(item_id, count, position)
+
+
 func _departed() -> bool:
 	var session := CoopSession.of(self)
 	if session == null:

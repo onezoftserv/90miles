@@ -5,6 +5,9 @@ extends Node
 ## what `from_net` hands them. Items with more than 1 durability do not stack.
 
 signal changed
+## remainder-drop: `count` of `item_id` had no room when it arrived as a remainder (the weight or
+## the slots). Whoever owns the inventory decides where it goes; the body lays it at its feet.
+signal overflowed(item_id: StringName, count: int)
 
 ## jaba-amarra: a replicated bundle is read up to this many stacks, whatever a message says.
 const BUNDLE_NET_MAX: int = 8
@@ -354,8 +357,8 @@ func spend_use(index: int) -> void:
 		slot.clear()
 	elif item.durability > 0:
 		slot.uses_left = item.durability
-	if not item.remainder_item_id.is_empty():
-		add(item.remainder_item_id, 1)
+	if not item.remainder_item_id.is_empty() and add(item.remainder_item_id, 1) < 1:
+		overflowed.emit(item.remainder_item_id, 1)
 	changed.emit()
 
 
