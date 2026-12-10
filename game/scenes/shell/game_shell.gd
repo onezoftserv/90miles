@@ -526,6 +526,8 @@ func _build_run(as_client: bool = false) -> void:
 	NpcKeeper.attach(travel)
 	# recetas-de-oficio: the run's found pages (the mechanic's page beside the first empty raft).
 	FoundPages.attach(travel)
+	# botella-al-mar: the run's bottle and the wreck it points to on the next island.
+	BotellaKeeper.attach(travel)
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)
@@ -582,6 +584,21 @@ func _enter_run() -> void:
 	var danger_music := DangerMusic.new()
 	hud.add_child(danger_music)
 	danger_music.bind(session, session.multiplayer.get_unique_id())
+	# work-wobble: this peer's work tells (wobble, chips, tick), drawn in the world; freed with the tint.
+	var work_fx := WorkFx.new()
+	tint.add_child(work_fx)
+	work_fx.bind(session, session.multiplayer.get_unique_id(), hud.prompt)
+	# radio-de-faena: this peer's work radio, by day while somebody works near camp; freed with the HUD.
+	var radio := WorkRadio.new()
+	radio.danger_state = danger_music.state
+	radio.patrol_source = danger_music.patrol_level
+	hud.add_child(radio)
+	radio.bind(session, session.multiplayer.get_unique_id())
+	work_fx.ticked.connect(radio.note_work)
+	# el-monte-suena: this peer's surf, inland and lagoon beds, from the ground around its player.
+	var monte := MonteAmbience.new()
+	hud.add_child(monte)
+	monte.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
 	hud.add_child(_wait_label)
 

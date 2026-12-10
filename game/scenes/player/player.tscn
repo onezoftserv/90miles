@@ -91,6 +91,15 @@ properties/23/replication_mode = 1
 properties/24/path = NodePath("SurvivalMeters:bleeding_left_s")
 properties/24/spawn = true
 properties/24/replication_mode = 1
+properties/25/path = NodePath("SurvivalMeters:wetness")
+properties/25/spawn = true
+properties/25/replication_mode = 1
+properties/26/path = NodePath("SurvivalMeters:health_max")
+properties/26/spawn = true
+properties/26/replication_mode = 1
+properties/27/path = NodePath("SurvivalMeters:promise")
+properties/27/spawn = true
+properties/27/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2

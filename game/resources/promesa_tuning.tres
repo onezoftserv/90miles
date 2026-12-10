@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PromesaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/animo/promesa_tuning.gd" id="1_promesa"]
+
+[resource]
+script = ExtResource("1_promesa")
+piece_id = &"virgen_del_cayo"
+health_cost = 20.0
+rise_health = 15.0
+floor_max = 40.0
+hold_s = 3.0
+point_offset = Vector2(-12, 5)
+made_cue = &"use_done"
+kept_cue = &"use_done"
+made_es = "Promesa hecha. Lo que uno promete, se cumple."
+made_en = "Promise made. What you promise, you keep."
+kept_es = "No era tu hora. La promesa te levantó."
+kept_en = "It was not your time. The promise got you up."
+line_s = 4.0

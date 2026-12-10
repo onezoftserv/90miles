@@ -1,0 +1,219 @@
+class_name CrossingOverboard
+extends RefCounted
+## lo-que-se-lleva-el-mar (crossing "What the sea takes"): a rider who falls in lets go of the item
+## in their hand. It floats astern of the deck, in the lane they fell in, for the tuning's seconds
+## and then sinks for good. A swimmer takes it back by touch (their own or a mate's); a rider aboard
+## fishes it out with a short hold when it floats within reach; so the swimmer chooses: chase it, or
+## climb back aboard and let it go. Keepsakes and items flagged `kept_overboard` (the knife) never
+## leave the hand. The host owns the list and the inventories; clients hold what it sent in the
+## play state ("adrift") and draw it. Solo is the same rule with no mate to fish it out.
+
+## One floating thing on the wire: [id, item id, count, lane, astern px, sinks at, owner, dropped at].
+const WIRE_SIZE: int = 8
+
+var tuning: OverboardTuning = OverboardTuning.standard()
+## The things afloat, oldest first: {"id", "item", "count", "lane" (tiles east of the line),
+## "y" (px south of the deck's centre when dropped), "from_s", "until_s", "owner"}; the host's also
+## hold "uses" and "spoil".
+var adrift: Array[Dictionary] = []
+## The crossing time each rider last lost something, and last had it sink (the HUD's lines).
+var dropped_at: Dictionary[int, float] = {}
+var sank_at: Dictionary[int, float] = {}
+
+var _next_id: int = 1
+var _points: Dictionary[int, AdriftPoint] = {}
+
+
+## Whether `item` leaves a falling rider's hand: never a keepsake, never an item flagged to stay.
+static func drops(item: ItemData) -> bool:
+	if item == null or item is KeepsakeData or item.category == ItemData.Category.KEEPSAKE:
+		return false
+	return not item.kept_overboard and not item.tags.has(DataEnums.ItemTag.KEEPSAKE)
+
+
+## Host: `peer` has just gone into the water from a deck. What they held, if it drops, leaves their
+## inventory and floats. Returns the floating thing, or an empty Dictionary.
+func fell_in(crossing: Crossing, peer: int) -> Dictionary:
+	var body := crossing.body_of(peer)
+	if body == null or not crossing.vessel_of(peer).has_integrity():
+		return {}
+	var slot: int = ToolVerbs.held_slot(body)
+	if slot == ToolVerbs.NO_SLOT:
+		return {}
+	var held: InventorySlot = body.inventory.slots[slot]
+	if not drops(body.inventory.item_for(held.item_id)):
+		return {}
+	var deck: Rect2 = crossing.deck_rect_of(peer)
+	var thing: Dictionary = {
+		"id": _next_id,
+		"item": held.item_id,
+		"count": held.count,
+		"uses": held.uses_left,
+		"spoil": held.spoil_left_s,
+		"lane": crossing.steer.position + (body.global_position.x - crossing.deck_center().x) / Crossing.TILE_PX,
+		"y": deck.end.y - crossing.deck_center().y + tuning.astern_tiles * Crossing.TILE_PX,
+		"from_s": crossing.elapsed_s,
+		"until_s": crossing.elapsed_s + tuning.float_s,
+		"owner": peer,
+	}
+	_next_id += 1
+	body.inventory.take_from_slot(slot, held.count)
+	adrift.append(thing)
+	while adrift.size() > maxi(tuning.max_adrift, 1):
+		_sink(crossing, adrift[0])
+	dropped_at[peer] = crossing.elapsed_s
+	crossing.touch()
+	return thing
+
+
+## Where `thing` floats now (session coordinates): its lane beside the vessel, falling astern.
+func position_of(crossing: Crossing, thing: Dictionary) -> Vector2:
+	var centre: Vector2 = crossing.deck_center()
+	var drifted: float = maxf(crossing.elapsed_s - float(thing.get("from_s", 0.0)), 0.0) * tuning.drift_tiles_per_s * Crossing.TILE_PX
+	var at := Vector2(centre.x + (float(thing["lane"]) - crossing.steer.position) * Crossing.TILE_PX, centre.y + float(thing["y"]) + drifted)
+	var inside: Rect2 = crossing.sea_rect().grow(-Crossing.TILE_PX * 0.5)
+	return at.clamp(inside.position, inside.end)
+
+
+## The floating thing with `id`, or an empty Dictionary.
+func thing(id: int) -> Dictionary:
+	for entry: Dictionary in adrift:
+		if entry["id"] == id:
+			return entry
+	return {}
+
+
+## Host: `peer` takes floating thing `id` back into their inventory, with the uses and freshness it
+## had. What does not fit stays afloat. False when nothing was taken.
+func take(crossing: Crossing, id: int, peer: int) -> bool:
+	var entry: Dictionary = thing(id)
+	var body := crossing.body_of(peer)
+	if entry.is_empty() or body == null:
+		return false
+	var added: int = body.inventory.add(entry["item"], entry["count"], entry.get("uses", -1), entry.get("spoil", -1.0))
+	if added <= 0:
+		return false
+	entry["count"] = int(entry["count"]) - added
+	if entry["count"] <= 0:
+		adrift.erase(entry)
+	crossing.touch()
+	return true
+
+
+## Host: one step. Things past their time sink; a swimmer touching one takes it.
+func step(crossing: Crossing) -> void:
+	for entry: Dictionary in adrift.duplicate():
+		if crossing.elapsed_s >= float(entry["until_s"]) - Crossing.EPSILON_S:
+			_sink(crossing, entry)
+			continue
+		var at: Vector2 = position_of(crossing, entry)
+		for peer: int in crossing.peers():
+			var body := crossing.body_of(peer)
+			if body == null or crossing.rider_state(peer) != Crossing.Rider.IN_WATER:
+				continue
+			if body.global_position.distance_to(at) <= tuning.touch_tiles * Crossing.TILE_PX and take(crossing, entry["id"], peer):
+				break
+
+
+## Every peer: a fish-out point on each floating thing, where it floats now.
+func refresh(crossing: Crossing) -> void:
+	var afloat: Array[int] = []
+	for entry: Dictionary in adrift:
+		var id: int = entry["id"]
+		afloat.append(id)
+		var point := _points.get(id) as AdriftPoint
+		if not is_instance_valid(point):
+			point = AdriftPoint.new()
+			point.crossing = crossing
+			point.overboard = self
+			point.thing_id = id
+			point.hold_time_s = tuning.grab_hold_s
+			point.priority = tuning.grab_priority
+			point.interacted.connect(_on_fished.bind(point))
+			crossing.add_child(point)
+			_points[id] = point
+		point.draw_offset = Vector2(0.0, tuning.reach_in_tiles * Crossing.TILE_PX)
+		point.global_position = position_of(crossing, entry) - point.draw_offset
+		point.enabled = not crossing.finished
+	for id: int in _points.keys():
+		if not afloat.has(id):
+			if is_instance_valid(_points[id]):
+				_points[id].queue_free()
+			_points.erase(id)
+
+
+## The play state's "adrift": what floats, without what only the host needs.
+func to_array() -> Array:
+	var list: Array = []
+	for entry: Dictionary in adrift:
+		list.append([entry["id"], entry["item"], entry["count"], entry["lane"], entry["y"], entry["until_s"], entry["owner"], entry["from_s"]])
+	var marks: Dictionary = {}
+	marks.merge(dropped_at)
+	var sunk: Dictionary = {}
+	sunk.merge(sank_at)
+	return [list, marks, sunk]
+
+
+## Clients: the host's floating things. Malformed data changes nothing.
+func read(data: Variant, crossing: Crossing) -> void:
+	if not data is Array or (data as Array).size() != 3 or not data[0] is Array or (data[0] as Array).size() > maxi(tuning.max_adrift, 1):
+		return
+	var fresh: Array[Dictionary] = []
+	for raw: Variant in data[0]:
+		if not raw is Array or (raw as Array).size() != WIRE_SIZE:
+			return
+		var row: Array = raw
+		if not row[0] is int or not (row[1] is StringName or row[1] is String) or not row[2] is int or not row[6] is int:
+			return
+		for index: int in [3, 4, 5, 7]:
+			if not (row[index] is float or row[index] is int) or not is_finite(float(row[index])):
+				return
+		if GameState.content.get_entry(&"items", StringName(row[1])) == null or row[2] <= 0:
+			return
+		fresh.append({"id": row[0], "item": StringName(row[1]), "count": row[2], "lane": clampf(float(row[3]), -64.0, 64.0), "y": clampf(float(row[4]), -512.0, 512.0), "until_s": float(row[5]), "owner": row[6], "from_s": float(row[7])})
+	adrift = fresh
+	_read_marks(data[1], dropped_at, crossing)
+	_read_marks(data[2], sank_at, crossing)
+
+
+## coop-reconnect: a rejoined rider's marks follow them.
+func rebind(old_peer: int, new_peer: int) -> void:
+	for entry: Dictionary in adrift:
+		if entry["owner"] == old_peer:
+			entry["owner"] = new_peer
+	for marks: Dictionary[int, float] in [dropped_at, sank_at]:
+		if marks.has(old_peer):
+			marks[new_peer] = marks[old_peer]
+			marks.erase(old_peer)
+
+
+## The line `peer` reads now in `locale`, or "": what they held went in, or sank.
+func line_for(crossing: Crossing, peer: int, locale: String) -> String:
+	var now: float = crossing.elapsed_s
+	if sank_at.has(peer) and now >= sank_at[peer] and now < sank_at[peer] + tuning.line_s:
+		return CrossingText.pick(tuning.sank, locale)
+	if dropped_at.has(peer) and now >= dropped_at[peer] and now < dropped_at[peer] + tuning.line_s:
+		return CrossingText.pick(tuning.dropped, locale)
+	return ""
+
+
+func _read_marks(raw: Variant, into: Dictionary[int, float], crossing: Crossing) -> void:
+	if not raw is Dictionary:
+		return
+	for peer: Variant in raw:
+		var at: Variant = raw[peer]
+		if peer is int and crossing.peers().has(peer) and (at is float or at is int) and is_finite(float(at)):
+			into[peer] = float(at)
+
+
+func _sink(crossing: Crossing, entry: Dictionary) -> void:
+	adrift.erase(entry)
+	sank_at[int(entry["owner"])] = crossing.elapsed_s
+	crossing.touch()
+
+
+func _on_fished(by: Node, point: AdriftPoint) -> void:
+	if not is_instance_valid(point) or not is_instance_valid(point.crossing) or not point.crossing.multiplayer.is_server():
+		return
+	if point.usable_by(by):
+		take(point.crossing, point.thing_id, point.crossing.peer_of(by as PlayerBody))

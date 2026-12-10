@@ -13,6 +13,7 @@ amount = 8.0
 [sub_resource type="Resource" id="Effect_noise"]
 script = ExtResource("1_effect")
 kind = 39
+ref_id = &"maracas"
 radius_tiles = 12.0
 
 [sub_resource type="Resource" id="Use_play"]

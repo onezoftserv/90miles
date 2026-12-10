@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="CalderoTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/caldero_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/crafting/caldero_ingredient.gd" id="2_ingredient"]
+[ext_resource type="Script" path="res://scripts/crafting/caldero_dish.gd" id="3_dish"]
+
+[sub_resource type="Resource" id="In_fish_raw"]
+script = ExtResource("2_ingredient")
+item_id = &"fish_raw"
+tags = Array[StringName]([&"pescao"])
+
+[sub_resource type="Resource" id="In_fish_cooked"]
+script = ExtResource("2_ingredient")
+item_id = &"fish_cooked"
+tags = Array[StringName]([&"pescao"])
+
+[sub_resource type="Resource" id="In_crab_raw"]
+script = ExtResource("2_ingredient")
+item_id = &"crab_raw"
+tags = Array[StringName]([&"pescao"])
+
+[sub_resource type="Resource" id="In_crab_cooked"]
+script = ExtResource("2_ingredient")
+item_id = &"crab_cooked"
+tags = Array[StringName]([&"pescao"])
+
+[sub_resource type="Resource" id="In_lobster"]
+script = ExtResource("2_ingredient")
+item_id = &"lobster"
+tags = Array[StringName]([&"pescao"])
+
+[sub_resource type="Resource" id="In_oysters"]
+script = ExtResource("2_ingredient")
+item_id = &"oysters"
+tags = Array[StringName]([&"pescao"])
+
+[sub_resource type="Resource" id="In_conch"]
+script = ExtResource("2_ingredient")
+item_id = &"conch"
+tags = Array[StringName]([&"pescao"])
+
+[sub_resource type="Resource" id="In_pescado_salao"]
+script = ExtResource("2_ingredient")
+item_id = &"pescado_salao"
+tags = Array[StringName]([&"pescao", &"sal"])
+
+[sub_resource type="Resource" id="In_hutia_raw"]
+script = ExtResource("2_ingredient")
+item_id = &"hutia_raw"
+tags = Array[StringName]([&"carne"])
+
+[sub_resource type="Resource" id="In_hutia_cooked"]
+script = ExtResource("2_ingredient")
+item_id = &"hutia_cooked"
+tags = Array[StringName]([&"carne"])
+
+[sub_resource type="Resource" id="In_iguana_cooked"]
+script = ExtResource("2_ingredient")
+item_id = &"iguana_cooked"
+tags = Array[StringName]([&"carne"])
+
+[sub_resource type="Resource" id="In_bird_eggs"]
+script = ExtResource("2_ingredient")
+item_id = &"bird_eggs"
+tags = Array[StringName]([&"carne"])
+
+[sub_resource type="Resource" id="In_canned_food"]
+script = ExtResource("2_ingredient")
+item_id = &"canned_food"
+tags = Array[StringName]([&"carne"])
+
+[sub_resource type="Resource" id="In_mango"]
+script = ExtResource("2_ingredient")
+item_id = &"mango"
+tags = Array[StringName]([&"fruta"])
+
+[sub_resource type="Resource" id="In_coco"]
+script = ExtResource("2_ingredient")
+item_id = &"coco"
+tags = Array[StringName]([&"fruta"])
+
+[sub_resource type="Resource" id="In_sea_grapes"]
+script = ExtResource("2_ingredient")
+item_id = &"sea_grapes"
+tags = Array[StringName]([&"sazon"])
+
+[sub_resource type="Resource" id="In_rum"]
+script = ExtResource("2_ingredient")
+item_id = &"rum"
+tags = Array[StringName]([&"sazon"])
+
+[sub_resource type="Resource" id="In_salt"]
+script = ExtResource("2_ingredient")
+item_id = &"salt"
+tags = Array[StringName]([&"sal"])
+
+[sub_resource type="Resource" id="Dish_sancocho_sazonao"]
+script = ExtResource("3_dish")
+dish_id = &"sancocho_sazonao"
+all_of = Array[StringName]([&"sazon"])
+any_of = Array[StringName]([&"pescao", &"carne", &"comida"])
+
+[sub_resource type="Resource" id="Dish_sancocho_salao"]
+script = ExtResource("3_dish")
+dish_id = &"sancocho_salao"
+all_of = Array[StringName]([&"sal"])
+any_of = Array[StringName]([&"pescao", &"carne", &"comida"])
+
+[sub_resource type="Resource" id="Dish_compota"]
+script = ExtResource("3_dish")
+dish_id = &"compota"
+all_of = Array[StringName]([&"fruta"])
+none_of = Array[StringName]([&"pescao", &"carne", &"comida", &"sal"])
+
+[sub_resource type="Resource" id="Dish_sancocho"]
+script = ExtResource("3_dish")
+dish_id = &"sancocho"
+any_of = Array[StringName]([&"pescao", &"carne", &"comida"])
+none_of = Array[StringName]([&"fruta"])
+
+[resource]
+script = ExtResource("1_table")
+pot_item_id = &"caldero"
+min_ingredients = 2
+max_ingredients = 3
+cook_hold_s = 4.0
+ingredients = Array[ExtResource("2_ingredient")]([SubResource("In_fish_raw"), SubResource("In_fish_cooked"), SubResource("In_crab_raw"), SubResource("In_crab_cooked"), SubResource("In_lobster"), SubResource("In_oysters"), SubResource("In_conch"), SubResource("In_pescado_salao"), SubResource("In_hutia_raw"), SubResource("In_hutia_cooked"), SubResource("In_iguana_cooked"), SubResource("In_bird_eggs"), SubResource("In_canned_food"), SubResource("In_mango"), SubResource("In_coco"), SubResource("In_sea_grapes"), SubResource("In_rum"), SubResource("In_salt")])
+default_food_tag = &"comida"
+substance_tags = Array[StringName]([&"pescao", &"carne", &"comida", &"fruta"])
+dishes = Array[ExtResource("3_dish")]([SubResource("Dish_sancocho_sazonao"), SubResource("Dish_sancocho_salao"), SubResource("Dish_compota"), SubResource("Dish_sancocho")])
+bad_dish_id = &"mazacote"
+noon_heat_per_s = 1.0
+noon_heat_tiles = 2.0

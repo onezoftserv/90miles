@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/mazacote.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_0"]
+script = ExtResource("1_effect")
+meter = 2
+amount = 12.0
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("1_effect")
+meter = 5
+amount = -3.0
+
+[sub_resource type="Resource" id="Use_eat"]
+script = ExtResource("3_use")
+time_s = 2.0
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_0"), SubResource("Effect_1")])
+
+[resource]
+script = ExtResource("2_item")
+description_es = "Eso no pegaba, o algo ya 'taba podrío. Un mazacote que llena poco y no alegra a nadie. Se come, que es lo que hay."
+description_en = "That didn't go together, or something was already rotten. A lump that fills little and cheers nobody. You eat it; it's what there is."
+sprite = ExtResource("icon")
+category = 1
+tags = Array[int]([0])
+short_name_es = "mazacote"
+short_name_en = "mush"
+stack_size = 3
+weight = 0.4
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_eat")])
+spoil_s = 900.0
+id = &"mazacote"
+name_es = "Mazacote"
+name_en = "Mazacote"

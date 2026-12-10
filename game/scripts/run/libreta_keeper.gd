@@ -51,6 +51,8 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 		var extra: int = _argument_count(to, LANDED_SIGNAL)
 		to.connect(LANDED_SIGNAL, keeper._on_landed.unbind(extra) if extra > 0 else keeper._on_landed)
 	keeper._place_note()
+	# apuntes: what this peer's player notes down by watching, kept beside the libreta.
+	ApuntesKeeper.attach(keeper)
 	return keeper
 
 
@@ -148,6 +150,8 @@ func close_run(summary: RunSummary) -> void:
 	summary.landed = party_landed()
 	if summary.landed:
 		land()
+		# el-recomendado: a run that landed opens the hard background on this install, for good.
+		perfil.keep_win()
 	var kept: Libreta = book()
 	for entry: Dictionary in kept.entries:
 		summary.libreta.append(_page(entry, locale))

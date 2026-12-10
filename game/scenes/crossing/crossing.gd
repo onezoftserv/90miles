@@ -96,6 +96,17 @@ var early: Dictionary[int, bool] = {}
 var bailers: Dictionary[int, float] = {}
 ## vela-de-lona (crossing "Tarp sail"): a fitted raft's sail: its state, its pace and its points.
 var sail: CrossingSail = CrossingSail.new()
+## lo-que-se-lleva-el-mar (crossing "What the sea takes"): what fell from riders' hands and floats.
+var overboard: CrossingOverboard = CrossingOverboard.new()
+## golpe-de-mar (crossing "Golpe de mar"): who holds on, and the swells that landed.
+var swell: CrossingSwell = CrossingSwell.new()
+## pesca-de-arrastre (crossing "Stern line"): the shared deck's hand line and the fish on it.
+var troll: CrossingTroll = CrossingTroll.new()
+## botella-al-mar (crossing "Bottle with a note"): who fished the bottle out.
+var bottle: CrossingBottle = CrossingBottle.new()
+## fe-en-la-orilla (crossing "False lights"): the last crossing's lights and what following the
+## false ones costs. Every peer works it out alone; nothing is sent.
+var fe: FalseShore = FalseShore.new()
 
 var _session: CoopSession
 # Host: seconds each rider has stood at their bow spot, aboard, untied and not paddling.
@@ -149,6 +160,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
 		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
 		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
+		# botella-al-mar: a run that already found its bottle meets no other.
+		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
 	if rolled != null:
 		# Every peer in the run heard the route start just before, so it has this crossing. A peer
@@ -234,12 +247,21 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 			_add_board(_peers[index], index)
 	_make_paddles()
 	sail.refit(self)
+	# golpe-de-mar and pesca-de-arrastre: the hold-on points and the stern line, on every peer; the
+	# host (the peer that came with a plan it rolled) also rolls the line's bites.
+	swell.setup(self)
+	troll.setup(self)
+	if rolled != null and session.multiplayer.is_server():
+		troll.roll_bites(self)
+	add_child(CrossingSwellLook.new())
 	for index: int in _peers.size():
 		_enter_rider(_peers[index], index)
 	# The crossing's own HUD on every peer; it shows only to this crossing's riders.
 	var hud := CrossingHud.new()
 	hud.name = "Hud"
 	add_child(hud)
+	# Drawing only (fe-en-la-orilla): the last crossing's lights on the horizon.
+	add_child(FalseShoreView.create())
 	# Drawing only: a fitted raft's fittings over its deck (island-stop), just above the deck.
 	if shared and route.vessel == DataEnums.Vessel.RAFT:
 		var fitted_look := RaftFittingsLook.create()
@@ -326,13 +348,17 @@ func advance(delta: float) -> void:
 	if finished or plan == null or not multiplayer.is_server():
 		return
 	# vela-de-lona: a set sail runs the crossing's clock faster (1 with none, furled or in a squall).
-	elapsed_s += delta * sail.pace(self)
+	# fe-en-la-orilla: a vessel following the false lights runs it slower.
+	elapsed_s += delta * sail.pace(self) * fe.pace(self)
+	fe.count(self, delta)
 	steer.step(delta, tuning, _active_paddlers(), in_blow())
 	# Leaks drain before this step's beats fire, so a leak opened now drains from the next step.
 	_drain_leaks(delta)
 	_watch_bow(delta)
 	_warn_sharks()
 	threats.tick(self, delta)
+	swell.step(self)
+	troll.step(self, delta)
 	var reached_s: float = elapsed_s + EPSILON_S
 	for item: RefCounted in plan.due(_fired_to_s, reached_s):
 		_fire(item as CrossingBeat)
@@ -341,6 +367,7 @@ func advance(delta: float) -> void:
 		_tick_rider(peer, delta)
 	_cut_swimmers()
 	_touch_flotsam()
+	overboard.step(self)
 	_refresh_points()
 	if elapsed_s >= plan.length_s - EPSILON_S:
 		_finish()
@@ -572,7 +599,10 @@ func take_flotsam(index: int, peer: int) -> bool:
 	if beat == null or beat.kind != CrossingBeat.Kind.FLOTSAM or taken.has(index) or body == null:
 		return false
 	var piece: StringName = tuning.flotsam_piece(beat.extra)
-	if piece == CrossingTuning.PLANK_ID:
+	if piece == BottleTuning.PIECE_ID:
+		# botella-al-mar: the bottle is no item: it is read, and the run's keeper owes a wreck.
+		bottle.fished(self, peer)
+	elif piece == CrossingTuning.PLANK_ID:
 		var vessel := vessel_of(peer)
 		if not vessel.intact():
 			return false
@@ -646,6 +676,8 @@ func flotsam_name(index: int, locale: String) -> String:
 	if beat == null:
 		return ""
 	var piece: StringName = tuning.flotsam_piece(beat.extra)
+	if piece == BottleTuning.PIECE_ID:
+		return CrossingText.pick(bottle.tuning.piece_name, locale)
 	var item := GameState.content.get_entry(&"items", piece) as ItemData
 	return item.get_display_name(locale) if item != null else ""
 
@@ -668,6 +700,8 @@ func throw_in(peer: int) -> void:
 		return
 	_set_state(peer, Rider.IN_WATER)
 	body.meters.spend_energy(tuning.fall_in_energy)
+	# lo-que-se-lleva-el-mar: what they held goes into the water with them.
+	overboard.fell_in(self, peer)
 
 
 func tie(peer: int) -> void:
@@ -740,11 +774,27 @@ func play_state() -> Dictionary:
 	var bailer_map: Dictionary = {}
 	bailer_map.merge(bailers)
 	var crew: Dictionary = {"lookout": lookout, "early": early.keys(), "bailers": bailer_map}
-	return {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list, "crew": crew, "sail": sail.code()}
+	var play: Dictionary = {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list, "crew": crew, "sail": sail.code()}
+	# The four crossing changes of 2026-12-10: floating things, swells, the stern line (and the shark
+	# passes its blood added to the plan) and the bottle.
+	play["adrift"] = overboard.to_array()
+	play["swell"] = swell.to_array()
+	play["troll"] = troll.to_array()
+	play["late"] = plan.late_array() if plan != null else []
+	play["bottle"] = bottle.taker
+	return play
 
 
 ## Clients and joiners: the host's play state; malformed parts are ignored.
 func apply_play(play: Dictionary) -> void:
+	# pesca-de-arrastre: the passes blood added come first, so the fins and shooed passes that name
+	# them by index are in range below.
+	if plan != null and play.has("late"):
+		plan.read_late(play["late"], troll.tuning.blood_sharks)
+	overboard.read(play.get("adrift"), self)
+	swell.read(play.get("swell"), self)
+	troll.read(play.get("troll"), self)
+	bottle.read(play.get("bottle"), self)
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):
@@ -847,7 +897,8 @@ func _process(delta: float) -> void:
 	_scroll_px = fmod(_scroll_px + tuning.scroll_tiles_per_s * TILE_PX * route.speed_multiplier * delta, TILE_PX * 4.0)
 	# Clients run the host's clock and position forward between messages, so hazards slide smoothly.
 	if plan != null and not finished and is_inside_tree() and not multiplayer.is_server():
-		elapsed_s = minf(elapsed_s + delta * sail.pace(self), plan.length_s)
+		elapsed_s = minf(elapsed_s + delta * sail.pace(self) * fe.pace(self), plan.length_s)
+		fe.count(self, delta)
 		steer.extrapolate(delta, tuning)
 		_refresh_play_points()
 
@@ -859,6 +910,8 @@ func _fire(event: CrossingBeat) -> void:
 				weather.warn_weather(&"squall")
 		CrossingBeat.Kind.SQUALL:
 			_squall()
+		CrossingBeat.Kind.SWELL:
+			swell.land(self, event)
 		_:
 			threats.resolve(event, self)
 
@@ -996,9 +1049,10 @@ func _tick_rider(peer: int, delta: float) -> void:
 # Keeping up with the vessel is swimming whether or not the rider moves; with no energy left the
 # rider floats and drowns.
 func _swim(body: PlayerBody, delta: float) -> void:
-	body.meters.spend_energy(tuning.pace_drain_per_s * route.swim_drain_multiplier * delta)
+	# relleno-de-goma: a float worn on the body halves what the water takes.
+	body.meters.spend_energy(tuning.pace_drain_per_s * route.swim_drain_multiplier * Flotador.sea_drain_factor(body) * delta)
 	if body.meters.energy <= EPSILON_S:
-		body.meters.harm(tuning.drown_health_per_s * delta, DeathCause.DROWNING)
+		body.meters.harm(tuning.drown_health_per_s * Flotador.drown_factor(body) * delta, DeathCause.DROWNING)
 	if integrity.intact() and deck_rect().has_point(body.global_position):
 		body.global_position = _edge_outside(body.global_position, deck_rect())
 	for peer: int in boards:
@@ -1139,6 +1193,10 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	if bailers.has(old_peer):
 		bailers[new_peer] = bailers[old_peer]
 		bailers.erase(old_peer)
+	overboard.rebind(old_peer, new_peer)
+	swell.rebind(old_peer, new_peer)
+	troll.rebind(old_peer, new_peer)
+	bottle.rebind(old_peer, new_peer)
 	if _bow_s.has(old_peer):
 		_bow_s[new_peer] = _bow_s[old_peer]
 		_bow_s.erase(old_peer)
@@ -1365,6 +1423,9 @@ func _touch_flotsam() -> void:
 # peer has (the host each step, a client each frame), so a client's prompts follow the host's.
 func _refresh_play_points() -> void:
 	_refresh_grab_points()
+	overboard.refresh(self)
+	swell.refresh(self)
+	troll.refresh(self)
 	# A fin's shoo point is on from its warning to its strike, unless it was shooed.
 	for index: int in _shoo_points:
 		var beat := plan.beat_at(index) if plan != null else null

@@ -36,6 +36,9 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var title: String = item.get_display_name(locale)
 	card._add(words.line(&"count", locale) % [title, count] if count > 1 else title, Tone.TITLE, width)
 	card._add(weight_row(item, count, body, tuning, words, locale), Tone.PLAIN, width)
+	# jaba-amarra: what is tied up in a sealed bundle.
+	if held != null and not held.bundle.is_empty() and body != null:
+		card._wrap(Jaba.contents_line(body.inventory, held, locale).split(LIST), LIST, Tone.PLAIN, width)
 	if item.durability > 1 and held != null:
 		card._add(tuning.word(&"uses_left", locale) % [held.uses_left, item.durability], Tone.WARN if held.uses_left <= 1 else Tone.PLAIN, width)
 	# The first use in full; each other use on one row. A use on a teammate is left out solo.

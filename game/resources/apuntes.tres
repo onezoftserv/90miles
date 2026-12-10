@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="ApuntesTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/apuntes/apuntes_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/apuntes/apunte.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Apunte_land_crab"]
+script = ExtResource("2_row")
+creature_id = &"land_crab"
+text_es = "El cangrejo de noche primero mira lo que tú cargas y después levanta las muelas. Si lo veo fijarse en alguien, ya sé lo que viene."
+text_en = "The night crab first eyes what you carry, then raises its claws. If I see it fix on someone, I know what's coming."
+perk = 1
+perk_es = "Marca al cangrejo en cuanto se fija en alguien."
+perk_en = "Marks a crab the moment it fixes on someone."
+aware_states = Array[StringName]([&"STEAL", &"PINCH", &"CHASE"])
+mark_states = Array[StringName]([&"SEEK", &"CHASE"])
+
+[sub_resource type="Resource" id="Apunte_raid_crab"]
+script = ExtResource("2_row")
+creature_id = &"raid_crab"
+text_es = "Los coloraos no salen de uno en uno: primero se juntan, como cola pa'l pan, y después marchan to's a la vez."
+text_en = "The red crabs don't come one by one: first they gather, like a bread queue, then they all march at once."
+perk = 1
+perk_es = "Marca a los coloraos mientras se juntan."
+perk_en = "Marks the red crabs while they gather."
+aware_states = Array[StringName]([&"PINCH", &"STEAL", &"HOLD"])
+mark_states = Array[StringName]([&"GATHER"])
+
+[sub_resource type="Resource" id="Apunte_crab_nest"]
+script = ExtResource("2_row")
+creature_id = &"crab_nest"
+text_es = "La cangrejera avisa: primero se mueve la arena, después salen. El que pasa agacha'o y despacio no despierta a nadie."
+text_en = "The crab nest gives warning: first the sand shifts, then out they come. Whoever passes crouched and slow wakes nobody."
+aware_states = Array[StringName]([&"KICKED"])
+calm_only = true
+
+[sub_resource type="Resource" id="Apunte_reef_shark"]
+script = ExtResource("2_row")
+creature_id = &"reef_shark"
+text_es = "El tiburón no ataca de una: da vueltas, cada vez más cerca, como inspector buscando la multa."
+text_en = "The shark doesn't strike straight away: it circles, closer each time, like an inspector looking for the fine."
+perk = 1
+perk_es = "Marca al tiburón cuando empieza a rondar."
+perk_en = "Marks the shark when it starts to prowl."
+aware_states = Array[StringName]([&"CIRCLE", &"STRIKE"])
+mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
+
+[sub_resource type="Resource" id="Apunte_seagull"]
+script = ExtResource("2_row")
+creature_id = &"seagull"
+text_es = "La gaviota no le roba al que la mira: espera a que uno vire la cara. Igualita que el bodeguero con la pesa."
+text_en = "The gull doesn't rob whoever is watching it: it waits for you to look away. Just like the bodega man with his scales."
+aware_states = Array[StringName]([&"SWOOP", &"FLEE"])
+
+[sub_resource type="Resource" id="Apunte_gull_colony"]
+script = ExtResource("2_row")
+creature_id = &"gull_colony"
+text_es = "Tres gaviotas en un nido son un comité: una vigila, otra grita y la tercera se lleva la comida."
+text_en = "Three gulls on a nest are a committee: one keeps watch, one shouts and the third takes the food."
+calm_only = true
+
+[sub_resource type="Resource" id="Apunte_hutia"]
+script = ExtResource("2_row")
+creature_id = &"hutia"
+text_es = "La jutía come tranquila y se queda tiesa cuando oye algo. El que camina suave, come jutía."
+text_en = "The hutía feeds in peace and freezes when it hears something. Whoever walks softly eats hutía."
+aware_states = Array[StringName]([&"FLEE", &"COWER"])
+
+[sub_resource type="Resource" id="Apunte_stray_dog"]
+script = ExtResource("2_row")
+creature_id = &"stray_dog"
+text_es = "El perro flaco le ladra a lo que viene antes de que llegue, y mira pa' donde viene. Cuando se acaba la comida, se acaba la amistad."
+text_en = "The skinny dog barks at what's coming before it arrives, and faces where it comes from. When the food runs out, so does the friendship."
+perk = 1
+perk_es = "Marca al perro cuando ya le suena la barriga."
+perk_en = "Marks the dog once its belly is growling."
+aware_states = Array[StringName]([&"BARK"])
+mark_states = Array[StringName]([&"HUNGRY"])
+
+[sub_resource type="Resource" id="Apunte_fisherman_dog"]
+script = ExtResource("2_row")
+creature_id = &"fisherman_dog"
+text_es = "El perro del pescador 'tá amarra'o, pero la voz no: primero levanta las orejas, después gruñe. A las orejas hay que hacerles caso."
+text_en = "The fisherman's dog is tied up, but its voice isn't: first the ears go up, then the growl. Heed the ears."
+calm_only = true
+
+[sub_resource type="Resource" id="Apunte_patrol_boat"]
+script = ExtResource("2_row")
+creature_id = &"patrol_boat"
+text_es = "La lancha da la vuelta siempre igual, como guagua con ruta. Y antes de bajar el bote se queda de frente a la playa que escogió."
+text_en = "The patrol boat makes the same round every time, like a bus on its route. And before lowering the dinghy it sits facing the beach it picked."
+perk = 2
+perk_es = "Marca la playa donde va a desembarcar la escuadra desde que baja el bote."
+perk_en = "Marks the beach where the squad will land from the moment the dinghy is lowered."
+aware_states = Array[StringName]([&"ALERT_LOCK", &"ALERT_SEARCH", &"CHASE"])
+away_states = Array[StringName]([&"AWAY", &"HORIZON"])
+needs_unspotted = true
+sight_tiles = 18.0
+
+[sub_resource type="Resource" id="Apunte_shore_soldier"]
+script = ExtResource("2_row")
+creature_id = &"shore_soldier"
+text_es = "El guardafrontera no pelea: busca. Primero la candela, después donde te vieron, después camina el cayo. Y cuando va derecho a un punto, no mira pa' los la'os."
+text_en = "The border guard doesn't fight: he searches. First the fire, then where you were seen, then he walks the cay. And when he heads straight for a point, he doesn't look sideways."
+perk = 1
+perk_es = "Marca al guardia cuando va derecho a un punto."
+perk_en = "Marks the guard when he heads straight for a point."
+aware_states = Array[StringName]([&"CHASE", &"ESCORT"])
+mark_states = Array[StringName]([&"POINT_SEARCH"])
+needs_unspotted = true
+
+[resource]
+script = ExtResource("1_table")
+watch_s = 10.0
+sight_tiles = 9.0
+max_in_use = 3
+still_px_per_s = 2.0
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier")])
+bar_size = Vector2(12, 2)
+bar_lift_px = 20.0
+bar_back = Color(0.133, 0.125, 0.204, 1)
+bar_fill = Color(0.96, 0.93, 0.8, 1)
+mark_px = 3.0
+mark_lift_px = 22.0
+mark_color = Color(0.98, 0.95, 0.21, 1)
+mark_outline = Color(0.133, 0.125, 0.204, 1)

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="InspectorData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/inspector_data.gd" id="1_inspector"]
+
+[resource]
+script = ExtResource("1_inspector")
+chance = 0.5
+contraband_ids = Array[StringName]([&"lobster"])
+sight_tiles_day = 6.0
+sight_tiles_night = 3.0
+halt_s = 6.0
+run_tiles = 9.0
+seize_tiles = 3.0
+fine_value = 3
+fine_last_categories = Array[int]([3, 5])
+bribe_value = 4
+calm_s = 20.0
+signal_every_s = 20.0
+signal_noise_tiles = 12.0
+watched_npc_id = &"ramon"
+watched_prefix = "watched_"

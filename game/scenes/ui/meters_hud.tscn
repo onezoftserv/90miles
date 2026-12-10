@@ -117,3 +117,10 @@ key = &"bleeding"
 icon_texture = ExtResource("i_bleeding")
 word_text = "Sangrando"
 fill_color = Color(0.85098039, 0.34117647, 0.38823529, 1)
+
+[node name="Soaked" parent="Panel/Bars" instance=ExtResource("5_status")]
+visible = false
+layout_mode = 2
+key = &"soaked"
+word_text = "Mojao"
+fill_color = Color(0.37254903, 0.8039216, 0.89411765, 1)

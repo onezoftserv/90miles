@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+poi_id = &"palm_grove"
+min_island = 6
+max_island = 6
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "La presidenta del Comité del cayo, de sesenta y siete años. De día cambia cosas y chismes en su portal; de noche enciende el bombillo y hace la guardia, y ahí no conoce a nadie."
+description_en = "The president of the Comité of the cay, sixty-seven. By day she swaps goods and gossip on her porch; at night she lights the bulb and keeps watch, and then she knows nobody."
+category = 2
+age = 67
+dialogue_mode = 1
+dialogue_id = &"fefa_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+id = &"fefa"
+name_es = "Fefa"
+name_en = "Fefa"

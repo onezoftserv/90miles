@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="TideTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/tide_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/world/tide_loot.gd" id="2_loot"]
+
+[sub_resource type="Resource" id="Loot_fins"]
+script = ExtResource("2_loot")
+item_id = &"fins"
+weight = 1.0
+
+[sub_resource type="Resource" id="Loot_lure"]
+script = ExtResource("2_loot")
+item_id = &"lure"
+weight = 2.0
+
+[sub_resource type="Resource" id="Loot_flare"]
+script = ExtResource("2_loot")
+item_id = &"flare"
+weight = 2.0
+
+[sub_resource type="Resource" id="Loot_can"]
+script = ExtResource("2_loot")
+item_id = &"canned_food"
+count = 2
+weight = 2.0
+
+[sub_resource type="Resource" id="Loot_compass"]
+script = ExtResource("2_loot")
+item_id = &"compass"
+weight = 1.0
+
+[sub_resource type="Resource" id="Loot_conch"]
+script = ExtResource("2_loot")
+item_id = &"conch"
+weight = 2.0
+
+[resource]
+script = ExtResource("1_tuning")
+turns_s = Array[float]([90.0, 270.0, 450.0, 630.0])
+low_at_dawn = false
+warn_s = 45.0
+warn_steps = 3
+band_tiles = 1
+chamber_cells = 3
+chamber_min_tiles = 2
+chamber_max_tiles = 4
+cache_hold_s = 4.0
+cache_rolls = 2
+cache_loot = Array[ExtResource("2_loot")]([SubResource("Loot_fins"), SubResource("Loot_lure"), SubResource("Loot_flare"), SubResource("Loot_can"), SubResource("Loot_compass"), SubResource("Loot_conch")])
+caught_meters = Dictionary[int, float]({
+4: -12.0,
+5: -8.0
+})
+sweep_chance = 0.5
+sweep_units = 1

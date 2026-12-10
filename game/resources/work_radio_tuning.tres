@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="WorkRadioTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/work_radio_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+loop_id = &"radio_faena"
+level = 1.0
+phases = Array[int]([0, 1])
+camp_tiles = 7.0
+linger_s = 20.0
+near_tiles = 4.0
+far_tiles = 16.0
+patrol_quiets = true

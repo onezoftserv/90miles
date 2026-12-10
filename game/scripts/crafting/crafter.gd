@@ -117,8 +117,16 @@ func can_craft(recipe: RecipeData) -> bool:
 func recipe_time(recipe: RecipeData) -> float:
 	var fast := _fast_item(recipe)
 	if fast != null and fast.tool_action_time_s >= 0.0:
-		return fast.tool_action_time_s
-	return recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0))
+		return _wet_hands(recipe, fast.tool_action_time_s)
+	return _wet_hands(recipe, recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0)))
+
+
+# empapao: wet hands light a fire slower (SoakTuning.wet_hands_factor, on the recipes it names).
+# Every peer reads the synced status, so the HUD's ring and the host's hold agree.
+func _wet_hands(recipe: RecipeData, seconds: float) -> float:
+	if body == null or body.meters == null or body.meters.soak == null:
+		return seconds
+	return body.meters.soak.lighting_time(recipe.id, seconds, body.meters.has_status(DataEnums.Status.SOAKED))
 
 
 # The recipe's speed-up for this player's background skill, 1 without one.
@@ -387,6 +395,9 @@ func _finish(recipe: RecipeData) -> bool:
 	if not recipe.output_item_id.is_empty() and inventory.add(recipe.output_item_id, recipe.output_count) < recipe.output_count:
 		inventory.from_net(before)
 		return false
+	# el-manual "Te tiro un cabo": a lent recipe has one make fewer (a raft job spends it when it opens).
+	if oficio != null:
+		oficio.spend(recipe.id)
 	return true
 
 

@@ -50,11 +50,24 @@ Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where th
 
 - **Spoilage.** Food with a `spoil_s` turns while carried, per stack: fresh, *pasao* under 40 % of its time left (every gain halved), *podrío* at 0 (a quarter, and −12 health over 20 s). The item line says so. Raw fish, crab, lobster and conch keep 900 s (1.25 days), oysters 720 s, cooked meat and fish and eggs 1800 s, mango and sea grapes 2400 s. Coconuts, cans, the identify-game plants and salted catch never spoil. Food on the ground has no clock until it is picked up.
 - **Sal de charco** (`salt`): 2 crusts of 2 on each island's rocks (or tide line), a 3 s hold. Its use salts one carried raw fish, lobster or crab into pesca'o sala'o in 4 s, anywhere.
+- **Amarre marinero** (`raft_amarre`, `el-manual`): a mend no one starts with: 1 rope alone at the raft, 10 s, +45 integrity. Learned for the run by putting together *el manual moja'o* (three loose pages and a stand, on one island of islands 2 to 5), or lent for 2 mends by Tito ("Te tiro un cabo", 4 chavitos, once a run).
 - **Tendedero** (drying rack): 2 driftwood on the ground with the raw catch in hand, 6 s, no bench. Holds 4; dries fish in 180 s and lobster or crab in 240 s of day sun, never at night or in a squall, into pesca'o sala'o. What hangs still spoils until it is dry.
 - **Nasa** (trap): 2 driftwood + 1 rope on the ground with the rope in hand, 8 s. Bait it with the food in hand; the bait lies in it as food on the ground, so the night's crabs can rob it unless a fire's light covers it. At dawn: raw fish → 1 lobster (80 %), raw crab → 1–2 fish (75 %), sea grapes → 1–2 crabs (90 %), mango → 2 crabs (90 %), lobster → 1–2 lobsters (60 %), any other food → 1 crab (60 %); podrío bait +1.
 - **Atarraya enredá** (`net_tangled`): what the net is after a throw, until 8 s of untangling.
 
 All numbers live in `game/resources/food_tuning.tres` and the item files.
+
+### Making things (`caldero`, `jaba-amarra`, `relleno-de-goma`; 2026-12-10)
+
+- **Caldero de lata** (`caldero`): what an eaten *lata de carne rusa* leaves. In hand, a press sets it on any lit fire or fogatica; then each press with something to eat in hand puts one unit in (2 to 3), and a 4 s hold with an empty hand cooks. No bench. The dish is read from the ingredients' cook tags in `game/resources/caldero.tres`, one serving per piece of substance, never with a poison roll:
+  - seasoning (sea grapes, a swig of rum) + catch or meat → **sancocho sazonao**: Hambre +38, Ánimo +12;
+  - salt + catch or meat → **sancocho salao**: Hambre +34, Sed −4, keeps 5400 s;
+  - fruit alone (mango, coconut) → **compota**: Hambre +22, Sed +10, Calor −15;
+  - catch or meat → **sancocho**: Hambre +38, keeps 1800 s;
+  - anything else, or a *podrío* piece in the pot → one **mazacote**: Hambre +12, Ánimo −3.
+  Plants of the identify game never go in the pot. A lit fire adds 1 Calor per second within 2 tiles between 10:00 and 16:00.
+- **Jaba amarrá** (`jaba_amarrada`): with a cloth in hand and a rope, 3 s on the ground spread a *jaba abierta*; a press puts the stack in hand on it (up to 4 stacks; no keepsakes or secret items), a 2 s hold ties it into one slot. Sealed: no gull, crab or thief takes food from it, nothing counts what is inside, it weighs what it holds, and a fall overboard never takes it. Food inside spoils at the same pace as loose food. "Abrir" (1.5 s) brings out what fits and leaves the cloth; the rope is spent. Numbers in `game/resources/jaba_tuning.tres`.
+- **Cámara (inner tube), the spare one**: lashed to the raft as the **relleno de goma** (`raft_relleno`: 1 tube + 1 rope, 12 s, +15 to the raft's maximum) or as the defensas; or slung on the body (the tube in hand): a rider who falls in keeps it, pays half the energy in the water, drowns half as fast and climbs back in half the hold, but swims at ×0.75. One tube, one use. Numbers in `game/resources/floats.tres`.
 
 ## Plants (10) — the identify game
 

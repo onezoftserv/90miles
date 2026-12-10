@@ -79,7 +79,12 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 		EffectData.Kind.TEACH_RECIPE:
 			for player: PlayerBody in _players_hit(effect, subject):
 				var oficio := Oficio.of(player)
-				if oficio != null:
+				if oficio == null:
+					continue
+				# el-manual "Te tiro un cabo": with param `lend` the recipe is lent for `count` makes.
+				if effect.param == Oficio.LEND_PARAM:
+					oficio.lend(effect.ref_id, effect.count)
+				else:
 					oficio.learn(effect.ref_id)
 		_:
 			_warn(effect.kind)

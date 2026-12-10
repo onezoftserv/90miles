@@ -110,6 +110,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | Reef flats | Fish (spear), sea urchins, man o' war, conch (food + shell horn) | Low tide only; rip current on the north side |
 | The ghost net | Vieja the turtle, tangled | 70% |
 | Limestone cave | Shade, fresh water seep (2 rain cups, refilled each dawn), bats | Only shade; echoes carry (noise ×2) |
+| Low-tide chamber (`mareas`) | Beside the cave, 2 to 4 tiles from its shade: a cache of rarer finds in a crevice (4 s to search, once) | Dry only at low tide; deep water at high tide; staying past the turn costs energy, morale and maybe the item in hand |
 | Palm grove (every reef since `island-zones`) | 3 palms, 5 coconuts | The reef's only coconuts, 9–29 s from the landing |
 | Sea grape thicket (*el uvero*, about half the reefs) | 4 sea grapes (hunger +5 each) | In the scrub at least 5 tiles from water |
 | Blue hole | Deep, cold, a sunk outboard motor at the bottom | Diving quest: 3 dives, sharks |

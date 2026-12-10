@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="SaborTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/sabor/sabor_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/sabor/sabor_song.gd" id="2_song"]
+
+[sub_resource type="Resource" id="Song_son"]
+script = ExtResource("2_song")
+id = &"son"
+name_es = "Son"
+name_en = "Son"
+call_es = "¡Un son pa' levantar a esta gente!"
+call_en = "A son to get these people on their feet!"
+threshold = 30.0
+duration_s = 45.0
+radius_tiles = 8.0
+morale_per_s = 0.2
+
+[sub_resource type="Resource" id="Song_guaguanco"]
+script = ExtResource("2_song")
+id = &"guaguanco"
+name_es = "Guaguancó"
+name_en = "Guaguancó"
+call_es = "¡Guaguancó! ¡A trabajar con ritmo, caballero!"
+call_en = "Guaguancó! Work to the beat, caballero!"
+threshold = 60.0
+duration_s = 60.0
+radius_tiles = 8.0
+morale_per_s = 0.2
+work_factor = 1.25
+
+[sub_resource type="Resource" id="Song_bolero"]
+script = ExtResource("2_song")
+id = &"bolero"
+name_es = "Bolero"
+name_en = "Bolero"
+call_es = "Un bolero, despacito, que el cuerpo también descansa."
+call_en = "A bolero, nice and slow: the body rests too."
+threshold = 100.0
+duration_s = 60.0
+radius_tiles = 8.0
+morale_per_s = 0.3
+energy_per_s = 0.3
+work_factor = 1.25
+
+[resource]
+script = ExtResource("1_tuning")
+skill = 5
+max_value = 100.0
+work_radius_tiles = 8.0
+fill_per_s = 1.5
+own_fill_per_s = 0.6
+idle_grace_s = 60.0
+decay_per_s = 0.2
+instrument_sources = Array[StringName]([&"maracas"])
+sync_s = 1.0
+sync_step = 2.0
+call_show_s = 4.0
+call_wrap_px = 112.0
+songs = Array[ExtResource("2_song")]([SubResource("Song_son"), SubResource("Song_guaguanco"), SubResource("Song_bolero")])
+pip_px = 3.0
+pip_gap_px = 1.0
+mark_drop_px = 3.0
+pip_empty = Color(0.42, 0.45, 0.52, 1)
+pip_open = Color(0.98, 0.95, 0.21, 1)
+pip_playing = Color(0.95, 0.55, 0.2, 1)
+pip_outline = Color(0.133, 0.125, 0.204, 1)

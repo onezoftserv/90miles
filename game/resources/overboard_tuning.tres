@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="OverboardTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/overboard_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+float_s = 6.0
+astern_tiles = 1.25
+drift_tiles_per_s = 0.2
+touch_tiles = 0.6
+grab_hold_s = 0.5
+reach_in_tiles = 0.5
+grab_priority = 4
+blink_s = 2.0
+max_adrift = 8
+line_s = 3.0
+dropped = PackedStringArray("¡Se te fue! Búscalo a nado o súbete.", "It slipped! Swim for it or climb back.")
+sank = PackedStringArray("Se lo llevó el mar.", "The sea took it.")

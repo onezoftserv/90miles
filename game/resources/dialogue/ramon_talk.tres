@@ -327,8 +327,110 @@ state = &"trade_sold_out"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_trade_sold_out_1")])
 
+[sub_resource type="Resource" id="Line_ramon_watched_chat_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_chat_1"
+speaker_id = &"ramon"
+text_es = "(Alto, pa' que lo oigan:) ¡Aquí to' 'tá en regla, compañero inspector! (Bajito:) Ese cuenta las langostas y después cuenta las que faltan."
+text_en = "(Loud, to be heard:) Everything's in order here, compañero inspector! (Low:) That one counts the lobsters and then counts the ones missing."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_watched_chat_2"]
+script = ExtResource("3_line")
+id = &"ramon_watched_chat_2"
+speaker_id = &"ramon"
+text_es = "Habla bajito, mijo. Con ese ahí, la langosta es del Estado y yo soy un viejo que mira el mar."
+text_en = "Keep your voice down, mijo. With him there, the lobster belongs to the State and I'm an old man watching the sea."
+
+[sub_resource type="Resource" id="Line_ramon_watched_chat_3"]
+script = ExtResource("3_line")
+id = &"ramon_watched_chat_3"
+speaker_id = &"ramon"
+text_es = "Si llevas langosta encima, ni te le acerques. O la escondes lejos, o le llenas la mano. Ese inspecciona con el bolsillo."
+text_en = "If you're carrying lobster, don't go near him. Hide it far off, or fill his hand. That one inspects with his pocket."
+
+[sub_resource type="Resource" id="State_watched_chat"]
+script = ExtResource("2_state")
+state = &"watched_chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_chat_1"), SubResource("Line_ramon_watched_chat_2"), SubResource("Line_ramon_watched_chat_3")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_offer_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_offer_1"
+speaker_id = &"ramon"
+text_es = "Tengo una nasa desfondada. Tráeme dos palos de madera de la costa, que arreglar una nasa todavía no es delito."
+text_en = "I've got a trap with its bottom out. Bring me two pieces of driftwood: mending a trap isn't a crime yet."
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_offer_2"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_offer_2"
+speaker_id = &"ramon"
+text_es = "Del pago hablamos bajito. Con ese mirando, yo no doy na': a mí se me cae."
+text_en = "We'll talk about payment quietly. With him watching, I don't give anything: I drop it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_watched_ramon_la_nasa_offer"]
+script = ExtResource("2_state")
+state = &"watched_ramon_la_nasa_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_la_nasa_offer_1"), SubResource("Line_ramon_watched_ramon_la_nasa_offer_2")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_active_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_active_1"
+speaker_id = &"ramon"
+text_es = "Dos palos, mijo. Y tráelos como quien no trae na'."
+text_en = "Two sticks, mijo. And bring them like someone bringing nothing."
+
+[sub_resource type="Resource" id="State_watched_ramon_la_nasa_active"]
+script = ExtResource("2_state")
+state = &"watched_ramon_la_nasa_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_la_nasa_active_1")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_done_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_done_1"
+speaker_id = &"ramon"
+text_es = "Eso sí es madera. Aguántame esa punta… Ya."
+text_en = "Now that's wood. Hold that end for me… There."
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_done_2"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_done_2"
+speaker_id = &"ramon"
+text_es = "Toma la soga. Y esto otro guárdalo ya, que tiene antenas y ese las cuenta: escóndelo lejos o cómetelo antes de que mire."
+text_en = "Take the rope. And put this other thing away now: it has antennae and he counts them. Hide it far off or eat it before he looks."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_done_3"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_done_3"
+speaker_id = &"ramon"
+text_es = "Y apréndete esto, bajito: lo que saques del mar lo abres, le das sal y pa'l sol. Así aguanta el viaje sin candela."
+text_en = "And learn this, quietly: whatever you take from the sea, open it, salt it and out in the sun. That way it lasts the trip with no fire."
+
+[sub_resource type="Resource" id="State_watched_ramon_la_nasa_done"]
+script = ExtResource("2_state")
+state = &"watched_ramon_la_nasa_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_la_nasa_done_1"), SubResource("Line_ramon_watched_ramon_la_nasa_done_2"), SubResource("Line_ramon_watched_ramon_la_nasa_done_3")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_la_nasa_after_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_la_nasa_after_1"
+speaker_id = &"ramon"
+text_es = "La nasa ya cogió una. No me preguntes dónde 'tá: 'tá donde ese no mira."
+text_en = "The trap already caught one. Don't ask me where it is: it's where he doesn't look."
+emotion = 5
+
+[sub_resource type="Resource" id="State_watched_ramon_la_nasa_after"]
+script = ExtResource("2_state")
+state = &"watched_ramon_la_nasa_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_la_nasa_after_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after")])
 id = &"ramon_talk"

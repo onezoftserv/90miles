@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+poi_id = &"lobster_traps"
+min_island = 3
+max_island = 3
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Un inspector pesquero con planilla, gorra y hambre. Algunos días aparece en el arrecife de Ramón, y mientras 'tá ahí la langosta es del Estado."
+description_en = "A fisheries inspector with a form, a cap and an appetite. Some days he turns up on Ramón's reef, and while he is there the lobster belongs to the State."
+category = 2
+age = 48
+dialogue_mode = 1
+dialogue_id = &"garrido_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+id = &"garrido"
+name_es = "Garrido"
+name_en = "Garrido"

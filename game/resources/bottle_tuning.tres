@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BottleTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/bottle_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+chance = 0.15
+stage_chance = 0.03
+per_run = 1
+icon_item = &"broken_bottle"
+wreck_heavy_id = &"wreck_drum"
+wreck_loot = Array[StringName]([&"rope", &"canned_food"])
+wreck_counts = PackedInt32Array(1, 1)
+arrival_note_s = 8.0
+line_s = 3.0
+piece_name = PackedStringArray("la botella", "the bottle")
+fished = PackedStringArray("¡Una botella con un papel adentro!", "A bottle with a paper inside!")
+notes_es = PackedStringArray("Al que saque esto: no cabía to' en la balsa. Lo dejamos en la próxima isla, en la arena, donde clavamos un palo con un trapo. Úsalo tú. Nosotros seguimos pa'l norte.", "Si lees esto es que el mar me lo devolvió. En el cayo que viene hay un palo con un trapo en la arena. Lo que hay al pie es tuyo. No preguntes de quién era.")
+notes_en = PackedStringArray("To whoever fishes this out: it didn't all fit on the raft. We left it on the next island, in the sand, where we planted a pole with a rag. You use it. We kept on north.", "If you read this, the sea gave it back. On the next cay there is a pole with a rag in the sand. What lies at its foot is yours. Don't ask whose it was.")
+libreta_found = PackedStringArray("Saqué una botella del mar con un papel adentro. Alguien dejó algo en la próxima isla, bajo un palo con un trapo.", "I fished a bottle out of the sea with a paper inside. Someone left something on the next island, under a pole with a rag.")
+libreta_wreck = PackedStringArray("Lo de la botella era verdad: el palo con el trapo 'tá hacia el %s de donde varamos.", "The bottle told the truth: the pole with the rag stands to the %s of where we beached.")
+ways_es = PackedStringArray("norte", "sur", "este", "oeste")
+ways_en = PackedStringArray("north", "south", "east", "west")

@@ -94,6 +94,13 @@
     {"id": "carnada_dormida", "hand": "carnada_dormida.png"},
     {"id": "hutia_raw", "hand": "hutia_raw.png"},
     {"id": "salt", "hand": "salt.png"},
-    {"id": "net_tangled", "hand": "net_tangled.png"}
+    {"id": "net_tangled", "hand": "net_tangled.png"},
+    {"id": "caldero", "hand": "caldero.png"},
+    {"id": "sancocho", "hand": "sancocho.png"},
+    {"id": "sancocho_salao", "hand": "sancocho_salao.png"},
+    {"id": "sancocho_sazonao", "hand": "sancocho_sazonao.png"},
+    {"id": "compota", "hand": "compota.png"},
+    {"id": "mazacote", "hand": "mazacote.png"},
+    {"id": "jaba_amarrada", "hand": "jaba_amarrada.png"}
   ]
 }

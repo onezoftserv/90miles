@@ -43,6 +43,15 @@ extends ContentData
 ## standing (the other shape of a manía; Oficio.tick applies it on the host).
 @export var meter_drain_per_min: Dictionary[DataEnums.Meter, float] = {}
 
+@export_group("Unlock and voice")
+## el-recomendado: the oficio screen offers this background only once a run of this install has
+## landed (the profile's `won`). The host does not check it: the profile is the player's own.
+@export var needs_win: bool = false
+## el-recomendado: the dialogue file whose states replace this background's spoken lines: the
+## meter-voice keys ("thirst_50") and `quick_chat` (eight lines, in wheel order). Empty: the
+## common lines.
+@export var voice_dialogue_id: StringName = &""
+
 
 ## The manía line in `locale` (Spanish unless it starts with "en" and an English line exists).
 func mania_for(locale: String = "es") -> String:
@@ -63,4 +72,5 @@ func factor(stat: ModifierData.Stat) -> float:
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"starting_items": &"items",
+		&"voice_dialogue_id": &"dialogue",
 	}

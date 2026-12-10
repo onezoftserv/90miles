@@ -62,6 +62,8 @@ const LOOK_AHEAD_S: float = 4.0
 const ANSWER_S: float = 2.5
 const TIE_BEFORE_S: float = 2.0
 const UNTIE_AFTER_S: float = 1.0
+## golpe-de-mar (2026-12-10): the rider holds on at the lashings this long before a swell lands.
+const BRACE_BEFORE_S: float = 1.5
 const SAFE_TILES: float = 0.3
 ## The tasks that work on a node of the island.
 const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch"]
@@ -972,8 +974,11 @@ func _start_cover(agent: Agent) -> void:
 
 
 func _start_shallows(agent: Agent) -> void:
+	# mareas (2026-12-10): the low tide uncovers the shallows beside the beach and the crabs follow
+	# the dry sand, so a raid is waited out in water no tide uncovers (past the tide band).
+	var tide := TideKeeper.of(session)
 	var at: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
-		return _built.terrain.terrain_at(cell) == DataEnums.Terrain.SHALLOWS)
+		return _built.terrain.terrain_at(cell) == DataEnums.Terrain.SHALLOWS and (tide == null or not tide.band.has(cell)))
 	if at == Vector2.INF:
 		at = agent.body.global_position
 	agent.task = &"shallows"
@@ -1514,6 +1519,17 @@ func _ride(crossing: Crossing) -> void:
 			if now >= agent.tied_for + UNTIE_AFTER_S:
 				crossing.untie(agent.peer)
 				agent.tied_for = -1.0
+			continue
+		# golpe-de-mar (2026-12-10): a called swell is answered like the squall: the rider walks to
+		# the lashings and holds on until it has landed. One who does not answer is swept off and
+		# climbs back like any swimmer.
+		var swell_beat: CrossingBeat = crossing.swell.coming(crossing)
+		if swell_beat != null and now >= swell_beat.time_s - BRACE_BEFORE_S and _answers("swell%d_%d" % [crossing.plan.index_of(swell_beat), agent.peer]):
+			crossing.stop_paddling(agent.peer)
+			agent.body.global_position = crossing.swell.spot_of(crossing, agent.peer)
+			agent.body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+			crossing.swell.hold(crossing, agent.peer)
+			agent.busy_until_s = maxf(agent.busy_until_s, swell_beat.time_s + 0.2)
 			continue
 		aboard.append(agent)
 	if aboard.is_empty():

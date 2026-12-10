@@ -8,12 +8,15 @@ const SPEC_IDS: PackedStringArray = [
 	# swim_stroke (the step, the squad's oars and the stroke). Kept in sorted order.
 	# 2026-12-10, change danger-music: re-pinned on purpose, the bank gains the two music stems
 	# music_danger and music_patrol (loops on the ambience bus).
-	"arrival", "compass_rattle", "footstep", "hurt_big", "hurt_drain", "hurt_hit", "loudhailer",
-	"music_danger", "music_patrol", "night",
-	"oar_stroke", "patrol_motor", "pickup", "raft_hit", "sea", "swim_stroke", "thirst_low", "thunder",
-	"use_done", "wind",
+	# 2026-12-10, changes work-wobble, radio-de-faena and el-monte-suena: re-pinned on purpose, the
+	# bank gains the three work ticks (work_leaf, work_sand, work_wood), the work radio's loop
+	# (radio_faena) and the three place beds (laguna, monte, surf), loops on the ambience bus.
+	"arrival", "compass_rattle", "footstep", "hurt_big", "hurt_drain", "hurt_hit", "laguna", "loudhailer",
+	"monte", "music_danger", "music_patrol", "night",
+	"oar_stroke", "patrol_motor", "pickup", "radio_faena", "raft_hit", "sea", "surf", "swim_stroke", "thirst_low", "thunder",
+	"use_done", "wind", "work_leaf", "work_sand", "work_wood",
 ]
-const LOOP_IDS: PackedStringArray = ["music_danger", "music_patrol", "night", "patrol_motor", "sea", "wind"]
+const LOOP_IDS: PackedStringArray = ["laguna", "monte", "music_danger", "music_patrol", "night", "patrol_motor", "radio_faena", "sea", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
 const RECORDING_IDS: PackedStringArray = ["sea", "thunder", "wind"]
 

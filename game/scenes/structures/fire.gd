@@ -42,6 +42,8 @@ var _wet_s: float = 0.0
 
 @onready var interactable: Interactable = $Interactable
 @onready var feed_point: FireFeed = $Feed
+## caldero: the pot that can stand on this fire (made here, or before the spawn by `attach_sync`).
+var pot: Caldero = null
 
 
 func _ready() -> void:
@@ -49,6 +51,7 @@ func _ready() -> void:
 	interactable.interacted.connect(_on_interacted)
 	feed_point.hold_time_s = tuning.fire_feed_hold_s
 	feed_point.interacted.connect(_on_fed)
+	pot = Caldero.attach_to(self)
 	# A fire whose spawn says lit (a client's copy, and the host's own before on_built) burns now.
 	if lit:
 		_burn()
@@ -59,6 +62,9 @@ func _ready() -> void:
 ## on each change (structure-state-sync design D3).
 func attach_sync() -> void:
 	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:lit", ".:low"])))
+	# caldero: the pot and its state exist on every peer before the spawn's first state lands.
+	Caldero.attach_to(self)
+	add_child(Caldero.sync_for())
 
 
 ## Called by a BuildSite or the session when the build completes: a built fire is lit. A recipe with
@@ -97,6 +103,9 @@ func put_out() -> void:
 	burn_left_s = 0.0
 	# The host's fire goes for good; the session's spawner takes every client's copy with it.
 	if leaves_nothing and is_inside_tree() and multiplayer.is_server():
+		# caldero: a pot left on it lies on the ground with what was in it.
+		if pot != null:
+			pot.spill()
 		queue_free()
 
 
@@ -123,6 +132,8 @@ func feed(player: PlayerBody) -> bool:
 func advance(delta: float) -> void:
 	if not lit:
 		return
+	# caldero "A fire at midday": standing by a lit fire under the midday sun is hot.
+	FireHeat.warm(self, climate, delta)
 	burn_left_s -= delta
 	if burn_left_s <= 0.0 or _rained_out(delta):
 		put_out()

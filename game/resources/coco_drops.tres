@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CocoDropTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/coco_drop_tuning.gd" id="1_coco"]
+
+[resource]
+script = ExtResource("1_coco")
+weather_id = &"squall"
+item_id = &"coco"
+item_count = 1
+first_min_s = 6.0
+first_max_s = 14.0
+gap_min_s = 18.0
+gap_max_s = 34.0
+max_per_squall = 3
+near_tiles = 9.0
+warn_s = 1.8
+knock_health = 6.0
+knock_radius_tiles = 0.6
+knock_floor = 10.0
+knock_from_island = 3
+shadow_color = Color(0.13333334, 0.1254902, 0.20392157, 0.5)
+shadow_radius_px = 6.0
+shadow_steps = 3
+fall_s = 0.35
+fall_px = 30.0
+land_sound_id = &"work_wood"
+land_sound_db = -4.0
+hear_tiles = 12.0

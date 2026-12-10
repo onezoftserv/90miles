@@ -14,6 +14,8 @@ signal sfx_played(id: StringName)
 signal sfx_placed(id: StringName, db_offset: float, pan: float, pitch: float)
 ## A loop was asked for a new level (0 to 1).
 signal loop_level_set(id: StringName, level: float)
+## el-monte-suena: a loop was asked to be heard from a new side (-1 left, 0 centre, 1 right).
+signal loop_pan_set(id: StringName, pan: float)
 ## danger-music: a music stem was asked for a new level (0 to 1), whether or not the bank has it.
 signal music_level_set(id: StringName, level: float)
 
@@ -34,6 +36,8 @@ var _loop_target: Dictionary[StringName, float] = {}
 var _volume: float = 1.0
 # danger-music: the level each music stem was last asked for.
 var _music_target: Dictionary[StringName, float] = {}
+# el-monte-suena: the side each panned loop was last asked for.
+var _loop_pan: Dictionary[StringName, float] = {}
 
 
 func _ready() -> void:
@@ -111,10 +115,36 @@ func set_loop_level(id: StringName, level: float) -> void:
 		player.stream = sound.stream
 		player.bus = AudioBuses.name_of(sound.bus)
 		player.volume_db = linear_to_db(AudioBuses.SILENT) + sound.volume_db
+		if _loop_pan.has(id):
+			player.bus = AudioBuses.loop_pan_bus(id)
 		add_child(player)
 		player.play()
 		_loops[id] = player
 		_loop_level[id] = 0.0
+
+
+## el-monte-suena: the loop `id` is heard from one side (`pan`: -1 left, 0 centre, 1 right) from now
+## on, playing or not. A loop asked for a side plays on its own side bus (AudioBuses.loop_panner),
+## which sends to its bank bus, so the volume setting and the mix still reach it. An id that is not a
+## loop of the bank does nothing and warns once.
+func set_loop_pan(id: StringName, pan: float) -> void:
+	var sound: SoundData = bank.entry(id) if bank != null else null
+	if sound == null or sound.stream == null or not sound.loop:
+		_warn_once(id, "is not a loop in the sound bank")
+		return
+	var side: float = clampf(pan, -1.0, 1.0)
+	if _loop_pan.has(id) and is_equal_approx(_loop_pan[id], side):
+		return
+	_loop_pan[id] = side
+	AudioBuses.loop_panner(id, AudioBuses.name_of(sound.bus)).pan = side
+	if _loops.has(id):
+		_loops[id].bus = AudioBuses.loop_pan_bus(id)
+	loop_pan_set.emit(id, side)
+
+
+## The side the loop `id` was last asked for (0 when never asked).
+func loop_pan(id: StringName) -> float:
+	return _loop_pan.get(id, 0.0)
 
 
 ## Moves every loop toward its level by `delta` seconds of fade; stops the ones that reach silence.
@@ -164,6 +194,7 @@ func stop_loops() -> void:
 		_drop_loop(id)
 	_loop_target.clear()
 	_music_target.clear()
+	_loop_pan.clear()
 
 
 ## Sets the volume setting (0 to 1) on the Master bus; 0 mutes.

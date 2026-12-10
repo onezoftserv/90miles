@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="ManualTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/manual_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_teach"]
+script = ExtResource("2_effect")
+kind = 20
+target = 2
+ref_id = &"raft_amarre"
+
+[resource]
+script = ExtResource("1_tuning")
+island_min = 2
+island_max = 5
+pages = 3
+pages_min = 2
+stand_min_walk = 4
+stand_max_walk = 14
+page_min_walk = 10
+page_apart_tiles = 8
+page_hold_s = 1.0
+stand_hold_s = 3.0
+reward = Array[ExtResource("2_effect")]([SubResource("Effect_teach")])

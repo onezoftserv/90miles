@@ -35,6 +35,8 @@ var _overlay: HurtOverlay = HurtOverlay.new()
 ## animo-tiers (ui-shell "Ánimo veil", "Ánimo mark"): the veil over the screen by the bound body's
 ## Ánimo tier, and its word on the Ánimo row's label. The row also shows while the body is seeing things.
 var _veil: AnimoVeil = AnimoVeil.new()
+## la-promesa (ui-shell "Promise mark"): the mark inside the Salud row's bar.
+var _promise: PromiseMark = null
 var _flash_peak: float = 0.0
 var _flash_age_s: float = 0.0
 var _since_flash_start_s: float = INF
@@ -47,6 +49,8 @@ var _since_drain_s: float = INF
 @onready var _blur: ColorRect = $Blur
 @onready var _sun_row: StatusRow = $Panel/Bars/Sunstroke
 @onready var _bleeding_row: StatusRow = $Panel/Bars/Bleeding
+## empapao: "Mojao", with the synced wetness as its bar.
+@onready var _soaked_row: StatusRow = $Panel/Bars/Soaked
 
 
 ## The meters this panel shows, or null (none bound, or their body is gone: the panel can outlive
@@ -61,6 +65,12 @@ func _ready() -> void:
 	add_child(_veil)
 	move_child(_veil, _blur.get_index() + 1)
 	_veil.row = bar_for(DataEnums.Meter.MORALE)
+	_promise = PromiseMark.new()
+	_promise.row = bar_for(DataEnums.Meter.HEALTH)
+	_promise.bind(shown())
+	# empapao: the row's drop is drawn from pixels (SoakLook), and its word is the water's blue.
+	_soaked_row.icon.texture = SoakLook.icon()
+	_soaked_row.word.add_theme_color_override(&"font_color", SoakLook.BLUE)
 
 
 func _process(delta: float) -> void:
@@ -75,10 +85,13 @@ func bind(meters: SurvivalMeters) -> void:
 	_meters = meters
 	_trends.clear()
 	_veil.bind(meters)
+	if _promise != null:
+		_promise.bind(meters)
 	if meters == null:
 		_blur.visible = false
 		_sun_row.set_active(false)
 		_bleeding_row.set_active(false)
+		_soaked_row.set_active(false)
 		for bar: MeterBar in bars():
 			bar.show_trend(MeterTrend.Mark.NONE)
 		return
@@ -93,6 +106,7 @@ func bind(meters: SurvivalMeters) -> void:
 	_blur.visible = meters.sunstroke
 	_sun_row.set_active(meters.sunstroke)
 	_bleeding_row.set_active(meters.has_status(DataEnums.Status.BLEEDING))
+	_soaked_row.set_active(meters.has_status(DataEnums.Status.SOAKED))
 	_fill_status_rows()
 	_refresh_rows()
 
@@ -166,6 +180,8 @@ func step(delta: float) -> void:
 		_cue(&"use_done")
 	_fill_status_rows()
 	_veil.step(delta)
+	if _promise != null:
+		_promise.step()
 	_refresh_rows()
 	_step_flash(delta)
 	_since_drain_s += delta
@@ -187,6 +203,11 @@ func hurt_overlay() -> HurtOverlay:
 	return _overlay
 
 
+## la-promesa: the mark inside the Salud row's bar.
+func promise_mark() -> PromiseMark:
+	return _promise
+
+
 ## animo-tiers: the veil over the screen, which also sets the Ánimo row's mark.
 func animo_veil() -> AnimoVeil:
 	return _veil
@@ -200,7 +221,7 @@ func bleeding_tag() -> Label:
 
 ## The status row for `key` (&"sunstroke" or &"bleeding"), or null.
 func status_row(key: StringName) -> StatusRow:
-	for row: StatusRow in [_sun_row, _bleeding_row]:
+	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row]:
 		if row.key == key:
 			return row
 	return null
@@ -342,6 +363,7 @@ func _on_sunstroke_changed(active: bool) -> void:
 
 func _on_statuses_changed(_flags: int) -> void:
 	_bleeding_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.BLEEDING))
+	_soaked_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.SOAKED))
 	_fill_status_rows()
 
 
@@ -354,3 +376,4 @@ func _fill_status_rows() -> void:
 	var span: float = tuning.sunstroke_at - tuning.sunstroke_ends_below
 	_sun_row.show_fill((_meters.heat - tuning.sunstroke_ends_below) / span if span > 0.0 else 0.0)
 	_bleeding_row.show_fill(_meters.bleeding_left_s / tuning.bleeding_s if tuning.bleeding_s > 0.0 else 0.0)
+	_soaked_row.show_fill(_meters.wetness_ratio())

@@ -1,0 +1,252 @@
+class_name Caldero
+extends Node2D
+## The pot on a fire (caldero, crafting-inventory "The pot"): every fire carries one of these as its
+## child. A player with the pot in their hand sets it on a lit fire; then each press with an
+## ingredient in hand puts one unit of it in, up to the table's most; with two or more in and an
+## empty hand (or a full pot) a hold cooks, and the dish the table reads from the mix's cook tags
+## goes to the cook. With an empty hand and less than a cook in it, or once the fire is out, the pot
+## comes back with whatever raw was still in it. A fire that leaves nothing spills it on the ground
+## when it goes. Host state; `mounted`, `stew` and `spoiled` reach every client through the fire's
+## pot synchronizer (`sync_for`). It draws itself over the fire.
+
+const NODE_NAME: StringName = &"Caldero"
+const SYNC_NAME: StringName = &"CalderoSync"
+const PROMPT_SET: StringName = &"caldero_set"
+const PROMPT_ADD: StringName = &"caldero_add"
+const PROMPT_COOK: StringName = &"caldero_cook"
+const PROMPT_TAKE: StringName = &"caldero_take"
+## Above the fire's Feed point (1) and its put-out (0): the pot asks only when the hand says so.
+const POINT_PRIORITY: int = 2
+const SEPARATOR: String = ","
+const TIN: Color = Color(0.52, 0.49, 0.53)
+const TIN_DARK: Color = Color(0.35, 0.34, 0.32)
+const BROTH: Color = Color(0.85, 0.63, 0.4)
+
+var table: CalderoTable = null
+## The pot stands on this fire.
+var mounted: bool = false
+## The ids in the pot, in the order they went in, joined by commas.
+var stew: String = ""
+## Something podrido went in: whatever the mix, it comes out bad.
+var spoiled: bool = false
+# Host: the freshness each unit in the pot had left (below 0: an item that does not spoil), and the
+# uses a unit taken as one use stands for (0: a whole unit).
+var _fresh: Array[float] = []
+
+var interactable: FoodPoint = null
+var _drawn: Array = []
+
+
+## The pot of `fire`: the one it has, else a new one added to it.
+static func attach_to(fire: Node2D) -> Caldero:
+	var found := fire.get_node_or_null(NodePath(NODE_NAME)) as Caldero
+	if found != null:
+		return found
+	var pot := Caldero.new()
+	pot.name = NODE_NAME
+	fire.add_child(pot)
+	return pot
+
+
+## The synchronizer a spawned fire adds beside its own: the pot's state from the host, with the
+## spawn and on each change. Its root is the fire, so it travels with the fire's spawn.
+static func sync_for() -> MultiplayerSynchronizer:
+	var prefix: String = String(NODE_NAME)
+	return SitePlacer.state_sync(SYNC_NAME, PackedStringArray([prefix + ":mounted", prefix + ":stew", prefix + ":spoiled"]))
+
+
+func _ready() -> void:
+	table = CalderoTable.standard()
+	interactable = FoodPoint.new()
+	interactable.priority = POINT_PRIORITY
+	add_child(interactable)
+	interactable.interacted.connect(_on_interacted)
+
+
+## The ids in the pot.
+func ids() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for part: String in stew.split(SEPARATOR, false):
+		found.append(StringName(part))
+	return found
+
+
+## Whether the fire under the pot burns.
+func fire_lit() -> bool:
+	var fire := get_parent()
+	return fire != null and fire.get(&"lit") == true
+
+
+## The dish the pot would give now.
+func dish_id() -> StringName:
+	return table.dish_for(ids(), spoiled, _item)
+
+
+## What `by` would do (see the class notes); "" offers nothing, so the fire's own points answer.
+func point_prompt(by: Node) -> StringName:
+	var player := by as PlayerBody
+	if player == null or table == null or player.downed or player.captive or player.meters.dead:
+		return &""
+	var held: ItemData = ToolVerbs.held_item(player)
+	if not mounted:
+		return PROMPT_SET if fire_lit() and held != null and held.id == table.pot_item_id else &""
+	if not fire_lit():
+		return PROMPT_TAKE
+	var count: int = ids().size()
+	var can_add: bool = held != null and count < table.max_ingredients and table.is_ingredient(held)
+	if can_add:
+		return PROMPT_ADD
+	if count >= table.min_ingredients and (held == null or count >= table.max_ingredients):
+		return PROMPT_COOK
+	return PROMPT_TAKE if held == null else &""
+
+
+func point_hold(by: Node) -> float:
+	return table.cook_hold_s if point_prompt(by) == PROMPT_COOK else 0.0
+
+
+func prompt_target(by: Node, locale: String) -> String:
+	var named: ItemData = null
+	match point_prompt(by):
+		PROMPT_SET, PROMPT_ADD:
+			named = ToolVerbs.held_item(by)
+		PROMPT_COOK:
+			named = _item(dish_id())
+	return named.get_display_name(locale) if named != null else ""
+
+
+## Host: `player` sets the pot in their hand on the fire.
+func mount(player: PlayerBody) -> bool:
+	if point_prompt(player) != PROMPT_SET or player.inventory.take_from_slot(ToolVerbs.held_slot(player), 1) < 1:
+		return false
+	mounted = true
+	return true
+
+
+## Host: one unit of what `player` has in hand goes in (one use of an item with uses: a swig of rum).
+func add_from(player: PlayerBody) -> bool:
+	if point_prompt(player) != PROMPT_ADD:
+		return false
+	var index: int = ToolVerbs.held_slot(player)
+	var slot := player.inventory.slots[index]
+	var item := player.inventory.item_for(slot.item_id)
+	if Spoilage.state(item, slot) == Spoilage.State.PODRIDO:
+		spoiled = true
+	_fresh.append(slot.spoil_left_s if item.spoil_s > 0.0 else -1.0)
+	stew = SEPARATOR.join(PackedStringArray(ids() + ([item.id] as Array[StringName])))
+	if item.durability > 0:
+		player.inventory.spend_use(index)
+	else:
+		player.inventory.take_from_slot(index, 1)
+	return true
+
+
+## Host: `player` cooks what is in the pot: the dish goes to them (what they cannot carry lies by
+## the fire) and the pot is empty, still on the fire.
+func cook(player: PlayerBody) -> bool:
+	if point_prompt(player) != PROMPT_COOK:
+		return false
+	var mix: Array[StringName] = ids()
+	var dish: StringName = table.dish_for(mix, spoiled, _item)
+	var units: int = table.units_for(mix, spoiled, _item)
+	_empty()
+	var got: int = player.inventory.add(dish, units)
+	if got < units:
+		_lay(dish, units - got)
+	return true
+
+
+## Host: `player` takes back what is raw in the pot and, once it is empty, the pot. What does not
+## fit stays where it is.
+func take_back(player: PlayerBody) -> bool:
+	if point_prompt(player) != PROMPT_TAKE:
+		return false
+	var left: Array[StringName] = []
+	var left_fresh: Array[float] = []
+	var mix: Array[StringName] = ids()
+	for index: int in mix.size():
+		var fresh: float = _fresh[index] if index < _fresh.size() else -1.0
+		if _give(player, mix[index], fresh) < 1:
+			left.append(mix[index])
+			left_fresh.append(fresh)
+	stew = SEPARATOR.join(PackedStringArray(left))
+	_fresh = left_fresh
+	if left.is_empty():
+		spoiled = false
+		if player.inventory.add(table.pot_item_id, 1) == 1:
+			mounted = false
+	return true
+
+
+## Host: the fire is going for good (a fogatica leaves nothing): the pot and what was in it lie
+## where it stood. Outside a session there is nowhere to lay them.
+func spill() -> void:
+	if not mounted:
+		return
+	for id: StringName in ids():
+		_lay(id, 1)
+	_lay(table.pot_item_id, 1)
+	_empty()
+	mounted = false
+
+
+func _physics_process(_delta: float) -> void:
+	var now: Array = [mounted, stew]
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
+
+
+func _draw() -> void:
+	if not mounted:
+		return
+	draw_rect(Rect2(-5.0, -13.0, 10.0, 7.0), TIN_DARK)
+	draw_rect(Rect2(-4.0, -12.0, 8.0, 5.0), TIN)
+	var count: int = ids().size()
+	if count > 0:
+		draw_rect(Rect2(-4.0, -12.0, 8.0, 1.0 + count), BROTH)
+
+
+func _empty() -> void:
+	stew = ""
+	spoiled = false
+	_fresh = []
+
+
+# One unit of `id` back to `player` as it went in: its freshness, and for an item with uses the one
+# use it gave. Returns how many fit.
+func _give(player: PlayerBody, id: StringName, fresh: float) -> int:
+	var item := _item(id)
+	if item == null:
+		return 1
+	return player.inventory.add(id, 1, 1 if item.durability > 1 else -1, fresh)
+
+
+# Lays `count` of `id` where the pot stands, through the session above it. (Found by what it can do,
+# never named: the session's scene loads the scenes whose looks read a fire, and so this script.)
+func _lay(id: StringName, count: int) -> void:
+	var above: Node = get_parent()
+	while above != null and not above.has_method(&"spawn_pickup"):
+		above = above.get_parent()
+	var frame := above as Node2D
+	if frame != null and count > 0:
+		frame.call(&"spawn_pickup", id, count, frame.to_local(global_position))
+
+
+func _item(id: StringName) -> ItemData:
+	return GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
+
+
+func _on_interacted(by: Node) -> void:
+	var player := by as PlayerBody
+	if player == null or not is_inside_tree() or not multiplayer.is_server():
+		return
+	match point_prompt(player):
+		PROMPT_SET:
+			mount(player)
+		PROMPT_ADD:
+			add_from(player)
+		PROMPT_COOK:
+			cook(player)
+		PROMPT_TAKE:
+			take_back(player)

@@ -69,6 +69,9 @@ signal join_state_sent(peer_id: int)
 signal item_handed(from_peer: int, to_peer: int, item_id: StringName)
 ## This peer's hand-over was refused by the host (a HandOver.Reason), naming `to_peer`'s player.
 signal give_refused(reason: int, to_peer: int)
+## Every peer, anima: the dead player of `peer_id` did `act` (an Anima.Act) at `at`; `to` is where
+## the threat warned of stands or where the nudged item lies now (session coordinates).
+signal anima_shown(peer_id: int, act: int, at: Vector2, to: Vector2)
 
 ## LOBBY gathers names and spawns nobody; RUN spawns every player (and every joiner at once).
 enum Phase {
@@ -190,6 +193,8 @@ var _island_asks: Dictionary[String, bool] = {}
 const MAX_ISLAND_ASKS: int = 256
 ## Host: each peer's rate limits.
 var _limits: Dictionary[int, PeerLimits] = {}
+# el-recomendado: peer -> the voice the host told before that peer's body spawned here.
+var _voices_told: Dictionary[int, String] = {}
 ## Host: seconds left before each dropped client's player is removed.
 var _dropped: Dictionary[int, float] = {}
 ## Host: seconds left for each connected peer to send its join request.
@@ -214,6 +219,8 @@ var _structure_serial: int = 0
 ## Host: paths, in this session, of the level's synced sites built and gone. A joiner's own copy of
 ## one stands unbuilt until it asks; a site placed again at that path answers for itself.
 var _built_sites: Dictionary[String, bool] = {}
+## Host, anima: what the dead may still do, and when each last did it.
+var anima: Anima = Anima.new()
 ## Host: when each peer last shooed a creature.
 var _shoo_at_s: Dictionary[int, float] = {}
 ## Host: seconds until the next periodic clock message.
@@ -721,8 +728,35 @@ func show_quick_chat(peer_id: int, slot: int) -> void:
 	var speaker := body(peer_id)
 	if speaker == null or slot < 0 or slot >= phrases.size():
 		return
-	show_bubble(speaker, phrases.text(slot, locale), phrases.voice(slot))
+	# el-recomendado: a background with a voice of its own says its own line for the slot.
+	var own_line: String = Oficio.quick_line(speaker, slot, locale)
+	show_bubble(speaker, own_line if not own_line.is_empty() else phrases.text(slot, locale), phrases.voice(slot))
 	quick_chat_shown.emit(peer_id, slot)
+
+
+## anima (coop-networking "Ánima"): this peer's dead player asks to do `act` (an Anima.Act) at `at`
+## (session coordinates). The host decides; nothing happens here until it answers.
+func ask_anima(act: int, at: Vector2) -> void:
+	request_anima.rpc_id(HOST_ID, act, at)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_anima(act: int, at: Vector2) -> void:
+	if not multiplayer.is_server():
+		return
+	var sender: int = _sender()
+	if not _allow_request(sender):
+		return
+	var shown: Dictionary = anima.answer(self, sender, act, at, clock.call())
+	if not shown.is_empty():
+		show_anima.rpc(sender, act, shown["at"], shown["to"])
+
+
+@rpc("authority", "call_local", "reliable")
+func show_anima(peer_id: int, act: int, at: Vector2, to: Vector2) -> void:
+	if not _is_from_host() or not Anima.is_act(act) or not at.is_finite() or not to.is_finite():
+		return
+	anima_shown.emit(peer_id, act, at, to)
 
 
 ## This peer's player crafts `recipe_id` at the workbench at `station_path` (relative to this
@@ -787,6 +821,44 @@ func receive_background(id: String, learned_list: PackedStringArray) -> void:
 	var oficio := Oficio.of(body(multiplayer.get_unique_id()))
 	if oficio != null:
 		oficio.take_state(id, learned_list)
+
+
+## el-recomendado: host, to every other peer: `peer_id`'s player speaks the lines of the dialogue
+## `voice_id` (their meter lines and quick chat show the same on every screen). The background
+## itself stays between the host and its owner.
+func tell_voice(peer_id: int, voice_id: String) -> void:
+	if not multiplayer.is_server() or body(peer_id) == null or multiplayer.get_peers().is_empty():
+		return
+	receive_voice.rpc(peer_id, voice_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_voice(peer_id: int, voice_id: String) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	var oficio := Oficio.of(body(peer_id))
+	if oficio != null:
+		oficio.take_voice(voice_id)
+	elif voice_id.length() <= GameSettings.MAX_BACKGROUND_LENGTH:
+		# The body has not spawned here yet (a peer still joining): kept until it does.
+		_voices_told[peer_id] = voice_id
+
+
+## sabor: host, to every other peer: the Sabor meter of `peer_id`'s player, the song that plays
+## (empty: none) and its seconds left. Drawing only on the receivers.
+func tell_sabor(peer_id: int, value: float, song: String, left_s: float) -> void:
+	if not multiplayer.is_server() or body(peer_id) == null or multiplayer.get_peers().is_empty():
+		return
+	receive_sabor.rpc(peer_id, value, song, left_s)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_sabor(peer_id: int, value: float, song: String, left_s: float) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	var sabor := Sabor.of(body(peer_id))
+	if sabor != null:
+		sabor.take_state(value, song, left_s)
 
 
 ## This peer's player deposits what they carry into the build site at `site_path` and works it.
@@ -1545,6 +1617,12 @@ func _catalog() -> ContentCatalog:
 
 
 func _on_body_ready(peer_id: int, spawned: PlayerBody) -> void:
+	# el-recomendado: a voice the host told before this body spawned here.
+	if _voices_told.has(peer_id):
+		var oficio := Oficio.of(spawned)
+		if oficio != null:
+			oficio.take_voice(_voices_told[peer_id])
+		_voices_told.erase(peer_id)
 	player_spawned.emit(peer_id, spawned)
 
 

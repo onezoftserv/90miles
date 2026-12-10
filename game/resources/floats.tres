@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="FloatTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/float_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/crossing/float_row.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Row_tube"]
+script = ExtResource("2_row")
+item_id = &"inner_tube"
+swim_speed_factor = 0.75
+sea_drain_factor = 0.5
+drown_factor = 0.5
+board_hold_factor = 0.5
+
+[resource]
+script = ExtResource("1_table")
+rows = Array[ExtResource("2_row")]([SubResource("Row_tube")])

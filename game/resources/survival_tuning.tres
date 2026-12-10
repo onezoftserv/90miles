@@ -32,6 +32,7 @@ morale_text_read = 10.0
 hallucinate_below = 20.0
 downed_s = 90.0
 revive_health = 30.0
+max_health = 100.0
 solo_last_stand_s = 12.0
 bleeding_health_per_s = 0.1
 bleeding_s = 120.0

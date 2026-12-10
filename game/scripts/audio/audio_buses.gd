@@ -41,6 +41,27 @@ static func panner() -> AudioEffectPanner:
 	return AudioServer.get_bus_effect(index, 0) as AudioEffectPanner
 
 
+## el-monte-suena: the name of the bus the loop `id` plays on while it is heard from one side.
+static func loop_pan_bus(id: StringName) -> StringName:
+	return StringName("Lado_%s" % id)
+
+
+## el-monte-suena: the panner of the loop `id`'s own side bus, adding the bus (under `send`, the
+## loop's bank bus) the first time it is asked for. Each panned loop has its own bus, as the one-shots'
+## side bus has one panner that every placed step turns: a bed must not jump with them.
+static func loop_panner(id: StringName, send: StringName) -> AudioEffectPanner:
+	ensure()
+	var bus_name: StringName = loop_pan_bus(id)
+	var index: int = AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		AudioServer.add_bus()
+		index = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(index, bus_name)
+		AudioServer.set_bus_send(index, send)
+		AudioServer.add_bus_effect(index, AudioEffectPanner.new())
+	return AudioServer.get_bus_effect(index, 0) as AudioEffectPanner
+
+
 ## The bus a sound of the bank plays on.
 static func name_of(bus: SoundData.Bus) -> StringName:
 	return AMBIENCE if bus == SoundData.Bus.AMBIENCE else SFX

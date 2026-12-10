@@ -16,6 +16,9 @@ enum Kind {
 	DEBRIS,
 	## A piece drifting by that a rider can take (crossing "Flotsam").
 	FLOTSAM,
+	## golpe-de-mar (crossing "Golpe de mar"): a swell that lands on the vessel's beam at its time,
+	## from the side in `extra` (0 west, 1 east). Added last, so the older kinds keep their numbers.
+	SWELL,
 }
 
 enum Side {
@@ -43,7 +46,8 @@ static func create(at_s: float, event_kind: Kind, at_lane: int = 0, with_extra: 
 	return event
 
 
-## The shark pass's side, a `Side` (int: a class's own enum cannot be its return type here).
+## The shark pass's side (or the side a swell comes from), a `Side` (int: a class's own enum cannot
+## be its return type here).
 func side() -> int:
 	return Side.EAST if extra == Side.EAST else Side.WEST
 
@@ -87,7 +91,7 @@ static func from_array(data: Variant, pieces: int = MAX_PIECES) -> CrossingBeat:
 	if at_lane != 0 and not lane_kind:
 		return null
 	match kind_value as Kind:
-		Kind.SHARK_PASS:
+		Kind.SHARK_PASS, Kind.SWELL:
 			if with_extra != Side.WEST and with_extra != Side.EAST:
 				return null
 		Kind.FLOTSAM:

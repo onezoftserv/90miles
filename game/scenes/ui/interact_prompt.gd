@@ -356,6 +356,14 @@ func over_player() -> PlayerBody:
 	return target.prompt_player()
 
 
+## work-wobble: the interactable a timed hold of the local player runs on now, or null (no press, an
+## instant press, a hold already done). Read by this peer's WorkFx; drawing only.
+func held_target() -> Interactable:
+	if not _was_held or not _press.running or _press.duration_s <= 0.0 or not is_instance_valid(_press.target):
+		return null
+	return _press.target
+
+
 ## The build progress the bar shows, 0 to 1, or below 0 with no bar on show.
 func bar_progress() -> float:
 	return _bar_value if visible and bar.visible else NO_BAR

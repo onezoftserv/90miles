@@ -70,7 +70,10 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 			EffectData.Kind.TEACH_RECIPE:
 				# recetas-de-oficio: "Enseña: Calafateo".
 				var taught := GameState.content.get_entry(&"recipes", effect.ref_id)
-				if taught != null:
+				if taught != null and effect.param == Oficio.LEND_PARAM:
+					# el-manual: "Presta: Amarre marinero (2 usos)".
+					parts.append(words.line(&"effect_lend", locale) % [taught.get_display_name(locale), effect.count])
+				elif taught != null:
 					parts.append(words.line(&"effect_teach", locale) % taught.get_display_name(locale))
 			EffectData.Kind.START_ROUTE:
 				var route := GameState.content.get_entry(&"routes", effect.ref_id)

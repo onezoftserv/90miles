@@ -108,6 +108,8 @@ A day is 12 real minutes: dawn (1), day (5), dusk (1), night (5). One in-game ho
 
 Tides flip every half day. Low tide exposes reef paths, tide pools and the man o' war; high tide floods mangrove paths and lets the repairable boat float.
 
+Built so far (`mareas`, 2026-12-10): the tide turns four times a day by data (low 09:00 to 15:00 and 21:00 to 03:00), read off the one clock on every peer. At low tide the first tile of shallows beside every beach is dry sand; at high tide it floods again. A reef's cave has an inner chamber that is dry only at low tide, with a cache in its floor; whoever is still in it when it floods loses energy and morale, may lose what they hold to the water, and swims out. A mark beside the clock and a notched stone by the chamber show the tide and its next turn. Tide pools, the man o' war, mangroves and boats do not follow the tide yet.
+
 Night is cooler (thirst ×0.5) but dark. Searchlights, crocodiles and crabs come out. Players need a fire, which the patrols can see.
 
 ## 6. Resources and crafting

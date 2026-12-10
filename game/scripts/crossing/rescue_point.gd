@@ -50,6 +50,9 @@ func usable_by(by: Node) -> bool:
 func hold_time_for(by: Node) -> float:
 	if kind == Kind.PLUG and is_instance_valid(crossing) and by is PlayerBody:
 		return crossing.plug_hold_s_for(crossing.peer_of(by as PlayerBody))
+	# relleno-de-goma: a swimmer with a float on comes aboard in less (their own climb, or a pull).
+	if (kind == Kind.CLIMB or kind == Kind.PULL) and is_instance_valid(crossing):
+		return hold_time_s * Flotador.board_hold_factor(crossing.body_of(swimmer))
 	return hold_time_s
 
 

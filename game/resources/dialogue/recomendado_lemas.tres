@@ -1,0 +1,314 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_lema_thirst_50_1"]
+script = ExtResource("3_dl")
+id = &"lema_thirst_50_1"
+speaker_id = &"player"
+text_es = "¡El agua es una conquista de todos! Su distribución se informará oportunamente."
+text_en = "Water is an achievement of all! Its distribution will be announced in due course."
+
+[sub_resource type="Resource" id="Line_lema_thirst_50_2"]
+script = ExtResource("3_dl")
+id = &"lema_thirst_50_2"
+speaker_id = &"player"
+text_es = "¡Ahorrar agua hoy es garantizar la sed organizada de mañana!"
+text_en = "Saving water today guarantees tomorrow's organised thirst!"
+
+[sub_resource type="Resource" id="State_thirst_50"]
+script = ExtResource("2_ds")
+state = &"thirst_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_thirst_50_1"), SubResource("Line_lema_thirst_50_2")])
+
+[sub_resource type="Resource" id="Line_lema_thirst_25_1"]
+script = ExtResource("3_dl")
+id = &"lema_thirst_25_1"
+speaker_id = &"player"
+text_es = "¡La sed es un rezago del pasado que superaremos con disciplina!"
+text_en = "Thirst is a leftover of the past that we shall overcome with discipline!"
+
+[sub_resource type="Resource" id="Line_lema_thirst_25_2"]
+script = ExtResource("3_dl")
+id = &"lema_thirst_25_2"
+speaker_id = &"player"
+text_es = "Se informa a la población que el agua llegará en la próxima etapa del plan."
+text_en = "The population is informed that water will arrive in the next stage of the plan."
+
+[sub_resource type="Resource" id="State_thirst_25"]
+script = ExtResource("2_ds")
+state = &"thirst_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_thirst_25_1"), SubResource("Line_lema_thirst_25_2")])
+
+[sub_resource type="Resource" id="Line_lema_hunger_50_1"]
+script = ExtResource("3_dl")
+id = &"lema_hunger_50_1"
+speaker_id = &"player"
+text_es = "¡Cada estómago vacío, una trinchera de ideas!"
+text_en = "Every empty stomach, a trench of ideas!"
+
+[sub_resource type="Resource" id="Line_lema_hunger_50_2"]
+script = ExtResource("3_dl")
+id = &"lema_hunger_50_2"
+speaker_id = &"player"
+text_es = "¡La libreta garantiza lo necesario! Lo necesario se definirá más adelante."
+text_en = "The ration book guarantees what is necessary! What is necessary will be defined later."
+
+[sub_resource type="Resource" id="State_hunger_50"]
+script = ExtResource("2_ds")
+state = &"hunger_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_hunger_50_1"), SubResource("Line_lema_hunger_50_2")])
+
+[sub_resource type="Resource" id="Line_lema_hunger_25_1"]
+script = ExtResource("3_dl")
+id = &"lema_hunger_25_1"
+speaker_id = &"player"
+text_es = "¡Sobrecumpliremos el plan de almuerzo en el próximo quinquenio!"
+text_en = "We shall over-fulfil the lunch plan in the next five-year period!"
+
+[sub_resource type="Resource" id="Line_lema_hunger_25_2"]
+script = ExtResource("3_dl")
+id = &"lema_hunger_25_2"
+speaker_id = &"player"
+text_es = "¡El hambre es una dificultad temporal de carácter permanente!"
+text_en = "Hunger is a temporary difficulty of a permanent nature!"
+
+[sub_resource type="Resource" id="State_hunger_25"]
+script = ExtResource("2_ds")
+state = &"hunger_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_hunger_25_1"), SubResource("Line_lema_hunger_25_2")])
+
+[sub_resource type="Resource" id="Line_lema_heat_50_1"]
+script = ExtResource("3_dl")
+id = &"lema_heat_50_1"
+speaker_id = &"player"
+text_es = "¡El sol sale para todos por igual, compañeros!"
+text_en = "The sun rises for everyone equally, comrades!"
+
+[sub_resource type="Resource" id="Line_lema_heat_50_2"]
+script = ExtResource("3_dl")
+id = &"lema_heat_50_2"
+speaker_id = &"player"
+text_es = "¡Convirtamos el calor en energía productiva!"
+text_en = "Let us turn the heat into productive energy!"
+
+[sub_resource type="Resource" id="State_heat_50"]
+script = ExtResource("2_ds")
+state = &"heat_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_heat_50_1"), SubResource("Line_lema_heat_50_2")])
+
+[sub_resource type="Resource" id="Line_lema_heat_25_1"]
+script = ExtResource("3_dl")
+id = &"lema_heat_25_1"
+speaker_id = &"player"
+text_es = "¡La sombra es un recurso del pueblo! Solicítela con antelación en su zona."
+text_en = "Shade is a resource of the people! Request it in advance in your zone."
+
+[sub_resource type="Resource" id="Line_lema_heat_25_2"]
+script = ExtResource("3_dl")
+id = &"lema_heat_25_2"
+speaker_id = &"player"
+text_es = "¡Ni el sol detendrá el cumplimiento de la meta!"
+text_en = "Not even the sun will stop us from meeting the target!"
+
+[sub_resource type="Resource" id="State_heat_25"]
+script = ExtResource("2_ds")
+state = &"heat_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_heat_25_1"), SubResource("Line_lema_heat_25_2")])
+
+[sub_resource type="Resource" id="Line_lema_energy_50_1"]
+script = ExtResource("3_dl")
+id = &"lema_energy_50_1"
+speaker_id = &"player"
+text_es = "¡El descanso también es una tarea! Se discutirá en la próxima asamblea."
+text_en = "Rest is also a task! It will be discussed at the next assembly."
+
+[sub_resource type="Resource" id="Line_lema_energy_50_2"]
+script = ExtResource("3_dl")
+id = &"lema_energy_50_2"
+speaker_id = &"player"
+text_es = "¡Con más esfuerzo y menos recursos, hacia nuevas victorias!"
+text_en = "With more effort and fewer resources, towards new victories!"
+
+[sub_resource type="Resource" id="State_energy_50"]
+script = ExtResource("2_ds")
+state = &"energy_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_energy_50_1"), SubResource("Line_lema_energy_50_2")])
+
+[sub_resource type="Resource" id="Line_lema_energy_25_1"]
+script = ExtResource("3_dl")
+id = &"lema_energy_25_1"
+speaker_id = &"player"
+text_es = "¡El cansancio no figura en el plan!"
+text_en = "Tiredness does not appear in the plan!"
+
+[sub_resource type="Resource" id="Line_lema_energy_25_2"]
+script = ExtResource("3_dl")
+id = &"lema_energy_25_2"
+speaker_id = &"player"
+text_es = "¡Un paso más por la emulación! El anterior ya fue reconocido con un diploma."
+text_en = "One more step for the emulation drive! The previous one has already been recognised with a diploma."
+
+[sub_resource type="Resource" id="State_energy_25"]
+script = ExtResource("2_ds")
+state = &"energy_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_energy_25_1"), SubResource("Line_lema_energy_25_2")])
+
+[sub_resource type="Resource" id="Line_lema_morale_50_1"]
+script = ExtResource("3_dl")
+id = &"lema_morale_50_1"
+speaker_id = &"player"
+text_es = "¡El optimismo es un deber de todos!"
+text_en = "Optimism is everyone's duty!"
+
+[sub_resource type="Resource" id="Line_lema_morale_50_2"]
+script = ExtResource("3_dl")
+id = &"lema_morale_50_2"
+speaker_id = &"player"
+text_es = "¡El futuro está garantizado! El presente queda pendiente de aprobación."
+text_en = "The future is guaranteed! The present is pending approval."
+
+[sub_resource type="Resource" id="State_morale_50"]
+script = ExtResource("2_ds")
+state = &"morale_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_morale_50_1"), SubResource("Line_lema_morale_50_2")])
+
+[sub_resource type="Resource" id="Line_lema_morale_25_1"]
+script = ExtResource("3_dl")
+id = &"lema_morale_25_1"
+speaker_id = &"player"
+text_es = "¡La tristeza es una desviación que no nos podemos permitir!"
+text_en = "Sadness is a deviation we cannot afford!"
+
+[sub_resource type="Resource" id="Line_lema_morale_25_2"]
+script = ExtResource("3_dl")
+id = &"lema_morale_25_2"
+speaker_id = &"player"
+text_es = "¡Estamos mejor que nunca y peor que mañana! ¡Adelante!"
+text_en = "We are better than ever and worse than tomorrow! Forward!"
+
+[sub_resource type="Resource" id="State_morale_25"]
+script = ExtResource("2_ds")
+state = &"morale_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_morale_25_1"), SubResource("Line_lema_morale_25_2")])
+
+[sub_resource type="Resource" id="Line_lema_health_50_1"]
+script = ExtResource("3_dl")
+id = &"lema_health_50_1"
+speaker_id = &"player"
+text_es = "¡La salud es gratuita! Las vendas, cuando lleguen."
+text_en = "Health care is free! The bandages, when they arrive."
+
+[sub_resource type="Resource" id="Line_lema_health_50_2"]
+script = ExtResource("3_dl")
+id = &"lema_health_50_2"
+speaker_id = &"player"
+text_es = "¡Cada herida, un compromiso con la recuperación!"
+text_en = "Every wound, a commitment to recovery!"
+
+[sub_resource type="Resource" id="State_health_50"]
+script = ExtResource("2_ds")
+state = &"health_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_health_50_1"), SubResource("Line_lema_health_50_2")])
+
+[sub_resource type="Resource" id="Line_lema_health_25_1"]
+script = ExtResource("3_dl")
+id = &"lema_health_25_1"
+speaker_id = &"player"
+text_es = "¡Aguantar es una forma superior de avanzar!"
+text_en = "Enduring is a higher form of advancing!"
+
+[sub_resource type="Resource" id="Line_lema_health_25_2"]
+script = ExtResource("3_dl")
+id = &"lema_health_25_2"
+speaker_id = &"player"
+text_es = "Se informa que el estado del compañero es estable dentro de su gravedad."
+text_en = "It is reported that the comrade's condition is stable within its seriousness."
+
+[sub_resource type="Resource" id="State_health_25"]
+script = ExtResource("2_ds")
+state = &"health_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_health_25_1"), SubResource("Line_lema_health_25_2")])
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_1"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_1"
+speaker_id = &"player"
+text_es = "¡Adelante con la tarea!"
+text_en = "Forward with the task!"
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_2"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_2"
+speaker_id = &"player"
+text_es = "¡Se solicita agua por los canales correspondientes!"
+text_en = "Water is requested through the proper channels!"
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_3"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_3"
+speaker_id = &"player"
+text_es = "¡Esa dirección no ha sido orientada!"
+text_en = "That direction has not been authorised!"
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_4"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_4"
+speaker_id = &"player"
+text_es = "¡Se detecta un elemento hostil en el medio acuático!"
+text_en = "A hostile element is detected in the aquatic environment!"
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_5"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_5"
+speaker_id = &"player"
+text_es = "¡Atención: presencia de la autoridad competente!"
+text_en = "Attention: the competent authority is present!"
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_6"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_6"
+speaker_id = &"player"
+text_es = "¡Se convoca a la ayuda solidaria!"
+text_en = "Solidarity assistance is hereby convened!"
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_7"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_7"
+speaker_id = &"player"
+text_es = "¡Hay abastecimiento en este punto!"
+text_en = "There are supplies at this point!"
+
+[sub_resource type="Resource" id="Line_lema_quick_chat_8"]
+script = ExtResource("3_dl")
+id = &"lema_quick_chat_8"
+speaker_id = &"player"
+text_es = "¡Se orienta la retirada organizada!"
+text_en = "An organised withdrawal is directed!"
+
+[sub_resource type="Resource" id="State_quick_chat"]
+script = ExtResource("2_ds")
+state = &"quick_chat"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_lema_quick_chat_1"), SubResource("Line_lema_quick_chat_2"), SubResource("Line_lema_quick_chat_3"), SubResource("Line_lema_quick_chat_4"), SubResource("Line_lema_quick_chat_5"), SubResource("Line_lema_quick_chat_6"), SubResource("Line_lema_quick_chat_7"), SubResource("Line_lema_quick_chat_8")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Consignas de El Recomendado"
+name_en = "El Recomendado's slogans"
+kind = 7
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_quick_chat")])
+id = &"recomendado_lemas"

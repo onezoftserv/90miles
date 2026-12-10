@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Del manual moja'o: una soga sola, pasá' dos veces y cerrá' con un nudo que no afloja. Aguanta más que el remiendo y no gasta palo."
+description_en = "From the soaked manual: one rope alone, passed twice and closed with a knot that won't slip. Holds better than the mend and uses no wood."
+inputs = Dictionary[StringName, int]({
+&"rope": 1
+})
+station = 0
+time_s = 10.0
+skill = 2
+skill_speed_multiplier = 2.0
+output_kind = 4
+integrity_delta = 45.0
+taught_only = true
+id = &"raft_amarre"
+name_es = "Amarre marinero"
+name_en = "Sailor's lashing"

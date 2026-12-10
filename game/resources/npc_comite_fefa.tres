@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ComiteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/comite_data.gd" id="1_comite"]
+[ext_resource type="Script" path="res://scripts/npc/informer_data.gd" id="2_informer"]
+
+[sub_resource type="Resource" id="Watch_night"]
+script = ExtResource("2_informer")
+tribute_value = 0
+notice_tiles_day = 0.0
+notice_tiles_night = 4.0
+grace_s = 20.0
+tell_at = PackedFloat32Array(0.6, 0.3)
+signal_every_s = 20.0
+signal_noise_tiles = 12.0
+
+[resource]
+script = ExtResource("1_comite")
+watch = SubResource("Watch_night")
+forget_s = 8.0
+lamp_offset_tiles = Vector2(1, 0)
+light_color = Color(1, 0.9, 0.55, 0.22)
+alarm_color = Color(1, 0.55, 0.35, 0.3)

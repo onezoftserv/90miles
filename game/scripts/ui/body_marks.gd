@@ -49,6 +49,10 @@ const ROPE_PIXELS: Array[Vector2i] = [
 ]
 const ROPE_COLOR: Color = HudStyle.CREAM
 const TAG_NAME: StringName = &"NameTag"
+## empapao: the shoulders sit at this share of the head's height over the feet.
+const SHOULDER_SHARE: float = 0.65
+## A drip: 1 px wide, 2 px tall.
+const DRIP_SIZE: Vector2 = Vector2(1.0, 2.0)
 ## Every mark layer, so a speech bubble over a player can sit above its mark (design.md P11).
 const GROUP: StringName = &"body_marks"
 
@@ -67,6 +71,12 @@ var _eye_rects: Array[Rect2] = []
 # The same for the rope marks.
 var _roped: Array[Node] = []
 var _rope_rects: Array[Rect2] = []
+## empapao "Drips on the figure": the numbers of the drips, and the drips' own clock.
+var soak_tuning: SoakTuning = SoakTuning.standard()
+var soak_clock_s: float = 0.0
+# The soaked bodies out of the water, and each one's shoulders in HUD pixels.
+var _soaked: Array[Node] = []
+var _soak_points: Array[Vector2] = []
 
 
 func _ready() -> void:
@@ -76,6 +86,7 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	soak_clock_s += maxf(_delta, 0.0)
 	tick()
 
 
@@ -93,9 +104,14 @@ func tick() -> void:
 	_eye_rects.clear()
 	_roped.clear()
 	_rope_rects.clear()
+	_soaked.clear()
+	_soak_points.clear()
 	if not screen_shown and is_instance_valid(session):
 		for peer_id: int in session.peer_ids():
 			var player := session.body(peer_id)
+			if _dripping(player):
+				_soaked.append(player)
+				_soak_points.append(_shoulders(player))
 			if _captive(player):
 				_roped.append(player)
 				_rope_rects.append(_place(player))
@@ -183,6 +199,22 @@ func mark_rects() -> Array[Rect2]:
 	return _rects.duplicate()
 
 
+## empapao: true when drips are drawn beside `player` (soaked, out of the water, on the island).
+func has_drips(player: PlayerBody) -> bool:
+	return _soaked.has(player)
+
+
+## empapao: the top-left pixel of each drip beside `player` now, in HUD pixels (empty without any).
+func drip_points(player: PlayerBody) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var index: int = _soaked.find(player)
+	if index < 0 or soak_tuning == null:
+		return points
+	for drip: int in maxi(soak_tuning.drip_count, 0):
+		points.append(_soak_points[index] + SoakLook.drip_offset(drip, soak_clock_s, soak_tuning, HurtCues.reduce_flashes))
+	return points
+
+
 ## The colours a mark is drawn in: the outline, then the eye.
 func mark_colors() -> PackedColorArray:
 	return PackedColorArray([OUTLINE_COLOR, EYE_COLOR])
@@ -200,6 +232,23 @@ func _captive(player: PlayerBody) -> bool:
 	if not is_instance_valid(player) or not player.is_inside_tree() or player.left_island:
 		return false
 	return player.captive
+
+
+# empapao: soaked (the synced status), out of the water and still on the island.
+func _dripping(player: PlayerBody) -> bool:
+	if soak_tuning == null or not is_instance_valid(player) or not player.is_inside_tree() or player.left_island:
+		return false
+	if player.meters == null or player.meters.dead or not player.meters.has_status(DataEnums.Status.SOAKED):
+		return false
+	return player.movement_state != MovementStep.Move.SWIM and player.movement_state != MovementStep.Move.DIVE
+
+
+# The middle of the figure's shoulders, in whole HUD pixels.
+func _shoulders(player: PlayerBody) -> Vector2:
+	var look := player.get_node_or_null(^"BodyLook") as BodyLook
+	var head: float = look.head_y() if look != null else 0.0
+	var at: Vector2 = to_hud.call(player.get_global_transform_with_canvas() * Vector2(0.0, head * SHOULDER_SHARE))
+	return at.round()
 
 
 func _hidden(player: PlayerBody) -> bool:
@@ -229,6 +278,11 @@ func _top_of(player: PlayerBody) -> float:
 
 
 func _draw() -> void:
+	if soak_tuning != null:
+		for index: int in _soak_points.size():
+			for drip: int in maxi(soak_tuning.drip_count, 0):
+				var offset: Vector2 = SoakLook.drip_offset(drip, soak_clock_s, soak_tuning, HurtCues.reduce_flashes)
+				draw_rect(Rect2(_soak_points[index] + offset, DRIP_SIZE), soak_tuning.drip_color)
 	for rect: Rect2 in _rects:
 		draw_rect(rect, OUTLINE_COLOR)
 		var inside: Vector2 = rect.position + Vector2.ONE

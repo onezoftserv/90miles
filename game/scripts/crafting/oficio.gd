@@ -19,6 +19,11 @@ extends Node
 ## - The manía (`tick`, host, from the Crafter's step): the background's `meter_drain_per_min`
 ##   wears its meters while the player stands on an island; `work_factor` slows its bench and
 ##   building work or its mends by the background's BUILD_SPEED and REPAIR_SPEED modifiers.
+## - A loan (el-manual "Te tiro un cabo", `lend`, host: EffectData TEACH_RECIPE with param `lend`
+##   and its count): a recipe the player does not know is theirs for that many makes; each one made
+##   spends a use (`spend`: from the Crafter for a bench craft, from the Raft when a mend or fitting
+##   job opens) and the last one takes the recipe away again. The
+##   owning peer's copy rides in the same message as what it has learned, as `id:uses` entries.
 ## Nothing is kept between runs. The same with exactly one player offline: the peer is the host,
 ## `choose` sets the background at once and nothing is sent.
 
@@ -33,10 +38,32 @@ const RECIPES: StringName = &"recipes"
 ## A sanity bound on a host message: the recipes one player can have learned.
 const MAX_LEARNED: int = 64
 const SECONDS_PER_MINUTE: float = 60.0
+## el-manual: the EffectData param that makes a TEACH_RECIPE a loan of `count` uses.
+const LEND_PARAM: StringName = &"lend"
+## A lent recipe in the host's message to the owner: "<recipe id>:<uses left>".
+const LENT_MARK: String = ":"
+## A sanity bound on the uses one loan can carry.
+const MAX_USES: int = 9
 
 var body: PlayerBody
 # Recipe id -> learned this run. Host state; the owning peer holds a copy.
 var _learned: Dictionary[StringName, bool] = {}
+# el-manual: recipe id -> uses left of a loan. Host state; the owning peer holds a copy.
+var _lent: Dictionary[StringName, int] = {}
+## sabor: this player's Sabor meter and songs (it acts only for a Músico). Made in `_ready` on
+## every peer.
+var sabor: Sabor = null
+## el-recomendado: on a peer that is neither the host nor this body's owner, the dialogue the host
+## said this player speaks from (those peers are never told the background itself).
+var told_voice_id: StringName = &""
+var _tells_joiners: bool = false
+
+
+func _ready() -> void:
+	sabor = Sabor.new()
+	sabor.name = Sabor.NODE_NAME
+	sabor.body = body
+	add_child(sabor)
 
 
 ## The oficio of `player`, or null (a body with no crafter).
@@ -59,12 +86,94 @@ func background() -> BackgroundData:
 	return GameState.content.get_entry(CONTENT_TYPE, id) as BackgroundData
 
 
+## el-recomendado: the dialogue whose lines this player speaks in place of the common ones (the
+## meter-voice keys and `quick_chat`): their background's `voice_dialogue_id` where the background
+## is known (the host, the owner), else what the host told this peer. Empty: the common lines.
+func voice_id() -> StringName:
+	var data := background()
+	if data != null:
+		return data.voice_dialogue_id
+	return told_voice_id
+
+
+## The voice of `player` (see `voice_id`), empty for none.
+static func voice_of(player: PlayerBody) -> StringName:
+	var oficio := of(player)
+	return oficio.voice_id() if oficio != null else &""
+
+
+## el-recomendado: what `player` says for quick-chat `slot` in `locale` when their background has a
+## voice of its own; "" for the common phrase.
+static func quick_line(player: PlayerBody, slot: int, locale: String) -> String:
+	var voice := voice_of(player)
+	if voice.is_empty() or GameState.content == null:
+		return ""
+	return QuickChatPhrases.from_dialogue(GameState.content.get_entry(QuickChatPhrases.CONTENT_TYPE, voice) as DialogueData).text(slot, locale)
+
+
+## A peer that is neither the host nor the owner, from the host (the session checked the sender):
+## the dialogue this player speaks from. An id that is no dialogue file is dropped.
+func take_voice(id: String) -> void:
+	if id.length() > GameSettings.MAX_BACKGROUND_LENGTH:
+		return
+	var named := StringName(id)
+	if not named.is_empty() and (GameState.content == null or not GameState.content.has_entry(QuickChatPhrases.CONTENT_TYPE, named)):
+		return
+	told_voice_id = named
+
+
 ## Whether this player can make `recipe`: an open recipe, one of their background's, or one the run
 ## taught them.
 func knows(recipe: RecipeData) -> bool:
 	if recipe == null:
 		return false
-	return recipe.open_to(background_id()) or _learned.has(recipe.id)
+	return recipe.open_to(background_id()) or _learned.has(recipe.id) or _lent.get(recipe.id, 0) > 0
+
+
+## el-manual: the makes left of a recipe somebody lent this player; 0 for none (a recipe they know
+## for good has no count).
+func uses_left(recipe_id: StringName) -> int:
+	return _lent.get(recipe_id, 0)
+
+
+## The mark a lent recipe carries on the crafting list: " (2)" for two makes left; "" for a recipe
+## known for good, or with no oficio (a freed body's).
+static func uses_mark(oficio: Oficio, recipe_id: StringName) -> String:
+	if oficio == null or not is_instance_valid(oficio) or oficio.uses_left(recipe_id) <= 0:
+		return ""
+	return " (%d)" % oficio.uses_left(recipe_id)
+
+
+## Host: somebody lends this player `recipe_id` for `uses` makes. False, changing nothing, for an id
+## that is no recipe, one they already know for good, or no uses; a second loan of the same recipe
+## adds its uses (up to MAX_USES). The owning peer is told.
+func lend(recipe_id: StringName, uses: int) -> bool:
+	var session := CoopSession.of(body) if body != null and is_inside_tree() else null
+	if session != null and not session.multiplayer.is_server():
+		return false
+	var recipe := body.crafter.recipe_for(recipe_id, false) if body != null else null
+	if recipe == null or uses <= 0 or recipe.open_to(background_id()) or _learned.has(recipe_id):
+		return false
+	_lent[recipe_id] = mini(_lent.get(recipe_id, 0) + uses, MAX_USES)
+	_changed()
+	_tell_owner()
+	return true
+
+
+## Host: this player made `recipe_id` once. A lent recipe loses a use, and with the last one the
+## recipe itself. Returns whether a use was spent.
+func spend(recipe_id: StringName) -> bool:
+	if not _lent.has(recipe_id):
+		return false
+	var session := CoopSession.of(body) if body != null and is_inside_tree() else null
+	if session != null and not session.multiplayer.is_server():
+		return false
+	_lent[recipe_id] -= 1
+	if _lent[recipe_id] <= 0:
+		_lent.erase(recipe_id)
+	_changed()
+	_tell_owner()
+	return true
 
 
 ## Whether the run taught this player `recipe_id`.
@@ -79,6 +188,17 @@ func learned_ids() -> PackedStringArray:
 		ids.append(String(id))
 	ids.sort()
 	return ids
+
+
+## What the host tells the owning peer: the learned ids, then each loan as "<id>:<uses>", sorted.
+func state_list() -> PackedStringArray:
+	var entries: PackedStringArray = learned_ids()
+	var loans := PackedStringArray()
+	for id: StringName in _lent:
+		loans.append("%s%s%d" % [id, LENT_MARK, _lent[id]])
+	loans.sort()
+	entries.append_array(loans)
+	return entries
 
 
 ## The owning peer: this player plays `id`. The host (or solo) sets it at once; a client asks the host.
@@ -99,6 +219,7 @@ func set_background(id: StringName) -> bool:
 		return false
 	body.background_id = id
 	_changed()
+	_tell_voice()
 	return true
 
 
@@ -109,9 +230,12 @@ func learn(recipe_id: StringName) -> bool:
 	if session != null and not session.multiplayer.is_server():
 		return false
 	var recipe := body.crafter.recipe_for(recipe_id, false) if body != null else null
-	if recipe == null or knows(recipe):
+	# el-manual: a recipe only on loan is still learned for good.
+	if recipe == null or recipe.open_to(background_id()) or _learned.has(recipe_id):
 		return false
 	_learned[recipe_id] = true
+	# What is known for good needs no loan.
+	_lent.erase(recipe_id)
 	_changed()
 	learned.emit(recipe_id)
 	_tell_owner()
@@ -133,14 +257,20 @@ func tick(delta: float) -> void:
 
 
 ## How fast this player works `recipe` beside its own speed: the background's REPAIR_SPEED for a
-## mend, its BUILD_SPEED for anything else. 1 with no background.
+## mend, its BUILD_SPEED for anything else (1 with no background), times the work factor of a song
+## they hear (sabor; 1 with none).
 func work_factor(recipe: RecipeData) -> float:
 	var data := background()
 	if data == null or recipe == null:
-		return 1.0
+		return song_factor()
 	var repair: bool = recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR
 	var factor: float = data.factor(ModifierData.Stat.REPAIR_SPEED if repair else ModifierData.Stat.BUILD_SPEED)
-	return factor if factor > 0.0 else 1.0
+	return (factor if factor > 0.0 else 1.0) * song_factor()
+
+
+## sabor: `work_factor` times what a song this player hears adds to their work (1 with none).
+func song_factor() -> float:
+	return Sabor.work_boost(body)
 
 
 ## The host, for the peer that owns this body (the session resolved the sender to it): it plays
@@ -163,17 +293,40 @@ func take_state(id: String, learned_list: PackedStringArray) -> void:
 	body.background_id = background_name
 	var fresh: Array[StringName] = []
 	var now: Dictionary[StringName, bool] = {}
+	var loans: Dictionary[StringName, int] = {}
 	for entry: String in learned_list:
-		var recipe_id := StringName(entry)
+		# el-manual: a loan is "<id>:<uses>"; anything else after the mark is dropped.
+		var parts: PackedStringArray = entry.split(LENT_MARK)
+		var recipe_id := StringName(parts[0])
 		if GameState.content == null or not GameState.content.has_entry(RECIPES, recipe_id):
+			continue
+		if parts.size() > 1:
+			if parts.size() == 2 and parts[1].is_valid_int() and parts[1].to_int() > 0:
+				loans[recipe_id] = mini(parts[1].to_int(), MAX_USES)
 			continue
 		now[recipe_id] = true
 		if not _learned.has(recipe_id):
 			fresh.append(recipe_id)
 	_learned = now
+	_lent = loans
 	_changed()
 	for recipe_id: StringName in fresh:
 		learned.emit(recipe_id)
+
+
+# el-recomendado, host: every other peer hears which dialogue this player speaks from, now and
+# whenever a peer joins. Nothing for a background with the common voice, or outside a session.
+func _tell_voice(_joiner: int = 0) -> void:
+	if not is_inside_tree() or body == null or not is_instance_valid(body):
+		return
+	var data := background()
+	var session := CoopSession.of(body)
+	if data == null or data.voice_dialogue_id.is_empty() or session == null:
+		return
+	if not _tells_joiners:
+		_tells_joiners = true
+		session.join_state_sent.connect(_tell_voice)
+	session.tell_voice(session.peer_of(body), String(data.voice_dialogue_id))
 
 
 func _changed() -> void:
@@ -189,4 +342,4 @@ func _tell_owner() -> void:
 		return
 	var session := CoopSession.of(body)
 	if session != null:
-		session.tell_background(session.peer_of(body), String(body.background_id), learned_ids())
+		session.tell_background(session.peer_of(body), String(body.background_id), state_list())

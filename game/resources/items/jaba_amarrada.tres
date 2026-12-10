@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="2_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/jaba_amarrada.png" id="icon"]
+
+[sub_resource type="Resource" id="Use_open"]
+script = ExtResource("2_use")
+action = 14
+time_s = 1.5
+spends_use = false
+
+[resource]
+script = ExtResource("1_item")
+description_es = "Un trapo amarrao con soga y cuatro nudos, con lo tuyo adentro. Ni la gaviota ni el cangrejo ni el ladrón de noche la abren, y si se va al agua, flota. Lo de comer se pone viejo igual: el trapo no es nevera. Pa' sacar algo hay que abrirla, y la soga se queda en los nudos."
+description_en = "A rag tied with rope and four knots, with your things inside. No gull, crab or night thief opens it, and if it goes in the water, it floats. Food still goes off the same: a rag is no fridge. To get anything out you open it, and the rope stays in the knots."
+sprite = ExtResource("icon")
+category = 4
+tags = Array[int]([9])
+short_name_es = "jaba"
+short_name_en = "bundle"
+weight = 0.3
+spawn_weight = 0.0
+trade_value = -1
+uses = Array[ExtResource("2_use")]([SubResource("Use_open")])
+kept_overboard = true
+container_sealed = true
+id = &"jaba_amarrada"
+name_es = "Jaba amarrá"
+name_en = "Tied bundle"

@@ -66,6 +66,9 @@ extends Resource
 ## Seconds a downed co-op player waits for a revive before dying, before downed-timer bonuses.
 @export var downed_s: float
 @export var revive_health: float
+## la-promesa (survival-meters "Maximum Salud"): the most Salud a player starts the run with. 0 in a
+## tuning built by hand means the full bar.
+@export var max_health: float
 ## Seconds a solo player's last stand lasts on land before downed-timer bonuses (0: death at once).
 ## At sea there is no base: a rider gets the bonuses alone (island-pressure D7).
 @export var solo_last_stand_s: float

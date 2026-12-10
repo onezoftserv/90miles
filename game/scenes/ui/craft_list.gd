@@ -388,7 +388,8 @@ func _show() -> void:
 		var index: int = _first_row + slot
 		var recipe := _recipes[index]
 		var row := _rows[slot]
-		row.text = InventoryStrip.cut(recipe.get_display_name(locale), ROW_MAX_CHARS)
+		# el-manual "Te tiro un cabo": a lent recipe shows the makes it has left, "Amarre marinero (2)".
+		row.text = InventoryStrip.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), ROW_MAX_CHARS)
 		row.position = RECT.position + PADDING + Vector2(0.0, (slot + head_lines) * LINE_HEIGHT)
 		row.modulate = DIM if _is_dimmed(recipe) else FULL
 		if index == highlighted:

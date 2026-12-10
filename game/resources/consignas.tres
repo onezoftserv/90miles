@@ -1,0 +1,133 @@
+[gd_resource type="Resource" script_class="ConsignaTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/consigna_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/npc/consigna_data.gd" id="2_consigna"]
+
+[sub_resource type="Resource" id="Consigna_gallo"]
+script = ExtResource("2_consigna")
+id = &"gallo"
+text_es = "EL CAYO PRODUCE, EL CAYO RESISTE, EL CAYO INFORMA"
+text_en = "THE CAY PRODUCES, THE CAY RESISTS, THE CAY REPORTS"
+mark_a_es = "un gallo"
+mark_a_en = "a rooster"
+mark_the_es = "el gallo"
+mark_the_en = "the rooster"
+
+[sub_resource type="Resource" id="Consigna_caracol"]
+script = ExtResource("2_consigna")
+id = &"caracol"
+text_es = "CADA VECINO, UN CENTINELA; CADA CENTINELA, UN INFORME"
+text_en = "EVERY NEIGHBOUR A SENTRY; EVERY SENTRY A REPORT"
+mark_a_es = "un caracol"
+mark_a_en = "a conch"
+mark_the_es = "el caracol"
+mark_the_en = "the conch"
+
+[sub_resource type="Resource" id="Consigna_palma"]
+script = ExtResource("2_consigna")
+id = &"palma"
+text_es = "LA ESCASEZ ES TRANSITORIA; LA CONSIGNA, PERMANENTE"
+text_en = "SHORTAGE IS TEMPORARY; THE SLOGAN, PERMANENT"
+mark_a_es = "una palma"
+mark_a_en = "a palm"
+mark_the_es = "la palma"
+mark_the_en = "the palm"
+
+[sub_resource type="Resource" id="Consigna_anzuelo"]
+script = ExtResource("2_consigna")
+id = &"anzuelo"
+text_es = "EL PLAN SE CUMPLE AUNQUE NO HAYA CON QUÉ"
+text_en = "THE PLAN IS MET EVEN WITH NOTHING TO MEET IT WITH"
+mark_a_es = "un anzuelo"
+mark_a_en = "a hook"
+mark_the_es = "el anzuelo"
+mark_the_en = "the hook"
+
+[sub_resource type="Resource" id="Consigna_pez"]
+script = ExtResource("2_consigna")
+id = &"pez"
+text_es = "MÁS REUNIONES, MEJORES ACUERDOS, MISMOS RESULTADOS"
+text_en = "MORE MEETINGS, BETTER RESOLUTIONS, SAME RESULTS"
+mark_a_es = "un pez"
+mark_a_en = "a fish"
+mark_the_es = "el pez"
+mark_the_en = "the fish"
+
+[sub_resource type="Resource" id="Consigna_langosta"]
+script = ExtResource("2_consigna")
+id = &"langosta"
+text_es = "LA LANGOSTA ES DEL PUEBLO, ADMINISTRADA POR QUIEN CORRESPONDE"
+text_en = "THE LOBSTER BELONGS TO THE PEOPLE, ADMINISTERED BY THE APPROPRIATE PARTY"
+mark_a_es = "una langosta"
+mark_a_en = "a lobster"
+mark_the_es = "la langosta"
+mark_the_en = "the lobster"
+
+[sub_resource type="Resource" id="Consigna_chancleta"]
+script = ExtResource("2_consigna")
+id = &"chancleta"
+text_es = "QUIEN SE VA NO HACE FALTA; QUIEN SE QUEDA HACE LA COLA"
+text_en = "WHOEVER LEAVES IS NOT NEEDED; WHOEVER STAYS JOINS THE QUEUE"
+mark_a_es = "una chancleta"
+mark_a_en = "a flip-flop"
+mark_the_es = "la chancleta"
+mark_the_en = "the flip-flop"
+
+[sub_resource type="Resource" id="Consigna_machete"]
+script = ExtResource("2_consigna")
+id = &"machete"
+text_es = "TODOS AL TRABAJO VOLUNTARIO, QUE ES OBLIGATORIO"
+text_en = "EVERYONE TO VOLUNTARY WORK, WHICH IS COMPULSORY"
+mark_a_es = "un machete"
+mark_a_en = "a machete"
+mark_the_es = "el machete"
+mark_the_en = "the machete"
+
+[sub_resource type="Resource" id="Consigna_sol"]
+script = ExtResource("2_consigna")
+id = &"sol"
+text_es = "ESTE CAYO NO SE VENDE NI SE ARRIENDA: SE ADMINISTRA"
+text_en = "THIS CAY IS NOT FOR SALE OR FOR RENT: IT IS ADMINISTERED"
+mark_a_es = "un sol"
+mark_a_en = "a sun"
+mark_the_es = "el sol"
+mark_the_en = "the sun"
+
+[sub_resource type="Resource" id="Consigna_ojo"]
+script = ExtResource("2_consigna")
+id = &"ojo"
+text_es = "NUESTRO DEBER ES VIGILAR; EL SUYO, SER VIGILADO"
+text_en = "OUR DUTY IS TO WATCH; YOURS, TO BE WATCHED"
+mark_a_es = "un ojo"
+mark_a_en = "an eye"
+mark_the_es = "el ojo"
+mark_the_en = "the eye"
+
+[resource]
+script = ExtResource("1_table")
+islands = PackedInt32Array(5)
+per_island = 5
+min_landing_tiles = 4.0
+min_apart_tiles = 4.0
+hint_tiles = Vector2(3, 9)
+cache_tiles = Vector2(1, 3)
+reach_tiles = 2.5
+read_gap_s = 0.2
+slogans = Array[ExtResource("2_consigna")]([SubResource("Consigna_gallo"), SubResource("Consigna_caracol"), SubResource("Consigna_palma"), SubResource("Consigna_anzuelo"), SubResource("Consigna_pez"), SubResource("Consigna_langosta"), SubResource("Consigna_chancleta"), SubResource("Consigna_machete"), SubResource("Consigna_sol"), SubResource("Consigna_ojo")])
+sign_es = "«%s»\nAbajo, chiquito y a brocha gorda, alguien pintó %s."
+sign_en = "‘%s’\nBelow it, small and in thick brush strokes, someone painted %s."
+hint_es = "Un papel bajo una piedra: «Compay, léelas así: %s. Donde acabe la última, cava.»"
+hint_en = "A note under a stone: ‘Compay, read them so: %s. Where the last one ends, dig.’"
+first_es = "primero %s"
+first_en = "first %s"
+next_es = "luego %s"
+next_en = "then %s"
+last_es = "y al final %s"
+last_en = "last %s"
+order_join = ", "
+libreta_es = "En la pared, con %s pinta'o debajo: «%s»"
+libreta_en = "On the wall, with %s painted under it: ‘%s’"
+solved_es = "Las consignas, leídas en el orden del papel, no decían na' nuevo. Pero al pie de la última alguien removió la arena."
+solved_en = "The slogans, read in the note's order, said nothing new. But at the foot of the last one someone has turned the sand."
+loot_ids = Array[StringName]([&"cuc_coin", &"canned_food", &"rum", &"flare"])
+loot_counts = PackedInt32Array(2, 2, 1, 1)

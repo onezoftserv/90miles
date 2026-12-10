@@ -59,6 +59,17 @@ func tell_joiner(_peer_id: int) -> void:
 	pass
 
 
+## Host and every peer: whether NPC `id` does not trade now (comite-del-cayo: the post by night).
+func closes_trade(_id: StringName) -> bool:
+	return false
+
+
+## Host: the line ids NPC `id` is about to say to `player` by its own talk; a role may put others
+## in their place (el-inspector: Ramón's lines while he is watched). The same ids by default.
+func reword(_id: StringName, lines: Array[StringName], _player: PlayerBody, _talk: NpcTalk) -> Array[StringName]:
+	return lines
+
+
 ## The session of the run.
 func session() -> CoopSession:
 	return keeper.session

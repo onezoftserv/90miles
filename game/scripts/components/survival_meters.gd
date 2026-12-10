@@ -16,6 +16,11 @@ signal downed_changed(is_downed: bool)
 signal last_stand_changed(active: bool)
 ## A free revive (the Medalla) stood the player up at 0 health.
 signal free_revive_used
+## la-promesa: the player made the promise (max Salud paid), and the promise stood them up.
+signal promise_made
+signal promise_kept
+## Every peer: the most Salud can be changed (la-promesa).
+signal health_max_changed(value: float)
 signal died
 ## A delayed effect (EffectData.delay_s) is due: the body applies it to its player.
 signal effect_due(effect: EffectData)
@@ -24,6 +29,9 @@ signal statuses_changed(flags: int)
 
 ## One-off morale changes other systems report; the amounts are in the tuning.
 enum MoraleEvent { ALLY_DIED, SQUALL, FIRE_LIT, SONG, TEXT_READ }
+## la-promesa (survival-meters "La promesa"): none made, made and still owed (one self-revive
+## waits), or kept (it stood the player up; the run has no other).
+enum Promise { NONE, OWED, KEPT }
 
 const MAX_VALUE: float = 100.0
 const MAX_ENERGY: float = MAX_VALUE
@@ -39,6 +47,8 @@ const ALL_METERS: Array[DataEnums.Meter] = [
 ## animo-tiers: the Ánimo tiers and the forced visions. The numbers live in the .tres.
 ## Loaded in `_init` when a scene sets none: a preload here keeps scripts alive at the editor's exit.
 @export var animo: AnimoTuning = null
+## empapao: the numbers of being soaked. Loaded in `_init` when a scene sets none, like `animo`.
+@export var soak: SoakTuning = null
 ## No other living player in the run (a one-player run or the last one alive): health 0 starts a
 ## last stand instead of downing. PlayerBody derives it on the host every tick.
 @export var solo: bool = false
@@ -114,9 +124,38 @@ var morale_ceiling: float = MAX_VALUE:
 ## Host, luto: the island number of each death this player carries (Luto reads and writes it).
 var luto_marks: PackedInt32Array = PackedInt32Array()
 
-var health: float = MAX_VALUE:
+## la-promesa (survival-meters "Maximum Salud"): the most Salud can be. It starts at the tuning's
+## `max_health` and only a promise lowers it, for the rest of the run. The host sets it; it is
+## synced, so every peer's Salud row shows the part given up. Lowering it takes Salud down to it.
+var health_max: float = MAX_VALUE:
 	set(value):
 		var clamped := _clamped(value)
+		if clamped == health_max:
+			return
+		health_max = clamped
+		if health > health_max:
+			health = health_max
+		health_max_changed.emit(health_max)
+
+## la-promesa: a Promise. The host sets it (make_promise, and the moment it is kept); synced, so
+## every peer's HUD shows the mark.
+var promise: int = Promise.NONE:
+	set(value):
+		if value == promise:
+			return
+		promise = value
+		if promise == Promise.OWED:
+			promise_made.emit()
+		elif promise == Promise.KEPT:
+			promise_kept.emit()
+
+## Host, la-promesa: the Salud the promise stands the player up with (the promise's own data).
+var promise_health: float = 0.0
+
+var health: float = MAX_VALUE:
+	set(value):
+		# la-promesa: Salud never rises past its maximum.
+		var clamped := minf(_clamped(value), health_max)
 		if clamped == health:
 			return
 		health = clamped
@@ -217,6 +256,10 @@ var _status_left_s: Dictionary[int, float] = {}
 ## peer"). The host writes it with the status's time; it is synced, so every peer's "Sangrando" bar
 ## drains with the host's.
 var bleeding_left_s: float = 0.0
+## empapao (survival-meters "Mojao"): how wet the player is, 0 (dry) to `soak.wet_max`. The host
+## raises it in the water and under open rain and lowers it as the player dries; while it is above
+## 0 the SOAKED status is on. Synced, so every peer's "Mojao" bar drains with the host's.
+var wetness: float = 0.0
 
 
 ## Host: visions for `seconds` at any Ánimo (animo-tiers "Forced visions"); with no time given,
@@ -224,6 +267,32 @@ var bleeding_left_s: float = 0.0
 func _init() -> void:
 	if animo == null:
 		animo = load(AnimoTuning.PATH) as AnimoTuning
+	# empapao: the numbers of being soaked.
+	if soak == null:
+		soak = SoakTuning.standard()
+	# la-promesa: the run's maximum Salud is data; a tuning built by hand (0) keeps the full bar.
+	if tuning != null and tuning.max_health > 0.0:
+		health_max = tuning.max_health
+		health = health_max
+
+
+## Host, la-promesa: the player gives up `cost` of their maximum Salud for one time of getting up
+## alone with `rise_health`, later in the run. False, changing nothing, for a player who is dead or
+## down, who already made a promise this run, or whose maximum would fall under `floor_max`.
+func make_promise(cost: float, rise_health: float, floor_max: float = 0.0) -> bool:
+	if not can_promise(cost, floor_max) or rise_health <= 0.0:
+		return false
+	promise_health = rise_health
+	health_max -= cost
+	promise = Promise.OWED
+	return true
+
+
+## Whether the promise can be made now (every peer reads it for the prompt; the host decides).
+func can_promise(cost: float, floor_max: float = 0.0) -> bool:
+	if dead or downed or last_stand or promise != Promise.NONE or cost <= 0.0:
+		return false
+	return health_max - cost >= maxf(floor_max, EMPTY_EPSILON)
 
 
 func force_vision(seconds: float = -1.0) -> void:
@@ -266,13 +335,16 @@ func tick(delta: float, context: MeterContext) -> void:
 	if downed or last_stand:
 		downed_time_left_s = maxf(downed_time_left_s - delta, 0.0)
 		if downed_time_left_s <= EMPTY_EPSILON:
-			_die(_down_cause)
-			return
+			# la-promesa: nobody came in time; a promise still owed stands the player up, once.
+			if not _keep_promise():
+				_die(_down_cause)
+				return
 	_advance_timed(delta)
 	_advance_delayed(delta)
 	thirst -= SurvivalRules.thirst_drain(context, tuning) * delta
 	hunger -= SurvivalRules.hunger_drain(context, tuning) * delta
-	heat = SurvivalRules.next_heat(heat, context, tuning, delta)
+	_soak(delta, context)
+	heat = _soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta))
 	morale += SurvivalRules.morale_rate(context, tuning) * delta
 	_sink(delta)
 	_snap_empty()
@@ -516,6 +588,40 @@ func _write_bleeding_left() -> void:
 	bleeding_left_s = _status_left_s.get(DataEnums.Status.BLEEDING, 0.0)
 
 
+## Host, empapao: sets how wet the player is (held to 0..`soak.wet_max`) and the SOAKED status with
+## it. A swim, a squall and a test all come through here.
+func set_wetness(amount: float) -> void:
+	var most: float = soak.wet_max if soak != null else 0.0
+	wetness = clampf(amount, 0.0, maxf(most, 0.0))
+	if wetness <= EMPTY_EPSILON:
+		wetness = 0.0
+	var soaked: bool = wetness > 0.0
+	if soaked != has_status(DataEnums.Status.SOAKED):
+		set_status(DataEnums.Status.SOAKED, soaked)
+
+
+## How wet the player is, 0 to 1 (the HUD's "Mojao" bar; every peer).
+func wetness_ratio() -> float:
+	return clampf(wetness / soak.wet_max, 0.0, 1.0) if soak != null and soak.wet_max > 0.0 else 0.0
+
+
+# empapao: one step of getting wet or drying, from where the player is.
+func _soak(delta: float, context: MeterContext) -> void:
+	if soak == null:
+		return
+	var rate: float = soak.rate(context)
+	if rate > 0.0 or wetness > 0.0:
+		set_wetness(wetness + rate * delta)
+
+
+# empapao: wet clothes keep the sun off, so a rise in Calor is `soak.heat_rise_factor` of itself
+# while soaked. A fall is untouched.
+func _soaked_heat(next: float) -> float:
+	if soak == null or next <= heat or not has_status(DataEnums.Status.SOAKED):
+		return next
+	return heat + (next - heat) * clampf(soak.heat_rise_factor, 0.0, 1.0)
+
+
 # The tier morale puts the player in now (every peer; see `animo_tier`).
 func _retier() -> void:
 	if animo != null:
@@ -589,6 +695,10 @@ func _on_health_empty() -> void:
 		health = tuning.revive_health
 		free_revive_used.emit()
 		return
+	# la-promesa: with nobody left to help (a run of one, or the last one alive) the promise is kept
+	# at once; with a teammate alive the player goes down as always and it waits for the timer.
+	if solo and _keep_promise():
+		return
 	_down_cause = _last_harm if not _last_harm.is_empty() else DeathCause.OTHER
 	if not solo:
 		downed_time_left_s = tuning.downed_s + downed_bonus_s
@@ -601,6 +711,21 @@ func _on_health_empty() -> void:
 		return
 	downed_time_left_s = window_s
 	last_stand = true
+
+
+# la-promesa: a promise still owed stands the player up with its Salud and is spent. Returns
+# whether it did.
+func _keep_promise() -> bool:
+	if promise != Promise.OWED or dead:
+		return false
+	health = minf(maxf(promise_health, 1.0), health_max)
+	downed_time_left_s = 0.0
+	_last_harm = &""
+	_down_cause = &""
+	downed = false
+	last_stand = false
+	promise = Promise.KEPT
+	return true
 
 
 ## The host's death: the cause first, so it replicates before `dead` (and `died` can read it).

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Una cámara más, metía debajo de las tablas y amarrá: la balsa flota más alto y aguanta más. Esa cámara ya no te la tercias tú."
+description_en = "One more inner tube, stuffed under the planks and lashed down: the raft rides higher and takes more. That tube is no longer yours to wear."
+inputs = Dictionary[StringName, int]({
+&"inner_tube": 1,
+&"rope": 1
+})
+station = 0
+time_s = 12.0
+skill = 2
+skill_speed_multiplier = 2.0
+output_kind = 3
+integrity_delta = 15.0
+id = &"raft_relleno"
+name_es = "Relleno de goma"
+name_en = "Rubber padding"

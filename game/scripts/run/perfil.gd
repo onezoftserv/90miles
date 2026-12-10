@@ -13,6 +13,8 @@ const SECTION: String = "libreta"
 ## la-cruz: the cross the last lone balsero left (the island, the cell and the epitaph's id).
 const CRUZ_SECTION: String = "cruz"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
+## el-recomendado: what the player has earned across runs (a landing opens the hard background).
+const LOGROS_SECTION: String = "logros"
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
@@ -25,6 +27,8 @@ var cruz_layout: StringName = &""
 var cruz_index: int = 0
 var cruz_cell: Vector2i = NO_CELL
 var cruz_line: StringName = &""
+## el-recomendado: a run of this install has landed at least once. Never a count.
+var won: bool = false
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -58,6 +62,8 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 		made.cruz_index = index
 		made.cruz_cell = cell
 		made.cruz_line = StringName(line)
+	var landed: Variant = config.get_value(LOGROS_SECTION, "won", false)
+	made.won = landed is bool and landed
 	return made
 
 
@@ -101,6 +107,14 @@ func clear_cruz() -> bool:
 	return save()
 
 
+## el-recomendado: a run landed: kept for good, and saved. False when it was already kept.
+func keep_win() -> bool:
+	if won:
+		return false
+	won = true
+	return save()
+
+
 func save() -> bool:
 	var config := ConfigFile.new()
 	config.set_value(META, "version", VERSION)
@@ -111,4 +125,6 @@ func save() -> bool:
 		config.set_value(CRUZ_SECTION, "index", cruz_index)
 		config.set_value(CRUZ_SECTION, "cell", cruz_cell)
 		config.set_value(CRUZ_SECTION, "line", String(cruz_line))
+	if won:
+		config.set_value(LOGROS_SECTION, "won", true)
 	return config.save(path) == OK

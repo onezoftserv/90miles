@@ -22,6 +22,13 @@
 [ext_resource type="AudioStream" uid="uid://bk10p1s1sv72a" path="res://assets/audio/sfx/oar_stroke.wav" id="ps3_oar_stroke"]
 [ext_resource type="AudioStream" uid="uid://diy2eylmhmeu4" path="res://assets/audio/loops/music_danger.wav" id="dm1_music_danger"]
 [ext_resource type="AudioStream" uid="uid://bs6vloxco7lco" path="res://assets/audio/loops/music_patrol.wav" id="dm2_music_patrol"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_wood.wav" id="w8_work_wood"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_sand.wav" id="w8_work_sand"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/work_leaf.wav" id="w8_work_leaf"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/radio_faena.wav" id="w8_radio_faena"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/surf.wav" id="w8_surf"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/monte.wav" id="w8_monte"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/laguna.wav" id="w8_laguna"]
 
 [sub_resource type="Resource" id="Resource_sea"]
 script = ExtResource("2_data")
@@ -263,9 +270,93 @@ min_interval_s = 0.0
 fade_s = 2.0
 generated = true
 
+[sub_resource type="Resource" id="Resource_work_wood"]
+script = ExtResource("2_data")
+id = &"work_wood"
+stream = ExtResource("w8_work_wood")
+bus = 0
+volume_db = -9.0
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.12
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_work_sand"]
+script = ExtResource("2_data")
+id = &"work_sand"
+stream = ExtResource("w8_work_sand")
+bus = 0
+volume_db = -10.0
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.12
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_work_leaf"]
+script = ExtResource("2_data")
+id = &"work_leaf"
+stream = ExtResource("w8_work_leaf")
+bus = 0
+volume_db = -11.0
+loop = false
+pitch_spread = 0.1
+min_interval_s = 0.12
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_radio_faena"]
+script = ExtResource("2_data")
+id = &"radio_faena"
+stream = ExtResource("w8_radio_faena")
+bus = 1
+volume_db = -17.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 2.5
+generated = true
+
+[sub_resource type="Resource" id="Resource_surf"]
+script = ExtResource("2_data")
+id = &"surf"
+stream = ExtResource("w8_surf")
+bus = 1
+volume_db = -9.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 1.5
+generated = true
+
+[sub_resource type="Resource" id="Resource_monte"]
+script = ExtResource("2_data")
+id = &"monte"
+stream = ExtResource("w8_monte")
+bus = 1
+volume_db = -17.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 2.5
+generated = true
+
+[sub_resource type="Resource" id="Resource_laguna"]
+script = ExtResource("2_data")
+id = &"laguna"
+stream = ExtResource("w8_laguna")
+bus = 1
+volume_db = -15.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 2.5
+generated = true
+
 [resource]
 script = ExtResource("1_bank")
-entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol")])
+entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol"), SubResource("Resource_work_wood"), SubResource("Resource_work_sand"), SubResource("Resource_work_leaf"), SubResource("Resource_radio_faena"), SubResource("Resource_surf"), SubResource("Resource_monte"), SubResource("Resource_laguna")])
 motor_low_db = -24.0
 motor_high_db = 0.0
 motor_near_tiles = 8.0

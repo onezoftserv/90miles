@@ -112,6 +112,10 @@ func open_job_for(player: PlayerBody, recipe: RecipeData) -> bool:
 		return false
 	_open_job(recipe.id)
 	_push_state()
+	# el-manual "Te tiro un cabo": opening the job is one make of a recipe somebody lent the player.
+	var oficio := Oficio.of(player)
+	if job != null and oficio != null:
+		oficio.spend(recipe.id)
 	return job != null
 
 

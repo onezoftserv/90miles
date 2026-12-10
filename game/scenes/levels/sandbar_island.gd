@@ -142,6 +142,8 @@ func furnish(session: CoopSession) -> void:
 		session.add_child(bench)
 	_place_water_and_signs()
 	_place_palm_sync()
+	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
+	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)
 	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof.
 	var rest := RestKeeper.new()
 	rest.name = RestKeeper.NODE_NAME
@@ -152,6 +154,10 @@ func furnish(session: CoopSession) -> void:
 	BuriedCaches.furnish(session, built, layout, journey_index)
 	# animo-auras, luto, la-cruz: the island's places of Ánimo and of mourning, by their keeper.
 	AnimoPlaces.furnish(session, built, layout, journey_index)
+	# mareas (weather-daynight "Tides"): the island's tide, by its keeper; the ground players read from here on.
+	terrain = TideKeeper.furnish(session, built, layout, journey_index).live
+	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
+	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
 	routes.name = ROUTES_NAME
 	session.add_child(routes)

@@ -1,0 +1,345 @@
+class_name WorkFx
+extends Node2D
+## work-wobble: work visibly lands. One per peer, in the world under the day's tint, freed with it.
+## Each frame it reads what this peer already holds:
+## - every player's hold on a timed interactable (InteractionHold, which runs where the world is
+##   authoritative: solo and on the host, for every player);
+## - this peer's own timed hold as its prompt times it (InteractPrompt.held_target), so a client sees
+##   its own work land without waiting for anything;
+## - every build site and raft job whose shared, synced progress is rising, whoever works it.
+## While one of them is being worked it lands a tick every `tick_every_s`: the worked thing's
+## sprites shift a pixel and settle, two or three chips in the material's colour fly off, and the
+## material's tick sound plays from its side, quieter with distance. The material is the row of
+## WorkFxTuning that lists the work's prompt id; work no row lists shows nothing.
+## With "Reducir destellos" on (HurtCues.reduce_flashes) nothing wobbles and no chip flies; the tick
+## is still heard. The camera never moves.
+## It writes nothing to the session, its bodies, sites or interactables, adds no synced property or
+## RPC and draws its random numbers from its own generator, so it never changes the simulation. The
+## only things it moves are the Sprite2D and AnimatedSprite2D children of a structure's or a
+## pick-up's `Look`, which it puts back.
+## A client is not told of a teammate's short hold (a harvest, a dig, a take-down), so there it sees
+## its own holds and every build; the host and a solo player see all of it.
+
+## A tick of work landed at `at` (world pixels) in `material` (a WorkFxRow id).
+signal ticked(at: Vector2, material: StringName)
+
+const TILE_PX: float = 16.0
+const NODE_NAME: StringName = &"WorkFx"
+const LOOK_NAME: StringName = &"Look"
+## Over the structures it chips.
+const CHIPS_Z: int = 5
+const PROGRESS_EPSILON: float = 0.000001
+
+
+class Chip extends RefCounted:
+	var at: Vector2 = Vector2.ZERO
+	var velocity: Vector2 = Vector2.ZERO
+	var left_s: float = 0.0
+	var colour: Color = Color.WHITE
+
+
+class Wobble extends RefCounted:
+	# Untyped: a sprite may be freed under a wobble.
+	var sprites: Array = []
+	var homes: Array[Vector2] = []
+	var age_s: float = 0.0
+	var side: float = 1.0
+
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: WorkFxTuning = null
+## Where the ticks' sounds go: the AudioManager service unless a test hands each peer its own.
+var audio: Node = null
+## This peer's interact prompt, or null (a test, a peer with no HUD).
+var prompt: InteractPrompt = null
+## Ticks landed since bind, for checks.
+var tick_count: int = 0
+
+var _rng := RandomNumberGenerator.new()
+var _bound: bool = false
+var _now_s: float = 0.0
+# Seconds each thing has been worked without a break, by instance id.
+var _worked_s: Dictionary[int, float] = {}
+# Each build's progress when last seen and when it last rose, by instance id.
+var _site_progress: Dictionary[int, float] = {}
+var _site_rose_s: Dictionary[int, float] = {}
+var _chips: Array[Chip] = []
+var _wobbles: Dictionary[int, Wobble] = {}
+
+
+func _init() -> void:
+	name = NODE_NAME
+	z_index = CHIPS_Z
+	add_to_group(&"art_view")
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+func _exit_tree() -> void:
+	settle()
+
+
+## Follows `run_session` from now on as `peer_id`'s player, with that peer's `hud_prompt` if any.
+func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = null) -> void:
+	session = run_session
+	local_peer = peer_id
+	prompt = hud_prompt
+	if tuning == null:
+		tuning = load(WorkFxTuning.STANDARD_PATH) as WorkFxTuning
+	_rng.randomize()
+	_worked_s.clear()
+	_site_progress.clear()
+	_site_rose_s.clear()
+	_bound = true
+
+
+## One frame: finds what is being worked, lands the ticks due and moves the wobbles and chips.
+func step(delta: float) -> void:
+	if not _bound or tuning == null or not is_instance_valid(session):
+		return
+	_now_s += delta
+	var worked: Dictionary[int, Node2D] = {}
+	var prompts: Dictionary[int, StringName] = {}
+	_read_holds(worked, prompts)
+	_read_sites(worked, prompts)
+	for key: int in _worked_s.keys():
+		if not worked.has(key):
+			_worked_s.erase(key)
+	for key: int in worked:
+		var before_s: float = _worked_s.get(key, 0.0)
+		_worked_s[key] = before_s + delta
+		if tuning.ticks_between(before_s, before_s + delta) > 0:
+			_land(worked[key], prompts[key])
+	_step_wobbles(delta)
+	_step_chips(delta)
+
+
+## What is being worked on this peer now: the things, for checks.
+func worked_now() -> Array[Node2D]:
+	var things: Array[Node2D] = []
+	for key: int in _worked_s:
+		var thing: Object = instance_from_id(key)
+		if is_instance_valid(thing) and thing is Node2D:
+			things.append(thing as Node2D)
+	return things
+
+
+## Chips in the air now.
+func chip_count() -> int:
+	return _chips.size()
+
+
+## The colours of the chips in the air.
+func chip_colours() -> PackedColorArray:
+	var colours: PackedColorArray = []
+	for chip: Chip in _chips:
+		colours.append(chip.colour)
+	return colours
+
+
+## Things wobbling now.
+func wobble_count() -> int:
+	return _wobbles.size()
+
+
+## Puts every wobbling sprite back where it stood and drops the chips.
+func settle() -> void:
+	for key: int in _wobbles:
+		_put_back(_wobbles[key])
+	_wobbles.clear()
+	_chips.clear()
+	queue_redraw()
+
+
+func _draw() -> void:
+	for chip: Chip in _chips:
+		draw_rect(Rect2(to_local(chip.at).floor(), Vector2.ONE), chip.colour)
+
+
+# --- what is worked --------------------------------------------------------------------------------
+
+# Timed holds: every body's own (live where the world is authoritative) and this peer's prompt's.
+func _read_holds(worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
+	for node: Node in session.players.get_children():
+		var body := node as PlayerBody
+		if body == null or body.is_queued_for_deletion() or body.interaction_hold == null:
+			continue
+		var hold: InteractionHold = body.interaction_hold
+		if hold.completed or hold.progress_s <= 0.0 or not is_instance_valid(hold.target):
+			continue
+		_add_hold(hold.target, body, worked, prompts)
+	var own: PlayerBody = session.body(local_peer)
+	if is_instance_valid(prompt) and own != null:
+		var held: Interactable = prompt.held_target()
+		if held != null:
+			_add_hold(held, own, worked, prompts)
+
+
+func _add_hold(target: Interactable, by: PlayerBody, worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
+	if not target.enabled or target.is_queued_for_deletion() or target.hold_time_for(by) <= 0.0:
+		return
+	var prompt_id: StringName = target.prompt_id_for(by)
+	if tuning.row_for(prompt_id) == null:
+		return
+	worked[target.get_instance_id()] = target
+	prompts[target.get_instance_id()] = prompt_id
+
+
+# Builds and raft jobs of this peer's world whose shared progress rose a moment ago. A site's first
+# sight only seeds, so a joiner sees no old work land.
+func _read_sites(worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
+	if not is_inside_tree():
+		return
+	var seen: Dictionary[int, bool] = {}
+	for node: Node in get_tree().get_nodes_in_group(BuildSite.GROUP):
+		var site := node as BuildSite
+		if site == null or site.is_queued_for_deletion() or site.built or site.multiplayer != session.multiplayer:
+			continue
+		var key: int = site.get_instance_id()
+		seen[key] = true
+		var progress: float = site.progress()
+		if _site_progress.has(key) and progress > _site_progress[key] + PROGRESS_EPSILON:
+			_site_rose_s[key] = _now_s
+		_site_progress[key] = progress
+		if not _site_rose_s.has(key) or _now_s - _site_rose_s[key] > tuning.site_linger_s:
+			continue
+		var prompt_id: StringName = site.interactable.prompt_id if is_instance_valid(site.interactable) else &""
+		if tuning.row_for(prompt_id) == null:
+			continue
+		worked[key] = site
+		prompts[key] = prompt_id
+	for key: int in _site_progress.keys():
+		if not seen.has(key):
+			_site_progress.erase(key)
+			_site_rose_s.erase(key)
+
+
+# --- a tick ----------------------------------------------------------------------------------------
+
+func _land(thing: Node2D, prompt_id: StringName) -> void:
+	var row: WorkFxRow = tuning.row_for(prompt_id)
+	if row == null or not is_instance_valid(thing):
+		return
+	var at: Vector2 = thing.global_position
+	tick_count += 1
+	_sound(row, at)
+	if not HurtCues.reduce_flashes:
+		_wobble(thing)
+		_throw_chips(row, at)
+	ticked.emit(at, row.id)
+
+
+func _sound(row: WorkFxRow, at: Vector2) -> void:
+	var out: Node = audio if audio != null else AudioManager
+	if row.sound_id == &"" or not is_instance_valid(out) or not out.has_method(&"play_sfx_at"):
+		return
+	# A sound the bank does not list is left out here, so a missing file never warns.
+	var bank: SoundBank = out.get(&"bank") as SoundBank
+	if bank == null or bank.entry(row.sound_id) == null:
+		return
+	var own: PlayerBody = session.body(local_peer)
+	var gap: Vector2 = at - own.global_position if own != null else Vector2.ZERO
+	var level: float = tuning.level_db(gap, TILE_PX)
+	if is_finite(level):
+		out.call(&"play_sfx_at", row.sound_id, level, tuning.pan(gap, TILE_PX))
+
+
+func _throw_chips(row: WorkFxRow, at: Vector2) -> void:
+	if row.colours.is_empty():
+		return
+	var count: int = _rng.randi_range(tuning.chips_min, maxi(tuning.chips_max, tuning.chips_min))
+	for i: int in count:
+		if _chips.size() >= tuning.chips_cap:
+			return
+		var chip := Chip.new()
+		chip.at = at + Vector2(_rng.randf_range(-3.0, 3.0), -tuning.chip_rise_px)
+		chip.velocity = Vector2(_rng.randf_range(-tuning.chip_side_px_s, tuning.chip_side_px_s),
+			-_rng.randf_range(tuning.chip_up_min_px_s, tuning.chip_up_max_px_s))
+		chip.left_s = tuning.chip_life_s
+		chip.colour = row.colours[_rng.randi_range(0, row.colours.size() - 1)]
+		_chips.append(chip)
+
+
+func _step_chips(delta: float) -> void:
+	if _chips.is_empty():
+		return
+	var kept: Array[Chip] = []
+	for chip: Chip in _chips:
+		chip.left_s -= delta
+		if chip.left_s <= 0.0:
+			continue
+		chip.velocity.y += tuning.chip_gravity_px_s2 * delta
+		chip.at += chip.velocity * delta
+		kept.append(chip)
+	_chips = kept
+	queue_redraw()
+
+
+# --- the wobble ------------------------------------------------------------------------------------
+
+# The sprites of `thing`'s look: its own `Look` child's, or its owner's when `thing` is an
+# interactable under a structure or a pick-up. A player's or a creature's look is never wobbled.
+func _sprites_of(thing: Node2D) -> Array[Node2D]:
+	var sprites: Array[Node2D] = []
+	var holder: Node = thing
+	if thing is Interactable and thing.get_node_or_null(NodePath(LOOK_NAME)) == null:
+		holder = thing.get_parent()
+	if holder == null or holder is PlayerBody or holder is Creature:
+		return sprites
+	var look: Node = holder.get_node_or_null(NodePath(LOOK_NAME))
+	if look == null:
+		return sprites
+	for child: Node in look.get_children():
+		if child is Sprite2D or child is AnimatedSprite2D:
+			sprites.append(child as Node2D)
+	return sprites
+
+
+func _wobble(thing: Node2D) -> void:
+	var key: int = thing.get_instance_id()
+	if _wobbles.has(key):
+		# Already wobbling: it starts again from where it stood, never from a shifted place.
+		_wobbles[key].age_s = 0.0
+		_wobbles[key].side = -_wobbles[key].side
+		return
+	var sprites: Array[Node2D] = _sprites_of(thing)
+	if sprites.is_empty():
+		return
+	var wobble := Wobble.new()
+	wobble.side = 1.0 if _rng.randf() < 0.5 else -1.0
+	for sprite: Node2D in sprites:
+		wobble.sprites.append(sprite)
+		wobble.homes.append(sprite.position)
+	_wobbles[key] = wobble
+
+
+func _step_wobbles(delta: float) -> void:
+	for key: int in _wobbles.keys():
+		var wobble: Wobble = _wobbles[key]
+		wobble.age_s += delta
+		if wobble.age_s >= tuning.wobble_s or HurtCues.reduce_flashes:
+			_put_back(wobble)
+			_wobbles.erase(key)
+			continue
+		var t: float = wobble.age_s / tuning.wobble_s
+		# Whole pixels, three beats: over and down, back past home, home.
+		var shift := Vector2.ZERO
+		if t < 1.0 / 3.0:
+			shift = Vector2(roundf(wobble.side * tuning.wobble_px), roundf(tuning.squash_px))
+		elif t < 2.0 / 3.0:
+			shift = Vector2(roundf(-wobble.side * tuning.wobble_px), 0.0)
+		for i: int in wobble.sprites.size():
+			var sprite: Variant = wobble.sprites[i]
+			if is_instance_valid(sprite):
+				(sprite as Node2D).position = wobble.homes[i] + shift
+
+
+func _put_back(wobble: Wobble) -> void:
+	for i: int in wobble.sprites.size():
+		var sprite: Variant = wobble.sprites[i]
+		if is_instance_valid(sprite):
+			(sprite as Node2D).position = wobble.homes[i]

@@ -152,7 +152,7 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 else intent
 		if heavy_hands:
 			step_intent = MoveIntent.create(step_intent.direction, false, step_intent.crouch, step_intent.interact_held)
-		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0), terrain.is_shaded(cell))
+		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell), terrain.is_shaded(cell))
 		var swimming: bool = result.movement == MovementStep.Move.SWIM or result.movement == MovementStep.Move.DIVE
 		meters.spend_energy(result.energy_spent * (swim_energy_factor if swimming else 1.0))
 	movement_state = result.movement
@@ -245,6 +245,11 @@ func set_downed(value: bool) -> void:
 		drag_handle.dragger = null
 
 
+# relleno-de-goma: a float worn on the body (the tube in hand) slows the body's own speed in water.
+func _float_factor(at: Vector2i) -> float:
+	return Flotador.swim_speed_factor(self) if TerrainQuery.is_water(terrain.terrain_at(at)) else 1.0
+
+
 ## The terrain cell under the body.
 func cell() -> Vector2i:
 	return Vector2i(floori(position.x / TILE_SIZE), floori(position.y / TILE_SIZE))
@@ -264,6 +269,9 @@ func _meter_context() -> MeterContext:
 	AnimoAuras.fill(context, self)
 	context.crafting = crafter.is_crafting()
 	context.at_sea = _departed()
+	# empapao: rain overhead, and a fire to dry by once wet.
+	context.raining = climate.rain
+	context.drying_fire = meters.wetness > 0.0 and meters.soak != null and _near_lit_fire(meters.soak.fire_dry_tiles * TILE_SIZE)
 	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s
 	return context
 

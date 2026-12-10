@@ -1,0 +1,246 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_fefa_greet_1"]
+script = ExtResource("3_line")
+id = &"fefa_greet_1"
+speaker_id = &"fefa"
+text_es = "¡Ay, mira pa' eso, gente nueva! Pasa, mijo, pasa, que de día esto es una casa."
+text_en = "Oh, look at that, new people! Come in, mijo, come in: by day this is a home."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_fefa_greet_2"]
+script = ExtResource("3_line")
+id = &"fefa_greet_2"
+speaker_id = &"fefa"
+text_es = "Fefa, presidenta del Comité del cayo. Somos tres vecinos y una chiva, y la chiva no falta a una reunión."
+text_en = "Fefa, president of the Comité of the cay. We are three neighbours and a goat, and the goat never misses a meeting."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_fefa_greet_3"]
+script = ExtResource("3_line")
+id = &"fefa_greet_3"
+speaker_id = &"fefa"
+text_es = "De día cambio lo que haya por lo que traigas. De noche se enciende el bombillo y yo 'toy de guardia: ahí no te conozco."
+text_en = "By day I swap whatever there is for whatever you bring. At night the bulb goes on and I'm on watch: then I don't know you."
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_greet_1"), SubResource("Line_fefa_greet_2"), SubResource("Line_fefa_greet_3")])
+
+[sub_resource type="Resource" id="Line_fefa_chat_1"]
+script = ExtResource("3_line")
+id = &"fefa_chat_1"
+speaker_id = &"fefa"
+text_es = "Ramón, el de las nasas, lleva tres años preguntando por una balsa azul. Aquí to' el mundo lo sabe y nadie le dice que no."
+text_en = "Ramón, the one with the traps, has spent three years asking about a blue raft. Everyone here knows and nobody tells him no."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_fefa_chat_2"]
+script = ExtResource("3_line")
+id = &"fefa_chat_2"
+speaker_id = &"fefa"
+text_es = "A Mirta no le compres pesca'o sin probarlo. Bueno es, pero ella le echa sal como si al mar le faltara."
+text_en = "Don't buy fish from Mirta without tasting it. It's good, but she salts it as if the sea were short of it."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_fefa_chat_3"]
+script = ExtResource("3_line")
+id = &"fefa_chat_3"
+speaker_id = &"fefa"
+text_es = "Eusebio apunta en su libretica hasta las gaviotas. Un día va a informar de sí mismo, por sospechoso."
+text_en = "Eusebio writes even the seagulls down in his little notebook. One day he'll report himself, for looking suspicious."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_fefa_chat_4"]
+script = ExtResource("3_line")
+id = &"fefa_chat_4"
+speaker_id = &"fefa"
+text_es = "El inspector viene cuando le da la gana, cuenta las langostas y se va más gordo. Yo no he dicho na'."
+text_en = "The inspector comes when he feels like it, counts the lobsters and leaves fatter. I never said a thing."
+
+[sub_resource type="Resource" id="Line_fefa_chat_5"]
+script = ExtResource("3_line")
+id = &"fefa_chat_5"
+speaker_id = &"fefa"
+text_es = "El bombillo del portal es el único que no se va con el apagón. Pa' vigilar siempre hay corriente."
+text_en = "The porch bulb is the only one that doesn't go out in a blackout. There's always power for watching."
+
+[sub_resource type="Resource" id="Line_fefa_chat_6"]
+script = ExtResource("3_line")
+id = &"fefa_chat_6"
+speaker_id = &"fefa"
+text_es = "Tito lo vende to' menos la lengua, y esa la regala. Lo que yo te cuento, él te lo cobra."
+text_en = "Tito sells everything but his tongue, and that he gives away. What I tell you, he charges you for."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_fefa_chat_7"]
+script = ExtResource("3_line")
+id = &"fefa_chat_7"
+speaker_id = &"fefa"
+text_es = "No pases de noche por la luz, mijo. De noche yo cumplo, y la que cumple no tiene vecinos."
+text_en = "Don't walk through the light at night, mijo. At night I do my duty, and she who does her duty has no neighbours."
+emotion = 7
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_chat_1"), SubResource("Line_fefa_chat_2"), SubResource("Line_fefa_chat_3"), SubResource("Line_fefa_chat_4"), SubResource("Line_fefa_chat_5"), SubResource("Line_fefa_chat_6"), SubResource("Line_fefa_chat_7")])
+
+[sub_resource type="Resource" id="Line_fefa_night_1"]
+script = ExtResource("3_line")
+id = &"fefa_night_1"
+speaker_id = &"fefa"
+text_es = "Compañero, a esta hora el Comité no atiende al público. Y usted se encuentra en la zona iluminada."
+text_en = "Compañero, at this hour the Comité does not attend to the public. And you are standing in the lit area."
+
+[sub_resource type="Resource" id="Line_fefa_night_2"]
+script = ExtResource("3_line")
+id = &"fefa_night_2"
+speaker_id = &"fefa"
+text_es = "La guardia no conversa. La guardia observa, anota y da parte. Retírese de la luz."
+text_en = "The watch does not chat. The watch observes, takes note and reports. Step out of the light."
+
+[sub_resource type="Resource" id="State_night"]
+script = ExtResource("2_state")
+state = &"night"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_night_1"), SubResource("Line_fefa_night_2")])
+
+[sub_resource type="Resource" id="Line_fefa_call_notice_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_notice_1"
+speaker_id = &"fefa"
+text_es = "¡Alto! ¿Quién anda en la luz del portal?"
+text_en = "Halt! Who goes there in the porch light?"
+
+[sub_resource type="Resource" id="State_call_notice"]
+script = ExtResource("2_state")
+state = &"call_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_notice_1")])
+
+[sub_resource type="Resource" id="Line_fefa_call_tell_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_tell_1"
+speaker_id = &"fefa"
+text_es = "¡Identifíquese o retírese de la zona iluminada!"
+text_en = "Identify yourself or leave the lit area!"
+
+[sub_resource type="Resource" id="Line_fefa_call_tell_2"]
+script = ExtResource("3_line")
+id = &"fefa_call_tell_2"
+speaker_id = &"fefa"
+text_es = "¡Último aviso! ¡Se procederá a dar parte!"
+text_en = "Last warning! A report will be made!"
+
+[sub_resource type="Resource" id="State_call_tell"]
+script = ExtResource("2_state")
+state = &"call_tell"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_tell_1"), SubResource("Line_fefa_call_tell_2")])
+
+[sub_resource type="Resource" id="Line_fefa_call_inform_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_inform_1"
+speaker_id = &"fefa"
+text_es = "¡Guardia! ¡Elementos desconocidos en el portal del Comité!"
+text_en = "Guard! Unknown elements on the Comité's porch!"
+
+[sub_resource type="Resource" id="State_call_inform"]
+script = ExtResource("2_state")
+state = &"call_inform"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_inform_1")])
+
+[sub_resource type="Resource" id="Line_fefa_call_forget_1"]
+script = ExtResource("3_line")
+id = &"fefa_call_forget_1"
+speaker_id = &"fefa"
+text_es = "Habrá sido la chiva. Sin novedad."
+text_en = "Must have been the goat. Nothing to report."
+
+[sub_resource type="Resource" id="State_call_forget"]
+script = ExtResource("2_state")
+state = &"call_forget"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_call_forget_1")])
+
+[sub_resource type="Resource" id="Line_fefa_prompt_1"]
+script = ExtResource("3_line")
+id = &"fefa_prompt_1"
+speaker_id = &"fefa"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_prompt_1")])
+
+[sub_resource type="Resource" id="Line_fefa_trade_ok_1"]
+script = ExtResource("3_line")
+id = &"fefa_trade_ok_1"
+speaker_id = &"fefa"
+text_es = "Trato hecho, mijo. Y que conste en acta."
+text_en = "Done deal, mijo. Let the minutes show it."
+
+[sub_resource type="Resource" id="State_trade_ok"]
+script = ExtResource("2_state")
+state = &"trade_ok"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_ok_1")])
+
+[sub_resource type="Resource" id="Line_fefa_trade_gift_1"]
+script = ExtResource("3_line")
+id = &"fefa_trade_gift_1"
+speaker_id = &"fefa"
+text_es = "¡Ay, qué detalle! Eso no se apunta en ninguna libreta."
+text_en = "Oh, how kind! That goes in nobody's notebook."
+
+[sub_resource type="Resource" id="State_trade_gift"]
+script = ExtResource("2_state")
+state = &"trade_gift"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_gift_1")])
+
+[sub_resource type="Resource" id="Line_fefa_trade_short_1"]
+script = ExtResource("3_line")
+id = &"fefa_trade_short_1"
+speaker_id = &"fefa"
+text_es = "Con eso no me alcanza, mi vida."
+text_en = "That won't cover it, love."
+
+[sub_resource type="Resource" id="State_trade_short"]
+script = ExtResource("2_state")
+state = &"trade_short"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_short_1")])
+
+[sub_resource type="Resource" id="Line_fefa_trade_no_value_1"]
+script = ExtResource("3_line")
+id = &"fefa_trade_no_value_1"
+speaker_id = &"fefa"
+text_es = "Eso ni la chiva lo quiere."
+text_en = "Not even the goat wants that."
+
+[sub_resource type="Resource" id="State_trade_no_value"]
+script = ExtResource("2_state")
+state = &"trade_no_value"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_no_value_1")])
+
+[sub_resource type="Resource" id="Line_fefa_trade_sold_out_1"]
+script = ExtResource("3_line")
+id = &"fefa_trade_sold_out_1"
+speaker_id = &"fefa"
+text_es = "De eso ya no queda, mijo. Voló."
+text_en = "None of that left, mijo. It flew."
+
+[sub_resource type="Resource" id="State_trade_sold_out"]
+script = ExtResource("2_state")
+state = &"trade_sold_out"
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_sold_out_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"fefa"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_night"), SubResource("State_call_notice"), SubResource("State_call_tell"), SubResource("State_call_inform"), SubResource("State_call_forget"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
+id = &"fefa_talk"
