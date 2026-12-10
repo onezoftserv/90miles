@@ -1,0 +1,81 @@
+class_name LancheroTow
+extends RefCounted
+## el-lanchero (crossing "The tow"): what a fixed motor buys. The boatman tows the vessel over the
+## first stretch of the next crossing, so the host's plan for it is cut: its length loses the
+## towed share, the beats in the towed stretch never come, and the rest come that much sooner. A
+## squall keeps its own time (the sky owns it), and a beat that would now fall inside the squall's
+## blow is dropped. A crossing too short to cut loses its worst beat instead: the shark pass, else
+## the first debris, else the first rock that is not the reef line. Pure but for `applied`, which
+## reads and spends the run's tow flag on the host. Clients receive the plan and never roll it.
+
+## The content folder of the NPCs. (Not NpcKeeper's constant: the crossing loads this class, and
+## naming the keeper here would load the island's travel in a cycle.)
+const NPCS: StringName = &"npcs"
+
+## Host: `plan` with the tow the party earned, if any; the tow flag is spent. Without a tow the
+## plan comes back as it is.
+static func applied(plan: CrossingPlan, session: CoopSession, tuning: CrossingTuning) -> CrossingPlan:
+	if plan == null or session == null or tuning == null or GameState.content == null:
+		return plan
+	for id: StringName in GameState.content.list_ids(NPCS):
+		var data := BoatmanData.of(id)
+		if data == null or data.tow_flag.is_empty() or not session.run_record.has_flag(data.tow_flag):
+			continue
+		session.run_record.clear_flag(data.tow_flag)
+		return towed(plan, data.tow_cut, data.tow_min_left_s, tuning.min_gap_s, tuning.squall_blow_s)
+	return plan
+
+
+## `plan` towed over the first `cut` share of its length (see the class comment).
+static func towed(plan: CrossingPlan, cut: float, min_left_s: float, min_gap_s: float, blow_s: float) -> CrossingPlan:
+	var cut_s: float = plan.length_s * clampf(cut, 0.0, 0.9)
+	if cut_s <= 0.0 or plan.length_s - cut_s < min_left_s:
+		return without_worst(plan)
+	var hit: float = plan.squall_hit_s()
+	var kept: Array[RefCounted] = []
+	for item: RefCounted in plan.events:
+		var beat := item as CrossingBeat
+		if beat.kind == CrossingBeat.Kind.SQUALL_WARN or beat.kind == CrossingBeat.Kind.SQUALL:
+			kept.append(CrossingBeat.create(beat.time_s, beat.kind, beat.lane, beat.extra))
+			continue
+		var at: float = beat.time_s - cut_s
+		if at <= 0.0:
+			continue
+		if hit >= 0.0 and at > hit - min_gap_s and at < hit + blow_s:
+			continue
+		kept.append(CrossingBeat.create(at, beat.kind, beat.lane, beat.extra))
+	return CrossingPlan.create(plan.length_s - cut_s, kept)
+
+
+## `plan` without its worst beat.
+static func without_worst(plan: CrossingPlan) -> CrossingPlan:
+	var worst: CrossingBeat = _first(plan, CrossingBeat.Kind.SHARK_PASS, -1.0)
+	if worst == null:
+		worst = _first(plan, CrossingBeat.Kind.DEBRIS, -1.0)
+	if worst == null:
+		worst = _first(plan, CrossingBeat.Kind.ROCK, _reef_s(plan))
+	var kept: Array[RefCounted] = []
+	for item: RefCounted in plan.events:
+		if item != worst:
+			var beat := item as CrossingBeat
+			kept.append(CrossingBeat.create(beat.time_s, beat.kind, beat.lane, beat.extra))
+	return CrossingPlan.create(plan.length_s, kept)
+
+
+# The first beat of `kind` that is not at `not_at_s`, or null.
+static func _first(plan: CrossingPlan, kind: CrossingBeat.Kind, not_at_s: float) -> CrossingBeat:
+	for item: RefCounted in plan.events:
+		var beat := item as CrossingBeat
+		if beat.kind == kind and not is_equal_approx(beat.time_s, not_at_s):
+			return beat
+	return null
+
+
+# The time of the reef line: the plan's last rock.
+static func _reef_s(plan: CrossingPlan) -> float:
+	var last: float = -1.0
+	for item: RefCounted in plan.events:
+		var beat := item as CrossingBeat
+		if beat.kind == CrossingBeat.Kind.ROCK:
+			last = maxf(last, beat.time_s)
+	return last

@@ -1,0 +1,503 @@
+class_name HeavyLoads
+extends Node2D
+## The island's heavy finds on every peer (lo-pesao, player-movement "Heavy loads",
+## island-generation "Heavy finds"). The island adds it to the session in `furnish`, so it goes with
+## the island's other furniture when the party travels. Where the finds lie is worked out here,
+## after the island is built, from the layout alone (its rows and its place in the journey), so
+## every peer puts the same finds on the same free cells with nothing sent and the generator
+## untouched. Carrying is the host's: a press on a find's handle makes that player a carrier until
+## they let go; the find follows its carriers, a lone carrier moves at the find's slow share of
+## their speed and two at walking speed, nobody runs with one or uses an item, and stepping into
+## water drops it. The host tells every client who carries what and where each find is, and a
+## client asks for it all when its island has loaded. A find carried to a build site or a raft job
+## that still needs it goes into it; one left beside the raft when it launches rides to the next
+## island. Solo has no client, so nothing is sent; one player rolls every find alone.
+
+## A find changed on this peer (taken, let go, used up, laid).
+signal load_changed(index: int)
+
+const NAME: StringName = &"HeavyLoads"
+const LOAD_NAME: String = "Load%d"
+const HOST_ID: int = CoopSession.HOST_ID
+## Mixed into the layout's hash so the finds do not follow another system's rolls.
+const SEED_SALT: int = 0x4ea7e
+## The session meta that holds the raft's cargo between islands: {"from": journey index, "items": ids}.
+const CARGO_META: StringName = &"heavy_cargo"
+## A keeper never holds more finds than this, whatever a message says.
+const MAX_LOADS: int = 16
+## A client's copy closer than this to where the host says it is eases there; further, it jumps.
+const SNAP_PX: float = 48.0
+const EASE_PX_PER_S: float = 160.0
+const TILE: float = float(IslandLayout.TILE)
+
+var table: HeavyTable = HeavyTable.standard()
+## The finds, the rolled ones first in cell order, the same on every peer.
+var loads: Array[HeavyLoad] = []
+## Host: the messages it sent (the solo test reads it).
+var sent_count: int = 0
+
+var _session: CoopSession = null
+var _journey_index: int = 0
+var _send_left_s: float = 0.0
+
+
+## Every peer: puts the heavy finds of the island `built` from `layout`, the journey's island
+## number `journey_index`, in `session`. Only the table's families get any; the host also lays
+## what rode with the raft.
+static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int) -> HeavyLoads:
+	var keeper := HeavyLoads.new()
+	keeper.name = NAME
+	keeper.y_sort_enabled = true
+	session.add_child(keeper)
+	var avoid: Array[Vector2i] = BuriedCaches.pick_cells(built, BuriedCacheTable.standard(), BuriedCaches.layout_seed(layout, journey_index))
+	var rolled: bool = layout != null and not layout.off_graph and keeper.table.families.has(layout.chain_family)
+	keeper.setup(session, built, layout_seed(layout, journey_index), journey_index, rolled, avoid)
+	return keeper
+
+
+## The keeper of `session`'s island, or null.
+static func of(session: Node) -> HeavyLoads:
+	return session.get_node_or_null(NodePath(NAME)) as HeavyLoads if session != null else null
+
+
+## Whether `item_id` is a heavy find (carried in both hands, never in an inventory).
+static func is_heavy(item_id: StringName) -> bool:
+	return HeavyTable.standard().row_for(item_id) != null
+
+
+## The seed of an island's finds: its rows and its place in the journey, which every peer has.
+static func layout_seed(layout: IslandLayoutData, journey_index: int) -> int:
+	if layout == null:
+		return SEED_SALT
+	return hash("\n".join(layout.rows)) ^ (journey_index * 6007) ^ SEED_SALT
+
+
+## The finds for `find_seed` on `built`, as {"cell": Vector2i, "item_id": StringName} in cell
+## order: none when the island's roll fails; else up to the table's count, each on a free cell of
+## the table's ground, reachable on foot from the first landing cell, at least `min_walk_tiles` of
+## walking from it and `clear_tiles` clear of everything that stands on the island, of `avoid`
+## (the buried caches) and of each other.
+static func pick(built: IslandLayout, rows: HeavyTable, find_seed: int, avoid: Array[Vector2i] = []) -> Array[Dictionary]:
+	var picked: Array[Dictionary] = []
+	if built == null or rows == null or rows.max_per_island <= 0:
+		return picked
+	var rng := RandomNumberGenerator.new()
+	rng.seed = find_seed
+	if rng.randf() >= rows.island_chance:
+		return picked
+	var free: Array[Vector2i] = free_cells(built, rows, avoid)
+	while picked.size() < rows.max_per_island and not free.is_empty():
+		var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+		var row := rows.roll(rng)
+		if row == null:
+			break
+		picked.append({"cell": cell, "item_id": row.item_id})
+		free = free.filter(func(other: Vector2i) -> bool: return _apart(other, cell) > rows.clear_tiles)
+	picked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return _reading_order(a["cell"], b["cell"]))
+	return picked
+
+
+## Every cell a find may lie on, in reading order.
+static func free_cells(built: IslandLayout, rows: HeavyTable, avoid: Array[Vector2i] = []) -> Array[Vector2i]:
+	var free: Array[Vector2i] = []
+	var landing: Array[Vector2i] = built.landing_cells()
+	if landing.is_empty():
+		return free
+	var taken: Array[Vector2i] = _standing_cells(built)
+	taken.append_array(avoid)
+	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(landing[0])
+	for cell: Vector2i in walk:
+		if walk[cell] < rows.min_walk_tiles or not rows.terrains.has(built.terrain.terrain_at(cell)):
+			continue
+		var clear: bool = true
+		for other: Vector2i in taken:
+			if _apart(cell, other) <= rows.clear_tiles:
+				clear = false
+				break
+		if clear:
+			free.append(cell)
+	free.sort_custom(_reading_order)
+	return free
+
+
+## Every peer: builds the finds of `built` for `find_seed` (none unless `rolled`). The host then lays
+## the raft's cargo beside the raft site. Call once, with this node in `session`.
+func setup(session: CoopSession, built: IslandLayout, find_seed: int, journey_index: int = 0, rolled: bool = true, avoid: Array[Vector2i] = []) -> void:
+	_session = session
+	_journey_index = journey_index
+	if rolled:
+		for entry: Dictionary in pick(built, table, find_seed, avoid):
+			_add(entry["item_id"], IslandLayout.cell_center(entry["cell"]))
+	if session == null:
+		return
+	session.join_state_sent.connect(_send_all)
+	if multiplayer.is_server():
+		_unload_cargo(built)
+		var routes := session.get_node_or_null(^"Routes")
+		if routes != null and routes.has_signal(&"route_started"):
+			routes.connect(&"route_started", _on_route_started)
+	elif _connected():
+		# A client whose island loaded after the host's: the finds as the host has them now.
+		request_state.rpc_id.call_deferred(HOST_ID)
+
+
+## The finds of `item_id` not used up within `radius_px` of `at` (global), nearest first: how a
+## favour or a build asks whether its heavy part has been brought.
+func loads_near(at: Vector2, item_id: StringName, radius_px: float) -> Array[HeavyLoad]:
+	var found: Array[HeavyLoad] = []
+	for thing: HeavyLoad in loads:
+		if not thing.consumed and thing.item_id == item_id and thing.global_position.distance_to(at) <= radius_px:
+			found.append(thing)
+	found.sort_custom(func(a: HeavyLoad, b: HeavyLoad) -> bool: return a.global_position.distance_squared_to(at) < b.global_position.distance_squared_to(at))
+	return found
+
+
+## Whether `by` may take hold of `thing` now: a standing player on land with free hands (or one
+## already carrying it), and room for a carrier. Read on every peer (the prompt).
+func can_carry(thing: Variant, by: Variant) -> bool:
+	var find := thing as HeavyLoad
+	var player := by as PlayerBody
+	if find == null or player == null or find.consumed or not loads.has(find):
+		return false
+	if player.downed or player.captive or player.left_island or player.meters.dead:
+		return false
+	var peer: int = _peer_of(player)
+	if find.carriers.has(peer):
+		return true
+	return not player.heavy_hands and find.carriers.size() < table.max_carriers
+
+
+## Host: `by` takes hold of `thing`. False, changing nothing, when they may not.
+func take(thing: Variant, by: Variant) -> bool:
+	var find := thing as HeavyLoad
+	if not _is_host() or not can_carry(find, by):
+		return false
+	var peer: int = _peer_of(by as PlayerBody)
+	if find.carriers.has(peer):
+		return true
+	find.carriers.append(peer)
+	_changed(find)
+	return true
+
+
+## Host: `by` lets go of `thing`; it stays where it is.
+func let_go(thing: Variant, by: Variant) -> void:
+	var find := thing as HeavyLoad
+	var player := by as PlayerBody
+	if not _is_host() or find == null or player == null:
+		return
+	var peer: int = _peer_of(player)
+	if find.carriers.has(peer):
+		find.carriers.erase(peer)
+		_changed(find)
+
+
+## Host: `thing` is used up (it went into a build, a raft job or a favour): hidden for good, its
+## carriers' hands free. False when it already was.
+func consume(thing: HeavyLoad) -> bool:
+	if not _is_host() or thing == null or thing.consumed or not loads.has(thing):
+		return false
+	thing.consumed = true
+	thing.carriers.clear()
+	_changed(thing)
+	return true
+
+
+## Host: lays a new find of `item_id` at `at` (this node's coordinates, the session's). Null for an
+## item that is no heavy find, or with the keeper full.
+func lay(item_id: StringName, at: Vector2) -> HeavyLoad:
+	if not _is_host() or table.row_for(item_id) == null or loads.size() >= MAX_LOADS:
+		return null
+	var made := _add(item_id, at)
+	_changed(made)
+	return made
+
+
+## Clients: find `index` as the host has it. A new index right after the last adds a find (one
+## laid by the host); anything else out of range, or not shaped like a find, is dropped.
+@rpc("authority", "call_remote", "reliable")
+func receive_load(index: int, item_id: StringName, at: Vector2, carriers: PackedInt32Array, consumed: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	apply_load(index, item_id, at, carriers, consumed)
+
+
+## The checks and the change of `receive_load`.
+func apply_load(index: int, item_id: StringName, at: Vector2, carriers: PackedInt32Array, consumed: bool) -> void:
+	if index < 0 or index > loads.size() or index >= MAX_LOADS or not at.is_finite() or carriers.size() > table.max_carriers:
+		return
+	if index == loads.size():
+		if table.row_for(item_id) == null:
+			return
+		_add(item_id, at)
+	var find := loads[index]
+	if find.item_id != item_id:
+		return
+	find.net_target = at
+	if find.position.distance_to(at) > SNAP_PX or carriers.is_empty():
+		find.position = at
+	find.carriers.assign(carriers)
+	find.consumed = consumed
+	_apply_hands()
+	find.refresh()
+	load_changed.emit(index)
+
+
+## Clients: where every find is now, in order, while any is carried.
+@rpc("authority", "call_remote", "unreliable_ordered")
+func receive_spots(spots: PackedVector2Array) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	for index: int in mini(spots.size(), loads.size()):
+		if spots[index].is_finite():
+			loads[index].net_target = spots[index]
+
+
+## Host: a client asks for every find as it is now (its island has just loaded).
+@rpc("any_peer", "call_remote", "reliable")
+func request_state() -> void:
+	if _is_host():
+		_send_all(multiplayer.get_remote_sender_id())
+
+
+func _physics_process(delta: float) -> void:
+	if not is_inside_tree():
+		return
+	# With the connection gone (the host was lost) this copy is a client's: it only eases.
+	if not _is_host():
+		for find: HeavyLoad in loads:
+			if find.position != find.net_target:
+				find.position = find.net_target if find.position.distance_to(find.net_target) > SNAP_PX else find.position.move_toward(find.net_target, EASE_PX_PER_S * delta)
+		return
+	advance(delta)
+
+
+## Host: one step: carriers who can no longer carry let go, each carried find follows its carriers
+## and goes into a build that needs it, and the clients hear where the carried ones are.
+func advance(delta: float) -> void:
+	var carried: bool = false
+	for find: HeavyLoad in loads:
+		if find.consumed or find.carriers.is_empty():
+			continue
+		_drop_lost_carriers(find)
+		if find.carriers.is_empty():
+			continue
+		carried = true
+		_follow(find)
+		_deliver(find)
+	_send_left_s -= delta
+	if carried and _send_left_s <= 0.0:
+		_send_left_s = table.send_every_s
+		var spots := PackedVector2Array()
+		for find: HeavyLoad in loads:
+			spots.append(find.position)
+		for peer: int in _peers_in_run():
+			receive_spots.rpc_id(peer, spots)
+
+
+# A carrier who is gone, down, captive, dead, off the island, in the water, too far or no longer
+# holding interact lets go.
+func _drop_lost_carriers(find: HeavyLoad) -> void:
+	var reach_px: float = table.drop_reach_tiles * TILE
+	for peer: int in find.carriers.duplicate():
+		var body: PlayerBody = _session.body(peer) if _session != null else null
+		var lost: bool = body == null or body.downed or body.captive or body.left_island or body.meters.dead or not body.intent.interact_held
+		if not lost:
+			lost = TerrainQuery.is_water(body.terrain.terrain_at(body.cell())) or body.global_position.distance_to(find.global_position) > reach_px
+		if lost:
+			find.carriers.erase(peer)
+			if body != null:
+				body.interaction_hold.cancel(body)
+			_changed(find)
+
+
+# A lone carrier's find trails them by the gap; two carriers' find stays between them. It never
+# goes onto water.
+func _follow(find: HeavyLoad) -> void:
+	var sum: Vector2 = Vector2.ZERO
+	var count: int = 0
+	for peer: int in find.carriers:
+		var body := _session.body(peer)
+		if body != null:
+			sum += body.global_position
+			count += 1
+	if count == 0:
+		return
+	var target: Vector2 = sum / float(count)
+	if count == 1:
+		var gap_px: float = table.follow_gap_tiles * TILE
+		var away: Vector2 = find.global_position - target
+		if away.length() <= gap_px:
+			return
+		target += away.normalized() * gap_px
+	var at: Vector2 = to_local(target)
+	var cell := Vector2i((at / TILE).floor())
+	if _session != null and TerrainQuery.is_water(_session.terrain.terrain_at(cell)):
+		return
+	find.position = at
+	find.net_target = at
+
+
+# A carried find within reach of an unfinished build site or raft job that still needs it goes in.
+func _deliver(find: HeavyLoad) -> void:
+	for node: Node in get_tree().get_nodes_in_group(BuildSite.GROUP):
+		var site := node as BuildSite
+		if site == null or site.built or site.is_queued_for_deletion() or site.multiplayer != multiplayer:
+			continue
+		if site.global_position.distance_to(find.global_position) > PlayerBody.HOLD_REACH_PX:
+			continue
+		var carrier: PlayerBody = _session.body(find.carriers[0]) if _session != null else null
+		if site.take_unit(find.item_id, carrier):
+			consume(find)
+			return
+
+
+# Host: a route starts. The finds left beside the built raft ride with it, up to the table's count.
+func _on_route_started(_route_id: StringName, _peer_ids: Array[int]) -> void:
+	if not _is_host() or _session == null:
+		return
+	var reach_px: float = table.cargo_reach_tiles * TILE
+	var items: Array[StringName] = []
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+		var raft := node as Raft
+		if raft == null or raft.multiplayer != multiplayer:
+			continue
+		for find: HeavyLoad in loads:
+			if items.size() >= table.raft_cargo:
+				break
+			if not find.consumed and find.global_position.distance_to(raft.global_position) <= reach_px:
+				items.append(find.item_id)
+				consume(find)
+	if not items.is_empty():
+		_session.set_meta(CARGO_META, {"from": _journey_index, "items": items})
+
+
+# Host: what rode with the raft from the island before lies beside this island's raft site.
+func _unload_cargo(built: IslandLayout) -> void:
+	var cargo: Variant = _session.get_meta(CARGO_META, {})
+	_session.remove_meta(CARGO_META) if _session.has_meta(CARGO_META) else null
+	if not cargo is Dictionary or built == null or built.raft_site.x < 0:
+		return
+	var from: Variant = (cargo as Dictionary).get("from")
+	var items: Variant = (cargo as Dictionary).get("items")
+	if not from is int or not items is Array or from >= _journey_index:
+		return
+	var spots: Array[Vector2i] = []
+	for step: Vector2i in [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i(1, 1), Vector2i(-1, 1)]:
+		var cell: Vector2i = built.raft_site + step
+		if not TerrainQuery.is_water(built.terrain.terrain_at(cell)):
+			spots.append(cell)
+	if spots.is_empty():
+		spots.append(built.raft_site)
+	var laid: int = 0
+	for id: Variant in items:
+		if id is StringName:
+			lay(id, IslandLayout.cell_center(spots[laid % spots.size()]))
+			laid += 1
+
+
+func _add(item_id: StringName, at: Vector2) -> HeavyLoad:
+	var made := HeavyLoad.create(item_id, at, self)
+	made.name = LOAD_NAME % loads.size()
+	add_child(made)
+	loads.append(made)
+	made.refresh()
+	return made
+
+
+# Host: a find changed: hands, look, and every client hears.
+func _changed(find: HeavyLoad) -> void:
+	_apply_hands()
+	find.refresh()
+	var index: int = loads.find(find)
+	load_changed.emit(index)
+	for peer: int in _peers_in_run():
+		receive_load.rpc_id(peer, index, find.item_id, find.position, PackedInt32Array(find.carriers), find.consumed)
+		sent_count += 1
+
+
+# Every peer: each player's hands and pace from who carries what: free hands at full speed, a lone
+# carrier at the find's slow share, carriers of a shared find at the pair's.
+func _apply_hands() -> void:
+	if _session == null:
+		return
+	var factors: Dictionary[int, float] = {}
+	for find: HeavyLoad in loads:
+		if find.consumed:
+			continue
+		var row := table.row_for(find.item_id)
+		var solo: float = row.solo_speed_factor if row != null else 1.0
+		for peer: int in find.carriers:
+			factors[peer] = solo if find.carriers.size() < 2 else table.pair_speed_factor
+	for peer: int in _session.peer_ids():
+		var body := _session.body(peer)
+		if body != null:
+			body.heavy_hands = factors.has(peer)
+			body.heavy_factor = factors.get(peer, 1.0)
+
+
+# Host: a joiner, a rejoined player or a client that asks gets every find as it is now.
+func _send_all(peer: int) -> void:
+	if not _is_host() or not multiplayer.get_peers().has(peer):
+		return
+	for index: int in loads.size():
+		var find := loads[index]
+		receive_load.rpc_id(peer, index, find.item_id, find.position, PackedInt32Array(find.carriers), find.consumed)
+		sent_count += 1
+
+
+func _exit_tree() -> void:
+	# The island goes: nobody is left with heavy hands.
+	if _session != null and is_instance_valid(_session):
+		for find: HeavyLoad in loads:
+			find.carriers.clear()
+		_apply_hands()
+
+
+# Asking a closed peer whether it is the server is an engine error: no live connection, no host.
+func _is_host() -> bool:
+	return is_inside_tree() and _connected() and multiplayer.is_server()
+
+
+func _connected() -> bool:
+	var peer := multiplayer.multiplayer_peer
+	return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+
+
+func _peer_of(player: PlayerBody) -> int:
+	return _session.peer_of(player) if _session != null else 0
+
+
+# Connected clients with a player in the session.
+func _peers_in_run() -> Array[int]:
+	var peers: Array[int] = []
+	if _session == null:
+		return peers
+	for peer: int in multiplayer.get_peers():
+		if _session.body(peer) != null:
+			peers.append(peer)
+	return peers
+
+
+# Everything that stands on the island: spawns, palms, pick-ups, tide pools, the workbench, the raft
+# site, the hut, drinking spots, signs, the chest and the decor.
+static func _standing_cells(built: IslandLayout) -> Array[Vector2i]:
+	var taken: Array[Vector2i] = [built.solo_spawn, built.workbench, built.raft_site, built.chest]
+	taken.append_array(built.coop_spawns)
+	taken.append_array(built.palms)
+	taken.append_array(built.tide_pools)
+	taken.append_array(built.drink_spots)
+	taken.append_array(built.hut_cells)
+	for list: Array[Dictionary] in [built.pickups, built.signs, built.decor]:
+		for entry: Dictionary in list:
+			taken.append(entry["cell"])
+	return taken
+
+
+# Chebyshev distance in tiles.
+static func _apart(a: Vector2i, b: Vector2i) -> int:
+	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+
+static func _reading_order(a: Vector2i, b: Vector2i) -> bool:
+	return a.y < b.y or (a.y == b.y and a.x < b.x)

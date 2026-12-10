@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_creature")
+animo_aura_id = &"miedo"
 id = &"shore_soldier"
 name_es = "Guardafrontera"
 name_en = "Border guard"

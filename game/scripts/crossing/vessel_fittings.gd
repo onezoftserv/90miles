@@ -39,6 +39,18 @@ static func factor(fittings: Array[StringName], stat: ModifierData.Stat) -> floa
 	return product
 
 
+## The fittings that carry a modifier of `stat`, in order: the sail's VESSEL_CROSSING_PACE
+## (vela-de-lona), which a squall takes off the raft.
+static func with_stat(fittings: Array[StringName], stat: ModifierData.Stat) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for recipe: RecipeData in recipes(fittings):
+		for modifier: ModifierData in recipe.vessel_modifiers:
+			if modifier != null and modifier.stat == stat:
+				found.append(recipe.id)
+				break
+	return found
+
+
 ## Whether a fitting SETs `stat` to 1 or more: the toldo's VESSEL_DECK_SHADE.
 static func has_flag(fittings: Array[StringName], stat: ModifierData.Stat) -> bool:
 	for recipe: RecipeData in recipes(fittings):

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="RestTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/components/rest_tuning.gd" id="1_rest"]
+
+[resource]
+script = ExtResource("1_rest")
+siesta_start_s = 180.0
+siesta_end_s = 270.0
+siesta_energy_per_s = 0.4
+siesta_thirst_per_s = 0.1
+sleep_fire_radius_tiles = 5.0
+sleep_rate = 6.0
+full_night_s = 150.0
+hit_epsilon = 0.25
+close_eyes_s = 0.6
+open_eyes_s = 0.25
+siesta_color = Color(0.2, 0.11, 0.06, 1)
+sleep_color = Color(0.03, 0.05, 0.15, 1)
+note_s = 3.0
+mark_text = "z z"
+mark_color = Color(0.86, 0.92, 1, 1)

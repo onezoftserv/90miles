@@ -32,6 +32,9 @@ enum Stat {
 	VESSEL_HAZARD_DAMAGE,
 	## A raft fitting (island-stop): SET 1 makes the deck shade for riders aboard.
 	VESSEL_DECK_SHADE,
+	## A raft fitting (vela-de-lona): multiplies how fast the crossing's clock runs while the sail is
+	## set and no squall is warned or blowing (1.25: a quarter faster, hazards included).
+	VESSEL_CROSSING_PACE,
 }
 
 enum Op {

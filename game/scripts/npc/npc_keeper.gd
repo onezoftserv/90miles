@@ -14,6 +14,9 @@ extends Node
 ## - The peer that talked: its HUD's talk panel plays the lines (local; nothing pauses), and after
 ##   a first meeting its libreta gets one line about the NPC, from `<npc id>_libreta`.
 ## Nothing is kept between runs. Works the same with exactly one player offline.
+## The people changes (trade, el-chivato, el-lanchero, candado-de-domino) hang their own keepers
+## under this one (`roles`, each an NpcRole at the same path on every peer, with its own RPCs): a
+## role may answer a talk in place of NpcTalk, word the prompt, and hear where an NPC was stood.
 
 ## Every peer: an NPC stands on this island.
 signal placed(npc_id: StringName)
@@ -42,6 +45,8 @@ var talks: Dictionary[StringName, NpcTalk] = {}
 var panel: NpcTalkPanel
 ## This peer: the line ids its player heard last.
 var last_heard: Array[StringName] = []
+## This peer: the id of the line an NPC last called out over its head.
+var last_call: StringName = &""
 # Every peer: NPC id -> {index: int, position: Vector2}, as the host said.
 var _placements: Dictionary[StringName, Dictionary] = {}
 # Host: NPC id -> the island indices it has stood on this run (NpcData.max_per_run).
@@ -49,6 +54,16 @@ var _stood_on: Dictionary[StringName, Array] = {}
 # This peer: the NPCs its own player has met, and the one whose libreta line waits for the panel.
 var _met_here: Dictionary[StringName, bool] = {}
 var _note_for: StringName = &""
+## The role keepers, in the order they are asked: the informer, the boatman, the trader, the locks.
+var roles: Array[NpcRole] = []
+var trade: TradeKeeper
+var informers: InformerKeeper
+var boatmen: BoatmanKeeper
+var locks: DominoKeeper
+# Host: NPC id -> the cell it stands on, on the island the host is on.
+var _cells: Dictionary[StringName, Vector2i] = {}
+# This peer: the NPC whose talk its panel is playing.
+var _talking_to: StringName = &""
 
 
 ## Makes the keeper of `to`'s run and, on the host, places the NPCs of the island it is on.
@@ -58,9 +73,12 @@ static func attach(to: IslandTravel) -> NpcKeeper:
 	keeper.travel = to
 	keeper.session = to.session
 	to.add_child(keeper)
+	keeper._add_roles()
 	to.island_loaded.connect(keeper._on_island_loaded)
 	to.session.join_state_sent.connect(keeper._tell_joiner)
 	keeper._place_all()
+	for role: NpcRole in keeper.roles:
+		role.island_ready()
 	return keeper
 
 
@@ -81,6 +99,9 @@ func open(hud: RunHud) -> void:
 	panel.opened.connect(func() -> void: hud.list_open = true)
 	panel.closed.connect(func() -> void: hud.list_open = false)
 	panel.closed.connect(_after_talk)
+	panel.finished.connect(_talk_finished)
+	for role: NpcRole in roles:
+		role.open(hud)
 
 
 ## The talk state of NPC `id` (made on first use), or null for an id the content does not have.
@@ -109,7 +130,57 @@ func prompt_for(id: StringName, by: PlayerBody, locale: String) -> String:
 	var talk := talk_of(id)
 	if talk == null:
 		return ""
+	for role: NpcRole in roles:
+		var words: String = role.prompt(id, by, talk, locale, met(id))
+		if not words.is_empty():
+			return words
 	return talk.prompt_text(locale, met(id) and talk.can_pay(by))
+
+
+## Host: the cells the NPCs placed on this island stand on (a lock is not put on one).
+func cells_taken() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.assign(_cells.values())
+	return cells
+
+
+## Host: the ids of the NPCs placed on the island the host is on.
+func cells_placed() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	ids.assign(_cells.keys())
+	return ids
+
+
+## Every peer: NPC `id` is gone from the island (the boatman left): its body goes and a later
+## island load does not stand it again.
+func withdraw(id: StringName) -> void:
+	_placements.erase(id)
+	_cells.erase(id)
+	var body := body_of(id)
+	if body != null:
+		session.remove_child(body)
+		body.queue_free()
+
+
+# The role keepers: children at fixed names, so their RPCs reach the same node on every peer.
+func _add_roles() -> void:
+	informers = InformerKeeper.new()
+	boatmen = BoatmanKeeper.new()
+	trade = TradeKeeper.new()
+	locks = DominoKeeper.new()
+	roles = [informers, boatmen, trade, locks]
+	for role: NpcRole in roles:
+		role.keeper = self
+		role.name = role.node_name()
+		add_child(role)
+	session.join_state_sent.connect(_tell_joiner_roles)
+
+
+func _tell_joiner_roles(peer_id: int) -> void:
+	if not session.multiplayer.is_server():
+		return
+	for role: NpcRole in roles:
+		role.tell_joiner(peer_id)
 
 
 # --- placing ---------------------------------------------------------------------------------------
@@ -117,6 +188,8 @@ func prompt_for(id: StringName, by: PlayerBody, locale: String) -> String:
 func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	_show_placed()
 	_place_all()
+	for role: NpcRole in roles:
+		role.island_ready()
 
 
 # Host: every NPC whose rule lets it stand on this island is placed, and every peer is told.
@@ -125,19 +198,32 @@ func _place_all() -> void:
 		return
 	var index: int = travel.history.current_index()
 	var island_id: StringName = IslandSource.source_id(travel.island.layout)
+	_cells.clear()
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
 		var rule := NpcPlacement.rule_for(npc, island_id, index)
-		if rule == null or not _may_stand(npc, index):
+		if rule == null or not _may_stand(npc, index) or _is_gone(id, index):
 			continue
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id))
+		# Two NPCs of one island never share a cell: the second takes the next nearest.
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id), cells_taken())
 		if cell == NpcPlacement.NO_CELL:
 			continue
+		_cells[id] = cell
 		var stood: Array = _stood_on.get(id, [])
 		if not stood.has(index):
 			stood.append(index)
 		_stood_on[id] = stood
 		place.rpc(String(id), index, IslandLayout.cell_center(cell), talk_of(id).quest_done)
+		for role: NpcRole in roles:
+			role.npc_placed(id, index, cell)
+
+
+# Host: a role says NPC `id` no longer stands on island `index` (the boatman who left).
+func _is_gone(id: StringName, index: int) -> bool:
+	for role: NpcRole in roles:
+		if role.is_gone(id, index):
+			return true
+	return false
 
 
 # NpcData.max_per_run: an NPC stands on at most that many islands of a run (0: no limit); an
@@ -205,10 +291,18 @@ func _on_talked(by: Node, id: StringName) -> void:
 	if player == null or talk == null or npc_body == null or not session.multiplayer.is_server():
 		return
 	var key: int = player.get_instance_id()
-	var result: Dictionary = talk.talk(key, talk.has_met(key) and talk.can_pay(player))
-	if result["paid"]:
-		_pay(talk, player, npc_body.position)
-		set_quest.rpc(String(id), true)
+	var result: Dictionary = {}
+	for role: NpcRole in roles:
+		result = role.talk(id, player, talk)
+		if not result.is_empty():
+			break
+	if result.is_empty():
+		result = talk.talk(key, talk.has_met(key) and talk.can_pay(player))
+		if result["paid"]:
+			_pay(talk, player, npc_body.position)
+			set_quest.rpc(String(id), true)
+			for role: NpcRole in roles:
+				role.favour_done(id)
 	var lines := PackedStringArray()
 	for line_id: StringName in result["lines"]:
 		lines.append(String(line_id))
@@ -252,6 +346,25 @@ func hear(npc_id: String, line_ids: PackedStringArray, first: bool) -> void:
 		_hear(StringName(npc_id), line_ids, first)
 
 
+## Every peer, from the host: NPC `npc_id` calls out line `index` (wrapping) of its dialogue state
+## `state_name`, shown over it as the patrol's calls are (the HUD's call windows). The informer's
+## warnings and the boatman's hurry come this way; nothing else changes.
+@rpc("authority", "call_local", "reliable")
+func call_out(npc_id: String, state_name: String, index: int) -> void:
+	var id := StringName(npc_id)
+	var talk := talk_of(id) if _is_from_host() else null
+	var body := body_of(id)
+	if talk == null or body == null or index < 0 or talk.dialogue == null:
+		return
+	last_call = &""
+	for state: DialogueStateData in talk.dialogue.states:
+		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
+			var line: DialogueLineData = state.lines[index % state.lines.size()]
+			last_call = line.id
+			session.call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session)))
+			return
+
+
 # --- hearing (the peer that talked) ----------------------------------------------------------------
 
 func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
@@ -272,6 +385,7 @@ func _hear(id: StringName, line_ids: PackedStringArray, first: bool) -> void:
 		_met_here[id] = true
 		_note_for = id
 	heard.emit(id, ids, first)
+	_talking_to = id
 	if panel != null and is_instance_valid(panel):
 		panel.play(talk.npc, lines, body_of(id))
 	else:
@@ -294,6 +408,16 @@ func _after_talk() -> void:
 	var own := session.body(session.multiplayer.get_unique_id())
 	var slot: int = own.look_slot if own != null else 0
 	libreta.note(StringName(NOTE_KEY % id), pool.line_for(LIBRETA_STATE, travel.run_seed() + slot, 0))
+
+
+# The talk ran to its last line (not closed early): a role may follow it (the trade panel).
+func _talk_finished() -> void:
+	var id: StringName = _talking_to
+	_talking_to = &""
+	if id.is_empty():
+		return
+	for role: NpcRole in roles:
+		role.talk_finished(id)
 
 
 func _body_name(id: StringName) -> String:

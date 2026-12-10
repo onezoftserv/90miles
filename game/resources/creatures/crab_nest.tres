@@ -4,11 +4,33 @@
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
 [ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/crab_nest_frames.tres" id="9_frames"]
+[ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
 
 [sub_resource type="Resource" id="Resource_kick"]
 script = ExtResource("3_counter")
 trigger = 6
 response = 4
+radius_tiles = 1.5
+
+[sub_resource type="Resource" id="Resource_stir"]
+script = ExtResource("4_stir")
+radius_tiles = 3.0
+walk_gain_s = 0.2
+run_gain_s = 0.9
+noise_gain = 0.5
+calm_per_s = 0.12
+swarm_s = 12.0
+rustle_sound_id = &"compass_rattle"
+swarm_sound_id = &"compass_rattle"
+swarm_creature_id = &"raid_crab"
+swarm_count = 2
+
+[sub_resource type="Resource" id="Resource_bait"]
+script = ExtResource("3_counter")
+trigger = 3
+item_ids = Array[StringName]([&"carnada_dormida"])
+response = 3
+duration_s = 240.0
 radius_tiles = 1.5
 
 [resource]
@@ -18,8 +40,8 @@ name_es = "Cangrejera"
 name_en = "Crab nest"
 description_es = "Un montón de arena llena de huecos, metío en el monte. De ahí salen los cangrejos de noche, y cada noche que te quedas en el cayo salen más."
 description_en = "A mound of sand full of holes, tucked in the scrub. The crabs come out of it at night, and every night you stay on the cay there are more."
-hint_es = "Desbarátala de día: cansa, pero la deja en na' y te llevas un cangrejo."
-hint_en = "Kick it in by day: it is tiring, but it sets the nest back to nothing and you take a crab."
+hint_es = "Desbarátala de día: cansa, pero la deja en na' y te llevas un cangrejo. No le corras al lao, que se alborota y salen dos; agachao no te siente. La carnada dormilona la duerme, cada vez menos."
+hint_en = "Kick it in by day: it is tiring, but it sets the nest back to nothing and you take a crab. Do not run beside it: it stirs and two come out; crouching, it does not feel you. Sleepy bait puts it to sleep, less each time."
 category = 1
 sprite_frames = ExtResource("9_frames")
 domains = Array[int]([0])
@@ -27,7 +49,10 @@ behavior = 16
 disposition = 2
 interact_hold_s = 3.0
 interact_prompt_id = &"kick_nest"
-counters = Array[ExtResource("3_counter")]([SubResource("Resource_kick")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_kick"), SubResource("Resource_bait")])
+stir = SubResource("Resource_stir")
+sleep_repeat_factor = 0.6
+sleep_min_s = 30.0
 spawn_rules = Array[ExtResource("2_rule")]([])
 loot = Dictionary[StringName, int]({
 &"crab_raw": 1

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Un cuello de botella y una mecha de trapo. Sale seca: la luz brillante la pone el bidón."
+description_en = "A bottle neck and a rag wick. It comes out dry: the kerosene comes from the drum."
+inputs = Dictionary[StringName, int]({
+&"broken_bottle": 1,
+&"cloth": 1
+})
+time_s = 15.0
+output_item_id = &"chismosa_seca"
+id = &"chismosa"
+name_es = "Chismosa"
+name_en = "Chismosa (lamp)"

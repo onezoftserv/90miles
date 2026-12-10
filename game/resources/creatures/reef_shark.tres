@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/reef_shark_frames.tres" id="9_frames"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
 
 [sub_resource type="Resource" id="Resource_rule"]
 script = ExtResource("2_rule")
@@ -19,6 +21,22 @@ terrain = Array[int]([0])
 count = Vector2i(3, 3)
 extra_from_stage = 3
 min_shore_distance_tiles = 2
+
+[sub_resource type="Resource" id="Resource_stir"]
+script = ExtResource("4_stir")
+radius_tiles = 5.0
+swim_gain_s = 0.6
+noise_gain = 1.0
+calm_per_s = 0.1
+only_asleep = true
+
+[sub_resource type="Resource" id="Resource_bait"]
+script = ExtResource("3_counter")
+trigger = 3
+item_ids = Array[StringName]([&"carnada_dormida"])
+response = 3
+duration_s = 45.0
+radius_tiles = 4.0
 
 [resource]
 script = ExtResource("1_creature")
@@ -48,6 +66,10 @@ low_energy_threshold = 20.0
 senses = Array[int]([0, 1])
 hearing_radius_tiles = 8.0
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule"), SubResource("Resource_reef")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait")])
+stir = SubResource("Resource_stir")
+sleep_repeat_factor = 0.6
+sleep_min_s = 10.0
 leash_tiles = 14.0
 give_up_s = 1.5
 windup_s = 1.0

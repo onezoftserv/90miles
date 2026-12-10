@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Resource_pace"]
+script = ExtResource("2_modifier")
+stat = 25
+value = 1.25
+context = 3
+scope = 2
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Un palo, una soga y la lona al viento: la travesía se acorta. Si avisan aguacero, recógela antes del golpe o se la lleva."
+description_en = "A pole, a rope and the tarp to the wind: the crossing gets shorter. If a squall is called, furl it before the blow or the wind takes it."
+inputs = Dictionary[StringName, int]({
+&"driftwood": 2,
+&"rope": 1,
+&"tarp": 1
+})
+station = 0
+time_s = 20.0
+skill = 2
+skill_speed_multiplier = 2.0
+output_kind = 3
+vessel_modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_pace")])
+id = &"raft_vela"
+name_es = "Vela de lona"
+name_en = "Tarp sail"

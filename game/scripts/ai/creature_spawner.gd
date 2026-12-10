@@ -32,6 +32,11 @@ var journey_index: int = 0
 ## island-threats: the island's night raid and its nest (host only; made in `setup`).
 var raid: RaidDirector = RaidDirector.new()
 
+## noisy-nests, perro-flaco: the creatures that stand at posts on this island (host only).
+var posts: Array[Node2D] = []
+## el-rastro: the island's trail of tracks, on every peer (null before `setup`).
+var trails: TrailKeeper = null
+
 var _catalog: ContentCatalog
 var _live: Dictionary[String, Array] = {}
 var _fire_seen: bool = false
@@ -64,6 +69,8 @@ func setup(for_session: CoopSession, layout_data: IslandLayoutData, catalog: Con
 	var run_seed: Variant = session.world_state.get("run_seed", 0)
 	world.island_run_seed = run_seed if run_seed is int else 0
 	raid.setup(self, _island_index(), stage)
+	# el-rastro: the island's tracks are worked out here on every peer, after the island is built.
+	trails = TrailKeeper.furnish(session, built, nav, layout, journey_index, world)
 
 
 ## Host: spawns the creatures that need no phase (the offshore shark).
@@ -73,6 +80,9 @@ func spawn_permanent() -> void:
 			party_size = session.island_difficulty().players
 		_spawn_rules(null)
 		raid.place_nest()
+		# noisy-nests, perro-flaco: the colony, the tied dog and the stray, rolled for this island.
+		for creature: Creature in CreaturePosts.place(self):
+			posts.append(creature)
 
 
 ## Follows the day from now on. Deferred: the island is set up before the session's peer is
@@ -147,6 +157,11 @@ func check_fires() -> void:
 			for i: int in living.size() / 2:
 				_remove(living[living.size() - 1 - i])
 	_fire_seen = burning
+
+
+## The island's number in the run (1-based).
+func island_index() -> int:
+	return _island_index()
 
 
 # The island's number in the run: the one set, else the session's travel history, else 1.
@@ -281,6 +296,29 @@ static func roll_patrol(data: CreatureData, rule: CreatureSpawnRuleData, dice: R
 	if rule.anchor == CreatureSpawnRuleData.Anchor.NONE:
 		count = floori(count * pow(data.party_rate_mult_per_extra_player, maxi(players, 1) - 1))
 	return count
+
+
+## el-chivato (guardacostas-stealth "An informer calls the patrol"): host: an island whose patrol
+## rule rolled no boat gets the boats of that rule now, as the rule itself counts and places them
+## (the chance is not rolled again: somebody called them). An island that has its boats gets none.
+## Returns the boats that came.
+func call_patrol() -> Array[Creature]:
+	var came: Array[Creature] = []
+	if session == null or not session.multiplayer.is_server() or built == null:
+		return came
+	for id: StringName in _ids():
+		var data := _data(id)
+		if data == null or not data.creature_tags.has(DataEnums.CreatureTag.PATROL):
+			continue
+		for index: int in data.spawn_rules.size():
+			var key := "%s:%d" % [id, index]
+			if not _matches(data.spawn_rules[index], null) or _has_live(key):
+				continue
+			_live[key] = _spawn_rule(data, data.spawn_rules[index])
+			for boat: Variant in _live[key]:
+				if is_instance_valid(boat) and boat is Creature:
+					came.append(boat)
+	return came
 
 
 # The rule fits this island (its layout's chain family) and, for a phased rule, the phase.

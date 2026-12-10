@@ -1,0 +1,120 @@
+extends GutTest
+## rest-and-sleep over ENet on localhost (NetHarness), a host and one client by a fire at night:
+## the client asks to lie down and the host decides; every peer hears who sleeps ("1 de 2
+## durmiendo"); the host's time runs faster only while both sleep; a threat wakes both at once and
+## the client is told why; and a client's own idea of who rests reaches no one.
+
+const SPAWNS: Array[Vector2] = [Vector2(40.0, 56.0), Vector2(72.0, 56.0), Vector2(104.0, 56.0), Vector2(136.0, 56.0)]
+const TIMEOUT_S: float = 5.0
+const S := RestKeeper.State
+const N := RestKeeper.Note
+
+var net: NetHarness
+var tuning: RestTuning = RestTuning.standard()
+var rates: Array[float] = []
+var threat: bool = false
+var fire: Node2D
+
+
+func before_each() -> void:
+	net = NetHarness.new(self)
+	rates.clear()
+	threat = false
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+	fire = Node2D.new()
+	add_child_autofree(fire)
+	fire.global_position = SPAWNS[0]
+	fire.add_to_group(PlayerBody.FIRE_GROUP)
+
+
+func after_each() -> void:
+	Engine.time_scale = 1.0
+	net.teardown()
+
+
+func _setup(session: CoopSession) -> void:
+	session.spawn_points = SPAWNS.duplicate()
+	session.climate.phase = DataEnums.DayPhase.NIGHT
+	session.climate.time_of_day_s = DayClock.NIGHT_START_S
+	var keeper := RestKeeper.new()
+	keeper.name = RestKeeper.NODE_NAME
+	keeper.rate_sink = func(rate: float) -> void: rates.append(rate)
+	keeper.threat_source = func() -> bool: return threat
+	session.add_child(keeper)
+	keeper.setup(session)
+
+
+func _keeper(session: CoopSession) -> RestKeeper:
+	return session.get_node(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+
+
+func test_the_party_sleeps_together_and_a_threat_wakes_both() -> void:
+	var host := net.add_host(_setup)
+	var client := await net.join(_setup)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var peer: int = net.peer_id(client)
+	var hosts := _keeper(host)
+	var clients := _keeper(client)
+	# A client's own idea of who rests is its own: the host hears nothing of it.
+	clients.apply_rest(PackedInt32Array([1, peer]), PackedByteArray([S.SLEEP, S.SLEEP]), 2, 2)
+	await wait_physics_frames(5)
+	assert_eq(hosts.state_of(peer), S.AWAKE)
+	assert_eq(hosts.state_of(1), S.AWAKE)
+	assert_eq(rates, [] as Array[float])
+	clients.apply_rest(PackedInt32Array(), PackedByteArray(), 0, 2)
+	# The client asks; the host lets its player lie down and tells every peer.
+	clients.ask_rest()
+	assert_true(await wait_until(func() -> bool: return hosts.state_of(peer) == S.SLEEP, TIMEOUT_S), "the host lays the client's player down")
+	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.SLEEP, TIMEOUT_S), "and the client hears it")
+	assert_eq(host.body(peer).rest_state, S.SLEEP)
+	assert_eq(net.own_body(client).rest_state, S.SLEEP, "the client's own body lies still in its prediction")
+	assert_eq(clients.count_text(), "1 de 2 durmiendo")
+	assert_false(hosts.all_asleep())
+	await wait_physics_frames(5)
+	assert_eq(rates, [] as Array[float], "one of two asleep: the night keeps its pace")
+	assert_not_null(client.body(1), "the client holds the host's body")
+	assert_not_null(client.body(peer).get_node_or_null(NodePath(RestKeeper.MARK_NAME)), "the mark on the client")
+	assert_not_null(host.body(peer).get_node_or_null(NodePath(RestKeeper.MARK_NAME)), "and on the host")
+	# The host's own player lies down too: everyone sleeps, time runs faster.
+	hosts.ask_rest()
+	assert_eq(hosts.state_of(1), S.SLEEP)
+	assert_true(await wait_until(func() -> bool: return rates == ([tuning.sleep_rate] as Array[float]), TIMEOUT_S), "both asleep: the faster night")
+	assert_true(await wait_until(func() -> bool: return clients.count_text() == "2 de 2 durmiendo", TIMEOUT_S))
+	assert_eq(client.body(1).rest_state, S.SLEEP, "the client sees the host's player asleep")
+	# A threat: both up at once, the ordinary pace, and the client is told why.
+	threat = true
+	assert_true(await wait_until(func() -> bool: return clients.local_state() == S.AWAKE and hosts.local_state() == S.AWAKE, TIMEOUT_S), "both wake")
+	assert_eq(rates, [tuning.sleep_rate, 1.0] as Array[float])
+	assert_eq(hosts.last_note, N.WOKE_THREAT)
+	assert_true(await wait_until(func() -> bool: return clients.last_note == N.WOKE_THREAT, TIMEOUT_S), "the client reads what woke it")
+	assert_eq(net.own_body(client).rest_state, S.AWAKE)
+	assert_null(client.body(peer).get_node_or_null(NodePath(RestKeeper.MARK_NAME)))
+	# Under the threat the host refuses, and says so to the client alone.
+	clients.ask_rest()
+	assert_true(await wait_until(func() -> bool: return clients.last_note == N.THREAT, TIMEOUT_S), "refused, with the reason")
+	assert_eq(hosts.state_of(peer), S.AWAKE)
+	assert_eq(hosts.last_note, N.WOKE_THREAT, "the host's own player was told nothing new")
+
+
+func test_a_client_moving_wakes_only_itself() -> void:
+	var host := net.add_host(_setup)
+	var client := await net.join(_setup)
+	assert_not_null(client)
+	if client == null:
+		return
+	net.silence_input()
+	var peer: int = net.peer_id(client)
+	var hosts := _keeper(host)
+	var clients := _keeper(client)
+	hosts.ask_rest()
+	clients.ask_rest()
+	assert_true(await wait_until(func() -> bool: return hosts.all_asleep() and clients.local_state() == S.SLEEP, TIMEOUT_S))
+	clients.ask_wake()
+	assert_true(await wait_until(func() -> bool: return hosts.state_of(peer) == S.AWAKE and clients.local_state() == S.AWAKE, TIMEOUT_S), "the client is up")
+	assert_eq(hosts.state_of(1), S.SLEEP, "the host's player sleeps on")
+	assert_true(await wait_until(func() -> bool: return rates.back() == 1.0, TIMEOUT_S), "but the night is back to its pace")
+	assert_true(await wait_until(func() -> bool: return clients.count_text() == "1 de 2 durmiendo", TIMEOUT_S))

@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="Texture2D" path="res://assets/art/items/salt.png" id="icon"]
+
+[sub_resource type="Resource" id="Give_salao"]
+script = ExtResource("1_effect")
+kind = 8
+ref_id = &"pescado_salao"
+
+[sub_resource type="Resource" id="Has_fish"]
+script = ExtResource("4_condition")
+kind = 2
+ref_id = &"fish_raw"
+scope = 0
+
+[sub_resource type="Resource" id="Take_fish"]
+script = ExtResource("1_effect")
+kind = 9
+ref_id = &"fish_raw"
+
+[sub_resource type="Resource" id="Use_fish"]
+script = ExtResource("3_use")
+action = 2
+time_s = 4.0
+conditions = Array[ExtResource("4_condition")]([SubResource("Has_fish")])
+effects = Array[ExtResource("1_effect")]([SubResource("Take_fish"), SubResource("Give_salao")])
+
+[sub_resource type="Resource" id="Has_lobster"]
+script = ExtResource("4_condition")
+kind = 2
+ref_id = &"lobster"
+scope = 0
+
+[sub_resource type="Resource" id="Take_lobster"]
+script = ExtResource("1_effect")
+kind = 9
+ref_id = &"lobster"
+
+[sub_resource type="Resource" id="Use_lobster"]
+script = ExtResource("3_use")
+action = 2
+time_s = 4.0
+conditions = Array[ExtResource("4_condition")]([SubResource("Has_lobster")])
+effects = Array[ExtResource("1_effect")]([SubResource("Take_lobster"), SubResource("Give_salao")])
+
+[sub_resource type="Resource" id="Has_crab"]
+script = ExtResource("4_condition")
+kind = 2
+ref_id = &"crab_raw"
+scope = 0
+
+[sub_resource type="Resource" id="Take_crab"]
+script = ExtResource("1_effect")
+kind = 9
+ref_id = &"crab_raw"
+
+[sub_resource type="Resource" id="Use_crab"]
+script = ExtResource("3_use")
+action = 2
+time_s = 4.0
+conditions = Array[ExtResource("4_condition")]([SubResource("Has_crab")])
+effects = Array[ExtResource("1_effect")]([SubResource("Take_crab"), SubResource("Give_salao")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Sal raspá de los charcos que el sol dejó secos en la piedra. Un puñao por pescado y ya no se te pudre en la travesía."
+description_en = "Salt scraped from the pools the sun left dry on the rock. A handful per fish and it won't rot on you during the crossing."
+category = 4
+tags = Array[int]([4])
+stack_size = 6
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_fish"), SubResource("Use_lobster"), SubResource("Use_crab")])
+id = &"salt"
+name_es = "Sal de charco"
+name_en = "Rock-pool salt"
+short_name_es = "sal"
+short_name_en = "salt"

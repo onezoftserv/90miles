@@ -65,10 +65,16 @@ func test_the_favour_asks_for_two_driftwood_and_pays_a_lobster_and_two_rope() ->
 	var takes: EffectData = quest.steps[0].on_complete[0]
 	assert_eq([takes.kind, takes.ref_id, takes.count], [EffectData.Kind.TAKE_ITEM, &"driftwood", 2])
 	var paid: Dictionary[StringName, int] = {}
+	# Re-pinned 2026-12-10 (recetas-de-oficio): beside the two items he teaches the party one recipe.
+	var taught: Array[StringName] = []
 	for effect: EffectData in quest.rewards:
+		if effect.kind == EffectData.Kind.TEACH_RECIPE:
+			taught.append(effect.ref_id)
+			continue
 		assert_eq(effect.kind, EffectData.Kind.GIVE_ITEM)
 		paid[effect.ref_id] = effect.count
 	assert_eq(paid, {&"lobster": 1, &"rope": 2} as Dictionary[StringName, int])
+	assert_eq(taught, [&"pescado_salao"] as Array[StringName])
 	# A reef holds what he asks for: the chain's own driftwood.
 	var chain := GameState.content.get_entry(&"chains", REEF) as ChainData
 	var wood: int = 0
@@ -192,7 +198,8 @@ func test_the_favour_is_done_once_and_changes_his_farewell() -> void:
 	var paid: Dictionary = talk.talk(1, true)
 	assert_true(paid["paid"])
 	assert_true(talk.quest_done)
-	assert_eq(paid["lines"], [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_3"] as Array[StringName])
+	# Re-pinned 2026-12-10 (recetas-de-oficio): Ramón also teaches salting the catch, in one more line.
+	assert_eq(paid["lines"], [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_teach", &"ramon_la_nasa_done_3"] as Array[StringName])
 	var again: Dictionary = talk.talk(1, true)
 	assert_false(again["paid"], "never twice")
 	assert_eq(again["lines"], [&"ramon_chat_1", &"ramon_la_nasa_after_1"] as Array[StringName], "his farewell is another line now")

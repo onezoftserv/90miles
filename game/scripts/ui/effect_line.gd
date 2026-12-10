@@ -19,14 +19,22 @@ const HANDLED: Array[EffectData.Kind] = [
 	EffectData.Kind.GIVE_ITEM, EffectData.Kind.TAKE_ITEM, EffectData.Kind.START_ROUTE,
 	EffectData.Kind.SET_FLAG, EffectData.Kind.CLEAR_FLAG, EffectData.Kind.NOISE, EffectData.Kind.SMOKE,
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
-	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS,
+	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
+	EffectData.Kind.DECOY,
 ]
 
 
 ## The line for `action` by `actor` on `target` (null: on themself), or "" with no action.
 static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = "es") -> String:
+	return cut(SEPARATOR.join(parts(action, actor, target, words, locale)))
+
+
+## item-card: the line's parts, one per thing the use does, uncut ("Sed +15", "Calor -20"); empty
+## with no action. The item card wraps them over its own rows. `plain` leaves out how much of a
+## gain would land now ("(+6 útil)"): the card says what the item is worth, whoever holds it.
+static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = "es", plain: bool = false) -> PackedStringArray:
 	if action == null:
-		return ""
+		return PackedStringArray()
 	var gains: Array[Vector2] = UseOutcome.useful_gains(action, actor, target)
 	var parts := PackedStringArray()
 	var cures: Array[DataEnums.Status] = []
@@ -38,11 +46,11 @@ static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wor
 		match effect.kind:
 			EffectData.Kind.METER_ADD:
 				var gain: Vector2 = gains[index] if index < gains.size() else Vector2.ZERO
-				parts.append(_meter_part(effect, gain.x, words, locale))
+				parts.append(_meter_part(effect, effect.amount if plain else gain.x, words, locale))
 				if UseOutcome.tried(effect) and effect.meter == DataEnums.Meter.HUNGER:
 					var subject := EffectApplier.subject_of(effect, actor, target)
 					var meal: float = subject.meters.tuning.meal_energy if subject != null else 0.0
-					parts.append(_change(DataEnums.Meter.ENERGY, meal, gain.y, words, locale))
+					parts.append(_change(DataEnums.Meter.ENERGY, meal, meal if plain else gain.y, words, locale))
 			EffectData.Kind.CURE_STATUS:
 				if not cures.has(effect.status):
 					cures.append(effect.status)
@@ -59,13 +67,18 @@ static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wor
 				parts.append(words.line(&"effect_noise", locale))
 			EffectData.Kind.SMOKE:
 				parts.append(words.line(&"effect_smoke", locale))
+			EffectData.Kind.TEACH_RECIPE:
+				# recetas-de-oficio: "Enseña: Calafateo".
+				var taught := GameState.content.get_entry(&"recipes", effect.ref_id)
+				if taught != null:
+					parts.append(words.line(&"effect_teach", locale) % taught.get_display_name(locale))
 			EffectData.Kind.START_ROUTE:
 				var route := GameState.content.get_entry(&"routes", effect.ref_id)
 				if route != null:
 					parts.append(words.line(&"effect_route", locale) % route.get_display_name(locale))
 	if cure_at >= 0:
 		parts[cure_at] = words.line(&"effect_cure", locale) % _list(cures, words, locale)
-	return cut(SEPARATOR.join(parts))
+	return parts
 
 
 ## `line` cut to MAX_CHARS, ending in "…" when cut.

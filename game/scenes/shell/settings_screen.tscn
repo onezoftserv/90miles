@@ -39,6 +39,11 @@ unique_name_in_owner = true
 layout_mode = 2
 placeholder_text = "Balsero"
 
+[node name="Oficio" type="Button" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Oficio: Pescador"
+
 [node name="Fullscreen" type="CheckBox" parent="Panel/Rows"]
 unique_name_in_owner = true
 layout_mode = 2

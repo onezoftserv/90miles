@@ -9,6 +9,11 @@ description_en = "Taught geography at a pre-university school in Pinar del Río.
 skill_summary_es = "Navegación: lee las estrellas, ve islas, encuentra textos"
 skill_summary_en = "Navigation: reads the stars, spots islands, finds texts"
 skills = Array[int]([4])
+mania_es = "Cabeza que piensa, barriga que suena: le da más hambre."
+mania_en = "A thinking head, a growling belly: gets hungry faster."
+meter_drain_per_min = Dictionary[int, float]({
+2: 0.5
+})
 id = &"maestro"
 name_es = "Maestro"
 name_en = "Maestro (teacher)"

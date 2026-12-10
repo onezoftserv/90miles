@@ -76,8 +76,10 @@ func test_the_island_builds_6_palms_and_one_workbench() -> void:
 
 func test_the_host_places_every_pickup_once() -> void:
 	_run()
-	assert_eq(_counts(), {&"tarp": 1, &"driftwood": 8, &"knife": 1, &"inner_tube": 2, &"plastic_jug": 3, &"rope": 3, &"dry_grass": 3})
-	assert_eq(session.pickups.get_child_count(), 20)
+	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
+	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
+	assert_eq(_counts(), {&"tarp": 1, &"driftwood": 8, &"knife": 1, &"inner_tube": 2, &"plastic_jug": 3, &"rope": 3, &"dry_grass": 3, &"salt": 4})
+	assert_eq(session.pickups.get_child_count(), 22)
 
 
 func test_a_solo_player_climbs_and_opens_the_coconut_with_the_hut_knife() -> void:
@@ -130,16 +132,29 @@ func test_an_entry_with_a_count_is_one_pickup_carrying_it() -> void:
 	session.start()
 	island.built.pickups = [{"cell": island.built.solo_spawn, "item_id": &"driftwood", "count": 3, "respawn": DataEnums.RespawnTrigger.SQUALL, "group": &"beach"}] as Array[Dictionary]
 	island.place_pickups(session)
-	assert_eq(session.pickups.get_child_count(), 1, "one node, not three on one cell")
-	assert_eq(_counts(), {&"driftwood": 3})
+	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
+	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar,
+	# each a node of its own on a cell with no other pick-up. The layout's entry is still one node.
+	var on_the_cell: int = 0
+	var entry_nodes: int = 0
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item.position.distance_to(IslandLayout.cell_center(island.built.solo_spawn)) < 1.0:
+			on_the_cell += 1
+		if item.item_id == &"driftwood":
+			entry_nodes += 1
+	assert_eq(entry_nodes, 1, "one node, not three on one cell")
+	assert_eq(on_the_cell, 1, "and nothing else laid on its cell")
+	assert_eq(session.pickups.get_child_count(), 3, "the entry and the two salt crusts")
+	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4})
 	var body := session.body(1)
 	body.player_input.enabled = false
 	await _take(body, &"driftwood")
 	assert_eq(body.inventory.count_id(&"driftwood"), 3)
-	assert_eq(_counts(), {})
+	assert_eq(_counts(), {&"salt": 4})
 	WeatherManager.sky.weather.start_weather(&"squall")
 	WeatherManager.sky.weather.start_weather(&"calm")
-	assert_eq(_counts(), {&"driftwood": 3}, "the refresh puts the whole entry back once")
+	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4}, "the refresh puts the whole entry back once")
 
 
 func test_flotsam_refreshes_after_a_squall_ends() -> void:
@@ -184,7 +199,9 @@ func test_a_solo_run_starts_on_the_sandbar() -> void:
 	assert_true(shell.multiplayer.multiplayer_peer is OfflineMultiplayerPeer, "no network port")
 	var body := shell.session.body(1)
 	assert_eq(body.position, shell.island.spawn_points(true)[0])
-	assert_eq(shell.session.pickups.get_child_count(), 20)
+	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
+	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
+	assert_eq(shell.session.pickups.get_child_count(), 22)
 	assert_eq(shell.island.get_node("Palms").get_child_count(), 6)
 	assert_eq(body.camera.limit_right, 80 * 16)
 	assert_eq(body.camera.limit_bottom, 72 * 16)

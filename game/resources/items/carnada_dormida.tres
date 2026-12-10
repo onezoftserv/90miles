@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://boahtl5lndg8g" path="res://assets/art/items/carnada_dormida.png" id="icon_bait"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_bait")
+description_es = "Un pescado relleno de hongo de playa. No es pa' ti: llévalo en la mano y dáselo a la cangrejera, al perro o al tiburón que te ronda, y se echan a dormir. Cada vez duermen menos, y el ruido los despierta."
+description_en = "A fish stuffed with beach mushroom. Not for you: carry it in your hand and give it to the crab nest, the dog or the shark circling you, and they doze off. They sleep less each time, and noise wakes them."
+category = 6
+tags = Array[int]([4])
+stack_size = 3
+weight = 0.3
+id = &"carnada_dormida"
+name_es = "Carnada dormilona"
+name_en = "Sleepy bait"

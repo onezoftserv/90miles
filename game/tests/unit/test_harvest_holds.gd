@@ -37,10 +37,12 @@ func after_each() -> void:
 	WeatherManager.stop()
 
 
-func _placed(layout: IslandLayoutData) -> SandbarIsland:
+# `layout` furnished as island `journey_index` of the journey (1 is the sandbar).
+func _placed(layout: IslandLayoutData, journey_index: int) -> SandbarIsland:
 	var session := CrossingRig.make_session(self, 1)
 	var scene := ISLAND_SCENE.instantiate() as SandbarIsland
 	scene.layout = layout
+	scene.journey_index = journey_index
 	scene.with_creatures = false
 	session.get_parent().add_child(scene)
 	autofree(scene)
@@ -79,9 +81,14 @@ func test_an_item_entry_wins_over_its_group_and_a_negative_hold_is_none() -> voi
 
 
 func test_solo_a_reefs_pick_ups_carry_their_holds() -> void:
-	var scene := _placed(island.layout)
+	# salpreso (2026-12-10): a reef (island 3 on) also has its salt crusts, host-laid outside the
+	# layout's groups and scraped with the food tuning's hold (island-generation "Salt crusts and
+	# the old net"); every other pick-up keeps the harvest table's hold.
+	var food: FoodTuning = FoodTuning.standard()
+	var scene := _placed(island.layout, 3)
 	var held: Dictionary[String, int] = {}
 	var seen: int = 0
+	var crusts: int = 0
 	for node: Node in scene._session.pickups.get_children():
 		var item := node as WorldItem
 		if item == null:
@@ -89,11 +96,16 @@ func test_solo_a_reefs_pick_ups_carry_their_holds() -> void:
 		seen += 1
 		var group: StringName = _group_of(scene, item)
 		var wanted: float = TUNING.harvest_hold(group, item.item_id)
+		if group.is_empty() and item.item_id == food.salt_item_id:
+			wanted = food.salt_hold_s
+			crusts += 1
 		assert_eq(item.harvest_hold_s, wanted, "%s in %s" % [item.item_id, group])
 		assert_eq(item.interactable.hold_time_s, wanted, "the hold the player and the HUD's ring read")
 		if wanted > 0.0:
 			held["%s/%s" % [group, item.item_id]] = held.get("%s/%s" % [group, item.item_id], 0) + 1
 	assert_gt(seen, 15)
+	assert_between(crusts, 1, food.salt_spots, "the reef's salt crusts")
+	assert_eq(food.salt_hold_s, 3.0, "a crust is scraped for 3 s from island 3")
 	assert_eq(held.get("traps/lobster", 0), 2)
 	assert_eq(held.get("traps/rope", 0), 6)
 	assert_eq(held.get("wreck/driftwood", 0), 3)
@@ -102,8 +114,10 @@ func test_solo_a_reefs_pick_ups_carry_their_holds() -> void:
 
 
 func test_solo_nothing_on_the_first_two_islands_takes_a_hold() -> void:
-	for layout: IslandLayoutData in [SANDBAR, COAST_CAY]:
-		var scene := _placed(layout)
+	var layouts: Array[IslandLayoutData] = [SANDBAR, COAST_CAY]
+	for at: int in layouts.size():
+		var layout: IslandLayoutData = layouts[at]
+		var scene := _placed(layout, at + 1)
 		for node: Node in scene._session.pickups.get_children():
 			var item := node as WorldItem
 			if item != null and not item.concealed:
@@ -111,7 +125,7 @@ func test_solo_nothing_on_the_first_two_islands_takes_a_hold() -> void:
 
 
 func test_solo_a_lobster_comes_out_of_its_trap_after_the_hold_and_not_before() -> void:
-	var scene := _placed(island.layout)
+	var scene := _placed(island.layout, 3)
 	var session: CoopSession = scene._session
 	var body: PlayerBody = session.body(CoopSession.HOST_ID)
 	var lobster: WorldItem = null

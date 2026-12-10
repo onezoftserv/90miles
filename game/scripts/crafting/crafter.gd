@@ -22,15 +22,27 @@ var _ground: Variant = null
 
 ## The player's ground craft point.
 var ground_point: GroundCraft = null
+## enredado: what the net in the player's hand does where they stand.
+var hand_work: HandWork = null
+## The player's oficio (recetas-de-oficio): which recipes they know and their background's manía.
+## Made in `_ready` on every peer.
+var oficio: Oficio = null
 
 
 func _ready() -> void:
 	body = get_parent() as PlayerBody
+	oficio = Oficio.new()
+	oficio.name = Oficio.NODE_NAME
+	oficio.body = body
+	add_child(oficio)
 	if body != null:
 		ground_point = GroundCraft.new()
 		ground_point.crafter = self
 		ground_point.interacted.connect(_on_ground_held)
 		add_child(ground_point)
+		hand_work = HandWork.new()
+		hand_work.crafter = self
+		add_child(hand_work)
 
 
 ## Makes `recipe` known without a file (tests).
@@ -39,8 +51,9 @@ func register(recipe: RecipeData) -> void:
 	_ground = null
 
 
-## Every recipe this player can name: the content's recipe files and those registered here, one per
-## id (a registered one in place of the file).
+## Every recipe this player can make (recetas-de-oficio): the content's recipe files and those
+## registered here, one per id (a registered one in place of the file), without the recipes of
+## other backgrounds the run has not taught them (`Oficio.knows`).
 func known_recipes() -> Array[RecipeData]:
 	var by_id: Dictionary[StringName, RecipeData] = {}
 	for id: StringName in GameState.content.list_ids(&"recipes"):
@@ -49,14 +62,33 @@ func known_recipes() -> Array[RecipeData]:
 			by_id[id] = recipe
 	by_id.merge(_recipes, true)
 	var known: Array[RecipeData] = []
-	known.assign(by_id.values())
+	for recipe: RecipeData in by_id.values():
+		if knows(recipe):
+			known.append(recipe)
 	return known
 
 
-func recipe_for(id: StringName) -> RecipeData:
-	if _recipes.has(id):
-		return _recipes[id]
-	return GameState.content.get_entry(&"recipes", id) as RecipeData
+## The recipe `id` if this player can make it, else null: the host's craft request reads it, so a
+## recipe of another background is refused whatever a client asked. With `known_only` false, the
+## recipe whoever knows it.
+func recipe_for(id: StringName, known_only: bool = true) -> RecipeData:
+	var recipe: RecipeData = _recipes.get(id)
+	if recipe == null:
+		recipe = GameState.content.get_entry(&"recipes", id) as RecipeData
+	return recipe if not known_only or knows(recipe) else null
+
+
+## Whether this player can make `recipe` (recetas-de-oficio): everyone's, their background's, or
+## taught to them this run.
+func knows(recipe: RecipeData) -> bool:
+	if recipe == null:
+		return false
+	return oficio.knows(recipe) if oficio != null else recipe.open_to(&"")
+
+
+## The known ground recipes are listed again on the next ask (what the player knows changed).
+func forget_ground() -> void:
+	_ground = null
 
 
 func is_crafting() -> bool:
@@ -80,12 +112,13 @@ func can_craft(recipe: RecipeData) -> bool:
 
 ## Seconds the craft takes this player: a carried fast tool replaces the recipe's own time, and a
 ## player whose background has the recipe's skill works it `skill_speed_multiplier` times as fast
-## (a Mecánico mends and builds the raft at 2×; escape-routes "Shared crafting", island-stop).
+## (a Mecánico mends and builds the raft at 2×; escape-routes "Shared crafting", island-stop). A
+## background's manía may slow it (recetas-de-oficio: `Oficio.work_factor`).
 func recipe_time(recipe: RecipeData) -> float:
 	var fast := _fast_item(recipe)
 	if fast != null and fast.tool_action_time_s >= 0.0:
 		return fast.tool_action_time_s
-	return recipe.time_s / _skill_factor(recipe)
+	return recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0))
 
 
 # The recipe's speed-up for this player's background skill, 1 without one.
@@ -108,7 +141,7 @@ func start(recipe: RecipeData, station: Node2D) -> bool:
 		return false
 	if recipe.station != RecipeData.Station.WORKBENCH or not station is Workbench:
 		return false
-	if not _in_reach(station) or not can_craft(recipe):
+	if not knows(recipe) or not _in_reach(station) or not can_craft(recipe):
 		return false
 	cancel()
 	_recipe = recipe
@@ -141,12 +174,19 @@ func ground_recipe(spot: Vector2) -> RecipeData:
 		for recipe: RecipeData in known_recipes():
 			if SitePlacer.grounds(recipe):
 				found.append(recipe)
-		found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return String(a.id) < String(b.id))
+		# la-nasa, salpreso: the recipes that ask for an item in hand go first, then by id.
+		found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool:
+			if a.ground_in_hand_ids.is_empty() != b.ground_in_hand_ids.is_empty():
+				return not a.ground_in_hand_ids.is_empty()
+			return String(a.id) < String(b.id))
 		_ground = found
 	var ground: Array[RecipeData] = _ground
+	var in_hand: ItemData = ToolVerbs.held_item(body)
 	var taken: Array[Vector2] = []
 	var counted: bool = false
 	for recipe: RecipeData in ground:
+		if not recipe.ground_in_hand_ids.is_empty() and (in_hand == null or not recipe.ground_in_hand_ids.has(in_hand.id)):
+			continue
 		if not can_craft(recipe):
 			continue
 		if not counted:
@@ -233,6 +273,8 @@ func cancel() -> void:
 
 
 func advance(delta: float) -> void:
+	if oficio != null:
+		oficio.tick(delta)
 	if _site != null:
 		_advance_site(delta)
 	elif _recipe != null:

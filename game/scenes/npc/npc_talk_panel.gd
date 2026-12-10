@@ -13,6 +13,9 @@ extends Control
 
 signal opened
 signal closed
+## The talk ran to its last line and closed by itself (never on an early close): what follows a
+## talk, like a trader's panel, waits for this.
+signal finished
 
 const WIDTH: float = ScenePanel.WIDTH
 const LEFT: float = ScenePanel.LEFT
@@ -215,6 +218,7 @@ func _next() -> void:
 	_index += 1
 	if _index >= _lines.size():
 		close()
+		finished.emit()
 		return
 	elapsed_s = 0.0
 	_text.text = DeathLines.text(_lines[_index], locale)

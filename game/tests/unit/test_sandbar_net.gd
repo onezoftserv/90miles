@@ -73,7 +73,9 @@ func test_spawns_are_20_to_30_tiles_from_the_next_and_the_client_sees_the_pickup
 		assert_between(tiles, 20.0, 30.0, "join order %d and %d" % [i, i + 1])
 	var same := func() -> bool: return _pickups(a) == _pickups(host) and _pickups(host).size() > 0
 	assert_true(await wait_until(same, TIMEOUT_S), "the client sees the host's pick-ups")
-	assert_eq(a.pickups.get_child_count(), 20)
+	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
+	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
+	assert_eq(a.pickups.get_child_count(), 22)
 
 
 func test_a_clients_pickup_is_applied_by_the_host() -> void:

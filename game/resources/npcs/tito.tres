@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+poi_id = &"flotsam_line"
+min_island = 6
+max_island = 6
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Un merolico de cuarenta años que montó su venta en el último arrecife: soga, tela, clavos y un termo de café. A los desconocidos les cobra más caro."
+description_en = "A forty-year-old merolico who set up shop on the last reef: rope, cloth, nails and a flask of coffee. Strangers pay more."
+category = 2
+age = 40
+dialogue_mode = 1
+dialogue_id = &"tito_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+id = &"tito"
+name_es = "Tito"
+name_en = "Tito"

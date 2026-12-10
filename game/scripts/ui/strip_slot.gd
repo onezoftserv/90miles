@@ -89,6 +89,9 @@ func _init() -> void:
 		add_child(child)
 
 
+## salpreso: the icon's tint by Spoilage.State (fresh, pasado, podrido).
+const SPOIL_TINTS: Array[Color] = [Color(1, 1, 1), Color(0.8, 0.86, 0.55), Color(0.55, 0.5, 0.35)]
+
 ## Shows `held` (an empty slot when `item` is null) with `key` top-left while selected ("" for none).
 func show_item(item: ItemData, held: InventorySlot, key: String, locale: String = "es") -> void:
 	_key = key
@@ -101,6 +104,8 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 	else:
 		icon.texture = item.sprite
 		icon.visible = item.sprite != null
+		# salpreso: food that has turned shows it on its icon (drawing only).
+		icon.modulate = SPOIL_TINTS[Spoilage.state(item, held)]
 		name_label.text = "" if item.sprite != null else item.get_display_name(locale).left(LETTERS)
 		count_label.text = count_text(held.count, item.durability, held.uses_left)
 		_last_use = held.count <= 1 and item.durability > 1 and held.uses_left == 1

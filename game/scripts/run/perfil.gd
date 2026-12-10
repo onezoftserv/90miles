@@ -10,11 +10,21 @@ const FILE_NAME: String = "perfil.cfg"
 const VERSION: int = 1
 const META: String = "perfil"
 const SECTION: String = "libreta"
+## la-cruz: the cross the last lone balsero left (the island, the cell and the epitaph's id).
+const CRUZ_SECTION: String = "cruz"
+const NO_CELL: Vector2i = Vector2i(-1, -1)
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
 var last_line_es: String = ""
 var last_line_en: String = ""
+## la-cruz: where the last lone balsero fell, for the next run: the id the island's layout was built
+## from, the island's number in the run, the cell (NO_CELL when the sea kept them) and the id of the
+## epitaph. No name, no cause and no count. Empty layout: no cross waits.
+var cruz_layout: StringName = &""
+var cruz_index: int = 0
+var cruz_cell: Vector2i = NO_CELL
+var cruz_line: StringName = &""
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -39,6 +49,15 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 	var en: Variant = config.get_value(SECTION, "last_line_en", "")
 	made.last_line_es = es if es is String else ""
 	made.last_line_en = en if en is String else ""
+	var layout: Variant = config.get_value(CRUZ_SECTION, "layout", "")
+	var index: Variant = config.get_value(CRUZ_SECTION, "index", 0)
+	var cell: Variant = config.get_value(CRUZ_SECTION, "cell", NO_CELL)
+	var line: Variant = config.get_value(CRUZ_SECTION, "line", "")
+	if layout is String and index is int and cell is Vector2i and line is String and index >= 1:
+		made.cruz_layout = StringName(layout)
+		made.cruz_index = index
+		made.cruz_cell = cell
+		made.cruz_line = StringName(line)
 	return made
 
 
@@ -56,9 +75,40 @@ func keep_line(es: String, en: String) -> bool:
 	return save()
 
 
+## la-cruz: whether a cross waits for the next run.
+func has_cruz() -> bool:
+	return not cruz_layout.is_empty() and cruz_index >= 1
+
+
+## la-cruz: keeps the cross of a lone balsero who fell on island number `index` of `layout` at
+## `cell` (NO_CELL at sea), with the epitaph `line`, and saves. It replaces the one before.
+func keep_cruz(layout: StringName, index: int, cell: Vector2i, line: StringName) -> bool:
+	if layout.is_empty() or index < 1:
+		return false
+	cruz_layout = layout
+	cruz_index = index
+	cruz_cell = cell
+	cruz_line = line
+	return save()
+
+
+## la-cruz: the cross was visited: none waits any more. Saves.
+func clear_cruz() -> bool:
+	cruz_layout = &""
+	cruz_index = 0
+	cruz_cell = NO_CELL
+	cruz_line = &""
+	return save()
+
+
 func save() -> bool:
 	var config := ConfigFile.new()
 	config.set_value(META, "version", VERSION)
 	config.set_value(SECTION, "last_line_es", last_line_es)
 	config.set_value(SECTION, "last_line_en", last_line_en)
+	if has_cruz():
+		config.set_value(CRUZ_SECTION, "layout", String(cruz_layout))
+		config.set_value(CRUZ_SECTION, "index", cruz_index)
+		config.set_value(CRUZ_SECTION, "cell", cruz_cell)
+		config.set_value(CRUZ_SECTION, "line", String(cruz_line))
 	return config.save(path) == OK

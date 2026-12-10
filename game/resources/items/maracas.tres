@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/maracas.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_morale"]
+script = ExtResource("1_effect")
+meter = 5
+amount = 8.0
+
+[sub_resource type="Resource" id="Effect_noise"]
+script = ExtResource("1_effect")
+kind = 39
+radius_tiles = 12.0
+
+[sub_resource type="Resource" id="Use_play"]
+script = ExtResource("3_use")
+action = 5
+time_s = 2.0
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_morale"), SubResource("Effect_noise")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Dos cocos secos con piedrecitas dentro y un palo cada uno. Suben el ánimo, y se oyen desde lejos: la lancha también tiene oídos."
+description_en = "Two dry coconuts with pebbles inside and a stick each. They lift your spirits, and they carry a long way: the patrol boat has ears too."
+category = 3
+tags = Array[int]([2])
+weight = 0.5
+spawn_weight = 0.0
+durability = 8
+uses = Array[ExtResource("3_use")]([SubResource("Use_play")])
+id = &"maracas"
+name_es = "Maracas de coco"
+name_en = "Coconut maracas"

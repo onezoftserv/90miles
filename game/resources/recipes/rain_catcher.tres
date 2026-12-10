@@ -14,10 +14,15 @@ station = 0
 build_site = true
 time_s = 20.0
 skill = 2
+dismantle_s = 3.0
+dismantle_returns = Dictionary[StringName, int]({
+&"rain_catcher_kit": 1
+})
 output_kind = 1
 produces_item_id = &"rain_cup"
 produce_count = 1
 produce_on_weather_id = &"squall"
+list_order = 20
 id = &"rain_catcher"
 name_es = "Recogedor de lluvia"
 name_en = "Rain catcher"

@@ -12,11 +12,19 @@ signal flashes_changed
 signal volume_changed
 
 const SCALE_LABELS: Array[String] = ["Automática", "1×", "2×", "3×", "4×"]
+## recetas-de-oficio: the row that opens the oficio window, with the background's Spanish name.
+const OFICIO_TEXT: String = "Oficio: %s"
+const OFICIO_NONE: String = "—"
+## Loaded when the row is pressed, never preloaded.
+const OFICIO_SCENE: String = "res://scenes/shell/oficio_screen.tscn"
 
 var settings: GameSettings = GameSettings.new()
+## recetas-de-oficio: the oficio window while it is open, else null.
+var oficio_screen: OficioScreen = null
 
 @onready var name_label: Label = %NameLabel
 @onready var name_field: LineEdit = %Name
+@onready var oficio_button: Button = %Oficio
 @onready var fullscreen_box: CheckBox = %Fullscreen
 @onready var scale_picker: OptionButton = %Scale
 @onready var filter_picker: OptionButton = %PixelFilter
@@ -35,6 +43,7 @@ func _ready() -> void:
 	name_field.max_length = GameSettings.MAX_NAME_LENGTH
 	name_field.text_submitted.connect(_on_name)
 	name_field.focus_exited.connect(func() -> void: _on_name(name_field.text))
+	oficio_button.pressed.connect(open_oficio)
 	fullscreen_box.toggled.connect(_on_fullscreen)
 	scale_picker.item_selected.connect(_on_scale)
 	filter_picker.item_selected.connect(_on_filter)
@@ -50,6 +59,7 @@ func _ready() -> void:
 func bind(source: GameSettings) -> void:
 	settings = source
 	name_field.text = settings.player_name
+	_show_oficio()
 	fullscreen_box.set_pressed_no_signal(settings.fullscreen)
 	scale_picker.select(settings.ui_scale)
 	filter_picker.select(settings.pixel_filter)
@@ -61,12 +71,40 @@ func bind(source: GameSettings) -> void:
 ## (run-menu design D4); the focus moves to the first setting left.
 func hide_name() -> void:
 	name_field.release_focus()
-	for row: Control in [name_label, name_field]:
+	# recetas-de-oficio: the background was sent with the run too, so its row goes as well.
+	for row: Control in [name_label, name_field, oficio_button]:
 		row.visible = false
 	fullscreen_box.grab_focus()
 
 
+## recetas-de-oficio: opens the oficio window over the settings; it saves the pick itself.
+func open_oficio() -> void:
+	if oficio_screen != null:
+		return
+	oficio_screen = (load(OFICIO_SCENE) as PackedScene).instantiate() as OficioScreen
+	add_child(oficio_screen)
+	oficio_screen.closed.connect(_on_oficio_closed)
+	oficio_screen.ask(settings)
+
+
+func _on_oficio_closed() -> void:
+	if oficio_screen != null:
+		oficio_screen.queue_free()
+		oficio_screen = null
+	_show_oficio()
+	oficio_button.grab_focus()
+
+
+func _show_oficio() -> void:
+	if oficio_button == null:
+		return
+	var data := GameState.content.get_entry(&"backgrounds", settings.background_id) as BackgroundData
+	oficio_button.text = OFICIO_TEXT % (data.name_es if data != null else OFICIO_NONE)
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if oficio_screen != null:
+		return
 	if event.is_action_pressed(&"ui_cancel"):
 		_back()
 		if is_inside_tree():

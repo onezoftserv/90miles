@@ -65,6 +65,22 @@ func shown_leaks() -> Array[Vector2]:
 	return spots
 
 
+## body-tells "Leak drip": the top left of the drop drawn over each open leak, in this node's
+## coordinates, in the leaks' order: centred over the leak, above its jet, dripping down 2 px in
+## three steps of the plan clock (each leak offset by its place in the list).
+func leak_marks() -> Array[Vector2]:
+	var crossing := get_parent() as Crossing
+	var marks: Array[Vector2] = []
+	var tells: BodyTellTuning = BodyTellTuning.standard()
+	if crossing == null or crossing.finished or tells == null:
+		return marks
+	for index: int in crossing.leaks.list.size():
+		var spot: Vector2 = (crossing.leak_position(crossing.leaks.list[index]) - global_position).round()
+		var drip: float = float(CrossingArt.hazard_frame(index, 3, crossing.elapsed_s))
+		marks.append(Vector2(spot.x - floorf(LeakMarks.SIZE.x / 2.0), spot.y - tells.leak_drop_rise_px - LeakMarks.SIZE.y + drip))
+	return marks
+
+
 # A leak: a jet of water rising from a crack, its frame from the plan clock (CrossingArt.spurt_look).
 func _draw_spurts() -> void:
 	var crossing := get_parent() as Crossing
@@ -81,6 +97,11 @@ func _draw_spurts() -> void:
 			continue
 		var size: Vector2 = look["size"]
 		_spurts.draw_texture_rect_region(look["texture"], Rect2(look["at"], size), Rect2(Vector2(int(look["frame"]) * size.x, 0.0), size))
+	# body-tells "Leak drip": a drop over each open leak, so it reads at a glance from across the deck.
+	var tells: BodyTellTuning = BodyTellTuning.standard()
+	if tells != null:
+		for at: Vector2 in leak_marks():
+			LeakMarks.draw_drop(_spurts, at, tells.leak_drop_color)
 
 
 ## The lane beats on the sea now, each as [beat, centre in the crossing's coordinates], for tests

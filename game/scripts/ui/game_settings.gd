@@ -18,6 +18,10 @@ const MAX_SCALE: int = 4
 ## sound-pass "Volume level" (owner Q1 A): steps of 10 %, 80 % on a fresh install.
 const MAX_VOLUME: int = 10
 const DEFAULT_VOLUME: int = 8
+## recetas-de-oficio: the background a fresh install plays (a BackgroundData id), and the longest id
+## the file may hold.
+const DEFAULT_BACKGROUND: StringName = &"pescador"
+const MAX_BACKGROUND_LENGTH: int = 32
 
 var path: String
 var player_name: String = DEFAULT_NAME:
@@ -35,6 +39,9 @@ var reduce_flashes: bool = false
 var volume: int = DEFAULT_VOLUME:
 	set(value):
 		volume = clampi(value, 0, MAX_VOLUME)
+## recetas-de-oficio: the background this install's player plays (a BackgroundData id), picked on the
+## oficio screen. Sent to the host when a run starts; the host checks it names a background.
+var background_id: StringName = DEFAULT_BACKGROUND
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
@@ -59,6 +66,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var asked_value: Variant = config.get_value("player", "name_asked", false)
 	if asked_value is bool:
 		settings.name_asked = asked_value
+	var background_value: Variant = config.get_value("player", "background", String(DEFAULT_BACKGROUND))
+	if background_value is String and is_background_id(background_value):
+		settings.background_id = StringName(background_value)
 	var id_value: Variant = config.get_value("player", "id", "")
 	var secret_value: Variant = config.get_value("player", "secret", "")
 	if id_value is String and secret_value is String:
@@ -90,6 +100,7 @@ func save() -> Error:
 	config.set_value("player", "id", identity.id)
 	config.set_value("player", "secret", identity.secret)
 	config.set_value("player", "name_asked", name_asked)
+	config.set_value("player", "background", String(background_id))
 	config.set_value("display", "fullscreen", fullscreen)
 	config.set_value("display", "ui_scale", ui_scale)
 	config.set_value("display", "pixel_filter", pixel_filter)
@@ -99,6 +110,20 @@ func save() -> Error:
 	if saved == OK:
 		identity_stored = true
 	return saved
+
+
+## Whether `raw` is shaped like a content id (lower-case letters, digits and underscores, not empty,
+## at most MAX_BACKGROUND_LENGTH); whether it names a background is the host's check.
+static func is_background_id(raw: String) -> bool:
+	if raw.is_empty() or raw.length() > MAX_BACKGROUND_LENGTH:
+		return false
+	for i: int in raw.length():
+		var code: int = raw.unicode_at(i)
+		var lower: bool = code >= 0x61 and code <= 0x7A
+		var digit: bool = code >= 0x30 and code <= 0x39
+		if not (lower or digit or code == 0x5F):
+			return false
+	return true
 
 
 ## A name with control, text-direction and invisible characters removed, trimmed and cut to

@@ -125,11 +125,11 @@ func test_a_fitted_raft_lists_its_fittings_on_a_line_of_their_own() -> void:
 	raft.fittings = [&"raft_clavazon", &"raft_toldo"] as Array[StringName]
 	_open_list()
 	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 90/120", "Clavazón · Toldo"]), "the list's head too")
-	assert_eq(hud.craft_list.row_texts(), PackedStringArray(["Clavazón", "Defensas", "Remiendo", "Toldo"]), "the rows below both head lines")
-	assert_true(hud.craft_list.row_dimmed(0), "the clavazón it has is dimmed")
-	assert_false(hud.craft_list.row_dimmed(1), "the defensas it lacks are not")
-	assert_true(hud.craft_list.row_dimmed(3), "nor a second toldo")
-	assert_false(hud.craft_list.choose(3))
+	_assert_the_four_rows("the rows below both head lines")
+	assert_true(hud.craft_list.row_dimmed(_row("Clavazón")), "the clavazón it has is dimmed")
+	assert_false(hud.craft_list.row_dimmed(_row("Defensas")), "the defensas it lacks are not")
+	assert_true(hud.craft_list.row_dimmed(_row("Toldo")), "nor a second toldo")
+	assert_false(hud.craft_list.choose(_row("Toldo")))
 	assert_eq(hud.notice.shown_text(), "La balsa ya lo tiene.")
 	assert_true(hud.craft_list.is_open(), "the list stays open")
 
@@ -145,11 +145,11 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 	body.inventory.add(&"rope", 1)
 	_open_list()
 	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 48/100"]))
-	assert_eq(hud.craft_list.row_texts(), PackedStringArray(["Clavazón", "Defensas", "Remiendo", "Toldo"]))
-	for row: int in 4:
+	_assert_the_four_rows("the mend and the fittings")
+	for row: int in hud.craft_list.row_texts().size():
 		assert_false(hud.craft_list.row_dimmed(row), "row %d is open to a worn, bare raft" % row)
 	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["4/4 Clavos"]), "the clavazón highlighted")
-	hud.craft_list.highlight(2)
+	hud.craft_list.highlight(_row("Remiendo"))
 	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["1/1 Madera de la costa", "1/1 Soga"]), "the mend")
 	assert_signal_emit_count(hud.craft_list, SENT, 0, "opening sends nothing")
 	assert_false(get_tree().paused, "the list does not pause")
@@ -158,9 +158,9 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 func test_a_whole_raft_refuses_a_mend() -> void:
 	raft.integrity = 100.0
 	_open_list()
-	assert_true(hud.craft_list.row_dimmed(2), "dimmed")
-	assert_false(hud.craft_list.row_dimmed(0), "a fitting still is not")
-	assert_false(hud.craft_list.choose(2))
+	assert_true(hud.craft_list.row_dimmed(_row("Remiendo")), "dimmed")
+	assert_false(hud.craft_list.row_dimmed(_row("Clavazón")), "a fitting still is not")
+	assert_false(hud.craft_list.choose(_row("Remiendo")))
 	assert_eq(hud.notice.shown_text(), "La balsa está entera.")
 	assert_true(hud.craft_list.is_open(), "the list stays open")
 	assert_signal_emit_count(hud.craft_list, SENT, 0, "nothing is sent")
@@ -169,7 +169,7 @@ func test_a_whole_raft_refuses_a_mend() -> void:
 
 func test_choosing_the_mend_opens_the_job_and_its_prompt_names_it() -> void:
 	_open_list()
-	assert_true(hud.craft_list.choose(2))
+	assert_true(hud.craft_list.choose(_row("Remiendo")))
 	assert_signal_emitted_with_parameters(hud.craft_list, SENT, [&"raft_mend", session.get_path_to(raft)])
 	assert_false(hud.craft_list.is_open(), "a sent choice closes the list")
 	assert_not_null(raft.job, "the host opened the mend")
@@ -195,3 +195,21 @@ func test_walking_away_closes_the_rafts_list() -> void:
 	body.global_position = raft.work_point.global_position + Vector2(0.0, 3.0 * IslandLayout.TILE)
 	_frame()
 	assert_false(hud.craft_list.is_open())
+
+
+# Re-pinned 2026-12-10 (vela-de-lona, lo-pesao): the raft's list is every mend and fitting in the
+# content, by id, and it grew (the tarp sail, the float drum, and other changes' own fittings). The
+# rows are found by name, so one more fitting file never moves these tests again.
+func _row(row_name: String) -> int:
+	return hud.craft_list.row_texts().find(row_name)
+
+
+# The mend and the three first fittings are listed, in that order among the rows.
+func _assert_the_four_rows(why: String) -> void:
+	var at: Array[int] = []
+	for row_name: String in ["Clavazón", "Defensas", "Remiendo", "Toldo"]:
+		at.append(_row(row_name))
+		assert_gte(at[at.size() - 1], 0, "%s: %s is listed" % [why, row_name])
+	var sorted: Array[int] = at.duplicate()
+	sorted.sort()
+	assert_eq(at, sorted, "%s: in id order" % why)

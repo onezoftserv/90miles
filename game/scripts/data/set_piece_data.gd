@@ -43,6 +43,13 @@ extends ContentData
 @export var duration_s: float = 0.0
 ## Prefab (asset).
 @export var scene: PackedScene = null
+## animo-auras: the Ánimo aura it carries (a row of res://resources/animo_auras.tres), which lifts
+## or sinks the morale of players near it; empty carries none. A set piece with one stands on an
+## island as a place to look at (AnimoPlaces), at most one per island.
+@export var animo_aura_id: StringName = &""
+## luto: a place of someone lost (a wrecked raft). The rite can be held beside it, once, and from
+## then on it carries the rite's aura instead of its own.
+@export var memorial: bool = false
 
 @export_group("Contents")
 ## Creatures and NPCs it brings (the only place SpawnEntryData CREATURE/NPC is allowed).

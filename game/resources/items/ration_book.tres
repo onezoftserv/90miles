@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/ration_book.png" id="icon_ration_book"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_ration_book")
+description_es = "La libreta de abastecimiento, con sus casillas. La mitad 'tán vacías y la otra mitad dicen «no vino»."
+description_en = "The ration book, with its little boxes. Half are empty and the other half say “didn't come”."
+category = 6
+tags = Array[int]([])
+short_name_es = "libretas"
+short_name_en = "books"
+stack_size = 3
+weight = 0.1
+spawn_weight = 0.0
+trade_value = 3
+id = &"ration_book"
+name_es = "Libreta de la bodega"
+name_en = "Ration book"

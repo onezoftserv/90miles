@@ -169,6 +169,19 @@ func pack_of(creature: Creature, radius_px: float) -> Array[Creature]:
 	return found
 
 
+## perro-flaco: the creatures of this world that are a threat to hear coming: the awake ones with a
+## `scare_radius_tiles` (the ones the wildlife scatters from), without `but`.
+func threats(but: Creature = null) -> Array[Creature]:
+	var found: Array[Creature] = []
+	for node: Node in _tree().get_nodes_in_group(Creature.GROUP):
+		var other := node as Creature
+		if other == null or other == but or other.world != self or other.is_queued_for_deletion():
+			continue
+		if other.data != null and other.data.scare_radius_tiles > 0.0 and not other.asleep:
+			found.append(other)
+	return found
+
+
 func lit_fires() -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	for node: Node in _tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
@@ -212,7 +225,7 @@ func in_water(position: Vector2) -> bool:
 ## light is out of a land raider's reach.
 func is_sheltered(body: PlayerBody) -> bool:
 	var at: Vector2 = body.global_position
-	return in_water(at) or is_swimming(body) or on_raft(at) or fire_covering(at) != null
+	return in_water(at) or is_swimming(body) or on_raft(at) or fire_covering(at) != null or RaidLights.covering(self, at) != null
 
 
 ## Food lying on the ground, in a stable order.

@@ -22,6 +22,9 @@ extends Control
 ## hud-window-kit design D6: a slot whose item has a use the button would refuse now is dimmed,
 ## worked out again only when what the check reads changes (`dimming_passes` counts the passes);
 ## an empty slot and an item with no use never are. Each slot's tooltip names its item and verb.
+## item-card: while the card button (`item_card`: a key, or the left stick's click) is held on a
+## slot that holds an item, the item's card (ItemCard) shows above the notice row with its weight,
+## uses and trade-offs; letting go hides it. A small hint right of the strip names the button.
 
 ## A use request went to the host: the slot, the item's use and the teammate's peer (0: the
 ## player themself).
@@ -51,6 +54,10 @@ const USE_ACTION: StringName = &"use_item"
 ## selected item to the nearest standing teammate within 1 tile (`HandOver`). With no such teammate
 ## (solo always) it does nothing and the line names no give key.
 const GIVE_ACTION: StringName = &"give_item"
+## item-card: held, it shows the selected item's card.
+const CARD_ACTION: StringName = &"item_card"
+## The card hint's rect, from the strip row's top-right corner.
+const HINT_RISE: float = 3.0
 const SLOT_ACTION_FORMAT: String = "slot_%d"
 const NEXT_ACTION: StringName = &"slot_next"
 const PREV_ACTION: StringName = &"slot_prev"
@@ -108,6 +115,18 @@ var _give_to: PlayerBody = null
 var dimming_passes: int = 0
 # What the dimming last read: a change in it works the dimming out again.
 var _dim_inputs: Array = []
+## item-card: the selected item's card and the hint that names its button, made in _ready.
+var card: ItemCard = null
+var card_tuning: ItemCardTuning = null
+var card_hint_panel: PanelContainer = null
+var card_hint: Label = null
+## How many times the card's rows were built (a test reads it: never every frame).
+var card_builds: int = 0
+var _card_key: String = ""
+# What the card last read: a change in it builds the rows again.
+var _card_inputs: Array = []
+# The names of what each item goes into, by item id and locale.
+var _recipe_names: Dictionary[String, PackedStringArray] = {}
 
 @onready var panel: PanelContainer = $Panel
 @onready var item_line_panel: PanelContainer = $ItemLinePanel
@@ -165,6 +184,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	while InputMap.has_action(StringName(SLOT_ACTION_FORMAT % (_slot_actions.size() + 1))):
 		_slot_actions.append(StringName(SLOT_ACTION_FORMAT % (_slot_actions.size() + 1)))
+	_make_card()
 	refresh()
 
 
@@ -285,6 +305,7 @@ func refresh() -> void:
 	visible = not body.left_island and not screen_shown and not watching
 	_use_key = InputLabels.label_for(USE_ACTION, device, text, _locale())
 	_give_key = InputLabels.label_for(GIVE_ACTION, device, text, _locale()) if InputMap.has_action(GIVE_ACTION) else ""
+	_card_key = InputLabels.label_for(CARD_ACTION, device, text, _locale()) if InputMap.has_action(CARD_ACTION) else ""
 	_show_slots()
 	_show_selection()
 	_show_weight()
@@ -300,11 +321,13 @@ func _process(delta: float) -> void:
 		# A press made now is taken: it does nothing once the strip shows again.
 		_use_latched = Input.is_action_pressed(USE_ACTION)
 		_give_latched = _give_pressed()
+		_hide_card()
 		return
 	visible = true
 	_hold_selected()
 	_update_use(delta)
 	_update_give(delta)
+	_update_card()
 	# A downed teammate may have come into reach, which changes the use the line names.
 	_show_line()
 	_show_dimming(false)
@@ -547,6 +570,101 @@ static func with_give(line: String, key: String, verb: String, teammate: String,
 	return short if short.length() <= max_chars else line
 
 
+# --- item-card -------------------------------------------------------------------------------------
+
+## Whether the selected item's card is on show.
+func card_shown() -> bool:
+	return card != null and card.visible
+
+
+## The card's rows for inventory slot `index` now, with no rows for an empty slot.
+func card_text(index: int) -> ItemCardText:
+	var item: ItemData = ItemUser.item_at(body, index) if _has_body() else null
+	if item == null:
+		return ItemCardText.new()
+	var locale := _locale()
+	var solo: bool = session == null or not is_instance_valid(session) or session.peer_ids().size() <= 1
+	return ItemCardText.build(item, body.inventory.slots[index], body, card_tuning, text, locale, recipes_for(item, locale), solo)
+
+
+## The names of the recipes `item` goes into, by id or by one of its tags, in the catalog's order.
+func recipes_for(item: ItemData, locale: String) -> PackedStringArray:
+	var key: String = "%s|%s" % [item.id, locale]
+	if _recipe_names.has(key):
+		return _recipe_names[key]
+	var names: PackedStringArray = []
+	for id: StringName in GameState.content.list_ids(&"recipes"):
+		var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
+		if recipe == null:
+			continue
+		var takes: bool = recipe.inputs.has(item.id)
+		for stage: BuildStageData in recipe.stages:
+			takes = takes or (stage != null and stage.inputs.has(item.id))
+		for tag: DataEnums.ItemTag in recipe.input_tags:
+			takes = takes or item.tags.has(tag)
+		var recipe_name: String = recipe.get_display_name(locale)
+		if takes and not recipe_name.is_empty() and not names.has(recipe_name):
+			names.append(recipe_name)
+	_recipe_names[key] = names
+	return names
+
+
+func _make_card() -> void:
+	card_tuning = load(ItemCardTuning.STANDARD_PATH) as ItemCardTuning
+	card_hint_panel = PanelContainer.new()
+	card_hint_panel.name = "CardHintPanel"
+	card_hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_hint_panel.theme_type_variation = weight_panel.theme_type_variation
+	card_hint_panel.visible = false
+	add_child(card_hint_panel)
+	card_hint = Label.new()
+	card_hint.name = "CardHint"
+	card_hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_hint.clip_text = true
+	card_hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	card_hint.visible = false
+	add_child(card_hint)
+	card = ItemCard.new()
+	card.tuning = card_tuning
+	add_child(card)
+
+
+# One frame of the card button: held on a slot that holds an item, the card shows; the rows are
+# built again only when what they read changes.
+func _update_card() -> void:
+	if card == null:
+		return
+	var holds_item: bool = ItemUser.item_at(body, selected) != null
+	_show_card_hint(holds_item)
+	if not holds_item or not InputMap.has_action(CARD_ACTION) or not Input.is_action_pressed(CARD_ACTION) or not accepts_input():
+		_hide_card()
+		return
+	var held := body.inventory.slots[selected]
+	# Freshness left is read to the 10 s: the card says minutes, or seconds under two minutes.
+	var inputs: Array = [selected, held.item_id, held.count, held.uses_left, _locale(), body.inventory.tuning.weight_limit, floori(ItemCardText.spoil_left(held, card_tuning) / 10.0)]
+	inputs.append_array(_dimming_inputs())
+	if card.visible and inputs == _card_inputs:
+		return
+	_card_inputs = inputs
+	card_builds += 1
+	card.show_card(card_text(selected))
+
+
+func _hide_card() -> void:
+	if card != null and card.visible:
+		card.hide_card()
+	_card_inputs = []
+
+
+# "[V] Ficha" right of the strip, above the weight, while the selected slot holds an item.
+func _show_card_hint(holds_item: bool) -> void:
+	var line: String = card_tuning.word(&"hint", _locale()) % _card_key if holds_item and not _card_key.is_empty() else ""
+	if card_hint.text != line:
+		card_hint.text = line
+	card_hint.visible = not line.is_empty()
+	card_hint_panel.visible = card_hint.visible
+
+
 func _locale() -> String:
 	return CoopSession.locale_of(session)
 
@@ -592,6 +710,10 @@ func _layout() -> void:
 	var weight_rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + WEIGHT_DROP, WEIGHT_WIDTH, LINE_HEIGHT)
 	_place(weight_panel, weight_rect)
 	_place(weight_label, weight_rect)
+	if card_hint != null:
+		var hint_rect := Rect2(weight_rect.position.x, row.position.y - HINT_RISE, WEIGHT_WIDTH, LINE_HEIGHT)
+		_place(card_hint_panel, hint_rect)
+		_place(card_hint, hint_rect)
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -642,14 +764,16 @@ func _show_line() -> void:
 			if plan.target != null and session != null:
 				teammate = session.player_name(plan.target_peer)
 			# damage-feedback (inventory-hud "Effect line"): what that use does, on the notice row.
-			effects = EffectLine.text(item.uses[plan.use_index], body, plan.target, text, locale)
+			# salpreso: for food that has turned, the line shows what it gives now.
+			effects = EffectLine.text(Spoilage.action_for(item.uses[plan.use_index], Spoilage.state_at(body, selected)), body, plan.target, text, locale)
 			# coop-hands "Who needs it more": a drink or a meal on yourself that a teammate nearby
 			# needs more says so in the effect line's place; nothing is refused.
 			if plan.target == null and session != null and is_instance_valid(session):
 				var needier := HandOver.needier(body, item.uses[plan.use_index], session, _party)
 				if needier != null:
 					effects = text.line(&"needs_more", locale) % session.player_name(session.peer_of(needier))
-		line = item_line_text(item.get_display_name(locale), _use_key, verb, teammate)
+		# salpreso (inventory-hud "Freshness on the item line"): "Pescado crudo (pasado)".
+		line = item_line_text(Spoilage.label(item.get_display_name(locale), Spoilage.state_at(body, selected), text, locale), _use_key, verb, teammate)
 		# coop-hands "Hand-over": the give key, while a teammate stands in reach (never solo).
 		var to := give_receiver() if not at_sea() else null
 		if to != null:

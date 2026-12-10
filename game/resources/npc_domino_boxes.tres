@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="DominoBoxTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/domino_box_table.gd" id="1_table"]
+
+[resource]
+script = ExtResource("1_table")
+islands = PackedInt32Array(4, 6)
+box_min_landing_tiles = 6.0
+clue_tiles = Vector2(3, 8)
+dials = 3
+reach_tiles = 2.5
+try_gap_s = 0.5
+force_noise_tiles = 10.0
+force_noise_every_s = 2.0
+pip_words_es = PackedStringArray("la blanca", "el uno", "el dos", "el tres", "el cuatro", "el cinco", "el seis")
+pip_words_en = PackedStringArray("the blank", "the one", "the two", "the three", "the four", "the five", "the six")
+clues_es = PackedStringArray("Abuelo trancaba siempre igual: abría con %s, seguía con %s y cerraba con %s. Así mismo dejó el candado.", "Apunta'o en la tapa de una caja de fósforos: «Primero %s, después %s, al final %s. Y no me toquen la caja, que la data es mía».", "Raya'o en una tabla: «Pa' que no se me olvide: %s, %s y %s, en ese orden. Si lo lees, ya somos dos».")
+clues_en = PackedStringArray("Grandpa always blocked the game the same way: he opened with %s, followed with %s and closed with %s. He left the padlock just like that.", "Scribbled on a matchbox lid: “First %s, then %s, last %s. And hands off the box, the data is mine.”", "Scratched on a plank: “So I don't forget: %s, %s and %s, in that order. If you're reading this, that makes two of us.”")
+loot_ids = Array[StringName]([&"cuc_coin", &"ration_book", &"spark_plug", &"fuel_hose", &"rum", &"canned_food", &"lighter", &"nails", &"rope", &"cloth"])
+loot_counts = PackedInt32Array(2, 1, 1, 1, 1, 2, 1, 4, 1, 2)
+loot_weights = PackedFloat32Array(3.0, 2.0, 2.0, 1.0, 2.0, 3.0, 1.0, 2.0, 2.0, 2.0)
+loot_picks = 3

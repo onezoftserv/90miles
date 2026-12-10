@@ -19,6 +19,8 @@ enum UseAction {
 	CALL,
 	CHARGE,
 	ACTIVATE,
+	## desbaratar: a carried kit is taken apart into what it was made of (the packed rain catcher).
+	TAKE_APART,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.

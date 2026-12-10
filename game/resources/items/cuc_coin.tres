@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cuc_coin.png" id="icon_cuc_coin"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_cuc_coin")
+description_es = "Pesos convertibles. En la shopping compraban de to'; en un cayo no compran na', pero to' el mundo los quiere igual."
+description_en = "Convertible pesos. At the dollar shop they bought everything; on a cayo they buy nothing, and everyone wants them all the same."
+category = 6
+tags = Array[int]([6])
+short_name_es = "chavitos"
+short_name_en = "coins"
+stack_size = 10
+weight = 0.05
+spawn_weight = 0.0
+trade_value = 5
+id = &"cuc_coin"
+name_es = "Chavitos"
+name_en = "Chavitos (CUC coins)"

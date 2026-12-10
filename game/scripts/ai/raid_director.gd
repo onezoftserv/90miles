@@ -158,6 +158,9 @@ func step(delta: float) -> void:
 		return
 	match state:
 		Stage.WAITING:
+			# sueno-acumulado: a sleeping nest sends nothing out; the wait goes on when it wakes.
+			if nest.asleep:
+				return
 			left_s -= delta
 			if left_s <= 0.0:
 				_warn()

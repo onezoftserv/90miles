@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Un palo, un trapo y hierba seca bien apretá. Sin luz brillante prende igual, pero se gasta un trapo y la yesca de una candela."
+description_en = "A stick, a rag and dry grass packed tight. It lights without kerosene, but it costs a rag and a fire's tinder."
+inputs = Dictionary[StringName, int]({
+&"cloth": 1,
+&"driftwood": 1,
+&"dry_grass": 1
+})
+time_s = 10.0
+output_item_id = &"torch"
+id = &"torch"
+name_es = "Mechón"
+name_en = "Torch"

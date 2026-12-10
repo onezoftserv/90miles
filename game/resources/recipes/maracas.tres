@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Oficio de músico: dos cocos secos, piedrecitas y un palo. Suben el ánimo y llaman a la lancha pa' donde tú quieras."
+description_en = "A musician's craft: two dry coconuts, pebbles and a stick. They lift your spirits and call the patrol boat wherever you want it."
+inputs = Dictionary[StringName, int]({
+&"coco": 2,
+&"driftwood": 1
+})
+time_s = 20.0
+output_item_id = &"maracas"
+backgrounds = Array[StringName]([&"musico"])
+id = &"maracas"
+name_es = "Maracas de coco"
+name_en = "Coconut maracas"

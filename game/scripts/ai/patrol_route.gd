@@ -103,6 +103,8 @@ var _leaving: bool = false
 var _row_s: float = 0.0
 var _row_total_s: float = 0.0
 var _pending_last_known: Vector2i = SquadPlan.NO_CELL
+# bengala: the flares this boat already went to look at, by instance id.
+var _decoys_seen: Dictionary[int, bool] = {}
 
 
 func names() -> Array[StringName]:
@@ -172,6 +174,9 @@ func lights(point_px: Vector2) -> bool:
 ## not reported again (the same player must not be reported every tick). Ignored out of sight.
 func spot(body: PlayerBody, cause: StringName) -> void:
 	if _creature == null or not in_sight() or aboard.has(body) or body.captive:
+		return
+	# bengala: while a flare this boat went for burns, it looks there and spots nobody.
+	if decoyed():
 		return
 	if state == State.DOCKED:
 		_docked_spot(body, cause)
@@ -271,6 +276,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if in_sight():
 		_watch_water(weather)
 		_watch_smoke(delta)
+		_watch_decoy(weather)
 	_publish(weather)
 
 
@@ -389,6 +395,41 @@ func _watch_smoke(delta: float) -> void:
 	var found: Array[Node2D] = _triggers.smoke_alerts(fires, _world.phase, true)
 	if not found.is_empty():
 		_raise(&"smoke", found[0].global_position, null)
+
+
+# bengala: a burning flare in sight draws this boat, once per flare (DecoyRules, by the patrol's
+# `decoy_sight_tiles`). On its lap or searching, it is an alert on the flare (cause `flare`): the
+# squad lands and goes there first when it can. Locked on a player, the lock breaks for the flare.
+# Docked, its squad's last known position moves to the flare and the light turns to it. A chase at
+# sea is not broken. While that flare burns `spot` is ignored (`decoyed`).
+func _watch_decoy(weather: WeatherData) -> void:
+	if _creature == null or state == State.CHASE or _patrol == null or _patrol.decoy_sight_tiles <= 0.0:
+		return
+	var decoy: LightSpot = DecoyRules.pick(LightSpot.all(_creature), _patrol, _creature.position, weather.disabled_senses, _decoys_seen)
+	if decoy == null:
+		return
+	_decoys_seen[decoy.get_instance_id()] = true
+	var at_px: Vector2 = decoy.global_position
+	if state == State.DOCKED:
+		locked = null
+		_search_s = 0.0
+		_aim_px = at_px
+		_set_last_known(CreatureNav.cell_of(at_px))
+		_creature.alert_serial += 1
+		_creature.patrol_alerted.emit(&"flare", at_px)
+		return
+	locked = null
+	_raise(&"flare", at_px, null)
+
+
+## bengala: true while a flare this boat went for still burns.
+func decoyed() -> bool:
+	if _decoys_seen.is_empty() or _creature == null:
+		return false
+	if DecoyRules.holds(LightSpot.all(_creature), _decoys_seen):
+		return true
+	_decoys_seen.clear()
+	return false
 
 
 func _on_noise(position_px: Vector2, radius_tiles: float, _source: StringName) -> void:

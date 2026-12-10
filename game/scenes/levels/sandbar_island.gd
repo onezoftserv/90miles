@@ -61,6 +61,7 @@ var _placed: Array[Dictionary] = []
 ## their share; nothing is taken back when someone dies).
 var _laid: Array[int] = []
 var _palm_given: Array[int] = []
+var _food_laid: bool = false
 var _party_laid: int = 0
 var _party_clock: Timer = null
 var _first_laying: bool = true
@@ -141,15 +142,24 @@ func furnish(session: CoopSession) -> void:
 		session.add_child(bench)
 	_place_water_and_signs()
 	_place_palm_sync()
+	# rest-and-sleep: the island's rest keeper, at the same path on every peer; the hut is its roof.
+	var rest := RestKeeper.new()
+	rest.name = RestKeeper.NODE_NAME
+	session.add_child(rest)
+	rest.setup(session, built.hut_cells)
 	_place_chest()
 	# tool-verbs (island-generation "Buried caches"): rolled after the island is built, by their keeper.
 	BuriedCaches.furnish(session, built, layout, journey_index)
+	# animo-auras, luto, la-cruz: the island's places of Ánimo and of mourning, by their keeper.
+	AnimoPlaces.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
 	routes.name = ROUTES_NAME
 	session.add_child(routes)
 	routes.setup(session, layout.route_ids)
 	routes.route_started.connect(_on_route_started)
 	_place_raft_site()
+	# lo-pesao (island-generation "Heavy finds"): rolled after the island is built, by their keeper.
+	HeavyLoads.furnish(session, built, layout, journey_index)
 	# An off-graph layout (the secret cay) never gets creatures (island-generation "Any handmade
 	# layout builds the island").
 	if with_creatures and not layout.off_graph:
@@ -280,6 +290,11 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 ## player who joins brings their share. The layout and its hash never change.
 func place_pickups(session: CoopSession) -> void:
 	_session = session
+	# salpreso, enredado (island-generation "Salt crusts and the old net"): host-laid pick-ups, laid
+	# here with the rest and not in `furnish`, which a client runs before it knows it is one.
+	if not _food_laid:
+		_food_laid = true
+		FoodSpots.furnish(session, built, layout, journey_index)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()

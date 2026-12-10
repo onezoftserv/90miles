@@ -53,6 +53,9 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 ## A player standing within this many tiles of a beached raft is out of the raiders' reach, and no
 ## raider steps closer to the raft than this.
 @export var raft_safe_tiles: float = 1.25
+## la-chismosa: a lit lamp, torch or flare holds raiders out of its own crab radius (LightKind), as
+## a lit fire holds them out of its light. false: raiders ignore lamps.
+@export var lights_hold_raiders: bool = true
 
 @export_group("Nest")
 ## Terrains a nest may be dug in, in order of preference.

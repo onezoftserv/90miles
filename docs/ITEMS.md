@@ -46,6 +46,16 @@ Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where th
 - Oysters cut (bleeding) whoever picks them up without hand protection. Red tide, the Pescador's exemption and the ex-militar spotting wild tobacco wait for the batches that build them.
 - The game rolls none of these risks yet: chances, statuses, pick-up effects and cooking are data until the `item-effects-runtime` change.
 
+### Food that keeps (`salpreso`, `la-nasa`, `enredado`; 2026-12-10)
+
+- **Spoilage.** Food with a `spoil_s` turns while carried, per stack: fresh, *pasao* under 40 % of its time left (every gain halved), *podrío* at 0 (a quarter, and −12 health over 20 s). The item line says so. Raw fish, crab, lobster and conch keep 900 s (1.25 days), oysters 720 s, cooked meat and fish and eggs 1800 s, mango and sea grapes 2400 s. Coconuts, cans, the identify-game plants and salted catch never spoil. Food on the ground has no clock until it is picked up.
+- **Sal de charco** (`salt`): 2 crusts of 2 on each island's rocks (or tide line), a 3 s hold. Its use salts one carried raw fish, lobster or crab into pesca'o sala'o in 4 s, anywhere.
+- **Tendedero** (drying rack): 2 driftwood on the ground with the raw catch in hand, 6 s, no bench. Holds 4; dries fish in 180 s and lobster or crab in 240 s of day sun, never at night or in a squall, into pesca'o sala'o. What hangs still spoils until it is dry.
+- **Nasa** (trap): 2 driftwood + 1 rope on the ground with the rope in hand, 8 s. Bait it with the food in hand; the bait lies in it as food on the ground, so the night's crabs can rob it unless a fire's light covers it. At dawn: raw fish → 1 lobster (80 %), raw crab → 1–2 fish (75 %), sea grapes → 1–2 crabs (90 %), mango → 2 crabs (90 %), lobster → 1–2 lobsters (60 %), any other food → 1 crab (60 %); podrío bait +1.
+- **Atarraya enredá** (`net_tangled`): what the net is after a throw, until 8 s of untangling.
+
+All numbers live in `game/resources/food_tuning.tres` and the item files.
+
 ## Plants (10) — the identify game
 
 Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico starts with it; owner, 2026-11-14). Plants of one look group (fruit, mushroom, herb) share tags, stack size and weight, so nothing on the item gives it away. Each run assigns a random look ("fruta roja", "fruta verde", "baya morada", "hongo blanco"…) to each plant below. One player eating it, a Médico seeing it, or an NPC naming it identifies it for the party. Identifications carry over between runs (Experiencia).
@@ -73,7 +83,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Spear | Fish in shallows; weapon 12 dmg; shark nose hit | 30 | Craft: driftwood + knife |
 | Fishing line + hook | Fish from shore or raft | 25 | Pescador start, Ramón, traps |
 | Lure (shiny) | Fish ×2 rate; attracts barracuda when swimming | — | Wrecks |
-| Net | Catch 3 fish per cast in shallows; also traps crabs | 15 | Captain's chest, Ramón |
+| Net | In hand: cast in the shallows (5 s, 0–3 fish), or thrown over night crabs it tangles them 8 s, tears 3 uses and must be untangled (`enredado`) | 15 | Washed up on about 1 island in 3; captain's chest, Ramón |
 | Snare | Catches hutía, crabs overnight | 10 | Craft: rope + stick |
 | Pliers | Pull nails, open cans, repair; building ×1.5 | 50 | Mecánico start |
 | Binoculars | Spot islands at any time of day; reveals routes | — | Rock cairn, captain's chest |
@@ -86,6 +96,8 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tabla (surfboard) | Base for the sail; no use alone | — | The rental shack (1–2), tourist wreck (30%), a yacht vault. "Era de alquiler. El recibo dice 'devolver antes de las 5'. No dice de qué día." |
 | Tabla con vela | Activate with trade wind to cross on the board route; one per rider; used up | — | Craft at a workbench: board + tarp + hardwood + 2 rope, 60 s (Mecánico ×2) |
 | Guamo (conch horn) | Blow it ("Tocar"): noise radius 15; never used up | — | The conch's shell, left in the eater's inventory with the last bite (`content-batch-4`) |
+| Chismosa (blackout lamp) | In hand or set down ("Poner") at night: light for 3.5 tiles, raid crabs keep 3 tiles off, a patrol in sight makes you out from 11 tiles without its beam. Burnt dry it is a *chismosa seca* (`la-chismosa`) | 6 units of 45 s | A buried cache (dry); craft dry at a workbench: broken bottle + rag, 15 s; filled from the bidón |
+| Mechón (torch) | The same, brighter and shorter: 4.5 tiles, crabs at 3.5, seen from 16; a squall burns it three times as fast | 4 units of 30 s | Craft at a workbench: driftwood + rag + dry grass, 10 s; or soaked from the bidón anywhere: driftwood + rag |
 
 ## Materials (17)
 
@@ -105,7 +117,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tire | Sandals (craft); a raft fender later (today's defensas take an inner tube) | Flotsam |
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
-| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4 | Village dock (1), resort generator (1–2) |
+| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench | Village dock (1), resort generator (1–2); today a buried cache |
 | Azúcar (sugar) | Milordo; ingredient only, no use, stacks to 5 | Freighter galley (1–2), balseros' camps (trade) |
 | Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Flotsam line (30%, 1–2, respawns after a squall), fishermen's houses (1–2). "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
@@ -136,7 +148,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 
 | Item | Effect | Lore |
 | --- | --- | --- |
-| Flare (×2) | Signal-boat route at night, 100% boats notice, 100% patrols notice | Pick who sees it |
+| Flare (×2) | Signal-boat route at night, 100% boats notice, 100% patrols notice. Built by `bengala` as a thrown decoy ("Tirar", one use): it lands 7 tiles the way you face and burns 40 s; a patrol boat in sight within 18 tiles goes to look at it and spots nobody while it burns. Today from a buried cache | Pick who sees it |
 | Radio (dead) | Nothing until a battery; then the radio fragments | |
 | Car battery | Powers the radio or charges Yunior's phone | Heavy (10) |
 | Solar charger | Charges the phone over a full day | Captain's chest |

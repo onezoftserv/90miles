@@ -5,12 +5,14 @@ extends Interactable
 ## workbench. Its Crafter makes it, as its child, so it is not one of the body's own interactables
 ## (which the picker skips) and it follows the body itself. Offered only to its own player, only
 ## while a ground recipe can be made here (`Crafter.ground_recipe`), and below everything else in
-## reach (priority -1): a pick-up, a bench or a fire under the player is pressed first. While
+## reach (PRIORITY, under a cross's -1: la-cruz): a pick-up, a bench or a fire under the player is
+## pressed first, and a cross within reach is still looked at. While
 ## interact is held it stays where the press began, so walking off drops the hold like any other.
 ## It only reports the hold; the Crafter, on the host, makes the structure.
 
 const NODE_NAME: StringName = &"GroundCraft"
 const PROMPT_ID: StringName = &"ground_craft"
+const PRIORITY: int = -2
 
 var crafter: Crafter = null
 ## Where the point is, in the body's parent's coordinates (the session's): the body's position when
@@ -21,7 +23,7 @@ var spot: Vector2 = Vector2.ZERO
 func _init() -> void:
 	name = NODE_NAME
 	prompt_id = PROMPT_ID
-	priority = -1
+	priority = PRIORITY
 
 
 func _ready() -> void:
@@ -35,7 +37,12 @@ func _physics_process(_delta: float) -> void:
 
 
 func usable_by(by: Node) -> bool:
-	return crafter != null and by == crafter.body and crafter.ground_recipe(spot) != null
+	if crafter == null or by != crafter.body:
+		return false
+	# enredado: the net in hand has the button first (a cast, a throw, untangling it).
+	if crafter.hand_work != null and crafter.hand_work.usable_by(by):
+		return false
+	return crafter.ground_recipe(spot) != null
 
 
 ## The recipe's time for this player: friction, or the carried fast tool's.

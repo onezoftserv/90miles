@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
+
+[sub_resource type="Resource" id="Resource_stir"]
+script = ExtResource("4_stir")
+radius_tiles = 4.0
+walk_gain_s = 0.5
+run_gain_s = 1.5
+noise_gain = 1.0
+calm_per_s = 0.15
+swarm_s = 6.0
+swarm_noise_tiles = 12.0
+
+[sub_resource type="Resource" id="Resource_bait"]
+script = ExtResource("3_counter")
+trigger = 3
+item_ids = Array[StringName]([&"carnada_dormida"])
+response = 3
+duration_s = 120.0
+radius_tiles = 1.5
+
+[sub_resource type="Resource" id="Resource_food"]
+script = ExtResource("3_counter")
+trigger = 3
+item_tags = Array[int]([0])
+response = 3
+duration_s = 30.0
+radius_tiles = 1.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"fisherman_dog"
+name_es = "Perro del pescador"
+name_en = "Fisherman's dog"
+description_es = "Un perro prieto amarrao a una estaca, cuidando lo que dejó un pescador que no 'tá. No muerde, pero ladra, y el ladrido se oye desde la lancha. Primero para las orejas, después gruñe, y al final no hay quien lo calle."
+description_en = "A dark dog tied to a stake, guarding what a fisherman who is not here left behind. It does not bite, but it barks, and the bark carries to the patrol boat. First its ears go up, then it growls, and in the end nobody can shut it up."
+hint_es = "Pásale agachao y lejos. Un bocao de comida lo duerme un rato, y la carnada dormilona, más; cada vez menos."
+hint_en = "Pass it crouching and wide. A bite of food puts it to sleep for a while, and sleepy bait for longer; less each time."
+category = 1
+domains = Array[int]([0])
+disposition = 2
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait"), SubResource("Resource_food")])
+stir = SubResource("Resource_stir")
+sleep_repeat_factor = 0.6
+sleep_min_s = 8.0
+drawn_shape = &"tied_dog"
+spawn_rules = Array[ExtResource("2_rule")]([])

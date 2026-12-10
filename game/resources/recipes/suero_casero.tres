@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Oficio de médico: agua de coco, una uva caleta y salitre. Quita la sed, refresca y levanta a un caído."
+description_en = "A doctor's craft: coconut water, a sea grape and sea salt. Kills thirst, cools you down and stands a downed teammate up."
+inputs = Dictionary[StringName, int]({
+&"coco": 1,
+&"sea_grapes": 1
+})
+time_s = 12.0
+output_item_id = &"suero_casero"
+backgrounds = Array[StringName]([&"medico"])
+id = &"suero_casero"
+name_es = "Suero casero"
+name_en = "Suero casero"

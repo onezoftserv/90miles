@@ -19,6 +19,7 @@ placement_terrain = Array[int]([3, 4, 6, 7, 8])
 ground_craft = true
 ground_energy = 10.0
 burn_s = 150.0
+animo_aura_id = &"fire"
 output_kind = 1
 id = &"small_fire"
 name_es = "Fogatica"

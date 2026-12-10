@@ -1,0 +1,58 @@
+class_name LightTuning
+extends Resource
+## The numbers of carried, set-down and raft lights and of the night's darkness (la-chismosa):
+## game/resources/light_tuning.tres. Every peer loads the same file; only the host burns fuel.
+
+const PATH: String = "res://resources/light_tuning.tres"
+
+@export_group("Lights")
+## The items that are lights, one row each.
+@export var kinds: Array[LightKind] = []
+## The day phases in which a light is lit (and burns fuel).
+@export var lit_phases: Array[DataEnums.DayPhase] = [DataEnums.DayPhase.NIGHT]
+## The raft fitting (a VESSEL_UPGRADE recipe id) that is a lamp on a beached raft.
+@export var raft_fitting_id: StringName = &"raft_farol"
+## The light a beached raft with that fitting gives (it burns no fuel).
+@export var raft_kind: LightKind = null
+
+@export_group("Darkness (drawing only)")
+## The day phases in which a player's screen is dark away from light.
+@export var dark_phases: Array[DataEnums.DayPhase] = [DataEnums.DayPhase.NIGHT]
+## Tiles round the local player that stay clear with no light at all (eyes used to the dark).
+@export var night_sight_tiles: float = 2.5
+## How dark the rest is, 0 (not at all) to 1 (black).
+@export_range(0.0, 1.0) var darkness: float = 0.8
+## Tiles over which the dark comes on at the edge of a light, in hard steps.
+@export var edge_tiles: float = 1.5
+## How many hard steps that edge has.
+@export var edge_steps: int = 3
+## Seconds the dark takes to come on or lift when the phase changes.
+@export var fade_s: float = 6.0
+## A lit fire clears this many tiles; 0 uses the fire's company radius.
+@export var fire_light_tiles: float = 0.0
+
+static var _standard: LightTuning = null
+
+
+## The game's file, loaded once.
+static func standard() -> LightTuning:
+	if _standard == null:
+		_standard = load(PATH) as LightTuning
+		if _standard == null:
+			_standard = LightTuning.new()
+	return _standard
+
+
+## The row for the item `id`, or null when that item is no light.
+func kind_of(id: StringName) -> LightKind:
+	if id.is_empty():
+		return null
+	for kind: LightKind in kinds:
+		if kind != null and kind.item_id == id:
+			return kind
+	return null
+
+
+## Whether lights are lit in `phase`.
+func is_lit_phase(phase: DataEnums.DayPhase) -> bool:
+	return lit_phases.has(phase)

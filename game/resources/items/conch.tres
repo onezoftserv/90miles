@@ -28,6 +28,7 @@ stack_size = 2
 durability = 1
 remainder_item_id = &"conch_horn"
 uses = Array[ExtResource("5_vigf2")]([SubResource("Resource_a6l3u")])
+spoil_s = 900.0
 id = &"conch"
 name_es = "Cobo"
 name_en = "Conch"

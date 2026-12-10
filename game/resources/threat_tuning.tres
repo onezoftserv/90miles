@@ -22,6 +22,7 @@ wave_max = 24
 bites_per_raider = 2
 thief_bites = 3
 raft_safe_tiles = 1.25
+lights_hold_raiders = true
 nest_terrain = Array[int]([7, 4, 3])
 nest_min_landing_tiles = 8
 nest_landing_tiles = 14

@@ -117,16 +117,21 @@ func test_the_words_step_orange_under_50_and_red_under_30() -> void:
 func test_a_pip_per_fitting() -> void:
 	var raft := _raft(100.0, 100.0)
 	var chip := hud.raft_chip
-	assert_eq(RaftReadout.known_fittings(), FITTINGS, "clavazón, defensas, toldo: every fitting recipe, by id")
-	assert_eq(chip.pips(), [false, false, false] as Array[bool])
+	# Re-pinned 2026-12-10 (vela-de-lona, lo-pesao): the chip shows a pip for every fitting recipe, and
+	# there are more than three now (the tarp sail, the float drum, and other changes' own), so the
+	# pips are checked by fitting id, never by a fixed count.
+	for id: StringName in FITTINGS:
+		assert_has(RaftReadout.known_fittings(), id, "clavazón, defensas, toldo are fitting recipes")
+	assert_eq(chip.pips().size(), RaftReadout.known_fittings().size(), "a pip per fitting recipe, by id")
+	assert_eq(chip.pips(), _pips([]))
 	raft.fittings = [&"raft_toldo"] as Array[StringName]
 	hud.refresh()
-	assert_eq(chip.pips(), [false, false, true] as Array[bool], "the toldo's pip is the third")
+	assert_eq(chip.pips(), _pips([&"raft_toldo"]), "the toldo's pip alone")
 	raft.fittings = [&"raft_toldo", &"raft_clavazon", &"raft_defensas"] as Array[StringName]
 	raft.max_integrity = 120.0
 	raft.integrity = 120.0
 	hud.refresh()
-	assert_eq(chip.pips(), [true, true, true] as Array[bool])
+	assert_eq(chip.pips(), _pips(FITTINGS))
 	await wait_process_frames(2)
 	assert_eq(chip.words(), "Balsa 120/120")
 	var words := chip.get_node(^"VBoxContainer/HBoxContainer/Words") as Label if chip.has_node(^"VBoxContainer/HBoxContainer/Words") else null
@@ -165,7 +170,7 @@ func test_at_sea_the_chip_shows_the_crossings_vessel() -> void:
 	var chip := hud.raft_chip
 	assert_eq(chip.words(), "Balsa 44/120", "the vessel at sea, not the one on the beach")
 	assert_eq(chip.words_color(), HudStyle.ORANGE)
-	assert_eq(chip.pips(), [false, true, false] as Array[bool])
+	assert_eq(chip.pips(), _pips([&"raft_defensas"]))
 	assert_same(chip.sea_source, sea)
 	# Swimmers have no vessel: no chip, though a raft lies on the beach.
 	sea.readout = null
@@ -231,3 +236,11 @@ func test_a_solo_run_builds_launches_and_reads_the_chip_at_sea() -> void:
 	assert_eq(sea_hud.track_rect().position.x, CrossingHud.TRACK_RIGHT_PX, "and the track takes the whole strip")
 	assert_true(run_hud.journey_row.at_sea())
 	assert_eq(run_hud.journey_row.mile(), Journey.mile_between(1, sea_hud.progress()))
+
+
+# The pips a raft with `fitted` shows: one per fitting recipe in the catalog's order.
+func _pips(fitted: Array) -> Array[bool]:
+	var shown: Array[bool] = []
+	for id: StringName in RaftReadout.known_fittings():
+		shown.append(fitted.has(id))
+	return shown

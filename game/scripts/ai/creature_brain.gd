@@ -88,6 +88,16 @@ func interact_priority() -> int:
 	return 1
 
 
+## perro-flaco: `by` gave it food its ITEM_FED `counter` takes; true if it took it (Feeding).
+func fed(_creature: Creature, _by: PlayerBody, _counter: CreatureCounterData) -> bool:
+	return false
+
+
+## noisy-nests: whether noise near it stirs it now (a nest in the middle of its raid is past that).
+func can_stir(_creature: Creature) -> bool:
+	return true
+
+
 ## Whether the creature may stand at `position`.
 func can_stand(_creature: Creature, _world: CreatureWorld, _position: Vector2) -> bool:
 	return true

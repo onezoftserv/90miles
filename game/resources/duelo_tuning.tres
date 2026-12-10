@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="DueloTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/animo/duelo_tuning.gd" id="1_duelo"]
+
+[resource]
+script = ExtResource("1_duelo")
+ceiling_drop = 15.0
+max_drop = 45.0
+luto_es = "De luto"
+luto_en = "In mourning"
+rite_hold_s = 3.0
+cross_item_id = &"driftwood"
+cross_item_count = 2
+attend_radius_tiles = 5.0
+rite_morale = 10.0
+shore_from_index = 2
+rite_aura_id = &"cruz"
+cruz_aura_id = &"cruz"
+cruz_look = &"sticks"
+lines_id = &"duelo_lines"

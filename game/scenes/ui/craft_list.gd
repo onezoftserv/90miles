@@ -3,8 +3,8 @@ extends Control
 ## The workbench crafting list (inventory-hud "Workbench crafting list", "Crafting list contents",
 ## "Choosing a recipe"; design D2, D7): opened by the local player's interact press on a bench, at
 ## the left edge above the strip's lines (4,162 to 244,302) on a HUD panel. It never pauses. It
-## lists, sorted by Spanish name, every known workbench recipe that makes an item and every known
-## build-site recipe whose output is a structure, read from the recipe files and the player's
+## lists, sorted by the recipes' list order and then Spanish name, every known workbench recipe
+## that makes an item and every known build-site recipe whose output is a structure, read from the recipe files and the player's
 ## crafter, so a new recipe file shows with no script change; the highlighted one lists each input
 ## and tag as carried/needed, each required tool as "Con qué <tool phrase>" and the speed-up tool as
 ## "Más rápido: <tool phrase>". What is carried short is dimmed, the speed-up tool never; a
@@ -74,6 +74,8 @@ var _first_row: int = 0
 var _details: Array[Label] = []
 # The body whose interact press this list holds, until interact is let go.
 var _held_body: PlayerBody = null
+# recetas-de-oficio: the oficio of the bound player this list listens to, or null.
+var _oficio: Oficio = null
 
 @onready var panel: PanelContainer = $Panel
 
@@ -109,6 +111,26 @@ func bind(player: PlayerBody, run_session: CoopSession = null) -> void:
 	_let_go()
 	body = player
 	session = run_session
+	_follow_oficio(Oficio.of(player))
+
+
+# recetas-de-oficio: the notice row says what the bound player learns ("Aprendiste: Calafateo"). The
+# list is the HUD's one view of recipes, so the line lives here; an open list is not rebuilt (it
+# shows what was known when it opened).
+func _follow_oficio(next: Oficio) -> void:
+	if is_instance_valid(_oficio) and _oficio.learned.is_connected(_on_recipe_learned):
+		_oficio.learned.disconnect(_on_recipe_learned)
+	_oficio = next
+	if is_instance_valid(_oficio):
+		_oficio.learned.connect(_on_recipe_learned)
+
+
+func _on_recipe_learned(recipe_id: StringName) -> void:
+	if notice == null or not is_instance_valid(notice) or not is_instance_valid(body):
+		return
+	var recipe := body.crafter.recipe_for(recipe_id, false)
+	if recipe != null:
+		notice.show_line(text.line(&"recipe_learned", _locale()) % recipe.get_display_name(_locale()))
 
 
 func set_screen_shown(value: bool) -> void:
@@ -327,8 +349,16 @@ func _offered() -> Array[RecipeData]:
 	for recipe: RecipeData in body.crafter.known_recipes():
 		if offers(recipe):
 			found.append(recipe)
-	found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return a.name_es < b.name_es)
+	found.sort_custom(_listed_before)
 	return found
+
+
+# The bench's order: the recipe's `list_order` (the fire and the rain catcher first, so the list
+# opens on the fire), then the Spanish name.
+static func _listed_before(a: RecipeData, b: RecipeData) -> bool:
+	if a.list_order != b.list_order:
+		return a.list_order < b.list_order
+	return a.name_es < b.name_es
 
 
 func _offered_on_raft() -> Array[RecipeData]:

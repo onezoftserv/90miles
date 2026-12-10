@@ -221,6 +221,53 @@
         {"wave": "brown", "seed": 153, "lowpass": 500, "start": 0.14, "length": 0.36, "volume": 0.5,
          "env": {"attack": 0.05, "decay": 0.1, "sustain": 0.3, "release": 0.18}}
       ]
+    },
+    {
+      "id": "music_danger",
+      "folder": "loops",
+      "length_s": 4.0,
+      "loop": true,
+      "crossfade_s": 0.004,
+      "crossfade": "linear",
+      "about": "danger-music, the danger stem: two bars at 120 of our own tense pattern in A minor, a low anticipated bass, a broken chord on a thin square, two sticks and a shaker. No song is quoted.",
+      "parts": [
+        {"wave": "triangle", "freq": 110.0, "length": 0.34, "volume": 0.9, "env": {"attack": 0.004, "decay": 0.08, "sustain": 0.55, "release": 0.1}},
+        {"wave": "triangle", "freq": 130.81, "start": 0.75, "length": 0.34, "volume": 0.9, "env": {"attack": 0.004, "decay": 0.08, "sustain": 0.55, "release": 0.1}},
+        {"wave": "triangle", "freq": 164.81, "start": 1.5, "length": 0.34, "volume": 0.9, "env": {"attack": 0.004, "decay": 0.08, "sustain": 0.55, "release": 0.1}},
+        {"wave": "triangle", "freq": 146.83, "start": 2.75, "length": 0.34, "volume": 0.9, "env": {"attack": 0.004, "decay": 0.08, "sustain": 0.55, "release": 0.1}},
+        {"wave": "triangle", "freq": 164.81, "start": 3.5, "length": 0.34, "volume": 0.9, "env": {"attack": 0.004, "decay": 0.08, "sustain": 0.55, "release": 0.1}},
+        {"wave": "square", "freq": 440.0, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 523.25, "start": 0.5, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 659.25, "start": 0.75, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 523.25, "start": 1.25, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 440.0, "start": 1.5, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 415.3, "start": 2.0, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 493.88, "start": 2.5, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 659.25, "start": 2.75, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 493.88, "start": 3.25, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "square", "freq": 415.3, "start": 3.5, "length": 0.17, "volume": 0.32, "env": {"attack": 0.002, "decay": 0.05, "sustain": 0.35, "release": 0.07}, "duty": 0.25, "lowpass": 2600},
+        {"wave": "sine", "freq": 1900, "length": 0.06, "volume": 0.5, "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.25, "release": 0.03}},
+        {"wave": "sine", "freq": 1900, "start": 0.75, "length": 0.06, "volume": 0.5, "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.25, "release": 0.03}},
+        {"wave": "sine", "freq": 1900, "start": 1.5, "length": 0.06, "volume": 0.5, "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.25, "release": 0.03}},
+        {"wave": "sine", "freq": 1900, "start": 2.5, "length": 0.06, "volume": 0.5, "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.25, "release": 0.03}},
+        {"wave": "sine", "freq": 1900, "start": 3.0, "length": 0.06, "volume": 0.5, "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.25, "release": 0.03}},
+        {"wave": "noise", "freq": 16000, "seed": 171, "highpass": 5000, "start": 0.005, "length": 0.07, "volume": 0.16, "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.3, "release": 0.04}, "repeat": {"count": 16, "every_s": 0.25, "decay": 1.0}}
+      ]
+    },
+    {
+      "id": "music_patrol",
+      "folder": "loops",
+      "length_s": 4.0,
+      "loop": true,
+      "crossfade_s": 0.004,
+      "crossfade": "linear",
+      "about": "danger-music, the patrol layer: a low held fifth that breathes twice a loop over a slow double drum beat, louder the nearer the patrol boat.",
+      "parts": [
+        {"wave": "saw", "freq": 55, "lowpass": 420, "volume": 0.5, "tremolo": {"rate": 0.5, "depth": 0.6}},
+        {"wave": "triangle", "freq": 82.5, "volume": 0.3, "tremolo": {"rate": 0.5, "depth": 0.6}},
+        {"wave": "sine", "freq": 95, "to": 55, "start": 0.01, "length": 0.34, "volume": 0.9, "env": {"attack": 0.004, "decay": 0.12, "sustain": 0.2, "release": 0.16}, "repeat": {"count": 2, "every_s": 2.0, "decay": 1.0}},
+        {"wave": "sine", "freq": 80, "to": 50, "start": 0.36, "length": 0.34, "volume": 0.6, "env": {"attack": 0.004, "decay": 0.12, "sustain": 0.2, "release": 0.16}, "repeat": {"count": 2, "every_s": 2.0, "decay": 1.0}}
+      ]
     }
   ]
 }

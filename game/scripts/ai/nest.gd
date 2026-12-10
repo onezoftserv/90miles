@@ -29,6 +29,11 @@ func can_interact(_creature: Creature) -> bool:
 	return state == State.QUIET
 
 
+## noisy-nests: only a quiet nest is stirred by steps; the raid and a kicked-in nest are past it.
+func can_stir(_creature: Creature) -> bool:
+	return state == State.QUIET
+
+
 ## Host: the raid's warning began.
 func stir() -> void:
 	enter(State.STIRRING)

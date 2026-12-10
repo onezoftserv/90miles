@@ -188,6 +188,14 @@ text_es = "Toma: una langosta que no pasó por ningún papel, y soga de la buena
 text_en = "Here: a lobster that never went through any paperwork, and good rope, the kind I used to sell."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_ramon_la_nasa_done_teach"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_done_teach"
+speaker_id = &"ramon"
+text_es = "Y apréndete esto, que no pesa: lo que saques del mar lo abres, le das sal y pa'l sol. Así aguanta el viaje sin candela."
+text_en = "And learn this, it weighs nothing: whatever you take from the sea, you split it, salt it and out in the sun. That way it lasts the trip with no fire."
+emotion = 1
+
 [sub_resource type="Resource" id="Line_ramon_la_nasa_done_3"]
 script = ExtResource("3_line")
 id = &"ramon_la_nasa_done_3"
@@ -199,7 +207,7 @@ emotion = 7
 [sub_resource type="Resource" id="State_ramon_la_nasa_done"]
 script = ExtResource("2_state")
 state = &"ramon_la_nasa_done"
-lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_done_1"), SubResource("Line_ramon_la_nasa_done_2"), SubResource("Line_ramon_la_nasa_done_3")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_done_1"), SubResource("Line_ramon_la_nasa_done_2"), SubResource("Line_ramon_la_nasa_done_teach"), SubResource("Line_ramon_la_nasa_done_3")])
 
 [sub_resource type="Resource" id="Line_ramon_la_nasa_after_1"]
 script = ExtResource("3_line")
@@ -247,8 +255,80 @@ script = ExtResource("2_state")
 state = &"ramon_la_nasa_prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_prompt_give")])
 
+[sub_resource type="Resource" id="Line_ramon_trade_ok_1"]
+script = ExtResource("3_line")
+id = &"ramon_trade_ok_1"
+speaker_id = &"ramon"
+text_es = "Trato hecho. Soga buena, de la del noventa y cuatro."
+text_en = "Done deal. Good rope, the ninety-four kind."
+
+[sub_resource type="Resource" id="Line_ramon_trade_ok_2"]
+script = ExtResource("3_line")
+id = &"ramon_trade_ok_2"
+speaker_id = &"ramon"
+text_es = "Llévatela. Y amárrala con calma."
+text_en = "Take it. And tie it without hurry."
+
+[sub_resource type="Resource" id="State_trade_ok"]
+script = ExtResource("2_state")
+state = &"trade_ok"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_trade_ok_1"), SubResource("Line_ramon_trade_ok_2")])
+
+[sub_resource type="Resource" id="Line_ramon_trade_gift_1"]
+script = ExtResource("3_line")
+id = &"ramon_trade_gift_1"
+speaker_id = &"ramon"
+text_es = "Eso no hacía falta, mijo. Pero se agradece."
+text_en = "No need for that, mijo. But it's appreciated."
+
+[sub_resource type="Resource" id="State_trade_gift"]
+script = ExtResource("2_state")
+state = &"trade_gift"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_trade_gift_1")])
+
+[sub_resource type="Resource" id="Line_ramon_trade_short_1"]
+script = ExtResource("3_line")
+id = &"ramon_trade_short_1"
+speaker_id = &"ramon"
+text_es = "Con eso no alcanza. Yo cobro por metro."
+text_en = "That won't cover it. I charge by the metre."
+
+[sub_resource type="Resource" id="State_trade_short"]
+script = ExtResource("2_state")
+state = &"trade_short"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_trade_short_1")])
+
+[sub_resource type="Resource" id="Line_ramon_trade_no_value_1"]
+script = ExtResource("3_line")
+id = &"ramon_trade_no_value_1"
+speaker_id = &"ramon"
+text_es = "Eso no me sirve ni pa' la nasa."
+text_en = "That's no use to me, not even for the trap."
+
+[sub_resource type="Resource" id="State_trade_no_value"]
+script = ExtResource("2_state")
+state = &"trade_no_value"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_trade_no_value_1")])
+
+[sub_resource type="Resource" id="Line_ramon_trade_sold_out_1"]
+script = ExtResource("3_line")
+id = &"ramon_trade_sold_out_1"
+speaker_id = &"ramon"
+text_es = "De eso no me queda, compadre."
+text_en = "I've none of that left, compadre."
+
+[sub_resource type="Resource" id="State_trade_sold_out"]
+script = ExtResource("2_state")
+state = &"trade_sold_out"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_trade_sold_out_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
 id = &"ramon_talk"

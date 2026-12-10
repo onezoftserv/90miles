@@ -47,6 +47,7 @@ stack_size = 6
 weight = 0.1
 uses = Array[ExtResource("7_ve620")]([SubResource("Resource_mhhx1")])
 pickup_effects = Array[ExtResource("1_m5oei")]([SubResource("Resource_dpm0o")])
+spoil_s = 720.0
 id = &"oysters"
 name_es = "Ostiones"
 name_en = "Oysters"

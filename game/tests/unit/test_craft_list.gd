@@ -2,7 +2,7 @@ extends GutTest
 ## inventory-hud "Workbench crafting list", "Crafting list contents", "Choosing a recipe" and
 ## "Screens take input first" with exactly 1 player, offline, on the sandbar: E at the hut's bench
 ## opens the list at the left edge without pausing; it lists the known workbench recipes and the
-## build-site structures by Spanish name with what each needs, dimmed where short; arrows, the
+## build-site structures by list order and Spanish name with what each needs, dimmed where short; arrows, the
 ## D-pad, the wheel and the pointer move the highlight and E, A or a click choose; a refused choice
 ## keeps it open with its reason; walking away, going down, a screen, a sent choice or Esc close
 ## it, Esc before it can pause; and while it is open interact reaches the list alone. The body,
@@ -232,17 +232,19 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	body.inventory.add(&"driftwood", 3)
 	_open()
 	var list := hud.craft_list
-	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
-	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
-	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Rajar madera dura", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos"]), "sorted by Spanish name")
+	# rope-refining (2026-12-10): the bench also offers this wave's item recipes (Carnada dormilona,
+	# Chismosa, Mechón, Rajar madera dura, Torcer soga, Trenzar trapos). They sort after the two
+	# structures a new player needs first, which the recipes' `list_order` keeps on top with the fire
+	# highlighted (inventory-hud "Crafting list contents").
+	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chismosa", "Mechón", "Rajar madera dura", "Torcer soga", "Trenzar trapos"]), "the two structures first, then by Spanish name")
 	assert_eq(list.highlighted, 0)
 	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido: prender candela"]))
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
 	assert_true(list.detail_dimmed(1), "no tinder")
 	assert_false(list.detail_dimmed(2), "the speed-up tool is never dimmed")
 	assert_false(list.row_dimmed(0), "a build-site row is never dimmed")
-	assert_false(list.row_dimmed(2))
-	assert_true(list.row_dimmed(3), "a refining recipe with no grass carried is dimmed")
+	assert_false(list.row_dimmed(1))
+	assert_true(list.row_dimmed(6), "a refining recipe with no grass carried is dimmed")
 	_assert_inside("for the sandbar")
 
 
@@ -251,27 +253,28 @@ func test_a_long_list_scrolls_inside_its_panel_and_keeps_the_highlight_shown() -
 	_register_many(10)
 	_open()
 	var list := hud.craft_list
-	var names: PackedStringArray = ["Fogata"]
+	# rope-refining (2026-12-10): the bench also offers this wave's item recipes (Carnada dormilona,
+	# Chismosa, Mechón, Rajar madera dura, Torcer soga, Trenzar trapos). They sort after the two
+	# structures a new player needs first, which the recipes' `list_order` keeps on top with the fire
+	# highlighted (inventory-hud "Crafting list contents").
+	var names: PackedStringArray = ["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chismosa", "Mechón"]
 	for i: int in 10:
 		names.append("Prueba %02d" % i)
-	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
-	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
-	names.append_array(PackedStringArray(["Rajar madera dura", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos"]))
-	assert_eq(list.recipe_count(), 15, "all fifteen are offered")
+	names.append_array(PackedStringArray(["Rajar madera dura", "Torcer soga", "Trenzar trapos"]))
+	assert_eq(list.recipe_count(), 18, "all eighteen are offered")
 	# Down through every row and round again to the first.
-	for at: int in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0]:
+	for at: int in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 0]:
 		assert_eq(list.highlighted, at)
 		_assert_shown(at, names[at])
 		_assert_inside("with row %d highlighted" % at)
-		if at == 14:
-			assert_true(list.row_texts().size() < 15, "not every row fits beside the detail lines")
+		if at == 17:
+			assert_true(list.row_texts().size() < 18, "not every row fits beside the detail lines")
 			assert_eq(list.row_texts()[list.row_texts().size() - 1], "Trenzar trapos", "scrolled to the last")
-			_point(_row_center(13))
-			assert_eq(list.highlighted, 13, "the pointer picks the row under it in a scrolled list")
-			_click(_row_center(11))
-			assert_eq(list.highlighted, 11, "a click picks the row under it")
+			_point(_row_center(16))
+			assert_eq(list.highlighted, 16, "the pointer picks the row under it in a scrolled list")
+			_click(_row_center(15))
+			assert_eq(list.highlighted, 15, "a click picks the row under it")
 			assert_eq(hud.notice.shown_text(), "Te faltan materiales.", "and chooses that recipe")
-			_tap(KEY_DOWN)
 			_tap(KEY_DOWN)
 			_tap(KEY_DOWN)
 		_tap(KEY_DOWN)
@@ -324,12 +327,18 @@ func test_a_new_workbench_recipe_shows_dimmed_cut_and_refused() -> void:
 	_open()
 	var list := hud.craft_list
 	var rows := list.row_texts()
-	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
-	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
-	assert_eq(rows.size(), 6, "the registered recipe joins the list with no script change")
-	assert_eq(rows[0], "Anzuelo de alambre de la Esq…", "a row over 29 glyphs ends in …")
-	assert_eq(rows[0].length(), 29)
-	assert_true(list.row_dimmed(0), "a workbench recipe missing an input is dimmed")
+	# rope-refining (2026-12-10): the bench also offers this wave's item recipes (Carnada dormilona,
+	# Chismosa, Mechón, Rajar madera dura, Torcer soga, Trenzar trapos). They sort after the two
+	# structures a new player needs first, which the recipes' `list_order` keeps on top with the fire
+	# highlighted (inventory-hud "Crafting list contents").
+	# The registered recipe sets no order, so it is the first of the item recipes: row 2.
+	assert_eq(rows.size(), 9, "the registered recipe joins the list with no script change")
+	assert_eq(rows[2], "Anzuelo de alambre de la Esq…", "a row over 29 glyphs ends in …")
+	assert_eq(rows[2].length(), 29)
+	assert_true(list.row_dimmed(2), "a workbench recipe missing an input is dimmed")
+	_tap(KEY_DOWN)
+	_tap(KEY_DOWN)
+	assert_eq(list.highlighted, 2)
 	assert_eq(list.detail_texts(), PackedStringArray(["1/1 Madera de la costa", "0/1 Lona"]))
 	_tap(KEY_E)
 	assert_eq(hud.notice.shown_text(), "Te faltan materiales.")
@@ -391,9 +400,6 @@ func test_e_chooses() -> void:
 func test_a_on_a_gamepad_chooses() -> void:
 	_run()
 	_open()
-	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
-	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
-	_tap(KEY_DOWN)
 	_tap(KEY_DOWN)
 	_tap_joy(JOY_BUTTON_A)
 	assert_signal_emitted_with_parameters(hud.craft_list, SENT, [&"rain_catcher", session.get_path_to(bench)])
@@ -403,9 +409,7 @@ func test_a_on_a_gamepad_chooses() -> void:
 func test_a_click_chooses() -> void:
 	_run()
 	_open()
-	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
-	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
-	_click(_row_center(2))
+	_click(_row_center(1))
 	assert_signal_emitted_with_parameters(hud.craft_list, SENT, [&"rain_catcher", session.get_path_to(bench)])
 	assert_false(hud.craft_list.is_open())
 

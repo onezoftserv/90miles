@@ -74,9 +74,17 @@ var interaction_hold: InteractionHold = InteractionHold.new()
 ## one selected on this player's strip; -1 for none (a body with no HUD). The host's copy comes from
 ## `CoopSession.request_hold`; it decides the verb, the hold and the wear of an interaction.
 var held_slot: int = -1
+## lo-pesao (player-movement "Heavy loads"): both hands are on a heavy find. The island's HeavyLoads
+## keeper sets both on every peer from who carries what: with heavy hands a player never runs and
+## uses no item, and moves at `heavy_factor` of their own speed (a lone carrier's slow share).
+var heavy_hands: bool = false
+var heavy_factor: float = 1.0
 ## False once coop-networking drives the body: PlayerNet then steps it per intent (host),
 ## predicts it (owning client) or draws it from host states (other clients).
 var auto_advance: bool = true
+## rest-and-sleep: 0 on their feet, 1 in a siesta, 2 asleep at night (RestKeeper's states). The
+## island's RestKeeper writes it on every peer; a resting body lies still like a tied-down rider.
+var rest_state: int = 0
 var _interact_was_held: bool = false
 
 @onready var meters: SurvivalMeters = $SurvivalMeters
@@ -112,6 +120,9 @@ func _physics_process(delta: float) -> void:
 # Meters are host state: only the host ticks them, and clients show what it replicates. The
 # energy a client's movement spends in advance() is local prediction that PlayerNet reconciles.
 func _tick_meters(delta: float) -> void:
+	# salpreso: carried food spoils on the host wherever the body is, at sea too.
+	if is_inside_tree() and multiplayer.is_server():
+		inventory.spoil(delta)
 	if left_island or not is_inside_tree() or not multiplayer.is_server():
 		return
 	# Solo: nobody else alive in the run (a one-player run or the last one alive), so health 0
@@ -138,8 +149,10 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		if with_interaction:
 			_update_interaction(delta)
 		var cell := cell()
-		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned else intent
-		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor(), terrain.is_shaded(cell))
+		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 else intent
+		if heavy_hands:
+			step_intent = MoveIntent.create(step_intent.direction, false, step_intent.crouch, step_intent.interact_held)
+		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0), terrain.is_shaded(cell))
 		var swimming: bool = result.movement == MovementStep.Move.SWIM or result.movement == MovementStep.Move.DIVE
 		meters.spend_energy(result.energy_spent * (swim_energy_factor if swimming else 1.0))
 	movement_state = result.movement
@@ -247,9 +260,8 @@ func _meter_context() -> MeterContext:
 	context.shaded = terrain.is_shaded(here)
 	context.in_water = TerrainQuery.is_water(terrain.terrain_at(here))
 	context.swimming = movement_state == MovementStep.Move.SWIM or movement_state == MovementStep.Move.DIVE
-	var radius_px: float = meters.tuning.company_radius_tiles * TILE_SIZE
-	context.teammate_nearby = _has_living_teammate(radius_px)
-	context.near_fire = _near_lit_fire(radius_px)
+	# animo-auras: company, a lit fire and every place that lifts or sinks Ánimo are aura data.
+	AnimoAuras.fill(context, self)
 	context.crafting = crafter.is_crafting()
 	context.at_sea = _departed()
 	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s

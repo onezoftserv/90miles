@@ -156,6 +156,12 @@ func end_job() -> void:
 			var player: Variant = given["body"]
 			var id: StringName = given["id"]
 			var count: int = given["count"]
+			# lo-pesao: a heavy find never goes in an inventory; it lies by the raft again.
+			var heavy := HeavyLoads.of(session)
+			if heavy != null and HeavyLoads.is_heavy(id):
+				for i: int in count:
+					heavy.lay(id, heavy.to_local(work_point.global_position))
+				continue
 			if is_instance_valid(player) and player is PlayerBody:
 				count -= (player as PlayerBody).inventory.add(id, count)
 			if count > 0 and session != null:

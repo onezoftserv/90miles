@@ -14,6 +14,8 @@ signal sfx_played(id: StringName)
 signal sfx_placed(id: StringName, db_offset: float, pan: float, pitch: float)
 ## A loop was asked for a new level (0 to 1).
 signal loop_level_set(id: StringName, level: float)
+## danger-music: a music stem was asked for a new level (0 to 1), whether or not the bank has it.
+signal music_level_set(id: StringName, level: float)
 
 ## The sound bank; loaded from SoundBank.STANDARD_PATH at start unless set first (tests).
 var bank: SoundBank = null
@@ -30,6 +32,8 @@ var _loops: Dictionary[StringName, AudioStreamPlayer] = {}
 var _loop_level: Dictionary[StringName, float] = {}
 var _loop_target: Dictionary[StringName, float] = {}
 var _volume: float = 1.0
+# danger-music: the level each music stem was last asked for.
+var _music_target: Dictionary[StringName, float] = {}
 
 
 func _ready() -> void:
@@ -127,11 +131,39 @@ func step_loops(delta: float) -> void:
 			player.volume_db = sound.volume_db + linear_to_db(maxf(level, AudioBuses.SILENT))
 
 
+## danger-music: asks the music stem `id` for `level` (0 to 1), as set_loop_level does for a loop of
+## the bank. A stem the bank does not list (music not made yet) is silent and warns nobody: the
+## request is still reported (music_level_set), so the state behind the music can be read. A stem
+## never asked for is at 0, so asking it for 0 does nothing.
+func set_music_level(id: StringName, level: float) -> void:
+	if id == &"":
+		return
+	var target: float = clampf(level, 0.0, 1.0)
+	if _music_target.get(id, 0.0) == target:
+		return
+	_music_target[id] = target
+	music_level_set.emit(id, target)
+	if has_loop(id):
+		set_loop_level(id, target)
+
+
+## The level the music stem `id` was last asked for (0 when never asked).
+func music_target(id: StringName) -> float:
+	return _music_target.get(id, 0.0)
+
+
+## True when the bank lists `id` as a loop with a file.
+func has_loop(id: StringName) -> bool:
+	var sound: SoundData = bank.entry(id) if bank != null else null
+	return sound != null and sound.stream != null and sound.loop
+
+
 ## Stops every loop at once, with no fade (a run ending).
 func stop_loops() -> void:
 	for id: StringName in _loops.keys():
 		_drop_loop(id)
 	_loop_target.clear()
+	_music_target.clear()
 
 
 ## Sets the volume setting (0 to 1) on the Master bus; 0 mutes.

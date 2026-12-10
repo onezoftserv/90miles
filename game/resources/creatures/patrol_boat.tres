@@ -76,6 +76,9 @@ squad_spot_lines_es = PackedStringArray("¡Alto! Ciudadano, deténgase.")
 squad_spot_lines_en = PackedStringArray("Halt! Citizen, stop right there.")
 squad_leave_lines_es = PackedStringArray("Sector sin novedad. Regresamos a la embarcación.")
 squad_leave_lines_en = PackedStringArray("Sector all clear. Returning to the vessel.")
+light_sight_factor = 1.0
+soldier_light_sight_factor = 0.75
+decoy_sight_tiles = 18.0
 
 [resource]
 script = ExtResource("1_creature")

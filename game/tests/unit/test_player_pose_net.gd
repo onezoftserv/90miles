@@ -83,5 +83,13 @@ func test_both_peers_draw_dive_swim_crouch_and_downed_in_order() -> void:
 	host.body(me).set_downed(true)
 	var downed := func() -> bool: return _both_draw(bodies, [P.DOWNED] as Array[PlayerPose.Pose])
 	assert_true(await wait_until(downed, TIMEOUT_S), "downed, on both")
+	# Re-pinned 2026-12-10 (body-tells "The fall"): a body that goes down on its feet turns for the fall
+	# time before its lying frame shows.
+	var fallen := func() -> bool:
+		for body: PlayerBody in bodies:
+			if (body.get_node(^"Look") as PlayerLook).falling():
+				return false
+		return true
+	assert_true(await wait_until(fallen, TIMEOUT_S), "the fall ends on both")
 	for body: PlayerBody in bodies:
 		assert_eq(String((body.get_node(^"Look/Sprite") as AnimatedSprite2D).animation), "downed")

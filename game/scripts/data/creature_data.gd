@@ -41,6 +41,8 @@ enum Behavior {
 	PERCH_RIDE,
 	NIGHT_RAID,
 	NEST,
+	## perro-flaco: a stray that follows whoever feeds it (game/scripts/ai/stray_follow.gd).
+	STRAY_FOLLOW,
 }
 
 ## How it treats players.
@@ -269,6 +271,23 @@ enum BossKind {
 @export var windup_s: float = 0.0
 ## Ambient wildlife within this many tiles scatters away from it (drawing only); 0 means it scares nothing.
 @export var scare_radius_tiles: float = 0.0
+
+@export_group("Stir, sleep and shape")
+## noisy-nests: how noise and running near it stir it, in steps, until it swarms; null means nothing stirs it.
+@export var stir: StirData = null
+## sueno-acumulado: each sleep of one creature (its ITEM_FED -> SLEEP counter's `duration_s`) lasts this
+## share of the one before; 1 means every sleep is as long as the first.
+@export_range(0.0, 1.0) var sleep_repeat_factor: float = 1.0
+## The shortest a repeated sleep gets, in seconds.
+@export var sleep_min_s: float = 0.0
+## A creature with no sprite frames is drawn from simple shapes of this name on every peer
+## (CreatureMood: &"dog", &"tied_dog", &"hutia", &"gull_colony"); empty draws none.
+@export var drawn_shape: StringName = &""
+## tool-verbs: the kind of target its interaction is for the tool verb table (the hutía: &"catch"); empty takes no tool.
+@export var interact_tool_kind: StringName = &""
+## animo-auras: the Ánimo aura it carries (a row of res://resources/animo_auras.tres), which lifts
+## or sinks the morale of players near it; empty carries none.
+@export var animo_aura_id: StringName = &""
 
 @export_group("Boss")
 ## CREATURE is a bodied boss; WEATHER and CROSSING are proxies. The chain's boss is ChainData.boss_id.

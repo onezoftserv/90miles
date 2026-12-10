@@ -253,11 +253,18 @@ func _key(keycode: Key) -> InputEventKey:
 	return event
 
 
+# Re-pinned 2026-12-10 (body-tells "Death moment"): in co-op the view rests on the local player's own
+# body for the tuning's hold after they die, so a HUD test lets the hold pass before it reads the line.
+func _past_the_hold(hud: RunHud) -> void:
+	hud.body_tells.step(BodyTellTuning.standard().view_hold_s + 0.1)
+
+
 func test_the_hud_line_and_the_watched_meters() -> void:
 	var session := _session({2: Vector2(40.0, 0.0)})
 	var hud := _hud(session)
 	session.body(2).meters.thirst = 30.0
 	_kill(session, 1)
+	_past_the_hold(hud)
 	await wait_process_frames(2)
 	assert_true(hud.watching_panel.visible)
 	assert_eq(hud.watching_label.text, "Mirando a: Papo  [A] [D] Cambiar")
@@ -274,6 +281,7 @@ func test_a_disconnected_teammate_is_marked_on_the_line() -> void:
 	session.body(2).net.net_dropped = true
 	var hud := _hud(session)
 	_kill(session, 1)
+	_past_the_hold(hud)
 	hud.refresh()
 	assert_eq(hud.watching_label.text, "Mirando a: Papo (desconectado)  [A] [D] Cambiar")
 
@@ -282,6 +290,7 @@ func test_the_keys_step_the_view() -> void:
 	var session := _session({2: Vector2(40.0, 0.0), 3: Vector2(300.0, 0.0)})
 	var hud := _hud(session)
 	_kill(session, 1)
+	_past_the_hold(hud)
 	hud.refresh()
 	assert_eq(session.peer_of(hud.spectate.watched()), 2)
 	hud._input(_key(KEY_D))

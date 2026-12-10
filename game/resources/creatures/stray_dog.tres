@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
+
+[sub_resource type="Resource" id="Resource_food"]
+script = ExtResource("3_counter")
+trigger = 3
+item_tags = Array[int]([0])
+response = 4
+duration_s = 180.0
+radius_tiles = 1.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"stray_dog"
+name_es = "Perro flaco"
+name_en = "Stray dog"
+description_es = "Un perro sato, puro hueso, que no es de nadie. Dale de comer y te sigue. Ladra antes de que llegue lo malo, mirando pa' donde viene; pero el ladrido también se oye desde la lancha. Cuando se le acaba la comida se va por donde vino. No se monta en la balsa: se queda en su cayo."
+description_en = "A mutt, all bone, that belongs to nobody. Feed it and it follows you. It barks before trouble arrives, facing where it comes from; but the bark carries to the patrol boat too. When the food runs out it goes back where it came from. It will not board the raft: it stays on its cay."
+hint_es = "Con comida en la mano, dásela. Si ves tres punticos grises, tiene hambre: dale otra vez o se va."
+hint_en = "With food in your hand, give it. Three grey dots mean it is hungry: feed it again or it leaves."
+category = 1
+speed_tiles_s = 4.5
+damage = 0.0
+attack_cooldown_s = 8.0
+attack_range_tiles = 1.5
+domains = Array[int]([0])
+behavior = 17
+disposition = 3
+retreat_time_s = 45.0
+hearing_radius_tiles = 4.0
+emitted_noise_radius_tiles = 12.0
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_food")])
+windup_s = 0.8
+drawn_shape = &"dog"
+spawn_rules = Array[ExtResource("2_rule")]([])

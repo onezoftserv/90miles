@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemCardTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/item_card_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+width_px = 264.0
+bottom_y = 304.0
+pad_px = 4.0
+row_px = 10.0
+max_rows = 10
+max_uses = 3
+max_recipes = 3
+description_rows = 2
+spoil_fields = Array[StringName]([&"spoil_s"])
+spoil_left_fields = Array[StringName]([&"spoil_left_s"])
+tag_notes = Dictionary[int, PackedStringArray]({
+0: PackedStringArray("Comida: te la roban los bichos", "Food: critters steal it")
+})
+tool_kind_words = Dictionary[StringName, PackedStringArray]({
+&"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what is buried"),
+&"harvest": PackedStringArray("cosechar más rápido", "harvest faster"),
+&"palm": PackedStringArray("tumbar cocos", "knock coconuts down")
+})
+words = Dictionary[StringName, PackedStringArray]({
+&"fuel": PackedStringArray("Leña: +%s de candela", "Fuel: +%s of fire"),
+&"good_for": PackedStringArray("Sirve pa' %s", "Good to %s"),
+&"hint": PackedStringArray("[%s] Ficha", "[%s] Card"),
+&"in_hand": PackedStringArray("En la mano: %s", "In hand: %s"),
+&"makes": PackedStringArray("Pa' hacer: %s", "Goes into: %s"),
+&"minutes": PackedStringArray("%d min", "%d min"),
+&"on_pickup": PackedStringArray("Ojo al cogerlo: %s", "Careful picking it up: %s"),
+&"seconds": PackedStringArray("%d s", "%d s"),
+&"spoils": PackedStringArray("Se echa a perder en %s", "Spoils in %s"),
+&"spoils_left": PackedStringArray("Fresco: quedan %s de %s", "Fresh: %s left of %s"),
+&"stack": PackedStringArray("Caben %d en una casilla", "%d fit in one slot"),
+&"use": PackedStringArray("%s: %s", "%s: %s"),
+&"use_other": PackedStringArray("A otro: %s", "On a mate: %s"),
+&"use_needs": PackedStringArray("pide con qué %s", "needs something to %s"),
+&"uses_left": PackedStringArray("Le quedan %d de %d usos", "%d of %d uses left"),
+&"weight_one": PackedStringArray("Peso %s de %s", "Weight %s of %s"),
+&"weight_stack": PackedStringArray("Peso %s · x%d = %s de %s", "Weight %s · x%d = %s of %s")
+})

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="TrailTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/trail_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+island_chance = 0.75
+marks = Vector2i(3, 5)
+step_tiles = 4
+min_walk_tiles = 6
+reveal_tiles = 2.0
+phases = Array[int]([0, 1])
+washed_weather_id = &"squall"
+catch_weight = 3.0
+ambush_weight = 2.0
+cache_weight = 2.0
+catch_creature_id = &"hutia"
+ambush_creature_id = &"raid_crab"
+ambush_count = 2
+ambush_s = 15.0

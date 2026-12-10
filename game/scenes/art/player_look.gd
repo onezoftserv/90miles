@@ -38,6 +38,13 @@ var _blink: HurtBlink = HurtBlink.new(_tuning.blink_s, _tuning.blink_hz)
 ## The Brush tile the bush front copies now, [source, atlas coords, alternative]; [] while hidden.
 var bush_tile: Array = []
 var _brush: TileMapLayer = null
+## body-tells "Meter idles": the need this body shows while it stands, and the marks that draw it.
+var need_tell: NeedTell = NeedTell.new()
+var need_mark: NeedTellMark = null
+## body-tells "Death moment": seconds left of the fall, and of the stillness after it.
+var _fall_left_s: float = 0.0
+var _still_left_s: float = 0.0
+var _was_upright: bool = false
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var ripple: AnimatedSprite2D = $Ripple
@@ -55,6 +62,8 @@ func _ready() -> void:
 		_material.set_shader_parameter(&"water_line_y", water_line_y)
 	# The ring's middle row on the line the body is cut at (its offset centres it, in the scene).
 	swim_ring.position = Vector2(0.0, water_line_y)
+	need_mark = NeedTellMark.new()
+	add_child(need_mark)
 	step(0.0)
 
 
@@ -73,6 +82,8 @@ func step(delta: float) -> void:
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
 	pose = PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, facing.moving())
+	_step_fall(delta)
+	_step_need(body, meters, delta)
 	_draw_pose()
 	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
 	_draw_bush_front(body)
@@ -103,12 +114,16 @@ func _draw_pose() -> void:
 		_material.set_shader_parameter(&"water_line_on", PlayerPose.shows_water_line(pose))
 	if not body_shown or sprite.sprite_frames == null:
 		return
-	var animation: StringName = PlayerPose.animation(pose, facing.dir)
+	# body-tells "Death moment": while it falls the figure is still its standing frame, turning
+	# over its feet toward the side it last faced; then it lies still for the hold.
+	var drawn: PlayerPose.Pose = PlayerPose.Pose.STANDING if falling() else pose
+	var animation: StringName = PlayerPose.animation(drawn, facing.dir)
 	if not sprite.sprite_frames.has_animation(animation):
 		return
-	sprite.offset = PlayerPose.sprite_offset(pose)
-	sprite.flip_h = PlayerPose.flip_h(pose, facing.dir, facing.last_side)
-	var fps: float = PlayerPose.fps(pose, facing.moving())
+	sprite.offset = PlayerPose.sprite_offset(drawn) + Vector2(0.0, _need_sink())
+	sprite.rotation = fall_angle()
+	sprite.flip_h = PlayerPose.flip_h(drawn, facing.dir, facing.last_side)
+	var fps: float = PlayerPose.fps(drawn, facing.moving()) if _still_left_s <= 0.0 else 0.0
 	if fps <= 0.0:
 		if sprite.is_playing() or sprite.animation != animation:
 			sprite.stop()
@@ -181,6 +196,60 @@ func _brush_layer(body: PlayerBody) -> TileMapLayer:
 				break
 		at = at.get_parent()
 	return _brush
+
+
+## body-tells "Death moment": whether the figure is falling now (it went down or died on its feet).
+func falling() -> bool:
+	return _fall_left_s > 0.0 and PlayerPose.lies(pose)
+
+
+## Whether the fallen figure is in its still hold (the fall included).
+func held_still() -> bool:
+	return _still_left_s > 0.0 and PlayerPose.lies(pose)
+
+
+## The sprite's turn now: 0 upright, a quarter turn toward the last side faced as the fall ends.
+func fall_angle() -> float:
+	if not falling():
+		return 0.0
+	var tuning: BodyTellTuning = need_tell.tuning
+	var share: float = 1.0 - clampf(_fall_left_s / maxf(tuning.fall_s, 0.001), 0.0, 1.0)
+	var side: float = -1.0 if facing.last_side == Facing.Dir.LEFT else 1.0
+	return side * PI / 2.0 * share * share
+
+
+# A body on its feet that goes down or dies falls, then lies still for the hold. A body first seen
+# lying (a late joiner's view, a rejoin), one that goes down in the water and one that is dragged
+# do not fall.
+func _step_fall(delta: float) -> void:
+	_fall_left_s = maxf(_fall_left_s - delta, 0.0)
+	_still_left_s = maxf(_still_left_s - delta, 0.0)
+	var lying: bool = PlayerPose.lies(pose)
+	if not lying:
+		_fall_left_s = 0.0
+		_still_left_s = 0.0
+	elif _was_upright and pose != PlayerPose.Pose.DRAGGED and need_tell.tuning != null:
+		_fall_left_s = need_tell.tuning.fall_s
+		_still_left_s = need_tell.tuning.fall_s + need_tell.tuning.hold_s
+	_was_upright = PlayerPose.shows_body(pose) and not lying and not PlayerPose.shows_water_line(pose)
+
+
+# body-tells "Meter idles": the worst need shows only on a body that stands.
+func _step_need(body: PlayerBody, meters: SurvivalMeters, delta: float) -> void:
+	if need_mark == null or need_tell.tuning == null:
+		return
+	var need: NeedTell.Need = NeedTell.Need.NONE
+	if pose == PlayerPose.Pose.STANDING and meters != null:
+		need = need_tell.observe(meters, delta)
+	else:
+		need_tell.reset()
+	var body_look := body.get_node_or_null(^"BodyLook") as BodyLook
+	var top_y: float = body_look.head_y() if body_look != null else PlayerPose.OFFSET.y
+	need_mark.show_need(need, top_y, facing.dir, delta)
+
+
+func _need_sink() -> float:
+	return need_mark.sink_px() if need_mark != null and pose == PlayerPose.Pose.STANDING else 0.0
 
 
 ## The body's hurt blink (a hit starts it again).

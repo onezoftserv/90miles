@@ -34,7 +34,9 @@ func item_for(id: StringName) -> ItemData:
 
 ## Puts up to `count` of `id` in, one unit at a time. Returns how many fit (slots and weight).
 ## `uses` overrides the uses a new unit starts with (a half-used tool picked back up).
-func add(id: StringName, count: int = 1, uses: int = -1) -> int:
+## salpreso: a unit of an item that spoils arrives with `spoil_left_s` seconds of freshness (below 0:
+## fresh, the item's whole spoil_s); a stack keeps one freshness, the average of its units.
+func add(id: StringName, count: int = 1, uses: int = -1, spoil_left_s: float = -1.0) -> int:
 	var item := item_for(id)
 	if item == null:
 		return 0
@@ -48,6 +50,9 @@ func add(id: StringName, count: int = 1, uses: int = -1) -> int:
 		if slot.is_empty():
 			slot.item_id = id
 			slot.uses_left = uses if uses >= 0 else item.durability
+		if item.spoil_s > 0.0:
+			var arriving: float = clampf(spoil_left_s, 0.0, item.spoil_s) if spoil_left_s >= 0.0 else item.spoil_s
+			slot.spoil_left_s = (slot.spoil_left_s * slot.count + arriving) / float(slot.count + 1)
 		slot.count += 1
 		added += 1
 	if added > 0:
@@ -76,13 +81,52 @@ func hand_unit(index: int, to: Inventory) -> bool:
 	if to == null or to == self or index < 0 or index >= slots.size() or slots[index].is_empty():
 		return false
 	var slot := slots[index]
-	if to.add(slot.item_id, 1, slot.uses_left) < 1:
+	if to.add(slot.item_id, 1, slot.uses_left, slot.spoil_left_s if spoils(slot.item_id) else -1.0) < 1:
 		return false
 	slot.count -= 1
 	if slot.count <= 0:
 		slot.clear()
 	changed.emit()
 	return true
+
+
+## salpreso: whether `id` is an item that spoils.
+func spoils(id: StringName) -> bool:
+	var item := item_for(id)
+	return item != null and item.spoil_s > 0.0
+
+
+## salpreso (crafting-inventory "Spoilage"), host: `delta` seconds pass for every stack that spoils.
+## Tells listeners only when a stack changes state (fresh, pasado, podrido).
+func spoil(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	var turned: bool = false
+	for slot: InventorySlot in slots:
+		if slot.is_empty() or slot.spoil_left_s <= 0.0:
+			continue
+		var item := item_for(slot.item_id)
+		if item == null or item.spoil_s <= 0.0:
+			continue
+		var before: Spoilage.State = Spoilage.state(item, slot)
+		slot.spoil_left_s = maxf(slot.spoil_left_s - delta, 0.0)
+		turned = turned or Spoilage.state(item, slot) != before
+	if turned:
+		changed.emit()
+
+
+## salpreso: removes up to `count` units from slot `index` alone (the stack in hand, hung on the
+## rack or put in a trap as bait). Returns how many left.
+func take_from_slot(index: int, count: int) -> int:
+	if index < 0 or index >= slots.size() or slots[index].is_empty() or count <= 0:
+		return 0
+	var slot := slots[index]
+	var taken: int = mini(slot.count, count)
+	slot.count -= taken
+	if slot.count <= 0:
+		slot.clear()
+	changed.emit()
+	return taken
 
 
 func count_id(id: StringName) -> int:
@@ -194,11 +238,17 @@ func weight() -> float:
 	return total
 
 
-## The replicated form: one [id, count, uses] per slot.
+## The replicated form: one [id, count, uses] per slot. salpreso: a stack that spoils carries a
+## fourth number, its freshness left in whole percent of the item's spoil_s (rounded up, so it says
+## 100 until a full percent is gone and 0 only when podrido).
 func to_net() -> Array:
 	var out: Array = []
 	for slot: InventorySlot in slots:
-		out.append([String(slot.item_id), slot.count, slot.uses_left])
+		var entry: Array = [String(slot.item_id), slot.count, slot.uses_left]
+		var item: ItemData = item_for(slot.item_id) if not slot.is_empty() else null
+		if item != null and item.spoil_s > 0.0:
+			entry.append(clampi(ceili(100.0 * slot.spoil_left_s / item.spoil_s - 0.0001), 0, 100))
+		out.append(entry)
 	return out
 
 
@@ -207,7 +257,7 @@ func from_net(state: Array) -> void:
 	for i: int in slots.size():
 		var slot := slots[i]
 		slot.clear()
-		if i >= state.size() or not state[i] is Array or (state[i] as Array).size() != 3:
+		if i >= state.size() or not state[i] is Array or (state[i] as Array).size() < 3 or (state[i] as Array).size() > 4:
 			continue
 		var entry: Array = state[i]
 		if typeof(entry[0]) != TYPE_STRING or typeof(entry[1]) != TYPE_INT or typeof(entry[2]) != TYPE_INT:
@@ -217,6 +267,15 @@ func from_net(state: Array) -> void:
 		slot.uses_left = maxi(entry[2], 0)
 		if slot.count == 0:
 			slot.clear()
+			continue
+		# salpreso: the freshness in percent, when the host sent one; a stack that spoils and came
+		# with none is fresh.
+		var item := item_for(slot.item_id)
+		if item != null and item.spoil_s > 0.0:
+			var percent: int = 100
+			if entry.size() == 4 and typeof(entry[3]) == TYPE_INT:
+				percent = clampi(entry[3], 0, 100)
+			slot.spoil_left_s = item.spoil_s * percent / 100.0
 	changed.emit()
 
 

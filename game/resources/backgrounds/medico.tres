@@ -1,6 +1,12 @@
 [gd_resource type="Resource" script_class="BackgroundData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Modifier_mania"]
+script = ExtResource("2_modifier")
+stat = 8
+value = 0.75
 
 [resource]
 script = ExtResource("1_background")
@@ -9,6 +15,9 @@ description_en = "A family doctor in a clinic with no gloves and no aspirin. Hea
 skill_summary_es = "Medicina: cura mejor, reconoce las plantas"
 skill_summary_en = "Medicine: better healing, identifies plants"
 skills = Array[int]([3])
+modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_mania")])
+mania_es = "Manos de consultorio: remienda la balsa más despacio."
+mania_en = "Clinic hands: slower at mending the raft."
 id = &"medico"
 name_es = "Médico"
 name_en = "Médico (doctor)"

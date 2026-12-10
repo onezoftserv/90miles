@@ -32,6 +32,7 @@ tags = Array[int]([0])
 stack_size = 10
 weight = 0.1
 uses = Array[ExtResource("5_77f7d")]([SubResource("Resource_majlk")])
+spoil_s = 2400.0
 id = &"sea_grapes"
 name_es = "Uvas caleta"
 name_en = "Sea grapes"

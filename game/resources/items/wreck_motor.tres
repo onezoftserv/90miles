@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wreck_motor.png" id="icon_wreck_motor"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_wreck_motor")
+description_es = "Un motor fuera de borda comido por el salitre. Alguien sabrá qué hacer con él, si llega."
+description_en = "An outboard motor eaten by the salt. Somebody will know what to do with it, if it gets there."
+category = 4
+tags = Array[int]([4])
+weight = 20.0
+spawn_weight = 0.0
+can_pick_up = false
+id = &"wreck_motor"
+name_es = "Motor fuera de borda"
+name_en = "Outboard motor"

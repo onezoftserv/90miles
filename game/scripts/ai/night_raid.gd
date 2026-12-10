@@ -68,6 +68,9 @@ func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> b
 		var next: float = fire.global_position.distance_to(position)
 		if next < world.light_radius_px() and next <= fire.global_position.distance_to(creature.position):
 			return false
+	# la-chismosa: a lit lamp or torch holds raiders out of its own radius the same way (by data).
+	if RaidLights.blocks(world, creature.position, position):
+		return false
 	return true
 
 
@@ -79,6 +82,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		return
 	var data := creature.data
 	var fire := world.fire_covering(creature.position)
+	if fire == null:
+		fire = RaidLights.covering(world, creature.position)
 	if fire != null:
 		enter(State.HOLD)
 		forget_path()
@@ -232,6 +237,7 @@ func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 		var lit := false
 		for fire: Node2D in world.lit_fires():
 			lit = lit or fire.global_position.distance_to(item.position) < reach_px
+		lit = lit or RaidLights.near(world, item.position, ADJACENT_TILES * CreatureNav.TILE)
 		var dist: float = creature.position.distance_to(item.position)
 		if not lit and dist < best_dist:
 			best = item

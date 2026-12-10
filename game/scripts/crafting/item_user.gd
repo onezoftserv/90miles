@@ -33,7 +33,8 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		return false
 	var slot := actor.inventory.slots[slot_index]
 	var item := item_at(actor, slot_index)
-	var action: ItemUseData = item.uses[use_index]
+	# salpreso: food that is pasado or podrido gives less, and podrido harms.
+	var action: ItemUseData = Spoilage.action_for(item.uses[use_index], Spoilage.state(item, slot))
 	var subject: PlayerBody = target if target != null else actor
 	_spend_consumed_tools(action, actor)
 	for effect: EffectData in action.effects:

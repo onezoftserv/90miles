@@ -140,6 +140,16 @@ enum SearchTarget {
 @export var squad_leave_lines_es: PackedStringArray = PackedStringArray()
 @export var squad_leave_lines_en: PackedStringArray = PackedStringArray()
 
+@export_group("Lights and decoys (la-chismosa, bengala)")
+## A boat in sight makes out, without its beam, a player standing in a lit lamp's pool in the dark
+## from the lamp's own seen_tiles (LightKind) times this; 0: lamps give nobody away to this patrol.
+@export var light_sight_factor: float = 0.0
+## The same for a soldier ashore, from any side (a glow needs no cone).
+@export var soldier_light_sight_factor: float = 0.0
+## A boat in sight goes to look at a burning flare within this many tiles, once per flare, and
+## spots nobody while that flare burns; 0: it never falls for one.
+@export var decoy_sight_tiles: float = 0.0
+
 
 ## True when this patrol lands a squad on a land alert (it names a squad creature and a size). A
 ## patrol with no squad keeps the stealth slice's plain alert.

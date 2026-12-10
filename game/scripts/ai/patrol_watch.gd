@@ -36,6 +36,17 @@ func step(delta: float) -> void:
 		for soldier: Creature in eyes:
 			if (soldier.brain as SearchCapture).sees(soldier, body.global_position):
 				lighting.append(soldier)
+		# la-chismosa: a player standing in a lit lamp's pool is made out from farther, without the
+		# beam or the cone (LightSight, by the lamp's and the patrol's data).
+		var glow_tiles: float = LightSpot.seen_tiles_at(body, body.global_position)
+		if glow_tiles > 0.0:
+			var senses: Array[DataEnums.Sense] = world.weather().disabled_senses
+			for boat: Creature in live:
+				if not lighting.has(boat) and (boat.brain as PatrolRoute).in_sight() and LightSight.boat_sees(boat.data.patrol, boat.position, body.global_position, glow_tiles, world.phase, senses):
+					lighting.append(boat)
+			for soldier: Creature in eyes:
+				if not lighting.has(soldier) and LightSight.soldier_sees(_patrol_of(soldier), soldier.position, body.global_position, glow_tiles, world.phase, senses):
+					lighting.append(soldier)
 		# The meter runs on the numbers of the source that sees the player (the nearest); an unlit
 		# meter keeps the numbers it last had and just drains.
 		var lighter: Creature = _nearest(lighting, body)
@@ -44,7 +55,8 @@ func step(delta: float) -> void:
 			body.spot_meter.fill_per_s = numbers.spot_fill_per_s
 			body.spot_meter.drain_per_s = numbers.spot_drain_per_s
 			body.spot_meter.spot_time_s = numbers.spot_time_s
-		var hidden: bool = body.stealth_state != MovementStep.Stealth.VISIBLE
+		# la-chismosa: nobody hides with a lit light in hand.
+		var hidden: bool = body.stealth_state != MovementStep.Stealth.VISIBLE and not (glow_tiles > 0.0 and LightSpot.carried_by(body))
 		var bonus: float = SpotMeter.stealth_bonus_s(SpotMeter.stealth_level_of(body))
 		if body.spot_meter.step(not lighting.is_empty(), hidden, delta, bonus):
 			if lighter.brain is PatrolRoute:

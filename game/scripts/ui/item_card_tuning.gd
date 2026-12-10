@@ -1,0 +1,68 @@
+class_name ItemCardTuning
+extends Resource
+## item-card: the item card's size, limits and words, saved as res://resources/item_card_tuning.tres.
+## Drawing only: nothing here is read by the simulation. Each words entry is (Spanish, English).
+
+const STANDARD_PATH: String = "res://resources/item_card_tuning.tres"
+const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"uses_left", &"use", &"use_other", &"use_needs", &"good_for", &"in_hand", &"fuel", &"makes", &"spoils", &"spoils_left", &"on_pickup", &"hint", &"minutes", &"seconds"]
+
+@export_group("Layout")
+## The card's width, and the y its bottom edge sits on: above the notice row, clear of the meters.
+@export var width_px: float = 264.0
+@export var bottom_y: float = 304.0
+## Pixels between the card's frame and its rows, and one row's height.
+@export var pad_px: float = 4.0
+@export var row_px: float = 10.0
+## The most rows the card shows; what does not fit is left out, last rows first.
+@export var max_rows: int = 10
+
+@export_group("Content")
+## The most uses listed, the most recipe names in "Pa' hacer", and the most rows of the description.
+@export var max_uses: int = 3
+@export var max_recipes: int = 3
+@export var description_rows: int = 2
+## The ItemData field names read for the seconds an item takes to spoil; the first one found above
+## 0 is shown. A field no item has yet (another change's) is simply not shown.
+@export var spoil_fields: Array[StringName] = [&"spoil_s"]
+## The InventorySlot field names read for the seconds a held stack has left, the same way.
+@export var spoil_left_fields: Array[StringName] = [&"spoil_left_s"]
+## What a tag costs or brings, shown as a warning row: only tags the simulation acts on.
+@export var tag_notes: Dictionary[DataEnums.ItemTag, PackedStringArray] = {}
+## What a tool in hand does to each kind of target (ToolVerb.target_kind), as a short phrase.
+@export var tool_kind_words: Dictionary[StringName, PackedStringArray] = {}
+@export var words: Dictionary[StringName, PackedStringArray] = {}
+
+
+func word(key: StringName, locale: String = "es") -> String:
+	return HudText.pick(words.get(key, PackedStringArray()), locale)
+
+
+func tag_note(tag: DataEnums.ItemTag, locale: String = "es") -> String:
+	return HudText.pick(tag_notes.get(tag, PackedStringArray()), locale)
+
+
+func tool_kind_word(kind: StringName, locale: String = "es") -> String:
+	return HudText.pick(tool_kind_words.get(kind, PackedStringArray()), locale)
+
+
+## Glyphs of the HUD's font that fit one row.
+func row_chars() -> int:
+	return floori((width_px - 2.0 * pad_px) / HudStyle.GLYPH_PX)
+
+
+## What is wrong with the table, one line each; empty when it is sound.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	for key: StringName in WORDS:
+		var pair: PackedStringArray = words.get(key, PackedStringArray())
+		if pair.size() != 2 or pair[0].is_empty() or pair[1].is_empty():
+			found.append("words[%s] needs Spanish and English" % key)
+	for tag: DataEnums.ItemTag in tag_notes:
+		if tag_notes[tag].size() != 2:
+			found.append("tag_notes[%d] needs Spanish and English" % tag)
+	for kind: StringName in tool_kind_words:
+		if tool_kind_words[kind].size() != 2:
+			found.append("tool_kind_words[%s] needs Spanish and English" % kind)
+	if max_rows < 2 or row_chars() < 16:
+		found.append("the card is too small to read")
+	return found
