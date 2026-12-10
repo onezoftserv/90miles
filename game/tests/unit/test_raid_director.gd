@@ -191,6 +191,8 @@ func test_solo_island_2_has_one_nest_and_a_token_raid_of_2() -> void:
 func test_solo_the_warning_comes_20_to_60_s_into_the_night_and_precedes_the_wave_by_its_lead() -> void:
 	_island(3, 1)
 	body.inventory.add(&"coco", 1)
+	# 2026-12-10, landing-grace: the roll alone applies to a party past its first 150 s here.
+	_run(tuning.landing_grace_s)
 	spawner.apply_phase(NIGHT)
 	assert_between(raid.left_s, tuning.night_delay_s.x, tuning.night_delay_s.y)
 	assert_eq(_raid_crabs().size(), 0)
@@ -346,3 +348,32 @@ func test_solo_the_kick_is_refused_without_the_energy_from_too_far_and_while_it_
 	assert_false(nest.shoo(body), "not while the crabs are coming out")
 	assert_eq(body.meters.energy, 100.0)
 	assert_eq(body.inventory.count_id(&"crab_raw"), 0)
+
+
+# --- landing-grace -------------------------------------------------------------------------------
+
+func test_solo_a_night_landing_gets_its_grace_before_the_warning() -> void:
+	assert_eq(tuning.landing_grace_s, 150.0)
+	_island(2, 0)
+	spawner.apply_phase(NIGHT)
+	assert_eq(raid.state, RaidDirector.Stage.WAITING)
+	assert_almost_eq(raid.left_s, 150.0, 0.001, "the grace, not the 20 to 60 s roll")
+	_run(149.0)
+	assert_eq(raid.state, RaidDirector.Stage.WAITING, "still quiet")
+	_run(1.5)
+	assert_eq(raid.state, RaidDirector.Stage.WARNING)
+
+
+func test_solo_a_party_long_on_the_island_gets_the_rolled_delay() -> void:
+	_island(2, 0)
+	_run(200.0)
+	spawner.apply_phase(NIGHT)
+	assert_between(raid.left_s, tuning.night_delay_s.x, tuning.night_delay_s.y)
+
+
+func test_solo_what_is_left_of_the_grace_counts() -> void:
+	_island(2, 0)
+	_run(120.0)
+	spawner.apply_phase(NIGHT)
+	assert_between(raid.left_s, 30.0, tuning.night_delay_s.y, "30 s of grace left, or a longer roll")
+	assert_gte(raid.left_s, 30.0 - 0.001)

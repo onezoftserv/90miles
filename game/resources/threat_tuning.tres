@@ -9,6 +9,7 @@ nest_creature_id = &"crab_nest"
 first_raid_index = 2
 raid_phases = Array[int]([3])
 night_delay_s = Vector2(20, 60)
+landing_grace_s = 150.0
 warning_s = 24.0
 warning_less_per_stage_s = 3.0
 warning_min_s = 12.0

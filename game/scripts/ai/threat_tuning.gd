@@ -20,6 +20,9 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 @export var raid_phases: Array[DataEnums.DayPhase] = [DataEnums.DayPhase.NIGHT]
 ## Seconds into the night before the warning starts: rolled between x and y from the run's stream.
 @export var night_delay_s: Vector2 = Vector2(20.0, 60.0)
+## landing-grace: a warning never starts sooner than this after the island was set up for the
+## party (their landing), so a party that lands at night has time to drink and light a fire. 0: none.
+@export var landing_grace_s: float = 0.0
 ## Seconds of warning before the wave leaves the nest, at ramp stage 0.
 @export var warning_s: float = 24.0
 ## Seconds the warning shortens per ramp stage.
