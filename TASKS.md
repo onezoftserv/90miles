@@ -141,7 +141,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [x] `tool-verbs` (the tool in hand decides the E verb; buried caches), `rope-refining` (three bench recipes with an energy cost), `cooling-food` (coconut and fruit lower Calor)
   - [x] `animo-tiers`: Ánimo tiers with hysteresis, los aparecidos, forced visions (mushroom, rum, sunstroke), teammate mark
   - [ ] Open from wave 1: re-measure the run-bot table over seeds 1–20 with squalls and grown reefs; decide whether land steps make noise the patrol hears; shovel-oar, hardwood and cloth sources and refining on reefs (no bench there); scatter, dig and Ánimo sounds; ambient pick-ups and creatures that grow with the island; raiders that give up go home and return (play-test); host and client by hand for every wave-1 change; roguelike references once `reference/` is cloned
-- [x] Wave 2 of the DST engagement review (30 ideas as 29 OpenSpec changes, built 2026-12-10, not archived):
+- [x] Wave 2 of the DST engagement review (30 ideas as 26 OpenSpec changes, built 2026-12-10, not archived):
   - [x] `rest-and-sleep`: siesta in shade (energy for thirst, eyes closed) and sleeping the night by a fire or roof (6× night when all sleep, a raid or patrol wakes, `sleep_night` at dawn)
   - [x] `body-tells`: meter idles, death moment (fall, hold, mix duck, go-get-them cue), heat haze steps, leak drops
   - [x] `item-card` (held card for the selected item), `danger-music` (danger state, patrol layer, placeholder stems), `companion-badge` (badge and CompanionState contract, stub-tested: no follower exists yet)
