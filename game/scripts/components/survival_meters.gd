@@ -416,7 +416,9 @@ var _still_s: float = 0.0
 func _breathe(delta: float, context: MeterContext) -> void:
 	if tuning.breather_delay_s <= 0.0 or tuning.breather_energy_per_s <= 0.0:
 		return
-	if not context.still or context.swimming or context.at_sea or context.crafting or downed or last_stand:
+	# float-breather: hands off in the water is a float whatever the body's state is called (with any
+	# energy a body in the water is in its swim state); a stroke is a move direction, so not `still`.
+	if not context.still or context.at_sea or context.crafting or downed or last_stand:
 		_still_s = 0.0
 		return
 	_still_s += delta

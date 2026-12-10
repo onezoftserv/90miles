@@ -88,9 +88,11 @@ func test_a_float_counts_and_a_swim_does_not() -> void:
 	_run(15.0, floating)
 	assert_almost_eq(meters.energy, 5.0, 0.11, "floating")
 	meters.energy = 0.0
+	# float-breather: a stroke is a move direction (not `still`); the swim state alone is a float.
 	var swimming := _still()
 	swimming.in_water = true
 	swimming.swimming = true
+	swimming.still = false
 	_run(30.0, swimming)
 	assert_eq(meters.energy, 0.0, "swimming")
 
@@ -159,3 +161,22 @@ func test_solo_a_direction_or_a_held_interact_is_not_still() -> void:
 	body.captive = false
 	body.rest_state = 1
 	assert_false(body._meter_context().still, "a siesta has its own rate")
+
+
+# float-breather: the real body in deep water, moved by the real movement step. Energy above 0 puts a
+# body in the water in its swim state even with hands off, which must not end the breather.
+func test_solo_a_float_gets_its_breath_back_on_the_real_body() -> void:
+	var body: PlayerBody = await _solo_body()
+	(body.terrain as GridTerrain).fill_rect(Rect2i(-50, -50, 100, 100), DataEnums.Terrain.DEEP)
+	body.meters.energy = 0.0
+	body.intent = MoveIntent.new()
+	for i: int in 150:
+		body.advance(STEP_S)
+		body._tick_meters(STEP_S)
+	assert_almost_eq(body.meters.energy, 5.0, 0.11, "5 s of wait, 10 s of breath afloat")
+	body.intent = MoveIntent.create(Vector2.RIGHT)
+	for i: int in 10:
+		body.advance(STEP_S)
+		body._tick_meters(STEP_S)
+	assert_false(body.meters.breathing(), "a stroke ends it")
+	assert_lt(body.meters.energy, 5.0, "and costs energy")
