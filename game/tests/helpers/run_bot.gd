@@ -41,6 +41,8 @@ const ROOM_EPSILON: float = 0.0001
 const GULL_SAFE_TILES: float = 9.5
 ## Under this much energy a path never crosses water (with none, a body in water only drifts).
 const WADE_ENERGY: float = 15.0
+## Times the still-water cost of a swim the bot wants in hand before it sets out.
+const SWIM_MARGIN: float = 1.3
 ## A crab this near is stepped away from (it pinches within 1.5 tiles).
 const EVADE_TILES: float = 2.2
 ## Tiles past its searchlight's reach at which a lit patrol boat sends the bot to cover.
@@ -110,6 +112,8 @@ var energy_at: float = 25.0
 var top_energy: float = 50.0
 ## el-respiro: the energy a bot with nothing to eat stands still for.
 var breathe_to: float = 20.0
+## Above this in both hunger and thirst, food is not eaten for energy alone (the breather is free).
+var spare_food_above: float = 70.0
 var spare_drinks: int = 4
 var spare_food: int = 2
 var mend_to: float = 80.0
@@ -152,6 +156,10 @@ var _rolled: Dictionary[String, bool] = {}
 var _settings_path: String = ""
 var _captures: int = 0
 var _pump_wanted: bool = false
+# The island the bot's grids were built for. A capture's scene runs on real frames, so its travel
+# can land before or after `_settle` looks: the island itself is compared, not the index.
+var _entered_id: int = 0
+var _skipped_at_s: float = -100.0
 var _stopped: bool = false
 var _was_captive: Dictionary[int, bool] = {}
 var _events: PackedStringArray = []
@@ -366,7 +374,7 @@ func _step() -> void:
 			_note("RAIDERS state %d home %s nest %s: %s" % [sp.raid.state, sp.raid.get(&"_called_home"), Vector2i(sp.raid.nest.position / 16.0), ",".join(states)])
 		for agent: Agent in agents:
 			var b := agent.body
-			_note("STATUS %d task %s arrived %s hold %.1f thirst %.0f hunger %.0f health %.0f energy %.0f downed %s captive %s left %s seen %s phase %d raid %s" % [agent.peer, agent.task, agent.arrived, agent.hold_s, b.meters.thirst, b.meters.hunger, b.meters.health, b.meters.energy, b.downed, b.captive, session.has_left(agent.peer), LaunchSight.seen_in(session, b.global_position) != null, sky.clock.phase(), _raid_on()])
+			_note("STATUS %d task %s arrived %s hold %.1f thirst %.0f hunger %.0f health %.0f energy %.0f downed %s captive %s left %s seen %s phase %d raid %s cell %s terrain %d" % [agent.peer, agent.task, agent.arrived, agent.hold_s, b.meters.thirst, b.meters.hunger, b.meters.health, b.meters.energy, b.downed, b.captive, session.has_left(agent.peer), LaunchSight.seen_in(session, b.global_position) != null, sky.clock.phase(), _raid_on(), b.cell(), session.terrain.terrain_at(b.cell())])
 	if game_s >= DEADLINE_S and _stalled.is_empty():
 		_stalled = "deadline on island %d (%s)" % [int(_stop.get("index", 0)), _describe()]
 		_over = true
@@ -408,6 +416,7 @@ func _measure(delta: float) -> void:
 func _enter_island() -> void:
 	_close_stop()
 	var island: SandbarIsland = shell.island
+	_entered_id = island.get_instance_id()
 	_built = island.built
 	_land = AStarGrid2D.new()
 	_land.region = Rect2i(Vector2i.ZERO, _built.size)
@@ -495,6 +504,12 @@ func _ashore() -> void:
 		_raid_was = raid
 		for agent: Agent in agents:
 			_drive(agent, raid)
+		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
+		# through them as a player does, a line every 2 s of game time.
+		if session.capture != null and session.capture.playing and game_s - _skipped_at_s >= 2.0:
+			_skipped_at_s = game_s
+			session.capture.skip()
+			_pump_wanted = true
 		_step()
 		# The game defers what it frees and loads; a paused frame now and then keeps the tree clean.
 		if _steps % 1500 == 0 or _pump_wanted or shell.travel.get(&"_travel_queued"):
@@ -542,6 +557,10 @@ func _drive(agent: Agent, raid: bool) -> void:
 	# el-respiro: an errand that ran the bot dry on the way (a wade) is dropped for a breather.
 	if not agent.arrived and [&"pickup", &"palm", &"spot", &"work", &"mend", &"blade"].has(agent.task) and _winded(agent):
 		_clear(agent)
+	# Food in hand and no strength: the crawl to a place out of the gulls' sight waits for a breather.
+	if agent.task == &"use" and not agent.arrived and body.meters.energy <= 0.5 and body.meters.tuning.breather_delay_s > 0.0 and body.meters.tuning.breather_energy_per_s > 0.0:
+		_clear(agent)
+		_begin_wait(agent, body.global_position, body.meters.tuning.breather_delay_s + breathe_to / body.meters.tuning.breather_energy_per_s)
 	if agent.task.is_empty():
 		_choose(agent)
 	_run_task(agent)
@@ -617,7 +636,13 @@ func _choose(agent: Agent) -> void:
 	if meters.hunger < eat_at and _feed(agent, DataEnums.Meter.HUNGER):
 		return
 	# Energy comes back only with a meal (10 each); with none a body crawls and cannot swim.
-	if meters.energy < energy_at and _feed(agent, DataEnums.Meter.HUNGER):
+	# A meal that is also the island's water (a coconut) is not spent on energy alone while neither
+	# meter wants it: the breather is free.
+	if meters.energy < energy_at and (meters.hunger < spare_food_above or meters.thirst < spare_food_above or meters.tuning.breather_energy_per_s <= 0.0) and _feed(agent, DataEnums.Meter.HUNGER):
+		return
+	if policy != Policy.IDLE and meters.energy <= 0.5 and meters.tuning.breather_delay_s > 0.0 and meters.tuning.breather_energy_per_s > 0.0 and not body.left_island:
+		_note("peer %d: breather, food kept (thirst %.0f)" % [agent.peer, meters.thirst])
+		_begin_wait(agent, body.global_position, meters.tuning.breather_delay_s + breathe_to / meters.tuning.breather_energy_per_s)
 		return
 	if policy == Policy.ATTENTIVE and meters.heat >= 80.0 and sky.clock.is_midday():
 		var shade: Vector2 = _nearest_cell(body, func(cell: Vector2i) -> bool: return session.terrain.is_shaded(cell))
@@ -942,6 +967,24 @@ func _begin(agent: Agent, task: StringName, target: Node2D, goal: Vector2) -> vo
 	agent.path = _path(agent.body.global_position, goal, agent.body.meters.energy)
 	if trace:
 		_note("peer %d: %s %s (thirst %.0f hunger %.0f energy %.0f)" % [agent.peer, task, target.name if target != null else &"", agent.body.meters.thirst, agent.body.meters.hunger, agent.body.meters.energy])
+	# A swim costs a stroke's energy per tile: a way with more water than the body has strength for
+	# is not started (it would end as a float on the current). Within a breather's reach it waits
+	# for the breath; past it the target is left for one that can be reached.
+	var need: float = _swim_need(agent.path)
+	if need > agent.body.meters.energy:
+		var tuning := agent.body.meters.tuning
+		if tuning.breather_energy_per_s > 0.0 and need <= tuning.breather_energy_cap:
+			var wait_s: float = tuning.breather_delay_s + (need - agent.body.meters.energy) / tuning.breather_energy_per_s
+			_clear(agent)
+			_begin_wait(agent, agent.body.global_position, wait_s)
+			return
+		# Past a breather's reach: a thing to fetch is left for another; a site or the raft has no
+		# other, so the bot sets out as it always did.
+		if target != null and [&"pickup", &"palm", &"spot"].has(task):
+			_bad[target.get_instance_id()] = true
+			_clear(agent)
+			_begin_wait(agent, agent.body.global_position, 1.0)
+			return
 	if agent.path.is_empty() and agent.body.global_position.distance_to(goal) > PlayerBody.HOLD_REACH_PX:
 		# No way there. When it is only a matter of strength (a wade needs WADE_ENERGY), the target
 		# is not a bad one: stand still for the breather (el-respiro) and try again.
@@ -986,6 +1029,13 @@ func _begin_use(agent: Agent, slot: int, use: int) -> void:
 	if policy != Policy.IDLE and item.tags.has(DataEnums.ItemTag.FOOD) and not _gull_safe(agent.body.global_position):
 		var safe: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
 			return _gull_safe(_center(cell)) and not TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+		# Out of strength, the way there is a crawl: a breather first (el-respiro), then the walk.
+		var meters := agent.body.meters
+		if safe != Vector2.INF and meters.energy <= 0.5 and meters.tuning.breather_delay_s > 0.0 and meters.tuning.breather_energy_per_s > 0.0 and safe.distance_to(agent.body.global_position) > 3.0 * TILE:
+			_clear(agent)
+			_note("peer %d: breather before eating" % agent.peer)
+			_begin_wait(agent, agent.body.global_position, meters.tuning.breather_delay_s + breathe_to / meters.tuning.breather_energy_per_s)
+			return
 		if safe != Vector2.INF:
 			agent.goal = safe
 			agent.arrived = false
@@ -1150,7 +1200,9 @@ func _run_task(agent: Agent) -> void:
 			var meters := body.meters
 			var hungry_work: bool = policy != Policy.IDLE and meters.energy <= 0.000001 and site.recipe.work_energy_per_s > 0.0 and _has_source(agent, DataEnums.Meter.HUNGER)
 			var thirsty: bool = meters.thirst < drink_at and game_s >= agent.dry_until_s and _has_source(agent, DataEnums.Meter.THIRST)
-			if hungry_work or thirsty or (agent.hold_s > 0.5 and site.work_room() <= ROOM_EPSILON):
+			# No strength for the work and nothing to eat for it: off the site, for the breather.
+			var spent: bool = policy != Policy.IDLE and meters.energy <= 0.000001 and site.recipe.work_energy_per_s > 0.0 and meters.tuning.breather_energy_per_s > 0.0
+			if hungry_work or spent or thirsty or (agent.hold_s > 0.5 and site.work_room() <= ROOM_EPSILON):
 				_clear(agent)
 				return
 			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
@@ -1262,7 +1314,11 @@ func _path(from: Vector2, to: Vector2, energy: float = 100.0) -> Array[Vector2]:
 	var points: Array[Vector2] = []
 	var a: Vector2i = _cell(from)
 	var b: Vector2i = _cell(to)
-	if not _land.is_in_boundsv(a) or not _land.is_in_boundsv(b):
+	# A float can carry a body past the map's edge: the way back starts at the nearest cell on it.
+	if not _land.is_in_boundsv(a):
+		var region: Rect2i = _land.region
+		a = Vector2i(clampi(a.x, region.position.x, region.end.x - 1), clampi(a.y, region.position.y, region.end.y - 1))
+	if not _land.is_in_boundsv(b):
 		return points
 	if _land.is_point_solid(b):
 		b = _walkable_near(b)
@@ -1284,6 +1340,18 @@ func _path(from: Vector2, to: Vector2, energy: float = 100.0) -> Array[Vector2]:
 		return points
 	points.append(to if _cell(to) == b else _center(b))
 	return points
+
+
+# Energy the water on `points` costs to swim (a stroke's drain at swim speed per tile), with a
+# margin for the current; 0 for a dry way.
+func _swim_need(points: Array[Vector2]) -> float:
+	var wet: int = 0
+	for point: Vector2 in points:
+		if TerrainQuery.is_water(session.terrain.terrain_at(_cell(point))):
+			wet += 1
+	if wet == 0:
+		return 0.0
+	return float(wet) * MovementModel.SWIM_ENERGY_PER_S / MovementModel.SWIM_SPEED * SWIM_MARGIN + 2.0
 
 
 func _walkable_near(cell: Vector2i) -> Vector2i:
@@ -1532,7 +1600,7 @@ func _settle() -> void:
 			return
 		if shell.travel.history.current_index() != index_before and shell.crossings.is_empty():
 			break
-	if shell.travel.history.current_index() != index_before:
+	if shell.travel.history.current_index() != index_before or (is_instance_valid(shell.island) and shell.island.get_instance_id() != _entered_id and shell.crossings.is_empty()):
 		if islands_limit > 0 and shell.travel.history.current_index() > islands_limit:
 			_stopped = true
 			_over = true
