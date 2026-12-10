@@ -32,9 +32,11 @@ const DEEP: int = 0
 const CLIFF: int = 13
 const SCRUB: int = 7
 ## DataEnums.Meter
+const METER_THIRST: int = 1
 const METER_HUNGER: int = 2
 const METER_ENERGY: int = 4
-## The host fills A's energy again when it falls under this while A builds the raft.
+## The host fills A's energy again when it falls under this while A builds the raft; solo, the
+## player's thirst too (raft work costs thirst, island-pressure D3, and the bot never drinks).
 const RAFT_ENERGY_FLOOR: float = 20.0
 ## DayClock: day starts at 60 s, night at 420 s.
 const DAY_S: float = 120.0
@@ -499,6 +501,8 @@ func _follow(waypoints: Array[Vector2], within: float, label: String) -> bool:
 			if used >= budget:
 				_stop()
 				_note("%s stopped at %s after %d frames" % [label, body.global_position, used])
+				var meters: Object = body.get("meters")
+				_note("the walker then: health %.1f, thirst %.1f, hunger %.1f, energy %.1f, downed %s, dead %s, paused %s" % [float(meters.get("health")), float(meters.get("thirst")), float(meters.get("hunger")), float(meters.get("energy")), meters.get("downed"), meters.get("dead"), paused])
 				return false
 	_stop()
 	await _frames(2)
@@ -1331,8 +1335,8 @@ func _aim_at(node: Node2D) -> bool:
 
 
 # Works a site by E and staying beside it; the frames seen on the way.
-# `keep_up`, when given, is the worker's SurvivalMeters, filled again whenever its energy falls under
-# RAFT_ENERGY_FLOOR (solo only: a client's meters are the host's).
+# `keep_up`, when given, is the worker's SurvivalMeters, whose energy and thirst are filled again
+# whenever either falls under RAFT_ENERGY_FLOOR (solo only: a client's meters are the host's).
 func _work_site(site: Node2D, label: String, limit_s: float, keep_up: Object = null) -> PackedStringArray:
 	var seen: PackedStringArray = [_frame(site)]
 	var aimed: bool = await _aim_at(site)
@@ -1349,6 +1353,8 @@ func _work_site(site: Node2D, label: String, limit_s: float, keep_up: Object = n
 			break
 		if keep_up != null and float(keep_up.get("energy")) < RAFT_ENERGY_FLOOR:
 			keep_up.call("set_value", METER_ENERGY, 100.0)
+		if keep_up != null and float(keep_up.get("thirst")) < RAFT_ENERGY_FLOOR:
+			keep_up.call("set_value", METER_THIRST, 100.0)
 		var now: String = _frame(site)
 		if seen[-1] != now:
 			seen.append(now)
@@ -1429,12 +1435,18 @@ func _raft() -> void:
 		_hooked("raft materials topped up: %s (the sandbar's driftwood went into the fire and catcher)" % ", ".join(added))
 	var at: Vector2 = site.global_position
 	# The staged raft costs more energy than a full meter (island-pressure D3), and the player works it
-	# from the shallows, where a body with no energy floats off: hunger and energy are kept up.
+	# from the shallows, where a body with no energy floats off: hunger and energy are kept up. Raft work
+	# also costs thirst, and the bot never drinks, so thirst is kept up too and filled again once the raft
+	# stands, as a player drinks before the night (else they die of thirst on the night walk).
 	var meters: Object = body.get("meters")
 	meters.call("set_value", METER_HUNGER, 100.0)
 	meters.call("set_value", METER_ENERGY, 100.0)
-	_hooked("hunger and energy filled for the raft, and again whenever energy falls under %.0f (SurvivalMeters.set_value)" % RAFT_ENERGY_FLOOR)
+	meters.call("set_value", METER_THIRST, 100.0)
+	_hooked("hunger, energy and thirst filled for the raft, and energy and thirst again whenever either falls under %.0f (SurvivalMeters.set_value)" % RAFT_ENERGY_FLOOR)
 	var seen: PackedStringArray = await _work_site(site, "raft", 240.0, meters)
+	_note("after the raft: thirst %.1f, hunger %.1f, energy %.1f" % [float(meters.get("thirst")), float(meters.get("hunger")), float(meters.get("energy"))])
+	meters.call("set_value", METER_THIRST, 100.0)
+	_hooked("thirst filled after the raft (SurvivalMeters.set_value)")
 	await _frames(4)
 	_check("the raft site went marked, materials, half built", seen.has("marked") and seen.has("materials") and seen.has("half_built"), "%s" % seen)
 	var raft: Node2D = session.get_node_or_null(^"Raft")
