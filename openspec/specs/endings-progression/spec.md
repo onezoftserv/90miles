@@ -131,12 +131,12 @@ Challenge toggles (no fire, storm season, sinking raft, patrols everywhere) SHAL
 - THEN no patrol is on it
 
 ### Requirement: Run summary
-On death or ending, a summary SHALL show islands reached, days survived, companions saved and lost, texts found, and the cause of death with its Cuban one-liner. Islands reached never counts the secret cay, solo or co-op. (Counts islands as docs/GAME_DESIGN.md §2 "Run length" does.)
+On death or ending, a summary SHALL show islands reached, days survived, companions saved and lost and texts found once there are any to count ("Run summary totals"), and for each player the cause of death with its Cuban one-liner, or for a survivor the route they left by with theirs. Islands reached never counts the secret cay, solo or co-op. (Counts islands as docs/GAME_DESIGN.md §2 "Run length" does.)
 
 #### Scenario: Death summary
 - GIVEN the party dies
 - WHEN the summary shows
-- THEN it lists islands reached, days survived, companions saved and lost, texts found, and the cause of death with its Cuban one-liner
+- THEN it lists islands reached, days survived, and the cause of death with its Cuban one-liner, and companions and texts only if there are any
 
 #### Scenario: The cay is not listed as an island
 - GIVEN a 1-player run that reached island 4, visited the secret cay, and died on island 5
@@ -144,12 +144,12 @@ On death or ending, a summary SHALL show islands reached, days survived, compani
 - THEN it lists 5 islands reached
 
 ### Requirement: Devuelto
-A `devuelto` ending (every living player captured on the final crossing) SHALL end the run as a loss: it counts as a death, so it adds one Experiencia level and persists the death carry-over (50%), and it is not a win, so no levels are removed. It SHALL unlock the Devuelto keepsake (docs/GAME_DESIGN.md §13; its name and effect are still open), except in a seeded run.
+A `devuelto` ending (every living player captured on the final crossing) SHALL end the run as a loss: it counts as a death, so it adds one Experiencia level and persists the death carry-over (50%), and it is not a win, so no levels are removed. It SHALL unlock the *Pluma de galleguito* keepsake (docs/GAME_DESIGN.md §13, §14), except in a seeded run.
 
 #### Scenario: Solo player returned
 - GIVEN a 1-player run at Experiencia level 2 that earned 40 fishing XP, on an unseeded run
 - WHEN the final patrol captures the player and `devuelto` plays
-- THEN the profile is at level 3, carries 20 fishing XP, and has the Devuelto keepsake unlocked
+- THEN the profile is at level 3, carries 20 fishing XP, and has the Pluma de galleguito keepsake unlocked
 
 ### Requirement: Solo last stand from Experiencia
 For a player with no other living player (a 1-player run, or the last one alive), the downed-timer rewards SHALL lengthen the solo last-stand window that survival-meters defines: 12 s base on land (none at sea), +5 s per Experiencia level and +10 s with the downed-timer boost. The Medalla de la Caridad revive goes with this window but fires at 0 health before it starts (survival-meters), so it works on run 1 too. (Changes docs/GAME_DESIGN.md §14, whose base was 0 s.)
@@ -165,7 +165,7 @@ For a player with no other living player (a 1-player run, or the last one alive)
 - THEN the player's last-stand window is 42 s on land and 30 s at sea
 
 ### Requirement: Cause of death on the run summary
-The run summary SHALL show one row per player: the name and fate, then for a player who died their cause (survival-meters "Cause ids", or `removed`) with a Cuban one-liner for it, then one tip line that stays empty and hidden until something sets it. Each row's entry SHALL carry the cause as the field `cause`, empty for a survivor, whose row shows the route they left by and no one-liner. Solo shows the one row; co-op shows living players in peer order, then removed players in removal order.
+The run summary SHALL show one row per player: the name and fate, then a Cuban one-liner (for a player who died, the one for their cause, survival-meters "Cause ids" or `removed`; for a survivor, the one for the route they left by, "Survivor one-liners"), then one tip line that stays empty and hidden until something sets it. Each row's entry SHALL carry the cause as the field `cause`, empty for a survivor, whose row shows the route they left by. Solo shows the one row; co-op shows living players in peer order, then removed players in removal order.
 
 #### Scenario: A solo death by thirst
 - **GIVEN** a 1-player run with run seed 0
@@ -178,9 +178,9 @@ The run summary SHALL show one row per player: the name and fate, then for a pla
 - **THEN** the rows read "Balsero: Murió (sed)", "Dayana: Murió (Tiburón de arrecife)" and "Papo: Murió (desconexión)", in that order, with the one-liners `death_thirst_1`, `death_reef_shark_1` and `death_removed_1`
 
 #### Scenario: A survivor
-- **GIVEN** a player who left the coast cay by raft
+- **GIVEN** a 1-player run with run seed 0 whose player left the coast cay by raft
 - **WHEN** the summary shows
-- **THEN** their row reads "Balsero: Sobrevivió (se fue en: Balsa)", their `cause` is empty and no one-liner shows
+- **THEN** their row reads "Balsero: Sobrevivió (se fue en: Balsa)", their `cause` is empty and their one-liner is line `arrival_raft_1`
 
 ### Requirement: Death one-liners
 The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources/dialogue/death_one_liners.tres`, with one state per cause id and 20 lines (thirst 4, drowning 4, reef_shark 4, land_crab 2, removed 3, other 3), each in Spanish with an English translation that keeps the slang, and a soft variant where it swears. A cause with no lines uses the `other` lines. Changing a line is a content edit. Solo and co-op read the same lines.
@@ -214,12 +214,12 @@ A cause SHALL pick its one-liner from the run seed: the n-th player (counting fr
 - **THEN** the client's world state has run seed 7, so both summaries pick the same lines
 
 ### Requirement: Run summary totals
-The run summary SHALL show islands reached (the islands the party stood on this run, the sandbar being 1), days survived (the day the clock showed when the run ended, starting at 1), how long the run lasted, companions saved and lost, and texts found. Until companions and found texts exist (npcs-dialogue), both read "ninguno". A joiner shows the host's island count. 1 player and co-op show the same totals.
+The run summary SHALL show islands reached (the islands the party stood on this run, the sandbar being 1), days survived (the day the clock showed when the run ended, starting at 1) and how long the run lasted. Companions saved and lost show only while either is above 0, and texts found only while above 0; until npcs-dialogue adds companions and found texts, neither line shows. A joiner shows the host's island count. 1 player and co-op show the same totals.
 
 #### Scenario: A first day on the sandbar
 - **GIVEN** a 1-player run that ends on the sandbar on day 1 after 3 minutes
 - **WHEN** the summary shows
-- **THEN** it reads "Islas: 1", "Días: 1", a length of 3:00, "Compañeros: ninguno" and "Textos: ninguno"
+- **THEN** it reads "Islas: 1", "Días: 1" and a length of 3:00, and shows no "Compañeros" or "Textos" line
 
 #### Scenario: After the coast cay
 - **GIVEN** a 1-player run that reached the coast cay and ends on day 2
@@ -230,6 +230,11 @@ The run summary SHALL show islands reached (the islands the party stood on this 
 - **GIVEN** a host on the coast cay
 - **WHEN** a client joins
 - **THEN** the client counts 2 islands reached
+
+#### Scenario: Companions to count
+- **GIVEN** a 1-player summary with 1 companion saved and none lost
+- **WHEN** it shows
+- **THEN** it reads "Compañeros: 1 salvados, 0 perdidos" and shows no "Textos" line
 
 ### Requirement: Restart from the summary
 A 1-player run summary SHALL offer "Otra vez", which starts a fresh solo run at once (offline, with no title or lobby in between), beside "Volver al inicio". A co-op host's summary offers "Otra vez" too ("Rematch from a co-op summary"); a client's offers only "Volver al inicio", and a client's summary stays on screen when the host leaves.
@@ -274,3 +279,106 @@ A co-op host's summary SHALL offer "Otra vez", with the focus, beside "Volver al
 - **GIVEN** exactly 1 player hosting, with nobody joined, whose run has ended
 - **WHEN** they pick "Otra vez"
 - **THEN** the lobby shows with them alone and "Empezar viaje", on the port they already opened
+
+### Requirement: Epilogue lines
+Each ending card SHALL carry flag-gated one-liners as data without changing Ending selection: the galleguito line (`galleguito_a_bordo`, all five endings, the *Devuelto* variant for a returned party), the piling line (every landing ending, no condition), the almendrón line (`almendron_a_bordo`) and, in *Devuelto* only, the sunk-car line (`almendron_hundido`).
+
+#### Scenario: Solo landing with the gull
+- GIVEN a 1-player run that lands with `galleguito_a_bordo` set and no almendrón flag
+- WHEN `solo` plays
+- THEN its card shows the galleguito line and the piling line, and no almendrón line
+
+#### Scenario: Solo returned after sinking the car
+- GIVEN a 1-player run whose earlier capture sank the car (`almendron_a_bordo` and `almendron_hundido` set) and that ends in `devuelto`
+- WHEN the card shows
+- THEN it shows the galleguito Devuelto line (if `galleguito_a_bordo` is set) and the sunk-car line, and no piling line
+
+### Requirement: Run summary heading
+The run summary's heading SHALL follow the local player's own fate: "Llegaste" when this player left by a route and is alive, "Fin del viaje" when they died or were removed. In co-op each peer reads its own player's fate, so a party where some made it shows "Llegaste" to them and "Fin del viaje" to the others. Solo reads its one player.
+
+#### Scenario: A solo arrival
+- **GIVEN** a 1-player run whose player left the coast cay by raft
+- **WHEN** the summary shows
+- **THEN** its heading reads "Llegaste"
+
+#### Scenario: A solo death
+- **GIVEN** a 1-player run whose player died of thirst
+- **WHEN** the summary shows
+- **THEN** its heading reads "Fin del viaje"
+
+#### Scenario: A split party
+- **GIVEN** a host who left by raft and a client who drowned
+- **WHEN** their summaries show
+- **THEN** the host's reads "Llegaste" and the client's "Fin del viaje", and both list the same rows
+
+### Requirement: Survivor one-liners
+The survivor one-liners SHALL be content: one SURVIVOR_LINES dialogue (`survivor_one_liners.tres`) with one state per route id and an `other` state, each line in Spanish with an English translation that keeps the slang and a soft variant where it swears. A route with no lines uses `other`. Lines are picked as death one-liners are ("One-liner picked by the run seed"), counting survivors of the same route. Changing a line is a content edit.
+
+#### Scenario: The content check
+- **GIVEN** the shipped content
+- **WHEN** the content is validated
+- **THEN** there are no problems, the survivor lines have states `raft`, `binoculars_swim` and `other`, each with at least 2 lines, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
+
+#### Scenario: Two survivors on one raft
+- **GIVEN** run seed 0 and a host and a client who both left by raft
+- **WHEN** the summaries show
+- **THEN** the first row's one-liner is `arrival_raft_1` and the second's `arrival_raft_2`, on both peers
+
+#### Scenario: A route without lines
+- **GIVEN** run seed 0 and a solo player who left by a route with no lines of its own
+- **WHEN** the summary shows
+- **THEN** their one-liner is `arrival_other_1`
+
+### Requirement: No skipping the summary
+For 0.8 s after the run summary shows, its buttons SHALL take no press from the keyboard, the gamepad or the mouse. The focus already sits on the first button, and presses made meanwhile are dropped, not kept for later. After that the buttons work as "Restart from the summary" says. Solo and co-op are the same.
+
+#### Scenario: A held A button
+- **GIVEN** a solo player, offline, holding the gamepad A button when they die
+- **WHEN** the summary shows and they let go of A 0.3 s later
+- **THEN** nothing is picked, the summary stays, and "Otra vez" keeps the focus
+
+#### Scenario: After the delay
+- **GIVEN** a solo summary shown 1 s ago
+- **WHEN** the player presses Enter
+- **THEN** a fresh solo run starts
+
+### Requirement: The landing card
+When the party lands at the end of the journey (`IslandTravel.journey_landed`, `landed`), each player who is alive SHALL see the landing card before the run summary: the cream paper card, centred on a dark screen, writes that player's libreta back one entry at a time under its day and mile, then a line written on land (the `landing` pool of 4, picked from the run seed; one of them says that arriving was the hard part and that now begins "la otra cola: la de los papeles"), then the answer to that run's promise (the `promise_kept` pool, the same position as the promise). Each entry stays for its reading time (1 s plus 1 s per 15 characters) before the next is written; a press (accept, interact or a click) writes the next at once, except in the first 0.5 s. After the last entry's reading time and 3 s more, or a press, the card ends and the summary shows with the heading "Llegaste: noventa millas", the libreta listed under the rows, and its 0.8 s press gate starting then. The longest libreta SHALL fit the card on the 640×360 screen. A player who is dead when the party lands sees no card: their summary shows their libreta unfinished. A release by capture from the last island is not a landing.
+
+#### Scenario: Solo landing
+- GIVEN a 1-player offline run on the journey's last island with a line for every island reached
+- WHEN the player's final crossing ends
+- THEN the landing card plays over the hidden summary, no summary button takes a press meanwhile, and when the card ends the summary shows under "Llegaste: noventa millas" with every island's line, the line on land and the promise's answer
+
+#### Scenario: Solo landing leaves the line written on land
+- GIVEN a 1-player offline run that lands
+- WHEN the next run starts
+- THEN the sandbar note shows the line written on land
+
+#### Scenario: Dead teammate at the landing
+- GIVEN a 2-player run in which one player died on island 4 and the other lands
+- WHEN the run ends
+- THEN the survivor sees the landing card, and the dead player's summary shows "Fin del viaje" with their libreta up to island 4 and no card (with 1 player this case cannot arise: a solo death ends the run before any landing)
+
+### Requirement: The cross a run before left
+When a run of exactly one player ends with that player's death, the profile (`user://perfil.cfg`) SHALL keep one cross: the id the island's layout was built from, the island's number in the run, the cell (none when they died at sea or in the water) and the id of the epitaph. It holds no name, no cause of death and no count, and it replaces any cross kept before. In a later run, when the host's party reaches the island with that layout id and number, the cross SHALL stand there on every peer: on its cell if that is walkable land on this island, else beside the shore's rite point, else on the first landing cell. Reading it and putting the note away writes one line from its own pool in the reader's libreta, and on the peer whose profile held it the profile lets it go, so it waits for one run only. A profile with no cross, a missing file or a broken one stands nothing. Tests never touch the real profile.
+
+#### Scenario: A solo death is kept
+- **GIVEN** one offline player on the coast cay, island 2, standing on a sand cell
+- **WHEN** they die
+- **THEN** the profile holds a cross for `coast_cay`, island 2, that cell and an epitaph id of the pool, and nothing in the file is a name, a cause or a count
+
+#### Scenario: It waits on its island
+- **GIVEN** that profile and a new solo run
+- **WHEN** the player stands on the sandbar, then reaches the coast cay
+- **THEN** the sandbar has no cross and the coast cay has one on that cell, with nothing sent
+
+#### Scenario: Reading it lets it go
+- **GIVEN** the player beside that cross
+- **WHEN** they read it and put the note away
+- **THEN** la libreta has one more line from the pool for a cross found, a second reading writes nothing, and the profile holds no cross
+
+#### Scenario: A death in the water waits by the shore
+- **GIVEN** one offline player who died in the water off island 2
+- **WHEN** the next run reaches that island
+- **THEN** a cross stands beside the shore's rite point

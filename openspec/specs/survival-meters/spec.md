@@ -51,7 +51,7 @@ Thirst SHALL drain 0.1/s (6/min) at rest, ×2 in direct sun (day phase, on land,
 - **THEN** thirst is 71
 
 ### Requirement: Hunger
-Hunger SHALL drain 0.05/s (3/min), ×2 while crafting or swimming. At 0, the energy cap is 50: energy above 50 drops to 50 and cannot rise past it until hunger is above 0. Foods restore per `docs/GAME_DESIGN.md`. Raw crab and raw fish have a 30% poison chance (−20 health over 30 s) unless the eater is a Pescador. (Rate changed from 0.5/min in `docs/GAME_DESIGN.md` §4.)
+Hunger SHALL drain 0.05/s (3/min), ×2 while crafting or swimming. At 0, the energy cap is 50: energy above 50 drops to 50 and cannot rise past it until hunger is above 0; and health drains 0.2/s (`starving_health_per_s` in `survival_tuning.tres`) until hunger is above 0, so a full-health player lasts 500 s on an empty stomach. Hunger empties from full in about 33 minutes at rest, so the drain is a late-run cost, never a timer on the first islands. Foods restore per `docs/GAME_DESIGN.md`. Raw crab and raw fish have a 30% poison chance (−20 health over 30 s) unless the eater is a Pescador. (Rate changed from 0.5/min in `docs/GAME_DESIGN.md` §4.) The same holds with exactly 1 player, whose health reaching 0 is a last stand as from any other cause.
 
 #### Scenario: Pescador eats raw fish
 - GIVEN a Pescador
@@ -68,8 +68,18 @@ Hunger SHALL drain 0.05/s (3/min), ×2 while crafting or swimming. At 0, the ene
 - **WHEN** 10 s pass and then they gain 20 energy
 - **THEN** hunger is 0 and energy is 50
 
+#### Scenario: Solo starves slowly
+- **GIVEN** a solo player with hunger 0, thirst kept full and health 100
+- **WHEN** 300 s pass
+- **THEN** health is 40, and after 500 s they are in a last stand
+
+#### Scenario: Eating stops the drain
+- **GIVEN** a solo player with hunger 0 and health 98
+- **WHEN** they eat and 10 s pass
+- **THEN** health is still 98
+
 ### Requirement: Heat
-Heat SHALL rise 0.75/s (45/min) in direct sun between in-game 10:00 and 16:00, ×2 in scorching calm; fall 0.75/s in shade, in water or outside that window; and reset to 0 at night. At 100, sunstroke: screen blur and speed −40% until heat < 60. Aboard a vessel in a crossing heat never rises past the sea cap, 59, and above it falls at the shade rate; the island-stop toldo replaces this cap. (Rates changed from +2/min and −4/min in `docs/GAME_DESIGN.md` §4; the sea cap adds to §4.)
+Heat SHALL rise 0.75/s (45/min) in direct sun between in-game 10:00 and 16:00, ×2 in scorching calm; fall 0.75/s in shade, in water or outside that window; and reset to 0 at night. At 100, sunstroke: screen blur and speed −40% until heat < 60. At sea the same rules hold: a raft's toldo makes its deck shade (crossing "Toldo at sea"), and island-pressure's sea cap is off everywhere at sea, because the owner chose it "until the toldo ships" (its one switch, a negative `sea_heat_cap`). (Rates changed from +2/min and −4/min in `docs/GAME_DESIGN.md` §4; the sea cap in §4 is now off.)
 
 #### Scenario: Sunstroke lingers
 - GIVEN a player whose heat reached 100
@@ -92,14 +102,19 @@ Heat SHALL rise 0.75/s (45/min) in direct sun between in-game 10:00 and 16:00, �
 - **THEN** heat is 0
 
 #### Scenario: Solo midday at sea
-- **GIVEN** a 1-player crossing launched at 11:00 in calm weather, the rider aboard the raft with heat 40
+- **GIVEN** a 1-player crossing launched at 11:00 in calm weather, the rider aboard a raft with no toldo with heat 40
+- **WHEN** 45 s pass aboard
+- **THEN** their heat reached 100 after 40 s and sunstroke has started
+
+#### Scenario: Solo midday at sea under a toldo
+- **GIVEN** the same crossing on a raft with a toldo, the rider aboard with heat 40
 - **WHEN** 60 s pass aboard
-- **THEN** their heat is 59 and they have no sunstroke
+- **THEN** their heat never rose, it is 0, and they have no sunstroke
 
 #### Scenario: Boarding sunstruck
-- **GIVEN** a 1-player run whose player has heat 100 and sunstroke when their raft crossing starts at 12:00
+- **GIVEN** a 1-player run whose player has heat 100 and sunstroke when their raft crossing starts at 12:00, the raft with a toldo
 - **WHEN** 55 s pass aboard
-- **THEN** their heat is 59 and the sunstroke is over
+- **THEN** their heat is 58.75 and the sunstroke is over
 
 #### Scenario: Back on land
 - **GIVEN** a solo rider who arrived on the coast cay at 12:00 with heat 59
@@ -107,7 +122,7 @@ Heat SHALL rise 0.75/s (45/min) in direct sun between in-game 10:00 and 16:00, �
 - **THEN** their heat is 100 and sunstroke has started
 
 ### Requirement: Energy
-Energy SHALL drain per activity (swim 3/s, run 0.5/s, and work on a build at its work cost: 1/s on a raft stage, crafting-inventory "Work costs") and restore +50 per sleep (a full night in shelter) and +10 per meal (anything that restores hunger). It does not regenerate otherwise. At 0 the player can only crawl, and works a build that costs energy at its slow-work factor (raft: a quarter speed), paying only its thirst. (`docs/GAME_DESIGN.md` §4 "building 1/s" is the raft's work cost.)
+Energy SHALL drain per activity (swim 3/s, run 0.5/s, and work on a build at its work cost: 1/s on a raft stage, crafting-inventory "Work costs") and restore +50 per sleep (a full night in shelter), +10 per meal (anything that restores hunger) and by a breather ("Catching your breath"). It does not regenerate otherwise. At 0 the player can only crawl, and works a build that costs energy at its slow-work factor (raft: a quarter speed), paying only its thirst. (`docs/GAME_DESIGN.md` §4 "building 1/s" is the raft's work cost.)
 
 #### Scenario: Running out of energy
 - GIVEN a player on land with energy 5
@@ -130,7 +145,7 @@ Energy SHALL drain per activity (swim 3/s, run 0.5/s, and work on a build at its
 - **THEN** energy is 70
 
 ### Requirement: Morale
-Morale SHALL drain −30 on an ally's death and −10 per squall (both hit every player), −5/min at night with no teammate and no lit fire within 5 tiles, and restore +2/min with a teammate within 5 tiles, +5 per fire lit, +15 per song (Músico), +10 per found text read. Below 20 the player is hallucinating: the systems that own islands and dialogue show fake islands and fake voices, never fake resources. (Threshold changed from 0 in `docs/GAME_DESIGN.md` §4.)
+Morale SHALL drain −30 on an ally's death and −10 per squall (both hit every player), −5/min at night with no teammate and no lit fire within 5 tiles, and restore +2/min with a teammate within 5 tiles, +5 per fire lit, +15 per song (Músico), +10 per found text read. A player is hallucinating while they are in the lowest Ánimo tier (entered below 20 and left only at 25 or more; see "Ánimo tiers") or while visions are forced (see "Forced visions"). What they then see is drawn for them alone and is never a fake resource. (Threshold changed from 0 in `docs/GAME_DESIGN.md` §4; the 20 to 25 band added by `animo-tiers`.)
 
 #### Scenario: Ally dies
 - GIVEN a player with morale 45
@@ -149,8 +164,8 @@ Morale SHALL drain −30 on an ally's death and −10 per squall (both hit every
 
 #### Scenario: A fire ends the hallucinations
 - **GIVEN** a hallucinating player with morale 15
-- **WHEN** they light a fire
-- **THEN** morale is 20 and they are no longer hallucinating
+- **WHEN** they light a fire, and then a second one
+- **THEN** after the first morale is 20 and they are still hallucinating; after the second morale is 25 and they are not
 
 #### Scenario: A fire keeps a lone player company
 - **GIVEN** a player with morale 50, no teammate within 5 tiles and a lit fire 3 tiles away at night
@@ -240,7 +255,7 @@ A player holding an unused free revive (the Medalla de la Caridad keepsake: one 
 - **THEN** they stand at 30 health instead of going down
 
 ### Requirement: HUD bars
-The local player's screen SHALL show six labelled bars in Spanish (Sed, Hambre, Calor, Energía, Ánimo, Salud), each filled to its meter's value out of 100 and updated when the value changes, readable at 640×360 in the committed pixel font. Heat fills as it rises. While the local player has sunstroke, their screen is blurred.
+The local player's screen SHALL show six labelled bars in Spanish, Salud first, then Sed, Hambre, Energía and Ánimo, and Calor last, apart from them, each label left of its bar and the value right of it, each bar filled to its meter's value out of 100 and updated when the value changes, readable at 640×360 in the committed pixel font. Calor is a thermometer: it fills as heat rises, and its empty track is tinted by zone instead of the meters' plain empty colour (calm below the warning step at 50, warning from 50, critical from 75), with a notch standing 1 px above and below the bar at 50 and at 75. While the local player has sunstroke, their screen is blurred and an "Insolación" row says why ("Sunstroke tag on the HUD").
 
 #### Scenario: Bars follow the meters
 - **GIVEN** the HUD of a player with thirst 100
@@ -256,6 +271,16 @@ The local player's screen SHALL show six labelled bars in Spanish (Sed, Hambre, 
 - **GIVEN** the HUD of player A and a teammate B
 - **WHEN** B gets sunstroke and A does not
 - **THEN** A's screen is not blurred, and it blurs once A gets sunstroke
+
+#### Scenario: Salud comes first, Calor last
+- **GIVEN** the HUD of a solo player, offline, with exactly 1 player
+- **WHEN** the meters are drawn
+- **THEN** the rows read Salud, Sed, Hambre, Energía, Ánimo and Calor from the top, each label left of its bar with the value right of it
+
+#### Scenario: A cool player's thermometer is not empty
+- **GIVEN** the HUD of a solo player, offline, with exactly 1 player, whose heat is 2
+- **WHEN** the Calor row is drawn
+- **THEN** its track shows the calm, warning and critical zones in their own tints, the notches stand at 50 and 75, and no part of the track is the meters' plain empty colour
 
 ### Requirement: Statuses are synced
 A player's statuses (bleeding, and any later one) SHALL be host-authoritative and synced like the meters: only the host starts or ends one, and every peer, including one that joins later, reads the host's statuses for every player. A client never starts or ends a status. With exactly 1 player, offline, the player's own peer is the host and statuses work as before.
@@ -276,17 +301,27 @@ A player's statuses (bleeding, and any later one) SHALL be host-authoritative an
 - **THEN** the player bleeds, as before
 
 ### Requirement: Bleeding tag on the HUD
-While the local player bleeds, their screen SHALL show a red "Sangrando" tag in the committed pixel font under the meter bars, and hide it when the bleeding ends. It follows the player's synced status, so a client's tag follows the host. The bars panel with the tag still fits the top-left quarter of 640×360. With exactly 1 player, offline, the tag works the same.
+While the local player bleeds, their screen SHALL show a "Sangrando" status row in the meters window, under the meter rows: a red drop icon, the word in the alert red in the committed pixel font, and a time bar that holds the bleeding time left out of the tuning's full bleeding time and drains as it runs out, starting full again when a new wound restarts it. The row is hidden when the bleeding ends. It follows the player's synced status and synced time left ("Bleeding time on every peer"), so a client's row follows the host. The meters window with the row still fits inside (4,4) to (136,90). With exactly 1 player, offline, the row works the same.
 
 #### Scenario: Solo player sees they bleed
 - **GIVEN** the HUD of a 1-player run, offline, whose player is not bleeding
 - **WHEN** a shark bite makes the player bleed, and later the bleeding ends
-- **THEN** the "Sangrando" tag shows under the bars while they bleed and is hidden after
+- **THEN** the "Sangrando" row shows with its icon and a full time bar while they bleed, and is hidden after
+
+#### Scenario: The time bar drains
+- **GIVEN** a solo player, offline, with exactly 1 player, who started bleeding 60 s ago with a 120 s bleeding time
+- **WHEN** the "Sangrando" row is drawn
+- **THEN** its time bar is half full
+
+#### Scenario: A new wound fills the bar again
+- **GIVEN** a solo player, offline, bleeding with 30 s of 120 s left
+- **WHEN** a second bite lands
+- **THEN** the time bar is full again
 
 #### Scenario: A client's tag follows the host
 - **GIVEN** a host and a client whose player is in the water during a crossing
-- **WHEN** the host's shark bites the client's player, and later the host ends the bleeding
-- **THEN** the client's screen shows "Sangrando" under its bars, then hides it
+- **WHEN** the host's shark bites the client's player, 60 s pass, and later the host ends the bleeding
+- **THEN** the client's screen shows the "Sangrando" row with its time bar about half full at 60 s, then hides it
 
 ### Requirement: Cause of death
 When a player dies the host SHALL record one cause id for the death: the cause of the health loss that took health to 0. A downed player, or a player in a solo last stand, keeps the cause of the loss that put them down until they die; a revive forgets it, and a free revive records nothing. Clients show the host's cause and already have it when their copy of the player dies. The rule is the same for 1 player and in co-op.
@@ -322,7 +357,7 @@ When a player dies the host SHALL record one cause id for the death: the cause o
 - **THEN** on the client, the cause reads `reef_shark` at the moment its copy of that player dies
 
 ### Requirement: Cause ids
-Every loss of health SHALL name one cause id: `thirst` (health lost while thirst is empty), `drowning` (a swimmer with no energy left in a crossing), the attacking creature's id (`reef_shark` for a strike or a crossing bite, `land_crab` for a pinch), or `other` (poison, item effects, and a death with no recorded cause). Hunger, heat, energy and morale never take health, so none of them is a cause. A creature added as data names its own cause with its id, with no script change.
+Every loss of health SHALL name one cause id: `thirst` (health lost while thirst is empty), `hunger` (health lost while hunger is empty), `drowning` (a swimmer with no energy left in a crossing), the attacking creature's id (`reef_shark` for a strike or a crossing bite, `land_crab` for a pinch), or `other` (poison, item effects, and a death with no recorded cause). A player whose thirst and hunger are both empty is recorded as dying of thirst. Heat, energy and morale never take health, so none of them is a cause. A creature added as data names its own cause with its id, with no script change. `hunger` has its own lines in `death_one_liners.tres` and the label "hambre".
 
 #### Scenario: Drowning in a crossing
 - **GIVEN** a 1-player crossing with the rider in the water at 0 energy and 100 health
@@ -340,6 +375,708 @@ Every loss of health SHALL name one cause id: `thirst` (health lost while thirst
 - **THEN** the player is dead and the cause is `other`, and after 16 s they were in a last stand
 
 #### Scenario: Empty meters that do not kill
-- **GIVEN** a solo player with hunger, energy and morale at 0, heat 100 and thirst full
+- **GIVEN** a solo player with energy and morale at 0, heat 100, and thirst and hunger kept full
 - **WHEN** 5 minutes pass
 - **THEN** the player is alive with full health and no cause
+
+#### Scenario: Solo dies of hunger
+- **GIVEN** a solo player with hunger 0 and thirst kept full
+- **WHEN** their health runs out and the last stand ends
+- **THEN** the player is dead and the cause is `hunger`
+
+#### Scenario: Thirst and hunger together
+- **GIVEN** a solo player with thirst 0 and hunger 0
+- **WHEN** they die
+- **THEN** the cause is `thirst`
+
+### Requirement: Hits and drains are told apart
+Every peer SHALL sort each body's losses of health from the health it already holds, with nothing sent for it. A loss at least 3 more than the body's recent steady loss would give in the same time is a hit (a shark's 25, a crab's 5). Any other loss is a drain (thirst at 0, drowning, manzanillo). The first health a peer sees for a body, a rise and a dead body never count. Solo sorts them the same way, offline.
+
+#### Scenario: A crab's pinch is a hit, solo
+- **GIVEN** a solo run, offline, with exactly 1 player at 100 health
+- **WHEN** a land crab pinches the player for 5
+- **THEN** that loss counts as a hit of 5
+
+#### Scenario: Thirst at 0 is a drain
+- **GIVEN** a solo player whose thirst is 0, losing 2 health per second
+- **WHEN** 3 seconds pass
+- **THEN** every loss counts as a drain and none as a hit
+
+#### Scenario: A gap in the sync is not a hit
+- **GIVEN** a client whose own player is drowning in the crossing at 10 health per second
+- **WHEN** half a second of the host's updates is lost and the next one shows 5 health less
+- **THEN** that loss counts as a drain
+
+#### Scenario: A hit during a drain
+- **GIVEN** a player drowning at 10 health per second
+- **WHEN** a shark bites them for 25
+- **THEN** that loss counts as a hit of 25
+
+#### Scenario: A late joiner sees no old hit
+- **GIVEN** a co-op host at 60 health after a shark's bite
+- **WHEN** a client joins and first sees the host's body
+- **THEN** that client counts no hit or drain on it
+
+#### Scenario: Healing and revives are not losses
+- **GIVEN** a downed player at 0 health
+- **WHEN** a teammate revives them to 30
+- **THEN** nothing counts as a hit or a drain
+
+#### Scenario: Nothing is sent for it
+- **GIVEN** the player's state synchronizer
+- **WHEN** this change is in
+- **THEN** it lists the same property paths as before, and no message is added for hits
+
+### Requirement: Jumps and cures are told apart
+Every peer SHALL count a meter that moves at once by at least 3 more than its recent steady change as a jump, and a status that clears as a cure. A coconut's +15 thirst and +5 hunger, a revive's +30 health and sábila clearing bleeding are examples. Health losses at once are hits, not jumps. It is worked out from the state the peer already holds, with nothing sent. The first value seen, a slow regain and a dead body never count. Solo counts them the same way, offline.
+
+#### Scenario: A coconut is two jumps, solo
+- **GIVEN** a solo run, offline, with exactly 1 player at thirst 50 and hunger 50, holding a knife and a coconut
+- **WHEN** they drink the coconut
+- **THEN** thirst counts a jump of +15 and hunger a jump of +5
+
+#### Scenario: A full meter jumps by what it gained
+- **GIVEN** a solo player at thirst 95
+- **WHEN** they drink a coconut
+- **THEN** thirst counts a jump of +5
+
+#### Scenario: Sábila is a cure
+- **GIVEN** a solo player who is bleeding and holds sábila
+- **WHEN** they apply it
+- **THEN** bleeding counts as cured
+
+#### Scenario: A teammate's coconut counts on every peer
+- **GIVEN** a co-op run with Yuni hosting and Papo on a client
+- **WHEN** Yuni drinks a coconut
+- **THEN** Papo's peer counts the same jumps on Yuni's body
+
+### Requirement: Change floats over the body
+On a jump or a cure, every peer SHALL float a line from just above that body's head, clear of its name tag, rising for 1 s, stacked when several come at once. The lines are:
+- a jump: its signed change and meter word in the meter's colour ("+15 Sed");
+- a cure: "Sin " and the status ("Sin sangrado").
+
+Hits and drains float nothing (owner, Q3 A, 2026-11-14). Solo shows it the same way with exactly 1 player, offline.
+
+#### Scenario: Solo coconut floats two lines
+- **GIVEN** a solo player at thirst 50 and hunger 50 with a knife and a coconut
+- **WHEN** they drink the coconut
+- **THEN** "+15 Sed" in Sed's blue and "+5 Hambre" in Hambre's colour float above their head and are gone 1 s later
+
+#### Scenario: A teammate sees the float
+- **GIVEN** a co-op run with Yuni hosting and Papo on a client
+- **WHEN** Papo applies sábila while bleeding
+- **THEN** "Sin sangrado" floats over Papo's body on Yuni's screen and on Papo's
+
+#### Scenario: A hit floats no number
+- **GIVEN** a solo player at 100 health
+- **WHEN** a shark bites them for 25
+- **THEN** no number floats over them; the blink, the edge flash and the bar chunk show the hit
+
+#### Scenario: A drain floats nothing
+- **GIVEN** a solo player whose thirst is 0
+- **WHEN** health drains for 3 seconds
+- **THEN** nothing floats over them
+
+### Requirement: Hurt cue on the body
+On a hit, every peer SHALL draw the hurt body white for one frame, then blink it for 0.6 s. A drain shows nothing on the body. The cue is drawing only: it writes no position, meter, synced value or input, and a run with every art node stripped plays the same. With "Reducir destellos" on, the blink is a steady red tint for the same 0.6 s. Solo shows it the same way with exactly 1 player, offline.
+
+#### Scenario: Solo pinch blinks the body
+- **GIVEN** a solo run, offline, with exactly 1 player
+- **WHEN** a land crab pinches the player
+- **THEN** the player's sprite is white for one frame, then blinks, and is drawn as before 0.6 s after the pinch
+
+#### Scenario: A drain does not blink
+- **GIVEN** a solo player whose thirst is 0
+- **WHEN** health drains for 3 seconds
+- **THEN** the sprite never blinks
+
+#### Scenario: A teammate's hit shows on their body
+- **GIVEN** a co-op run with Yuni hosting and Papo on a client
+- **WHEN** a crab pinches Yuni
+- **THEN** Yuni's body blinks on Papo's screen as well as on Yuni's
+
+#### Scenario: Reduce flashes
+- **GIVEN** a player with "Reducir destellos" on
+- **WHEN** a shark bites them
+- **THEN** their sprite is tinted red for 0.6 s and is never drawn white or hidden by a blink
+
+#### Scenario: Same run with a hit, art or no art
+- **GIVEN** the solo sandbar run with fixed intents that checks drawing never changes the simulation
+- **WHEN** a crab pinches the player during it, once with art and once with every art node stripped
+- **THEN** the positions, meters, inventories and creature states are equal at every frame
+
+### Requirement: Bleeding drains health
+While a player bleeds, the host SHALL take 0.1 health per second from them (6 per minute, the pace of resting thirst), every tick, so the loss is a drain and not a hit. Bleeding never takes a player's last point: at 1 health or less it takes nothing, so bleeding alone never downs or kills and names no cause of death. The wound's own damage is taken at once, as before. Solo bleeds the same way, offline. (Adds bleeding to `docs/GAME_DESIGN.md` §4, Health, "Drains from".)
+
+#### Scenario: Solo bleeding drains health
+- **GIVEN** a 1-player run, offline, whose player is at 100 health and starts bleeding
+- **WHEN** 30 s pass
+- **THEN** the player has 97 health and still bleeds
+
+#### Scenario: Bleeding never takes the last point
+- **GIVEN** a solo player, offline, at 2 health who bleeds
+- **WHEN** 60 s pass
+- **THEN** the player has 1 health, is neither in a last stand nor dead, and no cause of death is recorded
+
+#### Scenario: A shark's strike, then the drain
+- **GIVEN** a solo player at 100 health swimming in deep water
+- **WHEN** a reef shark strikes them and 10 s pass
+- **THEN** the strike took 25 at once and the bleeding has taken 1 since, leaving 74 health
+
+### Requirement: Bleeding stops on its own
+Bleeding SHALL end on its own 120 s (4 in-game hours) after the latest wound that started it; a new wound while bleeding restarts the 120 s, and does not add a second drain. The host keeps the time left and every peer receives it with the player's synced meters ("Bleeding time on every peer"), so a client's "Sangrando" bar drains with the host's. The time runs only while the player's meters run (not while waiting out of play). A revive leaves bleeding as it is. Solo works the same, offline.
+
+#### Scenario: Solo bleeding ends after 120 s
+- **GIVEN** a 1-player run, offline, whose player starts bleeding at 100 health
+- **WHEN** 120 s pass
+- **THEN** the player no longer bleeds, the "Sangrando" tag is hidden, and health is 88 and stops falling
+
+#### Scenario: A second wound restarts the time
+- **GIVEN** a solo player who started bleeding 100 s ago
+- **WHEN** a shark strikes them again
+- **THEN** they still bleed 119 s later, and no longer bleed 121 s after the second strike
+
+#### Scenario: A client sees its bleeding end
+- **GIVEN** a host and a client, where the host's shark struck the client's player
+- **WHEN** 120 s pass on the host
+- **THEN** the bleeding ends on the host, and the client's game has its own player no longer bleeding, with its bleeding time at 0
+
+#### Scenario: Waiting out of play freezes the time
+- **GIVEN** a bleeding rider who arrives on the next island and waits out of play for 60 s
+- **WHEN** they come back into play
+- **THEN** they still bleed with the same time left as when they started waiting
+
+### Requirement: Bleeding time on every peer
+The host SHALL keep each player's bleeding time left (bleeding-and-sabila D1) in a plain meter property that is synced like the other meters, and set it to 0 when the bleeding ends. Clients only read it. A late joiner gets it with the rest of the player's state. With exactly 1 player, offline, the property is the host's own and nothing is sent.
+
+#### Scenario: A client reads the time left
+- **GIVEN** a host and a client, the client's player bleeding on the host with 90 s left
+- **WHEN** the client's game reads its own player's bleeding time
+- **THEN** it reads 90 s, to within one sync interval
+
+#### Scenario: Solo sends nothing
+- **GIVEN** a 1-player run, offline, whose player bleeds
+- **WHEN** the bleeding runs its course
+- **THEN** the time left counts down to 0 on the player's own game and nothing is sent to anyone
+
+### Requirement: Sunstroke tag on the HUD
+While the local player has sunstroke, their screen SHALL show an "Insolación" status row in the meters window, above any "Sangrando" row: a sun icon, the word in the alert red in the committed pixel font, and a cooling bar ("Sunstroke cooling bar"). The row and the blur come and go together. It follows the player's synced sunstroke, so a client's row follows the host. With exactly 1 player, offline, the row works the same.
+
+#### Scenario: A solo player sees why the screen blurs
+- **GIVEN** the HUD of a 1-player run, offline, whose player's heat reaches 100
+- **WHEN** sunstroke starts
+- **THEN** the screen blurs and the "Insolación" row shows with its sun icon and a full bar
+
+### Requirement: Sunstroke cooling bar
+The "Insolación" row's bar SHALL show the heat still to shed before sunstroke ends: full at the tuning's sunstroke heat (`sunstroke_at`, 100) and empty at the heat where sunstroke ends (`sunstroke_ends_below`, 60), read from the tuning and the player's synced heat. With exactly 1 player, offline, the bar works the same.
+
+#### Scenario: Cooling down
+- **GIVEN** a solo player, offline, with sunstroke, whose heat falls to 80
+- **WHEN** the "Insolación" row is drawn
+- **THEN** its bar is half full, and the row and the blur go away once heat falls below 60
+
+### Requirement: Reviving pays the reviver
+When a player's use of an item stands a downed teammate up, the host SHALL add 15 morale (`revive_morale` in `party_tuning.tres`) to the player who used it, once, at the moment of the revive. The revived player stands as before, at 30 health with no other penalty and with their own morale unchanged by the revive. A use on a standing teammate, a free revive and a player standing themself up during a last stand pay nothing.
+
+With exactly 1 player nobody can be revived by another, so this morale is never paid.
+
+#### Scenario: A teammate revives
+- **GIVEN** a player at morale 50 with a cup of rain water, beside a downed teammate at morale 40
+- **WHEN** they use the cup on the teammate
+- **THEN** the teammate stands at 30 health and morale 40, and the reviver's morale is 65
+
+#### Scenario: The client sees it
+- **GIVEN** a client whose player revives the host's downed player
+- **WHEN** the host applies the use
+- **THEN** the client's own morale reads 15 higher once the host's state arrives
+
+#### Scenario: A drink for a standing teammate
+- **GIVEN** a player at morale 50 beside a standing teammate
+- **WHEN** they drink a cup, or use an item on the teammate that revives nobody
+- **THEN** their morale is not raised by it
+
+#### Scenario: Solo last stand
+- **GIVEN** a 1-player run, offline, the player at morale 50 in a last stand with a cup of rain water
+- **WHEN** they drink the cup
+- **THEN** they stand at 30 health and their morale is still 50
+
+### Requirement: Downed teammates drain morale
+While a teammate is downed (not dead, and in play), every standing player of the run SHALL lose 4 morale a minute for each such teammate (`downed_teammate_morale_per_s` in `party_tuning.tres`), wherever they stand, on top of every other morale rule: with a teammate within 5 tiles the company's +2 a minute still counts. The drain ends when the teammate is revived or dies; a death then costs the −30 the "Morale" requirement already gives. A player who is downed, dead or in a last stand pays nothing. Only the host works it out, from the players of its own session.
+
+With exactly 1 player health 0 is a last stand or death, never the downed state, and there is no teammate to count: the drain never applies.
+
+#### Scenario: One teammate down
+- **GIVEN** two players more than 5 tiles apart by day, one of them downed
+- **WHEN** a minute passes
+- **THEN** the standing player has lost 4 morale and the downed one none
+
+#### Scenario: Two down
+- **GIVEN** three players apart by day, two of them downed
+- **WHEN** a minute passes
+- **THEN** the standing player has lost 8 morale
+
+#### Scenario: Staying beside them
+- **GIVEN** a standing player within 5 tiles of their one downed teammate
+- **WHEN** a minute passes
+- **THEN** the standing player has lost 2 morale
+
+#### Scenario: Revived
+- **GIVEN** a standing player draining for one downed teammate
+- **WHEN** the teammate is revived
+- **THEN** the drain stops at once
+
+#### Scenario: Host and client
+- **GIVEN** a host whose player is downed and a client whose player stands
+- **WHEN** time passes
+- **THEN** the client's player loses morale 4 a minute faster than before on the host, and the client sees the host's value
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run, offline, the player at 0 health in a last stand
+- **WHEN** the meters tick
+- **THEN** no downed drain applies to anyone
+
+### Requirement: Ánimo tiers
+Morale SHALL put each player in one of three tiers read from data (`animo_tuning.tres`), each entered when morale falls below its `enter_below` and left upward only when morale is at its `leave_at` or more: *Entero* at rest, *Bajón* (below 50, left at 55) and *Hundío* (below 20, left at 25). Between a tier's two values the player stays in the tier they were in, so a morale that wobbles on a line changes the tier once. The tier is derived on every peer from the morale that peer has and is not itself sent. The lowest tier's entry value SHALL equal `hallucinate_below`. A lone player moves through the tiers by the same rules.
+
+#### Scenario: Entering and leaving Bajón
+- **GIVEN** one offline player at rest
+- **WHEN** morale goes to 50, then 49.9, then 54.9, then 55
+- **THEN** the tier is Entero, Bajón, Bajón, Entero
+
+#### Scenario: A wobble changes the tier once
+- **GIVEN** a player at rest
+- **WHEN** morale alternates between 49 and 51 twenty times
+- **THEN** the tier changed once and is Bajón
+
+#### Scenario: A client's copy
+- **GIVEN** a client whose copy of a player receives morale 10 from the host
+- **WHEN** the value is set
+- **THEN** that copy's tier is Hundío without any tick on the client
+
+### Requirement: The lowest tier wears you out
+While a player is in a tier whose data names an energy drain (Hundío: 0.1 per second), the host SHALL take that much energy per second, never taking energy below the tier's floor (25) and never changing energy that is already under it. No other tier costs energy, and forced visions cost none. The rule needs no teammate: a lone player pays it and ends it alone by raising morale to 25 (two fires lit, a found text read after a fire, a song).
+
+#### Scenario: Solo drain
+- **GIVEN** one offline player with morale 10 and energy 100, at rest
+- **WHEN** 10 s pass
+- **THEN** energy is 99
+
+#### Scenario: The floor
+- **GIVEN** the same player with energy 25.5
+- **WHEN** 30 s pass
+- **THEN** energy is 25; with energy 12 instead it stays 12
+
+#### Scenario: Bajón is free
+- **GIVEN** a player with morale 40
+- **WHEN** 60 s pass
+- **THEN** energy has not changed and they are not hallucinating
+
+### Requirement: Forced visions
+The host SHALL be able to make a player hallucinate at any morale for a time, by setting the `HALLUCINATING` status for that long (`forced_vision_s`, 60 s, unless the cause names its own). Three things do: the beach mushroom when its 40 % chance comes up (120 s, its effect's own time); the second swig of rum within 120 s of the first (60 s); and the moment sunstroke starts (60 s, once per sunstroke). A longer time already running is not cut short. Curing the status ends them. They do not change the Ánimo tier and carry no energy cost. A dead player gets none. A lone player gets them by the same rules.
+
+#### Scenario: Solo eats the mushroom
+- **GIVEN** one offline player with morale 100 and hunger 50
+- **WHEN** they eat a beach mushroom and the roll is 0.1
+- **THEN** they are hallucinating for 120 s and then are not; with a roll of 0.9 they never were
+
+#### Scenario: Solo drinks twice
+- **GIVEN** one offline player with a bottle of rum
+- **WHEN** they take a swig, and 10 s later another
+- **THEN** they are not hallucinating after the first and are for 60 s after the second; two swigs 121 s apart bring none
+
+#### Scenario: Sunstroke
+- **GIVEN** a player whose heat reaches 100
+- **WHEN** sunstroke starts
+- **THEN** they are hallucinating for 60 s, and the sunstroke lasting longer does not start them again
+
+#### Scenario: A cure
+- **GIVEN** a player 5 s into forced visions
+- **WHEN** the status is cured
+- **THEN** they are no longer hallucinating
+
+### Requirement: Ánimo auras
+Morale SHALL also change by the Ánimo auras a player stands in. An aura is a row of data (`animo_auras.tres`) with an id, a rate in morale per second (above 0 lifts, below 0 sinks), a radius in tiles and whether it keeps a player company at night. A creature, a structure's recipe and a set piece each name at most one aura by id. Each tick the host adds, for each player, the rates of the auras within their radius of that player; auras of the same id count once however many are in range, and different ids add. A living teammate in play carries the company aura (+2 a minute within 5 tiles, keeps company) and a lit fire carries the fire aura (0, within 5 tiles, keeps company), so the company and fire rules of "Morale" are these two rows and their numbers are unchanged. The night drain SHALL apply only while no aura in range keeps company. A structure that can be lit carries its aura only while lit. The rule is the same with exactly 1 player, who has no company aura and can hold the night off with a fire or a place that keeps company.
+
+#### Scenario: A place lifts morale within its radius
+- **GIVEN** one offline player with morale 50 by day, 3 tiles from the Virgencita (+0.1 a second within 4 tiles)
+- **WHEN** 60 s pass
+- **THEN** morale is 56; 5 tiles from her, 60 more seconds change nothing
+
+#### Scenario: A wreck sinks it, and two count once
+- **GIVEN** one offline player with morale 50 by day, 1 tile from two wrecked rafts (-0.1 a second within 4 tiles each)
+- **WHEN** 60 s pass
+- **THEN** morale is 44
+
+#### Scenario: Company is one aura
+- **GIVEN** a player with two living teammates within 5 tiles
+- **WHEN** the host works out the morale rate
+- **THEN** it is +2 a minute, once; a dead teammate and a rider waiting out of play give nothing
+
+#### Scenario: Something that keeps company stops a lone night
+- **GIVEN** one offline player with morale 50 at night, 1 tile from a cross (keeps company) and no fire
+- **WHEN** 60 s pass
+- **THEN** morale has not fallen; with the cross gone, 60 more seconds take 5
+
+#### Scenario: A fire's embers give nothing
+- **GIVEN** a built fire that has gone out
+- **WHEN** a player stands beside it at night with no teammate
+- **THEN** the night drain applies; lit again, it does not
+
+#### Scenario: A creature's aura follows it
+- **GIVEN** a shore soldier (aura `miedo`, 5 tiles) 2 tiles from a player
+- **WHEN** the host works out the morale rate
+- **THEN** it includes -0.1 a second; with the soldier 6 tiles away it does not
+
+### Requirement: La cruz
+When a player dies on walkable land of the island, the host SHALL stand a cross on that cell on every peer, a joiner included: a flavour sign whose text is one epitaph from the epitaph pool, in Spanish and English, that names nobody, gives no cause and holds no number. A player who dies as a rider of a crossing, in the water or off the island's ground leaves no cross. The cross carries the cross aura (see "Ánimo auras"). When a living player reads a cross of this run and puts the note away, one line from the visit pool is written in that player's libreta, once per cross per run, on their own peer. At most 16 crosses stand on an island. A teammate is needed to visit a cross; the solo alternative is "The cross a run before left" (endings-progression).
+
+#### Scenario: A cross where a teammate fell
+- **GIVEN** two players on island 2, one of them standing on a sand cell
+- **WHEN** that one dies
+- **THEN** a cross stands on the centre of that cell with an epitaph of the pool in both languages, and 1 tile from it the survivor is in its aura
+
+#### Scenario: The sea keeps no cross
+- **GIVEN** two players, one of them in deep water
+- **WHEN** that one dies
+- **THEN** no cross stands, and the survivor carries the death all the same
+
+#### Scenario: Every peer has it
+- **GIVEN** a host and a client on island 3
+- **WHEN** the host's player dies on land
+- **THEN** the client has a cross at the same position with the same epitaph, and a player who joins afterwards has it too
+
+#### Scenario: A visit is written once
+- **GIVEN** a survivor reading a teammate's cross
+- **WHEN** they put the note away, then read it and put it away again
+- **THEN** their libreta gained one line, from the visit pool
+
+### Requirement: Luto
+When a player dies, the host SHALL apply the ally's-death morale change to every player still alive and each of them SHALL carry that death, marked with the number of the island the party was on (the island left, for a death during a crossing). A player's morale ceiling is 100 less 15 for each death carried, and never less than 55; morale SHALL never rise above the ceiling, and lowering the ceiling takes morale down to it at once. The ceiling reaches every peer. A dead player carries nothing. The game never shows how many deaths a player carries. Luto needs a teammate: with exactly 1 player nobody else can die, so a solo player never carries it (see "The rite" for what solo has instead).
+
+#### Scenario: A teammate dies
+- **GIVEN** three players on island 2, one of them with morale 60
+- **WHEN** one of the others dies
+- **THEN** each survivor's ceiling is 85, the one with 60 has 30, and the dead player's ceiling is still 100
+
+#### Scenario: The ceiling holds
+- **GIVEN** a player whose ceiling is 85 with morale 85
+- **WHEN** they gain 50 morale, then lose 40
+- **THEN** morale is 85, then 45
+
+#### Scenario: A second death weighs more, to a limit
+- **GIVEN** a player carrying one death
+- **WHEN** a second teammate dies
+- **THEN** their ceiling is 70; carrying any number, it is never under 55
+
+#### Scenario: A solo player carries nothing
+- **GIVEN** one offline player on island 3
+- **WHEN** they play the island through
+- **THEN** their ceiling is 100 throughout and nothing was sent
+
+### Requirement: The rite
+From island 2 on, an on-graph island with a sand cell beside water SHALL have a rite point on its shore, on the same cell on every peer, and a memorial set piece SHALL have one beside it. A living player who carries a death from an earlier island may hold interact at either for 3 s; so may anyone at a memorial that has not been tended. If the holder carries 2 driftwood and no cross stands at that point, the rite plants a cross (the wood is taken, and the cross stands there carrying the rite's aura); otherwise it casts a flower to the sea and takes nothing. The host then lifts every death from an earlier island off the holder and off each living teammate within 5 tiles of the point, gives +10 morale to each player it lifted something from (and to the holder of a memorial's first rite), and each of those players' libretas gains one line. A memorial that has been tended carries the rite's aura instead of its own. Deaths from the island the party is on are not lifted. Solo alternative: a solo player carries no luto, so the shore's point offers them nothing; the rite at a memorial is theirs as an optional comfort, with the same +10, the same change to the place and a line in la libreta.
+
+#### Scenario: A cross on the next island
+- **GIVEN** a survivor who carries a death from island 2, on island 3 with 3 driftwood and morale 50
+- **WHEN** they hold interact at the shore's rite point for 3 s
+- **THEN** their ceiling is 100, their morale is 60, they have 1 driftwood, a cross stands by the water and their libreta has one more line
+
+#### Scenario: A flower when there is no wood
+- **GIVEN** the same survivor with 1 driftwood
+- **WHEN** they hold the rite
+- **THEN** the weight is lifted, they still have 1 driftwood and no cross stands
+
+#### Scenario: Too soon
+- **GIVEN** a survivor on the island where their teammate died
+- **WHEN** they stand at the shore's rite point
+- **THEN** no rite is offered; on the next island it is
+
+#### Scenario: Standing in it
+- **GIVEN** two survivors 4 tiles apart at the shore's point and a third 7 tiles away, all carrying a death from an earlier island
+- **WHEN** one holds the rite
+- **THEN** the two have nothing left to carry, and the third still does and can still hold it
+
+#### Scenario: Only the host decides
+- **GIVEN** a client whose player carries a death from an earlier island
+- **WHEN** the client's own copy of the rite point reports a use
+- **THEN** nothing changes on the host; when the host completes that player's hold, the client's ceiling is 100 and the cross stands on both
+
+#### Scenario: A solo player tends a wreck
+- **GIVEN** one offline player with morale 40 beside a wrecked raft's rite point
+- **WHEN** they hold interact for 3 s
+- **THEN** morale is 50, the wreck no longer sinks morale, la libreta has one more line, and a second hold is not offered
+
+### Requirement: A background's manía
+Each background SHALL have exactly one mild drawback in its data. A meter manía (`meter_drain_per_min`) takes that many extra points a real minute from the named meter while the player is on an island and standing (not down, captive, taken or dead); the host applies it. A work manía (a BUILD_SPEED or REPAIR_SPEED modifier below 1) makes that player's bench and building work, or their raft mends, take longer by that factor. A player with no background has none. The manía applies to a lone offline player as to anyone; it needs no teammate.
+
+#### Scenario: A solo Mecánico sweats
+- **GIVEN** one offline Mecánico standing on an island
+- **WHEN** 60 s pass
+- **THEN** they have lost 0.6 more thirst than a player with no background would
+
+#### Scenario: A Médico mends slower, and only mends
+- **GIVEN** a Médico and the 10 s mend and the 20 s rope twist
+- **WHEN** their times are read
+- **THEN** the mend takes 13.3 s and the twist 20 s
+
+### Requirement: La siesta
+A player SHALL be able to lie down for a siesta with the rest button, on the ground of any island, when the clock reads 12:00 to 15:00 (`rest_tuning.tres` `siesta_start_s`, `siesta_end_s`), they stand on land on a shaded cell, their thirst is not empty and they are alive, on their feet and not a captive. The host decides; a refusal changes nothing and tells that player why in one line. While the siesta lasts the body lies still and the host gives back `siesta_energy_per_s` (0.4) energy per second, never past the starving cap, and takes `siesta_thirst_per_s` (0.1) thirst per second on top of the ordinary drain. It ends at once when the player presses anything or their intent moves, runs or interacts; when they lose more than `hit_epsilon` (0.25) health in one host step; when thirst is empty; when the clock leaves the siesta hours; and when they are downed, captured or leave the island. Nothing about a siesta changes how fast time runs. It needs no teammate: one offline player takes a siesta alone.
+
+#### Scenario: Solo siesta in shade
+- **GIVEN** one offline player at 12:40 on a shaded beach cell with energy 20 and thirst 80
+- **WHEN** they press rest and 30 s pass
+- **THEN** they are still in a siesta, energy is 32 and thirst is 74 (3 from the shade's drain and 3 from the siesta)
+
+#### Scenario: Refused in the sun
+- **GIVEN** one offline player at 12:40 on an unshaded cell
+- **WHEN** they press rest
+- **THEN** they stay on their feet and read "Al sol no hay siesta: busca sombra."
+
+#### Scenario: A hit ends it and a slow drain does not
+- **GIVEN** one offline player in a siesta who is bleeding
+- **WHEN** 5 s pass and then something takes 5 health at once
+- **THEN** they are still resting after the 5 s and on their feet the step after the hit
+
+#### Scenario: Three o'clock
+- **GIVEN** one offline player in a siesta
+- **WHEN** the clock reaches 15:00
+- **THEN** they get up and read "Se acabó la siesta."
+
+### Requirement: Sleeping the night
+A player SHALL be able to lie down to sleep with the rest button during the night phase, on land, within `sleep_fire_radius_tiles` (5) of a lit fire or on a cell under the island's roof (the layout's hut cells), with thirst not empty, while no raid is warned or marching and no patrol squad is out. The host counts the seconds of that night each player sleeps. A sleeper wakes at once on their own press or intent, on a hit, on an empty thirst, when no lit fire is in reach and no roof is overhead, and with every other sleeper when a raid is warned or a patrol squad lands. When the night phase ends every sleeper gets up, and each player who slept at least `full_night_s` (150 s) of that night receives the full night's energy (`SurvivalMeters.sleep_night`, `sleep_energy` 50), once; a player who slept less receives nothing. Waking and sleeping again in the same night keeps the seconds already slept. A rule that speaks of the party holds for a party of one: one offline player sleeps by their own fire.
+
+#### Scenario: Solo full night
+- **GIVEN** one offline player with energy 10 asleep by a lit fire for 150 s of the night
+- **WHEN** dawn begins
+- **THEN** they get up, energy is 60 and they read "Amaneció. Dormiste la noche entera."
+
+#### Scenario: Too little sleep
+- **GIVEN** the same player asleep for 140 s of the night
+- **WHEN** dawn begins
+- **THEN** they get up and energy is still 10
+
+#### Scenario: No bed
+- **GIVEN** one offline player at night 6 tiles from the only lit fire, not under a roof
+- **WHEN** they press rest
+- **THEN** they stay up and read "Sin candela ni techo no se duerme."; on a hut cell the same press lies them down
+
+#### Scenario: The fire dies
+- **GIVEN** one offline player asleep by a fire, not under a roof
+- **WHEN** the fire goes out
+- **THEN** they wake and read "Se apagó la candela y te despertaste."
+
+#### Scenario: A raid wakes the sleeper
+- **GIVEN** one offline player asleep by a fire
+- **WHEN** the island's raid is warned
+- **THEN** they wake at once, read "¡Arriba to' el mundo, que viene algo!", and cannot lie down again until the raid is over
+
+### Requirement: A fire at midday
+Between 10:00 and 16:00 a lit fire SHALL add Calor to every living player within the table's distance of it (2 tiles) at the table's rate (1 per second; `game/resources/caldero.tres`), in shade or out of it, on top of the sun's own rise. Outside those hours, beyond that distance, or once the fire is out it adds nothing. The host applies it; a lone player is warmed by the same rule.
+
+#### Scenario: Solo cooks at noon
+- **GIVEN** one offline player with Calor 20 standing 1.9 tiles from a lit fire at midday
+- **WHEN** 10 s pass
+- **THEN** the fire has added 10 Calor; at 2.1 tiles, after 16:00, or with the fire out, it adds none
+
+### Requirement: El Recomendado is a bit worse at everything
+El Recomendado SHALL have no skill and no recipe of his own, SHALL work the bench, build sites and mends at 0.85 times the base speed, and while he stands on an island SHALL lose each minute 0.3 thirst, 0.3 hunger, 0.4 energy and 0.3 Ánimo more than a player with no manía. Every number is in his background file. Every recipe a run needs stays open to him, so one offline player can win as him.
+
+#### Scenario: Solo, he works slower and tires sooner
+- **GIVEN** exactly one offline player playing El Recomendado
+- **WHEN** he works a recipe of 85 s, and stands 60 s on an island
+- **THEN** the recipe takes him 100 s, and his energy is 0.4 lower than it would be with no manía
+
+### Requirement: Mojao
+The host SHALL keep a wetness from 0 to the soak tuning's most on every player. It rises while the player is in the water (swimming, diving or wading; a rider on a crossing's deck is not in the water) and while rain falls with no roof, tarp or canopy over the player; otherwise it falls: at the tuning's drying rate, multiplied in direct sun during the midday hours, by a smaller factor in direct sun at other hours and by a factor below 1 at night, plus a fixed rate within the tuning's distance of a lit fire. While the wetness is above 0 the player has the `SOAKED` status; at 0 the status ends. The status and the wetness are host state that every peer receives like the other meters; a client never sets either. Every number is in `soak_tuning.tres`. The rules are the same with exactly 1 player.
+
+#### Scenario: A swim soaks
+- **GIVEN** one offline player, dry
+- **WHEN** they are in the water for 2 s
+- **THEN** they are soaked and their wetness is at its most
+
+#### Scenario: A roof keeps the rain off
+- **GIVEN** a squall falling
+- **WHEN** one player stands under cover for 10 s and then in the open for 2 s
+- **THEN** they are dry under cover and soaked in the open
+
+#### Scenario: A rider on the deck
+- **GIVEN** a rider aboard a raft at sea in calm weather
+- **WHEN** time passes
+- **THEN** the sea under the deck does not soak them
+
+#### Scenario: Noon dries faster than night
+- **GIVEN** a fully soaked player out of the water
+- **WHEN** they dry in direct noon sun, in shade by day, and at night alone
+- **THEN** the noon sun takes the least time and the night the most
+
+#### Scenario: A fire dries
+- **GIVEN** a fully soaked player at night
+- **WHEN** they stand within the tuning's distance of a lit fire
+- **THEN** they are dry in less than a third of the time it takes alone
+
+### Requirement: Soaked heat
+While a player is soaked, a rise in Calor SHALL be the soak tuning's factor of what it would have been. A fall in Calor is unchanged.
+
+#### Scenario: Slower rise
+- **GIVEN** one soaked player in direct midday sun
+- **WHEN** 1 s passes
+- **THEN** Calor rises by the dry rise times the factor
+
+#### Scenario: Same fall
+- **GIVEN** one soaked player in shade by day at Calor 50
+- **WHEN** 1 s passes
+- **THEN** Calor falls by the ordinary rate
+
+### Requirement: Mojao on the HUD
+While the shown player is soaked the meters window SHALL show a "Mojao" row under the bars: a drop, the word and a bar filled to the wetness over its most, on the host and on clients. A soaked player out of the water SHALL be drawn with small drips beside the figure on every peer; with "Reducir destellos" on the drips hold still. Drying is shown as any status ending. Drawing only.
+
+#### Scenario: The row
+- **GIVEN** one offline player at half wetness
+- **WHEN** the HUD is drawn
+- **THEN** the "Mojao" row shows with its bar half full, and it is gone once they are dry
+
+#### Scenario: The drips
+- **GIVEN** one offline player who waded in and walked out
+- **WHEN** the marks are drawn
+- **THEN** the figure has the tuning's number of drips, and none once dry
+
+### Requirement: Maximum Salud
+Every player SHALL have a maximum Salud, 100 at the start of a run (data). Salud SHALL never rise above it, and lowering it takes Salud down to it at once. The maximum SHALL reach every peer with the player's other meters, including a peer that joins later. Nothing but a promise changes it during a run.
+
+#### Scenario: Salud keeps under its maximum
+- **GIVEN** a player whose maximum Salud is 80 with Salud 80
+- **WHEN** they gain 50 Salud, then lose 30, then gain 10
+- **THEN** Salud is 80, then 50, then 60
+
+#### Scenario: One offline player starts full
+- **GIVEN** one offline player starting a run
+- **WHEN** the run begins
+- **THEN** their maximum Salud is 100 and their Salud is 100
+
+### Requirement: La promesa
+The Virgencita's set piece SHALL have a promise point beside it, at the same place on every peer. A living player on their feet who has made no promise this run MAY hold interact there for 3 s; the host then lowers that player's maximum Salud by 20 for the rest of the run and they are owed one time of getting up alone. The host SHALL refuse a second promise in the same run, a promise from a player who is down or dead, and one that would leave the maximum under 40; the prompt SHALL NOT be offered in those cases. The promise is each player's own. A promise that is owed is kept once: the host stands the player up with 15 Salud and the promise is spent. When it is kept depends on who could have helped:
+- Solo (exactly 1 player, or the last player alive): the moment Salud reaches 0, on land or at sea, with no last stand. This is the solo alternative to a teammate's revive.
+- Co-op (another player alive): the player goes down as always; if the downed timer ends without a revive, the promise is kept in place of dying. A teammate's revive leaves the promise owed.
+A keepsake's free revive is used before the promise.
+
+#### Scenario: One offline player makes the promise and it saves them
+- **GIVEN** one offline player with Salud 100 at the Virgencita
+- **WHEN** they hold interact at the candle for 3 s, and later their Salud reaches 0
+- **THEN** after the hold their maximum Salud is 80 and the prompt is gone; at 0 they are not in a last stand and not dead, their Salud is 15 and the promise is spent
+
+#### Scenario: Solo, the second time is the ordinary last stand
+- **GIVEN** a solo player whose promise was kept
+- **WHEN** their Salud reaches 0 again on land
+- **THEN** their last stand begins
+
+#### Scenario: Co-op, nobody comes
+- **GIVEN** a player with a promise owed and a living teammate
+- **WHEN** their Salud reaches 0 and the downed timer runs out
+- **THEN** they were downed for the whole timer, then stand with 15 Salud; the promise is spent
+
+#### Scenario: Co-op, a teammate comes
+- **GIVEN** a downed player with a promise owed
+- **WHEN** a teammate revives them
+- **THEN** they stand with the revive's Salud (never above their maximum) and the promise is still owed
+
+#### Scenario: One promise a run
+- **GIVEN** a player who made a promise on island 2
+- **WHEN** they reach another Virgencita on island 4
+- **THEN** no promise is offered and their maximum Salud is still 80
+
+#### Scenario: A client cannot promise by saying so
+- **GIVEN** a host and a client at the Virgencita
+- **WHEN** the client's copy of the point reports a hold the host did not see
+- **THEN** nothing changes on any peer
+
+### Requirement: Sabor
+A player whose background has the Ánimo skill (the Músico) SHALL carry a Sabor meter from 0 to 100, held by the host. Each second it SHALL gain 1.5 for every living teammate within 8 tiles of him who is working hard (a bench craft, a build site or a mend under way, or a paddle held on the crossing he rides) and 0.6 while he works himself. After 60 s in a row with no such work it SHALL lose 0.2 a second. A Músico who is down, captive or dead gains nothing. Every number is data (`sabor_tuning.tres`). Solo alternative: with exactly one player, offline, his own work is the only source, at the own-work rate, and that is enough to reach every song.
+
+#### Scenario: A lone Músico fills it by his own work
+- **GIVEN** exactly one offline player, a Músico, with Sabor 0, working at a bench
+- **WHEN** 60 s pass
+- **THEN** his Sabor is 36
+
+#### Scenario: A teammate's work in reach fills it faster
+- **GIVEN** a host Músico with Sabor 0 standing idle and a teammate working at a bench 1 tile away
+- **WHEN** 10 s pass
+- **THEN** his Sabor is 15; with the teammate working 10 tiles away it would still be 0
+
+#### Scenario: Nobody else carries the meter
+- **GIVEN** a Pescador working at a bench
+- **WHEN** 10 s pass
+- **THEN** their Sabor is 0
+
+### Requirement: The Músico's songs
+The three songs SHALL be data rows named after styles (son at 30, guaguancó at 60, bolero at 100), never a real song. When the Músico uses an instrument (the maracas) the host SHALL start the best song his Sabor opens and take that song's threshold from the meter; below 30, or while a song plays, the maracas do only what they do for anyone. While a song lasts (45 s the son, 60 s the others) every living player within 8 tiles of him, himself included, and every rider of the crossing he rides SHALL gain its Ánimo each second (0.2, 0.2, 0.3), the bolero's energy (0.3 a second), and work the bench, build sites and mends at the song's factor (1.25 for the guaguancó and the bolero). Solo alternative: with exactly one player the song's gifts land on the Músico himself.
+
+#### Scenario: Solo, the maracas start the son
+- **GIVEN** exactly one offline player, a Músico, with Sabor 36 and Ánimo 40, carrying maracas
+- **WHEN** he plays them
+- **THEN** the son plays, his Sabor is 6, and 5 s later his Ánimo is above where the maracas left it
+
+#### Scenario: The guaguancó speeds the work
+- **GIVEN** a Músico (who works at 0.8) with Sabor 60 and a recipe of 100 s
+- **WHEN** he plays, and then works the recipe
+- **THEN** it takes him 100 s instead of 125 s while the guaguancó lasts, and 125 s again once it ends
+
+#### Scenario: One song at a time
+- **GIVEN** a Músico whose son is playing, with Sabor 100
+- **WHEN** he plays the maracas again
+- **THEN** no new song starts and his Sabor is still 100
+
+### Requirement: Catching your breath
+A player who keeps their hands off the controls (no move direction, interact not held) SHALL start a breather after `breather_delay_s` (5 s): energy then comes back at `breather_energy_per_s` (0.5 per second) up to `breather_energy_cap` (25), and never past the starving cap. The player may stand on land or float in the water; a breather SHALL NOT run while they swim under their own power, craft, ride a crossing, lie downed, stand in a last stand, are held captive, or lie in a siesta or asleep (rest-and-sleep gives its own energy). Any energy spent, a move direction or a held interact SHALL end the breather and start the wait again. The ordinary drains (thirst, hunger, heat) go on during it. The three numbers are data in `survival_tuning.tres`; a delay or a rate of 0 turns the rule off. Only the host runs it; energy reaches clients as it always does. With exactly 1 player, offline, the rule is the same.
+
+#### Scenario: Solo, out of strength with nothing to eat
+- **GIVEN** one offline player on land with energy 0 and no food
+- **WHEN** they stand still for 5 s, then 20 s more
+- **THEN** energy is 0 after the 5 s and 10 after the rest, and they walk instead of crawling
+
+#### Scenario: The cap
+- **GIVEN** a player with energy 24 standing still
+- **WHEN** 60 s pass
+- **THEN** energy is 25
+
+#### Scenario: Never lowers
+- **GIVEN** a player with energy 60 standing still
+- **WHEN** 60 s pass
+- **THEN** energy is 60
+
+#### Scenario: Effort starts the wait again
+- **GIVEN** a player with energy 0 who has stood still for 4 s
+- **WHEN** they take a step, then stand still for 4 s
+- **THEN** energy is still 0
+
+#### Scenario: Floating
+- **GIVEN** a player in the water with energy 0 and no move direction
+- **WHEN** 15 s pass
+- **THEN** energy is 5
+
+#### Scenario: Not on a crossing
+- **GIVEN** a player riding a crossing with energy 0 and hands off the controls
+- **WHEN** 30 s pass
+- **THEN** energy is 0
+
+#### Scenario: Starving
+- **GIVEN** a player with hunger 0 (starving cap 50) and energy 0, standing still
+- **WHEN** 120 s pass
+- **THEN** energy is 25
+
+### Requirement: A float keeps its breather
+A player in the water who gives no move direction and holds no interact SHALL be floating for the breather of "Catching your breath", whether the body has no energy or some: the breather SHALL start after its wait and SHALL go on as energy comes back, up to its cap. A move direction in the water (a stroke) SHALL end it, as any energy spent does. A dive SHALL NOT count as floating. Thirst and wetness in the water are unchanged. With exactly 1 player, offline, the rule is the same.
+
+#### Scenario: Solo, floating with no strength
+- **GIVEN** one offline player in deep water with energy 0 and hands off the controls
+- **WHEN** 15 s pass
+- **THEN** energy is 5
+
+#### Scenario: A stroke ends it
+- **GIVEN** a floating player whose breather is running
+- **WHEN** they swim for 1 s
+- **THEN** the breather has stopped and the swim cost energy
+
+#### Scenario: Under water
+- **GIVEN** a player in a dive with no move direction
+- **WHEN** 15 s pass
+- **THEN** no breather has started

@@ -20,7 +20,7 @@ extends RefCounted
 ## With 2 to 4 players the extra bodies are spawned on the host in the same offline session (no
 ## second peer): they share by one rule, the thirstiest (or hungriest) claims a source first.
 ##
-## Not modelled (see openspec/changes/run-bot/design.md): exploring an island the player has not
+## Not modelled (see openspec/changes/archive/2026-12-10-run-bot/design.md): exploring an island the player has not
 ## seen (the bot knows where everything lies), reading time, menus, human aim and reaction beyond
 ## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire,
 ## rain catchers, fittings, the secret cay, trading and talking to NPCs.

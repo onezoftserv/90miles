@@ -40,6 +40,16 @@ During a run the HUD SHALL keep to a 640×360 budget. The meters sit in one wind
 - **WHEN** the HUD is drawn
 - **THEN** the journey row's rectangle is (152,20) to (380,30), the objective row lies inside (152,32) to (380,42) centred under it, and neither overlaps the clock row, the weather window, the needle's place, the note label, the teammate list's place or the crossing's strip
 
+#### Scenario: The longest teammate block
+- **GIVEN** a host with three clients, one named with 16 characters whose client is disconnected
+- **WHEN** the host's HUD is drawn
+- **THEN** the teammate list lies inside x 502 to 636 and y 4 to 90, shows that whole name and "Desconectado", and overlaps neither the clock row, the objective row, the needle's place nor the sign note's place
+
+#### Scenario: The top band holds together
+- **GIVEN** a solo run, offline, with exactly 1 player in a squall carrying the broken compass, with the objective row showing its longest line in Spanish and in English
+- **WHEN** the HUD is drawn
+- **THEN** the meters window, the clock row, the objective row, the weather window, the needle and the note label's place overlap none of each other, nor the teammate list's place (x 502 to 636), nor the crossing strip's places ((220,68) to (420,80) and (160,81) to (480,91))
+
 ### Requirement: Objective row
 The objective row SHALL name the local player's current goal in the session's language ("Objective while building the raft", "Objective at launch and at sea"), in at most 27 glyphs, inside (152,32) to (380,42), and be hidden when no goal applies, while a sign note is open or a paper card shows in its place, while a screen is over the run and while the run summary shows. It reads only synced state, so a client's row follows the host's. Drawing only. With exactly 1 player, offline, the run can be won by following the row alone.
 
@@ -57,6 +67,16 @@ The objective row SHALL name the local player's current goal in the session's la
 - **GIVEN** a solo player, offline, with exactly 1 player, riding a crossing while a libreta card shows
 - **WHEN** the HUD is drawn
 - **THEN** the card is at (200,22), the objective row and the journey row are hidden, and both show the moment the card leaves
+
+#### Scenario: The sign note covers the row
+- **GIVEN** a solo player, offline, with the objective row shown
+- **WHEN** they open the hut note, and then close it
+- **THEN** the objective row is hidden while the note is open and shows again after
+
+#### Scenario: English
+- **GIVEN** a solo player, offline, in English, with an empty inventory on the sandbar
+- **WHEN** the HUD is drawn
+- **THEN** the objective row reads "Build the raft: 0/6 wood"
 
 ## ADDED Requirements
 

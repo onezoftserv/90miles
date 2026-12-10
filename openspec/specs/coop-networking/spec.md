@@ -118,22 +118,27 @@ If a client disconnects, its player SHALL stay in the world as downed for 90 s, 
 - **THEN** there is no port to reach, and the solo player keeps playing alone
 
 ### Requirement: Difficulty scaling
-Difficulty SHALL be counted from the living, connected players when each island is set up: resource spawn rates multiply by 0.8 per such player beyond the first, and patrol count adds 1 per 2 such players, rounded down. Dropped and dead players do not count. One player (solo, or the last survivor of a party) gets ×1 and +0 patrols. Solo uses the same base numbers as co-op; there is no separate solo tuning. The secret cay (secret-cay) is never scaled: its handmade contents are the same for 1–4 players and it has no patrols. (Changes docs/GAME_DESIGN.md §10 "Co-op rules" for the cay only.)
+Difficulty SHALL be counted from the living, connected players when each island is set up (`CoopSession.island_difficulty`); dropped and dead players do not count. What an island holds and what the raft asks scale per head (island-generation "Per-head island contents" and "The raft's cost per head"): consumables (coconuts and food pick-ups) are the layout's units × (1 + 0.6 per player past the first), rounded half up (×1, ×1.6, ×2.2, ×2.8); a water pick-up gives 1 more cup per player past the first; the raft asks 2 more driftwood and 1 more rope per player past the first, and an island with a raft site holds that many more. The numbers are in `party_tuning.tres`. This replaces "resource spawn rates multiply by 0.8 per player beyond the first", which nothing read. The patrol count still adds 1 per 2 such players, rounded down, from the patrol boat's creature data (`party_extra_count_every_n_players`). A player who joins later brings their share at once, and nothing is taken back on that island when a player dies or drops. One player (solo, or the last survivor of a party) gets the layout's own units, the raft's base cost and +0 patrols. Solo uses the same base numbers as co-op; there is no separate solo tuning. The secret cay (secret-cay) is never scaled: its handmade contents are the same for 1–4 players and it has no patrols.
 
 #### Scenario: Three players
-- GIVEN a session with 3 players
-- WHEN an island is set up
-- THEN resource spawn rates are ×0.64 (0.8 × 0.8) and patrol count is +1
+- **GIVEN** a session with 3 players
+- **WHEN** an island with a raft site is set up
+- **THEN** its consumables are ×2.2, rounded half up, a seep of 2 cups gives 4, the raft asks 10 driftwood, 2 inner tubes and 5 rope, and the patrol count is +1
 
 #### Scenario: Solo island
-- **GIVEN** a solo session
+- **GIVEN** a solo session, offline, with exactly 1 player
 - **WHEN** an island is set up
-- **THEN** resource spawn rates are ×1 and the patrol count is unchanged
+- **THEN** it holds the layout's own units, the raft asks 6 driftwood, 2 inner tubes and 3 rope, and the patrol count is unchanged
 
 #### Scenario: Last survivor of four
 - **GIVEN** a 4-player run in which 3 players are dead
 - **WHEN** the next island is set up
-- **THEN** resource spawn rates are ×1 and the patrol count is unchanged
+- **THEN** it holds the layout's own units, the raft asks its base cost, and the patrol count is unchanged
+
+#### Scenario: A player joins later
+- **GIVEN** a host alone on an island laid for 1 player
+- **WHEN** a second player joins
+- **THEN** the island gains that player's share at once and the raft asks 8 driftwood, 2 inner tubes and 4 rope
 
 #### Scenario: The cay is not scaled
 - **GIVEN** a session with 4 players
@@ -176,22 +181,32 @@ A client SHALL send intents only to the host. The host SHALL ignore intents that
 - **THEN** the roster still shows "Papo" and the host sends no further roster updates for those requests
 
 ### Requirement: Pause
-In a solo session (one player, offline) the pause button SHALL open the pause menu and freeze the whole simulation (clock, meters, creatures, patrols, weather) until the player resumes. Co-op has no pause: with other players, or while hosting, the pause button pauses nothing and opens no menu; it only closes an open HUD panel (inventory-hud's crafting list). Save-and-quit is out of scope.
+The pause button SHALL open the run menu (ui-shell "Run menu") in every mode, unless a HUD panel is open (inventory-hud's crafting list, the sign note), which it closes instead. In a solo session (one player, offline) the menu also freezes the whole simulation (clock, meters, creatures, patrols, weather) until the player resumes. In co-op, or while hosting, nothing pauses: while the menu is open the local player moves, runs, interacts and uses nothing, and keeps a crouch they held. Save-and-quit is out of scope.
 
 #### Scenario: Solo pause
 - **GIVEN** a solo player
 - **WHEN** they press pause
-- **THEN** the pause menu shows and nothing in the simulation advances, and when they resume it runs again from where it stopped
+- **THEN** the run menu shows and nothing in the simulation advances, and when they resume it runs again from where it stopped
 
 #### Scenario: No pause in co-op
 - **GIVEN** a host with a client
-- **WHEN** either player presses pause
-- **THEN** nothing pauses and no pause menu shows
+- **WHEN** the client presses pause
+- **THEN** the run menu shows on the client only, nothing pauses on either peer, and the host's player and the clock keep going
+
+#### Scenario: Held still while the menu is open
+- **GIVEN** a host with a client whose player walks east, crouched
+- **WHEN** the client opens the run menu
+- **THEN** within 0.2 s the host has that player standing still and still crouched, its meters keep running on the host, and once the client closes the menu it moves again
 
 #### Scenario: Pause closes a panel in co-op
 - **GIVEN** a host with a client whose crafting list is open
 - **WHEN** the client presses pause
-- **THEN** the list closes, and nothing pauses
+- **THEN** the list closes, nothing pauses and the run menu stays closed
+
+#### Scenario: A host alone pauses nothing
+- **GIVEN** exactly 1 player hosting a run with nobody joined
+- **WHEN** they press pause
+- **THEN** the run menu shows with the "Menú" tab and the clock keeps going
 
 ### Requirement: Per-peer rate limits
 The host SHALL limit each client to 90 intents per second with a burst of 90, and to 1 s of simulated movement per second of real time with 1.25 s of slack, each intent counting at least one 1/60 s frame and at most 0.1 s. An intent counts once, when the host first applies it; repeats of it cost nothing. Every player, solo included, gets 3 quick-chat phrases in a burst, then one every 2 s. Over-limit messages are dropped. The host's own (solo) player's intents are never limited.
@@ -469,3 +484,134 @@ In a rematch, the host's old run SHALL be gone on every client before anything o
 - **GIVEN** a client whose old run sent movement and actions just before the host's rematch
 - **WHEN** those messages reach the host's new lobby
 - **THEN** the host ignores them: no body spawns and no state changes
+
+### Requirement: Hand-over
+A player SHALL be able to hand one unit of an item they carry to a teammate. The client sends the host a request that names only one of its own inventory slots and the teammate's peer, through an RPC marked `@rpc("any_peer", "call_local")`; the host decides everything else. The host moves the unit only when the giver is alive, standing, not a captive and not on a crossing; the slot holds an item that is not a keepsake; the receiver is another player of the run who is alive, standing, not a captive and in play; the two are within 1 tile (16 px, with the same 2 px leeway as a held press); and the receiver has the weight and a slot for one more unit. The unit keeps the uses it has left. Exactly one unit moves per request, both inventories change on the host and reach every peer through the inventory sync, and the host tells every peer who gave what to whom. A request that fails any check changes nothing, and the host answers the asking client with the reason. The request counts against the sender's action rate limit.
+
+With exactly 1 player there is no teammate: a request can only name the player themself or a peer that is not in the run, and the host refuses both.
+
+#### Scenario: Host to client
+- **GIVEN** a host and a client standing half a tile apart, the host's player carrying 2 coconuts
+- **WHEN** the host's player hands a coconut to the client's
+- **THEN** the host's player has 1 coconut, the client's has 1 on the host and on the client, and both peers are told a coconut went from the host to the client
+
+#### Scenario: Client to host
+- **GIVEN** a host and a client standing half a tile apart, the client's player carrying 3 coconuts
+- **WHEN** the client asks to hand the coconut in its slot 1 to the host's player
+- **THEN** the host moves one coconut, the client's inventory changes only when the host's state arrives, and the client's player has 2
+
+#### Scenario: Refused when the receiver is over weight
+- **GIVEN** a client's player with 1 coconut beside the host's player, who carries 30 of 30 weight
+- **WHEN** the client asks to hand the coconut over
+- **THEN** nothing moves and the host answers the client that the receiver cannot carry more
+
+#### Scenario: Refused when the receiver is full
+- **GIVEN** a receiver whose every slot is taken by items the coconut cannot stack with
+- **WHEN** a teammate asks to hand them a coconut
+- **THEN** nothing moves and the reason is that the receiver has no room
+
+#### Scenario: A forged request
+- **GIVEN** a client's player with 1 coconut in slot 1
+- **WHEN** the client asks to hand over an empty slot, a slot that does not exist, to a peer that is not in the run, and to itself
+- **THEN** the host changes no inventory and tells no peer of a hand-over
+
+#### Scenario: Downed players neither give nor receive
+- **GIVEN** two players within reach, one of them downed
+- **WHEN** either asks to hand the other an item
+- **THEN** the host refuses both
+
+#### Scenario: A half-used tool
+- **GIVEN** a player whose knife has 7 uses left
+- **WHEN** they hand it to a teammate
+- **THEN** the teammate's knife has 7 uses left
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run, offline, the player carrying 2 coconuts
+- **WHEN** a hand-over is asked for, to the player themself or to any other peer id
+- **THEN** the host refuses, the player still has 2 coconuts and no hand-over is announced
+
+### Requirement: Rest on every peer
+Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); the host decides and tells every peer in the run who rests and how (siesta or sleep), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo". Solo has no client: nothing is sent, and no count is shown for a party of one.
+
+#### Scenario: A client lies down
+- **GIVEN** a host and a client at night by a lit fire
+- **WHEN** the client presses rest
+- **THEN** the host has the client's player asleep, the client's own body lies still, both peers draw the mark over that body and the client reads "1 de 2 durmiendo"
+
+#### Scenario: A threat wakes both
+- **GIVEN** both players asleep and the pace at 6
+- **WHEN** a raid is warned
+- **THEN** both are awake on both peers, the pace is 1 and the client reads what woke it
+
+#### Scenario: A client's own copy changes nothing
+- **GIVEN** a host and a client, both awake
+- **WHEN** the client marks both players asleep in its own keeper
+- **THEN** the host has nobody asleep and the pace is 1
+
+#### Scenario: Solo sends nothing
+- **GIVEN** one offline player
+- **WHEN** they sleep and wake
+- **THEN** the rules run on their own peer with no message and no count
+
+### Requirement: Ánima
+A dead player in a run with at least one other player alive and in play MAY ask the host to do one of three things at a spot: point, warn, or nudge. The host SHALL answer only when the asker's player is dead, the spot is within 9 tiles of a living player in play, that act's cooldown (6 s, 20 s, 30 s) has run out for that player, and 2 s have passed since that player's last answered ask; the limits are data. An answered ask is shown on every peer; an unanswered one changes nothing and costs nothing.
+- Point: every peer shows a faint mark at the spot for a short time.
+- Warn: only when a hostile creature or a patrol is within 6 tiles of the spot, every peer shows a cold gust at the spot blowing from that threat. With no threat there the ask is not answered.
+- Nudge: the nearest loose pick-up within 1.5 tiles of the spot that weighs 1 or less, is a stack of 3 or fewer, takes no hold and is not concealed moves 12 px toward the nearest living player in play, on every peer and for any later joiner. It never moves onto water or onto ground nobody walks on, and an item already at that player's feet does not move.
+An ánima SHALL NOT change anything else: no player's meters, inventory or position, no creature, no structure, no noise. Clients never decide any of it. Solo: with exactly 1 player a dead player's run is over; every ask is refused, nothing is sent and nothing changes.
+
+#### Scenario: A dead player points
+- **GIVEN** a host and a client whose player is dead, the host's player alive
+- **WHEN** the client asks to point at a spot 1 tile from the host's player
+- **THEN** both peers show the mark at that spot, and the same ask 1 s later is not answered
+
+#### Scenario: A warning is never false
+- **GIVEN** a dead player and no threat within 6 tiles of the spot they look at
+- **WHEN** they ask to warn
+- **THEN** nothing is shown and their warning is still ready; with a raid crab 4 tiles from the spot, the gust is shown and the cooldown starts
+
+#### Scenario: A nudge brings a coconut a little closer
+- **GIVEN** a coconut lying 3 tiles east of the only living player
+- **WHEN** a dead teammate asks to nudge at the coconut
+- **THEN** one coconut lies 12 px nearer that player, on every peer, and nothing else changed
+
+#### Scenario: A nudge cannot move what is heavy or put anything in the water
+- **GIVEN** a piece of driftwood, or a coconut whose way toward the living player is water
+- **WHEN** a dead teammate asks to nudge it
+- **THEN** it stays where it is and the nudge is still ready
+
+#### Scenario: The living cannot ask
+- **GIVEN** a living client
+- **WHEN** it asks to point
+- **THEN** nothing is shown on any peer
+
+#### Scenario: Solo, nothing changes
+- **GIVEN** one offline player who has died
+- **WHEN** any of the three is asked
+- **THEN** it is refused, no mark is shown and nothing was sent
+
+### Requirement: Every peer reads a player's own voice
+When the host sets a background that has a `voice_dialogue_id`, it SHALL tell every other peer that player's peer id and the dialogue id, and tell them again whenever a peer joins; the player's background itself stays between the host and its owner. A receiver SHALL accept the message only from the host, drop an id that is not a dialogue file, keep it until that player's body has spawned if it has not yet, and use it only to pick that player's spoken lines. With exactly one player, offline, nothing is sent.
+
+#### Scenario: The client reads the host's slogans
+- **GIVEN** a host playing El Recomendado and a client playing a Médico
+- **WHEN** the run starts and the host's player says quick-chat slot 5
+- **THEN** on the client the bubble over the host's player reads "¡Atención: presencia de la autoridad competente!", and the client still does not know the host's background
+
+#### Scenario: A forged voice is dropped
+- **GIVEN** a client that holds the host's player's voice
+- **WHEN** that body is told a voice id that is no dialogue file
+- **THEN** the voice it holds is unchanged
+
+### Requirement: Sabor is the host's
+The Sabor meter and the playing song SHALL be host state. The host SHALL tell every other peer the Músico's meter, the song and its seconds left when the song changes, when the meter has moved 2 points (at most once a second) and every 5 s while either is held; a receiver SHALL accept it only from the host, drop a value that is not a finite number or a song the data does not have, and use it for drawing only. A client SHALL never start a song itself: playing is the host-checked item use. Every peer SHALL show the Músico's call over him as a song starts; only the Músico's own peer SHALL draw his Sabor mark. With exactly one player, offline, nothing is sent and the mark and the call show the same.
+
+#### Scenario: The client hears the song
+- **GIVEN** a host Músico with Sabor 34 and a client in the run
+- **WHEN** the host's player plays the maracas
+- **THEN** the client's copy of his Sabor names the son, and calling `play` on that copy starts nothing
+
+#### Scenario: Only the Músico sees his mark
+- **GIVEN** a host Músico and a client Mecánico
+- **WHEN** both screens draw
+- **THEN** the host's screen has the three pips under the Músico and the client's screen has no Sabor mark on any player

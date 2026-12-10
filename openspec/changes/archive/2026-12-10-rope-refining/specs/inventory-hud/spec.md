@@ -17,3 +17,13 @@ The list SHALL show every known workbench recipe and every known build-site reci
 - **GIVEN** a solo player at the hut's workbench and a known workbench recipe named "Anzuelo" that sets no list order
 - **WHEN** the list opens
 - **THEN** "Fogata" is the first row and highlighted, and "Anzuelo" comes after "Recogedor de lluvia"
+
+#### Scenario: Long rows
+- **GIVEN** a row longer than the panel's 29 characters
+- **WHEN** the list draws it
+- **THEN** it ends in "…" and stays on one line
+
+#### Scenario: A new recipe file
+- **WHEN** a writer adds a workbench recipe `.tres`
+- **THEN** the list shows it with no script change
+

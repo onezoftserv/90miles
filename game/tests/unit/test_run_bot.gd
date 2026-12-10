@@ -4,7 +4,7 @@ extends GutTest
 ## not break this file, and one that leaves them must. Every case but the last is exactly 1 player,
 ## offline (no hosting, no port, no second peer); the last walks 4 bodies on the offline host through
 ## the first island and its crossing. The measured table over 20 seeds is the manual scene
-## tests/manual/run_bot_table.tscn (openspec/changes/run-bot/design.md "Measured").
+## tests/manual/run_bot_table.tscn (openspec/changes/archive/2026-12-10-run-bot/design.md "Measured").
 
 const SEED: int = 1
 
