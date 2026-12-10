@@ -1,0 +1,80 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="4_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bidon.png" id="icon_bidon"]
+
+[sub_resource type="Resource" id="Resource_has_lamp"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"chismosa_seca"
+scope = 0
+
+[sub_resource type="Resource" id="Resource_take_lamp"]
+script = ExtResource("3_effect")
+kind = 9
+ref_id = &"chismosa_seca"
+
+[sub_resource type="Resource" id="Resource_give_lamp"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"chismosa"
+
+[sub_resource type="Resource" id="Resource_fill"]
+script = ExtResource("4_use")
+action = 11
+time_s = 2.0
+conditions = Array[ExtResource("2_condition")]([SubResource("Resource_has_lamp")])
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_take_lamp"), SubResource("Resource_give_lamp")])
+
+[sub_resource type="Resource" id="Resource_has_stick"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"driftwood"
+scope = 0
+
+[sub_resource type="Resource" id="Resource_has_rag"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"cloth"
+scope = 0
+
+[sub_resource type="Resource" id="Resource_take_stick"]
+script = ExtResource("3_effect")
+kind = 9
+ref_id = &"driftwood"
+
+[sub_resource type="Resource" id="Resource_take_rag"]
+script = ExtResource("3_effect")
+kind = 9
+ref_id = &"cloth"
+
+[sub_resource type="Resource" id="Resource_give_torch"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"torch"
+
+[sub_resource type="Resource" id="Resource_soak"]
+script = ExtResource("4_use")
+action = 11
+time_s = 4.0
+conditions = Array[ExtResource("2_condition")]([SubResource("Resource_has_stick"), SubResource("Resource_has_rag")])
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_take_stick"), SubResource("Resource_take_rag"), SubResource("Resource_give_torch")])
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_bidon")
+description_es = "Un bidón con un fondo de luz brillante. Da pa' llenar la chismosa cuatro veces, o pa' mojar un trapo en un palo y hacer un mechón. Pesa, y huele a apagón."
+description_en = "A drum with some kerosene left in the bottom. Enough to fill the chismosa four times, or to soak a rag on a stick for a torch. It is heavy, and it smells like a blackout."
+category = 4
+tags = Array[int]([10, 9])
+short_name_es = "bidón"
+short_name_en = "drum"
+weight = 4.0
+durability = 4
+uses = Array[ExtResource("4_use")]([SubResource("Resource_fill"), SubResource("Resource_soak")])
+id = &"bidon"
+name_es = "Bidón"
+name_en = "Fuel drum"

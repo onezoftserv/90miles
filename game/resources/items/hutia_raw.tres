@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_item"]
+[ext_resource type="Texture2D" uid="uid://cil7bep0a0frv" path="res://assets/art/items/hutia_raw.png" id="4_icon"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="5_use"]
+
+[sub_resource type="Resource" id="Resource_fill"]
+script = ExtResource("1_effect")
+meter = 2
+amount = 20.0
+
+[sub_resource type="Resource" id="Resource_sick"]
+script = ExtResource("1_effect")
+kind = 4
+meter = 6
+status = 3
+amount = -20.0
+duration_s = 30.0
+chance = 0.3
+
+[sub_resource type="Resource" id="Resource_eat"]
+script = ExtResource("5_use")
+time_s = 2.0
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_fill"), SubResource("Resource_sick")])
+
+[resource]
+script = ExtResource("3_item")
+description_es = "Una jutía recién cogía. Cruda llena poco y a veces cae mal; a la candela es otra cosa."
+description_en = "A hutía, just caught. Raw it fills little and sometimes goes down wrong; over the candela it is another thing."
+sprite = ExtResource("4_icon")
+category = 1
+tags = Array[int]([0, 14])
+stack_size = 2
+weight = 0.8
+uses = Array[ExtResource("5_use")]([SubResource("Resource_eat")])
+cooks_into = &"hutia_cooked"
+cook_time_s = 25.0
+id = &"hutia_raw"
+name_es = "Jutía cruda"
+name_en = "Raw hutía"

@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
+
+[sub_resource type="Resource" id="Resource_catch"]
+script = ExtResource("3_counter")
+trigger = 6
+response = 8
+radius_tiles = 1.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"hutia"
+name_es = "Jutía"
+name_en = "Hutía"
+description_es = "Un ratón grande y gordo del monte, más asustao que tú. Si te ve venir de pie sale echando; si te ve correr, antes. Se cansa pronto y se queda temblando un momento."
+description_en = "A big fat rodent of the scrub, more scared than you are. If it sees you coming upright it bolts; if it sees you run, sooner. It tires soon and stands shaking for a moment."
+hint_es = "Acércate agachao, o córrele hasta que se canse, o arrincónala contra el agua. Con la atarraya o el lazo en la mano la coges al momento."
+hint_en = "Come up crouching, or run it down until it tires, or corner it against the water. With the cast net or the snare in hand you take it at once."
+category = 1
+speed_tiles_s = 5.0
+damage = 0.0
+domains = Array[int]([0])
+behavior = 9
+disposition = 2
+retreat_time_s = 3.0
+sight_radius_tiles = 4.0
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_catch")])
+interact_hold_s = 1.0
+interact_prompt_id = &"catch_creature"
+spawn_rules = Array[ExtResource("2_rule")]([])
+loot = Dictionary[StringName, int]({
+&"hutia_raw": 1
+})
+leash_tiles = 9.0
+drawn_shape = &"hutia"
+interact_tool_kind = &"catch"

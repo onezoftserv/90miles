@@ -48,9 +48,10 @@ static func sea_heat_capped(context: MeterContext, tuning: SurvivalTuning) -> bo
 ## fire nearby drains. A fire only stops the drain, so one player can hold morale alone.
 ## Each downed teammate adds its own drain on top (coop-hands "The downed cost").
 static func morale_rate(context: MeterContext, tuning: SurvivalTuning) -> float:
-	var rate: float = 0.0
+	# animo-auras: what stands in range (company and fire included, as aura data) comes first.
+	var rate: float = context.aura_morale_per_s
 	if context.teammate_nearby:
-		rate = tuning.morale_company_per_s
-	elif context.phase == DataEnums.DayPhase.NIGHT and not context.near_fire:
-		rate = -tuning.morale_alone_night_per_s
+		rate += tuning.morale_company_per_s
+	elif context.phase == DataEnums.DayPhase.NIGHT and not context.near_fire and not context.aura_keeps_company:
+		rate -= tuning.morale_alone_night_per_s
 	return rate - maxf(context.downed_morale_drain_per_s, 0.0)

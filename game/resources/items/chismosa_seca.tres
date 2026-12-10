@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/chismosa_seca.png" id="icon_chismosa"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_chismosa")
+description_es = "Un pomito con una mecha de trapo y ni una gota adentro. Sin luz brillante no alumbra na': llénala con el bidón."
+description_en = "A little bottle with a rag wick and not a drop inside. Without kerosene it lights nothing: fill it from the drum."
+category = 3
+tags = Array[int]([2])
+weight = 0.4
+id = &"chismosa_seca"
+name_es = "Chismosa seca"
+name_en = "Empty chismosa"

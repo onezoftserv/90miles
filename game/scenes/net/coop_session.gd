@@ -242,6 +242,8 @@ func _ready() -> void:
 	capture = CaptureScene.new()
 	capture.name = CaptureScene.NODE_NAME
 	add_child(capture)
+	# la-chismosa, bengala, smouldering-scrub: the session's lights and smoke, on every peer.
+	LightKeeper.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -748,6 +750,43 @@ func request_hold(slot: int) -> void:
 	var holder := body(_sender())
 	if holder != null and slot >= -1 and slot < holder.inventory.slots.size():
 		holder.held_slot = slot
+
+
+## recetas-de-oficio: this peer's player plays background `id`. These two messages go through the
+## session, not the player's body: the session's path exists on both peers for the whole
+## connection, while one peer can still hold a body the other has freed (a rematch, a body that is
+## leaving), and a message addressed to a missing node is an engine error on the receiver. A
+## message that arrives after its run ended finds no body and is dropped.
+func ask_background(id: StringName) -> void:
+	request_background.rpc_id(HOST_ID, String(id))
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_background(id: String) -> void:
+	if not multiplayer.is_server():
+		return
+	var oficio := Oficio.of(body(multiplayer.get_remote_sender_id()))
+	if oficio != null:
+		oficio.asked(id)
+
+
+## Host: `peer`'s own client hears what its player is and has learned, unless that peer is the host
+## itself, has dropped or is not connected.
+func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> void:
+	if not multiplayer.is_server() or peer == multiplayer.get_unique_id() or body(peer) == null:
+		return
+	if is_dropped(peer) or not multiplayer.get_peers().has(peer):
+		return
+	receive_background.rpc_id(peer, id, learned_list)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_background(id: String, learned_list: PackedStringArray) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	var oficio := Oficio.of(body(multiplayer.get_unique_id()))
+	if oficio != null:
+		oficio.take_state(id, learned_list)
 
 
 ## This peer's player deposits what they carry into the build site at `site_path` and works it.

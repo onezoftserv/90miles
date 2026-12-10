@@ -26,6 +26,7 @@ category = 1
 tags = Array[int]([0, 14])
 stack_size = 2
 uses = Array[ExtResource("5_0i0vj")]([SubResource("Resource_0rixg")])
+spoil_s = 1800.0
 id = &"hutia_cooked"
 name_es = "Jutía asada"
 name_en = "Cooked hutía"

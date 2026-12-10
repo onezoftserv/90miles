@@ -49,9 +49,10 @@ var _since_drain_s: float = INF
 @onready var _bleeding_row: StatusRow = $Panel/Bars/Bleeding
 
 
-## The meters this panel shows, or null.
+## The meters this panel shows, or null (none bound, or their body is gone: the panel can outlive
+## its player under the host-lost screen, and a freed object must never reach a typed parameter).
 func shown() -> SurvivalMeters:
-	return _meters
+	return _meters if is_instance_valid(_meters) else null
 
 
 func _ready() -> void:
@@ -114,7 +115,9 @@ func row_shown(meter: DataEnums.Meter) -> bool:
 		DataEnums.Meter.MORALE:
 			# animo-tiers: forced visions at a resting Ánimo still show the row, which names them.
 			var seeing: bool = _meters != null and is_instance_valid(_meters) and _meters.hallucinating
-			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or (trend != null and trend.falling()) or seeing
+			# luto: the row stays on show while a death holds Ánimo under its ceiling.
+			var mourning: bool = _meters != null and is_instance_valid(_meters) and Luto.carries(_meters)
+			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or (trend != null and trend.falling()) or seeing or mourning
 	return true
 
 

@@ -110,6 +110,8 @@ SPEC_IDS = {
     "thirst_low", "raft_hit", "loudhailer", "thunder", "arrival", "compass_rattle",
     # 2026-12-10, change patrol-sounds: the step, the stroke and the squad's oars.
     "footstep", "swim_stroke", "oar_stroke",
+    # 2026-12-10, change danger-music: the danger stem and the patrol layer.
+    "music_danger", "music_patrol",
 }
 
 

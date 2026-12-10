@@ -46,6 +46,12 @@ kind = 8
 ref_id = &"rope"
 count = 2
 
+[sub_resource type="Resource" id="Effect_teach_salao"]
+script = ExtResource("6_effect")
+kind = 20
+target = 2
+ref_id = &"pescado_salao"
+
 [sub_resource type="Resource" id="Quest_la_nasa"]
 script = ExtResource("3_quest")
 id = &"ramon_la_nasa"
@@ -55,7 +61,7 @@ description_es = "Ramón tiene una nasa desfondada y la espalda no le da. Con do
 description_en = "Ramón has a trap with its bottom out and a bad back. Two pieces of driftwood mend it, and he doesn't ask for free."
 kind = 2
 steps = Array[ExtResource("4_step")]([SubResource("Step_bring_wood")])
-rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_lobster"), SubResource("Effect_give_rope")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_lobster"), SubResource("Effect_give_rope"), SubResource("Effect_teach_salao")])
 
 [resource]
 script = ExtResource("1_npc")

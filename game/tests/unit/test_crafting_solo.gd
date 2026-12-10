@@ -58,6 +58,9 @@ func test_a_solo_player_completes_every_recipe_alone() -> void:
 		var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
 		body.inventory.from_net([])
 		body.global_position = Vector2.ZERO
+		# Re-pinned 2026-12-10 (recetas-de-oficio): a recipe only some backgrounds know is made alone
+		# by a solo player of one of them; every other recipe by a player with no background at all.
+		body.background_id = recipe.backgrounds[0] if recipe.is_oficio() else &""
 		_give_everything(body, recipe)
 		var done: bool = false
 		var placed: BuildSite = null
@@ -75,6 +78,16 @@ func test_a_solo_player_completes_every_recipe_alone() -> void:
 		elif recipe.ground_craft:
 			# fire-anywhere: a ground recipe is made where the player stands, clear of everything built.
 			body.global_position = Vector2(400, 400)
+			# Re-pinned 2026-12-10 (la-nasa, salpreso): a ground recipe that asks for an item in hand
+			# (the rope for the trap, the catch for the rack) is made by a player who has it in hand.
+			body.held_slot = -1
+			if not recipe.ground_in_hand_ids.is_empty():
+				var in_hand: StringName = recipe.ground_in_hand_ids[0]
+				if body.inventory.count_id(in_hand) == 0:
+					body.inventory.add(in_hand, 1)
+				for index: int in body.inventory.slots.size():
+					if body.inventory.slots[index].item_id == in_hand:
+						body.held_slot = index
 			var made: Node2D = body.crafter.make_on_ground(body.position)
 			done = made != null
 			if made != null:
@@ -85,9 +98,12 @@ func test_a_solo_player_completes_every_recipe_alone() -> void:
 		# island-pressure: a staged build is worked by holding interact, and its work costs energy (the
 		# raft's 120 s cost 120, more than a full bar: a meal's worth stands in halfway).
 		body.intent = MoveIntent.create(Vector2.ZERO, false, false, recipe.is_staged())
-		body.crafter.advance((recipe.time_s + 1.0) / 2.0)
+		# Re-pinned 2026-12-10 (recetas-de-oficio): a background's manía may slow its own recipe (the
+		# Músico's maracas take 25 s, not 20), so the work lasts the longer of the two times.
+		var work_s: float = maxf(recipe.time_s, body.crafter.recipe_time(recipe)) + 1.0
+		body.crafter.advance(work_s / 2.0)
 		body.meters.energy = SurvivalMeters.MAX_ENERGY
-		body.crafter.advance((recipe.time_s + 1.0) / 2.0)
+		body.crafter.advance(work_s / 2.0)
 		body.intent = MoveIntent.new()
 		assert_false(body.crafter.is_crafting(), "%s completes" % id)
 		if placed != null:

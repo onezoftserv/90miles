@@ -33,6 +33,8 @@ var libreta: Libreta
 ## The card on the HUD, or null before `open` and after the HUD goes.
 var card: LibretaCard
 var _closed: bool = false
+# la-cruz: the sign whose note is open, so its visit is written once the note closes.
+var _reading: Node = null
 
 
 ## Makes the keeper of `to`'s run. The profile is read from (and later saved to) `profile_path`.
@@ -75,6 +77,9 @@ func open(hud: Node) -> void:
 	var note := hud.get(&"sign_note") as SignNote
 	if note != null:
 		note.opened.connect(card.clear)
+		# la-cruz: a cross read by the player writes its line once its note is put away.
+		note.opened.connect(_on_note_opened.bind(note))
+		note.closed.connect(_on_note_closed)
 	if _local_body() != null:
 		_show_promise()
 	else:
@@ -171,6 +176,20 @@ func _on_landed() -> void:
 	land()
 
 
+func _on_note_opened(note: SignNote) -> void:
+	_reading = note.sign_node if is_instance_valid(note) else null
+
+
+# la-cruz: the note the player was reading closed; a cross's visit goes in the libreta (and shows).
+func _on_note_closed() -> void:
+	var read: Node = _reading
+	_reading = null
+	var entry: Dictionary = AnimoPlaces.visited(self, read)
+	if not entry.is_empty():
+		_show(entry)
+		line_written.emit(entry)
+
+
 func _on_player_spawned(peer_id: int, _body: PlayerBody) -> void:
 	if peer_id == session.multiplayer.get_unique_id():
 		session.player_spawned.disconnect(_on_player_spawned)
@@ -195,6 +214,10 @@ static func _page(entry: Dictionary, locale: String) -> Dictionary:
 # On the sandbar, two cells east of the hut note: a sign with the line the last run left (this
 # peer's profile; the default line before any run). It goes with the island's furniture.
 func _place_note() -> void:
+	# la-cruz: the cross a run before left stands on its island (the host's profile; AnimoPlaces).
+	var places := AnimoPlaces.of(session)
+	if places != null:
+		places.place_remembered(perfil)
 	if travel.history.current_index() != SANDBAR_INDEX or left_note() != null:
 		return
 	var island: SandbarIsland = travel.island

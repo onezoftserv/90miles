@@ -82,8 +82,20 @@ enum Availability {
 @export var ground_craft: bool = false
 ## Energy the hold costs when no fast tool is carried (lighting by friction).
 @export var ground_energy: float = 0.0
+## la-nasa, salpreso (crafting-inventory "Ground craft in hand"): with ids here, the ground recipe is
+## offered only while one of these items is the one in the player's hand (the selected slot), and it
+## is tried before the ground recipes that list none. Empty: offered whatever is in hand.
+@export var ground_in_hand_ids: Array[StringName] = []
 ## A fire's burn time in seconds when it is built from this recipe; 0 uses CraftingTuning.fire_burn_s.
 @export var burn_s: float = 0.0
+
+@export_group("Dismantle")
+## desbaratar (crafting-inventory "Taking a structure down"): seconds a player holds interact on the
+## finished STRUCTURE to take it down; 0 means it cannot be taken down.
+@export var dismantle_s: float = 0.0
+## Item id -> count the player who takes it down gets back (what does not fit lies on its cell).
+## A carried kit is an item here like any other (the rain catcher's `rain_catcher_kit`).
+@export var dismantle_returns: Dictionary[StringName, int] = {}
 
 @export_group("Output")
 ## ITEM, STRUCTURE, VESSEL, VESSEL_UPGRADE or VESSEL_REPAIR.
@@ -111,11 +123,38 @@ enum Availability {
 ## WeatherData id that triggers one yield (rain catcher: squall).
 @export var produce_on_weather_id: StringName = &""
 
+@export_group("Animo")
+## animo-auras: the Ánimo aura the finished structure carries (a row of
+## res://resources/animo_auras.tres); empty carries none. A structure that can be lit carries it
+## only while lit.
+@export var animo_aura_id: StringName = &""
+
+@export_group("Crafting list")
+## Where the recipe sits on the bench's list (inventory-hud "Crafting list contents"): lower first,
+## recipes of one order by Spanish name. The structures a new player needs first carry a low order
+## (the fire 10, the rain catcher 20); a recipe that sets none sorts after them.
+@export var list_order: int = 100
+
 @export_group("Availability")
 ## KNOWN, TAUGHT_BY_NPC (kept by carry-over) or NPC_CRAFTS (only that companion crafts it).
 @export var availability: Availability = Availability.KNOWN
 ## NPC id who teaches or crafts it.
 @export var npc_id: StringName = &""
+## Recetas de oficio: the backgrounds that know this recipe from the start. Empty: every player
+## knows it. A player of another background makes it only once the run taught it to them (an NPC's
+## favour, a found text: EffectData TEACH_RECIPE). Never set on a recipe a run needs to be won.
+@export var backgrounds: Array[StringName] = []
+
+
+## True when only some backgrounds know it from the start (recetas-de-oficio).
+func is_oficio() -> bool:
+	return not backgrounds.is_empty()
+
+
+## Whether a player of `background_id` knows it with nothing learned: an open recipe, or one of
+## that background's own.
+func open_to(background_id: StringName) -> bool:
+	return backgrounds.is_empty() or (not background_id.is_empty() and backgrounds.has(background_id))
 
 
 ## True for a build-site recipe that lists stages.
@@ -131,9 +170,12 @@ func has_work_cost() -> bool:
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"inputs": &"items",
+		&"ground_in_hand_ids": &"items",
+		&"dismantle_returns": &"items",
 		&"requires_upgrade_ids": &"recipes",
 		&"output_item_id": &"items",
 		&"produces_item_id": &"items",
 		&"produce_on_weather_id": &"weather",
 		&"npc_id": &"npcs",
+		&"backgrounds": &"backgrounds",
 	}

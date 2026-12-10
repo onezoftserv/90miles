@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="4_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/torch.png" id="icon_torch"]
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("3_effect")
+kind = 43
+ref_id = &"torch"
+param = &"set"
+
+[sub_resource type="Resource" id="Resource_place"]
+script = ExtResource("4_use")
+action = 7
+time_s = 0.5
+spends_use = false
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_set")])
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_torch")
+description_es = "Un palo con un trapo amarrao en la punta. Alumbra más que la chismosa y espanta más cangrejos, pero dura poco, el agua lo mata y se ve desde más lejos."
+description_en = "A stick with a rag tied to its tip. It gives more light than the chismosa and scares more crabs, but it does not last, water kills it and it shows from farther."
+category = 3
+tags = Array[int]([2])
+weight = 0.6
+durability = 4
+uses = Array[ExtResource("4_use")]([SubResource("Resource_place")])
+id = &"torch"
+name_es = "Mechón"
+name_en = "Torch"

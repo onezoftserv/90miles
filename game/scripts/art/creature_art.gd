@@ -33,6 +33,10 @@ static func frames_problems(data: CreatureData) -> PackedStringArray:
 	# no creature frames either.
 	if data.behavior == CreatureData.Behavior.SEARCH_CAPTURE and data.sprite_frames == null:
 		return problems
+	# noisy-nests, el-rastro, perro-flaco: a creature with a `drawn_shape` is drawn from simple shapes
+	# by the mood look (CreatureMood) until it has frames.
+	if data.sprite_frames == null and not data.drawn_shape.is_empty():
+		return problems
 	if data.sprite_frames == null:
 		problems.append("%s has no sprite_frames" % data.id)
 	elif not CreatureAnim.has_idle(data.sprite_frames.get_animation_names()):

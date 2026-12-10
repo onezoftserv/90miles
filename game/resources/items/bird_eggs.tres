@@ -27,6 +27,7 @@ tags = Array[int]([0])
 stack_size = 5
 weight = 0.1
 uses = Array[ExtResource("5_5a6dh")]([SubResource("Resource_q5yra")])
+spoil_s = 1800.0
 id = &"bird_eggs"
 name_es = "Huevos de pájaro"
 name_en = "Bird eggs"

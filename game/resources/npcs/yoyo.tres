@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+poi_id = &"flotsam_line"
+min_island = 5
+max_island = 5
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Un lanchero de treinta y pico con un fuera de borda soviético que no arranca. Si le consigues piezas antes de que caiga el sol, te remolca un tramo del cruce."
+description_en = "A boatman in his thirties with a Soviet outboard that won't start. Find him parts before sundown and he tows you a stretch of the crossing."
+category = 2
+age = 34
+dialogue_mode = 1
+dialogue_id = &"yoyo_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+id = &"yoyo"
+name_es = "Yoyo"
+name_en = "Yoyo"

@@ -26,6 +26,7 @@ category = 1
 tags = Array[int]([0, 14])
 stack_size = 2
 uses = Array[ExtResource("5_14t00")]([SubResource("Resource_jix4b")])
+spoil_s = 1800.0
 id = &"fish_cooked"
 name_es = "Pescado asado"
 name_en = "Cooked fish"

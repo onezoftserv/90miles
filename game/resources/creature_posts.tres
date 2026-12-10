@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CreaturePostTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/ai/creature_post_rule.gd" id="1_rule"]
+[ext_resource type="Script" path="res://scripts/ai/creature_post_table.gd" id="2_table"]
+
+[sub_resource type="Resource" id="Resource_colony"]
+script = ExtResource("1_rule")
+creature_id = &"gull_colony"
+chance = 0.5
+first_island_index = 2
+terrain = Array[int]([3, 4])
+min_landing_tiles = 8
+clear_tiles = 2
+
+[sub_resource type="Resource" id="Resource_tied"]
+script = ExtResource("1_rule")
+creature_id = &"fisherman_dog"
+chance = 0.35
+first_island_index = 3
+terrain = Array[int]([4, 7, 3])
+min_landing_tiles = 10
+clear_tiles = 2
+
+[sub_resource type="Resource" id="Resource_stray"]
+script = ExtResource("1_rule")
+creature_id = &"stray_dog"
+chance = 0.4
+first_island_index = 2
+terrain = Array[int]([3, 4])
+min_landing_tiles = 5
+clear_tiles = 2
+
+[resource]
+script = ExtResource("2_table")
+rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray")])

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BoatmanData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/boatman_data.gd" id="1_boatman"]
+
+[resource]
+script = ExtResource("1_boatman")
+accepted_parts = Array[StringName]([&"spark_plug", &"fuel_hose", &"wreck_battery", &"wreck_motor"])
+parts_needed = 3
+heavy_reach_tiles = 3.0
+heavy_part_worth = 2
+scatter_parts = Array[StringName]([&"spark_plug", &"fuel_hose", &"spark_plug", &"fuel_hose"])
+scatter_min_tiles = 5.0
+min_stay_s = 150.0
+hurry_s = 60.0
+tow_flag = &"lanchero_tow"
+tow_cut = 0.35
+tow_min_left_s = 60.0
+consolation_item = &"rope"
+consolation_count = 1

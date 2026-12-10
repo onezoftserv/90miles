@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Un nicho de piedras con una Virgencita de yeso, el manto azul descascarao. Alguien le dejó un cabo de vela y un centavo. Aquí uno respira mejor."
+description_en = "A niche of stones with a little plaster Virgin, her blue mantle flaking. Someone left her a candle stub and a one-cent coin. A person breathes easier here."
+min_island = 2
+chance = 0.5
+once_per_run = false
+placement = 1
+animo_aura_id = &"virgen"
+id = &"virgen_del_cayo"
+name_es = "La Virgencita del cayo"
+name_en = "The little Virgin of the cay"

@@ -5,7 +5,9 @@ extends RefCounted
 ## from every player of the session), START_ROUTE, SET_FLAG and CLEAR_FLAG (the run flags in the
 ## session's RunRecord; nothing outside a session), NOISE and SMOKE (the world event bus), and
 ## TRAVEL_NEXT_ISLAND and TRAVEL_PREVIOUS_ISLAND (guardacostas-capture: the session's IslandTravel
-## releases or restarts the party, on the host only); any other kind is skipped with one warning.
+## releases or restarts the party, on the host only), and TEACH_RECIPE (recetas-de-oficio: the subject
+## learns the recipe for this run, or with PARTY or ALL_PLAYERS every player of the session does);
+## any other kind is skipped with one warning.
 ## Anything that restores hunger is a meal
 ## (survival-meters). An effect with delay_s waits in the subject's meters for that many seconds of
 ## their own time (frozen while they are out of play), then applies to them.
@@ -18,7 +20,8 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.GIVE_ITEM, EffectData.Kind.TAKE_ITEM, EffectData.Kind.START_ROUTE,
 	EffectData.Kind.SET_FLAG, EffectData.Kind.CLEAR_FLAG, EffectData.Kind.NOISE, EffectData.Kind.SMOKE,
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
-	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS,
+	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
+	EffectData.Kind.DECOY,
 ]
 
 ## animo-tiers: the dice of a chance-gated APPLY_STATUS, 0 to 1; a test replaces it.
@@ -69,6 +72,15 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			_make_noise(effect, actor)
 		EffectData.Kind.SMOKE:
 			_raise_smoke(actor)
+		EffectData.Kind.DECOY:
+			# bengala, la-chismosa: a flare thrown along the actor's facing, or (param "set") the
+			# light in hand set down; the session's LightKeeper does it, on the host.
+			LightKeeper.apply_decoy(effect, actor)
+		EffectData.Kind.TEACH_RECIPE:
+			for player: PlayerBody in _players_hit(effect, subject):
+				var oficio := Oficio.of(player)
+				if oficio != null:
+					oficio.learn(effect.ref_id)
 		_:
 			_warn(effect.kind)
 

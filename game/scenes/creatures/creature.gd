@@ -58,8 +58,31 @@ var dinghy_t: float = 0.0
 var squad_serial: int = 0
 var squad_call: int = 0
 
+## Synced (noisy-nests): the step its stir meter stands at (Stir.Level: 0 calm, 1 rustle, 2 alert,
+## 3 swarm). The host's Stir writes it; every peer draws it (CreatureMood).
+var stir_level: int = 0
+## Synced (sueno-acumulado): it sleeps; its brain does not run, and every peer draws it asleep.
+var asleep: bool = false
+## Host (enredado): seconds it is still tangled in a thrown net: it does not move, bite or steal.
+var tangled_s: float = 0.0:
+	set(value):
+		tangled_s = value
+		tangled = value > 0.0
+## Synced (enredado): it is tangled; every peer draws the net over it (NetOver).
+var tangled: bool = false
+## Synced (perro-flaco): how many times it has barked; every peer draws and plays a bark as it grows.
+var voice_serial: int = 0
+## Host (noisy-nests): its stir meter, made on its first tick when its data has stir rules.
+var stir: Stir = null
+## Host (sueno-acumulado): seconds of sleep left, and how many times it has been put to sleep.
+var sleep_left_s: float = 0.0
+var sleeps: int = 0
+
 # It has an INTERACT counter: its prompt shows while its brain allows (CreatureBrain.can_interact).
 var _interactive: bool = false
+# It takes something a player can have in hand (Feeding): its prompt shows to that player.
+var _fed: bool = false
+var _listening: bool = false
 
 @onready var interactable: Interactable = $Interactable
 
@@ -73,12 +96,16 @@ static func make(creature_data: CreatureData) -> Creature:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_child(NetOver.new())  # enredado: drawing only.
 	var shoo_counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
 	interactable.hold_time_s = data.interact_hold_s if data != null else 0.0
 	if data != null and not data.interact_prompt_id.is_empty():
 		interactable.prompt_id = data.interact_prompt_id
 	_interactive = shoo_counter != null
-	interactable.enabled = _interactive
+	_fed = Feeding.is_fed(data)
+	interactable.enabled = _interactive or _fed
+	if data != null:
+		interactable.tool_kind = data.interact_tool_kind
 	if brain != null:
 		interactable.priority = brain.interact_priority()
 	interactable.interacted.connect(_on_interacted)
@@ -96,7 +123,7 @@ func _ready() -> void:
 ## none.
 func attach_sync() -> void:
 	var config := SceneReplicationConfig.new()
-	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup"]
+	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled"]
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
 		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])
@@ -154,15 +181,82 @@ func advance(delta: float) -> void:
 		if lifetime_s <= 0.0:
 			queue_free()
 		return
-	if world == null or brain == null:
+	# enredado: a tangled creature waits the net out: nothing of it runs.
+	if tangled_s > 0.0:
+		tangled_s = maxf(tangled_s - delta, 0.0)
+		windup = 0.0
+		return
+	if world == null or data == null:
+		return
+	# noisy-nests: its stir meter runs whether or not it has a brain, and asleep too (noise wakes it).
+	if data.stir != null:
+		if stir == null:
+			stir = Stir.new()
+		_listen()
+		stir.tick(self, world, delta)
+	# sueno-acumulado: asleep, its brain does not run.
+	if asleep:
+		windup = 0.0
+		sleep_left_s -= delta
+		if sleep_left_s <= 0.0:
+			wake()
+		return
+	if _fed and Feeding.auto(self, world):
+		return
+	if brain == null:
 		return
 	windup = 0.0
 	brain.tick(self, world, delta)
 	state_id = brain.state
 
 
+## Host (sueno-acumulado): puts it to sleep; each sleep of this creature lasts the data's
+## `sleep_repeat_factor` of the one before, never under `sleep_min_s`. Returns the seconds it sleeps.
+func sleep_for(base_s: float) -> float:
+	var length: float = sleep_length(data, base_s, sleeps)
+	sleeps += 1
+	asleep = true
+	sleep_left_s = length
+	windup = 0.0
+	return length
+
+
+## How long the sleep after `before` earlier ones lasts for a creature of `of_data`.
+static func sleep_length(of_data: CreatureData, base_s: float, before: int) -> float:
+	return maxf(base_s * pow(of_data.sleep_repeat_factor, before), of_data.sleep_min_s)
+
+
+## Host: it wakes (its time is up, or noise woke it).
+func wake() -> void:
+	asleep = false
+	sleep_left_s = 0.0
+
+
+## True when it has a verb of its own to offer now (its INTERACT counter, while its brain allows).
+func has_own_interaction() -> bool:
+	return _interactive and brain != null and brain.can_interact(self)
+
+
+# Host: its stir meter hears the world's noises.
+func _listen() -> void:
+	if _listening or world == null or not is_instance_valid(world.events):
+		return
+	_listening = true
+	world.events.noise_made.connect(_on_world_noise)
+
+
+func _on_world_noise(at: Vector2, radius_tiles: float, source: StringName) -> void:
+	if stir != null and data != null and data.stir != null:
+		stir.hear(self, at, radius_tiles, source)
+
+
 ## A player shoos it from `by`; true if it fled. Out of reach (the counter's radius) is refused.
 func shoo(by: Node2D) -> bool:
+	# sueno-acumulado, perro-flaco: what the player has in hand may be something it takes.
+	if _fed and by is PlayerBody and Feeding.feed(self, by as PlayerBody):
+		if brain != null:
+			state_id = brain.state
+		return true
 	var counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
 	if counter == null or brain == null or by.global_position.distance_to(global_position) > counter.radius_tiles * CreatureNav.TILE:
 		return false
@@ -179,8 +273,11 @@ func _physics_process(delta: float) -> void:
 		if is_patrol():
 			view().step_client(self, delta)
 	# Every peer: the prompt follows the synced state (a nest is kicked in only while it is quiet).
-	if _interactive and brain != null:
+	# A creature that only takes food follows the same rule; with no brain it is offered while awake.
+	if (_interactive or _fed) and brain != null:
 		interactable.enabled = brain.can_interact(self)
+	elif _fed:
+		interactable.enabled = not asleep
 
 
 func _on_interacted(by: Node) -> void:

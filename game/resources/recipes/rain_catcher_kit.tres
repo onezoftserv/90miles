@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "El bulto del recogedor, armao donde 'tás parao. Sin banco y en un momento."
+description_en = "The packed rain catcher, set up where you stand. No bench, and in a moment."
+inputs = Dictionary[StringName, int]({
+&"rain_catcher_kit": 1
+})
+station = 0
+time_s = 1.0
+placement_terrain = Array[int]([3, 4, 6, 7, 8])
+ground_craft = true
+dismantle_s = 3.0
+dismantle_returns = Dictionary[StringName, int]({
+&"rain_catcher_kit": 1
+})
+output_kind = 1
+produces_item_id = &"rain_cup"
+produce_count = 1
+produce_on_weather_id = &"squall"
+id = &"rain_catcher_kit"
+name_es = "Recogedor de lluvia"
+name_en = "Rain catcher"

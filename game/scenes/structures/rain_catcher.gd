@@ -26,6 +26,8 @@ func _ready() -> void:
 		recipe = GameState.content.get_entry(&"recipes", &"rain_catcher") as RecipeData
 	interactable.hold_time_s = 0.0
 	interactable.interacted.connect(_on_interacted)
+	# desbaratar: an empty catcher can be taken down for what its recipe returns (its packed kit).
+	Dismantle.attach(self)
 
 
 ## The interact prompt names the item it yields.
@@ -34,6 +36,11 @@ func prompt_target(_by: Node, locale: String) -> String:
 	if recipe != null:
 		item = GameState.content.get_entry(&"items", recipe.produces_item_id) as ItemData
 	return item.get_display_name(locale) if item != null else ""
+
+
+## desbaratar: a catcher holding water is not taken down; the water is taken first.
+func can_dismantle() -> bool:
+	return cups <= 0
 
 
 ## The session's entity spawner adds it to a catcher it spawns: `cups` from the host, with the spawn

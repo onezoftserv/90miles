@@ -1,0 +1,87 @@
+class_name DangerMusicTuning
+extends Resource
+## danger-music: the numbers of the music's danger state and its patrol layer, saved as
+## res://resources/danger_music_tuning.tres. Sound only: nothing here is read by the simulation.
+## A threat is named by its creature's behaviour and state, "<CreatureData.Behavior>.<state name>"
+## (the brain's own names()), so a new creature or a new state needs no script.
+
+const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
+
+@export_group("Stems")
+## Sound bank loop ids. An id the bank does not list is asked for all the same and stays silent
+## (AudioManager.set_music_level), so a missing stem never breaks a run.
+@export var danger_id: StringName = &"music_danger"
+@export var patrol_id: StringName = &"music_patrol"
+## The calm bed, when Milestone G brings one: it plays while there is no danger. Empty: silence.
+@export var calm_id: StringName = &""
+## Loop levels (0 to 1, on top of each stem's bank level).
+@export_range(0.0, 1.0, 0.01) var danger_level: float = 1.0
+@export_range(0.0, 1.0, 0.01) var calm_level: float = 1.0
+## The calm bed's level while the danger stem plays.
+@export_range(0.0, 1.0, 0.01) var calm_level_in_danger: float = 0.0
+
+@export_group("What counts as a threat")
+## A creature in one of these states is a threat while it is within `engage_tiles` of the viewer.
+@export var near_states: Array[StringName] = []
+## A creature in one of these states is a threat anywhere on the viewer's island (a raid wave out of
+## its nest, a patrol boat on alert, soldiers ashore). Not read while the viewer rides a crossing.
+@export var island_states: Array[StringName] = []
+## Tiles within which a `near_states` creature starts the danger, and the wider reach within which
+## it keeps a danger already playing (the distance hysteresis).
+@export var engage_tiles: float = 7.0
+@export var disengage_tiles: float = 11.0
+## At sea a warned shark fin is a threat from its warning until this long after its strike time.
+@export var shark_linger_s: float = 2.0
+
+@export_group("Hold times")
+## Seconds a threat must last before the danger starts (a creature brushing a state for a frame).
+@export var enter_after_s: float = 0.4
+## Seconds the danger plays at least, whatever happens.
+@export var min_danger_s: float = 8.0
+## Seconds with no threat before the danger ends.
+@export var calm_after_s: float = 10.0
+## Seconds of calm at least before a new danger may start.
+@export var min_calm_s: float = 3.0
+
+@export_group("Patrol layer")
+## A boat in sight within `patrol_near_tiles` of the viewer plays the layer in full; it falls to
+## nothing at `patrol_far_tiles`.
+@export var patrol_near_tiles: float = 8.0
+@export var patrol_far_tiles: float = 30.0
+## The layer's level as a boat's horizon warning ends (it grows from 0 over the warning).
+@export_range(0.0, 1.0, 0.01) var patrol_horizon_level: float = 0.5
+## The layer's level while the squad's dinghy is out (rowing in, ashore, rowing out).
+@export_range(0.0, 1.0, 0.01) var patrol_squad_level: float = 1.0
+## The layer moves in this many equal steps, and changes step only when the raw level has moved
+## more than `patrol_step_slack` of a step past the edge (so a boat at an edge does not flutter).
+@export var patrol_steps: int = 4
+@export_range(0.0, 0.49, 0.01) var patrol_step_slack: float = 0.25
+## The layer's level is multiplied by this while the danger stem plays.
+@export_range(0.0, 1.0, 0.01) var patrol_level_in_danger: float = 0.6
+
+
+## The key a creature's state is listed under.
+static func state_key(behavior: CreatureData.Behavior, state_name: StringName) -> StringName:
+	return StringName("%s.%s" % [CreatureData.Behavior.find_key(behavior), state_name])
+
+
+## What is wrong with the numbers, one line each; empty when they are sound.
+func problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	if danger_id == &"":
+		found.append("danger_id is empty")
+	if near_states.is_empty() and island_states.is_empty():
+		found.append("no state is a threat")
+	for key: StringName in near_states + island_states:
+		var parts: PackedStringArray = String(key).split(".")
+		if parts.size() != 2 or not CreatureData.Behavior.has(parts[0]) or parts[1].is_empty():
+			found.append("%s is not <Behavior>.<STATE>" % key)
+	if engage_tiles <= 0.0 or disengage_tiles < engage_tiles:
+		found.append("disengage_tiles must be at least engage_tiles, both above 0")
+	if enter_after_s < 0.0 or min_danger_s <= 0.0 or calm_after_s <= 0.0 or min_calm_s < 0.0:
+		found.append("the hold times must be positive")
+	if patrol_far_tiles <= patrol_near_tiles:
+		found.append("patrol_far_tiles must be beyond patrol_near_tiles")
+	if patrol_steps < 1:
+		found.append("patrol_steps must be at least 1")
+	return found

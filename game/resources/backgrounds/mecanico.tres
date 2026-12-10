@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BackgroundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+
+[resource]
+script = ExtResource("1_background")
+description_es = "Mantuvo andando un almendrón del 52 con alambre, fe y piezas de lavadora rusa. Si tiene tuercas, lo arregla; si no tiene, también."
+description_en = "Kept a '52 almendrón running on wire, faith and parts from a Russian washing machine. If it has nuts, he fixes it; if it doesn't, he fixes it anyway."
+skill_summary_es = "Construcción: balsas más rápido, remienda en la mitad del tiempo"
+skill_summary_en = "Building: faster rafts, mends in half the time"
+skills = Array[int]([2])
+mania_es = "Suda la gota gorda: le da más sed."
+mania_en = "Sweats buckets: gets thirsty faster."
+meter_drain_per_min = Dictionary[int, float]({
+1: 0.6
+})
+id = &"mecanico"
+name_es = "Mecánico"
+name_en = "Mecánico (mechanic)"

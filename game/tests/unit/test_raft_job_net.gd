@@ -124,8 +124,17 @@ func test_a_client_starts_a_mend_from_its_list() -> void:
 	hud.craft_list.open_raft(_raft(client))
 	assert_true(hud.craft_list.is_open())
 	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 50/100"]))
-	assert_eq(hud.craft_list.row_texts(), PackedStringArray(["Clavazón", "Defensas", "Remiendo", "Toldo"]))
-	assert_true(hud.craft_list.choose(2), "the mend goes to the host")
+	# Re-pinned 2026-12-10 (la-chismosa adds the fitting "Farol"; other changes of the same wave add
+	# theirs): the list is checked for the four rows it always had, in name order, and the mend is
+	# chosen by its name, so one more fitting no longer breaks this test.
+	var rows: PackedStringArray = hud.craft_list.row_texts()
+	var kept := PackedStringArray()
+	for row: String in rows:
+		if row in ["Clavazón", "Defensas", "Remiendo", "Toldo"]:
+			kept.append(row)
+	assert_eq(kept, PackedStringArray(["Clavazón", "Defensas", "Remiendo", "Toldo"]))
+	assert_true(rows.has("Farol"), "la-chismosa: the raft's lamp is a fitting on the list")
+	assert_true(hud.craft_list.choose(rows.find("Remiendo")), "the mend goes to the host")
 	assert_true(await wait_until(_has_job.bind(host), TIMEOUT_S), "the host opens the mend on the raft")
 	assert_true(await wait_until(_has_job.bind(client), TIMEOUT_S), "and the client shows it")
 

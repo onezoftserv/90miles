@@ -27,6 +27,7 @@ tags = Array[int]([0, 14])
 stack_size = 3
 weight = 0.5
 uses = Array[ExtResource("5_2mstn")]([SubResource("Resource_iiqw5")])
+spoil_s = 1800.0
 id = &"crab_cooked"
 name_es = "Cangrejo asado"
 name_en = "Cooked crab"

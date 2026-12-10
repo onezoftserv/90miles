@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="CompanionBadgeTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/companion_badge_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+thirst_need_at = 30.0
+health_need_at = 40.0
+max_badges = 3
+badge_height_px = 21.0
+gap_px = 2.0
+bar_width_px = 40.0
+health_bar_px = 4.0
+thirst_bar_px = 3.0
+health_color = Color(0.41568627, 0.74509804, 0.18823529, 1)
+thirst_color = Color(0.38823529, 0.60784314, 1, 1)
+track_color = Color(0.24705882, 0.24705882, 0.45490196, 1)
+refresh_s = 0.25
+need_color = Color(0.8745098, 0.44313725, 0.14901961, 1)
+gone_color = Color(0.60784314, 0.67843137, 0.71764706, 1)
+words = Dictionary[StringName, PackedStringArray]({
+&"carry": PackedStringArray("No puede caminar", "Can't walk"),
+&"cure": PackedStringArray("Pide %s", "Needs %s"),
+&"gone": PackedStringArray("Ya no 'tá", "Gone"),
+&"hurt": PackedStringArray("'Tá mal", "In a bad way"),
+&"water": PackedStringArray("Tiene sed", "Thirsty")
+})

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Oficio de maestro: el trapo pasa'o por la hierba con el sereno de la madrugada y exprimido en un vaso. Geografía de sexto grado. El trapo no sale de esa."
+description_en = "A teacher's craft: the rag dragged through the grass in the small-hours dew and wrung into a cup. Sixth-grade geography. The rag doesn't survive it."
+inputs = Dictionary[StringName, int]({
+&"cloth": 1,
+&"dry_grass": 1
+})
+time_s = 25.0
+work_energy_per_s = 0.3
+exhausted_work_factor = 0.25
+output_item_id = &"rain_cup"
+backgrounds = Array[StringName]([&"maestro"])
+id = &"agua_de_sereno"
+name_es = "Agua de sereno"
+name_en = "Dew water"

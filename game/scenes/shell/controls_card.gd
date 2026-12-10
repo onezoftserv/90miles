@@ -25,6 +25,7 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"interact", "label": "Interactuar", "keys": [&"interact"], "pad": [&"interact"]},
 	{"id": &"use_item", "label": "Usar objeto", "keys": [&"use_item"], "pad": [&"use_item"]},
 	{"id": &"give_item", "label": "Dar objeto", "keys": [&"give_item"], "pad": [&"give_item"], "group": true},
+	{"id": &"rest", "label": "Descansar, dormir", "keys": [&"rest"], "pad": [&"rest"]},
 	{"id": &"pick_item", "label": "Elegir objeto", "range": [&"slot_1", &"slot_12"], "pad": [&"slot_prev", &"slot_next"]},
 	{"id": &"craft_list", "label": "Lista de fabricar", "keys": [&"list_up", &"list_down"], "pad": [&"list_up", &"list_down"]},
 	{"id": &"quick_chat", "label": "Chat rápido", "keys": [&"quick_chat"], "pad": [&"quick_chat"], "group": true},

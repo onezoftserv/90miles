@@ -1,0 +1,189 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_duelo_epitaph_1"]
+script = ExtResource("3_dl")
+id = &"duelo_epitaph_1"
+speaker_id = &"narrator"
+text_es = "Aquí se quedó alguien que iba pa'l norte. Que la tierra le sea leve."
+text_en = "Someone bound north stayed here. May the earth rest lightly on them."
+
+[sub_resource type="Resource" id="Line_duelo_epitaph_2"]
+script = ExtResource("3_dl")
+id = &"duelo_epitaph_2"
+speaker_id = &"narrator"
+text_es = "Remó hasta donde pudo. Lo que faltaba lo llevamos nosotros."
+text_en = "Rowed as far as they could. We carry what was left."
+
+[sub_resource type="Resource" id="Line_duelo_epitaph_3"]
+script = ExtResource("3_dl")
+id = &"duelo_epitaph_3"
+speaker_id = &"narrator"
+text_es = "No llegó, pero salió. Eso ya es bastante."
+text_en = "Did not arrive, but set out. That is already a great deal."
+
+[sub_resource type="Resource" id="Line_duelo_epitaph_4"]
+script = ExtResource("3_dl")
+id = &"duelo_epitaph_4"
+speaker_id = &"narrator"
+text_es = "Aquí descansa quien compartió su agua."
+text_en = "Here rests one who shared their water."
+
+[sub_resource type="Resource" id="Line_duelo_epitaph_5"]
+script = ExtResource("3_dl")
+id = &"duelo_epitaph_5"
+speaker_id = &"narrator"
+text_es = "En alguna casa todavía esperan. Si pasas por aquí, acuérdate."
+text_en = "In some house they are still waiting. If you pass this way, remember."
+
+[sub_resource type="Resource" id="Line_duelo_epitaph_6"]
+script = ExtResource("3_dl")
+id = &"duelo_epitaph_6"
+speaker_id = &"narrator"
+text_es = "El mar no se lo llevó to'. Aquí queda su nombre, dicho bajito."
+text_en = "The sea did not take everything. Their name stays here, said softly."
+
+[sub_resource type="Resource" id="State_epitaph"]
+script = ExtResource("2_ds")
+state = &"epitaph"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_epitaph_1"), SubResource("Line_duelo_epitaph_2"), SubResource("Line_duelo_epitaph_3"), SubResource("Line_duelo_epitaph_4"), SubResource("Line_duelo_epitaph_5"), SubResource("Line_duelo_epitaph_6")])
+
+[sub_resource type="Resource" id="Line_duelo_rite_cross_1"]
+script = ExtResource("3_dl")
+id = &"duelo_rite_cross_1"
+speaker_id = &"narrator"
+text_es = "Dos palos amarrados con soga, mirando pa'l mar. No dice nombre. No hace falta."
+text_en = "Two sticks lashed with rope, facing the sea. It gives no name. It does not need one."
+
+[sub_resource type="Resource" id="State_rite_cross"]
+script = ExtResource("2_ds")
+state = &"rite_cross"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_rite_cross_1")])
+
+[sub_resource type="Resource" id="Line_duelo_luto_rite_1"]
+script = ExtResource("3_dl")
+id = &"duelo_luto_rite_1"
+speaker_id = &"player"
+text_es = "Le hicimos su despedida en la orilla. No pesa menos, pero ya se puede cargar."
+text_en = "We said our goodbye on the shore. It weighs no less, but now it can be carried."
+
+[sub_resource type="Resource" id="Line_duelo_luto_rite_2"]
+script = ExtResource("3_dl")
+id = &"duelo_luto_rite_2"
+speaker_id = &"player"
+text_es = "Dije su nombre mirando pa'l agua. El mar no contestó. Yo tampoco esperaba que contestara."
+text_en = "I said their name facing the water. The sea didn't answer. I wasn't expecting it to."
+
+[sub_resource type="Resource" id="Line_duelo_luto_rite_3"]
+script = ExtResource("3_dl")
+id = &"duelo_luto_rite_3"
+speaker_id = &"player"
+text_es = "Le dejé algo en la orilla, pa' que sepa que seguimos. Mañana remo por los dos."
+text_en = "I left something on the shore, so they know we're going on. Tomorrow I row for both of us."
+
+[sub_resource type="Resource" id="Line_duelo_luto_rite_4"]
+script = ExtResource("3_dl")
+id = &"duelo_luto_rite_4"
+speaker_id = &"player"
+text_es = "Lloré lo que había que llorar. Después recogí el remo."
+text_en = "I cried what there was to cry. Then I picked up the oar."
+
+[sub_resource type="Resource" id="State_luto_rite"]
+script = ExtResource("2_ds")
+state = &"luto_rite"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_luto_rite_1"), SubResource("Line_duelo_luto_rite_2"), SubResource("Line_duelo_luto_rite_3"), SubResource("Line_duelo_luto_rite_4")])
+
+[sub_resource type="Resource" id="Line_duelo_memorial_rite_1"]
+script = ExtResource("3_dl")
+id = &"duelo_memorial_rite_1"
+speaker_id = &"player"
+text_es = "No sé de quién era la balsa. Le dejé algo igual. En alguna casa 'tarán esperando."
+text_en = "I don't know whose raft it was. I left something anyway. Somewhere a house must be waiting."
+
+[sub_resource type="Resource" id="Line_duelo_memorial_rite_2"]
+script = ExtResource("3_dl")
+id = &"duelo_memorial_rite_2"
+speaker_id = &"player"
+text_es = "Un chaleco vacío en la arena. Me quedé un rato. Era lo único que podía darle."
+text_en = "An empty life vest on the sand. I stayed a while. It was all I had to give."
+
+[sub_resource type="Resource" id="Line_duelo_memorial_rite_3"]
+script = ExtResource("3_dl")
+id = &"duelo_memorial_rite_3"
+speaker_id = &"player"
+text_es = "Salió igual que yo, con lo mismo que yo. Le hice su despedida, por si nadie más pudo."
+text_en = "They set out the same as me, with the same as me. I said their goodbye, in case nobody else could."
+
+[sub_resource type="Resource" id="State_memorial_rite"]
+script = ExtResource("2_ds")
+state = &"memorial_rite"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_memorial_rite_1"), SubResource("Line_duelo_memorial_rite_2"), SubResource("Line_duelo_memorial_rite_3")])
+
+[sub_resource type="Resource" id="Line_duelo_cruz_visit_1"]
+script = ExtResource("3_dl")
+id = &"duelo_cruz_visit_1"
+speaker_id = &"player"
+text_es = "Me senté un rato al lao de su cruz. No dije na'. No hacía falta."
+text_en = "I sat a while beside their cross. I said nothing. There was no need."
+
+[sub_resource type="Resource" id="Line_duelo_cruz_visit_2"]
+script = ExtResource("3_dl")
+id = &"duelo_cruz_visit_2"
+speaker_id = &"player"
+text_es = "Le conté cuánto falta. Creo que le hubiera gustado saberlo."
+text_en = "I told them how far is left. I think they'd have liked to know."
+
+[sub_resource type="Resource" id="Line_duelo_cruz_visit_3"]
+script = ExtResource("3_dl")
+id = &"duelo_cruz_visit_3"
+speaker_id = &"player"
+text_es = "Toqué la cruz antes de irme. Pa' que no se quede tan solo este cayo."
+text_en = "I touched the cross before I left. So this cay doesn't stay quite so alone."
+
+[sub_resource type="Resource" id="State_cruz_visit"]
+script = ExtResource("2_ds")
+state = &"cruz_visit"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_cruz_visit_1"), SubResource("Line_duelo_cruz_visit_2"), SubResource("Line_duelo_cruz_visit_3")])
+
+[sub_resource type="Resource" id="Line_duelo_cruz_before_1"]
+script = ExtResource("3_dl")
+id = &"duelo_cruz_before_1"
+speaker_id = &"player"
+text_es = "Alguien se quedó aquí antes que yo. Le puse una piedra encima a su cruz, pa' que el viento no se la lleve."
+text_en = "Someone stayed here before me. I set a stone on their cross, so the wind won't take it."
+
+[sub_resource type="Resource" id="Line_duelo_cruz_before_2"]
+script = ExtResource("3_dl")
+id = &"duelo_cruz_before_2"
+speaker_id = &"player"
+text_es = "Esta cruz ya 'taba cuando llegué. Hizo el mismo camino que yo, hasta aquí. Yo sigo por los dos."
+text_en = "This cross was here when I arrived. They made the same journey I'm making, as far as here. I go on for both of us."
+
+[sub_resource type="Resource" id="Line_duelo_cruz_before_3"]
+script = ExtResource("3_dl")
+id = &"duelo_cruz_before_3"
+speaker_id = &"player"
+text_es = "No sé quién descansa aquí, y lo conozco de to'a la vida. Descansa, balsero."
+text_en = "I don't know who rests here, and I've known them all my life. Rest, balsero."
+
+[sub_resource type="Resource" id="State_cruz_before"]
+script = ExtResource("2_ds")
+state = &"cruz_before"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_duelo_cruz_before_1"), SubResource("Line_duelo_cruz_before_2"), SubResource("Line_duelo_cruz_before_3")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Duelo"
+name_en = "Mourning"
+kind = 1
+states = Array[ExtResource("2_ds")]([SubResource("State_epitaph"), SubResource("State_rite_cross"), SubResource("State_luto_rite"), SubResource("State_memorial_rite"), SubResource("State_cruz_visit"), SubResource("State_cruz_before")])
+id = &"duelo_lines"

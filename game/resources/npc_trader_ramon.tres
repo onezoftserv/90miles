@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="TraderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
+[ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Offer_rope"]
+script = ExtResource("2_offer")
+id = &"rope"
+item_id = &"rope"
+count = 1
+value = 4
+stock = 3
+
+[sub_resource type="Resource" id="Offer_line"]
+script = ExtResource("2_offer")
+id = &"line"
+item_id = &"fishing_line"
+count = 1
+value = 6
+stock = 1
+
+[resource]
+script = ExtResource("1_trader")
+offers = Array[ExtResource("2_offer")]([SubResource("Offer_rope"), SubResource("Offer_line")])
+wary_start = 0.5
+wary_markup = 0.5
+calm_per_value = 0.1
+favour_calms = 1.0
+reach_tiles = 3.0
+ask_gap_s = 0.25

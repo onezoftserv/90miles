@@ -459,6 +459,10 @@ func test_the_night_drain_stops_beside_a_fogatica_and_returns_when_it_dies() -> 
 	assert_eq(body.climate.phase, NIGHT)
 	body.global_position = fire.global_position + Vector2(3.0 * PlayerBody.TILE_SIZE, 0.0)
 	body.meters.morale = 50.0
+	# recetas-de-oficio (2026-12-10): a fresh install plays the Pescador, whose manía wears 0.5
+	# morale a minute ashore. This measures the fire and the night alone, so the body has no
+	# background here (a player with none has no manía); the numbers stay as pinned.
+	body.background_id = &""
 	for i: int in 600:
 		body._tick_meters(STEP_S)
 	assert_almost_eq(body.meters.morale, 50.0, 0.001, "60 s of night 3 tiles from the fogatica: morale holds")

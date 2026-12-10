@@ -18,6 +18,9 @@ const PIECES: Dictionary = {
 	&"raft_toldo": [&"tarp", [Vector2(0.0, -6.0)]],
 	&"raft_defensas": [&"inner_tube", [Vector2(-30.0, 2.0), Vector2(30.0, 2.0)]],
 	&"raft_clavazon": [&"nails", [Vector2(-18.0, 8.0), Vector2(18.0, 8.0)]],
+	# lo-pesao: the float drum lashed at the stern. (vela-de-lona's sail has no entry: at sea its
+	# mast point draws it.)
+	&"raft_tanque": [&"wreck_drum", [Vector2(0.0, 10.0)]],
 }
 ## A beached raft's centre from its origin.
 const ISLAND_CENTER: Vector2 = Vector2(0.0, -16.0)

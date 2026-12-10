@@ -26,6 +26,7 @@ category = 1
 tags = Array[int]([0, 14])
 stack_size = 2
 uses = Array[ExtResource("5_mtint")]([SubResource("Resource_r6jdv")])
+spoil_s = 1800.0
 id = &"iguana_cooked"
 name_es = "Iguana asada"
 name_en = "Cooked iguana"

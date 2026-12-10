@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_island"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+poi_id = &"lobster_traps"
+min_island = 5
+max_island = 5
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Un vecino de sesenta años con una libretica y un lápiz detrás de la oreja. Vigila el arrecife por su cuenta y, por un detallito al día, deja de vigilar."
+description_en = "A sixty-year-old neighbour with a little notebook and a pencil behind his ear. He watches the reef on his own account and, for a little something each day, stops watching."
+category = 2
+age = 60
+dialogue_mode = 1
+dialogue_id = &"eusebio_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
+id = &"eusebio"
+name_es = "Eusebio"
+name_en = "Eusebio"

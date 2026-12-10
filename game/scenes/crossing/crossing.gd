@@ -94,6 +94,8 @@ var shooed: Dictionary[int, bool] = {}
 var lookout: int = 0
 var early: Dictionary[int, bool] = {}
 var bailers: Dictionary[int, float] = {}
+## vela-de-lona (crossing "Tarp sail"): a fitted raft's sail: its state, its pace and its points.
+var sail: CrossingSail = CrossingSail.new()
 
 var _session: CoopSession
 # Host: seconds each rider has stood at their bow spot, aboard, untied and not paddling.
@@ -145,6 +147,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 				final = child.call(&"is_final_crossing")
 				break
 		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
+		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
+		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
 	if rolled != null:
 		# Every peer in the run heard the route start just before, so it has this crossing. A peer
@@ -229,6 +233,7 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 		for index: int in _peers.size():
 			_add_board(_peers[index], index)
 	_make_paddles()
+	sail.refit(self)
 	for index: int in _peers.size():
 		_enter_rider(_peers[index], index)
 	# The crossing's own HUD on every peer; it shows only to this crossing's riders.
@@ -320,7 +325,8 @@ func scroll_px() -> float:
 func advance(delta: float) -> void:
 	if finished or plan == null or not multiplayer.is_server():
 		return
-	elapsed_s += delta
+	# vela-de-lona: a set sail runs the crossing's clock faster (1 with none, furled or in a squall).
+	elapsed_s += delta * sail.pace(self)
 	steer.step(delta, tuning, _active_paddlers(), in_blow())
 	# Leaks drain before this step's beats fire, so a leak opened now drains from the next step.
 	_drain_leaks(delta)
@@ -386,6 +392,11 @@ func hit_every_vessel(amount: float) -> void:
 	integrity.hit(amount)
 	for peer: int in boards:
 		boards[peer].hit(amount)
+	_dirty = true
+
+
+## Host: something the clients hold changed (the sail): the state goes out on the next step.
+func touch() -> void:
 	_dirty = true
 
 
@@ -695,6 +706,7 @@ func receive_plan(plan_data: Array, vessel_value: float, vessel_max: float = 0.0
 			var top: float = float(route.vessel_integrity) + VesselFittings.bonus(fittings)
 			integrity.maximum = maxf(integrity.maximum, minf(vessel_max, top))
 			_shade_deck()
+			sail.refit(self)
 		integrity.value = clampf(vessel_value, 0.0, integrity.maximum)
 
 
@@ -728,7 +740,7 @@ func play_state() -> Dictionary:
 	var bailer_map: Dictionary = {}
 	bailer_map.merge(bailers)
 	var crew: Dictionary = {"lookout": lookout, "early": early.keys(), "bailers": bailer_map}
-	return {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list, "crew": crew}
+	return {"steer": steer.to_array(), "leaks": leaks.to_array(), "taken": taken_map, "fins": fin_map, "shooed": shooed_list, "crew": crew, "sail": sail.code()}
 
 
 ## Clients and joiners: the host's play state; malformed parts are ignored.
@@ -760,6 +772,7 @@ func apply_play(play: Dictionary) -> void:
 		_sync_shoo_points()
 	if play.get("crew") is Dictionary:
 		_apply_crew(play["crew"])
+	sail.read(play.get("sail"), self)
 
 
 # Clients: the host's stations (coop-hands "Raft stations"): the lookout (a rider, or 0), the beats
@@ -834,7 +847,7 @@ func _process(delta: float) -> void:
 	_scroll_px = fmod(_scroll_px + tuning.scroll_tiles_per_s * TILE_PX * route.speed_multiplier * delta, TILE_PX * 4.0)
 	# Clients run the host's clock and position forward between messages, so hazards slide smoothly.
 	if plan != null and not finished and is_inside_tree() and not multiplayer.is_server():
-		elapsed_s = minf(elapsed_s + delta, plan.length_s)
+		elapsed_s = minf(elapsed_s + delta * sail.pace(self), plan.length_s)
 		steer.extrapolate(delta, tuning)
 		_refresh_play_points()
 
@@ -853,6 +866,8 @@ func _fire(event: CrossingBeat) -> void:
 # The squall hits the vessel, or every board, once and, on a route a squall dumps from, throws in
 # every rider who is not tied down.
 func _squall() -> void:
+	# vela-de-lona: a sail still set rips in the blow.
+	sail.on_squall(self)
 	hit_every_vessel(tuning.squall_hit * route.squall_damage_multiplier)
 	if not route.dump_triggers.has(RouteData.DumpTrigger.SQUALL):
 		return

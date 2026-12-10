@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="FoundPageTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/found_page.gd" id="1_page"]
+[ext_resource type="Script" path="res://scripts/crafting/found_page_table.gd" id="2_table"]
+
+[sub_resource type="Resource" id="Page_calafateo"]
+script = ExtResource("1_page")
+item_id = &"receta_calafateo"
+poi_id = &"balsa_vacia"
+islands_per_run = 1
+
+[resource]
+script = ExtResource("2_table")
+pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo")])

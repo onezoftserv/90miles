@@ -29,8 +29,35 @@ extends ContentData
 @export var starting_items: Dictionary[StringName, int] = {}
 ## Yes/no abilities. A keepsake can grant one too.
 @export var perks: Array[DataEnums.Perk] = []
-## Passive bonuses (build ×2, catch interval 10 s, healing, text finding, noise, melee).
+## Passive bonuses (build ×2, catch interval 10 s, healing, text finding, noise, melee). The manía
+## (recetas-de-oficio) may be one: BUILD_SPEED or REPAIR_SPEED MULTIPLY below 1 slows this
+## background's bench and building work, or its raft mends (Oficio.work_factor).
 @export var modifiers: Array[ModifierData] = []
+
+@export_group("Manía")
+## The background's one mild drawback, said on the oficio screen (recetas-de-oficio).
+@export var mania_es: String = ""
+## English manía line.
+@export var mania_en: String = ""
+## Meter -> extra points that meter loses per real minute while the player is on an island and
+## standing (the other shape of a manía; Oficio.tick applies it on the host).
+@export var meter_drain_per_min: Dictionary[DataEnums.Meter, float] = {}
+
+
+## The manía line in `locale` (Spanish unless it starts with "en" and an English line exists).
+func mania_for(locale: String = "es") -> String:
+	if locale.begins_with("en") and not mania_en.is_empty():
+		return mania_en
+	return mania_es
+
+
+## The product of this background's MULTIPLY modifiers of `stat`, 1 with none.
+func factor(stat: ModifierData.Stat) -> float:
+	var product: float = 1.0
+	for modifier: ModifierData in modifiers:
+		if modifier != null and modifier.stat == stat and modifier.op == ModifierData.Op.MULTIPLY:
+			product *= modifier.value
+	return product
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

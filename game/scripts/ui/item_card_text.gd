@@ -1,0 +1,290 @@
+class_name ItemCardText
+extends RefCounted
+## item-card: the rows of the selected item's card, built from the item's own data by the rules the
+## game applies, so the card never says something the run does not do: the weight against the carry
+## limit, the uses with what they do (EffectLine, the cooling of a fruit included) and what they
+## ask for, the uses left, what the item lets you do (its capabilities, and its verbs as the tool in
+## hand), what it feeds (the fire, recipes), how long it keeps when the item says so, and what it
+## costs (what picking it up does, what its tags draw). Fields the simulation does not read yet
+## (worn slots, passive modifiers, cooking) are left out on purpose.
+
+enum Tone {
+	TITLE,
+	PLAIN,
+	WARN,
+	DIM,
+}
+
+const SEPARATOR: String = " · "
+const LIST: String = ", "
+const INDENT: String = "  "
+const ELLIPSIS: String = "…"
+
+var lines: PackedStringArray = PackedStringArray()
+var tones: PackedInt32Array = PackedInt32Array()
+
+
+## The card of `item` held in `held` by `body`. `recipes` are the names of what the item goes into,
+## `solo` leaves out the uses made on a teammate, and `table` is the tool verbs (null: the standard
+## ones). Null `item` gives no rows.
+static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = "es", recipes: PackedStringArray = PackedStringArray(), solo: bool = true, table: ToolVerbTable = null) -> ItemCardText:
+	var card := ItemCardText.new()
+	if item == null or tuning == null or words == null:
+		return card
+	var width: int = tuning.row_chars()
+	var count: int = held.count if held != null else 1
+	var title: String = item.get_display_name(locale)
+	card._add(words.line(&"count", locale) % [title, count] if count > 1 else title, Tone.TITLE, width)
+	card._add(weight_row(item, count, body, tuning, words, locale), Tone.PLAIN, width)
+	if item.durability > 1 and held != null:
+		card._add(tuning.word(&"uses_left", locale) % [held.uses_left, item.durability], Tone.WARN if held.uses_left <= 1 else Tone.PLAIN, width)
+	# The first use in full; each other use on one row. A use on a teammate is left out solo.
+	var listed: int = 0
+	for action: ItemUseData in item.uses:
+		if action == null or listed >= tuning.max_uses or (solo and action.can_target_others):
+			continue
+		var parts: PackedStringArray = use_parts(action, body, tuning, words, locale)
+		if action.can_target_others:
+			parts[0] = tuning.word(&"use_other", locale) % parts[0]
+		if listed == 0:
+			card._wrap(parts, SEPARATOR, Tone.PLAIN, width)
+		else:
+			card._add(SEPARATOR.join(parts), Tone.PLAIN, width)
+		listed += 1
+	var able: PackedStringArray = capability_phrases(item, words, locale)
+	if not able.is_empty():
+		card._wrap(_led(tuning.word(&"good_for", locale), able), LIST, Tone.PLAIN, width)
+	var in_hand: PackedStringArray = tool_phrases(item, tuning, words, locale, table)
+	if not in_hand.is_empty():
+		card._wrap(_led(tuning.word(&"in_hand", locale), in_hand), LIST, Tone.PLAIN, width)
+	var fuel: String = fuel_row(item, body, tuning, locale)
+	if not fuel.is_empty():
+		card._add(fuel, Tone.PLAIN, width)
+	# What it costs, before what it is merely good to know: the rows past max_rows are dropped.
+	var spoil_s: float = spoil_seconds(item, tuning)
+	var left_s: float = spoil_left(held, tuning)
+	if spoil_s > 0.0 and left_s > 0.0:
+		card._add(tuning.word(&"spoils_left", locale) % [span(left_s, tuning, locale), span(spoil_s, tuning, locale)], Tone.WARN, width)
+	elif spoil_s > 0.0:
+		card._add(tuning.word(&"spoils", locale) % span(spoil_s, tuning, locale), Tone.WARN, width)
+	var touch: PackedStringArray = pickup_parts(item, body, words, locale)
+	if not touch.is_empty():
+		card._wrap(_led(tuning.word(&"on_pickup", locale), touch), SEPARATOR, Tone.WARN, width)
+	for tag: DataEnums.ItemTag in item.tags:
+		var note: String = tuning.tag_note(tag, locale)
+		if not note.is_empty():
+			card._add(note, Tone.WARN, width)
+	if not recipes.is_empty():
+		var names: PackedStringArray = recipes.slice(0, tuning.max_recipes)
+		if recipes.size() > names.size():
+			names[names.size() - 1] += ELLIPSIS
+		card._wrap(_led(tuning.word(&"makes", locale), names), LIST, Tone.PLAIN, width)
+	if item.stack_size > 1:
+		card._add(tuning.word(&"stack", locale) % item.stack_size, Tone.DIM, width)
+	var about: String = item.description_en if locale.begins_with("en") and not item.description_en.is_empty() else item.description_es
+	if not about.is_empty() and tuning.description_rows > 0 and not item.tags.has(DataEnums.ItemTag.UNKNOWN):
+		var rows: PackedStringArray = wrap_words(about.replace("\n", " "), width)
+		if rows.size() > tuning.description_rows:
+			rows = rows.slice(0, tuning.description_rows)
+			rows[rows.size() - 1] = cut(rows[rows.size() - 1] + ELLIPSIS, width)
+		for row: String in rows:
+			card._add(row, Tone.DIM, width)
+	card._trim(tuning.max_rows)
+	return card
+
+
+## "Peso 0,5 de 30", or for a stack "Peso 0,5 · x3 = 1,5 de 30": one unit, the stack and the limit.
+static func weight_row(item: ItemData, count: int, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = "es") -> String:
+	var point: String = words.line(&"decimal_point", locale)
+	var limit: float = body.inventory.tuning.weight_limit if is_instance_valid(body) and body.inventory != null else (load("res://resources/crafting_tuning.tres") as CraftingTuning).weight_limit
+	var unit: String = InventoryStrip.decimal(item.weight, point)
+	if count > 1:
+		return tuning.word(&"weight_stack", locale) % [unit, count, InventoryStrip.decimal(item.weight * count, point), InventoryStrip.decimal(limit, point)]
+	return tuning.word(&"weight_one", locale) % [unit, InventoryStrip.decimal(limit, point)]
+
+
+## One use as parts to wrap: "Beber: Sed +15", "Hambre +5", "Calor -20", "pide abrir el coco".
+static func use_parts(action: ItemUseData, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = "es") -> PackedStringArray:
+	var parts: PackedStringArray = EffectLine.parts(action, body, null, words, locale, true)
+	for condition: ConditionData in action.conditions:
+		if condition != null and condition.kind == ConditionData.Kind.HAS_CAPABILITY and not condition.negate:
+			var phrase: String = words.tool_phrase(condition.capability, locale)
+			if not phrase.is_empty():
+				parts.append(tuning.word(&"use_needs", locale) % phrase)
+	var verb: String = words.use_verb(action.action, locale)
+	if parts.is_empty():
+		return PackedStringArray([verb])
+	parts[0] = tuning.word(&"use", locale) % [verb, parts[0]]
+	return parts
+
+
+## What the item lets its holder do, by its capabilities ("abrir el coco", "abrir la lata").
+static func capability_phrases(item: ItemData, words: HudText, locale: String = "es") -> PackedStringArray:
+	var phrases: PackedStringArray = []
+	for capability: DataEnums.Capability in item.capabilities:
+		var phrase: String = words.tool_phrase(capability, locale)
+		if not phrase.is_empty() and not phrases.has(phrase):
+			phrases.append(phrase)
+	return phrases
+
+
+## What the item does as the tool in hand (tool-verbs), one phrase per kind of target it has a verb
+## on: the tuning's phrase for the kind, else the verb's own prompt word.
+static func tool_phrases(item: ItemData, tuning: ItemCardTuning, words: HudText, locale: String = "es", table: ToolVerbTable = null) -> PackedStringArray:
+	var phrases: PackedStringArray = []
+	if item.capabilities.is_empty():
+		return phrases
+	var rows: ToolVerbTable = table if table != null else ToolVerbTable.standard()
+	if rows == null:
+		return phrases
+	for verb: ToolVerb in rows.verbs:
+		if verb == null or not item.capabilities.has(verb.capability):
+			continue
+		var phrase: String = tuning.tool_kind_word(verb.target_kind, locale)
+		if phrase.is_empty():
+			phrase = words.prompt_verb(verb.prompt_id, locale).to_lower()
+		if not phrase.is_empty() and not phrases.has(phrase):
+			phrases.append(phrase)
+	return phrases
+
+
+## "Leña: +90 s de candela" for the item the fire is fed with, else "".
+static func fuel_row(item: ItemData, body: PlayerBody, tuning: ItemCardTuning, locale: String = "es") -> String:
+	if not is_instance_valid(body) or body.inventory == null or body.inventory.tuning == null:
+		return ""
+	var crafting: CraftingTuning = body.inventory.tuning
+	if crafting.fire_feed_item_id == &"" or crafting.fire_feed_item_id != item.id or crafting.fire_feed_s <= 0.0:
+		return ""
+	return tuning.word(&"fuel", locale) % span(crafting.fire_feed_s, tuning, locale)
+
+
+## The seconds `item` keeps before it spoils, 0 when it does not say (read by name: the field
+## belongs to another change and an item may not have it).
+static func spoil_seconds(item: ItemData, tuning: ItemCardTuning) -> float:
+	return _first_above_zero(item, tuning.spoil_fields)
+
+
+## The seconds the stack in `held` has left before it spoils, 0 when the slot does not say.
+static func spoil_left(held: InventorySlot, tuning: ItemCardTuning) -> float:
+	return _first_above_zero(held, tuning.spoil_left_fields)
+
+
+static func _first_above_zero(from: Object, fields: Array[StringName]) -> float:
+	if from == null:
+		return 0.0
+	for field: StringName in fields:
+		if not field in from:
+			continue
+		var value: Variant = from.get(field)
+		if (value is float or value is int) and float(value) > 0.0:
+			return float(value)
+	return 0.0
+
+
+## What picking the item up does (guao's rash, the oysters' cuts), as EffectLine says it.
+static func pickup_parts(item: ItemData, body: PlayerBody, words: HudText, locale: String = "es") -> PackedStringArray:
+	if item.pickup_effects.is_empty():
+		return PackedStringArray()
+	var touch := ItemUseData.new()
+	touch.effects = item.pickup_effects
+	var parts: PackedStringArray = EffectLine.parts(touch, body, null, words, locale, true)
+	# A status it gives ("Quemadura"), which the effect line of a use has no word for.
+	for effect: EffectData in item.pickup_effects:
+		if effect == null or effect.kind != EffectData.Kind.APPLY_STATUS:
+			continue
+		var status: String = words.status_word(effect.status, locale)
+		if not status.is_empty() and not parts.has(status):
+			parts.append(status)
+	return parts
+
+
+## "90 s" under two minutes, else whole minutes ("4 min").
+static func span(seconds: float, tuning: ItemCardTuning, locale: String = "es") -> String:
+	if seconds < 120.0:
+		return tuning.word(&"seconds", locale) % roundi(seconds)
+	return tuning.word(&"minutes", locale) % roundi(seconds / 60.0)
+
+
+## `parts` joined by `joiner` into rows of at most `width` glyphs; a part never splits unless it is
+## longer than a row by itself (then it is cut with "…"). Rows after the first start indented.
+static func wrap_parts(parts: PackedStringArray, joiner: String, width: int) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	var row: String = ""
+	for part: String in parts:
+		if part.is_empty():
+			continue
+		var lead: String = "" if rows.is_empty() else INDENT
+		if row.is_empty():
+			row = cut(lead + part, width)
+		elif row.length() + joiner.length() + part.length() <= width:
+			row += joiner + part
+		else:
+			rows.append(row + joiner.rstrip(" "))
+			row = cut(INDENT + part, width)
+	if not row.is_empty():
+		rows.append(row)
+	for i: int in rows.size():
+		rows[i] = cut(rows[i], width)
+	return rows
+
+
+## `text` broken at spaces into rows of at most `width` glyphs.
+static func wrap_words(text: String, width: int) -> PackedStringArray:
+	var rows: PackedStringArray = []
+	var row: String = ""
+	for word: String in text.split(" ", false):
+		if row.is_empty():
+			row = cut(word, width)
+		elif row.length() + 1 + word.length() <= width:
+			row += " " + word
+		else:
+			rows.append(row)
+			row = cut(word, width)
+	if not row.is_empty():
+		rows.append(row)
+	return rows
+
+
+## `value` in at most `width` glyphs, ending in "…" when cut.
+static func cut(value: String, width: int) -> String:
+	if value.length() <= width:
+		return value
+	return value.left(maxi(width - 1, 0)) + ELLIPSIS
+
+
+func size() -> int:
+	return lines.size()
+
+
+func tone(index: int) -> Tone:
+	return tones[index] as Tone
+
+
+## Every row on one line each (tests and the tooltip read it).
+func text() -> String:
+	return "\n".join(lines)
+
+
+static func _led(lead: String, parts: PackedStringArray) -> PackedStringArray:
+	var led: PackedStringArray = parts.duplicate()
+	led[0] = lead % led[0]
+	return led
+
+
+func _add(line: String, row_tone: Tone, width: int) -> void:
+	if line.is_empty():
+		return
+	lines.append(cut(line, width))
+	tones.append(row_tone)
+
+
+func _wrap(parts: PackedStringArray, joiner: String, row_tone: Tone, width: int) -> void:
+	for row: String in wrap_parts(parts, joiner, width):
+		lines.append(row)
+		tones.append(row_tone)
+
+
+func _trim(max_rows: int) -> void:
+	if lines.size() > max_rows:
+		lines = lines.slice(0, max_rows)
+		tones = tones.slice(0, max_rows)

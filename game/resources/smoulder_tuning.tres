@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="SmoulderTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/light/smoulder_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+first_island_index = 2
+min_heat_mult = 1.0
+check_every_s = 30.0
+chance_near_fire = 0.2
+chance_random = 0.05
+max_per_day = 1
+terrain = Array[int]([7])
+near_fire_tiles = 6.0
+player_min_tiles = 4.0
+player_max_tiles = 16.0
+window_s = 45.0
+smoke_s = 75.0
+stamp_hold_s = 2.0

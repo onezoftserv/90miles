@@ -47,7 +47,8 @@ static func anchor_of(pois: Array[Dictionary], poi_id: StringName) -> Vector2i:
 ## The cell an NPC stands on: the free dry cell a player can walk to from the landing that is
 ## nearest `anchor` (beside it, never on it); with no anchor, the nearest one a few cells from the
 ## landing. Ties go to the upper, then the left cell. NO_CELL when the island has no such cell.
-static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL) -> Vector2i:
+## `occupied`: cells other NPCs of the island already stand on, which are never chosen.
+static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = []) -> Vector2i:
 	var landings: Array[Vector2i] = built.landing_cells()
 	if landings.is_empty():
 		return NO_CELL
@@ -55,6 +56,8 @@ static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL) -> Vector2
 	var goal: Vector2i = anchor if by_poi else landings[0]
 	var gap: int = POI_GAP if by_poi else LANDING_GAP
 	var taken: Dictionary[Vector2i, bool] = _taken(built)
+	for cell: Vector2i in occupied:
+		taken[cell] = true
 	var best: Vector2i = NO_CELL
 	var best_distance: int = -1
 	for cell: Vector2i in built.reachable_from(landings[0]):
@@ -68,6 +71,23 @@ static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL) -> Vector2
 			best = cell
 			best_distance = distance
 	return best
+
+
+## The free dry cells of `built` a player can walk to from the landing, less `occupied`, upper
+## rows first, then left to right: where a role may put a pick-up, a box or a sign.
+static func free_cells(built: IslandLayout, occupied: Array[Vector2i] = []) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	var landings: Array[Vector2i] = built.landing_cells()
+	if landings.is_empty():
+		return cells
+	var taken: Dictionary[Vector2i, bool] = _taken(built)
+	for cell: Vector2i in occupied:
+		taken[cell] = true
+	for cell: Vector2i in built.reachable_from(landings[0]):
+		if not taken.has(cell) and DRY.has(built.terrain.terrain_at(cell)):
+			cells.append(cell)
+	cells.sort_custom(_before)
+	return cells
 
 
 static func _before(a: Vector2i, b: Vector2i) -> bool:

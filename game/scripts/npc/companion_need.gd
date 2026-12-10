@@ -1,0 +1,77 @@
+class_name CompanionNeed
+extends RefCounted
+## companion-badge: what a companion needs from the party now, worked out on each peer from the
+## state it holds, most urgent first: gone; an active status that means it must be carried on a
+## crossing; an active status an item cures; thirst at or under the tuning's line; health at or
+## under its line; else nothing.
+
+enum Kind {
+	NONE,
+	GONE,
+	CARRY,
+	CURE,
+	WATER,
+	HURT,
+}
+
+
+## The need of `state`; `block` is the NPC's companion data (null: no statuses are known).
+static func of(state: CompanionState, block: CompanionData, tuning: CompanionBadgeTuning) -> Kind:
+	if state == null:
+		return Kind.NONE
+	if not state.alive:
+		return Kind.GONE
+	var cure: bool = false
+	for status: CompanionStatusData in active_statuses(state, block):
+		if status.carried_on_crossings:
+			return Kind.CARRY
+		cure = cure or not status.cure_item_ids.is_empty()
+	if cure:
+		return Kind.CURE
+	if state.has_meters and state.thirst <= tuning.thirst_need_at:
+		return Kind.WATER
+	if state.has_meters and state.health_share() * 100.0 <= tuning.health_need_at:
+		return Kind.HURT
+	return Kind.NONE
+
+
+## The definitions of `state`'s active statuses that `block` knows, in the state's order.
+static func active_statuses(state: CompanionState, block: CompanionData) -> Array[CompanionStatusData]:
+	var active: Array[CompanionStatusData] = []
+	if state == null or block == null:
+		return active
+	for id: StringName in state.statuses:
+		for status: CompanionStatusData in block.statuses:
+			if status != null and status.id == id:
+				active.append(status)
+				break
+	return active
+
+
+## The items that cure the first curable active status, or none.
+static func cure_items(state: CompanionState, block: CompanionData) -> Array[StringName]:
+	for status: CompanionStatusData in active_statuses(state, block):
+		if not status.cure_item_ids.is_empty():
+			return status.cure_item_ids.duplicate()
+	return [] as Array[StringName]
+
+
+## The badge's need line in `locale`: "Tiene sed", "Pide Sábila" (the cure's item names), "".
+static func line(state: CompanionState, block: CompanionData, tuning: CompanionBadgeTuning, locale: String = "es") -> String:
+	match of(state, block, tuning):
+		Kind.GONE:
+			return tuning.word(&"gone", locale)
+		Kind.CARRY:
+			return tuning.word(&"carry", locale)
+		Kind.CURE:
+			var names := PackedStringArray()
+			for id: StringName in cure_items(state, block):
+				var item_name: String = HudText.item_name(id, locale)
+				if not item_name.is_empty():
+					names.append(item_name.to_lower())
+			return tuning.word(&"cure", locale) % ", ".join(names) if not names.is_empty() else tuning.word(&"hurt", locale)
+		Kind.WATER:
+			return tuning.word(&"water", locale)
+		Kind.HURT:
+			return tuning.word(&"hurt", locale)
+	return ""

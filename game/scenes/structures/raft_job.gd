@@ -36,6 +36,14 @@ func deposit(player: PlayerBody) -> int:
 	return moved
 
 
+## lo-pesao: a heavy find carried here goes in as its carrier's deposit.
+func take_unit(id: StringName, player: PlayerBody) -> bool:
+	if not super(id, player):
+		return false
+	_given.append({"body": player, "id": id, "count": 1})
+	return true
+
+
 ## Host: what each player put in, {body, id, count} per deposit.
 func given() -> Array[Dictionary]:
 	return _given

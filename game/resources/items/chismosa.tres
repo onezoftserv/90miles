@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="4_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/chismosa.png" id="icon_chismosa"]
+
+[sub_resource type="Resource" id="Resource_set"]
+script = ExtResource("3_effect")
+kind = 43
+ref_id = &"chismosa"
+param = &"set"
+
+[sub_resource type="Resource" id="Resource_place"]
+script = ExtResource("4_use")
+action = 7
+time_s = 0.5
+spends_use = false
+effects = Array[ExtResource("3_effect")]([SubResource("Resource_set")])
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_chismosa")
+description_es = "La lámpara del apagón: un pomito, una mecha y luz brillante. De noche, en la mano o puesta en el suelo, alumbra pa' buscar y los cangrejos no se le arriman. Pero la candelita se ve desde el mar, y por eso le dicen chismosa."
+description_en = "The blackout lamp: a little bottle, a wick and kerosene. At night, in your hand or set on the ground, it gives light to search by and the crabs keep off it. But the little flame shows from the sea, which is why they call it the chismosa, the gossip."
+category = 3
+tags = Array[int]([2])
+weight = 0.5
+durability = 6
+remainder_item_id = &"chismosa_seca"
+uses = Array[ExtResource("4_use")]([SubResource("Resource_place")])
+id = &"chismosa"
+name_es = "Chismosa"
+name_en = "Chismosa (lamp)"

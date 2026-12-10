@@ -1,0 +1,144 @@
+class_name Tendedero
+extends Node2D
+## The drying rack (salpreso, crafting-inventory "Drying rack"): two sticks and a line. A player
+## hangs the raw fish or lobster in their hand on it; under the day's sun, with no rain, it dries in
+## the item's dry_time_s into what the item dries into (salpreso), which never spoils. What hangs
+## keeps spoiling until it is dry, so fish hung at dusk can rot on the line. Host state; `item_id`,
+## `count` and `dried` reach every client (`attach_sync`). It draws itself.
+
+const SYNC_NAME: StringName = &"StateSync"
+const PROMPT_HANG: StringName = &"rack_hang"
+const PROMPT_TAKE: StringName = &"rack_take"
+const POST: Color = Color(0.45, 0.33, 0.2)
+const LINE: Color = Color(0.85, 0.8, 0.65)
+const RAW: Color = Color(0.62, 0.7, 0.78)
+const DRY: Color = Color(0.8, 0.62, 0.4)
+const HALF_PX: float = 9.0
+const TOP_PX: float = -14.0
+
+var tuning: FoodTuning = null
+var climate: ClimateState = null
+## What hangs, how many, and whether it is dry.
+var item_id: StringName = &""
+var count: int = 0
+var dried: bool = false
+## Host: seconds of sun still needed, and the freshness the hung stack has left.
+var dry_left_s: float = 0.0
+var spoil_left_s: float = 0.0
+
+var interactable: FoodPoint = null
+var _drawn: Array = []
+
+
+func _ready() -> void:
+	tuning = Spoilage.tuning()
+	interactable = FoodPoint.new()
+	add_child(interactable)
+	interactable.interacted.connect(_on_interacted)
+
+
+func attach_sync() -> void:
+	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:item_id", ".:count", ".:dried"])))
+
+
+## Whether the sun is drying now: day, and none of the tuning's wet weathers.
+func sunny() -> bool:
+	if climate == null or climate.phase != DataEnums.DayPhase.DAY:
+		return false
+	return not tuning.rack_wet_weather_ids.has(climate.weather_id)
+
+
+## What `by` would do: hang what is in their hand (something that dries, the same as what hangs,
+## while there is room and nothing is dry yet), else take what hangs, else nothing.
+func point_prompt(by: Node) -> StringName:
+	if _hangable(by) != null:
+		return PROMPT_HANG
+	return PROMPT_TAKE if count > 0 else &""
+
+
+func point_hold(_by: Node) -> float:
+	return 0.0
+
+
+func prompt_target(by: Node, locale: String) -> String:
+	var hanging: ItemData = _hangable(by)
+	if hanging == null:
+		hanging = _item(_yield_id())
+	return hanging.get_display_name(locale) if hanging != null else ""
+
+
+## Host: `delta` seconds pass: the hung food spoils, and dries while the sun is on it.
+func advance(delta: float) -> void:
+	if count <= 0 or dried:
+		return
+	spoil_left_s = maxf(spoil_left_s - delta, 0.0)
+	if spoil_left_s <= 0.0 or not sunny():
+		return
+	dry_left_s -= delta
+	if dry_left_s <= 0.0:
+		dried = true
+
+
+func _physics_process(delta: float) -> void:
+	if multiplayer.is_server():
+		advance(delta)
+	var now: Array = [item_id, count, dried]
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
+
+
+func _draw() -> void:
+	draw_line(Vector2(-HALF_PX, 0), Vector2(-HALF_PX, TOP_PX), POST, 2.0)
+	draw_line(Vector2(HALF_PX, 0), Vector2(HALF_PX, TOP_PX), POST, 2.0)
+	draw_line(Vector2(-HALF_PX, TOP_PX + 1.0), Vector2(HALF_PX, TOP_PX + 1.0), LINE, 1.0)
+	var slots: int = maxi(tuning.rack_slots if tuning != null else 4, 1)
+	for index: int in mini(count, slots):
+		var x: float = -HALF_PX + 2.0 + index * (2.0 * HALF_PX - 4.0) / slots
+		draw_rect(Rect2(x, TOP_PX + 2.0, 3.0, 6.0), DRY if dried else RAW)
+
+
+# The item in `by`'s hand when it can be hung now, else null.
+func _hangable(by: Node) -> ItemData:
+	var held: ItemData = ToolVerbs.held_item(by)
+	if held == null or held.dries_into.is_empty() or dried or count >= tuning.rack_slots:
+		return null
+	return held if count == 0 or held.id == item_id else null
+
+
+# What taking gives: the dried item once dry, else what was hung.
+func _yield_id() -> StringName:
+	var hung: ItemData = _item(item_id)
+	return hung.dries_into if dried and hung != null else item_id
+
+
+func _item(id: StringName) -> ItemData:
+	return GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
+
+
+func _on_interacted(by: Node) -> void:
+	var player := by as PlayerBody
+	if player == null or not multiplayer.is_server():
+		return
+	var held: ItemData = _hangable(player)
+	if held != null:
+		var slot: int = ToolVerbs.held_slot(player)
+		var freshness: float = player.inventory.slots[slot].spoil_left_s
+		var hung: int = player.inventory.take_from_slot(slot, tuning.rack_slots - count)
+		if hung <= 0:
+			return
+		spoil_left_s = freshness if count == 0 else minf(spoil_left_s, freshness)
+		item_id = held.id
+		count += hung
+		# More on the line: the sun starts over for all of it.
+		dry_left_s = held.dry_time_s
+		return
+	if count <= 0:
+		return
+	var took: int = player.inventory.add(_yield_id(), count, -1, -1.0 if dried else spoil_left_s)
+	count -= took
+	if count <= 0:
+		item_id = &""
+		dried = false
+		dry_left_s = 0.0
+		spoil_left_s = 0.0

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="BackgroundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Modifier_mania"]
+script = ExtResource("2_modifier")
+stat = 7
+value = 0.8
+
+[resource]
+script = ExtResource("1_background")
+description_es = "Tocaba en un trío pa' turistas por la propina y un refresco. Le quedan dos cuerdas en la guitarra y to' el repertorio en la cabeza."
+description_en = "Played in a trio for tourists, for tips and a soft drink. He has two strings left on the guitar and the whole repertoire in his head."
+skill_summary_es = "Ánimo: su música le levanta el ánimo al grupo"
+skill_summary_en = "Morale: his music lifts the party's spirits"
+skills = Array[int]([5])
+modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_mania")])
+mania_es = "Cuida los dedos: en el banco y construyendo va más lento."
+mania_en = "Minds his fingers: slower at the bench and at building."
+id = &"musico"
+name_es = "Músico"
+name_en = "Músico (musician)"

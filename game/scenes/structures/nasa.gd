@@ -1,0 +1,227 @@
+class_name Nasa
+extends Node2D
+## The baited trap (la-nasa, crafting-inventory "Trap"). A player puts the food in their hand in it
+## as bait; the bait lies in the trap as food on the ground, so whatever steals food at night (the
+## crab thieves, a raid) can take it, and a lit fire's light keeps them off it as it does any food.
+## At dawn, bait that lay there through enough of the night has become the catch its row of the
+## bait table names (or nothing, by the row's odds); bait that was stolen leaves a robbed trap.
+## Host state; `state`, `bait_id`, `catch_id` and `catch_count` reach every client. It draws itself.
+
+enum State {
+	EMPTY,
+	BAITED,
+	FULL,
+	ROBBED,
+}
+
+const SYNC_NAME: StringName = &"StateSync"
+const PROMPT_BAIT: StringName = &"nasa_bait"
+const PROMPT_UNBAIT: StringName = &"nasa_unbait"
+const PROMPT_TAKE: StringName = &"nasa_take"
+const WOOD: Color = Color(0.5, 0.37, 0.22)
+const DARK: Color = Color(0.25, 0.18, 0.12)
+const BAIT: Color = Color(0.85, 0.5, 0.4)
+const CATCH: Color = Color(0.9, 0.35, 0.25)
+const BODY: Rect2 = Rect2(-8, -9, 16, 10)
+
+## The dice of the dawn (the row's odds, then the count), 0 to 1; a test replaces it.
+static var roll: Callable = Callable()
+
+var tuning: FoodTuning = null
+var climate: ClimateState = null
+var state: int = State.EMPTY
+var bait_id: StringName = &""
+var catch_id: StringName = &""
+var catch_count: int = 0
+## Host: the bait was podrido when it went in.
+var bait_spoiled: bool = false
+## Host: seconds of night the bait has lain in the trap.
+var night_s: float = 0.0
+
+var interactable: FoodPoint = null
+var _bait: WorldItem = null
+var _phase: int = -1
+var _drawn: Array = []
+
+
+func _ready() -> void:
+	tuning = Spoilage.tuning()
+	interactable = FoodPoint.new()
+	# Over the bait lying in it: the trap is pressed first.
+	interactable.priority = 1
+	add_child(interactable)
+	interactable.interacted.connect(_on_interacted)
+
+
+func attach_sync() -> void:
+	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:state", ".:bait_id", ".:catch_id", ".:catch_count"])))
+
+
+## What `by` would do: take the catch; take the bait back; or bait it with the food in their hand.
+func point_prompt(by: Node) -> StringName:
+	match state:
+		State.FULL:
+			return PROMPT_TAKE
+		State.BAITED:
+			return PROMPT_UNBAIT
+	return PROMPT_BAIT if _bait_in_hand(by) != null else &""
+
+
+func point_hold(by: Node) -> float:
+	match point_prompt(by):
+		PROMPT_TAKE:
+			return tuning.nasa_take_hold_s
+		PROMPT_BAIT:
+			return tuning.nasa_bait_hold_s
+	return 0.0
+
+
+func prompt_target(by: Node, locale: String) -> String:
+	var named: ItemData = null
+	match state:
+		State.FULL:
+			named = _item(catch_id)
+		State.BAITED:
+			named = _item(bait_id)
+		_:
+			named = _bait_in_hand(by)
+	return named.get_display_name(locale) if named != null else ""
+
+
+## Host: `delta` seconds pass. Stolen bait leaves the trap robbed at once; the night is counted
+## while the bait lies there; the dawn after enough of it settles the catch.
+func advance(delta: float) -> void:
+	var phase: int = climate.phase if climate != null else DataEnums.DayPhase.DAY
+	var dawned: bool = phase == DataEnums.DayPhase.DAWN and _phase == DataEnums.DayPhase.NIGHT
+	_phase = phase
+	if state != State.BAITED:
+		return
+	if not _bait_lies():
+		_bait = null
+		bait_id = &""
+		night_s = 0.0
+		state = State.ROBBED
+		return
+	if phase == DataEnums.DayPhase.NIGHT:
+		night_s += delta
+	if dawned and night_s >= tuning.nasa_min_night_s:
+		settle()
+
+
+## Host: the dawn's answer for the bait in the trap: the bait is gone, and its row's catch is in
+## the trap, or nothing.
+func settle() -> void:
+	var row: NasaRow = tuning.nasa_row(bait_id)
+	_clear_bait()
+	night_s = 0.0
+	bait_id = &""
+	if row == null or row.catch_id.is_empty() or _roll() >= row.chance:
+		state = State.EMPTY
+		return
+	var low: int = mini(row.count_min, row.count_max)
+	var high: int = maxi(row.count_min, row.count_max)
+	catch_count = low + mini(int(_roll() * (high - low + 1)), high - low)
+	if bait_spoiled:
+		catch_count += tuning.nasa_spoiled_bait_extra
+	catch_id = row.catch_id
+	state = State.FULL if catch_count > 0 else State.EMPTY
+
+
+func _physics_process(delta: float) -> void:
+	if multiplayer.is_server():
+		advance(delta)
+	var now: Array = [state, bait_id, catch_count]
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
+
+
+func _draw() -> void:
+	var box: Rect2 = BODY
+	if state == State.ROBBED:
+		# Tipped over, its door open.
+		draw_set_transform(Vector2(0, -2), 0.5, Vector2.ONE)
+	draw_rect(box, WOOD, false, 1.0)
+	for x: float in [-4.0, 0.0, 4.0]:
+		draw_line(Vector2(x, box.position.y), Vector2(x, box.end.y), WOOD, 1.0)
+	draw_line(Vector2(box.position.x, box.position.y + 5.0), Vector2(box.end.x, box.position.y + 5.0), DARK, 1.0)
+	if state == State.BAITED:
+		draw_rect(Rect2(-1, -5, 3, 3), BAIT)
+	elif state == State.FULL:
+		draw_rect(Rect2(-5, -6, 5, 4), CATCH)
+		if catch_count > 1:
+			draw_rect(Rect2(1, -6, 5, 4), CATCH)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+# The food in `by`'s hand, when the trap can take bait now; else null.
+func _bait_in_hand(by: Node) -> ItemData:
+	if state != State.EMPTY and state != State.ROBBED:
+		return null
+	var held: ItemData = ToolVerbs.held_item(by)
+	return held if held != null and held.tags.has(DataEnums.ItemTag.FOOD) else null
+
+
+func _bait_lies() -> bool:
+	return is_instance_valid(_bait) and not _bait.is_queued_for_deletion() and _bait.count > 0
+
+
+func _clear_bait() -> void:
+	if _bait_lies():
+		_bait.interactable.enabled = false
+		_bait.queue_free()
+	_bait = null
+
+
+func _roll() -> float:
+	return roll.call() as float if roll.is_valid() else randf()
+
+
+func _item(id: StringName) -> ItemData:
+	return GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
+
+
+func _on_interacted(by: Node) -> void:
+	var player := by as PlayerBody
+	if player == null or not multiplayer.is_server():
+		return
+	match point_prompt(player):
+		PROMPT_TAKE:
+			catch_count -= player.inventory.add(catch_id, catch_count)
+			if catch_count <= 0:
+				catch_id = &""
+				catch_count = 0
+				state = State.EMPTY
+		PROMPT_UNBAIT:
+			if player.inventory.add(bait_id, 1) > 0:
+				_clear_bait()
+				bait_id = &""
+				night_s = 0.0
+				state = State.EMPTY
+		PROMPT_BAIT:
+			_put_bait(player)
+
+
+# One unit of the food in hand goes in, and lies there as food on the ground.
+func _put_bait(player: PlayerBody) -> void:
+	var held: ItemData = _bait_in_hand(player)
+	var slot: int = ToolVerbs.held_slot(player)
+	if held == null:
+		return
+	bait_spoiled = Spoilage.state_at(player, slot) == Spoilage.State.PODRIDO
+	if player.inventory.take_from_slot(slot, 1) < 1:
+		return
+	var session := CoopSession.of(self)
+	if session != null:
+		_bait = session.spawn_pickup(held.id, 1, position)
+	else:
+		_bait = CoopSession.WORLD_ITEM_SCENE.instantiate() as WorldItem
+		_bait.item_id = held.id
+		_bait.count = 1
+		_bait.position = position
+		get_parent().add_child(_bait)
+	bait_id = held.id
+	night_s = 0.0
+	catch_id = &""
+	catch_count = 0
+	state = State.BAITED

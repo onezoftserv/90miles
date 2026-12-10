@@ -94,12 +94,25 @@ var energy: float = MAX_ENERGY:
 
 var morale: float = MAX_VALUE:
 	set(value):
-		var clamped := _clamped(value)
+		# luto: Ánimo never rises past its ceiling (MAX_VALUE unless the player carries a death).
+		var clamped := minf(_clamped(value), morale_ceiling)
 		if clamped == morale:
 			return
 		morale = clamped
 		meter_changed.emit(DataEnums.Meter.MORALE, morale)
 		_retier()
+
+## luto (survival-meters "Luto"): the most Ánimo can be. MAX_VALUE at rest; lower while the player
+## carries a teammate's death, until the rite. The host sets it (AnimoPlaces) and tells every peer,
+## so each HUD shows it; lowering it takes Ánimo down to it at once.
+var morale_ceiling: float = MAX_VALUE:
+	set(value):
+		morale_ceiling = _clamped(value)
+		if morale > morale_ceiling:
+			morale = morale_ceiling
+
+## Host, luto: the island number of each death this player carries (Luto reads and writes it).
+var luto_marks: PackedInt32Array = PackedInt32Array()
 
 var health: float = MAX_VALUE:
 	set(value):
@@ -322,6 +335,18 @@ func eat(hunger_amount: float) -> void:
 ## A full night in shelter.
 func sleep_night() -> void:
 	add(DataEnums.Meter.ENERGY, tuning.sleep_energy)
+
+
+## rest-and-sleep "La siesta": one host step of lying at rest. `energy_per_s` comes back (never past
+## the starving cap) and `thirst_per_s` goes, on top of the ordinary drain `tick` already took.
+func rest(delta: float, energy_per_s: float, thirst_per_s: float) -> void:
+	if dead or delta <= 0.0:
+		return
+	gain_energy(energy_per_s * delta)
+	if thirst_per_s > 0.0:
+		thirst -= thirst_per_s * delta
+	_snap_empty()
+	_update_states()
 
 
 func morale_event(event: MoraleEvent) -> void:

@@ -46,7 +46,10 @@ func test_perch_ride_is_appended_after_trade_or_rob_and_both_new_machines_load()
 	assert_eq(CreatureData.Behavior.PERCH_RIDE, 14)
 	assert_eq(CreatureData.Behavior.NIGHT_RAID, CreatureData.Behavior.PERCH_RIDE + 1)
 	assert_eq(CreatureData.Behavior.NEST, CreatureData.Behavior.NIGHT_RAID + 1)
-	assert_eq(CreatureData.Behavior.size(), CreatureData.Behavior.NEST + 1, "the last one")
+	# perro-flaco re-pin (2026-12-10): STRAY_FOLLOW is appended after NEST for the stray dog's brain,
+	# so NEST is no longer the last one.
+	assert_eq(CreatureData.Behavior.STRAY_FOLLOW, CreatureData.Behavior.NEST + 1)
+	assert_eq(CreatureData.Behavior.size(), CreatureData.Behavior.STRAY_FOLLOW + 1, "the last one")
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.NIGHT_RAID) is NightRaid)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.NEST) is Nest)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.PERCH_RIDE) is PerchRide)

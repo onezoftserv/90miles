@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rain_catcher_kit.png" id="icon_rain_catcher_kit"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+
+[sub_resource type="Resource" id="Resource_tarp"]
+script = ExtResource("2_effect")
+kind = 8
+ref_id = &"tarp"
+count = 1
+
+[sub_resource type="Resource" id="Resource_wood"]
+script = ExtResource("2_effect")
+kind = 8
+ref_id = &"driftwood"
+count = 2
+
+[sub_resource type="Resource" id="Resource_apart"]
+script = ExtResource("3_use")
+action = 13
+time_s = 2.0
+effects = Array[ExtResource("2_effect")]([SubResource("Resource_tarp"), SubResource("Resource_wood")])
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_rain_catcher_kit")
+description_es = "El recogedor de lluvia hecho un bulto: la lona y los palos amarraos. Se arma en un momento donde llegues, o lo desarmas pa' quedarte con la lona."
+description_en = "The rain catcher in a bundle: the tarp and the sticks tied up. It goes up in a moment wherever you land, or you take it apart and keep the tarp."
+category = 4
+tags = Array[int]([4])
+weight = 4.0
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Resource_apart")])
+id = &"rain_catcher_kit"
+name_es = "Recogedor desarmado"
+name_en = "Packed rain catcher"

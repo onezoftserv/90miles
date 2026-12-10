@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/net_tangled.png" id="icon_net"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_net")
+description_es = "La atarraya hecha un nudo, con media cangrejera pegá. Así no pesca ni agarra na': siéntate y desenrédala."
+description_en = "The cast net in one big knot, with half the crab pack still stuck to it. Like this it catches nothing: sit down and untangle it."
+category = 3
+tags = Array[int]([2])
+weight = 1.5
+spawn_weight = 0.0
+durability = 15
+id = &"net_tangled"
+name_es = "Atarraya enredá"
+name_en = "Tangled net"

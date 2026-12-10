@@ -1,0 +1,166 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_mirta_greet_1"]
+script = ExtResource("3_line")
+id = &"mirta_greet_1"
+speaker_id = &"mirta"
+text_es = "Quieto ahí. Las manos donde yo las vea, que la última visita me llevó tres pargos y ni las gracias."
+text_en = "Hold it there. Hands where I can see them: my last visitor took three snappers and not even a thank-you."
+
+[sub_resource type="Resource" id="Line_mirta_greet_2"]
+script = ExtResource("3_line")
+id = &"mirta_greet_2"
+speaker_id = &"mirta"
+text_es = "Mirta. Seco pesca'o al sol, lejos del inspector. Él dice que el sol es del Estado; yo digo que entonces que venga a virar los pargos."
+text_en = "Mirta. I dry fish in the sun, far from the inspector. He says the sun belongs to the State; I say then let him come and turn the snappers."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_mirta_greet_3"]
+script = ExtResource("3_line")
+id = &"mirta_greet_3"
+speaker_id = &"mirta"
+text_es = "Aquí no se fía ni se regala, se cambia. Enséñame lo que traes en la mano y vemos qué te toca."
+text_en = "Nobody gets credit or gifts here, we swap. Show me what you've got in your hand and we'll see what it buys."
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_1"), SubResource("Line_mirta_greet_2"), SubResource("Line_mirta_greet_3")])
+
+[sub_resource type="Resource" id="Line_mirta_chat_1"]
+script = ExtResource("3_line")
+id = &"mirta_chat_1"
+speaker_id = &"mirta"
+text_es = "En la bodega me tocaba un pesca'o al mes, por la libreta. Aquí cojo veinte al día y nadie me da un cuño."
+text_en = "At the bodega I was due one fish a month, by the ration book. Out here I catch twenty a day and nobody stamps a thing."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_mirta_chat_2"]
+script = ExtResource("3_line")
+id = &"mirta_chat_2"
+speaker_id = &"mirta"
+text_es = "La sal la saco yo misma de la poceta. Es lo único que en este país nunca ha falta'o: agua sala'."
+text_en = "I rake the salt myself from the rock pool. The one thing this country never ran short of: salt water."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_mirta_chat_3"]
+script = ExtResource("3_line")
+id = &"mirta_chat_3"
+speaker_id = &"mirta"
+text_es = "Mi hermana 'tá en Hialeah. Me escribe que allá el pesca'o viene en cajita y sin ojos. Qué tristeza de pesca'o."
+text_en = "My sister's in Hialeah. She writes that over there the fish comes in a little box, with no eyes. What a sad sort of fish."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_mirta_chat_4"]
+script = ExtResource("3_line")
+id = &"mirta_chat_4"
+speaker_id = &"mirta"
+text_es = "Tú amarra bien y sal de madrugá'. El que sale apura'o al mediodía, el sol se lo cobra."
+text_en = "You lash it tight and leave before dawn. Whoever rushes off at midday, the sun sends him the bill."
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_chat_1"), SubResource("Line_mirta_chat_2"), SubResource("Line_mirta_chat_3"), SubResource("Line_mirta_chat_4")])
+
+[sub_resource type="Resource" id="Line_mirta_prompt_1"]
+script = ExtResource("3_line")
+id = &"mirta_prompt_1"
+speaker_id = &"mirta"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_prompt_1")])
+
+[sub_resource type="Resource" id="Line_mirta_trade_ok_1"]
+script = ExtResource("3_line")
+id = &"mirta_trade_ok_1"
+speaker_id = &"mirta"
+text_es = "Trato hecho. Y no lo andes contando."
+text_en = "Done deal. And don't go telling people."
+
+[sub_resource type="Resource" id="Line_mirta_trade_ok_2"]
+script = ExtResource("3_line")
+id = &"mirta_trade_ok_2"
+speaker_id = &"mirta"
+text_es = "Llévatelo, que tú lo cuidas mejor que el Estado."
+text_en = "Take it, you'll mind it better than the State."
+
+[sub_resource type="Resource" id="State_trade_ok"]
+script = ExtResource("2_state")
+state = &"trade_ok"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_ok_1"), SubResource("Line_mirta_trade_ok_2")])
+
+[sub_resource type="Resource" id="Line_mirta_trade_gift_1"]
+script = ExtResource("3_line")
+id = &"mirta_trade_gift_1"
+speaker_id = &"mirta"
+text_es = "¿De gratis? Mira tú… ya me caes mejor."
+text_en = "For free? Well now… I like you better already."
+
+[sub_resource type="Resource" id="Line_mirta_trade_gift_2"]
+script = ExtResource("3_line")
+id = &"mirta_trade_gift_2"
+speaker_id = &"mirta"
+text_es = "Gracias, mijo. Así sí se conversa."
+text_en = "Thanks, mijo. Now we can talk."
+
+[sub_resource type="Resource" id="State_trade_gift"]
+script = ExtResource("2_state")
+state = &"trade_gift"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_gift_1"), SubResource("Line_mirta_trade_gift_2")])
+
+[sub_resource type="Resource" id="Line_mirta_trade_short_1"]
+script = ExtResource("3_line")
+id = &"mirta_trade_short_1"
+speaker_id = &"mirta"
+text_es = "Con eso no te alcanza, corazón."
+text_en = "That won't cover it, sweetheart."
+
+[sub_resource type="Resource" id="State_trade_short"]
+script = ExtResource("2_state")
+state = &"trade_short"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_short_1")])
+
+[sub_resource type="Resource" id="Line_mirta_trade_no_value_1"]
+script = ExtResource("3_line")
+id = &"mirta_trade_no_value_1"
+speaker_id = &"mirta"
+text_es = "Eso no vale ni pa' carnada."
+text_en = "That's not even worth using as bait."
+
+[sub_resource type="Resource" id="State_trade_no_value"]
+script = ExtResource("2_state")
+state = &"trade_no_value"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_no_value_1")])
+
+[sub_resource type="Resource" id="Line_mirta_trade_sold_out_1"]
+script = ExtResource("3_line")
+id = &"mirta_trade_sold_out_1"
+speaker_id = &"mirta"
+text_es = "De eso ya no me queda."
+text_en = "I've none of that left."
+
+[sub_resource type="Resource" id="State_trade_sold_out"]
+script = ExtResource("2_state")
+state = &"trade_sold_out"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_sold_out_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"mirta"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
+id = &"mirta_talk"

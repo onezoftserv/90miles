@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="TraderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
+[ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Offer_rope"]
+script = ExtResource("2_offer")
+id = &"rope"
+item_id = &"rope"
+count = 2
+value = 7
+stock = 2
+
+[sub_resource type="Resource" id="Offer_cloth"]
+script = ExtResource("2_offer")
+id = &"cloth"
+item_id = &"cloth"
+count = 1
+value = 3
+stock = 3
+
+[sub_resource type="Resource" id="Offer_nails"]
+script = ExtResource("2_offer")
+id = &"nails"
+item_id = &"nails"
+count = 4
+value = 3
+stock = 2
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+meter = 4
+amount = 30.0
+
+[sub_resource type="Resource" id="Effect_2"]
+script = ExtResource("3_effect")
+meter = 5
+amount = 10.0
+
+[sub_resource type="Resource" id="Offer_cafe"]
+script = ExtResource("2_offer")
+id = &"cafe"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1"), SubResource("Effect_2")])
+name_es = "Un buchito de café"
+name_en = "A sip of coffee"
+value = 3
+stock = 4
+
+[resource]
+script = ExtResource("1_trader")
+offers = Array[ExtResource("2_offer")]([SubResource("Offer_rope"), SubResource("Offer_cloth"), SubResource("Offer_nails"), SubResource("Offer_cafe")])
+wary_start = 0.8
+wary_markup = 0.5
+calm_per_value = 0.1
+favour_calms = 1.0
+reach_tiles = 3.0
+ask_gap_s = 0.25

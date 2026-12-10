@@ -94,6 +94,29 @@ func talk(key: int, pays: bool) -> Dictionary:
 	return {"lines": lines, "first": first, "paid": paid}
 
 
+## The player `key` has now met the NPC; returns whether this was the first time. For a role that
+## chooses the lines itself (the informer, the boatman).
+func mark_met(key: int) -> bool:
+	var first: bool = not has_met(key)
+	_met[key] = true
+	return first
+
+
+## The ids `key` hears from the state `named` (a role's own states), by the state's pick rule.
+func state_lines(named: StringName, key: int) -> Array[StringName]:
+	return _lines_of(named, key)
+
+
+## The one-line form of state `named` in `locale`, its %s filled with the NPC's name (a role's
+## prompt: "Darle algo a %s"); "" when the dialogue has no such state.
+func form_text(named: StringName, locale: String) -> String:
+	var state := _state(named)
+	if state == null or state.lines.is_empty():
+		return ""
+	var form: String = DeathLines.text(state.lines[0], locale)
+	return form % npc.get_display_name(locale) if form.contains("%s") else form
+
+
 ## The line `id` of this NPC's dialogue, or null.
 func line(id: StringName) -> DialogueLineData:
 	if dialogue == null:

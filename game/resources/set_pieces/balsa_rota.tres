@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Una balsa desbaratá contra la arena: tablas, una cámara reventá y un chaleco vacío, todavía abrochao. Nadie alrededor. Cuesta mirarla."
+description_en = "A raft broken up on the sand: planks, a burst inner tube and an empty life vest, still buckled. Nobody around. It is hard to look at."
+min_island = 2
+chance = 0.5
+once_per_run = false
+placement = 1
+animo_aura_id = &"balsa_rota"
+memorial = true
+id = &"balsa_rota"
+name_es = "La balsa rota"
+name_en = "The wrecked raft"

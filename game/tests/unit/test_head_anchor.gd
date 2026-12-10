@@ -26,6 +26,7 @@ var shell: GameShell
 
 
 func before_each() -> void:
+	_forget()
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
@@ -34,8 +35,16 @@ func before_each() -> void:
 func after_each() -> void:
 	WeatherManager.stop()
 	NetManager.leave()
-	if FileAccess.file_exists(settings_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+	_forget()
+
+
+# la-cruz (2026-12-10): the shell keeps its profile beside the settings file, in the folder every
+# suite's scratch files share, and a lone player's death in an earlier suite left a cross in it
+# that stood on this sandbar under the prompt's target. Each test starts with no profile.
+func _forget() -> void:
+	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
 func _start() -> PlayerBody:

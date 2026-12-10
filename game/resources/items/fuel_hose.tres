@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/fuel_hose.png" id="icon_fuel_hose"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_fuel_hose")
+description_es = "Un tramo de manguera que todavía huele a gasolina. En este país eso ya es un lujo."
+description_en = "A length of hose that still smells of petrol. In this country that already counts as a luxury."
+category = 4
+tags = Array[int]([4])
+short_name_es = "manguera"
+short_name_en = "hoses"
+stack_size = 4
+weight = 0.3
+spawn_weight = 0.0
+trade_value = 2
+id = &"fuel_hose"
+name_es = "Manguera de gasolina"
+name_en = "Fuel hose"

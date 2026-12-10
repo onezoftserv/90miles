@@ -30,6 +30,13 @@ var at_sea: bool = false
 ## times the party tuning's rate; PlayerBody works it out). 0 solo, and for a player who is down.
 var downed_morale_drain_per_s: float = 0.0
 
+## animo-auras: Ánimo per second from everything in range that carries an aura (a teammate, a set
+## piece, a cross, a creature), and whether one of them keeps the player company at night (a
+## teammate, a lit fire). PlayerBody fills both from AnimoAuras; `teammate_nearby` and `near_fire`
+## above still say the same two things for a context built by hand.
+var aura_morale_per_s: float = 0.0
+var aura_keeps_company: bool = false
+
 
 ## Day phase, on land, not in shade.
 func in_direct_sun() -> bool:

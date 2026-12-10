@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Un pescado crudo relleno de hongo de playa. Pa' dormir a lo que muerde, no pa' comer."
+description_en = "A raw fish stuffed with beach mushroom. For putting what bites to sleep, not for eating."
+inputs = Dictionary[StringName, int]({
+&"fish_raw": 1,
+&"hongo_playa": 1
+})
+time_s = 8.0
+output_item_id = &"carnada_dormida"
+id = &"carnada_dormida"
+name_es = "Carnada dormilona"
+name_en = "Sleepy bait"

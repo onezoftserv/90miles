@@ -1,0 +1,234 @@
+class_name CreatureMood
+extends Node2D
+## What a creature's mood looks like on every peer (the `Mood` child of creature.tscn, in
+## `art_view`): drawing only, read from the synced creature and never written to it.
+## - noisy-nests: the step its stir meter stands at (`Creature.stir_level`): a rustle (shaking
+##   marks beside it), alert (a yellow mark over it), swarm (two red marks, blinking).
+## - sueno-acumulado: asleep (`Creature.asleep`): three rising Z.
+## - perro-flaco: a bark (`Creature.voice_serial` grew): rings and a "¡JAU!" toward where it faces;
+##   hungry (its brain's HUNGRY state): three grey dots.
+## - A creature with no sprite frames and a `drawn_shape` is drawn here from simple shapes (the two
+##   dogs, the hutía, the gull colony) until it has art; a sleeping one lies flat.
+## It plays the stir sounds of its StirData for a creature on this peer's screen.
+
+const HEAD_Y: float = -16.0
+const OUTLINE: Color = Color(0.13333334, 0.1254902, 0.20392157)
+const RUSTLE: Color = Color(0.9, 0.85, 0.7)
+const ALERT: Color = Color(0.9843137, 0.9490196, 0.21176471)
+const SWARM: Color = Color(0.85, 0.2, 0.2)
+const SLEEP: Color = Color(0.79607843, 0.85882353, 0.98823529)
+const HUNGRY: Color = Color(0.6, 0.6, 0.65)
+const BLINK_S: float = 0.2
+## Seconds a bark stays drawn.
+const BARK_S: float = 0.7
+const BARK_TEXT: String = "¡JAU!"
+const HUNGRY_STATE: StringName = &"hungry"
+const HEAR_PX: Vector2 = Vector2(320.0, 180.0)
+const DOG: Color = Color(0.72, 0.56, 0.36)
+const DOG_DARK: Color = Color(0.42, 0.3, 0.2)
+const TIED_DOG: Color = Color(0.3, 0.27, 0.25)
+const TIED_DOG_DARK: Color = Color(0.16, 0.14, 0.14)
+const ROPE: Color = Color(0.85, 0.75, 0.5)
+const HUTIA: Color = Color(0.45, 0.33, 0.24)
+const HUTIA_DARK: Color = Color(0.27, 0.19, 0.14)
+const TWIG: Color = Color(0.4, 0.22, 0.19)
+const GULL: Color = Color(0.95, 0.95, 0.95)
+const GULL_WING: Color = Color(0.6, 0.62, 0.68)
+const BEAK: Color = Color(0.95, 0.7, 0.2)
+
+## What is drawn now (tests read these).
+var level: int = 0
+var sleeping: bool = false
+var hungry: bool = false
+var shape: StringName = &""
+## Seconds of the last bark still drawn, and how many barks and stir sounds this peer has shown.
+var bark_left_s: float = 0.0
+var barks_shown: int = 0
+var sounds_played: int = 0
+
+var _clock_s: float = 0.0
+var _serial: int = -1
+var _facing_left: bool = false
+
+
+func _ready() -> void:
+	process_priority = 2
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## Reads the creature as it is now, `delta` seconds after the last step, and redraws.
+func step(delta: float) -> void:
+	var creature := get_parent() as Creature
+	if creature == null or creature.data == null:
+		return
+	var data: CreatureData = creature.data
+	var plain: bool = data.stir == null and data.drawn_shape.is_empty() and not creature.asleep and creature.voice_serial == 0 and _serial <= 0
+	_clock_s += delta
+	var now: int = clampi(creature.stir_level, 0, 3)
+	if now > level:
+		_play(creature, now)
+	level = now
+	sleeping = creature.asleep
+	shape = data.drawn_shape if data.sprite_frames == null else &""
+	hungry = CreatureTell.state_of(creature) == HUNGRY_STATE
+	if absf(creature.facing.x) > 0.01:
+		_facing_left = creature.facing.x < 0.0
+	if _serial < 0:
+		_serial = creature.voice_serial
+	elif creature.voice_serial != _serial:
+		_serial = creature.voice_serial
+		bark_left_s = BARK_S
+		barks_shown += 1
+	bark_left_s = maxf(bark_left_s - delta, 0.0)
+	if not plain or level > 0:
+		queue_redraw()
+
+
+func _draw() -> void:
+	if not shape.is_empty():
+		_draw_shape()
+	var top := Vector2(0.0, HEAD_Y)
+	if sleeping:
+		_draw_sleep(top)
+	elif level == 1:
+		_draw_rustle()
+	elif level == 2:
+		_mark(top, ALERT)
+	elif level >= 3:
+		var colour: Color = Color.WHITE if fmod(_clock_s, BLINK_S * 2.0) < BLINK_S else SWARM
+		_mark(top + Vector2(-3.0, 0.0), colour)
+		_mark(top + Vector2(3.0, 0.0), colour)
+	if bark_left_s > 0.0:
+		_draw_bark()
+	elif hungry and not sleeping:
+		for index: int in 3:
+			var at := top + Vector2((index - 1) * 4.0, 0.0)
+			draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
+			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), HUNGRY)
+
+
+# An exclamation mark: a bar and a dot, outlined.
+func _mark(at: Vector2, colour: Color) -> void:
+	draw_rect(Rect2(at + Vector2(-1.5, -7.5), Vector2(3.0, 9.0)), OUTLINE)
+	draw_rect(Rect2(at + Vector2(-0.5, -6.5), Vector2(1.0, 4.0)), colour)
+	draw_rect(Rect2(at + Vector2(-0.5, -0.5), Vector2(1.0, 1.0)), colour)
+
+
+# Short marks shaking on both sides: something moves in there.
+func _draw_rustle() -> void:
+	var shake: float = 1.0 if fmod(_clock_s, 0.3) < 0.15 else -1.0
+	for side: float in [-1.0, 1.0]:
+		var at := Vector2(side * 9.0, -6.0 + shake * side)
+		draw_line(at, at + Vector2(side * 3.0, -2.0), RUSTLE, 1.0)
+		draw_line(at + Vector2(0.0, 3.0), at + Vector2(side * 3.0, 3.0), RUSTLE, 1.0)
+
+
+# Three Z rising and growing.
+func _draw_sleep(top: Vector2) -> void:
+	var rise: float = fmod(_clock_s, 1.5) / 1.5 * 3.0
+	for index: int in 3:
+		var size: float = 2.0 + index
+		var at := top + Vector2(2.0 + index * 4.0, -index * 4.0 - rise)
+		var points := PackedVector2Array([at, at + Vector2(size, 0.0), at + Vector2(0.0, size), at + Vector2(size, size)])
+		draw_polyline(points, OUTLINE, 3.0)
+		draw_polyline(points, SLEEP, 1.0)
+
+
+# Rings going out toward where it faces, and the word.
+func _draw_bark() -> void:
+	var side: float = -1.0 if _facing_left else 1.0
+	var grown: float = 1.0 - bark_left_s / BARK_S
+	var mouth := Vector2(side * 8.0, -8.0)
+	for index: int in 2:
+		var radius: float = 3.0 + index * 3.0 + grown * 3.0
+		var from: float = -0.7 if side > 0.0 else PI - 0.7
+		draw_arc(mouth, radius, from, from + 1.4, 6, ALERT, 1.0)
+	var font: Font = ThemeDB.fallback_font
+	if font != null:
+		draw_string(font, Vector2(-10.0, HEAD_Y - 4.0), BARK_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, ALERT)
+
+
+func _draw_shape() -> void:
+	match shape:
+		&"dog":
+			_draw_dog(DOG, DOG_DARK, false)
+		&"tied_dog":
+			_draw_dog(TIED_DOG, TIED_DOG_DARK, true)
+		&"hutia":
+			_draw_hutia()
+		&"gull_colony":
+			_draw_colony()
+
+
+# A thin dog in side view, feet on the creature's position; lying flat when asleep.
+func _draw_dog(coat: Color, dark: Color, tied: bool) -> void:
+	var side: float = -1.0 if _facing_left else 1.0
+	if tied:
+		draw_rect(Rect2(-side * 12.0 - 1.0, -6.0, 2.0, 6.0), TWIG)
+		draw_line(Vector2(-side * 12.0, -5.0), Vector2(-side * 3.0, -7.0), ROPE, 1.0)
+	var low: float = 3.0 if sleeping else 0.0
+	_box(Rect2(-6.0, -9.0 + low, 12.0, 4.0), coat)
+	if not sleeping:
+		for x: float in [-5.0, -3.0, 3.0, 5.0]:
+			draw_rect(Rect2(x - 0.5, -5.0, 1.0, 5.0), dark)
+	_box(Rect2(side * 6.0 - 2.0, -12.0 + low * 1.5, 4.0, 4.0), coat)
+	draw_rect(Rect2(side * 8.0 - 1.0, -10.0 + low * 1.5, 2.0, 1.0), dark)
+	draw_rect(Rect2(side * 5.0 - 0.5, -13.0 + low * 1.5, 1.0, 2.0), dark)
+	var wag: float = 1.0 if level >= 2 and fmod(_clock_s, 0.2) < 0.1 else 0.0
+	draw_line(Vector2(-side * 6.0, -8.0 + low), Vector2(-side * 9.0, -11.0 + low + wag), dark, 1.0)
+
+
+# A round brown rodent with a short tail.
+func _draw_hutia() -> void:
+	var side: float = -1.0 if _facing_left else 1.0
+	_box(Rect2(-5.0, -6.0, 10.0, 6.0), HUTIA)
+	_box(Rect2(side * 4.0 - 2.0, -7.0, 4.0, 4.0), HUTIA)
+	draw_rect(Rect2(side * 5.0, -6.0, 1.0, 1.0), OUTLINE)
+	draw_rect(Rect2(side * 3.0 - 0.5, -8.0, 1.0, 1.0), HUTIA_DARK)
+	draw_line(Vector2(-side * 5.0, -2.0), Vector2(-side * 8.0, -1.0), HUTIA_DARK, 1.0)
+
+
+# A ring of twigs with three gulls sitting on it; they stand up as it stirs.
+func _draw_colony() -> void:
+	_box(Rect2(-9.0, -3.0, 18.0, 4.0), TWIG)
+	var up: float = 2.0 if level >= 2 else 0.0
+	for x: float in [-6.0, 0.0, 6.0]:
+		var at := Vector2(x, -4.0 - up)
+		_box(Rect2(at.x - 2.0, at.y - 2.0, 4.0, 3.0 + up), GULL)
+		draw_rect(Rect2(at.x - 2.0, at.y, 3.0, 1.0), GULL_WING)
+		draw_rect(Rect2(at.x + 2.0, at.y - 1.0, 1.0, 1.0), BEAK)
+
+
+func _box(rect: Rect2, colour: Color) -> void:
+	draw_rect(rect.grow(1.0), OUTLINE)
+	draw_rect(rect, colour)
+
+
+# The sound of the step it has just risen to, for a creature on this peer's screen.
+func _play(creature: Creature, now: int) -> void:
+	var rules: StirData = creature.data.stir
+	if rules == null:
+		return
+	var id: StringName = &""
+	if now >= 3:
+		id = rules.swarm_sound_id
+	elif now >= 1:
+		id = rules.rustle_sound_id
+	if id.is_empty() or not _on_screen(creature):
+		return
+	sounds_played += 1
+	AudioManager.play_sfx(id)
+
+
+func _on_screen(creature: Creature) -> bool:
+	var session := CoopSession.of(creature)
+	if session == null:
+		return true
+	var mine: PlayerBody = session.body(multiplayer.get_unique_id())
+	if mine == null or not is_instance_valid(mine):
+		return false
+	var gap: Vector2 = (creature.global_position - mine.global_position).abs()
+	return gap.x <= HEAR_PX.x and gap.y <= HEAR_PX.y

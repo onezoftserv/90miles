@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="DangerMusicTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/danger_music_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+danger_id = &"music_danger"
+patrol_id = &"music_patrol"
+calm_id = &""
+danger_level = 1.0
+calm_level = 1.0
+calm_level_in_danger = 0.0
+near_states = Array[StringName]([&"NIGHT_THIEF.CHASE", &"NIGHT_THIEF.PINCH", &"NIGHT_RAID.PINCH", &"PATROL_CIRCLE_STRIKE.CIRCLE", &"PATROL_CIRCLE_STRIKE.STRIKE", &"SEARCH_CAPTURE.CHASE"])
+island_states = Array[StringName]([&"NIGHT_RAID.MARCH", &"NIGHT_RAID.PINCH", &"NIGHT_RAID.STEAL", &"NIGHT_RAID.HOLD", &"PATROL_ROUTE.ALERT_LOCK", &"PATROL_ROUTE.ALERT_SEARCH", &"PATROL_ROUTE.CHASE", &"SEARCH_CAPTURE.SEARCH", &"SEARCH_CAPTURE.POINT_SEARCH", &"SEARCH_CAPTURE.WALK", &"SEARCH_CAPTURE.CHASE", &"SEARCH_CAPTURE.ESCORT"])
+engage_tiles = 7.0
+disengage_tiles = 11.0
+shark_linger_s = 2.0
+enter_after_s = 0.4
+min_danger_s = 8.0
+calm_after_s = 10.0
+min_calm_s = 3.0
+patrol_near_tiles = 8.0
+patrol_far_tiles = 30.0
+patrol_horizon_level = 0.5
+patrol_squad_level = 1.0
+patrol_steps = 4
+patrol_step_slack = 0.25
+patrol_level_in_danger = 0.6

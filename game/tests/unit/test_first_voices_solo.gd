@@ -99,7 +99,10 @@ func test_he_stands_on_island_three_only_beside_the_traps() -> void:
 	await _go(shell, REEF)
 	assert_eq(shell.travel.history.current_index(), 4)
 	assert_null(_ramon(shell), "not on the second reef: one reef a run")
-	assert_eq(get_tree().get_nodes_in_group(NpcBody.GROUP).size(), 0)
+	# Re-pinned 2026-12-10 (trade): the second reef is no longer empty of people. Mirta, a trader,
+	# stands there; the rule this test keeps is that Ramón does not.
+	for node: Node in get_tree().get_nodes_in_group(NpcBody.GROUP):
+		assert_ne((node as NpcBody).data.id, RAMON, "nobody on the second reef is Ramón")
 
 
 func test_a_restart_of_his_island_keeps_him() -> void:
@@ -233,7 +236,8 @@ func test_the_favour_takes_the_wood_and_pays_once() -> void:
 	assert_eq(shell.hud.prompt.lines(), PackedStringArray(["[E] Darle la madera a Ramón"]), "the prompt says what the hold will do")
 	var rope: int = body.inventory.count_id(&"rope")
 	var paid: Array[StringName] = _talk(shell)
-	assert_eq(paid, [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_3"] as Array[StringName])
+	# Re-pinned 2026-12-10 (recetas-de-oficio): Ramón also teaches salting the catch, in one more line.
+	assert_eq(paid, [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_teach", &"ramon_la_nasa_done_3"] as Array[StringName])
 	assert_eq(body.inventory.count_id(&"driftwood"), 1, "2 driftwood taken")
 	assert_eq(body.inventory.count_id(&"lobster"), 1, "a lobster")
 	assert_eq(body.inventory.count_id(&"rope"), rope + 2, "and 2 rope")

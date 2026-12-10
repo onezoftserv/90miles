@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="TraderData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
+[ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Offer_spool"]
+script = ExtResource("2_offer")
+id = &"spool"
+item_id = &"line_spool"
+count = 1
+value = 4
+stock = 2
+
+[sub_resource type="Resource" id="Offer_lure"]
+script = ExtResource("2_offer")
+id = &"lure"
+item_id = &"lure"
+count = 1
+value = 5
+stock = 1
+
+[sub_resource type="Resource" id="Effect_1"]
+script = ExtResource("3_effect")
+meter = 2
+amount = 45.0
+
+[sub_resource type="Resource" id="Offer_plato"]
+script = ExtResource("2_offer")
+id = &"plato"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
+name_es = "Un plato caliente"
+name_en = "A hot plate of food"
+value = 4
+stock = 4
+
+[resource]
+script = ExtResource("1_trader")
+offers = Array[ExtResource("2_offer")]([SubResource("Offer_spool"), SubResource("Offer_lure"), SubResource("Offer_plato")])
+wary_start = 0.6
+wary_markup = 0.5
+calm_per_value = 0.1
+favour_calms = 1.0
+reach_tiles = 3.0
+ask_gap_s = 0.25

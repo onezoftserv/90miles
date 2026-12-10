@@ -1,0 +1,89 @@
+[gd_resource type="Resource" script_class="FoodTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/components/food_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" path="res://scripts/crafting/nasa_row.gd" id="3_row"]
+
+[sub_resource type="Resource" id="Effect_rotten"]
+script = ExtResource("2_effect")
+meter = 6
+amount = -12.0
+duration_s = 20.0
+
+[sub_resource type="Resource" id="Row_fish"]
+script = ExtResource("3_row")
+bait_id = &"fish_raw"
+catch_id = &"lobster"
+chance = 0.8
+
+[sub_resource type="Resource" id="Row_crab"]
+script = ExtResource("3_row")
+bait_id = &"crab_raw"
+catch_id = &"fish_raw"
+count_max = 2
+chance = 0.75
+
+[sub_resource type="Resource" id="Row_grapes"]
+script = ExtResource("3_row")
+bait_id = &"sea_grapes"
+catch_id = &"crab_raw"
+count_max = 2
+chance = 0.9
+
+[sub_resource type="Resource" id="Row_mango"]
+script = ExtResource("3_row")
+bait_id = &"mango"
+catch_id = &"crab_raw"
+count_min = 2
+count_max = 2
+chance = 0.9
+
+[sub_resource type="Resource" id="Row_lobster"]
+script = ExtResource("3_row")
+bait_id = &"lobster"
+catch_id = &"lobster"
+count_max = 2
+chance = 0.6
+
+[sub_resource type="Resource" id="Row_any"]
+script = ExtResource("3_row")
+catch_id = &"crab_raw"
+chance = 0.6
+
+[resource]
+script = ExtResource("1_tuning")
+pasado_below = 0.4
+pasado_gain_factor = 0.5
+podrido_gain_factor = 0.25
+podrido_effects = Array[ExtResource("2_effect")]([SubResource("Effect_rotten")])
+rack_slots = 4
+rack_wet_weather_ids = Array[StringName]([&"squall"])
+cast_terrain = Array[int]([1, 2, 11])
+cast_hold_s = 5.0
+cast_energy = 4.0
+cast_item_id = &"fish_raw"
+cast_weights = PackedInt32Array(2, 3, 2, 1)
+throw_range_tiles = 4.0
+tangle_radius_tiles = 2.5
+tangle_s = 8.0
+throw_hold_s = 0.4
+throw_wear = 3
+tangled_id = &"net_tangled"
+untangled_id = &"net"
+untangle_hold_s = 8.0
+salt_spots = 2
+salt_units = 2
+salt_hold_s = 3.0
+salt_hold_from_island = 3
+salt_item_id = &"salt"
+salt_terrain = Array[int]([6, 8])
+salt_fallback_terrain = Array[int]([3])
+salt_apart_tiles = 4
+salt_min_walk_tiles = 4
+net_chance = 0.35
+net_item_id = &"net"
+nasa_rows = Array[ExtResource("3_row")]([SubResource("Row_fish"), SubResource("Row_crab"), SubResource("Row_grapes"), SubResource("Row_mango"), SubResource("Row_lobster"), SubResource("Row_any")])
+nasa_min_night_s = 60.0
+nasa_spoiled_bait_extra = 1
+nasa_bait_hold_s = 1.0
+nasa_take_hold_s = 2.0

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/wreck_battery.png" id="icon_wreck_battery"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_wreck_battery")
+description_es = "Una batería de camión que todavía pesa lo que pesa. A rastras si 'tás solo; entre dos, caminando."
+description_en = "A truck battery that still weighs what it weighs. Dragged if you're alone; walked if there are two of you."
+category = 4
+tags = Array[int]([4])
+weight = 20.0
+spawn_weight = 0.0
+can_pick_up = false
+id = &"wreck_battery"
+name_es = "Batería de camión"
+name_en = "Truck battery"

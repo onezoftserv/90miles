@@ -82,6 +82,16 @@ func deposit(player: PlayerBody) -> int:
 	return moved
 
 
+## lo-pesao: one unit of the heavy find `id` that `_player` carried here goes in, when the recipe
+## still needs it (a heavy find is never in an inventory, so `deposit` cannot take it). True when taken.
+func take_unit(id: StringName, _player: PlayerBody) -> bool:
+	if built or recipe == null or deposited.get(id, 0) >= recipe.inputs.get(id, 0):
+		return false
+	deposited[id] = deposited.get(id, 0) + 1
+	_push_state()
+	return true
+
+
 ## Host: the site is built by a party of `players`: its recipe becomes the base recipe scaled for
 ## them, and every client hears it. Deposits already in stay; a smaller party simply asks less.
 func set_party(players: int) -> void:

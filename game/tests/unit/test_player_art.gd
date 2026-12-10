@@ -294,6 +294,12 @@ func test_a_solo_downed_player_lies_over_the_lying_shadow() -> void:
 	assert_eq(_shadow(body).texture.get_size(), Vector2(12.0, 7.0), "standing: the 12x7")
 	body.downed = true
 	_step(body, 2)
+	# body-tells (2026-12-10): a body that goes down on its feet falls first (its standing frame
+	# turns for the tuning's fall time), then the lying frame is drawn; the shadow lies at once.
+	assert_true(_look(body).falling(), "on its feet: it falls first")
+	assert_eq(_shadow(body).size, DropShadow.Size.LYING, "the shadow lies from the first frame of the fall")
+	_step(body, ceili(_look(body).need_tell.tuning.fall_s / STEP_S))
+	assert_false(_look(body).falling(), "the fall is over")
 	assert_eq(String(_sprite(body).animation), "downed")
 	var shadow: DropShadow = _shadow(body)
 	assert_true(shadow.visible, "a lying body has a shadow")

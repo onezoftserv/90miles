@@ -1,0 +1,122 @@
+class_name PeopleRig
+extends RefCounted
+## What the people changes' tests share (trade, el-chivato, el-lanchero, candado-de-domino): a
+## 1-player offline shell put on an island of the journey, a talk as the host's hold ends it, and
+## the checks every handwritten dialogue file passes.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const REEF: StringName = &"reef_traps"
+const COAST: StringName = &"coast_cay"
+## Words the Cuban voice does not use where its contraction exists (CLAUDE.md "Cuban speech").
+const TEXTBOOK: Array[String] = [" para ", " nada ", " todo ", " todos ", " está ", " estoy "]
+
+var test: GutTest
+var settings_path: String
+
+
+func _init(of_test: GutTest, tag: String) -> void:
+	test = of_test
+	settings_path = UserTmp.path("%s_settings.cfg" % tag)
+
+
+func before() -> void:
+	forget()
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+
+
+func after() -> void:
+	test.get_tree().paused = false
+	WeatherManager.stop()
+	NetManager.leave()
+	forget()
+
+
+func forget() -> void:
+	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## A solo run in the shell: exactly one player, offline, no creatures, the player's own input off.
+func shell(run_seed: int = 7) -> GameShell:
+	var made := SHELL_SCENE.instantiate() as GameShell
+	made.settings_path = settings_path
+	made.seed_source = func() -> int: return run_seed
+	test.add_child_autofree(made)
+	(made.screen as TitleScreen).solo_requested.emit()
+	made.session.body(1).player_input.enabled = false
+	made.island.with_creatures = false
+	return made
+
+
+## Travels `made` on to island number `index` of the journey (1 the sandbar, 2 the coast cay, 3 to
+## 6 the reefs), the libreta's arrival card put away.
+func go_to(made: GameShell, index: int) -> void:
+	while made.travel.history.current_index() < index:
+		made.travel.travel(COAST if made.travel.history.current_index() == 1 else REEF)
+		await test.wait_process_frames(2)
+	LibretaKeeper.of(made.session).card.clear()
+
+
+## The host's completed hold on NPC `id`'s talk point by `body` (the solo player by default). The
+## talk panel is closed early, so nothing follows it. Returns the line ids heard.
+static func talk(made: GameShell, id: StringName, body: PlayerBody = null) -> Array[StringName]:
+	var keeper := NpcKeeper.of(made.session)
+	var player: PlayerBody = body if body != null else made.session.body(1)
+	var npc := keeper.body_of(id)
+	player.global_position = npc.global_position + Vector2(8.0, 0.0)
+	keeper.last_heard = []
+	npc.interactable.use(player)
+	var heard: Array[StringName] = keeper.last_heard.duplicate()
+	keeper.panel.close()
+	return heard
+
+
+## Puts `count` of `item_id` in `body`'s hand: added, and its slot selected as the strip would.
+static func hold(body: PlayerBody, item_id: StringName, count: int = 1) -> void:
+	body.inventory.add(item_id, count)
+	for index: int in body.inventory.slots.size():
+		if body.inventory.slots[index].item_id == item_id:
+			body.held_slot = index
+			return
+
+
+## Checks the dialogue `id`: every line has Spanish and English, soft lines both, spoken lines fit
+## the talk panel, call lines (states starting "call_") fit a call window, trade answers fit the
+## trade panel's two rows, nothing is said in digits, and the Spanish is spoken Cuban.
+func check_dialogue(id: StringName, speaker: StringName) -> int:
+	var talk_data := GameState.content.get_entry(&"dialogue", id) as DialogueData
+	test.assert_not_null(talk_data, "resources/dialogue/%s.tres" % id)
+	if talk_data == null:
+		return 0
+	test.assert_eq(talk_data.npc_id, speaker)
+	var seen: Dictionary[StringName, bool] = {}
+	var count: int = 0
+	var digits := RegEx.create_from_string("[0-9]")
+	for state: DialogueStateData in talk_data.states:
+		var named: String = String(state.state)
+		for line: DialogueLineData in state.lines:
+			count += 1
+			test.assert_false(seen.has(line.id), "%s is one line" % line.id)
+			seen[line.id] = true
+			test.assert_false(line.text_es.strip_edges().is_empty(), "%s has Spanish" % line.id)
+			test.assert_false(line.text_en.strip_edges().is_empty(), "%s has English beside it" % line.id)
+			test.assert_eq(line.text_es_soft.is_empty(), line.text_en_soft.is_empty(), "%s: a soft line has both languages" % line.id)
+			for text: String in [line.text_es, line.text_en, line.text_es_soft, line.text_en_soft]:
+				if text.is_empty():
+					continue
+				test.assert_null(digits.search(text), "%s says no number in digits: %s" % [line.id, text])
+				if named.begins_with("call_"):
+					test.assert_lte(CallWindows.rows(text).size(), CallWindows.MAX_ROWS, "%s fits a call window: %s" % [line.id, text])
+				elif named.begins_with("trade_"):
+					test.assert_lte(TradePanel.wrapped(text).size(), TradePanel.ANSWER_LINES, "%s fits the trade panel: %s" % [line.id, text])
+				elif named.ends_with("_notice"):
+					test.assert_lte(text.length(), 80, "%s fits the notice row: %s" % [line.id, text])
+				elif not named.ends_with("prompt"):
+					test.assert_lte(ScenePanel.wrap_count(text), NpcTalkPanel.MAX_LINES, "%s fits the talk panel: %s" % [line.id, text])
+			var spoken: String = " %s " % line.text_es.to_lower()
+			for word: String in TEXTBOOK:
+				test.assert_false(spoken.contains(word), "%s speaks Cuban, not textbook: '%s'" % [line.id, word.strip_edges()])
+	return count

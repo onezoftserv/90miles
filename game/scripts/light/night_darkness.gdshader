@@ -1,0 +1,22 @@
+shader_type canvas_item;
+// la-chismosa: the night's darkness away from light, on this peer's screen only. `lights` holds
+// screen points (viewport pixels) and their radius; the dark comes on over `edge_px` at each
+// light's edge in `steps` hard steps. Drawing only.
+
+uniform float darkness = 0.0;
+uniform int count = 0;
+uniform vec3 lights[24];
+uniform float edge_px = 24.0;
+uniform float steps = 3.0;
+uniform vec2 view_size = vec2(640.0, 360.0);
+
+void fragment() {
+	vec2 at = UV * view_size;
+	float lit = 0.0;
+	for (int i = 0; i < count; i++) {
+		float d = distance(at, lights[i].xy);
+		lit = max(lit, clamp((lights[i].z - d) / max(edge_px, 0.001), 0.0, 1.0));
+	}
+	lit = ceil(lit * steps) / max(steps, 1.0);
+	COLOR = vec4(0.0, 0.0, 0.03, darkness * (1.0 - lit));
+}

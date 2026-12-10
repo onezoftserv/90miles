@@ -35,6 +35,21 @@ script = ExtResource("1_loot")
 item_id = &"lighter"
 weight = 1.0
 
+[sub_resource type="Resource" id="Resource_bidon"]
+script = ExtResource("1_loot")
+item_id = &"bidon"
+weight = 1.5
+
+[sub_resource type="Resource" id="Resource_chismosa"]
+script = ExtResource("1_loot")
+item_id = &"chismosa_seca"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_flare"]
+script = ExtResource("1_loot")
+item_id = &"flare"
+weight = 1.5
+
 [resource]
 script = ExtResource("2_table")
 island_chance = 0.6
@@ -44,4 +59,4 @@ clear_tiles = 2
 hand_hold_s = 6.0
 hand_energy = 5.0
 rolls = 2
-loot = Array[ExtResource("1_loot")]([SubResource("Resource_rope"), SubResource("Resource_cloth"), SubResource("Resource_can"), SubResource("Resource_nails"), SubResource("Resource_jug"), SubResource("Resource_lighter")])
+loot = Array[ExtResource("1_loot")]([SubResource("Resource_rope"), SubResource("Resource_cloth"), SubResource("Resource_can"), SubResource("Resource_nails"), SubResource("Resource_jug"), SubResource("Resource_lighter"), SubResource("Resource_bidon"), SubResource("Resource_chismosa"), SubResource("Resource_flare")])

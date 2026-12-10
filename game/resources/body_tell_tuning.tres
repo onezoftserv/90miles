@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="BodyTellTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/body_tell_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+thirst_below = 35.0
+hunger_below = 35.0
+energy_below = 25.0
+morale_below = 35.0
+heat_share_above = 0.6
+need_hold_s = 2.0
+fan_hz = 3.0
+slow_hz = 0.8
+fall_s = 0.35
+hold_s = 1.5
+duck_db = -12.0
+duck_in_s = 0.15
+duck_out_s = 1.2
+cue_s = 6.0
+cue_scale = 2.0
+cue_hz = 2.0
+view_hold_s = 1.5
+haze_steps = PackedFloat32Array(0.5, 0.75, 0.9)
+haze_alphas = PackedFloat32Array(0.14, 0.24, 0.36)
+haze_edges_px = PackedFloat32Array(36, 56, 80)
+haze_color = Color(0.8745098, 0.44313725, 0.14901961, 1)
+haze_rate = 0.25
+shimmer_px = 3.0
+shimmer_hz = 0.6
+leak_marks_max = 6
+leak_drop_rise_px = 15.0
+leak_drop_color = Color(0.45, 0.8, 1, 1)

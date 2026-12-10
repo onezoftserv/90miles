@@ -1,7 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/creatures/creature.gd" id="1_main"]
-[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="Script" path="res://scenes/creatures/creature_handle.gd" id="2_interactable"]
+[ext_resource type="Script" path="res://scenes/creatures/creature_mood.gd" id="9_mood"]
 [ext_resource type="Script" path="res://scenes/creatures/creature_look.gd" id="3_look"]
 [ext_resource type="Resource" path="res://assets/art/creatures/creature_art.tres" id="4_art"]
 [ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="5_shadow"]
@@ -37,3 +38,6 @@ script = ExtResource("7_squad_look")
 
 [node name="Tell" type="Node2D" parent="." groups=["art_view"]]
 script = ExtResource("8_tell")
+
+[node name="Mood" type="Node2D" parent="." groups=["art_view"]]
+script = ExtResource("9_mood")

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/spark_plug.png" id="icon_spark_plug"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_spark_plug")
+description_es = "Una bujía con más kilómetros que un almendrón. Si da chispa, alguien la quiere."
+description_en = "A spark plug with more miles on it than an almendrón. If it sparks, somebody wants it."
+category = 4
+tags = Array[int]([4])
+short_name_es = "bujías"
+short_name_en = "plugs"
+stack_size = 4
+weight = 0.2
+spawn_weight = 0.0
+trade_value = 2
+id = &"spark_plug"
+name_es = "Bujía"
+name_en = "Spark plug"

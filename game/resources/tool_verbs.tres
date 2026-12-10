@@ -33,6 +33,27 @@ prompt_id = &"tool_harvest"
 hold_factor = 0.5
 wear = 0
 
+[sub_resource type="Resource" id="Resource_catch_trap"]
+script = ExtResource("1_verb")
+target_kind = &"catch"
+capability = 9
+prompt_id = &"catch_creature_tool"
+hold_time_s = 0.0
+
+[sub_resource type="Resource" id="Resource_domino_pliers"]
+script = ExtResource("1_verb")
+target_kind = &"domino_lock"
+capability = 11
+prompt_id = &"force_lock"
+hold_time_s = 8.0
+
+[sub_resource type="Resource" id="Resource_domino_machete"]
+script = ExtResource("1_verb")
+target_kind = &"domino_lock"
+capability = 4
+prompt_id = &"force_lock"
+hold_time_s = 10.0
+
 [resource]
 script = ExtResource("2_table")
-verbs = Array[ExtResource("1_verb")]([SubResource("Resource_dig_cache"), SubResource("Resource_palm_machete"), SubResource("Resource_harvest_knife"), SubResource("Resource_harvest_machete")])
+verbs = Array[ExtResource("1_verb")]([SubResource("Resource_dig_cache"), SubResource("Resource_palm_machete"), SubResource("Resource_harvest_knife"), SubResource("Resource_harvest_machete"), SubResource("Resource_catch_trap"), SubResource("Resource_domino_pliers"), SubResource("Resource_domino_machete")])

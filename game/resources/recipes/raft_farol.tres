@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Resource_seen"]
+script = ExtResource("2_modifier")
+stat = 23
+value = 0.9
+context = 3
+scope = 2
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "La chismosa amarrada al palo de la balsa. De noche alumbra la orilla alrededor; el que se pare en esa luz se ve desde el mar. En la travesía la piedra se ve antes y el golpe entra de refilón."
+description_en = "The chismosa lashed to the raft's pole. At night it lights the shore around it; whoever stands in that light shows from the sea. On a crossing the rock is seen sooner and the blow glances."
+inputs = Dictionary[StringName, int]({
+&"chismosa": 1,
+&"rope": 1
+})
+station = 0
+time_s = 10.0
+skill = 2
+skill_speed_multiplier = 2.0
+output_kind = 3
+vessel_modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_seen")])
+id = &"raft_farol"
+name_es = "Farol"
+name_en = "Raft lamp"

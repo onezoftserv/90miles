@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="BackgroundData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+
+[resource]
+script = ExtResource("1_background")
+description_es = "Tres años de servicio cavando trincheras pa' una invasión que nunca llegó. Aprendió a callar, a esperar y a no preguntar."
+description_en = "Three years of service digging trenches for an invasion that never came. He learned to keep quiet, to wait and not to ask."
+skill_summary_es = "Sigilo y combate: hace menos ruido, pega más duro"
+skill_summary_en = "Stealth and combat: quieter, hits harder"
+skills = Array[int]([6, 7])
+mania_es = "Duerme con un ojo abierto: se cansa más."
+mania_en = "Sleeps with one eye open: tires faster."
+meter_drain_per_min = Dictionary[int, float]({
+4: 1.0
+})
+id = &"ex_militar"
+name_es = "Ex-militar"
+name_en = "Ex-militar (ex-soldier)"

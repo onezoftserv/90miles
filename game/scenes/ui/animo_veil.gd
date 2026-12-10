@@ -98,6 +98,9 @@ func _refresh_mark() -> void:
 			text = _meters.animo.vision_word(locale)
 		elif _meters.animo_tier > 0:
 			text = tier.display_name(locale)
+		elif Luto.carries(_meters):
+			# luto: at a resting tier the row names the weight that holds Ánimo under its ceiling.
+			text = DueloTuning.standard().luto_word(locale)
 	_set_mark(text)
 
 

@@ -37,6 +37,7 @@ tags = Array[int]([0])
 stack_size = 4
 weight = 0.3
 uses = Array[ExtResource("5_np27s")]([SubResource("Resource_olyf0")])
+spoil_s = 2400.0
 id = &"mango"
 name_es = "Mango"
 name_en = "Mango"

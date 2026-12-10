@@ -129,6 +129,11 @@ var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var teammate_pointers: TeammatePointers = $TeammatePointers
 ## meter-voices: the lines players say when a meter of theirs runs low.
 var meter_voices: MeterVoices = null
+## companion-badge: a badge per NPC travelling with the party, under the raft chip.
+var companion_badges: CompanionBadges = null
+## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
+## the leak drops by the raft chip, one layer under the windows.
+var body_tells: BodyTells = null
 ## The island the objective row's launch line comes from; null reads the session's IslandTravel.
 var island_layout: IslandLayoutData = null
 @onready var weather_panel: PanelContainer = $WeatherPanel
@@ -232,6 +237,16 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	squall_forecast = SquallForecast.new()
 	add_child(squall_forecast)
 	squall_forecast.bind(session, local_peer_id, notice)
+	# companion-badge: the companions' state, in the left column under the raft chip.
+	companion_badges = CompanionBadges.new()
+	add_child(companion_badges)
+	move_child(companion_badges, raft_chip.get_index() + 1)
+	companion_badges.screen_shown = screen_shown
+	companion_badges.bind(session)
+	body_tells = BodyTells.new()
+	add_child(body_tells)
+	move_child(body_tells, 0)
+	body_tells.bind(self, session, local_peer_id, is_solo)
 	for peer_id: int in session.peer_ids():
 		_follow(peer_id)
 	refresh()
@@ -327,6 +342,8 @@ func set_screen_shown(value: bool) -> void:
 		raid_warning.screen_shown = value
 	if squall_forecast != null:
 		squall_forecast.screen_shown = value
+	if companion_badges != null:
+		companion_badges.set_screen_shown(value)
 	floats.screen_shown = value
 	if scene_panel != null:
 		scene_panel.screen_shown = value
@@ -583,6 +600,9 @@ func refresh_raft(locale: String) -> void:
 	var readout: RaftReadout = null if screen_shown else RaftChip.find(session, _text, locale, CROSSING_HUD_GROUP, source)
 	var window: Rect2 = meters.panel_rect()
 	raft_chip.show_readout(readout, source[0] if not source.is_empty() else null, Vector2(window.position.x, window.end.y + RAFT_CHIP_GAP_PX), window.size.x)
+	if companion_badges != null:
+		var above: float = raft_chip.position.y + raft_chip.size.y if raft_chip.visible else window.end.y
+		companion_badges.place(Vector2(window.position.x, above + RAFT_CHIP_GAP_PX), window.size.x)
 
 
 ## The island whose launch line the objective row reads: `island_layout`, else the current island.
@@ -638,6 +658,9 @@ func teammate_blocks() -> Array[TeammateBlock]:
 ## when watching ends.
 func refresh_watching() -> void:
 	if session == null:
+		return
+	# body-tells "Death moment": the view rests on the local player's own body for a beat first.
+	if body_tells != null and body_tells.holds_view():
 		return
 	spectate.update()
 	var target: PlayerBody = spectate.watched()

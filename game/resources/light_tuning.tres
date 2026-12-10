@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="LightTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/light/light_kind.gd" id="1_kind"]
+[ext_resource type="Script" path="res://scripts/light/light_tuning.gd" id="2_tuning"]
+
+[sub_resource type="Resource" id="Resource_chismosa"]
+script = ExtResource("1_kind")
+item_id = &"chismosa"
+light_radius_tiles = 3.5
+crab_radius_tiles = 3.0
+seen_tiles = 11.0
+fuel_unit_s = 45.0
+wet_burn_mult = 1.5
+burns_on_ground = true
+glow = Color(1, 0.82, 0.5, 1)
+
+[sub_resource type="Resource" id="Resource_torch"]
+script = ExtResource("1_kind")
+item_id = &"torch"
+light_radius_tiles = 4.5
+crab_radius_tiles = 3.5
+seen_tiles = 16.0
+fuel_unit_s = 30.0
+wet_burn_mult = 3.0
+burns_on_ground = true
+glow = Color(1, 0.6, 0.25, 1)
+
+[sub_resource type="Resource" id="Resource_raft"]
+script = ExtResource("1_kind")
+light_radius_tiles = 4.5
+crab_radius_tiles = 0.0
+seen_tiles = 12.0
+fuel_unit_s = 0.0
+burns_on_ground = false
+glow = Color(1, 0.82, 0.5, 1)
+
+[resource]
+script = ExtResource("2_tuning")
+kinds = Array[ExtResource("1_kind")]([SubResource("Resource_chismosa"), SubResource("Resource_torch")])
+lit_phases = Array[int]([3])
+raft_fitting_id = &"raft_farol"
+raft_kind = SubResource("Resource_raft")
+dark_phases = Array[int]([3])
+night_sight_tiles = 2.5
+darkness = 0.8
+edge_tiles = 1.5
+edge_steps = 3
+fade_s = 6.0
+fire_light_tiles = 0.0

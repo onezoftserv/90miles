@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/suero_casero.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_thirst"]
+script = ExtResource("1_effect")
+meter = 1
+amount = 35.0
+
+[sub_resource type="Resource" id="Effect_health"]
+script = ExtResource("1_effect")
+meter = 6
+amount = 10.0
+
+[sub_resource type="Resource" id="Effect_cool"]
+script = ExtResource("1_effect")
+meter = 3
+amount = -10.0
+
+[sub_resource type="Resource" id="Use_drink"]
+script = ExtResource("3_use")
+action = 1
+time_s = 1.0
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_thirst"), SubResource("Effect_health"), SubResource("Effect_cool")])
+
+[sub_resource type="Resource" id="Effect_revive"]
+script = ExtResource("1_effect")
+kind = 7
+target = 1
+
+[sub_resource type="Resource" id="Effect_give_thirst"]
+script = ExtResource("1_effect")
+target = 1
+meter = 1
+amount = 35.0
+
+[sub_resource type="Resource" id="Effect_give_health"]
+script = ExtResource("1_effect")
+target = 1
+meter = 6
+amount = 10.0
+
+[sub_resource type="Resource" id="Use_give"]
+script = ExtResource("3_use")
+action = 1
+time_s = 1.0
+can_target_others = true
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_revive"), SubResource("Effect_give_thirst"), SubResource("Effect_give_health")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Agua de coco, una uva caleta machucá y una pizca de salitre. En el consultorio nunca había suero: se hacía así. Quita la sed, refresca y levanta a un caído."
+description_en = "Coconut water, a crushed sea grape and a pinch of sea salt. The clinic never had any suero: this is how you made it. It kills thirst, cools you down and stands a downed teammate up."
+category = 0
+tags = Array[int]([1, 11])
+stack_size = 2
+weight = 0.5
+spawn_weight = 0.0
+durability = 1
+uses = Array[ExtResource("3_use")]([SubResource("Use_drink"), SubResource("Use_give")])
+id = &"suero_casero"
+name_es = "Suero casero"
+name_en = "Suero casero (home-made rehydration drink)"

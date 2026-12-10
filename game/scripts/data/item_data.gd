@@ -89,6 +89,10 @@ enum IdentifyGroup {
 @export var durability: int = 0
 ## Item id added when the last use is spent (conch -> shell horn).
 @export var remainder_item_id: StringName = &""
+## trade (npcs-dialogue "Trade value"): what one unit is worth to a trader, in the same points a
+## trader's prices are in. 0 takes the item's category value from
+## game/resources/npc_trade_values.tres; below 0 the item is worth nothing to anyone.
+@export var trade_value: int = 0
 
 @export_group("Uses and Effects")
 ## Player actions; the first is primary. Empty for texts (reading is built into TextData).
@@ -150,6 +154,15 @@ enum IdentifyGroup {
 ## Seconds at a fire.
 @export var cook_time_s: float = 0.0
 
+@export_group("Spoilage and drying")
+## salpreso (crafting-inventory "Spoilage"): seconds of play a stack of this item keeps before it is
+## podrido, counted on the host while a player carries it. 0: it never spoils. Per stack, not per unit.
+@export var spoil_s: float = 0.0
+## Item id it becomes on a drying rack in the day's sun (raw fish -> salpreso); empty: it does not dry.
+@export var dries_into: StringName = &""
+## Seconds of day sun on the rack.
+@export var dry_time_s: float = 0.0
+
 
 ## The noun the HUD counts this item with in `locale`: the short name (English, else Spanish),
 ## else the item's name.
@@ -168,4 +181,5 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"trap_catches": &"creatures",
 		&"identified_on_sight_by": &"backgrounds",
 		&"cooks_into": &"items",
+		&"dries_into": &"items",
 	}

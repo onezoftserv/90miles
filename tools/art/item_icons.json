@@ -73,6 +73,27 @@
     {"id": "sandals", "hand": "sandals.png"},
     {"id": "gloves", "hand": "gloves.png"},
     {"id": "sunglasses", "hand": "sunglasses.png"},
-    {"id": "military_belt", "hand": "military_belt.png"}
+    {"id": "military_belt", "hand": "military_belt.png"},
+    {"id": "rain_catcher_kit", "hand": "rain_catcher_kit.png"},
+    {"id": "wreck_drum", "hand": "wreck_drum.png"},
+    {"id": "wreck_battery", "hand": "wreck_battery.png"},
+    {"id": "wreck_motor", "hand": "wreck_motor.png"},
+    {"id": "suero_casero", "hand": "suero_casero.png"},
+    {"id": "pescado_salao", "hand": "pescado_salao.png"},
+    {"id": "maracas", "hand": "maracas.png"},
+    {"id": "receta_calafateo", "hand": "receta_calafateo.png"},
+    {"id": "cuc_coin", "hand": "cuc_coin.png"},
+    {"id": "ration_book", "hand": "ration_book.png"},
+    {"id": "spark_plug", "hand": "spark_plug.png"},
+    {"id": "fuel_hose", "hand": "fuel_hose.png"},
+    {"id": "bidon", "hand": "bidon.png"},
+    {"id": "chismosa", "hand": "chismosa.png"},
+    {"id": "chismosa_seca", "hand": "chismosa_seca.png"},
+    {"id": "torch", "hand": "torch.png"},
+    {"id": "flare", "hand": "flare.png"},
+    {"id": "carnada_dormida", "hand": "carnada_dormida.png"},
+    {"id": "hutia_raw", "hand": "hutia_raw.png"},
+    {"id": "salt", "hand": "salt.png"},
+    {"id": "net_tangled", "hand": "net_tangled.png"}
   ]
 }

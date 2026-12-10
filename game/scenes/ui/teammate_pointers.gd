@@ -32,6 +32,10 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 var _marks: Array[Mark] = []
 var _blink_s: float = 0.0
 var _blink_on: bool = true
+## body-tells "Death moment": the seconds left of each peer's emphasis, and how much larger an
+## emphasised pointer is drawn.
+var _emphasis: Dictionary[int, float] = {}
+var _emphasis_scale: float = 2.0
 
 
 ## One pointer on show.
@@ -45,13 +49,16 @@ class Mark:
 	var player_name: String = ""
 	## Where the downed teammate's name is drawn; empty with no name.
 	var name_rect: Rect2 = Rect2()
+	## body-tells: drawn larger for the moment after the teammate went down.
+	var emphasised: bool = false
 
 	func direction() -> Vector2i:
 		return SiteArrow.DIRECTIONS[octant] if octant >= 0 else Vector2i.ZERO
 
 	func same(other: Mark) -> bool:
 		return peer_id == other.peer_id and rect == other.rect and octant == other.octant \
-			and downed == other.downed and player_name == other.player_name and name_rect == other.name_rect
+			and downed == other.downed and player_name == other.player_name and name_rect == other.name_rect \
+			and emphasised == other.emphasised
 
 
 func _ready() -> void:
@@ -62,6 +69,10 @@ func _ready() -> void:
 ## Places the pointers for this frame, or hides them. `delta` moves the downed blink.
 func tick(delta: float = 0.0) -> void:
 	var marks: Array[Mark] = []
+	for peer_id: int in _emphasis.keys():
+		_emphasis[peer_id] -= maxf(delta, 0.0)
+		if _emphasis[peer_id] <= 0.0:
+			_emphasis.erase(peer_id)
 	if not held and tuning != null and is_instance_valid(session) and not session.has_left(local_peer):
 		var blocked: Array[Rect2] = []
 		blocked.assign(avoid.call())
@@ -78,6 +89,7 @@ func tick(delta: float = 0.0) -> void:
 			mark.rect = rect
 			mark.octant = SiteArrow.octant_of(point)
 			mark.downed = player.meters.downed
+			mark.emphasised = mark.downed and _emphasis.has(peer_id)
 			blocked.append(rect)
 			if mark.downed:
 				mark.player_name = session.player_name(peer_id).left(tuning.name_glyphs)
@@ -121,6 +133,22 @@ func targets() -> Array[int]:
 			standing.append(peer_id)
 	found.append_array(standing)
 	return found
+
+
+## body-tells "Death moment": for `seconds` from now, `peer_id`'s pointer is drawn `scale` times
+## larger while they are downed and out of view, so "go get them" reads at once. It keeps its place
+## and its rect; a teammate in view has no pointer, and this adds none.
+func emphasise(peer_id: int, seconds: float, scale: float = 2.0) -> void:
+	if seconds <= 0.0:
+		_emphasis.erase(peer_id)
+		return
+	_emphasis[peer_id] = seconds
+	_emphasis_scale = maxf(scale, 1.0)
+
+
+## Whether `peer_id`'s pointer is in its emphasis time now.
+func emphasised(peer_id: int) -> bool:
+	return _emphasis.has(peer_id)
 
 
 ## The pointers on show.
@@ -207,7 +235,9 @@ func _draw() -> void:
 			var colour: Color = tuning.tint
 			if mark.downed:
 				colour = tuning.downed_tint if _blink_on else Color.WHITE
-			draw_set_transform(mark.rect.position + SiteArrow.ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, Vector2.ONE)
+			# body-tells: an emphasised pointer is the same arrow at a whole multiple of its size.
+			var grown: Vector2 = Vector2.ONE * (roundf(_emphasis_scale) if mark.emphasised else 1.0)
+			draw_set_transform(mark.rect.position + SiteArrow.ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, grown)
 			draw_texture(texture, -SiteArrow.ARROW_SIZE / 2.0, colour)
 			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 		if mark.name_rect.has_area() and font != null:

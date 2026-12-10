@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
+
+[sub_resource type="Resource" id="Resource_stir"]
+script = ExtResource("4_stir")
+radius_tiles = 3.0
+walk_gain_s = 0.35
+run_gain_s = 1.2
+noise_gain = 1.0
+calm_per_s = 0.15
+swarm_s = 10.0
+rustle_sound_id = &"compass_rattle"
+swarm_creature_id = &"seagull"
+swarm_count = 2
+swarm_noise_tiles = 12.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"gull_colony"
+name_es = "Gaviotero"
+name_en = "Gull colony"
+description_es = "Un nido de palitos en la arena con tres gaviotas echás. Si pasas de pie y apurao se alborotan: primero se mueven, después se paran, y al final salen gritando. El grito se oye desde la lancha, y dos se quedan a robarte la comida."
+description_en = "A nest of twigs on the sand with three gulls sitting on it. Walk past upright and in a hurry and they stir: first they shift, then they stand, and at last they go up screaming. The scream carries to the patrol boat, and two stay to steal your food."
+hint_es = "Pásale agachao o dale la vuelta. Caminando despacio aguanta un poco; corriendo, na'."
+hint_en = "Pass it crouching or go around. Walking slowly it puts up with a little; running, not at all."
+category = 1
+domains = Array[int]([0])
+disposition = 2
+stir = SubResource("Resource_stir")
+drawn_shape = &"gull_colony"
+spawn_rules = Array[ExtResource("2_rule")]([])

@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="AnimoAuraTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/animo/animo_aura_table.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/animo/animo_aura.gd" id="2_aura"]
+
+[sub_resource type="Resource" id="Aura_company"]
+script = ExtResource("2_aura")
+id = &"company"
+morale_per_s = 0.03333333333333333
+radius_tiles = 5.0
+keeps_company = true
+
+[sub_resource type="Resource" id="Aura_fire"]
+script = ExtResource("2_aura")
+id = &"fire"
+morale_per_s = 0.0
+radius_tiles = 5.0
+keeps_company = true
+
+[sub_resource type="Resource" id="Aura_virgen"]
+script = ExtResource("2_aura")
+id = &"virgen"
+morale_per_s = 0.1
+radius_tiles = 4.0
+keeps_company = true
+
+[sub_resource type="Resource" id="Aura_balsa_rota"]
+script = ExtResource("2_aura")
+id = &"balsa_rota"
+morale_per_s = -0.1
+radius_tiles = 4.0
+keeps_company = false
+
+[sub_resource type="Resource" id="Aura_cruz"]
+script = ExtResource("2_aura")
+id = &"cruz"
+morale_per_s = 0.03333333333333333
+radius_tiles = 3.0
+keeps_company = true
+
+[sub_resource type="Resource" id="Aura_miedo"]
+script = ExtResource("2_aura")
+id = &"miedo"
+morale_per_s = -0.1
+radius_tiles = 5.0
+keeps_company = false
+
+[resource]
+script = ExtResource("1_table")
+auras = Array[ExtResource("2_aura")]([SubResource("Aura_company"), SubResource("Aura_fire"), SubResource("Aura_virgen"), SubResource("Aura_balsa_rota"), SubResource("Aura_cruz"), SubResource("Aura_miedo")])
+company_id = &"company"
+fire_id = &"fire"
+place_min_walk_tiles = 6
+place_clear_tiles = 2

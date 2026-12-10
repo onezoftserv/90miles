@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/receta_calafateo.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_teach"]
+script = ExtResource("1_effect")
+kind = 20
+ref_id = &"raft_calafateo"
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_teach")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Una hoja de libreta con letra de taller: 'Trapo torcido, metido a presión en la costura con un palito. No lleva soga ni madera. Si entra agua, mete otro.' Quien la lea aprende a calafatear; después pásasela a otro."
+description_en = "A notebook page in a workshop hand: 'A twisted rag, forced into the seam with a little stick. No rope, no wood. If water gets in, push in another.' Whoever reads it learns to caulk; then pass it on."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"receta_calafateo"
+name_es = "Hoja del mecánico"
+name_en = "The mechanic's page"

@@ -506,6 +506,7 @@ func _build_run(as_client: bool = false) -> void:
 		session.world_state = {"run_seed": seed_source.call()}
 	session.spawn_points = island.spawn_points(solo)
 	session.player_spawned.connect(_on_player_spawned)
+	session.player_rebound.connect(_on_player_rebound)
 	session.local_identity = settings.identity
 	session.removal_recorded.connect(_on_removal_recorded)
 	session.host_lost.connect(_on_host_lost)
@@ -523,6 +524,8 @@ func _build_run(as_client: bool = false) -> void:
 	LibretaKeeper.of(session).line_written.connect(_on_libreta_line)
 	# first-voices: the run's standing NPCs (Ramón on the first reef).
 	NpcKeeper.attach(travel)
+	# recetas-de-oficio: the run's found pages (the mechanic's page beside the first empty raft).
+	FoundPages.attach(travel)
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)
@@ -550,6 +553,8 @@ func _enter_run() -> void:
 		WeatherManager.follow()
 	tint = TINT_SCENE.instantiate() as DayNightTint
 	_world.add_child(tint)
+	# la-chismosa: the night is dark away from light on this peer's screen (drawing only).
+	tint.add_child(NightDarkness.make(session))
 	hud = HUD_SCENE.instantiate() as RunHud
 	hud.world_view = world_view
 	add_child(hud)
@@ -573,6 +578,10 @@ func _enter_run() -> void:
 	var patrol_cues := PatrolCues.new()
 	hud.add_child(patrol_cues)
 	patrol_cues.bind(session, session.multiplayer.get_unique_id())
+	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
+	var danger_music := DangerMusic.new()
+	hud.add_child(danger_music)
+	danger_music.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
 	hud.add_child(_wait_label)
 
@@ -612,6 +621,21 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	body.meters.died.connect(_check_run_over)
 	# The camera stays over the island, never past its edge.
 	IslandArrival.fit_camera(body, island.bounds)
+	# recetas-de-oficio: this peer's own player plays the background this install saved.
+	if _peer_id == multiplayer.get_unique_id():
+		_choose_oficio(body)
+
+
+# recetas-de-oficio: a rejoined player asks the host again, and hears what its body is and learned.
+func _on_player_rebound(_old_peer: int, new_peer: int, body: PlayerBody) -> void:
+	if new_peer == multiplayer.get_unique_id():
+		_choose_oficio(body)
+
+
+func _choose_oficio(body: PlayerBody) -> void:
+	var oficio := Oficio.of(body)
+	if oficio != null:
+		oficio.choose(settings.background_id)
 
 
 # The riders of a started route enter the crossing on every peer; it keeps the run open until it

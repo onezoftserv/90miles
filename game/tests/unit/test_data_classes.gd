@@ -30,7 +30,7 @@ const PART_CLASSES: Array[StringName] = [
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
 	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
 	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"PatrolData", &"QuestData",
-	&"QuestStepData", &"SpawnEntryData", &"TextEntryData",
+	&"QuestStepData", &"SpawnEntryData", &"StirData", &"TextEntryData",
 ]
 ## Scripts in DATA_DIR that are not data model classes: the two bases and the enum holder.
 const SUPPORT_CLASSES: Array[StringName] = [&"ContentData", &"DataEnums", &"DataPart"]
@@ -85,7 +85,7 @@ func test_default_types_register_exactly_the_twelve_folders() -> void:
 
 
 func test_data_folder_declares_exactly_the_model_classes() -> void:
-	assert_eq(_model_classes().size(), 38, "the data model has 38 classes")
+	assert_eq(_model_classes().size(), 39, "the data model has 39 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)

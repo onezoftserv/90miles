@@ -1,0 +1,167 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_tito_greet_1"]
+script = ExtResource("3_line")
+id = &"tito_greet_1"
+speaker_id = &"tito"
+text_es = "¡Epa! ¿Tú vienes de parte de quién? ¿De nadie? Mejor. Los que vienen de parte de alguien siempre quieren descuento."
+text_en = "Whoa! Who sent you? Nobody? Good. The ones somebody sent always want a discount."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tito_greet_2"]
+script = ExtResource("3_line")
+id = &"tito_greet_2"
+speaker_id = &"tito"
+text_es = "Tito, merolico. En La Habana vendía de to' en un portal, hasta que el portal se cayó. No fue culpa mía: fue culpa del portal."
+text_en = "Tito, merolico. In Havana I sold everything from a doorway, until the doorway fell down. Not my fault: the doorway's fault."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tito_greet_3"]
+script = ExtResource("3_line")
+id = &"tito_greet_3"
+speaker_id = &"tito"
+text_es = "Aquí tengo soga, tela, clavos y un termo de café. Yo no te conozco, así que el precio es de desconocido. Regálame algo y nos vamos conociendo."
+text_en = "I've got rope, cloth, nails and a flask of coffee. I don't know you, so you get the stranger's price. Give me a little gift and we'll get acquainted."
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_greet_1"), SubResource("Line_tito_greet_2"), SubResource("Line_tito_greet_3")])
+
+[sub_resource type="Resource" id="Line_tito_chat_1"]
+script = ExtResource("3_line")
+id = &"tito_chat_1"
+speaker_id = &"tito"
+text_es = "Licencia yo tenía. Me la quitaron por vender lo que el Estado no vendía. Que era to', mi hermano."
+text_en = "I had a licence. They took it for selling what the State wasn't selling. Which was everything, brother."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tito_chat_2"]
+script = ExtResource("3_line")
+id = &"tito_chat_2"
+speaker_id = &"tito"
+text_es = "El café es mezcla'o con chícharo, no te voy a engañar. Pero es el mejor chícharo del Caribe."
+text_en = "The coffee's cut with split peas, I won't lie to you. But it's the finest split pea in the Caribbean."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tito_chat_3"]
+script = ExtResource("3_line")
+id = &"tito_chat_3"
+speaker_id = &"tito"
+text_es = "Dicen que del otro la'o to' tiene precio en la etiqueta. Qué aburrido. ¿Y el arte de regatear dónde queda?"
+text_en = "They say on the other side everything has its price on a label. How dull. What becomes of the art of haggling?"
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tito_chat_4"]
+script = ExtResource("3_line")
+id = &"tito_chat_4"
+speaker_id = &"tito"
+text_es = "Yo de aquí no me voy. En to' los cruces hace falta uno que venda soga, y ese soy yo."
+text_en = "I'm not leaving. Every crossing needs somebody selling rope, and that's me."
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_chat_1"), SubResource("Line_tito_chat_2"), SubResource("Line_tito_chat_3"), SubResource("Line_tito_chat_4")])
+
+[sub_resource type="Resource" id="Line_tito_prompt_1"]
+script = ExtResource("3_line")
+id = &"tito_prompt_1"
+speaker_id = &"tito"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_prompt_1")])
+
+[sub_resource type="Resource" id="Line_tito_trade_ok_1"]
+script = ExtResource("3_line")
+id = &"tito_trade_ok_1"
+speaker_id = &"tito"
+text_es = "¡Vendido! Así da gusto, sin cola y sin papel."
+text_en = "Sold! A pleasure: no queue, no paperwork."
+
+[sub_resource type="Resource" id="Line_tito_trade_ok_2"]
+script = ExtResource("3_line")
+id = &"tito_trade_ok_2"
+speaker_id = &"tito"
+text_es = "Tuyo es. Garantía no tiene, pero cariño sí."
+text_en = "It's yours. No warranty, but plenty of love."
+
+[sub_resource type="Resource" id="State_trade_ok"]
+script = ExtResource("2_state")
+state = &"trade_ok"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_ok_1"), SubResource("Line_tito_trade_ok_2")])
+
+[sub_resource type="Resource" id="Line_tito_trade_gift_1"]
+script = ExtResource("3_line")
+id = &"tito_trade_gift_1"
+speaker_id = &"tito"
+text_es = "¡Ah, pero tú eres gente fina! Te bajo el precio."
+text_en = "Ah, a person of class! I'll drop the price."
+
+[sub_resource type="Resource" id="Line_tito_trade_gift_2"]
+script = ExtResource("3_line")
+id = &"tito_trade_gift_2"
+speaker_id = &"tito"
+text_es = "Con detalles así, uno coge confianza."
+text_en = "Little gifts like that build trust."
+
+[sub_resource type="Resource" id="State_trade_gift"]
+script = ExtResource("2_state")
+state = &"trade_gift"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_gift_1"), SubResource("Line_tito_trade_gift_2")])
+
+[sub_resource type="Resource" id="Line_tito_trade_short_1"]
+script = ExtResource("3_line")
+id = &"tito_trade_short_1"
+speaker_id = &"tito"
+text_es = "Con eso no llegas, campeón. Trae más."
+text_en = "That won't get you there, champ. Bring more."
+
+[sub_resource type="Resource" id="State_trade_short"]
+script = ExtResource("2_state")
+state = &"trade_short"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_short_1")])
+
+[sub_resource type="Resource" id="Line_tito_trade_no_value_1"]
+script = ExtResource("3_line")
+id = &"tito_trade_no_value_1"
+speaker_id = &"tito"
+text_es = "Eso no lo compra ni mi abuela."
+text_en = "Not even my grandmother would buy that."
+
+[sub_resource type="Resource" id="State_trade_no_value"]
+script = ExtResource("2_state")
+state = &"trade_no_value"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_no_value_1")])
+
+[sub_resource type="Resource" id="Line_tito_trade_sold_out_1"]
+script = ExtResource("3_line")
+id = &"tito_trade_sold_out_1"
+speaker_id = &"tito"
+text_es = "Se acabó. Aquí no hay almacén."
+text_en = "All gone. There's no warehouse out here."
+
+[sub_resource type="Resource" id="State_trade_sold_out"]
+script = ExtResource("2_state")
+state = &"trade_sold_out"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tito_trade_sold_out_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"tito"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
+id = &"tito_talk"

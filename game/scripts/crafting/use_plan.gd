@@ -73,6 +73,9 @@ static func actor_reason(player: PlayerBody, departed: bool, slot: int, use: int
 		return ItemUser.Reason.DOWN
 	if departed:
 		return ItemUser.Reason.AT_SEA
+	# lo-pesao: both hands are on a heavy find (the HUD reads "not now").
+	if player.heavy_hands:
+		return ItemUser.Reason.NOT_TARGETABLE
 	if not on_self and player.global_position.distance_to(on.global_position) > PlayerBody.HOLD_REACH_PX:
 		return ItemUser.Reason.OUT_OF_REACH
 	return ItemUser.Reason.OK

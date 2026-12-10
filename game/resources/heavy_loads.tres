@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="HeavyTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/heavy_row.gd" id="1_row"]
+[ext_resource type="Script" path="res://scripts/interaction/heavy_table.gd" id="2_table"]
+
+[sub_resource type="Resource" id="Resource_drum"]
+script = ExtResource("1_row")
+item_id = &"wreck_drum"
+weight = 3.0
+solo_speed_factor = 0.45
+
+[sub_resource type="Resource" id="Resource_battery"]
+script = ExtResource("1_row")
+item_id = &"wreck_battery"
+weight = 2.0
+solo_speed_factor = 0.35
+
+[sub_resource type="Resource" id="Resource_motor"]
+script = ExtResource("1_row")
+item_id = &"wreck_motor"
+weight = 2.0
+solo_speed_factor = 0.3
+
+[resource]
+script = ExtResource("2_table")
+island_chance = 0.7
+max_per_island = 1
+families = Array[int]([3])
+terrains = Array[int]([3, 8, 11])
+min_walk_tiles = 8
+clear_tiles = 2
+pair_speed_factor = 1.0
+max_carriers = 2
+follow_gap_tiles = 0.5
+drop_reach_tiles = 2.0
+send_every_s = 0.1
+rows = Array[ExtResource("1_row")]([SubResource("Resource_drum"), SubResource("Resource_battery"), SubResource("Resource_motor")])

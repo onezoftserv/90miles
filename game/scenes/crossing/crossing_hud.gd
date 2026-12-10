@@ -214,6 +214,15 @@ func current_line(locale: String = "es") -> String:
 	return ""
 
 
+## body-tells "Leak drip": the open leaks of the vessel the viewer rides (the shared raft, or the
+## viewer's own board), 0 while this HUD is not theirs. The run HUD asks it by name.
+func open_leaks() -> int:
+	var crossing := get_parent() as Crossing
+	if crossing == null or not shown_to_viewer():
+		return 0
+	return crossing.leaks.count_on(0) if not crossing.is_board_route() else crossing.leaks.count_on(_viewer())
+
+
 func _showing(now: float, from_s: float) -> bool:
 	return from_s >= 0.0 and now >= from_s - 0.0001 and now < from_s + text.line_s
 
