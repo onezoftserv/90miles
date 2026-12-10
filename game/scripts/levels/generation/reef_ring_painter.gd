@@ -14,6 +14,8 @@ const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(0, -3), Vector2i(1, -3), Vector2i(2, -2), Vector2i(3, -1),
 ]
 const STEP_TILES: int = 3
+## reef-shapes: a hook makes its turns in at least this last share of its spine.
+const HOOK_SHARE_PERCENT: int = 35
 ## Single-cell bumps that roughen the coast.
 const BUMPS: int = 24
 const BUMP_RADIUS: int = 3
@@ -88,30 +90,58 @@ static func _heights(chain: ChainData, grid: IslandGrid, rng: RandomNumberGenera
 	# Along the long axis: start half the bend back from east, so the chord lies east-west.
 	var base: int = 0 if grid.width >= grid.height else 4
 	var direction: int = posmod(base - turn * ((notches + 1) / 2), DIRECTIONS.size())
-	var turn_at: Array[int] = []
+	# step -> the turn made there (+1 or -1 notch).
+	var turn_at: Dictionary[int, int] = {}
 	var turns: int = mini(notches, steps - 1)
-	if chain.shape_even_turns:
-		# reef-growth: one turn per equal stretch of the spine, moved up to a quarter stretch either
-		# way, so a long spine is one arc that fits its grid instead of a hook cut short.
-		var jitter: int = steps / (4 * maxi(1, turns))
-		for k: int in turns:
-			var at: int = clampi((2 * k + 1) * steps / (2 * turns) + rng.randi_range(-jitter, jitter), 1, steps - 1)
-			while turn_at.has(at):
-				at = at + 1 if at < steps - 1 else 1
-			turn_at.append(at)
-	else:
-		while turn_at.size() < turns:
-			var at: int = rng.randi_range(1, steps - 1)
-			if not turn_at.has(at):
-				turn_at.append(at)
+	match chain.shape_turns:
+		ChainData.ShapeTurns.HOOK:
+			# reef-shapes: a straight run along the long axis, then every turn in the last stretch:
+			# a J. The straight part starts on the axis, so the hook curls back over it.
+			direction = base
+			var from: int = steps - maxi(turns, steps * HOOK_SHARE_PERCENT / 100)
+			for k: int in turns:
+				turn_at[clampi(from + (2 * k + 1) * (steps - from) / (2 * turns), 1, steps - 1)] = turn
+		ChainData.ShapeTurns.ESE:
+			# reef-shapes: `bend` one way over the first half and back over the second: an S whose
+			# two ends run along the long axis.
+			direction = base
+			var each: int = mini(turns, (steps - 1) / 2)
+			for k: int in each:
+				turn_at[clampi((2 * k + 1) * steps / (4 * each), 1, steps - 1)] = turn
+			for k: int in each:
+				var at: int = clampi(steps / 2 + (2 * k + 1) * steps / (4 * each), 1, steps - 1)
+				while turn_at.has(at) and at < steps - 1:
+					at += 1
+				turn_at[at] = -turn
+		_:
+			if chain.shape_even_turns:
+				# reef-growth: one turn per equal stretch of the spine, moved up to a quarter stretch either
+				# way, so a long spine is one arc that fits its grid instead of a hook cut short.
+				var jitter: int = steps / (4 * maxi(1, turns))
+				for k: int in turns:
+					var at: int = clampi((2 * k + 1) * steps / (2 * turns) + rng.randi_range(-jitter, jitter), 1, steps - 1)
+					while turn_at.has(at):
+						at = at + 1 if at < steps - 1 else 1
+					turn_at[at] = turn
+			else:
+				while turn_at.size() < turns:
+					var at: int = rng.randi_range(1, steps - 1)
+					if not turn_at.has(at):
+						turn_at[at] = turn
 	var half_widths: Vector2i = chain.shape_half_width_tiles
 	var half_width: int = rng.randi_range(half_widths.x, half_widths.y)
 	var points: Array[Vector2i] = [Vector2i.ZERO]
 	var widths: Array[int] = [half_width]
 	for step: int in range(1, steps + 1):
 		if turn_at.has(step):
-			direction = posmod(direction + turn, DIRECTIONS.size())
-		points.append(points[points.size() - 1] + DIRECTIONS[direction])
+			direction = posmod(direction + turn_at[step], DIRECTIONS.size())
+		# reef-shapes: the facing the run dealt this island turns every step, no draw of the seed's.
+		var stride: Vector2i = DIRECTIONS[direction]
+		if chain.shape_mirror:
+			stride = Vector2i(-stride.x, stride.y)
+		if chain.shape_transpose:
+			stride = Vector2i(stride.y, stride.x)
+		points.append(points[points.size() - 1] + stride)
 		half_width = clampi(half_width + rng.randi_range(-1, 1), half_widths.x, half_widths.y)
 		widths.append(half_width)
 	_fit(chain, grid, points, widths)

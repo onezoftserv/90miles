@@ -20,7 +20,8 @@ const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pic
 ## candidate GeneratedIsland and returns failure messages, run after the built-in checks.
 static func generate(run_seed: int, index: int, template: ChainData, catalog: ContentCatalog = null, extra_check: Callable = Callable()) -> GeneratedIsland:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
-	var chain: ChainData = IslandGrowth.at_index(template, index)
+	# reef-shapes: the stage's size first, then the shape family the run deals this island.
+	var chain: ChainData = IslandShapes.at_index(IslandGrowth.at_index(template, index), run_seed, index)
 	var started: int = Time.get_ticks_usec()
 	var result: GeneratedIsland = _search(run_seed, index, chain, content, extra_check)
 	if result.fallback:
@@ -32,6 +33,7 @@ static func generate(run_seed: int, index: int, template: ChainData, catalog: Co
 		result.report["attempts"] = attempts
 	result.report["generation_ms"] = (Time.get_ticks_usec() - started) / 1000.0
 	result.report["stage"] = Journey.stage(index)
+	result.report["shape"] = chain.shape_family_id
 	return result
 
 

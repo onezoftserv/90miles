@@ -101,9 +101,10 @@ func _no_wall(report: Dictionary) -> Dictionary:
 # The novice (2026-12-10): a first run as a guess. It knows only the ground it has walked, reacts
 # when the HUD shouts, carries nothing spare and misses more at sea. It must still play a whole
 # run without stalling, and it must find the raft's wood by walking, with exactly 1 player, offline.
-func test_a_novice_solo_explores_builds_a_raft_and_does_not_win_this_seed() -> void:
+func test_a_novice_solo_explores_builds_a_raft_and_leaves_the_sandbar() -> void:
 	var report: Dictionary = await _play(RunBot.Policy.NOVICE)
 	assert_false(report["stalled"], "the bot never ran out of things to do: %s" % report["cause"])
 	assert_gte(int(report["builds"]), 1, "it found the wood and rope it could not see from the landing")
 	assert_gte(int(report["islands"]), 2, "it left the sandbar")
-	assert_false(report["won"], "seed %d is not a winning seed for a first run (%s)" % [SEED, report["cause"]])
+	# Re-pinned 2026-12-10 (reef-shapes): the seed's reefs changed and this seed's novice now lands;
+	# how often a first run wins is measured by the table (run-bot design.md), not pinned here.

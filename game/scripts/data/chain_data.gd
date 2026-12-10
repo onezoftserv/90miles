@@ -122,6 +122,18 @@ enum CrossingEvent {
 ## Painter parameters: the shortest spine in tiles an attempt may keep once it is cut to fit the
 ## grid; a shorter one is rerolled. 0 means any length (reef-growth).
 @export var shape_min_spine_tiles: int = 0
+## Painter parameters (reef-shapes): how the spine turns. ARC spreads its turns along the whole
+## spine, one way; HOOK keeps the spine straight and makes its turns in the last part; ESE turns one
+## way over its first half and the other way over its second.
+enum ShapeTurns { ARC, HOOK, ESE }
+@export var shape_turns: ShapeTurns = ShapeTurns.ARC
+## Painter parameters (reef-shapes): the spine is mirrored east to west.
+@export var shape_mirror: bool = false
+## Painter parameters (reef-shapes): the spine is turned a quarter (its x and y swapped), so an arc
+## opens east or west. Only for a grid near enough square to hold it.
+@export var shape_transpose: bool = false
+## reef-shapes: the name of the shape family this chain copy was dealt (empty on a template).
+@export var shape_family_id: StringName = &""
 ## Beach cells where arrivals land.
 @export var landing_cell_count: int = 4
 ## Largest distance in tiles between any two landing cells.

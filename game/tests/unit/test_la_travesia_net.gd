@@ -112,8 +112,9 @@ func test_two_players_follow_the_journey_and_land_together() -> void:
 	var client_id: int = net.peer_id(client)
 	# Re-pinned 2026-12-10 (reef-growth): run seed 10, not 1. Island 3 is now the journey's first,
 	# smallest reef and has the cave (the seep) only when it draws it; run seed 10's does.
-	host.world_state["run_seed"] = 10
-	client.world_state["run_seed"] = 10
+	# Re-pinned 2026-12-10 (reef-shapes): run seed 20 is the first whose island 3 draws the cave.
+	host.world_state["run_seed"] = 20
+	client.world_state["run_seed"] = 20
 	for session: CoopSession in pair:
 		var id: int = session.multiplayer.get_unique_id()
 		_travel(session).journey_landed.connect(func() -> void: landings[id] = landings.get(id, 0) + 1)
@@ -132,12 +133,12 @@ func test_two_players_follow_the_journey_and_land_together() -> void:
 	_end_crossing(host, 1, 70.0)
 	_end_crossing(host, client_id, 70.0)
 	assert_true(await wait_until(on.call(3), TIMEOUT_S), "both on island 3")
-	var reef_hash: String = IslandSource.resolve(REEF, 3, 10)["island_hash"]
+	var reef_hash: String = IslandSource.resolve(REEF, 3, 20)["island_hash"]
 	for session: CoopSession in pair:
 		assert_eq(IslandSource.hash_of(_travel(session).island.layout), reef_hash, "the same generated reef")
 		assert_eq(_units(session, &"rain_cup"), 3, "the seep gives 3 cups for two")
 	# Straight to the last island, as a later crossing would bring them.
-	host.travel_to.rpc(String(REEF), 6, IslandSource.resolve(REEF, 6, 10)["island_hash"], {1: {"health": 90.0, "energy": 50.0}, client_id: {"health": 90.0, "energy": 50.0}}, 0.0)
+	host.travel_to.rpc(String(REEF), 6, IslandSource.resolve(REEF, 6, 20)["island_hash"], {1: {"health": 90.0, "energy": 50.0}, client_id: {"health": 90.0, "energy": 50.0}}, 0.0)
 	assert_true(await wait_until(on.call(6), TIMEOUT_S), "both on island 6")
 	_end_crossing(host, 1, 60.0)
 	await wait_frames(5)

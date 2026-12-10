@@ -51,7 +51,7 @@ func before_all() -> void:
 	for index: int in INDEXES:
 		for run_seed: int in range(1, SEEDS + 1):
 			islands.append(ReefSamples.island(run_seed) if index == ReefSamples.INDEX else IslandGenerator.generate(run_seed, index, chain))
-			staged.append(ReefSamples.staged(index))
+			staged.append(ReefSamples.shaped(run_seed, index))
 			indexes.append(index)
 			names.append("island %d, run seed %d" % [index, run_seed])
 

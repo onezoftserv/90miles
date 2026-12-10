@@ -21,6 +21,12 @@ static func staged(index: int = INDEX) -> ChainData:
 	return IslandGrowth.at_index(chain(), index)
 
 
+## reef-shapes: the staged reef as `run_seed` shapes it (the family and facing dealt to this
+## island, with the family's walk bands). What a generated island obeys is `shaped()`.
+static func shaped(run_seed: int, index: int = INDEX) -> ChainData:
+	return IslandShapes.at_index(staged(index), run_seed, index)
+
+
 ## Island 3 of the reef for `run_seed`, generated once per run.
 static func island(run_seed: int) -> GeneratedIsland:
 	if not _cache.has(run_seed):

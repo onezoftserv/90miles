@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="IslandShapeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/generation/island_shape_data.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/levels/generation/island_shape_row.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Resource_herradura"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+id = &"herradura"
+turns = 0
+stages = Vector2i(1, 2)
+
+[sub_resource type="Resource" id="Resource_caracol"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+id = &"caracol"
+turns = 0
+stages = Vector2i(4, 99)
+
+[sub_resource type="Resource" id="Resource_anzuelo"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+id = &"anzuelo"
+turns = 1
+bend_degrees = Vector2i(160, 200)
+span = 1.05
+walk_scale = 0.8
+stages = Vector2i(1, 2)
+
+[sub_resource type="Resource" id="Resource_ese"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+id = &"ese"
+turns = 2
+bend_degrees = Vector2i(60, 80)
+span = 1.0
+walk_scale = 0.7
+stages = Vector2i(3, 3)
+
+[sub_resource type="Resource" id="Resource_barra"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+id = &"barra"
+turns = 0
+bend_degrees = Vector2i(40, 80)
+span = 0.8
+walk_scale = 0.7
+stages = Vector2i(3, 3)
+quarter = false
+
+[resource]
+script = ExtResource("1_table")
+rows = Array[ExtResource("2_row")]([SubResource("Resource_herradura"), SubResource("Resource_caracol"), SubResource("Resource_anzuelo"), SubResource("Resource_ese"), SubResource("Resource_barra")])
