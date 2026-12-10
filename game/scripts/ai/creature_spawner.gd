@@ -83,6 +83,14 @@ func _exit_tree() -> void:
 		WeatherManager.phase_changed.disconnect(apply_phase)
 
 
+# The world and the watch point at each other, a reference cycle that would keep both (and every
+# resource they reach, the whole content catalog included) alive after the island is gone.
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		world.watch = null
+		watch.world = null
+
+
 func _physics_process(delta: float) -> void:
 	if session != null and session.multiplayer.is_server():
 		check_fires()
