@@ -24,7 +24,7 @@ extends Control
 ## a line per missing input or tag, "Falta: Madera de la costa x4" first, or, once every input is
 ## in, the shared progress as a bar with its percentage. A staged site (island-pressure) adds its stage
 ## line first, names what that stage needs and bars that stage's own progress, and a build that costs
-## energy says "Sin fuerzas: come algo." while the local player has none. A raft's launch prompt adds
+## energy says "Sin fuerzas: come o descansa." while the local player has none. A raft's launch prompt adds
 ## the launch warning while a patrol would see the launch. A raft's launch prompt adds its state
 ## (inventory-hud "The raft's prompt shows its state", island-stop): "Balsa 48/100", its fittings,
 ## and a warning line below half its maximum; a raft job's prompt is a build site's.
@@ -180,7 +180,7 @@ static func stage_line(site: BuildSite, words: HudText, locale: String) -> Strin
 
 
 ## The lines a build site's prompt adds for `player` (the local one), top first: the stage line of a
-## staged site, "Sin fuerzas: come algo." while the build costs energy the player has none of, then
+## staged site, "Sin fuerzas: come o descansa." while the build costs energy the player has none of, then
 ## what is missing or, once all of it is in, the progress line (the stage's own on a staged site).
 ## `bar` gets the progress the bar shows, or stays below 0 with no bar.
 static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, locale: String, bar: Array[float]) -> PackedStringArray:

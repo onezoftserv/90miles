@@ -48,6 +48,12 @@ extends Resource
 @export var meal_energy: float
 ## Energy from a full night in shelter.
 @export var sleep_energy: float
+## el-respiro: standing still on dry land this long starts a breather (0 or less: there is none).
+@export var breather_delay_s: float = 0.0
+## Energy per second a breather gives back.
+@export var breather_energy_per_s: float = 0.0
+## A breather never lifts energy past this (and never past the starving cap).
+@export var breather_energy_cap: float = 0.0
 
 @export_group("Morale")
 @export var morale_alone_night_per_s: float

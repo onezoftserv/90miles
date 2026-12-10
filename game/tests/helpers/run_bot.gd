@@ -79,6 +79,8 @@ class Agent extends RefCounted:
 	var path: Array[Vector2] = []
 	var task_s: float = 0.0
 	var hold_s: float = 0.0
+	## The game second until which a drink that could not be had is not tried for again mid-task.
+	var dry_until_s: float = 0.0
 	var arrived: bool = false
 	var slot_id: StringName = &""
 	var use_index: int = 0
@@ -106,6 +108,8 @@ var top_hunger: float = 70.0
 ## Energy under which a meal is fetched, and the energy the attentive leaves an island with.
 var energy_at: float = 25.0
 var top_energy: float = 50.0
+## el-respiro: the energy a bot with nothing to eat stands still for.
+var breathe_to: float = 20.0
 var spare_drinks: int = 4
 var spare_food: int = 2
 var mend_to: float = 80.0
@@ -520,6 +524,9 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if raid and policy != Policy.IDLE and agent.task != &"shallows" and agent.task != &"use" and body.meters.energy > 5.0:
 		_clear(agent)
 		_start_shallows(agent)
+	# el-respiro: an errand that ran the bot dry on the way (a wade) is dropped for a breather.
+	if not agent.arrived and [&"pickup", &"palm", &"spot", &"work", &"mend", &"blade"].has(agent.task) and _winded(agent):
+		_clear(agent)
 	if agent.task.is_empty():
 		_choose(agent)
 	_run_task(agent)
@@ -581,8 +588,17 @@ func _choose(agent: Agent) -> void:
 		return
 	if _knife_wanted(agent):
 		return
-	if meters.thirst < drink_at and _feed(agent, DataEnums.Meter.THIRST):
+	# el-respiro: nothing to eat and no strength left: stand still until the breather has given
+	# enough back to walk and run again (the wait, then the climb to `breathe_to`).
+	if _winded(agent):
+		_note("peer %d: breather (thirst %.0f)" % [agent.peer, meters.thirst])
+		_begin_wait(agent, body.global_position, meters.tuning.breather_delay_s + breathe_to / meters.tuning.breather_energy_per_s)
 		return
+	if meters.thirst < drink_at:
+		if _feed(agent, DataEnums.Meter.THIRST):
+			return
+		# Nothing to drink can be had now: no task is dropped for it again for a while.
+		agent.dry_until_s = game_s + 20.0
 	if meters.hunger < eat_at and _feed(agent, DataEnums.Meter.HUNGER):
 		return
 	# Energy comes back only with a meal (10 each); with none a body crawls and cannot swim.
@@ -605,6 +621,13 @@ func _choose(agent: Agent) -> void:
 		_begin(agent, &"launch", raft, raft.global_position)
 		return
 	_begin_wait(agent, body.global_position, 5.0)
+
+
+# el-respiro: no strength left and no food in hand: the bot stands still for the breather before
+# anything else, because every errand at a crawl takes longer than the wait.
+func _winded(agent: Agent) -> bool:
+	var meters := agent.body.meters
+	return policy != Policy.IDLE and meters.energy <= 0.5 and meters.tuning.breather_delay_s > 0.0 and meters.tuning.breather_energy_per_s > 0.0 and not agent.body.left_island and _carried_source(agent.body, DataEnums.Meter.HUNGER) < 0
 
 
 func _knife_wanted(agent: Agent) -> bool:
@@ -900,10 +923,14 @@ func _begin(agent: Agent, task: StringName, target: Node2D, goal: Vector2) -> vo
 	if trace:
 		_note("peer %d: %s %s (thirst %.0f hunger %.0f energy %.0f)" % [agent.peer, task, target.name if target != null else &"", agent.body.meters.thirst, agent.body.meters.hunger, agent.body.meters.energy])
 	if agent.path.is_empty() and agent.body.global_position.distance_to(goal) > PlayerBody.HOLD_REACH_PX:
-		if target != null:
+		# No way there. When it is only a matter of strength (a wade needs WADE_ENERGY), the target
+		# is not a bad one: stand still for the breather (el-respiro) and try again.
+		var meters := agent.body.meters
+		var winded: bool = meters.energy < WADE_ENERGY and meters.tuning.breather_energy_per_s > 0.0 and meters.tuning.breather_energy_cap >= WADE_ENERGY and not _path(agent.body.global_position, goal).is_empty()
+		if target != null and not winded:
 			_bad[target.get_instance_id()] = true
 		_clear(agent)
-		_begin_wait(agent, agent.body.global_position, 1.0)
+		_begin_wait(agent, agent.body.global_position, meters.tuning.breather_delay_s + (WADE_ENERGY + 2.0 - meters.energy) / meters.tuning.breather_energy_per_s if winded else 1.0)
 
 
 func _begin_pickup(agent: Agent, item: WorldItem) -> void:
@@ -1102,7 +1129,7 @@ func _run_task(agent: Agent) -> void:
 				return
 			var meters := body.meters
 			var hungry_work: bool = policy != Policy.IDLE and meters.energy <= 0.000001 and site.recipe.work_energy_per_s > 0.0 and _has_source(agent, DataEnums.Meter.HUNGER)
-			var thirsty: bool = meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)
+			var thirsty: bool = meters.thirst < drink_at and game_s >= agent.dry_until_s and _has_source(agent, DataEnums.Meter.THIRST)
 			if hungry_work or thirsty or (agent.hold_s > 0.5 and site.work_room() <= ROOM_EPSILON):
 				_clear(agent)
 				return
@@ -1227,7 +1254,8 @@ func _path(from: Vector2, to: Vector2, energy: float = 100.0) -> Array[Vector2]:
 	if not _dry.is_point_solid(a) and not _dry.is_point_solid(b):
 		cells = _dry.get_id_path(a, b)
 	if cells.is_empty() and a != b:
-		if energy < WADE_ENERGY and not _dry.is_point_solid(a):
+		# Standing in water already (the shallows a raid drove it to), the only way is out through it.
+		if energy < WADE_ENERGY and not _dry.is_point_solid(a) and not TerrainQuery.is_water(session.terrain.terrain_at(a)):
 			return points
 		cells = _land.get_id_path(a, b)
 	for i: int in range(1, cells.size() - 1):
