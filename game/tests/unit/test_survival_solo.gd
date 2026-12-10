@@ -1,6 +1,8 @@
 extends GutTest
 ## survival-meters "Solo play": one player can hold every meter up alone. A lit fire keeps a lone
-## player company at night, and the sandbar's coconuts carry one player through 3 days.
+## player company at night, and the sandbar's coconuts carry one player through 2 days.
+## Re-pinned 2026-12-10 (tuning-pass-1): the sandbar holds 7 coconuts, not 10, so the meters-only
+## guarantee is 2 days on 4 of its 7 (it was 3 days on 9 of 10; a third day would take 9). A run leaves on the first night.
 
 const M := DataEnums.Meter
 const P := DataEnums.DayPhase
@@ -10,7 +12,7 @@ const COCONUT_HUNGER: float = 5.0
 const DRINK_BELOW: float = 15.0
 
 var meters: SurvivalMeters
-var coconuts_left: int = 10
+var coconuts_left: int = 7
 var lowest: Dictionary[DataEnums.Meter, float] = {}
 var hallucinated: bool = false
 
@@ -19,7 +21,7 @@ func before_each() -> void:
 	meters = SurvivalMeters.new()
 	meters.solo = true
 	add_child_autofree(meters)
-	coconuts_left = 10
+	coconuts_left = 7
 	lowest = {M.THIRST: 100.0, M.HUNGER: 100.0, M.MORALE: 100.0}
 	hallucinated = false
 
@@ -75,13 +77,13 @@ func test_a_night_alone_by_the_fire_never_hallucinates() -> void:
 	assert_false(hallucinated)
 
 
-func test_three_solo_days_on_the_sandbar_on_coconuts() -> void:
-	for day: int in 3:
+func test_two_solo_days_on_the_sandbar_on_coconuts() -> void:
+	for day: int in 2:
 		_live_one_day()
 	assert_gt(lowest[M.THIRST], 0.0, "thirst never runs out")
 	assert_gt(lowest[M.HUNGER], 0.0, "hunger never runs out")
-	assert_gte(coconuts_left, 0, "at most the sandbar's 10 coconuts")
-	assert_eq(coconuts_left, 1, "9 coconuts at the provisional rates")
+	assert_gte(coconuts_left, 0, "at most the sandbar's 7 coconuts")
+	assert_eq(coconuts_left, 3, "4 coconuts at the provisional rates")
 	assert_gte(lowest[M.MORALE], 20.0)
 	assert_false(hallucinated)
 	assert_false(meters.dead)

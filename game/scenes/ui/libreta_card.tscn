@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/libreta_card.gd" id="1_card"]
+
+[node name="LibretaCard" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+mouse_filter = 2
+script = ExtResource("1_card")
+
+[node name="Card" type="PanelContainer" parent="."]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 22.0
+offset_right = 440.0
+offset_bottom = 60.0
+mouse_filter = 2
+theme_type_variation = &"HudNote"
+
+[node name="Header" type="Label" parent="."]
+layout_mode = 0
+offset_left = 204.0
+offset_top = 25.0
+offset_right = 436.0
+offset_bottom = 35.0
+mouse_filter = 2
+theme_type_variation = &"HudNoteText"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Text" type="Label" parent="."]
+layout_mode = 0
+offset_left = 204.0
+offset_top = 39.0
+offset_right = 436.0
+offset_bottom = 49.0
+mouse_filter = 2
+theme_type_variation = &"HudNoteText"
+autowrap_mode = 3

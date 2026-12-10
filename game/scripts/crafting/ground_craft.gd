@@ -1,0 +1,57 @@
+class_name GroundCraft
+extends Interactable
+## A player's own ground craft point (crafting-inventory "Ground craft", fire-anywhere): the hold
+## that makes a ground recipe's structure (the fogatica) on the cell the player stands on, with no
+## workbench. Its Crafter makes it, as its child, so it is not one of the body's own interactables
+## (which the picker skips) and it follows the body itself. Offered only to its own player, only
+## while a ground recipe can be made here (`Crafter.ground_recipe`), and below everything else in
+## reach (priority -1): a pick-up, a bench or a fire under the player is pressed first. While
+## interact is held it stays where the press began, so walking off drops the hold like any other.
+## It only reports the hold; the Crafter, on the host, makes the structure.
+
+const NODE_NAME: StringName = &"GroundCraft"
+const PROMPT_ID: StringName = &"ground_craft"
+
+var crafter: Crafter = null
+## Where the point is, in the body's parent's coordinates (the session's): the body's position when
+## interact was last up.
+var spot: Vector2 = Vector2.ZERO
+
+
+func _init() -> void:
+	name = NODE_NAME
+	prompt_id = PROMPT_ID
+	priority = -1
+
+
+func _ready() -> void:
+	_follow()
+
+
+func _physics_process(_delta: float) -> void:
+	var body: PlayerBody = crafter.body if crafter != null else null
+	if body != null and not body.intent.interact_held:
+		_follow()
+
+
+func usable_by(by: Node) -> bool:
+	return crafter != null and by == crafter.body and crafter.ground_recipe(spot) != null
+
+
+## The recipe's time for this player: friction, or the carried fast tool's.
+func hold_time_for(by: Node) -> float:
+	var recipe: RecipeData = crafter.ground_recipe(spot) if crafter != null and by == crafter.body else null
+	return crafter.recipe_time(recipe) if recipe != null else hold_time_s
+
+
+## The prompt names what would be made.
+func prompt_target(_by: Node, locale: String) -> String:
+	var recipe: RecipeData = crafter.ground_recipe(spot) if crafter != null else null
+	return recipe.get_display_name(locale) if recipe != null else ""
+
+
+func _follow() -> void:
+	var body: PlayerBody = crafter.body if crafter != null else null
+	if body != null:
+		spot = body.position
+		global_position = body.global_position

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_ramon_libreta_1"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_1"
+speaker_id = &"player"
+text_es = "Un viejo cuida nasas en este cayo. Preguntó por una balsa azul y no esperó respuesta. Yo tampoco la tenía."
+text_en = "An old man minds lobster traps on this cayo. He asked about a blue raft and didn't wait for an answer. I had none to give."
+
+[sub_resource type="Resource" id="Line_ramon_libreta_2"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_2"
+speaker_id = &"player"
+text_es = "Ramón, pescador. Me preguntó por un muchacho que salió hace tres años. Dice que pregunta por costumbre. No le creí."
+text_en = "Ramón, fisherman. He asked me about a boy who left three years ago. Says he asks out of habit. I didn't believe him."
+
+[sub_resource type="Resource" id="Line_ramon_libreta_3"]
+script = ExtResource("3_line")
+id = &"ramon_libreta_3"
+speaker_id = &"player"
+text_es = "Aquí hay un pescador que le vendió la soga a medio barrio. La última balsa la pintó él mismo, de azul."
+text_en = "There's a fisherman here who sold half a barrio its rope. The last raft he painted himself, blue."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_libreta_1"), SubResource("Line_ramon_libreta_2"), SubResource("Line_ramon_libreta_3")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"ramon"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"ramon_libreta"

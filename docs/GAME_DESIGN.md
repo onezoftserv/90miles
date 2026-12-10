@@ -17,7 +17,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 | Engine | Godot 4.7, GDScript |
 | View | 2D top-down pixel art, 16×16 tiles |
 | Time model | Real-time, Don't Starve Together pace; a full day is 12 real minutes |
-| Run length | 6–8 islands, 60–90 minutes. The secret cay is an optional detour that never counts as one of them (`ISLANDS.md` "Secret: El cayo sin norte") |
+| Run length | 6 islands and 90 miles today (`la-travesia`: sandbar, coast cay and four reef cays, then land; the journey is data in `journey.tres`), aiming at 6–8 islands, 60–90 minutes. The secret cay is an optional detour that never counts as one of them (`ISLANDS.md` "Secret: El cayo sin norte") |
 | Language | Spanish original; English keeps key slang |
 | Rating | Mature: swearing, political satire, danger |
 | Tone | Dark comedy with real stakes; Cubans laughing at the worst day of their lives |
@@ -51,19 +51,19 @@ Rates are per real minute (one in-game hour is 30 real seconds, see §5). The nu
 | Meter | Max | Drains from | Restored by | At zero |
 | --- | --- | --- | --- | --- |
 | Thirst | 100 | 6/min at rest; ×2 in direct sun (day phase, on land, no shade), ×3 swimming instead of the sun, ×0.5 at night; +0.25/s while working the raft | Coconut 15, rain cup 25, still 40, well 30 | Health drains 2/s |
-| Hunger | 100 | 3/min, ×2 while crafting or swimming | Crab 20, fish 30, eggs 10, sea grapes 5 | Energy capped at 50 |
+| Hunger | 100 | 3/min, ×2 while crafting or swimming | Crab 20, fish 30, eggs 10, sea grapes 5 | Energy capped at 50, and health drains 0.2/s (`la-travesia`) |
 | Heat | 0 (cool) → 100 (rises; decided 2026-11-05) | Rises 45/min in direct sun between 10:00 and 16:00, ×2 in scorching calm; at sea as on land: the toldo shades a raft's deck, and island-pressure's sea cap of 59 is off since the toldo shipped | Falls 45/min in shade, in water or outside 10:00–16:00; 0 at night | At 100, sunstroke until heat drops below 60: blurred screen, speed −40% |
 | Energy | 100 | Swimming 3/s, building 1/s (the raft's work cost), running 0.5/s | Sleep (+50 per night in shelter), meals (+10); nothing else | Collapse: can only crawl, and works the raft at a quarter speed |
 | Morale | 100 | Loss of ally −30, squall −10 (both hit every player), −5/min at night with no teammate and no lit fire within 5 tiles | Teammate within 5 tiles +2/min, fire +5, song +15, found text +10, keepsake | Below 20: hallucinations: fake islands, fake voices |
 | Health | 100 | Attacks, thirst, poison (−20 over 30 s), bleeding (6/min until 120 s after the latest wound; never the last point, so it never downs or kills) | Sábila (+5, stops bleeding), rest, noni | Downed (solo: last stand) |
 
-What that means for one player starting full at dawn: thirst lasts 1.15 days (≈ 14 min) working in the sun all day, 1.4 days half in the shade, 1.75 days resting in the shade. Hunger lasts 2–2.8 days. Standing in the midday sun brings sunstroke after 133 s (67 s in scorching calm); half sun, half shade never does on a normal day. Heat never costs health (provisional).
+What that means for one player starting full at dawn: thirst lasts 1.15 days (≈ 14 min) working in the sun all day, 1.4 days half in the shade, 1.75 days resting in the shade. Hunger lasts 2–2.8 days, and an empty stomach then takes a full health bar in 500 s. Standing in the midday sun brings sunstroke after 133 s (67 s in scorching calm); half sun, half shade never does on a normal day. Heat never costs health (provisional).
 
 **Downed, not dead.** A player at 0 health is downed for 90 s plus their downed-timer bonuses (Experiencia +5 s per level, the +10 s point boost), still losing thirst and hunger. Teammates can drag them to shade and give water to revive them at 30 health. An unrevived player dies: permadeath for the run. A dead co-op player watches a living teammate instead of their own body, switching between them with A/D, ←/→, the D-pad or the mouse wheel, until the last of them dies and the run summary shows; a rider waiting on the next island's shore watches the same way. A solo death goes straight to the summary (`ui-shell` "Spectating a teammate").
 
 **Last stand (solo).** A player with no other living player in the run (solo, or the last one alive) is not downed at 0 health: they get a last stand of 12 s on land plus the same bonuses (island-pressure, 2026-11-23), lying where they fell, and can drink a reviving cup they carry, a coconut included, to stand at 30 health. At sea, where nothing can be used, the bonuses alone count: on run 1 that is death at once. The Medalla de la Caridad's one free revive per run stands its holder at 30 health instead of going down, a last stand or death, solo or not.
 
-**Alone.** Every meter works for one player (provisional numbers). A lit fire within 5 tiles keeps a lone player company at night, so the night drain stops; a fire also shows to patrols. One player playing half in the sun gets through 3 days on the sandbar on 9 of its 10 coconuts, and a week with a fire every night and a squall every day still ends at morale 65.
+**Alone.** Every meter works for one player (provisional numbers). A lit fire within 5 tiles keeps a lone player company at night, so the night drain stops; a fire also shows to patrols. One player playing half in the sun gets through 2 days on the sandbar on 4 of its 7 coconuts (`tuning-pass-1`, 2026-12-10; it was 3 days on 9 of 10: a run leaves on the first night, and a careful lone player should end that day thirsty), and a week with a fire every night and a squall every day still ends at morale 65.
 
 **Drinking seawater** restores 10 thirst, then drains 30 over the next two minutes. Desperate players will do it anyway. That is the point.
 
@@ -80,13 +80,16 @@ What that means for one player starting full at dawn: thirst lasts 1.15 days (�
 - **"Reducir destellos"** in Ajustes turns every blink, flash and shake into a steady tint or nothing.
 
 **Reading the HUD** (`hud-window-kit`, owner 2026-11-14 and 2026-11-15). The HUD sits on dark rounded windows, cream paper for notes, all in the game palette (`ui-shell` "Shared theme").
-- **The meters** read Salud, Sed, Hambre, Energía, Ánimo, then Calor last (`hud-clarity`, 2026-11-23): a label, a thin bar in the meter's colour and the value. A label turns orange at 50 (heat at 50) and red at 25 (heat at 75), where the bar's frame and the value pulse. Calor is a thermometer: its empty track is tinted by zone, with small notches at 50 and 75.
+- **The meters** read Salud, Sed, Hambre, Energía, then Ánimo and Calor only while they matter (`la-travesia`, 2026-12-08): Calor hides at 0 and comes back the moment heat rises; Ánimo hides at 80 or more unless it is falling. Each row is a label, a thin bar in the meter's colour and the value. A label turns orange at 50 (heat at 50) and red at 25 (heat at 75), where the bar's frame and the value pulse. Calor is a thermometer: its empty track is tinted by zone, with small notches at 50 and 75.
+- **Trend marks** (`la-travesia`) sit left of each value: one small down arrow while the meter falls at about its resting rate, two in orange while it falls fast (Sed in the sun or swimming), a green up arrow while it rises; Calor is the other way round, orange while it rises. Nothing shows while a meter is steady, slower than resting (Sed at night) or reads 100. The marks never blink.
 - **Status rows** show under the meters only while they apply: "Insolación" (a sun icon and a bar that empties as the player cools from 100 to 60, beside the sunstroke blur) and "Sangrando" (a drop icon and a bar of the bleeding time left, the same on every screen).
 - **The clock row** sits top-centre: the day count ("Día 2", never reset by travel), a strip of the day from dawn to dawn with a marker, the time left before dark beside a moon mark (orange from dusk; at night, the time to dawn beside a sun mark), and the phase word: Amanecer, Mañana, Mediodía, Tarde, Atardecer, Noche.
-- **The objective row** under it names the goal in voice and follows the party: "Arma la balsa: 0/6 madera" (what the raft site holds plus what you carry), "Lleva to' pa' la balsa", "Dale a la balsa: 40%", "Espera la noche pa' zarpar" while a patrol boat would see a daytime launch, the island's launch line ("Zarpa pa'l cayo"), and "Aguanta hasta tierra" at sea. It hides while a note is open and never names anything secret.
+- **The journey row** under it (`la-travesia`) is the run's one progress figure: "Milla 20 de 90" and a track of the 90 miles to scale, a pip per stop (cream behind, yellow where the party stands, dark ahead) and a green land mark. At sea the miles advance with the crossing and a marker sails the track. Arriving in a new act shows its name for 4 seconds ("El arrecife").
+- **The objective row** under that names the goal in voice and follows the party: "Arma la balsa: 0/6 madera" (what the raft site holds plus what you carry), "Lleva to' pa' la balsa", "Dale a la balsa: 40%", "Espera la noche pa' zarpar" while a patrol boat would see a daytime launch, the island's launch line ("Zarpa pa'l cayo"), and "Aguanta hasta tierra" at sea. It hides while a note is open and never names anything secret.
 - **The raft-site arrow** points at the raft site from the edge of the view while it is off screen.
 - **The hut note** on the sandbar, a sign left by an earlier balsero, says where Florida is, what the raft takes, and to set off at night or in a squall.
-- **Teammates** sit top right, one block each: the name, a chip in their clothing colour, a small health bar and their state ("Caído", "Muerto", "Desconectado").
+- **The raft chip** (`la-travesia`) sits under the meters whenever the party has a raft, ashore and at sea: "Balsa 70/120", a pip per fitting (clavazón, defensas, toldo) and a thin bar; cream, orange under 50 (the launch warns) and red under 30 (the launch is refused). At sea the crossing's strip leaves the integrity to it and shows only the leg's track.
+- **Teammates** sit top right, one block each: the name, a chip in their clothing colour, a small health bar over a thinner thirst bar (`la-travesia`) and their state ("Caído", "Muerto", "Desconectado").
 - **The strip** keeps its slots. Small digits give a stack's count or a tool's uses (orange on the last use), the number key shows only on the selected slot, a slot whose use would be refused now is dimmed, and the mouse gets a tooltip with the item and its verb.
 
 ## 5. Weather and time
@@ -125,6 +128,8 @@ Night is cooler (thirst ×0.5) but dark. Searchlights, crocodiles and crabs come
 
 **Crafting** happens at a workbench (any flat rock or wreck table). Recipes are data (`.tres`). Core recipes: raft (6 driftwood + 2 tubes + 3 rope), solar still (jug + tarp + rocks), spear (driftwood + knife), rain catcher (tarp + 4 sticks), sail (tarp + mast + rope), mirror signal (any mirror), fire (3 driftwood + dry grass + friction or lighter).
 
+**Fire without a bench** (`fire-anywhere`, 2026-12-08). A *fogatica* is made anywhere on dry ground by holding E with 2 driftwood and 1 tinder in the bag: 12 s and 10 energy by friction, 1 s with a lighter. It is not made in water or within 1.5 tiles of the raft, its site or another structure. It burns 150 s, half a night, and leaves nothing. Any fire in its last 60 s burns low and takes 1 driftwood for 90 s more ("Echarle leña a la candela"). It does everything the bench's fire does: +5 morale when lit, company at night within 5 tiles, crabs stay out of its light, and patrols see it. Every reef has 2 dry grass in the scrub and 8 driftwood against the raft's 6, so the first fogatica is free and every stick after it comes out of the raft or a mend. A squall puts any fire out after 5 s.
+
 **Identification.** Unknown fruit shows as "fruta roja" until someone eats it or an NPC names it. Manchineel looks like a small green apple and burns you from the inside. Once one player learns a plant, the party knows it.
 
 **Using an item** (`damage-feedback`). The row above the selected item says what its use does, built from the item's own data:
@@ -140,14 +145,14 @@ A use that would change nothing is refused with a reason and spends nothing:
 
 It counts as changing nothing only when every meter it raises is within 1 point of full, every status it cures is absent, and it has no other effect. A coconut is still drunk when you are hungry, and a conch still leaves its horn.
 
-**Durability.** Tools wear out. The raft loses integrity on each crossing to what its riders do not dodge, plug or shoo (§8 "Playing the crossing"; measured on a 75 s coast crossing: about 70 for a rider who does nothing, under 10 for an attentive one, a squall's 30 aside) and more in squalls; a plank caught at sea mends 10, and on land it is repaired with driftwood and rope.
+**Durability.** Tools wear out. The raft loses integrity on each crossing to what its riders do not dodge, plug or shoo (§8 "Playing the crossing"; measured on a 75 s coast crossing: about 70 for a rider who does nothing, under 10 for an attentive one, a squall's 30 aside) and more in squalls; a plank caught at sea mends 10, and on land it is repaired with driftwood and rope. Every arrival also loosens the lashings (*las amarras*, `la-travesia`): the beached raft has 30 less, plus 5 for each ramp stage of the island it left, and a raft worn to 0 is lost.
 
 **Building the raft** (`island-pressure`, 2026-11-23). The raft's site is built in four stages of 30 s each, by holding E: "Amarrar las cámaras" (2 inner tubes, 1 rope), "Armar el piso" (4 driftwood, 1 rope), "Amarrar la baranda" (2 driftwood, 1 rope) and "Apretar los nudos" (no inputs). Any input can be deposited at any time, but work stops at a stage whose inputs are missing; letting go keeps the work. Each worker pays 1 energy and 0.25 thirst per second worked, so the build costs 120 energy alone (60 for a Mecánico at 2×), more than a full bar: a solo builder eats coconuts mid-build. With no energy the work goes on at a quarter speed and costs only thirst (owner, 2026-11-24), so a builder who runs out of food is slowed, never stranded. Two players holding finish a stage in half the time, or one builds while the other gathers.
 
-**Mending the raft** (`island-stop`). Any built raft still on the island can be mended at its work point, on its land side. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico), gives +20 integrity, never goes above the raft's maximum, and can be repeated.
+**Mending the raft** (`island-stop`). Any built raft still on the island can be mended at its work point, on its land side. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico), gives +35 integrity (`tuning-pass-1`, 2026-12-10; it was +20, and a lone winning run took 13 mends), never goes above the raft's maximum, and can be repeated.
 - There is one job on a raft at a time. Anyone deposits into it and anyone works it.
 - A launch ends an unfinished job and gives the deposits back.
-- An intact raft can always sail on at once: there is no gate. Its prompt shows its integrity and warns below half.
+- A raft at 30 integrity or more can always sail on at once. Its prompt shows its integrity and warns below 50; below 30 the launch is refused ("La balsa no aguanta otro viaje.") until it is mended (`la-travesia`).
 - **Fittings** (`island-stop` PR 2) are worked the same way at the work point, once each per raft:
   - **Clavazón:** 4 nails and 20 s. It adds 20 to the raft's maximum and to its integrity, so a worn 70 of 100 becomes 90 of 120.
   - **Defensas:** 1 inner tube, 1 rope and 10 s. Rocks and debris that hit take three quarters of their loss.
@@ -196,7 +201,7 @@ Swimmers in the water lose energy every second, moving or not (3 a second, times
   - The defensas take three quarters of every rock and debris that hits (the reef line's rocks included), never of a squall or a shark.
   - The toldo makes the deck shade: a rider aboard at midday takes thirst at 6/min instead of 12 and their heat falls instead of rising, where a bare raft brings sunstroke at about 67 s in calm weather.
   - Only a raft takes fittings.
-- **Pacing.** The host rolls no beat in the first 6 s, puts the first between 6 and 9 s and then one every 3 to 9 s (the 9 s ×0.9 for each rider past the first), with rocks, debris and flotsam weighted 0.12, 0.20 and 0.68 on the coast. The squall's blow (the 15 s after its hit, when paddling runs at half speed) holds no rolled beat, and a rock or debris falls in the 10 s before a hit, so tying down early costs a dodge. Every crossing ends with the reef line: two rocks 10 tiles apart, 4 s before the end, with the gap within 3 tiles of the line.
+- **Pacing.** The host rolls no beat in the first 6 s, puts the first between 6 and 9 s and then one every 3 to 9 s (the 9 s ×0.9 for each rider past the first), with rocks, debris and flotsam weighted 0.12, 0.20 and 0.68 on the coast. Each ramp stage (`la-travesia`) makes the crossing 8 s longer (never past 120 s, which the final crossing runs), moves those weights by +0.03, +0.03 and −0.06, and adds 0.1 to the shark's 0.5 chance; in the flotsam table a coconut weighs 1 and a plank 0.5 of 9, so the sea no longer feeds or mends a party. The squall's blow (the 15 s after its hit, when paddling runs at half speed) holds no rolled beat, and a rock or debris falls in the 10 s before a hit, so tying down early costs a dodge. Every crossing ends with the reef line: two rocks 10 tiles apart, 4 s before the end, with the gap within 3 tiles of the line.
 
 ## 9. Threats
 
@@ -208,7 +213,8 @@ Full lore and behavior specs in `BESTIARY.md`. Summary:
 | Moray eel | Hidden in reef holes; ambush | Brogue eel |
 | Barracuda school | Swarm shiny objects | Brogue jackal pack |
 | Portuguese man o' war | Passive drifting trap; paralysis sting | SPD / Brogue traps |
-| Land crabs | Night thieves; steal from stashes | SPD sewer crab |
+| Land crabs | Night thieves; steal from stashes; pinch whoever stays beside them, 3 times a crab at most (`tuning-pass-1`), and never a captive | SPD sewer crab |
+| La cangrejera | From island 2, an announced night raid out of one nest per island: bites and steals carried food; water, the raft, a fire or an empty bag keep it off, and the nest grows each night until kicked in | DST hound wave and spider den |
 | Seagulls | Steal food and flee; the same species rides the final crossing as the *galleguito* | Brogue monkey |
 | Mosquito cloud | Energy drain at dusk | Brogue / DCSS gas |
 | American crocodile | Drags you under in still water | Brogue bog monster |
@@ -244,7 +250,14 @@ Any player can do anything; backgrounds do it better. Solo uses the same base nu
 - A raft needs everyone's materials; crafting a shared project pools inventories.
 - Downed players can be dragged, revived with water, and fed.
 - Morale is shared: losing a player hits everyone.
-- Difficulty scales: resources ×0.8 per extra player, patrols +1 per 2 players. The secret cay is never scaled: its handmade contents are the same for 1–4 players and it has no patrols (`ISLANDS.md` "Secret: El cayo sin norte").
+- Hands (`coop-hands`, provisional numbers in `party_tuning.tres` and `crossing_tuning.tres`; each rule's solo case is in its spec):
+  - **Hand-over.** Hold the give button (G, gamepad Y) for 0.4 s to hand one unit of the selected item to the standing teammate within 1 tile. The host moves it; a teammate with no room or at the weight limit refuses ("Papo no puede con más peso."). Keepsakes stay with their owner and nothing changes hands at sea. Solo: the button does nothing.
+  - **Revive pays.** Standing a downed teammate up gives the reviver +15 morale. The revived player comes back at 30 health with no other penalty.
+  - **The downed cost.** Each downed teammate drains every standing player's morale by 4 a minute until they are revived or die (the −30 for a death stays). Solo: a last stand is not downed, so nothing drains.
+  - **Vigía.** A rider who stands at the bow of their deck for 2 s, untied and not paddling, is the lookout: the whole party sees each fin, rock and debris 2 s sooner and the squall's lines come 2 s sooner. Solo: the one rider can watch, but not watch and paddle.
+  - **Achicador.** A rider who has just plugged a leak plugs the next within 10 s in 1 s instead of 2. Solo: the same.
+  - **Who needs it more.** A drink or a meal you are about to take while your own meter is over 60 and a teammate within 5 tiles is under 25 reads "A Papo le hace más falta." Nothing is refused.
+- Difficulty scales per head (`la-travesia`): island consumables (coconuts and food pick-ups) ×(1 + 0.6 per extra player), the reef's seep gives 2, 3, 4, 5 cups, and the raft asks 2 more driftwood and 1 more rope per extra player (each island with a raft site holds that many more). Reefs thin 20% per ramp stage past the first (`run-bot`, 2026-12-08; it was 10%): a lone player's grove holds 5, 4, 3 and 2 coconuts on islands 3 to 6. The sandbar holds 7 coconuts for one player (`tuning-pass-1`; 11, 15 and 20 for 2, 3 and 4). The secret cay is never scaled: its handmade contents are the same for 1–4 players and it has no patrols (`ISLANDS.md` "Secret: El cayo sin norte").
 - Voice chat is not built in; players use their own. Quick-chat wheel with Cuban phrases (*¡Dale!*, *¡Agua!*, *¡Pa'llá no!*, *¡Tiburón!*).
 
 ## 11. NPCs
@@ -253,9 +266,13 @@ Full backstories in `CHARACTERS.md`. Important NPCs (handwritten in v1, AI dialo
 
 Rescued balseros join your party as AI companions (like Brogue's freed captives). Each needs something to survive the trip and each changes the ending.
 
+**Built first (`first-voices`):** Ramón stands on the first reef of the journey (island 3), beside the lobster traps, and nothing can hurt or hunt him. A held interact opens a talk on the talking player's HUD only, and nothing pauses. The first talk introduces him and his question about a blue raft; later talks rotate. He asks one favour, once a run and shared by the party: 2 driftwood from the talking player mend a trap, and he pays 1 lobster and 2 rope. One player can do it alone. After the first talk the player's libreta gains a line about him. His lines, the favour and where he stands are data (`resources/npcs/ramon.tres`, `resources/dialogue/ramon_*.tres`); nothing is remembered between runs yet.
+
 ## 12. Found texts
 
 Bottle notes, journals, wet letters, radio fragments and wall graffiti. They carry lore, hints and the political voice of the game. Important texts (found every run, AI-generated and reacting to your run) include **La libreta de Ramón**, **El diario del Período Especial**, **Las cartas de la Yuma** and **La lista**.
+
+**La libreta** (la-travesia, v1, handwritten). The player's own text is the balsero's notebook. A run opens on a paper card with a promise: who you left on the shore and what you told them, ending on "Son noventa millas." Each island reached writes one dry first-person line under its day and mile ("Día 2 · Milla 20"); a teammate's death, a badly worn raft and a night arrival are answered, the death always with respect. Landing reads the libreta back, adds a line written on land and answers the promise; a death shows it unfinished in the summary. The last line of the last run waits on the sandbar for the next balsero, *pa'l que venga detrás*. It is local to each player, never pauses play, names nobody and needs no teammate. Lines live in `game/resources/dialogue/libreta_lines.tres`. The run menu's "Libreta" (`libreta-page`) opens it at any time: the promise and every line so far on the left page, and on the right the route, the only map the game has: a mark and its miles for each stop, the acts' names, land at the top and the party in red.
 
 ## 13. Endings
 

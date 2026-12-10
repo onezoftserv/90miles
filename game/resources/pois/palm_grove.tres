@@ -17,6 +17,7 @@ description_es = "Tres matas de coco en la arena. Los únicos cocos del cayo, as
 description_en = "Three coconut palms on the sand. The cay's only coconuts, so don't eat them all at once."
 category = 0
 placement = 1
+min_distance_tiles = 16
 object_count = 3
 palm_count = Vector2i(3, 3)
 palm_coconuts = Vector2i(5, 5)

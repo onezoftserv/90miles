@@ -1,0 +1,46 @@
+class_name NpcBody
+extends Node2D
+## A standing NPC in the world (first-voices "Ramón on the first reef"): a still figure at its
+## feet position with a talk point. It has no meters, no body in the players' group and no
+## collision, so it cannot be hurt and nothing that hunts players (CreatureWorld.players, the
+## patrols, the capture rules) ever sees it. The NpcKeeper puts one in the session at the same
+## path on every peer; the host's interaction reports the talk and the keeper answers it.
+
+const GROUP: StringName = &"npcs"
+
+## Set by `setup` before the node enters the tree.
+var data: NpcData
+var keeper: NpcKeeper
+
+@onready var interactable: Interactable = $Interactable
+## The figure; drawing only (`art_view`), so the NPC works the same with the art stripped.
+@onready var sprite: Sprite2D = get_node_or_null(^"Sprite") as Sprite2D
+
+
+## The figure NPC `npc` is drawn as in the world and in the talk panel: its own portrait when its
+## data has one, else its look's standing frame.
+static func portrait_of(npc: NpcData) -> Texture2D:
+	if npc == null:
+		return null
+	return npc.portrait if npc.portrait != null else NpcLookData.frame_of(npc.id)
+
+
+func setup(npc: NpcData, npc_keeper: NpcKeeper) -> void:
+	data = npc
+	keeper = npc_keeper
+
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	if sprite != null and data != null:
+		sprite.texture = NpcLookData.frame_of(data.id)
+
+
+## The prompt's words for `by` (Interactable.prompt_target asks its parent): "Hablar con Ramón",
+## or the favour's hand-over while `by` holds what it asks.
+func prompt_target(by: Node, locale: String) -> String:
+	if data == null:
+		return ""
+	if keeper == null:
+		return data.get_display_name(locale)
+	return keeper.prompt_for(data.id, by as PlayerBody, locale)

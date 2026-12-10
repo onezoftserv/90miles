@@ -135,23 +135,42 @@ static func _fit(chain: ChainData, grid: IslandGrid, points: Array[Vector2i], wi
 # from the spine and the land keeps one width from end to end.
 static func _add_cap(grid: IslandGrid, heights: PackedInt32Array, center: Vector2i, radius: int, add: int, peak: int) -> void:
 	var squared: int = maxi(1, radius * radius)
-	for dy: int in range(-radius, radius + 1):
-		for dx: int in range(-radius, radius + 1):
+	for y: int in range(maxi(0, center.y - radius), mini(grid.height, center.y + radius + 1)):
+		var dy: int = y - center.y
+		for x: int in range(maxi(0, center.x - radius), mini(grid.width, center.x + radius + 1)):
+			var dx: int = x - center.x
 			var d: int = dx * dx + dy * dy
-			var cell := Vector2i(center.x + dx, center.y + dy)
-			if d > squared or not grid.has(cell):
+			if d > squared:
 				continue
-			var i: int = grid.index_of(cell)
+			var i: int = y * grid.width + x
 			var value: int = (squared - d) * peak / squared
-			heights[i] = heights[i] + value if add != 0 else maxi(heights[i], value)
+			if add != 0:
+				heights[i] += value
+			elif value > heights[i]:
+				heights[i] = value
 
 
-# The weighted mean of each 3×3, centre weight 2.
+# The weighted mean of each 3×3, centre weight 2. Cells whose 3×3 holds no height stay 0, so only
+# the box round the raised cells is visited.
 static func _smooth(grid: IslandGrid, heights: PackedInt32Array) -> PackedInt32Array:
 	var out := grid.filled(0)
-	for y: int in grid.height:
-		for x: int in grid.width:
-			var total: int = heights[y * grid.width + x]
+	var width: int = grid.width
+	var low := Vector2i(grid.width, grid.height)
+	var high := Vector2i(-1, -1)
+	for i: int in heights.size():
+		if heights[i] == 0:
+			continue
+		var x: int = i % width
+		var y: int = i / width
+		low = Vector2i(mini(low.x, x), mini(low.y, y))
+		high = Vector2i(maxi(high.x, x), maxi(high.y, y))
+	for y: int in range(maxi(0, low.y - 1), mini(grid.height, high.y + 2)):
+		for x: int in range(maxi(0, low.x - 1), mini(width, high.x + 2)):
+			var i: int = y * width + x
+			if x > 0 and y > 0 and x < width - 1 and y < grid.height - 1:
+				out[i] = (heights[i] * 2 + heights[i - 1] + heights[i + 1] + heights[i - width - 1] + heights[i - width] + heights[i - width + 1] + heights[i + width - 1] + heights[i + width] + heights[i + width + 1]) / 10
+				continue
+			var total: int = heights[i]
 			var weight: int = 1
 			for dy: int in range(-1, 2):
 				var yy: int = y + dy
@@ -159,11 +178,11 @@ static func _smooth(grid: IslandGrid, heights: PackedInt32Array) -> PackedInt32A
 					continue
 				for dx: int in range(-1, 2):
 					var xx: int = x + dx
-					if xx < 0 or xx >= grid.width:
+					if xx < 0 or xx >= width:
 						continue
-					total += heights[yy * grid.width + xx]
+					total += heights[yy * width + xx]
 					weight += 1
-			out[y * grid.width + x] = total / weight
+			out[i] = total / weight
 	return out
 
 
@@ -210,10 +229,14 @@ static func _clean_up(grid: IslandGrid, land: PackedInt32Array) -> void:
 				if land[i] == 0:
 					continue
 				var neighbours: int = 0
-				for step: Vector2i in IslandGrid.ORTHOGONAL:
-					var next := Vector2i(x, y) + step
-					if grid.has(next) and land[grid.index_of(next)] != 0:
-						neighbours += 1
+				if y > 0 and land[i - grid.width] != 0:
+					neighbours += 1
+				if x > 0 and land[i - 1] != 0:
+					neighbours += 1
+				if x < grid.width - 1 and land[i + 1] != 0:
+					neighbours += 1
+				if y < grid.height - 1 and land[i + grid.width] != 0:
+					neighbours += 1
 				if neighbours <= 1:
 					land[i] = 0
 					changed = true
@@ -386,18 +409,20 @@ static func rock_weight(chain: ChainData) -> float:
 # One 3×3 majority pass over the interior.
 static func _cluster(grid: IslandGrid, inside: PackedInt32Array, rock: PackedInt32Array) -> PackedInt32Array:
 	var out := rock.duplicate()
+	var width: int = grid.width
 	for i: int in inside.size():
 		if inside[i] == 0:
 			continue
-		var cell: Vector2i = grid.cell_of(i)
-		var rocks: int = rock[i]
-		var cells: int = 1
-		for step: Vector2i in IslandGrid.EIGHT:
-			var next: Vector2i = cell + step
-			if not grid.has(next) or inside[grid.index_of(next)] == 0:
-				continue
-			cells += 1
-			rocks += rock[grid.index_of(next)]
+		var x: int = i % width
+		var y: int = i / width
+		var rocks: int = 0
+		var cells: int = 0
+		for yy: int in range(maxi(0, y - 1), mini(grid.height, y + 2)):
+			for xx: int in range(maxi(0, x - 1), mini(width, x + 2)):
+				var j: int = yy * width + xx
+				if inside[j] != 0:
+					cells += 1
+					rocks += rock[j]
 		if rocks * 2 > cells:
 			out[i] = 1
 		elif rocks * 2 < cells:

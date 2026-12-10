@@ -25,6 +25,10 @@ const CHEST_SCENE: PackedScene = preload("res://scenes/structures/chest.tscn")
 const SIGN_NAME: String = "Sign%d"
 const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 const PALM_SYNC_NAME: StringName = &"PalmSync"
+## Host: how often the island checks whether the party has changed (la-travesia "Per head").
+const PARTY_CHECK_S: float = 1.0
+## tuning-pass-1: the harvest holds (CraftingTuning.harvest_hold_s).
+const HARVEST_TUNING: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 
 ## The island to build. Setting it rebuilds the terrain, bounds and lists below, so set it before
 ## the island enters the tree.
@@ -35,6 +39,10 @@ const PALM_SYNC_NAME: StringName = &"PalmSync"
 
 ## Off only in tests that count pick-ups or inventories; the run keeps its crabs, gulls and shark.
 var with_creatures: bool = true
+## The island's number in the run (1-based, IslandHistory's): its Journey.stage thins what it holds
+## and adds to its creatures (la-travesia "The ramp"). The island keeper sets it before the island
+## enters the tree; the first island keeps 1.
+var journey_index: int = 1
 var built: IslandLayout = IslandLayout.build(layout)
 var terrain: GridTerrain = built.terrain
 ## The game's one sky's climate (weather-daynight); the session and the bodies read it.
@@ -48,6 +56,14 @@ var _session: CoopSession
 var _weather_id: StringName = &""
 ## Host: each placed pick-up's spec and its node (null, or freed, once taken).
 var _placed: Array[Dictionary] = []
+## Host: the units laid so far for each of the layout's pick-ups, and the coconuts given to each
+## palm, for the largest party the island has seen (la-travesia "Per head": a late joiner brings
+## their share; nothing is taken back when someone dies).
+var _laid: Array[int] = []
+var _palm_given: Array[int] = []
+var _party_laid: int = 0
+var _party_clock: Timer = null
+var _first_laying: bool = true
 
 
 # The member initialisers above build the default layout; this is the same reading for another one.
@@ -167,7 +183,12 @@ func _place_palm_sync() -> void:
 	var sync := PalmSync.new()
 	sync.name = PALM_SYNC_NAME
 	_session.add_child(sync)
-	sync.setup(_session, palms, built.palm_coconuts)
+	# A client holds a palm to the most a full party's palm can hold (la-travesia "Per head").
+	var full := DifficultyScaling.for_players(NetPeers.MAX_PLAYERS)
+	var most: Array[int] = []
+	for count: int in built.palm_coconuts:
+		most.append(full.consumables(count))
+	sync.setup(_session, palms, most)
 
 
 # The layout's chest, named the same on every peer (secret-cay "Empty chest").
@@ -214,6 +235,8 @@ func _place_creatures() -> void:
 	spawner.name = CREATURES_NAME
 	spawner.auto_party = true
 	_session.add_child(spawner)
+	spawner.stage = Journey.stage(journey_index)
+	spawner.journey_index = journey_index
 	spawner.setup(_session, layout)
 	spawner.start()
 
@@ -225,11 +248,14 @@ func _place_raft_site() -> void:
 	var site := preload("res://scenes/structures/build_site.tscn").instantiate() as BuildSite
 	site.name = RAFT_SITE_NAME
 	site.recipe = GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
+	site.party_scaled = true
 	site.climate = climate
 	site.synced = true
 	site.structure_name = RAFT_NAME
 	site.position = IslandLayout.cell_center(built.raft_site)
 	_session.add_child(site)
+	if _session.multiplayer.is_server():
+		site.set_party(_session.island_difficulty().players)
 
 
 # A launched raft is used up and a fresh site takes its place, so whoever stays can build again. An
@@ -246,64 +272,135 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 	_place_raft_site()
 
 
-## Host: lays down every pick-up, one per placed entry, carrying the entry's count. A glyph that
-## scales with the party (island-generator design §7, generated islands only) keeps fewer of its
-## cells for each living, connected player past the first, read as the creature spawner reads them;
-## the raft recipe's inputs never drop below its amounts. The layout and its hash never change.
+## Host: lays down every pick-up, one per placed entry, carrying the units the party gets
+## (`party_pickups`), shares the party's coconuts round the palms and sets what the raft site asks
+## (la-travesia "Per head" and "The ramp"). From then on the host checks the party once a second: a
+## player who joins brings their share. The layout and its hash never change.
 func place_pickups(session: CoopSession) -> void:
-	var recipe := GameState.content.get_entry(&"recipes", RAFT_RECIPE_ID) as RecipeData
-	for spec: Dictionary in party_pickups(built.pickups, session.island_difficulty().players, recipe):
-		_placed.append({"spec": spec, "node": null})
-	_refill(session, -1)
+	_session = session
+	_grow_party(session.island_difficulty().players)
+	if _party_clock == null and is_inside_tree():
+		_party_clock = Timer.new()
+		_party_clock.wait_time = PARTY_CHECK_S
+		_party_clock.timeout.connect(_on_party_check)
+		add_child(_party_clock)
+		_party_clock.start()
 
 
-## The pick-ups of `pickups` (in reading order) a party of `players` gets: for each glyph whose
-## scaling is below 1, the first floor(cells × scaling^(players − 1)) of its cells; then, for each
-## input of `recipe`, its dropped cells come back in reading order until the island holds the
-## recipe's amount. With 1 player, or no scaled glyph, every pick-up stays.
-static func party_pickups(pickups: Array[Dictionary], players: int, recipe: RecipeData) -> Array[Dictionary]:
-	var extra: int = maxi(0, players - 1)
-	var cells_of: Dictionary[String, int] = {}
-	for spec: Dictionary in pickups:
-		var key: String = _glyph_key(spec)
-		cells_of[key] = cells_of.get(key, 0) + 1
-	var kept_of: Dictionary[String, int] = {}
-	var keep: Array[bool] = []
-	for spec: Dictionary in pickups:
-		var key: String = _glyph_key(spec)
-		var scaling: float = spec.get("scaling", 1.0)
-		var allowed: int = cells_of[key]
-		if scaling < 1.0 and extra > 0:
-			allowed = floori(cells_of[key] * pow(scaling, extra) + 0.000001)
-		var used: int = kept_of.get(key, 0)
-		keep.append(used < allowed)
-		kept_of[key] = used + 1
-	if recipe != null:
-		for item_id: StringName in recipe.inputs:
-			var units: int = 0
-			for i: int in pickups.size():
-				if keep[i] and pickups[i]["item_id"] == item_id:
-					units += pickups[i]["count"]
-			for i: int in pickups.size():
-				if units >= recipe.inputs[item_id]:
-					break
-				if not keep[i] and pickups[i]["item_id"] == item_id:
-					keep[i] = true
-					units += pickups[i]["count"]
-	var placed: Array[Dictionary] = []
+## The island's ramp stage (Journey.stage of its index).
+func stage() -> int:
+	return Journey.stage(journey_index)
+
+
+## `pickups` (in reading order, one entry each, same order and size) with the units a party gets at
+## ramp `stage`. For each item: food (an item tagged FOOD) gets `scaling.consumables` of the
+## island's units of it; water (tagged WATER and not FOOD: the seep's cups) `scaling.water_cups`;
+## an item the raft asks more of per player (`scaling.raft_extra`), on an island `with_raft_site`,
+## that many more. Units added go one at a time round the item's cells in reading order; units taken
+## come off its last cells first (a cell may be left with 0 and is then not laid). With 1 player at
+## stage 0 or 1 nothing changes. A layout's `scaling` field is no longer read: this is the one rule.
+static func party_pickups(pickups: Array[Dictionary], scaling: DifficultyScaling, stage: int = 0, with_raft_site: bool = true, catalog: ContentCatalog = null) -> Array[Dictionary]:
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var result: Array[Dictionary] = []
+	var cells_of: Dictionary[StringName, Array] = {}
 	for i: int in pickups.size():
-		if keep[i]:
-			placed.append(pickups[i])
-	return placed
+		result.append(pickups[i].duplicate())
+		var id: StringName = pickups[i]["item_id"]
+		if not cells_of.has(id):
+			cells_of[id] = []
+		cells_of[id].append(i)
+	var raft_extra: Dictionary[StringName, int] = scaling.raft_extra() if with_raft_site else ({} as Dictionary[StringName, int])
+	for id: StringName in cells_of:
+		var indexes: Array = cells_of[id]
+		var base: int = 0
+		for i: int in indexes:
+			base += pickups[i]["count"]
+		var wanted: int = base
+		var item := content.get_entry(&"items", id) as ItemData
+		if item != null and item.tags.has(DataEnums.ItemTag.FOOD):
+			wanted = scaling.consumables(base, stage)
+		elif item != null and item.tags.has(DataEnums.ItemTag.WATER):
+			wanted = scaling.water_cups(base, stage)
+		wanted += raft_extra.get(id, 0)
+		var at: int = 0
+		while wanted > base:
+			result[indexes[at % indexes.size()]]["count"] += 1
+			base += 1
+			at += 1
+		at = indexes.size() - 1
+		while wanted < base and at >= 0:
+			var spec: Dictionary = result[indexes[at]]
+			var take: int = mini(spec["count"], base - wanted)
+			spec["count"] -= take
+			base -= take
+			at -= 1
+	return result
 
 
-# One glyph's cells share every field but the cell.
-static func _glyph_key(spec: Dictionary) -> String:
-	return "%s|%d|%d|%s|%s" % [spec["item_id"], spec["count"], spec["respawn"], spec["group"], spec.get("scaling", 1.0)]
+## The coconuts each palm holds for a party at ramp `stage`: `scaling.consumables` of the layout's
+## total, shared round the palms in layout order as the layout shares them.
+static func party_coconuts(palm_coconuts: Array[int], scaling: DifficultyScaling, stage: int = 0) -> Array[int]:
+	var total: int = 0
+	for count: int in palm_coconuts:
+		total += count
+	var shared: Array[int] = []
+	if palm_coconuts.is_empty():
+		return shared
+	var wanted: int = scaling.consumables(total, stage)
+	for i: int in palm_coconuts.size():
+		shared.append(wanted / palm_coconuts.size() + (1 if i < wanted % palm_coconuts.size() else 0))
+	return shared
 
 
-# Puts back every taken pick-up whose respawn is `trigger` (every pick-up for -1, the first call).
-# One still lying on its cell is never doubled.
+# Host: lays what a party of `players` gets beyond what is already laid (everything, the first
+# time), and tells the raft site its crew. A smaller party takes nothing back.
+func _grow_party(players: int) -> void:
+	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
+	if site != null:
+		site.set_party(players)
+	if players <= _party_laid:
+		return
+	_party_laid = players
+	# An off-graph layout (the secret cay) is never scaled (coop-networking "Difficulty scaling"): its
+	# contents are the same for 1 to 4 players and no stage thins it.
+	var scaling := DifficultyScaling.for_players(1 if layout.off_graph else players)
+	var wanted: Array[Dictionary] = party_pickups(built.pickups, scaling, 0 if layout.off_graph else stage(), built.raft_site.x >= 0)
+	if _laid.is_empty():
+		_laid.resize(wanted.size())
+		_laid.fill(0)
+	for i: int in wanted.size():
+		var more: int = wanted[i]["count"] - _laid[i]
+		if more <= 0:
+			continue
+		var spec: Dictionary = wanted[i].duplicate()
+		spec["count"] = more
+		_laid[i] += more
+		_placed.append({"spec": spec, "node": _session.spawn_pickup(spec["item_id"], more, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))})
+	var nuts: Array[int] = party_coconuts(built.palm_coconuts, scaling, 0 if layout.off_graph else stage())
+	if _palm_given.is_empty():
+		# The palms start with the layout's counts on every peer; the host moves them to the party's.
+		_palm_given.assign(built.palm_coconuts)
+	for i: int in mini(nuts.size(), palms.size()):
+		var change: int = nuts[i] - _palm_given[i]
+		# The first laying may thin a palm (the ramp); after it a palm only gains.
+		if change > 0 or (_first_laying and change < 0):
+			palms[i].coconuts = maxi(palms[i].coconuts + change, 0)
+			_palm_given[i] = nuts[i]
+	_first_laying = false
+
+
+# tuning-pass-1 "Harvest holds": the hold of a pick-up, from its set and item (CraftingTuning).
+static func _harvest_hold(spec: Dictionary) -> float:
+	return HARVEST_TUNING.harvest_hold(spec.get("group", &""), spec["item_id"])
+
+
+func _on_party_check() -> void:
+	if is_instance_valid(_session) and _session.is_inside_tree() and _session.multiplayer.is_server():
+		_grow_party(_session.island_difficulty().players)
+
+
+# Puts back every taken pick-up whose respawn is `trigger`. One still lying on its cell is never
+# doubled.
 func _refill(session: CoopSession, trigger: int) -> void:
 	for entry: Dictionary in _placed:
 		var spec: Dictionary = entry["spec"]
@@ -311,7 +408,7 @@ func _refill(session: CoopSession, trigger: int) -> void:
 		var lying: bool = is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
 		if lying or trigger >= 0 and spec["respawn"] != trigger:
 			continue
-		entry["node"] = session.spawn_pickup(spec["item_id"], spec["count"], IslandLayout.cell_center(spec["cell"]))
+		entry["node"] = session.spawn_pickup(spec["item_id"], spec["count"], IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
 
 
 # island-generator design §7: when dawn begins, the host puts back every taken DAILY pick-up (the

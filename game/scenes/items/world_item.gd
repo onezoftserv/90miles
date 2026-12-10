@@ -18,9 +18,14 @@ const DRAWN_NORMAL: StringName = &"normal"
 const DRAWN_SHIMMER: StringName = &"shimmer"
 const DRAWN_NOTHING: StringName = &"nothing"
 const TILE_PX: float = 16.0
+## The longest harvest hold a spawn message may carry (a client receives it).
+const MAX_HARVEST_HOLD_S: float = 30.0
 
 @export var item_id: StringName = &""
 @export var count: int = 1
+## tuning-pass-1 "Harvest holds": seconds interact is held to take it (a lobster out of its trap,
+## rope cut off the empty raft); 0 is a press. Set by the session's spawn before it enters the tree.
+var harvest_hold_s: float = 0.0
 ## Uses a tool still has; -1 means a fresh one.
 var uses_left: int = -1
 ## The secret tuning: shimmer timing and the concealed pick-up hold.
@@ -92,7 +97,7 @@ func prompt_target(_by: Node, locale: String) -> String:
 
 func _apply_hold() -> void:
 	if interactable != null:
-		interactable.hold_time_s = tuning.concealed_pickup_hold_s if concealed else 0.0
+		interactable.hold_time_s = maxf(tuning.concealed_pickup_hold_s, harvest_hold_s) if concealed else harvest_hold_s
 
 
 # Any player in play within the reveal radius, by straight-line distance in tiles: the session's

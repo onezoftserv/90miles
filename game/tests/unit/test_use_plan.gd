@@ -148,3 +148,47 @@ func test_without_a_session_there_are_no_teammates() -> void:
 	var plan := UsePlan.choose(body, 0)
 	assert_eq(plan.use_index, 0)
 	assert_null(plan.target)
+
+
+# --- tuning-pass-1 "A coconut without a knife" (2026-12-10) -----------------------------------------
+
+func test_solo_a_thirsty_player_with_no_knife_cracks_the_coconut() -> void:
+	var session := _session()
+	var me := session.body(1)
+	me.meters.thirst = 40.0
+	me.meters.hunger = 40.0
+	me.inventory.add(&"coco", 1)
+	var plan := UsePlan.choose(me, 0, session)
+	assert_eq(plan.reason, R.OK)
+	assert_eq(plan.use_index, 2, "the first use needs a blade: the button sends the slow one that needs none")
+	assert_null(plan.target)
+	var crack: ItemUseData = me.inventory.item_for(&"coco").uses[2]
+	assert_eq(crack.time_s, 6.0, "three times the knife's 2 s")
+	assert_true(crack.conditions.is_empty())
+	assert_false(crack.can_target_others)
+	assert_true(session.use_for(1, 0, plan.use_index, 0))
+	assert_almost_eq(me.meters.thirst, 50.0, 0.001, "10 of the knife's 15: the rest spills")
+	assert_almost_eq(me.meters.hunger, 40.0, 0.001, "and none of its food")
+	assert_eq(me.inventory.count_id(&"coco"), 0)
+
+
+func test_solo_with_the_knife_the_button_still_sends_the_first_use() -> void:
+	var session := _session()
+	var me := session.body(1)
+	me.meters.thirst = 40.0
+	me.inventory.add(&"knife", 1)
+	me.inventory.add(&"coco", 1)
+	assert_eq(UsePlan.choose(me, 1, session).use_index, 0)
+	assert_true(session.use_for(1, 1, 0, 0))
+	assert_almost_eq(me.meters.thirst, 55.0, 0.001)
+	assert_eq(me.inventory.slots[0].uses_left, 39, "the knife spends a use; cracking spends none")
+
+
+func test_a_first_use_refused_with_no_other_way_stays_the_first_use() -> void:
+	var session := _session()
+	var me := session.body(1)
+	me.inventory.add(&"coco", 1)
+	assert_eq(me.meters.thirst, 100.0)
+	assert_eq(UsePlan.choose(me, 0, session).use_index, 0, "not thirsty: cracking would change nothing, so the refusal names the blade")
+	me.inventory.add(&"driftwood", 1)
+	assert_eq(UsePlan.choose(me, 1, session).reason, R.NO_USE)

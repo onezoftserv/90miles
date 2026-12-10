@@ -1,0 +1,120 @@
+extends Node
+## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
+## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
+##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
+##       --policies=attentive,rusher,idle --party=1,4 [--verbose] [--events] [--trace]
+##       [--set=<res path>:<property path>=<value> ...]
+## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
+## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
+## property; a path steps through arrays, dictionaries and sub-resources with "/":
+##   --set=res://resources/party_tuning.tres:thin_per_stage=0.3
+##   --set=res://resources/islands/coast_cay.tres:drink_effects/1/amount=-8.0
+## A scene, not a `-s` script, because the bot names the project's classes and autoloads.
+## "RUNBOT run ..." lines are one run each; "RUNBOT row ..." lines are medians with ranges.
+
+var seeds: int = 5
+var from: int = 1
+var policies: PackedStringArray = ["attentive", "rusher", "idle"]
+var parties: PackedInt32Array = [1, 4]
+var verbose: bool = false
+var events: bool = false
+var trace: bool = false
+# The resources `--set` wrote to: held so every run of the batch reads the same objects.
+var _kept: Array[Resource] = []
+
+
+func _ready() -> void:
+	for arg: String in OS.get_cmdline_user_args():
+		if arg.begins_with("--seeds="):
+			seeds = int(arg.trim_prefix("--seeds="))
+		elif arg.begins_with("--from="):
+			from = int(arg.trim_prefix("--from="))
+		elif arg.begins_with("--policies="):
+			policies = arg.trim_prefix("--policies=").split(",")
+		elif arg.begins_with("--party="):
+			parties = PackedInt32Array()
+			for part: String in arg.trim_prefix("--party=").split(","):
+				parties.append(int(part))
+		elif arg.begins_with("--set="):
+			_override(arg.trim_prefix("--set="))
+		elif arg == "--verbose":
+			verbose = true
+		elif arg == "--events":
+			events = true
+		elif arg == "--trace":
+			events = true
+			trace = true
+	_main.call_deferred()
+
+
+# One `--set`: "<res path>:<property path>=<value>".
+func _override(spec: String) -> void:
+	var eq: int = spec.find("=")
+	var colon: int = spec.find(":", 6)
+	if eq < 0 or colon < 0 or colon > eq:
+		push_error("--set wants <res path>:<property path>=<value>: %s" % spec)
+		return
+	var resource: Resource = load(spec.substr(0, colon))
+	var steps: PackedStringArray = spec.substr(colon + 1, eq - colon - 1).split("/")
+	var value: Variant = str_to_var(spec.substr(eq + 1))
+	if resource == null or value == null:
+		push_error("--set: no such resource, or a value str_to_var cannot read: %s" % spec)
+		return
+	_kept.append(resource)
+	var at: Variant = resource
+	for i: int in steps.size() - 1:
+		at = _step(at, steps[i])
+	var last: String = steps[steps.size() - 1]
+	if at is Array:
+		at[int(last)] = value
+	elif at is Dictionary:
+		at[_key(at, last)] = value
+	elif at is Object and last in at:
+		at.set(last, value)
+	else:
+		push_error("--set: nothing called %s in %s" % [last, spec])
+		return
+	print("RUNBOT set %s" % spec)
+
+
+func _step(at: Variant, step: String) -> Variant:
+	if at is Array:
+		return at[int(step)]
+	if at is Dictionary:
+		return at[_key(at, step)]
+	return (at as Object).get(step)
+
+
+# A dictionary's key as the dictionary spells it (a StringName, an int or a String).
+func _key(at: Dictionary, step: String) -> Variant:
+	for key: Variant in at:
+		if str(key) == step:
+			return key
+	return step
+
+
+func _main() -> void:
+	for party: int in parties:
+		for policy_name: String in policies:
+			var runs: Array[Dictionary] = []
+			for run_seed: int in range(from, from + seeds):
+				var bot := RunBot.new()
+				bot.log_events = events
+				bot.trace = trace
+				var started: int = Time.get_ticks_msec()
+				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
+				report["wall_ms"] = Time.get_ticks_msec() - started
+				runs.append(report)
+				print(RunBotTable.run_line(report))
+				if verbose:
+					for stop: Dictionary in report["stops"]:
+						print(RunBotTable.stop_line(stop))
+				for line: String in report["events"]:
+					print("RUNBOT event ", line)
+			print(RunBotTable.row_line(policy_name, party, runs))
+	# The sea loop is still playing after the last run: stop it and give its player two frames to
+	# go, or the engine reports the stream "still in use at exit".
+	AudioManager.stop_loops()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	get_tree().quit(0)

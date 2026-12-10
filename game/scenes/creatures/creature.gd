@@ -53,6 +53,9 @@ var dinghy_t: float = 0.0
 var squad_serial: int = 0
 var squad_call: int = 0
 
+# It has an INTERACT counter: its prompt shows while its brain allows (CreatureBrain.can_interact).
+var _interactive: bool = false
+
 @onready var interactable: Interactable = $Interactable
 
 
@@ -65,8 +68,11 @@ static func make(creature_data: CreatureData) -> Creature:
 
 func _ready() -> void:
 	var shoo_counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
-	interactable.hold_time_s = 0.0
-	interactable.enabled = shoo_counter != null
+	interactable.hold_time_s = data.interact_hold_s if data != null else 0.0
+	if data != null and not data.interact_prompt_id.is_empty():
+		interactable.prompt_id = data.interact_prompt_id
+	_interactive = shoo_counter != null
+	interactable.enabled = _interactive
 	if brain != null:
 		interactable.priority = brain.interact_priority()
 	interactable.interacted.connect(_on_interacted)
@@ -165,6 +171,9 @@ func _physics_process(delta: float) -> void:
 		brain.state = state_id
 		if is_patrol():
 			view().step_client(self, delta)
+	# Every peer: the prompt follows the synced state (a nest is kicked in only while it is quiet).
+	if _interactive and brain != null:
+		interactable.enabled = brain.can_interact(self)
 
 
 func _on_interacted(by: Node) -> void:

@@ -1,0 +1,254 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_ramon_greet_1"]
+script = ExtResource("3_line")
+id = &"ramon_greet_1"
+speaker_id = &"ramon"
+text_es = "Despacio, mijo, que me espantas las langostas. Y de las langostas vivo yo, coño."
+text_en = "Easy, mijo, you'll scare off the lobsters. And the lobsters are my living, coño."
+text_es_soft = "Despacio, mijo, que me espantas las langostas. Y de las langostas vivo yo."
+text_en_soft = "Easy, mijo, you'll scare off the lobsters. And the lobsters are my living."
+
+[sub_resource type="Resource" id="Line_ramon_greet_2"]
+script = ExtResource("3_line")
+id = &"ramon_greet_2"
+speaker_id = &"ramon"
+text_es = "Ramón, pescador. Si la lancha pregunta, 'toy cuidando mis nasas. Y es verdad: la mitad de las que ves son mías."
+text_en = "Ramón, fisherman. If the patrol boat asks, I'm minding my traps. And it's true: half the ones you see are mine."
+
+[sub_resource type="Resource" id="Line_ramon_greet_3"]
+script = ExtResource("3_line")
+id = &"ramon_greet_3"
+speaker_id = &"ramon"
+text_es = "En el noventa y cuatro yo vendía soga en la playa. To' el barrio amarrando balsas y yo cobrando por metro. Mira quién terminó en un cayo."
+text_en = "In ninety-four I sold rope on the beach. The whole barrio lashing rafts and me charging by the metre. Look who ended up on a cayo."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_greet_4"]
+script = ExtResource("3_line")
+id = &"ramon_greet_4"
+speaker_id = &"ramon"
+text_es = "Dime una cosa. ¿Tú no viste una balsa azul? Con un muchacho flaco, de buenos brazos. Salió hace tres años."
+text_en = "Tell me something. You didn't see a blue raft, did you? With a skinny boy, good arms. He left three years ago."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_ramon_greet_5"]
+script = ExtResource("3_line")
+id = &"ramon_greet_5"
+speaker_id = &"ramon"
+text_es = "No, no me contestes. Yo pregunto por costumbre. Al mar le pregunto to' los días, y ese tampoco contesta."
+text_en = "No, don't answer. I ask out of habit. I ask the sea every day, and it doesn't answer either."
+emotion = 6
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_1"), SubResource("Line_ramon_greet_2"), SubResource("Line_ramon_greet_3"), SubResource("Line_ramon_greet_4"), SubResource("Line_ramon_greet_5")])
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_offer_1"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_offer_1"
+speaker_id = &"ramon"
+text_es = "Ya que 'tás aquí: tengo una nasa desfondada y la espalda no me da pa' buscar madera. Tráeme dos palos de madera de la costa."
+text_en = "Since you're here: I've a trap with its bottom out and my back won't let me hunt for wood. Bring me two pieces of driftwood."
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_offer_2"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_offer_2"
+speaker_id = &"ramon"
+text_es = "Yo no pido de gratis, compadre. Eso se lo dejo al gobierno."
+text_en = "I don't ask for free, compadre. I leave that to the government."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_offer"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_offer_1"), SubResource("Line_ramon_la_nasa_offer_2")])
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_met_after_1"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_met_after_1"
+speaker_id = &"ramon"
+text_es = "Tu gente ya me echó una mano con la nasa. Buena gente. Díselo tú, que yo soy malo pa' dar las gracias."
+text_en = "Your people already gave me a hand with the trap. Good people. You tell them, I'm no good at saying thanks."
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_met_after"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_met_after"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_met_after_1")])
+
+[sub_resource type="Resource" id="Line_ramon_chat_1"]
+script = ExtResource("3_line")
+id = &"ramon_chat_1"
+speaker_id = &"ramon"
+text_es = "El mar no es malo, mijo. Es como el jefe de la cooperativa: no te oye, y nunca tiene la culpa de na'."
+text_en = "The sea isn't bad, mijo. It's like the boss of the cooperativa: it doesn't hear you, and nothing is ever its fault."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_chat_2"]
+script = ExtResource("3_line")
+id = &"ramon_chat_2"
+speaker_id = &"ramon"
+text_es = "Cuarenta años pescando. Primero pa' la cooperativa, hasta que se acabó el petróleo. Después pa' mí. Tampoco tengo petróleo, pero no hago reuniones."
+text_en = "Forty years fishing. First for the cooperativa, until the fuel ran out. Then for myself. I've no fuel either, but I hold no meetings."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_ramon_chat_3"]
+script = ExtResource("3_line")
+id = &"ramon_chat_3"
+speaker_id = &"ramon"
+text_es = "La langosta es del Estado. Eso dice el papel. A la langosta nadie le ha enseña'o el papel, y entra en mi nasa igual."
+text_en = "The lobster belongs to the State. So says the paper. Nobody has shown the lobster the paper, and it walks into my trap all the same."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_chat_4"]
+script = ExtResource("3_line")
+id = &"ramon_chat_4"
+speaker_id = &"ramon"
+text_es = "A mí no me digas bloqueo, coño. Bloqueo es que a la cooperativa no le llegara un anzuelo y al hotel nunca le faltara la langosta."
+text_en = "Don't say bloqueo to me, coño. Bloqueo is the cooperativa never seeing one hook while the hotel never ran short of lobster."
+text_es_soft = "A mí no me digas bloqueo. Bloqueo es que a la cooperativa no le llegara un anzuelo y al hotel nunca le faltara la langosta."
+text_en_soft = "Don't say bloqueo to me. Bloqueo is the cooperativa never seeing one hook while the hotel never ran short of lobster."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_ramon_chat_5"]
+script = ExtResource("3_line")
+id = &"ramon_chat_5"
+speaker_id = &"ramon"
+text_es = "Amarra bien esa balsa. Nudo que se hace apura'o, el mar lo desamarra despacio. Él tiene to' el tiempo del mundo."
+text_en = "Lash that raft well. A knot tied in a hurry, the sea unties slowly. It has all the time in the world."
+
+[sub_resource type="Resource" id="Line_ramon_chat_6"]
+script = ExtResource("3_line")
+id = &"ramon_chat_6"
+speaker_id = &"ramon"
+text_es = "La lancha pasa por la tarde y hasta me saludan. Un viejo con nasas no llena planilla. Un viejo con balsa, sí."
+text_en = "The patrol boat comes by in the afternoon and they even wave. An old man with traps fills no planilla. An old man with a raft does."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_chat_7"]
+script = ExtResource("3_line")
+id = &"ramon_chat_7"
+speaker_id = &"ramon"
+text_es = "Aquí no hay cola, ni reunión, ni apagón. Tampoco hay café. To' no se puede en esta vida, compadre."
+text_en = "Out here there's no queue, no meeting, no blackout. No coffee either. You can't have it all in this life, compadre."
+emotion = 6
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_chat_1"), SubResource("Line_ramon_chat_2"), SubResource("Line_ramon_chat_3"), SubResource("Line_ramon_chat_4"), SubResource("Line_ramon_chat_5"), SubResource("Line_ramon_chat_6"), SubResource("Line_ramon_chat_7")])
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_active_1"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_active_1"
+speaker_id = &"ramon"
+text_es = "Con eso no arreglo ni una jaula de grillos."
+text_en = "With that I couldn't mend a cricket cage."
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_active_2"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_active_2"
+speaker_id = &"ramon"
+text_es = "Dos palos, mijo. Con las manos vacías no se amarra na'."
+text_en = "Two pieces, mijo. Empty hands tie nothing."
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_active_3"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_active_3"
+speaker_id = &"ramon"
+text_es = "La nasa sigue rota y yo sigo viejo. Cuando encuentres la madera, aquí 'toy."
+text_en = "The trap is still broken and I'm still old. When you find the wood, I'm here."
+emotion = 6
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_active"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_active_1"), SubResource("Line_ramon_la_nasa_active_2"), SubResource("Line_ramon_la_nasa_active_3")])
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_done_1"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_done_1"
+speaker_id = &"ramon"
+text_es = "Eso sí es madera. Aguántame esa punta… Ya. Esta nasa vuelve al agua hoy mismo."
+text_en = "Now that's wood. Hold that end for me… There. This trap goes back in the water today."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_done_2"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_done_2"
+speaker_id = &"ramon"
+text_es = "Toma: una langosta que no pasó por ningún papel, y soga de la buena, de la que yo vendía."
+text_en = "Here: a lobster that never went through any paperwork, and good rope, the kind I used to sell."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_done_3"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_done_3"
+speaker_id = &"ramon"
+text_es = "Y si allá ves a un muchacho flaco que amarra los nudos como yo, dile que el viejo sigue en las nasas."
+text_en = "And if over there you see a skinny boy who ties his knots like mine, tell him the old man is still at the traps."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_done"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_done_1"), SubResource("Line_ramon_la_nasa_done_2"), SubResource("Line_ramon_la_nasa_done_3")])
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_after_1"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_after_1"
+speaker_id = &"ramon"
+text_es = "Anda, mijo, que el día no espera. La nasa que arreglamos ya cogió una. Esa te la debo."
+text_en = "Go on, mijo, the day won't wait. The trap we mended already caught one. I owe you that one."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_after_2"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_after_2"
+speaker_id = &"ramon"
+text_es = "Ve con cuida'o. Y gracias por las manos: las mías ya na' más sirven pa' señalar."
+text_en = "Go carefully. And thanks for the hands: mine are only good for pointing now."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_after"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_after_1"), SubResource("Line_ramon_la_nasa_after_2")])
+
+[sub_resource type="Resource" id="Line_ramon_prompt_talk"]
+script = ExtResource("3_line")
+id = &"ramon_prompt_talk"
+speaker_id = &"ramon"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_ramon_la_nasa_prompt_give"]
+script = ExtResource("3_line")
+id = &"ramon_la_nasa_prompt_give"
+speaker_id = &"ramon"
+text_es = "Darle la madera a %s"
+text_en = "Give %s the wood"
+
+[sub_resource type="Resource" id="State_ramon_la_nasa_prompt"]
+script = ExtResource("2_state")
+state = &"ramon_la_nasa_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_la_nasa_prompt_give")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"ramon"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt")])
+id = &"ramon_talk"

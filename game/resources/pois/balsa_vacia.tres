@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_planks"]
+script = ExtResource("2_spawn")
+ref_id = &"driftwood"
+count = Vector2i(3, 3)
+per_cell = 1
+on_terrain = Array[int]([6])
+within_tiles = 4
+apart_tiles = 2
+group = &"wreck"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([6])
+within_tiles = 4
+apart_tiles = 2
+group = &"wreck"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"balsa_vacia"
+name_es = "La balsa vacía"
+name_en = "The empty raft"
+description_es = "Una balsa trabada en las piedras, sin nadie arriba. Las tablas y la soga todavía sirven. Aquí nadie dice na'."
+description_en = "A raft jammed on the rocks, with nobody on it. The planks and the rope are still good. Nobody says a word here."
+category = 4
+placement = 5
+needs_shoreline_access = true
+min_distance_tiles = 16
+anchor_terrain = Array[int]([6])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope")])

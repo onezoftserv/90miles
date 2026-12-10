@@ -6,15 +6,18 @@ extends RefCounted
 
 ## Health lost while thirst is empty.
 const THIRST: StringName = &"thirst"
+## Health lost while hunger is empty (la-travesia "Hunger costs").
+const HUNGER: StringName = &"hunger"
 ## A swimmer with no energy left in a crossing.
 const DROWNING: StringName = &"drowning"
 ## A player removed after their disconnect countdown (coop-networking).
 const REMOVED: StringName = &"removed"
 ## Poison, item effects, and a death with no recorded cause.
 const OTHER: StringName = &"other"
-const FIXED: Array[StringName] = [THIRST, DROWNING, REMOVED, OTHER]
+const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER]
 const LABELS: Dictionary[StringName, String] = {
 	THIRST: "sed",
+	HUNGER: "hambre",
 	DROWNING: "ahogamiento",
 	REMOVED: "desconexión",
 	OTHER: "causa desconocida",

@@ -21,6 +21,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	ShortJourney.restore()
 	net.teardown()
 
 
@@ -142,7 +143,8 @@ func test_both_cross_and_land_together() -> void:
 		assert_lte(a.position.distance_to(b.position), 80.0, "within 5 tiles")
 		var raft := session.get_node_or_null("Raft") as Raft
 		assert_not_null(raft, "one raft is beached")
-		assert_eq(raft.integrity, 80.0, "the sturdier of the two")
+		# Re-pinned 2026-12-08 (la-travesia "Las amarras"): the sturdier raft's 80 less the arrival's 30.
+		assert_eq(raft.integrity, 50.0, "the sturdier of the two, less the lashing wear")
 	assert_eq(host.body(client_id).meters.health, 70.0)
 	assert_eq(host.body(client_id).meters.energy, 55.0)
 
@@ -368,9 +370,12 @@ func test_on_the_last_island_the_short_hold_ends_the_run() -> void:
 	var host := pair[0]
 	var client := pair[1]
 	var client_id: int = net.peer_id(client)
+	# Re-pinned 2026-12-08 (la-travesia): the shipped journey has six islands, so the coast cay is no
+	# longer the last one. This test is about a journey's last island, so it runs on a two-island one.
+	ShortJourney.use()
 	_travel(host).travel(COAST)
 	assert_true(await wait_until(_on_both(pair, COAST), TIMEOUT_S))
-	assert_true(_travel(host).island.layout.next_island.is_empty(), "the coast cay names no next island")
+	assert_true(_travel(host).next_id().is_empty(), "the coast cay leads nowhere on this journey")
 	_end_crossing(host, 1, 90.0, 40.0, 60.0)
 	net.drop(client)
 	assert_true(await wait_until(func() -> bool: return host.is_dropped(client_id), TIMEOUT_S))

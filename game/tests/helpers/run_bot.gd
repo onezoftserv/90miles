@@ -1,0 +1,1601 @@
+class_name RunBot
+extends RefCounted
+## run-bot: a deterministic whole-run player. It plays the real game shell offline, from the title's
+## "solo" to the run summary, and steps the simulation by hand in 0.1 s steps (the calls the engine's
+## physics frame makes: the sky, each body's `advance` and meters, the island's creature spawner and
+## creatures, the capture scene, each crossing's `advance`), so a 50-minute run takes seconds and
+## never depends on the frame rate. Engine frames pass only where the game defers work (the first
+## spawn, an island travel, a queued free), with the tree paused so nothing steps twice.
+##
+## Each body is an agent with one task at a time (walk a real AStarGrid2D path at the body's own
+## speed, then press or hold interact on the real interactable). What it decides is the policy:
+## - ATTENTIVE: drinks and eats by thresholds, tops up and carries spares before leaving, mends the
+##   raft up to a target, stands in the shallows during a crab raid, waits for a launch the patrol
+##   does not see, and at sea dodges, plugs, shoos and ties down with `skill` odds per event.
+## - RUSHER: the same hands at sea and the same thresholds for a need that is urgent, but it never
+##   tops up, never carries spares and mends only a raft the HUD warns about (under the crossing
+##   tuning's `launch_warn_below`, 50: tuning-pass-1; it was "never, unless the launch refuses").
+## - IDLE: the minimum to launch, a drink or a meal only at the edge, nothing at sea, nothing in a
+##   raid, and it tries to launch whether or not it is seen.
+## With 2 to 4 players the extra bodies are spawned on the host in the same offline session (no
+## second peer): they share by one rule, the thirstiest (or hungriest) claims a source first.
+##
+## Not modelled (see openspec/changes/run-bot/design.md): exploring an island the player has not
+## seen (the bot knows where everything lies), reading time, menus, human aim and reaction beyond
+## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire,
+## rain catchers, fittings, the secret cay, trading and talking to NPCs.
+
+enum Policy { ATTENTIVE, RUSHER, IDLE }
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+## The step at sea (the crossing tests' 0.1 s) and ashore (0.2 s: walking lands exactly on each
+## waypoint whatever the step, and every hold in the game is a multiple of it).
+const SEA_STEP_S: float = 0.1
+const LAND_STEP_S: float = 0.2
+## The meters, the build work and the mend advance in steps of this long (they are rates per second).
+const METER_STEP_S: float = 1.0
+const TILE: float = 16.0
+const AT_PX: float = 1.0
+const ROOM_EPSILON: float = 0.0001
+## Food is eaten this far from a gulls' nest palm (the island-pressure bot's 9.5 tiles).
+const GULL_SAFE_TILES: float = 9.5
+## Under this much energy a path never crosses water (with none, a body in water only drifts).
+const WADE_ENERGY: float = 15.0
+## A crab this near is stepped away from (it pinches within 1.5 tiles).
+const EVADE_TILES: float = 2.2
+## Tiles past its searchlight's reach at which a lit patrol boat sends the bot to cover.
+const COVER_MARGIN_TILES: float = 4.0
+const RAFT: StringName = &"raft"
+const MEND: StringName = &"raft_mend"
+const DRIFTWOOD: StringName = &"driftwood"
+const ROPE: StringName = &"rope"
+const KNIFE: StringName = &"knife"
+## A teammate's blade is fetched from this near; farther, a coconut is cracked without one.
+const BLADE_FETCH_TILES: float = 8.0
+const COCO: StringName = &"coco"
+## A run that is still going after this much game time is reported as stalled.
+const DEADLINE_S: float = 7200.0
+## A task that takes longer than this is dropped and its target is not tried again on this island.
+const TASK_LIMIT_S: float = 240.0
+## At sea (the attentive rider of tests/unit/test_crossing_balance.gd, with odds).
+const LOOK_AHEAD_S: float = 4.0
+const ANSWER_S: float = 2.5
+const TIE_BEFORE_S: float = 2.0
+const UNTIE_AFTER_S: float = 1.0
+const SAFE_TILES: float = 0.3
+## The tasks that work on a node of the island.
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch"]
+const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle"]
+
+
+class Agent extends RefCounted:
+	var peer: int = 1
+	var body: PlayerBody
+	var task: StringName = &""
+	var target: Node2D = null
+	var goal: Vector2 = Vector2.ZERO
+	var path: Array[Vector2] = []
+	var task_s: float = 0.0
+	var hold_s: float = 0.0
+	var arrived: bool = false
+	var slot_id: StringName = &""
+	var use_index: int = 0
+	var count_before: int = 0
+	var wait_s: float = 0.0
+	var other: int = 0
+	# At sea.
+	var busy_until_s: float = 0.0
+	var tied_for: float = -1.0
+	var swim_since_s: float = -1.0
+	var repath: bool = false
+	var meter_s: float = 0.0
+
+
+var policy: Policy = Policy.ATTENTIVE
+var players: int = 1
+var run_seed: int = 1
+## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
+## piece of flotsam): the attentive and the rusher 0.85, the idle 0.
+var skill: float = 0.85
+var drink_at: float = 50.0
+var eat_at: float = 40.0
+var top_thirst: float = 85.0
+var top_hunger: float = 70.0
+## Energy under which a meal is fetched, and the energy the attentive leaves an island with.
+var energy_at: float = 25.0
+var top_energy: float = 50.0
+var spare_drinks: int = 4
+var spare_food: int = 2
+var mend_to: float = 80.0
+## Stops the run on arriving past this many islands (0: the whole run); the report's cause is
+## "stopped" and `won` stays false.
+var islands_limit: int = 0
+var log_events: bool = false
+## With `log_events`: every task an agent starts is logged too.
+var trace: bool = false
+
+var shell: GameShell
+var session: CoopSession
+var sky: WorldSky
+var agents: Array[Agent] = []
+var game_s: float = 0.0
+## The step now: LAND_STEP_S ashore, SEA_STEP_S on a crossing.
+var dt: float = LAND_STEP_S
+var report: Dictionary = {}
+
+var _host: Node
+var _land: AStarGrid2D
+var _dry: AStarGrid2D
+var _built: IslandLayout
+var _claims: Dictionary[int, int] = {}
+var _bad: Dictionary[int, bool] = {}
+var _useless: Dictionary[StringName, bool] = {}
+var _stop: Dictionary = {}
+var _stops: Array[Dictionary] = []
+var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
+var _steps: int = 0
+var _raid_was: bool = false
+var _had_raft: bool = false
+var _pinchers: Array[Creature] = []
+var _pinchers_at: int = -100
+var _over: bool = false
+var _stalled: String = ""
+var _launch_tries_s: float = 0.0
+var _leak_seen: Dictionary[int, float] = {}
+var _rolled: Dictionary[String, bool] = {}
+var _settings_path: String = ""
+var _captures: int = 0
+var _pump_wanted: bool = false
+var _stopped: bool = false
+var _was_captive: Dictionary[int, bool] = {}
+var _events: PackedStringArray = []
+## The use `_carried_source` chose for the slot it returned.
+var _source_use: int = -1
+
+
+static func policy_of(name: String) -> Policy:
+	return maxi(POLICY_NAMES.find(name), 0) as Policy
+
+
+## Plays one whole run under `host` (a node in the tree) and returns the report:
+## {seed, policy, players, won, cause, game_s, islands, stops: [{index, id, ashore_s, sea_s,
+## min_thirst, min_hunger, min_health, raft_in, raft_out, mends, built, raids, seen}], mends,
+## builds, captures, left: {item id: units}, alive, stalled}.
+func play(host: Node, with_seed: int, with_policy: Policy, with_players: int = 1) -> Dictionary:
+	_host = host
+	run_seed = with_seed
+	policy = with_policy
+	players = clampi(with_players, 1, NetPeers.MAX_PLAYERS)
+	_apply_policy()
+	await _start()
+	while not _over:
+		_ashore()
+		if _over:
+			break
+		await _pump(2)
+		if _over:
+			break
+		_at_sea()
+		await _settle()
+	_finish()
+	await _end()
+	return report
+
+
+func _apply_policy() -> void:
+	match policy:
+		Policy.RUSHER:
+			energy_at = 10.0
+			top_energy = 0.0
+			drink_at = 30.0
+			eat_at = 20.0
+			top_thirst = 0.0
+			top_hunger = 0.0
+			spare_drinks = 0
+			spare_food = 0
+			# tuning-pass-1: the rusher heeds the raft's orange warning (under 50), no more.
+			mend_to = CrossingTuning.standard().launch_warn_below
+		Policy.IDLE:
+			energy_at = 0.0
+			top_energy = 0.0
+			skill = 0.0
+			drink_at = 15.0
+			eat_at = 5.0
+			top_thirst = 0.0
+			top_hunger = 0.0
+			spare_drinks = 0
+			spare_food = 0
+			mend_to = 0.0
+
+
+# --- the run ------------------------------------------------------------------------------------
+
+func _start() -> void:
+	seed(run_seed)
+	_dice.seed = hash([run_seed, "run-bot", int(policy), players])
+	_settings_path = UserTmp.path("run_bot_%d_%d_%d.cfg" % [run_seed, int(policy), players])
+	var config := ConfigFile.new()
+	config.set_value("player", "name", "Yuni")
+	config.set_value("player", "name_asked", true)
+	config.set_value("display", "fullscreen", false)
+	config.save(_settings_path)
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = _settings_path
+	_host.add_child(shell)
+	shell.seed_source = func() -> int: return run_seed
+	shell.clock = func() -> float: return game_s
+	(shell.screen as TitleScreen).solo_requested.emit()
+	WeatherManager.stop()
+	sky = WeatherManager.sky
+	sky.weather.set(&"_rng", _seeded("weather"))
+	shell.set(&"_crossing_rng", _seeded("crossing"))
+	session = shell.session
+	session.clock = func() -> float: return game_s
+	for peer: int in range(2, players + 1):
+		session.call(&"_add_player", peer)
+	for peer: int in session.peer_ids():
+		var agent := Agent.new()
+		agent.peer = peer
+		agent.body = session.body(peer)
+		agent.body.player_input.enabled = false
+		agent.body.auto_advance = false
+		agents.append(agent)
+	shell.island.call(&"_on_party_check")
+	await _pump(2)
+	_enter_island()
+
+
+func _seeded(what: String) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, what])
+	return rng
+
+
+# Engine frames with the tree paused: deferred calls and queued frees run, nothing simulates.
+func _pump(frames: int) -> void:
+	var tree := _host.get_tree()
+	for i: int in frames:
+		tree.paused = true
+		await tree.process_frame
+		tree.paused = false
+	if is_instance_valid(shell):
+		session = shell.session
+	_over = _over or not is_instance_valid(shell) or shell.flow != GameShell.Flow.RUN or session == null
+
+
+func _finish() -> void:
+	_close_stop()
+	var travel: IslandTravel = shell.travel if is_instance_valid(shell) else null
+	var won: bool = travel != null and travel.landed
+	var alive: int = 0
+	var cause: String = ""
+	var left: Dictionary = {}
+	for agent: Agent in agents:
+		if not is_instance_valid(agent.body):
+			continue
+		if agent.body.meters.dead:
+			cause = String(agent.body.meters.death_cause)
+		else:
+			alive += 1
+			if won:
+				for slot: InventorySlot in agent.body.inventory.slots:
+					if not slot.item_id.is_empty():
+						left[slot.item_id] = int(left.get(slot.item_id, 0)) + slot.count
+	if won:
+		cause = "landed"
+	elif not _stalled.is_empty():
+		cause = "stalled: " + _stalled
+	elif _stopped:
+		cause = "stopped"
+	var mends: int = 0
+	var builds: int = 0
+	for stop: Dictionary in _stops:
+		mends += int(stop["mends"])
+		builds += int(stop["built"])
+	report = {
+		"seed": run_seed, "policy": POLICY_NAMES[int(policy)], "players": players, "won": won,
+		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
+		"builds": builds, "captures": _captures, "left": left, "alive": alive,
+		"stalled": not _stalled.is_empty(), "events": _events,
+	}
+
+
+func _end() -> void:
+	if is_instance_valid(shell):
+		shell.back_to_title()
+		shell.queue_free()
+	var tree := _host.get_tree()
+	await tree.process_frame
+	await tree.process_frame
+	WeatherManager.stop()
+	if FileAccess.file_exists(_settings_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings_path))
+	var perfil: String = Perfil.path_beside(_settings_path)
+	if FileAccess.file_exists(perfil):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(perfil))
+
+
+func _note(text: String) -> void:
+	if log_events:
+		_events.append("%6.0f %s" % [game_s, text])
+
+
+# --- one step of the simulation -----------------------------------------------------------------
+
+func _step() -> void:
+	var delta: float = dt
+	_steps += 1
+	game_s += delta
+	sky.advance(delta)
+	for agent: Agent in agents:
+		var body := agent.body
+		if not is_instance_valid(body):
+			continue
+		body.advance(delta)
+		# The meters and the work (PlayerBody._tick_meters) once a second: their rules are rates.
+		agent.meter_s += delta
+		if agent.meter_s >= METER_STEP_S - 0.000001:
+			body.call(&"_tick_meters", agent.meter_s)
+			agent.meter_s = 0.0
+		body.spot_shown = body.spot_fraction()
+	var spawner := session.get_node_or_null(^"Creatures")
+	for node: Node in session.entities.get_children():
+		var creature := node as Creature
+		if creature != null and not creature.is_queued_for_deletion():
+			creature.advance(delta)
+	if spawner != null:
+		spawner.call(&"_physics_process", delta)
+	if session.capture != null:
+		session.capture.call(&"_physics_process", delta)
+	for node: Node in shell.crossings.duplicate():
+		if is_instance_valid(node):
+			(node as Crossing).advance(delta)
+	_measure(delta)
+	if trace and _steps % 300 == 0:
+		var sp := session.get_node_or_null(^"Creatures") as CreatureSpawner
+		if sp != null and sp.raid.state != RaidDirector.Stage.IDLE:
+			var states: PackedStringArray = []
+			for r: Creature in sp.raid.raiders():
+				states.append("%s@%s" % [r.state_id, Vector2i(r.position / 16.0)])
+			_note("RAIDERS state %d home %s nest %s: %s" % [sp.raid.state, sp.raid.get(&"_called_home"), Vector2i(sp.raid.nest.position / 16.0), ",".join(states)])
+		for agent: Agent in agents:
+			var b := agent.body
+			_note("STATUS %d task %s arrived %s hold %.1f thirst %.0f hunger %.0f health %.0f energy %.0f downed %s captive %s left %s seen %s phase %d raid %s" % [agent.peer, agent.task, agent.arrived, agent.hold_s, b.meters.thirst, b.meters.hunger, b.meters.health, b.meters.energy, b.downed, b.captive, session.has_left(agent.peer), LaunchSight.seen_in(session, b.global_position) != null, sky.clock.phase(), _raid_on()])
+	if game_s >= DEADLINE_S and _stalled.is_empty():
+		_stalled = "deadline on island %d (%s)" % [int(_stop.get("index", 0)), _describe()]
+		_over = true
+	if shell.flow != GameShell.Flow.RUN:
+		_over = true
+
+
+func _describe() -> String:
+	var parts: PackedStringArray = []
+	for agent: Agent in agents:
+		parts.append("%d:%s" % [agent.peer, agent.task])
+	return ",".join(parts)
+
+
+func _measure(delta: float) -> void:
+	if _stop.is_empty():
+		return
+	var at_sea: bool = not shell.crossings.is_empty()
+	_stop["sea_s" if at_sea else "ashore_s"] += delta
+	for agent: Agent in agents:
+		var body := agent.body
+		if not is_instance_valid(body) or body.meters.dead:
+			continue
+		var captive: bool = body.captive or body.taken
+		if captive and not _was_captive.get(agent.peer, false):
+			_captures += 1
+			_stop["captures"] += 1
+			_note("peer %d captured" % agent.peer)
+			# The whole-party check and the capture scene are deferred: give them a frame.
+			_pump_wanted = true
+		_was_captive[agent.peer] = captive
+		_stop["min_thirst"] = minf(_stop["min_thirst"], body.meters.thirst)
+		_stop["min_hunger"] = minf(_stop["min_hunger"], body.meters.hunger)
+		_stop["min_health"] = minf(_stop["min_health"], body.meters.health)
+		if not at_sea:
+			_stop["land_thirst"] = minf(_stop["land_thirst"], body.meters.thirst)
+
+
+func _enter_island() -> void:
+	_close_stop()
+	var island: SandbarIsland = shell.island
+	_built = island.built
+	_land = AStarGrid2D.new()
+	_land.region = Rect2i(Vector2i.ZERO, _built.size)
+	_land.cell_size = Vector2.ONE
+	_land.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_land.default_compute_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+	_land.default_estimate_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+	_land.update()
+	for y: int in _built.size.y:
+		for x: int in _built.size.x:
+			var cell := Vector2i(x, y)
+			var ground: DataEnums.Terrain = _built.terrain.terrain_at(cell)
+			_land.set_point_solid(cell, not IslandLayout.WALKABLE.has(ground))
+			# Wading is swimming (3 energy a second): only where there is no way round.
+			if TerrainQuery.is_water(ground):
+				_land.set_point_weight_scale(cell, 12.0)
+	_dry = AStarGrid2D.new()
+	_dry.region = _land.region
+	_dry.cell_size = Vector2.ONE
+	_dry.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_dry.default_compute_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+	_dry.default_estimate_heuristic = AStarGrid2D.HEURISTIC_EUCLIDEAN
+	_dry.update()
+	for y: int in _built.size.y:
+		for x: int in _built.size.x:
+			var cell := Vector2i(x, y)
+			_dry.set_point_solid(cell, _land.is_point_solid(cell) or TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+	_claims.clear()
+	_bad.clear()
+	_pinchers.clear()
+	_pinchers_at = -100
+	_launch_tries_s = 0.0
+	var raft := _raft()
+	_stop = {
+		"index": shell.travel.history.current_index(), "id": String(shell.travel.history.current_id()),
+		"ashore_s": 0.0, "sea_s": 0.0, "min_thirst": 100.0, "min_hunger": 100.0, "min_health": 100.0,
+		"land_thirst": 100.0, "raft_in": raft.integrity if raft != null else 0.0, "raft_out": 0.0,
+		"mends": 0, "built": 0, "raids": 0, "seen": 0, "captures": 0,
+		"clock_in": sky.clock.time_of_day_s,
+	}
+	_had_raft = raft != null
+	for agent: Agent in agents:
+		_clear(agent)
+		agent.body.auto_advance = false
+		agent.body.player_input.enabled = false
+	_note("island %d %s, raft %.0f" % [_stop["index"], _stop["id"], _stop["raft_in"]])
+
+
+func _close_stop() -> void:
+	if not _stop.is_empty():
+		_stops.append(_stop)
+		_stop = {}
+
+
+# --- ashore -------------------------------------------------------------------------------------
+
+func _ashore() -> void:
+	while not _over:
+		if _everyone_left():
+			return
+		var has_raft: bool = _raft() != null
+		if has_raft and not _had_raft:
+			_stop["built"] += 1
+			_note("raft built")
+		_had_raft = has_raft
+		var raid: bool = _raid_on()
+		if raid and not _raid_was:
+			_stop["raids"] += 1
+			_note("raid")
+		_raid_was = raid
+		for agent: Agent in agents:
+			_drive(agent, raid)
+		_step()
+		# The game defers what it frees and loads; a paused frame now and then keeps the tree clean.
+		if _steps % 1500 == 0 or _pump_wanted or shell.travel.get(&"_travel_queued"):
+			_pump_wanted = false
+			return
+
+
+func _everyone_left() -> bool:
+	var living: int = 0
+	for agent: Agent in agents:
+		if agent.body.meters.dead:
+			continue
+		living += 1
+		if not session.has_left(agent.peer):
+			return false
+	return living > 0
+
+
+func _drive(agent: Agent, raid: bool) -> void:
+	var body := agent.body
+	if body.meters.dead or session.has_left(agent.peer) or body.left_island:
+		body.intent = MoveIntent.new()
+		return
+	if body.downed or body.captive or body.taken:
+		_clear(agent)
+		body.intent = MoveIntent.new()
+		return
+	if policy != Policy.IDLE and _evade(agent):
+		return
+	if agent.repath:
+		agent.repath = false
+		agent.arrived = false
+		agent.path = _path(body.global_position, agent.goal, body.meters.energy)
+	if policy != Policy.IDLE and _boat_near(body):
+		if agent.task != &"cover":
+			_clear(agent)
+			_start_cover(agent)
+		_run_task(agent)
+		return
+	if agent.task == &"cover":
+		_clear(agent)
+	if raid and policy != Policy.IDLE and agent.task != &"shallows" and agent.task != &"use" and body.meters.energy > 5.0:
+		_clear(agent)
+		_start_shallows(agent)
+	if agent.task.is_empty():
+		_choose(agent)
+	_run_task(agent)
+
+
+# A pinching crab holds whoever stays within a tile and a half of it: step away and come back.
+func _evade(agent: Agent) -> bool:
+	var body := agent.body
+	var threat: Creature = null
+	if _steps - _pinchers_at >= 10:
+		_pinchers_at = _steps
+		_pinchers.clear()
+		for node: Node in session.entities.get_children():
+			var found := node as Creature
+			if found != null and found.brain is NightThief and found.data.damage > 0.0:
+				_pinchers.append(found)
+	for creature: Creature in _pinchers:
+		if not is_instance_valid(creature) or creature.is_queued_for_deletion():
+			continue
+		if creature.position.distance_to(body.global_position) <= EVADE_TILES * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
+			threat = creature
+	if threat == null:
+		return false
+	var away: Vector2 = (body.global_position - threat.position).normalized()
+	if away == Vector2.ZERO:
+		away = Vector2.UP
+	for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
+		var way: Vector2 = away.rotated(turn)
+		var ahead: Vector2i = _cell(body.global_position + way * TILE * 1.5)
+		if _land.is_in_boundsv(ahead) and not _land.is_point_solid(ahead) and not TerrainQuery.is_water(_built.terrain.terrain_at(ahead)):
+			body.intent = MoveIntent.create(way, false, false, false)
+			agent.repath = true
+			return true
+	return false
+
+
+func _clear(agent: Agent) -> void:
+	for key: int in _claims.keys():
+		if _claims[key] == agent.peer:
+			_claims.erase(key)
+	agent.task = &""
+	agent.target = null
+	agent.path.clear()
+	agent.task_s = 0.0
+	agent.hold_s = 0.0
+	agent.arrived = false
+	agent.wait_s = 0.0
+	agent.other = 0
+	agent.repath = false
+	if is_instance_valid(agent.body):
+		agent.body.intent = MoveIntent.new()
+
+
+func _choose(agent: Agent) -> void:
+	var body := agent.body
+	var meters := body.meters
+	# A teammate down: whoever holds something that stands them up goes.
+	if policy != Policy.IDLE and _try_revive(agent):
+		return
+	if _knife_wanted(agent):
+		return
+	if meters.thirst < drink_at and _feed(agent, DataEnums.Meter.THIRST):
+		return
+	if meters.hunger < eat_at and _feed(agent, DataEnums.Meter.HUNGER):
+		return
+	# Energy comes back only with a meal (10 each); with none a body crawls and cannot swim.
+	if meters.energy < energy_at and _feed(agent, DataEnums.Meter.HUNGER):
+		return
+	if policy == Policy.ATTENTIVE and meters.heat >= 80.0 and sky.clock.is_midday():
+		var shade: Vector2 = _nearest_cell(body, func(cell: Vector2i) -> bool: return session.terrain.is_shaded(cell))
+		if shade != Vector2.INF:
+			_begin_wait(agent, shade, 20.0)
+			return
+	var raft := _raft()
+	if raft == null:
+		if _build(agent):
+			return
+	elif _mend(agent, raft):
+		return
+	if policy == Policy.ATTENTIVE and _stock(agent):
+		return
+	if raft != null:
+		_begin(agent, &"launch", raft, raft.global_position)
+		return
+	_begin_wait(agent, body.global_position, 5.0)
+
+
+func _knife_wanted(agent: Agent) -> bool:
+	for other: Agent in agents:
+		if other.body.inventory.count_id(KNIFE) > 0:
+			return false
+	var knife := _nearest_pickup(agent, func(item: WorldItem) -> bool: return item.item_id == KNIFE)
+	if knife == null:
+		return false
+	_begin_pickup(agent, knife)
+	return true
+
+
+# A need: use what is carried (fetching the blade from a teammate when that is what it lacks), or
+# fetch the nearest source. False when there is none, or when a needier teammate goes first.
+func _feed(agent: Agent, meter: DataEnums.Meter) -> bool:
+	var slot: int = _carried_source(agent.body, meter)
+	var use: int = _source_use
+	if slot >= 0 and use == _use_index(ItemUser.item_at(agent.body, slot), meter):
+		_begin_use(agent, slot, use)
+		return true
+	# The item's first use lacks a tool a teammate holds (the knife for a coconut): fetch it when
+	# they are near, else take the slow way that needs none (cracked on a rock) when there is one.
+	var holder: Agent = _blade_holder(agent, meter)
+	if holder != null and slot >= 0 and agent.body.global_position.distance_to(holder.body.global_position) > BLADE_FETCH_TILES * TILE:
+		holder = null
+	if holder == null and slot >= 0:
+		_begin_use(agent, slot, use)
+		return true
+	if holder != null:
+		var tool: int = agent.use_index
+		_begin(agent, &"blade", holder.body, holder.body.global_position)
+		agent.other = holder.peer
+		agent.use_index = tool
+		agent.count_before = int(meter)
+		return true
+	# With company the neediest goes first: this one waits while a teammate at least 10 lower has
+	# nothing in hand and is not already on its way to something.
+	var mine: float = agent.body.meters.value(meter)
+	for other: Agent in agents:
+		if other == agent or not _acting(other) or other.body.meters.value(meter) >= mine - 10.0:
+			continue
+		if not [&"pickup", &"palm", &"spot", &"use", &"blade"].has(other.task) and _carried_units(other.body, meter) == 0:
+			return false
+	return _fetch(agent, meter)
+
+
+# The teammate who holds the tool a carried source of `meter` needs (a blade for a coconut), or null.
+func _blade_holder(agent: Agent, meter: DataEnums.Meter) -> Agent:
+	var body := agent.body
+	for index: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, index)
+		if item == null or _useless.has(item.id):
+			continue
+		var use: int = _use_index(item, meter)
+		if use < 0 or ItemUser.check(body, index, use) != ItemUser.Reason.CONDITION:
+			continue
+		var failed: ConditionData = ItemUser.failed_condition(body, index, use)
+		if failed == null or failed.kind != ConditionData.Kind.HAS_CAPABILITY:
+			continue
+		for other: Agent in agents:
+			if other != agent and _acting(other) and other.body.inventory.capability_slot(failed.capability) >= 0:
+				agent.use_index = int(failed.capability)
+				return other
+	return null
+
+
+# Whether someone in the party can open what `item` needs for its use on `meter` (so it is worth
+# picking up): every HAS_CAPABILITY condition of that use is held by a living player.
+func _party_can_use(item: ItemData, meter: DataEnums.Meter) -> bool:
+	if item == null or _useless.has(item.id):
+		return false
+	for use: int in item.uses.size():
+		if _use_gain(item.uses[use], meter) <= 0.0:
+			continue
+		var open: bool = true
+		for condition: ConditionData in item.uses[use].conditions:
+			if condition.kind != ConditionData.Kind.HAS_CAPABILITY or condition.negate:
+				continue
+			var held: bool = false
+			for other: Agent in agents:
+				if is_instance_valid(other.body) and not other.body.meters.dead and other.body.inventory.capability_slot(condition.capability) >= 0:
+					held = true
+			open = open and held
+		if open:
+			return true
+	return false
+
+
+func _fetch(agent: Agent, meter: DataEnums.Meter) -> bool:
+	var body := agent.body
+	var best: Node2D = null
+	var best_d: float = INF
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item == null or not _free_for(agent, item) or not _party_can_use(body.inventory.item_for(item.item_id), meter):
+			continue
+		var d: float = body.global_position.distance_to(item.global_position)
+		if d < best_d:
+			best = item
+			best_d = d
+	if _party_can_use(body.inventory.item_for(COCO), meter):
+		for palm: Palm in shell.island.palms:
+			if palm.coconuts <= 0 or not _free_for(agent, palm):
+				continue
+			var d: float = _palm_distance(body, palm)
+			if d < best_d:
+				best = palm
+				best_d = d
+	if meter == DataEnums.Meter.THIRST:
+		for node: Node in session.get_children():
+			var spot := node as DrinkSpot
+			if spot == null or _bad.has(spot.get_instance_id()):
+				continue
+			# A drink that costs more walking than a pick-up twice as far is not worth it.
+			var d: float = body.global_position.distance_to(spot.global_position) * 2.0
+			if d < best_d:
+				best = spot
+				best_d = d
+	if best == null:
+		return false
+	if best is WorldItem:
+		_begin_pickup(agent, best as WorldItem)
+	elif best is Palm:
+		_begin(agent, &"palm", best, best.global_position)
+		agent.count_before = body.inventory.count_id(COCO)
+		_claims[best.get_instance_id()] = agent.peer
+	else:
+		_begin(agent, &"spot", best, best.global_position)
+	return true
+
+
+func _build(agent: Agent) -> bool:
+	var site := _site()
+	if site == null:
+		return false
+	var body := agent.body
+	var missing: Dictionary[StringName, int] = site.stage_missing_items()
+	var carried_here: bool = false
+	var short: Array[StringName] = []
+	for id: StringName in missing:
+		var party: int = 0
+		for other: Agent in agents:
+			if _acting(other):
+				party += other.body.inventory.count_id(id)
+		if body.inventory.count_id(id) > 0:
+			carried_here = true
+		if party + _claimed_units(id) < int(missing[id]):
+			short.append(id)
+	if not short.is_empty():
+		var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return short.has(found.item_id))
+		if item != null:
+			_begin_pickup(agent, item)
+			return true
+	if carried_here or site.work_room() > ROOM_EPSILON:
+		# Out of energy with work to do: a meal first (the island-pressure bot's rule), unless idle.
+		if policy != Policy.IDLE and body.meters.energy <= 0.5 and site.recipe.work_energy_per_s > 0.0 and _feed(agent, DataEnums.Meter.HUNGER):
+			return true
+		_begin(agent, &"work", site, site.global_position)
+		return true
+	if missing.is_empty():
+		return false
+	# Something is missing and nothing lies about: wait (a teammate may be carrying it here).
+	_begin_wait(agent, body.global_position, 3.0)
+	return true
+
+
+func _mend(agent: Agent, raft: Raft) -> bool:
+	var refused: bool = IslandRoutes.too_loose(raft.integrity)
+	var wanted: bool = refused or raft.integrity < minf(mend_to, raft.max_integrity)
+	if not wanted or raft.integrity >= raft.max_integrity:
+		return false
+	# One agent mends at a time.
+	for other: Agent in agents:
+		if other != agent and other.task == &"mend":
+			return false
+	var body := agent.body
+	var have_wood: bool = body.inventory.count_id(DRIFTWOOD) > 0
+	var have_rope: bool = body.inventory.count_id(ROPE) > 0
+	if have_wood and have_rope:
+		_begin(agent, &"mend", raft, raft.work_point.global_position)
+		return true
+	var need: StringName = DRIFTWOOD if not have_wood else ROPE
+	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == need)
+	if item != null:
+		_begin_pickup(agent, item)
+		return true
+	# A teammate holds the other half: they mend.
+	return false
+
+
+# The attentive player's stop: top up, then carry spares and a mend kit.
+func _stock(agent: Agent) -> bool:
+	var body := agent.body
+	if body.meters.thirst < top_thirst and _feed(agent, DataEnums.Meter.THIRST):
+		return true
+	if (body.meters.hunger < top_hunger or body.meters.energy < top_energy) and _feed(agent, DataEnums.Meter.HUNGER):
+		return true
+	if _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _gather_source(agent, DataEnums.Meter.THIRST):
+		return true
+	if _carried_units(body, DataEnums.Meter.HUNGER) < spare_food + _carried_units(body, DataEnums.Meter.THIRST) and _gather_source(agent, DataEnums.Meter.HUNGER):
+		return true
+	for id: StringName in [DRIFTWOOD, ROPE]:
+		var party: int = 0
+		for other: Agent in agents:
+			party += other.body.inventory.count_id(id)
+		if party + _claimed_units(id) < 2:
+			var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == id)
+			if item != null:
+				_begin_pickup(agent, item)
+				return true
+	return false
+
+
+# Picks up (or climbs for) one more unit that restores `meter`, to carry. No drinking spots.
+func _gather_source(agent: Agent, meter: DataEnums.Meter) -> bool:
+	var body := agent.body
+	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool:
+		return _party_can_use(body.inventory.item_for(found.item_id), meter))
+	var palm: Palm = null
+	# A climb costs energy: spares come off a palm only with energy to spare.
+	if body.meters.energy >= top_energy and _party_can_use(body.inventory.item_for(COCO), meter):
+		for found: Palm in shell.island.palms:
+			if found.coconuts > 0 and _free_for(agent, found) and (palm == null or _palm_distance(body, found) < _palm_distance(body, palm)):
+				palm = found
+	if item != null and (palm == null or body.global_position.distance_to(item.global_position) <= _palm_distance(body, palm)):
+		_begin_pickup(agent, item)
+		return true
+	if palm != null:
+		_begin(agent, &"palm", palm, palm.global_position)
+		agent.count_before = body.inventory.count_id(COCO)
+		_claims[palm.get_instance_id()] = agent.peer
+		return true
+	return false
+
+
+# How far a palm is for choosing one; a gulls' nest palm counts as very far (the island-pressure
+# bot's rule: the other palms first). The idle player does not know.
+func _palm_distance(body: PlayerBody, palm: Palm) -> float:
+	var d: float = body.global_position.distance_to(palm.global_position)
+	if policy != Policy.IDLE and _nest_palms().has(palm):
+		d += 100000.0
+	return d
+
+
+func _nest_palms() -> Array[Palm]:
+	var nests: Array[Palm] = []
+	for index: int in shell.island.layout.nest_palms:
+		if index >= 0 and index < shell.island.palms.size():
+			nests.append(shell.island.palms[index])
+	return nests
+
+
+func _gull_safe(at: Vector2) -> bool:
+	for palm: Palm in _nest_palms():
+		if at.distance_to(palm.global_position) <= GULL_SAFE_TILES * TILE:
+			return false
+	return true
+
+
+func _try_revive(agent: Agent) -> bool:
+	for other: Agent in agents:
+		if other == agent or not other.body.meters.downed or other.body.meters.dead or other.body.left_island:
+			continue
+		for helper: Agent in agents:
+			if helper != agent and helper.task == &"revive" and helper.other == other.peer:
+				return false
+		for index: int in agent.body.inventory.slots.size():
+			var item := ItemUser.item_at(agent.body, index)
+			if item == null:
+				continue
+			var use: int = UsePlan.first_reviving_use(item, true)
+			if use < 0:
+				continue
+			_begin(agent, &"revive", other.body, other.body.global_position)
+			agent.slot_id = item.id
+			agent.use_index = use
+			agent.other = other.peer
+			return true
+	return false
+
+
+# --- tasks --------------------------------------------------------------------------------------
+
+func _begin(agent: Agent, task: StringName, target: Node2D, goal: Vector2) -> void:
+	agent.task = task
+	agent.target = target
+	agent.goal = goal
+	agent.task_s = 0.0
+	agent.hold_s = 0.0
+	agent.arrived = false
+	agent.path = _path(agent.body.global_position, goal, agent.body.meters.energy)
+	if trace:
+		_note("peer %d: %s %s (thirst %.0f hunger %.0f energy %.0f)" % [agent.peer, task, target.name if target != null else &"", agent.body.meters.thirst, agent.body.meters.hunger, agent.body.meters.energy])
+	if agent.path.is_empty() and agent.body.global_position.distance_to(goal) > PlayerBody.HOLD_REACH_PX:
+		if target != null:
+			_bad[target.get_instance_id()] = true
+		_clear(agent)
+		_begin_wait(agent, agent.body.global_position, 1.0)
+
+
+func _begin_pickup(agent: Agent, item: WorldItem) -> void:
+	_begin(agent, &"pickup", item, item.global_position)
+	if agent.task == &"pickup":
+		agent.slot_id = item.item_id
+		agent.count_before = agent.body.inventory.count_id(item.item_id)
+		_claims[item.get_instance_id()] = agent.peer
+
+
+func _begin_wait(agent: Agent, at: Vector2, seconds: float) -> void:
+	agent.task = &"wait"
+	agent.target = null
+	agent.goal = at
+	agent.task_s = 0.0
+	agent.wait_s = seconds
+	agent.arrived = false
+	agent.path = _path(agent.body.global_position, at)
+
+
+func _begin_use(agent: Agent, slot: int, use: int) -> void:
+	var item := ItemUser.item_at(agent.body, slot)
+	agent.task = &"use"
+	agent.target = null
+	agent.slot_id = item.id
+	agent.use_index = use
+	agent.task_s = 0.0
+	agent.path.clear()
+	agent.arrived = true
+	agent.wait_s = item.uses[agent.use_index].time_s
+	agent.goal = agent.body.global_position
+	# Food is eaten out of the gulls' sight.
+	if policy != Policy.IDLE and item.tags.has(DataEnums.ItemTag.FOOD) and not _gull_safe(agent.body.global_position):
+		var safe: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
+			return _gull_safe(_center(cell)) and not TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+		if safe != Vector2.INF:
+			agent.goal = safe
+			agent.arrived = false
+			agent.path = _path(agent.body.global_position, safe)
+
+
+# A patrol boat with its light on within the light's reach plus a margin.
+func _boat_near(body: PlayerBody) -> bool:
+	for boat: Creature in LaunchSight.boats_of(session):
+		if not boat.light_on or boat.data.patrol == null:
+			continue
+		var reach: float = (boat.data.patrol.searchlight_range_tiles + COVER_MARGIN_TILES) * TILE
+		if boat.position.distance_to(body.global_position) <= reach:
+			return true
+	return false
+
+
+# Cover from the light: the nearest scrub (crouched) or mangrove.
+func _start_cover(agent: Agent) -> void:
+	var at: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
+		var terrain: DataEnums.Terrain = _built.terrain.terrain_at(cell)
+		return terrain == DataEnums.Terrain.SCRUB or terrain == DataEnums.Terrain.MANGROVE)
+	if at == Vector2.INF:
+		at = agent.body.global_position
+	agent.task = &"cover"
+	agent.target = null
+	agent.goal = at
+	agent.task_s = 0.0
+	agent.arrived = false
+	agent.path = _path(agent.body.global_position, at)
+	if trace:
+		_note("peer %d: cover" % agent.peer)
+
+
+func _start_shallows(agent: Agent) -> void:
+	var at: Vector2 = _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
+		return _built.terrain.terrain_at(cell) == DataEnums.Terrain.SHALLOWS)
+	if at == Vector2.INF:
+		at = agent.body.global_position
+	agent.task = &"shallows"
+	agent.target = null
+	agent.goal = at
+	agent.task_s = 0.0
+	agent.arrived = false
+	agent.path = _path(agent.body.global_position, at)
+
+
+func _run_task(agent: Agent) -> void:
+	var body := agent.body
+	agent.task_s += dt
+	# A target the game freed (a raft that fell apart, an item taken) ends the task.
+	if TARGET_TASKS.has(agent.task) and not is_instance_valid(agent.target):
+		_clear(agent)
+		return
+	if agent.task == &"shallows" and not _raid_on():
+		_clear(agent)
+		return
+	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover":
+		if agent.target != null and is_instance_valid(agent.target):
+			_bad[agent.target.get_instance_id()] = true
+		_note("peer %d gave up %s" % [agent.peer, agent.task])
+		_clear(agent)
+		return
+	if not agent.arrived:
+		if (agent.task == &"blade" or agent.task == &"revive") and is_instance_valid(agent.target) and agent.target.global_position.distance_to(agent.goal) > TILE:
+			agent.goal = agent.target.global_position
+			agent.path = _path(body.global_position, agent.goal, body.meters.energy)
+		if _walk(agent):
+			agent.arrived = true
+			agent.hold_s = 0.0
+		# Also on arrival: one step with interact up, so the press that follows is a fresh one.
+		return
+	match agent.task:
+		&"pickup":
+			var item := agent.target as WorldItem
+			var gone: bool = not is_instance_valid(item) or item.is_queued_for_deletion()
+			var limit_s: float = 1.0 + (item.interactable.hold_time_s if not gone else 0.0)
+			if gone or body.inventory.count_id(agent.slot_id) > agent.count_before or agent.hold_s > limit_s:
+				if not gone and body.inventory.count_id(agent.slot_id) <= agent.count_before:
+					_bad[item.get_instance_id()] = true
+				_clear(agent)
+				return
+			# A press, or the pick-up's hold (a hidden one, a lobster out of its trap).
+			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+			agent.hold_s += dt
+		&"palm":
+			var palm := agent.target as Palm
+			if not is_instance_valid(palm) or palm.coconuts <= 0 or body.inventory.count_id(COCO) > agent.count_before or agent.hold_s > palm.hold_s + 1.0:
+				_clear(agent)
+				return
+			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+			agent.hold_s += dt
+		&"spot":
+			var spot := agent.target as DrinkSpot
+			if not is_instance_valid(spot) or body.meters.thirst >= 95.0:
+				_clear(agent)
+				return
+			# One drink per press: let go when the hold completes, press again.
+			if body.interaction_hold.completed:
+				body.intent = MoveIntent.new()
+				if policy != Policy.ATTENTIVE and body.meters.thirst >= drink_at + 20.0:
+					_clear(agent)
+			else:
+				body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+		&"use":
+			agent.wait_s -= dt
+			if agent.wait_s > 0.0:
+				return
+			var slot: int = _slot_of(body, agent.slot_id)
+			if slot >= 0:
+				_use(agent, slot, agent.use_index, 0)
+			_clear(agent)
+		&"blade":
+			# Beside the holder: they hand the tool over (the game's hand-over, 1 tile, its hold).
+			var holder := agent.target as PlayerBody
+			var slot: int = holder.inventory.capability_slot(agent.use_index as DataEnums.Capability) if is_instance_valid(holder) else -1
+			if slot < 0 or holder.meters.dead or holder.downed or holder.captive or holder.left_island:
+				_clear(agent)
+				return
+			if body.global_position.distance_to(holder.global_position) > PlayerBody.HOLD_REACH_PX - 2.0:
+				agent.arrived = false
+				agent.path = _path(body.global_position, holder.global_position, body.meters.energy)
+				if agent.path.is_empty():
+					_clear(agent)
+				return
+			agent.hold_s += dt
+			# The holder finishes what it is opening first, unless this one is clearly needier.
+			var theirs: Agent = _agent_of(agent.other)
+			var meter: DataEnums.Meter = agent.count_before as DataEnums.Meter
+			if theirs != null and theirs.task == &"use" and body.meters.value(meter) >= holder.meters.value(meter) - 10.0:
+				agent.hold_s = 0.0
+				return
+			if agent.hold_s >= PartyTuning.standard().handover_hold_s:
+				var reason: HandOver.Reason = session.give_for(agent.other, slot, agent.peer)
+				if reason != HandOver.Reason.OK:
+					_note("peer %d: no blade from %d (%d)" % [agent.peer, agent.other, reason])
+					_bad[holder.get_instance_id()] = true
+				_clear(agent)
+		&"revive":
+			var hurt := agent.target as PlayerBody
+			if not is_instance_valid(hurt) or not hurt.meters.downed or hurt.meters.dead:
+				_clear(agent)
+				return
+			if body.global_position.distance_to(hurt.global_position) > PlayerBody.HOLD_REACH_PX:
+				agent.arrived = false
+				agent.path = _path(body.global_position, hurt.global_position)
+				return
+			agent.hold_s += dt
+			if agent.hold_s >= 2.0:
+				var slot: int = _slot_of(body, agent.slot_id)
+				if slot >= 0:
+					_use(agent, slot, agent.use_index, agent.other)
+				_clear(agent)
+		&"work":
+			var site := agent.target as BuildSite
+			if not is_instance_valid(site) or site.built or site.is_queued_for_deletion():
+				_clear(agent)
+				return
+			var meters := body.meters
+			var hungry_work: bool = policy != Policy.IDLE and meters.energy <= 0.000001 and site.recipe.work_energy_per_s > 0.0 and _has_source(agent, DataEnums.Meter.HUNGER)
+			var thirsty: bool = meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)
+			if hungry_work or thirsty or (agent.hold_s > 0.5 and site.work_room() <= ROOM_EPSILON):
+				_clear(agent)
+				return
+			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+			agent.hold_s += dt
+		&"mend":
+			var raft := agent.target as Raft
+			if not is_instance_valid(raft):
+				_clear(agent)
+				return
+			if agent.hold_s <= 0.0:
+				agent.count_before = roundi(raft.integrity)
+				if raft.job == null and not _craft(agent, raft):
+					_clear(agent)
+					_begin_wait(agent, body.global_position, 2.0)
+					return
+			if raft.job == null:
+				if raft.integrity > float(agent.count_before):
+					_stop["mends"] += 1
+					_note("mend to %.0f" % raft.integrity)
+				_clear(agent)
+				return
+			# Press on the job (deposit and start), keep holding while it is worked.
+			body.intent = MoveIntent.new() if agent.hold_s <= 0.0 else MoveIntent.create(Vector2.ZERO, false, false, true)
+			agent.hold_s += dt
+			if agent.hold_s > 40.0:
+				_clear(agent)
+		&"wait":
+			agent.wait_s -= dt
+			if agent.wait_s <= 0.0:
+				_clear(agent)
+		&"shallows":
+			pass
+		&"cover":
+			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+		&"launch":
+			_launch(agent)
+
+
+func _launch(agent: Agent) -> void:
+	var raft := agent.target as Raft
+	if not is_instance_valid(raft) or raft.is_queued_for_deletion():
+		_clear(agent)
+		return
+	var body := agent.body
+	# Needs come first, also while waiting for the night.
+	agent.wait_s += dt
+	if agent.wait_s >= 3.0:
+		agent.wait_s = 0.0
+		var needy: bool = (body.meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)) or ((body.meters.hunger < eat_at or body.meters.energy < energy_at) and _has_source(agent, DataEnums.Meter.HUNGER))
+		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
+			_clear(agent)
+			return
+	var leader: Agent = null
+	for other: Agent in agents:
+		if _acting(other):
+			leader = other
+			break
+	if leader != agent:
+		return
+	for other: Agent in agents:
+		if _acting(other) and (other.task != &"launch" or not other.arrived):
+			return
+		# A teammate who is down is not left behind while they can still be stood up.
+		if other.body.meters.downed and not other.body.meters.dead:
+			return
+	var seen: bool = LaunchSight.seen_in(session, body.global_position) != null
+	if seen and policy != Policy.IDLE:
+		agent.hold_s = 0.0
+		body.intent = MoveIntent.new()
+		return
+	_launch_tries_s -= dt
+	if _launch_tries_s > 0.0:
+		body.intent = MoveIntent.new()
+		return
+	body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+	agent.hold_s += dt
+	if agent.hold_s > Raft.LAUNCH_HOLD_S + 0.3:
+		# Refused (seen, or too loose): let go and try again in a while.
+		if seen:
+			_stop["seen"] += 1
+		agent.hold_s = 0.0
+		_launch_tries_s = 10.0
+		body.intent = MoveIntent.new()
+		if IslandRoutes.too_loose(raft.integrity):
+			_clear(agent)
+
+
+# Walks one step along the path; true once at the goal.
+func _walk(agent: Agent) -> bool:
+	var body := agent.body
+	while not agent.path.is_empty() and body.global_position.distance_to(agent.path[0]) <= AT_PX:
+		agent.path.pop_front()
+	if agent.path.is_empty():
+		body.intent = MoveIntent.new()
+		return true
+	# A full stride, or the part of one that lands on the waypoint.
+	var to: Vector2 = agent.path[0] - body.global_position
+	var speed: float = (MovementModel.CRAWL_SPEED if body.meters.energy <= MovementModel.EXHAUSTED_EPSILON else MovementModel.WALK_SPEED) * body.meters.speed_factor()
+	var stride_px: float = maxf(speed * dt * TILE, 0.001)
+	body.intent = MoveIntent.create(to / stride_px if to.length() < stride_px else to.normalized(), false, false, false)
+	return false
+
+
+func _path(from: Vector2, to: Vector2, energy: float = 100.0) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	var a: Vector2i = _cell(from)
+	var b: Vector2i = _cell(to)
+	if not _land.is_in_boundsv(a) or not _land.is_in_boundsv(b):
+		return points
+	if _land.is_point_solid(b):
+		b = _walkable_near(b)
+	if _land.is_point_solid(a):
+		a = _walkable_near(a)
+	if b.x < 0 or a.x < 0:
+		return points
+	var cells: Array[Vector2i] = []
+	if not _dry.is_point_solid(a) and not _dry.is_point_solid(b):
+		cells = _dry.get_id_path(a, b)
+	if cells.is_empty() and a != b:
+		if energy < WADE_ENERGY and not _dry.is_point_solid(a):
+			return points
+		cells = _land.get_id_path(a, b)
+	for i: int in range(1, cells.size() - 1):
+		points.append(_center(cells[i]))
+	if cells.is_empty() and a != b:
+		return points
+	points.append(to if _cell(to) == b else _center(b))
+	return points
+
+
+func _walkable_near(cell: Vector2i) -> Vector2i:
+	for radius: int in range(1, 3):
+		for dy: int in range(-radius, radius + 1):
+			for dx: int in range(-radius, radius + 1):
+				var next := cell + Vector2i(dx, dy)
+				if _land.is_in_boundsv(next) and not _land.is_point_solid(next):
+					return next
+	return Vector2i(-1, -1)
+
+
+# The centre of the walkable cell nearest `body` by walking for which `fits` holds, or Vector2.INF.
+func _nearest_cell(body: PlayerBody, fits: Callable) -> Vector2:
+	var start: Vector2i = _cell(body.global_position)
+	if not _land.is_in_boundsv(start):
+		return Vector2.INF
+	var seen: Dictionary[Vector2i, bool] = {start: true}
+	var queue: Array[Vector2i] = [start]
+	var at: int = 0
+	while at < queue.size():
+		var cell: Vector2i = queue[at]
+		at += 1
+		if fits.call(cell):
+			return _center(cell)
+		for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var next: Vector2i = cell + step
+			if seen.has(next) or not _land.is_in_boundsv(next) or _land.is_point_solid(next):
+				continue
+			seen[next] = true
+			queue.append(next)
+	return Vector2.INF
+
+
+# --- reading the game ---------------------------------------------------------------------------
+
+func _acting(agent: Agent) -> bool:
+	var body := agent.body
+	return is_instance_valid(body) and not body.meters.dead and not body.downed and not body.captive and not body.taken and not body.left_island and not session.has_left(agent.peer)
+
+
+func _agent_of(peer: int) -> Agent:
+	for agent: Agent in agents:
+		if agent.peer == peer:
+			return agent
+	return null
+
+
+func _raft() -> Raft:
+	var raft := session.get_node_or_null(^"Raft") as Raft
+	return raft if raft != null and not raft.is_queued_for_deletion() else null
+
+
+func _site() -> BuildSite:
+	var site := session.get_node_or_null(^"RaftSite") as BuildSite
+	return site if site != null and not site.is_queued_for_deletion() and not site.built else null
+
+
+# The warning, and the raid until the wave is called home (raid_length_s, or the night's end).
+func _raid_on() -> bool:
+	var spawner := session.get_node_or_null(^"Creatures") as CreatureSpawner
+	if spawner == null:
+		return false
+	return spawner.raid.state == RaidDirector.Stage.WARNING or (spawner.raid.state == RaidDirector.Stage.RAID and not spawner.raid.get(&"_called_home"))
+
+
+func _free_for(agent: Agent, node: Node2D) -> bool:
+	if not is_instance_valid(node) or node.is_queued_for_deletion() or _bad.has(node.get_instance_id()):
+		return false
+	return int(_claims.get(node.get_instance_id(), agent.peer)) == agent.peer
+
+
+func _nearest_pickup(agent: Agent, fits: Callable) -> WorldItem:
+	var best: WorldItem = null
+	var best_d: float = INF
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item == null or item.count <= 0 or not _free_for(agent, item) or not fits.call(item):
+			continue
+		var d: float = agent.body.global_position.distance_to(item.global_position)
+		if d < best_d:
+			best = item
+			best_d = d
+	return best
+
+
+# Units of `id` in pick-ups an agent is on its way to.
+func _claimed_units(id: StringName) -> int:
+	var units: int = 0
+	for key: int in _claims:
+		var item := instance_from_id(key) as WorldItem
+		if item != null and is_instance_valid(item) and item.item_id == id:
+			units += item.count
+	return units
+
+
+func _has_source(agent: Agent, meter: DataEnums.Meter) -> bool:
+	if _carried_source(agent.body, meter) >= 0 or _blade_holder(agent, meter) != null:
+		return true
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and _free_for(agent, item) and _party_can_use(agent.body.inventory.item_for(item.item_id), meter):
+			return true
+	if _party_can_use(agent.body.inventory.item_for(COCO), meter):
+		for palm: Palm in shell.island.palms:
+			if palm.coconuts > 0:
+				return true
+	if meter == DataEnums.Meter.THIRST:
+		for node: Node in session.get_children():
+			if node is DrinkSpot and not _bad.has(node.get_instance_id()):
+				return true
+	return false
+
+
+# What one use of `item` gives `meter` to whoever uses it on themself (0 when none does).
+func _gain(item: ItemData, meter: DataEnums.Meter) -> float:
+	if item == null:
+		return 0.0
+	var index: int = _use_index(item, meter)
+	return _use_gain(item.uses[index], meter) if index >= 0 else 0.0
+
+
+func _use_index(item: ItemData, meter: DataEnums.Meter) -> int:
+	for index: int in item.uses.size():
+		if _use_gain(item.uses[index], meter) > 0.0:
+			return index
+	return -1
+
+
+func _use_gain(use: ItemUseData, meter: DataEnums.Meter) -> float:
+	var total: float = 0.0
+	var harm: bool = false
+	for effect: EffectData in use.effects:
+		if effect.kind != EffectData.Kind.METER_ADD or effect.target != EffectData.Target.ACTOR:
+			if effect.target != EffectData.Target.ACTOR:
+				return 0.0
+			continue
+		if effect.meter == meter:
+			total += effect.amount
+		elif effect.meter == DataEnums.Meter.HEALTH and effect.amount < 0.0:
+			harm = true
+	return 0.0 if harm else total
+
+
+# The slot of a carried item that restores `meter` and can be used now, or -1.
+func _carried_source(body: PlayerBody, meter: DataEnums.Meter) -> int:
+	var best: int = -1
+	var best_gain: float = 0.0
+	_source_use = -1
+	for index: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, index)
+		if item == null or _useless.has(item.id):
+			continue
+		# The item's first use that gives `meter` and goes through now (a coconut: with the blade,
+		# else cracked without one).
+		for use: int in item.uses.size():
+			var gain: float = _use_gain(item.uses[use], meter)
+			if gain <= 0.0 or ItemUser.check(body, index, use) != ItemUser.Reason.OK:
+				continue
+			if gain > best_gain:
+				best = index
+				best_gain = gain
+				_source_use = use
+			break
+	return best
+
+
+func _carried_units(body: PlayerBody, meter: DataEnums.Meter) -> int:
+	var units: int = 0
+	for index: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, index)
+		if item != null and not _useless.has(item.id) and _gain(item, meter) > 0.0:
+			units += body.inventory.slots[index].count
+	return units
+
+
+func _slot_of(body: PlayerBody, id: StringName) -> int:
+	for index: int in body.inventory.slots.size():
+		if body.inventory.slots[index].item_id == id:
+			return index
+	return -1
+
+
+# The host's own checks, for any body (a body the bot added has no client to rate-limit).
+func _use(agent: Agent, slot: int, use_index: int, target_peer: int) -> bool:
+	return session.use_for(agent.peer, slot, use_index, target_peer)
+
+
+func _craft(agent: Agent, raft: Raft) -> bool:
+	return session.craft_for(agent.peer, MEND, session.get_path_to(raft))
+
+
+func _cell(at: Vector2) -> Vector2i:
+	return Vector2i(floori(at.x / TILE), floori(at.y / TILE))
+
+
+func _center(cell: Vector2i) -> Vector2:
+	return (Vector2(cell) + Vector2(0.5, 0.5)) * TILE
+
+
+# --- at sea -------------------------------------------------------------------------------------
+
+func _at_sea() -> void:
+	if shell.crossings.is_empty():
+		return
+	var crossing := shell.crossings[0] as Crossing
+	_leak_seen.clear()
+	_rolled.clear()
+	for agent: Agent in agents:
+		agent.busy_until_s = 0.0
+		agent.tied_for = -1.0
+		agent.swim_since_s = -1.0
+		agent.body.intent = MoveIntent.new()
+	_note("crossing %.0f s, %d beats" % [crossing.plan.length_s, crossing.plan.events.size()])
+	_stop["raft_out"] = crossing.integrity.value
+	dt = SEA_STEP_S
+	while not _over and is_instance_valid(crossing) and not crossing.finished:
+		if skill > 0.0:
+			_ride(crossing)
+		_step()
+	dt = LAND_STEP_S
+	if is_instance_valid(crossing):
+		_note("crossing ended at %.0f%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else ""])
+
+
+# After a crossing: the island keeper travels on a deferred call.
+func _settle() -> void:
+	var index_before: int = shell.travel.history.current_index() if is_instance_valid(shell) and shell.travel != null else 0
+	for i: int in 12:
+		await _pump(1)
+		if _over:
+			return
+		if shell.travel.history.current_index() != index_before and shell.crossings.is_empty():
+			break
+	if shell.travel.history.current_index() != index_before:
+		if islands_limit > 0 and shell.travel.history.current_index() > islands_limit:
+			_stopped = true
+			_over = true
+			return
+		_enter_island()
+
+
+# Whether the rider answers event `key` (rolled once).
+func _answers(key: String) -> bool:
+	if not _rolled.has(key):
+		_rolled[key] = _dice.randf() < skill
+	return _rolled[key]
+
+
+func _ride(crossing: Crossing) -> void:
+	var now: float = crossing.elapsed_s
+	var tuning: CrossingTuning = crossing.tuning
+	var hit: float = crossing.plan.squall_hit_s()
+	var aboard: Array[Agent] = []
+	for agent: Agent in agents:
+		if not crossing.peers().has(agent.peer) or agent.body.meters.dead:
+			continue
+		var state: Crossing.Rider = crossing.rider_state(agent.peer)
+		if state == Crossing.Rider.IN_WATER:
+			crossing.stop_paddling(agent.peer)
+			agent.body.intent = MoveIntent.new()
+			# Climb back: the climb hold, after a moment to reach the edge.
+			if agent.swim_since_s < 0.0:
+				agent.swim_since_s = now
+			elif now - agent.swim_since_s >= tuning.climb_hold_s + 1.0 and crossing.integrity.intact():
+				crossing.bring_aboard(agent.peer)
+				agent.swim_since_s = -1.0
+				agent.busy_until_s = now + 1.0
+			continue
+		agent.swim_since_s = -1.0
+		if state == Crossing.Rider.DEAD:
+			continue
+		# The squall: tie down just before the hit, untie once it has passed.
+		if hit >= 0.0 and agent.tied_for < 0.0 and now >= hit - TIE_BEFORE_S and now < hit and _answers("tie%d" % agent.peer):
+			crossing.stop_paddling(agent.peer)
+			agent.body.intent = MoveIntent.new()
+			crossing.tie(agent.peer)
+			agent.tied_for = hit
+			continue
+		if agent.tied_for >= 0.0:
+			if now >= agent.tied_for + UNTIE_AFTER_S:
+				crossing.untie(agent.peer)
+				agent.tied_for = -1.0
+			continue
+		aboard.append(agent)
+	if aboard.is_empty():
+		return
+	# Jobs go to whoever is free, the last rider first, so the first keeps the paddle.
+	var free: Array[Agent] = []
+	for agent: Agent in aboard:
+		if now >= agent.busy_until_s:
+			free.append(agent)
+	for leak: Dictionary in crossing.leaks.list.duplicate():
+		var id: int = leak["id"]
+		if not _leak_seen.has(id):
+			_leak_seen[id] = now
+		elif now - _leak_seen[id] >= ANSWER_S and not free.is_empty() and _answers("leak%d" % id):
+			var hand: Agent = free.pop_back()
+			crossing.stop_paddling(hand.peer)
+			hand.body.intent = MoveIntent.new()
+			hand.busy_until_s = now + crossing.plug_hold_s_for(hand.peer)
+			crossing.leaks.plug(id)
+			crossing.bailers[hand.peer] = now + tuning.achique_window_s
+	for index: int in crossing.fins:
+		var beat := crossing.plan.beat_at(index)
+		if not crossing.shooed.has(index) and now >= beat.time_s - tuning.shark_lead_s + ANSWER_S and now < beat.time_s and not free.is_empty() and _answers("fin%d" % index):
+			var hand: Agent = free.pop_back()
+			crossing.stop_paddling(hand.peer)
+			hand.body.intent = MoveIntent.new()
+			hand.busy_until_s = now + tuning.shoo_hold_s
+			crossing.shoo_shark(index)
+	# Flotsam that passes within a rider's reach of the deck is taken (the attentive only: it is
+	# a stop's worth of materials).
+	if policy == Policy.ATTENTIVE:
+		for index: int in crossing.plan.events.size():
+			var beat := crossing.plan.events[index] as CrossingBeat
+			if beat.kind != CrossingBeat.Kind.FLOTSAM or crossing.taken.has(index) or not crossing.beat_on_sea(beat) or free.is_empty():
+				continue
+			var at: Vector2 = crossing.beat_center(beat)
+			var deck: Rect2 = crossing.deck_rect()
+			var nearest := Vector2(clampf(at.x, deck.position.x, deck.end.x), clampf(at.y, deck.position.y, deck.end.y))
+			if nearest.distance_to(at) <= PlayerBody.HOLD_REACH_PX and _answers("float%d" % index):
+				var hand: Agent = free.pop_back()
+				crossing.stop_paddling(hand.peer)
+				hand.body.intent = MoveIntent.new()
+				hand.busy_until_s = now + tuning.grab_hold_s + 0.5
+				crossing.take_flotsam(index, hand.peer)
+	# Whoever is free paddles toward the nearest clear position.
+	var target: float = _clear_position(crossing, now)
+	var position: float = crossing.steer.position
+	var paddlers: int = 0
+	for agent: Agent in aboard:
+		if now < agent.busy_until_s or paddlers >= 2 or absf(target - position) < 0.2:
+			if now >= agent.busy_until_s:
+				crossing.stop_paddling(agent.peer)
+				agent.body.intent = MoveIntent.new()
+			continue
+		var side: int = CrossingSteer.EAST if target > position else CrossingSteer.WEST
+		var deck: Rect2 = crossing.deck_rect()
+		agent.body.global_position = Vector2(deck.end.x - 4.0 if side == CrossingSteer.EAST else deck.position.x + 4.0, deck.get_center().y)
+		agent.body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
+		crossing.steer.start(agent.peer, side)
+		paddlers += 1
+
+
+# test_crossing_balance.gd's rule: the position nearest the raft's that every rock and debris due
+# within the look-ahead misses (only those the rider noticed), the line when nothing is coming.
+func _clear_position(crossing: Crossing, now: float) -> float:
+	var tuning: CrossingTuning = crossing.tuning
+	var coming: Array[CrossingBeat] = []
+	for index: int in crossing.plan.events.size():
+		var beat := crossing.plan.events[index] as CrossingBeat
+		if (beat.kind == CrossingBeat.Kind.ROCK or beat.kind == CrossingBeat.Kind.DEBRIS) and beat.time_s > now and beat.time_s - now <= LOOK_AHEAD_S and _answers("lane%d" % index):
+			coming.append(beat)
+	var position: float = crossing.steer.position
+	if coming.is_empty():
+		return 0.0
+	var best: float = position
+	var best_gap: float = INF
+	var candidate: float = -tuning.max_offset_tiles
+	while candidate <= tuning.max_offset_tiles + 0.001:
+		var clear: bool = true
+		for beat: CrossingBeat in coming:
+			var reach: float = tuning.vessel_width_tiles * 0.5 + crossing.beat_width_tiles(beat) * 0.5 + SAFE_TILES
+			if absf(beat.lane - candidate) < reach:
+				clear = false
+				break
+		if clear and absf(candidate - position) < best_gap:
+			best = candidate
+			best_gap = absf(candidate - position)
+		candidate += 0.25
+	return best

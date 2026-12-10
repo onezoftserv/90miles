@@ -19,6 +19,10 @@ extends HBoxContainer
 ## track shows a dark tint per zone (below 50, 50 to 75, 75 and up) instead of the plain empty colour,
 ## and 1 px notches stand just above and below the box at the warning and critical steps, orange and
 ## alert red.
+## la-travesia (ui-shell "Trend marks on the meters"): a 5×10 cell (`trend_mark`, made here) in the
+## value column's hundreds place, the 8 px left of a value under 100, shows the mark MetersHud works
+## out for the meter's recent rate, so the window keeps its 132 px and stays left of the note label.
+## A value that reads 100 fills the column and shows no mark. Calor's colours are the other way round.
 
 ## At or below this a meter is critical; heat is the other way round.
 const CRITICAL_LOW: float = 25.0
@@ -34,6 +38,9 @@ const EPSILON: float = 0.001
 const SHAKE_STEP_S: float = 1.0 / 30.0
 ## The bar's fill area, inside the box's 1 px outline.
 const FILL_SIZE: Vector2 = Vector2(38.0, 5.0)
+
+## A value of this many digits leaves no room for the trend mark.
+const TREND_MAX_DIGITS: int = 3
 
 ## The label's steps (design D4).
 enum Step { CALM, WARNING, CRITICAL }
@@ -90,6 +97,9 @@ var _edge: ColorRect = ColorRect.new()
 var _zone_rects: Array[ColorRect] = []
 var _notches: Array[ColorRect] = []
 var _glow: Panel = Panel.new()
+## The trend cell in the value column's hundreds place.
+var trend_mark: TrendMark = TrendMark.new()
+var _trend: MeterTrend.Mark = MeterTrend.Mark.NONE
 
 
 ## Whether `value` of `which` is critical: heat at CRITICAL_HEAT or more, any other meter at
@@ -125,6 +135,11 @@ func _ready() -> void:
 	outline.add_theme_stylebox_override(&"panel", _outline_style)
 	_style_bar()
 	_make_cue_nodes()
+	trend_mark.name = &"Trend"
+	trend_mark.rising_is_bad = meter == DataEnums.Meter.HEAT
+	value_label.add_child(trend_mark)
+	trend_mark.position = Vector2.ZERO
+	trend_mark.size = TrendMark.CELL
 	show_value(bar.value)
 
 
@@ -138,12 +153,25 @@ func _process(delta: float) -> void:
 func show_value(new_value: float) -> void:
 	bar.value = new_value
 	value_label.text = "%d" % roundi(new_value)
+	show_trend(_trend)
 	label.add_theme_color_override(&"font_color", step_color(step_of(meter, new_value)))
 	pulsing = is_critical(meter, new_value)
 	if not pulsing:
 		_pulse_s = 0.0
 		_show_alert(0.0)
 	_place_cues()
+
+
+## Shows the meter's recent rate as `mark` beside the value.
+func show_trend(mark: MeterTrend.Mark) -> void:
+	_trend = mark
+	# Three digits fill the value column: no room, and a full meter needs no mark.
+	trend_mark.show_mark(mark if value_label.text.length() < TREND_MAX_DIGITS else MeterTrend.Mark.NONE)
+
+
+## The trend MetersHud last handed over, shown or not.
+func trend() -> MeterTrend.Mark:
+	return _trend
 
 
 ## How full the bar is, 0 to 1.

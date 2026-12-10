@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/ui/teammate_block.gd" id="1_block"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/ramp_health.png" id="2_ramp"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/ramp_thirst.png" id="3_thirst"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_outline"]
 draw_center = false
@@ -18,6 +19,13 @@ anti_aliasing = false
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_fill"]
 texture = ExtResource("2_ramp")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dry"]
+bg_color = Color(0.24705882, 0.24705882, 0.45490196, 1)
+anti_aliasing = false
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_thirst"]
+texture = ExtResource("3_thirst")
 
 [node name="TeammateBlock" type="VBoxContainer"]
 custom_minimum_size = Vector2(128, 20)
@@ -66,21 +74,48 @@ mouse_filter = 2
 
 [node name="Outline" type="Panel" parent="Row/BarCell"]
 layout_mode = 0
-offset_top = 2.0
 offset_right = 22.0
-offset_bottom = 8.0
+offset_bottom = 6.0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_outline")
 
 [node name="Bar" type="ProgressBar" parent="Row/BarCell"]
 layout_mode = 0
 offset_left = 1.0
-offset_top = 3.0
+offset_top = 1.0
 offset_right = 21.0
-offset_bottom = 7.0
+offset_bottom = 5.0
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_empty")
 theme_override_styles/fill = SubResource("StyleBoxTexture_fill")
+step = 0.0
+value = 100.0
+show_percentage = false
+
+[node name="Thirst" type="Control" parent="Row/BarCell"]
+visible = false
+layout_mode = 0
+offset_top = 5.0
+offset_right = 22.0
+offset_bottom = 9.0
+mouse_filter = 2
+
+[node name="Outline" type="Panel" parent="Row/BarCell/Thirst"]
+layout_mode = 0
+offset_right = 22.0
+offset_bottom = 4.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_outline")
+
+[node name="Bar" type="ProgressBar" parent="Row/BarCell/Thirst"]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 21.0
+offset_bottom = 3.0
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_dry")
+theme_override_styles/fill = SubResource("StyleBoxTexture_thirst")
 step = 0.0
 value = 100.0
 show_percentage = false

@@ -23,5 +23,8 @@ const ALERT: Color = Color(0.85098039, 0.34117647, 0.38823529)
 ## The warning orange (#df7126): a meter at its warning step, a tool's last use. 4.93:1 on the dark
 ## window.
 const ORANGE: Color = Color(0.8745098, 0.44313725, 0.14901961)
+## The health green (#6abe30, the Salud ramp's base; 7.5:1 on the dark window): a meter rising, a
+## reached stop's land mark (la-travesia).
+const GREEN: Color = Color(0.41568627, 0.74509804, 0.18823529)
 ## Width of one glyph of the HUD's 8 px pixel font (the theme's default font size).
 const GLYPH_PX: float = 8.0

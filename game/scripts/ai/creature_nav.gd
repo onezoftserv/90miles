@@ -21,6 +21,7 @@ var land: AStarGrid2D = AStarGrid2D.new()
 var size: Vector2i = Vector2i.ZERO
 
 var _terrain: GridTerrain
+var _dry: AStarGrid2D = null
 var _distance: Dictionary[Vector2i, int] = {}
 var _water: Dictionary[int, AStarGrid2D] = {}
 
@@ -67,6 +68,20 @@ func water(margin: int) -> AStarGrid2D:
 			grid.set_point_solid(cell, not open)
 	_water[margin] = grid
 	return grid
+
+
+## The land grid without any water (island-threats: raid crabs never enter the shallows), built on
+## first use.
+func dry() -> AStarGrid2D:
+	if _dry == null:
+		_dry = _new_grid()
+		for y: int in size.y:
+			for x: int in size.x:
+				var cell := Vector2i(x, y)
+				var kind := _terrain.terrain_at(cell)
+				_dry.set_point_solid(cell, TerrainQuery.is_water(kind))
+				_dry.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
+	return _dry
 
 
 ## Every 4-connected group of at least `min_cells` beach cells, as arrays of cells.

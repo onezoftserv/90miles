@@ -8,7 +8,19 @@ weight_limit = 30.0
 slot_count = 12
 fire_burn_s = 360.0
 fire_put_out_hold_s = 2.0
+fire_low_s = 60.0
+fire_feed_item_id = &"driftwood"
+fire_feed_s = 90.0
+fire_feed_hold_s = 1.0
 rain_fill_s = 30.0
 still_cup_every_game_hours = 12.0
 action_burst = 10.0
 actions_per_s = 10.0
+harvest_hold_s = Dictionary[String, float]({
+"traps/lobster": 5.0,
+"traps/rope": 3.0,
+"wreck/driftwood": 3.0,
+"wreck/rope": 4.0,
+"rocks": 3.0,
+"uvero": 1.5
+})

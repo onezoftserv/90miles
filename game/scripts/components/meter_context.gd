@@ -26,6 +26,10 @@ var heat_factor: float = 1.0
 ## (D6; off in the shipped tuning since the island-stop toldo replaced it).
 var at_sea: bool = false
 
+## coop-hands "The downed cost": morale lost per second because teammates lie downed (their count
+## times the party tuning's rate; PlayerBody works it out). 0 solo, and for a player who is down.
+var downed_morale_drain_per_s: float = 0.0
+
 
 ## Day phase, on land, not in shade.
 func in_direct_sun() -> bool:

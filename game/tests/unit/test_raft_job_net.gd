@@ -102,8 +102,9 @@ func test_two_players_pool_a_mend() -> void:
 	assert_true(await wait_until(func() -> bool: return _raft(client).job.inputs_complete(), TIMEOUT_S), "and the client's copy shows it")
 	# The host started the client's player working on its deposit; its 10 s, stepped at once.
 	host.body(me).crafter.advance(10.0)
-	assert_true(_integrity_is(host, 70.0), "70 on the host")
-	assert_true(await wait_until(_integrity_is.bind(client, 70.0), TIMEOUT_S), "70 on the client")
+	# Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, it was +20 (70).
+	assert_true(_integrity_is(host, 85.0), "85 on the host")
+	assert_true(await wait_until(_integrity_is.bind(client, 85.0), TIMEOUT_S), "85 on the client")
 	assert_true(await wait_until(func() -> bool: return not _has_job(client), TIMEOUT_S), "the job is gone everywhere")
 	assert_eq(host.body(me).inventory.count_id(&"rope"), 0)
 	assert_eq(builder.inventory.count_id(&"driftwood"), 0)

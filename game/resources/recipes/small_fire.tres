@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Dos palos y yesca, ahí mismo donde 'tás parao. Dura poco, pero espanta a los cangrejos; échale leña cuando se esté apagando."
+description_en = "Two sticks and tinder, right where you stand. It doesn't last, but it keeps the crabs off; feed it wood when it burns low."
+inputs = Dictionary[StringName, int]({
+&"driftwood": 2
+})
+input_tags = Dictionary[int, int]({
+13: 1
+})
+fast_tool = 19
+station = 0
+time_s = 12.0
+placement_terrain = Array[int]([3, 4, 6, 7, 8])
+ground_craft = true
+ground_energy = 10.0
+burn_s = 150.0
+output_kind = 1
+id = &"small_fire"
+name_es = "Fogatica"
+name_en = "Small fire"

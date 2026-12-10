@@ -9,7 +9,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const FIRE_SCENE: PackedScene = preload("res://scenes/structures/fire.tscn")
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
-## The sandbar's first palm holds 2 of its 10 coconuts (they go round its 6 palms in reading order).
+## The sandbar's first palm holds 2 of its 7 coconuts (they go round its 6 palms in reading order).
 const PALM: int = 0
 ## Inside the cell south of the bench, within its reach.
 const AT_BENCH: Vector2 = Vector2(0.0, 10.0)
@@ -131,13 +131,18 @@ func test_a_solo_players_palm_catcher_and_fire_change_on_their_own_and_nothing_i
 
 # --- what a client's palm sync applies --------------------------------------------------------------
 
-func test_a_palm_count_is_held_between_0_and_the_layouts() -> void:
+# Re-pinned 2026-12-08 (la-travesia "Per head"): a palm holds more for a bigger party (×2.8 for four
+# players), so a client holds a count to the most a full party's palm can hold (2 × 2.8, rounded:
+# 6), not to the layout's 2.
+func test_a_palm_count_is_held_between_0_and_a_full_partys() -> void:
 	var run := _solo()
 	var island := run["island"] as SandbarIsland
 	var sync := (run["session"] as CoopSession).get_node(NodePath(SandbarIsland.PALM_SYNC_NAME)) as PalmSync
 	var palm := island.palms[PALM]
 	sync.apply_count(PALM, 9)
-	assert_eq(palm.coconuts, 2, "more than its layout's 2 shows 2")
+	assert_eq(palm.coconuts, 6, "more than a full party's 6 shows 6")
+	sync.apply_count(PALM, 5)
+	assert_eq(palm.coconuts, 5, "a count within it is kept")
 	sync.apply_count(PALM, -1)
 	assert_eq(palm.coconuts, 0, "below 0 shows 0")
 	sync.apply_count(island.palms.size(), 0)

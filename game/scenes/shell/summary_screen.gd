@@ -9,6 +9,10 @@ extends Control
 ## menu-clarity: the heading follows this peer's own fate ("Llegaste" or "Fin del viaje"), empty
 ## totals hide, the list's inset fits its rows, and for 0.8 s after it shows no press of any device
 ## reaches its buttons, so a button still held from the run cannot skip it (design D3-D5).
+## la-travesia: under the players' rows the list shows this peer's libreta ("La libreta": a header
+## and a line per island reached, unfinished after a death). After a landing this peer lived
+## through, the landing card (LibretaEnding) plays first over the hidden panel; when it ends the
+## panel shows under the heading "Llegaste: noventa millas" and the 0.8 s gate starts then.
 
 signal home_requested
 signal restart_requested
@@ -19,6 +23,11 @@ const WAITING_NOTE: String = "Esperando al anfitrión…"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
+## The heading of a win: this peer's player landed at the end of the journey.
+const LANDED_HEADING: String = "Llegaste: noventa millas"
+const LIBRETA_HEADING: String = "La libreta"
+const LIBRETA_BOX: StringName = &"LibretaBox"
+const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
 ## The list's inset grows with its rows up to this height, then scrolls.
@@ -30,6 +39,8 @@ var summary: RunSummary
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 ## When the summary showed, on `clock`.
 var shown_at_s: float = 0.0
+## The landing card while it plays, else null.
+var ending: LibretaEnding
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = %Heading
@@ -74,7 +85,7 @@ func _ready() -> void:
 
 ## Whether the buttons take presses yet (ACCEPT_DELAY_S after the summary showed).
 func accepts_presses() -> bool:
-	return clock.call() - shown_at_s >= ACCEPT_DELAY_S
+	return ending == null and clock.call() - shown_at_s >= ACCEPT_DELAY_S
 
 
 func _process(_delta: float) -> void:
@@ -116,7 +127,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	summary = shown
 	shown_at_s = clock.call()
 	_hold_buttons(true)
-	heading.text = heading_for(shown, local_peer)
+	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
 	islands.text = "Islas: %d" % shown.islands_reached
 	days.text = "Días: %d" % shown.days
 	run_length.text = format_length(shown.length_s)
@@ -133,10 +144,75 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 		var row := SummaryRow.new()
 		_rows.add_child(row)
 		row.show_entry(entry)
+	_show_libreta(shown)
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
 	(restart_button if restart_button.visible else home_button).grab_focus()
 	_fit_inset()
+	if shown.ending:
+		_play_ending(shown)
+
+
+## The libreta's lines on show under the rows, top to bottom ("" lines never show).
+func libreta_lines() -> Array[String]:
+	var found: Array[String] = []
+	var box := _rows.get_node_or_null(NodePath(LIBRETA_BOX))
+	if box != null:
+		for child: Node in box.get_children():
+			if child.has_meta(&"libreta_text"):
+				found.append((child as Label).text)
+	return found
+
+
+# Under the players: "La libreta", then each page's header and line. Nothing for an empty libreta.
+func _show_libreta(shown: RunSummary) -> void:
+	var pages: Array[Dictionary] = shown.libreta + shown.landing
+	if pages.is_empty():
+		return
+	var box := VBoxContainer.new()
+	box.name = LIBRETA_BOX
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override(&"separation", 1)
+	_rows.add_child(box)
+	box.add_child(_libreta_label(LIBRETA_HEADING, &"PanelHeading"))
+	for page: Dictionary in pages:
+		var header: String = page.get("header", "")
+		if not header.is_empty():
+			var head := _libreta_label(header)
+			head.modulate.a = 0.7
+			box.add_child(head)
+		var line := _libreta_label(page.get("text", ""))
+		line.set_meta(&"libreta_text", true)
+		box.add_child(line)
+
+
+func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Label:
+	var label := Label.new()
+	label.theme_type_variation = variation
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.text = text
+	return label
+
+
+# The landing card over the hidden panel; when it ends, the panel shows and the gate starts.
+func _play_ending(shown: RunSummary) -> void:
+	panel.visible = false
+	ending = ENDING_SCENE.instantiate() as LibretaEnding
+	add_child(ending)
+	ending.finished.connect(_on_ending_finished)
+	ending.play(shown.libreta + shown.landing)
+
+
+func _on_ending_finished() -> void:
+	if ending == null:
+		return
+	ending.queue_free()
+	ending = null
+	panel.visible = true
+	shown_at_s = clock.call()
+	_hold_buttons(true)
+	(restart_button if restart_button.visible else home_button).grab_focus()
 
 
 ## "Llegaste" when `local_peer`'s entry is alive and left by a route, else "Fin del viaje" (also
@@ -177,7 +253,8 @@ func show_host_left() -> void:
 func rows() -> Array[String]:
 	var found: Array[String] = []
 	for child: Node in _rows.get_children():
-		found.append((child as SummaryRow).fate.text)
+		if child is SummaryRow:
+			found.append((child as SummaryRow).fate.text)
 	return found
 
 
@@ -185,7 +262,8 @@ func rows() -> Array[String]:
 func one_liners() -> Array[String]:
 	var found: Array[String] = []
 	for child: Node in _rows.get_children():
-		found.append((child as SummaryRow).line.text)
+		if child is SummaryRow:
+			found.append((child as SummaryRow).line.text)
 	return found
 
 
@@ -193,7 +271,8 @@ func one_liners() -> Array[String]:
 func tips() -> Array[String]:
 	var found: Array[String] = []
 	for child: Node in _rows.get_children():
-		found.append((child as SummaryRow).tip.text)
+		if child is SummaryRow:
+			found.append((child as SummaryRow).tip.text)
 	return found
 
 

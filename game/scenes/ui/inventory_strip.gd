@@ -26,6 +26,8 @@ extends Control
 ## A use request went to the host: the slot, the item's use and the teammate's peer (0: the
 ## player themself).
 signal use_sent(slot: int, use_index: int, target_peer: int)
+## coop-hands "Hand-over": a give request went to the host: the slot and the teammate's peer.
+signal give_sent(slot: int, target_peer: int)
 
 ## The HUD's fixed budget (ui-shell "HUD layout").
 const VIEW_SIZE: Vector2 = Vector2(640.0, 360.0)
@@ -45,6 +47,10 @@ const WEIGHT_DROP: float = 9.0
 const SEPARATOR: String = " · "
 const ELLIPSIS: String = "…"
 const USE_ACTION: StringName = &"use_item"
+## coop-hands "Hand-over": the give button, held `PartyTuning.handover_hold_s`, hands one unit of the
+## selected item to the nearest standing teammate within 1 tile (`HandOver`). With no such teammate
+## (solo always) it does nothing and the line names no give key.
+const GIVE_ACTION: StringName = &"give_item"
 const SLOT_ACTION_FORMAT: String = "slot_%d"
 const NEXT_ACTION: StringName = &"slot_next"
 const PREV_ACTION: StringName = &"slot_prev"
@@ -90,6 +96,14 @@ var _use_latched: bool = false
 var _use_plan: UsePlan = null
 var _use_slot: int = -1
 var _use_item_id: StringName = &""
+var _party: PartyTuning = PartyTuning.standard()
+var _give_key: String = ""
+var _give_timer: PressTimer = PressTimer.new()
+var _give_latched: bool = false
+# The hand-over being held: its slot, that slot's item and the teammate; -1 and null for none.
+var _give_slot: int = -1
+var _give_item_id: StringName = &""
+var _give_to: PlayerBody = null
 ## How many times the dimming was worked out (a test reads it: never every frame).
 var dimming_passes: int = 0
 # What the dimming last read: a change in it works the dimming out again.
@@ -213,8 +227,11 @@ func set_watching(value: bool) -> void:
 func bind(player: PlayerBody, run_session: CoopSession = null) -> void:
 	_unbind()
 	_cancel_use()
+	_cancel_give()
 	body = player
 	session = run_session
+	if is_instance_valid(session) and not session.give_refused.is_connected(_on_give_refused):
+		session.give_refused.connect(_on_give_refused)
 	if _has_body():
 		_inventory = player.inventory
 		_inventory.changed.connect(_on_inventory_changed)
@@ -235,6 +252,8 @@ func select(index: int) -> void:
 		return
 	if index != _use_slot:
 		_cancel_use()
+	if index != _give_slot:
+		_cancel_give()
 	selected = index
 	_show_selection()
 	_show_line()
@@ -265,6 +284,7 @@ func refresh() -> void:
 		_rebuild(body.inventory.slots.size())
 	visible = not body.left_island and not screen_shown and not watching
 	_use_key = InputLabels.label_for(USE_ACTION, device, text, _locale())
+	_give_key = InputLabels.label_for(GIVE_ACTION, device, text, _locale()) if InputMap.has_action(GIVE_ACTION) else ""
 	_show_slots()
 	_show_selection()
 	_show_weight()
@@ -276,11 +296,14 @@ func _process(delta: float) -> void:
 	if not _has_body() or body.left_island or screen_shown or watching:
 		visible = false
 		_cancel_use()
+		_cancel_give()
 		# A press made now is taken: it does nothing once the strip shows again.
 		_use_latched = Input.is_action_pressed(USE_ACTION)
+		_give_latched = _give_pressed()
 		return
 	visible = true
 	_update_use(delta)
+	_update_give(delta)
 	# A downed teammate may have come into reach, which changes the use the line names.
 	_show_line()
 	_show_dimming(false)
@@ -417,6 +440,102 @@ func _cancel_use() -> void:
 	_use_item_id = &""
 
 
+func _give_pressed() -> bool:
+	return InputMap.has_action(GIVE_ACTION) and Input.is_action_pressed(GIVE_ACTION)
+
+
+## The teammate the give button would hand the selected item to now, or null (solo always).
+func give_receiver() -> PlayerBody:
+	if not _has_body() or session == null or not is_instance_valid(session):
+		return null
+	return HandOver.receiver(body, session)
+
+
+# One frame of the give button (coop-hands "Hand-over"): a fresh press with a teammate in reach is
+# checked as the host will and refused with its line, or timed; at the end the request goes to the
+# host. Letting go, changing the selection or the slot's item, the teammate leaving reach, or a
+# use under way cancels. One press makes at most one hand-over.
+func _update_give(delta: float) -> void:
+	if not _give_pressed():
+		_give_latched = false
+		_cancel_give()
+		return
+	var fresh: bool = not _give_latched
+	_give_latched = true
+	if not accepts_use() or _use_plan != null:
+		_cancel_give()
+		return
+	if fresh:
+		_begin_give()
+	elif _give_slot >= 0 and not _same_give():
+		_cancel_give()
+	if _give_slot < 0:
+		return
+	if _give_timer.advance(delta):
+		_send_give()
+	else:
+		slot_view(_give_slot).set_ring(_give_timer.progress())
+
+
+func _begin_give() -> void:
+	var to := give_receiver()
+	if to == null or ItemUser.item_at(body, selected) == null:
+		return
+	var reason: HandOver.Reason = HandOver.check(body, selected, to, at_sea())
+	if reason != HandOver.Reason.OK:
+		notice.show_line(HandOver.refusal_line(reason, session.player_name(session.peer_of(to)), text, _locale()))
+		return
+	_give_slot = selected
+	_give_item_id = body.inventory.slots[selected].item_id
+	_give_to = to
+	_give_timer.start(_party.handover_hold_s)
+
+
+func _same_give() -> bool:
+	if selected != _give_slot or body.inventory.slots[selected].item_id != _give_item_id or not is_instance_valid(_give_to):
+		return false
+	return HandOver.check(body, selected, _give_to, at_sea()) == HandOver.Reason.OK
+
+
+func _send_give() -> void:
+	var slot: int = _give_slot
+	var peer: int = session.peer_of(_give_to) if is_instance_valid(session) and is_instance_valid(_give_to) else 0
+	_cancel_give()
+	if peer == 0:
+		return
+	session.give_item(slot, peer)
+	give_sent.emit(slot, peer)
+
+
+func _cancel_give() -> void:
+	var view := slot_view(_give_slot)
+	if view != null:
+		view.set_ring(0.0)
+	_give_timer.reset()
+	_give_slot = -1
+	_give_item_id = &""
+	_give_to = null
+
+
+# The host refused a hand-over this peer's check let through (the state moved under it).
+func _on_give_refused(reason: int, to_peer: int) -> void:
+	if not _has_body() or session == null or not is_instance_valid(session) or notice == null:
+		return
+	notice.show_line(HandOver.refusal_line(reason as HandOver.Reason, session.player_name(to_peer), text, _locale()))
+
+
+## The item line with the give key added when a teammate is in reach and it fits `max_chars`:
+## "<line> · [<key>] Dar: <teammate>", else without the name, else `line` alone.
+static func with_give(line: String, key: String, verb: String, teammate: String, max_chars: int = LINE_MAX_CHARS) -> String:
+	if line.is_empty() or key.is_empty() or verb.is_empty():
+		return line
+	var short: String = "%s%s[%s] %s" % [line, SEPARATOR, key, verb]
+	var full: String = "%s: %s" % [short, teammate]
+	if not teammate.is_empty() and full.length() <= max_chars:
+		return full
+	return short if short.length() <= max_chars else line
+
+
 func _locale() -> String:
 	return CoopSession.locale_of(session)
 
@@ -513,7 +632,17 @@ func _show_line() -> void:
 				teammate = session.player_name(plan.target_peer)
 			# damage-feedback (inventory-hud "Effect line"): what that use does, on the notice row.
 			effects = EffectLine.text(item.uses[plan.use_index], body, plan.target, text, locale)
+			# coop-hands "Who needs it more": a drink or a meal on yourself that a teammate nearby
+			# needs more says so in the effect line's place; nothing is refused.
+			if plan.target == null and session != null and is_instance_valid(session):
+				var needier := HandOver.needier(body, item.uses[plan.use_index], session, _party)
+				if needier != null:
+					effects = text.line(&"needs_more", locale) % session.player_name(session.peer_of(needier))
 		line = item_line_text(item.get_display_name(locale), _use_key, verb, teammate)
+		# coop-hands "Hand-over": the give key, while a teammate stands in reach (never solo).
+		var to := give_receiver() if not at_sea() else null
+		if to != null:
+			line = with_give(line, _give_key, text.line(&"give", locale), session.player_name(session.peer_of(to)))
 	if item_line.text != line:
 		item_line.text = line
 	item_line.visible = not line.is_empty()

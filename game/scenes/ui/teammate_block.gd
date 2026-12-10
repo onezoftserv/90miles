@@ -6,6 +6,9 @@ extends VBoxContainer
 ## colour, a 22x6 health bar on the Salud ramp and the state word ("Caído" and "Muerto" in the alert
 ## red, "Desconectado" in grey). Brogue's sidebar gives every ally the player's health row and a state
 ## line (`printMonsterInfo`); SPD's `HealthBar.level` rounds a sliver of health up to a whole pixel.
+## la-travesia (ui-shell "Teammates show thirst"): the bar cell stacks two bars, health over a
+## thinner thirst bar on the Sed ramp (22x6 over 22x4, sharing a 1 px line), from the thirst every
+## peer already receives; a dead teammate shows none.
 ## It only shows what RunHud hands it; it never reads the session.
 
 ## The clothing ramps: row 0 the key ramp, row n + 1 look slot n; column 1 the base shade.
@@ -21,11 +24,16 @@ static var _ramps: Image = null
 var teammate_name: String = ""
 var health: float = 0.0
 var state: String = ""
+## The teammate's thirst as shown (0-100), and whether its bar shows.
+var thirst: float = 0.0
+var thirst_shown: bool = false
 
 @onready var name_label: Label = $Name
 @onready var chip: ColorRect = $Row/ChipCell/Ring/Chip
 @onready var bar: ProgressBar = $Row/BarCell/Bar
 @onready var state_label: Label = $Row/State
+@onready var thirst_box: Control = $Row/BarCell/Thirst
+@onready var thirst_bar: ProgressBar = $Row/BarCell/Thirst/Bar
 
 
 ## The base shade of look slot `slot`'s clothing ramp.
@@ -62,6 +70,17 @@ func show_teammate(shown_name: String, shown_health: float, shown_state: String,
 	else:
 		state_label.remove_theme_color_override(&"font_color")
 		state_label.theme_type_variation = &"AlertLabel"
+
+
+## Shows the teammate's thirst (0-100) under the health bar, or hides it (`shown` false: dead).
+func show_thirst(shown_thirst: float, shown: bool) -> void:
+	thirst = shown_thirst
+	thirst_shown = shown
+	thirst_box.visible = shown
+	var value: float = shown_thirst
+	if shown_thirst > 0.0:
+		value = maxf(shown_thirst, 100.0 / thirst_bar.size.x if thirst_bar.size.x > 0.0 else 5.0)
+	thirst_bar.value = value
 
 
 ## "<name> <health> <state>", the row text the tests read.

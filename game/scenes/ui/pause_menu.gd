@@ -1,10 +1,12 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The run menu (ui-shell "Run menu" and "Abandoning a run", coop-networking "Pause"; run-menu
-## design D1-D5): "Seguir", "Ajustes", "Controles" and "Abandonar viaje" in every mode. Solo
+## design D1-D5; libreta-page): "Seguir", "Libreta", "Ajustes", "Controles" and "Abandonar viaje" in
+## every mode. Solo
 ## freezes the whole simulation ("Pausa"); in co-op and for a host alone nothing pauses ("Menú",
 ## "La partida sigue.") and only this peer's player is held still, crouch kept. Ajustes, Controles
-## and the abandon question open inside it in the dark run look. Esc and the gamepad back button
+## and the abandon question open inside it in the dark run look; "Libreta" opens this peer's libreta
+## and the route on paper (LibretaPage), read-only. Esc and the gamepad back button
 ## close one layer: an open view, else the menu. The back button never opens it (it is also crouch).
 
 ## "Abandonar" was confirmed: the shell ends this player's run and goes to the title.
@@ -35,6 +37,9 @@ const ABANDON_LINES: Dictionary[Role, String] = {
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://scenes/shell/controls_card.tscn")
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
+## Loaded when the page opens, not preloaded: the page's script names the session, whose scripts
+## lead back to the run HUD that preloads this menu.
+const LIBRETA_SCENE: String = "res://scenes/shell/libreta_page.tscn"
 
 var session: CoopSession
 ## The install's settings, handed over by the shell; Ajustes saves into it.
@@ -48,6 +53,7 @@ var _held_body: PlayerBody = null
 @onready var title: Label = %Title
 @onready var line: Label = %Line
 @onready var resume_button: Button = %Resume
+@onready var libreta_button: Button = %Libreta
 @onready var settings_button: Button = %Settings
 @onready var controls_button: Button = %Controls
 @onready var abandon_button: Button = %Abandon
@@ -58,6 +64,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
 	resume_button.pressed.connect(resume)
+	libreta_button.pressed.connect(open_libreta)
 	settings_button.pressed.connect(open_settings)
 	controls_button.pressed.connect(open_controls)
 	abandon_button.pressed.connect(ask_abandon)
@@ -115,6 +122,15 @@ func role() -> Role:
 	if session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer:
 		return Role.SOLO
 	return Role.HOST if session.multiplayer.is_server() else Role.CLIENT
+
+
+## The libreta so far and the route, on paper (libreta-page): it reads this peer's libreta and,
+## through the run HUD this menu is on, where the party is. Nothing is sent and nothing changes.
+func open_libreta() -> void:
+	var page := (load(LIBRETA_SCENE) as PackedScene).instantiate() as LibretaPage
+	_open_view(page, libreta_button)
+	page.bind(session, get_parent())
+	page.back_requested.connect(close_view)
 
 
 func open_settings() -> void:

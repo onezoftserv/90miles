@@ -37,6 +37,12 @@ var synced: bool = false
 var spawned: bool = false
 ## Name the finished structure takes (empty keeps the scene's own), so its path matches on every peer.
 var structure_name: StringName = &""
+## la-travesia "Per head": the level's raft site asks more of some inputs for each living, connected
+## player past the first (DifficultyScaling.crewed). The host sets the party and tells the clients.
+var party_scaled: bool = false
+## The party the recipe is scaled for (1: the recipe as written).
+var party: int = 1
+var _base_recipe: RecipeData = null
 var _progress: float = 0.0
 var _pushed_progress: float = 0.0
 
@@ -74,6 +80,44 @@ func deposit(player: PlayerBody) -> int:
 	if moved > 0:
 		_push_state()
 	return moved
+
+
+## Host: the site is built by a party of `players`: its recipe becomes the base recipe scaled for
+## them, and every client hears it. Deposits already in stay; a smaller party simply asks less.
+func set_party(players: int) -> void:
+	if not party_scaled or built or not is_inside_tree() or not multiplayer.is_server():
+		return
+	if _apply_party(players):
+		# After this frame: a site placed as an island loads may be replaced by a beached raft at
+		# once, and a client must never hear of a site it no longer has.
+		_send_party.call_deferred()
+
+
+func _send_party() -> void:
+	if built or not is_inside_tree() or not multiplayer.is_server():
+		return
+	if synced and not multiplayer.get_peers().is_empty():
+		receive_party.rpc(party)
+	_push_state()
+
+
+## Clients: the host's party for this site. Anything not from the host is dropped.
+@rpc("authority", "call_remote", "reliable")
+func receive_party(players: int) -> void:
+	if multiplayer.get_remote_sender_id() == 1 and party_scaled and not built:
+		_apply_party(players)
+
+
+# True when the party changed.
+func _apply_party(players: int) -> bool:
+	var count: int = clampi(players, 1, NetPeers.MAX_PLAYERS)
+	if count == party:
+		return false
+	if _base_recipe == null:
+		_base_recipe = recipe
+	party = count
+	recipe = DifficultyScaling.for_players(count).crewed(_base_recipe)
+	return true
 
 
 ## The inputs still to be deposited, by item id, in the recipe's order.
@@ -249,6 +293,8 @@ func ask_for_state() -> void:
 ## Host: sends this synced site's state to `peer` alone (the session checked the ask).
 func send_state_to(peer: int) -> void:
 	if synced and multiplayer.is_server():
+		if party_scaled and party > 1 and not built:
+			receive_party.rpc_id(peer, party)
 		receive_state.rpc_id(peer, deposited, tags_deposited, _progress, built)
 
 

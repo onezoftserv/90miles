@@ -9,6 +9,11 @@ extends CanvasLayer
 ## so the interact prompt keeps clear of them. The track is a bar box like the meters': a 1 px
 ## outline round the deep-sea steps, the travelled part lighter, the vessel marker in the sun yellow;
 ## the integrity reads cream, orange at half and alert red at a quarter, the meter labels' steps.
+## la-travesia (ui-shell "Raft chip", "Journey row"): it joins RunHud's crossing HUD group, where the
+## run HUD asks it for the viewer's crossing (`shown_to_viewer`), its progress and its vessel
+## (`vessel_readout`). While a raft chip shows that vessel, the strip leaves its own integrity words
+## out and its track takes the whole strip, so the integrity is said once; without a run HUD (or for
+## swimmers, "A nado") the strip reads as before.
 ## It only reads its parent crossing, every frame, so every peer draws what it has; only that
 ## crossing's riders see it.
 
@@ -46,10 +51,14 @@ var _line: Label
 var _track_left_px: float = 60.0
 var _known_leaks: int = 0
 var _leak_line_until_s: float = -1.0
+# coop-hands "Vigía": whether a lookout stood watch last frame, and until when its line shows.
+var _had_lookout: bool = false
+var _lookout_line_until_s: float = -1.0
 
 
 func _ready() -> void:
 	layer = LAYER
+	add_to_group(RunHud.CROSSING_HUD_GROUP)
 	_panel = PanelContainer.new()
 	_panel.name = "Strip"
 	_panel.theme_type_variation = &"HudPanel"
@@ -108,6 +117,40 @@ func progress() -> float:
 	return clampf(crossing.elapsed_s / crossing.plan.length_s, 0.0, 1.0)
 
 
+## Whether this crossing's HUD shows on this peer: the crossing runs and the viewer rides it.
+func shown_to_viewer() -> bool:
+	var crossing := get_parent() as Crossing
+	return crossing != null and crossing.plan != null and not crossing.finished and crossing.peers().has(_viewer())
+
+
+## What the raft chip shows for the viewer's vessel: the strip's words, the integrity, its maximum
+## and, on a raft, its fittings. Null with no vessel (swimmers, a sunk one).
+func vessel_readout(locale: String = "es") -> RaftReadout:
+	var crossing := get_parent() as Crossing
+	if crossing == null or crossing.route == null:
+		return null
+	var vessel := crossing.vessel_of(_viewer())
+	if vessel == null or not vessel.intact():
+		return null
+	var raft: bool = crossing.route.vessel == DataEnums.Vessel.RAFT
+	var fitted: Array[StringName] = []
+	if raft and not crossing.is_board_route():
+		fitted.assign(crossing.fittings)
+	return RaftReadout.of_vessel(integrity_text(locale), vessel.value, vessel.maximum, fitted, raft)
+
+
+## True while a raft chip shows this crossing's vessel: the strip then leaves its words out.
+func chip_covers() -> bool:
+	if not is_inside_tree():
+		return false
+	# By name: the chip's script names the beached Raft, whose scene loads back into the crossing's.
+	for node: Node in get_tree().get_nodes_in_group(RaftReadout.CHIP_GROUP):
+		var chip := node as Control
+		if chip != null and chip.get(&"sea_source") == self and chip.is_visible_in_tree():
+			return true
+	return false
+
+
 ## The strip's words for the viewer: the vessel's name and its integrity out of its maximum, or
 ## "A nado" with none.
 func integrity_text(locale: String = "es") -> String:
@@ -147,18 +190,27 @@ func current_line(locale: String = "es") -> String:
 	var now: float = crossing.elapsed_s
 	if now < _leak_line_until_s:
 		return HudText.pick(text.leak, locale)
-	for item: RefCounted in crossing.plan.events:
-		var beat := item as CrossingBeat
+	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, a
+	# fin's line shows from when it was seen, and a rock or debris still beyond the north edge is
+	# called.
+	var lead: float = crossing.early_lead_s()
+	for index: int in crossing.plan.events.size():
+		var beat := crossing.plan.events[index] as CrossingBeat
 		match beat.kind:
 			CrossingBeat.Kind.SQUALL:
-				if _showing(now, beat.time_s - text.squall_near_s):
+				if _showing(now, beat.time_s - text.squall_near_s - lead):
 					return HudText.pick(text.squall_near, locale)
-				if _showing(now, beat.time_s - text.squall_far_s):
+				if _showing(now, beat.time_s - text.squall_far_s - lead):
 					return HudText.pick(text.squall_far, locale)
 			CrossingBeat.Kind.SHARK_PASS:
-				var warn_at: float = maxf(beat.time_s - crossing.tuning.shark_lead_s, 0.0)
+				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
+				var warn_at: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
 				if _showing(now, warn_at) and not crossing.is_shooed(beat):
 					return HudText.pick(text.fin_east if beat.side() == CrossingBeat.Side.EAST else text.fin_west, locale)
+	for beat: CrossingBeat in crossing.early_beats():
+		return HudText.pick(text.early_rock if beat.kind == CrossingBeat.Kind.ROCK else text.early_debris, locale)
+	if now < _lookout_line_until_s:
+		return HudText.pick(text.lookout_on, locale)
 	return ""
 
 
@@ -168,9 +220,10 @@ func _showing(now: float, from_s: float) -> bool:
 
 func _refresh() -> void:
 	var crossing := get_parent() as Crossing
-	var shown: bool = crossing != null and crossing.plan != null and not crossing.finished and crossing.peers().has(_viewer())
+	var shown: bool = shown_to_viewer()
+	var covered: bool = shown and chip_covers()
 	_panel.visible = shown
-	_label.visible = shown
+	_label.visible = shown and not covered
 	_track.visible = shown
 	if not shown:
 		_line_panel.visible = false
@@ -180,9 +233,17 @@ func _refresh() -> void:
 	if open > _known_leaks:
 		_leak_line_until_s = crossing.elapsed_s + text.line_s
 	_known_leaks = open
+	var has_lookout: bool = crossing.lookout != 0
+	if has_lookout and not _had_lookout:
+		_lookout_line_until_s = crossing.elapsed_s + text.line_s
+	elif not has_lookout:
+		_lookout_line_until_s = -1.0
+	_had_lookout = has_lookout
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
 	_track_left_px = minf(LABEL_INSET_PX + HudStyle.GLYPH_PX * _label.text.length() + TRACK_GAP_PX, STRIP_RECT.size.x - TRACK_RIGHT_PX - TRACK_MIN_PX)
+	if covered:
+		_track_left_px = TRACK_RIGHT_PX
 	_label.size.x = _track_left_px - LABEL_INSET_PX
 	_label.add_theme_color_override(&"font_color", integrity_color())
 	_line.text = current_line(locale)

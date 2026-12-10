@@ -16,6 +16,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	ShortJourney.restore()
 	WeatherManager.stop()
 	NetManager.leave()
 	if FileAccess.file_exists(settings_path):
@@ -94,7 +95,8 @@ func test_solo_arrives_on_the_coast_cay() -> void:
 	assert_eq(body.terrain, shell.island.terrain, "the body walks the cay's ground")
 	var raft := shell.session.get_node_or_null("Raft") as Raft
 	assert_not_null(raft, "the raft is beached")
-	assert_eq(raft.integrity, 70.0)
+	# Re-pinned 2026-12-08 (la-travesia "Las amarras"): the arrival takes 30 off the raft's 70.
+	assert_eq(raft.integrity, 40.0)
 	assert_eq(raft.position, IslandLayout.cell_center(shell.island.built.raft_site))
 	assert_null(shell.session.get_node_or_null("RaftSite"), "no empty site beside it")
 
@@ -129,6 +131,9 @@ func test_a_broken_raft_is_lost() -> void:
 
 
 func test_the_beached_raft_launches_again() -> void:
+	# Re-pinned 2026-12-08 (la-travesia): the shipped journey has six islands, so the coast cay is no
+	# longer the last one. This test is about a journey's last island, so it runs on a two-island one.
+	ShortJourney.use()
 	var launched := _launch()
 	var shell := launched[0] as GameShell
 	var first := launched[1] as Crossing
@@ -145,7 +150,8 @@ func test_the_beached_raft_launches_again() -> void:
 	raft.interactable.interacted.emit(body)
 	assert_eq(shell.crossings.size(), 1, "a second crossing starts")
 	var second := shell.crossings[0] as Crossing
-	assert_eq(second.integrity.value, 70.0, "at the integrity it landed with")
+	# Re-pinned 2026-12-08 (la-travesia "Las amarras"): it landed at 70 less the arrival's 30.
+	assert_eq(second.integrity.value, 40.0, "at the integrity it was beached with")
 	second.plan = CrossingPlan.create(60.0, [] as Array[RefCounted])
 	CrossingRig.run(second, 60.0)
 	await wait_frames(2)

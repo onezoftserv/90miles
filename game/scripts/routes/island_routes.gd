@@ -11,6 +11,9 @@ signal route_started(route_id: StringName, peer_ids: Array[int])
 signal route_discovered(route_id: StringName)
 ## Host: `peer`'s launch of `route_id` was seen by a patrol and did not start (island-pressure).
 signal launch_seen(route_id: StringName, peer: int)
+## Host: `peer`'s launch of `route_id` was refused because the raft's lashings would not hold
+## (la-travesia "Las amarras").
+signal launch_refused(route_id: StringName, peer: int)
 ## A joiner: the host's departures and crossings under way arrived (crossing-late-join);
 ## `restored` are the crossings this peer built or refreshed from them.
 signal progress_received(restored: Array[Crossing])
@@ -86,6 +89,10 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null or not RouteLauncher.can_start(route, sender):
 		return false
+	# la-travesia "Las amarras": a raft under the refusal line does not launch, and spends nothing.
+	if raft_refused(route):
+		launch_refused.emit(route_id, peer)
+		return false
 	# island-pressure: a launch the patrol sees does not start, spends nothing and is a spot.
 	if route.seen_at_launch:
 		var seen_by: Creature = LaunchSight.seen_in(_session, sender.global_position)
@@ -108,6 +115,25 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
 	return true
+
+
+## Whether `route` starts from a built raft too loose to launch (la-travesia "Las amarras"): a raft
+## route from a build site whose structure stands under the tuning's refusal line. Never a route
+## with no built vessel (a swim, a board). Every peer reads the same raft state.
+func raft_refused(route: RouteData) -> bool:
+	if route == null or route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.vessel != DataEnums.Vessel.RAFT:
+		return false
+	return too_loose(_structure_integrity(route))
+
+
+## Whether a raft at `integrity` is refused at launch.
+static func too_loose(integrity: float) -> bool:
+	return integrity < CrossingTuning.standard().launch_refuse_below
+
+
+## Whether a raft at `integrity` launches with a warning.
+static func loose(integrity: float) -> bool:
+	return integrity < CrossingTuning.standard().launch_warn_below
 
 
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.

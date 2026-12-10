@@ -41,7 +41,14 @@ func test_the_three_creatures_load_with_their_numbers() -> void:
 func test_perch_ride_is_appended_after_trade_or_rob_and_both_new_machines_load() -> void:
 	# creature-perch-ride: appended, so no saved behavior number moves.
 	assert_eq(CreatureData.Behavior.PERCH_RIDE, CreatureData.Behavior.TRADE_OR_ROB + 1)
-	assert_eq(CreatureData.Behavior.size(), CreatureData.Behavior.PERCH_RIDE + 1, "the last one")
+	# island-threats re-pin: NIGHT_RAID and NEST are appended after it, so PERCH_RIDE is no longer the
+	# last one; what the test protects (no saved behavior number moves) is pinned by number instead.
+	assert_eq(CreatureData.Behavior.PERCH_RIDE, 14)
+	assert_eq(CreatureData.Behavior.NIGHT_RAID, CreatureData.Behavior.PERCH_RIDE + 1)
+	assert_eq(CreatureData.Behavior.NEST, CreatureData.Behavior.NIGHT_RAID + 1)
+	assert_eq(CreatureData.Behavior.size(), CreatureData.Behavior.NEST + 1, "the last one")
+	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.NIGHT_RAID) is NightRaid)
+	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.NEST) is Nest)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.PERCH_RIDE) is PerchRide)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.AMBIENT) is Ambient)
 

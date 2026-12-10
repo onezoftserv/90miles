@@ -37,6 +37,13 @@ func usable_by(_by: Node) -> bool:
 	return true
 
 
+## Seconds `by` must hold: `hold_time_s`, unless a kind's time follows who holds it (coop-hands
+## "Achicador": the crossing's plug point is quicker for a rider who has just plugged a leak). The
+## host's hold and the HUD's ring both ask here.
+func hold_time_for(_by: Node) -> float:
+	return hold_time_s
+
+
 ## Called when a player completes the interaction.
 func use(by: Node) -> void:
 	if enabled:

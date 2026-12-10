@@ -39,6 +39,8 @@ enum Behavior {
 	AMBIENT,
 	TRADE_OR_ROB,
 	PERCH_RIDE,
+	NIGHT_RAID,
+	NEST,
 }
 
 ## How it treats players.
@@ -225,6 +227,10 @@ enum BossKind {
 @export var grab: GrabData = null
 ## Trigger-to-response rules: decoys, drive-offs, immunity (sandals), reveals, Rodríguez's pass.
 @export var counters: Array[CreatureCounterData] = []
+## Seconds the interact button is held on it (its INTERACT counter); 0 means a press (a shoo).
+@export var interact_hold_s: float = 0.0
+## The HUD prompt verb of its interaction (hud_text.tres prompt_verbs); empty keeps the scene's (shoo).
+@export var interact_prompt_id: StringName = &""
 ## Guardacostas parameters. Set only on PATROL-tagged creatures.
 @export var patrol: PatrolData = null
 ## RouteData id the encounter can start (smugglers -> smugglers_boat).

@@ -26,7 +26,8 @@ func test_the_shipped_mend_validates() -> void:
 	assert_eq(mend.output_kind, RecipeData.OutputKind.VESSEL_REPAIR)
 	assert_eq(mend.inputs, {&"driftwood": 1, &"rope": 1} as Dictionary[StringName, int])
 	assert_eq(mend.time_s, 10.0)
-	assert_eq(mend.integrity_delta, 20.0)
+	# Re-pinned 2026-12-10 (tuning-pass-1): +35, it was +20.
+	assert_eq(mend.integrity_delta, 35.0)
 	assert_eq(mend.skill, DataEnums.Skill.BUILDING)
 	assert_eq(mend.skill_speed_multiplier, 2.0)
 	assert_eq(mend.name_es, "Remiendo")

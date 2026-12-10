@@ -257,11 +257,15 @@ func test_going_down_mid_hold_cancels() -> void:
 
 # --- refusals ---------------------------------------------------------------------------------------
 
+# Re-pinned 2026-12-10 (tuning-pass-1): the player here is hungry and not thirsty. A thirsty player
+# with no knife is no longer refused: they crack the coconut (the next test). Eating one still needs
+# the blade, so the refusal and its reason stand for a player the crack would do nothing for.
 func test_without_a_knife_the_coconut_is_refused_with_a_reason() -> void:
 	var session := _session()
 	var hud := _hud(session)
 	var me := session.body(1)
-	_thirsty(me)
+	me.meters.hunger = 50.0
+	me.meters.energy = 50.0
 	me.inventory.add(&"coco", 1)
 	_f(true)
 	_hold(hud, 0.1)
@@ -269,11 +273,28 @@ func test_without_a_knife_the_coconut_is_refused_with_a_reason() -> void:
 	_hold(hud, 3.0)
 	assert_eq(_sent(hud), 0, "nothing is sent")
 	assert_eq(me.inventory.count_id(&"coco"), 1, "the coconut stays")
-	assert_eq(me.meters.thirst, 50.0)
+	assert_eq(me.meters.hunger, 50.0)
 	hud.notice._process(1.8)
 	assert_eq(hud.notice.shown_text(), "Te falta con qué abrir el coco.", "shown for 2 s")
 	hud.notice._process(0.2)
 	assert_eq(hud.notice.shown_text(), "", "gone after 2 s")
+
+
+func test_solo_without_a_knife_a_thirsty_player_cracks_the_coconut_in_6_s() -> void:
+	var session := _session()
+	var hud := _hud(session)
+	var me := session.body(1)
+	_thirsty(me)
+	me.inventory.add(&"coco", 1)
+	_f(true)
+	_hold(hud, 5.5)
+	assert_eq(hud.notice.shown_text(), "", "no refusal")
+	assert_eq(_sent(hud), 0, "5.5 s of 6")
+	_hold(hud, 0.7)
+	assert_eq(_sent(hud), 1, "sent after the crack's 6 s")
+	assert_eq(me.inventory.count_id(&"coco"), 0)
+	assert_almost_eq(me.meters.thirst, 60.0, 0.5, "+10, not the knife's +15")
+	assert_almost_eq(me.meters.hunger, 50.0, 0.5, "and no food")
 
 
 func test_an_empty_slot_says_so() -> void:

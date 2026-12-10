@@ -2,11 +2,13 @@ extends GutTest
 ## island-stop, escape-routes "Mending a built raft", "Raft jobs are shared" (one job, nobody
 ## working), "A launch ends an unfinished job" and "The raft's state on every peer" (solo offline),
 ## with exactly 1 player, offline, on the real coast cay with a raft beached at 48: the work point
-## stands on the land side; a mend takes 1 driftwood and 1 rope and 10 s of work for +20, repeats,
+## stands on the land side; a mend takes 1 driftwood and 1 rope and 10 s of work for +35, repeats,
 ## stops at the maximum and is refused on a whole raft; one job at a time; nobody working keeps the
 ## progress; a launch hands the deposits back; a fitting (a fixture here: the real ones come with
 ## the fittings PR) raises the maximum once; a background with the recipe's skill works it twice as
 ## fast; and nothing is sent to anyone.
+## Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, not +20 (13 mends in a lone winning run was
+## busywork; the cost and the time are the same): 48 → 83 → 100.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -95,7 +97,7 @@ func test_the_work_point_stands_on_land_beside_the_raft() -> void:
 func test_solo_mends_on_the_coast_cay() -> void:
 	_carry(1, 1)
 	assert_true(_mend(10.0), "one player opens, feeds and works the mend")
-	assert_eq(raft.integrity, 68.0, "48 + 20")
+	assert_eq(raft.integrity, 83.0, "48 + 35")
 	assert_eq(raft.max_integrity, 100.0)
 	assert_eq(body.inventory.count_id(&"driftwood"), 0)
 	assert_eq(body.inventory.count_id(&"rope"), 0)
@@ -104,7 +106,7 @@ func test_solo_mends_on_the_coast_cay() -> void:
 	body.global_position = raft.global_position
 	assert_true(session.start_route_for(CoopSession.HOST_ID, &"raft"), "the mended raft launches")
 	var routes := session.get_node("Routes") as IslandRoutes
-	assert_eq(routes.departure_integrity[&"raft"], 68.0, "at 68")
+	assert_eq(routes.departure_integrity[&"raft"], 83.0, "at 83")
 
 
 func test_the_mend_is_not_done_before_its_10_s() -> void:
@@ -112,14 +114,14 @@ func test_the_mend_is_not_done_before_its_10_s() -> void:
 	assert_true(_mend(9.0))
 	assert_eq(raft.integrity, 48.0, "9 s of 10")
 	body.crafter.advance(1.0)
-	assert_eq(raft.integrity, 68.0, "done at 10 s")
+	assert_eq(raft.integrity, 83.0, "done at 10 s")
 
 
 func test_two_mends_in_a_row() -> void:
 	_carry(2, 2)
 	assert_true(_mend(10.0))
 	assert_true(_mend(10.0), "the mend repeats")
-	assert_eq(raft.integrity, 88.0)
+	assert_eq(raft.integrity, 100.0, "48 + 35 + 35, held at the maximum")
 
 
 func test_a_mend_stops_at_the_maximum() -> void:
@@ -248,4 +250,4 @@ func test_nothing_is_sent_offline() -> void:
 	_carry(1, 1)
 	assert_true(_mend(10.0))
 	assert_eq(multiplayer.get_peers(), PackedInt32Array(), "no second peer")
-	assert_eq(raft.integrity, 68.0)
+	assert_eq(raft.integrity, 83.0)

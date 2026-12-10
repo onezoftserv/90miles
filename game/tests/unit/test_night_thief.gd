@@ -1,5 +1,7 @@
 extends GutTest
 ## creatures-ai "Land crab night theft", with exactly 1 player in every test.
+## tuning-pass-1 (2026-12-10): a land crab pinches at most ThreatTuning.thief_bites (3) times and
+## then keeps away from players, and it never pinches a player a squad holds.
 
 var rig: CreatureRig
 
@@ -69,3 +71,31 @@ func test_a_crab_without_the_hosts_world_does_nothing() -> void:
 	rig.run(70.0)
 	assert_eq(stash.count, 3)
 	assert_eq(crab.position, start)
+
+
+func test_solo_a_player_who_never_moves_is_pinched_three_times_and_left_alone() -> void:
+	var body := rig.player(Vector2i(4, 15))
+	var crab := rig.creature(&"land_crab", Vector2i(4, 14))
+	rig.run(120.0)
+	assert_eq(rig.world.threat.thief_bites, 3)
+	assert_eq(body.meters.health, 85.0, "3 pinches of 5, then no more (it was 5 a second until dead, about 20 s)")
+	assert_true(crab.brain.history.has(&"FLEE"), "it ran off after the last pinch")
+	assert_ne(crab.state_name(), &"PINCH")
+
+
+func test_solo_a_beach_of_six_crabs_cannot_kill_a_full_health_player_who_stands_still() -> void:
+	var body := rig.player(Vector2i(3, 15))
+	for cell: Vector2i in [Vector2i(2, 14), Vector2i(3, 14), Vector2i(4, 14), Vector2i(2, 16), Vector2i(3, 16), Vector2i(4, 16)]:
+		rig.creature(&"land_crab", cell)
+	rig.run(300.0)
+	assert_false(body.meters.dead)
+	assert_gte(body.meters.health, 10.0, "6 crabs × 3 pinches × 5 health is 90 at most")
+
+
+func test_solo_a_captive_is_never_pinched() -> void:
+	var body := rig.player(Vector2i(4, 15))
+	body.set_captive(true)
+	var crab := rig.creature(&"land_crab", Vector2i(4, 14))
+	rig.run(30.0)
+	assert_eq(body.meters.health, 100.0, "a player the squad holds cannot walk away: the crab leaves them alone")
+	assert_false(crab.brain.history.has(&"PINCH"))

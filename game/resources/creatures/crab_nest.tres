@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/crab_nest_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_kick"]
+script = ExtResource("3_counter")
+trigger = 6
+response = 4
+radius_tiles = 1.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"crab_nest"
+name_es = "Cangrejera"
+name_en = "Crab nest"
+description_es = "Un montón de arena llena de huecos, metío en el monte. De ahí salen los cangrejos de noche, y cada noche que te quedas en el cayo salen más."
+description_en = "A mound of sand full of holes, tucked in the scrub. The crabs come out of it at night, and every night you stay on the cay there are more."
+hint_es = "Desbarátala de día: cansa, pero la deja en na' y te llevas un cangrejo."
+hint_en = "Kick it in by day: it is tiring, but it sets the nest back to nothing and you take a crab."
+category = 1
+sprite_frames = ExtResource("9_frames")
+domains = Array[int]([0])
+behavior = 16
+disposition = 2
+interact_hold_s = 3.0
+interact_prompt_id = &"kick_nest"
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_kick")])
+spawn_rules = Array[ExtResource("2_rule")]([])
+loot = Dictionary[StringName, int]({
+&"crab_raw": 1
+})

@@ -22,9 +22,12 @@ static func create(length: float, list: Array[RefCounted] = []) -> CrossingPlan:
 ## Rolls the plan for `route` in `band` under `sky` for `riders` riders. A squall warned or running
 ## on entering follows the riders; otherwise a crossing long enough to hold the warning rolls its
 ## own. The shark pass comes by the band's chance; the other beats are paced (design.md D8).
-static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, rng: RandomNumberGenerator, tuning: CrossingTuning, riders: int = 1) -> CrossingPlan:
+## la-travesia "The ramp": `stage` (Journey.stage of the island left) makes it longer and shifts the
+## beat weights and the shark chance; `final` (the crossing that lands the party) runs the longest.
+## Stage 0 rolls exactly as before, with the same draws.
+static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, rng: RandomNumberGenerator, tuning: CrossingTuning, riders: int = 1, stage: int = 0, final: bool = false) -> CrossingPlan:
 	var plan := CrossingPlan.new()
-	plan.length_s = rng.randf_range(route.duration_s.x, route.duration_s.y)
+	plan.length_s = tuning.length_at(rng.randf_range(route.duration_s.x, route.duration_s.y), stage, final, route.duration_s.y)
 	var weather := sky.weather
 	if weather.pending != null and weather.pending.id == &"squall":
 		plan._add(weather.pending_in_s, CrossingBeat.Kind.SQUALL)
@@ -32,9 +35,9 @@ static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, 
 		plan._add(tuning.running_squall_grace_s, CrossingBeat.Kind.SQUALL)
 	elif weather.pending == null:
 		plan._roll_own_squall(route, sky, rng, tuning)
-	var shark_chance: float = tuning.shark_chance.get(band, 0.0) * route.shark_multiplier * route.threat_multiplier
+	var shark_chance: float = tuning.shark_chance_at(band, stage) * route.shark_multiplier * route.threat_multiplier
 	var has_shark: bool = rng.randf() < shark_chance
-	plan._pace(route, band, rng, tuning, maxi(riders, 1), has_shark)
+	plan._pace(route, band, rng, tuning, maxi(riders, 1), has_shark, stage)
 	plan._sort()
 	return plan
 
@@ -123,7 +126,7 @@ func _roll_own_squall(route: RouteData, sky: WorldSky, rng: RandomNumberGenerato
 # The paced beats (design.md D8): times spread evenly from the first beat to the reef line with a
 # little jitter, the squall's blow cleared and a hazard put before its hit, gaps repaired to the
 # limits, then a kind and a lane for each.
-func _pace(route: RouteData, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, tuning: CrossingTuning, riders: int, has_shark: bool) -> void:
+func _pace(route: RouteData, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, tuning: CrossingTuning, riders: int, has_shark: bool, stage: int = 0) -> void:
 	var factor: float = pow(tuning.rider_gap_factor, riders - 1)
 	var max_gap: float = tuning.max_gap_s * factor
 	var target: float = tuning.target_gap_s * factor
@@ -178,7 +181,7 @@ func _pace(route: RouteData, band: DataEnums.DistanceBand, rng: RandomNumberGene
 		if index == shark_index:
 			_add(at, CrossingBeat.Kind.SHARK_PASS, 0, rng.randi_range(0, 1))
 			continue
-		var kind: CrossingBeat.Kind = _rolled_kind(route, band, rng, tuning, at == pre_squall)
+		var kind: CrossingBeat.Kind = _rolled_kind(route, band, rng, tuning, at == pre_squall, stage)
 		if kind == CrossingBeat.Kind.FLOTSAM:
 			var sign_value: int = 1 if rng.randf() < 0.5 else -1
 			_add(at, kind, sign_value * rng.randi_range(tuning.flotsam_lanes.x, tuning.flotsam_lanes.y), _rolled_piece(rng, tuning))
@@ -235,10 +238,10 @@ static func _repaired(times: Array[float], tuning: CrossingTuning, max_gap: floa
 	return rolled
 
 
-static func _rolled_kind(route: RouteData, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, tuning: CrossingTuning, hazard_only: bool) -> CrossingBeat.Kind:
-	var rock: float = tuning.beat_weight(CrossingBeat.Kind.ROCK, band) * route.threat_multiplier
-	var debris: float = tuning.beat_weight(CrossingBeat.Kind.DEBRIS, band) * route.threat_multiplier
-	var flotsam: float = 0.0 if hazard_only else tuning.beat_weight(CrossingBeat.Kind.FLOTSAM, band)
+static func _rolled_kind(route: RouteData, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, tuning: CrossingTuning, hazard_only: bool, stage: int = 0) -> CrossingBeat.Kind:
+	var rock: float = tuning.beat_weight(CrossingBeat.Kind.ROCK, band, stage) * route.threat_multiplier
+	var debris: float = tuning.beat_weight(CrossingBeat.Kind.DEBRIS, band, stage) * route.threat_multiplier
+	var flotsam: float = 0.0 if hazard_only else tuning.beat_weight(CrossingBeat.Kind.FLOTSAM, band, stage)
 	var total: float = rock + debris + flotsam
 	if total <= 0.0:
 		return CrossingBeat.Kind.ROCK if hazard_only else CrossingBeat.Kind.FLOTSAM

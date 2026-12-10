@@ -95,11 +95,23 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** The beaches crawl at night. In Cuba the blue crabs cross the roads in March and the cars crush thousands; here they get even.
 
-**Behavior.** Spawn at night on any beach, 4–8. Fast, 3 health, 5 damage pinch (bleeding 10%). Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light.
+**Behavior.** Spawn at night on any beach, 4–8. Fast, 3 health, 5 damage pinch (bleeding 10%), at most 3 pinches a crab a night (`tuning-pass-1`: then it runs off and leaves players alone, so a beach's six crabs cannot kill a healthy player who stands still), and never a player the patrol's squad holds. Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light.
 
 **Counters.** Seal caches (jug with lid, buried). Keep a fire. Hunt them: they are food (cook them, raw crab is 30% poison).
 
 **Reference.** SPD sewer crabs; the theft is from Brogue monkeys.
+
+---
+
+### La cangrejera — the night raid (*cangrejos coloraos*)
+
+**Lore.** Every spring the red crabs come down from the monte to the sea by the million and nothing stops them, not the road, not the cars. A cay has its own small version, every night, and you are camped on the road.
+
+**Behavior** (`island-threats`; numbers in `game/resources/threat_tuning.tres`). From island 2 on, one nest (*cangrejera*) per island, dug in the scrub away from the landing. Each night, 20–60 s after dark, a wave comes out and stands at the nest for the warning ("¡Ahí vienen los cangrejos!", 24 s, 3 s less per ramp stage, never under 12), then marches: per player 2 on island 2, then 4, 5, 6, 7 by stage, three quarters for players standing together. A raid crab walks 3 tiles/s, bites for 3 after a 1 s windup, takes one food you carry or one from the ground and carries it home, and leaves after 2 bites. The wave goes home after 90 s or at dawn. The nest grows: +2 crabs per night you stay, up to 3 nights.
+
+**Counters.** Stand in the shallows or on the beached raft: they never enter water or climb the raft. A lit fire keeps them out of its light (and shows you to the patrols); since `fire-anywhere` a *fogatica* (2 driftwood, 1 dry grass, held on the ground) is that fire on the reefs too, for 150 s, fed 1 driftwood at a time, and they come once it dies. Carry no food: they cross the island for what you carry, not for what you ate. Walk away: they are slower than you. By day, kick the nest in (3 s, 15 energy): it pays a raw crab or more and sets the growth back to nothing.
+
+**Reference.** DST hound waves (announced, per player, growing) and spider dens (a home that grows); the carry-home theft is the Brogue monkey again.
 
 ---
 

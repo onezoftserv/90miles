@@ -3,7 +3,10 @@ extends Node
 ## Runs one RecipeData for its player (crafting-inventory "Recipes", "Workbench", "Shared builds"):
 ## a station craft takes the recipe's time at a workbench in reach and consumes inputs and tool
 ## wear only when it completes; a build-site recipe places a BuildSite the player then works.
-## Host only: the host steps it from the player's physics frame. Clients never run it.
+## A ground recipe (crafting-inventory "Ground craft") needs no bench: the player's ground craft
+## point, made here, is held where they stand and `make_on_ground` makes the structure.
+## Host only: the host steps it from the player's physics frame. Clients never run it (they only
+## read `ground_recipe` for the prompt).
 
 signal crafted(recipe: RecipeData)
 
@@ -14,15 +17,26 @@ var _recipe: RecipeData = null
 var _station: Node2D = null
 var _site: BuildSite = null
 var _elapsed_s: float = 0.0
+# The known ground recipes, by id order; null until first asked, and after `register`.
+var _ground: Variant = null
+
+## The player's ground craft point.
+var ground_point: GroundCraft = null
 
 
 func _ready() -> void:
 	body = get_parent() as PlayerBody
+	if body != null:
+		ground_point = GroundCraft.new()
+		ground_point.crafter = self
+		ground_point.interacted.connect(_on_ground_held)
+		add_child(ground_point)
 
 
 ## Makes `recipe` known without a file (tests).
 func register(recipe: RecipeData) -> void:
 	_recipes[recipe.id] = recipe
+	_ground = null
 
 
 ## Every recipe this player can name: the content's recipe files and those registered here, one per
@@ -113,6 +127,92 @@ func place_site(recipe: RecipeData, at: Vector2, parent: Node) -> BuildSite:
 	site.position = at
 	parent.add_child(site)
 	return site
+
+
+## The ground recipe this player can make now at `spot` (the body's parent's coordinates): the first
+## by id of the known ground recipes whose inputs and tools they carry, when the cell under `spot` is
+## ground it allows with nothing built or being built beside it. Null when there is none, and for a
+## player who is down, captive, dead or gone from the island.
+func ground_recipe(spot: Vector2) -> RecipeData:
+	if body == null or body.downed or body.captive or body.left_island or body.meters.dead:
+		return null
+	if _ground == null:
+		var found: Array[RecipeData] = []
+		for recipe: RecipeData in known_recipes():
+			if SitePlacer.grounds(recipe):
+				found.append(recipe)
+		found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return String(a.id) < String(b.id))
+		_ground = found
+	var ground: Array[RecipeData] = _ground
+	var taken: Array[Vector2] = []
+	var counted: bool = false
+	for recipe: RecipeData in ground:
+		if not can_craft(recipe):
+			continue
+		if not counted:
+			taken = _taken_spots()
+			counted = true
+		if SitePlacer.ground_fits(SitePlacer.cell_at(spot), recipe, body.terrain, taken):
+			return recipe
+	return null
+
+
+## Host: makes the ground recipe for `spot` there, on its cell's centre: the inputs go, the fast tool
+## spends a use or, without one, the player pays the recipe's energy, and the session spawns the
+## structure on every peer (outside a session it joins the body's parent). Null, changing nothing,
+## when no ground recipe can be made there now.
+func make_on_ground(spot: Vector2) -> Node2D:
+	if not is_inside_tree() or not multiplayer.is_server():
+		return null
+	var recipe := ground_recipe(spot)
+	if recipe == null:
+		return null
+	var inventory := body.inventory
+	var fast: bool = _fast_item(recipe) != null
+	for id: StringName in recipe.inputs:
+		inventory.remove_id(id, recipe.inputs[id])
+	for tag: DataEnums.ItemTag in recipe.input_tags:
+		inventory.take_tag(tag, recipe.input_tags[tag])
+	for capability: DataEnums.Capability in recipe.tools:
+		for i: int in recipe.tool_wear:
+			inventory.spend_use(inventory.capability_slot(capability))
+	if fast:
+		inventory.spend_use(inventory.capability_slot(recipe.fast_tool))
+	else:
+		body.meters.spend_energy(recipe.ground_energy)
+	var at: Vector2 = IslandLayout.cell_center(SitePlacer.cell_at(spot))
+	var session := CoopSession.of(body)
+	var made: Node2D = null
+	var frame := body.get_parent() as Node2D
+	if session != null:
+		made = session.spawn_structure(recipe, session.to_local(frame.to_global(at)) if frame != null else at)
+	else:
+		made = SitePlacer.make_structure(recipe, String(recipe.id), at, body.climate, false)
+		if made != null:
+			body.get_parent().add_child(made, true)
+			if made.has_method(&"on_built"):
+				made.call(&"on_built", recipe)
+	crafted.emit(recipe)
+	return made
+
+
+func _on_ground_held(by: Node) -> void:
+	if by == body:
+		make_on_ground(ground_point.spot)
+
+
+# Where the sites and finished structures of this body's world stand, in its parent's coordinates
+# (tests run a host and clients in one tree: only this peer's own count).
+func _taken_spots() -> Array[Vector2]:
+	var spots: Array[Vector2] = []
+	var frame := body.get_parent() as Node2D
+	for group: StringName in [BuildSite.GROUP, PlayerBody.STRUCTURE_GROUP]:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var thing := node as Node2D
+			if thing == null or thing.is_queued_for_deletion() or thing.multiplayer != body.multiplayer:
+				continue
+			spots.append(frame.to_local(thing.global_position) if frame != null else thing.global_position)
+	return spots
 
 
 ## Starts working `site`; the work advances while this player stays in reach (and, on a staged site,

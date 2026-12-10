@@ -19,6 +19,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Journey.use(null)
 	net.teardown()
 
 
@@ -108,9 +109,12 @@ func test_four_connected_and_a_dropped_waiting_rider_land_at_once() -> void:
 func test_a_refused_landing_does_not_spin_the_host() -> void:
 	var host := net.add_host(_setup)
 	var travel := _travel(host)
-	var layout := travel.island.layout.duplicate() as IslandLayoutData
-	layout.next_island = &"no_such_island"
-	travel.island.layout = layout
+	# Re-pinned 2026-12-08 (la-travesia "Travel follows the journey"): the sandbar's next island is
+	# the journey's now, not its layout's, so the island that cannot load is named in a test journey.
+	var journey := Journey.data().duplicate() as JourneyData
+	journey.islands = [&"sandbar", &"no_such_island"] as Array[StringName]
+	journey.island_miles = PackedInt32Array([0, 6])
+	Journey.use(journey)
 	_end_crossing(host, 1)
 	await wait_frames(5)
 	assert_eq(travel.island.layout.id, SANDBAR, "the refused landing changed nothing")

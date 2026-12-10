@@ -46,6 +46,9 @@ enum Anchor {
 @export_group("Roll")
 ## Min/max group size, or tiles for a hazard cluster.
 @export var count: Vector2i = Vector2i(1, 1)
+## One more spawns from this Journey.stage on (la-travesia "The ramp": the reef's sharks from stage
+## 3); negative means never.
+@export var extra_from_stage: int = -1
 ## Members spawn within this radius in tiles; 0 means scattered.
 @export var group_radius_tiles: float = 0.0
 ## Chance (0..1) the rule fires per island or crossing.

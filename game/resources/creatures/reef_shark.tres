@@ -17,6 +17,7 @@ context = 0
 chain_families = Array[int]([3])
 terrain = Array[int]([0])
 count = Vector2i(3, 3)
+extra_from_stage = 3
 min_shore_distance_tiles = 2
 
 [resource]

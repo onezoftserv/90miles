@@ -4,8 +4,10 @@ extends GutTest
 ## (run seed + n) modulo the cause's line count. Solo and co-op read the same lines.
 
 const PATH: String = "res://resources/dialogue/death_one_liners.tres"
+# Re-pinned 2026-12-08 (la-travesia "Hunger costs"): hunger is a cause now, with 2 lines, so the
+# file holds 22 lines, not 20.
 const EXPECTED_COUNTS: Dictionary = {
-	&"thirst": 4, &"drowning": 4, &"reef_shark": 4, &"land_crab": 2, &"removed": 3, &"other": 3,
+	&"thirst": 4, &"hunger": 2, &"drowning": 4, &"reef_shark": 4, &"land_crab": 2, &"removed": 3, &"other": 3,
 }
 const MAX_CHARACTERS: int = 120
 ## Words a soft variant must not contain; a line that has one needs a soft text.
@@ -41,12 +43,12 @@ func test_the_file_is_a_death_lines_dialogue_named_after_itself() -> void:
 	assert_eq(data.kind, DialogueData.Kind.DEATH_LINES)
 
 
-func test_twenty_lines_split_by_cause() -> void:
+func test_twenty_two_lines_split_by_cause() -> void:
 	var counts: Dictionary = {}
 	for state: DialogueStateData in _data().states:
 		counts[state.state] = state.lines.size()
 	assert_eq(counts, EXPECTED_COUNTS)
-	assert_eq(_all_lines().size(), 20)
+	assert_eq(_all_lines().size(), 22)
 
 
 func test_every_line_is_spanish_and_english_within_120_characters() -> void:

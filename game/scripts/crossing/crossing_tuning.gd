@@ -82,6 +82,18 @@ const PLANK_ID: StringName = &"plank"
 @export var grab_priority: int
 @export var plug_priority: int
 
+@export_group("Stations")
+## coop-hands "Vigía": a rider aboard, untied and not paddling, who has stood within
+## `vigia_reach_tiles` of their deck's bow spot for `vigia_stand_s` is the lookout; while there is
+## one, every fin, rock and debris is warned `vigia_lead_s` earlier and so are the squall's lines.
+@export var vigia_stand_s: float
+@export var vigia_lead_s: float
+@export var vigia_reach_tiles: float
+## coop-hands "Achicador": a rider who plugged a leak plugs the next one within `achique_window_s`
+## in `achique_hold_factor` of the plug hold.
+@export var achique_window_s: float
+@export var achique_hold_factor: float
+
 @export_group("Squall")
 ## The squall's blow: the seconds after its hit when paddling slows and no beat is rolled.
 @export var squall_blow_s: float
@@ -117,6 +129,26 @@ const PLANK_ID: StringName = &"plank"
 @export var hazard_lane_max: int
 @export var flotsam_lanes: Vector2i
 
+@export_group("Ramp")
+## la-travesia "The ramp": what one Journey.stage adds to a crossing. Seconds on its length (never
+## past `max_length_s`; the final crossing starts from the route's longest roll), and steps on the beat weights and the
+## shark chance of band COAST (the weights never below 0, the chance never past 1).
+@export var stage_length_s: float
+@export var max_length_s: float
+@export var stage_rock_weight: float
+@export var stage_debris_weight: float
+@export var stage_flotsam_weight: float
+@export var stage_shark_chance: float
+
+@export_group("Lashings")
+## la-travesia "Las amarras": integrity a beached raft loses on every arrival, plus the step for each
+## Journey.stage of the island left; a raft's launch warns under `launch_warn_below` and is refused
+## under `launch_refuse_below` (absolute integrity, whatever its fittings).
+@export var lashing_wear: float
+@export var lashing_wear_per_stage: float
+@export var launch_warn_below: float
+@export var launch_refuse_below: float
+
 @export_group("Flotsam")
 ## What drifts by, and how often: item ids (PLANK_ID for a plank) with their weights.
 @export var flotsam_items: Array[StringName]
@@ -127,16 +159,42 @@ static func standard() -> CrossingTuning:
 	return load(STANDARD_PATH) as CrossingTuning
 
 
-## The weight of `kind` (ROCK, DEBRIS or FLOTSAM) on `band`.
-func beat_weight(kind: CrossingBeat.Kind, band: DataEnums.DistanceBand) -> float:
+## The weight of `kind` (ROCK, DEBRIS or FLOTSAM) on `band` at ramp `stage`, never below 0.
+func beat_weight(kind: CrossingBeat.Kind, band: DataEnums.DistanceBand, stage: int = 0) -> float:
+	var steps: int = maxi(stage, 0)
 	match kind:
 		CrossingBeat.Kind.ROCK:
-			return rock_weight.get(band, 0.0)
+			return maxf(rock_weight.get(band, 0.0) + stage_rock_weight * steps, 0.0)
 		CrossingBeat.Kind.DEBRIS:
-			return debris_weight.get(band, 0.0)
+			return maxf(debris_weight.get(band, 0.0) + stage_debris_weight * steps, 0.0)
 		CrossingBeat.Kind.FLOTSAM:
-			return flotsam_weight.get(band, 0.0)
+			return maxf(flotsam_weight.get(band, 0.0) + stage_flotsam_weight * steps, 0.0)
 	return 0.0
+
+
+## The chance of a shark pass on `band` at ramp `stage`, before the route's factors: at most 1.
+func shark_chance_at(band: DataEnums.DistanceBand, stage: int = 0) -> float:
+	return clampf(shark_chance.get(band, 0.0) + stage_shark_chance * maxi(stage, 0), 0.0, 1.0)
+
+
+## How long a crossing rolled at `rolled_s` lasts at ramp `stage`: longer by the stage's seconds,
+## never past the maximum (a route whose own roll is longer keeps it). The final crossing runs the
+## top: the route's longest roll, `top_s`, with the stage's seconds, under the same maximum.
+func length_at(rolled_s: float, stage: int = 0, final: bool = false, top_s: float = 0.0) -> float:
+	var from: float = maxf(rolled_s, top_s) if final else rolled_s
+	if stage <= 0:
+		return from
+	return minf(from + stage_length_s * stage, maxf(max_length_s, from))
+
+
+## What an arrival takes off a beached raft that left an island of ramp `stage`.
+func wear_at(stage: int) -> float:
+	return lashing_wear + lashing_wear_per_stage * maxi(stage, 0)
+
+
+## `integrity` after that wear, never below 0 (a raft at 0 is lost: nothing is beached).
+func worn(integrity: float, stage: int) -> float:
+	return maxf(integrity - wear_at(stage), 0.0)
 
 
 ## The flotsam piece at `index`, or &"" outside the table.

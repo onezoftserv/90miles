@@ -72,6 +72,13 @@ func test_a_solo_player_completes_every_recipe_alone() -> void:
 			placed = body.crafter.place_site(recipe, Vector2(8, 8), arena)
 			placed.deposit(body)
 			done = body.crafter.start_work(placed)
+		elif recipe.ground_craft:
+			# fire-anywhere: a ground recipe is made where the player stands, clear of everything built.
+			body.global_position = Vector2(400, 400)
+			var made: Node2D = body.crafter.make_on_ground(body.position)
+			done = made != null
+			if made != null:
+				made.queue_free()
 		elif recipe.station == RecipeData.Station.WORKBENCH:
 			done = body.crafter.start(recipe, bench)
 		assert_true(done, "%s starts with one player" % id)

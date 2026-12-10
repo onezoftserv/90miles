@@ -42,6 +42,28 @@ state = &"thirst"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_death_thirst_1"), SubResource("Line_death_thirst_2"), SubResource("Line_death_thirst_3"), SubResource("Line_death_thirst_4")])
 
+[sub_resource type="Resource" id="Line_death_hunger_1"]
+script = ExtResource("3_dl")
+id = &"death_hunger_1"
+speaker_id = &"narrator"
+text_es = "Salió huyéndole a la libreta de abastecimiento y el mar tampoco le despachó na'."
+text_en = "Left to get away from the ration book, and the sea handed out nothing either."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_hunger_2"]
+script = ExtResource("3_dl")
+id = &"death_hunger_2"
+speaker_id = &"narrator"
+text_es = "Toda la vida oyendo que el pan venía mañana. En el mar tampoco llegó."
+text_en = "A whole life hearing the bread would come tomorrow. It never came at sea either."
+emotion = 6
+
+[sub_resource type="Resource" id="State_hunger"]
+script = ExtResource("2_ds")
+state = &"hunger"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_hunger_1"), SubResource("Line_death_hunger_2")])
+
 [sub_resource type="Resource" id="Line_death_drowning_1"]
 script = ExtResource("3_dl")
 id = &"death_drowning_1"
@@ -208,5 +230,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_death_other_1"), SubResour
 script = ExtResource("1_dd")
 name_es = "Frases de muerte (borrador)"
 kind = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other")])
 id = &"death_one_liners"

@@ -68,16 +68,23 @@ func chebyshev_from(sources: PackedInt32Array) -> PackedInt32Array:
 	while head < queue.size():
 		var i: int = queue[head]
 		head += 1
-		var cell: Vector2i = cell_of(i)
-		for step: Vector2i in EIGHT:
-			var next: Vector2i = cell + step
-			if not has(next):
+		var x: int = i % width
+		var y: int = i / width
+		var reach: int = distance[i] + 1
+		# The eight neighbours in EIGHT's order, by index arithmetic (no Vector2i per step).
+		for dy: int in range(-1, 2):
+			var yy: int = y + dy
+			if yy < 0 or yy >= height:
 				continue
-			var j: int = index_of(next)
-			if distance[j] != FAR:
-				continue
-			distance[j] = distance[i] + 1
-			queue.append(j)
+			for dx: int in range(-1, 2):
+				var xx: int = x + dx
+				if xx < 0 or xx >= width:
+					continue
+				var j: int = yy * width + xx
+				if distance[j] != FAR:
+					continue
+				distance[j] = reach
+				queue.append(j)
 	return distance
 
 
@@ -115,17 +122,22 @@ func label_bodies(mask: PackedInt32Array) -> Dictionary:
 		queue.append(start)
 		var head: int = 0
 		while head < queue.size():
-			var cell: Vector2i = cell_of(queue[head])
+			var i: int = queue[head]
 			head += 1
-			for step: Vector2i in ORTHOGONAL:
-				var next: Vector2i = cell + step
-				if not has(next):
-					continue
-				var j: int = index_of(next)
-				if mask[j] == 0 or labels[j] != -1:
-					continue
-				labels[j] = label
-				queue.append(j)
+			var x: int = i % width
+			# ORTHOGONAL's order: up, left, right, down.
+			if i >= width and mask[i - width] != 0 and labels[i - width] == -1:
+				labels[i - width] = label
+				queue.append(i - width)
+			if x > 0 and mask[i - 1] != 0 and labels[i - 1] == -1:
+				labels[i - 1] = label
+				queue.append(i - 1)
+			if x < width - 1 and mask[i + 1] != 0 and labels[i + 1] == -1:
+				labels[i + 1] = label
+				queue.append(i + 1)
+			if i + width < mask.size() and mask[i + width] != 0 and labels[i + width] == -1:
+				labels[i + width] = label
+				queue.append(i + width)
 		sizes.append(queue.size())
 		if largest < 0 or queue.size() > sizes[largest]:
 			largest = label
@@ -150,25 +162,30 @@ func chamfer_walk(walkable: PackedInt32Array, start: Vector2i) -> PackedInt32Arr
 			if distance[i] != -1 or best[i] != d:
 				continue
 			distance[i] = d
-			var cell: Vector2i = cell_of(i)
-			for step: Vector2i in EIGHT:
-				var next: Vector2i = cell + step
-				if not has(next):
+			var x: int = i % width
+			var y: int = i / width
+			for dy: int in range(-1, 2):
+				var yy: int = y + dy
+				if yy < 0 or yy >= height:
 					continue
-				var j: int = index_of(next)
-				if walkable[j] == 0 or distance[j] != -1:
-					continue
-				var cost: int = 2
-				if step.x != 0 and step.y != 0:
-					if walkable[index_of(Vector2i(next.x, cell.y))] == 0 or walkable[index_of(Vector2i(cell.x, next.y))] == 0:
+				for dx: int in range(-1, 2):
+					var xx: int = x + dx
+					if xx < 0 or xx >= width or dx == 0 and dy == 0:
 						continue
-					cost = 3
-				var reach: int = d + cost
-				if reach >= best[j]:
-					continue
-				best[j] = reach
-				while buckets.size() <= reach:
-					buckets.append([])
-				buckets[reach].append(j)
+					var j: int = yy * width + xx
+					if walkable[j] == 0 or distance[j] != -1:
+						continue
+					var cost: int = 2
+					if dx != 0 and dy != 0:
+						if walkable[y * width + xx] == 0 or walkable[yy * width + x] == 0:
+							continue
+						cost = 3
+					var reach: int = d + cost
+					if reach >= best[j]:
+						continue
+					best[j] = reach
+					while buckets.size() <= reach:
+						buckets.append([])
+					buckets[reach].append(j)
 		d += 1
 	return distance

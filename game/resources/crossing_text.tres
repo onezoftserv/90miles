@@ -12,9 +12,13 @@ squall_near = PackedStringArray("¡Amárrate, que ahí viene!", "Tie down, here 
 fin_west = PackedStringArray("¡Aleta! Por la izquierda.", "Fin! On the left.")
 fin_east = PackedStringArray("¡Aleta! Por la derecha.", "Fin! On the right.")
 leak = PackedStringArray("¡Un hueco! Tápalo.", "A hole! Plug it.")
+lookout_on = PackedStringArray("Vigía en la proa: se ve más lejos.", "Lookout at the bow: you see farther.")
+early_rock = PackedStringArray("¡Piedra al frente! Rema.", "Rock ahead! Paddle.")
+early_debris = PackedStringArray("¡Palos al frente!", "Debris ahead!")
 vessel_names = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("Balsa", "Raft"),
 5: PackedStringArray("Almendrón", "Car"),
 6: PackedStringArray("Tabla", "Board")
 })
 swimming = PackedStringArray("A nado", "Swimming")
+raft_refused = PackedStringArray("La balsa no aguanta otro viaje.", "The raft won't take another trip.")

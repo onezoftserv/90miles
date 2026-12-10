@@ -1,7 +1,10 @@
 extends GutTest
-## coop-networking "Difficulty scaling" (approved 2026-11-05): counted from the living,
-## connected players when each island is set up. Resources ×0.8 per such player beyond the
-## first, patrols +1 per 2 such players (rounded down). One player gets the base numbers.
+## la-travesia "Per head" and "The ramp" (2026-12-08), which replace the coop-networking rule this
+## file pinned (resources ×0.8 per extra player, patrols +1 per 2 players): nothing read those
+## numbers, and a party that paid less per head was the review's finding. Re-pinned to the one rule:
+## consumables ×(1 + 0.6 per extra player), the seep's cups 2, 3, 4, 5, the raft's extra inputs, and
+## the thinning by stage. Still counted from the living, connected players; one player gets the base
+## numbers.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 
@@ -21,44 +24,86 @@ func _dead_in(dead_peers: Array[int]) -> Callable:
 
 func test_one_player_gets_the_base_numbers() -> void:
 	var scaling := DifficultyScaling.for_players(1)
-	assert_eq(scaling.resource_multiplier, 1.0)
-	assert_eq(scaling.extra_patrols, 0)
+	assert_eq(scaling.consumable_multiplier, 1.0)
+	assert_eq(scaling.consumables(5), 5)
+	assert_eq(scaling.water_cups(2), 2)
+	assert_true(scaling.raft_extra().is_empty(), "the raft asks nothing more of one player")
+	var raft := GameState.content.get_entry(&"recipes", &"raft") as RecipeData
+	assert_same(scaling.crewed(raft), raft, "solo builds the recipe as written: 6 driftwood, 2 tubes, 3 rope")
+	assert_eq(raft.inputs, {&"driftwood": 6, &"inner_tube": 2, &"rope": 3} as Dictionary[StringName, int])
 
 
 func test_two_three_and_four_players() -> void:
-	assert_almost_eq(DifficultyScaling.for_players(2).resource_multiplier, 0.8, 0.000001)
-	assert_eq(DifficultyScaling.for_players(2).extra_patrols, 1)
-	assert_almost_eq(DifficultyScaling.for_players(3).resource_multiplier, 0.64, 0.000001)
-	assert_eq(DifficultyScaling.for_players(3).extra_patrols, 1)
-	assert_almost_eq(DifficultyScaling.for_players(4).resource_multiplier, 0.512, 0.000001)
-	assert_eq(DifficultyScaling.for_players(4).extra_patrols, 2)
+	var multipliers: Array[float] = [1.6, 2.2, 2.8]
+	var coconuts: Array[int] = [8, 11, 14]
+	var cups: Array[int] = [3, 4, 5]
+	for players: int in range(2, 5):
+		var scaling := DifficultyScaling.for_players(players)
+		assert_almost_eq(scaling.consumable_multiplier, multipliers[players - 2], 0.000001)
+		assert_eq(scaling.consumables(5), coconuts[players - 2], "a grove of 5 for %d" % players)
+		assert_eq(scaling.water_cups(2), cups[players - 2], "the seep for %d" % players)
+		assert_eq(scaling.raft_extra(), {&"driftwood": 2 * (players - 1), &"rope": players - 1} as Dictionary[StringName, int])
+
+
+func test_the_raft_for_four_asks_twelve_driftwood_and_six_rope_at_the_rail() -> void:
+	var raft := GameState.content.get_entry(&"recipes", &"raft") as RecipeData
+	var crewed: RecipeData = DifficultyScaling.for_players(4).crewed(raft)
+	assert_eq(crewed.inputs, {&"driftwood": 12, &"inner_tube": 2, &"rope": 6} as Dictionary[StringName, int])
+	assert_eq(crewed.id, &"raft")
+	assert_eq(crewed.stages.size(), raft.stages.size())
+	assert_eq(crewed.stages[0].inputs, raft.stages[0].inputs, "the tubes are lashed as for one")
+	assert_eq(crewed.stages[1].inputs, raft.stages[1].inputs, "the deck too")
+	assert_eq(crewed.stages[2].inputs, {&"driftwood": 8, &"rope": 4} as Dictionary[StringName, int], "the rail carries the extra")
+	assert_eq(raft.inputs[&"driftwood"], 6, "the shipped recipe is untouched")
+	assert_eq(raft.stages[2].inputs[&"driftwood"], 2)
+	var mend := GameState.content.get_entry(&"recipes", &"raft_mend") as RecipeData
+	assert_same(DifficultyScaling.for_players(4).crewed(mend), mend, "a mend costs the same for any party")
+
+
+func test_the_ramp_thins_consumables_and_cups_past_stage_1() -> void:
+	var solo := DifficultyScaling.for_players(1)
+	var coconuts: Array[int] = []
+	var cups: Array[int] = []
+	for stage: int in 5:
+		coconuts.append(solo.consumables(5, stage))
+		cups.append(solo.water_cups(2, stage))
+	# run-bot (2026-12-08): thin_per_stage 0.1 → 0.2, so the last reefs squeeze; it was [5, 5, 5, 4, 4]
+	# and [2, 2, 2, 2, 1], and 10 coconuts and 4 cups for four.
+	assert_eq(coconuts, [5, 5, 4, 3, 2] as Array[int], "5, 5, 4, 3, 2")
+	assert_eq(cups, [2, 2, 2, 1, 1] as Array[int], "2, 2, 1.6, 1.2, 0.8 rounded half up, never below one")
+	var four := DifficultyScaling.for_players(4)
+	assert_eq(four.consumables(5, 4), 6, "14 × 0.4 = 5.6")
+	assert_eq(four.water_cups(2, 4), 2, "5 × 0.4")
+	assert_eq(solo.water_cups(2, 40), 1, "never below one cup")
+	assert_eq(solo.consumables(5, 40), 1, "never below one")
+	assert_eq(solo.consumables(0, 0), 0, "an island with none gets none")
 
 
 func test_no_players_counts_as_one() -> void:
 	assert_eq(DifficultyScaling.for_players(0).players, 1)
-	assert_eq(DifficultyScaling.for_players(-3).resource_multiplier, 1.0)
+	assert_eq(DifficultyScaling.for_players(-3).consumable_multiplier, 1.0)
 
 
 func test_solo_island() -> void:
 	var scaling := _session_with([] as Array[int]).island_difficulty()
 	assert_eq(scaling.players, 1)
-	assert_eq(scaling.resource_multiplier, 1.0)
-	assert_eq(scaling.extra_patrols, 0)
+	assert_eq(scaling.consumable_multiplier, 1.0)
+	assert_eq(scaling.extra_players, 0)
 
 
 func test_three_players() -> void:
 	var scaling := _session_with([7, 8] as Array[int]).island_difficulty()
 	assert_eq(scaling.players, 3)
-	assert_almost_eq(scaling.resource_multiplier, 0.64, 0.000001)
-	assert_eq(scaling.extra_patrols, 1)
+	assert_almost_eq(scaling.consumable_multiplier, 2.2, 0.000001)
+	assert_eq(scaling.extra_players, 2)
 
 
 func test_a_four_player_run_with_three_dead() -> void:
 	var session := _session_with([7, 8, 9] as Array[int])
 	var scaling := session.island_difficulty(_dead_in([7, 8, 9] as Array[int]))
 	assert_eq(scaling.players, 1, "the last survivor plays the base numbers")
-	assert_eq(scaling.resource_multiplier, 1.0)
-	assert_eq(scaling.extra_patrols, 0)
+	assert_eq(scaling.consumable_multiplier, 1.0)
+	assert_true(scaling.raft_extra().is_empty())
 
 
 func test_dropped_players_do_not_count() -> void:

@@ -46,5 +46,6 @@ description_en = "The tide leaves here what others lost: inner tubes, jugs, rope
 category = 0
 placement = 5
 needs_shoreline_access = true
+min_distance_tiles = 16
 anchor_terrain = Array[int]([3])
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tube"), SubResource("Resource_jug"), SubResource("Resource_rope")])

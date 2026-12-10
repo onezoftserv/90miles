@@ -73,15 +73,17 @@ func test_at_sea_a_usable_item_dims_and_one_with_no_use_does_not() -> void:
 	assert_false(wood.dimmed, "driftwood has no use: never dimmed")
 
 
-func test_a_coconut_with_no_blade_dims_until_a_knife_arrives() -> void:
+# tuning-pass-1 "A coconut without a knife" (2026-12-10): with no blade the coconut is cracked on a
+# rock (slower, water only), so its use is no longer refused and the slot is not dimmed. Before that
+# change this test pinned the slot as dimmed until a knife arrived.
+func test_a_coconut_with_no_blade_is_not_dimmed() -> void:
 	var hud := _hud()
 	var strip := hud.strip
 	strip.body.meters.thirst = 50.0
 	strip.body.inventory.add(&"coco", 1)
 	var coco := strip.slot_view(_slot_of(hud, &"coco"))
-	assert_true(coco.dimmed, "no blade: the coconut's use is refused")
-	assert_true(coco.icon.visible, "dimmed, never hidden")
-	assert_true(coco.icon.modulate.is_equal_approx(StripSlot.DIM))
+	assert_false(coco.dimmed, "no blade: it cracks on a rock, so the use goes through")
+	assert_true(coco.icon.visible)
 	strip.body.inventory.add(&"knife", 1)
 	assert_false(coco.dimmed, "the knife opens it")
 	assert_false(strip.slot_view(_slot_of(hud, &"knife")).dimmed, "the knife itself has no refused use")

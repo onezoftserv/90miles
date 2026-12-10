@@ -30,6 +30,9 @@ var local_peer: int = CoopSession.HOST_ID
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## Whether the HUD wants the arrow away (a screen, the crafting list or a sign note).
 var held: bool = false
+## The rects the arrow never covers (RunHud.panel_rects): where its place would touch one, as under
+## the libreta's card while a page is on show, it stays away until the rect goes.
+var avoid: Callable = func() -> Array[Rect2]: return []
 
 var _rect: Rect2 = Rect2()
 var _octant: int = -1
@@ -50,6 +53,13 @@ func tick() -> void:
 		if not VIEW.has_point(point):
 			rect = place(point)
 			octant = octant_of(point)
+			var windows: Array[Rect2] = []
+			windows.assign(avoid.call())
+			for window: Rect2 in windows:
+				if rect.intersects(window):
+					rect = Rect2()
+					octant = -1
+					break
 	if rect != _rect or octant != _octant:
 		_rect = rect
 		_octant = octant

@@ -10,6 +10,9 @@ const TILE: float = PlayerBody.TILE_SIZE
 const TAKEN_PX: float = TILE / 2.0
 const SITE_SCENE_PATH: String = "res://scenes/structures/build_site.tscn"
 const RECIPE_META: StringName = &"recipe_id"
+## Nothing built or being built may stand this close to where a ground recipe's structure goes
+## (crafting-inventory "Ground craft"): never on the raft's site or beside a raft, a site or a fire.
+const GROUND_CLEAR_PX: float = 1.5 * TILE
 ## The entity spawner's payload kinds built here.
 const KIND_SITE: String = "site"
 const KIND_STRUCTURE: String = "structure"
@@ -23,6 +26,29 @@ static func places(recipe: RecipeData) -> bool:
 	return recipe.build_site and recipe.output_kind == RecipeData.OutputKind.STRUCTURE
 
 
+## Whether `recipe` is made on the ground with no bench (crafting-inventory "Ground craft"): a known
+## recipe marked for it whose output is a structure and which is not a build site.
+static func grounds(recipe: RecipeData) -> bool:
+	if recipe == null or recipe.availability != RecipeData.Availability.KNOWN:
+		return false
+	return recipe.ground_craft and not recipe.build_site and recipe.output_kind == RecipeData.OutputKind.STRUCTURE
+
+
+## Whether `recipe`'s structure may go on `cell`: ground the recipe allows (any land when it lists
+## none, never water), with nothing of `taken` within GROUND_CLEAR_PX of its centre.
+static func ground_fits(cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery, taken: Array[Vector2]) -> bool:
+	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
+	if TerrainQuery.is_water(ground):
+		return false
+	if not recipe.placement_terrain.is_empty() and not recipe.placement_terrain.has(ground):
+		return false
+	var centre := IslandLayout.cell_center(cell)
+	for spot: Vector2 in taken:
+		if spot.distance_to(centre) < GROUND_CLEAR_PX:
+			return false
+	return true
+
+
 ## The site (KIND_SITE) or finished structure (KIND_STRUCTURE) a spawn payload asks for, named
 ## `node_name` at `at`, both already checked by the session; null unless the payload's recipe is
 ## one the bench places. A built structure is lit on every peer when the payload says so, the host's
@@ -32,16 +58,18 @@ static func from_payload(kind: String, info: Dictionary, node_name: String, at: 
 	if recipe == null:
 		return null
 	if kind == KIND_SITE:
+		if not places(recipe):
+			return null
 		return make_site(recipe, node_name, at, climate)
 	return make_structure(recipe, node_name, at, climate, info.get("lit") == true)
 
 
-## The content's recipe named `id` when the bench places it, else null.
+## The content's recipe named `id` when the bench places it or it is made on the ground, else null.
 static func payload_recipe(id: Variant) -> RecipeData:
 	if not id is StringName or not GameState.content.has_entry(&"recipes", id):
 		return null
 	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
-	return recipe if places(recipe) else null
+	return recipe if places(recipe) or grounds(recipe) else null
 
 
 ## The cell under `at`.

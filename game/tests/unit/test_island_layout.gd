@@ -58,7 +58,9 @@ func test_new_content_validates() -> void:
 		assert_not_null(catalog.get_entry(&"items", id), "%s loads" % id)
 	var layout := catalog.get_entry(&"islands", &"sandbar") as IslandLayoutData
 	assert_not_null(layout)
-	assert_eq(layout.coconut_total, 10)
+	# Re-pinned 2026-12-10 (tuning-pass-1): 7 coconuts, it was 10 (a lone careful player never went
+	# under 40 thirst; with 7 the first day ends thirsty and nobody dies of it).
+	assert_eq(layout.coconut_total, 7)
 	assert_eq(layout.climb_effects.size(), 1)
 	assert_eq(layout.climb_effects[0].meter, DataEnums.Meter.ENERGY)
 	assert_eq(layout.climb_effects[0].amount, -5.0)
@@ -94,9 +96,10 @@ func test_unknown_glyphs_and_ragged_rows_are_problems() -> void:
 	assert_gt(IslandLayout.build(bad).problems().size(), 1, "an unknown glyph and a short row")
 
 
-func test_sandbar_has_6_palms_and_10_coconuts() -> void:
+# Re-pinned 2026-12-10 (tuning-pass-1): 7 coconuts round 6 palms, it was 10 ([2, 2, 2, 2, 1, 1]).
+func test_sandbar_has_6_palms_and_7_coconuts() -> void:
 	assert_eq(built.palms.size(), 6)
-	assert_eq(built.palm_coconuts, [2, 2, 2, 2, 1, 1] as Array[int])
+	assert_eq(built.palm_coconuts, [2, 1, 1, 1, 1, 1] as Array[int])
 	assert_eq(built.problems().size(), 0)
 	assert_eq(built.size, Vector2i(80, 72))
 

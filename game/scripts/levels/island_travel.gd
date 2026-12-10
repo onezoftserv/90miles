@@ -10,6 +10,13 @@ extends Node
 ## board's) with the health and energy they had, beach an intact raft and place the pick-ups. A client never loads an
 ## island on its own: it only follows the host's call (and, joining late, the host's world state).
 ## Exactly 1 player never waits: their crossing ending is the whole condition.
+##
+## la-travesia "The journey": an island on the run's journey (`journey.tres`) leads to the journey's
+## next island, whatever its layout names; leaving the journey's last island with a living rider is
+## the final crossing, which lands the party (`landed`, `journey_landed`) and ends the run. An island
+## that is not the journey's island at its index (a test fixture, a dev scene) follows its layout's
+## `next_island`; an off-graph cay that names none returns to the journey. Every arrival loosens the
+## beached raft's lashings ("Las amarras").
 
 ## What the party's state asks for.
 enum Outcome {
@@ -27,6 +34,9 @@ signal island_loaded(loaded: SandbarIsland)
 ## island that names no next one, so every player has left it and the run is over, as leaving it by a
 ## route is. The shell shows the run summary.
 signal left_the_chain
+## Every peer, once (la-travesia "The journey"): the party has landed at the journey's last mile.
+## `check()` answers OVER from then on, and the shell shows the summary.
+signal journey_landed
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 ## The session's own nodes, which stay when an island's furniture goes. The world event bus is the
@@ -51,12 +61,16 @@ var islands_reached: int = 1
 ## The run's islands in order, with their index (guardacostas-capture design.md §8). Every peer
 ## appends from the host's travel message, which carries the index; only the host asks previous().
 var history: IslandHistory = IslandHistory.new()
+## True on every peer once the party has landed at mile 90 (la-travesia "The journey").
+var landed: bool = false
 
 # The results of the crossings that ended since the island loaded.
 var _results: Array[CrossingResult] = []
 # Peers a joiner or rejoined player is told are waiting; held as their bodies appear.
 var _waiting_peers: Array[int] = []
 var _travel_queued: bool = false
+# The party was released from the last island by a capture, not by a crossing: that is no landing.
+var _off_chain: bool = false
 ## Tests only (island-generator "A mismatched client takes the host's island"): chain templates this
 ## peer uses in place of the catalog's, by id.
 var chain_overrides: Dictionary[StringName, ChainData] = {}
@@ -137,7 +151,9 @@ func check() -> Outcome:
 			for peer_id: int in dropped_here:
 				session.shorten_drop(peer_id, DROPPED_HOLD_S)
 		return Outcome.PLAYING
-	if waiting == 0 or island.layout.next_island.is_empty():
+	if waiting == 0 or next_id().is_empty():
+		if waiting > 0 and not _off_chain and on_last_island():
+			_mark_landed()
 		return Outcome.OVER
 	if session.multiplayer.is_server() and not _travel_queued:
 		_travel_queued = true
@@ -145,17 +161,50 @@ func check() -> Outcome:
 	return Outcome.TRAVEL
 
 
-## Host: loads island `next_id` for everyone, landing every player in the session on the cell
-## the host picks for them on the next island's layout (crossing "Arrival scatter").
-func travel(next_id: StringName) -> void:
+## The island this one leads to (la-travesia "The journey"), or empty when leaving it ends the run:
+## the journey's next island for an island on the journey; otherwise the layout's `next_island`, and
+## for an off-graph cay that names none, the journey's island after the one it was reached from.
+func next_id() -> StringName:
+	if on_journey():
+		return Journey.next_island(history.current_index())
+	var named: StringName = island.layout.next_island
+	if named.is_empty() and island.layout.off_graph:
+		return Journey.next_island(history.current_index())
+	return named
+
+
+## Whether the island the party is on is the journey's island at its index.
+func on_journey() -> bool:
+	return island != null and not island.layout.off_graph and IslandSource.source_id(island.layout) == Journey.island_id(history.current_index())
+
+
+## Whether leaving this island is the final crossing: it is the journey's last island.
+func on_last_island() -> bool:
+	return on_journey() and Journey.is_last(history.current_index())
+
+
+## Whether a crossing that leaves now is the final one: it leaves the journey's last island.
+func is_final_crossing() -> bool:
+	return on_last_island() and next_id().is_empty()
+
+
+## The ramp stage of the island the party is on (Journey.stage of its index).
+func ramp_stage() -> int:
+	return Journey.stage(history.current_index())
+
+
+## Host: loads island `to_id` for everyone, landing every player in the session on the cell
+## the host picks for them on the next island's layout (crossing "Arrival scatter"). The beached
+## raft arrives with its lashings loosened (la-travesia "Las amarras").
+func travel(to_id: StringName) -> void:
 	if not session.multiplayer.is_server():
 		return
 	var cells: Dictionary[int, Vector2i] = {}
-	var index: int = _next_index(next_id)
-	var resolved: Dictionary = resolve(next_id, index)
+	var index: int = _next_index(to_id)
+	var resolved: Dictionary = resolve(to_id, index)
 	var next_layout: IslandLayoutData = resolved.get("layout")
 	if next_layout != null:
-		cells = ArrivalScatter.pick(IslandLayout.build(next_layout), _scatter_by_peer(), _landing_seed(next_id), _dead_peers())
+		cells = ArrivalScatter.pick(IslandLayout.build(next_layout), _scatter_by_peer(), _landing_seed(to_id), _dead_peers())
 	var arrivals: Dictionary = {}
 	for peer_id: int in session.peer_ids():
 		var meters := session.body(peer_id).meters
@@ -163,7 +212,15 @@ func travel(next_id: StringName) -> void:
 		if cells.has(peer_id):
 			arrival["cell"] = cells[peer_id]
 		arrivals[peer_id] = arrival
-	session.travel_to.rpc(String(next_id), index, resolved.get("island_hash", ""), arrivals, _beached_integrity())
+	session.travel_to.rpc(String(to_id), index, resolved.get("island_hash", ""), arrivals, arrival_integrity())
+
+
+## Host: what the raft beached on the next island has left: the sturdiest intact raft's integrity
+## less the lashing wear of the island left (30, plus 5 per ramp stage), never below 0. At 0 the raft
+## is lost and the next island's site is empty.
+func arrival_integrity() -> float:
+	var left: float = _beached_integrity()
+	return CrossingTuning.standard().worn(left, ramp_stage()) if left > 0.0 else 0.0
 
 
 ## The island `island_id` names as island number `index` of this run (island-generator design §6):
@@ -206,17 +263,18 @@ func restart() -> void:
 func release() -> void:
 	if not session.multiplayer.is_server():
 		return
-	var next_id: StringName = island.layout.next_island
-	if next_id.is_empty() or resolve(next_id, _next_index(next_id)).is_empty():
+	var to_id: StringName = next_id()
+	if to_id.is_empty() or resolve(to_id, _next_index(to_id)).is_empty():
 		session.end_off_the_chain.rpc()
 		return
-	_relocate(next_id, _next_index(next_id))
+	_relocate(to_id, _next_index(to_id))
 
 
 ## Every peer, from the host (CoopSession.end_off_the_chain): the party was released from an island
 ## that names no next one. Every living player is held out of play as a rider on the next shore
 ## would be, so the run is OVER, and the shell shows the summary.
 func end_off_the_chain() -> void:
+	_off_chain = true
 	for peer_id: int in session.peer_ids():
 		var player := session.body(peer_id)
 		if player != null and not player.meters.dead:
@@ -346,13 +404,21 @@ func _dead_peers() -> Array[int]:
 
 # The scatter's roll: the run's seed, how far the party has come and the island it lands on (an
 # off-graph island such as the secret cay does not count as reached), so a run lands the same way.
-func _landing_seed(next_id: StringName) -> int:
+func _landing_seed(to_id: StringName) -> int:
 	var run_seed: Variant = session.world_state.get("run_seed", 0)
-	return hash([run_seed if run_seed is int else 0, islands_reached, String(next_id)])
+	return hash([run_seed if run_seed is int else 0, islands_reached, String(to_id)])
 
 
 func _on_changed() -> void:
 	check()
+
+
+# Every peer: the party has landed. Once.
+func _mark_landed() -> void:
+	if landed:
+		return
+	landed = true
+	journey_landed.emit()
 
 
 func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:
@@ -394,7 +460,7 @@ func _hold_waiting() -> void:
 # re-queuing itself within the same deferred flush, forever (dropped-teammate-state D5).
 func _travel_when_idle() -> void:
 	if is_inside_tree() and check() == Outcome.TRAVEL:
-		travel(island.layout.next_island)
+		travel(next_id())
 	_travel_queued = false
 
 
@@ -420,6 +486,7 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	var fresh := ISLAND_SCENE.instantiate() as SandbarIsland
 	fresh.layout = next_layout
 	fresh.with_creatures = with_creatures
+	fresh.journey_index = index
 	session.get_parent().add_child(fresh)
 	island = fresh
 	session.terrain = fresh.terrain
