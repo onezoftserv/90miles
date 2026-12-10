@@ -14,8 +14,12 @@ const SEEDS: int = 20
 ## Seconds of the tour with its holds on the first reef of 20 runs (island 3: nothing thinned).
 ## Measured 2026-12-10 on Linux, Godot 4.7.2: 131–164 s, median 150 (walking 73–102, median 93;
 ## holds 57–63, median 57: 47 s of pick-ups, 10 s of climbing, 6 s more with a thicket).
-const TOUR_BAND_S: Vector2 = Vector2(120.0, 175.0)
-const TOUR_MEDIAN_BAND_S: Vector2 = Vector2(140.0, 160.0)
+## Re-pinned 2026-12-10 (reef-growth): island 3 is now the journey's first, smallest reef (96×72,
+## four or five zones), so its tour is shorter on purpose: measured 105–130 s, median 118 (walking
+## 48–70, median 61; holds unchanged). It was (120, 175) with a median in (140, 160); the later
+## reefs' longer tours (medians 150, 173 and 196 s) are pinned in test_reef_growth.gd.
+const TOUR_BAND_S: Vector2 = Vector2(90.0, 140.0)
+const TOUR_MEDIAN_BAND_S: Vector2 = Vector2(108.0, 130.0)
 
 var island: GeneratedIsland
 

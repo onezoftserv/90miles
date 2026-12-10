@@ -8,6 +8,9 @@ extends RefCounted
 const SFX: StringName = &"Efectos"
 const AMBIENCE: StringName = &"Ambiente"
 const MASTER: StringName = &"Master"
+## patrol-sounds: the bus a one-shot heard from one side plays on. It sends to Efectos and carries one
+## AudioEffectPanner, which AudioManager.play_sfx_at turns before each play.
+const SFX_PAN: StringName = &"EfectosLado"
 ## One-shot voices AudioManager keeps; the oldest is reused when all are taken.
 const VOICES: int = 8
 ## A loop level below this counts as silent.
@@ -23,6 +26,19 @@ static func ensure() -> void:
 		var index: int = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(index, bus_name)
 		AudioServer.set_bus_send(index, MASTER)
+
+
+## patrol-sounds: the side bus's panner, adding the bus (under Efectos) the first time it is asked for.
+static func panner() -> AudioEffectPanner:
+	ensure()
+	var index: int = AudioServer.get_bus_index(SFX_PAN)
+	if index < 0:
+		AudioServer.add_bus()
+		index = AudioServer.bus_count - 1
+		AudioServer.set_bus_name(index, SFX_PAN)
+		AudioServer.set_bus_send(index, SFX)
+		AudioServer.add_bus_effect(index, AudioEffectPanner.new())
+	return AudioServer.get_bus_effect(index, 0) as AudioEffectPanner
 
 
 ## The bus a sound of the bank plays on.

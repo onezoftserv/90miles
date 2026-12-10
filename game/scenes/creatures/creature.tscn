@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="5_shadow"]
 [ext_resource type="Script" path="res://scenes/creatures/patrol_look.gd" id="6_patrol_look"]
 [ext_resource type="Script" path="res://scenes/creatures/squad_look.gd" id="7_squad_look"]
+[ext_resource type="Script" path="res://scenes/creatures/creature_tell.gd" id="8_tell"]
 
 [node name="Creature" type="Node2D"]
 y_sort_enabled = true
@@ -33,3 +34,6 @@ script = ExtResource("6_patrol_look")
 
 [node name="SquadLook" type="Node2D" parent="." groups=["art_view"]]
 script = ExtResource("7_squad_look")
+
+[node name="Tell" type="Node2D" parent="." groups=["art_view"]]
+script = ExtResource("8_tell")

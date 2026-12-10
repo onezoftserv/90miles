@@ -35,11 +35,20 @@ const ROCK_TOLERANCE: float = 0.05
 ## Paints one attempt. Returns {terrain: PackedInt32Array of DataEnums.Terrain, grid: IslandGrid,
 ## land_target: int, land_count: int, shore_width: int, to_water: PackedInt32Array (Chebyshev
 ## distance of each cell to water), lee_coast: PackedInt32Array (1 on lee coast cells),
-## failures: PackedStringArray}.
+## failures: PackedStringArray}. With a failure (a spine cut too short) nothing is painted and the
+## arrays are empty.
 static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: RandomNumberGenerator) -> Dictionary:
 	var grid := IslandGrid.new(chain.grid_size.x, chain.grid_size.y)
 	var failures := PackedStringArray()
 	var spine: Dictionary = _heights(chain, grid, land_rng)
+	# reef-growth: a spine cut under the chain's shortest is rerolled before anything is painted.
+	if spine["spine_tiles"] < chain.shape_min_spine_tiles:
+		failures.append("spine: %d tiles after the fit, under %d" % [spine["spine_tiles"], chain.shape_min_spine_tiles])
+		return {
+			"terrain": PackedInt32Array(), "grid": grid, "land_target": 0, "land_count": 0, "shore_width": 0,
+			"spine_tiles": spine["spine_tiles"], "rolled_tiles": spine["rolled_tiles"], "to_water": PackedInt32Array(),
+			"lee_coast": PackedInt32Array(), "failures": failures,
+		}
 	var heights: PackedInt32Array = spine["heights"]
 	var target: int = _land_target(chain, grid, land_rng)
 	var land: PackedInt32Array = _land_by_rank(chain, grid, heights, target)
@@ -80,10 +89,21 @@ static func _heights(chain: ChainData, grid: IslandGrid, rng: RandomNumberGenera
 	var base: int = 0 if grid.width >= grid.height else 4
 	var direction: int = posmod(base - turn * ((notches + 1) / 2), DIRECTIONS.size())
 	var turn_at: Array[int] = []
-	while turn_at.size() < mini(notches, steps - 1):
-		var at: int = rng.randi_range(1, steps - 1)
-		if not turn_at.has(at):
+	var turns: int = mini(notches, steps - 1)
+	if chain.shape_even_turns:
+		# reef-growth: one turn per equal stretch of the spine, moved up to a quarter stretch either
+		# way, so a long spine is one arc that fits its grid instead of a hook cut short.
+		var jitter: int = steps / (4 * maxi(1, turns))
+		for k: int in turns:
+			var at: int = clampi((2 * k + 1) * steps / (2 * turns) + rng.randi_range(-jitter, jitter), 1, steps - 1)
+			while turn_at.has(at):
+				at = at + 1 if at < steps - 1 else 1
 			turn_at.append(at)
+	else:
+		while turn_at.size() < turns:
+			var at: int = rng.randi_range(1, steps - 1)
+			if not turn_at.has(at):
+				turn_at.append(at)
 	var half_widths: Vector2i = chain.shape_half_width_tiles
 	var half_width: int = rng.randi_range(half_widths.x, half_widths.y)
 	var points: Array[Vector2i] = [Vector2i.ZERO]
@@ -96,6 +116,8 @@ static func _heights(chain: ChainData, grid: IslandGrid, rng: RandomNumberGenera
 		widths.append(half_width)
 	_fit(chain, grid, points, widths)
 	var heights := grid.filled(0)
+	if (points.size() - 1) * STEP_TILES < chain.shape_min_spine_tiles:
+		return {"heights": heights, "spine_tiles": (points.size() - 1) * STEP_TILES, "rolled_tiles": length}
 	for i: int in points.size():
 		_add_cap(grid, heights, points[i], widths[i] + CAP_EXTRA_TILES, 0, CAP_PEAK)
 	for bump: int in BUMPS:

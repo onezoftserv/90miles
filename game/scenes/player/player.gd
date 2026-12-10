@@ -70,6 +70,10 @@ var look_slot: int = 0
 ## a way to pick one; host state, never sent.
 var background_id: StringName = &""
 var interaction_hold: InteractionHold = InteractionHold.new()
+## tool-verbs (player-movement "The tool in hand"): the inventory slot whose item is in hand, the
+## one selected on this player's strip; -1 for none (a body with no HUD). The host's copy comes from
+## `CoopSession.request_hold`; it decides the verb, the hold and the wear of an interaction.
+var held_slot: int = -1
 ## False once coop-networking drives the body: PlayerNet then steps it per intent (host),
 ## predicts it (owning client) or draws it from host states (other clients).
 var auto_advance: bool = true

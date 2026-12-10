@@ -4,8 +4,11 @@ extends GutTest
 ## and the one-shots do not, and the cue numbers live beside them.
 
 const SPEC_IDS: PackedStringArray = [
-	"arrival", "compass_rattle", "hurt_big", "hurt_drain", "hurt_hit", "loudhailer", "night",
-	"patrol_motor", "pickup", "raft_hit", "sea", "thirst_low", "thunder", "use_done", "wind",
+	# 2026-12-10, change patrol-sounds: re-pinned on purpose, the bank gains footstep, oar_stroke and
+	# swim_stroke (the step, the squad's oars and the stroke). Kept in sorted order.
+	"arrival", "compass_rattle", "footstep", "hurt_big", "hurt_drain", "hurt_hit", "loudhailer", "night",
+	"oar_stroke", "patrol_motor", "pickup", "raft_hit", "sea", "swim_stroke", "thirst_low", "thunder",
+	"use_done", "wind",
 ]
 const LOOP_IDS: PackedStringArray = ["night", "patrol_motor", "sea", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.

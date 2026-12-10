@@ -23,8 +23,15 @@ const DEFAULT_HOLD_TIME_S: float = 2.0
 ## things keep 0; a creature that can be shooed sets 1 in its scene, so a perched gull is shooed
 ## before its palm is climbed.
 @export var priority: int = 0
+## tool-verbs (player-movement "The tool in hand"): the kind of target this is for the tool verb
+## table (game/resources/tool_verbs.tres); empty takes no tool. A tool in the player's hand with a
+## verb for this kind changes the prompt's verb and the hold, and wears when the hold completes.
+@export var tool_kind: StringName = &""
 ## Disabled interactables are skipped by the picker and cannot be used.
 var enabled: bool = true
+## The tool verb the use being reported was done with, or null for this interactable's own verb.
+## Set only while `interacted` is emitted, so a listener can tell a dug cache from a scratched one.
+var used_verb: ToolVerb = null
 
 
 func _enter_tree() -> void:
@@ -40,14 +47,27 @@ func usable_by(_by: Node) -> bool:
 ## Seconds `by` must hold: `hold_time_s`, unless a kind's time follows who holds it (coop-hands
 ## "Achicador": the crossing's plug point is quicker for a rider who has just plugged a leak). The
 ## host's hold and the HUD's ring both ask here.
-func hold_time_for(_by: Node) -> float:
-	return hold_time_s
+func hold_time_for(by: Node) -> float:
+	return ToolVerbs.hold_time(tool_verb_for(by), hold_time_s)
 
 
-## Called when a player completes the interaction.
+## The verb the tool in `by`'s hand gives on this interactable, or null for its own verb.
+func tool_verb_for(by: Node) -> ToolVerb:
+	return ToolVerbs.verb_for(tool_kind, hold_time_s, by)
+
+
+## Called when a player completes the interaction. A tool verb is told to the listeners
+## (`used_verb`) and then wears the tool in hand (the host's interaction; a client's prediction
+## changes nothing that the host's inventory does not then replace).
 func use(by: Node) -> void:
-	if enabled:
-		interacted.emit(by)
+	if not enabled:
+		return
+	var verb := tool_verb_for(by)
+	used_verb = verb
+	interacted.emit(by)
+	used_verb = null
+	if verb != null and is_inside_tree() and multiplayer.is_server():
+		ToolVerbs.wear(verb, by)
 
 
 ## Called when the player lets go after `use` happened. Interactables that last as long as the
@@ -58,8 +78,15 @@ func release(_by: Node) -> void:
 
 ## The prompt id the HUD shows `by` (inventory-hud "Prompt verbs and targets"): `prompt_id`,
 ## unless a kind's verb follows its state for that player (the crossing's lashing: tie or untie).
-func prompt_id_for(_by: Node) -> StringName:
-	return prompt_id
+func prompt_id_for(by: Node) -> StringName:
+	return tool_prompt_id(by)
+
+
+## `prompt_id`, or the verb's prompt id when the tool in `by`'s hand gives one here. Kinds that
+## override `prompt_id_for` and take tools ask this for their plain case.
+func tool_prompt_id(by: Node) -> StringName:
+	var verb := tool_verb_for(by)
+	return verb.prompt_id if verb != null and not verb.prompt_id.is_empty() else prompt_id
 
 
 ## The content name the prompt names for `by` in `locale` (the item lying there, the site's

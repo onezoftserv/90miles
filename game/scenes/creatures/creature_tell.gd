@@ -1,0 +1,182 @@
+class_name CreatureTell
+extends Node2D
+## creature-tells ("Drawn windups", "Se cansan y se van"): the `Tell` child of creature.tscn, in
+## `art_view`, on every peer. It reads its creature's synced `windup` and `state_id` and draws:
+## - the windup before a hit, timed by the host: a land creature raises two claws that redden and
+##   blink just before the bite; a water creature's fin rises, then dips as it lunges;
+## - the give-up tell while the creature's state is `give_up`: three dots over it, one after the
+##   other across the data's `give_up_s`, with the data's give-up sound once as it starts (only for a
+##   creature on this peer's screen).
+## It tints the look's sprite for both and writes nothing else: never the creature.
+## CreatureRig processes no frames, so tests drive `step` themselves.
+
+const GIVE_UP_STATE: StringName = &"give_up"
+## It sorts just south of its creature, so it draws over the creature's look.
+const SORT_PX: float = 1.0
+## The tell's height over the creature's feet.
+const HEAD_Y: float = -13.0
+const CLAW_REACH_PX: float = 6.0
+const CLAW_SPREAD_PX: float = 5.0
+const FIN_MAX_PX: float = 9.0
+## The last part of a windup blinks, and a fin dips through it.
+const BLINK_FROM: float = 0.7
+const BLINK_S: float = 0.08
+const DOT_GAP_PX: float = 4.0
+const OUTLINE: Color = Color(0.13333334, 0.1254902, 0.20392157)
+const CALM: Color = Color(0.98431373, 0.94901961, 0.21176471)
+const DANGER: Color = Color(0.85098039, 0.14117648, 0.14117648)
+const BLINK: Color = Color(1.0, 1.0, 1.0)
+const FIN: Color = Color(0.24705882, 0.24705882, 0.45490196)
+const DOT: Color = Color(0.79607843, 0.85882353, 0.98823529)
+## The look's sprite while it gives up, and at the blink of a windup.
+const GIVE_UP_TINT: Color = Color(0.8, 0.8, 0.85)
+const BLINK_TINT: Color = Color(1.0, 0.7, 0.7)
+## A give-up sound is heard for a creature this near this peer's player (half the 640x360 view).
+const HEAR_PX: Vector2 = Vector2(320.0, 180.0)
+
+## What is drawn now: the windup (0 none, 1 the hit lands), whether it shows the give-up tell and
+## how far through it is (0 to 1).
+var windup_shown: float = 0.0
+var giving_up: bool = false
+var give_up_t: float = 0.0
+## How many give-up tells have begun, and how many of them were heard here.
+var give_ups: int = 0
+var sounds_played: int = 0
+## True when the windup is drawn as a fin (a creature that never walks on land).
+var fin: bool = false
+
+var _clock_s: float = 0.0
+var _give_up_s: float = 0.0
+
+
+func _ready() -> void:
+	process_priority = 2
+	position = Vector2(0.0, SORT_PX)
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## Reads the creature as it is now, `delta` seconds after the last step, and redraws.
+func step(delta: float) -> void:
+	var creature := get_parent() as Creature
+	if creature == null or creature.data == null:
+		return
+	_clock_s += delta
+	fin = not creature.data.domains.has(CreatureData.Domain.LAND)
+	windup_shown = clampf(creature.windup, 0.0, 1.0)
+	var now: bool = state_of(creature) == GIVE_UP_STATE
+	if now and not giving_up:
+		give_ups += 1
+		_give_up_s = 0.0
+		_play(creature)
+	elif now:
+		_give_up_s += delta
+	giving_up = now
+	var length_s: float = creature.data.give_up_s
+	give_up_t = clampf(_give_up_s / length_s, 0.0, 1.0) if now and length_s > 0.0 else (1.0 if now else 0.0)
+	_tint(creature)
+	queue_redraw()
+
+
+## The creature's synced state as its brain names it, in lower case.
+static func state_of(creature: Creature) -> StringName:
+	if creature.brain == null:
+		return &""
+	var names: Array[StringName] = creature.brain.names()
+	if creature.state_id < 0 or creature.state_id >= names.size():
+		return &""
+	return StringName(String(names[creature.state_id]).to_lower())
+
+
+## True in the blinking end of a windup, on the frames that blink.
+func blinking() -> bool:
+	return windup_shown >= BLINK_FROM and fmod(_clock_s, BLINK_S * 2.0) < BLINK_S
+
+
+## How many of the give-up tell's three dots show now.
+func dots() -> int:
+	if not giving_up:
+		return 0
+	return clampi(int(give_up_t * 3.0) + 1, 1, 3)
+
+
+## How high the fin stands now, in pixels: it rises through the windup and dips at its end.
+func fin_height() -> float:
+	if windup_shown < BLINK_FROM:
+		return FIN_MAX_PX * windup_shown / BLINK_FROM
+	return FIN_MAX_PX * (1.0 - (windup_shown - BLINK_FROM) / (1.0 - BLINK_FROM) * 0.6)
+
+
+func _draw() -> void:
+	var top := Vector2(0.0, HEAD_Y - SORT_PX)
+	if windup_shown > 0.0:
+		if fin:
+			_draw_fin(top)
+		else:
+			_draw_claws(top)
+	if giving_up:
+		for index: int in dots():
+			var at := top + Vector2((index - 1) * DOT_GAP_PX, 0.0)
+			draw_rect(Rect2(at - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
+			draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), DOT)
+
+
+# Two claws lifting over the creature: yellow, then red, blinking white before the bite.
+func _draw_claws(top: Vector2) -> void:
+	var colour: Color = BLINK if blinking() else CALM.lerp(DANGER, windup_shown)
+	var lift: float = roundf(CLAW_REACH_PX * windup_shown)
+	for side: float in [-1.0, 1.0]:
+		var base := top + Vector2(side * 3.0, 5.0)
+		var tip := top + Vector2(side * CLAW_SPREAD_PX, 5.0 - lift)
+		draw_line(base, tip, OUTLINE, 3.0)
+		draw_line(base, tip, colour, 1.0)
+		draw_rect(Rect2(tip - Vector2(1.5, 1.5), Vector2(3.0, 3.0)), OUTLINE)
+		draw_rect(Rect2(tip - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), colour)
+
+
+# A fin standing out of the water over the creature, with a red tip as the strike comes.
+func _draw_fin(top: Vector2) -> void:
+	var height: float = roundf(fin_height())
+	if height <= 0.0:
+		return
+	var foot := top + Vector2(0.0, 6.0)
+	var shape := PackedVector2Array([foot + Vector2(-4.0, 0.0), foot + Vector2(1.0, -height), foot + Vector2(4.0, 0.0)])
+	draw_colored_polygon(shape, BLINK if blinking() else FIN)
+	draw_polyline(PackedVector2Array([shape[0], shape[1], shape[2]]), OUTLINE, 1.0)
+	draw_rect(Rect2(foot + Vector2(0.0, -height - 1.0), Vector2(2.0, 2.0)), CALM.lerp(DANGER, windup_shown))
+	draw_line(foot + Vector2(-6.0, 0.0), foot + Vector2(6.0, 0.0), DOT, 1.0)
+
+
+# The look's sprite: paler while it gives up, flushed at a windup's blink, itself otherwise.
+func _tint(creature: Creature) -> void:
+	var look := creature.get_node_or_null(^"Look") as CreatureLook
+	if look == null or look.sprite == null:
+		return
+	if giving_up:
+		look.sprite.modulate = GIVE_UP_TINT
+	elif blinking():
+		look.sprite.modulate = BLINK_TINT
+	else:
+		look.sprite.modulate = Color.WHITE
+
+
+# The give-up sound, once, for a creature on this peer's screen (always in a rig with no session).
+func _play(creature: Creature) -> void:
+	var id: StringName = creature.data.give_up_sound_id
+	if id.is_empty() or not _on_screen(creature):
+		return
+	sounds_played += 1
+	AudioManager.play_sfx(id, creature.data.give_up_sound_db)
+
+
+func _on_screen(creature: Creature) -> bool:
+	var session := CoopSession.of(creature)
+	if session == null:
+		return true
+	var mine: PlayerBody = session.body(multiplayer.get_unique_id())
+	if mine == null:
+		return false
+	var gap: Vector2 = (creature.global_position - mine.global_position).abs()
+	return gap.x <= HEAR_PX.x and gap.y <= HEAR_PX.y

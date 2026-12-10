@@ -1,8 +1,8 @@
 class_name Crafter
 extends Node
 ## Runs one RecipeData for its player (crafting-inventory "Recipes", "Workbench", "Shared builds"):
-## a station craft takes the recipe's time at a workbench in reach and consumes inputs and tool
-## wear only when it completes; a build-site recipe places a BuildSite the player then works.
+## a station craft takes the recipe's time at a workbench in reach (paying the recipe's work cost,
+## if it has one, each second: rope-refining) and consumes inputs and tool wear only when it completes; a build-site recipe places a BuildSite the player then works.
 ## A ground recipe (crafting-inventory "Ground craft") needs no bench: the player's ground craft
 ## point, made here, is held where they stand and `make_on_ground` makes the structure.
 ## Host only: the host steps it from the player's physics frame. Clients never run it (they only
@@ -243,7 +243,13 @@ func _advance_station(delta: float) -> void:
 	if not is_instance_valid(_station) or not _in_reach(_station):
 		cancel()
 		return
-	_elapsed_s += delta
+	# rope-refining (crafting-inventory "Refining costs energy"): a bench recipe with a work cost
+	# charges each second worked as a build site does; with no energy it goes at the recipe's
+	# slow-work factor, or stops when that is 0. A recipe with no cost counts the seconds as before.
+	var work_s: float = delta
+	if _recipe.has_work_cost():
+		work_s = _pay_for_work(_recipe, delta * _speed(_recipe))
+	_elapsed_s += work_s
 	if _elapsed_s < recipe_time(_recipe):
 		return
 	var recipe := _recipe

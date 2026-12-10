@@ -19,7 +19,7 @@ const HANDLED: Array[EffectData.Kind] = [
 	EffectData.Kind.GIVE_ITEM, EffectData.Kind.TAKE_ITEM, EffectData.Kind.START_ROUTE,
 	EffectData.Kind.SET_FLAG, EffectData.Kind.CLEAR_FLAG, EffectData.Kind.NOISE, EffectData.Kind.SMOKE,
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
-	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND,
+	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS,
 ]
 
 

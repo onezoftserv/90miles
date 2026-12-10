@@ -253,11 +253,17 @@ func test_company_restores_2_per_minute_day_or_night() -> void:
 	assert_almost_eq(meters.morale, 54.0, TOLERANCE, "night, not alone")
 
 
+# Re-pinned 2026-12-10 (animo-tiers, survival-meters "Ánimo tiers"): the lowest tier is entered below
+# 20 and left only at 25, so that it never flickers on its line. One fire's +5 (15 to 20) is no longer
+# enough; a second one (25) ends them.
 func test_a_fire_ends_the_hallucinations() -> void:
 	meters.morale = 45.0
 	meters.morale_event(SurvivalMeters.MoraleEvent.ALLY_DIED)
 	meters.morale_event(SurvivalMeters.MoraleEvent.FIRE_LIT)
 	assert_eq(meters.morale, 20.0)
+	assert_true(meters.hallucinating, "20 is inside the band")
+	meters.morale_event(SurvivalMeters.MoraleEvent.FIRE_LIT)
+	assert_eq(meters.morale, 25.0)
 	assert_false(meters.hallucinating)
 
 

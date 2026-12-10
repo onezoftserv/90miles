@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SquallPressureTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/squall_pressure_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+weather_id = &"squall"
+grace_s = 240.0
+rest_s = 180.0
+goal_min = 80.0
+goal_max = 120.0
+rise_per_s = Array[float]([0.14, 0.15, 0.17, 0.19, 0.21, 0.24])
+forecast_lead_s = 90.0
+forecast_sound_id = &"thunder"
+forecast_sound_db = -20.0
+line_s = 4.5
+hint_es = "Viene agua"
+hint_en = "Rain coming"
+lines_es = PackedStringArray("Me 'tá doliendo la rodilla. Viene agua.", "Huele a tierra mojá' y aquí no hay tierra. Eso es turbonada.", "El aire se quedó quieto. Cuando se queda así, algo viene.", "A mi abuelo le avisaba un callo. A mí, la rodilla: va a llover.", "Las nubes se 'tán poniendo prietas pa'llá. Hay que amarrar to'.", "Este bochorno no es normal. Se va a caer el cielo.")
+lines_en = PackedStringArray("My knee's aching. Rain's coming.", "Smells like wet earth and there's no earth out here. That's a turbonada.", "The air's gone still. When it goes like that, something's coming.", "My grandfather had a corn that warned him. Me, it's the knee: rain.", "The clouds are going dark pa'llá. Time to tie everything down.", "This heat isn't normal. The sky's about to come down.")

@@ -8,6 +8,8 @@ extends Node2D
 const SCENE: PackedScene = preload("res://scenes/creatures/creature.tscn")
 const SYNC_NAME: StringName = &"Sync"
 const SYNC_INTERVAL_S: float = 0.1
+## creature-tells: every creature in the tree (a pack call looks its own kind up here).
+const GROUP: StringName = &"creatures"
 
 ## Host, patrol boats (guardacostas-stealth): the boat raised an alert. `cause` is &"sight", &"water",
 ## &"smoke" or &"noise"; `position` is where its light aims, in pixels. Emitted once per alert, never
@@ -25,6 +27,9 @@ var nest: Vector2 = Vector2.ZERO
 ## Synced: where it faces, and the brain's state.
 var facing: Vector2 = Vector2.DOWN
 var state_id: int = 0
+## Synced (creature-tells "Drawn windups"): how far its next hit's windup is, 0 (none) to 1 (it
+## lands). The host's brain writes it each tick; every peer draws the tell from it.
+var windup: float = 0.0
 ## Seconds before it frees itself; negative means it stays (the crossing's visual shark).
 var lifetime_s: float = -1.0
 ## Host: the bodies (instance ids) that have seen it, so its sighting effects reach each once.
@@ -67,6 +72,7 @@ static func make(creature_data: CreatureData) -> Creature:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	var shoo_counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
 	interactable.hold_time_s = data.interact_hold_s if data != null else 0.0
 	if data != null and not data.interact_prompt_id.is_empty():
@@ -90,7 +96,7 @@ func _ready() -> void:
 ## none.
 func attach_sync() -> void:
 	var config := SceneReplicationConfig.new()
-	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer"]
+	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup"]
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
 		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])
@@ -150,6 +156,7 @@ func advance(delta: float) -> void:
 		return
 	if world == null or brain == null:
 		return
+	windup = 0.0
 	brain.tick(self, world, delta)
 	state_id = brain.state
 

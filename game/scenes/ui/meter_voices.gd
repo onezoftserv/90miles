@@ -1,0 +1,103 @@
+class_name MeterVoices
+extends Node
+## meter-voices, ui-shell "Spoken meter lines": when a player's meter falls below a step (50 and 25
+## of its wellness; Calor counts down from 100), their character says a short handwritten line over
+## their head in the quick-chat speech bubble. The lines are the METER_VOICES dialogue
+## (game/resources/dialogue/meter_voices.tres), one state per meter and step; the numbers are
+## game/resources/meter_voice_tuning.tres. Which step is due is MeterVoice's logic.
+## Every peer runs this over every player it sees, from the meters the host already replicates, so
+## a teammate's line shows over them with no message sent; alone it is the same over the one player.
+## Feedback only: it reads the meters and adds a bubble, never changes the simulation.
+
+## A line was put over `peer_id`'s player: its set's key and the line's id.
+signal line_spoken(peer_id: int, key: StringName, line_id: StringName)
+
+const CONTENT_ID: StringName = &"meter_voices"
+const TUNING_PATH: String = "res://resources/meter_voice_tuning.tres"
+
+var session: CoopSession = null
+var tuning: MeterVoiceTuning = load(TUNING_PATH) as MeterVoiceTuning
+## The line sets by key (DeathLines keeps any dialogue's states by key and picks by seed and count).
+var lines: DeathLines = null
+## Whether the HUD wants no new line now (a screen is up).
+var held: bool = false
+
+var _voices: Dictionary[PlayerBody, MeterVoice] = {}
+
+
+func bind(run_session: CoopSession) -> void:
+	session = run_session
+	if lines == null:
+		lines = DeathLines.from_catalog(GameState.content, CONTENT_ID)
+
+
+func _process(delta: float) -> void:
+	tick(delta)
+
+
+## One drawn frame over every player of the session.
+func tick(delta: float) -> void:
+	if not is_instance_valid(session) or tuning == null or lines == null:
+		return
+	# Untyped: a freed body cannot be assigned to a typed loop variable.
+	var gone: bool = false
+	for player: Variant in _voices.keys():
+		gone = gone or not is_instance_valid(player)
+	if gone:
+		# A typed dictionary cannot erase a freed key: keep the living ones in a new one.
+		var kept: Dictionary[PlayerBody, MeterVoice] = {}
+		for player: Variant in _voices.keys():
+			if is_instance_valid(player):
+				kept[player as PlayerBody] = _voices[player]
+		_voices = kept
+	for peer_id: int in session.peer_ids():
+		var player := session.body(peer_id)
+		if player == null or player.meters == null:
+			continue
+		var voice: MeterVoice = _voices.get(player)
+		if voice == null:
+			voice = MeterVoice.new(tuning)
+			_voices[player] = voice
+		var meters: SurvivalMeters = player.meters
+		if meters.dead:
+			voice.reset()
+			continue
+		var key: StringName = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
+		if key == &"":
+			continue
+		var line := lines.line_for(key, pick_seed(player), voice.said_counts[key] - 1) if lines.count(key) > 0 else null
+		if line == null:
+			continue
+		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session)), null, tuning.show_s)
+		wrap_bubble(bubble, tuning.wrap_px)
+		line_spoken.emit(peer_id, key, line.id)
+
+
+## The seed `player`'s lines are picked from: the run's seed and the player's look slot, so every
+## peer picks the same variant and two players do not start on the same one.
+func pick_seed(player: PlayerBody) -> int:
+	return int(session.world_state.get("run_seed", 0)) + player.look_slot
+
+
+## The MeterVoice that watches `player`, or null before its first frame.
+func voice_of(player: PlayerBody) -> MeterVoice:
+	return _voices.get(player)
+
+
+## Lets `bubble`'s label wrap at `width` pixels, kept centred over the speaker; the bubble places
+## itself by the label's height, so a line of several rows grows upwards.
+static func wrap_bubble(bubble: SpeechBubble, width: float) -> void:
+	if bubble == null or bubble.label == null or width <= 0.0:
+		return
+	var label: Label = bubble.label
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.position.x = -width / 2.0
+	label.size.x = width
+	label.custom_minimum_size.x = width
+
+
+# Whether `player` cannot speak now: down, hidden (at sea, staged), already speaking, or held.
+func _quiet(player: PlayerBody) -> bool:
+	var meters: SurvivalMeters = player.meters
+	return held or meters.downed or meters.last_stand or not player.is_visible_in_tree() \
+		or player.has_node(NodePath(CoopSession.BUBBLE_NAME))

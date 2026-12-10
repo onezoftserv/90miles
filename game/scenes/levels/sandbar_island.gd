@@ -142,6 +142,8 @@ func furnish(session: CoopSession) -> void:
 	_place_water_and_signs()
 	_place_palm_sync()
 	_place_chest()
+	# tool-verbs (island-generation "Buried caches"): rolled after the island is built, by their keeper.
+	BuriedCaches.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
 	routes.name = ROUTES_NAME
 	session.add_child(routes)

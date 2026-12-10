@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="FadeTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/fade_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+out_s = 0.4
+in_s = 0.4
+line_hold_s = 1.5
+bare_hold_s = 0.15
+skip_in_s = 0.2
+skip_after_s = 0.25
+safety_s = 5.0
+max_step_s = 0.1
+travel_color = Color(0, 0, 0, 1)
+landing_color = Color(1, 1, 1, 1)
+soft_landing_color = Color(0.5, 0.47, 0.4, 1)
+ending_color = Color(0, 0, 0, 1)
+line_color = Color(1, 0.93, 0.87, 1)
+header_color = Color(0.72, 0.66, 0.58, 1)
+freeze_frame = true

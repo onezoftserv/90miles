@@ -61,7 +61,9 @@ static func art_key(layout: IslandLayoutData) -> StringName:
 
 ## The generated island for (`chain`, `index`, `run_seed`), from the cache when it is there.
 static func generated_island(chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
-	var key: String = "%d|%s|%d|%d" % [run_seed, chain.id, index, chain.get_instance_id()]
+	# reef-growth: the ramp stage is part of the key, so a test's other journey never reads an
+	# island of another size.
+	var key: String = "%d|%s|%d|%d|%d" % [run_seed, chain.id, index, chain.get_instance_id(), Journey.stage(index)]
 	if _cache.has(key):
 		return _cache[key]
 	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog)

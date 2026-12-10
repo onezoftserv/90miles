@@ -104,6 +104,8 @@ A day is 12 real minutes: dawn (1), day (5), dusk (1), night (5). One in-game ho
 | Fog | Islands hidden, searchlights useless, sharks hunt by smell (blood matters more) | Gray screen edges |
 | Hurricane (storm key only) | Environmental boss: survive the night, rebuild | NPC warns a day ahead |
 
+**El barómetro** (`squall-pressure`, 2026-12-10). A squall is no longer a roll at each phase. The host keeps a hidden pressure that does not rise in a run's first 4 minutes, then rises every second of open sky, faster with each island reached (0.14 a second on the first, 0.24 on the sixth), and breaks into a squall at a goal between 80 and 120 picked from the run seed. After a squall it starts again from zero, 3 minutes later. So one always comes (the first between about 13.5 and 18.5 minutes into a run), never two in a row, never at the start, and the same seed gives the same squalls. 90 s before the horizon line the local player feels it and says so ("Me 'tá doliendo la rodilla. Viene agua."), a far rumble plays and the weather window reads "Viene agua" until it falls: two and a half minutes to tie down, light nothing, or get the raft to the water. Numbers and lines are in `game/resources/squall_pressure.tres`. Solo is the same.
+
 Tides flip every half day. Low tide exposes reef paths, tide pools and the man o' war; high tide floods mangrove paths and lets the repairable boat float.
 
 Night is cooler (thirst ×0.5) but dark. Searchlights, crocodiles and crabs come out. Players need a fire, which the patrols can see.

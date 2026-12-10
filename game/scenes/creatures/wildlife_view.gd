@@ -1,0 +1,209 @@
+class_name WildlifeView
+extends Node2D
+## creature-tells "La desbandada": the ambient wildlife of an island or a crossing, the `Wildlife`
+## child of sandbar_island.tscn and crossing.tscn, in `art_view`, on every peer. It lays the kinds
+## of WildlifeTuning out (on an island: on free cells of each kind's terrains, the same on every
+## peer since the dice are the layout's id; on a crossing: flyers beside the vessel) and steps them
+## against the threats this peer can see in the host-synced state: every creature whose data has a
+## `scare_radius_tiles`, a patrol boat's dinghy while its squad is out, and a crossing's warned
+## shark fins. An animal bolts when a threat comes within that radius of it, away from the threat,
+## so the animals between a threat and a player go off before the threat gets there. It reads the
+## session and writes nothing: no animal is on the simulation, blocks a step or is ever synced.
+## Like DecorView it reads its parent and the session by their fields, never by their classes: the
+## island and crossing scenes hold this script, so naming those classes here would load in a ring.
+
+const TILE: float = 16.0
+## On a crossing it draws over the sea and its hazards, under the deck's riders.
+const SEA_Z: int = -18
+## PlayerBody.GROUP (see the note on classes above).
+const PLAYER_GROUP: StringName = &"players"
+
+var tuning: WildlifeTuning = WildlifeTuning.standard()
+## The animals, typed with the base class (a typed array of its own class leaks at exit).
+var critters: Array[Node2D] = []
+## Tests may hand the threats in ((x, y, radius px) in this node's coordinates) instead of the session's.
+var threat_override: Variant = null
+
+var _laid_for: Object = null
+
+
+func _init() -> void:
+	add_to_group(&"art_view")
+	y_sort_enabled = true
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## Lays the animals out if the island (or crossing) changed, then steps each against the threats.
+func step(delta: float) -> void:
+	var source: Node = get_parent()
+	var crossing: Node = source if source != null and source.has_method(&"deck_rect") else null
+	var built := source.get(&"built") as IslandLayout if source != null and crossing == null else null
+	var key: Object = crossing if crossing != null else built
+	if key != _laid_for:
+		_laid_for = key
+		_clear()
+		if crossing != null:
+			z_index = SEA_Z
+			_lay_at_sea()
+		elif built != null:
+			_lay_on(built, source.get(&"layout") as IslandLayoutData)
+	if crossing != null:
+		_follow_vessel(crossing)
+	var seen: PackedVector3Array = threats()
+	var players: PackedVector2Array = _players()
+	var phase: DataEnums.DayPhase = WeatherManager.phase()
+	for node: Node2D in critters:
+		var critter := node as WildlifeCritter
+		var out: bool = critter.kind.phases.is_empty() or critter.kind.phases.has(phase)
+		critter.step(delta, seen, players, out)
+
+
+## The threats this peer sees now, as (x, y, scare radius px) in this node's coordinates.
+func threats() -> PackedVector3Array:
+	if threat_override is PackedVector3Array:
+		return threat_override
+	var found := PackedVector3Array()
+	var entities: Node = _entities()
+	if entities != null:
+		for node: Node in entities.get_children():
+			var creature := node as Node2D
+			var data := creature.get(&"data") as CreatureData if creature != null else null
+			if data == null or creature.is_queued_for_deletion() or data.scare_radius_tiles <= 0.0:
+				continue
+			var radius: float = data.scare_radius_tiles * TILE
+			found.append(_threat(creature.global_position, radius))
+			# A patrol boat's dinghy while its squad is out, where the boat's SquadLook draws it.
+			var squad: Node = creature.get_node_or_null(^"SquadLook")
+			if squad != null and squad.get(&"dinghy_visible") == true:
+				found.append(_threat(squad.get(&"dinghy_px") as Vector2, radius))
+	var source: Node = get_parent()
+	var fins: Variant = source.get(&"fins") if source != null else null
+	if fins is Dictionary:
+		var shark := GameState.content.get_entry(&"creatures", tuning.fin_creature_id) as CreatureData
+		var radius: float = shark.scare_radius_tiles * TILE if shark != null else 0.0
+		var shooed: Variant = source.get(&"shooed")
+		for index: Variant in fins:
+			if radius > 0.0 and fins[index] is Vector2 and not (shooed is Dictionary and (shooed as Dictionary).has(index)):
+				found.append(_threat(fins[index] as Vector2, radius))
+	return found
+
+
+## The cells of `built` something stands on (the rule RaidDirector digs its nest by).
+static func taken_cells(built: IslandLayout) -> Dictionary[Vector2i, bool]:
+	var taken: Dictionary[Vector2i, bool] = {built.solo_spawn: true, built.workbench: true, built.raft_site: true, built.chest: true}
+	var lists: Array[Array] = [built.coop_spawns, built.palms, built.tide_pools, built.drink_spots, built.hut_cells]
+	for list: Array in lists:
+		for cell: Vector2i in list:
+			taken[cell] = true
+	for entries: Array in [built.pickups, built.signs, built.decor]:
+		for entry: Dictionary in entries:
+			taken[entry["cell"]] = true
+	return taken
+
+
+## Where `kind`'s animals stand on `built`: up to `per_island` free cells of its terrains, at least
+## the tuning's gap from each of `used` (and from each other) and its clear distance from the
+## landing spawn. The picks are appended to `used`. Pure: `dice` decides.
+static func island_spots(built: IslandLayout, kind: WildlifeKind, rules: WildlifeTuning, dice: RandomNumberGenerator, used: PackedVector2Array) -> PackedVector2Array:
+	var taken: Dictionary[Vector2i, bool] = taken_cells(built)
+	var cells: Array[Vector2i] = []
+	for y: int in built.size.y:
+		for x: int in built.size.x:
+			var cell := Vector2i(x, y)
+			if kind.terrains.has(built.terrain.terrain_at(cell)) and not taken.has(cell):
+				cells.append(cell)
+	var spots := PackedVector2Array()
+	var spawn: Vector2 = IslandLayout.cell_center(built.solo_spawn)
+	while spots.size() < kind.per_island and not cells.is_empty():
+		var at: Vector2 = IslandLayout.cell_center(cells.pop_at(dice.randi_range(0, cells.size() - 1)))
+		var free: bool = built.solo_spawn.x < 0 or at.distance_to(spawn) >= rules.clear_tiles * TILE
+		for other: Vector2 in used:
+			free = free and at.distance_to(other) >= rules.min_gap_tiles * TILE
+		if free:
+			spots.append(at)
+			used.append(at)
+	return spots
+
+
+func _lay_on(built: IslandLayout, layout: IslandLayoutData) -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash(["wildlife", String(layout.id) if layout != null else ""])
+	var used := PackedVector2Array()
+	for kind: WildlifeKind in tuning.kinds:
+		for at: Vector2 in island_spots(built, kind, tuning, dice, used):
+			var facing: Vector2 = Vector2.LEFT if dice.randf() < 0.5 else Vector2.RIGHT
+			_add(WildlifeCritter.make(kind, at, dice.randf() * tuning.react_spread_s, facing))
+
+
+func _lay_at_sea() -> void:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash("wildlife at sea")
+	for kind: WildlifeKind in tuning.kinds:
+		if kind.escape != WildlifeKind.Escape.FLY:
+			continue
+		for index: int in kind.at_sea:
+			var critter := WildlifeCritter.make(kind, Vector2.ZERO, dice.randf() * tuning.react_spread_s, Vector2.UP)
+			critter.at_sea = true
+			_add(critter)
+
+
+# The flyers keep their places round the vessel: spread on a ring its size plus the kind's gap. The
+# crossing's deck and fins are in the session's coordinates, as its creatures' positions are.
+func _follow_vessel(crossing: Node) -> void:
+	var deck: Rect2 = crossing.call(&"deck_rect")
+	var count: int = critters.size()
+	for index: int in count:
+		var critter := critters[index] as WildlifeCritter
+		var angle: float = TAU * (float(index) + 0.5) / float(count) - PI / 2.0
+		var reach: Vector2 = deck.size / 2.0 + Vector2.ONE * critter.kind.sea_gap_tiles * TILE
+		var first: bool = critter.home == Vector2.ZERO
+		critter.home = to_local(deck.get_center() + Vector2(cos(angle), sin(angle)) * reach)
+		if first:
+			critter.position = critter.home
+
+
+func _add(critter: WildlifeCritter) -> void:
+	critter.add_to_group(&"art_view")
+	add_child(critter)
+	critters.append(critter)
+
+
+func _clear() -> void:
+	for node: Node2D in critters:
+		if is_instance_valid(node):
+			node.queue_free()
+	critters.clear()
+
+
+# The session's entities node (its creatures); null outside a session. An island is not under its
+# session but keeps it (the `_session` it was furnished with); a crossing is the session's child.
+func _entities() -> Node:
+	var at: Node = get_parent()
+	var kept: Variant = at.get(&"_session") if at != null else null
+	if is_instance_valid(kept) and kept is Node:
+		at = kept as Node
+	while is_instance_valid(at):
+		var entities: Variant = at.get(&"entities")
+		if is_instance_valid(entities) and entities is Node:
+			return entities as Node
+		at = at.get_parent()
+	return null
+
+
+func _threat(at_global: Vector2, radius_px: float) -> Vector3:
+	var at: Vector2 = to_local(at_global)
+	return Vector3(at.x, at.y, radius_px)
+
+
+# Every player body this peer has, in this node's coordinates (the animals sidestep them).
+func _players() -> PackedVector2Array:
+	var found := PackedVector2Array()
+	if not is_inside_tree():
+		return found
+	for node: Node in get_tree().get_nodes_in_group(PLAYER_GROUP):
+		if node is Node2D:
+			found.append(to_local((node as Node2D).global_position))
+	return found

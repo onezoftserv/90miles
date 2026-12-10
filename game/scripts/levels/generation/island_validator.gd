@@ -15,10 +15,7 @@ static func check(chain: ChainData, built: IslandLayout, pois: Array[Dictionary]
 	if grid.cell_count() == 0:
 		failures.append("size: the island has no cells")
 		return failures
-	var terrain := grid.filled(T.DEEP)
-	for cell: Vector2i in built.terrain.cells:
-		if grid.has(cell):
-			terrain[grid.index_of(cell)] = built.terrain.cells[cell]
+	var terrain: PackedInt32Array = _terrain_of(grid, built)
 	var land: PackedInt32Array = grid.mask_of(terrain, LAND)
 	_check_land(chain, grid, land, failures)
 	_check_pois(chain, pois, catalog, failures)
@@ -30,6 +27,14 @@ static func check(chain: ChainData, built: IslandLayout, pois: Array[Dictionary]
 	_check_landing(chain, built, failures)
 	_check_walks(chain, grid, built, land, walk, pois, failures)
 	return failures
+
+
+static func _terrain_of(grid: IslandGrid, built: IslandLayout) -> PackedInt32Array:
+	var terrain := grid.filled(T.DEEP)
+	for cell: Vector2i in built.terrain.cells:
+		if grid.has(cell):
+			terrain[grid.index_of(cell)] = built.terrain.cells[cell]
+	return terrain
 
 
 static func _check_land(chain: ChainData, grid: IslandGrid, land: PackedInt32Array, failures: PackedStringArray) -> void:
@@ -140,6 +145,11 @@ static func _check_walks(chain: ChainData, grid: IslandGrid, built: IslandLayout
 		if land[i] != 0:
 			far = maxi(far, walk[i])
 	_band("far end", far, chain.far_end_walk_s, failures)
+	# reef-growth "Zones spread".
+	if chain.poi_spread_walk_s > 0.0:
+		var spread: int = PoiPlacer.zone_spread(grid, grid.mask_of(_terrain_of(grid, built), IslandLayout.WALKABLE), pois, walk)
+		if spread < PoiPlacer.spread_floor(chain.poi_spread_walk_s):
+			failures.append("walk: zones spread %.1f s, under %.1f" % [spread / PoiPlacer.HALF_TILES_PER_S, chain.poi_spread_walk_s])
 
 
 static func _band(what: String, half_tiles: int, seconds: Vector2, failures: PackedStringArray) -> void:

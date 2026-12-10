@@ -7,6 +7,10 @@ extends CreatureBrain
 ## (water, a lit fire's light, a beached raft), RETREAT home when it has bitten enough or the raid is
 ## called off. Home is `creature.nest`; a raider that got home is `gone` and the director removes it.
 ## It never enters water, so it never follows a player into the shallows.
+## creature-tells "Se cansan y se van": once it has its quarry in sight the march is a chase. A
+## chase that outruns its leash, or whose player steps into the water, is given up: GIVE_UP (the
+## tell), RETREAT to the nest, a rest there, and out again while the raid lasts. The raiders its
+## pack call reaches go for the same player. During PINCH `windup` fills until the bite.
 
 enum State {
 	GATHER,
@@ -15,6 +19,7 @@ enum State {
 	STEAL,
 	HOLD,
 	RETREAT,
+	GIVE_UP,
 }
 
 ## Within this many tiles a raider is next to its quarry, a stash or its nest.
@@ -40,7 +45,7 @@ var _wander_goal: Vector2 = Vector2.ZERO
 
 
 func names() -> Array[StringName]:
-	return [&"GATHER", &"MARCH", &"PINCH", &"STEAL", &"HOLD", &"RETREAT"]
+	return [&"GATHER", &"MARCH", &"PINCH", &"STEAL", &"HOLD", &"RETREAT", &"GIVE_UP"]
 
 
 ## Sends the raider out (the warning is over).
@@ -78,13 +83,29 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		enter(State.HOLD)
 		forget_path()
 		_windup_s = 0.0
+		end_chase()
+		give_up_phase = GiveUp.NONE
 		_run(creature, world, creature.position - fire.global_position, delta)
 		return
 	if called_home or not creature.carried.is_empty() or bites >= world.threat.bites_per_raider:
+		end_chase()
+		give_up_phase = GiveUp.NONE
 		_go_home(creature, world, delta)
 		return
+	if give_up_step(creature, world, delta, creature.nest, world.nav.dry(), State.GIVE_UP, State.RETREAT):
+		return
+	if chase_target != null:
+		if not world.prey().has(chase_target):
+			end_chase()
+		elif must_give_up(creature, world):
+			_windup_s = 0.0
+			start_give_up(creature)
+			give_up_step(creature, world, 0.0, creature.nest, world.nav.dry(), State.GIVE_UP, State.RETREAT)
+			return
 	var player := _player_target(creature, world)
 	if player != null:
+		if chase_target != null and player != chase_target:
+			end_chase()
 		_attack(creature, world, player, delta)
 		return
 	_windup_s = 0.0
@@ -103,6 +124,9 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 # the raider. A player who stepped into shelter since is not bitten.
 func _attack(creature: Creature, world: CreatureWorld, body: PlayerBody, delta: float) -> void:
 	var data := creature.data
+	# creature-tells: with the player in sight the march is a chase, and the pack is called to it.
+	if chase_target != body and data.leash_tiles > 0.0 and creature.position.distance_to(body.global_position) <= data.sight_radius_tiles * CreatureNav.TILE:
+		begin_chase(creature, world, body, true)
 	if creature.position.distance_to(body.global_position) > ADJACENT_TILES * CreatureNav.TILE:
 		_windup_s = 0.0
 		enter(State.MARCH)
@@ -111,8 +135,10 @@ func _attack(creature: Creature, world: CreatureWorld, body: PlayerBody, delta: 
 	enter(State.PINCH)
 	creature.facing = (body.global_position - creature.position).normalized()
 	_windup_s += delta
+	creature.windup = windup_of(data, _windup_s)
 	if _windup_s < data.attack_cooldown_s:
 		return
+	creature.windup = 0.0
 	_windup_s -= data.attack_cooldown_s
 	world.pinch(body, data)
 	bites += 1
@@ -122,6 +148,19 @@ func _attack(creature: Creature, world: CreatureWorld, body: PlayerBody, delta: 
 			creature.carried[id] = creature.carried.get(id, 0) + 1
 			forget_path()
 			enter(State.STEAL)
+
+
+# creature-tells: a called raider with no player of its own in reach turns on the caller's.
+func join_chase(creature: Creature, world: CreatureWorld, target: PlayerBody) -> bool:
+	if not released or gone or called_home or chase_target != null or give_up_phase != GiveUp.NONE:
+		return false
+	if not creature.carried.is_empty() or bites >= world.threat.bites_per_raider or state == State.PINCH:
+		return false
+	quarry = target
+	chase_target = target
+	chase_origin = creature.position
+	forget_path()
+	return true
 
 
 func _take_from_ground(creature: Creature, world: CreatureWorld, stash: WorldItem) -> void:

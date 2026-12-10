@@ -5,10 +5,17 @@ extends RefCounted
 ## phase. A weather with a warning lead is announced first (weather_warned), then starts that
 ## many seconds later; one with a duration hands over to its followed-by weather when it ends.
 ## Clients set rolls_enabled to false and take the host's state instead.
+## squall-pressure: a weather whose trigger is PRESSURE is never rolled. While the sky is open (no
+## weather warned, that weather not falling) the host's SquallPressure rises, and when it breaks
+## the weather is announced like a rolled one. Shortly before that the forecast flag goes up
+## (weather_forecast) and stays up until the weather starts. With rolls_enabled false the pressure
+## stands still too.
 
 ## `weather_id` was rolled and will start in `starts_in_s`.
 signal weather_warned(weather_id: StringName, starts_in_s: float)
 signal weather_changed(weather_id: StringName)
+## `weather_id` is on its way: felt before it is warned (squall-pressure).
+signal weather_forecast(weather_id: StringName)
 
 const DEFAULT_ID: StringName = &"calm"
 ## Float slack when a countdown reaches zero.
@@ -21,6 +28,13 @@ var current_left_s: float = 0.0
 ## The warned weather, or null.
 var pending: WeatherData = null
 var pending_in_s: float = -1.0
+## The pressure behind the squalls, or null (a cycle built with no pressure only rolls).
+var pressure: SquallPressure = null
+## True from the forecast until the pressure's weather starts. Clients take it from the host.
+var forecast: bool = false
+## Host: islands reached so far (1 on the first), which sets how fast the pressure rises. Unset
+## or no longer valid, the run counts as on its first island.
+var islands_source: Callable = Callable()
 
 var _states: Dictionary[StringName, WeatherData] = {}
 var _rolled: Array[WeatherData] = []
@@ -81,6 +95,32 @@ func advance(delta: float) -> void:
 		if current_left_s <= EPSILON_S:
 			var next_id: StringName = current.followed_by_weather_id if not current.followed_by_weather_id.is_empty() else DEFAULT_ID
 			_start(_states[next_id] if _states.has(next_id) else _states[DEFAULT_ID])
+	_advance_pressure(delta)
+
+
+## Host: a new run under `run_seed`: no pressure, no forecast, the opening grace ahead.
+func reset_pressure(run_seed: int) -> void:
+	forecast = false
+	if pressure != null:
+		pressure.reset(run_seed)
+
+
+## The id of the weather the pressure breaks into, or empty with no pressure.
+func pressure_weather_id() -> StringName:
+	return pressure.tuning.weather_id if pressure != null else &""
+
+
+## Takes the host's forecast flag.
+func apply_forecast(on: bool) -> void:
+	_set_forecast(on)
+
+
+## Islands reached, as the pressure reads it.
+func islands_reached() -> int:
+	if not islands_source.is_valid():
+		return 1
+	var value: Variant = islands_source.call()
+	return maxi(int(value), 1) if value is int or value is float else 1
 
 
 ## Takes the host's state without rolling or announcing anything.
@@ -112,6 +152,28 @@ static func _weight(state: WeatherData, phase: DataEnums.DayPhase) -> float:
 	return maxf(state.roll_weight, 0.0)
 
 
+func _advance_pressure(delta: float) -> void:
+	if not rolls_enabled or pressure == null or pending != null:
+		return
+	var id: StringName = pressure.tuning.weather_id
+	if not _states.has(id) or current.id == id:
+		return
+	var islands: int = islands_reached()
+	if pressure.advance(delta, islands):
+		_set_forecast(true)
+		_begin(_states[id])
+	elif pressure.is_forecast(islands):
+		_set_forecast(true)
+
+
+func _set_forecast(on: bool) -> void:
+	if forecast == on:
+		return
+	forecast = on
+	if on:
+		weather_forecast.emit(pressure_weather_id())
+
+
 func _begin(state: WeatherData) -> void:
 	if state.warning_lead_s > 0.0:
 		pending = state
@@ -127,5 +189,9 @@ func _start(state: WeatherData) -> void:
 	var changed: bool = current.id != state.id
 	current = state
 	current_left_s = state.duration_s
+	if pressure != null and state.id == pressure.tuning.weather_id:
+		# Any squall, rolled, scripted or broken, sets the pressure back: never two in a row.
+		pressure.rest()
+		forecast = false
 	if changed:
 		weather_changed.emit(state.id)

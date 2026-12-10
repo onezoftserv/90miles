@@ -14,6 +14,8 @@ enum Kind {
 	HALLUCINATION,
 	## The survivor one-liners (endings-progression "Survivor one-liners"), one state per route id.
 	SURVIVOR_LINES,
+	## The spoken meter lines (meter-voices), one state per meter and step ("thirst_50").
+	METER_VOICES,
 }
 
 ## What the set is for.

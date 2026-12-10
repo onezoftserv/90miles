@@ -36,14 +36,18 @@ func _meters_at(body: PlayerBody, thirst: float, hunger: float, energy: float) -
 
 func test_a_coconut_reads_its_drink_and_its_meal() -> void:
 	_meters_at(user, 50.0, 50.0, 50.0)
-	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10")
+	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
+	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
+	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 · Calor -20")
 
 
 func test_waste_shows_what_is_useful() -> void:
 	_meters_at(user, 94.0, 50.0, 50.0)
-	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 (+6 útil) · Hambre +5 · Energía +10")
+	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
+	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
+	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 (+6 útil) · Hambre +5 · Energía +10 · Cal…")
 	_meters_at(user, 50.0, 50.0, 100.0)
-	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 (+0 útil)", "full energy: the meal's energy is wasted")
+	assert_eq(EffectLine.text(_use(&"coco"), user, null, words), "Sed +15 · Hambre +5 · Energía +10 (+0 útil) · Cal…", "full energy: the meal's energy is wasted")
 
 
 func test_sabila_reads_its_cures_in_order() -> void:
@@ -60,7 +64,9 @@ func test_a_revive_on_a_downed_teammate() -> void:
 	mate.meters.solo = false
 	mate.meters.add(DataEnums.Meter.HEALTH, -mate.meters.health)
 	assert_true(mate.meters.downed)
-	assert_eq(EffectLine.text(_use(&"coco", 1), user, mate, words), "Levanta · Sed +15 · Hambre +5 · Energía +10")
+	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
+	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
+	assert_eq(EffectLine.text(_use(&"coco", 1), user, mate, words), "Levanta · Sed +15 · Hambre +5 · Energía +10 · Cal…")
 	assert_true(mate.meters.downed, "the line changed nothing on the real teammate")
 
 
@@ -70,7 +76,9 @@ func test_a_revive_in_a_solo_last_stand() -> void:
 	user.meters.downed_bonus_s = 15.0
 	user.meters.add(DataEnums.Meter.HEALTH, -user.meters.health)
 	assert_true(user.meters.last_stand)
-	assert_eq(EffectLine.text(_use(&"coco", 1), user, user, words), "Levanta · Sed +15 · Hambre +5 · Energía +10")
+	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20, so
+	# the line names it; a line over the row's 50 glyphs is cut as any long line is.
+	assert_eq(EffectLine.text(_use(&"coco", 1), user, user, words), "Levanta · Sed +15 · Hambre +5 · Energía +10 · Cal…")
 	assert_true(user.meters.last_stand, "still in the last stand")
 
 

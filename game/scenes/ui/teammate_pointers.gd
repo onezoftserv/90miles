@@ -1,0 +1,216 @@
+class_name TeammatePointers
+extends Control
+## teammate-pointers, ui-shell "Off-screen teammate pointers": while a living teammate on the same
+## island has their centre off screen, one 9×9 arrow points at them from where the line from the
+## view's centre to them crosses the raft-site arrow's FRAME, in the same eight directions and with
+## the same two kit icons, tinted green. A downed teammate's arrow is red, blinks (steady with
+## reduce flashes on) and carries their name beside it. A pointer never covers a HUD window, the
+## raft-site arrow or another pointer: it steps along the frame's edge until it is clear, and stays
+## away where no step is. All of them go while the local player is at sea or a screen, the crafting
+## list or a sign note is up. Alone there is no teammate and nothing is drawn (no companion NPC
+## exists yet). Drawing only: it reads the positions and states every peer already has.
+
+const TUNING_PATH: String = "res://resources/teammate_pointer_tuning.tres"
+const FONT_SIZE: int = 8
+## The name's row height in pixels.
+const NAME_HEIGHT: float = 10.0
+
+## The two 9×9 kit arrows (set in run_hud.tscn): straight pointing east, diagonal pointing north-east.
+@export var straight: Texture2D = null
+@export var diagonal: Texture2D = null
+
+var tuning: TeammatePointerTuning = load(TUNING_PATH) as TeammatePointerTuning
+var session: CoopSession = null
+var local_peer: int = CoopSession.HOST_ID
+## Maps a point of the world's canvas into HUD pixels (RunHud.world_to_hud).
+var to_hud: Callable = func(point: Vector2) -> Vector2: return point
+## Whether the HUD wants the pointers away (a screen, the crafting list or a sign note).
+var held: bool = false
+## The rects no pointer covers: the HUD's windows (RunHud.panel_rects) and the raft-site arrow.
+var avoid: Callable = func() -> Array[Rect2]: return []
+
+var _marks: Array[Mark] = []
+var _blink_s: float = 0.0
+var _blink_on: bool = true
+
+
+## One pointer on show.
+class Mark:
+	extends RefCounted
+
+	var peer_id: int = 0
+	var rect: Rect2 = Rect2()
+	var octant: int = -1
+	var downed: bool = false
+	var player_name: String = ""
+	## Where the downed teammate's name is drawn; empty with no name.
+	var name_rect: Rect2 = Rect2()
+
+	func direction() -> Vector2i:
+		return SiteArrow.DIRECTIONS[octant] if octant >= 0 else Vector2i.ZERO
+
+	func same(other: Mark) -> bool:
+		return peer_id == other.peer_id and rect == other.rect and octant == other.octant \
+			and downed == other.downed and player_name == other.player_name and name_rect == other.name_rect
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+## Places the pointers for this frame, or hides them. `delta` moves the downed blink.
+func tick(delta: float = 0.0) -> void:
+	var marks: Array[Mark] = []
+	if not held and tuning != null and is_instance_valid(session) and not session.has_left(local_peer):
+		var blocked: Array[Rect2] = []
+		blocked.assign(avoid.call())
+		for peer_id: int in targets():
+			var player := session.body(peer_id)
+			var point: Vector2 = to_hud.call(player.get_global_transform_with_canvas().origin)
+			if SiteArrow.VIEW.has_point(point):
+				continue
+			var rect: Rect2 = clear_place(SiteArrow.place(point), blocked, tuning.slide_step_px, tuning.slide_tries)
+			if not rect.has_area():
+				continue
+			var mark := Mark.new()
+			mark.peer_id = peer_id
+			mark.rect = rect
+			mark.octant = SiteArrow.octant_of(point)
+			mark.downed = player.meters.downed
+			blocked.append(rect)
+			if mark.downed:
+				mark.player_name = session.player_name(peer_id).left(tuning.name_glyphs)
+				var beside: Rect2 = name_place(rect, mark.direction(), name_width(mark.player_name), tuning.name_gap_px)
+				if not _touches(beside, blocked):
+					mark.name_rect = beside
+					blocked.append(beside)
+			marks.append(mark)
+	var any_downed: bool = false
+	for mark: Mark in marks:
+		any_downed = any_downed or mark.downed
+	var blink_on: bool = true
+	if any_downed and tuning != null and not HurtCues.reduce_flashes:
+		_blink_s += maxf(delta, 0.0)
+		blink_on = fmod(_blink_s * tuning.blink_hz, 1.0) < 0.5
+	else:
+		_blink_s = 0.0
+	if blink_on != _blink_on or not _same(marks, _marks):
+		_marks = marks
+		_blink_on = blink_on
+		queue_redraw()
+
+
+## The peers a pointer may point at, the downed first, then by peer id: every other player who is
+## alive, on the local player's island and drawn in the world.
+func targets() -> Array[int]:
+	var found: Array[int] = []
+	if not is_instance_valid(session):
+		return found
+	var standing: Array[int] = []
+	for peer_id: int in session.peer_ids():
+		if peer_id == local_peer:
+			continue
+		var player := session.body(peer_id)
+		if player == null or player.meters == null or player.meters.dead or session.has_left(peer_id) \
+				or not player.is_inside_tree() or not player.is_visible_in_tree():
+			continue
+		if player.meters.downed:
+			found.append(peer_id)
+		else:
+			standing.append(peer_id)
+	found.append_array(standing)
+	return found
+
+
+## The pointers on show.
+func pointers() -> Array[Mark]:
+	return _marks
+
+
+## The pointer at `peer_id`'s player, or null while there is none.
+func pointer_of(peer_id: int) -> Mark:
+	for mark: Mark in _marks:
+		if mark.peer_id == peer_id:
+			return mark
+	return null
+
+
+## `rect` itself where it touches none of `blocked`; otherwise the nearest place along its edge of
+## the frame, `step` pixels at a time and at most `tries` steps each way, that stays inside
+## SiteArrow.FRAME and touches none; an empty rect where there is no such place.
+static func clear_place(rect: Rect2, blocked: Array[Rect2], step: float, tries: int) -> Rect2:
+	var frame: Rect2 = SiteArrow.FRAME
+	var on_side: bool = rect.position.x <= frame.position.x or rect.end.x >= frame.end.x
+	var along: Vector2 = Vector2.DOWN if on_side else Vector2.RIGHT
+	for n: int in tries * 2 + 1:
+		# 0, +1, -1, +2, -2, ...
+		var steps: int = (n + 1) / 2 * (1 if n % 2 == 1 else -1)
+		var moved := Rect2(rect.position + along * step * float(steps), rect.size)
+		if frame.encloses(moved) and not _touches(moved, blocked):
+			return moved
+	return Rect2()
+
+
+## Where a name `width` pixels wide goes beside the arrow at `rect` pointing `direction`: on the
+## arrow's inner side (towards the view's centre), `gap` pixels off, kept inside SiteArrow.FRAME.
+static func name_place(rect: Rect2, direction: Vector2i, width: float, gap: float) -> Rect2:
+	var frame: Rect2 = SiteArrow.FRAME
+	var size := Vector2(ceilf(width), NAME_HEIGHT)
+	var centre: Vector2 = rect.get_center()
+	var at := Vector2(centre.x - size.x / 2.0, centre.y - size.y / 2.0)
+	var on_side: bool = rect.position.x <= frame.position.x or rect.end.x >= frame.end.x
+	if on_side:
+		at.x = rect.end.x + gap if rect.position.x <= frame.position.x else rect.position.x - gap - size.x
+	elif direction.y < 0 or (direction.y == 0 and centre.y < frame.get_center().y):
+		at.y = rect.end.y + gap
+	else:
+		at.y = rect.position.y - gap - size.y
+	at = at.clamp(frame.position, (frame.end - size).max(frame.position))
+	return Rect2(at.floor(), size)
+
+
+## The width of `text` in the HUD's font.
+func name_width(text: String) -> float:
+	var font: Font = get_theme_default_font()
+	if font == null:
+		return float(text.length()) * HudStyle.GLYPH_PX
+	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
+
+
+static func _touches(rect: Rect2, blocked: Array[Rect2]) -> bool:
+	for other: Rect2 in blocked:
+		if rect.intersects(other):
+			return true
+	return false
+
+
+static func _same(a: Array[Mark], b: Array[Mark]) -> bool:
+	if a.size() != b.size():
+		return false
+	for i: int in a.size():
+		if not a[i].same(b[i]):
+			return false
+	return true
+
+
+func _draw() -> void:
+	if tuning == null:
+		return
+	var font: Font = get_theme_default_font()
+	for mark: Mark in _marks:
+		# As SiteArrow: even octants are the straight arrow turned from east, odd ones the diagonal
+		# turned from north-east, each by whole quarter turns.
+		var texture: Texture2D = straight if mark.octant % 2 == 0 else diagonal
+		if texture != null:
+			var quarter_turns: int = mark.octant / 2 if mark.octant % 2 == 0 else ((mark.octant + 1) / 2) % 4
+			var colour: Color = tuning.tint
+			if mark.downed:
+				colour = tuning.downed_tint if _blink_on else Color.WHITE
+			draw_set_transform(mark.rect.position + SiteArrow.ARROW_SIZE / 2.0, float(quarter_turns) * PI / 2.0, Vector2.ONE)
+			draw_texture(texture, -SiteArrow.ARROW_SIZE / 2.0, colour)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if mark.name_rect.has_area() and font != null:
+			var base := Vector2(mark.name_rect.position.x, mark.name_rect.position.y + NAME_HEIGHT - 2.0)
+			draw_string_outline(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, 2, HudStyle.OUTLINE)
+			draw_string(font, base, mark.player_name, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE, tuning.downed_name_color)

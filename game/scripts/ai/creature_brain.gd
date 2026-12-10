@@ -5,14 +5,35 @@ extends RefCounted
 ## existing behavior needs no script. Movement is shared: path following with a recompute cap, and
 ## `step_toward`, which asks `can_stand` before every step.
 
+## creature-tells "Se cansan y se van": a chase that is given up is shown (TELL: it stands still for
+## the data's `give_up_s`), then walked back from (HOME), then rested from (REST).
+enum GiveUp {
+	NONE,
+	TELL,
+	HOME,
+	REST,
+}
+
 const PATH_RECOMPUTE_S: float = 0.5
 const ARRIVE_PX: float = 1.0
+## Within this many tiles of home a creature that gave up is home.
+const GIVE_UP_HOME_TILES: float = 0.75
+## A creature that cannot get home stops trying after this long.
+const HOME_MAX_S: float = 20.0
 
 var state: int = 0
 ## Every state entered, in order (tests and the codex read it).
 var history: Array[StringName] = []
 var path_computes: int = 0
 
+## creature-tells: the player it chases (null when it chases nobody) and where that chase began.
+var chase_target: PlayerBody = null
+var chase_origin: Vector2 = Vector2.ZERO
+## creature-tells: where it is in giving a chase up (GiveUp.NONE when it is not).
+var give_up_phase: GiveUp = GiveUp.NONE
+
+var _give_up_left_s: float = 0.0
+var _home_left_s: float = 0.0
 var _path: PackedVector2Array = PackedVector2Array()
 var _path_index: int = 0
 var _path_goal: Vector2i = Vector2i(-1, -1)
@@ -70,6 +91,110 @@ func interact_priority() -> int:
 ## Whether the creature may stand at `position`.
 func can_stand(_creature: Creature, _world: CreatureWorld, _position: Vector2) -> bool:
 	return true
+
+
+## creature-tells: a same-kind creature calls this one to chase `target`; true if it joins. A
+## machine with no chase never does.
+func join_chase(_creature: Creature, _world: CreatureWorld, _target: PlayerBody) -> bool:
+	return false
+
+
+## creature-tells: starts a chase of `target` from where the creature stands (a chase of the same
+## target goes on from where it began). With `provoked` it calls its pack: up to the data's
+## `pack_call_max` same-kind creatures within `pack_call_tiles` that agree to join.
+func begin_chase(creature: Creature, world: CreatureWorld, target: PlayerBody, provoked: bool = false) -> void:
+	if chase_target != target:
+		chase_target = target
+		chase_origin = creature.position
+	if not provoked or creature.data.pack_call_tiles <= 0.0:
+		return
+	var joined: int = 0
+	for mate: Creature in world.pack_of(creature, creature.data.pack_call_tiles * CreatureNav.TILE):
+		if joined >= creature.data.pack_call_max:
+			break
+		if mate.brain != null and mate.brain.join_chase(mate, world, target):
+			joined += 1
+
+
+func end_chase() -> void:
+	chase_target = null
+
+
+## creature-tells: whether the chase must be given up now: the creature is past its leash from
+## where the chase began, or the target stands where the creature cannot go (water for a land
+## creature; land or the shore margin for a water one). A flyer gives up on neither ground.
+func must_give_up(creature: Creature, world: CreatureWorld) -> bool:
+	if chase_target == null or not is_instance_valid(chase_target):
+		return false
+	var data := creature.data
+	if data.leash_tiles > 0.0 and creature.position.distance_to(chase_origin) > data.leash_tiles * CreatureNav.TILE:
+		return true
+	return out_of_reach(creature, world, chase_target)
+
+
+## Whether `body` stands on ground this creature's domains never enter.
+static func out_of_reach(creature: Creature, world: CreatureWorld, body: PlayerBody) -> bool:
+	var data := creature.data
+	if data.domains.has(CreatureData.Domain.AIR):
+		return false
+	var wet: bool = world.in_water(body.global_position) or CreatureWorld.is_swimming(body)
+	var swims: bool = data.domains.has(CreatureData.Domain.SHALLOW) or data.domains.has(CreatureData.Domain.DEEP)
+	if not swims:
+		return wet
+	if data.domains.has(CreatureData.Domain.LAND):
+		return false
+	return not CreatureNav.is_open(world.nav.water(data.keep_off_shore_tiles), CreatureNav.cell_of(body.global_position))
+
+
+## creature-tells: gives the chase up: the tell starts and the chase is over.
+func start_give_up(creature: Creature) -> void:
+	if chase_target != null and is_instance_valid(chase_target) and chase_target.global_position != creature.position:
+		creature.facing = (chase_target.global_position - creature.position).normalized()
+	end_chase()
+	forget_path()
+	creature.windup = 0.0
+	give_up_phase = GiveUp.TELL
+	_give_up_left_s = creature.data.give_up_s
+	_home_left_s = HOME_MAX_S
+
+
+## creature-tells: one step of giving up; true while it is busy with it (the machine does nothing
+## else that tick). It stands in `tell_state` for `give_up_s`, walks to `home` on `grid` in
+## `home_state`, then rests there for `give_up_rest_s`.
+func give_up_step(creature: Creature, world: CreatureWorld, delta: float, home: Vector2, grid: AStarGrid2D, tell_state: int, home_state: int) -> bool:
+	match give_up_phase:
+		GiveUp.NONE:
+			return false
+		GiveUp.TELL:
+			enter(tell_state)
+			_give_up_left_s -= delta
+			if _give_up_left_s <= 0.0:
+				give_up_phase = GiveUp.HOME
+		GiveUp.HOME:
+			enter(home_state)
+			_home_left_s -= delta
+			if creature.position.distance_to(home) <= GIVE_UP_HOME_TILES * CreatureNav.TILE or _home_left_s <= 0.0:
+				give_up_phase = GiveUp.REST
+				_give_up_left_s = creature.data.give_up_rest_s
+				forget_path()
+			else:
+				follow_path(creature, world, grid, home, creature.data.speed_tiles_s, delta)
+		GiveUp.REST:
+			_give_up_left_s -= delta
+			if _give_up_left_s <= 0.0:
+				give_up_phase = GiveUp.NONE
+				return false
+	return true
+
+
+## creature-tells: how far a hit's windup is, 0 to 1, after `elapsed_s` of an attack cooldown: the
+## tell fills over the data's `windup_s` just before the hit (the whole cooldown when it is 0).
+static func windup_of(data: CreatureData, elapsed_s: float) -> float:
+	var total: float = data.attack_cooldown_s
+	var tell: float = data.windup_s if data.windup_s > 0.0 else total
+	if tell <= 0.0:
+		return 0.0
+	return clampf((elapsed_s - (total - tell)) / tell, 0.0, 1.0)
 
 
 func enter(new_state: int) -> void:

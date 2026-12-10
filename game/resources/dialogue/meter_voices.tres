@@ -1,0 +1,366 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_meter_thirst_50_1"]
+script = ExtResource("3_dl")
+id = &"meter_thirst_50_1"
+speaker_id = &"player"
+text_es = "Tengo la boca seca. Un coco ahora me venía de lo más bien."
+text_en = "My mouth's dry. A coco right now would do me good."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_thirst_50_2"]
+script = ExtResource("3_dl")
+id = &"meter_thirst_50_2"
+speaker_id = &"player"
+text_es = "Ya la sed me 'tá tocando la puerta."
+text_en = "Thirst is already knocking on my door."
+
+[sub_resource type="Resource" id="Line_meter_thirst_50_3"]
+script = ExtResource("3_dl")
+id = &"meter_thirst_50_3"
+speaker_id = &"player"
+text_es = "La vieja de al la'o diría: «¡Toma agua, que el sol no perdona!»"
+text_en = "The old lady next door would say: 'Drink water, the sun doesn't forgive!'"
+emotion = 5
+
+[sub_resource type="Resource" id="State_thirst_50"]
+script = ExtResource("2_ds")
+state = &"thirst_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_thirst_50_1"), SubResource("Line_meter_thirst_50_2"), SubResource("Line_meter_thirst_50_3")])
+
+[sub_resource type="Resource" id="Line_meter_thirst_25_1"]
+script = ExtResource("3_dl")
+id = &"meter_thirst_25_1"
+speaker_id = &"player"
+text_es = "¡Me 'toy secando! Agua, la que sea: de coco, de lluvia, de pozo."
+text_en = "I'm drying up! Water, any water: coco, rain, a well."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_meter_thirst_25_2"]
+script = ExtResource("3_dl")
+id = &"meter_thirst_25_2"
+speaker_id = &"player"
+text_es = "Tengo la lengua como una chancleta. ¡Agua ya! Y del mar ni un buche."
+text_en = "My tongue's like a chancleta. Water, now! And not one sip from the sea."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_thirst_25_3"]
+script = ExtResource("3_dl")
+id = &"meter_thirst_25_3"
+speaker_id = &"player"
+text_es = "«¡Te vas a secar como bacalao!», diría la vieja. Y con razón."
+text_en = "'You'll dry out like salt cod!', the old lady would say. And she'd be right."
+emotion = 5
+
+[sub_resource type="Resource" id="State_thirst_25"]
+script = ExtResource("2_ds")
+state = &"thirst_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_thirst_25_1"), SubResource("Line_meter_thirst_25_2"), SubResource("Line_meter_thirst_25_3")])
+
+[sub_resource type="Resource" id="Line_meter_hunger_50_1"]
+script = ExtResource("3_dl")
+id = &"meter_hunger_50_1"
+speaker_id = &"player"
+text_es = "Me suenan las tripas como una conga."
+text_en = "My guts are rumbling like a conga."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_meter_hunger_50_2"]
+script = ExtResource("3_dl")
+id = &"meter_hunger_50_2"
+speaker_id = &"player"
+text_es = "Con esta hambre, hasta un cangrejo crudo me sabe a gloria."
+text_en = "This hungry, even a raw crab tastes like glory."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_meter_hunger_50_3"]
+script = ExtResource("3_dl")
+id = &"meter_hunger_50_3"
+speaker_id = &"player"
+text_es = "«¡Con el estómago vacío no se llega a ningún la'o!», diría la vieja."
+text_en = "'Nobody gets anywhere on an empty stomach!', the old lady would say."
+
+[sub_resource type="Resource" id="State_hunger_50"]
+script = ExtResource("2_ds")
+state = &"hunger_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_hunger_50_1"), SubResource("Line_meter_hunger_50_2"), SubResource("Line_meter_hunger_50_3")])
+
+[sub_resource type="Resource" id="Line_meter_hunger_25_1"]
+script = ExtResource("3_dl")
+id = &"meter_hunger_25_1"
+speaker_id = &"player"
+text_es = "Tengo un hambre que no veo. Hay que comer algo ya."
+text_en = "I'm so hungry I can't see. Got to eat something now."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_hunger_25_2"]
+script = ExtResource("3_dl")
+id = &"meter_hunger_25_2"
+speaker_id = &"player"
+text_es = "Ni en el Período Especial pasé tanta hambre. Bueno, sí."
+text_en = "Not even in the Período Especial was I this hungry. Well, yes I was."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_meter_hunger_25_3"]
+script = ExtResource("3_dl")
+id = &"meter_hunger_25_3"
+speaker_id = &"player"
+text_es = "Coco, hicaco, cangrejo... lo que aparezca, pero pa' la boca."
+text_en = "Coco, hicaco, crab... whatever turns up, as long as it goes in my mouth."
+emotion = 6
+
+[sub_resource type="Resource" id="State_hunger_25"]
+script = ExtResource("2_ds")
+state = &"hunger_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_hunger_25_1"), SubResource("Line_meter_hunger_25_2"), SubResource("Line_meter_hunger_25_3")])
+
+[sub_resource type="Resource" id="Line_meter_heat_50_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_1"
+speaker_id = &"player"
+text_es = "¡Qué clase de sol! Me 'toy cocinando."
+text_en = "What a sun! I'm cooking."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_heat_50_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_2"
+speaker_id = &"player"
+text_es = "Este sol raja las piedras. Voy pa' la sombra un rato."
+text_en = "This sun cracks stones. I'm off to the shade for a bit."
+
+[sub_resource type="Resource" id="Line_meter_heat_50_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_50_3"
+speaker_id = &"player"
+text_es = "«¡Sal del sol, criatura, y ponte un sombrero!», diría la vieja."
+text_en = "'Get out of the sun, child, and put a hat on!', the old lady would say."
+emotion = 5
+
+[sub_resource type="Resource" id="State_heat_50"]
+script = ExtResource("2_ds")
+state = &"heat_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_50_1"), SubResource("Line_meter_heat_50_2"), SubResource("Line_meter_heat_50_3")])
+
+[sub_resource type="Resource" id="Line_meter_heat_25_1"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_1"
+speaker_id = &"player"
+text_es = "Me va a dar una sirimba. ¡Sombra o agua, pero ya!"
+text_en = "I'm about to get a sirimba. Shade or water, right now!"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_meter_heat_25_2"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_2"
+speaker_id = &"player"
+text_es = "Tengo la cabeza que echa humo. Pa' la sombra, antes que me caiga."
+text_en = "My head is smoking. To the shade, before I drop."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_heat_25_3"]
+script = ExtResource("3_dl")
+id = &"meter_heat_25_3"
+speaker_id = &"player"
+text_es = "«¡Te va a dar una insolación, criatura!» Ya la oigo. Pa' la sombra."
+text_en = "'You'll get sunstroke, child!' I can hear her already. To the shade."
+emotion = 4
+
+[sub_resource type="Resource" id="State_heat_25"]
+script = ExtResource("2_ds")
+state = &"heat_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_heat_25_1"), SubResource("Line_meter_heat_25_2"), SubResource("Line_meter_heat_25_3")])
+
+[sub_resource type="Resource" id="Line_meter_energy_50_1"]
+script = ExtResource("3_dl")
+id = &"meter_energy_50_1"
+speaker_id = &"player"
+text_es = "Ya me pesan las patas."
+text_en = "My legs are getting heavy."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_energy_50_2"]
+script = ExtResource("3_dl")
+id = &"meter_energy_50_2"
+speaker_id = &"player"
+text_es = "Tengo un cansancio encima que pa' qué."
+text_en = "I've got a tiredness on me you wouldn't believe."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_energy_50_3"]
+script = ExtResource("3_dl")
+id = &"meter_energy_50_3"
+speaker_id = &"player"
+text_es = "Suave, suave, que esto no es una carrera."
+text_en = "Easy, easy, this isn't a race."
+
+[sub_resource type="Resource" id="State_energy_50"]
+script = ExtResource("2_ds")
+state = &"energy_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_energy_50_1"), SubResource("Line_meter_energy_50_2"), SubResource("Line_meter_energy_50_3")])
+
+[sub_resource type="Resource" id="Line_meter_energy_25_1"]
+script = ExtResource("3_dl")
+id = &"meter_energy_25_1"
+speaker_id = &"player"
+text_es = "No doy más. Hay que parar un rato y comer algo."
+text_en = "I've got nothing left. Got to stop a while and eat something."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_energy_25_2"]
+script = ExtResource("3_dl")
+id = &"meter_energy_25_2"
+speaker_id = &"player"
+text_es = "Tengo las piernas de trapo. Un descanso, por tu madre."
+text_en = "My legs are rags. A rest, por tu madre."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_meter_energy_25_3"]
+script = ExtResource("3_dl")
+id = &"meter_energy_25_3"
+speaker_id = &"player"
+text_es = "«¡El que no descansa, no llega!», diría la vieja. Y hay que llegar."
+text_en = "'Who doesn't rest doesn't arrive!', the old lady would say. And we have to arrive."
+
+[sub_resource type="Resource" id="State_energy_25"]
+script = ExtResource("2_ds")
+state = &"energy_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_energy_25_1"), SubResource("Line_meter_energy_25_2"), SubResource("Line_meter_energy_25_3")])
+
+[sub_resource type="Resource" id="Line_meter_morale_50_1"]
+script = ExtResource("3_dl")
+id = &"meter_morale_50_1"
+speaker_id = &"player"
+text_es = "Esto 'tá más malo que la cola del pan."
+text_en = "This is worse than the bread line."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_meter_morale_50_2"]
+script = ExtResource("3_dl")
+id = &"meter_morale_50_2"
+speaker_id = &"player"
+text_es = "No cojas lucha... no cojas lucha..."
+text_en = "No cojas lucha... don't let it get to you..."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_meter_morale_50_3"]
+script = ExtResource("3_dl")
+id = &"meter_morale_50_3"
+speaker_id = &"player"
+text_es = "Una candela y un poco de compañía me arreglaban la noche."
+text_en = "A fire and a bit of company would fix my night."
+emotion = 2
+
+[sub_resource type="Resource" id="State_morale_50"]
+script = ExtResource("2_ds")
+state = &"morale_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_morale_50_1"), SubResource("Line_meter_morale_50_2"), SubResource("Line_meter_morale_50_3")])
+
+[sub_resource type="Resource" id="Line_meter_morale_25_1"]
+script = ExtResource("3_dl")
+id = &"meter_morale_25_1"
+speaker_id = &"player"
+text_es = "¿Quién me mandó a mí a meterme en esto?"
+text_en = "Who told me to get myself into this?"
+emotion = 2
+
+[sub_resource type="Resource" id="Line_meter_morale_25_2"]
+script = ExtResource("3_dl")
+id = &"meter_morale_25_2"
+speaker_id = &"player"
+text_es = "Tengo el ánimo por el piso. Hace falta candela, o alguien al la'o."
+text_en = "My spirits are on the floor. I need a fire, or someone beside me."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_meter_morale_25_3"]
+script = ExtResource("3_dl")
+id = &"meter_morale_25_3"
+speaker_id = &"player"
+text_es = "«¡Arriba, que llorando no se cruza el charco!», diría la vieja."
+text_en = "'Up you get, nobody crosses the charco crying!', the old lady would say."
+emotion = 7
+
+[sub_resource type="Resource" id="State_morale_25"]
+script = ExtResource("2_ds")
+state = &"morale_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_morale_25_1"), SubResource("Line_meter_morale_25_2"), SubResource("Line_meter_morale_25_3")])
+
+[sub_resource type="Resource" id="Line_meter_health_50_1"]
+script = ExtResource("3_dl")
+id = &"meter_health_50_1"
+speaker_id = &"player"
+text_es = "Ay, mi madre... esto duele."
+text_en = "Ay, mi madre... this hurts."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_meter_health_50_2"]
+script = ExtResource("3_dl")
+id = &"meter_health_50_2"
+speaker_id = &"player"
+text_es = "'Toy que no sirvo ni pa' pieza de repuesto."
+text_en = "I'm not even good for spare parts."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_meter_health_50_3"]
+script = ExtResource("3_dl")
+id = &"meter_health_50_3"
+speaker_id = &"player"
+text_es = "Un poco de sábila en esto, como hacía la vieja."
+text_en = "A bit of sábila on this, like the old lady used to do."
+
+[sub_resource type="Resource" id="State_health_50"]
+script = ExtResource("2_ds")
+state = &"health_50"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_50_1"), SubResource("Line_meter_health_50_2"), SubResource("Line_meter_health_50_3")])
+
+[sub_resource type="Resource" id="Line_meter_health_25_1"]
+script = ExtResource("3_dl")
+id = &"meter_health_25_1"
+speaker_id = &"player"
+text_es = "¡Ay, mi madre, me queda poca cuerda!"
+text_en = "Ay, mi madre, I don't have much rope left!"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_meter_health_25_2"]
+script = ExtResource("3_dl")
+id = &"meter_health_25_2"
+speaker_id = &"player"
+text_es = "Si no me curo ahora, de aquí no paso."
+text_en = "If I don't patch myself up now, I'm not getting past here."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_meter_health_25_3"]
+script = ExtResource("3_dl")
+id = &"meter_health_25_3"
+speaker_id = &"player"
+text_es = "«¡Cúrate eso, criatura, que eso no se deja así!» Ya voy, vieja, ya voy."
+text_en = "'See to that, child, you don't leave it like that!' I'm going, vieja, I'm going."
+emotion = 6
+
+[sub_resource type="Resource" id="State_health_25"]
+script = ExtResource("2_ds")
+state = &"health_25"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_25_1"), SubResource("Line_meter_health_25_2"), SubResource("Line_meter_health_25_3")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Frases de los medidores"
+kind = 7
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25")])
+id = &"meter_voices"

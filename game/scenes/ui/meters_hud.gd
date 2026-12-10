@@ -32,6 +32,9 @@ var _watches: Dictionary[int, MeterWatch] = {}
 # The value each bar's meter had on the last frame, by DataEnums.Meter.
 var _last: Dictionary[int, float] = {}
 var _overlay: HurtOverlay = HurtOverlay.new()
+## animo-tiers (ui-shell "Ánimo veil", "Ánimo mark"): the veil over the screen by the bound body's
+## Ánimo tier, and its word on the Ánimo row's label. The row also shows while the body is seeing things.
+var _veil: AnimoVeil = AnimoVeil.new()
 var _flash_peak: float = 0.0
 var _flash_age_s: float = 0.0
 var _since_flash_start_s: float = INF
@@ -54,6 +57,9 @@ func shown() -> SurvivalMeters:
 func _ready() -> void:
 	add_child(_overlay)
 	move_child(_overlay, _blur.get_index() + 1)
+	add_child(_veil)
+	move_child(_veil, _blur.get_index() + 1)
+	_veil.row = bar_for(DataEnums.Meter.MORALE)
 
 
 func _process(delta: float) -> void:
@@ -67,6 +73,7 @@ func bind(meters: SurvivalMeters) -> void:
 	_forget()
 	_meters = meters
 	_trends.clear()
+	_veil.bind(meters)
 	if meters == null:
 		_blur.visible = false
 		_sun_row.set_active(false)
@@ -105,7 +112,9 @@ func row_shown(meter: DataEnums.Meter) -> bool:
 		DataEnums.Meter.HEAT:
 			return bar.bar.value > MeterBar.EPSILON or (trend != null and trend.rising())
 		DataEnums.Meter.MORALE:
-			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or (trend != null and trend.falling())
+			# animo-tiers: forced visions at a resting Ánimo still show the row, which names them.
+			var seeing: bool = _meters != null and is_instance_valid(_meters) and _meters.hallucinating
+			return bar.bar.value < MORALE_REST - MeterBar.EPSILON or (trend != null and trend.falling()) or seeing
 	return true
 
 
@@ -153,6 +162,7 @@ func step(delta: float) -> void:
 	if jumped:
 		_cue(&"use_done")
 	_fill_status_rows()
+	_veil.step(delta)
 	_refresh_rows()
 	_step_flash(delta)
 	_since_drain_s += delta
@@ -172,6 +182,11 @@ func flashes_started() -> int:
 
 func hurt_overlay() -> HurtOverlay:
 	return _overlay
+
+
+## animo-tiers: the veil over the screen, which also sets the Ánimo row's mark.
+func animo_veil() -> AnimoVeil:
+	return _veil
 
 
 ## The red "Sangrando" word under the bars, shown while the player bleeds (status-sync): the

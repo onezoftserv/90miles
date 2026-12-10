@@ -4,6 +4,9 @@ extends RefCounted
 ## island index, the same on every peer (design §4–§6). Attempts run 0 to max_attempts − 1, each
 ## with its own seeds; the last `relaxed_attempts` skip rolled POIs; when none passes, the chain's
 ## fallback island (the first valid attempt for its fallback seed and index 0) is used.
+## reef-growth: `generate` first reads the chain as the journey's ramp stage of `index` grows it
+## (IslandGrowth, `island_growth.tres`), so every attempt, check and the fallback use that stage's
+## size, land, zones and walk bands. `attempt_island` takes the chain as given.
 
 ## Layout rule -> painter (a class with a static `paint`). A new chain with an existing painter is
 ## data only.
@@ -15,21 +18,32 @@ const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pic
 
 ## The island for (`run_seed`, `index`) of `chain`. `extra_check`, for tests only, takes the
 ## candidate GeneratedIsland and returns failure messages, run after the built-in checks.
-static func generate(run_seed: int, index: int, chain: ChainData, catalog: ContentCatalog = null, extra_check: Callable = Callable()) -> GeneratedIsland:
+static func generate(run_seed: int, index: int, template: ChainData, catalog: ContentCatalog = null, extra_check: Callable = Callable()) -> GeneratedIsland:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var chain: ChainData = IslandGrowth.at_index(template, index)
 	var started: int = Time.get_ticks_usec()
 	var result: GeneratedIsland = _search(run_seed, index, chain, content, extra_check)
 	if result.fallback:
-		var spare: GeneratedIsland = _search(chain.fallback_seed, 0, chain, content, Callable())
-		if spare.fallback:
-			push_error("island-generator: the fallback island of %s fails its checks" % chain.id)
+		var spare: GeneratedIsland = spare_island(chain, content)
 		var attempts: Array = result.report["attempts"]
 		result = _renamed(spare, chain, index, content)
 		result.fallback = true
 		result.attempts = attempts.size()
 		result.report["attempts"] = attempts
 	result.report["generation_ms"] = (Time.get_ticks_usec() - started) / 1000.0
+	result.report["stage"] = Journey.stage(index)
 	return result
+
+
+## The fallback island of `chain` as it is given (reef-growth: a chain grown to a stage has that
+## stage's fallback, the same size as the island it stands in for): the first valid attempt for the
+## chain's fallback seed and index 0.
+static func spare_island(chain: ChainData, catalog: ContentCatalog = null) -> GeneratedIsland:
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var spare: GeneratedIsland = _search(chain.fallback_seed, 0, chain, content, Callable())
+	if spare.fallback:
+		push_error("island-generator: the fallback island of %s fails its checks" % chain.id)
+	return spare
 
 
 # Every attempt in turn; the first that passes, or the last one marked as the fallback.
@@ -71,6 +85,13 @@ static func attempt_island(run_seed: int, index: int, chain: ChainData, catalog:
 		island.report = {"failures": PackedStringArray(["painter: no painter for rule %d" % chain.layout_rule]), "terrain": PackedInt32Array(), "land_count": 0, "shore_width": 0}
 		return island
 	var painted: Dictionary = painter.call(&"paint", chain, rngs[&"land"], rngs[&"bands"])
+	# reef-growth: a painter that gave up (a spine cut too short) painted nothing to place on.
+	if not (painted["failures"] as PackedStringArray).is_empty():
+		island.report = {
+			"failures": PackedStringArray(painted["failures"]), "terrain": painted["terrain"], "land_count": 0, "shore_width": 0,
+			"land_target": 0, "relaxed": relaxed, "spine_tiles": painted["spine_tiles"], "rolled_tiles": painted["rolled_tiles"],
+		}
+		return island
 	var placer := PoiPlacer.new(chain, catalog, painted)
 	placer.place(rngs[&"landing"], rngs[&"pois"], rngs[&"pickups"], rngs[&"routes"], relaxed)
 	var failures := PackedStringArray(painted["failures"])

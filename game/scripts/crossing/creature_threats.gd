@@ -43,12 +43,16 @@ func shooed(event: CrossingBeat, _crossing: Crossing) -> void:
 		shark.queue_free()
 
 
-func tick(_crossing: Crossing, delta: float) -> void:
+func tick(crossing: Crossing, delta: float) -> void:
 	_clock_s += delta
 	for event: RefCounted in _spots:
 		var shark := _sharks.get(event) as Creature
 		if is_instance_valid(shark):
 			shark.position = _spots[event] + Vector2(cos(_clock_s * CIRCLE_RAD_PER_S), sin(_clock_s * CIRCLE_RAD_PER_S)) * CIRCLE_RADIUS_PX
+			# creature-tells "Drawn windups": the fin rises through the last `windup_s` before the pass.
+			var tell_s: float = shark.data.windup_s
+			var left_s: float = (event as CrossingBeat).time_s - crossing.elapsed_s
+			shark.windup = clampf(1.0 - left_s / tell_s, 0.0, 1.0) if tell_s > 0.0 else 0.0
 
 
 func resolve(event: CrossingBeat, crossing: Crossing) -> void:
@@ -92,6 +96,7 @@ func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
 	_sharks.erase(event)
 	if is_instance_valid(waiting) and data != null:
 		waiting.position = strikes_at
+		waiting.windup = 0.0
 		waiting.lifetime_s = data.circle_time_s.x
 		return
 	_show_shark(crossing, data, strikes_at)

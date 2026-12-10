@@ -250,6 +250,26 @@ enum BossKind {
 ## ItemData id -> count dropped when killed, trapped or caught.
 @export var loot: Dictionary[StringName, int] = {}
 
+@export_group("Tells")
+## creature-tells: a chase ends once the creature is this many tiles from where the chase began; 0 means no leash.
+@export var leash_tiles: float = 0.0
+## Seconds it stands still showing that it gives up (the drawn tell) before it walks home; 0 means it turns home at once.
+@export var give_up_s: float = 0.0
+## Seconds it rests at home after giving up before it may chase again.
+@export var give_up_rest_s: float = 0.0
+## SoundBank id every peer plays as it gives up; empty plays nothing.
+@export var give_up_sound_id: StringName = &""
+## Level offset in dB of the give-up sound.
+@export var give_up_sound_db: float = 0.0
+## Same-kind creatures within this many tiles join a chase when this one is provoked; 0 means it calls nobody.
+@export var pack_call_tiles: float = 0.0
+## The most creatures one call brings.
+@export var pack_call_max: int = 0
+## Seconds of drawn tell before a hit lands; 0 means the whole attack cooldown is the windup.
+@export var windup_s: float = 0.0
+## Ambient wildlife within this many tiles scatters away from it (drawing only); 0 means it scares nothing.
+@export var scare_radius_tiles: float = 0.0
+
 @export_group("Boss")
 ## CREATURE is a bodied boss; WEATHER and CROSSING are proxies. The chain's boss is ChainData.boss_id.
 @export var boss_kind: BossKind = BossKind.NONE

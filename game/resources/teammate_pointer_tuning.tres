@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="TeammatePointerTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/teammate_pointer_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+tint = Color(0.42, 0.78, 1, 1)
+downed_tint = Color(0.87, 0.36, 1, 1)
+downed_name_color = Color(0.85098039, 0.34117647, 0.38823529, 1)
+blink_hz = 3.0
+name_gap_px = 2.0
+name_glyphs = 12
+slide_step_px = 11.0
+slide_tries = 6

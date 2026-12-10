@@ -3,29 +3,37 @@ extends GutTest
 ## land".
 ## Re-pinned 2026-12-08 (island-zones): the grid is 128×96 (12,288 cells), the land 2,000–2,600
 ## cells and every land cell within 16 tiles of water; the rolled POI is the sea grape thicket.
+## Re-pinned 2026-12-10 (reef-growth): island 3 is the journey's first reef, generated from its
+## growth row (`island_growth.tres`, stage 1: 96×72, 1,100–1,450 land cells), so the grid, the land
+## band and the land share are read from the staged chain (`ReefSamples.staged()`), not written here.
 
 const T := DataEnums.Terrain
 const LAND: Array[int] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK]
 const WATER: Array[int] = [T.DEEP, T.SHALLOWS]
 
 var islands: Array[GeneratedIsland] = []
+## The reef as island 3 is generated (its growth row applied), and the template itself.
 var chain: ChainData
+var base: ChainData
 
 
 func before_all() -> void:
-	chain = ReefSamples.chain()
+	chain = ReefSamples.staged()
+	base = ReefSamples.chain()
 	islands = ReefSamples.islands()
 
 
 func _grid() -> IslandGrid:
-	return IslandGrid.new(128, 96)
+	return IslandGrid.new(chain.grid_size.x, chain.grid_size.y)
 
 
 func test_two_hundred_reefs_were_generated() -> void:
 	assert_eq(islands.size(), 200)
 	for island: GeneratedIsland in islands:
 		assert_not_null(island.layout)
-		assert_eq(island.built.size, Vector2i(128, 96))
+		assert_eq(island.built.size, chain.grid_size)
+	assert_eq(chain.grid_size, Vector2i(96, 72), "the first reef's grid")
+	assert_eq(chain.land_cells, Vector2i(1100, 1450), "the first reef's land")
 
 
 func test_land_count_share_margin_and_one_landmass() -> void:
@@ -40,11 +48,11 @@ func test_land_count_share_margin_and_one_landmass() -> void:
 				continue
 			count += 1
 			var cell: Vector2i = grid.cell_of(i)
-			if cell.x < 8 or cell.y < 8 or cell.x >= 120 or cell.y >= 88:
+			if cell.x < 8 or cell.y < 8 or cell.x >= grid.width - 8 or cell.y >= grid.height - 8:
 				margin += 1
 		var what: String = "run seed %d" % (k + 1)
-		assert_between(count, 2000, 2600, "%s land cells" % what)
-		assert_between(float(count) / 12288.0, 0.16, 0.22, "%s land share" % what)
+		assert_between(count, chain.land_cells.x, chain.land_cells.y, "%s land cells" % what)
+		assert_between(float(count) / float(grid.cell_count()), chain.land_fraction.x, chain.land_fraction.y, "%s land share" % what)
 		assert_eq(margin, 0, "%s keeps its margin" % what)
 		assert_eq((grid.label_bodies(land)["sizes"] as PackedInt32Array).size(), 1, "%s is one 4-connected landmass" % what)
 
@@ -143,13 +151,14 @@ func test_the_shore_is_rock_with_a_beach_on_the_lee() -> void:
 
 func test_the_terrain_is_the_same_when_generated_twice() -> void:
 	for run_seed: int in [1, 2, 3]:
-		var again: GeneratedIsland = IslandGenerator.generate(run_seed, 3, chain)
+		var again: GeneratedIsland = IslandGenerator.generate(run_seed, 3, base)
 		assert_eq(again.layout.rows, ReefSamples.island(run_seed).layout.rows, "run seed %d" % run_seed)
 
 
 func test_a_poi_roll_never_moves_the_land() -> void:
 	var always := chain.duplicate() as ChainData
 	always.poi_chances = {&"uvero": 1.0}
+	always.rolled_poi_count = Vector2i(-1, -1)
 	var groves: int = 0
 	# 20 seeds, not 5: a first attempt whose far end is outside its band stops before its POIs.
 	for run_seed: int in range(1, 21):

@@ -10,5 +10,6 @@ script = ExtResource("1_main")
 [node name="Interactable" type="Node2D" parent="."]
 script = ExtResource("2_interactable")
 prompt_id = &"climb_palm"
+tool_kind = &"palm"
 
 [node name="Look" parent="." instance=ExtResource("3_look")]

@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="AnimoTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/animo/animo_tier.gd" id="1_tier"]
+[ext_resource type="Script" path="res://scripts/animo/animo_tuning.gd" id="2_tuning"]
+
+[sub_resource type="Resource" id="Tier_entero"]
+script = ExtResource("1_tier")
+id = &"entero"
+name_es = "Entero"
+name_en = "Steady"
+enter_below = 101.0
+leave_at = 101.0
+desaturation = 0.0
+vignette = 0.0
+energy_per_s = 0.0
+energy_floor = 0.0
+phantoms = false
+
+[sub_resource type="Resource" id="Tier_bajon"]
+script = ExtResource("1_tier")
+id = &"bajon"
+name_es = "Bajón"
+name_en = "Low"
+enter_below = 50.0
+leave_at = 55.0
+desaturation = 0.35
+vignette = 0.15
+energy_per_s = 0.0
+energy_floor = 0.0
+phantoms = false
+
+[sub_resource type="Resource" id="Tier_hundio"]
+script = ExtResource("1_tier")
+id = &"hundio"
+name_es = "Hundío"
+name_en = "Sunk"
+enter_below = 20.0
+leave_at = 25.0
+desaturation = 0.7
+vignette = 0.4
+energy_per_s = 0.1
+energy_floor = 25.0
+phantoms = true
+
+[resource]
+script = ExtResource("2_tuning")
+tiers = Array[ExtResource("1_tier")]([SubResource("Tier_entero"), SubResource("Tier_bajon"), SubResource("Tier_hundio")])
+veil_rate = 0.5
+veil_edge_px = 96.0
+veil_color = Color(0.13333333, 0.1254902, 0.20392157, 1)
+forced_vision_s = 60.0
+dose_window_s = 120.0
+vision_es = "Visiones"
+vision_en = "Visions"
+slot_s = 8.0
+appear_chance = 0.6
+world_weight = 0.6
+arrow_weight = 0.2
+patrol_weight = 0.2
+world_s = Vector2(3, 6)
+flicker_s = Vector2(0.8, 1.6)
+edge_half_px = Vector2(290, 150)
+dispel_px = 72.0
+fade_s = 0.6
+blink_on_s = 0.3
+blink_off_s = 0.2
+figure_color = Color(0.79607843, 0.85882353, 0.9882353, 0.45)
+water_color = Color(0.13333333, 0.1254902, 0.20392157, 0.5)
+tell_color = Color(0.84313725, 0.48235294, 0.72941176, 0.9)

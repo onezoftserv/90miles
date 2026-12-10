@@ -1158,6 +1158,10 @@ func _launch(agent: Agent) -> void:
 			break
 	if leader != agent:
 		return
+	# squall-pressure (2026-12-10): an attentive player heeds the forecast and never puts to sea with a
+	# squall felt coming, warned or falling; a rusher goes anyway.
+	if policy == Policy.ATTENTIVE and _squall_about():
+		return
 	for other: Agent in agents:
 		if _acting(other) and (other.task != &"launch" or not other.arrived):
 			return
@@ -1599,3 +1603,11 @@ func _clear_position(crossing: Crossing, now: float) -> float:
 			best_gap = absf(candidate - position)
 		candidate += 0.25
 	return best
+
+
+# Whether a squall is felt coming, warned or falling right now.
+func _squall_about() -> bool:
+	var weather: WeatherCycle = sky.weather
+	if weather.forecast or (weather.pending != null and weather.pending.is_storm):
+		return true
+	return weather.current != null and weather.current.is_storm and weather.current_left_s > 0.0

@@ -116,6 +116,12 @@ enum CrossingEvent {
 @export var shape_bend_degrees: Vector2i = Vector2i(0, 60)
 ## Painter parameters: half-width of the land round the spine in tiles (min, max).
 @export var shape_half_width_tiles: Vector2i = Vector2i(6, 10)
+## Painter parameters: the spine's turns are spread evenly along it (each moved a little by the
+## seed), so it bends as one arc; false draws each turn anywhere along it (reef-growth).
+@export var shape_even_turns: bool = false
+## Painter parameters: the shortest spine in tiles an attempt may keep once it is cut to fit the
+## grid; a shorter one is rerolled. 0 means any length (reef-growth).
+@export var shape_min_spine_tiles: int = 0
 ## Beach cells where arrivals land.
 @export var landing_cell_count: int = 4
 ## Largest distance in tiles between any two landing cells.
@@ -126,6 +132,9 @@ enum CrossingEvent {
 @export var far_end_walk_s: Vector2 = Vector2(0.0, 60.0)
 ## POI id -> seconds a lone arrival walks to its anchor (min, max).
 @export var poi_walk_s: Dictionary[StringName, Vector2] = {}
+## The least seconds a lone walker needs between the two POI centres lying farthest apart; an
+## island whose zones bunch closer is rerolled. 0 means no check (reef-growth).
+@export var poi_spread_walk_s: float = 0.0
 ## Attempts before the fallback island.
 @export var max_attempts: int = 50
 ## The last attempts that skip rolled POIs.
@@ -138,6 +147,9 @@ enum CrossingEvent {
 @export var poi_count: Vector2i = Vector2i(3, 6)
 ## POI id -> inclusion chance (0..1). Excludes NPC camps and route starters, which are forced in.
 @export var poi_chances: Dictionary[StringName, float] = {}
+## How many of the rolled POIs an island draws (min, max), picked by weight (`poi_chances`);
+## (-1, -1) rolls each POI on its own chance instead (reef-growth).
+@export var rolled_poi_count: Vector2i = Vector2i(-1, -1)
 ## POI ids always placed.
 @export var guaranteed_poi_ids: Array[StringName] = []
 ## POI id of the variant's signature; also guaranteed.

@@ -78,6 +78,7 @@ var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 ## The refusal line above the strip.
 var notice: HudNotice
 var raid_warning: RaidWarning
+var squall_forecast: SquallForecast
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
 var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
@@ -112,6 +113,8 @@ var scene_panel: ScenePanel = null
 var call_windows: CallWindows = null
 ## art-guardacostas D9: La captura's staging (the bars, the framing and the closing notice), made here.
 var capture_stage: CaptureStage = null
+## animo-tiers: los aparecidos the local player sees and the mark over a teammate who is seeing things.
+var aparecidos: AparecidosView = null
 ## True while La captura is staged: every piece of this HUD but the ones `staged_kept` names is hidden.
 var staged: bool = false
 # Each piece the staging hid, with the alpha it had, to give back at the end.
@@ -122,6 +125,10 @@ var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var journey_row: JourneyRow = $JourneyRow
 @onready var raft_chip: RaftChip = $RaftChip
 @onready var site_arrow: SiteArrow = $SiteArrow
+## teammate-pointers: the arrows at the frame for teammates out of view.
+@onready var teammate_pointers: TeammatePointers = $TeammatePointers
+## meter-voices: the lines players say when a meter of theirs runs low.
+var meter_voices: MeterVoices = null
 ## The island the objective row's launch line comes from; null reads the session's IslandTravel.
 var island_layout: IslandLayoutData = null
 @onready var weather_panel: PanelContainer = $WeatherPanel
@@ -185,6 +192,12 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	patrol_horizon.bind(session, local_peer_id)
 	site_arrow.session = session
 	site_arrow.local_peer = local_peer_id
+	teammate_pointers.session = session
+	teammate_pointers.local_peer = local_peer_id
+	meter_voices = MeterVoices.new()
+	meter_voices.name = &"MeterVoices"
+	add_child(meter_voices)
+	meter_voices.bind(session)
 	floats.locale = CoopSession.locale_of(session)
 	floats.bind(session)
 	scene_panel = ScenePanel.new()
@@ -204,10 +217,21 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	add_child(capture_stage)
 	move_child(capture_stage, scene_panel.get_index())
 	capture_stage.bind(self, session)
+	aparecidos = AparecidosView.new()
+	add_child(aparecidos)
+	move_child(aparecidos, marks.get_index())
+	aparecidos.to_hud = world_to_hud
+	aparecidos.arrow_source = site_arrow
+	aparecidos.screen_shown = screen_shown
+	aparecidos.bind(session, local_peer_id)
 	# island-threats: the night raid's warning on the notice row.
 	raid_warning = RaidWarning.new()
 	add_child(raid_warning)
 	raid_warning.bind(session, notice)
+	# squall-pressure: the local player feels a squall coming before the horizon line.
+	squall_forecast = SquallForecast.new()
+	add_child(squall_forecast)
+	squall_forecast.bind(session, local_peer_id, notice)
 	for peer_id: int in session.peer_ids():
 		_follow(peer_id)
 	refresh()
@@ -235,6 +259,8 @@ func _ready() -> void:
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = panel_rects
+	teammate_pointers.to_hud = world_to_hud
+	teammate_pointers.avoid = pointer_avoid_rects
 	floats.name = &"Floats"
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
@@ -295,8 +321,12 @@ func set_screen_shown(value: bool) -> void:
 	sign_note.set_screen_shown(value)
 	marks.screen_shown = value
 	patrol_horizon.screen_shown = value
+	if aparecidos != null:
+		aparecidos.screen_shown = value
 	if raid_warning != null:
 		raid_warning.screen_shown = value
+	if squall_forecast != null:
+		squall_forecast.screen_shown = value
 	floats.screen_shown = value
 	if scene_panel != null:
 		scene_panel.screen_shown = value
@@ -387,6 +417,14 @@ func top_window_rects() -> Array[Rect2]:
 	return rects
 
 
+## What a teammate pointer keeps clear of: every HUD panel on show and the raft-site arrow.
+func pointer_avoid_rects() -> Array[Rect2]:
+	var rects: Array[Rect2] = panel_rects()
+	if site_arrow.shown():
+		rects.append(site_arrow.arrow_rect())
+	return rects
+
+
 ## What a call window keeps clear of: every HUD panel on show, the interact prompt while it shows, and the
 ## local player's figure with its mark.
 func call_avoid_rects() -> Array[Rect2]:
@@ -431,6 +469,10 @@ func refresh() -> void:
 	refresh_raft(locale)
 	site_arrow.held = screen_shown or list_open
 	site_arrow.tick()
+	teammate_pointers.held = site_arrow.held
+	teammate_pointers.tick(get_process_delta_time())
+	if meter_voices != null:
+		meter_voices.held = screen_shown
 	refresh_weather()
 	refresh_watching()
 	if solo:
@@ -561,6 +603,8 @@ func objective_layout() -> IslandLayoutData:
 ## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall").
 func refresh_weather() -> void:
 	var shown: String = weather_name(session.climate.weather_id, CoopSession.locale_of(session))
+	if shown.is_empty() and squall_forecast != null:
+		shown = squall_forecast.hint(CoopSession.locale_of(session))
 	weather_label.text = shown
 	weather_panel.visible = not shown.is_empty()
 
