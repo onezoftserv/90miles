@@ -91,4 +91,4 @@ Rules for using it:
 | 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece |
 | 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item |
 
-The change `openspec/changes/balsero-lore/` holds the per-addition source table in its `design.md`.
+The change `openspec/changes/archive/2026-12-10-balsero-lore/` holds the per-addition source table in its `design.md`.

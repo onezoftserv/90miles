@@ -14,7 +14,7 @@ Each route SHALL be a `.tres` with: id, display name, requirements (items, quest
 - THEN the route starts with the capacity in its resource and its crossing uses the resource's risk profile
 
 ### Requirement: Routes
-The game SHALL implement these routes: raft, repair-wreck, turtle, binoculars-swim, tarp-sail, dolphins, signal-boat, gulf-stream, with the requirements in `docs/GAME_DESIGN.md` §7.
+The game SHALL implement these routes: raft, repair-wreck, turtle, binoculars-swim, tarp-sail, dolphins, signal-boat, gulf-stream, almendron, tabla, with the requirements in `docs/GAME_DESIGN.md` §7 (which gains the almendrón and board rows).
 
 #### Scenario: Turtle capacity
 - GIVEN a party of 4 and a freed, fed turtle
@@ -30,12 +30,17 @@ A raft SHALL be a shared build site: any player can deposit materials into it; p
 - THEN build progress does not advance
 
 ### Requirement: Weather gating
-Tarp-sail SHALL require trade wind; binoculars-swim SHALL require clear weather and energy ≥ 100 for each swimmer; signal-boat SHALL only succeed in the first hour after dusk or the last before dawn.
+Tarp-sail SHALL require trade wind; binoculars-swim SHALL require clear weather and energy ≥ 100 for each swimmer; signal-boat SHALL only succeed in the first hour after dusk or the last before dawn; the board (tabla) SHALL require trade wind. (Changes docs/GAME_DESIGN.md §7.)
 
 #### Scenario: Tarp-sail without trade wind
 - GIVEN a party with everything else the tarp-sail route needs
 - WHEN the weather is calm
 - THEN the route cannot start
+
+#### Scenario: Solo board in calm weather
+- GIVEN a 1-player run, a player carrying one `tabla_vela` and no bleeding status
+- WHEN the player activates the board in calm weather
+- THEN the route does not start and the board is not used up; when the weather turns to trade wind, activating it starts the route
 
 ### Requirement: Split parties
 When a route takes a subset of the party, the island SHALL remain active for the others; the next island waits until all living players arrive or die. Because a session runs one live level (coop-networking, decided 2026-11-05), riders whose crossing has ended wait on the next island's shore instead of playing it: they are out of play (hidden, not hurt by anything, their meters frozen), they do not count as company or as a teammate who could revive someone, and they see who is still playing, a disconnected one marked as such. When no living player is left on the island (each has died, been removed or left by a route) and no crossing is still running, the host SHALL load the next island for every peer: the waiting and arriving players land on its landing cells, within 5 tiles of each other, with the health and energy they had, and can survive there. A dropped player who is still on the island keeps it open until removed, but once such dropped players are all that keep waiting riders from landing, each is removed within 30 s (coop-networking "Disconnect handling"); with no rider waiting, the full 90 s hold. A dropped rider still in a crossing holds the load until that crossing ends. A removed player counts as dead; a waiting rider who drops and rejoins stays a waiting rider. A client never loads an island on its own. With exactly 1 player there is no wait: the next island loads as soon as the player's crossing ends, and if they die in the crossing the run ends as a death.
@@ -229,3 +234,143 @@ The raft recipe SHALL be built in four stages, in this order: "Amarrar las cáma
 - **GIVEN** a 1-player run, offline, whose only player is a Mecánico at the raft site with every input in
 - **WHEN** they hold interact on it for 60 s
 - **THEN** the raft is built and their energy fell by 60
+
+### Requirement: Almendrón route
+The almendrón SHALL be a build-site route (capacity all) on a car wreck: recipe `almendron_flotante` (4 drums, 4 rope, 6 nails, 4 driftwood, 1 propeller; pliers; 90 s base, 1 energy/s per worker). Each crossing SHALL spend one fuel jug. Starting it makes noise in 25 tiles with a 50% patrol alert, sets `almendron_a_bordo` and gives the starter a botija; the car stays beached with its integrity.
+
+#### Scenario: Solo builds and starts it
+- GIVEN a 1-player run, a non-Mecánico at energy 100 on `coast_village` with the almendrón rolled, who takes the pliers, propeller, 6 nails, 2 rope and 2 drums at the car, 2 more rope and 4 driftwood found in flotsam and along the beach, 2 drums at the fishermen's houses and 1 fuel jug at the dock
+- WHEN the player works the build site alone, with the pliers' ×1.5, and then starts it
+- THEN it completes in 60 s using 60 energy, the jug is spent, a 25-tile noise is made, the flag `almendron_a_bordo` is set, and the player holds a botija
+
+#### Scenario: Fuel is contested
+- GIVEN a party whose only fuel jug is also one of the 2 jugs Caridad's lamp needs
+- WHEN the jug goes into the car
+- THEN the lamp quest still needs 2 jugs from elsewhere; no rule makes the jug free
+
+### Requirement: Almendrón capture
+When a party that used the almendrón (`almendron_a_bordo` set) is captured and persuasion fails, `la_captura` SHALL play the car variant and set `almendron_hundido`, and the chain rows that offer the almendrón SHALL require `almendron_hundido` unset. The guardacostas-stealth Capture outcome is not changed: the previous island still regenerates from the run seed.
+
+#### Scenario: Solo captured after using the car
+- GIVEN a 1-player run that crossed in the almendrón from `coast_village` and is captured on the next island with persuasion failing
+- WHEN `coast_village` is regenerated from the run seed
+- THEN `almendron_hundido` is set, the island offers no almendrón route, and the raft is still offered
+
+### Requirement: Board route
+The board SHALL be an item-use route (capacity one per rider): each rider spends their own `tabla_vela` (board, tarp, hardwood and 2 rope crafted at a workbench, 60 s) and must not be bleeding; the route needs trade wind. Its starter POI `caseta_alquiler` always holds at least one board, a tarp, a hardwood and 2 rope, so one player can finish it.
+
+#### Scenario: Solo rider
+- GIVEN a 1-player run on `storm_resort` with the board rolled and trade wind
+- WHEN the player takes a board, a tarp, a hardwood and 2 rope from the shack, crafts the sail and activates it
+- THEN the route starts for that player only and the `tabla_vela` is used up
+
+#### Scenario: Co-op riders with a spare board
+- GIVEN a party of 3 with 2 boards rigged, one member who cannot swim and one who refuses boards
+- WHEN the route starts
+- THEN only the two rigged riders go; the others stay with the other routes available
+
+### Requirement: Rolled routes are never the guarantee
+The almendrón and the board SHALL be rolled chain-route rows (almendrón: `coast_village` 0.6, `storm_resort` 0.8; board: `storm_resort` 1.0, `mangrove_maze` 0.4, `wreck_yachts` 0.5), never an island's only route. A rolled row forces its starter POI onto the island. The raft stays guaranteed.
+
+#### Scenario: Solo island with a rolled board
+- GIVEN an island set up for 1 living player on `wreck_yachts` where the board is rolled
+- WHEN the island is generated
+- THEN the raft is still offered, `caseta_alquiler` is on the island with its tarp, hardwood and rope, and the island-generation solo guarantee is met by the raft
+
+### Requirement: Mending a built raft
+A built raft that has not launched (beached after a crossing, or built and still on the island) SHALL take a mend while its integrity is below its maximum: 1 driftwood and 1 rope, then 10 s of base work (Building skill, twice as fast for a Mecánico), then +35 integrity (tuning-pass-1, 2026-12-10; it was +20), never above the maximum. A mend can repeat. A raft at its maximum takes none. With exactly 1 player, that player deposits and works it alone. (Adds the numbers to docs/GAME_DESIGN.md §6 "Durability".)
+
+#### Scenario: Solo mends on the coast cay
+- **GIVEN** a 1-player run, offline, whose raft is beached on the coast cay at integrity 48 of 100, the player carrying 1 driftwood and 1 rope
+- **WHEN** they start a mend at the raft, deposit both and work it for 10 s
+- **THEN** the raft is at 83 of 100, the driftwood and the rope have left their inventory, and the raft can be launched at 83
+
+#### Scenario: Two mends in a row
+- **GIVEN** the same player at the same raft, carrying 2 driftwood and 2 rope
+- **WHEN** they finish one mend and then a second
+- **THEN** the raft is at 100 of 100
+
+#### Scenario: A mend stops at the maximum
+- **GIVEN** a 1-player run whose beached raft is at 90 of 100
+- **WHEN** a mend completes
+- **THEN** the raft is at 100 of 100
+
+#### Scenario: A whole raft takes no mend
+- **GIVEN** a 1-player run whose raft is at 100 of 100, the player carrying 1 driftwood and 1 rope
+- **WHEN** they ask for a mend
+- **THEN** no job starts and nothing leaves their inventory
+
+#### Scenario: A Mecánico mends faster
+- **GIVEN** a 1-player run whose only player is a Mecánico, at a beached raft at 50 of 100 with a mend's inputs deposited
+- **WHEN** they work it for 5 s
+- **THEN** the raft is at 70 of 100
+
+### Requirement: Raft fittings
+A built raft that has not launched SHALL take each fitting once, after its inputs and work time (Building skill, twice as fast for a Mecánico). The three fittings are clavazón (4 nails, 20 s: maximum and integrity +20), defensas (1 inner tube and 1 rope, 10 s) and toldo (1 tarp and 2 driftwood, 15 s). A fitting the raft has is refused. A new fitting whose effects use existing stats is a data file with no script change. With exactly 1 player, that player fits the raft alone.
+
+#### Scenario: Solo nails the raft on the coast cay
+- **GIVEN** a 1-player run, offline, whose raft is beached on the coast cay at 70 of 100, the player carrying the 4 nails of the observation post
+- **WHEN** they start the clavazón at the raft, deposit the nails and work it for 20 s
+- **THEN** the raft is at 90 of 120 and has the clavazón, and the nails have left their inventory
+
+#### Scenario: Solo puts a toldo on the sandbar raft
+- **GIVEN** a 1-player run on the sandbar whose player has just built the raft at 100 of 100 and carries the hut's tarp and 2 driftwood
+- **WHEN** they fit the toldo and work it for 15 s
+- **THEN** the raft has a toldo and is still at 100 of 100
+
+#### Scenario: A fitting only once
+- **GIVEN** a 1-player run whose raft has the clavazón, the player carrying 4 more nails
+- **WHEN** they ask for the clavazón again
+- **THEN** no job starts and the nails stay in their inventory
+
+#### Scenario: Fittings from data
+- **GIVEN** the content catalog
+- **WHEN** it loads `recipes/`
+- **THEN** `raft_mend`, `raft_clavazon`, `raft_defensas` and `raft_toldo` load with Spanish and English names, and the content check reports no errors
+
+### Requirement: Raft jobs are shared
+A mend or a fitting SHALL be one job on the raft at a time, started by any player at the raft's work point. Any player deposits its inputs from their own inventory, progress is shared and shown to every peer, and work advances only while at least one player works it and every input is in. A client's start, deposit and work are intents the host applies. With exactly 1 player, that player does all of it.
+
+#### Scenario: Two players pool a mend
+- **GIVEN** a 2-player run whose raft is beached at 50 of 100, the host's player carrying 1 driftwood and the client's 1 rope
+- **WHEN** the host's player starts a mend, both deposit and the client's player works it for 10 s
+- **THEN** the raft is at 70 of 100 on both peers
+
+#### Scenario: One job at a time
+- **GIVEN** a 1-player run whose raft has an unfinished mend
+- **WHEN** the player asks for the toldo
+- **THEN** no second job starts until the mend is finished
+
+#### Scenario: Nobody working
+- **GIVEN** a raft whose mend has every input in and half its work done
+- **WHEN** no player works it for 30 s
+- **THEN** its progress is still half
+
+### Requirement: A launch ends an unfinished job
+When a raft launches with an unfinished job, the host SHALL end the job and give each deposited item back to the player who deposited it, or drop it on the raft's cell when that player's inventory is full. Work done on it is lost. A job never stops a launch. With exactly 1 player, the deposits go back to that player.
+
+#### Scenario: Solo launches in the middle of a mend
+- **GIVEN** a 1-player run whose beached raft is at 60 of 100 with an unfinished mend holding the player's 1 driftwood and no rope
+- **WHEN** the player launches the raft
+- **THEN** the crossing starts at 60 of 100 and the driftwood is back in the player's inventory
+
+### Requirement: The raft's state on every peer
+A built raft's integrity, maximum, fittings and open job (its deposits and progress) SHALL be decided by the host and shown the same on every peer, including a peer that joins or rejoins while the raft lies on the island. A joiner rolls nothing. With exactly 1 player, offline, nothing is sent and the raft keeps its state.
+
+#### Scenario: A joiner sees a fitted raft
+- **GIVEN** a host whose beached raft is at 90 of 120 with the clavazón and a toldo, and a mend with its inputs in and half done
+- **WHEN** a client joins and stands at the raft
+- **THEN** the client shows the raft at 90 of 120 with both fittings and the mend at half
+
+#### Scenario: Solo fits offline
+- **GIVEN** a 1-player run, offline
+- **WHEN** the player fits the toldo
+- **THEN** the raft has the toldo and nothing is sent to anyone
+
+### Requirement: Rubber padding
+The raft SHALL take a fitting made of one spare inner tube: `raft_relleno.tres`, 1 inner tube and 1 rope, 12 s of work at the raft (half for a background with the building skill), which raises the raft's maximum and its integrity by 15, once per raft, and rides with the raft like every fitting. The tube is consumed: it can no longer be worn. One offline player fits it alone.
+
+#### Scenario: Solo pads the raft
+- **GIVEN** one offline player at their built raft (100/100) carrying 1 inner tube and 1 rope
+- **WHEN** they choose "Relleno de goma" and work 12 s
+- **THEN** the raft reads 115/115, the tube and the rope are gone, and the tube floats nobody

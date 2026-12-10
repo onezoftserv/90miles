@@ -6,7 +6,7 @@ What the local player sees and presses to manage what they carry during a run: t
 ## Requirements
 
 ### Requirement: Inventory strip
-During a run the HUD SHALL show the local player's inventory as one row of 26×26 px slots, one per inventory slot (12, or 13 with the Experiencia slot), 2 px apart, centred in the bottom band of the 640×360 view with a 4 px bottom margin. Slots are numbered from 1 on screen: screen slot n is inventory slot n − 1. The selected item's line and the refusal line sit above the row and the weight to its right, all on HUD panels, clear of the meters, the day phase, the teammate list and the centre.
+During a run the HUD SHALL show the local player's inventory as one row of 26×26 px slots, one per inventory slot (12, or 13 with the Experiencia slot), 2 px apart, centred in the bottom band of the 640×360 view with a 4 px bottom margin, on one thin dark window, each slot a recessed well. Slots are numbered from 1 on screen: screen slot n is inventory slot n − 1. The selected item's line and the refusal line sit above the row and the weight to its right, all on thin HUD windows, clear of the meters, the day phase, the teammate list and the centre.
 
 #### Scenario: Solo strip at 640×360
 - **GIVEN** a solo run on the sandbar
@@ -23,18 +23,48 @@ During a run the HUD SHALL show the local player's inventory as one row of 26×2
 - **WHEN** they pick it up
 - **THEN** inventory slot 0 holds it and the strip draws it in screen slot 1, the slot key 1 selects
 
+#### Scenario: The strip's window
+- **GIVEN** a solo run, offline, with exactly 1 player on the sandbar
+- **WHEN** the HUD is drawn
+- **THEN** the strip's window lies inside y 329 to 358, below the selected item's line and left of the weight, and every slot keeps its 26×26 rect as a recessed well
+
 ### Requirement: Slot contents
-Each slot SHALL show its item's 16×16 icon or, while it has none, the first three letters of its Spanish name; bottom-right, a stack's count above 1 or the uses left of an item with more than 1 use, outlined; top-left, the slot's key while the last device used is the keyboard. An empty slot keeps its frame and key. The selected slot has the theme's sun-yellow frame. The weight reads "Peso <carried>/<limit>" with a decimal comma. Solo the same.
+Each slot SHALL show its item's 16×16 icon with its top-left at (5,4) or, while it has none, the first three letters of its Spanish name. Bottom-right, in small 3×5 digits outlined in dark, it shows a stack's count above 1 or the uses left of an item with more than 1 use, in orange on the last use. A slot whose item has a use that the use button would refuse right now is dimmed, never hidden. Top-left, on the selected slot only and while the last device used is the keyboard, it shows the slot's key in the same digits. No digit pixel lies inside the icon's square. An empty slot keeps its well. The selected slot has a sun-yellow ring with an orange inner ring. The weight reads "Peso <carried>/<limit>" with a decimal comma. Solo the same.
 
 #### Scenario: A stack, a tool and an empty slot
-- **GIVEN** a solo player on the keyboard holding 3 coco in screen slot 1 and a knife with 39 uses left in screen slot 2, with screen slot 3 empty
+- **GIVEN** a solo player on the keyboard holding 3 coco in screen slot 1, which is selected, and a knife with 39 uses left in screen slot 2, with screen slot 3 empty
 - **WHEN** the strip is drawn
-- **THEN** slot 1 reads "Coc" with 3 bottom-right and "1" top-left, slot 2 reads "Cuc" with 39, slot 3 shows only its frame and "3", and the weight reads "Peso 2,5/30"
+- **THEN** slot 1 shows the coconut's icon with 3 bottom-right and "1" top-left, slot 2 shows the knife's icon with 39 and no key, slot 3 shows only its well, and the weight reads "Peso 2,5/30"
 
 #### Scenario: No slot keys on a gamepad
 - **GIVEN** the same player after pressing a gamepad button
 - **WHEN** the strip is drawn
 - **THEN** no slot shows a key
+
+#### Scenario: The key follows the selection
+- **GIVEN** a solo player, offline, on the keyboard with screen slot 1 selected
+- **WHEN** they press 4
+- **THEN** screen slot 4 shows "4" top-left and no other slot shows a key
+
+#### Scenario: Digits clear of the icon
+- **GIVEN** a solo player, offline, on the keyboard holding a full stack of 40 in the selected slot
+- **WHEN** the strip is drawn
+- **THEN** neither the count's nor the key's digit pixels lie inside the icon's 16×16 square, and the icon's black outline stands at 5:1 or more against the well
+
+#### Scenario: The last use
+- **GIVEN** a solo player, offline, holding a knife with 1 use left and a lighter with 20
+- **WHEN** the strip is drawn
+- **THEN** the knife's slot shows "1" in orange bottom-right and the lighter's shows "20" in cream
+
+#### Scenario: Refused now, dimmed
+- **GIVEN** a solo player, offline, on the raft crossing, holding a rain cup and driftwood
+- **WHEN** the strip is drawn
+- **THEN** the rain cup's slot is dimmed with its icon still shown, and the driftwood's slot, which has no use, is not dimmed
+
+#### Scenario: A blade makes the coconut usable
+- **GIVEN** a solo player, offline, with thirst 50, holding a coconut and nothing that opens coconuts, its slot dimmed
+- **WHEN** they pick up a knife
+- **THEN** the coconut's slot is no longer dimmed
 
 ### Requirement: The selected item's line
 The line above the strip SHALL read the selected item's Spanish name and, when it has a use, the use key and verb, with the teammate's name when the use goes to one. A line longer than its 334 px (41 characters) is shortened by cutting the teammate's name first, then the item's name, each cut ending in "…", and never wraps onto the strip. Solo the same.
@@ -109,12 +139,17 @@ On a gamepad, D-pad right and left SHALL move the selection to the next and prev
 - **THEN** slot 2 is selected
 
 ### Requirement: Selection is not holding
-The selection SHALL never change what the host or a creature counts as the item a player holds: held food stays the first food slot (creatures-ai), whichever slot is selected. Solo the same.
+The selection SHALL never change what a creature counts as the item a player holds, nor which items a recipe, a use or a theft reads: held food stays the first food slot (creatures-ai), whichever slot is selected, and a tool a recipe or a use asks for works from any slot. The selection decides one thing beyond the use button: the item in the selected slot is the tool in hand for the interact verb (player-movement "The tool in hand"). Solo the same.
 
 #### Scenario: A gull and a selected knife
 - **GIVEN** a solo player holding a coconut in screen slot 3 and a knife in screen slot 1, with slot 1 selected
 - **WHEN** a gull swoops on held food
 - **THEN** it takes the coconut, exactly as it would with slot 3 selected
+
+#### Scenario: Solo, the selection is the hand
+- **GIVEN** one offline player carrying a coconut and a machete
+- **WHEN** they select the machete, and then the coconut
+- **THEN** the machete is in hand after the first and the coconut after the second, on the next frame the strip shows
 
 ### Requirement: Using the selected item
 The use button (F, gamepad X) SHALL use the selected slot's item: holding it for that use's time (`time_s`; at 0 the press is enough) asks the host to apply the use. Letting go earlier, changing the selection, the slot's item changing or the player going down cancels it, and nothing is sent. A ring on the selected slot shows the hold. The host applies the use and the strip shows the result when the inventory arrives. In solo the player is their own host.
@@ -135,7 +170,7 @@ The use button (F, gamepad X) SHALL use the selected slot's item: holding it for
 - **THEN** the host sets that player's thirst to 75 and removes the cup, and the client's strip then shows the slot empty
 
 ### Requirement: Which use the button picks
-The use button SHALL send the item's first use, on the player themself, with two exceptions read from the item's data: during a solo last stand it sends the item's first use that revives; in co-op, when a teammate who is downed and not dead is within 1 tile and the item has a use that revives others, it sends that use on the nearest such teammate, and the selected item's line adds their name ("[F] Beber: Papo"). When the use it needs does not exist the item counts as having no use.
+The use button SHALL send the item's first use, on the player themself, with three exceptions read from the item's data: during a solo last stand it sends the item's first use that revives; in co-op, when a teammate who is downed and not dead is within 1 tile and the item has a use that revives others, it sends that use on the nearest such teammate, and the selected item's line adds their name ("[F] Beber: Papo"); and when a condition of the first use does not hold (no blade for a coconut), it sends the item's first later use on oneself that would go through now (the coconut cracked on a rock), with that use's own hold time and effect line. When no later use would go through, the first use stays the plan, so the refusal still names what is missing. When the use it needs does not exist the item counts as having no use.
 
 #### Scenario: Solo last stand
 - **GIVEN** a solo player in a last stand holding a rain cup, selected
@@ -146,6 +181,16 @@ The use button SHALL send the item's first use, on the player themself, with two
 - **GIVEN** a co-op player holding a rain cup, selected, 0.5 tiles from a downed teammate
 - **WHEN** they hold F for 1 s
 - **THEN** the teammate stands at 30 health with thirst 25 higher and the cup is gone; with no downed teammate in reach the player drinks it instead
+
+#### Scenario: Solo coconut with no knife
+- **GIVEN** a solo player at thirst 40 holding a coconut and no blade, the coconut selected
+- **WHEN** the plan is read
+- **THEN** it is the coconut's third use (crack it, 6 s) on the player themself, and not refused
+
+#### Scenario: Solo coconut with no knife and no thirst
+- **GIVEN** a solo player at thirst 100 holding a coconut and no blade, the coconut selected
+- **WHEN** the plan is read
+- **THEN** it is the coconut's first use, refused for the missing blade
 
 #### Scenario: A dead teammate is skipped
 - **GIVEN** a co-op player holding a rain cup, selected, 0.5 tiles from a dead teammate and 3 tiles from anyone downed
@@ -184,17 +229,22 @@ Pressing interact when this peer's candidate is a workbench SHALL open the craft
 - **THEN** the list opens on the press and closes when they leave reach, and the clock kept running
 
 ### Requirement: Crafting list contents
-The list SHALL show, sorted by Spanish name, every known workbench recipe and every known build-site recipe whose output is a structure. The highlighted row lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido: <tool phrase>". Anything carried fewer times than needed is dimmed; the speed-up tool never is. A workbench recipe missing anything is dimmed; a build-site row never is. Solo the same.
+The list SHALL show every known workbench recipe and every known build-site recipe whose output is a structure, sorted by each recipe's list order from its recipe file (lower first) and, within one order, by Spanish name. The structures a new player needs first carry the lowest orders (the fire, then the rain catcher), so the list opens with "Fogata" highlighted however many item recipes the bench offers; a recipe that sets no order sorts after them. The highlighted row lists each input and tag as carried/needed by name, each required tool as "Con qué <tool phrase>" and an optional speed-up tool as "Más rápido: <tool phrase>". Anything carried fewer times than needed is dimmed; the speed-up tool never is. A workbench recipe missing anything is dimmed; a build-site row never is. Solo the same.
 
 #### Scenario: The sandbar's list
 - **GIVEN** a solo player at the hut's workbench carrying 3 driftwood and no tinder
 - **WHEN** the list opens
-- **THEN** it reads "Fogata" then "Recogedor de lluvia", and with "Fogata" highlighted it shows "3/3 Madera de la costa", a dimmed "0/1 Yesca" and "Más rápido: prender candela", and the "Fogata" row itself is not dimmed
+- **THEN** it reads "Fogata" then "Recogedor de lluvia" and after them the item recipes by Spanish name, and with "Fogata" highlighted it shows "3/3 Madera de la costa", a dimmed "0/1 Yesca" and "Más rápido: prender candela", and the "Fogata" row itself is not dimmed
 
 #### Scenario: Partly carried
 - **GIVEN** the same player carrying 2 driftwood instead
 - **WHEN** "Fogata" is highlighted
 - **THEN** "2/3 Madera de la costa" is dimmed
+
+#### Scenario: A new item recipe never displaces the fire
+- **GIVEN** a solo player at the hut's workbench and a known workbench recipe named "Anzuelo" that sets no list order
+- **WHEN** the list opens
+- **THEN** "Fogata" is the first row and highlighted, and "Anzuelo" comes after "Recogedor de lluvia"
 
 #### Scenario: Long rows
 - **GIVEN** a row longer than the panel's 29 characters
@@ -505,3 +555,389 @@ While a launch from a built vessel would be seen by a patrol (guardacostas-steal
 - **GIVEN** a host and a client beside a built raft on the sandbar at 14:00 in calm weather
 - **WHEN** the client draws its HUD
 - **THEN** its launch prompt shows the day warning, as the host's does
+
+### Requirement: Effect line
+While the selected item has a use, the row above its line (the refusal row) SHALL say what the use the button would send does. The text is built from that use's effects by the rules the host applies:
+- signed meter changes ("Sed +15");
+- a meal's energy;
+- a change over time ("Salud -50 en 60 s");
+- statuses cured ("Cura sangrado y quemadura");
+- a revive ("Levanta").
+
+Kinds the host does not apply are left out. A refusal replaces the row for 2 s. Solo the same.
+
+#### Scenario: A coconut's line, solo
+- **GIVEN** a solo player, offline, holding a knife and a coconut, the coconut selected
+- **WHEN** the strip is drawn
+- **THEN** the row reads "Sed +15 · Hambre +5 · Energía +10"
+
+#### Scenario: Waste shows before use
+- **GIVEN** a solo player at thirst 94, hunger 50 and energy 50, holding a knife and a coconut, the coconut selected
+- **WHEN** the strip is drawn
+- **THEN** the row reads "Sed +15 (+6 útil) · Hambre +5 · Energía +10"
+
+#### Scenario: Sábila's line
+- **GIVEN** a solo player at 90 health with sábila selected
+- **WHEN** the strip is drawn
+- **THEN** the row reads "Cura quemadura y sangrado · Salud +5", in the order of sábila's effects (its heal added by `bleeding-and-sabila`)
+
+#### Scenario: A drain over time
+- **GIVEN** a solo player with manzanillo selected
+- **WHEN** the strip is drawn
+- **THEN** the row reads "Salud -50 en 60 s"
+
+#### Scenario: The line follows the use the button picks
+- **GIVEN** a co-op player with a coconut selected, 0.5 tiles from a downed teammate
+- **WHEN** the strip is drawn
+- **THEN** the row reads "Levanta · Sed +15 · Hambre +5 · Energía +10"
+
+#### Scenario: Nothing to use
+- **GIVEN** a solo player with driftwood selected
+- **WHEN** the strip is drawn
+- **THEN** the row is empty
+
+#### Scenario: A refusal takes the row
+- **GIVEN** a solo player with a coconut selected and no blade
+- **WHEN** they press F
+- **THEN** "Te falta con qué abrir el coco." shows in the row for 2 s, then the effect line returns
+
+#### Scenario: The line never drifts from the effects
+- **GIVEN** every item in the content catalog
+- **WHEN** its uses' lines are built
+- **THEN** each effect kind the host applies has its words in `hud_text.tres`, and no line names a kind the host skips
+
+### Requirement: Uses that would do nothing
+Before sending, the HUD SHALL refuse a use that would change nothing for whoever it goes on: every meter it raises is already full or less than 1 point from it, every status it cures is absent, and it has no other effect. It shows a Cuban reason from `hud_text.tres` for 2 s, and nothing is sent or spent. Solo the same.
+
+#### Scenario: Which reason shows
+- **GIVEN** a refused use that would do nothing
+- **WHEN** its reason is picked
+- **THEN** it is the line of the first meter it raises ("No tienes sed."), or of the one status it cures ("No 'tás sangrando."), or "No hay na' que curar." for several statuses, and "A Papo no le hace falta." when it goes on Papo
+
+#### Scenario: Sábila with nothing to cure, solo
+- **GIVEN** a solo player, offline, at full health who is neither bleeding nor sunburnt, with sábila selected
+- **WHEN** they press F
+- **THEN** "'Tás entero." shows (sábila's heal is the first meter it raises, since `bleeding-and-sabila`), nothing is sent and the sábila stays
+
+#### Scenario: A coconut at full thirst and hunger
+- **GIVEN** a solo player with thirst, hunger and energy all full, holding a knife and a coconut
+- **WHEN** they press F
+- **THEN** "No tienes sed." shows, nothing is sent, and the coconut and the knife's uses stay
+
+#### Scenario: Part of it still helps
+- **GIVEN** a solo player with full thirst and hunger 80, holding a knife and a coconut
+- **WHEN** they hold F for 2 s
+- **THEN** the coconut is drunk and hunger rises
+
+#### Scenario: Sábila on a teammate who does not need it
+- **GIVEN** a co-op player with sábila selected, aiming it at Papo, who is neither bleeding nor sunburnt
+- **WHEN** they press F
+- **THEN** "A Papo no le hace falta." shows and nothing is sent
+
+### Requirement: Slot tooltip
+Resting the mouse pointer on a slot that holds an item for half a second SHALL show a tooltip with the item's name and its use verb, from the content and HUD text files in the session's language, on a thin dark window inside the view. It takes no focus, selects nothing, and goes when the pointer leaves. A gamepad never shows it; the selected item's line names the item there. Solo the same.
+
+#### Scenario: Pointing at a coconut
+- **GIVEN** a solo player, offline, holding a coconut in screen slot 3 with slot 1 selected
+- **WHEN** they rest the pointer on slot 3 for half a second
+- **THEN** a tooltip reads "Coco · Beber" on a thin dark window inside the 640×360 view, and slot 1 stays selected
+
+#### Scenario: No tooltip on an empty slot
+- **GIVEN** the same player
+- **WHEN** they rest the pointer on an empty slot
+- **THEN** no tooltip shows
+
+### Requirement: Who a cure goes to
+When the item's first use can go on others and cures a status, the use button SHALL send it on the player themself if they have a status it cures, otherwise on the nearest standing teammate within 1 tile who has one, with that teammate's name on the selected item's line ("[F] Untar: Papo"), otherwise on the player themself. A revive keeps its priority. A use that cures nothing (a cup, a coconut) never goes to a standing teammate. Solo: the cure always goes on the lone player.
+
+#### Scenario: Sábila goes to a bleeding teammate
+- **GIVEN** a co-op player who does not bleed, holding sábila, selected, 0.5 tiles from a bleeding teammate called Papo
+- **WHEN** the selected item's line shows and they hold F for 1 s
+- **THEN** the line reads "Sábila · [F] Untar: Papo", Papo stops bleeding and the leaf is gone
+
+#### Scenario: The holder bleeds too
+- **GIVEN** a co-op player who bleeds, holding sábila, selected, 0.5 tiles from a bleeding teammate
+- **WHEN** they hold F for 1 s
+- **THEN** the player stops bleeding and the teammate still bleeds
+
+#### Scenario: A teammate beyond reach
+- **GIVEN** a co-op player who does not bleed, at 90 health, holding sábila, selected, 3 tiles from a bleeding teammate
+- **WHEN** they hold F for 1 s
+- **THEN** the player has 95 health, the teammate still bleeds and the leaf is gone
+
+#### Scenario: A cup never goes to a standing teammate
+- **GIVEN** a co-op player at thirst 50 holding a rain cup, selected, 0.5 tiles from a standing teammate at thirst 10
+- **WHEN** they hold F for 1 s
+- **THEN** the player drinks it themself
+
+#### Scenario: Solo sábila goes on the lone player
+- **GIVEN** a 1-player run, offline, whose player bleeds and holds sábila, selected
+- **WHEN** they hold F for 1 s
+- **THEN** they stop bleeding and the leaf is gone
+
+### Requirement: The raft's prompt shows its state
+A built raft's launch prompt SHALL add a line with its integrity and maximum as this peer has them ("Balsa 90/120"), then, when it has fittings, a line with their Spanish names ("Clavazón · Toldo"). While its integrity is below half its maximum, it adds the raft's warning line from the HUD text file. The warning never refuses a launch. Solo the same.
+
+#### Scenario: Solo at a worn raft
+- **GIVEN** a solo player beside the coast cay's beached raft at 48 of 100 with no fittings
+- **WHEN** the HUD is drawn
+- **THEN** the prompt reads "[E] Zarpar en la balsa", its lines read "Balsa 48/100" and the raft's warning line, and holding E for 1 s still launches the raft
+
+#### Scenario: A fitted raft
+- **GIVEN** a solo player beside a beached raft at 90 of 120 with the clavazón and a toldo
+- **WHEN** the HUD is drawn
+- **THEN** its lines read "Balsa 90/120" and "Clavazón · Toldo", and no warning line shows
+
+### Requirement: Raft work list
+Pressing interact at a built raft's work point with no job open SHALL open the raft's list where the crafting list opens: the raft's state line (and its fittings' line when it has any), then every known mend and fitting recipe by Spanish name, with carried/needed counts as on the workbench list. A row the raft cannot take now (at its maximum, a fitting it has) is dimmed, and choosing it shows a Spanish reason and sends nothing; another starts that job. Solo the same.
+
+#### Scenario: Solo opens the raft's list on the coast cay
+- **GIVEN** a solo player at the work point of a beached raft at 48 of 100 with no fittings, carrying 4 nails, 1 driftwood and 1 rope
+- **WHEN** they press E
+- **THEN** the list's head reads "Balsa 48/100", its rows read "Clavazón", "Defensas", "Remiendo" and "Toldo", and with "Clavazón" highlighted it shows "4/4 Clavos"
+
+#### Scenario: A whole raft refuses a mend
+- **GIVEN** a solo player at the work point of a raft at 100 of 100
+- **WHEN** they choose "Remiendo"
+- **THEN** "La balsa está entera." shows, nothing is sent and the list stays open
+
+#### Scenario: A fitting it already has
+- **GIVEN** a solo player at the work point of a raft with a toldo
+- **WHEN** they choose "Toldo"
+- **THEN** "La balsa ya lo tiene." shows, nothing is sent and the list stays open
+
+#### Scenario: A client starts a mend
+- **GIVEN** a host and a client, the client's player at the work point of a beached raft at 50 of 100
+- **WHEN** the client chooses "Remiendo"
+- **THEN** the host opens the mend on the raft and both peers show it
+
+### Requirement: Raft jobs in the prompt
+While a raft has an open job, its work point's prompt SHALL name the job and add the build-site lines (inventory-hud "Build site prompt"): a "Falta:" line for each missing input, then the shared progress bar. Interact there deposits and works as at a build site. Every peer, joiners included, reads the same state. Solo the same.
+
+#### Scenario: Solo mend missing its rope
+- **GIVEN** a solo player who opened a mend on the raft and carries 1 driftwood and no rope
+- **WHEN** they press E at the work point
+- **THEN** the driftwood is deposited, the prompt reads "[E] Trabajar en Remiendo" and its line reads "Falta: Soga x1"
+
+#### Scenario: A joiner reads a half-done fitting
+- **GIVEN** a host whose raft's toldo has every input in and half its work done
+- **WHEN** a client joins and stands at the work point
+- **THEN** the client's prompt shows the bar at 50 % and no "Falta:" line
+
+### Requirement: Vessel words in crossing prompts
+A crossing prompt that names the vessel (tie down, untie, climb aboard) SHALL name the route's own vessel with its article, from the HUD text: "Amarrarse al almendrón" on the car, "Amarrarse a la balsa" on the raft, "Subir a tu tabla" on a board. A vessel with no words of its own uses the raft's. Adding a vessel's words is a HUD text edit, with no script change. Solo and co-op read the same words.
+
+#### Scenario: The car
+- **GIVEN** a solo player, offline, aboard the car on a crossing, untied
+- **WHEN** the HUD draws the lashing's prompt
+- **THEN** it reads "[E] Amarrarse al almendrón", and once tied "[E] Soltarse del almendrón"
+
+#### Scenario: The raft is unchanged
+- **GIVEN** a solo player aboard the raft on a crossing, untied
+- **WHEN** the HUD draws the lashing's prompt
+- **THEN** it reads "[E] Amarrarse a la balsa"
+
+#### Scenario: A board
+- **GIVEN** a solo player in the water beside their own board on a board crossing
+- **WHEN** the HUD draws the climb point's prompt
+- **THEN** it reads "[E] Subir a tu tabla"
+
+### Requirement: Give button
+The HUD SHALL offer the hand-over (coop-networking "Hand-over") through its own input action, `give_item`: G on the keyboard and Y on a gamepad, bound to no other project action. While a standing teammate is within 1 tile, holding the button for 0.4 s (`handover_hold_s` in `party_tuning.tres`) sends the request for the selected slot and the nearest such teammate; the selected slot's ring fills during the hold. One press sends at most one request, however long it is held. Letting go, changing the selection, the slot's item changing, the teammate leaving reach, or a screen, the pause menu or the crafting list taking the input cancels the hold. The button does nothing while the use button's hold is under way. Before it starts the hold, the HUD checks the hand-over as the host will, on the state its peer sees; a hand-over that would be refused shows its line and sends nothing, and a refusal the host sends back shows the same line. With no standing teammate within reach the button does nothing and shows nothing.
+
+With exactly 1 player the button never does anything, shows no line and sends no request.
+
+#### Scenario: A client gives with G
+- **GIVEN** a client whose player carries 3 coconuts in the selected slot, beside the host's player
+- **WHEN** the client holds G for a second
+- **THEN** one request is sent, the host's player gains exactly 1 coconut and the client's strip shows 2 once the host's state arrives
+
+#### Scenario: Nobody in reach
+- **GIVEN** a co-op player whose teammates are all more than 1 tile away
+- **WHEN** they hold the give button
+- **THEN** nothing is sent and no line shows
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run, offline, the player carrying 2 coconuts
+- **WHEN** they hold the give button for 0.7 s
+- **THEN** nothing is sent, no refusal line shows and they still carry 2 coconuts
+
+### Requirement: Give key on the item line
+While a standing teammate is within 1 tile and the player is not on a crossing, the selected item's line SHALL end with the give key, the give verb and that teammate's name: "Coco · [F] Beber · [G] Dar: Papo". When that does not fit the line's 41 glyphs the name is left out ("· [G] Dar"), and when that does not fit either the give part is left out; the button works all the same. The verb comes from `hud_text.tres` (`give`) and the key follows the device.
+
+With exactly 1 player the line never names the give key.
+
+#### Scenario: Beside a teammate
+- **GIVEN** a player with a coconut selected and a teammate named Papo half a tile away
+- **WHEN** the line is shown
+- **THEN** it reads "Coco · [F] Beber · [G] Dar: Papo"
+
+#### Scenario: The teammate walks off
+- **GIVEN** that line showing
+- **WHEN** Papo moves 2.5 tiles away
+- **THEN** the line reads "Coco · [F] Beber"
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run with a coconut selected
+- **WHEN** the line is shown
+- **THEN** it reads "Coco · [F] Beber"
+
+### Requirement: Hand-over refusals and floats
+A refused hand-over SHALL show a line from `hud_text.tres` on the refusal line: "%s no puede con más peso." for a receiver at the weight limit and "%s no tiene dónde meterlo." for one with no slot, each naming the receiver; "Eso es tuyo, no se da." for a keepsake; "En plena travesía no se puede." on a crossing; and "Ahora no se puede." for anything else. A hand-over the host makes SHALL float "-1 <item>" over the giver and "+1 <item>" over the receiver on every peer that shows them, with the item's name from its content file, in the change floats' place and manner.
+
+With exactly 1 player none of these lines and floats can appear.
+
+#### Scenario: The receiver is loaded
+- **GIVEN** a client's player with a coconut selected beside the host's player, named Yuni, who carries 30 of 30 weight
+- **WHEN** the client presses the give button
+- **THEN** the refusal line reads "Yuni no puede con más peso." and nothing is sent
+
+#### Scenario: Floats on both players
+- **GIVEN** a host and a client side by side
+- **WHEN** the host's player hands the client's a coconut
+- **THEN** the client's screen floats "+1 Coco" over its own player and "-1 Coco" over the host's
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run
+- **WHEN** the player presses the give button with any item selected
+- **THEN** no refusal line and no float shows
+
+### Requirement: Who needs it more
+When the use the button would pick goes on the player themself and raises thirst or hunger at once, the player's own value of that meter is over 60, and a living teammate in play within 5 tiles has that meter under 25, the HUD SHALL show "A <name> le hace más falta." in the effect line's place, naming the teammate with the lowest value. The line, the two thresholds and the radius are data (`needs_more` in `hud_text.tres`; `nudge_own_above`, `nudge_teammate_below` and `nudge_radius_tiles` in `party_tuning.tres`). Nothing is refused and the use button still uses the item on the player. A drink is judged by thirst alone and a meal by hunger alone.
+
+With exactly 1 player the line never shows and the effect line reads as before.
+
+#### Scenario: A thirsty teammate nearby
+- **GIVEN** a player at thirst 80 with a cup of rain water selected, and Papo at thirst 20 four tiles away
+- **WHEN** the line is shown
+- **THEN** it reads "A Papo le hace más falta." and pressing the use button still drinks the cup
+
+#### Scenario: Not thirsty enough to matter
+- **GIVEN** the same player and Papo at thirst 25
+- **WHEN** the line is shown
+- **THEN** it is the cup's effect line
+
+#### Scenario: Your own need comes first
+- **GIVEN** a player at thirst 60 and Papo at thirst 20
+- **WHEN** the line is shown
+- **THEN** it is the cup's effect line
+
+#### Scenario: Solo
+- **GIVEN** a 1-player run with a cup of rain water selected at thirst 80
+- **WHEN** the line is shown
+- **THEN** it is the cup's effect line
+
+### Requirement: Ground craft and feed prompts
+The interact prompt SHALL show a ground craft like any other interactable: "[E] Armar Fogatica" (verb `ground_craft` from `hud_text.tres`, the recipe's name as the target), with the hold ring filling over the recipe's time for that player, only while the local player could make it where they stand and nothing else is in reach. Over a fire burning low, a player carrying the feed item is shown "[E] Echarle leña a la candela" (verb and label `feed_fire`) in place of the put-out prompt. Both are computed on the local peer from the inventory the host synced, so a client shows them without a message of their own. A solo player's own HUD shows both.
+
+#### Scenario: Solo sees the ground prompt
+- **GIVEN** one offline player carrying 2 driftwood and 1 dry grass on open beach
+- **WHEN** nothing else is within 1 tile
+- **THEN** the prompt's target is the ground craft, named "Fogatica", and its hold is 12 s
+
+#### Scenario: A client's own prompt
+- **GIVEN** a client whose player was given the fogatica's inputs by the host
+- **WHEN** the inventory reaches the client
+- **THEN** the client's ground craft is offered to its own player
+
+### Requirement: The effect line names the cooling
+The selected item's effect line SHALL name a use's lowering of Calor with the meter's word and the signed amount, after the use's other effects ("Calor -20", English "Heat -20"), cut at the row's 50 glyphs like any line. Solo the same.
+
+#### Scenario: Solo selects a coconut
+- **GIVEN** one offline player with a knife and a coconut, thirst, hunger and energy at 50
+- **WHEN** the coconut is selected
+- **THEN** the effect line reads "Sed +15 · Hambre +5 · Energía +10 · Calor -20"
+
+### Requirement: The prompt names the tool's verb
+The interact prompt SHALL show the verb the item in the local player's hand gives on its target, in place of the target's own verb, and its hold ring SHALL fill over the hold that tool leaves. With no tool verb it shows the target's own verb and hold. The words come from `hud_text.tres` in Spanish and English. Solo the same.
+
+#### Scenario: Solo, the shovel-oar at a buried cache
+- **GIVEN** one offline player beside a buried cache
+- **WHEN** nothing that digs is selected, and then a shovel-oar is
+- **THEN** the prompt reads "[E] Escarbar la arena removida" and then "[E] Cavar la arena removida" (English: "[E] Scrabble at the disturbed sand", "[E] Dig up the disturbed sand")
+
+#### Scenario: Solo, the machete at a palm
+- **GIVEN** one offline player beside a palm with a machete selected
+- **WHEN** the prompt shows
+- **THEN** it reads "[E] Tumbar coco de la mata" and the ring fills in 1 s, not 2 s
+
+### Requirement: Item card
+While the card button (`item_card`) is held and the selected slot holds an item, the HUD SHALL show a card for that item: its name and count; the weight of one unit, of the stack and the carry limit; a tool's uses left; each of its uses with everything the use does (the loss of Calor of a cooling food included) and what the use asks for; what its capabilities let its holder do; its verbs as the tool in hand; what it adds to a fire; up to a data-set number of the things it goes into; how long it keeps when the item or its slot says so; what picking it up does; and what its tags draw. Releasing the button SHALL hide the card. An empty slot has no card. The rows SHALL be built from the item's data and the game's tuning, never from text written per item, and every word SHALL exist in Spanish and English in `item_card_tuning.tres`.
+
+#### Scenario: A stack of cocos
+- **GIVEN** one offline player with 3 cocos in the selected slot
+- **WHEN** they hold the card button
+- **THEN** the card reads "Coco x3", the weight of one, of the three and the limit of 30, and a drink row with "Sed +15" and "Calor -20" that says it asks for something to open the coconut
+
+#### Scenario: A tool in hand
+- **GIVEN** a machete with 12 of its uses left
+- **WHEN** its card shows
+- **THEN** it says how many uses are left, what the machete is good for, and that in the hand it knocks coconuts down and harvests faster
+
+#### Scenario: Letting go
+- **GIVEN** a card on show
+- **WHEN** the button is released, or a screen or the pause menu takes the input
+- **THEN** the card is hidden
+
+#### Scenario: A use on a teammate, solo
+- **GIVEN** exactly one player
+- **WHEN** the card of an item with a use made on a teammate shows
+- **THEN** that use is not listed, and every other row is as in co-op
+
+### Requirement: The card says only what the run does
+The card SHALL show a row only for item data the simulation acts on. Fields the simulation does not read (worn slots, passive modifiers, cooking results at the time of this change) SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
+
+#### Scenario: An item that never spoils
+- **GIVEN** an item whose spoilage field is 0 or missing
+- **WHEN** its card shows
+- **THEN** there is no spoilage row
+
+#### Scenario: A stack with freshness left
+- **GIVEN** an item that keeps 240 s in a slot with 90 s left
+- **WHEN** its card shows
+- **THEN** an orange row says 90 s are left of 4 min
+
+### Requirement: The card fits the HUD
+The card SHALL be a HUD window of the window kit, centred above the notice row, inside the 640×360 view at any number of rows up to its limit, and SHALL NOT overlap the meters window, the clock, the notice row, the item line or the slots. The interact prompt SHALL keep clear of it as of any HUD window. While the selected slot holds an item, a hint beside the strip SHALL name the card button for the last device used. The card SHALL NOT change the inventory, the meters or anything the host owns.
+
+#### Scenario: The tallest card
+- **GIVEN** a card with the most rows the tuning allows
+- **WHEN** it is placed
+- **THEN** its rect is inside the view and touches none of the meters window, the clock, the notice row, the item line or the slots
+
+#### Scenario: The hint follows the device
+- **GIVEN** a selected slot that holds an item
+- **WHEN** the last device used is the keyboard
+- **THEN** the hint reads "[V] Ficha" with the key the action is bound to
+
+### Requirement: The lists show what this player can make
+The workbench crafting list and the raft work list SHALL list only recipes the local player knows: everyone's, their background's, and those the run taught them. A recipe of another background has no row. When the local player learns a recipe the notice row SHALL read "Aprendiste: <recipe>" (English: "You learned: <recipe>"), and an item whose use teaches a recipe SHALL say "Enseña: <recipe>" on its effect line. One offline player sees the same.
+
+#### Scenario: A solo Médico's bench
+- **GIVEN** one offline Médico at the sandbar's workbench
+- **WHEN** the list opens
+- **THEN** it has a row for Suero casero and for Torcer soga, and none for Maracas de coco
+
+### Requirement: Freshness on the item line
+The item line SHALL name the state of the selected stack after the item's name when it is not fresh: "Pescado crudo (pasao)", "Pescado crudo (podrío)"; in English "(turning)" and "(rotten)". The effect line SHALL show what the use gives in that state. The slot's icon SHALL be tinted for pasado and for podrido food. A fresh stack and an item that never spoils show exactly as before. Solo: one offline player reads it the same.
+
+#### Scenario: A turned fish says so
+- **GIVEN** one offline player whose selected slot holds raw fish that is pasado
+- **WHEN** the strip draws
+- **THEN** the item line begins "Pescado crudo (pasao)" and the effect line reads hunger +15
+
+### Requirement: The no-strength line names the breather
+The build site line a player with no energy reads (inventory-hud "Build site prompt", until now "Sin fuerzas: come algo.") SHALL read "Sin fuerzas: come o descansa." in Spanish and "No strength: eat or rest." in English, so the player learns that rest gives a little back; it stays short because a prompt line is at most 240 px wide. The line shows and goes exactly as before. Solo the same.
+
+#### Scenario: Solo, no energy at a raft site
+- **GIVEN** one offline player with energy 0 next to a raft site whose inputs are in
+- **WHEN** the prompt is drawn
+- **THEN** its lines include "Sin fuerzas: come o descansa."
+
+### Requirement: The launch prompt names a whole raft
+A raft's launch prompt SHALL add the line "Entera: las amarras aguantan." ("Whole: the lashings will hold.") while the raft's integrity is at least 0.9 of its maximum, so the player learns what a full mend buys (crossing "Lashings that hold"). It never shows with the warning or the refusal line. Solo the same.
+
+#### Scenario: Solo at the raft
+- **GIVEN** one offline player at a beached raft of maximum 100
+- **WHEN** its integrity is 100, then 90, then 89, then 40
+- **THEN** the line shows at 100 and at 90 and not at 89 or 40

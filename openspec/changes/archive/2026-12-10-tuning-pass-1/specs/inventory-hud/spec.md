@@ -24,3 +24,9 @@ The use button SHALL send the item's first use, on the player themself, with thr
 - **GIVEN** a solo player at thirst 100 holding a coconut and no blade, the coconut selected
 - **WHEN** the plan is read
 - **THEN** it is the coconut's first use, refused for the missing blade
+
+#### Scenario: A dead teammate is skipped
+- **GIVEN** a co-op player holding a rain cup, selected, 0.5 tiles from a dead teammate and 3 tiles from anyone downed
+- **WHEN** they hold F for 1 s
+- **THEN** they drink it themself
+

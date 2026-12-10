@@ -175,3 +175,55 @@ The batch's items SHALL refer only to content that is shipped. A rule that needs
 #### Scenario: The follow-ups are logged
 - **WHEN** `TASKS.md` is read after this change
 - **THEN** the creature batches, the recipes batch and the backgrounds batch each list the rule or item they must add for this batch's gear
+
+### Requirement: Short names for counts
+An item MAY have a Spanish and an English short name, and the HUD SHALL count the item with it ("0/6 madera"). A short name is lower case and at most 8 characters (so the objective row's count fits 27 glyphs). An empty short name falls back to the item's name, and an empty English short name to the Spanish one. Driftwood's short names are "madera" and "wood", the inner tube's "cámaras" and "tubes", and rope's "sogas" and "ropes".
+
+#### Scenario: A count uses the short name
+- **GIVEN** driftwood with the name "Madera de la costa" and the short name "madera"
+- **WHEN** the HUD asks for its count noun in Spanish
+- **THEN** "madera" is returned
+
+#### Scenario: No short name
+- **GIVEN** an item with the name "Coco" and no short names
+- **WHEN** the HUD asks for its count noun in English
+- **THEN** "Coco" is returned
+
+#### Scenario: A short name too long
+- **GIVEN** an item file whose Spanish short name has 9 characters
+- **WHEN** the content check runs
+- **THEN** it fails and names the file
+
+### Requirement: Launch lines
+An island layout MAY have a Spanish and an English launch line, and the objective row SHALL show it while the island's raft is built (ui-shell "Objective at launch and at sea"). A launch line has at most 27 characters and never names a secret island. An empty one uses the HUD's default line ("Zarpa pa'l norte"), and an empty English one the Spanish one. The sandbar's is "Zarpa pa'l cayo" ("Set off for the cay"). Adding or changing one needs no code change.
+
+#### Scenario: The sandbar's launch line
+- **GIVEN** the sandbar layout file
+- **WHEN** its launch line is read in Spanish and in English
+- **THEN** it is "Zarpa pa'l cayo" and "Set off for the cay"
+
+#### Scenario: A launch line too long
+- **GIVEN** an island layout file whose Spanish launch line has 28 characters
+- **WHEN** the content check runs
+- **THEN** it fails and names the file
+
+### Requirement: Trade value
+Every item SHALL have a trade value, a whole number of 0 or more, read through one rule: the item's own `trade_value` when it is above 0; 0 when it is below 0; otherwise the value its category has in the trade value table (`npc_trade_values.tres`). An item a player cannot pick up, and an item whose nature is still hidden from the player, SHALL be worth 0. Food and things with no other use both have a value. Adding or changing a value SHALL need no code change.
+
+#### Scenario: Food and junk both count
+- **GIVEN** the shipped items
+- **WHEN** the value of a coconut and of the chavitos is read
+- **THEN** the coconut is worth its category's value (2) and the chavitos their own (5)
+
+#### Scenario: A fixed thing is worth nothing
+- **GIVEN** an item with `can_pick_up` false
+- **WHEN** its value is read
+- **THEN** it is 0
+
+### Requirement: Items that stay in the hand at sea
+`ItemData` SHALL carry `kept_overboard` (default false). An item with it set never leaves the hand of a rider who falls into the sea on a crossing. Keepsakes never drop whatever the flag says. The knife sets it.
+
+#### Scenario: The knife is flagged
+- **GIVEN** the shipped content
+- **WHEN** the knife's data is read
+- **THEN** `kept_overboard` is true, and the rope's is false

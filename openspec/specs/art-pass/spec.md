@@ -37,12 +37,22 @@ Every image the game draws SHALL come from a tracked folder under `game/assets/a
 - **THEN** it fails and names the pack
 
 ### Requirement: Credits screen
-The title screen SHALL offer *Créditos*, a screen that shows every credits entry in Spanish, the CC-BY entries first, then the CC0 packs and the OFL fonts, each CC-BY entry with its author, "CC BY 4.0", the licence's address (`https://creativecommons.org/licenses/by/4.0/`) and its source page, readable at 640×360 in the project font, scrollable when longer than the screen, and returning to the title on back or Esc. It needs no network: a solo player, offline, reaches it from the title.
+The title screen SHALL offer *Créditos*, a screen that shows every credits entry in Spanish, the CC-BY entries first, then the CC0 packs and the OFL fonts. Each CC-BY entry gives its author, "CC BY 4.0" and its source page, under a heading that gives the licence's address once (`https://creativecommons.org/licenses/by/4.0/`). The text is Press Start 2P at 8 px, readable at 640×360. The list scrolls when longer than the screen, with a cue while more of it lies below, and the screen returns to the title on back or Esc. It needs no network: a solo player, offline, reaches it from the title.
 
 #### Scenario: A solo player reads the credits
 - **GIVEN** the title screen, offline, with no session
 - **WHEN** the player presses *Créditos*
-- **THEN** the screen lists DawnLike (DragonDePlatino, paleta de DawnBringer), Tiny, Tiny Heroes - Animals (Kacper Woźniak) and Kyrise's icons, each with "CC BY 4.0", the licence's address and its source page, above the CC0 packs, no network port is opened, and Esc returns to the title
+- **THEN** the screen lists DawnLike (DragonDePlatino, paleta de DawnBringer), Tiny, Tiny Heroes - Animals (Kacper Woźniak) and Kyrise's icons, each with "CC BY 4.0" and its source page, under a heading with the licence's address, above the CC0 packs; no network port is opened, and Esc returns to the title
+
+#### Scenario: The address once
+- **GIVEN** the credits screen
+- **WHEN** its text is read top to bottom
+- **THEN** `https://creativecommons.org/licenses/by/4.0/` appears exactly once
+
+#### Scenario: More below
+- **GIVEN** the credits screen at the top of a list longer than its view
+- **WHEN** it is drawn
+- **THEN** "▼ Más abajo" shows under the list, and it is gone once the list is scrolled to its end
 
 ### Requirement: Re-fetchable packs
 `tools/fetch_assets.py` SHALL know every downloaded art pack (the nine in `docs/ASSETS.md`, tracked or not): its page, licence wording, folder under `game/assets/` and archive type. On a fresh checkout it fetches each pack it can download without a login, writes the pack's `License.txt` with the source and the date read, and for a pack it cannot fetch (a click-through page, or a RAR without 7-Zip) prints the page and the folder to unpack into.
@@ -57,7 +67,7 @@ The title screen SHALL offer *Créditos*, a screen that shows every credits entr
 - **THEN** it prints all nine downloaded packs, each with its folder and licence, and downloads nothing
 
 ### Requirement: Master palette
-Every tracked world image (all of `game/assets/art/` but the UI 9-slices in `art/ui/`, which keep their colours until a UI pass) SHALL use only master palette colours (at most 64: DawnBringer's 32-colour palette plus the tropical, sea and skin ramps the packs need), each pixel fully opaque or fully transparent. Only drop shadows and shade decals, kept in `shadows/` and `decals/`, may use the darkest colour at partial alpha; pack art loses its baked half-transparent shadows.
+Every tracked image under `game/assets/art/`, the UI window kit in `art/ui/` included, SHALL use only master palette colours (at most 64: DawnBringer's 32-colour palette plus the tropical, sea and skin ramps the packs need), each pixel fully opaque or fully transparent. Only drop shadows and shade decals, kept in `shadows/` and `decals/`, may use the darkest colour at partial alpha; pack art loses its baked half-transparent shadows.
 
 #### Scenario: Off-palette pixel
 - **GIVEN** a tracked creature frame with one pixel not in the master palette
@@ -68,6 +78,11 @@ Every tracked world image (all of `game/assets/art/` but the UI 9-slices in `art
 - **GIVEN** a tracked item icon with a half-transparent pixel
 - **WHEN** the palette check runs
 - **THEN** it fails, while the same alpha in a file under `shadows/` or `decals/` passes
+
+#### Scenario: A UI piece off the palette
+- **GIVEN** a window piece in `art/ui/` with one pixel not in the master palette
+- **WHEN** the palette check runs
+- **THEN** it fails and names the file and the pixel
 
 ### Requirement: Outlines
 Every character, creature, item and structure frame SHALL have a closed 1 px outline: each opaque pixel that touches a transparent pixel on one of its four sides is one of the palette's outline colours. A piece gets it from the pipeline's rim step, not by hand: the step recolours the piece's own edge pixels to outline colours, and grows a 1 px ring only round a piece with no edge ring of its own. Terrain tiles, water, foam, shadows and decals have no outline.
@@ -136,8 +151,30 @@ A land layer's tile SHALL be picked from the state of its cell's four corners, a
 - **WHEN** the art check reads their pixels
 - **THEN** none holds an opaque colour of the sea or foam ramps
 
+#### Scenario: Coast corners are rounded
+- **GIVEN** the sand tiles of an outer corner (one land corner), an inner corner (one water corner) and a diagonal (two opposite water corners)
+- **WHEN** their pixels are read
+- **THEN** the outer corner's sand ends in a quarter arc round its land corner, and each water corner of the others is a rounded bite about 4 px deep, with no right-angle step inside the tile
+- **AND** each tile's sand meets the cell's border where the straight edge tiles' sand meets it, so neighbouring tiles join without a jog
+
+#### Scenario: A walkable cell's middle is drawn as land
+- **GIVEN** the sandbar built for one offline player
+- **WHEN** the sand tile of each of its shore cells is read
+- **THEN** the pixel of the tile's centre four that lies toward the cell's land is drawn, so no walkable cell's middle shows the sea
+
+#### Scenario: The beach has the same lip on every side
+- **GIVEN** the sand tiles of the four straight edges and of the corners
+- **WHEN** the sand pixels beside the sea are read
+- **THEN** every side ends in the same 1 px lip colour, and no side ends in a darker ledge band
+
+#### Scenario: A bush on a shore cell is drawn whole
+- **GIVEN** a scrub cell on the sandbar's shore, built for one offline player
+- **WHEN** its brush tile is drawn
+- **THEN** the bush is whole, every one of its pixels on the sand under it, with no straight cut line and no dark rim on its water side
+- **AND** where the small bush cannot fit on the sand, a smaller hand-drawn tuft stands there, whole
+
 ### Requirement: Scrolling sea
-Water cells SHALL show one moving sea under the land layers: a seamless water texture drifting at a constant speed, with shallows drawn a palette step lighter than deep water and brackish water in a step of its own, cell by cell, every colour on the master palette. The sea's motion comes from its own clock and never from simulation state.
+Water cells SHALL show one moving sea under the land layers: a seamless water texture drifting at a steady speed, with shallows drawn a palette step lighter than deep water and brackish water in a step of its own, every colour on the master palette. A weather's presentation data may raise that speed; the change eases in and out, so the water never jumps. The steps SHALL meet in a curved line that does not follow the cell squares, and each water cell's centre is drawn in its own step while the line is at rest. The sea's motion comes from its own clock, which keeps running under a solo pause, and never from simulation state; only the current weather's pace sets how fast that clock runs.
 
 #### Scenario: Shallows read lighter than deep water
 - **GIVEN** a shallows cell beside a deep cell
@@ -149,8 +186,24 @@ Water cells SHALL show one moving sea under the land layers: a seamless water te
 - **WHEN** two frames are drawn a second apart
 - **THEN** the water texture has moved and no cell has changed its terrain
 
+#### Scenario: The deep edge is soft and every cell keeps its step
+- **GIVEN** the sandbar and the coast cay built for one offline player
+- **WHEN** the sea's depth mask is read at each water cell's centre, with the line at rest
+- **THEN** every deep, shallows and brackish cell's centre shows its own step
+- **AND** between a deep cell and a shallows cell beside it the mask is graded, not a step at the cell border, so the line rounds the corners of the coast instead of copying them
+
+#### Scenario: A squall speeds the sea without a jump
+- **GIVEN** a solo game on the sandbar in calm weather, its sea clock running at pace 1
+- **WHEN** a squall starts and the sea is stepped every frame
+- **THEN** the sea clock's pace rises to the squall's sea pace over the ease time, and in no frame does the clock advance more than that pace times the frame time
+
+#### Scenario: The sea keeps moving under a solo pause
+- **GIVEN** one offline player on the sandbar who pauses the game
+- **WHEN** a second passes while paused
+- **THEN** the sea's and the foam's clocks have advanced, and the day clock has not
+
 ### Requirement: Shoreline overlay
-Every shore cell, a land cell whose sand tile has at least one water corner, SHALL get an animated foam overlay picked by the same corner state and drawn on the line where its sand tile meets the sea, so each shore has exactly one foam line and it touches the sand. Water cells get no foam. The foam cycles through 8 frames, each cell starting at its own frame, so the shore never pulses all at once.
+Every shore cell, a land cell whose sand tile has at least one water corner, SHALL get a foam overlay picked by the same corner state and drawn on the line where its sand tile meets the sea, so each shore has exactly one foam line and it touches the sand. Water cells get no foam. Where the shore meets open water, a water body that holds a deep cell, the foam is animated: it cycles through 8 frames, each cell starting at its own frame, so the shore never pulses all at once. Where every water cell beside a shore cell belongs to still water, a body with no deep cell such as an enclosed lagoon, the cell gets a still piece instead: a thin wet line on the same edge that does not move.
 
 #### Scenario: Edges and corners
 - **GIVEN** three land cells: one with water only on its three southern neighbours, one with water only at its south-east diagonal, and one with land only to its north, north-west and west
@@ -162,13 +215,30 @@ Every shore cell, a land cell whose sand tile has at least one water corner, SHA
 - **WHEN** they are drawn
 - **THEN** the foam starts on the row where the sand ends, with no gap and no second foam line
 
+#### Scenario: Corner foam is no heavier than a straight run
+- **GIVEN** the foam of every corner and diagonal tile, in every frame
+- **WHEN** the white pixels in each 8×8 patch of a frame are counted
+- **THEN** no patch is whiter than the whitest patch of a straight edge's foam, an inner corner's patches are at most half white and an outer corner's about half
+- **AND** where the shore turns the foam fades from its second step out, and the straight edges' foam is unchanged
+
+#### Scenario: A still lagoon has a still edge
+- **GIVEN** the coast cay built for one offline player, and its brackish lagoon found from the layout as a water body with no deep cell
+- **WHEN** the shoreline overlay is built
+- **THEN** every shore cell whose water neighbours all lie in the lagoon gets the still piece, whose frames are all the same, and every shore cell beside the open sea keeps the animated foam
+- **AND** the number of shore cells on each island is unchanged
+
 ### Requirement: Tide pools and contact shade
-Tide pools SHALL be drawn as rock-pool tiles on their cells, which the sand layer and the shoreline count as land, so a pool gets no foam ring; and the ground at the foot of each palm, the workbench, the raft site and a layout's shaded cells (under the sandbar's lean-to, round the coast cay's watch post) SHALL get a soft shade decal, so tall things sit on the ground. Decals never block or change movement. A solo player sees the same pools and shade.
+Tide pools SHALL be drawn as rock-pool tiles on their cells, which the sand layer and the shoreline count as land, so a pool gets no foam ring; and the ground at the foot of each palm, the workbench and a layout's shaded cells (under the sandbar's lean-to, round the coast cay's watch post) SHALL get a soft shade decal, so tall things sit on the ground. The raft site's shade comes with its stage ("Raft site and raft"), never from a decal on bare sand. Decals never block or change movement. A solo player sees the same pools and shade.
 
 #### Scenario: Pools and shade on the sandbar
 - **GIVEN** the sandbar's three tide pools and six palms
 - **WHEN** the island is drawn
 - **THEN** each pool cell shows a rock-pool tile and each palm base has a shade decal under it
+
+#### Scenario: No shade on an empty raft site
+- **GIVEN** the sandbar built for one offline player, its raft site only marked
+- **WHEN** the decals are built
+- **THEN** no shade decal lies on or beside the raft site's cells, and the workbench's cell still has its shade
 
 ### Requirement: Seeded cosmetic variants
 Decorative variants (sand speckles, shell tufts, foam starting frames) SHALL be chosen from a hash of the island layout's id and the cell, never from a random generator the simulation uses, so every peer and every rebuild of the same layout shows the same variants and drawing never shifts a simulation roll.
@@ -177,6 +247,11 @@ Decorative variants (sand speckles, shell tufts, foam starting frames) SHALL be 
 - **GIVEN** the sandbar built twice in one process and once on a client
 - **WHEN** the variants are compared
 - **THEN** every cell has the same variant all three times, and the creature spawner's next roll is the same as with no art built
+
+#### Scenario: Neighbouring cells are not striped
+- **GIVEN** a 16×16 block of cells of one layout, each picking one of four variants
+- **WHEN** each cell's pick is compared with its north-east neighbour's, and cell (x, y)'s with cell (y, x)'s
+- **THEN** fewer than 40% of the cells share their north-east neighbour's pick, and the mirrored pairs do not always share theirs
 
 ### Requirement: Player frames and anchor
 A player SHALL be drawn from 32×32 frames holding a figure about 16 px wide and 28 px tall, centred on the body's position, with every frame placed on one feet line (the bottom edge of the standing frame's lowest opaque row) 4 px below it, so the walk keeps its bob and the head rises about one tile into the row above. The body's collision shape and position rules do not change. Every peer draws every player this way, and a solo player is drawn the same.
@@ -226,12 +301,22 @@ While crouching, a player SHALL be drawn in the crouch pose at full width with t
 - **THEN** the crouch frames are drawn at their full 32×32 size with the feet line unchanged, and the hidden mark sits just above the crouch head anchor
 
 ### Requirement: Swimmers at the water line
-A swimming or floating player SHALL be drawn sunk so the water line lies on the feet line, with the rows above it at full opacity, the rows below fading into the sea, a 1 px light ripple along the line and no drop shadow; a diving player SHALL show only a small ripple ring where they are. A solo swimmer looks the same.
+A swimming or floating player SHALL be drawn sunk so the water line lies on the feet line, with the rows above it at full opacity and the rows below it not drawn, an animated ripple ring (a dashed light oval wider than the shoulders) round the body at the line, and no drop shadow; the two swim frames differ above the line by a small bob; a diving player SHALL show only a small ripple ring where they are. A solo swimmer looks the same, and teammates see the same ring.
 
 #### Scenario: Swim and dive
 - **GIVEN** a solo player swimming in deep water
 - **WHEN** they swim, then dive
-- **THEN** while swimming only their upper body is opaque, a ripple marks the line and no shadow is drawn; while diving only a ripple ring is drawn
+- **THEN** while swimming only their upper body is drawn, the ripple ring marks the line and no shadow is drawn; while diving only the dive ripple ring is drawn
+
+#### Scenario: The line is a cut, not a painted row
+- **GIVEN** a solo player built for one offline player, swimming
+- **WHEN** their frame is drawn through the player material
+- **THEN** no texel on the water line is turned to the foam colour, every row below the line is clear, and the ring is its own sprite drawn under the body sprite
+
+#### Scenario: A swimmer bobs
+- **GIVEN** the composed look of slot 0
+- **WHEN** its two swim frames of a facing are compared above the water line
+- **THEN** they differ, and the swim head anchor is the same as before
 
 ### Requirement: Layered player look
 The player SHALL be drawn from layers on one frame grid, back to front: body (its skin-tone row), outfit, hair and one signature item, all from a `PlayerLookData` resource of part ids, so a new hair, outfit or item is data and never a script edit. A part SHALL have a frame for every pose it shows in, or it is not offered. This pass ships four looks, one per look slot, picked by the slot alone on every peer; a solo player draws slot 0's look.
@@ -330,7 +415,7 @@ When a creature's frames have facing variants of an animation (`<name>_down`, `<
 #### Scenario: A gull flying north
 - **GIVEN** a test creature with the seagull's behaviour whose frames have `swoop_down`, `swoop_up` and `swoop_side`
 - **WHEN** it swoops facing mostly up
-- **THEN** it plays `swoop_up`, while the shipped seagull, which has only `idle_*` and `move_*`, plays `move_up`
+- **THEN** it plays `swoop_up`, and so does the shipped seagull, whose flight frames have `swoop_*`, `flee_*` and `return_*` facings, while frames with only `idle_*` and `move_*` play `move_up`
 
 ### Requirement: The sandbar's creatures
 The reef shark SHALL be drawn as a dorsal fin above the surface over a dark body cut at the water line, the crossing's passing shark too; the land crab as a side-on crab that scuttles and raises its claws when it steals or pinches; the seagull standing in its nest palm's crown while perched, and flying, with its shadow on the ground below it, while it swoops, flees or returns. The same holds with exactly 1 player.
@@ -395,7 +480,7 @@ A palm SHALL be drawn with its trunk base at its position and its crown rising o
 - **THEN** the palm shows its nest and 1 coconut
 
 ### Requirement: Lean-to over the hut
-The sandbar's hut SHALL be drawn as a palm-frond lean-to standing on the hut's back edge, its posts and roof rising over the row north of it, so everything on the hut's cells, its pick-ups and whoever stands there, draws in front of it and only what is north of the hut goes behind the roof. Which layouts get a lean-to is art data; the coast cay's watch post keeps only its shade. A solo player in the hut stays visible.
+The sandbar's hut SHALL be drawn as a palm-frond lean-to standing on the hut's back edge, its posts and roof rising over the row north of it, so everything on the hut's cells, its pick-ups and whoever stands there, draws in front of it and only what is north of the hut goes behind the roof. The lean-to reads as a frond shelter: a ragged eave whose frond tips hang below it, closed top corners with nothing showing through, and a contact shadow at each post's foot. The hut's shade is darkest at its north edge, under the roof, and fades south, and every shaded cell keeps its shade. Which layouts get a shelter, and which shelter, is art data: the sandbar and the hidden cay get the lean-to, and the coast cay's watch post gets a ruined garita ("A garita over the watch post"). A solo player in the hut stays visible.
 
 #### Scenario: Standing in the hut
 - **GIVEN** a solo player standing on the hut's back row beside its tarp and driftwood
@@ -407,6 +492,16 @@ The sandbar's hut SHALL be drawn as a palm-frond lean-to standing on the hut's b
 - **WHEN** the hut is drawn
 - **THEN** the lean-to's roof is drawn over them
 
+#### Scenario: The shade is darkest under the roof
+- **GIVEN** the sandbar built for one offline player
+- **WHEN** the shade decals of the hut's shaded cells are read
+- **THEN** all 12 shaded cells have a shade decal, and on each the shade's alpha is highest on its north rows and falls toward the south
+
+#### Scenario: A closed roof
+- **GIVEN** the lean-to's frame
+- **WHEN** its pixels are read
+- **THEN** the frame keeps its 64×48 size and its anchor, no transparent pixel lies inside the roof's outline, and the eave's lowest row is not one straight run across the frame
+
 ### Requirement: Camp structures
 The workbench, the fire, the rain catcher and the island signs SHALL each be drawn from their own sprites, their look following the state that peer holds: the fire a flickering flame while lit and embers once out; the rain catcher with water showing while it holds at least one cup. The lagoon's drink spots draw nothing of their own: the brackish water shows where to drink. A solo player sees the fire they built light up.
 
@@ -416,7 +511,7 @@ The workbench, the fire, the rain catcher and the island signs SHALL each be dra
 - **THEN** it shows the flickering flame and then the embers
 
 ### Requirement: Raft site and raft
-The raft build site SHALL show its stage: a staked outline while empty, the deposited materials once any are in, and a half-built frame from half its work; once built, the raft replaces it. The raft SHALL be one 64×32 sprite set used on the beach, a beached raft included, and as the crossing deck: whole above 66 integrity, worn from 66, breaking from 33; at 0 the deck sinks at once and no raft is drawn. With exactly 1 player the same stages show.
+The raft build site SHALL show its stage: a staked outline while empty, the deposited materials once any are in, and a half-built frame from half its work; once built, the raft replaces it. The raft SHALL be one 64×32 sprite set used on the beach, a beached raft included, and as the crossing deck: whole above 66 integrity, worn from 66, breaking from 33; at 0 the deck sinks at once and no raft is drawn. On the beach, the site's frames and the raft are drawn shifted toward the land beside the site by an art-data offset, so the hull rests on the sand, and the half-built frame and the raft have a wide soft shadow under the hull while the marked site and its materials have none; the structure itself, its interaction and the crossing deck do not move. With exactly 1 player the same stages show.
 
 #### Scenario: A solo build
 - **GIVEN** a solo player at the empty raft site
@@ -428,8 +523,23 @@ The raft build site SHALL show its stage: a staked outline while empty, the depo
 - **WHEN** it drops to 60, to 30 and to 0
 - **THEN** the deck shows worn, then breaking, and then no deck, because it sank
 
+#### Scenario: The hull rests on the sand
+- **GIVEN** the sandbar and the coast cay built for one offline player, each with a built raft at its site
+- **WHEN** the raft's look is drawn
+- **THEN** its frame is moved toward the land beside the site by the art data's offset, the opaque pixels of its bottom rows lie over land cells, and the structure's own position is unchanged
+
+#### Scenario: The shadow follows the stage
+- **GIVEN** a solo player's raft site
+- **WHEN** it is marked, holds materials, is half built and is built
+- **THEN** it has no shadow while marked or holding materials, and the wide shadow under the hull once half built and once it is the raft
+
+#### Scenario: The crossing deck does not move
+- **GIVEN** a solo raft crossing
+- **WHEN** the deck is drawn
+- **THEN** it stands on the crossing's deck rect exactly as before, with no beach offset
+
 ### Requirement: Crossing look
-The crossing SHALL draw the same sea in its deep-water step, scrolling with the crossing's own scroll, under everything in the crossing; the raft deck by its integrity, above the sea and under every rider; and riders in the water cut at the water line. A client and a late joiner draw it from the crossing state they already receive. A solo crossing looks the same.
+The crossing SHALL draw the same sea in its deep-water step, scrolling with the crossing's own scroll, under everything in the crossing; the raft deck by its integrity, above the sea and under every rider; and riders in the water cut at the water line. A swimmer north of a drawn deck's or board's top edge, within its span, SHALL be drawn under that deck, so only their head shows above the planks; a swimmer beside it or south of it is drawn over it. A client and a late joiner draw it from the crossing state they already receive. A solo crossing looks the same.
 
 #### Scenario: A solo raft crossing
 - **GIVEN** a solo player who launched the raft
@@ -440,6 +550,11 @@ The crossing SHALL draw the same sea in its deep-water step, scrolling with the 
 - **GIVEN** a host and a client in a raft crossing with one rider aboard, one thrown in and the shark passing that swimmer
 - **WHEN** both draw the crossing
 - **THEN** on both peers the rider aboard is drawn over the deck, and the swimmer and the shark over the sea
+
+#### Scenario: A solo swimmer north of the deck
+- **GIVEN** a 1-player raft crossing, offline, whose player swims 1 px north of the deck's top edge, within its span
+- **WHEN** the crossing is drawn
+- **THEN** the player is drawn after the sea and before the deck, and once they swim to 1 px east of the deck, or climb aboard, they are drawn after it again
 
 ### Requirement: Draw order by foot position
 Players, creatures, pick-ups, palms and structures SHALL be drawn in order of their foot position, lower on screen in front, without moving any node in the scene tree, while terrain, water, foam and decals stay beneath them. A palm crown or a lean-to roof therefore covers a player standing behind it and not one in front. A solo player is sorted the same.
@@ -498,3 +613,556 @@ In a co-op rematch (coop-networking "Rematch with the same party") the host SHAL
 - **GIVEN** a rematch lobby where the host keeps slot 0 and Papo keeps slot 1
 - **WHEN** a new client joins the lobby before Papo's join request arrives, and the host starts the run
 - **THEN** the newcomer gets slot 2 and Papo keeps slot 1
+
+### Requirement: Firelight at night
+A lit fire SHALL cast a warm pool of hard concentric rings, drawn 1:1 with the screen, whose outer edge lies exactly at the fire's company radius from the survival tuning. Its strength follows the sky's darkness: none by day, full at night. It flickers with the flame's frames, never by chance, and holds steady while "Reducir destellos" is on. A fire that is out, and every other structure, casts none. The light only draws. A solo player by their fire sees the same pool.
+
+#### Scenario: A solo player by the fire at night
+- **GIVEN** one offline player on the sandbar beside a lit fire, at night in calm weather
+- **WHEN** the fire is drawn
+- **THEN** its look has a light that is on, whose texture is drawn 1:1, whose outer ring's radius is the company radius in pixels (80 px with today's tuning) and whose energy is above 0 and below 1
+
+#### Scenario: No light by day, none once out
+- **GIVEN** one offline player beside a lit fire
+- **WHEN** it is day, and later the fire has burnt out at night
+- **THEN** by day its light is off, and once it is out its light is off, while a lit rain catcher or workbench never has one
+
+#### Scenario: The light follows the company radius
+- **GIVEN** a survival tuning whose company radius is 6 tiles
+- **WHEN** a lit fire is drawn at night
+- **THEN** its light's outer ring is 96 px from its centre
+
+#### Scenario: Steady with reduced flashes
+- **GIVEN** a lit fire at night and "Reducir destellos" on
+- **WHEN** its flame plays every frame of its animation
+- **THEN** its light's energy is the same on every frame, while with the setting off it follows the flame's frame
+
+### Requirement: Squall on screen
+While a weather whose data names an overlay runs, every peer SHALL draw it over the world view, under the name tags and inside the sky's tint. The squall's overlay is rain: thin diagonal streaks in light palette colours covering at most a quarter of the view, light then heavy, with splash ticks placed by a hash, never by chance. A weather's pace data speeds the foam, easing in and out so it never jumps. All of it only draws. A solo player sees the same squall.
+
+#### Scenario: A solo squall
+- **GIVEN** one offline player on the sandbar in calm weather
+- **WHEN** a squall starts, and 120 s later ends
+- **THEN** while it runs a rain overlay is shown inside the tinted world, and the sea's and the foam's pace rise to the squall's; once it ends the overlay is gone and both paces ease back to calm's
+
+#### Scenario: Rain stays thin
+- **GIVEN** the rain overlay's frames
+- **WHEN** their opaque pixels are counted
+- **THEN** the light frame covers at most 12% of its pixels and the heavy one at most 25%, every pixel a master palette colour, fully opaque or fully transparent
+
+#### Scenario: The foam speeds up without a jump
+- **GIVEN** the island's foam clock in calm weather
+- **WHEN** a squall starts and every frame is stepped at 60 frames per second
+- **THEN** the foam's clock never advances more than the squall's pace times the frame time in one step, and at the end of the ease it advances at the squall's pace
+
+#### Scenario: Rain on the crossing
+- **GIVEN** one offline player on a raft crossing when a squall starts
+- **WHEN** the crossing is drawn
+- **THEN** the rain overlay covers the crossing's view inside the tint, and the crossing's sea runs at the squall's pace
+
+### Requirement: Life on the open sea
+The crossing SHALL draw crests on its sea in the deep water's own colours, never white, so none reads as a fin; a wake at the bow and stern of the shared vessel and of each intact board, none for a sunk deck or a swimmers' route; and each flotsam piece as its item riding a waterline, or as a plank, readable as loot. All of it follows the scroll and lateral position every peer receives, and nothing is synced. A solo crossing looks the same.
+
+#### Scenario: A solo raft crossing has crests and a wake
+- **GIVEN** one offline player on a raft crossing at integrity 100
+- **WHEN** the crossing is drawn
+- **THEN** crests are shown on the sea under the wake, every crest pixel a deep-ramp colour or the deep glint, none white, and a wake is shown at the raft's north and south edges under the deck
+
+#### Scenario: No wake when there is no vessel
+- **GIVEN** one offline player on a swimmers' route, and later a raft crossing whose deck has sunk
+- **WHEN** each crossing is drawn
+- **THEN** no wake is shown in either
+
+#### Scenario: A solo player sees a coconut to grab
+- **GIVEN** one offline player on a raft crossing whose plan carries a coconut down lane 3
+- **WHEN** the coconut is in view
+- **THEN** it is drawn from the coconut's own icon with at least 9 of its rows above its waterline and a ring at the line, and its grab point is where the piece is
+
+#### Scenario: Same sea on every peer
+- **GIVEN** a host and a client in a raft crossing
+- **WHEN** both draw it at the same plan time, scroll and lateral position
+- **THEN** both show the same crests and the same wake
+
+### Requirement: Cover over a crouched body
+A player on a scrub cell SHALL be drawn with that cell's bush in front of their body: the brush layer's exact tile at their cell, variant included, drawn over the body sprite at the cell's place and showing only the bush's front rows. Anything sorted in front of the player still draws over it; off scrub nothing is drawn. Every peer draws it, and the hidden state and its mark are unchanged. A solo player sees it on themself.
+
+#### Scenario: A solo player crouches in scrub
+- **GIVEN** a sandbar built for one offline player, the player crouched on a scrub cell
+- **WHEN** they are drawn
+- **THEN** the bush front is shown with the same tile, atlas coordinates and alternative as the brush layer at that cell, it is drawn after the body sprite, and a palm one cell south is drawn after both
+
+#### Scenario: Off scrub
+- **GIVEN** the same solo player
+- **WHEN** they walk onto sand and then swim
+- **THEN** no bush front is drawn
+
+#### Scenario: A teammate in scrub
+- **GIVEN** a host and a client, the client's player standing on a scrub cell
+- **WHEN** both peers draw it
+- **THEN** both show the bush front with the same tile at the same place
+
+### Requirement: The fin stays off the deck
+While a crossing shark is warned beside a vessel, circles it, strikes it or leaves, every drawn pixel of its frames SHALL lie outside each intact deck's and board's rect and inside the crossing's sea. Art never moves the shark: it is drawn at its synced position, bobbing at most 1 px in place, so the shoo point stays on the fin. A solo crossing looks the same.
+
+#### Scenario: A solo raft crossing's shark pass
+- **GIVEN** a 1-player raft crossing, offline, whose shark pass names the east side
+- **WHEN** the fin is drawn on every frame from its warning to its retreat
+- **THEN** the box of its frame's drawn pixels, at its drawn position, never overlaps the deck's rect and stays inside the sea's rect
+
+#### Scenario: A solo board crossing's shark pass
+- **GIVEN** a 1-player board crossing, offline, whose shark pass comes
+- **WHEN** the fin is drawn from its warning to its retreat
+- **THEN** its drawn box never overlaps any intact board's rect
+
+### Requirement: The shark reads from every side
+The reef shark SHALL be drawn as a fin over a tapered body under the water line, with the line marked by the fin's base and a broken foam dash rather than a solid bar, and SHALL have facing variants of its patrol, circle and move animations: side frames, and an edge-on fin for up and down. No frame's drawn pixels reach more than 15 px from its centre on either side, and the fin keeps its contrast on shallows and deep water. A solo player sees the same shark.
+
+#### Scenario: A solo player sees a shark head north
+- **GIVEN** a sandbar built for one offline player, its reef shark patrolling and heading mostly north
+- **WHEN** it is drawn
+- **THEN** it plays `patrol_up`, an edge-on fin, and when it turns east it plays `patrol_side` unmirrored
+
+#### Scenario: No solid foam bar
+- **GIVEN** every side frame of the shark sheet
+- **WHEN** the water-line row is read
+- **THEN** no run of opaque pixels on it is longer than the fin's base plus a short dash
+
+### Requirement: Crab frames
+The land crab SHALL be drawn narrower than its cell (about 12–13 px of its 16), asymmetric with one big claw, its feet on the cell's bottom row and its shell dark red; it idles on frames 0, 1, 0, 2 at 4–5 fps and scuttles on 4 frames at no more than 12 fps, within the creature frame budget. A solo player sees it.
+
+#### Scenario: A solo player watches a crab
+- **GIVEN** a sandbar built for one offline player, with a crab standing still and then walking
+- **WHEN** it is drawn
+- **THEN** it plays `idle` on 3 unique frames in the order 0, 1, 0, 2 at 4–5 fps and then `move` on 4 frames at no more than 12 fps, and no frame has an opaque pixel in its outer columns
+
+### Requirement: Gull flight frames
+A flying gull SHALL be drawn from flight frames wider than its 16 px standing cell, with bent wings whose tips never touch the frame's edge, lifted 14–16 px above its shadow, which stays on the ground. Standing and perched frames keep their cells. A solo player sees the same flight.
+
+#### Scenario: A solo player is swooped
+- **GIVEN** a sandbar built for one offline player and a gull that swoops
+- **WHEN** it is drawn while swooping
+- **THEN** it plays a flight animation for its facing, its frame has no opaque pixel in its outer columns, and its feet are 14–16 px above its shadow on the ground
+
+### Requirement: Lying pose
+A downed, dragged or dead player SHALL be drawn lying along the ground with the face upright, the eyes side by side, made by a pose rule from the walk frame so every look part follows with no hand-drawn lying cell, and with a lying shadow about 22–24×5 px in place of the standing one. The downed pose keeps its breath frame and its eyes open; dead keeps no breath frame and shuts its eyes. A solo player sees their own lying pose.
+
+#### Scenario: A solo player is downed
+- **GIVEN** a sandbar built for one offline player
+- **WHEN** the player is downed
+- **THEN** their body plays the lying downed frames, wider than tall, and the shadow under it is the lying size, not the 12×7 standing size
+
+#### Scenario: Every look part lies the same way
+- **GIVEN** every look part sheet
+- **WHEN** the lying rule is applied per layer and the layers are composited
+- **THEN** the result equals the rule applied to the composite
+
+### Requirement: Land and water read apart by value
+The beach and the dune SHALL stand apart from the shallows by value, not by hue alone: the mean colour of the sand ground and of the dune ground SHALL each reach a contrast ratio of at least 1.6:1 with the mean colour of the shallows, the shallows staying lighter than deep water and brackish water lying between them, every colour on the master palette. The sand's 1 px wet lip SHALL show at the water's edge below the foam. The threshold is art tuning data, and a solo player sees the same coast.
+
+#### Scenario: The coast reads in greyscale
+- **GIVEN** the art tuning's ground means for sand, dune, shallows, brackish and deep
+- **WHEN** their contrast ratios are computed
+- **THEN** sand and dune each reach at least 1.6:1 against the shallows, shallows against brackish at least 1.4:1, and deep is darker than brackish and brackish darker than the shallows
+
+#### Scenario: The wet lip shows below the foam
+- **GIVEN** the straight sand edge tiles and their foam pieces
+- **WHEN** each of the 8 foam frames is laid over its sand tile
+- **THEN** the sand's last opaque row, its lip, is covered by no foam pixel in at least 2 of the 8 frames, the ones where the wave has drawn back, while the foam still touches the sand in every frame (on the lip or the water pixel beyond it)
+
+#### Scenario: A solo player's beach on the sandbar
+- **GIVEN** the sandbar built for one offline player
+- **WHEN** the sea's shallows step and the sand tiles under its shore cells are read
+- **THEN** the shallows use the darkened ramp, every colour is on the master palette, and the swimmer's and the fin's contrast checks against shallows and deep still pass
+
+### Requirement: A palm stands in its dune
+A palm cell SHALL be drawn on the dune layer when at least 3 of its 4 orthogonal neighbours are dune or scrub, so the dune round it keeps its corners, and SHALL never be drawn on the brush layer. Walking, climbing and hiding treat the palm's cell as before. A solo player sees the same.
+
+#### Scenario: A palm on the dune's edge
+- **GIVEN** the sandbar built for one offline player, whose palm at (23, 31) has dune or scrub on all four orthogonal sides and beach at its south-east diagonal
+- **WHEN** its dune tile is picked
+- **THEN** the palm's cell is on the dune layer with corner mask 7, and the dune cells beside it keep the corner they lost before
+
+#### Scenario: A palm out on the beach
+- **GIVEN** a palm with only one dune neighbour
+- **WHEN** the dune and brush layers are built
+- **THEN** the palm's cell is on neither, and its sand tile is unchanged
+
+#### Scenario: Enclosed palms are whole dune
+- **GIVEN** a handmade layout and every palm in it whose eight neighbours are all dune or scrub
+- **WHEN** their dune tiles are picked
+- **THEN** each takes the full dune tile, mask 15
+
+### Requirement: Dune corners are rounded
+The dune layer's corner tiles SHALL be rounded like the beach's. An outer dune corner ends in a quarter arc round its dune corner; an inner corner, and each side of a diagonal, ends in a rounded bite as deep as the straight edges allow. Neighbouring dune tiles join without a jog. The straight edges, their tufts and the hand-drawn islet stay as they are. A solo player sees the same dune.
+
+#### Scenario: Dune corners have no stair step
+- **GIVEN** the dune tiles of the outer corners, the inner corners and the two diagonals
+- **WHEN** their pixels are read
+- **THEN** each outer corner's dune lies on a quarter ellipse round its dune corner, reaching along the two border strips as far as today's straight edges do, at most 4 px off it; and each inner corner and diagonal side ends in a bite at least 2 px deep along the diagonal
+- **AND** every pair of dune tiles that can sit side by side meets at the cell border without a jog, and the straight edges and the islet are unchanged
+
+#### Scenario: The sandbar's dunes, solo
+- **GIVEN** the sandbar built for one offline player
+- **WHEN** the dune tile of each dune cell with a corner or diagonal mask is read
+- **THEN** it is one of the rounded tiles, and its four corner pixels still say which of its corners are dune
+
+### Requirement: Scrub varies
+Whole scrub cells SHALL show one of several bush picks chosen by the cell's hash, which share their four corner quarters with the plain full tile so neighbours join and differ only inside, with no sand showing between the lobes; shore scrub cells SHALL show one of two or three whole bushes chosen the same way, each placed on the sand as wave 1's fit places it. Every pick is on the master palette with a 1 px outline. A solo player sees the same picks every build.
+
+#### Scenario: A block of scrub is not wallpaper
+- **GIVEN** the secret cay's (`cayo_sin_norte`) scrub block built for one offline player
+- **WHEN** the brush tile of each whole scrub cell is picked
+- **THEN** more than one pick is used, and every pick's four corner quarters are identical to the full tile's
+
+#### Scenario: Shore bushes vary and stay whole
+- **GIVEN** the sandbar's shore scrub cells
+- **WHEN** their brush shore tiles are read
+- **THEN** at least two different whole bushes are used, and every bush pixel lies on the sand under it
+
+#### Scenario: No hole in a bush
+- **GIVEN** every brush pick
+- **WHEN** its pixels inside the bush's outline are read
+- **THEN** none is transparent and none is a sand colour
+
+### Requirement: The beach shows no grid
+The beach SHALL be drawn in one sand tone without the pack's diagonal stripes, its whole cells showing one of four distinct picks (none a mirror of another) chosen by the cell's hash with weights from art data, about 70% of cells taking the clean pick, so no pattern repeats on the 16 px grid. The dune's lip stays 1 px. A solo player sees the same beach every build.
+
+#### Scenario: The picks are weighted
+- **GIVEN** the sandbar built for one offline player
+- **WHEN** the sand picks of its whole sand cells are counted
+- **THEN** between 60% and 80% of them take the clean pick, and every peer and rebuild gives the same picks
+
+#### Scenario: No stripes
+- **GIVEN** the sand tiles of every mask
+- **WHEN** their fill pixels are read
+- **THEN** none holds the second stripe tone, and the four picks differ from each other and from each other's mirror images
+
+### Requirement: The rocky point has an edge
+Rock SHALL be drawn with a dark 1 px outline, its seam with the sand softened by a ragged edge and small pebble decals, a 1 px lit lip on its north edge, and a low face only where it meets the water, lower and lighter than the cliff's, so it reads as a low rock shelf, never a drop. Pebbles never block or change movement. A solo player sees the same point.
+
+#### Scenario: The rock meets the water
+- **GIVEN** the coast cay built for one offline player, and a rock cell from its layout with water to its south
+- **WHEN** its tile is picked
+- **THEN** it takes the plain shore sheet's rock tile, whose rows above the water hold the face, and the face is shorter and lighter than the cliff's
+
+#### Scenario: The seam is not a ruler
+- **GIVEN** every sand cell beside rock on the coast cay
+- **WHEN** the decals are built
+- **THEN** pebble decals lie on some of them, chosen by the cell's hash, no pebble is larger than 8×6, and no cell's terrain or walkability changes
+
+### Requirement: A garita over the watch post
+The coast cay's watch post SHALL be drawn as an open-front, ruined concrete garita standing on the post's back edge over its shaded cells, with a faded slogan band and no legible letters. Everything on the post's cells draws in front of it, and only what is north of the post goes behind its roof. It is drawing only: no cell becomes solid. A solo player at the post stays visible.
+
+#### Scenario: A solo player inside the garita
+- **GIVEN** the coast cay built for one offline player, standing on the post's back row beside its nails, its mirror and the radio
+- **WHEN** the post is drawn
+- **THEN** the garita is drawn behind the player, the pick-ups and the signs, and every post cell is as walkable as with no art
+
+#### Scenario: The garita's look
+- **GIVEN** the garita's frame
+- **WHEN** its pixels are read
+- **THEN** it has low walls on the back and sides and none in front, two posts, a sagging tin edge, a dark window hole and a red slogan band, and it is no taller than 48 px
+
+#### Scenario: Behind the garita's roof
+- **GIVEN** the coast cay built for one offline player, standing one tile north of the post
+- **WHEN** the post is drawn
+- **THEN** the garita's roof is drawn over them
+
+### Requirement: Signs show what they are
+An island sign SHALL be drawn by its data's optional look: a dead radio on a crate, two crossed sticks in a sand mound, a concrete fragment with a painted band, or, with no look or an unknown one, today's board. A new look is an art data entry with no script edit. The coast cay's radio, its two wall slogans and its crossed sticks use their looks. A solo reader sees the same signs.
+
+#### Scenario: The coast cay's signs, solo
+- **GIVEN** the coast cay built for one offline player
+- **WHEN** its four signs are drawn
+- **THEN** the radio sign shows the radio, the two slogans show the slogan fragment, the crossed-stick sign shows the sticks, and reading any of them opens its note as before
+
+#### Scenario: A sign with no look
+- **GIVEN** a layout whose sign has no look
+- **WHEN** it is drawn
+- **THEN** it shows the board
+
+### Requirement: The hidden cay's scenery is drawn
+Each scenery cell of a handmade layout SHALL be drawn from art data keyed by its decor id and its terrain: upright pieces as sprites sorted by foot position with the actors, flat pieces under every actor, and a waterline foot on a piece in the shallows. A decor id with no art still draws its layout colour, so a new decor kind stays a data edit. Nothing drawn reads as a grave or a memorial. A solo player sees the same scene.
+
+#### Scenario: A solo player on the hidden cay
+- **GIVEN** the hidden cay built for one offline player
+- **WHEN** its scenery is drawn
+- **THEN** the embers, the smoking stub with its wisp, the drag mark, the cut line, the post with its waterline foot and Platino on the chest's ledge each show their piece, none as a coloured square, and the post and Platino sort with the player by foot position
+
+#### Scenario: A decor kind with no art
+- **GIVEN** a layout with a decor id that has a colour and no art entry
+- **WHEN** it is drawn
+- **THEN** its cell shows its colour square, with no script edited
+
+### Requirement: Outline colour by family
+Characters, creatures, item icons and pick-ups SHALL be outlined in the palette's black, the only outline colour that reaches 3:1 against deep water. Structures and scenery SHALL be outlined in one of the palette's dark tones. The art check reads each sheet's family from its folder and names any file and pixel that breaks the rule.
+
+#### Scenario: A plum-rimmed creature
+- **GIVEN** a creature sheet whose edge pixels are the plum outline colour
+- **WHEN** the art check runs
+- **THEN** it fails and names the file and the pixel, while the same plum edge on a structure passes
+
+#### Scenario: The solo player's look
+- **GIVEN** the look of a solo player
+- **WHEN** its composed frames are checked
+- **THEN** every outline pixel is black
+
+### Requirement: Item icons read at a glance
+Every part of an item icon SHALL be at least 3 px thick, so the outline never swallows it, and outline pixels are at most half of an icon's opaque pixels. The nails, the tarp, the cooked crab, the cooked hutía and the cooked iguana are redrawn to meet it, and the dry-grass sheaf is kept. A solo player sees the same icons.
+
+#### Scenario: Thick enough to read
+- **GIVEN** every item icon
+- **WHEN** its opaque and outline pixels are counted
+- **THEN** no icon is more than half outline, and no two icons share a silhouette
+
+#### Scenario: A solo player picks up nails
+- **GIVEN** a solo player on the coast cay's post
+- **WHEN** they pick up the nails
+- **THEN** the redrawn nails icon shows on the ground and then in their strip slot
+
+### Requirement: Palms vary
+Each palm SHALL be drawn in one of several looks picked from a hash of the layout and its cell, never from a random generator the simulation uses, so every peer and every rebuild shows the same palm. Every look keeps its trunk base on the palm's position, its foot shade centred under it, and its nest and perch point at the same height, so a perched gull and the coconuts sit where they did. A solo player sees the same palms.
+
+#### Scenario: The sandbar's palms, solo
+- **GIVEN** the sandbar built for one offline player, twice
+- **WHEN** its six palms are drawn
+- **THEN** more than one look is used, every palm has the same look both times, and every nest palm's nest point is at the same height
+
+#### Scenario: A gull perches on any look
+- **GIVEN** a solo player near a nest palm of each look
+- **WHEN** a gull perches
+- **THEN** it stands on the crown's nest point of that look, drawn over the crown
+
+### Requirement: The rain catcher shows its tarp
+The rain catcher SHALL be drawn with a tarp funnel tied over its barrel in every frame, the water showing in the funnel's mouth while it holds at least one cup, in the same frame size. A solo player sees the same.
+
+#### Scenario: A solo player's catcher fills
+- **GIVEN** a solo player who built a rain catcher
+- **WHEN** it is empty and then holds one cup
+- **THEN** both frames show the tarp funnel, and the second shows water in its mouth
+
+### Requirement: Shore soldier look
+Every peer SHALL draw each shore soldier as a person of the people pack recoloured into an olive uniform, boots and a patrol cap, outlined in black. Three looks tell soldiers apart by skin and build, and each soldier keeps one look, the same on every peer. Soldiers walk with the player's walk frames, stand still when still and face the way they move. Drawing reads the soldier's synced state only. A solo player sees the same soldiers.
+
+#### Scenario: A solo player meets the squad
+- **GIVEN** a solo player on the sandbar whose spot brings a squad
+- **WHEN** the three soldiers walk up the beach
+- **THEN** each is drawn as an olive-uniformed figure with a cap, about as tall as the player, in a walk facing its motion, and no two of the three share a look
+
+#### Scenario: A client sees the same soldier
+- **GIVEN** a host and a client on the sandbar with a squad ashore
+- **WHEN** both peers draw the island
+- **THEN** each soldier shows the same look on both peers, and the client draws it from the synced position and state alone
+
+#### Scenario: Outlined like an actor
+- **GIVEN** the composed frames of every soldier look
+- **WHEN** their edge pixels are read
+- **THEN** every edge pixel is the palette's black
+
+### Requirement: Patrol boat and dinghy look
+Every peer SHALL draw the patrol boat, while it is in sight, as a launch whose opaque bounds are wider and taller than the raft's frame, seen side-on and mirrored by its heading, with its searchlight starting at the lamp on its roof. Its dinghy, while out, SHALL show with oars: rowing between the boat and the landing, and lying on the landing beach while the squad is ashore, sorted by its own place on the beach. Both are outlined in black.
+
+#### Scenario: The boat is bigger than the raft
+- **GIVEN** the boat's frames and the raft's frames
+- **WHEN** their opaque bounds are measured
+- **THEN** the boat's are wider and taller than the raft's in every frame
+
+#### Scenario: A solo player sees the dinghy land
+- **GIVEN** a solo player on the sandbar whose spot brings a squad
+- **WHEN** the dinghy reaches the landing and the squad steps ashore
+- **THEN** the dinghy shows rowing on the way in, then lying on the landing beach with its oars in, and a player walking past it sorts in front of or behind it by foot position
+
+#### Scenario: A client sees the dinghy beached
+- **GIVEN** a host and a client on the sandbar with a squad ashore
+- **WHEN** both peers draw the island
+- **THEN** both show the dinghy lying at the same landing cell and the boat docked offshore, and drawing them changes no synced value
+
+### Requirement: Searchlight edge
+Every peer SHALL draw the searchlight's cone with a soft rim centred on the true edge of the cells it lights: every lit cell shows the light at half its strength or more, and no light shows beyond the rim's outer half. A solo player sees the same cone.
+
+#### Scenario: Lit cells look lit
+- **GIVEN** the cone drawn for the patrol boat's searchlight at night
+- **WHEN** each cell the searchlight lights and each cell beyond its rim is read
+- **THEN** every lit cell's centre is drawn at half strength or more, and no cell more than the rim's outer half beyond the edge is drawn lit
+
+#### Scenario: A solo player at the edge
+- **GIVEN** a solo player at night standing just inside the cone's edge
+- **WHEN** the beam holds still on them
+- **THEN** light shows on the sand under them and their spot meter fills
+
+### Requirement: Crossing rocks and debris look
+The crossing SHALL draw each rock and each piece of debris on the sea from its own hand-drawn art: an outlined body exactly as wide as the lane it hits, at the vessel's pixel scale, centred where the crossing places it, with a foam collar at its waterline that reaches at most 2 px past it a side. Each outline ring and collar reaches 3:1 on the deep ground, and no hazard uses the fin's white foam. A solo crossing draws the same.
+
+#### Scenario: A solo raft crossing's rock and debris
+- **GIVEN** one offline player on a raft crossing whose plan brings a rock in one lane and debris in another
+- **WHEN** both are on the sea
+- **THEN** each is drawn from its art, centred on the place the crossing gives it, its outlined body exactly its lane's width, with a collar at its waterline in light foam colours that are not white
+
+#### Scenario: Readable on deep water
+- **GIVEN** the rock, the debris and their collars
+- **WHEN** their contrast is measured against the deep ground
+- **THEN** each outline ring and each collar reaches at least 3:1
+
+### Requirement: Crossing leak look
+The crossing SHALL draw each open leak as a jet of water rising from a dark crack, at the leak's place, over the deck and under the riders. A solo crossing draws the same.
+
+#### Scenario: A solo raft crossing's leak
+- **GIVEN** one offline player aboard a raft crossing with an open leak
+- **WHEN** it is drawn
+- **THEN** a jet rising from a dark crack is drawn at the leak's place, over the deck and under the rider
+
+### Requirement: Crossing hazard frames and drawing only
+The hazards' collar and jet frames SHALL step with the crossing's plan clock, so every peer, a late joiner included, draws the same frame at the same moment. The hazards' drawing changes nothing the crossing simulates: a hazard's hit width, lane, timing, warning lead and drain stay the crossing's, and nothing drawn moves a hazard off its place. A solo crossing behaves the same.
+
+#### Scenario: The same frames on every peer
+- **GIVEN** a host and a client in a raft crossing with a rock on the sea and an open leak
+- **WHEN** both draw it at the same plan time
+- **THEN** both show the same collar frame and the same jet frame at the same places
+
+#### Scenario: Drawing changes nothing the crossing simulates
+- **GIVEN** a solo raft crossing with rocks, debris and a leak
+- **WHEN** it runs with the hazards drawn and again with their drawing turned off
+- **THEN** the vessel's integrity, the riders' states and every hazard's lane and time are the same in both runs
+
+### Requirement: Drawn creature tells
+Every creature SHALL have a `Tell` look in `art_view` that draws, on every peer, from the creature's synced `windup` and state and nothing else. While `windup` is above 0 a creature that walks on land shows two claws rising over it, going from yellow to red and blinking in the last part; a creature that does not shows a fin that rises and then dips. While the creature's state is `GIVE_UP` it shows three dots, one after the other across the data's `give_up_s`, its sprite is paled, and its `give_up_sound_id` plays once if the creature is within half a screen of this peer's player (always, with no session). The tell SHALL never write the creature. One offline player sees all of it.
+
+#### Scenario: Claws before a bite
+- **GIVEN** a raid crab whose `windup` is 0.5, then 0.9, then 0
+- **WHEN** the tell is drawn
+- **THEN** it shows claws at half height, then blinking, then nothing, and the creature's position and `windup` are unchanged
+
+#### Scenario: Give-up dots and sound
+- **GIVEN** a land crab in `GIVE_UP` with a 1 s tell and the sound `compass_rattle`
+- **WHEN** 0.05 s, 0.45 s and 0.85 s of it are drawn
+- **THEN** one, two and three dots show, and the sound was played once
+
+### Requirement: Ambient wildlife scatters before a threat
+Islands and crossings SHALL show ambient wildlife from `wildlife_tuning.tres`, drawing only: on an island each kind stands on free cells of its terrains (no pick-up, palm, spawn, bench, site, sign or decor cell; a set gap apart; clear of the landing spawn), on the same cells on every peer; on a crossing the flying kinds keep station beside the vessel. A kind is out only in its day phases. The wildlife SHALL never be a session entity, be synced, block a step, be interacted with or change any meter, inventory or creature.
+Each peer SHALL read the threats from the host-synced state: every creature whose data has `scare_radius_tiles`, a patrol boat's dinghy while its squad is out (the boat's radius), and a crossing's warned shark fins that were not shooed (the reef shark's radius). An animal inside a threat's radius SHALL wait its own short reaction time and then get away along the line from the threat through itself: a flyer lifts and fades, a burrower runs and digs in. It stays gone while a threat reaches its spot and returns after the kind's `return_s` of calm. A player coming close SHALL only make it sidestep, never scatter. One offline player sees the wildlife between them and a threat go off before the threat arrives.
+
+#### Scenario: Solo, the raid comes
+- **GIVEN** one offline player on an island with a small sand crab between them and a raid crab that marches at 3 tiles/s and scares 7 tiles
+- **WHEN** the raid crab walks toward them
+- **THEN** the sand crab runs away from the raid crab and digs in at least 1.5 s before the raid crab reaches its spot
+
+#### Scenario: Only what is inside the radius
+- **GIVEN** one offline player's island and a raid crab put down among the wildlife
+- **WHEN** a second passes
+- **THEN** exactly the animals that are out and within 7 tiles of it have scattered, each away from it; a land crab thief, whose file scares nothing, scatters none
+
+#### Scenario: Solo crossing
+- **GIVEN** one offline rider on a raft with a shark pass at 20 s
+- **WHEN** the fin is warned
+- **THEN** gulls flying beside the raft peel off away from the fin before the pass strikes; no meter and no integrity changed
+
+#### Scenario: A player is not a threat
+- **GIVEN** a shore gull and a player who walks up to it
+- **WHEN** 2 s pass
+- **THEN** the gull stepped aside, did not scatter, and returns to its spot when the player leaves
+
+### Requirement: Meter idles
+A player drawn in the standing pose SHALL show their worst need on their body, picked on every peer from the meters it already has: Sed, Hambre, Energía and Ánimo under their lines and Calor over its share of the sunstroke level (all in `body_tell_tuning.tres`), the deepest past its line winning. Each need has its own marks over the figure (hand at the throat, hands on the belly, hands on the knees, a fanning hand, a sunk figure under a sagging line). A need on show holds for the tuning's time before another replaces it and goes at once when it is met. A body that moves, crouches, swims, is downed, on a last stand or dead shows none. It is drawing only: no meter, position or message changes. Solo, the one player's own body shows it the same way.
+
+#### Scenario: A solo player is parched
+- **GIVEN** a solo run, offline, with exactly 1 player standing still
+- **WHEN** their Sed falls under the line
+- **THEN** a hand is drawn at their throat, inside the figure, and their position and Sed are unchanged
+
+#### Scenario: The worst need wins
+- **GIVEN** a standing player under both the Sed and the Hambre lines
+- **WHEN** Hambre is further past its line than Sed
+- **THEN** the hungry marks show, after the hold if the parched ones were on show
+
+#### Scenario: Walking hides it
+- **GIVEN** a standing player showing a need
+- **WHEN** they walk
+- **THEN** no need is drawn and the sprite is at the walking pose's own offset
+
+#### Scenario: A teammate's need over the network
+- **GIVEN** a host and a client
+- **WHEN** the host player's Sed falls under the line on the host
+- **THEN** the client draws the hand at the throat on the host player's body, and no message was added for it
+
+### Requirement: The fall
+A player drawn on their feet who goes down or dies SHALL fall: for the tuning's fall time their standing frame turns over the feet toward the side they last faced, then the lying frame is drawn and holds still for the tuning's hold. A body first seen lying, one that goes down in the water and one being dragged do not fall, and a downed body that dies does not fall again. Drawing only. Solo, the one player's death falls the same way.
+
+#### Scenario: A solo death falls
+- **GIVEN** a solo run, offline, with exactly 1 player on their feet
+- **WHEN** they die
+- **THEN** the figure turns for the fall time, then the dead frame shows with no turn and lies still for the hold
+
+#### Scenario: A late view does not replay it
+- **GIVEN** a teammate already downed
+- **WHEN** a peer first draws them
+- **THEN** they are drawn lying at once
+
+### Requirement: The squall builds on screen
+Every scene that tints its world SHALL show the squall's build-up, drawn under the tint from the sky state every peer already has: nothing in a clear sky; a thin grey veil and a few wind streaks while a squall is forecast; through the warning the veil and the wind growing in the tuning's whole steps, never falling back, with a light rain near its end; while the squall falls its own tint and rain as before, with the wind at its most and no veil; and after it ends, on a screen that saw it fall, the veil and a light rain stepping back out to nothing over the tuning's time. A screen that did not see the squall fall, and a warning that comes to nothing, show no passing. Every number is in `storm_ramp.tres`. It only draws: the sky, its tint and the simulation are never changed, and nothing is sent. One offline player sees all of it.
+
+#### Scenario: Build, blow and back out
+- **GIVEN** one offline player's screen in a clear sky
+- **WHEN** a squall is forecast, then warned, then nearly due, then falls, then ends
+- **THEN** the overlay is nothing, then a thin veil with wind and no rain, then a darker veil, then darker still with a light rain, then no veil under the squall's own rain, then a lingering veil and light rain that are gone after the passing time
+
+#### Scenario: Whole steps
+- **GIVEN** the shipped tuning
+- **WHEN** the warning runs from start to end
+- **THEN** the strength takes exactly the tuning's number of values, each higher than the last
+
+#### Scenario: The sky is untouched
+- **GIVEN** the overlay stepped through a whole squall
+- **WHEN** the sky's state and tint are read
+- **THEN** they are what the weather alone made them
+
+### Requirement: Shelter thins the storm
+While the viewed player's cell is shaded (a roof, a canopy, the raft's toldo), everything the build-up overlay draws and the squall's own rain SHALL be drawn at the tuning's share of themselves, reached over the tuning's ease time, and return to whole when the player steps out. With "Reducir destellos" on, no wind streak is drawn and the thinning is immediate. Drawing only.
+
+#### Scenario: Under the hut
+- **GIVEN** one offline player in a squall
+- **WHEN** they step under cover and then out again
+- **THEN** the rain and the wind thin to the tuning's share, and are whole again in the open
+
+#### Scenario: Reduced flashes
+- **GIVEN** "Reducir destellos" on, in a squall
+- **WHEN** the overlay is drawn and the player steps under cover
+- **THEN** no streak is drawn and the thinning is at once
+
+### Requirement: Work lands visibly
+While a thing is being worked, each peer SHALL land a tick on it soon after the work starts and then on a steady beat, from state that peer already holds: a player's timed hold where holds are run (solo and the host, for every player), the peer's own timed hold as its prompt times it, and a build or raft job whose shared progress is rising, whoever works it. A tick SHALL shift the worked thing's sprites by at most two pixels and put them back within the tuning's wobble time, SHALL throw two or three small chips in the colours of the work's material, and SHALL play the material's tick sound from the side the work is on, quieter with distance. The material SHALL be the tuning row that lists the work's prompt id; work no row lists SHALL show nothing. The camera SHALL NOT move. This SHALL work the same with exactly one player, offline. A client is not told of a teammate's timed hold that is not a build, and need not show it.
+
+#### Scenario: A take-down, solo
+- **GIVEN** one offline player holding interact on a rain catcher's take-down point
+- **WHEN** the hold has lasted the first-tick time
+- **THEN** the catcher's sprites shift by a pixel and return, two or three chips in wood colours fly, and the wood tick is heard
+
+#### Scenario: A build somebody else works
+- **GIVEN** a peer on which nobody holds anything and a build site whose shared progress is rising
+- **WHEN** the progress has risen for the first-tick time
+- **THEN** the site ticks in wood on that peer, and stops ticking once the progress has stopped for the tuning's linger
+
+#### Scenario: Not labour
+- **GIVEN** a player holding interact on something whose prompt id no material lists (taking water, talking, a rite)
+- **WHEN** the hold runs
+- **THEN** nothing wobbles, no chip flies and no tick is heard
+
+#### Scenario: The camera
+- **GIVEN** any tick
+- **WHEN** it lands
+- **THEN** the player's camera has not moved
+
+### Requirement: Work tells respect Reducir destellos
+With "Reducir destellos" on, a tick SHALL NOT move any sprite and SHALL NOT throw chips; its sound SHALL still play.
+
+#### Scenario: Reduced
+- **GIVEN** "Reducir destellos" on and a player holding a take-down
+- **WHEN** ticks land
+- **THEN** the structure's sprites stay where they are, no chip is in the air and each tick is heard
+
+### Requirement: Work tells never change the simulation
+The work tells SHALL read only state the peer already holds, SHALL write nothing to the session, its players, structures, sites or interactables, SHALL add no synced property and no RPC, and SHALL draw their random numbers from their own generator. The only nodes they move SHALL be drawing sprites, which they put back.
+
+#### Scenario: Same run with and without them
+- **GIVEN** the same solo run stepped twice with the same intents, once with the work tells and once without
+- **WHEN** every frame's player, meters, inventory, synced state, creatures, structures, sites, pick-ups and sky are compared
+- **THEN** they are equal on every frame
