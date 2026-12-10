@@ -9,7 +9,7 @@ const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const FIRE_SCENE: PackedScene = preload("res://scenes/structures/fire.tscn")
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
-## The sandbar's first palm holds 2 of its 10 coconuts (they go round its 6 palms in reading order).
+## The sandbar's first palm holds 2 of its 7 coconuts (they go round its 6 palms in reading order).
 const PALM: int = 0
 ## Inside the cell south of the bench, within its reach.
 const AT_BENCH: Vector2 = Vector2(0.0, 10.0)

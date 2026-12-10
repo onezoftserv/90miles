@@ -56,6 +56,8 @@ const TRAVEL_NAME: NodePath = ^"Travel"
 ## for the viewer's crossing: its progress and its vessel. Asked by name so this HUD never loads the
 ## crossing's scripts (the same cycle `objective_layout` keeps clear of).
 const CROSSING_HUD_GROUP: StringName = &"crossing_hud"
+## The journey row and the objective row under the clock, together: (152,20) to (380,42).
+const ROWS_BAND: Rect2 = Rect2(152.0, 20.0, 228.0, 22.0)
 ## The gap between the meters window and the raft chip under it.
 const RAFT_CHIP_GAP_PX: float = 2.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
@@ -468,19 +470,47 @@ func refresh_objective(locale: String) -> void:
 ## note covers it (`paper_over_rows`) or a screen is over the run.
 func refresh_journey(locale: String) -> void:
 	journey_row.visible = not screen_shown and not paper_over_rows()
+	journey_row.show_journey(journey_index(), journey_progress(), _text, locale)
+
+
+## The share (0 to 1) of the viewer's crossing gone by as the journey counts it, negative ashore.
+## A crossing to or from an off-graph cay (the secret cay) is no leg of the journey: it reads 0
+## from start to end, so the miles stay at the island left and the track's marker does not sail.
+func journey_progress() -> float:
 	var sea: Node = viewer_crossing_hud()
-	var progress: float = float(sea.call(&"progress")) if sea != null else -1.0
-	journey_row.show_journey(journey_index(), progress, _text, locale)
+	if sea == null:
+		return -1.0
+	return 0.0 if crossing_off_journey() else float(sea.call(&"progress"))
+
+
+## Whether a crossing that leaves now is off the journey: the party stands on an off-graph island
+## (the history's current entry, the same on every peer), or the island this one leads to
+## (the island keeper's `next_id`) is an off-graph layout. Read by name, as `objective_layout` is.
+func crossing_off_journey() -> bool:
+	var travel: Node = session.get_node_or_null(TRAVEL_NAME) if is_instance_valid(session) else null
+	if travel == null:
+		return false
+	var history := travel.get(&"history") as IslandHistory
+	if history != null and not history.entries.is_empty() and history.entries.back().off_graph:
+		return true
+	if not travel.has_method(&"next_id") or not is_instance_valid(travel.get(&"island")):
+		return false
+	var next: StringName = travel.call(&"next_id")
+	var layout := GameState.content.get_entry(&"islands", next) as IslandLayoutData if not next.is_empty() else null
+	return layout != null and layout.off_graph
 
 
 ## Whether a paper note covers the rows under the clock: the sign note, or any paper card another
-## piece put on this HUD in the sign note's place (the libreta's card; asked by name, `is_showing`
-## and `card_rect`, so this HUD does not depend on it).
+## piece put on this HUD whose rect reaches into the rows' band (the libreta's card while it keeps
+## the sign note's place; under the rows it covers nothing. Asked by name, `is_showing` and
+## `card_rect`, so this HUD does not depend on it).
 func paper_over_rows() -> bool:
 	if sign_note.is_open():
 		return true
 	for child: Node in get_children():
-		if child != sign_note and child.has_method(&"card_rect") and child.has_method(&"is_showing") and child.call(&"is_showing"):
+		if child == sign_note or not child.has_method(&"card_rect") or not child.has_method(&"is_showing") or not child.call(&"is_showing"):
+			continue
+		if (child.call(&"card_rect") as Rect2).intersects(ROWS_BAND):
 			return true
 	return false
 

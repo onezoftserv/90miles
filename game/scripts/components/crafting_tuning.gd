@@ -26,3 +26,17 @@ extends Resource
 ## Host requests (use, craft, deposit) a peer may send: a burst, then per second.
 @export var action_burst: float = 10.0
 @export var actions_per_s: float = 10.0
+## tuning-pass-1 "Harvest holds": seconds interact is held to take a pick-up that is work to get,
+## by the pick-up's set (`group`) or, first, by "group/item id" (a lobster out of its trap, rope cut
+## off a trap or the empty raft, a plank dragged off the rocks). A set that is not named has no
+## hold: what lies on the sand by the landing is picked up with a press.
+@export var harvest_hold_s: Dictionary[String, float] = {}
+
+
+## The hold of a pick-up of `item_id` in the set `group`: its "group/item id" entry, else its
+## group's, else 0.
+func harvest_hold(group: StringName, item_id: StringName) -> float:
+	var both: String = "%s/%s" % [group, item_id]
+	if harvest_hold_s.has(both):
+		return maxf(harvest_hold_s[both], 0.0)
+	return maxf(harvest_hold_s.get(String(group), 0.0), 0.0)

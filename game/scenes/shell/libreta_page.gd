@@ -1,0 +1,359 @@
+class_name LibretaPage
+extends Control
+## The run menu's "Libreta" (libreta-page, ui-shell "Libreta page"): a paper spread over the run.
+## Left, this peer's libreta so far: the promise, then every line under its "Día n · Milla m"
+## header, oldest first, in a column that scrolls with the up and down keys, the D-pad or the wheel.
+## Right, the route, which is the map the game has: the journey's miles as a track to scale with
+## Cuba at the bottom and land at the top, a mark and "Milla n" per stop (ink once reached, hollow
+## ahead), each act's name beside its stretch, and the party in red: the stop it stands on, or a
+## marker between two stops during a crossing (a crossing to or from an off-graph cay rests on the
+## stop left, as the journey row does). Read-only and local: it reads this peer's libreta, the island
+## index every peer holds and the viewer's crossing through the run HUD, sends nothing and changes
+## nothing; with exactly 1 player, offline, it is the same page. It follows the run while open (a
+## co-op run goes on under the menu). Esc, the gamepad back button and "Volver" close it. The
+## secret cay is never a mark.
+
+signal back_requested
+
+const TEXT_VARIATION: StringName = &"HudNoteText"
+const HEADER_ALPHA: float = LibretaEnding.HEADER_ALPHA
+## The session's island keeper and its libreta keeper, by name (IslandTravel's and LibretaKeeper's
+## scripts are not named here: the run HUD loads this page, and they load the island's scenes).
+const KEEPER_PATH: NodePath = ^"Travel/Libreta"
+const SCROLL_STEP_PX: int = 20
+const SCROLL_UP: StringName = &"ui_up"
+const SCROLL_DOWN: StringName = &"ui_down"
+## The route's drawing, in the track's own pixels: the track's x, the space kept under the first
+## stop and above the land mark, and the marks' sizes.
+const TRACK_X: float = 104.0
+const TRACK_PAD_PX: float = 8.0
+const TRACK_TOP_PAD_PX: float = 16.0
+const PIP_SIZE: Vector2 = Vector2(5.0, 5.0)
+const PARTY_SIZE: Vector2 = Vector2(7.0, 7.0)
+const SEA_MARK_SIZE: Vector2 = Vector2(9.0, 3.0)
+const LAND_SIZE: Vector2 = Vector2(11.0, 4.0)
+const LABEL_X: float = 114.0
+const ACT_RIGHT_X: float = 96.0
+const LINE_HEIGHT: float = 10.0
+## Ink on paper: the note text's dark, and the alert red for the party.
+const INK: Color = HudStyle.OUTLINE
+const PARTY: Color = HudStyle.ALERT
+const AHEAD_ALPHA: float = 0.55
+
+var session: CoopSession = null
+## The run HUD (asked by name for `journey_index` and `journey_progress`), or null.
+var hud: Node = null
+var text: HudText = HudText.load_default()
+## What the page shows now: the island index (1-based), the crossing's share (-1 ashore), the
+## pages written, and the language.
+var index: int = 1
+var progress: float = -1.0
+var locale: String = "es"
+var _pages: Array[Dictionary] = []
+var _stop_labels: Array[Label] = []
+var _act_labels: Array[Label] = []
+var _signature: Array = []
+
+@onready var page: PanelContainer = %Page
+@onready var title_label: Label = %Title
+@onready var scroll: ScrollContainer = %Scroll
+@onready var route_title: Label = %RouteTitle
+@onready var where_label: Label = %Where
+@onready var act_label: Label = %Act
+@onready var back_button: Button = %Back
+@onready var _lines: VBoxContainer = %Lines
+@onready var _track: Control = %Track
+
+
+func _ready() -> void:
+	back_button.pressed.connect(back_requested.emit)
+	_track.draw.connect(_draw_track)
+	_track.resized.connect(_place_labels)
+	back_button.grab_focus()
+	follow()
+
+
+## Follows `run_session`'s run from now on, reading the party's place through `run_hud`.
+func bind(run_session: CoopSession, run_hud: Node = null) -> void:
+	session = run_session
+	hud = run_hud
+	follow()
+
+
+func _process(_delta: float) -> void:
+	follow()
+
+
+## Reads the run again and redraws what changed. Without a session it keeps what `show_state` set.
+func follow() -> void:
+	if not is_node_ready() or session == null or not is_instance_valid(session):
+		return
+	var at_index: int = 1
+	var at_progress: float = -1.0
+	if hud != null and is_instance_valid(hud) and hud.has_method(&"journey_index") and hud.has_method(&"journey_progress"):
+		at_index = hud.call(&"journey_index")
+		at_progress = hud.call(&"journey_progress")
+	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session))
+
+
+## Shows `libreta` (null: no line), the party on island `island_index` and `sea_progress` (0 to 1)
+## of the way through the crossing that leaves it, or ashore (negative), in `in_locale`.
+func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_locale: String = "es") -> void:
+	var pages: Array[Dictionary] = pages_of(libreta, in_locale)
+	var mile_now: int = Journey.mile_between(island_index, sea_progress) if sea_progress >= 0.0 else Journey.mile_at(island_index)
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data()]
+	if signature == _signature:
+		return
+	_signature = signature
+	index = island_index
+	progress = sea_progress
+	locale = in_locale
+	title_label.text = text.line(&"libreta_title", locale)
+	route_title.text = text.line(&"libreta_route", locale)
+	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
+	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
+	if pages != _pages:
+		_pages = pages
+		_write_pages()
+	_build_labels()
+	_track.queue_redraw()
+
+
+## This peer's libreta in `run_session`, or null: the keeper's, made on first use once this peer's
+## player exists (its slot picks the promise).
+static func book_of(run_session: CoopSession) -> Libreta:
+	var keeper: Node = run_session.get_node_or_null(KEEPER_PATH) if run_session != null and is_instance_valid(run_session) else null
+	if keeper == null:
+		return null
+	var kept := keeper.get(&"libreta") as Libreta
+	if kept == null and keeper.has_method(&"book") and run_session.body(run_session.multiplayer.get_unique_id()) != null:
+		kept = keeper.call(&"book") as Libreta
+	return kept
+
+
+## The page's entries, oldest first, each {header, text}: the promise, then every line written.
+static func pages_of(libreta: Libreta, in_locale: String = "es") -> Array[Dictionary]:
+	var pages: Array[Dictionary] = []
+	if libreta == null:
+		return pages
+	var all: Array[Dictionary] = []
+	if libreta.promise() != null:
+		all.append(libreta.promise_entry())
+	all.append_array(libreta.entries)
+	if libreta.landed():
+		all.append(libreta.landing)
+	for entry: Dictionary in all:
+		pages.append({"header": Libreta.header(entry, in_locale), "text": Libreta.text(entry, in_locale)})
+	return pages
+
+
+func at_sea() -> bool:
+	return progress >= 0.0
+
+
+## Miles from Cuba now.
+func mile() -> int:
+	return Journey.mile_between(index, progress) if at_sea() else Journey.mile_at(index)
+
+
+## The headers and the texts written, top to bottom.
+func headers() -> PackedStringArray:
+	var found := PackedStringArray()
+	for entry: Dictionary in _pages:
+		found.append(entry["header"])
+	return found
+
+
+func texts() -> PackedStringArray:
+	var found := PackedStringArray()
+	for entry: Dictionary in _pages:
+		found.append(entry["text"])
+	return found
+
+
+## One entry per stop, island 1 first: its `mile`, its `label` ("Milla 20"), its `state`
+## (JourneyRow.Stop) and its `y` on the track.
+func stop_marks() -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var states: Array[JourneyRow.Stop] = JourneyRow.stop_states(index, at_sea())
+	for i: int in states.size():
+		var at: int = Journey.mile_at(i + 1)
+		marks.append({"mile": at, "label": text.line(&"route_mile", locale) % at, "state": states[i], "y": mile_y(float(at))})
+	return marks
+
+
+## The acts' names as the route shows them, the first act first.
+func act_names() -> PackedStringArray:
+	var names := PackedStringArray()
+	for label: Label in _act_labels:
+		names.append(label.text)
+	return names
+
+
+## The y of `miles` on the track, in the track's own pixels: mile 0 at the bottom, land at the top.
+func mile_y(miles: float) -> float:
+	var total: float = float(Journey.total_miles())
+	var length: float = _track.size.y - TRACK_PAD_PX - TRACK_TOP_PAD_PX
+	var share: float = clampf(miles / total, 0.0, 1.0) if total > 0.0 else 0.0
+	return roundf(_track.size.y - TRACK_PAD_PX - length * share)
+
+
+## The party's mark on the track, in the track's own pixels.
+func party_rect() -> Rect2:
+	var extent: Vector2 = SEA_MARK_SIZE if at_sea() else PARTY_SIZE
+	return _centred(mile_y(float(mile())), extent)
+
+
+func page_rect() -> Rect2:
+	return page.get_global_rect()
+
+
+func track_rect() -> Rect2:
+	return _track.get_global_rect()
+
+
+## Every label of the route (the stops', the land's and the acts'), for the tests.
+func route_labels() -> Array[Label]:
+	var labels: Array[Label] = []
+	labels.append_array(_stop_labels)
+	labels.append_array(_act_labels)
+	return labels
+
+
+# Before the GUI's focus moves: up and down scroll the libreta's column.
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree():
+		return
+	var step: int = 0
+	if event.is_action_pressed(SCROLL_DOWN, true):
+		step = SCROLL_STEP_PX
+	elif event.is_action_pressed(SCROLL_UP, true):
+		step = -SCROLL_STEP_PX
+	if step == 0:
+		return
+	scroll.scroll_vertical += step
+	get_viewport().set_input_as_handled()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed(&"ui_cancel"):
+		back_requested.emit()
+		if is_inside_tree():
+			get_viewport().set_input_as_handled()
+
+
+func _write_pages() -> void:
+	for child: Node in _lines.get_children():
+		_lines.remove_child(child)
+		child.queue_free()
+	for entry: Dictionary in _pages:
+		var box := VBoxContainer.new()
+		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		box.add_theme_constant_override(&"separation", 0)
+		var head := _label(entry["header"], true)
+		head.modulate.a = HEADER_ALPHA
+		box.add_child(head)
+		box.add_child(_label(entry["text"], true))
+		_lines.add_child(box)
+
+
+func _label(shown: String, wrapped: bool = false) -> Label:
+	var label := Label.new()
+	label.theme_type_variation = TEXT_VARIATION
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if wrapped:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.text = shown
+	return label
+
+
+# One label per stop and one for the land, right of the track; one per act, left of it.
+func _build_labels() -> void:
+	for label: Label in route_labels():
+		_track.remove_child(label)
+		label.queue_free()
+	_stop_labels.clear()
+	_act_labels.clear()
+	var marks: Array[Dictionary] = stop_marks()
+	for i: int in marks.size():
+		var label := _label(marks[i]["label"])
+		var here: bool = marks[i]["state"] == JourneyRow.Stop.CURRENT
+		var ahead: bool = marks[i]["state"] == JourneyRow.Stop.AHEAD
+		label.add_theme_color_override(&"font_color", PARTY if here else INK)
+		label.modulate.a = AHEAD_ALPHA if ahead else 1.0
+		_track.add_child(label)
+		_stop_labels.append(label)
+	var land := _label("%s · %s" % [text.line(&"route_mile", locale) % Journey.total_miles(), text.line(&"route_land", locale)])
+	land.modulate.a = AHEAD_ALPHA
+	_track.add_child(land)
+	_stop_labels.append(land)
+	var english: bool = locale.begins_with("en")
+	for act: int in Journey.data().act_starts.size():
+		var label := _label(Journey.act_name(act, english))
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		label.modulate.a = 1.0 if act <= Journey.act(index) else AHEAD_ALPHA
+		_track.add_child(label)
+		_act_labels.append(label)
+	_place_labels()
+
+
+func _place_labels() -> void:
+	if _stop_labels.is_empty():
+		return
+	var count: int = Journey.island_count()
+	for i: int in _stop_labels.size():
+		var miles: int = Journey.mile_at(i + 1) if i < count else Journey.total_miles()
+		_stop_labels[i].position = Vector2(LABEL_X, mile_y(float(miles)) - LINE_HEIGHT / 2.0).round()
+		_stop_labels[i].size = Vector2(_track.size.x - LABEL_X, LINE_HEIGHT)
+	for act: int in _act_labels.size():
+		var span: Vector2 = _act_span(act)
+		_act_labels[act].position = Vector2(0.0, (span.x + span.y) / 2.0 - LINE_HEIGHT / 2.0).round()
+		_act_labels[act].size = Vector2(ACT_RIGHT_X, LINE_HEIGHT)
+	_track.queue_redraw()
+
+
+# The y of an act's stretch: from its first stop (x) up to the next act's first stop, or land (y).
+func _act_span(act: int) -> Vector2:
+	var starts := Journey.data().act_starts
+	var from: int = Journey.mile_at(starts[act])
+	var to: int = Journey.mile_at(starts[act + 1]) if act + 1 < starts.size() else Journey.total_miles()
+	return Vector2(mile_y(float(from)), mile_y(float(to)))
+
+
+func _draw_track() -> void:
+	var bottom: float = mile_y(0.0)
+	var top: float = mile_y(float(Journey.total_miles()))
+	var here: float = mile_y(float(mile()))
+	# The way ahead thin, the way sailed thick.
+	_track.draw_rect(Rect2(TRACK_X, top, 1.0, bottom - top), Color(INK, AHEAD_ALPHA))
+	_track.draw_rect(Rect2(TRACK_X - 1.0, here, 3.0, bottom - here), INK)
+	# Each act's stretch: a bracket left of the track.
+	for act: int in _act_labels.size():
+		var span: Vector2 = _act_span(act)
+		var tone := Color(INK, 1.0 if act <= Journey.act(index) else AHEAD_ALPHA)
+		_track.draw_rect(Rect2(ACT_RIGHT_X + 2.0, span.y + 3.0, 1.0, span.x - span.y - 5.0), tone)
+		_track.draw_rect(Rect2(ACT_RIGHT_X + 2.0, span.y + 3.0, 3.0, 1.0), tone)
+		_track.draw_rect(Rect2(ACT_RIGHT_X + 2.0, span.x - 3.0, 3.0, 1.0), tone)
+	# Land: a green mound over the last mile.
+	_track.draw_rect(_centred(top, LAND_SIZE).grow(1.0), INK)
+	_track.draw_rect(_centred(top, LAND_SIZE), HudStyle.GREEN)
+	var paper: Color = page.get_theme_stylebox(&"panel").get(&"bg_color") if page.get_theme_stylebox(&"panel") is StyleBoxFlat else HudStyle.CREAM
+	for mark: Dictionary in stop_marks():
+		var y: float = mark["y"]
+		match mark["state"]:
+			JourneyRow.Stop.REACHED:
+				_track.draw_rect(_centred(y, PIP_SIZE), INK)
+			JourneyRow.Stop.CURRENT:
+				_track.draw_rect(_centred(y, PARTY_SIZE).grow(1.0), INK)
+				_track.draw_rect(_centred(y, PARTY_SIZE), PARTY)
+			JourneyRow.Stop.AHEAD:
+				_track.draw_rect(_centred(y, PIP_SIZE), INK)
+				_track.draw_rect(_centred(y, PIP_SIZE).grow(-1.0), paper)
+	if at_sea():
+		_track.draw_rect(party_rect().grow(1.0), INK)
+		_track.draw_rect(party_rect(), PARTY)
+
+
+func _centred(y: float, extent: Vector2) -> Rect2:
+	return Rect2(TRACK_X - floorf(extent.x / 2.0), y - floorf(extent.y / 2.0), extent.x, extent.y)

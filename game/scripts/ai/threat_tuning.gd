@@ -46,6 +46,10 @@ const STANDARD_PATH: String = "res://resources/threat_tuning.tres"
 @export_group("Raider")
 ## Bites one raider gives in a raid before it goes home.
 @export var bites_per_raider: int = 2
+## tuning-pass-1: pinches one land crab (NightThief) gives in its life, one night, before it runs off
+## and leaves players alone. 3 × 5 health × the 6 crabs of a beach is 90: a full-health player who
+## never moves cannot be killed by a beach's land crabs alone.
+@export var thief_bites: int = 3
 ## A player standing within this many tiles of a beached raft is out of the raiders' reach, and no
 ## raider steps closer to the raft than this.
 @export var raft_safe_tiles: float = 1.25

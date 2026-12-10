@@ -35,7 +35,7 @@
 - [ ] 6.2 `TASKS.md` (left to the session that merges the parallel slices)
 
 ## 7. Not in this change
-- [ ] 7.1 A row for the give button on the controls card (`controls_card.gd`)
-- [ ] 7.2 The snapshot for a joiner carries the "crew" state (today it arrives with the next resync, within 1 s)
+- [x] 7.1 A row for the give button on the controls card (`controls_card.gd`): "Dar objeto", G and Y, marked "(en grupo)" on the title and left out of a solo run (2026-12-10, with `libreta-page`)
+- [ ] 7.2 The snapshot for a joiner carries the "crew" state (today it arrives with the next resync, within 1 s). Checked 2026-12-10 (`test_journey_hud_net.gd`): a player who joins during a crossing is not aboard, stands on the island left and reads its mile with no raft chip, so no stale crew state reaches their HUD
 - [ ] 7.3 The owner's voice pass on the new lines
 - [ ] 7.4 Run host + client on two machines

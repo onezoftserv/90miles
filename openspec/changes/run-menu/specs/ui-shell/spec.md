@@ -39,17 +39,17 @@ The run menu and the host-lost screen SHALL show their title and buttons in one 
 ## ADDED Requirements
 
 ### Requirement: Run menu
-The run menu SHALL offer "Seguir", "Ajustes", "Controles" and "Abandonar viaje", with "Seguir" focused when it opens. Its tab reads "Pausa" in solo and "Menú" in co-op, where a line under it says "La partida sigue.". "Ajustes" and "Controles" open inside it in the dark run look, and Ajustes holds every setting but the name. Esc and the gamepad back button close one layer: an open view, else the menu. Solo and co-op show the same buttons.
+The run menu SHALL offer "Seguir", "Libreta" (libreta-page, "Libreta page"), "Ajustes", "Controles" and "Abandonar viaje", with "Seguir" focused when it opens. Its tab reads "Pausa" in solo and "Menú" in co-op, where a line under it says "La partida sigue.". "Ajustes" and "Controles" open inside it in the dark run look, and Ajustes holds every setting but the name. Esc and the gamepad back button close one layer: an open view, else the menu. Solo and co-op show the same buttons.
 
 #### Scenario: Solo menu
 - **GIVEN** a solo run, offline, with exactly 1 player
 - **WHEN** the player presses Esc
-- **THEN** the menu shows "Pausa" and the four buttons with "Seguir" focused, and the simulation is frozen
+- **THEN** the menu shows "Pausa" and the five buttons with "Seguir" focused, and the simulation is frozen
 
 #### Scenario: Co-op menu
 - **GIVEN** a host with a client in a run
 - **WHEN** the host presses Start on the gamepad
-- **THEN** the host's menu shows "Menú", the line "La partida sigue." and the same four buttons, and nothing pauses
+- **THEN** the host's menu shows "Menú", the line "La partida sigue." and the same five buttons, and nothing pauses
 
 #### Scenario: Settings from a run
 - **GIVEN** a solo run with the run menu open
@@ -90,12 +90,17 @@ The run menu SHALL offer "Seguir", "Ajustes", "Controles" and "Abandonar viaje",
 - **THEN** Papo's game shows the title, and the host's HUD lists Papo as "Desconectado" while his player waits
 
 ### Requirement: Controles card
-A Controles card SHALL list each control with its keyboard key and its gamepad button, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, picking an item, the crafting list, quick chat, the menu and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat is marked "(en grupo)", and a solo run leaves it out.
+A Controles card SHALL list each control with its keyboard key and its gamepad button, read from the input map when it opens: moving, running, crouching and diving, interacting, using the item, giving an item (coop-hands), picking an item, the crafting list, quick chat, the menu and fullscreen. It opens from the title on paper and from the run menu in the dark run look. Esc, the gamepad back button and "Volver" close it. On the title quick chat and giving an item are marked "(en grupo)", and a solo run leaves both out.
 
 #### Scenario: The card in a solo run
 - **GIVEN** a solo run, offline, with exactly 1 player and the run menu open
 - **WHEN** the player picks "Controles"
-- **THEN** the card shows "Interactuar" with "E" and "A", "Menú" with "Esc" and "Start", no quick chat row, in a dark window inside the 640×360 view
+- **THEN** the card shows "Interactuar" with "E" and "A", "Menú" with "Esc" and "Start", no quick chat row and no give row, in a dark window inside the 640×360 view
+
+#### Scenario: The give row in co-op
+- **GIVEN** a host with a client in a run and the run menu open
+- **WHEN** the host picks "Controles"
+- **THEN** the card shows "Dar objeto" with "G" and "Y" under "Usar objeto"
 
 #### Scenario: The card follows the bindings
 - **GIVEN** the interact action bound to F instead of E

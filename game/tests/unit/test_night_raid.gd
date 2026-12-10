@@ -177,3 +177,28 @@ func test_a_raider_without_the_hosts_world_does_nothing() -> void:
 	rig.run(30.0)
 	assert_eq(crab.position, start)
 	assert_eq(body.meters.health, 100.0)
+
+
+# tuning-pass-1 (2026-12-10): a raider never goes for a player a squad holds or took.
+func test_solo_a_captive_is_never_bitten_or_robbed_by_a_raider() -> void:
+	var body := rig.player(Vector2i(3, 12))
+	body.inventory.add(&"coco", 2)
+	body.set_captive(true)
+	var crab := _raider(Vector2i(3, 8))
+	rig.run(60.0)
+	assert_eq(body.meters.health, 100.0, "the squad's captive is nobody's quarry")
+	assert_eq(body.inventory.count_id(&"coco"), 2)
+	assert_false(crab.brain.history.has(&"PINCH"))
+	assert_eq(rig.world.prey().size(), 0)
+	assert_eq(rig.world.players().size(), 1, "the patrol and the gulls still count them")
+
+
+func test_a_raider_dealt_to_a_captive_goes_for_the_free_teammate() -> void:
+	var held := rig.player(Vector2i(3, 12))
+	held.set_captive(true)
+	var free := rig.player(Vector2i(2, 16))
+	var crab := _raider(Vector2i(3, 8))
+	(crab.brain as NightRaid).quarry = held
+	rig.run(60.0)
+	assert_eq(held.meters.health, 100.0)
+	assert_eq(free.meters.health, 94.0, "bites_per_raider is 2")

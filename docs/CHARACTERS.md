@@ -12,6 +12,8 @@ Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targe
 
 **Age:** 61. **Found on:** any island, docked at a cove with his boat *La Esperanza II*.
 
+**In the build today (`first-voices`, 2026-12-08).** Of this entry only a first voice is built. Ramón stands, certain, on the first reef of the journey (island 3) beside the lobster traps, handwritten (v1), with no boat drawn. He has an introduction, lines that rotate, and one favour once a run, shared by the party: 2 driftwood to mend a trap, paid with 1 lobster and 2 rope. The first talk writes a line in the player's libreta. *Las nasas*, *La foto*, *El trato*, the ride, the ending changes and anything remembered between runs are not built.
+
 **Backstory.** Ramón fished out of Cojímar for forty years, first for the state cooperative, then for himself when the cooperative had no fuel. In 1994 he watched half his neighborhood build rafts on the beach and he sold them rope. He never left; his wife Nereida was sick and would not go. She died in 2019. His son went in 2021 on a raft Ramón helped build and has not called since. Ramón now fishes the cays "for lobster", which is what he tells the patrols. He is really looking for his son, or for news, or for a reason to stop looking.
 
 **What he wants.** Someone to help him pull his traps (his back is gone), and someone to listen. If a player is a *Pescador*, he recognizes the hands and softens faster.

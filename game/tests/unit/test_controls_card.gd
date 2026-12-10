@@ -77,6 +77,18 @@ func test_a_solo_run_has_no_quick_chat_and_a_co_op_run_no_mark() -> void:
 	assert_eq(card.shown[&"quick_chat"][0], "Chat rápido")
 
 
+# coop-hands "Giving an item": the give button's row, only where there is someone to give to.
+func test_the_give_row_shows_on_the_title_and_in_co_op_only() -> void:
+	var card := _card()
+	assert_eq(card.shown[&"give_item"], PackedStringArray(["Dar objeto (en grupo)", "G", "Y"]))
+	var ids: Array[StringName] = card.shown.keys()
+	assert_eq(ids.find(&"give_item"), ids.find(&"use_item") + 1, "under 'Usar objeto'")
+	card.for_run(true)
+	assert_false(card.shown.has(&"give_item"), "exactly 1 player, offline: nobody to give to")
+	card.for_run(false)
+	assert_eq(card.shown[&"give_item"], PackedStringArray(["Dar objeto", "G", "Y"]))
+
+
 func test_volver_and_esc_close_it() -> void:
 	var card := _card()
 	await wait_process_frames(1)

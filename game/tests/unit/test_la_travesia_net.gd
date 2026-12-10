@@ -83,7 +83,8 @@ func test_a_second_player_brings_their_share_to_both_peers() -> void:
 	sandbar.place_pickups(host)
 	var solo_wood: int = _units(host, &"driftwood")
 	var solo_rope: int = _units(host, &"rope")
-	assert_eq(_coconuts(host), 10, "one player has the sandbar's 10 coconuts")
+	# Re-pinned 2026-12-10 (tuning-pass-1): the sandbar holds 7 coconuts, it was 10.
+	assert_eq(_coconuts(host), 7, "one player has the sandbar's 7 coconuts")
 	assert_eq((host.get_node("RaftSite") as BuildSite).recipe.inputs[&"driftwood"], 6)
 	var client := await net.join(_setup)
 	assert_not_null(client)
@@ -92,11 +93,11 @@ func test_a_second_player_brings_their_share_to_both_peers() -> void:
 	sandbar._on_party_check()
 	assert_eq(_units(host, &"driftwood"), solo_wood + 2, "2 more driftwood for the second rider")
 	assert_eq(_units(host, &"rope"), solo_rope + 1, "1 more rope")
-	assert_eq(_coconuts(host), 16, "10 × 1.6 coconuts")
+	assert_eq(_coconuts(host), 11, "7 × 1.6 coconuts, rounded half up")
 	var both := func() -> bool:
 		var site := client.get_node_or_null("RaftSite") as BuildSite
-		return site != null and site.recipe.inputs[&"driftwood"] == 8 and _coconuts(client) == 16 and _units(client, &"driftwood") == solo_wood + 2
-	assert_true(await wait_until(both, TIMEOUT_S), "the client's site asks for 8 driftwood, its palms hold 16 and it sees the driftwood")
+		return site != null and site.recipe.inputs[&"driftwood"] == 8 and _coconuts(client) == 11 and _units(client, &"driftwood") == solo_wood + 2
+	assert_true(await wait_until(both, TIMEOUT_S), "the client's site asks for 8 driftwood, its palms hold 11 and it sees the driftwood")
 	for session: CoopSession in [host, client] as Array[CoopSession]:
 		var site := session.get_node("RaftSite") as BuildSite
 		assert_eq(site.recipe.inputs, {&"driftwood": 8, &"inner_tube": 2, &"rope": 4} as Dictionary[StringName, int])

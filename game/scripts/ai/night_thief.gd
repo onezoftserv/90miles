@@ -3,7 +3,9 @@ extends CreatureBrain
 ## The land crab's machine (creatures-ai "Land crab night theft"): WANDER the beach, SEEK the
 ## nearest food on the ground, STEAL one item per `steal_interval_s`, FLEE carrying it, PINCH a
 ## player who stays next to it. A lit fire's light overrides everything: LIGHT_FLEE, and a crab
-## never steps into the light.
+## never steps into the light. tuning-pass-1: it pinches at most ThreatTuning.thief_bites times in
+## its life (one night: it is gone by day), runs off after the last and then leaves players alone,
+## and it never pinches a player a squad holds.
 
 enum State {
 	WANDER,
@@ -26,6 +28,8 @@ var _flee_dir: Vector2 = Vector2.UP
 var _adjacent_s: float = 0.0
 var _wander_left_s: float = 0.0
 var _wander_goal: Vector2 = Vector2.ZERO
+## Host: pinches so far; at ThreatTuning.thief_bites it has had enough of players.
+var bites: int = 0
 
 
 func names() -> Array[StringName]:
@@ -74,7 +78,9 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 
 # A player next to the crab holds it still; every `attack_cooldown_s` there is a pinch.
 func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
-	for body: PlayerBody in world.players():
+	if bites >= world.threat.thief_bites:
+		return false
+	for body: PlayerBody in world.prey():
 		if creature.position.distance_to(body.global_position) > ADJACENT_TILES * CreatureNav.TILE:
 			continue
 		enter(State.PINCH)
@@ -82,6 +88,16 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 		if _adjacent_s >= creature.data.attack_cooldown_s:
 			_adjacent_s -= creature.data.attack_cooldown_s
 			world.pinch(body, creature.data)
+			bites += 1
+			if bites >= world.threat.thief_bites:
+				# Enough: it scuttles off and keeps to the food from now on.
+				_flee_dir = (creature.position - body.global_position).normalized()
+				if _flee_dir == Vector2.ZERO:
+					_flee_dir = Vector2.UP
+				_flee_left_s = FLEE_S
+				_adjacent_s = 0.0
+				forget_path()
+				enter(State.FLEE)
 		return true
 	_adjacent_s = 0.0
 	return false

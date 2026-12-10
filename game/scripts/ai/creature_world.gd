@@ -131,6 +131,17 @@ func players() -> Array[PlayerBody]:
 	return found
 
 
+## tuning-pass-1: the players a land or raid crab may go for, pinch or rob: `players()` without the
+## ones a squad holds (a captive led to the dinghy or sitting in it, one aboard the boat) or took.
+## They cannot walk away, so a crab leaves them alone.
+func prey() -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
+	for body: PlayerBody in players():
+		if not body.captive and not body.taken:
+			found.append(body)
+	return found
+
+
 ## Every player body on the island, dead ones too (PatrolWatch clears a dead player's meter).
 func all_players() -> Array[PlayerBody]:
 	var found: Array[PlayerBody] = []

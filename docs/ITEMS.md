@@ -8,7 +8,7 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 
 | Item | Thirst | Source | Notes |
 | --- | --- | --- | --- |
-| Coco (green coconut) | +15, hunger +5 | Palms | Needs a knife or a rock; 2 uses |
+| Coco (green coconut) | +15, hunger +5 | Palms | Needs a knife (2 s) or a rock (`tuning-pass-1`: 6 s, thirst +10 only, no food); 2 uses |
 | Rain cup | +25 | Rain catcher | 1 use; jug stores 4 |
 | Still cup | +40 | Solar still, 1 per 12 in-game hours | |
 | Well cup | +30 | Lighthouse well only | |

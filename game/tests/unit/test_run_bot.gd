@@ -40,6 +40,8 @@ func test_an_attentive_solo_player_wins_a_run_of_the_designed_length() -> void:
 	assert_between(float(report["game_s"]), 30.0 * 60.0, 70.0 * 60.0, "a won run lasts about 40 to 60 game minutes")
 	assert_gte(RunBotTable.long_stays(report), 4, "at least 4 islands hold the player over 3 minutes")
 	assert_gt(int(report["mends"]) + int(report["builds"]), 1, "the raft is mended or built again on the way")
+	# tuning-pass-1 (2026-12-10): a mend gives 35, so a lone careful run takes about 8 mends (it was 13).
+	assert_between(int(report["mends"]), 4, 11, "about two mends a reef, not three")
 	for stop: Dictionary in report["stops"]:
 		assert_between(float(stop["min_thirst"]), 0.0, 100.0)
 		assert_gt(float(stop["min_health"]), 0.0, "island %d: alive" % stop["index"])
@@ -52,7 +54,12 @@ func test_a_rusher_solo_does_worse_than_the_attentive_player() -> void:
 	for stop: Dictionary in report["stops"]:
 		low = minf(low, float(stop["min_thirst"]))
 	assert_lt(low, RunBotTable.THIRSTY_BELOW, "a player who stocks nothing goes thirsty")
-	assert_eq(int(report["mends"]), 0, "the rusher never mends")
+	# Re-pinned 2026-12-10 (tuning-pass-1): the rusher heeds the raft's warning (under 50) and no more;
+	# it was "never mends", which lost every raft on the first reef (0 wins in 20).
+	for stop: Dictionary in report["stops"]:
+		if int(stop["mends"]) > 0:
+			assert_lt(float(stop["raft_in"]), 50.0, "island %d: the rusher mends only a raft under the warning" % stop["index"])
+		assert_lte(int(stop["mends"]), 2, "island %d: and only up to it (a mend gives 35)" % stop["index"])
 
 
 func test_an_idle_solo_player_dies() -> void:
@@ -77,8 +84,12 @@ func test_four_bodies_build_and_cross_together() -> void:
 	var stop: Dictionary = report["stops"][0]
 	assert_eq(int(stop["built"]), 1, "one raft, built together")
 	assert_gt(float(stop["min_thirst"]), 0.0, "the thirstiest drinks first: nobody ran dry")
-	# The patrol launch rule: the sandbar's boat sees every launch by day, so they leave at night.
-	assert_gte(float(stop["ashore_s"]), 400.0, "they waited for the night to launch")
+	# The patrol launch rule: no launch into a boat's sight. Re-pinned 2026-12-10 (tuning-pass-1): it
+	# was "ashore 400 s or more: they waited for the night". With 20 coconuts to stock instead of 28
+	# the four of seed 1 are ready at 145 s, before the day's first patrol reaches the sandbar, and
+	# leave unseen by day (3 of 20 seeds do; the rest still leave at 421 s, at night).
+	assert_eq(int(stop["seen"]), 0, "no launch was tried in a patrol's sight")
+	assert_gte(float(stop["ashore_s"]), 100.0, "the raft's four stages were worked first")
 
 
 func _no_wall(report: Dictionary) -> Dictionary:

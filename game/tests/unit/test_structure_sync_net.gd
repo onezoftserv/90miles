@@ -21,7 +21,8 @@ const CALM: StringName = &"calm"
 const RAIN_CUP: StringName = &"rain_cup"
 const TIMEOUT_S: float = 5.0
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
-## The sandbar's first palm holds 2 of its 10 coconuts; each coast cay palm holds 2.
+## The sandbar's first palm holds 2 of its 7 coconuts (10 until tuning-pass-1, 2026-12-10: the next
+## palm then held 2 as well, now 1); each coast cay palm holds 2.
 const PALM: int = 0
 const TRAVEL_NAME: StringName = &"Travel"
 const RAFT_SITE_NAME: StringName = &"RaftSite"
@@ -303,10 +304,11 @@ func test_a_client_sees_a_palm_climbed_on_the_host() -> void:
 	if client == null:
 		return
 	assert_eq(_palm(client).coconuts, 2, "2 on the client first")
+	var next_had: int = _palm(client, 1).coconuts
 	_climb(host, _palm(host))
 	var one := func() -> bool: return _palm(client).coconuts == 1 and _coconuts_drawn(_palm(client)) == 1
 	assert_true(await wait_until(one, TIMEOUT_S), "the client's palm has 1 and draws 1")
-	assert_eq(_palm(client, 1).coconuts, 2, "the next palm keeps its 2")
+	assert_eq(_palm(client, 1).coconuts, next_had, "the next palm keeps what it had")
 
 
 func test_a_late_joiner_gets_a_palm_climbed_before_it_came() -> void:

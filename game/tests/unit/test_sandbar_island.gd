@@ -65,7 +65,8 @@ func test_the_island_builds_6_palms_and_one_workbench() -> void:
 	var coconuts: int = 0
 	for palm: Palm in palms.get_children():
 		coconuts += palm.coconuts
-	assert_eq(coconuts, 10)
+	# Re-pinned 2026-12-10 (tuning-pass-1): the sandbar holds 7 coconuts, it was 10.
+	assert_eq(coconuts, 7)
 	var bench := session.get_node_or_null("HutWorkbench") as Workbench
 	assert_not_null(bench)
 	assert_eq(bench.position, IslandLayout.cell_center(island.built.workbench))
@@ -109,11 +110,12 @@ func test_a_solo_player_takes_every_coconut_alone() -> void:
 	for palm: Palm in island.get_node("Palms").get_children():
 		while palm.coconuts > 0:
 			palm.interactable.interacted.emit(body)
-	assert_eq(body.inventory.count_id(&"coco"), 10)
-	assert_almost_eq(body.meters.energy, 50.0, 0.01)
+	# Re-pinned 2026-12-10 (tuning-pass-1): 7 coconuts and 7 climbs of 5 energy; it was 10 and 50.
+	assert_eq(body.inventory.count_id(&"coco"), 7)
+	assert_almost_eq(body.meters.energy, 65.0, 0.01)
 	(island.get_node("Palms").get_child(0) as Palm).interactable.interacted.emit(body)
-	assert_eq(body.inventory.count_id(&"coco"), 10)
-	assert_almost_eq(body.meters.energy, 50.0, 0.01)
+	assert_eq(body.inventory.count_id(&"coco"), 7)
+	assert_almost_eq(body.meters.energy, 65.0, 0.01)
 
 
 func test_an_entry_with_a_count_is_one_pickup_carrying_it() -> void:

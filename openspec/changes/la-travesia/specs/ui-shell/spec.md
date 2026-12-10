@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: HUD layout
-During a run the HUD SHALL keep to a 640×360 budget. The meters sit in one window inside (4,4) to (136,90), 132 wide, Salud first, each row a label, a thin bar at a fixed x and the value; Salud, Sed, Hambre and Energía always show, Ánimo and Calor only while they are not at rest ("Rows that rest hide"), Calor last, drawn as a thermometer (survival-meters "HUD bars"), and status rows follow only while they apply; the window is as tall as the rows on show. A label turns a steady orange at the warning step (50 or less, heat 50 or more) and a steady alert red at the critical one (25 or less, heat 75 or more), where the bar's outline and value also pulse; the label never pulses. Under the meters window, 2 px below its bottom edge and as wide as it, sits the raft chip while there is a raft ("Raft chip"). The clock row (the day phase window) sits top-centre at (152,4) to (380,18), the journey row under it at (152,20) to (380,30) ("Journey row"), the objective row under that inside (152,32) to (380,42), and the weather window keeps (384,6) to (464,16). In co-op, teammates are listed top-right inside x 502 to 636, each with their name, a health bar over a thirst bar and a state word, and a teammate's name and health strip show over their head while health is not full. The bottom band is the inventory's and the centre holds no panel. An open sign note sits top-centre under the clock row, clear of the meters, the teammate list and the centre; the journey row and the objective row yield to it, and to any paper card shown in its place (the libreta's). The secret cay's needle sits at (384,20) to (408,44), and the note label at (140,46) to (500,66).
+During a run the HUD SHALL keep to a 640×360 budget. The meters sit in one window inside (4,4) to (136,90), 132 wide, Salud first, each row a label, a thin bar at a fixed x and the value; Salud, Sed, Hambre and Energía always show, Ánimo and Calor only while they are not at rest ("Rows that rest hide"), Calor last, drawn as a thermometer (survival-meters "HUD bars"), and status rows follow only while they apply; the window is as tall as the rows on show. A label turns a steady orange at the warning step (50 or less, heat 50 or more) and a steady alert red at the critical one (25 or less, heat 75 or more), where the bar's outline and value also pulse; the label never pulses. Under the meters window, 2 px below its bottom edge and as wide as it, sits the raft chip while there is a raft ("Raft chip"). The clock row (the day phase window) sits top-centre at (152,4) to (380,18), the journey row under it at (152,20) to (380,30) ("Journey row"), the objective row under that inside (152,32) to (380,42), and the weather window keeps (384,6) to (464,16). In co-op, teammates are listed top-right inside x 502 to 636, each with their name, a health bar over a thirst bar and a state word, and a teammate's name and health strip show over their head while health is not full. The bottom band is the inventory's and the centre holds no panel. An open sign note sits top-centre under the clock row, clear of the meters, the teammate list and the centre; the journey row and the objective row yield to it, and to any paper card whose rect reaches into their band. The libreta's paper card sits under the objective row at (200,44), 240 wide, clear of the meters and the teammate list, so both rows stay in view while it is read (under the note label while that shows); while the viewer rides a crossing, whose strip owns that band, it keeps the sign note's place and the rows yield to it. The interact prompt keeps clear of the card. The secret cay's needle sits at (384,20) to (408,44), and the note label at (140,46) to (500,66).
 
 (Base: the `hud-clarity` change's text of this requirement. Moved by this change: the objective row, one row down, from (152,20)-(380,30); the meters window's height, which now follows its rows. Kept: every other rect.)
 
@@ -48,15 +48,20 @@ The objective row SHALL name the local player's current goal in the session's la
 - **WHEN** the HUD is drawn
 - **THEN** the row reads "Arma la balsa: 0/6 madera" in a thin dark window inside (152,32) to (380,42), centred under the clock row
 
-#### Scenario: The opening card covers the row
+#### Scenario: The opening card leaves the rows in view
 - **GIVEN** a solo run, offline, with exactly 1 player, whose opening card shows
 - **WHEN** the HUD is drawn
-- **THEN** the objective row and the journey row are hidden, and both show the moment the card leaves
+- **THEN** the card's top-left corner is at (200,44), under the objective row, and the objective row and the journey row both show
+
+#### Scenario: A card at sea covers the row
+- **GIVEN** a solo player, offline, with exactly 1 player, riding a crossing while a libreta card shows
+- **WHEN** the HUD is drawn
+- **THEN** the card is at (200,22), the objective row and the journey row are hidden, and both show the moment the card leaves
 
 ## ADDED Requirements
 
 ### Requirement: Journey row
-The HUD SHALL show the run's progress in one thin dark row at (152,20) to (380,30): on the left the words "Milla %d de %d" ("Mile %d of %d"), the miles from Cuba of the island the party stands on and the journey's total (`Journey.mile_at`, `Journey.total_miles`); on the right a track of the whole journey, to scale, with one pip per stop at its mile (cream once reached, sun yellow and taller for the island the party stands on, dark ahead) and a green land mark at the far end. The island is the island keeper's current index, the same on every peer. During a crossing the miles advance with that crossing's progress (`Journey.mile_between`), the island left counts as reached and a sun-yellow marker stands on the track at the miles sailed. The row is hidden while a sign note is open, while a paper card shows in its place and while a screen is over the run. A journey of other stops and miles is a data edit (`journey.tres`). Drawing only: it reads what the peer already holds and sends nothing. With exactly 1 player, offline, it reads the local run.
+The HUD SHALL show the run's progress in one thin dark row at (152,20) to (380,30): on the left the words "Milla %d de %d" ("Mile %d of %d"), the miles from Cuba of the island the party stands on and the journey's total (`Journey.mile_at`, `Journey.total_miles`); on the right a track of the whole journey, to scale, with one pip per stop at its mile (cream once reached, sun yellow and taller for the island the party stands on, dark ahead) and a green land mark at the far end. The island is the island keeper's current index, the same on every peer. During a crossing the miles advance with that crossing's progress (`Journey.mile_between`), the island left counts as reached and a sun-yellow marker stands on the track at the miles sailed. A crossing to or from an off-graph island (the secret cay) is no leg of the journey: the row keeps the mile of the island left from its start to its end and the marker rests on that island's pip. The row is hidden while a sign note is open, while a paper card shows in its place and while a screen is over the run. A journey of other stops and miles is a data edit (`journey.tres`). Drawing only: it reads what the peer already holds and sends nothing. With exactly 1 player, offline, it reads the local run.
 
 #### Scenario: The sandbar
 - **GIVEN** a solo run, offline, with exactly 1 player on island 1
@@ -88,6 +93,21 @@ The HUD SHALL show the run's progress in one thin dark row at (152,20) to (380,3
 - **WHEN** both HUDs are drawn
 - **THEN** both rows read "Milla 35 de 90" with the same pips
 
+#### Scenario: Every peer reads the same crossing
+- **GIVEN** a host and a client riding the crossing that leaves island 1, 18 s into a 40 s crossing
+- **WHEN** both HUDs are drawn
+- **THEN** both rows are at sea, read the same mile to within 1, and show island 1 as reached
+
+#### Scenario: A crossing to the secret cay
+- **GIVEN** a solo player, offline, with exactly 1 player, halfway through a crossing from island 3 to the secret cay
+- **WHEN** the HUD is drawn
+- **THEN** the row reads "Milla 20 de 90" and the marker rests on pip 3
+
+#### Scenario: A crossing from the secret cay
+- **GIVEN** a solo player, offline, with exactly 1 player, who reached the secret cay from island 2 and is halfway through the crossing that leaves it
+- **WHEN** the HUD is drawn
+- **THEN** the row reads "Milla 6 de 90", and on arrival on island 3 it reads "Milla 20 de 90"
+
 ### Requirement: Act name on arrival
 When the party arrives on an island whose act (`Journey.act`) differs from the act of the island it left, the journey row SHALL show the act's name (`Journey.act_name`: "El arrecife"; "The reef") in the sun yellow in place of the miles for 4 seconds of the time the row is on show, then the miles again; a paper card covering the row holds the name back until it leaves. The run's first island announces nothing. The name never blinks or fades. With exactly 1 player, offline, it shows the same.
 
@@ -101,8 +121,8 @@ When the party arrives on an island whose act (`Journey.act`) differs from the a
 - **WHEN** the HUD is drawn
 - **THEN** the row reads the miles at once and names no act
 
-#### Scenario: The arrival card first
-- **GIVEN** a solo player, offline, with exactly 1 player, who arrives on island 3 while the libreta's card shows for 6 seconds
+#### Scenario: A covering card first
+- **GIVEN** a solo player, offline, with exactly 1 player, who arrives on island 3 while a paper card covers the journey row for 6 seconds
 - **WHEN** the card leaves
 - **THEN** the row shows "El arrecife" for 4 seconds from then
 

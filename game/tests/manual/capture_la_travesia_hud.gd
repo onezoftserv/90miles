@@ -3,7 +3,12 @@ extends Node
 ## headless and never in CI); under Xvfb with the software GL driver it runs anywhere:
 ##   xvfb-run -a godot --path game --rendering-driver opengl3 --resolution 640x360 res://tests/manual/capture_la_travesia_hud.tscn -- --out=<dir> [--scale=3]
 ## It starts a solo sandbar run at 09:00 with the weather held calm and saves what the window shows:
-##   paper.png         the run's first frames: the libreta's card over the rows, which yield to it
+##   paper.png         the run's first frames: the libreta's promise card under the objective row,
+##                     the journey and objective rows in view (libreta-page design D6)
+##   libreta_page.png  the run menu's "Libreta" page (libreta-page), staged by hand and named so:
+##                     the history moved to island 3 and the libreta given islands 2 and 3's lines
+##   libreta_page_sea.png  the same page with the party 40 % of the way to island 4 (staged)
+##   menu.png          the run menu with its "Libreta" button
 ##   ashore.png        island 1 a few seconds in: four meter rows, the trend marks, the journey row
 ##   ashore_raft.png   the raft built: the raft chip under the meters
 ##   ashore_staged.png staged by hand, and named so: the history moved to island 3, the raft worn to
@@ -60,6 +65,7 @@ func _ready() -> void:
 	await _frames(SETTLE_FRAMES)
 	await _save_pair("paper")
 	_clear_paper()
+	await _capture_page()
 	_body.meters.thirst = 64.0
 	_body.meters.hunger = 71.0
 	await _frames(TREND_FRAMES)
@@ -106,6 +112,36 @@ func _clear_paper() -> void:
 	for child: Node in _shell.hud.get_children():
 		if child.has_method(&"clear") and child.has_method(&"card_rect"):
 			child.call(&"clear")
+
+
+# The run menu and its Libreta page. Staged by hand: island 3 in the history, with the lines this
+# libreta writes for islands 2 and 3; then a crossing's progress given to the page directly.
+func _capture_page() -> void:
+	var travel := IslandTravel.of(_shell.session)
+	var keeper := LibretaKeeper.of(_shell.session)
+	var had: Array[IslandHistory.Entry] = travel.history.entries.duplicate()
+	var had_lines: Array[Dictionary] = keeper.book().entries.duplicate()
+	travel.history.arrive(Journey.island_id(2), 2, false)
+	travel.history.arrive(Journey.island_id(3), 3, false)
+	keeper.book().write_arrival(2, 2, {})
+	keeper.book().write_arrival(3, 3, {})
+	var menu: PauseMenu = _shell.hud.pause_menu
+	menu.open()
+	await _frames(SETTLE_FRAMES)
+	await _save("menu.png")
+	menu.open_libreta()
+	await _frames(SETTLE_FRAMES)
+	await _save("libreta_page.png")
+	var page := menu.view as LibretaPage
+	page.session = null
+	page.show_state(keeper.book(), 3, 0.4)
+	await _frames(SETTLE_FRAMES)
+	await _save("libreta_page_sea.png")
+	menu.resume()
+	travel.history.entries = had
+	keeper.book().entries = had_lines
+	_shell.hud.journey_row.forget()
+	await _frames(SETTLE_FRAMES)
 
 
 # Fills the raft site and works it, as a player with the materials would.

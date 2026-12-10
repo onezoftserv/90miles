@@ -214,7 +214,7 @@ func test_the_card_shows_a_page_for_its_reading_time_then_the_next() -> void:
 	assert_eq(card.header_shown(), "Día 2 · Milla 20")
 	assert_eq(card.text_shown(), body)
 	assert_almost_eq(card.time_left(), 3.0, 0.001, "1 s plus 1 s per 15 characters")
-	assert_eq(card.card_rect().position, SignNote.POSITION, "where the sign note opens")
+	assert_eq(card.card_rect().position, LibretaCard.UNDER_ROWS, "under the objective row")
 	assert_eq(card.card_rect().size.x, SignNote.WIDTH)
 	card._process(2.9)
 	assert_eq(card.text_shown(), body, "still there")
@@ -223,6 +223,73 @@ func test_the_card_shows_a_page_for_its_reading_time_then_the_next() -> void:
 	card.dismiss()
 	assert_false(card.visible, "nothing waits: the card is gone")
 	assert_eq(card.mouse_filter, Control.MOUSE_FILTER_IGNORE, "it never takes the pointer")
+
+
+# libreta-page design D6: ashore the card leaves the journey and objective rows in view. Its
+# tallest page (8 lines, the promises' cap) stays right of the meters window, left of the
+# teammates (x 502) and above the player at the view's centre.
+func test_the_card_sits_under_the_rows_clear_of_the_other_windows() -> void:
+	var card := CARD_SCENE.instantiate() as LibretaCard
+	add_child_autofree(card)
+	card.set_process(false)
+	card.show_page("Día 1 · Milla 0", "\n".join(PackedStringArray(["x", "x", "x", "x", "x", "x", "x", "x"])))
+	assert_eq(card.line_count(), LibretaCard.MAX_LINES)
+	var rect: Rect2 = card.card_rect()
+	assert_eq(rect, Rect2(200.0, 44.0, 240.0, 100.0), "the tallest card")
+	assert_false(rect.intersects(RunHud.ROWS_BAND), "the miles and the goal stay in view")
+	assert_false(rect.intersects(Rect2(4.0, 4.0, 132.0, 356.0)), "right of the meters window and the raft chip")
+	assert_false(rect.intersects(Rect2(502.0, 0.0, 138.0, 360.0)), "left of the teammates")
+	assert_lt(rect.end.y, 180.0 - 32.0, "above the player's figure at the centre")
+	assert_true(card.card.is_in_group(RunHud.AVOID_GROUP), "the interact prompt keeps clear of it")
+	assert_eq(LibretaCard.AVOID_GROUP, RunHud.AVOID_GROUP)
+
+
+## The HUD as the card asks it: whether the viewer rides a crossing, and its note label.
+class FakeHud extends Control:
+	var sea: Node = null
+	var note_label: Control = Control.new()
+
+	func _init() -> void:
+		note_label.visible = false
+		note_label.position = Vector2(140.0, 46.0)
+		note_label.size = Vector2(360.0, 20.0)
+		add_child(note_label)
+
+	func viewer_crossing_hud() -> Node:
+		return sea
+
+
+func test_at_sea_the_card_keeps_the_sign_notes_place() -> void:
+	var hud := FakeHud.new()
+	add_child_autofree(hud)
+	var card := CARD_SCENE.instantiate() as LibretaCard
+	hud.add_child(card)
+	card.set_process(false)
+	card.show_page("Día 2 · Milla 20", "Son noventa millas.")
+	assert_eq(card.card_rect().position, LibretaCard.UNDER_ROWS, "ashore")
+	hud.sea = Node.new()
+	hud.add_child(hud.sea)
+	card._process(0.1)
+	assert_eq(card.card_rect().position, SignNote.POSITION, "the crossing's strip owns the band under the rows")
+	assert_true(card.card_rect().intersects(RunHud.ROWS_BAND), "so the rows yield, as to a sign note")
+	assert_false(card.card_rect().intersects(Rect2(220.0, 68.0, 200.0, 12.0)), "clear of the crossing's strip")
+	hud.sea.free()
+	hud.sea = null
+	card._process(0.1)
+	assert_eq(card.card_rect().position, LibretaCard.UNDER_ROWS, "ashore again")
+	assert_eq(card.text_shown(), "Son noventa millas.", "the page is the same")
+
+
+func test_the_card_sits_under_the_note_label_while_it_shows() -> void:
+	var hud := FakeHud.new()
+	add_child_autofree(hud)
+	var card := CARD_SCENE.instantiate() as LibretaCard
+	hud.add_child(card)
+	card.set_process(false)
+	hud.note_label.visible = true
+	card.show_page("Día 2 · Milla 20", "Son noventa millas.")
+	assert_eq(card.card_rect().position, Vector2(200.0, 68.0), "2 px under the label's (140,46)-(500,66)")
+	assert_false(card.card_rect().intersects(hud.note_label.get_global_rect()))
 
 
 func test_an_interact_press_dismisses_the_card_and_still_reaches_the_game() -> void:

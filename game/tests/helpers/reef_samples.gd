@@ -92,3 +92,16 @@ static func tour_seconds(built: IslandLayout) -> float:
 		total += seconds(astar, at, next)
 		at = next
 	return total + seconds(astar, at, built.raft_site)
+
+
+## tuning-pass-1 "Harvest holds": the seconds of holding interact the collect-everything tour of a
+## lone arrival adds to its walking, on an island nothing has thinned: every pick-up's harvest hold
+## (CraftingTuning.harvest_hold) and one climb (`climb_hold_s`) per coconut on the palms.
+static func tour_hold_seconds(built: IslandLayout, climb_hold_s: float = 2.0, tuning: CraftingTuning = null) -> float:
+	var holds: CraftingTuning = tuning if tuning != null else (load("res://resources/crafting_tuning.tres") as CraftingTuning)
+	var total: float = 0.0
+	for pickup: Dictionary in built.pickups:
+		total += holds.harvest_hold(pickup.get("group", &""), pickup["item_id"])
+	for coconuts: int in built.palm_coconuts:
+		total += climb_hold_s * coconuts
+	return total

@@ -20,6 +20,12 @@ var travel: FakeTravel
 ## The island keeper as the HUD reads it: a node named Travel with the run's history.
 class FakeTravel extends Node:
 	var history: IslandHistory = IslandHistory.new()
+	## The island the party stands on (any object) and the island it leads to, as IslandTravel says.
+	var island: Node = null
+	var next: StringName = &""
+
+	func next_id() -> StringName:
+		return next
 
 
 ## A crossing HUD as the run HUD asks it: shown to the viewer, at `share` of the way.
@@ -196,6 +202,65 @@ func test_a_new_act_names_itself_for_four_seconds() -> void:
 	_arrive(5)
 	_arrive(6)
 	assert_eq(row.words(), "La corriente")
+
+
+# la-travesia tasks 1.7: the secret cay is no stop of the journey, so a crossing to it or from it
+# sails no miles. Exactly 1 player, offline.
+const CAY: StringName = &"cayo_sin_norte"
+
+
+func _stand_on(next: StringName) -> void:
+	travel.island = Node.new()
+	travel.add_child(travel.island)
+	travel.next = next
+
+
+func test_a_crossing_to_the_secret_cay_sails_no_miles() -> void:
+	_arrive(2)
+	_arrive(3)
+	var row := hud.journey_row
+	row.step(JourneyRow.ACT_SHOW_S + 0.1)
+	_stand_on(CAY)
+	assert_true((GameState.content.get_entry(&"islands", CAY) as IslandLayoutData).off_graph, "the cay is off the graph")
+	assert_true(hud.crossing_off_journey(), "the island this one leads to is off the graph")
+	var sea := _sea(0.0)
+	for share: float in [0.0, 0.5, 1.0]:
+		sea.share = share
+		hud.refresh()
+		assert_true(row.at_sea())
+		assert_eq(row.words(), "Milla 20 de 90", "the mile of the island left at %.1f" % share)
+		assert_eq(row.progress, 0.0, "the marker rests on the island's pip")
+	assert_eq(row.stops(), [S.REACHED, S.REACHED, S.REACHED, S.AHEAD, S.AHEAD, S.AHEAD] as Array[JourneyRow.Stop])
+
+
+func test_a_crossing_from_the_secret_cay_sails_no_miles() -> void:
+	_arrive(2)
+	travel.history.arrive(CAY, travel.history.next_index(true), true)
+	_stand_on(Journey.next_island(2))
+	hud.refresh()
+	var row := hud.journey_row
+	assert_eq(hud.journey_index(), 2, "the cay keeps the index of the island it was reached from")
+	assert_eq(row.words(), "Milla 6 de 90", "ashore on the cay")
+	assert_true(hud.crossing_off_journey(), "the party stands off the graph")
+	var sea := _sea(0.6)
+	hud.refresh()
+	assert_eq(row.words(), "Milla 6 de 90", "still the mile of the island left")
+	assert_eq(row.progress, 0.0)
+	sea.shown = false
+	_arrive(3)
+	assert_eq(row.words(), "El arrecife", "back on the journey at the next stop")
+	row.step(JourneyRow.ACT_SHOW_S + 0.1)
+	assert_eq(row.words(), "Milla 20 de 90")
+
+
+func test_a_crossing_to_the_next_stop_still_sails() -> void:
+	_arrive(2)
+	_stand_on(Journey.next_island(2))
+	assert_false(hud.crossing_off_journey())
+	_sea(0.5)
+	hud.refresh()
+	assert_eq(hud.journey_row.words(), "Milla 13 de 90", "half of the 14 miles from 6 to 20")
+	assert_almost_eq(hud.journey_progress(), 0.5, 0.001)
 
 
 func test_the_act_name_in_english() -> void:

@@ -157,8 +157,11 @@ func test_a_mend_reaches_the_raised_maximum() -> void:
 	assert_true(_work(CLAVAZON, 20.0))
 	body.inventory.add(&"driftwood", 2)
 	body.inventory.add(&"rope", 2)
+	# Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, it was +20 (110, then 120), so one mend
+	# reaches the raised maximum; lowered to 80 first so the second still has something to mend.
+	raft.integrity = 80.0
 	assert_true(_work(&"raft_mend", 10.0))
-	assert_eq(raft.integrity, 110.0, "90 + 20, past the old 100")
+	assert_eq(raft.integrity, 115.0, "80 + 35, past the old 100")
 	assert_true(_work(&"raft_mend", 10.0))
 	assert_eq(raft.integrity, 120.0, "and no higher than 120")
 

@@ -1022,11 +1022,15 @@ func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 
 ## Host: lays `count` of `item_id` on the ground at `at` (session coordinates). The spawner shows
 ## it to every client and removes it there when it is taken. Returns null on a client.
-func spawn_pickup(item_id: StringName, count: int, at: Vector2) -> WorldItem:
+## tuning-pass-1: `hold_s` above 0 is the pick-up's harvest hold (CraftingTuning.harvest_hold).
+func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0) -> WorldItem:
 	if not multiplayer.is_server():
 		return null
 	_pickup_serial += 1
-	return pickup_spawner.spawn({"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": at}) as WorldItem
+	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": at}
+	if hold_s > 0.0:
+		data["hold_s"] = hold_s
+	return pickup_spawner.spawn(data) as WorldItem
 
 
 ## Host: puts a creature of `data` at `at` (session coordinates). The spawner shows it to every
@@ -1443,6 +1447,9 @@ func _spawn_pickup(data: Variant) -> Node:
 	item.item_id = item_id
 	item.count = count
 	item.position = spot
+	var hold: Variant = info.get("hold_s", 0.0)
+	if hold is float and is_finite(hold):
+		item.harvest_hold_s = clampf(hold, 0.0, WorldItem.MAX_HARVEST_HOLD_S)
 	return item
 
 

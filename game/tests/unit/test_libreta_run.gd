@@ -75,6 +75,36 @@ func test_the_run_opens_on_the_promise_and_nothing_pauses() -> void:
 	assert_false(keeper.card.is_showing())
 
 
+# libreta-page design D6: the opening promise no longer covers the miles and the goal.
+func test_the_promise_card_leaves_the_rows_in_view() -> void:
+	var shell := _shell(3)
+	var keeper := LibretaKeeper.of(shell.session)
+	await wait_process_frames(2)
+	assert_true(keeper.card.is_showing())
+	var rect: Rect2 = keeper.card.card_rect()
+	assert_eq(rect.position, LibretaCard.UNDER_ROWS)
+	assert_false(shell.hud.paper_over_rows(), "the card covers no row")
+	assert_true(shell.hud.journey_row.is_visible_in_tree(), "the miles show at the run's first second")
+	assert_true(shell.hud.objective_row.is_visible_in_tree(), "and the goal")
+	assert_false(shell.hud.objective_row.label.text.is_empty())
+	assert_false(rect.intersects(shell.hud.journey_row.get_global_rect()))
+	assert_false(rect.intersects(shell.hud.objective_row.get_global_rect()))
+	assert_false(rect.intersects(shell.hud.meters.panel_rect()), "clear of the meters window")
+	assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(rect))
+	assert_true(shell.hud.panel_rects().has(rect), "the interact prompt keeps clear of the card")
+	keeper.card.dismiss()
+	assert_false(shell.hud.panel_rects().has(rect))
+	# A real sign still takes the rows' place, as before.
+	var note := keeper.left_note()
+	assert_not_null(note)
+	shell.session.body(1).global_position = note.global_position + Vector2(0.0, 8.0)
+	shell.hud.sign_note.open(note)
+	shell.hud.refresh()
+	assert_eq(shell.hud.sign_note.card_rect().position, SignNote.POSITION, "the sign note has not moved")
+	assert_false(shell.hud.journey_row.is_visible_in_tree(), "the rows yield to a sign note")
+	assert_false(shell.hud.objective_row.is_visible_in_tree())
+
+
 func test_two_runs_with_the_same_seed_open_on_the_same_promise() -> void:
 	var first := _shell(11)
 	var text: String = LibretaKeeper.of(first.session).card.text_shown()

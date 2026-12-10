@@ -162,8 +162,9 @@ func test_a_lone_player_with_a_refused_raft_mends_and_launches() -> void:
 		assert_true(_fetch(&"rope"), "rope can be reached on foot")
 		assert_true(_mend(raft), "the mend is worked at the work point")
 		mends += 1
-	assert_eq(mends, 2, "two mends: 5, 25, 45")
-	assert_eq(raft.integrity, 45.0)
+	# Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, it was +20 (two mends: 5, 25, 45).
+	assert_eq(mends, 1, "one mend: 5, 40")
+	assert_eq(raft.integrity, 40.0)
 	assert_true(_launch(raft), "the mended raft launches")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
 

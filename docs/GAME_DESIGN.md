@@ -63,7 +63,7 @@ What that means for one player starting full at dawn: thirst lasts 1.15 days (�
 
 **Last stand (solo).** A player with no other living player in the run (solo, or the last one alive) is not downed at 0 health: they get a last stand of 12 s on land plus the same bonuses (island-pressure, 2026-11-23), lying where they fell, and can drink a reviving cup they carry, a coconut included, to stand at 30 health. At sea, where nothing can be used, the bonuses alone count: on run 1 that is death at once. The Medalla de la Caridad's one free revive per run stands its holder at 30 health instead of going down, a last stand or death, solo or not.
 
-**Alone.** Every meter works for one player (provisional numbers). A lit fire within 5 tiles keeps a lone player company at night, so the night drain stops; a fire also shows to patrols. One player playing half in the sun gets through 3 days on the sandbar on 9 of its 10 coconuts, and a week with a fire every night and a squall every day still ends at morale 65.
+**Alone.** Every meter works for one player (provisional numbers). A lit fire within 5 tiles keeps a lone player company at night, so the night drain stops; a fire also shows to patrols. One player playing half in the sun gets through 2 days on the sandbar on 4 of its 7 coconuts (`tuning-pass-1`, 2026-12-10; it was 3 days on 9 of 10: a run leaves on the first night, and a careful lone player should end that day thirsty), and a week with a fire every night and a squall every day still ends at morale 65.
 
 **Drinking seawater** restores 10 thirst, then drains 30 over the next two minutes. Desperate players will do it anyway. That is the point.
 
@@ -149,7 +149,7 @@ It counts as changing nothing only when every meter it raises is within 1 point 
 
 **Building the raft** (`island-pressure`, 2026-11-23). The raft's site is built in four stages of 30 s each, by holding E: "Amarrar las cámaras" (2 inner tubes, 1 rope), "Armar el piso" (4 driftwood, 1 rope), "Amarrar la baranda" (2 driftwood, 1 rope) and "Apretar los nudos" (no inputs). Any input can be deposited at any time, but work stops at a stage whose inputs are missing; letting go keeps the work. Each worker pays 1 energy and 0.25 thirst per second worked, so the build costs 120 energy alone (60 for a Mecánico at 2×), more than a full bar: a solo builder eats coconuts mid-build. With no energy the work goes on at a quarter speed and costs only thirst (owner, 2026-11-24), so a builder who runs out of food is slowed, never stranded. Two players holding finish a stage in half the time, or one builds while the other gathers.
 
-**Mending the raft** (`island-stop`). Any built raft still on the island can be mended at its work point, on its land side. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico), gives +20 integrity, never goes above the raft's maximum, and can be repeated.
+**Mending the raft** (`island-stop`). Any built raft still on the island can be mended at its work point, on its land side. A mend costs 1 driftwood and 1 rope and 10 s of work (5 s for a Mecánico), gives +35 integrity (`tuning-pass-1`, 2026-12-10; it was +20, and a lone winning run took 13 mends), never goes above the raft's maximum, and can be repeated.
 - There is one job on a raft at a time. Anyone deposits into it and anyone works it.
 - A launch ends an unfinished job and gives the deposits back.
 - A raft at 30 integrity or more can always sail on at once. Its prompt shows its integrity and warns below 50; below 30 the launch is refused ("La balsa no aguanta otro viaje.") until it is mended (`la-travesia`).
@@ -213,7 +213,7 @@ Full lore and behavior specs in `BESTIARY.md`. Summary:
 | Moray eel | Hidden in reef holes; ambush | Brogue eel |
 | Barracuda school | Swarm shiny objects | Brogue jackal pack |
 | Portuguese man o' war | Passive drifting trap; paralysis sting | SPD / Brogue traps |
-| Land crabs | Night thieves; steal from stashes | SPD sewer crab |
+| Land crabs | Night thieves; steal from stashes; pinch whoever stays beside them, 3 times a crab at most (`tuning-pass-1`), and never a captive | SPD sewer crab |
 | La cangrejera | From island 2, an announced night raid out of one nest per island: bites and steals carried food; water, the raft, a fire or an empty bag keep it off, and the nest grows each night until kicked in | DST hound wave and spider den |
 | Seagulls | Steal food and flee; the same species rides the final crossing as the *galleguito* | Brogue monkey |
 | Mosquito cloud | Energy drain at dusk | Brogue / DCSS gas |
@@ -257,7 +257,7 @@ Any player can do anything; backgrounds do it better. Solo uses the same base nu
   - **Vigía.** A rider who stands at the bow of their deck for 2 s, untied and not paddling, is the lookout: the whole party sees each fin, rock and debris 2 s sooner and the squall's lines come 2 s sooner. Solo: the one rider can watch, but not watch and paddle.
   - **Achicador.** A rider who has just plugged a leak plugs the next within 10 s in 1 s instead of 2. Solo: the same.
   - **Who needs it more.** A drink or a meal you are about to take while your own meter is over 60 and a teammate within 5 tiles is under 25 reads "A Papo le hace más falta." Nothing is refused.
-- Difficulty scales per head (`la-travesia`): island consumables (coconuts and food pick-ups) ×(1 + 0.6 per extra player), the reef's seep gives 2, 3, 4, 5 cups, and the raft asks 2 more driftwood and 1 more rope per extra player (each island with a raft site holds that many more). Reefs thin 20% per ramp stage past the first (`run-bot`, 2026-12-08; it was 10%): a lone player's grove holds 5, 4, 3 and 2 coconuts on islands 3 to 6. The secret cay is never scaled: its handmade contents are the same for 1–4 players and it has no patrols (`ISLANDS.md` "Secret: El cayo sin norte").
+- Difficulty scales per head (`la-travesia`): island consumables (coconuts and food pick-ups) ×(1 + 0.6 per extra player), the reef's seep gives 2, 3, 4, 5 cups, and the raft asks 2 more driftwood and 1 more rope per extra player (each island with a raft site holds that many more). Reefs thin 20% per ramp stage past the first (`run-bot`, 2026-12-08; it was 10%): a lone player's grove holds 5, 4, 3 and 2 coconuts on islands 3 to 6. The sandbar holds 7 coconuts for one player (`tuning-pass-1`; 11, 15 and 20 for 2, 3 and 4). The secret cay is never scaled: its handmade contents are the same for 1–4 players and it has no patrols (`ISLANDS.md` "Secret: El cayo sin norte").
 - Voice chat is not built in; players use their own. Quick-chat wheel with Cuban phrases (*¡Dale!*, *¡Agua!*, *¡Pa'llá no!*, *¡Tiburón!*).
 
 ## 11. NPCs
@@ -272,7 +272,7 @@ Rescued balseros join your party as AI companions (like Brogue's freed captives)
 
 Bottle notes, journals, wet letters, radio fragments and wall graffiti. They carry lore, hints and the political voice of the game. Important texts (found every run, AI-generated and reacting to your run) include **La libreta de Ramón**, **El diario del Período Especial**, **Las cartas de la Yuma** and **La lista**.
 
-**La libreta** (la-travesia, v1, handwritten). The player's own text is the balsero's notebook. A run opens on a paper card with a promise: who you left on the shore and what you told them, ending on "Son noventa millas." Each island reached writes one dry first-person line under its day and mile ("Día 2 · Milla 20"); a teammate's death, a badly worn raft and a night arrival are answered, the death always with respect. Landing reads the libreta back, adds a line written on land and answers the promise; a death shows it unfinished in the summary. The last line of the last run waits on the sandbar for the next balsero, *pa'l que venga detrás*. It is local to each player, never pauses play, names nobody and needs no teammate. Lines live in `game/resources/dialogue/libreta_lines.tres`.
+**La libreta** (la-travesia, v1, handwritten). The player's own text is the balsero's notebook. A run opens on a paper card with a promise: who you left on the shore and what you told them, ending on "Son noventa millas." Each island reached writes one dry first-person line under its day and mile ("Día 2 · Milla 20"); a teammate's death, a badly worn raft and a night arrival are answered, the death always with respect. Landing reads the libreta back, adds a line written on land and answers the promise; a death shows it unfinished in the summary. The last line of the last run waits on the sandbar for the next balsero, *pa'l que venga detrás*. It is local to each player, never pauses play, names nobody and needs no teammate. Lines live in `game/resources/dialogue/libreta_lines.tres`. The run menu's "Libreta" (`libreta-page`) opens it at any time: the promise and every line so far on the left page, and on the right the route, the only map the game has: a mark and its miles for each stop, the acts' names, land at the top and the party in red.
 
 ## 13. Endings
 

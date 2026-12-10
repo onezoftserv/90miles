@@ -62,7 +62,8 @@ static func stop_line(stop: Dictionary) -> String:
 
 ## The figures of a batch: {runs, wins, win_rate, length (median s of wins), length_all, stay (median
 ## s ashore per island), long_stays (median islands), thirsty (median islands), min_thirst (median of
-## each run's lowest), islands (median reached), causes: {cause: runs}}.
+## each run's lowest), islands (median reached), causes: {cause: runs}, mends (median mends of a won
+## run), thirsty_wins (median thirsty islands of a won run)}.
 static func figures(runs: Array[Dictionary]) -> Dictionary:
 	var wins: int = 0
 	var lengths: Array[float] = []
@@ -72,12 +73,16 @@ static func figures(runs: Array[Dictionary]) -> Dictionary:
 	var thirsty: Array[float] = []
 	var lows: Array[float] = []
 	var islands: Array[float] = []
+	var mends: Array[float] = []
+	var thirsty_wins: Array[float] = []
 	var causes: Dictionary = {}
 	for report: Dictionary in runs:
 		all_lengths.append(float(report["game_s"]))
 		if report["won"]:
 			wins += 1
 			lengths.append(float(report["game_s"]))
+			mends.append(float(report["mends"]))
+			thirsty_wins.append(float(thirsty_islands(report)))
 		causes[report["cause"]] = int(causes.get(report["cause"], 0)) + 1
 		var low: float = 100.0
 		for stop: Dictionary in report["stops"]:
@@ -94,6 +99,7 @@ static func figures(runs: Array[Dictionary]) -> Dictionary:
 		"stay": median(stays), "stay_min": stays.min() if not stays.is_empty() else 0.0,
 		"stay_max": stays.max() if not stays.is_empty() else 0.0, "long_stays": median(long),
 		"thirsty": median(thirsty), "min_thirst": median(lows), "islands": median(islands), "causes": causes,
+		"mends": median(mends), "thirsty_wins": median(thirsty_wins),
 	}
 
 
@@ -102,7 +108,7 @@ static func row_line(policy_name: String, party: int, runs: Array[Dictionary]) -
 	var causes: PackedStringArray = []
 	for cause: Variant in f["causes"]:
 		causes.append("%s×%d" % [cause, int(f["causes"][cause])])
-	return "RUNBOT row policy=%s players=%d runs=%d wins=%d (%.0f%%) win_length_min=%.1f (%.1f–%.1f) all_length_min=%.1f islands=%.0f stay_s=%.0f (%.0f–%.0f) long_stays=%.1f thirsty_islands=%.1f lowest_thirst=%.0f causes=[%s]" % [
+	return "RUNBOT row policy=%s players=%d runs=%d wins=%d (%.0f%%) win_length_min=%.1f (%.1f–%.1f) all_length_min=%.1f islands=%.0f stay_s=%.0f (%.0f–%.0f) long_stays=%.1f thirsty_islands=%.1f (wins %.1f) lowest_thirst=%.0f mends_per_win=%.1f causes=[%s]" % [
 		policy_name, party, f["runs"], f["wins"], 100.0 * float(f["win_rate"]), float(f["length"]) / 60.0, float(f["length_min"]) / 60.0,
 		float(f["length_max"]) / 60.0, float(f["length_all"]) / 60.0, f["islands"], f["stay"], f["stay_min"], f["stay_max"], f["long_stays"],
-		f["thirsty"], f["min_thirst"], " ".join(causes)]
+		f["thirsty"], f["thirsty_wins"], f["min_thirst"], f["mends"], " ".join(causes)]

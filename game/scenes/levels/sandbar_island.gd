@@ -27,6 +27,8 @@ const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 const PALM_SYNC_NAME: StringName = &"PalmSync"
 ## Host: how often the island checks whether the party has changed (la-travesia "Per head").
 const PARTY_CHECK_S: float = 1.0
+## tuning-pass-1: the harvest holds (CraftingTuning.harvest_hold_s).
+const HARVEST_TUNING: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 
 ## The island to build. Setting it rebuilds the terrain, bounds and lists below, so set it before
 ## the island enters the tree.
@@ -373,7 +375,7 @@ func _grow_party(players: int) -> void:
 		var spec: Dictionary = wanted[i].duplicate()
 		spec["count"] = more
 		_laid[i] += more
-		_placed.append({"spec": spec, "node": _session.spawn_pickup(spec["item_id"], more, IslandLayout.cell_center(spec["cell"]))})
+		_placed.append({"spec": spec, "node": _session.spawn_pickup(spec["item_id"], more, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))})
 	var nuts: Array[int] = party_coconuts(built.palm_coconuts, scaling, 0 if layout.off_graph else stage())
 	if _palm_given.is_empty():
 		# The palms start with the layout's counts on every peer; the host moves them to the party's.
@@ -385,6 +387,11 @@ func _grow_party(players: int) -> void:
 			palms[i].coconuts = maxi(palms[i].coconuts + change, 0)
 			_palm_given[i] = nuts[i]
 	_first_laying = false
+
+
+# tuning-pass-1 "Harvest holds": the hold of a pick-up, from its set and item (CraftingTuning).
+static func _harvest_hold(spec: Dictionary) -> float:
+	return HARVEST_TUNING.harvest_hold(spec.get("group", &""), spec["item_id"])
 
 
 func _on_party_check() -> void:
@@ -401,7 +408,7 @@ func _refill(session: CoopSession, trigger: int) -> void:
 		var lying: bool = is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
 		if lying or trigger >= 0 and spec["respawn"] != trigger:
 			continue
-		entry["node"] = session.spawn_pickup(spec["item_id"], spec["count"], IslandLayout.cell_center(spec["cell"]))
+		entry["node"] = session.spawn_pickup(spec["item_id"], spec["count"], IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
 
 
 # island-generator design §7: when dawn begins, the host puts back every taken DAILY pick-up (the

@@ -147,7 +147,7 @@ func _go_home(creature: Creature, world: CreatureWorld, delta: float) -> void:
 # food or within sight); else the nearest other player out of shelter within sight.
 func _player_target(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	var sight_px: float = creature.data.sight_radius_tiles * CreatureNav.TILE
-	var living := world.players()
+	var living := world.prey()
 	var mine: PlayerBody = _quarry(creature, living)
 	if mine != null and not world.is_sheltered(mine):
 		if _has_food(mine) or creature.position.distance_to(mine.global_position) <= sight_px:
@@ -204,7 +204,7 @@ func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 # where it may not step (the shore, the light's edge, the raft); with no food to want, it mills.
 func _hold(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	enter(State.HOLD)
-	var mine: PlayerBody = _quarry(creature, world.players())
+	var mine: PlayerBody = _quarry(creature, world.prey())
 	if mine != null and _has_food(mine):
 		var goal: Vector2 = mine.global_position
 		if CreatureNav.is_open(world.nav.dry(), CreatureNav.cell_of(goal)):

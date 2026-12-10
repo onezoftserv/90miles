@@ -36,14 +36,28 @@ static func choose(body: PlayerBody, slot: int, session: CoopSession = null) -> 
 			plan.target = teammate
 			plan.target_peer = session.peer_of(teammate)
 		elif not item.uses.is_empty():
-			plan.use_index = 0
-			var patient: PlayerBody = cure_target(body, item.uses[0], session)
+			plan.use_index = first_open_use(body, slot, item)
+			var patient: PlayerBody = cure_target(body, item.uses[plan.use_index], session)
 			if patient != null:
 				plan.target = patient
 				plan.target_peer = session.peer_of(patient)
 	if plan.use_index < 0:
 		plan.reason = ItemUser.Reason.NO_USE
 	return plan
+
+
+## tuning-pass-1 "A coconut without a knife": the use the button sends on the player themself. The
+## item's first use; when a condition of that one does not hold (no blade for the coconut), the first
+## later use on oneself that would go through now (the coconut cracked on a rock: slower, and less of
+## it). With none, the first use, so the refusal still names what is missing.
+static func first_open_use(body: PlayerBody, slot: int, item: ItemData) -> int:
+	if ItemUser.check(body, slot, 0) != ItemUser.Reason.CONDITION:
+		return 0
+	for i: int in range(1, item.uses.size()):
+		var use: ItemUseData = item.uses[i]
+		if not use.can_target_others and not ItemUser.action_revives(use) and ItemUser.check(body, slot, i) == ItemUser.Reason.OK:
+			return i
+	return 0
 
 
 ## Why `player` may not use their slot `slot`'s use `use_index` on `target` (null: themself)

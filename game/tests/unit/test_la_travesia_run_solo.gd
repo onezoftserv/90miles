@@ -4,8 +4,10 @@ extends GutTest
 ## launch from the raft (the host's route start), a real crossing that ends, and the island keeper's
 ## own travel; the test only hands the player materials and writes each crossing's plan short, as
 ## the other shell tests do. Every crossing ends with the integrity it started with, so the numbers
-## below are the lashing wear alone: 100 → 70 → 40 → 5 (refused: two mends, 45) → 5 (again, 45) → 0
-## (the raft is lost and built again on the last reef) → the landing.
+## below are the lashing wear alone: 100 → 70 → 40 → 5 (refused: one mend, 40) → 0 (the raft is lost and
+## built again on the third reef) → 55 → the landing.
+## Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, so a raft refused at 5 takes one mend to
+## 40, not two of 20 to 45, and 40 less the next wear of 40 loses it one reef sooner.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const REEF: StringName = &"reef_traps"
@@ -88,8 +90,8 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 	var body := shell.session.body(1)
 	var tuning := CrossingTuning.standard()
 	assert_eq(Journey.island_count(), 6)
-	# What the raft should have on each island's beach: the wear alone, mended back to 45 when refused.
-	var arrives: Array[float] = [0.0, 70.0, 40.0, 5.0, 5.0, 0.0]
+	# What the raft should have on each island's beach: the wear alone, mended back to 40 when refused.
+	var arrives: Array[float] = [0.0, 70.0, 40.0, 5.0, 0.0, 55.0]
 	var integrity: float = 0.0
 	for index: int in range(1, 7):
 		assert_eq(travel.history.current_index(), index, "island %d" % index)
@@ -128,7 +130,7 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 			assert_false(body.left_island)
 			while IslandRoutes.too_loose(raft.integrity):
 				_mend(shell, raft)
-			assert_eq(raft.integrity, 45.0, "two mends")
+			assert_eq(raft.integrity, 40.0, "one mend of 35")
 		integrity = raft.integrity
 		var rolled_s: float = _cross(shell, raft)
 		if index == 6:

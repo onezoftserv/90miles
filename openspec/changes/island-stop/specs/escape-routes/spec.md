@@ -1,17 +1,17 @@
 ## ADDED Requirements
 
 ### Requirement: Mending a built raft
-A built raft that has not launched (beached after a crossing, or built and still on the island) SHALL take a mend while its integrity is below its maximum: 1 driftwood and 1 rope, then 10 s of base work (Building skill, twice as fast for a Mecánico), then +20 integrity, never above the maximum. A mend can repeat. A raft at its maximum takes none. With exactly 1 player, that player deposits and works it alone. (Adds the numbers to docs/GAME_DESIGN.md §6 "Durability".)
+A built raft that has not launched (beached after a crossing, or built and still on the island) SHALL take a mend while its integrity is below its maximum: 1 driftwood and 1 rope, then 10 s of base work (Building skill, twice as fast for a Mecánico), then +35 integrity (tuning-pass-1, 2026-12-10; it was +20), never above the maximum. A mend can repeat. A raft at its maximum takes none. With exactly 1 player, that player deposits and works it alone. (Adds the numbers to docs/GAME_DESIGN.md §6 "Durability".)
 
 #### Scenario: Solo mends on the coast cay
 - **GIVEN** a 1-player run, offline, whose raft is beached on the coast cay at integrity 48 of 100, the player carrying 1 driftwood and 1 rope
 - **WHEN** they start a mend at the raft, deposit both and work it for 10 s
-- **THEN** the raft is at 68 of 100, the driftwood and the rope have left their inventory, and the raft can be launched at 68
+- **THEN** the raft is at 83 of 100, the driftwood and the rope have left their inventory, and the raft can be launched at 83
 
 #### Scenario: Two mends in a row
 - **GIVEN** the same player at the same raft, carrying 2 driftwood and 2 rope
 - **WHEN** they finish one mend and then a second
-- **THEN** the raft is at 88 of 100
+- **THEN** the raft is at 100 of 100
 
 #### Scenario: A mend stops at the maximum
 - **GIVEN** a 1-player run whose beached raft is at 90 of 100

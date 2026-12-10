@@ -24,6 +24,7 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"crouch", "label": "Agacharse, bucear", "keys": [&"crouch"], "pad": [&"crouch"]},
 	{"id": &"interact", "label": "Interactuar", "keys": [&"interact"], "pad": [&"interact"]},
 	{"id": &"use_item", "label": "Usar objeto", "keys": [&"use_item"], "pad": [&"use_item"]},
+	{"id": &"give_item", "label": "Dar objeto", "keys": [&"give_item"], "pad": [&"give_item"], "group": true},
 	{"id": &"pick_item", "label": "Elegir objeto", "range": [&"slot_1", &"slot_12"], "pad": [&"slot_prev", &"slot_next"]},
 	{"id": &"craft_list", "label": "Lista de fabricar", "keys": [&"list_up", &"list_down"], "pad": [&"list_up", &"list_down"]},
 	{"id": &"quick_chat", "label": "Chat rápido", "keys": [&"quick_chat"], "pad": [&"quick_chat"], "group": true},
@@ -69,7 +70,8 @@ func _ready() -> void:
 	back_button.grab_focus()
 
 
-## Inside a run: a solo run has no quick chat row; a co-op run's needs no "(en grupo)".
+## Inside a run: a solo run has no row played only with others (giving an item, coop-hands, and
+## quick chat); a co-op run's rows need no "(en grupo)".
 func for_run(solo: bool) -> void:
 	_in_run = true
 	_solo = solo

@@ -13,7 +13,8 @@ extends RefCounted
 ##   raft up to a target, stands in the shallows during a crab raid, waits for a launch the patrol
 ##   does not see, and at sea dodges, plugs, shoos and ties down with `skill` odds per event.
 ## - RUSHER: the same hands at sea and the same thresholds for a need that is urgent, but it never
-##   tops up, never carries spares and mends only a raft the launch refuses.
+##   tops up, never carries spares and mends only a raft the HUD warns about (under the crossing
+##   tuning's `launch_warn_below`, 50: tuning-pass-1; it was "never, unless the launch refuses").
 ## - IDLE: the minimum to launch, a drink or a meal only at the edge, nothing at sea, nothing in a
 ##   raid, and it tries to launch whether or not it is seen.
 ## With 2 to 4 players the extra bodies are spawned on the host in the same offline session (no
@@ -49,6 +50,8 @@ const MEND: StringName = &"raft_mend"
 const DRIFTWOOD: StringName = &"driftwood"
 const ROPE: StringName = &"rope"
 const KNIFE: StringName = &"knife"
+## A teammate's blade is fetched from this near; farther, a coconut is cracked without one.
+const BLADE_FETCH_TILES: float = 8.0
 const COCO: StringName = &"coco"
 ## A run that is still going after this much game time is reported as stalled.
 const DEADLINE_S: float = 7200.0
@@ -110,10 +113,6 @@ var islands_limit: int = 0
 var log_events: bool = false
 ## With `log_events`: every task an agent starts is logged too.
 var trace: bool = false
-var profile: bool = false
-var _prof: Dictionary = {}
-var _prof_n: int = 0
-var _prof_last: int = 0
 
 var shell: GameShell
 var session: CoopSession
@@ -150,6 +149,8 @@ var _pump_wanted: bool = false
 var _stopped: bool = false
 var _was_captive: Dictionary[int, bool] = {}
 var _events: PackedStringArray = []
+## The use `_carried_source` chose for the slot it returned.
+var _source_use: int = -1
 
 
 static func policy_of(name: String) -> Policy:
@@ -192,7 +193,8 @@ func _apply_policy() -> void:
 			top_hunger = 0.0
 			spare_drinks = 0
 			spare_food = 0
-			mend_to = 0.0
+			# tuning-pass-1: the rusher heeds the raft's orange warning (under 50), no more.
+			mend_to = CrossingTuning.standard().launch_warn_below
 		Policy.IDLE:
 			energy_at = 0.0
 			top_energy = 0.0
@@ -251,14 +253,11 @@ func _seeded(what: String) -> RandomNumberGenerator:
 
 # Engine frames with the tree paused: deferred calls and queued frees run, nothing simulates.
 func _pump(frames: int) -> void:
-	var p0: int = Time.get_ticks_usec()
 	var tree := _host.get_tree()
 	for i: int in frames:
 		tree.paused = true
 		await tree.process_frame
 		tree.paused = false
-		_prof["frames"] = int(_prof.get("frames", 0)) + 1
-	_prof["pump"] = int(_prof.get("pump", 0)) + Time.get_ticks_usec() - p0
 	if is_instance_valid(shell):
 		session = shell.session
 	_over = _over or not is_instance_valid(shell) or shell.flow != GameShell.Flow.RUN or session == null
@@ -299,9 +298,6 @@ func _finish() -> void:
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events,
 	}
-	if profile:
-		report["profile"] = _prof
-		report["steps"] = _prof_n
 
 
 func _end() -> void:
@@ -331,52 +327,30 @@ func _step() -> void:
 	_steps += 1
 	game_s += delta
 	sky.advance(delta)
-	var t0: int = Time.get_ticks_usec() if profile else 0
 	for agent: Agent in agents:
 		var body := agent.body
 		if not is_instance_valid(body):
 			continue
-		var b0: int = Time.get_ticks_usec() if profile else 0
 		body.advance(delta)
-		if profile:
-			_prof["advance"] = int(_prof.get("advance", 0)) + Time.get_ticks_usec() - b0
 		# The meters and the work (PlayerBody._tick_meters) once a second: their rules are rates.
 		agent.meter_s += delta
 		if agent.meter_s >= METER_STEP_S - 0.000001:
 			body.call(&"_tick_meters", agent.meter_s)
 			agent.meter_s = 0.0
 		body.spot_shown = body.spot_fraction()
-	var t1: int = Time.get_ticks_usec() if profile else 0
 	var spawner := session.get_node_or_null(^"Creatures")
 	for node: Node in session.entities.get_children():
 		var creature := node as Creature
 		if creature != null and not creature.is_queued_for_deletion():
 			creature.advance(delta)
-			if profile:
-				var t: int = Time.get_ticks_usec()
-				_prof["c:" + String(creature.data.id)] = int(_prof.get("c:" + String(creature.data.id), 0)) + t - _prof_last if _prof_last > 0 else 0
-				_prof_last = t
-	_prof_last = 0
-	var t2: int = Time.get_ticks_usec() if profile else 0
 	if spawner != null:
 		spawner.call(&"_physics_process", delta)
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
-	var t3: int = Time.get_ticks_usec() if profile else 0
 	for node: Node in shell.crossings.duplicate():
 		if is_instance_valid(node):
 			(node as Crossing).advance(delta)
-	if profile:
-		var t4: int = Time.get_ticks_usec()
-		_prof["bodies"] = int(_prof.get("bodies", 0)) + t1 - t0
-		_prof["creatures"] = int(_prof.get("creatures", 0)) + t2 - t1
-		_prof["spawner"] = int(_prof.get("spawner", 0)) + t3 - t2
-		_prof["crossing"] = int(_prof.get("crossing", 0)) + t4 - t3
-	var m0: int = Time.get_ticks_usec() if profile else 0
 	_measure(delta)
-	if profile:
-		_prof["measure"] = int(_prof.get("measure", 0)) + Time.get_ticks_usec() - m0
-		_prof_n += 1
 	if trace and _steps % 300 == 0:
 		var sp := session.get_node_or_null(^"Creatures") as CreatureSpawner
 		if sp != null and sp.raid.state != RaidDirector.Stage.IDLE:
@@ -498,11 +472,8 @@ func _ashore() -> void:
 			_stop["raids"] += 1
 			_note("raid")
 		_raid_was = raid
-		var d0: int = Time.get_ticks_usec() if profile else 0
 		for agent: Agent in agents:
 			_drive(agent, raid)
-		if profile:
-			_prof["drive"] = int(_prof.get("drive", 0)) + Time.get_ticks_usec() - d0
 		_step()
 		# The game defers what it frees and loads; a paused frame now and then keeps the tree clean.
 		if _steps % 1500 == 0 or _pump_wanted or shell.travel.get(&"_travel_queued"):
@@ -649,10 +620,18 @@ func _knife_wanted(agent: Agent) -> bool:
 # fetch the nearest source. False when there is none, or when a needier teammate goes first.
 func _feed(agent: Agent, meter: DataEnums.Meter) -> bool:
 	var slot: int = _carried_source(agent.body, meter)
-	if slot >= 0:
-		_begin_use(agent, slot, meter)
+	var use: int = _source_use
+	if slot >= 0 and use == _use_index(ItemUser.item_at(agent.body, slot), meter):
+		_begin_use(agent, slot, use)
 		return true
+	# The item's first use lacks a tool a teammate holds (the knife for a coconut): fetch it when
+	# they are near, else take the slow way that needs none (cracked on a rock) when there is one.
 	var holder: Agent = _blade_holder(agent, meter)
+	if holder != null and slot >= 0 and agent.body.global_position.distance_to(holder.body.global_position) > BLADE_FETCH_TILES * TILE:
+		holder = null
+	if holder == null and slot >= 0:
+		_begin_use(agent, slot, use)
+		return true
 	if holder != null:
 		var tool: int = agent.use_index
 		_begin(agent, &"blade", holder.body, holder.body.global_position)
@@ -696,19 +675,21 @@ func _blade_holder(agent: Agent, meter: DataEnums.Meter) -> Agent:
 func _party_can_use(item: ItemData, meter: DataEnums.Meter) -> bool:
 	if item == null or _useless.has(item.id):
 		return false
-	var use: int = _use_index(item, meter)
-	if use < 0:
-		return false
-	for condition: ConditionData in item.uses[use].conditions:
-		if condition.kind != ConditionData.Kind.HAS_CAPABILITY or condition.negate:
+	for use: int in item.uses.size():
+		if _use_gain(item.uses[use], meter) <= 0.0:
 			continue
-		var held: bool = false
-		for other: Agent in agents:
-			if is_instance_valid(other.body) and not other.body.meters.dead and other.body.inventory.capability_slot(condition.capability) >= 0:
-				held = true
-		if not held:
-			return false
-	return true
+		var open: bool = true
+		for condition: ConditionData in item.uses[use].conditions:
+			if condition.kind != ConditionData.Kind.HAS_CAPABILITY or condition.negate:
+				continue
+			var held: bool = false
+			for other: Agent in agents:
+				if is_instance_valid(other.body) and not other.body.meters.dead and other.body.inventory.capability_slot(condition.capability) >= 0:
+					held = true
+			open = open and held
+		if open:
+			return true
+	return false
 
 
 func _fetch(agent: Agent, meter: DataEnums.Meter) -> bool:
@@ -941,12 +922,12 @@ func _begin_wait(agent: Agent, at: Vector2, seconds: float) -> void:
 	agent.path = _path(agent.body.global_position, at)
 
 
-func _begin_use(agent: Agent, slot: int, meter: DataEnums.Meter) -> void:
+func _begin_use(agent: Agent, slot: int, use: int) -> void:
 	var item := ItemUser.item_at(agent.body, slot)
 	agent.task = &"use"
 	agent.target = null
 	agent.slot_id = item.id
-	agent.use_index = _use_index(item, meter)
+	agent.use_index = use
 	agent.task_s = 0.0
 	agent.path.clear()
 	agent.arrived = true
@@ -1032,12 +1013,13 @@ func _run_task(agent: Agent) -> void:
 		&"pickup":
 			var item := agent.target as WorldItem
 			var gone: bool = not is_instance_valid(item) or item.is_queued_for_deletion()
-			if gone or body.inventory.count_id(agent.slot_id) > agent.count_before or agent.hold_s > 1.0:
+			var limit_s: float = 1.0 + (item.interactable.hold_time_s if not gone else 0.0)
+			if gone or body.inventory.count_id(agent.slot_id) > agent.count_before or agent.hold_s > limit_s:
 				if not gone and body.inventory.count_id(agent.slot_id) <= agent.count_before:
 					_bad[item.get_instance_id()] = true
 				_clear(agent)
 				return
-			# A press, then a release: a pick-up has no hold (a hidden one a short one).
+			# A press, or the pick-up's hold (a hidden one, a lobster out of its trap).
 			body.intent = MoveIntent.create(Vector2.ZERO, false, false, true)
 			agent.hold_s += dt
 		&"palm":
@@ -1393,19 +1375,22 @@ func _use_gain(use: ItemUseData, meter: DataEnums.Meter) -> float:
 func _carried_source(body: PlayerBody, meter: DataEnums.Meter) -> int:
 	var best: int = -1
 	var best_gain: float = 0.0
+	_source_use = -1
 	for index: int in body.inventory.slots.size():
 		var item := ItemUser.item_at(body, index)
 		if item == null or _useless.has(item.id):
 			continue
-		var use: int = _use_index(item, meter)
-		if use < 0:
-			continue
-		if ItemUser.check(body, index, use) != ItemUser.Reason.OK:
-			continue
-		var gain: float = _use_gain(item.uses[use], meter)
-		if gain > best_gain:
-			best = index
-			best_gain = gain
+		# The item's first use that gives `meter` and goes through now (a coconut: with the blade,
+		# else cracked without one).
+		for use: int in item.uses.size():
+			var gain: float = _use_gain(item.uses[use], meter)
+			if gain <= 0.0 or ItemUser.check(body, index, use) != ItemUser.Reason.OK:
+				continue
+			if gain > best_gain:
+				best = index
+				best_gain = gain
+				_source_use = use
+			break
 	return best
 
 

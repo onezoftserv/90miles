@@ -5,7 +5,8 @@ extends PanelContainer
 ## journey's 90 miles, to scale: a pip at each stop's mile (cream once reached, the sun yellow and
 ## taller for the island the party stands on, the dark track colour ahead) and a green land mark at
 ## the end. During a crossing the miles advance with the crossing's progress (`Journey.mile_between`)
-## and a sun-yellow marker sails the track between two pips. When the party arrives on an island
+## and a sun-yellow marker sails the track between two pips (a crossing to or from an off-graph cay
+## is given progress 0 by RunHud: the miles stay at the island left and the marker rests on its pip). When the party arrives on an island
 ## whose act differs from the one it left, the words give way to the act's name ("El arrecife") in
 ## the sun yellow for ACT_SHOW_S of the time the row is on show (an arrival's paper card covers the
 ## row first; the name waits for it to leave). Every number comes from Journey and the island index every peer
@@ -124,11 +125,17 @@ func words_color() -> Color:
 ## One entry per stop of the journey: reached, the one the party stands on, or ahead. At sea the
 ## island left is reached and none is current.
 func stops() -> Array[Stop]:
+	return stop_states(index, at_sea())
+
+
+## The same for a party on island `island_index`, or on the crossing that leaves it (`sea`); the
+## run menu's libreta page draws its route from it (libreta-page).
+static func stop_states(island_index: int, sea: bool) -> Array[Stop]:
 	var states: Array[Stop] = []
 	for i: int in range(1, Journey.island_count() + 1):
-		if i < index or (i == index and at_sea()):
+		if i < island_index or (i == island_index and sea):
 			states.append(Stop.REACHED)
-		elif i == index:
+		elif i == island_index:
 			states.append(Stop.CURRENT)
 		else:
 			states.append(Stop.AHEAD)

@@ -31,5 +31,5 @@
 ## 5. Docs
 
 - [x] 5.1 `docs/GAME_DESIGN.md` §11
-- [ ] 5.2 `docs/CHARACTERS.md`: mark which of Ramón's entry is built (owner's call 3 in design.md first)
+- [x] 5.2 `docs/CHARACTERS.md`: "In the build today" under Ramón says what is built and what is not (2026-12-10; the entry itself is unchanged, pending the owner's call 3 in design.md)
 - [ ] 5.3 Before archive: read `reference/` (not cloned where this was built) and replace the "not verified" notes in design.md with file and function names

@@ -6,7 +6,9 @@ extends GutTest
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const MENU_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const VIEW: Rect2 = Rect2(0.0, 0.0, 640.0, 360.0)
-const BUTTONS: Array[String] = ["Seguir", "Ajustes", "Controles", "Abandonar viaje"]
+# libreta-page: "Libreta" joins the menu under "Seguir" (it is what a player opens most, and it is
+# read-only, so it sits before the settings and far from "Abandonar viaje").
+const BUTTONS: Array[String] = ["Seguir", "Libreta", "Ajustes", "Controles", "Abandonar viaje"]
 
 var net: NetHarness
 var settings_path: String = UserTmp.path("test_run_menu_settings.cfg")
@@ -54,13 +56,13 @@ func _focused() -> Control:
 
 func _texts(menu: PauseMenu) -> Array[String]:
 	var found: Array[String] = []
-	for button: Button in [menu.resume_button, menu.settings_button, menu.controls_button, menu.abandon_button]:
+	for button: Button in [menu.resume_button, menu.libreta_button, menu.settings_button, menu.controls_button, menu.abandon_button]:
 		if button.is_visible_in_tree():
 			found.append(button.text)
 	return found
 
 
-func test_a_solo_menu_reads_pausa_with_four_buttons_and_freezes() -> void:
+func test_a_solo_menu_reads_pausa_with_five_buttons_and_freezes() -> void:
 	var menu := _menu(_solo())
 	assert_true(menu.open())
 	await wait_process_frames(2)
@@ -79,7 +81,7 @@ func test_the_menu_window_lies_inside_the_view_with_every_button_in_it() -> void
 	var window := menu.get_node(^"%Window") as Control
 	assert_true(VIEW.encloses(menu.frame.get_global_rect()), "inside 640x360: %s" % menu.frame.get_global_rect())
 	assert_almost_eq(menu.frame.get_global_rect().get_center().x, 320.0, 1.0)
-	for button: Button in [menu.resume_button, menu.settings_button, menu.controls_button, menu.abandon_button]:
+	for button: Button in [menu.resume_button, menu.libreta_button, menu.settings_button, menu.controls_button, menu.abandon_button]:
 		assert_true(window.get_global_rect().encloses(button.get_global_rect()), "'%s' inside the window" % button.text)
 
 

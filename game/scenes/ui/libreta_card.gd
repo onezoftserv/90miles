@@ -1,17 +1,28 @@
 class_name LibretaCard
 extends Control
 ## The libreta's card on the HUD (la-travesia "The story: la libreta"): the cream paper of the sign
-## note, in the same place and width, with a header ("Día 2 · Milla 20") and a line of the libreta
-## under it. It shows the run's promise and each island's line on this peer only. It never pauses or
-## holds anything: the player moves and acts under it. A page leaves by itself after its reading
-## time (1 s plus 1 s per 15 characters), or at once on an interact press, which still reaches the
-## game. Pages asked for while one shows wait their turn.
+## note, as wide, with a header ("Día 2 · Milla 20") and a line of the libreta under it. Ashore it
+## sits under the objective row at UNDER_ROWS, so the miles and the goal stay in view while it is
+## read (libreta-page design D6), and under the secret's note label while that shows; while the
+## viewer is at sea (the crossing's strip owns that band) it keeps the sign note's place and the
+## rows yield to it. It
+## shows the run's promise and each island's line on this peer only. It never pauses or
+## holds anything: the player moves and acts under it, and the interact prompt keeps clear of it. A
+## page leaves by itself after its reading time (1 s plus 1 s per 15 characters), or at once on an
+## interact press, which still reaches the game. Pages asked for while one shows wait their turn.
 
 signal page_shown(header: String, body: String)
 ## The last page left and nothing waits.
 signal emptied
 
+## The sign note's place: where the card sits at sea.
 const POSITION: Vector2 = SignNote.POSITION
+## Ashore: under the objective row, which ends at y 42.
+const UNDER_ROWS: Vector2 = Vector2(200.0, 44.0)
+## The gap under the note label when the card sits below it.
+const NOTE_GAP_PX: float = 2.0
+## RunHud.AVOID_GROUP: what the interact prompt keeps clear of.
+const AVOID_GROUP: StringName = &"hud_avoid"
 const WIDTH: float = SignNote.WIDTH
 const PADDING: Vector2 = SignNote.PADDING
 const LINE_HEIGHT: float = SignNote.LINE_HEIGHT
@@ -29,6 +40,7 @@ var _queue: Array[Dictionary] = []
 var _showing: bool = false
 var _left_s: float = 0.0
 var _shown_s: float = 0.0
+var _origin: Vector2 = UNDER_ROWS
 
 @onready var card: PanelContainer = $Card
 @onready var header_label: Label = $Header
@@ -38,6 +50,7 @@ var _shown_s: float = 0.0
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	card.add_to_group(AVOID_GROUP)
 	visible = false
 
 
@@ -101,6 +114,8 @@ func _process(delta: float) -> void:
 	_left_s -= delta
 	if _left_s <= 0.0:
 		_next()
+	elif origin() != _origin:
+		_lay_out(header_label.text, text_label.text)
 
 
 # The press is not taken: it still reaches the player, so the card never blocks play.
@@ -124,15 +139,31 @@ func _next() -> void:
 	page_shown.emit(page["header"], page["body"])
 
 
+## Where the card's top-left corner goes now: under the rows (and under the HUD's note label while
+## that shows), or the sign note's place while the HUD it is on says the viewer rides a crossing
+## (both asked by name).
+func origin() -> Vector2:
+	var hud: Node = get_parent()
+	if hud == null:
+		return UNDER_ROWS
+	if hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
+		return POSITION
+	var label := hud.get(&"note_label") as Control
+	if label != null and label.visible:
+		return Vector2(UNDER_ROWS.x, maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
+	return UNDER_ROWS
+
+
 # The header on one line, the text wrapped under it, the card as tall as both.
 func _lay_out(header: String, body: String) -> void:
+	_origin = origin()
 	header_label.text = header
-	header_label.position = POSITION + PADDING
+	header_label.position = _origin + PADDING
 	header_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
 	text_label.size = Vector2(TEXT_WIDTH, LINE_HEIGHT)
 	text_label.text = body
 	var text_height: float = maxi(text_label.get_line_count(), 1) * LINE_HEIGHT
 	text_label.size = Vector2(TEXT_WIDTH, text_height)
-	text_label.position = POSITION + PADDING + Vector2(0.0, LINE_HEIGHT + GAP)
-	card.position = POSITION
+	text_label.position = _origin + PADDING + Vector2(0.0, LINE_HEIGHT + GAP)
+	card.position = _origin
 	card.size = Vector2(WIDTH, 2.0 * PADDING.y + LINE_HEIGHT + GAP + text_height)

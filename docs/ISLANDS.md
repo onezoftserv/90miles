@@ -29,7 +29,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | POI | Resources | Notes |
 | --- | --- | --- |
 | Ruined hut | Tarp, 2 driftwood planks, a rusted knife, 2 rope, the first bottle note | Only shade; a workbench. The 2 rope are never refreshed |
-| Palm grove (6 palms) | Coconuts, 8–12; climbing costs energy, throwing costs a coconut | Gulls nest in two of them |
+| Palm grove (6 palms) | Coconuts, 7 for one player (`tuning-pass-1`, 2026-12-10; it was 10); climbing costs energy, throwing costs a coconut | Gulls nest in two of them |
 | Flotsam line | Inner tubes ×2, plastic jugs ×3, rope ×1, random shiny item | Refreshes after a squall. With the hut the island holds 3 rope, the raft's 3 |
 | Tide pools | Crabs at night, one man o' war, sea urchins (bleeding if stepped on) | Low tide only |
 | La señora's camp | The woman who never left; water for stories | 50% chance |
@@ -101,7 +101,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 
 **Biome.** Rocky shore, a beach on the lee side, reef flats at low tide, deep water 3 tiles out.
 
-**Size.** Generated (`reef_traps.tres`, `island-generator`, made bigger and split into zones by `island-zones`, 2026-12-08; measured over run seeds 1–20 at islands 3 and 6, attempts over run seeds 1–200): 128×96 cells, 2,036–2,580 land cells (16–22%, median 2,271) in one long rocky island bent like a horseshoe round a bay, with a beach on its west-facing coast, every land cell within 16 tiles of water. Four landing cells on that beach. Six zones, their anchors at least 16 tiles apart; walks from the first landing cell: raft site 5.3–5.6 s (band 3–8), flotsam line 4–14 s (band 4–15), palm grove 9–29 s (8–30), lobster traps 13–33 s (12–45), limestone cave 16–28 s (15–40), the empty raft 21–33 s (20–45), the sea grape thicket 11–31 s (10–40), the far end 25.5–35 s (25–45). Counts: trap rope ×6 and lobster ×2 (in the shallows beside rock), tubes ×2, jugs 2–3, flotsam rope ×2, driftwood 8 in three places (3 on the beach, 2 on the rock shore at least 30 tiles apart, 3 at the empty raft, which also holds 1 rope), one 2-cup seep in the cave refilled each dawn, a grove of 3 palms with 5 coconuts on every reef, and on 92 of 200 reefs a thicket with 4 sea grapes. Per-head and ramp scaling are `la-travesia`'s (driftwood 8/10/12/14, rope 9/10/11/12 for 1–4 players). Under a raft's driftwood and rope lie within 10 s of the landing; a mend's (1 driftwood, 1 rope) was a 19 s and a 14 s round on run seed 1's first and last reef. Collecting everything and walking back to the raft site is 64–104 s of walking (median 86; it was 46 s). No workbench. Mean 1.7 attempts per island (most 6), about 0.2 s each, 0.3 s per island.
+**Size.** Generated (`reef_traps.tres`, `island-generator`, made bigger and split into zones by `island-zones`, 2026-12-08; measured over run seeds 1–20 at islands 3 and 6, attempts over run seeds 1–200): 128×96 cells, 2,036–2,580 land cells (16–22%, median 2,271) in one long rocky island bent like a horseshoe round a bay, with a beach on its west-facing coast, every land cell within 16 tiles of water. Four landing cells on that beach. Six zones, their anchors at least 16 tiles apart; walks from the first landing cell: raft site 5.3–5.6 s (band 3–8), flotsam line 4–14 s (band 4–15), palm grove 9–29 s (8–30), lobster traps 13–33 s (12–45), limestone cave 16–28 s (15–40), the empty raft 21–33 s (20–45), the sea grape thicket 11–31 s (10–40), the far end 25.5–35 s (25–45). Counts: trap rope ×6 and lobster ×2 (in the shallows beside rock), tubes ×2, jugs 2–3, flotsam rope ×2, driftwood 8 in three places (3 on the beach, 2 on the rock shore at least 30 tiles apart, 3 at the empty raft, which also holds 1 rope), one 2-cup seep in the cave refilled each dawn, a grove of 3 palms with 5 coconuts on every reef, and on 92 of 200 reefs a thicket with 4 sea grapes. Per-head and ramp scaling are `la-travesia`'s (driftwood 8/10/12/14, rope 9/10/11/12 for 1–4 players). Under a raft's driftwood and rope lie within 10 s of the landing; a mend's (1 driftwood, 1 rope) was a 19 s and a 14 s round on run seed 1's first and last reef. Collecting everything and walking back to the raft site is 64–104 s of walking (median 86; it was 46 s); with the harvest holds of `tuning-pass-1` (a lobster 5 s, trap rope 3 s, the empty raft's planks 3 s and rope 4 s, the far rocks' driftwood 3 s, a bunch of grapes 1.5 s, a climb 2 s a coconut) the first reef's tour is 131–164 s, median 150. No workbench. Mean 1.7 attempts per island (most 6), about 0.2 s each, 0.3 s per island.
 
 **POIs.**
 | POI | Resources | Notes |
@@ -253,7 +253,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | Resource | Base per island | Scales with |
 | --- | --- | --- |
 | Driftwood | 8 | +4 after squall, ×0.8 per extra player |
-| Coconuts | 10 (sandbar/coast), 0 (rock, storm) | |
+| Coconuts | 7 (sandbar; 10 until `tuning-pass-1`), 10 (coast), 0 (rock, storm) | |
 | Fresh water | 0 except lighthouse well, rock cisterns, cave seep | Rain gives 2 cups per catcher per squall |
 | Crabs | 6 per night per beach | Fire halves them (they flee light) |
 | Fish | Infinite with skill; 1 per 30 s base, 1 per 10 s for a Pescador | |
