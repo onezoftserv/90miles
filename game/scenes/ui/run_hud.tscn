@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scenes/ui/day_strip_view.gd" id="13_day_strip"]
 [ext_resource type="Script" path="res://scenes/ui/objective_row.gd" id="14_objective"]
 [ext_resource type="Script" path="res://scenes/ui/site_arrow.gd" id="15_site_arrow"]
+[ext_resource type="Script" path="res://scenes/ui/teammate_pointers.gd" id="tp_teammate_pointers"]
 [ext_resource type="Script" path="res://scenes/ui/journey_row.gd" id="16_journey"]
 [ext_resource type="Script" path="res://scenes/ui/raft_chip.gd" id="17_raft_chip"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/clock_moon.png" id="k_clock_moon"]
@@ -179,6 +180,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("15_site_arrow")
+straight = ExtResource("k_arrow_straight")
+diagonal = ExtResource("k_arrow_diagonal")
+
+[node name="TeammatePointers" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("tp_teammate_pointers")
 straight = ExtResource("k_arrow_straight")
 diagonal = ExtResource("k_arrow_diagonal")
 

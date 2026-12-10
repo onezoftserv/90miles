@@ -9,6 +9,8 @@ signal day_started(day: int)
 signal weather_changed(weather_id: StringName)
 ## A weather was rolled and starts in `starts_in_s` (a squall: the horizon line shows).
 signal weather_warned(weather_id: StringName, starts_in_s: float)
+## A squall is felt coming, some time before it is warned (squall-pressure).
+signal weather_forecast(weather_id: StringName)
 
 ## The game's one sky; levels hand its climate to the session and the bodies.
 var sky: WorldSky
@@ -21,6 +23,7 @@ func _ready() -> void:
 	sky.clock.day_started.connect(day_started.emit)
 	sky.weather.weather_changed.connect(weather_changed.emit)
 	sky.weather.weather_warned.connect(weather_warned.emit)
+	sky.weather.weather_forecast.connect(weather_forecast.emit)
 
 
 func _process(delta: float) -> void:
@@ -28,10 +31,11 @@ func _process(delta: float) -> void:
 		sky.advance(delta)
 
 
-## Starts a fresh calm day at `at_s` seconds since dawn and runs the clock.
-func start(at_s: float = 0.0) -> void:
+## Starts a fresh calm day at `at_s` seconds since dawn and runs the clock. `run_seed` picks
+## when the run's squalls break (squall-pressure).
+func start(at_s: float = 0.0, run_seed: int = 0) -> void:
 	sky.weather.rolls_enabled = true
-	sky.start_at(at_s)
+	sky.start_at(at_s, run_seed)
 	running = true
 
 
@@ -68,3 +72,8 @@ func is_midday() -> bool:
 
 func weather_id() -> StringName:
 	return sky.weather.current.id
+
+
+## True while a squall is felt coming and has not started.
+func is_squall_forecast() -> bool:
+	return sky.weather.forecast

@@ -177,6 +177,50 @@
          "env": {"attack": 0.0, "decay": 0.008, "sustain": 0.2, "release": 0.01},
          "repeat": {"count": 4, "every_s": 0.06, "decay": 0.7}}
       ]
+    },
+    {
+      "id": "footstep",
+      "folder": "sfx",
+      "length_s": 0.14,
+      "about": "patrol-sounds, Pisadas: one step on sand, a soft dull pat with a little grit.",
+      "parts": [
+        {"wave": "brown", "seed": 131, "lowpass": 900, "length": 0.11, "volume": 0.9,
+         "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.2, "release": 0.05}},
+        {"wave": "noise", "freq": 9000, "seed": 132, "highpass": 1200, "lowpass": 3800, "length": 0.06, "volume": 0.22,
+         "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.15, "release": 0.03}},
+        {"wave": "sine", "freq": 110, "to": 70, "length": 0.08, "volume": 0.5,
+         "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.2, "release": 0.04}}
+      ]
+    },
+    {
+      "id": "swim_stroke",
+      "folder": "sfx",
+      "length_s": 0.38,
+      "about": "patrol-sounds, Pisadas: one swimming stroke, a hand going in and the water closing over it.",
+      "parts": [
+        {"wave": "noise", "freq": 14000, "seed": 141, "highpass": 500, "lowpass": 4200, "length": 0.3, "volume": 0.7,
+         "env": {"attack": 0.012, "decay": 0.08, "sustain": 0.3, "release": 0.18}},
+        {"wave": "brown", "seed": 142, "lowpass": 600, "length": 0.22, "volume": 0.6,
+         "env": {"attack": 0.004, "decay": 0.06, "sustain": 0.3, "release": 0.12}},
+        {"wave": "sine", "freq": 320, "to": 620, "start": 0.09, "length": 0.07, "volume": 0.2,
+         "env": {"attack": 0.004, "decay": 0.02, "sustain": 0.4, "release": 0.03}}
+      ]
+    },
+    {
+      "id": "oar_stroke",
+      "folder": "sfx",
+      "length_s": 0.6,
+      "about": "patrol-sounds, the squad's dinghy rowing in: an oar knocking in its rowlock, then its blade pulling through the water.",
+      "parts": [
+        {"wave": "triangle", "freq": 240, "to": 150, "length": 0.09, "volume": 0.8,
+         "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.3, "release": 0.05}},
+        {"wave": "noise", "freq": 6000, "seed": 151, "highpass": 600, "lowpass": 2400, "length": 0.05, "volume": 0.35,
+         "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.2, "release": 0.02}},
+        {"wave": "noise", "freq": 12000, "seed": 152, "highpass": 350, "lowpass": 3000, "start": 0.14, "length": 0.44, "volume": 0.6,
+         "env": {"attack": 0.06, "decay": 0.1, "sustain": 0.4, "release": 0.24}},
+        {"wave": "brown", "seed": 153, "lowpass": 500, "start": 0.14, "length": 0.36, "volume": 0.5,
+         "env": {"attack": 0.05, "decay": 0.1, "sustain": 0.3, "release": 0.18}}
+      ]
     }
   ]
 }

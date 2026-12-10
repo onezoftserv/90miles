@@ -10,7 +10,9 @@ extends GutTest
 ## other pick-up, so only the pick-up list grew); it was 311a66bc…4d14.
 ## Re-recorded 2026-12-10 after merging main (e486200: POI walks are timed to the centre); it was
 ## f81c28bd…ba46.
-const RECORDED_HASH: String = "68121d3dc7f93fa46ec23a796609cc5b2db83200cd70c87045a1ee254e2704be"
+## Re-recorded 2026-12-10 (reef-growth: island 3 is the journey's first reef and is generated from
+## its growth row, 96×72 with four or five zones), on Linux with Godot 4.7.2; it was 68121d3d…04be.
+const RECORDED_HASH: String = "58d9ca0f6d1f2f7a145f4e77a005e4005ef586bdcb88eb2ae7d9a0e2824369f3"
 
 var island: GeneratedIsland
 

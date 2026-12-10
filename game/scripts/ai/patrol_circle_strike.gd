@@ -4,6 +4,9 @@ extends CreatureBrain
 ## least `keep_off_shore_tiles` from land, INVESTIGATE a swimmer in hearing range, CIRCLE them for
 ## the rolled circle time, then STRIKE only a swimmer who qualifies (bleeding, or tired) and
 ## RETREAT, or LEAVE and ignore them. A swimmer inside the shore margin is out of reach.
+## creature-tells: a swimmer who gets to the shore margin or the sand, or who draws the shark past
+## its leash, is given up with a tell (GIVE_UP for the data's `give_up_s`) before it patrols again;
+## in the last `windup_s` of a circle that will end in a strike, `windup` fills (the fin rises).
 
 enum State {
 	PATROL,
@@ -12,6 +15,7 @@ enum State {
 	STRIKE,
 	RETREAT,
 	LEAVE,
+	GIVE_UP,
 }
 
 const CIRCLE_RADIUS_TILES: float = 3.0
@@ -54,7 +58,7 @@ static func qualifies(body: PlayerBody, data: CreatureData) -> bool:
 
 
 func names() -> Array[StringName]:
-	return [&"PATROL", &"INVESTIGATE", &"CIRCLE", &"STRIKE", &"RETREAT", &"LEAVE"]
+	return [&"PATROL", &"INVESTIGATE", &"CIRCLE", &"STRIKE", &"RETREAT", &"LEAVE", &"GIVE_UP"]
 
 
 func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> bool:
@@ -76,6 +80,11 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			_retreat(creature, world, delta)
 		State.LEAVE:
 			_leave(creature, world, delta)
+		State.GIVE_UP:
+			if not give_up_step(creature, world, delta, creature.position, grid, State.GIVE_UP, State.GIVE_UP):
+				_target = null
+				_has_goal = false
+				enter(State.PATROL)
 
 
 func _patrol(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, delta: float) -> void:
@@ -83,6 +92,8 @@ func _patrol(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, delta:
 	if swimmer != null:
 		_target = swimmer
 		forget_path()
+		end_chase()
+		begin_chase(creature, world, swimmer)
 		enter(State.INVESTIGATE)
 		_investigate(creature, world, grid, delta)
 		return
@@ -93,8 +104,7 @@ func _patrol(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, delta:
 
 
 func _investigate(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, delta: float) -> void:
-	if not _reachable(creature, world, _target):
-		enter(State.PATROL)
+	if _lost(creature, world):
 		return
 	if creature.position.distance_to(_target.global_position) <= CIRCLE_ENTER_TILES * CreatureNav.TILE:
 		_angle = (creature.position - _target.global_position).angle()
@@ -106,16 +116,34 @@ func _investigate(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, d
 
 
 func _circle(creature: Creature, world: CreatureWorld, delta: float) -> void:
-	if not _reachable(creature, world, _target):
-		enter(State.PATROL)
+	if _lost(creature, world):
 		return
 	_circle_left_s -= delta
 	if _circle_left_s <= 0.0:
 		_end_circle(creature, world)
 		return
+	# creature-tells: the fin rises through the last moments of a circle that will end in a strike.
+	var tell_s: float = creature.data.windup_s
+	if tell_s > 0.0 and _circle_left_s <= tell_s and qualifies(_target, creature.data):
+		creature.windup = clampf(1.0 - _circle_left_s / tell_s, 0.0, 1.0)
 	_angle += ORBIT_RATE * delta
 	var orbit: Vector2 = _target.global_position + Vector2.from_angle(_angle) * CIRCLE_RADIUS_TILES * CreatureNav.TILE
 	step_toward(creature, world, orbit, creature.data.speed_tiles_s * CIRCLE_SPEED_MULT, delta)
+
+
+# creature-tells: the swimmer can no longer be had. One who lives and got out of reach (the shore,
+# the leash) is given up with the tell; one who died or left is just dropped. True if the chase ended.
+func _lost(creature: Creature, world: CreatureWorld) -> bool:
+	var alive: bool = is_instance_valid(_target) and CoopSession.is_alive(_target)
+	if alive and must_give_up(creature, world) and creature.data.give_up_s > 0.0:
+		start_give_up(creature)
+		enter(State.GIVE_UP)
+		return true
+	if _reachable(creature, world, _target):
+		return false
+	end_chase()
+	enter(State.PATROL)
+	return true
 
 
 func _end_circle(creature: Creature, world: CreatureWorld) -> void:

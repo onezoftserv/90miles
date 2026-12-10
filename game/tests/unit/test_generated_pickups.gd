@@ -11,6 +11,9 @@ extends GutTest
 ## every reef has a grove.
 ## Re-pinned 2026-12-08 (fire-anywhere): a reef also holds 2 dry grass in the scrub, the tinder of
 ## a fire made without a workbench.
+## Re-pinned 2026-12-10 (reef-growth): island 3 is the journey's first reef, and a first reef has
+## the cave (and so the seep) only when it draws it, so the cases run on the first run seed whose
+## island 3 has a cave. The counts themselves do not move.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 
@@ -18,7 +21,17 @@ var island: GeneratedIsland
 
 
 func before_all() -> void:
-	island = ReefSamples.island(1)
+	island = _with_cave()
+	assert_not_null(island, "a first reef with a cave among run seeds 1-40")
+
+
+# The first of run seeds 1-40 whose island 3 has the limestone cave.
+func _with_cave() -> GeneratedIsland:
+	for run_seed: int in range(1, 41):
+		for placed: Dictionary in ReefSamples.island(run_seed).pois:
+			if placed["id"] == &"limestone_cave":
+				return ReefSamples.island(run_seed)
+	return null
 
 
 func before_each() -> void:
@@ -143,12 +156,8 @@ func test_a_late_joiner_brings_their_share() -> void:
 
 
 func test_a_solo_reef_thins_with_the_stage() -> void:
-	var grove: GeneratedIsland = null
-	for run_seed: int in range(1, 40):
-		if ReefSamples.island(run_seed).layout.coconut_total > 0:
-			grove = ReefSamples.island(run_seed)
-			break
-	assert_not_null(grove, "a reef with a palm grove")
+	var grove: GeneratedIsland = island if island != null and island.layout.coconut_total > 0 else null
+	assert_not_null(grove, "a reef with a palm grove and a cave")
 	if grove == null:
 		return
 	# run-bot (2026-12-08): thin_per_stage 0.1 → 0.2; it was [5, 5, 4, 4] and [2, 2, 2, 1].

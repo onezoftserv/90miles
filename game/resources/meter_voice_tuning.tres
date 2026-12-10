@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MeterVoiceTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/meter_voice_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+thresholds = PackedInt32Array(50, 25)
+rearm_margin = 8.0
+cooldown_s = 20.0
+repeat_s = 90.0
+settle_s = 1.0
+show_s = 4.0
+wrap_px = 112.0

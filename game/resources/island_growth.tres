@@ -1,0 +1,132 @@
+[gd_resource type="Resource" script_class="IslandGrowthData" format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/generation/island_growth_data.gd" id="1_table"]
+[ext_resource type="Script" path="res://scripts/levels/generation/island_growth_row.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Resource_reef_1"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+from_stage = 1
+grid_size = Vector2i(96, 72)
+land_cells = Vector2i(1100, 1450)
+land_fraction = Vector2(0.155, 0.215)
+max_inland_distance_tiles = 16
+shape_length_tiles = Vector2i(80, 98)
+shape_bend_degrees = Vector2i(170, 215)
+shape_half_width_tiles = Vector2i(6, 9)
+shape_even_turns = true
+shape_min_spine_tiles = 78
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(16, 34)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"flotsam_line": Vector2(4, 15),
+&"palm_grove": Vector2(4, 26),
+&"lobster_traps": Vector2(12, 34),
+&"limestone_cave": Vector2(8, 32),
+&"balsa_vacia": Vector2(11, 34),
+&"uvero": Vector2(6, 30)
+})
+poi_count = Vector2i(4, 5)
+guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"balsa_vacia"])
+poi_chances = Dictionary[StringName, float]({
+&"limestone_cave": 1.0,
+&"uvero": 1.0
+})
+rolled_poi_count = Vector2i(0, 1)
+
+[sub_resource type="Resource" id="Resource_reef_2"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+from_stage = 2
+grid_size = Vector2i(128, 96)
+land_cells = Vector2i(2000, 2600)
+land_fraction = Vector2(0.16, 0.22)
+max_inland_distance_tiles = 16
+shape_length_tiles = Vector2i(135, 165)
+shape_bend_degrees = Vector2i(170, 215)
+shape_half_width_tiles = Vector2i(6, 9)
+shape_even_turns = true
+shape_min_spine_tiles = 125
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(25, 45)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"flotsam_line": Vector2(4, 15),
+&"palm_grove": Vector2(8, 30),
+&"lobster_traps": Vector2(12, 45),
+&"limestone_cave": Vector2(15, 40),
+&"balsa_vacia": Vector2(20, 45),
+&"uvero": Vector2(10, 40)
+})
+poi_count = Vector2i(4, 5)
+guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"balsa_vacia"])
+poi_chances = Dictionary[StringName, float]({
+&"limestone_cave": 1.0,
+&"uvero": 0.5
+})
+rolled_poi_count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_reef_3"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+from_stage = 3
+grid_size = Vector2i(128, 112)
+land_cells = Vector2i(2700, 3300)
+land_fraction = Vector2(0.18, 0.24)
+max_inland_distance_tiles = 16
+shape_length_tiles = Vector2i(185, 210)
+shape_bend_degrees = Vector2i(235, 270)
+shape_half_width_tiles = Vector2i(6, 9)
+shape_even_turns = true
+shape_min_spine_tiles = 175
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(24, 56)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"flotsam_line": Vector2(4, 18),
+&"palm_grove": Vector2(8, 36),
+&"lobster_traps": Vector2(14, 56),
+&"limestone_cave": Vector2(18, 50),
+&"balsa_vacia": Vector2(22, 56),
+&"uvero": Vector2(12, 50)
+})
+poi_spread_walk_s = 32.0
+poi_count = Vector2i(5, 6)
+guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"limestone_cave", &"balsa_vacia"])
+poi_chances = Dictionary[StringName, float]({
+&"uvero": 0.5
+})
+rolled_poi_count = Vector2i(-1, -1)
+
+[sub_resource type="Resource" id="Resource_reef_4"]
+script = ExtResource("2_row")
+chain_id = &"reef_traps"
+from_stage = 4
+grid_size = Vector2i(128, 128)
+land_cells = Vector2i(3400, 4100)
+land_fraction = Vector2(0.2, 0.26)
+max_inland_distance_tiles = 16
+shape_length_tiles = Vector2i(235, 260)
+shape_bend_degrees = Vector2i(285, 320)
+shape_half_width_tiles = Vector2i(6, 9)
+shape_even_turns = true
+shape_min_spine_tiles = 225
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(27, 68)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"flotsam_line": Vector2(4, 20),
+&"palm_grove": Vector2(8, 42),
+&"lobster_traps": Vector2(16, 68),
+&"limestone_cave": Vector2(20, 60),
+&"balsa_vacia": Vector2(25, 68),
+&"uvero": Vector2(14, 60)
+})
+poi_spread_walk_s = 44.0
+poi_count = Vector2i(5, 6)
+guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"limestone_cave", &"balsa_vacia"])
+poi_chances = Dictionary[StringName, float]({
+&"uvero": 0.75
+})
+rolled_poi_count = Vector2i(-1, -1)
+
+[resource]
+script = ExtResource("1_table")
+rows = Array[ExtResource("2_row")]([SubResource("Resource_reef_1"), SubResource("Resource_reef_2"), SubResource("Resource_reef_3"), SubResource("Resource_reef_4")])

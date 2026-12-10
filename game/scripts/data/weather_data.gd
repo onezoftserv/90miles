@@ -18,6 +18,8 @@ enum Trigger {
 	SCRIPTED,
 	CHANCE,
 	DURING_STATE,
+	## Never rolled: it breaks when the host's squall pressure reaches its goal (squall-pressure).
+	PRESSURE,
 }
 
 ## What the chance is rolled per.

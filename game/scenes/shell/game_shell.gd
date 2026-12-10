@@ -39,6 +39,7 @@ const LOBBY_SCENE: PackedScene = preload("res://scenes/shell/lobby_screen.tscn")
 const HOST_LOST_SCENE: PackedScene = preload("res://scenes/ui/host_lost_screen.tscn")
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/run_hud.tscn")
 const TINT_SCENE: PackedScene = preload("res://scenes/world/day_night_tint.tscn")
+const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
 ## A run's first morning: the clock reads 06:00, the start of dawn (docs/GAME_DESIGN.md §5).
 const RUN_START_TIME_S: float = 0.0
 ## The title's line when hosting failed and the backend table has no line for the reason (an
@@ -78,6 +79,8 @@ var death_lines: DeathLines
 var arrival_lines: DeathLines
 ## The host's rematch call, on a child named "Rematch" that outlives every run (design D2).
 var rematch: RunRematch
+## travel-fade: this peer's screen fade, over the HUD and the screens. Drawing only.
+var fade: ScreenFade
 var _run_started_s: float = 0.0
 ## While the local rider waits on the shore: who is still playing (null outside a run).
 var _wait_label: Label
@@ -118,6 +121,8 @@ func _ready() -> void:
 	rematch.name = "Rematch"
 	add_child(rematch)
 	rematch.called.connect(_on_rematch_called)
+	fade = FADE_SCENE.instantiate() as ScreenFade
+	add_child(fade)
 	apply_display()
 	apply_pixel_filter()
 	apply_flashes()
@@ -514,6 +519,8 @@ func _build_run(as_client: bool = false) -> void:
 	travel.left_the_chain.connect(_check_run_over)
 	# la-travesia: this peer's libreta (its profile sits beside the settings file).
 	LibretaKeeper.attach(travel, Perfil.path_beside(settings_path))
+	# travel-fade: an island's line is also read on the fade that brings the island in.
+	LibretaKeeper.of(session).line_written.connect(_on_libreta_line)
 	# first-voices: the run's standing NPCs (Ramón on the first reef).
 	NpcKeeper.attach(travel)
 	var routes := session.get_node(^"Routes") as IslandRoutes
@@ -534,7 +541,11 @@ func _enter_run() -> void:
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
 	# without restarting the day or rolling weather.
 	if session.multiplayer.is_server():
-		WeatherManager.start(RUN_START_TIME_S)
+		# squall-pressure: the run seed picks when squalls break, and the islands reached how fast.
+		var weather_seed: Variant = session.world_state.get("run_seed", 0)
+		WeatherManager.start(RUN_START_TIME_S, weather_seed if weather_seed is int else 0)
+		if travel != null:
+			WeatherManager.sky.weather.islands_source = travel.get.bind(&"islands_reached")
 	else:
 		WeatherManager.follow()
 	tint = TINT_SCENE.instantiate() as DayNightTint
@@ -558,6 +569,10 @@ func _enter_run() -> void:
 	var sounds := RunSounds.new()
 	hud.add_child(sounds)
 	sounds.bind(session, session.multiplayer.get_unique_id(), hud.needle)
+	# patrol-sounds: this peer's landing steps and its own Pisadas; freed with the HUD.
+	var patrol_cues := PatrolCues.new()
+	hud.add_child(patrol_cues)
+	patrol_cues.bind(session, session.multiplayer.get_unique_id())
 	_wait_label = _make_wait_label()
 	hud.add_child(_wait_label)
 
@@ -568,6 +583,9 @@ func _end_run() -> void:
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.
 	get_tree().paused = false
+	# travel-fade: a fade a feature was holding over this run goes with it.
+	if fade != null:
+		fade.release()
 	if tint != null:
 		tint.free()
 		tint = null
@@ -610,6 +628,9 @@ func _on_route_started(route_id: StringName, peer_ids: Array[int]) -> void:
 	CrossingCreatures.attach(crossing, island.layout.chain_family, DataEnums.DistanceBand.COAST)
 	crossing.ended.connect(_on_crossing_ended.bind(crossing))
 	crossings.append(crossing)
+	# travel-fade: this peer's own launch is a fade, not a cut. The crossing already runs under it.
+	if peer_ids.has(session.multiplayer.get_unique_id()):
+		fade.cover(fade.tuning.travel_color)
 	_check_run_over()
 
 
@@ -633,6 +654,9 @@ func _on_progress_received(restored: Array[Crossing]) -> void:
 func _on_crossing_ended(finished: CrossingResult, crossing: Crossing) -> void:
 	crossings.erase(crossing)
 	crossing_results.append(finished)
+	# travel-fade: this peer's own crossing ending is a fade; the island after it joins the same one.
+	if session != null and finished.riders.has(session.multiplayer.get_unique_id()):
+		fade.cover(fade.tuning.travel_color)
 	if session != null:
 		travel.crossing_ended(finished)
 	crossing.queue_free()
@@ -650,6 +674,8 @@ func _in_crossing(peer_id: int) -> bool:
 # The next island is live: this is its node and its routes now.
 func _on_island_loaded(loaded: SandbarIsland) -> void:
 	island = loaded
+	# travel-fade: the island is already built and live; the fade only brings its picture in.
+	fade.cover(fade.tuning.travel_color)
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)
@@ -667,6 +693,9 @@ func _check_run_over() -> void:
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
 	LibretaKeeper.close(session, made)
+	# travel-fade: white for this peer's landing, black for every other ending. The summary is
+	# already up under it.
+	fade.cover(fade.ending_colour(made.ending))
 	WeatherManager.stop()
 	# The HUD (and its pause menu) goes with the run: nothing under the summary can pause it. It
 	# stops taking input first, so no key reaches it in the frame before it is freed (inventory-hud).
@@ -687,7 +716,18 @@ func _check_run_over() -> void:
 	summary.restart_requested.connect(_restart_solo if solo else _rematch)
 
 
+# travel-fade: an island's own libreta line (never a note about someone met) on the covered screen.
+func _on_libreta_line(entry: Dictionary) -> void:
+	if entry.has("note") or session == null:
+		return
+	var locale: String = CoopSession.locale_of(session)
+	fade.set_line(Libreta.header(entry, locale), Libreta.text(entry, locale))
+
+
 func _process(_delta: float) -> void:
+	# travel-fade "No blend behind a fade": the day's tint is never seen mid-blend as a fade clears.
+	if tint != null and fade != null and fade.is_opaque():
+		tint.snap()
 	if _wait_label != null and session != null:
 		var text: String = waiting_text(session)
 		_wait_label.text = text

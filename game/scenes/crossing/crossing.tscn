@@ -17,6 +17,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/sea/debris.png" id="15_debris"]
 [ext_resource type="Texture2D" path="res://assets/art/sea/debris_surf.png" id="16_debris_surf"]
 [ext_resource type="Texture2D" path="res://assets/art/fx/leak_spurt.png" id="17_spurt"]
+[ext_resource type="Script" path="res://scenes/creatures/wildlife_view.gd" id="18_wildlife"]
 
 [node name="Crossing" type="Node2D"]
 script = ExtResource("1_crossing")
@@ -58,3 +59,6 @@ z_index = -20
 script = ExtResource("4_boards")
 water_line_row = 27
 foam_color = Color(0.56078434, 0.8784314, 0.9411765, 1)
+
+[node name="Wildlife" type="Node2D" parent="."]
+script = ExtResource("18_wildlife")

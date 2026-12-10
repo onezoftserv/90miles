@@ -142,8 +142,11 @@ func test_a_clients_rain_catcher_is_placed_by_its_own_player_and_built_on_both_p
 	var hud := _hud(client)
 	watch_signals(hud.craft_list)
 	hud.craft_list.open(_bench(client))
-	assert_eq(hud.craft_list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia"]))
-	assert_true(hud.craft_list.choose(1), "the client chooses Recogedor de lluvia")
+	# rope-refining (2026-12-10): the bench list also holds the three refining recipes, so the rain
+	# catcher is found by name instead of at row 1.
+	var rows: PackedStringArray = hud.craft_list.row_texts()
+	assert_true(rows.has("Fogata") and rows.has("Recogedor de lluvia"), "both structures are listed")
+	assert_true(hud.craft_list.choose(rows.find("Recogedor de lluvia")), "the client chooses Recogedor de lluvia")
 	assert_signal_emitted_with_parameters(hud.craft_list, "craft_sent", [&"rain_catcher", _bench_path(client)])
 	var theirs := await _wait_for_site(client, &"rain_catcher")
 	var hosts := _sites(host, &"rain_catcher")

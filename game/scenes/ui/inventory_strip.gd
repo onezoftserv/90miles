@@ -302,11 +302,22 @@ func _process(delta: float) -> void:
 		_give_latched = _give_pressed()
 		return
 	visible = true
+	_hold_selected()
 	_update_use(delta)
 	_update_give(delta)
 	# A downed teammate may have come into reach, which changes the use the line names.
 	_show_line()
 	_show_dimming(false)
+
+
+# tool-verbs: the selected slot's item is the one in hand. The local body takes it at once (the
+# prompt reads it) and the host is told when it changes; a new body (a rejoin) is told again.
+func _hold_selected() -> void:
+	if body.held_slot == selected:
+		return
+	body.held_slot = selected
+	if session != null and is_instance_valid(session) and session.is_inside_tree():
+		session.hold_slot(selected)
 
 
 ## Whether the use button may start a use now: what lets a slot input through, and no crafting

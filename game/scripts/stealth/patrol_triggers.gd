@@ -14,6 +14,8 @@ extends RefCounted
 const TILE: float = 16.0
 ## What `distance_at` answers for a cell that is not land.
 const NOT_LAND: float = 0.0
+## What `movement_reach_tiles` answers for a movement no boat picks up without its beam.
+const NO_REACH: float = -1.0
 
 ## Euclidean distance in tiles from each land cell's centre to the nearest sea cell's centre.
 var sea_distance: Dictionary[Vector2i, float] = {}
@@ -147,11 +149,24 @@ func noise_heard(boat: Vector2, source: Vector2, radius_tiles: float, in_sight: 
 ## or floating within `water_spot_radius_tiles`, with SIGHT not among the weather's
 ## `disabled_senses`. A diver is never spotted this way.
 func water_spots(movement: MovementStep.Move, player: Vector2, boat: Vector2, disabled_senses: Array[DataEnums.Sense], in_sight: bool) -> bool:
-	if not in_sight or disabled_senses.has(DataEnums.Sense.SIGHT):
+	if not in_sight:
 		return false
+	var reach: float = movement_reach_tiles(movement, water_radius_tiles, disabled_senses)
+	return reach != NO_REACH and boat.distance_to(player) <= reach
+
+
+## How far, in tiles, a player moving `movement` gives themselves away to a boat in sight without its
+## beam, for a boat whose `water_spot_radius_tiles` is `water_radius`: that radius while swimming or
+## floating with SIGHT working, NO_REACH for a dive, for every move on land and when SIGHT is among
+## the weather's `disabled_senses`. `water_spots` judges by this number, and the Pisadas cue
+## (patrol-sounds, StepNoise) plays and draws it, so what the player hears and sees is what the boat
+## uses.
+static func movement_reach_tiles(movement: MovementStep.Move, water_radius: float, disabled_senses: Array[DataEnums.Sense]) -> float:
+	if disabled_senses.has(DataEnums.Sense.SIGHT):
+		return NO_REACH
 	if movement != MovementStep.Move.SWIM and movement != MovementStep.Move.FLOAT:
-		return false
-	return boat.distance_to(player) <= water_radius_tiles
+		return NO_REACH
+	return water_radius
 
 
 # --- the build -------------------------------------------------------------------------------

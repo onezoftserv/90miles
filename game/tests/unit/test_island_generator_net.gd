@@ -3,11 +3,14 @@ extends GutTest
 ## same generated reef from the run seed, a bad travel message changes nothing, a late joiner builds
 ## the host's island from the world state, a client whose template differs takes the host's text
 ## once, and a client sees the dawn refill without placing anything.
+## Re-pinned 2026-12-10 (reef-growth): the run seed is 10, the first whose island 3 (the journey's
+## first, smallest reef) draws the cave, so the seep's dawn refill has a seep; the tampered template
+## drops an ambient entry, a field no growth row replaces (the rows replace the POI tables).
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TIMEOUT_S: float = 6.0
 const REEF: StringName = &"reef_traps"
-const RUN_SEED: int = 1
+const RUN_SEED: int = 10
 
 var net: NetHarness
 var island: GeneratedIsland
@@ -52,7 +55,7 @@ func _tampered_setup(session: CoopSession) -> void:
 
 func _tampered() -> ChainData:
 	var copy := ReefSamples.chain().duplicate() as ChainData
-	copy.poi_chances = {&"palm_grove": 0.0 if not island.built.palms.is_empty() else 1.0}
+	copy.ambient_resources = copy.ambient_resources.slice(0, copy.ambient_resources.size() - 1)
 	return copy
 
 
@@ -100,7 +103,7 @@ func test_host_and_client_land_on_the_same_reef() -> void:
 	var client := pair[1]
 	_to_reef(host, pair)
 	assert_true(await wait_until(_on_reef(pair), TIMEOUT_S), "both peers build the reef")
-	assert_eq(IslandSource.hash_of(_layout(host)), island.island_hash, "the host's is island 3 for run seed 1")
+	assert_eq(IslandSource.hash_of(_layout(host)), island.island_hash, "the host's is island 3 for the run seed")
 	assert_eq(IslandSource.hash_of(_layout(client)), island.island_hash, "the client's is the same")
 	assert_eq(_layout(client).rows, _layout(host).rows)
 	assert_eq(_travel(client).history.current_id(), REEF)

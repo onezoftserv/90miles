@@ -22,10 +22,15 @@ script = ExtResource("1_kd68g")
 meter = 5
 amount = 10.0
 
+[sub_resource type="Resource" id="Resource_cool"]
+script = ExtResource("1_kd68g")
+meter = 3
+amount = -12.0
+
 [sub_resource type="Resource" id="Resource_sy1ah"]
 script = ExtResource("5_hnyi4")
 time_s = 1.0
-effects = Array[ExtResource("1_kd68g")]([SubResource("Resource_d8b7p"), SubResource("Resource_rbx8c"), SubResource("Resource_k1w7w")])
+effects = Array[ExtResource("1_kd68g")]([SubResource("Resource_d8b7p"), SubResource("Resource_rbx8c"), SubResource("Resource_k1w7w"), SubResource("Resource_cool")])
 
 [resource]
 script = ExtResource("3_vvgu2")

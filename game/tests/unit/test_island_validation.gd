@@ -5,15 +5,23 @@ extends GutTest
 ## Re-pinned 2026-12-08 (island-zones): the grid is 128×96, land is 2,000–2,600 cells within 16
 ## tiles of water, anchors are 16 tiles apart, the raft site is 3–8 s from the landing and the
 ## rolled POI is the sea grape thicket.
+## Re-pinned 2026-12-10 (reef-growth): island 3 is generated from its growth row (stage 1: 96×72,
+## four or five zones, the cave rolled), so the checks read the staged chain (`ReefSamples.staged()`),
+## the guaranteed POI removed is the palm grove, the cells edited are found from the island's own
+## size, the capped island's fallback is its stage's (`IslandGenerator.spare_island`), and the
+## relaxed-attempts case runs on the template with the growth table set aside.
 
 const T := DataEnums.Terrain
 
+## The reef as island 3 is generated (its growth row applied), and the template itself.
 var chain: ChainData
+var base: ChainData
 var island: GeneratedIsland
 
 
 func before_all() -> void:
-	chain = ReefSamples.chain()
+	chain = ReefSamples.staged()
+	base = ReefSamples.chain()
 	island = ReefSamples.island(1)
 
 
@@ -65,8 +73,8 @@ func test_land_in_the_margin() -> void:
 
 
 func _islet(built: IslandLayout) -> Vector2i:
-	for y: int in range(10, 86):
-		for x: int in range(10, 118):
+	for y: int in range(10, built.size.y - 10):
+		for x: int in range(10, built.size.x - 10):
 			var clear: bool = true
 			for dy: int in range(-4, 5):
 				for dx: int in range(-4, 5):
@@ -88,7 +96,7 @@ func test_two_landmasses() -> void:
 
 func test_a_land_cell_17_tiles_from_water() -> void:
 	var built := _fresh()
-	var middle := Vector2i(64, 48)
+	var middle: Vector2i = built.size / 2
 	for dy: int in range(-17, 18):
 		for dx: int in range(-17, 18):
 			built.terrain.set_cell(middle + Vector2i(dx, dy), T.SCRUB)
@@ -98,9 +106,9 @@ func test_a_land_cell_17_tiles_from_water() -> void:
 func test_a_missing_guaranteed_poi() -> void:
 	var pois: Array[Dictionary] = []
 	for placed: Dictionary in _pois():
-		if placed["id"] != &"limestone_cave":
+		if placed["id"] != &"palm_grove":
 			pois.append(placed)
-	assert_true(_has(_failures(_fresh(), pois), "pois: guaranteed limestone_cave"))
+	assert_true(_has(_failures(_fresh(), pois), "pois: guaranteed palm_grove"))
 
 
 func test_two_anchors_15_tiles_apart() -> void:
@@ -155,7 +163,7 @@ func test_a_far_end_beyond_its_band() -> void:
 		if _land(built, grid.cell_of(i)):
 			far = maxi(far, walk[i])
 	var short := chain.duplicate() as ChainData
-	short.far_end_walk_s = Vector2(25.0, far / PoiPlacer.HALF_TILES_PER_S - 1.0)
+	short.far_end_walk_s = Vector2(chain.far_end_walk_s.x, far / PoiPlacer.HALF_TILES_PER_S - 1.0)
 	assert_true(_has(_failures(built, _pois(), short), "walk: far end"))
 	assert_false(_has(_failures(built), "walk: far end"), "inside the real band")
 
@@ -176,8 +184,10 @@ func test_every_reef_is_accepted_within_the_cap() -> void:
 func test_the_cap_gives_the_fallback_island() -> void:
 	var never := func(_candidate: GeneratedIsland) -> PackedStringArray:
 		return PackedStringArray(["test: rejected"])
-	var capped: GeneratedIsland = IslandGenerator.generate(1, 3, chain, GameState.content, never)
-	var spare: GeneratedIsland = IslandGenerator.generate(9090, 0, chain)
+	var capped: GeneratedIsland = IslandGenerator.generate(1, 3, base, GameState.content, never)
+	var spare: GeneratedIsland = IslandGenerator.spare_island(chain)
+	assert_false(spare.fallback, "the first reef's fallback island is found within the cap")
+	assert_eq(spare.built.size, chain.grid_size, "and is the first reef's size")
 	assert_true(capped.fallback, "the fallback was used")
 	assert_eq(capped.attempts, 50)
 	assert_eq(capped.layout.id, &"reef_traps_3", "under the requested island's id")
@@ -187,11 +197,14 @@ func test_the_cap_gives_the_fallback_island() -> void:
 
 
 func test_the_last_attempts_drop_rolled_pois() -> void:
-	var always := chain.duplicate() as ChainData
+	# The template's own rule (each rolled POI on its chance), without a growth row.
+	IslandGrowth.use(IslandGrowthData.new())
+	var always := base.duplicate() as ChainData
 	always.poi_chances = {&"uvero": 1.0}
 	var late := func(candidate: GeneratedIsland) -> PackedStringArray:
 		return PackedStringArray() if candidate.report["relaxed"] else PackedStringArray(["test: too early"])
 	var relaxed: GeneratedIsland = IslandGenerator.generate(1, 3, always, GameState.content, late)
+	IslandGrowth.use(null)
 	assert_false(relaxed.fallback)
 	# island-zones: the first relaxed attempt may itself be rerolled (a far end outside its band),
 	# so the accepted one is any of the relaxed five.
@@ -204,6 +217,7 @@ func test_the_last_attempts_drop_rolled_pois() -> void:
 
 
 func test_the_fallback_island_of_the_reef_passes_every_check() -> void:
-	var spare: GeneratedIsland = IslandGenerator.generate(chain.fallback_seed, 0, chain)
+	# Index 0 is before the ramp: the template itself, with no growth row.
+	var spare: GeneratedIsland = IslandGenerator.generate(base.fallback_seed, 0, base)
 	assert_false(spare.fallback, "the fallback island is found without a fallback")
-	assert_eq(_failures(spare.built, spare.pois), PackedStringArray())
+	assert_eq(_failures(spare.built, spare.pois, base), PackedStringArray())

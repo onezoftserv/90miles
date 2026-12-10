@@ -66,6 +66,10 @@ func place(landing_rng: RandomNumberGenerator, pois_rng: RandomNumberGenerator, 
 		return
 	_place_raft_site(landing_rng)
 	_place_pois(pois_rng, relaxed)
+	# reef-growth: zones bunched on one arm make a short island of a long one; rerolled here,
+	# before the pick-ups and the layout are made.
+	if failures.is_empty() and not _zones_spread():
+		return
 	_place_ambient(pickups_rng)
 	_roll_routes(routes_rng)
 
@@ -85,6 +89,47 @@ func _far_end_fits() -> bool:
 	if far >= band.x and far <= band.y:
 		return true
 	failures.append("walk: far end is %.1f s away, not %.1f-%.1f" % [far / HALF_TILES_PER_S, chain.far_end_walk_s.x, chain.far_end_walk_s.y])
+	return false
+
+
+## reef-growth: half-tiles a lone walker covers between the two POI centres lying farthest apart:
+## the walk from the centre farthest from the landing (`walked`, ties in list order) to the centre
+## farthest from it. 0 with fewer than two POIs.
+static func zone_spread(grid_of: IslandGrid, walkable_mask: PackedInt32Array, placed: Array[Dictionary], walked: PackedInt32Array) -> int:
+	var from := Vector2i(-1, -1)
+	var far: int = -1
+	var centres: Array[Vector2i] = []
+	for poi: Dictionary in placed:
+		var centre: Vector2i = poi.get("centre", poi["anchor"])
+		if not grid_of.has(centre):
+			continue
+		centres.append(centre)
+		var at: int = walked[grid_of.index_of(centre)]
+		if at > far:
+			far = at
+			from = centre
+	if centres.size() < 2 or far < 0:
+		return 0
+	var across: PackedInt32Array = grid_of.chamfer_walk(walkable_mask, from)
+	var spread: int = 0
+	for centre: Vector2i in centres:
+		spread = maxi(spread, across[grid_of.index_of(centre)])
+	return spread
+
+
+## The least half-tiles of `zone_spread` a chain asks: its seconds raised by 7%, as a lower band.
+static func spread_floor(seconds: float) -> int:
+	return ceili(seconds * LOWER_BAND_RAISE * HALF_TILES_PER_S)
+
+
+# Whether the zones lie as far apart as the chain asks (always, when it asks nothing).
+func _zones_spread() -> bool:
+	if chain.poi_spread_walk_s <= 0.0:
+		return true
+	var spread: int = zone_spread(grid, walkable, pois, walk)
+	if spread >= spread_floor(chain.poi_spread_walk_s):
+		return true
+	failures.append("walk: zones spread %.1f s, under %.1f" % [spread / HALF_TILES_PER_S, chain.poi_spread_walk_s])
 	return false
 
 
@@ -193,11 +238,16 @@ func _place_pois(rng: RandomNumberGenerator, relaxed: bool) -> void:
 		if not seen.has(poi_id):
 			rolled.append(String(poi_id))
 	rolled.sort()
-	for poi_id: String in rolled:
-		var chance: float = chain.poi_chances[StringName(poi_id)]
-		var kept: bool = IslandSeeds.roll(rng, chance)
-		if kept and not relaxed:
-			order.append({"id": StringName(poi_id), "required": false})
+	if chain.rolled_poi_count.y >= 0:
+		for poi_id: StringName in _drawn(rolled, rng):
+			if not relaxed:
+				order.append({"id": poi_id, "required": false})
+	else:
+		for poi_id: String in rolled:
+			var chance: float = chain.poi_chances[StringName(poi_id)]
+			var kept: bool = IslandSeeds.roll(rng, chance)
+			if kept and not relaxed:
+				order.append({"id": StringName(poi_id), "required": false})
 	for entry: Dictionary in order:
 		var poi := catalog.get_entry(&"pois", entry["id"]) as PoiData
 		if poi == null:
@@ -207,6 +257,28 @@ func _place_pois(rng: RandomNumberGenerator, relaxed: bool) -> void:
 			failures.append("poi %s: fits nowhere" % poi.id)
 	if pois.size() < chain.poi_count.x or pois.size() > chain.poi_count.y:
 		failures.append("pois: %d placed, not %d-%d" % [pois.size(), chain.poi_count.x, chain.poi_count.y])
+
+
+# reef-growth: a drawn number of the rolled zones (ChainData.rolled_poi_count), picked one at a
+# time by weight (their `poi_chances`, in thousandths) from `rolled`, which is sorted by id. The
+# draws are made whether or not the attempt is relaxed, so the generator's stream does not move.
+func _drawn(rolled: Array[String], rng: RandomNumberGenerator) -> Array[StringName]:
+	var picked: Array[StringName] = []
+	var rest: Array[String] = rolled.duplicate()
+	var wanted: int = rng.randi_range(maxi(0, chain.rolled_poi_count.x), maxi(0, chain.rolled_poi_count.y))
+	while picked.size() < wanted and not rest.is_empty():
+		var total: int = 0
+		for poi_id: String in rest:
+			total += maxi(0, roundi(chain.poi_chances[StringName(poi_id)] * 1000.0))
+		if total <= 0:
+			break
+		var draw: int = rng.randi_range(0, total - 1)
+		for k: int in rest.size():
+			draw -= maxi(0, roundi(chain.poi_chances[StringName(rest[k])] * 1000.0))
+			if draw < 0:
+				picked.append(StringName(rest.pop_at(k)))
+				break
+	return picked
 
 
 ## A POI's centre: of its cells (the anchor and every piece), the one reached from the landing that

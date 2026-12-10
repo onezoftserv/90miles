@@ -1,0 +1,57 @@
+# Spec Delta
+
+## ADDED Requirements
+
+### Requirement: Screen fade
+The shell SHALL own one screen fade, drawn over the HUD and the screens and under the run menu, on this peer only. It is drawing only: it SHALL never delay, pause or change the simulation, take input away from the game, or send anything to another peer; the host waits for no peer's fade, and the game is live under it. Its times and colours are data (`game/resources/fade_tuning.tres`): 0.4 s out, 0.4 s in, a 1.5 s hold while a libreta line shows and 0.15 s otherwise. A key, button or mouse press later than 0.25 s into a travel or ending fade clears it within 0.2 s and still reaches the game. The screen SHALL never stay covered: 5 s after it stopped being clear the fade clears itself, whatever asked for it. The fade runs while the tree is paused. Other features drive it through `fade_out(colour, seconds)`, which covers the screen until `fade_in(seconds)` (asking again starts the 5 s anew), and `is_busy()`. Exactly 1 player, offline, gets every fade; nothing here needs a teammate.
+
+#### Scenario: A threshold by itself
+- **GIVEN** a clear screen
+- **WHEN** a travel fade starts with no line
+- **THEN** the screen is half covered at 0.2 s, covered at 0.4 s, clearing after 0.15 s more and clear 0.4 s after that
+
+#### Scenario: A press skips it
+- **GIVEN** a travel fade holding on its line
+- **WHEN** the player presses any key
+- **THEN** the line goes and the screen is clear 0.2 s later
+
+#### Scenario: Never left covered
+- **GIVEN** a feature that called `fade_out` with black and never calls `fade_in`
+- **WHEN** 5 s pass
+- **THEN** the screen is clear and the fade is not busy
+
+#### Scenario: A held fade
+- **GIVEN** `fade_out` with a night blue over 1 s
+- **WHEN** 3 s pass and `fade_in` over 0.5 s is called
+- **THEN** the screen was covered from 1 s on, a press did not skip it, and it is clear 0.5 s after the call
+
+### Requirement: Fade around travel
+This peer's own launch, the end of its own crossing and every island load (the next island, a restart after a capture, a release) SHALL fade to black and back; a crossing's end and the island loaded after it are one fade. The line the libreta writes for the island reached SHALL read on the covered screen under its day and mile header, and the libreta card still shows it afterwards; an island that writes no line (island 1, an island restarted) holds only the short time, and a note about someone met is never a loading line. The island is loaded, the players are landed and the clock runs exactly as with no fade: in the same frame, on the same cells, with the same meters.
+
+#### Scenario: Solo travel
+- **GIVEN** one offline player whose crossing from the sandbar ends
+- **WHEN** the coast cay loads
+- **THEN** the fade to black that the crossing's end started is still the one running, it shows the libreta's line for island 2 under "Día 1 · Milla 20", and the screen is clear 0.4 + 1.5 + 0.4 s after it began
+
+#### Scenario: The game does not wait
+- **GIVEN** the same solo crossing's end run three times: with the fade stepped by hand, running, and stuck covered
+- **WHEN** the island has loaded and 30 ticks pass
+- **THEN** the island loaded in the same frame each time, the player stands on the same cell with the same health, energy and thirst, the tree is not paused and the clock ran the same
+
+#### Scenario: Solo launch
+- **GIVEN** one offline player at their raft
+- **WHEN** the raft launches
+- **THEN** the crossing already runs, the screen fades to black with no line and is clear 0.95 s later
+
+### Requirement: Fade at the run's end
+When the run ends, the screen SHALL fade to white on a peer whose player landed at the journey's end and to black on every other peer and for every other ending (death, the cutter); with "Reducir destellos" on, the landing's fade is a soft tone from the data, never full-screen white. The summary or the landing card is shown at once, as before, and the fade clears over it.
+
+#### Scenario: A solo death
+- **GIVEN** one offline player who dies of thirst
+- **WHEN** the run ends
+- **THEN** the summary is the screen on show in that frame, the fade is black, and it is clear within 2 s
+
+#### Scenario: A solo landing
+- **GIVEN** one offline player leaving the journey's last island alive
+- **WHEN** the run ends
+- **THEN** the fade is white, and with "Reducir destellos" on it is the soft tone

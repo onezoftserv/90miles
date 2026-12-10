@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="BuriedCacheTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/buried_loot.gd" id="1_loot"]
+[ext_resource type="Script" path="res://scripts/interaction/buried_cache_table.gd" id="2_table"]
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("1_loot")
+item_id = &"rope"
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("1_loot")
+item_id = &"cloth"
+count = 2
+weight = 3.0
+
+[sub_resource type="Resource" id="Resource_can"]
+script = ExtResource("1_loot")
+item_id = &"canned_food"
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("1_loot")
+item_id = &"nails"
+count = 3
+weight = 2.0
+
+[sub_resource type="Resource" id="Resource_jug"]
+script = ExtResource("1_loot")
+item_id = &"plastic_jug"
+weight = 1.0
+
+[sub_resource type="Resource" id="Resource_lighter"]
+script = ExtResource("1_loot")
+item_id = &"lighter"
+weight = 1.0
+
+[resource]
+script = ExtResource("2_table")
+island_chance = 0.6
+max_per_island = 1
+min_walk_tiles = 8
+clear_tiles = 2
+hand_hold_s = 6.0
+hand_energy = 5.0
+rolls = 2
+loot = Array[ExtResource("1_loot")]([SubResource("Resource_rope"), SubResource("Resource_cloth"), SubResource("Resource_can"), SubResource("Resource_nails"), SubResource("Resource_jug"), SubResource("Resource_lighter")])

@@ -17,6 +17,9 @@
 [ext_resource type="AudioStream" uid="uid://brem0md78ddri" path="res://assets/audio/sfx/thunder.wav" id="15_thunder"]
 [ext_resource type="AudioStream" uid="uid://bm0v5lparqla5" path="res://assets/audio/sfx/arrival.wav" id="16_arrival"]
 [ext_resource type="AudioStream" uid="uid://ccsnyouc1efft" path="res://assets/audio/sfx/compass_rattle.wav" id="17_compass_rattle"]
+[ext_resource type="AudioStream" uid="uid://bksopbaxf2q0x" path="res://assets/audio/sfx/footstep.wav" id="ps1_footstep"]
+[ext_resource type="AudioStream" uid="uid://box1j8sk4smun" path="res://assets/audio/sfx/swim_stroke.wav" id="ps2_swim_stroke"]
+[ext_resource type="AudioStream" uid="uid://bk10p1s1sv72a" path="res://assets/audio/sfx/oar_stroke.wav" id="ps3_oar_stroke"]
 
 [sub_resource type="Resource" id="Resource_sea"]
 script = ExtResource("2_data")
@@ -198,9 +201,45 @@ min_interval_s = 0.25
 fade_s = 1.0
 generated = true
 
+[sub_resource type="Resource" id="Resource_footstep"]
+script = ExtResource("2_data")
+id = &"footstep"
+stream = ExtResource("ps1_footstep")
+bus = 0
+volume_db = -10.0
+loop = false
+pitch_spread = 0.08
+min_interval_s = 0.1
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_swim_stroke"]
+script = ExtResource("2_data")
+id = &"swim_stroke"
+stream = ExtResource("ps2_swim_stroke")
+bus = 0
+volume_db = -9.0
+loop = false
+pitch_spread = 0.06
+min_interval_s = 0.15
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_oar_stroke"]
+script = ExtResource("2_data")
+id = &"oar_stroke"
+stream = ExtResource("ps3_oar_stroke")
+bus = 0
+volume_db = -5.0
+loop = false
+pitch_spread = 0.03
+min_interval_s = 0.2
+fade_s = 1.0
+generated = true
+
 [resource]
 script = ExtResource("1_bank")
-entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle")])
+entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke")])
 motor_low_db = -24.0
 motor_high_db = 0.0
 motor_near_tiles = 8.0

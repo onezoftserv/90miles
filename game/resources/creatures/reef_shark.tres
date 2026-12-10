@@ -48,3 +48,7 @@ low_energy_threshold = 20.0
 senses = Array[int]([0, 1])
 hearing_radius_tiles = 8.0
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule"), SubResource("Resource_reef")])
+leash_tiles = 14.0
+give_up_s = 1.5
+windup_s = 1.0
+scare_radius_tiles = 6.0

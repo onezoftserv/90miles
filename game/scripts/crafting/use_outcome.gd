@@ -3,7 +3,8 @@ extends RefCounted
 ## What a use would do to whoever it goes on (damage-feedback design D11, D12), worked out on scratch
 ## copies of their meters, never the real ones, through the same rules the host applies
 ## (EffectApplier.add_meter_to, SurvivalMeters.set_status): a hunger gain is a meal with its energy,
-## and energy keeps the starving cap. Only meter gains at once and cures are tried; any other kind
+## and energy keeps the starving cap. Only meter gains at once, coolings at once (a loss of Calor:
+## cooling-food) and cures are tried; any other kind
 ## of effect (a revive, items, routes, flags, a delay, a change over time, a loss, or a kind the host
 ## does not apply yet) counts as doing something.
 
@@ -68,13 +69,23 @@ static func useful_gains(action: ItemUseData, actor: PlayerBody, target: PlayerB
 	return gains
 
 
-## Whether a dry run tries `effect`: a meter gain at once or a cure, with no delay.
+## Whether a dry run tries `effect`: a meter gain at once, a cooling at once or a cure, with no delay.
 static func tried(effect: EffectData) -> bool:
 	if effect == null or effect.delay_s > 0.0:
 		return false
 	if effect.kind == EffectData.Kind.CURE_STATUS:
 		return true
-	return effect.kind == EffectData.Kind.METER_ADD and effect.amount > 0.0 and effect.duration_s <= 0.0
+	if effect.kind != EffectData.Kind.METER_ADD or effect.duration_s > 0.0:
+		return false
+	return effect.amount > 0.0 or cools(effect)
+
+
+## Whether `effect` lowers Calor at once (cooling-food, crafting-inventory "Cooling food"): heat is
+## the one meter whose loss is the good the item does, so a cooling is tried like a gain and does
+## nothing for a player whose Calor is already at 0.
+static func cools(effect: EffectData) -> bool:
+	return effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.HEAT \
+		and effect.amount < 0.0 and effect.duration_s <= 0.0 and effect.delay_s <= 0.0
 
 
 static func _apply(effect: EffectData, scratch: SurvivalMeters) -> void:

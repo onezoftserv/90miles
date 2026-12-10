@@ -28,6 +28,10 @@ extends Control
 ## the launch warning while a patrol would see the launch. A raft's launch prompt adds its state
 ## (inventory-hud "The raft's prompt shows its state", island-stop): "Balsa 48/100", its fittings,
 ## and a warning line below half its maximum; a raft job's prompt is a build site's.
+## The verb is the one the tool in the local player's hand gives on that target (tool-verbs,
+## inventory-hud "The prompt names the tool's verb"): "[E] Cavar la arena removida" with the
+## shovel-oar selected, "[E] Escarbar la arena removida" with nothing that digs; the ring fills over
+## the hold that tool leaves. `Interactable.prompt_id_for` and `hold_time_for` answer both.
 
 ## The local player's press landed on a workbench: the HUD opens the crafting list there.
 signal bench_pressed(bench: Workbench)
@@ -415,8 +419,11 @@ func _first_line_chars(on: Interactable) -> int:
 	return floori((MAX_WIDTH - (RING_SPACE if _has_ring(on) else 0.0)) / GLYPH_PX)
 
 
+# A timed hold: the interactable's own or (tool-verbs) the one the tool in the local hand gives.
 func _has_ring(on: Interactable) -> bool:
-	return on.hold_time_s > 0.0
+	if on.hold_time_s > 0.0:
+		return true
+	return on.tool_verb_for(body) != null and on.hold_time_for(body) > 0.0
 
 
 # Lays out `shown` over the target; with a bar, the last line is its percentage.

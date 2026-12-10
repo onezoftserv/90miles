@@ -90,12 +90,23 @@ func test_clients_never_roll() -> void:
 	assert_eq(cycle.current.id, &"calm")
 
 
-func test_squall_chance_from_the_data_is_one_in_four() -> void:
-	# Follows the provisional roll weights in resources/weather: retune them, retune this.
+func test_the_shipped_squall_is_never_rolled() -> void:
+	# Re-pinned 2026-12-10 (squall-pressure): this pinned a 1 in 4 roll per phase. The squall now
+	# breaks from the pressure (test_squall_pressure.gd), so its trigger takes it out of the phase roll.
 	var states: Array[WeatherData] = []
 	for id: StringName in [&"calm", &"squall"]:
 		states.append(GameState.content.get_entry(&"weather", id) as WeatherData)
+	assert_eq((states[1] as WeatherData).trigger, WeatherData.Trigger.PRESSURE)
+	# The weight stays: the crossing still reads it for its own squall (CrossingPlan).
 	assert_almost_eq(WeatherCycle.chance_of(states, &"squall", P.DAY), 0.25, 0.0001)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var shipped := WeatherCycle.new(states, rng)
+	watch_signals(shipped)
+	for i: int in 40:
+		shipped.on_phase_started(P.DAY)
+	assert_signal_not_emitted(shipped, "weather_warned")
+	assert_eq(shipped.current.id, &"calm")
 
 
 func test_seeded_rolls_are_repeatable() -> void:

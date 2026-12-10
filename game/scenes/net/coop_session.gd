@@ -120,6 +120,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"weather_left_s": TYPE_FLOAT,
 	"pending": TYPE_STRING_NAME,
 	"pending_in_s": TYPE_FLOAT,
+	# squall-pressure: 1 while a squall is forecast (WorldSky.FORECAST_KEY).
+	"forecast": TYPE_INT,
 	# The island the host is on (an id in game/resources/islands/, or a chain in chains/ for a
 	# generated island, with its index and hash) and the peers waiting out of play on it, for a
 	# joiner or a rejoined player.
@@ -731,6 +733,21 @@ func craft(recipe_id: StringName, station_path: NodePath) -> void:
 ## or, with 0, on themself.
 func use_item(slot: int, use_index: int, target_peer: int = 0) -> void:
 	request_use.rpc_id(HOST_ID, slot, use_index, target_peer)
+
+
+## tool-verbs: this peer's player takes the item in inventory `slot` in hand (-1: nothing). The
+## host keeps it on that player's body and reads it when an interaction asks for the tool's verb.
+func hold_slot(slot: int) -> void:
+	request_hold.rpc_id(HOST_ID, slot)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_hold(slot: int) -> void:
+	if not multiplayer.is_server():
+		return
+	var holder := body(_sender())
+	if holder != null and slot >= -1 and slot < holder.inventory.slots.size():
+		holder.held_slot = slot
 
 
 ## This peer's player deposits what they carry into the build site at `site_path` and works it.

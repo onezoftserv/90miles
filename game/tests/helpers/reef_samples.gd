@@ -1,7 +1,8 @@
 class_name ReefSamples
 extends RefCounted
 ## island-generator tests: generated reefs shared by every test script in the run, so the 200-seed
-## loops generate each island once. Run seeds are 1–200 and the island index is 3.
+## loops generate each island once. Run seeds are 1–200 and the island index is 3 (reef-growth:
+## the first and smallest reef of the journey, ramp stage 1).
 
 const CHAIN_PATH: String = "res://resources/chains/reef_traps.tres"
 const INDEX: int = 3
@@ -12,6 +13,12 @@ static var _cache: Dictionary[int, GeneratedIsland] = {}
 
 static func chain() -> ChainData:
 	return load(CHAIN_PATH) as ChainData
+
+
+## reef-growth: the reef as island `index` of the journey is generated (the template with its
+## growth row's size, land, zones and walk bands). What `island` obeys is `staged()`, not `chain()`.
+static func staged(index: int = INDEX) -> ChainData:
+	return IslandGrowth.at_index(chain(), index)
 
 
 ## Island 3 of the reef for `run_seed`, generated once per run.

@@ -10,6 +10,8 @@ signal meter_changed(meter: DataEnums.Meter, value: float)
 signal energy_changed(value: float)
 signal sunstroke_changed(active: bool)
 signal hallucinating_changed(active: bool)
+## Every peer: the Ánimo tier changed (animo-tiers; an index into `animo.tiers`, 0 at rest).
+signal animo_tier_changed(tier: int)
 signal downed_changed(is_downed: bool)
 signal last_stand_changed(active: bool)
 ## A free revive (the Medalla) stood the player up at 0 health.
@@ -34,6 +36,9 @@ const ALL_METERS: Array[DataEnums.Meter] = [
 
 ## Rates and thresholds. The numbers live in the .tres, never in code.
 @export var tuning: SurvivalTuning = preload("res://resources/survival_tuning.tres")
+## animo-tiers: the Ánimo tiers and the forced visions. The numbers live in the .tres.
+## Loaded in `_init` when a scene sets none: a preload here keeps scripts alive at the editor's exit.
+@export var animo: AnimoTuning = null
 ## No other living player in the run (a one-player run or the last one alive): health 0 starts a
 ## last stand instead of downing. PlayerBody derives it on the host every tick.
 @export var solo: bool = false
@@ -94,6 +99,7 @@ var morale: float = MAX_VALUE:
 			return
 		morale = clamped
 		meter_changed.emit(DataEnums.Meter.MORALE, morale)
+		_retier()
 
 var health: float = MAX_VALUE:
 	set(value):
@@ -112,7 +118,24 @@ var sunstroke: bool = false:
 		sunstroke = value
 		sunstroke_changed.emit(sunstroke)
 
-## Morale below hallucinate_below. Other systems show the hallucinations.
+## The Ánimo tier (animo-tiers, survival-meters "Ánimo tiers"): an index into `animo.tiers`, 0 at
+## rest. It follows morale with each tier's enter and leave thresholds, on every peer, from the morale
+## that peer has (the host's own, a client's synced one), so nothing new is sent. The host derives
+## `hallucinating` and the lowest tier's cost from its own.
+var animo_tier: int = 0:
+	set(value):
+		if value == animo_tier:
+			return
+		animo_tier = value
+		animo_tier_changed.emit(animo_tier)
+
+## Host: seconds of forced visions left (the beach mushroom, too much rum, sunstroke). While it runs
+## the HALLUCINATING status is on, which is what reaches the other peers.
+var vision_left_s: float = 0.0
+
+## Seeing things: the Ánimo tier says so (morale fell below hallucinate_below and is not yet back at
+## the tier's leave_at) or visions are forced (the HALLUCINATING status). Synced; each client draws
+## los aparecidos for its own player and a small mark over a teammate (AparecidosView).
 var hallucinating: bool = false:
 	set(value):
 		if value == hallucinating:
@@ -150,6 +173,10 @@ var dead: bool = false:
 		if dead:
 			died.emit()
 
+## Doses toward forced visions and the seconds before they are forgotten (take_vision_dose). Host only.
+var _vision_doses: int = 0
+var _dose_left_s: float = 0.0
+
 ## Statuses on this player, one bit (1 << status) per DataEnums.Status (status-sync). The host
 ## sets them through set_status; the player's synchronizer sends the int to every peer like the
 ## meters, so a client reads the host's and never sets one.
@@ -179,6 +206,45 @@ var _status_left_s: Dictionary[int, float] = {}
 var bleeding_left_s: float = 0.0
 
 
+## Host: visions for `seconds` at any Ánimo (animo-tiers "Forced visions"); with no time given,
+## `animo.forced_vision_s`. A longer time already running is kept. Nothing happens once dead.
+func _init() -> void:
+	if animo == null:
+		animo = load(AnimoTuning.PATH) as AnimoTuning
+
+
+func force_vision(seconds: float = -1.0) -> void:
+	if dead:
+		return
+	var lasts: float = seconds if seconds > 0.0 else animo.forced_vision_s
+	if lasts <= 0.0:
+		return
+	vision_left_s = maxf(vision_left_s, lasts)
+	set_status(DataEnums.Status.HALLUCINATING, true)
+	hallucinating = true
+
+
+## Host: one dose of something that brings visions once `doses_needed` of them are taken within
+## `animo.dose_window_s` of each other (the mushroom needs 1, rum 2 swigs). Returns whether the
+## visions started.
+func take_vision_dose(doses_needed: int, seconds: float = -1.0) -> bool:
+	if dead:
+		return false
+	_vision_doses += 1
+	_dose_left_s = animo.dose_window_s
+	if _vision_doses < maxi(doses_needed, 1):
+		return false
+	_vision_doses = 0
+	_dose_left_s = 0.0
+	force_vision(seconds)
+	return true
+
+
+## The data of the tier the player is in, or null when the tuning has none.
+func animo_tier_data() -> AnimoTier:
+	return animo.tier(animo_tier) if animo != null else null
+
+
 ## One host step: timed changes, then drains and restores from `context`, then the states.
 func tick(delta: float, context: MeterContext) -> void:
 	if dead or delta < 0.0:
@@ -195,6 +261,7 @@ func tick(delta: float, context: MeterContext) -> void:
 	hunger -= SurvivalRules.hunger_drain(context, tuning) * delta
 	heat = SurvivalRules.next_heat(heat, context, tuning, delta)
 	morale += SurvivalRules.morale_rate(context, tuning) * delta
+	_sink(delta)
 	_snap_empty()
 	# la-travesia "Hunger costs": an empty stomach wears health slowly. Thirst, ten times faster, is
 	# checked after it, so a player who is both is recorded as dying of thirst.
@@ -205,6 +272,7 @@ func tick(delta: float, context: MeterContext) -> void:
 		_last_harm = DeathCause.THIRST
 		health -= tuning.dry_health_per_s * delta
 	_bleed(delta)
+	_advance_vision(delta)
 	_update_states()
 	_advance_statuses(delta)
 
@@ -423,6 +491,39 @@ func _write_bleeding_left() -> void:
 	bleeding_left_s = _status_left_s.get(DataEnums.Status.BLEEDING, 0.0)
 
 
+# The tier morale puts the player in now (every peer; see `animo_tier`).
+func _retier() -> void:
+	if animo != null:
+		animo_tier = animo.next_tier(animo_tier, morale)
+
+
+# animo-tiers "The lowest tier wears you out": the tier's energy drain, never below its floor, so it
+# never empties energy by itself.
+func _sink(delta: float) -> void:
+	var tier: AnimoTier = animo_tier_data()
+	if tier == null or tier.energy_per_s <= 0.0 or energy <= tier.energy_floor:
+		return
+	energy = maxf(energy - tier.energy_per_s * delta, tier.energy_floor)
+
+
+# Counts the forced visions and the dose memory down. A cure (the status taken off) ends them at once.
+func _advance_vision(delta: float) -> void:
+	if _dose_left_s > 0.0:
+		_dose_left_s -= delta
+		if _dose_left_s <= EMPTY_EPSILON:
+			_dose_left_s = 0.0
+			_vision_doses = 0
+	if vision_left_s <= 0.0:
+		return
+	if not has_status(DataEnums.Status.HALLUCINATING):
+		vision_left_s = 0.0
+		return
+	vision_left_s -= delta
+	if vision_left_s <= EMPTY_EPSILON:
+		vision_left_s = 0.0
+		set_status(DataEnums.Status.HALLUCINATING, false)
+
+
 func _advance_timed(delta: float) -> void:
 	var running: Array[MeterOverTime] = []
 	for change: MeterOverTime in _timed:
@@ -444,10 +545,14 @@ func _update_states() -> void:
 	if energy > energy_cap():
 		energy = energy_cap()
 	if heat >= tuning.sunstroke_at:
+		# animo-tiers "Forced visions": the moment sunstroke starts, visions start with it.
+		if not sunstroke:
+			force_vision()
 		sunstroke = true
 	elif heat < tuning.sunstroke_ends_below:
 		sunstroke = false
-	hallucinating = morale < tuning.hallucinate_below
+	var tier: AnimoTier = animo_tier_data()
+	hallucinating = (tier != null and tier.phantoms) or has_status(DataEnums.Status.HALLUCINATING)
 	if health <= 0.0 and not downed and not last_stand and not dead:
 		_on_health_empty()
 

@@ -6,6 +6,9 @@ extends CreatureBrain
 ## never steps into the light. tuning-pass-1: it pinches at most ThreatTuning.thief_bites times in
 ## its life (one night: it is gone by day), runs off after the last and then leaves players alone,
 ## and it never pinches a player a squad holds.
+## creature-tells "Se cansan y se van": a pinch that lands is a fight picked: the crab and the crabs
+## its pack call brings CHASE that player to the edge of their leash or to the water, then GIVE_UP
+## (the tell) and walk HOME to where the chase began. During a pinch's cooldown `windup` fills.
 
 enum State {
 	WANDER,
@@ -14,6 +17,9 @@ enum State {
 	FLEE,
 	PINCH,
 	LIGHT_FLEE,
+	CHASE,
+	GIVE_UP,
+	HOME,
 }
 
 ## Within this many tiles a crab is "next to" a stash or a player.
@@ -33,7 +39,7 @@ var bites: int = 0
 
 
 func names() -> Array[StringName]:
-	return [&"WANDER", &"SEEK", &"STEAL", &"FLEE", &"PINCH", &"LIGHT_FLEE"]
+	return [&"WANDER", &"SEEK", &"STEAL", &"FLEE", &"PINCH", &"LIGHT_FLEE", &"CHASE", &"GIVE_UP", &"HOME"]
 
 
 # Never into the light; inside it, only outward.
@@ -53,6 +59,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if fire != null:
 		enter(State.LIGHT_FLEE)
 		forget_path()
+		end_chase()
+		give_up_phase = GiveUp.NONE
 		_run(creature, world, creature.position - fire.global_position, delta)
 		return
 	if state == State.FLEE:
@@ -62,7 +70,11 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			return
 		_since_steal_s = 0.0
 	_since_steal_s += delta
+	if give_up_step(creature, world, delta, chase_origin, world.nav.land, State.GIVE_UP, State.HOME):
+		return
 	if _pinch(creature, world, delta):
+		return
+	if _chase(creature, world, delta):
 		return
 	var stash := _nearest_stash(creature, world)
 	if stash == null:
@@ -85,10 +97,15 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 			continue
 		enter(State.PINCH)
 		_adjacent_s += delta
+		creature.windup = windup_of(creature.data, _adjacent_s)
 		if _adjacent_s >= creature.data.attack_cooldown_s:
 			_adjacent_s -= creature.data.attack_cooldown_s
+			creature.windup = 0.0
 			world.pinch(body, creature.data)
 			bites += 1
+			# creature-tells: the fight is on; this crab and its pack go after that player.
+			if creature.data.leash_tiles > 0.0:
+				begin_chase(creature, world, body, true)
 			if bites >= world.threat.thief_bites:
 				# Enough: it scuttles off and keeps to the food from now on.
 				_flee_dir = (creature.position - body.global_position).normalized()
@@ -97,10 +114,42 @@ func _pinch(creature: Creature, world: CreatureWorld, delta: float) -> bool:
 				_flee_left_s = FLEE_S
 				_adjacent_s = 0.0
 				forget_path()
+				end_chase()
 				enter(State.FLEE)
 		return true
 	_adjacent_s = 0.0
 	return false
+
+
+# creature-tells: a called crab joins unless it has had enough of players, is busy fleeing, or the
+# call would take it nowhere (it has no leash).
+func join_chase(creature: Creature, _world: CreatureWorld, target: PlayerBody) -> bool:
+	if chase_target != null or give_up_phase != GiveUp.NONE or state == State.FLEE or state == State.LIGHT_FLEE:
+		return false
+	if creature.data.leash_tiles <= 0.0 or not creature.carried.is_empty():
+		return false
+	chase_target = target
+	chase_origin = creature.position
+	forget_path()
+	return true
+
+
+# creature-tells: after the player it fights, until the leash or the water ends it. Next to them
+# the pinch takes over (`_pinch` runs first).
+func _chase(creature: Creature, world: CreatureWorld, delta: float) -> bool:
+	if chase_target == null:
+		return false
+	if bites >= world.threat.thief_bites or not world.prey().has(chase_target):
+		end_chase()
+		return false
+	# A player in a fire's light is as far out of its reach as one in the water.
+	if must_give_up(creature, world) or world.fire_covering(chase_target.global_position) != null:
+		start_give_up(creature)
+		give_up_step(creature, world, 0.0, chase_origin, world.nav.land, State.GIVE_UP, State.HOME)
+		return true
+	enter(State.CHASE)
+	follow_path(creature, world, world.nav.land, chase_target.global_position, creature.data.speed_tiles_s, delta)
+	return true
 
 
 func _steal(creature: Creature, world: CreatureWorld, stash: WorldItem) -> void:

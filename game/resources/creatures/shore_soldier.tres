@@ -18,3 +18,4 @@ behavior = 11
 disposition = 3
 senses = Array[int]([0])
 party_rate_mult_per_extra_player = 1.0
+scare_radius_tiles = 9.0

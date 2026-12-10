@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Un tronco de madera dura rajado a filo: dos palos pa' la balsa. Gasta el filo y los brazos."
+description_en = "A hardwood log split with a blade: two pieces for the raft. It wears the edge and your arms."
+inputs = Dictionary[StringName, int]({
+&"hardwood": 1
+})
+tools = Array[int]([5])
+time_s = 15.0
+work_energy_per_s = 1.0
+exhausted_work_factor = 0.25
+output_item_id = &"driftwood"
+output_count = 2
+id = &"wood_split"
+name_es = "Rajar madera dura"
+name_en = "Split hardwood"

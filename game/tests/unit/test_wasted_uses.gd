@@ -191,7 +191,8 @@ func test_the_effect_line_follows_the_selection() -> void:
 	var hud := _hud()
 	hud.strip.select(_slot_of(&"coco"))
 	hud.strip._process(0.1)
-	assert_eq(hud.notice.rest_text(), "Sed +15 · Hambre +5 · Energía +10")
+	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): coconut water also lowers Calor by 20.
+	assert_eq(hud.notice.rest_text(), "Sed +15 · Hambre +5 · Energía +10 · Calor -20")
 	hud.strip.select(_slot_of(&"driftwood"))
 	hud.strip._process(0.1)
 	assert_eq(hud.notice.rest_text(), "", "driftwood has no use")

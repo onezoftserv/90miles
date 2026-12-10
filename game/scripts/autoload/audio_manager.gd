@@ -10,6 +10,8 @@ extends Node
 
 ## A one-shot was played.
 signal sfx_played(id: StringName)
+## patrol-sounds: a one-shot was played through play_sfx_at, with what it was asked for.
+signal sfx_placed(id: StringName, db_offset: float, pan: float, pitch: float)
 ## A loop was asked for a new level (0 to 1).
 signal loop_level_set(id: StringName, level: float)
 
@@ -63,6 +65,26 @@ func play_sfx(id: StringName, db_offset: float = 0.0) -> void:
 	voice.play()
 	_last_voice = voice
 	sfx_played.emit(id)
+
+
+## patrol-sounds: plays the one-shot `id` as play_sfx does, heard from one side (`pan`: -1 left, 0
+## centre, 1 right) and at `pitch` times its own pitch (its bank spread still applies). A sound off
+## centre plays on the side bus, whose one panner is turned here, so two sounds placed at once share
+## the later side.
+func play_sfx_at(id: StringName, db_offset: float = 0.0, pan: float = 0.0, pitch: float = 1.0) -> void:
+	var before: AudioStreamPlayer = _last_voice
+	_last_voice = null
+	play_sfx(id, db_offset)
+	var voice: AudioStreamPlayer = _last_voice
+	if voice == null:
+		_last_voice = before
+		return
+	var side: float = clampf(pan, -1.0, 1.0)
+	voice.pitch_scale *= maxf(pitch, 0.01)
+	if not is_zero_approx(side) and voice.bus == AudioBuses.SFX:
+		AudioBuses.panner().pan = side
+		voice.bus = AudioBuses.SFX_PAN
+	sfx_placed.emit(id, db_offset, side, pitch)
 
 
 ## Asks the loop `id` for `level` (0 to 1, on top of its bank level). It starts silent and fades

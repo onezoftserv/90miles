@@ -168,7 +168,9 @@ func test_drink_numbers() -> void:
 	_first_use_is(&"still_cup", [_add(M.THIRST, 40.0)])
 	_first_use_is(&"well_cup", [_add(M.THIRST, 30.0)])
 	_first_use_is(&"seawater_cup", [_add(M.THIRST, 10.0), _add(M.THIRST, -30.0, 120.0)])
-	_first_use_is(&"rum", [_add(M.THIRST, 5.0), _add(M.MORALE, 15.0), _add(M.ENERGY, -10.0), _add(M.THIRST, -10.0, 0.0, 60.0)])
+	# Re-pinned 2026-12-10 (animo-tiers "Forced visions"): each swig is also a dose toward 60 s of
+	# visions, which start at the second swig inside two minutes (the effect's count, not pinned here).
+	_first_use_is(&"rum", [_add(M.THIRST, 5.0), _add(M.MORALE, 15.0), _add(M.ENERGY, -10.0), _add(M.THIRST, -10.0, 0.0, 60.0), _e(K.APPLY_STATUS, M.NONE, ST.HALLUCINATING, 0.0, 60.0)])
 
 
 func test_drinks_are_drunk() -> void:
@@ -216,8 +218,9 @@ func test_food_numbers() -> void:
 	_first_use_is(&"oysters", [_add(M.HUNGER, 12.0), _add(M.THIRST, 2.0)])
 	_first_use_is(&"conch", [_add(M.HUNGER, 25.0)])
 	_first_use_is(&"bird_eggs", [_add(M.HUNGER, 10.0)])
-	_first_use_is(&"sea_grapes", [_add(M.HUNGER, 5.0)])
-	_first_use_is(&"mango", [_add(M.HUNGER, 20.0), _add(M.THIRST, 10.0)])
+	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): fruit also lowers Calor at once.
+	_first_use_is(&"sea_grapes", [_add(M.HUNGER, 5.0), _add(M.HEAT, -4.0)])
+	_first_use_is(&"mango", [_add(M.HUNGER, 20.0), _add(M.THIRST, 10.0), _add(M.HEAT, -10.0)])
 	_first_use_is(&"hutia_cooked", [_add(M.HUNGER, 40.0)])
 	_first_use_is(&"iguana_cooked", [_add(M.HUNGER, 35.0)])
 	_first_use_is(&"canned_food", [_add(M.HUNGER, 30.0), _poison(0.2)])
@@ -285,7 +288,8 @@ func test_plant_numbers() -> void:
 	_first_use_is(&"jaguey", [_add(M.HUNGER, 15.0)])
 	_first_use_is(&"uva_caleta_unripe", [_add(M.HUNGER, 3.0), _add(M.THIRST, -5.0)])
 	_first_use_is(&"hicaco", [_add(M.HUNGER, 8.0), _add(M.THIRST, 3.0)])
-	_first_use_is(&"guanabana", [_add(M.HUNGER, 25.0), _add(M.THIRST, 15.0), _add(M.MORALE, 10.0)])
+	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): the soursop also lowers Calor by 12.
+	_first_use_is(&"guanabana", [_add(M.HUNGER, 25.0), _add(M.THIRST, 15.0), _add(M.MORALE, 10.0), _add(M.HEAT, -12.0)])
 	_first_use_is(&"noni", [_add(M.HUNGER, 5.0), _add(M.HEALTH, 10.0), _e(K.CURE_STATUS, M.NONE, ST.POISON, 0.0)])
 	_first_use_is(&"hongo_playa", [_e(K.APPLY_STATUS, M.NONE, ST.HALLUCINATING, 0.0, 120.0, 0.0, 0.4, 1), _e(K.METER_ADD, M.HUNGER, ST.NONE, 10.0, 0.0, 0.0, 0.6, 1)])
 	_first_use_is(&"tabaco_silvestre", [_add(M.MORALE, 10.0)])

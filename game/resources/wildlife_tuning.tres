@@ -1,0 +1,57 @@
+[gd_resource type="Resource" script_class="WildlifeTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/wildlife_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/art/wildlife_kind.gd" id="2_kind"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/seagull_frames.tres" id="3_gull"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/land_crab_frames.tres" id="4_crab"]
+
+[sub_resource type="Resource" id="Resource_gull"]
+script = ExtResource("2_kind")
+id = &"shore_gull"
+frames = ExtResource("3_gull")
+idle_state = &"idle"
+flee_state = &"flee"
+escape = 0
+draw_scale = 1.0
+tint = Color(0.9, 0.92, 0.96, 1)
+foot_px = 5.0
+terrains = Array[int]([3])
+per_island = 5
+at_sea = 3
+sea_gap_tiles = 2.0
+sea_lift_px = 12.0
+phases = Array[int]([0, 1, 2])
+flee_speed_tiles_s = 7.0
+flee_s = 1.4
+flee_lift_px = 26.0
+return_s = 12.0
+fade_in_s = 0.8
+shy_tiles = 1.0
+
+[sub_resource type="Resource" id="Resource_crab"]
+script = ExtResource("2_kind")
+id = &"sand_crab"
+frames = ExtResource("4_crab")
+idle_state = &"idle"
+flee_state = &"move"
+escape = 1
+draw_scale = 0.5
+tint = Color(1, 0.9, 0.72, 1)
+foot_px = 5.0
+terrains = Array[int]([3, 4])
+per_island = 7
+at_sea = 0
+flee_speed_tiles_s = 4.0
+flee_s = 0.9
+burrow_s = 0.4
+return_s = 10.0
+fade_in_s = 0.5
+shy_tiles = 1.0
+
+[resource]
+script = ExtResource("1_tuning")
+kinds = Array[ExtResource("2_kind")]([SubResource("Resource_gull"), SubResource("Resource_crab")])
+min_gap_tiles = 3.0
+clear_tiles = 3.0
+react_spread_s = 0.35
+fin_creature_id = &"reef_shark"

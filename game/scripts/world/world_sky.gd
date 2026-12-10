@@ -8,6 +8,9 @@ extends RefCounted
 signal changed
 
 const TUNING_PATH: String = "res://resources/day_cycle.tres"
+const PRESSURE_PATH: String = "res://resources/squall_pressure.tres"
+## Optional in a host state (squall-pressure): 1 while a squall is forecast.
+const FORECAST_KEY: String = "forecast"
 const WEATHER_TYPE: StringName = &"weather"
 const STATE_KEYS: Array[String] = ["time_of_day_s", "day", "weather", "weather_left_s", "pending", "pending_in_s"]
 
@@ -23,6 +26,7 @@ func _init(states: Array[WeatherData], day_tuning: DayCycleTuning, rng: RandomNu
 	clock.phase_changed.connect(_on_phase_changed)
 	weather.weather_changed.connect(_on_weather_changed)
 	weather.weather_warned.connect(_on_weather_warned)
+	weather.weather_forecast.connect(_on_weather_forecast)
 	_write_climate()
 
 
@@ -31,13 +35,17 @@ static func from_catalog(catalog: ContentCatalog, rng: RandomNumberGenerator = n
 	var states: Array[WeatherData] = []
 	for id: StringName in catalog.list_ids(WEATHER_TYPE):
 		states.append(catalog.get_entry(WEATHER_TYPE, id) as WeatherData)
-	return WorldSky.new(states, load(TUNING_PATH) as DayCycleTuning, rng)
+	var sky := WorldSky.new(states, load(TUNING_PATH) as DayCycleTuning, rng)
+	sky.weather.pressure = SquallPressure.new(load(PRESSURE_PATH) as SquallPressureTuning)
+	return sky
 
 
-## Starts a fresh day at `seconds` since dawn, calm.
-func start_at(seconds: float) -> void:
+## Starts a fresh day at `seconds` since dawn, calm, with the squall pressure of the run
+## `run_seed` at zero.
+func start_at(seconds: float, run_seed: int = 0) -> void:
 	clock.set_time(seconds, 1)
 	weather.apply(WeatherCycle.DEFAULT_ID, 0.0, &"", -1.0)
+	weather.reset_pressure(run_seed)
 	_write_climate()
 	changed.emit()
 
@@ -73,6 +81,7 @@ func to_state() -> Dictionary:
 		"weather_left_s": weather.current_left_s,
 		"pending": weather.pending.id if weather.pending != null else &"",
 		"pending_in_s": weather.pending_in_s,
+		FORECAST_KEY: 1 if weather.forecast else 0,
 	}
 
 
@@ -83,6 +92,7 @@ func apply_state(state: Dictionary) -> bool:
 	var before: DataEnums.DayPhase = clock.phase()
 	clock.set_time(float(state["time_of_day_s"]), int(state["day"]))
 	weather.apply(StringName(state["weather"]), float(state["weather_left_s"]), StringName(state["pending"]), float(state["pending_in_s"]))
+	weather.apply_forecast(int(state.get(FORECAST_KEY, 0)) != 0)
 	_write_climate()
 	if clock.phase() != before:
 		clock.phase_changed.emit(clock.phase())
@@ -97,6 +107,8 @@ func _state_is_valid(state: Dictionary) -> bool:
 	if not _is_number(state["time_of_day_s"]) or float(state["time_of_day_s"]) < 0.0 or float(state["time_of_day_s"]) >= DayClock.DAY_S:
 		return false
 	if not state["day"] is int or int(state["day"]) < 1:
+		return false
+	if state.has(FORECAST_KEY) and not state[FORECAST_KEY] is int:
 		return false
 	if not (state["weather"] is StringName or state["weather"] is String) or not weather.knows(StringName(state["weather"])):
 		return false
@@ -133,4 +145,8 @@ func _on_weather_changed(_weather_id: StringName) -> void:
 
 
 func _on_weather_warned(_weather_id: StringName, _starts_in_s: float) -> void:
+	changed.emit()
+
+
+func _on_weather_forecast(_weather_id: StringName) -> void:
 	changed.emit()

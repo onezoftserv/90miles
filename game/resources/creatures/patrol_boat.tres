@@ -95,3 +95,4 @@ patrol = SubResource("Resource_patrol")
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_sandbar"), SubResource("Resource_coast"), SubResource("Resource_mid")])
 party_rate_mult_per_extra_player = 1.0
 party_extra_count_every_n_players = 2
+scare_radius_tiles = 12.0

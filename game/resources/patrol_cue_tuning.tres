@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PatrolCueTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/stealth/patrol_cue_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+step_fractions = PackedFloat32Array(0, 0.35, 0.65, 0.88)
+step_cue_ids = Array[StringName]([&"oar_stroke", &"oar_stroke", &"oar_stroke", &"oar_stroke"])
+step_db = PackedFloat32Array(-15, -10, -5, 0)
+step_pitch = PackedFloat32Array(0.9, 0.95, 1, 1.08)
+pan_full_tiles = 10.0
+pan_max = 0.85
+land_cue_id = &"footstep"
+water_cue_id = &"swim_stroke"
+stride_tiles = 0.9
+stroke_tiles = 1.2
+still_ripple_s = 1.6
+quiet_db = -18.0
+loud_db = 0.0
+ring_s = 0.7
+ring_width_px = 1.0
+ring_color = Color(1, 1, 1, 0.7)

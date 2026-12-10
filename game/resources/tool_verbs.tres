@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ToolVerbTable" format=3]
+
+[ext_resource type="Script" path="res://scripts/interaction/tool_verb.gd" id="1_verb"]
+[ext_resource type="Script" path="res://scripts/interaction/tool_verb_table.gd" id="2_table"]
+
+[sub_resource type="Resource" id="Resource_dig_cache"]
+script = ExtResource("1_verb")
+target_kind = &"buried_cache"
+capability = 20
+prompt_id = &"dig_cache_tool"
+hold_time_s = 1.5
+
+[sub_resource type="Resource" id="Resource_palm_machete"]
+script = ExtResource("1_verb")
+target_kind = &"palm"
+capability = 4
+prompt_id = &"knock_coco"
+hold_factor = 0.5
+
+[sub_resource type="Resource" id="Resource_harvest_knife"]
+script = ExtResource("1_verb")
+target_kind = &"harvest"
+capability = 3
+prompt_id = &"tool_harvest"
+hold_factor = 0.5
+wear = 0
+
+[sub_resource type="Resource" id="Resource_harvest_machete"]
+script = ExtResource("1_verb")
+target_kind = &"harvest"
+capability = 4
+prompt_id = &"tool_harvest"
+hold_factor = 0.5
+wear = 0
+
+[resource]
+script = ExtResource("2_table")
+verbs = Array[ExtResource("1_verb")]([SubResource("Resource_dig_cache"), SubResource("Resource_palm_machete"), SubResource("Resource_harvest_knife"), SubResource("Resource_harvest_machete")])

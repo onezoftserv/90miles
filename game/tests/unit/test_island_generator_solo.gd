@@ -5,6 +5,9 @@ extends GutTest
 ## crossing from the coast cay lands on the reef the run seed names.
 ## Re-pinned 2026-12-08 (island-zones): the reef is 128×96 cells (2,048 × 1,536 px) and always has
 ## its grove of 3 palms.
+## Re-pinned 2026-12-10 (reef-growth): island 3 is the journey's first reef, 96×72 cells
+## (1,536 × 1,152 px), and its walks are checked against its growth row's bands
+## (`ReefSamples.staged()`), not the template's.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -60,8 +63,8 @@ func test_the_island_scene_builds_a_generated_reef() -> void:
 	scene.layout = island.layout
 	scene.with_creatures = false
 	add_child_autofree(scene)
-	assert_eq(scene.built.size, Vector2i(128, 96))
-	assert_eq(scene.bounds, Rect2i(0, 0, 2048, 1536), "2,048 x 1,536 px")
+	assert_eq(scene.built.size, Vector2i(96, 72))
+	assert_eq(scene.bounds, Rect2i(0, 0, 1536, 1152), "1,536 x 1,152 px")
 	assert_eq(scene.terrain.cells.size(), island.built.terrain.cells.size())
 	assert_eq(scene.palms.size(), island.built.palms.size())
 	assert_eq(scene.palms.size(), 3, "a grove of 3 palms")
@@ -92,7 +95,7 @@ func test_the_art_keys_on_the_island_hash() -> void:
 func test_a_lone_arrivals_walks_on_the_reef() -> void:
 	for run_seed: int in range(1, 51):
 		var reef: GeneratedIsland = ReefSamples.island(run_seed)
-		var failures := IslandValidator.check(ReefSamples.chain(), reef.built, reef.pois, GameState.content)
+		var failures := IslandValidator.check(ReefSamples.staged(), reef.built, reef.pois, GameState.content)
 		var walks := PackedStringArray()
 		for failure: String in failures:
 			if failure.begins_with("walk") or failure.begins_with("reach"):
@@ -104,7 +107,7 @@ func test_a_lone_arrivals_walks_on_the_reef() -> void:
 ## "Reef cay walks", measured as the spec's scenario does: an AStarGrid2D walk at 4 tiles/s from the
 ## first landing cell to each POI's centre (owner, 2026-12-08), the cell of the spot nearest its middle.
 func test_a_lone_arrival_reaches_each_spots_centre_inside_its_band() -> void:
-	var chain := ReefSamples.chain()
+	var chain := ReefSamples.staged()
 	for run_seed: int in range(1, 51):
 		var reef: GeneratedIsland = ReefSamples.island(run_seed)
 		var astar := ReefSamples.walk_grid(reef.built)

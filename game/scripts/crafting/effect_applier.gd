@@ -18,8 +18,11 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.GIVE_ITEM, EffectData.Kind.TAKE_ITEM, EffectData.Kind.START_ROUTE,
 	EffectData.Kind.SET_FLAG, EffectData.Kind.CLEAR_FLAG, EffectData.Kind.NOISE, EffectData.Kind.SMOKE,
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
-	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND,
+	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS,
 ]
+
+## animo-tiers: the dice of a chance-gated APPLY_STATUS, 0 to 1; a test replaces it.
+static var roll: Callable = Callable()
 
 static var _warned: Dictionary[int, bool] = {}
 
@@ -41,6 +44,8 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			_add_meter(effect, subject)
 		EffectData.Kind.CURE_STATUS:
 			subject.meters.set_status(effect.status, false)
+		EffectData.Kind.APPLY_STATUS:
+			_apply_status(effect, subject)
 		EffectData.Kind.REVIVE:
 			subject.meters.revive()
 		EffectData.Kind.GIVE_ITEM:
@@ -80,6 +85,18 @@ static func add_meter_to(effect: EffectData, meters: SurvivalMeters) -> void:
 		meters.eat(effect.amount)
 	else:
 		meters.add_over_time(effect.meter, effect.amount, effect.duration_s)
+
+
+# animo-tiers "Forced visions": APPLY_STATUS is built for HALLUCINATING only (the beach mushroom,
+# rum); every other status is still skipped with the one warning. The effect's chance is rolled here,
+# `count` is how many doses it takes (rum: the second swig) and `duration_s` how long the visions last.
+static func _apply_status(effect: EffectData, subject: PlayerBody) -> void:
+	if effect.status != DataEnums.Status.HALLUCINATING:
+		_warn(effect.kind)
+		return
+	if effect.chance < 1.0 and (float(roll.call()) if roll.is_valid() else randf()) >= effect.chance:
+		return
+	subject.meters.take_vision_dose(effect.count, effect.duration_s)
 
 
 static func _warn(kind: EffectData.Kind) -> void:

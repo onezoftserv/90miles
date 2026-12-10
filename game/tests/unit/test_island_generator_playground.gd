@@ -2,6 +2,8 @@ extends GutTest
 ## island-generator "Walking generated reefs alone": the dev scene loads with reef_traps, run seed 1
 ## and index 3, one offline player stands on the first landing cell, the next seed builds that
 ## island and moves the player, and the label says what the generator did.
+## Re-pinned 2026-12-10 (reef-growth): island 3 is the first reef, which has the cave only when it
+## draws it, so the label is checked for the zones every reef has.
 
 const PLAYGROUND: PackedScene = preload("res://scenes/dev/island_generator_playground.tscn")
 
@@ -53,7 +55,7 @@ func test_the_next_seed_builds_that_island_and_moves_the_player() -> void:
 
 func test_the_label_says_what_the_generator_did() -> void:
 	var text: String = playground.label.text
-	for part: String in ["land cells", "attempts", "fallback", "walk to raft site", "walk to lobster_traps", "walk to limestone_cave", "walk to flotsam_line", "generated in"]:
+	for part: String in ["land cells", "attempts", "fallback", "walk to raft site", "walk to lobster_traps", "walk to palm_grove", "walk to balsa_vacia", "walk to flotsam_line", "generated in"]:
 		assert_string_contains(text, part)
 
 

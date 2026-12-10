@@ -232,14 +232,17 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	body.inventory.add(&"driftwood", 3)
 	_open()
 	var list := hud.craft_list
-	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia"]), "sorted by Spanish name")
+	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
+	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
+	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Rajar madera dura", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos"]), "sorted by Spanish name")
 	assert_eq(list.highlighted, 0)
 	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido: prender candela"]))
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
 	assert_true(list.detail_dimmed(1), "no tinder")
 	assert_false(list.detail_dimmed(2), "the speed-up tool is never dimmed")
 	assert_false(list.row_dimmed(0), "a build-site row is never dimmed")
-	assert_false(list.row_dimmed(1))
+	assert_false(list.row_dimmed(2))
+	assert_true(list.row_dimmed(3), "a refining recipe with no grass carried is dimmed")
 	_assert_inside("for the sandbar")
 
 
@@ -251,21 +254,24 @@ func test_a_long_list_scrolls_inside_its_panel_and_keeps_the_highlight_shown() -
 	var names: PackedStringArray = ["Fogata"]
 	for i: int in 10:
 		names.append("Prueba %02d" % i)
-	names.append("Recogedor de lluvia")
-	assert_eq(list.recipe_count(), 12, "all twelve are offered")
+	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
+	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
+	names.append_array(PackedStringArray(["Rajar madera dura", "Recogedor de lluvia", "Torcer soga", "Trenzar trapos"]))
+	assert_eq(list.recipe_count(), 15, "all fifteen are offered")
 	# Down through every row and round again to the first.
-	for at: int in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0]:
+	for at: int in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 0]:
 		assert_eq(list.highlighted, at)
 		_assert_shown(at, names[at])
 		_assert_inside("with row %d highlighted" % at)
-		if at == 11:
-			assert_true(list.row_texts().size() < 12, "not every row fits beside five detail lines")
-			assert_eq(list.row_texts()[list.row_texts().size() - 1], "Recogedor de lluvia", "scrolled to the last")
-			_point(_row_center(10))
-			assert_eq(list.highlighted, 10, "the pointer picks the row under it in a scrolled list")
-			_click(_row_center(9))
-			assert_eq(list.highlighted, 9, "a click picks the row under it")
+		if at == 14:
+			assert_true(list.row_texts().size() < 15, "not every row fits beside the detail lines")
+			assert_eq(list.row_texts()[list.row_texts().size() - 1], "Trenzar trapos", "scrolled to the last")
+			_point(_row_center(13))
+			assert_eq(list.highlighted, 13, "the pointer picks the row under it in a scrolled list")
+			_click(_row_center(11))
+			assert_eq(list.highlighted, 11, "a click picks the row under it")
 			assert_eq(hud.notice.shown_text(), "Te faltan materiales.", "and chooses that recipe")
+			_tap(KEY_DOWN)
 			_tap(KEY_DOWN)
 			_tap(KEY_DOWN)
 		_tap(KEY_DOWN)
@@ -318,7 +324,9 @@ func test_a_new_workbench_recipe_shows_dimmed_cut_and_refused() -> void:
 	_open()
 	var list := hud.craft_list
 	var rows := list.row_texts()
-	assert_eq(rows.size(), 3, "the registered recipe joins the list with no script change")
+	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
+	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
+	assert_eq(rows.size(), 6, "the registered recipe joins the list with no script change")
 	assert_eq(rows[0], "Anzuelo de alambre de la Esq…", "a row over 29 glyphs ends in …")
 	assert_eq(rows[0].length(), 29)
 	assert_true(list.row_dimmed(0), "a workbench recipe missing an input is dimmed")
@@ -383,6 +391,9 @@ func test_e_chooses() -> void:
 func test_a_on_a_gamepad_chooses() -> void:
 	_run()
 	_open()
+	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
+	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
+	_tap(KEY_DOWN)
 	_tap(KEY_DOWN)
 	_tap_joy(JOY_BUTTON_A)
 	assert_signal_emitted_with_parameters(hud.craft_list, SENT, [&"rain_catcher", session.get_path_to(bench)])
@@ -392,7 +403,9 @@ func test_a_on_a_gamepad_chooses() -> void:
 func test_a_click_chooses() -> void:
 	_run()
 	_open()
-	_click(_row_center(1))
+	# Re-pinned 2026-12-10 (rope-refining "Refining recipes"): the bench also offers the three
+	# refining recipes (Rajar madera dura, Torcer soga, Trenzar trapos), sorted in with the rest.
+	_click(_row_center(2))
 	assert_signal_emitted_with_parameters(hud.craft_list, SENT, [&"rain_catcher", session.get_path_to(bench)])
 	assert_false(hud.craft_list.is_open())
 
