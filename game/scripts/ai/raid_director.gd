@@ -35,6 +35,9 @@ var nest: Creature = null
 var left_s: float = 0.0
 ## The size the last wave was counted at.
 var last_wave: int = 0
+## landing-grace: host seconds this director has run, which is the time since the party's landing
+## (an island's director is made when the island is set up for them).
+var age_s: float = 0.0
 
 var _raiders: Array[Node2D] = []
 var _night: bool = false
@@ -138,6 +141,8 @@ func on_phase(phase: DataEnums.DayPhase) -> void:
 		if state == Stage.IDLE:
 			state = Stage.WAITING
 			left_s = _stream.randf_range(tuning.night_delay_s.x, tuning.night_delay_s.y)
+			# landing-grace: a party that has just landed gets the rest of its grace first.
+			left_s = maxf(left_s, tuning.landing_grace_s - age_s)
 		return
 	match state:
 		Stage.WAITING:
@@ -154,6 +159,7 @@ func on_phase(phase: DataEnums.DayPhase) -> void:
 
 ## One host tick.
 func step(delta: float) -> void:
+	age_s += maxf(delta, 0.0)
 	if nest_brain() == null:
 		return
 	match state:
