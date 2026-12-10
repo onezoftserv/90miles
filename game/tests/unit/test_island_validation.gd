@@ -185,7 +185,8 @@ func test_the_cap_gives_the_fallback_island() -> void:
 	var never := func(_candidate: GeneratedIsland) -> PackedStringArray:
 		return PackedStringArray(["test: rejected"])
 	var capped: GeneratedIsland = IslandGenerator.generate(1, 3, base, GameState.content, never)
-	var spare: GeneratedIsland = IslandGenerator.spare_island(chain)
+	# reef-shapes: the fallback is the one of the shape run seed 1 is dealt.
+	var spare: GeneratedIsland = IslandGenerator.spare_island(ReefSamples.shaped(1))
 	assert_false(spare.fallback, "the first reef's fallback island is found within the cap")
 	assert_eq(spare.built.size, chain.grid_size, "and is the first reef's size")
 	assert_true(capped.fallback, "the fallback was used")

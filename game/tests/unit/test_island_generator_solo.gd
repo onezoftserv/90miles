@@ -95,7 +95,7 @@ func test_the_art_keys_on_the_island_hash() -> void:
 func test_a_lone_arrivals_walks_on_the_reef() -> void:
 	for run_seed: int in range(1, 51):
 		var reef: GeneratedIsland = ReefSamples.island(run_seed)
-		var failures := IslandValidator.check(ReefSamples.staged(), reef.built, reef.pois, GameState.content)
+		var failures := IslandValidator.check(ReefSamples.shaped(run_seed), reef.built, reef.pois, GameState.content)
 		var walks := PackedStringArray()
 		for failure: String in failures:
 			if failure.begins_with("walk") or failure.begins_with("reach"):
@@ -107,8 +107,8 @@ func test_a_lone_arrivals_walks_on_the_reef() -> void:
 ## "Reef cay walks", measured as the spec's scenario does: an AStarGrid2D walk at 4 tiles/s from the
 ## first landing cell to each POI's centre (owner, 2026-12-08), the cell of the spot nearest its middle.
 func test_a_lone_arrival_reaches_each_spots_centre_inside_its_band() -> void:
-	var chain := ReefSamples.staged()
 	for run_seed: int in range(1, 51):
+		var chain := ReefSamples.shaped(run_seed)
 		var reef: GeneratedIsland = ReefSamples.island(run_seed)
 		var astar := ReefSamples.walk_grid(reef.built)
 		var from: Vector2i = reef.built.landing_cells()[0]

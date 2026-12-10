@@ -10,7 +10,8 @@ extends GutTest
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TIMEOUT_S: float = 6.0
 const REEF: StringName = &"reef_traps"
-const RUN_SEED: int = 10
+## Re-pinned 2026-12-10 (reef-shapes): with the dealt shapes the first such run seed is 20.
+const RUN_SEED: int = 20
 
 var net: NetHarness
 var island: GeneratedIsland

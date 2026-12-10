@@ -12,7 +12,9 @@ extends GutTest
 ## f81c28bd…ba46.
 ## Re-recorded 2026-12-10 (reef-growth: island 3 is the journey's first reef and is generated from
 ## its growth row, 96×72 with four or five zones), on Linux with Godot 4.7.2; it was 68121d3d…04be.
-const RECORDED_HASH: String = "58d9ca0f6d1f2f7a145f4e77a005e4005ef586bdcb88eb2ae7d9a0e2824369f3"
+## Re-recorded 2026-12-10 (reef-shapes: island 3 is painted in the family and facing its run is
+## dealt; run seed 1's is a herradura, mirrored or turned); it was 58d9ca0f…69f3.
+const RECORDED_HASH: String = "abe6c8aa40db8b4a0f88fc30ac27ca2ff67871052628f89f52705eaa0d66a5e3"
 
 var island: GeneratedIsland
 
