@@ -2,7 +2,7 @@ extends GutTest
 ## la-travesia "Per head" and "The ramp" (2026-12-08), which replace the coop-networking rule this
 ## file pinned (resources ×0.8 per extra player, patrols +1 per 2 players): nothing read those
 ## numbers, and a party that paid less per head was the review's finding. Re-pinned to the one rule:
-## consumables ×(1 + 0.6 per extra player), the seep's cups 2, 3, 4, 5, the raft's extra inputs, and
+## consumables ×(1 + 0.8 per extra player; 0.6 until tuning-pass-2, 2026-12-10), the seep's cups 2, 3, 4, 5, the raft's extra inputs, and
 ## the thinning by stage. Still counted from the living, connected players; one player gets the base
 ## numbers.
 
@@ -34,8 +34,9 @@ func test_one_player_gets_the_base_numbers() -> void:
 
 
 func test_two_three_and_four_players() -> void:
-	var multipliers: Array[float] = [1.6, 2.2, 2.8]
-	var coconuts: Array[int] = [8, 11, 14]
+	# 2026-12-10, tuning-pass-2: 0.6 → 0.8 per extra player; it was [1.6, 2.2, 2.8] and [8, 11, 14].
+	var multipliers: Array[float] = [1.8, 2.6, 3.4]
+	var coconuts: Array[int] = [9, 13, 17]
 	var cups: Array[int] = [3, 4, 5]
 	for players: int in range(2, 5):
 		var scaling := DifficultyScaling.for_players(players)
@@ -72,7 +73,7 @@ func test_the_ramp_thins_consumables_and_cups_past_stage_1() -> void:
 	assert_eq(coconuts, [5, 5, 4, 3, 2] as Array[int], "5, 5, 4, 3, 2")
 	assert_eq(cups, [2, 2, 2, 1, 1] as Array[int], "2, 2, 1.6, 1.2, 0.8 rounded half up, never below one")
 	var four := DifficultyScaling.for_players(4)
-	assert_eq(four.consumables(5, 4), 6, "14 × 0.4 = 5.6")
+	assert_eq(four.consumables(5, 4), 7, "17 × 0.4 = 6.8 (tuning-pass-2; it was 6)")
 	assert_eq(four.water_cups(2, 4), 2, "5 × 0.4")
 	assert_eq(solo.water_cups(2, 40), 1, "never below one cup")
 	assert_eq(solo.consumables(5, 40), 1, "never below one")
@@ -94,7 +95,7 @@ func test_solo_island() -> void:
 func test_three_players() -> void:
 	var scaling := _session_with([7, 8] as Array[int]).island_difficulty()
 	assert_eq(scaling.players, 3)
-	assert_almost_eq(scaling.consumable_multiplier, 2.2, 0.000001)
+	assert_almost_eq(scaling.consumable_multiplier, 2.6, 0.000001)
 	assert_eq(scaling.extra_players, 2)
 
 

@@ -93,11 +93,12 @@ func test_a_second_player_brings_their_share_to_both_peers() -> void:
 	sandbar._on_party_check()
 	assert_eq(_units(host, &"driftwood"), solo_wood + 2, "2 more driftwood for the second rider")
 	assert_eq(_units(host, &"rope"), solo_rope + 1, "1 more rope")
-	assert_eq(_coconuts(host), 11, "7 × 1.6 coconuts, rounded half up")
+	# 2026-12-10, tuning-pass-2: 0.8 per extra player (it was 11, 7 × 1.6).
+	assert_eq(_coconuts(host), 13, "7 × 1.8 coconuts, rounded half up")
 	var both := func() -> bool:
 		var site := client.get_node_or_null("RaftSite") as BuildSite
-		return site != null and site.recipe.inputs[&"driftwood"] == 8 and _coconuts(client) == 11 and _units(client, &"driftwood") == solo_wood + 2
-	assert_true(await wait_until(both, TIMEOUT_S), "the client's site asks for 8 driftwood, its palms hold 11 and it sees the driftwood")
+		return site != null and site.recipe.inputs[&"driftwood"] == 8 and _coconuts(client) == 13 and _units(client, &"driftwood") == solo_wood + 2
+	assert_true(await wait_until(both, TIMEOUT_S), "the client's site asks for 8 driftwood, its palms hold 13 and it sees the driftwood")
 	for session: CoopSession in [host, client] as Array[CoopSession]:
 		var site := session.get_node("RaftSite") as BuildSite
 		assert_eq(site.recipe.inputs, {&"driftwood": 8, &"inner_tube": 2, &"rope": 4} as Dictionary[StringName, int])

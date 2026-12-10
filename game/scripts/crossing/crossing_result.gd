@@ -15,6 +15,8 @@ var riders: Dictionary[int, Dictionary] = {}
 ## them. 0 and none for every other vessel.
 var maximum: float = 0.0
 var fittings: Array[StringName] = []
+## amarras-que-aguantan: what the vessel set out with; 0 when unknown (an older result).
+var launched: float = 0.0
 
 
 func to_dict() -> Dictionary:
@@ -26,6 +28,7 @@ func to_dict() -> Dictionary:
 		"riders": riders.duplicate(true),
 		"maximum": maximum,
 		"fittings": _fitting_names(),
+		"launched": launched,
 	}
 
 
@@ -54,6 +57,9 @@ static func from_dict(data: Dictionary) -> CrossingResult:
 		return null
 	result.maximum = maxf(float(top), 0.0)
 	result.fittings = VesselFittings.checked(data.get("fittings", []), VesselFittings.MAX)
+	var set_out: Variant = data.get("launched", 0.0)
+	if (set_out is float or set_out is int) and is_finite(float(set_out)):
+		result.launched = maxf(float(set_out), 0.0)
 	for peer: Variant in data["riders"]:
 		var entry: Variant = data["riders"][peer]
 		if not peer is int or not entry is Dictionary:

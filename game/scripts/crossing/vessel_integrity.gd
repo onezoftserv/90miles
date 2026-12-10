@@ -6,6 +6,8 @@ extends RefCounted
 ## Emitted once, by the hit that takes the vessel to 0.
 signal broke
 
+## amarras-que-aguantan: what the vessel set out with (the landing wear reads it).
+var started: float = 0.0
 var maximum: float = 0.0
 var value: float = 0.0
 var broken: bool = false
@@ -17,6 +19,7 @@ static func create(starting: float, top: float = -1.0) -> VesselIntegrity:
 	var integrity := VesselIntegrity.new()
 	integrity.maximum = maxf(maxf(starting, top), 0.0)
 	integrity.value = maxf(starting, 0.0)
+	integrity.started = integrity.value
 	return integrity
 
 

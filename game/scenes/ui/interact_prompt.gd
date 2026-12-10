@@ -236,8 +236,8 @@ static func raft_fittings_line(raft: Raft, words: HudText, locale: String) -> St
 
 ## The lines a raft's launch prompt adds: its state, its fittings when it has any, then (la-travesia
 ## "Las amarras") the refusal line while it stands under the refusal line (the launch is refused), or
-## the warning while it stands under the warning line (the launch still goes). A raft with no recipe
-## yet adds none.
+## the warning while it stands under the warning line (the launch still goes), or (tuning-pass-2) the
+## whole-raft line while it would set out whole. A raft with no recipe yet adds none.
 static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStringArray:
 	if raft.max_integrity <= 0.0:
 		return PackedStringArray()
@@ -249,6 +249,9 @@ static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStri
 		shown.append(CrossingText.pick(CrossingText.standard().raft_refused, locale))
 	elif IslandRoutes.loose(raft.integrity):
 		shown.append(words.line(&"raft_warning", locale))
+	elif CrossingTuning.standard().held_whole(raft.integrity, raft.max_integrity):
+		# tuning-pass-2 "Las amarras aguantan": a raft that sets out whole is not lost to the wear.
+		shown.append(words.line(&"raft_whole", locale))
 	return shown
 
 

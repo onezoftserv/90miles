@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_tuning")
-consumable_per_extra_player = 0.6
+consumable_per_extra_player = 0.8
 water_cups_per_extra_player = 1
 raft_extra_inputs = Dictionary[StringName, int]({
 &"driftwood": 2,

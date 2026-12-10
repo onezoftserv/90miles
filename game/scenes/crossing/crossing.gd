@@ -1538,6 +1538,7 @@ func _finish() -> void:
 	result.integrity = integrity.value
 	result.broken = integrity.broken
 	result.maximum = integrity.maximum
+	result.launched = integrity.started
 	result.fittings = fittings.duplicate()
 	for peer: int in _peers:
 		var body := body_of(peer)

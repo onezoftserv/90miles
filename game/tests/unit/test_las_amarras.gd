@@ -182,3 +182,54 @@ func test_every_reef_holds_two_mends_a_lone_player_can_reach() -> void:
 				reach[spec["item_id"]] += spec["count"]
 		assert_gte(reach[&"driftwood"], 2, "seed %d driftwood in reach" % run_seed)
 		assert_gte(reach[&"rope"], 2, "seed %d rope in reach" % run_seed)
+
+
+# --- tuning-pass-2 "Las amarras aguantan" ---------------------------------------------------------
+
+func test_a_raft_that_set_out_whole_is_never_lost_to_the_wear() -> void:
+	var tuning := CrossingTuning.standard()
+	assert_eq(tuning.lashing_wear_floor, 10.0)
+	assert_eq(tuning.lashing_hold_fraction, 0.9)
+	assert_true(tuning.held_whole(90.0, 100.0))
+	assert_true(tuning.held_whole(104.0, 115.0), "a fitted raft: 90% of its own maximum")
+	assert_false(tuning.held_whole(103.0, 115.0))
+	assert_false(tuning.held_whole(89.0, 100.0))
+	assert_false(tuning.held_whole(100.0, 0.0), "no maximum known: not held")
+	# One rock and a squall took 70 of a whole raft; the wear (45 at stage 3) would have lost it.
+	assert_eq(tuning.worn(30.0, 3, 100.0, 100.0), 10.0, "held at the floor")
+	assert_eq(tuning.worn(30.0, 3, 80.0, 100.0), 0.0, "a raft that set out at 80 is lost as before")
+	assert_eq(tuning.worn(30.0, 3), 0.0, "and so is one whose start is not known")
+	assert_eq(tuning.worn(4.0, 0, 100.0, 100.0), 4.0, "never more than the sea left")
+	assert_eq(tuning.worn(100.0, 0, 100.0, 100.0), 70.0, "above the floor the wear is the wear")
+
+
+func test_a_crossing_result_carries_what_the_raft_set_out_with() -> void:
+	var integrity := VesselIntegrity.create(95.0, 100.0)
+	integrity.hit(40.0)
+	assert_eq(integrity.started, 95.0, "hits do not change it")
+	var result := CrossingResult.new()
+	result.route_id = &"raft"
+	result.integrity = integrity.value
+	result.maximum = integrity.maximum
+	result.launched = integrity.started
+	var back := CrossingResult.from_dict(result.to_dict())
+	assert_not_null(back)
+	assert_eq(back.launched, 95.0)
+	var old: Dictionary = result.to_dict()
+	old.erase("launched")
+	assert_eq(CrossingResult.from_dict(old).launched, 0.0, "an older result reads as not whole")
+
+
+func test_solo_the_prompt_says_when_the_raft_would_set_out_whole() -> void:
+	var raft := _on_the_reef(100.0)
+	var words := HudText.load_default()
+	var whole: String = words.line(&"raft_whole", "es")
+	assert_eq(whole, "Entera: las amarras aguantan.")
+	assert_eq(words.line(&"raft_whole", "en"), "Whole: the lashings will hold.")
+	assert_true(InteractPrompt.raft_lines(raft, words, "es").has(whole), "100 of 100")
+	raft.integrity = 90.0
+	assert_true(InteractPrompt.raft_lines(raft, words, "es").has(whole), "90 of 100")
+	raft.integrity = 89.0
+	assert_false(InteractPrompt.raft_lines(raft, words, "es").has(whole), "89 is not whole")
+	raft.integrity = 40.0
+	assert_false(InteractPrompt.raft_lines(raft, words, "es").has(whole), "a warning, not both")

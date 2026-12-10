@@ -86,5 +86,7 @@ stage_flotsam_weight = -0.06
 stage_shark_chance = 0.1
 lashing_wear = 30.0
 lashing_wear_per_stage = 5.0
+lashing_wear_floor = 10.0
+lashing_hold_fraction = 0.9
 launch_warn_below = 50.0
 launch_refuse_below = 30.0
