@@ -1240,6 +1240,23 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool) -> void:
 	player.add_child(arc)
 
 
+## Host (la-hazana): the party did the feat `key`; every peer writes its line in its libreta (once a
+## run). Nothing when `key` has no line.
+func tell_feat(key: StringName) -> void:
+	if not multiplayer.is_server() or not FeatLines.standard().has_feat(key):
+		return
+	hear_feat.rpc(key)
+
+
+@rpc("authority", "call_local", "reliable")
+func hear_feat(key: StringName) -> void:
+	var line: DialogueLineData = FeatLines.standard().line_for(key)
+	var libreta := LibretaKeeper.of(self)
+	if line == null or libreta == null:
+		return
+	libreta.note(StringName("feat_%s" % key), line)
+
+
 ## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
 ## draws its icon flying into their hands.
 func show_take(item_id: StringName, at: Vector2, taker: PlayerBody) -> void:

@@ -223,6 +223,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [x] `las-picuas`: barracuda schools (4–5, spawned together) dart at a player in the water who carries something shiny; a shiny thing thrown in the water is a decoy; three dead and the school scatters
   - [x] `el-temblor`: the local camera shakes on a big hit (12+ health at once) and settles; off with "Reducir destellos"
   - [x] `el-recogido`: a taken item's icon flies into the taker's hands on every peer
+  - [x] `la-hazana`: feats (the tiger killed or driven off, a moray killed, a barracuda school broken) are written in every libreta once a run
 
 ## 7. Milestone E — People
 

@@ -59,6 +59,10 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if state != State.SCATTER and broken(creature, world):
 		quarry = null
 		enter(State.SCATTER)
+		# la-hazana: a broken school is written in every libreta (once a run).
+		var session := CoopSession.of(creature)
+		if session != null:
+			session.tell_feat(StringName("break_%s" % creature.data.id))
 	match state:
 		State.MILL:
 			var decoy: Vector2 = decoy_at(creature, world)

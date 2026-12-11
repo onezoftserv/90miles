@@ -330,6 +330,8 @@ func _die() -> void:
 				piece += 1
 		carried.clear()
 		session.show_kill(global_position)
+		# la-hazana: a kill worth a libreta line (a boss, the first moray) is written by every peer.
+		session.tell_feat(StringName("kill_%s" % data.id))
 	if world != null:
 		world.record.count_kill(data.id)
 	queue_free()
