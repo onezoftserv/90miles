@@ -20,6 +20,15 @@ const LOGROS_SECTION: String = "logros"
 const ALBUM_SECTION: String = "album"
 ## la-experiencia: the world's easing level and the runs that made it.
 const EXPERIENCIA_SECTION: String = "experiencia"
+## los-recuerdos: the keepsakes opened, the ones chosen for the next run, and lifetime counts.
+const RECUERDOS_SECTION: String = "recuerdos"
+const COUNTS_SECTION: String = "cuentas"
+## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
+const ROUTE_COUNT: String = "route_%s"
+const STOOD_UP_COUNT: String = "stood_up"
+const CAPTURED_COUNT: String = "captured"
+## A sanity bound on a count key read from the file.
+const MAX_COUNT_KEY: int = 48
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
@@ -45,6 +54,11 @@ var experiencia_level: int = 0
 var runs: int = 0
 var landings: int = 0
 var best_island: int = 0
+## los-recuerdos: keepsake ids opened on this install, in the order opened; the ones chosen for the
+## next run (at most Recuerdos.MAX_CHOSEN, each opened); lifetime counts by key.
+var keepsakes: PackedStringArray = []
+var chosen_keepsakes: PackedStringArray = []
+var counts: Dictionary[String, int] = {}
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -87,6 +101,12 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 	made.runs = _count(config.get_value(EXPERIENCIA_SECTION, "runs", 0))
 	made.landings = mini(_count(config.get_value(EXPERIENCIA_SECTION, "landings", 0)), made.runs)
 	made.best_island = _count(config.get_value(EXPERIENCIA_SECTION, "best_island", 0))
+	made.keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "opened", PackedStringArray()))
+	made.chosen_keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "chosen", PackedStringArray()))
+	if config.has_section(COUNTS_SECTION):
+		for key: String in config.get_section_keys(COUNTS_SECTION):
+			if key.length() <= MAX_COUNT_KEY:
+				made.counts[key] = _count(config.get_value(COUNTS_SECTION, key, 0))
 	return made
 
 
@@ -173,7 +193,54 @@ func save() -> bool:
 		config.set_value(EXPERIENCIA_SECTION, "runs", runs)
 		config.set_value(EXPERIENCIA_SECTION, "landings", landings)
 		config.set_value(EXPERIENCIA_SECTION, "best_island", best_island)
+	if not keepsakes.is_empty():
+		config.set_value(RECUERDOS_SECTION, "opened", keepsakes)
+	if not chosen_keepsakes.is_empty():
+		config.set_value(RECUERDOS_SECTION, "chosen", chosen_keepsakes)
+	for key: String in counts:
+		config.set_value(COUNTS_SECTION, key, counts[key])
 	return config.save(path) == OK
+
+
+## los-recuerdos: whether keepsake `id` is opened on this install.
+func has_keepsake(id: StringName) -> bool:
+	return keepsakes.has(String(id))
+
+
+## los-recuerdos: the lifetime count under `key` (0 with none).
+func count_of(key: String) -> int:
+	return counts.get(key, 0)
+
+
+## los-recuerdos: adds `amount` to the lifetime count under `key`. Does not save.
+func add_count(key: String, amount: int = 1) -> void:
+	if amount <= 0 or key.is_empty() or key.length() > MAX_COUNT_KEY:
+		return
+	counts[key] = count_of(key) + amount
+
+
+## los-recuerdos: the keepsakes chosen for the next run that are still opened, in order.
+func chosen() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for id: String in chosen_keepsakes:
+		if has_keepsake(StringName(id)) and not found.has(StringName(id)):
+			found.append(StringName(id))
+	return found
+
+
+## los-recuerdos: chooses or puts back keepsake `id` for the next run and saves. A keepsake not
+## opened, or a third one, changes nothing. Returns whether it is chosen now.
+func toggle_chosen(id: StringName, most: int = 2) -> bool:
+	var at: int = chosen_keepsakes.find(String(id))
+	if at >= 0:
+		chosen_keepsakes.remove_at(at)
+		save()
+		return false
+	if not has_keepsake(id) or chosen().size() >= most:
+		return false
+	chosen_keepsakes.append(String(id))
+	save()
+	return true
 
 
 ## la-experiencia: a run of this install ended, `landed` or not, having reached island

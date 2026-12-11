@@ -25,12 +25,14 @@ enum Flow {
 	HOST_LOST,
 	CREDITS,
 	CONTROLS,
+	RECUERDOS,
 }
 
 const TITLE_SCENE: PackedScene = preload("res://scenes/shell/title_screen.tscn")
 const SETTINGS_SCENE: PackedScene = preload("res://scenes/shell/settings_screen.tscn")
 const CREDITS_SCENE: PackedScene = preload("res://scenes/shell/credits_screen.tscn")
 const CONTROLS_SCENE: PackedScene = preload("res://scenes/shell/controls_card.tscn")
+const RECUERDOS_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 const JOIN_SCENE: PackedScene = preload("res://scenes/shell/join_screen.tscn")
 const SUMMARY_SCENE: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
@@ -167,6 +169,7 @@ func show_title() -> void:
 	title.solo_requested.connect(start_solo)
 	title.host_requested.connect(start_host)
 	title.join_requested.connect(show_join)
+	title.recuerdos_requested.connect(show_recuerdos)
 	title.settings_requested.connect(show_settings)
 	title.controls_requested.connect(show_controls)
 	title.credits_requested.connect(show_credits)
@@ -203,6 +206,16 @@ func show_controls() -> void:
 	card.back_requested.connect(func() -> void:
 		show_title()
 		(screen as TitleScreen).focus_button(&"Controls"))
+
+
+## los-recuerdos: the Recuerdos page, with this install's profile; Volver and Esc go back to the
+## title with "Recuerdos" focused.
+func show_recuerdos() -> void:
+	var page := _show(RECUERDOS_SCENE, Flow.RECUERDOS) as RecuerdosScreen
+	page.show_profile(Perfil.load_from(Perfil.path_beside(settings_path)))
+	page.back_requested.connect(func() -> void:
+		show_title()
+		(screen as TitleScreen).focus_button(&"Recuerdos"))
 
 
 ## damage-feedback "Reducir destellos": every hit and change cue reads it from HurtCues.
@@ -660,6 +673,10 @@ func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	# recetas-de-oficio: this peer's own player plays the background this install saved.
 	if _peer_id == multiplayer.get_unique_id():
 		_choose_oficio(body)
+		# los-recuerdos: this peer's player brings the keepsakes its profile chose.
+		var recuerdos := RecuerdosKeeper.of(session)
+		if recuerdos != null:
+			recuerdos.bring(body)
 
 
 # recetas-de-oficio: a rejoined player asks the host again, and hears what its body is and learned.
@@ -714,6 +731,10 @@ func _on_progress_received(restored: Array[Crossing]) -> void:
 func _on_crossing_ended(finished: CrossingResult, crossing: Crossing) -> void:
 	crossings.erase(crossing)
 	crossing_results.append(finished)
+	# los-recuerdos: a crossing this peer's player finished alive counts toward a keepsake.
+	var recuerdos := RecuerdosKeeper.of(session) if session != null else null
+	if recuerdos != null:
+		recuerdos.crossed(finished)
 	# travel-fade: this peer's own crossing ending is a fade; the island after it joins the same one.
 	if session != null and finished.riders.has(session.multiplayer.get_unique_id()):
 		fade.cover(fade.tuning.travel_color)

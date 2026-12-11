@@ -124,5 +124,5 @@ func test_from_the_title_and_back_with_controles_focused() -> void:
 	shell.screen._unhandled_input(_cancel_event())
 	assert_eq(shell.flow, GameShell.Flow.TITLE)
 	var title := shell.screen as TitleScreen
-	assert_eq(get_viewport().gui_get_focus_owner(), title.buttons()[4], "Controles focused")
-	assert_eq(title.buttons()[4].text, "Controles")
+	assert_eq(get_viewport().gui_get_focus_owner(), title.buttons()[5], "Controles focused")
+	assert_eq(title.buttons()[5].text, "Controles")

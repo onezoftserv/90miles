@@ -820,6 +820,25 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 	receive_background.rpc_id(peer, id, learned_list)
 
 
+## los-recuerdos: this peer's player brings keepsakes `ids` (its profile's choice). The host checks
+## them (Recuerdos.checked) and equips them once; like the background, the message goes through the
+## session. A message after its run ended finds no body and is dropped.
+func ask_keepsakes(ids: Array[StringName]) -> void:
+	var names := PackedStringArray()
+	for id: StringName in ids:
+		names.append(String(id))
+	request_keepsakes.rpc_id(HOST_ID, names)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_keepsakes(ids: PackedStringArray) -> void:
+	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN:
+		return
+	var holder := body(multiplayer.get_remote_sender_id())
+	if holder != null:
+		Recuerdos.equip(holder, Recuerdos.checked(Array(ids)))
+
+
 @rpc("authority", "call_remote", "reliable")
 func receive_background(id: String, learned_list: PackedStringArray) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:

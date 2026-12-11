@@ -55,6 +55,8 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 	ApuntesKeeper.attach(keeper)
 	# el-album: what this peer's player has learned about the creatures, kept between runs.
 	AlbumKeeper.attach(keeper)
+	# los-recuerdos: the keepsakes this peer brings, and what it does toward new ones.
+	RecuerdosKeeper.attach(keeper)
 	return keeper
 
 
@@ -169,6 +171,9 @@ func close_run(summary: RunSummary) -> void:
 	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
 	summary.experiencia_before = perfil.experiencia_level
 	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached)
+	var recuerdos := RecuerdosKeeper.of(session)
+	if recuerdos != null:
+		recuerdos.close_run(summary)
 	var album := AlbumKeeper.of(session)
 	if album != null:
 		album.close_run(summary)

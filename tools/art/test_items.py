@@ -154,10 +154,11 @@ class TrackedRecipeTests(unittest.TestCase):
         # heavy finds, people, backgrounds and creatures).
         # 2026-12-10, caldero and jaba-amarra: 7 more (the tin-can pot, its five dishes and the tied
         # bundle), 91 -> 98.
+        # 2026-12-11, los-recuerdos: the six keepsakes, hand drawn, 98 -> 104.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 98)
-        self.assertEqual(len(set(ids)), 98)
+        self.assertEqual(len(ids), 104)
+        self.assertEqual(len(set(ids)), 104)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])
