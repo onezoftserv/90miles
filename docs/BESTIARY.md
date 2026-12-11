@@ -31,9 +31,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** Lives in reef holes and lobster traps. Ramón has lost two fingers' worth of patience to them.
 
-**Behavior.** `hidden → strike → retreat`. Invisible until a player steps on an adjacent reef tile at low tide or pulls a trap. Bites once (15 damage + bleeding), then hides for 20 s. Bubbles on the tile are the tell (visible with Navigation ≥1).
+**Behavior.** `hidden → strike → retreat` (built in `la-morena`, 2026-12-11). Hidden in a hole in the reef's shallows; bubbles over the hole are always drawn. A player who is not creeping and comes within 1.25 tiles makes it rise over 0.7 s (the tell); if they are still in reach it bites once (15 damage + bleeding), then hides for 20 s. 20 health; one raw fish when killed.
 
-**Counters.** Walk the long way at low tide; poke holes with the spear first; have a *Pescador* pull traps (they read the bubbles).
+**Counters.** Creep past crouched, walk the long way, or step back during the tell; jab the hole with the spear first (a sneak hit kills it unseen).
 
 **Reference.** Brogue's submerged eels.
 

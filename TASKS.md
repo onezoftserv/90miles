@@ -213,6 +213,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
 - [ ] Hurricane night and the Florida Straits crossing
 - [ ] Third DST pass (2026-12-11, owner: "bring more ideas and mechanics from Don't Starve", plus its HUD, text and animation patterns), each its own OpenSpec change and PR, calls recorded in each proposal:
   - [x] `la-pelea`: the attack button swings what you hold at the nearest creature in reach; sneak hits ×3 (short blade ×5), weapon wear, the struck one turns on you and calls its kind, kills drop loot and are counted, hit flash and death puff on every peer. People are never struck
+  - [x] `la-morena`: the moray waits hidden in the reef shallows (bubbles), rises at whoever walks into reach, bites once with bleeding and hides 20 s; creep past, step back during the tell, or jab it first. `HiddenAmbush` brain for later ambushers
 
 ## 7. Milestone E — People
 
