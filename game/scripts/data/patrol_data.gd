@@ -216,10 +216,11 @@ func vigil_max_level() -> int:
 	return vigil_after_s.size()
 
 
-## The loop's period at `level` (Experiencia `experiencia` adds its own seconds): route_period_s with
-## the level's away cut, never leaving less than VIGIL_MIN_AWAY_S out of sight.
-func vigil_period_s(level: int, experiencia: int = 0) -> float:
-	var period: float = route_period_s + Experiencia.patrol_bonus_s(experiencia)
+## The loop's period at `level`: `base_s` (route_period_s, or PatrolLoop.period_s with the run's
+## Experiencia seconds; a data class reads no run state) with the level's away cut, never leaving less
+## than VIGIL_MIN_AWAY_S out of sight.
+func vigil_period_s(level: int, base_s: float = -1.0) -> float:
+	var period: float = base_s if base_s >= 0.0 else route_period_s
 	var cut: float = _per_level(vigil_away_cut_s, level, 0.0)
 	if cut <= 0.0:
 		return period

@@ -305,7 +305,7 @@ func _watch_vigilance() -> void:
 	_creature.vigilance = level
 	_light.range_tiles = _patrol.vigil_range_tiles(level)
 	_search_light.range_tiles = _light.range_tiles
-	_period_s = _patrol.vigil_period_s(level, PatrolLoop.experiencia_level())
+	_period_s = _patrol.vigil_period_s(level, PatrolLoop.period_s(_patrol, PatrolLoop.experiencia_level()))
 	if clock_s >= _period_s:
 		clock_s = 0.0
 	if _patrol.vigil_sweep_level > 0 and level >= _patrol.vigil_sweep_level and not _swept:
