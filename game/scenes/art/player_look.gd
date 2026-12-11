@@ -288,6 +288,11 @@ func bounce_take() -> void:
 	bounce.kick(bounce.tuning.take_kick)
 
 
+## el-rebote: a tick of work landed on what the body works (WorkFx calls this): a beat.
+func bounce_work() -> void:
+	bounce.kick(bounce.tuning.work_kick)
+
+
 ## el-rebote: the body swung (SwingArc calls this as it appears): a lunge.
 func bounce_swing() -> void:
 	bounce.kick(bounce.tuning.swing_kick)

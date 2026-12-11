@@ -29,6 +29,8 @@ const LOOK_NAME: StringName = &"Look"
 ## Over the structures it chips.
 const CHIPS_Z: int = 5
 const PROGRESS_EPSILON: float = 0.000001
+## el-rebote: a player this near a build whose progress rises counts as working it.
+const WORKER_REACH_PX: float = 24.0
 
 
 class Chip extends RefCounted:
@@ -67,6 +69,9 @@ var _site_progress: Dictionary[int, float] = {}
 var _site_rose_s: Dictionary[int, float] = {}
 var _chips: Array[Chip] = []
 var _wobbles: Dictionary[int, Wobble] = {}
+# el-rebote: who holds each worked thing this frame, by its instance id (holds only; a build's
+# workers are the bodies beside it).
+var _holders: Dictionary[int, PlayerBody] = {}
 
 
 func _init() -> void:
@@ -104,6 +109,7 @@ func step(delta: float) -> void:
 	_now_s += delta
 	var worked: Dictionary[int, Node2D] = {}
 	var prompts: Dictionary[int, StringName] = {}
+	_holders.clear()
 	_read_holds(worked, prompts)
 	_read_sites(worked, prompts)
 	for key: int in _worked_s.keys():
@@ -187,6 +193,7 @@ func _add_hold(target: Interactable, by: PlayerBody, worked: Dictionary[int, Nod
 		return
 	worked[target.get_instance_id()] = target
 	prompts[target.get_instance_id()] = prompt_id
+	_holders[target.get_instance_id()] = by
 
 
 # Builds and raft jobs of this peer's world whose shared progress rose a moment ago. A site's first
@@ -230,7 +237,32 @@ func _land(thing: Node2D, prompt_id: StringName) -> void:
 	if not HurtCues.reduce_flashes:
 		_wobble(thing)
 		_throw_chips(row, at)
+	_beat_workers(thing)
 	ticked.emit(at, row.id)
+
+
+## el-rebote: the bodies working `thing` now: its holder, or for a build every player within
+## WORKER_REACH_PX of it.
+func workers_of(thing: Node2D) -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
+	var holder: PlayerBody = _holders.get(thing.get_instance_id())
+	if is_instance_valid(holder):
+		found.append(holder)
+		return found
+	for node: Node in session.players.get_children():
+		var body := node as PlayerBody
+		if body != null and not body.is_queued_for_deletion() and body.global_position.distance_to(thing.global_position) <= WORKER_REACH_PX:
+			found.append(body)
+	return found
+
+
+# el-rebote: each tick of work is a beat of the worker's body (DST's chop and dig loops), drawn on
+# its look; drawing only, and kept with "Reducir destellos" (nothing flashes).
+func _beat_workers(thing: Node2D) -> void:
+	for body: PlayerBody in workers_of(thing):
+		var look := body.get_node_or_null(^"Look")
+		if look != null and look.has_method(&"bounce_work"):
+			look.call(&"bounce_work")
 
 
 func _sound(row: WorkFxRow, at: Vector2) -> void:
