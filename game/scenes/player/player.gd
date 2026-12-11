@@ -108,6 +108,7 @@ func _ready() -> void:
 	meters.died.connect(_on_died)
 	meters.effect_due.connect(_on_effect_due)
 	free_handle.interacted.connect(_on_free_handle_used)
+	ScreenShake.attach(self)
 
 
 func _physics_process(delta: float) -> void:

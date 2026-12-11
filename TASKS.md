@@ -221,6 +221,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [x] `la-aguaviva`: the man o' war drifts through the reef shallows and stings whoever touches it in the water ("Picao": thirst ×1.5 for 30 s); a tool pushes it away, a bare hand gets stung
   - [x] `el-hocico`: a spear hit on a reef shark while its fin is up sends it away 15 s (the first reader of `WEAPON_HIT` counters)
   - [x] `las-picuas`: barracuda schools (4–5, spawned together) dart at a player in the water who carries something shiny; a shiny thing thrown in the water is a decoy; three dead and the school scatters
+  - [x] `el-temblor`: the local camera shakes on a big hit (12+ health at once) and settles; off with "Reducir destellos"
 
 ## 7. Milestone E — People
 
