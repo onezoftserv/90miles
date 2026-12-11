@@ -27,6 +27,12 @@ const ENDED_HEADING: String = "Fin del viaje"
 const LANDED_HEADING: String = "Llegaste: noventa millas"
 const LIBRETA_HEADING: String = "La libreta"
 const LIBRETA_BOX: StringName = &"LibretaBox"
+## la-experiencia: under the libreta, the world's level for the next run.
+const EXPERIENCIA_BOX: StringName = &"ExperienciaBox"
+const EXPERIENCIA_HEADING: String = "La experiencia"
+const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
+const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
+const EXPERIENCIA_SAME: String = "Nivel %d. %s"
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
@@ -148,6 +154,7 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 		_rows.add_child(row)
 		row.show_entry(entry)
 	_show_libreta(shown)
+	_show_experiencia(shown)
 	restart_button.visible = not restart_text.is_empty()
 	restart_button.text = restart_text
 	(restart_button if restart_button.visible else home_button).grab_focus()
@@ -187,6 +194,34 @@ func _show_libreta(shown: RunSummary) -> void:
 		var line := _libreta_label(page.get("text", ""))
 		line.set_meta(&"libreta_text", true)
 		box.add_child(line)
+
+
+## la-experiencia: the line under "La experiencia", or "" when the run was not counted.
+static func experiencia_text(shown: RunSummary) -> String:
+	if shown.experiencia_after < 0:
+		return ""
+	var line: String = Experiencia.tuning().level_line(shown.experiencia_after)
+	if shown.experiencia_after > shown.experiencia_before:
+		return EXPERIENCIA_UP % [shown.experiencia_after, shown.experiencia_before, line]
+	if shown.experiencia_after < shown.experiencia_before:
+		return EXPERIENCIA_DOWN % [shown.experiencia_after, shown.experiencia_before, line]
+	return EXPERIENCIA_SAME % [shown.experiencia_after, line]
+
+
+# la-experiencia: "La experiencia" and the level the next run starts at, under the libreta.
+func _show_experiencia(shown: RunSummary) -> void:
+	var text: String = experiencia_text(shown)
+	if text.is_empty():
+		return
+	var box := VBoxContainer.new()
+	box.name = EXPERIENCIA_BOX
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	box.add_theme_constant_override(&"separation", 1)
+	_rows.add_child(box)
+	box.add_child(_libreta_label(EXPERIENCIA_HEADING, &"PanelHeading"))
+	var line := _libreta_label(text)
+	line.set_meta(&"experiencia_text", true)
+	box.add_child(line)
 
 
 func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Label:

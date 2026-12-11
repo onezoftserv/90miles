@@ -18,6 +18,8 @@ const LOGROS_SECTION: String = "logros"
 ## el-album: the creature kinds this install's player has ever seen, written down (apuntes) and seen
 ## killed, kept for good (Don't Starve Together's scrapbook).
 const ALBUM_SECTION: String = "album"
+## la-experiencia: the world's easing level and the runs that made it.
+const EXPERIENCIA_SECTION: String = "experiencia"
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
@@ -36,6 +38,13 @@ var won: bool = false
 var album_seen: PackedStringArray = []
 var album_noted: PackedStringArray = []
 var album_killed: PackedStringArray = []
+## la-experiencia: the Experiencia level the next run starts at (0..max), and the runs this install
+## finished (every player dead, returned or landed), the landings among them and the furthest
+## island any of them reached.
+var experiencia_level: int = 0
+var runs: int = 0
+var landings: int = 0
+var best_island: int = 0
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -74,7 +83,16 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 	made.album_seen = _ids(config.get_value(ALBUM_SECTION, "seen", PackedStringArray()))
 	made.album_noted = _ids(config.get_value(ALBUM_SECTION, "noted", PackedStringArray()))
 	made.album_killed = _ids(config.get_value(ALBUM_SECTION, "killed", PackedStringArray()))
+	made.experiencia_level = Experiencia.clamp_level(_count(config.get_value(EXPERIENCIA_SECTION, "level", 0)))
+	made.runs = _count(config.get_value(EXPERIENCIA_SECTION, "runs", 0))
+	made.landings = mini(_count(config.get_value(EXPERIENCIA_SECTION, "landings", 0)), made.runs)
+	made.best_island = _count(config.get_value(EXPERIENCIA_SECTION, "best_island", 0))
 	return made
+
+
+# A saved count, or 0 when the file holds something else or a negative number.
+static func _count(value: Variant) -> int:
+	return maxi(value, 0) if value is int else 0
 
 
 # A saved id list, or an empty one when the file holds something else.
@@ -150,7 +168,25 @@ func save() -> bool:
 		config.set_value(ALBUM_SECTION, "noted", album_noted)
 	if not album_killed.is_empty():
 		config.set_value(ALBUM_SECTION, "killed", album_killed)
+	if runs > 0 or experiencia_level > 0:
+		config.set_value(EXPERIENCIA_SECTION, "level", experiencia_level)
+		config.set_value(EXPERIENCIA_SECTION, "runs", runs)
+		config.set_value(EXPERIENCIA_SECTION, "landings", landings)
+		config.set_value(EXPERIENCIA_SECTION, "best_island", best_island)
 	return config.save(path) == OK
+
+
+## la-experiencia: a run of this install ended, `landed` or not, having reached island
+## `islands_reached`: it is counted, the level moves (a landing takes levels away, anything else
+## adds one) and the profile is saved. Returns the new level.
+func keep_run(landed: bool, islands_reached: int) -> int:
+	runs += 1
+	if landed:
+		landings += 1
+	best_island = maxi(best_island, islands_reached)
+	experiencia_level = Experiencia.next_level(experiencia_level, landed)
+	save()
+	return experiencia_level
 
 
 ## el-album: keeps `id` as seen and saves. False when it was already kept (nothing is saved).

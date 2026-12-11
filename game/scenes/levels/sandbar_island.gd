@@ -322,7 +322,9 @@ func stage() -> int:
 ## that many more. Units added go one at a time round the item's cells in reading order; units taken
 ## come off its last cells first (a cell may be left with 0 and is then not laid). With 1 player at
 ## stage 0 or 1 nothing changes. A layout's `scaling` field is no longer read: this is the one rule.
-static func party_pickups(pickups: Array[Dictionary], scaling: DifficultyScaling, stage: int = 0, with_raft_site: bool = true, catalog: ContentCatalog = null) -> Array[Dictionary]:
+## la-experiencia: `extras` (item id -> units, Experiencia.island_extras) adds that many more of an
+## item the island already lays; an item it does not lay gets none.
+static func party_pickups(pickups: Array[Dictionary], scaling: DifficultyScaling, stage: int = 0, with_raft_site: bool = true, catalog: ContentCatalog = null, extras: Dictionary[StringName, int] = {}) -> Array[Dictionary]:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var result: Array[Dictionary] = []
 	var cells_of: Dictionary[StringName, Array] = {}
@@ -344,7 +346,7 @@ static func party_pickups(pickups: Array[Dictionary], scaling: DifficultyScaling
 			wanted = scaling.consumables(base, stage)
 		elif item != null and item.tags.has(DataEnums.ItemTag.WATER):
 			wanted = scaling.water_cups(base, stage)
-		wanted += raft_extra.get(id, 0)
+		wanted += raft_extra.get(id, 0) + extras.get(id, 0)
 		var at: int = 0
 		while wanted > base:
 			result[indexes[at % indexes.size()]]["count"] += 1
@@ -361,15 +363,16 @@ static func party_pickups(pickups: Array[Dictionary], scaling: DifficultyScaling
 
 
 ## The coconuts each palm holds for a party at ramp `stage`: `scaling.consumables` of the layout's
-## total, shared round the palms in layout order as the layout shares them.
-static func party_coconuts(palm_coconuts: Array[int], scaling: DifficultyScaling, stage: int = 0) -> Array[int]:
+## total, shared round the palms in layout order as the layout shares them. la-experiencia: `extra`
+## more coconuts are shared with them.
+static func party_coconuts(palm_coconuts: Array[int], scaling: DifficultyScaling, stage: int = 0, extra: int = 0) -> Array[int]:
 	var total: int = 0
 	for count: int in palm_coconuts:
 		total += count
 	var shared: Array[int] = []
 	if palm_coconuts.is_empty():
 		return shared
-	var wanted: int = scaling.consumables(total, stage)
+	var wanted: int = scaling.consumables(total, stage) + maxi(extra, 0)
 	for i: int in palm_coconuts.size():
 		shared.append(wanted / palm_coconuts.size() + (1 if i < wanted % palm_coconuts.size() else 0))
 	return shared
@@ -387,7 +390,17 @@ func _grow_party(players: int) -> void:
 	# An off-graph layout (the secret cay) is never scaled (coop-networking "Difficulty scaling"): its
 	# contents are the same for 1 to 4 players and no stage thins it.
 	var scaling := DifficultyScaling.for_players(1 if layout.off_graph else players)
-	var wanted: Array[Dictionary] = party_pickups(built.pickups, scaling, 0 if layout.off_graph else stage(), built.raft_site.x >= 0)
+	# la-experiencia: the run's level adds driftwood and coconuts on the journey's islands, never on
+	# the secret cay. A coconut goes on the palms when the island has any.
+	var extras: Dictionary[StringName, int] = {}
+	if not layout.off_graph:
+		extras = Experiencia.island_extras(Experiencia.run_level())
+	var palm_id: StringName = Experiencia.tuning().palm_item_id
+	var extra_nuts: int = 0
+	if not built.palm_coconuts.is_empty() and extras.has(palm_id):
+		extra_nuts = extras[palm_id]
+		extras.erase(palm_id)
+	var wanted: Array[Dictionary] = party_pickups(built.pickups, scaling, 0 if layout.off_graph else stage(), built.raft_site.x >= 0, null, extras)
 	if _laid.is_empty():
 		_laid.resize(wanted.size())
 		_laid.fill(0)
@@ -399,7 +412,7 @@ func _grow_party(players: int) -> void:
 		spec["count"] = more
 		_laid[i] += more
 		_placed.append({"spec": spec, "node": _session.spawn_pickup(spec["item_id"], more, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))})
-	var nuts: Array[int] = party_coconuts(built.palm_coconuts, scaling, 0 if layout.off_graph else stage())
+	var nuts: Array[int] = party_coconuts(built.palm_coconuts, scaling, 0 if layout.off_graph else stage(), extra_nuts)
 	if _palm_given.is_empty():
 		# The palms start with the layout's counts on every peer; the host moves them to the party's.
 		_palm_given.assign(built.palm_coconuts)
