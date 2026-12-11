@@ -53,6 +53,8 @@ var _was_upright: bool = false
 ## el-rebote: the drawn body's squash and stretch (a hit, a take, setting off and stopping, a use,
 ## the idle breath), and what it saw last frame to tell those apart.
 var bounce: BodyBounce = BodyBounce.new()
+## la-polvareda: the sand a running body kicks up at its heels.
+var run_dust: RunDust = null
 var _was_moving: bool = false
 var _last_thirst: float = -1.0
 var _last_hunger: float = -1.0
@@ -75,6 +77,9 @@ func _ready() -> void:
 	swim_ring.position = Vector2(0.0, water_line_y)
 	need_mark = NeedTellMark.new()
 	add_child(need_mark)
+	run_dust = RunDust.new()
+	run_dust.name = &"RunDust"
+	add_child(run_dust)
 	step(0.0)
 
 
@@ -100,6 +105,8 @@ func step(delta: float) -> void:
 	_draw_bush_front(body)
 	_draw_hurt(meters, delta)
 	_draw_bounce(meters, delta)
+	if run_dust != null:
+		run_dust.step(delta, pose == PlayerPose.Pose.RUN and facing.moving(), _dir_vector(facing.dir))
 
 
 # Composes (or takes from the cache) the slot's look and colours the clothing in the slot's row.
@@ -280,6 +287,18 @@ func _draw_hurt(meters: SurvivalMeters, delta: float) -> void:
 		_material.set_shader_parameter(&"hurt_hidden", _blink.hidden(reduce))
 		_material.set_shader_parameter(&"hurt_tint", _tuning.tint_color if _blink.tinted(reduce) else Color(0.0, 0.0, 0.0, 0.0))
 	_blink.advance(delta)
+
+
+# la-polvareda: the drawn facing as a unit vector, so the dust lands behind the run.
+static func _dir_vector(dir: Facing.Dir) -> Vector2:
+	match dir:
+		Facing.Dir.UP:
+			return Vector2.UP
+		Facing.Dir.LEFT:
+			return Vector2.LEFT
+		Facing.Dir.RIGHT:
+			return Vector2.RIGHT
+	return Vector2.DOWN
 
 
 ## el-rebote: the body took something from the ground (TakeFly calls this as the item reaches the
