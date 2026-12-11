@@ -83,11 +83,12 @@ func test_a_built_raft_shows_under_the_meters() -> void:
 	assert_eq(chip.theme_type_variation, &"HudPanel")
 	var window: Rect2 = hud.meters.panel_rect()
 	var rect: Rect2 = chip.get_global_rect()
-	assert_eq(rect, Rect2(4.0, window.end.y + 2.0, 132.0, 19.0), "under the meters window, as wide as it")
-	assert_eq(rect, Rect2(4.0, 52.0, 132.0, 19.0), "(4,52)-(136,71) under four rows")
+	assert_eq(rect, Rect2(4.0, window.end.y + 2.0, 132.0, 22.0), "under the meters window, as wide as it")
+	assert_eq(rect, Rect2(4.0, 52.0, 132.0, 22.0), "(4,52)-(136,74) under four rows (letra-clara: 22 tall)")
 	assert_false(rect.intersects(NOTE_LABEL), "left of the note label")
 	assert_true(hud.panel_rects().has(rect), "the interact prompt keeps clear of it")
-	assert_almost_eq(chip.bar_fill_px(), 124.0, 0.5, "a full bar across the window's inside")
+	# letra-clara: the bar shares its row with the pips, 3 px left of them.
+	assert_almost_eq(chip.bar_fill_px(), 124.0 - 3.0 - chip.pips_width(), 0.5, "a full bar across the window's inside, left of the pips")
 
 
 func test_english() -> void:
@@ -134,9 +135,11 @@ func test_a_pip_per_fitting() -> void:
 	assert_eq(chip.pips(), _pips(FITTINGS))
 	await wait_process_frames(2)
 	assert_eq(chip.words(), "Balsa 120/120")
-	var words := chip.get_node(^"VBoxContainer/HBoxContainer/Words") as Label if chip.has_node(^"VBoxContainer/HBoxContainer/Words") else null
-	if words != null:
-		assert_gte(words.size.x, HudStyle.GLYPH_PX * "Balsa 120/120".length(), "the longest words fit beside the pips")
+	# letra-clara: this once looked the label up by a path that never matched, so it checked nothing
+	# while eight fittings' pips cut the words to "Balsa 44/1".
+	var words := chip.get_node(^"Column/Words") as Label
+	assert_not_null(words)
+	assert_gte(words.size.x, HudStyle.GLYPH_PX * "Balsa 120/120".length(), "the longest words fit on their row")
 
 
 func test_the_chip_follows_the_meters_window() -> void:

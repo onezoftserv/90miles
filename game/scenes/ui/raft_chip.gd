@@ -1,9 +1,9 @@
 class_name RaftChip
 extends PanelContainer
 ## la-travesia, ui-shell "Raft chip": the party's raft, on screen whenever there is one. A small dark
-## window under the meters window, as wide as it: "Balsa 70/120", a pip per fitting a raft can take
-## (cream when fitted, the dark track colour when not, in the catalog's order: clavazón, defensas,
-## toldo) and under them a 2 px integrity bar. The words, the bar and nothing else step cream, orange
+## window under the meters window, as wide as it: "Balsa 70/120" on a row of its own, and under it a
+## 2 px integrity bar with a pip per fitting a raft can take at its right end (cream when fitted, the
+## dark track colour when not, in the catalog's order; letra-clara moved them off the words' row). The words, the bar and nothing else step cream, orange
 ## and red with RaftReadout. Ashore it reads the session's built raft (`Raft`, whose state the host
 ## sends every peer); at sea the viewer's crossing HUD hands it the vessel (`sea_source`), and that
 ## HUD's strip then leaves its own integrity words out. No raft, no chip. RunHud places and feeds it
@@ -11,9 +11,10 @@ extends PanelContainer
 
 const GROUP: StringName = RaftReadout.CHIP_GROUP
 const RAFT_NAME: NodePath = ^"Raft"
-const HEIGHT_PX: float = 19.0
-const PIP_SIZE: Vector2 = Vector2(4.0, 5.0)
-const PIP_GAP_PX: float = 2.0
+## letra-clara: the words' row (10), a 1 px gap, the bar and pips' row (5), the window's 3 px edges.
+const HEIGHT_PX: float = 22.0
+const PIP_SIZE: Vector2 = Vector2(3.0, 5.0)
+const PIP_GAP_PX: float = 1.0
 const BAR_HEIGHT_PX: float = 2.0
 
 ## The crossing HUD this chip read its vessel from on the last refresh, or null ashore.
@@ -32,30 +33,35 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	_known = RaftReadout.known_fittings()
 	var column := VBoxContainer.new()
+	column.name = &"Column"
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override(&"separation", 1)
 	add_child(column)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override(&"separation", 2)
-	column.add_child(row)
 	_label.name = &"Words"
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.custom_minimum_size = Vector2(0.0, 10.0)
 	_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.clip_text = true
-	row.add_child(_label)
-	_pips.name = &"Fittings"
-	_pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_pips.custom_minimum_size = Vector2(pips_width(), 10.0)
-	_pips.draw.connect(_draw_pips)
-	row.add_child(_pips)
+	column.add_child(_label)
+	# letra-clara: the words get the whole first row (eight fittings' pips beside them cut "Balsa
+	# 44/120" to "Balsa 44/1"); the bar and the pips share the second, the pips at its right end.
+	var row := HBoxContainer.new()
+	row.name = &"Row"
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_theme_constant_override(&"separation", 3)
+	column.add_child(row)
 	_bar.name = &"Bar"
 	_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_bar.custom_minimum_size = Vector2(0.0, BAR_HEIGHT_PX)
+	_bar.custom_minimum_size = Vector2(0.0, PIP_SIZE.y)
+	_bar.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_bar.draw.connect(_draw_bar)
-	column.add_child(_bar)
+	row.add_child(_bar)
+	_pips.name = &"Fittings"
+	_pips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pips.custom_minimum_size = Vector2(pips_width(), PIP_SIZE.y)
+	_pips.draw.connect(_draw_pips)
+	row.add_child(_pips)
 	visible = false
 
 
@@ -148,7 +154,9 @@ func _draw_pips() -> void:
 			_pips.draw_rect(Rect2(at + Vector2.ONE, PIP_SIZE - Vector2(2.0, 2.0)), HudStyle.OUTLINE)
 
 
+# The bar is BAR_HEIGHT_PX tall, centred on the pips' row.
 func _draw_bar() -> void:
-	_bar.draw_rect(Rect2(Vector2.ZERO, _bar.size), HudStyle.TRACK)
+	var top: float = floorf((_bar.size.y - BAR_HEIGHT_PX) / 2.0)
+	_bar.draw_rect(Rect2(Vector2(0.0, top), Vector2(_bar.size.x, BAR_HEIGHT_PX)), HudStyle.TRACK)
 	if readout != null:
-		_bar.draw_rect(Rect2(Vector2.ZERO, Vector2(bar_fill_px(), _bar.size.y)), readout.color())
+		_bar.draw_rect(Rect2(Vector2(0.0, top), Vector2(bar_fill_px(), BAR_HEIGHT_PX)), readout.color())

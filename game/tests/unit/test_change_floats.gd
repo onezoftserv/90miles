@@ -64,7 +64,7 @@ func test_a_solo_coconut_floats_two_lines_in_their_colours() -> void:
 	me.meters.thirst = 50.0
 	me.meters.hunger = 50.0
 	floats.step(FRAME)
-	_steps(1.1)
+	_steps(tuning.float_s + 0.1)
 	_drink_coconut()
 	floats.step(FRAME)
 	assert_eq(floats.texts_over(me), PackedStringArray(["+15 Sed", "+5 Hambre"]), "energy was full, so the meal's energy floats nothing")
@@ -76,7 +76,7 @@ func test_floats_sit_above_the_head_stack_rise_and_go() -> void:
 	me.meters.thirst = 50.0
 	me.meters.hunger = 50.0
 	floats.step(FRAME)
-	_steps(1.1)
+	_steps(tuning.float_s + 0.1)
 	_drink_coconut()
 	floats.step(FRAME)
 	var thirst: Rect2 = floats.rect_of(me, "+15 Sed")
@@ -85,16 +85,19 @@ func test_floats_sit_above_the_head_stack_rise_and_go() -> void:
 	var head_y: float = (hud.world_to_hud(canvas * Vector2(0.0, (me.get_node(^"BodyLook") as BodyLook).head_y()))).y
 	assert_lt(hunger.end.y, head_y, "just above the head")
 	assert_almost_eq(hunger.position.y - thirst.position.y, tuning.float_stack_px, 0.01, "the newer float pushed the older one up")
-	_steps(0.5)
-	assert_almost_eq(thirst.position.y - floats.rect_of(me, "+15 Sed").position.y, tuning.float_rise_px / 2.0, 1.0, "risen 6 px after 0.5 s")
-	_steps(0.5)
-	assert_eq(floats.texts_over(me), PackedStringArray(), "gone 1 s later")
+	_steps(tuning.float_s / 2.0)
+	# letra-clara: the rise eases out, three quarters of it in the first half of the float's time.
+	assert_almost_eq(thirst.position.y - floats.rect_of(me, "+15 Sed").position.y, tuning.float_rise_px * 0.75, 1.0, "risen 9 px halfway")
+	assert_eq(ChangeFloats.alpha_at(0.5), 1.0, "still whole halfway")
+	assert_lt(ChangeFloats.alpha_at(0.9), 0.5, "fading near its end")
+	_steps(tuning.float_s / 2.0)
+	assert_eq(floats.texts_over(me), PackedStringArray(), "gone at the end of its time")
 
 
 func test_a_full_meter_floats_what_fit() -> void:
 	me.meters.thirst = 94.0
 	floats.step(FRAME)
-	_steps(1.1)
+	_steps(tuning.float_s + 0.1)
 	_drink_coconut()
 	floats.step(FRAME)
 	assert_true(floats.texts_over(me).has("+6 Sed"), "only 6 fit: %s" % floats.texts_over(me))
@@ -119,7 +122,7 @@ func test_a_cure_floats_its_status() -> void:
 func test_a_drain_floats_nothing() -> void:
 	me.meters.thirst = 0.0
 	floats.step(FRAME)
-	_steps(1.1)
+	_steps(tuning.float_s + 0.1)
 	assert_eq(floats.texts_over(me), PackedStringArray(), "the -100 Sed of emptying thirst at once has gone")
 	var rest := MeterContext.new()
 	for i: int in 180:
@@ -132,7 +135,7 @@ func test_nothing_floats_while_a_screen_is_over_the_run() -> void:
 	hud.set_screen_shown(true)
 	me.meters.thirst = 50.0
 	floats.step(FRAME)
-	_steps(1.1)
+	_steps(tuning.float_s + 0.1)
 	_drink_coconut()
 	floats.step(FRAME)
 	assert_eq(floats.shown_count(), 0)
