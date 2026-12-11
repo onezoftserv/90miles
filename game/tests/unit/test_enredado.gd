@@ -64,13 +64,17 @@ func test_one_player_casts_in_the_shallows_by_a_timed_hold() -> void:
 	assert_eq(work.verb_for(body), HandWork.Verb.CAST)
 	assert_eq(reef.pick(), work, "nothing else there: the cast is what a press reaches")
 	assert_eq(work.prompt_id_for(body), &"net_cast")
-	assert_almost_eq(work.hold_time_for(body), tuning.cast_hold_s, 0.001)
+	# Re-pinned 2026-12-11 (la-practica): the reef's player is the install's default Pescador, whose
+	# Pesca 1 shortens the cast by the practice tuning's share (5 s / 1.08); it was the bare 5 s.
+	var hold_s: float = tuning.cast_hold_s / PracticaTuning.standard().factor(DataEnums.Skill.FISHING, 1)
+	assert_eq(Practica.of(body).level(DataEnums.Skill.FISHING), 1)
+	assert_almost_eq(work.hold_time_for(body), hold_s, 0.001)
 	HandWork.roll = func() -> float: return 0.99
 	var energy: float = body.meters.energy
-	reef.hold(tuning.cast_hold_s - 0.3)
+	reef.hold(hold_s - 0.3)
 	assert_eq(body.inventory.count_id(tuning.cast_item_id), 0, "a hold cut short brings nothing")
 	reef.let_go()
-	reef.hold(tuning.cast_hold_s + 0.2)
+	reef.hold(hold_s + 0.2)
 	reef.let_go()
 	assert_eq(body.inventory.count_id(tuning.cast_item_id), tuning.cast_weights.size() - 1, "the best of the dice")
 	assert_eq(body.inventory.slots[slot].uses_left, _net_item().durability - 1, "one use a cast")
@@ -78,7 +82,7 @@ func test_one_player_casts_in_the_shallows_by_a_timed_hold() -> void:
 	# The worst of the dice: an empty net, and the use is spent all the same.
 	HandWork.roll = func() -> float: return 0.0
 	var before: int = body.inventory.count_id(tuning.cast_item_id)
-	reef.hold(tuning.cast_hold_s + 0.2)
+	reef.hold(hold_s + 0.2)
 	reef.let_go()
 	assert_eq(body.inventory.count_id(tuning.cast_item_id), before)
 	assert_eq(body.inventory.slots[slot].uses_left, _net_item().durability - 2)

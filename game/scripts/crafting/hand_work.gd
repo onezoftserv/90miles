@@ -62,7 +62,8 @@ func usable_by(by: Node) -> bool:
 func hold_time_for(by: Node) -> float:
 	match verb_for(by):
 		Verb.CAST:
-			return tuning.cast_hold_s
+			# la-practica: each level of Pesca casts the tuning's share faster.
+			return tuning.cast_hold_s / Practica.fishing_factor(by as PlayerBody)
 		Verb.THROW:
 			return tuning.throw_hold_s
 		Verb.UNTANGLE:
@@ -136,6 +137,8 @@ func _cast(body: PlayerBody, slot: int) -> void:
 	body.inventory.spend_use(slot)
 	if caught > 0:
 		body.inventory.add(tuning.cast_item_id, caught)
+		# la-practica: a cast that brought something up is Pesca practice.
+		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
 
 
 func _rolled_count() -> int:

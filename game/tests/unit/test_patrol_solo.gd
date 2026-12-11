@@ -258,19 +258,22 @@ func _find_spot() -> Dictionary:
 	sands.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - from).length_squared() < (b - from).length_squared())
 	var window: int = 36
 	for cell: Vector2i in sands:
-		# guardacostas-capture (the modified Alert): scrub within 3 tiles whose patch runs on to a scrub
-		# cell more than 2 tiles from it, so a crouching player can slip away while still hidden.
+		# guardacostas-capture (the modified Alert), as changed by guardacostas-aprieta (2026-12-11): scrub
+		# within 3 tiles, and other scrub out of the point search's reach of it to move on to. No scrub
+		# patch on the sandbar is deep enough to crouch 3 tiles through, so the player moves on over
+		# open ground to the nearest scrub past the reach (with the 2-tile reach they crouched on through
+		# the same patch).
 		var scrub: Vector2i = Vector2i(-1, -1)
-		var away: Array[Vector2i] = []
+		var away: Vector2i = Vector2i(-1, -1)
 		for candidate: Vector2i in scrubs:
 			if Vector2(candidate - cell).length() > 3.0:
 				continue
 			if scrub.x >= 0 and Vector2(candidate - cell).length() >= Vector2(scrub - cell).length():
 				continue
-			var through := _through_scrub(candidate)
-			if not through.is_empty():
+			var next_cover: Vector2i = _next_cover(candidate, scrubs)
+			if next_cover.x >= 0:
 				scrub = candidate
-				away = through
+				away = next_cover
 		if scrub.x < 0 or land.get_id_path(from, cell).is_empty():
 			continue
 		var centre := Vector2(cell) + Vector2(0.5, 0.5)
@@ -285,32 +288,24 @@ func _find_spot() -> Dictionary:
 	return {}
 
 
-# The scrub cells from `start` (4-neighbour, scrub only) to the first one more than 2.5 tiles from it,
-# in walking order without `start`; empty when the patch is too small.
-func _through_scrub(start: Vector2i) -> Array[Vector2i]:
-	var came: Dictionary[Vector2i, Vector2i] = {start: start}
-	var queue: Array[Vector2i] = [start]
-	var head: int = 0
-	while head < queue.size():
-		var cell: Vector2i = queue[head]
-		head += 1
-		if Vector2(cell - start).length() > 2.5:
-			var path: Array[Vector2i] = []
-			while cell != start:
-				path.push_front(cell)
-				cell = came[cell]
-			return path
-		for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
-			var next: Vector2i = cell + step
-			if not came.has(next) and island.built.terrain.cells.get(next) == DataEnums.Terrain.SCRUB:
-				came[next] = cell
-				queue.append(next)
-	return [] as Array[Vector2i]
+# The scrub cell nearest `start` (by the walk over land) that is more than the point search's reach plus
+# half a tile from it (3.5 tiles; 2.5 before guardacostas-aprieta, 2026-12-11); (-1, -1) if there is none.
+func _next_cover(start: Vector2i, scrubs: Array[Vector2i]) -> Vector2i:
+	var best: Vector2i = Vector2i(-1, -1)
+	var best_steps: int = 0
+	for cover: Vector2i in scrubs:
+		if Vector2(cover - start).length() <= patrol.point_search_tiles + 0.5:
+			continue
+		var steps: int = land.get_id_path(start, cover).size()
+		if steps > 0 and (best.x < 0 or steps < best_steps):
+			best = cover
+			best_steps = steps
+	return best
 
 
 # The modified Alert's "Solo player spotted, hides and gets away" (guardacostas-capture): the lock
-# breaks where they hid, the squad lands and searches that place without finding them (they crouched
-# on through the scrub), and once the squad is back aboard the boat resumes its lap.
+# breaks where they hid, the squad lands and searches that place without finding them (they moved on
+# to other scrub, out of the search's reach), and once the squad is back aboard the boat resumes its lap.
 func test_spotted_on_open_sand_at_2_s_then_scrub_and_crouch_and_the_boat_resumes_its_lap() -> void:
 	await _start(NIGHT_S)
 	# Night crabs roam the beach and pinch a crouched player. Since coast-cay-reshape filled the
@@ -355,17 +350,22 @@ func test_spotted_on_open_sand_at_2_s_then_scrub_and_crouch_and_the_boat_resumes
 			break
 	assert_true(broke, "crouching on scrub hides them and the lock breaks")
 	assert_eq(body.stealth_state, MovementStep.Stealth.HIDDEN)
-	# Crouch on through the scrub until more than 2 tiles from where they hid.
-	for step_cell: Vector2i in spot["away"]:
-		var goal: Vector2 = IslandLayout.cell_center(step_cell)
-		var budget: int = 200
-		while body.global_position.distance_to(goal) > AT_TARGET_PX and budget > 0:
-			_steer(goal)
-			_frame()
-			budget -= 1
-			assert_eq(body.stealth_state, MovementStep.Stealth.HIDDEN, "hidden all the way")
-	_stop()
-	assert_gt(Vector2(_cell_of(body.global_position) - scrub).length(), 2.0, "more than 2 tiles from where they hid")
+	# Move on from where the light lost them, before the squad searches there. Re-pinned 2026-12-11
+	# (guardacostas-aprieta): the point search reaches 3 tiles (it was 2), so they go to scrub more than
+	# 3 tiles from where they hid (it was a crouch of 2.5 tiles through the same patch): up, a short run
+	# over open ground, and down again. The run is shorter than the 2 s the light needs to spot them.
+	var away: Vector2i = spot["away"]
+	_act(&"crouch", false)
+	_act(&"run", true)
+	assert_true(_walk_to(away), "ran to the next scrub")
+	_act(&"run", false)
+	_act(&"crouch", true)
+	_frame()
+	assert_eq(body.stealth_state, MovementStep.Stealth.HIDDEN, "hidden again")
+	assert_lt(body.spot_meter.value, patrol.spot_time_s, "not spotted on the way")
+	assert_null(brain.locked, "the light did not lock on again")
+	assert_eq(alerts.size(), 1)
+	assert_gt(Vector2(_cell_of(body.global_position) - scrub).length(), patrol.point_search_tiles, "more than 3 tiles from where they hid")
 	# The squad lands, searches where they hid, walks the island and rows out; then the lap goes on.
 	var waited_s: float = 0.0
 	while brain.state == PatrolRoute.State.DOCKED and waited_s < patrol.search_duration_s + 120.0:

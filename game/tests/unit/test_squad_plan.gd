@@ -3,7 +3,8 @@ extends GutTest
 ## leaves"): the squad's plan as pure rules. The landing on the beach nearest the boat, the dinghy's
 ## row at 2 tiles/s, the points (fires nearest the landing first, then the last known position), who
 ## takes which, the nearest free soldier taking a new last known position, the 3 s point search that
-## finds within 2 tiles and not at 3, the seeded random walk, and when the squad leaves.
+## finds within 3 tiles and not at 4
+## (re-pinned 2026-12-11, guardacostas-aprieta), the seeded random walk, and when the squad leaves.
 
 const TOLERANCE: float = 0.000001
 const NO_CELL := SquadPlan.NO_CELL
@@ -95,13 +96,18 @@ func test_a_new_last_known_position_goes_to_the_nearest_free_soldier() -> void:
 	assert_eq(plan.take_point(2).cell, Vector2i(1, 11))
 
 
-func test_a_point_search_takes_3_s_and_finds_within_2_tiles_but_not_3() -> void:
+# Re-pinned 2026-12-11 (guardacostas-aprieta): point_search_tiles 2 -> 3. Hiding 3 tiles from a searched
+# point, which used to be safe, is found now; past 3 tiles is not.
+func test_a_point_search_takes_3_s_and_finds_within_3_tiles_but_not_4() -> void:
 	var plan := _plan()
 	assert_almost_eq(plan.point_search_s, 3.0, TOLERANCE)
 	var point := Vector2i(10, 12)
 	assert_true(plan.finds(point, SquadPlan.center(point) + Vector2(2.0, 0.0)))
-	assert_true(plan.finds(point, SquadPlan.center(point) + Vector2(1.2, 1.2)))
-	assert_false(plan.finds(point, SquadPlan.center(point) + Vector2(3.0, 0.0)))
+	assert_true(plan.finds(point, SquadPlan.center(point) + Vector2(3.0, 0.0)), "3 tiles is inside now")
+	assert_true(plan.finds(point, SquadPlan.center(point) + Vector2(2.1, 2.1)))
+	assert_false(plan.finds(point, SquadPlan.center(point) + Vector2(3.1, 0.0)), "just past 3 tiles")
+	assert_false(plan.finds(point, SquadPlan.center(point) + Vector2(2.2, 2.2)))
+	assert_false(plan.finds(point, SquadPlan.center(point) + Vector2(4.0, 0.0)))
 
 
 func test_the_random_walk_is_the_same_for_the_same_seed() -> void:

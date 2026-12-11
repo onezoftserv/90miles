@@ -296,6 +296,8 @@ func _land(crossing: Crossing, peer: int) -> void:
 	var body := crossing.body_of(peer)
 	if body != null:
 		body.inventory.add(tuning.landed_item, tuning.landed_count)
+		# la-practica: a fish landed on the stern line is Pesca practice.
+		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.LINE_CATCH)
 	_wear(crossing, peer, tuning.land_wear)
 	_end(crossing, Outcome.LANDED, State.OUT)
 	draw_shark(crossing)

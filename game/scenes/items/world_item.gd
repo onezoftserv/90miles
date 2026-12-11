@@ -137,6 +137,9 @@ func _on_interacted(by: Node) -> void:
 	var item := player.inventory.item_for(item_id)
 	for effect: EffectData in item.pickup_effects:
 		EffectApplier.apply(effect, player, null)
+	# la-practica: a catch harvested out of its trap (a pick-up with a hold) is Pesca practice.
+	if harvest_hold_s > 0.0 and PracticaTuning.standard().trap_catches.has(item_id):
+		Practica.award(player, DataEnums.Skill.FISHING, PracticaTuning.TRAP_CATCH)
 	count -= took
 	if count <= 0:
 		interactable.enabled = false

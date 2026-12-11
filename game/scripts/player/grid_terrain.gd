@@ -6,6 +6,8 @@ var cells: Dictionary[Vector2i, DataEnums.Terrain] = {}
 ## Terrain of every cell not in `cells`.
 var default_terrain: DataEnums.Terrain = DataEnums.Terrain.BEACH
 var current: Vector2 = DEFAULT_CURRENT
+## Raised by whoever rewrites cells in place (the tide), so a view of this grid draws it again.
+var revision: int = 0
 ## Cells with shade over them.
 var shaded: Dictionary[Vector2i, bool] = {}
 

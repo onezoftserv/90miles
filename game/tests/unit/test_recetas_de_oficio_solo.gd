@@ -131,7 +131,9 @@ func test_the_suero_is_a_drink_that_heals() -> void:
 	body.meters.health = 50.0
 	assert_true(shell.session.use_for(1, _slot_of(body, &"suero_casero"), 0, 0))
 	assert_almost_eq(body.meters.thirst, 75.0, 0.5)
-	assert_almost_eq(body.meters.health, 60.0, 0.5)
+	# Re-pinned 2026-12-11 (la-practica): a Médico starts with Medicina 1, so the suero's 10 health
+	# is 10.8 in his hands; it was 60.0.
+	assert_almost_eq(body.meters.health, 60.8, 0.05)
 	assert_eq(body.inventory.count_id(&"suero_casero"), 0, "drunk")
 
 

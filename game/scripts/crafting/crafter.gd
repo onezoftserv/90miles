@@ -43,6 +43,8 @@ func _ready() -> void:
 		hand_work = HandWork.new()
 		hand_work.crafter = self
 		add_child(hand_work)
+	# la-practica: finished work is practice (the host alone runs a Crafter's work).
+	crafted.connect(_on_crafted)
 
 
 ## Makes `recipe` known without a file (tests).
@@ -118,7 +120,8 @@ func recipe_time(recipe: RecipeData) -> float:
 	var fast := _fast_item(recipe)
 	if fast != null and fast.tool_action_time_s >= 0.0:
 		return _wet_hands(recipe, fast.tool_action_time_s)
-	return _wet_hands(recipe, recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0)))
+	# la-practica: each level of Construcción works the tuning's share faster, on top of both.
+	return _wet_hands(recipe, recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0) * Practica.work_factor(body, recipe)))
 
 
 # empapao: wet hands light a fire slower (SoakTuning.wet_hands_factor, on the recipes it names).
@@ -242,6 +245,19 @@ func make_on_ground(spot: Vector2) -> Node2D:
 				made.call(&"on_built", recipe)
 	crafted.emit(recipe)
 	return made
+
+
+# la-practica: what this player finished is Construcción practice: a vessel built, a mend or a
+# fitting done, or any other bench, site or ground craft.
+func _on_crafted(recipe: RecipeData) -> void:
+	if recipe == null:
+		return
+	var event: StringName = PracticaTuning.CRAFT
+	if recipe.output_kind == RecipeData.OutputKind.VESSEL:
+		event = PracticaTuning.VESSEL_BUILT
+	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR or recipe.output_kind == RecipeData.OutputKind.VESSEL_UPGRADE:
+		event = PracticaTuning.MEND
+	Practica.award(body, DataEnums.Skill.BUILDING, event)
 
 
 func _on_ground_held(by: Node) -> void:
