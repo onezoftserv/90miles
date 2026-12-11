@@ -10,6 +10,10 @@ const SYNC_NAME: StringName = &"Sync"
 const SYNC_INTERVAL_S: float = 0.1
 ## creature-tells: every creature in the tree (a pack call looks its own kind up here).
 const GROUP: StringName = &"creatures"
+## loot-fling: how far a dropped piece lands from the body (under a tile, so it stays on the same
+## ground), and the turn between two pieces (the golden angle).
+const LOOT_THROW_PX: float = 10.0
+const LOOT_TURN: float = 2.39996
 
 ## Host, patrol boats (guardacostas-stealth): the boat raised an alert. `cause` is &"sight", &"water",
 ## &"smoke" or &"noise"; `position` is where its light aims, in pixels. Emitted once per alert, never
@@ -300,19 +304,30 @@ func struck(amount: float, by: Node2D) -> bool:
 
 
 # Host: the loot on the ground, the kill counted, the puff on every peer, and gone.
+## loot-fling: where the `piece`-th thing it drops lands, from its body: round it on a golden-angle
+## spiral, LOOT_THROW_PX out, turned by its name so two kills do not drop alike.
+func loot_offset(piece: int) -> Vector2:
+	var turn: float = float(hash(String(name)) & 0xff) / 256.0 * TAU
+	return Vector2.from_angle(turn + float(piece) * LOOT_TURN) * LOOT_THROW_PX
+
+
 func _die() -> void:
 	slain = true
 	health_left = 0.0
 	interactable.enabled = false
 	var session := CoopSession.of(self)
 	if session != null:
+		# loot-fling: each piece is thrown a short way out, round the body, and drawn flying there.
+		var piece: int = 0
 		for id: StringName in data.loot:
 			if data.loot[id] > 0:
-				session.spawn_pickup(id, data.loot[id], position)
+				session.spawn_pickup(id, data.loot[id], position + loot_offset(piece), 0.0, position)
+				piece += 1
 		# What it stole falls where it died.
 		for id: StringName in carried:
 			if carried[id] > 0:
-				session.spawn_pickup(id, carried[id], position)
+				session.spawn_pickup(id, carried[id], position + loot_offset(piece), 0.0, position)
+				piece += 1
 		carried.clear()
 		session.show_kill(global_position)
 	if world != null:

@@ -217,6 +217,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [x] `el-tigre`: the reef chain's boss on island 5: circles deep swimmers and strikes for 60, a hit in its 1.6 s tell drives it off 120 s, enraged under half health, rams a launching raft for 25 while it hunts; a boss bar near it
   - [x] `el-album`: creatures seen, noted and killed are kept on this machine across runs; the first sight of a kind ever gets a spoken line held long enough to read; a kind noted before is noted in half the time; "Álbum: N de M" on the summary
   - [x] `el-album-page`: the libreta page lists the album after the notes: met kinds with their line (and "cazado"), unmet kinds as blanks
+  - [x] `loot-fling`: what a kill drops lands a short way round the body and is drawn flying there
 
 ## 7. Milestone E — People
 

@@ -20,6 +20,13 @@ const DRAWN_NOTHING: StringName = &"nothing"
 const TILE_PX: float = 16.0
 ## The longest harvest hold a spawn message may carry (a client receives it).
 const MAX_HARVEST_HOLD_S: float = 30.0
+## loot-fling (Don't Starve Together's loot that flies out of a kill): an item spawned with a
+## `fly_from` is drawn flying from there to where it lies, in an arc this long and this high. A
+## longer throw than FLY_MAX_PX is not drawn (a client receives it). Drawing only: the item lies
+## where it lies, and can be taken, from the first frame.
+const FLY_S: float = 0.35
+const FLY_HOP_PX: float = 10.0
+const FLY_MAX_PX: float = 64.0
 
 @export var item_id: StringName = &""
 @export var count: int = 1
@@ -41,6 +48,11 @@ var concealed: bool = false
 ## A player is within the reveal radius now, on this peer.
 var revealed: bool = false
 
+## loot-fling: where its flight starts (session coordinates); INF: it was not thrown.
+var fly_from: Vector2 = Vector2.INF
+## loot-fling: seconds of flight left (0: on the ground).
+var fly_left_s: float = 0.0
+
 var _radius_tiles: float = 0.0
 var _clock_s: float = 0.0
 
@@ -58,6 +70,8 @@ func _ready() -> void:
 	if shimmer_phase_s < 0.0:
 		shimmer_phase_s = float(hash(String(name)) & 0xffff) / 65536.0 * tuning.shimmer_period_s
 	_apply_hold()
+	if fly_from.is_finite() and fly_from.distance_to(position) <= FLY_MAX_PX and fly_from != position:
+		fly_left_s = FLY_S
 	step(0.0)
 
 
@@ -68,11 +82,27 @@ func _process(delta: float) -> void:
 ## Advances this item's clock by `delta` and works out what it draws now.
 func step(delta: float) -> void:
 	_clock_s += delta
+	_fly(delta)
 	if not concealed:
 		return
 	revealed = _player_within()
 	look.set(&"concealed", not revealed)
 	look.set(&"shimmer", shimmering())
+
+
+## loot-fling: where the look is drawn now, from where it lies: on the arc while flying, else zero.
+func fly_offset() -> Vector2:
+	if fly_left_s <= 0.0:
+		return Vector2.ZERO
+	var t: float = 1.0 - fly_left_s / FLY_S
+	return (fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * FLY_HOP_PX)
+
+
+func _fly(delta: float) -> void:
+	if fly_left_s <= 0.0:
+		return
+	fly_left_s = maxf(0.0, fly_left_s - delta)
+	look.position = fly_offset()
 
 
 ## Whether the concealed item shows its shimmer now.
