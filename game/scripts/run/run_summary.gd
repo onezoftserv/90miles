@@ -18,6 +18,10 @@ var texts_found: int = 0
 ## el-album: kinds this install's player has ever seen, and how many the album can hold.
 var album_seen: int = 0
 var album_total: int = 0
+## la-experiencia: this peer's Experiencia level before the run was counted and after (-1: not
+## counted, as in a summary made by hand).
+var experiencia_before: int = -1
+var experiencia_after: int = -1
 var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.

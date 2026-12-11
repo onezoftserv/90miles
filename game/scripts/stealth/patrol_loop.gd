@@ -12,8 +12,6 @@ extends RefCounted
 const TILE: float = 16.0
 const SAMPLE_STEP: float = 0.5
 const MAX_EXTRA_PUSH: int = 4
-## Seconds Experiencia adds to the period per level.
-const EXPERIENCIA_SECONDS: float = 10.0
 const EPSILON: float = 0.000001
 
 ## Where a boat is in its period.
@@ -101,14 +99,15 @@ func speed_tiles_s() -> float:
 	return perimeter / lap_s if lap_s > 0.0 else 0.0
 
 
-## The loop's period: `patrol.route_period_s` plus 10 s per Experiencia level.
+## The loop's period: `patrol.route_period_s` plus 10 s per Experiencia level
+## (experiencia_tuning.tres `patrol_s_per_level`).
 static func period_s(patrol: PatrolData, level: int = 0) -> float:
-	return patrol.route_period_s + EXPERIENCIA_SECONDS * level
+	return patrol.route_period_s + Experiencia.patrol_bonus_s(level)
 
 
-## The Experiencia level the loop reads. The seam for the skill: 0 until Experiencia exists.
+## The Experiencia level the loop reads: the run's (la-experiencia), 0 outside a run.
 static func experiencia_level() -> int:
-	return 0
+	return Experiencia.run_level()
 
 
 ## The phase of a boat whose clock reads `clock_s` (any value: it is taken modulo the period).

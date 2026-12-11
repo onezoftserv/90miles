@@ -166,6 +166,9 @@ func close_run(summary: RunSummary) -> void:
 	var last: Dictionary = kept.last_entry()
 	if not last.is_empty():
 		perfil.keep_line(last["es"], last["en"])
+	# la-experiencia: the run is counted in this peer's profile and the world's level moves.
+	summary.experiencia_before = perfil.experiencia_level
+	summary.experiencia_after = perfil.keep_run(summary.landed, summary.islands_reached)
 	var album := AlbumKeeper.of(session)
 	if album != null:
 		album.close_run(summary)

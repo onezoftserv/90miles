@@ -178,7 +178,7 @@ func test_the_lap_time_starts_when_the_warning_ends() -> void:
 
 func test_experiencia_level_2_stretches_the_period_to_200_s_and_leaves_the_lap() -> void:
 	var patrol := GameState.content.get_entry(&"creatures", &"patrol_boat").patrol as PatrolData
-	assert_eq(PatrolLoop.experiencia_level(), 0, "no Experiencia exists yet")
+	assert_eq(PatrolLoop.experiencia_level(), 0, "no run, no Experiencia")
 	assert_almost_eq(PatrolLoop.period_s(patrol), 180.0, TOLERANCE)
 	assert_almost_eq(PatrolLoop.period_s(patrol, 2), 200.0, TOLERANCE)
 	assert_almost_eq(patrol.route_lap_s, 100.0, TOLERANCE)

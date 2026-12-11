@@ -2,6 +2,49 @@
 
 [ext_resource type="Script" path="res://scripts/levels/generation/island_growth_data.gd" id="1_table"]
 [ext_resource type="Script" path="res://scripts/levels/generation/island_growth_row.gd" id="2_row"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+
+[sub_resource type="Resource" id="Resource_far_hicaco_5"]
+script = ExtResource("3_spawn")
+ref_id = &"hicaco"
+count = Vector2i(3, 3)
+per_cell = 1
+on_terrain = Array[int]([3, 6])
+apart_tiles = 24
+far_share = 0.5
+group = &"beach"
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_far_grass_5"]
+script = ExtResource("3_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(3, 3)
+per_cell = 1
+on_terrain = Array[int]([7])
+apart_tiles = 20
+far_share = 0.5
+group = &"scrub"
+
+[sub_resource type="Resource" id="Resource_far_hicaco_6"]
+script = ExtResource("3_spawn")
+ref_id = &"hicaco"
+count = Vector2i(4, 4)
+per_cell = 1
+on_terrain = Array[int]([3, 6])
+apart_tiles = 24
+far_share = 0.5
+group = &"beach"
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_far_grass_6"]
+script = ExtResource("3_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(7, 7)
+per_cell = 1
+on_terrain = Array[int]([7])
+apart_tiles = 20
+far_share = 0.5
+group = &"scrub"
 
 [sub_resource type="Resource" id="Resource_reef_1"]
 script = ExtResource("2_row")
@@ -95,6 +138,7 @@ poi_chances = Dictionary[StringName, float]({
 &"uvero": 0.5
 })
 rolled_poi_count = Vector2i(-1, -1)
+extra_ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_far_hicaco_5"), SubResource("Resource_far_grass_5")])
 
 [sub_resource type="Resource" id="Resource_reef_4"]
 script = ExtResource("2_row")
@@ -126,6 +170,7 @@ poi_chances = Dictionary[StringName, float]({
 &"uvero": 0.75
 })
 rolled_poi_count = Vector2i(-1, -1)
+extra_ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_far_hicaco_6"), SubResource("Resource_far_grass_6")])
 
 [resource]
 script = ExtResource("1_table")
