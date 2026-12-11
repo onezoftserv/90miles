@@ -139,6 +139,12 @@ func test_over_the_head_when_over_the_target_would_cover_the_body() -> void:
 	assert_false(rect.intersects(drawn), "%s clear of the body %s" % [rect, drawn])
 	assert_lt(rect.end.y, drawn.position.y, "above the head")
 	assert_almost_eq(rect.get_center().x, drawn.get_center().x, 1.0, "centred on the player")
+	assert_eq(prompt.mark_position(), InteractPrompt.NO_MARK, "at the feet a mark would land on the body: none")
+	# A step to the side, still in reach: the mark shows over the wood.
+	wood.position += Vector2(9.0, 0.0)
+	_stand(body, spot)
+	anchor = _in_hud(wood.interactable)
+	assert_same(prompt.target, wood.interactable)
 	assert_eq(prompt.mark_position(), anchor + Vector2(0.0, -InteractPrompt.MARK_RISE_PX), "the mark over the wood")
 	assert_eq(prompt.mark_position(), prompt.mark_position().round(), "at whole pixels")
 

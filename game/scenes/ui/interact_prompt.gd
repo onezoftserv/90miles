@@ -490,8 +490,9 @@ func _show(shown: PackedStringArray) -> void:
 				rect = place(Vector2(drawn.get_center().x, drawn.end.y + WORK_DROP_PX), box, -box.y, avoid.call())
 			elif covered != null:
 				rect = place(_over_head(covered), box, 0.0, avoid.call())
-			if covered != null:
-				# A small sun-yellow mark stays over the target, so it is plain what the prompt names.
+			if covered != null and not body_rect(covered).grow(-1.0).has_point(anchor + Vector2(0.0, -MARK_RISE_PX)):
+				# A small sun-yellow mark stays over the target, so it is plain what the prompt names;
+				# none where it would land on the body itself (a craft at the player's own feet).
 				_mark_at = anchor + Vector2(0.0, -MARK_RISE_PX)
 	position = rect.position
 	size = rect.size

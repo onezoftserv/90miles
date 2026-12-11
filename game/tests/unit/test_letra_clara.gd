@@ -38,7 +38,7 @@ func test_at_sea_the_prompt_goes_under_the_rider_solo() -> void:
 	var drawn: Rect2 = hud.prompt.body_rect(rider)
 	assert_false(rect.intersects(drawn), "%s clear of the rider %s" % [rect, drawn])
 	assert_gt(rect.position.y, drawn.end.y, "under the rider, so the sea ahead stays in view")
-	assert_ne(hud.prompt.mark_position(), InteractPrompt.NO_MARK, "a mark shows what it names")
+	assert_eq(hud.prompt.mark_position(), InteractPrompt.NO_MARK, "no mark on the rider's own body")
 
 
 func test_a_float_holds_then_fades_and_its_rise_eases_out() -> void:
