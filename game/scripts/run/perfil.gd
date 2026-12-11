@@ -23,6 +23,12 @@ const EXPERIENCIA_SECTION: String = "experiencia"
 ## los-recuerdos: the keepsakes opened, the ones chosen for the next run, and lifetime counts.
 const RECUERDOS_SECTION: String = "recuerdos"
 const COUNTS_SECTION: String = "cuentas"
+## la-herencia: skill XP carried to the next run (keys "skill_<DataEnums.Skill value>") and the
+## recipes a run taught.
+const HERENCIA_SECTION: String = "herencia"
+const SKILL_KEY: String = "skill_%d"
+## A sanity bound on the recipes kept.
+const MAX_TAUGHT: int = 64
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
 const ROUTE_COUNT: String = "route_%s"
 const STOOD_UP_COUNT: String = "stood_up"
@@ -59,6 +65,9 @@ var best_island: int = 0
 var keepsakes: PackedStringArray = []
 var chosen_keepsakes: PackedStringArray = []
 var counts: Dictionary[String, int] = {}
+## la-herencia: skill -> XP the next run starts with; recipe ids a run taught, kept for good.
+var carried_xp: Dictionary[int, int] = {}
+var taught_recipes: PackedStringArray = []
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -113,6 +122,12 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 		for key: String in config.get_section_keys(COUNTS_SECTION):
 			if key.length() <= MAX_COUNT_KEY:
 				made.counts[key] = _count(config.get_value(COUNTS_SECTION, key, 0))
+	for skill: int in Practica.SKILL_COUNT:
+		var xp: int = _count(config.get_value(HERENCIA_SECTION, SKILL_KEY % skill, 0))
+		if xp > 0:
+			made.carried_xp[skill] = xp
+	var taught: PackedStringArray = _ids(config.get_value(HERENCIA_SECTION, "recipes", PackedStringArray()))
+	made.taught_recipes = taught.slice(0, MAX_TAUGHT)
 	return made
 
 
@@ -205,7 +220,23 @@ func save() -> bool:
 		config.set_value(RECUERDOS_SECTION, "chosen", chosen_keepsakes)
 	for key: String in counts:
 		config.set_value(COUNTS_SECTION, key, counts[key])
+	for skill: int in carried_xp:
+		if carried_xp[skill] > 0:
+			config.set_value(HERENCIA_SECTION, SKILL_KEY % skill, carried_xp[skill])
+	if not taught_recipes.is_empty():
+		config.set_value(HERENCIA_SECTION, "recipes", taught_recipes)
 	return config.save(path) == OK
+
+
+## la-herencia: the carried XP as one row, one count per DataEnums.Skill value (Practica.to_net's
+## shape, never negative).
+func carried_row() -> PackedInt32Array:
+	var row := PackedInt32Array()
+	row.resize(Practica.SKILL_COUNT)
+	for skill: int in carried_xp:
+		if skill >= 0 and skill < Practica.SKILL_COUNT:
+			row[skill] = carried_xp[skill]
+	return row
 
 
 ## los-recuerdos: whether keepsake `id` is opened on this install.

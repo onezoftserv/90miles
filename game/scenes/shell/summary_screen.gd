@@ -35,6 +35,8 @@ const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone du
 const EXPERIENCIA_SAME: String = "Nivel %d. %s"
 ## los-recuerdos: a keepsake this run opened, one line each under the level.
 const NEW_KEEPSAKE: String = "Nuevo recuerdo: %s. Escógelo en Recuerdos."
+## la-herencia: the skills the next run starts with.
+const CARRIED: String = "Lo aprendido se queda: %s."
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
@@ -235,6 +237,10 @@ func _show_experiencia(shown: RunSummary) -> void:
 	var line := _libreta_label(text)
 	line.set_meta(&"experiencia_text", true)
 	box.add_child(line)
+	if not shown.carried.is_empty():
+		var learned := _libreta_label(CARRIED % shown.carried)
+		learned.set_meta(&"experiencia_text", true)
+		box.add_child(learned)
 	for keepsake_name: String in shown.new_keepsakes:
 		var opened := _libreta_label(NEW_KEEPSAKE % keepsake_name)
 		opened.set_meta(&"experiencia_text", true)

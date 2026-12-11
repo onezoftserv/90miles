@@ -1,0 +1,67 @@
+extends GutTest
+## los-recuerdos and la-herencia with a host and a client over ENet on localhost (real shells,
+## ShellHarness): the client's profile sends its keepsakes, skill XP and taught recipes, and the
+## host bounds and applies them to the client's player. The harness's shells share one scratch
+## profile written for both (each shell has its own), wiped after.
+
+var shells: ShellHarness
+var perfil_paths: Array[String] = [Perfil.path_beside(UserTmp.path("test_shell_harness_host.cfg")), Perfil.path_beside(UserTmp.path("test_shell_harness_client1.cfg"))]
+
+
+func before_each() -> void:
+	_forget()
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+	shells = ShellHarness.new(self)
+
+
+func after_each() -> void:
+	shells.teardown()
+	WeatherManager.stop()
+	get_tree().paused = false
+	NetManager.leave()
+	GameState.experiencia_level = 0
+	_forget()
+
+
+func _forget() -> void:
+	for perfil_path: String in perfil_paths:
+		if FileAccess.file_exists(perfil_path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(perfil_path))
+
+
+func test_the_host_applies_what_the_clients_profile_carries() -> void:
+	for perfil_path: String in perfil_paths:
+		_write(perfil_path)
+	var host := shells.add_host("Yuni", func() -> int: return 7)
+	var papo := await shells.join_lobby("Papo")
+	assert_not_null(papo, "Papo reached the lobby")
+	if papo == null:
+		return
+	assert_true(await shells.begin_run(), "both in the run")
+	host.island.with_creatures = false
+	var papo_id: int = shells.peer_id(papo)
+	var papo_on_host: PlayerBody = host.session.body(papo_id)
+	assert_true(await shells.wait(func() -> bool: return papo_on_host.keepsake_ids.size() == 2), "the host equips the client's keepsakes")
+	assert_eq(papo_on_host.inventory.count_id(&"medalla_caridad"), 1)
+	assert_eq(papo_on_host.meters.free_revives, 1)
+	assert_almost_eq(papo_on_host.meters.morale_drain_factor, 0.7, 0.0001)
+	var practica := Practica.of(papo_on_host)
+	assert_eq(practica.xp(DataEnums.Skill.BUILDING), 60, "999 carried is held to level 3")
+	assert_true(Oficio.of(papo_on_host).has_learned(&"raft_calafateo"))
+	var papo_here: PlayerBody = papo.session.body(papo_id)
+	assert_true(await shells.wait(func() -> bool: return Practica.of(papo_here).xp(DataEnums.Skill.BUILDING) == 60), "the client hears its XP")
+	assert_true(await shells.wait(func() -> bool: return papo_here.inventory.count_id(&"foto_familia") == 1), "and sees the photo in its bag")
+	assert_eq(GameState.experiencia_level, 2, "the run plays at the host's level")
+	assert_eq(papo.session.world_state.get(Experiencia.STATE_KEY), 2, "and the client heard it")
+
+
+func _write(perfil_path: String) -> void:
+	var perfil := Perfil.load_from(perfil_path)
+	perfil.keepsakes = PackedStringArray(["foto_familia", "medalla_caridad"])
+	perfil.chosen_keepsakes = PackedStringArray(["foto_familia", "medalla_caridad"])
+	perfil.carried_xp[int(DataEnums.Skill.BUILDING)] = 999
+	perfil.taught_recipes = PackedStringArray(["raft_calafateo"])
+	perfil.experiencia_level = 2
+	perfil.save()
