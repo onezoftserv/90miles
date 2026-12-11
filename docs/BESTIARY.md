@@ -55,9 +55,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** The blue balloon that every Cuban kid has been warned about. It is not a jellyfish; it is a colony. That does not help when it stings.
 
-**Behavior.** Drifts with the wind; beaches at high tide; lies in shallows at low tide. Touching it: 10 damage and **paralysis** 4 s (you float, can't swim, sharks notice). Sting lasts 30 s as a thirst ×1.5 debuff.
+**Behavior.** `drift → rest` (built in `la-aguaviva`, 2026-12-11). Drifts slowly through the reef shallows (0.35 tiles/s), wandering, turning back off the shore, never more than 6 tiles from where it spawned. A player in the water who touches it: 8 damage and **Picao** (stung) for 30 s, thirst ×1.5. Then it rests 6 s with its threads drawn in. Struck, it is pushed away; struck bare-handed, it stings the striker. 2 health. Not built yet: wind and tides moving it, beaching at high tide, paralysis.
 
-**Counters.** Look before stepping in shallows (visible as a blue dot). Push it away with a stick. Aloe reduces the debuff to 10 s.
+**Counters.** Look before stepping in shallows (a blue float with a pink crest). Push it away or pop it with a stick or spear; never with your hand. Aloe reducing the sting is not built yet.
 
 **Reference.** Floor traps in SPD and Brogue; here they drift.
 

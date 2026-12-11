@@ -86,3 +86,7 @@ extends Resource
 @export var bleeding_s: float
 ## Bleeding never takes health below this, so it never downs or kills by itself.
 @export var bleeding_floor: float
+## la-aguaviva: seconds the STUNG status lasts after the latest sting.
+@export var stung_s: float = 30.0
+## la-aguaviva: thirst drains this many times as fast while stung.
+@export var stung_thirst_factor: float = 1.5
