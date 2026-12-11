@@ -8,6 +8,6 @@
 
 ## Decisions
 
-- D1. HitFlash makes the spark, since it already watches `hit_serial` on every peer; no new sync.
+- D1. HitFlash makes the spark, since it already watches `hit_serial` on every peer; no new sync. The spark is added beside the creature (in its parent) at its position: as a child it took the white flash's modulate, which washed its dark edge to lavender in the first capture.
 - D2. Two sizes stepped at half life, drawn with rects at whole pixels.
 - D3. A first-read count (a client joining mid-fight, a respawned look) is recorded without a spark.

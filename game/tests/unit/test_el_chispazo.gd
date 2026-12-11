@@ -6,9 +6,10 @@ extends GutTest
 const FRAME: float = 1.0 / 60.0
 
 
+# The sparks beside `creature` (they are made in its parent, clear of its flash).
 func _sparks(creature: Node) -> Array[HitSpark]:
 	var found: Array[HitSpark] = []
-	for child: Node in creature.get_children():
+	for child: Node in creature.get_parent().get_children():
 		if child is HitSpark and not child.is_queued_for_deletion():
 			found.append(child as HitSpark)
 	return found
@@ -27,7 +28,7 @@ func test_a_blow_sparks_once_and_the_spark_goes() -> void:
 	if sparks.is_empty():
 		return
 	var spark := sparks[0]
-	assert_lt(spark.position.y, 0.0, "over the body, not at the feet")
+	assert_lt(spark.position.y, crab.position.y, "over the body, not at the feet")
 	assert_eq(spark.ray_px(), HitSpark.RAY_BIG_PX, "big at first")
 	spark.step(HitSpark.LIFE_S * 0.6)
 	assert_eq(spark.ray_px(), HitSpark.RAY_SMALL_PX, "then small")
@@ -39,7 +40,7 @@ func test_a_blow_sparks_once_and_the_spark_goes() -> void:
 			second = other
 	assert_not_null(second, "a second blow, a second spark")
 	if second != null:
-		assert_eq(second.position.x, -spark.position.x, "on the other side")
+		assert_eq(second.position.x - crab.position.x, -(spark.position.x - crab.position.x), "on the other side")
 	spark.step(HitSpark.LIFE_S)
 	assert_true(spark.is_queued_for_deletion(), "gone within its life")
 

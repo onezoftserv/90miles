@@ -105,6 +105,14 @@ func _ready() -> void:
 	_shell.session.spawn_pickup(&"coco", 1, at, 0.0, at + Vector2(-14.0, -4.0))
 	await _frames(int((WorldItem.FLY_S + WorldItem.BOUNCE_S / 2.0) * 60.0))
 	await _save_pair("loot")
+	# el-chispazo: a crab beside the body takes a blow.
+	var crab_data := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
+	var crab := _shell.session.spawn_creature(crab_data, _shell.session.to_local(_body.global_position + Vector2(-20.0, 4.0)))
+	await _frames(20)
+	if crab != null:
+		crab.hit_serial += 1
+		await _frames(2)
+		await _save_pair("spark")
 	_shell.back_to_title()
 	get_tree().quit()
 

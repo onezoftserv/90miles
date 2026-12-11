@@ -2,6 +2,7 @@ class_name HitSpark
 extends Node2D
 ## el-chispazo (Don't Starve Together's hit sparks): a struck creature shows a small four-ray star
 ## over its body for an instant, big for the first half and small for the second, then frees itself.
+## It is made beside the creature (in its parent), so the creature's white flash leaves it alone.
 ## Made by HitFlash from the synced `hit_serial`, so every peer draws it. Drawing only.
 
 const LIFE_S: float = 0.14

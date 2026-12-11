@@ -26,8 +26,12 @@ func _process(delta: float) -> void:
 	var serial: Variant = creature.get(&"hit_serial")
 	if typeof(serial) == TYPE_INT and serial != _seen:
 		# el-chispazo: a spark for each new blow; the count a joining peer first reads is no blow.
-		if _has_seen and serial > _seen:
-			creature.add_child(HitSpark.new(_side))
+		# Beside the creature, not under it, so the white flash's modulate does not wash its edge out.
+		var beside := creature.get_parent() as Node2D
+		if _has_seen and serial > _seen and beside != null and creature is Node2D:
+			var spark := HitSpark.new(_side)
+			spark.position += (creature as Node2D).position
+			beside.add_child(spark)
 			_side = -_side
 		_seen = serial
 		_left_s = _flash_s
