@@ -1,6 +1,6 @@
 extends GutTest
 ## los-recuerdos and la-herencia with a host and a client over ENet on localhost (real shells,
-## ShellHarness): the client's profile sends its keepsakes, skill XP and taught recipes, and the
+## ShellHarness): the client's profile sends its keepsakes, skill XP, taught recipes and boosts, and the
 ## host bounds and applies them to the client's player. The harness's shells share one scratch
 ## profile written for both (each shell has its own), wiped after.
 
@@ -50,6 +50,9 @@ func test_the_host_applies_what_the_clients_profile_carries() -> void:
 	var practica := Practica.of(papo_on_host)
 	assert_eq(practica.xp(DataEnums.Skill.BUILDING), 60, "999 carried is held to level 3")
 	assert_true(Oficio.of(papo_on_host).has_learned(&"raft_calafateo"))
+	assert_true(await shells.wait(func() -> bool: return papo_on_host.boosts_applied), "and its boosts")
+	assert_eq(papo_on_host.inventory.count_id(&"rope"), 1)
+	assert_almost_eq(papo_on_host.meters.downed_bonus_s, 20.0, 0.0001, "10 s of Experiencia 2 and 10 s of Aguante")
 	var papo_here: PlayerBody = papo.session.body(papo_id)
 	assert_true(await shells.wait(func() -> bool: return Practica.of(papo_here).xp(DataEnums.Skill.BUILDING) == 60), "the client hears its XP")
 	assert_true(await shells.wait(func() -> bool: return papo_here.inventory.count_id(&"foto_familia") == 1), "and sees the photo in its bag")
@@ -64,4 +67,5 @@ func _write(perfil_path: String) -> void:
 	perfil.carried_xp[int(DataEnums.Skill.BUILDING)] = 999
 	perfil.taught_recipes = PackedStringArray(["raft_calafateo"])
 	perfil.experiencia_level = 2
+	perfil.boost_ranks = {"soga": 1, "aguante": 1} as Dictionary[String, int]
 	perfil.save()

@@ -52,14 +52,17 @@ func bring(body: PlayerBody) -> void:
 			body.meters.last_stand_changed.connect(_on_downed_changed)
 	var ids: Array[StringName] = perfil.chosen()
 	var row: PackedInt32Array = perfil.carried_row()
-	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty():
+	var boosts: PackedStringArray = Puntos.to_list(perfil)
+	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
 		# la-herencia: the skills and recipes a run before left.
 		Herencia.apply(body, row, perfil.taught_recipes)
+		# los-puntos: the boosts bought with Experiencia points.
+		Puntos.apply(body, Puntos.checked(boosts))
 	else:
-		session.ask_carried(ids, row, perfil.taught_recipes)
+		session.ask_carried(ids, row, perfil.taught_recipes, boosts)
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -91,6 +94,9 @@ func close_run(summary: RunSummary) -> void:
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
 		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
+	# los-puntos: the islands reached bank their points.
+	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
+	summary.points_banked = perfil.puntos
 	perfil.save()
 	for id: StringName in Recuerdos.newly_unlocked(perfil):
 		var keepsake := Recuerdos.data(id)
