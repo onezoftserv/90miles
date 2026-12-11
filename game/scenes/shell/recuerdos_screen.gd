@@ -23,6 +23,11 @@ const NOTE: String = "Escoge hasta %d para la próxima travesía. Ocupan un huec
 const FULL_NOTE: String = "Ya llevas %d. Quita uno para escoger otro."
 const NONE_OPEN_NOTE: String = "Todavía no tienes recuerdos. Se abren jugando."
 const BACK_TEXT: String = "Volver"
+## los-puntos: the points heading, a boost's row and its give-back button.
+const POINTS_LINE: String = "Puntos: %d"
+const BOOST_TEXT: String = "%s %d/%d"
+const REFUND_TEXT: String = "−"
+const COST_LINE: String = "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 
 ## The profile on show (beside the settings file), or null before `show_profile`.
 var perfil: Perfil = null
@@ -36,7 +41,9 @@ var ids: Array[StringName] = []
 @onready var hint: Label = %Hint
 @onready var note: Label = %Note
 @onready var back_button: Button = %Back
+@onready var points: Label = %Points
 @onready var _list: VBoxContainer = %List
+@onready var _boosts: VBoxContainer = %Boosts
 
 
 func _ready() -> void:
@@ -72,6 +79,26 @@ func show_profile(shown: Perfil) -> void:
 		button.focus_entered.connect(describe.bind(keepsake.id))
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
+	for row: Node in _boosts.get_children():
+		if row != points:
+			_boosts.remove_child(row)
+			row.queue_free()
+	for boost: StringName in Puntos.tuning().boosts:
+		var row := HBoxContainer.new()
+		row.name = String(boost)
+		var buy := Button.new()
+		buy.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		buy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buy.pressed.connect(buy_boost.bind(boost))
+		buy.focus_entered.connect(describe_boost.bind(boost))
+		buy.mouse_entered.connect(buy.grab_focus)
+		var back := Button.new()
+		back.text = REFUND_TEXT
+		back.pressed.connect(refund_boost.bind(boost))
+		back.focus_entered.connect(describe_boost.bind(boost))
+		row.add_child(buy)
+		row.add_child(back)
+		_boosts.add_child(row)
 	_refresh()
 	var shown_buttons := buttons()
 	if shown_buttons.is_empty():
@@ -126,7 +153,51 @@ func toggle(id: StringName) -> bool:
 	return now
 
 
+## los-puntos: the buy button of each boost, in table order.
+func boost_buttons() -> Array[Button]:
+	var found: Array[Button] = []
+	for row: Node in _boosts.get_children():
+		if row is HBoxContainer and not row.is_queued_for_deletion():
+			found.append(row.get_child(0) as Button)
+	return found
+
+
+## los-puntos: the text of `boost`'s button: its name and rank of top.
+func boost_text(boost: StringName) -> String:
+	var t := Puntos.tuning()
+	return BOOST_TEXT % [t.name_of(boost), Puntos.rank(perfil, boost), t.max_rank.get(boost, 0)]
+
+
+## los-puntos: shows what one rank of `boost` does and what it costs.
+func describe_boost(boost: StringName) -> void:
+	var t := Puntos.tuning()
+	effect.text = t.effect_of(boost)
+	hint.text = COST_LINE % t.cost.get(boost, 0)
+
+
+## los-puntos: buys one rank of `boost` (saved at once). Returns whether it was bought.
+func buy_boost(boost: StringName) -> bool:
+	describe_boost(boost)
+	var bought: bool = Puntos.buy(perfil, boost)
+	_refresh()
+	return bought
+
+
+## los-puntos: gives one rank of `boost` back for its points. Returns whether one was given back.
+func refund_boost(boost: StringName) -> bool:
+	describe_boost(boost)
+	var given: bool = Puntos.refund(perfil, boost)
+	_refresh()
+	return given
+
+
 func _refresh() -> void:
+	if perfil != null:
+		points.text = POINTS_LINE % perfil.puntos
+		var boost_list: Array[StringName] = Puntos.tuning().boosts
+		var shown_boosts := boost_buttons()
+		for i: int in mini(shown_boosts.size(), boost_list.size()):
+			shown_boosts[i].text = boost_text(boost_list[i])
 	var shown_buttons := buttons()
 	for i: int in mini(shown_buttons.size(), ids.size()):
 		shown_buttons[i].text = button_text(ids[i])

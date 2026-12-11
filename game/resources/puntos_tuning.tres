@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="PuntosTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/puntos_tuning.gd" id="1_puntos"]
+
+[resource]
+script = ExtResource("1_puntos")
+points_per_island = 1
+max_banked = 12
+boosts = Array[StringName]([&"aguante", &"cuero", &"soga", &"pomo", &"chispa"])
+cost = Dictionary[StringName, int]({
+&"aguante": 2,
+&"chispa": 4,
+&"cuero": 3,
+&"pomo": 2,
+&"soga": 2
+})
+max_rank = Dictionary[StringName, int]({
+&"aguante": 2,
+&"chispa": 1,
+&"cuero": 2,
+&"pomo": 2,
+&"soga": 2
+})
+downed_s = Dictionary[StringName, float]({
+&"aguante": 10.0
+})
+thirst_factor = Dictionary[StringName, float]({
+&"cuero": 0.95
+})
+start_item = Dictionary[StringName, StringName]({
+&"chispa": &"flint_steel",
+&"pomo": &"rain_cup",
+&"soga": &"rope"
+})
+names = Dictionary[StringName, PackedStringArray]({
+&"aguante": PackedStringArray("Aguante", "Grit"),
+&"chispa": PackedStringArray("Chispa", "Spark"),
+&"cuero": PackedStringArray("Cuero curtido", "Tanned hide"),
+&"pomo": PackedStringArray("Pomo de agua", "Water jar"),
+&"soga": PackedStringArray("Soga", "Rope")
+})
+effects = Dictionary[StringName, PackedStringArray]({
+&"aguante": PackedStringArray("Cuando caes, aguantas 10 segundos más.", "When you go down, you hold on 10 seconds longer."),
+&"chispa": PackedStringArray("Sales con un eslabón pa' prender candela.", "You set out with a flint and steel to light a fire."),
+&"cuero": PackedStringArray("La sed te aprieta un 5% menos.", "Thirst bites 5% less."),
+&"pomo": PackedStringArray("Sales con un vaso de agua.", "You set out with a cup of water."),
+&"soga": PackedStringArray("Sales con un pedazo de soga.", "You set out with a length of rope.")
+})

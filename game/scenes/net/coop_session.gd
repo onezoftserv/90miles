@@ -822,18 +822,18 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 
 ## los-recuerdos, la-herencia: this peer's player brings what its profile carries: keepsakes `ids`
 ## (its choice), the skill XP `row` (one count per DataEnums.Skill value) and the recipes a run
-## taught. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
+## taught, and (los-puntos) the boost ranks it bought. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
 ## keepsakes once; like the background, the message goes through the session. A message after its
 ## run ended finds no body and is dropped.
-func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray) -> void:
+func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray) -> void:
 	var names := PackedStringArray()
 	for id: StringName in ids:
 		names.append(String(id))
-	request_carried.rpc_id(HOST_ID, names, row, recipes)
+	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray) -> void:
+func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray) -> void:
 	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT:
 		return
 	var holder := body(multiplayer.get_remote_sender_id())
@@ -841,6 +841,8 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 		return
 	Recuerdos.equip(holder, Recuerdos.checked(Array(ids)))
 	Herencia.apply(holder, row, recipes)
+	# los-puntos: the boosts the client's profile bought.
+	Puntos.apply(holder, Puntos.checked(boosts))
 
 
 @rpc("authority", "call_remote", "reliable")

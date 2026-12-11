@@ -29,6 +29,8 @@ const HERENCIA_SECTION: String = "herencia"
 const SKILL_KEY: String = "skill_%d"
 ## A sanity bound on the recipes kept.
 const MAX_TAUGHT: int = 64
+## los-puntos: the banked Experiencia points and the boost ranks bought.
+const PUNTOS_SECTION: String = "puntos"
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
 const ROUTE_COUNT: String = "route_%s"
 const STOOD_UP_COUNT: String = "stood_up"
@@ -68,6 +70,9 @@ var counts: Dictionary[String, int] = {}
 ## la-herencia: skill -> XP the next run starts with; recipe ids a run taught, kept for good.
 var carried_xp: Dictionary[int, int] = {}
 var taught_recipes: PackedStringArray = []
+## los-puntos: points banked, and boost id -> rank bought.
+var puntos: int = 0
+var boost_ranks: Dictionary[String, int] = {}
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -128,6 +133,13 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 			made.carried_xp[skill] = xp
 	var taught: PackedStringArray = _ids(config.get_value(HERENCIA_SECTION, "recipes", PackedStringArray()))
 	made.taught_recipes = taught.slice(0, MAX_TAUGHT)
+	made.puntos = _count(config.get_value(PUNTOS_SECTION, "banked", 0))
+	if config.has_section(PUNTOS_SECTION):
+		for key: String in config.get_section_keys(PUNTOS_SECTION):
+			if key != "banked" and key.length() <= MAX_COUNT_KEY:
+				var ranks: int = _count(config.get_value(PUNTOS_SECTION, key, 0))
+				if ranks > 0:
+					made.boost_ranks[key] = ranks
 	return made
 
 
@@ -225,6 +237,10 @@ func save() -> bool:
 			config.set_value(HERENCIA_SECTION, SKILL_KEY % skill, carried_xp[skill])
 	if not taught_recipes.is_empty():
 		config.set_value(HERENCIA_SECTION, "recipes", taught_recipes)
+	if puntos > 0 or not boost_ranks.is_empty():
+		config.set_value(PUNTOS_SECTION, "banked", puntos)
+		for key: String in boost_ranks:
+			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
 	return config.save(path) == OK
 
 

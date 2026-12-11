@@ -61,6 +61,8 @@ const ALL_METERS: Array[DataEnums.Meter] = [
 ## los-recuerdos: Ánimo that falls is multiplied by this (the family photo: 0.7). Recuerdos.equip
 ## sets it; the meters never compute it.
 @export var morale_drain_factor: float = 1.0
+## los-puntos: thirst drain is multiplied by this too (a boost; 1.0 with none). Puntos.apply sets it.
+@export var thirst_boost_factor: float = 1.0
 ## Host: the player rides a crossing (MeterContext.at_sea, taken from each tick): a last stand there has
 ## no base, only the downed-timer bonuses (island-pressure D7).
 var at_sea: bool = false
@@ -348,7 +350,7 @@ func tick(delta: float, context: MeterContext) -> void:
 	_advance_timed(delta)
 	_advance_delayed(delta)
 	var stung: float = tuning.stung_thirst_factor if has_status(DataEnums.Status.STUNG) else 1.0
-	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * delta
+	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * thirst_boost_factor * delta
 	hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * delta
 	_soak(delta, context)
 	heat = _soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta))
