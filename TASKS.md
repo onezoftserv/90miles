@@ -341,6 +341,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `el-roce`: a bush rustles when walked into; creeping in is quiet
   - [x] `el-pop` (la-mano): a chosen strip slot hops once
   - [x] `el-chispazo`: a blow on a creature sparks over its body
+  - [x] `el-gallo`: a new day's count shows in the sun yellow for 3 s
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
