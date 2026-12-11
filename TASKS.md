@@ -237,7 +237,12 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
 - [ ] Companions: Dayana, Papo, El Chino with needs and skills; Yunior
 - [ ] Ramón, Caridad, Rodríguez quests and ending flags
 - [ ] Endings: five scenes with slots; `endings-progression` part 2
-- [ ] Keepsakes, Experiencia carry-over and levels, Experiencia point shop
+- [ ] Keepsakes, Experiencia carry-over and levels, Experiencia point shop (between-runs layer, planned 2026-12-11 in `openspec/changes/la-experiencia/design.md` as five changes)
+  - [x] `la-experiencia`: Experiencia levels in `user://perfil.cfg` (+1 per lost run, -2 per landing, max 8); the host's level eases drains, patrol, downed timer and island driftwood and coconuts; the summary shows it
+  - [ ] `los-recuerdos`: keepsakes unlocked in the profile, chosen (max 2) before a run
+  - [ ] `la-herencia`: skill XP and taught recipes carried over
+  - [ ] `los-puntos`: Experiencia points and the boost list
+  - [ ] `la-memoria`: the "Recuerdos" page on the title screen
 - [ ] Backgrounds: six, with starting items and skill growth
 
 ## 8. Milestone F — AI dialogue: moved to v2

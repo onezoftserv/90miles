@@ -504,6 +504,12 @@ func _build_run(as_client: bool = false) -> void:
 		# with a seed of its own (endings-progression "A fresh run starts clean").
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
 		session.world_state = {"run_seed": seed_source.call()}
+		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
+		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
+		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
+	else:
+		GameState.experiencia_level = 0
+		session.world_state_received.connect(_on_world_state)
 	session.spawn_points = island.spawn_points(solo)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
@@ -603,9 +609,20 @@ func _enter_run() -> void:
 	hud.add_child(_wait_label)
 
 
+# la-experiencia: a joiner hears the host's level and puts it on the players it already holds.
+func _on_world_state(state: Dictionary) -> void:
+	var level: Variant = state.get(Experiencia.STATE_KEY, 0)
+	GameState.experiencia_level = Experiencia.clamp_level(level if level is int else 0)
+	if session == null:
+		return
+	for peer_id: int in session.peer_ids():
+		Experiencia.apply_to(session.body(peer_id))
+
+
 # Freed at once, before the peer is closed: closing a peer under live synchronizers logs
 # engine errors.
 func _end_run() -> void:
+	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	# The pause menu may have paused the tree under the summary.
 	get_tree().paused = false
@@ -636,6 +653,8 @@ func _on_removal_recorded(_peer_id: int, _player_name: String) -> void:
 
 func _on_player_spawned(_peer_id: int, body: PlayerBody) -> void:
 	body.meters.died.connect(_check_run_over)
+	# la-experiencia: the run's easing on this player's meters (only the host's meters tick).
+	Experiencia.apply_to(body)
 	# The camera stays over the island, never past its edge.
 	IslandArrival.fit_camera(body, island.bounds)
 	# recetas-de-oficio: this peer's own player plays the background this install saved.

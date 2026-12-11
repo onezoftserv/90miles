@@ -116,6 +116,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# The run's seed (endings-progression "One-liner picked by the run seed") and how many
 	# islands the party has stood on (run summary totals).
 	"run_seed": TYPE_INT,
+	# la-experiencia: the run's Experiencia level (the host's profile).
+	"experiencia": TYPE_INT,
 	"islands": TYPE_INT,
 	"weather": TYPE_STRING_NAME,
 	"time_of_day_s": TYPE_FLOAT,

@@ -55,6 +55,9 @@ const ALL_METERS: Array[DataEnums.Meter] = [
 ## Seconds added to the downed timer and to a solo last stand: Experiencia levels and the point
 ## boost. endings-progression sets it; the meters never compute it.
 @export var downed_bonus_s: float = 0.0
+## la-experiencia: thirst and hunger drain is multiplied by this (the run's Experiencia level; 1.0
+## with none). endings-progression sets it; the meters never compute it.
+@export var world_drain_factor: float = 1.0
 ## Host: the player rides a crossing (MeterContext.at_sea, taken from each tick): a last stand there has
 ## no base, only the downed-timer bonuses (island-pressure D7).
 var at_sea: bool = false
@@ -342,8 +345,8 @@ func tick(delta: float, context: MeterContext) -> void:
 	_advance_timed(delta)
 	_advance_delayed(delta)
 	var stung: float = tuning.stung_thirst_factor if has_status(DataEnums.Status.STUNG) else 1.0
-	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * delta
-	hunger -= SurvivalRules.hunger_drain(context, tuning) * delta
+	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * delta
+	hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * delta
 	_soak(delta, context)
 	heat = _soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta))
 	morale += SurvivalRules.morale_rate(context, tuning) * delta

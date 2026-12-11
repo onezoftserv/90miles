@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ExperienciaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/experiencia_tuning.gd" id="1_exp"]
+
+[resource]
+script = ExtResource("1_exp")
+max_level = 8
+levels_per_loss = 1
+levels_per_win = 2
+drain_factor_per_level = 0.97
+min_drain_factor = 0.76
+downed_s_per_level = 5.0
+patrol_s_per_level = 10.0
+island_extra_items = Dictionary[StringName, int]({
+&"coco": 1,
+&"driftwood": 1
+})
+palm_item_id = &"coco"
+level_lines_es = PackedStringArray("El mar no te conoce.", "El mar te vio pasar.", "El mar ya te tiene fichao.", "Ya sabes dónde 'tá el agua.", "Las olas te saludan.", "El mar te trata de tú.", "Eres gente conocida en el estrecho.", "El mar te guarda un puestecito.", "El mar te quiere, pero no te regala na'.")
+level_lines_en = PackedStringArray("The sea doesn't know you.", "The sea saw you go by.", "The sea has you on file.", "You know where the water is.", "The waves say hello.", "The sea calls you by name.", "You're a known face in the straits.", "The sea saves you a spot.", "The sea loves you, but it gives you nada.")

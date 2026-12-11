@@ -34,6 +34,9 @@ static func of(creature: Creature) -> PatrolView:
 func refresh(creature: Creature) -> void:
 	if patrol == null or patrol.route_period_s <= 0.0:
 		return
+	if valid:
+		# la-experiencia: a joiner hears the run's level after its first island is built.
+		period_s = PatrolLoop.period_s(patrol, PatrolLoop.experiencia_level())
 	var built: PatrolLoop = null
 	if creature.world != null:
 		if valid or _tried:
