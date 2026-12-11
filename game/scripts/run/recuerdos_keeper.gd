@@ -6,7 +6,8 @@ extends Node
 ## again, the coast guard's capture scene), and at the run's end adds the counts to the profile,
 ## opens the keepsakes the record has earned and names them on the summary. When this peer's player
 ## appears it brings the keepsakes the profile has chosen: the host (or a solo peer) equips them at
-## once; a client asks the host, which checks them (`CoopSession.ask_keepsakes`). Works the same with
+## once; a client asks the host, which checks them (`CoopSession.ask_carried`, with la-herencia's
+## skills and recipes). Works the same with
 ## exactly one player offline.
 
 const NODE_NAME: StringName = &"Recuerdos"
@@ -50,12 +51,15 @@ func bring(body: PlayerBody) -> void:
 			body.meters.downed_changed.connect(_on_downed_changed)
 			body.meters.last_stand_changed.connect(_on_downed_changed)
 	var ids: Array[StringName] = perfil.chosen()
-	if ids.is_empty():
+	var row: PackedInt32Array = perfil.carried_row()
+	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
+		# la-herencia: the skills and recipes a run before left.
+		Herencia.apply(body, row, perfil.taught_recipes)
 	else:
-		session.ask_keepsakes(ids)
+		session.ask_carried(ids, row, perfil.taught_recipes)
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -84,6 +88,9 @@ func close_run(summary: RunSummary) -> void:
 	_closed = true
 	for key: String in run_counts:
 		perfil.add_count(key, run_counts[key])
+	# la-herencia: what this peer's player learned goes to the profile.
+	if _body != null and is_instance_valid(_body):
+		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
 	perfil.save()
 	for id: StringName in Recuerdos.newly_unlocked(perfil):
 		var keepsake := Recuerdos.data(id)

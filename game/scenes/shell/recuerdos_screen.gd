@@ -13,6 +13,9 @@ const HEADING: String = "Recuerdos"
 const LEVEL_LINE: String = "Experiencia %d de %d. %s"
 const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Isla más lejana: %d"
 const RECORD_NONE: String = "Todavía no has salido al mar."
+## la-herencia: what the next run starts knowing.
+const CARRIED_LINE: String = "Lo aprendido: %s"
+const TAUGHT_LINE: String = "Recetas aprendidas: %d"
 const CHOSEN_MARK: String = "%s  ✓"
 const LOCKED_MARK: String = "%s  (cerrado)"
 const HINT_LINE: String = "Cómo se abre: %s"
@@ -49,6 +52,14 @@ func show_profile(shown: Perfil) -> void:
 	var tuning := Experiencia.tuning()
 	level.text = LEVEL_LINE % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level)]
 	record.text = RECORD_LINE % [shown.runs, shown.landings, shown.best_island] if shown.runs > 0 else RECORD_NONE
+	var learned := PackedStringArray()
+	var carried: String = Herencia.kept_line(Herencia.carried_levels(shown))
+	if not carried.is_empty():
+		learned.append(CARRIED_LINE % carried)
+	if not shown.taught_recipes.is_empty():
+		learned.append(TAUGHT_LINE % shown.taught_recipes.size())
+	if not learned.is_empty():
+		record.text += "\n" + " · ".join(learned)
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()

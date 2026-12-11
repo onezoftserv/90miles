@@ -16,5 +16,8 @@ island_extra_items = Dictionary[StringName, int]({
 &"driftwood": 1
 })
 palm_item_id = &"coco"
+carry_share_loss = 0.5
+carry_share_win = 1.0
+carry_cap_level = 3
 level_lines_es = PackedStringArray("El mar no te conoce.", "El mar te vio pasar.", "El mar ya te tiene fichao.", "Ya sabes dónde 'tá el agua.", "Las olas te saludan.", "El mar te trata de tú.", "Eres gente conocida en el estrecho.", "El mar te guarda un puestecito.", "El mar te quiere, pero no te regala na'.")
 level_lines_en = PackedStringArray("The sea doesn't know you.", "The sea saw you go by.", "The sea has you on file.", "You know where the water is.", "The waves say hello.", "The sea calls you by name.", "You're a known face in the straits.", "The sea saves you a spot.", "The sea loves you, but it gives you nada.")

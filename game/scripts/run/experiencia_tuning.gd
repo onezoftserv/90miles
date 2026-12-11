@@ -22,6 +22,12 @@ extends Resource
 @export var island_extra_items: Dictionary[StringName, int] = {&"driftwood": 1, &"coco": 1}
 ## The item whose extra units go on the palms when the island has any.
 @export var palm_item_id: StringName = &"coco"
+## la-herencia: the share of the skill XP a run earned that the next run starts with, after a
+## loss and after a landing.
+@export var carry_share_loss: float = 0.5
+@export var carry_share_win: float = 1.0
+## la-herencia: carried XP never lifts a skill past this level; only a run's own practice does.
+@export var carry_cap_level: int = 3
 ## The summary's line, by level 0..max_level, Spanish (the last one repeats past the end).
 @export var level_lines_es: PackedStringArray = []
 ## The same in English.
