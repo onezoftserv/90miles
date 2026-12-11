@@ -60,3 +60,35 @@ func test_the_raft_chip_words_have_their_own_row() -> void:
 	await wait_process_frames(2)
 	var words := chip.get_node(^"Column/Words") as Label
 	assert_gte(words.size.x, HudStyle.GLYPH_PX * "Balsa 120/120".length(), "the longest words fit")
+
+
+func test_the_rest_hint_steps_under_the_libreta_card_solo() -> void:
+	# The owner's captures showed the rest hint's strip drawn behind the libreta's card.
+	var session := (load("res://scenes/net/coop_session.tscn") as PackedScene).instantiate() as CoopSession
+	session.climate = ClimateState.new()
+	add_child_autofree(session)
+	session.start()
+	session.body(CoopSession.HOST_ID).player_input.enabled = false
+	var keeper := RestKeeper.new()
+	keeper.name = RestKeeper.NODE_NAME
+	session.add_child(keeper)
+	keeper.set_physics_process(false)
+	keeper.setup(session, [])
+	hud = HUD_SCENE.instantiate() as RunHud
+	add_child(hud)
+	hud.bind(session, CoopSession.HOST_ID, true)
+	var overlay: RestOverlay = keeper.overlay
+	overlay.note("No se puede acostar aquí.", 5.0)
+	overlay._process(0.0)
+	assert_eq(overlay.line_rect(), RestOverlay.LINE_RECT, "on its strip with nothing over it")
+	var card := (load("res://scenes/ui/libreta_card.tscn") as PackedScene).instantiate() as LibretaCard
+	hud.add_child(card)
+	card.show_page("Día 1 · Milla 0", "Son noventa millas.")
+	await wait_process_frames(2)
+	overlay._process(0.0)
+	var card_rect: Rect2 = card.card_rect()
+	assert_false(overlay.line_rect().intersects(card_rect), "%s clear of the card %s" % [overlay.line_rect(), card_rect])
+	assert_gt(overlay.line_rect().position.y, card_rect.end.y, "under it")
+	card.clear()
+	overlay._process(0.0)
+	assert_eq(overlay.line_rect(), RestOverlay.LINE_RECT, "back up when the card leaves")

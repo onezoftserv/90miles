@@ -5,3 +5,4 @@
 - [x] Floats: hold 60%, then fade; ease-out rise; 1.4 s
 - [x] `test_letra_clara.gd` (solo); placement, chip and float tests re-pinned
 - [x] Captures checked (`capture_la_travesia_hud`)
+- [x] The rest hint steps under the libreta card and the note label (`test_letra_clara.gd`)

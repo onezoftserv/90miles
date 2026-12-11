@@ -12,6 +12,10 @@ const LAYER: int = 8
 const VIEW: Vector2 = Vector2(640.0, 360.0)
 ## The strip under the HUD's objective row, where the hint and the short lines go.
 const LINE_RECT: Rect2 = Rect2(170.0, 45.0, 300.0, 12.0)
+## letra-clara: the HUD's clock, journey and objective rows end above this; windows below it that
+## lie on the strip push the line down, LINE_GAP_PX under them.
+const HUD_ROWS_END_Y: float = 42.0
+const LINE_GAP_PX: float = 2.0
 const TEXT_COLOR: Color = Color(1.0, 0.93, 0.87)
 const DIM_COLOR: Color = Color(0.72, 0.66, 0.58)
 
@@ -47,6 +51,34 @@ func _process(delta: float) -> void:
 		_note_left_s -= delta
 		if _note_left_s <= 0.0:
 			_draw_line()
+	_place_line()
+
+
+## letra-clara: the line steps down under every window of this session's HUD that lies on its strip
+## (the libreta's card, the note label), so two papers never stack on each other; it goes back up
+## when they leave.
+func _place_line() -> void:
+	var rect := LINE_RECT
+	var session := CoopSession.of(self)
+	if session != null and is_inside_tree():
+		for node: Node in get_tree().get_nodes_in_group(RunHud.GROUP):
+			var hud := node as RunHud
+			if hud == null or hud.session != session:
+				continue
+			for i: int in 4:
+				var moved: bool = false
+				for blocker: Rect2 in hud.panel_rects():
+					if blocker.intersects(rect) and blocker.position.y > HUD_ROWS_END_Y:
+						rect.position.y = blocker.end.y + LINE_GAP_PX
+						moved = true
+				if not moved:
+					break
+	_line_panel.position = rect.position
+
+
+## Where the line sits now (letra-clara).
+func line_rect() -> Rect2:
+	return Rect2(_line_panel.position, LINE_RECT.size)
 
 
 ## Eyes closed: `title`, the party count (may be empty) and how to get up.
