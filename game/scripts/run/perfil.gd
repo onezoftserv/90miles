@@ -192,3 +192,25 @@ func _keep(list_name: StringName, id: StringName) -> bool:
 	set(list_name, list)
 	save()
 	return true
+
+
+## The album page (el-album-page): one row per kind that has a sight line, in catalog order. A row
+## is {id, seen, killed, name, line}; a kind never seen keeps its name and line hidden (empty).
+func album_listing(locale: String = "es", catalog: ContentCatalog = null) -> Array[Dictionary]:
+	var rows: Array[Dictionary] = []
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	if source == null:
+		return rows
+	var english: bool = locale.begins_with("en")
+	for id: StringName in source.list_ids(&"creatures"):
+		var data := source.get_entry(&"creatures", id) as CreatureData
+		if data == null or data.sight_line_es.is_empty():
+			continue
+		var seen: bool = has_seen(id)
+		var shown: String = ""
+		var line: String = ""
+		if seen:
+			shown = data.name_en if english and not data.name_en.is_empty() else data.name_es
+			line = data.sight_line_en if english and not data.sight_line_en.is_empty() else data.sight_line_es
+		rows.append({"id": id, "seen": seen, "killed": album_killed.has(String(id)), "name": shown, "line": line})
+	return rows

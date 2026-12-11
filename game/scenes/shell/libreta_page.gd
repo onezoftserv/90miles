@@ -22,6 +22,8 @@ const HEADER_ALPHA: float = LibretaEnding.HEADER_ALPHA
 const KEEPER_PATH: NodePath = ^"Travel/Libreta"
 ## apuntes: the notes keeper beside it, by name for the same reason.
 const APUNTES_PATH: NodePath = ^"Travel/Apuntes"
+## el-album-page: the album keeper beside it, by name for the same reason.
+const ALBUM_PATH: NodePath = ^"Travel/Album"
 const APUNTE_IN_USE: String = "✓ %s"
 const APUNTE_KEPT: String = "· %s"
 const APUNTE_WITH_PERK: String = "%s: %s"
@@ -63,6 +65,12 @@ var _signature: Array = []
 var apuntes: Apuntes = null
 var _apunte_buttons: Array[Button] = []
 var _notes_version: int = -1
+## el-album-page: this peer's album (the profile the album keeper reads; null: none), listed last.
+var album: Perfil = null
+var _album_version: Array = []
+var _written_locale: String = ""
+## The album's heading as shown (empty: no album on the page).
+var album_heading: String = ""
 
 @onready var page: PanelContainer = %Page
 @onready var title_label: Label = %Title
@@ -104,6 +112,8 @@ func follow() -> void:
 		at_index = hud.call(&"journey_index")
 		at_progress = hud.call(&"journey_progress")
 	apuntes = apuntes_of(session)
+	var keeper: Node = session.get_node_or_null(ALBUM_PATH)
+	album = keeper.get(&"perfil") as Perfil if keeper != null else null
 	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session))
 
 
@@ -113,7 +123,8 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	var pages: Array[Dictionary] = pages_of(libreta, in_locale)
 	var mile_now: int = Journey.mile_between(island_index, sea_progress) if sea_progress >= 0.0 else Journey.mile_at(island_index)
 	var notes_version: int = apuntes.version if apuntes != null else -1
-	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version]
+	var album_version: Array = [album.album_seen.size(), album.album_killed.size()] if album != null else []
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version]
 	if signature == _signature:
 		return
 	_signature = signature
@@ -124,9 +135,11 @@ func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_loc
 	route_title.text = text.line(&"libreta_route", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
 	act_label.text = text.line(&"route_at_sea", locale) if at_sea() else Journey.act_name(Journey.act(index), locale.begins_with("en"))
-	if pages != _pages or notes_version != _notes_version:
+	if pages != _pages or notes_version != _notes_version or album_version != _album_version or in_locale != _written_locale:
 		_pages = pages
 		_notes_version = notes_version
+		_album_version = album_version
+		_written_locale = in_locale
 		_write_pages()
 	_build_labels()
 	_track.queue_redraw()
@@ -295,6 +308,48 @@ func _write_pages() -> void:
 		box.add_child(_label(entry["text"], true))
 		_lines.add_child(box)
 	_write_apuntes()
+	_write_album()
+
+
+## el-album-page: the album's rows as shown, in order (tests read them).
+func album_texts() -> PackedStringArray:
+	var found := PackedStringArray()
+	for child: Node in _lines.get_children():
+		if child.has_meta(&"album"):
+			found.append((child as Label).text)
+	return found
+
+
+# el-album-page (Don't Starve Together's scrapbook): after the notes, the album: a heading with how
+# many kinds this install has met out of all, then one row per kind. A kind met shows its name and
+# the line said when it was first seen, and "cazado" once one was killed; a kind never met shows
+# only that something is there.
+func _write_album() -> void:
+	album_heading = ""
+	if album == null:
+		return
+	var rows: Array[Dictionary] = album.album_listing(locale)
+	if rows.is_empty():
+		return
+	var seen: int = 0
+	for row: Dictionary in rows:
+		if row["seen"]:
+			seen += 1
+	album_heading = text.line(&"album_title", locale) % [seen, rows.size()]
+	var head := _label(album_heading, true)
+	head.modulate.a = HEADER_ALPHA
+	_lines.add_child(head)
+	for row: Dictionary in rows:
+		var shown: String = text.line(&"album_unseen", locale)
+		if row["seen"]:
+			shown = text.line(&"album_row", locale) % [row["name"], row["line"]]
+			if row["killed"]:
+				shown += text.line(&"album_killed", locale)
+		var label := _label(shown, true)
+		label.set_meta(&"album", row["id"])
+		if not row["seen"]:
+			label.modulate.a = AHEAD_ALPHA
+		_lines.add_child(label)
 
 
 # apuntes: under the lines, the notes written: a heading with how many are in use, then one button
