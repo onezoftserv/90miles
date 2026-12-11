@@ -164,6 +164,7 @@ func test_solo_run_hud_counts_the_crossing_strip() -> void:
 	NetManager.leave()
 	if FileAccess.file_exists(UserTmp.path(SETTINGS_NAME)):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(UserTmp.path(SETTINGS_NAME)))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(UserTmp.path(SETTINGS_NAME))))
 
 
 func test_the_integrity_text_is_never_cut() -> void:

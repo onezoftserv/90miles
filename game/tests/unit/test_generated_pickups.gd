@@ -35,6 +35,8 @@ func _with_cave() -> GeneratedIsland:
 
 
 func before_each() -> void:
+	# The counts here are at Experiencia level 0 (la-experiencia adds island extras per level).
+	GameState.experiencia_level = 0
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
 

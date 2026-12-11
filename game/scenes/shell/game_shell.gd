@@ -109,6 +109,12 @@ func _init() -> void:
 	seed_source = _roll_seed
 
 
+# la-experiencia: a shell freed mid-run takes its run's level with it, so nothing after it
+# (another shell, a test) starts on a level it never chose.
+func _exit_tree() -> void:
+	GameState.experiencia_level = 0
+
+
 func _ready() -> void:
 	settings = GameSettings.load_from(settings_path)
 	# The player id is kept from the first launch on (coop-reconnect).
