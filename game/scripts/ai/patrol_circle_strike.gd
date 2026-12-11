@@ -37,6 +37,8 @@ var _ignored_until: Dictionary[int, float] = {}
 var _circle_left_s: float = 0.0
 var _retreat_left_s: float = 0.0
 var _leave_left_s: float = 0.0
+## el-hocico: how many times a nose hit has sent it off (tests read it).
+var flees: int = 0
 var _angle: float = 0.0
 var _patrol_goal: Vector2 = Vector2.ZERO
 var _has_goal: bool = false
@@ -85,6 +87,46 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 				_target = null
 				_has_goal = false
 				enter(State.PATROL)
+
+
+## el-hocico: a hit in its tell (the fin up, `windup` above 0) with a weapon one of its data's
+## WEAPON_HIT → FLEE counters names sends it away from everyone for that counter's duration, and
+## it ignores the striker that long. Any other hit is the base rule (it turns on the striker).
+func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
+	var counter := nose_counter(creature.data, by)
+	if counter != null and creature.windup > 0.0:
+		flee_from(creature, by, counter.duration_s)
+		return
+	super.on_struck(creature, world, by)
+
+
+## The WEAPON_HIT → FLEE counter of `data` that the weapon `by` holds fires, or null.
+static func nose_counter(data: CreatureData, by: PlayerBody) -> CreatureCounterData:
+	if data == null or by == null or not is_instance_valid(by):
+		return null
+	var weapon: ItemData = Pelea.weapon_of(by)
+	if weapon == null:
+		return null
+	for counter: CreatureCounterData in data.counters:
+		if counter.trigger != CreatureCounterData.Trigger.WEAPON_HIT or counter.response != CreatureCounterData.Response.FLEE:
+			continue
+		if counter.item_ids.is_empty() or counter.item_ids.has(weapon.id):
+			return counter
+	return null
+
+
+## Host: it gives up its strike and swims off for `seconds`, ignoring `by` that long.
+func flee_from(creature: Creature, by: PlayerBody, seconds: float) -> void:
+	creature.windup = 0.0
+	if by != null and is_instance_valid(by):
+		_ignored_until[by.get_instance_id()] = _clock_s + seconds
+		# It swims away from the striker (LEAVE reads its target only for that).
+		_target = by
+	end_chase()
+	forget_path()
+	_leave_left_s = seconds
+	flees += 1
+	enter(State.LEAVE)
 
 
 func _patrol(creature: Creature, world: CreatureWorld, grid: AStarGrid2D, delta: float) -> void:

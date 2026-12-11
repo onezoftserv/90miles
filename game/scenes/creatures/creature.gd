@@ -303,7 +303,6 @@ func struck(amount: float, by: Node2D) -> bool:
 	return true
 
 
-# Host: the loot on the ground, the kill counted, the puff on every peer, and gone.
 ## loot-fling: where the `piece`-th thing it drops lands, from its body: round it on a golden-angle
 ## spiral, LOOT_THROW_PX out, turned by its name so two kills do not drop alike.
 func loot_offset(piece: int) -> Vector2:
@@ -311,6 +310,7 @@ func loot_offset(piece: int) -> Vector2:
 	return Vector2.from_angle(turn + float(piece) * LOOT_TURN) * LOOT_THROW_PX
 
 
+# Host: the loot on the ground, the kill counted, the puff on every peer, and gone.
 func _die() -> void:
 	slain = true
 	health_left = 0.0
