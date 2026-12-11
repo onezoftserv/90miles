@@ -94,6 +94,12 @@ func close_run(summary: RunSummary) -> void:
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
 		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
+	# la-bitacora: the run goes in the log, with what ended this peer's player.
+	var cause: String = ""
+	for entry: Dictionary in summary.entries:
+		if entry.get("peer", 0) == session.multiplayer.get_unique_id() and entry.get("dead", false):
+			cause = entry.get("cause_label", "")
+	perfil.log_run(summary.islands_reached, summary.days, summary.landed, cause)
 	# los-puntos: the islands reached bank their points.
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
 	summary.points_banked = perfil.puntos

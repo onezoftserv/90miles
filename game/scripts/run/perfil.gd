@@ -31,6 +31,11 @@ const SKILL_KEY: String = "skill_%d"
 const MAX_TAUGHT: int = 64
 ## los-puntos: the banked Experiencia points and the boost ranks bought.
 const PUNTOS_SECTION: String = "puntos"
+## la-bitacora: the last runs, newest first: {number, islands, days, landed, cause}.
+const BITACORA_SECTION: String = "bitacora"
+const MAX_LOG: int = 8
+## A sanity bound on a cause label read from the file.
+const MAX_CAUSE: int = 40
 ## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
 const ROUTE_COUNT: String = "route_%s"
 const STOOD_UP_COUNT: String = "stood_up"
@@ -73,6 +78,8 @@ var taught_recipes: PackedStringArray = []
 ## los-puntos: points banked, and boost id -> rank bought.
 var puntos: int = 0
 var boost_ranks: Dictionary[String, int] = {}
+## la-bitacora: the last MAX_LOG runs, newest first.
+var run_log: Array[Dictionary] = []
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -140,7 +147,26 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 				var ranks: int = _count(config.get_value(PUNTOS_SECTION, key, 0))
 				if ranks > 0:
 					made.boost_ranks[key] = ranks
+	var logged: Variant = config.get_value(BITACORA_SECTION, "runs", [])
+	if logged is Array:
+		for raw: Variant in (logged as Array).slice(0, MAX_LOG):
+			var entry: Dictionary = _log_entry(raw)
+			if not entry.is_empty():
+				made.run_log.append(entry)
 	return made
+
+
+# One saved bitácora entry, checked; empty when malformed.
+static func _log_entry(raw: Variant) -> Dictionary:
+	if not raw is Dictionary:
+		return {}
+	var d: Dictionary = raw
+	for key: String in ["number", "islands", "days"]:
+		if not d.get(key) is int or d[key] < 0:
+			return {}
+	if not d.get("landed") is bool or not d.get("cause") is String:
+		return {}
+	return {"number": d["number"], "islands": d["islands"], "days": d["days"], "landed": d["landed"], "cause": (d["cause"] as String).left(MAX_CAUSE)}
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -237,6 +263,8 @@ func save() -> bool:
 			config.set_value(HERENCIA_SECTION, SKILL_KEY % skill, carried_xp[skill])
 	if not taught_recipes.is_empty():
 		config.set_value(HERENCIA_SECTION, "recipes", taught_recipes)
+	if not run_log.is_empty():
+		config.set_value(BITACORA_SECTION, "runs", run_log)
 	if puntos > 0 or not boost_ranks.is_empty():
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:
@@ -294,6 +322,14 @@ func toggle_chosen(id: StringName, most: int = 2) -> bool:
 	chosen_keepsakes.append(String(id))
 	save()
 	return true
+
+
+## la-bitacora: writes the run just counted (`runs` is its number) at the top of the log, keeping
+## the last MAX_LOG. `cause` is what ended this peer's player ("" for one who lived). Does not save.
+func log_run(islands_reached: int, days: int, landed: bool, cause: String) -> void:
+	run_log.push_front({"number": runs, "islands": maxi(islands_reached, 0), "days": maxi(days, 0), "landed": landed, "cause": cause.left(MAX_CAUSE)})
+	if run_log.size() > MAX_LOG:
+		run_log.resize(MAX_LOG)
 
 
 ## la-experiencia: a run of this install ended, `landed` or not, having reached island
