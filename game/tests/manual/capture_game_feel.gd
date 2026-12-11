@@ -8,6 +8,10 @@ extends Node
 ##   hit.png      a crab's pinch: the squash on the frame after the hit (and the hurt blink)
 ##   build.png    a rain catcher finished beside the player: the dust ring and the landing squash
 ## and a 3x zoom of the middle of each (`*_zoom.png`).
+## With --reel it instead saves every other frame of a scripted reel as reel/0000.png... (the zoomed
+## middle with the strip under it): the idle breath, a pinch, a drink, a take with the slot's hop, a
+## finished build and a spoken line. Join them with
+##   ffmpeg -framerate 30 -i <dir>/reel/%04d.png -vf scale=iw:ih:flags=neighbor <out>.mp4
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SITE_SCENE: PackedScene = preload("res://scenes/structures/build_site.tscn")
@@ -20,6 +24,9 @@ var _out_dir: String = ""
 var _scale: int = 1
 var _shell: GameShell
 var _body: PlayerBody
+var _reel: bool = false
+var _reel_frame: int = 0
+var _tick: int = 0
 
 
 func _ready() -> void:
@@ -28,6 +35,8 @@ func _ready() -> void:
 			_out_dir = arg.trim_prefix("--out=")
 		elif arg.begins_with("--scale="):
 			_scale = arg.trim_prefix("--scale=").to_int()
+		elif arg == "--reel":
+			_reel = true
 	if _out_dir.is_empty() or DisplayServer.get_name() == "headless" or _scale < 1 or _scale > 4:
 		push_error("capture_game_feel: run windowed and pass --out=<dir> and optionally --scale=1..4")
 		get_tree().quit(1)
@@ -53,6 +62,11 @@ func _ready() -> void:
 	await _frames(SETTLE_FRAMES)
 	_clear_paper()
 	var spot: Vector2 = _body.global_position
+	if _reel:
+		await _play_reel(spot)
+		_shell.back_to_title()
+		get_tree().quit()
+		return
 	_shell.session.spawn_pickup(&"driftwood", 1, _shell.session.to_local(spot + Vector2(5.0, 3.0)))
 	await _frames(SETTLE_FRAMES)
 	await _save_pair("prompt")
@@ -102,3 +116,59 @@ func _clear_paper() -> void:
 	for child: Node in _shell.hud.get_children():
 		if child.has_method(&"clear") and child.has_method(&"card_rect"):
 			child.call(&"clear")
+
+
+# --- the reel ---------------------------------------------------------------------------------------
+
+func _play_reel(spot: Vector2) -> void:
+	DirAccess.make_dir_recursive_absolute(_out_dir.path_join("reel"))
+	await _record(70)
+	_body.meters.harm(5.0, &"land_crab")
+	await _record(30)
+	_body.meters.thirst = 60.0
+	await _record(4)
+	_body.meters.thirst = 75.0
+	await _record(30)
+	var from: Vector2 = spot + Vector2(-14.0, 6.0)
+	_shell.session.draw_take(&"coco", from, CoopSession.HOST_ID)
+	await _record(int(TakeFly.LIFE_S * 60.0))
+	_body.inventory.add(&"coco", 1)
+	await _record(40)
+	var site := SITE_SCENE.instantiate() as BuildSite
+	site.recipe = load("res://resources/recipes/rain_catcher.tres") as RecipeData
+	site.position = _shell.session.to_local(spot + Vector2(32.0, 0.0))
+	_shell.session.add_child(site)
+	await _record(20)
+	for id: StringName in site.recipe.inputs:
+		site.deposited[id] = site.recipe.inputs[id]
+	for tag: DataEnums.ItemTag in site.recipe.input_tags:
+		site.tags_deposited[tag] = site.recipe.input_tags[tag]
+	site.work(1.0)
+	await _record(50)
+	_shell.session.show_bubble(_body, "¡Asere, qué calor!")
+	await _record(150)
+
+
+# Runs `count` frames, saving every other one.
+func _record(count: int) -> void:
+	for i: int in count:
+		await RenderingServer.frame_post_draw
+		_tick += 1
+		if _tick % 2 == 0:
+			_save_reel_frame()
+		await get_tree().process_frame
+
+
+func _save_reel_frame() -> void:
+	var window_size := DisplayFit.window_size(_scale)
+	var image := get_viewport().get_texture().get_image()
+	if image.get_size() != window_size:
+		image.resize(window_size.x, window_size.y, Image.INTERPOLATE_NEAREST)
+	var middle := image.get_region(Rect2i(ZOOM.position * _scale, ZOOM.size * _scale))
+	var strip := image.get_region(Rect2i(Vector2i(152, 328) * _scale, Vector2i(336, 32) * _scale))
+	var frame := Image.create(maxi(middle.get_width(), strip.get_width()), middle.get_height() + strip.get_height(), false, middle.get_format())
+	frame.fill(Color(0.13, 0.125, 0.2))
+	frame.blit_rect(middle, Rect2i(Vector2i.ZERO, middle.get_size()), Vector2i((frame.get_width() - middle.get_width()) / 2, 0))
+	frame.blit_rect(strip, Rect2i(Vector2i.ZERO, strip.get_size()), Vector2i(0, middle.get_height()))
+	frame.save_png(_out_dir.path_join("reel/%04d.png" % _reel_frame))
+	_reel_frame += 1
