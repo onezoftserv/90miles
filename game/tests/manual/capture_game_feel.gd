@@ -163,6 +163,18 @@ func _play_reel(spot: Vector2) -> void:
 	await _record(50)
 	_shell.session.show_bubble(_body, "¡Asere, qué calor!")
 	await _record(150)
+	# la-polvareda and el-bote: a short run, then loot thrown out beside the body.
+	var run := MoveIntent.new()
+	run.direction = Vector2.LEFT
+	run.run = true
+	for i: int in 30:
+		_body.intent = run
+		await _record(1)
+	_body.intent = MoveIntent.new()
+	await _record(40)
+	var at: Vector2 = _shell.session.to_local(_body.global_position + Vector2(18.0, 6.0))
+	_shell.session.spawn_pickup(&"coco", 1, at, 0.0, at + Vector2(-14.0, -4.0))
+	await _record(60)
 
 
 # Runs `count` frames, saving every other one.
