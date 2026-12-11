@@ -337,6 +337,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `la-polvareda`: a running body kicks up sand puffs at its heels
   - [x] `el-bote`: thrown loot bounces once where it lands; a remainder drops from the hands
   - [x] `la-lista`: the crafting list's highlighted row stands out, a refused row shakes
+  - [x] `el-aviso`: a refusal line rises into its row and fades out
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
