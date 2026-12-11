@@ -339,6 +339,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `la-lista`: the crafting list's highlighted row stands out, a refused row shakes
   - [x] `el-aviso`: a refusal line rises into its row and fades out
   - [x] `el-roce`: a bush rustles when walked into; creeping in is quiet
+  - [x] `el-pop` (la-mano): a chosen strip slot hops once
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 

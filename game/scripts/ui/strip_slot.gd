@@ -171,6 +171,10 @@ func _place_icon() -> void:
 
 
 func set_selected(value: bool) -> void:
+	# la-mano (Don't Starve Together's inventory, whose chosen slot pops): a slot that becomes the
+	# selected one hops its icon once, the same hop as a gain.
+	if value and not selected and _has_shown and _shown_id != &"":
+		hop()
 	selected = value
 	theme_type_variation = SELECTED_STYLE if value else FRAME_STYLE
 	_show_key()

@@ -19,6 +19,10 @@ The local strip only. `test_el_pop.gd` has exactly one player, offline.
 2. No sound of its own: the pick-up sound already plays.
 3. Meters are left alone: damage-feedback already lights the gained slice of a bar.
 
+## Added later (la-mano)
+
+Choosing a slot that holds an item hops its icon once, the same hop as a gain: in DST the chosen inventory item pops up, so the eye follows the selection along the strip. An empty slot has nothing to hop.
+
 ## Impact
 
 Drawing only on the local HUD.

@@ -74,3 +74,32 @@ func test_a_bind_shows_without_a_hop() -> void:
 	var coco := strip.slot_view(0)
 	coco._process(StripSlot.HOP_S / 2.0)
 	assert_eq(coco.hop_px(), 0, "shown again, not gained")
+
+
+# la-mano: choosing a slot that holds something hops its icon once; choosing an empty slot does not,
+# and the slot left behind stays down.
+func test_la_mano_a_chosen_slot_hops_solo() -> void:
+	var hud := _hud()
+	var strip := hud.strip
+	var inventory := strip.body.inventory
+	for slot: InventorySlot in inventory.slots:
+		slot.clear()
+	inventory.add(&"coco", 1)
+	inventory.add(&"knife", 1)
+	strip.refresh()
+	for i: int in 3:
+		strip.slot_view(i)._process(StripSlot.HOP_S)
+	strip.select(0)
+	strip.refresh()
+	strip.slot_view(0)._process(StripSlot.HOP_S)
+	strip.select(1)
+	strip.refresh()
+	var knife := strip.slot_view(1)
+	knife._process(StripSlot.HOP_S / 2.0)
+	assert_gt(knife.hop_px(), 0, "the chosen knife hops")
+	assert_eq(strip.slot_view(0).hop_px(), 0, "the coconut left behind stays down")
+	knife._process(StripSlot.HOP_S)
+	strip.select(5)
+	strip.refresh()
+	strip.slot_view(5)._process(StripSlot.HOP_S / 2.0)
+	assert_eq(strip.slot_view(5).hop_px(), 0, "an empty slot has nothing to hop")
