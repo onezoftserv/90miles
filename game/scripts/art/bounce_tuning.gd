@@ -28,6 +28,11 @@ const STANDARD_PATH: String = "res://resources/bounce_tuning.tres"
 ## It used something from its hands (eat, drink, bandage: a small nod).
 @export var use_kick: float = 0.1
 
+## A creature's windup crouches it this much at its end (anticipation), and the strike's release
+## stretches it (the lunge).
+@export var windup_squash: float = 0.15
+@export var release_kick: float = -0.25
+
 ## --- Idle breath ---------------------------------------------------------------------------
 ## After standing still this long, the figure breathes: one pixel taller and back, each half
 ## of the breath held breath_half_s (stepped, so the pixel art never blurs).

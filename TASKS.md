@@ -331,7 +331,8 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `letra-clara`: the prompt never covers a player (over the head with a chevron on the target, under the rider at sea), the raft chip's words on their own row, floats hold before they fade
   - [x] `el-rebote`: squash and stretch on the drawn body (pick-up dip, hurt recoil, starting and stopping, a drink's nod, a stepped breathing idle)
   - [x] `el-pop`: a strip slot hops when it gains an item (the meters already light their gained slice)
-  - [ ] Build puff and a structure that settles in when done; a creature squashes when struck
+  - [x] A creature crouches in its windup, lunges on release and squashes when struck (`el-rebote`)
+  - [ ] Build puff and a structure that settles in when done
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 

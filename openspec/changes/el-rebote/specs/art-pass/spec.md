@@ -10,3 +10,10 @@ A player's drawn body SHALL squash on a hit, dip when an item it took reaches it
 #### Scenario: Solo pick-up
 - **WHEN** one player offline takes a coconut from the ground
 - **THEN** the body dips as the coconut reaches the hands
+
+### Requirement: A creature anticipates and recoils
+A creature's drawn sprite SHALL crouch as its windup grows, stretch when a windup from halfway or more is released, and squash when it is struck, about its feet line, on every peer from the synced windup and hit count.
+
+#### Scenario: A crab's bite
+- **WHEN** a raid crab's windup reaches 0.9 and then the bite goes
+- **THEN** it is drawn crouched, then stretched, then at its own size

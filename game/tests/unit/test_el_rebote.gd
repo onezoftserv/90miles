@@ -124,3 +124,27 @@ func test_a_drink_nods_the_body() -> void:
 	body.meters.thirst = 65.0
 	look.step(FRAME)
 	assert_gt(look.bounce.share, 0.0, "a nod on the drink")
+
+
+# --- creatures (CreatureRig: no session, the offline case) ---------------------------------------
+
+func test_a_creature_crouches_in_its_windup_lunges_on_release_and_squashes_when_struck() -> void:
+	var rig := CreatureRig.make(self)
+	var crab := rig.creature(&"raid_crab", Vector2i(3, 10))
+	var look := crab.get_node(^"Look") as CreatureLook
+	look.step(FRAME)
+	var rest_y: float = look.sprite.position.y
+	assert_eq(look.sprite.scale, Vector2.ONE, "at rest, its own size")
+	crab.windup = 0.9
+	look.step(FRAME)
+	assert_lt(look.sprite.scale.y, 1.0, "crouched in the windup")
+	crab.windup = 0.0
+	look.step(FRAME)
+	assert_gt(look.sprite.scale.y, 1.0, "stretched as the strike goes")
+	for i: int in 60:
+		look.step(FRAME)
+	assert_almost_eq(look.sprite.scale.y, 1.0, 0.01, "settled")
+	assert_eq(look.sprite.position.y, rest_y, "back on its feet line")
+	crab.hit_serial += 1
+	look.step(FRAME)
+	assert_lt(look.sprite.scale.y, 1.0, "a blow squashes it")

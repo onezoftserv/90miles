@@ -8,6 +8,7 @@ The owner asked for Don't Starve Together's animation patterns. A player's figur
 
 - `BodyBounce`, a damped spring on one squash share, scales the player's drawn sprite about its feet line. Kicks: a hit squashes (0.22), a take dips as the item reaches the hands (0.14, from `TakeFly`), setting off stretches (-0.1), stopping settles (0.08), a drink or meal nods (0.1). A kick settles in about a quarter of a second.
 - A body standing still for 1 s breathes: one pixel taller and back, each half held 0.9 s, stepped so the pixel art never blurs (SPD's two-frame idle).
+- A creature gets the same spring: a blow squashes it (from the synced `hit_serial`), its windup crouches it up to 0.15 (anticipation, from the synced `windup`), and a windup released from halfway or more stretches it (-0.25, the lunge). A perched creature is drawn at its own size.
 - Only a body on its feet bounces: never one that swims, dives, lies, falls or is dragged.
 - Every number is data: `game/resources/bounce_tuning.tres`.
 
@@ -19,7 +20,7 @@ Drawing only on every peer, from states each peer already has (health, thirst, h
 
 1. Squash the sprite, not redraw frames: no new art is needed, and it applies to every look slot at once.
 2. A one-pixel stepped breath instead of a smooth one: a smooth scale of a 28 px figure at native resolution makes rows flicker.
-3. Creatures next, in their own change: their sprites have their own frame sets and anchors.
+3. A creature's anticipation reads the windup the host already syncs for creature-tells, so the crouch and the claws agree on every peer.
 
 ## Impact
 
