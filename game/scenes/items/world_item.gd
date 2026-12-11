@@ -167,6 +167,10 @@ func _on_interacted(by: Node) -> void:
 	var item := player.inventory.item_for(item_id)
 	for effect: EffectData in item.pickup_effects:
 		EffectApplier.apply(effect, player, null)
+	# el-recogido: every peer draws it flying into the taker's hands.
+	var session := CoopSession.of(self)
+	if session != null:
+		session.show_take(item_id, global_position, player)
 	count -= took
 	if count <= 0:
 		interactable.enabled = false

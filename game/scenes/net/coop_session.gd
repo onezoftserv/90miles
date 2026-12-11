@@ -1240,6 +1240,30 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool) -> void:
 	player.add_child(arc)
 
 
+## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
+## draws its icon flying into their hands.
+func show_take(item_id: StringName, at: Vector2, taker: PlayerBody) -> void:
+	if not multiplayer.is_server() or taker == null:
+		return
+	var peer: int = peer_of(taker)
+	if peer <= 0:
+		return
+	draw_take.rpc(item_id, at, peer)
+
+
+@rpc("authority", "call_local", "reliable")
+func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
+	var player := body(peer_id)
+	if player == null or not at.is_finite():
+		return
+	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
+	var fly := TakeFly.new()
+	fly.from = at
+	fly.target = player
+	fly.texture = item.sprite if item != null else null
+	add_child(fly)
+
+
 ## Host (la-pelea): a creature died at `at` (global pixels); every peer draws the puff.
 func show_kill(at: Vector2) -> void:
 	if multiplayer.is_server():
