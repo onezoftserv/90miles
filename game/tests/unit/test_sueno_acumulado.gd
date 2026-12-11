@@ -47,8 +47,12 @@ func test_the_bait_and_the_sleep_are_data() -> void:
 		assert_gt(_data(id).sleep_min_s, 0.0)
 		assert_not_null(_data(id).stir, "%s can be woken by noise" % id)
 	assert_eq(CreatureData.new().sleep_repeat_factor, 1.0)
-	for data: CreatureData in [_data(&"crab_nest"), _data(&"reef_shark")]:
-		assert_null(CreatureBrain.counter_for(data, CreatureCounterData.Trigger.WEAPON_HIT), "no hit wakes it: hits do not exist")
+	# la-pelea: a hit wakes any sleeper (Creature.struck), with or without a counter; the reef shark's
+	# only WEAPON_HIT counter is el-hocico's nose hit, which sends it away rather than waking it.
+	assert_null(CreatureBrain.counter_for(_data(&"crab_nest"), CreatureCounterData.Trigger.WEAPON_HIT), "no counter on the nest")
+	var nose := CreatureBrain.counter_for(_data(&"reef_shark"), CreatureCounterData.Trigger.WEAPON_HIT)
+	assert_not_null(nose)
+	assert_eq(nose.response, CreatureCounterData.Response.FLEE, "the shark's hit counter is el-hocico's flee")
 
 
 func test_each_sleep_of_one_creature_is_shorter_down_to_the_floor() -> void:

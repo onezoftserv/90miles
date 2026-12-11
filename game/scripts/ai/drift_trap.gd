@@ -94,6 +94,7 @@ func sting(creature: Creature, world: CreatureWorld, body: PlayerBody) -> void:
 func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
 	if by == null or not is_instance_valid(by):
 		return
+	_seed(creature)
 	var away: Vector2 = creature.position - by.global_position
 	if away.length() > 0.001:
 		heading = away.normalized()
