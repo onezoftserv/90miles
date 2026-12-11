@@ -22,6 +22,13 @@ var album_total: int = 0
 ## counted, as in a summary made by hand).
 var experiencia_before: int = -1
 var experiencia_after: int = -1
+## los-recuerdos: the Spanish names of the keepsakes this run opened on this peer's install.
+var new_keepsakes: Array[String] = []
+## la-herencia: the skill levels the next run starts with ("Pes 1 · Con 2"); "" for none.
+var carried: String = ""
+## los-puntos: the Experiencia points this run banked on this peer's install, and the bank after.
+var points_earned: int = 0
+var points_banked: int = 0
 var entries: Array[Dictionary] = []
 ## la-travesia "The story: la libreta", filled by LibretaKeeper.close_run on each peer for itself.
 ## The party landed at the end of the journey.

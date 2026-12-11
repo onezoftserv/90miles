@@ -405,8 +405,12 @@ func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 
 ## What a rock or a debris that hits takes, as a share of its usual loss: the defensas' factor on
 ## a fitted raft (island-stop "Defensas at sea"), 1 otherwise. Squalls and sharks never use it.
+## los-recuerdos: times the vessel factor of the keepsakes its living riders carry (the knot: x0.75).
 func hazard_factor() -> float:
-	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+	var riders: Array = []
+	for peer: int in _peers:
+		riders.append(body_of(peer))
+	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE) * Recuerdos.riders_factor(riders, ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
 
 
 ## Whether the raft's deck is shade for riders aboard: it has a toldo (island-stop "Toldo at sea").

@@ -143,8 +143,9 @@ func teardown() -> void:
 			_test.get_tree().set_multiplayer(null, branch.get_path())
 			branch.free()
 	for path: String in _settings_paths:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		for file: String in [path, Perfil.path_beside(path)]:
+			if FileAccess.file_exists(file):
+				DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
 	shells.clear()
 	apis.clear()
 	branches.clear()

@@ -101,6 +101,12 @@
     {"id": "sancocho_sazonao", "hand": "sancocho_sazonao.png"},
     {"id": "compota", "hand": "compota.png"},
     {"id": "mazacote", "hand": "mazacote.png"},
-    {"id": "jaba_amarrada", "hand": "jaba_amarrada.png"}
+    {"id": "jaba_amarrada", "hand": "jaba_amarrada.png"},
+    {"id": "foto_familia", "hand": "foto_familia.png"},
+    {"id": "cuchillo_abuelo", "hand": "cuchillo_abuelo.png"},
+    {"id": "medalla_caridad", "hand": "medalla_caridad.png"},
+    {"id": "nudo_pescador", "hand": "nudo_pescador.png"},
+    {"id": "pluma_galleguito", "hand": "pluma_galleguito.png"},
+    {"id": "llave_almendron", "hand": "llave_almendron.png"}
   ]
 }

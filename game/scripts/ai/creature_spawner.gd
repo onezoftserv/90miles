@@ -97,6 +97,8 @@ func _begin() -> void:
 	# islas-grandes: the patrol's landing grace runs on islands reached by a crossing (2 on); the
 	# first island is where the run starts, nobody lands there.
 	world.island_age_s = 0.0 if _island_index() > 1 else INF
+	# la-vigilancia: the stay is counted on every island, the first included.
+	world.stay_s = 0.0
 	spawn_permanent()
 	WeatherManager.phase_changed.connect(apply_phase)
 	apply_phase(WeatherManager.phase())
@@ -119,6 +121,10 @@ func _physics_process(delta: float) -> void:
 	if session != null and session.multiplayer.is_server():
 		check_fires()
 		world.island_age_s += maxf(delta, 0.0)
+		# la-vigilancia: the wait that counts is the one with a raft on the beach (built, or beached on
+		# landing): the time it takes to build one is not waiting.
+		if not world.rafts().is_empty():
+			world.stay_s += maxf(delta, 0.0)
 		watch.step(delta)
 		raid.step(delta)
 

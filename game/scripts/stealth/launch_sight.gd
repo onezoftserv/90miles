@@ -66,7 +66,8 @@ static func _sees(boat: Creature, phase: DataEnums.DayPhase, point_px: Vector2) 
 		return true
 	if not boat.light_on or not PatrolRoute.is_in_sight_state(boat.state_id):
 		return false
-	return Searchlight.from_patrol(patrol).is_lit(point_px / TILE, boat.position / TILE, boat.beam)
+	# la-vigilancia: the reach at the boat's synced vigilance level.
+	return Searchlight.at_level(patrol, boat.vigilance).is_lit(point_px / TILE, boat.position / TILE, boat.beam)
 
 
 static func _member_index(boat: Creature) -> int:

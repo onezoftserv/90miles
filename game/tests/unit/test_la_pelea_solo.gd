@@ -21,6 +21,9 @@ func after_each() -> void:
 	NetManager.leave()
 	if FileAccess.file_exists(settings_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+	# The profile beside it carries levels and keepsakes from run to run.
+	if FileAccess.file_exists(Perfil.path_beside(settings_path)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(settings_path)))
 
 
 func test_the_attack_button_is_a_project_action() -> void:

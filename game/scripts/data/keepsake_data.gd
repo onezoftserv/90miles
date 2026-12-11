@@ -16,6 +16,12 @@ enum UnlockKind {
 	REACH_CHAIN_FAMILY,
 	FINISH_WITH_BACKGROUND,
 	NPC_REACHES_LAND,
+	## los-recuerdos: a run of this install landed (unlock_count landings, LIFETIME).
+	LAND,
+	## los-recuerdos: the player got up again from being downed or from a solo last stand.
+	STOOD_UP,
+	## los-recuerdos: the coast guard caught the player.
+	CAPTURED,
 }
 
 ## Whether unlock_count is counted within one run or across the profile.
@@ -33,6 +39,12 @@ enum CountScope {
 @export var holder_downed_effects: Array[EffectData] = []
 ## Fired on arrival at an island, gated by each effect's conditions.
 @export var island_arrival_effects: Array[EffectData] = []
+## los-recuerdos: free revives the holder gets each run (the medalla: 1). SurvivalMeters spends them.
+@export var free_revives_per_run: int = 0
+## los-recuerdos: what it does, one short line for the Recuerdos page, in Spanish.
+@export var effect_es: String = ""
+## The same in English.
+@export var effect_en: String = ""
 
 @export_group("Unlock")
 ## Profile event that unlocks it in user://profile.cfg; NONE: unlocked from the start. Seeded runs never unlock.

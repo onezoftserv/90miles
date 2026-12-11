@@ -81,4 +81,5 @@ static func apply_to(body: PlayerBody, level: int = -1) -> void:
 		return
 	var at: int = run_level() if level < 0 else level
 	body.meters.world_drain_factor = drain_factor(at)
-	body.meters.downed_bonus_s = downed_bonus_s(at)
+	# los-puntos: a boost's downed seconds stay on top of the level's, whichever comes first.
+	body.meters.downed_bonus_s = downed_bonus_s(at) + body.boost_downed_s

@@ -33,6 +33,12 @@ const EXPERIENCIA_HEADING: String = "La experiencia"
 const EXPERIENCIA_UP: String = "Nivel %d (era %d). %s"
 const EXPERIENCIA_DOWN: String = "Nivel %d (era %d): llegaste, el mar se pone duro otra vez. %s"
 const EXPERIENCIA_SAME: String = "Nivel %d. %s"
+## los-recuerdos: a keepsake this run opened, one line each under the level.
+const NEW_KEEPSAKE: String = "Nuevo recuerdo: %s. Escógelo en Recuerdos."
+## la-herencia: the skills the next run starts with.
+const CARRIED: String = "Lo aprendido se queda: %s."
+## los-puntos: the points this run banked.
+const POINTS: String = "Puntos de experiencia: +%d (tienes %d). Gástalos en Recuerdos."
 const ENDING_SCENE: PackedScene = preload("res://scenes/shell/libreta_ending.tscn")
 ## No press reaches the buttons for this long after the summary shows.
 const ACCEPT_DELAY_S: float = 0.8
@@ -208,6 +214,17 @@ static func experiencia_text(shown: RunSummary) -> String:
 	return EXPERIENCIA_SAME % [shown.experiencia_after, line]
 
 
+## la-experiencia, los-recuerdos: the lines on show under "La experiencia", top to bottom.
+func experiencia_lines() -> Array[String]:
+	var found: Array[String] = []
+	var box := _rows.get_node_or_null(NodePath(EXPERIENCIA_BOX))
+	if box != null:
+		for child: Node in box.get_children():
+			if child.has_meta(&"experiencia_text"):
+				found.append((child as Label).text)
+	return found
+
+
 # la-experiencia: "La experiencia" and the level the next run starts at, under the libreta.
 func _show_experiencia(shown: RunSummary) -> void:
 	var text: String = experiencia_text(shown)
@@ -222,6 +239,18 @@ func _show_experiencia(shown: RunSummary) -> void:
 	var line := _libreta_label(text)
 	line.set_meta(&"experiencia_text", true)
 	box.add_child(line)
+	if not shown.carried.is_empty():
+		var learned := _libreta_label(CARRIED % shown.carried)
+		learned.set_meta(&"experiencia_text", true)
+		box.add_child(learned)
+	if shown.points_earned > 0:
+		var points := _libreta_label(POINTS % [shown.points_earned, shown.points_banked])
+		points.set_meta(&"experiencia_text", true)
+		box.add_child(points)
+	for keepsake_name: String in shown.new_keepsakes:
+		var opened := _libreta_label(NEW_KEEPSAKE % keepsake_name)
+		opened.set_meta(&"experiencia_text", true)
+		box.add_child(opened)
 
 
 func _libreta_label(text: String, variation: StringName = &"PanelLabel") -> Label:

@@ -51,6 +51,10 @@ var route_t: float = 0.0
 var beam: float = 0.0
 var alert_serial: int = 0
 var light_on: bool = false
+## Synced, patrol boats (la-vigilancia): the island's vigilance level the boat runs at (0 calm; each
+## level laps more often, lights farther, searches longer). Written by PatrolRoute; every peer derives
+## the period, the reach and the HUD's pips from it and the boat's PatrolData.
+var vigilance: int = 0
 ## Every peer, patrol boats: the loop and light the boat is drawn from (built on first use).
 var patrol_view: PatrolView = null
 ## Host, patrol boats (guardacostas-capture): the squad's dinghy (PatrolRoute.Squad), its landing cell
@@ -146,6 +150,8 @@ func attach_sync() -> void:
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
 		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])
+		# la-vigilancia: the level, from which every peer derives the period and the reach.
+		properties.append(".:vigilance")
 		# guardacostas-capture design.md §13: the squad's dinghy and its calls.
 		properties.append_array([".:squad_state", ".:landing", ".:dinghy_t", ".:squad_serial", ".:squad_call"])
 	for property: String in properties:

@@ -824,6 +824,31 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 	receive_background.rpc_id(peer, id, learned_list)
 
 
+## los-recuerdos, la-herencia: this peer's player brings what its profile carries: keepsakes `ids`
+## (its choice), the skill XP `row` (one count per DataEnums.Skill value) and the recipes a run
+## taught, and (los-puntos) the boost ranks it bought. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
+## keepsakes once; like the background, the message goes through the session. A message after its
+## run ended finds no body and is dropped.
+func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray) -> void:
+	var names := PackedStringArray()
+	for id: StringName in ids:
+		names.append(String(id))
+	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts)
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray) -> void:
+	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT:
+		return
+	var holder := body(multiplayer.get_remote_sender_id())
+	if holder == null:
+		return
+	Recuerdos.equip(holder, Recuerdos.checked(Array(ids)))
+	Herencia.apply(holder, row, recipes)
+	# los-puntos: the boosts the client's profile bought.
+	Puntos.apply(holder, Puntos.checked(boosts))
+
+
 @rpc("authority", "call_remote", "reliable")
 func receive_background(id: String, learned_list: PackedStringArray) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID:
@@ -913,6 +938,56 @@ func request_use(slot: int, use_index: int, target_peer: int) -> void:
 func request_deposit(site_path: NodePath) -> void:
 	if multiplayer.is_server():
 		deposit_for(_sender(), site_path)
+
+
+## el-cajon: this peer's player puts the stack in their `slot` in the raft's locker `locker`. The
+## host checks and moves it; the locker's new stacks then reach every peer.
+func cajon_put(locker: RaftLocker, slot: int) -> void:
+	request_cajon_put.rpc_id(HOST_ID, get_path_to(locker), slot)
+
+
+## el-cajon: this peer's player takes the stack in the locker's slot `index`.
+func cajon_take(locker: RaftLocker, index: int) -> void:
+	request_cajon_take.rpc_id(HOST_ID, get_path_to(locker), index)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_cajon_put(locker_path: NodePath, slot: int) -> void:
+	if multiplayer.is_server():
+		cajon_put_for(_sender(), locker_path, slot)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_cajon_take(locker_path: NodePath, index: int) -> void:
+	if multiplayer.is_server():
+		cajon_take_for(_sender(), locker_path, index)
+
+
+## Host (el-cajon): `peer` puts the stack in their own slot `slot` in the locker at `locker_path`
+## (in this session), standing within reach of it. Returns how many units went in.
+func cajon_put_for(peer: int, locker_path: NodePath, slot: int) -> int:
+	var player := _acting_body(peer)
+	var locker := _locker_in_reach(player, locker_path)
+	return locker.put_from(player, slot) if locker != null else 0
+
+
+## Host (el-cajon): `peer` takes the stack in the locker's slot `index`. Returns how many units.
+func cajon_take_for(peer: int, locker_path: NodePath, index: int) -> int:
+	var player := _acting_body(peer)
+	var locker := _locker_in_reach(player, locker_path)
+	return locker.take_to(player, index) if locker != null else 0
+
+
+# The locker at `locker_path` in this session when `player` may use it (in reach), else null.
+func _locker_in_reach(player: PlayerBody, locker_path: NodePath) -> RaftLocker:
+	if player == null or locker_path.is_empty():
+		return null
+	var locker := get_node_or_null(locker_path) as RaftLocker
+	if locker == null or not _is_own(locker):
+		return null
+	if player.global_position.distance_to(locker.global_position) > PlayerBody.HOLD_REACH_PX:
+		return null
+	return locker
 
 
 ## This peer's player hands one unit of the item in `slot` to `target_peer`'s player (coop-hands

@@ -19,6 +19,10 @@ extends Control
 ## it, one per step of PatrolCueTuning.step_fractions; the pips the dinghy's synced row (dinghy_t) has
 ## reached are lit. It is the picture of the sound PatrolCues plays: the side the squad lands on and
 ## how close it is, for a player with the sound off. Same band, no new panel, no text.
+##
+## la-vigilancia: a horizon warning's chip carries the same pips, all lit, one per vigilance level of
+## the boat (its synced `vigilance`): none while the island is calm, so the longer the party stays the
+## more red dots the coming boat shows. The same picture as the landing's row, nothing new to learn.
 
 const BAND_WIDTH: float = 640.0
 const BAND_HEIGHT: float = 6.0
@@ -69,6 +73,8 @@ var _hulls: Array[bool] = []
 var _lit: Array[bool] = []
 # patrol-sounds: each mark's landing step (NOT_A_LANDING for a horizon mark) and the landing's step count.
 var _steps: Array[int] = []
+# la-vigilancia: each mark's vigilance pips (0 for a landing mark).
+var _vigil: Array[int] = []
 ## The landing warning's steps; loaded on first use unless a test sets it.
 var cue_tuning: PatrolCueTuning = null
 
@@ -97,6 +103,7 @@ func tick() -> void:
 	_hulls.clear()
 	_lit.clear()
 	_steps.clear()
+	_vigil.clear()
 	if not screen_shown and is_instance_valid(session):
 		var windows: Array[Rect2] = []
 		windows.assign(avoid.call())
@@ -114,6 +121,7 @@ func tick() -> void:
 				_hulls.append(hull)
 				_lit.append(true)
 				_steps.append(LandingWarning.step_at(boat.dinghy_t, _cue_tuning().step_fractions))
+				_vigil.append(0)
 				continue
 			if boat.state_id != PatrolRoute.State.HORIZON:
 				continue
@@ -124,6 +132,7 @@ func tick() -> void:
 			_hulls.append(hull)
 			_lit.append(chip_lit(boat.route_t, boat.data.patrol.horizon_warning_s))
 			_steps.append(NOT_A_LANDING)
+			_vigil.append(maxi(boat.vigilance, 0))
 	queue_redraw()
 
 
@@ -168,9 +177,20 @@ func pip_count() -> int:
 	return _cue_tuning().step_count()
 
 
+## la-vigilancia: how many vigilance pips mark `index` shows (all lit): the boat's level for a horizon
+## warning, 0 for a landing.
+func vigil_pips(index: int) -> int:
+	return _vigil[index]
+
+
+## How many pips mark `index` shows in all: a landing's steps, else its vigilance pips.
+func row_count(index: int) -> int:
+	return pip_count() if is_landing(index) else vigil_pips(index)
+
+
 ## Pip `pip` of mark `index`, in HUD pixels: a row under the chip, centred on it and kept in the band.
 func pip_rect(index: int, pip: int) -> Rect2:
-	var count: int = pip_count()
+	var count: int = row_count(index)
 	var row_w: float = count * PIP_SIZE.x + maxf(count - 1, 0) * PIP_GAP_PX
 	var chip: Rect2 = _rects[index]
 	var left: float = roundf(chip.get_center().x - row_w / 2.0)
@@ -250,9 +270,9 @@ func _draw() -> void:
 		var chip: Texture2D = chip_texture(i)
 		if chip != null:
 			draw_texture(chip, rect.position)
-		if is_landing(i):
-			for pip: int in pip_count():
-				var dot := pip_rect(i, pip)
-				dot.position -= global_position
-				draw_rect(dot.grow(1.0), UNDERLAY_COLOR)
-				draw_rect(dot, PIP_LIT_COLOR if pip < lit_pips(i) else PIP_DIM_COLOR)
+		var landing: bool = is_landing(i)
+		for pip: int in row_count(i):
+			var dot := pip_rect(i, pip)
+			dot.position -= global_position
+			draw_rect(dot.grow(1.0), UNDERLAY_COLOR)
+			draw_rect(dot, PIP_LIT_COLOR if not landing or pip < lit_pips(i) else PIP_DIM_COLOR)

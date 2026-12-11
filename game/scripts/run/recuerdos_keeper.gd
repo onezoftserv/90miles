@@ -1,0 +1,113 @@
+class_name RecuerdosKeeper
+extends Node
+## los-recuerdos: this peer's keepsakes through a run. A child of the run's IslandTravel beside the
+## libreta keeper, sharing its profile. It is local, like the libreta: it counts what this peer's own
+## player did that a keepsake's unlock asks for (crossings finished alive by route, getting up
+## again, the coast guard's capture scene), and at the run's end adds the counts to the profile,
+## opens the keepsakes the record has earned and names them on the summary. When this peer's player
+## appears it brings the keepsakes the profile has chosen: the host (or a solo peer) equips them at
+## once; a client asks the host, which checks them (`CoopSession.ask_carried`, with la-herencia's
+## skills and recipes). Works the same with
+## exactly one player offline.
+
+const NODE_NAME: StringName = &"Recuerdos"
+
+var session: CoopSession = null
+var perfil: Perfil = null
+## What this run counted for this peer, by Perfil count key.
+var run_counts: Dictionary[String, int] = {}
+var _closed: bool = false
+var _body: PlayerBody = null
+
+
+## Makes the keeper of `keeper`'s run, beside it, reading and writing `keeper`'s profile.
+static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
+	var made := RecuerdosKeeper.new()
+	made.name = NODE_NAME
+	made.session = keeper.session
+	made.perfil = keeper.perfil
+	keeper.travel.add_child(made)
+	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
+	if scene != null:
+		scene.scene_started.connect(made._on_capture_scene)
+	return made
+
+
+## The keeper of `of_session`'s run, or null.
+static func of(of_session: CoopSession) -> RecuerdosKeeper:
+	var keeper := LibretaKeeper.of(of_session)
+	if keeper == null or keeper.travel == null:
+		return null
+	return keeper.travel.get_node_or_null(NodePath(NODE_NAME)) as RecuerdosKeeper
+
+
+## This peer's own player appeared: its keepsakes come along, and its getting up is watched.
+func bring(body: PlayerBody) -> void:
+	if body == null or perfil == null:
+		return
+	if _body != body:
+		_body = body
+		if body.meters != null:
+			body.meters.downed_changed.connect(_on_downed_changed)
+			body.meters.last_stand_changed.connect(_on_downed_changed)
+	var ids: Array[StringName] = perfil.chosen()
+	var row: PackedInt32Array = perfil.carried_row()
+	var boosts: PackedStringArray = Puntos.to_list(perfil)
+	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty():
+		return
+	if session.multiplayer.is_server():
+		Recuerdos.equip(body, Recuerdos.checked(ids))
+		# la-herencia: the skills and recipes a run before left.
+		Herencia.apply(body, row, perfil.taught_recipes)
+		# los-puntos: the boosts bought with Experiencia points.
+		Puntos.apply(body, Puntos.checked(boosts))
+	else:
+		session.ask_carried(ids, row, perfil.taught_recipes, boosts)
+
+
+## Counts one more `key` this run (a test, or the shell).
+func count(key: String, amount: int = 1) -> void:
+	if amount > 0:
+		run_counts[key] = run_counts.get(key, 0) + amount
+
+
+## A crossing ended on this peer: when this peer's player rode it and is alive, it counts for its
+## route.
+func crossed(finished: CrossingResult) -> void:
+	if finished == null or session == null:
+		return
+	var rider: Dictionary = finished.riders.get(session.multiplayer.get_unique_id(), {})
+	if rider.is_empty() or rider.get("dead", false):
+		return
+	count(Perfil.ROUTE_COUNT % String(finished.route_id))
+
+
+## The run is over (from LibretaKeeper.close_run, after the run was counted): the counts go to the
+## profile, the keepsakes the record earned open and `summary` names them. A second call changes
+## nothing.
+func close_run(summary: RunSummary) -> void:
+	if _closed or perfil == null:
+		return
+	_closed = true
+	for key: String in run_counts:
+		perfil.add_count(key, run_counts[key])
+	# la-herencia: what this peer's player learned goes to the profile.
+	if _body != null and is_instance_valid(_body):
+		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
+	# los-puntos: the islands reached bank their points.
+	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
+	summary.points_banked = perfil.puntos
+	perfil.save()
+	for id: StringName in Recuerdos.newly_unlocked(perfil):
+		var keepsake := Recuerdos.data(id)
+		if keepsake != null:
+			summary.new_keepsakes.append(keepsake.name_es)
+
+
+func _on_downed_changed(active: bool) -> void:
+	if not active and _body != null and is_instance_valid(_body) and _body.meters != null and not _body.meters.dead:
+		count(Perfil.STOOD_UP_COUNT)
+
+
+func _on_capture_scene() -> void:
+	count(Perfil.CAPTURED_COUNT)

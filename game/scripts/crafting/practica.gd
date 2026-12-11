@@ -10,7 +10,9 @@ extends Node
 ##   now and whenever a peer joins. Clients never report XP: there is no message to the host.
 ## - What the levels do is read where the number is already computed (`work_factor`,
 ##   `fishing_factor`, `healing_factor`, `sea_factor`), on any peer, from the copy it holds.
-## Nothing is kept between runs. The same with exactly one player offline: that peer is the host.
+## la-herencia: a run can start with XP a run before left (`carry`, host); what a run earned goes
+## back to the profile at its end (Herencia). The same with exactly one player offline: that peer
+## is the host.
 
 ## This peer's copy changed.
 signal changed
@@ -118,6 +120,38 @@ func seed_own() -> void:
 		_xp[skill] = maxi(xp(skill), tuning.xp_for(tuning.own_start_level))
 	changed.emit()
 	_tell(true)
+
+
+## la-herencia, host: the player starts the run with `row` (one XP count per DataEnums.Skill value,
+## from their profile). Each growing skill takes the larger of what it has and what is carried, but
+## carried XP never lifts a skill past `cap_level` (nor its own cap). A malformed row changes
+## nothing. The other peers are told, with no notice. Returns whether anything changed.
+func carry(row: PackedInt32Array, cap_level: int) -> bool:
+	if not _is_host() or tuning == null or row.size() != SKILL_COUNT:
+		return false
+	var moved: bool = false
+	for skill: DataEnums.Skill in tuning.skills:
+		var count: int = row[int(skill)]
+		if count <= 0:
+			continue
+		var ceiling: int = tuning.xp_for(mini(cap(skill), cap_level))
+		var now: int = maxi(xp(skill), mini(count, ceiling))
+		if now != xp(skill):
+			_xp[skill] = now
+			moved = true
+	if moved:
+		changed.emit()
+		_tell(true)
+	return moved
+
+
+## The XP `skill` starts a run with before any practice: what was carried (as `carry` clamps it)
+## and the background's start, whichever is larger.
+func start_xp(skill: DataEnums.Skill, carried: int, cap_level: int) -> int:
+	if tuning == null:
+		return 0
+	var seeded: int = tuning.xp_for(tuning.own_start_level) if is_own(skill) else 0
+	return maxi(seeded, mini(maxi(carried, 0), tuning.xp_for(mini(cap(skill), cap_level))))
 
 
 ## Host: one practice event of `skill`. Adds the event's XP (a crossing: plus its minutes), never

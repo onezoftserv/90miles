@@ -20,6 +20,23 @@ const LOGROS_SECTION: String = "logros"
 const ALBUM_SECTION: String = "album"
 ## la-experiencia: the world's easing level and the runs that made it.
 const EXPERIENCIA_SECTION: String = "experiencia"
+## los-recuerdos: the keepsakes opened, the ones chosen for the next run, and lifetime counts.
+const RECUERDOS_SECTION: String = "recuerdos"
+const COUNTS_SECTION: String = "cuentas"
+## la-herencia: skill XP carried to the next run (keys "skill_<DataEnums.Skill value>") and the
+## recipes a run taught.
+const HERENCIA_SECTION: String = "herencia"
+const SKILL_KEY: String = "skill_%d"
+## A sanity bound on the recipes kept.
+const MAX_TAUGHT: int = 64
+## los-puntos: the banked Experiencia points and the boost ranks bought.
+const PUNTOS_SECTION: String = "puntos"
+## Count keys: crossings finished alive by route ("route_raft"), times stood up, times caught.
+const ROUTE_COUNT: String = "route_%s"
+const STOOD_UP_COUNT: String = "stood_up"
+const CAPTURED_COUNT: String = "captured"
+## A sanity bound on a count key read from the file.
+const MAX_COUNT_KEY: int = 48
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
@@ -45,6 +62,17 @@ var experiencia_level: int = 0
 var runs: int = 0
 var landings: int = 0
 var best_island: int = 0
+## los-recuerdos: keepsake ids opened on this install, in the order opened; the ones chosen for the
+## next run (at most Recuerdos.MAX_CHOSEN, each opened); lifetime counts by key.
+var keepsakes: PackedStringArray = []
+var chosen_keepsakes: PackedStringArray = []
+var counts: Dictionary[String, int] = {}
+## la-herencia: skill -> XP the next run starts with; recipe ids a run taught, kept for good.
+var carried_xp: Dictionary[int, int] = {}
+var taught_recipes: PackedStringArray = []
+## los-puntos: points banked, and boost id -> rank bought.
+var puntos: int = 0
+var boost_ranks: Dictionary[String, int] = {}
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -52,9 +80,15 @@ func _init(file_path: String = DEFAULT_PATH) -> void:
 
 
 ## The profile file that sits beside the settings file at `settings_path`, so a shell given a
-## scratch settings path (every test) never touches the real profile.
+## scratch settings path (every test) never touches the real profile. The game's own settings file
+## has `perfil.cfg` beside it; any other settings file has its own profile, named after it
+## (`x_settings.cfg` -> `x_settings_perfil.cfg`), so two scratch shells never share one (los-recuerdos:
+## a profile now carries levels, skills and boosts into the next run).
 static func path_beside(settings_path: String) -> String:
-	return settings_path.get_base_dir().path_join(FILE_NAME)
+	var folder: String = settings_path.get_base_dir()
+	if settings_path.get_file() == GameSettings.DEFAULT_PATH.get_file():
+		return folder.path_join(FILE_NAME)
+	return folder.path_join("%s_%s" % [settings_path.get_file().get_basename(), FILE_NAME])
 
 
 static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
@@ -87,6 +121,25 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 	made.runs = _count(config.get_value(EXPERIENCIA_SECTION, "runs", 0))
 	made.landings = mini(_count(config.get_value(EXPERIENCIA_SECTION, "landings", 0)), made.runs)
 	made.best_island = _count(config.get_value(EXPERIENCIA_SECTION, "best_island", 0))
+	made.keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "opened", PackedStringArray()))
+	made.chosen_keepsakes = _ids(config.get_value(RECUERDOS_SECTION, "chosen", PackedStringArray()))
+	if config.has_section(COUNTS_SECTION):
+		for key: String in config.get_section_keys(COUNTS_SECTION):
+			if key.length() <= MAX_COUNT_KEY:
+				made.counts[key] = _count(config.get_value(COUNTS_SECTION, key, 0))
+	for skill: int in Practica.SKILL_COUNT:
+		var xp: int = _count(config.get_value(HERENCIA_SECTION, SKILL_KEY % skill, 0))
+		if xp > 0:
+			made.carried_xp[skill] = xp
+	var taught: PackedStringArray = _ids(config.get_value(HERENCIA_SECTION, "recipes", PackedStringArray()))
+	made.taught_recipes = taught.slice(0, MAX_TAUGHT)
+	made.puntos = _count(config.get_value(PUNTOS_SECTION, "banked", 0))
+	if config.has_section(PUNTOS_SECTION):
+		for key: String in config.get_section_keys(PUNTOS_SECTION):
+			if key != "banked" and key.length() <= MAX_COUNT_KEY:
+				var ranks: int = _count(config.get_value(PUNTOS_SECTION, key, 0))
+				if ranks > 0:
+					made.boost_ranks[key] = ranks
 	return made
 
 
@@ -173,7 +226,74 @@ func save() -> bool:
 		config.set_value(EXPERIENCIA_SECTION, "runs", runs)
 		config.set_value(EXPERIENCIA_SECTION, "landings", landings)
 		config.set_value(EXPERIENCIA_SECTION, "best_island", best_island)
+	if not keepsakes.is_empty():
+		config.set_value(RECUERDOS_SECTION, "opened", keepsakes)
+	if not chosen_keepsakes.is_empty():
+		config.set_value(RECUERDOS_SECTION, "chosen", chosen_keepsakes)
+	for key: String in counts:
+		config.set_value(COUNTS_SECTION, key, counts[key])
+	for skill: int in carried_xp:
+		if carried_xp[skill] > 0:
+			config.set_value(HERENCIA_SECTION, SKILL_KEY % skill, carried_xp[skill])
+	if not taught_recipes.is_empty():
+		config.set_value(HERENCIA_SECTION, "recipes", taught_recipes)
+	if puntos > 0 or not boost_ranks.is_empty():
+		config.set_value(PUNTOS_SECTION, "banked", puntos)
+		for key: String in boost_ranks:
+			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
 	return config.save(path) == OK
+
+
+## la-herencia: the carried XP as one row, one count per DataEnums.Skill value (Practica.to_net's
+## shape, never negative).
+func carried_row() -> PackedInt32Array:
+	var row := PackedInt32Array()
+	row.resize(Practica.SKILL_COUNT)
+	for skill: int in carried_xp:
+		if skill >= 0 and skill < Practica.SKILL_COUNT:
+			row[skill] = carried_xp[skill]
+	return row
+
+
+## los-recuerdos: whether keepsake `id` is opened on this install.
+func has_keepsake(id: StringName) -> bool:
+	return keepsakes.has(String(id))
+
+
+## los-recuerdos: the lifetime count under `key` (0 with none).
+func count_of(key: String) -> int:
+	return counts.get(key, 0)
+
+
+## los-recuerdos: adds `amount` to the lifetime count under `key`. Does not save.
+func add_count(key: String, amount: int = 1) -> void:
+	if amount <= 0 or key.is_empty() or key.length() > MAX_COUNT_KEY:
+		return
+	counts[key] = count_of(key) + amount
+
+
+## los-recuerdos: the keepsakes chosen for the next run that are still opened, in order.
+func chosen() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for id: String in chosen_keepsakes:
+		if has_keepsake(StringName(id)) and not found.has(StringName(id)):
+			found.append(StringName(id))
+	return found
+
+
+## los-recuerdos: chooses or puts back keepsake `id` for the next run and saves. A keepsake not
+## opened, or a third one, changes nothing. Returns whether it is chosen now.
+func toggle_chosen(id: StringName, most: int = 2) -> bool:
+	var at: int = chosen_keepsakes.find(String(id))
+	if at >= 0:
+		chosen_keepsakes.remove_at(at)
+		save()
+		return false
+	if not has_keepsake(id) or chosen().size() >= most:
+		return false
+	chosen_keepsakes.append(String(id))
+	save()
+	return true
 
 
 ## la-experiencia: a run of this install ended, `landed` or not, having reached island

@@ -69,6 +69,13 @@ var look_slot: int = 0
 ## (guardacostas-capture, ConditionData BACKGROUND_PRESENT). Empty until the backgrounds change ships
 ## a way to pick one; host state, never sent.
 var background_id: StringName = &""
+## los-recuerdos: the keepsakes this player brought into the run (host state, set once by
+## Recuerdos.equip).
+var keepsake_ids: Array[StringName] = []
+## los-puntos: the profile's boosts are on this player this run (host state, set once).
+var boosts_applied: bool = false
+## los-puntos: the downed seconds the boosts add (Experiencia.apply_to adds them to the level's).
+var boost_downed_s: float = 0.0
 var interaction_hold: InteractionHold = InteractionHold.new()
 ## tool-verbs (player-movement "The tool in hand"): the inventory slot whose item is in hand, the
 ## one selected on this player's strip; -1 for none (a body with no HUD). The host's copy comes from

@@ -17,6 +17,8 @@ extends RefCounted
 enum PointKind {
 	FIRE,
 	LAST_KNOWN,
+	## la-vigilancia: a hiding place a sweep combs.
+	COVER,
 }
 
 const EPSILON: float = 0.000001
@@ -76,6 +78,38 @@ static func build(patrol: PatrolData, landing_at: Vector2i, fires: Array[Vector2
 	plan._walk.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	plan._rng.seed = seed_value
 	return plan
+
+
+## la-vigilancia: the hiding places a sweep combs, from `cover` (cells a crouched player hides in):
+## nearest `landing_at` first, each at least `spacing_tiles` from those already picked, at most
+## `count`. Ties go by reading order, so the same island gives the same points on every run.
+static func comb_cells(cover: Array[Vector2i], landing_at: Vector2i, spacing_tiles: float, count: int) -> Array[Vector2i]:
+	var order: Array[Vector2i] = cover.duplicate()
+	var from: Vector2 = center(landing_at)
+	order.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		var da: float = center(a).distance_squared_to(from)
+		var db: float = center(b).distance_squared_to(from)
+		if absf(da - db) > EPSILON:
+			return da < db
+		return a.y < b.y or (a.y == b.y and a.x < b.x))
+	var picked: Array[Vector2i] = []
+	for cell: Vector2i in order:
+		if picked.size() >= count:
+			break
+		var clear: bool = true
+		for other: Vector2i in picked:
+			if center(cell).distance_to(center(other)) < spacing_tiles - EPSILON:
+				clear = false
+				break
+		if clear:
+			picked.append(cell)
+	return picked
+
+
+## la-vigilancia: adds `cells` as hiding places to comb, after the points already there.
+func add_cover(cells: Array[Vector2i]) -> void:
+	for cell: Vector2i in cells:
+		_add_point(cell, PointKind.COVER)
 
 
 ## The centre of `cell` in tiles.

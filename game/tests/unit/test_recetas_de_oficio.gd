@@ -43,6 +43,9 @@ func after_each() -> void:
 func _forget() -> void:
 	if FileAccess.file_exists(settings_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+	# The profile beside it carries levels and keepsakes from run to run.
+	if FileAccess.file_exists(Perfil.path_beside(settings_path)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(settings_path)))
 
 
 func _recipe(id: StringName) -> RecipeData:
