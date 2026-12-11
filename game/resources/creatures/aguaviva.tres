@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Resource_reef"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([3])
+terrain = Array[int]([1])
+count = Vector2i(1, 2)
+extra_from_stage = 3
+
+[resource]
+script = ExtResource("1_creature")
+id = &"aguaviva"
+name_es = "Agua mala"
+name_en = "Man o' war"
+sight_line_es = "Ese globito azul no es juguete: agua mala, pies pa' fuera."
+sight_line_en = "That blue balloon is no toy: man o' war, feet out of the water."
+description_es = "Un globito azul que flota a la deriva con unos hilos largos por debajo. No persigue a nadie, pero el que lo toca en el agua se queda ardiendo un rato largo y con una sed del carajo."
+description_en = "A little blue balloon drifting along with long threads hanging beneath it. It chases nobody, but whoever touches it in the water burns for a long while and gets a hell of a thirst."
+hint_es = "Míralo antes de meterte en la orilla. Con un palo o la lanza lo apartas; con la mano limpia, te pica."
+hint_en = "Look for it before you step into the shallows. A stick or the spear pushes it away; a bare hand gets stung."
+category = 0
+health = 2
+speed_tiles_s = 0.35
+damage = 8.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 0.6
+domains = Array[int]([1])
+behavior = 4
+disposition = 3
+visibility = 0
+retreat_time_s = 6.0
+leash_tiles = 6.0
+drifts_with_wind = true
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_reef")])
+drawn_shape = &"aguaviva"

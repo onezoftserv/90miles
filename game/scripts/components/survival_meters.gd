@@ -341,7 +341,8 @@ func tick(delta: float, context: MeterContext) -> void:
 				return
 	_advance_timed(delta)
 	_advance_delayed(delta)
-	thirst -= SurvivalRules.thirst_drain(context, tuning) * delta
+	var stung: float = tuning.stung_thirst_factor if has_status(DataEnums.Status.STUNG) else 1.0
+	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * delta
 	hunger -= SurvivalRules.hunger_drain(context, tuning) * delta
 	_soak(delta, context)
 	heat = _soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta))
@@ -502,6 +503,8 @@ func set_status(status: DataEnums.Status, active: bool) -> void:
 func status_duration_s(status: DataEnums.Status) -> float:
 	if status == DataEnums.Status.BLEEDING:
 		return tuning.bleeding_s
+	if status == DataEnums.Status.STUNG:
+		return tuning.stung_s
 	return 0.0
 
 

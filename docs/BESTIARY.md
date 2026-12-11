@@ -19,7 +19,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 - Bleeding drains 0.1 health/s and ends 120 s after the latest wound, never taking the last point (GAME_DESIGN §4); sábila stops it at once. A swimmer who waits it out in the shallows is no longer a target.
 - Groups of 2–3 on reef chains; the tiger shark boss replaces them once per run.
 
-**Counters.** Bandage cuts before swimming. Stay in shallows (≤1 tile). Throw raw fish away from you (decoy, 10 s). Spear hits in the nose cause a 15 s retreat.
+**Counters.** Bandage cuts before swimming. Stay in shallows (≤1 tile). Throw raw fish away from you (decoy, 10 s). A spear hit while its fin is up (its tell) sends it away for 15 s and it leaves the striker alone that long (built in `el-hocico`, 2026-12-11); any other hit only turns it on you.
 
 **At sea.** On a crossing a rock that passes over a swimmer is a coral cut: −15 health and bleeding, which makes that swimmer the shark's first choice. Swim out of the rock's lane, or stay aboard. A shark pass is told 5 s ahead: its fin circles 1 tile off one side of the vessel ("¡Aleta! Por la izquierda."). A rider aboard who holds interact on the fin for 1 s before it strikes shoos it off, and it bites and hits nothing; a tired or bleeding swimmer can climb aboard in those 5 s instead. Unshooed, it strikes as before (`crossing-gameplay`).
 
@@ -43,9 +43,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** Fast silver knives. They hit anything that flashes.
 
-**Behavior.** Pack of 5–8 in shallows and channels. Targets any player carrying a **shiny item** (mirror, knife out, watch, foil) in the water. Swarm: each hit 5 damage, three hits a second if surrounded. Flees when 3 of the school die or the shiny item is dropped.
+**Behavior.** `mill → dart → back → scatter` (built in `las-picuas`, 2026-12-11). A school of 4–5 (one more from stage 4) spawns together in the reef shallows and channels and mills round its spot. Any player in the water within 5 tiles who carries a **shiny item** (SHINY tag: mirror, lure, broken bottle, sunglasses, coin) is darted at: 4 damage a bite, no bleeding, then a 0.7 s back-off and again. A shiny item lying in the water within sight is a decoy: the school mills round it and bites nobody. Struck, a fish turns on the striker. Once 3 have died on the island, the rest scatter for good. 4 health, 4 tiles/s; one raw fish each.
 
-**Counters.** Sheathe shiny items before swimming. Fight in a narrow channel so only two can reach you. Drop the item as a decoy.
+**Counters.** Leave shiny items on the sand before you wade in. Throw one into the water away from you as a decoy. Kill three and the school breaks.
 
 **Reference.** Brogue jackal packs (fast, weak, swarm).
 
@@ -55,9 +55,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** The blue balloon that every Cuban kid has been warned about. It is not a jellyfish; it is a colony. That does not help when it stings.
 
-**Behavior.** Drifts with the wind; beaches at high tide; lies in shallows at low tide. Touching it: 10 damage and **paralysis** 4 s (you float, can't swim, sharks notice). Sting lasts 30 s as a thirst ×1.5 debuff.
+**Behavior.** `drift → rest` (built in `la-aguaviva`, 2026-12-11). Drifts slowly through the reef shallows (0.35 tiles/s), wandering, turning back off the shore, never more than 6 tiles from where it spawned. A player in the water who touches it: 8 damage and **Picao** (stung) for 30 s, thirst ×1.5. Then it rests 6 s with its threads drawn in. Struck, it is pushed away; struck bare-handed, it stings the striker. 2 health. Not built yet: wind and tides moving it, beaching at high tide, paralysis.
 
-**Counters.** Look before stepping in shallows (visible as a blue dot). Push it away with a stick. Aloe reduces the debuff to 10 s.
+**Counters.** Look before stepping in shallows (a blue float with a pink crest). Push it away or pop it with a stick or spear; never with your hand. Aloe reducing the sting is not built yet.
 
 **Reference.** Floor traps in SPD and Brogue; here they drift.
 

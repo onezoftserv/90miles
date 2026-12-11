@@ -39,6 +39,15 @@ const BEAK: Color = Color(0.95, 0.7, 0.2)
 const EEL: Color = Color(0.36, 0.42, 0.2)
 const EEL_SPOT: Color = Color(0.82, 0.78, 0.45)
 const BUBBLE: Color = Color(0.86, 0.95, 1.0, 0.85)
+## la-aguaviva: the float, its crest and its threads.
+const FLOAT: Color = Color(0.55, 0.75, 0.98, 0.9)
+const CREST: Color = Color(0.78, 0.5, 0.92)
+const THREAD: Color = Color(0.55, 0.35, 0.85, 0.8)
+const BOB_S: float = 1.6
+## las-picuas: a slim silver fish with a dark back and a streak behind it while it darts.
+const PICUA: Color = Color(0.82, 0.86, 0.9)
+const PICUA_BACK: Color = Color(0.35, 0.42, 0.5)
+const STREAK: Color = Color(0.9, 0.95, 1.0, 0.5)
 ## la-morena: seconds one bubble takes to rise, and how many rise at once.
 const BUBBLE_S: float = 1.4
 const BUBBLES: int = 3
@@ -170,6 +179,10 @@ func _draw_shape() -> void:
 			_draw_colony()
 		&"morena":
 			_draw_morena()
+		&"aguaviva":
+			_draw_aguaviva()
+		&"picua":
+			_draw_picua()
 
 
 # A thin dog in side view, feet on the creature's position; lying flat when asleep.
@@ -223,6 +236,35 @@ func _draw_morena() -> void:
 	draw_rect(Rect2(side * 2.0, -height - 1.0, 1.0, 1.0), OUTLINE)
 	draw_rect(Rect2(-1.0, -height * 0.6, 1.0, 1.0), EEL_SPOT)
 	draw_rect(Rect2(0.0, -height * 0.3, 1.0, 1.0), EEL_SPOT)
+
+
+# A blue float with a pink crest bobbing on the water, its threads trailing under it; drawn in
+# short while it rests after a sting.
+func _draw_aguaviva() -> void:
+	var creature := get_parent() as Creature
+	var resting: bool = creature != null and CreatureTell.state_of(creature) == &"rest"
+	var bob: float = sin(_clock_s / BOB_S * TAU) * 1.0
+	var length: float = 3.0 if resting else 7.0
+	for index: int in 3:
+		var x: float = -3.0 + index * 3.0
+		var sway: float = sin(_clock_s * 2.0 + index) * 1.0
+		draw_line(Vector2(x, -2.0 + bob), Vector2(x + sway, -2.0 + bob + length), THREAD, 1.0)
+	_box(Rect2(-4.0, -6.0 + bob, 8.0, 4.0), FLOAT)
+	draw_rect(Rect2(-2.0, -7.0 + bob, 5.0, 1.0), CREST)
+
+
+# A slim silver fish seen from above the water, head towards where it faces; a streak behind it
+# while it darts.
+func _draw_picua() -> void:
+	var creature := get_parent() as Creature
+	var state: StringName = CreatureTell.state_of(creature) if creature != null else &""
+	var side: float = -1.0 if _facing_left else 1.0
+	if state == &"dart":
+		draw_line(Vector2(-side * 4.0, -3.0), Vector2(-side * 9.0, -3.0), STREAK, 1.0)
+	_box(Rect2(-4.0, -4.0, 8.0, 2.0), PICUA)
+	draw_rect(Rect2(-4.0, -4.0, 8.0, 1.0), PICUA_BACK)
+	draw_rect(Rect2(-side * 5.0 - 0.5, -5.0, 1.0, 4.0), PICUA_BACK)
+	draw_rect(Rect2(side * 3.0 - 0.5, -3.5, 1.0, 1.0), OUTLINE)
 
 
 # A ring of twigs with three gulls sitting on it; they stand up as it stirs.

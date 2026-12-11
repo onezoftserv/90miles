@@ -51,6 +51,8 @@ var _since_drain_s: float = INF
 @onready var _bleeding_row: StatusRow = $Panel/Bars/Bleeding
 ## empapao: "Mojao", with the synced wetness as its bar.
 @onready var _soaked_row: StatusRow = $Panel/Bars/Soaked
+## la-aguaviva: "Picao" while a man o' war's sting burns (thirst drains faster).
+@onready var _stung_row: StatusRow = $Panel/Bars/Stung
 
 
 ## The meters this panel shows, or null (none bound, or their body is gone: the panel can outlive
@@ -92,6 +94,7 @@ func bind(meters: SurvivalMeters) -> void:
 		_sun_row.set_active(false)
 		_bleeding_row.set_active(false)
 		_soaked_row.set_active(false)
+		_stung_row.set_active(false)
 		for bar: MeterBar in bars():
 			bar.show_trend(MeterTrend.Mark.NONE)
 		return
@@ -107,6 +110,7 @@ func bind(meters: SurvivalMeters) -> void:
 	_sun_row.set_active(meters.sunstroke)
 	_bleeding_row.set_active(meters.has_status(DataEnums.Status.BLEEDING))
 	_soaked_row.set_active(meters.has_status(DataEnums.Status.SOAKED))
+	_stung_row.set_active(meters.has_status(DataEnums.Status.STUNG))
 	_fill_status_rows()
 	_refresh_rows()
 
@@ -221,7 +225,7 @@ func bleeding_tag() -> Label:
 
 ## The status row for `key` (&"sunstroke" or &"bleeding"), or null.
 func status_row(key: StringName) -> StatusRow:
-	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row]:
+	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row, _stung_row]:
 		if row.key == key:
 			return row
 	return null
@@ -364,6 +368,7 @@ func _on_sunstroke_changed(active: bool) -> void:
 func _on_statuses_changed(_flags: int) -> void:
 	_bleeding_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.BLEEDING))
 	_soaked_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.SOAKED))
+	_stung_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.STUNG))
 	_fill_status_rows()
 
 
@@ -377,3 +382,5 @@ func _fill_status_rows() -> void:
 	_sun_row.show_fill((_meters.heat - tuning.sunstroke_ends_below) / span if span > 0.0 else 0.0)
 	_bleeding_row.show_fill(_meters.bleeding_left_s / tuning.bleeding_s if tuning.bleeding_s > 0.0 else 0.0)
 	_soaked_row.show_fill(_meters.wetness_ratio())
+	# The sting's time left is the host's alone; the row stays full while it burns.
+	_stung_row.show_fill(1.0)

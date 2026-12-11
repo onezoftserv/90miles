@@ -261,6 +261,12 @@ func strike(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.set_status(DataEnums.Status.BLEEDING, true)
 
 
+## la-aguaviva: a man o' war's sting: health and the STUNG status (thirst drains faster a while).
+func sting(body: PlayerBody, data: CreatureData) -> void:
+	body.meters.harm(data.damage, data.id)
+	body.meters.set_status(DataEnums.Status.STUNG, true)
+
+
 ## A crab's pinch: health only.
 func pinch(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.harm(data.damage, data.id)

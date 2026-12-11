@@ -90,6 +90,10 @@ func drive_off(creature: Creature, from: Vector2) -> void:
 	_away = (creature.position - from).normalized() if creature.position != from else Vector2.RIGHT
 	_driven_left_s = creature.data.retreat_time_s * DRIVE_OFF_MULT
 	enter(DRIVEN_OFF)
+	# la-hazana: driving it off is written in every libreta (once a run).
+	var session := CoopSession.of(creature)
+	if session != null:
+		session.tell_feat(&"drive_off_el_tigre")
 
 
 ## Host: the integrity a raft launching from `session`'s island loses to a hunting tiger there (0
