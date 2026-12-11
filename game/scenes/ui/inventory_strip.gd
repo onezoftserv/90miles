@@ -250,6 +250,9 @@ func bind(player: PlayerBody, run_session: CoopSession = null) -> void:
 	_cancel_give()
 	body = player
 	session = run_session
+	# el-pop: a newly bound body's slots are shown, not gained.
+	for view: Control in _views:
+		(view as StripSlot).forget_shown()
 	if is_instance_valid(session) and not session.give_refused.is_connected(_on_give_refused):
 		session.give_refused.connect(_on_give_refused)
 	if _has_body():

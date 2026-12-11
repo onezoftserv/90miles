@@ -38,6 +38,9 @@ const RING_RADIUS: float = 10.0
 const RING_WIDTH: float = 2.0
 const RING_POINTS: int = 32
 const RING_COLOR: Color = HudStyle.SUN
+## el-pop: the gain hop's height and length.
+const HOP_PX: float = 3.0
+const HOP_S: float = 0.2
 
 var selected: bool = false
 ## The use button would refuse this slot's use now.
@@ -54,6 +57,12 @@ var key_digits: HudDigits = HudDigits.new()
 # The slot's key, shown only while selected.
 var _key: String = ""
 var _last_use: bool = false
+## el-pop: what the slot showed last (to tell a gain), whether it showed anything yet, and the
+## hop's time left.
+var _shown_id: StringName = &""
+var _shown_count: int = 0
+var _has_shown: bool = false
+var _hop_left_s: float = 0.0
 
 
 ## What the slot shows for `count` of an item with `durability` and `uses_left`: the stack's
@@ -87,6 +96,12 @@ func _init() -> void:
 	key_digits.anchor = KEY_AT
 	for child: Control in [icon, name_label, count_label, key_label, count_digits, key_digits]:
 		add_child(child)
+	set_process(false)
+
+
+func _ready() -> void:
+	# Godot turns processing on at ready for a node with _process; it runs only while a hop does.
+	set_process(_hop_left_s > 0.0)
 
 
 ## salpreso: the icon's tint by Spoilage.State (fresh, pasado, podrido).
@@ -111,6 +126,48 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 		_last_use = held.count <= 1 and item.durability > 1 and held.uses_left == 1
 	count_digits.show_text(count_label.text, HudDigits.Tone.ORANGE if _last_use else HudDigits.Tone.CREAM)
 	_show_key()
+	# el-pop: a slot that gains (a new item, or more of the one it holds) hops its icon; the first
+	# showing after a bind is not a gain.
+	var id_now: StringName = &"" if item == null or held.is_empty() else held.item_id
+	var count_now: int = 0 if id_now == &"" else held.count
+	if _has_shown and id_now != &"" and (id_now != _shown_id or count_now > _shown_count):
+		hop()
+	_has_shown = true
+	_shown_id = id_now
+	_shown_count = count_now
+
+
+## el-pop: the icon hops HOP_PX up and lands, over HOP_S (DST's inventory pop as a thing goes in).
+func hop() -> void:
+	_hop_left_s = HOP_S
+	set_process(true)
+	_place_icon()
+
+
+## How far the icon is lifted now, in whole pixels.
+func hop_px() -> int:
+	if _hop_left_s <= 0.0:
+		return 0
+	var t: float = 1.0 - _hop_left_s / HOP_S
+	return roundi(sin(PI * t) * HOP_PX)
+
+
+## Forgets what was shown, so the next showing is not a gain (a new body bound).
+func forget_shown() -> void:
+	_has_shown = false
+
+
+func _process(delta: float) -> void:
+	_hop_left_s = maxf(_hop_left_s - delta, 0.0)
+	_place_icon()
+	if _hop_left_s <= 0.0:
+		set_process(false)
+
+
+func _place_icon() -> void:
+	var lift := Vector2(0.0, float(hop_px()))
+	icon.position = ICON_RECT.position - lift
+	name_label.position = NAME_RECT.position - lift
 
 
 func set_selected(value: bool) -> void:

@@ -330,7 +330,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [ ] Game-feel pass (2026-12-11, from the owner's playtest and their ask for DST's HUD, text and animation patterns; one OpenSpec change per PR):
   - [x] `letra-clara`: the prompt never covers a player (over the head with a chevron on the target, under the rider at sea), the raft chip's words on their own row, floats hold before they fade
   - [x] `el-rebote`: squash and stretch on the drawn body (pick-up dip, hurt recoil, starting and stopping, a drink's nod, a stepped breathing idle)
-  - [ ] `el-pop`: HUD pops (a slot bounces when it gains an item, a meter's bar flashes on a jump)
+  - [x] `el-pop`: a strip slot hops when it gains an item (the meters already light their gained slice)
   - [ ] Build puff and a structure that settles in when done; a creature squashes when struck
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
