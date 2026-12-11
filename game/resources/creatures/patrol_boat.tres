@@ -80,6 +80,15 @@ squad_leave_lines_en = PackedStringArray("Sector all clear. Returning to the ves
 light_sight_factor = 1.0
 soldier_light_sight_factor = 0.75
 decoy_sight_tiles = 18.0
+vigil_after_s = Array[float]([300.0, 420.0])
+vigil_sweep_level = 2
+vigil_sweep_points = 6
+vigil_away_cut_s = Array[float]([30.0, 50.0])
+vigil_range_add_tiles = Array[float]([2.0, 4.0])
+vigil_search_add_s = Array[float]([60.0, 120.0])
+vigil_spot_fill_mult = Array[float]([1.0, 1.5])
+vigil_lines_es = PackedStringArray("Atención. Por disposición del mando, se refuerza la vigilancia en este sector.", "Aviso a la población: el sector queda bajo vigilancia permanente. Toda salida al mar será interceptada.")
+vigil_lines_en = PackedStringArray("Attention. By order of command, surveillance of this sector is reinforced.", "Notice to the population: this sector is under permanent surveillance. Any departure to sea will be intercepted.")
 
 [resource]
 script = ExtResource("1_creature")

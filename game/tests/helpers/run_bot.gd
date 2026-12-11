@@ -1111,7 +1111,8 @@ func _boat_near(body: PlayerBody) -> bool:
 	for boat: Creature in LaunchSight.boats_of(session):
 		if not boat.light_on or boat.data.patrol == null:
 			continue
-		var reach: float = (boat.data.patrol.searchlight_range_tiles + COVER_MARGIN_TILES) * TILE
+		# la-vigilancia: the reach the player sees drawn, at the boat's vigilance level.
+		var reach: float = (boat.data.patrol.vigil_range_tiles(boat.vigilance) + COVER_MARGIN_TILES) * TILE
 		if boat.position.distance_to(body.global_position) <= reach:
 			return true
 	return false

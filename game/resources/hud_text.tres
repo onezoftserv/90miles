@@ -23,6 +23,8 @@ use_verbs = Dictionary[int, PackedStringArray]({
 })
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"build": PackedStringArray("Construir", "Build"),
+&"cajon_open": PackedStringArray("Abrir", "Open"),
+&"fogon_light": PackedStringArray("Prender", "Light"),
 &"catch_creature": PackedStringArray("Atrapar", "Catch"),
 &"catch_creature_tool": PackedStringArray("Enredar", "Snare"),
 &"climb_aboard": PackedStringArray("Subir", "Climb"),
@@ -88,6 +90,8 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"workbench": PackedStringArray("Fabricar", "Craft")
 })
 prompt_labels = Dictionary[StringName, PackedStringArray]({
+&"cajon_open": PackedStringArray("el cajón", "the locker"),
+&"fogon_light": PackedStringArray("el fogón", "the stove"),
 &"climb_aboard": PackedStringArray("a la balsa", "aboard the raft"),
 &"climb_aboard.board": PackedStringArray("a tu tabla", "onto your board"),
 &"climb_aboard.car": PackedStringArray("al almendrón", "aboard the car"),
@@ -196,6 +200,15 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"wasted_other": PackedStringArray("A %s no le hace falta.", "%s doesn't need it.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
+&"cajon_empty": PackedStringArray("(vacío)", "(empty)"),
+&"cajon_foot": PackedStringArray("[%s] Escoger  [%s] Salir", "[%s] Choose  [%s] Leave"),
+&"cajon_put": PackedStringArray("Guardar: %s", "Stow: %s"),
+&"cajon_put_none": PackedStringArray("Guardar: nada en la mano", "Stow: nothing in hand"),
+&"cajon_put_refused": PackedStringArray("Eso no se guarda: va contigo.", "That stays on you."),
+&"cajon_take": PackedStringArray("Sacar: %s", "Take out: %s"),
+&"cajon_target": PackedStringArray("el cajón %d/%d", "the locker %d/%d"),
+&"cajon_title": PackedStringArray("El cajón %d/%d", "The locker %d/%d"),
+&"cajon_warning": PackedStringArray("Si se pierde la balsa, se pierde el cajón.", "Lose the raft, lose the locker."),
 &"carried": PackedStringArray("%d/%d %s", "%d/%d %s"),
 &"close_note": PackedStringArray("[%s] Cerrar", "[%s] Close"),
 &"domino_foot": PackedStringArray("[%s] Fijar  [%s] Salir", "[%s] Set  [%s] Leave"),

@@ -148,6 +148,10 @@ func test_solo_opens_the_rafts_list_on_the_coast_cay() -> void:
 	_assert_the_four_rows("the mend and the fittings")
 	for row: int in hud.craft_list.row_texts().size():
 		assert_false(hud.craft_list.row_dimmed(row), "row %d is open to a worn, bare raft" % row)
+	# Re-pinned 2026-12-11 (el-cajon): the list opens on its first row by name, now the "Cajón"
+	# fitting (3 driftwood and a rope), not the clavazón; the clavazón is then highlighted by name.
+	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["1/3 Madera de la costa", "1/1 Soga"]), "the cajón highlighted first")
+	hud.craft_list.highlight(_row("Clavazón"))
 	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["4/4 Clavos"]), "the clavazón highlighted")
 	hud.craft_list.highlight(_row("Remiendo"))
 	assert_eq(hud.craft_list.detail_texts(), PackedStringArray(["1/1 Madera de la costa", "1/1 Soga"]), "the mend")

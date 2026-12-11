@@ -100,6 +100,8 @@ var _text: HudText = HudText.load_default()
 @onready var prompt: InteractPrompt = %Prompt
 @onready var craft_list: CraftList = %CraftList
 @onready var sign_note: SignNote = %SignNote
+## el-cajon: the raft locker's panel, opened by a press on a locker.
+var cajon_panel: CajonPanel = CajonPanel.new()
 @onready var needle: CompassNeedle = %Needle
 @onready var note_label: NoteLabel = %NoteLabel
 @onready var marks: BodyMarks = %Marks
@@ -179,6 +181,7 @@ static func state_word(player: PlayerBody, dropped: bool) -> String:
 func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session = run_session
 	local_peer = local_peer_id
+	cajon_panel.bind(session, self)
 	solo = is_solo
 	spectate.bind(session, local_peer, solo)
 	teammates_panel.visible = not solo
@@ -278,6 +281,10 @@ func _ready() -> void:
 	sign_note.opened.connect(func() -> void: list_open = true)
 	sign_note.closed.connect(func() -> void: list_open = false)
 	prompt.sign_pressed.connect(sign_note.open)
+	add_child(cajon_panel)
+	cajon_panel.opened.connect(func() -> void: list_open = true)
+	cajon_panel.closed.connect(func() -> void: list_open = false)
+	prompt.cajon_pressed.connect(cajon_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = panel_rects

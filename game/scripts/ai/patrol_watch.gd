@@ -52,7 +52,8 @@ func step(delta: float) -> void:
 		var lighter: Creature = _nearest(lighting, body)
 		if lighter != null:
 			var numbers: PatrolData = _patrol_of(lighter)
-			body.spot_meter.fill_per_s = numbers.spot_fill_per_s
+			# la-vigilancia: the fill rises with the island's vigilance (the boat's, or the squad's boat's).
+			body.spot_meter.fill_per_s = numbers.vigil_fill_per_s(_vigilance_of(lighter))
 			body.spot_meter.drain_per_s = numbers.spot_drain_per_s
 			body.spot_meter.spot_time_s = numbers.spot_time_s
 		# la-chismosa: nobody hides with a lit light in hand.
@@ -74,6 +75,14 @@ func _live(sources: Array[Creature]) -> Array[Creature]:
 		if source.brain is PatrolRoute or (source.brain is SearchCapture and (source.brain as SearchCapture).patrol != null):
 			alive.append(source)
 	return alive
+
+
+# The vigilance level a source runs at: a boat's own, a soldier's squad boat's (0 without one).
+static func _vigilance_of(source: Creature) -> int:
+	if source.brain is SearchCapture:
+		var squad: PatrolRoute = (source.brain as SearchCapture).squad
+		return squad.vigilance() if squad != null else 0
+	return source.vigilance
 
 
 static func _patrol_of(source: Creature) -> PatrolData:

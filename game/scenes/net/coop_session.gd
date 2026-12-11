@@ -911,6 +911,56 @@ func request_deposit(site_path: NodePath) -> void:
 		deposit_for(_sender(), site_path)
 
 
+## el-cajon: this peer's player puts the stack in their `slot` in the raft's locker `locker`. The
+## host checks and moves it; the locker's new stacks then reach every peer.
+func cajon_put(locker: RaftLocker, slot: int) -> void:
+	request_cajon_put.rpc_id(HOST_ID, get_path_to(locker), slot)
+
+
+## el-cajon: this peer's player takes the stack in the locker's slot `index`.
+func cajon_take(locker: RaftLocker, index: int) -> void:
+	request_cajon_take.rpc_id(HOST_ID, get_path_to(locker), index)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_cajon_put(locker_path: NodePath, slot: int) -> void:
+	if multiplayer.is_server():
+		cajon_put_for(_sender(), locker_path, slot)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_cajon_take(locker_path: NodePath, index: int) -> void:
+	if multiplayer.is_server():
+		cajon_take_for(_sender(), locker_path, index)
+
+
+## Host (el-cajon): `peer` puts the stack in their own slot `slot` in the locker at `locker_path`
+## (in this session), standing within reach of it. Returns how many units went in.
+func cajon_put_for(peer: int, locker_path: NodePath, slot: int) -> int:
+	var player := _acting_body(peer)
+	var locker := _locker_in_reach(player, locker_path)
+	return locker.put_from(player, slot) if locker != null else 0
+
+
+## Host (el-cajon): `peer` takes the stack in the locker's slot `index`. Returns how many units.
+func cajon_take_for(peer: int, locker_path: NodePath, index: int) -> int:
+	var player := _acting_body(peer)
+	var locker := _locker_in_reach(player, locker_path)
+	return locker.take_to(player, index) if locker != null else 0
+
+
+# The locker at `locker_path` in this session when `player` may use it (in reach), else null.
+func _locker_in_reach(player: PlayerBody, locker_path: NodePath) -> RaftLocker:
+	if player == null or locker_path.is_empty():
+		return null
+	var locker := get_node_or_null(locker_path) as RaftLocker
+	if locker == null or not _is_own(locker):
+		return null
+	if player.global_position.distance_to(locker.global_position) > PlayerBody.HOLD_REACH_PX:
+		return null
+	return locker
+
+
 ## This peer's player hands one unit of the item in `slot` to `target_peer`'s player (coop-hands
 ## "Hand-over"). The host checks and moves it; nothing changes here until its inventories sync.
 func give_item(slot: int, target_peer: int) -> void:

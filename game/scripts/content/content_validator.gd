@@ -212,6 +212,34 @@ static func _check_patrol(where: String, data: ContentData) -> PackedStringArray
 	]:
 		if (lines[1] as PackedStringArray).is_empty():
 			errors.append("%s: %s needs at least one line" % [where, lines[0]])
+	errors.append_array(_check_vigilance(where, patrol))
+	return errors
+
+
+# la-vigilancia: the levels begin in rising order, none inside the landing grace, and each level has
+# its line in both languages; the per-level effects have no more entries than levels.
+static func _check_vigilance(where: String, patrol: PatrolData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var levels: int = patrol.vigil_after_s.size()
+	var before: float = -INF
+	for after: float in patrol.vigil_after_s:
+		if after <= before:
+			errors.append("%s: vigil_after_s must rise" % where)
+		if after < patrol.landing_squad_grace_s:
+			errors.append("%s: vigil_after_s %s begins inside landing_squad_grace_s %s" % [where, after, patrol.landing_squad_grace_s])
+		before = after
+	if patrol.vigil_sweep_points < 0:
+		errors.append("%s: vigil_sweep_points must not be negative" % where)
+	if patrol.vigil_sweep_level < 0 or patrol.vigil_sweep_level > levels:
+		errors.append("%s: vigil_sweep_level %d must be 0 or one of the %d levels" % [where, patrol.vigil_sweep_level, levels])
+	if patrol.vigil_lines_es.size() != levels or patrol.vigil_lines_en.size() != levels:
+		errors.append("%s: vigil_lines_es and vigil_lines_en need one line per vigil_after_s level (%d)" % [where, levels])
+	for effect: Array in [
+		["vigil_away_cut_s", patrol.vigil_away_cut_s], ["vigil_range_add_tiles", patrol.vigil_range_add_tiles],
+		["vigil_search_add_s", patrol.vigil_search_add_s], ["vigil_spot_fill_mult", patrol.vigil_spot_fill_mult],
+	]:
+		if (effect[1] as Array).size() > levels:
+			errors.append("%s: %s has more entries than vigil_after_s levels" % [where, effect[0]])
 	return errors
 
 

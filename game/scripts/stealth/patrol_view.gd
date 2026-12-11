@@ -84,6 +84,8 @@ func step_client(creature: Creature, delta: float) -> void:
 	refresh(creature)
 	if not valid:
 		return
+	# la-vigilancia: the period at the boat's synced vigilance level, as the host's brain runs it.
+	period_s = patrol.vigil_period_s(creature.vigilance, PatrolLoop.experiencia_level())
 	var state: int = creature.state_id
 	if PatrolRoute.is_alert_state(state):
 		return

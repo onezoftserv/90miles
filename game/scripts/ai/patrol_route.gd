@@ -105,6 +105,11 @@ var _row_total_s: float = 0.0
 var _pending_last_known: Vector2i = SquadPlan.NO_CELL
 # bengala: the flares this boat already went to look at, by instance id.
 var _decoys_seen: Dictionary[int, bool] = {}
+# la-vigilancia: the island's vigilance reached the sweep level and this boat has not swept yet.
+var _sweep_due: bool = false
+var _swept: bool = false
+# Why the boat docked (its alert's cause): a sweep's squad combs the hiding places.
+var _dock_cause: StringName = &""
 
 
 func names() -> Array[StringName]:
@@ -236,6 +241,7 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	_world = world
 	if not _build(creature, world):
 		return
+	_watch_vigilance()
 	var weather: WeatherData = world.weather()
 	if weather.patrols_in_port and squad_ashore():
 		# A squall recalls the squad: the boat waits for it before it leaves sight.
@@ -273,11 +279,54 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	else:
 		clock_s = fposmod(clock_s + delta, _period_s)
 		_follow_loop()
+		_try_sweep()
 	if in_sight():
 		_watch_water(weather)
 		_watch_smoke(delta)
 		_watch_decoy(weather)
 	_publish(weather)
+
+
+# --- the vigilance (la-vigilancia) ----------------------------------------------------------------
+
+## The island's vigilance level this boat runs at (Creature.vigilance, synced); 0 before its first tick.
+func vigilance() -> int:
+	return _creature.vigilance if _creature != null else 0
+
+
+# The level follows the party's stay on the island (PatrolData.vigil_level of the world's stay_s and
+# island_age_s). A new level sets the light's reach and the loop's period at once; a boat whose clock
+# is past the shorter period (out of sight, away) starts its horizon warning now, so it never comes
+# into sight unannounced.
+func _watch_vigilance() -> void:
+	var level: int = _patrol.vigil_level(_world.stay_s, _world.island_age_s)
+	if level == _creature.vigilance and _light.range_tiles == _patrol.vigil_range_tiles(level):
+		return
+	_creature.vigilance = level
+	_light.range_tiles = _patrol.vigil_range_tiles(level)
+	_search_light.range_tiles = _light.range_tiles
+	_period_s = _patrol.vigil_period_s(level, PatrolLoop.experiencia_level())
+	if clock_s >= _period_s:
+		clock_s = 0.0
+	if _patrol.vigil_sweep_level > 0 and level >= _patrol.vigil_sweep_level and not _swept:
+		_sweep_due = true
+
+
+## la-vigilancia: true while this boat owes the island its sweep.
+func sweep_due() -> bool:
+	return _sweep_due
+
+
+# The sweep: on its lap, the first time it can (a squad, somewhere to land it, none ashore on the
+# island), the boat docks and lands its squad with no alert and no last known position. Once per boat.
+func _try_sweep() -> void:
+	if not _sweep_due or state != State.LAP:
+		return
+	if not _patrol.has_squad() or not _world.can_spawn() or _docked_boat() != null:
+		return
+	_sweep_due = false
+	_swept = true
+	_dock(&"sweep", _creature.position, null)
 
 
 # --- the loop ------------------------------------------------------------------------------------
@@ -339,7 +388,7 @@ func _lock_holds(weather: WeatherData) -> bool:
 		return false
 	if weather.disabled_senses.has(DataEnums.Sense.SIGHT) or locked.stealth_state != MovementStep.Stealth.VISIBLE:
 		return false
-	return _creature.position.distance_to(locked.global_position) <= _patrol.searchlight_range_tiles * TILE + EPSILON
+	return _creature.position.distance_to(locked.global_position) <= _light.range_tiles * TILE + EPSILON
 
 
 # A spot of `body` (sight or water): a swimmer in deep water is chased by a boat that can chase;
@@ -616,7 +665,8 @@ func _dock(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
 	plan = null
 	soldiers.clear()
 	seated.clear()
-	_pending_last_known = SquadPlan.NO_CELL if cause == &"smoke" else CreatureNav.cell_of(at_px)
+	_dock_cause = cause
+	_pending_last_known = SquadPlan.NO_CELL if cause == &"smoke" or cause == &"sweep" else CreatureNav.cell_of(at_px)
 	var boat: Vector2 = _creature.position / TILE
 	_creature.landing = SquadPlan.landing_cell(boat, _world.terrain.cells)
 	_row_total_s = SquadPlan.row_time_s(boat, _creature.landing, _patrol.landing_speed_tiles_s)
@@ -670,7 +720,17 @@ func _beach() -> void:
 	var lit: Array[Node2D] = _world.events.smoke_sources() if _world.events != null else _world.lit_fires()
 	for fire: Node2D in lit:
 		fires.append(CreatureNav.cell_of(fire.global_position))
-	plan = SquadPlan.build(_patrol, _creature.landing, fires, _pending_last_known, _walk_cells(), _squad_seed())
+	var walk: Array[Vector2i] = _walk_cells()
+	plan = SquadPlan.build(_patrol, _creature.landing, fires, _pending_last_known, walk, _squad_seed())
+	# la-vigilancia: the longer the party has stayed, the longer the squad searches; a sweep combs the
+	# hiding places nearest its landing.
+	plan.search_duration_s = _patrol.vigil_search_s(vigilance())
+	if _dock_cause == &"sweep" and _patrol.vigil_sweep_points > 0:
+		var cover: Array[Vector2i] = []
+		for cell: Vector2i in walk:
+			if HiddenRules.is_hidden_on_land(_world.terrain.terrain_at(cell), true, false):
+				cover.append(cell)
+		plan.add_cover(SquadPlan.comb_cells(cover, _creature.landing, _patrol.point_search_tiles * 2.0, _patrol.vigil_sweep_points))
 	_pending_last_known = SquadPlan.NO_CELL
 	var data := _squad_data()
 	var spots: Array[Vector2] = _landing_spots(_patrol.squad_size)

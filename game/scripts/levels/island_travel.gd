@@ -79,6 +79,9 @@ var chain_overrides: Dictionary[StringName, ChainData] = {}
 var _pending: Dictionary = {}
 # Client: islands built from the host's text, by island hash.
 var _received: Dictionary[String, IslandLayoutData] = {}
+# Host (el-cajon): the stacks of the cajón of a raft at sea, by the route it left by; they keep
+# turning at the pace they turn carried, and land in the beached raft's locker or are lost.
+var _cargo: Dictionary[StringName, Inventory] = {}
 
 
 ## The island keeper of `of_session` (its IslandTravel child, whatever its name), or null.
@@ -213,6 +216,56 @@ func travel(to_id: StringName) -> void:
 			arrival["cell"] = cells[peer_id]
 		arrivals[peer_id] = arrival
 	session.travel_to.rpc(String(to_id), index, resolved.get("island_hash", ""), arrivals, arrival_integrity())
+
+
+## Host (el-cajon): the stacks of the cajón of the raft that left by `route_id` are at sea with it.
+## A second raft that left by the same route before the landing adds its own.
+func stow_cargo(route_id: StringName, stacks: Array[InventorySlot]) -> void:
+	if stacks.is_empty():
+		return
+	var hold: Inventory = _cargo.get(route_id)
+	if hold == null:
+		hold = Inventory.new()
+		hold.name = "Cargo_%s" % route_id
+		var heavy := hold.tuning.duplicate() as CraftingTuning
+		heavy.weight_limit = INF
+		hold.tuning = heavy
+		hold.slots.clear()
+		add_child(hold)
+		_cargo[route_id] = hold
+	for stack: InventorySlot in stacks:
+		hold.slots.append(stack)
+
+
+## Host (el-cajon): the stacks at sea with the raft that left by `route_id` (tests).
+func cargo_of(route_id: StringName) -> Array[InventorySlot]:
+	var found: Array[InventorySlot] = []
+	var hold: Inventory = _cargo.get(route_id)
+	if hold != null:
+		found.assign(hold.slots)
+	return found
+
+
+# Host (el-cajon): the cargo the beached raft carried (the sturdiest intact raft's route), and every
+# hold emptied: what did not come ashore on a raft is lost.
+func _take_cargo() -> Array[InventorySlot]:
+	var landed_stacks: Array[InventorySlot] = []
+	var best := _beached_result()
+	if best != null:
+		landed_stacks = cargo_of(best.route_id)
+	for hold: Inventory in _cargo.values():
+		remove_child(hold)
+		hold.queue_free()
+	_cargo.clear()
+	return landed_stacks
+
+
+func _physics_process(delta: float) -> void:
+	# el-cajon: food in a cajón at sea turns as it turns carried.
+	if _cargo.is_empty() or session == null or not session.multiplayer.is_server():
+		return
+	for hold: Inventory in _cargo.values():
+		hold.spoil(delta)
 
 
 ## Host: what the raft beached on the next island has left: the sturdiest intact raft's integrity
@@ -496,8 +549,11 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	fresh.furnish(session)
 	fresh.beach_raft(raft_integrity)
 	if session.multiplayer.is_server():
+		# el-cajon: taken whether or not a raft came ashore, so nothing lost waits for a later one.
+		var cargo: Array[InventorySlot] = _take_cargo()
 		if raft_integrity > 0.0:
 			fresh.refit_raft(_beached_fittings())
+			fresh.restock_raft(cargo)
 		fresh.place_pickups(session)
 	_results.clear()
 	# The host's message names the island's index (0 from an older caller: the next index). An
