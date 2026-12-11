@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/medalla_caridad.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([7])
+free_revives_per_run = 1
+unlock = 10
+unlock_count = 1
+unlock_hint_es = "Levántate después de caer: que te levanten o te levantes solo."
+unlock_hint_en = "Get up after going down: helped up or on your own."
+effect_es = "Una vez por travesía te levanta sola cuando la salud llega a cero."
+effect_en = "Once a crossing it stands you up when your health hits zero."
+id = &"medalla_caridad"
+name_es = "Medalla de la Caridad"
+name_en = "Caridad medal"
+short_name_es = "medalla"
+short_name_en = "medal"

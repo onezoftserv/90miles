@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/nudo_pescador.png" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="3_mod"]
+
+[sub_resource type="Resource" id="Resource_mod0"]
+script = ExtResource("3_mod")
+stat = 23
+op = 0
+value = 0.75
+scope = 2
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([7])
+modifiers = Array[ExtResource("3_mod")]([SubResource("Resource_mod0")])
+unlock = 5
+unlock_ref_ids = Array[StringName]([&"raft"])
+unlock_count = 3
+unlock_hint_es = "Cruza tres veces en balsa."
+unlock_hint_en = "Cross by raft three times."
+effect_es = "La balsa en que vas coge un 25% menos de las piedras y los palos."
+effect_en = "The raft you ride takes 25% less from rocks and debris."
+id = &"nudo_pescador"
+name_es = "Nudo del pescador"
+name_en = "Fisherman's knot"
+short_name_es = "nudo"
+short_name_en = "knot"

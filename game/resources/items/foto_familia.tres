@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/foto_familia.png" id="2_icon"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="3_mod"]
+
+[sub_resource type="Resource" id="Resource_mod0"]
+script = ExtResource("3_mod")
+stat = 6
+op = 0
+value = 0.7
+scope = 0
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([7])
+modifiers = Array[ExtResource("3_mod")]([SubResource("Resource_mod0")])
+unlock = 1
+unlock_count = 1
+unlock_hint_es = "Termina tu primera travesía, como sea."
+unlock_hint_en = "Finish your first crossing, any way at all."
+effect_es = "El ánimo se te cae un 30% más despacio."
+effect_en = "Your Ánimo drops 30% slower."
+id = &"foto_familia"
+name_es = "Foto de la familia"
+name_en = "Family photo"
+short_name_es = "foto"
+short_name_en = "photo"

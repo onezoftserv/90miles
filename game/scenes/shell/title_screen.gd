@@ -7,6 +7,8 @@ extends Control
 signal solo_requested
 signal host_requested
 signal join_requested
+## los-recuerdos: the Recuerdos page (what carries between runs, and the keepsakes to bring).
+signal recuerdos_requested
 signal settings_requested
 signal controls_requested
 signal credits_requested
@@ -17,6 +19,7 @@ const DESCRIPTIONS: Array[String] = [
 	"Una persona, sin red: nadie espera a nadie. Sobrevive y busca cómo salir de la isla.",
 	"Abre una partida para hasta 4 jugadores. Los demás se unen por IP en el puerto UDP 7777.",
 	"Entra a la partida de un amigo con su dirección IP.",
+	"Lo que te llevas de una travesía a otra: la experiencia y los recuerdos que escoges para el viaje.",
 	"Tu nombre, la pantalla, la escala y el volumen.",
 	"Las teclas y los botones del mando para cada cosa.",
 	"Quién hizo el arte y las fuentes del juego, y con qué licencias.",
@@ -40,7 +43,7 @@ var name_prompt: NamePrompt = null
 
 func _ready() -> void:
 	version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")
-	var requests: Array[Signal] = [solo_requested, host_requested, join_requested, settings_requested, controls_requested, credits_requested, quit_requested]
+	var requests: Array[Signal] = [solo_requested, host_requested, join_requested, recuerdos_requested, settings_requested, controls_requested, credits_requested, quit_requested]
 	var menu := buttons()
 	for i: int in menu.size():
 		menu[i].pressed.connect(requests[i].emit)

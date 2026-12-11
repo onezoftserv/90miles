@@ -52,6 +52,7 @@ func after_each() -> void:
 	NetManager.leave()
 	if FileAccess.file_exists(UserTmp.path(SETTINGS_NAME)):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(UserTmp.path(SETTINGS_NAME)))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(UserTmp.path(SETTINGS_NAME))))
 
 
 func _raft(integrity: float, top: float, fitted: Array[StringName] = []) -> Raft:

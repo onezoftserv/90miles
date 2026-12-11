@@ -20,6 +20,13 @@ response = 0
 duration_s = 30.0
 radius_tiles = 2.0
 
+[sub_resource type="Resource" id="Resource_pluma"]
+script = ExtResource("3_counter")
+trigger = 5
+response = 5
+item_ids = Array[StringName]([&"pluma_galleguito"])
+count = 1
+
 [resource]
 script = ExtResource("1_creature")
 id = &"seagull"
@@ -46,5 +53,5 @@ steal_item_tags = Array[int]([0])
 steal_count = 1
 steal_interval_s = 30.0
 flees_after_steal = true
-counters = Array[ExtResource("3_counter")]([SubResource("Resource_shoo")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_shoo"), SubResource("Resource_pluma")])
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule")])
