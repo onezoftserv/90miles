@@ -6,7 +6,7 @@ The owner asked for Don't Starve Together's animation patterns. Running and walk
 
 ## What Changes
 
-- `RunDust`, a child of the player's look drawn behind the body, kicks up small sand puffs at the heels while the pose is RUN and the body moves: two as it sets off, then one every 0.22 s, alternating heels. Each puff rises 3 px, shrinks from 2 px to 1 px and fades out over 0.4 s.
+- `RunDust`, a child of the player's look drawn behind the body, kicks up small sand puffs at the heels while the pose is RUN and the body moves: two as it sets off, then one every 0.15 s, alternating heels. Each puff rises 3 px, shrinks from 3 px to 1 px in whole-pixel steps and fades out over 0.5 s.
 - Puffs keep the world position where they were kicked up, so they trail behind the runner.
 - Walking, crouching, crawling, swimming and standing kick up none.
 
@@ -17,7 +17,7 @@ Drawing only on every peer, from the pose each peer already picks from synced st
 ## Calls made without the owner
 
 1. Dust only on RUN, not WALK: it should read as "this body is loud", which matches the stealth rule that running is the noisy gait.
-2. Same sand colour on every ground (beach, grass, rock): a per-tile colour needs a terrain lookup in the look, and a pale puff reads on all of them in the captures.
+2. One pale cream on every ground (beach, grass, rock), lighter than the dry sand: a per-tile colour needs a terrain lookup in the look, and the first capture showed a sand-coloured puff vanishing on the beach.
 
 ## Impact
 

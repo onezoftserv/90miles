@@ -10,5 +10,5 @@
 
 - D1. A plain `_draw` of squares, not a `GPUParticles2D`: two to four puffs at a time, whole pixels, and testable headless through `puff_count()`.
 - D2. World positions: the node moves with the body, but each puff stores where it was kicked up and is drawn with `to_local`, so it stays behind.
-- D3. Puffs are drawn at rounded positions and step from 2 px to 1 px at half life, never scaled smoothly (pixel art at native resolution).
-- D4. The heels are 3 px under the body's origin and 2 px behind the direction of motion, alternating 3 px to either side.
+- D3. Puffs are drawn at rounded positions and step from 3 px to 2 px to 1 px by thirds of their life, never scaled smoothly (pixel art at native resolution).
+- D4. The heels are 3 px under the body's origin and 4 px behind the direction of motion, alternating 3 px to either side.

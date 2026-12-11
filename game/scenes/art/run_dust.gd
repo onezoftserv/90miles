@@ -6,10 +6,11 @@ extends Node2D
 ## up (world positions), so they stay behind as the body runs on. Drawing only, on every peer, from
 ## the pose the body's synced states pick.
 
-const PUFF_EVERY_S: float = 0.22
-const LIFE_S: float = 0.4
+const PUFF_EVERY_S: float = 0.15
+const LIFE_S: float = 0.5
 const RISE_PX: float = 3.0
-const COLOR: Color = Color(0.93, 0.85, 0.66, 0.85)
+## A pale cream, lighter than the dry sand, so a puff reads on the beach as well as on grass.
+const COLOR: Color = Color(1.0, 0.97, 0.88, 0.95)
 ## The heels: this far under the body's origin, and this far to either side, by turns.
 const HEELS_PX: Vector2 = Vector2(3.0, 3.0)
 
@@ -26,7 +27,7 @@ func _init() -> void:
 ## One frame: kicks up dust while `running`, ages the puffs. `facing` is the drawn direction of
 ## motion, so the puffs land at the heels, behind it.
 func step(delta: float, running: bool, facing: Vector2) -> void:
-	var heels: Vector2 = global_position + Vector2(0.0, HEELS_PX.y) - facing.normalized() * 2.0
+	var heels: Vector2 = global_position + Vector2(0.0, HEELS_PX.y) - facing.normalized() * 4.0
 	if running and not _was_running:
 		_kick(heels)
 		_kick(heels)
@@ -62,5 +63,5 @@ func _draw() -> void:
 		var color := COLOR
 		color.a *= 1.0 - t
 		var at: Vector2 = to_local(Vector2(puff.x, puff.y - RISE_PX * t)).round()
-		var size: float = 2.0 if t < 0.5 else 1.0
+		var size: float = 3.0 if t < 0.34 else (2.0 if t < 0.67 else 1.0)
 		draw_rect(Rect2(at - Vector2(size, size) / 2.0, Vector2(size, size)), color)

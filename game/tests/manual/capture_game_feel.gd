@@ -89,6 +89,22 @@ func _ready() -> void:
 	site.work(1.0)
 	await _frames(6)
 	await _save_pair("build")
+	await _frames(60)
+	# la-polvareda: a run to the left, with the dust trailing at the heels.
+	var run := MoveIntent.new()
+	run.direction = Vector2.LEFT
+	run.run = true
+	for i: int in 30:
+		_body.intent = run
+		await _frames(1)
+	await _save_pair("run")
+	_body.intent = MoveIntent.new()
+	await _frames(40)
+	# el-bote: a thrown coconut at the top of its landing hop.
+	var at: Vector2 = _shell.session.to_local(_body.global_position + Vector2(18.0, 6.0))
+	_shell.session.spawn_pickup(&"coco", 1, at, 0.0, at + Vector2(-14.0, -4.0))
+	await _frames(int((WorldItem.FLY_S + WorldItem.BOUNCE_S / 2.0) * 60.0))
+	await _save_pair("loot")
 	_shell.back_to_title()
 	get_tree().quit()
 
