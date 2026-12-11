@@ -5,6 +5,8 @@ extends Node
 
 ## Off for remote players: their intents arrive from the network instead.
 var enabled: bool = true
+## la-pelea: the attack button's press is a request to the host, not part of the intent.
+const ATTACK_ACTION: StringName = &"attack"
 
 
 func _init() -> void:
@@ -34,3 +36,7 @@ func _physics_process(_delta: float) -> void:
 	var body := get_parent() as PlayerBody
 	if body != null:
 		body.intent = build_intent()
+		if not body.menu_holds_input and InputMap.has_action(ATTACK_ACTION) and Input.is_action_just_pressed(ATTACK_ACTION):
+			var session := CoopSession.of(body)
+			if session != null:
+				session.attack()

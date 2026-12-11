@@ -36,7 +36,7 @@ hint_es = "Enciende una candela y deja la comida a su luz."
 hint_en = "Light a fire and keep your food in its light."
 category = 1
 sprite_frames = ExtResource("9_frames")
-health = 3
+health = 6
 speed_tiles_s = 5.0
 damage = 5.0
 attack_cooldown_s = 1.0
@@ -52,6 +52,9 @@ steal_count = 1
 steal_interval_s = 60.0
 flees_after_steal = true
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_flee"), SubResource("Resource_disperse")])
+loot = Dictionary[StringName, int]({
+&"crab_raw": 1
+})
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule")])
 leash_tiles = 6.0
 give_up_s = 1.0

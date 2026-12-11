@@ -47,6 +47,11 @@ func shoo(creature: Creature, by: Node2D) -> bool:
 	return true
 
 
+## la-pelea: a struck gull flies off as if shooed.
+func on_struck(creature: Creature, _world: CreatureWorld, by: PlayerBody) -> void:
+	shoo(creature, by)
+
+
 func _begin_flee(seconds: float) -> void:
 	_flee_left_s = seconds
 	if _away == Vector2.ZERO:

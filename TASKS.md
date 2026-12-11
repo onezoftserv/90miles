@@ -211,6 +211,8 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
 - [ ] Bosses: cutter chase, old crocodile nest, tiger shark dives
 - [ ] Lighthouse, storm key, shipwreck reef and final approach chains
 - [ ] Hurricane night and the Florida Straits crossing
+- [ ] Third DST pass (2026-12-11, owner: "bring more ideas and mechanics from Don't Starve", plus its HUD, text and animation patterns), each its own OpenSpec change and PR, calls recorded in each proposal:
+  - [x] `la-pelea`: the attack button swings what you hold at the nearest creature in reach; sneak hits ×3 (short blade ×5), weapon wear, the struck one turns on you and calls its kind, kills drop loot and are counted, hit flash and death puff on every peer. People are never struck
 
 ## 7. Milestone E — People
 

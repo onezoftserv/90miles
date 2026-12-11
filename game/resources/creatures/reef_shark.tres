@@ -66,6 +66,9 @@ low_energy_threshold = 20.0
 senses = Array[int]([0, 1])
 hearing_radius_tiles = 8.0
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule"), SubResource("Resource_reef")])
+loot = Dictionary[StringName, int]({
+&"fish_raw": 2
+})
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait")])
 stir = SubResource("Resource_stir")
 sleep_repeat_factor = 0.6

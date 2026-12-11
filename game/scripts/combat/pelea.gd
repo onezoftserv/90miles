@@ -1,0 +1,153 @@
+class_name Pelea
+extends RefCounted
+## la-pelea: a player's melee hit with what they have in hand (creatures-ai "Struck",
+## player-movement "The attack button"). Pure rules both the host and the tests ask, and the host's
+## one swing: it picks the nearest creature that can be struck within the weapon's reach, takes its
+## health, wears the weapon, costs energy and makes noise. Nothing here is sent: the session asks
+## for the swing by RPC and shows it to every peer.
+##
+## Borrowed (design.md): Don't Starve Together's attack period, reach and "the struck one turns on
+## you and calls its kind"; Brogue CE's sneak hit (more damage on one that sleeps or has not seen
+## you, most with a short blade).
+
+## What one swing did.
+enum Outcome {
+	## It could not swing: still recovering from the last one, or nobody to swing.
+	REFUSED,
+	## It swung at the air (nothing that can be struck within reach).
+	MISSED,
+	## It landed and the creature lives.
+	HIT,
+	## It landed and the creature died.
+	KILLED,
+}
+
+var tuning: PeleaTuning = PeleaTuning.standard()
+## Host: body instance id -> the clock reading before which it cannot swing again.
+var _ready_at: Dictionary[int, float] = {}
+## Host: the creature the last swing struck (null on a miss) and the damage it took.
+var last_target: Creature = null
+var last_damage: float = 0.0
+
+
+## The weapon `body` swings: the item in hand if it is a weapon, else null (a bare hand).
+static func weapon_of(body: Node) -> ItemData:
+	var item := ToolVerbs.held_item(body)
+	if item == null or item.weapon_damage <= 0.0:
+		return null
+	return item
+
+
+## Reach in pixels, centre to centre, of a swing with `weapon` (null: a bare hand).
+func reach_px(weapon: ItemData) -> float:
+	var tiles: float = tuning.fist_reach_tiles if weapon == null else maxf(weapon.weapon_reach_tiles, tuning.fist_reach_tiles)
+	return (tiles + tuning.reach_slack_tiles) * CreatureNav.TILE
+
+
+## Seconds between two swings with `weapon`.
+func period_for(weapon: ItemData) -> float:
+	return tuning.period_for(ItemData.WeaponClass.NONE if weapon == null else weapon.weapon_class)
+
+
+## Whether `creature` can be struck now: it has a body with health, is alive, and is not a person
+## (the guard and the squad are never fought: you run, hide or give up).
+static func can_strike(creature: Creature) -> bool:
+	if creature == null or not is_instance_valid(creature) or creature.is_queued_for_deletion() or creature.data == null:
+		return false
+	if creature.data.category == CreatureData.Category.HUMAN or creature.data.health <= 0:
+		return false
+	return creature.health_left > 0.0
+
+
+## Whether `creature` has not noticed anyone: asleep, tangled, or after nobody and not winding up.
+static func is_unaware(creature: Creature) -> bool:
+	if creature.asleep or creature.tangled_s > 0.0 or creature.tangled:
+		return true
+	if creature.brain == null:
+		return true
+	return creature.brain.chase_target == null and creature.windup <= 0.0
+
+
+## The damage `body`'s swing with `weapon` does to `creature`.
+func damage_for(body: Node, weapon: ItemData, creature: Creature) -> float:
+	var base: float = tuning.fist_damage if weapon == null else weapon.weapon_damage
+	base *= melee_factor(body)
+	if creature != null and is_unaware(creature):
+		var quick: bool = weapon != null and tuning.quick_blade_ids.has(weapon.id)
+		base *= tuning.quick_blade_sneak_mult if quick else tuning.sneak_mult
+	return base
+
+
+## The background's MELEE_DAMAGE factor of `body` (1 with none).
+static func melee_factor(body: Node) -> float:
+	var player := body as PlayerBody
+	var oficio := Oficio.of(player)
+	if oficio == null:
+		return 1.0
+	var data := oficio.background()
+	if data == null:
+		return 1.0
+	var factor: float = data.factor(ModifierData.Stat.MELEE_DAMAGE)
+	return factor if factor > 0.0 else 1.0
+
+
+## The nearest creature of `candidates` `body` can strike with `weapon` from where it stands, or null.
+func target_for(body: Node2D, weapon: ItemData, candidates: Array[Node]) -> Creature:
+	var reach: float = reach_px(weapon)
+	var best: Creature = null
+	var best_px: float = INF
+	for node: Node in candidates:
+		var creature := node as Creature
+		if not can_strike(creature):
+			continue
+		var distance_px: float = creature.global_position.distance_to(body.global_position)
+		if distance_px <= reach and distance_px < best_px:
+			best = creature
+			best_px = distance_px
+	return best
+
+
+## Seconds before `body` may swing again at clock reading `now_s` (0 when it may).
+func wait_left(body: Node, now_s: float) -> float:
+	return maxf(float(_ready_at.get(body.get_instance_id(), -INF)) - now_s, 0.0)
+
+
+## Host: `body` swings at clock reading `now_s` among `candidates`. Returns what happened; the
+## struck creature (if any) is in `last_target` and the damage in `last_damage`.
+func swing(body: PlayerBody, candidates: Array[Node], now_s: float) -> Outcome:
+	last_target = null
+	last_damage = 0.0
+	if body == null or body.meters.dead or wait_left(body, now_s) > 0.0:
+		return Outcome.REFUSED
+	var weapon := weapon_of(body)
+	_ready_at[body.get_instance_id()] = now_s + period_for(weapon)
+	body.meters.add(DataEnums.Meter.ENERGY, -tuning.energy_per_swing)
+	var events := WorldEvents.of(body)
+	var target := target_for(body, weapon, candidates)
+	if target == null:
+		if events != null:
+			events.make_noise(body.global_position, tuning.swing_noise_tiles, &"swing")
+		return Outcome.MISSED
+	last_target = target
+	last_damage = damage_for(body, weapon, target)
+	if weapon != null:
+		_wear(body)
+	if events != null:
+		events.make_noise(target.global_position, tuning.hit_noise_tiles, &"fight")
+	var killed: bool = target.struck(last_damage, body)
+	return Outcome.KILLED if killed else Outcome.HIT
+
+
+# The weapon in hand loses the tuning's uses for a landed hit.
+func _wear(body: PlayerBody) -> void:
+	var slot: int = ToolVerbs.held_slot(body)
+	if slot == ToolVerbs.NO_SLOT:
+		return
+	var item_id: StringName = body.inventory.slots[slot].item_id
+	var item := body.inventory.item_for(item_id)
+	if item == null or item.durability <= 0:
+		return
+	for i: int in tuning.wear_per_hit:
+		if body.inventory.slots[slot].item_id != item_id:
+			break
+		body.inventory.spend_use(slot)

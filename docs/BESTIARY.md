@@ -95,7 +95,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** The beaches crawl at night. In Cuba the blue crabs cross the roads in March and the cars crush thousands; here they get even.
 
-**Behavior.** Spawn at night on any beach, 4–8. Fast, 3 health, 5 damage pinch (bleeding 10%), at most 3 pinches a crab a night (`tuning-pass-1`: then it runs off and leaves players alone, so a beach's six crabs cannot kill a healthy player who stands still), and never a player the patrol's squad holds. Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light.
+**Behavior.** Spawn at night on any beach, 4–8. Fast, 6 health (la-pelea: a fist takes two hits, a knife one; it drops one raw crab), 5 damage pinch (bleeding 10%), at most 3 pinches a crab a night (`tuning-pass-1`: then it runs off and leaves players alone, so a beach's six crabs cannot kill a healthy player who stands still), and never a player the patrol's squad holds. Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light.
 
 **Counters.** Seal caches (jug with lid, buried). Keep a fire. Hunt them: they are food (cook them, raw crab is 30% poison).
 
