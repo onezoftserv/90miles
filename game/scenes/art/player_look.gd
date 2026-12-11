@@ -22,6 +22,11 @@ const TILE_PX: float = 16.0
 ## just north of a drawn deck or board, between the crossing's sea (-40) and its deck (-20), so the
 ## planks hide the body under them and only the head shows above; 0 everywhere else.
 const UNDER_DECK_Z: int = -21
+## el-rebote: the figure's drawn height, the feet line under the body's origin, and the rise of
+## thirst or hunger in one frame that reads as a drink or a meal.
+const FIGURE_PX: float = 28.0
+const FEET_PX: float = 4.0
+const USE_JUMP: float = 3.0
 
 ## The pose drawn now.
 var pose: PlayerPose.Pose = PlayerPose.Pose.STANDING
@@ -45,6 +50,12 @@ var need_mark: NeedTellMark = null
 var _fall_left_s: float = 0.0
 var _still_left_s: float = 0.0
 var _was_upright: bool = false
+## el-rebote: the drawn body's squash and stretch (a hit, a take, setting off and stopping, a use,
+## the idle breath), and what it saw last frame to tell those apart.
+var bounce: BodyBounce = BodyBounce.new()
+var _was_moving: bool = false
+var _last_thirst: float = -1.0
+var _last_hunger: float = -1.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var ripple: AnimatedSprite2D = $Ripple
@@ -88,6 +99,7 @@ func step(delta: float) -> void:
 	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
 	_draw_bush_front(body)
 	_draw_hurt(meters, delta)
+	_draw_bounce(meters, delta)
 
 
 # Composes (or takes from the cache) the slot's look and colours the clothing in the slot's row.
@@ -261,12 +273,55 @@ func hurt_blink() -> HurtBlink:
 func _draw_hurt(meters: SurvivalMeters, delta: float) -> void:
 	if meters != null and _health_watch.observe(meters.health, meters.dead, delta) == MeterWatch.Change.HIT:
 		_blink.start()
+		bounce.kick(bounce.tuning.hit_kick)
 	if _material != null:
 		var reduce: bool = HurtCues.reduce_flashes
 		_material.set_shader_parameter(&"hurt_white", _blink.white(reduce))
 		_material.set_shader_parameter(&"hurt_hidden", _blink.hidden(reduce))
 		_material.set_shader_parameter(&"hurt_tint", _tuning.tint_color if _blink.tinted(reduce) else Color(0.0, 0.0, 0.0, 0.0))
 	_blink.advance(delta)
+
+
+## el-rebote: the body took something from the ground (TakeFly calls this as the item reaches the
+## hands): a dip.
+func bounce_take() -> void:
+	bounce.kick(bounce.tuning.take_kick)
+
+
+## el-rebote: whether the pose takes squash and stretch: a figure on its feet (standing, walking,
+## running, crouched), never falling, lying, swimming or under water.
+func bounces() -> bool:
+	if falling():
+		return false
+	return pose in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK, PlayerPose.Pose.RUN, PlayerPose.Pose.CROUCH]
+
+
+# el-rebote: kicks the spring on setting off, stopping and a use (thirst or hunger jumping up at
+# once: a drink or a meal), moves it on and scales the sprite about its feet line.
+func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
+	var moving: bool = facing.moving()
+	if not bounces():
+		bounce.reset()
+		_was_moving = moving
+		sprite.scale = Vector2.ONE
+		sprite.position = Vector2.ZERO
+		return
+	if moving and not _was_moving:
+		bounce.kick(bounce.tuning.start_kick)
+	elif _was_moving and not moving:
+		bounce.kick(bounce.tuning.stop_kick)
+	_was_moving = moving
+	if meters != null:
+		var used: bool = (_last_thirst >= 0.0 and meters.thirst - _last_thirst >= USE_JUMP) or (_last_hunger >= 0.0 and meters.hunger - _last_hunger >= USE_JUMP)
+		if used and not meters.dead:
+			bounce.kick(bounce.tuning.use_kick)
+		_last_thirst = meters.thirst
+		_last_hunger = meters.hunger
+	bounce.step(delta, pose == PlayerPose.Pose.STANDING and not moving)
+	var drawn: Vector2 = bounce.scale(FIGURE_PX)
+	sprite.scale = drawn
+	# Pivot on the feet line, FEET_PX under the body's origin, so the feet never leave the ground.
+	sprite.position = Vector2(0.0, roundf(FEET_PX * (1.0 - drawn.y)))
 
 
 func _show_swim_ring(shown: bool) -> void:

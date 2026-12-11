@@ -33,6 +33,11 @@ func _process(delta: float) -> void:
 func step(delta: float) -> void:
 	_age_s += delta
 	if _age_s >= LIFE_S or target == null or not is_instance_valid(target):
+		# el-rebote: the hands close on it, the body dips.
+		if _age_s >= LIFE_S and is_instance_valid(target):
+			var look := target.get_node_or_null(^"Look")
+			if look != null and look.has_method(&"bounce_take"):
+				look.call(&"bounce_take")
 		queue_free()
 		return
 	var t: float = clampf(_age_s / LIFE_S, 0.0, 1.0)

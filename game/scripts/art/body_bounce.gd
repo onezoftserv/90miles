@@ -1,0 +1,57 @@
+class_name BodyBounce
+extends RefCounted
+## el-rebote (Don't Starve Together's squash and stretch): a damped spring on one squash share that
+## a drawn body's sprite is scaled by, pivoting on its feet. `kick` adds to it (a hit, a take, a
+## start or a stop), `step` moves it on, and `scale()` says how the sprite is drawn now. A body that
+## stands still breathes: a stepped one-pixel rise and fall of its height. Pure drawing: it is
+## kept by the look and never read by the simulation, so every peer may differ.
+
+var tuning: BounceTuning = null
+## The squash share now: positive is shorter and wider, negative taller and thinner.
+var share: float = 0.0
+var _speed: float = 0.0
+var _still_s: float = 0.0
+
+
+func _init(with: BounceTuning = null) -> void:
+	tuning = with if with != null else BounceTuning.standard()
+
+
+## Adds `amount` of squash at once (negative stretches).
+func kick(amount: float) -> void:
+	share = clampf(share + amount, -tuning.max_share, tuning.max_share)
+
+
+## Moves the spring on by `delta` seconds; `still` says whether the body stood still this frame
+## (only a standing body breathes).
+func step(delta: float, still: bool) -> void:
+	var pull: float = -tuning.stiffness * share - tuning.damping * _speed
+	_speed += pull * delta
+	share = clampf(share + _speed * delta, -tuning.max_share, tuning.max_share)
+	if absf(share) < 0.002 and absf(_speed) < 0.02:
+		share = 0.0
+		_speed = 0.0
+	_still_s = _still_s + delta if still else 0.0
+
+
+## Drops every kick and the breath: the body is drawn at its own size.
+func reset() -> void:
+	share = 0.0
+	_speed = 0.0
+	_still_s = 0.0
+
+
+## Pixels the idle breath adds to the height now: 0 or `breath_px`, stepped.
+func breath_px() -> float:
+	if _still_s < tuning.breath_after_s or tuning.breath_half_s <= 0.0:
+		return 0.0
+	var phase: int = floori((_still_s - tuning.breath_after_s) / tuning.breath_half_s)
+	return tuning.breath_px if phase % 2 == 0 else 0.0
+
+
+## The sprite's scale now for a figure `height_px` tall: the squash, and the breath on top.
+func scale(height_px: float) -> Vector2:
+	var y: float = 1.0 - share
+	if share == 0.0 and height_px > 0.0:
+		y += breath_px() / height_px
+	return Vector2(1.0 + share * tuning.width_share, y)
