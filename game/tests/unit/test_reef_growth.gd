@@ -31,7 +31,9 @@ const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(12
 ## dealt; run seed 1's island 6 is a caracol); it was fd59c7f6…18f4.
 ## Re-recorded 2026-12-11 (islas-grandes: stage 4 holds 4,100 to 4,900 land cells); it was
 ## c1bf2537…a0cf.
-const LAST_REEF_HASH: String = "a4f953cbf3a09193ba7d02584b7c65f5d60f5a2c74faac34a2686f2c43367376"
+## Re-recorded 2026-12-11 (islas-grandes, far arms: stage 4 lays 4 hicaco and 7 dry grass out on the far
+## half of the island); it was a4f953cb…7376.
+const LAST_REEF_HASH: String = "a7e41d5578dc6b0f2273faf73909284e200344c050a4f174f3f6310d436c255a"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData
@@ -121,7 +123,11 @@ func test_a_stage_reads_the_highest_row_not_above_it() -> void:
 	assert_eq(grown.grid_size, Vector2i(128, 128))
 	assert_eq(chain.grid_size, Vector2i(128, 96), "the template is not written to")
 	assert_eq(grown.fallback_seed, chain.fallback_seed)
-	assert_eq(grown.ambient_resources, chain.ambient_resources, "what the row does not name stays the template's")
+	assert_eq(grown.ambient_resources.slice(0, chain.ambient_resources.size()), chain.ambient_resources, "what the row does not name stays the template's")
+	# islas-grandes: a row's extra ambient pick-ups come after the template's, never instead of them.
+	var row4: IslandGrowthRow = IslandGrowth.row(REEF, 4)
+	assert_eq(grown.ambient_resources.size(), chain.ambient_resources.size() + row4.extra_ambient_resources.size())
+	assert_eq(IslandGrowth.at_stage(chain, 1).ambient_resources, chain.ambient_resources, "the first reef lays no extras")
 
 
 func test_every_row_is_sound_data() -> void:
@@ -212,7 +218,9 @@ func test_the_tour_grows() -> void:
 	# Re-pinned 2026-12-11 (islas-grandes): the first reef grew; its tour is now 130 to 170 s (it was
 	# under 130 s).
 	assert_between(medians[0], 130.0, 170.0, "the first reef's tour is about two and a half minutes")
-	assert_gte(medians[3], 185.0, "the last reef's tour is over the 3-minute target")
+	# islas-grandes, far arms (2026-12-11): stages 3 and 4 lay extra hicaco and dry grass on the far half
+	# of the island; island 6's median went from about 198 to 210 s on these seeds.
+	assert_gte(medians[3], 200.0, "the last reef's tour is well over 3 minutes")
 
 
 func test_zones_by_stage() -> void:

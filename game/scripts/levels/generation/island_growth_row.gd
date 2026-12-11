@@ -49,6 +49,11 @@ extends Resource
 ## How many of the rolled zones an island draws (min, max); (-1, -1) rolls each on its own chance.
 @export var rolled_poi_count: Vector2i = Vector2i(-1, -1)
 
+@export_group("Resources")
+## islas-grandes: ambient pick-ups this stage lays after the chain's own (appended to
+## ChainData.ambient_resources, never replacing them), so a long late reef has more to walk to.
+@export var extra_ambient_resources: Array[SpawnEntryData] = []
+
 
 ## The fields a row copies onto the chain, by name.
 const FIELDS: Array[StringName] = [
