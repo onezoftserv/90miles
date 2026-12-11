@@ -13,6 +13,8 @@ const FIRE_GROUP: StringName = &"lit_fires"
 ## Finished structures that routes and conditions look up by their `recipe_id` meta.
 const STRUCTURE_GROUP: StringName = &"built_structures"
 const TILE_SIZE: float = 16.0
+## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
+const HANDS_PX: Vector2 = Vector2(0.0, -10.0)
 ## Leeway beyond the 1 tile reach before a timed press is dropped.
 const REACH_SLACK_PX: float = 2.0
 ## How far a held press, a use on a teammate or a request at a bench or a site reaches: the
@@ -308,7 +310,7 @@ func _on_inventory_overflowed(item_id: StringName, count: int) -> void:
 		return
 	var session := CoopSession.of(self)
 	if session != null:
-		session.spawn_pickup(item_id, count, position)
+		session.spawn_pickup(item_id, count, position, 0.0, position + HANDS_PX)
 
 
 func _departed() -> bool:
