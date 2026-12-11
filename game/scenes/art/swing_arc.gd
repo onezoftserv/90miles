@@ -19,6 +19,13 @@ func _init() -> void:
 	z_index = 3
 
 
+func _ready() -> void:
+	# el-rebote: the swinger lunges into the swing (a stretch on its drawn body).
+	var look := get_parent().get_node_or_null(^"Look") if get_parent() != null else null
+	if look != null and look.has_method(&"bounce_swing"):
+		look.call(&"bounce_swing")
+
+
 func _process(delta: float) -> void:
 	_age_s += delta
 	if _age_s >= life_s:

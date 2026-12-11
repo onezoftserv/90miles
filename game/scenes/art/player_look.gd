@@ -288,6 +288,11 @@ func bounce_take() -> void:
 	bounce.kick(bounce.tuning.take_kick)
 
 
+## el-rebote: the body swung (SwingArc calls this as it appears): a lunge.
+func bounce_swing() -> void:
+	bounce.kick(bounce.tuning.swing_kick)
+
+
 ## el-rebote: whether the pose takes squash and stretch: a figure on its feet (standing, walking,
 ## running, crouched), never falling, lying, swimming or under water.
 func bounces() -> bool:

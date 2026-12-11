@@ -148,3 +148,13 @@ func test_a_creature_crouches_in_its_windup_lunges_on_release_and_squashes_when_
 	crab.hit_serial += 1
 	look.step(FRAME)
 	assert_lt(look.sprite.scale.y, 1.0, "a blow squashes it")
+
+
+func test_a_swing_lunges_the_body() -> void:
+	var body := _spawn()
+	var look := _look(body)
+	_frames(look, 2)
+	var arc := SwingArc.new()
+	body.add_child(arc)
+	assert_lt(look.bounce.share, 0.0, "a stretch into the swing")
+	arc.free()

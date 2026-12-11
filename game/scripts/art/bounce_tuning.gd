@@ -28,6 +28,8 @@ const STANDARD_PATH: String = "res://resources/bounce_tuning.tres"
 ## It used something from its hands (eat, drink, bandage: a small nod).
 @export var use_kick: float = 0.1
 
+## It swung at something (a lunge into the swing).
+@export var swing_kick: float = -0.15
 ## A creature's windup crouches it this much at its end (anticipation), and the strike's release
 ## stretches it (the lunge).
 @export var windup_squash: float = 0.15
