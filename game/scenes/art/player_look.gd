@@ -17,6 +17,13 @@ const SWIM_RING_ANIMATION: StringName = &"swim"
 ## to mid-thigh; the rows above stay behind it.
 const BUSH_FRONT_TOP: int = 4
 const BUSH_FRONT_ROWS: int = 11
+## el-roce (Don't Starve Together's grass that rustles as you pass): a body that walks or runs into a
+## bush shakes its front rows sideways, a step every RUSTLE_STEP_S, in whole pixels. A crouched or
+## crawling body slips in without a rustle: the careful gait stays quiet to the eye too.
+const RUSTLE_STEP_S: float = 0.05
+const RUSTLE_STEPS: PackedFloat32Array = [0.0, 1.0, -1.0, 1.0, -1.0, 1.0, 0.0]
+## el-roce: no bush cell.
+const NO_BUSH: Vector2i = Vector2i(-1048576, -1048576)
 const TILE_PX: float = 16.0
 ## art-sprite-polish D2 ("A swimmer north of the deck goes under it"): the look's z while it swims
 ## just north of a drawn deck or board, between the crossing's sea (-40) and its deck (-20), so the
@@ -42,6 +49,10 @@ var _health_watch: MeterWatch = MeterWatch.new(_tuning.change_margin, _tuning.st
 var _blink: HurtBlink = HurtBlink.new(_tuning.blink_s, _tuning.blink_hz)
 ## The Brush tile the bush front copies now, [source, atlas coords, alternative]; [] while hidden.
 var bush_tile: Array = []
+## el-roce: the bush cell the body is in (NO_BUSH: none), and the seconds its rustle has run (-1:
+## still).
+var bush_cell: Vector2i = NO_BUSH
+var rustle_s: float = -1.0
 var _brush: TileMapLayer = null
 ## body-tells "Meter idles": the need this body shows while it stands, and the marks that draw it.
 var need_tell: NeedTell = NeedTell.new()
@@ -103,6 +114,7 @@ func step(delta: float) -> void:
 	_draw_pose()
 	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
 	_draw_bush_front(body)
+	_rustle(delta)
 	_draw_hurt(meters, delta)
 	_draw_bounce(meters, delta)
 	if run_dust != null:
@@ -159,6 +171,8 @@ func _draw_pose() -> void:
 # the layer's own cell under the body's drawn position: `body.cell()` on an island at the origin.
 func _draw_bush_front(body: PlayerBody) -> void:
 	bush_tile = []
+	var was_in: Vector2i = bush_cell
+	bush_cell = NO_BUSH
 	var brush := _brush_layer(body)
 	if brush != null and PlayerPose.shows_body(pose) and not PlayerPose.shows_water_line(pose):
 		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position))
@@ -171,7 +185,29 @@ func _draw_bush_front(body: PlayerBody) -> void:
 			bush_front.region_rect = Rect2(Vector2(atlas) * TILE_PX + Vector2(0.0, BUSH_FRONT_TOP), Vector2(TILE_PX, BUSH_FRONT_ROWS))
 			var top_left: Vector2 = brush.to_global(brush.map_to_local(cell)) - Vector2(TILE_PX, TILE_PX) / 2.0
 			bush_front.global_position = top_left + Vector2(0.0, BUSH_FRONT_TOP)
+			bush_cell = cell
+			if cell != was_in and pose in [PlayerPose.Pose.WALK, PlayerPose.Pose.RUN]:
+				rustle_s = 0.0
+	if bush_cell == NO_BUSH:
+		rustle_s = -1.0
 	bush_front.visible = not bush_tile.is_empty()
+
+
+## el-roce: the bush front's sideways shake now, in whole pixels (0 when still).
+func rustle_px() -> float:
+	if rustle_s < 0.0:
+		return 0.0
+	return RUSTLE_STEPS[mini(floori(rustle_s / RUSTLE_STEP_S), RUSTLE_STEPS.size() - 1)]
+
+
+# el-roce: ages the rustle and shifts the bush front by it.
+func _rustle(delta: float) -> void:
+	if rustle_s < 0.0:
+		return
+	bush_front.position.x += rustle_px()
+	rustle_s += delta
+	if rustle_s >= RUSTLE_STEP_S * RUSTLE_STEPS.size():
+		rustle_s = -1.0
 
 
 # The Brush layer of the island this body is on: the `Terrain` view of a node beside one of the
