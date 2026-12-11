@@ -13,6 +13,7 @@ The owner's hand playtest (2026-12-11) said the text covers the animation and is
 - **The prompt never covers a player's drawn body.** A prompt that would goes over the head of the body it covers, where a prompt over a player sits (above the name tag and the hidden mark), and a small sun-yellow chevron bobs over the target so it stays plain what the prompt names (none where it would land on the body itself, such as a craft at the feet). At sea (a crossing's rescue point) it goes under the rider instead, so the water ahead stays clear. A working prompt keeps #152's place under its target.
 - **The raft chip's words get their own row**; the bar and the pips share the row under them (pips 3 px wide, 1 px apart). The chip is 22 px tall instead of 19.
 - **The rest hint never stacks under a paper.** The rest overlay's hint strip ("[R] Echar una siesta") lay at y 45, under the libreta's card and the note label, so two windows overlapped; it now steps down under any HUD window on its strip and goes back up when it leaves. `RunHud` joins a `run_huds` group so the overlay, on another layer, finds the HUD of its session.
+- **At sea the libreta's card sits low.** It kept the sign note's place at the top, over the water the rocks and debris come down through; its bottom now sits at y 300, over the item card's lines, and the clock and journey rows stay in view.
 - **Floats hold, then fade.** Whole (outline included) for their first 60%, then fading; the rise eases out (fast off the head, then still enough to read); 1.4 s instead of 1 s.
 
 ## Solo

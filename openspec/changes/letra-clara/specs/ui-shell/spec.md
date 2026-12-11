@@ -13,3 +13,10 @@ The rest hint's line SHALL sit under any HUD window of its session that lies on 
 #### Scenario: The run's first card
 - **WHEN** one player offline stands where a rest is possible while the libreta's first card shows
 - **THEN** "Echar una siesta" shows under the card, not behind it
+
+### Requirement: At sea the paper leaves the water ahead clear
+While the viewer rides a crossing, the libreta's card SHALL sit with its bottom at y 300, clear of the top of the view where hazards come in, and the clock and journey rows SHALL stay shown.
+
+#### Scenario: The first card on the water
+- **WHEN** a solo player launches while a libreta page shows
+- **THEN** the card sits low and the rock coming down from ahead stays in view

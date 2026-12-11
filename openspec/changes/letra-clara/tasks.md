@@ -6,3 +6,4 @@
 - [x] `test_letra_clara.gd` (solo); placement, chip and float tests re-pinned
 - [x] Captures checked (`capture_la_travesia_hud`)
 - [x] The rest hint steps under the libreta card and the note label (`test_letra_clara.gd`)
+- [x] At sea the libreta card sits low, its bottom at y 300 (`test_libreta.gd` re-pinned)
