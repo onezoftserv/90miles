@@ -15,6 +15,9 @@ const CRUZ_SECTION: String = "cruz"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## el-recomendado: what the player has earned across runs (a landing opens the hard background).
 const LOGROS_SECTION: String = "logros"
+## el-album: the creature kinds this install's player has ever seen, written down (apuntes) and seen
+## killed, kept for good (Don't Starve Together's scrapbook).
+const ALBUM_SECTION: String = "album"
 
 var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
@@ -29,6 +32,10 @@ var cruz_cell: Vector2i = NO_CELL
 var cruz_line: StringName = &""
 ## el-recomendado: a run of this install has landed at least once. Never a count.
 var won: bool = false
+## el-album: creature ids ever seen, noted and killed, in the order first kept.
+var album_seen: PackedStringArray = []
+var album_noted: PackedStringArray = []
+var album_killed: PackedStringArray = []
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -64,7 +71,17 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 		made.cruz_line = StringName(line)
 	var landed: Variant = config.get_value(LOGROS_SECTION, "won", false)
 	made.won = landed is bool and landed
+	made.album_seen = _ids(config.get_value(ALBUM_SECTION, "seen", PackedStringArray()))
+	made.album_noted = _ids(config.get_value(ALBUM_SECTION, "noted", PackedStringArray()))
+	made.album_killed = _ids(config.get_value(ALBUM_SECTION, "killed", PackedStringArray()))
 	return made
+
+
+# A saved id list, or an empty one when the file holds something else.
+static func _ids(value: Variant) -> PackedStringArray:
+	if value is PackedStringArray:
+		return value
+	return PackedStringArray()
 
 
 func has_line() -> bool:
@@ -127,4 +144,51 @@ func save() -> bool:
 		config.set_value(CRUZ_SECTION, "line", String(cruz_line))
 	if won:
 		config.set_value(LOGROS_SECTION, "won", true)
+	if not album_seen.is_empty():
+		config.set_value(ALBUM_SECTION, "seen", album_seen)
+	if not album_noted.is_empty():
+		config.set_value(ALBUM_SECTION, "noted", album_noted)
+	if not album_killed.is_empty():
+		config.set_value(ALBUM_SECTION, "killed", album_killed)
 	return config.save(path) == OK
+
+
+## el-album: keeps `id` as seen and saves. False when it was already kept (nothing is saved).
+func keep_seen(id: StringName) -> bool:
+	return _keep(&"album_seen", id)
+
+
+## el-album: keeps `id` as written down in a run's apuntes, and saves.
+func keep_noted(id: StringName) -> bool:
+	return _keep(&"album_noted", id)
+
+
+## el-album: keeps every id of `ids` as killed, and saves once. Returns how many were new.
+func keep_killed(ids: Array[StringName]) -> int:
+	var fresh: int = 0
+	for id: StringName in ids:
+		if not id.is_empty() and not album_killed.has(String(id)):
+			album_killed.append(String(id))
+			fresh += 1
+	if fresh > 0:
+		save()
+	return fresh
+
+
+func has_seen(id: StringName) -> bool:
+	return album_seen.has(String(id))
+
+
+func has_noted(id: StringName) -> bool:
+	return album_noted.has(String(id))
+
+
+# Packed arrays are values in GDScript: the list is read, grown and written back by name.
+func _keep(list_name: StringName, id: StringName) -> bool:
+	var list: PackedStringArray = get(list_name)
+	if id.is_empty() or list.has(String(id)):
+		return false
+	list.append(String(id))
+	set(list_name, list)
+	save()
+	return true
