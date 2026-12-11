@@ -43,6 +43,9 @@ enum Behavior {
 	NEST,
 	## perro-flaco: a stray that follows whoever feeds it (game/scripts/ai/stray_follow.gd).
 	STRAY_FOLLOW,
+	## el-tigre: the reef chain's boss, a shark that is driven off by a hit in its tell and rams a
+	## launching raft (game/scripts/ai/tiger_hunt.gd).
+	TIGER_HUNT,
 }
 
 ## How it treats players.

@@ -105,6 +105,8 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	add_child(NetOver.new())  # enredado: drawing only.
 	add_child(HitFlash.new())  # la-pelea: drawing only.
+	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
+		add_child(BossBar.new())  # el-tigre: drawing only.
 	if data != null and health_left <= 0.0:
 		health_left = float(data.health)
 	var shoo_counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
@@ -134,6 +136,9 @@ func _ready() -> void:
 func attach_sync() -> void:
 	var config := SceneReplicationConfig.new()
 	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled", ".:hit_serial"]
+	# el-tigre: a bodied boss's health reaches every peer for its bar.
+	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
+		properties.append(".:health_left")
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
 		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])

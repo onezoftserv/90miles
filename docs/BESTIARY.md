@@ -69,7 +69,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Behavior.** Hunts the reef around the shipwreck island while you salvage the wreck. Unlike reef sharks, it does not need blood: it strikes anyone in deep water every 20 s. 60 damage. It breaks a raft in two hits. Can be driven off for 2 minutes by: a spear hit to the gills (needs Combat ≥2), a signal fire on the water (burning tarp), or the dolphin pod arriving at dawn.
 
-**Win condition.** You do not kill it. You get the boat's engine or oars out of the wreck in three dives while it circles, and leave.
+**Built (`el-tigre`, 2026-12-11).** On the run's island 5 only. 300 health; any swimmer in deep water is circled and struck (60 + bleeding, 1.6 s tell). A hit landed during the tell drives it out to sea for 120 s; under half its health its circles are half as long. While it hunts, a raft launching from its island is rammed once for 25 integrity. A boss bar names it near it. It can be killed, slowly (6 raw fish).
+
+**Win condition (first draft, not built).** You do not kill it. You get the boat's engine or oars out of the wreck in three dives while it circles, and leave.
 
 **Reference.** SPD's boss floors are set pieces with a trick; Brogue's "machines".
 
