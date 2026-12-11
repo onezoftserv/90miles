@@ -332,7 +332,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `el-rebote`: squash and stretch on the drawn body (pick-up dip, hurt recoil, starting and stopping, a drink's nod, a stepped breathing idle)
   - [x] `el-pop`: a strip slot hops when it gains an item (the meters already light their gained slice)
   - [x] A creature crouches in its windup, lunges on release and squashes when struck (`el-rebote`)
-  - [ ] Build puff and a structure that settles in when done
+  - [x] `el-polvo`: a build puff, and the new structure lands with a squash
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
