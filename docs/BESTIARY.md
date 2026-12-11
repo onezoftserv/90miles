@@ -43,9 +43,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** Fast silver knives. They hit anything that flashes.
 
-**Behavior.** Pack of 5–8 in shallows and channels. Targets any player carrying a **shiny item** (mirror, knife out, watch, foil) in the water. Swarm: each hit 5 damage, three hits a second if surrounded. Flees when 3 of the school die or the shiny item is dropped.
+**Behavior.** `mill → dart → back → scatter` (built in `las-picuas`, 2026-12-11). A school of 4–5 (one more from stage 4) spawns together in the reef shallows and channels and mills round its spot. Any player in the water within 5 tiles who carries a **shiny item** (SHINY tag: mirror, lure, broken bottle, sunglasses, coin) is darted at: 4 damage a bite, no bleeding, then a 0.7 s back-off and again. A shiny item lying in the water within sight is a decoy: the school mills round it and bites nobody. Struck, a fish turns on the striker. Once 3 have died on the island, the rest scatter for good. 4 health, 4 tiles/s; one raw fish each.
 
-**Counters.** Sheathe shiny items before swimming. Fight in a narrow channel so only two can reach you. Drop the item as a decoy.
+**Counters.** Leave shiny items on the sand before you wade in. Throw one into the water away from you as a decoy. Kill three and the school breaks.
 
 **Reference.** Brogue jackal packs (fast, weak, swarm).
 

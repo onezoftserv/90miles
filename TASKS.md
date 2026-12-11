@@ -207,7 +207,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [ ] The patrol boat's sprite, for the art pass (`docs/ASSETS.md` "Patrol boat, cutter, dinghy, skiff": hand-pixel)
 - [x] `guardacostas-capture`, hooked to `patrol_alerted`: the chase at sea, the shore squad, capture, free-a-captive, the `la_captura` scene with its persuasion check, the release at the next island and the previous-island restart, taken captives, fade with distance as data, and the router branch for capture on the final crossing. The owner accepted (a) on all eleven decisions and approved the build on 2026-11-15; it was built test-first the same day in three PRs: #73 (data, island history, conditions), the capture loop (chase, sight, squad, captives, whole-party capture, the scene, sync) and the cues, fade, the two-process run and the docs. Not archived: it archives after `guardacostas-stealth`. The final crossing's `devuelto` waits for the final crossing (the router emits `run_devuelto`); the persuasion check passes only with a fixture background until the backgrounds change ships. `la_captura` sets `almendron_hundido`.
 - [ ] `balsero-lore` 9b.1: the `almendron_hundido` gate test on the chain route rows. `guardacostas-capture` sets the flag; the gate comes with the chain rows.
-- [ ] Barracuda, mosquitoes, crocodile grab, fire ants, manchineel (eels: `la-morena`; man o' war: `la-aguaviva`)
+- [ ] Mosquitoes, crocodile grab, fire ants, manchineel (eels: `la-morena`; man o' war: `la-aguaviva`; barracuda: `las-picuas`)
 - [ ] Bosses: cutter chase, old crocodile nest (the tiger shark is built: `el-tigre`)
 - [ ] Lighthouse, storm key, shipwreck reef and final approach chains
 - [ ] Hurricane night and the Florida Straits crossing
@@ -220,6 +220,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [x] `loot-fling`: what a kill drops lands a short way round the body and is drawn flying there
   - [x] `la-aguaviva`: the man o' war drifts through the reef shallows and stings whoever touches it in the water ("Picao": thirst ×1.5 for 30 s); a tool pushes it away, a bare hand gets stung
   - [x] `el-hocico`: a spear hit on a reef shark while its fin is up sends it away 15 s (the first reader of `WEAPON_HIT` counters)
+  - [x] `las-picuas`: barracuda schools (4–5, spawned together) dart at a player in the water who carries something shiny; a shiny thing thrown in the water is a decoy; three dead and the school scatters
 
 ## 7. Milestone E — People
 

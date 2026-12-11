@@ -262,8 +262,24 @@ func _offshore_spots(data: CreatureData, rule: CreatureSpawnRuleData, count: int
 		if rule.terrain.has(built.terrain.cells[cell]) and near >= margin and near <= OFFSHORE_MAX_TILES:
 			cells.append(cell)
 	var picked: Array[Vector2] = []
+	if rule.group_radius_tiles > 0.0 and not cells.is_empty() and count > 0:
+		return _school_spots(cells, count, rule.group_radius_tiles, dice)
 	for i: int in mini(count, cells.size()):
 		picked.append(CreatureNav.center_of(cells.pop_at(dice.randi_range(0, cells.size() - 1))))
+	return picked
+
+
+# las-picuas: a school: one cell drawn from `cells`, then the rest drawn from the cells within
+# `radius_tiles` of it (fewer when fewer cells are that close).
+func _school_spots(cells: Array[Vector2i], count: int, radius_tiles: float, dice: RandomNumberGenerator) -> Array[Vector2]:
+	var leader: Vector2i = cells.pop_at(dice.randi_range(0, cells.size() - 1))
+	var picked: Array[Vector2] = [CreatureNav.center_of(leader)]
+	var near: Array[Vector2i] = []
+	for cell: Vector2i in cells:
+		if Vector2(cell - leader).length() <= radius_tiles:
+			near.append(cell)
+	for i: int in mini(count - 1, near.size()):
+		picked.append(CreatureNav.center_of(near.pop_at(dice.randi_range(0, near.size() - 1))))
 	return picked
 
 
