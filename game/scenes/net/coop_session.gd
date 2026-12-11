@@ -1263,6 +1263,10 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool) -> void:
 	player.add_child(arc)
 
 
+## la-hazana: this peer's libreta keeper (LibretaPage.KEEPER_PATH).
+const LIBRETA_PATH: NodePath = ^"Travel/Libreta"
+
+
 ## Host (la-hazana): the party did the feat `key`; every peer writes its line in its libreta (once a
 ## run). Nothing when `key` has no line.
 func tell_feat(key: StringName) -> void:
@@ -1274,10 +1278,12 @@ func tell_feat(key: StringName) -> void:
 @rpc("authority", "call_local", "reliable")
 func hear_feat(key: StringName) -> void:
 	var line: DialogueLineData = FeatLines.standard().line_for(key)
-	var libreta := LibretaKeeper.of(self)
+	# By path, not by class: naming the libreta keeper's class here closes a preload cycle through
+	# the island scenes (build_site.tscn came back empty in some load orders).
+	var libreta: Node = get_node_or_null(LIBRETA_PATH)
 	if line == null or libreta == null:
 		return
-	libreta.note(StringName("feat_%s" % key), line)
+	libreta.call(&"note", StringName("feat_%s" % key), line)
 
 
 ## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
