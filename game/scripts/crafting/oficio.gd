@@ -270,11 +270,16 @@ func tick(delta: float) -> void:
 ## they hear (sabor; 1 with none).
 func work_factor(recipe: RecipeData) -> float:
 	var data := background()
-	if data == null or recipe == null:
+	if recipe == null:
 		return song_factor()
 	var repair: bool = recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR
-	var factor: float = data.factor(ModifierData.Stat.REPAIR_SPEED if repair else ModifierData.Stat.BUILD_SPEED)
-	return (factor if factor > 0.0 else 1.0) * song_factor()
+	var stat: ModifierData.Stat = ModifierData.Stat.REPAIR_SPEED if repair else ModifierData.Stat.BUILD_SPEED
+	# los-recuerdos: a keepsake the player carries works too (the almendrón key: building x1.2).
+	var kept: float = Recuerdos.holder_factor(body, stat)
+	if data == null:
+		return kept * song_factor()
+	var factor: float = data.factor(stat)
+	return (factor if factor > 0.0 else 1.0) * kept * song_factor()
 
 
 ## sabor: `work_factor` times what a song this player hears adds to their work (1 with none).

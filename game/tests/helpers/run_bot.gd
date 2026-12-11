@@ -366,6 +366,7 @@ func _end() -> void:
 	WeatherManager.stop()
 	if FileAccess.file_exists(_settings_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_settings_path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(_settings_path)))
 	var perfil: String = Perfil.path_beside(_settings_path)
 	if FileAccess.file_exists(perfil):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(perfil))

@@ -170,3 +170,4 @@ func test_the_detour_is_not_an_island_reached() -> void:
 	assert_eq(shell.travel.islands_reached, 2, "the island after it is island 2")
 	if FileAccess.file_exists(shell.settings_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(shell.settings_path))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(shell.settings_path)))

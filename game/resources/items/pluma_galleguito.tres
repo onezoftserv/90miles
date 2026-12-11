@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/pluma_galleguito.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([7])
+unlock = 11
+unlock_count = 1
+unlock_hint_es = "Que te agarre el guardacostas."
+unlock_hint_en = "Get caught by the coast guard."
+effect_es = "Las gaviotas no te roban na'."
+effect_en = "Gulls never steal from you."
+id = &"pluma_galleguito"
+name_es = "Pluma de galleguito"
+name_en = "Gull feather"
+short_name_es = "pluma"
+short_name_en = "feather"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="KeepsakeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/keepsake_data.gd" id="1_keep"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cuchillo_abuelo.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_keep")
+sprite = ExtResource("2_icon")
+category = 7
+tags = Array[int]([2, 3, 7])
+capabilities = Array[int]([1, 2, 3, 5])
+kept_overboard = true
+weapon_class = 1
+weapon_damage = 10.0
+unlock = 3
+unlock_creature_tag = 0
+unlock_count = 1
+unlock_hint_es = "Mata un tiburón."
+unlock_hint_en = "Kill a shark."
+effect_es = "Un cuchillo que no se gasta nunca."
+effect_en = "A knife that never wears out."
+id = &"cuchillo_abuelo"
+name_es = "Cuchillo del abuelo"
+name_en = "Grandpa's knife"
+short_name_es = "cuchillo"
+short_name_en = "knife"

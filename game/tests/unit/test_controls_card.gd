@@ -22,6 +22,9 @@ func after_each() -> void:
 	NetManager.leave()
 	if FileAccess.file_exists(settings_path):
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+	# The profile beside it carries levels and keepsakes from run to run.
+	if FileAccess.file_exists(Perfil.path_beside(settings_path)):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(Perfil.path_beside(settings_path)))
 
 
 func _card() -> ControlsCard:
@@ -124,5 +127,5 @@ func test_from_the_title_and_back_with_controles_focused() -> void:
 	shell.screen._unhandled_input(_cancel_event())
 	assert_eq(shell.flow, GameShell.Flow.TITLE)
 	var title := shell.screen as TitleScreen
-	assert_eq(get_viewport().gui_get_focus_owner(), title.buttons()[4], "Controles focused")
-	assert_eq(title.buttons()[4].text, "Controles")
+	assert_eq(get_viewport().gui_get_focus_owner(), title.buttons()[5], "Controles focused")
+	assert_eq(title.buttons()[5].text, "Controles")

@@ -58,6 +58,9 @@ const ALL_METERS: Array[DataEnums.Meter] = [
 ## la-experiencia: thirst and hunger drain is multiplied by this (the run's Experiencia level; 1.0
 ## with none). endings-progression sets it; the meters never compute it.
 @export var world_drain_factor: float = 1.0
+## los-recuerdos: Ánimo that falls is multiplied by this (the family photo: 0.7). Recuerdos.equip
+## sets it; the meters never compute it.
+@export var morale_drain_factor: float = 1.0
 ## Host: the player rides a crossing (MeterContext.at_sea, taken from each tick): a last stand there has
 ## no base, only the downed-timer bonuses (island-pressure D7).
 var at_sea: bool = false
@@ -349,7 +352,10 @@ func tick(delta: float, context: MeterContext) -> void:
 	hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * delta
 	_soak(delta, context)
 	heat = _soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta))
-	morale += SurvivalRules.morale_rate(context, tuning) * delta
+	var morale_per_s: float = SurvivalRules.morale_rate(context, tuning)
+	if morale_per_s < 0.0:
+		morale_per_s *= morale_drain_factor
+	morale += morale_per_s * delta
 	_breathe(delta, context)
 	_sink(delta)
 	_snap_empty()
