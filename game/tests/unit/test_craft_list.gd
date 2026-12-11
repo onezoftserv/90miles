@@ -474,3 +474,35 @@ func test_with_the_list_open_e_reaches_the_list_alone() -> void:
 	assert_eq(hud.prompt.lines()[0], "[E] Construir Fogata")
 	_tap(KEY_E)
 	assert_eq(site.deposited.get(&"driftwood", 0), 3, "a fresh press deposits into the new site")
+
+
+# --- la-lista ------------------------------------------------------------------------------------------
+
+func test_la_lista_the_highlight_stands_out_and_a_solo_refusal_shakes_its_row() -> void:
+	_run()
+	body.crafter.register(_hook())
+	_open()
+	var list := hud.craft_list
+	var left: float = list.row_label(1).position.x
+	assert_eq(list.row_label(0).position.x, left + CraftList.NUDGE_PX, "the highlighted row stands out")
+	_tap(KEY_DOWN)
+	_tap(KEY_DOWN)
+	assert_eq(list.row_label(0).position.x, left, "and goes back when it is left")
+	assert_eq(list.row_label(2).position.x, left + CraftList.NUDGE_PX)
+	assert_true(list.row_dimmed(2))
+	_key(KEY_E, true)
+	assert_true(list.is_open(), "refused, it stays open")
+	# The shake steps every two frames; the test's frames are longer, so step it at its own rate.
+	var seen: Dictionary[float, bool] = {}
+	for i: int in CraftList.SHAKE_STEPS.size() + 1:
+		list._process(0.0)
+		seen[list.row_label(2).position.x - left] = true
+		list.shake_step(CraftList.SHAKE_STEP_S)
+	list._process(0.0)
+	_key(KEY_E, false)
+	_frame()
+	assert_gt(seen.size(), 2, "the refused row shook sideways: %s" % [seen.keys()])
+	for nudge: float in seen.keys():
+		assert_eq(nudge, roundf(nudge), "whole pixels only")
+	assert_eq(list.row_label(2).position.x, left + CraftList.NUDGE_PX, "then it settles")
+	assert_eq(list.row_label(1).position.x, left, "no other row moved")
