@@ -30,6 +30,7 @@ const METER_TOLERANCE: float = 3.0
 const PROGRESS_TOLERANCE: float = 0.03
 const QUIET_CROSSING_S: float = 20.0
 const QUIET_CROSSINGS: int = 2
+const STALL_MS: int = 400
 
 
 class Collector extends Logger:
@@ -71,6 +72,7 @@ var fails: int = 0
 var done: bool = false
 var _keep_up: bool = false
 var _hooks_held: bool = false
+var _last_frame_ms: int = 0
 
 
 func _init() -> void:
@@ -125,6 +127,14 @@ func _main() -> void:
 	else:
 		_check("a known mode", false, mode)
 	_report_and_quit()
+
+
+## Notes every frame that took over STALL_MS: a long stall on either side can time the link out.
+func _process(_delta: float) -> void:
+	var now: int = Time.get_ticks_msec()
+	if _last_frame_ms > 0 and now - _last_frame_ms > STALL_MS:
+		_note("a %d ms frame (island %d, flow %d)" % [now - _last_frame_ms, _island_index() if session != null and is_instance_valid(session) else -1, shell.flow if shell != null else -1])
+	_last_frame_ms = now
 
 
 func _on_deadline() -> void:
@@ -822,6 +832,7 @@ func _wait_run(timeout_s: float) -> bool:
 
 func _client() -> void:
 	shell._join("127.0.0.1", port)
+	NetManager.host_lost.connect(func() -> void: _note("the host was lost (flow %d)" % shell.flow))
 	if not await _wait_run(120.0):
 		return
 	_check("joined 127.0.0.1:%d and in the run" % port, not session.multiplayer.is_server())

@@ -6,3 +6,5 @@
 - [x] `tools/net/coop_full_run.sh` and the CI job (seed 1)
 - [x] Fix: a client counts the kills the host shows it, so its album keeps them (`test_la_pelea_net.gd`)
 - [x] Fix: a joiner or a player back in the run hears the run's kills so far (`test_la_pelea_net.gd`)
+- [x] Fix: the next island is generated on a worker thread ahead of the travel (`test_island_prepare.gd`, solo)
+- [x] Fix: ENet's timeout raised to 15–30 s on both ends of every connection
