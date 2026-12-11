@@ -60,6 +60,10 @@ static func at_stage(chain: ChainData, stage: int) -> ChainData:
 		if value is Dictionary or value is Array:
 			value = value.duplicate()
 		grown.set(field, value)
+	if not found.extra_ambient_resources.is_empty():
+		var ambient: Array[SpawnEntryData] = chain.ambient_resources.duplicate()
+		ambient.append_array(found.extra_ambient_resources)
+		grown.ambient_resources = ambient
 	return grown
 
 

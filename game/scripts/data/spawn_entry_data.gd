@@ -35,6 +35,11 @@ enum Kind {
 @export var within_tiles: int = 0
 ## Least distance in tiles from the entry's other cells.
 @export var apart_tiles: int = 0
+## islas-grandes, ambient entries on a generated island only: the least walk from the first landing
+## cell, as a share of the walk to the island's farthest land (0 means anywhere), so a long island's far
+## arms hold something to walk to. Such an entry lays as many as fit (at least one) rather than failing
+## the island.
+@export_range(0.0, 1.0) var far_share: float = 0.0
 ## The pick-ups' set; empty means the POI id (required for ambient entries).
 @export var group: StringName = &""
 

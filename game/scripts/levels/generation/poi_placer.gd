@@ -468,13 +468,16 @@ func _lay_entry(entry: SpawnEntryData, poi_id: StringName, anchor: Vector2i, amb
 		if not entry.beside_terrain.is_empty() and not _beside(cell, entry.beside_terrain):
 			return false
 		if ambient:
-			return true
+			return entry.far_share <= 0.0 or walk[grid.index_of(cell)] >= ceili(entry.far_share * float(_farthest_walk()))
 		if entry.within_tiles <= 0:
 			return cell == anchor
 		return _squared(cell, anchor) <= entry.within_tiles * entry.within_tiles
 	var cells: Array[Vector2i] = _pick_cells(cells_needed, entry.apart_tiles, anchor, -1 if ambient else entry.within_tiles, fits, taken, rng)
-	if cells.size() < cells_needed:
+	# islas-grandes: a far-arm entry lays what fits; it never costs the island its attempt.
+	if cells.size() < cells_needed and not (ambient and entry.far_share > 0.0 and not cells.is_empty()):
 		return {"ok": false, "pickups": laid}
+	if cells.size() < cells_needed:
+		units = per_cell * cells.size()
 	var group: StringName = entry.group if not entry.group.is_empty() else poi_id
 	for k: int in cells.size():
 		var count: int = per_cell if k < cells.size() - 1 else units - per_cell * (cells.size() - 1)
@@ -515,6 +518,15 @@ func _pick_cells(count: int, apart: int, anchor: Vector2i, within: int, fits: Ca
 					kept.append(other)
 			pool = kept
 	return picked
+
+
+# The walk (half tiles) from the first landing cell to the farthest land.
+func _farthest_walk() -> int:
+	var far: int = 0
+	for i: int in terrain.size():
+		if walk[i] > far and LAND_TERRAIN.has(terrain[i]):
+			far = walk[i]
+	return far
 
 
 # Step 13.
