@@ -32,8 +32,9 @@ func test_two_hundred_reefs_were_generated() -> void:
 	for island: GeneratedIsland in islands:
 		assert_not_null(island.layout)
 		assert_eq(island.built.size, chain.grid_size)
-	assert_eq(chain.grid_size, Vector2i(96, 72), "the first reef's grid")
-	assert_eq(chain.land_cells, Vector2i(1100, 1450), "the first reef's land")
+	# Re-pinned 2026-12-11 (islas-grandes): the first reef grew from 96×72 and 1,100 to 1,450 land cells.
+	assert_eq(chain.grid_size, Vector2i(112, 84), "the first reef's grid")
+	assert_eq(chain.land_cells, Vector2i(1900, 2300), "the first reef's land")
 
 
 func test_land_count_share_margin_and_one_landmass() -> void:

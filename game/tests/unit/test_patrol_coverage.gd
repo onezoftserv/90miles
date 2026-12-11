@@ -57,14 +57,16 @@ func test_the_sandbar_spots_45_percent_of_its_land_in_one_lap() -> void:
 	var lap := _lap(SANDBAR)
 	var share: float = float(lap["spotted"]) / float(lap["land"])
 	gut.p("sandbar: %d of %d land cells spotted (%.1f%%)" % [lap["spotted"], lap["land"], share * 100.0])
-	assert_almost_eq(share, 0.45, SHARE_TOLERANCE)
+	# Re-pinned 2026-12-11 (islas-grandes): the new arm and lobe are mostly beyond the beam's 10 tiles (was 0.45).
+	assert_almost_eq(share, 0.22, SHARE_TOLERANCE)
 
 
 func test_the_coast_cay_spots_34_percent_of_its_land_in_one_lap() -> void:
 	var lap := _lap(COAST_CAY)
 	var share: float = float(lap["spotted"]) / float(lap["land"])
 	gut.p("coast cay: %d of %d land cells spotted (%.1f%%)" % [lap["spotted"], lap["land"], share * 100.0])
-	assert_almost_eq(share, 0.34, SHARE_TOLERANCE)
+	# Re-pinned 2026-12-11 (islas-grandes): the north-east hook is mostly beyond the beam's 10 tiles (was 0.34).
+	assert_almost_eq(share, 0.12, SHARE_TOLERANCE)
 
 
 func test_the_sandbar_raft_site_is_never_lit_and_the_coast_cays_is() -> void:

@@ -94,6 +94,9 @@ func start() -> void:
 func _begin() -> void:
 	if not is_inside_tree() or not session.multiplayer.is_server():
 		return
+	# islas-grandes: the patrol's landing grace runs on islands reached by a crossing (2 on); the
+	# first island is where the run starts, nobody lands there.
+	world.island_age_s = 0.0 if _island_index() > 1 else INF
 	spawn_permanent()
 	WeatherManager.phase_changed.connect(apply_phase)
 	apply_phase(WeatherManager.phase())
@@ -115,6 +118,7 @@ func _notification(what: int) -> void:
 func _physics_process(delta: float) -> void:
 	if session != null and session.multiplayer.is_server():
 		check_fires()
+		world.island_age_s += maxf(delta, 0.0)
 		watch.step(delta)
 		raid.step(delta)
 

@@ -101,7 +101,8 @@ func test_sandbar_has_6_palms_and_7_coconuts() -> void:
 	assert_eq(built.palms.size(), 6)
 	assert_eq(built.palm_coconuts, [2, 1, 1, 1, 1, 1] as Array[int])
 	assert_eq(built.problems().size(), 0)
-	assert_eq(built.size, Vector2i(80, 72))
+	# Re-pinned 2026-12-11 (islas-grandes): the grid grows right and down for the east arm and the south-east lobe (was 80×72).
+	assert_eq(built.size, Vector2i(112, 92))
 
 
 func test_only_the_hut_is_shaded() -> void:
@@ -176,7 +177,8 @@ func test_a_thousand_land_cells() -> void:
 	for cell: Vector2i in built.terrain.cells:
 		if _land(cell):
 			land += 1
-	assert_between(land, 940, 1100)
+	# Re-pinned 2026-12-11 (islas-grandes): about 1.76 times the land, 1,747 cells (was 940-1,100 round 995).
+	assert_between(land, 1650, 1800)
 
 
 ## Each spawn is 20-30 tiles from the next in join order; the first and the last may be far apart.

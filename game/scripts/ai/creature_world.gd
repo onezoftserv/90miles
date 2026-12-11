@@ -33,6 +33,9 @@ var watch: PatrolWatch = null
 ## The island's layout id and the run's seed, which seed a squad's random walk.
 var island_id: StringName = &""
 var island_run_seed: int = 0
+## Host: seconds since this island's creatures started (islas-grandes: the patrol's landing grace).
+## INF in a world no spawner runs, so a hand-built world has no grace.
+var island_age_s: float = INF
 ## Where creature ids are read from (the session's catalog; the game's content by default).
 var catalog: ContentCatalog = null
 

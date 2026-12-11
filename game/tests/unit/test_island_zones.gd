@@ -27,7 +27,8 @@ const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 ## the last, over these 40 islands.
 const TOUR_FLOOR_S: Dictionary[int, float] = {3: 40.0, 6: 100.0}
 ## The grid of the first and of the last reef (`island_growth.tres`, stages 1 and 4).
-const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(96, 72), 6: Vector2i(128, 128)}
+## Re-pinned 2026-12-11 (islas-grandes): island 3 is 112x84 (it was 96x72); island 6 is unchanged.
+const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128, 128)}
 ## The reef's fallback island (run seed 9090, index 0), recorded on Linux with Godot 4.7.2 on
 ## 2026-12-08. Re-record on purpose when the template or the algorithm changes.
 ## Re-recorded 2026-12-08 (fire-anywhere: 2 dry grass in the scrub); it was d9d43841…db2f.
@@ -369,8 +370,9 @@ func test_one_player_travels_from_reef_to_reef() -> void:
 	var expected: Dictionary = IslandSource.resolve(REEF, 4, 1)
 	assert_eq(IslandSource.hash_of(shell.travel.island.layout), expected["island_hash"], "island 4 of the reef for run seed 1")
 	assert_ne(expected["island_hash"], ReefSamples.island(1).island_hash, "another island than the first reef")
-	assert_eq(shell.travel.island.built.size, Vector2i(128, 96), "the second reef is bigger than the first")
-	assert_eq(ReefSamples.island(1).built.size, Vector2i(96, 72))
+	# Re-pinned 2026-12-11 (islas-grandes): island 4 is 128x104 (it was 128x96), island 3 112x84 (96x72).
+	assert_eq(shell.travel.island.built.size, Vector2i(128, 104), "the second reef is bigger than the first")
+	assert_eq(ReefSamples.island(1).built.size, SIZES[3])
 	assert_eq(shell.travel.history.current_index(), 4)
 	assert_eq(shell.session.island_difficulty().players, 1, "exactly one player")
 	assert_eq(CreatureNav.cell_of(shell.session.body(1).global_position), shell.travel.island.built.landing_cells()[0], "on the first landing cell")

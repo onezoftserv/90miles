@@ -203,8 +203,9 @@ func test_a_solo_run_starts_on_the_sandbar() -> void:
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
 	assert_eq(shell.session.pickups.get_child_count(), 22)
 	assert_eq(shell.island.get_node("Palms").get_child_count(), 6)
-	assert_eq(body.camera.limit_right, 80 * 16)
-	assert_eq(body.camera.limit_bottom, 72 * 16)
+	# Re-pinned 2026-12-11 (islas-grandes): the sandbar's grid is 112×92 (was 80×72).
+	assert_eq(body.camera.limit_right, 112 * 16)
+	assert_eq(body.camera.limit_bottom, 92 * 16)
 
 
 func test_leaving_the_run_frees_the_island_and_pickups() -> void:

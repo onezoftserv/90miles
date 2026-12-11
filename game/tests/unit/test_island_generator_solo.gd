@@ -63,8 +63,9 @@ func test_the_island_scene_builds_a_generated_reef() -> void:
 	scene.layout = island.layout
 	scene.with_creatures = false
 	add_child_autofree(scene)
-	assert_eq(scene.built.size, Vector2i(96, 72))
-	assert_eq(scene.bounds, Rect2i(0, 0, 1536, 1152), "1,536 x 1,152 px")
+	# Re-pinned 2026-12-11 (islas-grandes): island 3 is 112×84 cells (1,792 × 1,344 px); it was 96×72.
+	assert_eq(scene.built.size, Vector2i(112, 84))
+	assert_eq(scene.bounds, Rect2i(0, 0, 1792, 1344), "1,792 x 1,344 px")
 	assert_eq(scene.terrain.cells.size(), island.built.terrain.cells.size())
 	assert_eq(scene.palms.size(), island.built.palms.size())
 	assert_eq(scene.palms.size(), 3, "a grove of 3 palms")

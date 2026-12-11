@@ -14,7 +14,9 @@ extends GutTest
 ## its growth row, 96×72 with four or five zones), on Linux with Godot 4.7.2; it was 68121d3d…04be.
 ## Re-recorded 2026-12-10 (reef-shapes: island 3 is painted in the family and facing its run is
 ## dealt; run seed 1's is a herradura, mirrored or turned); it was 58d9ca0f…69f3.
-const RECORDED_HASH: String = "abe6c8aa40db8b4a0f88fc30ac27ca2ff67871052628f89f52705eaa0d66a5e3"
+## Re-recorded 2026-12-11 (islas-grandes: island 3 is 112×84 with 1,900 to 2,300 land cells), on
+## Linux with Godot 4.7.2; it was abe6c8aa…a5e3.
+const RECORDED_HASH: String = "6b2889954812a3146eec66d4e0497ab9168b8f67989ac12efdcc35d75d8cc7a9"
 
 var island: GeneratedIsland
 

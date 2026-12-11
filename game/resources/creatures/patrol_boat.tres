@@ -63,6 +63,7 @@ landing_speed_tiles_s = 2.0
 point_search_s = 3.0
 point_search_tiles = 3.0
 capture_grace_s = 60.0
+landing_squad_grace_s = 60.0
 soldier_day_sight_deg = 120.0
 soldier_day_sight_tiles = 8.0
 soldier_night_sight_deg = 60.0

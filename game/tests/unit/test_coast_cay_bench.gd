@@ -13,7 +13,8 @@ const COAST: StringName = &"coast_cay"
 const BENCH_NAME: StringName = &"HutWorkbench"
 ## The coast cay's land cells before the bench (island-generation "Handmade coast cay"). 1,018 since
 ## coast-cay-reshape: the bight, the rock's taper and the jogs, paid back by the arms' ends (was 1,021).
-const LAND_CELLS: int = 1018
+## Re-pinned 2026-12-11 (islas-grandes): 1,792 with the north-east hook and its spit (was 1,018).
+const LAND_CELLS: int = 1792
 ## guardacostas-stealth smoke rule: a lit fire within this many tiles of the sea is seen at night.
 const NIGHT_SMOKE_TILES: float = 2.0
 ## A fire placed at the bench lands on the player's cell or the nearest free one within 1 tile, and

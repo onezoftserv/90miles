@@ -24,8 +24,9 @@ const STEPS_8: Array[Vector2i] = [
 ## The percentage of runs in which the still player in the open is spotted, measured with the real
 ## plan on 2026-11-15 (design.md "Changes from the build plan", group 6), and again on 2026-12-11 with
 ## the 8-tile day sight of guardacostas-aprieta (50 and 52 before).
-const SANDBAR_SHARE: float = 82.0
-const COAST_SHARE: float = 85.0
+## Re-pinned 2026-12-11 (islas-grandes): the bigger islands take them to 68% and 63% (was 82 and 85).
+const SANDBAR_SHARE: float = 68.0
+const COAST_SHARE: float = 63.0
 
 var patrol: PatrolData
 

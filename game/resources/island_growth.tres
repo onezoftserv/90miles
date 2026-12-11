@@ -7,24 +7,24 @@
 script = ExtResource("2_row")
 chain_id = &"reef_traps"
 from_stage = 1
-grid_size = Vector2i(96, 72)
-land_cells = Vector2i(1100, 1450)
-land_fraction = Vector2(0.155, 0.215)
+grid_size = Vector2i(112, 84)
+land_cells = Vector2i(1900, 2300)
+land_fraction = Vector2(0.19, 0.26)
 max_inland_distance_tiles = 16
-shape_length_tiles = Vector2i(80, 98)
+shape_length_tiles = Vector2i(106, 124)
 shape_bend_degrees = Vector2i(170, 215)
-shape_half_width_tiles = Vector2i(6, 9)
+shape_half_width_tiles = Vector2i(7, 10)
 shape_even_turns = true
-shape_min_spine_tiles = 78
+shape_min_spine_tiles = 100
 raft_site_walk_s = Vector2(3, 8)
-far_end_walk_s = Vector2(16, 34)
+far_end_walk_s = Vector2(18, 40)
 poi_walk_s = Dictionary[StringName, Vector2]({
-&"flotsam_line": Vector2(4, 15),
-&"palm_grove": Vector2(4, 26),
-&"lobster_traps": Vector2(12, 34),
-&"limestone_cave": Vector2(8, 32),
-&"balsa_vacia": Vector2(11, 34),
-&"uvero": Vector2(6, 30)
+&"flotsam_line": Vector2(4, 16),
+&"palm_grove": Vector2(5, 30),
+&"lobster_traps": Vector2(14, 40),
+&"limestone_cave": Vector2(10, 38),
+&"balsa_vacia": Vector2(13, 40),
+&"uvero": Vector2(7, 36)
 })
 poi_count = Vector2i(4, 5)
 guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"balsa_vacia"])
@@ -38,15 +38,15 @@ rolled_poi_count = Vector2i(0, 1)
 script = ExtResource("2_row")
 chain_id = &"reef_traps"
 from_stage = 2
-grid_size = Vector2i(128, 96)
-land_cells = Vector2i(2000, 2600)
-land_fraction = Vector2(0.16, 0.22)
+grid_size = Vector2i(128, 104)
+land_cells = Vector2i(2400, 3100)
+land_fraction = Vector2(0.17, 0.24)
 max_inland_distance_tiles = 16
-shape_length_tiles = Vector2i(135, 165)
+shape_length_tiles = Vector2i(140, 170)
 shape_bend_degrees = Vector2i(170, 215)
-shape_half_width_tiles = Vector2i(6, 9)
+shape_half_width_tiles = Vector2i(7, 10)
 shape_even_turns = true
-shape_min_spine_tiles = 125
+shape_min_spine_tiles = 128
 raft_site_walk_s = Vector2(3, 8)
 far_end_walk_s = Vector2(25, 45)
 poi_walk_s = Dictionary[StringName, Vector2]({
@@ -69,9 +69,9 @@ rolled_poi_count = Vector2i(1, 1)
 script = ExtResource("2_row")
 chain_id = &"reef_traps"
 from_stage = 3
-grid_size = Vector2i(128, 112)
-land_cells = Vector2i(2700, 3300)
-land_fraction = Vector2(0.18, 0.24)
+grid_size = Vector2i(128, 120)
+land_cells = Vector2i(3250, 3950)
+land_fraction = Vector2(0.2, 0.26)
 max_inland_distance_tiles = 16
 shape_length_tiles = Vector2i(185, 210)
 shape_bend_degrees = Vector2i(235, 270)
@@ -101,8 +101,8 @@ script = ExtResource("2_row")
 chain_id = &"reef_traps"
 from_stage = 4
 grid_size = Vector2i(128, 128)
-land_cells = Vector2i(3400, 4100)
-land_fraction = Vector2(0.2, 0.26)
+land_cells = Vector2i(4100, 4900)
+land_fraction = Vector2(0.24, 0.31)
 max_inland_distance_tiles = 16
 shape_length_tiles = Vector2i(235, 260)
 shape_bend_degrees = Vector2i(285, 320)
