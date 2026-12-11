@@ -41,6 +41,8 @@ var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var shown_at_s: float = 0.0
 ## The landing card while it plays, else null.
 var ending: LibretaEnding
+# el-album: "Álbum: 5 de 13" beside the other totals, made once from the texts label.
+var _album: Label = null
 
 @onready var panel: PanelContainer = $Panel
 @onready var heading: Label = %Heading
@@ -136,7 +138,8 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	# endings-progression "Run summary totals": each shows only once there is something to count.
 	companions.visible = shown.companions_saved > 0 or shown.companions_lost > 0
 	texts.visible = shown.texts_found > 0
-	extras.visible = companions.visible or texts.visible
+	_show_album(shown)
+	extras.visible = companions.visible or texts.visible or (_album != null and _album.visible)
 	for child: Node in _rows.get_children():
 		_rows.remove_child(child)
 		child.queue_free()
@@ -281,3 +284,16 @@ func row(index: int) -> SummaryRow:
 	if index < 0 or index >= _rows.get_child_count():
 		return null
 	return _rows.get_child(index) as SummaryRow
+
+
+
+func _show_album(shown: RunSummary) -> void:
+	if _album == null and texts != null and texts.get_parent() != null:
+		_album = texts.duplicate() as Label
+		_album.unique_name_in_owner = false
+		_album.name = "Album"
+		texts.get_parent().add_child(_album)
+	if _album == null:
+		return
+	_album.text = "Álbum: %d de %d" % [shown.album_seen, shown.album_total]
+	_album.visible = shown.album_total > 0 and shown.album_seen > 0

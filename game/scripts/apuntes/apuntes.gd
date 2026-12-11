@@ -5,10 +5,13 @@ extends RefCounted
 ## written, and which of them are "in use" (at most the table's `max_in_use`; a note's small perk
 ## counts only while it is in use). A kind is written after `watch_s` seconds of unbroken watching;
 ## a frame in which it is not watched starts its count again. A new note goes in use while there
-## is room. Nothing is kept between runs.
+## is room. el-album: a kind the player wrote down in an earlier run (`known`, from the profile)
+## takes `KNOWN_WATCH_FACTOR` of the watching: you know what to look for.
 
 ## The key of a kind's entry in the libreta (`Libreta.write_note`).
 const NOTE_KEY: String = "apunte_%s"
+## el-album: the share of the table's watch time a kind known from an earlier run takes.
+const KNOWN_WATCH_FACTOR: float = 0.5
 
 var table: ApuntesTable = null
 ## The kinds written, oldest first.
@@ -17,6 +20,8 @@ var written: Array[StringName] = []
 var in_use: Array[StringName] = []
 ## Grows with every change, so a page knows when to redraw.
 var version: int = 0
+## el-album: the kinds written down in earlier runs (the profile's album).
+var known: PackedStringArray = []
 
 var _watched_s: Dictionary[StringName, float] = {}
 
@@ -43,7 +48,13 @@ func progress(creature_id: StringName) -> float:
 		return 1.0
 	if table == null or table.watch_s <= 0.0:
 		return 0.0
-	return clampf(_watched_s.get(creature_id, 0.0) / table.watch_s, 0.0, 1.0)
+	return clampf(_watched_s.get(creature_id, 0.0) / watch_s_for(creature_id), 0.0, 1.0)
+
+
+## Seconds of watching `creature_id` takes: less for a kind known from an earlier run.
+func watch_s_for(creature_id: StringName) -> float:
+	var full: float = table.watch_s if table != null else 0.0
+	return full * KNOWN_WATCH_FACTOR if known.has(String(creature_id)) else full
 
 
 ## One frame of `delta` seconds in which the kinds in `watched` were watched unseen and no other
@@ -60,7 +71,7 @@ func observe(watched: Array[StringName], delta: float) -> Array[StringName]:
 			continue
 		var total: float = _watched_s.get(id, 0.0) + maxf(delta, 0.0)
 		_watched_s[id] = total
-		if total + 0.0001 >= table.watch_s:
+		if total + 0.0001 >= watch_s_for(id):
 			_watched_s.erase(id)
 			written.append(id)
 			if in_use.size() < table.max_in_use:

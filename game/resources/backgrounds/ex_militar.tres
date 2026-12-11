@@ -1,6 +1,12 @@
 [gd_resource type="Resource" script_class="BackgroundData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/background_data.gd" id="1_background"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Modifier_melee"]
+script = ExtResource("2_modifier")
+stat = 16
+value = 1.5
 
 [resource]
 script = ExtResource("1_background")
@@ -9,6 +15,7 @@ description_en = "Three years of service digging trenches for an invasion that n
 skill_summary_es = "Sigilo y combate: hace menos ruido, pega más duro"
 skill_summary_en = "Stealth and combat: quieter, hits harder"
 skills = Array[int]([6, 7])
+modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_melee")])
 mania_es = "Duerme con un ojo abierto: se cansa más."
 mania_en = "Sleeps with one eye open: tires faster."
 meter_drain_per_min = Dictionary[int, float]({

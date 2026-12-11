@@ -208,9 +208,14 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
 - [x] `guardacostas-capture`, hooked to `patrol_alerted`: the chase at sea, the shore squad, capture, free-a-captive, the `la_captura` scene with its persuasion check, the release at the next island and the previous-island restart, taken captives, fade with distance as data, and the router branch for capture on the final crossing. The owner accepted (a) on all eleven decisions and approved the build on 2026-11-15; it was built test-first the same day in three PRs: #73 (data, island history, conditions), the capture loop (chase, sight, squad, captives, whole-party capture, the scene, sync) and the cues, fade, the two-process run and the docs. Not archived: it archives after `guardacostas-stealth`. The final crossing's `devuelto` waits for the final crossing (the router emits `run_devuelto`); the persuasion check passes only with a fixture background until the backgrounds change ships. `la_captura` sets `almendron_hundido`.
 - [ ] `balsero-lore` 9b.1: the `almendron_hundido` gate test on the chain route rows. `guardacostas-capture` sets the flag; the gate comes with the chain rows.
 - [ ] Eels, barracuda, man o' war, mosquitoes, crocodile grab, fire ants, manchineel
-- [ ] Bosses: cutter chase, old crocodile nest, tiger shark dives
+- [ ] Bosses: cutter chase, old crocodile nest (the tiger shark is built: `el-tigre`)
 - [ ] Lighthouse, storm key, shipwreck reef and final approach chains
 - [ ] Hurricane night and the Florida Straits crossing
+- [ ] Third DST pass (2026-12-11, owner: "bring more ideas and mechanics from Don't Starve", plus its HUD, text and animation patterns), each its own OpenSpec change and PR, calls recorded in each proposal:
+  - [x] `la-pelea`: the attack button swings what you hold at the nearest creature in reach; sneak hits ×3 (short blade ×5), weapon wear, the struck one turns on you and calls its kind, kills drop loot and are counted, hit flash and death puff on every peer. People are never struck
+  - [x] `la-morena`: the moray waits hidden in the reef shallows (bubbles), rises at whoever walks into reach, bites once with bleeding and hides 20 s; creep past, step back during the tell, or jab it first. `HiddenAmbush` brain for later ambushers
+  - [x] `el-tigre`: the reef chain's boss on island 5: circles deep swimmers and strikes for 60, a hit in its 1.6 s tell drives it off 120 s, enraged under half health, rams a launching raft for 25 while it hunts; a boss bar near it
+  - [x] `el-album`: creatures seen, noted and killed are kept on this machine across runs; the first sight of a kind ever gets a spoken line held long enough to read; a kind noted before is noted in half the time; "Álbum: N de M" on the summary
 
 ## 7. Milestone E — People
 

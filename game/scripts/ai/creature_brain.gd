@@ -126,6 +126,16 @@ func begin_chase(creature: Creature, world: CreatureWorld, target: PlayerBody, p
 			joined += 1
 
 
+## la-pelea: a player struck it and it lives. By default a creature that chases turns on them and
+## calls its kind (Don't Starve Together's "the struck one picks a fight"); a brain with no chase
+## does nothing. A brain overrides it to flee or to drop what it holds.
+func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
+	if chase_target == by:
+		return
+	if join_chase(creature, world, by):
+		begin_chase(creature, world, by, true)
+
+
 func end_chase() -> void:
 	chase_target = null
 

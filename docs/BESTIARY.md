@@ -31,9 +31,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** Lives in reef holes and lobster traps. Ramón has lost two fingers' worth of patience to them.
 
-**Behavior.** `hidden → strike → retreat`. Invisible until a player steps on an adjacent reef tile at low tide or pulls a trap. Bites once (15 damage + bleeding), then hides for 20 s. Bubbles on the tile are the tell (visible with Navigation ≥1).
+**Behavior.** `hidden → strike → retreat` (built in `la-morena`, 2026-12-11). Hidden in a hole in the reef's shallows; bubbles over the hole are always drawn. A player who is not creeping and comes within 1.25 tiles makes it rise over 0.7 s (the tell); if they are still in reach it bites once (15 damage + bleeding), then hides for 20 s. 20 health; one raw fish when killed.
 
-**Counters.** Walk the long way at low tide; poke holes with the spear first; have a *Pescador* pull traps (they read the bubbles).
+**Counters.** Creep past crouched, walk the long way, or step back during the tell; jab the hole with the spear first (a sneak hit kills it unseen).
 
 **Reference.** Brogue's submerged eels.
 
@@ -69,7 +69,9 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Behavior.** Hunts the reef around the shipwreck island while you salvage the wreck. Unlike reef sharks, it does not need blood: it strikes anyone in deep water every 20 s. 60 damage. It breaks a raft in two hits. Can be driven off for 2 minutes by: a spear hit to the gills (needs Combat ≥2), a signal fire on the water (burning tarp), or the dolphin pod arriving at dawn.
 
-**Win condition.** You do not kill it. You get the boat's engine or oars out of the wreck in three dives while it circles, and leave.
+**Built (`el-tigre`, 2026-12-11).** On the run's island 5 only. 300 health; any swimmer in deep water is circled and struck (60 + bleeding, 1.6 s tell). A hit landed during the tell drives it out to sea for 120 s; under half its health its circles are half as long. While it hunts, a raft launching from its island is rammed once for 25 integrity. A boss bar names it near it. It can be killed, slowly (6 raw fish).
+
+**Win condition (first draft, not built).** You do not kill it. You get the boat's engine or oars out of the wreck in three dives while it circles, and leave.
 
 **Reference.** SPD's boss floors are set pieces with a trick; Brogue's "machines".
 
@@ -95,7 +97,7 @@ Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far)
 
 **Lore.** The beaches crawl at night. In Cuba the blue crabs cross the roads in March and the cars crush thousands; here they get even.
 
-**Behavior.** Spawn at night on any beach, 4–8. Fast, 3 health, 5 damage pinch (bleeding 10%), at most 3 pinches a crab a night (`tuning-pass-1`: then it runs off and leaves players alone, so a beach's six crabs cannot kill a healthy player who stands still), and never a player the patrol's squad holds. Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light.
+**Behavior.** Spawn at night on any beach, 4–8. Fast, 6 health (la-pelea: a fist takes two hits, a knife one; it drops one raw crab), 5 damage pinch (bleeding 10%), at most 3 pinches a crab a night (`tuning-pass-1`: then it runs off and leaves players alone, so a beach's six crabs cannot kill a healthy player who stands still), and never a player the patrol's squad holds. Their real job is **theft**: any stash not in a sealed container loses 1 food item per crab per minute. They flee from fire light.
 
 **Counters.** Seal caches (jug with lid, buried). Keep a fire. Hunt them: they are food (cook them, raw crab is 30% poison).
 

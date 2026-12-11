@@ -43,6 +43,9 @@ enum Behavior {
 	NEST,
 	## perro-flaco: a stray that follows whoever feeds it (game/scripts/ai/stray_follow.gd).
 	STRAY_FOLLOW,
+	## el-tigre: the reef chain's boss, a shark that is driven off by a hit in its tell and rams a
+	## launching raft (game/scripts/ai/tiger_hunt.gd).
+	TIGER_HUNT,
 }
 
 ## How it treats players.
@@ -111,6 +114,11 @@ enum BossKind {
 @export_multiline var hint_es: String = ""
 ## Codex counter text in English.
 @export_multiline var hint_en: String = ""
+## el-album: what a balsero says the first time they ever see one (Don't Starve Together's examine
+## line), in Spanish; empty says nothing.
+@export_multiline var sight_line_es: String = ""
+## el-album: the English sight line.
+@export_multiline var sight_line_en: String = ""
 ## Codex section.
 @export var category: Category = Category.SEA
 ## Codex sort order; expansion entries use the bestiary # (16-35).

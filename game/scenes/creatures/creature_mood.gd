@@ -35,6 +35,13 @@ const TWIG: Color = Color(0.4, 0.22, 0.19)
 const GULL: Color = Color(0.95, 0.95, 0.95)
 const GULL_WING: Color = Color(0.6, 0.62, 0.68)
 const BEAK: Color = Color(0.95, 0.7, 0.2)
+## la-morena: the eel's skin, its spots, and the bubbles over its hole.
+const EEL: Color = Color(0.36, 0.42, 0.2)
+const EEL_SPOT: Color = Color(0.82, 0.78, 0.45)
+const BUBBLE: Color = Color(0.86, 0.95, 1.0, 0.85)
+## la-morena: seconds one bubble takes to rise, and how many rise at once.
+const BUBBLE_S: float = 1.4
+const BUBBLES: int = 3
 
 ## What is drawn now (tests read these).
 var level: int = 0
@@ -161,6 +168,8 @@ func _draw_shape() -> void:
 			_draw_hutia()
 		&"gull_colony":
 			_draw_colony()
+		&"morena":
+			_draw_morena()
 
 
 # A thin dog in side view, feet on the creature's position; lying flat when asleep.
@@ -189,6 +198,31 @@ func _draw_hutia() -> void:
 	draw_rect(Rect2(side * 5.0, -6.0, 1.0, 1.0), OUTLINE)
 	draw_rect(Rect2(side * 3.0 - 0.5, -8.0, 1.0, 1.0), HUTIA_DARK)
 	draw_line(Vector2(-side * 5.0, -2.0), Vector2(-side * 8.0, -1.0), HUTIA_DARK, 1.0)
+
+
+# la-morena: bubbles rising over its hole while it hides; its spotted head out of the water as it
+# rises (growing with the windup) and while it sinks back.
+func _draw_morena() -> void:
+	var creature := get_parent() as Creature
+	var state: StringName = CreatureTell.state_of(creature) if creature != null else &""
+	for index: int in BUBBLES:
+		var t: float = fmod(_clock_s / BUBBLE_S + float(index) / BUBBLES, 1.0)
+		var at := Vector2((index - 1) * 2.5, -1.0 - t * 6.0)
+		var colour := BUBBLE
+		colour.a *= 1.0 - t
+		draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), colour)
+	if state == &"hidden" or state.is_empty():
+		return
+	var out: float = 1.0
+	if state == &"rise" and creature != null:
+		out = clampf(creature.windup, 0.15, 1.0)
+	var side: float = -1.0 if _facing_left else 1.0
+	var height: float = 3.0 + 7.0 * out
+	_box(Rect2(-2.0, -height, 4.0, height), EEL)
+	_box(Rect2(-2.0 + side * 1.0, -height - 2.0, 5.0, 3.0), EEL)
+	draw_rect(Rect2(side * 2.0, -height - 1.0, 1.0, 1.0), OUTLINE)
+	draw_rect(Rect2(-1.0, -height * 0.6, 1.0, 1.0), EEL_SPOT)
+	draw_rect(Rect2(0.0, -height * 0.3, 1.0, 1.0), EEL_SPOT)
 
 
 # A ring of twigs with three gulls sitting on it; they stand up as it stirs.

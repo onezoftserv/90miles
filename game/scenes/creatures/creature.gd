@@ -72,6 +72,13 @@ var tangled_s: float = 0.0:
 var tangled: bool = false
 ## Synced (perro-flaco): how many times it has barked; every peer draws and plays a bark as it grows.
 var voice_serial: int = 0
+## Host (la-pelea): the health it has left; set from its data when it enters the tree. A creature
+## whose data has no health cannot be struck.
+var health_left: float = 0.0
+## Synced (la-pelea): how many times it has been struck; every peer flashes it white as it grows.
+var hit_serial: int = 0
+## la-pelea: it is about to be freed by a killing blow (no second death, no second loot).
+var slain: bool = false
 ## Host (noisy-nests): its stir meter, made on its first tick when its data has stir rules.
 var stir: Stir = null
 ## Host (sueno-acumulado): seconds of sleep left, and how many times it has been put to sleep.
@@ -97,6 +104,11 @@ static func make(creature_data: CreatureData) -> Creature:
 func _ready() -> void:
 	add_to_group(GROUP)
 	add_child(NetOver.new())  # enredado: drawing only.
+	add_child(HitFlash.new())  # la-pelea: drawing only.
+	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
+		add_child(BossBar.new())  # el-tigre: drawing only.
+	if data != null and health_left <= 0.0:
+		health_left = float(data.health)
 	var shoo_counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
 	interactable.hold_time_s = data.interact_hold_s if data != null else 0.0
 	if data != null and not data.interact_prompt_id.is_empty():
@@ -123,7 +135,10 @@ func _ready() -> void:
 ## none.
 func attach_sync() -> void:
 	var config := SceneReplicationConfig.new()
-	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled"]
+	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled", ".:hit_serial"]
+	# el-tigre: a bodied boss's health reaches every peer for its bar.
+	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
+		properties.append(".:health_left")
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
 		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])
@@ -263,6 +278,46 @@ func shoo(by: Node2D) -> bool:
 	var fled: bool = brain.shoo(self, by)
 	state_id = brain.state
 	return fled
+
+
+## Host (la-pelea): `by` struck it for `amount`. It turns on its attacker (its brain decides how),
+## or, at no health left, dies: its loot lands where it stood, the run counts the kill, every peer
+## sees it go. Returns true when the blow killed it.
+func struck(amount: float, by: Node2D) -> bool:
+	if slain or data == null or data.health <= 0 or amount <= 0.0:
+		return false
+	health_left -= amount
+	hit_serial += 1
+	if asleep:
+		wake()
+	if health_left > 0.0:
+		if brain != null and world != null and by is PlayerBody:
+			brain.on_struck(self, world, by as PlayerBody)
+			state_id = brain.state
+		return false
+	_die()
+	return true
+
+
+# Host: the loot on the ground, the kill counted, the puff on every peer, and gone.
+func _die() -> void:
+	slain = true
+	health_left = 0.0
+	interactable.enabled = false
+	var session := CoopSession.of(self)
+	if session != null:
+		for id: StringName in data.loot:
+			if data.loot[id] > 0:
+				session.spawn_pickup(id, data.loot[id], position)
+		# What it stole falls where it died.
+		for id: StringName in carried:
+			if carried[id] > 0:
+				session.spawn_pickup(id, carried[id], position)
+		carried.clear()
+		session.show_kill(global_position)
+	if world != null:
+		world.record.count_kill(data.id)
+	queue_free()
 
 
 func _physics_process(delta: float) -> void:
