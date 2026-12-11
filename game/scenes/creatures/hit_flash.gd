@@ -8,6 +8,9 @@ const NODE_NAME: StringName = &"HitFlash"
 const BRIGHT: Color = Color(3.0, 3.0, 3.0, 1.0)
 
 var _seen: int = 0
+## el-chispazo: which side the next spark shows on (it alternates).
+var _side: float = 1.0
+var _has_seen: bool = false
 var _left_s: float = 0.0
 var _flash_s: float = PeleaTuning.standard().flash_s
 
@@ -22,8 +25,13 @@ func _process(delta: float) -> void:
 		return
 	var serial: Variant = creature.get(&"hit_serial")
 	if typeof(serial) == TYPE_INT and serial != _seen:
+		# el-chispazo: a spark for each new blow; the count a joining peer first reads is no blow.
+		if _has_seen and serial > _seen:
+			creature.add_child(HitSpark.new(_side))
+			_side = -_side
 		_seen = serial
 		_left_s = _flash_s
+	_has_seen = typeof(serial) == TYPE_INT
 	if _left_s > 0.0:
 		_left_s -= delta
 		creature.modulate = BRIGHT if _left_s > 0.0 else Color.WHITE
