@@ -2,7 +2,7 @@
 
 ## References
 
-- **Don't Starve Together** ([Wilson](https://dontstarve.wiki.gg/wiki/Wilson) and the other character pages' animation clips, and the game itself as played): every action plays a squashing wind-up and release, a hit makes the figure flinch, and idle characters breathe and fidget. Borrowed: a flinch on a hit, a bend to pick up and a breath while idle, as a spring on one scale instead of drawn frames. Rejected: idle fidgets (they need drawn frames per look).
+- **Don't Starve Together** (the owner's ask for its animation patterns; no wiki page documents its animation timing, so the details here are [unverified] and from the game as played): actions wind up and release with a squash, a hit makes the figure flinch, and idle characters breathe and fidget. Borrowed: a flinch on a hit, a bend to pick up and a breath while idle, as a spring on one scale instead of drawn frames. Rejected: idle fidgets (they need drawn frames per look).
 - **Shattered Pixel Dungeon** `sprites/HeroSprite.java` (`idle` animation: two frames at 1 fps) and `sprites/CharSprite.java` (`jump`, `flash`): an idle body alternates two frames, a stepped breath; a hit is a flash. Borrowed: the stepped breath (our two "frames" are the figure and the figure one pixel taller).
 - **Brogue CE** and **DCSS**: ASCII and tiles with no per-actor tweening; nothing to borrow for this.
 
