@@ -47,7 +47,7 @@ func test_the_log_keeps_the_last_8_newest_first() -> void:
 func test_a_broken_entry_is_dropped() -> void:
 	var config := ConfigFile.new()
 	config.set_value(Perfil.META, "version", 1)
-	config.set_value(Perfil.BITACORA_SECTION, "runs", [{"number": 1, "islands": 2, "days": 1, "landed": false, "cause": "Sed"}, {"number": "x"}, 7])
+	config.set_value(Perfil.BITACORA_SECTION, "runs", [{"number": 1, "islands": 2, "days": 1, "landed": false, "end": "Sed"}, {"number": "x"}, 7])
 	config.save(perfil_path)
 	assert_eq(Perfil.load_from(perfil_path).run_log.size(), 1)
 
@@ -94,4 +94,4 @@ func test_solo_a_finished_run_is_logged_with_its_cause() -> void:
 	LibretaKeeper.of(shell.session).close_run(summary)
 	var read := Perfil.load_from(Perfil.path_beside(settings_path))
 	assert_eq(read.run_log.size(), 1)
-	assert_eq(read.run_log[0], {"number": 1, "islands": 2, "days": 3, "landed": false, "cause": "Sed"})
+	assert_eq(read.run_log[0], {"number": 1, "islands": 2, "days": 3, "landed": false, "end": "Sed"})

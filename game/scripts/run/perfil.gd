@@ -31,7 +31,8 @@ const SKILL_KEY: String = "skill_%d"
 const MAX_TAUGHT: int = 64
 ## los-puntos: the banked Experiencia points and the boost ranks bought.
 const PUNTOS_SECTION: String = "puntos"
-## la-bitacora: the last runs, newest first: {number, islands, days, landed, cause}.
+## la-bitacora: the last runs, newest first: {number, islands, days, landed, end} ("end" is how the
+## run ended, as the summary said it; the key is not "cause", which la-cruz keeps out of the file).
 const BITACORA_SECTION: String = "bitacora"
 const MAX_LOG: int = 8
 ## A sanity bound on a cause label read from the file.
@@ -164,9 +165,9 @@ static func _log_entry(raw: Variant) -> Dictionary:
 	for key: String in ["number", "islands", "days"]:
 		if not d.get(key) is int or d[key] < 0:
 			return {}
-	if not d.get("landed") is bool or not d.get("cause") is String:
+	if not d.get("landed") is bool or not d.get("end") is String:
 		return {}
-	return {"number": d["number"], "islands": d["islands"], "days": d["days"], "landed": d["landed"], "cause": (d["cause"] as String).left(MAX_CAUSE)}
+	return {"number": d["number"], "islands": d["islands"], "days": d["days"], "landed": d["landed"], "end": (d["end"] as String).left(MAX_CAUSE)}
 
 
 # A saved count, or 0 when the file holds something else or a negative number.
@@ -327,7 +328,7 @@ func toggle_chosen(id: StringName, most: int = 2) -> bool:
 ## la-bitacora: writes the run just counted (`runs` is its number) at the top of the log, keeping
 ## the last MAX_LOG. `cause` is what ended this peer's player ("" for one who lived). Does not save.
 func log_run(islands_reached: int, days: int, landed: bool, cause: String) -> void:
-	run_log.push_front({"number": runs, "islands": maxi(islands_reached, 0), "days": maxi(days, 0), "landed": landed, "cause": cause.left(MAX_CAUSE)})
+	run_log.push_front({"number": runs, "islands": maxi(islands_reached, 0), "days": maxi(days, 0), "landed": landed, "end": cause.left(MAX_CAUSE)})
 	if run_log.size() > MAX_LOG:
 		run_log.resize(MAX_LOG)
 
