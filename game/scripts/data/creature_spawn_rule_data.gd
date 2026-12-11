@@ -55,6 +55,8 @@ enum Anchor {
 @export_range(0.0, 1.0) var chance: float = 1.0
 ## Minimum distance from the shoreline, in tiles.
 @export var min_shore_distance_tiles: int = 0
+## el-tigre: the island numbers of the run (1-based) it spawns on; empty means any island.
+@export var island_indices: Array[int] = []
 ## false means it spawns but ignores players (lighthouse dawn patrol).
 @export var hostile: bool = true
 

@@ -225,6 +225,8 @@ var _built_sites: Dictionary[String, bool] = {}
 var anima: Anima = Anima.new()
 ## Host: when each peer last shooed a creature.
 var _shoo_at_s: Dictionary[int, float] = {}
+## Host (la-pelea): every player's swings and how soon each may swing again.
+var pelea: Pelea = Pelea.new()
 ## Host: seconds until the next periodic clock message.
 var _resync_left_s: float = 0.0
 var _started: bool = false
@@ -1213,6 +1215,62 @@ func request_shoo(creature_name: String) -> void:
 	var creature := entities.get_node_or_null(NodePath(creature_name)) as Creature
 	if player != null and creature != null:
 		creature.shoo(player)
+
+
+## la-pelea: this peer's player swings what they have in hand; the host picks the target.
+func attack() -> void:
+	request_attack.rpc_id(HOST_ID)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func request_attack() -> void:
+	if not multiplayer.is_server():
+		return
+	attack_for(_sender())
+
+
+## Host (la-pelea): `peer`'s player swings now. A player who cannot act, or who is still recovering
+## from the last swing, does nothing. Every peer is shown the swing.
+func attack_for(peer: int) -> Pelea.Outcome:
+	var player := _acting_body(peer)
+	if player == null or player.left_island or player.movement_state == MovementStep.Move.DIVE:
+		return Pelea.Outcome.REFUSED
+	var candidates: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
+		if _is_own(node):
+			candidates.append(node)
+	var outcome: Pelea.Outcome = pelea.swing(player, candidates, clock.call())
+	if outcome == Pelea.Outcome.REFUSED:
+		return outcome
+	var toward: Vector2 = Vector2.ZERO
+	if pelea.last_target != null and is_instance_valid(pelea.last_target):
+		toward = pelea.last_target.global_position - player.global_position
+	show_swing.rpc(peer, toward, outcome != Pelea.Outcome.MISSED)
+	return outcome
+
+
+@rpc("authority", "call_local", "reliable")
+func show_swing(peer_id: int, toward: Vector2, landed: bool) -> void:
+	var player := body(peer_id)
+	if player == null:
+		return
+	var arc := SwingArc.new()
+	arc.direction = toward.normalized() if toward != Vector2.ZERO else Vector2.RIGHT
+	arc.landed = landed
+	player.add_child(arc)
+
+
+## Host (la-pelea): a creature died at `at` (global pixels); every peer draws the puff.
+func show_kill(at: Vector2) -> void:
+	if multiplayer.is_server():
+		draw_kill.rpc(at)
+
+
+@rpc("authority", "call_local", "reliable")
+func draw_kill(at: Vector2) -> void:
+	var puff := DeathPuff.new()
+	add_child(puff)
+	puff.global_position = at
 
 
 # A client-sent name must be one plain child name, never a path to look up.

@@ -53,6 +53,8 @@ static func attach(to: IslandTravel, profile_path: String = Perfil.DEFAULT_PATH)
 	keeper._place_note()
 	# apuntes: what this peer's player notes down by watching, kept beside the libreta.
 	ApuntesKeeper.attach(keeper)
+	# el-album: what this peer's player has learned about the creatures, kept between runs.
+	AlbumKeeper.attach(keeper)
 	return keeper
 
 
@@ -164,6 +166,9 @@ func close_run(summary: RunSummary) -> void:
 	var last: Dictionary = kept.last_entry()
 	if not last.is_empty():
 		perfil.keep_line(last["es"], last["en"])
+	var album := AlbumKeeper.of(session)
+	if album != null:
+		album.close_run(summary)
 
 
 ## The sandbar note's sign, or null when this island has none.

@@ -108,13 +108,35 @@ aware_states = Array[StringName]([&"CHASE", &"ESCORT"])
 mark_states = Array[StringName]([&"POINT_SEARCH"])
 needs_unspotted = true
 
+[sub_resource type="Resource" id="Apunte_morena"]
+script = ExtResource("2_row")
+creature_id = &"morena"
+text_es = "La morena no sale a buscarte: espera en su hueco a que pases parao y bien cerquita. Agacha'o y de lao no se entera."
+text_en = "The moray doesn't come looking: it waits in its hole for you to pass upright and close. Crouched and sideways, it never notices."
+perk = 1
+perk_es = "Marca el hueco de la morena mientras espera."
+perk_en = "Marks the moray's hole while it waits."
+aware_states = Array[StringName]([&"RISE"])
+mark_states = Array[StringName]([&"HIDDEN"])
+
+[sub_resource type="Resource" id="Apunte_el_tigre"]
+script = ExtResource("2_row")
+creature_id = &"el_tigre"
+text_es = "El Tigre da la vuelta al cayo como el jefe de sector: grande, despacio y fijándose en to'. Cuando abre la boca, un golpe en el hocico lo manda pa' lejos."
+text_en = "El Tigre circles the cay like the block warden: big, slow and noticing everything. When it opens its jaws, one blow on the snout sends it far away."
+perk = 1
+perk_es = "Marca al Tigre cuando empieza a rondar."
+perk_en = "Marks El Tigre when it starts to circle."
+aware_states = Array[StringName]([&"CIRCLE", &"STRIKE"])
+mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
+
 [resource]
 script = ExtResource("1_table")
 watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
-rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier")])
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre")])
 bar_size = Vector2(12, 2)
 bar_lift_px = 20.0
 bar_back = Color(0.133, 0.125, 0.204, 1)

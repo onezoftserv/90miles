@@ -1,0 +1,142 @@
+class_name AlbumKeeper
+extends Node
+## el-album: what this peer's player has learned about the creatures, kept between runs in the
+## profile (Don't Starve Together's scrapbook, and its examine lines). A child of the run's
+## IslandTravel beside the libreta keeper, and local like it: nothing is sent and nothing changes
+## the simulation.
+## - The first time this install's player ever sees a kind within sight, they say its sight line
+##   over their head (held long enough to read), and the kind is kept as seen.
+## - A kind the run's apuntes write down is kept as noted; next run it takes half the watching.
+## - At the run's end the kinds killed this run (this peer's record: the host's, or solo) are kept.
+## Works the same with exactly one player offline. Tests call `step` and read `said`.
+
+## A kind was seen for the first time ever, and its line said (empty when it has none).
+signal first_seen(creature_id: StringName, line: String)
+
+const NODE_NAME: StringName = &"Album"
+## Seen within this many tiles.
+const SIGHT_TILES: float = 7.0
+## Seconds between two looks round.
+const LOOK_S: float = 0.25
+## A line is held 1.5 s plus 1 s per this many characters (the capture scene's reading pace).
+const CHARS_PER_S: float = 15.0
+const BASE_SHOW_S: float = 1.5
+## At most one first-sight line at a time: another waits this long after the last one began.
+const GAP_S: float = 1.0
+
+var session: CoopSession = null
+var perfil: Perfil = null
+## Every line said this run, in order (tests read it).
+var said: Array[String] = []
+
+var _look_left_s: float = 0.0
+var _quiet_left_s: float = 0.0
+
+
+## Makes the album keeper of `keeper`'s run, beside it, reading and writing `keeper`'s profile.
+static func attach(keeper: LibretaKeeper) -> AlbumKeeper:
+	var made := AlbumKeeper.new()
+	made.name = NODE_NAME
+	made.session = keeper.session
+	made.perfil = keeper.perfil
+	keeper.travel.add_child(made)
+	var notes := ApuntesKeeper.of(keeper.session)
+	if notes == null:
+		notes = keeper.travel.get_node_or_null(NodePath(ApuntesKeeper.NODE_NAME)) as ApuntesKeeper
+	if notes != null and made.perfil != null:
+		notes.apuntes.known = made.perfil.album_noted
+		notes.noted.connect(made._on_noted)
+	return made
+
+
+## The album keeper of `of_session`'s run, or null.
+static func of(of_session: CoopSession) -> AlbumKeeper:
+	var keeper := LibretaKeeper.of(of_session)
+	if keeper == null or keeper.travel == null:
+		return null
+	return keeper.travel.get_node_or_null(NodePath(NODE_NAME)) as AlbumKeeper
+
+
+## How long a line of `text` is held over the speaker.
+static func show_s_for(text: String) -> float:
+	return BASE_SHOW_S + float(text.length()) / CHARS_PER_S
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+## One frame of `delta` seconds: looks round every LOOK_S for a kind never seen before.
+func step(delta: float) -> void:
+	_quiet_left_s = maxf(_quiet_left_s - delta, 0.0)
+	_look_left_s -= delta
+	if _look_left_s > 0.0:
+		return
+	_look_left_s = LOOK_S
+	if perfil == null or not is_instance_valid(session) or not session.is_inside_tree() or _quiet_left_s > 0.0:
+		return
+	var watcher := _local_body()
+	if watcher == null or watcher.meters.dead:
+		return
+	var sight_px: float = SIGHT_TILES * CreatureNav.TILE
+	for node: Node in session.get_tree().get_nodes_in_group(Creature.GROUP):
+		var creature := node as Creature
+		if creature == null or creature.data == null or creature.is_queued_for_deletion() or not session.is_ancestor_of(creature):
+			continue
+		if perfil.has_seen(creature.data.id):
+			continue
+		if creature.global_position.distance_to(watcher.global_position) > sight_px:
+			continue
+		perfil.keep_seen(creature.data.id)
+		var line: String = _line(creature.data)
+		if not line.is_empty():
+			said.append(line)
+			session.show_bubble(watcher, line, null, show_s_for(line))
+			_quiet_left_s = GAP_S
+		first_seen.emit(creature.data.id, line)
+		return
+
+
+## The run is over: the kinds killed this run are kept, and the summary gets the album's count.
+func close_run(summary: RunSummary) -> void:
+	if perfil == null:
+		return
+	if is_instance_valid(session):
+		var killed: Array[StringName] = []
+		for id: StringName in session.run_record.kills:
+			killed.append(id)
+		perfil.keep_killed(killed)
+	if summary != null:
+		summary.album_seen = perfil.album_seen.size()
+		summary.album_total = total_kinds()
+
+
+## How many kinds the album can hold: every creature with a sight line.
+static func total_kinds(catalog: ContentCatalog = null) -> int:
+	var source: ContentCatalog = catalog if catalog != null else GameState.content
+	if source == null:
+		return 0
+	var count: int = 0
+	for id: StringName in source.list_ids(&"creatures"):
+		var data := source.get_entry(&"creatures", id) as CreatureData
+		if data != null and not data.sight_line_es.is_empty():
+			count += 1
+	return count
+
+
+func _line(data: CreatureData) -> String:
+	if CoopSession.locale_of(session).begins_with("en") and not data.sight_line_en.is_empty():
+		return data.sight_line_en
+	return data.sight_line_es
+
+
+func _on_noted(creature_id: StringName, _entry: Dictionary) -> void:
+	if perfil != null:
+		perfil.keep_noted(creature_id)
+
+
+func _local_body() -> PlayerBody:
+	var peer: MultiplayerPeer = session.multiplayer.multiplayer_peer
+	if peer == null or peer.get_connection_status() != MultiplayerPeer.CONNECTION_CONNECTED:
+		return null
+	return session.body(session.multiplayer.get_unique_id())

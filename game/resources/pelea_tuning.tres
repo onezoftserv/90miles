@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PeleaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/pelea_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+fist_damage = 3.0
+fist_reach_tiles = 1.0
+period_s = Dictionary[int, float]({
+0: 0.8,
+1: 0.55,
+2: 0.9,
+3: 0.7
+})
+default_period_s = 0.8
+reach_slack_tiles = 0.6
+energy_per_swing = 1.0
+swing_noise_tiles = 2.0
+hit_noise_tiles = 5.0
+wear_per_hit = 1
+sneak_mult = 3.0
+quick_blade_ids = Array[StringName]([&"knife", &"broken_bottle"])
+quick_blade_sneak_mult = 5.0
+flash_s = 0.12
+swing_s = 0.16

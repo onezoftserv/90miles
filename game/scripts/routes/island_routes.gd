@@ -14,6 +14,8 @@ signal launch_seen(route_id: StringName, peer: int)
 ## Host: `peer`'s launch of `route_id` was refused because the raft's lashings would not hold
 ## (la-travesia "Las amarras").
 signal launch_refused(route_id: StringName, peer: int)
+## Host (el-tigre): a hunting tiger rammed the raft that left on `route_id`; it lost `integrity`.
+signal launch_rammed(route_id: StringName, integrity: float)
 ## A joiner: the host's departures and crossings under way arrived (crossing-late-join);
 ## `restored` are the crossings this peer built or refreshed from them.
 signal progress_received(restored: Array[Crossing])
@@ -109,6 +111,12 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		peers.append(peer_of(rider))
 	RouteLauncher.spend(route, sender, riders)
 	departure_integrity[route_id] = _structure_integrity(route)
+	# el-tigre: a hunting tiger rams a raft that leaves its island, once.
+	if route.vessel == DataEnums.Vessel.RAFT:
+		var rammed: float = TigerHunt.ram_for(_session)
+		if rammed > 0.0:
+			departure_integrity[route_id] = maxf(departure_integrity[route_id] - rammed, 1.0)
+			launch_rammed.emit(route_id, rammed)
 	departure_fittings[route_id] = _structure_fittings(route)
 	# Clients hear first: their crossing must exist before the host's plan reaches it.
 	if not _session.multiplayer.get_peers().is_empty():

@@ -43,6 +43,8 @@ script = ExtResource("1_creature")
 id = &"reef_shark"
 name_es = "Tiburón de arrecife"
 name_en = "Reef shark"
+sight_line_es = "Tiburón. Tranquilo, que no sangro... todavía."
+sight_line_en = "Shark. Easy, I'm not bleeding... yet."
 description_es = "Da vueltas despacio alrededor de quien nada y solo ataca al que sangra o ya no tiene fuerzas. Si llegas a la orilla, no te sigue."
 description_en = "It circles slowly around a swimmer and only strikes one who bleeds or has run out of strength. Reach the shallows and it will not follow."
 hint_es = "Sal del agua o quédate a un paso de la orilla; no nades herido ni agotado."
@@ -66,6 +68,9 @@ low_energy_threshold = 20.0
 senses = Array[int]([0, 1])
 hearing_radius_tiles = 8.0
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule"), SubResource("Resource_reef")])
+loot = Dictionary[StringName, int]({
+&"fish_raw": 2
+})
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait")])
 stir = SubResource("Resource_stir")
 sleep_repeat_factor = 0.6

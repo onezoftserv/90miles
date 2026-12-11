@@ -1,0 +1,36 @@
+class_name SwingArc
+extends Node2D
+## la-pelea: a swing drawn on every peer, a short white arc from the swinger towards what it swung
+## at (or the way it faces on a miss), with an anticipation lean before it. Drawing only; it frees
+## itself.
+
+const COLOR: Color = Color(1.0, 1.0, 0.95, 0.95)
+const MISS_COLOR: Color = Color(0.85, 0.85, 0.85, 0.6)
+const RADIUS_PX: float = 11.0
+const SPREAD: float = 1.6
+
+var direction: Vector2 = Vector2.RIGHT
+var landed: bool = false
+var life_s: float = PeleaTuning.standard().swing_s
+var _age_s: float = 0.0
+
+
+func _init() -> void:
+	z_index = 3
+
+
+func _process(delta: float) -> void:
+	_age_s += delta
+	if _age_s >= life_s:
+		queue_free()
+		return
+	queue_redraw()
+
+
+func _draw() -> void:
+	var t: float = clampf(_age_s / life_s, 0.0, 1.0)
+	var mid: float = direction.angle()
+	var sweep: float = lerpf(-SPREAD / 2.0, SPREAD / 2.0, t)
+	var color := COLOR if landed else MISS_COLOR
+	color.a *= 1.0 - t * 0.6
+	draw_arc(Vector2(0, -8), RADIUS_PX, mid - SPREAD / 2.0, mid + sweep, 8, color, 2.0)

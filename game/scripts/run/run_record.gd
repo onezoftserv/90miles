@@ -7,6 +7,8 @@ extends RefCounted
 
 var flags: Dictionary[StringName, bool] = {}
 var creature_counts: Dictionary[StringName, int] = {}
+## la-pelea: creature id -> how many a player killed this run.
+var kills: Dictionary[StringName, int] = {}
 ## Claim key to the day it was last claimed.
 var claims: Dictionary[String, int] = {}
 
@@ -45,3 +47,12 @@ func count_creature(id: StringName) -> void:
 
 func creature_count(id: StringName) -> int:
 	return creature_counts.get(id, 0)
+
+
+## la-pelea: a player killed a creature of `id`.
+func count_kill(id: StringName) -> void:
+	kills[id] = kills.get(id, 0) + 1
+
+
+func kill_count(id: StringName) -> int:
+	return kills.get(id, 0)

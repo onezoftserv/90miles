@@ -327,6 +327,8 @@ func _matches(rule: CreatureSpawnRuleData, phase: Variant) -> bool:
 		return false
 	if not rule.chain_families.is_empty() and not rule.chain_families.has(layout.chain_family):
 		return false
+	if not rule.island_indices.is_empty() and not rule.island_indices.has(_island_index()):
+		return false
 	if rule.phases.is_empty():
 		return phase == null
 	return phase != null and rule.phases.has(phase)
