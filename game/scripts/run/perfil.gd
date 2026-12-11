@@ -66,9 +66,15 @@ func _init(file_path: String = DEFAULT_PATH) -> void:
 
 
 ## The profile file that sits beside the settings file at `settings_path`, so a shell given a
-## scratch settings path (every test) never touches the real profile.
+## scratch settings path (every test) never touches the real profile. The game's own settings file
+## has `perfil.cfg` beside it; any other settings file has its own profile, named after it
+## (`x_settings.cfg` -> `x_settings_perfil.cfg`), so two scratch shells never share one (los-recuerdos:
+## a profile now carries levels, skills and boosts into the next run).
 static func path_beside(settings_path: String) -> String:
-	return settings_path.get_base_dir().path_join(FILE_NAME)
+	var folder: String = settings_path.get_base_dir()
+	if settings_path.get_file() == GameSettings.DEFAULT_PATH.get_file():
+		return folder.path_join(FILE_NAME)
+	return folder.path_join("%s_%s" % [settings_path.get_file().get_basename(), FILE_NAME])
 
 
 static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
