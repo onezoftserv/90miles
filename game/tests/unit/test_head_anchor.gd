@@ -205,6 +205,10 @@ func test_a_bubble_over_a_sign_sits_at_the_sign_offset() -> void:
 	var post := Node2D.new()
 	shell.session.add_child(post)
 	var bubble: SpeechBubble = shell.session.show_bubble(post, "Prohibido pescar")
+	# el-globo: it pops in from a few pixels lower and rises to the offset.
+	assert_eq(bubble.position, SIGN_OFFSET + Vector2(0.0, bubble.pop_px()))
+	bubble._age_s = SpeechBubble.POP_S
+	bubble.refresh()
 	assert_eq(bubble.position, SIGN_OFFSET)
 
 

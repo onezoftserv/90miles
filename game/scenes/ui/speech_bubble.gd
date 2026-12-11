@@ -22,6 +22,11 @@ const WRAP_PX: float = 160.0
 ## A line stays at least this long for each glyph, so a long one can be read.
 const READ_S_PER_GLYPH: float = 0.07
 const READ_BASE_S: float = 1.5
+## el-globo: the tail's rows under the plate, the pop-in's rise and time, and the fade at the end.
+const TAIL_ROWS: int = 3
+const POP_PX: float = 3.0
+const POP_S: float = 0.1
+const FADE_S: float = 0.25
 const LOOK_NAME: StringName = &"BodyLook"
 const TAG_NAME: StringName = &"NameTag"
 
@@ -32,6 +37,7 @@ var voice: AudioStream = null
 ## Seconds it shows; a loudhailer line stays longer than a quick-chat phrase.
 var show_s: float = SHOW_S
 var _left_s: float = SHOW_S
+var _age_s: float = 0.0
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -54,10 +60,18 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	_age_s += delta
 	refresh()
 	_left_s -= delta
+	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
 	if _left_s <= 0.0:
 		queue_free()
+
+
+## el-globo: pixels the bubble is still below its place as it pops in (POP_PX on its first frame,
+## 0 after POP_S), in whole pixels.
+func pop_px() -> float:
+	return roundf(POP_PX * (1.0 - clampf(_age_s / POP_S, 0.0, 1.0)))
 
 
 func _draw() -> void:
@@ -66,6 +80,14 @@ func _draw() -> void:
 	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y)
 	draw_rect(plate, PLATE)
 	draw_rect(plate, PLATE_EDGE, false, 1.0)
+	# el-globo: a tail under the plate's middle points at the speaker (DST's speech sits over the
+	# head; the tail says whose line it is when two players stand close).
+	var tip := Vector2(roundf(plate.get_center().x), plate.end.y)
+	for row: int in TAIL_ROWS:
+		var half: float = float(TAIL_ROWS - 1 - row)
+		draw_rect(Rect2(tip + Vector2(-half - 1.0, float(row) - 1.0), Vector2(half * 2.0 + 3.0, 1.0)), PLATE_EDGE)
+		draw_rect(Rect2(tip + Vector2(-half, float(row) - 1.0), Vector2(half * 2.0 + 1.0, 1.0)), PLATE)
+	draw_rect(Rect2(tip + Vector2(0.0, float(TAIL_ROWS) - 1.0), Vector2(1.0, 1.0)), PLATE_EDGE)
 
 
 ## Places the bubble over its speaker now.
@@ -73,7 +95,7 @@ func refresh() -> void:
 	queue_redraw()
 	var player := get_parent() as PlayerBody
 	if player == null:
-		position = OFFSET
+		position = OFFSET + Vector2(0.0, pop_px())
 		return
 	var look := player.get_node_or_null(NodePath(LOOK_NAME)) as BodyLook
 	var bottom: float = look.head_anchor_y() if look != null else OFFSET.y
@@ -89,7 +111,7 @@ func refresh() -> void:
 		var prompt := node as InteractPrompt
 		if prompt != null and prompt.visible and (prompt.over_player() == player or _prompt_in_the_way(player, prompt, bottom)):
 			bottom = minf(bottom, _from_hud(player, prompt.to_hud, prompt.prompt_rect().position.y - STACK_GAP_PX - PLATE_PAD.y))
-	position = Vector2(0.0, bottom - (label.position.y + label.size.y))
+	position = Vector2(0.0, bottom - TAIL_ROWS - (label.position.y + label.size.y) + pop_px())
 
 
 # Whether `prompt`, shown over something else, lies where the bubble would be drawn with its bottom

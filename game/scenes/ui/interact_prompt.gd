@@ -59,8 +59,8 @@ const PLAYER_GAP_PX: float = 3.0
 ## position (the figure is about 14 px wide), and down to this far below it (the feet line).
 const BODY_HALF_WIDTH_PX: float = 7.0
 const FEET_BELOW_PX: float = 4.0
-## The target mark's tip sits this far over the target, and bobs 1 px every MARK_BOB_S.
-const MARK_RISE_PX: float = 4.0
+## The target mark's tip sits this far over the target (over a 16 px item's top), and bobs 1 px every MARK_BOB_S.
+const MARK_RISE_PX: float = 10.0
 const MARK_BOB_S: float = 0.4
 const NO_MARK: Vector2 = Vector2(-1.0, -1.0)
 ## Every prompt, so a speech bubble over a player can sit above it (design.md P11).
@@ -489,7 +489,7 @@ func _show(shown: PackedStringArray) -> void:
 				var drawn: Rect2 = body_rect(covered)
 				rect = place(Vector2(drawn.get_center().x, drawn.end.y + WORK_DROP_PX), box, -box.y, avoid.call())
 			elif covered != null:
-				rect = place(_over_player(covered), box, 0.0, avoid.call())
+				rect = place(_over_head(covered), box, 0.0, avoid.call())
 			if covered != null:
 				# A small sun-yellow mark stays over the target, so it is plain what the prompt names.
 				_mark_at = anchor + Vector2(0.0, -MARK_RISE_PX)
@@ -564,6 +564,21 @@ func body_rect(player: PlayerBody) -> Rect2:
 	var top: Vector2 = to_hud.call(canvas * Vector2(-BODY_HALF_WIDTH_PX, head))
 	var feet: Vector2 = to_hud.call(canvas * Vector2(BODY_HALF_WIDTH_PX, FEET_BELOW_PX))
 	return Rect2(top, feet - top)
+
+
+# letra-clara: where a prompt moved off a covered body goes (HUD pixels, its bottom centre): over the
+# name tag while the tag shows (as over any player), else PLAYER_GAP_PX over the drawn head and the
+# hidden mark, so it does not float a whole tag's height over a body whose tag is hidden (the local
+# player's own).
+func _over_head(player: PlayerBody) -> Vector2:
+	var tag := player.get_node_or_null(^"NameTag") as NameTag
+	if tag != null and tag.visible:
+		return _over_player(player)
+	var drawn: Rect2 = body_rect(player)
+	var bottom: float = drawn.position.y - PLAYER_GAP_PX
+	if is_instance_valid(marks) and marks.has_marker(player):
+		bottom = minf(bottom, marks.marker_rect(player).position.y - PLAYER_GAP_PX)
+	return Vector2(roundf(drawn.get_center().x), roundf(bottom))
 
 
 # The bar on line `line`, filled to the progress, or hidden with no bar.

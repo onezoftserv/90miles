@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://tests/manual/capture_game_feel.gd" id="1_run"]
+
+[node name="CaptureGameFeel" type="Node"]
+script = ExtResource("1_run")

@@ -333,6 +333,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `el-pop`: a strip slot hops when it gains an item (the meters already light their gained slice)
   - [x] A creature crouches in its windup, lunges on release and squashes when struck (`el-rebote`)
   - [x] `el-polvo`: a build puff, and the new structure lands with a squash
+  - [x] `el-globo`: a speech bubble's tail, pop-in and fade; `tests/manual/capture_game_feel.tscn` captures the pass
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
