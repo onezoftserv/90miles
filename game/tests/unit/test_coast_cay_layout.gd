@@ -50,7 +50,8 @@ func test_the_coast_cay_is_data() -> void:
 	for cell: Vector2i in built.terrain.cells:
 		if _land(cell):
 			land += 1
-	assert_between(land, 1000, 1150, "land cells")
+	# Re-pinned 2026-12-11 (islas-grandes): the north-east hook and its spit take it to 1,792 (was 1,000-1,150 round 1,018).
+	assert_between(land, 1700, 1850, "land cells")
 	assert_between(float(land) / float(built.size.x * built.size.y), 0.16, 0.22, "land share")
 	assert_eq(layout.chain_family, DataEnums.ChainFamily.COAST)
 	assert_eq(layout.next_island, &"", "the coast cay names no next island yet")
@@ -187,7 +188,8 @@ func test_the_island_scene_builds_the_layout_it_is_given() -> void:
 	var sandbar := ISLAND_SCENE.instantiate() as SandbarIsland
 	add_child_autofree(sandbar)
 	assert_eq(sandbar.layout.id, &"sandbar", "the default is still the sandbar")
-	assert_eq(sandbar.built.size, Vector2i(80, 72))
+	# Re-pinned 2026-12-11 (islas-grandes): the sandbar's grid grew right and down (was 80×72).
+	assert_eq(sandbar.built.size, Vector2i(112, 92))
 	assert_eq(sandbar.get_node("Palms").get_child_count(), 6)
 
 
@@ -319,7 +321,8 @@ func test_scrub_grows_in_clumps() -> void:
 	for cell: Vector2i in built.terrain.cells:
 		if built.terrain.terrain_at(cell) == DataEnums.Terrain.SCRUB:
 			scrub.append(cell)
-	assert_between(scrub.size(), 25, 45, "scrub cells")
+	# Re-pinned 2026-12-11 (islas-grandes): six new brush patches of 9-13 cells for breaking sight, 97 in all (was 25-45 round 33).
+	assert_between(scrub.size(), 80, 100, "scrub cells")
 	var left: Array[Vector2i] = scrub.duplicate()
 	while not left.is_empty():
 		var clump: Array[Vector2i] = [left.pop_back()]

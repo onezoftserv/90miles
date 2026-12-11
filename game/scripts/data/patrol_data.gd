@@ -119,6 +119,10 @@ enum SearchTarget {
 @export var point_search_tiles: float = 2.0
 ## The squad never leaves sooner than this many seconds after its latest capture.
 @export var capture_grace_s: float = 60.0
+## islas-grandes: for this many seconds after the party lands on an island, a sight, water or noise
+## alert lands no squad (smoke still does), so a party that has just waded ashore has time to reach
+## cover. 0 turns it off.
+@export var landing_squad_grace_s: float = 0.0
 ## The soldiers' sight cone by day: its full width in degrees and its length in tiles.
 @export var soldier_day_sight_deg: float = 120.0
 @export var soldier_day_sight_tiles: float = 6.0

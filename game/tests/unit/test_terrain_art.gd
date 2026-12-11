@@ -947,10 +947,14 @@ func test_layer_cell_counts_of_the_two_islands() -> void:
 	# design.md T12: about 1,800 and 2,000 cells. The sandbar's Sand is T12's 991 plus its 3 tide pools (T3),
 	# plus the 4 bay tips coast-cay-reshape filled (QC1; was 994).
 	var expected: Dictionary[StringName, Array] = {
-		&"sandbar": [998, 422, 84, 0],
+		# Re-pinned 2026-12-11 (islas-grandes): the east arm and the south-east lobe with seven brush
+		# patches (was 998, 422 and 84).
+		&"sandbar": [1750, 1143, 156, 0],
 		# coast-cay-reshape: the bight moves dune to the bay, scrub grows in 7 clumps and the rock tapers
 		# (was 1,021, 393, 29 and 256).
-		&"coast_cay": [1018, 363, 33, 229],
+		# Re-pinned 2026-12-11 (islas-grandes): the north-east hook and its spit with six brush patches;
+		# the rock is untouched (was 1,018, 363 and 33).
+		&"coast_cay": [1792, 969, 97, 229],
 	}
 	var layouts: Dictionary[StringName, IslandLayoutData] = {&"sandbar": SANDBAR, &"coast_cay": COAST_CAY}
 	for id: StringName in layouts:
@@ -966,7 +970,8 @@ func test_layer_cell_counts_of_the_two_islands() -> void:
 		var dune: int = TerrainArt.layer_cells(TerrainArt.DUNE, built.terrain, built.tide_pools, built.palms).size()
 		assert_eq(dune, int(expected[id][1]) + joined, "%s: the dune with its palms" % id)
 		if id == &"sandbar":
-			assert_eq(dune, 425, "the sandbar's dune with its three palms")
+			# Re-pinned 2026-12-11 (islas-grandes): 1,143 dune cells plus the same three palms (was 425).
+			assert_eq(dune, 1146, "the sandbar's dune with its three palms")
 		assert_eq(TerrainArt.layer_cells(TerrainArt.BRUSH, built.terrain, built.tide_pools, built.palms).size(), expected[id][2], "%s: no palm on the brush" % id)
 
 

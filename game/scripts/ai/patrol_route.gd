@@ -583,13 +583,16 @@ func seat(body: PlayerBody) -> void:
 
 
 # The alert's cause is on land and this boat lands squads: smoke always, a sight, water or noise cause
-# when its cell is not water. A boat lands no squad while one is ashore on the island, or where no
-# creature can be spawned.
+# when its cell is not water, and not in the island's first landing_squad_grace_s. A boat lands no
+# squad while one is ashore on the island, or where no creature can be spawned.
 func _lands_squad(cause: StringName, at_px: Vector2) -> bool:
 	if _patrol == null or not _patrol.has_squad() or not _world.can_spawn() or _docked_boat() != null:
 		return false
 	if cause == &"smoke":
 		return true
+	# islas-grandes: a party that has just landed gets time to reach cover.
+	if _world.island_age_s < _patrol.landing_squad_grace_s:
+		return false
 	return not TerrainQuery.is_water(_world.terrain.terrain_at(CreatureNav.cell_of(at_px)))
 
 

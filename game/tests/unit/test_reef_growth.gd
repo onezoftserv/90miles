@@ -13,17 +13,25 @@ const INDEXES: Array[int] = [3, 4, 5, 6]
 const SEEDS: int = 10
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 ## The grid of each reef of the journey.
-const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(96, 72), 4: Vector2i(128, 96), 5: Vector2i(128, 112), 6: Vector2i(128, 128)}
+## Re-pinned 2026-12-11 (islas-grandes): the reefs grow with the first islands (owner, 2026-12-11):
+## island 3 is 112x84 (it was 96x72), island 4 128x104 (128x96), island 5 128x120 (128x112);
+## island 6 stays 128x128, the most the island text holds (IslandLayoutWriter.MAX_CELLS).
+const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 4: Vector2i(128, 104), 5: Vector2i(128, 120), 6: Vector2i(128, 128)}
 ## Seconds of the collect-everything tour (walking plus harvest holds) each reef must lie in.
 ## Measured 2026-12-10 on run seeds 1–10 (Linux, Godot 4.7.2): 112–127, 132–166, 160–182 and
 ## 177–206 s, medians 120, 150, 173 and 196 (the reef before this change: 131–164 s on every island). The bands leave a seed room on both sides.
-const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(90.0, 140.0), 4: Vector2(115.0, 180.0), 5: Vector2(120.0, 200.0), 6: Vector2(165.0, 225.0)}
+## Re-pinned 2026-12-11 (islas-grandes): measured on run seeds 1–10 (Linux, Godot 4.7.2) at
+## 105–148, 136–168, 136–159 and 175–207 s, medians 133, 151, 144 and 199 (they were 90–140,
+## 115–180, 120–200 and 165–225).
+const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(120.0, 200.0), 5: Vector2(120.0, 200.0), 6: Vector2(160.0, 240.0)}
 ## Island 6 of reef_traps for run seed 1 (the last, largest reef), recorded on Linux with Godot
 ## 4.7.2 on 2026-12-10. Re-record on purpose when the template, the growth table or the algorithm
 ## changes. Island 3's hash is in test_island_layout_writer.gd.
 ## Re-recorded 2026-12-10 (reef-shapes: each reef is painted in the family and facing its run is
 ## dealt; run seed 1's island 6 is a caracol); it was fd59c7f6…18f4.
-const LAST_REEF_HASH: String = "c1bf253717ec5360e949d310f16404eba14a13fb5cd4e6a24c88c3617fc5a0cf"
+## Re-recorded 2026-12-11 (islas-grandes: stage 4 holds 4,100 to 4,900 land cells); it was
+## c1bf2537…a0cf.
+const LAST_REEF_HASH: String = "a4f953cbf3a09193ba7d02584b7c65f5d60f5a2c74faac34a2686f2c43367376"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData
@@ -90,7 +98,9 @@ func test_the_growth_table_has_a_row_for_each_reef_stage() -> void:
 			assert_gte(rows[k].poi_count.x, rows[k - 1].poi_count.x, "stage %d: no fewer zones" % (k + 1))
 	assert_eq(rows[0].poi_count, Vector2i(4, 5), "the first reefs hold four or five zones")
 	assert_eq(rows[3].poi_count, Vector2i(5, 6), "the last hold five or six")
-	assert_lt(rows[0].land_cells.y, chain.land_cells.x, "the first reef is smaller than the reef before this change")
+	# Re-pinned 2026-12-11 (islas-grandes): the first reef grew past the template's least (1,900 to
+	# 2,300 land cells, so it is not smaller than island 2); it stays under the template's most.
+	assert_lt(rows[0].land_cells.y, chain.land_cells.y, "the first reef is smaller than the template's largest")
 	assert_gt(rows[3].land_cells.x, chain.land_cells.y, "the last is larger")
 	for index: int in INDEXES:
 		assert_eq(Journey.island_id(index), REEF, "island %d of the journey is a reef" % index)
@@ -199,7 +209,9 @@ func test_the_tour_grows() -> void:
 	assert_gt(medians[2], medians[0] + 10.0, "island 5's tour is longer than island 3's")
 	assert_gt(medians[3], medians[1] + 10.0, "island 6's tour is longer than island 4's")
 	assert_gt(medians[3], medians[2] + 10.0, "island 6's tour is longer than island 5's")
-	assert_lt(medians[0], 130.0, "the first reef's tour is about two minutes")
+	# Re-pinned 2026-12-11 (islas-grandes): the first reef grew; its tour is now 130 to 170 s (it was
+	# under 130 s).
+	assert_between(medians[0], 130.0, 170.0, "the first reef's tour is about two and a half minutes")
 	assert_gte(medians[3], 185.0, "the last reef's tour is over the 3-minute target")
 
 
@@ -353,7 +365,8 @@ func test_the_stage_follows_the_journey() -> void:
 	assert_eq((template_sized["layout"] as IslandLayoutData).rows.size(), 96, "island 3 of that journey is the template's size")
 	Journey.use(null)
 	var first_reef: Dictionary = IslandSource.resolve(REEF, 3, 2)
-	assert_eq((first_reef["layout"] as IslandLayoutData).rows.size(), 72, "the cache keeps the two journeys' islands apart")
+	# Re-pinned 2026-12-11 (islas-grandes): island 3 is 84 rows high (it was 72).
+	assert_eq((first_reef["layout"] as IslandLayoutData).rows.size(), SIZES[3].y, "the cache keeps the two journeys' islands apart")
 
 
 # --- solo -----------------------------------------------------------------------------------
