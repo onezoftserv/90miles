@@ -35,6 +35,11 @@ enum Stat {
 	## A raft fitting (vela-de-lona): multiplies how fast the crossing's clock runs while the sail is
 	## set and no squall is warned or blowing (1.25: a quarter faster, hazards included).
 	VESSEL_CROSSING_PACE,
+	## A raft fitting (el-cajon): SET N gives the beached raft a shared locker of N stacks whose
+	## contents cross with the raft.
+	VESSEL_LOCKER_SLOTS,
+	## A raft fitting (el-cajon): SET 1 gives the beached raft a tin stove the pot cooks on.
+	VESSEL_STOVE,
 }
 
 enum Op {

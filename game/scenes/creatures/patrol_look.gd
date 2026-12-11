@@ -12,7 +12,11 @@ extends Node2D
 ## alerting after the change (PatrolRoute.is_alert_state: a lock, a search, a chase or a docked boat), else `give_up_lines_<locale>`, picked by
 ## `alert_serial` mod the line count so every peer shows the same line. It reads the creature's synced
 ## position, facing, state, clock, beam, light and serial and never writes any of them. A creature that
-## is not a patrol boat draws nothing. CreatureRig processes no frames, so tests drive `step` themselves.
+## is not a patrol boat draws nothing.
+##
+## la-vigilancia: the cone is drawn at the reach of the boat's synced `vigilance` level (the texture
+## scaled from the base reach), and the first time the boat is in sight at a level higher than the one
+## last called, the loudhailer calls that level's `vigil_lines_<locale>` line. CreatureRig processes no frames, so tests drive `step` themselves.
 
 const LIGHT_COLOR: Color = Color(1.0, 0.93, 0.72)
 const LIGHT_ENERGY: float = 1.2
@@ -34,6 +38,8 @@ var last_line: String = ""
 var lines_shown: int = 0
 
 var _serial: int = -1
+# la-vigilancia: the level whose line was called last (-1 before the first step learns it).
+var _vigil_called: int = -1
 var _last_position: Vector2 = Vector2.INF
 var _art: GuardacostasArt = GuardacostasArt.standard()
 
@@ -63,7 +69,9 @@ func step(_delta: float) -> void:
 		_make_light(creature.data.patrol)
 	light.visible = in_sight and creature.light_on
 	light.rotation = deg_to_rad(creature.beam)
-	_speak(creature, state)
+	light.texture_scale = reach_scale(creature.data.patrol, creature.vigilance)
+	if not _speak(creature, state):
+		_speak_vigilance(creature, in_sight)
 
 
 ## The top of the drawn launch over the boat's position, where a call window's tail points
@@ -115,25 +123,56 @@ func _make_light(patrol: PatrolData) -> void:
 
 
 # The loudhailer: the first step only learns the serial (a client that joins mid-alert says nothing),
-# each change after it speaks the next line.
-func _speak(creature: Creature, state: int) -> void:
+# each change after it speaks the next line. True when a line was shown.
+func _speak(creature: Creature, state: int) -> bool:
 	var serial: int = creature.alert_serial
 	if _serial < 0:
 		_serial = serial
-		return
+		return false
 	if serial == _serial:
-		return
+		return false
 	_serial = serial
 	var session: CoopSession = CoopSession.of(creature)
 	if session == null:
-		return
+		return false
 	var alerting: bool = PatrolRoute.is_alert_state(state)
 	var text: String = line_for(creature.data.patrol, CoopSession.locale_of(session), alerting, serial)
+	if text.is_empty():
+		return false
+	last_line = text
+	lines_shown += 1
+	session.show_call(creature, text)
+	return true
+
+
+# la-vigilancia: the first step learns the level (a joiner hears nothing old); afterwards, the first
+# frame the boat is in sight at a higher level than the one last called, it calls that level's line.
+func _speak_vigilance(creature: Creature, in_sight: bool) -> void:
+	var level: int = creature.vigilance
+	if _vigil_called < 0:
+		_vigil_called = level
+		return
+	if level <= _vigil_called or not in_sight:
+		if level < _vigil_called:
+			_vigil_called = level
+		return
+	_vigil_called = level
+	var session: CoopSession = CoopSession.of(creature)
+	if session == null:
+		return
+	var text: String = creature.data.patrol.vigil_line(level, CoopSession.locale_of(session))
 	if text.is_empty():
 		return
 	last_line = text
 	lines_shown += 1
 	session.show_call(creature, text)
+
+
+## The cone texture's scale at vigilance `level`: the level's reach over the base reach it was drawn at.
+static func reach_scale(patrol: PatrolData, level: int) -> float:
+	if patrol == null or patrol.searchlight_range_tiles <= 0.0:
+		return 1.0
+	return patrol.vigil_range_tiles(level) / patrol.searchlight_range_tiles
 
 
 ## The loudhailer line for `serial`: the alert lines while the boat is alerting, else the give-up lines,

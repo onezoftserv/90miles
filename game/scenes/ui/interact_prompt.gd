@@ -37,6 +37,8 @@ extends Control
 signal bench_pressed(bench: Workbench)
 ## The local player's press landed on a raft's work point: the HUD opens the raft's list there.
 signal raft_pressed(raft: Raft)
+## el-cajon: the local player's press landed on a raft's locker: the HUD opens the cajón panel there.
+signal cajon_pressed(locker: RaftLocker)
 ## The local player's press landed on a flavour sign: the HUD opens the sign note on this peer only.
 signal sign_pressed(sign_node: IslandSign)
 
@@ -406,6 +408,9 @@ func _lock_pressed() -> void:
 		var raft := target.get_parent() as Raft
 		if raft != null and target == raft.work_point:
 			raft_pressed.emit(raft)
+		var locker := target.get_parent() as RaftLocker
+		if locker != null and target == locker.interactable:
+			cajon_pressed.emit(locker)
 		var sign_node := target as IslandSign
 		if sign_node != null:
 			sign_pressed.emit(sign_node)

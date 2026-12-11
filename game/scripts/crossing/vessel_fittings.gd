@@ -7,7 +7,8 @@ extends RefCounted
 ## these stats is a data file.
 
 ## A vessel takes at most this many fittings, whatever a message says.
-const MAX: int = 8
+## el-cajon: 10, was 8; the cajón and the fogón make nine fittings, and a raft may have them all.
+const MAX: int = 10
 
 
 ## The fittings' recipes, in order, skipping any id that is not a fitting.
@@ -58,6 +59,17 @@ static func has_flag(fittings: Array[StringName], stat: ModifierData.Stat) -> bo
 			if modifier != null and modifier.stat == stat and modifier.op == ModifierData.Op.SET and modifier.value >= 1.0:
 				return true
 	return false
+
+
+## The largest value a fitting SETs `stat` to, or 0 when none does: the cajón's VESSEL_LOCKER_SLOTS
+## (el-cajon).
+static func set_value(fittings: Array[StringName], stat: ModifierData.Stat) -> float:
+	var best: float = 0.0
+	for recipe: RecipeData in recipes(fittings):
+		for modifier: ModifierData in recipe.vessel_modifiers:
+			if modifier != null and modifier.stat == stat and modifier.op == ModifierData.Op.SET:
+				best = maxf(best, modifier.value)
+	return best
 
 
 ## Only the known fitting ids of `raw` (a message's list), at most `limit`, each once.

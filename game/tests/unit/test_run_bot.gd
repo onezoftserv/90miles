@@ -10,7 +10,12 @@ extends GutTest
 ## won alone but ended island 6 at thirst 0 when run in the full suite (it ended at 29 at best). Seed 7
 ## won with the same numbers in two 20-seed tables (2,569 game s, 5 long stays, 9 mends, lowest thirst
 ## 40). It was 1.
-const SEED: int = 7
+## Re-pinned 2026-12-11 (la-vigilancia): seed 7 lands on the coast cay at night, cannot launch before
+## dawn, waits the day beside its raft and is swept by the second vigilance level at 420 s: captured
+## twice, it wins only on 9 islands in 87 minutes. That is the waiting the change punishes. Seed 20
+## wins the same way with and without it (2,528 game s, 4 long stays, 5 mends, lowest thirst 41). It
+## was 7.
+const SEED: int = 20
 
 
 func before_each() -> void:

@@ -18,6 +18,10 @@ enum SearchTarget {
 	RANDOM_WALK,
 }
 
+## la-vigilancia: a level's away cut never leaves the boat less than this many seconds out of sight.
+const VIGIL_MIN_AWAY_S: float = 10.0
+const VIGIL_EPSILON: float = 0.000001
+
 @export_group("Route")
 ## Loop period in seconds before Experiencia (code adds +10 s per level); 0 means no loop.
 @export var route_period_s: float = 0.0
@@ -155,6 +159,32 @@ enum SearchTarget {
 @export var decoy_sight_tiles: float = 0.0
 
 
+@export_group("Vigilancia (la-vigilancia)")
+## Seconds the party has been on the island (CreatureWorld.stay_s) at which each vigilance level
+## begins: entry 0 starts level 1, entry 1 level 2, rising. Empty: the watch never tightens. No level
+## begins inside the landing grace (landing_squad_grace_s of island_age_s).
+@export var vigil_after_s: Array[float] = []
+## Per level (entry 0 is level 1): seconds cut from the boat's away stretch, so it laps more often.
+## The away stretch never drops under VIGIL_MIN_AWAY_S.
+@export var vigil_away_cut_s: Array[float] = []
+## Per level: tiles added to the searchlight's reach (searchlight_range_tiles).
+@export var vigil_range_add_tiles: Array[float] = []
+## Per level: seconds added to the squad's search (search_duration_s), fixed when it beaches.
+@export var vigil_search_add_s: Array[float] = []
+## Per level: what spot_fill_per_s is multiplied by (1.0 keeps it).
+@export var vigil_spot_fill_mult: Array[float] = []
+## The level from which the boat, the first time it is on its lap at that level, lands its squad to
+## comb the island with no alert (a sweep, cause `sweep`: no last known position, so the squad searches
+## the fires and then walks at random). 0: never.
+@export var vigil_sweep_level: int = 0
+## How many hiding places (scrub and mangrove) a sweep's squad combs, nearest its landing first and
+## spaced twice `point_search_tiles` apart, before its random walk. 0: the sweep only walks.
+@export var vigil_sweep_points: int = 0
+## Per level: the loudhailer line the boat calls the first time it is in sight at that level (formal
+## Spanish: an official notice), and the same lines in English.
+@export var vigil_lines_es: PackedStringArray = PackedStringArray()
+@export var vigil_lines_en: PackedStringArray = PackedStringArray()
+
 ## True when this patrol lands a squad on a land alert (it names a squad creature and a size). A
 ## patrol with no squad keeps the stealth slice's plain alert.
 func has_squad() -> bool:
@@ -167,6 +197,65 @@ func chase_speed_tiles_s(own_speed_tiles_s: float) -> float:
 	var base: float = MovementModel.SWIM_SPEED if chase_speed_ref == SpeedRef.SWIMMER else own_speed_tiles_s
 	return maxf(chase_speed_mult * base, 0.0)
 
+
+## la-vigilancia: the vigilance level after `stay_s` seconds on the island, `age_s` seconds since its
+## landing (island_age_s; INF where nobody landed): how many vigil_after_s entries have passed, 0
+## inside the landing grace.
+func vigil_level(stay_s: float, age_s: float = INF) -> int:
+	if age_s < landing_squad_grace_s:
+		return 0
+	var level: int = 0
+	for after: float in vigil_after_s:
+		if stay_s + VIGIL_EPSILON >= after:
+			level += 1
+	return level
+
+
+## The highest level this patrol's data reaches.
+func vigil_max_level() -> int:
+	return vigil_after_s.size()
+
+
+## The loop's period at `level`: `base_s` (route_period_s, or PatrolLoop.period_s with the run's
+## Experiencia seconds; a data class reads no run state) with the level's away cut, never leaving less
+## than VIGIL_MIN_AWAY_S out of sight.
+func vigil_period_s(level: int, base_s: float = -1.0) -> float:
+	var period: float = base_s if base_s >= 0.0 else route_period_s
+	var cut: float = _per_level(vigil_away_cut_s, level, 0.0)
+	if cut <= 0.0:
+		return period
+	var floor_s: float = horizon_warning_s + route_lap_s + VIGIL_MIN_AWAY_S
+	return maxf(period - cut, minf(floor_s, period))
+
+
+## The searchlight's reach in tiles at `level`.
+func vigil_range_tiles(level: int) -> float:
+	return searchlight_range_tiles + maxf(_per_level(vigil_range_add_tiles, level, 0.0), 0.0)
+
+
+## The squad's search in seconds at `level`.
+func vigil_search_s(level: int) -> float:
+	return search_duration_s + maxf(_per_level(vigil_search_add_s, level, 0.0), 0.0)
+
+
+## Spot meter seconds gained per lit second at `level`.
+func vigil_fill_per_s(level: int) -> float:
+	return spot_fill_per_s * maxf(_per_level(vigil_spot_fill_mult, level, 1.0), 0.0)
+
+
+## The loudhailer line for reaching `level`, in `locale` ("es", else English); "" without one.
+func vigil_line(level: int, locale: String) -> String:
+	var lines: PackedStringArray = vigil_lines_es if locale == "es" else vigil_lines_en
+	if level < 1 or level > lines.size():
+		return ""
+	return lines[level - 1]
+
+
+# Entry level - 1 of `values`; `fallback` at level 0, and the last entry past the end.
+static func _per_level(values: Array[float], level: int, fallback: float) -> float:
+	if level < 1 or values.is_empty():
+		return fallback
+	return values[mini(level, values.size()) - 1]
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {

@@ -32,6 +32,13 @@ static func from_patrol(patrol: PatrolData) -> Searchlight:
 	return light
 
 
+## la-vigilancia: `patrol`'s light at vigilance `level` (its reach grows with the level).
+static func at_level(patrol: PatrolData, level: int) -> Searchlight:
+	var light := from_patrol(patrol)
+	light.range_tiles = patrol.vigil_range_tiles(level)
+	return light
+
+
 ## Seconds one full back-and-forth takes; 0 when the beam does not sweep.
 func period_s() -> float:
 	if sweep_deg_s <= 0.0 or arc_deg <= 0.0:

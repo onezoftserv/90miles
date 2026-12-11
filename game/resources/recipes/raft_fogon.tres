@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
+
+[sub_resource type="Resource" id="Resource_stove"]
+script = ExtResource("2_modifier")
+stat = 27
+op = 2
+value = 1.0
+context = 3
+scope = 2
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Una lata agujereá y amarrá al pie de la balsa. Con un palo y yesca prende, y el caldero cocina encima igualito que en la candela. En el mar no: allá afuera no hay quien prenda na'."
+description_en = "A holed tin lashed at the foot of the raft. A stick and tinder light it, and the pot cooks on it just as on a fire. Not at sea: out there nobody lights anything."
+inputs = Dictionary[StringName, int]({
+&"caldero": 1,
+&"rope": 1
+})
+station = 0
+time_s = 10.0
+skill = 2
+skill_speed_multiplier = 2.0
+output_kind = 3
+vessel_modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_stove")])
+id = &"raft_fogon"
+name_es = "Fogón de lata"
+name_en = "Tin stove"

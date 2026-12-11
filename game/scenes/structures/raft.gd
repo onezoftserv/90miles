@@ -11,6 +11,11 @@ extends Node2D
 ## the maximum, the fittings and the job and sends them to every client, and a client asks for
 ## them as its raft appears (a joiner, or the raft a level site became), so every peer shows the
 ## same raft.
+## el-cajon: a raft with the cajón fitting has a locker (`RaftLocker`, child `Cajon`) and one with the
+## fogón fitting a tin stove (`RaftStove`, child `Fogon`), each on the land beside the work point,
+## one on each side of it. They come and go with the fittings on every peer. A launch takes the
+## locker's stacks off for the crossing (`unload_for_crossing`) and spills the pot by the raft; a
+## beached raft gets them back (`restock`).
 
 const LAUNCH_HOLD_S: float = 1.0
 const WORK_POINT_NAME: StringName = &"WorkPoint"
@@ -22,7 +27,8 @@ const HOST_ID: int = 1
 ## The work point's side is the first of these with the most land around it, the same on every peer.
 const SIDES: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, -1)]
 ## A raft takes at most this many fittings, whatever a forged message says.
-const MAX_FITTINGS: int = 8
+## el-cajon: 10, was 8; the cajón and the fogón make nine fittings, and a raft may have them all.
+const MAX_FITTINGS: int = 10
 
 var climate: ClimateState = null
 var recipe_id: StringName = &""
@@ -33,6 +39,14 @@ var max_integrity: float = 0.0
 var fittings: Array[StringName] = []
 ## The mend or fitting being worked, or null.
 var job: RaftJob = null
+## el-cajon: the locker and the stove the fittings give, or null.
+var locker: RaftLocker = null
+# el-cajon: a locker's or stove's state that reached this client before its fitting did.
+var _pending_locker: Array = []
+var _pending_stove: Array = []
+var stove: RaftStove = null
+# el-cajon: the fittings the locker and the stove were last fitted for.
+var _base_for: Array[StringName] = []
 
 @onready var interactable: Interactable = $Interactable
 @onready var work_point: Interactable = $WorkPoint
@@ -50,7 +64,14 @@ func _ready() -> void:
 	work_point.position = work_offset()
 	# Drawing only: the fittings on the raft (island-stop).
 	add_child(RaftFittingsLook.create())
+	_fit_base()
 	ask_for_state()
+
+
+func _process(_delta: float) -> void:
+	# el-cajon: fittings set by a test or a crossing's refit change the locker and stove too.
+	if fittings != _base_for:
+		_fit_base()
 
 
 ## Called by a BuildSite when the build completes, and by an island that beaches a raft.
@@ -131,6 +152,7 @@ func finish_job(recipe: RecipeData) -> void:
 	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR:
 		integrity = minf(integrity + recipe.integrity_delta, max_integrity)
 	_close_job()
+	_fit_base()
 	_push_state()
 
 
@@ -145,6 +167,7 @@ func refit(left_fittings: Array[StringName]) -> void:
 	var base: float = recipe.vessel_integrity if recipe != null else max_integrity
 	max_integrity = base + VesselFittings.bonus(fittings)
 	integrity = minf(integrity, max_integrity)
+	_fit_base()
 	_push_state()
 
 
@@ -173,6 +196,33 @@ func end_job() -> void:
 	_close_job()
 
 
+## Host (el-cajon): the raft is launching: the locker's stacks come off it for the crossing, and a
+## pot on the stove lies by the raft. Returns the stacks (none without a locker).
+func unload_for_crossing() -> Array[InventorySlot]:
+	if stove != null:
+		stove.spill()
+	if locker == null or not multiplayer.is_server():
+		return [] as Array[InventorySlot]
+	return locker.unload()
+
+
+## Host (el-cajon): `stacks` that crossed with this raft go back in its locker; with no locker, or
+## past its slots, they are lost. Returns how many stacks went in.
+func restock(stacks: Array[InventorySlot]) -> int:
+	if not multiplayer.is_server():
+		return 0
+	_fit_base()
+	return locker.load_stacks(stacks) if locker != null else 0
+
+
+## Where the locker (side 1) or the stove (side -1) stands from the raft's origin: one tile to the
+## side of the work point, across the work point's line from the raft.
+func base_offset(side: int) -> Vector2:
+	var work: Vector2 = work_offset()
+	var across := Vector2(-work.y, work.x).normalized() * float(IslandLayout.TILE)
+	return work + across * float(signi(side))
+
+
 ## Clients: the host's integrity, maximum, fittings and open job. Anything not from the host, or
 ## not shaped like a raft's state, is dropped.
 @rpc("authority", "call_remote", "reliable")
@@ -182,16 +232,45 @@ func receive_state(new_integrity: float, new_max: float, new_fittings: Array, jo
 	max_integrity = new_max
 	integrity = clampf(new_integrity, 0.0, new_max)
 	fittings = VesselFittings.checked(new_fittings, MAX_FITTINGS)
+	_fit_base()
 	if job != null and (job_id.is_empty() or job.recipe.id != job_id):
 		_close_job()
 	if job == null and not job_id.is_empty():
 		_open_job(job_id)
 
 
+## Clients (el-cajon): the locker's stacks, relayed through the raft every peer has. One that
+## lands before the fittings made the locker waits for it (`_fit_base`).
+@rpc("authority", "call_remote", "reliable")
+func receive_locker(count: int, state: Array) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	if locker != null:
+		locker.receive_contents(count, state)
+	else:
+		_pending_locker = [count, state]
+
+
+## Clients (el-cajon): the stove's state, relayed like the locker's.
+@rpc("authority", "call_remote", "reliable")
+func receive_stove(is_lit: bool, mounted: bool, stew: String, spoiled: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	if stove != null:
+		stove.receive_state(is_lit, mounted, stew, spoiled)
+	else:
+		_pending_stove = [is_lit, mounted, stew, spoiled]
+
+
 ## Host: sends this raft's state to `peer` alone (the session checked the ask).
 func send_state_to(peer: int) -> void:
 	if multiplayer.is_server():
 		receive_state.rpc_id(peer, integrity, max_integrity, fittings, _job_id())
+		# el-cajon: after the fittings, so the client's locker and stove exist when these land.
+		if locker != null:
+			locker.send_to(peer)
+		if stove != null:
+			stove.send_to(peer)
 
 
 ## Client: asks the host for this raft's live state once connected.
@@ -236,6 +315,43 @@ func _open_job(id: StringName) -> void:
 	add_child(made)
 	job = made
 	work_point.enabled = false
+
+
+# el-cajon: the locker and the stove follow the fittings: one comes when its fitting is on, sized
+# by it, and goes with it (on every peer, under the same names).
+func _fit_base() -> void:
+	_base_for = fittings.duplicate()
+	if not is_node_ready():
+		return
+	var slots: int = int(VesselFittings.set_value(fittings, ModifierData.Stat.VESSEL_LOCKER_SLOTS))
+	if slots > 0 and locker == null:
+		locker = RaftLocker.new()
+		locker.position = base_offset(1)
+		add_child(locker)
+	elif slots <= 0 and locker != null:
+		_drop(locker)
+		locker = null
+	if locker != null and locker.slot_count() != slots:
+		locker.set_slots(slots)
+	if locker != null and not _pending_locker.is_empty():
+		locker.receive_contents(int(_pending_locker[0]), _pending_locker[1] as Array)
+		_pending_locker = []
+	var has_stove: bool = VesselFittings.has_flag(fittings, ModifierData.Stat.VESSEL_STOVE)
+	if has_stove and stove == null:
+		stove = RaftStove.new()
+		stove.position = base_offset(-1)
+		add_child(stove)
+	elif not has_stove and stove != null:
+		_drop(stove)
+		stove = null
+	if stove != null and not _pending_stove.is_empty():
+		stove.receive_state(bool(_pending_stove[0]), bool(_pending_stove[1]), str(_pending_stove[2]), bool(_pending_stove[3]))
+		_pending_stove = []
+
+
+func _drop(node: Node) -> void:
+	remove_child(node)
+	node.queue_free()
 
 
 # Out of the tree at once, so the next job can take its name.
