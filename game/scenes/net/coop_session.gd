@@ -195,6 +195,8 @@ const MAX_ISLAND_ASKS: int = 256
 var _limits: Dictionary[int, PeerLimits] = {}
 # el-recomendado: peer -> the voice the host told before that peer's body spawned here.
 var _voices_told: Dictionary[int, String] = {}
+# la-practica: skill XP the host told before the body spawned here.
+var _practica_told: Dictionary[int, PackedInt32Array] = {}
 ## Host: seconds left before each dropped client's player is removed.
 var _dropped: Dictionary[int, float] = {}
 ## Host: seconds left for each connected peer to send its join request.
@@ -861,6 +863,27 @@ func receive_sabor(peer_id: int, value: float, song: String, left_s: float) -> v
 	var sabor := Sabor.of(body(peer_id))
 	if sabor != null:
 		sabor.take_state(value, song, left_s)
+
+
+## la-practica: host, to every other peer: the skill XP of `peer_id`'s player (Practica.to_net);
+## `quiet` for a state that is no news (the run's start, a peer that joined). There is no message
+## the other way: a client never reports XP.
+func tell_practica(peer_id: int, xp: PackedInt32Array, quiet: bool) -> void:
+	if not multiplayer.is_server() or body(peer_id) == null or multiplayer.get_peers().is_empty():
+		return
+	receive_practica.rpc(peer_id, xp, quiet)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_practica(peer_id: int, xp: PackedInt32Array, quiet: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	var practica := Practica.of(body(peer_id))
+	if practica != null:
+		practica.take_state(xp, quiet)
+	elif xp.size() == Practica.SKILL_COUNT:
+		# The body has not spawned here yet (a peer still joining): kept until it does.
+		_practica_told[peer_id] = xp
 
 
 ## This peer's player deposits what they carry into the build site at `site_path` and works it.
@@ -1728,6 +1751,12 @@ func _on_body_ready(peer_id: int, spawned: PlayerBody) -> void:
 		if oficio != null:
 			oficio.take_voice(_voices_told[peer_id])
 		_voices_told.erase(peer_id)
+	# la-practica: the same for the skill XP.
+	if _practica_told.has(peer_id):
+		var practica := Practica.of(spawned)
+		if practica != null:
+			practica.take_state(_practica_told[peer_id], true)
+		_practica_told.erase(peer_id)
 	player_spawned.emit(peer_id, spawned)
 
 

@@ -699,7 +699,8 @@ func throw_in(peer: int) -> void:
 	if body == null or (state != Rider.ABOARD and state != Rider.TIED):
 		return
 	_set_state(peer, Rider.IN_WATER)
-	body.meters.spend_energy(tuning.fall_in_energy)
+	# la-practica: each level of Navegación divides what the fall costs.
+	body.meters.spend_energy(tuning.fall_in_energy / Practica.sea_factor(body))
 	# lo-que-se-lleva-el-mar: what they held goes into the water with them.
 	overboard.fell_in(self, peer)
 
@@ -1555,6 +1556,9 @@ func _finish() -> void:
 			result.riders[peer]["board"] = boards[peer].value
 			result.riders[peer]["board_broken"] = boards[peer].broken
 		body.pinned = false
+		# la-practica: a crossing finished alive is Navegación practice, more for a longer one.
+		if not body.meters.dead:
+			Practica.award(body, DataEnums.Skill.NAVIGATION, PracticaTuning.CROSSING, plan.length_s)
 	for peer: int in _connected_recipients():
 		receive_result.rpc_id(peer, result.to_dict())
 	ended.emit(result)

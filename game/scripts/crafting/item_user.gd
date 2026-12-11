@@ -40,8 +40,16 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 	if Jaba.opens(action):
 		return Jaba.open(actor.inventory, slot_index) > 0
 	_spend_consumed_tools(action, actor)
+	# la-practica: a medicine gives more health in practised hands, a medicine used is Medicina
+	# practice, and so is standing someone up.
+	var medicine: bool = item.tags.has(DataEnums.ItemTag.MEDICINE)
+	var was_down: bool = subject.meters.downed or subject.meters.last_stand
 	for effect: EffectData in action.effects:
-		EffectApplier.apply(effect, actor, subject)
+		EffectApplier.apply(_practised(effect, actor) if medicine else effect, actor, subject)
+	if action_revives(action) and was_down and not (subject.meters.downed or subject.meters.last_stand or subject.meters.dead):
+		Practica.award(actor, DataEnums.Skill.MEDICINE, PracticaTuning.REVIVE)
+	elif medicine:
+		Practica.award(actor, DataEnums.Skill.MEDICINE, PracticaTuning.HEAL)
 	if action.spends_use and item.durability > 0:
 		actor.inventory.spend_use(actor.inventory.slots.find(slot))
 	elif action.spends_use:
@@ -108,6 +116,17 @@ static func action_revives(action: ItemUseData) -> bool:
 		if effect.kind == EffectData.Kind.REVIVE:
 			return true
 	return false
+
+
+# la-practica: `effect` as `actor`'s Medicina gives it: a health gain grows by the level's share (a
+# copy; the item's file is never changed), anything else is the effect itself.
+static func _practised(effect: EffectData, actor: PlayerBody) -> EffectData:
+	var factor: float = Practica.healing_factor(actor)
+	if factor == 1.0 or effect.kind != EffectData.Kind.METER_ADD or effect.meter != DataEnums.Meter.HEALTH or effect.amount <= 0.0:
+		return effect
+	var grown := effect.duplicate() as EffectData
+	grown.amount = effect.amount * factor
+	return grown
 
 
 # A HAS_CAPABILITY condition with consume spends one use of the tool that satisfied it.

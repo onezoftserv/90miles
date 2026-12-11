@@ -5,23 +5,27 @@ extends GutTest
 ## points (here the last known position: no fire is lit) and then walk between random land cells at
 ## 3 tiles/s for 150 s (the 180 s search less the landing and the walk in), with the shared spot meter
 ## on a still player in the open. The share spotted is pinned within ±10 points of what the real plan
-## measured: 50% and 52% (design.md's throwaway model said 66% and 54%). By rule: a hidden player more than 2 tiles
-## from every searched point is never found, and from each island's solo landing, cover more than
-## 2 tiles away is at most 13 steps from any cell.
+## measured: 82% and 85% (design.md's throwaway model said 66% and 54%). By rule: a hidden player more
+## than `point_search_tiles` from every searched point is never found, and from each island's solo
+## landing, cover farther than that is at most 16 steps from any cell.
+## Re-pinned 2026-12-11 (guardacostas-aprieta): day sight 6 -> 8 tiles took the shares from 50% and 52%
+## to 82% and 85%; the point search's reach 2 -> 3 tiles took the farthest cover from 13 steps to 16
+## (the coast cay; the sandbar's is 8).
 
 const RUNS: int = 100
 const SIM_S: float = 150.0
 const DT: float = 0.1
 const PIN_POINTS: float = 10.0
-const MAX_COVER_STEPS: int = 13
+const MAX_COVER_STEPS: int = 16
 const STEPS_8: Array[Vector2i] = [
 	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0),
 	Vector2i(1, 0), Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
 ]
 ## The percentage of runs in which the still player in the open is spotted, measured with the real
-## plan on 2026-11-15 (design.md "Changes from the build plan", group 6).
-const SANDBAR_SHARE: float = 50.0
-const COAST_SHARE: float = 52.0
+## plan on 2026-11-15 (design.md "Changes from the build plan", group 6), and again on 2026-12-11 with
+## the 8-tile day sight of guardacostas-aprieta (50 and 52 before).
+const SANDBAR_SHARE: float = 82.0
+const COAST_SHARE: float = 85.0
 
 var patrol: PatrolData
 
@@ -87,7 +91,7 @@ func _hides(built: IslandLayout, cell: Vector2i) -> bool:
 
 
 # One run: true when the still player in the open was spotted within SIM_S. `hidden_at` is a hiding
-# cell more than 2 tiles from the last known position; finding it fails the rule check.
+# cell more than `point_search_tiles` from the last known position; finding it fails the rule check.
 func _run(island: Island, seed_value: int, rule_breaks: Array[String]) -> bool:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -164,7 +168,7 @@ func _share(id: StringName) -> float:
 	for k: int in RUNS:
 		if _run(island, k + 1, breaks):
 			spotted += 1
-	assert_eq(breaks, [] as Array[String], "%s: a hidden player more than 2 tiles from every point is never found" % id)
+	assert_eq(breaks, [] as Array[String], "%s: a hidden player more than %.0f tiles from every point is never found" % [id, patrol.point_search_tiles])
 	return float(spotted) / float(RUNS)
 
 
@@ -181,7 +185,7 @@ func test_the_coast_cay_spots_a_still_player_in_the_open_as_measured() -> void:
 
 
 # From every land cell reachable from the solo landing, the walking steps (8-connected over land) to
-# the nearest hiding cell more than 2 tiles away.
+# the nearest hiding cell more than `point_search_tiles` (3) away.
 func _cover_steps(id: StringName) -> Array[int]:
 	var built := IslandLayout.build(GameState.content.get_entry(&"islands", id) as IslandLayoutData)
 	var land: Dictionary[Vector2i, bool] = {}
@@ -209,10 +213,12 @@ func _cover_steps(id: StringName) -> Array[int]:
 	return steps
 
 
-func test_cover_more_than_2_tiles_away_is_at_most_13_steps_from_any_cell() -> void:
+# 16 steps at a 6 tiles/s run is under 3 s, less than the lead a soldier's 2 s spot time and its
+# 0.5 tiles/s gain leave a player who starts running when it first sees them from 3 tiles or more.
+func test_cover_more_than_3_tiles_away_is_at_most_16_steps_from_any_cell() -> void:
 	for id: StringName in [&"sandbar", &"coast_cay"]:
 		var steps := _cover_steps(id)
 		steps.sort()
 		assert_false(steps.has(-1), "%s: cover is reachable from every cell" % id)
-		gut.p("%s: steps to cover more than 2 tiles away: median %d, max %d" % [id, steps[steps.size() / 2], steps.back()])
+		gut.p("%s: steps to cover more than 3 tiles away: median %d, max %d" % [id, steps[steps.size() / 2], steps.back()])
 		assert_lte(steps.back(), MAX_COVER_STEPS, "%s" % id)

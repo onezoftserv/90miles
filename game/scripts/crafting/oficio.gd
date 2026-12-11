@@ -53,6 +53,8 @@ var _lent: Dictionary[StringName, int] = {}
 ## sabor: this player's Sabor meter and songs (it acts only for a Músico). Made in `_ready` on
 ## every peer.
 var sabor: Sabor = null
+## la-practica: this player's skills that grow with use. Made in `_ready` on every peer.
+var practica: Practica = null
 ## el-recomendado: on a peer that is neither the host nor this body's owner, the dialogue the host
 ## said this player speaks from (those peers are never told the background itself).
 var told_voice_id: StringName = &""
@@ -64,6 +66,10 @@ func _ready() -> void:
 	sabor.name = Sabor.NODE_NAME
 	sabor.body = body
 	add_child(sabor)
+	practica = Practica.new()
+	practica.name = Practica.NODE_NAME
+	practica.body = body
+	add_child(practica)
 
 
 ## The oficio of `player`, or null (a body with no crafter).
@@ -220,6 +226,9 @@ func set_background(id: StringName) -> bool:
 	body.background_id = id
 	_changed()
 	_tell_voice()
+	# la-practica: the background's own skills start at their level.
+	if practica != null:
+		practica.seed_own()
 	return true
 
 

@@ -17,8 +17,9 @@ extends Node2D
 ##   water may take what they have in hand (left floating there as a pick-up) and they swim out.
 ## - Host: the creatures' navigation grids follow every change (CreatureNav.set_tide_cell), and a
 ##   creature the turn left on a cell it cannot use is put on the nearest one it can.
-## - Drawing (every peer, changes nothing): the uncovered band as wet sand, the chamber's floor or
-##   water, the turn coming in steps, and a tide mark on the rocks beside the chamber.
+## - Drawing (every peer, changes nothing): wet specks on the uncovered band (the band's ground is
+##   the island's own terrain art, drawn again at each turn), the chamber's floor or water, and a
+##   tide mark on the rocks beside the chamber.
 ## The same with exactly one player offline: the peer is the host and nothing is sent.
 
 ## The tide turned on this peer (also the first reading after the island loads).
@@ -43,9 +44,7 @@ const STEPS_8: Array[Vector2i] = [
 ## Where the cache's things land round it, in order.
 const DROP_STEPS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 ## Simple drawn shapes in the master palette until the tide has art.
-const WET_SAND: Color = Color("#d9a066")
 const WET_SPECK: Color = Color("#8f563b")
-const FOAM: Color = Color("#cbdbfc")
 const WATER: Color = Color("#5b6ee1")
 const DEEP_WATER: Color = Color("#3f3f74")
 const FLOOR: Color = Color("#595652")
@@ -206,6 +205,9 @@ func _apply(now_low: bool, first: bool) -> void:
 		live.cells[cell] = band_kind
 	for cell: Vector2i in chamber:
 		live.cells[cell] = chamber_kind
+	# The ground's art follows the tide: the island's TerrainView draws this grid again, so the
+	# uncovered band is real beach with its shore foam, not squares laid over the water.
+	live.revision += 1
 	if cache != null:
 		cache.dry = low
 	if is_host():
@@ -390,18 +392,12 @@ func _draw() -> void:
 	if live == null:
 		return
 	var coming: float = warn_fraction()
-	for cell: Vector2i in band:
-		var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
-		if low:
-			draw_rect(at, WET_SAND)
-			draw_rect(Rect2(at.position + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
-			# The flood coming back: water creeps over the sand in steps.
-			if coming > 0.0:
-				draw_rect(Rect2(at.position, Vector2(TILE, floorf(TILE * coming * 0.75))), Color(WATER, 0.55))
-			_foam(cell)
-		elif coming > 0.0:
-			# The ebb coming: the sand shows through in steps.
-			draw_rect(Rect2(at.position, Vector2(TILE, floorf(TILE * coming * 0.5))), Color(WET_SAND, 0.45))
+	# The band itself is drawn by the island's TerrainView (beach at low tide, shallows at high);
+	# here only the wet specks that tell uncovered sand from the dry beach.
+	if low:
+		for cell: Vector2i in band:
+			var origin: Vector2 = Vector2(cell) * TILE
+			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
 	for cell: Vector2i in chamber:
 		var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
 		draw_rect(at, FLOOR_EDGE)
@@ -412,19 +408,6 @@ func _draw() -> void:
 			draw_rect(Rect2(at.position + Vector2(3.0, 5.0), Vector2(5.0, 1.0)), WATER)
 			draw_rect(Rect2(at.position + Vector2(8.0, 10.0), Vector2(4.0, 1.0)), WATER)
 	_draw_mark()
-
-
-# A line of foam on each side of an uncovered cell that faces water.
-func _foam(cell: Vector2i) -> void:
-	var origin: Vector2 = Vector2(cell) * TILE
-	if TerrainQuery.is_water(live.terrain_at(cell + Vector2i.UP)):
-		draw_rect(Rect2(origin, Vector2(TILE, 1.0)), FOAM)
-	if TerrainQuery.is_water(live.terrain_at(cell + Vector2i.DOWN)):
-		draw_rect(Rect2(origin + Vector2(0.0, TILE - 1.0), Vector2(TILE, 1.0)), FOAM)
-	if TerrainQuery.is_water(live.terrain_at(cell + Vector2i.LEFT)):
-		draw_rect(Rect2(origin, Vector2(1.0, TILE)), FOAM)
-	if TerrainQuery.is_water(live.terrain_at(cell + Vector2i.RIGHT)):
-		draw_rect(Rect2(origin + Vector2(TILE - 1.0, 0.0), Vector2(1.0, TILE)), FOAM)
 
 
 # The tide mark on the rocks: a notched stone with the waterline on it. Wet up to the line; one red

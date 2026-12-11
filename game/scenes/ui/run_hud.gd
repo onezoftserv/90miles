@@ -73,6 +73,8 @@ var solo: bool = true
 ## The quick-chat wheel, or null in solo.
 var wheel: QuickChatWheel
 var pause_menu: PauseMenu
+# la-practica: the local player's Practica, whose level gains the notice row tells.
+var _practica: Practica = null
 ## The last device the local player used; the HUD's key labels follow it.
 var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 ## The refusal line above the strip.
@@ -749,6 +751,25 @@ func _bind_local(player: PlayerBody) -> void:
 	sign_note.bind(player, session)
 	needle.bind(player, session)
 	note_label.bind(session)
+	_follow_practica(Practica.of(player))
+
+
+# la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo
+# la vuelta: Pesca 2"), on this peer alone, from its own copy of the host's state.
+func _follow_practica(next: Practica) -> void:
+	if is_instance_valid(_practica) and _practica.leveled.is_connected(_on_practica_leveled):
+		_practica.leveled.disconnect(_on_practica_leveled)
+	_practica = next
+	if is_instance_valid(_practica):
+		_practica.leveled.connect(_on_practica_leveled)
+
+
+func _on_practica_leveled(skill: DataEnums.Skill, level: int) -> void:
+	if notice == null or not is_instance_valid(notice) or not is_instance_valid(_practica):
+		return
+	var line: String = _practica.gained_line(skill, level, CoopSession.locale_of(session))
+	if not line.is_empty():
+		notice.show_line(line, _practica.tuning.line_s)
 
 
 # A name can arrive after its player spawned (a join during the run): the tags follow the roster.

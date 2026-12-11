@@ -11,7 +11,9 @@ extends GutTest
 ## The sandbar holds 8 driftwood and the fire and the raft take 9, so, as in a real solo run, the
 ## player sits out one squall, whose end puts the beach driftwood back (sandbar-island); the weather
 ## rolls are switched off and that squall is started and ended by the test, so the run is the same
-## every time. Frames are stepped by hand in the engine's order at 30 Hz with no frame awaited
+## every time. The patrol boat still sails, but lands no squad here (guardacostas-aprieta made a landed
+## squad catch a player in the open by day, which test_capture_solo and test_patrol_solo cover; this
+## run is about the HUD, and its scripted walks never hide). Frames are stepped by hand in the engine's order at 30 Hz with no frame awaited
 ## after the creatures' spawn, so the run is exact and fast.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
@@ -48,15 +50,21 @@ var land: AStarGrid2D
 var min_thirst: float = INF
 var frames: int = 0
 var _pressed: Dictionary[StringName, bool] = {}
+## The patrol boat's numbers (a shared resource) and its squad size, restored after each test.
+var _patrol: PatrolData = (load("res://resources/creatures/patrol_boat.tres") as CreatureData).patrol
+var _squad_size: int = 0
 
 
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
+	_squad_size = _patrol.squad_size
+	_patrol.squad_size = 0
 
 
 func after_each() -> void:
+	_patrol.squad_size = _squad_size
 	for action: StringName in _pressed.keys():
 		_act(action, false)
 	_pressed.clear()

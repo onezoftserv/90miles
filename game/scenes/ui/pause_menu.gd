@@ -52,6 +52,8 @@ var _held_body: PlayerBody = null
 @onready var frame: Control = %Frame
 @onready var title: Label = %Title
 @onready var line: Label = %Line
+## la-practica: this peer's player's skill levels, one compact row under the tab.
+@onready var practica_row: Label = %Practica
 @onready var resume_button: Button = %Resume
 @onready var libreta_button: Button = %Libreta
 @onready var settings_button: Button = %Settings
@@ -99,10 +101,19 @@ func open() -> bool:
 	title.text = SOLO_TAB if frozen else COOP_TAB
 	line.text = COOP_LINE
 	line.visible = not frozen
+	_show_practica()
 	visible = true
 	_hold(not frozen)
 	resume_button.grab_focus()
 	return true
+
+
+# la-practica: the row of this peer's player's levels ("Pesca 1 · Constr. 2 · ..."), read from the
+# copy this peer holds; hidden with no player.
+func _show_practica() -> void:
+	var practica: Practica = Practica.of(session.body(session.multiplayer.get_unique_id()))
+	practica_row.visible = practica != null
+	practica_row.text = practica.row_text(CoopSession.locale_of(session)) if practica != null else ""
 
 
 ## Closes the menu (and any view) and lets the run go on.

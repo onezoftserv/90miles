@@ -37,6 +37,9 @@ var catch_count: int = 0
 var bait_spoiled: bool = false
 ## Host: seconds of night the bait has lain in the trap.
 var night_s: float = 0.0
+## Host (la-practica): how many times the row's odds the bait has, from the Pesca level of whoever
+## put it in.
+var bait_luck: float = 1.0
 
 var interactable: FoodPoint = null
 var _bait: WorldItem = null
@@ -115,7 +118,9 @@ func settle() -> void:
 	_clear_bait()
 	night_s = 0.0
 	bait_id = &""
-	if row == null or row.catch_id.is_empty() or _roll() >= row.chance:
+	var luck: float = bait_luck
+	bait_luck = 1.0
+	if row == null or row.catch_id.is_empty() or _roll() >= row.chance * luck:
 		state = State.EMPTY
 		return
 	var low: int = mini(row.count_min, row.count_max)
@@ -187,7 +192,11 @@ func _on_interacted(by: Node) -> void:
 		return
 	match point_prompt(player):
 		PROMPT_TAKE:
-			catch_count -= player.inventory.add(catch_id, catch_count)
+			var took: int = player.inventory.add(catch_id, catch_count)
+			catch_count -= took
+			# la-practica: the catch collected is Pesca practice.
+			if took > 0:
+				Practica.award(player, DataEnums.Skill.FISHING, PracticaTuning.NASA_CATCH)
 			if catch_count <= 0:
 				catch_id = &""
 				catch_count = 0
@@ -221,6 +230,7 @@ func _put_bait(player: PlayerBody) -> void:
 		_bait.position = position
 		get_parent().add_child(_bait)
 	bait_id = held.id
+	bait_luck = Practica.fishing_factor(player)
 	night_s = 0.0
 	catch_id = &""
 	catch_count = 0

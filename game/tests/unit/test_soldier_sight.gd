@@ -1,9 +1,11 @@
 extends GutTest
-## guardacostas-capture, group 5 (design.md §5, spec "Soldier sight"): a soldier's cone, 6 tiles and
-## 120° by day and a 5-tile, 60° flashlight at night, fills the same spot meter as the searchlight
-## through PatrolWatch. A hidden player is never seen, fog blinds every soldier, a spot sends the
-## soldier running at the player, and a 6 tiles/s run beats its 5 tiles/s chase once the player is
-## past its sight length. Ticks are 0.1 s on the brain, 1/60 s in the pure footrace.
+## guardacostas-capture, group 5 (design.md §5, spec "Soldier sight"), with the numbers of
+## guardacostas-aprieta (2026-12-11): a soldier's cone, 8 tiles and 120° by day and a 6-tile, 60°
+## flashlight at night, fills the same spot meter as the searchlight through PatrolWatch. A hidden
+## player is never seen, fog blinds every soldier, a spot sends the soldier running at the player, and
+## its 6.5 tiles/s chase beats a 6 tiles/s run: the lead shrinks at 0.5 tiles/s and running alone never
+## breaks the chase. Hiding, fog, or being past its sight length does. Ticks are 0.1 s on the brain,
+## 1/60 s in the pure footrace.
 
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const FOG: WeatherData = preload("res://tests/fixtures/content/weather/fog_test.tres")
@@ -60,26 +62,30 @@ func _watch_for(seconds: float) -> void:
 
 # --- the cones ------------------------------------------------------------------------------------
 
-func test_by_day_the_cone_is_6_tiles_and_120_degrees() -> void:
+# Re-pinned 2026-12-11 (guardacostas-aprieta): day sight 6 -> 8 tiles.
+func test_by_day_the_cone_is_8_tiles_and_120_degrees() -> void:
 	var cone := SightCone.for_soldier(patrol, DAY)
-	assert_almost_eq(cone.range_tiles, 6.0, TOLERANCE)
+	assert_almost_eq(cone.range_tiles, 8.0, TOLERANCE)
 	assert_almost_eq(cone.cone_deg, 120.0, TOLERANCE)
 	var eye := Vector2(10.0, 10.0)
 	assert_true(cone.sees(eye + Vector2(4.0, 0.0), eye, Vector2.RIGHT), "4 tiles ahead")
-	assert_true(cone.sees(eye + Vector2(6.0, 0.0), eye, Vector2.RIGHT), "6 tiles ahead")
-	assert_false(cone.sees(eye + Vector2(6.1, 0.0), eye, Vector2.RIGHT), "past 6 tiles")
+	assert_true(cone.sees(eye + Vector2(6.1, 0.0), eye, Vector2.RIGHT), "6.1 tiles ahead: out of sight before, seen now")
+	assert_true(cone.sees(eye + Vector2(8.0, 0.0), eye, Vector2.RIGHT), "8 tiles ahead")
+	assert_false(cone.sees(eye + Vector2(8.1, 0.0), eye, Vector2.RIGHT), "past 8 tiles")
 	assert_true(cone.sees(eye + Vector2.RIGHT.rotated(deg_to_rad(59.0)) * 4.0, eye, Vector2.RIGHT), "59° off")
 	assert_false(cone.sees(eye + Vector2.RIGHT.rotated(deg_to_rad(61.0)) * 4.0, eye, Vector2.RIGHT), "61° off")
 	assert_false(cone.sees(eye + Vector2(-3.0, 0.0), eye, Vector2.RIGHT), "behind")
 
 
-func test_at_night_it_is_a_5_tile_60_degree_flashlight() -> void:
+# Re-pinned 2026-12-11 (guardacostas-aprieta): night sight 5 -> 6 tiles.
+func test_at_night_it_is_a_6_tile_60_degree_flashlight() -> void:
 	var cone := SightCone.for_soldier(patrol, NIGHT)
-	assert_almost_eq(cone.range_tiles, 5.0, TOLERANCE)
+	assert_almost_eq(cone.range_tiles, 6.0, TOLERANCE)
 	assert_almost_eq(cone.cone_deg, 60.0, TOLERANCE)
 	var eye := Vector2(10.0, 10.0)
-	assert_true(cone.sees(eye + Vector2(5.0, 0.0), eye, Vector2.RIGHT))
-	assert_false(cone.sees(eye + Vector2(6.0, 0.0), eye, Vector2.RIGHT), "6 tiles is past the flashlight")
+	assert_true(cone.sees(eye + Vector2(6.0, 0.0), eye, Vector2.RIGHT), "6 tiles: the end of the flashlight")
+	assert_false(cone.sees(eye + Vector2(6.1, 0.0), eye, Vector2.RIGHT), "past the flashlight")
+	assert_false(cone.sees(eye + Vector2(7.0, 0.0), eye, Vector2.RIGHT), "7 tiles is past the flashlight")
 	assert_true(cone.sees(eye + Vector2.RIGHT.rotated(deg_to_rad(29.0)) * 3.0, eye, Vector2.RIGHT))
 	assert_false(cone.sees(eye + Vector2.RIGHT.rotated(deg_to_rad(31.0)) * 3.0, eye, Vector2.RIGHT))
 
@@ -106,13 +112,18 @@ func test_a_hidden_player_in_front_is_never_seen() -> void:
 	assert_eq(soldier.state_name(), &"SEARCH")
 
 
-# Spec "A flashlight at night": 6 tiles in front at night stays at 0.
-func test_at_night_a_player_6_tiles_in_front_is_not_seen() -> void:
+# Spec "A flashlight at night": a player past the flashlight stays at 0. Re-pinned 2026-12-11
+# (guardacostas-aprieta): the flashlight reaches 6 tiles now, so the player stands 7 tiles in front
+# (it was 6 tiles against a 5-tile flashlight), and one at 6 tiles is spotted.
+func test_at_night_a_player_7_tiles_in_front_is_not_seen_and_one_at_6_is() -> void:
 	world.phase = NIGHT
-	var body := _player(Vector2(23.5, 19.5))
+	var body := _player(Vector2(24.5, 19.5))
 	_watch_for(3.0)
 	assert_eq(body.spot_meter.value, 0.0)
 	assert_eq(soldier.state_name(), &"SEARCH")
+	body.global_position = Vector2(23.5, 19.5) * TILE
+	_watch_for(2.0)
+	assert_eq(soldier.state_name(), &"CHASE", "6 tiles in front is inside the flashlight now")
 
 
 func test_in_fog_no_soldier_sees_anyone() -> void:
@@ -157,32 +168,55 @@ func test_a_downed_player_is_never_chased_by_a_soldier() -> void:
 
 # --- the footrace -----------------------------------------------------------------------------------
 
-# Spec "Outrunning a soldier": spotted 3 tiles behind by day, the player runs straight away at
-# 6 tiles/s; the soldier at 5 falls behind and the chase breaks once they are past 6 tiles.
-func test_a_runner_beats_the_chase_once_past_6_tiles() -> void:
+# guardacostas-aprieta (2026-12-11) replaces the spec "Outrunning a soldier", which had the runner's lead
+# grow by 1 tile a second until the chase broke at 6 tiles. Spotted 3 tiles behind by day, the player
+# runs straight away at 6 tiles/s; the soldier at 6.5 gains 0.5 tiles a second, the chase never breaks,
+# and it is within touch (1 tile) after 4 s.
+func test_a_runner_never_beats_the_chase_and_the_lead_shrinks_at_half_a_tile_a_second() -> void:
+	assert_gt(patrol.soldier_chase_tiles_s, MovementModel.RUN_SPEED, "the soldier is faster than a run")
+	assert_almost_eq(patrol.soldier_chase_tiles_s - MovementModel.RUN_SPEED, 0.5, TOLERANCE)
 	var cone := SightCone.for_soldier(patrol, DAY)
 	var eye := Vector2(0.0, 0.0)
 	var runner := Vector2(3.0, 0.0)
 	var seconds: float = 0.0
 	var no_senses: Array[DataEnums.Sense] = []
-	while cone.chase_holds(runner, eye, false, no_senses) and seconds < 10.0:
+	var lead_at_2_s: float = -1.0
+	while cone.chase_holds(runner, eye, false, no_senses) and runner.x - eye.x > patrol.capture_touch_tiles and seconds < 20.0:
 		eye.x += patrol.soldier_chase_tiles_s * TICK
 		runner.x += MovementModel.RUN_SPEED * TICK
 		seconds += TICK
-	assert_almost_eq(seconds, 3.0, TICK + TOLERANCE, "3 tiles of lead grow to 6 in 3 s")
+		if lead_at_2_s < 0.0 and seconds >= 2.0 - TOLERANCE:
+			lead_at_2_s = runner.x - eye.x
+	assert_true(cone.chase_holds(runner, eye, false, no_senses), "running did not break the chase")
+	assert_almost_eq(lead_at_2_s, 2.0, 0.01, "3 tiles of lead are 2 after 2 s")
+	assert_almost_eq(seconds, 4.0, TICK + TOLERANCE, "3 tiles of lead are down to the 1-tile touch in 4 s")
+	# The longest lead a chase can start with is the sight length: 8 tiles, 14 s to the touch.
+	assert_almost_eq((cone.range_tiles - patrol.capture_touch_tiles) / (patrol.soldier_chase_tiles_s - MovementModel.RUN_SPEED), 14.0, TOLERANCE)
+	# What does break it: hiding, weather that takes sight, or being past the sight length.
 	assert_false(cone.chase_holds(Vector2(1.0, 0.0), Vector2.ZERO, true, no_senses), "hiding breaks it at once")
 	assert_false(cone.chase_holds(Vector2(1.0, 0.0), Vector2.ZERO, false, [DataEnums.Sense.SIGHT] as Array[DataEnums.Sense]), "fog breaks it")
+	assert_true(cone.chase_holds(Vector2(8.0, 0.0), Vector2.ZERO, false, no_senses), "8 tiles: still chased")
+	assert_false(cone.chase_holds(Vector2(8.1, 0.0), Vector2.ZERO, false, no_senses), "past 8 tiles: lost")
 
 
-func test_on_the_brain_the_chase_breaks_past_6_tiles_into_a_search_where_it_lost_them() -> void:
+# Re-pinned 2026-12-11 (guardacostas-aprieta): the sight length is 8 tiles by day, so the player is put
+# 9 tiles off (it was 7 against 6). A run alone no longer gets there; a soldier held up by the terrain
+# or a lead from before the spot can.
+func test_on_the_brain_the_chase_breaks_past_8_tiles_into_a_search_where_it_lost_them() -> void:
 	var body := _player(Vector2(20.5, 19.5))
 	var brain := soldier.brain as SearchCapture
 	brain.spot(soldier, body)
 	assert_eq(soldier.state_name(), &"CHASE")
-	# The player is suddenly 7 tiles off: the soldier loses them and searches where it last saw them.
+	# 7 tiles off, which used to lose it, is still a chase.
 	var seen_at: Vector2 = body.global_position
 	soldier.advance(STEP_S)
 	body.global_position = soldier.position + Vector2(7.0, 0.0) * TILE
+	soldier.advance(STEP_S)
+	assert_eq(soldier.state_name(), &"CHASE", "7 tiles is inside its sight")
+	body.global_position = seen_at
+	soldier.advance(STEP_S)
+	# The player is suddenly 9 tiles off: the soldier loses them and searches where it last saw them.
+	body.global_position = soldier.position + Vector2(9.0, 0.0) * TILE
 	soldier.advance(STEP_S)
 	assert_ne(soldier.state_name(), &"CHASE", "the chase broke")
 	assert_null(brain.target)

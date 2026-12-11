@@ -9,7 +9,9 @@ extends CreatureBrain
 ## - POINT_SEARCH: it stands on the point for `point_search_s`, then finds any hidden player within
 ##   `point_search_tiles` (spotted at once: it runs at them).
 ## - CHASE: a spot sends it running at the player at `soldier_chase_tiles_s` while they stay unhidden
-##   within its sight length. Touching them within `capture_touch_tiles` for `capture_touch_s` captures
+##   within its sight length: straight at them while the line between them is ground it can stand on
+##   (guardacostas-aprieta: that is where it is faster than a run), along a path around what is not.
+##   Touching them within `capture_touch_tiles` for `capture_touch_s` captures
 ##   them; the count resets when contact breaks. When the chase breaks, where it last saw them becomes
 ##   the last known position, which it searches itself. A player found by a point search is exposed:
 ##   hiding does not break that chase while they stay within `point_search_tiles` of where they were
@@ -35,6 +37,8 @@ const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## Within this many tiles of its goal cell's centre a soldier has arrived.
 const ARRIVE_TILES: float = 0.5
 const NO_FIND: Vector2 = Vector2(-INF, -INF)
+## How often (in tiles) the straight line to a chased player is checked for ground it can stand on.
+const OPEN_RUN_STEP_TILES: float = 0.5
 
 ## The patrol whose numbers the soldier uses (its boat's): sight, speeds, search, touch.
 var patrol: PatrolData = null
@@ -202,8 +206,17 @@ func _tick_chase(creature: Creature, world: CreatureWorld, delta: float) -> void
 		return
 	_last_seen_px = target.global_position
 	var gap: float = creature.position.distance_to(target.global_position)
-	if gap > patrol.capture_touch_tiles * CreatureNav.TILE * 0.5:
-		follow_path(creature, world, world.nav.land, target.global_position, patrol.soldier_chase_tiles_s, delta)
+	var reach: float = patrol.capture_touch_tiles * CreatureNav.TILE * 0.5
+	if gap > reach:
+		if _open_run(creature, world, target.global_position):
+			# guardacostas-aprieta: over open ground it runs straight at them, so its speed is its
+			# chase speed. Cell by cell (follow_path) it stops at every cell centre and waits for each
+			# replan, which at 30 and 60 ticks a second came to a run's 6 tiles/s and no faster.
+			forget_path()
+			var stop: Vector2 = target.global_position - (target.global_position - creature.position) / gap * reach
+			step_toward(creature, world, stop, patrol.soldier_chase_tiles_s, delta)
+		else:
+			follow_path(creature, world, world.nav.land, target.global_position, patrol.soldier_chase_tiles_s, delta)
 	var to: Vector2 = target.global_position - creature.position
 	if to.length() > EPSILON:
 		creature.facing = to.normalized()
@@ -213,6 +226,17 @@ func _tick_chase(creature: Creature, world: CreatureWorld, delta: float) -> void
 			_capture(creature, target)
 	else:
 		touch_s = 0.0
+
+
+# True when the straight line from the soldier to `goal` is ground it can stand on all the way (checked
+# every OPEN_RUN_STEP_TILES): nothing to walk around.
+func _open_run(creature: Creature, world: CreatureWorld, goal: Vector2) -> bool:
+	var to: Vector2 = goal - creature.position
+	var steps: int = ceili(to.length() / (OPEN_RUN_STEP_TILES * CreatureNav.TILE))
+	for i: int in range(1, steps + 1):
+		if not can_stand(creature, world, creature.position + to * (float(i) / float(steps))):
+			return false
+	return true
 
 
 # The chase broke: where it last saw them is the last known position, which it searches itself.

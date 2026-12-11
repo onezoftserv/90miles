@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="PracticaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/practica_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+skills = Array[int]([1, 2, 3, 4])
+level_xp = PackedInt32Array(10, 30, 60, 100, 150)
+event_xp = Dictionary[StringName, int]({
+&"craft": 3,
+&"vessel_built": 10,
+&"mend": 5,
+&"cast_catch": 4,
+&"line_catch": 6,
+&"nasa_catch": 6,
+&"trap_catch": 3,
+&"heal": 5,
+&"revive": 15,
+&"crossing": 8
+})
+crossing_xp_per_min = 3
+effect_per_level = Dictionary[int, float]({
+1: 0.08,
+2: 0.07,
+3: 0.08,
+4: 0.08
+})
+own_cap = 5
+other_cap = 3
+own_start_level = 1
+trap_catches = Array[StringName]([&"lobster"])
+skill_names = Dictionary[int, PackedStringArray]({
+1: PackedStringArray("Pesca", "Fishing"),
+2: PackedStringArray("Construcción", "Building"),
+3: PackedStringArray("Medicina", "Medicine"),
+4: PackedStringArray("Navegación", "Navigation")
+})
+short_names = Dictionary[int, PackedStringArray]({
+1: PackedStringArray("Pes", "Fis"),
+2: PackedStringArray("Con", "Bui"),
+3: PackedStringArray("Med", "Med"),
+4: PackedStringArray("Nav", "Nav")
+})
+level_line = PackedStringArray("Le vas cogiendo la vuelta: %s %d", "Getting the hang of it: %s %d")
+top_line = PackedStringArray("Ya eres un bárbaro: %s %d", "You're a bárbaro now: %s %d")
+line_s = 4.0
+row_separator = " · "
+row_entry = "%s %d"

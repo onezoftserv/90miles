@@ -39,6 +39,7 @@ var build_usec: int = 0
 
 var _grid: GridTerrain
 var _grid_cells: int = -1
+var _grid_revision: int = -1
 
 @onready var _sea: Polygon2D = $Sea
 @onready var _shore: TileMapLayer = $Shore
@@ -57,11 +58,11 @@ func _process(_delta: float) -> void:
 	_follow()
 
 
-# Builds again when the parent's grid is another one or has grown; keeps the foam on its cells.
+# Builds again when the parent's grid is another one, has grown or was rewritten (the tide); keeps the foam on its cells.
 func _follow() -> void:
 	var source: Node = get_parent()
 	var grid := (source.get(&"terrain") if source != null else null) as GridTerrain
-	if grid != null and (grid != _grid or grid.cells.size() != _grid_cells):
+	if grid != null and (grid != _grid or grid.cells.size() != _grid_cells or grid.revision != _grid_revision):
 		_build(source, grid)
 	(_shore.material as ShaderMaterial).set_shader_parameter(&"origin", _shore.global_position)
 
@@ -70,6 +71,7 @@ func _build(source: Node, grid: GridTerrain) -> void:
 	var started: int = Time.get_ticks_usec()
 	_grid = grid
 	_grid_cells = grid.cells.size()
+	_grid_revision = grid.revision
 	var pools: Array[Vector2i] = []
 	var palms: Array[Vector2i] = []
 	var spots: Array[Vector2i] = []

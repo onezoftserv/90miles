@@ -50,6 +50,8 @@ const TEXT_TOP: float = 1.0
 const GLYPH_PX: float = HudStyle.GLYPH_PX
 const MAX_WIDTH: float = 240.0
 const RISE_PX: float = 12.0
+## While the local player works on the target, the prompt's top edge sits this far under it.
+const WORK_DROP_PX: float = 14.0
 ## Over a player the prompt's bottom sits this far above the top of the player's name tag label
 ## (shown or not) and of its hidden mark.
 const PLAYER_GAP_PX: float = 3.0
@@ -94,6 +96,7 @@ var _labels: Array[Label] = []
 var _press: PressTimer = PressTimer.new()
 var _was_held: bool = false
 var _bar_value: float = NO_BAR
+var _working: bool = false
 
 @onready var panel: PanelContainer = $Panel
 @onready var ring: HudRing = $Ring
@@ -333,6 +336,12 @@ func tick(delta: float) -> void:
 	if raft != null and target == raft.interactable:
 		shown.append_array(raft_lines(raft, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
+	# While the local player's hands are on the work (a hold that fills, or a site being built) the
+	# prompt steps out of the way: its first line, and the bar when there is one, under the target,
+	# so the work and its animation are in plain sight (owner's playtest, 2026-12-11).
+	_working = held and target.prompt_player() == null and (_bar_value != NO_BAR or (site == null and _has_ring(target)))
+	if _working and shown.size() > 1:
+		shown = PackedStringArray([shown[0], shown[shown.size() - 1]]) if _bar_value != NO_BAR else PackedStringArray([shown[0]])
 	_show(shown)
 
 
@@ -457,7 +466,7 @@ func _show(shown: PackedStringArray) -> void:
 		rect = place(_over_player(player), box, 0.0, avoid.call())
 	else:
 		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas().origin) as Vector2).round()
-		rect = place(anchor, box, RISE_PX, avoid.call())
+		rect = place(anchor, box, -(WORK_DROP_PX + box.y) if _working else RISE_PX, avoid.call())
 	position = rect.position
 	size = rect.size
 	panel.position = Vector2.ZERO

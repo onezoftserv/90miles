@@ -169,8 +169,9 @@ func test_a_captive_is_led_to_the_dinghy_at_2_tiles_per_second_and_the_soldier_g
 	while not body.captive and seconds < 5.0:
 		_tick([body])
 		seconds += STEP_S
-	assert_true(body.captive, "a 2 s touch captures")
-	assert_almost_eq(seconds, 2.0, STEP_S + TOLERANCE)
+	# Re-pinned 2026-12-11 (guardacostas-aprieta): capture_touch_s 2 -> 1.
+	assert_true(body.captive, "a 1 s touch captures")
+	assert_almost_eq(seconds, 1.0, STEP_S + TOLERANCE)
 	assert_eq(soldier.state_name(), &"ESCORT")
 	var walk: float = 0.0
 	while soldier.state_name() == &"ESCORT" and walk < 10.0:
@@ -208,10 +209,12 @@ func test_the_touch_resets_when_contact_breaks() -> void:
 	var brain_s := soldier.brain as SearchCapture
 	soldier.position = body.global_position - Vector2(TILE * 0.5, 0.0)
 	brain_s.spot(soldier, body)
-	for i: int in 15:
+	# Re-pinned 2026-12-11 (guardacostas-aprieta): capture_touch_s 2 -> 1, so the contact that breaks is
+	# 0.5 s long (it was 1.5 s of 2) and the fresh count is 1 s.
+	for i: int in 5:
 		body.global_position = soldier.position + Vector2(TILE * 0.5, 0.0)
 		_tick()
-	assert_almost_eq(brain_s.touch_s, 1.5, 0.11)
+	assert_almost_eq(brain_s.touch_s, 0.5, 0.11)
 	assert_false(body.captive)
 	# Out of reach for a tick (still in sight): the count starts again.
 	body.global_position = soldier.position + Vector2(3.0 * TILE, 0.0)
@@ -222,7 +225,7 @@ func test_the_touch_resets_when_contact_breaks() -> void:
 		body.global_position = soldier.position + Vector2(TILE * 0.5, 0.0)
 		_tick()
 		seconds += STEP_S
-	assert_almost_eq(seconds, 2.0, STEP_S + TOLERANCE, "a fresh 2 s of touch")
+	assert_almost_eq(seconds, 1.0, STEP_S + TOLERANCE, "a fresh 1 s of touch")
 
 
 func test_downed_and_dropped_bodies_are_never_targets() -> void:
@@ -348,6 +351,101 @@ func test_a_player_spotted_by_sight_who_hides_shakes_the_soldier() -> void:
 	_tick()
 	assert_ne(soldier.state_name(), &"CHASE", "hiding breaks a chase by sight")
 	assert_false(body.captive)
+
+
+# --- the soldier is faster (guardacostas-aprieta, 2026-12-11) ------------------------------------------
+
+# A lone player and one soldier on the open beach: the soldier 2 tiles behind, both running the same way.
+func _open_race(lead_tiles: float) -> Array:
+	_land_squad()
+	var soldier := _soldier()
+	_send_away(soldier)
+	var body := _player(Vector2(BEACH.position.x + 1.0 + lead_tiles, 16.0))
+	soldier.position = body.global_position - Vector2(lead_tiles * TILE, 0.0)
+	soldier.facing = Vector2.RIGHT
+	(soldier.brain as SearchCapture).spot(soldier, body)
+	assert_eq(soldier.state_name(), &"CHASE")
+	return [soldier, body]
+
+
+# Spec "A runner in the open is caught": a spotted player who runs straight away over open sand at
+# 6 tiles/s loses 0.5 tiles of lead a second to the soldier's 6.5, and is captured after 1 s of touch.
+func test_a_lone_runner_in_the_open_is_caught_by_the_faster_soldier() -> void:
+	assert_gt(patrol.soldier_chase_tiles_s, MovementModel.RUN_SPEED, "the soldier is faster than a run")
+	var race := _open_race(2.0)
+	var soldier: Creature = race[0]
+	var body: PlayerBody = race[1]
+	body.intent = MoveIntent.create(Vector2.RIGHT, true, false, false)
+	var closing: float = patrol.soldier_chase_tiles_s - MovementModel.RUN_SPEED
+	var seconds: float = 0.0
+	var widest: float = 2.0
+	var gap_at_1_s: float = -1.0
+	while not body.captive and seconds < 8.0:
+		_tick([body])
+		seconds += STEP_S
+		assert_ne(soldier.state_name(), &"SEARCH", "running never breaks the chase")
+		widest = maxf(widest, body.global_position.distance_to(soldier.position) / TILE)
+		if is_equal_approx(seconds, 1.0):
+			gap_at_1_s = body.global_position.distance_to(soldier.position) / TILE
+	assert_true(body.captive, "caught in the open")
+	assert_eq(terrain.terrain_at(Vector2i((body.global_position / TILE).floor())), DataEnums.Terrain.BEACH, "still on the open beach")
+	assert_almost_eq(gap_at_1_s, 2.0 - closing, 0.2, "the lead shrinks at 0.5 tiles/s")
+	assert_lte(widest, 2.0 + 6.0 * STEP_S + 0.01, "the lead never grows")
+	# 1 tile of lead to lose at 0.5 tiles/s, then the 1 s touch.
+	assert_almost_eq(seconds, (2.0 - patrol.capture_touch_tiles) / closing + patrol.capture_touch_s, 0.5)
+
+
+# The lone player of `_open_race` hides (the chase by sight breaks), ends `away_tiles` from where the
+# soldier lost them, still hidden, and the soldier searches that place. Returns [soldier, body] once its
+# point search is over or it has found them.
+func _hide_and_wait(away_tiles: float) -> Array:
+	var race := _open_race(4.0)
+	var soldier: Creature = race[0]
+	var body: PlayerBody = race[1]
+	var brain_s := soldier.brain as SearchCapture
+	_tick()
+	body.stealth_state = MovementStep.Stealth.HIDDEN
+	_tick()
+	assert_eq(soldier.state_name(), &"SEARCH", "hiding breaks the chase by sight")
+	var lost: Vector2i = brain_s.lost_at
+	assert_eq(lost, CreatureNav.cell_of(body.global_position), "it will search where it last saw them")
+	body.global_position = CreatureNav.center_of(lost) + Vector2(0.0, away_tiles * TILE)
+	var seconds: float = 0.0
+	var searched: bool = false
+	while seconds < 15.0 and not body.captive and brain_s.target == null:
+		_tick()
+		body.stealth_state = MovementStep.Stealth.HIDDEN
+		seconds += STEP_S
+		if searched and soldier.state_name() != &"POINT_SEARCH":
+			break
+		searched = searched or soldier.state_name() == &"POINT_SEARCH"
+	assert_true(searched, "the soldier searched the place")
+	return [soldier, body]
+
+
+# Spec "Breaking sight and moving on": hidden and more than `point_search_tiles` from where the soldier
+# lost them when it searches there, a lone player is not found.
+func test_a_lone_player_who_breaks_sight_and_moves_on_is_not_found() -> void:
+	var pair := _hide_and_wait(patrol.point_search_tiles + 1.0)
+	var soldier: Creature = pair[0]
+	var body: PlayerBody = pair[1]
+	assert_null((soldier.brain as SearchCapture).target, "moved on: not found")
+	assert_ne(soldier.state_name(), &"CHASE")
+	assert_false(body.captive)
+	_run(5.0)
+	assert_false(body.captive, "and left alone afterwards")
+
+
+# Spec "Staying where it lost you": 2.5 tiles from that place was safe when the search reached 2 tiles;
+# it reaches 3 now, so a player who does not move on is found, and hiding there no longer hides them.
+func test_a_lone_player_who_hides_but_stays_near_the_lost_spot_is_found() -> void:
+	var pair := _hide_and_wait(patrol.point_search_tiles - 0.5)
+	var soldier: Creature = pair[0]
+	var body: PlayerBody = pair[1]
+	var brain_s := soldier.brain as SearchCapture
+	assert_eq(brain_s.target, body, "still 2.5 tiles from where they were lost: found")
+	assert_eq(soldier.state_name(), &"CHASE")
+	assert_true(brain_s.is_exposed(), "found by a search: hiding there no longer hides them")
 
 
 # --- one squad at a time --------------------------------------------------------------------------
