@@ -1176,13 +1176,16 @@ func _acting_body(peer: int, allow_last_stand: bool = false) -> PlayerBody:
 ## Host: lays `count` of `item_id` on the ground at `at` (session coordinates). The spawner shows
 ## it to every client and removes it there when it is taken. Returns null on a client.
 ## tuning-pass-1: `hold_s` above 0 is the pick-up's harvest hold (CraftingTuning.harvest_hold).
-func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0) -> WorldItem:
+## loot-fling: a finite `from` has every peer draw it flying from there to `at`.
+func spawn_pickup(item_id: StringName, count: int, at: Vector2, hold_s: float = 0.0, from: Vector2 = Vector2.INF) -> WorldItem:
 	if not multiplayer.is_server():
 		return null
 	_pickup_serial += 1
 	var data: Dictionary = {"name": "Pickup%d" % _pickup_serial, "item_id": item_id, "count": count, "position": at}
 	if hold_s > 0.0:
 		data["hold_s"] = hold_s
+	if from.is_finite():
+		data["from"] = from
 	return pickup_spawner.spawn(data) as WorldItem
 
 
@@ -1258,6 +1261,47 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool) -> void:
 	arc.direction = toward.normalized() if toward != Vector2.ZERO else Vector2.RIGHT
 	arc.landed = landed
 	player.add_child(arc)
+
+
+## Host (la-hazana): the party did the feat `key`; every peer writes its line in its libreta (once a
+## run). Nothing when `key` has no line.
+func tell_feat(key: StringName) -> void:
+	if not multiplayer.is_server() or not FeatLines.standard().has_feat(key):
+		return
+	hear_feat.rpc(key)
+
+
+@rpc("authority", "call_local", "reliable")
+func hear_feat(key: StringName) -> void:
+	var line: DialogueLineData = FeatLines.standard().line_for(key)
+	var libreta := LibretaKeeper.of(self)
+	if line == null or libreta == null:
+		return
+	libreta.note(StringName("feat_%s" % key), line)
+
+
+## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
+## draws its icon flying into their hands.
+func show_take(item_id: StringName, at: Vector2, taker: PlayerBody) -> void:
+	if not multiplayer.is_server() or taker == null:
+		return
+	var peer: int = peer_of(taker)
+	if peer <= 0:
+		return
+	draw_take.rpc(item_id, at, peer)
+
+
+@rpc("authority", "call_local", "reliable")
+func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
+	var player := body(peer_id)
+	if player == null or not at.is_finite():
+		return
+	var item := GameState.content.get_entry(&"items", item_id) as ItemData if GameState.content != null else null
+	var fly := TakeFly.new()
+	fly.from = at
+	fly.target = player
+	fly.texture = item.sprite if item != null else null
+	add_child(fly)
 
 
 ## Host (la-pelea): a creature died at `at` (global pixels); every peer draws the puff.
@@ -1659,6 +1703,9 @@ func _spawn_pickup(data: Variant) -> Node:
 	var hold: Variant = info.get("hold_s", 0.0)
 	if hold is float and is_finite(hold):
 		item.harvest_hold_s = clampf(hold, 0.0, WorldItem.MAX_HARVEST_HOLD_S)
+	var from: Variant = info.get("from")
+	if from is Vector2 and from.is_finite():
+		item.fly_from = from
 	return item
 
 

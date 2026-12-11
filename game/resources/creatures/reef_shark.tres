@@ -30,6 +30,13 @@ noise_gain = 1.0
 calm_per_s = 0.1
 only_asleep = true
 
+[sub_resource type="Resource" id="Resource_nose"]
+script = ExtResource("3_counter")
+trigger = 0
+item_ids = Array[StringName]([&"spear"])
+response = 0
+duration_s = 15.0
+
 [sub_resource type="Resource" id="Resource_bait"]
 script = ExtResource("3_counter")
 trigger = 3
@@ -71,7 +78,7 @@ spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule"), SubRes
 loot = Dictionary[StringName, int]({
 &"fish_raw": 2
 })
-counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait"), SubResource("Resource_nose")])
 stir = SubResource("Resource_stir")
 sleep_repeat_factor = 0.6
 sleep_min_s = 10.0

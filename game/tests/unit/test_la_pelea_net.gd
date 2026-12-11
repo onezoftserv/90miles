@@ -51,3 +51,14 @@ func test_a_clients_swing_strikes_and_kills_on_every_peer() -> void:
 	client.attack()
 	assert_true(await wait_until(func() -> bool: return not is_instance_id_valid(host_id), TIMEOUT_S), "the host swung for the client and the fist killed it")
 	assert_true(await wait_until(func() -> bool: return not is_instance_id_valid(client_id), TIMEOUT_S), "it is gone on the client too")
+	# loot-fling: the client draws the loot flying out of the body.
+	assert_true(await wait_until(func() -> bool: return client.pickups.get_child_count() > 0, TIMEOUT_S), "the loot reaches the client")
+	var their_loot := client.pickups.get_child(0) as WorldItem
+	assert_true(their_loot.fly_from.is_finite(), "thrown from the body on the client too")
+	# el-recogido: the host's take shows on the client.
+	host.show_take(&"fish_raw", theirs.global_position + Vector2(8, 0), theirs)
+	assert_true(await wait_until(func() -> bool:
+		for child: Node in client.get_children():
+			if child is TakeFly:
+				return true
+		return false, TIMEOUT_S), "the client draws the take")

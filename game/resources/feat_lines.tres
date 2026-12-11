@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="FeatLines" format=3]
+
+[ext_resource type="Script" path="res://scripts/run/feat_lines.gd" id="1_feats"]
+
+[resource]
+script = ExtResource("1_feats")
+lines = Dictionary[StringName, PackedStringArray]({
+&"kill_el_tigre": PackedStringArray("Matamos al Tigre. Nadie en el barrio se lo va a creer, y la verdad, yo tampoco.", "We killed El Tigre. Nobody back home will believe it, and honestly, neither do I."),
+&"drive_off_el_tigre": PackedStringArray("Le dimos en el hocico al Tigre y se fue pa' lo hondo. Volverá, pero ya sabe quién manda en esta orilla.", "We hit El Tigre on the snout and it went off to the deep. It'll be back, but now it knows who runs this shore."),
+&"kill_morena": PackedStringArray("Sacamos una morena del hueco. Frita no está mal, pero la mano todavía me tiembla.", "We pulled a moray out of its hole. Fried it's not bad, but my hand is still shaking."),
+&"break_picua": PackedStringArray("Las picúas se fueron. Tres menos y las otras salieron echando, como el comité cuando llega el inspector.", "The barracudas left. Three fewer and the rest took off, like the block committee when the inspector shows up.")
+})

@@ -210,7 +210,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [ ] The patrol boat's sprite, for the art pass (`docs/ASSETS.md` "Patrol boat, cutter, dinghy, skiff": hand-pixel)
 - [x] `guardacostas-capture`, hooked to `patrol_alerted`: the chase at sea, the shore squad, capture, free-a-captive, the `la_captura` scene with its persuasion check, the release at the next island and the previous-island restart, taken captives, fade with distance as data, and the router branch for capture on the final crossing. The owner accepted (a) on all eleven decisions and approved the build on 2026-11-15; it was built test-first the same day in three PRs: #73 (data, island history, conditions), the capture loop (chase, sight, squad, captives, whole-party capture, the scene, sync) and the cues, fade, the two-process run and the docs. Not archived: it archives after `guardacostas-stealth`. The final crossing's `devuelto` waits for the final crossing (the router emits `run_devuelto`); the persuasion check passes only with a fixture background until the backgrounds change ships. `la_captura` sets `almendron_hundido`.
 - [ ] `balsero-lore` 9b.1: the `almendron_hundido` gate test on the chain route rows. `guardacostas-capture` sets the flag; the gate comes with the chain rows.
-- [ ] Eels, barracuda, man o' war, mosquitoes, crocodile grab, fire ants, manchineel
+- [ ] Mosquitoes, crocodile grab, fire ants, manchineel (eels: `la-morena`; man o' war: `la-aguaviva`; barracuda: `las-picuas`)
 - [ ] Bosses: cutter chase, old crocodile nest (the tiger shark is built: `el-tigre`)
 - [ ] Lighthouse, storm key, shipwreck reef and final approach chains
 - [ ] Hurricane night and the Florida Straits crossing
@@ -219,6 +219,14 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
   - [x] `la-morena`: the moray waits hidden in the reef shallows (bubbles), rises at whoever walks into reach, bites once with bleeding and hides 20 s; creep past, step back during the tell, or jab it first. `HiddenAmbush` brain for later ambushers
   - [x] `el-tigre`: the reef chain's boss on island 5: circles deep swimmers and strikes for 60, a hit in its 1.6 s tell drives it off 120 s, enraged under half health, rams a launching raft for 25 while it hunts; a boss bar near it
   - [x] `el-album`: creatures seen, noted and killed are kept on this machine across runs; the first sight of a kind ever gets a spoken line held long enough to read; a kind noted before is noted in half the time; "Álbum: N de M" on the summary
+  - [x] `el-album-page`: the libreta page lists the album after the notes: met kinds with their line (and "cazado"), unmet kinds as blanks
+  - [x] `loot-fling`: what a kill drops lands a short way round the body and is drawn flying there
+  - [x] `la-aguaviva`: the man o' war drifts through the reef shallows and stings whoever touches it in the water ("Picao": thirst ×1.5 for 30 s); a tool pushes it away, a bare hand gets stung
+  - [x] `el-hocico`: a spear hit on a reef shark while its fin is up sends it away 15 s (the first reader of `WEAPON_HIT` counters)
+  - [x] `las-picuas`: barracuda schools (4–5, spawned together) dart at a player in the water who carries something shiny; a shiny thing thrown in the water is a decoy; three dead and the school scatters
+  - [x] `el-temblor`: the local camera shakes on a big hit (12+ health at once) and settles; off with "Reducir destellos"
+  - [x] `el-recogido`: a taken item's icon flies into the taker's hands on every peer
+  - [x] `la-hazana`: feats (the tiger killed or driven off, a moray killed, a barracuda school broken) are written in every libreta once a run
 
 ## 7. Milestone E — People
 

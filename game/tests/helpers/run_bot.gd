@@ -615,7 +615,8 @@ func _drive(agent: Agent, raid: bool) -> void:
 	_run_task(agent)
 
 
-# A pinching crab holds whoever stays within a tile and a half of it: step away and come back.
+# A pinching crab holds whoever stays within a tile and a half of it, and a man o' war stings whoever
+# wades into it: step away onto land and come back.
 func _evade(agent: Agent) -> bool:
 	var body := agent.body
 	var threat: Creature = null
@@ -624,7 +625,9 @@ func _evade(agent: Agent) -> bool:
 		_pinchers.clear()
 		for node: Node in session.entities.get_children():
 			var found := node as Creature
-			if found != null and found.brain is NightThief and found.data.damage > 0.0:
+			# la-aguaviva: a man o' war in the shallows is stepped away from the same way (an attentive
+			# player sees the blue float).
+			if found != null and (found.brain is NightThief or found.brain is DriftTrap) and found.data.damage > 0.0:
 				_pinchers.append(found)
 	for creature: Creature in _pinchers:
 		if not is_instance_valid(creature) or creature.is_queued_for_deletion():

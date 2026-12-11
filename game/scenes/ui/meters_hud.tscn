@@ -124,3 +124,10 @@ layout_mode = 2
 key = &"soaked"
 word_text = "Mojao"
 fill_color = Color(0.37254903, 0.8039216, 0.89411765, 1)
+
+[node name="Stung" parent="Panel/Bars" instance=ExtResource("5_status")]
+visible = false
+layout_mode = 2
+key = &"stung"
+word_text = "Picao"
+fill_color = Color(0.6745098, 0.4627451, 0.92156863, 1)

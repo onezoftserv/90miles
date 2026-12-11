@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Resource_reef"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([3])
+terrain = Array[int]([1, 0])
+count = Vector2i(4, 5)
+group_radius_tiles = 2.0
+extra_from_stage = 4
+
+[resource]
+script = ExtResource("1_creature")
+id = &"picua"
+name_es = "Picúa"
+name_en = "Barracuda"
+sight_line_es = "Picúas. Esas le tiran a to' lo que brille."
+sight_line_en = "Barracudas. They go for anything that shines."
+description_es = "Cuchillitos plateados que andan en grupo por la orilla. No les importas tú: les importa lo que brilla. Un espejito, una botella rota, una moneda, y te caen arriba de a cinco."
+description_en = "Little silver knives that move in a school along the shore. They don't care about you: they care about what shines. A mirror, a broken bottle, a coin, and five of them are on you."
+hint_es = "Guarda lo que brilla antes de meterte, o tíralo al agua lejos de ti. Si matas tres, las otras se van."
+hint_en = "Put away what shines before you go in, or throw it in the water away from you. Kill three and the rest leave."
+category = 0
+health = 4
+speed_tiles_s = 4.0
+damage = 4.0
+attack_cooldown_s = 0.7
+attack_range_tiles = 0.7
+domains = Array[int]([1, 2])
+behavior = 3
+disposition = 0
+visibility = 0
+flee_after_group_deaths = 3
+sight_radius_tiles = 5.0
+leash_tiles = 8.0
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_reef")])
+loot = Dictionary[StringName, int]({
+&"fish_raw": 1
+})
+drawn_shape = &"picua"
