@@ -192,3 +192,23 @@ func test_taking_the_kit_apart_leaves_the_tarp_and_two_sticks() -> void:
 	assert_eq(me.inventory.count_id(KIT), 0)
 	assert_eq(me.inventory.count_id(&"tarp"), 1, "the tarp for the sail or the toldo")
 	assert_eq(me.inventory.count_id(&"driftwood"), 2, "two of the four sticks survive")
+
+
+func test_el_polvo_what_does_not_fit_is_thrown_out_of_the_wreck_in_a_puff() -> void:
+	var catcher := _catcher_at(Vector2(200, 200))
+	var stood: Vector2 = catcher.position
+	me.inventory.add(&"tire", 7)
+	me.position = Vector2(192, 200)
+	_let_go()
+	_hold(3.0)
+	var kit: WorldItem = null
+	for node: Node in session.pickups.get_children():
+		if node is WorldItem and (node as WorldItem).item_id == KIT:
+			kit = node as WorldItem
+	assert_not_null(kit)
+	assert_almost_eq(kit.position.distance_to(stood), Creature.LOOT_THROW_PX, 0.5, "a short throw out, under a tile")
+	var puffs: int = 0
+	for node: Node in session.get_children():
+		if node is DeathPuff:
+			puffs += 1
+	assert_eq(puffs, 1, "a puff of dust where it stood")

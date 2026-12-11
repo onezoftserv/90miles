@@ -81,11 +81,19 @@ func take_down(player: PlayerBody) -> bool:
 		return false
 	var built := recipe()
 	var session := CoopSession.of(structure)
+	var at: Vector2 = session.to_local(structure.global_position) if session != null else Vector2.ZERO
+	var piece: int = 0
 	for id: StringName in built.dismantle_returns:
 		var left: int = built.dismantle_returns[id]
 		left -= player.inventory.add(id, left)
 		if left > 0 and session != null:
-			session.spawn_pickup(id, left, session.to_local(structure.global_position))
+			# el-polvo: what does not fit is thrown a short way out of the wreck, drawn flying there
+			# (loot-fling's spiral), instead of appearing under it.
+			session.spawn_pickup(id, left, at + Vector2.from_angle(float(piece) * Creature.LOOT_TURN) * Creature.LOOT_THROW_PX, 0.0, at)
+			piece += 1
+	if session != null:
+		# el-polvo: it comes apart in a puff of dust on every peer.
+		session.show_kill(structure.global_position)
 	enabled = false
 	structure.queue_free()
 	return true

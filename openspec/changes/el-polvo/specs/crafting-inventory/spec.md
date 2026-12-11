@@ -10,3 +10,10 @@ Where a build finishes, a ring of dust SHALL open and fade within about half a s
 #### Scenario: A late joiner
 - **WHEN** a client joins after a fire was built
 - **THEN** it sees the fire with no puff
+
+### Requirement: Taking a structure apart puffs and throws
+Taking a structure apart SHALL draw a puff of dust where it stood on every peer, and what does not fit in the bag SHALL land 10 px out of it, drawn flying there.
+
+#### Scenario: Solo, a full bag
+- **WHEN** one player offline with no room takes a rain catcher apart
+- **THEN** a puff shows where it stood and the kit lands 10 px from there

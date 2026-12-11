@@ -8,6 +8,7 @@ The owner asked for Don't Starve Together's animation patterns. A finished build
 
 - Where a build finishes, a ring of eight sand-coloured dust puffs opens and fades over 0.55 s (`BuildPuff`).
 - The new structure's look lands squashed (a spring kick of 0.3, `BodyBounce`) and springs back to its own size. Only the look is scaled; the structure and its collision never are.
+- Taking a structure apart (desbaratar) ends in a dust puff on every peer (the session's death puff), and what does not fit in the bag is thrown 10 px out of the wreck on loot-fling's spiral, drawn flying there, instead of appearing under it.
 - On the host and solo always; on a client only when it saw the work under way (some progress before the build), so a late joiner told of an old build gets no puff.
 
 ## Solo
