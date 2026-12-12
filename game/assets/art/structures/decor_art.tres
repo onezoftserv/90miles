@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/post_ripple.png" id="7_ripple"]
 [ext_resource type="Texture2D" path="res://assets/art/decals/decor_rope.png" id="8_rope"]
 [ext_resource type="Texture2D" path="res://assets/art/creatures/platino.png" id="9_platino"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/red_fantasma.png" id="10_net"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_embers"]
 atlas = ExtResource("3_fire")
@@ -84,6 +85,11 @@ decor_id = &"platino"
 upright = true
 texture = ExtResource("9_platino")
 
+[sub_resource type="Resource" id="Resource_ghost_net"]
+script = ExtResource("2_look")
+decor_id = &"red_fantasma"
+texture = ExtResource("10_net")
+
 [resource]
 script = ExtResource("1_data")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_ghost_net")])

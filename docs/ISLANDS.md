@@ -108,7 +108,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | --- | --- | --- |
 | Lobster traps (6) | Lobster (food 35) in two of them, rope ×1 each, a moray in two of them (later) | Ramón's quest |
 | Reef flats | Fish (spear), sea urchins, man o' war, conch (food + shell horn) | Low tide only; rip current on the north side |
-| The ghost net | Vieja the turtle, tangled | 70% (since `el-nido`, 2026-12-12: the reef's `turtle` route row's `chance`; without the net the turtle is not offered and the slot goes to another route) |
+| The ghost net (*la red fantasma*) | Vieja the turtle, tangled | 70% (since `el-nido`, 2026-12-12: the reef's `turtle` route row's `chance`; without the net the turtle is not offered and the slot goes to another route). Since `la-red-fantasma` (2026-12-12) the net is a set piece the generator lays on the rock shore beside the shallows, 12–36 s from the landing on island 3 up to 14–60 s on island 6, and Vieja waits on the water beside it. No loot |
 | Limestone cave | Shade, fresh water seep (2 rain cups, refilled each dawn), bats | Only shade; echoes carry (noise ×2) |
 | Low-tide chamber (`mareas`) | Beside the cave, 2 to 4 tiles from its shade: a cache of rarer finds in a crevice (4 s to search, once) | Dry only at low tide; deep water at high tide; staying past the turn costs energy, morale and maybe the item in hand |
 | Palm grove (every reef since `island-zones`) | 3 palms, 5 coconuts | The reef's only coconuts, 9–29 s from the landing |

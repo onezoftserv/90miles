@@ -39,6 +39,13 @@ var climb_poi: StringName = &""
 ## Each pick-up: {cell, item_id, count, respawn, group, scaling}.
 var pickups: Array[Dictionary] = []
 var routes: Array[StringName] = []
+## la-red-fantasma: each offered route's starter POI (its chain row's `starter_poi_id`) that found a
+## place: route id -> {id: StringName, anchor: Vector2i, centre: Vector2i}. Kept off `pois`, so the
+## zone count, spacing, spread and walk checks never see it and it never costs an attempt.
+var starters: Dictionary[StringName, Dictionary] = {}
+## la-red-fantasma: the offered routes whose starter POI fitted nowhere (their carrier waits by the
+## raft site, as before).
+var starters_missed: Array[StringName] = []
 
 # Cell index -> true for every marker and piece.
 var _taken: Dictionary[int, bool] = {}
@@ -337,6 +344,10 @@ func _anchor_fits(poi: PoiData, cell: Vector2i, band: Vector2i) -> bool:
 	for placed: Dictionary in pois:
 		if _squared(placed["anchor"], cell) < poi.min_distance_tiles * poi.min_distance_tiles:
 			return false
+	# la-red-fantasma: and from every starter POI (none yet while the island's own POIs are placed).
+	for placed: Dictionary in starters.values():
+		if _squared(placed["anchor"], cell) < poi.min_distance_tiles * poi.min_distance_tiles:
+			return false
 	return true
 
 
@@ -357,6 +368,18 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i) -> bool:
 
 
 func _place_poi(poi: PoiData, rng: RandomNumberGenerator) -> bool:
+	var spot: Dictionary = _find_spot(poi, rng)
+	if spot.is_empty():
+		return false
+	pois.append({"id": poi.id, "anchor": spot["anchor"], "centre": spot["centre"]})
+	_take(poi, spot["pieces"])
+	return true
+
+
+# A spot for `poi` by the usual rules: {anchor, centre, pieces} for the first of up to ANCHOR_TRIES
+# drawn anchors whose pieces fit and whose centre lies in its walk band, or {} when none does.
+# Nothing is taken yet.
+func _find_spot(poi: PoiData, rng: RandomNumberGenerator) -> Dictionary:
 	var band := Vector2i(0, IslandGrid.FAR)
 	if chain.poi_walk_s.has(poi.id):
 		band = walk_band(chain.poi_walk_s[poi.id])
@@ -378,9 +401,8 @@ func _place_poi(poi: PoiData, rng: RandomNumberGenerator) -> bool:
 		var at: int = walk[grid.index_of(centre)] if centre.x >= 0 else -1
 		if at < band.x or at > band.y:
 			continue
-		_commit(poi, anchor, centre, pieces)
-		return true
-	return false
+		return {"anchor": anchor, "centre": centre, "pieces": pieces}
+	return {}
 
 
 # The POI's pieces round `anchor`, or {} when one does not fit. Nothing is taken yet.
@@ -422,8 +444,9 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 	return {"shade": shade, "pickups": found, "palms": grove, "coconuts": nuts, "taken": taken}
 
 
-func _commit(poi: PoiData, anchor: Vector2i, centre: Vector2i, pieces: Dictionary) -> void:
-	pois.append({"id": poi.id, "anchor": anchor, "centre": centre})
+# Takes a placed POI's pieces: their cells, shade, pick-ups and palms (the first grove's POI is the
+# climb's).
+func _take(poi: PoiData, pieces: Dictionary) -> void:
 	_taken = pieces["taken"]
 	shaded.append_array(pieces["shade"])
 	pickups.append_array(pieces["pickups"])
@@ -576,3 +599,32 @@ static func carrier_here(row: ChainRouteEntryData, routes_seed: int) -> bool:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = ("%d|%s|carrier" % [routes_seed, row.route_id]).sha256_text().substr(0, 15).hex_to_int()
 	return IslandSeeds.roll(rng, row.chance)
+
+
+## la-red-fantasma: the step after every other, on a stage of its own (`starters`, so no earlier
+## draw moves): each offered route whose chain row names a starter POI (`starter_poi_id`) gets it,
+## placed by the usual POI rules (anchor, walk band, pieces) and at least its minimum distance from
+## every POI and starter. A starter that fits nowhere is skipped (`starters_missed`) and its route
+## stays offered: it never costs the attempt, and every cell it takes was free.
+func place_starters(rng: RandomNumberGenerator) -> void:
+	for route_id: StringName in routes:
+		var row: ChainRouteEntryData = _row_of(route_id)
+		if row == null or row.starter_poi_id.is_empty() or starters.has(route_id) or starters_missed.has(route_id):
+			continue
+		var poi := catalog.get_entry(&"pois", row.starter_poi_id) as PoiData
+		var spot: Dictionary = _find_spot(poi, rng) if poi != null else {}
+		if spot.is_empty():
+			starters_missed.append(route_id)
+			continue
+		starters[route_id] = {"id": poi.id, "anchor": spot["anchor"], "centre": spot["centre"]}
+		_take(poi, spot["pieces"])
+		# Its look stands on the anchor: nothing else goes there.
+		_taken[grid.index_of(spot["anchor"])] = true
+
+
+# The chain's route row of `route_id`, or null.
+func _row_of(route_id: StringName) -> ChainRouteEntryData:
+	for row: ChainRouteEntryData in chain.routes:
+		if row.route_id == route_id:
+			return row
+	return null

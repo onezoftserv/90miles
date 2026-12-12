@@ -86,15 +86,24 @@ func setup(session: CoopSession, route_ids: Array[StringName]) -> void:
 ## Every peer (dolphins, fishing-boat): puts each offered SIGHTING route's carrier on the water cell
 ## of `terrain` nearest to `near` that touches land (reading order breaks ties), each at least
 ## SIGHTING_APART_TILES from the ones before, in the order the routes are offered. The same layout
-## gives the same cells on every peer.
-func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i) -> void:
+## gives the same cells on every peer. la-red-fantasma: a route with a cell in `starts` (its starter
+## POI's anchor, such as Vieja's ghost net) is placed before the others, nearest that cell instead.
+func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, starts: Dictionary[StringName, Vector2i] = {}) -> void:
 	if not is_instance_valid(_session):
 		return
-	var taken: Array[Vector2i] = []
+	var order: Array[RouteData] = []
 	for route: RouteData in offered:
+		if starts.has(route.id):
+			order.append(route)
+	for route: RouteData in offered:
+		if not starts.has(route.id):
+			order.append(route)
+	var taken: Array[Vector2i] = []
+	for route: RouteData in order:
 		if route.starter_kind != RouteData.StarterKind.SIGHTING or sightings.has(route.id):
 			continue
-		var cell: Vector2i = shore_water_cell(terrain, size, near, taken)
+		var from: Vector2i = starts.get(route.id, near)
+		var cell: Vector2i = shore_water_cell(terrain, size, from, taken)
 		if cell.x < 0:
 			continue
 		taken.append(cell)

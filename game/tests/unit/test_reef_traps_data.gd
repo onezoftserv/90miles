@@ -46,10 +46,12 @@ func test_the_reef_template_loads_with_every_value() -> void:
 	assert_eq(chain.landing_spread_tiles, 5)
 	assert_eq(chain.raft_site_walk_s, Vector2(3.0, 8.0))
 	assert_eq(chain.far_end_walk_s, Vector2(25.0, 45.0))
+	# Re-pinned 2026-12-12 (la-red-fantasma): and the ghost net's band, the turtle's starter POI.
 	assert_eq(chain.poi_walk_s, {
 		&"flotsam_line": Vector2(4, 15), &"limestone_cave": Vector2(15, 40),
 		&"lobster_traps": Vector2(12, 45), &"palm_grove": Vector2(8, 30),
 		&"balsa_vacia": Vector2(20, 45), &"uvero": Vector2(10, 40),
+		&"red_fantasma": Vector2(12, 40),
 	})
 	assert_eq(chain.poi_count, Vector2i(5, 6))
 	assert_eq(chain.signature_poi_id, &"lobster_traps")

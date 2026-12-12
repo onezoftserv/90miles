@@ -41,3 +41,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nasa.png, tendedero.png, jaba_abierta.png, caldero.png, animo_places.png, chest.png, domino_box.png, comite_post.png, bottle_wreck.png, buried_cache.png, manual_stand.png, manual_page.png, cave_cache.png, rite_flowers.png and promise_candle.png (the fifteen world objects that drew themselves from rectangles, one frame per look), in master palette colours; the builder rims each frame
+
+Work: 90 Millas ghost net hand work (la-red-fantasma)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: red_fantasma.png (one 32x16 frame: a heap of lost green fishing net with two orange floats and a white one, its mesh spreading out round it with the ground showing through), in master palette colours; the builder rims the frame in #323c39
