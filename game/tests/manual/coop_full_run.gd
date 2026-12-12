@@ -1266,6 +1266,16 @@ func _host_dolphins(island_number: int) -> bool:
 	_routes().discover_check()
 	await _compare("island%d_pod_in_sight" % island_number)
 	var answer: Dictionary = await _ask(1, "route", {"id": "dolphins"}, 30.0)
+	if not bool(answer.get("left", false)):
+		# Say why the host refused, then set the dawn and the places again and ask once more.
+		_note("island %d: dolphins refused: %s" % [island_number, _route_why(&"dolphins", _peer_of(1), pod)])
+		_set_clock(DAWN_S)
+		for i: int in peers.size():
+			var again := _body(peers[i])
+			again.meters.energy = 95.0
+			again.global_position = _shore_by(pod.global_position) + Vector2(TILE * 0.4 * float(i), 0.0)
+		await _seconds(1.0)
+		answer = await _ask(1, "route", {"id": "dolphins"}, 30.0)
 	var everyone := func() -> bool:
 		for peer: int in peers:
 			if not session.has_left(peer):
@@ -1278,6 +1288,21 @@ func _host_dolphins(island_number: int) -> bool:
 		if not session.has_left(peer):
 			still.append(peer)
 	return await _host_launch(island_number, still, 0)
+
+
+## Host: what a refused sighting route reads on the host, for the log.
+func _route_why(id: StringName, peer: int, sighting: RouteSighting) -> String:
+	var routes := _routes()
+	var player := _body(peer)
+	if routes == null or player == null:
+		return "no routes or no player"
+	var route := GameState.content.get_entry(&"routes", id) as RouteData
+	var clock: DayClock = WeatherManager.sky.clock
+	return "time %.1f s (phase %d), weather %s, discovered %s, starts %s, rides %s, ready %s, left %s, downed %s, captive %s, energy %.0f, %.1f px from the sighting (board %.0f px)" % [
+			clock.time_of_day_s, clock.phase(), WeatherManager.sky.weather.current.id if WeatherManager.sky.weather.current != null else &"none",
+			routes.is_discovered(id), RouteLauncher.can_start(route, player), ConditionCheck.all_hold(route.rider_requirements, player),
+			routes.carrier_ready(route), session.has_left(peer), player.meters.downed, player.captive, player.meters.energy,
+			player.global_position.distance_to(sighting.global_position), route.board_radius_tiles * PlayerBody.TILE_SIZE]
 
 
 ## Host (coop-party-run): the turtle: client 1 frees Vieja from the net and feeds her three fish, and
