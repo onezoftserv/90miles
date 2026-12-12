@@ -235,16 +235,18 @@ The human threat on the first two or three islands, fading as you head north. Pa
 
 ### Backgrounds
 
-Each player picks a background at the start; it sets starting items and a skill that grows with use.
+Each player picks a background at the start (`oficio-cierto`, 2026-12-12: "Jugar solo" asks it before the run, and each player picks it in the lobby); it sets a small kit, a skill that grows with use, one recipe only it knows and one mild manía. The oficio window shows all four, and each line says only what the game does.
 
 | Background | Starts with | Skill |
 | --- | --- | --- |
-| Pescador | Fishing line, knife | Fishing: faster catches, reads the tide |
-| Mecánico | Pliers, nails | Building: faster rafts, repairs wrecks |
-| Médico | Bandages, aloe | Medicine: better healing, identifies plants |
-| Maestro | Notebook, pencil | Navigation: reads stars, spots islands, finds texts |
-| Músico | A guitar with two strings | Morale: songs restore the party, dolphins come closer |
-| Ex-militar | Machete | Stealth and combat: quieter, hits harder |
+| Pescador | Fishing line | Fishing: faster catches, better luck at the trap |
+| Mecánico | Pliers, 4 nails | Building: rafts, mends and fittings at twice the speed |
+| Médico | 2 aloe, 2 rags | Medicine: better healing; in good spirits, talks the guards round after a capture |
+| Maestro | Nautical charts | Navigation: holds the course at sea; in good spirits, talks the guards round after a capture |
+| Músico | Coconut maracas | Morale: songs on the maracas lift the party |
+| Ex-militar | Machete | Stealth and combat: a second longer to spot, fights carry half as far, hits harder |
+
+The kit is handed once, as the run sets the background (a rejoin hands nothing). The Pescador's knife of the first design stays the sandbar's first find; the Maestro's notebook and the Músico's guitar were never built, so they carry the charts and the maracas. El Recomendado, opened by a landed run, starts with nothing.
 
 Any player can do anything; backgrounds do it better. Solo uses the same base numbers as co-op, and any background can finish a run: every island set up for one living player has at least one escape route that needs no background skill and no starting item.
 

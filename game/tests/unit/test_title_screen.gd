@@ -38,9 +38,15 @@ func test_focus_describes_the_option() -> void:
 func test_each_button_asks_the_shell_for_its_screen() -> void:
 	var title := _title()
 	watch_signals(title)
-	var expected: Array[String] = ["solo_requested", "host_requested", "join_requested", "recuerdos_requested", "settings_requested", "controls_requested", "credits_requested", "quit_requested"]
+	# Re-pinned 2026-12-12 (oficio-cierto): "Jugar solo" asks the oficio first (test_oficio_cierto_solo.gd).
+	var expected: Array[String] = ["", "host_requested", "join_requested", "recuerdos_requested", "settings_requested", "controls_requested", "credits_requested", "quit_requested"]
 	for i: int in expected.size():
 		title.buttons()[i].pressed.emit()
+		if i == 0:
+			assert_not_null(title.oficio_screen, "Jugar solo opens the oficio window")
+			assert_signal_not_emitted(title, "solo_requested", "and asks for no run yet")
+			title.oficio_screen.close()
+			continue
 		assert_signal_emitted(title, expected[i])
 
 

@@ -8,6 +8,11 @@ script = ExtResource("2_modifier")
 stat = 16
 value = 1.5
 
+[sub_resource type="Resource" id="Modifier_noise"]
+script = ExtResource("2_modifier")
+stat = 15
+value = 0.5
+
 [resource]
 script = ExtResource("1_background")
 description_es = "Tres años de servicio cavando trincheras pa' una invasión que nunca llegó. Aprendió a callar, a esperar y a no preguntar."
@@ -15,7 +20,10 @@ description_en = "Three years of service digging trenches for an invasion that n
 skill_summary_es = "Sigilo y combate: hace menos ruido, pega más duro"
 skill_summary_en = "Stealth and combat: quieter, hits harder"
 skills = Array[int]([6, 7])
-modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_melee")])
+starting_items = Dictionary[StringName, int]({
+&"machete": 1
+})
+modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_melee"), SubResource("Modifier_noise")])
 mania_es = "Duerme con un ojo abierto: se cansa más."
 mania_en = "Sleeps with one eye open: tires faster."
 meter_drain_per_min = Dictionary[int, float]({

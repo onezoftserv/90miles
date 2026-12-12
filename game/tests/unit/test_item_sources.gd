@@ -281,6 +281,14 @@ func _from_tables(found: Dictionary[StringName, String], early: bool) -> void:
 	for boost: StringName in puntos.start_item:
 		if puntos.boosts.has(boost):
 			_add(found, puntos.start_item[boost], "puntos start item %s" % boost)
+	# oficio-cierto: each background's kit, handed once at the run's start.
+	for background_id: StringName in _content.list_ids(&"backgrounds"):
+		var background := _content.get_entry(&"backgrounds", background_id) as BackgroundData
+		if background == null:
+			continue
+		for item_id: StringName in background.starting_items:
+			if background.starting_items[item_id] > 0:
+				_add(found, item_id, "the %s's kit" % background_id)
 	var crossing := load(CrossingTuning.STANDARD_PATH) as CrossingTuning
 	if crossing.flotsam_weight.get(DataEnums.DistanceBand.COAST, 0.0) > 0.0 or not early:
 		for k: int in crossing.flotsam_items.size():

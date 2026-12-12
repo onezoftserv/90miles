@@ -6,14 +6,18 @@
 script = ExtResource("1_background")
 description_es = "Pescaba de noche frente a Cojímar, arriba de una cámara de tractor. Conoce el agua como su casa, y la tierra le queda grande."
 description_en = "Fished at night off Cojímar, sitting on a tractor inner tube. Knows the water like his own house, and dry land is too big for him."
-skill_summary_es = "Pesca: capturas más rápidas, lee la marea"
-skill_summary_en = "Fishing: faster catches, reads the tide"
+skill_summary_es = "Pesca: pesca más rápido y le va mejor con la nasa"
+skill_summary_en = "Fishing: faster catches, better luck at the trap"
 skills = Array[int]([1])
+starting_items = Dictionary[StringName, int]({
+&"fishing_line": 1
+})
 mania_es = "En tierra se desespera: lejos del agua se le va el ánimo."
 mania_en = "Gets restless ashore: away from the water his spirits drain."
 meter_drain_per_min = Dictionary[int, float]({
 5: 0.5
 })
+drain_away_from_water_tiles = 3
 id = &"pescador"
 name_es = "Pescador"
 name_en = "Pescador (fisherman)"
