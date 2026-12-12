@@ -332,6 +332,15 @@ func _on_connected_to_server() -> void:
 	joined.emit()
 
 
+## Client (coop-party-run): the host answered the join with a refusal (`reason`, a full party): the
+## game goes offline and the join fails with that reason.
+func refuse_join(reason: NetFailure.Reason) -> void:
+	_go_offline()
+	last_failure = reason
+	last_failure_args = []
+	join_failed.emit()
+
+
 func _on_connection_failed() -> void:
 	_go_offline()
 	last_failure = NetFailure.Reason.UNREACHABLE
