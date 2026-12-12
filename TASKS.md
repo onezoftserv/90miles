@@ -205,7 +205,11 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
 - [ ] Chain templates: sandbar, coast, mangrove, reef, rock (data in `.tres`)
 - [ ] Resource rules and respawn hooks (squall, night)
 - [ ] Run structure: 6–8 islands with branching (`endings-progression` part 1)
-- [ ] Remaining routes: turtle, tarp sail, dolphins, signal boat, repair wreck, Gulf Stream
+- [ ] Remaining routes: turtle, tarp sail, repair wreck, Gulf Stream (the dolphins and the fishing boat are below)
+- [x] `dolphins` (OpenSpec change, built 2026-12-11, not archived): a new SIGHTING starter (`RouteSighting`, placed by `IslandRoutes.place_sightings` on the water beside the raft site, at the same path on every peer), `DAY_PHASE_IS` and `TIME_IN_PHASE` now read the clock, and `routes/dolphins.tres`: dawn and clear weather, each swimmer at 75 energy within 6 tiles of the pod, drain 0.2, no shark; found within 12 tiles at dawn; rolled on the reef (the raft stays guaranteed). `test_dolphins_route_solo.gd` (1 player, offline, through the shell to the coast cay) and `test_route_sightings_net.gd`. Reef hashes and route pins re-recorded with comments.
+  - [ ] A pod sprite (fins are drawn in code); the Músico draws it closer; it drives El Tigre off. Decided 2026-12-11: dawn stays 60 s for any party size, because the route is timing by design and a missed dawn costs a day, not the run
+- [x] `fishing-boat` (OpenSpec change, built 2026-12-11 after `dolphins`, not archived): `routes/fishing_boat.tres`, a SIGHTING route in the first hour of the night and the last before dawn, hailed with a lit fire within 3 tiles, everyone within 6 tiles, BOAT 200 not beached, shark and squall ×0.5; `success_chance` 0.6 is now read by the host, one seeded answer per in-game hour, a refusal spends nothing; the patrol risk is the real one (the fire's smoke and `seen_at_launch` in a lit cone). `test_fishing_boat_route_solo.gd` (1 player, offline, through the shell to the coast cay).
+  - [ ] Ramón on the sandbar, the chain row's `chance`, boat art at sea and at the sighting. Decided 2026-12-11: no day boat for the mirror, because the boat's night hours come from the spec and a day boat would be a second route; the mirror keeps `SIGNAL_DAY` for a later day route
 
 ## 6. Milestone D — Threats and stealth
 

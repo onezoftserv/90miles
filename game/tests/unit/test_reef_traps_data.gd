@@ -56,13 +56,16 @@ func test_the_reef_template_loads_with_every_value() -> void:
 	assert_eq(chain.guaranteed_poi_ids, [&"flotsam_line", &"palm_grove", &"limestone_cave", &"balsa_vacia"] as Array[StringName])
 	assert_eq(chain.poi_chances, {&"uvero": 0.5})
 	assert_eq(chain.route_count, Vector2i(2, 3))
-	assert_eq(chain.routes.size(), 2)
-	if chain.routes.size() == 2:
+	# Re-pinned 2026-12-11 (dolphins, fishing-boat): two more rolled rows after binoculars-and-swim.
+	assert_eq(chain.routes.size(), 4)
+	if chain.routes.size() == 4:
 		assert_eq(chain.routes[0].route_id, &"raft")
 		assert_true(chain.routes[0].guaranteed, "the raft is guaranteed")
-		assert_eq(chain.routes[1].route_id, &"binoculars_swim")
-		assert_false(chain.routes[1].guaranteed)
-		assert_eq(chain.routes[1].weight, 1.0)
+		var rolled: Array[StringName] = [&"binoculars_swim", &"dolphins", &"fishing_boat"]
+		for k: int in 3:
+			assert_eq(chain.routes[k + 1].route_id, rolled[k])
+			assert_false(chain.routes[k + 1].guaranteed)
+			assert_eq(chain.routes[k + 1].weight, 1.0)
 	assert_eq(chain.ambient_resources.size(), 3)
 	if chain.ambient_resources.size() == 3:
 		var grass: SpawnEntryData = chain.ambient_resources[2]

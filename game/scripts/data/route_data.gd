@@ -19,6 +19,10 @@ enum StarterKind {
 	POI,
 	NPC,
 	ITEM_USE,
+	## dolphins, fishing-boat: a carrier seen off the beach (a pod, a passing boat). It shows only while
+	## the route's clock and weather requirements hold; using it starts the route. starter_id names it
+	## (no content folder), and riders gather within the boarding radius of it.
+	SIGHTING,
 }
 
 ## Crossing events that throw the riders into the water.
@@ -47,7 +51,7 @@ enum DumpTrigger {
 @export var board_radius_tiles: int = 5
 
 @export_group("Starter")
-## What starts it: BUILD_SITE (recipe), POI, NPC or ITEM_USE (item).
+## What starts it: BUILD_SITE (recipe), POI, NPC, ITEM_USE (item) or SIGHTING (a carrier off the beach).
 @export var starter_kind: StarterKind = StarterKind.BUILD_SITE
 ## Default starter id (recipe, POI, NPC or item by starter_kind); chains may override it.
 @export var starter_id: StringName = &""
@@ -55,7 +59,8 @@ enum DumpTrigger {
 @export var starts_discovered: bool = false
 ## The route becomes known the first time all of these hold for a player on the island.
 @export var discover_conditions: Array[ConditionData] = []
-## Seen within this distance of the starter, in tiles (TBD).
+## Seen within this distance of the starter, in tiles (TBD). A SIGHTING route is discovered only by a
+## player this close to it while it shows.
 @export var reveal_radius_tiles: int = 8
 ## Effects applied when the route starts.
 @export var on_start_effects: Array[EffectData] = []
@@ -98,7 +103,8 @@ enum DumpTrigger {
 @export var dump_triggers: Array[DumpTrigger] = []
 
 @export_group("Outcome")
-## Chance (0..1) that the carrier actually takes the party.
+## Chance (0..1) that the carrier actually takes the party. Below 1 (fishing-boat) the host rolls it
+## once per in-game hour: a carrier that did not stop is not asked again until the next hour.
 @export var success_chance: float = 1.0
 ## Chance (0..1) that starting the route alerts patrols.
 @export var patrol_alert_chance: float = 0.0

@@ -17,6 +17,7 @@ early_rock = PackedStringArray("¡Piedra al frente! Rema.", "Rock ahead! Paddle.
 early_debris = PackedStringArray("¡Palos al frente!", "Debris ahead!")
 vessel_names = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("Balsa", "Raft"),
+1: PackedStringArray("Barco", "Boat"),
 5: PackedStringArray("Almendrón", "Car"),
 6: PackedStringArray("Tabla", "Board")
 })

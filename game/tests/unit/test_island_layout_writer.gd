@@ -16,7 +16,10 @@ extends GutTest
 ## dealt; run seed 1's is a herradura, mirrored or turned); it was 58d9ca0f…69f3.
 ## Re-recorded 2026-12-11 (islas-grandes: island 3 is 112×84 with 1,900 to 2,300 land cells), on
 ## Linux with Godot 4.7.2; it was abe6c8aa…a5e3.
-const RECORDED_HASH: String = "6b2889954812a3146eec66d4e0497ab9168b8f67989ac12efdcc35d75d8cc7a9"
+## Re-recorded 2026-12-11 (dolphins, fishing-boat: the reef's route table gains two rows, so the rolled
+## routes line of the island text changes; the routes roll on their own stream, so nothing else does);
+## it was 6b288995…c7a9.
+const RECORDED_HASH: String = "f4c1db495a4f0833cabe08d0191d85b5d896b016ab951d03be1186ec3e9a0050"
 
 var island: GeneratedIsland
 

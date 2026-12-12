@@ -34,7 +34,9 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## Re-recorded 2026-12-08 (fire-anywhere: 2 dry grass in the scrub); it was d9d43841…db2f.
 ## Re-recorded 2026-12-10 after merging main (e486200: POI walks are timed to the centre), on Linux
 ## with Godot 4.7.2; it was 8889f3ae…4f49.
-const FALLBACK_HASH: String = "54886367195ccc943533d487120a4871c0c9afa61e52cbe4b4b732533f3719f1"
+## Re-recorded 2026-12-11 (dolphins, fishing-boat: two more rows in the reef's route table change the
+## rolled routes line only); it was 54886367…19f1.
+const FALLBACK_HASH: String = "34c66f49c64a9a579dd609748a4f16be6e10b4ea73585ac67e0b4cd75eda3cde"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 
