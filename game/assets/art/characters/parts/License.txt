@@ -9,3 +9,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: the crouch, swim, downed and dead cells of every sheet in this folder (pose rules), the knees in the crouch cells and the shut eyes in the dead cell of body_man.png and body_woman.png (tools/art/fixes/), the patrol cap on hair_cap.png (tools/art/fixes/hair_cap.png), the recolours (skin row 0, the clothing key ramp, the hair and shorts ramps) and the moreno skin row of palette/skin_ramps.png that the composer swaps to
+
+Work: 90 Millas companion heads (caras-conocidas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hair_papo.png, hair_dayana.png and hair_el_chino.png, drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block) and posed by tools/art/poses.py
