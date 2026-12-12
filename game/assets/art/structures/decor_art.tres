@@ -9,6 +9,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/fx/post_ripple.png" id="7_ripple"]
 [ext_resource type="Texture2D" path="res://assets/art/decals/decor_rope.png" id="8_rope"]
 [ext_resource type="Texture2D" path="res://assets/art/creatures/platino.png" id="9_platino"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/raft_site.png" id="10_raft_site"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/boat_deck.png" id="11_boat_deck"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/rancho.png" id="12_rancho"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_embers"]
 atlas = ExtResource("3_fire")
@@ -21,6 +24,14 @@ region = Rect2(0, 0, 16, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_smoke_1"]
 atlas = ExtResource("4_cigar")
 region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_half_raft"]
+atlas = ExtResource("10_raft_site")
+region = Rect2(64, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_holed_boat"]
+atlas = ExtResource("11_boat_deck")
+region = Rect2(128, 0, 64, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_smoke"]
 animations = [{
@@ -84,6 +95,23 @@ decor_id = &"platino"
 upright = true
 texture = ExtResource("9_platino")
 
+[sub_resource type="Resource" id="Resource_half_raft"]
+script = ExtResource("2_look")
+decor_id = &"balsa_a_medias"
+texture = SubResource("AtlasTexture_half_raft")
+
+[sub_resource type="Resource" id="Resource_holed_boat"]
+script = ExtResource("2_look")
+decor_id = &"bote_varado"
+texture = SubResource("AtlasTexture_holed_boat")
+
+[sub_resource type="Resource" id="Resource_rancho"]
+script = ExtResource("2_look")
+decor_id = &"rancho"
+upright = true
+texture = ExtResource("12_rancho")
+offset = Vector2(0, 8)
+
 [resource]
 script = ExtResource("1_data")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho")])

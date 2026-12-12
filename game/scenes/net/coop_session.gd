@@ -645,6 +645,26 @@ static func of(node: Node) -> CoopSession:
 	return at as CoopSession
 
 
+## Host (coop-party-run): the clients a node of the island may send its own messages to: those
+## with a player in the run. A player still joining has only the island it started on, and builds the
+## host's from the join reply (asking for live state then); a message naming a node of the host's
+## island before that finds no node there, which is an engine error on that client. Every connected
+## client when `node` is under no session (a bare test).
+static func run_peers(node: Node) -> Array[int]:
+	var out: Array[int] = []
+	if node == null or not node.is_inside_tree():
+		return out
+	var connected: PackedInt32Array = node.multiplayer.get_peers()
+	var session := of(node)
+	if session == null:
+		out.assign(Array(connected))
+		return out
+	for peer: int in session.peer_ids():
+		if peer != HOST_ID and connected.has(peer):
+			out.append(peer)
+	return out
+
+
 ## The language `session` shows its text in, or Spanish without a session (or a freed one).
 static func locale_of(session: CoopSession) -> String:
 	return session.locale if is_instance_valid(session) else DEFAULT_LOCALE
@@ -1477,8 +1497,8 @@ func _is_unsafe_node_name(node_name: String) -> bool:
 ## landing cells in peer order and `raft_integrity` for the raft beached at its build site (0: none),
 ## so every peer counts the same islands reached. A handmade layout's `island_hash` is empty; a
 ## chain's is the 64 lowercase hex characters of the island the host generated (island-generator
-## design §6). Anything not from the host, or not shaped like this, is ignored: a client never loads
-## an island on its own.
+## design §6), and so is a dressed handmade layout's (los-parajes). Anything not from the host, or
+## not shaped like this, is ignored: a client never loads an island on its own.
 @rpc("authority", "call_local", "reliable")
 func travel_to(island_id: String, island_index: int, island_hash: String, arrivals: Dictionary, raft_integrity: float) -> void:
 	if not _is_from_host():
@@ -1491,14 +1511,24 @@ func travel_to(island_id: String, island_index: int, island_hash: String, arriva
 
 
 ## Whether a travel message may name (`island_id`, `index`, `island_hash`): a known handmade layout
-## with an empty hash, or a known chain with a well-formed one, at an index from 1 to MAX_ISLAND_INDEX.
+## with an empty hash (or, when it is dressed from the run seed, los-parajes, a well-formed one), or
+## a known chain with a well-formed one, at an index from 1 to MAX_ISLAND_INDEX.
 static func is_travel(island_id: StringName, index: int, island_hash: String) -> bool:
 	if index < 1 or index > MAX_ISLAND_INDEX:
 		return false
 	# get_entry, not has_entry: a test's fixture island lives in the catalog's cache, not its folder.
-	if GameState.content.get_entry(&"islands", island_id) is IslandLayoutData:
-		return island_hash.is_empty()
+	var handmade := GameState.content.get_entry(&"islands", island_id) as IslandLayoutData
+	if handmade != null:
+		return island_hash.is_empty() or IslandSource.is_dressable(handmade) and IslandSource.is_digest(island_hash)
 	return IslandSource.is_chain(island_id) and IslandSource.is_digest(island_hash)
+
+
+## Whether island `island_id` has a canonical text a client may ask the host for: a chain's, or a
+## handmade layout dressed from the run seed (los-parajes).
+static func has_island_text(island_id: StringName) -> bool:
+	if IslandSource.is_chain(island_id):
+		return true
+	return IslandSource.is_dressable(GameState.content.get_entry(&"islands", island_id) as IslandLayoutData)
 
 
 ## Host, from a client whose island's hash differs from the host's (island-generator design §6):
@@ -1511,7 +1541,7 @@ func request_island(island_id: String, index: int) -> void:
 	var key: String = "%d|%s|%d" % [sender, island_id, index]
 	if sender == 0 or _island_asks.has(key) or _island_asks.size() >= MAX_ISLAND_ASKS:
 		return
-	if index < 1 or index > MAX_ISLAND_INDEX or not IslandSource.is_chain(StringName(island_id)):
+	if index < 1 or index > MAX_ISLAND_INDEX or not has_island_text(StringName(island_id)):
 		return
 	_island_asks[key] = true
 	island_text_requested.emit(sender, StringName(island_id), index)

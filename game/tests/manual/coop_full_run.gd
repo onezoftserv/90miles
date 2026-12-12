@@ -307,6 +307,13 @@ func _island_id() -> StringName:
 	return island.layout.id if island != null and is_instance_valid(island) and island.layout != null else &""
 
 
+# los-parajes: the island's hash (a reef's, or a handmade island's dressing for the run seed), so a
+# client that built another dressing of the same island fails the agreement check.
+func _island_hash() -> String:
+	var island: SandbarIsland = shell.island
+	return IslandSource.hash_of(island.layout) if island != null and is_instance_valid(island) and island.layout != null else ""
+
+
 func _routes() -> IslandRoutes:
 	return session.get_node_or_null(^"Routes") as IslandRoutes if _live() else null
 
@@ -419,6 +426,7 @@ func _snapshot() -> Dictionary:
 	var shot: Dictionary = {}
 	shot["me"] = _me()
 	shot["island"] = String(_island_id())
+	shot["island_hash"] = _island_hash()
 	shot["index"] = _island_index()
 	shot["flow"] = shell.flow
 	shot["experiencia"] = GameState.experiencia_level
@@ -504,32 +512,11 @@ func _snapshot() -> Dictionary:
 
 
 ## Host: every client in the run writes what it sees; the host compares each with its own.
-## suelta-a-tiempo: the game keeps running while the views are taken, so a step the host made just
-## before its own view (a crab's bite, a pick-up) can still be on its way to a client when the client
-## takes its view. A desync is a difference the next resync does not clear: views that differ are
-## taken once more, and only a difference that is still there fails.
 func _compare(label: String) -> void:
 	# No hook writes while the views are taken, and the last hook's effect has had a resync (the
 	# crossing's is every second) to reach the clients.
 	_hooks_held = true
 	await _seconds(1.2)
-	var diffs: Dictionary = await _compare_views(label)
-	var differing: Array = diffs.keys().filter(func(each: int) -> bool: return not (diffs[each] as PackedStringArray).is_empty())
-	if not differing.is_empty():
-		_note("%s: client(s) %s differed (%s); the views are taken again" % [label, differing, "; ".join((diffs[differing[0]] as PackedStringArray).slice(0, 4))])
-		await _seconds(0.5)
-		var again: Dictionary = await _compare_views(label + "_again")
-		for each: int in again:
-			diffs[each] = again[each]
-	_hooks_held = false
-	for each: int in diffs:
-		var found: PackedStringArray = diffs[each]
-		_check("host and client %d agree at %s" % [each, label], found.is_empty(), "; ".join(found.slice(0, 12)) + (" (+%d more)" % (found.size() - 12) if found.size() > 12 else ""))
-
-
-## Host: one round of views under `label`: each answering client's slot to its differences from the
-## host's own view (a client that does not answer in time is left out, as before).
-func _compare_views(label: String) -> Dictionary:
 	var mine: Dictionary = _snapshot()
 	var slots: Array[int] = _live_slots()
 	_flag("snap_req_" + label, {"label": label, "slots": slots})
@@ -539,11 +526,24 @@ func _compare_views(label: String) -> Dictionary:
 		var got: Variant = await _wait_flag("snap_c%d_%s" % [each, label], 20.0)
 		if got != null:
 			theirs[each] = got
+	_hooks_held = false
 	_flag("snap_host_" + label, mine)
-	var diffs: Dictionary = {}
+	# A view taken in a client's long frame (an island being made) can miss the last unreliable
+	# StateSync packet: a difference is taken again once, 2 s on, and only one that stays fails.
+	var differ: bool = false
 	for each: int in theirs:
-		diffs[each] = _diff(mine, theirs[each] as Dictionary)
-	return diffs
+		differ = differ or not _diff(mine, theirs[each] as Dictionary).is_empty()
+	if differ and not label.ends_with("_again"):
+		var first: PackedStringArray = []
+		for each: int in theirs:
+			first.append("client %d: %s" % [each, "; ".join(_diff(mine, theirs[each] as Dictionary).slice(0, 4))])
+		_note("%s differed, taken again in 2 s: %s" % [label, " | ".join(first)])
+		await _seconds(2.0)
+		await _compare(label + "_again")
+		return
+	for each: int in theirs:
+		var diffs: PackedStringArray = _diff(mine, theirs[each] as Dictionary)
+		_check("host and client %d agree at %s" % [each, label], diffs.is_empty(), "; ".join(diffs.slice(0, 12)) + (" (+%d more)" % (diffs.size() - 12) if diffs.size() > 12 else ""))
 
 
 ## Client: answers every snapshot request that names it and that it has not answered, at once.
@@ -564,7 +564,7 @@ func _answer_snapshots() -> void:
 
 func _diff(host: Dictionary, client: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = []
-	for key: String in ["island", "index", "flow", "experiencia", "day", "weather", "pending", "entities", "pickup_count", "kills"]:
+	for key: String in ["island", "island_hash", "index", "flow", "experiencia", "day", "weather", "pending", "entities", "pickup_count", "kills"]:
 		if str(host.get(key)) != str(client.get(key)):
 			out.append("%s host %s client %s" % [key, host.get(key), client.get(key)])
 	if absf(float(host.get("time_s", 0.0)) - float(client.get("time_s", 0.0))) > 5.0:
@@ -1305,6 +1305,7 @@ func _host_dolphins(island_number: int) -> bool:
 	_routes_done.append(&"dolphins")
 	var pod := _sighting(&"dolphins")
 	var peers: Array[int] = _live_peers()
+	await _wait_out_weather(island_number)
 	_set_clock(DAWN_S)
 	for i: int in peers.size():
 		var player := _body(peers[i])
@@ -1318,6 +1319,7 @@ func _host_dolphins(island_number: int) -> bool:
 	if not bool(answer.get("left", false)):
 		# Say why the host refused, then set the dawn and the places again and ask once more.
 		_note("island %d: dolphins refused: %s" % [island_number, _route_why(&"dolphins", _peer_of(1), pod)])
+		await _wait_out_weather(island_number)
 		_set_clock(DAWN_S)
 		for i: int in peers.size():
 			var again := _body(peers[i])
@@ -1337,6 +1339,20 @@ func _host_dolphins(island_number: int) -> bool:
 		if not session.has_left(peer):
 			still.append(peer)
 	return await _host_launch(island_number, still, 0)
+
+
+## Host: the dolphins pass only under a clear sky. Rolls are pinned off, but a squall warned at sea
+## (Crossing) still falls on the island it reaches; this waits it out (it ends by itself, into a
+## clear brisa) and any warned weather with it, keeping the meters up meanwhile.
+func _wait_out_weather(island_number: int) -> void:
+	var weather: WeatherCycle = WeatherManager.sky.weather
+	var clear := func() -> bool: return weather.pending == null and weather.current != null and weather.current.is_clear
+	if clear.call():
+		return
+	var was: StringName = weather.pending.id if weather.pending != null else weather.current.id
+	var started_s: float = Time.get_ticks_msec() / 1000.0
+	var waited: bool = await _wait_for("a clear sky", clear, 400.0, true)
+	_note("island %d: waited %.0f s for the %s to pass (%s)" % [island_number, Time.get_ticks_msec() / 1000.0 - started_s, was, "clear" if waited else "still not clear"])
 
 
 ## Host: what a refused sighting route reads on the host, for the log.

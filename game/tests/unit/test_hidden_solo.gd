@@ -148,7 +148,7 @@ func test_a_solo_player_is_hidden_in_the_hut_and_visible_outside_it() -> void:
 	_start()
 	await wait_physics_frames(2)
 	assert_true(session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer, "offline: no port opened")
-	var huts := island.built.hut_cells
+	var huts := island.built.shelter_cells
 	assert_gt(huts.size(), 0, "the sandbar has a hut")
 	var open_cell: Vector2i = island.built.solo_spawn
 
