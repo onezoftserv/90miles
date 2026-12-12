@@ -280,6 +280,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"effect_smoke": PackedStringArray("Echa humo", "Makes smoke"),
 &"effect_teach": PackedStringArray("Enseña: %s", "Teaches: %s"),
 &"effect_lend": PackedStringArray("Presta: %s (%d usos)", "Lends: %s (%d uses)"),
+&"effect_maybe": PackedStringArray("A veces %s", "Sometimes %s"),
 &"recipe_learned": PackedStringArray("Aprendiste: %s", "You learned: %s"),
 &"effect_take": PackedStringArray("Gasta %s", "Uses up %s"),
 &"effect_useful": PackedStringArray("%s (+%d útil)", "%s (+%d useful)"),
@@ -389,7 +390,7 @@ status_words = Dictionary[int, PackedStringArray]({
 4: PackedStringArray("parálisis", "paralysis"),
 5: PackedStringArray("lentitud", "slowness"),
 6: PackedStringArray("picada", "sting"),
-7: PackedStringArray("quemadura", "sunburn"),
+7: PackedStringArray("quemadura", "burn"),
 8: PackedStringArray("alucinaciones", "hallucinations"),
 9: PackedStringArray("ropa mojá", "wet clothes")
 })
@@ -408,7 +409,7 @@ wasted_statuses = Dictionary[int, PackedStringArray]({
 4: PackedStringArray("No 'tás paralizao.", "You're not paralysed."),
 5: PackedStringArray("No 'tás lento.", "You're not slowed."),
 6: PackedStringArray("No tienes picada.", "You haven't been stung."),
-7: PackedStringArray("No 'tás quemao.", "You're not sunburnt."),
+7: PackedStringArray("No 'tás quemao.", "You're not burnt."),
 8: PackedStringArray("No 'tás alucinando.", "You're not hallucinating."),
 9: PackedStringArray("No 'tás mojao.", "You're not soaked.")
 })

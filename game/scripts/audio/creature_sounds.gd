@@ -148,12 +148,15 @@ func _on_node_added(node: Node) -> void:
 	if not is_instance_valid(session) or not session.is_ancestor_of(node):
 		return
 	if node is SwingArc or node is DeathPuff or node is BuildPuff:
-		# Its place is set just after it is added (DeathPuff) or follows its parent's.
-		_on_drawn.call_deferred(node)
+		# Its place is set just after it is added (DeathPuff) or follows its parent's. ruido-limpio:
+		# held weakly, since it can be freed before the deferred call, and a freed object cannot
+		# reach a typed argument.
+		_on_drawn.call_deferred(weakref(node))
 
 
-func _on_drawn(node: Node) -> void:
-	if not is_instance_valid(node) or not node.is_inside_tree():
+func _on_drawn(held: WeakRef) -> void:
+	var node := held.get_ref() as Node
+	if node == null or not node.is_inside_tree():
 		return
 	var at: Vector2 = (node as Node2D).global_position
 	if node is SwingArc:
