@@ -821,6 +821,7 @@ func _host_island(island_number: int) -> bool:
 		_note("index %d, ashore %s" % [_island_index(), _live_peers().map(func(p: int) -> String: return "%d:%s" % [p, _ashore(p)])])
 		return false
 	_note("island %d: %s (index %d), routes %s" % [island_number, _island_id(), _island_index(), _offered()])
+	_calm_sky(island_number)
 	await _seconds(2.0)
 	if island_number == LATE_JOIN_ISLAND and party >= 4:
 		if not await _host_late_join(island_number):
@@ -864,6 +865,21 @@ func _host_island(island_number: int) -> bool:
 		&"turtle":
 			return await _host_turtle(island_number)
 	return await _host_launch(island_number, _live_peers(), 1)
+
+
+## suelta-a-tiempo: the run pins calm weather (no rolls), but a crossing's squall beat starts a squall
+## that can outlast the landing, and the dolphins stay away in a squall (a CI run had them refused at
+## dawn on island 4 that way, twice, the retry inside the same squall): each island starts calm.
+func _calm_sky(island_number: int) -> void:
+	var weather: WeatherCycle = WeatherManager.sky.weather
+	if weather.pending == null and (weather.current == null or weather.current.id == WeatherCycle.DEFAULT_ID):
+		return
+	var was: String = String(weather.current.id) if weather.current != null else "?"
+	if weather.pending != null:
+		was += " (and a warned %s)" % weather.pending.id
+	weather.start_weather(WeatherCycle.DEFAULT_ID)
+	session.send_sky()
+	_hooked("island %d: the %s the crossing brought is over (calm pinned)" % [island_number, was])
 
 
 func _offered() -> Array[StringName]:

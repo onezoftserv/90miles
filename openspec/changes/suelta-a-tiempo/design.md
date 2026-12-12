@@ -12,6 +12,8 @@ Evidence from the failing run (job 150741022945): host crossing notes `Crossing3
 - **Only the raft hold changes.** Fitting holds stand at the raft's work point and the stove at its own spot, each nearer than the raft; Vieja's 8 s hold keeps its long press.
 - **A guard that names the cause.** `Crossing.next_serial` counts crossings started; the build checks it and the island index did not move, so a recurrence fails on the island where it happens, with that reason, not two islands later.
 - **At sea is not ashore.** `session.has_left(peer)` is true from a launch until the next island's routes replace the old ones, so the script's island waits now wait for the landing.
+- **Calm at each landing.** `WeatherCycle.start_weather(calm)` and `send_sky` when a squall (or a warned one) is up as an island starts; with rolls off nothing else brings one on land. The squall a crossing starts is the crossing's beat, which the script still plays at sea.
+- **A second look before a desync fails.** `_compare` takes the views again 0.5 s later when any differ and fails only on what is still different; hooks stay held across both. A replication bug persists, a step in flight does not.
 - **The game keeps its 1 s launch.** A grace after building (rejected): a person sees the prompt change to the raft during the hold and lets go; the launch hold already is the confirmation.
 
 ## Reference games

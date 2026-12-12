@@ -11,6 +11,8 @@ The game is right: a raft launches after a 1 s hold, and a person whose prompt t
 - The co-op run's build presses (the host's and each client's, while the raft site is built) last half the raft's launch hold, so a press that reaches the finished raft lets go before it can launch it, whatever the lag.
 - The script checks that building the raft launched nothing (same island, no crossing started) and stops there with that reason if it did.
 - A player launched by a route is not ashore for the script until the next island lands them.
+- Each island starts calm. The script pins calm weather (no rolls), but a crossing's squall beat starts a squall that can outlast the landing, and the dolphins stay away in one: the next CI run had them refused at dawn on island 4 twice, the retry inside the same squall (main's own runs hit it on PR 186's).
+- A checkpoint whose views differ takes them once more before it fails: the game runs on while views are taken, so a bite just before the host's view can still be on its way to a client (seen in a local replay: 80 health on the host, 85 on the clients).
 
 ## Solo
 
