@@ -248,6 +248,9 @@ func _place_all() -> void:
 		# tania: a rule may stand the NPC beside the island's hut (the coast cay's observation post).
 		if rule.stand_by_hut and not travel.island.built.hut_cells.is_empty():
 			anchor = travel.island.built.hut_cells[0]
+		# marisol: or under a palm (the sandbar's last palm in reading order).
+		if rule.stand_by_palm and not travel.island.built.palms.is_empty():
+			anchor = travel.island.built.palms[-1]
 		# Two NPCs of one island never share a cell: the second takes the next nearest.
 		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, cells_taken(), rule.stand_terrains)
 		if cell == NpcPlacement.NO_CELL:

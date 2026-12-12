@@ -1,0 +1,73 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+
+[sub_resource type="Resource" id="Rule_rocks"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+stand_terrains = Array[int]([6])
+chance = 0.2
+min_island = 5
+max_island = 6
+
+[sub_resource type="Resource" id="Modifier_heal"]
+script = ExtResource("4_modifier")
+stat = 19
+op = 1
+value = 60.0
+scope = 1
+
+[sub_resource type="Resource" id="Companion_alfredo"]
+script = ExtResource("3_companion")
+aura_id = &"company"
+can_run = false
+max_swim_tiles = 20
+daily_item_id = &"pastillas_vencidas"
+daily_item_start = 3
+daily_item_max = 7
+daily_miss_health = 20.0
+seats = 1
+modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_heal")])
+abilities = Array[int]([3])
+skill_range_tiles = 6.0
+
+[sub_resource type="Resource" id="Role_pier"]
+script = ExtResource("5_role")
+endings = Array[int]([0, 1])
+npc_state = 1
+slot = &"pier"
+dialogue_state = &"ending_pier"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 3
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[sub_resource type="Resource" id="Role_stayed"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 4
+slot = &"empty_chair"
+dialogue_state = &"ending_stayed_behind"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Sesenta y siete años, médico. Se fue en el noventa y cuatro, vivió veinticinco años en Hialeah y volvió en el diecinueve a enterrar a su mamá; cerraron las fronteras y no pudo salir. Lo encontraron en las piedras de un cayo, discutiendo solo sobre Martí."
+description_en = "Sixty-seven, a doctor. He left in ninety-four, lived twenty-five years in Hialeah and came back in nineteen to bury his mother; the borders closed and he could not get out. Found on the rocks of a cay, arguing with nobody about Martí."
+category = 1
+age = 67
+dialogue_mode = 1
+dialogue_id = &"alfredo_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks")])
+companion = SubResource("Companion_alfredo")
+ending_flags = Array[StringName]([&"companion_alfredo_alive", &"companion_alfredo_left_behind"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_stayed")])
+id = &"alfredo"
+name_es = "Doctor Alfredo"
+name_en = "Doctor Alfredo"

@@ -1,0 +1,150 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_marisol_greet_1"]
+script = ExtResource("3_line")
+id = &"marisol_greet_1"
+speaker_id = &"marisol"
+text_es = "No te asustes, que la barriga no muerde. Marisol, de Cienfuegos. Siete meses. Me quedaba un coco y lo 'toy estirando: un buchito al día."
+text_en = "Don't be scared, the belly doesn't bite. Marisol, from Cienfuegos. Seven months. I had one coconut left and I'm stretching it: one sip a day."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_marisol_greet_2"]
+script = ExtResource("3_line")
+id = &"marisol_greet_2"
+speaker_id = &"marisol"
+text_es = "Mi marido venía en la balsa. Se viró y él no salió. El polizón y yo sí. Así que aquí 'tamos, cogiendo sol."
+text_en = "My husband was on the raft. It flipped and he didn't come up. The stowaway and I did. So here we are, catching some sun."
+emotion = 2
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_greet_1"), SubResource("Line_marisol_greet_2")])
+
+[sub_resource type="Resource" id="Line_marisol_join_1"]
+script = ExtResource("3_line")
+id = &"marisol_join_1"
+speaker_id = &"marisol"
+text_es = "Me voy con ustedes, pero óiganme: yo no nado na', ni en la bañadera. Balsa o lancha, y que no se vire. Y el agua, el doble, que somos dos."
+text_en = "I'm coming with you, but listen: I can't swim at all, not even in the bathtub. Raft or launch, and don't let it flip. And water, double, there's two of us."
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_join_1")])
+
+[sub_resource type="Resource" id="Line_marisol_prompt_talk"]
+script = ExtResource("3_line")
+id = &"marisol_prompt_talk"
+speaker_id = &"marisol"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_marisol_chat_1"]
+script = ExtResource("3_line")
+id = &"marisol_chat_1"
+speaker_id = &"marisol"
+text_es = "El polizón patea cada vez que alguien dice «Florida». Ya sabe pa' dónde va."
+text_en = "The stowaway kicks every time someone says 'Florida'. He already knows where he's headed."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_marisol_chat_2"]
+script = ExtResource("3_line")
+id = &"marisol_chat_2"
+speaker_id = &"marisol"
+text_es = "En el policlínico me dijeron que comiera sano. Les pregunté con qué libreta. Todavía se 'tán riendo."
+text_en = "At the polyclinic they told me to eat healthy. I asked them with which ration book. They're still laughing."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_marisol_chat_3"]
+script = ExtResource("3_line")
+id = &"marisol_chat_3"
+speaker_id = &"marisol"
+text_es = "Si es hembra se llama como yo. Si es varón, como su papá. Si es polizón, como to' nosotros."
+text_en = "If it's a girl she gets my name. If it's a boy, his father's. If it's a stowaway, like all of us."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_marisol_chat_4"]
+script = ExtResource("3_line")
+id = &"marisol_chat_4"
+speaker_id = &"marisol"
+text_es = "Tranquilo, que yo no me quejo. Bueno, me quejo un poquito. Tengo los pies como dos boniatos."
+text_en = "Relax, I'm not complaining. Well, a little. My feet are like two sweet potatoes."
+emotion = 5
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_chat_1"), SubResource("Line_marisol_chat_2"), SubResource("Line_marisol_chat_3"), SubResource("Line_marisol_chat_4")])
+
+[sub_resource type="Resource" id="Line_marisol_refuse_vessel_1"]
+script = ExtResource("3_line")
+id = &"marisol_refuse_vessel_1"
+speaker_id = &"marisol"
+text_es = "¿En eso? Ni loca. Si me caigo, me voy pa'l fondo con el polizón. Yo espero la balsa."
+text_en = "On that? No way. If I fall in, I go straight down with the stowaway. I'll wait for the raft."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_marisol_refuse_vessel_2"]
+script = ExtResource("3_line")
+id = &"marisol_refuse_vessel_2"
+speaker_id = &"marisol"
+text_es = "Vayan, vayan. Yo me quedo aquí con mi coco. Sin balsa yo no me muevo."
+text_en = "Go on, go. I'll stay here with my coconut. Without a raft I'm not moving."
+emotion = 2
+
+[sub_resource type="Resource" id="State_refuse_vessel"]
+script = ExtResource("2_state")
+state = &"refuse_vessel"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_refuse_vessel_1"), SubResource("Line_marisol_refuse_vessel_2")])
+
+[sub_resource type="Resource" id="Line_marisol_ending_baby_1"]
+script = ExtResource("3_line")
+id = &"marisol_ending_baby_1"
+speaker_id = &"narrator"
+text_es = "Dos meses después, en un hospital que tiene aire acondicionado y tiene sábanas, el polizón llega al mundo sin pedir permiso."
+text_en = "Two months later, in a hospital that has air conditioning and has sheets, the stowaway arrives in the world without asking permission."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_marisol_ending_baby_2"]
+script = ExtResource("3_line")
+id = &"marisol_ending_baby_2"
+speaker_id = &"narrator"
+text_es = "Al final de los créditos, en letra chiquita: Esteban, como su papá. Nacido en tierra firme. Polizón de la balsa."
+text_en = "At the end of the credits, in small print: Esteban, like his father. Born on dry land. Stowaway of the raft."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_baby"]
+script = ExtResource("2_state")
+state = &"ending_baby"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_baby_1"), SubResource("Line_marisol_ending_baby_2")])
+
+[sub_resource type="Resource" id="Line_marisol_ending_chair_1"]
+script = ExtResource("3_line")
+id = &"marisol_ending_chair_1"
+speaker_id = &"narrator"
+text_es = "En la otra silla alguien dejó un coco sin abrir, con un buchito marcado con la uña. Pa' ella y pa'l polizón."
+text_en = "On the other chair someone left an unopened coconut, one sip marked on it with a fingernail. For her and for the stowaway."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_chair_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"marisol"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_ending_baby"), SubResource("State_ending_chair")])
+id = &"marisol_talk"

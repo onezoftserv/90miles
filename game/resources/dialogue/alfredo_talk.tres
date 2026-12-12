@@ -1,0 +1,272 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_alfredo_greet_1"]
+script = ExtResource("3_line")
+id = &"alfredo_greet_1"
+speaker_id = &"alfredo"
+text_es = "Doctor Alfredo Pérez, a sus órdenes. Me fui en el noventa y cuatro, viví veinticinco años en Hialeah, y volví en el diecinueve a enterrar a mi mamá."
+text_en = "Doctor Alfredo Pérez, at your service. I left in ninety-four, lived twenty-five years in Hialeah, and came back in nineteen to bury my mother."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_alfredo_greet_2"]
+script = ExtResource("3_line")
+id = &"alfredo_greet_2"
+speaker_id = &"alfredo"
+text_es = "Y cerraron las fronteras con el viejo adentro. So here I am, en un cayo, con un maletín y el corazón de un carro del cincuenta y siete."
+text_en = "And they closed the borders with the old man inside. So here I am, on a cay, with a medical bag and the heart of a fifty-seven Chevy."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_greet_1"), SubResource("Line_alfredo_greet_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_join_1"]
+script = ExtResource("3_line")
+id = &"alfredo_join_1"
+speaker_id = &"alfredo"
+text_es = "Yo los curo, y les digo qué mata y qué no. Pero yo no corro y no nado: el corazón. Una pastilla al día o me apago. Traigo tres. Ojo con eso."
+text_en = "I'll patch you up, and tell you what kills and what doesn't. But I don't run and I don't swim: the heart. One pill a day or I go dark. I've got three. Mind that."
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_join_1")])
+
+[sub_resource type="Resource" id="Line_alfredo_prompt_talk"]
+script = ExtResource("3_line")
+id = &"alfredo_prompt_talk"
+speaker_id = &"alfredo"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_alfredo_prompt_dose"]
+script = ExtResource("3_line")
+id = &"alfredo_prompt_dose"
+speaker_id = &"alfredo"
+text_es = "Darle las pastillas a %s"
+text_en = "Give %s the pills"
+
+[sub_resource type="Resource" id="State_prompt_dose"]
+script = ExtResource("2_state")
+state = &"prompt_dose"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_prompt_dose")])
+
+[sub_resource type="Resource" id="Line_alfredo_chat_1"]
+script = ExtResource("3_line")
+id = &"alfredo_chat_1"
+speaker_id = &"alfredo"
+text_es = "En Hialeah yo tenía consulta, carro y aire acondicionado. Aquí tengo una piedra y un mosquito que me conoce por mi nombre."
+text_en = "In Hialeah I had a practice, a car and air conditioning. Here I've got a rock and a mosquito that knows me by name."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_alfredo_chat_2"]
+script = ExtResource("3_line")
+id = &"alfredo_chat_2"
+speaker_id = &"alfredo"
+text_es = "El médico de la familia aquí atiende a mil quinientas personas sin aspirina. Eso no es medicina, es fe. Que Dios me perdone."
+text_en = "The family doctor here sees fifteen hundred people with no aspirin. That's not medicine, that's faith. God forgive me."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_alfredo_chat_3"]
+script = ExtResource("3_line")
+id = &"alfredo_chat_3"
+speaker_id = &"alfredo"
+text_es = "Si ven una mata rara, me la traen antes de comérsela. Yo me conozco toda la flora de aquí, y la de Hialeah también, que es la misma con impuestos."
+text_en = "If you see a strange plant, bring it to me before you eat it. I know all the flora here, and Hialeah's too, which is the same with taxes."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_alfredo_chat_4"]
+script = ExtResource("3_line")
+id = &"alfredo_chat_4"
+speaker_id = &"alfredo"
+text_es = "Martí dijo que la patria es ara y no pedestal. Yo digo que la patria es una pastilla vencida y un cayo. Ay, Virgencita."
+text_en = "Martí said the homeland is an altar, not a pedestal. I say the homeland is an expired pill and a cay. Ay, Virgencita."
+emotion = 2
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_chat_1"), SubResource("Line_alfredo_chat_2"), SubResource("Line_alfredo_chat_3"), SubResource("Line_alfredo_chat_4")])
+
+[sub_resource type="Resource" id="Line_alfredo_dose_given_1"]
+script = ExtResource("3_line")
+id = &"alfredo_dose_given_1"
+speaker_id = &"alfredo"
+text_es = "Vencidas en el veintiuno. Thank God, eso todavía sirve. Las tabletas cubanas aguantan más que el gobierno."
+text_en = "Expired in twenty-one. Thank God, that still works. Cuban tablets outlast the government."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_alfredo_dose_given_2"]
+script = ExtResource("3_line")
+id = &"alfredo_dose_given_2"
+speaker_id = &"alfredo"
+text_es = "A ver la fecha... Bueno, en Hialeah esto no lo vendían ni en la pulga. Aquí me salva la vida. Gracias, mijo."
+text_en = "Let's see the date... Well, in Hialeah they wouldn't sell this even at the flea market. Here it saves my life. Thanks, kid."
+emotion = 7
+
+[sub_resource type="Resource" id="State_dose_given"]
+script = ExtResource("2_state")
+state = &"dose_given"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_dose_given_1"), SubResource("Line_alfredo_dose_given_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_dose_full_1"]
+script = ExtResource("3_line")
+id = &"alfredo_dose_full_1"
+speaker_id = &"alfredo"
+text_es = "Guárdalas tú, que el maletín ya no cierra. Yo me tomo una al día, no el pomo entero."
+text_en = "You keep them, the bag won't close anymore. I take one a day, not the whole bottle."
+emotion = 5
+
+[sub_resource type="Resource" id="State_dose_full"]
+script = ExtResource("2_state")
+state = &"dose_full"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_dose_full_1")])
+
+[sub_resource type="Resource" id="Line_alfredo_pill_1"]
+script = ExtResource("3_line")
+id = &"alfredo_pill_1"
+speaker_id = &"alfredo"
+text_es = "Una pa'l corazón. Buenos días, Virgencita."
+text_en = "One for the heart. Good morning, Virgencita."
+
+[sub_resource type="Resource" id="Line_alfredo_pill_2"]
+script = ExtResource("3_line")
+id = &"alfredo_pill_2"
+speaker_id = &"alfredo"
+text_es = "Pastillita y pa'lante. Como en Hialeah, pero sin café."
+text_en = "A little pill and onward. Like in Hialeah, but no coffee."
+emotion = 5
+
+[sub_resource type="Resource" id="State_pill"]
+script = ExtResource("2_state")
+state = &"pill"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_pill_1"), SubResource("Line_alfredo_pill_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_no_pill_1"]
+script = ExtResource("3_line")
+id = &"alfredo_no_pill_1"
+speaker_id = &"alfredo"
+text_es = "No me queda ni una. Oh, shit. El corazón se me va como un motor sin aceite."
+text_en = "Not one left. Oh, shit. My heart's going like an engine with no oil."
+text_es_soft = "No me queda ni una. Ay, Dios. El corazón se me va como un motor sin aceite."
+text_en_soft = "Not one left. Oh, God. My heart's going like an engine with no oil."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_alfredo_no_pill_2"]
+script = ExtResource("3_line")
+id = &"alfredo_no_pill_2"
+speaker_id = &"alfredo"
+text_es = "Sin pastillas, Virgencita de la Caridad, dame un día más. Fuck, qué dolor."
+text_en = "No pills. Virgencita de la Caridad, give me one more day. Fuck, the pain."
+text_es_soft = "Sin pastillas, Virgencita de la Caridad, dame un día más. Ay, qué dolor."
+text_en_soft = "No pills. Virgencita de la Caridad, give me one more day. Ow, the pain."
+emotion = 4
+
+[sub_resource type="Resource" id="State_no_pill"]
+script = ExtResource("2_state")
+state = &"no_pill"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_no_pill_1"), SubResource("Line_alfredo_no_pill_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_no_pills_talk_1"]
+script = ExtResource("3_line")
+id = &"alfredo_no_pills_talk_1"
+speaker_id = &"alfredo"
+text_es = "Se me acabaron las pastillas. Cualquier cosa vencida que diga «corazón», tráiganmela. En Hialeah la venden en la farmacia; aquí, quién sabe."
+text_en = "I'm out of pills. Anything expired that says 'heart', bring it to me. In Hialeah they sell it at the pharmacy; here, who knows."
+emotion = 4
+
+[sub_resource type="Resource" id="State_no_pills_talk"]
+script = ExtResource("2_state")
+state = &"no_pills_talk"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_no_pills_talk_1")])
+
+[sub_resource type="Resource" id="Line_alfredo_refuse_vessel_1"]
+script = ExtResource("3_line")
+id = &"alfredo_refuse_vessel_1"
+speaker_id = &"alfredo"
+text_es = "¿Nadando? Con este corazón me hundo en el primer tramo. Damn it, búsquenme algo que flote."
+text_en = "Swimming? With this heart I sink on the first stretch. Damn it, find me something that floats."
+text_es_soft = "¿Nadando? Con este corazón me hundo en el primer tramo. Búsquenme algo que flote."
+text_en_soft = "Swimming? With this heart I sink on the first stretch. Find me something that floats."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_alfredo_refuse_vessel_2"]
+script = ExtResource("3_line")
+id = &"alfredo_refuse_vessel_2"
+speaker_id = &"alfredo"
+text_es = "Yo los espero aquí. Si llegan, díganle a Hialeah que el doctor viene en la próxima."
+text_en = "I'll wait for you here. If you make it, tell Hialeah the doctor's on the next one."
+emotion = 2
+
+[sub_resource type="Resource" id="State_refuse_vessel"]
+script = ExtResource("2_state")
+state = &"refuse_vessel"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_refuse_vessel_1"), SubResource("Line_alfredo_refuse_vessel_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_ending_pier_1"]
+script = ExtResource("3_line")
+id = &"alfredo_ending_pier_1"
+speaker_id = &"narrator"
+text_es = "En el muelle, el doctor Alfredo pide la palabra como si fuera una boda. Le tiemblan las manos, no el corazón."
+text_en = "On the pier, Doctor Alfredo asks to say a few words as if it were a wedding. His hands shake, not his heart."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_alfredo_ending_pier_2"]
+script = ExtResource("3_line")
+id = &"alfredo_ending_pier_2"
+speaker_id = &"alfredo"
+text_es = "Señores, yo esto ya lo hice una vez, en el noventa y cuatro. La segunda vez duele igual. Bienvenidos a Hialeah... bueno, casi. Gracias a Dios."
+text_en = "Gentlemen, I did this once already, in ninety-four. The second time hurts the same. Welcome to Hialeah... well, almost. Thank God."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_pier"]
+script = ExtResource("2_state")
+state = &"ending_pier"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_pier_1"), SubResource("Line_alfredo_ending_pier_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_ending_chair_1"]
+script = ExtResource("3_line")
+id = &"alfredo_ending_chair_1"
+speaker_id = &"narrator"
+text_es = "En la silla vacía, el maletín del doctor, abierto. Adentro, un pomo de pastillas vencidas con la etiqueta en inglés y una estampita de la Caridad."
+text_en = "On the empty chair, the doctor's bag, open. Inside, a bottle of expired pills with the label in English and a holy card of the Caridad."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_chair_1")])
+
+[sub_resource type="Resource" id="Line_alfredo_ending_stayed_behind_1"]
+script = ExtResource("3_line")
+id = &"alfredo_ending_stayed_behind_1"
+speaker_id = &"narrator"
+text_es = "Alguien dice «en Hialeah» sin darse cuenta, y se queda callado. El doctor se quedó atrás, con su maletín y sus tres pastillas."
+text_en = "Someone says 'in Hialeah' without thinking, and goes quiet. The doctor stayed behind, with his bag and his three pills."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_stayed_behind"]
+script = ExtResource("2_state")
+state = &"ending_stayed_behind"
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_stayed_behind_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"alfredo"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind")])
+id = &"alfredo_talk"

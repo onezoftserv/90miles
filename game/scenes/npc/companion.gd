@@ -13,7 +13,7 @@ extends Node2D
 const SCENE_PATH: String = "res://scenes/npc/companion.tscn"
 const SYNC_NAME: StringName = &"Sync"
 const SYNC_INTERVAL_S: float = 0.1
-const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid", ".:fled"]
+const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid", ".:fled", ".:doses"]
 ## The session's entity payload kind.
 const KIND: String = "companion"
 const CONTENT_TYPE: StringName = &"npcs"
@@ -35,6 +35,8 @@ var flask: float = CompanionState.NO_FLASK:
 var afraid: bool = false
 ## tania: in the water, fled from a squad, as the host has it.
 var fled: bool = false
+## alfredo: the daily doses it carries, as the host has them (CompanionState.NO_DOSES for none).
+var doses: int = CompanionState.NO_DOSES
 ## dayana: the ids of its active statuses (a broken ankle), as the host has them.
 var statuses: PackedStringArray = PackedStringArray()
 var alive: bool = true:
@@ -72,6 +74,7 @@ static func make(id: Variant, entity_name: String, at: Vector2, catalog: Content
 	body.health = start.health
 	body.thirst = start.thirst
 	body.flask = start.flask
+	body.doses = start.doses
 	for status: StringName in start.statuses:
 		body.statuses.append(String(status))
 	body.attach_sync()
@@ -111,7 +114,7 @@ func companion_state() -> Dictionary:
 	return {
 		"npc_id": npc_id, "health": health, "max_health": block.max_health if block != null else CompanionState.FULL,
 		"thirst": thirst, "has_meters": block.has_meters if block != null else true, "alive": alive,
-		"statuses": Array(statuses), "flask": flask, "afraid": afraid, "fled": fled,
+		"statuses": Array(statuses), "flask": flask, "afraid": afraid, "fled": fled, "doses": doses,
 	}
 
 
@@ -122,6 +125,7 @@ func show_state(state: CompanionState) -> void:
 	flask = state.flask
 	afraid = state.afraid
 	fled = state.fled
+	doses = state.doses
 	var ids := PackedStringArray()
 	for id: StringName in state.statuses:
 		ids.append(String(id))

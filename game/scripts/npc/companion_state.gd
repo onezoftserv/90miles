@@ -12,9 +12,13 @@ extends RefCounted
 const GROUP: StringName = &"party_companions"
 ## The method such a node answers.
 const METHOD: StringName = &"companion_state"
-const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses", "flask", "afraid", "fled"]
+const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses", "flask", "afraid", "fled", "doses"]
 const FULL: float = 100.0
 const NO_FLASK: float = -1.0
+## alfredo: a companion with no daily dose.
+const NO_DOSES: int = -1
+## A sanity bound on a reported dose count.
+const MAX_DOSES: int = 99
 
 ## The NpcData id (game/resources/npcs/<id>.tres).
 var npc_id: StringName = &""
@@ -35,6 +39,9 @@ var afraid: bool = false
 ## tania: it ran into the water from a squad and waits to be talked back (an answer without it has
 ## not fled).
 var fled: bool = false
+## alfredo: how many of its daily doses it carries (his pills); NO_DOSES for one that takes none (an
+## answer without it takes none).
+var doses: int = NO_DOSES
 
 
 ## A state with the starting numbers of `npc` (full health at its cap, its initial statuses), or
@@ -49,6 +56,7 @@ static func starting(npc: NpcData) -> CompanionState:
 	state.has_meters = npc.companion.has_meters
 	state.statuses.assign(npc.companion.initial_status_ids)
 	state.flask = 1.0 if npc.companion.flask_max > 0.0 else NO_FLASK
+	state.doses = maxi(npc.companion.daily_item_start, 0) if not npc.companion.daily_item_id.is_empty() else NO_DOSES
 	return state
 
 
@@ -77,6 +85,11 @@ static func from_variant(raw: Variant) -> CompanionState:
 			if not given[key] is bool:
 				return null
 			state.set(key, given[key])
+	if given.has("doses"):
+		var count: Variant = given["doses"]
+		if not (count is int or count is float) or not is_finite(float(count)):
+			return null
+		state.doses = clampi(int(count), NO_DOSES, MAX_DOSES)
 	if given.has("statuses"):
 		if not given["statuses"] is Array:
 			return null
@@ -99,7 +112,7 @@ static func of_node(node: Node) -> CompanionState:
 
 
 func to_dict() -> Dictionary:
-	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate(), "flask": flask, "afraid": afraid, "fled": fled}
+	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate(), "flask": flask, "afraid": afraid, "fled": fled, "doses": doses}
 
 
 ## Health as a share of its cap, 0 to 1.
@@ -109,6 +122,11 @@ func health_share() -> float:
 
 func thirst_share() -> float:
 	return clampf(thirst / FULL, 0.0, 1.0)
+
+
+## alfredo: it takes a daily dose and carries none.
+func out_of_doses() -> bool:
+	return doses == 0
 
 
 ## papo: it carries a flask and the flask is dry.

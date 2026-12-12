@@ -15,6 +15,8 @@ enum Ability {
 	ROPE_THROW,
 	REVEAL_ROUTES_ON_ARRIVAL,
 	PREDICT_PATROL_LOOP,
+	## alfredo: a player near it reads what an unknown plant is (the item card shows its notes).
+	IDENTIFY_PLANTS,
 }
 
 @export_group("Meters")
@@ -47,6 +49,14 @@ enum Ability {
 @export var flees_squads: bool = false
 @export var water_health_per_s: float = 0.0
 
+## marisol: what every living player's morale changes by when the party leaves it behind (0: none).
+@export var left_behind_morale: float = 0.0
+## tomas: the status (one of `statuses`, with stays_behind) it takes on reaching the journey's last
+## island, asking to stay there; empty for none.
+@export var stay_status_id: StringName = &""
+## tomas: morale added to every living player when a talk insists it comes (negative).
+@export var insist_morale: float = 0.0
+
 @export_group("Flask")
 ## papo: what the flask holds when full; 0 means no flask (every other companion).
 @export var flask_max: float = 0.0
@@ -68,10 +78,19 @@ enum Ability {
 @export var can_run: bool = true
 ## false also rules out the SWIMMERS, DOLPHIN_POD and BOARD vessels.
 @export var can_swim: bool = true
-## Longest swim in tiles; -1 means unlimited.
+## Longest swim in tiles; -1 means unlimited. alfredo: a swimmers' route longer than this is refused.
 @export var max_swim_tiles: int = -1
 ## false for marisol.
 @export var can_climb: bool = true
+
+@export_group("Daily dose")
+## alfredo: an item it must take one of each dawn (his heart pills); empty for none. It carries
+## `daily_item_start` when met and holds at most `daily_item_max`; a dawn with none costs
+## `daily_miss_health` health.
+@export var daily_item_id: StringName = &""
+@export var daily_item_start: int = 0
+@export var daily_item_max: int = 0
+@export var daily_miss_health: float = 0.0
 
 @export_group("Crossing")
 ## Route capacity used (yunior 0).
@@ -111,4 +130,4 @@ enum Ability {
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
-	return {&"acts_as_background_ids": &"backgrounds", &"flask_fills": &"items"}
+	return {&"acts_as_background_ids": &"backgrounds", &"flask_fills": &"items", &"daily_item_id": &"items"}

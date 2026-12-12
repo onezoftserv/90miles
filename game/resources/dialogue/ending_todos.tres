@@ -11,6 +11,12 @@ speaker_id = &"narrator"
 text_es = "Todos."
 text_en = "Todos."
 
+[sub_resource type="Resource" id="Line_ending_todos_wave"]
+script = ExtResource("3_line")
+id = &"ending_todos_wave"
+speaker_id = &"narrator"
+slot = &"wave"
+
 [sub_resource type="Resource" id="Line_ending_todos_down"]
 script = ExtResource("3_line")
 id = &"ending_todos_down"
@@ -59,10 +65,22 @@ id = &"ending_todos_credits"
 speaker_id = &"narrator"
 slot = &"credits"
 
+[sub_resource type="Resource" id="Line_ending_todos_baby"]
+script = ExtResource("3_line")
+id = &"ending_todos_baby"
+speaker_id = &"narrator"
+slot = &"baby"
+
+[sub_resource type="Resource" id="Line_ending_todos_pier"]
+script = ExtResource("3_line")
+id = &"ending_todos_pier"
+speaker_id = &"narrator"
+slot = &"pier"
+
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_state")
 state = &"scene"
-lines = Array[ExtResource("3_line")]([SubResource("Line_ending_todos_title"), SubResource("Line_ending_todos_down"), SubResource("Line_ending_todos_beach"), SubResource("Line_ending_todos_count"), SubResource("Line_ending_todos_phone"), SubResource("Line_ending_todos_words"), SubResource("Line_ending_todos_inning"), SubResource("Line_ending_todos_credits")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_todos_title"), SubResource("Line_ending_todos_wave"), SubResource("Line_ending_todos_down"), SubResource("Line_ending_todos_beach"), SubResource("Line_ending_todos_count"), SubResource("Line_ending_todos_pier"), SubResource("Line_ending_todos_phone"), SubResource("Line_ending_todos_words"), SubResource("Line_ending_todos_inning"), SubResource("Line_ending_todos_credits"), SubResource("Line_ending_todos_baby")])
 
 [resource]
 script = ExtResource("1_dialogue")

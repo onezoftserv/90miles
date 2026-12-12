@@ -23,7 +23,8 @@ func test_she_is_content() -> void:
 	var rule: NpcSpawnRuleData = npc.spawn_rules[0]
 	assert_eq([rule.min_island, rule.max_island], [2, 2], "the coast cay, island 2")
 	assert_true(rule.stand_by_hut, "beside the observation post")
-	assert_almost_eq(rule.chance, 0.35, 0.0001)
+	# marisol (2026-12-12): 0.35 to 0.3 with five in the lot; alfredo (2026-12-12): 0.25 with six.
+	assert_almost_eq(rule.chance, 0.25, 0.0001)
 	assert_almost_eq(CompanionVitals.stat_factor(block, ModifierData.Stat.TEXT_FIND_RATE), 2.0, 0.0001, "found texts at 2x")
 	assert_true(block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP))
 	assert_true(block.flees_squads)
@@ -100,7 +101,11 @@ func test_the_lot_with_four_companions() -> void:
 			met += 1
 			assert_eq(plan[TANIA], 2, "always the coast cay")
 	# Seeds 1 to 400 on 2026-12-12: 176 runs of one, 140 of two, 84 of three; her in 151.
-	assert_between(met, 110, 190, "about a third of runs, and more with the floor")
+	# marisol (2026-12-12), five in the lot at 0.3: 172 of one, 127 of two, 101 of three; her in 128.
+	# alfredo (2026-12-12), six in the lot at 0.25: 174 of one, 126 of two, 100 of three; her in 104
+	# (bound re-pinned).
+	# tomas (2026-12-12), seven in the lot: 167 of one, 129 of two, 104 of three; her in 102.
+	assert_between(met, 80, 190, "about a quarter of runs, and more with the floor")
 	assert_between(sizes[1], 140, 220, "most runs meet one or two from the lot")
 	assert_between(sizes[3], 50, 120, "three in about a fifth")
 

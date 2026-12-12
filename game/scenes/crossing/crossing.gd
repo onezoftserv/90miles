@@ -1673,11 +1673,16 @@ func _finish(caught: bool = false) -> void:
 		var spent := body_of(peer)
 		if overshot and spent != null and not spent.meters.dead:
 			spent.meters.spend_energy(drift.tuning.overshoot_energy)
+	# marisol: what is left to hold up a companion who cannot swim when the vessel broke.
+	if integrity.broken and route.vessel == DataEnums.Vessel.RAFT:
+		result.tubes_left = maxi(tuning.wreck_floats - _clinging.size(), 0)
 	for peer: int in _peers:
 		var body := body_of(peer)
 		var state: Rider = rider_state(peer)
 		if body == null:
 			continue
+		if not body.meters.dead and Flotador.worn(body) != null:
+			result.floats_worn += 1
 		result.riders[peer] = {
 			"health": body.meters.health,
 			"energy": body.meters.energy,

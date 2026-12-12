@@ -11,7 +11,7 @@
 script = ExtResource("2_rule")
 chain_ids = Array[StringName]([&"reef_traps"])
 stand_terrains = Array[int]([6])
-chance = 0.35
+chance = 0.25
 min_island = 4
 max_island = 5
 

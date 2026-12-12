@@ -22,7 +22,8 @@ static func step(state: CompanionState, flask: float, block: CompanionData, delt
 		state.thirst += swig
 	if state.thirst <= 0.0:
 		state.health = maxf(state.health - block.parched_health_per_s * delta, 0.0)
-	else:
+	elif not state.out_of_doses():
+		# alfredo: out of his heart pills he does not heal by himself.
 		state.health = minf(state.health + block.health_regen_per_s * delta, state.max_health)
 	if state.health <= 0.0:
 		state.alive = false
@@ -74,6 +75,14 @@ static func can_run(state: CompanionState, block: CompanionData) -> bool:
 static func carried(state: CompanionState, block: CompanionData) -> bool:
 	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
 		if status.carried_on_crossings:
+			return true
+	return false
+
+
+## tomas: whether an active status keeps it on the island of its own will (he asks to stay).
+static func stays(state: CompanionState, block: CompanionData) -> bool:
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		if status.stays_behind:
 			return true
 	return false
 

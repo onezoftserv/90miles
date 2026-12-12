@@ -48,6 +48,15 @@ static func modifiers_near(at: Node2D, stat: int) -> Array[ModifierData]:
 	return found
 
 
+## alfredo: whether a companion near `at` identifies plants (a player beside him reads what an
+## unknown plant is). False for a null or detached node.
+static func identifies_at(at: Node2D) -> bool:
+	for block: CompanionData in blocks_near(at):
+		if block.abilities.has(CompanionData.Ability.IDENTIFY_PLANTS):
+			return true
+	return false
+
+
 ## The companion blocks of the living companion bodies of `at`'s peer within each one's skill
 ## range of it, whose skills work now (dayana: no active status turns them off).
 static func blocks_near(at: Node2D) -> Array[CompanionData]:

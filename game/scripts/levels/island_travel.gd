@@ -37,6 +37,9 @@ signal left_the_chain
 ## Every peer, once (la-travesia "The journey"): the party has landed at the journey's last mile.
 ## `check()` answers OVER from then on, and the shell shows the summary.
 signal journey_landed
+## Host (marisol): a capture's outcome is about to move the whole party, onward (a release) or back
+## (a restart). The companion keeper takes every companion on the island along.
+signal party_moving(onward: bool)
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 ## The session's own nodes, which stay when an island's furniture goes. The world event bus is the
@@ -69,6 +72,9 @@ var devuelto: bool = false
 
 # The results of the crossings that ended since the island loaded.
 var _results: Array[CrossingResult] = []
+## marisol: the results of the crossings that ended before this island loaded (what `_results` held
+## then), so whoever lands with the island (the companion keeper) can read how its crossing went.
+var landed_results: Array[CrossingResult] = []
 # Peers a joiner or rejoined player is told are waiting; held as their bodies appear.
 var _waiting_peers: Array[int] = []
 var _travel_queued: bool = false
@@ -401,6 +407,7 @@ func end_off_the_chain() -> void:
 
 # Host: a TRAVEL_NEXT_ISLAND or TRAVEL_PREVIOUS_ISLAND effect.
 func _on_party_travel(onward: bool) -> void:
+	party_moving.emit(onward)
 	if onward:
 		release()
 	else:
@@ -630,6 +637,7 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# fogon-a-bordo: the stove and its pot as the crossing left them.
 			fresh.restove_raft(_beached_stove())
 		fresh.place_pickups(session)
+	landed_results = _results.duplicate()
 	_results.clear()
 	# The host's message names the island's index (0 from an older caller: the next index). An
 	# off-graph layout (the secret cay) is never an island reached (endings-progression), and the

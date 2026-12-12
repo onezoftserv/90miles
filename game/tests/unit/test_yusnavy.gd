@@ -25,7 +25,8 @@ func test_he_is_content() -> void:
 	assert_eq(rule.chain_ids, [&"reef_traps"] as Array[StringName], "a reef cay")
 	assert_eq([rule.min_island, rule.max_island], [4, 5])
 	assert_eq(rule.stand_terrains, [DataEnums.Terrain.ROCK] as Array[DataEnums.Terrain], "on the rocks")
-	assert_almost_eq(rule.chance, 0.35, 0.0001)
+	# marisol (2026-12-12): 0.35 to 0.3 with five in the lot; alfredo (2026-12-12): 0.25 with six.
+	assert_almost_eq(rule.chance, 0.25, 0.0001)
 	assert_almost_eq(CompanionThrow.stone_damage(block), 3.0, 0.0001, "a stone of 1 times 3")
 	assert_true(block.abilities.has(CompanionData.Ability.ROPE_THROW))
 	assert_eq(block.ability_range_tiles, 10.0, "the rope reaches 10 tiles")
@@ -90,7 +91,11 @@ func test_the_lot_with_three_companions() -> void:
 			assert_between(plan[YUSNAVY], 4, 5, "the fourth or fifth island")
 	# Seeds 1 to 400 on 2026-12-12: 194 runs of one, 154 of two, 52 of three; him in 162.
 	# tania (2026-12-12), four in the lot: 176 of one, 140 of two, 84 of three; him in 160.
-	assert_between(met, 120, 200, "about a third of runs, and more with the floor")
+	# marisol (2026-12-12), five in the lot at 0.3: 172 of one, 127 of two, 101 of three; him in 141.
+	# alfredo (2026-12-12), six in the lot at 0.25: 174 of one, 126 of two, 100 of three; him in 123
+	# (bound re-pinned).
+	# tomas (2026-12-12), seven in the lot: 167 of one, 129 of two, 104 of three; him in 123.
+	assert_between(met, 90, 200, "about a quarter of runs, and more with the floor")
 	assert_between(sizes[1], 140, 220, "most runs meet one or two from the lot, not always three")
 	assert_between(sizes[3], 50, 120)
 

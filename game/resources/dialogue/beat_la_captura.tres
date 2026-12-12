@@ -454,9 +454,71 @@ state = &"outcome"
 lines = Array[ExtResource("6_ofart")]([SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_s2ays")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
+[sub_resource type="Resource" id="Resource_marisol_aboard"]
+script = ExtResource("4_gvtwb")
+ref_id = &"companion_marisol_alive"
+
+[sub_resource type="Resource" id="Resource_marisol_spent"]
+script = ExtResource("4_gvtwb")
+ref_id = &"captura_marisol"
+negate = true
+
+[sub_resource type="Resource" id="Line_captura_marisol_open"]
+script = ExtResource("6_ofart")
+id = &"captura_marisol_open"
+speaker_id = &"rodriguez"
+text_es = "Acta de interceptación número cuatrocientos doce. Nombre, municipio y... ¿Y eso? Señora, ¿de cuántos meses 'tá usted?"
+text_en = "Interception acta number four hundred and twelve. Name, municipality and... What's that? Ma'am, how many months along are you?"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_captura_marisol_plea"]
+script = ExtResource("6_ofart")
+id = &"captura_marisol_plea"
+speaker_id = &"marisol"
+text_es = "Siete, capitán. ¿Usted va a ser el que le cuente al polizón que nació en un calabozo?"
+text_en = "Seven, captain. Are you going to be the one who tells the stowaway he was born in a cell?"
+emotion = 2
+
+[sub_resource type="Resource" id="Line_captura_marisol_release"]
+script = ExtResource("6_ofart")
+id = &"captura_marisol_release"
+speaker_id = &"rodriguez"
+text_es = "Yo tengo una hija de cinco años. Yo no vi na'. Los dejo en el próximo cayo y no me vuelvan a enseñar la cara, ni la barriga."
+text_en = "I've got a five-year-old daughter. I didn't see a thing. I'll drop you at the next cayo, and don't show me your faces again, or the belly."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_captura_marisol_acta"]
+script = ExtResource("6_ofart")
+id = &"captura_marisol_acta"
+speaker_id = &"rodriguez"
+text_es = "Se hace constar que la embarcación interceptada no llevaba ocupantes."
+text_en = "Let it be recorded that the intercepted vessel carried no occupants."
+
+[sub_resource type="Resource" id="Effect_marisol_previa"]
+script = ExtResource("7_ove2u")
+kind = 13
+ref_id = &"captura_previa"
+
+[sub_resource type="Resource" id="Effect_marisol_spent"]
+script = ExtResource("7_ove2u")
+kind = 13
+ref_id = &"captura_marisol"
+
+[sub_resource type="Resource" id="Effect_marisol_release"]
+script = ExtResource("7_ove2u")
+kind = 37
+
+[sub_resource type="Resource" id="State_marisol"]
+script = ExtResource("2_tfpqk")
+state = &"open"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_marisol_aboard"), SubResource("Resource_marisol_spent")])
+priority = 10
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_captura_marisol_open"), SubResource("Line_captura_marisol_plea"), SubResource("Line_captura_marisol_release"), SubResource("Line_captura_marisol_acta")])
+on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_marisol_previa"), SubResource("Effect_marisol_spent"), SubResource("Effect_marisol_release")])
+
 [resource]
 script = ExtResource("1_flm6x")
 kind = 1
 npc_id = &"rodriguez"
-states = Array[ExtResource("2_tfpqk")]([SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("Resource_b4yn8"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
+states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("Resource_b4yn8"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
 id = &"beat_la_captura"

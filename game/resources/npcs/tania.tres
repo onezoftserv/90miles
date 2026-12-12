@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Rule_post"]
 script = ExtResource("2_rule")
 stand_by_hut = true
-chance = 0.35
+chance = 0.25
 min_island = 2
 max_island = 2
 

@@ -9,7 +9,7 @@
 [sub_resource type="Resource" id="Rule_coast"]
 script = ExtResource("2_rule")
 stand_terrains = Array[int]([7])
-chance = 0.5
+chance = 0.35
 min_island = 2
 max_island = 2
 
