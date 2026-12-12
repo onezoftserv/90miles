@@ -48,6 +48,8 @@ const NEST_SALT: int = 0x6e1d0
 ## wet sand, and this many clear of anything else on the island.
 const NEST_DRY_TILES: int = 2
 const NEST_CLEAR_TILES: int = 2
+## la-esperanza: hex digits of the island hash that seed its rolled rows (15 fit in an int).
+const ROWS_SEED_HEX: int = 15
 
 var offered: Array[RouteData] = []
 var discovered: Dictionary[StringName, bool] = {}
@@ -74,6 +76,9 @@ var _asked: Dictionary[StringName, int] = {}
 var nests: Dictionary[StringName, TurtleNest] = {}
 ## el-nido, every peer: route id -> true once its carrier's nest was dug up (she carries nobody).
 var spurned: Dictionary[StringName, bool] = {}
+## la-esperanza, every peer: route id -> the NPC id that carries it on this island (a rolled row's
+## `starter_npc_id`: Ramón's boat off the sandbar); its lines name him. Absent: no one by name.
+var carriers: Dictionary[StringName, StringName] = {}
 var _discover_s: float = 0.0
 ## primera-hora, host: seconds of island time, and when each peer was last warned of the boat's sight.
 var _clock_s: float = 0.0
@@ -88,7 +93,9 @@ func _ready() -> void:
 
 ## Offers `route_ids` in `session`'s world; `chain` is the chain the island was generated from.
 ## los-prismaticos: on the journey's `last_island` a route not offered there is left out.
-func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName = &"", last_island: bool = false) -> void:
+## la-esperanza: `rows` are the island's rolled route rows; an offered route whose row names a
+## carrier NPC is carried by that NPC here (`carriers`).
+func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName = &"", last_island: bool = false, rows: Array[ChainRouteEntryData] = []) -> void:
 	_session = session
 	chain_id = chain
 	for id: StringName in route_ids:
@@ -96,9 +103,32 @@ func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName
 		if route != null and (route.offered_on_last_island or not last_island):
 			offered.append(route)
 			discovered[id] = route.starts_discovered
+	for row: ChainRouteEntryData in rows:
+		if row != null and route_ids.has(row.route_id) and not row.starter_npc_id.is_empty():
+			carriers[row.route_id] = row.starter_npc_id
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
+
+
+## la-esperanza: the routes island `layout` offers on this run: its `route_ids`, then each of its
+## `route_rows` whose carrier is there this time (PoiPlacer.carrier_here, el-nido's roll), in row order.
+## The rows roll only on the run's own island, which has an island hash (a dressed handmade island or a
+## generated one): every peer holds the same hash, so every peer offers the same routes with nothing
+## sent. A layout as drawn (run seed 0) offers its `route_ids` alone.
+static func offered_ids(layout: IslandLayoutData) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	if layout == null:
+		return ids
+	ids.assign(layout.route_ids)
+	var island_hash: String = IslandSource.hash_of(layout)
+	if island_hash.length() < ROWS_SEED_HEX:
+		return ids
+	var rows_seed: int = island_hash.substr(0, ROWS_SEED_HEX).hex_to_int()
+	for row: ChainRouteEntryData in layout.route_rows:
+		if row != null and not ids.has(row.route_id) and PoiPlacer.carrier_here(row, rows_seed):
+			ids.append(row.route_id)
+	return ids
 
 
 ## Every peer (dolphins, fishing-boat): puts each offered SIGHTING route's carrier on the water cell
@@ -451,7 +481,7 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		_asked[route_id] = key
 		if asked_before or not carrier_stops(route, int(_session.world_state.get("run_seed", 0)), key):
 			carrier_passed.emit(route_id, peer)
-			_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.ASKED if asked_before else RouteRefusal.PASSED))
+			_refuse(peer, route_id, passed_reason(route_id, asked_before))
 			return false
 	var peers: Array[int] = []
 	for rider: PlayerBody in riders:
@@ -660,6 +690,15 @@ func receive_departure(route_id: StringName, peer_ids: Array[int]) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or _route(route_id) == null:
 		return
 	_depart(route_id, peer_ids)
+
+
+## Host (la-esperanza): why `route_id`'s carrier went past a hailer, as a RouteRefusal reason: asked
+## again within the hour, or passed by, naming the island's carrier NPC when its row names one (the
+## hailer's HUD then reads "Ramón siguió de largo. ¿No te vio, o no quiso?").
+func passed_reason(route_id: StringName, asked_before: bool) -> Dictionary:
+	if asked_before:
+		return RouteRefusal.reason(RouteRefusal.ASKED)
+	return RouteRefusal.reason(RouteRefusal.PASSED, carriers.get(route_id, &""))
 
 
 ## Host: tells `peer`, which just joined or took back its body, who left by which route, the next

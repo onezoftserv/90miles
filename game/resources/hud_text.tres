@@ -256,6 +256,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_night": PackedStringArray("Eso es de noche.", "That's at night."),
 &"route_not_here": PackedStringArray("Aquí eso no sirve de na'.", "That's no good here."),
 &"route_passed": PackedStringArray("El barco siguió de largo.", "The boat kept going."),
+&"route_passed_by": PackedStringArray("%s siguió de largo. ¿No te vio, o no quiso?", "%s went by. Didn't see you, or didn't want to?"),
 &"route_seen": PackedStringArray("La lancha te vio zarpar.", "The patrol boat saw you set off."),
 &"route_seen_day": PackedStringArray("Si zarpas ahora, te ve la lancha y viene.", "Set off now and the patrol sees you and comes."),
 &"route_seen_light": PackedStringArray("Con la luz encima te ven y vienen. Espera.", "With the light on you they'd see and come. Wait."),

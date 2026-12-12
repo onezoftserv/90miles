@@ -110,6 +110,15 @@ static func _check_hud_words(where: String, data: ContentData) -> PackedStringAr
 			var line: String = layout.get(field)
 			if line.length() > IslandLayoutData.LAUNCH_LINE_MAX:
 				errors.append("%s: %s \"%s\" is longer than %d characters" % [where, field, line, IslandLayoutData.LAUNCH_LINE_MAX])
+		# la-esperanza: a drawn island's rolled row is a route it offers only some runs.
+		for i: int in layout.route_rows.size():
+			var row: ChainRouteEntryData = layout.route_rows[i]
+			if row == null:
+				errors.append("%s: route_rows[%d] is empty" % [where, i])
+			elif layout.route_ids.has(row.route_id) or row.guaranteed:
+				errors.append("%s: route_rows[%d] %s is always offered, so it is no rolled row" % [where, i, row.route_id])
+			elif row.chance <= 0.0 or row.chance >= 1.0:
+				errors.append("%s: route_rows[%d] %s needs a chance between 0 and 1, not %s" % [where, i, row.route_id, row.chance])
 	return errors
 
 

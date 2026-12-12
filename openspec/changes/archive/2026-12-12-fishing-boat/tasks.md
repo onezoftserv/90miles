@@ -19,4 +19,4 @@ Built on 2026-12-11 in the shared checkout, after `dolphins` (same checkout; it 
 ## 4. After
 - [ ] 4.1 A boat on the crossing (deck art) and a lamp sprite at the sighting
 - [x] 4.2 Decided: no day boat for the mirror in this change; the mirror keeps `SIGNAL_DAY` for a later day route.
-- [ ] 4.3 Ramón as the sandbar's carrier, and the chain row's `chance`
+- [x] 4.3 Ramón as the sandbar's carrier, and the chain row's `chance` (`la-esperanza`, 2026-12-12: the sandbar's own row at 0.3; the reef row keeps 1)

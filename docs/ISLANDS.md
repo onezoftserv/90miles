@@ -36,7 +36,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | Raft for sale (*se vende balsa*) | A half-finished inner-tube raft with a hand-painted SE VENDE sign: 2 inner tubes, 3 driftwood, rope (50%), a note | 20% on either variant; the builder changed his mind. Salvage that speeds up the raft without replacing it |
 | Scattered landing | Each player starts 20–30 tiles from the next in join order, spread along the arc | Co-op: find each other first |
 
-**Escape routes.** Raft (always), binoculars-and-swim (the next island is visible on clear days), signal the fishing boat (Ramón, 30%).
+**Escape routes.** Raft (always), binoculars-and-swim (the next island is visible on clear days), signal the fishing boat (Ramón, 30%: a rolled row of the sandbar's own, `la-esperanza`; his lamp shows off the beach in the boat's two hours).
 
 **Threats.** Patrol every 3 minutes, gulls, crabs, the sun, and one reef shark offshore (deep and shallow water at least 2 tiles from shore; it circles swimmers and strikes only a bleeding swimmer or one below 20 energy; `creatures-ai`, owner-confirmed 2026-11-08; a spawn chance of 0 in `reef_shark.tres` turns it off).
 

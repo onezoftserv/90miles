@@ -161,7 +161,8 @@ func furnish(session: CoopSession) -> void:
 	var routes := IslandRoutes.new()
 	routes.name = ROUTES_NAME
 	session.add_child(routes)
-	routes.setup(session, layout.route_ids, layout.get_meta(IslandLayoutWriter.CHAIN_META, &""), Journey.is_last(journey_index))
+	# la-esperanza: with the rows the run's own island rolled (Ramón's boat off the sandbar, 30%).
+	routes.setup(session, IslandRoutes.offered_ids(layout), layout.get_meta(IslandLayoutWriter.CHAIN_META, &""), Journey.is_last(journey_index), layout.route_rows)
 	routes.route_started.connect(_on_route_started)
 	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without
 	# one); la-red-fantasma: a carrier whose starter POI the island holds (Vieja's ghost net) beside it.
