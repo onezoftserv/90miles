@@ -72,6 +72,9 @@ const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", 
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## The novice explores in blocks of this many tiles a side.
 const BLOCK_TILES: int = 10
+## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
+## stand-up once a crossing, and 25% less raft damage).
+const META_KEEPSAKES: Array[StringName] = [&"medalla_caridad", &"nudo_pescador"]
 
 
 class Agent extends RefCounted:
@@ -126,6 +129,21 @@ var mend_to: float = 80.0
 ## Stops the run on arriving past this many islands (0: the whole run); the report's cause is
 ## "stopped" and `won` stays false.
 var islands_limit: int = 0
+## la-medida (2026-12-12): with `meta`, the run starts with the most the between-runs layer can
+## give: Experiencia at its top level, every keepsake opened and the two in META_KEEPSAKES chosen,
+## every skill carried to la-herencia's cap and every boost bought to its top rank. Written as the
+## run's profile, so the shell applies it like a real install; the extra bodies of a party (no peer
+## of their own offline) get the same carry straight from the host.
+var meta: bool = false
+## la-medida: the Experiencia level of a `meta` run; -1 is the top level. A careful player who
+## lands loses two levels a landing, so a veteran's run is all the keepsakes, carry and boosts at a
+## low level, and only a player who keeps losing reaches the top.
+var meta_level: int = -1
+## la-medida: the parts of the between-runs layer a `meta` run carries ("keepsakes", "carry",
+## "boosts"); all three by default.
+var meta_parts: PackedStringArray = ["keepsakes", "carry", "boosts"]
+## la-medida: above -1, replaces the policy's `sight_tiles` (the table's --sight).
+var sight: float = -1.0
 var log_events: bool = false
 ## With `log_events`: every task an agent starts is logged too.
 var trace: bool = false
@@ -198,6 +216,8 @@ func play(host: Node, with_seed: int, with_policy: Policy, with_players: int = 1
 	policy = with_policy
 	players = clampi(with_players, 1, NetPeers.MAX_PLAYERS)
 	_apply_policy()
+	if sight >= 0.0:
+		sight_tiles = sight
 	await _start()
 	while not _over:
 		await _ashore()
@@ -267,6 +287,7 @@ func _start() -> void:
 	config.set_value("player", "name_asked", true)
 	config.set_value("display", "fullscreen", false)
 	config.save(_settings_path)
+	var perfil: Perfil = _meta_profile()
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = _settings_path
 	_host.add_child(shell)
@@ -288,9 +309,39 @@ func _start() -> void:
 		agent.body.player_input.enabled = false
 		agent.body.auto_advance = false
 		agents.append(agent)
+		if perfil != null and peer != 1:
+			Recuerdos.equip(agent.body, Recuerdos.checked(perfil.chosen()))
+			Herencia.apply(agent.body, perfil.carried_row(), perfil.taught_recipes)
+			Puntos.apply(agent.body, Puntos.checked(Puntos.to_list(perfil)))
 	shell.island.call(&"_on_party_check")
 	await _pump(2)
 	_enter_island()
+
+
+# la-medida: with `meta`, writes the run's profile at the top of every between-runs layer and
+# returns it (null without `meta`).
+func _meta_profile() -> Perfil:
+	if not meta:
+		return null
+	var perfil := Perfil.new(Perfil.path_beside(_settings_path))
+	perfil.experiencia_level = Experiencia.tuning().max_level if meta_level < 0 else Experiencia.clamp_level(meta_level)
+	perfil.runs = 1
+	if meta_parts.has("keepsakes"):
+		for keepsake: KeepsakeData in Recuerdos.all():
+			perfil.keepsakes.append(String(keepsake.id))
+		for id: StringName in META_KEEPSAKES:
+			perfil.chosen_keepsakes.append(String(id))
+	if meta_parts.has("carry"):
+		var practica := PracticaTuning.standard()
+		var top_xp: int = practica.xp_for(Experiencia.tuning().carry_cap_level)
+		for skill: DataEnums.Skill in practica.skills:
+			perfil.carried_xp[int(skill)] = top_xp
+	if meta_parts.has("boosts"):
+		var puntos := Puntos.tuning()
+		for boost: StringName in puntos.boosts:
+			perfil.boost_ranks[String(boost)] = puntos.max_rank.get(boost, 0)
+	perfil.save()
+	return perfil
 
 
 func _seeded(what: String) -> RandomNumberGenerator:

@@ -70,6 +70,9 @@ func test_the_shipped_holds() -> void:
 	assert_eq(TUNING.harvest_hold(&"wreck", &"driftwood"), 3.0, "a plank off the empty raft")
 	assert_eq(TUNING.harvest_hold(&"rocks", &"driftwood"), 3.0, "driftwood dragged off the far rocks")
 	assert_eq(TUNING.harvest_hold(&"uvero", &"sea_grapes"), 1.5, "a bunch picked in the thicket")
+	# la-medida (2026-12-12): the late reefs' far arms.
+	assert_eq(TUNING.harvest_hold(&"monte", &"dry_grass"), 1.5, "a sheaf pulled out of the far scrub")
+	assert_eq(TUNING.harvest_hold(&"monte", &"hicaco"), 1.0, "hicacos picked off the far bushes")
 	for group: StringName in [&"beach", &"flotsam", &"scrub", &"limestone_cave", &"hut", &"dune", &"post", &"cache", &""]:
 		assert_eq(TUNING.harvest_hold(group, &"driftwood"), 0.0, "%s: a press" % group)
 		assert_eq(TUNING.harvest_hold(group, &"rope"), 0.0, "%s: a press" % group)

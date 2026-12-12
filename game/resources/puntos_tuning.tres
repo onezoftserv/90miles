@@ -17,9 +17,9 @@ cost = Dictionary[StringName, int]({
 max_rank = Dictionary[StringName, int]({
 &"aguante": 2,
 &"chispa": 1,
-&"cuero": 2,
-&"pomo": 2,
-&"soga": 2
+&"cuero": 1,
+&"pomo": 1,
+&"soga": 1
 })
 downed_s = Dictionary[StringName, float]({
 &"aguante": 10.0

@@ -1,6 +1,6 @@
 extends GutTest
 ## la-herencia (endings-progression "Experiencia carry-over"): a lost run keeps half the skill XP
-## it earned, a landing all of it, never past level 3, and recipes a run taught are kept. Through
+## it earned, a landing all of it, never past level 2 (la-medida; it was 3), and recipes a run taught are kept. Through
 ## the shell with exactly 1 player, offline, a Pescador (Pesca is his own skill, starting at level
 ## 1). Every profile here is a scratch file, wiped.
 
@@ -96,7 +96,8 @@ func test_solo_a_lost_run_keeps_half_and_the_next_run_starts_with_it() -> void:
 	assert_eq(Perfil.load_from(Perfil.path_beside(settings_path)).carried_xp.get(int(DataEnums.Skill.BUILDING), 0), 15)
 
 
-func test_solo_a_landing_keeps_all_and_the_carry_stops_at_level_3() -> void:
+# Re-pinned 2026-12-12 (la-medida): the carry stops at level 2 (30 XP); it was level 3.
+func test_solo_a_landing_keeps_all_and_the_carry_stops_at_level_2() -> void:
 	var shell := _shell()
 	var practica := _practica(shell)
 	for i: int in 9:
@@ -104,15 +105,15 @@ func test_solo_a_landing_keeps_all_and_the_carry_stops_at_level_3() -> void:
 	assert_eq(practica.xp(DataEnums.Skill.BUILDING), 60, "level 3 is the other skills' cap")
 	_end(shell, true)
 	var read := Perfil.load_from(Perfil.path_beside(settings_path))
-	assert_eq(read.carried_xp.get(int(DataEnums.Skill.BUILDING), 0), 60, "all of it, up to level 3")
+	assert_eq(read.carried_xp.get(int(DataEnums.Skill.BUILDING), 0), 30, "all of it, up to level 2")
 	read.carried_xp[int(DataEnums.Skill.FISHING)] = 500
 	read.save()
 	_again(shell)
 	practica = _practica(shell)
-	assert_eq(practica.xp(DataEnums.Skill.FISHING), 60, "carried XP never lifts his own skill past level 3")
-	assert_eq(practica.level(DataEnums.Skill.FISHING), 3)
+	assert_eq(practica.xp(DataEnums.Skill.FISHING), 30, "carried XP never lifts his own skill past level 2")
+	assert_eq(practica.level(DataEnums.Skill.FISHING), 2)
 	practica.practise(DataEnums.Skill.FISHING, &"line_catch")
-	assert_eq(practica.xp(DataEnums.Skill.FISHING), 66, "a run's own practice goes on past it")
+	assert_eq(practica.xp(DataEnums.Skill.FISHING), 36, "a run's own practice goes on past it")
 
 
 func test_solo_a_taught_recipe_is_kept_for_good() -> void:

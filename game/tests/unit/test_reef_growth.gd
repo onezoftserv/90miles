@@ -23,7 +23,10 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 4: Vector2i(128,
 ## Re-pinned 2026-12-11 (islas-grandes): measured on run seeds 1–10 (Linux, Godot 4.7.2) at
 ## 105–148, 136–168, 136–159 and 175–207 s, medians 133, 151, 144 and 199 (they were 90–140,
 ## 115–180, 120–200 and 165–225).
-const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(120.0, 200.0), 5: Vector2(120.0, 200.0), 6: Vector2(160.0, 240.0)}
+## Re-pinned 2026-12-12 (la-medida): the late reefs' far-arm pick-ups are "monte" pieces with a short
+## hold, and island 6 lays more of them closer together; measured on run seeds 1–10 at 154–176 s
+## (median 162) on island 5 and 204–236 s (median 225) on island 6.
+const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(120.0, 200.0), 5: Vector2(130.0, 210.0), 6: Vector2(185.0, 265.0)}
 ## Island 6 of reef_traps for run seed 1 (the last, largest reef), recorded on Linux with Godot
 ## 4.7.2 on 2026-12-10. Re-record on purpose when the template, the growth table or the algorithm
 ## changes. Island 3's hash is in test_island_layout_writer.gd.
@@ -37,9 +40,10 @@ const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(12
 ## rolled routes line only); it was a7e41d55…255a.
 ## Re-recorded 2026-12-12 (turtle-route: a fifth row in the reef's route table changes the rolled
 ## routes line); it was 4f4ca44d…a66b.
-## Re-recorded 2026-12-12 (tarp-sail, wreck-repair, gulf-stream: three more rows in the reef's route
-## table change the rolled routes line); it was b04503ef…95ab.
-const LAST_REEF_HASH: String = "4f3c05753bbb362126d1bb320eae02cd01637e26b85f043afecb6b5fcab19f00"
+## Re-recorded 2026-12-12 (la-medida: stage 4's far arms lay 6 hicaco and 12 dry grass as "monte"
+## pieces, closer together and farther out; tarp-sail, wreck-repair, gulf-stream: three more rows in
+## the reef's route table change the rolled routes line); it was b04503ef…95ab.
+const LAST_REEF_HASH: String = "ebf6bda7fce9f8f6dfaf4fbde695cba57fc71a6911e0db00f886c73def031866"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData
@@ -229,7 +233,9 @@ func test_the_tour_grows() -> void:
 	assert_between(medians[0], 130.0, 170.0, "the first reef's tour is about two and a half minutes")
 	# islas-grandes, far arms (2026-12-11): stages 3 and 4 lay extra hicaco and dry grass on the far half
 	# of the island; island 6's median went from about 198 to 210 s on these seeds.
-	assert_gte(medians[3], 200.0, "the last reef's tour is well over 3 minutes")
+	# la-medida (2026-12-12): the monte holds and island 6's wider far arms bring its median to about
+	# 225 s, inside the review's 220–280 s target.
+	assert_between(medians[3], 220.0, 280.0, "the last reef's tour is 220 to 280 s")
 
 
 func test_zones_by_stage() -> void:

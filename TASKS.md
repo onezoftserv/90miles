@@ -367,6 +367,11 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] `la-bulla` (OpenSpec change, 2026-12-12): sound for what was silent. Creature voices are data (`CreatureData` "Sounds": hurt, windup, death, state sounds) played placed by `CreatureSounds` on every peer: hits by material, the crab's click, the moray rising, the shark's lunge, the jellyfish sting, the picúas darting, the gull and the hutía; the swing, the death puff, the tiger's boss sting and rage; the dolphins' and the fishing boat's calls, the turtle's net cut and feeding; the raft stove and locker, the Recuerdos page and chime. 23 generated one-shots. `test_creature_sounds_solo.gd` (1 player, offline). Left: the owner listens and retunes.
 - [x] `el-ambiente` (OpenSpec change, 2026-12-12): day birds and rain beds by hour and weather, a night music stem (calm, island only) and a boss stem that replaces the danger stem while a boss bar shows; landing and lost tunes on the summary; rooster on a new day, refusal buzz, list and slot ticks, build knocks. Mix pass: `tools/audio/mix.py` and `mix.json` tiers checked in CI (15 levels moved), and the Ambiente bus ducks under effects. `test_el_ambiente_solo.gd` (1 player, offline).
 
+- [x] Rebalance with the run bot (2026-12-12; measured over seeds 1–20, numbers in each change's design.md):
+  - [x] `la-medida`: the run bot plays runs carried from earlier runs (`--meta[=<level>]`, `--meta-parts=`, `--sight=`); "careful" is measured as a careful player who explores (`--sight=11`); the permanent layer trimmed (carried skills stop at level 2, the knot 15%, one rank of Pomo, Soga and Cuero); island 6's tour 225 s (target 220–280). After: careful 11/20 solo and 9/20 in four, a veteran 10 and 12, a novice 1 and 0, a novice at top Experiencia 7 and 9.
+  - [x] `el-rastro`: a shore soldier that searched where it lost you reads your tracks once (10 tiles of land; water keeps none)
+  - [ ] A played run by the owner; host and client by hand
+
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
 Source: `docs/CONTENT_MANIFEST.md` (~315 `.tres` files). Each batch is one OpenSpec change, max 30 files, must load in Godot.
