@@ -39,3 +39,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: launch_deck.png (the mended launch of wreck-repair on the crossing, three 64x32 frames from above, bow to the right: the fishing boat's deck whole, worn and breaking with plank patches nailed across and a resin seam; no name or mark); launch_deck_frames.tres
+
+Work: 90 Millas turtle nest (el-nido)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: turtle_nest.png (La Vieja's nest in the beach sand, drawn by hand in two 16x16 frames: a low mound of turned sand, and the same sand dug open to a dark pit with broken shells on its lip); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

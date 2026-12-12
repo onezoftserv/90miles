@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_eff"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_eggs.png" id="4_tex"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="5_use"]
+
+[sub_resource type="Resource" id="Resource_hunger"]
+script = ExtResource("1_eff")
+meter = 2
+amount = 8.0
+
+[sub_resource type="Resource" id="Resource_gut"]
+script = ExtResource("1_eff")
+kind = 4
+meter = 6
+status = 3
+amount = -20.0
+duration_s = 30.0
+chance = 0.2
+
+[sub_resource type="Resource" id="Resource_eat"]
+script = ExtResource("5_use")
+time_s = 1.0
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_hunger"), SubResource("Resource_gut")])
+
+[resource]
+script = ExtResource("3_item")
+description_es = "Huevos de caguama, blanditos como pelotas de ping-pong mojadas. Crudos se tragan, pero a veces caen mal. Mejor a la candela. Y la Vieja no te lo va a perdonar."
+description_en = "Caguama eggs, soft as wet ping-pong balls. You can swallow them raw, but sometimes they go down wrong. Better over the candela. And la Vieja won't forgive you."
+sprite = ExtResource("4_tex")
+category = 1
+tags = Array[int]([0])
+stack_size = 6
+weight = 0.1
+uses = Array[ExtResource("5_use")]([SubResource("Resource_eat")])
+cooks_into = &"turtle_eggs_cooked"
+cook_time_s = 15.0
+spoil_s = 1200.0
+id = &"turtle_eggs"
+name_es = "Huevos de caguama"
+name_en = "Turtle eggs"

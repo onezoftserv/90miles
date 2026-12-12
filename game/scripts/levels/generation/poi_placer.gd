@@ -538,7 +538,10 @@ func _place_ambient(rng: RandomNumberGenerator) -> void:
 		pickups.append_array(laid["pickups"])
 
 
-# Step 14: the guaranteed rows, then weighted picks until the rolled count.
+# Step 14: the guaranteed rows, then weighted picks until the rolled count. el-nido: a picked row
+# whose carrier is there only some of the time (`chance` under 1: Vieja's ghost net, 70%) then rolls
+# that chance with its own dice (`carrier_here`); when it fails the route is not offered and the
+# draw goes on among the rows left, so every other island's routes stay as they were.
 func _roll_routes(rng: RandomNumberGenerator) -> void:
 	var rest: Array[ChainRouteEntryData] = []
 	for row: ChainRouteEntryData in chain.routes:
@@ -557,6 +560,19 @@ func _roll_routes(rng: RandomNumberGenerator) -> void:
 		for k: int in rest.size():
 			draw -= maxi(0, roundi(rest[k].weight * 1000.0))
 			if draw < 0:
-				routes.append(rest[k].route_id)
+				if carrier_here(rest[k], rng.seed):
+					routes.append(rest[k].route_id)
 				rest.remove_at(k)
 				break
+
+
+## el-nido: whether the carrier of a picked route row is there on the island whose route dice were
+## seeded with `routes_seed`: always at a `chance` of 1; otherwise one draw of dice of its own, seeded
+## by the SHA-256 of the island's route seed and the route's id (never the engine's own hashing, which
+## generation must not use), so the route picks themselves never move.
+static func carrier_here(row: ChainRouteEntryData, routes_seed: int) -> bool:
+	if row.chance >= 1.0:
+		return true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = ("%d|%s|carrier" % [routes_seed, row.route_id]).sha256_text().substr(0, 15).hex_to_int()
+	return IslandSeeds.roll(rng, row.chance)

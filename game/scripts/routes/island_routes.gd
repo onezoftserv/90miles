@@ -19,6 +19,8 @@ signal launch_rammed(route_id: StringName, integrity: float)
 ## Host (fishing-boat): `peer` signalled the carrier of `route_id` and it did not stop: its roll
 ## failed, or it was already asked this in-game hour. Nothing was spent and nobody left.
 signal carrier_passed(route_id: StringName, peer: int)
+## Host (el-nido): `peer` dug up the nest of `route_id`'s carrier; she carries nobody from now on.
+signal nest_dug(route_id: StringName, peer: int)
 ## A joiner: the host's departures and crossings under way arrived (crossing-late-join);
 ## `restored` are the crossings this peer built or refreshed from them.
 signal progress_received(restored: Array[Crossing])
@@ -29,6 +31,12 @@ const HOST_ID: int = 1
 const DISCOVER_EVERY_S: float = 1.0
 ## Cells (4-neighbour steps) apart two sightings keep.
 const SIGHTING_APART_TILES: int = 4
+## el-nido: mixed into the island's seed so the nest's roll follows no other system's.
+const NEST_SALT: int = 0x6e1d0
+## el-nido: the nest lies on beach at least this many tiles (Chebyshev) from any water, above the
+## wet sand, and this many clear of anything else on the island.
+const NEST_DRY_TILES: int = 2
+const NEST_CLEAR_TILES: int = 2
 
 var offered: Array[RouteData] = []
 var discovered: Dictionary[StringName, bool] = {}
@@ -45,6 +53,10 @@ var departure_stove: Dictionary[StringName, Dictionary] = {}
 var sightings: Dictionary[StringName, RouteSighting] = {}
 ## Host (fishing-boat): route id -> the in-game hour (`ask_key`) its carrier was last asked.
 var _asked: Dictionary[StringName, int] = {}
+## el-nido, every peer: route id -> its carrier's nest on this island.
+var nests: Dictionary[StringName, TurtleNest] = {}
+## el-nido, every peer: route id -> true once its carrier's nest was dug up (she carries nobody).
+var spurned: Dictionary[StringName, bool] = {}
 var _discover_s: float = 0.0
 
 var _session: CoopSession
@@ -90,6 +102,155 @@ func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i) -> v
 		sighting.position = IslandLayout.cell_center(cell)
 		_session.add_child(sighting)
 		sightings[route.id] = sighting
+
+
+## el-nido, every peer: lays the nest of each offered route that has one and whose carrier was placed
+## (place_sightings first), when the nest's roll for `nest_seed` passes: on the free beach cell of
+## `built` nearest to the carrier (`nest_cell`), clear of `avoid` and of every interactable already in
+## the session. The same layout gives the same nests on every peer, with nothing sent.
+func place_nests(built: IslandLayout, nest_seed: int, avoid: Array[Vector2i] = []) -> void:
+	if not is_instance_valid(_session) or built == null:
+		return
+	var taken: Array[Vector2i] = avoid.duplicate()
+	taken.append_array(_fixed_cells())
+	for route: RouteData in offered:
+		var sighting := sightings.get(route.id) as RouteSighting
+		if not route.has_nest() or nests.has(route.id) or not is_instance_valid(sighting) or not nest_rolls(route, nest_seed):
+			continue
+		var cell: Vector2i = nest_cell(built, CreatureNav.cell_of(sighting.global_position), taken)
+		if cell.x < 0:
+			continue
+		taken.append(cell)
+		var nest := TurtleNest.new()
+		nest.name = TurtleNest.node_name(route.id)
+		nest.setup(route)
+		nest.position = IslandLayout.cell_center(cell)
+		nest.interacted.connect(_on_nest_dug.bind(route.id))
+		_session.add_child(nest)
+		nests[route.id] = nest
+		if spurned.get(route.id, false):
+			_set_spurned(route.id)
+
+
+# el-nido: the cells of the interactables the island's keepers laid in the session, the same on
+# every peer: never a pick-up, a player's handles or a creature's, which come and go by peer.
+func _fixed_cells() -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		if not (node is Node2D) or node is WorldItem or not _session.is_ancestor_of(node):
+			continue
+		var moving: bool = false
+		var up: Node = node.get_parent()
+		while up != null and up != _session:
+			if up is PlayerBody or up is Creature or up is WorldItem:
+				moving = true
+				break
+			up = up.get_parent()
+		if not moving:
+			cells.append(CreatureNav.cell_of((node as Node2D).global_position))
+	return cells
+
+
+## el-nido: the seed of an island's nests: its rows and its place in the journey, which every peer has.
+static func nest_seed(layout: IslandLayoutData, journey_index: int) -> int:
+	return BuriedCaches.layout_seed(layout, journey_index) ^ NEST_SALT
+
+
+## el-nido: the cells the nest keeps clear of that are laid after the routes or by their own dice:
+## the island's buried caches and heavy finds.
+static func nest_avoid(built: IslandLayout, layout: IslandLayoutData, journey_index: int) -> Array[Vector2i]:
+	var avoid: Array[Vector2i] = BuriedCaches.pick_cells(built, BuriedCacheTable.standard(), BuriedCaches.layout_seed(layout, journey_index))
+	for entry: Dictionary in HeavyLoads.pick(built, HeavyTable.standard(), HeavyLoads.layout_seed(layout, journey_index), avoid):
+		avoid.append(entry["cell"])
+	return avoid
+
+
+## el-nido: whether an island seeded `nest_seed` has `route`'s nest: one draw of the route's
+## `nest_chance`, with dice of its own.
+static func nest_rolls(route: RouteData, seed_value: int) -> bool:
+	if route == null or not route.has_nest():
+		return false
+	if route.nest_chance >= 1.0:
+		return true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([seed_value, String(route.id)])
+	return IslandSeeds.roll(rng, route.nest_chance)
+
+
+## el-nido: the beach cell of `built` a player can walk to from the landing, at least NEST_DRY_TILES
+## from any water and more than NEST_CLEAR_TILES from everything that stands on the island and from
+## each cell of `taken`, nearest to `near` (reading order breaks ties); (-1, -1) when none.
+static func nest_cell(built: IslandLayout, near: Vector2i, taken: Array[Vector2i]) -> Vector2i:
+	var rows := BuriedCacheTable.new()
+	rows.min_walk_tiles = 0
+	rows.clear_tiles = NEST_CLEAR_TILES
+	var best := Vector2i(-1, -1)
+	var best_d: int = -1
+	for cell: Vector2i in BuriedCaches.free_cells(built, rows):
+		var crowded: bool = false
+		for other: Vector2i in taken:
+			if maxi(absi(other.x - cell.x), absi(other.y - cell.y)) <= NEST_CLEAR_TILES:
+				crowded = true
+				break
+		if crowded or not _dry(built, cell):
+			continue
+		var d: int = (cell - near).length_squared()
+		if best_d < 0 or d < best_d:
+			best = cell
+			best_d = d
+	return best
+
+
+# No water within NEST_DRY_TILES of `cell` (off the grid counts as sea).
+static func _dry(built: IslandLayout, cell: Vector2i) -> bool:
+	for dy: int in range(-NEST_DRY_TILES, NEST_DRY_TILES + 1):
+		for dx: int in range(-NEST_DRY_TILES, NEST_DRY_TILES + 1):
+			var at := cell + Vector2i(dx, dy)
+			if at.x < 0 or at.y < 0 or at.x >= built.size.x or at.y >= built.size.y:
+				return false
+			var ground: DataEnums.Terrain = built.terrain.terrain_at(at)
+			if _is_water(ground) or ground == DataEnums.Terrain.BRACKISH:
+				return false
+	return true
+
+
+## Whether `route_id`'s carrier was spurned on this island (her nest dug up).
+func is_spurned(route_id: StringName) -> bool:
+	return spurned.get(route_id, false)
+
+
+# Host (el-nido): the first completed hold digs the nest up: the eggs are laid beside the hole, the
+# carrier refuses everyone from now on, and every client hears it.
+func _on_nest_dug(by: Node, route_id: StringName) -> void:
+	var nest := nests.get(route_id) as TurtleNest
+	if not is_instance_valid(nest) or nest.dug or not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return
+	var digger := by as PlayerBody
+	if digger == null:
+		return
+	_session.spawn_pickup(nest.route.nest_item_id, nest.route.nest_count, nest.position + Vector2(0.0, IslandLayout.TILE))
+	_set_spurned(route_id)
+	if not _session.multiplayer.get_peers().is_empty():
+		receive_nest.rpc(route_id)
+	nest_dug.emit(route_id, peer_of(digger))
+
+
+## Clients (el-nido): the host's nest of `route_id` was dug up.
+@rpc("authority", "call_remote", "reliable")
+func receive_nest(route_id: StringName) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or _route(route_id) == null:
+		return
+	_set_spurned(route_id)
+
+
+func _set_spurned(route_id: StringName) -> void:
+	spurned[route_id] = true
+	var nest := nests.get(route_id) as TurtleNest
+	if is_instance_valid(nest):
+		nest.dug = true
+	var sighting := sightings.get(route_id) as RouteSighting
+	if is_instance_valid(sighting):
+		sighting.set_spurned(true)
 
 
 ## The water cell (deep or shallows) of a `size` grid nearest to `near` with a land cell beside it
@@ -360,6 +521,9 @@ func send_progress(peer: int) -> void:
 		var sighting := sightings[route_id]
 		if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
 			receive_care.rpc_id(peer, route_id, sighting.freed, sighting.fed, sighting.gone)
+	# el-nido: the nests already dug up.
+	for route_id: StringName in spurned:
+		receive_nest.rpc_id(peer, route_id)
 	for crossing: Crossing in crossings:
 		crossing.share_with(peer)
 

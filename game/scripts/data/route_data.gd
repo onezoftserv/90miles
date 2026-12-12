@@ -83,6 +83,18 @@ enum DumpTrigger {
 ## (the wreck's nails, resin, then an oar or fuel).
 @export var care_steps: Array[CareStepData] = []
 
+@export_group("Nest")
+## el-nido: what the carrier's nest in the sand gives when dug up (turtle_eggs); empty for no nest.
+## IslandRoutes lays the nest on a beach cell near the carrier, on an island that offers the route;
+## once anyone digs it the carrier carries nobody for the rest of that island.
+@export var nest_item_id: StringName = &""
+## How many `nest_item_id` the nest holds (one stack beside the hole; never scaled by party size).
+@export var nest_count: int = 0
+## Seconds of holding interact that dig the nest up, by hand (no tool is needed or quicker).
+@export var nest_hold_s: float = 4.0
+## Chance (0..1) that an island offering the route has the nest, rolled from the island's seed.
+@export_range(0.0, 1.0) var nest_chance: float = 1.0
+
 @export_group("Island finds")
 ## wreck-repair, gulf-stream: item id -> units the host lays as pick-ups on an island that offers
 ## this route, so what it asks for is there to find (RouteFinds). Never scaled by party size.
@@ -131,6 +143,11 @@ enum DumpTrigger {
 @export var success_chance: float = 1.0
 ## Chance (0..1) that starting the route alerts patrols.
 @export var patrol_alert_chance: float = 0.0
+
+
+## el-nido: whether the route's carrier has a nest to dig up on its island.
+func has_nest() -> bool:
+	return not nest_item_id.is_empty() and nest_count > 0
 
 
 ## turtle-route: whether the carrier must be freed or fed before it carries anyone.
@@ -197,6 +214,8 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 			fields[&"starter_id"] = &"items"
 	if not feed_item_id.is_empty():
 		fields[&"feed_item_id"] = &"items"
+	if not nest_item_id.is_empty():
+		fields[&"nest_item_id"] = &"items"
 	if not island_finds.is_empty():
 		fields[&"island_finds"] = &"items"
 	return fields

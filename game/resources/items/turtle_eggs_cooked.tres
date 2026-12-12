@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_eff"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/turtle_eggs_cooked.png" id="4_tex"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="5_use"]
+
+[sub_resource type="Resource" id="Resource_hunger"]
+script = ExtResource("1_eff")
+meter = 2
+amount = 15.0
+
+[sub_resource type="Resource" id="Resource_eat"]
+script = ExtResource("5_use")
+time_s = 1.0
+effects = Array[ExtResource("1_eff")]([SubResource("Resource_hunger")])
+
+[resource]
+script = ExtResource("3_item")
+description_es = "Huevos de caguama asaos en la candela. Llenan más que un mes de libreta, y eso no es decir na'."
+description_en = "Caguama eggs roasted in the candela. More filling than a month of the ration book, which isn't saying much."
+sprite = ExtResource("4_tex")
+category = 1
+tags = Array[int]([0])
+stack_size = 6
+weight = 0.1
+uses = Array[ExtResource("5_use")]([SubResource("Resource_eat")])
+spoil_s = 1800.0
+id = &"turtle_eggs_cooked"
+name_es = "Huevos de caguama asaos"
+name_en = "Roasted turtle eggs"

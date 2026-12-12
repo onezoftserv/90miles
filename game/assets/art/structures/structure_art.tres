@@ -25,6 +25,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/turtle_back_frames.tres" id="22_turtle"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_locker_frames.tres" id="23_locker"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/turtle_nest.png" id="26_turtle_nest"]
 
 [resource]
 script = ExtResource("1_data")
@@ -48,6 +49,7 @@ raft_stove = ExtResource("24_stove")
 stills = Dictionary[StringName, Texture2D]({
 &"island_sign": ExtResource("12_sign"),
 &"stake": ExtResource("11_stake"),
+&"turtle_nest": ExtResource("26_turtle_nest"),
 &"workbench": ExtResource("10_bench")
 })
 sign_looks = Dictionary[StringName, Texture2D]({

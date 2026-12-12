@@ -41,7 +41,8 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var raft_locker: SpriteFrames
 ## el-cajon: the fogón's FIRE_LIT (a 3-frame flicker) and FIRE_OUT, 16x16.
 @export var raft_stove: SpriteFrames
-## One-frame structures by kind: the workbench, the stake marker and the sign post.
+## One-frame structures by kind: the workbench, the stake marker and the sign post; el-nido adds the
+## turtle nest, whose sheet holds its two frames (the mound, the dug pit) that TurtleNest cuts itself.
 @export var stills: Dictionary[StringName, Texture2D] = {}
 ## A sign's look by IslandSignData.look (art-prop-polish D7): the radio, the crossed sticks, the slogan
 ## fragment. A sign with no look, or one this does not name, draws the sign board of `stills`.

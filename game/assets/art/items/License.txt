@@ -27,3 +27,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: carnada_dormida.png (a raw fish with a beach mushroom's cap stuck in its back), hutia_raw.png (the whole animal lying on its side: ear, snout, legs and tail). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas turtle egg icons (el-nido)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: turtle_eggs.png (four round, leathery white eggs in a heap), turtle_eggs_cooked.png (three roasted eggs, one cut open on its yolk). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
