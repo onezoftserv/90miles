@@ -48,26 +48,39 @@ static func pick(built: IslandLayout, table: CreaturePostTable, index: int, dice
 	return picked
 
 
-## Host: places `spawner`'s island's posts through its session; returns the creatures.
+## Host: places `spawner`'s island's posts through its session; returns the creatures. The
+## creatures the layout itself stands come first (los-parajes: a dressed island's parajes write
+## them in its rows, IslandLayout.creature_posts); the table's rolled posts keep clear of them.
 static func place(spawner: CreatureSpawner, table: CreaturePostTable = null) -> Array[Creature]:
 	var made: Array[Creature] = []
 	var rules: CreaturePostTable = table if table != null else CreaturePostTable.standard()
 	var also: Array[Vector2i] = []
 	if is_instance_valid(spawner.raid.nest):
 		also.append(CreatureNav.cell_of(spawner.raid.nest.position))
+	for post: Dictionary in spawner.built.creature_posts:
+		var standing: Creature = _stand(spawner, post["creature_id"], post["cell"])
+		if standing != null:
+			made.append(standing)
 	var dice := stream(spawner.world.island_run_seed, spawner.layout.id)
 	for post: Dictionary in pick(spawner.built, rules, spawner.island_index(), dice, also):
-		var data: CreatureData = spawner.world.creature_data(post["id"])
-		if data == null:
-			continue
-		var creature := spawner.session.spawn_creature(data, CreatureNav.center_of(post["cell"]))
-		if creature == null:
-			continue
-		creature.world = spawner.world
-		creature.nest = creature.position
-		creature.advance(0.0)
-		made.append(creature)
+		var creature: Creature = _stand(spawner, post["id"], post["cell"])
+		if creature != null:
+			made.append(creature)
 	return made
+
+
+# Host: creature `creature_id` stood at `cell` with its nest there; null when unknown or refused.
+static func _stand(spawner: CreatureSpawner, creature_id: StringName, cell: Vector2i) -> Creature:
+	var data: CreatureData = spawner.world.creature_data(creature_id)
+	if data == null:
+		return null
+	var creature := spawner.session.spawn_creature(data, CreatureNav.center_of(cell))
+	if creature == null:
+		return null
+	creature.world = spawner.world
+	creature.nest = creature.position
+	creature.advance(0.0)
+	return creature
 
 
 static func _clear(cell: Vector2i, taken: Array[Vector2i], gap: int) -> bool:

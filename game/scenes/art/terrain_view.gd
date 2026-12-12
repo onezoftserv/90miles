@@ -29,6 +29,9 @@ const SEA_MARGIN_PX: float = 640.0
 
 ## What the last build read: the art key (the island hash of a generated island, else the layout id), the grid's columns and rows, and its two masks.
 var layout_id: StringName = &""
+## los-parajes: the layout's own id, for what the art data names by layout (the hut shade): a
+## sandbar dressed from the run seed has its island hash for an art key but is still the sandbar.
+var layout_name: StringName = &""
 var grid_size: Vector2i = Vector2i.ZERO
 var depth_bytes: PackedByteArray = PackedByteArray()
 ## The sea mask's RG bytes the last build set, two per cell (SeaMask.soft_channels).
@@ -85,6 +88,7 @@ func _build(source: Node, grid: GridTerrain) -> void:
 		grid_size = _extent(grid)
 	var layout := source.get(&"layout") as IslandLayoutData
 	layout_id = IslandSource.art_key(layout) if layout != null else StringName(String(source.name).to_snake_case())
+	layout_name = layout.id if layout != null else layout_id
 	for layer: StringName in LAND_LAYERS:
 		var tiles := get_node(NodePath(layer)) as TileMapLayer
 		tiles.clear()
@@ -115,7 +119,7 @@ func _build_decals(grid: GridTerrain, pools: Array[Vector2i], palms: Array[Vecto
 	_decals.clear()
 	for pool: Vector2i in pools:
 		_decals.set_cell(pool, POOL_SOURCE, Vector2i.ZERO)
-	var sheltered: bool = ShelterArtData.standard().hut_shade.get(layout_id, false)
+	var sheltered: bool = ShelterArtData.standard().hut_shade.get(layout_name, false)
 	for cell: Vector2i in grid.shaded:
 		if not pools.has(cell):
 			if sheltered:

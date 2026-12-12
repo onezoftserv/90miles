@@ -65,10 +65,13 @@ func _landing_center(shell: GameShell, index: int = 0) -> Vector2:
 	return IslandLayout.cell_center(shell.island.built.landing_cells()[index])
 
 
-func _take(shell: GameShell, body: PlayerBody, item_id: StringName) -> int:
+# Takes every `item_id` on the island, or only those on the cells `only` when it is not empty.
+func _take(shell: GameShell, body: PlayerBody, item_id: StringName, only: Array[Vector2i] = []) -> int:
 	var taken: int = 0
 	for node: Node in shell.session.pickups.get_children():
 		var item := node as WorldItem
+		if not only.is_empty() and not only.has(Vector2i(item.global_position / 16.0)):
+			continue
 		if item.item_id == item_id and not item.is_queued_for_deletion():
 			body.global_position = item.global_position
 			item.interactable.interacted.emit(body)
@@ -363,7 +366,8 @@ func test_a_signs_prompt_reads_mirar() -> void:
 func test_solo_takes_the_post_nails_and_builds_a_raft() -> void:
 	var shell := await _on_the_cay()
 	var body := shell.session.body(1)
-	assert_gt(_take(shell, body, &"nails"), 0)
+	# los-parajes: a stranded boat may lay nails of its own elsewhere on the cay.
+	assert_gt(_take(shell, body, &"nails", shell.island.built.shelter_cells), 0)
 	_take(shell, body, &"mirror")
 	assert_eq(body.inventory.count_id(&"nails"), 4, "the post's nails")
 	assert_eq(body.inventory.count_id(&"mirror"), 1)
@@ -496,7 +500,7 @@ func test_solo_at_the_post_the_garita_stands_behind_and_each_sign_shows_its_look
 	if garita == null:
 		return
 	var body := shell.session.body(1)
-	var post := island.built.hut_cells
+	var post := island.built.shelter_cells
 	var back: int = post[0].y
 	for cell: Vector2i in post:
 		back = mini(back, cell.y)
