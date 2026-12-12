@@ -122,8 +122,10 @@ func _physics_process(delta: float) -> void:
 		check_fires()
 		world.island_age_s += maxf(delta, 0.0)
 		# la-vigilancia: the wait that counts is the one with a raft on the beach (built, or beached on
-		# landing): the time it takes to build one is not waiting.
-		if not world.rafts().is_empty():
+		# landing): the time it takes to build one is not waiting. primera-hora: nor is the wait the
+		# game asks for: while a boat would see a launch from the raft (by day), the clock holds.
+		var beached: Array[Node2D] = world.rafts()
+		if not beached.is_empty() and not LaunchSight.waits_for_dark(session, beached[0].global_position):
 			world.stay_s += maxf(delta, 0.0)
 		watch.step(delta)
 		raid.step(delta)
