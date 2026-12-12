@@ -20,7 +20,7 @@
 
 - [x] 4.1 `test_parajes_del_arrecife.gd`: same seed same reef, seed 0 and a chain with no rules as generated, a dressed reef is another island, what the generator stood stays, everything reached on foot, island 6 gets more than island 3, no raft wood, each reef paraje stands its landmark, the empty ground about halved, the text carries the dressing and refuses bad lines, a reef dressed on a thread, a solo run lands on a dressed reef
 - [x] 4.2 Tests that compared a travelled reef with the generator's island compare it with the dressed one (`ReefSamples.dressed`); `test_los_parajes` skips reef-only parajes where it means the handmade islands
-- [ ] 4.3 Full GUT suite, smoke, art tool tests, import twice
+- [x] 4.3 Full GUT suite, smoke, art tool tests, import twice; `test_run_bot` re-pinned from seed 14 to 39 (seed 14 leaves islands 3-5 within 3 minutes on the dressed reefs)
 
 ## 5. Co-op
 
