@@ -45,6 +45,10 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 @export var wind_crossing: float = 0.6
 @export var wind_squall: float = 1.0
 @export var night_level: float = 1.0
+## el-ambiente: the day birds by day, and at dawn and dusk; the rain in a squall.
+@export var birds_day_level: float = 1.0
+@export var birds_edge_level: float = 0.45
+@export var rain_level: float = 1.0
 
 
 ## The entry for `id`, or null (an empty id included).

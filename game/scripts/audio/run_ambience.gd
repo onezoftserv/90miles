@@ -5,6 +5,8 @@ extends RefCounted
 ## - sea: always, louder while riding a crossing;
 ## - wind: while riding a crossing, and in a squall (louder), whichever is more;
 ## - night: during the night phase on an island only.
+## - birds (el-ambiente): by day on an island, softer at dawn and dusk, gone at night and in a squall;
+## - rain (el-ambiente): in a squall, on an island and at sea.
 
 
 static func levels(riding: bool, phase: DataEnums.DayPhase, squall: bool, bank: SoundBank) -> Dictionary[StringName, float]:
@@ -13,10 +15,19 @@ static func levels(riding: bool, phase: DataEnums.DayPhase, squall: bool, bank: 
 		wind = bank.wind_crossing
 	if squall:
 		wind = maxf(wind, bank.wind_squall)
+	var birds: float = 0.0
+	if not riding and not squall:
+		match phase:
+			DataEnums.DayPhase.DAY:
+				birds = bank.birds_day_level
+			DataEnums.DayPhase.DAWN, DataEnums.DayPhase.DUSK:
+				birds = bank.birds_edge_level
 	return {
 		&"sea": bank.sea_crossing if riding else bank.sea_island,
 		&"wind": wind,
 		&"night": bank.night_level if not riding and phase == DataEnums.DayPhase.NIGHT else 0.0,
+		&"birds_day": birds,
+		&"rain": bank.rain_level if squall else 0.0,
 	}
 
 

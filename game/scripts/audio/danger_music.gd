@@ -12,6 +12,8 @@ extends Node
 ##   hears no danger.
 ## - DangerState holds the danger through gaps (the hold times), so the stem never flickers.
 ## - The patrol layer follows the nearest patrol boat in steps (`patrol_level`), on its own.
+## - el-ambiente: the boss stem while a boss's bar shows for this peer (it replaces the danger and
+##   patrol stems), and the calm bed only at night on an island when the tuning says so.
 ## A stem the sound bank does not have stays silent (AudioManager.set_music_level).
 
 const TILE_PX: float = 16.0
@@ -23,6 +25,8 @@ var tuning: DangerMusicTuning = null
 ## Where the levels go: the AudioManager service unless a test hands each peer its own.
 var audio: Node = null
 var state: DangerState = DangerState.new()
+## el-ambiente: this peer's sky phase, read each frame; tests replace it.
+var phase_source: Callable = func() -> DataEnums.DayPhase: return WeatherManager.phase()
 
 var _bound: bool = false
 var _patrol_step: int = 0
@@ -40,7 +44,7 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	if _bound and tuning != null:
-		_send(0.0, 0.0, 0.0)
+		_send(0.0, 0.0, 0.0, 0.0)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -62,10 +66,34 @@ func step(delta: float) -> void:
 		return
 	state.step(threat_now(), delta, tuning)
 	_patrol_step = next_patrol_step(_patrol_step, patrol_raw(), tuning)
-	if state.danger:
-		_send(tuning.danger_level, patrol_level(), tuning.calm_level_in_danger)
+	var calm: float = tuning.calm_level_in_danger if state.danger else tuning.calm_level
+	if tuning.calm_night_only and not calm_time():
+		calm = 0.0
+	if boss_near():
+		_send(0.0, 0.0, 0.0, tuning.boss_level)
+	elif state.danger:
+		_send(tuning.danger_level, patrol_level(), calm)
 	else:
-		_send(0.0, patrol_level(), tuning.calm_level)
+		_send(0.0, patrol_level(), calm)
+
+
+## el-ambiente: whether a boss's bar shows for this peer's player now.
+func boss_near() -> bool:
+	if tuning.boss_id.is_empty() or _viewer() == null:
+		return false
+	for node: Node in session.entities.get_children():
+		var creature := node as Creature
+		if creature == null or creature.is_queued_for_deletion():
+			continue
+		var bar := creature.get_node_or_null(NodePath(String(BossBar.NODE_NAME))) as BossBar
+		if bar != null and bar.shown:
+			return true
+	return false
+
+
+## el-ambiente: whether the night-only calm bed may play: night, on an island.
+func calm_time() -> bool:
+	return phase_source.call() == DataEnums.DayPhase.NIGHT and _riding() == null
 
 
 ## True while the danger stem plays.
@@ -166,13 +194,14 @@ func patrol_level() -> float:
 	return level * tuning.patrol_level_in_danger if state.danger else level
 
 
-func _send(danger: float, patrol: float, calm: float) -> void:
+func _send(danger: float, patrol: float, calm: float, boss: float = 0.0) -> void:
 	var out: Node = audio if audio != null else AudioManager
 	if not is_instance_valid(out) or not out.has_method(&"set_music_level"):
 		return
 	out.call(&"set_music_level", tuning.danger_id, danger)
 	out.call(&"set_music_level", tuning.patrol_id, patrol)
 	out.call(&"set_music_level", tuning.calm_id, calm)
+	out.call(&"set_music_level", tuning.boss_id, boss)
 
 
 func _index_states() -> void:

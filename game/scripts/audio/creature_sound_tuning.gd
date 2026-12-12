@@ -29,6 +29,9 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var death_match_px: float = 24.0
 @export var death_match_s: float = 1.0
 
+## el-ambiente: every build puff (BuildPuff), a build finished.
+@export var build_done_id: StringName = &"build_done"
+
 @export_group("Boss")
 ## When a boss's bar first shows for this peer, and when it turns enraged.
 @export var boss_sting_id: StringName = &"boss_sting"

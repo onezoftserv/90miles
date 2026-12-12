@@ -175,6 +175,9 @@ func set_selected(value: bool) -> void:
 	# selected one hops its icon once, the same hop as a gain.
 	if value and not selected and _has_shown and _shown_id != &"":
 		hop()
+	# el-ambiente: a tick as a slot becomes the chosen one (not the first showing after a bind).
+	if value and not selected and _has_shown:
+		AudioManager.play_sfx(&"ui_tick")
 	selected = value
 	theme_type_variation = SELECTED_STYLE if value else FRAME_STYLE
 	_show_key()
