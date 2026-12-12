@@ -18,6 +18,9 @@ const FAR_STEPS: int = 10
 
 var settings_path: String = UserTmp.path("test_los_parajes_settings.cfg")
 var shells: ShellHarness
+# Each (island, seed) is dressed once for the whole script: dressing is deterministic (the first case
+# checks that on fresh dressings) and about 0.3 s each, and the suite runs near CI's time limit.
+var _made: Dictionary[String, GeneratedIsland] = {}
 
 
 func before_each() -> void:
@@ -51,6 +54,13 @@ func _index(id: StringName) -> int:
 
 
 func _dressed(id: StringName, seed_value: int) -> GeneratedIsland:
+	var key: String = "%s|%d" % [id, seed_value]
+	if not _made.has(key):
+		_made[key] = _fresh(id, seed_value)
+	return _made[key]
+
+
+func _fresh(id: StringName, seed_value: int) -> GeneratedIsland:
 	return ParajeDresser.island(_base(id), seed_value, _index(id), GameState.content)
 
 
@@ -118,8 +128,8 @@ func _empty_share(layout: IslandLayoutData) -> float:
 
 func test_the_same_seed_dresses_the_same_island() -> void:
 	for id: StringName in [SANDBAR, COAST]:
-		var first: GeneratedIsland = _dressed(id, 5)
-		var again: GeneratedIsland = _dressed(id, 5)
+		var first: GeneratedIsland = _fresh(id, 5)
+		var again: GeneratedIsland = _fresh(id, 5)
 		assert_true(IslandSource.is_digest(first.island_hash), "%s is dressed" % id)
 		assert_eq(again.island_hash, first.island_hash, "%s: same seed, same island" % id)
 		assert_eq(again.layout.rows, first.layout.rows)
