@@ -406,6 +406,11 @@ func start_for(peer: int, route_id: StringName) -> bool:
 			launch_rammed.emit(route_id, rammed)
 	departure_fittings[route_id] = _structure_fittings(route)
 	departure_stove[route_id] = _structure_stove(route)
+	# papo: a companion beside the vessel boards if there is room after the players.
+	# (Found by its group, so this script loads nothing of the run's NPC keepers.)
+	for keeper: Node in get_tree().get_nodes_in_group(&"companion_keepers"):
+		if keeper.multiplayer == _session.multiplayer and keeper.has_method(&"board"):
+			keeper.call(&"board", route, anchor, riders)
 	# Clients hear first: their crossing must exist before the host's plan reaches it.
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_departure.rpc(route_id, peers)

@@ -221,6 +221,7 @@ var _joined: int = 0
 var _pickup_serial: int = 0
 ## Host: the same for creatures, build sites and structures.
 var _creature_serial: int = 0
+var _companion_serial: int = 0
 var _site_serial: int = 0
 var _structure_serial: int = 0
 ## Host: paths, in this session, of the level's synced sites built and gone. A joiner's own copy of
@@ -1279,6 +1280,15 @@ func spawn_creature(data: CreatureData, at: Vector2) -> Creature:
 	return entity_spawner.spawn({"name": "Creature%d" % _creature_serial, "id": data.id, "position": at}) as Creature
 
 
+## Host (papo): puts the companion NPC `npc_id` at `at` (session coordinates) on every peer, under a
+## fresh name, through the entity spawner. Returns null on a client or for an id that is no companion.
+func spawn_companion(npc_id: StringName, at: Vector2) -> CompanionBody:
+	if not multiplayer.is_server():
+		return null
+	_companion_serial += 1
+	return entity_spawner.spawn({"kind": CompanionBody.KIND, "name": "Companion%d" % _companion_serial, "id": npc_id, "position": at}) as CompanionBody
+
+
 ## This peer's player shoos the creature named `creature_name`; the host checks the reach.
 func shoo(creature_name: String) -> void:
 	request_shoo.rpc_id(HOST_ID, creature_name)
@@ -1841,6 +1851,9 @@ func _spawn_entity(data: Variant) -> Node:
 			return _make_creature(info.get("id"), entity_name, spot)
 		KIND_SITE, KIND_STRUCTURE:
 			return SitePlacer.from_payload(kind, info, entity_name, spot, climate)
+		CompanionBody.KIND:
+			# papo: a companion travelling with the party; its id must name an NPC with a companion block.
+			return CompanionBody.make(info.get("id"), entity_name, spot, _catalog())
 	return null
 
 

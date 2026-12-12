@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+
+[sub_resource type="Resource" id="Rule_wreck"]
+script = ExtResource("2_rule")
+route_id = &"wreck_repair"
+min_island = 3
+
+[sub_resource type="Resource" id="Modifier_build"]
+script = ExtResource("4_modifier")
+stat = 7
+op = 0
+value = 2.0
+context = 1
+
+[sub_resource type="Resource" id="Modifier_repair"]
+script = ExtResource("4_modifier")
+stat = 8
+op = 0
+value = 2.0
+context = 1
+
+[sub_resource type="Resource" id="Companion_papo"]
+script = ExtResource("3_companion")
+thirst_drain_mult = 1.5
+parched_health_per_s = 0.5
+health_regen_per_s = 0.05
+flask_max = 100.0
+flask_sip = 20.0
+flask_sip_below = 60.0
+flask_fills = Dictionary[StringName, float]({
+&"coco": 30.0,
+&"rain_cup": 50.0,
+&"rum": 100.0,
+&"still_cup": 75.0,
+&"suero_casero": 60.0,
+&"well_cup": 75.0
+})
+flask_full_aura_id = &"company"
+flask_empty_aura_id = &"pomo_vacio"
+seats = 1
+modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_build"), SubResource("Modifier_repair")])
+skill_range_tiles = 4.0
+
+[sub_resource type="Resource" id="Role_beach"]
+script = ExtResource("5_role")
+endings = Array[int]([0])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 2
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Un mecánico de cincuenta y dos años, de las guaguas del Estado, que le hizo tres balsas a otros antes de hacerse la suya. Lo encontraron solo en un cayo, arreglando la lancha varada. Carga un pomo de metal en el bolsillo de atrás."
+description_en = "A fifty-two-year-old mechanic from the state buses who built three rafts for others before building his own. Found alone on a cay, fixing the launch run aground. Keeps a metal flask in his back pocket."
+category = 1
+age = 52
+dialogue_mode = 1
+dialogue_id = &"papo_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_wreck")])
+companion = SubResource("Companion_papo")
+ending_flags = Array[StringName]([&"companion_papo_alive", &"companion_papo_left_behind"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_chair")])
+id = &"papo"
+name_es = "Papo"
+name_en = "Papo"

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/npc/companion.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="2_interactable"]
+[ext_resource type="PackedScene" path="res://scenes/art/shadow.tscn" id="3_shadow"]
+
+[node name="Companion" type="Node2D"]
+script = ExtResource("1_main")
+
+[node name="Shadow" parent="." instance=ExtResource("3_shadow")]
+
+[node name="Sprite" type="Sprite2D" parent="." groups=["art_view"]]
+texture_filter = 1
+centered = false
+offset = Vector2(-16, -27)
+
+[node name="Interactable" type="Node2D" parent="."]
+script = ExtResource("2_interactable")
+hold_time_s = 0.5
+prompt_id = &"talk_npc"
+priority = -1

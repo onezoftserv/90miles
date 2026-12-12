@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_papo_libreta_1"]
+script = ExtResource("3_line")
+id = &"papo_libreta_1"
+speaker_id = &"player"
+text_es = "Papo, mecánico. Dice que le hizo tres balsas a otros. Esta vez se viene con nosotros."
+text_en = "Papo, mechanic. Says he built three rafts for other people. This time he's coming with us."
+
+[sub_resource type="Resource" id="Line_papo_libreta_2"]
+script = ExtResource("3_line")
+id = &"papo_libreta_2"
+speaker_id = &"player"
+text_es = "Un viejo arreglando una lancha solo en un cayo. Se llama Papo y carga un pomo en el bolsillo de atrás."
+text_en = "An old man fixing a launch alone on a cay. His name's Papo and he keeps a flask in his back pocket."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_libreta_1"), SubResource("Line_papo_libreta_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"papo"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"papo_libreta"

@@ -1,0 +1,150 @@
+class_name CompanionBody
+extends Node2D
+## papo (npcs-dialogue "Companions"): a companion travelling with the party, standing on the
+## island the party is on. The host spawns it through the session's entity spawner (so every peer,
+## a joiner too, has it at the same path) and frees it with the island; the CompanionKeeper moves
+## it and steps its meters, and this node only shows them: its position and state reach every
+## client through its MultiplayerSynchronizer. It answers the companion state contract (the HUD's
+## badges), carries its flask's Ánimo aura, and its talk point reports a talk or a drink handed over
+## to the keeper on the host. It has no collision and no place in the players' group, so nothing
+## that hunts or blocks players sees it.
+
+## Loaded when first made: the scene holds this script, so it cannot be preloaded here.
+const SCENE_PATH: String = "res://scenes/npc/companion.tscn"
+const SYNC_NAME: StringName = &"Sync"
+const SYNC_INTERVAL_S: float = 0.1
+const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left"]
+## The session's entity payload kind.
+const KIND: String = "companion"
+const CONTENT_TYPE: StringName = &"npcs"
+
+var npc_id: StringName = &""
+var data: NpcData = null
+## The state the host sets and every client is sent.
+var health: float = CompanionState.FULL:
+	set(value):
+		health = value if is_finite(value) else health
+var thirst: float = CompanionState.FULL:
+	set(value):
+		thirst = value if is_finite(value) else thirst
+## 0 to 1, or CompanionState.NO_FLASK.
+var flask: float = CompanionState.NO_FLASK:
+	set(value):
+		flask = value if is_finite(value) else flask
+var alive: bool = true:
+	set(value):
+		alive = value
+		_draw_alive()
+var facing_left: bool = false:
+	set(value):
+		facing_left = value
+		if sprite != null:
+			sprite.flip_h = value
+## AnimoAuras reads it (the `animo_auras` group): the flask's aura while alive, none once dead.
+var animo_aura_id: StringName:
+	get:
+		return CompanionVitals.aura_of(CompanionState.from_variant(companion_state()), data.companion if data != null else null)
+
+@onready var interactable: Interactable = $Interactable
+## Drawing only (`art_view`).
+@onready var sprite: Sprite2D = get_node_or_null(^"Sprite") as Sprite2D
+
+
+## The body of NPC `id` from `catalog` at `at`, synced, or null for an id that is not a companion.
+static func make(id: Variant, entity_name: String, at: Vector2, catalog: ContentCatalog) -> CompanionBody:
+	if not (id is StringName or id is String) or catalog == null or not catalog.has_entry(CONTENT_TYPE, StringName(id)):
+		return null
+	var npc := catalog.get_entry(CONTENT_TYPE, StringName(id)) as NpcData
+	if npc == null or npc.companion == null:
+		return null
+	var body := (load(SCENE_PATH) as PackedScene).instantiate() as CompanionBody
+	body.npc_id = npc.id
+	body.data = npc
+	body.name = entity_name
+	body.position = at
+	var start := CompanionState.starting(npc)
+	body.health = start.health
+	body.thirst = start.thirst
+	body.flask = start.flask
+	body.attach_sync()
+	return body
+
+
+func _enter_tree() -> void:
+	add_to_group(CompanionState.GROUP)
+	add_to_group(AnimoAuras.GROUP)
+
+
+func _ready() -> void:
+	if sprite != null and data != null:
+		sprite.texture = NpcLookData.frame_of(npc_id)
+		sprite.flip_h = facing_left
+	_draw_alive()
+	interactable.interacted.connect(_on_used)
+
+
+## The host's values reach every client (a joiner gets them with its first sync).
+func attach_sync() -> void:
+	var config := SceneReplicationConfig.new()
+	for property: String in SYNCED:
+		config.add_property(NodePath(property))
+		config.property_set_spawn(NodePath(property), true)
+		config.property_set_replication_mode(NodePath(property), SceneReplicationConfig.REPLICATION_MODE_ALWAYS)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = SYNC_NAME
+	sync.replication_interval = SYNC_INTERVAL_S
+	sync.replication_config = config
+	add_child(sync)
+
+
+## The companion state contract (CompanionState): what this peer holds.
+func companion_state() -> Dictionary:
+	var block: CompanionData = data.companion if data != null else null
+	return {
+		"npc_id": npc_id, "health": health, "max_health": block.max_health if block != null else CompanionState.FULL,
+		"thirst": thirst, "has_meters": block.has_meters if block != null else true, "alive": alive,
+		"statuses": [] as Array[StringName], "flask": flask,
+	}
+
+
+## The host: the keeper's state, as this body shows it.
+func show_state(state: CompanionState) -> void:
+	health = state.health
+	thirst = state.thirst
+	flask = state.flask
+	alive = state.alive
+
+
+## The prompt's words for `by` (Interactable.prompt_target asks its parent): talk, or fill the flask
+## while `by` holds something it takes.
+func prompt_target(by: Node, locale: String) -> String:
+	var own := keeper()
+	if own == null or data == null:
+		return data.get_display_name(locale) if data != null else ""
+	return own.call(&"prompt_for", self, by, locale)
+
+
+## The run's CompanionKeeper on this peer (the one in its group with this node's multiplayer), or
+## null. Found by its group, so this scene loads nothing of the run's keepers.
+func keeper() -> Node:
+	if not is_inside_tree():
+		return null
+	for node: Node in get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer == multiplayer and not node.is_queued_for_deletion():
+			return node
+	return null
+
+
+func _on_used(by: Node) -> void:
+	var own := keeper()
+	if own != null and by is PlayerBody:
+		own.call(&"used", self, by)
+
+
+# A dead companion lies on its side and offers nothing.
+func _draw_alive() -> void:
+	if interactable != null:
+		interactable.enabled = alive
+	if sprite != null:
+		sprite.rotation = 0.0 if alive else -PI / 2.0
+		sprite.modulate = Color.WHITE if alive else Color(0.75, 0.75, 0.75)

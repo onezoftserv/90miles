@@ -36,10 +36,16 @@ text_es = "Sobra una silla. Nadie la quita."
 text_en = "There's one chair too many. Nobody takes it away."
 emotion = 2
 
+[sub_resource type="Resource" id="Line_empty_chair"]
+script = ExtResource("3_dl")
+id = &"ending_los_que_llegamos_empty_chair"
+speaker_id = &"narrator"
+slot = &"empty_chair"
+
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_push"), SubResource("Line_pier"), SubResource("Line_chair")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_push"), SubResource("Line_pier"), SubResource("Line_chair"), SubResource("Line_empty_chair")])
 
 [resource]
 script = ExtResource("1_dd")

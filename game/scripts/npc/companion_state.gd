@@ -12,8 +12,9 @@ extends RefCounted
 const GROUP: StringName = &"party_companions"
 ## The method such a node answers.
 const METHOD: StringName = &"companion_state"
-const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses"]
+const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses", "flask"]
 const FULL: float = 100.0
+const NO_FLASK: float = -1.0
 
 ## The NpcData id (game/resources/npcs/<id>.tres).
 var npc_id: StringName = &""
@@ -27,6 +28,8 @@ var has_meters: bool = true
 var alive: bool = true
 ## The ids of its active statuses, in the order they were added.
 var statuses: Array[StringName] = []
+## papo: how full its flask is, 0 to 1; NO_FLASK for a companion that carries none.
+var flask: float = NO_FLASK
 
 
 ## A state with the starting numbers of `npc` (full health at its cap, its initial statuses), or
@@ -40,6 +43,7 @@ static func starting(npc: NpcData) -> CompanionState:
 	state.health = npc.companion.max_health
 	state.has_meters = npc.companion.has_meters
 	state.statuses.assign(npc.companion.initial_status_ids)
+	state.flask = 1.0 if npc.companion.flask_max > 0.0 else NO_FLASK
 	return state
 
 
@@ -56,7 +60,7 @@ static func from_variant(raw: Variant) -> CompanionState:
 		return null
 	var state := CompanionState.new()
 	state.npc_id = StringName(id)
-	for key: String in ["health", "max_health", "thirst"]:
+	for key: String in ["health", "max_health", "thirst", "flask"]:
 		if not given.has(key):
 			continue
 		var value: Variant = given[key]
@@ -78,6 +82,7 @@ static func from_variant(raw: Variant) -> CompanionState:
 	state.max_health = maxf(state.max_health, 1.0)
 	state.health = clampf(state.health, 0.0, state.max_health)
 	state.thirst = clampf(state.thirst, 0.0, FULL)
+	state.flask = NO_FLASK if state.flask < 0.0 else minf(state.flask, 1.0)
 	return state
 
 
@@ -89,7 +94,7 @@ static func of_node(node: Node) -> CompanionState:
 
 
 func to_dict() -> Dictionary:
-	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate()}
+	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate(), "flask": flask}
 
 
 ## Health as a share of its cap, 0 to 1.
@@ -99,3 +104,8 @@ func health_share() -> float:
 
 func thirst_share() -> float:
 	return clampf(thirst / FULL, 0.0, 1.0)
+
+
+## papo: it carries a flask and the flask is dry.
+func flask_empty() -> bool:
+	return flask >= 0.0 and flask <= 0.0
