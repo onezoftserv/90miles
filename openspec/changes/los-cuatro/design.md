@@ -53,6 +53,8 @@ Careful, nothing carried, main fc5a384:
 
 On main + agua-dulce (PR 195 at 86284ad) with this change, careful: solo 15, four 6. Islands 1 and 2 play out as on main with this change, run for run (the same stays); the four-player losses come later, on the reefs, where the water bot's stays grow (seed 3: 3,141 s on island 5 against 171 s without agua-dulce; seed 4: 1,326 s on island 3 against 63 s) and its still bookkeeping raises errors (`RunBot._own_still` reading a freed still, which held the launch), both reported to the water thread and fixed on its branch at 70604fa. That thread re-measures four-player play and sets the per-player share on top of this change.
 
+On main e53b3f3 (after los-parajes dressed islands 1 and 2 from the run seed), careful: four 8/20 without this change (152 captures, up to 25 in one run, 4 runs stalled at the 2 h deadline, 39 trips back to island 1) and 9/20 with it (71 captures, at most 9, no stall, 8 trips back); solo with it 13/20. The dressed islands made solo and four both about four wins harder; the loop is gone either way.
+
 The other players with this change on main (wins/20, solo and four): a novice with nothing 1 and 2 (la-medida's target, at most 15%: inside); a veteran (Experiencia 0, everything else) 17 and 14 (target at most 65%: above, as careful solo already was on main since #185 took El Tigre's hidden launch ram away; after la-medida they were 10 and 12). Bringing careful and veteran play back into their bands is the late game's job (agua-dulce's late thinning and per-player share), measured on top of this change.
 
 ## Reference games
