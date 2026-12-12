@@ -941,3 +941,40 @@ A raft's launch prompt SHALL add the line "Entera: las amarras aguantan." ("Whol
 - **GIVEN** one offline player at a beached raft of maximum 100
 - **WHEN** its integrity is 100, then 90, then 89, then 40
 - **THEN** the line shows at 100 and at 90 and not at 89 or 40
+
+### Requirement: The prompt steps aside while the player works
+While the local player holds a timed interaction on a target that is not a player, or builds at a site whose inputs are all in, the interact prompt SHALL show only its first line and, when there is one, its progress bar line, and SHALL sit with its top edge 14 px under its target instead of over it, inside the prompt's usual bounds. On release it returns over the target with all its lines.
+
+#### Scenario: One player climbs a palm
+- **GIVEN** one player offline at a palm, the prompt over the palm
+- **WHEN** they hold interact
+- **THEN** the prompt is one line and lies under the palm's position
+- **AND** when they let go it is over the palm again
+
+#### Scenario: Over a player
+- **GIVEN** a downed teammate being revived
+- **WHEN** the reviver holds interact
+- **THEN** the prompt stays above the teammate's head
+
+### Requirement: The launch names who stays
+A launch prompt SHALL add one line naming each companion who joined the party and whom the launch would leave on the island. This covers a built raft's launch prompt and the prompt of a carrier ready to take riders. A companion stays when it stands beyond the route's boarding radius of the launch point, or when the vessel would have no room for it after the players who would ride and the companions before it (the boarding rule). The line comes from the HUD text file and fits within 29 glyphs:
+- one companion: "Papo se queda";
+- two: "Papo y Dayana se quedan";
+- more, or two whose names do not fit: "Se quedan 3 compañeros".
+
+With nobody staying there is no line. Each peer works it out from the synced companion bodies and players. The line never refuses: the hold still launches. Solo the same.
+
+#### Scenario: Solo, Papo far from the launch
+- **GIVEN** one offline player at the wreck's mended launch, and Papo standing beyond its boarding radius
+- **WHEN** the HUD is drawn
+- **THEN** the launch prompt's lines include "Papo se queda"
+
+#### Scenario: Solo, Papo beside the launch
+- **GIVEN** one offline player and Papo, both at the mended launch
+- **WHEN** the HUD is drawn
+- **THEN** no stay line shows
+
+#### Scenario: A client sees the warning
+- **GIVEN** a host and a client, Papo following them far from the mended launch
+- **WHEN** the client works out its launch prompt
+- **THEN** it says "Papo se queda", as the host's does

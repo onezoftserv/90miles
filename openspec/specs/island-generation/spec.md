@@ -1243,3 +1243,50 @@ The family and the facing of an island SHALL be read from shipped data and the r
 - **GIVEN** run seed 1 and island 4
 - **WHEN** the island is generated twice
 - **THEN** both have the same hash
+
+### Requirement: Bigger handmade first islands
+The handmade sandbar SHALL have 1,650–1,800 land cells (tide pools included) and the coast cay 1,750–1,900 (brackish lagoon included), so island 1 is smaller than island 2 and both are smaller than the first generated reef. The new land SHALL be beach, dune and brush joined to the old land, with brush patches of 8–15 cells for breaking sight, and every land cell SHALL be reachable on foot or wading. One player needs no teammate for any of it.
+
+#### Scenario: A lone player on the bigger sandbar
+- **GIVEN** a run with exactly 1 player, offline, standing on the sandbar's solo spawn
+- **WHEN** paths over land and shallows are measured from that cell
+- **THEN** the sandbar has more than 1,650 land cells, about 1.7 times the 998 it had, and every one of them is reachable
+
+#### Scenario: The order of sizes
+- **GIVEN** the built sandbar, the built coast cay and the first reef of a run
+- **WHEN** their land cells are counted
+- **THEN** the sandbar has fewer than the coast cay, and the coast cay fewer than the reef
+
+#### Scenario: Cover on the new land
+- **GIVEN** either built island
+- **WHEN** its new land is read
+- **THEN** it holds at least four brush patches of 8 to 15 cells each
+
+### Requirement: Handmade islands grow without moving a feature
+A handmade layout that grows SHALL add columns only at the end of its rows and rows only at the bottom, so every glyph keeps its cell: no palm, pick-up, sign, spawn, workbench, raft site, decor or point of interest moves, and the item counts stay the same. Only shallows and deep water cells beside the old shore may become land.
+
+#### Scenario: Pinned cells stay put
+- **GIVEN** the sandbar and coast cay layouts before and after they grew
+- **WHEN** every cell of the old grid is compared
+- **THEN** every cell that held land or a feature holds the same glyph, and the pick-up, palm and sign counts are unchanged
+
+### Requirement: Far arms of the late reefs
+Islands 5 and 6 SHALL lay extra hicaco and dry grass on their far half, each cell at least half the walk from the first landing cell to the island's farthest land. These extras SHALL come after the chain's own ambient pick-ups and SHALL never include driftwood, so a reef's raft and mend wood stays as it was. A far entry that cannot lay every unit SHALL lay those that fit rather than fail the island.
+
+#### Scenario: A lone player walks out to the far arm
+- **GIVEN** a run with exactly 1 player, offline, landing on island 6
+- **WHEN** the island's pick-ups are read
+- **THEN** it holds 1 to 4 hicaco, each on the far half of the island by walk from the first landing cell
+
+#### Scenario: The first reef is unchanged
+- **GIVEN** island 3 of any run
+- **WHEN** its pick-ups are read
+- **THEN** it holds no hicaco and the same ambient pick-ups as the reef template
+
+### Requirement: A rolled route's carrier chance
+When an island's route roll picks a non-guaranteed row of its chain whose `chance` is under 1, the generator SHALL roll that chance with dice of its own, seeded by the island's route seed and the route id, so the picks themselves never move; when it fails the route SHALL NOT be offered and the roll SHALL go on among the rows left until the island's rolled count. A row with a chance of 1 is always offered when picked. Solo alternative: none needed; the raft row stays guaranteed.
+
+#### Scenario: The ghost net is there 70% of the time
+- **GIVEN** a chain of the raft (guaranteed), the turtle (chance 0.7) and the swim, rolling two routes, with the turtle picked first
+- **WHEN** 400 islands are rolled
+- **THEN** about 70% offer the raft and the turtle, and every other one offers the raft and the swim
