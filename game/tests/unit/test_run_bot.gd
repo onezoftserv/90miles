@@ -15,7 +15,11 @@ extends GutTest
 ## twice, it wins only on 9 islands in 87 minutes. That is the waiting the change punishes. Seed 20
 ## wins the same way with and without it (2,528 game s, 4 long stays, 5 mends, lowest thirst 41). It
 ## was 7.
-const SEED: int = 20
+## Re-pinned 2026-12-12 (tarp-sail): every squall is now followed by 180 s of trade wind, which shifts
+## the weather timeline after the first squall. Seed 20 still wins but meets squalls sooner and leaves
+## islands 4 and 5 within 3 minutes (2 long stays). Seed 11 wins with 6 islands in 2,677 game s,
+## 4 long stays, 4 mends and lowest thirst 40 in a 20-seed table on the new rules. It was 20.
+const SEED: int = 11
 
 
 func before_each() -> void:
