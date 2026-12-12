@@ -195,3 +195,18 @@ func test_the_boss_bar_stings_once_as_it_shows_and_roars_as_the_tiger_rages() ->
 	assert_eq(played.count(&"boss_rage"), 1, "the roar under half health")
 	body.player_input.enabled = false
 	AudioManager.sfx_played.disconnect(on_played)
+
+
+# coop-party-run: a stove freed between two scans (its raft launched and gone) is passed over, not
+# cast while freed.
+func test_a_stove_freed_between_scans_is_passed_over() -> void:
+	var stove := RaftStove.new()
+	shell.session.add_child(stove)
+	sounds.tuning = sounds.tuning.duplicate() as CreatureSoundTuning
+	sounds.tuning.stove_scan_s = 60.0
+	sounds._scan_in_s = 0.0
+	_step()
+	stove.free()
+	_step()
+	_step()
+	assert_false(_ids().has(sounds.tuning.stove_lit_id), "nothing heard from a stove that is gone")

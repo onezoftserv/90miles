@@ -8,3 +8,4 @@
 - [x] `tools/net/coop_full_run.sh` starts the party and restarts client 2; CI plays a party of four with seed 1
 - [x] Fix: a crashed client takes its player back in a full party; a fifth player is told the party is full (`test_coop_reconnect.gd`)
 - [x] Fix: a launched raft drops a late message instead of logging an error (`test_el_cajon_net.gd`)
+- [x] Fix: the creature cues pass over a raft stove freed since their last scan instead of casting it (`test_creature_sounds_solo.gd`)

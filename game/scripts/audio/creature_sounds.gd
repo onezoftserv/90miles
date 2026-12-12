@@ -203,8 +203,11 @@ func _step_sightings() -> void:
 
 func _step_stoves() -> void:
 	for node: Node in _stove_nodes:
+		# A stove freed since the last scan (its raft launched and gone) cannot even be cast.
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
 		var stove := node as RaftStove
-		if stove == null or not is_instance_valid(stove) or stove.is_queued_for_deletion():
+		if stove == null:
 			continue
 		var key: int = stove.get_instance_id()
 		var was: Variant = _stoves.get(key)

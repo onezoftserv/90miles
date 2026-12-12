@@ -13,6 +13,7 @@ coop-full-run plays a whole run with two processes, a host and one client. Since
 - **`tools/net/coop_full_run.sh`** starts `COOP_PARTY` processes (default 4), restarts client 2 after its crash, and fails when any fails. CI plays the party of four with seed 1.
 - **Fix, a crash in a full party**: ENet took three clients, so with four players a client whose game crashed could not connect again until the host timed its old connection out (15 to 30 s), and the "back before the host noticed" takeover (coop-reconnect) never happened in a full party. The server now takes one connection more than a full party, and the session turns away a new player past four with a "full" answer (`CoopSession.party_full`, `receive_join_refused`, `NetManager.refuse_join`), so the join screen says the party is full instead of "could not connect".
 - **Fix, a launched raft's late message**: a launched raft leaves the tree at once and is freed at the frame's end; the host's locker message sent as it launched could still reach a client's copy there, where `multiplayer` is null, and logged a script error on every client. The raft's messages are now dropped once it is out of the tree.
+- **Fix, a freed stove in the creature cues**: the cues keep the raft stoves they found for a few seconds; once a raft launched, its freed stove was cast every frame until the next scan (300 script errors across the party in CI). A freed stove is now passed over.
 
 ## Solo
 
