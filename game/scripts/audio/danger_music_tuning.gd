@@ -19,6 +19,12 @@ const STANDARD_PATH: String = "res://resources/danger_music_tuning.tres"
 @export_range(0.0, 1.0, 0.01) var calm_level: float = 1.0
 ## The calm bed's level while the danger stem plays.
 @export_range(0.0, 1.0, 0.01) var calm_level_in_danger: float = 0.0
+## el-ambiente: the calm bed plays only at night on an island (the night stem); false: always.
+@export var calm_night_only: bool = false
+## el-ambiente: the boss stem, while a boss's bar shows for the viewer; it takes the danger stem's
+## place (the danger and patrol stems are silent under it). Empty: no boss music.
+@export var boss_id: StringName = &""
+@export_range(0.0, 1.0, 0.01) var boss_level: float = 1.0
 
 @export_group("What counts as a threat")
 ## A creature in one of these states is a threat while it is within `engage_tiles` of the viewer.

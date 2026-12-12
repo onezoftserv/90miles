@@ -14,4 +14,4 @@ Work: 90 Millas generated sound loops
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: night.wav, patrol_motor.wav, music_danger.wav, music_patrol.wav, radio_faena.wav, surf.wav, monte.wav, laguna.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
+Files: night.wav, patrol_motor.wav, music_danger.wav, music_patrol.wav, radio_faena.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, music_night.wav, music_boss.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)

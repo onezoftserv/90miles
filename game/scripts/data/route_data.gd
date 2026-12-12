@@ -79,6 +79,14 @@ enum DumpTrigger {
 @export var feed_item_id: StringName = &""
 ## How many `feed_item_id` the carrier must be given (the party's total, any player's hands).
 @export var feed_count: int = 0
+## wreck-repair: further steps after the feeding, in order, each taking its own items one a use
+## (the wreck's nails, resin, then an oar or fuel).
+@export var care_steps: Array[CareStepData] = []
+
+@export_group("Island finds")
+## wreck-repair, gulf-stream: item id -> units the host lays as pick-ups on an island that offers
+## this route, so what it asks for is there to find (RouteFinds). Never scaled by party size.
+@export var island_finds: Dictionary[StringName, int] = {}
 
 @export_group("Vessel")
 ## Vessel used in the crossing.
@@ -105,8 +113,11 @@ enum DumpTrigger {
 @export var squall_damage_multiplier: float = 1.0
 ## Drift factor.
 @export var drift_multiplier: float = 1.0
-## Drift in tiles that skips the party to a harder chain.
+## Drift in tiles at which the vessel is carried past the next island (tarp-sail: CrossingDrift).
 @export var overshoot_tiles: int = 40
+## tarp-sail, gulf-stream: the east push of the wind or current this route rides, in tiles/s, before
+## steering (CrossingDrift). 0 on the coast routes, which never drift (crossing "Coast drift").
+@export var current_tiles_per_s: float = 0.0
 ## Riders are in the water for the whole crossing.
 @export var riders_swim: bool = false
 ## Scales the 3/s swim energy drain during this crossing (TBD).
@@ -124,7 +135,53 @@ enum DumpTrigger {
 
 ## turtle-route: whether the carrier must be freed or fed before it carries anyone.
 func needs_care() -> bool:
-	return free_hold_s > 0.0 or (feed_count > 0 and not feed_item_id.is_empty())
+	return free_hold_s > 0.0 or care_units() > 0
+
+
+## wreck-repair: the units of care the carrier takes in all: its feeding, then every step's.
+func care_units() -> int:
+	var total: int = maxi(feed_count, 0) if not feed_item_id.is_empty() else 0
+	for step: CareStepData in care_steps:
+		if step != null and not step.item_ids.is_empty():
+			total += maxi(step.count, 0)
+	return total
+
+
+## wreck-repair: the items any one of which counts as the next unit once `given` units are in (the
+## feeding's item, then each step's in turn); none when the care is complete.
+func care_items_at(given: int) -> Array[StringName]:
+	var items: Array[StringName] = []
+	var left: int = given
+	if not feed_item_id.is_empty() and feed_count > 0:
+		if left < feed_count:
+			items.append(feed_item_id)
+			return items
+		left -= feed_count
+	for step: CareStepData in care_steps:
+		if step == null or step.item_ids.is_empty() or step.count <= 0:
+			continue
+		if left < step.count:
+			items.assign(step.item_ids)
+			return items
+		left -= step.count
+	return items
+
+
+## wreck-repair: the HUD prompt for the next unit once `given` are in: "feed_" and the route id while
+## feeding, then the step's own prompt.
+func care_prompt_at(given: int) -> StringName:
+	var left: int = given
+	if not feed_item_id.is_empty() and feed_count > 0:
+		if left < feed_count:
+			return StringName("feed_%s" % id)
+		left -= feed_count
+	for step: CareStepData in care_steps:
+		if step == null or step.item_ids.is_empty() or step.count <= 0:
+			continue
+		if left < step.count:
+			return step.prompt_id if not step.prompt_id.is_empty() else StringName("feed_%s" % id)
+		left -= step.count
+	return StringName("route_%s" % id)
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
@@ -140,4 +197,6 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 			fields[&"starter_id"] = &"items"
 	if not feed_item_id.is_empty():
 		fields[&"feed_item_id"] = &"items"
+	if not island_finds.is_empty():
+		fields[&"island_finds"] = &"items"
 	return fields

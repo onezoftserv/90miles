@@ -197,6 +197,9 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var sender := _session.body(peer)
 	if route == null or sender == null or has_left(peer) or not is_discovered(route_id):
 		return false
+	# tarp-sail, gulf-stream: a launch from the raft itself sails the raft's variant when it holds.
+	route = launch_route(route, sender)
+	route_id = route.id
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null or not RouteLauncher.can_start(route, sender):
 		return false
@@ -243,6 +246,21 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
 	return true
+
+
+## tarp-sail, gulf-stream: what a launch asked of `route` by `sender` sails. A launch from the built
+## structure itself (a BUILD_SITE route named as its recipe: the raft) hands over to the first offered,
+## discovered route from the same structure whose requirements hold for the sender (the raft under
+## sail in the trade wind, the raft riding the Gulf Stream); otherwise it is `route`.
+func launch_route(route: RouteData, sender: PlayerBody) -> RouteData:
+	if route == null or sender == null or route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.id != route.starter_id:
+		return route
+	for other: RouteData in offered:
+		if other == route or other.starter_kind != RouteData.StarterKind.BUILD_SITE or other.starter_id != route.starter_id:
+			continue
+		if is_discovered(other.id) and RouteLauncher.can_start(other, sender):
+			return other
+	return route
 
 
 ## Whether `route`'s carrier takes riders: always, except a tended carrier (turtle-route) that is not

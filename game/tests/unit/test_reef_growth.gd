@@ -41,8 +41,9 @@ const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(12
 ## Re-recorded 2026-12-12 (turtle-route: a fifth row in the reef's route table changes the rolled
 ## routes line); it was 4f4ca44d…a66b.
 ## Re-recorded 2026-12-12 (la-medida: stage 4's far arms lay 6 hicaco and 12 dry grass as "monte"
-## pieces, closer together and farther out); it was b04503ef…95ab.
-const LAST_REEF_HASH: String = "fda267d0ccc1e079bede53e3d5e699b20ac210e00c19fa8c145b4ef56a421e49"
+## pieces, closer together and farther out; tarp-sail, wreck-repair, gulf-stream: three more rows in
+## the reef's route table change the rolled routes line); it was b04503ef…95ab.
+const LAST_REEF_HASH: String = "ebf6bda7fce9f8f6dfaf4fbde695cba57fc71a6911e0db00f886c73def031866"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData

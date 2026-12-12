@@ -84,6 +84,36 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "dolphin_pod",
+      "size": [144, 16],
+      "cell": [48, 16],
+      "layers": [
+        {"hand": "dolphin_pod.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "fishing_boat",
+      "size": [96, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "fishing_boat.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "turtle",
+      "size": [224, 24],
+      "cell": [32, 24],
+      "layers": [
+        {"hand": "turtle.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

@@ -31,6 +31,24 @@ route_id = &"turtle"
 hint_es = "La Vieja 'tá enredada en una red cerca de la balsa. Suéltala y dale tres pescaos: carga a dos."
 hint_en = "La Vieja is tangled in a net near the raft. Free her and give her three fish: she carries two."
 
+[sub_resource type="Resource" id="Resource_tarp_sail"]
+script = ExtResource("2_route")
+route_id = &"tarp_sail"
+hint_es = "Con la vela puesta en la balsa, espera la brisa que deja la turbonada. Recógela si avisan otro chubasco."
+hint_en = "With the sail on the raft, wait for the trade wind the squall leaves behind. Furl it if another squall is called."
+
+[sub_resource type="Resource" id="Resource_wreck"]
+script = ExtResource("2_route")
+route_id = &"wreck_repair"
+hint_es = "Hay una lancha varada en la orilla. Los clavos, la resina y el bidón andan regaos por el cayo."
+hint_en = "A launch lies aground on the shore. The nails, the resin and the fuel drum are scattered round the cay."
+
+[sub_resource type="Resource" id="Resource_gulf_stream"]
+script = ExtResource("2_route")
+route_id = &"gulf_stream"
+hint_es = "La brújula y las cartas andan por el cayo. Con un maestro o con mar en el cuerpo, la corriente te lleva rápido; no te caigas."
+hint_en = "The compass and the charts are somewhere on the cay. With a Maestro or sea behind you, the current takes you fast; do not fall in."
+
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
 ref_id = &"driftwood"
@@ -116,7 +134,7 @@ poi_chances = Dictionary[StringName, float]({
 guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"limestone_cave", &"balsa_vacia"])
 signature_poi_id = &"lobster_traps"
 route_count = Vector2i(2, 3)
-routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim"), SubResource("Resource_dolphins"), SubResource("Resource_boat"), SubResource("Resource_turtle")])
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim"), SubResource("Resource_dolphins"), SubResource("Resource_boat"), SubResource("Resource_turtle"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck"), SubResource("Resource_gulf_stream")])
 set_piece_chance = 0.0
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)

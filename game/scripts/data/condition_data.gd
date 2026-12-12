@@ -42,6 +42,8 @@ enum Kind {
 	LIT_FIRE_NEARBY,
 	STRUCTURE_BUILT,
 	CHANCE,
+	## tarp-sail: a built structure on the island carries the fitting `ref_id` (a raft with its sail).
+	STRUCTURE_FITTED,
 }
 
 enum Scope {
@@ -124,7 +126,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 			folder = &"npcs"
 		Kind.BACKGROUND_PRESENT:
 			folder = &"backgrounds"
-		Kind.STRUCTURE_BUILT:
+		Kind.STRUCTURE_BUILT, Kind.STRUCTURE_FITTED:
 			folder = &"recipes"
 	if folder.is_empty():
 		return {}

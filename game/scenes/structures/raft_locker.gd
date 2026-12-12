@@ -16,11 +16,6 @@ const PROMPT_ID: StringName = &"cajon_open"
 const HOST_ID: int = 1
 ## A locker holds at most this many stacks, whatever a fitting or a message says.
 const MAX_SLOTS: int = 12
-## Placeholder until the cajón's art: a nailed box of driftwood, master palette.
-const OUTLINE: Color = Color("222034")
-const WOOD: Color = Color("8f563b")
-const WOOD_DARK: Color = Color("663931")
-const NAIL: Color = Color("9badb7")
 
 var tuning: RaftBaseTuning = RaftBaseTuning.standard()
 ## The stacks: the host's, and on a client the host's last word.
@@ -29,7 +24,6 @@ var interactable: Interactable = Interactable.new()
 # Host: the stacks as last sent, and seconds to the next check.
 var _sent: Array = []
 var _check_in_s: float = 0.0
-var _drawn: Vector2i = Vector2i(-1, -1)
 
 
 func _init() -> void:
@@ -45,6 +39,8 @@ func _init() -> void:
 	interactable.prompt_id = PROMPT_ID
 	interactable.hold_time_s = 0.0
 	add_child(interactable)
+	# Its look (StructureArt.locker_frame): shut, lid lifted, or thrown back on a full box.
+	add_child(StructureLook.create())
 
 
 ## Sets the locker to `count` slots (at most MAX_SLOTS). Grows empty; a smaller count drops the
@@ -211,10 +207,6 @@ func advance(delta: float) -> void:
 func _physics_process(delta: float) -> void:
 	if is_inside_tree() and multiplayer.is_server():
 		advance(delta)
-	var now := Vector2i(used(), slot_count())
-	if now != _drawn:
-		_drawn = now
-		queue_redraw()
 
 
 # A sealed bundle left whole: its slot is empty now.
@@ -222,15 +214,3 @@ static func _clear(inventory: Inventory, index: int) -> void:
 	inventory.slots[index].clear()
 	inventory.changed.emit()
 
-
-func _draw() -> void:
-	# A 12x9 box on its cell's centre, feet at the origin; the lid shows how full it is.
-	draw_rect(Rect2(-7.0, -10.0, 14.0, 10.0), OUTLINE)
-	draw_rect(Rect2(-6.0, -9.0, 12.0, 8.0), WOOD)
-	draw_rect(Rect2(-6.0, -6.0, 12.0, 1.0), WOOD_DARK)
-	draw_rect(Rect2(-5.0, -8.0, 1.0, 1.0), NAIL)
-	draw_rect(Rect2(4.0, -8.0, 1.0, 1.0), NAIL)
-	var total: int = maxi(slot_count(), 1)
-	var full: float = 10.0 * float(used()) / float(total)
-	if full > 0.0:
-		draw_rect(Rect2(-5.0, -4.0, full, 2.0), WOOD_DARK)

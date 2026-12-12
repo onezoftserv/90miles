@@ -14,6 +14,7 @@ swing_id = &"swing"
 death_puff_id = &"creature_death"
 death_match_px = 24.0
 death_match_s = 1.0
+build_done_id = &"build_done"
 boss_sting_id = &"boss_sting"
 boss_rage_id = &"boss_rage"
 sighting_sound_ids = Dictionary[StringName, StringName]({

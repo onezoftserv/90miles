@@ -25,8 +25,9 @@ const FOLDER_CLASSES: Dictionary[StringName, StringName] = {
 ## Content classes whose files live in items/ as ItemData subclasses.
 const ITEM_SUBCLASSES: Array[StringName] = [&"KeepsakeData", &"TextData"]
 ## Classes embedded inside content files, never files of their own.
+## Re-pinned 2026-12-12 (wreck-repair): CareStepData, a tended carrier's care step inside RouteData.
 const PART_CLASSES: Array[StringName] = [
-	&"BuildStageData", &"ChainRouteEntryData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
+	&"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
 	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
 	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"PatrolData", &"QuestData",
@@ -85,7 +86,8 @@ func test_default_types_register_exactly_the_twelve_folders() -> void:
 
 
 func test_data_folder_declares_exactly_the_model_classes() -> void:
-	assert_eq(_model_classes().size(), 39, "the data model has 39 classes")
+	# Re-pinned 2026-12-12 (wreck-repair): 40 with CareStepData.
+	assert_eq(_model_classes().size(), 40, "the data model has 40 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)

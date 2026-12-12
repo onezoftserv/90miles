@@ -33,6 +33,8 @@ func show_climate(climate: ClimateState, text: HudText, locale: String, phase_la
 	day_label.text = text.clock_word(&"day", locale) % climate.day
 	if shown_day > 0 and climate.day > shown_day:
 		new_day_left_s = NEW_DAY_S
+		# el-ambiente: the rooster crows the new day.
+		AudioManager.play_sfx(&"rooster")
 	shown_day = climate.day
 	_paint_day()
 	strip.show_time(seconds)

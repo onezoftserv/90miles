@@ -2,7 +2,7 @@ class_name StructureLook
 extends Node2D
 ## A structure's look (art-pass "Palms", "Camp structures", "Raft site and raft", "Drop shadows";
 ## design.md D18, D22, T6-T10): the `Look` child of a palm, fire, rain catcher, build site, raft,
-## workbench or island sign, in `art_view`. Every frame it reads its structure's fields (a palm's
+## workbench, island sign, raft cajón or fogón, in `art_view`. Every frame it reads its structure's fields (a palm's
 ## coconuts, a fire's `lit`, a catcher's cups, a site's deposits, progress and `built`, a raft's
 ## integrity) and shows the frame StructureArt picks, standing bottom-centre on the structure's
 ## origin, with the shadow its kind names. A raft and its site lean toward land by their look offset
@@ -78,6 +78,11 @@ func step() -> void:
 			_show_still(data.still_for(kind))
 		StructureArt.KIND_SIGN:
 			_show_still(data.sign_texture((structure as IslandSign).look))
+		StructureArt.KIND_LOCKER:
+			var locker := structure as RaftLocker
+			_play(data.raft_locker, StructureArt.locker_frame(locker.used(), locker.slot_count()))
+		StructureArt.KIND_STOVE:
+			_play(data.raft_stove, StructureArt.stove_frame((structure as RaftStove).lit))
 	_place_shadow(kind, frame(), still.visible or sprite.visible, lean)
 
 

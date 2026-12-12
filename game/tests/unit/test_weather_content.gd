@@ -21,7 +21,9 @@ func test_squall_numbers() -> void:
 	assert_eq(squall.duration_s, 120.0)
 	assert_eq(squall.warning_lead_s, 60.0)
 	assert_eq(squall.tell, WeatherData.Tell.HORIZON_LINE)
-	assert_eq(squall.followed_by_weather_id, &"calm")
+	# tarp-sail (2026-12-12): the squall leaves the trade wind (brisa) behind, which then gives way to calm.
+	assert_eq(squall.followed_by_weather_id, &"brisa")
+	assert_eq(_weather(&"brisa").followed_by_weather_id, &"calm")
 	assert_true(squall.is_storm)
 
 
