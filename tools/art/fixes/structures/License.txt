@@ -41,3 +41,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nasa.png, tendedero.png, jaba_abierta.png, caldero.png, animo_places.png, chest.png, domino_box.png, comite_post.png, bottle_wreck.png, buried_cache.png, manual_stand.png, manual_page.png, cave_cache.png, rite_flowers.png and promise_candle.png (the fifteen world objects that drew themselves from rectangles, one frame per look), in master palette colours; the builder rims each frame
+
+Work: 90 Millas raft fittings and tarp sail hand work (art-balsa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: raft_fittings.png and raft_sail.png (the raft's fittings drawn as fittings in place of the item icons that stood in for them, and the tarp sail in its three states; drawn by hand, pixel by pixel, in master palette colours)

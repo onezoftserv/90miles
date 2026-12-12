@@ -1,8 +1,9 @@
 class_name TitleScreen
 extends Control
-## ui-shell "Title screen": the logo over an animated sea, a vertical menu (Shattered Pixel
-## Dungeon's title), one panel that describes the focused option (DCSS's main menu) and the
-## version. It only asks: the shell decides what each choice does.
+## ui-shell "Title screen": the logo over an animated sea with a raft out on the sun's glitter
+## (art-balsa), a vertical menu (Shattered Pixel Dungeon's title), one panel that describes the
+## focused option (DCSS's main menu) and the version. It only asks: the shell decides what each
+## choice does.
 
 signal solo_requested
 signal host_requested
@@ -27,6 +28,10 @@ const DESCRIPTIONS: Array[String] = [
 ]
 
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
+## The raft's two frames stand side by side in its texture; the second has the raft a pixel higher
+## on the swell, and they swap every RAFT_BOB_S.
+const RAFT_FRAME: Vector2 = Vector2(80.0, 44.0)
+const RAFT_BOB_S: float = 0.9
 
 ## The first-launch name window while it is open (run-menu design D7), else null.
 var name_prompt: NamePrompt = null
@@ -39,10 +44,16 @@ var name_prompt: NamePrompt = null
 ## A failure to host, on a red band under the description; hidden until show_error (design D6).
 @onready var status: Label = %Status
 @onready var _menu: VBoxContainer = %Menu
+## The raft silhouette on the sea, bobbing between its two frames.
+@onready var raft: TextureRect = %Raft
+
+var _bob_s: float = 0.0
 
 
 func _ready() -> void:
 	version.text = "v%s" % ProjectSettings.get_setting("application/config/version", "")
+	# Its own copy of the frame window, so the bob never edits the scene's shared texture.
+	raft.texture = raft.texture.duplicate()
 	var requests: Array[Signal] = [solo_requested, host_requested, join_requested, recuerdos_requested, settings_requested, controls_requested, credits_requested, quit_requested]
 	var menu := buttons()
 	for i: int in menu.size():
@@ -51,6 +62,19 @@ func _ready() -> void:
 		menu[i].mouse_entered.connect(menu[i].grab_focus)
 	menu[0].grab_focus()
 	_describe(0)
+
+
+func _process(delta: float) -> void:
+	_bob_s += delta
+	raft_frame(int(_bob_s / RAFT_BOB_S) % 2)
+
+
+## Shows the raft's frame `index` (0 or 1).
+func raft_frame(index: int) -> void:
+	var window := raft.texture as AtlasTexture
+	var region := Rect2(Vector2(RAFT_FRAME.x * float(index), 0.0), RAFT_FRAME)
+	if window != null and window.region != region:
+		window.region = region
 
 
 ## The menu buttons, top to bottom.
