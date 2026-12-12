@@ -44,6 +44,8 @@ var drying_fire: bool = false
 
 ## el-respiro: hands off the controls: no move direction, no interact held, not down, not captive.
 var still: bool = false
+## la-orilla: the body ran out of energy in the water and floats until it has its breath back.
+var winded: bool = false
 
 
 ## Day phase, on land, not in shade.

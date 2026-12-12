@@ -14,6 +14,9 @@ signal line_spoken(peer_id: int, key: StringName, line_id: StringName)
 
 const CONTENT_ID: StringName = &"meter_voices"
 const TUNING_PATH: String = "res://resources/meter_voice_tuning.tres"
+## la-orilla: the water's line sets in the same dialogue.
+const SWIM_KEY: StringName = &"swim_first"
+const WINDED_KEY: StringName = &"winded"
 
 var session: CoopSession = null
 var tuning: MeterVoiceTuning = load(TUNING_PATH) as MeterVoiceTuning
@@ -23,6 +26,10 @@ var lines: DeathLines = null
 var held: bool = false
 
 var _voices: Dictionary[PlayerBody, MeterVoice] = {}
+## la-orilla: the players who have said their first-swim line this run, and those who said they are
+## winded since they last had their breath.
+var _swam: Dictionary[int, bool] = {}
+var _winded_said: Dictionary[int, bool] = {}
 # el-recomendado: dialogue id -> its line sets, read once.
 var _own_lines: Dictionary[StringName, DeathLines] = {}
 
@@ -64,19 +71,39 @@ func tick(delta: float) -> void:
 		if meters.dead:
 			voice.reset()
 			continue
-		var key: StringName = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
+		var key: StringName = _water_key(peer_id, player)
+		if key == &"":
+			key = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
 		if key == &"":
 			continue
 		# el-recomendado: a background with a voice of its own speaks from its own dialogue.
 		var spoken: DeathLines = lines_of(player)
 		if spoken.count(key) == 0:
 			spoken = lines
-		var line := spoken.line_for(key, pick_seed(player), voice.said_counts[key] - 1) if spoken.count(key) > 0 else null
+		var nth: int = voice.said_counts.get(key, 1) - 1
+		var line := spoken.line_for(key, pick_seed(player), nth) if spoken.count(key) > 0 else null
 		if line == null:
 			continue
 		var bubble := session.show_bubble(player, DeathLines.text(line, CoopSession.locale_of(session)), null, tuning.show_s)
 		wrap_bubble(bubble, tuning.wrap_px)
 		line_spoken.emit(peer_id, key, line.id)
+
+
+## la-orilla (first-time player review, 2026-12-12): the water's two lines, each due once: SWIM_KEY
+## the first time a player swims in a run ("swimming tires"), WINDED_KEY when they run dry in the
+## water and float (said again only after they got their breath back). "" when neither is due.
+func _water_key(peer_id: int, player: PlayerBody) -> StringName:
+	if not player.winded:
+		_winded_said.erase(peer_id)
+	if _quiet(player):
+		return &""
+	if player.winded and not _winded_said.has(peer_id):
+		_winded_said[peer_id] = true
+		return WINDED_KEY
+	if player.movement_state == MovementStep.Move.SWIM and not _swam.has(peer_id):
+		_swam[peer_id] = true
+		return SWIM_KEY
+	return &""
 
 
 ## el-recomendado: the line sets `player` speaks from: their background's own dialogue when it has

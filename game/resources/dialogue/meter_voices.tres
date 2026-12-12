@@ -358,9 +358,53 @@ state = &"health_25"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_meter_health_25_1"), SubResource("Line_meter_health_25_2"), SubResource("Line_meter_health_25_3")])
 
+[sub_resource type="Resource" id="Line_swim_first_1"]
+script = ExtResource("3_dl")
+id = &"swim_first_1"
+speaker_id = &"player"
+text_es = "Nadar cansa. Aquí afuera no hay dónde coger aire."
+text_en = "Swimming tires you. Out here there's nowhere to catch your breath."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_swim_first_2"]
+script = ExtResource("3_dl")
+id = &"swim_first_2"
+speaker_id = &"player"
+text_es = "A nado se va la fuerza volando. Mejor no alejarme mucho."
+text_en = "Swimming eats your strength fast. Better not stray too far."
+emotion = 5
+
+[sub_resource type="Resource" id="State_swim_first"]
+script = ExtResource("2_ds")
+state = &"swim_first"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_swim_first_1"), SubResource("Line_swim_first_2")])
+
+[sub_resource type="Resource" id="Line_winded_1"]
+script = ExtResource("3_dl")
+id = &"winded_1"
+speaker_id = &"player"
+text_es = "No doy ni una brazá más. Floto un rato y cojo aire."
+text_en = "Not one more stroke. I'll float a while and get my breath."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_winded_2"]
+script = ExtResource("3_dl")
+id = &"winded_2"
+speaker_id = &"player"
+text_es = "Me quedé sin fuerza. Boca arriba, tranquilo, que ya se me pasa."
+text_en = "I'm spent. On my back, easy, it'll pass."
+emotion = 4
+
+[sub_resource type="Resource" id="State_winded"]
+script = ExtResource("2_ds")
+state = &"winded"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_winded_1"), SubResource("Line_winded_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded")])
 id = &"meter_voices"
