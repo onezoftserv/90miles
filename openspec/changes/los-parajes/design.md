@@ -44,7 +44,16 @@ Tests and the dev scenes that build the sandbar directly see it as drawn, and sh
 
 ## D8. Difficulty
 
-See tasks.md "Measured with the run bot" for the numbers; targets from the rebalance pass (careful nothing carried 35-55%, veteran at most 65%, novice nothing at most 15%).
+Targets from the rebalance pass: careful nothing carried 35-55%, veteran at most 65%, novice nothing at most 15%. Measured on the same code with dressing on and off (`--set=res://resources/islands/<id>.tres:parajes/zones=Vector2i(0,0)` lays no paraje, so the island is the one drawn), seeds 1-20:
+
+| Policy | dressed | as drawn |
+| --- | --- | --- |
+| Careful solo (attentive, sight 11) | 9 | 9 |
+| Careful four | 7 | 6 |
+| Novice solo | 0 | 0 |
+| Veteran solo (`--meta=0`) | 10 | 8 |
+
+Every swing is inside the noise (sd about 2 wins of 20). The dressed sandbar holds a careful player longer (first stay 550-700 s against 548 s: there is more to pick up) and the coast cay shorter (350-480 s against about 520 s: they arrive carrying more), and lowest thirst on islands 1-2 drops by about 3 points; later islands are unchanged. The novice gets one island further at the median (5 against 4) without winning. Nothing was tuned.
 
 ## D9. Reference games
 
