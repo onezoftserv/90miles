@@ -115,6 +115,10 @@ var fe: FalseShore = FalseShore.new()
 var cutter: CrossingCutter = CrossingCutter.new()
 ## el-estrecho: true once this crossing rides the Strait's current (the final crossing, plan known).
 var in_strait: bool = false
+## la-jefa-avisa: the index of the tiger's pass in the plan (TigerPass), or -1; every peer holds it
+## (the play state's "boss"). `boss_hit` is what it takes unshooed (host).
+var boss_pass: int = -1
+var boss_hit: float = 0.0
 
 var _session: CoopSession
 # Host: seconds each rider has stood at their bow spot, aboard, untied and not paddling.
@@ -149,7 +153,7 @@ var _shoo_points: Dictionary[int, RescuePoint] = {}
 ## Builds the crossing for `peer_ids` under `session`. The host rolls and sends the plan; a client
 ## waits for it. Called on every peer when `IslandRoutes.route_started` fires. fogon-a-bordo: the
 ## host seeds a fitted raft's stove with `stove_state` (IslandRoutes.departure_stove).
-static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int], starting_integrity: float, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, fitted: Array[StringName] = [], stove_state: Dictionary = {}) -> Crossing:
+static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int], starting_integrity: float, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, fitted: Array[StringName] = [], stove_state: Dictionary = {}, tiger_hit: float = 0.0) -> Crossing:
 	var number: int = next_serial(session)
 	session.set_meta(SESSION_SERIAL_META, number + 1)
 	var crossing := SCENE.instantiate() as Crossing
@@ -180,7 +184,12 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning)
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
 		rolled = EstrechoPass.applied(rolled, final, crossing.tuning)
+		# la-jefa-avisa: a tiger that heard the raft leave follows it out once (IslandRoutes.departure_ram).
+		rolled = TigerPass.applied(rolled, tiger_hit, crossing.tuning)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
+	if rolled != null and rolled.boss_beat != null:
+		crossing.boss_pass = rolled.index_of(rolled.boss_beat as CrossingBeat)
+		crossing.boss_hit = tiger_hit
 	if rolled != null:
 		crossing.stove.seed(crossing, stove_state)
 		# Every peer in the run heard the route start just before, so it has this crossing. A peer
@@ -673,6 +682,29 @@ func is_shooed(beat: CrossingBeat) -> bool:
 	return plan != null and shooed.has(plan.index_of(beat))
 
 
+## la-jefa-avisa: whether beat `index` is the tiger's pass.
+func is_boss_pass(index: int) -> bool:
+	return boss_pass >= 0 and index == boss_pass
+
+
+## Host: what an unshooed shark pass `beat` takes from the vessel: the tiger's vessel damage for her
+## pass (la-jefa-avisa), a reef shark's otherwise.
+func shark_hit_for(beat: CrossingBeat) -> float:
+	if plan != null and boss_hit > 0.0 and is_boss_pass(plan.index_of(beat)):
+		return boss_hit
+	return tuning.shark_hit
+
+
+# Clients and joiners: the host's tiger pass, when it names a shark pass of the plan.
+func _read_boss(value: Variant) -> void:
+	if not value is int or plan == null:
+		return
+	var index: int = value
+	var beat := plan.beat_at(index)
+	if index == -1 or (beat != null and beat.kind == CrossingBeat.Kind.SHARK_PASS):
+		boss_pass = index
+
+
 ## Host: the shark pass of beat `index` is shooed off, when a rider's hold completes before its
 ## strike: it leaves and bites and hits nothing. False once it struck, or for anything else.
 func shoo_shark(index: int) -> bool:
@@ -844,6 +876,7 @@ func play_state() -> Dictionary:
 	play["drift_mode"] = int(drift.mode)
 	play["stove"] = stove.to_array()
 	play["cutter"] = cutter.to_array()
+	play["boss"] = boss_pass
 	return play
 
 
@@ -859,6 +892,7 @@ func apply_play(play: Dictionary) -> void:
 	bottle.read(play.get("bottle"), self)
 	stove.read(play.get("stove"), self)
 	cutter.read(play.get("cutter"))
+	_read_boss(play.get("boss"))
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):

@@ -236,6 +236,17 @@ static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSessio
 	return shown
 
 
+## la-jefa-avisa: the line a raft's launch prompt adds while el tigre hunts within earshot of the
+## raft, so a launch now would carry her pass at sea (TigerHunt.rammer). It never refuses the launch.
+static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if raft == null or run_session == null or raft.max_integrity <= 0.0:
+		return shown
+	if TigerHunt.rammer(run_session, raft.global_position) != null:
+		shown.append(words.line(&"tiger_near", locale))
+	return shown
+
+
 ## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
 ## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
 ## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
@@ -397,6 +408,7 @@ func tick(delta: float) -> void:
 	if raft != null and target == raft.interactable:
 		shown.append_array(raft_lines(raft, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
+		shown.append_array(tiger_lines(raft, session, text, _locale()))
 		shown.append_array(companion_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, raft.global_position, body, session, text, _locale()))
 	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too.
 	var sighting := target as RouteSighting

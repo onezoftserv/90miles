@@ -18,9 +18,9 @@ const PROMPT_TAKE: StringName = &"caldero_take"
 ## Above the fire's Feed point (1) and its put-out (0): the pot asks only when the hand says so.
 const POINT_PRIORITY: int = 2
 const SEPARATOR: String = ","
-const TIN: Color = Color(0.52, 0.49, 0.53)
-const TIN_DARK: Color = Color(0.35, 0.34, 0.32)
-const BROTH: Color = Color(0.85, 0.63, 0.4)
+## art-objetos: its look on the fire: `empty`, then `broth_1` to `broth_3` as more goes in.
+const ART: SpriteFrames = preload("res://assets/art/structures/caldero_frames.tres")
+const ART_FOOT_PX: float = -6.0
 
 var table: CalderoTable = null
 ## The pot stands on this fire.
@@ -220,11 +220,13 @@ func _physics_process(_delta: float) -> void:
 func _draw() -> void:
 	if not mounted:
 		return
-	draw_rect(Rect2(-5.0, -13.0, 10.0, 7.0), TIN_DARK)
-	draw_rect(Rect2(-4.0, -12.0, 8.0, 5.0), TIN)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-objetos: the pot's look for what is in it.
+func look() -> StringName:
 	var count: int = ids().size()
-	if count > 0:
-		draw_rect(Rect2(-4.0, -12.0, 8.0, 1.0 + count), BROTH)
+	return &"empty" if count <= 0 else StringName("broth_%d" % mini(count, 3))
 
 
 func _empty() -> void:

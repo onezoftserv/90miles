@@ -12,12 +12,14 @@ const LAYER: int = 4
 ## Shown while this peer's player is this many tiles from the boss.
 const NEAR_TILES: float = 18.0
 const BAR_SIZE: Vector2 = Vector2(180.0, 6.0)
-const TOP_PX: float = 30.0
+## la-jefa-avisa: under the clock, journey and objective rows (y 4 to 42) and the libreta's card
+## beneath them (y 44 to 82), so it never covers the rows it used to draw across.
+const TOP_PX: float = 94.0
 const FONT_PX: int = 8
 ## How much larger than its kind the boss is drawn.
 const BOSS_SCALE: float = 1.6
 const LINES: Dictionary[StringName, Array] = {
-	&"hunting": ["Ronda el cayo: embiste la balsa que sale", "It circles the cay: it rams a raft that leaves"],
+	&"hunting": ["Ronda el cayo: sigue la balsa que sale", "It circles the cay: it follows a raft out"],
 	&"driven": ["Se fue mar afuera... por ahora", "It went out to sea... for now"],
 	&"enraged": ["¡Está brava!", "It is enraged!"],
 }

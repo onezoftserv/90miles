@@ -7,11 +7,9 @@ extends Interactable
 
 const PROMPT_ID: StringName = &"manual_stand"
 const PROMPT_SHORT_ID: StringName = &"manual_stand_short"
-const STONE: Color = Color("#847e87")
-const STONE_DARK: Color = Color("#595652")
-const COVER: Color = Color("#663931")
-const PAPER: Color = Color("#eec39a")
-const STRAP: Color = Color("#df7126")
+## art-objetos: its look, `found_0` to `found_3`, then `done`.
+const ART: SpriteFrames = preload("res://assets/art/structures/manual_stand_frames.tres")
+const ART_FOOT_PX: float = 4.0
 
 ## Pages found and pages there are, and whether it has been put together, on this peer.
 var found: int = 0
@@ -54,10 +52,12 @@ func prompt_target(_by: Node, locale: String) -> String:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-7.0, -2.0, 14.0, 6.0), STONE_DARK)
-	draw_rect(Rect2(-6.0, -3.0, 12.0, 6.0), STONE)
-	draw_rect(Rect2(-4.0, -4.0, 8.0, 5.0), COVER)
-	for i: int in mini(found, 3):
-		draw_rect(Rect2(-3.0, -3.0 + float(i), 6.0, 1.0), PAPER)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-objetos: the covers on their rock with a page more under the stone for each one found (up
+## to three drawn), then `done`, strapped together.
+func look() -> StringName:
 	if done:
-		draw_rect(Rect2(-1.0, -4.0, 2.0, 5.0), STRAP)
+		return &"done"
+	return StringName("found_%d" % clampi(found, 0, 3))

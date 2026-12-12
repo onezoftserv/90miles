@@ -7,15 +7,20 @@ script = ExtResource("1_weather")
 id = &"brisa"
 name_es = "Brisa"
 name_en = "Trade wind"
-description_es = "Después de la turbonada se queda soplando la brisa del este, parejita y fresca. Las matas se inclinan y una vela coge viento; una balsa sin gobierno se va de lado pa'l este."
-description_en = "After the squall the east wind stays on, steady and cool. The bushes lean and a sail catches the wind; a raft nobody steers slides off east."
-hint_es = "Con vela, es la hora de zarpar."
-hint_en = "With a sail, this is the hour to leave."
+description_es = "La brisa del este, parejita y fresca: se queda soplando después de la turbonada, y en el arrecife algunas mañanas se levanta sola. Las matas se inclinan y una vela coge viento; una balsa sin gobierno se va de lado pa'l este."
+description_en = "The east wind, steady and cool: it stays on after the squall, and out on the reef some mornings it rises on its own. The bushes lean and a sail catches the wind; a raft nobody steers slides off east."
+hint_es = "Con vela, zarpa ahora: la brisa no dura."
+hint_en = "With a sail, leave now: the wind does not last."
 kind = 0
 context = 2
 is_clear = true
-trigger = 1
+trigger = 0
 roll_weight = 0.0
+family_weights = Dictionary[int, float]({
+1: 0.25,
+3: 1.0
+})
+allowed_phases = Array[int]([1])
 duration_s = 180.0
 followed_by_weather_id = &"calm"
 tell = 2

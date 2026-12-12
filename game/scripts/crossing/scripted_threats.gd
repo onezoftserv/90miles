@@ -16,10 +16,10 @@ func resolve(event: CrossingBeat, crossing: Crossing) -> void:
 				crossing.hole_vessel(event)
 		CrossingBeat.Kind.SHARK_PASS:
 			if not crossing.is_shooed(event):
-				_shark_pass(crossing)
+				_shark_pass(crossing, event)
 
 
-func _shark_pass(crossing: Crossing) -> void:
+func _shark_pass(crossing: Crossing, event: CrossingBeat) -> void:
 	for peer: int in crossing.peers():
 		if crossing.rider_state(peer) != Crossing.Rider.IN_WATER:
 			continue
@@ -27,4 +27,4 @@ func _shark_pass(crossing: Crossing) -> void:
 		if meters.has_status(DataEnums.Status.BLEEDING) or meters.energy < crossing.tuning.shark_energy_threshold:
 			crossing.bite_swimmer(peer)
 			return
-	crossing.hit_vessel(crossing.tuning.shark_hit, true)
+	crossing.hit_vessel(crossing.shark_hit_for(event), true)

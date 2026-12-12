@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/picua_frames.tres" id="9_frames"]
 
 [sub_resource type="Resource" id="Resource_reef"]
 script = ExtResource("2_rule")
@@ -24,6 +25,7 @@ description_en = "Little silver knives that move in a school along the shore. Th
 hint_es = "Guarda lo que brilla antes de meterte, o tíralo al agua lejos de ti. Si matas tres, las otras se van."
 hint_en = "Put away what shines before you go in, or throw it in the water away from you. Kill three and the rest leave."
 category = 0
+sprite_frames = ExtResource("9_frames")
 health = 4
 speed_tiles_s = 4.0
 damage = 4.0

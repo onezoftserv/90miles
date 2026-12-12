@@ -25,8 +25,8 @@ ref_id = &"brisa"
 
 [resource]
 script = ExtResource("1_route")
-description_es = "La balsa con su vela de lona, cuando sopla la brisa que deja la turbonada: se cruza en un pestañazo. La brisa empuja pa'l este si nadie gobierna, y si viene un chubasco con la vela suelta, te bota de lado y te pasas del cayo."
-description_en = "The raft with its tarp sail, when the trade wind the squall leaves behind is blowing: you cross in a blink. The wind pushes east if nobody steers, and if a squall comes with the sail still set, it throws you sideways and you sail past the cay."
+description_es = "La balsa con su vela de lona, cuando sopla la brisa (la que deja la turbonada, o la que se levanta algunas mañanas en el arrecife): se cruza en un pestañazo. La brisa empuja pa'l este si nadie gobierna, y si viene un chubasco con la vela suelta, te bota de lado y te pasas del cayo."
+description_en = "The raft with its tarp sail, when the trade wind is blowing (the one the squall leaves behind, or the one that rises some mornings out on the reef): you cross in a blink. The wind pushes east if nobody steers, and if a squall comes with the sail still set, it throws you sideways and you sail past the cay."
 requirements = Array[ExtResource("2_condition")]([SubResource("Resource_built"), SubResource("Resource_sail"), SubResource("Resource_wind")])
 capacity_mode = 0
 starter_kind = 0

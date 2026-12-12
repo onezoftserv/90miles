@@ -310,6 +310,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"raft_state": PackedStringArray("Balsa %d/%d", "Raft %d/%d"),
 &"raft_warning": PackedStringArray("Así no llegas ni a la esquina.", "Won't even reach the corner."),
 &"raft_whole": PackedStringArray("Entera: las amarras aguantan.", "Whole: the lashings will hold."),
+&"tiger_near": PackedStringArray("La Jefa ronda: te va a seguir", "La Jefa is near: she follows"),
 &"rest_count": PackedStringArray("%d de %d durmiendo", "%d of %d asleep"),
 &"rest_get_up": PackedStringArray("Cualquier tecla pa' levantarte", "Any key to get up"),
 &"rest_hint_siesta": PackedStringArray("[%s] Echar una siesta", "[%s] Take a siesta"),

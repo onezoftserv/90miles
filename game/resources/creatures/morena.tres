@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/morena_frames.tres" id="9_frames"]
 
 [sub_resource type="Resource" id="Resource_reef"]
 script = ExtResource("2_rule")
@@ -23,6 +24,7 @@ description_en = "It lives in the holes of the reef and never comes out for anyt
 hint_es = "Mira las burbujas y pasa agachao o por otro lao. Con la lanza puedes pincharla en el hueco antes de que te vea; frita es buena."
 hint_en = "Watch for the bubbles and go past crouched or the other way. With the spear you can jab it in its hole before it sees you; fried, it is good eating."
 category = 0
+sprite_frames = ExtResource("9_frames")
 health = 20
 damage = 15.0
 attack_cooldown_s = 1.0

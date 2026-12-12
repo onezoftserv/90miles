@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
 [ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
 [ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/gull_colony_frames.tres" id="9_frames"]
 
 [sub_resource type="Resource" id="Resource_stir"]
 script = ExtResource("4_stir")
@@ -33,5 +34,6 @@ category = 1
 domains = Array[int]([0])
 disposition = 2
 stir = SubResource("Resource_stir")
+sprite_frames = ExtResource("9_frames")
 drawn_shape = &"gull_colony"
 spawn_rules = Array[ExtResource("2_rule")]([])

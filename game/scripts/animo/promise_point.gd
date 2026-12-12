@@ -7,11 +7,9 @@ extends Interactable
 ## as a candle stub and a coin on the sand, lit once anyone here has promised. Drawing only.
 
 const PROMPT: StringName = &"make_promise"
-const WAX: Color = Color("#cbdbfc")
-const WAX_SHADE: Color = Color("#9badb7")
-const FLAME: Color = Color("#fbf236")
-const FLAME_CORE: Color = Color("#ffffff")
-const COIN: Color = Color("#d9a066")
+## art-objetos: its look, the candle stub and coin `unlit`, or `lit`.
+const ART: SpriteFrames = preload("res://assets/art/structures/promise_candle_frames.tres")
+const ART_FOOT_PX: float = 3.0
 
 ## The island's keeper, which answers who may promise here.
 var keeper: AnimoPlaces = null
@@ -36,9 +34,9 @@ func usable_by(by: Node) -> bool:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-1.0, -1.0, 2.0, 4.0), WAX)
-	draw_rect(Rect2(0.0, 0.0, 1.0, 3.0), WAX_SHADE)
-	draw_rect(Rect2(3.0, 2.0, 2.0, 1.0), COIN)
-	if lit:
-		draw_rect(Rect2(-1.0, -3.0, 2.0, 2.0), FLAME)
-		draw_rect(Rect2(-1.0, -2.0, 1.0, 1.0), FLAME_CORE)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-objetos: `lit` once anyone here has promised, else `unlit`.
+func look() -> StringName:
+	return &"lit" if lit else &"unlit"

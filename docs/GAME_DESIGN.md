@@ -99,7 +99,7 @@ A day is 12 real minutes: dawn (1), day (5), dusk (1), night (5). One in-game ho
 | Weather | Effect | Tell |
 | --- | --- | --- |
 | Scorching calm | Heat ×2, no wind for sails, clear horizon (binoculars work) | White sky |
-| Trade wind | Sails work, raft drifts east if unsteered | Palms lean |
+| Trade wind | Sails work, raft drifts east if unsteered, heat ×1. Blows 3 minutes after every squall, and some mornings on its own: 1 in 4 on a reef, 1 in 13 on the coast cay, never on the sandbar (`el-alisio`) | Palms lean; the weather window reads "Brisa" |
 | Squall | 2-minute storm: raft damage, fire goes out, patrols stay in port | Dark line on horizon 1 min before |
 | Fog | Islands hidden, searchlights useless, sharks hunt by smell (blood matters more) | Gray screen edges |
 | Hurricane (storm key only) | Environmental boss: survive the night, rebuild | NPC warns a day ahead |

@@ -181,4 +181,4 @@ func test_the_mood_draws_each_step_on_any_peer() -> void:
 	var colony := rig.creature(&"gull_colony", Vector2i(2, 4))
 	var look := colony.get_node(^"Mood") as CreatureMood
 	look.step(0.1)
-	assert_eq(look.shape, &"gull_colony", "a creature with no frames is drawn from its shape")
+	assert_eq(look.shape, &"", "art-bestiario: the colony has frames, so the mood draws no shape under its marks")

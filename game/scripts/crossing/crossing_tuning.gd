@@ -50,6 +50,10 @@ const PLANK_ID: StringName = &"plank"
 @export var hazard_lead_s: float
 ## The shark's fin circles its side this long before it strikes.
 @export var shark_lead_s: float
+## la-jefa-avisa: the tiger's pass at sea (TigerPass) comes this many seconds into the crossing,
+## and no rock, debris or flotsam comes within `boss_pass_clear_s` of it.
+@export var boss_pass_at_s: float = 9.0
+@export var boss_pass_clear_s: float = 2.0
 
 @export_group("Paddling")
 ## Tiles per second one rider paddling moves the vessel, and two or more on the same side.

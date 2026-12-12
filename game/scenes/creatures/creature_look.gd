@@ -6,6 +6,8 @@ extends Node2D
 ## `state_id` and draws them: the animation CreatureAnim picks, the airborne and perch lifts, the
 ## shadow on the ground and the water-line material, from the creature art data. It never writes
 ## the creature. A creature without frames (a boss proxy) draws nothing and never plays.
+## art-bestiario: a sleeping creature plays `sleep`, and one without a brain plays the step its stir
+## meter stands at (`rustle`, `alert`, `swarm`), when its frames have that animation.
 ## CreatureRig processes no frames, so the tests drive `step` themselves.
 
 const WATERLINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
@@ -15,6 +17,10 @@ const PERCH_SORT_PX: float = 1.0
 ## el-rebote: a windup that ends from at least this far along is a strike released (one cut short
 ## early is not).
 const RELEASE_FROM: float = 0.5
+## art-bestiario: what a sleeping creature plays, and what a brainless one plays at each stir step
+## past calm (Stir.Level RUSTLE, ALERT, SWARM).
+const SLEEP: StringName = &"sleep"
+const STIR_STEPS: Array[StringName] = [&"rustle", &"alert", &"swarm"]
 
 @export var art: CreatureArt
 
@@ -55,7 +61,7 @@ func step(delta: float) -> void:
 	var facing: Vector2 = _rider_facing(rider, creature.facing) if rider != null else creature.facing
 	# On a head it stands still, however its rider moves.
 	_anim.observe(Vector2.ZERO if rider != null else creature.position, delta)
-	var animation: StringName = _anim.update(frames, entry, state, facing, delta)
+	var animation: StringName = _anim.update(frames, entry, animation_key(creature, frames, state), facing, delta)
 	if animation.is_empty():
 		_show_nothing()
 		return
@@ -161,6 +167,18 @@ func _place(entry: CreatureArtEntry, state: StringName, frame_height: float) -> 
 func _show_nothing() -> void:
 	sprite.visible = false
 	shadow.visible = false
+
+
+## art-bestiario: the name the animation is picked by: `sleep` while the creature sleeps, the stir
+## step of a creature without a brain (`state` empty), each only when `frames` has it; else `state`.
+static func animation_key(creature: Creature, frames: SpriteFrames, state: StringName) -> StringName:
+	if creature.asleep and frames.has_animation(SLEEP):
+		return SLEEP
+	if state.is_empty() and creature.stir_level > 0:
+		var step: StringName = STIR_STEPS[clampi(creature.stir_level, 1, STIR_STEPS.size()) - 1]
+		if frames.has_animation(step):
+			return step
+	return state
 
 
 # The creature's synced state as the brain names it, in lower case; &"" without a brain.

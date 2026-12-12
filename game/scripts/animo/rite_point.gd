@@ -9,11 +9,9 @@ extends Interactable
 
 const PROMPT_CROSS: StringName = &"rite_cross"
 const PROMPT_FLOWER: StringName = &"rite_flower"
-const PETAL: Color = Color("#d95763")
-const PETAL_PALE: Color = Color("#eec39a")
-const HEART: Color = Color("#fbf236")
-const LEAF: Color = Color("#6abe30")
-const LEAF_DARK: Color = Color("#37946e")
+## art-objetos: the shore's `wild` flowers, and the flower `laid` once one was cast from here.
+const ART: SpriteFrames = preload("res://assets/art/structures/rite_flowers_frames.tres")
+const ART_FOOT_PX: float = 6.0
 
 ## Its number among the island's rite points, the same on every peer.
 var index: int = 0
@@ -51,15 +49,16 @@ func prompt_id_for(by: Node) -> StringName:
 
 func _draw() -> void:
 	# Beside a memorial the place itself is the mark; the shore has its wild flowers.
+	for frame: StringName in looks():
+		PropLook.draw(self, ART, frame, ART_FOOT_PX)
+
+
+## art-objetos: what is drawn here, in order: the shore's wild flowers (none beside a memorial),
+## then the laid flower once any was cast.
+func looks() -> Array[StringName]:
+	var out: Array[StringName] = []
 	if memorial == null:
-		draw_rect(Rect2(-6.0, 1.0, 1.0, 3.0), LEAF_DARK)
-		draw_rect(Rect2(-7.0, -1.0, 3.0, 2.0), PETAL)
-		draw_rect(Rect2(-6.0, -1.0, 1.0, 1.0), HEART)
-		draw_rect(Rect2(4.0, 2.0, 1.0, 3.0), LEAF)
-		draw_rect(Rect2(3.0, 0.0, 3.0, 2.0), PETAL_PALE)
-		draw_rect(Rect2(4.0, 0.0, 1.0, 1.0), HEART)
-		draw_rect(Rect2(-1.0, 4.0, 1.0, 2.0), LEAF)
+		out.append(&"wild")
 	if flowers > 0:
-		draw_rect(Rect2(0.0, -4.0, 3.0, 2.0), PETAL)
-		draw_rect(Rect2(1.0, -4.0, 1.0, 1.0), HEART)
-		draw_rect(Rect2(1.0, -2.0, 1.0, 2.0), LEAF_DARK)
+		out.append(&"laid")
+	return out

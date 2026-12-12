@@ -14,6 +14,8 @@ turtle = ExtResource("4_turtle")
 route_frames = Dictionary[StringName, SpriteFrames]({
 &"wreck_repair": ExtResource("5_wreck")
 })
+crossing_pod_offsets = Array[Vector2]([Vector2(-50, -10), Vector2(46, 8)])
+crossing_pod_phases = Array[int]([0, 1])
 offsets = Dictionary[int, Vector2]({
 1: Vector2(0, -7),
 4: Vector2(0, -2)

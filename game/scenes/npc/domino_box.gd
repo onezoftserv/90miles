@@ -4,18 +4,15 @@ extends Node2D
 ## lock point. A tap on the lock is a try at the dials (the DominoKeeper opens the dial panel for
 ## that player); with a tool that can force it in hand the prompt and the hold are the tool verb's
 ## ("Forzar", slow), and the keeper makes the noise while the hold runs. Open, it takes no more
-## presses. The DominoKeeper puts one in the session at the same path on every peer; the drawing is
-## a few rectangles in master palette colours (no new art) and changes nothing.
+## presses. The DominoKeeper puts one in the session at the same path on every peer; it draws its
+## own frame (art-objetos: `locked` with the domino tile on its lock, `open` with the lid up), and
+## the drawing changes nothing.
 
 const GROUP: StringName = &"domino_boxes"
 const TOOL_KIND: StringName = &"domino_lock"
 const PROMPT_ID: StringName = &"domino_lock"
-## Master palette: the wood, its shade, the outline, the tile and its pips.
-const WOOD: Color = Color("8f563b")
-const WOOD_DARK: Color = Color("663931")
-const OUTLINE: Color = Color("222034")
-const TILE: Color = Color("ffffff")
-const INSIDE: Color = Color("45283c")
+const ART: SpriteFrames = preload("res://assets/art/structures/domino_box_frames.tres")
+const ART_FOOT_PX: float = 1.0
 
 ## Whether the lock gave (every peer, as the host said).
 var opened: bool = false
@@ -44,16 +41,9 @@ func set_opened(value: bool) -> void:
 
 
 func _draw() -> void:
-	# A 14x10 box on its cell's centre, feet at the origin.
-	draw_rect(Rect2(-8.0, -11.0, 16.0, 12.0), OUTLINE)
-	draw_rect(Rect2(-7.0, -10.0, 14.0, 10.0), WOOD)
-	draw_rect(Rect2(-7.0, -4.0, 14.0, 4.0), WOOD_DARK)
-	if opened:
-		draw_rect(Rect2(-6.0, -9.0, 12.0, 4.0), INSIDE)
-		return
-	# The lock: a domino tile with its bar and two pips.
-	draw_rect(Rect2(-3.0, -8.0, 6.0, 7.0), OUTLINE)
-	draw_rect(Rect2(-2.0, -7.0, 4.0, 5.0), TILE)
-	draw_rect(Rect2(-2.0, -5.0, 4.0, 1.0), OUTLINE)
-	draw_rect(Rect2(-1.0, -7.0, 1.0, 1.0), OUTLINE)
-	draw_rect(Rect2(0.0, -3.0, 1.0, 1.0), OUTLINE)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-objetos: `open` once the lock gave, else `locked`.
+func look() -> StringName:
+	return &"open" if opened else &"locked"

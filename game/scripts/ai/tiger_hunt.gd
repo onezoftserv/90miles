@@ -96,16 +96,39 @@ func drive_off(creature: Creature, from: Vector2) -> void:
 		session.tell_feat(&"drive_off_el_tigre")
 
 
-## Host: the integrity a raft launching from `session`'s island loses to a hunting tiger there (0
-## with none). Only one tiger rams, once.
-static func ram_for(session: Node) -> float:
+## Host: the integrity a raft launching at `at` (a global position) from `session`'s island loses
+## to a hunting tiger there: its vessel damage when it hunts within its hearing radius of the launch
+## (la-jefa-avisa: a launch is loud, and one out of its earshot slips past it), else 0. Only one
+## tiger rams, once. With no `at` the distance is not asked (the old rule; tests of the hunt only).
+static func ram_for(session: Node, at: Variant = null) -> float:
+	var tiger := rammer(session, at)
+	return tiger.data.vessel_damage if tiger != null else 0.0
+
+
+## Every peer: the tiger that would ram a raft launching at `at` from `session`'s island now, or
+## null. On a client it reads what is synced: alive, and not shown as driven off (CreatureTell).
+static func rammer(session: Node, at: Variant = null) -> Creature:
 	if session == null or not session.is_inside_tree():
-		return 0.0
+		return null
 	for node: Node in session.get_tree().get_nodes_in_group(Creature.GROUP):
 		var creature := node as Creature
 		if creature == null or not session.is_ancestor_of(creature) or creature.is_queued_for_deletion():
 			continue
-		var tiger := creature.brain as TigerHunt
-		if tiger != null and tiger.hunting(creature):
-			return creature.data.vessel_damage
-	return 0.0
+		if creature.data == null or creature.data.behavior != CreatureData.Behavior.TIGER_HUNT or creature.data.vessel_damage <= 0.0:
+			continue
+		if not _hunts_now(creature):
+			continue
+		if at is Vector2 and creature.global_position.distance_to(at) > creature.data.hearing_radius_tiles * CreatureNav.TILE:
+			continue
+		return creature
+	return null
+
+
+# Whether `creature` hunts now: its brain's state on the host, the synced state elsewhere.
+static func _hunts_now(creature: Creature) -> bool:
+	if creature.slain or creature.health_left <= 0.0:
+		return false
+	var tiger := creature.brain as TigerHunt
+	if tiger != null:
+		return tiger.hunting(creature)
+	return CreatureTell.state_of(creature) != &"driven_off"

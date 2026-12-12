@@ -134,6 +134,86 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "hutia",
+      "size": [160, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "hutia.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "stray_dog",
+      "size": [312, 16],
+      "cell": [24, 16],
+      "layers": [
+        {"hand": "stray_dog.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "fisherman_dog",
+      "size": [256, 16],
+      "cell": [32, 16],
+      "layers": [
+        {"hand": "fisherman_dog.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "gull_colony",
+      "size": [288, 16],
+      "cell": [32, 16],
+      "layers": [
+        {"hand": "gull_colony.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "morena",
+      "size": [112, 24],
+      "cell": [16, 24],
+      "layers": [
+        {"hand": "morena.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "aguaviva",
+      "size": [96, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "aguaviva.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "picua",
+      "size": [100, 10],
+      "cell": [20, 10],
+      "layers": [
+        {"hand": "picua.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "el_tigre",
+      "size": [240, 72],
+      "cell": [48, 24],
+      "layers": [
+        {"hand": "el_tigre.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

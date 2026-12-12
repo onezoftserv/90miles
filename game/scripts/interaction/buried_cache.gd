@@ -8,11 +8,9 @@ extends Interactable
 
 const KIND: StringName = &"buried_cache"
 const PROMPT_ID: StringName = &"dig_cache"
-## Simple drawn shapes until it has art: turned sand, a darker rim, two sticks.
-const SAND_TURNED: Color = Color("#d9a066")
-const SAND_RIM: Color = Color("#8f563b")
-const STICK: Color = Color("#663931")
-const HOLE: Color = Color("#45283c")
+## art-objetos: its look, `buried` (turned sand, two crossed sticks) or `dug` (the open hole).
+const ART: SpriteFrames = preload("res://assets/art/structures/buried_cache_frames.tres")
+const ART_FOOT_PX: float = 4.0
 
 ## Dug up, on this peer.
 var dug: bool = false:
@@ -33,15 +31,9 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	if dug:
-		draw_rect(Rect2(-6.0, -3.0, 12.0, 7.0), SAND_RIM)
-		draw_rect(Rect2(-5.0, -2.0, 10.0, 5.0), HOLE)
-		draw_rect(Rect2(-8.0, 2.0, 4.0, 2.0), SAND_TURNED)
-		draw_rect(Rect2(5.0, -4.0, 3.0, 2.0), SAND_TURNED)
-		return
-	draw_rect(Rect2(-6.0, -2.0, 12.0, 6.0), SAND_RIM)
-	draw_rect(Rect2(-5.0, -3.0, 10.0, 6.0), SAND_TURNED)
-	draw_rect(Rect2(-7.0, 1.0, 2.0, 1.0), SAND_RIM)
-	draw_rect(Rect2(6.0, -1.0, 1.0, 1.0), SAND_RIM)
-	draw_line(Vector2(-3.0, -3.0), Vector2(3.0, 3.0), STICK, 1.0)
-	draw_line(Vector2(3.0, -3.0), Vector2(-3.0, 3.0), STICK, 1.0)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-objetos: the turned mound with its crossed sticks, then the open hole once dug.
+func look() -> StringName:
+	return &"dug" if dug else &"buried"
