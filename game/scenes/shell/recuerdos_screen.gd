@@ -15,6 +15,15 @@ const PICK_SOUND: StringName = &"keepsake_pick"
 
 const HEADING: String = "Recuerdos"
 const LEVEL_LINE: String = "Experiencia %d de %d. %s"
+## sin-regalo: under the level, what it eases and how it moves, in the tuning's own numbers.
+const EASING_LINE: String = "Sed y hambre −%d%%, %s por isla, la guardia tarda %d s más en volver y, si caes, aguantas %d s más."
+const EASING_ITEMS: String = "coco y madera +%d%%"
+const EASING_ITEMS_APART: String = "coco +%d%%, madera +%d%%"
+const EASING_NONE: String = "El mar todavía no te afloja nada."
+const LEVEL_STEPS: String = "Perder sube %s; llegar baja %s."
+const ONE_LEVEL: String = "un nivel"
+const LEVELS: String = "%s niveles"
+const COUNT_WORDS: PackedStringArray = ["cero", "uno", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve"]
 const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Isla más lejana: %d"
 ## la-bitacora: the creature album's count, after the record.
 const ALBUM_PART: String = " · Álbum: %d de %d"
@@ -72,6 +81,7 @@ func show_profile(shown: Perfil) -> void:
 	AudioManager.play_sfx(PAGE_SOUND)
 	var tuning := Experiencia.tuning()
 	level.text = LEVEL_LINE % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level)]
+	level.text += "\n" + easing_text(shown.experiencia_level)
 	record.text = RECORD_LINE % [shown.runs, shown.landings, shown.best_island] if shown.runs > 0 else RECORD_NONE
 	var album_total: int = AlbumKeeper.total_kinds()
 	if shown.runs > 0 and not shown.album_seen.is_empty() and album_total > 0:
@@ -126,6 +136,28 @@ func show_profile(shown: Perfil) -> void:
 	else:
 		shown_buttons[0].grab_focus()
 		describe(ids[0])
+
+
+## sin-regalo: what Experiencia `level` eases, in the tuning's numbers, and how a run moves it:
+## "Sed y hambre −9%, coco y madera +75% por isla, ..." at level 3. The shares are the islands'
+## own, so the late islands stay thinner than the early ones.
+static func easing_text(level: int) -> String:
+	var tuning := Experiencia.tuning()
+	var at: int = Experiencia.clamp_level(level, tuning)
+	var steps: String = LEVEL_STEPS % [_levels_text(tuning.levels_per_loss), _levels_text(tuning.levels_per_win)]
+	if at <= 0:
+		return EASING_NONE + " " + steps
+	var nuts: int = roundi(Experiencia.island_share(at, tuning.palm_item_id, tuning) * 100.0)
+	var wood: int = roundi(Experiencia.island_share(at, &"driftwood", tuning) * 100.0)
+	var items: String = EASING_ITEMS % nuts if nuts == wood else EASING_ITEMS_APART % [nuts, wood]
+	var drains: int = roundi((1.0 - Experiencia.drain_factor(at, tuning)) * 100.0)
+	return EASING_LINE % [drains, items, roundi(Experiencia.patrol_bonus_s(at, tuning)), roundi(Experiencia.downed_bonus_s(at, tuning))] + " " + steps
+
+
+static func _levels_text(count: int) -> String:
+	if count == 1:
+		return ONE_LEVEL
+	return LEVELS % (COUNT_WORDS[count] if count >= 0 and count < COUNT_WORDS.size() else str(count))
 
 
 ## The keepsake buttons, top to bottom (one per id in `ids`).
