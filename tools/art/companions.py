@@ -18,13 +18,20 @@ Writes game/assets/art/characters/parts/<id>.png; the part's LookPart .tres besi
 written by hand. Nothing is written when any part is refused, and a second run writes the same
 bytes.
 
+la-tablilla: the recipe's "overlays" are status overlays, 32x32 stills laid over a companion's
+standing frame while a status holds (Dayana's splint). Each is drawn from its "rows" with its
+"legend" like a facing's frame 0, with no walk, pose or rim, and written to
+game/assets/art/characters/status/<id>.png; the status that shows it names the PNG in its NPC file.
+
 Recipe: {"parts": [{"id": "hair_papo", "over": "body_man", "outline": "#000000",
-"legend": {"K": "#000000", ...}, "down": [rows], "side": [rows], "up": [rows]}]}. Each facing
+"legend": {"K": "#000000", ...}, "down": [rows], "side": [rows], "up": [rows]}],
+"overlays": [{"id": "splint_dayana", "legend": {...}, "rows": [rows]}]}. Each facing
 holds 1 to 32 rows of exactly 32 characters, top row first; missing rows are empty. Row 0 stays
 empty (the bob would raise it out of the cell), and every legend key is drawn somewhere.
 
-Usage: python -I tools/art/companions.py [part ids] [--recipe tools/art/companions.json]
+Usage: python -I tools/art/companions.py [part or overlay ids] [--recipe tools/art/companions.json]
        [--parts game/assets/art/characters/parts] [--out game/assets/art/characters/parts]
+       [--status-out game/assets/art/characters/status]
        [--palette game/assets/art/palette/master_palette.png] [--tuning game/resources/art_tuning.tres]
 """
 import argparse
@@ -43,10 +50,12 @@ import rim  # noqa: E402
 HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_RECIPE = HERE / "companions.json"
 DEFAULT_PARTS = palette.ART / "characters" / "parts"
+DEFAULT_STATUS = palette.ART / "characters" / "status"
 ## How far each of the six walk frames is raised against frame 0 (a hair rises with the body's
 ## step on frames 1, 2, 4 and 5).
 BOB = (0, -1, -1, 0, -1, -1)
 PART_ID = re.compile(r"^hair_[a-z0-9_]+$")
+OVERLAY_ID = re.compile(r"^[a-z][a-z0-9_]*$")
 LEGEND_KEY = re.compile(r"^[A-Za-z0-9]$")
 EMPTY = "."
 
@@ -166,6 +175,36 @@ def build_part(part, parts_dir, palette_colours, outline_colours):
         raise CompanionError(str(error)) from error
 
 
+def build_overlay(entry, palette_colours):
+    """One status overlay (la-tablilla): its 32x32 still, drawn from its rows."""
+    for key in ("id", "legend", "rows"):
+        if key not in entry:
+            raise CompanionError(f"overlay {entry.get('id', '?')} has no \"{key}\"")
+    overlay_id = str(entry["id"])
+    if not OVERLAY_ID.match(overlay_id):
+        raise CompanionError(f"overlay id {overlay_id!r} is not lower-case letters, digits and _")
+    colours = _legend(entry, palette_colours)
+    frame = frame_of(entry, "rows", colours)
+    drawn = {key for row in entry["rows"] for key in row}
+    unused = sorted(set(colours) - drawn)
+    if unused:
+        raise CompanionError(f"{overlay_id}: legend {', '.join(unused)} is never drawn")
+    return frame
+
+
+def build_overlays(entries, out, palette_colours, log=print):
+    """Builds every overlay first, then writes them all, so a refused one leaves none behind."""
+    built = {}
+    for entry in entries:
+        built[str(entry.get("id"))] = build_overlay(entry, palette_colours)
+    out = pathlib.Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    for overlay_id, frame in built.items():
+        png.write_png(out / f"{overlay_id}.png", frame)
+        log(f"companions: {overlay_id} -> {out / (overlay_id + '.png')}")
+    return built
+
+
 def build_parts(parts, parts_dir, out, palette_colours, outline_colours, log=print):
     """Builds every part first, then writes them all, so a refused part leaves none behind."""
     built = {}
@@ -181,21 +220,32 @@ def build_parts(parts, parts_dir, out, palette_colours, outline_colours, log=pri
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("ids", nargs="*", help="the parts to build (default: all, in file order)")
+    parser.add_argument("ids", nargs="*", help="the parts and overlays to build (default: all, in file order)")
     parser.add_argument("--recipe", default=str(DEFAULT_RECIPE))
     parser.add_argument("--parts", default=str(DEFAULT_PARTS), help="the folder holding the body sheets")
     parser.add_argument("--out", default=str(DEFAULT_PARTS))
+    parser.add_argument("--status-out", default=str(DEFAULT_STATUS), help="where status overlays are written")
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
     parser.add_argument("--tuning", default=str(palette.TUNING))
     args = parser.parse_args(argv)
     try:
-        parts = load_recipe(args.recipe)["parts"]
+        recipe = load_recipe(args.recipe)
+        parts = recipe["parts"]
+        overlays = recipe.get("overlays", [])
+        if not isinstance(overlays, list):
+            raise CompanionError(f"{args.recipe}: \"overlays\" is not a list")
         if args.ids:
-            unknown = set(args.ids) - {p.get("id") for p in parts}
+            unknown = set(args.ids) - {p.get("id") for p in parts} - {o.get("id") for o in overlays}
             if unknown:
-                raise CompanionError(f"no such part: {', '.join(sorted(unknown))}")
+                raise CompanionError(f"no such part or overlay: {', '.join(sorted(unknown))}")
             parts = [p for p in parts if p.get("id") in args.ids]
-        build_parts(parts, args.parts, args.out, palette.load_palette(args.palette), palette.outline_set(args.tuning))
+            overlays = [o for o in overlays if o.get("id") in args.ids]
+        colours = palette.load_palette(args.palette)
+        # Every entry is built before anything is written, so a refused one leaves no file behind.
+        for entry in overlays:
+            build_overlay(entry, colours)
+        build_parts(parts, args.parts, args.out, colours, palette.outline_set(args.tuning))
+        build_overlays(overlays, args.status_out, colours)
     except (CompanionError, png.PngError, OSError, json.JSONDecodeError) as error:
         print(f"companions: {error}", file=sys.stderr)
         return 1

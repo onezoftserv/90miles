@@ -34,6 +34,10 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	if sprite != null and data != null:
 		sprite.texture = NpcLookData.frame_of(data.id)
+		# la-tablilla: a companion stands showing the statuses it joins with (Dayana, found
+		# splinting her own broken ankle).
+		if data.companion != null:
+			StatusOverlays.draw(sprite, data.companion.statuses, PackedStringArray(data.companion.initial_status_ids))
 
 
 ## The prompt's words for `by` (Interactable.prompt_target asks its parent): "Hablar con Ramón",

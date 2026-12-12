@@ -23,6 +23,9 @@ extends DataPart
 ## tomas: while active the companion boards nothing and, left on the island, stays of its own will
 ## (EndingRoleData.NpcEndState.STAYED) instead of being left behind. A talk takes it away.
 @export var stays_behind: bool = false
+## la-tablilla, drawing only: a 32x32 frame laid over the companion's standing figure while the
+## status holds (Dayana's splint), in the standing frame's layout; null draws nothing.
+@export var overlay: Texture2D = null
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
