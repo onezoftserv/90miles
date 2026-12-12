@@ -10,9 +10,8 @@
 
 ## Goals / Non-goals
 
-- Goals: the sandbar's third route from docs/ISLANDS.md, data-driven, the same on every peer with nothing sent. The player who hails a boat that goes past is told.
+- Goals: the sandbar's third route from docs/ISLANDS.md, data-driven, the same on every peer with nothing sent. The player who hails a boat that goes past is told. Ramón, met on the first reef, remembers the party his boat carried.
 - Non-goals:
-  - Ramón's memory of the trip on the first reef (task 4.1).
   - The coast cay's "Ramón's cove" quest route (4.2).
   - A day boat for the mirror (fishing-boat 4.2 decided against it).
   - A chance on the reef row (the reef keeps the boat whenever the row is picked, as `fishing-boat` decided).
@@ -42,6 +41,16 @@ The row's `starter_npc_id` is `ramon`, which no code read before. `IslandRoutes.
 ### D4. Placement and art are the reefs'
 The boat stands on the shore water nearest the raft site (`place_sightings`), drawn by `RouteSightingLook`'s boat with its lamp. On the sandbar that puts it on the inner curve, by the build site. No new art, prompt or crossing text.
 
+### D5. Ramón remembers the trip: a run flag and a greeting variant
+When a carrier with a name (`carriers[route_id]`) takes riders, the host sets the run flag `rode_with_<npc id>` (`IslandRoutes.rode_flag`), right after the route spends its cost. Run flags are the host's run memory already (favours, the inspector's bribe, a companion left behind), and `ConditionData.FLAG_SET` reads them. A boat that goes past sets nothing.
+
+Ramón's `greet` gets a variant: an entry of the same state name with the condition `FLAG_SET rode_with_ramon` and priority 1. It says two new lines (the trip, and that half the traps are his), then reuses his own two lines about the blue raft, so his story is told either way. With the favour's offer, the first talk stays 6 lines (the spec asks 5 to 7).
+
+- **Why `NpcTalk` had to change.** `DialogueStateData.conditions` and `priority` are documented ("Variant gate (returning or robbed greetings)", "the highest passing one wins") and the capture scene picks its states that way, but `NpcTalk._state` took the first entry by name. Now it takes, for the player who talks, the highest-priority entry whose conditions hold for them; an entry with no conditions always holds, and a tie goes to the first in the file. With no player (a prompt, a call-out) only the plain entries hold. `NpcKeeper` passes the talking player's body. No other NPC dialogue has conditions, so no other talk changes.
+- **The host picks; clients get ids.** As before, the host chooses the line ids and sends them to the talking player's peer, which looks them up in its own copy of the dialogue (`NpcTalk.line` searches every entry). The flag never leaves the host.
+- **The flag is the party's.** In co-op the boat takes everyone within 6 tiles, and a player who left another way still hears the memory if they meet Ramón. His lines speak to "los del banco", so this reads true enough; a per-player memory would need a per-player flag store, which nothing else needs.
+- **The inspector still wins.** When the fisheries inspector watches Ramón, his watched lines replace his favour's as before; he has no watched greeting, so the memory plays either way.
+
 ## Reference games
 
 - **Shattered Pixel Dungeon:** `Ghost.Quest.spawn` (actors/mobs/npcs/Ghost.java) puts the sad ghost on one sewer depth, by a die that grows likelier with each depth, at most once a run.
@@ -54,6 +63,11 @@ The boat stands on the shore water nearest the raft site (`place_sightings`), dr
 - **DST:** characters say short lines of their own when an action does not work (wiki: Quotes; Wilson/Quotes/Don't Starve Together, read only for how the lines are structured).
   - Borrowed: the failure is told by the player character in their own voice, over their head, instead of a system message.
   - Our line is our own Cuban Spanish, and only the hailer sees it.
+- **Remembering the trip (D5).**
+  - SPD: `Ghost.chat` and the quest's `given`/`processed` state (actors/mobs/npcs/Ghost.java), and `Wandmaker` likewise, pick what the NPC says from what already happened between the hero and them. Borrowed: an NPC's words follow from a past event. Rejected: the state living in the NPC's code; ours is a condition in the dialogue data.
+  - DCSS: monster speech is keyed by context in `dat/database/monspeak.txt`, with prefixes the speaker's situation decides. Borrowed: variants of one line set chosen by context, written as data.
+  - Brogue CE: monsters have no talk; nothing to borrow.
+  - DST: the wiki's Quotes pages show character lines that change with what the player did or carries. Borrowed: the idea that a character notices what you did. Our lines and condition are our own.
 
 ## Risks / Trade-offs
 

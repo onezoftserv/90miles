@@ -15,10 +15,13 @@ Built on 2026-12-12 on top of `las-cartas` (stacked after the queue), on main 45
 - [x] 2.4 `SandbarIsland.furnish` offers `IslandRoutes.offered_ids(layout)` with the layout's rows
 
 ## 3. Tests
-- [x] 3.1 `test_la_esperanza_solo.gd` (7, exactly 1 player offline)
-- [x] 3.2 `test_la_esperanza_net.gd` (2, host and client)
+- [x] 3.1 `test_la_esperanza_solo.gd` (9, exactly 1 player offline)
+- [x] 3.2 `test_la_esperanza_net.gd` (4, host and client)
 - [x] 3.3 Run unchanged: fishing boat, route sightings, content, HUD text, island layout, parajes; `test_run_bot` (seed 39) 6/6
 
-## 4. After
-- [ ] 4.1 Ramón remembers on the first reef that his boat took the party off the sandbar (a run flag and a line in `ramon_talk`)
-- [ ] 4.2 The coast cay's "Ramón's cove" with *La Esperanza II* (docs/ISLANDS.md, 40%): a quest route of its own
+## 4. Ramón remembers the trip (was "After" 4.1, built 2026-12-12)
+- [x] 4.1 Ramón remembers on the first reef that his boat took the party off the sandbar: the host sets the run flag `rode_with_ramon` when his boat takes riders (`IslandRoutes.rode_flag`), and `ramon_talk.tres` has a `greet` variant gated by it (two new lines, then the blue raft)
+- [x] 4.2 `NpcTalk` honours a state's `conditions` and `priority` for the player who talks; `NpcKeeper` passes the player. Verified by `test_la_esperanza_solo.gd` (the variant picking, the greeting's data, the shell run to the first reef) and `test_la_esperanza_net.gd` (a client who rides is remembered; a client hears the remembered greeting); `test_first_voices.gd` reads the plain greeting and lets a variant reuse a line
+
+## 5. After
+- [ ] 5.1 The coast cay's "Ramón's cove" with *La Esperanza II* (docs/ISLANDS.md, 40%): a quest route of its own

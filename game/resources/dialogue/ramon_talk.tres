@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_ramon_greet_1"]
 script = ExtResource("3_line")
@@ -48,6 +49,33 @@ emotion = 6
 script = ExtResource("2_state")
 state = &"greet"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_1"), SubResource("Line_ramon_greet_2"), SubResource("Line_ramon_greet_3"), SubResource("Line_ramon_greet_4"), SubResource("Line_ramon_greet_5")])
+
+[sub_resource type="Resource" id="Condition_rode_with_ramon"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"rode_with_ramon"
+
+[sub_resource type="Resource" id="Line_ramon_greet_rode_1"]
+script = ExtResource("3_line")
+id = &"ramon_greet_rode_1"
+speaker_id = &"ramon"
+text_es = "¡Mira quién llegó! Los del banco. ¿Viste que La Esperanza sí flota? Tú dudaste, que yo te vi la cara."
+text_en = "Look who made it! The sandbar crowd. See? La Esperanza does float. You doubted her, I saw your face."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_greet_rode_2"]
+script = ExtResource("3_line")
+id = &"ramon_greet_rode_2"
+speaker_id = &"ramon"
+text_es = "El viaje no te lo cobro. Aquí 'toy con mis nasas, y la mitad de las que ves son mías."
+text_en = "I won't charge you for the trip. I'm here with my traps, and half the ones you see are mine."
+
+[sub_resource type="Resource" id="State_greet_rode"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_rode_with_ramon")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_greet_rode_1"), SubResource("Line_ramon_greet_rode_2"), SubResource("Line_ramon_greet_4"), SubResource("Line_ramon_greet_5")])
 
 [sub_resource type="Resource" id="Line_ramon_la_nasa_offer_1"]
 script = ExtResource("3_line")
@@ -432,5 +460,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_la_n
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_rode"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after")])
 id = &"ramon_talk"

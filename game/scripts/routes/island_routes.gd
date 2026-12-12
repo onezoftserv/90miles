@@ -50,6 +50,9 @@ const NEST_DRY_TILES: int = 2
 const NEST_CLEAR_TILES: int = 2
 ## la-esperanza: hex digits of the island hash that seed its rolled rows (15 fit in an int).
 const ROWS_SEED_HEX: int = 15
+## la-esperanza: the run flag the host sets when a named carrier takes riders, with its NPC id
+## (`rode_with_ramon`): his dialogue reads it to remember the trip.
+const RODE_FLAG: String = "rode_with_%s"
 
 var offered: Array[RouteData] = []
 var discovered: Dictionary[StringName, bool] = {}
@@ -487,6 +490,9 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	for rider: PlayerBody in riders:
 		peers.append(peer_of(rider))
 	RouteLauncher.spend(route, sender, riders)
+	# la-esperanza: a carrier with a name remembers who rode with him.
+	if carriers.has(route_id):
+		_session.run_record.set_flag(rode_flag(carriers[route_id]))
 	departure_integrity[route_id] = _structure_integrity(route)
 	# el-tigre, la-jefa-avisa: a hunting tiger that hears a raft leave its island follows it out once.
 	# The raft sets out whole (the lashings floor reads what it launched with); her pass comes at sea,
@@ -699,6 +705,11 @@ func passed_reason(route_id: StringName, asked_before: bool) -> Dictionary:
 	if asked_before:
 		return RouteRefusal.reason(RouteRefusal.ASKED)
 	return RouteRefusal.reason(RouteRefusal.PASSED, carriers.get(route_id, &""))
+
+
+## la-esperanza: the run flag set when NPC `npc_id`'s carrier takes riders (RODE_FLAG).
+static func rode_flag(npc_id: StringName) -> StringName:
+	return StringName(RODE_FLAG % npc_id)
 
 
 ## Host: tells `peer`, which just joined or took back its body, who left by which route, the next
