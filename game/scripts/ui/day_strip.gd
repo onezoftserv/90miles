@@ -6,8 +6,9 @@ extends RefCounted
 ## left counts to night (20:00) by day and to dawn (06:00) at night, in in-game hours rounded up,
 ## or in minutes under one hour. Drawing only: nothing here changes the clock.
 
-## The strip's inner width: the 56 px box less its 1 px outline.
-const STRIP_PX: int = 54
+## The strip's inner width: the 50 px box less its 1 px outline; 15 s of the day a pixel.
+## primera-vez: 54 before, narrowed so the clock row keeps its width with "en 14h".
+const STRIP_PX: int = 48
 ## Each part's colour, by key (the master palette): dawn rose, day sand, midday sun-orange, dusk
 ## orange-red, night the dark sea.
 const COLORS: Dictionary[StringName, Color] = {

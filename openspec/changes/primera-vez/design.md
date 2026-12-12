@@ -16,7 +16,7 @@ Kept on purpose: the coast guard's first pass at about 72 s on day 1. Its "La la
 
 ## Decisions
 
-- **D1. "en 14h", not a clock time.** Showing 06:00 would be honest but makes the player subtract to know how long until dark, which is what the row is for. One word keeps the countdown and stops the misreading. The spacing is taken from gaps, not from the strip or the phase word (Atardecer needs its 72 px).
+- **D1. "en 14h", not a clock time.** Showing 06:00 would be honest but makes the player subtract to know how long until dark, which is what the row is for. One word keeps the countdown and stops the misreading. The room comes from the gaps and the strip (48 px is a clean 15 s a pixel), not from the phase word (Atardecer needs its 72 px). The time left now has a fixed width, so the row stays 228 px whatever it reads (before, "14h" and "2h" already differed).
 - **D2. The newer bubble moves.** The older one was there first and is being read; moving it would jump text under the reader's eyes. The newer one goes straight above, so its tail no longer touches its speaker, which is acceptable for a line that lasts a few seconds.
 - **D3. A libreta page, not a tutorial.** The card already opens every run with the promise, never pauses, and leaves on its own; a second page costs nothing and leaves nothing on screen. Two runs, because the first may end in a minute. No arrows, no forced steps.
 - **D4. Keys from the input map** (`InputLabels.label_for`), so a rebinding or a gamepad shows its own names.

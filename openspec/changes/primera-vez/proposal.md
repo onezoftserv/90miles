@@ -10,7 +10,7 @@ A fresh adversarial playthrough of main (13c42f3, 2026-12-12) looked at the game
 
 ## What Changes
 
-- **The clock says "en 14h"** ("in 14h"): the time left keeps its moon or sun mark and gains the word, in hours or minutes. The clock row's spacing tightens (day count minimum 33 px, gaps 2 px, mark gap 1 px) so the row keeps its 228 px.
+- **The clock says "en 14h"** ("in 14h"): the time left keeps its moon or sun mark and gains the word, in hours or minutes. The clock row keeps its 228 px: the day strip narrows from 54 to 48 px (15 s of the day a pixel), the gaps from 4 to 1 px, and the time left gets a fixed 55 px so the row no longer changes width as the hours tick.
 - **A newer speech bubble moves up, clear of any older one it would cover**, 2 px apart; the older stays over its speaker. Applies to every bubble (players, signs, the coast guard).
 - **A "Cómo se juega" page** follows the promise on the libreta card for a profile's first two runs (`Perfil.runs` < 2), naming the bound keys: walk (WASD), run, crouch and hide, pick up / open / work, use what you hold, and "Nadar cansa." Gamepad names when a gamepad is plugged in. Like every page it leaves after its reading time or on an interact press, never pauses, and shows on this peer only.
 - Tooling: `tests/manual/capture_newcomer.tscn`, the review's capture.
@@ -25,5 +25,5 @@ All three work with exactly 1 player, offline. `test_primera_vez.gd`: the clock 
 
 ## Impact
 
-- `resources/hud_text.tres` (two clock words, two lines), `scripts/ui/hud_text.gd` (LINES), `scenes/ui/run_hud.tscn` (clock row spacing), `scenes/ui/speech_bubble.gd`, `scripts/run/libreta_keeper.gd`.
+- `resources/hud_text.tres` (two clock words, two lines), `scripts/ui/hud_text.gd` (LINES), `scenes/ui/run_hud.tscn` (clock row spacing), `scripts/ui/day_strip.gd` (STRIP_PX 48), `scenes/ui/speech_bubble.gd`, `scripts/run/libreta_keeper.gd`.
 - Tests re-pinned: `test_day_strip.gd`, `test_hud_clarity_clock.gd`, `test_hud_clarity_net.gd` ("en 6h"), `test_libreta_run.gd` (a first run's second page).
