@@ -29,7 +29,7 @@ Clients SHALL send stow and take as intents to the host. Every peer SHALL see th
 - **THEN** the host's locker holds them, the client's copy shows them, and the client's player carries none
 
 ### Requirement: El fogón de lata
-The fogón fitting SHALL give the beached raft a tin stove. A hold with one fuel and one tinder SHALL light it for the tuning's time. While it burns the pot SHALL cook on it as on a fire. Lighting SHALL raise smoke, but it SHALL NOT count as a lit fire. A launch SHALL leave the pot on the beach. Every peer SHALL see it lit and the pot on it.
+The fogón fitting SHALL give the beached raft a tin stove. A hold with one fuel and one tinder SHALL light it for the tuning's time. While it burns the pot SHALL cook on it as on a fire. Lighting SHALL raise smoke, but it SHALL NOT count as a lit fire. A launch SHALL take the stove and the pot on it to sea (fogon-a-bordo, crossing "The fogón goes to sea"). Every peer SHALL see it lit and the pot on it.
 
 #### Scenario: A lone player cooks on the raft
 - **GIVEN** exactly one player, offline, at a raft with the fogón, carrying a stick, dry grass, a pot and 2 raw fish

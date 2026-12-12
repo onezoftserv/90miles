@@ -38,6 +38,9 @@ var departed: Dictionary[int, StringName] = {}
 var departure_integrity: Dictionary[StringName, float] = {}
 ## Host: route id -> the fittings of the raft that left (island-stop): its maximum follows from them.
 var departure_fittings: Dictionary[StringName, Array] = {}
+## Host (fogon-a-bordo): route id -> the stove and pot of the raft that left (Raft.stove_to_sea),
+## empty for a raft with no stove and every other vessel.
+var departure_stove: Dictionary[StringName, Dictionary] = {}
 ## dolphins, fishing-boat: route id -> the carrier seen off the beach, on every peer.
 var sightings: Dictionary[StringName, RouteSighting] = {}
 ## Host (fishing-boat): route id -> the in-game hour (`ask_key`) its carrier was last asked.
@@ -241,6 +244,7 @@ func start_for(peer: int, route_id: StringName) -> bool:
 			departure_integrity[route_id] = maxf(departure_integrity[route_id] - rammed, 1.0)
 			launch_rammed.emit(route_id, rammed)
 	departure_fittings[route_id] = _structure_fittings(route)
+	departure_stove[route_id] = _structure_stove(route)
 	# Clients hear first: their crossing must exist before the host's plan reaches it.
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_departure.rpc(route_id, peers)
@@ -442,6 +446,16 @@ func _structure_fittings(route: RouteData) -> Array[StringName]:
 				found.assign(node.get(&"fittings"))
 				return found
 	return found
+
+
+# fogon-a-bordo: the stove of the structure a BUILD_SITE route starts from (found by what it can
+# do: naming the raft here loads in a cycle).
+func _structure_stove(route: RouteData) -> Dictionary:
+	if route.starter_kind == RouteData.StarterKind.BUILD_SITE:
+		for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+			if node.get_meta(&"recipe_id", &"") == route.starter_id and node.has_method(&"stove_to_sea"):
+				return node.call(&"stove_to_sea")
+	return {}
 
 
 func _structure_integrity(route: RouteData) -> float:

@@ -213,9 +213,9 @@ func current_line(locale: String = "es") -> String:
 					return HudText.pick(text.fin_east if beat.side() == CrossingBeat.Side.EAST else text.fin_west, locale)
 	for beat: CrossingBeat in crossing.early_beats():
 		return HudText.pick(text.early_rock if beat.kind == CrossingBeat.Kind.ROCK else text.early_debris, locale)
-	# lo-que-se-lleva-el-mar, pesca-de-arrastre, botella-al-mar: the viewer's dropped item, the
-	# stern line's fish, the bottle fished out.
-	for extra: String in [crossing.overboard.line_for(crossing, _viewer(), locale), crossing.troll.line_for(crossing, locale), crossing.bottle.line_for(crossing, locale)]:
+	# lo-que-se-lleva-el-mar, pesca-de-arrastre, botella-al-mar, fogon-a-bordo: the viewer's dropped
+	# item, the stern line's fish, the bottle fished out, the stove doused or a portion eaten.
+	for extra: String in [crossing.overboard.line_for(crossing, _viewer(), locale), crossing.troll.line_for(crossing, locale), crossing.bottle.line_for(crossing, locale), crossing.stove.line_for(crossing, _viewer(), locale)]:
 		if not extra.is_empty():
 			return extra
 	if now < _lookout_line_until_s:

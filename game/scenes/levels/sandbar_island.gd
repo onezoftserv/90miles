@@ -257,6 +257,14 @@ func restock_raft(stacks: Array[InventorySlot]) -> void:
 		raft.restock(stacks)
 
 
+## Host (fogon-a-bordo): the beached raft's stove takes back what crossed on it; nothing without a
+## beached raft or a stove state.
+func restove_raft(state: Dictionary) -> void:
+	var raft := _session.get_node_or_null(NodePath(RAFT_NAME)) as Raft if _session != null else null
+	if raft != null and not state.is_empty():
+		raft.restove(state)
+
+
 # Host: the creature spawner runs the island's crabs, gulls and shark. Clients only receive them.
 func _place_creatures() -> void:
 	var spawner := CreatureSpawner.new()
@@ -296,8 +304,8 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME))
 	if raft is Raft:
 		(raft as Raft).end_job()
-		# el-cajon: the locker's stacks cross with the raft (the island keeper holds them at sea);
-		# a pot on its stove stays on this beach.
+		# el-cajon: the locker's stacks cross with the raft (the island keeper holds them at sea).
+		# fogon-a-bordo: the stove and its pot cross too (IslandRoutes read them as the route started).
 		var cargo: Array[InventorySlot] = (raft as Raft).unload_for_crossing()
 		var travel := IslandTravel.of(_session)
 		if travel != null and _session.multiplayer.is_server():
