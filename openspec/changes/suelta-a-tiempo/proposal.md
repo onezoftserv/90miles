@@ -12,6 +12,7 @@ The game is right: a raft launches after a 1 s hold, and a person whose prompt t
 - The script checks that building the raft launched nothing (same island, no crossing started) and stops there with that reason if it did.
 - A player launched by a route is not ashore for the script until the next island lands them.
 - Each island starts calm. The script pins calm weather (no rolls), but a crossing's squall beat starts a squall that can outlast the landing, and the dolphins stay away in one: the next CI run had them refused at dawn on island 4 twice, the retry inside the same squall (main's own runs hit it on PR 186's).
+- On a crossing the cutter sweeps, the riders lie flat (tied) from the launch until its pass is over, as a careful party does. The check is about replication, not the ram: the next CI run's final crossing rolled a sea whose last pass rammed the raft, and the run ended as `devuelto`, on the host only (devuelto-para-todos fixes the game's side, so every peer now ends it that way).
 - The same runs showed two more failures, a raft message reaching a late joiner after its raft was freed and a view taken while a step was in flight; coop-run-steady (#191) fixed both, so this change leaves them to it.
 
 ## Solo

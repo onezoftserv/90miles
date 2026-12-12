@@ -1453,10 +1453,35 @@ func _host_crossing(island_number: int) -> bool:
 			_hooked("crossing %d (%s): a quiet %d s sea" % [island_number, crossing.name, int(QUIET_CROSSING_S)])
 		else:
 			_note("crossing %d (%s): the rolled sea, %.0f s, %d beats" % [island_number, crossing.name, crossing.plan.length_s, crossing.plan.events.size()])
+			_lie_flat_through_the_cutter(crossing)
 	await _seconds(8.0)
 	if shell.crossings.any(func(node: Node) -> bool: return is_instance_valid(node) and not (node as Crossing).finished):
 		await _compare("crossing%d_mid" % island_number)
 	return true
+
+
+## devuelto-para-todos: the run checks replication, not the cutter's ram (the final crossing's last
+## pass ended the run as devuelto in a CI run), so on a crossing the cutter sweeps every rider lies flat
+## (tied) from the launch until the pass is over, as a careful party does: a flat raft never shows to
+## the beam, and a squall throws no tied rider off. Then they sit up. Every physics frame, because the
+## beam spots a raft in 0.6 s.
+func _lie_flat_through_the_cutter(crossing: Crossing) -> void:
+	var beat := CutterPass.beat_of(crossing.plan)
+	if beat == null or beat.extra == CrossingBeat.CUTTER_IN_PORT:
+		return
+	_hooked("%s: the riders lie flat until the cutter has gone" % crossing.name)
+	while is_instance_valid(crossing) and not crossing.finished and not done:
+		var phase := crossing.cutter.phase(crossing)
+		var gone: bool = phase in [CrossingCutter.Phase.PASSED, CrossingCutter.Phase.LOST, CrossingCutter.Phase.CAUGHT]
+		for peer: int in crossing.peers():
+			if gone:
+				crossing.untie(peer)
+			else:
+				crossing.tie(peer)
+		if gone:
+			_note("%s: the cutter's pass ended %s" % [crossing.name, CrossingCutter.Phase.keys()[phase]])
+			return
+		await get_tree().physics_frame
 
 
 ## Host: on the players' meters and the vessels, every second, while the run lasts: the run checks

@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Co-op full run
-CI SHALL play a whole four-player run with the host and three clients as separate headless processes connected over the network on one machine, from the lobby to the summary, and SHALL fail when any process logs an error, a check fails, or a client disagrees with the host about the game state at a checkpoint. The run includes a client that joins the run already under way, a client whose program is killed and started again, the raft's locker and stove, the fishing boat, the dolphins and the turtle where the island offers them, and the profiles each player brings. Its players build the raft with presses shorter than the raft's launch hold, it counts a player launched by a route as not ashore until the next island lands them, it fails on the island where building the raft launched anything, each island starts in calm weather, and a checkpoint whose views differ is taken once more before it fails.
+CI SHALL play a whole four-player run with the host and three clients as separate headless processes connected over the network on one machine, from the lobby to the summary, and SHALL fail when any process logs an error, a check fails, or a client disagrees with the host about the game state at a checkpoint. The run includes a client that joins the run already under way, a client whose program is killed and started again, the raft's locker and stove, the fishing boat, the dolphins and the turtle where the island offers them, and the profiles each player brings. Its players build the raft with presses shorter than the raft's launch hold, it counts a player launched by a route as not ashore until the next island lands them, it fails on the island where building the raft launched anything, each island starts in calm weather, its riders lie flat through a cutter's pass, and a checkpoint whose views differ is taken once more before it fails.
 
 #### Scenario: A whole run agrees
 - **WHEN** the co-op full run plays seed 1 with four players through every island and crossing
@@ -26,6 +26,10 @@ CI SHALL play a whole four-player run with the host and three clients as separat
 #### Scenario: A squall from the sea
 - **WHEN** a crossing's squall beat starts a squall that is still up when the party lands
 - **THEN** the run ends it as the island starts (its weather is pinned calm), so the dolphins, Vieja and the boat are asked for in calm weather
+
+#### Scenario: The cutter's last pass
+- **WHEN** a crossing the run plays at its rolled sea holds a cutter's pass (the final crossing always does)
+- **THEN** every rider aboard lies flat (tied) from the launch until the pass is over, so the beam never spots the raft and the run reaches its landing; then they sit up
 
 #### Scenario: Solo
 - **WHEN** one player plays offline
