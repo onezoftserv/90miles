@@ -13,7 +13,7 @@ extends Node2D
 const SCENE_PATH: String = "res://scenes/npc/companion.tscn"
 const SYNC_NAME: StringName = &"Sync"
 const SYNC_INTERVAL_S: float = 0.1
-const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left"]
+const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid"]
 ## The session's entity payload kind.
 const KIND: String = "companion"
 const CONTENT_TYPE: StringName = &"npcs"
@@ -31,6 +31,10 @@ var thirst: float = CompanionState.FULL:
 var flask: float = CompanionState.NO_FLASK:
 	set(value):
 		flask = value if is_finite(value) else flask
+## el-chino: frightened by a lit fire near it at night, as the host has it.
+var afraid: bool = false
+## dayana: the ids of its active statuses (a broken ankle), as the host has them.
+var statuses: PackedStringArray = PackedStringArray()
 var alive: bool = true:
 	set(value):
 		alive = value
@@ -66,6 +70,8 @@ static func make(id: Variant, entity_name: String, at: Vector2, catalog: Content
 	body.health = start.health
 	body.thirst = start.thirst
 	body.flask = start.flask
+	for status: StringName in start.statuses:
+		body.statuses.append(String(status))
 	body.attach_sync()
 	return body
 
@@ -103,7 +109,7 @@ func companion_state() -> Dictionary:
 	return {
 		"npc_id": npc_id, "health": health, "max_health": block.max_health if block != null else CompanionState.FULL,
 		"thirst": thirst, "has_meters": block.has_meters if block != null else true, "alive": alive,
-		"statuses": [] as Array[StringName], "flask": flask,
+		"statuses": Array(statuses), "flask": flask, "afraid": afraid,
 	}
 
 
@@ -112,6 +118,12 @@ func show_state(state: CompanionState) -> void:
 	health = state.health
 	thirst = state.thirst
 	flask = state.flask
+	afraid = state.afraid
+	var ids := PackedStringArray()
+	for id: StringName in state.statuses:
+		ids.append(String(id))
+	if ids != statuses:
+		statuses = ids
 	alive = state.alive
 
 

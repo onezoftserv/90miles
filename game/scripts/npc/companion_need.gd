@@ -3,7 +3,7 @@ extends RefCounted
 ## companion-badge: what a companion needs from the party now, worked out on each peer from the
 ## state it holds, most urgent first: gone; an active status that means it must be carried on a
 ## crossing; an active status an item cures; thirst at or under the tuning's line; health at or
-## under its line; a dry flask (papo); else nothing.
+## under its line; frightened by a fire at night (el-chino); a dry flask (papo); else nothing.
 
 enum Kind {
 	NONE,
@@ -12,6 +12,7 @@ enum Kind {
 	CURE,
 	WATER,
 	HURT,
+	FIRE,
 	FLASK,
 }
 
@@ -33,6 +34,8 @@ static func of(state: CompanionState, block: CompanionData, tuning: CompanionBad
 		return Kind.WATER
 	if state.has_meters and state.health_share() * 100.0 <= tuning.health_need_at:
 		return Kind.HURT
+	if state.afraid:
+		return Kind.FIRE
 	if state.flask_empty():
 		return Kind.FLASK
 	return Kind.NONE
@@ -77,6 +80,8 @@ static func line(state: CompanionState, block: CompanionData, tuning: CompanionB
 			return tuning.word(&"water", locale)
 		Kind.HURT:
 			return tuning.word(&"hurt", locale)
+		Kind.FIRE:
+			return tuning.word(&"fire", locale)
 		Kind.FLASK:
 			return tuning.word(&"flask", locale)
 	return ""

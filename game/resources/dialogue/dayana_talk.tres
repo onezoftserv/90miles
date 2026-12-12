@@ -1,0 +1,171 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_dayana_greet_1"]
+script = ExtResource("3_line")
+id = &"dayana_greet_1"
+speaker_id = &"dayana"
+text_es = "No te me acerques con esa cara, que el tobillo es mío y lo entablillo yo."
+text_en = "Don't come at me with that face. The ankle's mine and I'm splinting it myself."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_dayana_greet_2"]
+script = ExtResource("3_line")
+id = &"dayana_greet_2"
+speaker_id = &"dayana"
+text_es = "Dayana, enfermera, de Holguín. Doce años en el provincial y el salario me alcanzaba pa' ocho huevos. Ocho. Los conté."
+text_en = "Dayana, nurse, from Holguín. Twelve years at the provincial hospital and my salary bought eight eggs. Eight. I counted."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_dayana_greet_3"]
+script = ExtResource("3_line")
+id = &"dayana_greet_3"
+speaker_id = &"dayana"
+text_es = "Fractura cerrada, creo. No se ve el hueso, que ya es algo. Coño, cómo duele."
+text_en = "Closed fracture, I think. No bone showing, which is something. Coño, it hurts."
+text_es_soft = "Fractura cerrada, creo. No se ve el hueso, que ya es algo. Ay, cómo duele."
+text_en_soft = "Closed fracture, I think. No bone showing, which is something. God, it hurts."
+emotion = 6
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_greet_1"), SubResource("Line_dayana_greet_2"), SubResource("Line_dayana_greet_3")])
+
+[sub_resource type="Resource" id="Line_dayana_join_1"]
+script = ExtResource("3_line")
+id = &"dayana_join_1"
+speaker_id = &"dayana"
+text_es = "Trato hecho: tú me consigues una sábila y un trapo pa' vendarlo, y yo te cuido el cuerpo. Mientras, voy despacito detrás de ti. Y a nado conmigo así, na': a mí me montas en algo que flote."
+text_en = "Deal: you find me an aloe and a rag to bind it, and I look after your body. Meanwhile I limp along behind you. And no swimming across with me like this: you put me on something that floats."
+emotion = 5
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_join_1")])
+
+[sub_resource type="Resource" id="Line_dayana_prompt_talk"]
+script = ExtResource("3_line")
+id = &"dayana_prompt_talk"
+speaker_id = &"dayana"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_dayana_prompt_cure"]
+script = ExtResource("3_line")
+id = &"dayana_prompt_cure"
+speaker_id = &"dayana"
+text_es = "Entablillarle el tobillo a %s"
+text_en = "Splint %s's ankle"
+
+[sub_resource type="Resource" id="State_prompt_cure"]
+script = ExtResource("2_state")
+state = &"prompt_cure"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_prompt_cure")])
+
+[sub_resource type="Resource" id="Line_dayana_chat_1"]
+script = ExtResource("3_line")
+id = &"dayana_chat_1"
+speaker_id = &"dayana"
+text_es = "En el hospital no había gasa, no había guantes, no había agua. Había un cartel: «La salud del pueblo es lo primero». Eso sí había."
+text_en = "At the hospital there was no gauze, no gloves, no water. There was a sign: 'The people's health comes first.' That, we had."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_dayana_chat_2"]
+script = ExtResource("3_line")
+id = &"dayana_chat_2"
+speaker_id = &"dayana"
+text_es = "La sangre no me da asco. Lo que me da asco es una herida mal lavada. Lávate eso, coño."
+text_en = "Blood doesn't bother me. What bothers me is a badly washed wound. Wash that, coño."
+text_es_soft = "La sangre no me da asco. Lo que me da asco es una herida mal lavada. Lávate eso, chico."
+text_en_soft = "Blood doesn't bother me. What bothers me is a badly washed wound. Wash that, kid."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_dayana_chat_3"]
+script = ExtResource("3_line")
+id = &"dayana_chat_3"
+speaker_id = &"dayana"
+text_es = "Duerme cerca de mí, que de noche yo te miro las heridas. Gratis. Como el sistema, pero de verdad."
+text_en = "Sleep near me and I'll check your wounds at night. Free. Like the system, but for real."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_dayana_chat_4"]
+script = ExtResource("3_line")
+id = &"dayana_chat_4"
+speaker_id = &"dayana"
+text_es = "Si te muerde algo, no lo chupes, que eso es de película. Me lo traes a mí."
+text_en = "If something bites you, don't suck it, that's from the movies. Bring it to me."
+emotion = 5
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_chat_1"), SubResource("Line_dayana_chat_2"), SubResource("Line_dayana_chat_3"), SubResource("Line_dayana_chat_4")])
+
+[sub_resource type="Resource" id="Line_dayana_cure_missing"]
+script = ExtResource("3_line")
+id = &"dayana_cure_missing"
+speaker_id = &"dayana"
+text_es = "Con eso solo no hago na'. Sábila pa' la hinchazón y un trapo pa' amarrarlo: las dos cosas."
+text_en = "That alone does nothing. Aloe for the swelling and a rag to bind it: both."
+emotion = 3
+
+[sub_resource type="Resource" id="State_cure_missing"]
+script = ExtResource("2_state")
+state = &"cure_missing"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_cure_missing")])
+
+[sub_resource type="Resource" id="Line_dayana_cured_1"]
+script = ExtResource("3_line")
+id = &"dayana_cured_1"
+speaker_id = &"dayana"
+text_es = "Ahí. Apretadito. Mañana corro, pasado mañana te pongo una inyección."
+text_en = "There. Nice and tight. Tomorrow I run, the day after I give you a shot."
+emotion = 1
+
+[sub_resource type="Resource" id="State_cured"]
+script = ExtResource("2_state")
+state = &"cured"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_cured_1")])
+
+[sub_resource type="Resource" id="Line_dayana_ending_phone"]
+script = ExtResource("3_line")
+id = &"dayana_ending_phone"
+speaker_id = &"narrator"
+text_es = "En el muelle, Dayana le pide el teléfono a un señor que no entiende na'. Marca de memoria, uno por uno, a la familia de cada cual: «Llegaron. 'Tán vivos. Sí, comen. No llore, señora, que se le acaba el saldo al señor»."
+text_en = "On the pier, Dayana borrows a phone from a man who doesn't understand a thing. She dials from memory, one by one, everyone's family: 'They made it. They're alive. Yes, they're eating. Don't cry, señora, you're burning through the man's credit.'"
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_phone"]
+script = ExtResource("2_state")
+state = &"ending_phone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_phone")])
+
+[sub_resource type="Resource" id="Line_dayana_ending_chair"]
+script = ExtResource("3_line")
+id = &"dayana_ending_chair"
+speaker_id = &"narrator"
+text_es = "En la silla vacía hay un trapo enrollado y una penca de sábila. Dayana habría dicho que eso no es un vendaje, que eso es una vergüenza."
+text_en = "On the empty chair lie a rolled-up rag and an aloe leaf. Dayana would have said that's not a bandage, that's a disgrace."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_chair")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"dayana"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair")])
+id = &"dayana_talk"

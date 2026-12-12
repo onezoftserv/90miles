@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_el_chino_libreta_1"]
+script = ExtResource("3_line")
+id = &"el_chino_libreta_1"
+speaker_id = &"player"
+text_es = "El Chino. No es chino. Vendía tarjetas de internet y habla más rápido que la lancha."
+text_en = "El Chino. Not Chinese. Sold internet cards and talks faster than the launch."
+
+[sub_resource type="Resource" id="Line_el_chino_libreta_2"]
+script = ExtResource("3_line")
+id = &"el_chino_libreta_2"
+speaker_id = &"player"
+text_es = "Un tipo escondido en la manigua del cayo. Dice que candela de noche, ni pensarlo."
+text_en = "A guy hiding in the cay's brush. Says a fire at night is out of the question."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_libreta_1"), SubResource("Line_el_chino_libreta_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"el_chino"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"el_chino_libreta"

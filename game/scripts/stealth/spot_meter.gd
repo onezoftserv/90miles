@@ -51,7 +51,7 @@ func clear() -> void:
 
 
 ## Seconds Stealth adds to the spot time: 1 s a level, up to 3 levels, plus any PATROL_SPOT_TIME
-## ADD modifier the player carries (a seam: no modifier source feeds it yet).
+## ADD modifier the player carries (el-chino: a companion's, CompanionSkill.modifiers_near).
 static func stealth_bonus_s(level: int, modifiers: Array[ModifierData] = []) -> float:
 	var bonus: float = float(clampi(level, 0, MAX_STEALTH_LEVELS)) * STEALTH_SECONDS_PER_LEVEL
 	for modifier: ModifierData in modifiers:

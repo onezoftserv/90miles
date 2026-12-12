@@ -12,7 +12,7 @@ extends RefCounted
 const GROUP: StringName = &"party_companions"
 ## The method such a node answers.
 const METHOD: StringName = &"companion_state"
-const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses", "flask"]
+const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses", "flask", "afraid"]
 const FULL: float = 100.0
 const NO_FLASK: float = -1.0
 
@@ -30,6 +30,8 @@ var alive: bool = true
 var statuses: Array[StringName] = []
 ## papo: how full its flask is, 0 to 1; NO_FLASK for a companion that carries none.
 var flask: float = NO_FLASK
+## el-chino: a lit fire near it at night frightens it (an answer without it is not afraid).
+var afraid: bool = false
 
 
 ## A state with the starting numbers of `npc` (full health at its cap, its initial statuses), or
@@ -67,7 +69,7 @@ static func from_variant(raw: Variant) -> CompanionState:
 		if not (value is float or value is int) or not is_finite(float(value)):
 			return null
 		state.set(key, float(value))
-	for key: String in ["has_meters", "alive"]:
+	for key: String in ["has_meters", "alive", "afraid"]:
 		if given.has(key):
 			if not given[key] is bool:
 				return null
@@ -94,7 +96,7 @@ static func of_node(node: Node) -> CompanionState:
 
 
 func to_dict() -> Dictionary:
-	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate(), "flask": flask}
+	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate(), "flask": flask, "afraid": afraid}
 
 
 ## Health as a share of its cap, 0 to 1.

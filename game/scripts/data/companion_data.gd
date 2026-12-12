@@ -33,6 +33,15 @@ enum Ability {
 ## papo: health won back each second while thirst is above 0, up to the cap.
 @export var health_regen_per_s: float = 0.05
 
+## dayana: the Ánimo aura (animo_auras.tres) it carries while alive and no need of its own speaks
+## (company: a balsera at your side); a flask's auras come first. Empty carries none.
+@export var aura_id: StringName = &""
+
+## el-chino: a lit fire within this many tiles of it at night frightens it (0: no fear), and while
+## frightened it carries this aura in place of its own.
+@export var fire_fear_tiles: float = 0.0
+@export var fire_fear_aura_id: StringName = &""
+
 @export_group("Flask")
 ## papo: what the flask holds when full; 0 means no flask (every other companion).
 @export var flask_max: float = 0.0

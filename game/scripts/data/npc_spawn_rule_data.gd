@@ -21,6 +21,9 @@ enum Timing {
 ## papo: the rule holds only on an island that offers this route, and the NPC stands beside its
 ## carrier (the wreck's launch) instead of a POI; empty for any island.
 @export var route_id: StringName = &""
+## el-chino: the NPC stands on the nearest cell of one of these terrains (El Chino in the scrub);
+## empty for any dry cell.
+@export var stand_terrains: Array[DataEnums.Terrain] = []
 ## Camp POI forced into the island when the rule succeeds; empty means any shoreline spot.
 @export var poi_id: StringName = &""
 ## Spawn probability 0..1 (el_chino 0.6, dayana 0.6, papo 0.5, senora 0.5, ramon 0.4, vieja 0.7).

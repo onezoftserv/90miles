@@ -225,10 +225,14 @@ func _place_all() -> void:
 	if routes != null:
 		for route: RouteData in routes.offered:
 			offered.append(route.id)
+	# dayana: the run's companion lot says which companions stand this run, and on which island.
+	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
 		var rule := NpcPlacement.rule_for(npc, island_id, index, offered)
 		if rule == null or not _may_stand(npc, index) or _is_gone(id, index):
+			continue
+		if rule == CompanionLot.lot_rule(npc) and lot.get(id, -1) != index:
 			continue
 		# papo: a rule that names a route stands the NPC beside its carrier (the wreck's launch).
 		var anchor: Vector2i = NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id)
@@ -238,7 +242,7 @@ func _place_all() -> void:
 				continue
 			anchor = CreatureNav.cell_of(sighting.position)
 		# Two NPCs of one island never share a cell: the second takes the next nearest.
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, cells_taken())
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, cells_taken(), rule.stand_terrains)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		_cells[id] = cell
