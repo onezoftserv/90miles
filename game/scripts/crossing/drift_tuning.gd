@@ -12,10 +12,10 @@ const PATH: String = "res://resources/drift_tuning.tres"
 @export var navigator_background_id: StringName = &"maestro"
 ## A rider with at least this level of Navegación (la-practica) aboard cancels the push.
 @export var navigator_skill_level: int = 2
-## A rider carrying both of these aboard cancels the push. The secret broken compass and the map
-## without north are other items and never count.
-@export var compass_item_id: StringName = &"compass"
-@export var charts_item_id: StringName = &"charts"
+## las-cartas: a rider carrying something with each of these capabilities aboard cancels the push:
+## the compass steers, the charts read the stream (items, never ids, so another tool that steers
+## counts too). The secret broken compass and the map without north carry neither.
+@export var navigator_capabilities: Array[DataEnums.Capability] = [DataEnums.Capability.STEER, DataEnums.Capability.NAVIGATE_STREAM]
 ## A set sail in a squall's window catches the wrong wind: the push times this, and no steering or
 ## navigator holds it. Furl it.
 @export var wrong_wind_factor: float = 3.0
