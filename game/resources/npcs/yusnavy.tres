@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+[ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="6_status"]
+
+[sub_resource type="Resource" id="Rule_rocks"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+stand_terrains = Array[int]([6])
+chance = 0.35
+min_island = 4
+max_island = 5
+
+[sub_resource type="Resource" id="Modifier_thrown"]
+script = ExtResource("4_modifier")
+stat = 17
+value = 3.0
+
+[sub_resource type="Resource" id="Status_brazo"]
+script = ExtResource("6_status")
+id = &"brazo"
+name_es = "Brazo resentido"
+name_en = "Sore arm"
+disables_skills = true
+cured_by_night_rest = true
+
+[sub_resource type="Resource" id="Companion_yusnavy"]
+script = ExtResource("3_companion")
+aura_id = &"company"
+seats = 1
+modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_thrown")])
+abilities = Array[int]([0])
+ability_range_tiles = 10.0
+stone_range_tiles = 6.0
+stone_damage = 1.0
+stone_period_s = 2.5
+rope_cooldown_s = 10.0
+statuses = Array[ExtResource("6_status")]([SubResource("Status_brazo")])
+swim_injury_tiles = 20.0
+swim_injury_status_id = &"brazo"
+
+[sub_resource type="Resource" id="Role_inning"]
+script = ExtResource("5_role")
+endings = Array[int]([0])
+npc_state = 1
+slot = &"inning"
+dialogue_state = &"ending_inning"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 2
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Treinta y un años, lanzador zurdo de Las Tunas. Tuvo una prueba con una academia dominicana y la visa nunca llegó. Lo encontraron en las rocas de un cayo del arrecife, ponchando gaviotas a pedradas con una puntería que da miedo."
+description_en = "Thirty-one, a left-handed pitcher from Las Tunas. Had a tryout with a Dominican academy and the visa never came. Found on the rocks of a reef cay, striking out gulls with stones, frighteningly accurate."
+category = 1
+age = 31
+dialogue_mode = 1
+dialogue_id = &"yusnavy_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks")])
+companion = SubResource("Companion_yusnavy")
+ending_flags = Array[StringName]([&"companion_yusnavy_alive", &"companion_yusnavy_left_behind"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_inning"), SubResource("Role_chair")])
+id = &"yusnavy"
+name_es = "Yusnavy"
+name_en = "Yusnavy"

@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="Rule_reef"]
 script = ExtResource("2_rule")
 chain_ids = Array[StringName]([&"reef_traps"])
-chance = 0.6
+chance = 0.5
 min_island = 3
 max_island = 5
 

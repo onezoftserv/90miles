@@ -4,7 +4,7 @@ extends Resource
 ## res://resources/companion_badge_tuning.tres. Drawing only. Each words entry is (Spanish, English).
 
 const STANDARD_PATH: String = "res://resources/companion_badge_tuning.tres"
-const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt", &"fire", &"flask"]
+const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt", &"fire", &"flask", &"rest", &"fled", &"patrol_in", &"patrol_here"]
 
 @export_group("Needs")
 ## Thirst (0 to 100) at or under which the badge says the companion is thirsty.

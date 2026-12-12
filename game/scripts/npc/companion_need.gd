@@ -1,9 +1,10 @@
 class_name CompanionNeed
 extends RefCounted
 ## companion-badge: what a companion needs from the party now, worked out on each peer from the
-## state it holds, most urgent first: gone; an active status that means it must be carried on a
-## crossing; an active status an item cures; thirst at or under the tuning's line; health at or
-## under its line; frightened by a fire at night (el-chino); a dry flask (papo); else nothing.
+## state it holds, most urgent first: gone; fled into the water from a squad (tania); an active
+## status that means it must be carried on a crossing; an active status an item cures; an active
+## status a night's rest cures (yusnavy: his arm); thirst at or under the tuning's line; health at
+## or under its line; frightened by a fire at night (el-chino); a dry flask (papo); else nothing.
 
 enum Kind {
 	NONE,
@@ -14,6 +15,10 @@ enum Kind {
 	HURT,
 	FIRE,
 	FLASK,
+	## yusnavy: a status that only a night's rest cures (his arm). Appended; ranked after CURE.
+	REST,
+	## tania: fled into the water from a squad; someone must fetch her. Appended; ranked after GONE.
+	FLED,
 }
 
 
@@ -23,13 +28,19 @@ static func of(state: CompanionState, block: CompanionData, tuning: CompanionBad
 		return Kind.NONE
 	if not state.alive:
 		return Kind.GONE
+	if state.fled:
+		return Kind.FLED
 	var cure: bool = false
+	var rest: bool = false
 	for status: CompanionStatusData in active_statuses(state, block):
 		if status.carried_on_crossings:
 			return Kind.CARRY
 		cure = cure or not status.cure_item_ids.is_empty()
+		rest = rest or status.cured_by_night_rest
 	if cure:
 		return Kind.CURE
+	if rest:
+		return Kind.REST
 	if state.has_meters and state.thirst <= tuning.thirst_need_at:
 		return Kind.WATER
 	if state.has_meters and state.health_share() * 100.0 <= tuning.health_need_at:
@@ -84,4 +95,8 @@ static func line(state: CompanionState, block: CompanionData, tuning: CompanionB
 			return tuning.word(&"fire", locale)
 		Kind.FLASK:
 			return tuning.word(&"flask", locale)
+		Kind.REST:
+			return tuning.word(&"rest", locale)
+		Kind.FLED:
+			return tuning.word(&"fled", locale)
 	return ""

@@ -24,9 +24,12 @@ enum Timing {
 ## el-chino: the NPC stands on the nearest cell of one of these terrains (El Chino in the scrub);
 ## empty for any dry cell.
 @export var stand_terrains: Array[DataEnums.Terrain] = []
+## tania: the NPC stands beside the island's hut (the coast cay's observation post), on the free
+## dry cell nearest its first cell; an island with no hut falls back to the landing.
+@export var stand_by_hut: bool = false
 ## Camp POI forced into the island when the rule succeeds; empty means any shoreline spot.
 @export var poi_id: StringName = &""
-## Spawn probability 0..1 (el_chino 0.6, dayana 0.6, papo 0.5, senora 0.5, ramon 0.4, vieja 0.7).
+## Spawn probability 0..1 (el_chino 0.5, dayana 0.5, yusnavy 0.35, tania 0.35, papo 0.5, senora 0.5, ramon 0.4, vieja 0.7).
 @export_range(0.0, 1.0) var chance: float = 1.0
 ## First island it may spawn on, 1-based; it never spawns earlier.
 @export var min_island: int = 1

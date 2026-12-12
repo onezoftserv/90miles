@@ -234,6 +234,10 @@ func _place_all() -> void:
 			continue
 		if rule == CompanionLot.lot_rule(npc) and lot.get(id, -1) != index:
 			continue
+		# yusnavy: at most CompanionLot.MAX_PER_RUN companions stand in a run, Papo's wreck counted:
+		# a companion new to the run stands only while fewer have stood before it.
+		if npc.companion != null and not _stood_on.has(id) and _companions_stood() >= CompanionLot.MAX_PER_RUN:
+			continue
 		# papo: a rule that names a route stands the NPC beside its carrier (the wreck's launch).
 		var anchor: Vector2i = NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id)
 		if not rule.route_id.is_empty():
@@ -241,6 +245,9 @@ func _place_all() -> void:
 			if not is_instance_valid(sighting):
 				continue
 			anchor = CreatureNav.cell_of(sighting.position)
+		# tania: a rule may stand the NPC beside the island's hut (the coast cay's observation post).
+		if rule.stand_by_hut and not travel.island.built.hut_cells.is_empty():
+			anchor = travel.island.built.hut_cells[0]
 		# Two NPCs of one island never share a cell: the second takes the next nearest.
 		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, cells_taken(), rule.stand_terrains)
 		if cell == NpcPlacement.NO_CELL:
@@ -253,6 +260,16 @@ func _place_all() -> void:
 		place.rpc(String(id), index, IslandLayout.cell_center(cell), talk_of(id).quest_done)
 		for role: NpcRole in roles:
 			role.npc_placed(id, index, cell)
+
+
+# Host, yusnavy: how many companions have stood somewhere this run.
+func _companions_stood() -> int:
+	var count: int = 0
+	for id: StringName in _stood_on:
+		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
+		if npc != null and npc.companion != null:
+			count += 1
+	return count
 
 
 # Host: a role says NPC `id` no longer stands on island `index` (the boatman who left).

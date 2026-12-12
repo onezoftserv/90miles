@@ -100,7 +100,8 @@ func test_the_lot_is_seeded_and_stands_her_on_one_reef_island() -> void:
 			met += 1
 			assert_between(plan[DAYANA], 3, 5, "a reef cay, before the last island")
 			islands[plan[DAYANA]] = true
-	assert_gte(met, 150, "she stands in most runs (chance 0.6, or the lot's one)")
+	# tania (2026-12-12): her chance went from 0.6 to 0.5 with four in the lot; seeds 1 to 300 give 143.
+	assert_gte(met, 120, "she stands in about half the runs (chance 0.5, or the lot's one)")
 	assert_eq(islands.size(), 3, "on any of islands 3 to 5")
 	var forced := npc.duplicate(true) as NpcData
 	forced.spawn_rules[0].chance = 0.0

@@ -1,0 +1,219 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_tania_greet_1"]
+script = ExtResource("3_line")
+id = &"tania_greet_1"
+speaker_id = &"tania"
+text_es = "¿Tú eres de la Seguridad? No, tú tienes cara de hambre. Bien. Tania, bloguera. Escribía de las colas y los apagones hasta que me tocaron la puerta. Hashtag TocToc."
+text_en = "You State Security? No, you've got a hungry face. Good. Tania, blogger. I wrote about the queues and the blackouts until they knocked on my door. Hashtag KnockKnock."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_tania_greet_2"]
+script = ExtResource("3_line")
+id = &"tania_greet_2"
+speaker_id = &"tania"
+text_es = "Tres días en esta garita escribiendo en las paredes. La lancha pasa y yo lo apunto to': la hora, el rumbo, la cara del que mira. Hashtag ElDiarioDeLaLancha."
+text_en = "Three days in this guard post writing on the walls. The launch goes by and I write it all down: the time, the heading, the face of whoever's looking. Hashtag TheLaunchDiary."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_greet_1"), SubResource("Line_tania_greet_2")])
+
+[sub_resource type="Resource" id="Line_tania_join_1"]
+script = ExtResource("3_line")
+id = &"tania_join_1"
+speaker_id = &"tania"
+text_es = "Me voy con ustedes. Si hay algo escrito en este mar, yo lo encuentro, y sé cuándo vuelve la lancha. Pero óiganme bien: a mí no me agarran. Si desembarcan, me tiro al agua. Hashtag PresaNo."
+text_en = "I'm coming with you. If there's anything written on this sea, I'll find it, and I know when the launch comes back. But listen good: they don't catch me. If they land, I'm in the water. Hashtag NeverJailed."
+emotion = 4
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_join_1")])
+
+[sub_resource type="Resource" id="Line_tania_prompt_talk"]
+script = ExtResource("3_line")
+id = &"tania_prompt_talk"
+speaker_id = &"tania"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_tania_chat_1"]
+script = ExtResource("3_line")
+id = &"tania_chat_1"
+speaker_id = &"tania"
+text_es = "La cola del pan de mi cuadra tenía su propio grupo de chat. Ochocientos miembros, un pan. Hashtag Matemática."
+text_en = "The bread queue on my block had its own group chat. Eight hundred members, one loaf. Hashtag Math."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tania_chat_2"]
+script = ExtResource("3_line")
+id = &"tania_chat_2"
+speaker_id = &"tania"
+text_es = "El noticiero decía: «La generación eléctrica se recupera de manera sostenida». Sostenida, sí: sostenida en la oscuridad. Hashtag Apagón."
+text_en = "The news said: 'Power generation is recovering steadily.' Steadily, sure: steadily in the dark. Hashtag Blackout."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tania_chat_3"]
+script = ExtResource("3_line")
+id = &"tania_chat_3"
+speaker_id = &"tania"
+text_es = "Yo no soy disidente, yo soy observadora. Y observo que no hay na'. Hashtag Observación."
+text_en = "I'm not a dissident, I'm an observer. And I observe there's nothing. Hashtag Observation."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tania_chat_4"]
+script = ExtResource("3_line")
+id = &"tania_chat_4"
+speaker_id = &"tania"
+text_es = "Mi último post tuvo tres lecturas: mi mamá, mi tía y el oficial que me lo leyó en voz alta. Hashtag Audiencia."
+text_en = "My last post got three reads: my mom, my aunt, and the officer who read it back to me out loud. Hashtag Audience."
+emotion = 2
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_chat_1"), SubResource("Line_tania_chat_2"), SubResource("Line_tania_chat_3"), SubResource("Line_tania_chat_4")])
+
+[sub_resource type="Resource" id="Line_tania_forecast_soon_1"]
+script = ExtResource("3_line")
+id = &"tania_forecast_soon_1"
+speaker_id = &"tania"
+text_es = "La lancha 'tá al caer, lo dice la pared: agáchense ya. Hashtag Puntualidad."
+text_en = "The launch is about to show, the wall says so: get down now. Hashtag Punctuality."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_tania_forecast_soon_2"]
+script = ExtResource("3_line")
+id = &"tania_forecast_soon_2"
+speaker_id = &"tania"
+text_es = "Ahí viene, a su hora. Lo único puntual en este país es la lancha. Hashtag Agáchate."
+text_en = "Here it comes, right on time. The only punctual thing in this country is the launch. Hashtag GetDown."
+emotion = 4
+
+[sub_resource type="Resource" id="State_forecast_soon"]
+script = ExtResource("2_state")
+state = &"forecast_soon"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_soon_1"), SubResource("Line_tania_forecast_soon_2")])
+
+[sub_resource type="Resource" id="Line_tania_forecast_later_1"]
+script = ExtResource("3_line")
+id = &"tania_forecast_later_1"
+speaker_id = &"tania"
+text_es = "Tenemos un rato antes de que vuelva la lancha. Lo tengo apuntado al minuto. Hashtag Respira."
+text_en = "We've got a while before the launch is back. I've got it down to the minute. Hashtag Breathe."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tania_forecast_later_2"]
+script = ExtResource("3_line")
+id = &"tania_forecast_later_2"
+speaker_id = &"tania"
+text_es = "La lancha da la vuelta y se va a fumar. Ahora es cuando: muévanse. Hashtag Ventana."
+text_en = "The launch makes its round and goes off for a smoke. Now's the time: move. Hashtag Window."
+emotion = 5
+
+[sub_resource type="Resource" id="State_forecast_later"]
+script = ExtResource("2_state")
+state = &"forecast_later"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_forecast_later_1"), SubResource("Line_tania_forecast_later_2")])
+
+[sub_resource type="Resource" id="Line_tania_talked_back_1"]
+script = ExtResource("3_line")
+id = &"tania_talked_back_1"
+speaker_id = &"tania"
+text_es = "Está bien, está bien, salgo. Pero tú delante, y si me agarran, lo escribo. Hashtag Mojada."
+text_en = "Fine, fine, I'm coming out. But you go first, and if they grab me, I'm writing it down. Hashtag Soaked."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_tania_talked_back_2"]
+script = ExtResource("3_line")
+id = &"tania_talked_back_2"
+speaker_id = &"tania"
+text_es = "Gracias por venir a buscarme. No se lo digas a nadie. Bueno, sí: dilo. Hashtag Rescate."
+text_en = "Thanks for coming for me. Don't tell anyone. Well, yes: tell everyone. Hashtag Rescue."
+emotion = 7
+
+[sub_resource type="Resource" id="State_talked_back"]
+script = ExtResource("2_state")
+state = &"talked_back"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_talked_back_1"), SubResource("Line_tania_talked_back_2")])
+
+[sub_resource type="Resource" id="Line_tania_flee_1"]
+script = ExtResource("3_line")
+id = &"tania_flee_1"
+speaker_id = &"tania"
+text_es = "¡Al agua! ¡Primero los tiburones que el calabozo! Hashtag Libre."
+text_en = "Into the water! Sharks before a cell! Hashtag Free."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_tania_flee_2"]
+script = ExtResource("3_line")
+id = &"tania_flee_2"
+speaker_id = &"tania"
+text_es = "¡A mí no me agarran, coño! Hashtag PresaNo."
+text_en = "They're not taking me, coño! Hashtag NeverJailed."
+text_es_soft = "¡A mí no me agarran! Hashtag PresaNo."
+text_en_soft = "They're not taking me! Hashtag NeverJailed."
+emotion = 4
+
+[sub_resource type="Resource" id="State_flee"]
+script = ExtResource("2_state")
+state = &"flee"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_flee_1"), SubResource("Line_tania_flee_2")])
+
+[sub_resource type="Resource" id="Line_tania_ending_credits_1"]
+script = ExtResource("3_line")
+id = &"tania_ending_credits_1"
+speaker_id = &"narrator"
+text_es = "Tania escribe en la arena mojada, rápido, antes de que suba la marea: la fecha, los nombres de to's, la hora exacta."
+text_en = "Tania writes in the wet sand, fast, before the tide comes up: the date, everyone's names, the exact time."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_tania_ending_credits_2"]
+script = ExtResource("3_line")
+id = &"tania_ending_credits_2"
+speaker_id = &"tania"
+text_es = "Hashtag FinDeLaTransmisión. Hashtag Llegamos. Hashtag... ya, ya, me callo."
+text_en = "Hashtag EndOfTransmission. Hashtag WeMadeIt. Hashtag... okay, okay, I'll shut up."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_credits"]
+script = ExtResource("2_state")
+state = &"ending_credits"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_ending_credits_1"), SubResource("Line_tania_ending_credits_2")])
+
+[sub_resource type="Resource" id="Line_tania_ending_last_wall"]
+script = ExtResource("3_line")
+id = &"tania_ending_last_wall"
+speaker_id = &"narrator"
+text_es = "En una pared de la garita del cayo, con letra apretada, quedó lo último que escribió Tania: «Aquí estuvo una que no se calló. Si alguien lee esto, ya llegó. Hashtag NoMeCallé»."
+text_en = "On a wall of the guard post on the cay, in cramped handwriting, is the last thing Tania wrote: 'One who wouldn't shut up was here. If you're reading this, you made it. Hashtag IDidntShutUp.'"
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_last_wall"]
+script = ExtResource("2_state")
+state = &"ending_last_wall"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_ending_last_wall")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"tania"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall")])
+id = &"tania_talk"

@@ -86,6 +86,25 @@ static func skills_on(state: CompanionState, block: CompanionData) -> bool:
 	return true
 
 
+## yusnavy: whether an active status waits for a night's rest (his arm).
+static func resting(state: CompanionState, block: CompanionData) -> bool:
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		if status.cured_by_night_rest:
+			return true
+	return false
+
+
+## yusnavy: a night's rest: every active status a night's rest cures leaves `state`. True when one
+## did.
+static func rest_cures(state: CompanionState, block: CompanionData) -> bool:
+	var cured: bool = false
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		if status.cured_by_night_rest:
+			state.statuses.erase(status.id)
+			cured = true
+	return cured
+
+
 ## dayana: the first active status that `item_id` helps cure, or null.
 static func status_cured_by(state: CompanionState, block: CompanionData, item_id: StringName) -> CompanionStatusData:
 	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):

@@ -86,17 +86,21 @@ func test_the_lot_with_two_companions() -> void:
 	var both: int = 0
 	for run_seed: int in range(1, 401):
 		var plan: Dictionary[StringName, int] = CompanionLot.plan_for(run_seed, GameState.content)
-		assert_between(plan.size(), 1, 2, "one or both of them (Papo's wreck can make it 3)")
+		# yusnavy (2026-12-12): Yusnavy joined the lot, so it may hold three; the session caps the run
+		# at three with Papo's wreck counted (NpcKeeper).
+		assert_between(plan.size(), 1, CompanionLot.MAX_PER_RUN, "one to three of the lot")
 		if plan.has(CHINO):
 			chino += 1
 			assert_eq(plan[CHINO], 2, "always the coast cay")
 		if plan.has(&"dayana"):
 			dayana += 1
-		if plan.size() == 2:
+		if plan.has(CHINO) and plan.has(&"dayana"):
 			both += 1
-	assert_between(chino, 220, 320, "about 6 runs in 10, and more with the floor")
-	assert_between(dayana, 220, 320)
-	assert_between(both, 110, 190, "both in about a third of runs")
+	# tania (2026-12-12): their chance went from 0.6 to 0.5 with four in the lot; seeds 1 to 400 give
+	# him 204, her 193, both 86.
+	assert_between(chino, 160, 250, "about half the runs, and more with the floor")
+	assert_between(dayana, 160, 250)
+	assert_between(both, 60, 120, "both in about a fifth of runs")
 
 
 func test_he_narrates_the_end_of_todos() -> void:

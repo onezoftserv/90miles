@@ -42,6 +42,11 @@ enum Ability {
 @export var fire_fear_tiles: float = 0.0
 @export var fire_fear_aura_id: StringName = &""
 
+## tania: when a squad lands on its island it runs into the water (it will not be captured) until
+## a player talks it back, and loses this much health each second it is in the water (the sharks).
+@export var flees_squads: bool = false
+@export var water_health_per_s: float = 0.0
+
 @export_group("Flask")
 ## papo: what the flask holds when full; 0 means no flask (every other companion).
 @export var flask_max: float = 0.0
@@ -85,12 +90,24 @@ enum Ability {
 @export var ability_range_tiles: float = 0.0
 ## papo: its BUILD_SPEED and REPAIR_SPEED modifiers work on a worker within this many tiles.
 @export var skill_range_tiles: float = 4.0
+## yusnavy: stones thrown at a creature that is on to someone: within this many tiles of it (0:
+## it throws none), one every `stone_period_s`, each doing `stone_damage` times the block's
+## THROWN_DAMAGE factor.
+@export var stone_range_tiles: float = 0.0
+@export var stone_damage: float = 1.0
+@export var stone_period_s: float = 2.5
+## yusnavy: seconds between two ROPE_THROW hauls (its range is `ability_range_tiles`).
+@export var rope_cooldown_s: float = 10.0
 
 @export_group("Statuses")
 ## Local status ids (from statuses) active when met.
 @export var initial_status_ids: Array[StringName] = []
 ## Definitions of the statuses it can have.
 @export var statuses: Array[CompanionStatusData] = []
+## yusnavy: a crossing it swims for more than this many tiles (0: none) gives it this status (his
+## arm).
+@export var swim_injury_tiles: float = 0.0
+@export var swim_injury_status_id: StringName = &""
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

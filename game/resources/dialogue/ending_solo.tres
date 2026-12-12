@@ -44,10 +44,16 @@ text_es = "—Mami, llegué."
 text_en = "—Mami, I made it."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_last_wall"]
+script = ExtResource("3_dl")
+id = &"ending_solo_last_wall"
+speaker_id = &"narrator"
+slot = &"last_wall"
+
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_shore"), SubResource("Line_sand"), SubResource("Line_phone"), SubResource("Line_words")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_shore"), SubResource("Line_sand"), SubResource("Line_phone"), SubResource("Line_words"), SubResource("Line_last_wall")])
 
 [resource]
 script = ExtResource("1_dd")

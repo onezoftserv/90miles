@@ -13,7 +13,7 @@ extends Node2D
 const SCENE_PATH: String = "res://scenes/npc/companion.tscn"
 const SYNC_NAME: StringName = &"Sync"
 const SYNC_INTERVAL_S: float = 0.1
-const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid"]
+const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid", ".:fled"]
 ## The session's entity payload kind.
 const KIND: String = "companion"
 const CONTENT_TYPE: StringName = &"npcs"
@@ -33,6 +33,8 @@ var flask: float = CompanionState.NO_FLASK:
 		flask = value if is_finite(value) else flask
 ## el-chino: frightened by a lit fire near it at night, as the host has it.
 var afraid: bool = false
+## tania: in the water, fled from a squad, as the host has it.
+var fled: bool = false
 ## dayana: the ids of its active statuses (a broken ankle), as the host has them.
 var statuses: PackedStringArray = PackedStringArray()
 var alive: bool = true:
@@ -109,7 +111,7 @@ func companion_state() -> Dictionary:
 	return {
 		"npc_id": npc_id, "health": health, "max_health": block.max_health if block != null else CompanionState.FULL,
 		"thirst": thirst, "has_meters": block.has_meters if block != null else true, "alive": alive,
-		"statuses": Array(statuses), "flask": flask, "afraid": afraid,
+		"statuses": Array(statuses), "flask": flask, "afraid": afraid, "fled": fled,
 	}
 
 
@@ -119,6 +121,7 @@ func show_state(state: CompanionState) -> void:
 	thirst = state.thirst
 	flask = state.flask
 	afraid = state.afraid
+	fled = state.fled
 	var ids := PackedStringArray()
 	for id: StringName in state.statuses:
 		ids.append(String(id))
