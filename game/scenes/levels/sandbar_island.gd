@@ -163,6 +163,8 @@ func furnish(session: CoopSession) -> void:
 	session.add_child(routes)
 	routes.setup(session, layout.route_ids)
 	routes.route_started.connect(_on_route_started)
+	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without one).
+	routes.place_sightings(built.terrain, built.size, built.raft_site if built.raft_site.x >= 0 else built.solo_spawn)
 	_place_raft_site()
 	# lo-pesao (island-generation "Heavy finds"): rolled after the island is built, by their keeper.
 	HeavyLoads.furnish(session, built, layout, journey_index)

@@ -181,7 +181,14 @@ func test_a_player_on_the_rock_beside_a_trap_takes_its_rope() -> void:
 
 
 func test_a_solo_reefs_routes() -> void:
-	assert_eq(island.layout.route_ids, [&"raft", &"binoculars_swim"] as Array[StringName])
+	# Re-pinned 2026-12-11 (dolphins, fishing-boat): the reef rolls one or two of binoculars-and-swim,
+	# the dolphins and the fishing boat beside the raft, which stays first and guaranteed.
+	# Re-pinned 2026-12-12 (turtle-route): the turtle is a rolled reef route too.
+	var ids: Array[StringName] = island.layout.route_ids
+	assert_eq(ids[0], &"raft")
+	assert_between(ids.size(), 2, 3)
+	for id: StringName in ids.slice(1):
+		assert_true([&"binoculars_swim", &"dolphins", &"fishing_boat", &"turtle"].has(id), "%s is a reef route" % id)
 	var raft := GameState.content.get_entry(&"recipes", &"raft") as RecipeData
 	assert_true(island.built.raft_site.x >= 0, "a raft site")
 	var astar := ReefSamples.walk_grid(island.built)

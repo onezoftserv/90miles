@@ -13,6 +13,24 @@ guaranteed = true
 script = ExtResource("2_route")
 route_id = &"binoculars_swim"
 
+[sub_resource type="Resource" id="Resource_dolphins"]
+script = ExtResource("2_route")
+route_id = &"dolphins"
+hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
+hint_en = "At dawn, if it is clear, the dolphins pass the shore by the raft."
+
+[sub_resource type="Resource" id="Resource_boat"]
+script = ExtResource("2_route")
+route_id = &"fishing_boat"
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada. Candela en la orilla."
+hint_en = "The fishing boat passes at night, early and before dawn. A fire on the shore."
+
+[sub_resource type="Resource" id="Resource_turtle"]
+script = ExtResource("2_route")
+route_id = &"turtle"
+hint_es = "La Vieja 'tá enredada en una red cerca de la balsa. Suéltala y dale tres pescaos: carga a dos."
+hint_en = "La Vieja is tangled in a net near the raft. Free her and give her three fish: she carries two."
+
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
 ref_id = &"driftwood"
@@ -98,7 +116,7 @@ poi_chances = Dictionary[StringName, float]({
 guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"limestone_cave", &"balsa_vacia"])
 signature_poi_id = &"lobster_traps"
 route_count = Vector2i(2, 3)
-routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim")])
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim"), SubResource("Resource_dolphins"), SubResource("Resource_boat"), SubResource("Resource_turtle")])
 set_piece_chance = 0.0
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)

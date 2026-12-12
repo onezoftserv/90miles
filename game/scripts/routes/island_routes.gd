@@ -16,12 +16,19 @@ signal launch_seen(route_id: StringName, peer: int)
 signal launch_refused(route_id: StringName, peer: int)
 ## Host (el-tigre): a hunting tiger rammed the raft that left on `route_id`; it lost `integrity`.
 signal launch_rammed(route_id: StringName, integrity: float)
+## Host (fishing-boat): `peer` signalled the carrier of `route_id` and it did not stop: its roll
+## failed, or it was already asked this in-game hour. Nothing was spent and nobody left.
+signal carrier_passed(route_id: StringName, peer: int)
 ## A joiner: the host's departures and crossings under way arrived (crossing-late-join);
 ## `restored` are the crossings this peer built or refreshed from them.
 signal progress_received(restored: Array[Crossing])
 
 const GROUP: StringName = &"island_routes"
 const HOST_ID: int = 1
+## Host: seconds between the discovery checks a clock-gated route needs (dolphins, fishing-boat).
+const DISCOVER_EVERY_S: float = 1.0
+## Cells (4-neighbour steps) apart two sightings keep.
+const SIGHTING_APART_TILES: int = 4
 
 var offered: Array[RouteData] = []
 var discovered: Dictionary[StringName, bool] = {}
@@ -31,6 +38,11 @@ var departed: Dictionary[int, StringName] = {}
 var departure_integrity: Dictionary[StringName, float] = {}
 ## Host: route id -> the fittings of the raft that left (island-stop): its maximum follows from them.
 var departure_fittings: Dictionary[StringName, Array] = {}
+## dolphins, fishing-boat: route id -> the carrier seen off the beach, on every peer.
+var sightings: Dictionary[StringName, RouteSighting] = {}
+## Host (fishing-boat): route id -> the in-game hour (`ask_key`) its carrier was last asked.
+var _asked: Dictionary[StringName, int] = {}
+var _discover_s: float = 0.0
 
 var _session: CoopSession
 
@@ -50,6 +62,103 @@ func setup(session: CoopSession, route_ids: Array[StringName]) -> void:
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
+
+
+## Every peer (dolphins, fishing-boat): puts each offered SIGHTING route's carrier on the water cell
+## of `terrain` nearest to `near` that touches land (reading order breaks ties), each at least
+## SIGHTING_APART_TILES from the ones before, in the order the routes are offered. The same layout
+## gives the same cells on every peer.
+func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i) -> void:
+	if not is_instance_valid(_session):
+		return
+	var taken: Array[Vector2i] = []
+	for route: RouteData in offered:
+		if route.starter_kind != RouteData.StarterKind.SIGHTING or sightings.has(route.id):
+			continue
+		var cell: Vector2i = shore_water_cell(terrain, size, near, taken)
+		if cell.x < 0:
+			continue
+		taken.append(cell)
+		var sighting := RouteSighting.new()
+		sighting.name = RouteSighting.node_name(route.id)
+		sighting.route = route
+		sighting.climate = _session.climate
+		sighting.routes = self
+		sighting.position = IslandLayout.cell_center(cell)
+		_session.add_child(sighting)
+		sightings[route.id] = sighting
+
+
+## The water cell (deep or shallows) of a `size` grid nearest to `near` with a land cell beside it
+## (4-neighbours), at least SIGHTING_APART_TILES from every cell of `taken`; (-1, -1) when none.
+static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i]) -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var best_d: int = -1
+	for y: int in size.y:
+		for x: int in size.x:
+			var cell := Vector2i(x, y)
+			if not _is_water(terrain.terrain_at(cell)):
+				continue
+			var shore: bool = false
+			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
+				var side := cell + step
+				if side.x >= 0 and side.y >= 0 and side.x < size.x and side.y < size.y and not _is_water(terrain.terrain_at(side)):
+					shore = true
+					break
+			if not shore:
+				continue
+			var crowded: bool = false
+			for other: Vector2i in taken:
+				if absi(other.x - cell.x) + absi(other.y - cell.y) < SIGHTING_APART_TILES:
+					crowded = true
+					break
+			if crowded:
+				continue
+			var d: int = (cell - near).length_squared()
+			if best_d < 0 or d < best_d:
+				best = cell
+				best_d = d
+	return best
+
+
+static func _is_water(terrain: DataEnums.Terrain) -> bool:
+	return terrain == DataEnums.Terrain.DEEP or terrain == DataEnums.Terrain.SHALLOWS
+
+
+## Host (fishing-boat): whether the carrier of `route` stops when asked in the in-game hour `ask_key`
+## of the run `run_seed`: always at a success_chance of 1, otherwise one draw seeded by the three, so
+## a hail is answered the same way however often it is repeated within that hour.
+static func carrier_stops(route: RouteData, run_seed: int, ask_key: int) -> bool:
+	if route.success_chance >= 1.0:
+		return true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, String(route.id), ask_key])
+	return rng.randf() < route.success_chance
+
+
+## The in-game hour of `climate`'s clock, counted from the run's first dawn.
+static func ask_key(climate: ClimateState) -> int:
+	if climate == null:
+		return 0
+	return climate.day * 24 + int(climate.time_of_day_s / DayClock.HOUR_S)
+
+
+func _process(delta: float) -> void:
+	if not _is_live_host():
+		return
+	_discover_s += delta
+	if _discover_s >= DISCOVER_EVERY_S:
+		_discover_s = 0.0
+		discover_check()
+
+
+## The session's host with a connected peer: a peer dropped under the host-lost screen answers
+## nothing, and asking it every frame prints an engine error.
+func _is_live_host() -> bool:
+	if not is_instance_valid(_session):
+		return false
+	var peer: MultiplayerPeer = _session.multiplayer.multiplayer_peer
+	return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and _session.multiplayer.is_server()
 
 
 func _exit_tree() -> void:
@@ -91,6 +200,9 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null or not RouteLauncher.can_start(route, sender):
 		return false
+	# turtle-route: a carrier that needs care carries nobody until it is freed and fed.
+	if not carrier_ready(route):
+		return false
 	# la-travesia "Las amarras": a raft under the refusal line does not launch, and spends nothing.
 	if raft_refused(route):
 		launch_refused.emit(route_id, peer)
@@ -106,6 +218,14 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var riders := RouteLauncher.riders(route, sender, _on_island(), anchor)
 	if riders.is_empty():
 		return false
+	# fishing-boat: the carrier may not stop; it is asked once an in-game hour, and a refusal spends nothing.
+	if route.success_chance < 1.0:
+		var key: int = ask_key(_session.climate)
+		var asked_before: bool = _asked.get(route_id, -1) == key
+		_asked[route_id] = key
+		if asked_before or not carrier_stops(route, int(_session.world_state.get("run_seed", 0)), key):
+			carrier_passed.emit(route_id, peer)
+			return false
 	var peers: Array[int] = []
 	for rider: PlayerBody in riders:
 		peers.append(peer_of(rider))
@@ -123,6 +243,38 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
 	return true
+
+
+## Whether `route`'s carrier takes riders: always, except a tended carrier (turtle-route) that is not
+## yet freed and fed, or already left.
+func carrier_ready(route: RouteData) -> bool:
+	if route == null or route.starter_kind != RouteData.StarterKind.SIGHTING or not route.needs_care():
+		return true
+	var sighting := sightings.get(route.id) as RouteSighting
+	return is_instance_valid(sighting) and sighting.ready_to_ride()
+
+
+## Host (turtle-route): sets the care of `route_id`'s carrier and tells every client.
+func share_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return
+	_set_care(route_id, freed, fed, gone)
+	if not _session.multiplayer.get_peers().is_empty():
+		receive_care.rpc(route_id, freed, fed, gone)
+
+
+## Clients (turtle-route): the host's care of a tended carrier.
+@rpc("authority", "call_remote", "reliable")
+func receive_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	_set_care(route_id, freed, fed, gone)
+
+
+func _set_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
+	var sighting := sightings.get(route_id) as RouteSighting
+	if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+		sighting.set_care(freed, fed, gone)
 
 
 ## Whether `route` starts from a built raft too loose to launch (la-travesia "Las amarras"): a raft
@@ -147,10 +299,12 @@ static func loose(integrity: float) -> bool:
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.
 func discover_check() -> void:
 	for route: RouteData in offered:
-		if is_discovered(route.id) or route.discover_conditions.is_empty():
+		# turtle-route: a SIGHTING route with no conditions of its own is found by seeing its carrier.
+		var by_sight: bool = route.starter_kind == RouteData.StarterKind.SIGHTING
+		if is_discovered(route.id) or (route.discover_conditions.is_empty() and not by_sight):
 			continue
 		for player: PlayerBody in _on_island():
-			if ConditionCheck.all_hold(route.discover_conditions, player):
+			if ConditionCheck.all_hold(route.discover_conditions, player) and _sees_starter(route, player):
 				discovered[route.id] = true
 				route_discovered.emit(route.id)
 				break
@@ -179,6 +333,11 @@ func send_progress(peer: int) -> void:
 	for rider: int in departed:
 		departures[rider] = String(departed[rider])
 	receive_progress.rpc_id(peer, departures, Crossing.next_serial(_session), snapshots)
+	# turtle-route: the tended carriers' care as the host has it.
+	for route_id: StringName in sightings:
+		var sighting := sightings[route_id]
+		if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+			receive_care.rpc_id(peer, route_id, sighting.freed, sighting.fed, sighting.gone)
 	for crossing: Crossing in crossings:
 		crossing.share_with(peer)
 
@@ -213,6 +372,10 @@ func _apply_departures(departures: Dictionary) -> void:
 func _depart(route_id: StringName, peer_ids: Array[int]) -> void:
 	for peer: int in peer_ids:
 		departed[peer] = route_id
+	# turtle-route: a tended carrier swims off with its riders, on every peer.
+	var sighting := sightings.get(route_id) as RouteSighting
+	if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+		sighting.set_care(sighting.freed, sighting.fed, true)
 	route_started.emit(route_id, peer_ids)
 
 
@@ -223,9 +386,24 @@ func _route(route_id: StringName) -> RouteData:
 	return null
 
 
+# A SIGHTING route is found only within its reveal radius of the carrier while it shows; any
+# other route needs nothing more than its discover conditions.
+func _sees_starter(route: RouteData, player: PlayerBody) -> bool:
+	if route.starter_kind != RouteData.StarterKind.SIGHTING:
+		return true
+	var sighting := sightings.get(route.id) as RouteSighting
+	if not is_instance_valid(sighting) or not RouteSighting.showing(route, _session.climate):
+		return false
+	return player.global_position.distance_to(sighting.global_position) <= route.reveal_radius_tiles * PlayerBody.TILE_SIZE
+
+
 # Where riders must stand: the built structure of a BUILD_SITE route (the sender must be in
-# reach of it), the sender's own spot otherwise. Null when the structure is missing or too far.
+# reach of it), the carrier of a SIGHTING route (the riders gather within the boarding radius of
+# it), the sender's own spot otherwise. Null when the structure or the carrier is missing or too far.
 func _anchor(route: RouteData, sender: PlayerBody) -> Variant:
+	if route.starter_kind == RouteData.StarterKind.SIGHTING:
+		var sighting := sightings.get(route.id) as RouteSighting
+		return sighting.global_position if is_instance_valid(sighting) else null
 	if route.starter_kind != RouteData.StarterKind.BUILD_SITE:
 		return sender.global_position
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):

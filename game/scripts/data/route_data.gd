@@ -19,6 +19,10 @@ enum StarterKind {
 	POI,
 	NPC,
 	ITEM_USE,
+	## dolphins, fishing-boat: a carrier seen off the beach (a pod, a passing boat). It shows only while
+	## the route's clock and weather requirements hold; using it starts the route. starter_id names it
+	## (no content folder), and riders gather within the boarding radius of it.
+	SIGHTING,
 }
 
 ## Crossing events that throw the riders into the water.
@@ -47,7 +51,7 @@ enum DumpTrigger {
 @export var board_radius_tiles: int = 5
 
 @export_group("Starter")
-## What starts it: BUILD_SITE (recipe), POI, NPC or ITEM_USE (item).
+## What starts it: BUILD_SITE (recipe), POI, NPC, ITEM_USE (item) or SIGHTING (a carrier off the beach).
 @export var starter_kind: StarterKind = StarterKind.BUILD_SITE
 ## Default starter id (recipe, POI, NPC or item by starter_kind); chains may override it.
 @export var starter_id: StringName = &""
@@ -55,13 +59,26 @@ enum DumpTrigger {
 @export var starts_discovered: bool = false
 ## The route becomes known the first time all of these hold for a player on the island.
 @export var discover_conditions: Array[ConditionData] = []
-## Seen within this distance of the starter, in tiles (TBD).
+## Seen within this distance of the starter, in tiles (TBD). A SIGHTING route is discovered only by a
+## player this close to it while it shows.
 @export var reveal_radius_tiles: int = 8
 ## Effects applied when the route starts.
 @export var on_start_effects: Array[EffectData] = []
 ## A launch the island's patrol can see (guardacostas-stealth "Launch in view"): by day always, at
 ## night in a searchlight's cone. A seen launch does not start and is a spot. False for a swim.
 @export var seen_at_launch: bool = false
+
+@export_group("Carrier care")
+## turtle-route: seconds of holding interact that free the carrier before it can be fed or ridden
+## (Vieja in a ghost net); 0 means nothing to free. A tool whose verb fits `free_tool_kind` (the
+## tool verb table) makes it quicker.
+@export var free_hold_s: float = 0.0
+## The tool-verb target kind while the carrier is still caught (&"net": a blade cuts it).
+@export var free_tool_kind: StringName = &""
+## Item handed to the carrier, one at a time, before it carries anyone (fish_raw); empty for none.
+@export var feed_item_id: StringName = &""
+## How many `feed_item_id` the carrier must be given (the party's total, any player's hands).
+@export var feed_count: int = 0
 
 @export_group("Vessel")
 ## Vessel used in the crossing.
@@ -98,20 +115,29 @@ enum DumpTrigger {
 @export var dump_triggers: Array[DumpTrigger] = []
 
 @export_group("Outcome")
-## Chance (0..1) that the carrier actually takes the party.
+## Chance (0..1) that the carrier actually takes the party. Below 1 (fishing-boat) the host rolls it
+## once per in-game hour: a carrier that did not stop is not asked again until the next hour.
 @export var success_chance: float = 1.0
 ## Chance (0..1) that starting the route alerts patrols.
 @export var patrol_alert_chance: float = 0.0
 
 
+## turtle-route: whether the carrier must be freed or fed before it carries anyone.
+func needs_care() -> bool:
+	return free_hold_s > 0.0 or (feed_count > 0 and not feed_item_id.is_empty())
+
+
 func get_reference_fields() -> Dictionary[StringName, StringName]:
+	var fields: Dictionary[StringName, StringName] = {}
 	match starter_kind:
 		StarterKind.BUILD_SITE:
-			return {&"starter_id": &"recipes"}
+			fields[&"starter_id"] = &"recipes"
 		StarterKind.POI:
-			return {&"starter_id": &"pois"}
+			fields[&"starter_id"] = &"pois"
 		StarterKind.NPC:
-			return {&"starter_id": &"npcs"}
+			fields[&"starter_id"] = &"npcs"
 		StarterKind.ITEM_USE:
-			return {&"starter_id": &"items"}
-	return {}
+			fields[&"starter_id"] = &"items"
+	if not feed_item_id.is_empty():
+		fields[&"feed_item_id"] = &"items"
+	return fields
