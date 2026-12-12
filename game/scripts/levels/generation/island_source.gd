@@ -4,6 +4,9 @@ extends RefCounted
 ## an id in `chains/` is generated from the run seed and the island index, the same on every peer.
 ## Generated islands are cached per run seed, chain and index, so a restart or a joiner's follow
 ## costs nothing.
+## los-parajes: a handmade layout with parajes rules (the sandbar, the coast cay) is dressed from
+## the run seed (ParajeDresser): its own places stay as drawn and its far, empty ground gets the run's
+## parajes. Run seed 0 keeps every handmade layout exactly as drawn (tests, the dev scenes).
 ## coop-full-run: a late reef takes 1.5 to 7 s to generate, and doing it in the frame of the travel
 ## froze every peer at once, long enough for the network to drop a client. `prepare` starts the
 ## next island on a worker thread while the party is still on this one; the travel then finds it
@@ -23,19 +26,53 @@ static var _made: Dictionary[String, GeneratedIsland] = {}
 static var _made_lock: Mutex = Mutex.new()
 
 
-## {layout: IslandLayoutData, island_hash: String (empty for a handmade layout), chain: bool}, or
-## {} when the id names neither. `chains`, for tests only, replaces a chain's template by id (a
-## peer given a tampered copy builds another island).
+## {layout: IslandLayoutData, island_hash: String (empty for a handmade layout as drawn), chain:
+## bool, dressed: bool}, or {} when the id names neither. A handmade layout with parajes rules is
+## dressed for the run (los-parajes) unless `run_seed` is 0. `chains`, for tests only, replaces a
+## chain's template by id (a peer given a tampered copy builds another island).
 static func resolve(island_id: StringName, index: int, run_seed: int, catalog: ContentCatalog = null, chains: Dictionary[StringName, ChainData] = {}) -> Dictionary:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var handmade := content.get_entry(&"islands", island_id) as IslandLayoutData
 	if handmade != null:
-		return {"layout": handmade, "island_hash": "", "chain": false}
+		if run_seed == 0 or not is_dressable(handmade):
+			return {"layout": handmade, "island_hash": "", "chain": false, "dressed": false}
+		var dressed: GeneratedIsland = dressed_island(handmade, index, run_seed, content)
+		if dressed.island_hash.is_empty():
+			return {"layout": handmade, "island_hash": "", "chain": false, "dressed": false}
+		return {"layout": dressed.layout, "island_hash": dressed.island_hash, "chain": false, "dressed": true}
 	var chain: ChainData = chains.get(island_id, content.get_entry(&"chains", island_id) as ChainData)
 	if chain == null:
 		return {}
 	var generated: GeneratedIsland = generated_island(chain, index, run_seed, content)
-	return {"layout": generated.layout, "island_hash": generated.island_hash, "chain": true}
+	return {"layout": generated.layout, "island_hash": generated.island_hash, "chain": true, "dressed": false}
+
+
+## los-parajes: whether `layout` is a handmade layout dressed from the run seed (it has parajes rules).
+static func is_dressable(layout: IslandLayoutData) -> bool:
+	return layout != null and layout.parajes != null
+
+
+## los-parajes: the canonical text of a resolved island, as the host sends it to a client whose own
+## island hash differs: a chain's (IslandLayoutWriter) or a dressed layout's (ParajeText); empty for
+## a layout as drawn, which every peer has.
+static func text_of(resolved: Dictionary) -> String:
+	if resolved.is_empty() or resolved.get("layout") == null:
+		return ""
+	if resolved.get("chain", false):
+		return IslandLayoutWriter.write(resolved["layout"])
+	if resolved.get("dressed", false):
+		return ParajeText.write(resolved["layout"])
+	return ""
+
+
+## los-parajes: the layout a host's canonical text describes (a dressed layout's or a chain's), its
+## art key set from its hash; null when it does not read.
+static func layout_from_text(text: String, catalog: ContentCatalog = null) -> IslandLayoutData:
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var layout: IslandLayoutData = ParajeText.parse(text, content) if ParajeText.is_dressed_text(text) else IslandLayoutWriter.parse(text, content)
+	if layout != null:
+		layout.set_meta(ART_KEY_META, StringName(text.sha256_text()))
+	return layout
 
 
 ## Whether `island_id` names a chain (a generated island).
@@ -52,15 +89,15 @@ static func source_id(layout: IslandLayoutData) -> StringName:
 	return layout.get_meta(IslandLayoutWriter.CHAIN_META, layout.id)
 
 
-## The island hash a layout carries; empty for a handmade one.
+## The island hash a layout carries; empty for a handmade one as drawn.
 static func hash_of(layout: IslandLayoutData) -> String:
 	if layout == null:
 		return ""
 	return String(layout.get_meta(ART_KEY_META, &""))
 
 
-## The key cosmetic variants are drawn from (art-pass): a generated island's hash, so two seeds look
-## different and every peer the same; a handmade layout's id.
+## The key cosmetic variants are drawn from (art-pass): a generated or dressed island's hash, so two
+## seeds look different and every peer the same; a handmade layout's id as drawn.
 static func art_key(layout: IslandLayoutData) -> StringName:
 	if layout == null:
 		return &""
@@ -84,13 +121,34 @@ static func generated_island(chain: ChainData, index: int, run_seed: int, catalo
 	return generated
 
 
+## los-parajes: the handmade layout `layout` dressed as island `index` of `run_seed`, from the cache
+## when it is there.
+static func dressed_island(layout: IslandLayoutData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
+	var key: String = _dress_key(layout, index, run_seed, catalog)
+	if _cache.has(key):
+		return _cache[key]
+	if _tasks.has(key):
+		_finish(key)
+		if _cache.has(key):
+			return _cache[key]
+	var dressed: GeneratedIsland = ParajeDresser.island(layout, run_seed, index, catalog)
+	remember(key, dressed)
+	return dressed
+
+
 ## coop-full-run: starts generating island `island_id` number `index` of the run `run_seed` on a
 ## worker thread, unless it is handmade, cached or already under way. The thread reads its own
 ## copy of the catalog; the growth and shape tables are loaded here first. Main thread only.
+## los-parajes: a dressable handmade layout is dressed on a thread the same way (not for seed 0).
 static func prepare(island_id: StringName, index: int, run_seed: int, catalog: ContentCatalog = null) -> void:
 	_reap()
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
-	if content == null or index < 1 or content.get_entry(&"islands", island_id) != null:
+	if content == null or index < 1:
+		return
+	var handmade := content.get_entry(&"islands", island_id) as IslandLayoutData
+	if handmade != null:
+		if run_seed != 0 and is_dressable(handmade):
+			_prepare_dressing(handmade, index, run_seed, content)
 		return
 	var chain := content.get_entry(&"chains", island_id) as ChainData
 	if chain == null:
@@ -104,11 +162,29 @@ static func prepare(island_id: StringName, index: int, run_seed: int, catalog: C
 	_tasks[key] = WorkerThreadPool.add_task(_generate_on_thread.bind(key, run_seed, index, chain, own), false, "island %s %d" % [island_id, index])
 
 
-## Whether island `island_id` number `index` of `run_seed` is being generated on a thread now.
+## Whether island `island_id` number `index` of `run_seed` is being generated (or dressed) on a
+## thread now.
 static func is_preparing(island_id: StringName, index: int, run_seed: int, catalog: ContentCatalog = null) -> bool:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
-	var chain := content.get_entry(&"chains", island_id) as ChainData if content != null else null
+	if content == null:
+		return false
+	var handmade := content.get_entry(&"islands", island_id) as IslandLayoutData
+	if handmade != null:
+		return _tasks.has(_dress_key(handmade, index, run_seed, content))
+	var chain := content.get_entry(&"chains", island_id) as ChainData
 	return chain != null and _tasks.has(_key(chain, index, run_seed))
+
+
+# los-parajes: dresses `layout` on a worker thread, unless it is cached or under way. The thread
+# reads its own copy of the catalog with every paraje loaded here first.
+static func _prepare_dressing(layout: IslandLayoutData, index: int, run_seed: int, content: ContentCatalog) -> void:
+	var key: String = _dress_key(layout, index, run_seed, content)
+	if _cache.has(key) or _tasks.has(key):
+		return
+	var own: ContentCatalog = content.thread_copy()
+	for id: StringName in content.list_ids(ParajeDresser.CATALOG_TYPE):
+		own.get_entry(ParajeDresser.CATALOG_TYPE, id)
+	_tasks[key] = WorkerThreadPool.add_task(_dress_on_thread.bind(key, run_seed, index, layout, own), false, "parajes %s %d" % [layout.id, index])
 
 
 ## Waits for every island under way and keeps them (a run's end; tests).
@@ -121,6 +197,19 @@ static func settle() -> void:
 # index, its ramp stage (reef-growth) and the growth and shape tables in use (a test may swap them).
 static func _key(chain: ChainData, index: int, run_seed: int) -> String:
 	return "%d|%s|%d|%d|%d|%d|%d" % [run_seed, chain.id, index, chain.get_instance_id(), Journey.stage(index), IslandGrowth.data().get_instance_id() if IslandGrowth.data() != null else 0, IslandShapes.data().get_instance_id() if IslandShapes.data() != null else 0]
+
+
+# los-parajes: the dressing key: the run, the layout (by instance, so a test's own copy is another
+# island), the index and the catalog (a test may lay other parajes).
+static func _dress_key(layout: IslandLayoutData, index: int, run_seed: int, catalog: ContentCatalog) -> String:
+	return "parajes|%d|%s|%d|%d|%d" % [run_seed, layout.id, index, layout.get_instance_id(), catalog.get_instance_id() if catalog != null else 0]
+
+
+static func _dress_on_thread(key: String, run_seed: int, index: int, layout: IslandLayoutData, own: ContentCatalog) -> void:
+	var dressed: GeneratedIsland = ParajeDresser.island(layout, run_seed, index, own)
+	_made_lock.lock()
+	_made[key] = dressed
+	_made_lock.unlock()
 
 
 static func _generate_on_thread(key: String, run_seed: int, index: int, chain: ChainData, own: ContentCatalog) -> void:

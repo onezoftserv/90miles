@@ -149,3 +149,37 @@ func test_raft_progress_reaches_the_client() -> void:
 		var theirs := client.get_node_or_null("RaftSite") as BuildSite
 		return theirs != null and absf(theirs.progress() - site.progress()) < 0.05 and theirs.inputs_complete()
 	assert_true(await wait_until(seen, TIMEOUT_S))
+
+
+# coop-run-steady: a raft launched with its locker sends the client nothing after the departure: a
+# client that already freed its raft would find no node for it (an engine error there).
+func test_a_raft_launched_with_its_locker_sends_the_client_nothing_late() -> void:
+	var pair := await _pair()
+	var host := pair[0]
+	var client := pair[1]
+	_gather(host)
+	_feed(host, 1.0)
+	var theirs := func() -> bool: return client.get_node_or_null("Raft") is Raft
+	assert_true(await wait_until(theirs, TIMEOUT_S), "the client has the raft")
+	var raft := host.get_node("Raft") as Raft
+	var fitted: Array[StringName] = [&"raft_cajon"]
+	raft.refit(fitted)
+	var cocos := InventorySlot.new()
+	cocos.item_id = &"coco"
+	cocos.count = 2
+	raft.locker.load_stacks([cocos] as Array[InventorySlot])
+	var stowed := func() -> bool:
+		var mine := client.get_node_or_null("Raft") as Raft
+		return mine != null and mine.locker != null and mine.locker.contents.count_id(&"coco") == 2
+	assert_true(await wait_until(stowed, TIMEOUT_S), "the client sees the cocos stowed")
+	# A slow client frees its raft before the next packet lands (CI): freed at once here.
+	var theirs_raft := client.get_node("Raft") as Raft
+	var free_now := func(_id: StringName, _peers: Array[int]) -> void:
+		if is_instance_valid(theirs_raft):
+			theirs_raft.free()
+	(client.get_node("Routes") as IslandRoutes).route_started.connect(free_now)
+	raft.interactable.interacted.emit(host.body(1))
+	var gone := func() -> bool: return client.get_node_or_null("Raft") == null
+	assert_true(await wait_until(gone, TIMEOUT_S), "the client lets the raft go")
+	await wait_frames(10)
+	assert_null(host.get_node_or_null("Raft"))

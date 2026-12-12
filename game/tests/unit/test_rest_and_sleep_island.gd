@@ -62,7 +62,7 @@ func test_the_first_island_has_its_keeper_and_the_hut_is_a_roof() -> void:
 	assert_not_null(keeper, "the island furnished the session with Rest")
 	if keeper == null:
 		return
-	var hut: Array[Vector2i] = shell.travel.island.built.hut_cells
+	var hut: Array[Vector2i] = shell.travel.island.built.shelter_cells
 	assert_gt(hut.size(), 0, "the sandbar has a hut")
 	_night()
 	body.global_position = session.to_global(IslandLayout.cell_center(hut[0]))
@@ -92,7 +92,7 @@ func test_the_islands_own_raid_wakes_the_sleeper() -> void:
 	spawner.set_physics_process(false)
 	assert_false(RestKeeper.island_threat(session), "a quiet island")
 	_night()
-	body.global_position = session.to_global(IslandLayout.cell_center(shell.travel.island.built.hut_cells[0]))
+	body.global_position = session.to_global(IslandLayout.cell_center(shell.travel.island.built.shelter_cells[0]))
 	keeper.rest_for(1)
 	keeper.step(0.1)
 	assert_eq(keeper.state_of(1), S.SLEEP)
@@ -115,7 +115,7 @@ func test_leaving_the_run_restores_the_pace() -> void:
 		return
 	keeper.rate_sink = RestKeeper._set_engine_rate
 	_night()
-	body.global_position = session.to_global(IslandLayout.cell_center(shell.travel.island.built.hut_cells[0]))
+	body.global_position = session.to_global(IslandLayout.cell_center(shell.travel.island.built.shelter_cells[0]))
 	keeper.rest_for(1)
 	keeper.step(0.1)
 	assert_eq(Engine.time_scale, keeper.tuning.sleep_rate)

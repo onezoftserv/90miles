@@ -58,6 +58,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: destilador.png (the solar still, a clear sheet pitched over a plastic jug and held down by two stones, five 16x13 frames: empty, empty with a drop under the sheet, one cup of water in the jug, one cup with a drop, and two cups); destilador_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
+Work: 90 Millas parajes landmarks (los-parajes)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rancho.png (the camp of the ones who left: a blue tarp lean-to on two driftwood posts with rope lashings, a frond and dry-grass bed under it, 48x32, drawn by hand in tools/art/fixes/structures/rancho.png and rimmed in the dark tones by tools/art/structures.py). The stranded boat and the raft for sale reuse frame 3 of boat_deck.png and frame 2 of raft_site.png through decor_art.tres.
+
 Work: 90 Millas raft fittings and tarp sail (art-balsa)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

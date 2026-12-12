@@ -82,7 +82,7 @@ func _lean_to(island: SandbarIsland) -> Sprite2D:
 func test_the_lean_to_stands_on_the_hut_back_edge_with_its_roof_over_the_row_north() -> void:
 	var shell := _shell()
 	var island := shell.island
-	var hut := island.built.hut_cells
+	var hut := island.built.shelter_cells
 	assert_false(hut.is_empty(), "the sandbar has a hut")
 	var lean_to := _lean_to(island)
 	assert_not_null(lean_to, "the sandbar's shelter is placed as %s" % SHELTER)
@@ -101,7 +101,7 @@ func test_the_lean_to_stands_on_the_hut_back_edge_with_its_roof_over_the_row_nor
 func test_a_solo_player_in_the_hut_and_its_tarp_and_driftwood_sort_in_front_on_the_shade() -> void:
 	var shell := _shell()
 	var island := shell.island
-	var hut := island.built.hut_cells
+	var hut := island.built.shelter_cells
 	var lean_to := _lean_to(island)
 	assert_not_null(lean_to, "the sandbar's lean-to")
 	if lean_to == null:
@@ -133,9 +133,9 @@ func test_a_solo_player_one_tile_north_of_the_hut_sorts_behind_the_roof() -> voi
 	if lean_to == null:
 		return
 	var body := shell.session.body(CoopSession.HOST_ID)
-	var back_cells := _back_cells(island.built.hut_cells)
+	var back_cells := _back_cells(island.built.shelter_cells)
 	var north: Vector2i = back_cells[back_cells.size() / 2] + Vector2i.UP
-	assert_false(island.built.hut_cells.has(north), "north of the hut")
+	assert_false(island.built.shelter_cells.has(north), "north of the hut")
 	body.global_position = IslandLayout.cell_center(north)
 	assert_true(DrawOrder.drawn_after(lean_to, body), "the roof is drawn over the player")
 	assert_true(lean_to.get_rect().has_point(body.global_position - lean_to.global_position), "and covers where they stand")
@@ -151,7 +151,7 @@ func test_the_coast_cays_post_gets_the_garita_on_its_back_edge() -> void:
 	await wait_process_frames(2)
 	var island := shell.island
 	assert_eq(island.layout.id, COAST)
-	var post := island.built.hut_cells
+	var post := island.built.shelter_cells
 	assert_false(post.is_empty(), "the cay has its watch post")
 	assert_not_null(ShelterArtData.standard().shelter_for(COAST), "shelter_art.tres names the garita for the cay")
 	assert_false(ShelterArtData.standard().hut_shade.get(COAST, false), "the post keeps today's shade")
@@ -303,7 +303,7 @@ func test_on_the_solo_sandbar_the_hut_shade_is_darkest_under_the_roof_and_fades_
 	var shell := _shell()
 	await wait_physics_frames(2)
 	var island := shell.island
-	var hut := island.built.hut_cells
+	var hut := island.built.shelter_cells
 	assert_eq(hut.size(), 12, "the sandbar's 12 shaded hut cells")
 	var decals := island.get_node_or_null(^"Terrain/Decals") as TileMapLayer
 	assert_not_null(decals, "the decal layer")

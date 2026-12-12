@@ -116,8 +116,9 @@ jobs:
 
       - name: Unit tests (GUT)
         # The suite takes about 16 minutes on the runner at 4,100 tests and 26 on a slow machine at 4,390
-        # (2026-12-10). At 584 files (2026-12-12) it took about 45 minutes on the runner and hit the old
-        # 2,700 s limit on the last file; 4,200 s leaves room inside the job's 90-minute limit.
+        # (2026-12-10). On 2026-12-12 at about 4,900 tests it took 30 to 35 minutes on most runs and
+        # 2,657 s on main (#185); a run passed 2,700 s (los-parajes) and one took about 45 minutes on a
+        # slow runner (agua-dulce), so the limit is 4,200 s inside the job's 90 minutes.
         run: timeout 4200 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit
 
   # coop-full-run, coop-party-run: a whole four-player run, a host and three clients as headless
