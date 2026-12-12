@@ -31,12 +31,15 @@ func before_all() -> void:
 
 
 # A copy of the reef whose turtle row is guaranteed (when `forced`) and names `starter` as its
-# starter POI. Its rows are copied one by one, so the shipped chain is never touched.
+# starter POI. Its rows are copied one by one, so the shipped chain is never touched. el-varadero
+# (2026-12-12): every other row's starter POI is cleared (the wreck's haul-out), so these islands
+# hold the net alone; test_el_varadero.gd checks the two on one island.
 func _reef(forced: bool, starter: StringName) -> ChainData:
 	var chain := (GameState.content.get_entry(&"chains", REEF) as ChainData).duplicate() as ChainData
 	var rows: Array[ChainRouteEntryData] = []
 	for row: ChainRouteEntryData in chain.routes:
 		var copy := row.duplicate() as ChainRouteEntryData
+		copy.starter_poi_id = &""
 		if copy.route_id == TURTLE:
 			if forced:
 				copy.guaranteed = true
@@ -355,10 +358,11 @@ func test_a_layout_reports_a_bad_start() -> void:
 
 func test_an_island_without_the_turtle_keeps_its_text() -> void:
 	# The shipped reef rolls its routes as before; an island that does not offer the turtle has no start.
+	# el-varadero (2026-12-12): nor the wreck, whose haul-out is a starter POI too.
 	for run_seed: int in range(1, 4):
 		var island: GeneratedIsland = ReefSamples.island(run_seed)
 		var text: String = IslandLayoutWriter.write(island.layout)
-		if island.layout.route_ids.has(TURTLE):
+		if island.layout.route_ids.has(TURTLE) or island.layout.route_ids.has(&"wreck_repair"):
 			continue
 		assert_eq(island.layout.route_starts.size(), 0, "seed %d: no start" % run_seed)
 		assert_false(text.contains("\nstart "), "seed %d: no start line" % run_seed)

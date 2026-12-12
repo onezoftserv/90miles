@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+
+[resource]
+script = ExtResource("1_poi")
+id = &"varadero"
+name_es = "El varadero"
+name_en = "The haul-out"
+description_es = "Unos troncos de rodillo en la arena, una soga enrollada y una lata de brea vieja: aquí los pescadores subían las lanchas pa' darles mantenimiento. La última se quedó varada en la orilla, esperando que alguien le meta mano."
+description_en = "A few log rollers in the sand, a coiled rope and an old tar can: fishermen used to haul their boats up here to work on them. The last one stayed aground on the shore, waiting for somebody to put a hand to it."
+category = 4
+placement = 5
+needs_shoreline_access = true
+min_distance_tiles = 12
+anchor_terrain = Array[int]([3])

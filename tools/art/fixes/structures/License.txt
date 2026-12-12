@@ -65,3 +65,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: red_fantasma.png (one 32x16 frame: a heap of lost green fishing net with two orange floats and a white one, its mesh spreading out round it with the ground showing through), in master palette colours; the builder rims the frame in #323c39
+
+Work: 90 Millas haul-out hand work (el-varadero)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: varadero.png (one 32x16 frame: two log rollers, a rope coil with a trailing end and a tar can), in master palette colours; the builder rims the frame in #45283c

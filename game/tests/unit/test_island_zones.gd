@@ -40,7 +40,9 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## routes line); it was 34c66f49…3cde.
 ## Re-recorded 2026-12-12 (tarp-sail, wreck-repair, gulf-stream: three more rows in the reef's route
 ## table change the rolled routes line); it was 61d0a38c…7963.
-const FALLBACK_HASH: String = "6ad2f888ed57e3c5142e7473b067f77af321ad548951c732d397082ef618c8bf"
+## Re-recorded 2026-12-12 (el-varadero: the island offers the wreck, so its text gains the start line
+## of the launch's haul-out at (40, 71)); it was 6ad2f888…c8bf.
+const FALLBACK_HASH: String = "3e16112170800c5669b9c4425c6dfa578109036aee5677df89e5701879867b43"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 

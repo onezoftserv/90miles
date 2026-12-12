@@ -68,7 +68,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 &"limestone_cave": Vector2(10, 38),
 &"balsa_vacia": Vector2(13, 40),
 &"uvero": Vector2(7, 36),
-&"red_fantasma": Vector2(12, 36)
+&"red_fantasma": Vector2(12, 36),
+&"varadero": Vector2(6, 36)
 })
 poi_count = Vector2i(4, 5)
 guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"balsa_vacia"])
@@ -100,7 +101,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 &"limestone_cave": Vector2(15, 40),
 &"balsa_vacia": Vector2(20, 45),
 &"uvero": Vector2(10, 40),
-&"red_fantasma": Vector2(12, 40)
+&"red_fantasma": Vector2(12, 40),
+&"varadero": Vector2(6, 40)
 })
 poi_count = Vector2i(4, 5)
 guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"balsa_vacia"])
@@ -132,7 +134,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 &"limestone_cave": Vector2(18, 50),
 &"balsa_vacia": Vector2(22, 56),
 &"uvero": Vector2(12, 50),
-&"red_fantasma": Vector2(12, 50)
+&"red_fantasma": Vector2(12, 50),
+&"varadero": Vector2(6, 50)
 })
 poi_spread_walk_s = 32.0
 poi_count = Vector2i(5, 6)
@@ -165,7 +168,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 &"limestone_cave": Vector2(20, 60),
 &"balsa_vacia": Vector2(25, 68),
 &"uvero": Vector2(14, 60),
-&"red_fantasma": Vector2(14, 60)
+&"red_fantasma": Vector2(14, 60),
+&"varadero": Vector2(6, 60)
 })
 poi_spread_walk_s = 44.0
 poi_count = Vector2i(5, 6)
