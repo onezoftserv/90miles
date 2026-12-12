@@ -29,8 +29,9 @@ hint_en = "The fishing boat passes at night, early and before dawn. A fire on th
 script = ExtResource("2_route")
 route_id = &"turtle"
 chance = 0.7
-hint_es = "La Vieja 'tá enredada en una red cerca de la balsa. Suéltala y dale tres pescaos: carga a dos."
-hint_en = "La Vieja is tangled in a net near the raft. Free her and give her three fish: she carries two."
+starter_poi_id = &"red_fantasma"
+hint_es = "La Vieja 'tá enredada en una red fantasma, trabada en las piedras de la orilla. Suéltala y dale tres pescaos: carga a dos."
+hint_en = "La Vieja is tangled in a ghost net snagged on the rocks of the shore. Free her and give her three fish: she carries two."
 
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
@@ -123,7 +124,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 &"lobster_traps": Vector2(12, 45),
 &"palm_grove": Vector2(8, 30),
 &"balsa_vacia": Vector2(20, 45),
-&"uvero": Vector2(10, 40)
+&"uvero": Vector2(10, 40),
+&"red_fantasma": Vector2(12, 40)
 })
 max_attempts = 50
 relaxed_attempts = 5
