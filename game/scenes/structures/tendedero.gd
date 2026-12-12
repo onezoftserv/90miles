@@ -9,12 +9,11 @@ extends Node2D
 const SYNC_NAME: StringName = &"StateSync"
 const PROMPT_HANG: StringName = &"rack_hang"
 const PROMPT_TAKE: StringName = &"rack_take"
-const POST: Color = Color(0.45, 0.33, 0.2)
-const LINE: Color = Color(0.85, 0.8, 0.65)
-const RAW: Color = Color(0.62, 0.7, 0.78)
-const DRY: Color = Color(0.8, 0.62, 0.4)
-const HALF_PX: float = 9.0
-const TOP_PX: float = -14.0
+## art-objetos: its look: the frame (`rack`), and one hanging piece (`raw` or `dried`) drawn once
+## per hung item, `ART_SLOT_PX` further right each.
+const ART: SpriteFrames = preload("res://assets/art/structures/tendedero_frames.tres")
+const ART_FOOT_PX: float = 0.0
+const ART_SLOT_PX: float = 5.0
 
 var tuning: FoodTuning = null
 var climate: ClimateState = null
@@ -89,13 +88,16 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_line(Vector2(-HALF_PX, 0), Vector2(-HALF_PX, TOP_PX), POST, 2.0)
-	draw_line(Vector2(HALF_PX, 0), Vector2(HALF_PX, TOP_PX), POST, 2.0)
-	draw_line(Vector2(-HALF_PX, TOP_PX + 1.0), Vector2(HALF_PX, TOP_PX + 1.0), LINE, 1.0)
+	PropLook.draw(self, ART, &"rack", ART_FOOT_PX)
 	var slots: int = maxi(tuning.rack_slots if tuning != null else 4, 1)
-	for index: int in mini(count, slots):
-		var x: float = -HALF_PX + 2.0 + index * (2.0 * HALF_PX - 4.0) / slots
-		draw_rect(Rect2(x, TOP_PX + 2.0, 3.0, 6.0), DRY if dried else RAW)
+	for index: int in hung_drawn(count, slots):
+		PropLook.draw(self, ART, &"dried" if dried else &"raw", ART_FOOT_PX, Vector2(index * ART_SLOT_PX, 0.0))
+
+
+## art-objetos: how many hung pieces are drawn: one per item, up to the rack's slots and the four the
+## frame has room for.
+static func hung_drawn(items: int, slots: int) -> int:
+	return clampi(mini(items, slots), 0, 4)
 
 
 # The item in `by`'s hand when it can be hung now, else null.

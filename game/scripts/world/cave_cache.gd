@@ -6,9 +6,9 @@ extends Interactable
 ## host. This node only reports the search and draws itself (client-side drawing).
 
 const PROMPT_ID: StringName = &"cave_cache"
-const CREVICE: Color = Color("#222034")
-const RIM: Color = Color("#696a6a")
-const GLINT: Color = Color("#fbf236")
+## art-objetos: its look while the floor is dry, `closed` (a glint in the crevice) or `opened`.
+const ART: SpriteFrames = preload("res://assets/art/structures/cave_cache_frames.tres")
+const ART_FOOT_PX: float = 3.0
 
 ## Searched, on this peer.
 var opened: bool = false:
@@ -43,7 +43,9 @@ func _refresh() -> void:
 func _draw() -> void:
 	if not dry:
 		return
-	draw_rect(Rect2(-5.0, -3.0, 10.0, 6.0), RIM)
-	draw_rect(Rect2(-4.0, -2.0, 8.0, 4.0), CREVICE)
-	if not opened:
-		draw_rect(Rect2(-1.0, -1.0, 2.0, 1.0), GLINT)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-objetos: `opened` once searched, else `closed`.
+func look() -> StringName:
+	return &"opened" if opened else &"closed"

@@ -16,11 +16,9 @@ const NAME: StringName = &"Chest"
 const INTERACTABLE_NAME: StringName = &"Interactable"
 const PROMPT_ID: StringName = &"open_chest"
 const HOST_ID: int = 1
-## Placeholder until the chest's art: a dark lid on a wooden box, and an open box once opened.
-const WOOD: Color = Color("#8f563b")
-const LID: Color = Color("#663931")
-const INSIDE: Color = Color("#222034")
-const BOX: Rect2 = Rect2(-6.0, -6.0, 12.0, 8.0)
+## art-objetos: its look, `closed` or `open`.
+const ART: SpriteFrames = preload("res://assets/art/structures/chest_frames.tres")
+const ART_FOOT_PX: float = 2.0
 
 ## The note's item id, laid beside the chest when it opens (the layout's chest_item_id).
 var note_id: StringName = &""
@@ -93,11 +91,7 @@ func receive_state(is_open: bool, picked: StringName, live: bool) -> void:
 
 
 func _draw() -> void:
-	draw_rect(BOX, WOOD)
-	if opened:
-		draw_rect(Rect2(BOX.position + Vector2(2.0, 1.0), Vector2(BOX.size.x - 4.0, 3.0)), INSIDE)
-	else:
-		draw_rect(Rect2(BOX.position, Vector2(BOX.size.x, 3.0)), LID)
+	PropLook.draw(self, ART, &"open" if opened else &"closed", ART_FOOT_PX)
 
 
 # Host: one entry of the note by weight (RANDOM_ONE).

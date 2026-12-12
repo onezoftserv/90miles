@@ -18,11 +18,9 @@ const SYNC_NAME: StringName = &"StateSync"
 const PROMPT_BAIT: StringName = &"nasa_bait"
 const PROMPT_UNBAIT: StringName = &"nasa_unbait"
 const PROMPT_TAKE: StringName = &"nasa_take"
-const WOOD: Color = Color(0.5, 0.37, 0.22)
-const DARK: Color = Color(0.25, 0.18, 0.12)
-const BAIT: Color = Color(0.85, 0.5, 0.4)
-const CATCH: Color = Color(0.9, 0.35, 0.25)
-const BODY: Rect2 = Rect2(-8, -9, 16, 10)
+## art-objetos: its look, one frame per state (`empty`, `baited`, `full`, `full_2`, `robbed`).
+const ART: SpriteFrames = preload("res://assets/art/structures/nasa_frames.tres")
+const ART_FOOT_PX: float = 1.0
 
 ## The dice of the dawn (the row's odds, then the count), 0 to 1; a test replaces it.
 static var roll: Callable = Callable()
@@ -142,21 +140,19 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	var box: Rect2 = BODY
-	if state == State.ROBBED:
-		# Tipped over, its door open.
-		draw_set_transform(Vector2(0, -2), 0.5, Vector2.ONE)
-	draw_rect(box, WOOD, false, 1.0)
-	for x: float in [-4.0, 0.0, 4.0]:
-		draw_line(Vector2(x, box.position.y), Vector2(x, box.end.y), WOOD, 1.0)
-	draw_line(Vector2(box.position.x, box.position.y + 5.0), Vector2(box.end.x, box.position.y + 5.0), DARK, 1.0)
-	if state == State.BAITED:
-		draw_rect(Rect2(-1, -5, 3, 3), BAIT)
-	elif state == State.FULL:
-		draw_rect(Rect2(-5, -6, 5, 4), CATCH)
-		if catch_count > 1:
-			draw_rect(Rect2(1, -6, 5, 4), CATCH)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-objetos: what it shows now: empty, the bait in it, one catch or more, or robbed (torn open).
+func look() -> StringName:
+	match state:
+		State.BAITED:
+			return &"baited"
+		State.FULL:
+			return &"full_2" if catch_count > 1 else &"full"
+		State.ROBBED:
+			return &"robbed"
+	return &"empty"
 
 
 # The food in `by`'s hand, when the trap can take bait now; else null.

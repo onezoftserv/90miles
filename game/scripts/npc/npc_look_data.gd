@@ -3,8 +3,9 @@ extends Resource
 ## How a standing NPC is drawn (first-voices "Ramón on the first reef"): a person of the people
 ## pack composed like a player (LookComposer), with the clothing key ramp (row 0 of
 ## player_ramps.png) recoloured to this NPC's own four shades, so nobody mistakes them for a
-## player's slot colour. One file per NPC in res://scenes/npc/looks/<npc id>.tres. No new art:
-## every pixel comes from the tracked parts in assets/art/characters/. Drawing only.
+## player's slot colour. One file per NPC in res://scenes/npc/looks/<npc id>.tres. Every pixel
+## comes from the tracked parts in assets/art/characters/; a companion wears a head part of their
+## own there (caras-conocidas: hair_papo, hair_dayana, hair_el_chino). Drawing only.
 
 const LOOKS_PATH: String = "res://scenes/npc/looks/%s.tres"
 const STILL_ANIMATION: StringName = &"idle_down"
