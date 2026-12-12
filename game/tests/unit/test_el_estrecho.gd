@@ -262,7 +262,8 @@ func test_the_scene_is_its_pages_title_first() -> void:
 	assert_eq(EndingScene.pages(EndingScene.NONE, GameState.content, "es"), [] as Array[Dictionary])
 	# papo (2026-12-12): Todos is written; with no companion its beach slot adds nothing.
 	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es")[0]["text"], "Todos.")
-	assert_eq(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es").size(), 4, "the empty chair slot is no page by itself")
+	# la-cuenta: with nobody lost the chair line is not set either; the slots are no pages by themselves.
+	assert_eq(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es").size(), 3, "the empty chair slot is no page by itself")
 
 
 func test_a_returned_party_has_no_arrival_lines() -> void:
