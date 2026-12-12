@@ -1040,6 +1040,20 @@
       ]
     },
     {
+      "out": "structures/rancho.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "rancho.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_radio.png",
       "frame": [
         16,

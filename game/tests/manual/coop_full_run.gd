@@ -302,6 +302,13 @@ func _island_id() -> StringName:
 	return island.layout.id if island != null and is_instance_valid(island) and island.layout != null else &""
 
 
+# los-parajes: the island's hash (a reef's, or a handmade island's dressing for the run seed), so a
+# client that built another dressing of the same island fails the agreement check.
+func _island_hash() -> String:
+	var island: SandbarIsland = shell.island
+	return IslandSource.hash_of(island.layout) if island != null and is_instance_valid(island) and island.layout != null else ""
+
+
 func _routes() -> IslandRoutes:
 	return session.get_node_or_null(^"Routes") as IslandRoutes if _live() else null
 
@@ -412,6 +419,7 @@ func _snapshot() -> Dictionary:
 	var shot: Dictionary = {}
 	shot["me"] = _me()
 	shot["island"] = String(_island_id())
+	shot["island_hash"] = _island_hash()
 	shot["index"] = _island_index()
 	shot["flow"] = shell.flow
 	shot["experiencia"] = GameState.experiencia_level
@@ -536,7 +544,7 @@ func _answer_snapshots() -> void:
 
 func _diff(host: Dictionary, client: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = []
-	for key: String in ["island", "index", "flow", "experiencia", "day", "weather", "pending", "entities", "pickup_count", "kills"]:
+	for key: String in ["island", "island_hash", "index", "flow", "experiencia", "day", "weather", "pending", "entities", "pickup_count", "kills"]:
 		if str(host.get(key)) != str(client.get(key)):
 			out.append("%s host %s client %s" % [key, host.get(key), client.get(key)])
 	if absf(float(host.get("time_s", 0.0)) - float(client.get("time_s", 0.0))) > 5.0:

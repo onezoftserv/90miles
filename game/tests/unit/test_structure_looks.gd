@@ -145,6 +145,8 @@ func _solo_shell() -> GameShell:
 	WeatherManager.sky.start_at(0.0)
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
+	# los-parajes: one run seed, so both builds dress the same sandbar (its hash is its art key).
+	shell.seed_source = func() -> int: return 5
 	add_child_autofree(shell)
 	(shell.screen as TitleScreen).solo_requested.emit()
 	shell.session.body(CoopSession.HOST_ID).player_input.enabled = false
@@ -195,9 +197,11 @@ func test_the_sandbar_built_twice_for_one_offline_player_draws_the_same_mixed_pa
 	var built := IslandLayout.build(SANDBAR)
 	assert_eq(looks.size(), built.palms.size(), "a look per palm")
 	var seen: Dictionary[int, bool] = {}
+	# los-parajes: the run's sandbar is dressed from its seed, and its hash is its art key.
+	var key: StringName = IslandSource.art_key(second.island.layout)
 	for index: int in looks.size():
 		seen[looks[index]] = true
-		assert_eq(looks[index], StructureArt.palm_look(SANDBAR.id, built.palms[index], data.palm_look_count()),
+		assert_eq(looks[index], StructureArt.palm_look(key, built.palms[index], data.palm_look_count()),
 			"palm %d: its cell's look" % index)
 	assert_gt(seen.size(), 1, "more than one look on the sandbar: %s" % [looks])
 	WeatherManager.stop()
