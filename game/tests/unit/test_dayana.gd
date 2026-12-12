@@ -27,7 +27,7 @@ func test_she_is_content() -> void:
 		assert_not_null(GameState.content.get_entry(&"items", id), "%s exists" % id)
 	assert_true(ankle.carried_on_crossings)
 	assert_false(ankle.disables_skills, "a nurse still nurses on one foot")
-	assert_eq(block.flask_max, 0.0, "no flask")
+	assert_eq(block.flask_max, 60.0, "a flask the party fills (agua-pa-todos)")
 	assert_eq(CompanionVitals.stat_add(block, ModifierData.Stat.HEAL_PER_NIGHT), 30.0)
 	assert_not_null(NpcLookData.frame_of(DAYANA), "her figure, composed from the people parts")
 	for line: String in ContentValidator.validate(GameState.content):

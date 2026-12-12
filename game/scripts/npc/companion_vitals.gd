@@ -39,13 +39,16 @@ static func fill_of(block: CompanionData, item_id: StringName) -> float:
 
 ## The aura its body carries now: its fear aura while a fire frightens it (el-chino), the block's
 ## full or empty flask aura while alive (papo), else its own aura (dayana: company); none once dead.
+## agua-pa-todos: a flask with no aura of its own (Dayana's, El Chino's) leaves the own aura on.
 static func aura_of(state: CompanionState, block: CompanionData) -> StringName:
 	if state == null or block == null or not state.alive:
 		return &""
 	if state.afraid and not block.fire_fear_aura_id.is_empty():
 		return block.fire_fear_aura_id
 	if block.flask_max > 0.0:
-		return block.flask_empty_aura_id if state.flask_empty() else block.flask_full_aura_id
+		var flask_aura: StringName = block.flask_empty_aura_id if state.flask_empty() else block.flask_full_aura_id
+		if not flask_aura.is_empty():
+			return flask_aura
 	return block.aura_id
 
 
