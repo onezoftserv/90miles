@@ -24,6 +24,10 @@ use_verbs = Dictionary[int, PackedStringArray]({
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"route_dolphins": PackedStringArray("Seguir", "Follow"),
 &"route_fishing_boat": PackedStringArray("Hacerle señas", "Signal"),
+&"route_turtle": PackedStringArray("Montarse en", "Ride"),
+&"free_turtle": PackedStringArray("Desenredar", "Untangle"),
+&"cut_net": PackedStringArray("Cortarle la red a", "Cut the net off"),
+&"feed_turtle": PackedStringArray("Darle un pescao a", "Feed a fish to"),
 &"build": PackedStringArray("Construir", "Build"),
 &"cajon_open": PackedStringArray("Abrir", "Open"),
 &"fogon_light": PackedStringArray("Prender", "Light"),
@@ -94,12 +98,17 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"route_dolphins": PackedStringArray("a los delfines", "the dolphins"),
 &"route_fishing_boat": PackedStringArray("al barco de pesca", "the fishing boat"),
+&"route_turtle": PackedStringArray("la Vieja", "La Vieja"),
+&"free_turtle": PackedStringArray("a la Vieja", "La Vieja"),
+&"cut_net": PackedStringArray("la Vieja", "La Vieja"),
+&"feed_turtle": PackedStringArray("la Vieja", "La Vieja"),
 &"cajon_open": PackedStringArray("el cajón", "the locker"),
 &"fogon_light": PackedStringArray("el fogón", "the stove"),
 &"climb_aboard": PackedStringArray("a la balsa", "aboard the raft"),
 &"climb_aboard.board": PackedStringArray("a tu tabla", "onto your board"),
 &"climb_aboard.car": PackedStringArray("al almendrón", "aboard the car"),
 &"climb_aboard.boat": PackedStringArray("al barco", "aboard the boat"),
+&"climb_aboard.turtle": PackedStringArray("a la tortuga", "onto the turtle"),
 &"climb_palm": PackedStringArray("Mata de coco", "Coconut palm"),
 &"dig_cache": PackedStringArray("la arena removida", "the disturbed sand"),
 &"cave_cache": PackedStringArray("la grieta del fondo", "the crevice in the floor"),
@@ -136,10 +145,12 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"tie_down": PackedStringArray("a la balsa", "to the raft"),
 &"tie_down.car": PackedStringArray("al almendrón", "to the car"),
 &"tie_down.boat": PackedStringArray("al barco", "to the boat"),
+&"tie_down.turtle": PackedStringArray("al carapacho", "to the shell"),
 &"unfurl_sail": PackedStringArray("la vela", "the sail"),
 &"untie": PackedStringArray("de la balsa", "from the raft"),
 &"untie.car": PackedStringArray("del almendrón", "from the car"),
 &"untie.boat": PackedStringArray("del barco", "from the boat"),
+&"untie.turtle": PackedStringArray("del carapacho", "from the shell"),
 &"workbench": PackedStringArray("en el banco", "at the bench")
 })
 tag_names = Dictionary[int, PackedStringArray]({

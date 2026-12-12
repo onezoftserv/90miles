@@ -57,12 +57,13 @@ func test_the_reef_template_loads_with_every_value() -> void:
 	assert_eq(chain.poi_chances, {&"uvero": 0.5})
 	assert_eq(chain.route_count, Vector2i(2, 3))
 	# Re-pinned 2026-12-11 (dolphins, fishing-boat): two more rolled rows after binoculars-and-swim.
-	assert_eq(chain.routes.size(), 4)
-	if chain.routes.size() == 4:
+	# Re-pinned 2026-12-12 (turtle-route): and the turtle's after them.
+	assert_eq(chain.routes.size(), 5)
+	if chain.routes.size() == 5:
 		assert_eq(chain.routes[0].route_id, &"raft")
 		assert_true(chain.routes[0].guaranteed, "the raft is guaranteed")
-		var rolled: Array[StringName] = [&"binoculars_swim", &"dolphins", &"fishing_boat"]
-		for k: int in 3:
+		var rolled: Array[StringName] = [&"binoculars_swim", &"dolphins", &"fishing_boat", &"turtle"]
+		for k: int in 4:
 			assert_eq(chain.routes[k + 1].route_id, rolled[k])
 			assert_false(chain.routes[k + 1].guaranteed)
 			assert_eq(chain.routes[k + 1].weight, 1.0)

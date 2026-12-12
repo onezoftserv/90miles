@@ -68,6 +68,18 @@ enum DumpTrigger {
 ## night in a searchlight's cone. A seen launch does not start and is a spot. False for a swim.
 @export var seen_at_launch: bool = false
 
+@export_group("Carrier care")
+## turtle-route: seconds of holding interact that free the carrier before it can be fed or ridden
+## (Vieja in a ghost net); 0 means nothing to free. A tool whose verb fits `free_tool_kind` (the
+## tool verb table) makes it quicker.
+@export var free_hold_s: float = 0.0
+## The tool-verb target kind while the carrier is still caught (&"net": a blade cuts it).
+@export var free_tool_kind: StringName = &""
+## Item handed to the carrier, one at a time, before it carries anyone (fish_raw); empty for none.
+@export var feed_item_id: StringName = &""
+## How many `feed_item_id` the carrier must be given (the party's total, any player's hands).
+@export var feed_count: int = 0
+
 @export_group("Vessel")
 ## Vessel used in the crossing.
 @export var vessel: DataEnums.Vessel = DataEnums.Vessel.RAFT
@@ -110,14 +122,22 @@ enum DumpTrigger {
 @export var patrol_alert_chance: float = 0.0
 
 
+## turtle-route: whether the carrier must be freed or fed before it carries anyone.
+func needs_care() -> bool:
+	return free_hold_s > 0.0 or (feed_count > 0 and not feed_item_id.is_empty())
+
+
 func get_reference_fields() -> Dictionary[StringName, StringName]:
+	var fields: Dictionary[StringName, StringName] = {}
 	match starter_kind:
 		StarterKind.BUILD_SITE:
-			return {&"starter_id": &"recipes"}
+			fields[&"starter_id"] = &"recipes"
 		StarterKind.POI:
-			return {&"starter_id": &"pois"}
+			fields[&"starter_id"] = &"pois"
 		StarterKind.NPC:
-			return {&"starter_id": &"npcs"}
+			fields[&"starter_id"] = &"npcs"
 		StarterKind.ITEM_USE:
-			return {&"starter_id": &"items"}
-	return {}
+			fields[&"starter_id"] = &"items"
+	if not feed_item_id.is_empty():
+		fields[&"feed_item_id"] = &"items"
+	return fields

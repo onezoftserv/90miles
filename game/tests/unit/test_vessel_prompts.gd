@@ -50,8 +50,16 @@ func test_a_board_is_your_own() -> void:
 
 # Re-pinned 2026-12-11 (fishing-boat): the boat now has its own words ("al barco"), so the vessel with
 # none is the turtle.
+# Re-pinned 2026-12-12 (turtle-route): the turtle has her own words now ("al carapacho"), so the
+# vessel with none is the dolphin pod (its riders swim, so the prompt is never shown at sea).
 func test_a_vessel_with_no_words_of_its_own_reads_the_rafts() -> void:
-	assert_eq(_prompt(_point(RescuePoint.Kind.LASH, DataEnums.Vessel.TURTLE)), "[E] Amarrarse a la balsa")
+	assert_eq(_prompt(_point(RescuePoint.Kind.LASH, DataEnums.Vessel.DOLPHIN_POD)), "[E] Amarrarse a la balsa")
+
+
+func test_the_turtle_has_her_own_words() -> void:
+	assert_eq(_prompt(_point(RescuePoint.Kind.LASH, DataEnums.Vessel.TURTLE)), "[E] Amarrarse al carapacho")
+	assert_eq(_prompt(_point(RescuePoint.Kind.LASH, DataEnums.Vessel.TURTLE, true)), "[E] Soltarse del carapacho")
+	assert_eq(_prompt(_point(RescuePoint.Kind.CLIMB, DataEnums.Vessel.TURTLE)), "[E] Subir a la tortuga")
 
 
 func test_the_fishing_boat_has_its_own_words() -> void:
