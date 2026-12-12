@@ -193,6 +193,11 @@ enum ShapeTurns { ARC, HOOK, ESE }
 ## Important texts picked from the POI loot.
 @export var important_text_count: int = 1
 
+@export_group("Parajes")
+## parajes-del-arrecife: the rules that dress the empty ground of the islands this chain generates
+## from the run seed (ParajeDresser), once each is generated; null leaves them as generated.
+@export var parajes: ParajeRulesData = null
+
 @export_group("Crossing out")
 ## Scripted events on the crossing out, in spec order.
 @export var crossing_events: Array[CrossingEvent] = []

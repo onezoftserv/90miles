@@ -108,7 +108,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | --- | --- | --- |
 | Lobster traps (6) | Lobster (food 35) in two of them, rope ×1 each, a moray in two of them (later) | Ramón's quest |
 | Reef flats | Fish (spear), sea urchins, man o' war, conch (food + shell horn) | Low tide only; rip current on the north side |
-| The ghost net | Vieja the turtle, tangled | 70% (since `el-nido`, 2026-12-12: the reef's `turtle` route row's `chance`; without the net the turtle is not offered and the slot goes to another route) |
+| The ghost net (*la red fantasma*) | Vieja the turtle, tangled | 70% (since `el-nido`, 2026-12-12: the reef's `turtle` route row's `chance`; without the net the turtle is not offered and the slot goes to another route). Since `la-red-fantasma` (2026-12-12) the net is a set piece the generator lays on the rock shore beside the shallows, 12–36 s from the landing on island 3 up to 14–60 s on island 6, and Vieja waits on the water beside it. No loot |
 | Limestone cave | Shade, fresh water seep (2 rain cups, refilled each dawn), bats | Only shade; echoes carry (noise ×2) |
 | Low-tide chamber (`mareas`) | Beside the cave, 2 to 4 tiles from its shade: a cache of rarer finds in a crevice (4 s to search, once) | Dry only at low tide; deep water at high tide; staying past the turn costs energy, morale and maybe the item in hand |
 | Palm grove (every reef since `island-zones`) | 3 palms, 5 coconuts | The reef's only coconuts, 9–29 s from the landing |
@@ -332,6 +332,20 @@ The sandbar and the coast cay are drawn by hand, but every run dresses them from
 | La colonia (the rookery) | Coast cay only: a sand point of 8–14 cells | A gull colony that screams at anyone walking by upright; bird eggs ×3 | ~80% cay |
 
 The raft for sale replaces the "20% on either variant" and "Bunker 25%" rows above: it is laid more often on the sandbar because the sandbar rolls from fewer kinds.
+
+### Parajes on the reefs (built by `parajes-del-arrecife`, 2026-12-12)
+
+The generated reefs (islands 3–6) are dressed the same way once the generator has made them: everything the generator stood (landings, raft site, palms, pick-ups, shade, every POI's anchor and centre) and the ground within 5 tiles of it stays, so its walk bands and routes hold. A bigger reef gets more parajes: its land reached on foot over 900 cells, or one more, between 2 and 5 (island 3: 2–3, island 4: 2–4, island 5: 3–5, island 6: 4–5). Empty ground over seeds 1–20: island 3 30% → 14%, island 4 38% → 19%, island 5 38% → 18%, island 6 41% → 23%. Seed 0 keeps the reef as generated.
+
+| Paraje | Where | What it holds |
+| --- | --- | --- |
+| El campamento de los que se fueron | As on the handmade islands | As on the handmade islands |
+| El diente de perro | As on the handmade islands | As on the handmade islands |
+| El monte | As on the handmade islands (a reef's scrub) | As on the handmade islands |
+| La luz muerta (the dead light), reef only | Rock 1–3 tiles from the water, on a rock patch of 8–14 cells | A dead light tower three tiles tall; its plate «LUZ AUTOMÁTICA. FUERA DE SERVICIO.» with «como to' allá» scratched under it; bird eggs ×2–3 70%, rope 60% |
+| El palo de los nombres (the pole of names), reef only | Beach or scrub 2–8 tiles from the water | A driftwood pole in a cairn with the names of the rafts that came through cut into it and their rags tied on; cloth ×2, rope 50% |
+
+The raft for sale stays off the reefs (a reef's 8 driftwood are its raft and its mends), and so does the stranded boat (the wreck route's launch already lies on the reef's shore) and the rookery.
 
 ## Density after expansion
 

@@ -203,7 +203,8 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData) -> Array:
 	# A patrol's counts and spots come from its own stream (run seed and island), not the constant
 	# one every other creature uses, so the coast cay's second boat varies by run.
 	var dice: RandomNumberGenerator = _patrol_dice() if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
-	var each: int = _count(data, rule, dice)
+	var rolled: int = _rolled_count(rule, dice)
+	var each: int = _count(data, rule, rolled)
 	var spots: Array[Vector2] = []
 	if rule.anchor == CreatureSpawnRuleData.Anchor.NEST_PALM:
 		for palm: int in layout.nest_palms:
@@ -226,6 +227,10 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData) -> Array:
 		if route != null:
 			# Evenly spread loops: boat `index` of the rule's boats; placed on the loop at once.
 			route.set_member(creature, index, spots.size())
+			# los-cuatro: the boats the island's own roll gave sweep at the vigilance's sweep level;
+			# the extra boats a bigger party brings patrol and alert but never sweep, so a party of
+			# four meets the sweeps one player meets on the same island.
+			route.sweeps = index < rolled
 			watch.boats.append(creature)
 			# guardacostas-capture: the session's capture keeper hears of every capture and every squad
 			# that rows out with captives.
@@ -237,12 +242,18 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData) -> Array:
 	return spawned
 
 
-# Per anchor, beach or island: the rolled count, scaled by the party (not for anchored members),
-# halved while a fire burns for creatures that flee fire.
-func _count(data: CreatureData, rule: CreatureSpawnRuleData, dice: RandomNumberGenerator) -> int:
+# Per anchor, beach or island: the count the rule rolls on this island, before the party's share.
+func _rolled_count(rule: CreatureSpawnRuleData, dice: RandomNumberGenerator) -> int:
 	var count: int = dice.randi_range(rule.count.x, rule.count.y)
 	if rule.extra_from_stage >= 0 and stage >= rule.extra_from_stage:
 		count += 1
+	return count
+
+
+# The `rolled` count scaled by the party (not for anchored members), halved while a fire burns for
+# creatures that flee fire.
+func _count(data: CreatureData, rule: CreatureSpawnRuleData, rolled: int) -> int:
+	var count: int = rolled
 	if data.party_extra_count_every_n_players > 0:
 		count += floori(float(maxi(party_size, 1)) / data.party_extra_count_every_n_players)
 	if rule.anchor == CreatureSpawnRuleData.Anchor.NONE:

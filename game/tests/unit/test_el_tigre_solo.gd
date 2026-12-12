@@ -24,7 +24,7 @@ func after_each() -> void:
 
 
 func _land(index: int) -> CoopSession:
-	var island: GeneratedIsland = IslandGenerator.generate(1, index, ReefSamples.chain())
+	var island: GeneratedIsland = ReefSamples.dressed(1, index)
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child_autofree(shell)

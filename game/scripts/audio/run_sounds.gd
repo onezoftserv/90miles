@@ -11,6 +11,10 @@ extends Node
 ##   squall is warned (far), breaks, and now and then while it blows; the patrol motor (PatrolSwell,
 ##   the loudest boat) and a loudhailer line on each new alert serial; a hit on the vessel this
 ##   player rides (raft_hit); the end of this player's crossing alive (arrival).
+## - el-megafono: the coast guard cutter of the crossing this player rides (CutterSwell): its engine
+##   on the patrol_motor loop (the louder of it and the island's boats, heard from the cutter's side
+##   while it is the louder), the loudhailer on each of its lines, the siren once when it spots the
+##   vessel, and the arrest line in place of the arrival when the ram ends the crossing.
 ## The first state seen of a bag, thirst, vessel or boat only seeds, so a joiner hears nothing old;
 ## on a client, whose body, vessel or boat may show a default for a moment before the host's state
 ## lands, everything new only seeds for CLIENT_SETTLE_S.
@@ -43,6 +47,11 @@ var _thirst: ThresholdCue = null
 var _bag := InventoryGain.new()
 var _vessels := ChangeWatch.new()
 var _serials := ChangeWatch.new()
+# el-megafono: each crossing's loudhailer lines started and whether its cutter has spotted the vessel.
+var _hails := ChangeWatch.new()
+var _spots := ChangeWatch.new()
+# el-megafono: the side the cutter of the crossing ridden was last heard from (for the arrest line).
+var _cutter_pan: float = 0.0
 var _body: PlayerBody = null
 var _inventory: Inventory = null
 var _was_squall: bool = false
@@ -78,6 +87,8 @@ func bind(run_session: CoopSession, peer_id: int, needle: CompassNeedle = null) 
 		settle_s = 0.0 if run_session.multiplayer.is_server() else CLIENT_SETTLE_S
 	_vessels.settle_s = settle_s
 	_serials.settle_s = settle_s
+	_hails.settle_s = settle_s
+	_spots.settle_s = settle_s
 	_rng.randomize()
 	if needle != null and not needle.rattled.is_connected(_on_rattled):
 		needle.rattled.connect(_on_rattled)
@@ -98,6 +109,7 @@ func step(delta: float) -> void:
 	_step_thunder(delta)
 	_step_patrol()
 	_step_crossings()
+	_step_cutter()
 
 
 # --- own events ----------------------------------------------------------------------------------
@@ -189,7 +201,14 @@ func _step_patrol() -> void:
 		var distance_tiles: float = boat.global_position.distance_to(eye) / TILE_PX
 		loudest = maxf(loudest, PatrolSwell.level(boat.state_id, boat.route_t, warning_s, distance_tiles, bank))
 	_serials.keep_only(seen)
-	_out().set_loop_level(&"patrol_motor", loudest)
+	# el-megafono: the cutter of the crossing this player rides runs the same motor; while it is the
+	# louder, the loop is heard from its side.
+	var ride: Crossing = riding()
+	var cutter: float = CutterSwell.level(ride, bank)
+	var side: float = CutterSwell.pan(ride, bank) if cutter > loudest else 0.0
+	_out().set_loop_level(&"patrol_motor", maxf(loudest, cutter))
+	if not is_equal_approx(float(_out().loop_pan(&"patrol_motor")), side):
+		_out().set_loop_pan(&"patrol_motor", side)
 
 
 func _step_crossings() -> void:
@@ -212,12 +231,36 @@ func _step_crossings() -> void:
 	_vessels.keep_only(seen)
 
 
+# el-megafono: the cutter of the crossing this player rides: the loudhailer on each new line and the
+# siren once when it spots the vessel, both from its side. A crossing first seen (a joiner, a new
+# launch) only seeds, and on a client so does every change while it settles.
+func _step_cutter() -> void:
+	var seen: Array[int] = []
+	var ride: Crossing = riding()
+	if ride != null and ride.cutter.beat(ride) != null:
+		var key: int = ride.get_instance_id()
+		seen.append(key)
+		_cutter_pan = CutterSwell.pan(ride, bank)
+		if _hails.observe(key, float(CutterSwell.hails(ride)), _now_s) > 0.0:
+			_out().play_sfx_at(&"loudhailer", 0.0, _cutter_pan)
+		if _spots.observe(key, 1.0 if CutterSwell.spotted(ride) else 0.0, _now_s) > 0.0:
+			_out().play_sfx_at(&"cutter_siren", 0.0, _cutter_pan)
+	_hails.keep_only(seen)
+	_spots.keep_only(seen)
+
+
 func _on_crossing_ended(result: CrossingResult) -> void:
 	if result == null or not result.riders.has(local_peer):
 		return
 	var rider: Dictionary = result.riders[local_peer]
-	if not bool(rider.get("dead", false)):
-		_out().play_sfx(&"arrival")
+	if bool(rider.get("dead", false)):
+		return
+	# el-megafono: the ram ends the crossing in the step it comes, so its arrest line is the
+	# loudhailer's last call here, and a captive has not arrived anywhere.
+	if result.caught:
+		_out().play_sfx_at(&"loudhailer", 0.0, _cutter_pan)
+		return
+	_out().play_sfx(&"arrival")
 
 
 ## The live crossing this peer's player rides, or null (on an island).

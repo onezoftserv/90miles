@@ -1,12 +1,14 @@
 extends Node
 ## Manual capture of every island of one run's journey, whole, in journey order. Run windowed or
 ## under xvfb (it needs a real renderer, so never headless and never in CI):
-##   godot --path game res://tests/manual/capture_journey.tscn -- --out=<dir> [--seed=<n>] [--islands=<n>] [--marks]
+##   godot --path game res://tests/manual/capture_journey.tscn -- --out=<dir> [--seed=<n>] [--islands=<n>] [--marks] [--undressed]
 ## Builds the real SandbarIsland scene for each Journey island (handmade layouts dressed from the
 ## seed, los-parajes, and as drawn for seed 0; the reef chain generated from the seed and the island
 ## index, as IslandTravel does), without a session, so no players, creatures or pick-ups. With
 ## --marks, each pick-up the layout lists is drawn as its item's icon and each creature it stands as
-## a red ring. --islands=<n> stops after island n. Writes <dir>/island_<index>_<id>.png.
+## a red ring. --islands=<n> stops after island n. --undressed (parajes-del-arrecife) draws every
+## island with no parajes: handmade ones as drawn, reefs as the generator made them for the seed.
+## Writes <dir>/island_<index>_<id>.png.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SETTLE_FRAMES: int = 30
@@ -15,6 +17,7 @@ var _out_dir: String = ""
 var _seed: int = 1
 var _islands: int = 0
 var _marks: bool = false
+var _undressed: bool = false
 
 
 func _ready() -> void:
@@ -27,6 +30,8 @@ func _ready() -> void:
 			_islands = int(arg.trim_prefix("--islands="))
 		elif arg == "--marks":
 			_marks = true
+		elif arg == "--undressed":
+			_undressed = true
 	if _out_dir.is_empty():
 		push_error("capture_journey: pass --out=<dir>")
 		get_tree().quit(1)
@@ -36,6 +41,13 @@ func _ready() -> void:
 	for index: int in range(1, last + 1):
 		var id: StringName = Journey.island_id(index)
 		var resolved: Dictionary = IslandSource.resolve(id, index, _seed)
+		if _undressed:
+			var chain := GameState.content.get_entry(&"chains", id) as ChainData
+			if chain != null:
+				var plain: GeneratedIsland = IslandGenerator.generate(_seed, index, chain)
+				resolved = {"layout": plain.layout, "island_hash": plain.island_hash}
+			else:
+				resolved = IslandSource.resolve(id, index, 0)
 		var layout := resolved.get("layout") as IslandLayoutData
 		var island := ISLAND_SCENE.instantiate() as SandbarIsland
 		island.layout = layout

@@ -76,6 +76,20 @@ const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"
 ## it hid. Either then hides for HIDE_S before going back to its errands.
 const SLIP_MARGIN_TILES: float = 2.0
 const HIDE_S: float = 20.0
+## los-cuatro: a hiding place is this many tiles clear of a point search's reach; it is checked
+## again this often; under these meters the bot leaves its hiding place to drink or eat.
+const LIE_LOW_MARGIN_TILES: float = 1.0
+const LIE_LOW_NEAR_TILES: float = 4.0
+const LIE_LOW_CHECK_S: float = 1.0
+## los-cuatro: from the open, the nearest cover of any kind is taken over a clear one this many steps
+## farther (out of sight first).
+const LIE_LOW_DETOUR_TILES: int = 6
+## los-cuatro: a bot hidden in cover the squad will search, with no clear cover to sneak to, looks again
+## this often.
+const LIE_LOW_RETRY_S: float = 5.0
+const NO_CELL: Vector2i = Vector2i(-1, -1)
+const RED_THIRST: float = 20.0
+const RED_HUNGER: float = 15.0
 ## The novice explores in blocks of this many tiles a side.
 const BLOCK_TILES: int = 10
 ## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
@@ -108,6 +122,10 @@ class Agent extends RefCounted:
 	var meter_s: float = 0.0
 	## la-huida: walks its path at a run (a slip from a soldier).
 	var running: bool = false
+	## los-cuatro: walks its path crouched (sneaking through cover to a hiding place).
+	var sneaking: bool = false
+	## los-cuatro: the game second its hiding place is checked again.
+	var check_at_s: float = 0.0
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -205,6 +223,12 @@ var _skipped_at_s: float = -100.0
 var _stopped: bool = false
 var _was_captive: Dictionary[int, bool] = {}
 var _events: PackedStringArray = []
+## los-cuatro (trace): what the patrol trace last saw of each boat's squad and each soldier, by
+## instance id, and the boats whose alerts it listens to.
+var _squad_was: Dictionary[int, int] = {}
+var _leaving_was: Dictionary[int, bool] = {}
+var _soldier_was: Dictionary[int, int] = {}
+var _alert_heard: Dictionary[int, bool] = {}
 ## The use `_carried_source` chose for the slot it returned.
 var _source_use: int = -1
 var _next_frame_s: float = 0.0
@@ -398,6 +422,9 @@ func _finish() -> void:
 						left[slot.item_id] = int(left.get(slot.item_id, 0)) + slot.count
 	if won:
 		cause = "landed"
+	elif cause.is_empty() and is_instance_valid(shell) and not shell.crossing_results.is_empty() and (shell.crossing_results.back() as CrossingResult).caught:
+		# el-estrecho: caught on the final crossing, the run ends sent back (devuelto).
+		cause = "devuelto"
 	elif not _stalled.is_empty():
 		cause = "stalled: " + _stalled
 	elif _stopped:
@@ -467,6 +494,8 @@ func _step() -> void:
 		if is_instance_valid(node):
 			(node as Crossing).advance(delta)
 	_measure(delta)
+	if trace:
+		_trace_patrol()
 	if trace and _steps % 300 == 0:
 		var sp := session.get_node_or_null(^"Creatures") as CreatureSpawner
 		if sp != null and sp.raid.state != RaidDirector.Stage.IDLE:
@@ -482,6 +511,62 @@ func _step() -> void:
 		_over = true
 	if shell.flow != GameShell.Flow.RUN:
 		_over = true
+
+
+# los-cuatro (trace): the patrol's side of a raid, for reading why a party is caught: each alert
+# (cause, where, the nearest body and what it was doing), each squad landing and leaving (its search
+# time, latest capture and the free players left), and each soldier's chase (whom, what they were
+# doing, on what ground, hidden or not, found by a point search or seen).
+func _trace_patrol() -> void:
+	for boat: Creature in LaunchSight.boats_of(session):
+		var route := boat.brain as PatrolRoute
+		if route == null:
+			continue
+		var id: int = boat.get_instance_id()
+		if not _alert_heard.has(id):
+			_alert_heard[id] = true
+			boat.patrol_alerted.connect(func(cause: StringName, at_px: Vector2) -> void:
+				_note("ALERT boat %d cause %s at %s state %d %s" % [route.member_index, cause, _cell(at_px), boat.state_id, _nearest_body(at_px)]))
+		var was: int = _squad_was.get(id, PatrolRoute.Squad.NONE)
+		if boat.squad_state != was:
+			_squad_was[id] = boat.squad_state
+			var world := boat.world
+			match boat.squad_state:
+				PatrolRoute.Squad.ROWING_IN:
+					_note("SQUAD boat %d rows in (cause %s) boats %d vigilance %d phase %d age %.0f stay %.0f landing %s" % [route.member_index, route.get(&"_dock_cause"), LaunchSight.boats_of(session).size(), boat.vigilance, sky.clock.phase(), world.island_age_s if world != null else -1.0, world.stay_s if world != null else -1.0, boat.landing])
+				PatrolRoute.Squad.ASHORE:
+					_note("SQUAD boat %d ashore: search %.0f s, %d points" % [route.member_index, route.plan.search_duration_s if route.plan != null else 0.0, route.plan.points.size() if route.plan != null else 0])
+				PatrolRoute.Squad.ROWING_OUT:
+					_note("SQUAD boat %d rows out with %d" % [route.member_index, route.seated.size()])
+				PatrolRoute.Squad.NONE:
+					_note("SQUAD boat %d back aboard" % route.member_index)
+		var leaving: bool = route.squad_leaving()
+		if leaving and not _leaving_was.get(id, false) and route.plan != null:
+			_note("SQUAD boat %d leaves at %.0f s (last capture %.0f s, %d free)" % [route.member_index, route.plan.elapsed_s, route.plan.last_capture_s, route.free_on_island()])
+		_leaving_was[id] = leaving
+		for soldier: Creature in route.soldiers:
+			if not is_instance_valid(soldier):
+				continue
+			var brain := soldier.brain as SearchCapture
+			var sid: int = soldier.get_instance_id()
+			if brain.state != _soldier_was.get(sid, -1):
+				_soldier_was[sid] = brain.state
+				if brain.state == SearchCapture.State.CHASE and is_instance_valid(brain.target):
+					var agent := _agent_of_body(brain.target)
+					_note("SPOT soldier %d -> peer %d task %s terrain %d stealth %d gap %.1f found %s" % [brain.index, agent.peer if agent != null else 0, agent.task if agent != null else &"?", session.terrain.terrain_at(brain.target.cell()), brain.target.stealth_state, soldier.position.distance_to(brain.target.global_position) / TILE, brain.get(&"_found_px") != SearchCapture.NO_FIND])
+
+
+# The body nearest `at_px`: "peer N (task, tiles, terrain)".
+func _nearest_body(at_px: Vector2) -> String:
+	var best: Agent = null
+	for agent: Agent in agents:
+		if not is_instance_valid(agent.body) or agent.body.left_island or agent.body.meters.dead:
+			continue
+		if best == null or agent.body.global_position.distance_to(at_px) < best.body.global_position.distance_to(at_px):
+			best = agent
+	if best == null:
+		return "nobody"
+	return "peer %d (%s, %.1f tiles, terrain %d, stealth %d)" % [best.peer, best.task, best.body.global_position.distance_to(at_px) / TILE, session.terrain.terrain_at(best.body.cell()), best.body.stealth_state]
 
 
 func _describe() -> String:
@@ -504,7 +589,7 @@ func _measure(delta: float) -> void:
 		if captive and not _was_captive.get(agent.peer, false):
 			_captures += 1
 			_stop["captures"] += 1
-			_note("peer %d captured" % agent.peer)
+			_note("peer %d captured (%s, terrain %d, stealth %d)" % [agent.peer, agent.task, session.terrain.terrain_at(body.cell()), body.stealth_state])
 			# The whole-party check and the capture scene are deferred: give them a frame.
 			_pump_wanted = true
 		_was_captive[agent.peer] = captive
@@ -595,7 +680,7 @@ func _close_stop() -> void:
 
 func _ashore() -> void:
 	while not _over:
-		if _everyone_left():
+		if _everyone_left() or _split_at_sea():
 			return
 		var has_raft: bool = _raft() != null
 		if has_raft and not _had_raft:
@@ -637,6 +722,23 @@ func _everyone_left() -> bool:
 	return living > 0
 
 
+# los-cuatro (2026-12-12): every free body has put to sea while the rest of the party is held on the
+# island (captive in the dinghy, or taken): nobody is left to act ashore, so the bot rides the crossing
+# (before, its riders went unsteered until the island emptied, and the cutter rammed them).
+func _split_at_sea() -> bool:
+	if shell.crossings.is_empty():
+		return false
+	var gone: int = 0
+	for agent: Agent in agents:
+		if agent.body.meters.dead:
+			continue
+		if session.has_left(agent.peer):
+			gone += 1
+		elif not (agent.body.captive or agent.body.taken):
+			return false
+	return gone > 0
+
+
 func _drive(agent: Agent, raid: bool) -> void:
 	var body := agent.body
 	if body.meters.dead or session.has_left(agent.peer) or body.left_island:
@@ -656,6 +758,8 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if policy != Policy.IDLE and _evade(agent):
 		return
 	if policy != Policy.IDLE and _slip(agent):
+		return
+	if policy != Policy.IDLE and not raid and _lie_low(agent):
 		return
 	if agent.repath:
 		agent.repath = false
@@ -732,6 +836,238 @@ func _cover_near(body: PlayerBody, from: Vector2, away_tiles: float) -> Vector2:
 	return at if at != Vector2.INF else body.global_position
 
 
+# los-cuatro (2026-12-12): with a squad rowing in or ashore (its landing call shows to every player,
+# pointing at it from the screen's edge), a soldier, or the landing it rows to, coming within its sight
+# and a margin sends the bot into hiding until they are well away again: crouched in cover, where no
+# soldier's eyes find anyone. Farther off it goes about its errands, the launch included. The careful
+# bot picks cover clear of everything the squad searches (each place it still has to search, its
+# landing while it rows in, the fires) and gets there through cover when it starts in cover, so it
+# stays hidden on the way; it moves when a new place to search comes near its own. The novice crouches
+# in the nearest cover. It does not stand up to eat or drink while it hides; a meter in its red (thirst
+# under RED_THIRST, hunger under RED_HUNGER) sends it back to its errands, hidden or not.
+func _lie_low(agent: Agent) -> bool:
+	var squad: PatrolRoute = _squad_out()
+	var body := agent.body
+	if squad == null or body.meters.thirst < RED_THIRST or body.meters.hunger < RED_HUNGER \
+			or not _squad_near(body, squad, agent.task == &"lie_low"):
+		if agent.task == &"lie_low":
+			_clear(agent)
+		return false
+	# A use under way is finished; a slip's run on past the soldier's track reach (la-huida) is not cut
+	# short.
+	if agent.task == &"use" or agent.task == &"hide":
+		return false
+	if agent.task != &"lie_low" or game_s >= agent.check_at_s:
+		agent.check_at_s = game_s + LIE_LOW_CHECK_S
+		var avoid: Array[Vector3] = _squad_searches(squad)
+		var replan: bool = agent.task != &"lie_low"
+		if not replan:
+			# Arrived in cover the squad will search: sneak on. On the way to a place chosen clear that is
+			# clear no more: choose again. On the way to the nearest cover, out of sight first: keep going.
+			var clear: bool = _hides(_cell(agent.goal), avoid, squad)
+			replan = (agent.arrived and not clear) or (not agent.arrived and agent.other == 1 and not clear)
+		if replan:
+			var was: Vector2 = agent.goal
+			var arrived: bool = agent.arrived
+			_hide_from(agent, avoid, squad)
+			# Nothing better to go to: it stays hidden where it is and looks again in a while.
+			if arrived and agent.goal == was:
+				agent.arrived = true
+				agent.check_at_s = game_s + LIE_LOW_RETRY_S
+	_run_task(agent)
+	return true
+
+
+# Picks the bot's hiding place and the way there. In cover already: it stays when the cover is clear
+# of the squad's search, else it sneaks through cover to the nearest clear cover (and stays put, still
+# hidden, when cover does not lead there). In the open: it makes for the nearest clear cover, or for
+# the nearest cover of any kind when that is much nearer (out of sight first, then on through cover),
+# at a run when a soldier is near (a run on land carries to no patrol).
+func _hide_from(agent: Agent, avoid: Array[Vector3], squad: PatrolRoute) -> void:
+	var body := agent.body
+	var here: Vector2i = _cell(body.global_position)
+	var spot: Vector2i = here
+	var sneak: bool = false
+	if _covers(here):
+		if not _hides(here, avoid, squad) and policy == Policy.ATTENTIVE:
+			var through: Vector2i = _nearest_through_cover(here, func(cell: Vector2i) -> bool: return _hides(cell, avoid, squad))
+			if through != NO_CELL:
+				spot = through
+				sneak = true
+	else:
+		var found: Array[Vector2i] = _cover_ahead(here, avoid, squad)
+		if not found.is_empty():
+			spot = found[0]
+	_clear(agent)
+	agent.task = &"lie_low"
+	agent.goal = _center(spot)
+	agent.sneaking = sneak
+	agent.running = not sneak and _squad_near(body, squad, false)
+	agent.other = 1 if _hides(spot, avoid, squad) else 0
+	agent.check_at_s = game_s + LIE_LOW_CHECK_S
+	agent.path = _path_through_cover(here, spot) if sneak else _path(body.global_position, agent.goal, body.meters.energy)
+	if trace:
+		_note("peer %d: lie low at %s (%s)" % [agent.peer, spot, "sneak" if sneak else ("run" if agent.running else "walk")])
+
+
+# From the open: [the cover cell to make for] by walking: the nearest clear one (`_hides`), unless the
+# nearest cover of any kind is LIE_LOW_DETOUR_TILES or more steps nearer; empty without cover.
+func _cover_ahead(from: Vector2i, avoid: Array[Vector3], squad: PatrolRoute) -> Array[Vector2i]:
+	if not _land.is_in_boundsv(from):
+		return []
+	var depth: Dictionary[Vector2i, int] = {from: 0}
+	var queue: Array[Vector2i] = [from]
+	var first: Vector2i = NO_CELL
+	var at: int = 0
+	while at < queue.size():
+		var cell: Vector2i = queue[at]
+		at += 1
+		if first != NO_CELL and depth[cell] > depth[first] + LIE_LOW_DETOUR_TILES:
+			return [first]
+		if _covers(cell):
+			if _hides(cell, avoid, squad):
+				return [cell]
+			if first == NO_CELL:
+				first = cell
+		for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var next: Vector2i = cell + step
+			if depth.has(next) or not _land.is_in_boundsv(next) or _land.is_point_solid(next) or TerrainQuery.is_water(_built.terrain.terrain_at(next)):
+				continue
+			depth[next] = depth[cell] + 1
+			queue.append(next)
+	return [first] if first != NO_CELL else []
+
+
+# The nearest cell for which `fits` holds that cover joins to `from` (a crouched body stays hidden on
+# the way), or NO_CELL.
+func _nearest_through_cover(from: Vector2i, fits: Callable) -> Vector2i:
+	var seen: Dictionary[Vector2i, bool] = {from: true}
+	var queue: Array[Vector2i] = [from]
+	var at: int = 0
+	while at < queue.size():
+		var cell: Vector2i = queue[at]
+		at += 1
+		if fits.call(cell):
+			return cell
+		for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var next: Vector2i = cell + step
+			if seen.has(next) or not _covers(next) or _land.is_point_solid(next):
+				continue
+			seen[next] = true
+			queue.append(next)
+	return NO_CELL
+
+
+# Whether a soldier of `squad` (or, while it rows in, its landing) is within the soldiers' day sight
+# and LIE_LOW_NEAR_TILES of `body`; twice that margin for a body already hiding, so it does not bob up
+# and down at the edge.
+func _squad_near(body: PlayerBody, squad: PatrolRoute, hiding: bool) -> bool:
+	var patrol: PatrolData = squad.get(&"_patrol")
+	var reach: float = ((patrol.soldier_day_sight_tiles if patrol != null else 8.0) + LIE_LOW_NEAR_TILES * (2.0 if hiding else 1.0)) * TILE
+	if squad.plan == null:
+		var landing: Vector2i = squad.landing_cell()
+		return landing != SquadPlan.NO_CELL and _center(landing).distance_to(body.global_position) <= reach
+	for soldier: Creature in squad.soldiers:
+		if is_instance_valid(soldier) and soldier.position.distance_to(body.global_position) <= reach:
+			return true
+	return false
+
+
+# The squad of this island that is rowing in or ashore and not yet called back, or null.
+func _squad_out() -> PatrolRoute:
+	for boat: Creature in LaunchSight.boats_of(session):
+		var route := boat.brain as PatrolRoute
+		if route == null or route.squad_leaving():
+			continue
+		if boat.squad_state == PatrolRoute.Squad.ROWING_IN or boat.squad_state == PatrolRoute.Squad.ASHORE:
+			return route
+	return null
+
+
+# Where `squad` will search, as (x, y, reach) in pixels: each place in its plan it has not searched yet
+# (while it rows in, the place it was called to) and every lit fire, each with a point search's reach;
+# a place where a player was lost with the soldier's track reach too (el-rastro: the soldier that
+# finds nobody there reads the tracks of whoever stands within it). LIE_LOW_MARGIN_TILES on each.
+func _squad_searches(squad: PatrolRoute) -> Array[Vector3]:
+	var patrol: PatrolData = squad.get(&"_patrol")
+	var search: float = ((patrol.point_search_tiles if patrol != null else 3.0) + LIE_LOW_MARGIN_TILES) * TILE
+	var tracks: float = maxf(search, ((patrol.track_tiles if patrol != null else 0.0) + LIE_LOW_MARGIN_TILES) * TILE)
+	var places: Array[Vector3] = []
+	if squad.plan != null:
+		for point: SquadPlan.Point in squad.plan.points:
+			if not point.searched:
+				var at: Vector2 = _center(point.cell)
+				places.append(Vector3(at.x, at.y, tracks if point.kind == SquadPlan.PointKind.LAST_KNOWN else search))
+	else:
+		var called: Vector2i = squad.get(&"_pending_last_known")
+		if called != SquadPlan.NO_CELL:
+			var at: Vector2 = _center(called)
+			places.append(Vector3(at.x, at.y, tracks))
+	if session.is_inside_tree():
+		for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+			if node is Node2D:
+				var at: Vector2 = (node as Node2D).global_position
+				places.append(Vector3(at.x, at.y, search))
+	return places
+
+
+# Whether the bot hides on `cell` (crouched: scrub, mangrove).
+func _covers(cell: Vector2i) -> bool:
+	if not _land.is_in_boundsv(cell):
+		return false
+	return HiddenRules.is_hidden_on_land(_built.terrain.terrain_at(cell), true, false)
+
+
+# Whether `cell` is a hiding place clear of what the squad searches: cover, outside the reach of every
+# place in `avoid` (`_squad_searches`), and while the squad rows in, clear of its landing by the
+# soldiers' sight. Any cover is clear to the novice.
+func _hides(cell: Vector2i, avoid: Array[Vector3], squad: PatrolRoute) -> bool:
+	if not _covers(cell):
+		return false
+	if policy != Policy.ATTENTIVE:
+		return true
+	var patrol: PatrolData = squad.get(&"_patrol")
+	var at: Vector2 = _center(cell)
+	for place: Vector3 in avoid:
+		if at.distance_to(Vector2(place.x, place.y)) <= place.z:
+			return false
+	var landing: Vector2i = squad.landing_cell()
+	if squad.plan == null and landing != SquadPlan.NO_CELL:
+		var sight: float = ((patrol.soldier_day_sight_tiles if patrol != null else 8.0) + LIE_LOW_MARGIN_TILES) * TILE
+		if _center(cell).distance_to(_center(landing)) <= sight:
+			return false
+	return true
+
+
+# A path from `from` to `to` over cover cells only (a crouched body stays hidden all the way), or an
+# empty path when cover does not join them.
+func _path_through_cover(from: Vector2i, to: Vector2i) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	if from == to:
+		return points
+	var came: Dictionary[Vector2i, Vector2i] = {from: from}
+	var queue: Array[Vector2i] = [from]
+	var at: int = 0
+	while at < queue.size():
+		var cell: Vector2i = queue[at]
+		at += 1
+		if cell == to:
+			break
+		for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var next: Vector2i = cell + step
+			if came.has(next) or not _covers(next) or _land.is_point_solid(next):
+				continue
+			came[next] = cell
+			queue.append(next)
+	if not came.has(to):
+		return points
+	var cell: Vector2i = to
+	while cell != from:
+		points.push_front(_center(cell))
+		cell = came[cell]
+	return points
+
+
 func _begin_run_to(agent: Agent, task: StringName, at: Vector2) -> void:
 	agent.task = task
 	agent.target = null
@@ -790,6 +1126,8 @@ func _clear(agent: Agent) -> void:
 	agent.other = 0
 	agent.repath = false
 	agent.running = false
+	agent.sneaking = false
+	agent.check_at_s = 0.0
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
 
@@ -1300,7 +1638,7 @@ func _run_task(agent: Agent) -> void:
 	if agent.task == &"shallows" and not _raid_on():
 		_clear(agent)
 		return
-	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover":
+	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover" and agent.task != &"lie_low":
 		if agent.target != null and is_instance_valid(agent.target):
 			_bad[agent.target.get_instance_id()] = true
 		_note("peer %d gave up %s" % [agent.peer, agent.task])
@@ -1446,6 +1784,8 @@ func _run_task(agent: Agent) -> void:
 			agent.wait_s -= dt
 			if agent.wait_s <= 0.0:
 				_clear(agent)
+		&"lie_low":
+			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
 		&"launch":
 			_launch(agent)
 
@@ -1514,10 +1854,11 @@ func _walk(agent: Agent) -> bool:
 	# A full stride, or the part of one that lands on the waypoint.
 	var to: Vector2 = agent.path[0] - body.global_position
 	var exhausted: bool = body.meters.energy <= MovementModel.EXHAUSTED_EPSILON
-	var run: bool = agent.running and not exhausted
-	var speed: float = (MovementModel.CRAWL_SPEED if exhausted else (MovementModel.RUN_SPEED if run else MovementModel.WALK_SPEED)) * body.meters.speed_factor()
+	var crouch: bool = agent.sneaking and not exhausted
+	var run: bool = agent.running and not exhausted and not crouch
+	var speed: float = (MovementModel.CRAWL_SPEED if exhausted else (MovementModel.CROUCH_SPEED if crouch else (MovementModel.RUN_SPEED if run else MovementModel.WALK_SPEED))) * body.meters.speed_factor()
 	var stride_px: float = maxf(speed * dt * TILE, 0.001)
-	body.intent = MoveIntent.create(to / stride_px if to.length() < stride_px else to.normalized(), run, false, false)
+	body.intent = MoveIntent.create(to / stride_px if to.length() < stride_px else to.normalized(), run, crouch, false)
 	return false
 
 
@@ -1607,6 +1948,13 @@ func _acting(agent: Agent) -> bool:
 func _agent_of(peer: int) -> Agent:
 	for agent: Agent in agents:
 		if agent.peer == peer:
+			return agent
+	return null
+
+
+func _agent_of_body(body: PlayerBody) -> Agent:
+	for agent: Agent in agents:
+		if agent.body == body:
 			return agent
 	return null
 

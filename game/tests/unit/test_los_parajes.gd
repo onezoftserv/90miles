@@ -251,10 +251,12 @@ func test_each_paraje_lays_its_landmark_and_holdings() -> void:
 	for paraje_id: StringName in GameState.content.list_ids(ParajeDresser.CATALOG_TYPE):
 		var paraje := GameState.content.get_entry(ParajeDresser.CATALOG_TYPE, paraje_id) as ParajeData
 		assert_not_null(paraje, "%s reads" % paraje_id)
-		assert_false(paraje.layout_ids.is_empty(), "%s names its islands" % paraje_id)
-		landmarks[paraje_id] = paraje.landmark_id
+		assert_false(paraje.layout_ids.is_empty() and paraje.chain_ids.is_empty(), "%s names its islands" % paraje_id)
 		if not paraje.landmark_id.is_empty():
 			assert_true(_has_look(paraje.landmark_id), "%s's landmark is drawn" % paraje_id)
+		# parajes-del-arrecife: a reef-only paraje is laid on the reefs (test_parajes_del_arrecife.gd).
+		if not paraje.layout_ids.is_empty():
+			landmarks[paraje_id] = paraje.landmark_id
 	var seen: Dictionary[StringName, bool] = {}
 	for id: StringName in [SANDBAR, COAST]:
 		for seed_value: int in SEEDS:

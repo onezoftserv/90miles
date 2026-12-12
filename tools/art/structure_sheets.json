@@ -1054,6 +1054,34 @@
       ]
     },
     {
+      "out": "structures/faro_muerto.png",
+      "frame": [
+        24,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "faro_muerto.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/palo_de_los_nombres.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "palo_de_los_nombres.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_radio.png",
       "frame": [
         16,
@@ -2033,6 +2061,21 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/red_fantasma.png",
+      "frame": [
+        32,
+        16
+      ],
+      "outline": "#323c39",
+      "frames": [
+        [
+          {
+            "hand": "red_fantasma.png"
+          }
+        ]
+      ]
     }
   ]
 }

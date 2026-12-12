@@ -9,6 +9,7 @@ const INDEX: int = 3
 const SEEDS: int = 200
 
 static var _cache: Dictionary[int, GeneratedIsland] = {}
+static var _dressed: Dictionary[String, GeneratedIsland] = {}
 
 
 static func chain() -> ChainData:
@@ -32,6 +33,16 @@ static func island(run_seed: int) -> GeneratedIsland:
 	if not _cache.has(run_seed):
 		_cache[run_seed] = IslandGenerator.generate(run_seed, INDEX, chain())
 	return _cache[run_seed]
+
+
+## parajes-del-arrecife: island `index` of the reef for `run_seed` as a run builds it: generated,
+## then dressed with the chain's parajes (as IslandSource.reef_island does), once per run.
+static func dressed(run_seed: int, index: int = INDEX) -> GeneratedIsland:
+	var key: String = "%d|%d" % [run_seed, index]
+	if not _dressed.has(key):
+		var generated: GeneratedIsland = island(run_seed) if index == INDEX else IslandGenerator.generate(run_seed, index, chain())
+		_dressed[key] = ParajeDresser.generated(generated, chain().parajes, run_seed, index, GameState.content)
+	return _dressed[key]
 
 
 ## Islands for run seeds 1 to `count`.

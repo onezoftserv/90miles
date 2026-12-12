@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_rags"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(2, 2)
+within_tiles = 1
+party_scaling_per_extra_player = 0.5
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+chance = 0.5
+within_tiles = 2
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Un palo de deriva clavao en la arena, lleno de trapos amarraos y de nombres rayaos a cuchillo. Cada balsa que pasó por este cayo dejó el suyo."
+description_en = "A driftwood pole stuck in the sand, covered in tied rags and names cut with a knife. Every raft that came through this cay left its own."
+chain_ids = Array[StringName]([&"reef_traps"])
+shore_tiles = Vector2i(2, 8)
+anchor_terrain = Array[int]([3, 7])
+landmark_id = &"palo_de_los_nombres"
+sign_es = "Rayao en el palo, un nombre encima del otro: «Yuniel y Mari, agosto del 94». «Los de Regla, ocho en una balsa». «Papá, llegamos hasta aquí». Queda espacio pa' uno más."
+sign_en = "Cut into the pole, one name over another: «Yuniel and Mari, August '94». «The Regla crew, eight on one raft». «Dad, we made it this far». There is room for one more."
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rags"), SubResource("Resource_rope")])
+id = &"palo_de_los_nombres"
+name_es = "El palo de los nombres"
+name_en = "The pole of names"

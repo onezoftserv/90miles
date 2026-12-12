@@ -143,7 +143,7 @@ func test_solo_meets_hides_fears_the_fire_and_lands_with_him() -> void:
 	keeper.board(raft, body.global_position, [body] as Array[PlayerBody])
 	var member: CompanionKeeper.Member = keeper.members[CHINO]
 	assert_eq(member.where, CompanionKeeper.Where.ABOARD, "he boards the raft")
-	var reef: GeneratedIsland = IslandGenerator.generate(shell.travel.run_seed(), 3, ReefSamples.chain())
+	var reef: GeneratedIsland = ReefSamples.dressed(shell.travel.run_seed(), 3)
 	shell.session.travel_to(String(REEF), 3, reef.island_hash, {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	assert_eq(member.where, CompanionKeeper.Where.ISLAND, "and lands")
