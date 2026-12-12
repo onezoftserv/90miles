@@ -200,6 +200,9 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null or not RouteLauncher.can_start(route, sender):
 		return false
+	# turtle-route: a carrier that needs care carries nobody until it is freed and fed.
+	if not carrier_ready(route):
+		return false
 	# la-travesia "Las amarras": a raft under the refusal line does not launch, and spends nothing.
 	if raft_refused(route):
 		launch_refused.emit(route_id, peer)
@@ -242,6 +245,38 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	return true
 
 
+## Whether `route`'s carrier takes riders: always, except a tended carrier (turtle-route) that is not
+## yet freed and fed, or already left.
+func carrier_ready(route: RouteData) -> bool:
+	if route == null or route.starter_kind != RouteData.StarterKind.SIGHTING or not route.needs_care():
+		return true
+	var sighting := sightings.get(route.id) as RouteSighting
+	return is_instance_valid(sighting) and sighting.ready_to_ride()
+
+
+## Host (turtle-route): sets the care of `route_id`'s carrier and tells every client.
+func share_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return
+	_set_care(route_id, freed, fed, gone)
+	if not _session.multiplayer.get_peers().is_empty():
+		receive_care.rpc(route_id, freed, fed, gone)
+
+
+## Clients (turtle-route): the host's care of a tended carrier.
+@rpc("authority", "call_remote", "reliable")
+func receive_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	_set_care(route_id, freed, fed, gone)
+
+
+func _set_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
+	var sighting := sightings.get(route_id) as RouteSighting
+	if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+		sighting.set_care(freed, fed, gone)
+
+
 ## Whether `route` starts from a built raft too loose to launch (la-travesia "Las amarras"): a raft
 ## route from a build site whose structure stands under the tuning's refusal line. Never a route
 ## with no built vessel (a swim, a board). Every peer reads the same raft state.
@@ -264,7 +299,9 @@ static func loose(integrity: float) -> bool:
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.
 func discover_check() -> void:
 	for route: RouteData in offered:
-		if is_discovered(route.id) or route.discover_conditions.is_empty():
+		# turtle-route: a SIGHTING route with no conditions of its own is found by seeing its carrier.
+		var by_sight: bool = route.starter_kind == RouteData.StarterKind.SIGHTING
+		if is_discovered(route.id) or (route.discover_conditions.is_empty() and not by_sight):
 			continue
 		for player: PlayerBody in _on_island():
 			if ConditionCheck.all_hold(route.discover_conditions, player) and _sees_starter(route, player):
@@ -296,6 +333,11 @@ func send_progress(peer: int) -> void:
 	for rider: int in departed:
 		departures[rider] = String(departed[rider])
 	receive_progress.rpc_id(peer, departures, Crossing.next_serial(_session), snapshots)
+	# turtle-route: the tended carriers' care as the host has it.
+	for route_id: StringName in sightings:
+		var sighting := sightings[route_id]
+		if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+			receive_care.rpc_id(peer, route_id, sighting.freed, sighting.fed, sighting.gone)
 	for crossing: Crossing in crossings:
 		crossing.share_with(peer)
 
@@ -330,6 +372,10 @@ func _apply_departures(departures: Dictionary) -> void:
 func _depart(route_id: StringName, peer_ids: Array[int]) -> void:
 	for peer: int in peer_ids:
 		departed[peer] = route_id
+	# turtle-route: a tended carrier swims off with its riders, on every peer.
+	var sighting := sightings.get(route_id) as RouteSighting
+	if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+		sighting.set_care(sighting.freed, sighting.fed, true)
 	route_started.emit(route_id, peer_ids)
 
 

@@ -54,6 +54,13 @@ capability = 4
 prompt_id = &"force_lock"
 hold_time_s = 10.0
 
+[sub_resource type="Resource" id="Resource_net_blade"]
+script = ExtResource("1_verb")
+target_kind = &"net"
+capability = 3
+prompt_id = &"cut_net"
+hold_factor = 0.375
+
 [resource]
 script = ExtResource("2_table")
-verbs = Array[ExtResource("1_verb")]([SubResource("Resource_dig_cache"), SubResource("Resource_palm_machete"), SubResource("Resource_harvest_knife"), SubResource("Resource_harvest_machete"), SubResource("Resource_catch_trap"), SubResource("Resource_domino_pliers"), SubResource("Resource_domino_machete")])
+verbs = Array[ExtResource("1_verb")]([SubResource("Resource_dig_cache"), SubResource("Resource_palm_machete"), SubResource("Resource_harvest_knife"), SubResource("Resource_harvest_machete"), SubResource("Resource_catch_trap"), SubResource("Resource_domino_pliers"), SubResource("Resource_domino_machete"), SubResource("Resource_net_blade")])

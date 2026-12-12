@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+
+[resource]
+script = ExtResource("1_route")
+description_es = "La Vieja, una caguama enredada en una red fantasma pegada a la orilla. Hay que soltarla (con cuchillo es más rápido) y darle tres pescaos crudos; después carga a dos, na' más. Si viene un tiburón o un chubasco, se sumerge y te deja en el agua."
+description_en = "La Vieja, a loggerhead tangled in a ghost net close to shore. Free her (quicker with a knife) and give her three raw fish; then she carries two, no more. If a shark or a squall comes, she dives and leaves you in the water."
+capacity_mode = 1
+capacity = 2
+board_radius_tiles = 3
+starter_kind = 4
+starter_id = &"vieja"
+reveal_radius_tiles = 10
+free_hold_s = 8.0
+free_tool_kind = &"net"
+feed_item_id = &"fish_raw"
+feed_count = 3
+vessel = 2
+vessel_integrity = 80
+vessel_kept_on_arrival = false
+duration_s = Vector2(70, 90)
+squall_damage_multiplier = 0.5
+dump_triggers = Array[int]([1, 2])
+id = &"turtle"
+name_es = "La Vieja"
+name_en = "Ride the turtle"

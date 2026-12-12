@@ -19,7 +19,9 @@ extends GutTest
 ## Re-recorded 2026-12-11 (dolphins, fishing-boat: the reef's route table gains two rows, so the rolled
 ## routes line of the island text changes; the routes roll on their own stream, so nothing else does);
 ## it was 6b288995…c7a9.
-const RECORDED_HASH: String = "f4c1db495a4f0833cabe08d0191d85b5d896b016ab951d03be1186ec3e9a0050"
+## Re-recorded 2026-12-12 (turtle-route: a fifth row in the reef's route table changes the rolled
+## routes line); it was f4c1db49…0050.
+const RECORDED_HASH: String = "c2e27864fea69ad5bc2142ea34870d538b1b40b5d68c8fc4ddf862ff09ea6f1c"
 
 var island: GeneratedIsland
 

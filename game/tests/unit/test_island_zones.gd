@@ -36,7 +36,9 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## with Godot 4.7.2; it was 8889f3ae…4f49.
 ## Re-recorded 2026-12-11 (dolphins, fishing-boat: two more rows in the reef's route table change the
 ## rolled routes line only); it was 54886367…19f1.
-const FALLBACK_HASH: String = "34c66f49c64a9a579dd609748a4f16be6e10b4ea73585ac67e0b4cd75eda3cde"
+## Re-recorded 2026-12-12 (turtle-route: a fifth row in the reef's route table changes the rolled
+## routes line); it was 34c66f49…3cde.
+const FALLBACK_HASH: String = "61d0a38c348532ac0aa3ffd7775ae1c530adc166594933ebb4441dc9665a7963"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 
