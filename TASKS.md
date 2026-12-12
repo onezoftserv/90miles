@@ -395,7 +395,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 
 - [ ] Art review (2026-12-12, the owner's "a full pass on all the art"; ranked list in `docs/art-pass/review-2026-12-12/README.md`, shots in the project files under `art-review/`):
   - [x] `art-bestiario`: hand-drawn frames for the seven creatures that were rectangles (hutía, stray dog, tied dog, gull colony, moray, man o' war, picúas) and El Tigre's own (striped bitten fin, tail tip, trap float on a rope, a strike with the head out); `sleep` while asleep and `rustle`/`alert`/`swarm` for a brainless creature's stir step. `test_art_bestiario.gd` (1 player, offline)
-  - [ ] `art-objetos`: sprites for the world objects still drawn as flat rectangles (shrine, raft wreck, stones, buried cache, nasa, drying rack, open bundle, pot, chest, domino box, comité post, bottle wreck, manual stand and pages, cave crevice, rite flowers, promise candle)
+  - [x] `art-objetos`: sprites for the world objects still drawn as flat rectangles (shrine, raft wreck, stones, buried cache, nasa, drying rack, open bundle, pot, chest, domino box, comité post, bottle wreck, manual stand and pages, cave crevice, rite flowers, promise candle): one sheet each with a still frame per look, drawn through `PropLook`. `test_art_objetos.gd` (1 player, offline)
   - [ ] Raft fittings drawn as fittings (toldo, defensas, clavazón, sail), a title screen with a raft, and the weakest item icons (salt, net, motor, fins, sandals, conch horn, unripe sea grapes, hutía)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)

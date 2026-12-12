@@ -2,7 +2,7 @@ extends Node
 ## Manual gallery for the art review (art-review): every creature and every object that draws
 ## itself, staged on the real sandbar's beach and water, enlarged. Run windowed or under Xvfb (it
 ## needs a real renderer, so never headless and never in CI):
-##   xvfb-run -a godot --path game --rendering-driver opengl3 res://tests/manual/capture_art_review.tscn -- --out=<dir> [--zoom=4]
+##   xvfb-run -a godot --path game --rendering-driver opengl3 res://tests/manual/capture_art_review.tscn -- --out=<dir> [--zoom=4] [--only=gallery_objects]
 ## Writes <dir>/gallery_land.png (land creatures, their states and sleep), gallery_sea.png (sea
 ## creatures and their states), gallery_objects.png (set pieces, finds and camp objects drawn by
 ## their own scripts) and, for each, a <name>.txt with one "column row label" line per cell, so the
@@ -18,6 +18,9 @@ const NASA_SCENE: PackedScene = preload("res://scenes/structures/nasa.tscn")
 const RACK_SCENE: PackedScene = preload("res://scenes/structures/tendedero.tscn")
 const JABA_SCENE: PackedScene = preload("res://scenes/structures/jaba_abierta.tscn")
 const LAYOUT_PATH: String = "res://resources/islands/sandbar.tres"
+const COMITE_PATH: String = "res://resources/npc_comite_fefa.tres"
+## The fallback floor lies under everything, the objects that lie flat on the sand (z -1) too.
+const FLOOR_Z: int = -50
 const SETTLE_FRAMES: int = 45
 ## Cells of each gallery, and the pixels each cell is (a cell is two tiles wide so a dog or an eel
 ## has room).
@@ -26,6 +29,8 @@ const COLUMNS: int = 8
 
 var _zoom: int = 4
 var _out_dir: String = ""
+## Only this gallery, when given (gallery_land, gallery_sea or gallery_objects).
+var _only: String = ""
 
 
 func _ready() -> void:
@@ -34,15 +39,20 @@ func _ready() -> void:
 			_out_dir = arg.trim_prefix("--out=")
 		elif arg.begins_with("--zoom="):
 			_zoom = maxi(1, int(arg.trim_prefix("--zoom=")))
+		elif arg.begins_with("--only="):
+			_only = arg.trim_prefix("--only=")
 	if _out_dir.is_empty():
 		push_error("capture_art_review: pass --out=<dir>")
 		get_tree().quit(1)
 		return
 	DirAccess.make_dir_recursive_absolute(_out_dir)
 	WeatherManager.stop()
-	await _gallery("gallery_land", false, _land_entries())
-	await _gallery("gallery_sea", true, _sea_entries())
-	await _gallery("gallery_objects", false, _object_entries())
+	if _only.is_empty() or _only == "gallery_land":
+		await _gallery("gallery_land", false, _land_entries())
+	if _only.is_empty() or _only == "gallery_sea":
+		await _gallery("gallery_sea", true, _sea_entries())
+	if _only.is_empty() or _only == "gallery_objects":
+		await _gallery("gallery_objects", false, _object_entries())
 	get_tree().quit()
 
 
@@ -102,6 +112,7 @@ func _object_entries() -> Array[Array]:
 		["nasa empty", func(v: SubViewport, at: Vector2) -> Node2D: return _nasa(v, at, Nasa.State.EMPTY)],
 		["nasa baited", func(v: SubViewport, at: Vector2) -> Node2D: return _nasa(v, at, Nasa.State.BAITED)],
 		["nasa caught", func(v: SubViewport, at: Vector2) -> Node2D: return _nasa(v, at, Nasa.State.FULL)],
+		["nasa caught 3", func(v: SubViewport, at: Vector2) -> Node2D: return _nasa(v, at, Nasa.State.FULL, 3)],
 		["nasa robbed", func(v: SubViewport, at: Vector2) -> Node2D: return _nasa(v, at, Nasa.State.ROBBED)],
 		["rack empty", func(v: SubViewport, at: Vector2) -> Node2D: return _rack(v, at, &"", 0, false)],
 		["rack fish", func(v: SubViewport, at: Vector2) -> Node2D: return _rack(v, at, &"fish_raw", 2, false)],
@@ -116,11 +127,14 @@ func _object_entries() -> Array[Array]:
 		["manual stand", func(v: SubViewport, at: Vector2) -> Node2D: return _stand(v, at, 1, false)],
 		["manual done", func(v: SubViewport, at: Vector2) -> Node2D: return _stand(v, at, 3, true)],
 		["manual page", func(v: SubViewport, at: Vector2) -> Node2D: return _plain(v, at, ManualPage.new())],
-		["cave cache", func(v: SubViewport, at: Vector2) -> Node2D: return _cave(v, at)],
-		["rite flowers", func(v: SubViewport, at: Vector2) -> Node2D: return _plain(v, at, RitePoint.new())],
+		["cave cache", func(v: SubViewport, at: Vector2) -> Node2D: return _cave(v, at, false)],
+		["cave searched", func(v: SubViewport, at: Vector2) -> Node2D: return _cave(v, at, true)],
+		["rite flowers", func(v: SubViewport, at: Vector2) -> Node2D: return _rite(v, at, 0)],
+		["rite laid", func(v: SubViewport, at: Vector2) -> Node2D: return _rite(v, at, 1)],
 		["promise", func(v: SubViewport, at: Vector2) -> Node2D: return _promise(v, at, false)],
 		["promise lit", func(v: SubViewport, at: Vector2) -> Node2D: return _promise(v, at, true)],
 		["fire+pot", _fire_pot],
+		["comite post", _comite],
 	]
 
 
@@ -145,9 +159,12 @@ func _gallery(capture: String, water: bool, entries: Array[Array]) -> void:
 	island.position = -Vector2(origin * IslandLayout.TILE)
 	view.add_child(island)
 	if floor_needed:
+		# No block of land: plain sand under the cells, and none of the island over it.
+		island.visible = false
 		var sand := ColorRect.new()
 		sand.color = SAND
 		sand.size = Vector2(size)
+		sand.z_index = FLOOR_Z
 		view.add_child(sand)
 	var labels: PackedStringArray = []
 	for index: int in entries.size():
@@ -240,7 +257,7 @@ func _cache(view: SubViewport, at: Vector2, dug: bool) -> Node2D:
 	return cache
 
 
-func _nasa(view: SubViewport, at: Vector2, state: int) -> Node2D:
+func _nasa(view: SubViewport, at: Vector2, state: int, catches: int = 1) -> Node2D:
 	var nasa := NASA_SCENE.instantiate() as Nasa
 	nasa.process_mode = Node.PROCESS_MODE_DISABLED
 	nasa.position = at
@@ -250,9 +267,10 @@ func _nasa(view: SubViewport, at: Vector2, state: int) -> Node2D:
 		nasa.bait_id = &"fish_raw"
 	if state == Nasa.State.FULL:
 		nasa.catch_id = &"lobster"
-		nasa.catch_count = 1
+		nasa.catch_count = catches
 	nasa.process_mode = Node.PROCESS_MODE_ALWAYS
-	nasa.set_process(true)
+	# Its host step would find no bait lying in it and call it robbed: hold the posed state.
+	nasa.set_physics_process(false)
 	nasa.queue_redraw()
 	return nasa
 
@@ -307,13 +325,33 @@ func _stand(view: SubViewport, at: Vector2, found: int, done: bool) -> Node2D:
 	return stand
 
 
-func _cave(view: SubViewport, at: Vector2) -> Node2D:
+func _cave(view: SubViewport, at: Vector2, opened: bool) -> Node2D:
 	var cache := CaveCache.new()
 	cache.position = at
 	view.add_child(cache)
 	cache.dry = true
+	cache.opened = opened
 	cache.queue_redraw()
 	return cache
+
+
+func _rite(view: SubViewport, at: Vector2, flowers: int) -> Node2D:
+	var point := RitePoint.new()
+	point.position = at
+	view.add_child(point)
+	point.flowers = flowers
+	point.queue_redraw()
+	return point
+
+
+# The comité's porch with its lamp off (no sky: a bare rig), the porch centred on the cell.
+func _comite(view: SubViewport, at: Vector2) -> Node2D:
+	var post := ComitePost.new()
+	post.data = load(COMITE_PATH) as ComiteData
+	post.position = at - post.data.lamp_offset_tiles * float(IslandLayout.TILE)
+	view.add_child(post)
+	post.queue_redraw()
+	return post
 
 
 func _promise(view: SubViewport, at: Vector2, lit: bool) -> Node2D:
