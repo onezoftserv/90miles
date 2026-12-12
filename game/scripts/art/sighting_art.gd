@@ -28,6 +28,10 @@ const WRECK_MENDED: StringName = &"mended"
 @export var fishing_boat: SpriteFrames = null
 ## La Vieja from above, head toward +x, 32x24: netted, freed and swim.
 @export var turtle: SpriteFrames = null
+## pod-a-nado: where the pod swims on a dolphin route's crossing, from the deck's centre (its riders
+## swim there), one pod frame each, out of step by `crossing_pod_phases` frames.
+@export var crossing_pod_offsets: Array[Vector2] = []
+@export var crossing_pod_phases: Array[int] = []
 ## deriva-a-la-vista: a route's own frames, by route id, over its vessel's (the lancha varada of
 ## wreck_repair over the fishing boat), each with WRECK_SUNK, WRECK_BAILED and WRECK_MENDED.
 @export var route_frames: Dictionary[StringName, SpriteFrames] = {}
