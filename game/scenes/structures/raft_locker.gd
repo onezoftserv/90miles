@@ -129,6 +129,9 @@ func take_to(player: PlayerBody, index: int) -> int:
 
 
 ## Host: every stack comes out, for the crossing (as they are: counts, uses, freshness, bundles).
+## Nothing is sent to the clients: the raft leaves every peer's island at this same launch, and a
+## message sent now can reach a client after its raft is freed, where the engine cannot find the
+## node (suelta-a-tiempo: the co-op check's late joiner logged "Node not found ... Session/Raft").
 func unload() -> Array[InventorySlot]:
 	var out: Array[InventorySlot] = []
 	for index: int in contents.slots.size():
@@ -140,7 +143,6 @@ func unload() -> Array[InventorySlot]:
 		out.append(stack)
 		slot.clear()
 	contents.changed.emit()
-	push_now()
 	return out
 
 

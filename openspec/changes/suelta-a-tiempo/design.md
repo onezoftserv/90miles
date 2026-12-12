@@ -14,11 +14,12 @@ Evidence from the failing run (job 150741022945): host crossing notes `Crossing3
 - **At sea is not ashore.** `session.has_left(peer)` is true from a launch until the next island's routes replace the old ones, so the script's island waits now wait for the landing.
 - **Calm at each landing.** `WeatherCycle.start_weather(calm)` and `send_sky` when a squall (or a warned one) is up as an island starts; with rolls off nothing else brings one on land. The squall a crossing starts is the crossing's beat, which the script still plays at sea.
 - **A second look before a desync fails.** `_compare` takes the views again 0.5 s later when any differ and fails only on what is still different; hooks stay held across both. A replication bug persists, a step in flight does not.
+- **No locker message at a launch.** `Raft.unload_for_crossing` empties the locker as the route starts, on the host; the old `RaftLocker.unload` then pushed the empty locker to every client. On the wire that push follows the route start, which makes every peer drop its raft (`SandbarIsland._on_route_started`). Read in the same network poll, the push finds the raft out of the tree and `Raft._from_host` drops it (coop-party-run's fix); read a poll later, the raft is freed and the engine itself logs "Node not found" and "Failed to get cached node", which the run counts as errors. The push carried nothing anyone needs, so it goes; `_sent` keeps the last state the clients heard.
 - **The game keeps its 1 s launch.** A grace after building (rejected): a person sees the prompt change to the raft during the hold and lets go; the launch hold already is the confirmation.
 
 ## Reference games
 
-No game mechanic changes, so nothing is borrowed or rejected from Shattered Pixel Dungeon, Brogue CE, DCSS or Don't Starve Together.
+No game mechanic changes (the locker change only drops a network message nobody reads), so nothing is borrowed or rejected from Shattered Pixel Dungeon, Brogue CE, DCSS or Don't Starve Together.
 
 ## Risks
 

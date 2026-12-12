@@ -31,6 +31,10 @@ CI SHALL play a whole four-player run with the host and three clients as separat
 - **WHEN** a client's view differs from the host's at a checkpoint because the host changed something just before its view (a bite, a pick-up)
 - **THEN** the views are taken once more and the checkpoint passes when they agree; a difference still there fails it
 
+#### Scenario: A late joiner at a launch
+- **WHEN** the party launches a raft whose locker the late joiner has just emptied
+- **THEN** the host sends no locker message after the launch, so no client logs a message for a raft it has already dropped
+
 #### Scenario: Solo
 - **WHEN** one player plays offline
 - **THEN** this check does not apply; the run bot's whole solo runs cover it

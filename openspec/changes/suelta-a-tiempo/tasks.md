@@ -6,3 +6,4 @@
 - [x] 4 Each island starts calm (`_calm_sky`)
 - [x] 5 A checkpoint whose views differ is taken again once before it fails (`_compare_views`)
 - [x] 6 The four-player run plays seed 1 to the summary locally
+- [x] 7 The locker sends the clients nothing when a launch unloads it (`RaftLocker.unload`), with a solo test

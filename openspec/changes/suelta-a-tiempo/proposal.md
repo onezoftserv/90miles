@@ -13,6 +13,7 @@ The game is right: a raft launches after a 1 s hold, and a person whose prompt t
 - A player launched by a route is not ashore for the script until the next island lands them.
 - Each island starts calm. The script pins calm weather (no rolls), but a crossing's squall beat starts a squall that can outlast the landing, and the dolphins stay away in one: the next CI run had them refused at dawn on island 4 twice, the retry inside the same squall (main's own runs hit it on PR 186's).
 - A checkpoint whose views differ takes them once more before it fails: the game runs on while views are taken, so a bite just before the host's view can still be on its way to a client (seen in a local replay: 80 health on the host, 85 on the clients).
+- The raft's locker no longer messages the clients when a launch unloads it for the crossing. Every peer drops its raft at that same launch, and the message could reach a client after its raft was freed: the late joiner then logged "Node not found ... Session/Raft" and failed the run (PR 188's third CI run; main's own runs on 81d3848 and c9ad5e7 failed the same way).
 
 ## Solo
 
@@ -24,4 +25,5 @@ Not a game change: the co-op run check is multiplayer only, and solo is covered 
 
 ## Impact
 
-- Test code only: `game/tests/manual/coop_full_run.gd`. No game script, scene or resource changes.
+- Test code: `game/tests/manual/coop_full_run.gd`.
+- Game code: `game/scenes/structures/raft_locker.gd` (`unload` sends nothing). Nothing a player sees changes: a client's raft leaves at the launch either way.

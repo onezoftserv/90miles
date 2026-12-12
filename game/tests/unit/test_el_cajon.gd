@@ -186,6 +186,22 @@ func test_solo_stows_and_takes_back() -> void:
 	assert_eq(session.cajon_take_for(CoopSession.HOST_ID, session.get_path_to(locker), at), 0, "an empty slot gives nothing")
 
 
+# suelta-a-tiempo: the launch unloads the locker for the crossing and sends the clients nothing: the
+# raft leaves every peer's island at that launch, and a late message could reach a client after its
+# raft is freed. The last state the clients heard stays the last one sent.
+func test_the_unload_for_a_crossing_sends_nothing() -> void:
+	_island()
+	var locker := _with_locker()
+	body.inventory.add(COCO, 3)
+	assert_eq(_put(COCO), 3)
+	var heard: Array = locker._sent.duplicate(true)
+	assert_false(heard.is_empty(), "the stow was sent")
+	var out: Array[InventorySlot] = raft.unload_for_crossing()
+	assert_eq(out.size(), 1, "the cocos go to sea")
+	assert_eq(locker.used(), 0)
+	assert_eq(locker._sent, heard, "nothing sent at the launch")
+
+
 func test_the_secret_and_a_keepsake_stay_on_the_player() -> void:
 	_island()
 	var locker := _with_locker()
