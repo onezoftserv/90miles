@@ -39,7 +39,9 @@ func test_the_data_reads() -> void:
 	assert_gte(tuning.extra_s, cutter.window_s(), "the last stretch holds the cutter's whole pass")
 	assert_gt(tuning.current_tiles_per_s, 0.0)
 	assert_gte(tuning.min_shark_passes, 2)
-	assert_eq(tuning.opening.size(), 2, "Spanish then English")
+	# letra-entera: the opening is pages of Spanish then English.
+	assert_gte(tuning.opening.size(), 2, "Spanish then English")
+	assert_eq(tuning.opening.size() % 2, 0, "in pairs")
 	# papo (2026-12-12): Todos is written too.
 	for kind: DataEnums.Ending in [DataEnums.Ending.SOLO, DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.DEVUELTO, DataEnums.Ending.TODOS]:
 		var scene := GameState.content.get_entry(&"dialogue", EndingScene.IDS[kind]) as DialogueData

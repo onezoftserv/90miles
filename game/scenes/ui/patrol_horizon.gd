@@ -23,6 +23,9 @@ extends Control
 ## la-vigilancia: a horizon warning's chip carries the same pips, all lit, one per vigilance level of
 ## the boat (its synced `vigilance`): none while the island is calm, so the longer the party stays the
 ## more red dots the coming boat shows. The same picture as the landing's row, nothing new to learn.
+##
+## letra-entera: the boats are the island's, so nothing shows to a player away from it (at sea, or
+## waiting on the next shore).
 
 const BAND_WIDTH: float = 640.0
 const BAND_HEIGHT: float = 6.0
@@ -104,7 +107,7 @@ func tick() -> void:
 	_lit.clear()
 	_steps.clear()
 	_vigil.clear()
-	if not screen_shown and is_instance_valid(session):
+	if not screen_shown and is_instance_valid(session) and not session.off_island(local_peer):
 		var windows: Array[Rect2] = []
 		windows.assign(avoid.call())
 		var phase: DataEnums.DayPhase = phase_source.call()
