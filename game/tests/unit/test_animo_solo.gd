@@ -43,10 +43,10 @@ func after_each() -> void:
 	NetManager.leave()
 
 
-func _use(item_id: StringName) -> bool:
+func _use(item_id: StringName, use_index: int = 0) -> bool:
 	for i: int in me.inventory.slots.size():
 		if me.inventory.slots[i].item_id == item_id:
-			return session.use_for(CoopSession.HOST_ID, i, 0, 0)
+			return session.use_for(CoopSession.HOST_ID, i, use_index, 0)
 	return false
 
 
@@ -79,11 +79,13 @@ func test_solo_is_one_offline_player() -> void:
 func test_solo_the_mushroom_brings_visions_when_the_dice_say_so() -> void:
 	me.meters.hunger = 50.0
 	me.inventory.add(&"hongo_playa", 2)
+	# Re-pinned 2026-12-12 (todo-aparece): eating the mushroom is its second use; its first makes the
+	# sleepy bait from a raw fish in the bag.
 	EffectApplier.roll = func() -> float: return 0.9
-	assert_true(_use(&"hongo_playa"))
+	assert_true(_use(&"hongo_playa", 1))
 	assert_false(me.meters.hallucinating, "0.9 is over the 40 %")
 	EffectApplier.roll = func() -> float: return 0.1
-	assert_true(_use(&"hongo_playa"))
+	assert_true(_use(&"hongo_playa", 1))
 	assert_true(me.meters.hallucinating, "at morale 100")
 	assert_true(me.meters.has_status(HALLUCINATING))
 	_run(119.75)

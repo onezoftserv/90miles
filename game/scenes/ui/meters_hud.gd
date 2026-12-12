@@ -53,6 +53,9 @@ var _since_drain_s: float = INF
 @onready var _soaked_row: StatusRow = $Panel/Bars/Soaked
 ## la-aguaviva: "Picao" while a man o' war's sting burns (thirst drains faster).
 @onready var _stung_row: StatusRow = $Panel/Bars/Stung
+## cae-mal: "Envenenao" while bad food's poison drains health, "Quemao" while the guao's burn does.
+@onready var _poisoned_row: StatusRow = $Panel/Bars/Poisoned
+@onready var _burnt_row: StatusRow = $Panel/Bars/Burnt
 
 
 ## The meters this panel shows, or null (none bound, or their body is gone: the panel can outlive
@@ -95,6 +98,8 @@ func bind(meters: SurvivalMeters) -> void:
 		_bleeding_row.set_active(false)
 		_soaked_row.set_active(false)
 		_stung_row.set_active(false)
+		_poisoned_row.set_active(false)
+		_burnt_row.set_active(false)
 		for bar: MeterBar in bars():
 			bar.show_trend(MeterTrend.Mark.NONE)
 		return
@@ -111,6 +116,8 @@ func bind(meters: SurvivalMeters) -> void:
 	_bleeding_row.set_active(meters.has_status(DataEnums.Status.BLEEDING))
 	_soaked_row.set_active(meters.has_status(DataEnums.Status.SOAKED))
 	_stung_row.set_active(meters.has_status(DataEnums.Status.STUNG))
+	_poisoned_row.set_active(meters.has_status(DataEnums.Status.POISON))
+	_burnt_row.set_active(meters.has_status(DataEnums.Status.SUNBURN))
 	_fill_status_rows()
 	_refresh_rows()
 
@@ -223,9 +230,10 @@ func bleeding_tag() -> Label:
 	return _bleeding_row.word
 
 
-## The status row for `key` (&"sunstroke" or &"bleeding"), or null.
+## The status row for `key` (&"sunstroke", &"bleeding", &"soaked", &"stung", &"poisoned" or &"burnt"),
+## or null.
 func status_row(key: StringName) -> StatusRow:
-	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row, _stung_row]:
+	for row: StatusRow in [_sun_row, _bleeding_row, _soaked_row, _stung_row, _poisoned_row, _burnt_row]:
 		if row.key == key:
 			return row
 	return null
@@ -369,6 +377,8 @@ func _on_statuses_changed(_flags: int) -> void:
 	_bleeding_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.BLEEDING))
 	_soaked_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.SOAKED))
 	_stung_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.STUNG))
+	_poisoned_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.POISON))
+	_burnt_row.set_active(_meters != null and _meters.has_status(DataEnums.Status.SUNBURN))
 	_fill_status_rows()
 
 
@@ -382,5 +392,8 @@ func _fill_status_rows() -> void:
 	_sun_row.show_fill((_meters.heat - tuning.sunstroke_ends_below) / span if span > 0.0 else 0.0)
 	_bleeding_row.show_fill(_meters.bleeding_left_s / tuning.bleeding_s if tuning.bleeding_s > 0.0 else 0.0)
 	_soaked_row.show_fill(_meters.wetness_ratio())
-	# The sting's time left is the host's alone; the row stays full while it burns.
+	# The sting's time left is the host's alone; the row stays full while it burns. So do poison's and
+	# the burn's (cae-mal).
 	_stung_row.show_fill(1.0)
+	_poisoned_row.show_fill(1.0)
+	_burnt_row.show_fill(1.0)

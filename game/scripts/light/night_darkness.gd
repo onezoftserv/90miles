@@ -5,6 +5,10 @@ extends CanvasLayer
 ## every lit lamp, torch, raft lamp and flare (LightSpot). It sits above the world and below the
 ## HUD, reads positions this peer already has and writes nothing: the host's rules never ask what a
 ## player could see, so a player may still pick up what they cannot see. Drawing only.
+## mar-de-luna: a rider at sea has a moonlit night (`sea_darkness`, `sea_night_sight_tiles`), and what
+## comes down the lanes (rocks, debris, floating pieces), the cutter's hull and beam and the last
+## crossing's shore lights glint through it, so a night crossing can be read. The island's night is
+## unchanged.
 
 const SHADER_PATH: String = "res://scripts/light/night_darkness.gdshader"
 const MAX_LIGHTS: int = 24
@@ -46,8 +50,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var target: float = tuning.darkness if sky != null and tuning.dark_phases.has(sky.clock.phase()) else 0.0
 	var body: PlayerBody = _local_body()
+	var crossing: Crossing = ridden(body)
+	var target: float = target_darkness(crossing != null)
 	if body == null:
 		target = 0.0
 	var rate: float = tuning.darkness / tuning.fade_s if tuning.fade_s > 0.0 else INF
@@ -55,12 +60,8 @@ func _process(delta: float) -> void:
 	_rect.visible = level > 0.0
 	if not _rect.visible:
 		return
-	var lights: Array[Vector3] = world_lights(body)
 	var to_screen: Transform2D = get_viewport().get_canvas_transform()
-	var packed := PackedVector3Array()
-	for light: Vector3 in lights.slice(0, MAX_LIGHTS):
-		var at: Vector2 = to_screen * Vector2(light.x, light.y)
-		packed.append(Vector3(at.x, at.y, light.z * to_screen.get_scale().x))
+	var packed: PackedVector3Array = screen_lights(world_lights(body, crossing), to_screen, get_viewport().get_visible_rect())
 	var count: int = packed.size()
 	packed.resize(MAX_LIGHTS)
 	_material.set_shader_parameter(&"darkness", level)
@@ -71,24 +72,81 @@ func _process(delta: float) -> void:
 	_material.set_shader_parameter(&"view_size", get_viewport().get_visible_rect().size)
 
 
-## What is clear now, in world pixels: (x, y, radius) for the local player's own night sight, each
-## lit fire and each lit light of the session.
-func world_lights(body: PlayerBody) -> Array[Vector3]:
+## How dark this peer's screen is heading for now: the night's darkness in a dark phase (at sea the
+## moonlit `sea_darkness`), else 0.
+func target_darkness(at_sea: bool) -> float:
+	if sky == null or not tuning.dark_phases.has(sky.clock.phase()):
+		return 0.0
+	return tuning.sea_darkness if at_sea else tuning.darkness
+
+
+## mar-de-luna: the crossing `body`'s player rides now, or null (on an island, waiting ashore, none).
+func ridden(body: PlayerBody) -> Crossing:
+	if body == null or session == null or not is_instance_valid(session):
+		return null
+	return Crossing.ridden_by(session, session.peer_of(body))
+
+
+## What is clear now, in world pixels: (x, y, radius) for the local player's own night sight (at sea
+## the moonlit one), each lit fire and each lit light of the session, then what glints on the sea of
+## `crossing`.
+func world_lights(body: PlayerBody, crossing: Crossing = null) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	if body != null and is_instance_valid(body):
-		found.append(Vector3(body.global_position.x, body.global_position.y, tuning.night_sight_tiles * TILE))
-	if not is_inside_tree():
-		return found
-	var fire_tiles: float = tuning.fire_light_tiles
-	if fire_tiles <= 0.0 and body != null and is_instance_valid(body):
-		fire_tiles = body.meters.tuning.company_radius_tiles
-	for node: Node in get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
-		if not is_instance_valid(node) or not node is Node2D or node is SmoulderPatch:
+		var sight: float = tuning.sea_night_sight_tiles if crossing != null else tuning.night_sight_tiles
+		found.append(Vector3(body.global_position.x, body.global_position.y, sight * TILE))
+	if is_inside_tree():
+		var fire_tiles: float = tuning.fire_light_tiles
+		if fire_tiles <= 0.0 and body != null and is_instance_valid(body):
+			fire_tiles = body.meters.tuning.company_radius_tiles
+		for node: Node in get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+			if not is_instance_valid(node) or not node is Node2D or node is SmoulderPatch:
+				continue
+			var at: Vector2 = (node as Node2D).global_position
+			found.append(Vector3(at.x, at.y, fire_tiles * TILE))
+		for spot: LightSpot in LightSpot.all(session):
+			found.append(Vector3(spot.global_position.x, spot.global_position.y, spot.light_radius_tiles * TILE))
+	# mar-de-luna: the glints last, so the shader's cap drops a glint before a fire or a lamp.
+	if crossing != null:
+		found.append_array(sea_glints(crossing, tuning))
+	return found
+
+
+## mar-de-luna: `lights` (world px) as the shader takes them: in screen px through `to_screen`, only
+## those whose pool reaches `view`, at most MAX_LIGHTS, in their order.
+static func screen_lights(lights: Array[Vector3], to_screen: Transform2D, view: Rect2) -> PackedVector3Array:
+	var packed := PackedVector3Array()
+	var scale: float = to_screen.get_scale().x
+	for light: Vector3 in lights:
+		if packed.size() >= MAX_LIGHTS:
+			break
+		var at: Vector2 = to_screen * Vector2(light.x, light.y)
+		var radius: float = light.z * scale
+		if radius <= 0.0 or not view.grow(radius).has_point(at):
 			continue
-		var at: Vector2 = (node as Node2D).global_position
-		found.append(Vector3(at.x, at.y, fire_tiles * TILE))
-	for spot: LightSpot in LightSpot.all(session):
-		found.append(Vector3(spot.global_position.x, spot.global_position.y, spot.light_radius_tiles * TILE))
+		packed.append(Vector3(at.x, at.y, radius))
+	return packed
+
+
+## mar-de-luna: what glints on `crossing`'s sea, in world pixels (x, y, radius): each rock, debris and
+## floating piece on the sea, its half width plus `glint_tiles`, then the cutter's hull and beam and
+## the last crossing's shore lights this peer sees.
+static func sea_glints(crossing: Crossing, light_tuning: LightTuning) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	if crossing == null or crossing.plan == null or crossing.finished:
+		return found
+	var to_world: Transform2D = (crossing.get_parent() as Node2D).global_transform if crossing.get_parent() is Node2D else Transform2D.IDENTITY
+	for item: RefCounted in crossing.plan.events:
+		var beat := item as CrossingBeat
+		if beat == null or not crossing.beat_shown(beat) or not crossing.beat_on_sea(beat):
+			continue
+		var at: Vector2 = to_world * crossing.beat_center(beat)
+		found.append(Vector3(at.x, at.y, (crossing.beat_width_tiles(beat) * 0.5 + light_tuning.glint_tiles) * TILE))
+	for child: Node in crossing.get_children():
+		if child is CrossingCutterLook:
+			found.append_array((child as CrossingCutterLook).glints(light_tuning.beam_glint_step_tiles))
+		elif child is FalseShoreView:
+			found.append_array((child as FalseShoreView).glints(light_tuning.glint_tiles * TILE))
 	return found
 
 

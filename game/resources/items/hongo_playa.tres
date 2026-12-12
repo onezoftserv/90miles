@@ -27,16 +27,39 @@ script = ExtResource("5_hor25")
 time_s = 1.0
 effects = Array[ExtResource("1_cpdlu")]([SubResource("Resource_xri4i"), SubResource("Resource_786yc")])
 
+[sub_resource type="Resource" id="Has_fish"]
+script = ExtResource("6_g1egu")
+kind = 2
+ref_id = &"fish_raw"
+scope = 0
+
+[sub_resource type="Resource" id="Take_fish"]
+script = ExtResource("1_cpdlu")
+kind = 9
+ref_id = &"fish_raw"
+
+[sub_resource type="Resource" id="Give_bait"]
+script = ExtResource("1_cpdlu")
+kind = 8
+ref_id = &"carnada_dormida"
+
+[sub_resource type="Resource" id="Use_bait"]
+script = ExtResource("5_hor25")
+action = 2
+time_s = 6.0
+conditions = Array[ExtResource("6_g1egu")]([SubResource("Has_fish")])
+effects = Array[ExtResource("1_cpdlu")]([SubResource("Take_fish"), SubResource("Give_bait")])
+
 [resource]
 script = ExtResource("3_g6ys5")
-description_es = "Hongo de playa. A veces llena la barriga; a veces te pone a hablar con las gaviotas. Es cara o cruz, mi socio."
-description_en = "Beach mushroom. Sometimes it fills your belly; sometimes it has you chatting with the gulls. Heads or tails, mi socio."
+description_es = "Hongo de playa. A veces llena la barriga; a veces te pone a hablar con las gaviotas. Es cara o cruz, mi socio. Con un pesca'o crudo en el bulto, se lo untas y te queda una carnada que duerme a cualquiera."
+description_en = "Beach mushroom. Sometimes it fills your belly; sometimes it has you chatting with the gulls. Heads or tails, mi socio. With a raw fish in your bag, rub it in and you have a bait that puts anything to sleep."
 sprite = ExtResource("4_lcddj")
 category = 2
 tags = Array[int]([0, 12])
 stack_size = 5
 weight = 0.1
-uses = Array[ExtResource("5_hor25")]([SubResource("Resource_v4f8j")])
+uses = Array[ExtResource("5_hor25")]([SubResource("Use_bait"), SubResource("Resource_v4f8j")])
 identify_group = 2
 id = &"hongo_playa"
 name_es = "Hongo de playa"

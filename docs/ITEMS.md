@@ -27,9 +27,9 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Lobster | +35 | Traps | Moray in some traps |
 | Oysters (6) | +12, thirst +2 | Mangrove roots | Cuts hands without cloth; red tide 60% poison |
 | Conch | +25 | Reef flats | Its shell is left as the guamo, the conch horn (`conch_horn`; noise radius 15) |
-| Bird eggs (5) | +10 | Nests | Gulls |
+| Bird eggs (5) | +10 | Mirta sells two (`todo-aparece`); gull nests once they are built | Gulls |
 | Sea grapes | +5 | Dunes | — |
-| Mango | +20, thirst +10 | Lighthouse garden only | — |
+| Mango | +20, thirst +10 | Fefa sells it (`todo-aparece`); the lighthouse garden once built | — |
 | Hutía (cooked) | +40 | Snare, far cays | — |
 | Iguana (cooked) | +35 | Rock, storm key | — |
 | Canned food (1990s) | +30 | Wreck galley | 20% poison; needs a knife to open |
@@ -83,7 +83,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Guanábana (rare) | +25, thirst +15, morale +10 | Grandmother's fruit |
 | Noni | +5 hunger, heals 10, cures poison | Smells like vomit, works |
 | Sábila (aloe) | Stops bleeding and heals 5 at once, on you or a bleeding teammate within 1 tile; refused at full health with nothing to cure. Its sunburn cure waits for a sunburn source (`bleeding-and-sabila`, owner 2026-11-15) | Known to any Cuban over 40, so always identified (`aloe`) |
-| Hongo de playa | 40% hallucinations for 2 min, 60% +10 hunger | A coin flip |
+| Hongo de playa | 40% hallucinations for 2 min, 60% +10 hunger | A coin flip. Ramón sells it on the first reef; with a raw fish in the bag its first use rubs it in (6 s) and makes the *carnada dormilona* anywhere, no bench (`todo-aparece`) |
 | Hierba de tabaco silvestre | Morale +10 when smoked (needs fire) | Ex-militar identifies on sight |
 
 ## Tools (19)
@@ -91,14 +91,14 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Item | Use | Durability | Source |
 | --- | --- | --- | --- |
 | Cuchillo (knife) | Open coconuts, cut nets, craft; weapon 10 dmg | 40 uses | Hut, grandfather keepsake |
-| Machete | Weapon 20 dmg, cut mangrove paths, open coconuts | 60 | Ex-militar start, wreck |
-| Botella rota (broken bottle) | Weapon 8 dmg, bleeding; shiny | 5 | Any wreck; the desperate weapon |
-| Spear | Fish in shallows; weapon 12 dmg; shark nose hit | 30 | Craft: driftwood + knife |
+| Machete | Weapon 20 dmg, cut mangrove paths, open coconuts | 60 | The tide cave's chamber on the reefs (`todo-aparece`); ex-militar start and wrecks once built |
+| Botella rota (broken bottle) | Weapon 8 dmg, bleeding; shiny | 5 | Buried caches from the sandbar on (`todo-aparece`); wrecks once built; the desperate weapon |
+| Spear | Fish in shallows; weapon 12 dmg; shark nose hit | 30 | Craft at the bench: driftwood + a blade, 15 s (`todo-aparece`) |
 | Fishing line + hook | Fish from shore or raft | 25 | Pescador start, Ramón, traps |
 | Lure (shiny) | Fish ×2 rate; attracts barracuda when swimming | — | Wrecks |
 | Net | In hand: cast in the shallows (5 s, 0–3 fish), or thrown over night crabs it tangles them 8 s, tears 3 uses and must be untangled (`enredado`) | 15 | Washed up on about 1 island in 3; captain's chest, Ramón |
-| Snare | Catches hutía, crabs overnight | 10 | Craft: rope + stick |
-| Pliers | Pull nails, open cans, repair; building ×1.5 | 50 | Mecánico start |
+| Snare | Catches hutía, crabs overnight | 10 | Craft at the bench: driftwood + rope, 10 s (`todo-aparece`) |
+| Pliers | Pull nails, open cans, repair; building ×1.5 | 50 | Buried caches, rare (`todo-aparece`); Mecánico start once built |
 | Binoculars | Spot islands at any time of day; reveals routes | — | Rock cairn, captain's chest |
 | Compass | Steer on crossings | — | Lighthouse, Caridad |
 | Charts | Gulf Stream route; island layouts for the chain | — | Caridad (quest) |
@@ -117,7 +117,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Item | Used in | Source |
 | --- | --- | --- |
 | Driftwood | Raft, fire, spear, shelter | Beaches; storms pile it on shingle |
-| Hardwood | Mast, oars, stronger raft (+50 integrity) | Mangrove hammock, casuarinas |
+| Hardwood | Mast, oars, stronger raft (+50 integrity) | Floats by on crossings (`todo-aparece`); mangrove hammock and casuarinas once built |
 | Inner tube | Raft flotation (2 per raft); the raft's defensas (1, with a rope) | Flotsam, other balseros |
 | Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, sealed stash | Flotsam |
 | Nailon (plastic sheet) | The solar still (with a plastic jug); tears when the still is taken down | One near the landing of every reef (islands 3 to 6), one more per extra player (`agua-dulce`) |

@@ -260,6 +260,9 @@ var _delayed_left_s: Array[float] = []
 ## Host only: a status set by the sync has none here; the bleeding's time reaches every peer as
 ## `bleeding_left_s` (hud-clarity).
 var _status_left_s: Dictionary[int, float] = {}
+## cae-mal: the health each draining status (poison, a burn on the skin) takes a second while it is
+## on, keyed by DataEnums.Status. Host only; set by `start_draining_status`, dropped when it ends.
+var _status_drain_per_s: Dictionary[int, float] = {}
 ## Seconds of bleeding left, 0 while not bleeding (hud-clarity, survival-meters "Bleeding time on every
 ## peer"). The host writes it with the status's time; it is synced, so every peer's "Sangrando" bar
 ## drains with the host's.
@@ -370,6 +373,7 @@ func tick(delta: float, context: MeterContext) -> void:
 		_last_harm = DeathCause.THIRST
 		health -= tuning.dry_health_per_s * delta
 	_bleed(delta)
+	_drain_statuses(delta)
 	_advance_vision(delta)
 	_update_states()
 	_advance_statuses(delta)
@@ -509,7 +513,32 @@ func set_status(status: DataEnums.Status, active: bool) -> void:
 		_status_left_s[status] = duration_s
 	else:
 		_status_left_s.erase(status)
+	if not active:
+		_status_drain_per_s.erase(status)
 	_write_bleeding_left()
+
+
+## Host (cae-mal): starts `status` for `seconds` (its tuned time when 0), taking `health_total` health
+## over that time on top of any drain of its own (none when 0), never below `bleeding_floor`: bad food's
+## poison, the guao's burn, an oyster's cut. Starting it again while it is on starts its time again
+## with the new drain; a cure ends both.
+func start_draining_status(status: DataEnums.Status, seconds: float, health_total: float = 0.0) -> void:
+	if not _is_real_status(status) or dead:
+		return
+	set_status(status, true)
+	var lasts: float = seconds if seconds > 0.0 else status_duration_s(status)
+	if lasts > 0.0:
+		_status_left_s[status] = lasts
+	if lasts > 0.0 and absf(health_total) > 0.0:
+		_status_drain_per_s[status] = absf(health_total) / lasts
+	else:
+		_status_drain_per_s.erase(status)
+	_write_bleeding_left()
+
+
+## cae-mal: the health `status` takes a second now from `start_draining_status`, 0 for none.
+func status_drain_per_s(status: DataEnums.Status) -> float:
+	return _status_drain_per_s.get(status, 0.0) if has_status(status) else 0.0
 
 
 ## Seconds `status` lasts once started, from the tuning; 0 means until cured.
@@ -618,6 +647,15 @@ func _bleed(delta: float) -> void:
 	if not has_status(DataEnums.Status.BLEEDING) or health <= tuning.bleeding_floor:
 		return
 	health = maxf(health - tuning.bleeding_health_per_s * delta, tuning.bleeding_floor)
+
+
+# cae-mal: each draining status's steady drain, as bleeding's: never below the floor, so it never downs
+# or kills, and it names no cause.
+func _drain_statuses(delta: float) -> void:
+	for status: int in _status_drain_per_s.keys():
+		if not has_status(status as DataEnums.Status) or health <= tuning.bleeding_floor:
+			continue
+		health = maxf(health - _status_drain_per_s[status] * delta, tuning.bleeding_floor)
 
 
 # Counts the timed statuses down, after this tick's drain, and ends each one whose time is up.

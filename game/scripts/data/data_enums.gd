@@ -23,6 +23,7 @@ enum Status {
 	PARALYZED,
 	SLOWED,
 	STUNG,
+	## cae-mal: a burn on the skin ("Quemao"): the guao's touch. Sábila cures it.
 	SUNBURN,
 	HALLUCINATING,
 	## empapao: soaked by a swim or a squall ("Mojao").

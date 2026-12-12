@@ -197,6 +197,22 @@ func test_the_boss_bar_stings_once_as_it_shows_and_roars_as_the_tiger_rages() ->
 	AudioManager.sfx_played.disconnect(on_played)
 
 
+# ruido-limpio (harsh review 2026-12-12, Broken 14): a swing or puff freed before its deferred cue
+# runs is passed over. A freed object never reaches the cue's typed call, which logged "Cannot
+# convert argument 1 from Object to Object" 3 times in 50 bot runs.
+func test_a_swing_freed_before_its_cue_is_passed_over() -> void:
+	var arc := SwingArc.new()
+	body.add_child(arc)
+	arc.free()
+	var puff := DeathPuff.new()
+	shell.session.add_child(puff)
+	puff.free()
+	await wait_process_frames(2)
+	_step()
+	assert_false(_ids().has(&"swing"), "nothing heard from a swing that is gone")
+	assert_false(_ids().has(&"creature_death"), "nor from a puff that is gone")
+
+
 # coop-party-run: a stove freed between two scans (its raft launched and gone) is passed over, not
 # cast while freed.
 func test_a_stove_freed_between_scans_is_passed_over() -> void:
