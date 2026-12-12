@@ -645,6 +645,26 @@ static func of(node: Node) -> CoopSession:
 	return at as CoopSession
 
 
+## Host (coop-party-run): the clients a node of the island may send its own messages to: those
+## with a player in the run. A player still joining has only the island it started on, and builds the
+## host's from the join reply (asking for live state then); a message naming a node of the host's
+## island before that finds no node there, which is an engine error on that client. Every connected
+## client when `node` is under no session (a bare test).
+static func run_peers(node: Node) -> Array[int]:
+	var out: Array[int] = []
+	if node == null or not node.is_inside_tree():
+		return out
+	var connected: PackedInt32Array = node.multiplayer.get_peers()
+	var session := of(node)
+	if session == null:
+		out.assign(Array(connected))
+		return out
+	for peer: int in session.peer_ids():
+		if peer != HOST_ID and connected.has(peer):
+			out.append(peer)
+	return out
+
+
 ## The language `session` shows its text in, or Spanish without a session (or a freed one).
 static func locale_of(session: CoopSession) -> String:
 	return session.locale if is_instance_valid(session) else DEFAULT_LOCALE
