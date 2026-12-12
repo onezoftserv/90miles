@@ -103,6 +103,10 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	layout.coop_spawn_glyphs = LANDING_GLYPHS.substr(0, placer.landing.size())
 	layout.raft_site_glyph = RAFT_GLYPH if placer.raft_site.x >= 0 else ""
 	layout.route_ids = placer.routes.duplicate()
+	# la-red-fantasma: where each rolled route's starter POI went.
+	for route_id: StringName in placer.starters:
+		layout.route_starts[route_id] = placer.starters[route_id]["anchor"]
+		layout.route_start_pois[route_id] = placer.starters[route_id]["id"]
 	layout.pickups = pickups
 	layout.chain_family = chain.family
 	layout.set_meta(CHAIN_META, chain.id)
@@ -152,6 +156,7 @@ static func write(layout: IslandLayoutData) -> String:
 	for entry: IslandGlyphData in entries:
 		lines.append("pickup %s %s %d %d %s %.4f" % [entry.glyph, entry.item_id, entry.count, entry.respawn, entry.group, entry.party_scaling_per_extra_player])
 	lines.append("routes %s" % ",".join(PackedStringArray(layout.route_ids)))
+	lines.append_array(_start_lines(layout))
 	lines.append("family %d" % layout.chain_family)
 	lines.append("chain %s" % layout.get_meta(CHAIN_META, &""))
 	lines.append("id %s" % layout.id)
@@ -185,6 +190,20 @@ static func _dressing_lines(layout: IslandLayoutData) -> PackedStringArray:
 	return lines
 
 
+# la-red-fantasma: one `start <route> <poi> <x> <y>` line a route with a starter POI, by route id as
+# text; none on an island without one, whose text (and hash) stays as it was.
+static func _start_lines(layout: IslandLayoutData) -> PackedStringArray:
+	var ids: Array[String] = []
+	for route_id: StringName in layout.route_starts:
+		ids.append(String(route_id))
+	ids.sort()
+	var lines := PackedStringArray()
+	for id: String in ids:
+		var cell: Vector2i = layout.route_starts[StringName(id)]
+		lines.append("start %s %s %d %d" % [id, layout.route_start_pois.get(StringName(id), &""), cell.x, cell.y])
+	return lines
+
+
 ## The island hash: the SHA-256 of the canonical text, 64 lowercase hex characters.
 static func digest(layout: IslandLayoutData) -> String:
 	return write(layout).sha256_text()
@@ -215,6 +234,8 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	var decor: Dictionary[String, StringName] = {}
 	var signs: Array[IslandSignData] = []
 	var creatures: Dictionary[String, StringName] = {}
+	var starts: Dictionary[StringName, Vector2i] = {}
+	var start_pois: Dictionary[StringName, StringName] = {}
 	var seen: Dictionary[String, bool] = {}
 	for k: int in range(legend + 1, lines.size()):
 		var line: String = lines[k]
@@ -259,6 +280,15 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 			"routes":
 				for route_id: String in value.split(",", false):
 					routes.append(StringName(route_id))
+			"start":
+				# la-red-fantasma: a route's starter POI and its anchor; one line a route, naming a POI.
+				if parts.size() != 4 or parts[0].is_empty() or not parts[2].is_valid_int() or not parts[3].is_valid_int():
+					return null
+				var route_id := StringName(parts[0])
+				if starts.has(route_id) or catalog.get_entry(&"pois", StringName(parts[1])) == null:
+					return null
+				starts[route_id] = Vector2i(parts[2].to_int(), parts[3].to_int())
+				start_pois[route_id] = StringName(parts[1])
 			"family":
 				if not value.is_valid_int():
 					return null
@@ -301,7 +331,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				layout.set_meta(IslandLayout.SHELTER_META, value)
 			_:
 				return null
-		if key != "terrain" and key != "pickup":
+		if key != "terrain" and key != "pickup" and key != "start":
 			if seen.has(key):
 				return null
 			seen[key] = true
@@ -311,6 +341,8 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	layout.decor_glyphs = decor
 	layout.signs = signs
 	layout.creature_glyphs = creatures
+	layout.route_starts = starts
+	layout.route_start_pois = start_pois
 	if not _dress(layout, catalog):
 		return null
 	if not IslandLayout.build(layout).problems().is_empty():

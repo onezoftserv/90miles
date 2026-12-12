@@ -69,3 +69,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: faro_muerto.png (the dead light: a stubby tower in faded red and white bands, its railed gallery, a lantern with one pane broken, an iron door ajar and a riveted plate, on a footing of rocks, 24x48); palo_de_los_nombres.png (the pole of names: a driftwood pole wedged in a cairn, a lashed crossbar, red, blue, white, green and yellow rags tied to it and names cut into the wood, 16x32). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.
+
+Work: 90 Millas ghost net (la-red-fantasma)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: red_fantasma.png (the reef's ghost net where La Vieja is tangled, drawn by hand in one 32x16 frame lying flat on the rocky shore: a heap of faded green fishing net with a diamond mesh, two orange floats and a white one, weed caught in it, and loose mesh spreading round it; no maker's mark); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
