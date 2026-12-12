@@ -6,20 +6,16 @@ extends Node2D
 ## it burns for the tuning's seconds and then goes out, and is lit again the same way. While it
 ## burns the pot (Caldero, its child) is set on it and cooks exactly as on a fire: the pot reads the
 ## stove's `lit`. Lighting raises smoke on the session's WorldEvents, as a fire does. It is not one
-## of the lit fires: a tin can keeps no company, lights no beach and scares nothing off. Only on the
-## beached raft: at sea nothing cooks (left for later). Host state; `lit` and the pot's state reach
-## every client from the host (`receive_state`). A launch spills the pot by the raft.
+## of the lit fires: a tin can keeps no company, lights no beach and scares nothing off. Host
+## state; `lit` and the pot's state reach every client from the host (`receive_state`).
+## fogon-a-bordo: a launch no longer spills the pot. The stove, lit or cold, and the pot on it go to
+## sea with the raft (`to_sea`, read as the route starts); the crossing's CrossingStove keeps them
+## burning and cooking, and the beached raft's stove takes back what is left (`from_sea`).
 
 const NODE_NAME: StringName = &"Fogon"
 const POINT_PRIORITY: int = 0
 const PROMPT_LIGHT: StringName = &"fogon_light"
 const HOST_ID: int = 1
-## Placeholder until the fogón's art, master palette: the tin, its holes, the flame.
-const OUTLINE: Color = Color("222034")
-const TIN: Color = Color("9badb7")
-const TIN_DARK: Color = Color("696a6a")
-const FLAME: Color = Color("fbf236")
-const EMBER: Color = Color("df7126")
 
 var tuning: RaftBaseTuning = RaftBaseTuning.standard()
 ## Burning now (the host's, and a client's copy of it).
@@ -32,11 +28,12 @@ var pot: Caldero = null
 # Host: the state as last sent, and seconds to the next check.
 var _sent: Array = []
 var _check_in_s: float = 0.0
-var _drawn: bool = false
 
 
 func _init() -> void:
 	name = NODE_NAME
+	# Its look (StructureArt.stove_frame): the tin lit or cold; the pot draws over it.
+	add_child(StructureLook.create())
 
 
 func _ready() -> void:
@@ -103,12 +100,43 @@ func advance(delta: float) -> void:
 		push_now()
 
 
-## Host: the raft is leaving: the pot and what was in it lie by the raft, and the stove goes out.
-func spill() -> void:
+## Host (fogon-a-bordo): the stove and its pot as they go to sea with the raft: `lit`,
+## `burn_left_s`, and the pot's `mounted`, `ids`, `spoiled` and `fresh`. CrossingStove reads it.
+func to_sea() -> Dictionary:
+	var state: Dictionary = {"lit": lit, "burn_left_s": burn_left_s, "mounted": false, "ids": [] as Array[StringName], "spoiled": false, "fresh": [] as Array[float]}
 	if pot != null:
-		pot.spill()
-	lit = false
-	burn_left_s = 0.0
+		state["mounted"] = pot.mounted
+		state["ids"] = pot.ids()
+		state["spoiled"] = pot.spoiled
+		state["fresh"] = pot.fresh_list()
+	return state
+
+
+## Host (fogon-a-bordo): the beached raft's stove takes back what crossed on it: burning or cold, the
+## pot on it with its raw stew, and the portions of a stew cooked at sea (`dish`, `portions`) laid
+## by the stove. Malformed parts are skipped; the clients hear it at once.
+func from_sea(state: Dictionary) -> void:
+	if state.is_empty():
+		return
+	var burn: Variant = state.get("burn_left_s", 0.0)
+	burn_left_s = clampf(float(burn), 0.0, tuning.stove_burn_s) if (burn is float or burn is int) and is_finite(float(burn)) else 0.0
+	lit = state.get("lit", false) == true and burn_left_s > 0.0
+	if pot != null:
+		var ids: Array[StringName] = []
+		if state.get("ids") is Array:
+			for id: Variant in state["ids"]:
+				if id is StringName or id is String:
+					ids.append(StringName(id))
+		var fresh: Array[float] = []
+		if state.get("fresh") is Array:
+			for left: Variant in state["fresh"]:
+				fresh.append(float(left) if (left is float or left is int) else -1.0)
+		pot.restore(state.get("mounted", false) == true, ids, state.get("spoiled", false) == true, fresh)
+		var dish: Variant = state.get("dish", &"")
+		var portions: Variant = state.get("portions", 0)
+		if (dish is StringName or dish is String) and not String(dish).is_empty() and portions is int and portions > 0:
+			pot.lay(StringName(dish), mini(portions, pot.table.max_ingredients if pot.table != null else portions))
+	push_now()
 
 
 ## Host: sends the state to every client now.
@@ -152,21 +180,6 @@ func _state() -> Array:
 func _physics_process(delta: float) -> void:
 	if is_inside_tree() and multiplayer.is_server():
 		advance(delta)
-	if lit != _drawn:
-		_drawn = lit
-		queue_redraw()
-
-
-func _draw() -> void:
-	# A cut tin on its cell's centre, feet at the origin, holes punched round it; a flame when lit.
-	draw_rect(Rect2(-5.0, -8.0, 10.0, 8.0), OUTLINE)
-	draw_rect(Rect2(-4.0, -7.0, 8.0, 6.0), TIN)
-	draw_rect(Rect2(-3.0, -4.0, 1.0, 1.0), TIN_DARK)
-	draw_rect(Rect2(0.0, -4.0, 1.0, 1.0), TIN_DARK)
-	draw_rect(Rect2(3.0, -4.0, 1.0, 1.0), TIN_DARK)
-	if lit:
-		draw_rect(Rect2(-2.0, -10.0, 4.0, 3.0), EMBER)
-		draw_rect(Rect2(-1.0, -11.0, 2.0, 3.0), FLAME)
 
 
 func _on_interacted(by: Node) -> void:

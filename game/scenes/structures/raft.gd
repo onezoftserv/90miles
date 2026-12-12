@@ -14,8 +14,9 @@ extends Node2D
 ## el-cajon: a raft with the cajón fitting has a locker (`RaftLocker`, child `Cajon`) and one with the
 ## fogón fitting a tin stove (`RaftStove`, child `Fogon`), each on the land beside the work point,
 ## one on each side of it. They come and go with the fittings on every peer. A launch takes the
-## locker's stacks off for the crossing (`unload_for_crossing`) and spills the pot by the raft; a
-## beached raft gets them back (`restock`).
+## locker's stacks off for the crossing (`unload_for_crossing`); a beached raft gets them back
+## (`restock`). fogon-a-bordo: the stove and its pot cross too (`stove_to_sea`, read as the route
+## starts; `restove` on the beached raft).
 
 const LAUNCH_HOLD_S: float = 1.0
 const WORK_POINT_NAME: StringName = &"WorkPoint"
@@ -196,11 +197,24 @@ func end_job() -> void:
 	_close_job()
 
 
-## Host (el-cajon): the raft is launching: the locker's stacks come off it for the crossing, and a
-## pot on the stove lies by the raft. Returns the stacks (none without a locker).
-func unload_for_crossing() -> Array[InventorySlot]:
+## Host (fogon-a-bordo): the stove and its pot as they go to sea (RaftStove.to_sea), or empty with
+## no stove. IslandRoutes reads it as the route starts, as it reads the fittings.
+func stove_to_sea() -> Dictionary:
+	return stove.to_sea() if stove != null and multiplayer.is_server() else {}
+
+
+## Host (fogon-a-bordo): the stove of this beached raft takes back what crossed on it.
+func restove(state: Dictionary) -> void:
+	if not multiplayer.is_server():
+		return
+	_fit_base()
 	if stove != null:
-		stove.spill()
+		stove.from_sea(state)
+
+
+## Host (el-cajon): the raft is launching: the locker's stacks come off it for the crossing. Returns
+## the stacks (none without a locker). fogon-a-bordo: the pot stays on its stove and crosses with it.
+func unload_for_crossing() -> Array[InventorySlot]:
 	if locker == null or not multiplayer.is_server():
 		return [] as Array[InventorySlot]
 	return locker.unload()

@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/care_step_data.gd" id="2_step"]
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"nails"])
+count = 4
+prompt_id = &"nail_wreck_repair"
+
+[sub_resource type="Resource" id="Resource_resin"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"resin"])
+count = 2
+prompt_id = &"caulk_wreck_repair"
+
+[sub_resource type="Resource" id="Resource_drive"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"shovel_oar", &"bidon"])
+count = 1
+prompt_id = &"oar_wreck_repair"
+
+[resource]
+script = ExtResource("1_route")
+description_es = "Una lancha de pesca varada en la orilla, medio hundida. Hay que achicarla, clavarle cuatro tablas, calafatearla con resina y ponerle un remo o un bidón pa'l motor; las piezas andan regadas por el cayo. Es lo más seguro que hay pa' cruzar, y caben to'."
+description_en = "A fishing launch run aground on the shore, half sunk. Bail it out, nail on four planks, caulk it with resin and give it an oar or a fuel drum for the motor; the parts lie scattered round the cay. It is the safest way across there is, and everyone fits."
+capacity_mode = 0
+board_radius_tiles = 6
+starter_kind = 4
+starter_id = &"lancha_varada"
+reveal_radius_tiles = 12
+seen_at_launch = true
+free_hold_s = 10.0
+care_steps = Array[ExtResource("2_step")]([SubResource("Resource_nails"), SubResource("Resource_resin"), SubResource("Resource_drive")])
+island_finds = Dictionary[StringName, int]({
+&"bidon": 1,
+&"nails": 4,
+&"resin": 2
+})
+vessel = 1
+vessel_integrity = 200
+vessel_kept_on_arrival = false
+duration_s = Vector2(60, 75)
+threat_multiplier = 0.5
+shark_multiplier = 0.5
+squall_damage_multiplier = 0.5
+id = &"wreck_repair"
+name_es = "La lancha varada"
+name_en = "Repair the wreck"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DriftTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/drift_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+steered_factor = 0.25
+navigator_background_id = &"maestro"
+navigator_skill_level = 2
+compass_item_id = &"compass"
+charts_item_id = &"charts"
+wrong_wind_factor = 3.0
+warn_share = 0.6
+overshoot_energy = 30.0

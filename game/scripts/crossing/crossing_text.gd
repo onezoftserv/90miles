@@ -21,6 +21,10 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var lookout_on: PackedStringArray
 @export var early_rock: PackedStringArray
 @export var early_debris: PackedStringArray
+## deriva-a-la-vista: the warning while the current or the wind carries the vessel toward its
+## overshoot line, and the tell when a navigator aboard holds the course.
+@export var drift_warn: PackedStringArray
+@export var drift_held: PackedStringArray
 ## The vessel's name before its integrity on the strip, by DataEnums.Vessel.
 @export var vessel_names: Dictionary[int, PackedStringArray]
 ## What the strip says for a rider with no vessel (swimming).

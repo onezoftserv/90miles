@@ -9,7 +9,7 @@ extends GutTest
 ## - through the shell, the locker's stacks cross to the coast cay and are in the beached raft's
 ##   locker; a broken raft loses them;
 ## - the fogón lights with a stick and tinder, the pot cooks on it, it burns out, and a launch
-##   leaves the pot on the beach;
+##   takes the pot to sea on its stove (fogon-a-bordo);
 ## - the locker panel stows and takes on a solo HUD.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
@@ -325,7 +325,8 @@ func test_solo_cooks_on_the_fogon() -> void:
 	assert_eq(stove.pot.point_prompt(body), Caldero.PROMPT_TAKE, "the cold pot comes back")
 
 
-func test_a_launch_leaves_the_pot_on_the_beach() -> void:
+# fogon-a-bordo: the pot no longer spills at launch; the stove and its pot go to sea with the raft.
+func test_a_launch_takes_the_pot_to_sea() -> void:
 	_island()
 	raft.refit(_fit([FOGON]))
 	var stove := raft.stove
@@ -343,7 +344,11 @@ func test_a_launch_leaves_the_pot_on_the_beach() -> void:
 		var lying := node as WorldItem
 		if lying != null and lying.item_id == &"caldero":
 			pots += 1
-	assert_eq(pots, 1, "the pot lies by the raft site")
+	assert_eq(pots, 0, "nothing spills by the raft site")
+	var routes := session.get_node("Routes") as IslandRoutes
+	var aboard: Dictionary = routes.departure_stove.get(&"raft", {})
+	assert_eq(aboard.get("mounted"), true, "the pot goes to sea on its stove")
+	assert_eq(aboard.get("lit"), true, "and the stove burning")
 
 
 # --- through the shell: the cajón crosses with the raft -------------------------------------------

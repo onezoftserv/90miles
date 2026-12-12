@@ -13,7 +13,7 @@ Built 2026-12-11 from the review's step 1 (calls in proposal.md).
 ## 2. El fogón de lata
 
 - [x] 2.1 `raft_fogon.tres` and `RaftStove`: lit with a stick and tinder, the pot cooks on it, it burns out, and a launch spills the pot. Verified by `test_el_cajon.gd` and `test_el_cajon_net.gd`.
-- [ ] 2.2 Cooking at sea during a crossing (left: no stove point on the deck yet).
+- [x] 2.2 Cooking at sea during a crossing: built by `fogon-a-bordo` (2026-12-12), which also replaces the launch spill below. Verified by `test_fogon_a_bordo.gd` and `test_fogon_a_bordo_net.gd`.
 
 ## 3. Checks
 

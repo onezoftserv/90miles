@@ -96,6 +96,8 @@ var early: Dictionary[int, bool] = {}
 var bailers: Dictionary[int, float] = {}
 ## vela-de-lona (crossing "Tarp sail"): a fitted raft's sail: its state, its pace and its points.
 var sail: CrossingSail = CrossingSail.new()
+## tarp-sail, gulf-stream: the sideways drift of a route that rides a wind or a current.
+var drift: CrossingDrift = CrossingDrift.new()
 ## lo-que-se-lleva-el-mar (crossing "What the sea takes"): what fell from riders' hands and floats.
 var overboard: CrossingOverboard = CrossingOverboard.new()
 ## golpe-de-mar (crossing "Golpe de mar"): who holds on, and the swells that landed.
@@ -104,6 +106,8 @@ var swell: CrossingSwell = CrossingSwell.new()
 var troll: CrossingTroll = CrossingTroll.new()
 ## botella-al-mar (crossing "Bottle with a note"): who fished the bottle out.
 var bottle: CrossingBottle = CrossingBottle.new()
+## fogon-a-bordo (crossing "The fogón at sea"): a raft's tin stove and the pot on it, kept at sea.
+var stove: CrossingStove = CrossingStove.new()
 ## fe-en-la-orilla (crossing "False lights"): the last crossing's lights and what following the
 ## false ones costs. Every peer works it out alone; nothing is sent.
 var fe: FalseShore = FalseShore.new()
@@ -137,8 +141,9 @@ var _shoo_points: Dictionary[int, RescuePoint] = {}
 
 
 ## Builds the crossing for `peer_ids` under `session`. The host rolls and sends the plan; a client
-## waits for it. Called on every peer when `IslandRoutes.route_started` fires.
-static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int], starting_integrity: float, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, fitted: Array[StringName] = []) -> Crossing:
+## waits for it. Called on every peer when `IslandRoutes.route_started` fires. fogon-a-bordo: the
+## host seeds a fitted raft's stove with `stove_state` (IslandRoutes.departure_stove).
+static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int], starting_integrity: float, band: DataEnums.DistanceBand, rng: RandomNumberGenerator, fitted: Array[StringName] = [], stove_state: Dictionary = {}) -> Crossing:
 	var number: int = next_serial(session)
 	session.set_meta(SESSION_SERIAL_META, number + 1)
 	var crossing := SCENE.instantiate() as Crossing
@@ -164,6 +169,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
 	if rolled != null:
+		crossing.stove.seed(crossing, stove_state)
 		# Every peer in the run heard the route start just before, so it has this crossing. A peer
 		# still joining gets the snapshot once its join is answered (IslandRoutes.send_progress).
 		for peer: int in session.multiplayer.get_peers():
@@ -251,6 +257,8 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	# host (the peer that came with a plan it rolled) also rolls the line's bites.
 	swell.setup(self)
 	troll.setup(self)
+	# fogon-a-bordo: a fitted raft's stove and its point, on every peer.
+	stove.setup(self)
 	if rolled != null and session.multiplayer.is_server():
 		troll.roll_bites(self)
 	add_child(CrossingSwellLook.new())
@@ -352,6 +360,12 @@ func advance(delta: float) -> void:
 	elapsed_s += delta * sail.pace(self) * fe.pace(self)
 	fe.count(self, delta)
 	steer.step(delta, tuning, _active_paddlers(), in_blow())
+	# tarp-sail, gulf-stream: the wind or the current pushes the vessel east (never on the coast).
+	# deriva-a-la-vista: a new reason for the drift goes out at once, so every peer's rate is right.
+	var drift_was: CrossingDrift.Mode = drift.mode
+	drift.step(self, delta)
+	if drift.mode != drift_was:
+		_dirty = true
 	# Leaks drain before this step's beats fire, so a leak opened now drains from the next step.
 	_drain_leaks(delta)
 	_watch_bow(delta)
@@ -359,6 +373,7 @@ func advance(delta: float) -> void:
 	threats.tick(self, delta)
 	swell.step(self)
 	troll.step(self, delta)
+	stove.step(self, delta)
 	var reached_s: float = elapsed_s + EPSILON_S
 	for item: RefCounted in plan.due(_fired_to_s, reached_s):
 		_fire(item as CrossingBeat)
@@ -746,6 +761,8 @@ func receive_plan(plan_data: Array, vessel_value: float, vessel_max: float = 0.0
 			integrity.maximum = maxf(integrity.maximum, minf(vessel_max, top))
 			_shade_deck()
 			sail.refit(self)
+			# fogon-a-bordo: a client's stove comes with the fittings.
+			stove.setup(self)
 		integrity.value = clampf(vessel_value, 0.0, integrity.maximum)
 
 
@@ -787,6 +804,9 @@ func play_state() -> Dictionary:
 	play["troll"] = troll.to_array()
 	play["late"] = plan.late_array() if plan != null else []
 	play["bottle"] = bottle.taker
+	play["drift"] = drift.offset_tiles
+	play["drift_mode"] = int(drift.mode)
+	play["stove"] = stove.to_array()
 	return play
 
 
@@ -800,6 +820,7 @@ func apply_play(play: Dictionary) -> void:
 	swell.read(play.get("swell"), self)
 	troll.read(play.get("troll"), self)
 	bottle.read(play.get("bottle"), self)
+	stove.read(play.get("stove"), self)
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):
@@ -828,6 +849,8 @@ func apply_play(play: Dictionary) -> void:
 	if play.get("crew") is Dictionary:
 		_apply_crew(play["crew"])
 	sail.read(play.get("sail"), self)
+	drift.read_mode(play.get("drift_mode"), self)
+	drift.read(play.get("drift"), self)
 
 
 # Clients: the host's stations (coop-hands "Raft stations"): the lookout (a rider, or 0), the beats
@@ -905,6 +928,8 @@ func _process(delta: float) -> void:
 		elapsed_s = minf(elapsed_s + delta * sail.pace(self) * fe.pace(self), plan.length_s)
 		fe.count(self, delta)
 		steer.extrapolate(delta, tuning)
+		# deriva-a-la-vista: and the drift, at the rate the host's mode names.
+		drift.extrapolate(self, delta)
 		_refresh_play_points()
 
 func _fire(event: CrossingBeat) -> void:
@@ -926,6 +951,8 @@ func _fire(event: CrossingBeat) -> void:
 func _squall() -> void:
 	# vela-de-lona: a sail still set rips in the blow.
 	sail.on_squall(self)
+	# fogon-a-bordo: and puts the stove out.
+	stove.douse(self)
 	hit_every_vessel(tuning.squall_hit * route.squall_damage_multiplier)
 	if not route.dump_triggers.has(RouteData.DumpTrigger.SQUALL):
 		return
@@ -1201,6 +1228,7 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	overboard.rebind(old_peer, new_peer)
 	swell.rebind(old_peer, new_peer)
 	troll.rebind(old_peer, new_peer)
+	stove.rebind(old_peer, new_peer)
 	bottle.rebind(old_peer, new_peer)
 	if _bow_s.has(old_peer):
 		_bow_s[new_peer] = _bow_s[old_peer]
@@ -1431,6 +1459,7 @@ func _refresh_play_points() -> void:
 	overboard.refresh(self)
 	swell.refresh(self)
 	troll.refresh(self)
+	stove.refresh(self)
 	# A fin's shoo point is on from its warning to its strike, unless it was shooed.
 	for index: int in _shoo_points:
 		var beat := plan.beat_at(index) if plan != null else null
@@ -1545,6 +1574,15 @@ func _finish() -> void:
 	result.maximum = integrity.maximum
 	result.launched = integrity.started
 	result.fittings = fittings.duplicate()
+	result.drift_offset_tiles = drift.offset_tiles
+	# fogon-a-bordo: what is left on the stove lands with the raft (the host's own result only).
+	result.stove = stove.to_land(self)
+	# tarp-sail, gulf-stream: carried past the next island, every living rider struggles ashore spent.
+	var overshot: bool = drift.overshot(route)
+	for peer: int in _peers:
+		var spent := body_of(peer)
+		if overshot and spent != null and not spent.meters.dead:
+			spent.meters.spend_energy(drift.tuning.overshoot_energy)
 	for peer: int in _peers:
 		var body := body_of(peer)
 		var state: Rider = rider_state(peer)

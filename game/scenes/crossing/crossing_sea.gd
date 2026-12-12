@@ -2,7 +2,8 @@ class_name CrossingSea
 extends Polygon2D
 ## The crossing's sea (art-pass "Crossing look"; design.md D12, T18, T19): the islands' sea shader
 ## on a rect round the crossing's sea, every cell the deep step, moved down by the crossing's
-## `scroll_px()` so the open water passes under the vessel. The scroll wraps at two lengths of the
+## `scroll_px()` so the open water passes under the vessel, and west by the drift
+## (deriva-a-la-vista, CrossingArt.drift_shift_px) so a pushed vessel is seen sliding east. The scroll wraps at two lengths of the
 ## water texture, so the wrap never shows. It only reads its parent, every frame, the same on every
 ## peer; it is `Sea` in crossing.tscn, at z -40. Its child SeaPace (a SeaPaceDriver) runs the water's
 ## clock at the weather's pace (art-mood-pass D4).
@@ -39,7 +40,8 @@ func _follow() -> void:
 	var rect: Rect2 = crossing.sea_rect()
 	if rect != _built_for:
 		_build(rect)
-	position = Vector2(0.0, crossing.scroll_px())
+	# deriva-a-la-vista: and west by the drift, so the vessel is seen carried east over it.
+	position = Vector2(-CrossingArt.drift_shift_px(crossing), crossing.scroll_px())
 
 
 # The rect over the sea and the margin TerrainView gives an island, so a camera at the sea's edge

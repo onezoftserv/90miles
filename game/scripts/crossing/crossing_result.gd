@@ -17,6 +17,9 @@ var maximum: float = 0.0
 var fittings: Array[StringName] = []
 ## amarras-que-aguantan: what the vessel set out with; 0 when unknown (an older result).
 var launched: float = 0.0
+## fogon-a-bordo: the stove and the pot a fitted raft carried ashore (CrossingStove.to_land). Host
+## only: never sent (`to_dict` leaves it out), as the cajón's cargo never is.
+var stove: Dictionary = {}
 
 
 func to_dict() -> Dictionary:

@@ -41,3 +41,7 @@ loot = Dictionary[StringName, int]({
 leash_tiles = 9.0
 drawn_shape = &"hutia"
 interact_tool_kind = &"catch"
+hurt_sound_id = &"hutia_squeak"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"FLEE": &"hutia_squeak"
+})

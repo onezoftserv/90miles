@@ -38,6 +38,9 @@ var departed: Dictionary[int, StringName] = {}
 var departure_integrity: Dictionary[StringName, float] = {}
 ## Host: route id -> the fittings of the raft that left (island-stop): its maximum follows from them.
 var departure_fittings: Dictionary[StringName, Array] = {}
+## Host (fogon-a-bordo): route id -> the stove and pot of the raft that left (Raft.stove_to_sea),
+## empty for a raft with no stove and every other vessel.
+var departure_stove: Dictionary[StringName, Dictionary] = {}
 ## dolphins, fishing-boat: route id -> the carrier seen off the beach, on every peer.
 var sightings: Dictionary[StringName, RouteSighting] = {}
 ## Host (fishing-boat): route id -> the in-game hour (`ask_key`) its carrier was last asked.
@@ -197,6 +200,9 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var sender := _session.body(peer)
 	if route == null or sender == null or has_left(peer) or not is_discovered(route_id):
 		return false
+	# tarp-sail, gulf-stream: a launch from the raft itself sails the raft's variant when it holds.
+	route = launch_route(route, sender)
+	route_id = route.id
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null or not RouteLauncher.can_start(route, sender):
 		return false
@@ -238,11 +244,27 @@ func start_for(peer: int, route_id: StringName) -> bool:
 			departure_integrity[route_id] = maxf(departure_integrity[route_id] - rammed, 1.0)
 			launch_rammed.emit(route_id, rammed)
 	departure_fittings[route_id] = _structure_fittings(route)
+	departure_stove[route_id] = _structure_stove(route)
 	# Clients hear first: their crossing must exist before the host's plan reaches it.
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
 	return true
+
+
+## tarp-sail, gulf-stream: what a launch asked of `route` by `sender` sails. A launch from the built
+## structure itself (a BUILD_SITE route named as its recipe: the raft) hands over to the first offered,
+## discovered route from the same structure whose requirements hold for the sender (the raft under
+## sail in the trade wind, the raft riding the Gulf Stream); otherwise it is `route`.
+func launch_route(route: RouteData, sender: PlayerBody) -> RouteData:
+	if route == null or sender == null or route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.id != route.starter_id:
+		return route
+	for other: RouteData in offered:
+		if other == route or other.starter_kind != RouteData.StarterKind.BUILD_SITE or other.starter_id != route.starter_id:
+			continue
+		if is_discovered(other.id) and RouteLauncher.can_start(other, sender):
+			return other
+	return route
 
 
 ## Whether `route`'s carrier takes riders: always, except a tended carrier (turtle-route) that is not
@@ -424,6 +446,16 @@ func _structure_fittings(route: RouteData) -> Array[StringName]:
 				found.assign(node.get(&"fittings"))
 				return found
 	return found
+
+
+# fogon-a-bordo: the stove of the structure a BUILD_SITE route starts from (found by what it can
+# do: naming the raft here loads in a cycle).
+func _structure_stove(route: RouteData) -> Dictionary:
+	if route.starter_kind == RouteData.StarterKind.BUILD_SITE:
+		for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+			if node.get_meta(&"recipe_id", &"") == route.starter_id and node.has_method(&"stove_to_sea"):
+				return node.call(&"stove_to_sea")
+	return {}
 
 
 func _structure_integrity(route: RouteData) -> float:

@@ -9,6 +9,10 @@ extends Control
 
 signal back_requested
 
+## la-bulla: the page turning as it opens or a boost is given back, and the chime of a choice.
+const PAGE_SOUND: StringName = &"page_turn"
+const PICK_SOUND: StringName = &"keepsake_pick"
+
 const HEADING: String = "Recuerdos"
 const LEVEL_LINE: String = "Experiencia %d de %d. %s"
 const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Isla más lejana: %d"
@@ -65,6 +69,7 @@ func _ready() -> void:
 ## keepsake (or Volver, with none) takes the focus.
 func show_profile(shown: Perfil) -> void:
 	perfil = shown
+	AudioManager.play_sfx(PAGE_SOUND)
 	var tuning := Experiencia.tuning()
 	level.text = LEVEL_LINE % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level)]
 	record.text = RECORD_LINE % [shown.runs, shown.landings, shown.best_island] if shown.runs > 0 else RECORD_NONE
@@ -163,6 +168,8 @@ func toggle(id: StringName) -> bool:
 	var was: bool = perfil.chosen().has(id)
 	var now: bool = perfil.toggle_chosen(id, Recuerdos.MAX_CHOSEN)
 	_refresh()
+	if now != was:
+		AudioManager.play_sfx(PICK_SOUND)
 	if not was and not now and perfil.has_keepsake(id):
 		note.text = FULL_NOTE % Recuerdos.MAX_CHOSEN
 	return now
@@ -209,6 +216,8 @@ func buy_boost(boost: StringName) -> bool:
 	describe_boost(boost)
 	var bought: bool = Puntos.buy(perfil, boost)
 	_refresh()
+	if bought:
+		AudioManager.play_sfx(PICK_SOUND)
 	return bought
 
 
@@ -217,6 +226,8 @@ func refund_boost(boost: StringName) -> bool:
 	describe_boost(boost)
 	var given: bool = Puntos.refund(perfil, boost)
 	_refresh()
+	if given:
+		AudioManager.play_sfx(PAGE_SOUND)
 	return given
 
 

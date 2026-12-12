@@ -1,0 +1,245 @@
+class_name CreatureSounds
+extends Node
+## la-bulla: one per peer, under the run's HUD beside RunSounds and PatrolCues. Each frame it reads
+## state this peer already holds and plays the world's newer cues, placed (louder near the local
+## player, from the side they are on, nothing beyond CreatureSoundTuning.hear_tiles):
+## - A creature's own voice, from its CreatureData "Sounds" group and its synced fields: a hit as its
+##   `hit_serial` grows (its hurt sound, else the tuning's default), a tell as its `windup` starts, a
+##   cry as its state turns to one its `state_sound_ids` names (the moray rising, the shark's
+##   strike, the jellyfish's sting, the picúas darting, the tiger driven off).
+## - el-ambiente: two knocks as every BuildPuff appears (a build finished).
+## - A swing as every SwingArc appears, and a puff as every DeathPuff appears; a creature that
+##   vanished beside a puff is the one that died there and its death sound plays too.
+## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged.
+## - A sighting's call as its carrier shows off the beach, and the turtle's care (the net cut, each
+##   fish fed); a raft stove catching.
+## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
+## session, adds no synced property or RPC and draws no random number, so it never changes the
+## simulation, and it works the same solo and offline.
+
+const TILE_PX: float = 16.0
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: CreatureSoundTuning = null
+## Where the cues go: the AudioManager service unless a test hands each peer its own.
+var audio: Node = null
+## Cues played, in order (tests and the capture read it): each the id.
+var played: Array[StringName] = []
+
+var _bound: bool = false
+var _now_s: float = 0.0
+# Each known creature (instance id -> what was last read of it).
+var _creatures: Dictionary[int, Dictionary] = {}
+# Creatures that went with no puff yet, and puffs with no creature yet: {at, t, data}.
+var _vanished: Array[Dictionary] = []
+var _puffs: Array[Dictionary] = []
+# Each known sighting (route id -> [shown, freed, fed]).
+var _sightings: Dictionary[StringName, Array] = {}
+# Each known raft stove (instance id -> lit).
+var _stoves: Dictionary[int, bool] = {}
+var _stove_nodes: Array[Node] = []
+var _scan_in_s: float = 0.0
+
+
+func _init() -> void:
+	name = "CreatureSounds"
+
+
+func _process(delta: float) -> void:
+	step(delta)
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(session) and session.is_inside_tree() and session.get_tree().node_added.is_connected(_on_node_added):
+		session.get_tree().node_added.disconnect(_on_node_added)
+
+
+## Follows `run_session` from now on as `peer_id`'s player.
+func bind(run_session: CoopSession, peer_id: int) -> void:
+	session = run_session
+	local_peer = peer_id
+	if tuning == null:
+		tuning = CreatureSoundTuning.standard()
+	if session.is_inside_tree() and not session.get_tree().node_added.is_connected(_on_node_added):
+		session.get_tree().node_added.connect(_on_node_added)
+	_bound = true
+	step(0.0)
+
+
+## One frame of reading.
+func step(delta: float) -> void:
+	if not _bound or not is_instance_valid(session) or tuning == null:
+		return
+	_now_s += delta
+	_step_creatures()
+	_step_sightings()
+	_scan_in_s -= delta
+	if _scan_in_s <= 0.0:
+		_scan_in_s = tuning.stove_scan_s
+		_stove_nodes = session.find_children(String(RaftStove.NODE_NAME), "", true, false)
+	_step_stoves()
+	_prune()
+
+
+# --- creatures -----------------------------------------------------------------------------------
+
+func _step_creatures() -> void:
+	var seen: Dictionary[int, bool] = {}
+	for node: Node in session.entities.get_children():
+		var creature := node as Creature
+		if creature == null or creature.data == null or creature.is_queued_for_deletion():
+			continue
+		var key: int = creature.get_instance_id()
+		seen[key] = true
+		var bar := creature.get_node_or_null(NodePath(String(BossBar.NODE_NAME))) as BossBar
+		var now: Dictionary = {
+			"state": state_of(creature),
+			"windup": creature.windup > 0.0,
+			"hits": creature.hit_serial,
+			"at": creature.global_position,
+			"data": creature.data,
+			"boss": bar != null and bar.shown,
+			"rage": bar != null and bar.shown and bar.share < TigerHunt.RAGE_SHARE,
+		}
+		var was: Dictionary = _creatures.get(key, {})
+		_creatures[key] = now
+		if was.is_empty():
+			continue
+		var data: CreatureData = creature.data
+		var at: Vector2 = creature.global_position
+		if now["state"] != was["state"]:
+			_place(data.state_sound_ids.get(now["state"], &""), at)
+		if now["windup"] and not was["windup"]:
+			_place(data.windup_sound_id, at)
+		if int(now["hits"]) > int(was["hits"]):
+			_place(data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
+		if now["boss"] and not was["boss"]:
+			_play(tuning.boss_sting_id)
+		if now["rage"] and not was["rage"]:
+			_play(tuning.boss_rage_id)
+	for key: int in _creatures.keys():
+		if not seen.has(key):
+			var gone: Dictionary = _creatures[key]
+			_creatures.erase(key)
+			_on_vanished(gone["at"], gone["data"])
+
+
+## The name of `creature`'s synced state (its brain's name for `state_id`), or &"" when unknown.
+static func state_of(creature: Creature) -> StringName:
+	if creature.brain == null:
+		return &""
+	var names: Array[StringName] = []
+	names.assign(creature.brain.names())
+	return names[creature.state_id] if creature.state_id >= 0 and creature.state_id < names.size() else &""
+
+
+func _on_vanished(at: Vector2, data: CreatureData) -> void:
+	for i: int in _puffs.size():
+		if _puffs[i]["at"].distance_to(at) <= tuning.death_match_px:
+			_puffs.remove_at(i)
+			_place(data.death_sound_id, at)
+			return
+	_vanished.append({"at": at, "t": _now_s, "data": data})
+
+
+func _on_node_added(node: Node) -> void:
+	if not is_instance_valid(session) or not session.is_ancestor_of(node):
+		return
+	if node is SwingArc or node is DeathPuff or node is BuildPuff:
+		# Its place is set just after it is added (DeathPuff) or follows its parent's.
+		_on_drawn.call_deferred(node)
+
+
+func _on_drawn(node: Node) -> void:
+	if not is_instance_valid(node) or not node.is_inside_tree():
+		return
+	var at: Vector2 = (node as Node2D).global_position
+	if node is SwingArc:
+		_place(tuning.swing_id, at)
+		return
+	if node is BuildPuff:
+		_place(tuning.build_done_id, at)
+		return
+	_place(tuning.death_puff_id, at)
+	for i: int in _vanished.size():
+		if _vanished[i]["at"].distance_to(at) <= tuning.death_match_px:
+			var data: CreatureData = _vanished[i]["data"]
+			_vanished.remove_at(i)
+			_place(data.death_sound_id, at)
+			return
+	_puffs.append({"at": at, "t": _now_s})
+
+
+func _prune() -> void:
+	var keep_after: float = _now_s - tuning.death_match_s
+	var fresh := func(entry: Dictionary) -> bool: return float(entry["t"]) >= keep_after
+	_vanished.assign(_vanished.filter(fresh))
+	_puffs.assign(_puffs.filter(fresh))
+
+
+# --- sightings and the raft ------------------------------------------------------------------------
+
+func _step_sightings() -> void:
+	for node: Node in session.get_tree().get_nodes_in_group(RouteSighting.SIGHTING_GROUP):
+		var sighting := node as RouteSighting
+		if sighting == null or sighting.route == null or not session.is_ancestor_of(sighting):
+			continue
+		var id: StringName = sighting.route.id
+		var now: Array = [sighting.shown(), sighting.freed, sighting.fed]
+		var was: Array = _sightings.get(id, [])
+		_sightings[id] = now
+		if was.is_empty():
+			continue
+		var at: Vector2 = sighting.global_position
+		if now[0] and not was[0]:
+			_place(tuning.sighting_sound_ids.get(id, &""), at)
+		if now[1] and not was[1]:
+			_place(tuning.carrier_freed_id, at)
+		if int(now[2]) > int(was[2]):
+			_place(tuning.carrier_fed_id, at)
+
+
+func _step_stoves() -> void:
+	for node: Node in _stove_nodes:
+		var stove := node as RaftStove
+		if stove == null or not is_instance_valid(stove) or stove.is_queued_for_deletion():
+			continue
+		var key: int = stove.get_instance_id()
+		var was: Variant = _stoves.get(key)
+		_stoves[key] = stove.lit
+		if was != null and stove.lit and not bool(was):
+			_place(tuning.stove_lit_id, stove.global_position)
+
+
+# --- out -------------------------------------------------------------------------------------------
+
+## Where this peer listens from: its player, else nowhere (null).
+func ear() -> Variant:
+	var body: PlayerBody = session.body(local_peer)
+	return body.global_position if is_instance_valid(body) else null
+
+
+func _place(id: StringName, at: Vector2) -> void:
+	if id.is_empty():
+		return
+	var from: Variant = ear()
+	if from == null:
+		return
+	var heard: Variant = tuning.placement(at, from)
+	if heard == null:
+		return
+	played.append(id)
+	_out().play_sfx_at(id, heard.x, heard.y)
+
+
+func _play(id: StringName) -> void:
+	if id.is_empty():
+		return
+	played.append(id)
+	_out().play_sfx(id)
+
+
+func _out() -> Node:
+	return audio if audio != null else AudioManager

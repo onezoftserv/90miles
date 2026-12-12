@@ -440,12 +440,21 @@ func _beached_fittings() -> Array[StringName]:
 	return fitted
 
 
+# fogon-a-bordo: the stove that raft carried (CrossingResult.stove), or empty.
+func _beached_stove() -> Dictionary:
+	var best := _beached_result()
+	return best.stove if best != null else {}
+
+
 # The sturdiest intact raft's result, or null.
 func _beached_result() -> CrossingResult:
 	var best: CrossingResult = null
 	for result: CrossingResult in _results:
 		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
 		if route == null or route.vessel != DataEnums.Vessel.RAFT or not route.vessel_kept_on_arrival:
+			continue
+		# tarp-sail, gulf-stream: a raft carried past the island is lost to the current, never beached.
+		if CrossingDrift.result_overshot(result, route):
 			continue
 		if not result.broken and result.integrity > (best.integrity if best != null else 0.0):
 			best = result
@@ -575,6 +584,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 		if raft_integrity > 0.0:
 			fresh.refit_raft(_beached_fittings())
 			fresh.restock_raft(cargo)
+			# fogon-a-bordo: the stove and its pot as the crossing left them.
+			fresh.restove_raft(_beached_stove())
 		fresh.place_pickups(session)
 	_results.clear()
 	# The host's message names the island's index (0 from an older caller: the next index). An

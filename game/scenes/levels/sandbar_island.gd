@@ -257,6 +257,14 @@ func restock_raft(stacks: Array[InventorySlot]) -> void:
 		raft.restock(stacks)
 
 
+## Host (fogon-a-bordo): the beached raft's stove takes back what crossed on it; nothing without a
+## beached raft or a stove state.
+func restove_raft(state: Dictionary) -> void:
+	var raft := _session.get_node_or_null(NodePath(RAFT_NAME)) as Raft if _session != null else null
+	if raft != null and not state.is_empty():
+		raft.restove(state)
+
+
 # Host: the creature spawner runs the island's crabs, gulls and shark. Clients only receive them.
 func _place_creatures() -> void:
 	var spawner := CreatureSpawner.new()
@@ -289,13 +297,15 @@ func _place_raft_site() -> void:
 # A launched raft is used up and a fresh site takes its place, so whoever stays can build again. An
 # unfinished mend or fitting on it ends first, giving its deposits back (island-stop).
 func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
-	if route_id != RAFT_RECIPE_ID:
+	# tarp-sail, gulf-stream: the raft's variants (under sail, in the Gulf Stream) launch it too.
+	var route := GameState.content.get_entry(&"routes", route_id) as RouteData
+	if route == null or route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.starter_id != RAFT_RECIPE_ID:
 		return
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME))
 	if raft is Raft:
 		(raft as Raft).end_job()
-		# el-cajon: the locker's stacks cross with the raft (the island keeper holds them at sea);
-		# a pot on its stove stays on this beach.
+		# el-cajon: the locker's stacks cross with the raft (the island keeper holds them at sea).
+		# fogon-a-bordo: the stove and its pot cross too (IslandRoutes read them as the route started).
 		var cargo: Array[InventorySlot] = (raft as Raft).unload_for_crossing()
 		var travel := IslandTravel.of(_session)
 		if travel != null and _session.multiplayer.is_server():
@@ -317,6 +327,10 @@ func place_pickups(session: CoopSession) -> void:
 	if not _food_laid:
 		_food_laid = true
 		FoodSpots.furnish(session, built, layout, journey_index)
+		# wreck-repair, gulf-stream: what the offered routes ask for, laid to be found.
+		var routes := session.get_node_or_null(NodePath(ROUTES_NAME)) as IslandRoutes
+		if routes != null:
+			RouteFinds.furnish(session, built, layout, journey_index, routes.offered)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()

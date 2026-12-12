@@ -28,6 +28,19 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var car: SpriteFrames
 ## One rider's board on the crossing (vessel-car-board): the raft's three frames, 16x32, nose north.
 @export var board: SpriteFrames
+## The fishing boat's open deck on the crossing (route sightings art pass): the raft's three frames,
+## 64x32, bow toward +x.
+@export var boat: SpriteFrames
+## deriva-a-la-vista: a route's own deck on the crossing, by route id, over its vessel's (the mended
+## launch of wreck_repair over the fishing boat's deck): the raft's three frames, 64x32.
+@export var route_decks: Dictionary[StringName, SpriteFrames] = {}
+## La Vieja's back on the crossing: the raft's three frames, 64x32, head toward +x; worn and breaking
+## are her tiring (lower in the water, scratched, then cracked and barnacled).
+@export var turtle: SpriteFrames
+## el-cajon: the cajón's LOCKER_EMPTY, LOCKER_STOCKED and LOCKER_FULL, 16x16.
+@export var raft_locker: SpriteFrames
+## el-cajon: the fogón's FIRE_LIT (a 3-frame flicker) and FIRE_OUT, 16x16.
+@export var raft_stove: SpriteFrames
 ## One-frame structures by kind: the workbench, the stake marker and the sign post.
 @export var stills: Dictionary[StringName, Texture2D] = {}
 ## A sign's look by IslandSignData.look (art-prop-polish D7): the radio, the crossed sticks, the slogan

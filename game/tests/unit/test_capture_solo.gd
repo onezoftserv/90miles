@@ -429,12 +429,14 @@ func _escape_route(fire: Vector2i, clear_tiles: float) -> Dictionary:
 	return best
 
 
-# The new rule's way out, with exactly 1 player, offline: a soldier 3 tiles behind has spotted them. They
-# run the 2 or 3 tiles to scrub and crouch (hidden: the chase by sight breaks, and where the soldier
-# last saw them becomes the place it searches), then get up and run on to other scrub more than
-# 3 tiles from that place and crouch again, before the soldier has walked there and searched for 3 s.
-# The run between the two is shorter than the 2 s a soldier's sight needs. Nobody finds them.
-func test_breaking_sight_in_scrub_and_moving_on_before_the_search_is_not_found() -> void:
+# guardacostas-aprieta's way out, re-pinned 2026-12-12 (el-rastro), with exactly 1 player, offline: a
+# soldier 3 tiles behind has spotted them. They run the 2 or 3 tiles to scrub and crouch (hidden: the
+# chase by sight breaks, and where the soldier last saw them becomes the place it searches), then get
+# up and run on to other scrub more than 3 tiles from that place and crouch again, before the soldier
+# has walked there and searched for 3 s. The run between the two is shorter than the 2 s a soldier's
+# sight needs. The first search finds nobody, but the soldier reads their tracks in the sand (the
+# next scrub is within `track_tiles`), searches there and takes them.
+func test_breaking_sight_in_scrub_and_moving_on_a_few_tiles_is_tracked_and_caught() -> void:
 	await _start(DAY_S)
 	var pair := _scrub_beside_beach()
 	var route := _escape_route(pair[1], 12.0)
@@ -478,19 +480,15 @@ func test_breaking_sight_in_scrub_and_moving_on_before_the_search_is_not_found()
 	assert_false(body.captive)
 	assert_ne(soldier.state_name(), &"CHASE", "not spotted on the way: the run is shorter than its 2 s")
 	assert_gt(IslandLayout.cell_center(lost).distance_to(body.global_position) / TILE, patrol.point_search_tiles, "out of the search's reach of where it lost them")
-	# The soldier walks to where it lost them, searches for 3 s and finds nobody.
+	assert_lte(IslandLayout.cell_center(lost).distance_to(body.global_position) / TILE, patrol.track_tiles, "within reach of its tracks")
+	# The soldier walks to where it lost them, searches for 3 s and finds nobody there.
 	var searched: Array[bool] = [false]
 	var search_over := func() -> bool:
 		searched[0] = searched[0] or (soldier.state_name() == &"POINT_SEARCH" and hunter.lost_at == lost)
 		return searched[0] and hunter.lost_at != lost
 	assert_true(_until(search_over, 20.0, DT), "it searched where it lost them")
-	assert_null(hunter.target, "and found nobody")
-	_idle(10.0)
-	assert_false(body.captive, "never captured")
-	assert_eq(body.stealth_state, MovementStep.Stealth.HIDDEN)
-	for other: Creature in _soldiers():
-		assert_ne((other.brain as SearchCapture).target, body, "no soldier is after them")
-	assert_false(CaptureScene.of(session).playing)
+	assert_eq(hunter.lost_at, _cell_of(body.global_position), "and read their tracks to where they hide")
+	assert_true(_until(func() -> bool: return body.captive, 30.0, DT), "found where the tracks led and captured")
 
 
 # --- at sea -----------------------------------------------------------------------------------------

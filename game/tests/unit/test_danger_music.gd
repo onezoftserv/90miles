@@ -61,7 +61,10 @@ func test_a_bad_table_is_named() -> void:
 func test_the_stems_are_loops_of_the_sound_bank() -> void:
 	assert_true(AudioManager.has_loop(tuning.danger_id), "the danger stem")
 	assert_true(AudioManager.has_loop(tuning.patrol_id), "the patrol layer")
-	assert_eq(tuning.calm_id, &"", "no calm bed until Milestone G's music")
+	# 2026-12-12, change el-ambiente: re-pinned on purpose, the calm bed is the night stem, night only.
+	assert_eq(tuning.calm_id, &"music_night", "the night stem is the calm bed")
+	assert_true(tuning.calm_night_only)
+	assert_eq(tuning.boss_id, &"music_boss")
 
 
 # --- the state machine -----------------------------------------------------------------------------

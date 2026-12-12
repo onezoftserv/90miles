@@ -121,6 +121,12 @@ const VIGIL_EPSILON: float = 0.000001
 @export var point_search_s: float = 3.0
 ## A soldier searching a point finds any hidden player within this many tiles of it.
 @export var point_search_tiles: float = 2.0
+## el-rastro (DCSS's foe memory): a soldier that searched the place it lost a player and found
+## nobody reads their tracks: if that player stands on land within this many tiles of the place, the
+## spot they stand on becomes its next place to search. Water keeps no tracks. 0 turns it off.
+@export var track_tiles: float = 0.0
+## How many times in a row one lost player's tracks are read before the soldier gives them up.
+@export var track_reads: int = 0
 ## The squad never leaves sooner than this many seconds after its latest capture.
 @export var capture_grace_s: float = 60.0
 ## islas-grandes: for this many seconds after the party lands on an island, a sight, water or noise

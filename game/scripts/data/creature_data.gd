@@ -305,6 +305,18 @@ enum BossKind {
 ## DialogueData id played at the encounter (beat_boss_<id>).
 @export var story_beat_id: StringName = &""
 
+@export_group("Sounds")
+## la-bulla: SoundBank ids every peer plays, placed, from this creature's synced state (CreatureSounds).
+## Empty plays nothing, except a hit, which falls back to CreatureSoundTuning.default_hurt_id.
+## As its `hit_serial` grows (it was struck).
+@export var hurt_sound_id: StringName = &""
+## As its `windup` starts (the drawn tell before a hit).
+@export var windup_sound_id: StringName = &""
+## Where it died (beside the death puff, which has a sound of its own).
+@export var death_sound_id: StringName = &""
+## Its brain's state name (CreatureBrain.names()) -> the sound played as it turns to that state.
+@export var state_sound_ids: Dictionary[StringName, StringName] = {}
+
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {

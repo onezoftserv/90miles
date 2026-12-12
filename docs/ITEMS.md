@@ -186,7 +186,7 @@ See `GAME_DESIGN.md` §14 for unlocks. Each is one inventory slot and cannot be 
 | Foto de la familia | Morale drain −30% |
 | Cuchillo del abuelo | Start with a knife (unbreakable) |
 | Medalla de la Caridad | One free revive per run |
-| Nudo del pescador | Rafts +25% integrity |
+| Nudo del pescador | Rafts +15% integrity |
 | Pedazo de mapa | Reveals one route on island 1 |
 | Cassette de Los Van Van | Músico songs without a Músico (radio + battery needed) |
 | Pelota firmada | Morale +10 to everyone when thrown; unlocks if Yunior reaches land |

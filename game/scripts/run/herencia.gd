@@ -4,7 +4,7 @@ extends RefCounted
 ## next run keeps, in this install's profile.
 ## - Skills (la-practica): a lost run keeps half of the XP it earned per skill (rounded down), a
 ##   landing all of it, added to what was carried before; carried XP never lifts a skill past level
-##   3 (experiencia_tuning.tres `carry_cap_level`), only a run's own practice does.
+##   2 (experiencia_tuning.tres `carry_cap_level`; 3 before la-medida), only a run's own practice does.
 ## - Recipes a run taught (an NPC's favour, a found text): kept for good, known from the next run's
 ##   start. A loan (el-manual) is not kept.
 ## The owning peer reads its own player's copy at the run's end (`keep`) and sends the profile's

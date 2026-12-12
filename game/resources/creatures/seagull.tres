@@ -55,3 +55,7 @@ steal_interval_s = 30.0
 flees_after_steal = true
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_shoo"), SubResource("Resource_pluma")])
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule")])
+hurt_sound_id = &"gull_squawk"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"SWOOP": &"gull_squawk"
+})

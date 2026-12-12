@@ -398,7 +398,7 @@ func test_a_lone_runner_in_the_open_is_caught_by_the_faster_soldier() -> void:
 # The lone player of `_open_race` hides (the chase by sight breaks), ends `away_tiles` from where the
 # soldier lost them, still hidden, and the soldier searches that place. Returns [soldier, body] once its
 # point search is over or it has found them.
-func _hide_and_wait(away_tiles: float) -> Array:
+func _hide_and_wait(away_tiles: float, toward: Vector2 = Vector2.DOWN) -> Array:
 	var race := _open_race(4.0)
 	var soldier: Creature = race[0]
 	var body: PlayerBody = race[1]
@@ -409,7 +409,7 @@ func _hide_and_wait(away_tiles: float) -> Array:
 	assert_eq(soldier.state_name(), &"SEARCH", "hiding breaks the chase by sight")
 	var lost: Vector2i = brain_s.lost_at
 	assert_eq(lost, CreatureNav.cell_of(body.global_position), "it will search where it last saw them")
-	body.global_position = CreatureNav.center_of(lost) + Vector2(0.0, away_tiles * TILE)
+	body.global_position = CreatureNav.center_of(lost) + toward * away_tiles * TILE
 	var seconds: float = 0.0
 	var searched: bool = false
 	while seconds < 15.0 and not body.captive and brain_s.target == null:
@@ -423,17 +423,79 @@ func _hide_and_wait(away_tiles: float) -> Array:
 	return [soldier, body]
 
 
-# Spec "Breaking sight and moving on": hidden and more than `point_search_tiles` from where the soldier
-# lost them when it searches there, a lone player is not found.
-func test_a_lone_player_who_breaks_sight_and_moves_on_is_not_found() -> void:
+# Spec "Breaking sight and moving on" (re-pinned 2026-12-12, el-rastro): hidden and more than
+# `point_search_tiles` from where the soldier lost them when it searches there, a lone player is not
+# found there; but within `track_tiles` on land the soldier reads their tracks, searches where they
+# hide and finds them.
+func test_a_lone_player_who_hides_a_few_tiles_on_is_tracked_and_found() -> void:
+	assert_gt(patrol.track_tiles, patrol.point_search_tiles + 1.0, "tracks reach past the point search")
 	var pair := _hide_and_wait(patrol.point_search_tiles + 1.0)
 	var soldier: Creature = pair[0]
 	var body: PlayerBody = pair[1]
-	assert_null((soldier.brain as SearchCapture).target, "moved on: not found")
+	var brain_s := soldier.brain as SearchCapture
+	assert_null(brain_s.target, "not found at the first place")
+	assert_eq(brain_s.lost_at, CreatureNav.cell_of(body.global_position), "its tracks lead to where they hide")
+	var seconds: float = 0.0
+	while seconds < 15.0 and brain_s.target == null:
+		_tick()
+		body.stealth_state = MovementStep.Stealth.HIDDEN
+		seconds += STEP_S
+	assert_eq(brain_s.target, body, "found where the tracks led")
+	assert_true(brain_s.is_exposed(), "found by a search: hiding there no longer hides them")
+
+
+# Spec "Breaking sight and moving on": farther than `track_tiles` on land when the place where it lost
+# them has been searched, a lone player is neither found nor tracked.
+func test_a_lone_player_who_breaks_sight_and_moves_on_far_is_not_found() -> void:
+	var pair := _hide_and_wait(patrol.track_tiles + 1.0, Vector2.RIGHT)
+	var soldier: Creature = pair[0]
+	var body: PlayerBody = pair[1]
+	var brain_s := soldier.brain as SearchCapture
+	assert_null(brain_s.target, "moved on: not found")
 	assert_ne(soldier.state_name(), &"CHASE")
+	assert_ne(brain_s.lost_at, CreatureNav.cell_of(body.global_position), "too far: no tracks to read")
 	assert_false(body.captive)
-	_run(5.0)
-	assert_false(body.captive, "and left alone afterwards")
+	for i: int in roundi(8.0 / STEP_S):
+		_tick()
+		body.stealth_state = MovementStep.Stealth.HIDDEN
+	assert_null(brain_s.target, "and left alone afterwards")
+	assert_false(body.captive)
+
+
+# Spec "Water keeps no tracks": a lone player who breaks sight and slips into the sea a few tiles on
+# is not tracked there.
+func test_water_keeps_no_tracks() -> void:
+	var pair := _hide_and_wait(patrol.point_search_tiles + 1.5, Vector2.UP)
+	var soldier: Creature = pair[0]
+	var body: PlayerBody = pair[1]
+	var brain_s := soldier.brain as SearchCapture
+	assert_eq(terrain.terrain_at(CreatureNav.cell_of(body.global_position)), DataEnums.Terrain.DEEP, "in the sea")
+	assert_null(brain_s.target, "not found")
+	assert_ne(brain_s.lost_at, CreatureNav.cell_of(body.global_position), "no tracks in the water")
+
+
+# Spec "Breaking sight and moving on": tracks are read `track_reads` times, then given up.
+func test_tracks_are_read_once_then_given_up() -> void:
+	assert_eq(patrol.track_reads, 1, "one read")
+	var pair := _hide_and_wait(patrol.point_search_tiles + 1.0)
+	var soldier: Creature = pair[0]
+	var body: PlayerBody = pair[1]
+	var brain_s := soldier.brain as SearchCapture
+	var first: Vector2i = brain_s.lost_at
+	# They slip on again before the second search: 4 more tiles along the beach.
+	body.global_position = CreatureNav.center_of(first) + Vector2(patrol.point_search_tiles + 1.0, 0.0) * TILE
+	var seconds: float = 0.0
+	var searched: bool = false
+	while seconds < 15.0 and brain_s.target == null:
+		_tick()
+		body.stealth_state = MovementStep.Stealth.HIDDEN
+		seconds += STEP_S
+		if searched and soldier.state_name() != &"POINT_SEARCH":
+			break
+		searched = searched or soldier.state_name() == &"POINT_SEARCH"
+	assert_true(searched, "it searched where the tracks led")
+	assert_null(brain_s.target, "not found there")
+	assert_ne(brain_s.lost_at, CreatureNav.cell_of(body.global_position), "no second read")
 
 
 # Spec "Staying where it lost you": 2.5 tiles from that place was safe when the search reached 2 tiles;

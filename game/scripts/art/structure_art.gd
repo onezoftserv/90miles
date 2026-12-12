@@ -27,6 +27,11 @@ const RAFT_BREAKING: StringName = &"breaking"
 ## Above it a raft is whole; above RAFT_BREAKING_MAX and up to it, worn (design.md T8).
 const RAFT_WORN_MAX: float = 66.0
 const RAFT_BREAKING_MAX: float = 33.0
+## el-cajon, art: the cajón shut and empty, holding something, every slot used; the fogón burns as
+## a fire does (FIRE_LIT, FIRE_OUT).
+const LOCKER_EMPTY: StringName = &"empty"
+const LOCKER_STOCKED: StringName = &"stocked"
+const LOCKER_FULL: StringName = &"full"
 ## No frame: nothing is drawn (a raft at 0, a drink spot).
 const NO_FRAME: StringName = &""
 
@@ -39,8 +44,11 @@ const KIND_STAKE: StringName = &"stake"
 const KIND_RAFT_SITE: StringName = &"raft_site"
 const KIND_RAFT: StringName = &"raft"
 const KIND_SIGN: StringName = &"island_sign"
+const KIND_LOCKER: StringName = &"raft_locker"
+const KIND_STOVE: StringName = &"raft_stove"
 const KINDS: Array[StringName] = [
 	KIND_PALM, KIND_WORKBENCH, KIND_FIRE, KIND_RAIN_CATCHER, KIND_STAKE, KIND_RAFT_SITE, KIND_RAFT, KIND_SIGN,
+	KIND_LOCKER, KIND_STOVE,
 ]
 
 
@@ -68,6 +76,19 @@ static func fire_frame(lit: bool) -> StringName:
 
 static func catcher_frame(cups: int) -> StringName:
 	return CATCHER_WATER if cups > 0 else CATCHER_EMPTY
+
+
+## The cajón with `used` of its `slots` holding something: shut while empty, the lid lifted on what
+## is in it, thrown back once every slot is used (a locker with no slots stays shut).
+static func locker_frame(used: int, slots: int) -> StringName:
+	if used <= 0 or slots <= 0:
+		return LOCKER_EMPTY
+	return LOCKER_FULL if used >= slots else LOCKER_STOCKED
+
+
+## The fogón burns as a fire does: lit, or cold with a wisp of smoke.
+static func stove_frame(lit: bool) -> StringName:
+	return FIRE_LIT if lit else FIRE_OUT
 
 
 ## A site's stage from its item and tag deposits and its progress. An entry holding 0 is no
@@ -144,6 +165,10 @@ static func kind_of(node: Node) -> StringName:
 		return KIND_RAFT
 	if node is IslandSign:
 		return KIND_SIGN
+	if node is RaftLocker:
+		return KIND_LOCKER
+	if node is RaftStove:
+		return KIND_STOVE
 	return NO_FRAME
 
 
