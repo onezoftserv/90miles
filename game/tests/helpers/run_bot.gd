@@ -20,10 +20,17 @@ extends RefCounted
 ## With 2 to 4 players the extra bodies are spawned on the host in the same offline session (no
 ## second peer): they share by one rule, the thirstiest (or hungriest) claims a source first.
 ##
+## agua-dulce (2026-12-12): a player who `knows_water` (the careful one by default; `--water=`) picks
+## up the nailon by a reef's empty raft and a plastic jug, sets a solar still in the sun as soon as a
+## long stay starts (the raft to build again), takes its cups as drinks, and, with nothing else to
+## drink, distils seawater with the jug over the pot on a fire, lighting a fogatica for it when it
+## has to. The novice does not know any of it.
+##
 ## Not modelled (see openspec/changes/archive/2026-12-10-run-bot/design.md): exploring an island the player has not
 ## seen (the bot knows where everything lies), reading time, menus, human aim and reaction beyond
-## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire,
-## rain catchers, fittings, the secret cay, trading and talking to NPCs.
+## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire
+## (other than lighting one to distil), rain catchers, fittings, the secret cay, trading and talking
+## to NPCs.
 
 enum Policy { ATTENTIVE, RUSHER, IDLE, NOVICE }
 
@@ -55,6 +62,12 @@ const KNIFE: StringName = &"knife"
 ## A teammate's blade is fetched from this near; farther, a coconut is cracked without one.
 const BLADE_FETCH_TILES: float = 8.0
 const COCO: StringName = &"coco"
+## agua-dulce: the water techniques' items and recipes.
+const NAILON: StringName = &"nailon"
+const JUG: StringName = &"plastic_jug"
+const POT: StringName = &"caldero"
+const STILL_RECIPE: StringName = &"destilador"
+const FIRE_RECIPE: StringName = &"small_fire"
 ## A run that is still going after this much game time is reported as stalled.
 const DEADLINE_S: float = 7200.0
 ## A task that takes longer than this is dropped and its target is not tried again on this island.
@@ -68,7 +81,9 @@ const UNTIE_AFTER_S: float = 1.0
 const BRACE_BEFORE_S: float = 1.5
 const SAFE_TILES: float = 0.3
 ## The tasks that work on a node of the island.
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch"]
+# agua-dulce: how long a leader's "ready but for a still" call stands for the still's owner.
+const LAUNCH_WANTED_S: float = 10.0
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -111,6 +126,11 @@ class Agent extends RefCounted:
 
 
 var policy: Policy = Policy.ATTENTIVE
+## agua-dulce: -1 plays the policy's own knowledge of the water techniques (the careful player knows
+## them, a first run does not), 0 never uses them, 1 always does (`--water=0|1`).
+var water: int = -1
+## Whether this run uses the still and distilling (set from `water` and the policy).
+var knows_water: bool = false
 var players: int = 1
 var run_seed: int = 1
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
@@ -207,6 +227,17 @@ var _was_captive: Dictionary[int, bool] = {}
 var _events: PackedStringArray = []
 ## The use `_carried_source` chose for the slot it returned.
 var _source_use: int = -1
+# agua-dulce: the fires the bot lit (stepped by hand, like the stills), the game second before which
+# no still is tried again after one could not be set, and what the techniques gave this run.
+var _bot_fires: Array[Fire] = []
+var _still_after_s: float = 0.0
+# agua-dulce: each agent's own still on this island (peer -> still), taken down before the launch;
+# when the launch's leader last found everything ready but a still standing.
+var _still_of: Dictionary[int, SolarStill] = {}
+var _launch_wanted_s: float = -100.0
+# agua-dulce: thirst points restored by item id over the run.
+var _drank: Dictionary[StringName, float] = {}
+var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0}
 var _next_frame_s: float = 0.0
 
 
@@ -226,6 +257,7 @@ func play(host: Node, with_seed: int, with_policy: Policy, with_players: int = 1
 	_apply_policy()
 	if sight >= 0.0:
 		sight_tiles = sight
+	knows_water = policy == Policy.ATTENTIVE if water < 0 else water == 1
 	await _start()
 	while not _over:
 		await _ashore()
@@ -411,7 +443,7 @@ func _finish() -> void:
 		"seed": run_seed, "policy": POLICY_NAMES[int(policy)], "players": players, "won": won,
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
-		"stalled": not _stalled.is_empty(), "events": _events,
+		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 	}
 
 
@@ -461,6 +493,19 @@ func _step() -> void:
 			creature.advance(delta)
 	if spawner != null:
 		spawner.call(&"_physics_process", delta)
+	# agua-dulce: the stills and the fires the bot lit, stepped like the creatures (the tree is
+	# paused); a pot's hot flag follows its fire, as the host's physics frame sets it.
+	for node: Node in session.entities.get_children():
+		var still := node as SolarStill
+		if still != null and not still.is_queued_for_deletion():
+			still.advance(delta)
+	for fire: Fire in _bot_fires.duplicate():
+		if not is_instance_valid(fire) or fire.is_queued_for_deletion():
+			_bot_fires.erase(fire)
+			continue
+		fire.advance(delta)
+		if is_instance_valid(fire) and not fire.is_queued_for_deletion() and fire.pot != null:
+			fire.pot.hot = fire.pot.is_hot()
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
 	for node: Node in shell.crossings.duplicate():
@@ -474,6 +519,8 @@ func _step() -> void:
 			for r: Creature in sp.raid.raiders():
 				states.append("%s@%s" % [r.state_id, Vector2i(r.position / 16.0)])
 			_note("RAIDERS state %d home %s nest %s: %s" % [sp.raid.state, sp.raid.get(&"_called_home"), Vector2i(sp.raid.nest.position / 16.0), ",".join(states)])
+		for still: SolarStill in _stills():
+			_note("STILL %s cell %s cups %d sun %.0f sunny %s phase %d rain %s" % [still.name, still.cell(), still.cups, still.sun_s, still.sunny(), still.climate.phase if still.climate != null else -1, still.climate.rain if still.climate != null else false])
 		for agent: Agent in agents:
 			var b := agent.body
 			_note("STATUS %d task %s arrived %s hold %.1f thirst %.0f hunger %.0f health %.0f energy %.0f downed %s captive %s left %s seen %s phase %d raid %s cell %s terrain %d" % [agent.peer, agent.task, agent.arrived, agent.hold_s, b.meters.thirst, b.meters.hunger, b.meters.health, b.meters.energy, b.downed, b.captive, session.has_left(agent.peer), LaunchSight.seen_in(session, b.global_position) != null, sky.clock.phase(), _raid_on(), b.cell(), session.terrain.terrain_at(b.cell())])
@@ -554,6 +601,10 @@ func _enter_island() -> void:
 	_pinchers.clear()
 	_pinchers_at = -100
 	_launch_tries_s = 0.0
+	_bot_fires.clear()
+	_still_after_s = 0.0
+	_still_of.clear()
+	_launch_wanted_s = -100.0
 	var raft := _raft()
 	_stop = {
 		"index": shell.travel.history.current_index(), "id": String(shell.travel.history.current_id()),
@@ -792,6 +843,8 @@ func _clear(agent: Agent) -> void:
 	agent.running = false
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
+		# agua-dulce: nothing stays in hand between tasks (a jug in hand would offer a still).
+		agent.body.held_slot = -1
 
 
 func _choose(agent: Agent) -> void:
@@ -810,6 +863,9 @@ func _choose(agent: Agent) -> void:
 		return
 	if meters.thirst < drink_at:
 		if _feed(agent, DataEnums.Meter.THIRST):
+			return
+		# agua-dulce: nothing to drink lies about: seawater through the pot over a fire.
+		if knows_water and _distil(agent):
 			return
 		# The novice knows no water: it goes to look for some before anything else.
 		if _explore(agent):
@@ -833,6 +889,10 @@ func _choose(agent: Agent) -> void:
 			_begin_wait(agent, shade, 20.0)
 			return
 	var raft := _raft()
+	# agua-dulce: with a nailon and a jug, every island starts with a still in the sun: nobody knows
+	# how long the stay will be, and the jug comes back before the launch.
+	if knows_water and _set_still(agent):
+		return
 	if raft == null:
 		if _build(agent):
 			return
@@ -841,6 +901,8 @@ func _choose(agent: Agent) -> void:
 	if policy == Policy.ATTENTIVE and _stock(agent):
 		return
 	if raft != null:
+		if knows_water and _still_down(agent):
+			return
 		_begin(agent, &"launch", raft, raft.global_position)
 		return
 	# Nothing known to build with: the novice goes to look.
@@ -973,9 +1035,15 @@ func _fetch(agent: Agent, meter: DataEnums.Meter) -> bool:
 			if d < best_d:
 				best = spot
 				best_d = d
+		# agua-dulce: a still with cups in it.
+		var still: SolarStill = _still_with_cups(agent)
+		if still != null and body.global_position.distance_to(still.global_position) < best_d:
+			best = still
 	if best == null:
 		return false
-	if best is WorldItem:
+	if best is SolarStill:
+		_begin_take(agent, best as SolarStill)
+	elif best is WorldItem:
 		_begin_pickup(agent, best as WorldItem)
 	elif best is Palm:
 		_begin(agent, &"palm", best, best.global_position)
@@ -1067,6 +1135,11 @@ func _stock(agent: Agent) -> bool:
 		return true
 	if _carried_units(body, DataEnums.Meter.HUNGER) < spare_food + _carried_units(body, DataEnums.Meter.THIRST) and _gather_source(agent, DataEnums.Meter.HUNGER):
 		return true
+	# agua-dulce: spares from a fire already burning, and the still's parts carried to the next island.
+	if knows_water and _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _distil(agent, true):
+		return true
+	if knows_water and _carry_still_parts(agent):
+		return true
 	for id: StringName in [DRIFTWOOD, ROPE]:
 		var party: int = 0
 		for other: Agent in agents:
@@ -1082,6 +1155,11 @@ func _stock(agent: Agent) -> bool:
 # Picks up (or climbs for) one more unit that restores `meter`, to carry. No drinking spots.
 func _gather_source(agent: Agent, meter: DataEnums.Meter) -> bool:
 	var body := agent.body
+	if meter == DataEnums.Meter.THIRST and knows_water:
+		var still: SolarStill = _still_with_cups(agent)
+		if still != null:
+			_begin_take(agent, still)
+			return true
 	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool:
 		return _party_can_use(body.inventory.item_for(found.item_id), meter))
 	var palm: Palm = null
@@ -1433,6 +1511,21 @@ func _run_task(agent: Agent) -> void:
 			agent.hold_s += dt
 			if agent.hold_s > 40.0:
 				_clear(agent)
+		&"still":
+			_set_still_here(agent)
+		&"still_take":
+			var still := agent.target as SolarStill
+			if is_instance_valid(still) and not still.is_queued_for_deletion() and still.cups > 0:
+				var before: int = still.cups
+				still.interactable.use(body)
+				_water_counts["still_cups"] += before - still.cups
+			_clear(agent)
+		&"still_down":
+			_take_still_down_here(agent)
+		&"fire":
+			_light_here(agent)
+		&"distil":
+			_distil_here(agent)
 		&"wait":
 			agent.wait_s -= dt
 			if agent.wait_s <= 0.0:
@@ -1464,6 +1557,11 @@ func _launch(agent: Agent) -> void:
 		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
 			_clear(agent)
 			return
+		# agua-dulce: the still's cup is fetched while the party waits.
+		var still := _own_still(agent) if knows_water else null
+		if still != null and still.cups > 0 and _cup_room(agent, still):
+			_clear(agent)
+			return
 	var leader: Agent = null
 	for other: Agent in agents:
 		if _acting(other):
@@ -1486,6 +1584,20 @@ func _launch(agent: Agent) -> void:
 		agent.hold_s = 0.0
 		body.intent = MoveIntent.new()
 		return
+	# agua-dulce: everything is ready but a still stands: its owner takes it down first (the jug
+	# comes back), and the launch waits for them.
+	if knows_water:
+		var standing: bool = false
+		for other: Agent in agents:
+			if _acting(other) and _own_still(other) != null:
+				standing = true
+				if other.task == &"launch":
+					_clear(other)
+		if standing:
+			_launch_wanted_s = game_s
+			agent.hold_s = 0.0
+			body.intent = MoveIntent.new()
+			return
 	_launch_tries_s -= dt
 	if _launch_tries_s > 0.0:
 		body.intent = MoveIntent.new()
@@ -1587,6 +1699,372 @@ func _nearest_cell(body: PlayerBody, fits: Callable) -> Vector2:
 		var cell: Vector2i = queue[at]
 		at += 1
 		if fits.call(cell):
+			return _center(cell)
+		for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
+			var next: Vector2i = cell + step
+			if seen.has(next) or not _land.is_in_boundsv(next) or _land.is_point_solid(next):
+				continue
+			seen[next] = true
+			queue.append(next)
+	return Vector2.INF
+
+
+# --- agua-dulce: making water -------------------------------------------------------------------
+
+# The stills standing on the island.
+func _stills() -> Array[SolarStill]:
+	var found: Array[SolarStill] = []
+	for node: Node in session.entities.get_children():
+		var still := node as SolarStill
+		if still != null and not still.is_queued_for_deletion():
+			found.append(still)
+	return found
+
+
+# The nearest still with a cup in it that this agent may go to, or null.
+func _still_with_cups(agent: Agent) -> SolarStill:
+	var best: SolarStill = null
+	for still: SolarStill in _stills():
+		if still.cups <= 0 or not _free_for(agent, still):
+			continue
+		if best == null or agent.body.global_position.distance_to(still.global_position) < agent.body.global_position.distance_to(best.global_position):
+			best = still
+	return best
+
+
+func _begin_take(agent: Agent, still: SolarStill) -> void:
+	_begin(agent, &"still_take", still, still.global_position)
+	if agent.task == &"still_take":
+		_claims[still.get_instance_id()] = agent.peer
+
+
+# The agent's own still on this island, or null once it is gone.
+func _own_still(agent: Agent) -> SolarStill:
+	var still: SolarStill = _still_of.get(agent.peer)
+	if still == null or not is_instance_valid(still) or still.is_queued_for_deletion():
+		_still_of.erase(agent.peer)
+		return null
+	return still
+
+
+# Each island, with a nailon and a jug in the bag, a still on the sunny ground nearest the raft's
+# site (one per agent); with one of them, fetch the other. False when there is nothing to do for a
+# still.
+func _set_still(agent: Agent) -> bool:
+	if game_s < _still_after_s or _own_still(agent) != null:
+		return false
+	var body := agent.body
+	var has_nailon: bool = body.inventory.count_id(NAILON) > 0
+	var has_jug: bool = body.inventory.count_id(JUG) > 0
+	if has_nailon and has_jug:
+		var recipe := GameState.content.get_entry(&"recipes", STILL_RECIPE) as RecipeData
+		var site := _site()
+		var from: Vector2 = site.global_position if site != null else body.global_position
+		var at: Vector2 = _ground_spot(from, recipe, true)
+		if at == Vector2.INF:
+			_still_after_s = game_s + 60.0
+			return false
+		_begin(agent, &"still", null, at)
+		return agent.task == &"still"
+	var wanted: StringName = JUG if has_nailon else NAILON
+	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == wanted)
+	if item == null:
+		return false
+	_begin_pickup(agent, item)
+	return true
+
+
+# The careful stop before a launch: a nailon (and a jug for it) carried on, for the next long stay.
+func _carry_still_parts(agent: Agent) -> bool:
+	var body := agent.body
+	var wanted: StringName = &""
+	if body.inventory.count_id(NAILON) <= 0:
+		wanted = NAILON
+	elif body.inventory.count_id(JUG) <= 0:
+		wanted = JUG
+	if wanted.is_empty():
+		return false
+	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == wanted)
+	if item == null:
+		return false
+	_begin_pickup(agent, item)
+	return true
+
+
+# At the still's cell: the jug in hand, the recipe's hold, then the still.
+func _set_still_here(agent: Agent) -> void:
+	var body := agent.body
+	var jug: int = _slot_of(body, JUG)
+	if jug < 0 or body.inventory.count_id(NAILON) <= 0:
+		_clear(agent)
+		return
+	body.held_slot = jug
+	var recipe := GameState.content.get_entry(&"recipes", STILL_RECIPE) as RecipeData
+	agent.hold_s += dt
+	if agent.hold_s < body.crafter.recipe_time(recipe):
+		return
+	var made := body.crafter.make_on_ground(body.position) as SolarStill
+	if made == null:
+		_still_after_s = game_s + 60.0
+		_note("peer %d: no still at %s" % [agent.peer, _cell(body.global_position)])
+	else:
+		_known[made.get_instance_id()] = true
+		_still_of[agent.peer] = made
+		_water_counts["stills"] += 1
+		_note("peer %d: still up at %s (%.0f s into the day, island %ds in)" % [agent.peer, _cell(body.global_position), sky.clock.time_of_day_s, int(_stop.get("ashore_s", 0.0))])
+	_clear(agent)
+
+
+# Before the launch: the cups out of the agent's still (while there is room for them), and once the
+# launch's leader has found everything else ready (the party at the raft, no lookout, no squall), the
+# still taken down for its jug. While the party waits for the dark the still keeps working.
+func _still_down(agent: Agent) -> bool:
+	var still := _own_still(agent)
+	if still == null:
+		return false
+	if still.cups > 0 and _cup_room(agent, still):
+		_begin_take(agent, still)
+		return agent.task == &"still_take"
+	if game_s - _launch_wanted_s > LAUNCH_WANTED_S or not _launch_ready():
+		return false
+	_begin(agent, &"still_down", still, still.global_position)
+	return agent.task == &"still_down"
+
+
+# Whether the bag takes one more of the still's cups.
+func _cup_room(agent: Agent, still: SolarStill) -> bool:
+	var cup: StringName = still.recipe.produces_item_id if still.recipe != null else &"still_cup"
+	return agent.body.inventory.room_for(cup) == Inventory.Room.ROOM_OK
+
+
+# Whether the raft could put to sea now: no lookout sees it and (for the careful) no squall about.
+func _launch_ready() -> bool:
+	var raft := _raft()
+	if raft == null:
+		return false
+	if policy == Policy.ATTENTIVE and _squall_about():
+		return false
+	return LaunchSight.seen_in(session, raft.global_position) == null
+
+
+# At the still, nothing in hand: the take-down hold, then the jug back in the bag.
+func _take_still_down_here(agent: Agent) -> void:
+	var body := agent.body
+	var still := agent.target as SolarStill
+	if still == null or not is_instance_valid(still) or still.is_queued_for_deletion():
+		_clear(agent)
+		return
+	var point := still.get_node_or_null(NodePath(Dismantle.NODE_NAME)) as Dismantle
+	body.held_slot = -1
+	if point == null or not point.usable_by(body):
+		_still_of.erase(agent.peer)
+		_clear(agent)
+		return
+	agent.hold_s += dt
+	if agent.hold_s < point.hold_time_for(body):
+		return
+	if point.take_down(body):
+		_note("peer %d: still down (%.0f s into the day, %.0f s of sun toward the next cup)" % [agent.peer, sky.clock.time_of_day_s, still.sun_s])
+	_still_of.erase(agent.peer)
+	_clear(agent)
+
+
+# The lit fires whose pot can distil now: hot, with the pot standing empty on it or room for one.
+func _hot_fires(carries_pot: bool) -> Array[Fire]:
+	var found: Array[Fire] = []
+	for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var fire := node as Fire
+		if fire == null or fire.is_queued_for_deletion() or fire.pot == null or _bad.has(fire.get_instance_id()):
+			continue
+		if not fire.pot.is_hot():
+			continue
+		if (fire.pot.mounted and fire.pot.ids().is_empty()) or (not fire.pot.mounted and carries_pot):
+			found.append(fire)
+	return found
+
+
+# Whether this agent could distil a drink now: a jug, and a hot fire it can use or a pot and what a
+# fogatica takes.
+func _can_distil(agent: Agent) -> bool:
+	var body := agent.body
+	if body.inventory.count_id(JUG) <= 0:
+		return false
+	var carries_pot: bool = body.inventory.count_id(POT) > 0
+	if not _hot_fires(carries_pot).is_empty():
+		return true
+	if not carries_pot or game_s < agent.dry_until_s:
+		return false
+	var recipe := GameState.content.get_entry(&"recipes", FIRE_RECIPE) as RecipeData
+	return body.inventory.count_id(DRIFTWOOD) >= int(recipe.inputs.get(DRIFTWOOD, 2)) and body.inventory.count_tag(DataEnums.ItemTag.TINDER) > 0
+
+
+# Seawater through the pot: go to a hot fire the pot can stand on; with `lit_only`, nothing else.
+# Otherwise fetch what is missing (a jug, the pot, two sticks, tinder) and light a fogatica for it.
+func _distil(agent: Agent, lit_only: bool = false) -> bool:
+	var body := agent.body
+	if body.inventory.count_id(JUG) <= 0:
+		if lit_only:
+			return false
+		var jug := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == JUG)
+		if jug == null or (body.inventory.count_id(POT) <= 0 and _hot_fires(false).is_empty()):
+			return false
+		_begin_pickup(agent, jug)
+		return true
+	var carries_pot: bool = body.inventory.count_id(POT) > 0
+	var best: Fire = null
+	for fire: Fire in _hot_fires(carries_pot):
+		if best == null or body.global_position.distance_to(fire.global_position) < body.global_position.distance_to(best.global_position):
+			best = fire
+	if best != null:
+		_begin(agent, &"distil", best, best.global_position)
+		return agent.task == &"distil"
+	if lit_only or game_s < agent.dry_until_s:
+		return false
+	if not carries_pot:
+		var pot := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == POT)
+		if pot == null:
+			return false
+		_begin_pickup(agent, pot)
+		return true
+	var recipe := GameState.content.get_entry(&"recipes", FIRE_RECIPE) as RecipeData
+	if body.inventory.count_id(DRIFTWOOD) < int(recipe.inputs.get(DRIFTWOOD, 2)):
+		var wood := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == DRIFTWOOD)
+		if wood == null:
+			return false
+		_begin_pickup(agent, wood)
+		return true
+	if body.inventory.count_tag(DataEnums.ItemTag.TINDER) <= 0:
+		var tinder := _nearest_pickup(agent, func(found: WorldItem) -> bool:
+			var item: ItemData = body.inventory.item_for(found.item_id)
+			return item != null and item.tags.has(DataEnums.ItemTag.TINDER))
+		if tinder == null:
+			return false
+		_begin_pickup(agent, tinder)
+		return true
+	# Friction costs energy; with none to spare the fire waits for a breather.
+	if body.inventory.capability_slot(recipe.fast_tool) < 0 and body.meters.energy < recipe.ground_energy + 1.0:
+		return false
+	var at: Vector2 = _ground_spot(body.global_position, recipe, false)
+	if at == Vector2.INF:
+		agent.dry_until_s = game_s + 30.0
+		return false
+	_begin(agent, &"fire", null, at)
+	return agent.task == &"fire"
+
+
+# At the fire's cell: nothing in hand, the recipe's hold (the lighter's, or friction's), the fire.
+func _light_here(agent: Agent) -> void:
+	var body := agent.body
+	var recipe := GameState.content.get_entry(&"recipes", FIRE_RECIPE) as RecipeData
+	body.held_slot = -1
+	agent.hold_s += dt
+	if agent.hold_s < body.crafter.recipe_time(recipe):
+		return
+	var made := body.crafter.make_on_ground(body.position) as Fire
+	if made == null:
+		agent.dry_until_s = game_s + 30.0
+		_note("peer %d: no fire at %s" % [agent.peer, _cell(body.global_position)])
+	else:
+		_bot_fires.append(made)
+		_water_counts["fires"] += 1
+		_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
+	_clear(agent)
+
+
+# Beside a hot fire: the pot on it, the jug in hand, a hold for each cup; a stick on it when it burns
+# low and there is wood to spare; the pot back before the fire dies. Done once thirsty enough to drink
+# or carrying enough.
+func _distil_here(agent: Agent) -> void:
+	var body := agent.body
+	var fire := agent.target as Fire
+	if not is_instance_valid(fire) or fire.is_queued_for_deletion() or not fire.lit or fire.pot == null:
+		_clear(agent)
+		return
+	var pot: Caldero = fire.pot
+	if not pot.mounted:
+		var pot_slot: int = _slot_of(body, POT)
+		body.held_slot = pot_slot
+		if pot_slot < 0 or not pot.mount(body):
+			_bad[fire.get_instance_id()] = true
+			_clear(agent)
+			return
+	if not pot.ids().is_empty():
+		_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	pot.hot = pot.is_hot()
+	if not pot.hot and fire.low and body.inventory.count_id(DRIFTWOOD) > 0 and _wood_to_spare(agent):
+		fire.feed(body)
+		pot.hot = pot.is_hot()
+	if not pot.hot:
+		body.held_slot = -1
+		pot.take_back(body)
+		_clear(agent)
+		return
+	var jug: int = _slot_of(body, JUG)
+	if jug < 0:
+		_clear(agent)
+		return
+	body.held_slot = jug
+	agent.hold_s += dt
+	if agent.hold_s < pot.table.distil_hold_s:
+		return
+	agent.hold_s = 0.0
+	if pot.distil(body):
+		_water_counts["distilled"] += 1
+	if body.meters.thirst < drink_at or _carried_units(body, DataEnums.Meter.THIRST) >= maxi(spare_drinks, 1):
+		pot.hot = pot.is_hot()
+		if not pot.hot:
+			body.held_slot = -1
+			pot.take_back(body)
+		_clear(agent)
+
+
+# Whether the party carries more driftwood than the raft still wants (or this body is near dry).
+func _wood_to_spare(agent: Agent) -> bool:
+	if agent.body.meters.thirst < 20.0:
+		return true
+	var party: int = 0
+	for other: Agent in agents:
+		if _acting(other):
+			party += other.body.inventory.count_id(DRIFTWOOD)
+	var wanted: int = 0
+	var site := _site()
+	if site != null:
+		wanted += int(site.stage_missing_items().get(DRIFTWOOD, 0))
+	elif _raft() != null:
+		wanted += 2
+	return party > wanted
+
+
+# The centre of the walkable cell nearest `from` (by steps) where `recipe` may be made on the ground:
+# its ground, no water, nothing built within the clearance, and with `sunny` no shade. INF for none.
+func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
+	var taken: Array[Vector2] = []
+	for group: StringName in [BuildSite.GROUP, PlayerBody.STRUCTURE_GROUP]:
+		for node: Node in session.get_tree().get_nodes_in_group(group):
+			var thing := node as Node2D
+			if thing != null and not thing.is_queued_for_deletion():
+				taken.append(thing.global_position)
+	var start: Vector2i = _cell(from)
+	if not _land.is_in_boundsv(start):
+		return Vector2.INF
+	var seen: Dictionary[Vector2i, bool] = {start: true}
+	var queue: Array[Vector2i] = [start]
+	var at: int = 0
+	while at < queue.size():
+		var cell: Vector2i = queue[at]
+		at += 1
+		var ground: DataEnums.Terrain = session.terrain.terrain_at(cell)
+		var fits: bool = not TerrainQuery.is_water(ground) and (recipe.placement_terrain.is_empty() or recipe.placement_terrain.has(ground))
+		if fits and sunny:
+			fits = not session.terrain.is_shaded(cell)
+		if fits:
+			for spot: Vector2 in taken:
+				if spot.distance_to(_center(cell)) < SitePlacer.GROUND_CLEAR_PX:
+					fits = false
+					break
+		if fits:
 			return _center(cell)
 		for step: Vector2i in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.DOWN, Vector2i.UP]:
 			var next: Vector2i = cell + step
@@ -1729,6 +2207,8 @@ func _has_source(agent: Agent, meter: DataEnums.Meter) -> bool:
 		for node: Node in session.get_children():
 			if node is DrinkSpot and not _bad.has(node.get_instance_id()) and _knows(node as Node2D):
 				return true
+		if knows_water and (_still_with_cups(agent) != null or _can_distil(agent)):
+			return true
 	return false
 
 
@@ -1803,7 +2283,14 @@ func _slot_of(body: PlayerBody, id: StringName) -> int:
 
 # The host's own checks, for any body (a body the bot added has no client to rate-limit).
 func _use(agent: Agent, slot: int, use_index: int, target_peer: int) -> bool:
-	return session.use_for(agent.peer, slot, use_index, target_peer)
+	var item_id: StringName = agent.body.inventory.slots[slot].item_id if slot < agent.body.inventory.slots.size() else &""
+	var before: float = agent.body.meters.thirst
+	var used: bool = session.use_for(agent.peer, slot, use_index, target_peer)
+	# agua-dulce: the thirst each kind of item gave this run (the water budget).
+	var gained: float = agent.body.meters.thirst - before
+	if used and gained > 0.0 and not item_id.is_empty():
+		_drank[item_id] = _drank.get(item_id, 0.0) + gained
+	return used
 
 
 func _craft(agent: Agent, raft: Raft) -> bool:

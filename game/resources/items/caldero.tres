@@ -5,8 +5,8 @@
 
 [resource]
 script = ExtResource("1_item")
-description_es = "La lata de carne rusa, vacía y tizná, con un alambre de asa: el caldero del balsero. En la mano, se monta en cualquier candela prendía; después échale dos o tres cosas de comer y cocina. Lo que salga depende de lo que le eches."
-description_en = "The carne rusa can, empty and sooty, with a wire for a handle: the rafter's pot. In your hand, it sets on any lit fire; then put two or three things to eat in it and cook. What comes out depends on what goes in."
+description_es = "La lata de carne rusa, vacía y tizná, con un alambre de asa: el caldero del balsero. En la mano, se monta en cualquier candela prendía; después échale dos o tres cosas de comer y cocina. Lo que salga depende de lo que le eches. Vacío, con un pomo en la mano y la candela fuerte, destila agua de mar."
+description_en = "The carne rusa can, empty and sooty, with a wire for a handle: the rafter's pot. In your hand, it sets on any lit fire; then put two or three things to eat in it and cook. What comes out depends on what goes in. Empty, with a jug in your hand and a strong fire, it distils seawater."
 sprite = ExtResource("icon")
 category = 3
 tags = Array[int]([2, 9])

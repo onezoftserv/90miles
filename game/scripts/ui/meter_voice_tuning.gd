@@ -19,3 +19,8 @@ extends Resource
 @export var show_s: float = 4.0
 ## The line's width in pixels before it wraps.
 @export var wrap_px: float = 112.0
+## agua-dulce (ui-shell "Spoken water know-how"): thirst (its wellness) under this is thirsty enough
+## for the still's and the pot's lines.
+@export var hint_thirst: float = 50.0
+## How near a lit fire, in tiles, the pot's line is said.
+@export var hint_fire_tiles: float = 3.0

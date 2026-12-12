@@ -23,3 +23,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: turtle_eggs.png, turtle_eggs_cooked.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas nailon icon (agua-dulce)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: nailon.png (drawn by hand, pixel by pixel, with a black outline)

@@ -50,7 +50,7 @@ Rates are per real minute (one in-game hour is 30 real seconds, see §5). The nu
 
 | Meter | Max | Drains from | Restored by | At zero |
 | --- | --- | --- | --- | --- |
-| Thirst | 100 | 6/min at rest; ×2 in direct sun (day phase, on land, no shade), ×3 swimming instead of the sun, ×0.5 at night; +0.25/s while working the raft | Coconut 15, rain cup 25, still 40, well 30 | Health drains 2/s |
+| Thirst | 100 | 6/min at rest; ×2 in direct sun (day phase, on land, no shade), ×3 swimming instead of the sun, ×0.5 at night; +0.25/s while working the raft | Coconut 15, rain cup 25, still cup 40 (a solar still or the pot distilling seawater), well 30 | Health drains 2/s |
 | Hunger | 100 | 3/min, ×2 while crafting or swimming | Crab 20, fish 30, eggs 10, sea grapes 5 | Energy capped at 50, and health drains 0.2/s (`la-travesia`) |
 | Heat | 0 (cool) → 100 (rises; decided 2026-11-05) | Rises 45/min in direct sun between 10:00 and 16:00, ×2 in scorching calm; at sea as on land: the toldo shades a raft's deck, and island-pressure's sea cap of 59 is off since the toldo shipped | Falls 45/min in shade, in water or outside 10:00–16:00; 0 at night | At 100, sunstroke until heat drops below 60: blurred screen, speed −40% |
 | Energy | 100 | Swimming 3/s, building 1/s (the raft's work cost), running 0.5/s | Sleep (+50 per night in shelter), meals (+10), a siesta, and a breather: 5 s with hands off the controls, then +0.5/s up to 25 (el-respiro) | Collapse: can only crawl, and works the raft at a quarter speed |
@@ -130,7 +130,7 @@ Night is cooler (thirst ×0.5) but dark. Searchlights, crocodiles and crabs come
 | Nails, resin, cloth | Wrecks, camps | Upgrades |
 | Keepsakes | Found texts, NPC gifts | Morale, run modifiers |
 
-**Crafting** happens at a workbench (any flat rock or wreck table). Recipes are data (`.tres`). Core recipes: raft (6 driftwood + 2 tubes + 3 rope), solar still (jug + tarp + rocks), spear (driftwood + knife), rain catcher (tarp + 4 sticks), sail (tarp + mast + rope), mirror signal (any mirror), fire (3 driftwood + dry grass + friction or lighter).
+**Crafting** happens at a workbench (any flat rock or wreck table). Recipes are data (`.tres`). Core recipes: raft (6 driftwood + 2 tubes + 3 rope), solar still (plastic jug + nailon, set on the ground; `agua-dulce`), spear (driftwood + knife), rain catcher (tarp + 4 sticks), sail (tarp + mast + rope), mirror signal (any mirror), fire (3 driftwood + dry grass + friction or lighter).
 
 **Fire without a bench** (`fire-anywhere`, 2026-12-08). A *fogatica* is made anywhere on dry ground by holding E with 2 driftwood and 1 tinder in the bag: 12 s and 10 energy by friction, 1 s with a lighter. It is not made in water or within 1.5 tiles of the raft, its site or another structure. It burns 150 s, half a night, and leaves nothing. Any fire in its last 60 s burns low and takes 1 driftwood for 90 s more ("Echarle leña a la candela"). It does everything the bench's fire does: +5 morale when lit, company at night within 5 tiles, crabs stay out of its light, and patrols see it. Every reef has 2 dry grass in the scrub and 8 driftwood against the raft's 6, so the first fogatica is free and every stick after it comes out of the raft or a mend. A squall puts any fire out after 5 s.
 
