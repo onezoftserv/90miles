@@ -255,6 +255,44 @@ func test_back_before_the_host_noticed_takes_over() -> void:
 	assert_eq(host.peer_ids().size(), 2, "still two players: the host and Papo")
 
 
+func test_in_a_full_party_back_before_the_host_noticed_takes_over() -> void:
+	# coop-party-run: four players; Papo's game crashed and comes back before the host noticed. The
+	# network has room for his new connection, and he takes his player back.
+	var host := net.add_host(_island)
+	var stale := await net.join(_as(papo))
+	assert_not_null(stale)
+	if stale == null:
+		return
+	for i: int in 2:
+		assert_not_null(await net.join(_as(PlayerIdentity.create(), "Otro%d" % i)))
+	var stale_id: int = net.peer_id(stale)
+	var papo_body := host.body(stale_id)
+	assert_true(host.party_full(), "four players")
+	net.freeze(stale)
+	await wait_process_frames(5)
+	var back := await net.join(_as(papo))
+	assert_not_null(back, "Papo joins again while his old connection fills the party")
+	if back == null:
+		return
+	assert_same(host.body(net.peer_id(back)), papo_body, "he takes back the same body")
+	var closed := func() -> bool: return not host.multiplayer.get_peers().has(stale_id)
+	assert_true(await wait_until(closed, TIMEOUT_S), "the host closed the old connection")
+	assert_eq(host.peer_ids().size(), 4, "still four players")
+
+
+func test_a_new_player_past_a_full_party_is_told_it_is_full() -> void:
+	var host := net.add_host(_island)
+	for i: int in 3:
+		assert_not_null(await net.join(_as(PlayerIdentity.create(), "Otro%d" % i)))
+	var fifth := net.add_client(_as(PlayerIdentity.create(), "Quinto"))
+	var refused: Array[bool] = [false]
+	NetManager.join_failed.connect(func() -> void: refused[0] = NetManager.last_failure == NetFailure.Reason.FULL, CONNECT_ONE_SHOT)
+	var gone := func() -> bool: return refused[0] and not _connected(fifth)
+	assert_true(await wait_until(gone, TIMEOUT_S), "the fifth is told the party is full and let go")
+	assert_eq(host.peer_ids().size(), 4, "the four players stay")
+	assert_eq(host.roster.size(), 4, "and only they are listed")
+
+
 func test_a_takeover_while_the_old_copy_still_sends_is_clean() -> void:
 	# A second copy of Papo's game joins while the first is still connected and sending. The host
 	# can read the old copy's packets behind the join request in one poll; none may log an engine

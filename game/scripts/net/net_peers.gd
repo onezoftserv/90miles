@@ -17,12 +17,14 @@ const TIMEOUT_MIN_MS: int = 15000
 const TIMEOUT_MAX_MS: int = 30000
 
 
-## A server peer on `port` (0 picks a free one) for up to MAX_PLAYERS - 1 clients, or null.
+## A server peer on `port` (0 picks a free one), or null. It takes MAX_PLAYERS clients, one more than
+## a full party: a player whose game crashed connects again before the host has noticed and takes
+## its player back; the session turns any other one away (coop-party-run).
 static func create_server(port: int) -> MultiplayerPeer:
 	if port < 0 or port > MAX_PORT:
 		return null
 	var peer := ENetMultiplayerPeer.new()
-	if peer.create_server(port, MAX_PLAYERS - 1) != OK:
+	if peer.create_server(port, MAX_PLAYERS) != OK:
 		return null
 	return peer
 

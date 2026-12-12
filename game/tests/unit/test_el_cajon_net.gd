@@ -161,3 +161,22 @@ func test_every_peer_sees_the_stove_lit() -> void:
 	assert_true(await wait_until(func() -> bool: return _raft(client).stove.pot.mounted, TIMEOUT_S), "and the pot on it")
 	_raft(host).stove.advance(RaftBaseTuning.standard().stove_burn_s)
 	assert_true(await wait_until(func() -> bool: return not _raft(client).stove.lit, TIMEOUT_S), "and out when it burns out")
+
+
+# coop-party-run: a launched raft leaves the tree at once and is freed at the frame's end; a message
+# the host sent before it heard of the launch (the locker unloading) still reaches it there, and is
+# dropped without an error.
+func test_a_message_for_a_launched_raft_is_dropped() -> void:
+	var both := await _join_fitted([CAJON, FOGON])
+	if both.is_empty():
+		return
+	var client := both[1]
+	var raft := _raft(client)
+	var integrity: float = raft.integrity
+	client.remove_child(raft)
+	raft.receive_locker(6, [])
+	raft.receive_stove(true, false, "", false)
+	raft.receive_state(1.0, 300.0, [], &"")
+	assert_eq(raft.integrity, integrity, "the state is not applied")
+	assert_false(raft.stove != null and raft.stove.lit, "nor the stove's")
+	raft.free()
