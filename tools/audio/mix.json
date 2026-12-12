@@ -1,0 +1,22 @@
+{
+  "about": "The mix (openspec change el-ambiente): every sound of game/resources/sound_bank.tres in one tier. A sound's loudness is its loudest 50 ms window in dBFS plus its bank volume_db; python -I tools/audio/mix.py --check fails when one is further from its tier's target than the tier's tolerance, and --apply moves those to the target. Runtime levels (ambience levels, fades, ducking, the hearing distance) come on top.",
+  "window_s": 0.05,
+  "tiers": {
+    "alarm": {"target_db": -14.0, "tolerance_db": 2.5, "about": "What the player must react to now: hurt, low thirst, the loudhailer, thunder, a hit on the vessel, strikes and stings, the boss, the end of a run.",
+      "ids": ["hurt_hit", "hurt_big", "hurt_drain", "thirst_low", "loudhailer", "thunder", "arrival", "raft_hit", "shark_lunge", "jelly_sting", "big_splash", "boss_sting", "boss_rage", "landing_tune", "lost_tune"]},
+    "cue": {"target_db": -18.0, "tolerance_db": 2.5, "about": "World cues worth noticing: creature hits and cries, sightings, the turtle, the raft, the squad's oars, the rooster, a finished build, the patrol motor.",
+      "ids": ["hit_flesh", "hit_shell", "hit_fish", "creature_death", "moray_rise", "picua_dart", "gull_squawk", "hutia_squeak", "dolphin_chatter", "boat_horn", "net_cut", "munch", "fire_light", "locker_open", "oar_stroke", "rooster", "build_done", "patrol_motor"]},
+    "feedback": {"target_db": -20.0, "tolerance_db": 2.5, "about": "Answers to the player's own actions, heard often: a pickup, a use done, a page, a choice, a swing, a refusal.",
+      "ids": ["pickup", "use_done", "page_turn", "keepsake_pick", "swing", "refuse"]},
+    "soft": {"target_db": -23.0, "tolerance_db": 2.5, "about": "Constant small sounds: steps, strokes, work ticks, the crab's click, the compass, the UI tick.",
+      "ids": ["footstep", "swim_stroke", "work_wood", "work_sand", "work_leaf", "crab_click", "compass_rattle", "ui_tick"]},
+    "bed": {"target_db": -25.0, "tolerance_db": 4.0, "about": "Ambience beds under everything.",
+      "ids": ["sea", "wind", "surf", "monte", "laguna", "birds_day", "rain"]},
+    "night_bed": {"target_db": -30.0, "tolerance_db": 2.5, "about": "The night's crickets: sparse and quiet.",
+      "ids": ["night"]},
+    "music": {"target_db": -23.0, "tolerance_db": 2.0, "about": "Music stems that carry a threat.",
+      "ids": ["music_danger", "music_patrol", "music_boss"]},
+    "calm": {"target_db": -28.0, "tolerance_db": 2.0, "about": "Calm music, kept under the beds' peaks: the night stem and the work radio.",
+      "ids": ["music_night", "radio_faena"]}
+  }
+}

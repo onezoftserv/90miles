@@ -15,6 +15,13 @@ const SFX_PAN: StringName = &"EfectosLado"
 const VOICES: int = 8
 ## A loop level below this counts as silent.
 const SILENT: float = 0.0001
+## el-ambiente: the Ambiente bus (beds and music) ducks under loud effects through a compressor keyed
+## to Efectos: above this level an effect presses the beds down by the ratio, quickly, and lets them
+## back up over the release, so a hit, a sting or the loudhailer is never covered by the sea.
+const DUCK_THRESHOLD_DB: float = -22.0
+const DUCK_RATIO: float = 3.0
+const DUCK_ATTACK_US: float = 8000.0
+const DUCK_RELEASE_MS: float = 350.0
 
 
 ## Adds the two buses under Master unless they are there already.
@@ -26,6 +33,32 @@ static func ensure() -> void:
 		var index: int = AudioServer.bus_count - 1
 		AudioServer.set_bus_name(index, bus_name)
 		AudioServer.set_bus_send(index, MASTER)
+	_ensure_duck()
+
+
+## el-ambiente: the Ambiente bus's sidechain compressor (keyed to Efectos), added once.
+static func duck() -> AudioEffectCompressor:
+	var index: int = AudioServer.get_bus_index(AMBIENCE)
+	if index < 0:
+		return null
+	for i: int in AudioServer.get_bus_effect_count(index):
+		var effect := AudioServer.get_bus_effect(index, i) as AudioEffectCompressor
+		if effect != null:
+			return effect
+	return null
+
+
+static func _ensure_duck() -> void:
+	var index: int = AudioServer.get_bus_index(AMBIENCE)
+	if index < 0 or duck() != null:
+		return
+	var compressor := AudioEffectCompressor.new()
+	compressor.sidechain = SFX
+	compressor.threshold = DUCK_THRESHOLD_DB
+	compressor.ratio = DUCK_RATIO
+	compressor.attack_us = DUCK_ATTACK_US
+	compressor.release_ms = DUCK_RELEASE_MS
+	AudioServer.add_bus_effect(index, compressor)
 
 
 ## patrol-sounds: the side bus's panner, adding the bus (under Efectos) the first time it is asked for.

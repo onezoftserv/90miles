@@ -6,11 +6,14 @@
 script = ExtResource("1_tuning")
 danger_id = &"music_danger"
 patrol_id = &"music_patrol"
-calm_id = &""
+calm_id = &"music_night"
 danger_level = 1.0
 calm_level = 1.0
 calm_level_in_danger = 0.0
-near_states = Array[StringName]([&"NIGHT_THIEF.CHASE", &"NIGHT_THIEF.PINCH", &"NIGHT_RAID.PINCH", &"PATROL_CIRCLE_STRIKE.CIRCLE", &"PATROL_CIRCLE_STRIKE.STRIKE", &"SEARCH_CAPTURE.CHASE"])
+calm_night_only = true
+boss_id = &"music_boss"
+boss_level = 1.0
+near_states = Array[StringName]([&"NIGHT_THIEF.CHASE", &"NIGHT_THIEF.PINCH", &"NIGHT_RAID.PINCH", &"PATROL_CIRCLE_STRIKE.CIRCLE", &"PATROL_CIRCLE_STRIKE.STRIKE", &"HIDDEN_AMBUSH.RISE", &"PACK_SWARM.DART", &"TIGER_HUNT.CIRCLE", &"TIGER_HUNT.STRIKE", &"SEARCH_CAPTURE.CHASE"])
 island_states = Array[StringName]([&"NIGHT_RAID.MARCH", &"NIGHT_RAID.PINCH", &"NIGHT_RAID.STEAL", &"NIGHT_RAID.HOLD", &"PATROL_ROUTE.ALERT_LOCK", &"PATROL_ROUTE.ALERT_SEARCH", &"PATROL_ROUTE.CHASE", &"SEARCH_CAPTURE.SEARCH", &"SEARCH_CAPTURE.POINT_SEARCH", &"SEARCH_CAPTURE.WALK", &"SEARCH_CAPTURE.CHASE", &"SEARCH_CAPTURE.ESCORT"])
 engage_tiles = 7.0
 disengage_tiles = 11.0

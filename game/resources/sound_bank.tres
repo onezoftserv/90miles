@@ -52,6 +52,16 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/locker_open.wav" id="lb_locker_open"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/page_turn.wav" id="lb_page_turn"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/keepsake_pick.wav" id="lb_keepsake_pick"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/birds_day.wav" id="ea_birds_day"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/rain.wav" id="ea_rain"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/music_night.wav" id="ea_music_night"]
+[ext_resource type="AudioStream" path="res://assets/audio/loops/music_boss.wav" id="ea_music_boss"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/landing_tune.wav" id="ea_landing_tune"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/lost_tune.wav" id="ea_lost_tune"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/rooster.wav" id="ea_rooster"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/refuse.wav" id="ea_refuse"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/ui_tick.wav" id="ea_ui_tick"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/build_done.wav" id="ea_build_done"]
 
 [sub_resource type="Resource" id="Resource_sea"]
 script = ExtResource("2_data")
@@ -106,7 +116,7 @@ script = ExtResource("2_data")
 id = &"pickup"
 stream = ExtResource("7_pickup")
 bus = 0
-volume_db = -12.0
+volume_db = -17.5
 loop = false
 pitch_spread = 0.04
 min_interval_s = 0.08
@@ -178,7 +188,7 @@ script = ExtResource("2_data")
 id = &"raft_hit"
 stream = ExtResource("13_raft_hit")
 bus = 0
-volume_db = -6.0
+volume_db = -2.5
 loop = false
 pitch_spread = 0.1
 min_interval_s = 0.12
@@ -226,7 +236,7 @@ script = ExtResource("2_data")
 id = &"compass_rattle"
 stream = ExtResource("17_compass_rattle")
 bus = 0
-volume_db = -13.0
+volume_db = -10.5
 loop = false
 pitch_spread = 0.05
 min_interval_s = 0.25
@@ -346,7 +356,7 @@ script = ExtResource("2_data")
 id = &"surf"
 stream = ExtResource("w8_surf")
 bus = 1
-volume_db = -9.0
+volume_db = -13.5
 loop = true
 pitch_spread = 0.0
 min_interval_s = 0.0
@@ -394,7 +404,7 @@ script = ExtResource("2_data")
 id = &"hit_shell"
 stream = ExtResource("lb_hit_shell")
 bus = 0
-volume_db = -9.0
+volume_db = -5.5
 loop = false
 pitch_spread = 0.08
 min_interval_s = 0.06
@@ -490,7 +500,7 @@ script = ExtResource("2_data")
 id = &"picua_dart"
 stream = ExtResource("lb_picua_dart")
 bus = 0
-volume_db = -9.0
+volume_db = -5.5
 loop = false
 pitch_spread = 0.08
 min_interval_s = 0.3
@@ -526,7 +536,7 @@ script = ExtResource("2_data")
 id = &"boss_sting"
 stream = ExtResource("lb_boss_sting")
 bus = 0
-volume_db = -4.0
+volume_db = -6.5
 loop = false
 pitch_spread = 0.0
 min_interval_s = 2.0
@@ -562,7 +572,7 @@ script = ExtResource("2_data")
 id = &"dolphin_chatter"
 stream = ExtResource("lb_dolphin_chatter")
 bus = 0
-volume_db = -8.0
+volume_db = -13.0
 loop = false
 pitch_spread = 0.05
 min_interval_s = 1.0
@@ -574,7 +584,7 @@ script = ExtResource("2_data")
 id = &"boat_horn"
 stream = ExtResource("lb_boat_horn")
 bus = 0
-volume_db = -6.0
+volume_db = -9.5
 loop = false
 pitch_spread = 0.0
 min_interval_s = 1.0
@@ -586,7 +596,7 @@ script = ExtResource("2_data")
 id = &"net_cut"
 stream = ExtResource("lb_net_cut")
 bus = 0
-volume_db = -8.0
+volume_db = -5.0
 loop = false
 pitch_spread = 0.05
 min_interval_s = 0.3
@@ -598,7 +608,7 @@ script = ExtResource("2_data")
 id = &"munch"
 stream = ExtResource("lb_munch")
 bus = 0
-volume_db = -10.0
+volume_db = -7.0
 loop = false
 pitch_spread = 0.06
 min_interval_s = 0.3
@@ -646,16 +656,136 @@ script = ExtResource("2_data")
 id = &"keepsake_pick"
 stream = ExtResource("lb_keepsake_pick")
 bus = 0
-volume_db = -9.0
+volume_db = -14.5
 loop = false
 pitch_spread = 0.0
 min_interval_s = 0.1
 fade_s = 1.0
 generated = true
 
+[sub_resource type="Resource" id="Resource_birds_day"]
+script = ExtResource("2_data")
+id = &"birds_day"
+stream = ExtResource("ea_birds_day")
+bus = 1
+volume_db = -20.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 4.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_rain"]
+script = ExtResource("2_data")
+id = &"rain"
+stream = ExtResource("ea_rain")
+bus = 1
+volume_db = -16.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 3.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_music_night"]
+script = ExtResource("2_data")
+id = &"music_night"
+stream = ExtResource("ea_music_night")
+bus = 1
+volume_db = -18.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 4.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_music_boss"]
+script = ExtResource("2_data")
+id = &"music_boss"
+stream = ExtResource("ea_music_boss")
+bus = 1
+volume_db = -14.0
+loop = true
+pitch_spread = 0.0
+min_interval_s = 0.0
+fade_s = 1.5
+generated = true
+
+[sub_resource type="Resource" id="Resource_landing_tune"]
+script = ExtResource("2_data")
+id = &"landing_tune"
+stream = ExtResource("ea_landing_tune")
+bus = 0
+volume_db = -5.5
+loop = false
+pitch_spread = 0.0
+min_interval_s = 2.0
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_lost_tune"]
+script = ExtResource("2_data")
+id = &"lost_tune"
+stream = ExtResource("ea_lost_tune")
+bus = 0
+volume_db = -8.0
+loop = false
+pitch_spread = 0.0
+min_interval_s = 2.0
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_rooster"]
+script = ExtResource("2_data")
+id = &"rooster"
+stream = ExtResource("ea_rooster")
+bus = 0
+volume_db = -12.0
+loop = false
+pitch_spread = 0.04
+min_interval_s = 2.0
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_refuse"]
+script = ExtResource("2_data")
+id = &"refuse"
+stream = ExtResource("ea_refuse")
+bus = 0
+volume_db = -15.5
+loop = false
+pitch_spread = 0.0
+min_interval_s = 0.15
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_ui_tick"]
+script = ExtResource("2_data")
+id = &"ui_tick"
+stream = ExtResource("ea_ui_tick")
+bus = 0
+volume_db = -10.0
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.04
+fade_s = 1.0
+generated = true
+
+[sub_resource type="Resource" id="Resource_build_done"]
+script = ExtResource("2_data")
+id = &"build_done"
+stream = ExtResource("ea_build_done")
+bus = 0
+volume_db = -10.0
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+
 [resource]
 script = ExtResource("1_bank")
-entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol"), SubResource("Resource_work_wood"), SubResource("Resource_work_sand"), SubResource("Resource_work_leaf"), SubResource("Resource_radio_faena"), SubResource("Resource_surf"), SubResource("Resource_monte"), SubResource("Resource_laguna"), SubResource("Resource_hit_flesh"), SubResource("Resource_hit_shell"), SubResource("Resource_hit_fish"), SubResource("Resource_creature_death"), SubResource("Resource_swing"), SubResource("Resource_crab_click"), SubResource("Resource_shark_lunge"), SubResource("Resource_moray_rise"), SubResource("Resource_jelly_sting"), SubResource("Resource_picua_dart"), SubResource("Resource_gull_squawk"), SubResource("Resource_hutia_squeak"), SubResource("Resource_boss_sting"), SubResource("Resource_boss_rage"), SubResource("Resource_big_splash"), SubResource("Resource_dolphin_chatter"), SubResource("Resource_boat_horn"), SubResource("Resource_net_cut"), SubResource("Resource_munch"), SubResource("Resource_fire_light"), SubResource("Resource_locker_open"), SubResource("Resource_page_turn"), SubResource("Resource_keepsake_pick")])
+entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol"), SubResource("Resource_work_wood"), SubResource("Resource_work_sand"), SubResource("Resource_work_leaf"), SubResource("Resource_radio_faena"), SubResource("Resource_surf"), SubResource("Resource_monte"), SubResource("Resource_laguna"), SubResource("Resource_hit_flesh"), SubResource("Resource_hit_shell"), SubResource("Resource_hit_fish"), SubResource("Resource_creature_death"), SubResource("Resource_swing"), SubResource("Resource_crab_click"), SubResource("Resource_shark_lunge"), SubResource("Resource_moray_rise"), SubResource("Resource_jelly_sting"), SubResource("Resource_picua_dart"), SubResource("Resource_gull_squawk"), SubResource("Resource_hutia_squeak"), SubResource("Resource_boss_sting"), SubResource("Resource_boss_rage"), SubResource("Resource_big_splash"), SubResource("Resource_dolphin_chatter"), SubResource("Resource_boat_horn"), SubResource("Resource_net_cut"), SubResource("Resource_munch"), SubResource("Resource_fire_light"), SubResource("Resource_locker_open"), SubResource("Resource_page_turn"), SubResource("Resource_keepsake_pick"), SubResource("Resource_birds_day"), SubResource("Resource_rain"), SubResource("Resource_music_night"), SubResource("Resource_music_boss"), SubResource("Resource_landing_tune"), SubResource("Resource_lost_tune"), SubResource("Resource_rooster"), SubResource("Resource_refuse"), SubResource("Resource_ui_tick"), SubResource("Resource_build_done")])
 motor_low_db = -24.0
 motor_high_db = 0.0
 motor_near_tiles = 8.0
@@ -672,3 +802,6 @@ sea_crossing = 1.0
 wind_crossing = 0.6
 wind_squall = 1.0
 night_level = 1.0
+birds_day_level = 1.0
+birds_edge_level = 0.45
+rain_level = 1.0

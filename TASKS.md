@@ -360,6 +360,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `el-chispazo`: a blow on a creature sparks over its body
   - [x] `el-gallo`: a new day's count shows in the sun yellow for 3 s
 - [x] `la-bulla` (OpenSpec change, 2026-12-12): sound for what was silent. Creature voices are data (`CreatureData` "Sounds": hurt, windup, death, state sounds) played placed by `CreatureSounds` on every peer: hits by material, the crab's click, the moray rising, the shark's lunge, the jellyfish sting, the picúas darting, the gull and the hutía; the swing, the death puff, the tiger's boss sting and rage; the dolphins' and the fishing boat's calls, the turtle's net cut and feeding; the raft stove and locker, the Recuerdos page and chime. 23 generated one-shots. `test_creature_sounds_solo.gd` (1 player, offline). Left: the owner listens and retunes.
+- [x] `el-ambiente` (OpenSpec change, 2026-12-12): day birds and rain beds by hour and weather, a night music stem (calm, island only) and a boss stem that replaces the danger stem while a boss bar shows; landing and lost tunes on the summary; rooster on a new day, refusal buzz, list and slot ticks, build knocks. Mix pass: `tools/audio/mix.py` and `mix.json` tiers checked in CI (15 levels moved), and the Ambiente bus ducks under effects. `test_el_ambiente_solo.gd` (1 player, offline).
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 

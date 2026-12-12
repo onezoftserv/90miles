@@ -7,6 +7,7 @@ extends Node
 ##   `hit_serial` grows (its hurt sound, else the tuning's default), a tell as its `windup` starts, a
 ##   cry as its state turns to one its `state_sound_ids` names (the moray rising, the shark's
 ##   strike, the jellyfish's sting, the picúas darting, the tiger driven off).
+## - el-ambiente: two knocks as every BuildPuff appears (a build finished).
 ## - A swing as every SwingArc appears, and a puff as every DeathPuff appears; a creature that
 ##   vanished beside a puff is the one that died there and its death sound plays too.
 ## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged.
@@ -146,7 +147,7 @@ func _on_vanished(at: Vector2, data: CreatureData) -> void:
 func _on_node_added(node: Node) -> void:
 	if not is_instance_valid(session) or not session.is_ancestor_of(node):
 		return
-	if node is SwingArc or node is DeathPuff:
+	if node is SwingArc or node is DeathPuff or node is BuildPuff:
 		# Its place is set just after it is added (DeathPuff) or follows its parent's.
 		_on_drawn.call_deferred(node)
 
@@ -157,6 +158,9 @@ func _on_drawn(node: Node) -> void:
 	var at: Vector2 = (node as Node2D).global_position
 	if node is SwingArc:
 		_place(tuning.swing_id, at)
+		return
+	if node is BuildPuff:
+		_place(tuning.build_done_id, at)
 		return
 	_place(tuning.death_puff_id, at)
 	for i: int in _vanished.size():

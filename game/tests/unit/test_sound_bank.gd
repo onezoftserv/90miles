@@ -14,15 +14,19 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-12, change la-bulla: re-pinned on purpose, the bank gains 23 one-shots: creature hits,
 	# tells and cries, the swing and the death puff, the boss stings, the sightings, the turtle's care,
 	# the raft stove and locker, and the Recuerdos page and chime.
-	"arrival", "big_splash", "boat_horn", "boss_rage", "boss_sting", "compass_rattle", "crab_click",
-	"creature_death", "dolphin_chatter", "fire_light", "footstep", "gull_squawk", "hit_fish", "hit_flesh",
-	"hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting", "keepsake_pick", "laguna",
-	"locker_open", "loudhailer", "monte", "moray_rise", "munch", "music_danger", "music_patrol", "net_cut",
-	"night", "oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_faena", "raft_hit",
-	"sea", "shark_lunge", "surf", "swim_stroke", "swing", "thirst_low", "thunder", "use_done", "wind",
-	"work_leaf", "work_sand", "work_wood",
+	# 2026-12-12, change el-ambiente: re-pinned on purpose, the bank gains the day birds, the rain and
+	# the night and boss music stems (loops on the ambience bus) and six one-shots: the landing and lost
+	# tunes, the rooster, the refusal, the UI tick and the build's knocks.
+	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "build_done",
+	"compass_rattle", "crab_click", "creature_death", "dolphin_chatter", "fire_light", "footstep",
+	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
+	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",
+	"moray_rise", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "net_cut", "night",
+	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_faena", "raft_hit", "rain",
+	"refuse", "rooster", "sea", "shark_lunge", "surf", "swim_stroke", "swing", "thirst_low", "thunder",
+	"ui_tick", "use_done", "wind", "work_leaf", "work_sand", "work_wood",
 ]
-const LOOP_IDS: PackedStringArray = ["laguna", "monte", "music_danger", "music_patrol", "night", "patrol_motor", "radio_faena", "sea", "surf", "wind"]
+const LOOP_IDS: PackedStringArray = ["birds_day", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "night", "patrol_motor", "radio_faena", "rain", "sea", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
 const RECORDING_IDS: PackedStringArray = ["sea", "thunder", "wind"]
 

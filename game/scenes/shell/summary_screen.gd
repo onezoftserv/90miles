@@ -140,8 +140,8 @@ func _hold_buttons(held: bool) -> void:
 func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int = 1) -> void:
 	summary = shown
 	shown_at_s = clock.call()
-	# la-bulla: the libreta's page turns as the summary opens.
-	AudioManager.play_sfx(&"page_turn")
+	# el-ambiente: the summary opens on a tune, bright for a landing, falling for a lost run.
+	AudioManager.play_sfx(&"landing_tune" if shown.ending else &"lost_tune")
 	_hold_buttons(true)
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
 	islands.text = "Islas: %d" % shown.islands_reached

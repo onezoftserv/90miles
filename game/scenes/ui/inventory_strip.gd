@@ -33,6 +33,8 @@ signal use_sent(slot: int, use_index: int, target_peer: int)
 signal give_sent(slot: int, target_peer: int)
 
 ## The HUD's fixed budget (ui-shell "HUD layout").
+## el-ambiente: the buzz of every refusal (a use, a hand-over, a recipe).
+const REFUSE_SOUND: StringName = &"refuse"
 const VIEW_SIZE: Vector2 = Vector2(640.0, 360.0)
 const SLOT_GAP: float = 2.0
 const BOTTOM_MARGIN: float = 4.0
@@ -442,6 +444,7 @@ func _begin_use() -> void:
 	var reason: ItemUser.Reason = use_reason(plan, selected)
 	if reason != ItemUser.Reason.OK:
 		notice.show_line(refusal_line(reason, selected, plan.use_index, plan.target))
+		AudioManager.play_sfx(REFUSE_SOUND)
 		return
 	_use_plan = plan
 	_use_slot = selected
@@ -524,6 +527,7 @@ func _begin_give() -> void:
 	var reason: HandOver.Reason = HandOver.check(body, selected, to, at_sea())
 	if reason != HandOver.Reason.OK:
 		notice.show_line(HandOver.refusal_line(reason, session.player_name(session.peer_of(to)), text, _locale()))
+		AudioManager.play_sfx(REFUSE_SOUND)
 		return
 	_give_slot = selected
 	_give_item_id = body.inventory.slots[selected].item_id
@@ -562,6 +566,7 @@ func _on_give_refused(reason: int, to_peer: int) -> void:
 	if not _has_body() or session == null or not is_instance_valid(session) or notice == null:
 		return
 	notice.show_line(HandOver.refusal_line(reason as HandOver.Reason, session.player_name(to_peer), text, _locale()))
+	AudioManager.play_sfx(REFUSE_SOUND)
 
 
 ## The item line with the give key added when a teammate is in reach and it fits `max_chars`:

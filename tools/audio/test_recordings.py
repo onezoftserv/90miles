@@ -119,6 +119,9 @@ SPEC_IDS = {
     # 2026-12-12, change la-bulla: creature hits, tells and cries, the swing, the puff, the boss, the
     # sightings, the turtle's care, the raft stove and locker, the Recuerdos page and chime.
     "hit_flesh", "hit_shell", "hit_fish", "creature_death", "swing", "crab_click", "shark_lunge", "moray_rise", "jelly_sting", "picua_dart", "gull_squawk", "hutia_squeak", "boss_sting", "boss_rage", "big_splash", "dolphin_chatter", "boat_horn", "net_cut", "munch", "fire_light", "locker_open", "page_turn", "keepsake_pick",
+    # 2026-12-12, change el-ambiente: day birds, rain, the night and boss stems, the landing and lost
+    # tunes, the rooster, the refusal, the UI tick and the build's knocks.
+    "birds_day", "rain", "music_night", "music_boss", "landing_tune", "lost_tune", "rooster", "refuse", "ui_tick", "build_done",
 }
 
 

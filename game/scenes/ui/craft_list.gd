@@ -222,6 +222,8 @@ func highlight(index: int) -> void:
 	if index < 0 or index >= _recipes.size() or index == highlighted:
 		return
 	highlighted = index
+	# el-ambiente: a tick as the highlight moves.
+	AudioManager.play_sfx(&"ui_tick")
 	_show()
 
 
@@ -241,6 +243,8 @@ func choose(index: int) -> bool:
 	if not refusal.is_empty():
 		_shaking = index
 		_shake_s = 0.0
+		# el-ambiente: the refusal's buzz with the shake.
+		AudioManager.play_sfx(InventoryStrip.REFUSE_SOUND)
 		if notice != null:
 			notice.show_line(text.refusal(refusal, _locale()))
 		return false
