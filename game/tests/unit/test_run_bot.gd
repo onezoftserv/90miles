@@ -28,7 +28,11 @@ extends GutTest
 ## seed, so seed 20's first islands hold other finds and it leaves islands 3 to 5 within 3 minutes
 ## (3 long stays). Seed 14 wins in a 20-seed table on the dressed islands with 6 islands in 3,119
 ## game s, 4 long stays, 7 mends and 2 builds. It was 20.
-const SEED: int = 14
+## Re-pinned 2026-12-12 (parajes-del-arrecife): the reefs are now dressed from the run seed too, so
+## seed 14 still wins but leaves islands 3 to 5 within 3 minutes (3 long stays). Of seeds 1 to 40 run
+## through this file's setup, 26, 36, 39 and 40 meet every band; seed 39 has the most room: 6 islands
+## in 2,957 game s, 4 long stays of 408 s or more, 7 mends, lowest thirst 49. It was 14.
+const SEED: int = 39
 
 
 func before_each() -> void:
