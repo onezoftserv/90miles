@@ -54,6 +54,9 @@ extends Resource
 @export var breather_energy_per_s: float = 0.0
 ## A breather never lifts energy past this (and never past the starving cap).
 @export var breather_energy_cap: float = 0.0
+## la-orilla: energy per second a winded body floating in the water gets back (0: the breather's
+## rate). It floats, its strokes ignored, until it is back at the breather's cap.
+@export var winded_energy_per_s: float = 0.0
 
 @export_group("Morale")
 @export var morale_alone_night_per_s: float

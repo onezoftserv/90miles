@@ -95,6 +95,8 @@ var auto_advance: bool = true
 ## island's RestKeeper writes it on every peer; a resting body lies still like a tied-down rider.
 var rest_state: int = 0
 var _interact_was_held: bool = false
+## la-orilla: out of energy in the water: floats, strokes ignored, until it has its breath back.
+var winded: bool = false
 
 @onready var meters: SurvivalMeters = $SurvivalMeters
 @onready var camera: Camera2D = $Camera
@@ -160,7 +162,8 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		if with_interaction:
 			_update_interaction(delta)
 		var cell := cell()
-		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 else intent
+		_update_winded(cell)
+		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 or winded else intent
 		if heavy_hands:
 			step_intent = MoveIntent.create(step_intent.direction, false, step_intent.crouch, step_intent.interact_held)
 		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell), terrain.is_shaded(cell))
@@ -261,6 +264,21 @@ func _float_factor(at: Vector2i) -> float:
 	return Flotador.swim_speed_factor(self) if TerrainQuery.is_water(terrain.terrain_at(at)) else 1.0
 
 
+# la-orilla (first-time player review, 2026-12-12): a swimmer who ran dry floated with the arrows held
+# and never got a breather (a stroke is not "still"), so a newcomer could sit adrift for minutes. Now
+# running dry in the water winds the body: it floats on the current, its strokes ignored, and gets its
+# breath back (SurvivalTuning.winded_energy_per_s) up to the breather's cap, then swims again. Land
+# ends it at once. Not on a crossing, which runs its own swim.
+func _update_winded(at: Vector2i) -> void:
+	if not TerrainQuery.is_water(terrain.terrain_at(at)) or _departed() or meters.tuning == null:
+		winded = false
+		return
+	if meters.energy <= MovementModel.EXHAUSTED_EPSILON:
+		winded = true
+	elif winded and meters.energy >= minf(meters.tuning.breather_energy_cap, meters.energy_cap()) - 0.001:
+		winded = false
+
+
 ## The terrain cell under the body.
 func cell() -> Vector2i:
 	return Vector2i(floori(position.x / TILE_SIZE), floori(position.y / TILE_SIZE))
@@ -285,7 +303,8 @@ func _meter_context() -> MeterContext:
 	context.drying_fire = meters.wetness > 0.0 and meters.soak != null and _near_lit_fire(meters.soak.fire_dry_tiles * TILE_SIZE)
 	# el-respiro: a breather needs hands off the controls (a float on the current still counts).
 	# float-breather: a dive is a swim under their own power even with no direction.
-	context.still = intent.direction == Vector2.ZERO and not intent.interact_held and not downed and not captive and rest_state == 0 and movement_state != MovementStep.Move.DIVE
+	context.winded = winded
+	context.still = (intent.direction == Vector2.ZERO or winded) and not intent.interact_held and not downed and not captive and rest_state == 0 and movement_state != MovementStep.Move.DIVE
 	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s
 	return context
 

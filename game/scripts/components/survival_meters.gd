@@ -436,7 +436,9 @@ func _breathe(delta: float, context: MeterContext) -> void:
 	_still_s += delta
 	var cap: float = minf(tuning.breather_energy_cap, energy_cap())
 	if _still_s >= tuning.breather_delay_s and energy < cap:
-		energy = minf(energy + tuning.breather_energy_per_s * delta, cap)
+		# la-orilla: a winded swimmer floating gets their breath back at their own rate.
+		var rate: float = tuning.winded_energy_per_s if context.winded and tuning.winded_energy_per_s > 0.0 else tuning.breather_energy_per_s
+		energy = minf(energy + rate * delta, cap)
 
 
 ## True while a breather is giving energy back (the HUD's hint and the tests read it).

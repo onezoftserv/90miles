@@ -379,7 +379,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 
 - [x] First-time player review (2026-12-12; ranked findings in the change's design.md):
   - [x] `primera-vez`: the clock says "en 14h" (it read as two in the afternoon at dawn), a newer speech bubble moves above an older one it would cover, and a profile's first two runs get a "Cómo se juega" page with the bound keys after the promise. Capture: `tests/manual/capture_newcomer.tscn`.
-  - [ ] Next from the review: say why swimming empties energy; dead time adrift at 0 energy; islands 3-5 as pit stops; where water comes from on the reefs; the first-launch name box over the menu
+  - [x] `la-orilla`: a swimmer who runs dry floats with strokes ignored and gets their breath back (1.5 a second to 25) instead of staying adrift while holding the arrows; "swimming tires" and "winded" lines; the name box darkens the title more. Decided: no drink spots on the reefs, islands 3-5 keep their length (design.md D5, D6)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 

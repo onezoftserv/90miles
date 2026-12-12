@@ -165,6 +165,8 @@ func test_solo_a_direction_or_a_held_interact_is_not_still() -> void:
 
 # float-breather: the real body in deep water, moved by the real movement step. Energy above 0 puts a
 # body in the water in its swim state even with hands off, which must not end the breather.
+# la-orilla: a body that ran dry in the water is winded: it gets its breath back at the winded rate
+# (1.5 a second) and its strokes are ignored until it reaches the breather's cap.
 func test_solo_a_float_gets_its_breath_back_on_the_real_body() -> void:
 	var body: PlayerBody = await _solo_body()
 	(body.terrain as GridTerrain).fill_rect(Rect2i(-50, -50, 100, 100), DataEnums.Terrain.DEEP)
@@ -173,10 +175,14 @@ func test_solo_a_float_gets_its_breath_back_on_the_real_body() -> void:
 	for i: int in 150:
 		body.advance(STEP_S)
 		body._tick_meters(STEP_S)
-	assert_almost_eq(body.meters.energy, 5.0, 0.11, "5 s of wait, 10 s of breath afloat")
+	assert_almost_eq(body.meters.energy, 15.0, 0.2, "5 s of wait, 10 s of breath afloat, winded")
 	body.intent = MoveIntent.create(Vector2.RIGHT)
 	for i: int in 10:
 		body.advance(STEP_S)
 		body._tick_meters(STEP_S)
-	assert_false(body.meters.breathing(), "a stroke ends it")
-	assert_lt(body.meters.energy, 5.0, "and costs energy")
+	assert_true(body.meters.breathing(), "winded: a stroke does not end it")
+	for i: int in 80:
+		body.advance(STEP_S)
+		body._tick_meters(STEP_S)
+	assert_false(body.winded, "breath back at the cap")
+	assert_lt(body.meters.energy, 25.0, "and the next strokes cost energy")
