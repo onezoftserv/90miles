@@ -57,3 +57,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: destilador.png (the solar still, a clear sheet pitched over a plastic jug and held down by two stones, five 16x13 frames: empty, empty with a drop under the sheet, one cup of water in the jug, one cup with a drop, and two cups); destilador_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas raft fittings and tarp sail (art-balsa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: raft_fittings.png (the fittings on a raft, five 32x20 frames: the toldo's blue tarp stretched on sticks with a sag down its middle and knotted corners, a tube fender lashed upright with two turns of rope, the clavazón's nailed cross plank, a blue float drum on its side lashed with rope, and an inner tube's arc stuffed under the bow); raft_sail.png (the tarp sail on its mast, three 32x32 frames: the blue tarp hung square from a driftwood yard and bellied by the wind, furled on the yard and tied, and torn to strips); and their _frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
