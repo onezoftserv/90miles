@@ -151,8 +151,8 @@ func test_raft_progress_reaches_the_client() -> void:
 	assert_true(await wait_until(seen, TIMEOUT_S))
 
 
-# coop-party-run: a raft launched with its locker sends the client nothing for a raft the client
-# has already let go of (the locker unloading came after the departure and found no node there).
+# coop-run-steady: a raft launched with its locker sends the client nothing after the departure: a
+# client that already freed its raft would find no node for it (an engine error there).
 func test_a_raft_launched_with_its_locker_sends_the_client_nothing_late() -> void:
 	var pair := await _pair()
 	var host := pair[0]
@@ -172,6 +172,12 @@ func test_a_raft_launched_with_its_locker_sends_the_client_nothing_late() -> voi
 		var mine := client.get_node_or_null("Raft") as Raft
 		return mine != null and mine.locker != null and mine.locker.contents.count_id(&"coco") == 2
 	assert_true(await wait_until(stowed, TIMEOUT_S), "the client sees the cocos stowed")
+	# A slow client frees its raft before the next packet lands (CI): freed at once here.
+	var theirs_raft := client.get_node("Raft") as Raft
+	var free_now := func(_id: StringName, _peers: Array[int]) -> void:
+		if is_instance_valid(theirs_raft):
+			theirs_raft.free()
+	(client.get_node("Routes") as IslandRoutes).route_started.connect(free_now)
 	raft.interactable.interacted.emit(host.body(1))
 	var gone := func() -> bool: return client.get_node_or_null("Raft") == null
 	assert_true(await wait_until(gone, TIMEOUT_S), "the client lets the raft go")

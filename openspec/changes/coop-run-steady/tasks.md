@@ -1,8 +1,8 @@
 ## 1. Fix
 
+- [x] The locker's unload for a launch sends nothing (`test_escape_routes_net.gd`, the client frees its raft on the departure; fails without the fix)
 - [x] `CoopSession.run_peers`; raft, locker, stove and synced build sites send to it
 - [x] Test: a joiner without the raft yet gets no raft message (`test_el_cajon_net.gd`; fails without the fix)
-- [x] Test: a raft launched with its locker sends the client nothing late (`test_escape_routes_net.gd`)
 
 ## 2. Run script
 
