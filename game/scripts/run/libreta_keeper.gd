@@ -23,6 +23,11 @@ const WORN_BELOW: float = 50.0
 const RAFT_NAME: StringName = &"Raft"
 const LANDED_SIGNAL: StringName = &"journey_landed"
 const LANDED_FLAG: StringName = &"landed"
+## primera-vez: a profile's first this many runs get the "how to play" page after the promise.
+const HOW_TO_PLAY_RUNS: int = 2
+## primera-vez: the actions the page names, in the order its line takes them.
+const HOW_TO_PLAY_ACTIONS: Array[StringName] = [&"run", &"crouch", &"interact", &"use_item"]
+const MOVE_ACTIONS: Array[StringName] = [&"move_up", &"move_left", &"move_down", &"move_right"]
 
 var travel: IslandTravel
 var session: CoopSession
@@ -215,6 +220,33 @@ func _on_player_spawned(peer_id: int, _body: PlayerBody) -> void:
 
 func _show_promise() -> void:
 	_show(book().promise_entry())
+	_show_how_to_play()
+
+
+# primera-vez (first-time player review, 2026-12-12): nothing on screen said how to move, hide or
+# pick things up; only the title's Controls page did. On this peer's first runs the card's next page
+# names the bound keys (the gamepad's when one is plugged in). It waits its turn behind the promise
+# and leaves like any page, or at once on an interact press.
+func _show_how_to_play() -> void:
+	if card == null or not is_instance_valid(card) or perfil == null or perfil.runs >= HOW_TO_PLAY_RUNS:
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var text := HudText.load_default()
+	card.show_page(text.line(&"controls_header", locale), how_to_play_text(text, locale, InputLabels.Device.GAMEPAD if not Input.get_connected_joypads().is_empty() else InputLabels.Device.KEYBOARD))
+
+
+## primera-vez: the "how to play" line with `device`'s keys filled in; walking names the four move
+## keys run together ("WASD"), or one name when they share it (a stick).
+static func how_to_play_text(text: HudText, locale: String, device: InputLabels.Device) -> String:
+	var move: PackedStringArray = []
+	for action: StringName in MOVE_ACTIONS:
+		var label: String = InputLabels.label_for(action, device, text, locale)
+		if not label.is_empty() and not move.has(label):
+			move.append(label)
+	var keys: Array = ["".join(move) if move.size() == 4 and move[0].length() == 1 else "/".join(move)]
+	for action: StringName in HOW_TO_PLAY_ACTIONS:
+		keys.append(InputLabels.label_for(action, device, text, locale))
+	return text.line(&"controls_page", locale) % keys
 
 
 func _show(entry: Dictionary) -> void:

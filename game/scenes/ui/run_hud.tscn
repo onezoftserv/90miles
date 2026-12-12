@@ -46,13 +46,13 @@ theme_type_variation = &"HudPanel"
 [node name="Clock" type="HBoxContainer" parent="PhasePanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 2
 script = ExtResource("12_clock")
 moon_mark = ExtResource("k_clock_moon")
 sun_mark = ExtResource("k_clock_sun")
 
 [node name="Day" type="Label" parent="PhasePanel/Clock"]
-custom_minimum_size = Vector2(48, 0)
+custom_minimum_size = Vector2(33, 0)
 layout_mode = 2
 mouse_filter = 2
 
@@ -67,7 +67,7 @@ script = ExtResource("13_day_strip")
 custom_minimum_size = Vector2(32, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 1
 
 [node name="Mark" type="TextureRect" parent="PhasePanel/Clock/Left"]
 custom_minimum_size = Vector2(5, 5)

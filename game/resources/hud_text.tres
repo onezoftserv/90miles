@@ -230,6 +230,8 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"wasted_other": PackedStringArray("A %s no le hace falta.", "%s doesn't need it.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
+&"controls_header": PackedStringArray("Cómo se juega", "How to play"),
+&"controls_page": PackedStringArray("%s: caminar. %s: correr. %s: agacharte y esconderte. %s: recoger, abrir y trabajar. %s: usar lo que tienes en la mano. Nadar cansa.", "%s: walk. %s: run. %s: crouch and hide. %s: pick up, open and work. %s: use what you hold. Swimming tires you."),
 &"cajon_empty": PackedStringArray("(vacío)", "(empty)"),
 &"cajon_foot": PackedStringArray("[%s] Escoger  [%s] Salir", "[%s] Choose  [%s] Leave"),
 &"cajon_put": PackedStringArray("Guardar: %s", "Stow: %s"),
@@ -409,8 +411,8 @@ clock_words = Dictionary[StringName, PackedStringArray]({
 &"dusk": PackedStringArray("Atardecer", "Dusk"),
 &"night": PackedStringArray("Noche", "Night"),
 &"day": PackedStringArray("Día %d", "Day %d"),
-&"hours": PackedStringArray("%dh", "%dh"),
-&"minutes": PackedStringArray("%dm", "%dm")
+&"hours": PackedStringArray("en %dh", "in %dh"),
+&"minutes": PackedStringArray("en %dm", "in %dm")
 })
 objective_lines = Dictionary[StringName, PackedStringArray]({
 &"gather": PackedStringArray("Arma la balsa: %d/%d %s", "Build the raft: %d/%d %s"),
