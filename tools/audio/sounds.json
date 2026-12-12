@@ -829,6 +829,21 @@
         {"wave": "square", "duty": 0.3, "freq": 420, "to": 300, "length": 0.05, "volume": 0.35, "crush": 5, "env": {"attack": 0.0, "decay": 0.02, "sustain": 0.3, "release": 0.02}, "repeat": {"count": 2, "every_s": 0.14, "decay": 1.0}},
         {"wave": "sine", "freq": 1567.98, "start": 0.3, "length": 0.25, "volume": 0.25, "steps": [[0.08, 2093.0]], "env": {"attack": 0.003, "decay": 0.05, "sustain": 0.4, "release": 0.15}}
       ]
+    },
+    {
+      "id": "cutter_siren",
+      "folder": "sfx",
+      "length_s": 1.4,
+      "about": "el-megafono: the coast guard cutter has spotted the raft: a horn-speaker siren that wails up, down and up again, tinny and crushed, after a key-up crackle.",
+      "parts": [
+        {"wave": "noise", "freq": 11025, "seed": 211, "highpass": 1200, "length": 0.05, "volume": 0.45, "env": {"attack": 0.0, "decay": 0.03, "sustain": 0.3, "release": 0.02}},
+        {"wave": "square", "duty": 0.42, "freq": 640, "to": 1250, "start": 0.04, "length": 0.46, "highpass": 520, "lowpass": 3400, "crush": 6, "volume": 0.75, "vibrato": {"rate": 9, "depth": 0.006}, "env": {"attack": 0.04, "decay": 0.05, "sustain": 0.9, "release": 0.02}},
+        {"wave": "square", "duty": 0.42, "freq": 1250, "to": 700, "start": 0.5, "length": 0.42, "highpass": 520, "lowpass": 3400, "crush": 6, "volume": 0.75, "vibrato": {"rate": 9, "depth": 0.006}, "env": {"attack": 0.0, "decay": 0.05, "sustain": 0.9, "release": 0.02}},
+        {"wave": "square", "duty": 0.42, "freq": 700, "to": 1250, "start": 0.92, "length": 0.46, "highpass": 520, "lowpass": 3400, "crush": 6, "volume": 0.75, "vibrato": {"rate": 9, "depth": 0.006}, "env": {"attack": 0.0, "decay": 0.05, "sustain": 0.9, "release": 0.18}},
+        {"wave": "triangle", "freq": 320, "to": 625, "start": 0.04, "length": 0.46, "highpass": 300, "lowpass": 2400, "volume": 0.3, "env": {"attack": 0.04, "decay": 0.05, "sustain": 0.9, "release": 0.02}},
+        {"wave": "triangle", "freq": 625, "to": 350, "start": 0.5, "length": 0.42, "highpass": 300, "lowpass": 2400, "volume": 0.3, "env": {"attack": 0.0, "decay": 0.05, "sustain": 0.9, "release": 0.02}},
+        {"wave": "triangle", "freq": 350, "to": 625, "start": 0.92, "length": 0.46, "highpass": 300, "lowpass": 2400, "volume": 0.3, "env": {"attack": 0.0, "decay": 0.05, "sustain": 0.9, "release": 0.18}}
+      ]
     }
   ]
 }

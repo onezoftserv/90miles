@@ -399,6 +399,7 @@ The first pass is about 15 retro effects and loops, and no music, which is still
 - **Own events are heard only by their player.** These are the pick-up, the hurt and use cues, low thirst (Sed at 25, where the bar pulses) and the compass rattle.
 - **World events are heard by everyone.** These are the sea (louder at sea), the wind (crossings and squalls), insects at night on an island, thunder (quiet at a squall's warning, loud when it breaks), the patrol motor, the loudhailer, a hit on your raft, and arrival.
 - **The patrol motor.** It swells over the boat's 20 s horizon warning and then follows the boat's distance, so the patrol is heard before it is seen. This is DST's growing hound warning.
+- **The cutter (`el-megafono`).** On the crossing that meets the coast guard cutter, every rider hears it from its side: the same motor rises through its call, holds through the sweep and the chase and fades once the light has passed or lost the raft; the loudhailer sounds on each of its lines (never on the riders' own); a siren wails once when it spots the raft, the cue to paddle for the dark side; and a ram ends on the arrest line, not the arrival.
 - **Sound never carries information alone.** Every cue has something you can see, so a muted player loses nothing. This follows Brogue, which has no audio at all.
 - **Sound never changes the simulation.** A test runs the same run with and without it.
 - **Volume.** The volume setting (Ajustes "Volumen", 0 to 100 %, default 80 %) scales everything.
