@@ -122,6 +122,8 @@ SPEC_IDS = {
     # 2026-12-12, change el-ambiente: day birds, rain, the night and boss stems, the landing and lost
     # tunes, the rooster, the refusal, the UI tick and the build's knocks.
     "birds_day", "rain", "music_night", "music_boss", "landing_tune", "lost_tune", "rooster", "refuse", "ui_tick", "build_done",
+    # 2026-12-12, change el-megafono: the coast guard cutter's siren when it spots the vessel.
+    "cutter_siren",
 }
 
 

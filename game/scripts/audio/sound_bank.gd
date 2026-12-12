@@ -22,6 +22,11 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 ## Tiles at which a boat in sight has faded to motor_far_db; beyond twice this it is silent.
 @export var motor_far_tiles: float = 28.0
 @export var motor_far_db: float = -18.0
+## el-megafono: seconds over which the crossing cutter's motor fades out after a pass or a loss.
+@export var cutter_fade_s: float = 4.0
+## el-megafono: how far to its side (0 centre to 1) the crossing cutter is heard: its motor while it
+## is the louder source, its loudhailer and its siren.
+@export_range(0.0, 1.0) var cutter_pan: float = 0.6
 
 @export_group("Low thirst")
 ## thirst_low plays when thirst falls to this or less: the Sed bar's pulse step (MeterBar.CRITICAL_LOW).

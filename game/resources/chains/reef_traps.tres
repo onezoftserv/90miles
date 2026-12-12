@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="4_parajes"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -29,8 +30,9 @@ hint_en = "The fishing boat passes at night, early and before dawn. A fire on th
 script = ExtResource("2_route")
 route_id = &"turtle"
 chance = 0.7
-hint_es = "La Vieja 'tá enredada en una red cerca de la balsa. Suéltala y dale tres pescaos: carga a dos."
-hint_en = "La Vieja is tangled in a net near the raft. Free her and give her three fish: she carries two."
+starter_poi_id = &"red_fantasma"
+hint_es = "La Vieja 'tá enredada en una red fantasma, trabada en las piedras de la orilla. Suéltala y dale tres pescaos: carga a dos."
+hint_en = "La Vieja is tangled in a ghost net snagged on the rocks of the shore. Free her and give her three fish: she carries two."
 
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
@@ -82,6 +84,15 @@ on_terrain = Array[int]([7])
 apart_tiles = 12
 group = &"scrub"
 
+[sub_resource type="Resource" id="Resource_parajes"]
+script = ExtResource("4_parajes")
+zones = Vector2i(2, 5)
+land_per_zone = 900
+empty_tiles = 10
+apart_tiles = 14
+keep_tiles = 5
+site_tiles = 6
+
 [resource]
 script = ExtResource("1_chain")
 id = &"reef_traps"
@@ -123,7 +134,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 &"lobster_traps": Vector2(12, 45),
 &"palm_grove": Vector2(8, 30),
 &"balsa_vacia": Vector2(20, 45),
-&"uvero": Vector2(10, 40)
+&"uvero": Vector2(10, 40),
+&"red_fantasma": Vector2(12, 40)
 })
 max_attempts = 50
 relaxed_attempts = 5
@@ -140,3 +152,4 @@ set_piece_chance = 0.0
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
+parajes = SubResource("Resource_parajes")

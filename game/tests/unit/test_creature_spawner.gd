@@ -197,6 +197,73 @@ func test_four_players_on_a_two_boat_coast_cay_get_four_boats_45_s_apart() -> vo
 	assert_eq(clocks, [0, 45, 90, 135] as Array[int], "each boat's warning starts 45 s after the one before")
 
 
+# --- los-cuatro: only the island's own boats sweep ---------------------------------------------------
+
+# The member indexes of the boats that sweep at the vigilance's sweep level, sorted.
+func _sweepers() -> Array[int]:
+	var found: Array[int] = []
+	for boat: Creature in _boats():
+		var route := boat.brain as PatrolRoute
+		if route.sweeps:
+			found.append(route.member_index)
+	found.sort()
+	return found
+
+
+# A run seed whose coast cay rolls the second boat.
+func _seed_with_two_boats() -> int:
+	for run_seed: int in range(1, 40):
+		if await _coast_boats(run_seed) == 2:
+			return run_seed
+	return -1
+
+
+func test_solo_every_boat_is_the_islands_own_and_sweeps() -> void:
+	_spawner(1)
+	assert_eq(_sweepers(), [0] as Array[int], "the sandbar's one boat sweeps")
+	session.queue_free()
+	await get_tree().process_frame
+	var seed_with_two: int = await _seed_with_two_boats()
+	assert_gt(seed_with_two, 0, "some seed rolls the second boat")
+	_spawner(1, null, COAST_CAY, seed_with_two)
+	assert_eq(_sweepers(), [0, 1] as Array[int], "a lone player's coast cay with two boats: both sweep, as before")
+
+
+func test_a_bigger_partys_extra_boats_never_sweep() -> void:
+	_spawner(4)
+	assert_eq(_boats().size(), 3)
+	assert_eq(_sweepers(), [0] as Array[int], "four on the sandbar: its own boat sweeps, the party's two do not")
+	session.queue_free()
+	await get_tree().process_frame
+	var seed_with_two: int = await _seed_with_two_boats()
+	_spawner(4, null, COAST_CAY, seed_with_two)
+	assert_eq(_boats().size(), 4)
+	assert_eq(_sweepers(), [0, 1] as Array[int], "four on a two-boat coast cay: the island's two sweep")
+
+
+func test_four_players_on_the_sandbar_meet_the_one_sweep_a_lone_player_meets() -> void:
+	_spawner(4)
+	spawner.world.weather_override = GameState.content.get_entry(&"weather", &"calm") as WeatherData
+	var patrol: PatrolData = _boats()[0].data.patrol
+	# A long stay with a raft on the beach: past the sweep level for every boat at once.
+	spawner.world.stay_s = patrol.vigil_after_s[patrol.vigil_sweep_level - 1] + 1.0
+	var swept: Array[int] = []
+	for boat: Creature in _boats():
+		var route := boat.brain as PatrolRoute
+		boat.patrol_alerted.connect(func(cause: StringName, _at: Vector2) -> void:
+			if cause == &"sweep":
+				swept.append(route.member_index))
+	# Ten minutes: each boat is on its lap several times, and the first squad has long rowed out.
+	for i: int in 6000:
+		for node: Node in session.entities.get_children():
+			var creature := node as Creature
+			if creature != null and not creature.is_queued_for_deletion():
+				creature.advance(0.1)
+	assert_eq(swept, [0] as Array[int], "one sweep, by the island's own boat")
+	for boat: Creature in _boats():
+		assert_false((boat.brain as PatrolRoute).sweep_due(), "no boat still owes a sweep")
+
+
 func test_one_boat_alone_starts_its_horizon_at_once() -> void:
 	_spawner()
 	assert_eq((_boats()[0].brain as PatrolRoute).clock_s, 0.0)

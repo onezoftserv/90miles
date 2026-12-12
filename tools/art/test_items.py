@@ -156,11 +156,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # bundle), 91 -> 98.
         # 2026-12-11, los-recuerdos: the six keepsakes, hand drawn, 98 -> 104.
         # 2026-12-12, el-nido: the turtle eggs, raw and roasted, hand drawn, 104 -> 106.
-        # 2026-12-12, alfredo: the expired pills, hand drawn, 106 -> 107.
+        # 2026-12-12, agua-dulce: the nailon (the solar still's plastic sheet), hand drawn, 106 -> 107.
+        # 2026-12-12, alfredo: the expired pills, hand drawn, 107 -> 108.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 107)
-        self.assertEqual(len(set(ids)), 107)
+        self.assertEqual(len(ids), 108)
+        self.assertEqual(len(set(ids)), 108)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

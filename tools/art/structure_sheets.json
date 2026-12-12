@@ -1040,6 +1040,48 @@
       ]
     },
     {
+      "out": "structures/rancho.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "rancho.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/faro_muerto.png",
+      "frame": [
+        24,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "faro_muerto.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/palo_de_los_nombres.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "palo_de_los_nombres.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_radio.png",
       "frame": [
         16,
@@ -2014,6 +2056,86 @@
               0,
               32,
               32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/red_fantasma.png",
+      "frame": [
+        32,
+        16
+      ],
+      "outline": "#323c39",
+      "frames": [
+        [
+          {
+            "hand": "red_fantasma.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/destilador.png",
+      "frame": [
+        16,
+        13
+      ],
+      "frames": [
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              0,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              16,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              32,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              48,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              64,
+              0,
+              16,
+              13
             ]
           }
         ]

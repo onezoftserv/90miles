@@ -17,6 +17,16 @@ const TUNING_PATH: String = "res://resources/meter_voice_tuning.tres"
 ## la-orilla: the water's line sets in the same dialogue.
 const SWIM_KEY: StringName = &"swim_first"
 const WINDED_KEY: StringName = &"winded"
+## agua-dulce (ui-shell "Spoken water know-how"): how to make water, said when the player holds what
+## it takes (`_know_how_key`).
+const STILL_HINT_KEY: StringName = &"still_hint"
+const DISTIL_HINT_KEY: StringName = &"distil_hint"
+const RAIN_HINT_KEY: StringName = &"rain_hint"
+const RAIN_WEATHER_ID: StringName = &"squall"
+const JUG_ID: StringName = &"plastic_jug"
+const NAILON_ID: StringName = &"nailon"
+const POT_ID: StringName = &"caldero"
+const CATCHER_KIT_ID: StringName = &"rain_catcher_kit"
 
 var session: CoopSession = null
 var tuning: MeterVoiceTuning = load(TUNING_PATH) as MeterVoiceTuning
@@ -32,6 +42,10 @@ var _swam: Dictionary[int, bool] = {}
 var _winded_said: Dictionary[int, bool] = {}
 # el-recomendado: dialogue id -> its line sets, read once.
 var _own_lines: Dictionary[StringName, DeathLines] = {}
+# agua-dulce: "peer/key/island" for each know-how line said, and the peers who heard the rain line
+# in the warning now falling due.
+var _hints_said: Dictionary[String, bool] = {}
+var _rain_said: Dictionary[int, bool] = {}
 
 
 func bind(run_session: CoopSession) -> void:
@@ -73,6 +87,8 @@ func tick(delta: float) -> void:
 			continue
 		var key: StringName = _water_key(peer_id, player)
 		if key == &"":
+			key = _know_how_key(peer_id, player)
+		if key == &"":
 			key = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
 		if key == &"":
 			continue
@@ -104,6 +120,78 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""
+
+
+## agua-dulce (ui-shell "Spoken water know-how"): the line that tells `player` how to make water with
+## what they carry, each due once per island (the rain line once per squall warning): RAIN_HINT_KEY in
+## a squall's warning with the packed catcher in the bag; STILL_HINT_KEY thirsty with a nailon and a
+## jug and no still standing; DISTIL_HINT_KEY thirsty near a lit fire with a jug and the pot (carried
+## or standing on that fire). "" when none is due or the player cannot speak now. A peer reads the
+## bag it knows (its own player's; every bag on the host).
+func _know_how_key(peer_id: int, player: PlayerBody) -> StringName:
+	var warned: bool = _squall_warned()
+	if not warned:
+		_rain_said.clear()
+	if _quiet(player) or player.inventory == null:
+		return &""
+	var bag: Inventory = player.inventory
+	if warned and not _rain_said.has(peer_id) and bag.count_id(CATCHER_KIT_ID) > 0:
+		_rain_said[peer_id] = true
+		return RAIN_HINT_KEY
+	if player.meters.thirst >= tuning.hint_thirst or bag.count_id(JUG_ID) <= 0:
+		return &""
+	var island: int = _island_number()
+	if bag.count_id(NAILON_ID) > 0 and not _said(peer_id, STILL_HINT_KEY, island) and not _still_standing():
+		_hints_said[_hint_key(peer_id, STILL_HINT_KEY, island)] = true
+		return STILL_HINT_KEY
+	if not _said(peer_id, DISTIL_HINT_KEY, island) and _pot_fire_near(player, bag.count_id(POT_ID) > 0):
+		_hints_said[_hint_key(peer_id, DISTIL_HINT_KEY, island)] = true
+		return DISTIL_HINT_KEY
+	return &""
+
+
+# Whether a squall is warned and not yet falling (the sky every peer holds).
+func _squall_warned() -> bool:
+	var sky: WorldSky = WeatherManager.sky if WeatherManager != null else null
+	if sky == null or sky.weather == null or sky.weather.pending == null:
+		return false
+	return sky.weather.pending.id == RAIN_WEATHER_ID
+
+
+# The island the run is on, as a key: every island loads a fresh terrain, so its instance id changes
+# with each landing (no class reference to IslandTravel here: it preloads the island scene, and the
+# island scene's HUD reaching back to it would load that scene empty).
+func _island_number() -> int:
+	return session.terrain.get_instance_id() if session != null and session.terrain != null else 0
+
+
+func _hint_key(peer_id: int, key: StringName, island: int) -> String:
+	return "%d/%s/%d" % [peer_id, key, island]
+
+
+func _said(peer_id: int, key: StringName, island: int) -> bool:
+	return _hints_said.has(_hint_key(peer_id, key, island))
+
+
+# Whether a solar still stands on the island now.
+func _still_standing() -> bool:
+	return not get_tree().get_nodes_in_group(SolarStill.GROUP).is_empty() if is_inside_tree() else false
+
+
+# Whether a lit fire stands within the tuning's tiles of `player` with a pot on it, or any pot at
+# all when `carries_pot`.
+func _pot_fire_near(player: PlayerBody, carries_pot: bool) -> bool:
+	if not is_inside_tree():
+		return false
+	var reach_px: float = tuning.hint_fire_tiles * PlayerBody.TILE_SIZE
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var fire := node as Node2D
+		if fire == null or fire.global_position.distance_to(player.global_position) > reach_px:
+			continue
+		var pot := fire.get_node_or_null(NodePath(Caldero.NODE_NAME)) as Caldero
+		if carries_pot or (pot != null and pot.mounted):
+			return true
+	return false
 
 
 ## el-recomendado: the line sets `player` speaks from: their background's own dialogue when it has

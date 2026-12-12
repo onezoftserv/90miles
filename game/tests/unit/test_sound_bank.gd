@@ -17,8 +17,10 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-12, change el-ambiente: re-pinned on purpose, the bank gains the day birds, the rain and
 	# the night and boss music stems (loops on the ambience bus) and six one-shots: the landing and lost
 	# tunes, the rooster, the refusal, the UI tick and the build's knocks.
+	# 2026-12-12, change el-megafono: re-pinned on purpose, the bank gains the coast guard cutter's
+	# siren (cutter_siren, a one-shot), played when the cutter spots the vessel on a crossing.
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "build_done",
-	"compass_rattle", "crab_click", "creature_death", "dolphin_chatter", "fire_light", "footstep",
+	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dolphin_chatter", "fire_light", "footstep",
 	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
 	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",
 	"moray_rise", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "net_cut", "night",

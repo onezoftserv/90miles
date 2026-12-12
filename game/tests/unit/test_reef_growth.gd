@@ -351,8 +351,12 @@ func test_the_same_reef_on_every_peer() -> void:
 		var client: GeneratedIsland = IslandGenerator.generate(1, index, theirs)
 		assert_eq(client.island_hash, host.island_hash, "island %d, run seed 1: the same hash from another copy of the template" % index)
 		assert_eq(IslandLayoutWriter.write(client.layout), IslandLayoutWriter.write(host.layout), "island %d: the same text" % index)
+		# parajes-del-arrecife: a run's island is the generated one dressed with its parajes, and its
+		# text (the dressing written after the rest) still fits receive_island.
 		var resolved: Dictionary = IslandSource.resolve(REEF, index, 1)
-		assert_eq(resolved["island_hash"], host.island_hash, "island %d: IslandSource names the same island" % index)
+		var dressed: GeneratedIsland = ReefSamples.dressed(1, index)
+		assert_eq(resolved["island_hash"], dressed.island_hash, "island %d: IslandSource names the same island, dressed" % index)
+		assert_lt(IslandLayoutWriter.write(dressed.layout).to_utf8_buffer().size(), CoopSession.MAX_ISLAND_TEXT, "island %d: the dressed text fits receive_island" % index)
 		assert_true(CoopSession.is_travel(REEF, index, host.island_hash), "island %d is a travel the session accepts" % index)
 		var text: String = IslandLayoutWriter.write(host.layout)
 		assert_lt(text.to_utf8_buffer().size(), CoopSession.MAX_ISLAND_TEXT, "island %d: its text fits receive_island" % index)
@@ -409,7 +413,8 @@ func test_one_player_lands_on_four_growing_reefs() -> void:
 	shell.island.with_creatures = false
 	var cells: int = 0
 	for index: int in INDEXES:
-		var expected: GeneratedIsland = islands[index][0]
+		# parajes-del-arrecife: the reef the run lands on is the generated one dressed with its parajes.
+		var expected: GeneratedIsland = ReefSamples.dressed(1, index)
 		shell.session.travel_to(String(REEF), index, expected.island_hash, {1: ARRIVAL}, 40.0)
 		await wait_process_frames(2)
 		assert_eq(shell.session.island_difficulty().players, 1, "island %d: exactly one player" % index)
@@ -434,6 +439,12 @@ func test_one_player_lands_on_four_growing_reefs() -> void:
 			assert_false(astar.get_id_path(built.landing_cells()[0], CreatureNav.cell_of(item.global_position)).is_empty(), "island %d: %s is reached on foot" % [index, item.item_id])
 			lying[item.item_id] = int(lying.get(item.item_id, 0)) + item.count
 		assert_eq(lying.get(&"driftwood", 0), 8, "island %d: one player's raft and mends" % index)
-		assert_eq(lying.get(&"rope", 0), 9, "island %d: its rope" % index)
+		# parajes-del-arrecife: the generator's 9 rope, and any a paraje laid (the dead light, the pole of names).
+		var rope_laid: int = 0
+		for pickup: Dictionary in expected.built.pickups:
+			if pickup["item_id"] == &"rope":
+				rope_laid += int(pickup["count"])
+		assert_gte(rope_laid, 9, "island %d: the generator's rope at least" % index)
+		assert_eq(lying.get(&"rope", 0), rope_laid, "island %d: its rope" % index)
 		assert_eq(lying.get(&"inner_tube", 0), 2, "island %d: its inner tubes" % index)
 		assert_eq(shell.island.palms.size(), 3, "island %d: the grove" % index)

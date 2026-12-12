@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "El bulto del recogedor, armao donde 'tás parao. Sin banco y en un momento."
-description_en = "The packed rain catcher, set up where you stand. No bench, and in a moment."
+description_es = "El bulto del recogedor, armao donde 'tás parao. Sin banco y en un momento: la turbonada entera te llena tres vasos."
+description_en = "The packed rain catcher, set up where you stand. No bench, and in a moment: a whole squall fills three cups."
 inputs = Dictionary[StringName, int]({
 &"rain_catcher_kit": 1
 })

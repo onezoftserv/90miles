@@ -4,8 +4,8 @@
 
 [resource]
 script = ExtResource("1_8cbrf")
-description_es = "Una lona y cuatro palos pa' cazar el aguacero."
-description_en = "A tarp and four sticks to catch the squall."
+description_es = "Una lona y cuatro palos pa' cazar el aguacero: un vaso cada medio minuto de lluvia, hasta tres."
+description_en = "A tarp and four sticks to catch the squall: a cup every half minute of rain, up to three."
 inputs = Dictionary[StringName, int]({
 &"driftwood": 4,
 &"tarp": 1

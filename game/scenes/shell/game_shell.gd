@@ -512,7 +512,15 @@ func back_to_title() -> void:
 func _build_run(as_client: bool = false) -> void:
 	_end_run()
 	var solo: bool = not as_client and multiplayer.multiplayer_peer is OfflineMultiplayerPeer
+	var run_seed: Variant = seed_source.call() if not as_client else 0
 	island = ISLAND_SCENE.instantiate() as SandbarIsland
+	# los-parajes: the first island is the run's own, its far ground dressed from the run seed. A
+	# client builds it as drawn until the host's world state names the seed; IslandTravel.follow
+	# then builds the host's.
+	if not as_client and run_seed is int:
+		var first: Dictionary = IslandSource.resolve(IslandSource.source_id(island.layout), 1, run_seed)
+		if not first.is_empty():
+			island.layout = first["layout"]
 	_world.add_child(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
 	session.terrain = island.terrain
@@ -522,7 +530,7 @@ func _build_run(as_client: bool = false) -> void:
 		# A run starts on day 1 at dawn, calm, before the island's creatures read the hour, and
 		# with a seed of its own (endings-progression "A fresh run starts clean").
 		WeatherManager.sky.start_at(RUN_START_TIME_S)
-		session.world_state = {"run_seed": seed_source.call()}
+		session.world_state = {"run_seed": run_seed}
 		# la-experiencia: the host's profile sets the run's level; joiners hear it in the world state.
 		GameState.experiencia_level = Perfil.load_from(Perfil.path_beside(settings_path)).experiencia_level
 		session.world_state[Experiencia.STATE_KEY] = GameState.experiencia_level
@@ -887,5 +895,8 @@ func _ticks_s() -> float:
 	return Time.get_ticks_usec() / 1000000.0
 
 
+# A fresh seed for a run. Never 0: seed 0 keeps the handmade islands exactly as drawn (los-parajes),
+# which only tests and the dev scenes ask for.
 func _roll_seed() -> int:
-	return randi()
+	var rolled: int = randi()
+	return rolled if rolled != 0 else 1

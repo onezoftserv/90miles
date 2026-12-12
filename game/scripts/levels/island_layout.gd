@@ -3,6 +3,8 @@ extends RefCounted
 ## Reads an IslandLayoutData into a GridTerrain and lists of placements (island-generation
 ## "Handmade sandbar"). Pure: no scene, so tests and the island scene share one reading.
 
+## los-parajes: the layout meta naming the shade glyphs the shelter art stands over (shelter_cells).
+const SHELTER_META: StringName = &"shelter_glyphs"
 const TILE: int = DevIslandTerrain.TILE
 const WALKABLE: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
@@ -25,8 +27,12 @@ var coop_spawns: Array[Vector2i] = []
 var tide_pools: Array[Vector2i] = []
 ## The beach cell of the raft's build site; (-1, -1) when the layout has none.
 var raft_site: Vector2i = Vector2i(-1, -1)
-## The cells shaded by the hut (the coast cay's observation post).
+## The cells shaded by the hut (the coast cay's observation post), and by any other roof (los-parajes:
+## a dressed island's camp).
 var hut_cells: Array[Vector2i] = []
+## los-parajes: the shaded cells the island's shelter art stands over: those of the glyphs the layout's
+## SHELTER_META names (a dressed island names its base layout's shade glyphs), else every shaded cell.
+var shelter_cells: Array[Vector2i] = []
 ## The shore cells of drinkable water.
 var drink_spots: Array[Vector2i] = []
 ## Each sign: {cell: Vector2i, sign: IslandSignData}, in reading order.
@@ -35,8 +41,15 @@ var signs: Array[Dictionary] = []
 var pickups: Array[Dictionary] = []
 ## The chest's cell (secret-cay); (-1, -1) when the layout has none.
 var chest: Vector2i = Vector2i(-1, -1)
-## Each scenery cell: {cell: Vector2i, decor_id: StringName}, in reading order.
+## Each scenery cell: {cell: Vector2i, decor_id: StringName}, in reading order. la-red-fantasma: a
+## route's starter POI stands here too, under its POI id, so it is drawn from its look and every
+## keeper keeps clear of it.
 var decor: Array[Dictionary] = []
+## los-parajes: each creature the host stands on the island: {cell: Vector2i, creature_id: StringName},
+## in reading order.
+var creature_posts: Array[Dictionary] = []
+## la-red-fantasma: route id -> the anchor cell of its starter POI (the layout's `route_starts`).
+var route_starts: Dictionary[StringName, Vector2i] = {}
 
 var _layout: IslandLayoutData
 var _problems: PackedStringArray = PackedStringArray()
@@ -201,6 +214,8 @@ func _taken_cells() -> Dictionary[Vector2i, bool]:
 		taken[sign_entry["cell"]] = true
 	for decor_entry: Dictionary in decor:
 		taken[decor_entry["cell"]] = true
+	for post: Dictionary in creature_posts:
+		taken[post["cell"]] = true
 	return taken
 
 
@@ -239,6 +254,36 @@ func _read(layout: IslandLayoutData) -> void:
 	for index: int in layout.nest_palms:
 		if index < 0 or index >= palms.size():
 			_problems.append("nest palm %d is not a palm" % index)
+	_read_starts()
+
+
+# la-red-fantasma: each route's starter POI, by route id as text: its anchor in `route_starts` and
+# standing in `decor` under its POI id. A start of a route the island does not offer, with no POI or
+# off the map is a problem.
+func _read_starts() -> void:
+	for route_id: StringName in _layout.route_start_pois:
+		if not _layout.route_starts.has(route_id):
+			_problems.append("start of route %s has no cell" % route_id)
+	var ids: Array[String] = []
+	for route_id: StringName in _layout.route_starts:
+		ids.append(String(route_id))
+	ids.sort()
+	for id: String in ids:
+		var route_id := StringName(id)
+		var cell: Vector2i = _layout.route_starts[route_id]
+		var poi_id: StringName = _layout.route_start_pois.get(route_id, &"")
+		if not _layout.route_ids.has(route_id):
+			_problems.append("start of route %s, which the island does not offer" % route_id)
+		elif poi_id.is_empty():
+			_problems.append("start of route %s names no POI" % route_id)
+		elif cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+			_problems.append("start of route %s at %s is off the map" % [route_id, cell])
+		else:
+			route_starts[route_id] = cell
+			decor.append({"cell": cell, "decor_id": poi_id})
+	if not route_starts.is_empty():
+		decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+			return _reading_order(a["cell"], b["cell"]) or a["cell"] == b["cell"] and String(a["decor_id"]) < String(b["decor_id"]))
 
 
 func _read_cell(cell: Vector2i, glyph: String, spawns: Dictionary[String, Vector2i]) -> void:
@@ -249,6 +294,8 @@ func _read_cell(cell: Vector2i, glyph: String, spawns: Dictionary[String, Vector
 	if _layout.shade_glyphs.contains(glyph):
 		terrain.shaded[cell] = true
 		hut_cells.append(cell)
+		if String(_layout.get_meta(SHELTER_META, _layout.shade_glyphs)).contains(glyph):
+			shelter_cells.append(cell)
 	if glyph == _layout.palm_glyph:
 		palms.append(cell)
 	elif glyph == _layout.workbench_glyph:
@@ -265,6 +312,8 @@ func _read_cell(cell: Vector2i, glyph: String, spawns: Dictionary[String, Vector
 		chest = cell
 	if _layout.decor_glyphs.has(glyph):
 		decor.append({"cell": cell, "decor_id": _layout.decor_glyphs[glyph]})
+	if _layout.creature_glyphs.has(glyph):
+		creature_posts.append({"cell": cell, "creature_id": _layout.creature_glyphs[glyph]})
 	for sign_data: IslandSignData in _layout.signs:
 		if sign_data.glyph == glyph:
 			signs.append({"cell": cell, "sign": sign_data})

@@ -16,7 +16,8 @@ func after_each() -> void:
 
 func test_a_prepared_island_is_the_island_generated_in_the_frame() -> void:
 	var chain := GameState.content.get_entry(&"chains", &"reef_traps") as ChainData
-	var direct: GeneratedIsland = IslandGenerator.generate(RUN_SEED, INDEX, chain, GameState.content)
+	# parajes-del-arrecife: the island made in the frame is generated, then dressed.
+	var direct: GeneratedIsland = IslandSource.reef_island(chain, INDEX, RUN_SEED, GameState.content)
 	IslandSource.prepare(&"reef_traps", INDEX, RUN_SEED)
 	assert_true(IslandSource.is_preparing(&"reef_traps", INDEX, RUN_SEED), "under way on a thread")
 	var resolved: Dictionary = IslandSource.resolve(&"reef_traps", INDEX, RUN_SEED)
@@ -35,11 +36,18 @@ func test_a_finished_island_is_kept_and_costs_nothing_later() -> void:
 	assert_not_null(resolved.get("layout"))
 
 
-func test_a_handmade_island_or_an_unknown_id_starts_nothing() -> void:
-	IslandSource.prepare(&"sandbar", 1, RUN_SEED)
+# los-parajes: a handmade island with parajes rules is dressed on a thread (test_los_parajes), but
+# not for a seed of 0 (the island as drawn), and a layout with no rules is never dressed.
+func test_a_drawn_island_or_an_unknown_id_starts_nothing() -> void:
+	IslandSource.prepare(&"sandbar", 1, 0)
+	IslandSource.prepare(&"cayo_sin_norte", 3, RUN_SEED)
 	IslandSource.prepare(&"no_such_island", 2, RUN_SEED)
-	assert_false(IslandSource.is_preparing(&"sandbar", 1, RUN_SEED))
+	assert_false(IslandSource.is_preparing(&"sandbar", 1, 0), "seed 0 keeps the sandbar as drawn")
+	assert_false(IslandSource.is_preparing(&"cayo_sin_norte", 3, RUN_SEED), "no parajes rules")
 	assert_false(IslandSource.is_preparing(&"no_such_island", 2, RUN_SEED))
+	IslandSource.prepare(&"sandbar", 1, RUN_SEED)
+	assert_true(IslandSource.is_preparing(&"sandbar", 1, RUN_SEED), "the sandbar is dressed on a thread")
+	IslandSource.settle()
 
 
 func test_preparing_twice_starts_one_thread() -> void:

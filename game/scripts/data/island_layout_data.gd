@@ -41,6 +41,12 @@ const LAUNCH_LINE_MAX: int = 27
 @export_group("Routes")
 ## The routes the island offers (RouteData ids in game/resources/routes/).
 @export var route_ids: Array[StringName] = []
+## la-red-fantasma: route id -> the anchor cell of the starter POI the generator forced in for it
+## (its chain row's `starter_poi_id`); the route's carrier waits beside it. A route whose starter
+## fitted nowhere has none. Written to the island text as `start` lines.
+@export var route_starts: Dictionary[StringName, Vector2i] = {}
+## la-red-fantasma: route id -> that starter POI's id (a PoiData id), drawn at its cell as decor.
+@export var route_start_pois: Dictionary[StringName, StringName] = {}
 ## The island riders reach when a crossing from this one ends (an id in game/resources/islands/);
 ## empty when none is built yet, and the run ends with the summary instead.
 @export var next_island: StringName = &""
@@ -84,6 +90,13 @@ const LAUNCH_LINE_MAX: int = 27
 @export var decor_glyphs: Dictionary[String, StringName] = {}
 ## Each decor id's placeholder colour, drawn on its cells until its art comes.
 @export var decor_colors: Dictionary[StringName, Color] = {}
+@export_group("Parajes")
+## los-parajes: the rules that dress this island's empty ground from the run seed (ParajeDresser);
+## null means the island is the same every run (the secret cay).
+@export var parajes: ParajeRulesData = null
+## los-parajes: glyphs whose cells hold a creature the host stands there (a hutía in the thicket):
+## glyph to creature id (an id in game/resources/creatures/).
+@export var creature_glyphs: Dictionary[String, StringName] = {}
 
 
 ## The launch line in `locale` (English, else Spanish); "" when the island has none.

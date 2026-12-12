@@ -272,15 +272,15 @@ func receive_locker(count: int, state: Array) -> void:
 		_pending_locker = [count, state]
 
 
-## Clients (el-cajon): the stove's state, relayed like the locker's.
+## Clients (el-cajon): the stove's state, relayed like the locker's; agua-dulce adds the pot's `hot`.
 @rpc("authority", "call_remote", "reliable")
-func receive_stove(is_lit: bool, mounted: bool, stew: String, spoiled: bool) -> void:
+func receive_stove(is_lit: bool, mounted: bool, stew: String, spoiled: bool, is_hot: bool = false) -> void:
 	if not _from_host():
 		return
 	if stove != null:
-		stove.receive_state(is_lit, mounted, stew, spoiled)
+		stove.receive_state(is_lit, mounted, stew, spoiled, is_hot)
 	else:
-		_pending_stove = [is_lit, mounted, stew, spoiled]
+		_pending_stove = [is_lit, mounted, stew, spoiled, is_hot]
 
 
 ## Host: sends this raft's state to `peer` alone (the session checked the ask).
@@ -313,8 +313,15 @@ func _connected() -> bool:
 
 # Host: the current state to every client.
 func _push_state() -> void:
-	if is_inside_tree() and multiplayer.is_server() and not multiplayer.get_peers().is_empty():
-		receive_state.rpc(integrity, max_integrity, fittings, _job_id())
+	if is_inside_tree() and multiplayer.is_server():
+		for peer: int in run_peers():
+			receive_state.rpc_id(peer, integrity, max_integrity, fittings, _job_id())
+
+
+## Host (coop-party-run): the clients this raft's messages go to (CoopSession.run_peers): one
+## still joining has no raft yet and asks for its state once it has (`ask_for_state`).
+func run_peers() -> Array[int]:
+	return CoopSession.run_peers(self)
 
 
 func _job_id() -> StringName:
@@ -366,7 +373,7 @@ func _fit_base() -> void:
 		_drop(stove)
 		stove = null
 	if stove != null and not _pending_stove.is_empty():
-		stove.receive_state(bool(_pending_stove[0]), bool(_pending_stove[1]), str(_pending_stove[2]), bool(_pending_stove[3]))
+		stove.receive_state(bool(_pending_stove[0]), bool(_pending_stove[1]), str(_pending_stove[2]), bool(_pending_stove[3]), _pending_stove.size() > 4 and bool(_pending_stove[4]))
 		_pending_stove = []
 
 

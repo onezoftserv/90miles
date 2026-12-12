@@ -29,4 +29,4 @@ Built 2026-12-12 after `papo`, `dayana`, `el-chino` and `el-guardacostas`. The c
 ## 5. Follow-ups (not built)
 
 - [ ] 5.1 A badge or small mark for companions at sea, if playtests miss it.
-- [ ] 5.2 The cutter's engine and loudhailer sounds (el-guardacostas 4.4).
+- [x] 5.2 The cutter's engine and loudhailer sounds (el-guardacostas 4.4; built by `el-megafono`, 2026-12-12).

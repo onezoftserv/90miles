@@ -28,7 +28,8 @@ var body: PlayerBody
 
 
 func before_all() -> void:
-	island = ReefSamples.island(1)
+	# parajes-del-arrecife: the reef as a run builds it, dressed with its parajes.
+	island = ReefSamples.dressed(1)
 	recipe = GameState.content.get_entry(&"recipes", SMALL_FIRE) as RecipeData
 
 

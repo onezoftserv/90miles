@@ -96,12 +96,12 @@ func _ready() -> void:
 # edge of the hut's northmost row), centred on the hut, so it sorts with the palms and the session.
 func _place_shelter() -> void:
 	var scene: PackedScene = ShelterArtData.standard().shelter_for(layout.id)
-	if scene == null or built.hut_cells.is_empty():
+	if scene == null or built.shelter_cells.is_empty():
 		return
-	var west: int = built.hut_cells[0].x
+	var west: int = built.shelter_cells[0].x
 	var east: int = west
-	var back: int = built.hut_cells[0].y
-	for cell: Vector2i in built.hut_cells:
+	var back: int = built.shelter_cells[0].y
+	for cell: Vector2i in built.shelter_cells:
 		west = mini(west, cell.x)
 		east = maxi(east, cell.x)
 		back = mini(back, cell.y)
@@ -163,8 +163,9 @@ func furnish(session: CoopSession) -> void:
 	session.add_child(routes)
 	routes.setup(session, layout.route_ids)
 	routes.route_started.connect(_on_route_started)
-	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without one).
-	routes.place_sightings(built.terrain, built.size, built.raft_site if built.raft_site.x >= 0 else built.solo_spawn)
+	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without
+	# one); la-red-fantasma: a carrier whose starter POI the island holds (Vieja's ghost net) beside it.
+	routes.place_sightings(built.terrain, built.size, built.raft_site if built.raft_site.x >= 0 else built.solo_spawn, built.route_starts)
 	# el-nido: the carrier's nest in the sand near her, when the island's roll gives one.
 	routes.place_nests(built, IslandRoutes.nest_seed(layout, journey_index), IslandRoutes.nest_avoid(built, layout, journey_index))
 	_place_raft_site()
@@ -333,6 +334,8 @@ func place_pickups(session: CoopSession) -> void:
 		var routes := session.get_node_or_null(NodePath(ROUTES_NAME)) as IslandRoutes
 		if routes != null:
 			RouteFinds.furnish(session, built, layout, journey_index, routes.offered)
+		# agua-dulce: the solar still's nailon by the reef's empty raft, one per player there now.
+		NailonFinds.furnish(session, built, layout, journey_index, session.island_difficulty().players)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()

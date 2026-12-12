@@ -18,7 +18,8 @@ var island: GeneratedIsland
 
 
 func before_all() -> void:
-	island = ReefSamples.island(RUN_SEED)
+	# parajes-del-arrecife: the reef the peers land on is the generated one dressed with its parajes.
+	island = ReefSamples.dressed(RUN_SEED)
 
 
 func before_each() -> void:
@@ -116,7 +117,7 @@ func test_a_solo_island_is_the_same_with_a_client() -> void:
 	var pair := await _pair()
 	_to_reef(pair[0], pair)
 	assert_true(await wait_until(_on_reef(pair), TIMEOUT_S))
-	var solo: GeneratedIsland = IslandGenerator.generate(RUN_SEED, 3, ReefSamples.chain())
+	var solo: GeneratedIsland = IslandSource.reef_island(ReefSamples.chain(), 3, RUN_SEED, GameState.content)
 	for session: CoopSession in pair:
 		assert_eq(IslandLayoutWriter.write(_layout(session)), IslandLayoutWriter.write(solo.layout), "the island one player gets")
 
@@ -134,12 +135,14 @@ func test_a_bad_travel_message_is_ignored() -> void:
 	host.travel_to(String(REEF), 3, good.to_upper(), arrivals, 0.0)
 	host.travel_to(String(REEF), 3, good.substr(1), arrivals, 0.0)
 	host.travel_to(String(REEF), 3, "", arrivals, 0.0)
-	host.travel_to("coast_cay", 2, good, arrivals, 0.0)
+	# los-parajes: the cay without north is drawn once (no parajes), so a hash names nothing there.
+	host.travel_to("cayo_sin_norte", 2, good, arrivals, 0.0)
 	await wait_frames(5)
 	for session: CoopSession in pair:
 		assert_eq(_layout(session).id, &"sandbar", "nothing loaded")
 	assert_false(CoopSession.is_travel(REEF, 3, ""), "a chain with an empty hash")
-	assert_false(CoopSession.is_travel(&"sandbar", 1, good), "a handmade layout with a hash")
+	assert_false(CoopSession.is_travel(&"cayo_sin_norte", 2, good), "a handmade layout drawn once, with a hash")
+	assert_true(CoopSession.is_travel(&"sandbar", 1, good), "los-parajes: a dressed handmade layout carries its hash")
 	assert_true(CoopSession.is_travel(REEF, 3, good))
 	assert_true(CoopSession.is_travel(&"coast_cay", 2, ""))
 
@@ -160,7 +163,8 @@ func test_a_late_joiner_builds_the_same_island() -> void:
 
 
 func test_a_mismatched_client_takes_the_hosts_island() -> void:
-	var tampered: GeneratedIsland = IslandGenerator.generate(RUN_SEED, 3, _tampered())
+	var copy: ChainData = _tampered()
+	var tampered: GeneratedIsland = IslandSource.reef_island(copy, 3, RUN_SEED, GameState.content)
 	assert_ne(tampered.island_hash, island.island_hash, "the tampered template builds another island")
 	var pair := await _pair(_tampered_setup)
 	var host := pair[0]

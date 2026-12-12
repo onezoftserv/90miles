@@ -101,7 +101,7 @@ func _capture(body: PlayerBody) -> void:
 
 
 func _reef(index: int) -> void:
-	var island: GeneratedIsland = IslandGenerator.generate(shell.travel.run_seed(), index, ReefSamples.chain())
+	var island: GeneratedIsland = ReefSamples.dressed(shell.travel.run_seed(), index)
 	shell.session.travel_to(String(REEF), index, island.island_hash, {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 

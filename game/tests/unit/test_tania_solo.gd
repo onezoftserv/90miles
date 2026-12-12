@@ -186,7 +186,7 @@ func test_solo_meets_reads_the_log_fetches_her_and_lands_with_her() -> void:
 	if index == 0:
 		return
 	pages._laid_on[PAGE] = [99] as Array
-	var reef: GeneratedIsland = IslandGenerator.generate(shell.travel.run_seed(), index, ReefSamples.chain())
+	var reef: GeneratedIsland = ReefSamples.dressed(shell.travel.run_seed(), index)
 	shell.session.travel_to(String(REEF), index, reef.island_hash, {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	assert_eq(member.where, CompanionKeeper.Where.ISLAND, "and lands")
@@ -216,7 +216,7 @@ func test_without_her_the_page_goes_on_one_island() -> void:
 		pending("no reef island of this run has the empty raft")
 		return
 	pages._laid_on[PAGE] = [99] as Array
-	var reef: GeneratedIsland = IslandGenerator.generate(shell.travel.run_seed(), index, ReefSamples.chain())
+	var reef: GeneratedIsland = ReefSamples.dressed(shell.travel.run_seed(), index)
 	shell.session.travel_to(String(REEF), index, reef.island_hash, {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	assert_eq((pages._laid_on.get(PAGE, []) as Array).size(), 1, "one island already had it")

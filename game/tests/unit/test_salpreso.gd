@@ -175,7 +175,7 @@ func test_carried_food_spoils_on_the_island_and_at_sea() -> void:
 	assert_almost_eq(body.inventory.slots[slot].spoil_left_s, fish.spoil_s - 20.0, 0.001, "the clock runs at sea")
 	body.left_island = false
 	# The stack is the body's: landing on the next island moves the body and keeps its freshness.
-	var island: GeneratedIsland = ReefSamples.island(1)
+	var island: GeneratedIsland = ReefSamples.dressed(1)
 	reef.session.travel_to(String(FoodReef.REEF), 3, island.island_hash, {1: FoodReef.ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	assert_almost_eq(reef.session.body(1).inventory.slots[slot].spoil_left_s, fish.spoil_s - 20.0, 1.0, "freshness survives the landing")
