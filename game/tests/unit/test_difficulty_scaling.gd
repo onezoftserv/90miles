@@ -2,7 +2,7 @@ extends GutTest
 ## la-travesia "Per head" and "The ramp" (2026-12-08), which replace the coop-networking rule this
 ## file pinned (resources ×0.8 per extra player, patrols +1 per 2 players): nothing read those
 ## numbers, and a party that paid less per head was the review's finding. Re-pinned to the one rule:
-## consumables ×(1 + 0.8 per extra player; 0.6 until tuning-pass-2, 2026-12-10), the seep's cups 2, 3, 4, 5, the raft's extra inputs, and
+## consumables ×(1 + 1.0 per extra player; 0.6 until tuning-pass-2, 2026-12-10, 0.8 until la-sequia, 2026-12-12), the seep's cups 2, 3, 4, 5, the raft's extra inputs, and
 ## the thinning by stage. Still counted from the living, connected players; one player gets the base
 ## numbers.
 
@@ -34,9 +34,10 @@ func test_one_player_gets_the_base_numbers() -> void:
 
 
 func test_two_three_and_four_players() -> void:
-	# 2026-12-10, tuning-pass-2: 0.6 → 0.8 per extra player; it was [1.6, 2.2, 2.8] and [8, 11, 14].
-	var multipliers: Array[float] = [1.8, 2.6, 3.4]
-	var coconuts: Array[int] = [9, 13, 17]
+	# 2026-12-12, la-sequia: 0.8 → 1.0 per extra player, a full share a head; it was [1.8, 2.6, 3.4] and
+	# [9, 13, 17] (and [1.6, 2.2, 2.8] and [8, 11, 14] before tuning-pass-2, 2026-12-10).
+	var multipliers: Array[float] = [2.0, 3.0, 4.0]
+	var coconuts: Array[int] = [10, 15, 20]
 	var cups: Array[int] = [3, 4, 5]
 	for players: int in range(2, 5):
 		var scaling := DifficultyScaling.for_players(players)
@@ -61,23 +62,41 @@ func test_the_raft_for_four_asks_twelve_driftwood_and_six_rope_at_the_rail() -> 
 	assert_same(DifficultyScaling.for_players(4).crewed(mend), mend, "a mend costs the same for any party")
 
 
-func test_the_ramp_thins_consumables_and_cups_past_stage_1() -> void:
+func test_the_ramp_thins_consumables_and_cups_from_stage_1() -> void:
 	var solo := DifficultyScaling.for_players(1)
 	var coconuts: Array[int] = []
 	var cups: Array[int] = []
 	for stage: int in 5:
 		coconuts.append(solo.consumables(5, stage))
 		cups.append(solo.water_cups(2, stage))
-	# run-bot (2026-12-08): thin_per_stage 0.1 → 0.2, so the last reefs squeeze; it was [5, 5, 5, 4, 4]
-	# and [2, 2, 2, 2, 1], and 10 coconuts and 4 cups for four.
-	assert_eq(coconuts, [5, 5, 4, 3, 2] as Array[int], "5, 5, 4, 3, 2")
-	assert_eq(cups, [2, 2, 2, 1, 1] as Array[int], "2, 2, 1.6, 1.2, 0.8 rounded half up, never below one")
+	# la-sequia (2026-12-12): 0.2 a stage from stage 1, never under a fifth; it was 0.2 a stage past
+	# stage 1 ([5, 5, 4, 3, 2] and [2, 2, 2, 1, 1], and 7 coconuts and 2 cups for four at stage 4 with 0.8
+	# a head).
+	assert_eq(coconuts, [5, 4, 3, 2, 1] as Array[int], "5 × 1, 0.8, 0.6, 0.4, then the fifth")
+	assert_eq(cups, [2, 2, 1, 1, 1] as Array[int], "2, 1.6, 1.2, 0.8, 0.4 rounded half up, never below one")
 	var four := DifficultyScaling.for_players(4)
-	assert_eq(four.consumables(5, 4), 7, "17 × 0.4 = 6.8 (tuning-pass-2; it was 6)")
-	assert_eq(four.water_cups(2, 4), 2, "5 × 0.4")
+	assert_eq(four.consumables(5, 4), 4, "20 × the fifth")
+	assert_eq(four.consumables(5, 3), 8, "20 × 0.4")
+	assert_eq(four.consumables(5, 5), 4, "the fifth holds from stage 5 (20 × 0 would leave the unit floor's 1)")
+	assert_eq(four.water_cups(2, 4), 1, "5 × the fifth")
 	assert_eq(solo.water_cups(2, 40), 1, "never below one cup")
 	assert_eq(solo.consumables(5, 40), 1, "never below one")
+	assert_eq(solo.consumables(10, 40), 2, "a big grove keeps its fifth however late")
 	assert_eq(solo.consumables(0, 0), 0, "an island with none gets none")
+
+
+func test_the_thinning_stops_at_the_floor_share() -> void:
+	var solo := DifficultyScaling.for_players(1)
+	assert_almost_eq(solo.thin(0), 1.0, 0.000001, "the first two islands keep it all")
+	assert_almost_eq(solo.thin(1), 0.8, 0.000001)
+	assert_almost_eq(solo.thin(2), 0.6, 0.000001)
+	assert_almost_eq(solo.thin(3), 0.4, 0.000001)
+	assert_almost_eq(solo.thin(4), 0.2, 0.000001, "island 6 is the fifth")
+	assert_almost_eq(solo.thin(5), 0.2, 0.000001, "1 - 1.0 would be 0: the floor share holds")
+	assert_almost_eq(solo.thin(40), 0.2, 0.000001)
+	var tuning := PartyTuning.standard().duplicate() as PartyTuning
+	tuning.thin_floor_share = 0.0
+	assert_almost_eq(DifficultyScaling.for_players(1, tuning).thin(40), 0.0, 0.000001, "no floor share, no floor")
 
 
 func test_no_players_counts_as_one() -> void:
@@ -95,7 +114,7 @@ func test_solo_island() -> void:
 func test_three_players() -> void:
 	var scaling := _session_with([7, 8] as Array[int]).island_difficulty()
 	assert_eq(scaling.players, 3)
-	assert_almost_eq(scaling.consumable_multiplier, 2.6, 0.000001)
+	assert_almost_eq(scaling.consumable_multiplier, 3.0, 0.000001)
 	assert_eq(scaling.extra_players, 2)
 
 
