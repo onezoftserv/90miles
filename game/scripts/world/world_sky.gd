@@ -41,11 +41,12 @@ static func from_catalog(catalog: ContentCatalog, rng: RandomNumberGenerator = n
 
 
 ## Starts a fresh day at `seconds` since dawn, calm, with the squall pressure of the run
-## `run_seed` at zero.
+## `run_seed` at zero and the phase rolls drawn from that seed (el-alisio).
 func start_at(seconds: float, run_seed: int = 0) -> void:
 	clock.set_time(seconds, 1)
 	weather.apply(WeatherCycle.DEFAULT_ID, 0.0, &"", -1.0)
 	weather.reset_pressure(run_seed)
+	weather.seed_rolls(run_seed)
 	_write_climate()
 	changed.emit()
 
@@ -135,7 +136,7 @@ func _write_climate() -> void:
 
 
 func _on_phase_changed(phase: DataEnums.DayPhase) -> void:
-	weather.on_phase_started(phase)
+	weather.on_phase_started(phase, clock.day)
 	_write_climate()
 	changed.emit()
 
