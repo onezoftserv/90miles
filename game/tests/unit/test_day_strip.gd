@@ -38,31 +38,31 @@ func test_the_parts_cover_the_strip_in_order() -> void:
 
 
 func test_the_part_edges() -> void:
-	# 54 px for 720 s: dawn ends at 60 s (4 px), midday runs 120-300 s (9-22 px), dusk starts at
-	# 360 s (27 px) and night at 420 s (31 px).
+	# 48 px for 720 s (primera-vez; 54 before): dawn ends at 60 s (4 px), midday runs 120-300 s
+	# (8-20 px), dusk starts at 360 s (24 px) and night at 420 s (28 px).
 	var edges: Array[int] = []
 	for part: DayStrip.Part in DayStrip.parts():
 		edges.append(part.to_px)
-	assert_eq(edges, [4, 9, 22, 27, 31, 54] as Array[int])
+	assert_eq(edges, [4, 8, 20, 24, 28, 48] as Array[int])
 
 
 func test_the_marker_stands_at_the_time() -> void:
 	assert_eq(DayStrip.marker_px(_at(6, 0)), 0)
-	assert_eq(DayStrip.marker_px(_at(9, 0)), 6, "an eighth of 54 px, floored")
-	assert_eq(DayStrip.marker_px(_at(18, 0)), 27)
-	assert_eq(DayStrip.marker_px(_at(5, 59)), 53, "the last column")
+	assert_eq(DayStrip.marker_px(_at(9, 0)), 6, "an eighth of 48 px")
+	assert_eq(DayStrip.marker_px(_at(18, 0)), 24)
+	assert_eq(DayStrip.marker_px(_at(5, 59)), 47, "the last column")
 
 
 func test_the_time_left() -> void:
-	assert_eq(DayStrip.left_text(_at(9, 0), text, "es"), "11h")
-	assert_eq(DayStrip.left_text(_at(6, 0), text, "es"), "14h", "dawn: fourteen hours to dark")
-	assert_eq(DayStrip.left_text(_at(14, 0), text, "es"), "6h")
-	assert_eq(DayStrip.left_text(_at(18, 30), text, "es"), "2h", "rounded up")
-	assert_eq(DayStrip.left_text(_at(19, 0), text, "es"), "1h")
-	assert_eq(DayStrip.left_text(_at(19, 20), text, "es"), "40m", "under an hour: minutes")
-	assert_eq(DayStrip.left_text(_at(20, 0), text, "es"), "10h", "night counts to dawn")
-	assert_eq(DayStrip.left_text(_at(5, 40), text, "es"), "20m")
-	assert_eq(DayStrip.left_text(_at(5, 40), text, "en"), "20m")
+	assert_eq(DayStrip.left_text(_at(9, 0), text, "es"), "en 11h")
+	assert_eq(DayStrip.left_text(_at(6, 0), text, "es"), "en 14h", "dawn: fourteen hours to dark")
+	assert_eq(DayStrip.left_text(_at(14, 0), text, "es"), "en 6h")
+	assert_eq(DayStrip.left_text(_at(18, 30), text, "es"), "en 2h", "rounded up")
+	assert_eq(DayStrip.left_text(_at(19, 0), text, "es"), "en 1h")
+	assert_eq(DayStrip.left_text(_at(19, 20), text, "es"), "en 40m", "under an hour: minutes")
+	assert_eq(DayStrip.left_text(_at(20, 0), text, "es"), "en 10h", "night counts to dawn")
+	assert_eq(DayStrip.left_text(_at(5, 40), text, "es"), "en 20m")
+	assert_eq(DayStrip.left_text(_at(5, 40), text, "en"), "in 20m")
 
 
 func test_the_marks_and_the_warning() -> void:

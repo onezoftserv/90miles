@@ -194,7 +194,8 @@ func test_a_late_joiner_gets_the_rows_the_chip_and_their_own_promise() -> void:
 	assert_eq(keeper.card.card_rect().position, LibretaCard.UNDER_ROWS, "under the rows")
 	assert_false(tito.hud.paper_over_rows())
 	gut.p("joiner's waiting pages: %d, entries: %s" % [keeper.card.waiting(), keeper.book().entries])
-	assert_eq(keeper.card.waiting(), 0, "nothing queued behind it")
+	# primera-vez: a joiner on their first runs has only their own how-to-play page behind it.
+	assert_eq(keeper.card.waiting(), 1 if keeper.perfil.runs < LibretaKeeper.HOW_TO_PLAY_RUNS else 0, "nothing else queued behind it")
 	assert_lte(keeper.book().entries.size(), 1, "at most the line of the island they joined on")
 	for entry: Dictionary in keeper.book().entries:
 		assert_eq(entry["index"], 2, "no line for an island they never stood on")

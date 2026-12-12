@@ -96,7 +96,7 @@ func test_a_clients_clock_matches_the_hosts() -> void:
 	await wait_process_frames(2)
 	for hud: RunHud in [host_hud, client_hud]:
 		assert_eq(hud.clock.day_label.text, "Día 2")
-		assert_eq(hud.clock.left_label.text, "6h")
+		assert_eq(hud.clock.left_label.text, "en 6h")
 		assert_eq(hud.phase_label.text, "Mediodía")
 	assert_eq(client_hud.clock.strip.marker_px, host_hud.clock.strip.marker_px, "the marker at the same place")
 

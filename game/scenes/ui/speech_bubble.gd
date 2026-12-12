@@ -27,6 +27,10 @@ const TAIL_ROWS: int = 3
 const POP_PX: float = 3.0
 const POP_S: float = 0.1
 const FADE_S: float = 0.25
+## primera-vez: every bubble on screen, so a newer one can keep clear of the older ones.
+const GROUP: StringName = &"speech_bubbles"
+## primera-vez: the gap kept between two bubbles stacked on screen (screen px).
+const CLEAR_GAP_PX: float = 2.0
 const LOOK_NAME: StringName = &"BodyLook"
 const TAG_NAME: StringName = &"NameTag"
 
@@ -38,12 +42,18 @@ var voice: AudioStream = null
 var show_s: float = SHOW_S
 var _left_s: float = SHOW_S
 var _age_s: float = 0.0
+## primera-vez: the order bubbles were made in; an older bubble keeps its place.
+var _born: int = 0
+static var _made: int = 0
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
 
 
 func _ready() -> void:
+	_made += 1
+	_born = _made
+	add_to_group(GROUP)
 	position = OFFSET
 	_left_s = maxf(show_s, READ_BASE_S + READ_S_PER_GLYPH * text.length())
 	label.text = text
@@ -90,9 +100,48 @@ func _draw() -> void:
 	draw_rect(Rect2(tip + Vector2(0.0, float(TAIL_ROWS) - 1.0), Vector2(1.0, 1.0)), PLATE_EDGE)
 
 
-## Places the bubble over its speaker now.
+## Places the bubble over its speaker now, then above any older bubble it would cover.
 func refresh() -> void:
 	queue_redraw()
+	_place()
+	_clear_older()
+
+
+## primera-vez: the plate (tail included) where it is drawn on screen.
+func screen_rect() -> Rect2:
+	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y + TAIL_ROWS)
+	return get_global_transform_with_canvas() * plate
+
+
+# primera-vez (first-time player review, 2026-12-12): two speakers' lines drawn on top of each other
+# could not be read (the player's thought over the coast guard's loudhailer). The newer bubble moves
+# up, clear of every older one it covers; the older stays where it was, over its speaker.
+func _clear_older() -> void:
+	if label == null or not is_inside_tree():
+		return
+	var scale_y: float = absf(get_global_transform_with_canvas().get_scale().y)
+	if scale_y <= 0.0:
+		return
+	var older: Array[SpeechBubble] = []
+	for node: Node in get_tree().get_nodes_in_group(GROUP):
+		var other := node as SpeechBubble
+		if other != null and other != self and other._born < _born and other.label != null and other.visible:
+			older.append(other)
+	# Each move can land on another older bubble; a few passes settle any pile seen in play.
+	for _pass: int in older.size():
+		var moved: bool = false
+		var mine: Rect2 = screen_rect()
+		for other: SpeechBubble in older:
+			var theirs: Rect2 = other.screen_rect()
+			if mine.intersects(theirs):
+				position.y -= (mine.end.y - theirs.position.y + CLEAR_GAP_PX) / scale_y
+				mine = screen_rect()
+				moved = true
+		if not moved:
+			return
+
+
+func _place() -> void:
 	var player := get_parent() as PlayerBody
 	if player == null:
 		position = OFFSET + Vector2(0.0, pop_px())

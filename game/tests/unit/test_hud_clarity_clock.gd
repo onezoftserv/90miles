@@ -51,7 +51,7 @@ func test_a_solo_morning() -> void:
 	if clock == null:
 		return
 	assert_eq(clock.day_label.text, "Día 1")
-	assert_eq(clock.left_label.text, "11h")
+	assert_eq(clock.left_label.text, "en 11h")
 	assert_false(clock.counts_to_dawn, "the moon mark")
 	assert_eq(shell.hud.phase_label.text, "Mañana")
 	assert_eq(clock.strip.marker_px, 6, "an eighth of the way along")
@@ -64,12 +64,12 @@ func test_late_afternoon_turns_orange_and_night_counts_to_dawn() -> void:
 	await wait_process_frames(2)
 	var clock := _clock(shell)
 	assert_eq(clock.day_label.text, "Día 2")
-	assert_eq(clock.left_label.text, "2h")
+	assert_eq(clock.left_label.text, "en 2h")
 	assert_true(clock.left_label.get_theme_color(&"font_color").is_equal_approx(HudStyle.ORANGE), "orange from dusk")
 	assert_eq(shell.hud.phase_label.text, "Atardecer")
 	_set_time(5, 40, 1)
 	await wait_process_frames(2)
-	assert_eq(clock.left_label.text, "20m")
+	assert_eq(clock.left_label.text, "en 20m")
 	assert_true(clock.counts_to_dawn, "the sun mark")
 	assert_true(clock.left_label.get_theme_color(&"font_color").is_equal_approx(HudStyle.CREAM), "cream at night")
 	assert_eq(shell.hud.phase_label.text, "Noche")

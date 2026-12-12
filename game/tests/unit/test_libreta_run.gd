@@ -72,6 +72,9 @@ func test_the_run_opens_on_the_promise_and_nothing_pauses() -> void:
 	assert_true(shell.hud.input_open(), "and the HUD takes input")
 	assert_true(keeper.book().entries.is_empty(), "the promise is not a line of an island")
 	keeper.card.dismiss()
+	# primera-vez: a first run's next page is how to play.
+	assert_eq(keeper.card.header_shown(), "Cómo se juega")
+	keeper.card.dismiss()
 	assert_false(keeper.card.is_showing())
 
 
@@ -93,6 +96,7 @@ func test_the_promise_card_leaves_the_rows_in_view() -> void:
 	assert_true(Rect2(0.0, 0.0, 640.0, 360.0).encloses(rect))
 	assert_true(shell.hud.panel_rects().has(rect), "the interact prompt keeps clear of the card")
 	keeper.card.dismiss()
+	keeper.card.dismiss() # primera-vez: a first run's how-to-play page comes next
 	assert_false(shell.hud.panel_rects().has(rect))
 	# A real sign still takes the rows' place, as before.
 	var note := keeper.left_note()

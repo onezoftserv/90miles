@@ -375,6 +375,10 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [ ] A clinging swimmer's look on the crossing
   - [ ] A played run by the owner; host and client by hand
 
+- [x] First-time player review (2026-12-12; ranked findings in the change's design.md):
+  - [x] `primera-vez`: the clock says "en 14h" (it read as two in the afternoon at dawn), a newer speech bubble moves above an older one it would cover, and a profile's first two runs get a "Cómo se juega" page with the bound keys after the promise. Capture: `tests/manual/capture_newcomer.tscn`.
+  - [ ] Next from the review: say why swimming empties energy; dead time adrift at 0 energy; islands 3-5 as pit stops; where water comes from on the reefs; the first-launch name box over the menu
+
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
 Source: `docs/CONTENT_MANIFEST.md` (~315 `.tres` files). Each batch is one OpenSpec change, max 30 files, must load in Godot.
