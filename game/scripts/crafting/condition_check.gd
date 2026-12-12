@@ -89,6 +89,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			return actor.meters.has_status(condition.status)
 		K.WEATHER_IS_CLEAR:
 			return _weather_is_clear(actor.climate.weather_id)
+		K.DAY_PHASE_IS, K.TIME_IN_PHASE:
+			return clock_holds(condition, actor.climate)
 		K.STRUCTURE_BUILT:
 			return _structure_built(actor, condition.ref_id)
 		K.PLAYERS_AT_LEAST:
@@ -99,6 +101,31 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		_warned[condition.kind] = true
 		push_warning("ConditionCheck: kind %s is not built yet, treated as false" % ConditionData.Kind.keys()[condition.kind])
 	return false
+
+
+## dolphins, fishing-boat: whether a DAY_PHASE_IS or TIME_IN_PHASE `condition` holds on `climate`'s
+## clock (its negate ignored, as `_evaluate`). TIME_IN_PHASE holds in `phase` while the seconds into it
+## are in [window_s.x, window_s.y); a negative bound counts back from the phase's end. False for any
+## other kind or with no climate.
+static func clock_holds(condition: ConditionData, climate: ClimateState) -> bool:
+	if climate == null or climate.phase != condition.phase:
+		return false
+	if condition.kind == ConditionData.Kind.DAY_PHASE_IS:
+		return true
+	if condition.kind != ConditionData.Kind.TIME_IN_PHASE:
+		return false
+	var start: float = DayClock.PHASE_STARTS[condition.phase]
+	var end: float = DayClock.PHASE_STARTS[condition.phase + 1] if condition.phase + 1 < DayClock.PHASE_STARTS.size() else DayClock.DAY_S
+	var length: float = end - start
+	var into: float = climate.time_of_day_s - start
+	var from_s: float = condition.window_s.x + length if condition.window_s.x < 0.0 else condition.window_s.x
+	var to_s: float = condition.window_s.y + length if condition.window_s.y < 0.0 else condition.window_s.y
+	return into >= from_s and into < to_s
+
+
+## Whether the weather `weather_id` is a clear one (WeatherData.is_clear); unknown ids are not.
+static func weather_is_clear(weather_id: StringName) -> bool:
+	return _weather_is_clear(weather_id)
 
 
 static func _weather_is_clear(weather_id: StringName) -> bool:

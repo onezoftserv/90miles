@@ -33,7 +33,9 @@ const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(12
 ## c1bf2537…a0cf.
 ## Re-recorded 2026-12-11 (islas-grandes, far arms: stage 4 lays 4 hicaco and 7 dry grass out on the far
 ## half of the island); it was a4f953cb…7376.
-const LAST_REEF_HASH: String = "a7e41d5578dc6b0f2273faf73909284e200344c050a4f174f3f6310d436c255a"
+## Re-recorded 2026-12-11 (dolphins, fishing-boat: two more rows in the reef's route table change the
+## rolled routes line only); it was a7e41d55…255a.
+const LAST_REEF_HASH: String = "4f4ca44d244e7e107d7970dd4c435af9a48f2dc70b5253079225cc5d168ca66b"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData

@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
+
+[sub_resource type="Resource" id="Resource_dawn"]
+script = ExtResource("2_condition")
+kind = 25
+phase = 0
+
+[sub_resource type="Resource" id="Resource_clear"]
+script = ExtResource("2_condition")
+kind = 24
+
+[sub_resource type="Resource" id="Resource_seen_dawn"]
+script = ExtResource("2_condition")
+kind = 25
+phase = 0
+
+[sub_resource type="Resource" id="Resource_seen_clear"]
+script = ExtResource("2_condition")
+kind = 24
+
+[sub_resource type="Resource" id="Resource_energy"]
+script = ExtResource("2_condition")
+kind = 18
+scope = 4
+meter = 4
+amount = 75.0
+
+[resource]
+script = ExtResource("1_route")
+description_es = "Los delfines pasan pegaditos a la orilla al amanecer, si el día 'tá claro. Quien tenga fuerza pa' nadar se va con ellos; dentro del grupo no se acerca un tiburón. Si te coge el sol, a esperar a mañana."
+description_en = "The dolphins pass close to shore at dawn, if the day is clear. Anyone with the strength to swim goes with them; no shark comes near inside the pod. Miss the dawn and you wait for tomorrow."
+requirements = Array[ExtResource("2_condition")]([SubResource("Resource_dawn"), SubResource("Resource_clear")])
+rider_requirements = Array[ExtResource("2_condition")]([SubResource("Resource_energy")])
+capacity_mode = 2
+board_radius_tiles = 6
+starter_kind = 4
+starter_id = &"dolphin_pod"
+discover_conditions = Array[ExtResource("2_condition")]([SubResource("Resource_seen_dawn"), SubResource("Resource_seen_clear")])
+reveal_radius_tiles = 12
+vessel = 4
+vessel_integrity = 0
+vessel_kept_on_arrival = false
+duration_s = Vector2(60, 60)
+shark_multiplier = 0.0
+riders_swim = true
+swim_drain_multiplier = 0.2
+id = &"dolphins"
+name_es = "Detrás de los delfines"
+name_en = "Follow the dolphins"
