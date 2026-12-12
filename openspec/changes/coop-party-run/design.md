@@ -1,0 +1,17 @@
+# Design: coop-party-run
+
+## References
+
+- **Don't Starve Together** (wiki "Dedicated Server", "Server Settings"): a server has a player cap and a player who reconnects gets their character back. Borrowed: the cap is the game's, not the transport's, so a player coming back is recognised before the cap is applied. Rejected: DST's "server full" queue; a party of four needs no queue.
+- **DCSS** (`-test` mode scripted tests) and **Brogue CE** (seeded recordings): borrowed again from coop-full-run, a scripted whole run with PASS and FAIL lines and a fixed seed.
+- **Shattered Pixel Dungeon**: single-player only; nothing to borrow for networking.
+
+## Decisions
+
+- **The host hands out tasks.** In coop-full-run the client ran its own list of steps and waited for flags. With three clients that becomes three scripts kept in step; instead the host writes `ask_<slot>_<serial>.json` with one task (`fight`, `tiger`, `take`, `eat`, `revive`, `give`, `rejoin`, `hold`, `fit`, `stow`, `take_locker`, `feed`, `route`) and waits for `done_<slot>_<serial>.json`. A client answers snapshot requests and starts the next task whenever it waits, one task at a time.
+- **Who is who.** Each client writes `peer_<slot>.json` with its peer id every time it joins (the first join, the rejoin, the restart after the crash); the host reads it fresh, and treats a slot as in the run only while that peer is connected and not dropped.
+- **The crash is real.** The client's program kills itself (`OS.kill` on its own process) when the host asks; the run script sees the marker in its log and starts it again with `--resume`, which keeps its settings file (its player id and secret) and leaves the tasks and snapshot requests of its first life alone. With four players the host still holds the old connection, so the new one can only come in because the server has a spare connection.
+- **The spare connection.** `NetPeers.create_server` takes `MAX_PLAYERS` clients. `CoopSession.request_join` decides after the identity claim: a RECLAIM or TAKEOVER goes on (a dropped player has no place, a takeover closes the old connection first); anyone else past a full party (`party_full`: the lobby's connected names, or in the run the bodies not dropped) gets `receive_join_refused(FULL)` and its connection is closed after the poll. The client goes offline and its join fails with that reason, which the join screen already shows. The cap in `_add_player` stays as a second guard.
+- **The launched raft.** `Raft._from_host()` checks `is_inside_tree()` before reading the sender; `receive_state`, `receive_locker` and `receive_stove` use it.
+- **Routes in the run.** The host takes, on each island, the first of the fishing boat, the dolphins and the turtle that the island offers and the run has not taken yet; otherwise the raft. Players stand on the land cell beside the carrier's water cell. The boat: the clock after dusk (then before dawn, and so on, four hours at most), a lit fire beside the shore spot, client 1 hails. The dolphins: the clock at dawn, every player at 95 energy, client 1 follows. The turtle: client 1 holds interact until Vieja is freed, gets three raw fish and presses interact until she has eaten three, then rides with client 2 beside her; everyone else stands by the raft and launches it.
+- **Profiles.** Each process deletes its profile beside its settings file and writes a fresh one before the shell starts (a resumed program keeps its own). At the summary each client writes its profile's counts with its summary flag and the host checks them.

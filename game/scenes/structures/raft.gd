@@ -227,7 +227,7 @@ func base_offset(side: int) -> Vector2:
 ## not shaped like a raft's state, is dropped.
 @rpc("authority", "call_remote", "reliable")
 func receive_state(new_integrity: float, new_max: float, new_fittings: Array, job_id: StringName) -> void:
-	if multiplayer.get_remote_sender_id() != HOST_ID or not is_finite(new_integrity) or not is_finite(new_max) or new_max <= 0.0:
+	if not _from_host() or not is_finite(new_integrity) or not is_finite(new_max) or new_max <= 0.0:
 		return
 	max_integrity = new_max
 	integrity = clampf(new_integrity, 0.0, new_max)
@@ -239,11 +239,18 @@ func receive_state(new_integrity: float, new_max: float, new_fittings: Array, jo
 		_open_job(job_id)
 
 
+## Whether the message being handled came from the host. coop-party-run: a launched raft leaves the
+## tree at once and is freed at the frame's end, and a message the host sent before it heard of
+## the launch (the locker unloading) can still reach it there, with no multiplayer: it is dropped.
+func _from_host() -> bool:
+	return is_inside_tree() and multiplayer.get_remote_sender_id() == HOST_ID
+
+
 ## Clients (el-cajon): the locker's stacks, relayed through the raft every peer has. One that
 ## lands before the fittings made the locker waits for it (`_fit_base`).
 @rpc("authority", "call_remote", "reliable")
 func receive_locker(count: int, state: Array) -> void:
-	if multiplayer.get_remote_sender_id() != HOST_ID:
+	if not _from_host():
 		return
 	if locker != null:
 		locker.receive_contents(count, state)
@@ -254,7 +261,7 @@ func receive_locker(count: int, state: Array) -> void:
 ## Clients (el-cajon): the stove's state, relayed like the locker's.
 @rpc("authority", "call_remote", "reliable")
 func receive_stove(is_lit: bool, mounted: bool, stew: String, spoiled: bool) -> void:
-	if multiplayer.get_remote_sender_id() != HOST_ID:
+	if not _from_host():
 		return
 	if stove != null:
 		stove.receive_state(is_lit, mounted, stew, spoiled)

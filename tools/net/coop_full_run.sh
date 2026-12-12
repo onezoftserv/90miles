@@ -1,43 +1,74 @@
 #!/usr/bin/env bash
-# coop-full-run: a whole co-op run in two headless Godot processes, host and client, on localhost.
-# Starts the host, then the client, waits for both and fails when either fails (a check, an engine
-# or script error, or the deadline). Extra arguments go to both (for example --islands=2 or
+# coop-full-run, coop-party-run: a whole co-op run in headless Godot processes on localhost, a host
+# and COOP_PARTY - 1 clients (COOP_PARTY 2 to 4, default 4). Starts the host, then each client,
+# waits for all and fails when any fails (a check, an engine or script error, or the deadline).
+# Client 2 is killed by the run on island 4 (a crash): this script starts its program again with
+# --resume, as a player would. Extra arguments go to every process (for example --islands=2 or
 # --seed=7). Run from the repository root:
 #   GODOT=godot tools/net/coop_full_run.sh --seed=1
-# Logs: $COOP_LOGS (default /tmp/coop_full_run_logs)/host.log and client.log.
+# Logs: $COOP_LOGS (default /tmp/coop_full_run_logs)/host.log, client1.log, client2.log, client3.log.
 set -uo pipefail
 
 godot="${GODOT:-godot}"
 port="${COOP_PORT:-7811}"
 logs="${COOP_LOGS:-/tmp/coop_full_run_logs}"
 limit_s="${COOP_TIMEOUT_S:-1700}"
+party="${COOP_PARTY:-4}"
 dir="$(mktemp -d)"
 mkdir -p "$logs"
+rm -f "$logs"/host.log "$logs"/client*.log
 
-timeout "$limit_s" "$godot" --headless --path game res://tests/manual/coop_full_run.tscn -- \
-	--mode=host --port="$port" --dir="$dir" "$@" > "$logs/host.log" 2>&1 &
-host_pid=$!
+run() {
+	timeout "$limit_s" "$godot" --headless --path game res://tests/manual/coop_full_run.tscn -- \
+		--port="$port" --dir="$dir" "$@"
+}
+
+run --mode=host --party="$party" "$@" > "$logs/host.log" 2>&1 &
+pids=($!)
+roles=(host)
 # The host clears the shared folder and opens the port first.
 sleep 5
-timeout "$limit_s" "$godot" --headless --path game res://tests/manual/coop_full_run.tscn -- \
-	--mode=client --port="$port" --dir="$dir" "$@" > "$logs/client.log" 2>&1 &
-client_pid=$!
+for slot in $(seq 1 $((party - 1))); do
+	if [ "$slot" -eq 2 ]; then
+		(
+			run --mode=client --slot=2 "$@" >> "$logs/client2.log" 2>&1
+			status=$?
+			if grep -q "^COOPRUN crashing" "$logs/client2.log"; then
+				echo "--- started again after the crash ---" >> "$logs/client2.log"
+				run --mode=client --slot=2 --resume "$@" >> "$logs/client2.log" 2>&1
+				status=$?
+			fi
+			exit "$status"
+		) &
+	else
+		run --mode=client --slot="$slot" "$@" > "$logs/client$slot.log" 2>&1 &
+	fi
+	pids+=($!)
+	roles+=("client$slot")
+	sleep 1
+done
 
-wait "$host_pid"; host_status=$?
-wait "$client_pid"; client_status=$?
+failed=0
+for i in "${!pids[@]}"; do
+	wait "${pids[$i]}"
+	status=$?
+	if [ "$status" -ne 0 ]; then
+		echo "${roles[$i]} exited with $status"
+		failed=1
+	fi
+done
 rm -rf "$dir"
 
-grep -h "^COOPRUN" "$logs/host.log" "$logs/client.log" | grep -E "FAIL|summary|engine error" || true
-failed=0
-for role in host client; do
+grep -h "^COOPRUN" "$logs"/host.log "$logs"/client*.log | grep -E "FAIL|summary|engine error" || true
+for role in "${roles[@]}"; do
 	# The engine's exit report ("N resources still in use at exit") is left out: every headless
 	# run on main prints it (smoke and GUT too), and it does not say the run went wrong.
 	if sed 's/\x1b\[[0-9;]*m//g' "$logs/$role.log" | grep -E '^(ERROR|SCRIPT ERROR):' | grep -v 'still in use at exit' > /dev/null; then
 		echo "errors in the $role log"; failed=1
 	fi
 done
-if [ "$host_status" -ne 0 ] || [ "$client_status" -ne 0 ] || [ "$failed" -ne 0 ]; then
-	echo "coop-full-run failed: host $host_status, client $client_status"
+if [ "$failed" -ne 0 ]; then
+	echo "coop-full-run failed"
 	exit 1
 fi
 echo "coop-full-run passed"

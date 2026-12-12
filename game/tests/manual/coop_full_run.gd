@@ -1,29 +1,40 @@
 extends Node
-## coop-full-run: a whole co-op run in two Godot processes, host and client, over UDP on localhost.
-## Both play the real game shell: the lobby, every island of the journey, every crossing, and the
-## summary. On each island the client's player does through its own messages what a player does
-## (swings at a crab, a moray and the tiger boss, picks something up, eats, builds the raft and
-## launches it), and at each stop both peers write what they see to a shared folder so the host can
-## compare the two: players, meters, inventories, skills, creatures, pick-ups, the build, the raft and
-## the crossing. A difference is a desync.
+## coop-full-run, coop-party-run: a whole co-op run in separate Godot processes, a host and up to
+## three clients, over UDP on localhost. Every process plays the real game shell: the lobby, every
+## island of the journey, every crossing, and the summary. The host drives the run: it hands each
+## client a task through a shared folder ("ask"), the client does it through its own messages, as a
+## player would (swings at a crab, a moray and the tiger boss, picks something up, eats, revives,
+## builds the raft and its fittings, stows in the locker, lights the stove, tends the turtle, hails
+## the boat, follows the dolphins, launches), and at each stop every process writes what it sees so
+## the host can compare: players, meters, inventories, skills, creatures, pick-ups, the build, the
+## raft, its locker and stove, the sightings and the crossings. A difference is a desync.
 ##
 ## Headless, host first (another session may share the machine, so pick a free port):
-##   godot --headless --path game res://tests/manual/coop_full_run.tscn -- --mode=host --port=7811 --dir=/tmp/cfr
-##   godot --headless --path game res://tests/manual/coop_full_run.tscn -- --mode=client --port=7811 --dir=/tmp/cfr
+##   godot --headless --path game res://tests/manual/coop_full_run.tscn -- --mode=host --party=4 --port=7811 --dir=/tmp/cfr
+##   godot --headless --path game res://tests/manual/coop_full_run.tscn -- --mode=client --slot=1 --port=7811 --dir=/tmp/cfr
+##   (and --slot=2, --slot=3 for a party of four; tools/net/coop_full_run.sh starts them all)
+## `--party=N` (host, 2 to 4): players in the run, the host included. Client 1 does most of the
+## playing; client 2 is killed on island 4 and its program started again with `--resume` (a crash
+## and a rejoin); client 3 joins the run already under way, on island 2.
 ## `--islands=N` stops after N islands; `--seed=N` fixes the run seed; `--deadline=S` is the real time
-## allowed (1500 s); `--speed=X` runs both
-## processes' game time X times as fast (Engine.time_scale; the network keeps real time).
-## `--sea=quiet` keeps every crossing a short quiet one; by default the first two crossings are quiet
-## and the rest are the rolled ones, with the riders' meters and the raft kept up by hooks.
+## allowed (1500 s); `--speed=X` runs the processes' game time X times as fast (Engine.time_scale;
+## the network keeps real time). `--sea=quiet` keeps every crossing a short quiet one; by default
+## the first two crossings are quiet and the rest are the rolled ones, with the riders' meters and
+## the vessel kept up by hooks.
 ##
-## Each check prints "COOPRUN PASS|FAIL <mode>: <what> | <detail>". The run quits non-zero on a fail
-## or on any engine or script error logged. What a player cannot reach quickly by playing (items in
-## hand, standing somewhere, the patrol gone, a quiet sea) is set through hooks on the host and
-## printed as "COOPRUN set <what>".
+## Each process starts from a profile written for the run (coop-party-run): the host's world at
+## Experiencia level 2, and each client with chosen keepsakes, a bought boost and (client 1) carried
+## fishing XP. The host checks each player brings them once, a rejoin and a crash included, and at
+## the summary each profile must have counted the landing.
+##
+## Each check prints "COOPRUN PASS|FAIL <who>: <what> | <detail>". A process quits non-zero on a
+## fail or on any engine or script error logged. What a player cannot reach quickly by playing
+## (items in hand, standing somewhere, the patrol gone, a quiet sea, the hour) is set through hooks
+## on the host and printed as "COOPRUN set <what>".
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const TILE: float = 16.0
-## Tolerances for comparing the two peers' views.
+## Tolerances for comparing two peers' views.
 const PLAYER_PX: float = 12.0
 const CREATURE_PX: float = 40.0
 const METER_TOLERANCE: float = 3.0
@@ -31,6 +42,25 @@ const PROGRESS_TOLERANCE: float = 0.03
 const QUIET_CROSSING_S: float = 20.0
 const QUIET_CROSSINGS: int = 2
 const STALL_MS: int = 400
+## Exit code a client's program would die with when killed (SIGKILL); the run script restarts it.
+const CRASH_MARK: String = "COOPRUN crashing"
+## The island a party of four's third client joins on, and the one the second client crashes on.
+const LATE_JOIN_ISLAND: int = 2
+const REJOIN_ISLAND: int = 3
+## Player names by slot (0 is the host).
+const NAMES: Array[String] = ["Yuni", "Papo", "Cuca", "Lele"]
+## coop-party-run: what each slot's profile brings (los-recuerdos, los-puntos, la-herencia).
+const KEEPSAKES: Array = [[&"nudo_pescador"], [&"cuchillo_abuelo", &"foto_familia"], [&"medalla_caridad"], [&"llave_almendron"]]
+const BOOSTS: Array = [{}, {"soga": 1}, {"pomo": 1}, {"chispa": 1}]
+const BOOST_ITEMS: Array[StringName] = [&"", &"rope", &"rain_cup", &"flint_steel"]
+const CARRIED_FISHING_XP: int = 25
+const HOST_LEVEL: int = 2
+## The hours of the clock the routes need (DayClock seconds): just after dusk and at dawn.
+const AFTER_DUSK_S: float = 427.0
+const BEFORE_DAWN_S: float = 697.0
+const DAWN_S: float = 10.0
+## The SIGHTING routes the run takes, the first time an island offers each.
+const SIGHTED_ROUTES: Array[StringName] = [&"fishing_boat", &"dolphins", &"turtle"]
 
 
 class Collector extends Logger:
@@ -61,6 +91,14 @@ var dir: String = "/tmp/coop_full_run"
 var max_islands: int = 99
 var speed: float = 1.0
 var quiet_sea: bool = false
+## `--party=N` (host): players in the run, the host included.
+var party: int = 2
+## `--slot=K` (client): which client this program is, 1 to 3.
+var slot: int = 1
+## `--resume` (client): this program was started again after a crash.
+var resume: bool = false
+## `--crash-island=N` (host): the island client 2's program is killed on (4).
+var crash_island: int = 4
 ## `--seed=N`: the run's seed (0: a random one, printed).
 var run_seed: int = 0
 ## `--deadline=S`: real seconds before the run is called stalled.
@@ -70,9 +108,22 @@ var session: CoopSession = null
 var passes: int = 0
 var fails: int = 0
 var done: bool = false
+var settings_path: String = ""
 var _keep_up: bool = false
 var _hooks_held: bool = false
 var _last_frame_ms: int = 0
+# Host: the serial of the last task handed out; the routes already taken.
+var _ask_serial: int = 0
+# Host: whether `_press_until` is still pressing for the host's own player.
+var _pressing: bool = false
+# Host: a hook downs a player on purpose (the revive on island 2): the keep-up leaves them down.
+var _let_down: bool = false
+var _routes_done: Array[StringName] = []
+# Client: tasks and snapshot requests already there when this program started (a resumed program
+# leaves its first life's alone), the tasks answered, and whether one is under way.
+var _stale: Dictionary[String, bool] = {}
+var _answered: Dictionary[int, bool] = {}
+var _busy: bool = false
 
 
 func _init() -> void:
@@ -95,17 +146,33 @@ func _ready() -> void:
 			deadline_s = float(arg.trim_prefix("--deadline="))
 		elif arg.begins_with("--seed="):
 			run_seed = int(arg.trim_prefix("--seed="))
+		elif arg.begins_with("--party="):
+			party = clampi(int(arg.trim_prefix("--party=")), 2, 4)
+		elif arg.begins_with("--slot="):
+			slot = clampi(int(arg.trim_prefix("--slot=")), 1, 3)
+		elif arg == "--resume":
+			resume = true
+		elif arg.begins_with("--crash-island="):
+			crash_island = int(arg.trim_prefix("--crash-island="))
 		elif arg == "--sea=quiet":
 			quiet_sea = true
 	DirAccess.make_dir_recursive_absolute(dir)
 	if mode == "host":
 		_clear_dir()
+	else:
+		for file: String in DirAccess.get_files_at(dir):
+			_stale[file] = true
 	Engine.time_scale = speed
-	var settings_path: String = "user://coop_full_run_%s.cfg" % mode
-	var config := ConfigFile.new()
-	config.set_value("player", "name", "Papo" if mode == "client" else "Yuni")
-	config.set_value("display", "fullscreen", false)
-	config.save(settings_path)
+	var who: int = 0 if mode == "host" else slot
+	settings_path = "user://coop_full_run_%s.cfg" % ("host" if who == 0 else "client%d" % who)
+	# A program started again after its crash keeps its settings: its player id and secret are
+	# how the host knows it is the same player.
+	if not resume:
+		var config := ConfigFile.new()
+		config.set_value("player", "name", NAMES[who])
+		config.set_value("display", "fullscreen", false)
+		config.save(settings_path)
+		_seed_profile(who)
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child(shell)
@@ -116,10 +183,29 @@ func _ready() -> void:
 	_main()
 
 
+## coop-party-run: a fresh profile for this program: the host's at Experiencia level 2, every one
+## with its keepsakes opened and chosen and its boost bought, client 1 with carried fishing XP.
+func _seed_profile(who: int) -> void:
+	var path: String = Perfil.path_beside(settings_path)
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	var perfil := Perfil.new(path)
+	if who == 0:
+		perfil.experiencia_level = HOST_LEVEL
+	for id: StringName in KEEPSAKES[who]:
+		perfil.keepsakes.append(String(id))
+		perfil.chosen_keepsakes.append(String(id))
+	for boost: String in BOOSTS[who]:
+		perfil.boost_ranks[boost] = int(BOOSTS[who][boost])
+	if who == 1:
+		perfil.carried_xp[DataEnums.Skill.FISHING] = CARRIED_FISHING_XP
+	perfil.save()
+
+
 func _main() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
-	print("COOPRUN coop_full_run mode %s, pid %d, port %d, dir %s, speed %.1f" % [mode, OS.get_process_id(), port, dir, speed])
+	print("COOPRUN coop_full_run %s, pid %d, port %d, dir %s, speed %.1f%s" % [_who(), OS.get_process_id(), port, dir, speed, ", resumed" if resume else ""])
 	if mode == "host":
 		await _host()
 	elif mode == "client":
@@ -146,12 +232,16 @@ func _on_deadline() -> void:
 
 # --- small helpers ------------------------------------------------------------------------------
 
+func _who() -> String:
+	return "host" if mode == "host" else "client%d" % slot
+
+
 func _check(label: String, ok: bool, detail: String = "") -> bool:
 	if ok:
 		passes += 1
 	else:
 		fails += 1
-	print("COOPRUN %s %s: %s%s" % ["PASS" if ok else "FAIL", mode, label, (" | " + detail) if not detail.is_empty() else ""])
+	print("COOPRUN %s %s: %s%s" % ["PASS" if ok else "FAIL", _who(), label, (" | " + detail) if not detail.is_empty() else ""])
 	return ok
 
 
@@ -160,19 +250,22 @@ func _hooked(text: String) -> void:
 
 
 func _note(text: String) -> void:
-	print("COOPRUN note %s: %s" % [mode, text])
+	print("COOPRUN note %s: %s" % [_who(), text])
 
 
 func _seconds(seconds: float) -> void:
 	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0 / speed)
 	while Time.get_ticks_msec() < until:
+		_serve()
 		await get_tree().physics_frame
 
 
 ## Waits until `ready` holds, `timeout_s` game seconds at most; a timeout is a fail unless `quiet`.
+## A client answers the host meanwhile.
 func _wait_for(what: String, ready: Callable, timeout_s: float, quiet: bool = false) -> bool:
 	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
 	while Time.get_ticks_msec() < until:
+		_serve()
 		if ready.call():
 			return true
 		await get_tree().physics_frame
@@ -187,19 +280,16 @@ func _me() -> int:
 	return session.multiplayer.get_unique_id()
 
 
+func _live() -> bool:
+	return session != null and is_instance_valid(session)
+
+
 func _body(peer: int) -> PlayerBody:
-	return session.body(peer) if session != null and is_instance_valid(session) else null
-
-
-func _other() -> int:
-	for peer: int in session.peer_ids():
-		if peer != _me():
-			return peer
-	return 0
+	return session.body(peer) if _live() and peer > 0 else null
 
 
 func _travel() -> IslandTravel:
-	return IslandTravel.of(session) if session != null and is_instance_valid(session) else null
+	return IslandTravel.of(session) if _live() else null
 
 
 func _island_index() -> int:
@@ -212,21 +302,30 @@ func _island_id() -> StringName:
 	return island.layout.id if island != null and is_instance_valid(island) and island.layout != null else &""
 
 
+func _routes() -> IslandRoutes:
+	return session.get_node_or_null(^"Routes") as IslandRoutes if _live() else null
+
+
 func _site() -> BuildSite:
 	for node: Node in session.get_children():
-		if node is BuildSite and not node.is_queued_for_deletion() and not (node as BuildSite).built and (node as BuildSite).recipe != null and (node as BuildSite).recipe.id == &"raft":
+		if node is BuildSite and not node is RaftJob and not node.is_queued_for_deletion() and not (node as BuildSite).built and (node as BuildSite).recipe != null and (node as BuildSite).recipe.id == &"raft":
 			return node as BuildSite
 	return null
 
 
 func _raft() -> Raft:
-	var raft := session.get_node_or_null(^"Raft") as Raft
+	var raft := session.get_node_or_null(^"Raft") as Raft if _live() else null
 	return raft if raft != null and not raft.is_queued_for_deletion() else null
+
+
+func _sighting(route_id: StringName) -> RouteSighting:
+	var sighting := session.get_node_or_null(NodePath(RouteSighting.node_name(route_id))) as RouteSighting if _live() else null
+	return sighting if sighting != null and not sighting.is_queued_for_deletion() else null
 
 
 func _creatures() -> Array[Creature]:
 	var found: Array[Creature] = []
-	if session == null or not is_instance_valid(session):
+	if not _live():
 		return found
 	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
 		if node is Creature and not node.is_queued_for_deletion() and session.is_ancestor_of(node):
@@ -262,17 +361,25 @@ func _quiet_input() -> void:
 func _intent(direction: Vector2 = Vector2.ZERO, interact: bool = false) -> void:
 	var player := _body(_me())
 	if player != null:
+		# The keyboard is switched on again whenever the body is made this peer's own (a rejoin,
+		# a crossing's arrival): off again, or it writes over the intent every frame.
+		player.player_input.enabled = false
 		player.intent = MoveIntent.create(direction, false, false, interact)
 
 
-# --- the shared folder: flags and snapshots -----------------------------------------------------
+func _slot_of(id: StringName) -> int:
+	var slots: Array = _body(_me()).inventory.slots
+	for i: int in slots.size():
+		if slots[i] != null and slots[i].item_id == id:
+			return i
+	return -1
+
+
+# --- the shared folder: flags, tasks and snapshots ----------------------------------------------
 
 func _clear_dir() -> void:
-	var listing := DirAccess.open(dir)
-	if listing == null:
-		return
-	for file: String in listing.get_files():
-		listing.remove(file)
+	for file: String in DirAccess.get_files_at(dir):
+		DirAccess.remove_absolute(dir.path_join(file))
 
 
 func _flag(flag_name: String, data: Dictionary = {}) -> void:
@@ -290,12 +397,12 @@ func _read_flag(flag_name: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
 
-func _wait_flag(flag_name: String, timeout_s: float) -> Variant:
+func _wait_flag(flag_name: String, timeout_s: float, quiet: bool = false) -> Variant:
 	var got: Array = [null]
 	var ready := func() -> bool:
 		got[0] = _read_flag(flag_name)
 		return got[0] != null
-	if not await _wait_for("the other peer's '%s'" % flag_name, ready, timeout_s):
+	if not await _wait_for("the flag '%s'" % flag_name, ready, timeout_s, quiet):
 		return null
 	return got[0]
 
@@ -303,9 +410,11 @@ func _wait_flag(flag_name: String, timeout_s: float) -> Variant:
 ## What this peer sees now, in plain JSON terms.
 func _snapshot() -> Dictionary:
 	var shot: Dictionary = {}
+	shot["me"] = _me()
 	shot["island"] = String(_island_id())
 	shot["index"] = _island_index()
 	shot["flow"] = shell.flow
+	shot["experiencia"] = GameState.experiencia_level
 	shot["day"] = WeatherManager.sky.clock.day if WeatherManager.sky != null else -1
 	shot["time_s"] = WeatherManager.sky.clock.time_of_day_s if WeatherManager.sky != null else -1.0
 	shot["weather"] = String(WeatherManager.sky.weather.current.id) if WeatherManager.sky != null and WeatherManager.sky.weather.current != null else ""
@@ -355,7 +464,23 @@ func _snapshot() -> Dictionary:
 				deposited[String(id)] = site.deposited[id]
 	shot["site"] = {"progress": site.progress(), "deposited": JSON.stringify(deposited), "party": site.party} if site != null else {}
 	var raft := _raft()
-	shot["raft"] = {"integrity": raft.integrity, "x": raft.global_position.x, "y": raft.global_position.y} if raft != null else {}
+	if raft != null:
+		shot["raft"] = {
+			"integrity": raft.integrity, "max": raft.max_integrity, "x": raft.global_position.x, "y": raft.global_position.y,
+			"fittings": str(raft.fittings), "job": String(raft.job.recipe.id) if raft.job != null and is_instance_valid(raft.job) and raft.job.recipe != null else "",
+			"locker": JSON.stringify(raft.locker.contents.to_net()) if raft.locker != null else "",
+			"stove": raft.stove.lit if raft.stove != null else false,
+		}
+	else:
+		shot["raft"] = {}
+	var seen: Dictionary = {}
+	var routes := _routes()
+	if routes != null:
+		for id: StringName in routes.sightings:
+			var sighting := _sighting(id)
+			if sighting != null:
+				seen[String(id)] = {"stage": sighting.stage(), "freed": sighting.freed, "fed": sighting.fed, "shown": sighting.shown()}
+	shot["sightings"] = seen
 	var seas: Dictionary = {}
 	for node: Node in shell.crossings:
 		var crossing := node as Crossing
@@ -371,45 +496,52 @@ func _snapshot() -> Dictionary:
 	return shot
 
 
-## Host: both peers write what they see; the host compares. The client answers each request.
+## Host: every client in the run writes what it sees; the host compares each with its own.
 func _compare(label: String) -> void:
-	# No hook writes while the two views are taken, and the last hook's effect has had a resync
-	# (the crossing's is every second) to reach the client.
+	# No hook writes while the views are taken, and the last hook's effect has had a resync (the
+	# crossing's is every second) to reach the clients.
 	_hooks_held = true
 	await _seconds(1.2)
 	var mine: Dictionary = _snapshot()
-	_flag("snap_req_" + label, {"label": label})
+	var slots: Array[int] = _live_slots()
+	_flag("snap_req_" + label, {"label": label, "slots": slots})
 	mine = JSON.parse_string(JSON.stringify(mine))
-	var theirs: Variant = await _wait_flag("snap_client_" + label, 20.0)
+	var theirs: Dictionary = {}
+	for each: int in slots:
+		var got: Variant = await _wait_flag("snap_c%d_%s" % [each, label], 20.0)
+		if got != null:
+			theirs[each] = got
 	_hooks_held = false
-	if theirs == null:
-		return
 	_flag("snap_host_" + label, mine)
-	var diffs: PackedStringArray = _diff(mine, theirs as Dictionary)
-	_check("host and client agree at %s" % label, diffs.is_empty(), "; ".join(diffs.slice(0, 12)) + (" (+%d more)" % (diffs.size() - 12) if diffs.size() > 12 else ""))
+	for each: int in theirs:
+		var diffs: PackedStringArray = _diff(mine, theirs[each] as Dictionary)
+		_check("host and client %d agree at %s" % [each, label], diffs.is_empty(), "; ".join(diffs.slice(0, 12)) + (" (+%d more)" % (diffs.size() - 12) if diffs.size() > 12 else ""))
 
 
+## Client: answers every snapshot request that names it and that it has not answered, at once.
 func _answer_snapshots() -> void:
-	# The client: answers every snapshot request it has not answered yet, at once.
-	var listing := DirAccess.open(dir)
-	if listing == null or session == null or not is_instance_valid(session):
+	if not _live():
 		return
-	for file: String in listing.get_files():
-		if not file.begins_with("snap_req_") or not file.ends_with(".json"):
+	for file: String in DirAccess.get_files_at(dir):
+		if not file.begins_with("snap_req_") or not file.ends_with(".json") or _stale.has(file):
 			continue
 		var label: String = file.trim_prefix("snap_req_").trim_suffix(".json")
-		if FileAccess.file_exists(dir.path_join("snap_client_" + label + ".json")):
+		var answer: String = "snap_c%d_%s" % [slot, label]
+		if FileAccess.file_exists(dir.path_join(answer + ".json")):
 			continue
-		_flag("snap_client_" + label, _snapshot())
+		var request: Variant = _read_flag("snap_req_" + label)
+		if request is Dictionary and (request.get("slots", []) as Array).has(float(slot)):
+			_flag(answer, _snapshot())
 
 
 func _diff(host: Dictionary, client: Dictionary) -> PackedStringArray:
 	var out: PackedStringArray = []
-	for key: String in ["island", "index", "flow", "day", "weather", "pending", "entities", "pickup_count", "kills"]:
+	for key: String in ["island", "index", "flow", "experiencia", "day", "weather", "pending", "entities", "pickup_count", "kills"]:
 		if str(host.get(key)) != str(client.get(key)):
 			out.append("%s host %s client %s" % [key, host.get(key), client.get(key)])
 	if absf(float(host.get("time_s", 0.0)) - float(client.get("time_s", 0.0))) > 5.0:
 		out.append("clock host %.1f client %.1f" % [host.get("time_s"), client.get("time_s")])
+	var own: String = str(int(client.get("me", 0)))
 	var hp: Dictionary = host.get("players", {})
 	var cp: Dictionary = client.get("players", {})
 	_diff_keys("players", hp, cp, out)
@@ -426,7 +558,7 @@ func _diff(host: Dictionary, client: Dictionary) -> PackedStringArray:
 				out.append("player %s %s host %.1f client %.1f" % [peer, meter, h[meter], c[meter]])
 		for exact: String in ["status", "bleeding", "dead", "downed", "left", "inventory", "practica", "background"]:
 			# A background is known to the host and its owner only (Oficio.voice_id).
-			if exact == "background" and peer == "1":
+			if exact == "background" and peer != own:
 				continue
 			if str(h[exact]) != str(c[exact]):
 				out.append("player %s %s host %s client %s" % [peer, exact, h[exact], c[exact]])
@@ -469,10 +601,20 @@ func _diff(host: Dictionary, client: Dictionary) -> PackedStringArray:
 	if hr.is_empty() != cr.is_empty():
 		out.append("raft host %s client %s" % [hr, cr])
 	elif not hr.is_empty():
-		if absf(float(hr.integrity) - float(cr.integrity)) > 0.5:
-			out.append("raft integrity host %.1f client %.1f" % [hr.integrity, cr.integrity])
+		for number: String in ["integrity", "max"]:
+			if absf(float(hr[number]) - float(cr[number])) > 0.5:
+				out.append("raft %s host %.1f client %.1f" % [number, hr[number], cr[number]])
 		if Vector2(hr.x, hr.y).distance_to(Vector2(cr.x, cr.y)) > 1.0:
 			out.append("raft position host %s client %s" % [Vector2(hr.x, hr.y), Vector2(cr.x, cr.y)])
+		for exact: String in ["fittings", "job", "locker", "stove"]:
+			if str(hr[exact]) != str(cr[exact]):
+				out.append("raft %s host %s client %s" % [exact, hr[exact], cr[exact]])
+	var hg: Dictionary = host.get("sightings", {})
+	var cg: Dictionary = client.get("sightings", {})
+	_diff_keys("sightings", hg, cg, out)
+	for id: String in hg:
+		if cg.has(id) and str(hg[id]) != str(cg[id]):
+			out.append("sighting %s host %s client %s" % [id, hg[id], cg[id]])
 	var hx: Dictionary = host.get("crossings", {})
 	var cx: Dictionary = client.get("crossings", {})
 	_diff_keys("crossings", hx, cx, out)
@@ -503,6 +645,61 @@ func _diff_keys(what: String, host: Dictionary, client: Dictionary, out: PackedS
 		out.append("%s only on the client: %s" % [what, ", ".join(only_client.slice(0, 6))])
 
 
+# --- the host: who is who -----------------------------------------------------------------------
+
+## The peer client `which` is now (it writes it on every join), or 0 when it is not in the run.
+func _peer_of(which: int) -> int:
+	var flagged: Variant = _read_flag("peer_%d" % which)
+	if not flagged is Dictionary or not _live():
+		return 0
+	var peer: int = int((flagged as Dictionary).get("peer", 0))
+	return peer if session.peer_ids().has(peer) and not session.is_dropped(peer) else 0
+
+
+## The clients in the run now, by slot.
+func _live_slots() -> Array[int]:
+	var found: Array[int] = []
+	for which: int in range(1, party):
+		if _peer_of(which) != 0 and _body(_peer_of(which)) != null:
+			found.append(which)
+	return found
+
+
+## Every connected player's peer, the host's included.
+func _live_peers() -> Array[int]:
+	var found: Array[int] = [_me()]
+	for which: int in _live_slots():
+		found.append(_peer_of(which))
+	return found
+
+
+## Host: hands client `which` the task `act` and waits for its answer ({} on a timeout, a fail).
+func _ask(which: int, act: String, data: Dictionary = {}, timeout_s: float = 60.0) -> Dictionary:
+	var answers: Dictionary = await _ask_all([which] as Array[int], act, data, timeout_s)
+	return answers.get(which, {})
+
+
+## Host: hands every client of `slots` the task `act` at once and waits for all their answers.
+func _ask_all(slots: Array[int], act: String, data: Dictionary = {}, timeout_s: float = 60.0) -> Dictionary:
+	var serials: Dictionary = {}
+	for which: int in slots:
+		_ask_serial += 1
+		var task: Dictionary = data.duplicate()
+		task["act"] = act
+		task["serial"] = _ask_serial
+		_flag("ask_%d_%d" % [which, _ask_serial], task)
+		serials[which] = _ask_serial
+	var answers: Dictionary = {}
+	for which: int in slots:
+		var answer: Variant = await _wait_flag("done_%d_%d" % [which, serials[which]], timeout_s, true)
+		if answer == null:
+			_check("client %d did '%s' in time" % [which, act], false, "%.0f s" % timeout_s)
+			answers[which] = {}
+		else:
+			answers[which] = answer
+	return answers
+
+
 # --- the host -----------------------------------------------------------------------------------
 
 func _host() -> void:
@@ -511,49 +708,101 @@ func _host() -> void:
 	session = shell.session
 	if not _check("start_host opened port %d" % port, session != null and not (session.multiplayer.multiplayer_peer is OfflineMultiplayerPeer)):
 		return
-	if not await _wait_for("a client in the lobby", func() -> bool: return session.roster.size() > 1, 120.0):
+	var first: int = mini(party, 3)
+	if not await _wait_for("%d players in the lobby" % first, func() -> bool: return session.roster.size() >= first, 120.0):
 		return
 	await _seconds(1.0)
-	_check("begin_run started the run", session.begin_run())
+	_check("begin_run started the run with %d players" % first, session.begin_run())
 	if not await _wait_run(20.0):
 		return
-	if not await _wait_for("the client's body here", func() -> bool: return _other() != 0 and _body(_other()) != null, 20.0):
+	var all_in := func() -> bool:
+		for which: int in range(1, first):
+			if _peer_of(which) == 0 or _body(_peer_of(which)) == null:
+				return false
+		return true
+	if not await _wait_for("every client's body here", all_in, 30.0):
 		return
 	_quiet_input()
-	_note("run seed %s" % session.world_state.get("run_seed"))
+	_note("run seed %s, party %d" % [session.world_state.get("run_seed"), party])
+	_check("the run plays at the host's Experiencia level", GameState.experiencia_level == HOST_LEVEL, str(GameState.experiencia_level))
 	WeatherManager.sky.weather.rolls_enabled = false
 	_hooked("calm weather pinned (no rolls)")
 	_keep_up = true
 	_keep_meters_up()
+	await _seconds(2.0)
+	_check_carried(0, _me())
+	for which: int in range(1, first):
+		_check_carried(which, _peer_of(which))
 	var island_number: int = 0
 	while island_number < max_islands:
 		island_number += 1
 		if not await _host_island(island_number):
 			return
 		var over := func() -> bool: return shell.flow == GameShell.Flow.SUMMARY
-		var next := func() -> bool: return over.call() or (_island_index() > island_number and _ashore(_me()) and _ashore(_other()))
+		var next := func() -> bool:
+			if over.call():
+				return true
+			if _island_index() <= island_number:
+				return false
+			for peer: int in _live_peers():
+				if not _ashore(peer):
+					return false
+			return true
 		if not await _host_crossing(island_number):
 			return
 		if not await _wait_for("the next island or the summary", next, 240.0):
+			_note("after island %d: index %d, ashore %s" % [island_number, _island_index(), _live_peers().map(func(p: int) -> String: return "%d:%s" % [p, _ashore(p)])])
 			return
 		if over.call():
 			await _host_summary()
 			return
 	_note("stopped after %d islands" % max_islands)
-	_flag("finished")
+	_flag("finished", {"summary": false})
+
+
+## coop-party-run: client `which`'s player (0: the host's own) brought its profile once: its
+## keepsakes in hand, its boost's item, and (client 1) the fishing XP it carried.
+func _check_carried(which: int, peer: int) -> void:
+	var player := _body(peer)
+	if not _check("%s's player is here to bring its profile" % NAMES[which], player != null, str(peer)):
+		return
+	var expected: Array[StringName] = []
+	expected.assign(KEEPSAKES[which])
+	_check("%s's keepsakes are equipped once" % NAMES[which], player.keepsake_ids == expected, "%s, want %s" % [player.keepsake_ids, expected])
+	for id: StringName in expected:
+		_check("%s carries one %s" % [NAMES[which], id], player.inventory.count_id(id) == 1, str(player.inventory.count_id(id)))
+	if which > 0:
+		_check("%s's boost gave its %s" % [NAMES[which], BOOST_ITEMS[which]], player.boosts_applied and player.inventory.count_id(BOOST_ITEMS[which]) >= 1, "applied %s, %d" % [player.boosts_applied, player.inventory.count_id(BOOST_ITEMS[which])])
+	if which == 1:
+		var practica := Practica.of(player)
+		_check("%s's carried fishing XP is on its player" % NAMES[which], practica != null and practica.xp(DataEnums.Skill.FISHING) >= CARRIED_FISHING_XP, str(practica.xp(DataEnums.Skill.FISHING) if practica != null else -1))
+	if which == 2:
+		_check("%s's medal gives a free revive" % NAMES[which], player.meters.free_revives >= 1, str(player.meters.free_revives))
 
 
 ## Host: one island, from arrival to launch. False stops the run.
 func _host_island(island_number: int) -> bool:
-	var other: int = _other()
-	var here := func() -> bool: return _ashore(_me()) and _ashore(other) and _island_index() == island_number
-	if not await _wait_for("both ashore on island %d" % island_number, here, 120.0):
-		_note("index %d, host ashore %s, client ashore %s" % [_island_index(), _ashore(_me()), _ashore(other)])
+	var here := func() -> bool:
+		if _island_index() != island_number:
+			return false
+		for peer: int in _live_peers():
+			if not _ashore(peer):
+				return false
+		return true
+	if not await _wait_for("everyone ashore on island %d" % island_number, here, 120.0):
+		_note("index %d, ashore %s" % [_island_index(), _live_peers().map(func(p: int) -> String: return "%d:%s" % [p, _ashore(p)])])
 		return false
-	_note("island %d: %s (index %d)" % [island_number, _island_id(), _island_index()])
+	_note("island %d: %s (index %d), routes %s" % [island_number, _island_id(), _island_index(), _offered()])
 	await _seconds(2.0)
-	_flag("island_%d" % island_number, {"id": String(_island_id())})
+	if island_number == LATE_JOIN_ISLAND and party >= 4:
+		if not await _host_late_join(island_number):
+			return false
 	await _compare("island%d_arrival" % island_number)
+	await _host_presses(island_number, "arrival")
+	if island_number == crash_island and party >= 3:
+		if not await _host_crash(island_number):
+			return false
+		await _host_presses(island_number, "after the crash")
 	await _host_fight(island_number, &"land_crab", "crab")
 	if island_number >= 3:
 		await _host_fight(island_number, &"morena", "moray")
@@ -563,16 +812,92 @@ func _host_island(island_number: int) -> bool:
 	await _host_pickup_and_eat(island_number)
 	if island_number == 2:
 		await _host_revive_and_give(island_number)
-	if island_number == 3:
+	if island_number == REJOIN_ISLAND:
 		if not await _host_rejoin(island_number):
 			return false
 	await _compare("island%d_after_play" % island_number)
-	return await _host_build_and_launch(island_number)
+	for creature: Creature in _creatures():
+		if creature.is_patrol() or (creature.data != null and creature.data.id == &"shore_soldier"):
+			creature.queue_free()
+	_hooked("island %d: the patrol and its squad taken away" % island_number)
+	if not await _host_build(island_number):
+		return false
+	await _host_presses(island_number, "built")
+	if island_number == 1 and party >= 3:
+		await _host_fittings(island_number)
+	if island_number == LATE_JOIN_ISLAND and party >= 4:
+		await _host_take_from_locker(island_number)
+	var route: StringName = _pick_route()
+	match route:
+		&"fishing_boat":
+			return await _host_fishing_boat(island_number)
+		&"dolphins":
+			return await _host_dolphins(island_number)
+		&"turtle":
+			return await _host_turtle(island_number)
+	return await _host_launch(island_number, _live_peers(), 1)
 
 
-## Host: a creature of `id` lands beside the client's player, who swings until it dies.
+func _offered() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	var routes := _routes()
+	if routes != null:
+		for route: RouteData in routes.offered:
+			ids.append(route.id)
+	return ids
+
+
+## The first SIGHTING route this island offers that the run has not taken yet (empty: the raft).
+func _pick_route() -> StringName:
+	var offered: Array[StringName] = _offered()
+	for id: StringName in SIGHTED_ROUTES:
+		if offered.has(id) and not _routes_done.has(id) and _sighting(id) != null:
+			return id
+	return &""
+
+
+## Holds interact for this peer's own player until `ready` holds, `timeout_s` at most, letting go
+## for a moment every few seconds: a press goes to the nearest thing in reach, which may be a loose
+## item by the site, and holding on does not pick again (player.gd); a player presses again.
+func _press_until(ready: Callable, timeout_s: float, press_s: float = 2.5) -> bool:
+	_pressing = true
+	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
+	while _pressing and Time.get_ticks_msec() < until and not ready.call():
+		_intent(Vector2.ZERO, true)
+		await _seconds(press_s)
+		if ready.call() or not _pressing:
+			break
+		_intent()
+		await _seconds(0.2)
+	_intent()
+	var ok: bool = ready.call()
+	_pressing = false
+	return ok
+
+
+## Host: its own player takes a coco laid at its feet with one press of interact (the host's own
+## presses, which no client task covers).
+func _host_presses(island_number: int, when: String) -> void:
+	var mine := _body(_me())
+	_intent()
+	await _seconds(0.3)
+	var before: int = mine.inventory.count_id(&"coco")
+	session.spawn_pickup(&"coco", 1, mine.global_position)
+	await _seconds(0.3)
+	_intent(Vector2.ZERO, true)
+	var took := func() -> bool: return mine.inventory.count_id(&"coco") > before
+	var ok: bool = await _wait_for("the host's coco", took, 3.0, true)
+	if not ok:
+		_note("island %d (%s): the host's press: target %s, was held %s, role %d, queue %d, ack %d, sent %d, input %s" % [island_number, when, mine.interaction_hold.target, mine._interact_was_held, mine.net.role, mine.net._queue.size(), mine.net.net_ack_seq, mine.net._sent_seq, mine.player_input.enabled])
+	_intent()
+	_check("island %d: the host's own press takes a coco (%s)" % [island_number, when], ok)
+	if ok:
+		mine.inventory.remove_id(&"coco", 1)
+
+
+## Host: a creature of `id` lands beside client 1's player, who swings until it dies.
 func _host_fight(island_number: int, id: StringName, tag: String) -> void:
-	var other: int = _other()
+	var other: int = _peer_of(1)
 	var data := GameState.content.get_entry(&"creatures", id) as CreatureData
 	if not _check("island %d: %s data loads" % [island_number, id], data != null):
 		return
@@ -581,168 +906,284 @@ func _host_fight(island_number: int, id: StringName, tag: String) -> void:
 	var spawner := session.get_node_or_null(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
 	if creature != null and spawner != null:
 		creature.world = spawner.world
-	if not _check("island %d: a %s spawned beside the client's player" % [island_number, id], creature != null):
+	if not _check("island %d: a %s spawned beside client 1's player" % [island_number, id], creature != null):
 		return
-	_hooked("island %d: a %s at %s, beside the client's player" % [island_number, id, where])
+	_hooked("island %d: a %s at %s, beside client 1's player" % [island_number, id, where])
 	var kills_before: int = session.run_record.kills.get(id, 0)
 	var pickups_before: int = session.pickups.get_child_count()
-	var label: String = "%s%d" % [tag, island_number]
-	_flag("fight_" + label, {"name": String(creature.name), "id": String(id)})
 	var creature_id: int = creature.get_instance_id()
-	var gone := func() -> bool:
-		var still := instance_from_id(creature_id) as Creature
-		return still == null or still.is_queued_for_deletion() or still.slain
-	var killed: bool = await _wait_for("the client's player kills the %s" % id, gone, 60.0)
-	if not killed and is_instance_valid(creature):
-		_note("the %s at %s (state %d, %.0f health), the client's player at %s (%s, move %d)" % [id, creature.global_position, creature.state_id, creature.health_left, _body(other).global_position, "down" if _body(other).meters.downed else "up", _body(other).movement_state])
-	_check("island %d: the client's swings killed the %s" % [island_number, id], killed)
+	var answer: Dictionary = await _ask(1, "fight", {"name": String(creature.name), "id": String(id)}, 70.0)
+	var still := instance_from_id(creature_id) as Creature
+	var killed: bool = still == null or still.is_queued_for_deletion() or still.slain
+	if not killed:
+		_note("the %s at %s (state %d, %.0f health), client 1's player at %s (%s, move %d)" % [id, still.global_position, still.state_id, still.health_left, _body(other).global_position, "down" if _body(other).meters.downed else "up", _body(other).movement_state])
+	_check("island %d: client 1's swings killed the %s" % [island_number, id], killed, str(answer))
 	if killed:
 		await _seconds(0.5)
-		var loot: int = session.pickups.get_child_count() - pickups_before
-		_note("island %d: %s loot pick-ups %d, kills %d -> %s" % [island_number, id, loot, kills_before, session.run_record.kills.get(id, 0)])
-	var answered: Variant = await _wait_flag("fought_" + label, 30.0)
-	if answered != null:
-		_check("island %d: the client saw its %s die" % [island_number, id], bool((answered as Dictionary).get("saw_gone", false)), str(answered))
+		_note("island %d: %s loot pick-ups %d, kills %d -> %s" % [island_number, id, session.pickups.get_child_count() - pickups_before, kills_before, session.run_record.kills.get(id, 0)])
+	_check("island %d: client 1 saw its %s die" % [island_number, id], bool(answer.get("saw_gone", false)), str(answer))
 	await _compare("island%d_%s" % [island_number, tag])
 
 
-## Host: the tiger is brought beside the client's player, who lands three blows; both sides must
-## show the same health on its bar.
+## Host: the tiger is brought beside client 1's player, who lands three blows; every peer must show
+## the same health on its bar.
 func _host_tiger(island_number: int, tiger: Creature) -> void:
-	var other: int = _other()
+	var other: int = _peer_of(1)
 	var before: float = tiger.health_left
 	tiger.global_position = _body(other).global_position + Vector2(TILE * 0.8, 0.0)
-	_hooked("island %d: el tigre (%.0f health) moved beside the client's player" % [island_number, before])
-	_flag("tiger_%d" % island_number, {"name": String(session.get_path_to(tiger)), "health": before})
-	var answered: Variant = await _wait_flag("tigered_%d" % island_number, 40.0)
-	if answered == null:
+	_hooked("island %d: el tigre (%.0f health) moved beside client 1's player" % [island_number, before])
+	var answer: Dictionary = await _ask(1, "tiger", {}, 40.0)
+	if answer.is_empty():
 		return
 	if not is_instance_valid(tiger):
 		_check("island %d: el tigre still here after three blows" % island_number, false)
 		return
-	_check("island %d: the client's blows hurt el tigre" % island_number, tiger.health_left < before, "%.0f -> %.0f" % [before, tiger.health_left])
+	_check("island %d: client 1's blows hurt el tigre" % island_number, tiger.health_left < before, "%.0f -> %.0f" % [before, tiger.health_left])
 	await _seconds(1.0)
 	await _compare("island%d_tiger" % island_number)
 	# Out of the way again, so it does not chew on the party while they build.
 	tiger.global_position = _body(other).global_position + Vector2(TILE * 40.0, TILE * 40.0)
 
 
-## Host: a pick-up lands at the client's player's feet and they take it; then a mango in their
-## hands, which they eat.
+## Host: a pick-up lands at client 1's player's feet and they take it; then a mango in their hands,
+## which they eat.
 func _host_pickup_and_eat(island_number: int) -> void:
-	var other: int = _other()
-	var player := _body(other)
+	var player := _body(_peer_of(1))
 	var ropes_before: int = player.inventory.count_id(&"rope")
 	var item := session.spawn_pickup(&"rope", 1, player.global_position)
-	_hooked("island %d: a rope at the client's player's feet" % island_number)
-	_flag("pickup_%d" % island_number, {"name": String(item.name)})
-	var took := func() -> bool: return player.inventory.count_id(&"rope") > ropes_before
-	_check("island %d: the client's player picked up the rope" % island_number, await _wait_for("the rope taken", took, 20.0))
+	_hooked("island %d: a rope at client 1's player's feet" % island_number)
+	var answer: Dictionary = await _ask(1, "take", {"name": String(item.name), "id": "rope"}, 30.0)
+	_check("island %d: client 1's player picked up the rope" % island_number, player.inventory.count_id(&"rope") > ropes_before, str(answer))
 	player.meters.hunger = 40.0
 	var mangos_before: int = player.inventory.count_id(&"mango")
 	player.inventory.add(&"mango", 1)
-	_hooked("island %d: the client's player at 40 hunger with a mango" % island_number)
-	_flag("eat_%d" % island_number)
+	_hooked("island %d: client 1's player at 40 hunger with a mango" % island_number)
+	answer = await _ask(1, "eat", {"id": "mango"}, 30.0)
 	var ate := func() -> bool: return player.inventory.count_id(&"mango") == mangos_before and player.meters.hunger > 41.0
-	_check("island %d: the client's player ate the mango" % island_number, await _wait_for("the mango eaten", ate, 20.0), "hunger %.1f" % player.meters.hunger)
-	await _wait_flag("ate_%d" % island_number, 20.0)
+	_check("island %d: client 1's player ate the mango" % island_number, await _wait_for("the mango eaten", ate, 10.0), "hunger %.1f, %s" % [player.meters.hunger, answer])
 
 
-## Host: the host's player goes down; the client's player stands them up with a suero, then hands
+## Host: the host's player goes down; client 1's player stands them up with a suero, then hands
 ## them a rope.
 func _host_revive_and_give(island_number: int) -> void:
-	var other: int = _other()
+	var other: int = _peer_of(1)
 	var mine := _body(_me())
+	_let_down = true
 	mine.global_position = _body(other).global_position + Vector2(TILE * 0.5, 0.0)
 	_body(other).inventory.add(&"suero_casero", 1)
 	mine.meters.add(DataEnums.Meter.HEALTH, -1000.0)
-	_hooked("island %d: the host's player down beside the client's player, who holds a suero" % island_number)
+	_hooked("island %d: the host's player down beside client 1's player, who holds a suero" % island_number)
 	if not _check("island %d: the host's player is down" % island_number, mine.meters.downed, "health %.1f, last stand %s" % [mine.meters.health, mine.meters.last_stand]):
+		_let_down = false
 		return
 	await _seconds(0.5)
 	await _compare("island%d_downed" % island_number)
-	_flag("revive_%d" % island_number)
+	var answer: Dictionary = await _ask(1, "revive", {"target": _me()}, 30.0)
 	var up := func() -> bool: return not mine.meters.downed and not mine.meters.dead
-	_check("island %d: the client's suero stood the host's player up" % island_number, await _wait_for("the revive", up, 20.0), "health %.1f" % mine.meters.health)
+	_check("island %d: client 1's suero stood the host's player up" % island_number, await _wait_for("the revive", up, 10.0), "health %.1f, %s" % [mine.meters.health, answer])
+	_let_down = false
 	var ropes_before: int = mine.inventory.count_id(&"rope")
-	_flag("give_%d" % island_number)
+	answer = await _ask(1, "give", {"id": "rope", "target": _me()}, 30.0)
 	var given := func() -> bool: return mine.inventory.count_id(&"rope") > ropes_before
-	_check("island %d: the client's player handed the host's a rope" % island_number, await _wait_for("the rope handed", given, 20.0))
-	await _wait_flag("gave_%d" % island_number, 20.0)
+	_check("island %d: client 1's player handed the host's a rope" % island_number, await _wait_for("the rope handed", given, 10.0), str(answer))
 
 
-## Host: the client's program leaves the run for the title and joins again; its player, with what
-## it carried and learned, is its own again under its new peer id.
+## Host: client 1's program leaves the run for the title and joins again; its player, with what it
+## carried and learned, is its own again under its new peer id, and its keepsakes and boost are not
+## given twice.
 func _host_rejoin(island_number: int) -> bool:
-	var old: int = _other()
+	var old: int = _peer_of(1)
 	var carried: String = JSON.stringify(_body(old).inventory.to_net())
 	var learned: PackedInt32Array = Practica.of(_body(old)).to_net()
-	_flag("rejoin_%d" % island_number)
-	var dropped := func() -> bool: return session.is_dropped(old) or _other() != old
-	_check("island %d: the host sees the client drop" % island_number, await _wait_for("the drop", dropped, 30.0))
-	var back := func() -> bool: return _other() != 0 and _other() != old and _body(_other()) != null and not session.is_dropped(_other())
-	if not _check("island %d: the client's player is back under a new peer" % island_number, await _wait_for("the rejoin", back, 60.0), "old %d, now %s" % [old, session.peer_ids()]):
+	var count_before: int = session.peer_ids().size()
+	var answer: Dictionary = await _ask(1, "rejoin", {}, 90.0)
+	var other: int = _peer_of(1)
+	if not _check("island %d: client 1's player is back under a new peer" % island_number, other != 0 and other != old and _body(other) != null, "old %d, now %d, %s" % [old, other, answer]):
 		return false
-	var other: int = _other()
-	_check("island %d: it kept what it carried" % island_number, JSON.stringify(_body(other).inventory.to_net()) == carried, "%s -> %s" % [carried, JSON.stringify(_body(other).inventory.to_net())])
+	_check("island %d: it kept what it carried, nothing given twice" % island_number, JSON.stringify(_body(other).inventory.to_net()) == carried, "%s -> %s" % [carried, JSON.stringify(_body(other).inventory.to_net())])
 	_check("island %d: and what it learned" % island_number, Practica.of(_body(other)).to_net() == learned, "%s -> %s" % [learned, Practica.of(_body(other)).to_net()])
-	_check("island %d: two players in the run" % island_number, session.peer_ids().size() == 2, str(session.peer_ids()))
-	await _wait_flag("rejoined_%d" % island_number, 60.0)
+	_check("island %d: as many players in the run" % island_number, session.peer_ids().size() == count_before, str(session.peer_ids()))
 	return true
 
 
-## Host: no patrol, the raft built by both (the inputs handed out), and the client's launch.
-func _host_build_and_launch(island_number: int) -> bool:
-	var other: int = _other()
-	for creature: Creature in _creatures():
-		if creature.is_patrol() or (creature.data != null and creature.data.id == &"shore_soldier"):
-			creature.queue_free()
-	_hooked("island %d: the patrol and its squad taken away" % island_number)
-	if _raft() == null:
-		var site := _site()
-		if not _check("island %d: a raft site or a raft is here" % island_number, site != null):
-			return false
-		var missing: Dictionary[StringName, int] = site.missing_items()
-		for id: StringName in missing:
-			_body(_me()).inventory.add(id, missing[id])
-		for tag: int in site.missing_tags():
-			var stand_in: StringName = _item_with_tag(tag)
-			if not stand_in.is_empty():
-				_body(other).inventory.add(stand_in, site.missing_tags()[tag])
-		_hooked("island %d: the host's player holds %s, the client's player the tagged inputs %s" % [island_number, missing, site.missing_tags()])
-		_body(_me()).global_position = site.global_position + Vector2(-TILE * 0.5, 0.0)
-		_body(other).global_position = site.global_position + Vector2(TILE * 0.5, 0.0)
-		_hooked("island %d: both players at the raft site" % island_number)
-		_flag("build_%d" % island_number, {"site": String(session.get_path_to(site))})
-		await _seconds(0.5)
-		_intent(Vector2.ZERO, true)
-		var built := func() -> bool: return _raft() != null
-		var ok: bool = await _wait_for("the raft built on island %d" % island_number, built, 200.0)
-		_intent()
-		if not _check("island %d: both built the raft" % island_number, ok, "site progress %.2f, missing %s" % [site.progress() if is_instance_valid(site) else 1.0, site.missing_items() if is_instance_valid(site) else {}]):
-			return false
-		await _seconds(1.0)
-		await _compare("island%d_raft" % island_number)
-	var raft := _raft()
-	raft.integrity = 100.0
-	_body(_me()).global_position = raft.global_position + Vector2(-TILE * 0.5, 0.0)
-	_body(other).global_position = raft.global_position + Vector2(TILE * 0.5, 0.0)
-	_hooked("island %d: both beside the raft at 100" % island_number)
-	_flag("launch_%d" % island_number)
-	var routes := session.get_node(^"Routes") as IslandRoutes
-	var heard: Array[String] = []
-	routes.launch_seen.connect(func(_id: StringName, peer: int) -> void: heard.append("seen %d" % peer))
-	routes.launch_refused.connect(func(_id: StringName, peer: int) -> void: heard.append("refused %d" % peer))
-	routes.route_started.connect(func(_id: StringName, peers: Array[int]) -> void: _note("route started with %s; host at %s, client at %s, raft at %s" % [peers, _body(_me()).global_position, _body(other).global_position, raft.global_position if is_instance_valid(raft) else Vector2.INF]))
-	var gone := func() -> bool: return session.has_left(_me()) and session.has_left(other)
-	var ok: bool = await _wait_for("the launch", gone, 40.0)
+## Host (coop-party-run): client 3's program joins the run under way; its player appears, brings its
+## profile, and learns the run (the kills so far, the raft's locker that crossed).
+func _host_late_join(island_number: int) -> bool:
+	var count_before: int = session.peer_ids().size()
+	_flag("join_3")
+	var in_run := func() -> bool: return _peer_of(3) != 0 and _body(_peer_of(3)) != null and _ashore(_peer_of(3))
+	if not _check("island %d: client 3 joined the run under way" % island_number, await _wait_for("client 3 in the run", in_run, 90.0), str(session.peer_ids())):
+		return false
+	_check("island %d: one more player in the run" % island_number, session.peer_ids().size() == count_before + 1, str(session.peer_ids()))
+	await _seconds(2.0)
+	_check_carried(3, _peer_of(3))
+	return true
+
+
+## Host (coop-party-run): client 2's program dies without a word; the host keeps its player as
+## dropped, and the program started again takes it back with all it carried.
+func _host_crash(island_number: int) -> bool:
+	var old: int = _peer_of(2)
+	var player := _body(old)
+	if player == null:
+		return true
+	player.inventory.add(&"coco", 2)
+	await _seconds(1.0)
+	var carried: String = JSON.stringify(player.inventory.to_net())
+	var count_before: int = session.peer_ids().size()
+	_hooked("island %d: client 2's player holds 2 cocos, then its program is killed" % island_number)
+	var task: Dictionary = {"act": "crash", "serial": 0}
+	_flag("ask_2_crash", task)
+	var gone := func() -> bool: return session.is_dropped(old) or not session.peer_ids().has(old) or (_read_flag("peer_2") != null and int((_read_flag("peer_2") as Dictionary).get("peer", 0)) != old)
+	var dropped_at: int = Time.get_ticks_msec()
+	_check("island %d: the host notices client 2 is gone" % island_number, await _wait_for("client 2 dropped", gone, 60.0), str(session.peer_ids()))
+	_note("island %d: client 2 noticed gone after %.1f s" % [island_number, (Time.get_ticks_msec() - dropped_at) / 1000.0])
+	var back := func() -> bool:
+		var now: int = _peer_of(2)
+		return now != 0 and now != old and _body(now) != null
+	if not _check("island %d: client 2's restarted program has its player back" % island_number, await _wait_for("client 2 back", back, 120.0), "old %d, peers %s, peer flag %s" % [old, session.peer_ids(), _read_flag("peer_2")]):
+		return false
+	var now: int = _peer_of(2)
+	await _seconds(2.0)
+	_check("island %d: it kept what it carried, nothing given twice" % island_number, JSON.stringify(_body(now).inventory.to_net()) == carried, "%s -> %s" % [carried, JSON.stringify(_body(now).inventory.to_net())])
+	_check("island %d: as many players in the run" % island_number, session.peer_ids().size() == count_before, str(session.peer_ids()))
+	await _compare("island%d_after_crash" % island_number)
+	return true
+
+
+## Host: the raft built by the whole party, the inputs handed out among them one unit at a time
+## (bags fill up), unless one is beached here.
+func _host_build(island_number: int) -> bool:
+	if _raft() != null:
+		return true
+	var site := _site()
+	if not _check("island %d: a raft site or a raft is here" % island_number, site != null):
+		return false
+	var builders: Array[int] = _live_peers()
+	var wants: Dictionary[StringName, int] = site.missing_items()
+	for tag: int in site.missing_tags():
+		var stand_in: StringName = _item_with_tag(tag)
+		if not stand_in.is_empty():
+			wants[stand_in] = wants.get(stand_in, 0) + site.missing_tags()[tag]
+	var short: Dictionary = {}
+	var turn: int = 0
+	for id: StringName in wants:
+		for unit: int in wants[id]:
+			var given: bool = false
+			for tries: int in builders.size():
+				turn += 1
+				if _body(builders[turn % builders.size()]).inventory.add(id, 1) == 1:
+					given = true
+					break
+			if not given:
+				short[id] = short.get(id, 0) + 1
+	_hooked("island %d: %s handed out among %s%s" % [island_number, wants, builders, (", no room for %s" % short) if not short.is_empty() else ""])
+	for i: int in builders.size():
+		_body(builders[i]).global_position = site.global_position + Vector2(TILE * (0.4 * float(i) - 0.6), 0.0)
+	_hooked("island %d: everyone at the raft site" % island_number)
+	await _seconds(0.5)
+	var built := func() -> bool: return _raft() != null
+	_press_until(built, 220.0)
+	var answers: Dictionary = await _ask_all(_live_slots(), "hold", {"until": "raft"}, 220.0)
+	_pressing = false
+	_intent()
+	var ok: bool = _raft() != null
 	if not ok:
-		_note("launch report: %s; heard %s" % [_launch_report(other), heard])
-	return _check("island %d: the client's launch carried both" % island_number, ok)
+		for peer: int in builders:
+			var player := _body(peer)
+			var held: Dictionary = {}
+			for id: StringName in wants:
+				held[id] = player.inventory.count_id(id) if player != null else -1
+			var target: Interactable = player.interaction_hold.target if player != null else null
+			_note("builder %d: holds %s, %.0f px from the site, downed %s, holding %s, target %s" % [peer, held, player.global_position.distance_to(site.global_position) if player != null and is_instance_valid(site) else -1.0, player.meters.downed if player != null else false, player.intent.interact_held if player != null and player.intent != null else false, String(target.get_parent().name) + "/" + String(target.name) if is_instance_valid(target) else "none"])
+	if not _check("island %d: the party built the raft" % island_number, ok, "site progress %.2f, missing %s, %s" % [site.progress() if is_instance_valid(site) else 1.0, site.missing_items() if is_instance_valid(site) else {}, answers]):
+		return false
+	await _seconds(1.0)
+	await _compare("island%d_raft" % island_number)
+	return true
+
+
+## Host (coop-party-run): client 1 fits the locker and the stove on the raft, client 2 stows two
+## cocos in the locker, and client 1 lights the stove.
+func _host_fittings(island_number: int) -> void:
+	var raft := _raft()
+	var one := _body(_peer_of(1))
+	for recipe_id: StringName in [&"raft_cajon", &"raft_fogon"]:
+		var recipe := GameState.content.get_entry(&"recipes", recipe_id) as RecipeData
+		for id: StringName in recipe.inputs:
+			one.inventory.add(id, recipe.inputs[id])
+		one.global_position = raft.work_point.global_position
+		_hooked("island %d: client 1's player at the raft's work point with %s" % [island_number, recipe.inputs])
+		var answer: Dictionary = await _ask(1, "fit", {"recipe": String(recipe_id)}, 120.0)
+		_check("island %d: client 1 fitted %s" % [island_number, recipe_id], raft.fittings.has(recipe_id), "%s, %s" % [raft.fittings, answer])
+	await _compare("island%d_fitted" % island_number)
+	if raft.locker == null or raft.stove == null:
+		_check("island %d: the raft has its locker and stove" % island_number, false, "%s %s" % [raft.locker, raft.stove])
+		return
+	var two := _body(_peer_of(2))
+	two.inventory.add(&"coco", 2)
+	two.global_position = raft.locker.global_position
+	_hooked("island %d: client 2's player at the locker with 2 cocos" % island_number)
+	var stowed: Dictionary = await _ask(2, "stow", {"id": "coco"}, 30.0)
+	_check("island %d: client 2 stowed its cocos in the locker" % island_number, raft.locker.contents.count_id(&"coco") == 2 and two.inventory.count_id(&"coco") == 0, "locker %d, hand %d, %s" % [raft.locker.contents.count_id(&"coco"), two.inventory.count_id(&"coco"), stowed])
+	one.inventory.add(&"driftwood", 1)
+	one.inventory.add(&"dry_grass", 1)
+	one.global_position = raft.stove.global_position
+	_hooked("island %d: client 1's player at the stove with driftwood and dry grass" % island_number)
+	var lit: Dictionary = await _ask(1, "hold", {"until": "stove"}, 30.0)
+	_check("island %d: client 1 lit the stove" % island_number, raft.stove.lit, str(lit))
+	await _compare("island%d_locker_stove" % island_number)
+
+
+## Host (coop-party-run): client 3, who joined after the crossing, takes the cocos the locker carried.
+func _host_take_from_locker(island_number: int) -> void:
+	var raft := _raft()
+	if not _check("island %d: the raft and its locker crossed" % island_number, raft != null and raft.locker != null and raft.locker.contents.count_id(&"coco") == 2, str(raft.locker.contents.to_net()) if raft != null and raft.locker != null else "no locker"):
+		return
+	var three := _body(_peer_of(3))
+	three.global_position = raft.locker.global_position
+	var answer: Dictionary = await _ask(3, "take_locker", {"id": "coco"}, 30.0)
+	_check("island %d: client 3 took the cocos out" % island_number, three.inventory.count_id(&"coco") == 2 and raft.locker.contents.count_id(&"coco") == 0, "hand %d, locker %d, %s" % [three.inventory.count_id(&"coco"), raft.locker.contents.count_id(&"coco"), answer])
+	await _compare("island%d_locker_taken" % island_number)
+
+
+## Host: everyone in `peers` beside the raft at 100; client `sender` launches it.
+func _host_launch(island_number: int, peers: Array[int], sender: int) -> bool:
+	var raft := _raft()
+	if not _check("island %d: a raft to launch" % island_number, raft != null):
+		return false
+	raft.integrity = raft.max_integrity
+	for i: int in peers.size():
+		_body(peers[i]).global_position = raft.global_position + Vector2(TILE * (0.5 * float(i) - 0.5), 0.0)
+	_hooked("island %d: %s beside the raft at full" % [island_number, peers])
+	var routes := _routes()
+	var heard: Array[String] = []
+	var on_seen := func(_id: StringName, peer: int) -> void: heard.append("seen %d" % peer)
+	var on_refused := func(_id: StringName, peer: int) -> void: heard.append("refused %d" % peer)
+	routes.launch_seen.connect(on_seen)
+	routes.launch_refused.connect(on_refused)
+	var answer: Dictionary
+	if sender == 0:
+		session.start_route(&"raft")
+		answer = {}
+	else:
+		answer = await _ask(sender, "route", {"id": "raft"}, 40.0)
+	var gone := func() -> bool:
+		for peer: int in peers:
+			if not session.has_left(peer):
+				return false
+		return true
+	var ok: bool = await _wait_for("the launch", gone, 20.0)
+	if not ok:
+		_note("launch report: %s; heard %s; %s" % [_launch_report(_peer_of(sender) if sender > 0 else _me()), heard, answer])
+	if is_instance_valid(routes):
+		routes.launch_seen.disconnect(on_seen)
+		routes.launch_refused.disconnect(on_refused)
+	return _check("island %d: the raft carried %s" % [island_number, peers], ok)
 
 
 func _launch_report(peer: int) -> String:
-	var routes := session.get_node(^"Routes") as IslandRoutes
+	var routes := _routes()
 	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
 	var sender := _body(peer)
 	var parts: PackedStringArray = []
@@ -755,6 +1196,147 @@ func _launch_report(peer: int) -> String:
 	parts.append("seen by %s" % (seer.data.id if seer != null else &"nobody"))
 	parts.append("sender at %s, raft at %s" % [sender.global_position, _raft().global_position if _raft() != null else Vector2.INF])
 	return ", ".join(parts)
+
+
+## Host: sets the shared clock to `seconds` of today (a later hour) and tells every client.
+func _set_clock(seconds: float) -> void:
+	var clock: DayClock = WeatherManager.sky.clock
+	var day: int = clock.day if seconds > clock.time_of_day_s else clock.day + 1
+	clock.set_time(seconds, day)
+	WeatherManager.sky.advance(0.001)
+	session.send_sky()
+	_hooked("the clock at %.0f s of day %d" % [seconds, day])
+
+
+## Host (coop-party-run): the fishing boat: after dusk, a fire lit by client 1's player at the
+## shore, client 1 hails it; everyone within its reach goes. A boat that does not stop that hour is
+## hailed again in its next hour.
+func _host_fishing_boat(island_number: int) -> bool:
+	_routes_done.append(&"fishing_boat")
+	var boat := _sighting(&"fishing_boat")
+	var peers: Array[int] = _live_peers()
+	var fire_recipe := GameState.content.get_entry(&"recipes", &"fire") as RecipeData
+	var lit_fire: bool = false
+	for attempt: int in 4:
+		_set_clock(AFTER_DUSK_S if attempt % 2 == 0 else BEFORE_DAWN_S)
+		await _seconds(1.0)
+		var shore: Vector2 = _shore_by(boat.global_position)
+		for i: int in peers.size():
+			_body(peers[i]).global_position = shore + Vector2(TILE * 0.4 * float(i), 0.0)
+		if not lit_fire:
+			session.spawn_structure(fire_recipe, shore + Vector2(-TILE * 0.5, 0.0))
+			lit_fire = true
+			_hooked("island %d: a lit fire beside client 1's player at the shore" % island_number)
+		_hooked("island %d: %s on the shore by the boat" % [island_number, peers])
+		await _seconds(1.0)
+		_routes().discover_check()
+		if attempt == 0:
+			await _compare("island%d_boat_in_sight" % island_number)
+		var passed: Array[int] = []
+		var on_passed := func(_id: StringName, peer: int) -> void: passed.append(peer)
+		_routes().carrier_passed.connect(on_passed)
+		var answer: Dictionary = await _ask(1, "route", {"id": "fishing_boat"}, 30.0)
+		if is_instance_valid(_routes()):
+			_routes().carrier_passed.disconnect(on_passed)
+		if bool(answer.get("left", false)):
+			var everyone := func() -> bool:
+				for peer: int in peers:
+					if not session.has_left(peer):
+						return false
+				return true
+			return _check("island %d: the fishing boat stopped and carried %s" % [island_number, peers], await _wait_for("everyone aboard", everyone, 10.0), str(answer))
+		_note("island %d: the boat did not take them (passed %s, %s); its next hour" % [island_number, passed, answer])
+	_check("island %d: the fishing boat stopped in one of four hours" % island_number, false)
+	return await _host_launch(island_number, peers, 1)
+
+
+## Host (coop-party-run): the dolphins: at dawn, in calm weather, everyone rested by the pod; client
+## 1 follows it and every swimmer goes.
+func _host_dolphins(island_number: int) -> bool:
+	_routes_done.append(&"dolphins")
+	var pod := _sighting(&"dolphins")
+	var peers: Array[int] = _live_peers()
+	_set_clock(DAWN_S)
+	for i: int in peers.size():
+		var player := _body(peers[i])
+		player.meters.energy = 95.0
+		player.global_position = _shore_by(pod.global_position) + Vector2(TILE * 0.4 * float(i), 0.0)
+	_hooked("island %d: %s rested beside the pod at dawn" % [island_number, peers])
+	await _seconds(1.5)
+	_routes().discover_check()
+	await _compare("island%d_pod_in_sight" % island_number)
+	var answer: Dictionary = await _ask(1, "route", {"id": "dolphins"}, 30.0)
+	var everyone := func() -> bool:
+		for peer: int in peers:
+			if not session.has_left(peer):
+				return false
+		return true
+	if _check("island %d: everyone follows the dolphins" % island_number, bool(answer.get("left", false)) and await _wait_for("every swimmer gone", everyone, 10.0), "%s, left %s" % [answer, peers.map(func(p: int) -> bool: return session.has_left(p))]):
+		return true
+	var still: Array[int] = []
+	for peer: int in peers:
+		if not session.has_left(peer):
+			still.append(peer)
+	return await _host_launch(island_number, still, 0)
+
+
+## Host (coop-party-run): the turtle: client 1 frees Vieja from the net and feeds her three fish, and
+## rides her with the nearest player, client 2 (two seats); the host and the others take the raft.
+## The two who rode wait on the next island's shore for the rest.
+func _host_turtle(island_number: int) -> bool:
+	_routes_done.append(&"turtle")
+	var vieja := _sighting(&"turtle")
+	var one := _body(_peer_of(1))
+	var shore: Vector2 = _shore_by(vieja.global_position)
+	one.global_position = shore
+	_hooked("island %d: client 1's player beside Vieja in the net" % island_number)
+	await _seconds(0.5)
+	_routes().discover_check()
+	var freed: Dictionary = await _ask(1, "hold", {"until": "freed"}, 30.0)
+	if not _check("island %d: client 1 freed Vieja" % island_number, vieja.freed, str(freed)):
+		return await _host_launch(island_number, _live_peers(), 1)
+	one.inventory.add(&"fish_raw", 3)
+	_hooked("island %d: client 1's player holds 3 raw fish" % island_number)
+	var fed: Dictionary = await _ask(1, "feed", {"count": 3}, 40.0)
+	if not _check("island %d: client 1 fed Vieja three fish" % island_number, vieja.fed >= 3, "fed %d, %s" % [vieja.fed, fed]):
+		return await _host_launch(island_number, _live_peers(), 1)
+	await _compare("island%d_vieja_ready" % island_number)
+	var riders: Array[int] = [_peer_of(1)]
+	var second: int = _peer_of(2) if _peer_of(2) != 0 else _me()
+	riders.append(second)
+	_body(second).global_position = shore + Vector2(TILE * 0.5, 0.0)
+	var stayers: Array[int] = []
+	for peer: int in _live_peers():
+		if not riders.has(peer):
+			stayers.append(peer)
+			_body(peer).global_position = _raft().global_position if _raft() != null else shore + Vector2(TILE * 8.0, 0.0)
+	_hooked("island %d: %s beside Vieja, %s far off" % [island_number, riders, stayers])
+	await _seconds(0.5)
+	var answer: Dictionary = await _ask(1, "route", {"id": "turtle"}, 30.0)
+	var two_gone := func() -> bool: return session.has_left(riders[0]) and session.has_left(riders[1])
+	_check("island %d: client 1 and the nearest ride Vieja" % island_number, bool(answer.get("left", false)) and await _wait_for("both riders gone", two_gone, 10.0), "%s, left %s" % [answer, riders.map(func(p: int) -> bool: return session.has_left(p))])
+	_check("island %d: the others keep the island" % island_number, stayers.all(func(p: int) -> bool: return not session.has_left(p)), str(stayers))
+	await _seconds(1.0)
+	await _compare("island%d_vieja_gone" % island_number)
+	if stayers.is_empty():
+		return true
+	return await _host_launch(island_number, stayers, 0 if stayers.has(_me()) else _slot_with(stayers[0]))
+
+
+## The land cell beside the water cell at `at` (a sighting's), as a position; `at` when none.
+func _shore_by(at: Vector2) -> Vector2:
+	var cell := Vector2i((at / TILE).floor())
+	for step: Vector2i in [Vector2i.DOWN, Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT]:
+		if not TerrainQuery.is_water(session.terrain.terrain_at(cell + step)):
+			return IslandLayout.cell_center(cell + step)
+	return at
+
+
+func _slot_with(peer: int) -> int:
+	for which: int in range(1, party):
+		if _peer_of(which) == peer:
+			return which
+	return 0
 
 
 func _item_with_tag(tag: int) -> StringName:
@@ -772,28 +1354,40 @@ func _host_crossing(island_number: int) -> bool:
 		return false
 	if shell.flow == GameShell.Flow.SUMMARY:
 		return true
-	var crossing := shell.crossings[0] as Crossing
-	if quiet_sea or island_number <= QUIET_CROSSINGS:
-		crossing.plan = CrossingPlan.create(QUIET_CROSSING_S)
-		_hooked("crossing %d: a quiet %d s sea" % [island_number, int(QUIET_CROSSING_S)])
-	else:
-		_note("crossing %d: the rolled sea, %.0f s, %d beats" % [island_number, crossing.plan.length_s, crossing.plan.events.size()])
+	for node: Node in shell.crossings:
+		var crossing := node as Crossing
+		if crossing == null or not is_instance_valid(crossing):
+			continue
+		if quiet_sea or island_number <= QUIET_CROSSINGS:
+			crossing.plan = CrossingPlan.create(QUIET_CROSSING_S)
+			_hooked("crossing %d (%s): a quiet %d s sea" % [island_number, crossing.name, int(QUIET_CROSSING_S)])
+		else:
+			_note("crossing %d (%s): the rolled sea, %.0f s, %d beats" % [island_number, crossing.name, crossing.plan.length_s, crossing.plan.events.size()])
 	await _seconds(8.0)
-	if is_instance_valid(crossing) and not crossing.finished:
+	if shell.crossings.any(func(node: Node) -> bool: return is_instance_valid(node) and not (node as Crossing).finished):
 		await _compare("crossing%d_mid" % island_number)
 	return true
 
 
-## Host: on the riders' meters and the raft, every second, while the run lasts: the run checks
+## Host: on the players' meters and the vessels, every second, while the run lasts: the run checks
 ## replication, not survival.
 func _keep_meters_up() -> void:
 	while _keep_up and not done:
 		await _seconds(1.0)
-		if _hooks_held or session == null or not is_instance_valid(session):
+		if _hooks_held or not _live():
 			continue
 		for peer: int in session.peer_ids():
 			var player := _body(peer)
-			if player == null or player.meters.dead or player.meters.downed or player.meters.last_stand:
+			if player == null or player.meters.dead:
+				continue
+			if (player.meters.downed or player.meters.last_stand) and not _let_down and not session.is_dropped(peer):
+				# Down by the sea or a creature, not by a hook: noted, and stood up again.
+				_note("player %d went down (%s, last harm %s) on island %d%s; stood up again" % [peer, player.meters._down_cause, player.meters._last_harm, _island_index(), " at sea" if session.has_left(peer) else ""])
+				player.meters.revive()
+				player.set_downed(false)
+				player.meters.health = minf(player.meters.health_max, 80.0)
+				continue
+			if player.meters.downed or player.meters.last_stand:
 				continue
 			for meter: String in ["thirst", "hunger"]:
 				if float(player.meters.get(meter)) < 30.0:
@@ -804,19 +1398,48 @@ func _keep_meters_up() -> void:
 				player.meters.energy = 80.0
 		for node: Node in shell.crossings:
 			var crossing := node as Crossing
-			if crossing != null and is_instance_valid(crossing) and not crossing.finished and crossing.integrity.value < 60.0:
+			if crossing != null and is_instance_valid(crossing) and not crossing.finished and crossing.integrity.value < 60.0 and crossing.integrity.has_integrity():
 				crossing.integrity.repair(40.0)
 				crossing.touch()
 
 
+## Host: the summary on every peer, and every profile counted the landing.
 func _host_summary() -> void:
 	_keep_up = false
 	var shown := func() -> bool: return shell.flow == GameShell.Flow.SUMMARY
 	_check("the host shows the summary", await _wait_for("the summary", shown, 30.0))
-	var answered: Variant = await _wait_flag("summary_client", 60.0)
-	if answered != null:
-		_check("the client shows the summary too", int((answered as Dictionary).get("flow", -1)) == GameShell.Flow.SUMMARY, str(answered))
-	_flag("finished")
+	_flag("finished", {"summary": true})
+	await _seconds(3.0)
+	var reached: int = Journey.island_count()
+	var mine := _profile_report()
+	_check_profile(0, mine, reached)
+	for which: int in range(1, party):
+		var answered: Variant = await _wait_flag("summary_c%d" % which, 90.0)
+		if answered == null:
+			continue
+		_check("client %d shows the summary too" % which, int((answered as Dictionary).get("flow", -1)) == GameShell.Flow.SUMMARY, str(answered))
+		_check_profile(which, (answered as Dictionary).get("profile", {}), reached)
+
+
+## This program's profile as the run left it.
+func _profile_report() -> Dictionary:
+	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+	return {
+		"runs": perfil.runs, "landings": perfil.landings, "level": perfil.experiencia_level,
+		"puntos": perfil.puntos, "best": perfil.best_island, "keepsakes": Array(perfil.keepsakes),
+		"fishing": perfil.carried_xp.get(DataEnums.Skill.FISHING, 0),
+	}
+
+
+func _check_profile(which: int, report: Dictionary, reached: int) -> void:
+	var who: String = NAMES[which]
+	_check("%s's profile counts one run, landed" % who, int(report.get("runs", 0)) == 1 and int(report.get("landings", 0)) == 1, str(report))
+	_check("%s's profile banked a point per island" % who, int(report.get("puntos", 0)) == reached and int(report.get("best", 0)) == reached, str(report))
+	_check("%s's landing opened the almendrón key" % who, (report.get("keepsakes", []) as Array).has("llave_almendron"), str(report))
+	var level: int = maxi((HOST_LEVEL if which == 0 else 0) - 2, 0)
+	_check("%s's Experiencia level fell with the landing" % who, int(report.get("level", -1)) == level, str(report))
+	if which == 1:
+		_check("%s kept its fishing XP, and more" % who, int(report.get("fishing", 0)) >= CARRIED_FISHING_XP, str(report))
 
 
 func _wait_run(timeout_s: float) -> bool:
@@ -831,82 +1454,117 @@ func _wait_run(timeout_s: float) -> bool:
 # --- the client ---------------------------------------------------------------------------------
 
 func _client() -> void:
-	shell._join("127.0.0.1", port)
-	NetManager.host_lost.connect(func() -> void: _note("the host was lost (flow %d)" % shell.flow))
-	if not await _wait_run(120.0):
+	if slot == 3 and not resume:
+		# Client 3 joins the run already under way, when the host says.
+		if await _wait_flag("join_3", 1200.0) == null:
+			return
+	if not await _join():
 		return
 	_check("joined 127.0.0.1:%d and in the run" % port, not session.multiplayer.is_server())
-	_quiet_input()
-	var island_number: int = 0
-	while island_number < max_islands:
-		island_number += 1
-		var flagged: Variant = await _wait_flag_or_finish("island_%d" % island_number, 400.0)
-		if flagged == null:
-			break
-		_quiet_input()
-		_check("island %d: the client is on %s too" % [island_number, flagged.id], String(_island_id()) == str(flagged.id), String(_island_id()))
-		await _client_fight("crab%d" % island_number)
-		if island_number >= 3:
-			await _client_fight("moray%d" % island_number)
-		await _client_tiger(island_number)
-		await _client_pickup_and_eat(island_number)
-		if island_number == 2:
-			await _client_revive_and_give(island_number)
-		if island_number == 3:
-			if not await _client_rejoin(island_number):
-				return
-		if not await _client_build_and_launch(island_number):
-			return
-	var finished: Variant = await _wait_flag_or_finish("finished", 300.0)
-	_flag("summary_client", {"flow": shell.flow})
-	if finished == null:
-		await _wait_flag("finished", 60.0)
-
-
-## Waits for the host's flag, answering snapshot requests meanwhile; null once the summary shows
-## or the host says it is finished.
-func _wait_flag_or_finish(flag_name: String, timeout_s: float) -> Variant:
-	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
+	NetManager.host_lost.connect(func() -> void: _note("the host was lost (flow %d)" % shell.flow))
+	var until: int = Time.get_ticks_msec() + int(deadline_s * 1000.0)
 	while Time.get_ticks_msec() < until:
-		_answer_snapshots()
-		var got: Variant = _read_flag(flag_name)
-		if got != null:
-			return got
+		_serve()
 		if _read_flag("finished") != null or shell.flow == GameShell.Flow.SUMMARY:
-			if shell.flow == GameShell.Flow.SUMMARY:
-				_flag("summary_client", {"flow": shell.flow})
-			return null
+			break
 		await get_tree().physics_frame
-	_check("in time: the host's '%s'" % flag_name, false, "%.0f s" % timeout_s)
-	return null
-
-
-func _client_seconds(seconds: float) -> void:
-	var until: int = Time.get_ticks_msec() + int(seconds * 1000.0 / speed)
-	while Time.get_ticks_msec() < until:
-		_answer_snapshots()
-		await get_tree().physics_frame
-
-
-func _client_wait(what: String, ready: Callable, timeout_s: float) -> bool:
-	var until: int = Time.get_ticks_msec() + int(timeout_s * 1000.0 / speed)
-	while Time.get_ticks_msec() < until:
-		_answer_snapshots()
-		if ready.call():
-			return true
-		await get_tree().physics_frame
-	return _check("in time: %s" % what, false, "%.0f s" % timeout_s)
-
-
-func _client_fight(label: String) -> void:
-	var flagged: Variant = await _wait_flag_or_finish("fight_" + label, 60.0)
-	if flagged == null:
+	var finished: Variant = _read_flag("finished")
+	if finished is Dictionary and not bool((finished as Dictionary).get("summary", true)):
 		return
-	var creature_name: String = str(flagged.name)
+	var summary := func() -> bool: return shell.flow == GameShell.Flow.SUMMARY
+	await _wait_for("the summary here", summary, 60.0)
+	await _seconds(3.0)
+	_flag("summary_c%d" % slot, {"flow": shell.flow, "profile": _profile_report()})
+
+
+## Joins the host and tells it which peer this program is.
+func _join() -> bool:
+	shell._join("127.0.0.1", port)
+	if not await _wait_run(120.0):
+		return false
+	_quiet_input()
+	_flag("peer_%d" % slot, {"peer": _me()})
+	return true
+
+
+## Client: answers snapshot requests and starts the host's next task, one at a time.
+func _serve() -> void:
+	if mode == "host":
+		return
+	_answer_snapshots()
+	if _busy or not _live():
+		return
+	if not resume and slot == 2 and FileAccess.file_exists(dir.path_join("ask_2_crash.json")) and not _stale.has("ask_2_crash.json"):
+		_crash()
+		return
+	var next: int = -1
+	var prefix: String = "ask_%d_" % slot
+	for file: String in DirAccess.get_files_at(dir):
+		if not file.begins_with(prefix) or not file.ends_with(".json") or _stale.has(file):
+			continue
+		var serial_text: String = file.trim_prefix(prefix).trim_suffix(".json")
+		if not serial_text.is_valid_int():
+			continue
+		var serial: int = int(serial_text)
+		if not _answered.has(serial) and (next < 0 or serial < next):
+			next = serial
+	if next < 0:
+		return
+	var task: Variant = _read_flag("ask_%d_%d" % [slot, next])
+	if not task is Dictionary:
+		return
+	_answered[next] = true
+	_busy = true
+	_run_task(next, task as Dictionary)
+
+
+func _run_task(serial: int, task: Dictionary) -> void:
+	var act: String = str(task.get("act", ""))
+	var answer: Dictionary = {}
+	match act:
+		"fight":
+			answer = await _do_fight(str(task.name))
+		"tiger":
+			answer = await _do_tiger()
+		"take":
+			answer = await _do_take(str(task.name), StringName(str(task.id)))
+		"eat":
+			answer = await _do_eat(StringName(str(task.id)))
+		"revive":
+			answer = await _do_revive(int(task.target))
+		"give":
+			answer = await _do_give(StringName(str(task.id)), int(task.target))
+		"rejoin":
+			answer = await _do_rejoin()
+		"hold":
+			answer = await _do_hold(str(task.until))
+		"fit":
+			answer = await _do_fit(StringName(str(task.recipe)))
+		"stow":
+			answer = await _do_stow(StringName(str(task.id)))
+		"take_locker":
+			answer = await _do_take_locker(StringName(str(task.id)))
+		"feed":
+			answer = await _do_feed(int(task.count))
+		"route":
+			answer = await _do_route(StringName(str(task.id)))
+		_:
+			_check("a known task", false, act)
+	_intent()
+	_flag("done_%d_%d" % [slot, serial], answer)
+	_busy = false
+
+
+## The host asked this program to die without a word (a crash): the run script starts it again.
+func _crash() -> void:
+	print(CRASH_MARK)
+	OS.kill(OS.get_process_id())
+
+
+func _do_fight(creature_name: String) -> Dictionary:
 	var seen := func() -> bool: return _creature(creature_name) != null
-	if not await _client_wait("the %s here" % flagged.id, seen, 10.0):
-		_flag("fought_" + label, {"saw_gone": false, "why": "never saw it"})
-		return
+	if not await _wait_for("the creature here", seen, 10.0):
+		return {"saw_gone": false, "why": "never saw it"}
 	var swings: int = 0
 	var gone := func() -> bool:
 		var creature := _creature(creature_name)
@@ -919,136 +1577,180 @@ func _client_fight(label: String) -> void:
 		var gap: Vector2 = creature.global_position - me.global_position
 		if gap.length() > reach_px:
 			_intent(gap.normalized())
-			await _client_seconds(0.1)
+			await _seconds(0.1)
 			continue
 		_intent()
 		session.attack()
 		swings += 1
-		await _client_seconds(0.9)
+		await _seconds(0.9)
 	_intent()
-	await _client_seconds(0.5)
-	_flag("fought_" + label, {"saw_gone": gone.call(), "swings": swings})
+	await _seconds(0.5)
+	return {"saw_gone": gone.call(), "swings": swings}
 
 
-func _client_tiger(island_number: int) -> void:
-	# The host only flags a tiger on an island that has one; never wait long for it.
-	var flagged: Variant = null
-	for i: int in 20:
-		_answer_snapshots()
-		flagged = _read_flag("tiger_%d" % island_number)
-		if flagged != null or _read_flag("pickup_%d" % island_number) != null:
-			break
-		await _client_seconds(0.1)
-	if flagged == null:
-		return
-	await _client_seconds(1.0)
+func _do_tiger() -> Dictionary:
+	await _seconds(1.0)
 	for i: int in 3:
 		session.attack()
-		await _client_seconds(1.0)
-	_flag("tigered_%d" % island_number)
+		await _seconds(1.0)
+	return {"blows": 3}
 
 
-func _client_pickup_and_eat(island_number: int) -> void:
-	var flagged: Variant = await _wait_flag_or_finish("pickup_%d" % island_number, 60.0)
-	if flagged == null:
-		return
-	var item_name: String = str(flagged.name)
+func _do_take(item_name: String, id: StringName) -> Dictionary:
 	var here := func() -> bool: return session.pickups.get_node_or_null(NodePath(item_name)) != null
-	await _client_wait("the rope here", here, 10.0)
-	var ropes_before: int = _body(_me()).inventory.count_id(&"rope")
+	await _wait_for("the %s here" % id, here, 10.0)
+	var before: int = _body(_me()).inventory.count_id(id)
 	_intent(Vector2.ZERO, true)
-	var took := func() -> bool: return _body(_me()).inventory.count_id(&"rope") > ropes_before
-	_check("island %d: the client sees the rope in its hands" % island_number, await _client_wait("the rope in hand here", took, 20.0))
+	var took := func() -> bool: return _body(_me()).inventory.count_id(id) > before
+	var ok: bool = _check("the %s in this player's hands" % id, await _wait_for("the %s in hand here" % id, took, 20.0))
 	_intent()
-	if await _wait_flag_or_finish("eat_%d" % island_number, 30.0) == null:
-		return
-	var has_mango := func() -> bool: return _body(_me()).inventory.count_id(&"mango") > 0
-	if await _client_wait("the mango in hand here", has_mango, 10.0):
-		var slot: int = _slot_of(&"mango")
-		var item := _body(_me()).inventory.item_for(&"mango")
-		var use_index: int = 0
-		if item != null:
-			for i: int in item.uses.size():
-				if item.uses[i] != null and item.uses[i].action == ItemUseData.UseAction.EAT:
-					use_index = i
-					break
-		session.use_item(slot, use_index)
-		var ate := func() -> bool: return _body(_me()).inventory.count_id(&"mango") == 0
-		_check("island %d: the client sees the mango eaten" % island_number, await _client_wait("the mango gone here", ate, 10.0))
-	_flag("ate_%d" % island_number)
+	return {"took": ok}
 
 
-func _client_rejoin(island_number: int) -> bool:
-	if await _wait_flag_or_finish("rejoin_%d" % island_number, 60.0) == null:
-		return false
+func _do_eat(id: StringName) -> Dictionary:
+	var has := func() -> bool: return _body(_me()).inventory.count_id(id) > 0
+	if not await _wait_for("the %s in hand here" % id, has, 10.0):
+		return {"ate": false}
+	var before: int = _body(_me()).inventory.count_id(id)
+	var item := _body(_me()).inventory.item_for(id)
+	var use_index: int = 0
+	if item != null:
+		for i: int in item.uses.size():
+			if item.uses[i] != null and item.uses[i].action == ItemUseData.UseAction.EAT:
+				use_index = i
+				break
+	session.use_item(_slot_of(id), use_index)
+	var ate := func() -> bool: return _body(_me()).inventory.count_id(id) < before
+	return {"ate": _check("this peer sees the %s eaten" % id, await _wait_for("the %s gone here" % id, ate, 10.0))}
+
+
+func _do_revive(target: int) -> Dictionary:
+	var down := func() -> bool: return _body(target) != null and _body(target).meters.downed
+	_check("this peer sees player %d down" % target, await _wait_for("player %d down here" % target, down, 10.0))
+	var slot_index: int = _slot_of(&"suero_casero")
+	var item := _body(_me()).inventory.item_for(&"suero_casero")
+	var use_index: int = UsePlan.first_reviving_use(item, true) if item != null else -1
+	if not _check("this player holds a suero with a reviving use", slot_index >= 0 and use_index >= 0, "slot %d, use %d" % [slot_index, use_index]):
+		return {"used": false}
+	session.use_item(slot_index, use_index, target)
+	var up := func() -> bool: return _body(target) != null and not _body(target).meters.downed
+	return {"used": true, "up": _check("this peer sees player %d up" % target, await _wait_for("player %d up here" % target, up, 20.0))}
+
+
+func _do_give(id: StringName, target: int) -> Dictionary:
+	var slot_index: int = _slot_of(id)
+	if not _check("this player holds a %s to give" % id, slot_index >= 0):
+		return {"given": false}
+	session.give_item(slot_index, target)
+	await _seconds(1.0)
+	return {"given": true}
+
+
+func _do_rejoin() -> Dictionary:
 	var old: int = _me()
 	shell.back_to_title()
 	session = null
 	await get_tree().create_timer(2.0).timeout
-	_check("island %d: the client left for the title" % island_number, shell.flow == GameShell.Flow.TITLE, str(shell.flow))
-	shell._join("127.0.0.1", port)
-	if not await _wait_run(60.0):
-		return false
-	_quiet_input()
-	_check("island %d: the client is back in the run as a new peer on %s" % [island_number, _island_id()], _me() != old and String(_island_id()).begins_with("reef"), "%d -> %d" % [old, _me()])
-	await _client_seconds(1.0)
-	_flag("rejoined_%d" % island_number)
-	return true
+	_check("left for the title", shell.flow == GameShell.Flow.TITLE, str(shell.flow))
+	if not await _join():
+		return {"back": false}
+	_check("back in the run as a new peer on %s" % _island_id(), _me() != old, "%d -> %d" % [old, _me()])
+	await _seconds(1.0)
+	return {"back": true, "old": old, "new": _me()}
 
 
-func _client_revive_and_give(island_number: int) -> void:
-	if await _wait_flag_or_finish("revive_%d" % island_number, 60.0) == null:
-		return
-	var down := func() -> bool: return _body(1) != null and _body(1).meters.downed
-	_check("island %d: the client sees the host's player down" % island_number, await _client_wait("the host down here", down, 10.0))
-	var slot: int = _slot_of(&"suero_casero")
-	var item := _body(_me()).inventory.item_for(&"suero_casero")
-	var use_index: int = UsePlan.first_reviving_use(item, true) if item != null else -1
-	if _check("island %d: the client holds a suero with a reviving use" % island_number, slot >= 0 and use_index >= 0, "slot %d, use %d" % [slot, use_index]):
-		session.use_item(slot, use_index, 1)
-		var up := func() -> bool: return _body(1) != null and not _body(1).meters.downed
-		_check("island %d: the client sees the host's player up" % island_number, await _client_wait("the host up here", up, 20.0))
-	if await _wait_flag_or_finish("give_%d" % island_number, 30.0) == null:
-		return
-	var rope_slot: int = _slot_of(&"rope")
-	if _check("island %d: the client holds a rope to give" % island_number, rope_slot >= 0):
-		session.give_item(rope_slot, 1)
-	await _client_seconds(1.0)
-	_flag("gave_%d" % island_number)
+## Holds interact where the host put this player until `until` holds: "raft" built, a fitting on the
+## raft ("fit:<id>"), the stove lit, or Vieja freed.
+func _do_hold(until: String) -> Dictionary:
+	var ready: Callable
+	match until:
+		"raft":
+			ready = func() -> bool: return _raft() != null
+		"stove":
+			ready = func() -> bool: return _raft() != null and _raft().stove != null and _raft().stove.lit
+		"freed":
+			ready = func() -> bool: return _sighting(&"turtle") != null and _sighting(&"turtle").freed
+		_:
+			if until.begins_with("fit:"):
+				var id := StringName(until.trim_prefix("fit:"))
+				ready = func() -> bool: return _raft() != null and _raft().fittings.has(id)
+			else:
+				return {"done": false, "why": "unknown " + until}
+	await _seconds(0.5)
+	# Freeing Vieja is one 8 s hold by hand: let go before it ends and it starts over.
+	var ok: bool = _check("this peer sees '%s' after holding" % until, await _press_until(ready, 200.0, 12.0 if until == "freed" else 2.5))
+	return {"done": ok}
 
 
-func _slot_of(id: StringName) -> int:
-	var slots: Array = _body(_me()).inventory.slots
-	for i: int in slots.size():
-		if slots[i] != null and slots[i].item_id == id:
-			return i
-	return -1
+## Chooses fitting `recipe_id` at the raft (its job opens) and works it until it is on the raft.
+func _do_fit(recipe_id: StringName) -> Dictionary:
+	var raft := _raft()
+	if raft == null:
+		return {"done": false, "why": "no raft here"}
+	var at := func() -> bool: return _body(_me()).global_position.distance_to(raft.work_point.global_position) < PlayerBody.HOLD_REACH_PX
+	await _wait_for("at the work point here", at, 10.0)
+	session.craft(recipe_id, session.get_path_to(raft))
+	var opened := func() -> bool: return raft.job != null and is_instance_valid(raft.job) and raft.job.recipe != null and raft.job.recipe.id == recipe_id
+	if not _check("this peer sees the %s job open" % recipe_id, await _wait_for("the %s job here" % recipe_id, opened, 10.0)):
+		return {"done": false}
+	return await _do_hold("fit:" + String(recipe_id))
 
 
-func _client_build_and_launch(island_number: int) -> bool:
-	var flagged: Variant = null
-	var until: int = Time.get_ticks_msec() + int(120.0 * 1000.0 / speed)
-	while Time.get_ticks_msec() < until:
-		_answer_snapshots()
-		flagged = _read_flag("build_%d" % island_number)
-		if flagged != null or _read_flag("launch_%d" % island_number) != null:
+func _do_stow(id: StringName) -> Dictionary:
+	var raft := _raft()
+	var has := func() -> bool: return _body(_me()).inventory.count_id(id) > 0 and raft != null and raft.locker != null
+	if not await _wait_for("a %s in hand and a locker here" % id, has, 10.0):
+		return {"stowed": false}
+	session.cajon_put(raft.locker, _slot_of(id))
+	var stowed := func() -> bool: return _body(_me()).inventory.count_id(id) == 0 and raft.locker.contents.count_id(id) > 0
+	return {"stowed": _check("this peer sees the %s in the locker" % id, await _wait_for("the %s stowed here" % id, stowed, 10.0))}
+
+
+func _do_take_locker(id: StringName) -> Dictionary:
+	var raft := _raft()
+	if raft == null or raft.locker == null:
+		return {"taken": false, "why": "no locker here"}
+	var stocked := func() -> bool: return raft.locker.contents.count_id(id) > 0
+	if not await _wait_for("the %s in the locker here" % id, stocked, 10.0):
+		return {"taken": false}
+	var index: int = -1
+	for i: int in raft.locker.contents.slots.size():
+		var stack: InventorySlot = raft.locker.contents.slots[i]
+		if stack != null and stack.item_id == id:
+			index = i
 			break
-		await get_tree().physics_frame
-	if flagged != null:
-		await _client_seconds(0.5)
+	session.cajon_take(raft.locker, index)
+	var taken := func() -> bool: return _body(_me()).inventory.count_id(id) > 0 and raft.locker.contents.count_id(id) == 0
+	return {"taken": _check("this peer sees the %s taken out" % id, await _wait_for("the %s taken here" % id, taken, 10.0))}
+
+
+## Feeds Vieja one fish a press until she has had `count`.
+func _do_feed(count: int) -> Dictionary:
+	var vieja := _sighting(&"turtle")
+	if vieja == null:
+		return {"fed": 0}
+	var fish := func() -> bool: return _body(_me()).inventory.count_id(&"fish_raw") >= count - vieja.fed
+	await _wait_for("the fish in hand here", fish, 10.0)
+	for press: int in count * 4:
+		if vieja.fed >= count:
+			break
+		# Each fish is a hold of RouteSighting.HOLD_S, so hold past it.
 		_intent(Vector2.ZERO, true)
-		var built := func() -> bool: return _raft() != null
-		_check("island %d: the client sees the raft built" % island_number, await _client_wait("the raft here", built, 200.0))
+		await _seconds(RouteSighting.HOLD_S + 0.6)
 		_intent()
-	if await _wait_flag_or_finish("launch_%d" % island_number, 60.0) == null:
-		return false
-	var beside := func() -> bool: return _raft() != null and _body(_me()).global_position.distance_to(_raft().global_position) < TILE * 1.5
-	if not await _client_wait("beside the raft here", beside, 20.0):
-		return false
-	await _client_seconds(0.5)
-	session.start_route(&"raft")
+		await _seconds(0.4)
+	var full := func() -> bool: return vieja.fed >= count
+	_check("this peer sees Vieja fed %d fish" % count, await _wait_for("Vieja fed here", full, 5.0), "fed %d" % vieja.fed)
+	return {"fed": vieja.fed}
+
+
+## Asks the host to start route `id` for this player; true once it is at sea.
+func _do_route(id: StringName) -> Dictionary:
+	await _seconds(0.5)
+	session.start_route(id)
 	var gone := func() -> bool: return session.has_left(_me())
-	return _check("island %d: the client's launch took it to sea" % island_number, await _client_wait("at sea here", gone, 30.0))
+	var left: bool = await _wait_for("at sea by %s here" % id, gone, 15.0, true)
+	return {"left": left}
 
 
 func _report_and_quit() -> void:
@@ -1059,5 +1761,5 @@ func _report_and_quit() -> void:
 	for text: String in errors:
 		print("COOPRUN engine error: ", text)
 	_check("no engine or script errors logged", errors.is_empty(), "%d error(s)" % errors.size())
-	print("COOPRUN summary %s: %d passed, %d failed" % [mode, passes, fails])
+	print("COOPRUN summary %s: %d passed, %d failed" % [_who(), passes, fails])
 	get_tree().quit(0 if fails == 0 else 1)

@@ -327,6 +327,16 @@ func request_join(player_name: String, player_id: String, player_secret: String)
 		return
 	_awaiting.erase(sender)
 	var outcome := _identities.claim(player_id, player_secret, sender, _is_dropped_peer)
+	# coop-party-run: the network has room for one connection past a full party, so a player whose
+	# game crashed can come back before the host notices (TAKEOVER); anyone else is told the party
+	# is full and let go.
+	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
+	if not takes_back and party_full():
+		if outcome.kind == IdentityRegistry.Claim.NEW:
+			_identities.release_peer(sender)
+		receive_join_refused.rpc_id(sender, NetFailure.Reason.FULL)
+		_close_peer.call_deferred(sender)
+		return
 	if outcome.kind == IdentityRegistry.Claim.TAKEOVER:
 		# This runs inside the engine's network poll, which may still hold packets from the old
 		# connection after this request. Closing it now makes the engine log each of them, so the
@@ -335,6 +345,27 @@ func request_join(player_name: String, player_id: String, player_secret: String)
 		_take_over.call_deferred(sender, player_name, outcome)
 		return
 	_answer_join(sender, player_name, outcome)
+
+
+## Host (coop-party-run): whether the party has MAX_PLAYERS already: the lobby's names, or in the
+## run the players still connected (a dropped player keeps its body but not its place).
+func party_full() -> bool:
+	if phase == Phase.RUN and _started:
+		return _bodies.size() - _dropped.size() >= MAX_PLAYERS
+	var present: int = 0
+	for peer_id: int in roster:
+		if _is_connected_peer(peer_id):
+			present += 1
+	return present >= MAX_PLAYERS
+
+
+## Client (coop-party-run): the host turned this join away (a full party): the join fails with
+## that reason, as one the network refused would.
+@rpc("authority", "call_remote", "reliable")
+func receive_join_refused(reason: int) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or reason <= NetFailure.Reason.NONE or reason >= NetFailure.Reason.size():
+		return
+	NetManager.refuse_join(reason as NetFailure.Reason)
 
 
 # Host, after the poll that brought `sender`'s join request: the old connection is dead or a
@@ -1712,7 +1743,7 @@ func _add_player(peer_id: int) -> void:
 	if _bodies.has(peer_id):
 		return
 	# Dropped players keep their body until removed but not their place: a reconnect is a new
-	# peer and must fit (ENet also refuses a fourth client).
+	# peer and must fit (a join request past a full party is refused first, coop-party-run).
 	if _bodies.size() - _dropped.size() >= MAX_PLAYERS:
 		multiplayer.multiplayer_peer.disconnect_peer(peer_id)
 		return
