@@ -328,7 +328,9 @@ func test_guao_burns_on_touch_and_is_not_eaten() -> void:
 	var guao := _item(&"guao")
 	assert_true(guao.uses.is_empty(), "no food")
 	assert_eq(guao.pickup_effects.size(), 1)
-	assert_eq(_shape(guao.pickup_effects[0]), _e(K.APPLY_STATUS, M.NONE, ST.BURNING, 0.0, 20.0))
+	# cae-mal: the guao's touch is a burn on the skin (SUNBURN, "quemadura", which sábila cures) that
+	# takes 10 health over its 20 s.
+	assert_eq(_shape(guao.pickup_effects[0]), _e(K.APPLY_STATUS, M.HEALTH, ST.SUNBURN, -10.0, 20.0))
 
 
 func test_wild_tobacco_is_smoked_at_a_fire() -> void:

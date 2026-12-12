@@ -131,3 +131,17 @@ layout_mode = 2
 key = &"stung"
 word_text = "Picao"
 fill_color = Color(0.6745098, 0.4627451, 0.92156863, 1)
+
+[node name="Poisoned" parent="Panel/Bars" instance=ExtResource("5_status")]
+visible = false
+layout_mode = 2
+key = &"poisoned"
+word_text = "Envenenao"
+fill_color = Color(0.41568628, 0.74509805, 0.1882353, 1)
+
+[node name="Burnt" parent="Panel/Bars" instance=ExtResource("5_status")]
+visible = false
+layout_mode = 2
+key = &"burnt"
+word_text = "Quemao"
+fill_color = Color(0.8509804, 0.627451, 0.4, 1)

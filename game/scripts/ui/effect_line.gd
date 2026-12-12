@@ -79,6 +79,12 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 				var route := GameState.content.get_entry(&"routes", effect.ref_id)
 				if route != null:
 					parts.append(words.line(&"effect_route", locale) % route.get_display_name(locale))
+			EffectData.Kind.APPLY_STATUS:
+				# cae-mal: the harm a draining status does is said: "veneno", or "A veces veneno" when
+				# it is a chance (raw fish). Visions keep their own words elsewhere.
+				if EffectApplier.DRAINING.has(effect.status):
+					var status: String = words.status_word(effect.status, locale)
+					parts.append(words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status)
 	if cure_at >= 0:
 		parts[cure_at] = words.line(&"effect_cure", locale) % _list(cures, words, locale)
 	return parts
