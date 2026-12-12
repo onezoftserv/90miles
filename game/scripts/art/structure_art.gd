@@ -29,6 +29,13 @@ const RAFT_WORN_MAX: float = 66.0
 const RAFT_BREAKING_MAX: float = 33.0
 ## No frame: nothing is drawn (a raft at 0, a drink spot).
 const NO_FRAME: StringName = &""
+## El cajón's frames (art-carriers): nothing in it, some slots used, every slot used.
+const LOCKER_EMPTY: StringName = &"empty"
+const LOCKER_SOME: StringName = &"some"
+const LOCKER_FULL: StringName = &"full"
+## El fogón's frames (art-carriers): cold, and burning (a flicker).
+const STOVE_OUT: StringName = &"out"
+const STOVE_LIT: StringName = &"lit"
 
 ## What a structure node is drawn as (StructureArtData keys its stills and shadows by these).
 const KIND_PALM: StringName = &"palm"
@@ -104,6 +111,22 @@ static func vessel_frame(value: float, nominal: float) -> StringName:
 	if nominal <= 0.0:
 		return NO_FRAME
 	return raft_frame(value / nominal * 100.0)
+
+
+## El cajón's frame for `used` of `slots` slots holding something (art-carriers).
+static func locker_frame(used: int, slots: int) -> StringName:
+	if used <= 0:
+		return LOCKER_EMPTY
+	return LOCKER_FULL if used >= slots else LOCKER_SOME
+
+
+## Which frame of a looping animation of `count` frames at `fps` shows at `seconds`, started
+## `phase` frames along (art-carriers: the decks swim, the stove flickers, a pod surfaces out of
+## step). Drawing only: every peer reads its own clock.
+static func loop_frame(seconds: float, fps: float, count: int, phase: int = 0) -> int:
+	if count <= 0 or fps <= 0.0:
+		return 0
+	return posmod(int(floorf(seconds * fps)) + phase, count)
 
 
 ## The offset of an uncentred sprite whose frame stands bottom-centre on its node's origin.

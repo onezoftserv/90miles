@@ -27,3 +27,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: garita.png (art-prop-polish D7: the coast cay's ruined watch post, 80x48, an open-front concrete booth under a rusted tin roof on two pipe posts, a dark window hole and a faded red band where a slogan was, with no letters); sign_radio.png (a dead radio on a crate), sign_sticks.png (two crossed sticks in a sand mound) and sign_slogan.png (a concrete fragment with a faded red band), each 16x16; drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas carrier decks, cajón and fogón
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: turtle_deck.png (art-carriers: Vieja as the crossing's deck, 64x32, whole, worn and breaking, four swimming frames each); boat_deck.png (the fishing boat from above, bow north, 64x72, whole, worn and breaking); raft_locker.png (el cajón, a nailed driftwood box, 16x16: empty, a cloth caught under the lid, and open on a heap); raft_stove.png (el fogón de lata, a punched tin, 16x16: cold and three flicker frames); turtle_deck_frames.tres, boat_deck_frames.tres, raft_locker_frames.tres and raft_stove_frames.tres. Drawn in code by tools/art/carriers.py in the master palette and rimmed in the dark tones.

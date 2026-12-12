@@ -26,6 +26,19 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var raft: SpriteFrames
 ## The almendrón on its drums on the crossing (vessel-car-board): the raft's three frames, 64x32.
 @export var car: SpriteFrames
+## Vieja as the crossing's deck on the turtle route (art-carriers): the raft's three frames, 64x32,
+## four swimming frames each, head north.
+@export var turtle: SpriteFrames
+## The fishing boat from above as the crossing's deck (art-carriers): the raft's three frames, 64x72,
+## bow north, its open middle deck under the deck rect.
+@export var fishing_boat: SpriteFrames
+## The sea comes up to this row of a deck's frame, by vessel kind (CrossingDeck reads it); a kind it
+## does not name uses CrossingDeck.water_line_row.
+@export var deck_water_rows: Dictionary[StringName, int] = {}
+## El cajón on the raft (art-carriers): LOCKER_EMPTY, LOCKER_SOME and LOCKER_FULL, 16x16.
+@export var raft_locker: SpriteFrames
+## El fogón on the raft (art-carriers): STOVE_OUT and STOVE_LIT (a 3-frame flicker), 16x16.
+@export var raft_stove: SpriteFrames
 ## One rider's board on the crossing (vessel-car-board): the raft's three frames, 16x32, nose north.
 @export var board: SpriteFrames
 ## One-frame structures by kind: the workbench, the stake marker and the sign post.

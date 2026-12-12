@@ -14,12 +14,6 @@ const NODE_NAME: StringName = &"Fogon"
 const POINT_PRIORITY: int = 0
 const PROMPT_LIGHT: StringName = &"fogon_light"
 const HOST_ID: int = 1
-## Placeholder until the fogón's art, master palette: the tin, its holes, the flame.
-const OUTLINE: Color = Color("222034")
-const TIN: Color = Color("9badb7")
-const TIN_DARK: Color = Color("696a6a")
-const FLAME: Color = Color("fbf236")
-const EMBER: Color = Color("df7126")
 
 var tuning: RaftBaseTuning = RaftBaseTuning.standard()
 ## Burning now (the host's, and a client's copy of it).
@@ -29,6 +23,8 @@ var burn_left_s: float = 0.0
 var interactable: FoodPoint = null
 ## The pot that stands on it.
 var pot: Caldero = null
+## Its look (art-carriers): el fogón's frames, read once.
+var art: SpriteFrames = StructureArtData.standard().raft_stove
 # Host: the state as last sent, and seconds to the next check.
 var _sent: Array = []
 var _check_in_s: float = 0.0
@@ -152,21 +148,21 @@ func _state() -> Array:
 func _physics_process(delta: float) -> void:
 	if is_inside_tree() and multiplayer.is_server():
 		advance(delta)
-	if lit != _drawn:
+	# Lit, the flame flickers: redrawn every frame; out, only when it changes.
+	if lit or lit != _drawn:
 		_drawn = lit
 		queue_redraw()
 
 
 func _draw() -> void:
-	# A cut tin on its cell's centre, feet at the origin, holes punched round it; a flame when lit.
-	draw_rect(Rect2(-5.0, -8.0, 10.0, 8.0), OUTLINE)
-	draw_rect(Rect2(-4.0, -7.0, 8.0, 6.0), TIN)
-	draw_rect(Rect2(-3.0, -4.0, 1.0, 1.0), TIN_DARK)
-	draw_rect(Rect2(0.0, -4.0, 1.0, 1.0), TIN_DARK)
-	draw_rect(Rect2(3.0, -4.0, 1.0, 1.0), TIN_DARK)
-	if lit:
-		draw_rect(Rect2(-2.0, -10.0, 4.0, 3.0), EMBER)
-		draw_rect(Rect2(-1.0, -11.0, 2.0, 3.0), FLAME)
+	# A cut tin bottom-centre on its cell, feet at the origin; the pot (its child) sits on its rim.
+	var shown: StringName = StructureArt.STOVE_LIT if lit else StructureArt.STOVE_OUT
+	if art == null or not art.has_animation(shown):
+		return
+	var count: int = art.get_frame_count(shown)
+	var index: int = StructureArt.loop_frame(Time.get_ticks_msec() / 1000.0, art.get_animation_speed(shown), count)
+	var texture: Texture2D = art.get_frame_texture(shown, index)
+	draw_texture(texture, StructureArt.frame_offset(texture.get_size()))
 
 
 func _on_interacted(by: Node) -> void:

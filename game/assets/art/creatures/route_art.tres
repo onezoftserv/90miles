@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="RouteArtData" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/route_art_data.gd" id="1_data"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/dolphin_frames.tres" id="2_dolphin"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/fishing_boat_frames.tres" id="3_boat"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/turtle_frames.tres" id="4_turtle"]
+
+[resource]
+script = ExtResource("1_data")
+dolphin = ExtResource("2_dolphin")
+dolphin_water_row = 12
+pod_offsets = Array[Vector2]([Vector2(-14, 2), Vector2(4, -4), Vector2(18, 4)])
+pod_phases = Array[int]([0, 3, 6])
+crossing_pod_offsets = Array[Vector2]([Vector2(-44, -6), Vector2(40, 4), Vector2(-6, -30)])
+pod_rest_frames = 4
+fishing_boat = ExtResource("3_boat")
+boat_water_row = 27
+turtle = ExtResource("4_turtle")

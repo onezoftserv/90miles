@@ -20,6 +20,10 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_radio.png" id="18_sign_radio"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_sticks.png" id="19_sign_sticks"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_slogan.png" id="20_sign_slogan"]
+[ext_resource type="SpriteFrames" path="res://assets/art/structures/turtle_deck_frames.tres" id="21_turtle"]
+[ext_resource type="SpriteFrames" path="res://assets/art/structures/boat_deck_frames.tres" id="22_boat"]
+[ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_locker_frames.tres" id="23_locker"]
+[ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
 
 [resource]
 script = ExtResource("1_data")
@@ -33,6 +37,14 @@ rain_catcher = ExtResource("8_catcher")
 raft = ExtResource("9_raft")
 car = ExtResource("14_car")
 board = ExtResource("15_board")
+turtle = ExtResource("21_turtle")
+fishing_boat = ExtResource("22_boat")
+deck_water_rows = Dictionary[StringName, int]({
+&"boat": 66,
+&"turtle": 27
+})
+raft_locker = ExtResource("23_locker")
+raft_stove = ExtResource("24_stove")
 stills = Dictionary[StringName, Texture2D]({
 &"island_sign": ExtResource("12_sign"),
 &"stake": ExtResource("11_stake"),
