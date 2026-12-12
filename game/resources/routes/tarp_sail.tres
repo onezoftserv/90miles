@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
+
+[sub_resource type="Resource" id="Resource_built"]
+script = ExtResource("2_condition")
+kind = 35
+ref_id = &"raft"
+
+[sub_resource type="Resource" id="Resource_sail"]
+script = ExtResource("2_condition")
+kind = 37
+ref_id = &"raft_vela"
+
+[sub_resource type="Resource" id="Resource_wind"]
+script = ExtResource("2_condition")
+kind = 23
+ref_id = &"brisa"
+
+[sub_resource type="Resource" id="Resource_felt"]
+script = ExtResource("2_condition")
+kind = 23
+ref_id = &"brisa"
+
+[resource]
+script = ExtResource("1_route")
+description_es = "La balsa con su vela de lona, cuando sopla la brisa que deja la turbonada: se cruza en un pestañazo. La brisa empuja pa'l este si nadie gobierna, y si viene un chubasco con la vela suelta, te bota de lado y te pasas del cayo."
+description_en = "The raft with its tarp sail, when the trade wind the squall leaves behind is blowing: you cross in a blink. The wind pushes east if nobody steers, and if a squall comes with the sail still set, it throws you sideways and you sail past the cay."
+requirements = Array[ExtResource("2_condition")]([SubResource("Resource_built"), SubResource("Resource_sail"), SubResource("Resource_wind")])
+capacity_mode = 0
+starter_kind = 0
+starter_id = &"raft"
+discover_conditions = Array[ExtResource("2_condition")]([SubResource("Resource_felt")])
+seen_at_launch = true
+vessel = 0
+vessel_integrity = 100
+duration_s = Vector2(45, 60)
+overshoot_tiles = 40
+current_tiles_per_s = 1.0
+dump_triggers = Array[int]([2])
+id = &"tarp_sail"
+name_es = "A vela con la brisa"
+name_en = "Tarp sail"

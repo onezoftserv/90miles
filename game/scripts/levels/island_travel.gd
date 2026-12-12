@@ -426,6 +426,9 @@ func _beached_result() -> CrossingResult:
 		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
 		if route == null or route.vessel != DataEnums.Vessel.RAFT or not route.vessel_kept_on_arrival:
 			continue
+		# tarp-sail, gulf-stream: a raft carried past the island is lost to the current, never beached.
+		if CrossingDrift.result_overshot(result, route):
+			continue
 		if not result.broken and result.integrity > (best.integrity if best != null else 0.0):
 			best = result
 	return best

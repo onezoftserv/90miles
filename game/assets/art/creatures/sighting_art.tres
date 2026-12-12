@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SightingArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/sighting_art.gd" id="1_art"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/dolphin_pod_frames.tres" id="2_pod"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/fishing_boat_frames.tres" id="3_boat"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/turtle_frames.tres" id="4_turtle"]
+
+[resource]
+script = ExtResource("1_art")
+dolphin_pod = ExtResource("2_pod")
+fishing_boat = ExtResource("3_boat")
+turtle = ExtResource("4_turtle")
+offsets = Dictionary[int, Vector2]({
+1: Vector2(0, -7),
+4: Vector2(0, -2)
+})

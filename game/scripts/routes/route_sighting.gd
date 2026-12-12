@@ -5,7 +5,7 @@ extends Interactable
 ## one per offered SIGHTING route at the same path on every peer. It shows, and can be used, only while
 ## the route's clock and weather requirements hold on the session's shared clock (`showing`). The host's
 ## use asks the island's routes to start the route for the player who used it; they check the rest.
-## The drawing is a rough placeholder (client-side only, never the simulation).
+## Its look is the `Look` child (RouteSightingLook, SightingArt): client-side only, never the simulation.
 ## turtle-route: a carrier that needs care (RouteData "Carrier care": Vieja in a ghost net) is first
 ## freed (a long hold, quicker with a blade), then fed one item a use, and only then ridden. That
 ## progress is the host's; IslandRoutes sends it to every peer (`set_care`), so prompts read the same
@@ -15,13 +15,6 @@ const SIGHTING_GROUP: StringName = &"route_sightings"
 ## The node's name under the session: "Sighting_" and the route id.
 const NAME_PREFIX: String = "Sighting_"
 const HOLD_S: float = 1.0
-const OUTLINE: Color = Color(0.08, 0.1, 0.16)
-const FIN: Color = Color(0.45, 0.55, 0.66)
-const HULL: Color = Color(0.86, 0.84, 0.76)
-const LAMP: Color = Color(1.0, 0.86, 0.35)
-const SHELL: Color = Color(0.42, 0.5, 0.28)
-const SKIN: Color = Color(0.62, 0.66, 0.45)
-const NET: Color = Color(0.9, 0.88, 0.8)
 
 ## turtle-route: what using a tended carrier does now.
 enum Stage {
@@ -110,7 +103,8 @@ func stage() -> Stage:
 		return Stage.RIDE
 	if route.free_hold_s > 0.0 and not freed:
 		return Stage.FREE
-	if fed < route.feed_count and not route.feed_item_id.is_empty():
+	# wreck-repair: the feeding and then every care step, one unit a use.
+	if fed < route.care_units():
 		return Stage.FEED
 	return Stage.RIDE
 
@@ -123,19 +117,29 @@ func ready_to_ride() -> bool:
 ## Every peer: the tended carrier's progress, as the host has it.
 func set_care(is_freed: bool, fed_count: int, is_gone: bool) -> void:
 	freed = is_freed
-	fed = clampi(fed_count, 0, maxi(route.feed_count if route != null else 0, 0))
+	fed = clampi(fed_count, 0, maxi(route.care_units() if route != null else 0, 0))
 	gone = is_gone
 	_apply_stage()
 	_refresh()
 	queue_redraw()
 
 
-## While it is still caught, only a player with the item to feed is offered the feeding.
+## While it is still caught, only a player with the item to feed is offered the feeding (wreck-repair:
+## any item the care step under way takes).
 func usable_by(by: Node) -> bool:
 	if stage() != Stage.FEED:
 		return true
-	var player := by as PlayerBody
-	return player != null and player.inventory != null and player.inventory.count_id(route.feed_item_id) > 0
+	return not _care_item_of(by as PlayerBody).is_empty()
+
+
+# wreck-repair: the first item of the care step under way that `player` carries, or empty.
+func _care_item_of(player: PlayerBody) -> StringName:
+	if player == null or player.inventory == null or route == null:
+		return &""
+	for item_id: StringName in route.care_items_at(fed):
+		if player.inventory.count_id(item_id) > 0:
+			return item_id
+	return &""
 
 
 # The hold, prompt and tool kind follow the stage, the same on every peer.
@@ -150,7 +154,7 @@ func _apply_stage() -> void:
 		Stage.FEED:
 			hold_time_s = HOLD_S
 			tool_kind = &""
-			prompt_id = StringName("feed_%s" % route.id)
+			prompt_id = route.care_prompt_at(fed)
 		_:
 			hold_time_s = HOLD_S
 			tool_kind = &""
@@ -175,38 +179,9 @@ func _refresh() -> void:
 		queue_redraw()
 
 
-func _draw() -> void:
-	if not _shown or route == null:
-		return
-	if route.vessel == DataEnums.Vessel.TURTLE:
-		_draw_turtle()
-		return
-	if route.vessel == DataEnums.Vessel.DOLPHIN_POD:
-		for offset: Vector2 in [Vector2(-6, 2), Vector2(0, -2), Vector2(6, 3)]:
-			var fin := PackedVector2Array([offset + Vector2(-3, 2), offset + Vector2(1, -4), offset + Vector2(3, 2)])
-			draw_colored_polygon(fin, FIN)
-			draw_polyline(fin + PackedVector2Array([fin[0]]), OUTLINE, 1.0)
-		return
-	var hull := PackedVector2Array([Vector2(-8, -1), Vector2(8, -1), Vector2(6, 3), Vector2(-6, 3)])
-	draw_colored_polygon(hull, HULL)
-	draw_polyline(hull + PackedVector2Array([hull[0]]), OUTLINE, 1.0)
-	draw_line(Vector2(0, -1), Vector2(0, -7), OUTLINE, 1.0)
-	draw_rect(Rect2(Vector2(-1, -9), Vector2(2, 2)), LAMP)
-
-
-# A shell with flippers, still in the net until she is freed.
-func _draw_turtle() -> void:
-	for flipper: Vector2 in [Vector2(-6, -3), Vector2(6, -3), Vector2(-5, 4), Vector2(5, 4)]:
-		draw_circle(flipper, 2.0, SKIN)
-	draw_circle(Vector2(0, -7), 2.5, SKIN)
-	var shell := PackedVector2Array([Vector2(-5, -4), Vector2(0, -6), Vector2(5, -4), Vector2(5, 3), Vector2(0, 5), Vector2(-5, 3)])
-	draw_colored_polygon(shell, SHELL)
-	draw_polyline(shell + PackedVector2Array([shell[0]]), OUTLINE, 1.0)
-	if stage() == Stage.FREE:
-		for k: int in 4:
-			var x: float = -7.0 + k * 4.5
-			draw_line(Vector2(x, -8), Vector2(x + 3, 6), NET, 1.0)
-			draw_line(Vector2(-8, -6 + k * 4), Vector2(8, -4 + k * 4), NET, 1.0)
+# The look: the pod, the boat or the turtle by its stage (RouteSightingLook reads this node).
+func _init() -> void:
+	add_child(RouteSightingLook.create())
 
 
 # Host: freeing and feeding move the carrier's care on (and every peer hears it); a carrier ready
@@ -219,7 +194,8 @@ func _on_interacted(by: Node) -> void:
 		Stage.FREE:
 			routes.share_care(route.id, true, fed, false)
 		Stage.FEED:
-			if player.inventory != null and player.inventory.remove_id(route.feed_item_id, 1):
+			var item_id: StringName = _care_item_of(player)
+			if not item_id.is_empty() and player.inventory.remove_id(item_id, 1):
 				routes.share_care(route.id, freed, fed + 1, false)
 		Stage.RIDE:
 			routes.start_for(routes.peer_of(player), route.id)

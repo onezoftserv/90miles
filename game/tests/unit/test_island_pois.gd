@@ -255,11 +255,12 @@ func test_a_generated_island_builds_like_a_handmade_one() -> void:
 		assert_eq(layout.next_island, &"")
 		# Re-pinned 2026-12-11 (dolphins, fishing-boat): the raft first, then one or two different rolled
 		# rows of the reef's table. Re-pinned 2026-12-12 (turtle-route): the turtle is one of them.
+		# Re-pinned 2026-12-12 (tarp-sail, wreck-repair, gulf-stream): so are the last three routes.
 		assert_eq(layout.route_ids[0], &"raft", "%s routes start with the raft" % what)
 		assert_between(layout.route_ids.size(), 2, 3, "%s route count" % what)
 		var rolled: Array[StringName] = layout.route_ids.slice(1)
 		for id: StringName in rolled:
-			assert_true([&"binoculars_swim", &"dolphins", &"fishing_boat", &"turtle"].has(id), "%s: %s is a reef route" % [what, id])
+			assert_true([&"binoculars_swim", &"dolphins", &"fishing_boat", &"turtle", &"tarp_sail", &"wreck_repair", &"gulf_stream"].has(id), "%s: %s is a reef route" % [what, id])
 		assert_true(rolled.size() < 2 or rolled[0] != rolled[1], "%s: no route twice" % what)
 		assert_eq(layout.workbench_glyph, "", "%s: no workbench" % what)
 		assert_eq(layout.drink_glyph, "", "%s: no drinking spot" % what)

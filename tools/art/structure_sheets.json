@@ -1080,6 +1080,185 @@
           }
         ]
       ]
+    },
+    {
+      "out": "structures/raft_locker.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "raft_locker.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_locker.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_locker.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/raft_stove.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "raft_stove.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_stove.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_stove.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_stove.png",
+            "rect": [
+              48,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/boat_deck.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "boat_deck.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "boat_deck.png",
+            "rect": [
+              64,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "boat_deck.png",
+            "rect": [
+              128,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/turtle_back.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "turtle_back.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "turtle_back.png",
+            "rect": [
+              64,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "turtle_back.png",
+            "rect": [
+              128,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ]
     }
   ]
 }
