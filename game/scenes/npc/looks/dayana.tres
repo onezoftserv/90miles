@@ -9,9 +9,9 @@ id = &"dayana"
 body_id = &"body_woman"
 skin_row = 0
 outfit_id = &"outfit_tee_shorts"
-hair_id = &"hair_5"
+hair_id = &"hair_dayana"
 
 [resource]
 script = ExtResource("1_look")
 look = SubResource("Look_dayana")
-clothing = PackedColorArray(0.79607843, 0.85882353, 0.98823529, 1, 0.37254902, 0.80392157, 0.89411765, 1, 0.18823529, 0.37647059, 0.50980392, 1, 0.13333333, 0.1254902, 0.20392157, 1)
+clothing = PackedColorArray(0.38431373, 0.68235294, 0.58823529, 1, 0.29411765, 0.61176471, 0.51764706, 1, 0.20784314, 0.51764706, 0.42352941, 1, 0.16862745, 0.42352941, 0.35294118, 1)
