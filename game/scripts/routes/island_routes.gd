@@ -81,12 +81,13 @@ func _ready() -> void:
 
 
 ## Offers `route_ids` in `session`'s world; `chain` is the chain the island was generated from.
-func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName = &"") -> void:
+## los-prismaticos: on the journey's `last_island` a route not offered there is left out.
+func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName = &"", last_island: bool = false) -> void:
 	_session = session
 	chain_id = chain
 	for id: StringName in route_ids:
 		var route := GameState.content.get_entry(&"routes", id) as RouteData
-		if route != null:
+		if route != null and (route.offered_on_last_island or not last_island):
 			offered.append(route)
 			discovered[id] = route.starts_discovered
 	WeatherManager.weather_changed.connect(_on_weather_changed)

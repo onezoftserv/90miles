@@ -12,7 +12,7 @@ ref_id = &"binoculars_swim"
 
 [sub_resource type="Resource" id="Resource_use"]
 script = ExtResource("2_use")
-action = 12
+action = 15
 spends_use = false
 effects = Array[ExtResource("1_effect")]([SubResource("Resource_start")])
 

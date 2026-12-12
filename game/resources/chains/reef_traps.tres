@@ -13,6 +13,8 @@ guaranteed = true
 [sub_resource type="Resource" id="Resource_swim"]
 script = ExtResource("2_route")
 route_id = &"binoculars_swim"
+hint_es = "Con los prismáticos y el día claro se ve la próxima cayería. Nada quien tenga la energía al tope."
+hint_en = "With the binoculars on a clear day you can see the next cays. Only those at full energy swim."
 
 [sub_resource type="Resource" id="Resource_dolphins"]
 script = ExtResource("2_route")

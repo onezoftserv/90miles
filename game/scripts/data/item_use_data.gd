@@ -23,6 +23,8 @@ enum UseAction {
 	TAKE_APART,
 	## jaba-amarra: a sealed bundle is opened and what was tied up in it comes out.
 	OPEN,
+	## los-prismaticos: the binoculars are held to the eyes to look out over the sea.
+	LOOK_OUT,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.

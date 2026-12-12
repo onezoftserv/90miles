@@ -20,8 +20,6 @@ extends GutTest
 ## Items with no source yet, each with the change it waits on. An entry that has a source now, or
 ## names no item, fails test_waits_on_is_current, so this list only ever shrinks.
 const WAITS_ON: Dictionary[StringName, String] = {
-	# The review thread's change owns the binoculars and their swim route.
-	&"binoculars": "los-prismaticos (review thread)",
 	# Cooked at a lit fire from the raw item (ItemData.cooks_into), which no code reads yet.
 	&"crab_cooked": "item-effects-runtime (cooking at a lit fire)",
 	&"fish_cooked": "item-effects-runtime (cooking at a lit fire)",
@@ -63,7 +61,6 @@ const BENCH_WAITS_ON: Dictionary[StringName, String] = {
 
 ## Routes whose starter, feed or care items may wait on a change, with the change.
 const ROUTE_WAITS_ON: Dictionary[StringName, String] = {
-	&"binoculars_swim": "los-prismaticos (review thread)",
 }
 
 const ITEMS: StringName = &"items"
@@ -187,6 +184,9 @@ func test_every_route_starter_feed_and_care_item_is_reachable() -> void:
 
 
 func test_route_waits_on_is_current() -> void:
+	if ROUTE_WAITS_ON.is_empty():
+		pass_test("no route waits on a change")
+		return
 	for route_id: StringName in ROUTE_WAITS_ON:
 		assert_true(_content.has_entry(&"routes", route_id), "ROUTE_WAITS_ON names %s, which is no route" % route_id)
 

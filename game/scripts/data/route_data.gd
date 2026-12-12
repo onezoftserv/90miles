@@ -57,6 +57,9 @@ enum DumpTrigger {
 @export var starter_id: StringName = &""
 ## Known without discovery (raft).
 @export var starts_discovered: bool = false
+## los-prismaticos: false for a route the journey's last island does not offer (a swim cannot reach
+## Florida): there the island offers it to nobody and lays none of its finds.
+@export var offered_on_last_island: bool = true
 ## The route becomes known the first time all of these hold for a player on the island.
 @export var discover_conditions: Array[ConditionData] = []
 ## Seen within this distance of the starter, in tiles (TBD). A SIGHTING route is discovered only by a
