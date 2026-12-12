@@ -61,6 +61,11 @@ const BEFORE_DAWN_S: float = 697.0
 const DAWN_S: float = 10.0
 ## The SIGHTING routes the run takes, the first time an island offers each.
 const SIGHTED_ROUTES: Array[StringName] = [&"fishing_boat", &"dolphins", &"turtle"]
+## suelta-a-tiempo: one press while building the raft, in s. The site turns into the raft under the
+## builders' hands, and a fresh press held on the raft for Raft.LAUNCH_HOLD_S launches it with whoever
+## is near; a press this short builds the same and can never launch it, whatever the lag between the
+## host finishing the raft and a client seeing it (a stalled frame steps at most a few physics ticks).
+const BUILD_PRESS_S: float = Raft.LAUNCH_HOLD_S * 0.5
 
 
 class Collector extends Logger:
@@ -347,9 +352,11 @@ func _creature_of(id: StringName) -> Creature:
 	return null
 
 
+## suelta-a-tiempo: a player launched by a route (at sea, or waiting on the next shore) is not ashore,
+## even before the crossing holds their body.
 func _ashore(peer: int) -> bool:
 	var player := _body(peer)
-	return player != null and not player.left_island and not player.meters.dead
+	return player != null and not player.left_island and not player.meters.dead and not session.has_left(peer)
 
 
 func _quiet_input() -> void:
@@ -497,11 +504,32 @@ func _snapshot() -> Dictionary:
 
 
 ## Host: every client in the run writes what it sees; the host compares each with its own.
+## suelta-a-tiempo: the game keeps running while the views are taken, so a step the host made just
+## before its own view (a crab's bite, a pick-up) can still be on its way to a client when the client
+## takes its view. A desync is a difference the next resync does not clear: views that differ are
+## taken once more, and only a difference that is still there fails.
 func _compare(label: String) -> void:
 	# No hook writes while the views are taken, and the last hook's effect has had a resync (the
 	# crossing's is every second) to reach the clients.
 	_hooks_held = true
 	await _seconds(1.2)
+	var diffs: Dictionary = await _compare_views(label)
+	var differing: Array = diffs.keys().filter(func(each: int) -> bool: return not (diffs[each] as PackedStringArray).is_empty())
+	if not differing.is_empty():
+		_note("%s: client(s) %s differed (%s); the views are taken again" % [label, differing, "; ".join((diffs[differing[0]] as PackedStringArray).slice(0, 4))])
+		await _seconds(0.5)
+		var again: Dictionary = await _compare_views(label + "_again")
+		for each: int in again:
+			diffs[each] = again[each]
+	_hooks_held = false
+	for each: int in diffs:
+		var found: PackedStringArray = diffs[each]
+		_check("host and client %d agree at %s" % [each, label], found.is_empty(), "; ".join(found.slice(0, 12)) + (" (+%d more)" % (found.size() - 12) if found.size() > 12 else ""))
+
+
+## Host: one round of views under `label`: each answering client's slot to its differences from the
+## host's own view (a client that does not answer in time is left out, as before).
+func _compare_views(label: String) -> Dictionary:
 	var mine: Dictionary = _snapshot()
 	var slots: Array[int] = _live_slots()
 	_flag("snap_req_" + label, {"label": label, "slots": slots})
@@ -511,11 +539,11 @@ func _compare(label: String) -> void:
 		var got: Variant = await _wait_flag("snap_c%d_%s" % [each, label], 20.0)
 		if got != null:
 			theirs[each] = got
-	_hooks_held = false
 	_flag("snap_host_" + label, mine)
+	var diffs: Dictionary = {}
 	for each: int in theirs:
-		var diffs: PackedStringArray = _diff(mine, theirs[each] as Dictionary)
-		_check("host and client %d agree at %s" % [each, label], diffs.is_empty(), "; ".join(diffs.slice(0, 12)) + (" (+%d more)" % (diffs.size() - 12) if diffs.size() > 12 else ""))
+		diffs[each] = _diff(mine, theirs[each] as Dictionary)
+	return diffs
 
 
 ## Client: answers every snapshot request that names it and that it has not answered, at once.
@@ -1083,10 +1111,15 @@ func _host_build(island_number: int) -> bool:
 	_hooked("island %d: everyone at the raft site" % island_number)
 	await _seconds(0.5)
 	var built := func() -> bool: return _raft() != null
-	_press_until(built, 220.0)
+	var crossings_before: int = Crossing.next_serial(session)
+	_press_until(built, 220.0, BUILD_PRESS_S)
 	var answers: Dictionary = await _ask_all(_live_slots(), "hold", {"until": "raft"}, 220.0)
 	_pressing = false
 	_intent()
+	# suelta-a-tiempo: the raft built here stands on this island; a press that launched it would have
+	# carried the party off to the next one, where a beached raft would pass for this one.
+	if not _check("island %d: building the raft launched nothing" % island_number, _island_index() == island_number and Crossing.next_serial(session) == crossings_before, "index %d, crossings started %d" % [_island_index(), Crossing.next_serial(session) - crossings_before]):
+		return false
 	var ok: bool = _raft() != null
 	if not ok:
 		for peer: int in builders:
@@ -1702,8 +1735,15 @@ func _do_hold(until: String) -> Dictionary:
 			else:
 				return {"done": false, "why": "unknown " + until}
 	await _seconds(0.5)
-	# Freeing Vieja is one 8 s hold by hand: let go before it ends and it starts over.
-	var ok: bool = _check("this peer sees '%s' after holding" % until, await _press_until(ready, 200.0, 12.0 if until == "freed" else 2.5))
+	# Freeing Vieja is one 8 s hold by hand: let go before it ends and it starts over. The raft site
+	# becomes the raft under this player's hands: presses shorter than its launch hold (suelta-a-tiempo).
+	var press_s: float = 2.5
+	match until:
+		"freed":
+			press_s = 12.0
+		"raft":
+			press_s = BUILD_PRESS_S
+	var ok: bool = _check("this peer sees '%s' after holding" % until, await _press_until(ready, 200.0, press_s))
 	return {"done": ok}
 
 
