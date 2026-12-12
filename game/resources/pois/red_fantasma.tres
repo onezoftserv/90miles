@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+
+[resource]
+script = ExtResource("1_poi")
+id = &"red_fantasma"
+name_es = "La red fantasma"
+name_en = "The ghost net"
+description_es = "Una red de pesca que alguien perdió, trabada en las piedras de la orilla. Lo que se enreda ahí no sale solo, y la Vieja lleva rato pataleando pa' na'."
+description_en = "A fishing net somebody lost, snagged on the rocks of the shore. Whatever gets tangled there does not get out alone, and La Vieja has been kicking for a while, for nothing."
+category = 5
+placement = 5
+needs_shoreline_access = true
+min_distance_tiles = 12
+anchor_terrain = Array[int]([6])

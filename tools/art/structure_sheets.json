@@ -1911,6 +1911,21 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/red_fantasma.png",
+      "frame": [
+        32,
+        16
+      ],
+      "outline": "#323c39",
+      "frames": [
+        [
+          {
+            "hand": "red_fantasma.png"
+          }
+        ]
+      ]
     }
   ]
 }

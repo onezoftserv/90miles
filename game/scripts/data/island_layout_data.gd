@@ -41,6 +41,12 @@ const LAUNCH_LINE_MAX: int = 27
 @export_group("Routes")
 ## The routes the island offers (RouteData ids in game/resources/routes/).
 @export var route_ids: Array[StringName] = []
+## la-red-fantasma: route id -> the anchor cell of the starter POI the generator forced in for it
+## (its chain row's `starter_poi_id`); the route's carrier waits beside it. A route whose starter
+## fitted nowhere has none. Written to the island text as `start` lines.
+@export var route_starts: Dictionary[StringName, Vector2i] = {}
+## la-red-fantasma: route id -> that starter POI's id (a PoiData id), drawn at its cell as decor.
+@export var route_start_pois: Dictionary[StringName, StringName] = {}
 ## The island riders reach when a crossing from this one ends (an id in game/resources/islands/);
 ## empty when none is built yet, and the run ends with the summary instead.
 @export var next_island: StringName = &""
