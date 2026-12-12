@@ -61,6 +61,11 @@ const BEFORE_DAWN_S: float = 697.0
 const DAWN_S: float = 10.0
 ## The SIGHTING routes the run takes, the first time an island offers each.
 const SIGHTED_ROUTES: Array[StringName] = [&"fishing_boat", &"dolphins", &"turtle"]
+## suelta-a-tiempo: one press while building the raft, in s. The site turns into the raft under the
+## builders' hands, and a fresh press held on the raft for Raft.LAUNCH_HOLD_S launches it with whoever
+## is near; a press this short builds the same and can never launch it, whatever the lag between the
+## host finishing the raft and a client seeing it (a stalled frame steps at most a few physics ticks).
+const BUILD_PRESS_S: float = Raft.LAUNCH_HOLD_S * 0.5
 
 
 class Collector extends Logger:
@@ -354,9 +359,11 @@ func _creature_of(id: StringName) -> Creature:
 	return null
 
 
+## suelta-a-tiempo: a player launched by a route (at sea, or waiting on the next shore) is not ashore,
+## even before the crossing holds their body.
 func _ashore(peer: int) -> bool:
 	var player := _body(peer)
-	return player != null and not player.left_island and not player.meters.dead
+	return player != null and not player.left_island and not player.meters.dead and not session.has_left(peer)
 
 
 func _quiet_input() -> void:
@@ -814,6 +821,7 @@ func _host_island(island_number: int) -> bool:
 		_note("index %d, ashore %s" % [_island_index(), _live_peers().map(func(p: int) -> String: return "%d:%s" % [p, _ashore(p)])])
 		return false
 	_note("island %d: %s (index %d), routes %s" % [island_number, _island_id(), _island_index(), _offered()])
+	_calm_sky(island_number)
 	await _seconds(2.0)
 	if island_number == LATE_JOIN_ISLAND and party >= 4:
 		if not await _host_late_join(island_number):
@@ -857,6 +865,21 @@ func _host_island(island_number: int) -> bool:
 		&"turtle":
 			return await _host_turtle(island_number)
 	return await _host_launch(island_number, _live_peers(), 1)
+
+
+## suelta-a-tiempo: the run pins calm weather (no rolls), but a crossing's squall beat starts a squall
+## that can outlast the landing, and the dolphins stay away in a squall (a CI run had them refused at
+## dawn on island 4 that way, twice, the retry inside the same squall): each island starts calm.
+func _calm_sky(island_number: int) -> void:
+	var weather: WeatherCycle = WeatherManager.sky.weather
+	if weather.pending == null and (weather.current == null or weather.current.id == WeatherCycle.DEFAULT_ID):
+		return
+	var was: String = String(weather.current.id) if weather.current != null else "?"
+	if weather.pending != null:
+		was += " (and a warned %s)" % weather.pending.id
+	weather.start_weather(WeatherCycle.DEFAULT_ID)
+	session.send_sky()
+	_hooked("island %d: the %s the crossing brought is over (calm pinned)" % [island_number, was])
 
 
 func _offered() -> Array[StringName]:
@@ -1104,10 +1127,15 @@ func _host_build(island_number: int) -> bool:
 	_hooked("island %d: everyone at the raft site" % island_number)
 	await _seconds(0.5)
 	var built := func() -> bool: return _raft() != null
-	_press_until(built, 220.0)
+	var crossings_before: int = Crossing.next_serial(session)
+	_press_until(built, 220.0, BUILD_PRESS_S)
 	var answers: Dictionary = await _ask_all(_live_slots(), "hold", {"until": "raft"}, 220.0)
 	_pressing = false
 	_intent()
+	# suelta-a-tiempo: the raft built here stands on this island; a press that launched it would have
+	# carried the party off to the next one, where a beached raft would pass for this one.
+	if not _check("island %d: building the raft launched nothing" % island_number, _island_index() == island_number and Crossing.next_serial(session) == crossings_before, "index %d, crossings started %d" % [_island_index(), Crossing.next_serial(session) - crossings_before]):
+		return false
 	var ok: bool = _raft() != null
 	if not ok:
 		for peer: int in builders:
@@ -1425,10 +1453,35 @@ func _host_crossing(island_number: int) -> bool:
 			_hooked("crossing %d (%s): a quiet %d s sea" % [island_number, crossing.name, int(QUIET_CROSSING_S)])
 		else:
 			_note("crossing %d (%s): the rolled sea, %.0f s, %d beats" % [island_number, crossing.name, crossing.plan.length_s, crossing.plan.events.size()])
+			_lie_flat_through_the_cutter(crossing)
 	await _seconds(8.0)
 	if shell.crossings.any(func(node: Node) -> bool: return is_instance_valid(node) and not (node as Crossing).finished):
 		await _compare("crossing%d_mid" % island_number)
 	return true
+
+
+## devuelto-para-todos: the run checks replication, not the cutter's ram (the final crossing's last
+## pass ended the run as devuelto in a CI run), so on a crossing the cutter sweeps every rider lies flat
+## (tied) from the launch until the pass is over, as a careful party does: a flat raft never shows to
+## the beam, and a squall throws no tied rider off. Then they sit up. Every physics frame, because the
+## beam spots a raft in 0.6 s.
+func _lie_flat_through_the_cutter(crossing: Crossing) -> void:
+	var beat := CutterPass.beat_of(crossing.plan)
+	if beat == null or beat.extra == CrossingBeat.CUTTER_IN_PORT:
+		return
+	_hooked("%s: the riders lie flat until the cutter has gone" % crossing.name)
+	while is_instance_valid(crossing) and not crossing.finished and not done:
+		var phase := crossing.cutter.phase(crossing)
+		var gone: bool = phase in [CrossingCutter.Phase.PASSED, CrossingCutter.Phase.LOST, CrossingCutter.Phase.CAUGHT]
+		for peer: int in crossing.peers():
+			if gone:
+				crossing.untie(peer)
+			else:
+				crossing.tie(peer)
+		if gone:
+			_note("%s: the cutter's pass ended %s" % [crossing.name, CrossingCutter.Phase.keys()[phase]])
+			return
+		await get_tree().physics_frame
 
 
 ## Host: on the players' meters and the vessels, every second, while the run lasts: the run checks
@@ -1739,8 +1792,15 @@ func _do_hold(until: String) -> Dictionary:
 			else:
 				return {"done": false, "why": "unknown " + until}
 	await _seconds(0.5)
-	# Freeing Vieja is one 8 s hold by hand: let go before it ends and it starts over.
-	var ok: bool = _check("this peer sees '%s' after holding" % until, await _press_until(ready, 200.0, 12.0 if until == "freed" else 2.5))
+	# Freeing Vieja is one 8 s hold by hand: let go before it ends and it starts over. The raft site
+	# becomes the raft under this player's hands: presses shorter than its launch hold (suelta-a-tiempo).
+	var press_s: float = 2.5
+	match until:
+		"freed":
+			press_s = 12.0
+		"raft":
+			press_s = BUILD_PRESS_S
+	var ok: bool = _check("this peer sees '%s' after holding" % until, await _press_until(ready, 200.0, press_s))
 	return {"done": ok}
 
 
