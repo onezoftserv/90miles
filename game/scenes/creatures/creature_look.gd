@@ -12,10 +12,19 @@ const WATERLINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
 ## A perched look sorts this far south of its creature's position, over the palm whose trunk base
 ## that position is, and its sprite is raised by as much.
 const PERCH_SORT_PX: float = 1.0
+## el-rebote: a windup that ends from at least this far along is a strike released (one cut short
+## early is not).
+const RELEASE_FROM: float = 0.5
 
 @export var art: CreatureArt
 
 var _anim: CreatureAnim = CreatureAnim.new()
+## el-rebote: the drawn creature's squash and stretch: a blow squashes it, a windup crouches it
+## (anticipation) and its release stretches it (the lunge). Read from the synced `hit_serial` and
+## `windup`, so every peer draws the same beats.
+var bounce: BodyBounce = BodyBounce.new()
+var _seen_hits: int = -1
+var _last_windup: float = 0.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var shadow: DropShadow = $Shadow
@@ -59,8 +68,34 @@ func step(delta: float) -> void:
 	var frame_height: float = frames.get_frame_texture(animation, 0).get_size().y
 	if rider != null:
 		_place_on_head(rider, frame_height)
+		sprite.scale = Vector2.ONE
 	else:
 		_place(entry, state, frame_height)
+		_draw_bounce(creature, frame_height, delta)
+
+
+## el-rebote: the squash share drawn now, the windup's crouch included.
+func drawn_share() -> float:
+	return clampf(bounce.share + _last_windup * bounce.tuning.windup_squash, -bounce.tuning.max_share, bounce.tuning.max_share)
+
+
+# el-rebote: kicks on a new blow and on a windup's release, then scales the sprite about its feet
+# (the bottom of its frame, `frame_height` / 2 under the sprite's centre).
+func _draw_bounce(creature: Creature, frame_height: float, delta: float) -> void:
+	if _seen_hits < 0:
+		_seen_hits = creature.hit_serial
+	elif creature.hit_serial != _seen_hits:
+		_seen_hits = creature.hit_serial
+		bounce.kick(bounce.tuning.hit_kick)
+	var windup: float = clampf(creature.windup, 0.0, 1.0)
+	if windup <= 0.0 and _last_windup >= RELEASE_FROM:
+		bounce.kick(bounce.tuning.release_kick)
+	_last_windup = windup
+	bounce.step(delta, false)
+	var share: float = drawn_share()
+	var drawn := Vector2(1.0 + share * bounce.tuning.width_share, 1.0 - share)
+	sprite.scale = drawn
+	sprite.position.y += roundf(frame_height / 2.0 * (1.0 - drawn.y))
 
 
 # creature-perch-ride D8: a creature sitting on a player's head (`perch_peer`) is drawn on that

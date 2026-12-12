@@ -44,6 +44,8 @@ var party_scaled: bool = false
 var party: int = 1
 var _base_recipe: RecipeData = null
 var _progress: float = 0.0
+## el-polvo: this peer saw the build under way (some progress before it was built).
+var _saw_work: bool = false
 var _pushed_progress: float = 0.0
 
 @onready var interactable: Interactable = $Interactable
@@ -284,10 +286,14 @@ func receive_state(deposits: Dictionary, tag_deposits: Dictionary, progress: flo
 	for tag: DataEnums.ItemTag in recipe.input_tags:
 		var tag_amount: Variant = tag_deposits.get(tag, 0)
 		tags_deposited[tag] = clampi(tag_amount if tag_amount is int else 0, 0, recipe.input_tags[tag])
+	# el-polvo: a client that saw the work under way gets the puff; a late joiner told of an old
+	# build does not.
+	_saw_work = _saw_work or _progress > 0.0 or (not is_built and progress > 0.0)
 	_progress = clampf(progress, 0.0, 1.0)
 	if is_built:
 		if spawned:
 			_mark_built()
+			_puff(null)
 		else:
 			_complete()
 
@@ -362,6 +368,7 @@ func _complete() -> void:
 		get_parent().add_child(structure)
 		if structure.has_method(&"on_built"):
 			structure.call(&"on_built", recipe)
+	_puff(structure)
 	completed.emit(structure)
 	# Out of the tree at once, so the structure and any later site can take this name.
 	get_parent().remove_child(self)
@@ -378,8 +385,23 @@ func _complete_spawned() -> void:
 		return
 	var session := CoopSession.of(self)
 	var structure: Node2D = session.spawn_structure(recipe, session.to_local(global_position)) if session != null else null
+	_puff(structure)
 	completed.emit(structure)
 	queue_free()
+
+
+# el-polvo: the build puff here, landing `structure`'s look when it has one, on the host and solo
+# always, and on a client that saw the work under way.
+func _puff(structure: Node) -> void:
+	if not is_inside_tree() or get_parent() == null:
+		return
+	if not multiplayer.is_server() and not _saw_work:
+		return
+	var puff := BuildPuff.new()
+	puff.position = position
+	var look: Node2D = structure.get_node_or_null(^"Look") as Node2D if structure != null else null
+	puff.look = look
+	get_parent().add_child(puff)
 
 
 func _mark_built() -> void:

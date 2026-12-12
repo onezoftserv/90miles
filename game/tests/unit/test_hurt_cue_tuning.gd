@@ -47,7 +47,7 @@ func test_the_bar_slices_shake_and_glow() -> void:
 
 
 func test_the_floats() -> void:
-	assert_eq(tuning.float_s, 1.0)
+	assert_eq(tuning.float_s, 1.4, "letra-clara: long enough to read")
 	assert_eq(tuning.float_rise_px, 12.0)
 	assert_eq(tuning.float_stack_px, 9.0)
 

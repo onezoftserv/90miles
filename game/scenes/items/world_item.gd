@@ -27,6 +27,10 @@ const MAX_HARVEST_HOLD_S: float = 30.0
 const FLY_S: float = 0.35
 const FLY_HOP_PX: float = 10.0
 const FLY_MAX_PX: float = 64.0
+## el-bote (Don't Starve Together's loot that bounces once where it lands): a thrown item hops
+## this high again, this long, as it lands, in whole pixels. Drawing only.
+const BOUNCE_S: float = 0.14
+const BOUNCE_PX: float = 3.0
 
 @export var item_id: StringName = &""
 @export var count: int = 1
@@ -52,6 +56,8 @@ var revealed: bool = false
 var fly_from: Vector2 = Vector2.INF
 ## loot-fling: seconds of flight left (0: on the ground).
 var fly_left_s: float = 0.0
+## el-bote: seconds of the landing hop left (0: lying still).
+var bounce_left_s: float = 0.0
 
 var _radius_tiles: float = 0.0
 var _clock_s: float = 0.0
@@ -93,15 +99,22 @@ func step(delta: float) -> void:
 ## loot-fling: where the look is drawn now, from where it lies: on the arc while flying, else zero.
 func fly_offset() -> Vector2:
 	if fly_left_s <= 0.0:
-		return Vector2.ZERO
+		if bounce_left_s <= 0.0:
+			return Vector2.ZERO
+		return Vector2(0.0, -roundf(sin(PI * (1.0 - bounce_left_s / BOUNCE_S)) * BOUNCE_PX))
 	var t: float = 1.0 - fly_left_s / FLY_S
 	return (fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * FLY_HOP_PX)
 
 
 func _fly(delta: float) -> void:
-	if fly_left_s <= 0.0:
+	if fly_left_s > 0.0:
+		fly_left_s = maxf(0.0, fly_left_s - delta)
+		if fly_left_s <= 0.0:
+			bounce_left_s = BOUNCE_S
+	elif bounce_left_s > 0.0:
+		bounce_left_s = maxf(0.0, bounce_left_s - delta)
+	else:
 		return
-	fly_left_s = maxf(0.0, fly_left_s - delta)
 	look.position = fly_offset()
 
 

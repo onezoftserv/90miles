@@ -50,6 +50,8 @@ const FIGURE_HALF_PX: float = 8.0
 ## HUD windows another layer draws for this run (the crossing's strip and line, crossing-gameplay;
 ## hud-window-kit D14), counted like this HUD's own while they show, for this session only.
 const OUTSIDE_PANEL_GROUP: StringName = &"hud_panel_outside"
+## Every run HUD (letra-clara: a window drawn on another layer finds the HUD of its session by it).
+const GROUP: StringName = &"run_huds"
 ## The session's island keeper (GameShell names its IslandTravel so); the objective row's launch line.
 const TRAVEL_NAME: NodePath = ^"Travel"
 ## The crossing HUDs (CrossingHud joins it), which the journey row and the raft chip ask, by name,
@@ -263,6 +265,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	notice = strip.notice
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open

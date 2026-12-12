@@ -15,6 +15,8 @@ extends Control
 const HEAD_GAP_PX: float = 3.0
 const FONT_SIZE: int = 8
 const OUTLINE_PX: int = 2
+## letra-clara: the share of a float's time it shows whole before it fades.
+const HOLD_SHARE: float = 0.6
 const TAG_NAME: StringName = &"NameTag"
 
 ## The run's session (its players), or null.
@@ -197,10 +199,25 @@ func _move(followed: _Followed, delta: float) -> void:
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
 	for item: _Float in followed.floats:
 		var t: float = clampf(item.age_s / _tuning.float_s, 0.0, 1.0)
-		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * t)
+		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * rise_at(t))
 		var label_size: Vector2 = item.label.size
 		item.label.position = Vector2(roundf(anchor.x - label_size.x / 2.0), bottom - label_size.y)
-		item.label.modulate.a = 1.0 - t * t
+		item.label.modulate.a = alpha_at(t)
+
+
+## letra-clara: the share of its rise a float has made at `t` (0 to 1 of its time): it pops up fast and
+## slows (ease-out), so it leaves the head at once and then holds still enough to read.
+static func rise_at(t: float) -> float:
+	var left: float = 1.0 - clampf(t, 0.0, 1.0)
+	return 1.0 - left * left
+
+
+## letra-clara: a float's opacity at `t`: whole, outline included, for its first HOLD_SHARE, then it
+## fades out (SPD's FloatingText holds its first half).
+static func alpha_at(t: float) -> float:
+	if t <= HOLD_SHARE:
+		return 1.0
+	return clampf(1.0 - (t - HOLD_SHARE) / (1.0 - HOLD_SHARE), 0.0, 1.0)
 
 
 # The topmost drawn point over the body's origin, in its own pixels: the name tag's label while it

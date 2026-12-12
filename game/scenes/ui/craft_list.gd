@@ -45,6 +45,13 @@ const DIM: Color = Color(1.0, 1.0, 1.0, 0.4)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
 ## The highlighted row, in the selection's sun yellow; the others keep the theme's label colour.
 const HIGHLIGHT: Color = HudStyle.SUN
+## la-lista (Don't Starve Together's crafting menu, whose hovered recipe slides out): the highlighted
+## row stands this far right of the others.
+const NUDGE_PX: float = 2.0
+## la-lista: a refused choice shakes its row sideways, one whole-pixel step per frame pair, for
+## SHAKE_STEPS.size() steps (DST's head shake when it can't be done).
+const SHAKE_STEP_S: float = 1.0 / 30.0
+const SHAKE_STEPS: PackedFloat32Array = [-2.0, 2.0, -2.0, 1.0, -1.0, 1.0, 0.0]
 const INTERACT_ACTION: StringName = &"interact"
 const PAUSE_ACTION: StringName = &"pause"
 const UP_ACTION: StringName = &"list_up"
@@ -65,6 +72,9 @@ var bench: Workbench = null
 var raft: Raft = null
 var highlighted: int = 0
 var _open: bool = false
+# la-lista: the recipe whose row shakes, and the seconds it has shaken; -1: none.
+var _shaking: int = -1
+var _shake_s: float = 0.0
 var _recipes: Array[RecipeData] = []
 # The raft's state line and its fittings' line, over the rows in the raft's list.
 var _heads: Array[Label] = []
@@ -177,6 +187,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	_shaking = -1
 	visible = false
 	bench = null
 	raft = null
@@ -228,6 +239,8 @@ func choose(index: int) -> bool:
 	elif recipe.build_site and has_unfinished_site(recipe.id):
 		refusal = &"in_progress"
 	if not refusal.is_empty():
+		_shaking = index
+		_shake_s = 0.0
 		if notice != null:
 			notice.show_line(text.refusal(refusal, _locale()))
 		return false
@@ -240,6 +253,24 @@ func choose(index: int) -> bool:
 	craft_sent.emit(recipe.id, station_path)
 	close()
 	return true
+
+
+## la-lista: how far right row `index` is drawn now: NUDGE_PX for the highlighted row, plus the
+## refusal shake's step.
+func row_nudge_px(index: int) -> float:
+	var nudge: float = NUDGE_PX if index == highlighted else 0.0
+	if index == _shaking:
+		nudge += SHAKE_STEPS[mini(floori(_shake_s / SHAKE_STEP_S), SHAKE_STEPS.size() - 1)]
+	return nudge
+
+
+## la-lista: ages the refusal shake by `delta`.
+func shake_step(delta: float) -> void:
+	if _shaking < 0:
+		return
+	_shake_s += delta
+	if _shake_s >= SHAKE_STEP_S * SHAKE_STEPS.size():
+		_shaking = -1
 
 
 ## Whether a site of `recipe_id` stands unfinished in the session, as this peer has it.
@@ -306,7 +337,8 @@ func _input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	shake_step(delta)
 	if _open and not _may_stay_open():
 		close()
 	elif _open:
@@ -390,7 +422,7 @@ func _show() -> void:
 		var row := _rows[slot]
 		# el-manual "Te tiro un cabo": a lent recipe shows the makes it has left, "Amarre marinero (2)".
 		row.text = InventoryStrip.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), ROW_MAX_CHARS)
-		row.position = RECT.position + PADDING + Vector2(0.0, (slot + head_lines) * LINE_HEIGHT)
+		row.position = RECT.position + PADDING + Vector2(row_nudge_px(index), (slot + head_lines) * LINE_HEIGHT)
 		row.modulate = DIM if _is_dimmed(recipe) else FULL
 		if index == highlighted:
 			row.add_theme_color_override(&"font_color", HIGHLIGHT)

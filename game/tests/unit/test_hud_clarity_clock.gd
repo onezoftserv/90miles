@@ -107,3 +107,22 @@ func test_the_clock_row_rect_and_names() -> void:
 	assert_lt(clock.day_label.get_global_rect().end.x, clock.strip.get_global_rect().position.x + 0.5, "the day, then the strip")
 	assert_lt(clock.strip.get_global_rect().end.x, clock.left_label.get_global_rect().position.x + 0.5, "then the time left")
 	assert_lt(clock.left_label.get_global_rect().end.x, shell.hud.phase_label.get_global_rect().position.x + 0.5, "then the phase")
+
+
+## el-gallo, one player offline: the first day shown is plain; when the day count goes up, "Día N"
+## shows in the sun yellow for NEW_DAY_S and then back in the row's own colour.
+func test_el_gallo_a_new_day_shows_in_the_sun_yellow_for_a_while() -> void:
+	var shell := _shell()
+	_set_time(9, 0, 1)
+	await wait_process_frames(2)
+	var clock := _clock(shell)
+	assert_false(clock.announcing_day(), "the run's first day is no new day")
+	assert_false(clock.day_label.has_theme_color_override(&"font_color"))
+	_set_time(6, 0, 2)
+	await wait_process_frames(2)
+	assert_eq(clock.day_label.text, "Día 2")
+	assert_true(clock.announcing_day(), "a new day")
+	assert_true(clock.day_label.get_theme_color(&"font_color").is_equal_approx(HudStyle.SUN), "in the sun yellow")
+	clock.step(ClockStrip.NEW_DAY_S)
+	assert_false(clock.announcing_day())
+	assert_false(clock.day_label.has_theme_color_override(&"font_color"), "back in the row's colour")

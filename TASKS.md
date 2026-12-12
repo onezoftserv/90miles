@@ -50,7 +50,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
 - [x] `crossing-gameplay` (owner accepted the recommended option on all of Q1–Q12, 2026-11-15; built 2026-11-15 in three stacked PRs: #66 paddling, hazards and the paced plan, #70 leaks and flotsam, #75 the shark's fin and shoo, the crossing HUD and the balance check; merge in that order; not archived). Baseline on cb7834f: 31.9% of coast raft crossings held no event and 84% no decision. Now a decision every 6–9 s solo; measured over 500 rolled 75 s plans an idle solo rider keeps 29.5 integrity (30% broken), an attentive one 91.8. Two and three processes on UDP 7794 (`tests/manual/crossing_gameplay_run.gd`, host, client and a late joiner) passed twice
   - [ ] `crossing-encounters`: a run deck of mid-crossing encounters (dolphins, a turtle in a net, another raft in trouble), SPD `SpecialRoom.initForRun` style (owner Q6, next)
   - [ ] `crossing-fishing`: a fishing line for the Pescador (owner Q6, after encounters)
-  - [ ] The interact prompt over the rider's head hides hazards in the last tiles before the deck; look at it in the HUD and art review
+  - [x] The interact prompt over the rider's head hides hazards in the last tiles before the deck (`letra-clara`, 2026-12-11: at sea it goes under the rider)
   - [ ] Owner's voice pass on the crossing's warning lines (`game/resources/crossing_text.tres`) and prompt verbs (Remar, Tapar, Agarrar, Espantar)
   - [ ] Real art for rocks, debris, flotsam, leaks and the fin (placeholders drawn in the master palette today)
 - [x] `status-sync`: a player's statuses (bleeding) reach every peer, late joiners included, and a "Sangrando" tag shows on the HUD
@@ -340,6 +340,22 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] Sprites (#117): soldiers as MetroCity people in olive uniforms (three looks), the side-on launch with its roof lamp, the rowing and beached dinghy, and a soft cone rim centred on the true edge.
   - [x] La captura: letterbox and the HUD hidden, Rodríguez's portrait (a plea shows the player's own figure), the view framing the boat, the blinking advance arrow with [E] (a client sees a drain bar), lines held 1 s plus 1 s per 15 characters, and the "Te quitaron: …" notice after landing.
   - Follow-ups, each its own change if wanted: the closed eye and the rope mark at the plated size; the outline of a body hidden under a roof (H6, SP12); H5's notice line; a notice for what taken captives lost; emotion portraits; the held party shown in the staged scene; a lower, softer soldier cap.
+
+- [ ] Game-feel pass (2026-12-11, from the owner's playtest and their ask for DST's HUD, text and animation patterns; one OpenSpec change per PR):
+  - [x] `letra-clara`: the prompt never covers a player (over the head with a chevron on the target, under the rider at sea), the raft chip's words on their own row, floats hold before they fade
+  - [x] `el-rebote`: squash and stretch on the drawn body (pick-up dip, hurt recoil, starting and stopping, a drink's nod, a stepped breathing idle)
+  - [x] `el-pop`: a strip slot hops when it gains an item (the meters already light their gained slice)
+  - [x] A creature crouches in its windup, lunges on release and squashes when struck (`el-rebote`)
+  - [x] `el-polvo`: a build puff, and the new structure lands with a squash
+  - [x] `el-globo`: a speech bubble's tail, pop-in and fade; `tests/manual/capture_game_feel.tscn` captures the pass
+  - [x] `la-polvareda`: a running body kicks up sand puffs at its heels
+  - [x] `el-bote`: thrown loot bounces once where it lands; a remainder drops from the hands
+  - [x] `la-lista`: the crafting list's highlighted row stands out, a refused row shakes
+  - [x] `el-aviso`: a refusal line rises into its row and fades out
+  - [x] `el-roce`: a bush rustles when walked into; creeping in is quiet
+  - [x] `el-pop` (la-mano): a chosen strip slot hops once
+  - [x] `el-chispazo`: a blow on a creature sparks over its body
+  - [x] `el-gallo`: a new day's count shows in the sun yellow for 3 s
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 

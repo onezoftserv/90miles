@@ -259,7 +259,7 @@ class FakeHud extends Control:
 		return sea
 
 
-func test_at_sea_the_card_keeps_the_sign_notes_place() -> void:
+func test_at_sea_the_card_sits_low() -> void:
 	var hud := FakeHud.new()
 	add_child_autofree(hud)
 	var card := CARD_SCENE.instantiate() as LibretaCard
@@ -270,8 +270,10 @@ func test_at_sea_the_card_keeps_the_sign_notes_place() -> void:
 	hud.sea = Node.new()
 	hud.add_child(hud.sea)
 	card._process(0.1)
-	assert_eq(card.card_rect().position, SignNote.POSITION, "the crossing's strip owns the band under the rows")
-	assert_true(card.card_rect().intersects(RunHud.ROWS_BAND), "so the rows yield, as to a sign note")
+	# letra-clara: at sea it sits low, so the water the rocks come down through stays clear.
+	assert_eq(card.card_rect().position.x, SignNote.POSITION.x)
+	assert_eq(card.card_rect().end.y, LibretaCard.SEA_BOTTOM_Y, "its bottom over the strip's lines")
+	assert_false(card.card_rect().intersects(RunHud.ROWS_BAND), "the rows stay in view")
 	assert_false(card.card_rect().intersects(Rect2(220.0, 68.0, 200.0, 12.0)), "clear of the crossing's strip")
 	hud.sea.free()
 	hud.sea = null

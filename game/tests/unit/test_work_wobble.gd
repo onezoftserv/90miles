@@ -287,3 +287,17 @@ func test_a_build_whose_progress_rises_ticks_for_every_viewer() -> void:
 		fx.step(STEP_S)
 	assert_eq(ticks.size(), so_far, "and stops when the work stops")
 	assert_almost_eq(site.progress(), 0.12, 0.0001, "the view wrote nothing to the site")
+
+
+func test_solo_each_tick_beats_the_workers_body() -> void:
+	# el-rebote: the worker's drawn body keeps the work's beat.
+	var catcher := _catcher_at(Vector2(200, 200))
+	me.position = Vector2(192, 200)
+	_let_go()
+	var look := me.get_node(^"Look") as PlayerLook
+	_hold(0.1)
+	assert_eq(look.bounce.share, 0.0, "nothing before the first tick")
+	_hold(0.05)
+	assert_eq(ticks.size(), 1)
+	assert_gt(look.bounce.share, 0.0, "a beat on the first tick")
+	assert_eq(fx.workers_of(catcher), [me] as Array[PlayerBody], "the holder is the worker")

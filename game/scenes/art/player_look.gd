@@ -17,11 +17,23 @@ const SWIM_RING_ANIMATION: StringName = &"swim"
 ## to mid-thigh; the rows above stay behind it.
 const BUSH_FRONT_TOP: int = 4
 const BUSH_FRONT_ROWS: int = 11
+## el-roce (Don't Starve Together's grass that rustles as you pass): a body that walks or runs into a
+## bush shakes its front rows sideways, a step every RUSTLE_STEP_S, in whole pixels. A crouched or
+## crawling body slips in without a rustle: the careful gait stays quiet to the eye too.
+const RUSTLE_STEP_S: float = 0.05
+const RUSTLE_STEPS: PackedFloat32Array = [0.0, 1.0, -1.0, 1.0, -1.0, 1.0, 0.0]
+## el-roce: no bush cell.
+const NO_BUSH: Vector2i = Vector2i(-1048576, -1048576)
 const TILE_PX: float = 16.0
 ## art-sprite-polish D2 ("A swimmer north of the deck goes under it"): the look's z while it swims
 ## just north of a drawn deck or board, between the crossing's sea (-40) and its deck (-20), so the
 ## planks hide the body under them and only the head shows above; 0 everywhere else.
 const UNDER_DECK_Z: int = -21
+## el-rebote: the figure's drawn height, the feet line under the body's origin, and the rise of
+## thirst or hunger in one frame that reads as a drink or a meal.
+const FIGURE_PX: float = 28.0
+const FEET_PX: float = 4.0
+const USE_JUMP: float = 3.0
 
 ## The pose drawn now.
 var pose: PlayerPose.Pose = PlayerPose.Pose.STANDING
@@ -37,6 +49,10 @@ var _health_watch: MeterWatch = MeterWatch.new(_tuning.change_margin, _tuning.st
 var _blink: HurtBlink = HurtBlink.new(_tuning.blink_s, _tuning.blink_hz)
 ## The Brush tile the bush front copies now, [source, atlas coords, alternative]; [] while hidden.
 var bush_tile: Array = []
+## el-roce: the bush cell the body is in (NO_BUSH: none), and the seconds its rustle has run (-1:
+## still).
+var bush_cell: Vector2i = NO_BUSH
+var rustle_s: float = -1.0
 var _brush: TileMapLayer = null
 ## body-tells "Meter idles": the need this body shows while it stands, and the marks that draw it.
 var need_tell: NeedTell = NeedTell.new()
@@ -45,6 +61,14 @@ var need_mark: NeedTellMark = null
 var _fall_left_s: float = 0.0
 var _still_left_s: float = 0.0
 var _was_upright: bool = false
+## el-rebote: the drawn body's squash and stretch (a hit, a take, setting off and stopping, a use,
+## the idle breath), and what it saw last frame to tell those apart.
+var bounce: BodyBounce = BodyBounce.new()
+## la-polvareda: the sand a running body kicks up at its heels.
+var run_dust: RunDust = null
+var _was_moving: bool = false
+var _last_thirst: float = -1.0
+var _last_hunger: float = -1.0
 
 @onready var sprite: AnimatedSprite2D = $Sprite
 @onready var ripple: AnimatedSprite2D = $Ripple
@@ -64,6 +88,9 @@ func _ready() -> void:
 	swim_ring.position = Vector2(0.0, water_line_y)
 	need_mark = NeedTellMark.new()
 	add_child(need_mark)
+	run_dust = RunDust.new()
+	run_dust.name = &"RunDust"
+	add_child(run_dust)
 	step(0.0)
 
 
@@ -87,7 +114,11 @@ func step(delta: float) -> void:
 	_draw_pose()
 	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
 	_draw_bush_front(body)
+	_rustle(delta)
 	_draw_hurt(meters, delta)
+	_draw_bounce(meters, delta)
+	if run_dust != null:
+		run_dust.step(delta, pose == PlayerPose.Pose.RUN and facing.moving(), _dir_vector(facing.dir))
 
 
 # Composes (or takes from the cache) the slot's look and colours the clothing in the slot's row.
@@ -140,6 +171,8 @@ func _draw_pose() -> void:
 # the layer's own cell under the body's drawn position: `body.cell()` on an island at the origin.
 func _draw_bush_front(body: PlayerBody) -> void:
 	bush_tile = []
+	var was_in: Vector2i = bush_cell
+	bush_cell = NO_BUSH
 	var brush := _brush_layer(body)
 	if brush != null and PlayerPose.shows_body(pose) and not PlayerPose.shows_water_line(pose):
 		var cell: Vector2i = brush.local_to_map(brush.to_local(body.global_position))
@@ -152,7 +185,29 @@ func _draw_bush_front(body: PlayerBody) -> void:
 			bush_front.region_rect = Rect2(Vector2(atlas) * TILE_PX + Vector2(0.0, BUSH_FRONT_TOP), Vector2(TILE_PX, BUSH_FRONT_ROWS))
 			var top_left: Vector2 = brush.to_global(brush.map_to_local(cell)) - Vector2(TILE_PX, TILE_PX) / 2.0
 			bush_front.global_position = top_left + Vector2(0.0, BUSH_FRONT_TOP)
+			bush_cell = cell
+			if cell != was_in and pose in [PlayerPose.Pose.WALK, PlayerPose.Pose.RUN]:
+				rustle_s = 0.0
+	if bush_cell == NO_BUSH:
+		rustle_s = -1.0
 	bush_front.visible = not bush_tile.is_empty()
+
+
+## el-roce: the bush front's sideways shake now, in whole pixels (0 when still).
+func rustle_px() -> float:
+	if rustle_s < 0.0:
+		return 0.0
+	return RUSTLE_STEPS[mini(floori(rustle_s / RUSTLE_STEP_S), RUSTLE_STEPS.size() - 1)]
+
+
+# el-roce: ages the rustle and shifts the bush front by it.
+func _rustle(delta: float) -> void:
+	if rustle_s < 0.0:
+		return
+	bush_front.position.x += rustle_px()
+	rustle_s += delta
+	if rustle_s >= RUSTLE_STEP_S * RUSTLE_STEPS.size():
+		rustle_s = -1.0
 
 
 # The Brush layer of the island this body is on: the `Terrain` view of a node beside one of the
@@ -261,12 +316,77 @@ func hurt_blink() -> HurtBlink:
 func _draw_hurt(meters: SurvivalMeters, delta: float) -> void:
 	if meters != null and _health_watch.observe(meters.health, meters.dead, delta) == MeterWatch.Change.HIT:
 		_blink.start()
+		bounce.kick(bounce.tuning.hit_kick)
 	if _material != null:
 		var reduce: bool = HurtCues.reduce_flashes
 		_material.set_shader_parameter(&"hurt_white", _blink.white(reduce))
 		_material.set_shader_parameter(&"hurt_hidden", _blink.hidden(reduce))
 		_material.set_shader_parameter(&"hurt_tint", _tuning.tint_color if _blink.tinted(reduce) else Color(0.0, 0.0, 0.0, 0.0))
 	_blink.advance(delta)
+
+
+# la-polvareda: the drawn facing as a unit vector, so the dust lands behind the run.
+static func _dir_vector(dir: Facing.Dir) -> Vector2:
+	match dir:
+		Facing.Dir.UP:
+			return Vector2.UP
+		Facing.Dir.LEFT:
+			return Vector2.LEFT
+		Facing.Dir.RIGHT:
+			return Vector2.RIGHT
+	return Vector2.DOWN
+
+
+## el-rebote: the body took something from the ground (TakeFly calls this as the item reaches the
+## hands): a dip.
+func bounce_take() -> void:
+	bounce.kick(bounce.tuning.take_kick)
+
+
+## el-rebote: a tick of work landed on what the body works (WorkFx calls this): a beat.
+func bounce_work() -> void:
+	bounce.kick(bounce.tuning.work_kick)
+
+
+## el-rebote: the body swung (SwingArc calls this as it appears): a lunge.
+func bounce_swing() -> void:
+	bounce.kick(bounce.tuning.swing_kick)
+
+
+## el-rebote: whether the pose takes squash and stretch: a figure on its feet (standing, walking,
+## running, crouched), never falling, lying, swimming or under water.
+func bounces() -> bool:
+	if falling():
+		return false
+	return pose in [PlayerPose.Pose.STANDING, PlayerPose.Pose.WALK, PlayerPose.Pose.RUN, PlayerPose.Pose.CROUCH]
+
+
+# el-rebote: kicks the spring on setting off, stopping and a use (thirst or hunger jumping up at
+# once: a drink or a meal), moves it on and scales the sprite about its feet line.
+func _draw_bounce(meters: SurvivalMeters, delta: float) -> void:
+	var moving: bool = facing.moving()
+	if not bounces():
+		bounce.reset()
+		_was_moving = moving
+		sprite.scale = Vector2.ONE
+		sprite.position = Vector2.ZERO
+		return
+	if moving and not _was_moving:
+		bounce.kick(bounce.tuning.start_kick)
+	elif _was_moving and not moving:
+		bounce.kick(bounce.tuning.stop_kick)
+	_was_moving = moving
+	if meters != null:
+		var used: bool = (_last_thirst >= 0.0 and meters.thirst - _last_thirst >= USE_JUMP) or (_last_hunger >= 0.0 and meters.hunger - _last_hunger >= USE_JUMP)
+		if used and not meters.dead:
+			bounce.kick(bounce.tuning.use_kick)
+		_last_thirst = meters.thirst
+		_last_hunger = meters.hunger
+	bounce.step(delta, pose == PlayerPose.Pose.STANDING and not moving)
+	var drawn: Vector2 = bounce.scale(FIGURE_PX)
+	sprite.scale = drawn
+	# Pivot on the feet line, FEET_PX under the body's origin, so the feet never leave the ground.
+	sprite.position = Vector2(0.0, roundf(FEET_PX * (1.0 - drawn.y)))
 
 
 func _show_swim_ring(shown: bool) -> void:

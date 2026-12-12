@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BounceTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/bounce_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+stiffness = 320.0
+damping = 18.0
+width_share = 0.8
+max_share = 0.3
+hit_kick = 0.22
+take_kick = 0.14
+start_kick = -0.1
+stop_kick = 0.08
+use_kick = 0.1
+swing_kick = -0.15
+work_kick = 0.12
+windup_squash = 0.15
+release_kick = -0.25
+breath_after_s = 1.0
+breath_half_s = 0.9
+breath_px = 1.0

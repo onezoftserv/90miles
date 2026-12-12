@@ -52,7 +52,8 @@ func test_the_thin_rows_keep_their_rects() -> void:
 	strip.body.inventory.add(&"coco", 1)
 	strip.refresh()
 	hud.notice.show_line("No tienes nada ahí.")
-	await wait_process_frames(2)
+	# el-aviso: a refusal rises into its row in its first tenth of a second.
+	await wait_seconds(0.2)
 	for row: PanelContainer in [strip.item_line_panel, strip.weight_panel, hud.notice.panel]:
 		assert_eq(_piece(row), THIN, row.name)
 	assert_eq(strip.item_line_panel.get_global_rect(), Rect2(153.0, 318.0, 334.0, 10.0))
@@ -103,7 +104,8 @@ func test_every_hud_label_is_the_small_font_and_reads_on_its_window() -> void:
 	hud.strip.body.inventory.add(&"coco", 3)
 	hud.strip.refresh()
 	hud.notice.show_line("No tienes nada ahí.")
-	await wait_process_frames(2)
+	# el-aviso: a refusal rises into its row in its first tenth of a second.
+	await wait_seconds(0.2)
 	var labels: Array[Node] = hud.find_children("*", "Label", true, false)
 	var checked: int = 0
 	for node: Node in labels:

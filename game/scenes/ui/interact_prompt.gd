@@ -57,6 +57,14 @@ const WORK_DROP_PX: float = 14.0
 ## Over a player the prompt's bottom sits this far above the top of the player's name tag label
 ## (shown or not) and of its hidden mark.
 const PLAYER_GAP_PX: float = 3.0
+## letra-clara: a player's drawn body, for the prompt to keep clear of: this far either side of its
+## position (the figure is about 14 px wide), and down to this far below it (the feet line).
+const BODY_HALF_WIDTH_PX: float = 7.0
+const FEET_BELOW_PX: float = 4.0
+## The target mark's tip sits this far over the target (over a 16 px item's top), and bobs 1 px every MARK_BOB_S.
+const MARK_RISE_PX: float = 10.0
+const MARK_BOB_S: float = 0.4
+const NO_MARK: Vector2 = Vector2(-1.0, -1.0)
 ## Every prompt, so a speech bubble over a player can sit above it (design.md P11).
 const GROUP: StringName = &"interact_prompts"
 ## Where the prompt may sit: off the screen edges, below the top band's panels' row and above the
@@ -99,6 +107,8 @@ var _press: PressTimer = PressTimer.new()
 var _was_held: bool = false
 var _bar_value: float = NO_BAR
 var _working: bool = false
+var _mark_at: Vector2 = NO_MARK
+var _mark_s: float = 0.0
 
 @onready var panel: PanelContainer = $Panel
 @onready var ring: HudRing = $Ring
@@ -467,11 +477,28 @@ func _show(shown: PackedStringArray) -> void:
 	var box := Vector2(width, shown.size() * LINE_HEIGHT)
 	var player: PlayerBody = target.prompt_player()
 	var rect: Rect2
+	_mark_at = NO_MARK
 	if player != null:
 		rect = place(_over_player(player), box, 0.0, avoid.call())
 	else:
 		var anchor: Vector2 = (to_hud.call(target.get_global_transform_with_canvas().origin) as Vector2).round()
 		rect = place(anchor, box, -(WORK_DROP_PX + box.y) if _working else RISE_PX, avoid.call())
+		# letra-clara: a prompt never covers a player's drawn body (the local one's hands on the work,
+		# a rider on the raft it names). One that would goes over the head of the body it covers,
+		# above its name tag, where a prompt over a player sits; a working prompt stays under its target.
+		if not _working:
+			var covered: PlayerBody = _covered_body(rect)
+			if covered != null and not vessel_key(target).is_empty():
+				# At sea what comes comes from ahead, over the rider's head (TASKS.md "hides hazards in
+				# the last tiles before the deck"): the prompt goes under the rider instead.
+				var drawn: Rect2 = body_rect(covered)
+				rect = place(Vector2(drawn.get_center().x, drawn.end.y + WORK_DROP_PX), box, -box.y, avoid.call())
+			elif covered != null:
+				rect = place(_over_head(covered), box, 0.0, avoid.call())
+			if covered != null and not body_rect(covered).grow(-1.0).has_point(anchor + Vector2(0.0, -MARK_RISE_PX)):
+				# A small sun-yellow mark stays over the target, so it is plain what the prompt names;
+				# none where it would land on the body itself (a craft at the player's own feet).
+				_mark_at = anchor + Vector2(0.0, -MARK_RISE_PX)
 	position = rect.position
 	size = rect.size
 	panel.position = Vector2.ZERO
@@ -482,6 +509,27 @@ func _show(shown: PackedStringArray) -> void:
 	_show_bar(shown.size() - 1)
 	_set_lines(shown, indents)
 	visible = true
+	_mark_s += get_physics_process_delta_time()
+	queue_redraw()
+
+
+## letra-clara: where the target mark is drawn (HUD pixels, its bottom tip), or NO_MARK when the prompt
+## sits over its target and needs none.
+func mark_position() -> Vector2:
+	return _mark_at if visible else NO_MARK
+
+
+func _draw() -> void:
+	if _mark_at == NO_MARK:
+		return
+	# A down-pointing 5x3 chevron with a 1 px dark edge, its tip on the mark, bobbing 1 px.
+	var tip: Vector2 = _mark_at - position + Vector2(0.0, -1.0 if fmod(_mark_s, MARK_BOB_S * 2.0) < MARK_BOB_S else 0.0)
+	for row: int in 3:
+		var half: float = 2.0 - row
+		draw_rect(Rect2(tip + Vector2(-half - 1.0, row - 3.0), Vector2(half * 2.0 + 3.0, 2.0)), HudStyle.OUTLINE)
+	for row: int in 3:
+		var half: float = 2.0 - row
+		draw_rect(Rect2(tip + Vector2(-half, row - 2.0), Vector2(half * 2.0 + 1.0, 1.0)), HudStyle.SUN)
 
 
 # Where the prompt's bottom centre goes over `player` (HUD pixels): measured from that player's
@@ -495,6 +543,48 @@ func _over_player(player: PlayerBody) -> Vector2:
 	if is_instance_valid(marks) and marks.has_marker(player):
 		bottom = minf(bottom, marks.marker_rect(player).position.y - PLAYER_GAP_PX)
 	return Vector2(origin.x, bottom)
+
+
+# letra-clara: the first player of this peer's run whose drawn body `rect` covers (the local one
+# first), or null. A body's rect runs from the top of its drawn head to its feet line, BODY_HALF_WIDTH_PX
+# either side of its position.
+func _covered_body(rect: Rect2) -> PlayerBody:
+	var bodies: Array[PlayerBody] = [body]
+	if is_instance_valid(session):
+		for peer_id: int in session.peer_ids():
+			var other: PlayerBody = session.body(peer_id)
+			if other != null and other != body:
+				bodies.append(other)
+	for player: PlayerBody in bodies:
+		if is_instance_valid(player) and player.is_inside_tree() and not player.left_island and rect.intersects(body_rect(player)):
+			return player
+	return null
+
+
+## letra-clara: where `player`'s drawn body lies in HUD pixels: from the top of its drawn head in the
+## current pose to its feet line, BODY_HALF_WIDTH_PX either side of its position.
+func body_rect(player: PlayerBody) -> Rect2:
+	var canvas: Transform2D = player.get_global_transform_with_canvas()
+	var look := player.get_node_or_null(NodePath(NameTag.LOOK_NAME)) as BodyLook
+	var head: float = look.head_y() if look != null else PlayerPose.OFFSET.y
+	var top: Vector2 = to_hud.call(canvas * Vector2(-BODY_HALF_WIDTH_PX, head))
+	var feet: Vector2 = to_hud.call(canvas * Vector2(BODY_HALF_WIDTH_PX, FEET_BELOW_PX))
+	return Rect2(top, feet - top)
+
+
+# letra-clara: where a prompt moved off a covered body goes (HUD pixels, its bottom centre): over the
+# name tag while the tag shows (as over any player), else PLAYER_GAP_PX over the drawn head and the
+# hidden mark, so it does not float a whole tag's height over a body whose tag is hidden (the local
+# player's own).
+func _over_head(player: PlayerBody) -> Vector2:
+	var tag := player.get_node_or_null(^"NameTag") as NameTag
+	if tag != null and tag.visible:
+		return _over_player(player)
+	var drawn: Rect2 = body_rect(player)
+	var bottom: float = drawn.position.y - PLAYER_GAP_PX
+	if is_instance_valid(marks) and marks.has_marker(player):
+		bottom = minf(bottom, marks.marker_rect(player).position.y - PLAYER_GAP_PX)
+	return Vector2(roundf(drawn.get_center().x), roundf(bottom))
 
 
 # The bar on line `line`, filled to the progress, or hidden with no bar.
@@ -528,6 +618,7 @@ func _set_lines(shown: PackedStringArray, indents: Array[float]) -> void:
 
 
 func _hide() -> void:
+	_mark_at = NO_MARK
 	_press.reset()
 	target = null
 	_bar_value = NO_BAR

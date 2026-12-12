@@ -176,3 +176,31 @@ func test_host_and_client_show_the_same_bush_in_front_of_the_clients_player() ->
 	assert_true(_front(on_host).visible and _front(on_client).visible, "both peers show it")
 	assert_eq(_look(on_client).bush_tile, _look(on_host).bush_tile, "the same tile")
 	assert_eq(_front(on_client).global_position, _front(on_host).global_position, "at the same place")
+
+
+## el-roce, one player offline: walking into a bush rustles its front rows a pixel either way, then
+## they settle at the cell; creeping in crouched does not rustle it.
+func test_el_roce_walking_into_a_bush_rustles_it_and_creeping_in_does_not() -> void:
+	var shell := _shell()
+	var body := shell.session.body(CoopSession.HOST_ID)
+	var brush := _brush(shell.island)
+	var whole: Vector2i = _brush_cell(brush, TerrainArt.data().source_of[TerrainArt.BRUSH], ISLET_PICK_ROW)
+	var look := _look(body)
+	for gait: MovementStep.Move in [MovementStep.Move.WALK, MovementStep.Move.CROUCH]:
+		var centre: Vector2 = Vector2(whole) * TILE + Vector2(TILE / 2.0, TILE / 2.0)
+		body.movement_state = gait
+		body.position = centre + Vector2(-2.0 * TILE, 0.0)
+		look.step(0.0)
+		var seen: Dictionary[float, bool] = {}
+		for i: int in 40:
+			body.position = body.position.move_toward(centre, 1.0)
+			body.movement_state = gait
+			look.step(1.0 / 60.0)
+			seen[look.rustle_px()] = true
+		if gait == MovementStep.Move.WALK:
+			assert_true(seen.has(1.0) and seen.has(-1.0), "walking in rustles it: %s" % [seen.keys()])
+		else:
+			assert_eq(seen.keys(), [0.0], "creeping in crouched is quiet")
+		for i: int in 20:
+			look.step(1.0 / 60.0)
+		_assert_copies(body, brush, whole, "settled at the cell")

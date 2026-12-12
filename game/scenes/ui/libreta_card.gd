@@ -4,8 +4,8 @@ extends Control
 ## note, as wide, with a header ("Día 2 · Milla 20") and a line of the libreta under it. Ashore it
 ## sits under the objective row at UNDER_ROWS, so the miles and the goal stay in view while it is
 ## read (libreta-page design D6), and under the secret's note label while that shows; while the
-## viewer is at sea (the crossing's strip owns that band) it keeps the sign note's place and the
-## rows yield to it. It
+## viewer is at sea it sits low, its bottom at SEA_BOTTOM_Y, so the water ahead stays in view
+## (letra-clara; it kept the sign note's place over the rocks coming down before). It
 ## shows the run's promise and each island's line on this peer only. It never pauses or
 ## holds anything: the player moves and acts under it, and the interact prompt keeps clear of it. A
 ## page leaves by itself after its reading time (1 s plus 1 s per 15 characters), or at once on an
@@ -17,6 +17,8 @@ signal emptied
 
 ## The sign note's place: where the card sits at sea.
 const POSITION: Vector2 = SignNote.POSITION
+## letra-clara: at sea the card's bottom edge sits here, over the item card and effect lines.
+const SEA_BOTTOM_Y: float = 300.0
 ## Ashore: under the objective row, which ends at y 42.
 const UNDER_ROWS: Vector2 = Vector2(200.0, 44.0)
 ## The gap under the note label when the card sits below it.
@@ -147,7 +149,9 @@ func origin() -> Vector2:
 	if hud == null:
 		return UNDER_ROWS
 	if hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
-		return POSITION
+		# letra-clara: at sea what matters comes down from ahead, so the card sits low, its bottom
+		# at SEA_BOTTOM_Y over the strip's lines, never over the water the rocks come through.
+		return Vector2(POSITION.x, SEA_BOTTOM_Y - card.size.y)
 	var label := hud.get(&"note_label") as Control
 	if label != null and label.visible:
 		return Vector2(UNDER_ROWS.x, maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))

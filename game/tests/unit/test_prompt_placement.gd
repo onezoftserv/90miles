@@ -108,6 +108,25 @@ func _assert_placed(where: String) -> void:
 
 
 func test_centred_at_whole_pixels_with_its_bottom_12_px_above_the_target() -> void:
+	# letra-clara: the placement over a target, which a prompt keeps when it covers no player's body
+	# (a target within reach of the player always does at ground level: see the next test).
+	var rect := InteractPrompt.place(Vector2(300.0, 200.0), Vector2(161.0, 10.0), InteractPrompt.RISE_PX, [])
+	assert_eq(rect.position, rect.position.round(), "whole pixels")
+	assert_almost_eq(rect.get_center().x, 300.0, 0.5, "centred on the target's x")
+	assert_eq(rect.end.y, 200.0 - 12.0, "its bottom edge 12 px above the target")
+	var body := _start()
+	var spot := IslandLayout.cell_center(OPEN_SAND)
+	shell.session.spawn_pickup(&"driftwood", 1, spot + Vector2(5.0, 3.0))
+	_stand(body, spot)
+	var prompt := shell.hud.prompt
+	assert_eq(prompt.panel.theme_type_variation, &"HudPanelThin", "on a thin HUD window")
+	assert_eq(prompt.panel.get_global_rect(), prompt.prompt_rect())
+
+
+func test_over_the_head_when_over_the_target_would_cover_the_body() -> void:
+	# letra-clara (owner's playtest, 2026-12-11: text covered the animation): the wood at the
+	# player's feet would put the prompt over the face; it goes over the head instead, and a mark
+	# shows which thing it names.
 	var body := _start()
 	var spot := IslandLayout.cell_center(OPEN_SAND)
 	var wood := shell.session.spawn_pickup(&"driftwood", 1, spot + Vector2(5.0, 3.0))
@@ -116,11 +135,18 @@ func test_centred_at_whole_pixels_with_its_bottom_12_px_above_the_target() -> vo
 	assert_same(prompt.target, wood.interactable)
 	var anchor := _in_hud(wood.interactable)
 	var rect := prompt.prompt_rect()
-	assert_eq(rect.position, rect.position.round(), "whole pixels")
-	assert_almost_eq(rect.get_center().x, anchor.x, 0.5, "centred on the target's x")
-	assert_eq(rect.end.y, anchor.y - 12.0, "its bottom edge 12 px above the target")
-	assert_eq(prompt.panel.theme_type_variation, &"HudPanelThin", "on a thin HUD window")
-	assert_eq(prompt.panel.get_global_rect(), rect)
+	var drawn: Rect2 = prompt.body_rect(body)
+	assert_false(rect.intersects(drawn), "%s clear of the body %s" % [rect, drawn])
+	assert_lt(rect.end.y, drawn.position.y, "above the head")
+	assert_almost_eq(rect.get_center().x, drawn.get_center().x, 1.0, "centred on the player")
+	assert_eq(prompt.mark_position(), InteractPrompt.NO_MARK, "at the feet a mark would land on the body: none")
+	# A step to the side, still in reach: the mark shows over the wood.
+	wood.position += Vector2(9.0, 0.0)
+	_stand(body, spot)
+	anchor = _in_hud(wood.interactable)
+	assert_same(prompt.target, wood.interactable)
+	assert_eq(prompt.mark_position(), anchor + Vector2(0.0, -InteractPrompt.MARK_RISE_PX), "the mark over the wood")
+	assert_eq(prompt.mark_position(), prompt.mark_position().round(), "at whole pixels")
 
 
 func test_over_a_downed_teammate_it_sits_above_the_name_tag() -> void:
