@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/island_glyph_data.gd" id="2_glyph"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
 [ext_resource type="Script" path="res://scripts/data/island_sign_data.gd" id="4_sign"]
+[ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="9_parajes"]
 
 [sub_resource type="Resource" id="Resource_climb"]
 script = ExtResource("3_effect")
@@ -75,6 +76,14 @@ glyph = "n"
 text_es = "Pa'l que venga detrás: la Florida 'tá a noventa millas, pa'l norte. Arma una balsa con palos, cámaras y soga, y zarpa de noche o con la turbonada: de día la lancha te ve."
 text_en = "For whoever comes next: Florida's ninety miles north. Build a raft from wood, tubes and rope, and set off at night or in a squall: by day the patrol boat sees you."
 
+[sub_resource type="Resource" id="Resource_parajes"]
+script = ExtResource("9_parajes")
+zones = Vector2i(3, 4)
+empty_tiles = 10
+apart_tiles = 12
+keep_tiles = 5
+site_tiles = 6
+
 [resource]
 script = ExtResource("1_layout")
 description_es = "Una media luna de arena al sol: una choza en ruinas al norte, palmas en el arco, restos del naufragio en la curva de dentro y charcos de marea al sur. Aquí empieza todo."
@@ -98,6 +107,7 @@ next_island = &"coast_cay"
 launch_line_es = "Zarpa pa'l cayo"
 launch_line_en = "Set off for the cay"
 pickups = Array[ExtResource("2_glyph")]([SubResource("Resource_t_hut"), SubResource("Resource_d_hut"), SubResource("Resource_k_hut"), SubResource("Resource_q_hut"), SubResource("Resource_u_flotsam"), SubResource("Resource_j_flotsam"), SubResource("Resource_r_flotsam"), SubResource("Resource_w_beach"), SubResource("Resource_y_dune")])
+parajes = SubResource("Resource_parajes")
 id = &"sandbar"
 name_es = "El banco de arena"
 name_en = "The sandbar"

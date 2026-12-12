@@ -193,7 +193,7 @@ func _walk_to(goal_cell: Vector2i) -> bool:
 
 
 func _hut_cell() -> Vector2i:
-	return island.built.hut_cells[island.built.hut_cells.size() / 2]
+	return island.built.shelter_cells[island.built.shelter_cells.size() / 2]
 
 
 func _light_fire(cell: Vector2i) -> Fire:
@@ -215,9 +215,9 @@ func test_a_whole_night_in_the_hut_with_a_fire_is_never_spotted() -> void:
 	assert_eq(spawner.world.phase, DataEnums.DayPhase.NIGHT)
 	var hut: Vector2i = _hut_cell()
 	assert_true(_walk_to(hut), "the player walked to the hut")
-	var fire_cell: Vector2i = island.built.hut_cells[0]
+	var fire_cell: Vector2i = island.built.shelter_cells[0]
 	if fire_cell == hut:
-		fire_cell = island.built.hut_cells[1]
+		fire_cell = island.built.shelter_cells[1]
 	var fire := _light_fire(fire_cell)
 	assert_true(fire.lit)
 	assert_true(island.terrain.is_shaded(fire_cell), "the fire is under the hut's roof")

@@ -134,12 +134,14 @@ func test_a_bad_travel_message_is_ignored() -> void:
 	host.travel_to(String(REEF), 3, good.to_upper(), arrivals, 0.0)
 	host.travel_to(String(REEF), 3, good.substr(1), arrivals, 0.0)
 	host.travel_to(String(REEF), 3, "", arrivals, 0.0)
-	host.travel_to("coast_cay", 2, good, arrivals, 0.0)
+	# los-parajes: the cay without north is drawn once (no parajes), so a hash names nothing there.
+	host.travel_to("cayo_sin_norte", 2, good, arrivals, 0.0)
 	await wait_frames(5)
 	for session: CoopSession in pair:
 		assert_eq(_layout(session).id, &"sandbar", "nothing loaded")
 	assert_false(CoopSession.is_travel(REEF, 3, ""), "a chain with an empty hash")
-	assert_false(CoopSession.is_travel(&"sandbar", 1, good), "a handmade layout with a hash")
+	assert_false(CoopSession.is_travel(&"cayo_sin_norte", 2, good), "a handmade layout drawn once, with a hash")
+	assert_true(CoopSession.is_travel(&"sandbar", 1, good), "los-parajes: a dressed handmade layout carries its hash")
 	assert_true(CoopSession.is_travel(REEF, 3, good))
 	assert_true(CoopSession.is_travel(&"coast_cay", 2, ""))
 

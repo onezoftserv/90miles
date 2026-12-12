@@ -35,3 +35,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: turtle_nest.png (two 16x16 frames: the sand mound and the dug pit with broken shells), in master palette colours; the builder rims each frame
+
+Work: 90 Millas camp lean-to hand work (los-parajes)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rancho.png (48x32: a blue tarp lean-to on two driftwood posts, rope lashings, a frond and dry-grass bed in its shade), in master palette colours; the builder rims it

@@ -38,10 +38,12 @@ func after_each() -> void:
 func _shell() -> GameShell:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
+	# los-parajes: the run seed dresses island 1 too, so it is chosen before the run starts.
+	shell.seed_source = func() -> int: return RUN_SEED
 	add_child_autofree(shell)
 	(shell.screen as TitleScreen).solo_requested.emit()
 	shell.session.body(1).player_input.enabled = false
-	shell.session.world_state["run_seed"] = RUN_SEED
+	assert_eq(shell.session.world_state["run_seed"], RUN_SEED)
 	# No creatures: a patrol boat that sees a launch refuses it, which is another spec's rule.
 	shell.island.with_creatures = false
 	return shell
@@ -109,7 +111,11 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 			assert_eq(shell.island.layout.id, StringName("reef_traps_%d" % index))
 			assert_eq(IslandSource.hash_of(shell.island.layout), expected["island_hash"], "the reef of run seed 1, island %d" % index)
 		else:
-			assert_eq(IslandSource.hash_of(shell.island.layout), "", "island %d is handmade" % index)
+			# los-parajes: the handmade islands are dressed from the run seed, and carry its hash.
+			var drawn: Dictionary = IslandSource.resolve(Journey.island_id(index), index, RUN_SEED)
+			assert_false(drawn["chain"], "island %d is handmade" % index)
+			assert_true(drawn["dressed"], "island %d is dressed for run seed 1" % index)
+			assert_eq(IslandSource.hash_of(shell.island.layout), drawn["island_hash"], "island %d is dressed for run seed 1" % index)
 		var raft := shell.session.get_node_or_null("Raft") as Raft
 		if index == 1:
 			assert_null(raft, "no raft on the sandbar yet")

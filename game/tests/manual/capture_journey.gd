@@ -1,16 +1,20 @@
 extends Node
 ## Manual capture of every island of one run's journey, whole, in journey order. Run windowed or
 ## under xvfb (it needs a real renderer, so never headless and never in CI):
-##   godot --path game res://tests/manual/capture_journey.tscn -- --out=<dir> [--seed=<n>]
-## Builds the real SandbarIsland scene for each Journey island (handmade layouts as they are, the
-## reef chain generated from the seed and the island index, as IslandTravel does), without a
-## session, so no players, creatures or pick-ups. Writes <dir>/island_<index>_<id>.png.
+##   godot --path game res://tests/manual/capture_journey.tscn -- --out=<dir> [--seed=<n>] [--islands=<n>] [--marks]
+## Builds the real SandbarIsland scene for each Journey island (handmade layouts dressed from the
+## seed, los-parajes, and as drawn for seed 0; the reef chain generated from the seed and the island
+## index, as IslandTravel does), without a session, so no players, creatures or pick-ups. With
+## --marks, each pick-up the layout lists is drawn as its item's icon and each creature it stands as
+## a red ring. --islands=<n> stops after island n. Writes <dir>/island_<index>_<id>.png.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const SETTLE_FRAMES: int = 30
 
 var _out_dir: String = ""
 var _seed: int = 1
+var _islands: int = 0
+var _marks: bool = false
 
 
 func _ready() -> void:
@@ -19,12 +23,17 @@ func _ready() -> void:
 			_out_dir = arg.trim_prefix("--out=")
 		elif arg.begins_with("--seed="):
 			_seed = int(arg.trim_prefix("--seed="))
+		elif arg.begins_with("--islands="):
+			_islands = int(arg.trim_prefix("--islands="))
+		elif arg == "--marks":
+			_marks = true
 	if _out_dir.is_empty():
 		push_error("capture_journey: pass --out=<dir>")
 		get_tree().quit(1)
 		return
 	WeatherManager.stop()
-	for index: int in range(1, Journey.island_count() + 1):
+	var last: int = Journey.island_count() if _islands <= 0 else mini(_islands, Journey.island_count())
+	for index: int in range(1, last + 1):
 		var id: StringName = Journey.island_id(index)
 		var resolved: Dictionary = IslandSource.resolve(id, index, _seed)
 		var layout := resolved.get("layout") as IslandLayoutData
@@ -38,6 +47,8 @@ func _ready() -> void:
 		view.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 		add_child(view)
 		view.add_child(island)
+		if _marks:
+			view.add_child(_Marks.new(island.built))
 		await _frames(SETTLE_FRAMES)
 		var path := _out_dir.path_join("island_%d_%s.png" % [index, id])
 		var image := view.get_texture().get_image()
@@ -50,3 +61,26 @@ func _ready() -> void:
 func _frames(count: int) -> void:
 	for i: int in count:
 		await get_tree().process_frame
+
+
+# los-parajes: what the layout holds, drawn over the island (pick-ups as their item's icon, creature
+# posts as a red ring), since the capture has no session to place them.
+class _Marks:
+	extends Node2D
+
+	var built: IslandLayout
+
+	func _init(of: IslandLayout) -> void:
+		built = of
+		z_index = 50
+
+	func _draw() -> void:
+		for entry: Dictionary in built.pickups:
+			var item := GameState.content.get_entry(&"items", entry["item_id"]) as ItemData
+			var corner: Vector2 = Vector2(entry["cell"]) * float(IslandLayout.TILE)
+			if item != null and item.sprite != null:
+				draw_texture_rect(item.sprite, Rect2(corner, Vector2(IslandLayout.TILE, IslandLayout.TILE)), false)
+			else:
+				draw_rect(Rect2(corner + Vector2(4, 4), Vector2(8, 8)), Color(1.0, 0.9, 0.2))
+		for post: Dictionary in built.creature_posts:
+			draw_arc(IslandLayout.cell_center(post["cell"]), 7.0, 0.0, TAU, 16, Color(0.9, 0.1, 0.1), 2.0)

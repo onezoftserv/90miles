@@ -96,12 +96,12 @@ func _ready() -> void:
 # edge of the hut's northmost row), centred on the hut, so it sorts with the palms and the session.
 func _place_shelter() -> void:
 	var scene: PackedScene = ShelterArtData.standard().shelter_for(layout.id)
-	if scene == null or built.hut_cells.is_empty():
+	if scene == null or built.shelter_cells.is_empty():
 		return
-	var west: int = built.hut_cells[0].x
+	var west: int = built.shelter_cells[0].x
 	var east: int = west
-	var back: int = built.hut_cells[0].y
-	for cell: Vector2i in built.hut_cells:
+	var back: int = built.shelter_cells[0].y
+	for cell: Vector2i in built.shelter_cells:
 		west = mini(west, cell.x)
 		east = maxi(east, cell.x)
 		back = mini(back, cell.y)

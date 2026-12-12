@@ -204,7 +204,11 @@ func test_a_solo_run_starts_on_the_sandbar() -> void:
 	assert_eq(body.position, shell.island.spawn_points(true)[0])
 	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
-	assert_eq(shell.session.pickups.get_child_count(), 22)
+	# los-parajes (2026-12-12): plus what the run's parajes lay on the sandbar as dressed.
+	var drawn := IslandLayout.build(load("res://resources/islands/sandbar.tres") as IslandLayoutData)
+	var laid: int = shell.island.built.pickups.size() - drawn.pickups.size()
+	assert_gt(laid, 0, "the run's parajes lay pick-ups")
+	assert_eq(shell.session.pickups.get_child_count(), 22 + laid)
 	assert_eq(shell.island.get_node("Palms").get_child_count(), 6)
 	# Re-pinned 2026-12-11 (islas-grandes): the sandbar's grid is 112×92 (was 80×72).
 	assert_eq(body.camera.limit_right, 112 * 16)

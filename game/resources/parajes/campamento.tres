@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(1, 1)
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_grass"]
+script = ExtResource("2_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(2, 2)
+within_tiles = 3
+apart_tiles = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_water"]
+script = ExtResource("2_spawn")
+ref_id = &"rain_cup"
+count = Vector2i(1, 1)
+chance = 0.4
+within_tiles = 1
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Un rancho de pencas, la candela fría y el rastro de una balsa arrastrá hasta el agua. Los que 'tuvieron aquí se fueron hace días, y algo dejaron."
+description_en = "A palm-frond lean-to, a cold fire and the drag mark of a raft down to the water. Whoever stayed here left days ago, and they left something behind."
+layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
+shore_tiles = Vector2i(3, 8)
+anchor_terrain = Array[int]([3, 4, 7])
+landmark_id = &"rancho"
+marks = Array[StringName]([&"embers"])
+trail_id = &"drag_mark"
+shade_tiles = 1
+sign_es = "'Tuvimos aquí cuatro días. Nos fuimos con la luna nueva. Si llegas tú, coge lo que te haga falta y deja algo pa'l próximo."
+sign_en = "We were here four days. We left with the new moon. If you get here, take what you need and leave something for the next one."
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cloth"), SubResource("Resource_grass"), SubResource("Resource_water")])
+id = &"campamento"
+name_es = "El campamento de los que se fueron"
+name_en = "The camp of the ones who left"

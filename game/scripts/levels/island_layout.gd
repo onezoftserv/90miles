@@ -3,6 +3,8 @@ extends RefCounted
 ## Reads an IslandLayoutData into a GridTerrain and lists of placements (island-generation
 ## "Handmade sandbar"). Pure: no scene, so tests and the island scene share one reading.
 
+## los-parajes: the layout meta naming the shade glyphs the shelter art stands over (shelter_cells).
+const SHELTER_META: StringName = &"shelter_glyphs"
 const TILE: int = DevIslandTerrain.TILE
 const WALKABLE: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
@@ -25,8 +27,12 @@ var coop_spawns: Array[Vector2i] = []
 var tide_pools: Array[Vector2i] = []
 ## The beach cell of the raft's build site; (-1, -1) when the layout has none.
 var raft_site: Vector2i = Vector2i(-1, -1)
-## The cells shaded by the hut (the coast cay's observation post).
+## The cells shaded by the hut (the coast cay's observation post), and by any other roof (los-parajes:
+## a dressed island's camp).
 var hut_cells: Array[Vector2i] = []
+## los-parajes: the shaded cells the island's shelter art stands over: those of the glyphs the layout's
+## SHELTER_META names (a dressed island names its base layout's shade glyphs), else every shaded cell.
+var shelter_cells: Array[Vector2i] = []
 ## The shore cells of drinkable water.
 var drink_spots: Array[Vector2i] = []
 ## Each sign: {cell: Vector2i, sign: IslandSignData}, in reading order.
@@ -37,6 +43,9 @@ var pickups: Array[Dictionary] = []
 var chest: Vector2i = Vector2i(-1, -1)
 ## Each scenery cell: {cell: Vector2i, decor_id: StringName}, in reading order.
 var decor: Array[Dictionary] = []
+## los-parajes: each creature the host stands on the island: {cell: Vector2i, creature_id: StringName},
+## in reading order.
+var creature_posts: Array[Dictionary] = []
 
 var _layout: IslandLayoutData
 var _problems: PackedStringArray = PackedStringArray()
@@ -201,6 +210,8 @@ func _taken_cells() -> Dictionary[Vector2i, bool]:
 		taken[sign_entry["cell"]] = true
 	for decor_entry: Dictionary in decor:
 		taken[decor_entry["cell"]] = true
+	for post: Dictionary in creature_posts:
+		taken[post["cell"]] = true
 	return taken
 
 
@@ -249,6 +260,8 @@ func _read_cell(cell: Vector2i, glyph: String, spawns: Dictionary[String, Vector
 	if _layout.shade_glyphs.contains(glyph):
 		terrain.shaded[cell] = true
 		hut_cells.append(cell)
+		if String(_layout.get_meta(SHELTER_META, _layout.shade_glyphs)).contains(glyph):
+			shelter_cells.append(cell)
 	if glyph == _layout.palm_glyph:
 		palms.append(cell)
 	elif glyph == _layout.workbench_glyph:
@@ -265,6 +278,8 @@ func _read_cell(cell: Vector2i, glyph: String, spawns: Dictionary[String, Vector
 		chest = cell
 	if _layout.decor_glyphs.has(glyph):
 		decor.append({"cell": cell, "decor_id": _layout.decor_glyphs[glyph]})
+	if _layout.creature_glyphs.has(glyph):
+		creature_posts.append({"cell": cell, "creature_id": _layout.creature_glyphs[glyph]})
 	for sign_data: IslandSignData in _layout.signs:
 		if sign_data.glyph == glyph:
 			signs.append({"cell": cell, "sign": sign_data})

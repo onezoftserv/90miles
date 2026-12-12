@@ -291,7 +291,7 @@ static func _taken(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 	for list: Array in lists:
 		for cell: Vector2i in list:
 			taken[cell] = true
-	for entries: Array in [built.pickups, built.signs, built.decor]:
+	for entries: Array in [built.pickups, built.signs, built.decor, built.creature_posts]:
 		for entry: Dictionary in entries:
 			taken[entry["cell"]] = true
 	return taken

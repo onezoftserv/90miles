@@ -21,6 +21,8 @@ const DEFAULT_TYPES: Dictionary[StringName, Script] = {
 	&"backgrounds": preload("res://scripts/data/background_data.gd"),
 	&"weather": preload("res://scripts/data/weather_data.gd"),
 	&"islands": preload("res://scripts/data/island_layout_data.gd"),
+	# los-parajes: the places that dress a handmade island's empty ground.
+	&"parajes": preload("res://scripts/data/paraje_data.gd"),
 }
 const EXTENSIONS: Array[String] = ["tres", "res"]
 
