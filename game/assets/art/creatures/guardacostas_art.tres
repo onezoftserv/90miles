@@ -7,6 +7,7 @@
 [ext_resource type="Resource" path="res://assets/art/characters/looks/soldado_1.tres" id="4_soldado_1"]
 [ext_resource type="Resource" path="res://assets/art/characters/looks/soldado_2.tres" id="5_soldado_2"]
 [ext_resource type="Resource" path="res://assets/art/characters/looks/soldada.tres" id="6_soldada"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/cutter_frames.tres" id="7_cutter"]
 
 [resource]
 script = ExtResource("1_art")
@@ -17,3 +18,7 @@ dinghy_frames = ExtResource("3_dinghy")
 dinghy_cell = Vector2i(32, 16)
 dinghy_foot_px = Vector2i(14, 11)
 soldier_looks = Array[ExtResource("1_look_script")]([ExtResource("4_soldado_1"), ExtResource("5_soldado_2"), ExtResource("6_soldada")])
+cutter_frames = ExtResource("7_cutter")
+cutter_cell = Vector2i(96, 48)
+cutter_lamp_px = Vector2i(65, 4)
+cutter_water_row = 41

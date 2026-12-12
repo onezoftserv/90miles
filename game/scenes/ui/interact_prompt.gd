@@ -25,7 +25,8 @@ extends Control
 ## in, the shared progress as a bar with its percentage. A staged site (island-pressure) adds its stage
 ## line first, names what that stage needs and bars that stage's own progress, and a build that costs
 ## energy says "Sin fuerzas: come o descansa." while the local player has none. A raft's launch prompt adds
-## the launch warning while a patrol would see the launch. A raft's launch prompt adds its state
+## the launch warning while a patrol would see the launch, and (a-bordo) a raft's or a ready
+## carrier's launch prompt names the companions it would leave ("Papo se queda"). A raft's launch prompt adds its state
 ## (inventory-hud "The raft's prompt shows its state", island-stop): "Balsa 48/100", its fittings,
 ## and a warning line below half its maximum; a raft job's prompt is a build site's.
 ## The verb is the one the tool in the local player's hand gives on that target (tool-verbs,
@@ -81,6 +82,8 @@ const BAR_SPACE: float = 52.0
 const BAR_GAP: float = 4.0
 const NO_BAR: float = -1.0
 const NO_BLOCKER: int = -1
+## a-bordo: the glyphs a launch prompt's stay line may take (a prompt line clips past about 29).
+const STAY_LINE_CHARS: int = 29
 
 ## The local player, or null.
 var body: PlayerBody = null
@@ -233,6 +236,52 @@ static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSessio
 	return shown
 
 
+## a-bordo: the line a launch prompt adds while a launch of `route` from `anchor` by `player` would
+## leave a companion who joined the party on the island ("Papo se queda"): the ones standing beyond
+## the boarding radius or with no room after the players who would ride (RouteLauncher.riders). Two
+## are named ("Papo y Dayana se quedan"); more, or two whose line would not fit STAY_LINE_CHARS, are
+## counted ("Se quedan 3 compañeros"). None when everyone boards. The keeper is found by its group.
+## It never refuses the launch.
+static func companion_lines(route: RouteData, anchor: Vector2, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	if route == null or player == null or run_session == null or not player.is_inside_tree():
+		return shown
+	var keeper: Node = null
+	for node: Node in player.get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer == run_session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"staying_names"):
+			keeper = node
+			break
+	if keeper == null:
+		return shown
+	var candidates: Array[PlayerBody] = []
+	for peer: int in run_session.peer_ids():
+		var other := run_session.body(peer)
+		if other != null and not other.left_island:
+			candidates.append(other)
+	var riding: int = maxi(RouteLauncher.riders(route, player, candidates, anchor).size(), 1)
+	var names: PackedStringArray = keeper.call(&"staying_names", route, anchor, riding, locale)
+	var stays: String = stay_line(names, words, locale)
+	if not stays.is_empty():
+		shown.append(stays)
+	return shown
+
+
+## a-bordo: "Papo se queda", "Papo y Dayana se quedan" or, for more or a line too long, "Se quedan 3
+## compañeros"; "" for nobody.
+static func stay_line(names: PackedStringArray, words: HudText, locale: String) -> String:
+	if names.is_empty():
+		return ""
+	if names.size() == 1:
+		var one: String = words.line(&"companion_stays", locale) % names[0]
+		if one.length() <= STAY_LINE_CHARS:
+			return one
+	elif names.size() == 2:
+		var two: String = words.line(&"companions_stay", locale) % [names[0], names[1]]
+		if two.length() <= STAY_LINE_CHARS:
+			return two
+	return words.line(&"companions_stay_count", locale) % names.size()
+
+
 ## The raft's state as this peer has it: "Balsa 90/120" (its integrity and its maximum).
 static func raft_state_line(raft: Raft, words: HudText, locale: String) -> String:
 	return words.line(&"raft_state", locale) % [ceili(raft.integrity), roundi(raft.max_integrity)]
@@ -348,6 +397,11 @@ func tick(delta: float) -> void:
 	if raft != null and target == raft.interactable:
 		shown.append_array(raft_lines(raft, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
+		shown.append_array(companion_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, raft.global_position, body, session, text, _locale()))
+	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too.
+	var sighting := target as RouteSighting
+	if sighting != null and sighting.ready_to_ride() and sighting.route != null:
+		shown.append_array(companion_lines(sighting.route, sighting.global_position, body, session, text, _locale()))
 	# While the local player's hands are on the work (a hold that fills, or a site being built) the
 	# prompt steps out of the way: its first line, and the bar when there is one, under the target,
 	# so the work and its animation are in plain sight (owner's playtest, 2026-12-11).

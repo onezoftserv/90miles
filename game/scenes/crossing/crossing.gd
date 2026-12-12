@@ -277,6 +277,10 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	add_child(CrossingSwellLook.new())
 	# Drawing only (el-guardacostas): the cutter, its light and its beam.
 	add_child(CrossingCutterLook.new())
+	# Drawing only (a-bordo): the companions aboard, seated on the deck or swimming beside it.
+	var companions := CrossingCompanionsLook.new()
+	companions.name = "Companions"
+	add_child(companions)
 	for index: int in _peers.size():
 		_enter_rider(_peers[index], index)
 	# The crossing's own HUD on every peer; it shows only to this crossing's riders.

@@ -124,6 +124,16 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "cutter",
+      "size": [384, 48],
+      "cell": [96, 48],
+      "layers": [
+        {"hand": "cutter.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }
