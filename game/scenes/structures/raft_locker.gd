@@ -172,8 +172,9 @@ func push_now() -> void:
 	_sent = contents.to_net()
 	_check_in_s = tuning.push_every_s
 	var raft := get_parent() as Raft
-	if raft != null and not multiplayer.get_peers().is_empty():
-		raft.receive_locker.rpc(slot_count(), _sent)
+	if raft != null:
+		for peer: int in raft.run_peers():
+			raft.receive_locker.rpc_id(peer, slot_count(), _sent)
 
 
 ## Host: sends the stacks to `peer` alone (a joiner, or a client whose raft appeared late).
