@@ -114,6 +114,26 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 	session.join_extras = _join_extras
 	for peer_id: int in session.peer_ids():
 		_watch(session.body(peer_id))
+	prepare_next()
+
+
+## coop-full-run: the island the party sails to next starts generating on a worker thread now, on
+## every peer, so the travel there does not freeze the game (IslandSource.prepare). Nothing until
+## the run seed is known (a client hears it with the world state), and nothing for a handmade island.
+func prepare_next() -> void:
+	if session == null or island == null or island.layout == null:
+		return
+	var seed_value: Variant = session.world_state.get("run_seed")
+	var next: StringName = next_id()
+	if not seed_value is int or next.is_empty():
+		return
+	IslandSource.prepare(next, _next_index(next), seed_value)
+
+
+# The run is over (or this keeper is freed): an island still generating is waited for, so no thread
+# outlives the run.
+func _exit_tree() -> void:
+	IslandSource.settle()
 
 
 ## A crossing ended with `result` (every peer, from Crossing.ended): its riders wait out of play.
@@ -381,6 +401,7 @@ func follow(state: Dictionary) -> void:
 			if peer_id is int:
 				_waiting_peers.append(peer_id)
 	_hold_waiting()
+	prepare_next()
 
 
 # What a joiner is told beyond the sky: the island, the riders waiting and the raft lying there.
@@ -562,6 +583,7 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	history.arrive(layout_id, index, next_layout.off_graph)
 	islands_reached = maxi(islands_reached, history.reached())
 	island_loaded.emit(fresh)
+	prepare_next()
 
 
 # Client: the island built here differs from the host's; warn, keep the travel and ask once.

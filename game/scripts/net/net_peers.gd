@@ -9,6 +9,12 @@ extends RefCounted
 const DEFAULT_PORT: int = 7777
 const MAX_PLAYERS: int = 4
 const MAX_PORT: int = 65535
+## coop-full-run: how long a silent connection lasts before ENet drops it (ENet's own minimum is
+## 5 s). A peer that freezes for a few seconds (a busy machine, an island generated in the frame)
+## is not a peer that left; past 15 s with nothing heard it is. Set on both ends of a connection.
+const TIMEOUT_LIMIT: int = 32
+const TIMEOUT_MIN_MS: int = 15000
+const TIMEOUT_MAX_MS: int = 30000
 
 
 ## A server peer on `port` (0 picks a free one) for up to MAX_PLAYERS - 1 clients, or null.
@@ -28,7 +34,14 @@ static func create_client(address: String, port: int) -> MultiplayerPeer:
 	var peer := ENetMultiplayerPeer.new()
 	if peer.create_client(address.strip_edges(), port) != OK:
 		return null
+	set_lenient_timeout(peer.get_peer(1))
 	return peer
+
+
+## coop-full-run: `connection` is dropped only after TIMEOUT_MIN_MS to TIMEOUT_MAX_MS of silence.
+static func set_lenient_timeout(connection: ENetPacketPeer) -> void:
+	if connection != null:
+		connection.set_timeout(TIMEOUT_LIMIT, TIMEOUT_MIN_MS, TIMEOUT_MAX_MS)
 
 
 ## Whether `address`:`port` can be joined at all (not blank, port 1 to 65535).

@@ -32,7 +32,8 @@ func host(request: NetRequest, port: int) -> void:
 	request.succeed(peer, info)
 
 
-## Keeps ENet's packet throttle open on every client connection the server `peer` accepts from
+## Keeps ENet's packet throttle open, and the timeout lenient (NetPeers.set_lenient_timeout), on every
+## client connection the server `peer` accepts from
 ## now on. It is set the moment each client connects, before the join's reliable traffic:
 ## deceleration 0 only stops falls, so set any later it would leave a fall from the join in place
 ## for up to an interval (intent-delivery design.md, "When to open it"). ENet passes the setting
@@ -51,6 +52,8 @@ static func _open_throttle(peer_id: int, server: WeakRef) -> void:
 	var connection: ENetPacketPeer = enet.get_peer(peer_id)
 	if connection != null:
 		connection.throttle_configure(THROTTLE_INTERVAL_MS, THROTTLE_ACCELERATION, THROTTLE_DECELERATION)
+		# coop-full-run: the host's end of the connection is as patient as the client's.
+		NetPeers.set_lenient_timeout(connection)
 
 
 func join(request: NetRequest) -> void:

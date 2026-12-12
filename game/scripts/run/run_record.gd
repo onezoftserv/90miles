@@ -7,7 +7,8 @@ extends RefCounted
 
 var flags: Dictionary[StringName, bool] = {}
 var creature_counts: Dictionary[StringName, int] = {}
-## la-pelea: creature id -> how many a player killed this run.
+## la-pelea: creature id -> how many a player killed this run. A client counts the kills the host
+## shows it (coop-full-run), for its album.
 var kills: Dictionary[StringName, int] = {}
 ## Claim key to the day it was last claimed.
 var claims: Dictionary[String, int] = {}
