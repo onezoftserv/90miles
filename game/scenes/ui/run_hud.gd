@@ -639,11 +639,15 @@ func objective_layout() -> IslandLayoutData:
 
 
 ## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
-## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall").
+## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
+## squall forecast's hint, and last (el-alisio) the name of a wind that fills a sail ("Brisa").
 func refresh_weather() -> void:
-	var shown: String = weather_name(session.climate.weather_id, CoopSession.locale_of(session))
+	var locale: String = CoopSession.locale_of(session)
+	var shown: String = weather_name(session.climate.weather_id, locale)
 	if shown.is_empty() and squall_forecast != null:
-		shown = squall_forecast.hint(CoopSession.locale_of(session))
+		shown = squall_forecast.hint(locale)
+	if shown.is_empty():
+		shown = wind_name(session.climate.weather_id, locale)
 	weather_label.text = shown
 	weather_panel.visible = not shown.is_empty()
 
@@ -652,6 +656,15 @@ func refresh_weather() -> void:
 static func weather_name(weather_id: StringName, locale: String) -> String:
 	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
 	if weather == null or weather.is_clear:
+		return ""
+	return weather.name_en if locale == "en" else weather.name_es
+
+
+## el-alisio: the name of weather `weather_id` in `locale` when it is clear and sails work in it (the
+## trade wind: "Brisa" or "Trade wind"), because it opens the sail's route; "" otherwise.
+static func wind_name(weather_id: StringName, locale: String) -> String:
+	var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData if not weather_id.is_empty() else null
+	if weather == null or not weather.is_clear or not weather.sails_work:
 		return ""
 	return weather.name_en if locale == "en" else weather.name_es
 
