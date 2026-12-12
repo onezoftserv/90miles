@@ -5,10 +5,10 @@ extends Interactable
 ## reports the hold and draws itself (client-side drawing).
 
 const PROMPT_ID: StringName = &"manual_page"
-const PAPER: Color = Color("#eec39a")
-const PAPER_EDGE: Color = Color("#8f563b")
-const INK: Color = Color("#595652")
-const STAIN: Color = Color("#5fcde4")
+## art-objetos: its look, a wet sheet with its ink run.
+const ART: SpriteFrames = preload("res://assets/art/structures/manual_page_frames.tres")
+const ART_FOOT_PX: float = 6.0
+const LOOK: StringName = &"page"
 
 ## Picked up, on this peer.
 var found: bool = false:
@@ -28,9 +28,4 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-4.0, -5.0, 9.0, 11.0), PAPER_EDGE)
-	draw_rect(Rect2(-3.0, -4.0, 7.0, 9.0), PAPER)
-	draw_rect(Rect2(-2.0, -2.0, 5.0, 1.0), INK)
-	draw_rect(Rect2(-2.0, 0.0, 4.0, 1.0), INK)
-	draw_rect(Rect2(-2.0, 2.0, 5.0, 1.0), INK)
-	draw_rect(Rect2(1.0, 2.0, 3.0, 3.0), Color(STAIN, 0.6))
+	PropLook.draw(self, ART, LOOK, ART_FOOT_PX)

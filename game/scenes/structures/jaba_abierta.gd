@@ -12,10 +12,11 @@ const PROMPT_PUT: StringName = &"jaba_put"
 const PROMPT_TIE: StringName = &"jaba_tie"
 ## Above the take-down point (1), which is offered once nothing is in hand to put in.
 const POINT_PRIORITY: int = 2
-const CLOTH: Color = Color(0.82, 0.76, 0.6)
-const CLOTH_EDGE: Color = Color(0.45, 0.38, 0.28)
-const ROPE: Color = Color(0.62, 0.5, 0.3)
-const LOAD: Color = Color(0.55, 0.42, 0.3)
+## art-objetos: its look: the sack spread open (`open`), and one lump (`load`) per item on it, up
+## to four, `ART_SLOT_PX` further right each.
+const ART: SpriteFrames = preload("res://assets/art/structures/jaba_abierta_frames.tres")
+const ART_FOOT_PX: float = 5.0
+const ART_SLOT_PX: float = 3.0
 
 var tuning: JabaTuning = null
 var climate: ClimateState = null
@@ -98,11 +99,9 @@ func _physics_process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	draw_rect(Rect2(-7.0, -5.0, 14.0, 9.0), CLOTH_EDGE)
-	draw_rect(Rect2(-6.0, -4.0, 12.0, 7.0), CLOTH)
-	draw_arc(Vector2(7.0, 4.0), 2.5, 0.0, TAU, 10, ROPE, 1.0)
+	PropLook.draw(self, ART, &"open", ART_FOOT_PX)
 	for index: int in mini(count, 4):
-		draw_rect(Rect2(-5.0 + index * 3.0, -3.0, 2.0, 4.0), LOAD)
+		PropLook.draw(self, ART, &"load", ART_FOOT_PX, Vector2(index * ART_SLOT_PX, 0.0))
 
 
 func _puttable(by: Node) -> bool:

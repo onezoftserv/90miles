@@ -10,7 +10,7 @@ Main at 81d3848, Godot 4.7.2 under Xvfb (`--rendering-driver opengl3`), every ex
 
 1. **Seven creatures drawn from rectangles.** The hutía, the stray dog, the tied dog, the gull colony, the moray, the man o' war and the picúas were grey and brown boxes beside a hand-pixelled crab, gull and players. *Fixed in art-bestiario* (hand-drawn frames for all seven; sleeping and stirred poses).
 2. **El Tigre wore the reef shark's frames.** The island-5 boss looked exactly like an ordinary shark, though its lines speak of a bigger fin, one eye and a trap float in its tail. *Fixed in art-bestiario* (48×24 frames: striped bitten fin, tail tip, float on a rope, a strike with the head out).
-3. **About seventeen world objects drawn as flat rectangles with no outline**: the cay's shrine, the raft wreck set piece, the stones, the buried cache, the nasa, the drying rack, the open bundle, the pot on the fire, the secret cay's chest, the domino box, the comité post, the bottle wreck, the manual stand and pages, the cave crevice, the rite flowers and the promise candle. They read as debug boxes next to the outlined tiles. *Next: art-objetos.*
+3. **About seventeen world objects drawn as flat rectangles with no outline**: the cay's shrine, the raft wreck set piece, the stones, the buried cache, the nasa, the drying rack, the open bundle, the pot on the fire, the secret cay's chest, the domino box, the comité post, the bottle wreck, the manual stand and pages, the cave crevice, the rite flowers and the promise candle. They read as debug boxes next to the outlined tiles. *Fixed in art-objetos* (fifteen hand-drawn sheets, one frame per look: the trap's five states, the rack and the bundle with a piece per item, the pot's broth levels, the shrine, wreck and cairn, the chest and domino box shut and open, the comité porch dark and lit, and the small finds).
 4. **Raft fittings drawn as item icons.** The toldo is the tarp icon, the defensas two inner tubes, the clavazón two nails icons; the sail is a code polygon. TASKS.md already lists real art for them. *Next: a raft fittings pass.*
 5. **The title screen** is a plain banded sunset with the name in the UI font and no raft. *Planned with the fittings.*
 6. **Weak item icons**: salt (a white triangle), the net (reads as a tent), the outboard motor (reads as a stool), fins and sandals (dark rectangles), the conch horn, unripe sea grapes (a tiny blob), raw and cooked hutía (sausages). *Planned with the fittings.*
@@ -21,3 +21,9 @@ Looked good, no action: the player looks and swimmers, the crab, the gull, the s
 ## Creatures, before and after
 
 ![creatures before and after](creatures_before_after.png)
+
+## World objects, before and after
+
+The gallery's fallback floor hid every object that lies flat on the sand (z −1: the cache, the manual, the crevice, the flowers, the candle), so the first "before" shots missed them; these were taken again from main with the floor beneath them.
+
+![world objects before and after](objects_before_after.png)

@@ -1332,6 +1332,585 @@
           }
         ]
       ]
+    },
+    {
+      "out": "structures/nasa.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "nasa.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "nasa.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "nasa.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "nasa.png",
+            "rect": [
+              48,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "nasa.png",
+            "rect": [
+              64,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/tendedero.png",
+      "frame": [
+        30,
+        20
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tendedero.png",
+            "rect": [
+              0,
+              0,
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tendedero.png",
+            "rect": [
+              30,
+              0,
+              30,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tendedero.png",
+            "rect": [
+              60,
+              0,
+              30,
+              20
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/jaba_abierta.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "jaba_abierta.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "jaba_abierta.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/caldero.png",
+      "frame": [
+        16,
+        12
+      ],
+      "frames": [
+        [
+          {
+            "hand": "caldero.png",
+            "rect": [
+              0,
+              0,
+              16,
+              12
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "caldero.png",
+            "rect": [
+              16,
+              0,
+              16,
+              12
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "caldero.png",
+            "rect": [
+              32,
+              0,
+              16,
+              12
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "caldero.png",
+            "rect": [
+              48,
+              0,
+              16,
+              12
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/animo_places.png",
+      "frame": [
+        32,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "animo_places.png",
+            "rect": [
+              0,
+              0,
+              32,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "animo_places.png",
+            "rect": [
+              32,
+              0,
+              32,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "animo_places.png",
+            "rect": [
+              64,
+              0,
+              32,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "animo_places.png",
+            "rect": [
+              96,
+              0,
+              32,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/chest.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "chest.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "chest.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/domino_box.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "domino_box.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "domino_box.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/comite_post.png",
+      "frame": [
+        24,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "comite_post.png",
+            "rect": [
+              0,
+              0,
+              24,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "comite_post.png",
+            "rect": [
+              24,
+              0,
+              24,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/bottle_wreck.png",
+      "frame": [
+        24,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "bottle_wreck.png",
+            "rect": [
+              0,
+              0,
+              24,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/buried_cache.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "buried_cache.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "buried_cache.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/manual_stand.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "manual_stand.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "manual_stand.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "manual_stand.png",
+            "rect": [
+              32,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "manual_stand.png",
+            "rect": [
+              48,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "manual_stand.png",
+            "rect": [
+              64,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/manual_page.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "manual_page.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cave_cache.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cave_cache.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cave_cache.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/rite_flowers.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "rite_flowers.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "rite_flowers.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/promise_candle.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "promise_candle.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "promise_candle.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }
