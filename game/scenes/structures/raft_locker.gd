@@ -129,6 +129,9 @@ func take_to(player: PlayerBody, index: int) -> int:
 
 
 ## Host: every stack comes out, for the crossing (as they are: counts, uses, freshness, bundles).
+## coop-run-steady: the raft is launching and every client lets its raft go on the departure, which
+## reached them first; a message sent now could land after their raft was freed (an engine error
+## there), so the emptied locker is not sent.
 func unload() -> Array[InventorySlot]:
 	var out: Array[InventorySlot] = []
 	for index: int in contents.slots.size():
@@ -140,7 +143,7 @@ func unload() -> Array[InventorySlot]:
 		out.append(stack)
 		slot.clear()
 	contents.changed.emit()
-	push_now()
+	_sent = contents.to_net()
 	return out
 
 
@@ -172,8 +175,9 @@ func push_now() -> void:
 	_sent = contents.to_net()
 	_check_in_s = tuning.push_every_s
 	var raft := get_parent() as Raft
-	if raft != null and not multiplayer.get_peers().is_empty():
-		raft.receive_locker.rpc(slot_count(), _sent)
+	if raft != null:
+		for peer: int in raft.run_peers():
+			raft.receive_locker.rpc_id(peer, slot_count(), _sent)
 
 
 ## Host: sends the stacks to `peer` alone (a joiner, or a client whose raft appeared late).
