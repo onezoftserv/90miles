@@ -1680,10 +1680,10 @@ func _cut_swimmers() -> void:
 			already.append(peer)
 			_cut[index] = already
 			if beat.kind == CrossingBeat.Kind.ROCK:
-				body.meters.harm(tuning.rock_cut_health, DeathCause.OTHER)
+				body.meters.harm(tuning.rock_cut_health, DeathCause.ROCK)
 				body.meters.set_status(DataEnums.Status.BLEEDING, true)
 			else:
-				body.meters.harm(tuning.debris_cut_health, DeathCause.OTHER)
+				body.meters.harm(tuning.debris_cut_health, DeathCause.DEBRIS)
 
 
 ## Host (el-guardacostas "The cutter's chase and ram"): the cutter rammed the vessel. Every living

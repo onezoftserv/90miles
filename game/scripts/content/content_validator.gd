@@ -269,6 +269,8 @@ static func _check_references(catalog: ContentCatalog, where: String, obj: Resou
 		for ref_id: StringName in ids:
 			if not catalog.has_entry(target, ref_id):
 				errors.append("%s: %s references missing %s/%s" % [where, label, target, ref_id])
+	if obj is EffectData:
+		errors.append_array(_check_harm_cause(catalog, where, path, obj as EffectData))
 	for prop: Dictionary in obj.get_property_list():
 		if not int(prop["usage"]) & PROPERTY_USAGE_STORAGE:
 			continue
@@ -281,6 +283,19 @@ static func _check_references(catalog: ContentCatalog, where: String, obj: Resou
 			for i: int in items.size():
 				if items[i] is DataPart:
 					errors.append_array(_check_references(catalog, where, items[i], "%s%s[%d]." % [path, prop_name, i], depth + 1))
+	return errors
+
+
+# de-que-fue (survival-meters "Cause ids"): an effect that takes health names what a death from it
+# was, so no shipped loss of health reads "causa desconocida"; a cause on any effect is a DeathCause
+# id or a creature.
+static func _check_harm_cause(catalog: ContentCatalog, where: String, path: String, effect: EffectData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var takes_health: bool = effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.HEALTH and effect.amount < 0.0
+	if takes_health and effect.cause.is_empty():
+		errors.append("%s: %scause is empty, but the effect takes health (name what a death from it was)" % [where, path])
+	elif not effect.cause.is_empty() and DeathCause.checked(effect.cause, catalog, &"").is_empty():
+		errors.append("%s: %scause %s is not a cause id (a DeathCause id or a creature)" % [where, path, effect.cause])
 	return errors
 
 
