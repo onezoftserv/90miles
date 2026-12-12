@@ -12,12 +12,15 @@ signal back_requested
 const HEADING: String = "Recuerdos"
 const LEVEL_LINE: String = "Experiencia %d de %d. %s"
 const RECORD_LINE: String = "Travesías: %d · Llegaste: %d · Isla más lejana: %d"
+## la-bitacora: the creature album's count, after the record.
+const ALBUM_PART: String = " · Álbum: %d de %d"
 const RECORD_NONE: String = "Todavía no has salido al mar."
 ## la-herencia: what the next run starts knowing.
 const CARRIED_LINE: String = "Lo aprendido: %s"
 const TAUGHT_LINE: String = "Recetas aprendidas: %d"
 const CHOSEN_MARK: String = "%s  ✓"
-const LOCKED_MARK: String = "%s  (cerrado)"
+## A closed keepsake shows its name dimmed: "(cerrado)" made the list too wide for the page.
+const LOCKED_ALPHA: float = 0.5
 const HINT_LINE: String = "Cómo se abre: %s"
 const NOTE: String = "Escoge hasta %d para la próxima travesía. Ocupan un hueco en el bulto."
 const FULL_NOTE: String = "Ya llevas %d. Quita uno para escoger otro."
@@ -27,6 +30,11 @@ const BACK_TEXT: String = "Volver"
 const POINTS_LINE: String = "Puntos: %d"
 const BOOST_TEXT: String = "%s %d/%d"
 const REFUND_TEXT: String = "−"
+## la-bitacora: the last runs, newest first.
+const LOG_HEADING: String = "Bitácora"
+const LOG_LANDED: String = "%d · Llegaste en %d días"
+const LOG_LOST: String = "%d · Isla %d, día %d · %s"
+const LOG_SHOWN: int = 4
 const COST_LINE: String = "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 
 ## The profile on show (beside the settings file), or null before `show_profile`.
@@ -42,6 +50,7 @@ var ids: Array[StringName] = []
 @onready var note: Label = %Note
 @onready var back_button: Button = %Back
 @onready var points: Label = %Points
+@onready var log_label: Label = %Log
 @onready var _list: VBoxContainer = %List
 @onready var _boosts: VBoxContainer = %Boosts
 
@@ -59,6 +68,9 @@ func show_profile(shown: Perfil) -> void:
 	var tuning := Experiencia.tuning()
 	level.text = LEVEL_LINE % [shown.experiencia_level, tuning.max_level, tuning.level_line(shown.experiencia_level)]
 	record.text = RECORD_LINE % [shown.runs, shown.landings, shown.best_island] if shown.runs > 0 else RECORD_NONE
+	var album_total: int = AlbumKeeper.total_kinds()
+	if shown.runs > 0 and not shown.album_seen.is_empty() and album_total > 0:
+		record.text += ALBUM_PART % [mini(shown.album_seen.size(), album_total), album_total]
 	var learned := PackedStringArray()
 	var carried: String = Herencia.kept_line(Herencia.carried_levels(shown))
 	if not carried.is_empty():
@@ -67,6 +79,7 @@ func show_profile(shown: Perfil) -> void:
 		learned.append(TAUGHT_LINE % shown.taught_recipes.size())
 	if not learned.is_empty():
 		record.text += "\n" + " · ".join(learned)
+	log_label.text = log_text(shown)
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -75,6 +88,7 @@ func show_profile(shown: Perfil) -> void:
 		ids.append(keepsake.id)
 		var button := Button.new()
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.clip_text = true
 		button.pressed.connect(toggle.bind(keepsake.id))
 		button.focus_entered.connect(describe.bind(keepsake.id))
 		button.mouse_entered.connect(button.grab_focus)
@@ -89,6 +103,7 @@ func show_profile(shown: Perfil) -> void:
 		var buy := Button.new()
 		buy.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		buy.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		buy.clip_text = true
 		buy.pressed.connect(buy_boost.bind(boost))
 		buy.focus_entered.connect(describe_boost.bind(boost))
 		buy.mouse_entered.connect(buy.grab_focus)
@@ -117,13 +132,13 @@ func buttons() -> Array[Button]:
 	return found
 
 
-## The text of the button for `id`: its name, marked when chosen or still closed.
+## The text of the button for `id`: its name, marked when chosen (a closed one is dimmed instead).
 func button_text(id: StringName) -> String:
 	var keepsake := Recuerdos.data(id)
 	if keepsake == null:
 		return ""
 	if perfil == null or not perfil.has_keepsake(id):
-		return LOCKED_MARK % keepsake.name_es
+		return keepsake.name_es
 	if perfil.chosen().has(id):
 		return CHOSEN_MARK % keepsake.name_es
 	return keepsake.name_es
@@ -151,6 +166,20 @@ func toggle(id: StringName) -> bool:
 	if not was and not now and perfil.has_keepsake(id):
 		note.text = FULL_NOTE % Recuerdos.MAX_CHOSEN
 	return now
+
+
+## la-bitacora: the log's text for `shown`: a heading and its last runs, newest first ("" with none).
+static func log_text(shown: Perfil) -> String:
+	if shown == null or shown.run_log.is_empty():
+		return ""
+	var lines := PackedStringArray([LOG_HEADING])
+	for entry: Dictionary in shown.run_log.slice(0, LOG_SHOWN):
+		if entry["landed"]:
+			lines.append(LOG_LANDED % [entry["number"], entry["days"]])
+		else:
+			var cause: String = entry["end"] if not (entry["end"] as String).is_empty() else "—"
+			lines.append(LOG_LOST % [entry["number"], entry["islands"], entry["days"], cause])
+	return "\n".join(lines)
 
 
 ## los-puntos: the buy button of each boost, in table order.
@@ -201,6 +230,8 @@ func _refresh() -> void:
 	var shown_buttons := buttons()
 	for i: int in mini(shown_buttons.size(), ids.size()):
 		shown_buttons[i].text = button_text(ids[i])
+		var open: bool = perfil != null and perfil.has_keepsake(ids[i])
+		shown_buttons[i].modulate.a = 1.0 if open else LOCKED_ALPHA
 	note.text = NOTE % Recuerdos.MAX_CHOSEN if perfil != null and not perfil.keepsakes.is_empty() else NONE_OPEN_NOTE
 
 
