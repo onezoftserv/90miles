@@ -30,6 +30,8 @@ static func attach(keeper: LibretaKeeper) -> RecuerdosKeeper:
 	var scene := made.session.get_node_or_null(NodePath(CaptureScene.NODE_NAME)) as CaptureScene
 	if scene != null:
 		scene.scene_started.connect(made._on_capture_scene)
+		# el-estrecho: returned on the final crossing is caught by the coast guard too (the Pluma).
+		scene.devuelto_reached.connect(made._on_capture_scene)
 	return made
 
 

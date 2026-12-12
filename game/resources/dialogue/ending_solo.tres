@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_title"]
+script = ExtResource("3_dl")
+id = &"ending_solo_title"
+speaker_id = &"narrator"
+text_es = "Solo."
+text_en = "Solo."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_shore"]
+script = ExtResource("3_dl")
+id = &"ending_solo_shore"
+speaker_id = &"narrator"
+text_es = "La balsa se queda en la orilla, con la panza pa'rriba. Tú no te quedas."
+text_en = "The raft stays at the waterline, belly up. You don't."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_sand"]
+script = ExtResource("3_dl")
+id = &"ending_solo_sand"
+speaker_id = &"narrator"
+text_es = "Caminas por la arena mojada. Nadie te espera, nadie te pregunta na'."
+text_en = "You walk the wet sand. Nobody waits for you, nobody asks you a thing."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_phone"]
+script = ExtResource("3_dl")
+id = &"ending_solo_phone"
+speaker_id = &"narrator"
+text_es = "En una gasolinera alguien te presta un teléfono. Del otro lado contestan al primer timbre."
+text_en = "At a gas station someone lends you a phone. On the other end they pick up on the first ring."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_words"]
+script = ExtResource("3_dl")
+id = &"ending_solo_words"
+speaker_id = &"player"
+text_es = "—Mami, llegué."
+text_en = "—Mami, I made it."
+emotion = 7
+
+[sub_resource type="Resource" id="State_scene"]
+script = ExtResource("2_ds")
+state = &"scene"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_shore"), SubResource("Line_sand"), SubResource("Line_phone"), SubResource("Line_words")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Final: Solo"
+kind = 2
+ending = 2
+states = Array[ExtResource("2_ds")]([SubResource("State_scene")])
+id = &"ending_solo"

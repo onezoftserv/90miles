@@ -23,6 +23,8 @@ const WAITING_NOTE: String = "Esperando al anfitrión…"
 ## The heading for a player who left by a route alive, and for one who did not.
 const ARRIVED_HEADING: String = "Llegaste"
 const ENDED_HEADING: String = "Fin del viaje"
+## el-estrecho: the heading of a run that ended `devuelto`.
+const RETURNED_HEADING: String = "Devuelto"
 ## The heading of a win: this peer's player landed at the end of the journey.
 const LANDED_HEADING: String = "Llegaste: noventa millas"
 const LIBRETA_HEADING: String = "La libreta"
@@ -167,7 +169,9 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	restart_button.text = restart_text
 	(restart_button if restart_button.visible else home_button).grab_focus()
 	_fit_inset()
-	if shown.ending:
+	# el-estrecho: a `devuelto` run is no landing, but its scene still plays on the card (a player dead
+	# at a landing still sees none).
+	if shown.ending or (shown.ending_id == DataEnums.Ending.DEVUELTO and not shown.ending_pages.is_empty()):
 		_play_ending(shown)
 
 
@@ -270,7 +274,11 @@ func _play_ending(shown: RunSummary) -> void:
 	ending = ENDING_SCENE.instantiate() as LibretaEnding
 	add_child(ending)
 	ending.finished.connect(_on_ending_finished)
-	ending.play(shown.libreta + shown.landing)
+	# el-estrecho: the ending's scene first; a landing then reads the libreta back.
+	if shown.ending:
+		ending.play(shown.ending_pages + shown.libreta + shown.landing)
+	else:
+		ending.play(shown.ending_pages)
 
 
 func _on_ending_finished() -> void:
@@ -287,6 +295,9 @@ func _on_ending_finished() -> void:
 ## "Llegaste" when `local_peer`'s entry is alive and left by a route, else "Fin del viaje" (also
 ## for a peer with no entry, such as a removed client).
 static func heading_for(shown: RunSummary, local_peer: int) -> String:
+	# el-estrecho: a party caught on the final crossing arrived nowhere.
+	if shown.ending_id == DataEnums.Ending.DEVUELTO:
+		return RETURNED_HEADING
 	for entry: Dictionary in shown.entries:
 		if entry.get("peer", 0) == local_peer and local_peer != 0:
 			return ARRIVED_HEADING if not entry.get("dead", false) and entry.has("route") else ENDED_HEADING

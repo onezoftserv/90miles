@@ -1,0 +1,232 @@
+class_name CrossingCutter
+extends RefCounted
+## el-guardacostas (crossing "The cutter's sweep", "The cutter's chase and ram"): the cutter's pass
+## over a crossing whose plan holds a cutter beat (CutterPass). It is warned when the crossing starts
+## and shows `lead_s` before its sweep, on the side its beat names. For `sweep_s` its beam swings
+## from that side to just past the vessel's line and back; the vessel is spotted once it has been lit
+## for `spot_s` while it shows (a rider aboard, untied and out of the water: one tied down lies flat,
+## a swimmer is only a head in the dark). A spotted vessel is chased for `chase_s`, the beam locked
+## on it, and then rammed unless it is on the dark side, past the beam's reach: a ram captures every
+## living rider and ends the crossing caught (Crossing.catch_all), and the capture rules do the rest.
+## Lanes are tiles across the sea frame, as the beats' lanes are (east +); `u` lanes are measured
+## toward the cutter's side. The host owns the state; clients hold what it sent in the play state
+## ("cutter") and work the beam out from the beat and the crossing clock.
+
+enum Phase {
+	## No cutter on this crossing.
+	NONE,
+	## A cutter that stayed in port (a squall).
+	IN_PORT,
+	## Not here yet.
+	AWAY,
+	## Its light and loudhailer before the sweep.
+	CALLED,
+	SWEEP,
+	CHASE,
+	## The sweep ended with nobody seen.
+	PASSED,
+	## The chase lost the vessel in the dark.
+	LOST,
+	## The ram: everyone was taken.
+	CAUGHT,
+}
+
+enum Outcome {
+	NONE,
+	PASSED,
+	LOST,
+	CAUGHT,
+}
+
+var tuning: CutterTuning = CutterTuning.standard()
+## Seconds the vessel has been lit while it showed.
+var lit_s: float = 0.0
+## The crossing time the vessel was spotted, or −1.
+var spotted_at_s: float = -1.0
+var outcome: Outcome = Outcome.NONE
+## The crossing time the outcome came, or −1.
+var outcome_at_s: float = -1.0
+
+
+## The plan's cutter beat, or null.
+func beat(crossing: Crossing) -> CrossingBeat:
+	return CutterPass.beat_of(crossing.plan) if crossing != null else null
+
+
+## Where the pass is now, as this peer has it.
+func phase(crossing: Crossing) -> Phase:
+	var at := beat(crossing)
+	if at == null:
+		return Phase.NONE
+	if at.extra == CrossingBeat.CUTTER_IN_PORT:
+		return Phase.IN_PORT
+	match outcome:
+		Outcome.PASSED:
+			return Phase.PASSED
+		Outcome.LOST:
+			return Phase.LOST
+		Outcome.CAUGHT:
+			return Phase.CAUGHT
+	if spotted_at_s >= 0.0:
+		return Phase.CHASE
+	var now: float = crossing.elapsed_s
+	if now < at.time_s - tuning.lead_s - Crossing.EPSILON_S:
+		return Phase.AWAY
+	if now < at.time_s - Crossing.EPSILON_S:
+		return Phase.CALLED
+	if now < at.time_s + tuning.sweep_s - Crossing.EPSILON_S:
+		return Phase.SWEEP
+	return Phase.PASSED
+
+
+## +1 when the cutter is on the east side, −1 on the west.
+func side_sign(crossing: Crossing) -> float:
+	var at := beat(crossing)
+	return 1.0 if at != null and at.extra == CrossingBeat.Side.EAST else -1.0
+
+
+## The vessel's centre lane now (the sea frame).
+static func vessel_lane(crossing: Crossing) -> float:
+	return crossing.steer.position + crossing.vessel_span_tiles().y
+
+
+## The beam's centre lane now, or NAN while it does not shine (before the sweep, after the pass).
+## In the sweep it swings from the near end to the far end and back, a triangle wave of the period;
+## in the chase it holds the vessel, as far as it reaches.
+func beam_lane(crossing: Crossing) -> float:
+	var at := beat(crossing)
+	var sign_value: float = side_sign(crossing)
+	match phase(crossing):
+		Phase.SWEEP:
+			var period: float = maxf(tuning.sweep_period_s, 0.001)
+			var share: float = fposmod(crossing.elapsed_s - at.time_s, period) / period
+			var swing: float = share * 2.0 if share < 0.5 else 2.0 - share * 2.0
+			return sign_value * lerpf(tuning.beam_near_lane, tuning.beam_far_lane, swing)
+		Phase.CHASE:
+			var u: float = clampf(sign_value * vessel_lane(crossing), tuning.beam_far_lane, tuning.beam_near_lane)
+			return sign_value * u
+	return NAN
+
+
+## Whether the beam is on the vessel now.
+func is_lit(crossing: Crossing) -> bool:
+	var lane: float = beam_lane(crossing)
+	var span: Vector2 = crossing.vessel_span_tiles()
+	if is_nan(lane) or span.x <= 0.0:
+		return false
+	return absf(lane - vessel_lane(crossing)) < tuning.beam_half_tiles + span.x - Crossing.EPSILON_S
+
+
+## Whether the vessel shows to a beam: it floats and a living rider aboard is untied and out of the
+## water.
+static func shows(crossing: Crossing) -> bool:
+	if crossing.vessel_span_tiles().x <= 0.0:
+		return false
+	for peer: int in crossing.peers():
+		var body := crossing.body_of(peer)
+		if body == null or body.meters.dead or crossing.rider_state(peer) != Crossing.Rider.ABOARD:
+			continue
+		if crossing.vessel_of(peer).intact():
+			return true
+	return false
+
+
+## Whether the vessel is wholly on the dark side, past the beam's reach.
+func in_dark(crossing: Crossing) -> bool:
+	var u: float = side_sign(crossing) * vessel_lane(crossing)
+	return u + crossing.vessel_span_tiles().x <= tuning.beam_far_lane - tuning.beam_half_tiles + Crossing.EPSILON_S
+
+
+## The lane the vessel's centre must reach (or pass) to be in the dark, in the sea frame.
+func dark_lane(crossing: Crossing) -> float:
+	var u: float = tuning.beam_far_lane - tuning.beam_half_tiles - crossing.vessel_span_tiles().x
+	return side_sign(crossing) * u
+
+
+## Host: one step of the pass.
+func step(crossing: Crossing, delta: float) -> void:
+	var at := beat(crossing)
+	if at == null or at.extra == CrossingBeat.CUTTER_IN_PORT or outcome != Outcome.NONE:
+		return
+	var now: float = crossing.elapsed_s
+	if spotted_at_s >= 0.0:
+		if now >= spotted_at_s + tuning.chase_s - Crossing.EPSILON_S:
+			if in_dark(crossing):
+				_end(crossing, Outcome.LOST)
+			else:
+				_end(crossing, Outcome.CAUGHT)
+				crossing.catch_all()
+		return
+	if now < at.time_s - Crossing.EPSILON_S:
+		return
+	if now >= at.time_s + tuning.sweep_s - Crossing.EPSILON_S:
+		_end(crossing, Outcome.PASSED)
+		return
+	if is_lit(crossing) and shows(crossing):
+		lit_s += delta
+		# Only the spot goes out at once; the lit seconds ride the next resync.
+		if lit_s >= tuning.spot_s - Crossing.EPSILON_S:
+			spotted_at_s = now
+			crossing.touch()
+
+
+func _end(crossing: Crossing, how: Outcome) -> void:
+	outcome = how
+	outcome_at_s = crossing.elapsed_s
+	crossing.touch()
+
+
+## The play state's "cutter": [lit seconds, spotted at, outcome, outcome at].
+func to_array() -> Array:
+	return [lit_s, spotted_at_s, int(outcome), outcome_at_s]
+
+
+## Clients: the host's state; malformed data changes nothing.
+func read(data: Variant) -> void:
+	if not data is Array or (data as Array).size() != 4:
+		return
+	var raw: Array = data
+	for index: int in [0, 1, 3]:
+		if not (raw[index] is float or raw[index] is int) or not is_finite(float(raw[index])):
+			return
+	if not raw[2] is int or raw[2] < 0 or raw[2] >= Outcome.size():
+		return
+	lit_s = maxf(float(raw[0]), 0.0)
+	spotted_at_s = float(raw[1])
+	outcome = raw[2] as Outcome
+	outcome_at_s = float(raw[3])
+
+
+## The line the riders read now in `locale`, or "".
+func line_for(crossing: Crossing, locale: String) -> String:
+	var at := beat(crossing)
+	if at == null:
+		return ""
+	var now: float = crossing.elapsed_s
+	var hold: float = tuning.line_s
+	if at.extra == CrossingBeat.CUTTER_IN_PORT:
+		return CrossingText.pick(tuning.in_port, locale) if now >= at.time_s - Crossing.EPSILON_S and now < at.time_s + hold * 2.0 else ""
+	match phase(crossing):
+		Phase.AWAY:
+			# el-estrecho: the final crossing's own opening line names the last pass instead.
+			if crossing.in_strait:
+				return ""
+			return CrossingText.pick(tuning.warn_start, locale) if now < hold * 2.0 else ""
+		Phase.CALLED, Phase.SWEEP:
+			var called_at: float = at.time_s - tuning.lead_s
+			if now < called_at + hold:
+				return CrossingText.pick(tuning.called_east if at.extra == CrossingBeat.Side.EAST else tuning.called_west, locale)
+			return tuning.loudhailer_line(floori((now - called_at - hold) / maxf(hold, 0.1)), locale)
+		Phase.CHASE:
+			return CrossingText.pick(tuning.spotted if now < spotted_at_s + hold else tuning.chase_hail, locale)
+		Phase.PASSED, Phase.LOST, Phase.CAUGHT:
+			var since: float = outcome_at_s if outcome_at_s >= 0.0 else at.time_s + tuning.sweep_s
+			if now >= since + hold * 2.0:
+				return ""
+			var words: PackedStringArray = tuning.passed
+			if outcome == Outcome.LOST:
+				words = tuning.lost
+			elif outcome == Outcome.CAUGHT:
+				words = tuning.caught
+			return CrossingText.pick(words, locale)
+	return ""

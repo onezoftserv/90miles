@@ -111,6 +111,10 @@ var stove: CrossingStove = CrossingStove.new()
 ## fe-en-la-orilla (crossing "False lights"): the last crossing's lights and what following the
 ## false ones costs. Every peer works it out alone; nothing is sent.
 var fe: FalseShore = FalseShore.new()
+## el-guardacostas: the cutter's pass, on a crossing whose plan holds a cutter beat.
+var cutter: CrossingCutter = CrossingCutter.new()
+## el-estrecho: true once this crossing rides the Strait's current (the final crossing, plan known).
+var in_strait: bool = false
 
 var _session: CoopSession
 # Host: seconds each rider has stood at their bow spot, aboard, untied and not paddling.
@@ -159,16 +163,23 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# (it preloads the island, whose raft reads the routes, which read this class).
 		var stage: int = 0
 		var final: bool = false
+		var closes_act: int = -1
 		for child: Node in session.get_children():
 			if child.has_method(&"ramp_stage") and child.has_method(&"is_final_crossing"):
 				stage = child.call(&"ramp_stage")
 				final = child.call(&"is_final_crossing")
+				if child.has_method(&"closes_act"):
+					closes_act = child.call(&"closes_act")
 				break
 		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
 		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
 		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
 		# botella-al-mar: a run that already found its bottle meets no other.
 		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
+		# el-guardacostas: the crossing that closes the coast meets the cutter (its window clears the rest).
+		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning)
+		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
+		rolled = EstrechoPass.applied(rolled, final, crossing.tuning)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
 	if rolled != null:
 		crossing.stove.seed(crossing, stove_state)
@@ -264,6 +275,8 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	if rolled != null and session.multiplayer.is_server():
 		troll.roll_bites(self)
 	add_child(CrossingSwellLook.new())
+	# Drawing only (el-guardacostas): the cutter, its light and its beam.
+	add_child(CrossingCutterLook.new())
 	for index: int in _peers.size():
 		_enter_rider(_peers[index], index)
 	# The crossing's own HUD on every peer; it shows only to this crossing's riders.
@@ -277,6 +290,18 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 		var fitted_look := RaftFittingsLook.create()
 		fitted_look.z_index = -19
 		add_child(fitted_look)
+	# el-estrecho: the host and a joiner know the plan now; a client when it arrives (receive_plan).
+	enter_strait()
+
+
+## el-estrecho (crossing "The Strait"): on the final crossing (the session's island keeper says so, as
+## it does for the false lights), once the plan is known, the vessel rides the Strait's current: its
+## route becomes a copy with the Gulf Stream's push. Every peer works it out; nothing is sent. Once.
+func enter_strait() -> void:
+	if in_strait or plan == null or route == null or not fe.is_final(self):
+		return
+	in_strait = true
+	route = EstrechoPass.strait_route(route)
 
 
 func peers() -> Array[int]:
@@ -373,6 +398,10 @@ func advance(delta: float) -> void:
 	_watch_bow(delta)
 	_warn_sharks()
 	threats.tick(self, delta)
+	# el-guardacostas: the cutter's sweep and chase; a ram ends the crossing caught.
+	cutter.step(self, delta)
+	if finished:
+		return
 	swell.step(self)
 	troll.step(self, delta)
 	stove.step(self, delta)
@@ -756,6 +785,7 @@ func receive_plan(plan_data: Array, vessel_value: float, vessel_max: float = 0.0
 	if received == null:
 		return
 	plan = received
+	enter_strait()
 	if integrity.has_integrity():
 		if route.vessel == DataEnums.Vessel.RAFT and not is_board_route():
 			fittings = VesselFittings.checked(vessel_fittings, VesselFittings.MAX)
@@ -809,6 +839,7 @@ func play_state() -> Dictionary:
 	play["drift"] = drift.offset_tiles
 	play["drift_mode"] = int(drift.mode)
 	play["stove"] = stove.to_array()
+	play["cutter"] = cutter.to_array()
 	return play
 
 
@@ -823,6 +854,7 @@ func apply_play(play: Dictionary) -> void:
 	troll.read(play.get("troll"), self)
 	bottle.read(play.get("bottle"), self)
 	stove.read(play.get("stove"), self)
+	cutter.read(play.get("cutter"))
 	if play.has("steer"):
 		steer.read(play["steer"], tuning)
 	if play.has("leaks") and leaks.read(play["leaks"], tuning.max_leaks * (NetPeers.MAX_PLAYERS + 1)):
@@ -944,6 +976,9 @@ func _fire(event: CrossingBeat) -> void:
 			_squall()
 		CrossingBeat.Kind.SWELL:
 			swell.land(self, event)
+		CrossingBeat.Kind.CUTTER:
+			# el-guardacostas: the cutter's pass runs every step (`cutter.step`), not at its time.
+			pass
 		_:
 			threats.resolve(event, self)
 
@@ -1600,9 +1635,25 @@ func _cut_swimmers() -> void:
 				body.meters.harm(tuning.debris_cut_health, DeathCause.OTHER)
 
 
-func _finish() -> void:
+## Host (el-guardacostas "The cutter's chase and ram"): the cutter rammed the vessel. Every living
+## rider is captured, aboard the cutter, and the crossing ends caught; the session's capture keeper
+## finds the whole party caught once the island keeper holds the riders, and the capture rules decide
+## the rest (La captura, then a release or the previous island).
+func catch_all() -> void:
+	if finished or not multiplayer.is_server():
+		return
+	for peer: int in _peers:
+		var body := body_of(peer)
+		if body != null and not body.meters.dead:
+			body.set_captive(true, null, true)
+			body.spot_meter.clear()
+	_finish(true)
+
+
+func _finish(caught: bool = false) -> void:
 	finished = true
 	result = CrossingResult.new()
+	result.caught = caught
 	result.route_id = route.id
 	result.integrity = integrity.value
 	result.broken = integrity.broken
@@ -1634,7 +1685,7 @@ func _finish() -> void:
 			result.riders[peer]["board_broken"] = boards[peer].broken
 		body.pinned = false
 		# la-practica: a crossing finished alive is Navegación practice, more for a longer one.
-		if not body.meters.dead:
+		if not body.meters.dead and not caught:
 			Practica.award(body, DataEnums.Skill.NAVIGATION, PracticaTuning.CROSSING, plan.length_s)
 	for peer: int in _connected_recipients():
 		receive_result.rpc_id(peer, result.to_dict())

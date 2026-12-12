@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_title"]
+script = ExtResource("3_dl")
+id = &"ending_los_que_llegamos_title"
+speaker_id = &"narrator"
+text_es = "Los que llegamos."
+text_en = "Los que llegamos."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_push"]
+script = ExtResource("3_dl")
+id = &"ending_los_que_llegamos_push"
+speaker_id = &"narrator"
+text_es = "Se tiran al agua bajita y empujan la balsa los últimos metros, por costumbre."
+text_en = "You drop into the shallows and push the raft the last few metres, out of habit."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_pier"]
+script = ExtResource("3_dl")
+id = &"ending_los_que_llegamos_pier"
+speaker_id = &"narrator"
+text_es = "En el muelle alguien trae café. Alguien cuenta las cabezas dos veces, por si acaso."
+text_en = "On the pier someone brings coffee. Someone counts heads twice, just in case."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_chair"]
+script = ExtResource("3_dl")
+id = &"ending_los_que_llegamos_chair"
+speaker_id = &"narrator"
+text_es = "Sobra una silla. Nadie la quita."
+text_en = "There's one chair too many. Nobody takes it away."
+emotion = 2
+
+[sub_resource type="Resource" id="State_scene"]
+script = ExtResource("2_ds")
+state = &"scene"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_push"), SubResource("Line_pier"), SubResource("Line_chair")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Final: Los que llegamos"
+kind = 2
+ending = 1
+states = Array[ExtResource("2_ds")]([SubResource("State_scene")])
+id = &"ending_los_que_llegamos"

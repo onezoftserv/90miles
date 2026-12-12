@@ -63,6 +63,9 @@ var islands_reached: int = 1
 var history: IslandHistory = IslandHistory.new()
 ## True on every peer once the party has landed at mile 90 (la-travesia "The journey").
 var landed: bool = false
+## True on every peer once the run ended as `devuelto` (el-estrecho): the whole party was caught on
+## the final crossing.
+var devuelto: bool = false
 
 # The results of the crossings that ended since the island loaded.
 var _results: Array[CrossingResult] = []
@@ -114,6 +117,12 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 	session.join_extras = _join_extras
 	for peer_id: int in session.peer_ids():
 		_watch(session.body(peer_id))
+	# el-estrecho: the capture router's final-crossing seam, and its `devuelto` answered.
+	var keeper := CaptureScene.of(session)
+	if keeper != null:
+		keeper.in_final_crossing = caught_on_final
+		keeper.run_devuelto.connect(_on_run_devuelto.bind(keeper))
+		keeper.devuelto_reached.connect(end_devuelto)
 	prepare_next()
 
 
@@ -209,6 +218,18 @@ func on_last_island() -> bool:
 ## Whether a crossing that leaves now is the final one: it leaves the journey's last island.
 func is_final_crossing() -> bool:
 	return on_last_island() and next_id().is_empty()
+
+
+## el-guardacostas: the act (0-based, Journey.act) a crossing that leaves now closes, or −1: the act
+## of the island left when the island it reaches belongs to a later one. The final crossing closes
+## none here (it ends the journey, not an act).
+func closes_act() -> int:
+	var next: StringName = next_id()
+	if next.is_empty():
+		return -1
+	var here: int = history.current_index()
+	var act_here: int = Journey.act(here)
+	return act_here if Journey.act(_next_index(next)) > act_here else -1
 
 
 ## The ramp stage of the island the party is on (Journey.stage of its index).
@@ -342,6 +363,28 @@ func release() -> void:
 		session.end_off_the_chain.rpc()
 		return
 	_relocate(to_id, _next_index(to_id))
+
+
+## Host (el-estrecho): whether the whole-party capture now came at sea on the final crossing: the
+## last crossing that ended since this island loaded ended caught (the cutter's ram), and leaving
+## this island is the final crossing. An island capture on the last island is not.
+func caught_on_final() -> bool:
+	return not _results.is_empty() and (_results.back() as CrossingResult).caught and is_final_crossing()
+
+
+# Host (el-estrecho): the router said `devuelto`; every peer ends the run.
+func _on_run_devuelto(keeper: CaptureScene) -> void:
+	if session.multiplayer.is_server() and not keeper.returned:
+		keeper.end_devuelto.rpc()
+
+
+## Every peer (el-estrecho "Devuelto"): the run ends as a loss. Every living player is held out of
+## play as on a release from the last island (`end_off_the_chain`), which is no landing, so the run
+## is OVER and the shell shows the summary. After this frame, so every listener of the same signal
+## (the keepsakes' capture count) has heard it before the summary is made.
+func end_devuelto() -> void:
+	devuelto = true
+	end_off_the_chain.call_deferred()
 
 
 ## Every peer, from the host (CoopSession.end_off_the_chain): the party was released from an island

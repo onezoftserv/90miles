@@ -19,8 +19,10 @@ extends Node
 ##   takes nothing, sends nothing.
 ## - Every peer: `current_*` hold the line the scene panel draws; a joiner is sent it on arrival.
 
-## Host: a whole-party capture in the final crossing (the final-crossing work connects the ending).
+## Host: a whole-party capture in the final crossing (el-estrecho: the island keeper answers it).
 signal run_devuelto
+## Every peer (el-estrecho): the host ended the run as `devuelto`.
+signal devuelto_reached
 ## Every peer: the scene began (everyone is out of play) or ended.
 signal scene_started
 signal scene_ended
@@ -57,8 +59,10 @@ var current_speaker_peer: int = 0
 var confiscated: PackedStringArray = []
 ## Host: every player's losses to the last outcome, by peer (art-guardacostas D13).
 var last_report: Dictionary[int, PackedStringArray] = {}
-## Host: the final-crossing seam, `func() -> bool`; false until the final crossing exists.
+## Host: the final-crossing seam, `func() -> bool` (el-estrecho: IslandTravel.caught_on_final).
 var in_final_crossing: Callable = Callable()
+## Every peer (el-estrecho): the run ended as `devuelto`; nothing more is checked or held.
+var returned: bool = false
 
 var _session: CoopSession = null
 var _scene_id: StringName = DEFAULT_SCENE_ID
@@ -93,6 +97,8 @@ func _ready() -> void:
 func holds_travel() -> bool:
 	if playing:
 		return true
+	if returned:
+		return false
 	if not _is_host():
 		return false
 	if CaptureRules.is_whole_party(CaptureRules.members_of(_session)):
@@ -134,13 +140,14 @@ func on_rowed_out(captives: Array[PlayerBody], landing_px: Vector2) -> void:
 
 func _check() -> void:
 	_check_queued = false
-	if not _is_host() or playing or not is_inside_tree():
+	if not _is_host() or playing or returned or not is_inside_tree():
 		return
 	if not CaptureRules.is_whole_party(CaptureRules.members_of(_session)):
 		return
 	var final: bool = in_final_crossing.is_valid() and in_final_crossing.call()
 	match CaptureOutcome.resolve(final):
 		CaptureOutcome.Route.DEVUELTO:
+			# Emitted first, so a listener that answers it (the island keeper) ends the run once.
 			run_devuelto.emit()
 		CaptureOutcome.Route.SCENE:
 			_begin()
@@ -383,6 +390,16 @@ func show_confiscated(ids: PackedStringArray) -> void:
 			kept.append(id)
 	confiscated = kept
 	confiscation_shown.emit(kept)
+
+
+## Every peer, from the host (el-estrecho): the run ends as `devuelto`. Nothing is checked or held
+## after it; the island keeper ends the run (`devuelto_reached`).
+@rpc("authority", "call_local", "reliable")
+func end_devuelto() -> void:
+	if not _from_host() or returned:
+		return
+	returned = true
+	devuelto_reached.emit()
 
 
 ## Every peer, from the host: `peer_id`'s player was taken; it waits out of play here too.

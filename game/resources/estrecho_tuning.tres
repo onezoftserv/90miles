@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EstrechoTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/estrecho_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+extra_s = 30.0
+current_tiles_per_s = 1.0
+min_shark_passes = 2
+add_squall = true
+squall_share = 0.55
+line_s = 6.0
+opening = PackedStringArray("El Estrecho. La corriente tira pa'l este, el agua viene con tiburones y turbonada, y antes del arrecife pasa la última lancha. Del otro lado está la Florida.", "The Straits. The current drags you east, the water brings sharks and squalls, and before the reef the last lancha passes. Florida is on the other side.")
