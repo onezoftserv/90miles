@@ -30,7 +30,9 @@ rm -rf "$dir"
 grep -h "^COOPRUN" "$logs/host.log" "$logs/client.log" | grep -E "FAIL|summary|engine error" || true
 failed=0
 for role in host client; do
-	if sed 's/\x1b\[[0-9;]*m//g' "$logs/$role.log" | grep -E '^(ERROR|SCRIPT ERROR):' > /dev/null; then
+	# The engine's exit report ("N resources still in use at exit") is left out: every headless
+	# run on main prints it (smoke and GUT too), and it does not say the run went wrong.
+	if sed 's/\x1b\[[0-9;]*m//g' "$logs/$role.log" | grep -E '^(ERROR|SCRIPT ERROR):' | grep -v 'still in use at exit' > /dev/null; then
 		echo "errors in the $role log"; failed=1
 	fi
 done
