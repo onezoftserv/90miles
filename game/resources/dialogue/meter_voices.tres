@@ -402,9 +402,75 @@ state = &"winded"
 pick = 2
 lines = Array[ExtResource("3_dl")]([SubResource("Line_winded_1"), SubResource("Line_winded_2")])
 
+[sub_resource type="Resource" id="Line_still_hint_1"]
+script = ExtResource("3_dl")
+id = &"still_hint_1"
+speaker_id = &"player"
+text_es = "Con este nailon y un pomo el sol me da agua dulce. Lo armo al sol, no a la sombra."
+text_en = "With this nailon and a jug the sun gives me sweet water. Set it in the sun, not the shade."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_still_hint_2"]
+script = ExtResource("3_dl")
+id = &"still_hint_2"
+speaker_id = &"player"
+text_es = "Nailon sobre un pomo, al sol del día: suda el agua y gotea dulce. Pa' luego, que es lento."
+text_en = "Nailon over a jug, in the day's sun: the water sweats out sweet. For later, it's slow."
+emotion = 5
+
+[sub_resource type="Resource" id="State_still_hint"]
+script = ExtResource("2_ds")
+state = &"still_hint"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_still_hint_1"), SubResource("Line_still_hint_2")])
+
+[sub_resource type="Resource" id="Line_distil_hint_1"]
+script = ExtResource("3_dl")
+id = &"distil_hint_1"
+speaker_id = &"player"
+text_es = "El caldero vacío en la candela y el pomo arriba: el agua de mar hierve y el vapor se hace dulce. Se come la leña, eso sí."
+text_en = "The empty pot on the fire and the jug over it: seawater boils and the steam turns sweet. It eats the wood, though."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_distil_hint_2"]
+script = ExtResource("3_dl")
+id = &"distil_hint_2"
+speaker_id = &"player"
+text_es = "Mi abuela sacaba agua dulce del mar con un caldero y un pomo. Candela fuerte, que con brasitas no sale na'."
+text_en = "My grandma got sweet water out of the sea with a pot and a jug. A strong fire, embers give you nothing."
+emotion = 5
+
+[sub_resource type="Resource" id="State_distil_hint"]
+script = ExtResource("2_ds")
+state = &"distil_hint"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_distil_hint_1"), SubResource("Line_distil_hint_2")])
+
+[sub_resource type="Resource" id="Line_rain_hint_1"]
+script = ExtResource("3_dl")
+id = &"rain_hint_1"
+speaker_id = &"player"
+text_es = "Viene agua y yo con el recogedor en el saco. Si lo armo ahora, me llena tres vasos."
+text_en = "Rain's coming and I've got the catcher in my bag. If I set it up now, it fills three cups."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_rain_hint_2"]
+script = ExtResource("3_dl")
+id = &"rain_hint_2"
+speaker_id = &"player"
+text_es = "Turbonada en camino. To' el aguacero es agua dulce si la cojo: el recogedor arriba antes que caiga."
+text_en = "Squall on the way. The whole downpour is sweet water if I catch it: the catcher up before it falls."
+emotion = 5
+
+[sub_resource type="Resource" id="State_rain_hint"]
+script = ExtResource("2_ds")
+state = &"rain_hint"
+pick = 2
+lines = Array[ExtResource("3_dl")]([SubResource("Line_rain_hint_1"), SubResource("Line_rain_hint_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de los medidores"
 kind = 7
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst_50"), SubResource("State_thirst_25"), SubResource("State_hunger_50"), SubResource("State_hunger_25"), SubResource("State_heat_50"), SubResource("State_heat_25"), SubResource("State_energy_50"), SubResource("State_energy_25"), SubResource("State_morale_50"), SubResource("State_morale_25"), SubResource("State_health_50"), SubResource("State_health_25"), SubResource("State_swim_first"), SubResource("State_winded"), SubResource("State_still_hint"), SubResource("State_distil_hint"), SubResource("State_rain_hint")])
 id = &"meter_voices"

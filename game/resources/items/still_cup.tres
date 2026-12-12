@@ -38,8 +38,8 @@ effects = Array[ExtResource("1_n85ss")]([SubResource("Resource_svb6p"), SubResou
 
 [resource]
 script = ExtResource("3_bxu0c")
-description_es = "Agua sacada del sol con un nailon y un pomo. Sabe a plástico, pero 'tá dulce y no te mata."
-description_en = "Water squeezed out of the sun with a sheet of plastic and a pomo. Tastes like plastic, but it's sweet and it won't kill you."
+description_es = "Agua de mar hecha dulce: el sol en el nailon de un destilador, o el vapor del caldero en la candela con un pomo arriba. Sabe a plástico, pero 'tá dulce y no te mata. Levanta a un compañero caído."
+description_en = "Seawater made sweet: the sun on a still's nailon, or the pot's steam on the fire with a jug over it. Tastes like plastic, but it's sweet and it won't kill you. Stands a downed teammate up."
 sprite = ExtResource("4_dll5t")
 category = 0
 tags = Array[int]([1])

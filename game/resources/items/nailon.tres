@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://b4wpsryf518u8" path="res://assets/art/items/nailon.png" id="icon_nailon"]
+
+[resource]
+script = ExtResource("1_item")
+description_es = "Nailon claro que el mar enreda en la orilla de los cayos. Tendido sobre un pomo plástico al sol hace un destilador: el sol suda el agua y la deja dulce. De noche, con lluvia o a la sombra no da na'. Si lo desarmas, se rompe."
+description_en = "Clear plastic sheeting the sea snags on the shore of the cays. Stretched over a plastic jug in the sun it makes a still: the sun sweats the water out sweet. At night, in the rain or in the shade it gives nothing. Take it down and it tears."
+sprite = ExtResource("icon_nailon")
+tags = Array[int]([4])
+stack_size = 2
+weight = 0.3
+spawn_weight = 0.0
+id = &"nailon"
+name_es = "Nailon"
+name_en = "Nailon sheet"

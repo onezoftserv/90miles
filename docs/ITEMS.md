@@ -9,8 +9,8 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Item | Thirst | Source | Notes |
 | --- | --- | --- | --- |
 | Coco (green coconut) | +15, hunger +5 | Palms | Needs a knife (2 s) or a rock (`tuning-pass-1`: 6 s, thirst +10 only, no food); 2 uses |
-| Rain cup | +25 | Rain catcher | 1 use; jug stores 4 |
-| Still cup | +40 | Solar still, 1 per 12 in-game hours | |
+| Rain cup | +25 | Rain catcher: 1 per 30 s of squall rain, up to 3 waiting in it (`agua-dulce`: a whole squall fills it) | 1 use; jug stores 4 |
+| Still cup | +40 | Solar still (destilador: plastic jug + nailon, on the ground): 1 per 150 s of sun from dawn to dusk, no rain, no shade, up to 2 waiting; or the pot distils one from seawater: a plastic jug in hand at the empty pot on a fire with more than 60 s of burn left, 10 s, the fire burns 60 s faster (`agua-dulce`) | Stands up a downed teammate |
 | Well cup | +30 | Lighthouse well only | |
 | Seawater cup | +10, then −30 over 120 s | Anywhere | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
@@ -119,10 +119,11 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Driftwood | Raft, fire, spear, shelter | Beaches; storms pile it on shingle |
 | Hardwood | Mast, oars, stronger raft (+50 integrity) | Mangrove hammock, casuarinas |
 | Inner tube | Raft flotation (2 per raft); the raft's defensas (1, with a rope) | Flotsam, other balseros |
-| Plastic jug | Water storage (4 cups), still, sealed stash | Flotsam |
+| Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, sealed stash | Flotsam |
+| Nailon (plastic sheet) | The solar still (with a plastic jug); tears when the still is taken down | One near the landing of every reef (islands 3 to 6), one more per extra player (`agua-dulce`) |
 | Rope | Raft, snare, turtle harness, tie-down | Wrecks, traps, cache, Ramón |
 | Fishing line (spool) | Lines, snares, stitching | Traps, wrecks |
-| Tarp | Sail, shade, rain catcher, still; the raft's toldo (1, with 2 driftwood) | Hut, tourist wreck |
+| Tarp | Sail, shade, rain catcher; the raft's toldo (1, with 2 driftwood) | Hut, tourist wreck |
 | Nails | Repair the wreck (6); reinforce the raft, the clavazón (4: +20 to its maximum) | Observation post, galley |
 | Resin | Seal the wreck (2), waterproof | Casuarina sap + fire |
 | Dry grass / needles | Fire starting | Dunes, casuarinas |

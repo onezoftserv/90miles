@@ -19,10 +19,22 @@ extends Resource
 @export var fire_feed_s: float = 90.0
 ## Seconds the feed interaction is held.
 @export var fire_feed_hold_s: float = 1.0
-## Seconds of continuous rain before a rain catcher holds a cup.
+## Seconds of continuous rain for each cup a rain catcher holds (agua-dulce: through the squall).
 @export var rain_fill_s: float = 30.0
-## Solar still: in-game hours per still cup (the still itself is a later change).
-@export var still_cup_every_game_hours: float = 12.0
+## agua-dulce: the most cups a rain catcher holds before someone takes them.
+@export var rain_max_cups: int = 3
+## agua-dulce, the solar still (destilador): seconds of day sun (the day phase, no rain, no shade on
+## its cell) for each still cup.
+@export var still_sun_s: float = 150.0
+## The most still cups a solar still holds before someone takes them.
+@export var still_max_cups: int = 2
+## agua-dulce (island-generation "The nailon at the landing"): the still's plastic sheet, laid near
+## the landing from island `nailon_from_island`, one, and `nailon_per_extra_player` more for each
+## player past the first, within `nailon_within_tiles` of the landing.
+@export var nailon_item_id: StringName = &"nailon"
+@export var nailon_from_island: int = 3
+@export var nailon_per_extra_player: int = 1
+@export var nailon_within_tiles: int = 6
 ## Host requests (use, craft, deposit) a peer may send: a burst, then per second.
 @export var action_burst: float = 10.0
 @export var actions_per_s: float = 10.0

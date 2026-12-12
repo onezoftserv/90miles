@@ -11,3 +11,5 @@ repeat_s = 90.0
 settle_s = 1.0
 show_s = 4.0
 wrap_px = 112.0
+hint_thirst = 50.0
+hint_fire_tiles = 3.0
