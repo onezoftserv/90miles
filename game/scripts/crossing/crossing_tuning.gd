@@ -18,6 +18,12 @@ const PLANK_ID: StringName = &"plank"
 @export var pace_drain_per_s: float
 ## Health per second lost by a swimmer with no energy.
 @export var drown_health_per_s: float
+## el-salvavidas: when a raft breaks, this many riders in the water cling to its inner tubes for the
+## rest of the crossing (the raft is lashed on 2), first in rider order. A rider who already wears
+## a float keeps their own and takes none. 0 turns it off.
+@export var wreck_floats: int = 0
+## The float row a rider clinging to the wreck swims with (its drain and drown factors only).
+@export var wreck_float_item: StringName = &"inner_tube"
 ## Seconds of holding to tie down, pull a swimmer aboard and climb aboard alone.
 @export var tie_hold_s: float
 @export var pull_hold_s: float
