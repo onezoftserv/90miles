@@ -162,8 +162,8 @@ var water: int = -1
 ## Whether this run uses the still and distilling (set from `water` and the policy).
 var knows_water: bool = false
 ## el-norte: true (the table's default, `--norte-hurry=1`), a careful player hurries off an island
-## once its norte comes (the sea starts building): it stops topping up and gathering spares and
-## waiting for a still's cup, mends and launches. false: it stocks as if the norte meant nothing.
+## once its norte comes (the sea starts building): it stops waiting for its still's next cup (it
+## still drinks, eats and picks up what is at hand). false: it waits as if the norte meant nothing.
 var norte_hurry: bool = true
 var players: int = 1
 var run_seed: int = 1
@@ -1491,20 +1491,16 @@ func _mend(agent: Agent, raft: Raft) -> bool:
 # The attentive player's stop: top up, then carry spares and a mend kit.
 func _stock(agent: Agent) -> bool:
 	var body := agent.body
-	# el-norte: once the island's sea is building, a careful player tops up and gathers spares no
-	# more: the raft is mended (before this) and the party goes; needs under drink_at and eat_at were
-	# met before this step. The still's parts and the spare wood and rope are still picked up.
-	var hurried: bool = _hurried()
-	if not hurried and body.meters.thirst < top_thirst and _feed(agent, DataEnums.Meter.THIRST):
+	if body.meters.thirst < top_thirst and _feed(agent, DataEnums.Meter.THIRST):
 		return true
-	if not hurried and (body.meters.hunger < top_hunger or body.meters.energy < top_energy) and _feed(agent, DataEnums.Meter.HUNGER):
+	if (body.meters.hunger < top_hunger or body.meters.energy < top_energy) and _feed(agent, DataEnums.Meter.HUNGER):
 		return true
-	if not hurried and _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _gather_source(agent, DataEnums.Meter.THIRST):
+	if _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _gather_source(agent, DataEnums.Meter.THIRST):
 		return true
-	if not hurried and _carried_units(body, DataEnums.Meter.HUNGER) < spare_food + _carried_units(body, DataEnums.Meter.THIRST) and _gather_source(agent, DataEnums.Meter.HUNGER):
+	if _carried_units(body, DataEnums.Meter.HUNGER) < spare_food + _carried_units(body, DataEnums.Meter.THIRST) and _gather_source(agent, DataEnums.Meter.HUNGER):
 		return true
 	# agua-dulce: spares from a fire already burning, and the still's parts carried to the next island.
-	if knows_water and not hurried and _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _distil(agent, true):
+	if knows_water and _carried_units(body, DataEnums.Meter.THIRST) < spare_drinks and _distil(agent, true):
 		return true
 	if knows_water and _carry_still_parts(agent):
 		return true
@@ -1924,7 +1920,7 @@ func _launch(agent: Agent) -> void:
 	if agent.wait_s >= 3.0:
 		agent.wait_s = 0.0
 		var needy: bool = (body.meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)) or ((body.meters.hunger < eat_at or body.meters.energy < energy_at) and _has_source(agent, DataEnums.Meter.HUNGER))
-		if needy or (policy == Policy.ATTENTIVE and not _hurried() and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
+		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
 			_clear(agent)
 			return
 		# agua-dulce: the still's cup is fetched while the party waits.
@@ -2233,6 +2229,7 @@ func _still_down(agent: Agent) -> bool:
 # la-sequia: whether `agent`'s still is worth one more wait before the launch: the agent carries
 # fewer drinks than it likes to and has room for a cup, the still has room and the sun on it now,
 # its next cup comes before the daylight ends, no raid is on and the agent is not hungry.
+# el-norte: never once the island's norte has come (the careful player hurries off).
 func _cup_worth_waiting(agent: Agent) -> bool:
 	var still: SolarStill = _own_still(agent)
 	var body := agent.body
@@ -2253,7 +2250,9 @@ func _cup_room(agent: Agent, still: SolarStill) -> bool:
 	return agent.body.inventory.room_for(cup) == Inventory.Room.ROOM_OK
 
 
-# el-norte: whether a careful player hurries off this island: its sea has started building.
+# el-norte: whether a careful player hurries off this island: its sea has started building. A
+# hurried player still drinks, eats and picks up what is at hand, as before; it only stops waiting
+# for its still's next cup.
 func _hurried() -> bool:
 	return norte_hurry and policy == Policy.ATTENTIVE and sky != null and sky.norte >= 1
 
