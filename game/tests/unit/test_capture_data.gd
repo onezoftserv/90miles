@@ -157,7 +157,7 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 	assert_eq(by_state[&"open"].size(), 5, "marisol, again + plural, again, plural, singular")
 	assert_eq(by_state[&"act"].size(), 1)
 	assert_eq(by_state[&"plea"].size(), 3, "Médico, Maestro, nobody")
-	assert_eq(by_state[&"outcome"].size(), 3, "release, car return, return")
+	assert_eq(by_state[&"outcome"].size(), 4, "release, staying (el-acta), car return, return")
 	for entry: DialogueStateData in by_state[&"open"]:
 		if entry.priority == 10:
 			assert_eq(entry.next_state, &"", "Marisol's entry closes the scene")

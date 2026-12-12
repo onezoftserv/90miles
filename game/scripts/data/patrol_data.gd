@@ -133,6 +133,12 @@ const VIGIL_EPSILON: float = 0.000001
 ## alert lands no squad (smoke still does), so a party that has just waded ashore has time to reach
 ## cover. 0 turns it off.
 @export var landing_squad_grace_s: float = 0.0
+## el-acta: seconds this patrol's boats stay in port after a whole-party capture: on the island the
+## capture sent the party to (from its landing), or on the island where a second capture of one visit
+## set the party down (from that capture's end). Meanwhile no boat of this patrol is on the island, so
+## nothing laps, lands a squad or sees a launch; then each comes back with its horizon warning. 0 turns
+## it off.
+@export var capture_standoff_s: float = 0.0
 ## The soldiers' sight cone by day: its full width in degrees and its length in tiles.
 @export var soldier_day_sight_deg: float = 120.0
 @export var soldier_day_sight_tiles: float = 6.0

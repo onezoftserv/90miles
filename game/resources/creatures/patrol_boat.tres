@@ -66,6 +66,7 @@ track_tiles = 10.0
 track_reads = 1
 capture_grace_s = 60.0
 landing_squad_grace_s = 60.0
+capture_standoff_s = 300.0
 soldier_day_sight_deg = 120.0
 soldier_day_sight_tiles = 8.0
 soldier_night_sight_deg = 60.0
