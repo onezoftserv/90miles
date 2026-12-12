@@ -395,6 +395,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [ ] Harsh review of the whole game (2026-12-12, main 8edb713; ranked findings in the doc linked from project memory `harsh-review-2026-12-12`, reports in project files `harsh-review-2026-12-12/`). One OpenSpec change per PR:
   - [x] `la-jefa-avisa`: El Tigre follows a raft launched in her earshot as one warned fin instead of a silent 25 at launch; the lashings floor reads the launch; the boss bar under the rows (listed with `el-tigre` above)
   - [x] `letra-entera`: the crossing's line row and the notice row show a long line whole in two rows (the cutter's lines and the Strait's opening were cut at both ends); every crossing line fits two rows (data test); the island's raid warning, patrol calls, horizon chip and landing steps are not shown to a player at sea. `test_letra_entera.gd` (1 player, offline)
+  - [x] `rumbo-fijo`: a man o' war's wander reads its spawn name, not its engine object id, so a seed replays the same run whatever else gets created first (main's red headless check, the run bot's seed 20 dying on island 6, came from it). `test_la_aguaviva.gd` (1 player, offline)
   - [ ] Night crossings you can read (hazards and the cutter drawn above the darkness)
   - [ ] Endings that count the dead and name the vessel
   - [ ] Item statuses applied or taken off the card

@@ -114,8 +114,10 @@ func _drift(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		_push_left_s -= delta
 		speed *= PUSH_FACTOR
 	else:
-		# A slow wander: the heading turns one way, then the other, at its own pace.
-		var turn: float = sin(_clock_s * 0.37 + float(creature.get_instance_id() % 97)) * WANDER_RAD_S * delta
+		# A slow wander: the heading turns one way, then the other, at its own pace. The pace comes
+		# from the creature's name (the session's spawn serial, the same every run of a seed), never
+		# from its object id, which shifts with anything else created first.
+		var turn: float = sin(_clock_s * 0.37 + float(absi(String(creature.name).hash()) % 97)) * WANDER_RAD_S * delta
 		heading = heading.rotated(turn)
 		var leash_px: float = (creature.data.leash_tiles if creature.data.leash_tiles > 0.0 else DEFAULT_LEASH_TILES) * CreatureNav.TILE
 		if creature.position.distance_to(creature.nest) > leash_px:
