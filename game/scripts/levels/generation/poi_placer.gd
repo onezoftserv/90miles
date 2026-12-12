@@ -568,10 +568,11 @@ func _roll_routes(rng: RandomNumberGenerator) -> void:
 
 ## el-nido: whether the carrier of a picked route row is there on the island whose route dice were
 ## seeded with `routes_seed`: always at a `chance` of 1; otherwise one draw of dice of its own, seeded
-## by the island's route seed and the route's id, so the route picks themselves never move.
+## by the SHA-256 of the island's route seed and the route's id (never the engine's own hashing, which
+## generation must not use), so the route picks themselves never move.
 static func carrier_here(row: ChainRouteEntryData, routes_seed: int) -> bool:
 	if row.chance >= 1.0:
 		return true
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([routes_seed, String(row.route_id)])
+	rng.seed = ("%d|%s|carrier" % [routes_seed, row.route_id]).sha256_text().substr(0, 15).hex_to_int()
 	return IslandSeeds.roll(rng, row.chance)
