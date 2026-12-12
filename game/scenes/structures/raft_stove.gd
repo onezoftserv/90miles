@@ -146,8 +146,9 @@ func push_now() -> void:
 	_sent = _state()
 	_check_in_s = tuning.push_every_s
 	var raft := get_parent() as Raft
-	if raft != null and not multiplayer.get_peers().is_empty():
-		raft.receive_stove.rpc(_sent[0], _sent[1], _sent[2], _sent[3])
+	if raft != null:
+		for peer: int in raft.run_peers():
+			raft.receive_stove.rpc_id(peer, _sent[0], _sent[1], _sent[2], _sent[3])
 
 
 ## Host: sends the state to `peer` alone.

@@ -108,8 +108,9 @@ func set_party(players: int) -> void:
 func _send_party() -> void:
 	if built or not is_inside_tree() or not multiplayer.is_server():
 		return
-	if synced and not multiplayer.get_peers().is_empty():
-		receive_party.rpc(party)
+	if synced:
+		for peer: int in CoopSession.run_peers(self):
+			receive_party.rpc_id(peer, party)
 	_push_state()
 
 
@@ -336,8 +337,9 @@ func _connected() -> bool:
 # Host: sends the current state to every client (a synced site only).
 func _push_state() -> void:
 	_pushed_progress = _progress
-	if synced and is_inside_tree() and multiplayer.is_server() and not multiplayer.get_peers().is_empty():
-		receive_state.rpc(deposited, tags_deposited, _progress, built)
+	if synced and is_inside_tree() and multiplayer.is_server():
+		for peer: int in CoopSession.run_peers(self):
+			receive_state.rpc_id(peer, deposited, tags_deposited, _progress, built)
 
 
 func _on_interacted(by: Node) -> void:

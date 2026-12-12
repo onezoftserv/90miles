@@ -313,8 +313,15 @@ func _connected() -> bool:
 
 # Host: the current state to every client.
 func _push_state() -> void:
-	if is_inside_tree() and multiplayer.is_server() and not multiplayer.get_peers().is_empty():
-		receive_state.rpc(integrity, max_integrity, fittings, _job_id())
+	if is_inside_tree() and multiplayer.is_server():
+		for peer: int in run_peers():
+			receive_state.rpc_id(peer, integrity, max_integrity, fittings, _job_id())
+
+
+## Host (coop-party-run): the clients this raft's messages go to (CoopSession.run_peers): one
+## still joining has no raft yet and asks for its state once it has (`ask_for_state`).
+func run_peers() -> Array[int]:
+	return CoopSession.run_peers(self)
 
 
 func _job_id() -> StringName:

@@ -180,3 +180,23 @@ func test_a_message_for_a_launched_raft_is_dropped() -> void:
 	assert_eq(raft.integrity, integrity, "the state is not applied")
 	assert_false(raft.stove != null and raft.stove.lit, "nor the stove's")
 	raft.free()
+
+
+# coop-party-run: a player joining mid-run has no raft until it hears the host's island; a locker or
+# stove message the host sends to everyone in that window would name a node the joiner lacks (an
+# engine error there). Those messages go only to players already in the run.
+func test_a_joiner_without_the_raft_yet_gets_no_raft_message() -> void:
+	var host := net.add_host(_setup)
+	_raft(host).refit(_fit([CAJON, FOGON]))
+	var pushed: Array[int] = []
+	var push := func(peer: int) -> void:
+		pushed.append(peer)
+		_raft(host).locker.push_now()
+		_raft(host).stove.push_now()
+	host.multiplayer.peer_connected.connect(push)
+	var bare := func(session: CoopSession) -> void: session.spawn_points = SPAWNS.duplicate()
+	var client := await net.join(bare)
+	assert_not_null(client)
+	assert_eq(pushed.size(), 1, "the host pushed as the joiner connected")
+	await wait_frames(10)
+	host.multiplayer.peer_connected.disconnect(push)
