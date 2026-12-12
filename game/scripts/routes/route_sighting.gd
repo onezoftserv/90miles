@@ -178,6 +178,15 @@ func _apply_stage() -> void:
 			prompt_id = StringName("route_%s" % route.id)
 
 
+## papo: a repair's freeing hold (the wreck's bailing) is shorter while a companion who mends faster
+## stands near the carrier; every other hold is the stage's own.
+func hold_time_for(by: Node) -> float:
+	var seconds: float = super(by)
+	if route != null and route.care_is_repair and stage() == Stage.FREE and not spurned:
+		return seconds / CompanionSkill.repair_factor_at(self)
+	return seconds
+
+
 ## The window is read again at the moment of use, not only once a frame.
 func use(by: Node) -> void:
 	_refresh()

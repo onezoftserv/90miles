@@ -63,6 +63,7 @@ var locks: DominoKeeper
 var comite: ComiteKeeper
 var inspectors: InspectorKeeper
 var consignas: ConsignaKeeper
+var companions: CompanionKeeper
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
 # This peer: the NPC whose talk its panel is playing.
@@ -186,6 +187,9 @@ func _add_roles() -> void:
 	inspectors = InspectorKeeper.new()
 	consignas = ConsignaKeeper.new()
 	roles.append_array([comite, inspectors, consignas] as Array[NpcRole])
+	# papo: the companions who join the party (asked last: it answers only for NPCs with a companion block).
+	companions = CompanionKeeper.new()
+	roles.append(companions)
 	for role: NpcRole in roles:
 		role.keeper = self
 		role.name = role.node_name()
@@ -216,13 +220,25 @@ func _place_all() -> void:
 	var index: int = travel.history.current_index()
 	var island_id: StringName = IslandSource.source_id(travel.island.layout)
 	_cells.clear()
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
+	var offered: Array[StringName] = []
+	if routes != null:
+		for route: RouteData in routes.offered:
+			offered.append(route.id)
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
-		var rule := NpcPlacement.rule_for(npc, island_id, index)
+		var rule := NpcPlacement.rule_for(npc, island_id, index, offered)
 		if rule == null or not _may_stand(npc, index) or _is_gone(id, index):
 			continue
+		# papo: a rule that names a route stands the NPC beside its carrier (the wreck's launch).
+		var anchor: Vector2i = NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id)
+		if not rule.route_id.is_empty():
+			var sighting := routes.sightings.get(rule.route_id) as RouteSighting
+			if not is_instance_valid(sighting):
+				continue
+			anchor = CreatureNav.cell_of(sighting.position)
 		# Two NPCs of one island never share a cell: the second takes the next nearest.
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id), cells_taken())
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, cells_taken())
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		_cells[id] = cell
@@ -327,14 +343,24 @@ func _on_talked(by: Node, id: StringName) -> void:
 		for role: NpcRole in roles:
 			said = role.reword(id, said, player, talk)
 		result["lines"] = said
+	var said_ids: Array[StringName] = []
+	said_ids.assign(result["lines"])
+	say_to(player, id, said_ids, result["first"])
+
+
+## Host: NPC `id` says the lines `line_ids` to `player` alone: on the host's own HUD, or sent to the
+## player's peer (`hear`). `first`: their first meeting. papo: the companion's talks come this way too.
+func say_to(player: PlayerBody, id: StringName, line_ids: Array[StringName], first: bool) -> void:
+	if player == null or line_ids.is_empty() or not session.multiplayer.is_server():
+		return
 	var lines := PackedStringArray()
-	for line_id: StringName in result["lines"]:
+	for line_id: StringName in line_ids:
 		lines.append(String(line_id))
 	var peer: int = session.peer_of(player)
 	if peer == session.multiplayer.get_unique_id():
-		_hear(id, lines, result["first"])
+		_hear(id, lines, first)
 	elif session.peer_ids().has(peer) and not session.is_dropped(peer):
-		hear.rpc_id(peer, String(id), lines, result["first"])
+		hear.rpc_id(peer, String(id), lines, first)
 
 
 # Host: the favour's steps take what they ask from `player` and its rewards are paid to them; an

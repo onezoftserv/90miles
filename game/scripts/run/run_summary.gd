@@ -11,9 +11,13 @@ extends RefCounted
 var islands_reached: int = 1
 var days: int = 1
 var length_s: float = 0.0
-## Until companions and found texts exist (npcs-dialogue) both stay 0 and the card reads "ninguno".
+## papo: companions who reached land with the party, and those met and lost (dead, left behind, or
+## still with a party that never landed). Found texts stay 0 until they exist.
 var companions_saved: int = 0
 var companions_lost: int = 0
+## papo: what became of each companion met (NPC id -> EndingRoleData.NpcEndState), which the
+## ending reads for its survivors and its slots.
+var companion_fates: Dictionary[StringName, int] = {}
 var texts_found: int = 0
 ## el-album: kinds this install's player has ever seen, and how many the album can hold.
 var album_seen: int = 0
@@ -61,12 +65,27 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 			made._add_dead(player_name, peer_id, DeathCause.of(meters), run_seed, lines, catalog, session.locale)
 		else:
 			made.add_survivor(player_name, peer_id, routes.route_left_by(peer_id), run_seed, arrival_lines, catalog, session.locale)
+	var companions := CompanionKeeper.of(session)
+	if companions != null:
+		made.set_companions(companions.fates())
 	var removed: Array[String] = session.removed_names()
 	var causes: Array[StringName] = session.removed_causes()
 	for index: int in removed.size():
 		var cause: StringName = causes[index] if index < causes.size() else DeathCause.REMOVED
 		made._add_dead(removed[index], 0, cause, run_seed, lines, catalog, session.locale)
 	return made
+
+
+## papo: the companions' fates, and the saved and lost they count to.
+func set_companions(fates: Dictionary[StringName, int]) -> void:
+	companion_fates = fates.duplicate()
+	companions_saved = 0
+	companions_lost = 0
+	for id: StringName in fates:
+		if fates[id] == EndingRoleData.NpcEndState.ARRIVED:
+			companions_saved += 1
+		else:
+			companions_lost += 1
 
 
 # A death: the cause, its label and the line this cause's next player gets.

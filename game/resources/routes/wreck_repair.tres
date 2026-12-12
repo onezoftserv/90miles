@@ -32,6 +32,7 @@ starter_id = &"lancha_varada"
 reveal_radius_tiles = 12
 seen_at_launch = true
 free_hold_s = 10.0
+care_is_repair = true
 care_steps = Array[ExtResource("2_step")]([SubResource("Resource_nails"), SubResource("Resource_resin"), SubResource("Resource_drive")])
 island_finds = Dictionary[StringName, int]({
 &"bidon": 1,

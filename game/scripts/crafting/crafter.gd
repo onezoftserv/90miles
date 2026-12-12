@@ -121,7 +121,8 @@ func recipe_time(recipe: RecipeData) -> float:
 	if fast != null and fast.tool_action_time_s >= 0.0:
 		return _wet_hands(recipe, fast.tool_action_time_s)
 	# la-practica: each level of Construcción works the tuning's share faster, on top of both.
-	return _wet_hands(recipe, recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0) * Practica.work_factor(body, recipe)))
+	# papo: a companion who builds and mends twice as fast works a raft beside the player.
+	return _wet_hands(recipe, recipe.time_s / (_skill_factor(recipe) * (oficio.work_factor(recipe) if oficio != null else 1.0) * Practica.work_factor(body, recipe) * CompanionSkill.work_factor_at(body, recipe)))
 
 
 # empapao: wet hands light a fire slower (SoakTuning.wet_hands_factor, on the recipes it names).

@@ -82,6 +82,9 @@ enum DumpTrigger {
 ## wreck-repair: further steps after the feeding, in order, each taking its own items one a use
 ## (the wreck's nails, resin, then an oar or fuel).
 @export var care_steps: Array[CareStepData] = []
+## papo: the freeing hold is a repair (the wreck's bailing), so a companion whose skill speeds
+## repairs (REPAIR_SPEED) shortens it while near; false for a carrier freed by other means (the net).
+@export var care_is_repair: bool = false
 
 @export_group("Nest")
 ## el-nido: what the carrier's nest in the sand gives when dug up (turtle_eggs); empty for no nest.

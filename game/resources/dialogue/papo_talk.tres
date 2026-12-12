@@ -1,0 +1,209 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_papo_greet_1"]
+script = ExtResource("3_line")
+id = &"papo_greet_1"
+speaker_id = &"papo"
+text_es = "¿Tú también? Siéntate, mijo, que esta lancha no se arregla mirándola."
+text_en = "You too? Sit down, mijo, this launch won't fix itself with you staring at it."
+
+[sub_resource type="Resource" id="Line_papo_greet_2"]
+script = ExtResource("3_line")
+id = &"papo_greet_2"
+speaker_id = &"papo"
+text_es = "Papo, mecánico. Treinta años en las guaguas del Estado: si no había pieza, la inventaba. Y nunca había pieza."
+text_en = "Papo, mechanic. Thirty years on the state's guaguas: no part, I invented one. And there was never a part."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_papo_greet_3"]
+script = ExtResource("3_line")
+id = &"papo_greet_3"
+speaker_id = &"papo"
+text_es = "Le hice tres balsas a la gente del barrio. To' el mundo se fue en algo mío menos yo. Mira dónde vine a parar."
+text_en = "I built three rafts for folks in the barrio. Everybody left on something of mine except me. Look where I ended up."
+emotion = 2
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_greet_1"), SubResource("Line_papo_greet_2"), SubResource("Line_papo_greet_3")])
+
+[sub_resource type="Resource" id="Line_papo_join_1"]
+script = ExtResource("3_line")
+id = &"papo_join_1"
+speaker_id = &"papo"
+text_es = "Te propongo una cosa: yo arreglo y tú cargas. Pa' donde vayas tú, voy yo. Eso sí: el pomo no se me puede secar, ¿oíste?"
+text_en = "Here's the deal: I fix, you haul. Wherever you go, I go. One thing though: my flask can't run dry, you hear?"
+emotion = 1
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_join_1")])
+
+[sub_resource type="Resource" id="Line_papo_prompt_talk"]
+script = ExtResource("3_line")
+id = &"papo_prompt_talk"
+speaker_id = &"papo"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_papo_prompt_flask"]
+script = ExtResource("3_line")
+id = &"papo_prompt_flask"
+speaker_id = &"papo"
+text_es = "Llenarle el pomo a %s"
+text_en = "Fill %s's flask"
+
+[sub_resource type="Resource" id="State_prompt_flask"]
+script = ExtResource("2_state")
+state = &"prompt_flask"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_prompt_flask")])
+
+[sub_resource type="Resource" id="Line_papo_chat_1"]
+script = ExtResource("3_line")
+id = &"papo_chat_1"
+speaker_id = &"papo"
+text_es = "Mi Chevy del cincuenta y siete tenía piezas de un Lada, de un Moskvitch y de una lavadora rusa. Y arrancaba al primer golpe, coño."
+text_en = "My '57 Chevy had parts off a Lada, a Moskvitch and a Russian washing machine. And it started first try, coño."
+text_es_soft = "Mi Chevy del cincuenta y siete tenía piezas de un Lada, de un Moskvitch y de una lavadora rusa. Y arrancaba al primer golpe."
+text_en_soft = "My '57 Chevy had parts off a Lada, a Moskvitch and a Russian washing machine. And it started first try."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_chat_2"]
+script = ExtResource("3_line")
+id = &"papo_chat_2"
+speaker_id = &"papo"
+text_es = "¿Eso? Cosa de na', mijo. Dame diez minutos."
+text_en = "That? A thing of nothing, mijo. Give me ten minutes."
+
+[sub_resource type="Resource" id="Line_papo_chat_3"]
+script = ExtResource("3_line")
+id = &"papo_chat_3"
+speaker_id = &"papo"
+text_es = "En el paradero había un cartel: «El transporte es tarea de todos». Por eso to' el mundo empujaba la guagua."
+text_en = "At the bus stop there was a sign: 'Transport is everyone's task.' That's why everybody pushed the guagua."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_papo_chat_4"]
+script = ExtResource("3_line")
+id = &"papo_chat_4"
+speaker_id = &"papo"
+text_es = "Si ves una tuerca tirada, recógela. Una tuerca es una tuerca."
+text_en = "If you see a nut lying around, pick it up. A nut's a nut."
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_chat_1"), SubResource("Line_papo_chat_2"), SubResource("Line_papo_chat_3"), SubResource("Line_papo_chat_4")])
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_1"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_1"
+speaker_id = &"papo"
+text_es = "Ahí sí. Gracias, mijo, eso es gasolina pa'l mecánico."
+text_en = "Now we're talking. Thanks, mijo, that's fuel for the mechanic."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_2"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_2"
+speaker_id = &"papo"
+text_es = "Agua. Le falta algo, pero se agradece."
+text_en = "Water. It's missing something, but I appreciate it."
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_filled_1"), SubResource("Line_papo_flask_filled_2")])
+
+[sub_resource type="Resource" id="Line_papo_flask_rum"]
+script = ExtResource("3_line")
+id = &"papo_flask_rum"
+speaker_id = &"papo"
+text_es = "¡Ron! Mijo, tú llegas a Miami cargao en hombros."
+text_en = "Rum! Mijo, you're getting to Miami carried on my shoulders."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_rum"]
+script = ExtResource("2_state")
+state = &"flask_rum"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_rum")])
+
+[sub_resource type="Resource" id="Line_papo_flask_full"]
+script = ExtResource("3_line")
+id = &"papo_flask_full"
+speaker_id = &"papo"
+text_es = "Ya 'tá lleno. Guárdalo pa' ti, que tú también tienes garganta."
+text_en = "It's full already. Keep it for you, you've got a throat too."
+
+[sub_resource type="Resource" id="State_flask_full"]
+script = ExtResource("2_state")
+state = &"flask_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_full")])
+
+[sub_resource type="Resource" id="Line_papo_flask_empty_1"]
+script = ExtResource("3_line")
+id = &"papo_flask_empty_1"
+speaker_id = &"papo"
+text_es = "El pomo 'tá seco, mijo. Y un mecánico seco es un mecánico de mal humor."
+text_en = "The flask's dry, mijo. And a dry mechanic's a cranky mechanic."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_papo_flask_empty_2"]
+script = ExtResource("3_line")
+id = &"papo_flask_empty_2"
+speaker_id = &"papo"
+text_es = "Ni una gota. Así no se aprieta ni una tuerca."
+text_en = "Not a drop. Can't tighten a single nut like this."
+emotion = 2
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_empty_1"), SubResource("Line_papo_flask_empty_2")])
+
+[sub_resource type="Resource" id="Line_papo_ending_beach"]
+script = ExtResource("3_line")
+id = &"papo_ending_beach"
+speaker_id = &"narrator"
+text_es = "Papo se baja el último. Le da dos palmadas a la borda, como a su Chevy: «Cosa de na', mijo. Diez minutos y la dejo nueva»."
+text_en = "Papo climbs down last. He pats the gunwale twice, like his old Chevy: 'A thing of nothing, mijo. Ten minutes and she's good as new.'"
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_beach"]
+script = ExtResource("2_state")
+state = &"ending_beach"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_beach")])
+
+[sub_resource type="Resource" id="Line_papo_ending_chair"]
+script = ExtResource("3_line")
+id = &"papo_ending_chair"
+speaker_id = &"narrator"
+text_es = "En la silla vacía alguien dejó un pomo de metal, abollado. Papo decía que con diez minutos se arreglaba cualquier cosa."
+text_en = "On the empty chair someone left a dented metal flask. Papo used to say ten minutes could fix anything."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_chair")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"papo"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair")])
+id = &"papo_talk"

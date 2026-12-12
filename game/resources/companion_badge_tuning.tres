@@ -21,6 +21,7 @@ gone_color = Color(0.60784314, 0.67843137, 0.71764706, 1)
 words = Dictionary[StringName, PackedStringArray]({
 &"carry": PackedStringArray("No puede caminar", "Can't walk"),
 &"cure": PackedStringArray("Pide %s", "Needs %s"),
+&"flask": PackedStringArray("El pomo vacío", "Flask's dry"),
 &"gone": PackedStringArray("Ya no 'tá", "Gone"),
 &"hurt": PackedStringArray("'Tá mal", "In a bad way"),
 &"water": PackedStringArray("Tiene sed", "Thirsty")

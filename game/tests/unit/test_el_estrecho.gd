@@ -40,7 +40,8 @@ func test_the_data_reads() -> void:
 	assert_gt(tuning.current_tiles_per_s, 0.0)
 	assert_gte(tuning.min_shark_passes, 2)
 	assert_eq(tuning.opening.size(), 2, "Spanish then English")
-	for kind: DataEnums.Ending in [DataEnums.Ending.SOLO, DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.DEVUELTO]:
+	# papo (2026-12-12): Todos is written too.
+	for kind: DataEnums.Ending in [DataEnums.Ending.SOLO, DataEnums.Ending.LOS_QUE_LLEGAMOS, DataEnums.Ending.DEVUELTO, DataEnums.Ending.TODOS]:
 		var scene := GameState.content.get_entry(&"dialogue", EndingScene.IDS[kind]) as DialogueData
 		assert_not_null(scene, "the %s scene is written" % EndingScene.IDS[kind])
 		if scene == null:
@@ -49,6 +50,10 @@ func test_the_data_reads() -> void:
 		assert_eq(scene.ending, kind)
 		for entry: DialogueStateData in scene.states:
 			for line: DialogueLineData in entry.lines:
+				# papo: a slot line has no words of its own; the companions' roles fill it.
+				if not line.slot.is_empty():
+					assert_true(line.text_es.is_empty(), "%s is a slot, not a page" % line.id)
+					continue
 				assert_false(line.text_es.is_empty() or line.text_en.is_empty(), "%s in both languages" % line.id)
 
 
@@ -253,7 +258,9 @@ func test_the_scene_is_its_pages_title_first() -> void:
 	assert_eq(english.size(), solo.size())
 	assert_ne(english[1]["text"], solo[1]["text"])
 	assert_eq(EndingScene.pages(EndingScene.NONE, GameState.content, "es"), [] as Array[Dictionary])
-	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es"), [] as Array[Dictionary], "not written yet")
+	# papo (2026-12-12): Todos is written; with no companion its beach slot adds nothing.
+	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es")[0]["text"], "Todos.")
+	assert_eq(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es").size(), 4, "the empty chair slot is no page by itself")
 
 
 func test_a_returned_party_has_no_arrival_lines() -> void:

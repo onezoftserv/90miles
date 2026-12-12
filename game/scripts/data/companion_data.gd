@@ -28,6 +28,24 @@ enum Ability {
 @export var thirst_drain_mult: float = 1.0
 ## Share of a normal ration (Yunior 0.5).
 @export var consumption_mult: float = 1.0
+## papo: health lost each second while thirst is at 0.
+@export var parched_health_per_s: float = 0.5
+## papo: health won back each second while thirst is above 0, up to the cap.
+@export var health_regen_per_s: float = 0.05
+
+@export_group("Flask")
+## papo: what the flask holds when full; 0 means no flask (every other companion).
+@export var flask_max: float = 0.0
+## What one swig takes from the flask and gives to thirst.
+@export var flask_sip: float = 20.0
+## A swig is taken once thirst is at or under this.
+@export var flask_sip_below: float = 60.0
+## Item id -> flask units one of it pours in (a cup of rain, a coconut, the rum).
+@export var flask_fills: Dictionary[StringName, float] = {}
+## The Ánimo aura (animo_auras.tres) it carries while the flask holds something, and while it is
+## empty. Empty ids carry none.
+@export var flask_full_aura_id: StringName = &""
+@export var flask_empty_aura_id: StringName = &""
 
 @export_group("Movement")
 ## Base walk speed factor (Tomas 0.5).
@@ -56,6 +74,8 @@ enum Ability {
 @export var abilities: Array[Ability] = []
 ## Range in tiles for ROPE_THROW.
 @export var ability_range_tiles: float = 0.0
+## papo: its BUILD_SPEED and REPAIR_SPEED modifiers work on a worker within this many tiles.
+@export var skill_range_tiles: float = 4.0
 
 @export_group("Statuses")
 ## Local status ids (from statuses) active when met.
@@ -65,4 +85,4 @@ enum Ability {
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
-	return {&"acts_as_background_ids": &"backgrounds"}
+	return {&"acts_as_background_ids": &"backgrounds", &"flask_fills": &"items"}
