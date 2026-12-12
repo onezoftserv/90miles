@@ -144,12 +144,21 @@ static func ask_key(climate: ClimateState) -> int:
 
 
 func _process(delta: float) -> void:
-	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+	if not _is_live_host():
 		return
 	_discover_s += delta
 	if _discover_s >= DISCOVER_EVERY_S:
 		_discover_s = 0.0
 		discover_check()
+
+
+## The session's host with a connected peer: a peer dropped under the host-lost screen answers
+## nothing, and asking it every frame prints an engine error.
+func _is_live_host() -> bool:
+	if not is_instance_valid(_session):
+		return false
+	var peer: MultiplayerPeer = _session.multiplayer.multiplayer_peer
+	return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and _session.multiplayer.is_server()
 
 
 func _exit_tree() -> void:
