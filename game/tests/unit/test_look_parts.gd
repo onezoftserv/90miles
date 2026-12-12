@@ -9,9 +9,12 @@ extends GutTest
 
 const ROOT: String = "res://assets/art/characters"
 const FIXTURE_ROOT: String = "res://tests/fixtures/art/look"
+## caras-conocidas: hair_dayana, hair_el_chino and hair_papo are the companions' own heads
+## (tools/art/companions.py), hairs like the rest.
 const SHIPPED: Array[String] = [
 	"body_man", "body_woman", "hair_0", "hair_1", "hair_2", "hair_3", "hair_4", "hair_5", "hair_6",
-	"hair_7", "hair_cap", "outfit_tee_shorts", "outfit_uniform",
+	"hair_7", "hair_cap", "hair_dayana", "hair_el_chino", "hair_papo", "outfit_tee_shorts",
+	"outfit_uniform",
 ]
 const BODIES: Array[String] = ["body_man", "body_woman"]
 ## The body every overlay is rimmed over (look_parts.json "over"); both bodies share its mask.
@@ -60,7 +63,7 @@ func _colours(image: Image) -> Dictionary:
 	return keys
 
 
-func test_the_shipped_parts_are_the_two_bodies_nine_hairs_and_two_outfits() -> void:
+func test_the_shipped_parts_are_the_two_bodies_twelve_hairs_and_two_outfits() -> void:
 	var ids: Array[String] = []
 	for id: StringName in _catalog().list_ids(&"parts"):
 		ids.append(String(id))

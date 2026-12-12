@@ -14,7 +14,8 @@ signal launch_seen(route_id: StringName, peer: int)
 ## Host: `peer`'s launch of `route_id` was refused because the raft's lashings would not hold
 ## (la-travesia "Las amarras").
 signal launch_refused(route_id: StringName, peer: int)
-## Host (el-tigre): a hunting tiger rammed the raft that left on `route_id`; it lost `integrity`.
+## Host (el-tigre, la-jefa-avisa): a hunting tiger heard the raft that left on `route_id` and follows
+## it out: the crossing carries one pass of hers that takes `integrity` unless it is shooed.
 signal launch_rammed(route_id: StringName, integrity: float)
 ## Host (fishing-boat): `peer` signalled the carrier of `route_id` and it did not stop: its roll
 ## failed, or it was already asked this in-game hour. Nothing was spent and nobody left.
@@ -49,6 +50,9 @@ var departure_fittings: Dictionary[StringName, Array] = {}
 ## Host (fogon-a-bordo): route id -> the stove and pot of the raft that left (Raft.stove_to_sea),
 ## empty for a raft with no stove and every other vessel.
 var departure_stove: Dictionary[StringName, Dictionary] = {}
+## Host (la-jefa-avisa): route id -> what the tiger's pass at sea takes from the raft that left
+## while she hunted within earshot of its launch (0 or absent: she did not hear it).
+var departure_ram: Dictionary[StringName, float] = {}
 ## dolphins, fishing-boat: route id -> the carrier seen off the beach, on every peer.
 var sightings: Dictionary[StringName, RouteSighting] = {}
 ## Host (fishing-boat): route id -> the in-game hour (`ask_key`) its carrier was last asked.
@@ -398,11 +402,14 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		peers.append(peer_of(rider))
 	RouteLauncher.spend(route, sender, riders)
 	departure_integrity[route_id] = _structure_integrity(route)
-	# el-tigre: a hunting tiger rams a raft that leaves its island, once.
+	# el-tigre, la-jefa-avisa: a hunting tiger that hears a raft leave its island follows it out once.
+	# The raft sets out whole (the lashings floor reads what it launched with); her pass comes at sea,
+	# warned like a fin, and takes her vessel damage unless a rider shoos her off.
+	departure_ram.erase(route_id)
 	if route.vessel == DataEnums.Vessel.RAFT:
-		var rammed: float = TigerHunt.ram_for(_session)
+		var rammed: float = TigerHunt.ram_for(_session, anchor)
 		if rammed > 0.0:
-			departure_integrity[route_id] = maxf(departure_integrity[route_id] - rammed, 1.0)
+			departure_ram[route_id] = rammed
 			launch_rammed.emit(route_id, rammed)
 	departure_fittings[route_id] = _structure_fittings(route)
 	departure_stove[route_id] = _structure_stove(route)

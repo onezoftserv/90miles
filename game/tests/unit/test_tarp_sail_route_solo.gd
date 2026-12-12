@@ -91,7 +91,10 @@ func test_the_route_loads_from_data() -> void:
 	var brisa := GameState.content.get_entry(&"weather", &"brisa") as WeatherData
 	assert_not_null(brisa)
 	assert_true(brisa.sails_work)
-	assert_eq(brisa.trigger, WeatherData.Trigger.SCRIPTED, "never rolled: the squall leaves it")
+	# Re-pinned 2026-12-12 (el-alisio): this pinned a trade wind that only a squall left behind. It is
+	# now in the phase roll too, weighted to the reef's and the coast cay's mornings (test_el_alisio.gd).
+	assert_eq(brisa.trigger, WeatherData.Trigger.PHASE_ROLL, "rolled on some mornings, by chain")
+	assert_eq(brisa.roll_weight, 0.0, "never on a chain that does not name it")
 	assert_eq((GameState.content.get_entry(&"weather", &"squall") as WeatherData).followed_by_weather_id, &"brisa")
 	assert_eq(ContentValidator.validate(GameState.content), PackedStringArray())
 

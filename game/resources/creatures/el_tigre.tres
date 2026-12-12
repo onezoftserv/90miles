@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
-[ext_resource type="SpriteFrames" path="res://assets/art/creatures/reef_shark_frames.tres" id="3_frames"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/el_tigre_frames.tres" id="3_frames"]
 
 [sub_resource type="Resource" id="Resource_boss"]
 script = ExtResource("2_rule")
@@ -20,10 +20,10 @@ name_es = "El Tigre"
 name_en = "El Tigre (tiger shark)"
 sight_line_es = "Esa aleta es muy grande pa' ser de las otras. Es la Jefa."
 sight_line_en = "That fin is too big to be one of the others. It's la Jefa."
-description_es = "Cuatro metros, un solo ojo y una boya de nasa enredá en la cola desde hace quién sabe. Ramón le dice la Jefa. Ronda el cayo y no necesita sangre: al que nada en lo hondo le cae atrás. Y la balsa que sale mientras ella ronda, la embiste."
-description_en = "Four metres, one eye and a lobster-trap float tangled in its tail since who knows when. Ramón calls it la Jefa. It circles the cay and needs no blood: it comes for anyone swimming in the deep. And a raft that leaves while it circles gets rammed."
-hint_es = "No nades en lo hondo. Si te ronda, cuando saque la aleta y abra la boca, dale en las agallas: se va un rato. Sal con la balsa cuando no esté."
-hint_en = "Do not swim in the deep. If it circles you, when the fin comes up and the mouth opens, hit the gills: it leaves for a while. Launch the raft while it is gone."
+description_es = "Cuatro metros, un solo ojo y una boya de nasa enredá en la cola desde hace quién sabe. Ramón le dice la Jefa. Ronda el cayo y no necesita sangre: al que nada en lo hondo le cae atrás. Y la balsa que sale cuando ella anda cerca, la sigue mar afuera pa' embestirla."
+description_en = "Four metres, one eye and a lobster-trap float tangled in its tail since who knows when. Ramón calls it la Jefa. It circles the cay and needs no blood: it comes for anyone swimming in the deep. And a raft that leaves while it is near gets followed out to sea and rammed."
+hint_es = "No nades en lo hondo. Si te ronda, cuando saque la aleta y abra la boca, dale en las agallas: se va un rato. Sal con la balsa cuando 'té lejos, y si te sigue, espántala como a cualquier aleta."
+hint_en = "Do not swim in the deep. If it circles you, when the fin comes up and the mouth opens, hit the gills: it leaves for a while. Launch the raft while it is far off, and if it follows, shoo it like any fin."
 category = 0
 sprite_frames = ExtResource("3_frames")
 health = 300

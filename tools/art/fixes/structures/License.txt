@@ -36,6 +36,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: turtle_nest.png (two 16x16 frames: the sand mound and the dug pit with broken shells), in master palette colours; the builder rims each frame
 
+Work: 90 Millas world object hand work (art-objetos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: nasa.png, tendedero.png, jaba_abierta.png, caldero.png, animo_places.png, chest.png, domino_box.png, comite_post.png, bottle_wreck.png, buried_cache.png, manual_stand.png, manual_page.png, cave_cache.png, rite_flowers.png and promise_candle.png (the fifteen world objects that drew themselves from rectangles, one frame per look), in master palette colours; the builder rims each frame
+
 Work: 90 Millas camp lean-to hand work (los-parajes)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

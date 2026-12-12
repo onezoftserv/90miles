@@ -256,6 +256,9 @@ func current_line(locale: String = "es") -> String:
 				var seen_early: float = crossing.tuning.vigia_lead_s if crossing.warned_early(index) else 0.0
 				var warn_at: float = maxf(beat.time_s - crossing.tuning.shark_lead_s - seen_early, 0.0)
 				if _showing(now, warn_at) and not crossing.is_shooed(beat):
+					# la-jefa-avisa: the tiger's pass is named as hers.
+					if crossing.is_boss_pass(index):
+						return HudText.pick(text.boss_east if beat.side() == CrossingBeat.Side.EAST else text.boss_west, locale)
 					return HudText.pick(text.fin_east if beat.side() == CrossingBeat.Side.EAST else text.fin_west, locale)
 	for beat: CrossingBeat in crossing.early_beats():
 		return HudText.pick(text.early_rock if beat.kind == CrossingBeat.Kind.ROCK else text.early_debris, locale)

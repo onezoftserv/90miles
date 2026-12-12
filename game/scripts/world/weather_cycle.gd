@@ -10,6 +10,10 @@ extends RefCounted
 ## the weather is announced like a rolled one. Shortly before that the forecast flag goes up
 ## (weather_forecast) and stays up until the weather starts. With rolls_enabled false the pressure
 ## stands still too.
+## el-alisio: the roll weighs each state by the chain family of the island the run is on
+## (family_source; WeatherData.chain_families and family_weights), and once a run seed is set
+## (seed_rolls) each roll draws from dice of its own, seeded by the run seed and the roll's place,
+## so a run's weather repeats with its seed.
 
 ## `weather_id` was rolled and will start in `starts_in_s`.
 signal weather_warned(weather_id: StringName, starts_in_s: float)
@@ -18,6 +22,8 @@ signal weather_changed(weather_id: StringName)
 signal weather_forecast(weather_id: StringName)
 
 const DEFAULT_ID: StringName = &"calm"
+## el-alisio: no chain family known (no family source, or one that answers none).
+const NO_FAMILY: int = -1
 ## Float slack when a countdown reaches zero.
 const EPSILON_S: float = 0.000001
 
@@ -35,10 +41,17 @@ var forecast: bool = false
 ## Host: islands reached so far (1 on the first), which sets how fast the pressure rises. Unset
 ## or no longer valid, the run counts as on its first island.
 var islands_source: Callable = Callable()
+## Host (el-alisio): the chain family (a DataEnums.ChainFamily) of the island the run is on, which
+## weighs the phase roll. Unset, no longer valid or answering no family, the cycle knows none and
+## every state rolls at its roll_weight.
+var family_source: Callable = Callable()
 
 var _states: Dictionary[StringName, WeatherData] = {}
 var _rolled: Array[WeatherData] = []
 var _rng: RandomNumberGenerator
+# el-alisio: the run seed the phase rolls draw from, and whether one was set (seed_rolls).
+var _run_seed: int = 0
+var _seeded: bool = false
 
 
 func _init(states: Array[WeatherData], rng: RandomNumberGenerator = null) -> void:
@@ -55,21 +68,53 @@ func knows(id: StringName) -> bool:
 	return _states.has(id)
 
 
-## Host: a phase began, so roll unless a weather is warned or running.
-func on_phase_started(phase: DataEnums.DayPhase) -> void:
+## Host: a phase began on `day`, so roll unless a weather is warned or running. The states are
+## weighed for the chain family the run is on (chain_family); a seeded cycle draws from that roll's
+## own dice (roll_seed), any other from its generator.
+func on_phase_started(phase: DataEnums.DayPhase, day: int = 0) -> void:
 	if not rolls_enabled or pending != null or current_left_s > 0.0:
 		return
+	var family: int = chain_family()
 	var total: float = 0.0
 	for state: WeatherData in _rolled:
-		total += _weight(state, phase)
+		total += _weight(state, phase, family)
 	if total <= 0.0:
 		return
-	var pick: float = _rng.randf() * total
+	var pick: float = _dice(phase, day).randf() * total
 	for state: WeatherData in _rolled:
-		pick -= _weight(state, phase)
+		pick -= _weight(state, phase, family)
 		if pick < 0.0:
 			_begin(state)
 			return
+
+
+## Host (el-alisio): from now on every phase roll draws from dice seeded by `run_seed` and the
+## roll's place (roll_seed). WorldSky.start_at calls it when a run starts.
+func seed_rolls(run_seed: int) -> void:
+	_run_seed = run_seed
+	_seeded = true
+
+
+## Whether the phase rolls draw from seeded dice (seed_rolls was called).
+func is_seeded() -> bool:
+	return _seeded
+
+
+## el-alisio: the seed of the phase roll of `phase` on `day` with `islands` reached, in the run
+## `run_seed`: the integer of the first 15 hex digits of the SHA-256 of their text, as IslandSeeds
+## does (never the engine's own hashing), so it is the same on every platform.
+static func roll_seed(run_seed: int, day: int, phase: DataEnums.DayPhase, islands: int) -> int:
+	return ("%d|%d|%d|%d|tiempo" % [run_seed, day, phase, islands]).sha256_text().substr(0, 15).hex_to_int()
+
+
+## The chain family the roll weighs by: family_source's answer when it is a family, else NO_FAMILY.
+func chain_family() -> int:
+	if not family_source.is_valid():
+		return NO_FAMILY
+	var value: Variant = family_source.call()
+	if not value is int or int(value) < 0:
+		return NO_FAMILY
+	return int(value)
 
 
 ## Announces `id` now (or starts it at once when it has no warning lead).
@@ -134,22 +179,39 @@ func apply(weather_id: StringName, left_s: float, pending_id: StringName, pendin
 		weather_changed.emit(weather_id)
 
 
-## Chance in 0..1 that `id` is the roll among `states` in `phase`.
-static func chance_of(states: Array[WeatherData], id: StringName, phase: DataEnums.DayPhase) -> float:
+## Chance in 0..1 that `id` is the roll among `states` in `phase` on an island of chain `family`
+## (NO_FAMILY: none known).
+static func chance_of(states: Array[WeatherData], id: StringName, phase: DataEnums.DayPhase, family: int = NO_FAMILY) -> float:
 	var total: float = 0.0
 	var mine: float = 0.0
 	for state: WeatherData in states:
-		var weight: float = _weight(state, phase)
+		var weight: float = _weight(state, phase, family)
 		total += weight
 		if state.id == id:
 			mine = weight
 	return mine / total if total > 0.0 else 0.0
 
 
-static func _weight(state: WeatherData, phase: DataEnums.DayPhase) -> float:
+## el-alisio: a state's weight in `phase` on chain `family`: none outside its allowed phases; none on
+## a family its chain_families leave out (with no family known, none for a state that lists any);
+## else its family weight where its data names the family, its roll_weight otherwise.
+static func _weight(state: WeatherData, phase: DataEnums.DayPhase, family: int = NO_FAMILY) -> float:
 	if not state.allowed_phases.is_empty() and not state.allowed_phases.has(phase):
 		return 0.0
+	if not state.chain_families.is_empty() and (family < 0 or not state.chain_families.has(family)):
+		return 0.0
+	if family >= 0 and state.family_weights.has(family):
+		return maxf(float(state.family_weights[family]), 0.0)
 	return maxf(state.roll_weight, 0.0)
+
+
+# The generator a phase roll draws from: dice of its own when the cycle is seeded, else the cycle's.
+func _dice(phase: DataEnums.DayPhase, day: int) -> RandomNumberGenerator:
+	if not _seeded:
+		return _rng
+	var dice := RandomNumberGenerator.new()
+	dice.seed = roll_seed(_run_seed, day, phase, islands_reached())
+	return dice
 
 
 func _advance_pressure(delta: float) -> void:

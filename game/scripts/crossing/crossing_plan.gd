@@ -17,6 +17,9 @@ var events: Array[RefCounted] = []
 ## added while the crossing ran. They keep their place after the sorted ones on every peer, so the
 ## indexes the wire names (fins, shooed passes, taken flotsam) never move.
 var appended: int = 0
+## Host (la-jefa-avisa): the tiger's pass TigerPass added to this plan, or null. Not sent: the
+## crossing sends its index in the play state ("boss").
+var boss_beat: RefCounted = null
 
 
 static func create(length: float, list: Array[RefCounted] = []) -> CrossingPlan:

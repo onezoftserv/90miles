@@ -126,9 +126,18 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 	prepare_next()
 
 
+## el-alisio: the chain family (a DataEnums.ChainFamily) of the island the party is on, read from its
+## layout, which weighs the host's weather roll; WeatherCycle.NO_FAMILY with no island.
+func chain_family() -> int:
+	if not is_instance_valid(island) or island.layout == null:
+		return WeatherCycle.NO_FAMILY
+	return island.layout.chain_family
+
+
 ## coop-full-run: the island the party sails to next starts generating on a worker thread now, on
 ## every peer, so the travel there does not freeze the game (IslandSource.prepare). Nothing until
-## the run seed is known (a client hears it with the world state), and nothing for a handmade island.
+## the run seed is known (a client hears it with the world state); a handmade island with parajes
+## rules is dressed for the run seed the same way (los-parajes).
 func prepare_next() -> void:
 	if session == null or island == null or island.layout == null:
 		return
