@@ -37,3 +37,7 @@ leash_tiles = 6.0
 drifts_with_wind = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_reef")])
 drawn_shape = &"aguaviva"
+hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"REST": &"jelly_sting"
+})

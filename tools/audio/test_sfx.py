@@ -32,6 +32,9 @@ GENERATED_IDS = {
     # 2026-12-10, changes radio-de-faena and el-monte-suena: the work radio, and the near shore,
     # the inland and the lagoon beds.
     "radio_faena", "surf", "monte", "laguna",
+    # 2026-12-12, change la-bulla: creature hits, tells and cries, the swing, the puff, the boss, the
+    # sightings, the turtle's care, the raft stove and locker, the Recuerdos page and chime.
+    "hit_flesh", "hit_shell", "hit_fish", "creature_death", "swing", "crab_click", "shark_lunge", "moray_rise", "jelly_sting", "picua_dart", "gull_squawk", "hutia_squeak", "boss_sting", "boss_rage", "big_splash", "dolphin_chatter", "boat_horn", "net_cut", "munch", "fire_light", "locker_open", "page_turn", "keepsake_pick",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="CreatureSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/creature_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+near_tiles = 6.0
+hear_tiles = 22.0
+far_db = -16.0
+pan_tiles = 18.0
+pan_max = 0.8
+default_hurt_id = &"hit_flesh"
+swing_id = &"swing"
+death_puff_id = &"creature_death"
+death_match_px = 24.0
+death_match_s = 1.0
+boss_sting_id = &"boss_sting"
+boss_rage_id = &"boss_rage"
+sighting_sound_ids = Dictionary[StringName, StringName]({
+&"dolphins": &"dolphin_chatter",
+&"fishing_boat": &"boat_horn"
+})
+carrier_freed_id = &"net_cut"
+carrier_fed_id = &"munch"
+stove_lit_id = &"fire_light"
+stove_scan_s = 0.5
