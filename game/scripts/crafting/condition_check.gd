@@ -93,6 +93,10 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			return clock_holds(condition, actor.climate)
 		K.STRUCTURE_BUILT:
 			return _structure_built(actor, condition.ref_id)
+		K.STRUCTURE_FITTED:
+			return _structure_fitted(actor, condition.ref_id)
+		K.SKILL_AT_LEAST:
+			return _skill_level(actor, condition.skill) >= roundi(condition.amount)
 		K.PLAYERS_AT_LEAST:
 			if not party.is_empty():
 				return party.size() >= roundi(condition.amount)
@@ -139,6 +143,21 @@ static func _structure_built(actor: PlayerBody, recipe_id: StringName) -> bool:
 		if node.get_meta(&"recipe_id", &"") == recipe_id:
 			return true
 	return false
+
+
+# tarp-sail: a structure on the island (a raft) carries the fitting `fitting_id` (its `fittings`).
+static func _structure_fitted(actor: PlayerBody, fitting_id: StringName) -> bool:
+	for node: Node in actor.get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+		var fitted: Variant = node.get(&"fittings")
+		if fitted is Array and (fitted as Array).has(fitting_id):
+			return true
+	return false
+
+
+# gulf-stream: the actor's level of `skill` by practice (la-practica), 0 with none.
+static func _skill_level(actor: PlayerBody, skill: DataEnums.Skill) -> int:
+	var practica := Practica.of(actor)
+	return practica.level(skill) if practica != null else 0
 
 
 static func _fire_within(actor: PlayerBody, within_px: float) -> bool:

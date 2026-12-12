@@ -96,6 +96,8 @@ var early: Dictionary[int, bool] = {}
 var bailers: Dictionary[int, float] = {}
 ## vela-de-lona (crossing "Tarp sail"): a fitted raft's sail: its state, its pace and its points.
 var sail: CrossingSail = CrossingSail.new()
+## tarp-sail, gulf-stream: the sideways drift of a route that rides a wind or a current.
+var drift: CrossingDrift = CrossingDrift.new()
 ## lo-que-se-lleva-el-mar (crossing "What the sea takes"): what fell from riders' hands and floats.
 var overboard: CrossingOverboard = CrossingOverboard.new()
 ## golpe-de-mar (crossing "Golpe de mar"): who holds on, and the swells that landed.
@@ -352,6 +354,8 @@ func advance(delta: float) -> void:
 	elapsed_s += delta * sail.pace(self) * fe.pace(self)
 	fe.count(self, delta)
 	steer.step(delta, tuning, _active_paddlers(), in_blow())
+	# tarp-sail, gulf-stream: the wind or the current pushes the vessel east (never on the coast).
+	drift.step(self, delta)
 	# Leaks drain before this step's beats fire, so a leak opened now drains from the next step.
 	_drain_leaks(delta)
 	_watch_bow(delta)
@@ -787,6 +791,7 @@ func play_state() -> Dictionary:
 	play["troll"] = troll.to_array()
 	play["late"] = plan.late_array() if plan != null else []
 	play["bottle"] = bottle.taker
+	play["drift"] = drift.offset_tiles
 	return play
 
 
@@ -828,6 +833,7 @@ func apply_play(play: Dictionary) -> void:
 	if play.get("crew") is Dictionary:
 		_apply_crew(play["crew"])
 	sail.read(play.get("sail"), self)
+	drift.read(play.get("drift"), self)
 
 
 # Clients: the host's stations (coop-hands "Raft stations"): the lookout (a rider, or 0), the beats
@@ -1545,6 +1551,13 @@ func _finish() -> void:
 	result.maximum = integrity.maximum
 	result.launched = integrity.started
 	result.fittings = fittings.duplicate()
+	result.drift_offset_tiles = drift.offset_tiles
+	# tarp-sail, gulf-stream: carried past the next island, every living rider struggles ashore spent.
+	var overshot: bool = drift.overshot(route)
+	for peer: int in _peers:
+		var spent := body_of(peer)
+		if overshot and spent != null and not spent.meters.dead:
+			spent.meters.spend_energy(drift.tuning.overshoot_energy)
 	for peer: int in _peers:
 		var body := body_of(peer)
 		var state: Rider = rider_state(peer)

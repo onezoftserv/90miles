@@ -38,7 +38,9 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## rolled routes line only); it was 54886367…19f1.
 ## Re-recorded 2026-12-12 (turtle-route: a fifth row in the reef's route table changes the rolled
 ## routes line); it was 34c66f49…3cde.
-const FALLBACK_HASH: String = "61d0a38c348532ac0aa3ffd7775ae1c530adc166594933ebb4441dc9665a7963"
+## Re-recorded 2026-12-12 (tarp-sail, wreck-repair, gulf-stream: three more rows in the reef's route
+## table change the rolled routes line); it was 61d0a38c…7963.
+const FALLBACK_HASH: String = "6ad2f888ed57e3c5142e7473b067f77af321ad548951c732d397082ef618c8bf"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 
