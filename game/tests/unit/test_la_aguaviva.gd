@@ -111,3 +111,23 @@ func test_a_spear_kills_it() -> void:
 	var candidates: Array[Node] = [jelly]
 	assert_eq(Pelea.new().swing(body, candidates, 0.0), Pelea.Outcome.KILLED)
 	assert_false(body.meters.has_status(DataEnums.Status.STUNG))
+
+
+## rumbo-fijo (creatures-ai "Behaviour never reads an object id"): its wander comes from its spawn
+## name, never from its object id, so a seed plays the same run whatever else was made first.
+func test_its_wander_does_not_depend_on_its_object_id() -> void:
+	var paths: Array[PackedVector2Array] = []
+	var ids: Array[int] = []
+	for attempt: int in 2:
+		var jelly := rig.creature(&"aguaviva", Vector2i(14, 12))
+		jelly.name = &"Creature7"
+		ids.append(jelly.get_instance_id())
+		var path := PackedVector2Array()
+		for step: int in 40:
+			rig.run(0.5)
+			path.append(jelly.position)
+		paths.append(path)
+		rig.creatures.erase(jelly)
+		jelly.free()
+	assert_ne(ids[0], ids[1], "two objects, two ids")
+	assert_eq(paths[0], paths[1], "one wander")
