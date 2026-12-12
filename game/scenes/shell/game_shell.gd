@@ -713,7 +713,9 @@ func _on_route_started(route_id: StringName, peer_ids: Array[int]) -> void:
 	fitted.assign(routes.departure_fittings.get(route_id, []))
 	# fogon-a-bordo: the raft's stove and its pot go aboard (the host's; empty on a client).
 	var stove_state: Dictionary = routes.departure_stove.get(route_id, {})
-	var crossing := Crossing.launch(session, route, peer_ids, integrity, DataEnums.DistanceBand.COAST, _crossing_rng, fitted, stove_state)
+	# la-jefa-avisa: the tiger that heard this raft leave follows it out (the host's; 0 on a client).
+	var tiger_hit: float = routes.departure_ram.get(route_id, 0.0)
+	var crossing := Crossing.launch(session, route, peer_ids, integrity, DataEnums.DistanceBand.COAST, _crossing_rng, fitted, stove_state, tiger_hit)
 	CrossingCreatures.attach(crossing, island.layout.chain_family, DataEnums.DistanceBand.COAST)
 	crossing.ended.connect(_on_crossing_ended.bind(crossing))
 	crossings.append(crossing)

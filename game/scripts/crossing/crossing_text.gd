@@ -15,6 +15,9 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var squall_near: PackedStringArray
 @export var fin_west: PackedStringArray
 @export var fin_east: PackedStringArray
+## la-jefa-avisa: the tiger's pass, by side, in place of a fin's line.
+@export var boss_west: PackedStringArray
+@export var boss_east: PackedStringArray
 @export var leak: PackedStringArray
 ## coop-hands "Vigía": the line when a lookout takes the bow, and the lookout's early call of a rock
 ## and of debris still beyond the sea's north edge.
