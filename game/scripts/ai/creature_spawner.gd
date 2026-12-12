@@ -34,6 +34,8 @@ var raid: RaidDirector = RaidDirector.new()
 
 ## noisy-nests, perro-flaco: the creatures that stand at posts on this island (host only).
 var posts: Array[Node2D] = []
+## el-norte: the reefs' clock (levels by the stay, from the island's stage); a test may hand its own.
+var norte_tuning: NorteTuning = NorteTuning.standard()
 ## el-rastro: the island's trail of tracks, on every peer (null before `setup`).
 var trails: TrailKeeper = null
 
@@ -99,6 +101,8 @@ func _begin() -> void:
 	world.island_age_s = 0.0 if _island_index() > 1 else INF
 	# la-vigilancia: the stay is counted on every island, the first included.
 	world.stay_s = 0.0
+	# el-norte: a new island's sea is calm.
+	_write_norte(0)
 	spawn_permanent()
 	WeatherManager.phase_changed.connect(apply_phase)
 	apply_phase(WeatherManager.phase())
@@ -125,6 +129,8 @@ func _physics_process(delta: float) -> void:
 		# landing): the time it takes to build one is not waiting.
 		if not world.rafts().is_empty():
 			world.stay_s += maxf(delta, 0.0)
+		# el-norte: on the reefs the sea builds with that same stay.
+		_write_norte(norte_tuning.level_for(world.stay_s, stage))
 		watch.step(delta)
 		raid.step(delta)
 
@@ -167,6 +173,14 @@ func check_fires() -> void:
 			for i: int in living.size() / 2:
 				_remove(living[living.size() - 1 - i])
 	_fire_seen = burning
+
+
+# Host (el-norte): the island's norte level is `level`; a change goes to every client with the sky.
+func _write_norte(level: int) -> void:
+	if session == null or session.sky == null:
+		return
+	if session.sky.set_norte(level):
+		session.send_sky()
 
 
 ## The island's number in the run (1-based).

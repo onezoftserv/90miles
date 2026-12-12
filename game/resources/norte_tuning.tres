@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="NorteTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/norte_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+from_stage = 1
+after_s = Array[float]([240.0, 420.0, 600.0])
+crossing_stages = Array[int]([1, 2, 4])
+sound_id = &"thunder"
+sound_db = -24.0
+line_s = 4.5
+lines_es = PackedStringArray("El mar se 'tá picando del norte. Mientras más esperemos, más fea se pone la salida.", "Ya 'tá entrando el norte. Cada hora aquí es más mar allá afuera.", "Entró el norte con to'. Salir ahora es jugársela, pero quedarse no lo arregla.")
+lines_en = PackedStringArray("The sea's picking up from the north. The longer we wait, the uglier the way out.", "The norte's coming in. Every hour here is more sea out there.", "The norte's in for real. Going out now is a gamble, but staying won't fix it.")
+hints_es = PackedStringArray("Mar picado", "Norte", "Norte duro")
+hints_en = PackedStringArray("Choppy sea", "Norte", "Hard norte")

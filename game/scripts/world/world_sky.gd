@@ -11,6 +11,10 @@ const TUNING_PATH: String = "res://resources/day_cycle.tres"
 const PRESSURE_PATH: String = "res://resources/squall_pressure.tres"
 ## Optional in a host state (squall-pressure): 1 while a squall is forecast.
 const FORECAST_KEY: String = "forecast"
+## Optional in a host state (el-norte): the norte level of the island the party is on (0 calm).
+const NORTE_KEY: String = "norte"
+## The highest norte level a host state may carry: a sanity bound, far above the data's levels.
+const NORTE_MAX: int = 8
 const WEATHER_TYPE: StringName = &"weather"
 const STATE_KEYS: Array[String] = ["time_of_day_s", "day", "weather", "weather_left_s", "pending", "pending_in_s"]
 
@@ -18,6 +22,9 @@ var clock: DayClock = DayClock.new()
 var weather: WeatherCycle
 var climate: ClimateState = ClimateState.new()
 var tuning: DayCycleTuning
+## el-norte: how far the sea has built on the island the party is on (NorteTuning levels, 0 calm).
+## The host writes it through `set_norte`; it travels to clients in the sky's state.
+var norte: int = 0
 
 
 func _init(states: Array[WeatherData], day_tuning: DayCycleTuning, rng: RandomNumberGenerator = null) -> void:
@@ -57,6 +64,17 @@ func advance(delta: float) -> void:
 	_write_climate()
 
 
+## el-norte: the island's norte level is now `level` (clamped to 0..NORTE_MAX). Returns true when it
+## changed, and `changed` goes out so the HUD reads it.
+func set_norte(level: int) -> bool:
+	var clamped: int = clampi(level, 0, NORTE_MAX)
+	if clamped == norte:
+		return false
+	norte = clamped
+	changed.emit()
+	return true
+
+
 ## The CanvasModulate colour: the phase colour blended from the previous phase's over
 ## blend_s, times the weather's tint.
 func tint() -> Color:
@@ -83,6 +101,7 @@ func to_state() -> Dictionary:
 		"pending": weather.pending.id if weather.pending != null else &"",
 		"pending_in_s": weather.pending_in_s,
 		FORECAST_KEY: 1 if weather.forecast else 0,
+		NORTE_KEY: norte,
 	}
 
 
@@ -94,6 +113,7 @@ func apply_state(state: Dictionary) -> bool:
 	clock.set_time(float(state["time_of_day_s"]), int(state["day"]))
 	weather.apply(StringName(state["weather"]), float(state["weather_left_s"]), StringName(state["pending"]), float(state["pending_in_s"]))
 	weather.apply_forecast(int(state.get(FORECAST_KEY, 0)) != 0)
+	norte = clampi(int(state.get(NORTE_KEY, 0)), 0, NORTE_MAX)
 	_write_climate()
 	if clock.phase() != before:
 		clock.phase_changed.emit(clock.phase())
@@ -110,6 +130,8 @@ func _state_is_valid(state: Dictionary) -> bool:
 	if not state["day"] is int or int(state["day"]) < 1:
 		return false
 	if state.has(FORECAST_KEY) and not state[FORECAST_KEY] is int:
+		return false
+	if state.has(NORTE_KEY) and not state[NORTE_KEY] is int:
 		return false
 	if not (state["weather"] is StringName or state["weather"] is String) or not weather.knows(StringName(state["weather"])):
 		return false

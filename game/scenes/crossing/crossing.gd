@@ -175,6 +175,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 				if child.has_method(&"closes_act"):
 					closes_act = child.call(&"closes_act")
 				break
+		# el-norte: the sea the party waited into on the island it leaves rolls the crossing rougher.
+		stage += norte_stages(session)
 		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
 		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
 		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
@@ -230,6 +232,15 @@ static func under_way(session: CoopSession) -> Array[Crossing]:
 		if crossing != null and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion():
 			list.append(crossing)
 	return list
+
+
+## el-norte: the ramp stages the island being left adds to its crossing out: the stages of the norte
+## level on the session's sky (NorteTuning.stages_at), 0 with no sky.
+static func norte_stages(session: CoopSession, tuning: NorteTuning = null) -> int:
+	if session == null or session.sky == null:
+		return 0
+	var norte: NorteTuning = tuning if tuning != null else NorteTuning.standard()
+	return norte.stages_at(session.sky.norte)
 
 
 ## The number the next crossing launched in `session` gets.
