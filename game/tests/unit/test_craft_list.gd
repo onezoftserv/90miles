@@ -236,7 +236,9 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	# Chismosa, Mechón, Rajar madera dura, Torcer soga, Trenzar trapos). They sort after the two
 	# structures a new player needs first, which the recipes' `list_order` keeps on top with the fire
 	# highlighted (inventory-hud "Crafting list contents").
-	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chismosa", "Mechón", "Rajar madera dura", "Torcer soga", "Trenzar trapos"]), "the two structures first, then by Spanish name")
+	# Re-pinned 2026-12-12 (todo-aparece): the bench also makes the spear (Lanza) and the snare (Lazo),
+	# which sort in by Spanish name; the grass row this test dims moves from 6 to 8.
+	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chismosa", "Lanza", "Lazo", "Mechón", "Rajar madera dura", "Torcer soga", "Trenzar trapos"]), "the two structures first, then by Spanish name")
 	assert_eq(list.highlighted, 0)
 	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido: prender candela"]))
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
@@ -244,7 +246,7 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	assert_false(list.detail_dimmed(2), "the speed-up tool is never dimmed")
 	assert_false(list.row_dimmed(0), "a build-site row is never dimmed")
 	assert_false(list.row_dimmed(1))
-	assert_true(list.row_dimmed(6), "a refining recipe with no grass carried is dimmed")
+	assert_true(list.row_dimmed(8), "a refining recipe with no grass carried is dimmed")
 	_assert_inside("for the sandbar")
 
 
@@ -257,23 +259,25 @@ func test_a_long_list_scrolls_inside_its_panel_and_keeps_the_highlight_shown() -
 	# Chismosa, Mechón, Rajar madera dura, Torcer soga, Trenzar trapos). They sort after the two
 	# structures a new player needs first, which the recipes' `list_order` keeps on top with the fire
 	# highlighted (inventory-hud "Crafting list contents").
-	var names: PackedStringArray = ["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chismosa", "Mechón"]
+	# Re-pinned 2026-12-12 (todo-aparece): the spear (Lanza) and the snare (Lazo) make twenty rows; the
+	# pointer and the click move to rows 18 and 17 so two presses down still end on the last row.
+	var names: PackedStringArray = ["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chismosa", "Lanza", "Lazo", "Mechón"]
 	for i: int in 10:
 		names.append("Prueba %02d" % i)
 	names.append_array(PackedStringArray(["Rajar madera dura", "Torcer soga", "Trenzar trapos"]))
-	assert_eq(list.recipe_count(), 18, "all eighteen are offered")
+	assert_eq(list.recipe_count(), 20, "all twenty are offered")
 	# Down through every row and round again to the first.
-	for at: int in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 0]:
+	for at: int in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 0]:
 		assert_eq(list.highlighted, at)
 		_assert_shown(at, names[at])
 		_assert_inside("with row %d highlighted" % at)
-		if at == 17:
-			assert_true(list.row_texts().size() < 18, "not every row fits beside the detail lines")
+		if at == 19:
+			assert_true(list.row_texts().size() < 20, "not every row fits beside the detail lines")
 			assert_eq(list.row_texts()[list.row_texts().size() - 1], "Trenzar trapos", "scrolled to the last")
-			_point(_row_center(16))
-			assert_eq(list.highlighted, 16, "the pointer picks the row under it in a scrolled list")
-			_click(_row_center(15))
-			assert_eq(list.highlighted, 15, "a click picks the row under it")
+			_point(_row_center(18))
+			assert_eq(list.highlighted, 18, "the pointer picks the row under it in a scrolled list")
+			_click(_row_center(17))
+			assert_eq(list.highlighted, 17, "a click picks the row under it")
 			assert_eq(hud.notice.shown_text(), "Te faltan materiales.", "and chooses that recipe")
 			_tap(KEY_DOWN)
 			_tap(KEY_DOWN)
@@ -332,7 +336,9 @@ func test_a_new_workbench_recipe_shows_dimmed_cut_and_refused() -> void:
 	# structures a new player needs first, which the recipes' `list_order` keeps on top with the fire
 	# highlighted (inventory-hud "Crafting list contents").
 	# The registered recipe sets no order, so it is the first of the item recipes: row 2.
-	assert_eq(rows.size(), 9, "the registered recipe joins the list with no script change")
+	# Re-pinned 2026-12-12 (todo-aparece): the spear and the snare make eleven recipes, more than the
+	# panel shows at once beside the detail lines, so the count is the list's, not the rows drawn.
+	assert_eq(list.recipe_count(), 11, "the registered recipe joins the list with no script change")
 	assert_eq(rows[2], "Anzuelo de alambre de la Esq…", "a row over 29 glyphs ends in …")
 	assert_eq(rows[2].length(), 29)
 	assert_true(list.row_dimmed(2), "a workbench recipe missing an input is dimmed")

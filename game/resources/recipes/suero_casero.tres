@@ -4,11 +4,11 @@
 
 [resource]
 script = ExtResource("1_recipe")
-description_es = "Oficio de médico: agua de coco, una uva caleta y salitre. Quita la sed, refresca y levanta a un caído."
-description_en = "A doctor's craft: coconut water, a sea grape and sea salt. Kills thirst, cools you down and stands a downed teammate up."
+description_es = "Oficio de médico: agua de coco y una pizca de sal de charco. Quita la sed, refresca y levanta a un caído."
+description_en = "A doctor's craft: coconut water and a pinch of rock-pool salt. Kills thirst, cools you down and stands a downed teammate up."
 inputs = Dictionary[StringName, int]({
 &"coco": 1,
-&"sea_grapes": 1
+&"salt": 1
 })
 time_s = 12.0
 output_item_id = &"suero_casero"
