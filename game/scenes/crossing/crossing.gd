@@ -361,7 +361,11 @@ func advance(delta: float) -> void:
 	fe.count(self, delta)
 	steer.step(delta, tuning, _active_paddlers(), in_blow())
 	# tarp-sail, gulf-stream: the wind or the current pushes the vessel east (never on the coast).
+	# deriva-a-la-vista: a new reason for the drift goes out at once, so every peer's rate is right.
+	var drift_was: CrossingDrift.Mode = drift.mode
 	drift.step(self, delta)
+	if drift.mode != drift_was:
+		_dirty = true
 	# Leaks drain before this step's beats fire, so a leak opened now drains from the next step.
 	_drain_leaks(delta)
 	_watch_bow(delta)
@@ -801,6 +805,7 @@ func play_state() -> Dictionary:
 	play["late"] = plan.late_array() if plan != null else []
 	play["bottle"] = bottle.taker
 	play["drift"] = drift.offset_tiles
+	play["drift_mode"] = int(drift.mode)
 	play["stove"] = stove.to_array()
 	return play
 
@@ -844,6 +849,7 @@ func apply_play(play: Dictionary) -> void:
 	if play.get("crew") is Dictionary:
 		_apply_crew(play["crew"])
 	sail.read(play.get("sail"), self)
+	drift.read_mode(play.get("drift_mode"), self)
 	drift.read(play.get("drift"), self)
 
 
@@ -922,6 +928,8 @@ func _process(delta: float) -> void:
 		elapsed_s = minf(elapsed_s + delta * sail.pace(self) * fe.pace(self), plan.length_s)
 		fe.count(self, delta)
 		steer.extrapolate(delta, tuning)
+		# deriva-a-la-vista: and the drift, at the rate the host's mode names.
+		drift.extrapolate(self, delta)
 		_refresh_play_points()
 
 func _fire(event: CrossingBeat) -> void:

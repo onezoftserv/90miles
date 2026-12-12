@@ -4,7 +4,8 @@ extends Sprite2D
 ## raft frame StructureArt picks for the vessel's integrity, centred on the deck so it covers the
 ## deck rect, and nothing once the deck has sunk or on a swim with no vessel. A car route draws the
 ## car instead, the fishing boat's deck on a boat route and La Vieja's back on a turtle route, each
-## by its share of the route's vessel integrity (vessel-car-board D3, D4); a
+## by its share of the route's vessel integrity (vessel-car-board D3, D4), or a route's own deck where
+## StructureArtData.route_decks names it (deriva-a-la-vista: wreck-repair's mended launch); a
 ## board route has no shared deck, its boards are CrossingBoards'. Its lowest rows are
 ## drawn through the water-line shader, so the logs and tubes sit in the sea with a ripple along
 ## them instead of lying on it. It only reads its parent, every frame, so a client and a late
@@ -62,6 +63,9 @@ func _follow() -> void:
 func _frames_for(route: RouteData) -> SpriteFrames:
 	if _art == null:
 		return null
+	# deriva-a-la-vista: a route's own deck (the mended launch) before its vessel's.
+	if _art.route_decks.has(route.id):
+		return _art.route_decks[route.id]
 	match route.vessel:
 		DataEnums.Vessel.CAR:
 			return _art.car

@@ -4,12 +4,16 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/dolphin_pod_frames.tres" id="2_pod"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/fishing_boat_frames.tres" id="3_boat"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/turtle_frames.tres" id="4_turtle"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/wreck_frames.tres" id="5_wreck"]
 
 [resource]
 script = ExtResource("1_art")
 dolphin_pod = ExtResource("2_pod")
 fishing_boat = ExtResource("3_boat")
 turtle = ExtResource("4_turtle")
+route_frames = Dictionary[StringName, SpriteFrames]({
+&"wreck_repair": ExtResource("5_wreck")
+})
 offsets = Dictionary[int, Vector2]({
 1: Vector2(0, -7),
 4: Vector2(0, -2)

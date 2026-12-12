@@ -18,5 +18,5 @@ Built on 2026-12-12 in the shared checkout, after `tarp-sail`.
 - [x] 3.3 Re-pinned with a comment: the reef's route rows and hashes (with `gulf-stream`)
 
 ## 4. After
-- [ ] 4.1 Wreck art at the sighting and a launch hull at sea
+- [x] 4.1 Wreck art at the sighting and a launch hull at sea (`deriva-a-la-vista`)
 - [ ] 4.2 Mangroves and a wreck POI with its own placement, once rolled routes force their starter POI

@@ -19,6 +19,9 @@ const PATH: String = "res://resources/drift_tuning.tres"
 ## A set sail in a squall's window catches the wrong wind: the push times this, and no steering or
 ## navigator holds it. Furl it.
 @export var wrong_wind_factor: float = 3.0
+## deriva-a-la-vista: the crossing HUD warns once the vessel, still pushed, has drifted this share of
+## the way to the overshoot line, and its drift gauge turns alert red there.
+@export var warn_share: float = 0.6
 ## Energy every living rider loses when the vessel is carried past the next island (overshoot).
 @export var overshoot_energy: float = 30.0
 

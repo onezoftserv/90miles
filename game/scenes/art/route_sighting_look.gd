@@ -34,8 +34,9 @@ func step() -> void:
 		visible = false
 		return
 	var vessel: int = sighting.route.vessel
-	var frames: SpriteFrames = data.frames_for(vessel)
-	var wanted: StringName = SightingArt.animation_for(vessel, sighting.stage())
+	# deriva-a-la-vista: a route with its own sheet (the lancha varada) before its vessel's.
+	var frames: SpriteFrames = data.frames_for_route(sighting.route)
+	var wanted: StringName = data.animation_for_route(sighting.route, sighting.stage())
 	if frames == null or wanted == SightingArt.NO_ANIMATION or not frames.has_animation(wanted):
 		visible = false
 		return
