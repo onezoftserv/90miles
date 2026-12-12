@@ -393,6 +393,21 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `primera-vez`: the clock says "en 14h" (it read as two in the afternoon at dawn), a newer speech bubble moves above an older one it would cover, and a profile's first two runs get a "Cómo se juega" page with the bound keys after the promise. Capture: `tests/manual/capture_newcomer.tscn`.
   - [x] `la-orilla`: a swimmer who runs dry floats with strokes ignored and gets their breath back (1.5 a second to 25) instead of staying adrift while holding the arrows; "swimming tires" and "winded" lines; the name box darkens the title more. Decided: no drink spots on the reefs, islands 3-5 keep their length (design.md D5, D6)
 
+- [ ] Harsh review of the whole game (2026-12-12, main 8edb713; ranked findings in the doc linked from project memory `harsh-review-2026-12-12`, reports in project files `harsh-review-2026-12-12/`). One OpenSpec change per PR:
+  - [x] `la-jefa-avisa`: El Tigre follows a raft launched in her earshot as one warned fin instead of a silent 25 at launch; the lashings floor reads the launch; the boss bar under the rows (listed with `el-tigre` above)
+  - [x] `letra-entera`: the crossing's line row and the notice row show a long line whole in two rows (the cutter's lines and the Strait's opening were cut at both ends); every crossing line fits two rows (data test); the island's raid warning, patrol calls, horizon chip and landing steps are not shown to a player at sea. `test_letra_entera.gd` (1 player, offline)
+  - [x] `rumbo-fijo`: a man o' war's wander reads its spawn name, not its engine object id, so a seed replays the same run whatever else gets created first (main's red headless check, the run bot's seed 20 dying on island 6, came from it). `test_la_aguaviva.gd` (1 player, offline)
+  - [ ] Night crossings you can read (hazards and the cutter drawn above the darkness)
+  - [ ] Endings that count the dead and name the vessel
+  - [ ] Item statuses applied or taken off the card
+  - [ ] Companions that can drink; routes that say what they need; the binoculars swim
+  - [ ] First-hour honesty (daytime launch warning, objective per stage, the boat's first lesson, the soldier's hint, vigilance at nightfall)
+  - [ ] Salvage from a raft that lands at 0
+  - [ ] A HUD that holds in a crisis
+  - [ ] The background screen made true; the oficio at run start
+  - [ ] A cap on the four-player capture loop
+  - [ ] Item reachability test; spawn or cut the 30 dead items
+
 - [ ] Art review (2026-12-12, the owner's "a full pass on all the art"; ranked list in `docs/art-pass/review-2026-12-12/README.md`, shots in the project files under `art-review/`):
   - [x] `art-bestiario`: hand-drawn frames for the seven creatures that were rectangles (hutía, stray dog, tied dog, gull colony, moray, man o' war, picúas) and El Tigre's own (striped bitten fin, tail tip, trap float on a rope, a strike with the head out); `sleep` while asleep and `rustle`/`alert`/`swarm` for a brainless creature's stir step. `test_art_bestiario.gd` (1 player, offline)
   - [x] `art-objetos`: sprites for the world objects still drawn as flat rectangles (shrine, raft wreck, stones, buried cache, nasa, drying rack, open bundle, pot, chest, domino box, comité post, bottle wreck, manual stand and pages, cave crevice, rite flowers, promise candle): one sheet each with a still frame per look, drawn through `PropLook`. `test_art_objetos.gd` (1 player, offline)

@@ -14,9 +14,11 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## A squall is added when the sky brought none, its hit near this share of the rolled plan.
 @export var add_squall: bool = true
 @export_range(0.0, 1.0) var squall_share: float = 0.55
-## How long the opening line shows.
-@export var line_s: float = 6.0
-## Spanish then English: what the HUD says as the final crossing starts.
+## How long the opening line shows, all its pages together.
+@export var line_s: float = 8.0
+## What the HUD says as the final crossing starts, in pages of Spanish then English (es, en, es, en,
+## ...); letra-entera: each page fits the crossing's line row (two rows of 40 glyphs) and the pages
+## share `line_s` in turn.
 @export var opening: PackedStringArray = PackedStringArray()
 
 static var _standard: EstrechoTuning = null
@@ -29,3 +31,18 @@ static func standard() -> EstrechoTuning:
 		if _standard == null:
 			_standard = EstrechoTuning.new()
 	return _standard
+
+
+## letra-entera: the number of pages the opening has.
+func opening_pages() -> int:
+	return opening.size() / 2
+
+
+## letra-entera: the opening's page showing `elapsed_s` into the final crossing, in `locale`, or "" once
+## `line_s` has passed (or with no opening).
+func opening_line(elapsed_s: float, locale: String = "es") -> String:
+	var pages: int = opening_pages()
+	if pages <= 0 or elapsed_s < 0.0 or elapsed_s >= line_s:
+		return ""
+	var page: int = clampi(floori(elapsed_s / (line_s / float(pages))), 0, pages - 1)
+	return CrossingText.pick(opening.slice(page * 2, page * 2 + 2), locale)

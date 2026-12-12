@@ -227,7 +227,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	call_windows.to_hud = world_to_hud
 	call_windows.avoid = call_avoid_rects
 	call_windows.screen_shown = screen_shown
-	call_windows.bind(session)
+	call_windows.bind(session, local_peer_id)
 	scene_panel.device = device
 	capture_stage = CaptureStage.new()
 	capture_stage.name = &"CaptureStage"
@@ -244,7 +244,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	# island-threats: the night raid's warning on the notice row.
 	raid_warning = RaidWarning.new()
 	add_child(raid_warning)
-	raid_warning.bind(session, notice)
+	raid_warning.bind(session, notice, local_peer_id)
 	# squall-pressure: the local player feels a squall coming before the horizon line.
 	squall_forecast = SquallForecast.new()
 	add_child(squall_forecast)
