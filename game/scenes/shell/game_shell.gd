@@ -576,6 +576,8 @@ func _enter_run() -> void:
 		WeatherManager.start(RUN_START_TIME_S, weather_seed if weather_seed is int else 0)
 		if travel != null:
 			WeatherManager.sky.weather.islands_source = travel.get.bind(&"islands_reached")
+			# el-alisio: the island the run is on weighs the phase roll (the trade wind's reef mornings).
+			WeatherManager.sky.weather.family_source = travel.chain_family
 	else:
 		WeatherManager.follow()
 	tint = TINT_SCENE.instantiate() as DayNightTint

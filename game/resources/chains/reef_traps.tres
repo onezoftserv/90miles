@@ -35,8 +35,8 @@ hint_en = "La Vieja is tangled in a net near the raft. Free her and give her thr
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")
 route_id = &"tarp_sail"
-hint_es = "Con la vela puesta en la balsa, espera la brisa que deja la turbonada. Recógela si avisan otro chubasco."
-hint_en = "With the sail on the raft, wait for the trade wind the squall leaves behind. Furl it if another squall is called."
+hint_es = "Con la vela puesta en la balsa, espera la brisa: la deja la turbonada, y algunas mañanas se levanta sola. Recógela si avisan otro chubasco."
+hint_en = "With the sail on the raft, wait for the trade wind: the squall leaves it behind, and some mornings it rises on its own. Furl it if another squall is called."
 
 [sub_resource type="Resource" id="Resource_wreck"]
 script = ExtResource("2_route")
