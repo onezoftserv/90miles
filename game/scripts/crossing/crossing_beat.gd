@@ -19,7 +19,14 @@ enum Kind {
 	## golpe-de-mar (crossing "Golpe de mar"): a swell that lands on the vessel's beam at its time,
 	## from the side in `extra` (0 west, 1 east). Added last, so the older kinds keep their numbers.
 	SWELL,
+	## el-guardacostas (crossing "The cutter closes the coast"): the cutter's sweep starts at its time,
+	## from the side in `extra` (0 west, 1 east); `extra` 2 is a cutter that stayed in port (a squall),
+	## which only carries the riders' line. Not a lane beat.
+	CUTTER,
 }
+
+## el-guardacostas: a cutter beat's `extra` when the cutter stayed in port.
+const CUTTER_IN_PORT: int = 2
 
 enum Side {
 	WEST,
@@ -65,7 +72,7 @@ func to_array() -> Array:
 
 
 ## Null for anything that is not a [time, kind] pair or a [time, kind, lane, extra] four of a known
-## kind, a lane within ±MAX_LANE, a side of 0 or 1 for a shark pass, an index below `pieces` for
+## kind, a lane within ±MAX_LANE, a side of 0 or 1 for a shark pass or a swell, 0 to 2 for a cutter, an index below `pieces` for
 ## flotsam and 0 for every other kind.
 static func from_array(data: Variant, pieces: int = MAX_PIECES) -> CrossingBeat:
 	if not data is Array:
@@ -93,6 +100,9 @@ static func from_array(data: Variant, pieces: int = MAX_PIECES) -> CrossingBeat:
 	match kind_value as Kind:
 		Kind.SHARK_PASS, Kind.SWELL:
 			if with_extra != Side.WEST and with_extra != Side.EAST:
+				return null
+		Kind.CUTTER:
+			if with_extra < Side.WEST or with_extra > CUTTER_IN_PORT:
 				return null
 		Kind.FLOTSAM:
 			if with_extra < 0 or with_extra >= pieces:

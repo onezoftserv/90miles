@@ -20,6 +20,8 @@ var launched: float = 0.0
 ## fogon-a-bordo: the stove and the pot a fitted raft carried ashore (CrossingStove.to_land). Host
 ## only: never sent (`to_dict` leaves it out), as the cajón's cargo never is.
 var stove: Dictionary = {}
+## el-guardacostas: the cutter rammed the vessel and took every living rider.
+var caught: bool = false
 
 
 func to_dict() -> Dictionary:
@@ -32,6 +34,7 @@ func to_dict() -> Dictionary:
 		"maximum": maximum,
 		"fittings": _fitting_names(),
 		"launched": launched,
+		"caught": caught,
 	}
 
 
@@ -63,6 +66,9 @@ static func from_dict(data: Dictionary) -> CrossingResult:
 	var set_out: Variant = data.get("launched", 0.0)
 	if (set_out is float or set_out is int) and is_finite(float(set_out)):
 		result.launched = maxf(float(set_out), 0.0)
+	# el-guardacostas: optional, so an older result still reads.
+	var taken: Variant = data.get("caught", false)
+	result.caught = taken is bool and taken
 	for peer: Variant in data["riders"]:
 		var entry: Variant = data["riders"][peer]
 		if not peer is int or not entry is Dictionary:

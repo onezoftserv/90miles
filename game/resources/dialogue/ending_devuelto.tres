@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+
+[sub_resource type="Resource" id="Line_title"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_title"
+speaker_id = &"narrator"
+text_es = "Devuelto."
+text_en = "Devuelto."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_deck"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_deck"
+speaker_id = &"narrator"
+text_es = "La cubierta del guardacostas huele a gasoil y a café recalentado."
+text_en = "The cutter's deck smells of diesel and reheated coffee."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_notice"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_notice"
+speaker_id = &"guardacostas"
+text_es = "Serán devueltos a su país de origen conforme a los acuerdos migratorios vigentes."
+text_en = "You will be returned to your country of origin under the migration agreements in force."
+emotion = 0
+
+[sub_resource type="Resource" id="Line_lights"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_lights"
+speaker_id = &"narrator"
+text_es = "La Florida se ve desde aquí: una raya de luces, a na' de distancia."
+text_en = "Florida shows from here: a strip of lights, no distance at all."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_next"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_next"
+speaker_id = &"player"
+text_es = "La próxima vez."
+text_en = "Next time."
+emotion = 3
+
+[sub_resource type="Resource" id="State_scene"]
+script = ExtResource("2_ds")
+state = &"scene"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_deck"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_next")])
+
+[resource]
+script = ExtResource("1_dd")
+name_es = "Final: Devuelto"
+kind = 2
+ending = 3
+states = Array[ExtResource("2_ds")]([SubResource("State_scene")])
+id = &"ending_devuelto"

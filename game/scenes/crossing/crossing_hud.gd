@@ -228,6 +228,14 @@ func current_line(locale: String = "es") -> String:
 	var now: float = crossing.elapsed_s
 	if now < _leak_line_until_s:
 		return HudText.pick(text.leak, locale)
+	# el-estrecho: the Strait's opening line, as the final crossing starts.
+	if crossing.in_strait and now < EstrechoTuning.standard().line_s:
+		return HudText.pick(EstrechoTuning.standard().opening, locale)
+	# el-guardacostas: the cutter's warning, its loudhailer and how its pass ended (its window holds no
+	# other beat).
+	var cutter_line: String = crossing.cutter.line_for(crossing, locale)
+	if not cutter_line.is_empty():
+		return cutter_line
 	# golpe-de-mar: the swell's call, and whether the viewer held or was swept, before anything else.
 	var swell_line: String = crossing.swell.line_for(crossing, _viewer(), locale)
 	if not swell_line.is_empty():

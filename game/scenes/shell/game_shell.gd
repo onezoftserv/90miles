@@ -786,6 +786,8 @@ func _check_run_over() -> void:
 	var made := RunSummary.collect(session, travel.islands_reached, WeatherManager.sky.clock.day,
 			clock.call() - _run_started_s, death_lines, GameState.content, arrival_lines)
 	LibretaKeeper.close(session, made)
+	# el-estrecho: the ending and its handwritten scene.
+	EndingScene.fill(made, travel.devuelto, GameState.content, CoopSession.locale_of(session))
 	# travel-fade: white for this peer's landing, black for every other ending. The summary is
 	# already up under it.
 	fade.cover(fade.ending_colour(made.ending))

@@ -40,6 +40,10 @@ var libreta: Array[Dictionary] = []
 var landing: Array[Dictionary] = []
 ## Whether the landing card plays for this peer before the summary shows.
 var ending: bool = false
+## el-estrecho: the run's ending (DataEnums.Ending, or EndingScene.NONE) and its handwritten scene as
+## card pages, which open the landing card (for `devuelto`, they are the whole card).
+var ending_id: int = -1
+var ending_pages: Array[Dictionary] = []
 
 
 ## The summary of `session`'s run, read from its players, their routes and the run seed.

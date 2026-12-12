@@ -19,7 +19,12 @@ extends GutTest
 ## the weather timeline after the first squall. Seed 20 still wins but meets squalls sooner and leaves
 ## islands 4 and 5 within 3 minutes (2 long stays). Seed 11 wins with 6 islands in 2,677 game s,
 ## 4 long stays, 4 mends and lowest thirst 40 in a 20-seed table on the new rules. It was 20.
-const SEED: int = 11
+## Re-pinned 2026-12-12 (el-guardacostas): the crossing out of the coast now meets the cutter, whose
+## window clears the middle of that crossing and whose answer takes one of the bot's rolls. Seed 11
+## slips the cutter, but its shifted rolls miss a rock and a swell after it: the raft reaches the
+## first reef at 8 and the run dies of thirst there. Seed 20 wins in a 20-seed table on the new rules
+## with 6 islands in 2,208 game s, 4 long stays, 9 mends and lowest thirst 48. It was 11.
+const SEED: int = 20
 
 
 func before_each() -> void:

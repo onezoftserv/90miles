@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="CutterTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/cutter_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+acts = PackedInt32Array(0)
+at_share = 0.45
+lead_s = 8.0
+sweep_s = 10.0
+chase_s = 5.0
+after_s = 6.0
+beam_half_tiles = 1.5
+beam_near_lane = 7.0
+beam_far_lane = -0.5
+sweep_period_s = 5.0
+spot_s = 0.6
+line_s = 3.0
+warn_start = PackedStringArray("Ojo: saliendo de la costa patrulla el guardacostas. Si sale la luz, pa'l piso o pa'l lado oscuro.", "Heads up: the guardacostas patrol the way out of the coast. If the light shows, hit the deck or get to the dark side.")
+called_west = PackedStringArray("¡La lancha, por la izquierda! ¡Amárrate o rema pa'l otro lado!", "The lancha, on the left! Tie down or paddle the other way!")
+called_east = PackedStringArray("¡La lancha, por la derecha! ¡Amárrate o rema pa'l otro lado!", "The lancha, on the right! Tie down or paddle the other way!")
+loudhailer = PackedStringArray("Atención, embarcación no autorizada. Deténganse de inmediato.", "Attention, unauthorized vessel. Stop immediately.", "Salir del territorio nacional sin autorización constituye un delito.", "Leaving the national territory without authorization is a crime.", "Regresen a la costa. La Patria los espera con los brazos abiertos.", "Return to the coast. The Homeland awaits you with open arms.")
+spotted = PackedStringArray("¡Nos vio! ¡Rema pa'l lado oscuro, rápido!", "It saw us! Paddle to the dark side, fast!")
+chase_hail = PackedStringArray("Embarcación iluminada: apaguen el motor y prepárense para ser abordados.", "Illuminated vessel: cut your engine and prepare to be boarded.")
+passed = PackedStringArray("Pasó la luz. Nadie nos vio.", "The light passed. Nobody saw us.")
+lost = PackedStringArray("¡Le dimos el esquinazo en lo oscuro! Dale, que se va.", "We gave it the slip in the dark! Go, it's leaving.")
+caught = PackedStringArray("Quedan detenidos. Suban a bordo de uno en uno.", "You are under arrest. Come aboard one at a time.")
+in_port = PackedStringArray("Con este tiempo el guardacostas no sale. Algo bueno tenía que traer la turbonada.", "In this weather the guardacostas stay in port. The squall had to be good for something.")

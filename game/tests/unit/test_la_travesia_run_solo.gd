@@ -137,7 +137,9 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 		integrity = raft.integrity
 		var rolled_s: float = _cross(shell, raft)
 		if index == 6:
-			assert_eq(rolled_s, 120.0, "the final crossing runs the top")
+			# Re-pinned 2026-12-12 (el-estrecho): the final crossing is the Strait, the top (120 s) plus
+			# its last stretch (30 s) before the reef line. It was 120.
+			assert_eq(rolled_s, 120.0 + EstrechoTuning.standard().extra_s, "the final crossing runs the top, then the Strait's last stretch")
 		else:
 			var stage_s: float = tuning.stage_length_s * Journey.stage(index)
 			assert_between(rolled_s, 60.0 + stage_s, minf(90.0 + stage_s, 120.0), "the crossing from island %d is %d s longer" % [index, int(stage_s)])

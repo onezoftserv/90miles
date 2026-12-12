@@ -1863,6 +1863,21 @@ func _at_sea() -> void:
 # After a crossing: the island keeper travels on a deferred call.
 func _settle() -> void:
 	var index_before: int = shell.travel.history.current_index() if is_instance_valid(shell) and shell.travel != null else 0
+	# el-guardacostas (2026-12-12): a crossing the cutter ended caught plays La captura before any
+	# travel. Its lines hold on the game's clock, which only `_step` runs here, so the bot presses
+	# through them as a player does, a line every 2 s of game time, until the scene is over.
+	var caught: bool = is_instance_valid(shell) and not shell.crossing_results.is_empty() and (shell.crossing_results.back() as CrossingResult).caught
+	if caught:
+		await _pump(2)
+	var guard: int = 0
+	while caught and not _over and is_instance_valid(session) and session.capture != null and guard < 6000 \
+			and (session.capture.playing or session.capture.holds_travel()):
+		guard += 1
+		if session.capture.playing and game_s - _skipped_at_s >= 2.0:
+			_skipped_at_s = game_s
+			session.capture.skip()
+		_step()
+		await _pump(1)
 	for i: int in 12:
 		await _pump(1)
 		if _over:
@@ -1907,6 +1922,18 @@ func _ride(crossing: Crossing) -> void:
 		agent.swim_since_s = -1.0
 		if state == Crossing.Rider.DEAD:
 			continue
+		# el-guardacostas (2026-12-12): the cutter is answered as a careful player would: tied down
+		# (lying flat) from just before its sweep to its end. One who does not answer stands in the beam.
+		var cutter_beat: CrossingBeat = CutterPass.beat_of(crossing.plan)
+		var cutter_phase: CrossingCutter.Phase = crossing.cutter.phase(crossing)
+		if cutter_beat != null and (cutter_phase == CrossingCutter.Phase.CALLED or cutter_phase == CrossingCutter.Phase.SWEEP) \
+				and agent.tied_for < 0.0 and now >= cutter_beat.time_s - TIE_BEFORE_S and crossing.integrity.intact() \
+				and _answers("cutter%d" % agent.peer):
+			crossing.stop_paddling(agent.peer)
+			agent.body.intent = MoveIntent.new()
+			crossing.tie(agent.peer)
+			agent.tied_for = cutter_beat.time_s + crossing.cutter.tuning.sweep_s
+			continue
 		# The squall: tie down just before the hit, untie once it has passed.
 		if hit >= 0.0 and agent.tied_for < 0.0 and now >= hit - TIE_BEFORE_S and now < hit and _answers("tie%d" % agent.peer):
 			crossing.stop_paddling(agent.peer)
@@ -1914,6 +1941,10 @@ func _ride(crossing: Crossing) -> void:
 			crossing.tie(agent.peer)
 			agent.tied_for = hit
 			continue
+		# Seen all the same (a teammate stood): lying flat no longer helps, so untie and paddle.
+		if cutter_phase == CrossingCutter.Phase.CHASE and cutter_beat != null and is_equal_approx(agent.tied_for, cutter_beat.time_s + crossing.cutter.tuning.sweep_s):
+			crossing.untie(agent.peer)
+			agent.tied_for = -1.0
 		if agent.tied_for >= 0.0:
 			if now >= agent.tied_for + UNTIE_AFTER_S:
 				crossing.untie(agent.peer)
@@ -1973,8 +2004,12 @@ func _ride(crossing: Crossing) -> void:
 				hand.body.intent = MoveIntent.new()
 				hand.busy_until_s = now + tuning.grab_hold_s + 0.5
 				crossing.take_flotsam(index, hand.peer)
-	# Whoever is free paddles toward the nearest clear position.
+	# Whoever is free paddles toward the nearest clear position; once the cutter has spotted the raft,
+	# to the dark side, a tile past where its beam reaches (el-guardacostas).
 	var target: float = _clear_position(crossing, now)
+	if crossing.cutter.phase(crossing) == CrossingCutter.Phase.CHASE and _answers("cutter_chase"):
+		var past: float = crossing.cutter.dark_lane(crossing) - crossing.cutter.side_sign(crossing) - crossing.vessel_span_tiles().y
+		target = clampf(past, -tuning.max_offset_tiles, tuning.max_offset_tiles)
 	var position: float = crossing.steer.position
 	var paddlers: int = 0
 	for agent: Agent in aboard:

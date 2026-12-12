@@ -1,0 +1,77 @@
+class_name CutterTuning
+extends Resource
+## el-guardacostas (crossing "The cutter closes the coast"): game/resources/cutter_tuning.tres.
+## Every number and every line of the cutter's pass lives there. Lanes are tiles across the sea,
+## measured from the vessel's line toward the cutter's side (positive) or away from it (negative).
+
+const PATH: String = "res://resources/cutter_tuning.tres"
+
+## The acts (0-based, Journey.act) whose closing crossing meets the cutter.
+@export var acts: PackedInt32Array = PackedInt32Array([0])
+## Where in the crossing the sweep would rather start, as a share of its length; the nearest time
+## whose window fits is taken.
+@export_range(0.0, 1.0) var at_share: float = 0.45
+## The cutter shows (its light, the loudhailer) this many seconds before the sweep.
+@export var lead_s: float = 8.0
+## How long the beam sweeps.
+@export var sweep_s: float = 10.0
+## How long a spotted vessel is chased before the ram.
+@export var chase_s: float = 5.0
+## Seconds after the chase's end the window still keeps clear of beats (the outcome's line); at least
+## every beat's own lead, so nothing new is drawn or called before the chase is over.
+@export var after_s: float = 6.0
+## The beam's half width in tiles.
+@export var beam_half_tiles: float = 1.5
+## The beam's centre swings between these lanes (toward the cutter's side, and the far end).
+@export var beam_near_lane: float = 7.0
+@export var beam_far_lane: float = -0.5
+## Seconds of one back-and-forth of the beam; it starts at the near end.
+@export var sweep_period_s: float = 5.0
+## Seconds lit that spot the vessel.
+@export var spot_s: float = 0.6
+## How long each line shows, and how often the loudhailer's line changes during the sweep.
+@export var line_s: float = 3.0
+
+@export_group("Lines")
+## Spanish then English. The riders talk Cuban; the loudhailer speaks formal Spanish.
+## When the crossing that meets the cutter starts.
+@export var warn_start: PackedStringArray = PackedStringArray()
+## When the cutter shows, from the west and from the east.
+@export var called_west: PackedStringArray = PackedStringArray()
+@export var called_east: PackedStringArray = PackedStringArray()
+## The loudhailer during the sweep, in turn: pairs, Spanish then English, flattened.
+@export var loudhailer: PackedStringArray = PackedStringArray()
+## Spotted (the chase starts), and the loudhailer in the chase.
+@export var spotted: PackedStringArray = PackedStringArray()
+@export var chase_hail: PackedStringArray = PackedStringArray()
+## The sweep ended with nobody seen; the chase lost the vessel in the dark; the ram.
+@export var passed: PackedStringArray = PackedStringArray()
+@export var lost: PackedStringArray = PackedStringArray()
+@export var caught: PackedStringArray = PackedStringArray()
+## A squall kept the cutter in port.
+@export var in_port: PackedStringArray = PackedStringArray()
+
+static var _standard: CutterTuning = null
+
+
+## The game's tuning, loaded once.
+static func standard() -> CutterTuning:
+	if _standard == null:
+		_standard = load(PATH) as CutterTuning
+		if _standard == null:
+			_standard = CutterTuning.new()
+	return _standard
+
+
+## Seconds the cutter's window spans: from its warning to after the chase.
+func window_s() -> float:
+	return lead_s + sweep_s + chase_s + after_s
+
+
+## The loudhailer line number `index` (wrapping) in `locale`.
+func loudhailer_line(index: int, locale: String) -> String:
+	var pairs: int = loudhailer.size() / 2
+	if pairs <= 0:
+		return ""
+	var at: int = posmod(index, pairs) * 2
+	return loudhailer[at + 1] if locale == "en" else loudhailer[at]
