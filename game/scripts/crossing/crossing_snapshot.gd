@@ -4,7 +4,7 @@ extends RefCounted
 ## peer that joins mid-crossing needs to build it. The host makes one with of() and sends
 ## to_dict(); a joiner checks what arrived with from_dict() and gives it to Crossing.restore().
 
-const KEYS: Array[String] = ["serial", "route", "riders", "plan", "elapsed_s", "maximum", "value", "broken", "states", "positions", "boards", "steer", "leaks", "taken", "shooed", "fins", "fittings"]
+const KEYS: Array[String] = ["serial", "route", "riders", "plan", "elapsed_s", "maximum", "value", "broken", "refloated", "states", "positions", "boards", "steer", "leaks", "taken", "shooed", "fins", "fittings"]
 
 ## The crossing's number: its node name and where its sea lies.
 var serial: int = 0
@@ -16,6 +16,8 @@ var elapsed_s: float = 0.0
 var maximum: float = 0.0
 var value: float = 0.0
 var broken: bool = false
+## a-flote: the raft was floated again after a break.
+var refloated: bool = false
 ## Rider -> Crossing.Rider.
 var states: Dictionary[int, int] = {}
 ## Rider -> where the host has their body (session coordinates).
@@ -43,6 +45,7 @@ static func of(crossing: Crossing) -> CrossingSnapshot:
 	snapshot.maximum = crossing.integrity.maximum
 	snapshot.value = crossing.integrity.value
 	snapshot.broken = crossing.integrity.broken
+	snapshot.refloated = crossing.integrity.refloated
 	for peer: int in snapshot.riders:
 		snapshot.states[peer] = crossing.rider_state(peer)
 		var body := crossing.body_of(peer)
@@ -74,6 +77,7 @@ func to_dict() -> Dictionary:
 		"maximum": maximum,
 		"value": value,
 		"broken": broken,
+		"refloated": refloated,
 		"states": state_map,
 		"positions": position_map,
 		"boards": board_map,
@@ -159,12 +163,13 @@ func _read_numbers(raw: Dictionary) -> bool:
 		var number: Variant = raw[key]
 		if not (number is float or number is int) or not is_finite(float(number)):
 			return false
-	if not raw["broken"] is bool:
+	if not raw["broken"] is bool or not raw["refloated"] is bool:
 		return false
 	maximum = maxf(float(raw["maximum"]), 0.0)
 	value = clampf(float(raw["value"]), 0.0, maximum)
 	elapsed_s = clampf(float(raw["elapsed_s"]), 0.0, plan.length_s)
 	broken = raw["broken"]
+	refloated = raw["refloated"]
 	return true
 
 

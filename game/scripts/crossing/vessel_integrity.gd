@@ -11,6 +11,8 @@ var started: float = 0.0
 var maximum: float = 0.0
 var value: float = 0.0
 var broken: bool = false
+## a-flote: the vessel was floated again after a break (once a crossing).
+var refloated: bool = false
 
 
 ## A vessel at `starting`, whose maximum is `top` when given (the route's full integrity, so a plank
@@ -37,6 +39,17 @@ func intact() -> bool:
 func repair(amount: float) -> void:
 	if intact():
 		value = minf(value + amount, maximum)
+
+
+## a-flote: a broken vessel floats again at `amount` (never above its maximum), once. False, changing
+## nothing, for an intact vessel, one with no integrity, one already floated again or no amount.
+func refloat(amount: float) -> bool:
+	if not has_integrity() or not broken or refloated or amount <= 0.0:
+		return false
+	broken = false
+	refloated = true
+	value = minf(amount, maximum)
+	return true
 
 
 ## Takes `amount` off, never below 0. True on the hit that breaks the vessel.

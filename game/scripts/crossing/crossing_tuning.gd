@@ -24,6 +24,13 @@ const PLANK_ID: StringName = &"plank"
 @export var wreck_floats: int = 0
 ## The float row a rider clinging to the wreck swims with (its drain and drown factors only).
 @export var wreck_float_item: StringName = &"inner_tube"
+## a-flote: a broken raft floats once more when a rider in the water lashes `refloat_count` of
+## `refloat_item` into what is left of it with a hold of `refloat_hold_s` at its deck; it comes back
+## at `refloat_integrity`. A raft that breaks a second time stays broken. 0 turns it off.
+@export var refloat_item: StringName = &"driftwood"
+@export var refloat_count: int = 0
+@export var refloat_hold_s: float = 4.0
+@export var refloat_integrity: float = 20.0
 ## Seconds of holding to tie down, pull a swimmer aboard and climb aboard alone.
 @export var tie_hold_s: float
 @export var pull_hold_s: float
