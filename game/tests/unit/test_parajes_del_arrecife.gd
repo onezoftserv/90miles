@@ -189,6 +189,10 @@ func test_what_the_generator_stood_stays() -> void:
 						marked.append(Vector2i(x, y))
 			for poi: Dictionary in plain.pois:
 				marked.append(poi["anchor"])
+			# la-red-fantasma: a route's starter POI keeps its anchor and the ground round it.
+			assert_eq(built.route_starts, base.route_starts, "%s: the route starters" % where)
+			for route_id: StringName in plain.layout.route_starts:
+				marked.append(plain.layout.route_starts[route_id])
 			var moved: int = 0
 			for cell: Vector2i in marked:
 				for dy: int in range(-rules.keep_tiles, rules.keep_tiles + 1):
@@ -197,6 +201,41 @@ func test_what_the_generator_stood_stays() -> void:
 						if base.terrain.cells.has(near) and built.terrain.terrain_at(near) != base.terrain.terrain_at(near):
 							moved += 1
 			assert_eq(moved, 0, "%s: the ground round every kept cell is as generated" % where)
+
+
+# la-red-fantasma: a route's starter POI (the ghost net) is a `start` line, not a glyph; the dresser
+# keeps it and the ground round it like one. Seed 1 puts the net on island 5.
+func test_a_route_starter_keeps_its_ground() -> void:
+	var rules: ParajeRulesData = _chain().parajes
+	for index: int in [3, 4, 5]:
+		for seed_value: int in SEEDS:
+			var plain: GeneratedIsland = _generated(index, seed_value)
+			if plain.layout.route_starts.is_empty():
+				continue
+			var base := IslandLayout.build(plain.layout)
+			var built := IslandLayout.build(_reef(index, seed_value).layout)
+			var where: String = "island %d seed %d" % [index, seed_value]
+			assert_eq(built.route_starts, base.route_starts, "%s: the starters stand where the generator put them" % where)
+			for route_id: StringName in plain.layout.route_starts:
+				var start: Vector2i = plain.layout.route_starts[route_id]
+				var moved: int = 0
+				for dy: int in range(-rules.keep_tiles, rules.keep_tiles + 1):
+					for dx: int in range(-rules.keep_tiles, rules.keep_tiles + 1):
+						var near: Vector2i = start + Vector2i(dx, dy)
+						if base.terrain.cells.has(near) and built.terrain.terrain_at(near) != base.terrain.terrain_at(near):
+							moved += 1
+				assert_eq(moved, 0, "%s: the ground round the %s start is as generated" % [where, route_id])
+			# The dresser marks the start itself, with no POI list to lean on.
+			var dresser := ParajeDresser.new()
+			dresser.base = plain.layout
+			dresser.rules = rules
+			dresser.catalog = GameState.content
+			dresser._read()
+			for route_id: StringName in plain.layout.route_starts:
+				var at: int = dresser._at(plain.layout.route_starts[route_id])
+				assert_eq(dresser._marked[at], 1, "%s: the dresser keeps the %s start" % [where, route_id])
+			return
+	fail_test("no reef of seeds %s on islands 3 to 5 has a route starter" % [SEEDS])
 
 
 func test_everything_laid_is_reached_on_foot() -> void:

@@ -35,6 +35,10 @@
 
 - [x] 7.1 Islands 3-6, as generated (`capture_journey --undressed`) and dressed, seeds 1-3, pick-ups and posts marked, plus close-ups of each paraje: `/mnt/project-files/parajes-del-arrecife/`
 
+## 7b. With the ghost net
+
+- [x] 7b.1 After `la-red-fantasma` (#193): `ParajeDresser._read` keeps each `route_starts` cell like a glyph; `test_a_route_starter_keeps_its_ground` (seed 1 puts the net on island 5); `test_la_red_fantasma_solo` travels to the dressed reef
+
 ## 8. Left for later
 
 - [ ] 8.1 Hand playtest of the dressed reefs

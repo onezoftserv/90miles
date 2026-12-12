@@ -233,6 +233,12 @@ func _read() -> void:
 	for cell: Vector2i in keep_cells:
 		if _inside(cell):
 			_marked[_at(cell)] = 1
+	# la-red-fantasma: a route's starter POI stands at its anchor, written as a `start` line and not as
+	# a glyph, so it is kept like one.
+	for route_id: StringName in base.route_starts:
+		var start: Vector2i = base.route_starts[route_id]
+		if _inside(start):
+			_marked[_at(start)] = 1
 	_taken = _marked.duplicate()
 	_keep.resize(_w * _h)
 	_keep.fill(0)

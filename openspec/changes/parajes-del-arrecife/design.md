@@ -23,7 +23,7 @@ The dressing is `ParajeDresser` as `los-parajes` built it (zones on the emptiest
 
 ## D3. Everything the generator stood stays
 
-Every cell whose glyph is not bare ground (the landings, the raft site, palms, every pick-up and every shaded cell) and every POI anchor and centre keep their cell, and the ground within `keep_tiles` (5) of each is never repainted, carved or built on. Every piece laid and every kept cell that was reached on foot from the first landing must still be reached, or the paraje is put back. So the generator's walk bands, routes, far arms, raft site and landings are untouched; the reef's route rows (`route_ids`) and the run's routes are the same. The dressed layout copies every note the base carries (chain, climb) and its id stays `<chain>_<index>`.
+Every cell whose glyph is not bare ground (the landings, the raft site, palms, every pick-up and every shaded cell), every POI anchor and centre, and every route's starter POI (`la-red-fantasma`'s ghost net, a `start` line at a cell no glyph marks, `IslandLayoutData.route_starts`) keep their cell, and the ground within `keep_tiles` (5) of each is never repainted, carved or built on. Every piece laid and every kept cell that was reached on foot from the first landing must still be reached, or the paraje is put back. So the generator's walk bands, routes, far arms, raft site and landings are untouched; the reef's route rows (`route_ids`) and the run's routes are the same. The dressed layout copies every note the base carries (chain, climb) and its id stays `<chain>_<index>`.
 
 Every keeper that rolls from the layout's rows after the island is built (buried caches, heavy loads, route finds, the tide, Ánimo places, nests, posts) now rolls from the dressed rows: the same on every peer, and it keeps clear of the parajes' pieces as it does of everything standing (`RaidDirector._taken`).
 
@@ -80,4 +80,3 @@ Ideas and structure only; no code, data or text from any of them.
 ## D10. What is left
 
 - The parajes stand on islands 1-6 now; more kinds would vary *which* places appear (each is a data file, and a reef-only one needs only `chain_ids`).
-- The ghost net (`la-red-fantasma`, open as PR #193) stands a route's starter POI on the reef at a cell no glyph marks (`IslandLayoutData.route_starts`, kept off `GeneratedIsland.pois`). When both changes are on main, the dresser must keep those cells like POI anchors; whichever lands second adds it.
