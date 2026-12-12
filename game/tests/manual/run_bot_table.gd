@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--sight=<tiles>] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
@@ -19,12 +19,14 @@ var parties: PackedInt32Array = [1, 4]
 var verbose: bool = false
 var events: bool = false
 var trace: bool = false
-## rebalance-pass: --meta plays every run at the top of the between-runs layer (RunBot.meta).
+## la-medida: --meta plays every run at the top of the between-runs layer (RunBot.meta).
 var meta: bool = false
-## rebalance-pass: --meta=<level> sets the Experiencia level of a --meta run (default the top), and
+## la-medida: --meta=<level> sets the Experiencia level of a --meta run (default the top), and
 ## --sight=<tiles> plays every policy knowing only what it has seen (RunBot.sight_tiles).
 var meta_level: int = -1
 var sight: float = -1.0
+## --meta-parts=keepsakes,carry,boosts: the parts a --meta run carries (RunBot.meta_parts).
+var meta_parts: PackedStringArray = ["keepsakes", "carry", "boosts"]
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
 var _kept: Array[Resource] = []
 
@@ -48,6 +50,8 @@ func _ready() -> void:
 		elif arg.begins_with("--meta="):
 			meta = true
 			meta_level = int(arg.trim_prefix("--meta="))
+		elif arg.begins_with("--meta-parts="):
+			meta_parts = arg.trim_prefix("--meta-parts=").split(",", false)
 		elif arg.begins_with("--sight="):
 			sight = float(arg.trim_prefix("--sight="))
 		elif arg == "--verbose":
@@ -117,6 +121,7 @@ func _main() -> void:
 				bot.meta = meta
 				bot.meta_level = meta_level
 				bot.sight = sight
+				bot.meta_parts = meta_parts
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
 				report["wall_ms"] = Time.get_ticks_msec() - started

@@ -357,6 +357,11 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `el-chispazo`: a blow on a creature sparks over its body
   - [x] `el-gallo`: a new day's count shows in the sun yellow for 3 s
 
+- [x] Rebalance with the run bot (2026-12-12; measured over seeds 1–20, numbers in each change's design.md):
+  - [x] `la-medida`: the run bot plays runs carried from earlier runs (`--meta[=<level>]`, `--meta-parts=`, `--sight=`); "careful" is measured as a careful player who explores (`--sight=11`); the permanent layer trimmed (carried skills stop at level 2, the knot 15%, one rank of Pomo, Soga and Cuero); island 6's tour 225 s (target 220–280). After: careful 11/20 solo and 9/20 in four, a veteran 10 and 12, a novice 1 and 0, a novice at top Experiencia 7 and 9.
+  - [x] `el-rastro`: a shore soldier that searched where it lost you reads your tracks once (10 tiles of land; water keeps none)
+  - [ ] A played run by the owner; host and client by hand
+
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
 Source: `docs/CONTENT_MANIFEST.md` (~315 `.tres` files). Each batch is one OpenSpec change, max 30 files, must load in Godot.

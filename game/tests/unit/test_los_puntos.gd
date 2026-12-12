@@ -48,6 +48,12 @@ func test_islands_bank_points_up_to_12() -> void:
 	assert_eq(Perfil.load_from(perfil_path).puntos, 12)
 
 
+# la-medida (2026-12-12): one rank of the water cup, the rope and the tanned hide; two of Aguante.
+func test_the_top_ranks() -> void:
+	var t := Puntos.tuning()
+	assert_eq(t.max_rank, {&"aguante": 2, &"chispa": 1, &"cuero": 1, &"pomo": 1, &"soga": 1} as Dictionary[StringName, int])
+
+
 func test_buying_ranks_costs_points_and_stops_at_the_top() -> void:
 	var perfil := Perfil.load_from(perfil_path)
 	perfil.puntos = 5
@@ -65,8 +71,8 @@ func test_buying_ranks_costs_points_and_stops_at_the_top() -> void:
 
 
 func test_the_host_keeps_known_boosts_within_their_ranks() -> void:
-	var kept: Dictionary[StringName, int] = Puntos.checked(PackedStringArray(["aguante:2", "soga:9", "chispa:1", "nada:1", "aguante:1", "pomo:x", "cuero:0"]))
-	assert_eq(kept, {&"aguante": 2, &"chispa": 1} as Dictionary[StringName, int])
+	var kept: Dictionary[StringName, int] = Puntos.checked(PackedStringArray(["aguante:2", "soga:9", "chispa:1", "nada:1", "aguante:1", "pomo:x", "cuero:0", "pomo:2"]))
+	assert_eq(kept, {&"aguante": 2, &"chispa": 1} as Dictionary[StringName, int], "la-medida: pomo has one rank now")
 
 
 func test_the_page_buys_and_gives_back() -> void:
@@ -78,9 +84,9 @@ func test_the_page_buys_and_gives_back() -> void:
 	page.show_profile(perfil)
 	assert_eq(page.points.text, "Puntos: 4")
 	var at: int = Puntos.tuning().boosts.find(&"soga")
-	assert_eq(page.boost_buttons()[at].text, "Soga 0/2")
+	assert_eq(page.boost_buttons()[at].text, "Soga 0/1")
 	page.boost_buttons()[at].pressed.emit()
-	assert_eq(page.boost_buttons()[at].text, "Soga 1/2")
+	assert_eq(page.boost_buttons()[at].text, "Soga 1/1")
 	assert_eq(page.points.text, "Puntos: 2")
 	assert_string_contains(page.hint.text, "Cuesta 2")
 	assert_true(page.refund_boost(&"soga"))
@@ -104,7 +110,7 @@ func _shell() -> GameShell:
 
 func test_solo_bought_boosts_are_on_the_player_from_the_start() -> void:
 	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
-	perfil.boost_ranks = {"aguante": 2, "cuero": 1, "soga": 2, "chispa": 1} as Dictionary[String, int]
+	perfil.boost_ranks = {"aguante": 2, "cuero": 1, "soga": 1, "chispa": 1} as Dictionary[String, int]
 	perfil.experiencia_level = 1
 	perfil.save()
 	var shell := _shell()
@@ -112,10 +118,10 @@ func test_solo_bought_boosts_are_on_the_player_from_the_start() -> void:
 	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
 	assert_almost_eq(player.meters.downed_bonus_s, 25.0, TOLERANCE, "5 s of Experiencia and 20 s of Aguante")
 	assert_almost_eq(player.meters.thirst_boost_factor, 0.95, TOLERANCE)
-	assert_eq(player.inventory.count_id(&"rope"), 2)
+	assert_eq(player.inventory.count_id(&"rope"), 1)
 	assert_eq(player.inventory.count_id(&"flint_steel"), 1)
-	Puntos.apply(player, {&"soga": 2} as Dictionary[StringName, int])
-	assert_eq(player.inventory.count_id(&"rope"), 2, "once a run")
+	Puntos.apply(player, {&"soga": 1} as Dictionary[StringName, int])
+	assert_eq(player.inventory.count_id(&"rope"), 1, "once a run")
 
 
 func test_solo_a_run_banks_its_islands() -> void:

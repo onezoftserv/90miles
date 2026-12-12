@@ -8,7 +8,7 @@
 script = ExtResource("3_mod")
 stat = 23
 op = 0
-value = 0.75
+value = 0.85
 scope = 2
 
 [resource]
@@ -22,8 +22,8 @@ unlock_ref_ids = Array[StringName]([&"raft"])
 unlock_count = 3
 unlock_hint_es = "Cruza tres veces en balsa."
 unlock_hint_en = "Cross by raft three times."
-effect_es = "La balsa en que vas coge un 25% menos de las piedras y los palos."
-effect_en = "The raft you ride takes 25% less from rocks and debris."
+effect_es = "La balsa en que vas coge un 15% menos de las piedras y los palos."
+effect_en = "The raft you ride takes 15% less from rocks and debris."
 id = &"nudo_pescador"
 name_es = "Nudo del pescador"
 name_en = "Fisherman's knot"

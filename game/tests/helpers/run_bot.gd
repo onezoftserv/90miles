@@ -72,7 +72,7 @@ const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", 
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## The novice explores in blocks of this many tiles a side.
 const BLOCK_TILES: int = 10
-## rebalance-pass: the two keepsakes a max-meta run carries (the ones that save a run most: a
+## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
 ## stand-up once a crossing, and 25% less raft damage).
 const META_KEEPSAKES: Array[StringName] = [&"medalla_caridad", &"nudo_pescador"]
 
@@ -129,17 +129,20 @@ var mend_to: float = 80.0
 ## Stops the run on arriving past this many islands (0: the whole run); the report's cause is
 ## "stopped" and `won` stays false.
 var islands_limit: int = 0
-## rebalance-pass (2026-12-12): with `meta`, the run starts with the most the between-runs layer can
+## la-medida (2026-12-12): with `meta`, the run starts with the most the between-runs layer can
 ## give: Experiencia at its top level, every keepsake opened and the two in META_KEEPSAKES chosen,
 ## every skill carried to la-herencia's cap and every boost bought to its top rank. Written as the
 ## run's profile, so the shell applies it like a real install; the extra bodies of a party (no peer
 ## of their own offline) get the same carry straight from the host.
 var meta: bool = false
-## rebalance-pass: the Experiencia level of a `meta` run; -1 is the top level. A careful player who
+## la-medida: the Experiencia level of a `meta` run; -1 is the top level. A careful player who
 ## lands loses two levels a landing, so a veteran's run is all the keepsakes, carry and boosts at a
 ## low level, and only a player who keeps losing reaches the top.
 var meta_level: int = -1
-## rebalance-pass: above -1, replaces the policy's `sight_tiles` (the table's --sight).
+## la-medida: the parts of the between-runs layer a `meta` run carries ("keepsakes", "carry",
+## "boosts"); all three by default.
+var meta_parts: PackedStringArray = ["keepsakes", "carry", "boosts"]
+## la-medida: above -1, replaces the policy's `sight_tiles` (the table's --sight).
 var sight: float = -1.0
 var log_events: bool = false
 ## With `log_events`: every task an agent starts is logged too.
@@ -315,7 +318,7 @@ func _start() -> void:
 	_enter_island()
 
 
-# rebalance-pass: with `meta`, writes the run's profile at the top of every between-runs layer and
+# la-medida: with `meta`, writes the run's profile at the top of every between-runs layer and
 # returns it (null without `meta`).
 func _meta_profile() -> Perfil:
 	if not meta:
@@ -323,17 +326,20 @@ func _meta_profile() -> Perfil:
 	var perfil := Perfil.new(Perfil.path_beside(_settings_path))
 	perfil.experiencia_level = Experiencia.tuning().max_level if meta_level < 0 else Experiencia.clamp_level(meta_level)
 	perfil.runs = 1
-	for keepsake: KeepsakeData in Recuerdos.all():
-		perfil.keepsakes.append(String(keepsake.id))
-	for id: StringName in META_KEEPSAKES:
-		perfil.chosen_keepsakes.append(String(id))
-	var practica := PracticaTuning.standard()
-	var top_xp: int = practica.xp_for(Experiencia.tuning().carry_cap_level)
-	for skill: DataEnums.Skill in practica.skills:
-		perfil.carried_xp[int(skill)] = top_xp
-	var puntos := Puntos.tuning()
-	for boost: StringName in puntos.boosts:
-		perfil.boost_ranks[String(boost)] = puntos.max_rank.get(boost, 0)
+	if meta_parts.has("keepsakes"):
+		for keepsake: KeepsakeData in Recuerdos.all():
+			perfil.keepsakes.append(String(keepsake.id))
+		for id: StringName in META_KEEPSAKES:
+			perfil.chosen_keepsakes.append(String(id))
+	if meta_parts.has("carry"):
+		var practica := PracticaTuning.standard()
+		var top_xp: int = practica.xp_for(Experiencia.tuning().carry_cap_level)
+		for skill: DataEnums.Skill in practica.skills:
+			perfil.carried_xp[int(skill)] = top_xp
+	if meta_parts.has("boosts"):
+		var puntos := Puntos.tuning()
+		for boost: StringName in puntos.boosts:
+			perfil.boost_ranks[String(boost)] = puntos.max_rank.get(boost, 0)
 	perfil.save()
 	return perfil
 

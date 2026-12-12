@@ -199,7 +199,7 @@ func test_solo_the_key_speeds_building_and_the_knot_spares_the_raft() -> void:
 	assert_almost_eq(Recuerdos.holder_factor(player, ModifierData.Stat.BUILD_SPEED), 1.2, TOLERANCE)
 	player.inventory.remove_id(&"llave_almendron", 1)
 	assert_almost_eq(Oficio.of(player).work_factor(recipe) * 1.2, without, TOLERANCE, "the key works while carried")
-	assert_almost_eq(Recuerdos.riders_factor([player], ModifierData.Stat.VESSEL_HAZARD_DAMAGE), 0.75, TOLERANCE)
+	assert_almost_eq(Recuerdos.riders_factor([player], ModifierData.Stat.VESSEL_HAZARD_DAMAGE), 0.85, TOLERANCE, "la-medida: 15% less (it was 25%)")
 	assert_almost_eq(Recuerdos.riders_factor([], ModifierData.Stat.VESSEL_HAZARD_DAMAGE), 1.0, TOLERANCE)
 
 

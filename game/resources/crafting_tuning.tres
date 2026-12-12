@@ -22,5 +22,7 @@ harvest_hold_s = Dictionary[String, float]({
 "wreck/driftwood": 3.0,
 "wreck/rope": 4.0,
 "rocks": 3.0,
-"uvero": 1.5
+"uvero": 1.5,
+"monte/dry_grass": 1.5,
+"monte/hicaco": 1.0
 })

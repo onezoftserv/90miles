@@ -307,7 +307,7 @@ Permadeath per run. Between runs you unlock **memories**: keepsakes you can star
 | Foto de la familia | Morale drains 30% slower | Finish any run |
 | Cuchillo del abuelo | Start with a knife | Kill a shark |
 | Medalla de la Caridad | One free revive per run, solo included (`survival-meters` defines how) | Save La Vieja's quest |
-| Nudo del pescador | Rafts 25% stronger | Cross 3 times by raft |
+| Nudo del pescador | Rafts 15% stronger | Cross 3 times by raft |
 | Pedazo de mapa | Reveals one route on island 1 | Reach the storm key |
 | Cassette de Los Van Van | Music works without a Músico | Finish with a Músico |
 | Llave del almendrón | Building ×1.2 for the holder | Cross once by the almendrón |
@@ -331,7 +331,7 @@ What makes the next run a bit easier is **Experiencia**: when you die, you keep 
 | Items | None | None |
 
 Rules:
-- Skills cap at level 5 per background skill and level 3 for the others; carry-over never pushes a skill above level 3 without a run that earned it.
+- Skills cap at level 5 per background skill and level 3 for the others; carry-over never pushes a skill above level 2 without a run that earned it (la-medida, 2026-12-12; it was 3).
 - Each run also grants **1 Experiencia point** per island reached, spent at the start of the next run on small permanent boosts: +10 max thirst, +1 inventory slot, +10 s downed timer, start with a known plant, start with 1 rope. Max 12 points banked; spending is the only way to use them. The secret cay is not an island reached and grants no point.
 - **The world eases a little per death, capped.** Each death adds one "Experiencia level" (max 8). Per level: thirst and hunger drain −3%, patrol period +10 s, one extra driftwood and one extra coconut per island (never on the secret cay, whose contents are fixed), downed timer +5 s. At the cap that is drains −24%, patrols at 4:20 instead of 3:00, and 8 extra materials per island: enough to feel the game meet you halfway, not enough to remove the pressure.
 - **Downed-timer rewards in solo.** For a player with no other living player (solo, or the last one alive), the downed timer is a last-stand window with a 12 s base on land (island-pressure, 2026-11-23; it was 0 s) and none at sea, so run 1 can survive one mistake on land by drinking. The +5 s per Experiencia level and the +10 s boost lengthen that window (for example 42 s on land and 30 s at sea at level 4 with the boost); `survival-meters` defines what the player can do in it, and the Medalla revive, which fires at 0 health before the window starts, so it saves a solo player even on run 1.

@@ -12,7 +12,7 @@ per_cell = 1
 on_terrain = Array[int]([3, 6])
 apart_tiles = 24
 far_share = 0.5
-group = &"beach"
+group = &"monte"
 party_scaling_per_extra_player = 0.8
 
 [sub_resource type="Resource" id="Resource_far_grass_5"]
@@ -23,28 +23,28 @@ per_cell = 1
 on_terrain = Array[int]([7])
 apart_tiles = 20
 far_share = 0.5
-group = &"scrub"
+group = &"monte"
 
 [sub_resource type="Resource" id="Resource_far_hicaco_6"]
 script = ExtResource("3_spawn")
 ref_id = &"hicaco"
-count = Vector2i(4, 4)
+count = Vector2i(6, 6)
 per_cell = 1
 on_terrain = Array[int]([3, 6])
-apart_tiles = 24
-far_share = 0.5
-group = &"beach"
+apart_tiles = 12
+far_share = 0.8
+group = &"monte"
 party_scaling_per_extra_player = 0.8
 
 [sub_resource type="Resource" id="Resource_far_grass_6"]
 script = ExtResource("3_spawn")
 ref_id = &"dry_grass"
-count = Vector2i(7, 7)
+count = Vector2i(12, 12)
 per_cell = 1
 on_terrain = Array[int]([7])
-apart_tiles = 20
-far_share = 0.5
-group = &"scrub"
+apart_tiles = 11
+far_share = 0.8
+group = &"monte"
 
 [sub_resource type="Resource" id="Resource_reef_1"]
 script = ExtResource("2_row")
