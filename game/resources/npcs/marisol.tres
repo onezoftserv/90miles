@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+
+[sub_resource type="Resource" id="Rule_palm"]
+script = ExtResource("2_rule")
+stand_by_palm = true
+chance = 0.2
+min_island = 1
+max_island = 1
+
+[sub_resource type="Resource" id="Companion_marisol"]
+script = ExtResource("3_companion")
+thirst_drain_mult = 1.5
+aura_id = &"company"
+left_behind_morale = -15.0
+can_swim = false
+can_climb = false
+seats = 1
+allowed_vessels = Array[int]([0, 1, 5])
+
+[sub_resource type="Resource" id="Role_baby"]
+script = ExtResource("5_role")
+endings = Array[int]([0])
+npc_state = 1
+slot = &"baby"
+dialogue_state = &"ending_baby"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 2
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Veinticuatro años, de Cienfuegos, siete meses de embarazo. Su marido venía en la balsa y no salió. La encontraron en un banco de arena, debajo de una palma, estirando un coco: un buchito al día."
+description_en = "Twenty-four, from Cienfuegos, seven months pregnant. Her husband was on the raft and did not come up. Found on a sandbar under a palm, stretching one coconut: one sip a day."
+category = 1
+age = 24
+dialogue_mode = 1
+dialogue_id = &"marisol_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_palm")])
+companion = SubResource("Companion_marisol")
+ending_flags = Array[StringName]([&"companion_marisol_alive", &"companion_marisol_left_behind"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_baby"), SubResource("Role_chair")])
+id = &"marisol"
+name_es = "Marisol"
+name_en = "Marisol"

@@ -491,6 +491,19 @@ static func loose(integrity: float) -> bool:
 	return integrity < CrossingTuning.standard().launch_warn_below
 
 
+## Host, tomas: marks every offered route not yet discovered as discovered (an old balsero who knows
+## each way off), each with `route_discovered`; the ids marked, in offer order.
+func reveal_all() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for route: RouteData in offered:
+		if is_discovered(route.id):
+			continue
+		discovered[route.id] = true
+		found.append(route.id)
+		route_discovered.emit(route.id)
+	return found
+
+
 ## Host: marks every undiscovered route whose discover conditions hold for a player on the island.
 func discover_check() -> void:
 	for route: RouteData in offered:

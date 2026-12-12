@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="4_status"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+
+[sub_resource type="Resource" id="Rule_wreck"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+poi_id = &"balsa_vacia"
+chance = 0.2
+min_island = 3
+max_island = 5
+
+[sub_resource type="Resource" id="Status_stay"]
+script = ExtResource("4_status")
+id = &"quedarse"
+name_es = "Se quiere quedar"
+name_en = "Wants to stay"
+walk_speed_mult = 0.0
+stays_behind = true
+
+[sub_resource type="Resource" id="Companion_tomas"]
+script = ExtResource("3_companion")
+thirst_drain_mult = 1.3
+aura_id = &"company"
+stay_status_id = &"quedarse"
+insist_morale = -20.0
+walk_speed_mult = 0.5
+seats = 1
+allowed_vessels = Array[int]([1, 2, 4, 5])
+abilities = Array[int]([1])
+statuses = Array[ExtResource("4_status")]([SubResource("Status_stay")])
+
+[sub_resource type="Resource" id="Role_beach"]
+script = ExtResource("5_role")
+endings = Array[int]([0])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach"
+
+[sub_resource type="Resource" id="Role_pier"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 1
+slot = &"pier"
+dialogue_state = &"ending_beach"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 2
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[sub_resource type="Resource" id="Role_wave"]
+script = ExtResource("5_role")
+npc_state = 5
+slot = &"wave"
+dialogue_state = &"ending_wave"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Ochenta años, pescador de Cojímar. Se tiró en el noventa y cuatro y en el dos mil cinco, y las dos veces lo devolvieron. Esta es la tercera. Lo encontraron en la balsa vacía del arrecife, contándole a nadie un cuento que empieza con un año."
+description_en = "Eighty, a fisherman from Cojímar. He went out in ninety-four and in two thousand five, and both times they sent him back. This is the third. Found at the empty raft on the reef, telling nobody a story that starts with a year."
+category = 1
+age = 80
+dialogue_mode = 1
+dialogue_id = &"tomas_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_wreck")])
+companion = SubResource("Companion_tomas")
+ending_flags = Array[StringName]([&"companion_tomas_alive", &"companion_tomas_left_behind", &"companion_tomas_stayed"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_wave")])
+id = &"tomas"
+name_es = "El Viejo Tomás"
+name_en = "Old Tomás"

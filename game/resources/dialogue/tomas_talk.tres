@@ -1,0 +1,249 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_tomas_greet_1"]
+script = ExtResource("3_line")
+id = &"tomas_greet_1"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro me tiré en una cámara de tractor y me devolvieron. En el dos mil cinco, en una balsa de poliespuma, y me devolvieron. Esta es la tercera, coño."
+text_en = "In ninety-four I went out on a tractor inner tube and they sent me back. In two thousand five, on a styrofoam raft, and they sent me back. This is the third, coño."
+text_es_soft = "En el noventa y cuatro me tiré en una cámara de tractor y me devolvieron. En el dos mil cinco, en una balsa de poliespuma, y me devolvieron. Esta es la tercera."
+text_en_soft = "In ninety-four I went out on a tractor inner tube and they sent me back. In two thousand five, on a styrofoam raft, and they sent me back. This is the third."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tomas_greet_2"]
+script = ExtResource("3_line")
+id = &"tomas_greet_2"
+speaker_id = &"tomas"
+text_es = "Tomás. Ochenta años. Me conozco cada cayo de aquí a Cayo Hueso: por dónde se sale, cuándo pasa la lancha, dónde comen los delfines."
+text_en = "Tomás. Eighty years old. I know every cay from here to Key West: the way out, when the launch passes, where the dolphins feed."
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_greet_1"), SubResource("Line_tomas_greet_2")])
+
+[sub_resource type="Resource" id="Line_tomas_join_1"]
+script = ExtResource("3_line")
+id = &"tomas_join_1"
+speaker_id = &"tomas"
+text_es = "Voy. Pero despacio, que las rodillas son del cuarenta y ocho. Y en balsa no me monto: vi tres partirse en dos. Lancha, tortuga o delfín. ¿En balsa? Ni muerto."
+text_en = "I'm coming. But slowly, the knees are from forty-eight. And I don't get on a raft: I saw three snap in half. Launch, turtle or dolphin. On a raft? Not even dead."
+emotion = 3
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_join_1")])
+
+[sub_resource type="Resource" id="Line_tomas_prompt_talk"]
+script = ExtResource("3_line")
+id = &"tomas_prompt_talk"
+speaker_id = &"tomas"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_tomas_chat_1"]
+script = ExtResource("3_line")
+id = &"tomas_chat_1"
+speaker_id = &"tomas"
+text_es = "En el sesenta y dos me dieron un fusil y me dijeron que el enemigo venía por el mar. Sesenta años después, el enemigo sigue sin llegar y yo me voy por el mar."
+text_en = "In sixty-two they gave me a rifle and told me the enemy was coming by sea. Sixty years later the enemy still hasn't come and I'm leaving by sea."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tomas_chat_2"]
+script = ExtResource("3_line")
+id = &"tomas_chat_2"
+speaker_id = &"tomas"
+text_es = "En el ochenta, en el Mariel, me quedé por mi madre. Me cago en la madre que parió al tiburón que se comió a mi compadre."
+text_en = "In eighty, at Mariel, I stayed for my mother. Damn the mother that bore the shark that ate my compadre."
+text_es_soft = "En el ochenta, en el Mariel, me quedé por mi madre. Maldito sea el tiburón que se comió a mi compadre."
+text_en_soft = "In eighty, at Mariel, I stayed for my mother. Curse the shark that ate my compadre."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_tomas_chat_3"]
+script = ExtResource("3_line")
+id = &"tomas_chat_3"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro el mar era una autopista de balsas. Uno saludaba a los vecinos a mitad de camino."
+text_en = "In ninety-four the sea was a highway of rafts. You'd wave to the neighbours halfway across."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_tomas_chat_4"]
+script = ExtResource("3_line")
+id = &"tomas_chat_4"
+speaker_id = &"tomas"
+text_es = "En el dos mil cinco la lancha me sacó del agua con un gancho, como a un pargo. Todavía tengo la marca, mira."
+text_en = "In two thousand five the launch fished me out with a hook, like a snapper. I've still got the mark, look."
+emotion = 5
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_chat_1"), SubResource("Line_tomas_chat_2"), SubResource("Line_tomas_chat_3"), SubResource("Line_tomas_chat_4")])
+
+[sub_resource type="Resource" id="Line_tomas_chat_marisol_1"]
+script = ExtResource("3_line")
+id = &"tomas_chat_marisol_1"
+speaker_id = &"tomas"
+text_es = "En el cincuenta y ocho mi abuela parió en un bote de remos, y el cabrón del cura... Ay, perdón, mija. Perdón, polizón. Tu abuelo Tomás es un mal hablado."
+text_en = "In fifty-eight my grandmother gave birth in a rowing boat, and that bastard of a priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
+text_es_soft = "En el cincuenta y ocho mi abuela parió en un bote de remos, y el dichoso cura... Ay, perdón, mija. Perdón, polizón. Tu abuelo Tomás es un mal hablado."
+text_en_soft = "In fifty-eight my grandmother gave birth in a rowing boat, and that blessed priest... Oh, sorry, mija. Sorry, stowaway. Your grandpa Tomás has a dirty mouth."
+emotion = 7
+
+[sub_resource type="Resource" id="State_chat_marisol"]
+script = ExtResource("2_state")
+state = &"chat_marisol"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_chat_marisol_1")])
+
+[sub_resource type="Resource" id="Line_tomas_reveal_1"]
+script = ExtResource("3_line")
+id = &"tomas_reveal_1"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro pasé por aquí. De este cayo se sale por: %s."
+text_en = "In ninety-four I came through here. From this cay the way out is: %s."
+
+[sub_resource type="Resource" id="Line_tomas_reveal_2"]
+script = ExtResource("3_line")
+id = &"tomas_reveal_2"
+speaker_id = &"tomas"
+text_es = "En el dos mil cinco dormí en esta misma piedra. Por aquí se va por: %s."
+text_en = "In two thousand five I slept on this very rock. From here you go by: %s."
+
+[sub_resource type="Resource" id="State_reveal"]
+script = ExtResource("2_state")
+state = &"reveal"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_reveal_1"), SubResource("Line_tomas_reveal_2")])
+
+[sub_resource type="Resource" id="Line_tomas_refuse_vessel_1"]
+script = ExtResource("3_line")
+id = &"tomas_refuse_vessel_1"
+speaker_id = &"tomas"
+text_es = "¿En balsa? Ni muerto."
+text_en = "On a raft? Not even dead."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_tomas_refuse_vessel_2"]
+script = ExtResource("3_line")
+id = &"tomas_refuse_vessel_2"
+speaker_id = &"tomas"
+text_es = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas, carajo. Pa' morirme ahogado me quedaba en Cojímar."
+text_en = "Not even dead. You go, I saw three snap in half. I'll wait for something with an engine or with flippers, damn it. If I wanted to drown I'd have stayed in Cojímar."
+text_es_soft = "Ni muerto. Vayan ustedes, que yo vi tres partirse en dos. Yo espero algo con motor o con aletas."
+text_en_soft = "Not even dead. You go, I saw three snap in half. I'll wait for something with an engine or with flippers."
+emotion = 3
+
+[sub_resource type="Resource" id="State_refuse_vessel"]
+script = ExtResource("2_state")
+state = &"refuse_vessel"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_vessel_1"), SubResource("Line_tomas_refuse_vessel_2")])
+
+[sub_resource type="Resource" id="Line_tomas_ask_stay_1"]
+script = ExtResource("3_line")
+id = &"tomas_ask_stay_1"
+speaker_id = &"tomas"
+text_es = "En el noventa y cuatro bastaba con tocar tierra: pies secos. En el diecisiete se acabó eso. Hasta aquí llego yo, muchachos. Déjenme en este cayo, que aquí no me devuelve nadie."
+text_en = "In ninety-four touching land was enough: dry feet. In seventeen that ended. This is as far as I go, kids. Leave me on this cay, nobody sends me back from here."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ask_stay"]
+script = ExtResource("2_state")
+state = &"ask_stay"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ask_stay_1")])
+
+[sub_resource type="Resource" id="Line_tomas_stay_wave_1"]
+script = ExtResource("3_line")
+id = &"tomas_stay_wave_1"
+speaker_id = &"tomas"
+text_es = "¡Vayan, coño, vayan! ¡Y no miren pa'trás, que trae mala suerte!"
+text_en = "Go, coño, go! And don't look back, it's bad luck!"
+text_es_soft = "¡Vayan, vayan! ¡Y no miren pa'trás, que trae mala suerte!"
+text_en_soft = "Go, go! And don't look back, it's bad luck!"
+emotion = 7
+
+[sub_resource type="Resource" id="State_stay_wave"]
+script = ExtResource("2_state")
+state = &"stay_wave"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_stay_wave_1")])
+
+[sub_resource type="Resource" id="Line_tomas_insisted_1"]
+script = ExtResource("3_line")
+id = &"tomas_insisted_1"
+speaker_id = &"tomas"
+text_es = "'Tá bien, 'tá bien, cojones. Voy. Pero si me devuelven una cuarta vez, la culpa es de ustedes."
+text_en = "Fine, fine, damn it. I'm coming. But if they send me back a fourth time, it's on you."
+text_es_soft = "'Tá bien, 'tá bien. Voy. Pero si me devuelven una cuarta vez, la culpa es de ustedes."
+text_en_soft = "Fine, fine. I'm coming. But if they send me back a fourth time, it's on you."
+emotion = 3
+
+[sub_resource type="Resource" id="State_insisted"]
+script = ExtResource("2_state")
+state = &"insisted"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_insisted_1")])
+
+[sub_resource type="Resource" id="Line_tomas_ending_beach_1"]
+script = ExtResource("3_line")
+id = &"tomas_ending_beach_1"
+speaker_id = &"narrator"
+text_es = "Tomás se baja último, despacio, y se queda parado en la arena con los zapatos en la mano."
+text_en = "Tomás gets off last, slowly, and stands on the sand with his shoes in his hand."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_tomas_ending_beach_2"]
+script = ExtResource("3_line")
+id = &"tomas_ending_beach_2"
+speaker_id = &"tomas"
+text_es = "Noventa y cuatro, dos mil cinco, y ahora. A la tercera va la vencida, carajo."
+text_en = "Ninety-four, two thousand five, and now. Third time's the charm, damn it."
+text_es_soft = "Noventa y cuatro, dos mil cinco, y ahora. A la tercera va la vencida."
+text_en_soft = "Ninety-four, two thousand five, and now. Third time's the charm."
+emotion = 1
+
+[sub_resource type="Resource" id="State_ending_beach"]
+script = ExtResource("2_state")
+state = &"ending_beach"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_beach_1"), SubResource("Line_tomas_ending_beach_2")])
+
+[sub_resource type="Resource" id="Line_tomas_ending_chair_1"]
+script = ExtResource("3_line")
+id = &"tomas_ending_chair_1"
+speaker_id = &"narrator"
+text_es = "En la silla vacía, la gorra de Tomás, con tres fechas escritas por dentro con bolígrafo: 1994, 2005, y una que no le dio tiempo a escribir."
+text_en = "On the empty chair, Tomás's cap, with three dates written inside in ballpoint: 1994, 2005, and one he never had time to write."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_chair_1")])
+
+[sub_resource type="Resource" id="Line_tomas_ending_wave_1"]
+script = ExtResource("3_line")
+id = &"tomas_ending_wave_1"
+speaker_id = &"narrator"
+text_es = "Allá atrás, en el último cayo, un viejo levanta la mano y la deja levantada hasta que no se ve. Tomás se quedó donde nadie lo devuelve."
+text_en = "Back there, on the last cay, an old man raises his hand and keeps it up until he can't be seen. Tomás stayed where nobody sends him back."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_wave"]
+script = ExtResource("2_state")
+state = &"ending_wave"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_wave_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"tomas"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave")])
+id = &"tomas_talk"

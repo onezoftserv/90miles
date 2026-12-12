@@ -73,7 +73,11 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var touch: PackedStringArray = pickup_parts(item, body, words, locale)
 	if not touch.is_empty():
 		card._wrap(_led(tuning.word(&"on_pickup", locale), touch), SEPARATOR, Tone.WARN, width)
+	# alfredo: beside a companion who identifies plants, an unknown plant is known.
+	var known: bool = not item.tags.has(DataEnums.ItemTag.UNKNOWN) or (body != null and CompanionSkill.identifies_at(body))
 	for tag: DataEnums.ItemTag in item.tags:
+		if tag == DataEnums.ItemTag.UNKNOWN and known:
+			continue
 		var note: String = tuning.tag_note(tag, locale)
 		if not note.is_empty():
 			card._add(note, Tone.WARN, width)
@@ -85,7 +89,7 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	if item.stack_size > 1:
 		card._add(tuning.word(&"stack", locale) % item.stack_size, Tone.DIM, width)
 	var about: String = item.description_en if locale.begins_with("en") and not item.description_en.is_empty() else item.description_es
-	if not about.is_empty() and tuning.description_rows > 0 and not item.tags.has(DataEnums.ItemTag.UNKNOWN):
+	if not about.is_empty() and tuning.description_rows > 0 and known:
 		var rows: PackedStringArray = wrap_words(about.replace("\n", " "), width)
 		if rows.size() > tuning.description_rows:
 			rows = rows.slice(0, tuning.description_rows)

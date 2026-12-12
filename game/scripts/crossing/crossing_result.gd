@@ -22,6 +22,10 @@ var launched: float = 0.0
 var stove: Dictionary = {}
 ## el-guardacostas: the cutter rammed the vessel and took every living rider.
 var caught: bool = false
+## marisol, host only (never sent): a broken raft's inner tubes nobody clung to, and how many living
+## riders wear a float of their own at the end. Each holds up one companion who cannot swim.
+var tubes_left: int = 0
+var floats_worn: int = 0
 
 
 func to_dict() -> Dictionary:
