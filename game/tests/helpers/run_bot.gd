@@ -1740,9 +1740,15 @@ func _begin_take(agent: Agent, still: SolarStill) -> void:
 
 # The agent's own still on this island, or null once it is gone.
 func _own_still(agent: Agent) -> SolarStill:
-	var still: SolarStill = _still_of.get(agent.peer)
-	if still == null or not is_instance_valid(still) or still.is_queued_for_deletion():
+	if not _still_of.has(agent.peer):
+		return null
+	# Read untyped: a still someone else took down is a freed instance, and assigning one to a
+	# typed variable is a script error that would abort the caller every frame (the launch with it).
+	var held: Variant = _still_of.get(agent.peer)
+	var still: SolarStill = held as SolarStill if is_instance_valid(held) else null
+	if still == null or still.is_queued_for_deletion():
 		_still_of.erase(agent.peer)
+		_note("peer %d: its still is gone (not taken down by them)" % agent.peer)
 		return null
 	return still
 
@@ -1757,6 +1763,10 @@ func _set_still(agent: Agent) -> bool:
 	var has_nailon: bool = body.inventory.count_id(NAILON) > 0
 	var has_jug: bool = body.inventory.count_id(JUG) > 0
 	if has_nailon and has_jug:
+		# A still only counts daylight, and the launch comes in the dark: one set at night would come
+		# down again before its first cup, the nailon torn for nothing. It goes up at dawn instead.
+		if sky.clock.time_of_day_s >= DayClock.NIGHT_START_S:
+			return false
 		var recipe := GameState.content.get_entry(&"recipes", STILL_RECIPE) as RecipeData
 		var site := _site()
 		var from: Vector2 = site.global_position if site != null else body.global_position
@@ -1865,6 +1875,9 @@ func _take_still_down_here(agent: Agent) -> void:
 		return
 	if point.take_down(body):
 		_note("peer %d: still down (%.0f s into the day, %.0f s of sun toward the next cup)" % [agent.peer, sky.clock.time_of_day_s, still.sun_s])
+		# Taken down for the launch: no other goes up on this island (a spare nailon would otherwise
+		# go straight into a still that comes down again, torn each time).
+		_still_after_s = INF
 	_still_of.erase(agent.peer)
 	_clear(agent)
 
