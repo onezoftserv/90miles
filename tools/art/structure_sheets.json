@@ -1911,6 +1911,114 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/raft_fittings.png",
+      "frame": [
+        32,
+        20
+      ],
+      "frames": [
+        [
+          {
+            "hand": "raft_fittings.png",
+            "rect": [
+              0,
+              0,
+              32,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_fittings.png",
+            "rect": [
+              32,
+              0,
+              32,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_fittings.png",
+            "rect": [
+              64,
+              0,
+              32,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_fittings.png",
+            "rect": [
+              96,
+              0,
+              32,
+              20
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_fittings.png",
+            "rect": [
+              128,
+              0,
+              32,
+              20
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
+      "out": "structures/raft_sail.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "raft_sail.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_sail.png",
+            "rect": [
+              32,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "raft_sail.png",
+            "rect": [
+              64,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

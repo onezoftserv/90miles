@@ -1,10 +1,11 @@
 class_name RaftFittingsLook
 extends Node2D
-## The fittings drawn on a raft (island-stop task 3.6): a placeholder that kitbashes the tracked item
-## icons the fittings are made from:
-## - the toldo's tarp over the middle of the deck;
-## - the defensas' inner tubes on both edges;
-## - the clavazón's nails at the near corners.
+## The fittings drawn on a raft (island-stop task 3.6, art review finding 4), each from its own frame
+## of the raft fittings sheet (art-balsa):
+## - the toldo's tarp stretched on sticks over the middle of the deck;
+## - the defensas' tube fenders on both edges (the right one mirrored);
+## - the clavazón's nailed planks at the near corners;
+## - lo-pesao's drum lashed at the stern and relleno-de-goma's tube under the bow.
 ## It reads its parent each frame: a beached Raft (its look stands bottom-centre on the raft's
 ## origin, so the 64x32 raft's centre is 16 px up, leaning toward land as the raft's look leans), or
 ## a Crossing (the deck's centre, nothing once
@@ -12,18 +13,18 @@ extends Node2D
 ## fittings it holds. It names neither class, so loading it loads neither scene.
 
 const NODE_NAME: StringName = &"FittingsLook"
-## Fitting id -> [the item whose icon stands for it, its spots from the raft's centre]. A fitting
-## with no entry draws nothing.
+const ART: SpriteFrames = preload("res://assets/art/structures/raft_fittings_frames.tres")
+## Fitting id -> [its look in ART, its spots from the raft's centre]. A fitting with no entry draws
+## nothing. (vela-de-lona's sail has no entry: at sea its mast point draws it.)
 const PIECES: Dictionary = {
-	&"raft_toldo": [&"tarp", [Vector2(0.0, -6.0)]],
-	&"raft_defensas": [&"inner_tube", [Vector2(-30.0, 2.0), Vector2(30.0, 2.0)]],
-	&"raft_clavazon": [&"nails", [Vector2(-18.0, 8.0), Vector2(18.0, 8.0)]],
-	# lo-pesao: the float drum lashed at the stern. (vela-de-lona's sail has no entry: at sea its
-	# mast point draws it.)
-	&"raft_tanque": [&"wreck_drum", [Vector2(0.0, 10.0)]],
-	# relleno-de-goma: the extra tube stuffed under the bow.
-	&"raft_relleno": [&"inner_tube", [Vector2(0.0, -12.0)]],
+	&"raft_toldo": [&"toldo", [Vector2(0.0, -6.0)]],
+	&"raft_defensas": [&"defensa", [Vector2(-30.0, 2.0), Vector2(30.0, 2.0)]],
+	&"raft_clavazon": [&"clavazon", [Vector2(-18.0, 8.0), Vector2(18.0, 8.0)]],
+	&"raft_tanque": [&"tanque", [Vector2(0.0, 10.0)]],
+	&"raft_relleno": [&"relleno", [Vector2(0.0, -12.0)]],
 }
+## The looks drawn mirrored on the right of the deck.
+const MIRRORED: Array[StringName] = [&"defensa"]
 ## A beached raft's centre from its origin.
 const ISLAND_CENTER: Vector2 = Vector2(0.0, -16.0)
 
@@ -63,7 +64,7 @@ func step() -> void:
 
 
 # The beached raft leans toward land by its look offset (art-terrain-polish C14), read from the same
-# terrain and data the raft's own look reads, so the icons sit on the raft as it is drawn.
+# terrain and data the raft's own look reads, so the fittings sit on the raft as it is drawn.
 func _lean(source: Node) -> Vector2:
 	if not source is Node2D:
 		return Vector2.ZERO
@@ -73,7 +74,7 @@ func _lean(source: Node) -> Vector2:
 	return StructureArtData.standard().look_offset(StructureArt.KIND_RAFT, StructureArt.land_side(terrain, cell))
 
 
-## The icons on show, for tests.
+## The fitting frames on show, for tests.
 func sprite_count() -> int:
 	var count: int = 0
 	for sprite: Sprite2D in _sprites:
@@ -90,13 +91,15 @@ func _rebuild() -> void:
 		var piece: Variant = PIECES.get(id)
 		if not piece is Array:
 			continue
-		var item := GameState.content.get_entry(&"items", (piece as Array)[0]) as ItemData
-		if item == null or item.sprite == null:
+		var look: StringName = (piece as Array)[0]
+		var texture: Texture2D = PropLook.frame_of(ART, look)
+		if texture == null:
 			continue
 		for spot: Variant in (piece as Array)[1]:
 			var sprite := Sprite2D.new()
-			sprite.texture = item.sprite
+			sprite.texture = texture
 			sprite.position = spot
+			sprite.flip_h = MIRRORED.has(look) and (spot as Vector2).x > 0.0
 			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 			add_child(sprite)
 			_sprites.append(sprite)

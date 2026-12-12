@@ -49,7 +49,7 @@ class RealKit(UiBase):
             "ramp_health": (1, 5), "ramp_thirst": (1, 5), "ramp_hunger": (1, 5), "ramp_heat": (1, 5),
             "ramp_energy": (1, 5), "ramp_morale": (1, 5), "digits_3x5": (60, 14),
             "eye_open_plate": (11, 7), "boat_chip_day": (9, 7), "boat_chip_night": (9, 7),
-            "boat_chip_outline": (9, 7),
+            "boat_chip_outline": (9, 7), "title_raft": (160, 44),
         }
         self.assertEqual(set(sizes), set(self.images))
         for name, size in sizes.items():
@@ -287,7 +287,7 @@ class Kinds(UiBase):
                 self.assertEqual(ui.main(["--out", str(out)]), 0)
             files = sorted(p.name for p in first.iterdir())
             self.assertEqual(files, sorted(p.name for p in second.iterdir()))
-            self.assertEqual(len(files), 36)
+            self.assertEqual(len(files), 37)
             for name in files:
                 self.assertEqual((first / name).read_bytes(), (second / name).read_bytes(), name)
 

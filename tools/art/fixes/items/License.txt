@@ -23,3 +23,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: turtle_eggs.png, turtle_eggs_cooked.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas redrawn item icons (art-balsa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: salt.png, net.png, wreck_motor.png, fins.png, sandals.png, conch_horn.png, uva_caleta_unripe.png, hutia_raw.png, hutia_cooked.png, sea_grapes.png (redrawn by hand, pixel by pixel, with a black outline, in place of the earlier drawings)
