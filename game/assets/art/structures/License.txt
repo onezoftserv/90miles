@@ -33,3 +33,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: boat_deck.png (the fishing boat's open deck on the crossing, drawn by hand in three 64x32 frames from above, bow to the right: whole, worn with chipped paint and split planks, and breaking with a hole stove in the deck, a broken rail and a gash in the side; no name or mark); turtle_back.png (La Vieja's back on the crossing, drawn by hand in three 64x32 frames from above, head to the right: whole, worn and lower in the water with scratches, breaking with drooping flippers, a cracked shell and barnacles); raft_locker.png (el cajón, a lashed driftwood box with nails, drawn by hand in three 16x16 frames: shut, the lid lifted on a coconut, a bottle and a fish, and the lid thrown back on a full box); raft_stove.png (el fogón de lata, a cut tin with punched holes, drawn by hand in four 16x16 frames: three flame flickers with the holes glowing, and cold with a wisp of smoke); boat_deck_frames.tres, turtle_back_frames.tres, raft_locker_frames.tres and raft_stove_frames.tres
+
+Work: 90 Millas launch deck (deriva-a-la-vista)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: launch_deck.png (the mended launch of wreck-repair on the crossing, three 64x32 frames from above, bow to the right: the fishing boat's deck whole, worn and breaking with plank patches nailed across and a resin seam; no name or mark); launch_deck_frames.tres

@@ -10,4 +10,5 @@ navigator_skill_level = 2
 compass_item_id = &"compass"
 charts_item_id = &"charts"
 wrong_wind_factor = 3.0
+warn_share = 0.6
 overshoot_energy = 30.0

@@ -9,9 +9,27 @@ extends RefCounted
 ## nothing aboard holds. The offset never passes the route's overshoot line; a crossing that reaches
 ## it is carried past the next island (`overshot`). Drift never makes a crossing longer, and a coast
 ## route (no current) never drifts. The host steps it; clients hold what the play state sent.
+## deriva-a-la-vista: the host also sends why the vessel drifts now (`mode`), so every peer knows
+## the rate: clients run the offset forward between messages (`extrapolate`) for the sea's look, the
+## HUD's drift gauge reads `share`, and `line_for` gives the warning near the line and the tell when a
+## navigator aboard holds the course.
+
+## Why the vessel drifts now: no current, the whole push (nobody aboard), the steered share, held
+## by a navigator, or the wrong wind in a set sail.
+enum Mode {
+	NONE,
+	PUSHED,
+	STEERED,
+	HELD,
+	WRONG_WIND,
+}
 
 var offset_tiles: float = 0.0
 var tuning: DriftTuning = DriftTuning.standard()
+## The host's, sent to every peer: why the vessel drifts now.
+var mode: Mode = Mode.NONE
+## Plan time when a navigator last began holding the course (-1: never), on every peer.
+var held_at_s: float = -1.0
 
 
 ## Host: `delta` seconds of push on `crossing`.
@@ -19,24 +37,88 @@ func step(crossing: Crossing, delta: float) -> void:
 	var cap: float = cap_of(crossing.route)
 	if cap <= 0.0 or delta <= 0.0:
 		return
-	offset_tiles = minf(offset_tiles + rate(crossing) * delta, cap)
+	_set_mode(mode_of(crossing), crossing)
+	offset_tiles = minf(offset_tiles + rate_of(mode, crossing.route) * delta, cap)
 
 
 ## Tiles per second the vessel drifts now.
 func rate(crossing: Crossing) -> float:
+	return rate_of(mode_of(crossing), crossing.route)
+
+
+## Host: why `crossing` drifts now (what `rate` reads).
+func mode_of(crossing: Crossing) -> Mode:
 	var route: RouteData = crossing.route
+	if route == null or route.current_tiles_per_s <= 0.0:
+		return Mode.NONE
+	if crossing.sail.state == CrossingSail.State.SET and crossing.sail.in_squall_window(crossing):
+		return Mode.WRONG_WIND
+	var aboard: Array[PlayerBody] = riders_aboard(crossing)
+	if aboard.is_empty():
+		return Mode.PUSHED
+	for body: PlayerBody in aboard:
+		if is_navigator(body):
+			return Mode.HELD
+	return Mode.STEERED
+
+
+## Tiles per second `route` drifts in `drift_mode`, the same sum on every peer.
+func rate_of(drift_mode: Mode, route: RouteData) -> float:
 	if route == null or route.current_tiles_per_s <= 0.0:
 		return 0.0
 	var push: float = route.current_tiles_per_s * maxf(route.drift_multiplier, 0.0)
-	if crossing.sail.state == CrossingSail.State.SET and crossing.sail.in_squall_window(crossing):
-		return push * maxf(tuning.wrong_wind_factor, 0.0)
-	var aboard: Array[PlayerBody] = riders_aboard(crossing)
-	if aboard.is_empty():
-		return push
-	for body: PlayerBody in aboard:
-		if is_navigator(body):
-			return 0.0
-	return push * clampf(tuning.steered_factor, 0.0, 1.0)
+	match drift_mode:
+		Mode.PUSHED:
+			return push
+		Mode.STEERED:
+			return push * clampf(tuning.steered_factor, 0.0, 1.0)
+		Mode.WRONG_WIND:
+			return push * maxf(tuning.wrong_wind_factor, 0.0)
+	return 0.0
+
+
+## Clients: `delta` seconds of the push the host last named, run forward until its next message (the
+## sea's look and the gauge slide smoothly); never past the line.
+func extrapolate(crossing: Crossing, delta: float) -> void:
+	var cap: float = cap_of(crossing.route)
+	if cap <= 0.0 or delta <= 0.0:
+		return
+	offset_tiles = minf(offset_tiles + rate_of(mode, crossing.route) * delta, cap)
+
+
+## How far toward the overshoot line the vessel has drifted, 0 to 1 (0 on a route with no current).
+func share(route: RouteData) -> float:
+	var cap: float = cap_of(route)
+	return clampf(offset_tiles / cap, 0.0, 1.0) if cap > 0.0 else 0.0
+
+
+## Whether the vessel is still being pushed now (the push the host named is above 0).
+func pushing(route: RouteData) -> bool:
+	return rate_of(mode, route) > 0.0
+
+
+## Whether the HUD warns: still pushed, and past the tuning's share of the way to the line.
+func warning(route: RouteData) -> bool:
+	return pushing(route) and cap_of(route) > 0.0 and share(route) >= tuning.warn_share
+
+
+## The crossing HUD's drift line now, or "": the tell for `text.line_s` after a navigator aboard
+## starts holding the course, else the warning while the vessel is pushed past the warn share.
+func line_for(crossing: Crossing, text: CrossingText, locale: String) -> String:
+	if crossing == null or text == null or cap_of(crossing.route) <= 0.0:
+		return ""
+	var now: float = crossing.elapsed_s
+	if mode == Mode.HELD and held_at_s >= 0.0 and now >= held_at_s - Crossing.EPSILON_S and now < held_at_s + text.line_s:
+		return CrossingText.pick(text.drift_held, locale)
+	if warning(crossing.route):
+		return CrossingText.pick(text.drift_warn, locale)
+	return ""
+
+
+func _set_mode(next: Mode, crossing: Crossing) -> void:
+	if next == Mode.HELD and mode != Mode.HELD:
+		held_at_s = crossing.elapsed_s
+	mode = next
 
 
 ## Whether the drift reached the route's overshoot line.
@@ -90,3 +172,10 @@ func read(value: Variant, crossing: Crossing) -> void:
 	if float(value) < 0.0 or float(value) > cap:
 		return
 	offset_tiles = float(value)
+
+
+## Clients and joiners: the host's mode. Anything but a known mode is dropped.
+func read_mode(value: Variant, crossing: Crossing) -> void:
+	if not value is int or value < 0 or value >= Mode.size():
+		return
+	_set_mode(value as Mode, crossing)

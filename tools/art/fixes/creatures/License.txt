@@ -17,3 +17,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: dolphin_pod.png (three 48x16 frames of the dolphin pod), fishing_boat.png (two 48x32 frames of the fishing boat with its lamp) and turtle.png (seven 32x24 frames of La Vieja: netted, freed, swimming), whole sheets drawn in master palette colours with their black edge; creatures.py rims each cell
+
+Work: 90 Millas wreck hand work (deriva-a-la-vista)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: wreck.png (six 48x32 frames of the lancha varada, kitbashed from our own fishing_boat.png: the mast, lamp and net taken off and an outboard on the stern; two half sunk, stern under and bow up with foam at the water line; two bailed, with holes in the side, dark broken glass and a split rail; two mended, plank patches nailed over the holes and a resin seam), in master palette colours; creatures.py rims each cell

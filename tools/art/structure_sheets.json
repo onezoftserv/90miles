@@ -1219,6 +1219,48 @@
       ]
     },
     {
+      "out": "structures/launch_deck.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "launch_deck.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "launch_deck.png",
+            "rect": [
+              64,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "launch_deck.png",
+            "rect": [
+              128,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/turtle_back.png",
       "frame": [
         64,

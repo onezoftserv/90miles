@@ -1,0 +1,63 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/creatures/wreck.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sunk_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sunk_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(48, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bailed_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bailed_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(144, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mended_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(192, 0, 48, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mended_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(240, 0, 48, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sunk_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sunk_1")
+}],
+"loop": true,
+"name": &"sunk",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bailed_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bailed_1")
+}],
+"loop": true,
+"name": &"bailed",
+"speed": 2.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mended_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mended_1")
+}],
+"loop": true,
+"name": &"mended",
+"speed": 2.0
+}]

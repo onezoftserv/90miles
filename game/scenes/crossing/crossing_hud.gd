@@ -14,6 +14,10 @@ extends CanvasLayer
 ## (`vessel_readout`). While a raft chip shows that vessel, the strip leaves its own integrity words
 ## out and its track takes the whole strip, so the integrity is said once; without a run HUD (or for
 ## swimmers, "A nado") the strip reads as before.
+## deriva-a-la-vista: on a route that drifts (a current or a trade wind) the strip grows a drift gauge
+## under its track, filling east toward the overshoot line (orange, alert red past the warn share),
+## and the line row moves down under it; the line says "¡Nos vamos pa'l este!" while the vessel is
+## still pushed past the warn share, and tells when a navigator aboard holds the course.
 ## It only reads its parent crossing, every frame, so every peer draws what it has; only that
 ## crossing's riders see it.
 
@@ -35,6 +39,10 @@ const MARK_SIZE: Vector2 = Vector2(2.0, 6.0)
 const TRACK_HEIGHT_PX: float = 4.0
 const TRACK_AHEAD: Color = Color("#2a5578")
 const TRACK_DONE: Color = Color("#3a6f92")
+## deriva-a-la-vista: the drift gauge, a bar box 2 px tall under the track's outline, and how much
+## taller the strip is (and how much lower the line row) while it shows.
+const DRIFT_HEIGHT_PX: float = 2.0
+const DRIFT_GROW_PX: float = 4.0
 ## The integrity steps to orange at this share of the vessel's maximum and to alert red at the next.
 const WARN_SHARE: float = 0.5
 const ALERT_SHARE: float = 0.25
@@ -100,6 +108,36 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	_refresh()
+
+
+## Whether the strip shows the drift gauge: the crossing's route drifts (it has an overshoot line).
+func shows_drift() -> bool:
+	var crossing := get_parent() as Crossing
+	return crossing != null and CrossingDrift.cap_of(crossing.route) > 0.0
+
+
+## The strip's rect now: STRIP_RECT, DRIFT_GROW_PX taller while the drift gauge shows.
+func strip_rect() -> Rect2:
+	return STRIP_RECT.grow_side(SIDE_BOTTOM, DRIFT_GROW_PX) if shows_drift() else STRIP_RECT
+
+
+## The line row's rect now: LINE_RECT, moved down under a grown strip.
+func line_rect() -> Rect2:
+	return Rect2(LINE_RECT.position + Vector2(0.0, DRIFT_GROW_PX), LINE_RECT.size) if shows_drift() else LINE_RECT
+
+
+## How far the vessel has drifted toward the overshoot line, 0 to 1, as this peer holds it.
+func drift_share() -> float:
+	var crossing := get_parent() as Crossing
+	return crossing.drift.share(crossing.route) if crossing != null else 0.0
+
+
+## The drift gauge's fill colour: orange, alert red once the HUD warns of the line.
+func drift_color() -> Color:
+	var crossing := get_parent() as Crossing
+	if crossing != null and drift_share() >= crossing.drift.tuning.warn_share:
+		return HudStyle.ALERT
+	return HudStyle.ORANGE
 
 
 # A window keeps `rect` once in the tree (sizing it before it enters lets the theme's default take
@@ -220,7 +258,8 @@ func current_line(locale: String = "es") -> String:
 			return extra
 	if now < _lookout_line_until_s:
 		return HudText.pick(text.lookout_on, locale)
-	return ""
+	# deriva-a-la-vista: the navigator's tell, or the warning near the overshoot line.
+	return crossing.drift.line_for(crossing, text, locale)
 
 
 ## body-tells "Leak drip": the open leaks of the vessel the viewer rides (the shared raft, or the
@@ -257,6 +296,7 @@ func _refresh() -> void:
 	elif not has_lookout:
 		_lookout_line_until_s = -1.0
 	_had_lookout = has_lookout
+	_lay_out()
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)
 	_track_left_px = minf(LABEL_INSET_PX + HudStyle.GLYPH_PX * _label.text.length() + TRACK_GAP_PX, STRIP_RECT.size.x - TRACK_RIGHT_PX - TRACK_MIN_PX)
@@ -270,10 +310,27 @@ func _refresh() -> void:
 	_track.queue_redraw()
 
 
+# deriva-a-la-vista: the strip, its track and the line row follow `strip_rect` and `line_rect`.
+func _lay_out() -> void:
+	var strip: Rect2 = strip_rect()
+	if _panel.size != strip.size:
+		_place(_panel, strip)
+		_track.size = strip.size
+		_place(_line_panel, line_rect())
+		_place(_line, line_rect())
+	_label.size.y = STRIP_RECT.size.y
+
+
 ## The bar box's track rect inside the strip, in the strip's own coordinates (outline outside it).
 func track_rect() -> Rect2:
 	var top: float = roundf((STRIP_RECT.size.y - TRACK_HEIGHT_PX) * 0.5)
 	return Rect2(_track_left_px, top, STRIP_RECT.size.x - TRACK_RIGHT_PX - _track_left_px, TRACK_HEIGHT_PX)
+
+
+## deriva-a-la-vista: the drift gauge's rect, under the track, their outlines touching.
+func drift_rect() -> Rect2:
+	var track := track_rect()
+	return Rect2(track.position.x, track.end.y + 2.0, track.size.x, DRIFT_HEIGHT_PX)
 
 
 func _draw_track() -> void:
@@ -286,6 +343,12 @@ func _draw_track() -> void:
 	var mark := Rect2(Vector2(roundf(mark_x), track.get_center().y - MARK_SIZE.y * 0.5), MARK_SIZE)
 	_track.draw_rect(mark.grow(1.0), HudStyle.OUTLINE)
 	_track.draw_rect(mark, HudStyle.SUN)
+	if not shows_drift():
+		return
+	var gauge := drift_rect()
+	_track.draw_rect(gauge.grow(1.0), HudStyle.OUTLINE)
+	_track.draw_rect(gauge, TRACK_AHEAD)
+	_track.draw_rect(Rect2(gauge.position, Vector2(roundf(gauge.size.x * drift_share()), gauge.size.y)), drift_color())
 
 
 func _viewer() -> int:

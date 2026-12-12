@@ -21,5 +21,5 @@ Built on 2026-12-12 in the shared checkout, after `turtle-route`; first of the l
 - [x] 3.3 Re-pinned with a comment: `test_weather_content.gd` (squall followed by brisa); the reef's route rows and hashes with `gulf-stream`
 
 ## 4. After
-- [ ] 4.1 Drift drawn at sea (the vessel sliding east, an overshoot line on the HUD)
+- [x] 4.1 Drift drawn at sea (the vessel sliding east, an overshoot line on the HUD) (`deriva-a-la-vista`)
 - [ ] 4.2 Trade wind in the phase roll by chain, once chains weigh weather

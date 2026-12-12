@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_sticks.png" id="19_sign_sticks"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_slogan.png" id="20_sign_slogan"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/boat_deck_frames.tres" id="21_boat"]
+[ext_resource type="SpriteFrames" path="res://assets/art/structures/launch_deck_frames.tres" id="25_launch"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/turtle_back_frames.tres" id="22_turtle"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_locker_frames.tres" id="23_locker"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
@@ -38,6 +39,9 @@ raft = ExtResource("9_raft")
 car = ExtResource("14_car")
 board = ExtResource("15_board")
 boat = ExtResource("21_boat")
+route_decks = Dictionary[StringName, SpriteFrames]({
+&"wreck_repair": ExtResource("25_launch")
+})
 turtle = ExtResource("22_turtle")
 raft_locker = ExtResource("23_locker")
 raft_stove = ExtResource("24_stove")

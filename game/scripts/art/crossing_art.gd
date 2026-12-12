@@ -43,10 +43,21 @@ static func drawn_decks(crossing: Crossing) -> Array[Rect2]:
 static func crests(crossing: Crossing) -> Array[Dictionary]:
 	if crossing == null:
 		return []
-	return crests_at(crossing, crossing.elapsed_s, crossing.steer.position)
+	return crests_at(crossing, crossing.elapsed_s, crossing.steer.position + crossing.drift.offset_tiles)
 
 
-## The crests at plan time `elapsed_s` with the vessel `lateral_tiles` off its line. A lattice of
+## deriva-a-la-vista: how far west the open water has slid under the vessel from the drift, in px:
+## the drift's offset (the host's, run forward on clients), wrapped at SCROLL_WRAP_PX so the sea's
+## texture never shows a seam. 0 on a route with no current. The sea is moved by minus this, and the
+## crests lattice by the whole offset, so the vessel is seen carried east over the water.
+static func drift_shift_px(crossing: Crossing) -> float:
+	if crossing == null:
+		return 0.0
+	return fposmod(crossing.drift.offset_tiles * Crossing.TILE_PX, SCROLL_WRAP_PX)
+
+
+## The crests at plan time `elapsed_s` with the vessel `lateral_tiles` off its line (its steering
+## and, deriva-a-la-vista, its drift). A lattice of
 ## `crest_cell_tiles` cells is laid on the water, which drifts south with the scroll (the route's
 ## speed over the plan clock, unwrapped, so every peer agrees) and sideways against the vessel's
 ## lateral position, as the hazards do. Each cell shows at most one crest, in the time slots its

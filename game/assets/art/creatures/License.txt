@@ -27,3 +27,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: dolphin_pod.png (the dolphin pod at its sighting, drawn by hand in three 48x16 frames: three grey dolphins rising, arching with the dorsal fin and diving flukes-last in turn, each over a ripple and its dark body under the water line, with spray); fishing_boat.png (the fishing boat at its sighting, drawn by hand in two 48x32 frames, side-on with a white hull, a blue rail and a red boot top, an aft wheelhouse, a net heap and a crate, and the masthead lamp bright then dim over a 1 px bob; no name, mark or flag); turtle.png (La Vieja, a loggerhead seen from above, drawn by hand in seven 32x24 frames: two caught in a pale ghost net beside its orange float, two freed and calm, three swimming with a wake); dolphin_pod_frames.tres, fishing_boat_frames.tres, turtle_frames.tres and sighting_art.tres
+
+Work: 90 Millas wreck (deriva-a-la-vista)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: wreck.png (the lancha varada at its sighting, six 48x32 frames side-on: half sunk, bailed with holes in the side, mended with nailed plank patches; no name, mark or flag); wreck_frames.tres

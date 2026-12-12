@@ -2,7 +2,8 @@ class_name SightingArt
 extends Resource
 ## The escape routes' sightings drawn (route sightings art pass): the dolphin pod breaking water, the
 ## fishing boat with its masthead lamp, and La Vieja the loggerhead, caught in a ghost net, freed, and
-## swimming. RouteSightingLook shows the animation `animation_for` picks from the sighting's vessel and
+## swimming; deriva-a-la-vista: the lancha varada of wreck-repair, half sunk, bailed, mended.
+## RouteSightingLook shows the animation `animation_for` picks from the sighting's vessel and
 ## care stage, each frame centred on the sighting's origin and moved by its vessel's offset. Art data
 ## only: nothing here changes the simulation.
 
@@ -15,6 +16,11 @@ const TURTLE_NETTED: StringName = &"netted"
 const TURTLE_FREED: StringName = &"freed"
 const TURTLE_SWIM: StringName = &"swim"
 const NO_ANIMATION: StringName = &""
+## deriva-a-la-vista: a route's own sheet (`route_frames`) plays one look per care stage: half sunk
+## until bailed (FREE), bailed while its parts go in (FEED), mended once it takes riders (RIDE).
+const WRECK_SUNK: StringName = &"sunk"
+const WRECK_BAILED: StringName = &"bailed"
+const WRECK_MENDED: StringName = &"mended"
 
 ## Three dolphins arching in turn, 48x16, water line about row 11.
 @export var dolphin_pod: SpriteFrames = null
@@ -22,6 +28,9 @@ const NO_ANIMATION: StringName = &""
 @export var fishing_boat: SpriteFrames = null
 ## La Vieja from above, head toward +x, 32x24: netted, freed and swim.
 @export var turtle: SpriteFrames = null
+## deriva-a-la-vista: a route's own frames, by route id, over its vessel's (the lancha varada of
+## wreck_repair over the fishing boat), each with WRECK_SUNK, WRECK_BAILED and WRECK_MENDED.
+@export var route_frames: Dictionary[StringName, SpriteFrames] = {}
 ## Where each vessel's centred frame stands from the sighting's origin (DataEnums.Vessel -> px), so its
 ## water line sits a little under the origin. A vessel this does not name stands on the origin.
 @export var offsets: Dictionary[int, Vector2] = {}
@@ -44,6 +53,31 @@ func frames_for(vessel: int) -> SpriteFrames:
 		DataEnums.Vessel.TURTLE:
 			return turtle
 	return fishing_boat
+
+
+## deriva-a-la-vista: the frames of `route`'s sighting: its own when `route_frames` names it, else its
+## vessel's.
+func frames_for_route(route: RouteData) -> SpriteFrames:
+	if route == null:
+		return null
+	if route_frames.has(route.id):
+		return route_frames[route.id]
+	return frames_for(route.vessel)
+
+
+## The animation `route`'s sighting plays at care stage `stage`: a route with its own frames one per
+## stage (sunk, bailed, mended), any other `animation_for` its vessel.
+func animation_for_route(route: RouteData, stage: int) -> StringName:
+	if route == null or stage == RouteSighting.Stage.GONE:
+		return NO_ANIMATION
+	if not route_frames.has(route.id):
+		return animation_for(route.vessel, stage)
+	match stage:
+		RouteSighting.Stage.FREE:
+			return WRECK_SUNK
+		RouteSighting.Stage.FEED:
+			return WRECK_BAILED
+	return WRECK_MENDED
 
 
 func offset_for(vessel: int) -> Vector2:
