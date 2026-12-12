@@ -356,6 +356,7 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `el-pop` (la-mano): a chosen strip slot hops once
   - [x] `el-chispazo`: a blow on a creature sparks over its body
   - [x] `el-gallo`: a new day's count shows in the sun yellow for 3 s
+- [x] `la-bulla` (OpenSpec change, 2026-12-12): sound for what was silent. Creature voices are data (`CreatureData` "Sounds": hurt, windup, death, state sounds) played placed by `CreatureSounds` on every peer: hits by material, the crab's click, the moray rising, the shark's lunge, the jellyfish sting, the picúas darting, the gull and the hutía; the swing, the death puff, the tiger's boss sting and rage; the dolphins' and the fishing boat's calls, the turtle's net cut and feeding; the raft stove and locker, the Recuerdos page and chime. 23 generated one-shots. `test_creature_sounds_solo.gd` (1 player, offline). Left: the owner listens and retunes.
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 

@@ -48,3 +48,9 @@ give_up_s = 1.5
 give_up_rest_s = 4.0
 windup_s = 1.6
 boss_kind = 1
+hurt_sound_id = &"hit_fish"
+death_sound_id = &"big_splash"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"STRIKE": &"shark_lunge",
+&"DRIVEN_OFF": &"big_splash"
+})

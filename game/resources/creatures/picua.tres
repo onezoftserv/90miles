@@ -41,3 +41,7 @@ loot = Dictionary[StringName, int]({
 &"fish_raw": 1
 })
 drawn_shape = &"picua"
+hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"DART": &"picua_dart"
+})

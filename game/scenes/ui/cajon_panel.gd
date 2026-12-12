@@ -27,7 +27,11 @@ func show_for(at: RaftLocker) -> bool:
 		return false
 	locker = at
 	highlighted = PUT_CHOICE
-	return _start(at, PlayerBody.HOLD_REACH_PX)
+	var opened: bool = _start(at, PlayerBody.HOLD_REACH_PX)
+	if opened:
+		# la-bulla: the lid creaks open (this peer only: the panel is its own).
+		AudioManager.play_sfx(&"locker_open")
+	return opened
 
 
 ## The rows that can be chosen: putting the stack in hand, then each slot of the locker.
