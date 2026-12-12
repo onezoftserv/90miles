@@ -8,6 +8,9 @@ extends CreatureBrain
 ##   walks there at its own speed; with no point left it WALKs between random land cells.
 ## - POINT_SEARCH: it stands on the point for `point_search_s`, then finds any hidden player within
 ##   `point_search_tiles` (spotted at once: it runs at them).
+## - el-rastro: a soldier that searched where it lost a player and found nobody reads their tracks
+##   (`track_reads` times): when that player stands on land within `track_tiles` of the place, hidden
+##   or not, where they stand is its next place to search. Water keeps no tracks.
 ## - CHASE: a spot sends it running at the player at `soldier_chase_tiles_s` while they stay unhidden
 ##   within its sight length: straight at them while the line between them is ground it can stand on
 ##   (guardacostas-aprieta: that is where it is faster than a run), along a path around what is not.
@@ -60,6 +63,10 @@ var _goal: Vector2i = NO_CELL
 ## Where the chased player was found by a point search (pixels); NO_FIND for a chase by sight.
 var _found_px: Vector2 = NO_FIND
 var _point_s: float = 0.0
+## el-rastro: the player whose tracks it follows, the place it searches for them now and the reads left.
+var _tracked: PlayerBody = null
+var _track_cell: Vector2i = NO_CELL
+var _reads_left: int = 0
 
 
 func names() -> Array[StringName]:
@@ -153,15 +160,47 @@ func _tick_point(creature: Creature, world: CreatureWorld, delta: float) -> void
 	var plan: SquadPlan = squad.plan if squad != null else null
 	if plan != null:
 		plan.searched(index)
+	var searched: Vector2i = _goal
 	if _goal == lost_at:
 		lost_at = NO_CELL
 	_goal = NO_CELL
 	enter(State.SEARCH)
+	if found == null and searched == _track_cell and _track_cell != NO_CELL:
+		_read_tracks(creature, world, searched)
 	if found != null:
 		_chase(creature, found)
 		_found_px = found.global_position
 		if squad != null:
 			squad.soldier_spotted(creature)
+
+
+# el-rastro: the place `searched` (where it lost `_tracked`, or where their tracks led) held nobody.
+# If they stand on land within `track_tiles` of it and reads are left, where they stand is the next
+# place to search, as a newly lost position; otherwise their tracks are given up.
+func _read_tracks(creature: Creature, world: CreatureWorld, searched: Vector2i) -> void:
+	var body: PlayerBody = _tracked
+	_track_cell = NO_CELL
+	if _reads_left <= 0 or patrol.track_tiles <= 0.0 or not can_target(body):
+		_forget_tracks()
+		return
+	var at: Vector2i = CreatureNav.cell_of(body.global_position)
+	if not CreatureNav.is_open(world.nav.land, at) \
+			or SquadPlan.center(searched).distance_to(body.global_position / CreatureNav.TILE) > patrol.track_tiles + EPSILON:
+		_forget_tracks()
+		return
+	_reads_left -= 1
+	_track_cell = at
+	lost_at = at
+	_goal = at
+	forget_path()
+	if squad != null:
+		squad.soldier_lost(creature, at)
+
+
+func _forget_tracks() -> void:
+	_tracked = null
+	_track_cell = NO_CELL
+	_reads_left = 0
 
 
 # The first hidden target within the point search's reach of `cell` (in peer order of the world).
@@ -180,6 +219,7 @@ func _hidden_near(world: CreatureWorld, cell: Vector2i) -> PlayerBody:
 func _chase(creature: Creature, body: PlayerBody) -> void:
 	if squad != null and squad.plan != null:
 		squad.plan.drop_point(index)
+	_forget_tracks()
 	target = body
 	touch_s = 0.0
 	_last_seen_px = body.global_position
@@ -241,10 +281,13 @@ func _open_run(creature: Creature, world: CreatureWorld, goal: Vector2) -> bool:
 
 # The chase broke: where it last saw them is the last known position, which it searches itself.
 func _lose(creature: Creature, world: CreatureWorld) -> void:
+	_tracked = target
+	_reads_left = patrol.track_reads
 	target = null
 	touch_s = 0.0
 	_found_px = NO_FIND
 	lost_at = CreatureNav.cell_of(_last_seen_px)
+	_track_cell = lost_at
 	forget_path()
 	if squad != null:
 		squad.soldier_lost(creature, lost_at)
