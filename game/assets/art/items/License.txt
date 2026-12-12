@@ -33,3 +33,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: turtle_eggs.png (four round, leathery white eggs in a heap), turtle_eggs_cooked.png (three roasted eggs, one cut open on its yolk). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas nailon icon (agua-dulce)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: nailon.png (a folded sheet of clear plastic, one corner turned up on its other side). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/nailon.png; made by tools/art/items.py from tools/art/item_icons.json.

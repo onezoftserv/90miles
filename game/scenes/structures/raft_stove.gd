@@ -85,6 +85,18 @@ func light_by(player: PlayerBody) -> bool:
 	return true
 
 
+## Host (agua-dulce, distilling in the pot): `seconds` of burning go at once and the clients hear it.
+## False, taking nothing, when it is out or has no more than that left.
+func burn_off(seconds: float) -> bool:
+	if not lit or burn_left_s <= seconds:
+		return false
+	burn_left_s -= seconds
+	if pot != null:
+		pot.hot = pot.is_hot()
+	push_now()
+	return true
+
+
 ## Host: `delta` seconds of burning pass; at the end it goes out (the pot stays on it, cold, and
 ## gives back what is in it). A change reaches the clients within the tuning's check.
 func advance(delta: float) -> void:
@@ -147,7 +159,7 @@ func push_now() -> void:
 	_check_in_s = tuning.push_every_s
 	var raft := get_parent() as Raft
 	if raft != null and not multiplayer.get_peers().is_empty():
-		raft.receive_stove.rpc(_sent[0], _sent[1], _sent[2], _sent[3])
+		raft.receive_stove.rpc(_sent[0], _sent[1], _sent[2], _sent[3], _sent[4])
 
 
 ## Host: sends the state to `peer` alone.
@@ -156,12 +168,12 @@ func send_to(peer: int) -> void:
 		var now: Array = _state()
 		var raft := get_parent() as Raft
 		if raft != null:
-			raft.receive_stove.rpc_id(peer, now[0], now[1], now[2], now[3])
+			raft.receive_stove.rpc_id(peer, now[0], now[1], now[2], now[3], now[4])
 
 
 ## Clients: the host's stove and pot, as the raft relays them (Raft.receive_stove checks the
-## sender). A stew too long is dropped.
-func receive_state(is_lit: bool, mounted: bool, stew: String, spoiled: bool) -> void:
+## sender). A stew too long is dropped. agua-dulce: `is_hot` is the pot's `hot` (distilling).
+func receive_state(is_lit: bool, mounted: bool, stew: String, spoiled: bool, is_hot: bool = false) -> void:
 	if stew.length() > 512:
 		return
 	lit = is_lit
@@ -169,12 +181,13 @@ func receive_state(is_lit: bool, mounted: bool, stew: String, spoiled: bool) -> 
 		pot.mounted = mounted
 		pot.stew = stew
 		pot.spoiled = spoiled
+		pot.hot = is_hot
 
 
 func _state() -> Array:
 	if pot == null:
-		return [lit, false, "", false]
-	return [lit, pot.mounted, pot.stew, pot.spoiled]
+		return [lit, false, "", false, false]
+	return [lit, pot.mounted, pot.stew, pot.spoiled, pot.is_hot()]
 
 
 func _physics_process(delta: float) -> void:

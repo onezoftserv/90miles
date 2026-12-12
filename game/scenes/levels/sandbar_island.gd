@@ -333,6 +333,8 @@ func place_pickups(session: CoopSession) -> void:
 		var routes := session.get_node_or_null(NodePath(ROUTES_NAME)) as IslandRoutes
 		if routes != null:
 			RouteFinds.furnish(session, built, layout, journey_index, routes.offered)
+		# agua-dulce: the solar still's nailon by the reef's empty raft, one per player there now.
+		NailonFinds.furnish(session, built, layout, journey_index, session.island_difficulty().players)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()
