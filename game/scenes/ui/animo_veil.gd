@@ -3,16 +3,21 @@ extends Control
 ## animo-tiers, ui-shell "Ánimo veil": the screen loses colour and its edges darken by the bound
 ## player's Ánimo tier (AnimoTier.desaturation and vignette), moving to a tier's levels at
 ## `veil_rate` per second so a tier change is a slow step and never a flash. It also owns the Ánimo
-## row's mark (ui-shell "Ánimo mark"): the row's label reads the tier's name below the resting tier,
-## or the visions word while visions are forced at a tier without them, and "Ánimo" again otherwise;
-## the window gains no row. It reads one SurvivalMeters node and writes nothing, so
-## it is the same on the host and on a client. Drawing only.
+## mark (ui-shell "Ánimo mark"): the tier's name below the resting tier, or the visions word while
+## visions are forced at a tier without them, or the mourning word. en-la-mala (harsh review
+## 2026-12-12: a row reading "Visione 80" did not say it was the player's morale): the row's label
+## always reads "Ánimo"; a new mark is said once on the notice row (`mark_changed`, RunHud). It reads
+## one SurvivalMeters node and writes nothing, so it is the same on the host and on a client.
+## Drawing only.
+
+## en-la-mala: the mark changed to `word` ("" once it lifts).
+signal mark_changed(word: String)
 
 const SHADER: Shader = preload("res://scenes/ui/animo_veil.gdshader")
 const LEVEL_EPSILON: float = 0.001
 
 var locale: String = "es"
-## The Ánimo row whose label carries the mark (MetersHud sets it), or null.
+## The Ánimo row (MetersHud sets it), or null: its label keeps reading "Ánimo".
 var row: MeterBar = null
 
 var _meters: SurvivalMeters = null
@@ -80,7 +85,7 @@ func vignette() -> float:
 	return _vignette
 
 
-## The word the Ánimo row's label reads in place of "Ánimo" now, "" while it reads "Ánimo".
+## The Ánimo mark now: the tier's, the visions' or the mourning word, "" at rest.
 func mark_text() -> String:
 	return _mark
 
@@ -105,12 +110,12 @@ func _refresh_mark() -> void:
 
 
 func _set_mark(text: String) -> void:
+	var changed: bool = text != _mark
 	_mark = text
-	if row == null or row.label == null:
-		return
-	var wanted: String = text if not text.is_empty() else row.label_text
-	if row.label.text != wanted:
-		row.label.text = wanted
+	if row != null and row.label != null and row.label.text != row.label_text:
+		row.label.text = row.label_text
+	if changed:
+		mark_changed.emit(text)
 
 
 func _show(grey: float, edge: float) -> void:

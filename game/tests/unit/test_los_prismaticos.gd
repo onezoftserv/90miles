@@ -123,6 +123,9 @@ func test_solo_finds_the_binoculars_on_the_sandbar_and_swims_off() -> void:
 	WeatherManager.sky.weather.apply(&"calm", 100.0, &"", -1.0)
 	routes.discover_check()
 	assert_true(routes.is_discovered(SWIM), "found with them in hand on a clear day")
+	# en-la-mala: the hint is an alert, so it waits while the refusal is read, then shows.
+	assert_true(notice.waiting_text().begins_with("Con los prismáticos"), "its hint waits behind the refusal")
+	notice.clear()
 	assert_true(notice.shown_text().begins_with("Con los prismáticos"), "its hint shows")
 	body.meters.energy = 90.0
 	assert_false(routes.start_for(1, SWIM))

@@ -231,7 +231,7 @@ func leave(npc_id: String, fixed: bool) -> void:
 	keeper.withdraw(id)
 	last_notice = npc_talk.form_text(LEFT_FIXED_NOTICE if fixed else LEFT_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
 	if not last_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
-		_hud.notice.show_line(last_notice)
+		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
 	left.emit(id, fixed)
 
 

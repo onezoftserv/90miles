@@ -6,6 +6,11 @@ extends Control
 ## effect line (inventory-hud "Effect line"; damage-feedback design D11), when it has one.
 ## letra-entera: a line longer than the row's GLYPHS shows in two rows, broken at its spaces, the
 ## window growing up one HudStyle.ROW_PX so its bottom stays over the selected item's line.
+## en-la-mala (harsh review 2026-12-12, "one notice row for everything": a level-up sat where a
+## warning belonged): every line has a Priority. A line below the one on show waits in one slot and
+## shows when the row comes free; a line at or above it shows at once, and a lower line it covers
+## that is still up waits in the slot instead (DCSS ranks its lines by `msg_channel_type`, a danger
+## line over a plain one; one slot here, not a log). A line waits at most WAIT_MAX_S: older news is gone.
 
 const SHOW_S: float = 2.0
 ## el-aviso (Don't Starve Together's spoken refusals, which pop up and fade): a refusal rises into
@@ -19,6 +24,12 @@ const ROW_Y: float = 306.0
 ## letra-entera: the glyphs one row holds (400 px of 8 px glyphs) and the most rows a line takes.
 const GLYPHS: int = 50
 const ROWS_MAX: int = 2
+## en-la-mala: what a line is, lowest first. NEWS: what went well or changed (a level-up, a recipe,
+## the promise, Ánimo's word). ALERT: what threatens or must be read (a raid, a squall, a found
+## route's hint, a capture, a broken raft). REFUSAL: the answer to the player's own press.
+enum Priority { NEWS, ALERT, REFUSAL }
+## en-la-mala: the longest a line waits in the slot before it is dropped.
+const WAIT_MAX_S: float = 8.0
 
 var _left_s: float = 0.0
 # letra-entera: the line on show as it was given (the label holds it broken into rows) and its rows.
@@ -28,6 +39,13 @@ var _rest: String = ""
 # el-aviso: seconds the refusal on show has been up, and how long it shows.
 var _up_s: float = 0.0
 var _for_s: float = 0.0
+# en-la-mala: the priority of the line on show (-1 while resting), and the one line waiting: its
+# text, its time to show, its priority and how long it has waited.
+var _priority: int = -1
+var _waiting_text: String = ""
+var _waiting_for_s: float = 0.0
+var _waiting_priority: int = -1
+var _waited_s: float = 0.0
 
 @onready var panel: PanelContainer = $Panel
 @onready var line: Label = $Line
@@ -35,22 +53,52 @@ var _for_s: float = 0.0
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	# en-la-mala: the row ends a line before a writer reads it in the same frame, so a standing
+	# warning's writer sees the row free on the frame its line ends (RaidWarning).
+	process_priority = -10
 	clear()
 
 
-## Shows `text` for `seconds`.
-func show_line(text: String, seconds: float = SHOW_S) -> void:
-	_set_text(text)
-	_left_s = seconds
-	_up_s = 0.0
-	_for_s = seconds
-	_set_shown(not text.is_empty() and seconds > 0.0)
-	_place()
+## Shows `text` for `seconds` at `priority` (a refusal unless told): at once over a line of the same or
+## lower priority, else after it (en-la-mala).
+func show_line(text: String, seconds: float = SHOW_S, priority: Priority = Priority.REFUSAL) -> void:
+	var on_show: bool = _left_s > 0.0
+	if on_show and priority < _priority:
+		_wait(text, seconds, priority)
+		return
+	if on_show and priority > _priority and not _text.is_empty():
+		_wait(_text, _left_s, _priority as Priority)
+	_show_now(text, seconds, priority)
 
 
 ## The refusal on show, or "".
 func shown_text() -> String:
 	return _text if panel.visible and _left_s > 0.0 else ""
+
+
+## en-la-mala: the priority of the line on show, or -1 (nothing, or the resting line).
+func shown_priority() -> int:
+	return _priority if _left_s > 0.0 else -1
+
+
+## en-la-mala: the line waiting for the row, or "".
+func waiting_text() -> String:
+	return _waiting_text
+
+
+## en-la-mala: whether `text` is on show or waiting.
+func has_line(text: String) -> bool:
+	return not text.is_empty() and (shown_text() == text or _waiting_text == text)
+
+
+## en-la-mala: takes `text` off the row, on show or waiting (a warning that no longer holds).
+func drop_line(text: String) -> void:
+	if text.is_empty():
+		return
+	if _waiting_text == text:
+		_drop_waiting()
+	if shown_text() == text:
+		clear()
 
 
 ## The resting line: shown whenever no refusal is.
@@ -77,10 +125,47 @@ static func rows_of(text: String) -> PackedStringArray:
 	return HudStyle.wrap(text, GLYPHS).slice(0, ROWS_MAX)
 
 
-## Drops the refusal on show; the resting line comes back.
+## Drops the line on show; a waiting line shows next, else the resting line comes back.
 func clear() -> void:
 	_left_s = 0.0
+	_priority = -1
+	if not _waiting_text.is_empty():
+		var text: String = _waiting_text
+		var seconds: float = _waiting_for_s
+		var priority: Priority = _waiting_priority as Priority
+		_drop_waiting()
+		_show_now(text, seconds, priority)
+		return
 	_show_rest()
+
+
+func _show_now(text: String, seconds: float, priority: Priority) -> void:
+	_set_text(text)
+	_left_s = seconds
+	_up_s = 0.0
+	_for_s = seconds
+	_priority = priority
+	_set_shown(not text.is_empty() and seconds > 0.0)
+	_place()
+
+
+# en-la-mala: `text` takes the slot unless a line of higher priority already waits there.
+func _wait(text: String, seconds: float, priority: Priority) -> void:
+	if text.is_empty() or seconds <= 0.0:
+		return
+	if not _waiting_text.is_empty() and _waiting_priority > priority:
+		return
+	_waiting_text = text
+	_waiting_for_s = seconds
+	_waiting_priority = priority
+	_waited_s = 0.0
+
+
+func _drop_waiting() -> void:
+	_waiting_text = ""
+	_waiting_for_s = 0.0
+	_waiting_priority = -1
+	_waited_s = 0.0
 
 
 func _show_rest() -> void:
@@ -90,6 +175,10 @@ func _show_rest() -> void:
 
 
 func _process(delta: float) -> void:
+	if not _waiting_text.is_empty():
+		_waited_s += delta
+		if _waited_s > WAIT_MAX_S:
+			_drop_waiting()
 	if _left_s <= 0.0:
 		return
 	_left_s -= delta

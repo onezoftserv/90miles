@@ -334,6 +334,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"percent": PackedStringArray("%d %%", "%d%%"),
 &"raft_fitting_sep": PackedStringArray(" · ", " · "),
 &"raft_salvaged": PackedStringArray("La balsa se desarmó al llegar. Lo que quedó 'tá ahí pa' armarla otra vez.", "The raft came apart as it landed. What's left is there to build it again."),
+&"animo_mark": PackedStringArray("Ánimo: %s", "Ánimo: %s"),
 &"raft_state": PackedStringArray("Balsa %d/%d", "Raft %d/%d"),
 &"raft_warning": PackedStringArray("Así no llegas ni a la esquina.", "Won't even reach the corner."),
 &"raft_whole": PackedStringArray("Entera: las amarras aguantan.", "Whole: the lashings will hold."),
