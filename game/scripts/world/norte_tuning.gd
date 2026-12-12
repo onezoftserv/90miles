@@ -16,6 +16,8 @@ const PATH: String = "res://resources/norte_tuning.tres"
 ## Ramp stages the crossing out of the island is rolled with on top of the island's own stage, per
 ## level (the first entry is level 1's), never falling.
 @export var crossing_stages: Array[int]
+## The level from which the norte's grey sky gives a solar still no sun (0: never).
+@export var cloud_from_level: int
 
 @export_group("Telling")
 ## The cue played once as a level comes, and how far below its own level.
@@ -64,6 +66,11 @@ func stages_at(level: int) -> int:
 	if level <= 0 or crossing_stages.is_empty():
 		return 0
 	return maxi(crossing_stages[mini(level, crossing_stages.size()) - 1], 0)
+
+
+## Whether the sky is grey enough at `level` that a solar still counts no sun.
+func clouds(level: int) -> bool:
+	return cloud_from_level > 0 and level >= cloud_from_level
 
 
 ## What the local player says as `level` comes, in `locale` (English falls back to Spanish); "" at 0.

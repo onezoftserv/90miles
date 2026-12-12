@@ -2,8 +2,8 @@ class_name SolarStill
 extends Node2D
 ## The solar still (destilador, agua-dulce, crafting-inventory "The solar still"): a plastic jug with
 ## a nailon stretched over it, made on the ground with either in hand. It counts sun: daylight
-## (dawn, day or dusk), no rain falling (ClimateState.rain) and no shade over its cell (the session's
-## terrain); every `tuning.still_sun_s` of it drips one still cup into it, up to
+## (dawn, day or dusk), no rain falling (ClimateState.rain), no norte's grey sky (el-norte) and no
+## shade over its cell (the session's terrain); every `tuning.still_sun_s` of it drips one still cup into it, up to
 ## `tuning.still_max_cups`, which wait there until a player takes them. Night, rain and shade pause
 ## the count and keep it. An empty still is taken down (Dismantle) for the jug; the nailon tears.
 ## Host state; `cups` and `dripping` reach every client (`attach_sync`). art-destilador: it draws its
@@ -21,6 +21,8 @@ const LOOKS: Array[StringName] = [&"empty", &"one", &"two"]
 const DRIP_SUFFIX: String = "_drip"
 
 var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
+## el-norte: whose grey sky stops the count (NorteTuning.clouds).
+var norte: NorteTuning = NorteTuning.standard()
 var climate: ClimateState = null
 var recipe: RecipeData = null
 ## The ground it reads shade from: the session's terrain when left null (tests set their own).
@@ -71,12 +73,22 @@ func on_built(built_recipe: RecipeData) -> void:
 
 
 ## Whether the sun is on it now: daylight (dawn, day or dusk: anything but the night), no rain
-## falling and no shade over its cell.
+## falling, no norte's grey sky (el-norte: from its cloud level on) and no shade over its cell.
 func sunny() -> bool:
 	if climate == null or climate.phase == DataEnums.DayPhase.NIGHT or climate.rain:
 		return false
+	if norte.clouds(_norte_level()):
+		return false
 	var ground: TerrainQuery = _ground()
 	return ground == null or not ground.is_shaded(cell())
+
+
+# el-norte: the island's norte level on the session's sky (0 with none).
+func _norte_level() -> int:
+	var session: CoopSession = CoopSession.of(self) if is_inside_tree() else null
+	if session == null or session.sky == null:
+		return 0
+	return session.sky.norte
 
 
 ## The cell it stands on, in the session's grid.

@@ -1,0 +1,222 @@
+extends GutTest
+## el-norte: on the reefs the sea builds the longer the party waits with a raft on the beach, and the
+## crossing out of the island is rolled rougher for it. With exactly 1 player, offline (the game shell
+## on the real sandbar, NetManager.start_solo; the spawner's stage is set to a reef's where a test
+## needs the norte):
+## - the data: levels rising, a line and a hint per level in both languages, stages never falling;
+## - no norte before the first reef, whatever the stay; on a reef a level at each threshold;
+## - the host writes the level on the sky, which carries it in its state to a client;
+## - the crossing out adds the level's stages, and a plan rolled with them is longer and meaner;
+## - the HUD: the player says the level's line once, the weather window reads its hint, a far rumble.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
+const TUNING: NorteTuning = preload("res://resources/norte_tuning.tres")
+const COAST := DataEnums.DistanceBand.COAST
+var settings_path: String = UserTmp.path("test_el_norte_solo_settings.cfg")
+
+
+class FakeAudio:
+	extends Node
+	var played: Array = []
+
+	func play_sfx(id: StringName, db_offset: float = 0.0) -> void:
+		played.append([id, db_offset])
+
+
+func before_each() -> void:
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+	WeatherManager.sky.weather.rolls_enabled = false
+	WeatherManager.sky.set_norte(0)
+
+
+func after_each() -> void:
+	WeatherManager.sky.weather.rolls_enabled = true
+	WeatherManager.sky.set_norte(0)
+	WeatherManager.sky.start_at(0.0)
+	WeatherManager.stop()
+	NetManager.leave()
+	if FileAccess.file_exists(settings_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+	var profile: String = Perfil.path_beside(settings_path)
+	if FileAccess.file_exists(profile):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(profile))
+
+
+func test_the_data_has_a_line_a_hint_and_stages_for_every_level() -> void:
+	var levels: int = TUNING.levels()
+	assert_gt(levels, 0)
+	assert_eq(TUNING.from_stage, 1, "the first reef (island 3) is the first whose sea builds")
+	for i: int in levels:
+		assert_gt(TUNING.after_s[i], 0.0)
+		if i > 0:
+			assert_gt(TUNING.after_s[i], TUNING.after_s[i - 1], "thresholds rise")
+			assert_true(TUNING.crossing_stages[i] >= TUNING.crossing_stages[i - 1], "stages never fall")
+	assert_eq(TUNING.crossing_stages.size(), levels)
+	assert_gt(TUNING.crossing_stages[0], 0, "level 1 already bites")
+	for list: PackedStringArray in [TUNING.lines_es, TUNING.lines_en, TUNING.hints_es, TUNING.hints_en]:
+		assert_eq(list.size(), levels, "one entry per level")
+		for text: String in list:
+			assert_false(text.is_empty())
+	assert_eq(TUNING.hints_es[0], "Mar picado")
+	assert_true(TUNING.lines_en[1].contains("norte"), "the English keeps 'norte'")
+
+
+func test_no_norte_before_the_first_reef_and_a_level_at_each_threshold() -> void:
+	assert_eq(TUNING.level_for(5000.0, 0), 0, "the coast cay and the sandbar never build")
+	assert_eq(TUNING.level_for(0.0, 1), 0)
+	assert_eq(TUNING.level_for(TUNING.after_s[0] - 1.0, 1), 0)
+	for i: int in TUNING.levels():
+		assert_eq(TUNING.level_for(TUNING.after_s[i], 1), i + 1, "level %d at %.0f s" % [i + 1, TUNING.after_s[i]])
+		assert_eq(TUNING.level_for(TUNING.after_s[i], 4), i + 1, "the same on the last reef")
+	assert_eq(TUNING.level_for(100000.0, 2), TUNING.levels(), "it stops at the top level")
+	assert_eq(TUNING.stages_at(0), 0)
+	for level: int in range(1, TUNING.levels() + 1):
+		assert_eq(TUNING.stages_at(level), TUNING.crossing_stages[level - 1])
+	assert_eq(TUNING.stages_at(TUNING.levels() + 3), TUNING.crossing_stages[TUNING.levels() - 1])
+
+
+func test_the_sky_carries_the_level_to_a_client() -> void:
+	var host := WorldSky.from_catalog(GameState.content)
+	host.start_at(100.0, 7)
+	var heard: Array[int] = [0]
+	host.changed.connect(func() -> void: heard[0] += 1)
+	assert_true(host.set_norte(2))
+	assert_false(host.set_norte(2), "the same level is no change")
+	assert_eq(heard[0], 1, "a change is heard once")
+	var state: Dictionary = CoopSession.checked_world_state(host.to_state())
+	assert_eq(state.get(WorldSky.NORTE_KEY), 2, "the world state keeps the key")
+	var client := WorldSky.from_catalog(GameState.content)
+	client.start_at(0.0, 7)
+	assert_true(client.apply_state(state))
+	assert_eq(client.norte, 2)
+	var old: Dictionary = state.duplicate()
+	old.erase(WorldSky.NORTE_KEY)
+	assert_true(client.apply_state(old), "an older host's state without the key still applies")
+	assert_eq(client.norte, 0)
+	var bad: Dictionary = state.duplicate()
+	bad[WorldSky.NORTE_KEY] = "dos"
+	assert_false(client.apply_state(bad), "a level that is not a number is refused")
+
+
+func test_a_solo_reef_stay_raises_the_level_and_the_sandbar_never_does() -> void:
+	var shell := SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	var session: CoopSession = shell.session
+	assert_true(session.multiplayer.get_peers().is_empty(), "no second peer")
+	session.body(CoopSession.HOST_ID).player_input.enabled = false
+	await wait_physics_frames(3)
+	var spawner := session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	assert_eq(spawner.stage, 0, "the sandbar is stage 0")
+	spawner.world.stay_s = 5000.0
+	spawner._physics_process(0.0)
+	assert_eq(session.sky.norte, 0, "the sandbar's sea never builds")
+	# The same island read as the first reef (stage 1): the level follows the stay.
+	spawner.stage = 1
+	spawner.world.stay_s = 0.0
+	spawner._physics_process(0.0)
+	assert_eq(session.sky.norte, 0)
+	for i: int in TUNING.levels():
+		spawner.world.stay_s = TUNING.after_s[i]
+		spawner._physics_process(0.0)
+		assert_eq(session.sky.norte, i + 1)
+		assert_eq(Crossing.norte_stages(session), TUNING.crossing_stages[i], "the crossing out adds the level's stages")
+
+
+func test_a_rougher_sea_rolls_a_longer_meaner_crossing() -> void:
+	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
+	var tuning := CrossingTuning.standard()
+	var top: int = TUNING.stages_at(TUNING.levels())
+	var hazards: Array[int] = [0, 0]
+	var flotsam: Array[int] = [0, 0]
+	for seed_value: int in range(1, 101):
+		var plans: Array[CrossingPlan] = []
+		for extra: int in [0, top]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value
+			plans.append(CrossingPlan.roll(route, COAST, WeatherManager.sky, rng, tuning, 1, 1 + extra))
+		assert_true(plans[1].length_s >= plans[0].length_s, "never shorter (seed %d)" % seed_value)
+		for i: int in 2:
+			for item: RefCounted in plans[i].events:
+				var kind: CrossingBeat.Kind = (item as CrossingBeat).kind
+				if kind == CrossingBeat.Kind.ROCK or kind == CrossingBeat.Kind.DEBRIS:
+					hazards[i] += 1
+				elif kind == CrossingBeat.Kind.FLOTSAM:
+					flotsam[i] += 1
+	assert_gt(hazards[1], hazards[0], "more rocks and debris at the top level (%d, %d)" % [hazards[0], hazards[1]])
+	assert_lt(flotsam[1], flotsam[0], "less flotsam (%d, %d)" % [flotsam[0], flotsam[1]])
+
+
+func test_the_one_player_says_each_level_once_and_the_window_reads_it() -> void:
+	var sky := WorldSky.from_catalog(GameState.content)
+	sky.start_at(100.0, 31)
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	session.sky = sky
+	session.climate = sky.climate
+	session.world_state = {"run_seed": 31}
+	add_child_autofree(session)
+	session.start()
+	var audio := FakeAudio.new()
+	add_child_autofree(audio)
+	var watch := NorteWatch.new()
+	watch.audio = audio
+	watch.set_process(false)
+	add_child_autofree(watch)
+	watch.bind(session, session.multiplayer.get_unique_id(), null)
+	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
+	var health: float = body.meters.health
+	watch.step()
+	assert_eq(watch.hint("es"), "", "a calm sea says nothing")
+	assert_null(body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)))
+	sky.set_norte(1)
+	watch.step()
+	var bubble := body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)) as SpeechBubble
+	assert_not_null(bubble, "the player says it")
+	if bubble != null:
+		assert_eq(bubble.text, TUNING.lines_es[0])
+		assert_eq(bubble.show_s, TUNING.line_s)
+	assert_eq(audio.played, [[TUNING.sound_id, TUNING.sound_db]])
+	assert_eq(watch.hint("es"), TUNING.hints_es[0])
+	assert_eq(watch.hint("en"), TUNING.hints_en[0])
+	for i: int in 10:
+		watch.step()
+	assert_eq(audio.played.size(), 1, "said once, not every frame")
+	sky.set_norte(2)
+	watch.step()
+	assert_eq(watch.last_line, TUNING.lines_es[1])
+	assert_eq(audio.played.size(), 2)
+	sky.set_norte(0)
+	watch.step()
+	assert_eq(audio.played.size(), 2, "a calm new island is quiet")
+	assert_eq(watch.hint("es"), "")
+	assert_eq(body.meters.health, health, "telling it costs nothing")
+
+
+func test_a_player_who_cannot_speak_reads_the_hint_on_the_notice_row() -> void:
+	var sky := WorldSky.from_catalog(GameState.content)
+	sky.start_at(100.0, 31)
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	session.sky = sky
+	session.climate = sky.climate
+	session.world_state = {"run_seed": 31}
+	session.locale = "en"
+	add_child_autofree(session)
+	session.start()
+	var audio := FakeAudio.new()
+	add_child_autofree(audio)
+	var watch := NorteWatch.new()
+	watch.audio = audio
+	watch.set_process(false)
+	add_child_autofree(watch)
+	watch.bind(session, session.multiplayer.get_unique_id(), null)
+	var body: PlayerBody = session.body(session.multiplayer.get_unique_id())
+	body.meters.downed = true
+	sky.set_norte(1)
+	watch.step()
+	assert_null(body.get_node_or_null(NodePath(CoopSession.BUBBLE_NAME)), "no bubble while downed")
+	assert_eq(audio.played.size(), 1, "the rumble still plays")
+	assert_eq(watch.hint("en"), TUNING.hints_en[0])

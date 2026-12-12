@@ -5,8 +5,9 @@
 [resource]
 script = ExtResource("1_tuning")
 from_stage = 1
-after_s = Array[float]([240.0, 420.0, 600.0])
-crossing_stages = Array[int]([1, 2, 4])
+after_s = Array[float]([180.0, 360.0, 540.0])
+crossing_stages = Array[int]([2, 4, 6])
+cloud_from_level = 0
 sound_id = &"thunder"
 sound_db = -24.0
 line_s = 4.5
