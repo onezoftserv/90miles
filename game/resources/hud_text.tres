@@ -342,7 +342,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"raft_whole": PackedStringArray("Entera: las amarras aguantan.", "Whole: the lashings will hold."),
 &"tiger_near": PackedStringArray("La Jefa ronda: te va a seguir", "La Jefa is near: she follows"),
 &"rest_count": PackedStringArray("%d de %d durmiendo", "%d of %d asleep"),
-&"rest_get_up": PackedStringArray("Cualquier tecla pa' levantarte", "Any key to get up"),
+&"rest_get_up": PackedStringArray("Cualquier tecla para levantarte", "Any key to get up"),
 &"rest_hint_siesta": PackedStringArray("[%s] Echar una siesta", "[%s] Take a siesta"),
 &"rest_hint_sleep": PackedStringArray("[%s] Acostarte a dormir", "[%s] Lie down to sleep"),
 &"rest_no_fire": PackedStringArray("Sin candela ni techo no se duerme.", "No sleeping without a fire or a roof."),
