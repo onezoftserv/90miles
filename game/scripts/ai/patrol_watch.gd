@@ -58,7 +58,8 @@ func step(delta: float) -> void:
 			body.spot_meter.spot_time_s = numbers.spot_time_s
 		# la-chismosa: nobody hides with a lit light in hand.
 		var hidden: bool = body.stealth_state != MovementStep.Stealth.VISIBLE and not (glow_tiles > 0.0 and LightSpot.carried_by(body))
-		var bonus: float = SpotMeter.stealth_bonus_s(SpotMeter.stealth_level_of(body))
+		# el-chino: a companion who hides well (PATROL_SPOT_TIME) beside the player slows the spot.
+		var bonus: float = SpotMeter.stealth_bonus_s(SpotMeter.stealth_level_of(body), CompanionSkill.modifiers_near(body, ModifierData.Stat.PATROL_SPOT_TIME))
 		if body.spot_meter.step(not lighting.is_empty(), hidden, delta, bonus):
 			if lighter.brain is PatrolRoute:
 				(lighter.brain as PatrolRoute).spot(body, &"sight")

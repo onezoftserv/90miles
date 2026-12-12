@@ -1,0 +1,161 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_el_chino_greet_1"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_1"
+speaker_id = &"el_chino"
+text_es = "¡Shhh! Agáchate, socio, agáchate. La lancha pasó dos veces ya. ¿Tú tienes cara de chivato? No, tú tienes cara de balsero. Bien."
+text_en = "Shhh! Get down, socio, get down. The launch went by twice already. You got a snitch's face? No, you got a balsero's face. Good."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_el_chino_greet_2"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_2"
+speaker_id = &"el_chino"
+text_es = "Me dicen el Chino. Chino no soy: del Barrio Chino, que no es lo mismo. Desde la primaria, socio, y ya no hay quien me lo quite."
+text_en = "They call me el Chino. I'm not Chinese: from Chinatown, not the same thing. Since grade school, socio, and nobody can take it off me now."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_chino_greet_3"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_3"
+speaker_id = &"el_chino"
+text_es = "Yo vendía tarjetas de internet en el parque, por la izquierda. «¡Conectados con la Revolución!», decía el cartel. Conectados una hora, socio, y si había corriente."
+text_en = "I sold internet cards in the park, under the table. 'Connected with the Revolution!' said the sign. Connected for an hour, socio, if there was power."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_1"), SubResource("Line_el_chino_greet_2"), SubResource("Line_el_chino_greet_3")])
+
+[sub_resource type="Resource" id="Line_el_chino_join_1"]
+script = ExtResource("3_line")
+id = &"el_chino_join_1"
+speaker_id = &"el_chino"
+text_es = "Mira, yo me pego. Yo sé esconderme: diez años vendiendo tarjetas y nunca me agarraron. Pero de noche, candela no, ¿oíste? Una candela de noche se ve desde Varadero."
+text_en = "Look, I'm tagging along. I know how to hide: ten years selling cards and they never caught me. But at night, no fire, you hear? A fire at night can be seen from Varadero."
+emotion = 4
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_join_1")])
+
+[sub_resource type="Resource" id="Line_el_chino_prompt_talk"]
+script = ExtResource("3_line")
+id = &"el_chino_prompt_talk"
+speaker_id = &"el_chino"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_el_chino_chat_1"]
+script = ExtResource("3_line")
+id = &"el_chino_chat_1"
+speaker_id = &"el_chino"
+text_es = "«Navegar es tarea de todos». Eso lo pintaron en un muro del Malecón, socio. Y míranos: aquí 'tamos, cumpliendo."
+text_en = "'Sailing is everyone's task.' They painted that on a Malecón wall, socio. And look at us: doing our part."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_chino_chat_2"]
+script = ExtResource("3_line")
+id = &"el_chino_chat_2"
+speaker_id = &"el_chino"
+text_es = "Agáchate en la manigua y no te muevas. La lancha mira lo que se mueve, igualito que el CDR."
+text_en = "Crouch in the brush and don't move. The launch watches whatever moves, just like the block committee."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_chino_chat_3"]
+script = ExtResource("3_line")
+id = &"el_chino_chat_3"
+speaker_id = &"el_chino"
+text_es = "Si yo tuviera una tarjeta y un parque, socio, ahora mismo le mandaba un mensaje a tu mamá. Una hora, precio de amigo."
+text_en = "If I had a card and a park, socio, I'd send your mom a message right now. One hour, friend's price."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_el_chino_chat_4"]
+script = ExtResource("3_line")
+id = &"el_chino_chat_4"
+speaker_id = &"el_chino"
+text_es = "Yo no soy paranoico, socio. Paranoico es el que se cree que no lo 'tán mirando."
+text_en = "I'm not paranoid, socio. Paranoid is the guy who thinks nobody's watching him."
+emotion = 5
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_chat_1"), SubResource("Line_el_chino_chat_2"), SubResource("Line_el_chino_chat_3"), SubResource("Line_el_chino_chat_4")])
+
+[sub_resource type="Resource" id="Line_el_chino_fire_1"]
+script = ExtResource("3_line")
+id = &"el_chino_fire_1"
+speaker_id = &"el_chino"
+text_es = "¡Apaga eso, socio! ¿Tú quieres que nos vean desde Cayo Hueso? ¿Desde la luna?"
+text_en = "Put that out, socio! You want them to see us from Key West? From the moon?"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_el_chino_fire_2"]
+script = ExtResource("3_line")
+id = &"el_chino_fire_2"
+speaker_id = &"el_chino"
+text_es = "Una candela de noche es un cartel que dice «aquí 'tán». Coño, apágala."
+text_en = "A fire at night is a sign that says 'here they are.' Coño, put it out."
+text_es_soft = "Una candela de noche es un cartel que dice «aquí 'tán». Ay, apágala."
+text_en_soft = "A fire at night is a sign that says 'here they are.' Come on, put it out."
+emotion = 3
+
+[sub_resource type="Resource" id="State_fire_afraid"]
+script = ExtResource("2_state")
+state = &"fire_afraid"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_fire_1"), SubResource("Line_el_chino_fire_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_ending_credits_1"]
+script = ExtResource("3_line")
+id = &"el_chino_ending_credits_1"
+speaker_id = &"narrator"
+text_es = "Y el Chino, que no se calla ni en tierra firme, lo cuenta to' de un tirón: «Noventa millas, socio. Sin tarjeta, sin wifi, sin permiso. Conectados de verdad»."
+text_en = "And el Chino, who won't shut up even on dry land, tells it all in one breath: 'Ninety miles, socio. No card, no wifi, no permit. Connected for real.'"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_ending_credits_2"]
+script = ExtResource("3_line")
+id = &"el_chino_ending_credits_2"
+speaker_id = &"el_chino"
+text_es = "Esta travesía fue posible gracias a... nadie, socio. A nadie. Bueno, a ustedes. Fin de la transmisión."
+text_en = "This crossing was made possible by... nobody, socio. Nobody. Well, by you guys. End of transmission."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_credits"]
+script = ExtResource("2_state")
+state = &"ending_credits"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_credits_1"), SubResource("Line_el_chino_ending_credits_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_ending_chair"]
+script = ExtResource("3_line")
+id = &"el_chino_ending_chair"
+speaker_id = &"narrator"
+text_es = "En la silla vacía hay una tarjeta de internet, raspada y sin usar. El Chino siempre guardaba una pa' cuando llegara."
+text_en = "On the empty chair lies an internet card, scratched and never used. El Chino always kept one for when he got there."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_chair")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"el_chino"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair")])
+id = &"el_chino_talk"

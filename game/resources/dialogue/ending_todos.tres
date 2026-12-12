@@ -33,6 +33,12 @@ text_es = "Suben la playa en fila, contando cabezas. Esta vez la cuenta da."
 text_en = "You walk up the beach in a line, counting heads. This time the count comes out right."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_ending_todos_phone"]
+script = ExtResource("3_line")
+id = &"ending_todos_phone"
+speaker_id = &"narrator"
+slot = &"phone"
+
 [sub_resource type="Resource" id="Line_ending_todos_words"]
 script = ExtResource("3_line")
 id = &"ending_todos_words"
@@ -41,10 +47,16 @@ text_es = "Nadie se quedó atrás. Ni uno."
 text_en = "Nobody was left behind. Not one."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_ending_todos_credits"]
+script = ExtResource("3_line")
+id = &"ending_todos_credits"
+speaker_id = &"narrator"
+slot = &"credits"
+
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_state")
 state = &"scene"
-lines = Array[ExtResource("3_line")]([SubResource("Line_ending_todos_title"), SubResource("Line_ending_todos_down"), SubResource("Line_ending_todos_beach"), SubResource("Line_ending_todos_count"), SubResource("Line_ending_todos_words")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_ending_todos_title"), SubResource("Line_ending_todos_down"), SubResource("Line_ending_todos_beach"), SubResource("Line_ending_todos_count"), SubResource("Line_ending_todos_phone"), SubResource("Line_ending_todos_words"), SubResource("Line_ending_todos_credits")])
 
 [resource]
 script = ExtResource("1_dialogue")

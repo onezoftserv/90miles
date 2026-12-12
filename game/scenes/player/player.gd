@@ -177,7 +177,7 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 
 ## The spot meter as a fraction of this player's spot time, 0 to 1 (the HUD's open eye).
 func spot_fraction() -> float:
-	return spot_meter.fraction(SpotMeter.stealth_bonus_s(SpotMeter.stealth_level_of(self)))
+	return spot_meter.fraction(SpotMeter.stealth_bonus_s(SpotMeter.stealth_level_of(self), CompanionSkill.modifiers_near(self, ModifierData.Stat.PATROL_SPOT_TIME)))
 
 
 ## The camera and keyboard follow this body only on its own player's peer.

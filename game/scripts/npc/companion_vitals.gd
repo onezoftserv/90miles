@@ -37,12 +37,83 @@ static func fill_of(block: CompanionData, item_id: StringName) -> float:
 	return maxf(block.flask_fills.get(item_id, 0.0), 0.0)
 
 
-## The aura its body carries now: the block's full or empty aura while alive, none once dead or
-## for a companion with no flask.
+## The aura its body carries now: its fear aura while a fire frightens it (el-chino), the block's
+## full or empty flask aura while alive (papo), else its own aura (dayana: company); none once dead.
 static func aura_of(state: CompanionState, block: CompanionData) -> StringName:
-	if state == null or block == null or not state.alive or block.flask_max <= 0.0:
+	if state == null or block == null or not state.alive:
 		return &""
-	return block.flask_empty_aura_id if state.flask_empty() else block.flask_full_aura_id
+	if state.afraid and not block.fire_fear_aura_id.is_empty():
+		return block.fire_fear_aura_id
+	if block.flask_max > 0.0:
+		return block.flask_empty_aura_id if state.flask_empty() else block.flask_full_aura_id
+	return block.aura_id
+
+
+## dayana: its walk speed factor now: the block's, times each active status's (a broken ankle
+## halves it).
+static func walk_factor(state: CompanionState, block: CompanionData) -> float:
+	if block == null:
+		return 1.0
+	var factor: float = block.walk_speed_mult
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		factor *= maxf(status.walk_speed_mult, 0.0)
+	return factor
+
+
+## dayana: whether it may run now: its block lets it, and no active status slows it.
+static func can_run(state: CompanionState, block: CompanionData) -> bool:
+	if block == null or not block.can_run:
+		return false
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		if status.walk_speed_mult < 1.0:
+			return false
+	return true
+
+
+## dayana: whether it must be carried on a crossing now (an active status says so): it cannot swim.
+static func carried(state: CompanionState, block: CompanionData) -> bool:
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		if status.carried_on_crossings:
+			return true
+	return false
+
+
+## dayana: whether its skills work now: no active status turns them off.
+static func skills_on(state: CompanionState, block: CompanionData) -> bool:
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		if status.disables_skills:
+			return false
+	return true
+
+
+## dayana: the first active status that `item_id` helps cure, or null.
+static func status_cured_by(state: CompanionState, block: CompanionData, item_id: StringName) -> CompanionStatusData:
+	for status: CompanionStatusData in CompanionNeed.active_statuses(state, block):
+		if status.cure_item_ids.has(item_id):
+			return status
+	return null
+
+
+## el-chino: whether a companion of `block` standing at `at` is frightened: it fears fire, it is
+## night, and one of `fires` (the lit fires' positions) is within its fear range.
+static func frightened(block: CompanionData, at: Vector2, night: bool, fires: Array[Vector2]) -> bool:
+	if block == null or block.fire_fear_tiles <= 0.0 or not night:
+		return false
+	for fire: Vector2 in fires:
+		if at.distance_to(fire) <= block.fire_fear_tiles * CreatureNav.TILE:
+			return true
+	return false
+
+
+## dayana: the best `stat` ADD modifier of the block (0 with none), e.g. her HEAL_PER_NIGHT.
+static func stat_add(block: CompanionData, stat: int) -> float:
+	var best: float = 0.0
+	if block == null:
+		return best
+	for modifier: ModifierData in block.modifiers:
+		if modifier != null and modifier.stat == stat and modifier.op == ModifierData.Op.ADD:
+			best = maxf(best, modifier.value)
+	return best
 
 
 ## How much faster `recipe` is worked beside a companion whose block is `block`: its REPAIR_SPEED

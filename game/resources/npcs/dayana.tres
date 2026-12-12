@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+[ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="6_status"]
+
+[sub_resource type="Resource" id="Rule_reef"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"reef_traps"])
+chance = 0.6
+min_island = 3
+max_island = 5
+
+[sub_resource type="Resource" id="Modifier_heal"]
+script = ExtResource("4_modifier")
+stat = 19
+op = 1
+value = 30.0
+scope = 1
+
+[sub_resource type="Resource" id="Status_tobillo"]
+script = ExtResource("6_status")
+id = &"tobillo"
+name_es = "Tobillo partido"
+name_en = "Broken ankle"
+walk_speed_mult = 0.5
+carried_on_crossings = true
+cure_item_ids = Array[StringName]([&"aloe", &"cloth"])
+
+[sub_resource type="Resource" id="Companion_dayana"]
+script = ExtResource("3_companion")
+aura_id = &"company"
+seats = 1
+modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_heal")])
+skill_range_tiles = 6.0
+initial_status_ids = Array[StringName]([&"tobillo"])
+statuses = Array[ExtResource("6_status")]([SubResource("Status_tobillo")])
+
+[sub_resource type="Resource" id="Role_phone"]
+script = ExtResource("5_role")
+endings = Array[int]([0])
+npc_state = 1
+slot = &"phone"
+dialogue_state = &"ending_phone"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 2
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Una enfermera de veintinueve años, de Holguín, que se fue porque el salario le alcanzaba pa' ocho huevos. La encontraron en un cayo del arrecife con el tobillo partido, entablillándoselo ella misma."
+description_en = "A twenty-nine-year-old nurse from Holguín who left because her salary bought eight eggs. Found on a reef cay with a broken ankle, splinting it herself."
+category = 1
+age = 29
+dialogue_mode = 1
+dialogue_id = &"dayana_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_reef")])
+companion = SubResource("Companion_dayana")
+ending_flags = Array[StringName]([&"companion_dayana_alive", &"companion_dayana_left_behind"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_phone"), SubResource("Role_chair")])
+id = &"dayana"
+name_es = "Dayana"
+name_en = "Dayana"

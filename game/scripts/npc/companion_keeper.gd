@@ -9,6 +9,11 @@ extends NpcRole
 ##   health) and walks it after the nearest living player on the dry grid (CompanionFollow). A talk
 ##   with its body plays a line; a player holding something its flask takes pours one in instead.
 ##   Dead, it lies where it fell.
+## - Statuses (dayana): an active status slows its walk and rules out the run, keeps it off a
+##   swimmers' route while it must be carried, and a player holding one of its cure items cures it
+##   through the talk point (one of each cure item taken, or nothing and a line about what is missing).
+## - Fear (el-chino): a companion that fears fire is frightened while a lit fire burns within its fear
+##   range at night; the host sets it each step, its body carries its fear aura and its badge says so.
 ## - Crossing: when a route starts, it boards if it stands within the route's boarding radius and
 ##   the vessel has room after the players (its seats count); otherwise it stays. Aboard, it has no
 ##   body and its meters wait; it lands with the next island beside the first living rider of its
@@ -39,6 +44,13 @@ const FLASK_ITEM: String = "flask_%s"
 const FLASK_FULL: StringName = &"flask_full"
 const FLASK_EMPTY: StringName = &"flask_empty"
 const CHAT: StringName = &"chat"
+## dayana: the cure of a status (her ankle): the prompt while a player holds one of its items, the
+## lines once it is cured, and the lines when the rest of the cure is missing.
+const PROMPT_CURE: StringName = &"prompt_cure"
+const CURED: StringName = &"cured"
+const CURE_MISSING: StringName = &"cure_missing"
+## el-chino: what a companion frightened by a fire at night says when talked to.
+const FIRE_AFRAID: StringName = &"fire_afraid"
 ## A sanity bound on a host message.
 const MAX_RIDERS: int = 8
 ## Every keeper joins it, so a companion body finds its own (CompanionBody.keeper).
@@ -175,6 +187,10 @@ func prompt_for(body: CompanionBody, by: PlayerBody, locale: String) -> String:
 	var npc_talk := keeper.talk_of(body.npc_id)
 	if npc_talk == null:
 		return body.data.get_display_name(locale)
+	if _cure_in_hand(body, by) != null:
+		var cure: String = npc_talk.form_text(PROMPT_CURE, locale)
+		if not cure.is_empty():
+			return cure
 	if _fill_in_hand(body, by) > 0.0:
 		var form: String = npc_talk.form_text(PROMPT_FLASK, locale)
 		if not form.is_empty():
@@ -195,7 +211,10 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var item := held_item(by)
 	var fill: float = CompanionVitals.fill_of(block, item.id) if item != null else 0.0
 	var lines: Array[StringName] = []
-	if fill > 0.0 and member.flask < block.flask_max and by.inventory.remove_id(item.id, 1):
+	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
+	if status != null:
+		lines = npc_talk.state_lines(CURED if _cure(member, status, by) else CURE_MISSING, key)
+	elif fill > 0.0 and member.flask < block.flask_max and by.inventory.remove_id(item.id, 1):
 		member.flask = minf(member.flask + fill, block.flask_max)
 		member.state.flask = member.flask / block.flask_max
 		body.show_state(member.state)
@@ -204,6 +223,8 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 			lines = npc_talk.state_lines(FLASK_FILLED, key)
 	elif fill > 0.0:
 		lines = npc_talk.state_lines(FLASK_FULL, key)
+	elif member.state.afraid:
+		lines = npc_talk.state_lines(FIRE_AFRAID, key)
 	elif member.state.flask_empty():
 		lines = npc_talk.state_lines(FLASK_EMPTY, key)
 	if lines.is_empty():
@@ -227,7 +248,7 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 		if member.where != Where.ISLAND or not _alive(member) or not is_instance_valid(member.body):
 			continue
 		var block: CompanionData = member.npc.companion
-		if member.body.global_position.distance_to(anchor) > radius_px or not may_ride(block, route, taken):
+		if member.body.global_position.distance_to(anchor) > radius_px or not may_ride(block, route, taken, member.state):
 			continue
 		taken += block.seats
 		member.where = Where.ABOARD
@@ -244,8 +265,9 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 
 ## Whether a companion of `block` may ride `route` with `taken` seats already taken: a vessel it is
 ## allowed on (any, when its list is empty), room for its seats on a FIXED route, and a swimmers'
-## route only if it can swim.
-static func may_ride(block: CompanionData, route: RouteData, taken: int) -> bool:
+## route only if it can swim and, in `state`, no status has it carried (dayana's broken ankle: she
+## needs a seat, and nobody carries her through the water).
+static func may_ride(block: CompanionData, route: RouteData, taken: int, state: CompanionState = null) -> bool:
 	if block == null or route == null:
 		return false
 	if not block.allowed_vessels.is_empty() and not block.allowed_vessels.has(route.vessel):
@@ -254,7 +276,7 @@ static func may_ride(block: CompanionData, route: RouteData, taken: int) -> bool
 		RouteData.CapacityMode.FIXED:
 			return taken + block.seats <= route.capacity
 		RouteData.CapacityMode.PER_SWIMMER:
-			return block.can_swim
+			return block.can_swim and not CompanionVitals.carried(state, block)
 	return true
 
 
@@ -271,6 +293,9 @@ func _physics_process(delta: float) -> void:
 			continue
 		var block: CompanionData = member.npc.companion
 		member.flask = CompanionVitals.step(member.state, member.flask, block, delta)
+		# el-chino: a lit fire near him at night frightens him (his aura sinks the party's Ánimo).
+		if block.fire_fear_tiles > 0.0:
+			member.state.afraid = member.state.alive and CompanionVitals.frightened(block, member.body.global_position, _is_night(), _fires(member.body))
 		member.body.show_state(member.state)
 		if not member.state.alive:
 			_died(member)
@@ -286,14 +311,31 @@ func _walk(member: Member, delta: float) -> void:
 	if member.follow == null:
 		member.follow = CompanionFollow.for_island(keeper.travel.island.built if keeper.travel.island != null else null)
 	var block: CompanionData = member.npc.companion
-	var walk: float = MovementModel.WALK_SPEED * block.walk_speed_mult
-	var run: float = MovementModel.RUN_SPEED * block.walk_speed_mult if block.can_run else walk
+	# dayana: an active status (her ankle) slows the walk and rules out the run.
+	var factor: float = CompanionVitals.walk_factor(member.state, block)
+	var walk: float = MovementModel.WALK_SPEED * factor
+	var run: float = MovementModel.RUN_SPEED * factor if CompanionVitals.can_run(member.state, block) else walk
 	var from: Vector2 = body.global_position
 	var to: Vector2 = member.follow.step(from, leader.global_position, walk, run, delta)
 	if to != from:
 		body.global_position = to
 		if absf(to.x - from.x) > 0.01:
 			body.facing_left = to.x < from.x
+
+
+func _is_night() -> bool:
+	var run_session := session()
+	return run_session.climate != null and run_session.climate.phase == DataEnums.DayPhase.NIGHT
+
+
+# The lit fires of `body`'s peer (the lit fires group), by position.
+func _fires(body: CompanionBody) -> Array[Vector2]:
+	var found: Array[Vector2] = []
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var fire := node as Node2D
+		if fire != null and fire.multiplayer == body.multiplayer and not fire.is_queued_for_deletion():
+			found.append(fire.global_position)
+	return found
 
 
 func _players() -> Array[PlayerBody]:
@@ -403,6 +445,28 @@ func _a_rider_lives(member: Member) -> bool:
 		if player != null and not player.meters.dead:
 			return true
 	return false
+
+
+# dayana: the active status of `body` that `by`'s held item helps cure, or null.
+func _cure_in_hand(body: CompanionBody, by: PlayerBody) -> CompanionStatusData:
+	var item := held_item(by)
+	if item == null or body.data == null or not body.alive:
+		return null
+	return CompanionVitals.status_cured_by(CompanionState.of_node(body), body.data.companion, item.id)
+
+
+# Host, dayana: `by` cures `status` of `member` if they carry one of each of its items, all taken.
+# False (nothing taken) when one is missing.
+func _cure(member: Member, status: CompanionStatusData, by: PlayerBody) -> bool:
+	for id: StringName in status.cure_item_ids:
+		if by.inventory.count_id(id) < 1:
+			return false
+	for id: StringName in status.cure_item_ids:
+		by.inventory.remove_id(id, 1)
+	member.state.statuses.erase(status.id)
+	if is_instance_valid(member.body):
+		member.body.show_state(member.state)
+	return true
 
 
 # How much flask `by`'s held item would pour into `body`'s, 0 for none or a full flask.

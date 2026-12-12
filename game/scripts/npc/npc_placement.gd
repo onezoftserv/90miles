@@ -51,7 +51,8 @@ static func anchor_of(pois: Array[Dictionary], poi_id: StringName) -> Vector2i:
 ## nearest `anchor` (beside it, never on it); with no anchor, the nearest one a few cells from the
 ## landing. Ties go to the upper, then the left cell. NO_CELL when the island has no such cell.
 ## `occupied`: cells other NPCs of the island already stand on, which are never chosen.
-static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = []) -> Vector2i:
+## `terrains` (el-chino): when it names any, only cells of those terrains are chosen.
+static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = [], terrains: Array[DataEnums.Terrain] = []) -> Vector2i:
 	var landings: Array[Vector2i] = built.landing_cells()
 	if landings.is_empty():
 		return NO_CELL
@@ -64,7 +65,8 @@ static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: 
 	var best: Vector2i = NO_CELL
 	var best_distance: int = -1
 	for cell: Vector2i in built.reachable_from(landings[0]):
-		if taken.has(cell) or not DRY.has(built.terrain.terrain_at(cell)):
+		var ground: DataEnums.Terrain = built.terrain.terrain_at(cell)
+		if taken.has(cell) or not DRY.has(ground) or (not terrains.is_empty() and not terrains.has(ground)):
 			continue
 		var offset: Vector2i = cell - goal
 		var distance: int = offset.x * offset.x + offset.y * offset.y

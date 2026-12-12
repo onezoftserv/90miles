@@ -328,6 +328,7 @@ func _step_peer(peer: int, delta: float) -> void:
 			wake_for(peer, Note.WOKE_SIESTA)
 			return
 		body.meters.rest(delta, tuning.siesta_energy_per_s, tuning.siesta_thirst_per_s)
+		_heal(body, delta)
 		return
 	if kind_for(body) != State.SLEEP:
 		# Dawn is `_dawn`'s to announce; this is a sleeper the clock left behind (a host sync).
@@ -337,6 +338,17 @@ func _step_peer(peer: int, delta: float) -> void:
 		wake_for(peer, Note.WOKE_FIRE)
 		return
 	_slept_s[peer] = _slept_s.get(peer, 0.0) + delta
+	_heal(body, delta)
+
+
+# dayana: a companion who heals (Dayana, HEAL_PER_NIGHT) tends a resting player within her range:
+# a full night's sleep beside her gives her whole amount, a siesta its share of the same rate.
+func _heal(body: PlayerBody, delta: float) -> void:
+	if tuning.full_night_s <= 0.0:
+		return
+	var per_night: float = CompanionSkill.heal_per_night_at(body)
+	if per_night > 0.0:
+		body.meters.add(DataEnums.Meter.HEALTH, per_night / tuning.full_night_s * delta)
 
 
 # The night is over: whoever slept enough of it gets the full night's energy, and every sleeper

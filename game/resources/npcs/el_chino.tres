@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+
+[sub_resource type="Resource" id="Rule_coast"]
+script = ExtResource("2_rule")
+stand_terrains = Array[int]([7])
+chance = 0.6
+min_island = 2
+max_island = 2
+
+[sub_resource type="Resource" id="Modifier_stealth"]
+script = ExtResource("4_modifier")
+stat = 14
+op = 1
+value = 1.5
+scope = 1
+
+[sub_resource type="Resource" id="Companion_el_chino"]
+script = ExtResource("3_companion")
+aura_id = &"company"
+fire_fear_tiles = 6.0
+fire_fear_aura_id = &"candela_de_noche"
+seats = 1
+modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_stealth")])
+skill_range_tiles = 6.0
+
+[sub_resource type="Resource" id="Role_credits"]
+script = ExtResource("5_role")
+endings = Array[int]([0])
+npc_state = 1
+slot = &"credits"
+dialogue_state = &"ending_credits"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 2
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Treinta y cuatro años, del Barrio Chino de La Habana: chino no es, el apodo es de la primaria. Vendía tarjetas de internet por la izquierda y se sabe to' las consignas, en broma. Lo encontraron agachado en la manigua del cayo de la costa, escondido de la lancha."
+description_en = "Thirty-four, from Havana's Chinatown: he isn't Chinese, the nickname is from grade school. Sold black-market internet cards and knows every slogan, as a joke. Found crouched in the brush of the coast cay, hiding from the launch."
+category = 1
+age = 34
+dialogue_mode = 1
+dialogue_id = &"el_chino_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_coast")])
+companion = SubResource("Companion_el_chino")
+ending_flags = Array[StringName]([&"companion_el_chino_alive", &"companion_el_chino_left_behind"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_chair")])
+id = &"el_chino"
+name_es = "El Chino"
+name_en = "El Chino"

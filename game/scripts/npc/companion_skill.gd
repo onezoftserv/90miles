@@ -25,8 +25,31 @@ static func repair_factor_at(at: Node2D) -> float:
 	return best
 
 
+## dayana: the health a full night's rest beside a companion who heals gives a player at `at`: the
+## best HEAL_PER_NIGHT of a companion near it (0 with none).
+static func heal_per_night_at(at: Node2D) -> float:
+	var best: float = 0.0
+	for block: CompanionData in blocks_near(at):
+		best = maxf(best, CompanionVitals.stat_add(block, ModifierData.Stat.HEAL_PER_NIGHT))
+	return best
+
+
+## el-chino: the `stat` modifiers of the companions near `at` (his PATROL_SPOT_TIME for the spot
+## meter's Stealth seam, SpotMeter.stealth_bonus_s); the best one per companion.
+static func modifiers_near(at: Node2D, stat: int) -> Array[ModifierData]:
+	var found: Array[ModifierData] = []
+	for block: CompanionData in blocks_near(at):
+		var best: ModifierData = null
+		for modifier: ModifierData in block.modifiers:
+			if modifier != null and modifier.stat == stat and (best == null or modifier.value > best.value):
+				best = modifier
+		if best != null:
+			found.append(best)
+	return found
+
+
 ## The companion blocks of the living companion bodies of `at`'s peer within each one's skill
-## range of it.
+## range of it, whose skills work now (dayana: no active status turns them off).
 static func blocks_near(at: Node2D) -> Array[CompanionData]:
 	var found: Array[CompanionData] = []
 	if at == null or not at.is_inside_tree():
@@ -37,6 +60,8 @@ static func blocks_near(at: Node2D) -> Array[CompanionData]:
 			continue
 		var npc := body.get(&"data") as NpcData
 		if npc == null or npc.companion == null or not body.get(&"alive"):
+			continue
+		if not CompanionVitals.skills_on(CompanionState.of_node(body), npc.companion):
 			continue
 		if body.global_position.distance_to(at.global_position) <= npc.companion.skill_range_tiles * CreatureNav.TILE:
 			found.append(npc.companion)
