@@ -34,6 +34,8 @@
     {"id": "oysters", "hand": "oysters.png"},
     {"id": "conch", "hand": "conch.png"},
     {"id": "bird_eggs", "hand": "bird_eggs.png"},
+    {"id": "turtle_eggs", "hand": "turtle_eggs.png"},
+    {"id": "turtle_eggs_cooked", "hand": "turtle_eggs_cooked.png"},
     {"id": "sea_grapes", "hand": "sea_grapes.png"},
     {"id": "mango", "hand": "mango.png"},
     {"id": "hutia_cooked", "hand": "hutia_cooked.png"},

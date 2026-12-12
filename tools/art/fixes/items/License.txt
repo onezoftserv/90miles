@@ -17,3 +17,9 @@ Author: DragonDePlatino; palette by DawnBringer
 Licence: CC BY 4.0
 Source: https://opengameart.org/content/dawnlike-16x16-universal-rogue-like-tileset-v181
 Files: knife.png (16x16 icon redrawn by hand in master palette colours from the dagger at Items/ShortWep.png, column 0, row 0: same pose, wider blade, bolster and handle drawn new)
+
+Work: 90 Millas turtle egg icons (el-nido)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: turtle_eggs.png, turtle_eggs_cooked.png (drawn by hand, pixel by pixel, with a black outline)

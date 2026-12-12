@@ -29,3 +29,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: launch_deck.png (three 64x32 frames: our own boat_deck.png whole, worn and breaking with three plank patches nailed across the deck and a resin seam along the gunwale: the wreck-repair launch at sea), in master palette colours; the builder rims each frame
+
+Work: 90 Millas turtle nest hand work (el-nido)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: turtle_nest.png (two 16x16 frames: the sand mound and the dug pit with broken shells), in master palette colours; the builder rims each frame

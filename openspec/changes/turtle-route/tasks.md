@@ -19,7 +19,7 @@ Built on 2026-12-12 in the shared checkout, after `dolphins` and `fishing-boat` 
 - [x] 3.3 Re-pinned with a comment: `test_vessel_prompts.gd` (the turtle has her own words; the wordless vessel is the dolphin pod), the reef's route rows (`test_reef_traps_data`, `test_island_pois`, `test_island_generator_solo`) and the three reef hashes (`test_island_layout_writer`, `test_island_zones`, `test_reef_growth`)
 
 ## 4. After
-- [ ] 4.1 Turtle art: Vieja at the sighting and on the crossing (the deck draws as the raft's)
-- [ ] 4.2 The turtle nest set piece: taking the eggs sets a run flag that keeps Vieja from carrying anyone (no turtle nest exists in content yet)
-- [ ] 4.3 The ghost net as a reef POI with its 70% chance, once the generator forces a rolled route's starter POI
+- [x] 4.1 Turtle art: Vieja at the sighting and on the crossing (PR #168)
+- [x] 4.2 The turtle nest set piece: built by `el-nido` (the grudge lasts the island, not the run: el-nido design.md D2)
+- [x] 4.3 The ghost net's 70% chance: built by `el-nido` through the chain row's `chance`; the net as a generator POI still waits for starter-POI forcing
 - [x] 4.4 Decided: she dives on a shark or a squall in the crossing, not on a patrol or a noise before launch (design.md D5).

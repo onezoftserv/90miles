@@ -108,7 +108,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | --- | --- | --- |
 | Lobster traps (6) | Lobster (food 35) in two of them, rope ×1 each, a moray in two of them (later) | Ramón's quest |
 | Reef flats | Fish (spear), sea urchins, man o' war, conch (food + shell horn) | Low tide only; rip current on the north side |
-| The ghost net | Vieja the turtle, tangled | 70% |
+| The ghost net | Vieja the turtle, tangled | 70% (since `el-nido`, 2026-12-12: the reef's `turtle` route row's `chance`; without the net the turtle is not offered and the slot goes to another route) |
 | Limestone cave | Shade, fresh water seep (2 rain cups, refilled each dawn), bats | Only shade; echoes carry (noise ×2) |
 | Low-tide chamber (`mareas`) | Beside the cave, 2 to 4 tiles from its shade: a cache of rarer finds in a crevice (4 s to search, once) | Dry only at low tide; deep water at high tide; staying past the turn costs energy, morale and maybe the item in hand |
 | Palm grove (every reef since `island-zones`) | 3 palms, 5 coconuts | The reef's only coconuts, 9–29 s from the landing |
@@ -304,7 +304,7 @@ Each chain has two variants. The generator picks one per visit; a run rarely see
 | 2 | The other raft | Any beach | 3 NPC balseros need a mechanic; you need their tubes |
 | 3 | The patrol dinghy | Coast | Unattended during a squad search; steal it, Rodríguez remembers |
 | 4 | Someone else's signal fire | Any | A fire on the far point already drawing a patrol |
-| 5 | The turtle nest | Sandbar, reef | Eggs = food, but Vieja never follows you |
+| 5 | The turtle nest | Sandbar, reef | Eggs = food, but Vieja never follows you. Built by `el-nido` (2026-12-12): on 60% of the islands that offer Vieja, in the dry sand nearest her; four eggs, and she refuses everyone for the rest of that island |
 | 6 | The reply bottle | Later island | A reply to a note you wrote (AI) |
 | 7 | **La cola** | Village cay | Other balseros queuing at the well for a "turn"; cut the line (fight), wait (a phase), or organize it (Maestro: morale +10 all) |
 | 8 | **El apagón** | Lighthouse, resort | The generator/lamp dies at the worst moment; fix it in the dark with the crocodile or dogs around |

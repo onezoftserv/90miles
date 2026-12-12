@@ -10,6 +10,8 @@ extends Interactable
 ## freed (a long hold, quicker with a blade), then fed one item a use, and only then ridden. That
 ## progress is the host's; IslandRoutes sends it to every peer (`set_care`), so prompts read the same
 ## stage everywhere. Once its riders leave, a tended carrier is gone for everyone.
+## el-nido: once anyone digs up the carrier's nest (TurtleNest) she is `spurned`: whatever her stage,
+## she takes nobody for the rest of the island and her prompt says why; using her does nothing.
 
 const SIGHTING_GROUP: StringName = &"route_sightings"
 ## The node's name under the session: "Sighting_" and the route id.
@@ -33,6 +35,8 @@ var _shown: bool = false
 var freed: bool = false
 var fed: int = 0
 var gone: bool = false
+## el-nido, every peer's: her nest was dug up on this island, so she carries nobody.
+var spurned: bool = false
 
 
 static func node_name(route_id: StringName) -> String:
@@ -111,7 +115,14 @@ func stage() -> Stage:
 
 ## Whether the carrier takes riders now (the host's start check asks).
 func ready_to_ride() -> bool:
-	return stage() == Stage.RIDE
+	return stage() == Stage.RIDE and not spurned
+
+
+## el-nido, every peer: her nest was dug up; she refuses everyone from now on.
+func set_spurned(is_spurned: bool) -> void:
+	spurned = is_spurned
+	_apply_stage()
+	queue_redraw()
 
 
 ## Every peer: the tended carrier's progress, as the host has it.
@@ -127,7 +138,7 @@ func set_care(is_freed: bool, fed_count: int, is_gone: bool) -> void:
 ## While it is still caught, only a player with the item to feed is offered the feeding (wreck-repair:
 ## any item the care step under way takes).
 func usable_by(by: Node) -> bool:
-	if stage() != Stage.FEED:
+	if spurned or stage() != Stage.FEED:
 		return true
 	return not _care_item_of(by as PlayerBody).is_empty()
 
@@ -145,6 +156,12 @@ func _care_item_of(player: PlayerBody) -> StringName:
 # The hold, prompt and tool kind follow the stage, the same on every peer.
 func _apply_stage() -> void:
 	if route == null:
+		return
+	# el-nido: a spurned carrier's prompt is her refusal, and a short hold does nothing.
+	if spurned and stage() != Stage.GONE:
+		hold_time_s = HOLD_S
+		tool_kind = &""
+		prompt_id = StringName("spurned_%s" % route.id)
 		return
 	match stage():
 		Stage.FREE:
@@ -190,6 +207,8 @@ func _on_interacted(by: Node) -> void:
 	if route == null or not (by is PlayerBody) or not is_instance_valid(routes) or not multiplayer.is_server():
 		return
 	var player := by as PlayerBody
+	if spurned:
+		return
 	match stage():
 		Stage.FREE:
 			routes.share_care(route.id, true, fed, false)

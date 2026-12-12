@@ -165,6 +165,8 @@ func furnish(session: CoopSession) -> void:
 	routes.route_started.connect(_on_route_started)
 	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without one).
 	routes.place_sightings(built.terrain, built.size, built.raft_site if built.raft_site.x >= 0 else built.solo_spawn)
+	# el-nido: the carrier's nest in the sand near her, when the island's roll gives one.
+	routes.place_nests(built, IslandRoutes.nest_seed(layout, journey_index), IslandRoutes.nest_avoid(built, layout, journey_index))
 	_place_raft_site()
 	# lo-pesao (island-generation "Heavy finds"): rolled after the island is built, by their keeper.
 	HeavyLoads.furnish(session, built, layout, journey_index)

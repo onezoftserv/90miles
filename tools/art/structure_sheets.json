@@ -1301,6 +1301,37 @@
           }
         ]
       ]
+    },
+    {
+      "out": "structures/turtle_nest.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "turtle_nest.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "turtle_nest.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ]
     }
   ]
 }
