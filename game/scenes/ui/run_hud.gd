@@ -83,6 +83,8 @@ var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 var notice: HudNotice
 var raid_warning: RaidWarning
 var squall_forecast: SquallForecast
+## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
+var route_words: RouteWords = null
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
 var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
@@ -249,6 +251,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	squall_forecast = SquallForecast.new()
 	add_child(squall_forecast)
 	squall_forecast.bind(session, local_peer_id, notice)
+	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
+	route_words = RouteWords.new()
+	add_child(route_words)
+	route_words.bind(session, notice, local_peer_id)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)

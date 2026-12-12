@@ -187,6 +187,23 @@ func care_items_at(given: int) -> Array[StringName]:
 	return items
 
 
+## rutas-claras: the care step under way once `given` units are in, as (units of it already in, units
+## it takes); (0, 0) once the care is complete. The feeding counts as the first step.
+func care_step_progress(given: int) -> Vector2i:
+	var left: int = maxi(given, 0)
+	if not feed_item_id.is_empty() and feed_count > 0:
+		if left < feed_count:
+			return Vector2i(left, feed_count)
+		left -= feed_count
+	for step: CareStepData in care_steps:
+		if step == null or step.item_ids.is_empty() or step.count <= 0:
+			continue
+		if left < step.count:
+			return Vector2i(left, step.count)
+		left -= step.count
+	return Vector2i.ZERO
+
+
 ## wreck-repair: the HUD prompt for the next unit once `given` are in: "feed_" and the route id while
 ## feeding, then the step's own prompt.
 func care_prompt_at(given: int) -> StringName:

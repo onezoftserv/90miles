@@ -12,6 +12,8 @@ extends Interactable
 ## stage everywhere. Once its riders leave, a tended carrier is gone for everyone.
 ## el-nido: once anyone digs up the carrier's nest (TurtleNest) she is `spurned`: whatever her stage,
 ## she takes nobody for the rest of the island and her prompt says why; using her does nothing.
+## rutas-claras: while she is being tended her prompt shows to everyone, with what she still wants
+## (InteractPrompt.care_lines); a hold with nothing she takes in hand tells the player what it is.
 
 const SIGHTING_GROUP: StringName = &"route_sightings"
 ## The node's name under the session: "Sighting_" and the route id.
@@ -135,12 +137,11 @@ func set_care(is_freed: bool, fed_count: int, is_gone: bool) -> void:
 	queue_redraw()
 
 
-## While it is still caught, only a player with the item to feed is offered the feeding (wreck-repair:
-## any item the care step under way takes).
-func usable_by(by: Node) -> bool:
-	if spurned or stage() != Stage.FEED:
-		return true
-	return not _care_item_of(by as PlayerBody).is_empty()
+## rutas-claras: whether `player` carries an item the care step under way takes. (The prompt shows to
+## everyone at every stage now, as Interactable's own `usable_by` does, so a player with nothing to
+## give still reads what the carrier wants; only a player with the item used to be offered it.)
+func can_care(player: PlayerBody) -> bool:
+	return not _care_item_of(player).is_empty()
 
 
 # wreck-repair: the first item of the care step under way that `player` carries, or empty.
@@ -225,5 +226,9 @@ func _on_interacted(by: Node) -> void:
 			var item_id: StringName = _care_item_of(player)
 			if not item_id.is_empty() and player.inventory.remove_id(item_id, 1):
 				routes.share_care(route.id, freed, fed + 1, false)
+			elif item_id.is_empty():
+				# rutas-claras: nothing she takes in hand; the player hears what she wants.
+				var wanted: Array[StringName] = route.care_items_at(fed)
+				routes.refuse_care(routes.peer_of(player), route.id, wanted[0] if not wanted.is_empty() else &"")
 		Stage.RIDE:
 			routes.start_for(routes.peer_of(player), route.id)

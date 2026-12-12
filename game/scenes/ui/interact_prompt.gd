@@ -293,6 +293,31 @@ static func stay_line(names: PackedStringArray, words: HudText, locale: String) 
 	return words.line(&"companions_stay_count", locale) % names.size()
 
 
+## rutas-claras (escape-routes "A tended carrier says what it lacks"): the line a tended carrier's
+## prompt adds while she is being fed or mended: what the step under way takes and how far it is in,
+## "Pescado crudo: 1/3" for a player carrying some, "Te falta pescado crudo: 1/3" for one carrying
+## none (two rows when one is too wide). None at any other stage, or once she is spurned.
+static func care_lines(sighting: RouteSighting, player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var none := PackedStringArray()
+	if sighting == null or sighting.route == null or sighting.spurned or sighting.stage() != RouteSighting.Stage.FEED:
+		return none
+	var progress: Vector2i = sighting.route.care_step_progress(sighting.fed)
+	var names := PackedStringArray()
+	for id: StringName in sighting.route.care_items_at(sighting.fed):
+		var item_name: String = HudText.item_name(id, locale)
+		if not item_name.is_empty():
+			names.append(item_name.to_lower())
+	if names.is_empty() or progress.y <= 0:
+		return none
+	var carries: bool = player != null and sighting.can_care(player)
+	var form: String = words.line(&"care_need" if carries else &"care_need_none", locale)
+	if form.is_empty():
+		return none
+	var wanted: String = words.line(&"care_or", locale).join(names)
+	var shown: String = form % [wanted, progress.x, progress.y]
+	return HudStyle.wrap(shown.substr(0, 1).to_upper() + shown.substr(1), STAY_LINE_CHARS).slice(0, 2)
+
+
 ## The raft's state as this peer has it: "Balsa 90/120" (its integrity and its maximum).
 static func raft_state_line(raft: Raft, words: HudText, locale: String) -> String:
 	return words.line(&"raft_state", locale) % [ceili(raft.integrity), roundi(raft.max_integrity)]
@@ -414,6 +439,9 @@ func tick(delta: float) -> void:
 	var sighting := target as RouteSighting
 	if sighting != null and sighting.ready_to_ride() and sighting.route != null:
 		shown.append_array(companion_lines(sighting.route, sighting.global_position, body, session, text, _locale()))
+	# rutas-claras: a carrier being tended says what the step under way still takes.
+	if sighting != null:
+		shown.append_array(care_lines(sighting, body, text, _locale()))
 	# While the local player's hands are on the work (a hold that fills, or a site being built) the
 	# prompt steps out of the way: its first line, and the bar when there is one, under the target,
 	# so the work and its animation are in plain sight (owner's playtest, 2026-12-11).
