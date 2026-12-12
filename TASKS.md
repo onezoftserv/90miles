@@ -83,7 +83,7 @@ Ordered. Tick as you go; Claude Code keeps this file current. Each coding task m
     - drawn with the tracked tarp, tube and nail icons as placeholders;
     - 1-player, host-plus-client and two-process (UDP 7798) checks.
   - [x] The toldo turns off `island-pressure`'s sea heat cap (merged 2026-11-28 as #121): the owner's rule was "capped until the toldo ships". `survival_tuning.tres` `sea_heat_cap` is -1, so `SurvivalRules.sea_heat_capped` (the cap's one switch) is false everywhere at sea, and `MeterContext.at_sea` stays for the last stand at sea. The survival-meters "Heat" requirement and its sea scenarios follow (island-stop design.md D7).
-  - [ ] Real art for the toldo, the defensas and the clavazón on the raft (today the item icons stand in), with the art review.
+  - [x] Real art for the toldo, the defensas and the clavazón on the raft (today the item icons stand in), with the art review. Done in art-balsa: a fittings sheet in place of the icons.
   - [ ] Follow-ups (owner Q8): `night-ashore` (sleep in a shelter at night, +50 energy, wiring `sleep_night()`), then the cutter boss. The patrol spotting a launch shipped with `island-pressure` (2026-11-23).
   - [ ] The Mecánico's 2× applies once a Mecánico background exists (the backgrounds change). Today the rule reads `BackgroundData.skills`, and only the Maestro and the Médico ship.
 - [x] `creatures-ai`: reef shark (patrol/circle/strike), crabs, gulls
@@ -393,10 +393,10 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - [x] `primera-vez`: the clock says "en 14h" (it read as two in the afternoon at dawn), a newer speech bubble moves above an older one it would cover, and a profile's first two runs get a "Cómo se juega" page with the bound keys after the promise. Capture: `tests/manual/capture_newcomer.tscn`.
   - [x] `la-orilla`: a swimmer who runs dry floats with strokes ignored and gets their breath back (1.5 a second to 25) instead of staying adrift while holding the arrows; "swimming tires" and "winded" lines; the name box darkens the title more. Decided: no drink spots on the reefs, islands 3-5 keep their length (design.md D5, D6)
 
-- [ ] Art review (2026-12-12, the owner's "a full pass on all the art"; ranked list in `docs/art-pass/review-2026-12-12/README.md`, shots in the project files under `art-review/`):
+- [x] Art review (2026-12-12, the owner's "a full pass on all the art"; ranked list in `docs/art-pass/review-2026-12-12/README.md`, shots in the project files under `art-review/`):
   - [x] `art-bestiario`: hand-drawn frames for the seven creatures that were rectangles (hutía, stray dog, tied dog, gull colony, moray, man o' war, picúas) and El Tigre's own (striped bitten fin, tail tip, trap float on a rope, a strike with the head out); `sleep` while asleep and `rustle`/`alert`/`swarm` for a brainless creature's stir step. `test_art_bestiario.gd` (1 player, offline)
   - [x] `art-objetos`: sprites for the world objects still drawn as flat rectangles (shrine, raft wreck, stones, buried cache, nasa, drying rack, open bundle, pot, chest, domino box, comité post, bottle wreck, manual stand and pages, cave crevice, rite flowers, promise candle): one sheet each with a still frame per look, drawn through `PropLook`. `test_art_objetos.gd` (1 player, offline)
-  - [ ] Raft fittings drawn as fittings (toldo, defensas, clavazón, sail), a title screen with a raft, and the weakest item icons (salt, net, motor, fins, sandals, conch horn, unripe sea grapes, hutía)
+  - [x] `art-balsa`: raft fittings drawn as fittings (toldo, defensas, clavazón, the lashed drum and the stuffed tube) and the tarp sail square on a yard (set, furled, ripped); a raft silhouette bobbing on the title screen; the nine weakest item icons redrawn (salt, net, motor, fins, sandals, conch horn, unripe sea grapes, raw and roast hutía) and the ripe sea grapes matched to the unripe bunch. `test_art_balsa.gd` (1 player, offline)
 
 ## 10. Content batches (data entry, parallel to milestones C–E)
 
