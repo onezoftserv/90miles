@@ -16,6 +16,15 @@ const PATH: String = "res://resources/caldero.tres"
 ## Seconds interact is held to cook.
 @export var cook_hold_s: float = 4.0
 
+@export_group("Distilling")
+## agua-dulce (crafting-inventory "Distilling seawater"): with this item in hand at an empty pot on a
+## fire that has more than `distil_burn_s` of burning left, a hold of `distil_hold_s` gives one
+## `distil_cup_id` and takes `distil_burn_s` off the fire. The item stays in hand.
+@export var distil_item_id: StringName = &"plastic_jug"
+@export var distil_cup_id: StringName = &"still_cup"
+@export var distil_hold_s: float = 10.0
+@export var distil_burn_s: float = 60.0
+
 @export_group("Ingredients")
 ## What each item is to the pot.
 @export var ingredients: Array[CalderoIngredient] = []

@@ -8,6 +8,10 @@ extends Node2D
 ## comes back with whatever raw was still in it. A fire that leaves nothing spills it on the ground
 ## when it goes. Host state; `mounted`, `stew` and `spoiled` reach every client through the fire's
 ## pot synchronizer (`sync_for`). It draws itself over the fire.
+## agua-dulce (crafting-inventory "Distilling seawater"): with the table's distil item (a plastic jug)
+## in hand at the empty pot on a fire that is `hot` (more than the table's distil burn left), a hold
+## of the table's distil time gives one still cup and takes that burn off the fire (`burn_off` on the
+## fire or the raft's stove). `hot` is the host's, synced with the rest, so every prompt agrees.
 
 const NODE_NAME: StringName = &"Caldero"
 const SYNC_NAME: StringName = &"CalderoSync"
@@ -15,6 +19,7 @@ const PROMPT_SET: StringName = &"caldero_set"
 const PROMPT_ADD: StringName = &"caldero_add"
 const PROMPT_COOK: StringName = &"caldero_cook"
 const PROMPT_TAKE: StringName = &"caldero_take"
+const PROMPT_DISTIL: StringName = &"caldero_distil"
 ## Above the fire's Feed point (1) and its put-out (0): the pot asks only when the hand says so.
 const POINT_PRIORITY: int = 2
 const SEPARATOR: String = ","
@@ -29,6 +34,8 @@ var mounted: bool = false
 var stew: String = ""
 ## Something podrido went in: whatever the mix, it comes out bad.
 var spoiled: bool = false
+## The fire under it has more than the table's distil burn left (the host's, synced).
+var hot: bool = false
 # Host: the freshness each unit in the pot had left (below 0: an item that does not spoil), and the
 # uses a unit taken as one use stands for (0: a whole unit).
 var _fresh: Array[float] = []
@@ -52,7 +59,7 @@ static func attach_to(fire: Node2D) -> Caldero:
 ## spawn and on each change. Its root is the fire, so it travels with the fire's spawn.
 static func sync_for() -> MultiplayerSynchronizer:
 	var prefix: String = String(NODE_NAME)
-	return SitePlacer.state_sync(SYNC_NAME, PackedStringArray([prefix + ":mounted", prefix + ":stew", prefix + ":spoiled"]))
+	return SitePlacer.state_sync(SYNC_NAME, PackedStringArray([prefix + ":mounted", prefix + ":stew", prefix + ":spoiled", prefix + ":hot"]))
 
 
 func _ready() -> void:
@@ -93,6 +100,8 @@ func point_prompt(by: Node) -> StringName:
 	if not fire_lit():
 		return PROMPT_TAKE
 	var count: int = ids().size()
+	if count == 0 and held != null and held.id == table.distil_item_id:
+		return PROMPT_DISTIL if hot else &""
 	var can_add: bool = held != null and count < table.max_ingredients and table.is_ingredient(held)
 	if can_add:
 		return PROMPT_ADD
@@ -102,7 +111,12 @@ func point_prompt(by: Node) -> StringName:
 
 
 func point_hold(by: Node) -> float:
-	return table.cook_hold_s if point_prompt(by) == PROMPT_COOK else 0.0
+	match point_prompt(by):
+		PROMPT_COOK:
+			return table.cook_hold_s
+		PROMPT_DISTIL:
+			return table.distil_hold_s
+	return 0.0
 
 
 func prompt_target(by: Node, locale: String) -> String:
@@ -112,6 +126,8 @@ func prompt_target(by: Node, locale: String) -> String:
 			named = ToolVerbs.held_item(by)
 		PROMPT_COOK:
 			named = _item(dish_id())
+		PROMPT_DISTIL:
+			named = _item(table.distil_cup_id)
 	return named.get_display_name(locale) if named != null else ""
 
 
@@ -154,6 +170,29 @@ func cook(player: PlayerBody) -> bool:
 	if got < units:
 		_lay(dish, units - got)
 	return true
+
+
+## Host: `player` distils: the fire loses the table's distil burn and they get one still cup (it
+## lies by the fire when it does not fit). The jug stays in hand. False, spending nothing, when the
+## pot does not offer it or the fire has cooled meanwhile.
+func distil(player: PlayerBody) -> bool:
+	if point_prompt(player) != PROMPT_DISTIL:
+		return false
+	var fire := get_parent()
+	if fire == null or not fire.has_method(&"burn_off") or fire.call(&"burn_off", table.distil_burn_s) != true:
+		return false
+	hot = is_hot()
+	if player.inventory.add(table.distil_cup_id, 1) < 1:
+		_lay(table.distil_cup_id, 1)
+	return true
+
+
+## Host: whether the fire under it burns with more than the table's distil burn left.
+func is_hot() -> bool:
+	if table == null or not fire_lit():
+		return false
+	var left: Variant = get_parent().get(&"burn_left_s")
+	return (left is float or left is int) and float(left) > table.distil_burn_s
 
 
 ## Host: `player` takes back what is raw in the pot and, once it is empty, the pot. What does not
@@ -211,6 +250,8 @@ func lay(id: StringName, count: int) -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if multiplayer.is_server():
+		hot = is_hot()
 	var now: Array = [mounted, stew]
 	if now != _drawn:
 		_drawn = now
@@ -272,3 +313,5 @@ func _on_interacted(by: Node) -> void:
 			cook(player)
 		PROMPT_TAKE:
 			take_back(player)
+		PROMPT_DISTIL:
+			distil(player)

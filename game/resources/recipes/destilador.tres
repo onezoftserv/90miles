@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Un pomo plástico con el nailon tendido arriba, al sol. De día y sin lluvia gotea agua dulce; vuelve a buscarla. Desarmao te devuelve el pomo, el nailon no."
+description_en = "A plastic jug with the nailon stretched over it, in the sun. By day and with no rain it drips sweet water; come back for it. Taken down it gives the jug back, not the nailon."
+inputs = Dictionary[StringName, int]({
+&"nailon": 1,
+&"plastic_jug": 1
+})
+station = 0
+time_s = 3.0
+placement_terrain = Array[int]([3, 4, 6, 7, 8])
+ground_craft = true
+ground_in_hand_ids = Array[StringName]([&"plastic_jug", &"nailon"])
+dismantle_s = 2.0
+dismantle_returns = Dictionary[StringName, int]({
+&"plastic_jug": 1
+})
+output_kind = 1
+produces_item_id = &"still_cup"
+produce_count = 1
+id = &"destilador"
+name_es = "Destilador"
+name_en = "Solar still"

@@ -109,6 +109,7 @@
     {"id": "medalla_caridad", "hand": "medalla_caridad.png"},
     {"id": "nudo_pescador", "hand": "nudo_pescador.png"},
     {"id": "pluma_galleguito", "hand": "pluma_galleguito.png"},
-    {"id": "llave_almendron", "hand": "llave_almendron.png"}
+    {"id": "llave_almendron", "hand": "llave_almendron.png"},
+    {"id": "nailon", "hand": "nailon.png"}
   ]
 }

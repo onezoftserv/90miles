@@ -128,6 +128,16 @@ func feed(player: PlayerBody) -> bool:
 	return true
 
 
+## Host (agua-dulce, distilling in the pot): `seconds` of burning go at once. False, taking nothing,
+## when it is out or has no more than that left.
+func burn_off(seconds: float) -> bool:
+	if not lit or burn_left_s <= seconds:
+		return false
+	burn_left_s -= seconds
+	low = burn_left_s <= tuning.fire_low_s
+	return true
+
+
 ## Burns down by `delta`; goes out at 0.
 func advance(delta: float) -> void:
 	if not lit:

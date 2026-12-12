@@ -26,8 +26,8 @@ effects = Array[ExtResource("2_effect")]([SubResource("Resource_tarp"), SubResou
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_rain_catcher_kit")
-description_es = "El recogedor de lluvia hecho un bulto: la lona y los palos amarraos. Se arma en un momento donde llegues, o lo desarmas pa' quedarte con la lona."
-description_en = "The rain catcher in a bundle: the tarp and the sticks tied up. It goes up in a moment wherever you land, or you take it apart and keep the tarp."
+description_es = "El recogedor de lluvia hecho un bulto: la lona y los palos amarraos. Se arma en un momento donde llegues, o lo desarmas pa' quedarte con la lona. Armao antes de la turbonada, se llena tres vasos."
+description_en = "The rain catcher in a bundle: the tarp and the sticks tied up. It goes up in a moment wherever you land, or you take it apart and keep the tarp. Up before the squall, it fills three cups."
 category = 4
 tags = Array[int]([4])
 weight = 4.0
