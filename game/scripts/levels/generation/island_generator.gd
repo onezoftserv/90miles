@@ -13,7 +13,8 @@ extends RefCounted
 const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.REEF_RING: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
 }
-const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes"]
+## la-red-fantasma: `starters` last, so the starter POIs' draws are their own and move no other stage.
+const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes", &"starters"]
 
 
 ## The island for (`run_seed`, `index`) of `chain`. `extra_check`, for tests only, takes the
@@ -96,6 +97,10 @@ static func attempt_island(run_seed: int, index: int, chain: ChainData, catalog:
 		return island
 	var placer := PoiPlacer.new(chain, catalog, painted)
 	placer.place(rngs[&"landing"], rngs[&"pois"], rngs[&"pickups"], rngs[&"routes"], relaxed)
+	# la-red-fantasma: the rolled routes' starter POIs (Vieja's ghost net), after everything else and
+	# only on an attempt still standing; one that fits nowhere is skipped, so it never fails one.
+	if placer.failures.is_empty():
+		placer.place_starters(rngs[&"starters"])
 	var failures := PackedStringArray(painted["failures"])
 	failures.append_array(placer.failures)
 	island.pois = placer.pois

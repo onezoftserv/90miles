@@ -69,3 +69,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: raft_fittings.png (the fittings on a raft, five 32x20 frames: the toldo's blue tarp stretched on sticks with a sag down its middle and knotted corners, a tube fender lashed upright with two turns of rope, the clavazón's nailed cross plank, a blue float drum on its side lashed with rope, and an inner tube's arc stuffed under the bow); raft_sail.png (the tarp sail on its mast, three 32x32 frames: the blue tarp hung square from a driftwood yard and bellied by the wind, furled on the yard and tied, and torn to strips); and their _frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas ghost net (la-red-fantasma)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: red_fantasma.png (the reef's ghost net where La Vieja is tangled, drawn by hand in one 32x16 frame lying flat on the rocky shore: a heap of faded green fishing net with a diamond mesh, two orange floats and a white one, weed caught in it, and loose mesh spreading round it; no maker's mark); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
