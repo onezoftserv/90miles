@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://di5x42lq1gh1g" path="res://assets/art/items/gloves.png" id="icon_gloves"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="9_use"]
+
+[sub_resource type="Resource" id="Use_wear"]
+script = ExtResource("9_use")
+action = 15
+time_s = 1.0
+spends_use = false
 
 [resource]
 script = ExtResource("1_item")
@@ -11,6 +18,7 @@ description_en = "Gloves sewn from an old rag. For picking ostiones and checking
 category = 5
 tags = Array[int]([5])
 weight = 0.2
+uses = Array[ExtResource("9_use")]([SubResource("Use_wear")])
 equip_slot = 5
 capabilities = Array[int]([24])
 id = &"gloves"

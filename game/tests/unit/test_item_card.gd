@@ -201,13 +201,19 @@ func test_the_standard_fields_are_the_ones_items_and_slots_have_when_they_have_t
 		assert_eq(_card(id).text().contains("perder") or _card(id).text().contains("Fresco"), says > 0.0, "%s's card" % id)
 
 
-func test_fields_the_run_does_not_read_yet_stay_off_the_card() -> void:
-	# Worn slots, passive modifiers and cooking are data the simulation does not apply yet.
-	# (The item's own description may still talk about it: that row is the game's lore, left out here.)
+## Changed 2026-12-12 (equipment): worn slots and passive modifiers now run, so the hat's card says
+## how it goes on and what it gives worn. Cooking (cooks_into) is still data the run does not read,
+## so it stays off. (The item's own description may still talk about it: that row is the game's
+## lore, left out here.) It was "fields the run does not read yet stay off the card", with the hat
+## at a name and a weight.
+func test_gear_says_what_it_gives_and_cooking_stays_off_the_card() -> void:
 	var bare := tuning.duplicate() as ItemCardTuning
 	bare.description_rows = 0
 	var hat := ItemCardText.build(_item(&"straw_hat"), _held(&"straw_hat"), body, bare, words, "es")
-	assert_eq(hat.size(), 2, "a name and a weight, no promise about the sun:\n%s" % hat.text())
+	assert_eq(hat.lines[0], _item(&"straw_hat").name_es)
+	assert_string_contains(hat.text(), "Ponerse")
+	assert_string_contains(hat.text(), "Puesto: calor -30%")
+	assert_string_contains(hat.text(), "el turbión se lo lleva")
 	var raw := _card(&"fish_raw").text()
 	assert_false(raw.contains(_item(&"fish_cooked").name_es), "no cooking promise:\n%s" % raw)
 
@@ -220,15 +226,18 @@ func test_the_card_is_english_in_english_and_keeps_the_weight_point() -> void:
 	assert_false(card.text().contains("Peso"))
 
 
+## Changed 2026-12-12 (equipment): gear rows print percents ("calor -30%"), so the unfilled-word
+## check looks for a format code (%s, %d, %+d, %%...) instead of any "%". It was `contains("%")`.
 func test_every_item_of_the_game_makes_a_card_that_fits() -> void:
 	var checked: int = 0
+	var unfilled := RegEx.create_from_string("%[-+0-9.]*[sdcoxXfv%]")
 	for id: StringName in GameState.content.list_ids(&"items"):
 		for locale: String in ["es", "en"]:
 			var card := _card(id, 2, locale)
 			assert_between(card.size(), 2, tuning.max_rows, "%s has a title and a weight at least" % id)
 			for line: String in card.lines:
 				assert_true(line.length() <= tuning.row_chars(), "%s: '%s' fits" % [id, line])
-				assert_false(line.contains("%"), "%s: no unfilled word in '%s'" % [id, line])
+				assert_null(unfilled.search(line), "%s: no unfilled word in '%s'" % [id, line])
 		checked += 1
 	assert_gt(checked, 40)
 	assert_eq(ItemCardText.build(null, null, body, tuning, words).size(), 0, "no item, no card")

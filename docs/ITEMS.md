@@ -122,7 +122,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, sealed stash | Flotsam |
 | Nailon (plastic sheet) | The solar still (with a plastic jug); tears when the still is taken down | One near the landing of every reef (islands 3 to 6), one more per extra player (`agua-dulce`) |
 | Rope | Raft, snare, turtle harness, tie-down | Wrecks, traps, cache, Ramón |
-| Fishing line (spool) | Lines, snares, stitching | Traps, wrecks |
+| Fishing line (spool) | A hand line: with a stick from the shore it rigs a fishing line (Armar, 5 s, `equipment`) | Mirta sells two on island 4 |
 | Tarp | Sail, shade, rain catcher; the raft's toldo (1, with 2 driftwood) | Hut, tourist wreck |
 | Nails | Repair the wreck (6); reinforce the raft, the clavazón (4: +20 to its maximum) | Observation post, galley |
 | Resin | Seal the wreck (2), waterproof | Casuarina sap + fire |
@@ -141,13 +141,13 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | --- | --- | --- |
 | Sombrero de yarey (straw hat) | Heat −30% | Blows off in squalls |
 | Life vest | Float at 0 energy; +buoyancy | Swim speed −20% |
-| Wetsuit scrap (top) | Swim thirst ×2 instead of ×3; coral cuts −50% | Heat +20% on land |
+| Wetsuit scrap (top) | Swim thirst ×2 instead of ×3 (coral cuts −50% once coral cuts exist) | Heat +20% on land |
 | Fins | Swim speed +30% | Walk speed −30%; must remove |
 | Sandals (tire + rope) | Immune to urchins, stingray, ants | — |
 | Gloves (cloth) | Oysters and traps without bleeding | — |
 | Sunglasses (shiny) | Binoculars work in scorching calm glare | Barracuda |
 | Military belt | +2 inventory slots | Ex-militar start |
-| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Only one, hanging on the lean-to of the secret cay. Wearing it waits for the equipment change |
+| Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Only one, hanging on the lean-to of the secret cay |
 
 Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
 
@@ -156,7 +156,8 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 - Worn slots: hat on the head, sunglasses on the face, wetsuit on the body, life vest as a vest, gloves on the hands, belt at the waist. Fins and sandals share the feet: a player picks swim speed or safe feet.
 - The lure's ×2 is the line-fishing rate and the pliers' ×1.5 the build speed, both while carried; the wetsuit's "×2 instead of ×3" sets the swim thirst factor to 2. Life-vest "+buoyancy" is its float at 0 energy.
 - The sandals' immunity lives on the urchin, stingray and fire-ant files (their worn-item counters), not on the sandals. The net and the snare catch only the land crab until the hutía exists.
-- What runs today: the pliers open cans, the machete opens coconuts, flint and steel are the fire's fast tool, and the conch leaves its horn. Wearing, modifiers, weapons, fishing, traps, navigation, a hat blown off in a squall and the horn's noise are data until their code changes (`TASKS.md`).
+- What runs today: the pliers open cans, the machete opens coconuts, flint and steel are the fire's fast tool, and the conch leaves its horn. Weapons, line and net fishing beyond the stern line, traps, navigation and the horn's noise are data until their code changes (`TASKS.md`).
+- Wearing (`equipment`, 2026-12-12): a wearable's one use, Ponerse, puts it on (donning: hat and sunglasses 0.5 s; gloves, belt and sandals 1 s; fins 1.5 s; life vest 2 s; wetsuit 3 s) and Quitarse takes it off; it stays in its strip slot with a green mark, one per place, and a stack that leaves its slot comes off. A wearable works only worn; the pliers, the lure and the keepsakes work carried; each item counts once, and modifiers multiply (a Mecánico with pliers builds three times as fast). Running: the hats' heat ×0.7 (at sea too), the fins' swim ×1.3 and walk ×0.7, the vest's float at 0 energy at sea and swim ×0.8, the wetsuit's swim thirst 2 and heat ×1.2 on land, the pliers' build ×1.5, the lure doubling the stern line's bites. A squall takes a worn yarey hat into the sea (one in the bag stays), and the player warns when the squall is called. Sources: Ramón sells the yarey hat, Mirta the wetsuit, Tito the life vest; the fins are in the tide cave. Still waiting: the belt's slots, the gloves (the oyster cut), the sandals (their creature counters), the sunglasses (the binoculars' glare) and coral cuts.
 
 ## Wreck loot and oddities (15)
 

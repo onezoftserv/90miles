@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://b22j260tmh4vi" path="res://assets/art/items/sandals.png" id="icon_sandals"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="9_use"]
+
+[sub_resource type="Resource" id="Use_wear"]
+script = ExtResource("9_use")
+action = 15
+time_s = 1.0
+spends_use = false
 
 [resource]
 script = ExtResource("1_item")
@@ -11,6 +18,7 @@ description_en = "Chancletas made from a car tire and a bit of rope. Not the urc
 category = 5
 tags = Array[int]([5])
 weight = 0.5
+uses = Array[ExtResource("9_use")]([SubResource("Use_wear")])
 equip_slot = 6
 id = &"sandals"
 name_es = "Chancletas de goma"

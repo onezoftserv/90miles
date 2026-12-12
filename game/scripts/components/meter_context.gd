@@ -19,8 +19,12 @@ var crafting: bool = false
 var teammate_nearby: bool = false
 ## A lit fire within company_radius_tiles: keeps a lone player company at night.
 var near_fire: bool = false
-## Weather multiplier on heat gain: 2 in scorching calm.
+## Weather multiplier on heat gain: 2 in scorching calm. equipment: times what the player wears
+## (the yarey hat's 0.7).
 var heat_factor: float = 1.0
+## equipment: what swimming multiplies thirst by when something worn sets it (the wetsuit's 2), or
+## below 0 for the tuning's `thirst_swim_factor`.
+var swim_thirst_factor: float = -1.0
 ## A rider of a crossing (left the island by a route, the rule that also refuses item use at sea):
 ## a last stand has no base (island-pressure D7), and heat stops at the sea cap when its switch is on
 ## (D6; off in the shipped tuning since the island-stop toldo replaced it).

@@ -330,16 +330,63 @@ func take_capability(capability: DataEnums.Capability, keep_tag: DataEnums.ItemT
 	return taken
 
 
-## First slot holding an item with `capability`, or -1.
+## First slot holding an item with `capability` that works now, or -1. equipment: an item with an
+## equip slot works only while worn (gloves in the bag protect no hands).
 func capability_slot(capability: DataEnums.Capability) -> int:
 	for i: int in slots.size():
 		var slot := slots[i]
-		if slot.is_empty():
+		if slot.is_empty() or not in_effect(i):
 			continue
 		var item := item_for(slot.item_id)
 		if item != null and item.capabilities.has(capability):
 			return i
 	return -1
+
+
+## equipment: whether the item in slot `index` works now: an item with no equip slot while carried,
+## one with an equip slot only while worn. False for an empty slot.
+func in_effect(index: int) -> bool:
+	if index < 0 or index >= slots.size() or slots[index].is_empty():
+		return false
+	var item := item_for(slots[index].item_id)
+	if item == null:
+		return false
+	return item.equip_slot == ItemData.EquipSlot.NONE or slots[index].worn
+
+
+## equipment: the slot whose item is worn on `equip_slot`, or -1.
+func worn_slot(equip_slot: ItemData.EquipSlot) -> int:
+	if equip_slot == ItemData.EquipSlot.NONE:
+		return -1
+	for i: int in slots.size():
+		var slot := slots[i]
+		if slot.is_empty() or not slot.worn:
+			continue
+		var item := item_for(slot.item_id)
+		if item != null and item.equip_slot == equip_slot:
+			return i
+	return -1
+
+
+## equipment, host: puts on the item in slot `index`, or takes it off when it is worn. Putting one on
+## takes off whatever else is worn on its equip slot (fins and sandals share the feet). Returns
+## whether anything changed: false for an empty slot or an item with no equip slot.
+func wear(index: int) -> bool:
+	if index < 0 or index >= slots.size() or slots[index].is_empty():
+		return false
+	var item := item_for(slots[index].item_id)
+	if item == null or item.equip_slot == ItemData.EquipSlot.NONE:
+		return false
+	var slot := slots[index]
+	if slot.worn:
+		slot.worn = false
+	else:
+		var other: int = worn_slot(item.equip_slot)
+		if other >= 0:
+			slots[other].worn = false
+		slot.worn = true
+	changed.emit()
+	return true
 
 
 ## Spends one use of the item in `index`. At 0 uses the unit goes and its remainder item arrives.
@@ -378,7 +425,8 @@ func weight() -> float:
 
 ## The replicated form: one [id, count, uses] per slot. salpreso: a stack that spoils carries a
 ## fourth number, its freshness left in whole percent of the item's spoil_s (rounded up, so it says
-## 100 until a full percent is gone and 0 only when podrido).
+## 100 until a full percent is gone and 0 only when podrido). equipment: a worn item ends its entry
+## with `true`.
 func to_net() -> Array:
 	var out: Array = []
 	for slot: InventorySlot in slots:
@@ -399,6 +447,8 @@ func _net_entry(slot: InventorySlot) -> Array:
 	var item: ItemData = item_for(slot.item_id) if not slot.is_empty() else null
 	if item != null and item.spoil_s > 0.0:
 		entry.append(clampi(ceili(100.0 * slot.spoil_left_s / item.spoil_s - 0.0001), 0, 100))
+	if slot.worn and not slot.is_empty():
+		entry.append(true)
 	return entry
 
 
@@ -422,10 +472,13 @@ func from_net(state: Array) -> void:
 
 # Fills `slot` from one replicated entry. False, leaving it empty, when the entry is malformed.
 func _read_entry(raw: Variant, slot: InventorySlot) -> bool:
-	if not raw is Array or (raw as Array).size() < 3 or (raw as Array).size() > 4:
+	if not raw is Array or (raw as Array).size() < 3 or (raw as Array).size() > 5:
 		return false
 	var entry: Array = raw
 	if typeof(entry[0]) != TYPE_STRING or typeof(entry[1]) != TYPE_INT or typeof(entry[2]) != TYPE_INT:
+		return false
+	# equipment: a fifth value is only ever the worn flag after a freshness.
+	if entry.size() == 5 and (typeof(entry[3]) != TYPE_INT or typeof(entry[4]) != TYPE_BOOL):
 		return false
 	slot.item_id = StringName(entry[0])
 	slot.count = maxi(entry[1], 0)
@@ -438,9 +491,12 @@ func _read_entry(raw: Variant, slot: InventorySlot) -> bool:
 	var item := item_for(slot.item_id)
 	if item != null and item.spoil_s > 0.0:
 		var percent: int = 100
-		if entry.size() == 4 and typeof(entry[3]) == TYPE_INT:
+		if entry.size() >= 4 and typeof(entry[3]) == TYPE_INT:
 			percent = clampi(entry[3], 0, 100)
 		slot.spoil_left_s = item.spoil_s * percent / 100.0
+	# equipment: a trailing `true` says the item is worn; only an item with an equip slot can be.
+	if typeof(entry[entry.size() - 1]) == TYPE_BOOL and entry.size() > 3:
+		slot.worn = bool(entry[entry.size() - 1]) and item != null and item.equip_slot != ItemData.EquipSlot.NONE
 	return true
 
 

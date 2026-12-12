@@ -12,6 +12,10 @@ var spoil_left_s: float = 0.0
 ## jaba-amarra: the stacks tied up inside this slot when it holds a sealed bundle (empty for
 ## anything else). Nothing counts, takes or uses them until the bundle is opened.
 var bundle: Array[InventorySlot] = []
+## equipment: the item is worn (put on with its WEAR use). Only an item with an equip slot is ever
+## worn, at most one per equip slot (Inventory.wear); a worn item's capabilities and modifiers work,
+## a slotted one carried in the bag does nothing. Leaving the slot takes it off.
+var worn: bool = false
 
 
 func is_empty() -> bool:
@@ -24,9 +28,11 @@ func clear() -> void:
 	uses_left = 0
 	spoil_left_s = 0.0
 	bundle = []
+	worn = false
 
 
-## jaba-amarra: a new slot holding the same stack (not what is tied up inside it).
+## jaba-amarra: a new slot holding the same stack (not what is tied up inside it). equipment: never
+## worn, since a stack that moves is off the body.
 func copy() -> InventorySlot:
 	var same := InventorySlot.new()
 	same.item_id = item_id
