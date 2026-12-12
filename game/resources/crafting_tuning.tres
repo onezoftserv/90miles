@@ -13,6 +13,7 @@ fire_feed_item_id = &"driftwood"
 fire_feed_s = 90.0
 fire_feed_hold_s = 1.0
 roast_slots = 3
+pit_stacks = 4
 rain_fill_s = 30.0
 rain_max_cups = 3
 still_sun_s = 150.0

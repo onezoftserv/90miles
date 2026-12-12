@@ -79,7 +79,7 @@ static func chamber(built: IslandLayout, tuning: TideTuning, chamber_seed: int) 
 	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(built.landing_cells()[0])
 	var free: Array[Vector2i] = []
 	for cell: Vector2i in walk:
-		if built.terrain.cells[cell] != DataEnums.Terrain.ROCK or blocked.has(cell) or built.terrain.is_shaded(cell):
+		if built.terrain.cells[cell] != DataEnums.Terrain.ROCK or blocked.has(cell) or built.terrain.is_roofed(cell):
 			continue
 		var near: int = _nearest(cell, cave)
 		if near >= tuning.chamber_min_tiles and near <= tuning.chamber_max_tiles:

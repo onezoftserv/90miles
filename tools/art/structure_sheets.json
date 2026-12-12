@@ -2156,6 +2156,38 @@
           }
         ]
       ]
+    },
+    {
+      "out": "structures/hueco.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "hueco.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "hueco.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
     }
   ]
 }

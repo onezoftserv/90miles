@@ -17,8 +17,15 @@ func current_at(_cell: Vector2i) -> Vector2:
 	return DEFAULT_CURRENT
 
 
-## True under a roof, a tarp or a palm canopy: no direct sun (survival-meters).
+## True under a roof, a tarp or a palm canopy: no direct sun (survival-meters). A dug pit is shade
+## too (la-pala).
 func is_shaded(_cell: Vector2i) -> bool:
+	return false
+
+
+## True under a roof, a tarp or a canopy, which keep the rain off as well as the sun; the shade of a
+## pit open to the sky is not a roof (la-pala).
+func is_roofed(_cell: Vector2i) -> bool:
 	return false
 
 

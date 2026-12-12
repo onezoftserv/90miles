@@ -52,7 +52,7 @@ static func standard() -> SoakTuning:
 func rate(context: MeterContext) -> float:
 	if context.swimming or (context.in_water and not context.at_sea):
 		return swim_per_s
-	if context.raining and not context.shaded:
+	if context.raining and (not context.shaded or context.open_to_rain):
 		return rain_per_s
 	var factor: float = 1.0
 	if context.phase == DataEnums.DayPhase.NIGHT:

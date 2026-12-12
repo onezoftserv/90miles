@@ -86,6 +86,9 @@ enum Availability {
 ## offered only while one of these items is the one in the player's hand (the selected slot), and it
 ## is tried before the ground recipes that list none. Empty: offered whatever is in hand.
 @export var ground_in_hand_ids: Array[StringName] = []
+## la-pala: the verb the ground craft prompt says for this recipe (a HUD prompt verb id, "dig_pit":
+## "Cavar"); empty says the ground craft's own ("Armar").
+@export var ground_prompt_id: StringName = &""
 ## A fire's burn time in seconds when it is built from this recipe; 0 uses CraftingTuning.fire_burn_s.
 @export var burn_s: float = 0.0
 

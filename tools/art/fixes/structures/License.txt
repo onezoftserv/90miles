@@ -71,3 +71,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: varadero.png (one 32x16 frame: two log rollers, a rope coil with a trailing end and a tar can), in master palette colours; the builder rims the frame in #45283c
+
+Work: 90 Millas dug pit hand work (la-pala)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hueco.png (two 16x16 frames: an open pit in the sand with its dug heap, and the pit with a tied cloth at its bottom), in master palette colours; the builder rims the frames in #45283c
