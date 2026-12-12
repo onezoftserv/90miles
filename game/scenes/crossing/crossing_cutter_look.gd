@@ -1,33 +1,87 @@
 class_name CrossingCutterLook
 extends Node2D
 ## el-guardacostas: how the cutter is drawn (drawing only; it reads its parent crossing every frame,
-## so a client and a late joiner draw what they hold). From its call the cutter's grey hull slides in
-## at the sea's edge on its side, its light blinking; in the sweep a pale beam runs down the sea at
-## the beam's lane, brighter at its core; in the chase the beam holds the vessel and the hull closes
-## in; after a lost chase it pulls away. Simple drawn shapes in the master palette until it has art.
+## so a client and a late joiner draw what they hold). From its call the cutter slides in at the sea's
+## edge on its side, its lamp blinking; in the sweep a pale beam runs down the sea at the beam's lane,
+## brighter at its core; in the chase the beam holds the vessel and the cutter closes in, its siren
+## flashing; after a lost chase it pulls away.
+## a-bordo: the cutter is GuardacostasArt's sheet (`Hull`, a Sprite2D child, side-on with its bow
+## toward the vessel: mirrored on the east side), its frame picked from the phase and the crossing
+## clock (`animation_for`, `frame_index`), its lower rows cut at the water line like the deck's. The
+## searchlight is still drawn in code, under the hull: a cone from the lens pixel to the beam's lane,
+## then the band down the sea. No art, no hull: nothing else stands in for it (as the patrol launch).
 
 ## Over the sea and the hazards, under the deck.
 const LOOK_Z: int = -24
-const HULL: Color = Color("595652")
-const HULL_DARK: Color = Color("222034")
-const CABIN: Color = Color("9badb7")
-const LIGHT: Color = Color("fbf236")
-const SIREN: Color = Color("ac3232")
 const BEAM: Color = Color(0.796, 0.859, 0.988, 0.26)
 const BEAM_CORE: Color = Color(0.984, 0.949, 0.212, 0.35)
-## The hull in tiles, and how far above the deck's row it sits.
-const HULL_TILES: Vector2 = Vector2(2.0, 4.0)
+## The hull's frame in tiles when there is no art to measure, and how far above the deck's row it sits.
+const HULL_TILES: Vector2 = Vector2(6.0, 3.0)
 const ROW_ABOVE_TILES: float = 6.0
 ## Seconds the hull takes to leave after the pass.
 const LEAVE_S: float = 3.0
+## The lamp blinks (and the siren flashes) on this period, half of it lit.
+const BLINK_S: float = 0.6
+const CALL: StringName = &"call"
+const SWEEP: StringName = &"sweep"
+const CHASE: StringName = &"chase"
+const LEAVE: StringName = &"leave"
+const WATER_LINE_SHADER: Shader = preload("res://scenes/art/waterline.gdshader")
+const FOAM: Color = Color(0.56078434, 0.8784314, 0.9411765, 1)
+
+## The cutter's sprite.
+var hull: Sprite2D = null
+## The animation and frame on show, and whether the hull is mirrored (bow toward -x).
+var animation: StringName = &""
+var frame: int = 0
+var mirrored: bool = false
+var _art: GuardacostasArt = GuardacostasArt.standard()
 
 
 func _init() -> void:
 	z_index = LOOK_Z
 
 
+func _ready() -> void:
+	hull = Sprite2D.new()
+	hull.name = &"Hull"
+	hull.centered = false
+	hull.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	hull.visible = false
+	hull.add_to_group(&"art_view")
+	var water := ShaderMaterial.new()
+	water.shader = WATER_LINE_SHADER
+	water.set_shader_parameter(&"foam_color", FOAM)
+	water.set_shader_parameter(&"water_line_y", float(_art.cutter_water_row) if _art != null else HULL_TILES.y * Crossing.TILE_PX)
+	hull.material = water
+	add_child(hull)
+
+
 func _process(_delta: float) -> void:
 	queue_redraw()
+	step()
+
+
+## The animation the cutter shows in `phase`: its blinking lamp while called, lit in the sweep, the
+## siren in the chase and its wake as it leaves.
+static func animation_for(phase: CrossingCutter.Phase) -> StringName:
+	match phase:
+		CrossingCutter.Phase.CALLED:
+			return CALL
+		CrossingCutter.Phase.CHASE:
+			return CHASE
+		CrossingCutter.Phase.PASSED, CrossingCutter.Phase.LOST:
+			return LEAVE
+	return SWEEP
+
+
+## The frame of `animation_for(phase)` at crossing time `elapsed_s`: the lamp lit (frame 0) for the
+## first half of each blink and dark (frame 1) for the second while called, the siren likewise in the
+## chase; frame 0 otherwise. Every peer has the same clock, so every peer shows the same frame.
+static func frame_index(phase: CrossingCutter.Phase, elapsed_s: float) -> int:
+	if phase != CrossingCutter.Phase.CALLED and phase != CrossingCutter.Phase.CHASE:
+		return 0
+	return 0 if fmod(maxf(elapsed_s, 0.0), BLINK_S) < BLINK_S * 0.5 else 1
 
 
 ## How far in the hull is now, 0 (beyond the edge) to 1 (in its sweep spot), more in the chase; NAN
@@ -55,16 +109,21 @@ func hull_share() -> float:
 	return NAN
 
 
-func _draw() -> void:
+## The hull's frame size in px: the art's cell, or HULL_TILES without art.
+func hull_size() -> Vector2:
+	return Vector2(_art.cutter_cell) if _art != null and _art.cutter_frames != null else HULL_TILES * Crossing.TILE_PX
+
+
+## The hull's rect now (absolute px), or an empty rect when it is not on the sea.
+func hull_rect() -> Rect2:
 	var share: float = hull_share()
 	if is_nan(share):
-		return
+		return Rect2()
 	var crossing := get_parent() as Crossing
-	var cutter: CrossingCutter = crossing.cutter
-	var east: bool = cutter.side_sign(crossing) > 0.0
+	var east: bool = crossing.cutter.side_sign(crossing) > 0.0
 	var sea: Rect2 = crossing.sea_rect()
 	var tile: float = Crossing.TILE_PX
-	var size := HULL_TILES * tile
+	var size := hull_size()
 	var deck: Rect2 = crossing.deck_rect()
 	var row: float = deck.get_center().y - ROW_ABOVE_TILES * tile
 	# In its sweep spot the hull sits just inside the edge; in the chase it closes to beside the deck.
@@ -75,24 +134,58 @@ func _draw() -> void:
 	if share > 1.0:
 		x = lerpf(edge_x, near_x, share - 1.0)
 		row = lerpf(row, deck.position.y - size.y, share - 1.0)
-	var origin := global_position
-	var hull := Rect2(Vector2(roundf(x), roundf(row)) - origin, size)
-	# The beam first, so the hull sits over it.
+	return Rect2(Vector2(roundf(x), roundf(row)), size)
+
+
+## The searchlight's lens now (absolute px): the art's lens pixel on the hull, mirrored with it.
+func lamp_point() -> Vector2:
+	var rect := hull_rect()
+	if _art == null or _art.cutter_frames == null:
+		return rect.position + Vector2(rect.size.x * 0.5, rect.size.y * 0.25)
+	var crossing := get_parent() as Crossing
+	return rect.position + _art.cutter_lamp(crossing.cutter.side_sign(crossing) > 0.0) + Vector2(0.5, 0.5)
+
+
+## Shows the hull's frame as it is now.
+func step() -> void:
+	var crossing := get_parent() as Crossing
+	var rect := hull_rect()
+	var frames: SpriteFrames = _art.cutter_frames if _art != null else null
+	if hull == null or rect.size == Vector2.ZERO or frames == null:
+		if hull != null:
+			hull.visible = false
+		return
+	var phase: CrossingCutter.Phase = crossing.cutter.phase(crossing)
+	mirrored = crossing.cutter.side_sign(crossing) > 0.0
+	animation = animation_for(phase)
+	frame = mini(frame_index(phase, crossing.elapsed_s), frames.get_frame_count(animation) - 1) if frames.has_animation(animation) else 0
+	hull.texture = frames.get_frame_texture(animation, frame) if frames.has_animation(animation) else null
+	hull.flip_h = mirrored
+	hull.global_position = rect.position
+	hull.visible = hull.texture != null
+
+
+func _draw() -> void:
+	var rect := hull_rect()
+	if rect.size == Vector2.ZERO:
+		return
+	var crossing := get_parent() as Crossing
+	var cutter: CrossingCutter = crossing.cutter
 	var lane: float = cutter.beam_lane(crossing)
-	if not is_nan(lane):
-		var beam_x: float = crossing.deck_center().x + (lane - crossing.steer.position) * tile
-		var half: float = cutter.tuning.beam_half_tiles * tile
-		var top: float = sea.position.y - origin.y
-		var bottom: float = sea.end.y - origin.y
-		draw_rect(Rect2(roundf(beam_x - half) - origin.x, top, roundf(half * 2.0), bottom - top), BEAM)
-		draw_rect(Rect2(roundf(beam_x) - origin.x - 1.0, top, 2.0, bottom - top), BEAM_CORE)
-		var lamp := hull.get_center() + Vector2(0.0, -size.y * 0.25)
-		draw_line(lamp, Vector2(beam_x - origin.x, hull.get_center().y), BEAM_CORE, 2.0)
-	draw_rect(hull.grow(1.0), HULL_DARK)
-	draw_rect(hull, HULL)
-	draw_rect(Rect2(hull.position + Vector2(3.0, size.y * 0.35), Vector2(size.x - 6.0, size.y * 0.3)), CABIN)
-	var blink: bool = fmod(crossing.elapsed_s, 0.6) < 0.3
-	var lamp_rect := Rect2(hull.get_center() + Vector2(-2.0, -size.y * 0.25 - 2.0), Vector2(4.0, 4.0))
-	draw_rect(lamp_rect, LIGHT if blink or cutter.phase(crossing) != CrossingCutter.Phase.CALLED else HULL_DARK)
-	if cutter.phase(crossing) == CrossingCutter.Phase.CHASE and blink:
-		draw_rect(Rect2(hull.position + Vector2(size.x * 0.5 - 2.0, 2.0), Vector2(4.0, 3.0)), SIREN)
+	if is_nan(lane):
+		return
+	# The beam, under the hull: a cone from the lens to the lane, then the band down the sea.
+	var origin := global_position
+	var tile: float = Crossing.TILE_PX
+	var sea: Rect2 = crossing.sea_rect()
+	var beam_x: float = crossing.deck_center().x + (lane - crossing.steer.position) * tile
+	var half: float = cutter.tuning.beam_half_tiles * tile
+	var lamp: Vector2 = lamp_point() - origin
+	var top: float = minf(rect.end.y, sea.end.y) - origin.y
+	var bottom: float = sea.end.y - origin.y
+	var left: float = roundf(beam_x - half) - origin.x
+	var right: float = roundf(beam_x + half) - origin.x
+	draw_colored_polygon(PackedVector2Array([lamp, Vector2(right, top), Vector2(left, top)]), BEAM)
+	draw_rect(Rect2(left, top, right - left, bottom - top), BEAM)
+	draw_line(lamp, Vector2(roundf(beam_x) - origin.x, top), BEAM_CORE, 2.0)
+	draw_rect(Rect2(roundf(beam_x) - origin.x - 1.0, top, 2.0, bottom - top), BEAM_CORE)

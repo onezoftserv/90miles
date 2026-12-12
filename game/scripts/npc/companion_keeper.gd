@@ -16,8 +16,10 @@ extends NpcRole
 ##   range at night; the host sets it each step, its body carries its fear aura and its badge says so.
 ## - Crossing: when a route starts, it boards if it stands within the route's boarding radius and
 ##   the vessel has room after the players (its seats count); otherwise it stays. Aboard, it has no
-##   body and its meters wait; it lands with the next island beside the first living rider of its
-##   route. If no rider of its route is alive by then, it was lost at sea.
+##   body and its meters wait (a-bordo: the crossing's CrossingCompanionsLook draws it seated on the
+##   deck, or swimming beside the riders, on every peer from `aboard_with`); it lands with the next
+##   island beside the first living rider of its route. If no rider of its route is alive by then,
+##   it was lost at sea. Before a launch, `staying_names` tells the launch prompt who would stay.
 ## - Left behind: a route that takes the last living players off its island without it leaves it
 ##   behind (`companion_<id>_left_behind`); so does an island change or the landing.
 ## - The ending: `fates()` says, on every peer, what became of each one met (EndingRoleData's end
@@ -132,6 +134,55 @@ func body_of(id: StringName) -> CompanionBody:
 		if body != null and body.npc_id == id and not body.is_queued_for_deletion() and CoopSession.of(body) == run_session:
 			return body
 	return null
+
+
+## a-bordo, every peer: the companions aboard a crossing whose riders include any of `peers`, in the
+## order they joined (ABOARD and still travelling, as the host sent it).
+func aboard_with(peers: Array[int]) -> Array[StringName]:
+	var found: Array[StringName] = []
+	for id: StringName in members:
+		var member: Member = members[id]
+		if member.where != Where.ABOARD or member.fate != EndingRoleData.NpcEndState.ANY:
+			continue
+		for peer: int in member.riders:
+			if peers.has(peer):
+				found.append(id)
+				break
+	return found
+
+
+## a-bordo, every peer: the companions a launch of `route` from `anchor` with `rider_count` players
+## would leave on the island, in the order they joined, by the boarding rule of `board`: each living
+## one with a body on this island that stands beyond the boarding radius, or that the vessel will not
+## take after the players and the companions before it.
+func staying(route: RouteData, anchor: Vector2, rider_count: int) -> Array[StringName]:
+	var found: Array[StringName] = []
+	if route == null:
+		return found
+	var taken: int = rider_count
+	var radius_px: float = route.board_radius_tiles * PlayerBody.TILE_SIZE
+	for id: StringName in members:
+		var member: Member = members[id]
+		if member.where != Where.ISLAND or member.fate != EndingRoleData.NpcEndState.ANY or member.npc == null:
+			continue
+		var body := body_of(id)
+		if body == null or not body.alive:
+			continue
+		var block: CompanionData = member.npc.companion
+		if body.global_position.distance_to(anchor) > radius_px or not may_ride(block, route, taken, CompanionState.of_node(body)):
+			found.append(id)
+			continue
+		taken += block.seats
+	return found
+
+
+## a-bordo: the names of `staying`'s companions in `locale` (the launch prompt's line; the prompt
+## finds this keeper by its group, so the HUD loads nothing of the run's keepers).
+func staying_names(route: RouteData, anchor: Vector2, rider_count: int, locale: String) -> PackedStringArray:
+	var names := PackedStringArray()
+	for id: StringName in staying(route, anchor, rider_count):
+		names.append(members[id].npc.get_display_name(locale))
+	return names
 
 
 # --- the role --------------------------------------------------------------------------------------

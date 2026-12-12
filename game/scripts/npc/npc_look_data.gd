@@ -16,6 +16,8 @@ const STILL_ANIMATION: StringName = &"idle_down"
 
 # NPC id -> the standing frame (null for an NPC with no look file).
 static var _frames: Dictionary[StringName, Texture2D] = {}
+# a-bordo: "<NPC id>/<animation>" -> frame 0 of that animation, recoloured (null when missing).
+static var _poses: Dictionary[String, Texture2D] = {}
 
 
 ## The look file of NPC `id`, or null.
@@ -32,12 +34,26 @@ static func frame_of(id: StringName) -> Texture2D:
 	return _frames[id]
 
 
-## The standing frame: frame 0 of the composed look's `idle_down`, the clothing recoloured.
-func frame() -> Texture2D:
+## a-bordo: frame 0 of the composed look's `animation` for NPC `id` (a companion seated on the
+## crossing's deck in `crouch_down`, swimming beside it in `swim_down`), the clothing recoloured; null
+## for an NPC with no look file or a look without that animation.
+static func pose_frame_of(id: StringName, animation: StringName) -> Texture2D:
+	var key: String = "%s/%s" % [id, animation]
+	if not _poses.has(key):
+		var found := of(id)
+		_poses[key] = found.frame(animation) if found != null else null
+	return _poses[key]
+
+
+## The standing frame: frame 0 of the composed look's `idle_down` (or of `animation`), the clothing
+## recoloured.
+func frame(animation: StringName = STILL_ANIMATION) -> Texture2D:
 	if look == null:
 		return null
 	var composed: ComposedLook = LookComposer.compose(look)
-	var still: Texture2D = composed.frames.get_frame_texture(STILL_ANIMATION, 0)
+	if not composed.frames.has_animation(animation):
+		return null
+	var still: Texture2D = composed.frames.get_frame_texture(animation, 0)
 	if still == null:
 		return null
 	if clothing.size() < PaletteSwap.SHADES:

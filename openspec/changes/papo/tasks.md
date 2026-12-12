@@ -31,7 +31,7 @@ Built 2026-12-12 after `wreck-repair` and `el-estrecho`. The calls are recorded 
 
 ## 6. Follow-ups (not built)
 
-- [ ] 6.1 Draw him on the crossing's deck, and decide whether his meters run at sea.
+- [x] 6.1 Draw him on the crossing's deck, and decide whether his meters run at sea. Done in `a-bordo`: seated on the deck or swimming beside it on every peer; his meters still wait at sea (its D5).
 - [ ] 6.2 Creatures that hunt companions (sharks on ALONE already count him as company in the spec).
-- [ ] 6.3 A HUD warning when a route is about to leave a companion behind.
+- [x] 6.3 A HUD warning when a route is about to leave a companion behind. Done in `a-bordo`: the launch prompt says "Papo se queda".
 - [ ] 6.4 The other companions: Dayana and El Chino next, as the milestone lists.

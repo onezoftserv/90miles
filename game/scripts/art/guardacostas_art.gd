@@ -2,7 +2,7 @@ class_name GuardacostasArt
 extends Resource
 ## art-guardacostas D5: the coast guard's art in one place, as CreatureArt is for the creatures. The
 ## launch's frames (`move` and `idle`, side-on, bow toward +x) with the pixel of its roof lamp, which
-## sits on the boat's position and is the searchlight's apex; the dinghy's frames (`row` and
+## sits on the boat's position and is the searchlight's apex; the cutter's frames on the crossing (a-bordo); the dinghy's frames (`row` and
 ## `beached`) with the point of its keel that sits on the dinghy's position; and the soldiers' looks,
 ## composed like a player's (LookComposer) and dealt by the number in a soldier's node name, so every
 ## peer gives a soldier the same look. Art data only: nothing here changes the simulation.
@@ -21,6 +21,15 @@ const STANDARD_PATH: String = "res://assets/art/creatures/guardacostas_art.tres"
 @export var dinghy_foot_px: Vector2i = Vector2i.ZERO
 ## The soldiers' looks; a soldier named `Creature<n>` takes look n mod their count.
 @export var soldier_looks: Array[PlayerLookData] = []
+## a-bordo: the cutter on the crossing (CrossingCutterLook): `call` (its lamp blinking, lit then dark),
+## `sweep` (lit), `chase` (the siren lit then dark, with bow foam) and `leave` (foam), side-on with
+## the bow toward +x, each cell `cutter_cell` pixels; the searchlight's lens pixel inside a cell (bow
+## toward +x, not mirrored), where the beam drawn in code starts.
+@export var cutter_frames: SpriteFrames = null
+@export var cutter_cell: Vector2i = Vector2i(96, 48)
+@export var cutter_lamp_px: Vector2i = Vector2i.ZERO
+## The cutter's frame row the sea comes up to (the water-line shader cuts the rows under it).
+@export var cutter_water_row: int = 40
 
 static var _standard: GuardacostasArt = null
 var _hull_top: float = NAN
@@ -55,6 +64,12 @@ func soldier_look(node_name: String) -> PlayerLookData:
 func hull_offset(mirrored: bool) -> Vector2:
 	var lamp_x: int = hull_cell.x - 1 - hull_lamp_px.x if mirrored else hull_lamp_px.x
 	return -Vector2(lamp_x, hull_lamp_px.y)
+
+
+## a-bordo: the cutter's lens inside a cell drawn from its top-left corner, mirrored (bow toward -x) or not.
+func cutter_lamp(mirrored: bool) -> Vector2:
+	var lamp_x: int = cutter_cell.x - 1 - cutter_lamp_px.x if mirrored else cutter_lamp_px.x
+	return Vector2(lamp_x, cutter_lamp_px.y)
 
 
 ## Where the dinghy's cell is drawn from so its keel's middle is on its position, mirrored or not.

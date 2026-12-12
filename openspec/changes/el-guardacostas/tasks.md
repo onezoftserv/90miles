@@ -21,6 +21,7 @@ Built 2026-12-12, with the calls made in design.md (no owner answers). Ships bef
 
 ## 4. After playing
 
-- [ ] 4.1 The cutter's pixel art (hull, light, beam) through `tools/art`, an engine and loudhailer sound, and the owner's voice pass on its lines.
+- [x] 4.1 The cutter's pixel art (hull, light, beam) through `tools/art`. Done in `a-bordo`: `creatures/cutter.png` (4 frames of 96x48) with the beam still drawn in code from its lens. The sound and voice pass moved to 4.4.
 - [ ] 4.2 Dropping flotsam as a decoy, once riders can drop things at sea on purpose.
 - [ ] 4.3 A warning on the coast cay itself (an NPC's line or a sign) before the party sets out.
+- [ ] 4.4 An engine and loudhailer sound for the cutter. Its lines are written; a read-aloud pass comes with the hand playtest.
