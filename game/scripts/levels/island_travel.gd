@@ -91,6 +91,10 @@ var _received: Dictionary[String, IslandLayoutData] = {}
 # Host (el-cajon): the stacks of the cajón of a raft at sea, by the route it left by; they keep
 # turning at the pace they turn carried, and land in the beached raft's locker or are lost.
 var _cargo: Dictionary[StringName, Inventory] = {}
+# Host (los-restos): what the raft this travel lands leaves on the next island's site when the landing
+# wears it to nothing, set by `travel` alone (a capture's restart or release salvages nothing) and
+# taken by the `_load` it starts.
+var _salvage: Dictionary[StringName, int] = {}
 
 
 ## The island keeper of `of_session` (its IslandTravel child, whatever its name), or null.
@@ -275,6 +279,7 @@ func travel(to_id: StringName) -> void:
 		if cells.has(peer_id):
 			arrival["cell"] = cells[peer_id]
 		arrivals[peer_id] = arrival
+	_salvage = salvage_kit()
 	session.travel_to.rpc(String(to_id), index, resolved.get("island_hash", ""), arrivals, arrival_integrity())
 
 
@@ -335,6 +340,16 @@ func arrival_integrity() -> float:
 	var best := _beached_result()
 	var left: float = best.integrity if best != null else 0.0
 	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum) if left > 0.0 else 0.0
+
+
+## Host (los-restos, crossing "Salvage from a raft lost to the landing"): what the next island's site
+## gets when a raft came ashore whole (the sturdiest intact raft, "Beaching by vessel") and the landing
+## wear took it to 0: the tuning's salvage; empty when a raft beaches, or none came ashore.
+func salvage_kit() -> Dictionary[StringName, int]:
+	var kit: Dictionary[StringName, int] = {}
+	if _beached_result() != null and arrival_integrity() <= 0.0:
+		kit = CrossingTuning.standard().salvage.duplicate()
+	return kit
 
 
 ## The island `island_id` names as island number `index` of this run (island-generator design §6):
@@ -642,6 +657,9 @@ func _travel_when_idle() -> void:
 # its text once and lands when it arrives (island-generator design §6). A host that keeps the
 # handmade island as drawn (empty hash) is followed as drawn.
 func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, index: int = 0, island_hash: String = "") -> void:
+	# los-restos: only the load `travel` started takes its salvage; any other load finds none.
+	var salvage: Dictionary[StringName, int] = _salvage
+	_salvage = {}
 	if index <= 0:
 		index = _next_index(layout_id)
 	var resolved: Dictionary = resolve(layout_id, index)
@@ -678,6 +696,11 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			fresh.restock_raft(cargo)
 			# fogon-a-bordo: the stove and its pot as the crossing left them.
 			fresh.restove_raft(_beached_stove())
+		elif not salvage.is_empty():
+			# los-restos: the raft came ashore and the landing took it apart: what was left of it on
+			# the site, its cajón's load round it, and every peer told.
+			fresh.salvage_raft(salvage, cargo)
+			session.tell_raft_salvaged()
 		fresh.place_pickups(session)
 	landed_results = _results.duplicate()
 	_results.clear()

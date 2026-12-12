@@ -163,6 +163,10 @@ const PLANK_ID: StringName = &"plank"
 @export var lashing_hold_fraction: float = 0.0
 @export var launch_warn_below: float
 @export var launch_refuse_below: float
+## los-restos: what a raft that came ashore but was worn to 0 by the landing leaves on the next
+## island's raft site, as inputs already in (item id: units; never past what the site asks). Empty:
+## such a raft leaves nothing.
+@export var salvage: Dictionary[StringName, int] = {}
 
 @export_group("Flotsam")
 ## What drifts by, and how often: item ids (PLANK_ID for a plank) with their weights. The bottle

@@ -268,6 +268,63 @@ func restove_raft(state: Dictionary) -> void:
 		raft.restove(state)
 
 
+## Host (los-restos, crossing "Salvage from a raft lost to the landing"): the raft came ashore but the
+## landing wore it to nothing. The fresh site holds what was left of it (`kit`, never past what the
+## site asks), and what its cajón carried (`cargo`) lies on the land round the site, one pick-up per
+## stack with the uses and freshness it had; a sealed bundle comes out opened, its stacks loose and
+## its cloth beside them, as opening it gives. Returns the pick-ups laid. Nothing on a client or
+## without a site.
+func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot]) -> Array[WorldItem]:
+	var laid: Array[WorldItem] = []
+	if built.raft_site.x < 0 or _session == null or not _session.multiplayer.is_server():
+		return laid
+	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
+	if site != null:
+		site.put_in(kit)
+	var stacks: Array[InventorySlot] = []
+	var cloth: StringName = Jaba.tuning().leaves_item_id
+	for stack: InventorySlot in cargo:
+		if stack.bundle.is_empty():
+			stacks.append(stack)
+			continue
+		stacks.append_array(stack.bundle)
+		if not cloth.is_empty():
+			var rag := InventorySlot.new()
+			rag.item_id = cloth
+			rag.count = 1
+			stacks.append(rag)
+	stacks = stacks.filter(func(stack: InventorySlot) -> bool: return not stack.is_empty() and stack.count > 0)
+	var cells: Array[Vector2i] = salvage_cells(stacks.size())
+	for i: int in stacks.size():
+		var stack: InventorySlot = stacks[i]
+		var item := _session.spawn_pickup(stack.item_id, stack.count, IslandLayout.cell_center(cells[i % cells.size()]))
+		if item == null:
+			continue
+		item.uses_left = stack.uses_left if stack.uses_left > 0 else -1
+		item.spoil_left_s = stack.spoil_left_s
+		laid.append(item)
+	return laid
+
+
+## los-restos: up to `wanted` cells to lay what came ashore on: the land cells a player walks to from
+## the raft site, nearest first, then in reading order; the site's own cell when there is none.
+func salvage_cells(wanted: int) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	if built.raft_site.x < 0 or wanted <= 0:
+		return found
+	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(built.raft_site)
+	for cell: Vector2i in walk:
+		if walk[cell] > 0 and IslandLayout.LAND.has(built.terrain.terrain_at(cell)):
+			found.append(cell)
+	found.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if walk[a] != walk[b]:
+			return walk[a] < walk[b]
+		return a.y < b.y or (a.y == b.y and a.x < b.x))
+	if found.is_empty():
+		found.append(built.raft_site)
+	return found.slice(0, wanted)
+
+
 # Host: the creature spawner runs the island's crabs, gulls and shark. Clients only receive them.
 func _place_creatures() -> void:
 	var spawner := CreatureSpawner.new()

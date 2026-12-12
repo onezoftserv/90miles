@@ -94,3 +94,8 @@ lashing_wear_floor = 10.0
 lashing_hold_fraction = 0.9
 launch_warn_below = 50.0
 launch_refuse_below = 30.0
+salvage = Dictionary[StringName, int]({
+&"inner_tube": 2,
+&"driftwood": 3,
+&"rope": 1
+})
