@@ -20,6 +20,23 @@ const PATH: String = "res://resources/raft_base_tuning.tres"
 ## Seconds one lighting burns.
 @export var stove_burn_s: float = 240.0
 
+@export_group("At sea")
+## fogon-a-bordo: a stove lit when the raft launches keeps burning on the crossing's deck, where its
+## point stands this far from the deck's centre (the stern's port side, across from the stern line).
+@export var sea_point_offset_tiles: Vector2 = Vector2(-1.0, 0.9)
+## Its point's priority among the jobs in reach: above a paddle, the lashing, the stern line and the
+## mast (0), level with a leak (1), which it yields to while one is open within reach.
+@export var sea_point_priority: int = 1
+## Seconds interact is held to eat a portion from the pot (the first one cooks it).
+@export var sea_eat_hold_s: float = 1.0
+## Morale a hot portion eaten at sea gives on top of the dish's own food.
+@export var sea_meal_morale: float = 4.0
+## How long the stove's lines show.
+@export var sea_line_s: float = 3.0
+## Spanish then English: the squall put the stove out; a portion eaten.
+@export var sea_doused: PackedStringArray = PackedStringArray()
+@export var sea_eaten: PackedStringArray = PackedStringArray()
+
 static var _standard: RaftBaseTuning = null
 
 

@@ -190,6 +190,26 @@ func spill() -> void:
 	mounted = false
 
 
+## Host (fogon-a-bordo): the freshness each unit in the pot had left, in order (see `_fresh`).
+func fresh_list() -> Array[float]:
+	return _fresh.duplicate()
+
+
+## Host (fogon-a-bordo): the pot as a crossing left it: on its stove or not, what is in it, whether
+## something podrido went in, and each unit's freshness. A stew longer than the pot takes is cut.
+func restore(is_mounted: bool, ids_in: Array[StringName], is_spoiled: bool, fresh: Array[float]) -> void:
+	var kept: Array[StringName] = ids_in.slice(0, table.max_ingredients if table != null else ids_in.size())
+	mounted = is_mounted
+	stew = SEPARATOR.join(PackedStringArray(kept)) if mounted else ""
+	spoiled = is_spoiled and mounted and not kept.is_empty()
+	_fresh = fresh.slice(0, kept.size()) if mounted else ([] as Array[float])
+
+
+## Host (fogon-a-bordo): `count` of `id` lie where the pot stands (see `_lay`).
+func lay(id: StringName, count: int) -> void:
+	_lay(id, count)
+
+
 func _physics_process(_delta: float) -> void:
 	var now: Array = [mounted, stew]
 	if now != _drawn:
