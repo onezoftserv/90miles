@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
 [ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
 [ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/fisherman_dog_frames.tres" id="9_frames"]
 
 [sub_resource type="Resource" id="Resource_stir"]
 script = ExtResource("4_stir")
@@ -49,5 +50,6 @@ counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait"), SubRes
 stir = SubResource("Resource_stir")
 sleep_repeat_factor = 0.6
 sleep_min_s = 8.0
+sprite_frames = ExtResource("9_frames")
 drawn_shape = &"tied_dog"
 spawn_rules = Array[ExtResource("2_rule")]([])

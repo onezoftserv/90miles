@@ -23,3 +23,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: wreck.png (six 48x32 frames of the lancha varada, kitbashed from our own fishing_boat.png: the mast, lamp and net taken off and an outboard on the stern; two half sunk, stern under and bow up with foam at the water line; two bailed, with holes in the side, dark broken glass and a split rail; two mended, plank patches nailed over the holes and a resin seam), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas bestiary hand work (art-bestiario)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hutia.png, stray_dog.png, fisherman_dog.png, gull_colony.png, morena.png, aguaviva.png, picua.png and el_tigre.png (whole sheets drawn by hand in master palette colours with their black edge, for the seven creatures that were drawn from rectangles and for El Tigre, which wore the reef shark's frames); creatures.py rims each cell
