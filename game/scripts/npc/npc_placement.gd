@@ -100,7 +100,8 @@ static func _before(a: Vector2i, b: Vector2i) -> bool:
 
 
 # The cells something else stands on: the landing, the palms, the pick-ups, the bench, the raft
-# site, the hut, the water, the signs and the chest.
+# site, the hut, the water, the signs and the chest. el-varadero: and the scenery (decor), so an NPC
+# by a starter POI, Papo at the haul-out, stands beside it and never on its rollers.
 static func _taken(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 	var taken: Dictionary[Vector2i, bool] = {}
 	for group: Array[Vector2i] in [built.landing_cells(), built.palms, built.hut_cells, built.drink_spots, built.tide_pools]:
@@ -108,6 +109,6 @@ static func _taken(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 			taken[cell] = true
 	for cell: Vector2i in [built.workbench, built.raft_site, built.chest, built.solo_spawn]:
 		taken[cell] = true
-	for record: Dictionary in built.pickups + built.signs:
+	for record: Dictionary in built.pickups + built.signs + built.decor:
 		taken[record["cell"]] = true
 	return taken

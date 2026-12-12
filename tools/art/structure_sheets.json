@@ -2141,6 +2141,21 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/varadero.png",
+      "frame": [
+        32,
+        16
+      ],
+      "outline": "#45283c",
+      "frames": [
+        [
+          {
+            "hand": "varadero.png"
+          }
+        ]
+      ]
     }
   ]
 }
