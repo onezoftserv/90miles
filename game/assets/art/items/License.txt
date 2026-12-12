@@ -33,3 +33,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: turtle_eggs.png (four round, leathery white eggs in a heap), turtle_eggs_cooked.png (three roasted eggs, one cut open on its yolk). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas redrawn item icons (art-balsa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: salt.png (coarse salt crystals heaped on the flat of a rock), net.png (the atarraya hung from its coiled hand line, its lead line at the hem), wreck_motor.png (an outboard motor: red cowl with a white stripe, tiller, leg, skeg and propeller), fins.png (a pair of diving fins, black foot pockets and ribbed blue blades), sandals.png (a pair of tyre-rubber soles with rope thongs), conch_horn.png (a conch shell with its spire cut off to blow, its pink lip flaring), uva_caleta_unripe.png (a bunch of hard green sea grapes on its stalk by a round leaf), hutia_raw.png (the whole hutía, fur on, lying on its side), hutia_cooked.png (the hutía roasted and glazed on a skewer, its legs tied), sea_grapes.png (the same bunch as uva_caleta_unripe.png, ripe purple and a grape fuller). Redrawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png, in place of the earlier drawings of the same files; made by tools/art/items.py from tools/art/item_icons.json.

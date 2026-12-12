@@ -57,3 +57,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: rancho.png (the camp of the ones who left: a blue tarp lean-to on two driftwood posts with rope lashings, a frond and dry-grass bed under it, 48x32, drawn by hand in tools/art/fixes/structures/rancho.png and rimmed in the dark tones by tools/art/structures.py). The stranded boat and the raft for sale reuse frame 3 of boat_deck.png and frame 2 of raft_site.png through decor_art.tres.
+
+Work: 90 Millas raft fittings and tarp sail (art-balsa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: raft_fittings.png (the fittings on a raft, five 32x20 frames: the toldo's blue tarp stretched on sticks with a sag down its middle and knotted corners, a tube fender lashed upright with two turns of rope, the clavazón's nailed cross plank, a blue float drum on its side lashed with rope, and an inner tube's arc stuffed under the bow); raft_sail.png (the tarp sail on its mast, three 32x32 frames: the blue tarp hung square from a driftwood yard and bellied by the wind, furled on the yard and tied, and torn to strips); and their _frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

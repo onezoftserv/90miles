@@ -5,13 +5,13 @@ extends Interactable
 ## lone rider's (the solo alternative to a mate at the mast): it follows a crossing's only rider and
 ## is offered only while the sail must be furled and the mast is out of their reach, above every
 ## other job aboard, for a longer hold. Both only report the hold; the host's CrossingSail decides.
-## The mast point also draws the mast and the sail as this peer has it (drawing only).
+## The mast point also draws the mast and the sail as this peer has it (drawing only): the
+## sandbar's blue tarp hung square from a yard, set, furled on the yard or torn to strips, one frame
+## each of the sail sheet (art-balsa), the mast's foot on the point.
 
-const POLE: Color = Color("663931")
-const CLOTH: Color = Color("cbdbfc")
-const CLOTH_SHADE: Color = Color("9badb7")
-const OUTLINE: Color = Color("222034")
-const POLE_PX: float = 26.0
+const ART: SpriteFrames = preload("res://assets/art/structures/raft_sail_frames.tres")
+## The mast's foot is the sheet's bottom row.
+const ART_FOOT_PX: float = 0.0
 ## Below the riders, above the deck and its fittings.
 const MAST_Z: int = -18
 
@@ -74,18 +74,18 @@ func _draw() -> void:
 		return
 	if is_instance_valid(crossing) and not crossing.integrity.intact():
 		return
-	var top := Vector2(0.0, -POLE_PX)
-	draw_line(Vector2(0.0, 0.0), top, OUTLINE, 3.0)
-	draw_line(Vector2(0.0, 0.0), top, POLE, 1.0)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## The sail's frame for its state: set, furled or ripped (none when there is no sail).
+func look() -> StringName:
+	if sail == null:
+		return &""
 	match sail.state:
 		CrossingSail.State.SET:
-			var cloth := PackedVector2Array([top + Vector2(1.0, 2.0), Vector2(15.0, -8.0), Vector2(1.0, -6.0)])
-			draw_colored_polygon(cloth, CLOTH)
-			draw_polyline(PackedVector2Array([cloth[0], cloth[1], cloth[2], cloth[0]]), OUTLINE, 1.0)
-			draw_line(top + Vector2(3.0, 6.0), Vector2(10.0, -9.0), CLOTH_SHADE, 1.0)
+			return &"set"
 		CrossingSail.State.FURLED:
-			draw_rect(Rect2(Vector2(-2.0, -POLE_PX + 2.0), Vector2(4.0, 16.0)), OUTLINE)
-			draw_rect(Rect2(Vector2(-1.0, -POLE_PX + 3.0), Vector2(2.0, 14.0)), CLOTH)
+			return &"furled"
 		CrossingSail.State.RIPPED:
-			draw_line(top + Vector2(1.0, 2.0), top + Vector2(5.0, 5.0), CLOTH_SHADE, 1.0)
-			draw_line(top + Vector2(1.0, 6.0), top + Vector2(4.0, 10.0), CLOTH_SHADE, 1.0)
+			return &"ripped"
+	return &""
