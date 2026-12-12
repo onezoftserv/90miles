@@ -333,6 +333,20 @@ The sandbar and the coast cay are drawn by hand, but every run dresses them from
 
 The raft for sale replaces the "20% on either variant" and "Bunker 25%" rows above: it is laid more often on the sandbar because the sandbar rolls from fewer kinds.
 
+### Parajes on the reefs (built by `parajes-del-arrecife`, 2026-12-12)
+
+The generated reefs (islands 3–6) are dressed the same way once the generator has made them: everything the generator stood (landings, raft site, palms, pick-ups, shade, every POI's anchor and centre) and the ground within 5 tiles of it stays, so its walk bands and routes hold. A bigger reef gets more parajes: its land reached on foot over 900 cells, or one more, between 2 and 5 (island 3: 2–3, island 4: 2–4, island 5: 3–5, island 6: 4–5). Empty ground over seeds 1–20: island 3 30% → 14%, island 4 38% → 19%, island 5 38% → 18%, island 6 41% → 23%. Seed 0 keeps the reef as generated.
+
+| Paraje | Where | What it holds |
+| --- | --- | --- |
+| El campamento de los que se fueron | As on the handmade islands | As on the handmade islands |
+| El diente de perro | As on the handmade islands | As on the handmade islands |
+| El monte | As on the handmade islands (a reef's scrub) | As on the handmade islands |
+| La luz muerta (the dead light), reef only | Rock 1–3 tiles from the water, on a rock patch of 8–14 cells | A dead light tower three tiles tall; its plate «LUZ AUTOMÁTICA. FUERA DE SERVICIO.» with «como to' allá» scratched under it; bird eggs ×2–3 70%, rope 60% |
+| El palo de los nombres (the pole of names), reef only | Beach or scrub 2–8 tiles from the water | A driftwood pole in a cairn with the names of the rafts that came through cut into it and their rags tied on; cloth ×2, rope 50% |
+
+The raft for sale stays off the reefs (a reef's 8 driftwood are its raft and its mends), and so does the stranded boat (the wreck route's launch already lies on the reef's shore) and the rookery.
+
 ## Density after expansion
 
 18 layouts, 17 set pieces, ~50 POI types, 39 creatures, 113 items, 8 companions. A 7-island run uses roughly a third of the pool.

@@ -29,7 +29,8 @@ var routes: IslandRoutes
 
 func before_all() -> void:
 	for value: int in range(1, SEARCH_SEEDS + 1):
-		var found: GeneratedIsland = ReefSamples.island(value)
+		# parajes-del-arrecife: the reef a run travels to is dressed from its seed.
+		var found: GeneratedIsland = ReefSamples.dressed(value)
 		if found.layout.route_starts.has(TURTLE):
 			run_seed = value
 			reef = found

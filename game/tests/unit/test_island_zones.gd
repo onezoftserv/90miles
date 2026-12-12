@@ -367,7 +367,7 @@ func test_one_player_walks_to_a_mends_materials_and_mends() -> void:
 ## island the run seed names, with the raft beached on its site.
 func test_one_player_travels_from_reef_to_reef() -> void:
 	var shell := _shell(1)
-	shell.session.travel_to(String(REEF), 3, ReefSamples.island(1).island_hash, {1: ARRIVAL}, 0.0)
+	shell.session.travel_to(String(REEF), 3, ReefSamples.dressed(1).island_hash, {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	assert_eq(shell.travel.history.current_index(), 3)
 	var result := CrossingResult.new()
@@ -378,7 +378,7 @@ func test_one_player_travels_from_reef_to_reef() -> void:
 	assert_true(await wait_until(func() -> bool: return shell.travel.island.layout.id == &"reef_traps_4", 5.0), "the second reef loads")
 	var expected: Dictionary = IslandSource.resolve(REEF, 4, 1)
 	assert_eq(IslandSource.hash_of(shell.travel.island.layout), expected["island_hash"], "island 4 of the reef for run seed 1")
-	assert_ne(expected["island_hash"], ReefSamples.island(1).island_hash, "another island than the first reef")
+	assert_ne(expected["island_hash"], ReefSamples.dressed(1).island_hash, "another island than the first reef")
 	# Re-pinned 2026-12-11 (islas-grandes): island 4 is 128x104 (it was 128x96), island 3 112x84 (96x72).
 	assert_eq(shell.travel.island.built.size, Vector2i(128, 104), "the second reef is bigger than the first")
 	assert_eq(ReefSamples.island(1).built.size, SIZES[3])

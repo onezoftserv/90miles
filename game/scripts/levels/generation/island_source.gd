@@ -106,6 +106,7 @@ static func art_key(layout: IslandLayoutData) -> StringName:
 
 
 ## The generated island for (`chain`, `index`, `run_seed`), from the cache when it is there.
+## parajes-del-arrecife: dressed with the chain's parajes (`reef_island`) unless the seed is 0.
 static func generated_island(chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
 	# reef-growth: the ramp stage is part of the key, so a test's other journey never reads an
 	# island of another size.
@@ -116,9 +117,17 @@ static func generated_island(chain: ChainData, index: int, run_seed: int, catalo
 		_finish(key)
 		if _cache.has(key):
 			return _cache[key]
-	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog)
+	var generated: GeneratedIsland = reef_island(chain, index, run_seed, catalog)
 	remember(key, generated)
 	return generated
+
+
+## parajes-del-arrecife: the island `chain` generates for (`index`, `run_seed`), its empty ground then
+## dressed with the chain's parajes rules (ParajeDresser.generated); as generated when the seed is 0
+## or the chain has no rules. Never cached here; safe on a worker thread with the thread's own catalog.
+static func reef_island(chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
+	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog)
+	return ParajeDresser.generated(generated, chain.parajes, run_seed, index, catalog)
 
 
 ## los-parajes: the handmade layout `layout` dressed as island `index` of `run_seed`, from the cache
@@ -159,6 +168,9 @@ static func prepare(island_id: StringName, index: int, run_seed: int, catalog: C
 	var own: ContentCatalog = content.thread_copy()
 	for id: StringName in content.list_ids(&"pois"):
 		own.get_entry(&"pois", id)
+	# parajes-del-arrecife: the reef is dressed on the thread too.
+	for id: StringName in content.list_ids(ParajeDresser.CATALOG_TYPE):
+		own.get_entry(ParajeDresser.CATALOG_TYPE, id)
 	_tasks[key] = WorkerThreadPool.add_task(_generate_on_thread.bind(key, run_seed, index, chain, own), false, "island %s %d" % [island_id, index])
 
 
@@ -213,7 +225,7 @@ static func _dress_on_thread(key: String, run_seed: int, index: int, layout: Isl
 
 
 static func _generate_on_thread(key: String, run_seed: int, index: int, chain: ChainData, own: ContentCatalog) -> void:
-	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, own)
+	var generated: GeneratedIsland = reef_island(chain, index, run_seed, own)
 	_made_lock.lock()
 	_made[key] = generated
 	_made_lock.unlock()

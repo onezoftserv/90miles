@@ -52,7 +52,8 @@ func _shell() -> GameShell:
 # A solo run standing on island 3 of the reef for run seed 1, landed the way the host's travel lands.
 func _on_the_reef() -> GameShell:
 	var shell := _shell()
-	shell.session.travel_to(String(REEF), 3, island.island_hash, {1: ARRIVAL}, 0.0)
+	# parajes-del-arrecife: the host travels with the hash of the reef it builds, the dressed one.
+	shell.session.travel_to(String(REEF), 3, ReefSamples.dressed(1).island_hash, {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	return shell
 

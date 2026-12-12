@@ -35,7 +35,7 @@ func test_it_loads_the_reef_with_one_offline_player_on_the_first_landing_cell() 
 	assert_eq(playground.index, 3)
 	assert_eq(playground.session.peer_ids(), [1] as Array[int], "one player")
 	assert_false(playground.multiplayer.multiplayer_peer is ENetMultiplayerPeer, "offline")
-	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.island(1).island_hash)
+	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.dressed(1).island_hash)
 	assert_eq(CreatureNav.cell_of(_body().global_position), _first_cell())
 
 
@@ -43,14 +43,14 @@ func test_the_next_seed_builds_that_island_and_moves_the_player() -> void:
 	playground.step(1)
 	await wait_process_frames(2)
 	assert_eq(playground.run_seed, 2)
-	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.island(2).island_hash, "run seed 2's island")
+	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.dressed(2).island_hash, "run seed 2's island")
 	assert_eq(CreatureNav.cell_of(_body().global_position), _first_cell(), "on its first landing cell")
 	playground.step(-1)
 	await wait_process_frames(2)
-	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.island(1).island_hash, "back to run seed 1")
+	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.dressed(1).island_hash, "back to run seed 1")
 	playground.regenerate()
 	await wait_process_frames(2)
-	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.island(1).island_hash, "the same island again")
+	assert_eq(IslandSource.hash_of(playground.travel.island.layout), ReefSamples.dressed(1).island_hash, "the same island again")
 
 
 func test_the_label_says_what_the_generator_did() -> void:
