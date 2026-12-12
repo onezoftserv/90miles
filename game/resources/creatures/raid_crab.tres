@@ -49,3 +49,5 @@ pack_call_tiles = 4.0
 pack_call_max = 3
 windup_s = 0.6
 scare_radius_tiles = 7.0
+hurt_sound_id = &"hit_shell"
+windup_sound_id = &"crab_click"

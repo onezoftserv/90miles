@@ -11,10 +11,16 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-10, changes work-wobble, radio-de-faena and el-monte-suena: re-pinned on purpose, the
 	# bank gains the three work ticks (work_leaf, work_sand, work_wood), the work radio's loop
 	# (radio_faena) and the three place beds (laguna, monte, surf), loops on the ambience bus.
-	"arrival", "compass_rattle", "footstep", "hurt_big", "hurt_drain", "hurt_hit", "laguna", "loudhailer",
-	"monte", "music_danger", "music_patrol", "night",
-	"oar_stroke", "patrol_motor", "pickup", "radio_faena", "raft_hit", "sea", "surf", "swim_stroke", "thirst_low", "thunder",
-	"use_done", "wind", "work_leaf", "work_sand", "work_wood",
+	# 2026-12-12, change la-bulla: re-pinned on purpose, the bank gains 23 one-shots: creature hits,
+	# tells and cries, the swing and the death puff, the boss stings, the sightings, the turtle's care,
+	# the raft stove and locker, and the Recuerdos page and chime.
+	"arrival", "big_splash", "boat_horn", "boss_rage", "boss_sting", "compass_rattle", "crab_click",
+	"creature_death", "dolphin_chatter", "fire_light", "footstep", "gull_squawk", "hit_fish", "hit_flesh",
+	"hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting", "keepsake_pick", "laguna",
+	"locker_open", "loudhailer", "monte", "moray_rise", "munch", "music_danger", "music_patrol", "net_cut",
+	"night", "oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_faena", "raft_hit",
+	"sea", "shark_lunge", "surf", "swim_stroke", "swing", "thirst_low", "thunder", "use_done", "wind",
+	"work_leaf", "work_sand", "work_wood",
 ]
 const LOOP_IDS: PackedStringArray = ["laguna", "monte", "music_danger", "music_patrol", "night", "patrol_motor", "radio_faena", "sea", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.

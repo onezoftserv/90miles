@@ -118,3 +118,47 @@ jobs:
         # The suite takes about 16 minutes on the runner at 4,100 tests and 26 on a slow machine at 4,390
         # (2026-12-10); 2,700 s leaves room inside the job's 60-minute limit.
         run: timeout 2700 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit
+
+  # coop-full-run: a whole two-player run, host and client as two headless processes over UDP on
+  # localhost, comparing what both peers see at every stop (tests/manual/coop_full_run.gd). Its own
+  # job, beside the long GUT run, so it adds no time to it.
+  coop:
+    name: Co-op full run (host + client)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache Godot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
+
+      - name: Install Godot
+        run: |
+          set -euo pipefail
+          bin="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          mkdir -p ~/godot
+          cd ~/godot
+          if [ ! -x "$bin" ]; then
+            curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${bin}.zip"
+            echo "${GODOT_SHA512}  godot.zip" | sha512sum -c -
+            unzip -q godot.zip
+            rm godot.zip
+          fi
+          echo "GODOT=$HOME/godot/$bin" >> "$GITHUB_ENV"
+
+      - name: Import project
+        run: |
+          timeout 300 "$GODOT" --headless --path game --import > import-warmup.log 2>&1 || true
+          timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
+
+      - name: Host and client play a whole run
+        run: COOP_LOGS="$RUNNER_TEMP/coop" COOP_TIMEOUT_S=2100 tools/net/coop_full_run.sh --seed=1 --deadline=2000
+
+      - name: Show the logs
+        if: failure()
+        run: |
+          echo "--- host ---"; grep -E "^COOPRUN|ERROR" "$RUNNER_TEMP/coop/host.log" || true
+          echo "--- client ---"; grep -E "^COOPRUN|ERROR" "$RUNNER_TEMP/coop/client.log" || true

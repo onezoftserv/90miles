@@ -38,3 +38,7 @@ loot = Dictionary[StringName, int]({
 })
 windup_s = 0.7
 drawn_shape = &"morena"
+hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"RISE": &"moray_rise"
+})

@@ -79,6 +79,9 @@ enum Phase {
 	RUN,
 }
 
+## coop-full-run: the most creature kinds, and kills of one kind, a join's kill list may carry.
+const MAX_KILL_KINDS: int = 64
+const MAX_KILLS_OF_A_KIND: int = 9999
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const SPEECH_BUBBLE_SCENE: PackedScene = preload("res://scenes/ui/speech_bubble.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
@@ -182,7 +185,7 @@ var locale: String = DEFAULT_LOCALE
 var events: WorldEvents = null
 ## The capture keeper and scene runner (guardacostas-capture): a child node, added in _ready.
 var capture: CaptureScene = null
-var run_record: RunRecord = RunRecord.new()  # Host: this run's flags, creature counts and effect limits (never sent).
+var run_record: RunRecord = RunRecord.new()  # Host: this run's flags, creature counts and effect limits (never sent); a client keeps only the kills it is shown (coop-full-run).
 ## Host, in a rematch (art-pass "Look slots in a rematch"): the look slot each peer kept from the
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
@@ -357,6 +360,7 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	if _started and phase == Phase.RUN and body(sender) != null and has_node(^"Routes"):
 		(get_node(^"Routes") as IslandRoutes).send_progress(sender)
 	if _started and phase == Phase.RUN and body(sender) != null:
+		_send_kills(sender)
 		join_state_sent.emit(sender)
 	_share_roster(sender)
 
@@ -1387,17 +1391,24 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
 	add_child(fly)
 
 
-## Host (la-pelea): a creature died at `at` (global pixels); every peer draws the puff.
-func show_kill(at: Vector2) -> void:
+## Host (la-pelea): a creature of `id` died at `at` (global pixels); every peer draws the puff, and
+## each client counts the kill in its own run record, so its album keeps the run's kills as the
+## host's does (coop-full-run).
+func show_kill(at: Vector2, id: StringName = &"") -> void:
 	if multiplayer.is_server():
-		draw_kill.rpc(at)
+		draw_kill.rpc(at, String(id))
 
 
 @rpc("authority", "call_local", "reliable")
-func draw_kill(at: Vector2) -> void:
+func draw_kill(at: Vector2, id: String = "") -> void:
+	if not at.is_finite():
+		return
 	var puff := DeathPuff.new()
 	add_child(puff)
 	puff.global_position = at
+	# The host counted it where it died. A client counts only a kind it knows.
+	if not multiplayer.is_server() and not id.is_empty() and _catalog().has_entry(&"creatures", StringName(id)):
+		run_record.count_kill(StringName(id))
 
 
 # A client-sent name must be one plain child name, never a path to look up.
@@ -1606,6 +1617,28 @@ func _admit(peer_id: int) -> void:
 	_add_player(peer_id)
 	if body(peer_id) != null:
 		receive_world_state.rpc_id(peer_id, join_state())
+
+
+# Host (coop-full-run): the run's kills so far, to a joiner or a player back in the run, so its
+# album keeps them.
+func _send_kills(peer_id: int) -> void:
+	var kills: Dictionary = {}
+	for id: StringName in run_record.kills:
+		kills[String(id)] = run_record.kills[id]
+	receive_kills.rpc_id(peer_id, kills)
+
+
+## Clients (coop-full-run): the run's kills so far, from the host on a join; kinds this peer does
+## not know, counts out of range and anything past MAX_KILL_KINDS are dropped.
+@rpc("authority", "call_remote", "reliable")
+func receive_kills(kills: Dictionary) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	run_record.kills.clear()
+	for raw: Variant in kills.keys().slice(0, MAX_KILL_KINDS):
+		var count: Variant = kills[raw]
+		if (raw is String or raw is StringName) and count is int and count > 0 and count <= MAX_KILLS_OF_A_KIND and _catalog().has_entry(&"creatures", StringName(raw)):
+			run_record.kills[StringName(raw)] = count
 
 
 ## Host: what a joiner (or a rejoined player) receives: the world state with the clock and

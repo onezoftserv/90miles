@@ -86,3 +86,8 @@ leash_tiles = 14.0
 give_up_s = 1.5
 windup_s = 1.0
 scare_radius_tiles = 6.0
+hurt_sound_id = &"hit_fish"
+death_sound_id = &"big_splash"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"STRIKE": &"shark_lunge"
+})

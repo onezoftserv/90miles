@@ -605,6 +605,10 @@ func _enter_run() -> void:
 	var patrol_cues := PatrolCues.new()
 	hud.add_child(patrol_cues)
 	patrol_cues.bind(session, session.multiplayer.get_unique_id())
+	# la-bulla: this peer's creature voices, swings, puffs, boss, sightings and stove; freed with the HUD.
+	var creature_sounds := CreatureSounds.new()
+	hud.add_child(creature_sounds)
+	creature_sounds.bind(session, session.multiplayer.get_unique_id())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
 	var danger_music := DangerMusic.new()
 	hud.add_child(danger_music)

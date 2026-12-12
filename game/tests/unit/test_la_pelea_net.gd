@@ -62,3 +62,72 @@ func test_a_clients_swing_strikes_and_kills_on_every_peer() -> void:
 			if child is TakeFly:
 				return true
 		return false, TIMEOUT_S), "the client draws the take")
+
+
+# coop-full-run: a client's album keeps the run's kills, so the client counts a kill the host counted.
+func test_a_counted_kill_is_counted_on_the_client_too() -> void:
+	var host := net.add_host()
+	var client := await net.join()
+	assert_not_null(client)
+	if client == null:
+		return
+	assert_true(await net.settle())
+	var theirs := host.body(net.peer_id(client))
+	var data := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
+	var crab := host.spawn_creature(data, host.to_local(theirs.global_position) + Vector2(12, 0))
+	crab.set_physics_process(false)
+	crab.world = CreatureWorld.new()
+	crab.world.record = host.run_record
+	crab.health_left = 1.0
+	assert_true(await wait_until(func() -> bool: return _first(client, Creature) != null, TIMEOUT_S))
+	client.attack()
+	assert_true(await wait_until(func() -> bool: return client.run_record.kill_count(&"land_crab") == 1, TIMEOUT_S), "the client counted the kill")
+	assert_eq(host.run_record.kill_count(&"land_crab"), 1, "and the host counted it once")
+
+
+func test_an_uncounted_kill_is_not_counted_on_the_client() -> void:
+	var host := net.add_host()
+	var client := await net.join()
+	assert_not_null(client)
+	if client == null:
+		return
+	assert_true(await net.settle())
+	var theirs := host.body(net.peer_id(client))
+	var data := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
+	var crab := host.spawn_creature(data, host.to_local(theirs.global_position) + Vector2(12, 0))
+	crab.set_physics_process(false)
+	crab.health_left = 1.0
+	assert_true(await wait_until(func() -> bool: return _first(client, Creature) != null, TIMEOUT_S))
+	var client_id: int = _first(client, Creature).get_instance_id()
+	client.attack()
+	assert_true(await wait_until(func() -> bool: return not is_instance_id_valid(client_id), TIMEOUT_S), "gone on the client")
+	await wait_seconds(0.2)
+	assert_eq(client.run_record.kill_count(&"land_crab"), 0, "a kill outside a creature world is never counted")
+
+
+# coop-full-run: a player who joins, or comes back, mid-run hears the kills so far.
+func test_a_joiner_hears_the_kills_so_far() -> void:
+	var host := net.add_host()
+	host.run_record.count_kill(&"land_crab")
+	host.run_record.count_kill(&"land_crab")
+	host.run_record.count_kill(&"morena")
+	var client := await net.join()
+	assert_not_null(client)
+	if client == null:
+		return
+	assert_true(await wait_until(func() -> bool: return client.run_record.kill_count(&"land_crab") == 2, TIMEOUT_S), "the joiner has the crabs")
+	assert_eq(client.run_record.kill_count(&"morena"), 1, "and the moray")
+
+
+func test_a_kill_list_with_unknown_kinds_keeps_only_known_ones() -> void:
+	var host := net.add_host()
+	var client := await net.join()
+	assert_not_null(client)
+	if client == null:
+		return
+	client.run_record.kills.clear()
+	client.receive_kills({"land_crab": 3, "no_such_beast": 2, "morena": -1, "seagull": "x"})
+	assert_eq(client.run_record.kills.size(), 0, "a call not from the host changes nothing")
+	host.receive_kills.rpc_id(net.peer_id(client), {"land_crab": 3, "no_such_beast": 2, "morena": -1, "seagull": "x"})
+	assert_true(await wait_until(func() -> bool: return client.run_record.kill_count(&"land_crab") == 3, TIMEOUT_S))
+	assert_eq(client.run_record.kills.size(), 1, "only the known kind with a sane count")

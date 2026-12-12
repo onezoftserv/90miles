@@ -34,6 +34,15 @@ func _init(root: String = DEFAULT_ROOT, types: Dictionary[StringName, Script] = 
 	_types = types
 
 
+## coop-full-run: a catalog over the same folders whose cache starts as a copy of this one's (the
+## same entries, fixtures included), for a worker thread: it reads and fills its own cache, never
+## this one's. Call on the main thread.
+func thread_copy() -> ContentCatalog:
+	var copy := ContentCatalog.new(_root, _types)
+	copy._cache = _cache.duplicate()
+	return copy
+
+
 ## Every content type this catalog knows, sorted.
 func types() -> Array[StringName]:
 	var keys: Array[StringName] = []
