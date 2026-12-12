@@ -1,23 +1,24 @@
 class_name SolarStill
 extends Node2D
 ## The solar still (destilador, agua-dulce, crafting-inventory "The solar still"): a plastic jug with
-## a nailon stretched over it, made on the ground with either in hand. It counts day sun: the day
-## phase, no rain falling (ClimateState.rain) and no shade over its cell (the session's terrain);
-## every `tuning.still_sun_s` of it drips one still cup into it, up to `tuning.still_max_cups`, which
-## wait there until a player takes them. Night, rain and shade pause the count and keep it. An empty
-## still is taken down (Dismantle) for the jug; the nailon tears. Host state; `cups` and `dripping`
-## reach every client (`attach_sync`). It draws itself, like the drying rack.
+## a nailon stretched over it, made on the ground with either in hand. It counts sun: daylight
+## (dawn, day or dusk), no rain falling (ClimateState.rain) and no shade over its cell (the session's
+## terrain); every `tuning.still_sun_s` of it drips one still cup into it, up to
+## `tuning.still_max_cups`, which wait there until a player takes them. Night, rain and shade pause
+## the count and keep it. An empty still is taken down (Dismantle) for the jug; the nailon tears.
+## Host state; `cups` and `dripping` reach every client (`attach_sync`). art-destilador: it draws its
+## look from its frames (`look()`), like the other props that draw themselves.
 
 ## Its synchronizer's node name.
 const SYNC_NAME: StringName = &"StateSync"
 ## Every still standing joins it (the meter voices ask whether one is up).
 const GROUP: StringName = &"solar_stills"
-const JUG: Color = Color(0.8, 0.86, 0.99)
-const JUG_DARK: Color = Color(0.61, 0.68, 0.72)
-const SHEET: Color = Color(1.0, 1.0, 1.0, 0.75)
-const STONE: Color = Color(0.35, 0.34, 0.32)
-const DROP: Color = Color(0.56, 0.88, 0.94)
-const OUTLINE: Color = Color(0.0, 0.0, 0.0)
+## art-destilador: its looks, `empty`, `one` and `two` by the cups waiting, the first two with a
+## `_drip` while it counts sun (a full still counts none).
+const ART: SpriteFrames = preload("res://assets/art/structures/destilador_frames.tres")
+const ART_FOOT_PX: float = 1.0
+const LOOKS: Array[StringName] = [&"empty", &"one", &"two"]
+const DRIP_SUFFIX: String = "_drip"
 
 var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 var climate: ClimateState = null
@@ -111,20 +112,15 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
-	# Stones holding the sheet down, the jug in its pit, the sheet over it, and drops while it counts.
-	draw_rect(Rect2(-8.0, -3.0, 3.0, 3.0), OUTLINE)
-	draw_rect(Rect2(-7.0, -2.0, 1.0, 1.0), STONE)
-	draw_rect(Rect2(5.0, -3.0, 3.0, 3.0), OUTLINE)
-	draw_rect(Rect2(6.0, -2.0, 1.0, 1.0), STONE)
-	draw_rect(Rect2(-4.0, -9.0, 8.0, 9.0), OUTLINE)
-	draw_rect(Rect2(-3.0, -8.0, 6.0, 7.0), JUG)
-	draw_rect(Rect2(1.0, -8.0, 2.0, 7.0), JUG_DARK)
-	draw_colored_polygon(PackedVector2Array([Vector2(-7.0, -2.0), Vector2(0.0, -12.0), Vector2(7.0, -2.0)]), SHEET)
-	draw_polyline(PackedVector2Array([Vector2(-7.0, -2.0), Vector2(0.0, -12.0), Vector2(7.0, -2.0)]), OUTLINE, 1.0)
-	for index: int in cups:
-		draw_rect(Rect2(-2.0 + index * 3.0, -6.0, 2.0, 3.0), DROP)
-	if dripping:
-		draw_rect(Rect2(0.0, -10.0, 1.0, 2.0), DROP)
+	PropLook.draw(self, ART, look(), ART_FOOT_PX)
+
+
+## art-destilador: the stones, the jug and the sheet, the water in the jug by the cups waiting (the
+## last look for any more), and a drop under the sheet while it counts sun.
+func look() -> StringName:
+	var shown: StringName = LOOKS[clampi(cups, 0, LOOKS.size() - 1)]
+	var drip := StringName(String(shown) + DRIP_SUFFIX)
+	return drip if dripping and ART.has_animation(drip) else shown
 
 
 func _ground() -> TerrainQuery:

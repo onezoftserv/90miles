@@ -1911,6 +1911,71 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/destilador.png",
+      "frame": [
+        16,
+        13
+      ],
+      "frames": [
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              0,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              16,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              32,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              48,
+              0,
+              16,
+              13
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "destilador.png",
+            "rect": [
+              64,
+              0,
+              16,
+              13
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }
