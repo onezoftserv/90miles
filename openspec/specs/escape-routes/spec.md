@@ -374,3 +374,255 @@ The raft SHALL take a fitting made of one spare inner tube: `raft_relleno.tres`,
 - **GIVEN** one offline player at their built raft (100/100) carrying 1 inner tube and 1 rope
 - **WHEN** they choose "Relleno de goma" and work 12 s
 - **THEN** the raft reads 115/115, the tube and the rope are gone, and the tube floats nobody
+
+### Requirement: El cajón
+The cajón fitting SHALL give the beached raft a shared locker of as many stacks as the fitting's data says (6), beside its work point. A tap SHALL open the locker panel for that player: stow the stack in hand, or take a slot's stack. Keepsakes and the secret's item SHALL NOT go in. Food in it SHALL turn at its carried pace. The host SHALL hold the stacks and only move them for a player in reach.
+
+#### Scenario: A lone player stows and takes back
+- **GIVEN** exactly one player, offline, at a raft with the cajón and 3 cocos in hand
+- **WHEN** they stow them from the panel and then take that slot
+- **THEN** the locker holds 3 cocos, and then the player does again
+
+#### Scenario: Food keeps turning
+- **GIVEN** a raw fish in the locker and one carried, equally fresh
+- **WHEN** 30 s pass
+- **THEN** both have the same freshness left
+
+#### Scenario: Out of reach
+- **GIVEN** a player more than the hold reach from the locker
+- **WHEN** they ask to stow
+- **THEN** nothing moves
+
+### Requirement: The cajón on every peer
+Clients SHALL send stow and take as intents to the host. Every peer SHALL see the locker and its stacks as the host has them, a joiner included.
+
+#### Scenario: A client stows through the host
+- **GIVEN** a host and a client at a raft with the cajón, the client carrying 2 cocos
+- **WHEN** the client stows them from its panel
+- **THEN** the host's locker holds them, the client's copy shows them, and the client's player carries none
+
+### Requirement: El fogón de lata
+The fogón fitting SHALL give the beached raft a tin stove. A hold with one fuel and one tinder SHALL light it for the tuning's time. While it burns the pot SHALL cook on it as on a fire. Lighting SHALL raise smoke, but it SHALL NOT count as a lit fire. A launch SHALL take the stove and the pot on it to sea (fogon-a-bordo, crossing "The fogón goes to sea"). Every peer SHALL see it lit and the pot on it.
+
+#### Scenario: A lone player cooks on the raft
+- **GIVEN** exactly one player, offline, at a raft with the fogón, carrying a stick, dry grass, a pot and 2 raw fish
+- **WHEN** they light it, set the pot, put the fish in and cook
+- **THEN** the dish is theirs, and when it burns out the pot offers its contents back
+
+### Requirement: Sightings
+A route whose starter kind is SIGHTING SHALL be started from a carrier seen just off the beach. Every peer SHALL place one per offered SIGHTING route, at the same path, on the water cell (deep or shallows) with a land cell beside it that is nearest the raft site (the solo spawn without one), each at least 4 cells from the ones before. It SHALL show and be usable only while every clock or weather requirement of the route holds on the shared clock; using it SHALL ask the host to start the route, and the host SHALL check every requirement as for any route. Riders SHALL gather within the route's boarding radius of the carrier. A SIGHTING route SHALL be discovered only by a player within its reveal radius of the carrier while it shows; the host SHALL check discovery at least once a second. Solo alternative: none needed; one player sees, finds and uses it alone.
+
+#### Scenario: The carrier waits by the beach
+- **GIVEN** an island offering a SIGHTING route
+- **WHEN** it is furnished on the host and on a client
+- **THEN** both have the carrier at the same path and cell, on water beside land
+
+#### Scenario: Seen only when near
+- **GIVEN** exactly one offline player 40 tiles from the dolphin pod at dawn in calm weather
+- **WHEN** discovery is checked, and again with the player beside the pod by day, and again beside it at the next dawn
+- **THEN** the dolphins are discovered only the third time
+
+### Requirement: Follow the dolphins
+The `dolphins` route SHALL be a SIGHTING route (`game/resources/routes/dolphins.tres`) that needs dawn and clear weather, takes each swimmer within 6 tiles of the pod with at least 75 energy, and crosses swimming (vessel DOLPHIN_POD) with a 0.2 swim drain factor and no shark. It is found within 12 tiles of the pod. Missing dawn means waiting for the next one. The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; one swimmer at 75 energy is a full party.
+
+#### Scenario: Solo follows the pod to the next island
+- **GIVEN** exactly one offline player at 90 energy beside the pod at dawn in calm weather, on an island whose next island is the coast cay
+- **WHEN** the player uses the pod and the 60 s crossing runs
+- **THEN** the route starts for that player alone and they land on the coast cay
+
+#### Scenario: A tired swimmer stays
+- **GIVEN** exactly one offline player at 70 energy beside the pod at dawn
+- **WHEN** the player uses the pod
+- **THEN** the route does not start; at 80 energy it does
+
+#### Scenario: Missing the dawn
+- **GIVEN** a discovered pod and a rested player beside it
+- **WHEN** they ask to start the route by day
+- **THEN** it is refused, and it starts at the next dawn
+
+#### Scenario: No shark with the pod
+- **GIVEN** the `dolphins` route
+- **WHEN** its crossing plan is rolled for any seed
+- **THEN** the plan holds no shark pass
+
+#### Scenario: Co-op, only the rested go
+- **GIVEN** a host at 60 energy and a client at 100 beside the pod at dawn
+- **WHEN** the client asks to start the dolphins
+- **THEN** only the client leaves and the host keeps the island and its routes
+
+### Requirement: Clock conditions
+`DAY_PHASE_IS` SHALL hold while the player's clock is in the condition's phase, and `TIME_IN_PHASE` while it is in that phase between `window_s.x` and `window_s.y` seconds into it (a negative bound counts back from the phase's end).
+
+#### Scenario: The boat's first hour
+- **GIVEN** a TIME_IN_PHASE condition for the night with window (0, 30)
+- **WHEN** the clock reads 20:15, then 23:00
+- **THEN** it holds the first time and not the second
+
+### Requirement: Signal a fishing boat
+The `fishing_boat` route SHALL be a SIGHTING route (`game/resources/routes/fishing_boat.tres`): the boat shows off the beach only in the first hour of the night and the last hour before dawn; the player who hails it SHALL have a lit fire within 3 tiles; it takes everyone within 6 tiles of the boat. A hail inside a patrol's lit searchlight cone SHALL be seen and not start, as any launch marked seen. The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; one player lights the fire and hails alone.
+
+#### Scenario: Solo hails the boat to the next island
+- **GIVEN** exactly one offline player beside the boat at 20:15 with a lit fire one tile away, on an island whose next island is the coast cay, and a boat that stops
+- **WHEN** the player hails it and the crossing runs
+- **THEN** the route starts for that player alone, they land on the coast cay, and no boat is beached there
+
+#### Scenario: No fire, no signal
+- **GIVEN** exactly one offline player beside the boat at 20:15 with no fire near
+- **WHEN** the player hails it
+- **THEN** nothing starts and the boat is not asked
+
+#### Scenario: Seen in a patrol's light
+- **GIVEN** exactly one offline player with a fire beside the boat at 20:15 and a patrol boat whose lit cone covers them
+- **WHEN** the player hails it
+- **THEN** the launch is seen and the player stays
+
+### Requirement: Carriers that may not stop
+A route whose `success_chance` is below 1 SHALL be answered once per in-game hour: the host draws once from a seed of the run seed, the route id and the hour, and a carrier that does not stop is not asked again that hour. A refusal SHALL spend nothing and leave every player on the island.
+
+#### Scenario: One answer an hour
+- **GIVEN** a hailed boat that did not stop at 20:15
+- **WHEN** it is hailed again at 20:20
+- **THEN** it goes past again, whatever its chance, and it can stop at 05:15
+
+#### Scenario: Near its chance
+- **GIVEN** the `fishing_boat` route (0.6)
+- **WHEN** 400 hours are asked
+- **THEN** it stops in 50 to 70 percent of them, and each hour answers the same way twice
+
+### Requirement: Tended carriers
+A SIGHTING route whose carrier needs care (`RouteData.free_hold_s` above 0, or a `feed_item_id` with a `feed_count`) SHALL carry nobody until it is freed and fed. Using the carrier SHALL first free it after holding interact for `free_hold_s` (a tool in hand whose verb fits `free_tool_kind` shortens the hold), then take one `feed_item_id` from the user's own inventory per use until `feed_count` are fed, and only then ask the host to start the route. Only a player carrying the item SHALL be offered the feeding. The care SHALL be the host's, and every client, a joiner included, SHALL hear it through the island's routes node. When the route starts, the carrier SHALL be gone for every peer. A SIGHTING route with no discover conditions SHALL be discovered by a player within its reveal radius of the carrier. Solo alternative: none needed; one player frees, feeds and rides alone.
+
+#### Scenario: Hungry, she carries nobody
+- **GIVEN** exactly one offline player beside a freed Vieja who has eaten two fish
+- **WHEN** the player asks to start the turtle route
+- **THEN** it is refused, and it starts after the third fish
+
+#### Scenario: The care reaches a joiner
+- **GIVEN** a host that freed Vieja and fed her two fish
+- **WHEN** a client joins
+- **THEN** the client's Vieja is freed with two fish fed
+
+### Requirement: Ride the turtle
+The `turtle` route SHALL be a SIGHTING route (`game/resources/routes/turtle.tres`) with carrier Vieja, tangled in a net on the water beside the beach, there at any hour, found within 10 tiles. She is freed in 8 s by hand or 3 s with a blade in hand (the blade wears), and fed three raw fish. She SHALL take two riders: the sender and the nearest other player within 3 tiles. The crossing's vessel is the turtle (integrity 80, not beached on arrival), and a shark attack or a squall SHALL throw every rider who is not holding on (tied down) into the water. The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; one rider fills a two-seat carrier.
+
+#### Scenario: Solo rides Vieja to the next island
+- **GIVEN** exactly one offline player beside Vieja on an island whose next island is the coast cay, with three raw fish
+- **WHEN** the player frees her, feeds her the three fish, rides her and the crossing runs
+- **THEN** the route starts for that player alone and they land on the coast cay
+
+#### Scenario: A knife cuts the net
+- **GIVEN** exactly one offline player beside a tangled Vieja
+- **WHEN** they hold interact bare-handed, and again with a knife in hand
+- **THEN** the hold is 8 s bare-handed and 3 s with the knife
+
+#### Scenario: She dives in a squall
+- **GIVEN** one rider on the turtle, not tied down
+- **WHEN** a squall or a shark attack lands
+- **THEN** the rider is in the water; a rider tied down stays on
+
+#### Scenario: Two seats for three
+- **GIVEN** three players beside a freed and fed Vieja
+- **WHEN** a client asks to start the turtle
+- **THEN** the client and the nearest other player leave, the third stays with the raft still on offer, and Vieja is gone for every peer
+
+### Requirement: Tarp sail
+The `tarp_sail` route SHALL be a BUILD_SITE route started by the raft itself (`game/resources/routes/tarp_sail.tres`), needing the raft built, fitted with the vela de lona and the trade wind blowing; it is found by any player on the island while the trade wind blows. It takes everyone the raft takes, sails the raft (beached with its integrity and fittings), lasts 45–60 s before the sail's own pace, and rides the trade wind's east push of 1 tile/s (crossing "Riding a current"). The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; one player fits, launches and steers alone.
+
+#### Scenario: Solo sails in the trade wind
+- **GIVEN** exactly one offline player beside a beached raft fitted with the sail, on an island whose next island is the coast cay, in the trade wind
+- **WHEN** the player launches the raft and the crossing runs with them aboard
+- **THEN** the tarp sail route starts for that player, the sail is set, and they land on the coast cay with the raft and its sail beached
+
+#### Scenario: No sail or no wind is the raft
+- **GIVEN** the same player and raft
+- **WHEN** the raft has no sail, or the weather is calm
+- **THEN** the launch is the raft route
+
+### Requirement: The raft's variants
+A launch from a built structure (the BUILD_SITE route named as its recipe: the raft) SHALL sail the first offered, discovered route from the same structure whose requirements hold for the sender, and the raft route otherwise. Every route started from the raft SHALL leave a fresh raft site and carry the raft's locker, as the raft's own launch does. The same holds with exactly 1 player.
+
+#### Scenario: The launch hands over
+- **GIVEN** an island offering the raft and the tarp sail, the raft fitted with the sail, the trade wind blowing and the tarp sail discovered
+- **WHEN** a player launches the raft
+- **THEN** the tarp sail route starts, and the raft site is empty again
+
+### Requirement: Care steps
+A tended carrier SHALL take, after its feeding, each of its care steps in order: `count` units, each any one of the step's items from the user's own inventory, one a use, with the step's own prompt. Only a player carrying one of the step's items SHALL be offered it. The units given SHALL be the host's and reach every client and joiner as the turtle's care does. Solo alternative: none needed; one player gives every unit.
+
+#### Scenario: The step's prompt on a joiner
+- **GIVEN** a host that bailed the wreck and gave it four nails and one resin
+- **WHEN** a client joins
+- **THEN** the client's wreck shows the caulking prompt
+
+### Requirement: Route finds
+An island that offers a route with `island_finds` SHALL lay those items as host pick-ups, one stack per item, on land a player can walk to from the landing, at least 10 steps from it and 8 apart, never scaled by party size. Solo alternative: none needed.
+
+#### Scenario: The wreck's parts are on the island
+- **GIVEN** an island offering the wreck
+- **WHEN** its pick-ups are laid
+- **THEN** 4 nails, 2 resin and a fuel drum lie on walkable land
+
+### Requirement: Repair the wreck
+The `wreck_repair` route SHALL be a SIGHTING route (`game/resources/routes/wreck_repair.tres`) whose launch lies in the water by the beach at any hour, found within 12 tiles. It is bailed in a 10 s hold, then takes 4 nails, 2 resin and an oar or a fuel drum; then it takes everyone within 6 tiles. Its crossing is the boat (integrity 200, not beached), 60–75 s, threats, sharks and squall damage ×0.5, nobody dumped. Once it leaves it is gone for every peer. The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; one rider is everyone.
+
+#### Scenario: Solo repairs and sails the wreck
+- **GIVEN** exactly one offline player on an island offering the wreck, whose next island is the coast cay
+- **WHEN** the player picks up the laid parts, bails the launch, gives it the nails, the resin and the drum, and sails it
+- **THEN** the route starts for that player alone and they land on the coast cay
+
+#### Scenario: Leaking, it carries nobody
+- **GIVEN** a bailed launch with four nails and no resin
+- **WHEN** a player asks to start the route
+- **THEN** it is refused
+
+### Requirement: Ride the Gulf Stream
+The `gulf_stream` route SHALL be a BUILD_SITE route started by the raft itself (`game/resources/routes/gulf_stream.tres`), needing the raft built and a sender who carries the compass and the charts and is a Maestro or has Navegación 2; it is found by a player carrying the charts. An island offering it SHALL lay a compass and the charts. It takes everyone the raft takes, sails the raft, lasts 40–50 s and rides the Stream's east push of 2 tiles/s (crossing "Riding a current"). The reef chain SHALL roll it as a non-guaranteed row; the raft stays guaranteed. Solo alternative: none needed; a lone navigator launches and stays aboard.
+
+#### Scenario: Solo navigates the Stream
+- **GIVEN** exactly one offline player with Navegación 2 on an island offering the Stream, whose next island is the coast cay, with a beached raft
+- **WHEN** the player picks up the laid compass and charts, launches the raft and stays aboard
+- **THEN** the Gulf Stream route starts, the drift stays 0 and they land on the coast cay with the raft beached
+
+#### Scenario: The secret instruments never count
+- **GIVEN** a player with Navegación 2 carrying the charts and the broken compass
+- **WHEN** they launch the raft
+- **THEN** the launch is the raft route
+
+#### Scenario: The navigator falls in
+- **GIVEN** a solo navigator aboard the Stream
+- **WHEN** they are in the water for 20 s
+- **THEN** the drift reaches 40 tiles and the crossing is carried past the island
+
+### Requirement: The turtle nest
+Where a carrier with a nest (`RouteData.nest_item_id`) is placed and the island's seeded `nest_chance` roll passes, the nest SHALL lie on the free dry beach cell nearest her. Holding interact for `nest_hold_s` SHALL dig it up once and lay its eggs beside the hole; from then on the carrier SHALL carry nobody on that island, her prompt saying why. Every peer SHALL hear the dig. Solo alternative: none needed.
+
+#### Scenario: The price is on the prompt
+- **GIVEN** exactly one offline player beside Vieja's nest
+- **WHEN** the prompt shows
+- **THEN** it names the price: Vieja will not carry them
+
+#### Scenario: Solo takes the eggs and loses the ride
+- **GIVEN** exactly one offline player beside Vieja's nest on an island that offers her
+- **WHEN** the player holds interact for 4 s on the nest
+- **THEN** four turtle eggs lie beside the hole, Vieja's prompt says she will not carry them, and starting the turtle route is refused even after she is freed and fed
+
+#### Scenario: The dig reaches a joiner
+- **GIVEN** a host who dug up Vieja's nest
+- **WHEN** a client joins
+- **THEN** the client's nest is dug and its Vieja refuses everyone
+
+### Requirement: Turtle eggs
+Vieja's nest SHALL hold four turtle eggs, dug in 4 s by hand, on 60% of the islands that offer her. A raw egg SHALL feed a little (hunger +8) with a chance of an upset stomach and name its roasted form (hunger +15, no risk); both go in the pot as meat. Solo alternative: none needed.
+
+#### Scenario: Solo eats the eggs
+- **GIVEN** exactly one offline player holding turtle eggs and a pot on a lit fire
+- **WHEN** they eat one raw, and cook two in the pot
+- **THEN** the raw egg feeds a little, and the pot gives two servings of stew
+
+### Requirement: The ghost net is there 70% of the time
+The reef chain's `turtle` row SHALL set its carrier chance to 0.7 (docs/ISLANDS.md, the ghost net: 70%): when a reef's route roll picks the turtle and the net's own seeded roll fails, the turtle SHALL NOT be offered on that island and its slot goes to another route; the raft stays guaranteed. (Builds on `turtle-route`'s "Ride the turtle", not yet archived.) Solo alternative: none needed.
+
+#### Scenario: No net, no turtle
+- **GIVEN** a reef whose route roll picks the turtle and whose ghost net roll fails
+- **WHEN** its routes are listed
+- **THEN** the turtle is not among them, and the island still offers its rolled count with the raft

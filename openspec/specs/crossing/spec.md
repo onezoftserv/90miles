@@ -276,7 +276,7 @@ A shark pass SHALL be warned 5 s before its strike by a fin circling beside the 
 - **THEN** the shark's fin circles 1 tile off the raft's east edge, and the raft is still at 100
 
 ### Requirement: Coast drift
-On coast crossings the crossing SHALL record a drift offset of 0 tiles: the Gulf Stream rule of Steering and current applies only to mid and far crossings, which are not built yet, and paddling never adds to the drift. The same holds with exactly 1 player.
+On coast crossings the crossing SHALL record a drift offset of 0 tiles for every route with no current of its own (`current_tiles_per_s` 0: the raft, the swim, the carriers): the Gulf Stream rule of Steering and current applies only to mid and far crossings, which are not built yet, and paddling never adds to the drift. A route that rides a current drifts by "Riding a current" on any band. The same holds with exactly 1 player.
 
 #### Scenario: Solo coast raft has no drift
 - GIVEN a 1-player raft crossing from the sandbar
@@ -677,7 +677,7 @@ Paddling, plugging a leak, taking flotsam from the deck and shooing the shark SH
 - **THEN** the rock misses and the player is tied when the squall hits at 40 s, and the raft is at 70
 
 ### Requirement: Which job a press takes
-When a rider's press could reach more than one crossing point, it SHALL go, in this order, to a fin to shoo, a swimmer to pull, flotsam to take, a leak to plug, then a paddle, the lashing or a climb point, and on a tie to the nearest; a perched creature's shoo stays below all of them. The same holds with exactly 1 player.
+When a rider's press could reach more than one crossing point, it SHALL go, in this order, to a fin to shoo, a swimmer to pull, flotsam to take, a leak to plug, the fogón's stove (fogon-a-bordo), then a paddle, the lashing or a climb point, and on a tie to the nearest. The stove SHALL yield to an open leak within reach. A perched creature's shoo stays below all of them. The same holds with exactly 1 player.
 
 #### Scenario: Solo at the edge with the fin coming
 - **GIVEN** a 1-player raft crossing whose player stands at the west edge, within reach of the west paddle and of a fin circling the west side
@@ -688,6 +688,11 @@ When a rider's press could reach more than one crossing point, it SHALL go, in t
 - **GIVEN** a 1-player raft crossing whose player stands at the east edge, within reach of the east paddle and of an open leak
 - **WHEN** the player holds interact for 2 s
 - **THEN** the leak is plugged and the raft has not moved
+
+#### Scenario: Solo plugs before eating
+- **GIVEN** a 1-player raft crossing fitted with the fogón whose player stands at the lit stove with a stew, an open leak within reach
+- **WHEN** the player presses interact
+- **THEN** the press goes to the leak, and once it is plugged the press goes to the stove
 
 ### Requirement: Crossing pacing
 The host's rolled plan SHALL roll no beat in the first 6 s, put its first rolled beat between 6 and 9 s, and end with the reef line: two rocks 10 tiles apart (lanes g−5 and g+5, g from −3 to 3) at the length minus 4 s. Consecutive beats are 3 to 9 s apart, the 9 s times 0.9 per rider past the first. Solo is the base. (Changes docs/GAME_DESIGN.md §8.)
@@ -1268,3 +1273,216 @@ A raft that set out whole SHALL NOT be lost to the lashing wear alone (la-traves
 - **GIVEN** a raft whose maximum is 115
 - **WHEN** it sets out at 104, and another time at 103
 - **THEN** the first counts as whole and the second does not
+
+### Requirement: The cajón crosses with the raft
+A launch SHALL take the locker's stacks off the raft. The host SHALL hold them at sea, where food keeps turning. On landing they SHALL be in the beached raft's locker. If no raft comes ashore (wrecked, or worn to nothing on arrival), they SHALL be lost.
+
+#### Scenario: A lone player's cocos reach the coast cay
+- **GIVEN** exactly one player, offline, launching the sandbar's raft with the cajón holding 3 cocos and a raw fish
+- **WHEN** the crossing ends intact at the coast cay
+- **THEN** the beached raft's locker holds the 3 cocos and the fish
+
+#### Scenario: A wrecked raft takes the cajón down
+- **GIVEN** a raft launched with a stocked cajón
+- **WHEN** its crossing ends broken
+- **THEN** nothing is beached and nothing of the locker remains
+
+### Requirement: Fishing boat profile
+The fishing boat's crossing SHALL be a shared vessel of integrity 200 that is not beached on arrival, lasting 60 to 75 s, with the shark chance ×0.5, squall damage ×0.5 and no event that dumps its riders. The strip SHALL name it "Barco" ("Boat") and the tie-down and climb prompts "al barco" ("to the boat", "aboard the boat").
+
+#### Scenario: The boat's own words
+- **GIVEN** a crossing on the fishing boat
+- **WHEN** a rider stands at its lashing
+- **THEN** the prompt reads "[E] Amarrarse al barco"
+
+### Requirement: Riding a current
+A route whose `current_tiles_per_s` is above 0 (the tarp sail's trade wind, the Gulf Stream) SHALL be pushed east by it times its drift factor, on any distance band: fully while no living rider is aboard, at 0.25 of it while any rider is aboard (steering), and not at all while a navigator is aboard (a Maestro, a rider with Navegación 2, or a rider carrying both the compass and the charts; the broken compass and the map without north never count). From a squall's warning to the end of its blow, a set sail SHALL be pushed at three times the push whatever is aboard. The host keeps the offset, sends it in the play state and records it in the result; it never passes the route's `overshoot_tiles`. A crossing whose offset reaches that line is carried past the island: every living rider loses 30 energy, the riders land on the next island, and the vessel is never beached. Drift never makes a crossing longer. The same holds with exactly 1 player.
+
+#### Scenario: Solo steers the tarp sail
+- **GIVEN** one rider aboard the tarp sail with no navigator
+- **WHEN** 10 s pass
+- **THEN** the drift is 2.5 tiles
+
+#### Scenario: A squall catches the sail
+- **GIVEN** one rider with compass and charts aboard the tarp sail, the sail set, a squall warned
+- **WHEN** 5 s pass in the squall's window
+- **THEN** the drift grows 15 tiles, and stops growing once the sail is furled
+
+#### Scenario: Carried past the island
+- **GIVEN** a crossing whose drift reaches its line
+- **WHEN** it ends
+- **THEN** the result records the line, the rider has 30 less energy, and the next island's raft site is empty
+
+### Requirement: The fogón goes to sea
+A raft fitted with the fogón SHALL carry its stove onto the crossing's deck as it was on the beach when the route started: lit or cold, with its burn time left, and with the pot and its raw stew. A launch SHALL NOT spill the pot. A lit stove SHALL keep burning at sea until its burn time runs out. A broken raft SHALL take the stove and the pot down. The same holds with exactly 1 player.
+
+#### Scenario: The burn keeps counting
+- **GIVEN** a 1-player raft crossing whose stove came aboard with 3 s of burn left
+- **WHEN** 3.5 s pass
+- **THEN** the stove is out and the stew is still in the pot
+
+#### Scenario: Only the fogón fitting brings a stove
+- **GIVEN** a 1-player raft crossing with no fogón fitting
+- **WHEN** it starts
+- **THEN** its deck has no stove point
+
+### Requirement: Eating from the pot at sea
+A rider aboard and untied SHALL be able to hold interact at the stove's point to eat one portion from the pot. The first portion SHALL cook the stew into the dish the pot's table gives, and SHALL need the stove lit. The other portions SHALL stay in the pot for any rider aboard. A portion SHALL give the dish's food plus the tuning's morale (none for the bad dish). No inventory SHALL change: this is the one exception to "Items still cannot be used at sea" (docs/GAME_DESIGN.md §8).
+
+#### Scenario: A lone player eats at sea
+- **GIVEN** exactly one player, offline, on a raft crossing fitted with the fogón, its stove lit with 2 raw fish in the pot
+- **WHEN** the player, aboard and untied, holds interact at the stove for 1 s
+- **THEN** the stew is cooked into 2 portions, the player eats one (hunger and morale rise), one waits in the pot, and the player's inventory is unchanged
+
+#### Scenario: A tied rider does not eat
+- **GIVEN** a 1-player raft crossing with the stove lit and a stew, the rider tied down
+- **WHEN** the rider's options are read
+- **THEN** the stove offers them nothing
+
+### Requirement: The squall douses the fogón
+The squall's hit SHALL put the stove out. The pot SHALL keep its contents, and the stove SHALL NOT be relit at sea. The same holds with exactly 1 player.
+
+#### Scenario: The squall douses the stove
+- **GIVEN** a 1-player raft crossing with the stove lit and a raw stew in the pot
+- **WHEN** the squall hits
+- **THEN** the stove is out, the stew is still in the pot, and no portion can be eaten
+
+### Requirement: The fogón at sea on every peer
+Every peer SHALL see the stove lit or out, the pot's stew and the portions left. The host SHALL resolve a client's hold at the stove.
+
+#### Scenario: A client eats from the host's pot
+- **GIVEN** a host and a client on a raft crossing fitted with the fogón, its stove lit with a raw stew
+- **WHEN** the client's rider holds interact at the stove
+- **THEN** the host feeds that rider, and the client shows the stove, the portion left and the douse that follows
+
+### Requirement: The fogón lands with the raft
+On landing, the beached raft's stove SHALL take back what its crossing left: lit with its burn time left or cold, the pot with its raw stew, and the portions of a stew cooked at sea laid as the dish beside the stove. If no raft comes ashore, it SHALL be lost.
+
+#### Scenario: A lone player lands with the stove burning
+- **GIVEN** exactly one player, offline, who lights the sandbar raft's fogón, sets the pot with 2 raw fish, launches and eats one portion at sea
+- **WHEN** the crossing ends intact at the coast cay
+- **THEN** the beached raft's stove is still lit with less burn time left, the pot is on it, and the remaining portion lies by it
+
+#### Scenario: A stew nobody ate lands raw
+- **GIVEN** exactly one player, offline, launching with a lit fogón and 2 raw fish in its pot
+- **WHEN** the crossing ends intact without anyone eating
+- **THEN** the pot on the beached raft's stove holds the 2 raw fish and can be cooked there
+
+### Requirement: Drift seen at sea
+On a route that drifts, every peer SHALL draw the crossing's sea and its crests slid west under the vessel by the drift's offset, wrapped so the water never shows a seam, so a vessel pushed east is seen carried over the water. The look SHALL never move the deck, the riders, the hazards or any point. A route with no current SHALL never slide. The same holds with exactly 1 player.
+
+#### Scenario: A lone rider's raft slides east
+- **GIVEN** exactly one player, offline, aboard a tarp-sail raft in the trade wind
+- **WHEN** 2 s pass
+- **THEN** the drift's offset is above 0, and the sea and the crests are drawn slid west by it
+
+#### Scenario: The coast raft's sea stands
+- **GIVEN** a 1-player raft crossing on the coast route
+- **WHEN** 5 s pass with the rider in the water
+- **THEN** the drift's reason is none and the sea is not slid
+
+### Requirement: Drift reason on every peer
+The drift's reason (no current, the whole push, the steered share, held by a navigator, the wrong wind) SHALL be the host's and SHALL reach every peer in the crossing's play state as soon as it changes. A client SHALL run the offset forward at that reason's rate between messages, never past the overshoot line, and SHALL take the host's offset on every message. A malformed reason SHALL be ignored.
+
+#### Scenario: A client hears the reason change
+- **GIVEN** a host and a client on a Gulf Stream crossing with a navigator aboard
+- **WHEN** the navigator loses what made them one
+- **THEN** the client's drift reason turns to steered and its offset grows between messages, staying with the host's
+
+### Requirement: Drift gauge on the crossing HUD
+On a route that drifts, the crossing HUD's strip SHALL grow a drift gauge under its track that fills east with the share of the way to the overshoot line, orange and then alert red at the tuning's warn share, and the line row SHALL move down under the grown strip. On a route with no current the strip SHALL be as before.
+
+#### Scenario: The coast strip is unchanged
+- **GIVEN** a 1-player raft crossing on the coast route
+- **WHEN** the HUD lays out
+- **THEN** the strip has its usual rect and no drift gauge
+
+### Requirement: Overshoot warning line
+While the vessel is still pushed and has drifted at least the warn share, the crossing HUD's line SHALL say "¡Nos vamos pa'l este!". When a navigator aboard starts holding the course it SHALL say "¡Rumbo aguantao, asere!" for the usual line time, and no warning SHALL show while the course is held. The drift line SHALL come after every other line, and both SHALL fit the row (at most 29 characters). The same holds with exactly 1 player.
+
+#### Scenario: A lone rider is warned and a navigator cancels it
+- **GIVEN** exactly one player, offline, steering a tarp-sail raft just short of the warn share
+- **WHEN** the raft drifts past it, and then the rider takes the compass and the charts
+- **THEN** the line says "¡Nos vamos pa'l este!" and the gauge is alert red, then "¡Rumbo aguantao, asere!", then nothing once the tell's time is up, and the raft drifts no more
+
+### Requirement: The cutter closes the coast
+The host SHALL add one cutter beat to the plan of a crossing that closes an act its tuning lists (the coast), in a window no other beat shares, clear of a squall's blow. When no window fits, no cutter SHALL come, and if a squall was the reason the riders SHALL be told the cutter stayed in port.
+
+#### Scenario: The crossing out of the coast meets the cutter
+- **GIVEN** a party on the coast cay, the last island of act 1
+- **WHEN** it launches for the first reef
+- **THEN** the crossing's plan holds one cutter beat with no other beat in its window
+
+#### Scenario: Other crossings do not
+- **GIVEN** a party on the sandbar or on a reef inside act 2
+- **WHEN** it launches
+- **THEN** the plan holds no cutter beat
+
+### Requirement: The cutter's sweep
+The riders SHALL be warned when the crossing starts and again before the sweep, by the cutter's light and its loudhailer. During the sweep, a beam SHALL swing from the cutter's side to just past the vessel's line. The vessel SHALL be spotted after its lit time only while a rider aboard is untied and out of the water.
+
+#### Scenario: A lone rider ties down
+- **GIVEN** one offline player on the raft, tied down before the sweep
+- **WHEN** the beam passes over the raft
+- **THEN** the raft is not spotted and the crossing goes on
+
+#### Scenario: A lone rider paddles to the dark side
+- **GIVEN** one offline player paddling to the side away from the cutter, past the beam's reach
+- **WHEN** the sweep runs
+- **THEN** the raft is never lit and is not spotted
+
+### Requirement: The cutter's chase and ram
+A spotted vessel SHALL be chased for the chase time, and then rammed unless it is on the dark side, past the beam's reach. A ram SHALL capture every living rider and end the crossing as caught, and the existing capture rules SHALL decide the rest: La captura, then a release or a restart of the previous island with nothing beached.
+
+#### Scenario: A lone rider who ignores it is sent back
+- **GIVEN** one offline player standing aboard while the beam sweeps
+- **WHEN** they do nothing
+- **THEN** they are captured, the crossing ends caught, and La captura plays
+
+#### Scenario: Spotted, but gone into the dark
+- **GIVEN** a spotted raft
+- **WHEN** a rider paddles it to the dark side before the chase ends
+- **THEN** the cutter loses it and the crossing goes on
+
+### Requirement: The cutter on every peer
+The cutter's phase, lit time, spot time and outcome SHALL travel in the crossing's play state. Every peer SHALL draw the beam from the beat and the crossing clock. A malformed state SHALL change nothing.
+
+#### Scenario: A client sees the chase
+- **GIVEN** a host whose cutter spotted the raft
+- **WHEN** a client applies the host's play state
+- **THEN** the client's cutter is chasing, with the same spot time
+
+### Requirement: The Strait
+The host SHALL build the final crossing's plan as the Strait: a last stretch put in before the reef line, which stays last; a squall when the sky brought none and its warning fits; at least two shark passes; and the cutter's last pass in the last stretch. The HUD SHALL open the final crossing with a line naming what comes. Every other crossing SHALL be left as rolled.
+
+#### Scenario: A lone balsero answers every beat
+- **GIVEN** one offline player on the final crossing's raft
+- **WHEN** they tie down for the squall and the cutter's sweep and shoo each fin
+- **THEN** the crossing ends with the raft whole, nobody caught, and the party lands
+
+#### Scenario: The Strait's plan
+- **GIVEN** a rolled final crossing of 120 s
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 150 s, holds a squall, two shark passes and the cutter's last pass, and its reef line comes last
+
+### Requirement: The Gulf Stream on the final crossing
+On the final crossing, every peer SHALL give a vessel with less current of its own the Strait's current, from what it already knows (the session's island keeper). The built drift's rules SHALL apply: riders aboard cut it, a navigator cancels it, and the overshoot costs energy on landing. Swimmers' routes SHALL keep their own.
+
+#### Scenario: A raft in the Stream
+- **GIVEN** one offline player aboard a raft on the final crossing
+- **WHEN** 10 s pass
+- **THEN** the raft has drifted east by the steered share of the Strait's current
+
+### Requirement: The cutter's sprite
+The cutter SHALL be drawn from a sprite sheet made by the art pipeline (`tools/art`). Its frames are side-on, with the bow toward the vessel, so the hull is mirrored on the east side:
+- while called, its lamp blinks lit and dark;
+- in the sweep, its lamp is lit;
+- in the chase, its siren flashes;
+- as it leaves, it trails its wake.
+
+Each frame is picked from the cutter's phase and the crossing clock, so every peer shows the same frame. The rows under its water line are cut like the deck's. The searchlight SHALL still be drawn in code under the hull: a cone from the sheet's lens pixel to the beam's lane, then the band down the sea. Solo the same.
+
+#### Scenario: Solo, the cutter sweeps
+- **GIVEN** one offline player on a crossing whose cutter comes from the east
+- **WHEN** its sweep begins
+- **THEN** the cutter's sprite shows mirrored at the east edge with its lamp lit, and the beam starts at its lens
