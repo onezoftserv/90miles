@@ -26,6 +26,16 @@ const PATH: String = "res://resources/light_tuning.tres"
 @export var edge_tiles: float = 1.5
 ## How many hard steps that edge has.
 @export var edge_steps: int = 3
+## mar-de-luna: at sea the night is moonlit (Don't Starve Together's full moon, wiki "Moon Cycle/DST",
+## lights the night enough to move without fire): a rider's screen is this dark, with this much night
+## sight round them, instead of the island's.
+@export_range(0.0, 1.0) var sea_darkness: float = 0.45
+@export var sea_night_sight_tiles: float = 6.0
+## mar-de-luna: what comes down the lanes glints in the dark: a rock, debris or floating piece clears
+## this many tiles past its half width; the cutter lights its hull and, every `beam_glint_step_tiles`,
+## the band its beam lays down the sea.
+@export var glint_tiles: float = 0.75
+@export var beam_glint_step_tiles: float = 2.5
 ## Seconds the dark takes to come on or lift when the phase changes.
 @export var fade_s: float = 6.0
 ## A lit fire clears this many tiles; 0 uses the fire's company radius.

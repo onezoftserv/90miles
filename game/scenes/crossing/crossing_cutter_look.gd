@@ -146,6 +146,34 @@ func lamp_point() -> Vector2:
 	return rect.position + _art.cutter_lamp(crossing.cutter.side_sign(crossing) > 0.0) + Vector2(0.5, 0.5)
 
 
+## mar-de-luna: what the cutter lights through the night's dark (drawing only), in world px as
+## (x, y, radius): its hull's middle, then points down the band its beam lays on the sea, every
+## `step_tiles`. Empty while it is not on the sea.
+func glints(step_tiles: float) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	var rect := hull_rect()
+	if rect.size == Vector2.ZERO:
+		return found
+	var to_world: Transform2D = (get_parent().get_parent() as Node2D).global_transform if get_parent() != null and get_parent().get_parent() is Node2D else Transform2D.IDENTITY
+	var middle: Vector2 = to_world * rect.get_center()
+	found.append(Vector3(middle.x, middle.y, rect.size.length() * 0.5))
+	var crossing := get_parent() as Crossing
+	var lane: float = crossing.cutter.beam_lane(crossing)
+	if is_nan(lane):
+		return found
+	var tile: float = Crossing.TILE_PX
+	var sea: Rect2 = crossing.sea_rect()
+	var beam_x: float = crossing.deck_center().x + (lane - crossing.steer.position) * tile
+	var radius: float = (crossing.cutter.tuning.beam_half_tiles + 0.5) * tile
+	var y: float = minf(rect.end.y, sea.end.y)
+	var step_px: float = maxf(step_tiles, 0.5) * tile
+	while y <= sea.end.y:
+		var at: Vector2 = to_world * Vector2(beam_x, y)
+		found.append(Vector3(at.x, at.y, radius))
+		y += step_px
+	return found
+
+
 ## Shows the hull's frame as it is now.
 func step() -> void:
 	var crossing := get_parent() as Crossing
