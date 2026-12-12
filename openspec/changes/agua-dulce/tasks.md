@@ -39,7 +39,7 @@
 ## 8. Docs and checks
 
 - [x] 8.1 Docs: `GAME_DESIGN.md` (thirst restores, core recipes), `ITEMS.md` (water table, plastic jug, nailon, tarp), `ISLANDS.md` (the reef's nailon); `TASKS.md` ticks; verify by reading the diffs
-- [ ] 8.2 Import twice clean, smoke run, the new and touched GUT scripts, the art tool tests; verify all pass locally (the full suite runs in CI)
+- [x] 8.2 Import twice clean, smoke run, the new and touched GUT scripts, the art tool tests, the four-process co-op whole run (party 4, seed 1); verify all pass locally (the full suite runs in CI)
 
 ## Workflow follow-up
 
