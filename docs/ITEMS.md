@@ -40,11 +40,12 @@ Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where th
 
 - The coco plum is *hicaco*, one of the plants below; it was listed twice.
 - Raw crab and raw fish cook into their cooked forms in 20 s at a fire (`cooks_into`, no recipe). Cooked forms carry no risk.
+- **Roasting** (`a-la-brasa`, 2026-12-12): every fire, a fogatica included, has sticks. At a lit fire, a press with raw fish, crab, hutía or turtle eggs in hand puts that stack on them, up to 3 of one kind ("Asar:"); they roast in their own `cook_time_s` (fish and crab 20 s, hutía 25 s, eggs 15 s) while the fire burns, and more put on starts the roast over. A press with an empty hand or other food that roasts takes them off ("Quitar del fuego:"); with wood or a tool in hand the fire's own prompts answer. A raw piece spoils on the sticks; a roasted one comes off with half the spoilage built up undone, a rotten one rotten. The pot and the sticks never share a fire, and a dying fogatica drops what was on its sticks.
 - Every poison in these tables is the raw-food profile: 20 health over 30 s.
 - "Oysters (6)" and "Bird eggs (5)" are stack sizes.
 - Canned food opens with anything that opens cans (the knife or the pliers), one use per can.
 - Oysters cut (bleeding) whoever picks them up without hand protection. Red tide, the Pescador's exemption and the ex-militar spotting wild tobacco wait for the batches that build them.
-- The game rolls none of these risks yet: chances, statuses, pick-up effects and cooking are data until the `item-effects-runtime` change.
+- The game rolls none of these risks yet: chances, statuses and pick-up effects are data until the `item-effects-runtime` change. Cooking at a fire runs since `a-la-brasa`.
 
 ### Food that keeps (`salpreso`, `la-nasa`, `enredado`; 2026-12-10)
 

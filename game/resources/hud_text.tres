@@ -97,6 +97,8 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"caldero_distil": PackedStringArray("Destilar agua de mar:", "Distil seawater:"),
 &"rack_hang": PackedStringArray("Tender al sol:", "Hang in the sun:"),
 &"rack_take": PackedStringArray("Recoger del tendedero:", "Take off the rack:"),
+&"roast_put": PackedStringArray("Asar:", "Roast:"),
+&"roast_take": PackedStringArray("Quitar del fuego:", "Take off the fire:"),
 &"raft_job": PackedStringArray("Trabajar en", "Work on"),
 &"raft_work": PackedStringArray("Arreglar", "Fix up"),
 &"shoo": PackedStringArray("Espantar", "Shoo"),
