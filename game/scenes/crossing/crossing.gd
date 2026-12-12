@@ -118,6 +118,8 @@ var _bow_s: Dictionary[int, float] = {}
 ## Host: the peers that have this crossing, so the only ones sent its messages (crossing-late-join).
 var _recipients: Array[int] = []
 var _peers: Array[int] = []
+## Host: el-salvavidas, the riders clinging to a broken raft's inner tubes.
+var _clinging: Dictionary[int, bool] = {}
 var _states: Dictionary[int, int] = {}
 var _points: Dictionary[int, Interactable] = {}
 var _lash: RescuePoint
@@ -969,7 +971,38 @@ func _on_broke() -> void:
 	_sync_plug_points()
 	for peer: int in _peers:
 		throw_in(peer)
+	_grab_wreck()
 	_dirty = true
+
+
+# el-salvavidas: a raft's inner tubes float on after it breaks. The first `wreck_floats` riders in the
+# water who wear no float of their own cling to one for the rest of the crossing.
+func _grab_wreck() -> void:
+	if route == null or route.vessel != DataEnums.Vessel.RAFT:
+		return
+	var left: int = tuning.wreck_floats
+	for peer: int in _peers:
+		if left <= 0:
+			return
+		var body := body_of(peer)
+		if body == null or body.meters.dead or rider_state(peer) != Rider.IN_WATER or Flotador.worn(body) != null:
+			continue
+		_clinging[peer] = true
+		left -= 1
+
+
+## el-salvavidas: whether `peer` clings to a broken raft's inner tube (host).
+func clinging(peer: int) -> bool:
+	return _clinging.has(peer)
+
+
+# The float row `body` swims with: their own, else the wreck's tube while they cling to it.
+func _float_row(body: PlayerBody) -> FloatRow:
+	var own: FloatRow = Flotador.worn(body)
+	if own != null or not _clinging.has(peer_of(body)):
+		return own
+	var rows := FloatTable.standard()
+	return rows.row_for(tuning.wreck_float_item) if rows != null else null
 
 
 # Clients: the host says the vessel broke; the deck's cells are deep water here too.
@@ -1073,10 +1106,12 @@ func _tick_rider(peer: int, delta: float) -> void:
 # Keeping up with the vessel is swimming whether or not the rider moves; with no energy left the
 # rider floats and drowns.
 func _swim(body: PlayerBody, delta: float) -> void:
-	# relleno-de-goma: a float worn on the body halves what the water takes.
-	body.meters.spend_energy(tuning.pace_drain_per_s * route.swim_drain_multiplier * Flotador.sea_drain_factor(body) * delta)
+	# relleno-de-goma: a float worn on the body halves what the water takes; el-salvavidas: so does
+	# clinging to a broken raft's tube.
+	var row: FloatRow = _float_row(body)
+	body.meters.spend_energy(tuning.pace_drain_per_s * route.swim_drain_multiplier * (row.sea_drain_factor if row != null else 1.0) * delta)
 	if body.meters.energy <= EPSILON_S:
-		body.meters.harm(tuning.drown_health_per_s * Flotador.drown_factor(body) * delta, DeathCause.DROWNING)
+		body.meters.harm(tuning.drown_health_per_s * (row.drown_factor if row != null else 1.0) * delta, DeathCause.DROWNING)
 	if integrity.intact() and deck_rect().has_point(body.global_position):
 		body.global_position = _edge_outside(body.global_position, deck_rect())
 	for peer: int in boards:

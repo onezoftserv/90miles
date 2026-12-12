@@ -11,6 +11,14 @@ sea_drain_factor = 0.5
 drown_factor = 0.5
 board_hold_factor = 0.5
 
+[sub_resource type="Resource" id="Row_wreck"]
+script = ExtResource("2_row")
+item_id = &"raft_wreck"
+swim_speed_factor = 1.0
+sea_drain_factor = 0.5
+drown_factor = 0.5
+board_hold_factor = 1.0
+
 [resource]
 script = ExtResource("1_table")
-rows = Array[ExtResource("2_row")]([SubResource("Row_tube")])
+rows = Array[ExtResource("2_row")]([SubResource("Row_tube"), SubResource("Row_wreck")])

@@ -370,6 +370,8 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
 - [x] Rebalance with the run bot (2026-12-12; measured over seeds 1–20, numbers in each change's design.md):
   - [x] `la-medida`: the run bot plays runs carried from earlier runs (`--meta[=<level>]`, `--meta-parts=`, `--sight=`); "careful" is measured as a careful player who explores (`--sight=11`); the permanent layer trimmed (carried skills stop at level 2, the knot 15%, one rank of Pomo, Soga and Cuero); island 6's tour 225 s (target 220–280). After: careful 11/20 solo and 9/20 in four, a veteran 10 and 12, a novice 1 and 0, a novice at top Experiencia 7 and 9.
   - [x] `el-rastro`: a shore soldier that searched where it lost you reads your tracks once (10 tiles of land; water keeps none)
+  - [x] `el-salvavidas`: a broken raft's two inner tubes float on; the first two riders in the water without a float cling to them (half the keeping-up cost, half the drowning). The run bot now slips away from a chasing soldier and stands itself up from a last stand. Novice at top Experiencia 10/20 solo and 11 in four (8 and 10 without tubes); tracking measured with the slipping bot: no change for a careful player (with and without: 12 and 12 solo, 8 and 10 in four)
+  - [ ] A clinging swimmer's look on the crossing
   - [ ] A played run by the owner; host and client by hand
 
 ## 10. Content batches (data entry, parallel to milestones C–E)

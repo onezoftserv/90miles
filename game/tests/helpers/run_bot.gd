@@ -70,6 +70,12 @@ const SAFE_TILES: float = 0.3
 ## The tasks that work on a node of the island.
 const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
+## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
+## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
+## track reach (its patrol's `track_tiles` plus this margin) and hides there; the novice stays where
+## it hid. Either then hides for HIDE_S before going back to its errands.
+const SLIP_MARGIN_TILES: float = 2.0
+const HIDE_S: float = 20.0
 ## The novice explores in blocks of this many tiles a side.
 const BLOCK_TILES: int = 10
 ## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
@@ -100,6 +106,8 @@ class Agent extends RefCounted:
 	var swim_since_s: float = -1.0
 	var repath: bool = false
 	var meter_s: float = 0.0
+	## la-huida: walks its path at a run (a slip from a soldier).
+	var running: bool = false
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -634,11 +642,20 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if body.meters.dead or session.has_left(agent.peer) or body.left_island:
 		body.intent = MoveIntent.new()
 		return
+	# la-huida (2026-12-12): in a solo last stand a body that carries something that stands a downed
+	# player up uses it on itself, as the last stand's prompt says.
+	if body.meters.last_stand and policy != Policy.IDLE:
+		_clear(agent)
+		body.intent = MoveIntent.new()
+		_self_revive(agent)
+		return
 	if body.downed or body.captive or body.taken:
 		_clear(agent)
 		body.intent = MoveIntent.new()
 		return
 	if policy != Policy.IDLE and _evade(agent):
+		return
+	if policy != Policy.IDLE and _slip(agent):
 		return
 	if agent.repath:
 		agent.repath = false
@@ -665,6 +682,64 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if agent.task.is_empty():
 		_choose(agent)
 	_run_task(agent)
+
+
+# la-huida: the soldier chasing `body`, or null.
+func _hunter(body: PlayerBody) -> Creature:
+	for boat: Creature in LaunchSight.boats_of(session):
+		var route := boat.brain as PatrolRoute
+		if route == null:
+			continue
+		for soldier: Creature in route.soldiers:
+			if not is_instance_valid(soldier):
+				continue
+			var brain := soldier.brain as SearchCapture
+			if brain != null and brain.state == SearchCapture.State.CHASE and brain.target == body:
+				return soldier
+	return null
+
+
+# la-huida: a chased body runs for cover; a broken chase sends the careful bot on past the soldier's
+# track reach. True while this drives the body.
+func _slip(agent: Agent) -> bool:
+	var body := agent.body
+	var hunter: Creature = _hunter(body)
+	if hunter != null:
+		if agent.task != &"slip":
+			_clear(agent)
+			_begin_run_to(agent, &"slip", _cover_near(body, body.global_position, 0.0))
+			_note("peer %d: slips from a soldier" % agent.peer)
+			agent.other = int(hunter.data.patrol.track_tiles + SLIP_MARGIN_TILES) if hunter.data.patrol != null else 0
+		_run_task(agent)
+		return true
+	if agent.task == &"slip":
+		var reach: int = agent.other
+		_clear(agent)
+		if policy == Policy.ATTENTIVE and reach > 0:
+			_begin_run_to(agent, &"hide", _cover_near(body, body.global_position, float(reach)))
+		else:
+			_begin_run_to(agent, &"hide", body.global_position)
+		agent.wait_s = HIDE_S
+	return false
+
+
+# Cover (scrub or mangrove) nearest `body` by walking that is at least `away_tiles` from `from`; where
+# it stands when there is none.
+func _cover_near(body: PlayerBody, from: Vector2, away_tiles: float) -> Vector2:
+	var at: Vector2 = _nearest_cell(body, func(cell: Vector2i) -> bool:
+		var terrain: DataEnums.Terrain = _built.terrain.terrain_at(cell)
+		return (terrain == DataEnums.Terrain.SCRUB or terrain == DataEnums.Terrain.MANGROVE) and _center(cell).distance_to(from) >= away_tiles * TILE)
+	return at if at != Vector2.INF else body.global_position
+
+
+func _begin_run_to(agent: Agent, task: StringName, at: Vector2) -> void:
+	agent.task = task
+	agent.target = null
+	agent.goal = at
+	agent.task_s = 0.0
+	agent.arrived = false
+	agent.running = true
+	agent.path = _path(agent.body.global_position, at, agent.body.meters.energy)
 
 
 # A pinching crab holds whoever stays within a tile and a half of it, and a man o' war stings whoever
@@ -714,6 +789,7 @@ func _clear(agent: Agent) -> void:
 	agent.wait_s = 0.0
 	agent.other = 0
 	agent.repath = false
+	agent.running = false
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
 
@@ -1049,6 +1125,17 @@ func _gull_safe(at: Vector2) -> bool:
 	return true
 
 
+func _self_revive(agent: Agent) -> void:
+	for index: int in agent.body.inventory.slots.size():
+		var item := ItemUser.item_at(agent.body, index)
+		if item == null:
+			continue
+		var use: int = UsePlan.first_reviving_use(item, false)
+		if use >= 0 and _use(agent, index, use, 0):
+			_note("peer %d: stands up from a last stand" % agent.peer)
+			return
+
+
 func _try_revive(agent: Agent) -> bool:
 	for other: Agent in agents:
 		if other == agent or not other.body.meters.downed or other.body.meters.dead or other.body.left_island:
@@ -1352,8 +1439,13 @@ func _run_task(agent: Agent) -> void:
 				_clear(agent)
 		&"shallows":
 			pass
-		&"cover":
+		&"cover", &"slip":
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+		&"hide":
+			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+			agent.wait_s -= dt
+			if agent.wait_s <= 0.0:
+				_clear(agent)
 		&"launch":
 			_launch(agent)
 
@@ -1421,9 +1513,11 @@ func _walk(agent: Agent) -> bool:
 		return true
 	# A full stride, or the part of one that lands on the waypoint.
 	var to: Vector2 = agent.path[0] - body.global_position
-	var speed: float = (MovementModel.CRAWL_SPEED if body.meters.energy <= MovementModel.EXHAUSTED_EPSILON else MovementModel.WALK_SPEED) * body.meters.speed_factor()
+	var exhausted: bool = body.meters.energy <= MovementModel.EXHAUSTED_EPSILON
+	var run: bool = agent.running and not exhausted
+	var speed: float = (MovementModel.CRAWL_SPEED if exhausted else (MovementModel.RUN_SPEED if run else MovementModel.WALK_SPEED)) * body.meters.speed_factor()
 	var stride_px: float = maxf(speed * dt * TILE, 0.001)
-	body.intent = MoveIntent.create(to / stride_px if to.length() < stride_px else to.normalized(), false, false, false)
+	body.intent = MoveIntent.create(to / stride_px if to.length() < stride_px else to.normalized(), run, false, false)
 	return false
 
 
