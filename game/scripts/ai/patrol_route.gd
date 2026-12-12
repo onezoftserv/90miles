@@ -81,6 +81,9 @@ var soldiers: Array[Creature] = []
 var seated: Array[PlayerBody] = []
 var member_index: int = 0
 var member_count: int = 1
+## los-cuatro: whether this boat sweeps at the vigilance's sweep level. The island's own boats do; the
+## extra boats a bigger party brings (Patrol count: one more per 2 players) never do. Host only.
+var sweeps: bool = true
 
 var _creature: Creature = null
 var _world: CreatureWorld = null
@@ -308,7 +311,7 @@ func _watch_vigilance() -> void:
 	_period_s = _patrol.vigil_period_s(level, PatrolLoop.period_s(_patrol, PatrolLoop.experiencia_level()))
 	if clock_s >= _period_s:
 		clock_s = 0.0
-	if _patrol.vigil_sweep_level > 0 and level >= _patrol.vigil_sweep_level and not _swept:
+	if sweeps and _patrol.vigil_sweep_level > 0 and level >= _patrol.vigil_sweep_level and not _swept:
 		_sweep_due = true
 
 
@@ -318,7 +321,8 @@ func sweep_due() -> bool:
 
 
 # The sweep: on its lap, the first time it can (a squad, somewhere to land it, none ashore on the
-# island), the boat docks and lands its squad with no alert and no last known position. Once per boat.
+# island), the boat docks and lands its squad with no alert and no last known position. Once per boat
+# of the island's own (`sweeps`).
 func _try_sweep() -> void:
 	if not _sweep_due or state != State.LAP:
 		return
