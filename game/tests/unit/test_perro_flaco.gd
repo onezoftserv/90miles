@@ -182,7 +182,7 @@ func test_the_bark_is_drawn_on_any_peer_from_the_synced_count() -> void:
 	var dog := rig.creature(&"stray_dog", Vector2i(3, 10))
 	var mood := dog.get_node(^"Mood") as CreatureMood
 	mood.step(0.1)
-	assert_eq(mood.shape, &"dog")
+	assert_eq(mood.shape, &"", "art-bestiario: the dog is drawn from its frames, the bark over them")
 	assert_eq(mood.barks_shown, 0)
 	dog.voice_serial = 1
 	mood.step(0.1)

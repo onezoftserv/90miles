@@ -34,13 +34,62 @@ air_lift_px = 15.0
 perch_state = &"perch"
 perch_lift_px = 34.0
 
+[sub_resource type="Resource" id="Resource_hutia"]
+script = ExtResource("2_entry")
+shadow_size = 1
+
+[sub_resource type="Resource" id="Resource_dog"]
+script = ExtResource("2_entry")
+shadow_size = 0
+
+[sub_resource type="Resource" id="Resource_colony"]
+script = ExtResource("2_entry")
+shadow_size = 3
+
+[sub_resource type="Resource" id="Resource_morena"]
+script = ExtResource("2_entry")
+foot_px = 7.0
+has_shadow = false
+water_line = true
+water_line_px = 19.0
+
+[sub_resource type="Resource" id="Resource_aguaviva"]
+script = ExtResource("2_entry")
+foot_px = 7.0
+has_shadow = false
+water_line = true
+water_line_px = 11.0
+
+[sub_resource type="Resource" id="Resource_picua"]
+script = ExtResource("2_entry")
+has_shadow = false
+water_line = true
+water_line_px = 7.0
+
+[sub_resource type="Resource" id="Resource_tigre"]
+script = ExtResource("2_entry")
+foot_px = 11.0
+has_shadow = false
+water_line = true
+water_line_px = 15.0
+one_shots = Dictionary[StringName, StringName]({
+&"retreat": &"strike"
+})
+
 [resource]
 script = ExtResource("1_art")
 entries = Dictionary[StringName, Resource]({
+&"aguaviva": SubResource("Resource_aguaviva"),
 &"crab_nest": SubResource("Resource_nest"),
 &"land_crab": SubResource("Resource_crab"),
 &"raid_crab": SubResource("Resource_crab"),
 &"reef_shark": SubResource("Resource_shark"),
-&"el_tigre": SubResource("Resource_shark"),
-&"seagull": SubResource("Resource_gull")
+&"el_tigre": SubResource("Resource_tigre"),
+&"fisherman_dog": SubResource("Resource_dog"),
+&"gull_colony": SubResource("Resource_colony"),
+&"hutia": SubResource("Resource_hutia"),
+&"morena": SubResource("Resource_morena"),
+&"picua": SubResource("Resource_picua"),
+&"seagull": SubResource("Resource_gull"),
+&"stray_dog": SubResource("Resource_dog")
 })
