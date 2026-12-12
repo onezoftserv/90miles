@@ -93,7 +93,7 @@ func test_solo_sandbar_mornings_never_bring_the_trade_wind() -> void:
 
 func test_solo_reef_morning_brings_the_trade_wind_and_the_sail() -> void:
 	var body := _start()
-	var reef: GeneratedIsland = IslandGenerator.generate(shell.travel.run_seed(), REEF_INDEX, ReefSamples.chain())
+	var reef: GeneratedIsland = ReefSamples.dressed(shell.travel.run_seed(), REEF_INDEX)
 	shell.session.travel_to(String(REEF), REEF_INDEX, reef.island_hash, {1: ARRIVAL}, 100.0)
 	await wait_process_frames(2)
 	assert_eq(shell.island.layout.chain_family, F.REEF, "on the reef")

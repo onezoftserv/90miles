@@ -63,3 +63,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: raft_fittings.png (the fittings on a raft, five 32x20 frames: the toldo's blue tarp stretched on sticks with a sag down its middle and knotted corners, a tube fender lashed upright with two turns of rope, the clavazón's nailed cross plank, a blue float drum on its side lashed with rope, and an inner tube's arc stuffed under the bow); raft_sail.png (the tarp sail on its mast, three 32x32 frames: the blue tarp hung square from a driftwood yard and bellied by the wind, furled on the yard and tied, and torn to strips); and their _frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas reef landmarks (parajes-del-arrecife)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: faro_muerto.png (the dead light: a stubby tower in faded red and white bands, its railed gallery, a lantern with one pane broken, an iron door ajar and a riveted plate, on a footing of rocks, 24x48); palo_de_los_nombres.png (the pole of names: a driftwood pole wedged in a cairn, a lashed crossbar, red, blue, white, green and yellow rags tied to it and names cut into the wood, 16x32). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py.

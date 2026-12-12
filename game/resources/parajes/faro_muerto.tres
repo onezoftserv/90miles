@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_eggs"]
+script = ExtResource("2_spawn")
+ref_id = &"bird_eggs"
+count = Vector2i(2, 3)
+chance = 0.7
+on_terrain = Array[int]([6, 3])
+within_tiles = 3
+apart_tiles = 1
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+chance = 0.6
+within_tiles = 2
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Una torre de hierro comía por el salitre, con la linterna rota allá arriba. Hace años que no le alumbra el camino a nadie; las gaviotas ponen al pie."
+description_en = "An iron tower eaten by salt, its lantern broken up top. It has not lit anyone's way in years; the gulls lay their eggs at its foot."
+chain_ids = Array[StringName]([&"reef_traps"])
+shore_tiles = Vector2i(1, 3)
+anchor_terrain = Array[int]([6, 3])
+ground = 6
+ground_cells = Vector2i(8, 14)
+ground_over = Array[int]([3, 7])
+landmark_id = &"faro_muerto"
+sign_es = "Una chapa remachá, comía de salitre: «LUZ AUTOMÁTICA. FUERA DE SERVICIO.» Debajo, alguien rayó con una piedra: «como to' allá»."
+sign_en = "A riveted plate, eaten by salt: «AUTOMATIC LIGHT. OUT OF SERVICE.» Below it someone scratched with a stone: «like everything back home»."
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_eggs"), SubResource("Resource_rope")])
+id = &"faro_muerto"
+name_es = "La luz muerta"
+name_en = "The dead light"

@@ -16,7 +16,8 @@ var body: PlayerBody
 
 ## `test` must have called NetManager.start_solo() and stopped the weather.
 func land(test: GutTest, settings_path: String) -> void:
-	var island: GeneratedIsland = ReefSamples.island(1)
+	# parajes-del-arrecife: the reef as a run builds it, dressed with its parajes.
+	var island: GeneratedIsland = ReefSamples.dressed(1)
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	test.add_child_autofree(shell)

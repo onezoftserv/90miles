@@ -43,6 +43,7 @@ script = ExtResource("1_paraje")
 description_es = "Un pedazo de monte bajo metido en la arena: uva caleta, yerba seca y, si tienes suerte, una jutía que se asusta hasta de su sombra."
 description_en = "A patch of low scrub out in the sand: sea grapes, dry grass and, with luck, a hutía that is scared of its own shadow."
 layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
+chain_ids = Array[StringName]([&"reef_traps"])
 shore_tiles = Vector2i(3, 99)
 anchor_terrain = Array[int]([7])
 ground = 7

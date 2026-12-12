@@ -2,9 +2,14 @@ class_name ParajeRulesData
 extends DataPart
 ## los-parajes: how a handmade island's empty ground is dressed from the run seed (ParajeDresser).
 ## Embedded in IslandLayoutData.parajes; a layout without it (the secret cay) is the same every run.
+## parajes-del-arrecife: also embedded in ChainData.parajes, for the islands a chain generates.
 
-## How many parajes the island gets (min, max), as many as fit.
+## How many parajes the island gets (min, max), as many as fit. (0, 0) lays none.
 @export var zones: Vector2i = Vector2i(3, 3)
+## parajes-del-arrecife: when above 0, the island's land reached on foot over this many cells is
+## how many parajes it gets, or one more, kept within `zones`: a bigger island gets more. 0 draws
+## the count within `zones` alone.
+@export var land_per_zone: int = 0
 ## A paraje's spot lies at least this many steps of walking from anything the layout already stands
 ## (a palm, a pick-up, a sign, a spawn...) and from the other parajes' spots.
 @export var empty_tiles: int = 12

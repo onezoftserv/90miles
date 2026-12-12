@@ -1,7 +1,8 @@
 class_name ParajeDresser
 extends RefCounted
 ## los-parajes: dresses the empty ground of a handmade island (the sandbar, the coast cay) from the
-## run seed, the same on every peer. The island's own places (everything its rows already stand, and
+## run seed, the same on every peer; parajes-del-arrecife: and of each generated reef, once it is
+## generated (`generated`). The island's own places (everything its rows already stand, and
 ## the ground within `keep_tiles` of them) stay exactly as drawn; the ground far from all of them gets
 ## parajes (ParajeData): a patch of their own ground, a landmark, what they hold, who lives there and
 ## sometimes a changed coast (a point grown out into the sea, a cove bitten in). Each run rolls which
@@ -46,6 +47,9 @@ var rules: ParajeRulesData
 var catalog: ContentCatalog
 var run_seed: int = 0
 var index: int = 0
+## parajes-del-arrecife: cells kept like the base's markers though no glyph marks them (a generated
+## island's POI anchors and centres).
+var keep_cells: Array[Vector2i] = []
 ## Each paraje laid, in order: {id: StringName, site: Vector2i}.
 var placed: Array[Dictionary] = []
 ## Why spots or parajes were given up (for tests and the report).
@@ -110,6 +114,45 @@ static func island(layout: IslandLayoutData, seed_value: int, island_index: int,
 	return made
 
 
+## parajes-del-arrecife: the generated island `island` (IslandGenerator) dressed with the chain's
+## `rules` for (`seed_value`, `island_index`): a new GeneratedIsland whose layout carries the parajes
+## and whose hash is the dressed layout's IslandLayoutWriter digest (also its art key); its POIs,
+## attempts and report are kept, the report gaining {parajes, parajes_notes, dressing_ms}. The POIs'
+## anchors and centres are kept like the layout's markers. `island` itself when the seed is 0, there
+## are no rules or nothing was laid.
+static func generated(island: GeneratedIsland, rules: ParajeRulesData, seed_value: int, island_index: int, content: ContentCatalog) -> GeneratedIsland:
+	if island == null or island.layout == null or rules == null or content == null or seed_value == 0:
+		return island
+	var started: int = Time.get_ticks_usec()
+	var dresser := ParajeDresser.new()
+	dresser.base = island.layout
+	dresser.rules = rules
+	dresser.catalog = content
+	dresser.run_seed = seed_value
+	dresser.index = island_index
+	for poi: Dictionary in island.pois:
+		for key: String in ["anchor", "centre"]:
+			var cell: Vector2i = poi.get(key, Vector2i(-1, -1))
+			if cell.x >= 0 and not dresser.keep_cells.has(cell):
+				dresser.keep_cells.append(cell)
+	var layout: IslandLayoutData = dresser.run()
+	if layout == island.layout:
+		return island
+	var made := GeneratedIsland.new()
+	made.layout = layout
+	made.built = IslandLayout.build(layout)
+	made.island_hash = IslandLayoutWriter.digest(layout)
+	layout.set_meta(IslandSource.ART_KEY_META, StringName(made.island_hash))
+	made.attempts = island.attempts
+	made.fallback = island.fallback
+	made.pois = island.pois.duplicate(true)
+	made.report = island.report.duplicate(true)
+	made.report["parajes"] = dresser.placed.duplicate(true)
+	made.report["parajes_notes"] = dresser.notes
+	made.report["dressing_ms"] = (Time.get_ticks_usec() - started) / 1000.0
+	return made
+
+
 ## Runs every step and returns the dressed layout (or the base when nothing was laid).
 func run() -> IslandLayoutData:
 	_read()
@@ -118,7 +161,7 @@ func run() -> IslandLayoutData:
 		return base
 	var zones_rng: RandomNumberGenerator = IslandSeeds.rng_for(run_seed, index, base.id, 0, STAGE_ZONES)
 	var pick_rng: RandomNumberGenerator = IslandSeeds.rng_for(run_seed, index, base.id, 0, STAGE_PICK)
-	var wanted: int = zones_rng.randi_range(maxi(0, rules.zones.x), maxi(0, rules.zones.y))
+	var wanted: int = _wanted(zones_rng)
 	var pool: Array[ParajeData] = _pool()
 	var given_up: Dictionary[int, bool] = {}
 	var tries: int = 0
@@ -135,14 +178,34 @@ func run() -> IslandLayoutData:
 	return _emit()
 
 
-## The parajes this island may roll, sorted by id.
+# How many parajes to lay: drawn within `zones`, or (parajes-del-arrecife, `land_per_zone` above 0)
+# the land reached on foot over `land_per_zone`, or one more, kept within `zones`.
+func _wanted(rng: RandomNumberGenerator) -> int:
+	var low: int = maxi(0, rules.zones.x)
+	var high: int = maxi(0, rules.zones.y)
+	if rules.land_per_zone <= 0:
+		return rng.randi_range(low, high)
+	var walked: PackedInt32Array = _walk()
+	var land: int = 0
+	for i: int in _ground.size():
+		if walked[i] >= 0 and LAND.has(_ground[i]):
+			land += 1
+	var count: int = land / rules.land_per_zone
+	return clampi(rng.randi_range(count, count + 1), low, high)
+
+
+## The parajes this island may roll, sorted by id: those naming its layout or (parajes-del-arrecife)
+## the chain that generated it.
 func _pool() -> Array[ParajeData]:
 	var found: Array[ParajeData] = []
+	var chain_id: StringName = StringName(base.get_meta(IslandLayoutWriter.CHAIN_META, &""))
 	for id: StringName in catalog.list_ids(CATALOG_TYPE):
 		if not rules.pool.is_empty() and not rules.pool.has(id):
 			continue
 		var paraje := catalog.get_entry(CATALOG_TYPE, id) as ParajeData
-		if paraje != null and paraje.layout_ids.has(base.id) and paraje.weight > 0.0:
+		if paraje == null or paraje.weight <= 0.0:
+			continue
+		if paraje.layout_ids.has(base.id) or not chain_id.is_empty() and paraje.chain_ids.has(chain_id):
 			found.append(paraje)
 	return found
 
@@ -167,6 +230,9 @@ func _read() -> void:
 		for x: int in mini(row.length(), _w):
 			if not plain.has(row[x]):
 				_marked[y * _w + x] = 1
+	for cell: Vector2i in keep_cells:
+		if _inside(cell):
+			_marked[_at(cell)] = 1
 	_taken = _marked.duplicate()
 	_keep.resize(_w * _h)
 	_keep.fill(0)
@@ -881,6 +947,9 @@ func _emit() -> IslandLayoutData:
 	layout.decor_glyphs = decor_glyphs
 	layout.creature_glyphs = creature_glyphs
 	layout.tide_pool_glyph = tide_pool_glyph
+	# Every note the base carries (a generated island's chain and climb) goes with it.
+	for key: StringName in base.get_meta_list():
+		layout.set_meta(key, base.get_meta(key))
 	layout.set_meta(PLACED_META, placed.duplicate(true))
 	layout.set_meta(BASE_META, base.id)
 	# The shelter art stands over the base's own roof, never a camp's.

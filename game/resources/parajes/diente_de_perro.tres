@@ -36,6 +36,7 @@ script = ExtResource("1_paraje")
 description_es = "Piedra de costa, filosa como un serrucho, que el mar se fue comiendo. En los charcos hay ostiones y cobos, y en las orillas secas, sal."
 description_en = "Shore rock as sharp as a saw, eaten away by the sea. The pools hold oysters and conch, and the dry rims hold salt."
 layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
+chain_ids = Array[StringName]([&"reef_traps"])
 shore_tiles = Vector2i(0, 2)
 anchor_terrain = Array[int]([6])
 coast = 1

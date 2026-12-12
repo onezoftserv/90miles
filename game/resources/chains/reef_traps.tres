@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="4_parajes"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -82,6 +83,15 @@ on_terrain = Array[int]([7])
 apart_tiles = 12
 group = &"scrub"
 
+[sub_resource type="Resource" id="Resource_parajes"]
+script = ExtResource("4_parajes")
+zones = Vector2i(2, 5)
+land_per_zone = 900
+empty_tiles = 10
+apart_tiles = 14
+keep_tiles = 5
+site_tiles = 6
+
 [resource]
 script = ExtResource("1_chain")
 id = &"reef_traps"
@@ -140,3 +150,4 @@ set_piece_chance = 0.0
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
+parajes = SubResource("Resource_parajes")

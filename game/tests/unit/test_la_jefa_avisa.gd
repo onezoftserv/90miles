@@ -131,7 +131,7 @@ func test_every_peer_reads_her_pass_from_the_play_state() -> void:
 
 func _land(index: int) -> GameShell:
 	NetManager.start_solo()
-	var island: GeneratedIsland = IslandGenerator.generate(1, index, ReefSamples.chain())
+	var island: GeneratedIsland = ReefSamples.dressed(1, index)
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child_autofree(shell)

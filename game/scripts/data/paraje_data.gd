@@ -1,10 +1,10 @@
 class_name ParajeData
 extends ContentData
 ## los-parajes: a place the dressing step lays on the empty ground of a handmade island (the
-## sandbar, the coast cay), rolled from the run seed (ParajeDresser): a patch of its own ground, a
-## landmark, what it holds, who lives there and sometimes a changed coast. Like a DST room with its
-## set piece, or a Brogue flavour machine. Files live in game/resources/parajes/; adding one is a
-## data edit.
+## sandbar, the coast cay) or, since parajes-del-arrecife, of a generated reef, rolled from the run
+## seed (ParajeDresser): a patch of its own ground, a landmark, what it holds, who lives there and
+## sometimes a changed coast. Like a DST room with its set piece, or a Brogue flavour machine.
+## Files live in game/resources/parajes/; adding one is a data edit.
 
 ## How the paraje changes the coast beside it.
 enum Coast {
@@ -25,6 +25,9 @@ enum Coast {
 @export_group("Where")
 ## The handmade layouts it may dress (ids in game/resources/islands/); empty means none.
 @export var layout_ids: Array[StringName] = []
+## parajes-del-arrecife: the chains whose generated islands it may dress (ids in
+## game/resources/chains/; the chain names its rules in ChainData.parajes); empty means none.
+@export var chain_ids: Array[StringName] = []
 ## Pick weight among the parajes that fit a spot.
 @export var weight: float = 1.0
 ## Least and most tiles (Chebyshev) from the anchor to water, after the coast change.
@@ -81,4 +84,5 @@ enum Coast {
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"layout_ids": &"islands",
+		&"chain_ids": &"chains",
 	}

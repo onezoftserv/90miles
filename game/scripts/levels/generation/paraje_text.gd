@@ -27,7 +27,7 @@ static func write(layout: IslandLayoutData) -> String:
 	glyphs.sort()
 	for glyph: String in glyphs:
 		lines.append("terrain %s %d" % [glyph, layout.terrain_glyphs[glyph]])
-	lines.append("shade %s" % _sorted_chars(layout.shade_glyphs))
+	lines.append("shade %s" % sorted_chars(layout.shade_glyphs))
 	lines.append("tidepool %s" % layout.tide_pool_glyph)
 	var entries: Array[IslandGlyphData] = layout.pickups.duplicate()
 	entries.sort_custom(func(a: IslandGlyphData, b: IslandGlyphData) -> bool: return a.glyph < b.glyph or a.glyph == b.glyph and String(a.item_id) < String(b.item_id))
@@ -41,7 +41,7 @@ static func write(layout: IslandLayoutData) -> String:
 	var signs: Array[IslandSignData] = layout.signs.duplicate()
 	signs.sort_custom(func(a: IslandSignData, b: IslandSignData) -> bool: return a.glyph < b.glyph)
 	for sign_data: IslandSignData in signs:
-		lines.append("sign %s %s %s %s" % [sign_data.glyph, _word(String(sign_data.look)), _word(sign_data.text_es), _word(sign_data.text_en)])
+		lines.append("sign %s %s %s %s" % [sign_data.glyph, word(String(sign_data.look)), word(sign_data.text_es), word(sign_data.text_en)])
 	var creatures: Array[String] = []
 	creatures.assign(layout.creature_glyphs.keys())
 	creatures.sort()
@@ -125,9 +125,9 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 					return null
 				var sign_data := IslandSignData.new()
 				sign_data.glyph = parts[0]
-				sign_data.look = StringName(_unword(parts[1]))
-				sign_data.text_es = _unword(parts[2])
-				sign_data.text_en = _unword(parts[3])
+				sign_data.look = StringName(unword(parts[1]))
+				sign_data.text_es = unword(parts[2])
+				sign_data.text_en = unword(parts[3])
 				signs.append(sign_data)
 			"creature":
 				if parts.size() != 2 or not _is_glyph(parts[0]):
@@ -151,13 +151,14 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	return layout
 
 
-# A field with no spaces: percent-encoded, "-" for empty.
-static func _word(text: String) -> String:
+## A field with no spaces, as the island texts write one: percent-encoded, "-" for empty.
+static func word(text: String) -> String:
 	return "-" if text.is_empty() else text.uri_encode()
 
 
-static func _unword(word: String) -> String:
-	return "" if word == "-" else word.uri_decode()
+## The text a `word` field stands for.
+static func unword(field: String) -> String:
+	return "" if field == "-" else field.uri_decode()
 
 
 static func _is_glyph(glyph: String) -> bool:
@@ -167,7 +168,8 @@ static func _is_glyph(glyph: String) -> bool:
 	return code > 32 and code < 127 and glyph != "\"" and glyph != "\\"
 
 
-static func _sorted_chars(text: String) -> String:
+## The distinct characters of `text`, sorted.
+static func sorted_chars(text: String) -> String:
 	var chars: Array[String] = []
 	for k: int in text.length():
 		if not chars.has(text[k]):

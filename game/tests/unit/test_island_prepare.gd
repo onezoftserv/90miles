@@ -16,7 +16,8 @@ func after_each() -> void:
 
 func test_a_prepared_island_is_the_island_generated_in_the_frame() -> void:
 	var chain := GameState.content.get_entry(&"chains", &"reef_traps") as ChainData
-	var direct: GeneratedIsland = IslandGenerator.generate(RUN_SEED, INDEX, chain, GameState.content)
+	# parajes-del-arrecife: the island made in the frame is generated, then dressed.
+	var direct: GeneratedIsland = IslandSource.reef_island(chain, INDEX, RUN_SEED, GameState.content)
 	IslandSource.prepare(&"reef_traps", INDEX, RUN_SEED)
 	assert_true(IslandSource.is_preparing(&"reef_traps", INDEX, RUN_SEED), "under way on a thread")
 	var resolved: Dictionary = IslandSource.resolve(&"reef_traps", INDEX, RUN_SEED)

@@ -53,3 +53,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: raft_fittings.png and raft_sail.png (the raft's fittings drawn as fittings in place of the item icons that stood in for them, and the tarp sail in its three states; drawn by hand, pixel by pixel, in master palette colours)
+
+Work: 90 Millas reef landmarks hand work (parajes-del-arrecife)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: faro_muerto.png (24x48: a stubby light tower in faded red and white bands with its gallery, broken lantern, door and plate, on rocks); palo_de_los_nombres.png (16x32: a driftwood pole in a cairn with a crossbar, tied rags and cut names), in master palette colours; the builder rims them

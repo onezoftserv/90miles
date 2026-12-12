@@ -3,6 +3,9 @@ extends RefCounted
 ## island-generator design §2: turns a generated grid and its placements into an in-memory
 ## IslandLayoutData, writes any such layout as one canonical text (its SHA-256 is the island
 ## hash) and parses that text back, refusing anything the writer would not have written.
+## parajes-del-arrecife: a generated island dressed with parajes (ParajeDresser.generated) also
+## writes what the dressing stood (tide pools, decor, signs, creatures and the shelter's shade) in
+## lines of its own after the rest; an island as generated has none, so its text stays as it was.
 
 const T := DataEnums.Terrain
 const LEGEND: String = "legend"
@@ -19,14 +22,17 @@ const MAX_CELLS: int = 128
 const CHAIN_META: StringName = &"chain_id"
 const CLIMB_META: StringName = &"climb_poi"
 const CLIMB_HOLD_S: float = 2.0
+## parajes-del-arrecife: ground a dressing may paint that the generator never does.
+const DRESSED_TERRAIN: Array[int] = [T.DUNE]
 
 
-## The full alphabet: every glyph the writer may put in a row.
+## The full alphabet: every glyph the writer may put in a row (parajes-del-arrecife: the glyphs a
+## dressing adds included).
 static func alphabet() -> String:
 	var glyphs: String = ""
 	for glyph: String in TERRAIN_GLYPHS.values():
 		glyphs += glyph
-	return glyphs + LANDING_GLYPHS + RAFT_GLYPH + PALM_GLYPH + POOL
+	return glyphs + LANDING_GLYPHS + RAFT_GLYPH + PALM_GLYPH + POOL + ParajeDresser.ALPHABET
 
 
 ## The layout of a placed island: id `<chain id>_<index>`, names from the chain, no next island.
@@ -149,7 +155,34 @@ static func write(layout: IslandLayoutData) -> String:
 	lines.append("family %d" % layout.chain_family)
 	lines.append("chain %s" % layout.get_meta(CHAIN_META, &""))
 	lines.append("id %s" % layout.id)
+	lines.append_array(_dressing_lines(layout))
 	return "\n".join(lines)
+
+
+# parajes-del-arrecife: what a dressing stood, sorted by glyph: `tidepool <glyph>`, one `decor <glyph>
+# <look>`, `sign <glyph> <look> <es> <en>` (ParajeText's words) and `creature <glyph> <id>` each, and
+# `shelter <glyphs>`. None for an island as generated, whose text (and hash) stays as it was.
+static func _dressing_lines(layout: IslandLayoutData) -> PackedStringArray:
+	var lines := PackedStringArray()
+	if not layout.tide_pool_glyph.is_empty():
+		lines.append("tidepool %s" % layout.tide_pool_glyph)
+	var decor: Array[String] = []
+	decor.assign(layout.decor_glyphs.keys())
+	decor.sort()
+	for glyph: String in decor:
+		lines.append("decor %s %s" % [glyph, layout.decor_glyphs[glyph]])
+	var signs: Array[IslandSignData] = layout.signs.duplicate()
+	signs.sort_custom(func(a: IslandSignData, b: IslandSignData) -> bool: return a.glyph < b.glyph)
+	for sign_data: IslandSignData in signs:
+		lines.append("sign %s %s %s %s" % [sign_data.glyph, ParajeText.word(String(sign_data.look)), ParajeText.word(sign_data.text_es), ParajeText.word(sign_data.text_en)])
+	var creatures: Array[String] = []
+	creatures.assign(layout.creature_glyphs.keys())
+	creatures.sort()
+	for glyph: String in creatures:
+		lines.append("creature %s %s" % [glyph, layout.creature_glyphs[glyph]])
+	if layout.has_meta(IslandLayout.SHELTER_META):
+		lines.append("shelter %s" % ParajeText.sorted_chars(String(layout.get_meta(IslandLayout.SHELTER_META))))
+	return lines
 
 
 ## The island hash: the SHA-256 of the canonical text, 64 lowercase hex characters.
@@ -179,6 +212,9 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	var glyph_terrain: Dictionary[String, DataEnums.Terrain] = {}
 	var pickups: Array[IslandGlyphData] = []
 	var routes: Array[StringName] = []
+	var decor: Dictionary[String, StringName] = {}
+	var signs: Array[IslandSignData] = []
+	var creatures: Dictionary[String, StringName] = {}
 	var seen: Dictionary[String, bool] = {}
 	for k: int in range(legend + 1, lines.size()):
 		var line: String = lines[k]
@@ -190,7 +226,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				if parts.size() != 2 or parts[0].length() != 1 or not allowed.contains(parts[0]) or not parts[1].is_valid_int():
 					return null
 				var terrain_id: int = parts[1].to_int()
-				if not TERRAIN_GLYPHS.has(terrain_id):
+				if not TERRAIN_GLYPHS.has(terrain_id) and not DRESSED_TERRAIN.has(terrain_id):
 					return null
 				glyph_terrain[parts[0]] = terrain_id as DataEnums.Terrain
 			"shade":
@@ -231,6 +267,38 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				layout.set_meta(CHAIN_META, StringName(value))
 			"id":
 				layout.id = StringName(value)
+			"tidepool":
+				# parajes-del-arrecife: the lines a dressing writes after the rest.
+				if value.length() != 1 or not allowed.contains(value):
+					return null
+				layout.tide_pool_glyph = value
+			"decor":
+				if parts.size() != 2 or parts[0].length() != 1 or not allowed.contains(parts[0]) or parts[1].is_empty() or decor.has(parts[0]):
+					return null
+				decor[parts[0]] = StringName(parts[1])
+				continue
+			"sign":
+				if parts.size() != 4 or parts[0].length() != 1 or not allowed.contains(parts[0]):
+					return null
+				var sign_data := IslandSignData.new()
+				sign_data.glyph = parts[0]
+				sign_data.look = StringName(ParajeText.unword(parts[1]))
+				sign_data.text_es = ParajeText.unword(parts[2])
+				sign_data.text_en = ParajeText.unword(parts[3])
+				signs.append(sign_data)
+				continue
+			"creature":
+				if parts.size() != 2 or parts[0].length() != 1 or not allowed.contains(parts[0]) or creatures.has(parts[0]):
+					return null
+				if catalog.get_entry(&"creatures", StringName(parts[1])) == null:
+					return null
+				creatures[parts[0]] = StringName(parts[1])
+				continue
+			"shelter":
+				for c: int in value.length():
+					if not allowed.contains(value[c]):
+						return null
+				layout.set_meta(IslandLayout.SHELTER_META, value)
 			_:
 				return null
 		if key != "terrain" and key != "pickup":
@@ -240,6 +308,9 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	layout.terrain_glyphs = glyph_terrain
 	layout.pickups = pickups
 	layout.route_ids = routes
+	layout.decor_glyphs = decor
+	layout.signs = signs
+	layout.creature_glyphs = creatures
 	if not _dress(layout, catalog):
 		return null
 	if not IslandLayout.build(layout).problems().is_empty():
