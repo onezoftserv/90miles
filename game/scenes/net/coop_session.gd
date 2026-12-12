@@ -1264,6 +1264,16 @@ func has_left(peer: int) -> bool:
 	return routes != null and routes.has_left(peer)
 
 
+## letra-entera: whether `peer`'s player is away from the island: launched by a route (at sea, or
+## waiting on the next shore) or held off it (a taken captive). The island's warnings and calls are
+## not theirs to see or hear.
+func off_island(peer: int) -> bool:
+	if has_left(peer):
+		return true
+	var player := body(peer)
+	return player != null and player.left_island
+
+
 # The sender of the RPC being handled; a call to ourselves (solo, or the host) has none.
 func _sender() -> int:
 	var sender: int = multiplayer.get_remote_sender_id()

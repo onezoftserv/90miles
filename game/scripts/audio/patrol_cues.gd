@@ -84,7 +84,8 @@ func heard_now() -> StepNoise.Heard:
 # --- the landing ------------------------------------------------------------------------------------
 
 func _step_landings() -> void:
-	var listening: bool = is_instance_valid(_body) and not _body.left_island
+	# letra-entera: a player away from the island (at sea too) does not hear its landings.
+	var listening: bool = is_instance_valid(_body) and not session.off_island(local_peer)
 	var eye: Vector2 = _body.global_position if is_instance_valid(_body) else Vector2.ZERO
 	var seen: Dictionary[int, bool] = {}
 	for boat: Creature in _boats():

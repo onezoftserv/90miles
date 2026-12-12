@@ -12,6 +12,8 @@ extends Control
 ## theme variation (VARIATION), not one of RunHud.HUD_PANELS, so the interact prompt never dodges a
 ## call. It reads the speakers' positions and draws; it never writes game state. Quick chat and signs
 ## keep their world speech bubbles.
+## letra-entera: every speaker is on the island, so a player away from it (at sea, or waiting on the
+## next shore) gets no call window, and those on show close as they leave.
 
 enum Side { BOTTOM, TOP, LEFT, RIGHT }
 
@@ -40,6 +42,8 @@ const DEFAULT_TOP_Y: float = -16.0
 
 ## The run's session, or null.
 var session: CoopSession = null
+## The peer whose HUD this is (0: the session's own).
+var local_peer: int = 0
 ## Maps a point of the world's canvas (the world view's own pixels, camera applied) into the HUD.
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## The HUD rects a window keeps clear of: the top windows and the prompt.
@@ -72,10 +76,18 @@ func _process(delta: float) -> void:
 	tick(delta)
 
 
-## Shows the calls of `run_session` from now on.
-func bind(run_session: CoopSession) -> void:
+## Shows the calls of `run_session` from now on, to `peer_id`'s player (0: the session's own).
+func bind(run_session: CoopSession, peer_id: int = 0) -> void:
 	session = run_session
+	local_peer = peer_id
 	session.call_shown.connect(show_call)
+
+
+## letra-entera: true while the viewing player is away from the island its speakers stand on.
+func away() -> bool:
+	if not is_instance_valid(session):
+		return false
+	return session.off_island(local_peer if local_peer != 0 else session.multiplayer.get_unique_id())
 
 
 ## `text` split into rows of at most MAX_GLYPHS glyphs at its spaces (a longer word is cut).
@@ -150,7 +162,7 @@ static func top_of(speaker: Node2D) -> float:
 
 ## Shows `text` over `speaker`, replacing that speaker's call on show.
 func show_call(speaker: Node2D, text: String) -> void:
-	if speaker == null or text.is_empty():
+	if speaker == null or text.is_empty() or away():
 		return
 	var shown: Shown = null
 	for each: Shown in _calls:
@@ -204,9 +216,10 @@ func side_of(index: int) -> int:
 
 ## Runs the calls' clocks `delta` seconds on and places the windows for this frame.
 func tick(delta: float) -> void:
+	var gone: bool = away()
 	for shown: Shown in _calls.duplicate():
 		shown.left_s -= delta
-		if shown.left_s <= 0.0 or not is_instance_valid(shown.speaker) or not shown.speaker.is_inside_tree():
+		if gone or shown.left_s <= 0.0 or not is_instance_valid(shown.speaker) or not shown.speaker.is_inside_tree():
 			_calls.erase(shown)
 			shown.panel.queue_free()
 			shown.panel.visible = false

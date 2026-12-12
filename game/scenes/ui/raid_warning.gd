@@ -8,12 +8,16 @@ extends Node
 ## few seconds and the sound plays once more. The text carries everything; the sound adds nothing a
 ## player must hear. It reads the creatures' synced state and writes nothing to the run, so it is
 ## the same on every peer, the host and a solo player included.
+## letra-entera: a player away from the island (at sea, or waiting on the next shore) neither sees nor
+## hears the island's raid; a warning standing as they leave is dropped from the row.
 
 ## Seconds one showing of the warning line lasts; it is shown again while the warning does.
 const SHOW_S: float = 1.0
 
 var session: CoopSession = null
 var notice: HudNotice = null
+## The peer whose HUD this is (0: the session's own).
+var local_peer: int = 0
 var tuning: ThreatTuning = preload("res://resources/threat_tuning.tres")
 ## Where the cue goes: the AudioManager service unless a test hands its own.
 var audio: Node = null
@@ -31,11 +35,20 @@ func _process(_delta: float) -> void:
 	step()
 
 
-## Follows `run_session`'s creatures from now on, writing on `row`.
-func bind(run_session: CoopSession, row: HudNotice) -> void:
+## Follows `run_session`'s creatures from now on, writing on `row` for `peer_id`'s player (0: the
+## session's own).
+func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
 	session = run_session
 	notice = row
+	local_peer = peer_id
 	step()
+
+
+## letra-entera: the peer whose view this is.
+func viewer() -> int:
+	if local_peer != 0 or not is_instance_valid(session):
+		return local_peer
+	return session.multiplayer.get_unique_id()
 
 
 ## True while a wave stands gathered at its nest.
@@ -46,6 +59,12 @@ func is_warning() -> bool:
 ## One frame of reading.
 func step() -> void:
 	if not is_instance_valid(session) or not is_instance_valid(notice):
+		return
+	# letra-entera: away from the island the raid is not theirs; a warning on the row goes with them.
+	if session.off_island(viewer()):
+		if _warning and notice.shown_text() == tuning.warning_line(CoopSession.locale_of(session)):
+			notice.clear()
+		_warning = false
 		return
 	var gathered: bool = false
 	var out: bool = false

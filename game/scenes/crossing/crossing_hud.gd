@@ -26,6 +26,9 @@ const LAYER: int = 3
 ## rows are (hud_notice.tscn), so the panel keeps its size.
 const STRIP_RECT: Rect2 = Rect2(220.0, 68.0, 200.0, 12.0)
 const LINE_RECT: Rect2 = Rect2(160.0, 81.0, 320.0, 10.0)
+## letra-entera: a line longer than the row's 40 glyphs shows in up to this many rows, the row growing
+## down one HudStyle.ROW_PX for each, broken at its spaces; nothing is cut from its ends.
+const LINE_ROWS: int = 2
 ## The integrity text's inset from the strip's left edge.
 const LABEL_INSET_PX: float = 4.0
 ## The strip's track inside the panel starts after the integrity text (8 px glyphs) and this gap,
@@ -62,6 +65,8 @@ var _leak_line_until_s: float = -1.0
 # coop-hands "Vigía": whether a lookout stood watch last frame, and until when its line shows.
 var _had_lookout: bool = false
 var _lookout_line_until_s: float = -1.0
+# letra-entera: how many rows the line on show takes.
+var _line_rows: int = 1
 
 
 func _ready() -> void:
@@ -121,9 +126,24 @@ func strip_rect() -> Rect2:
 	return STRIP_RECT.grow_side(SIDE_BOTTOM, DRIFT_GROW_PX) if shows_drift() else STRIP_RECT
 
 
-## The line row's rect now: LINE_RECT, moved down under a grown strip.
+## The line row's rect now: LINE_RECT, moved down under a grown strip and, letra-entera, a row taller
+## for each further row the line on show takes.
 func line_rect() -> Rect2:
-	return Rect2(LINE_RECT.position + Vector2(0.0, DRIFT_GROW_PX), LINE_RECT.size) if shows_drift() else LINE_RECT
+	var rect: Rect2 = Rect2(LINE_RECT.position + Vector2(0.0, DRIFT_GROW_PX), LINE_RECT.size) if shows_drift() else LINE_RECT
+	rect.size.y = HudStyle.ROW_PX * clampi(_line_rows, 1, LINE_ROWS)
+	return rect
+
+
+## letra-entera: the glyphs one row of the line holds (40).
+static func line_glyphs() -> int:
+	return int(LINE_RECT.size.x / HudStyle.GLYPH_PX)
+
+
+## letra-entera: `text` as the line row shows it: broken at its spaces into rows of `line_glyphs`, at
+## most LINE_ROWS of them (the data keeps every line within them; the test says so).
+static func line_rows(text: String) -> PackedStringArray:
+	var rows: PackedStringArray = HudStyle.wrap(text, line_glyphs())
+	return rows.slice(0, LINE_ROWS)
 
 
 ## How far the vessel has drifted toward the overshoot line, 0 to 1, as this peer holds it.
@@ -228,9 +248,11 @@ func current_line(locale: String = "es") -> String:
 	var now: float = crossing.elapsed_s
 	if now < _leak_line_until_s:
 		return HudText.pick(text.leak, locale)
-	# el-estrecho: the Strait's opening line, as the final crossing starts.
-	if crossing.in_strait and now < EstrechoTuning.standard().line_s:
-		return HudText.pick(EstrechoTuning.standard().opening, locale)
+	# el-estrecho: the Strait's opening line, as the final crossing starts (letra-entera: page by page).
+	if crossing.in_strait:
+		var opening: String = EstrechoTuning.standard().opening_line(now, locale)
+		if not opening.is_empty():
+			return opening
 	# el-guardacostas: the cutter's warning, its loudhailer and how its pass ended (its window holds no
 	# other beat).
 	var cutter_line: String = crossing.cutter.line_for(crossing, locale)
@@ -315,9 +337,14 @@ func _refresh() -> void:
 		_track_left_px = TRACK_RIGHT_PX
 	_label.size.x = _track_left_px - LABEL_INSET_PX
 	_label.add_theme_color_override(&"font_color", integrity_color())
-	_line.text = current_line(locale)
-	_line_panel.visible = not _line.text.is_empty()
+	# letra-entera: a long line shows whole, in two rows.
+	var said: String = current_line(locale)
+	var rows: PackedStringArray = line_rows(said)
+	_line_rows = maxi(rows.size(), 1)
+	_line.text = "\n".join(rows)
+	_line_panel.visible = not said.is_empty()
 	_line.visible = _line_panel.visible
+	_place_line()
 	_track.queue_redraw()
 
 
@@ -327,7 +354,16 @@ func _lay_out() -> void:
 	if _panel.size != strip.size:
 		_place(_panel, strip)
 		_track.size = strip.size
-		_place(_line_panel, line_rect())
+
+
+# letra-entera: the line's window and its words follow `line_rect` (under a grown strip, two rows tall
+# for a long line).
+func _place_line() -> void:
+	var rect: Rect2 = line_rect()
+	if _line_panel.position != rect.position or _line_panel.size != rect.size:
+		_place(_line_panel, rect)
+	if _line.position != rect.position or _line.size != rect.size:
+		_place(_line, rect)
 		_place(_line, line_rect())
 	_label.size.y = STRIP_RECT.size.y
 
