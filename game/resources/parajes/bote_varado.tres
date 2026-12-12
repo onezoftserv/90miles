@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_spawn")
+ref_id = &"nails"
+count = Vector2i(3, 3)
+per_cell = 3
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(1, 1)
+chance = 0.6
+within_tiles = 2
+
+[sub_resource type="Resource" id="Resource_line"]
+script = ExtResource("2_spawn")
+ref_id = &"fishing_line"
+count = Vector2i(1, 1)
+chance = 0.4
+within_tiles = 2
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Un bote de pesca que el mar tiró en la arena con el fondo abierto. Pa' navegar ya no sirve, pero los clavos, el trapo y el nylon siguen ahí."
+description_en = "A fishing boat the sea threw up on the sand with its bottom stove in. It won't sail again, but the nails, the rag and the line are still there."
+layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
+shore_tiles = Vector2i(1, 4)
+anchor_terrain = Array[int]([3, 4])
+coast = 2
+coast_cells = Vector2i(6, 12)
+coast_terrain = 4
+landmark_id = &"bote_varado"
+sign_es = "En la proa, todavía pintao: «YOLANDA — Cojímar». El fondo 'tá abierto como una lata de leche condensá."
+sign_en = "On the bow, still painted: «YOLANDA — Cojímar». The bottom is open like a can of condensed milk."
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_cloth"), SubResource("Resource_line")])
+id = &"bote_varado"
+name_es = "El bote varao"
+name_en = "The stranded boat"

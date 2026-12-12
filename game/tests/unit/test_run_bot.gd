@@ -24,7 +24,11 @@ extends GutTest
 ## slips the cutter, but its shifted rolls miss a rock and a swell after it: the raft reaches the
 ## first reef at 8 and the run dies of thirst there. Seed 20 wins in a 20-seed table on the new rules
 ## with 6 islands in 2,208 game s, 4 long stays, 9 mends and lowest thirst 48. It was 11.
-const SEED: int = 20
+## Re-pinned 2026-12-12 (los-parajes): the sandbar and the coast cay are now dressed from the run
+## seed, so seed 20's first islands hold other finds and it leaves islands 3 to 5 within 3 minutes
+## (3 long stays). Seed 14 wins in a 20-seed table on the dressed islands with 6 islands in 3,119
+## game s, 4 long stays, 7 mends and 2 builds. It was 20.
+const SEED: int = 14
 
 
 func before_each() -> void:

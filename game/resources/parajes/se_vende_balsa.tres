@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="ParajeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/paraje_data.gd" id="1_paraje"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_tubes"]
+script = ExtResource("2_spawn")
+ref_id = &"inner_tube"
+count = Vector2i(2, 2)
+within_tiles = 2
+apart_tiles = 1
+
+[sub_resource type="Resource" id="Resource_wood"]
+script = ExtResource("2_spawn")
+ref_id = &"driftwood"
+count = Vector2i(3, 3)
+within_tiles = 3
+apart_tiles = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+chance = 0.5
+within_tiles = 2
+
+[resource]
+script = ExtResource("1_paraje")
+description_es = "Una balsa a medio hacer con un cartel pintao a mano. El que la armó se arrepintió a última hora y la dejó ahí, con las cámaras y to'. Lo que sirva, pa' la tuya."
+description_en = "A half-built raft with a hand-painted sign. Whoever put it together changed his mind at the last minute and left it there, tubes and all. Whatever works goes into yours."
+layout_ids = Array[StringName]([&"coast_cay", &"sandbar"])
+weight = 0.3
+shore_tiles = Vector2i(1, 5)
+anchor_terrain = Array[int]([3, 4])
+landmark_id = &"balsa_a_medias"
+sign_es = "SE VENDE BALSA. Casi nueva, na' más le falta el valor. Dos cámaras, palos y soga. El dueño se arrepintió. Precio: conversable."
+sign_en = "RAFT FOR SALE. Almost new, all it lacks is the nerve. Two tubes, poles and rope. Owner changed his mind. Price: negotiable."
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tubes"), SubResource("Resource_wood"), SubResource("Resource_rope")])
+id = &"se_vende_balsa"
+name_es = "Se vende balsa"
+name_en = "Raft for sale"

@@ -1,5 +1,5 @@
 extends GutTest
-## content-data: the data model's 38 classes in game/scripts/data. The 12 folders are
+## content-data: the data model's 42 classes in game/scripts/data. The 13 folders are
 ## registered, every class builds on the right base, every reference field is a stored id
 ## field pointing at a registered folder (for every kind), every typed container survives a
 ## .tres round trip, and ContentValidator checks real content down to ids inside parts.
@@ -21,16 +21,19 @@ const FOLDER_CLASSES: Dictionary[StringName, StringName] = {
 	&"backgrounds": &"BackgroundData",
 	&"weather": &"WeatherData",
 	&"islands": &"IslandLayoutData",
+	# los-parajes (2026-12-12): the places a handmade island's empty ground is dressed with.
+	&"parajes": &"ParajeData",
 }
 ## Content classes whose files live in items/ as ItemData subclasses.
 const ITEM_SUBCLASSES: Array[StringName] = [&"KeepsakeData", &"TextData"]
 ## Classes embedded inside content files, never files of their own.
 ## Re-pinned 2026-12-12 (wreck-repair): CareStepData, a tended carrier's care step inside RouteData.
+## Re-pinned 2026-12-12 (los-parajes): ParajeRulesData, a handmade island's dressing rules.
 const PART_CLASSES: Array[StringName] = [
 	&"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
 	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
-	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"PatrolData", &"QuestData",
+	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"QuestData",
 	&"QuestStepData", &"SpawnEntryData", &"StirData", &"TextEntryData",
 ]
 ## Scripts in DATA_DIR that are not data model classes: the two bases and the enum holder.
@@ -73,12 +76,12 @@ func after_all() -> void:
 # --- registration and class shape -------------------------------------------------------
 
 
-func test_default_types_register_exactly_the_twelve_folders() -> void:
+func test_default_types_register_exactly_the_thirteen_folders() -> void:
 	var expected: Array[StringName] = []
 	expected.assign(FOLDER_CLASSES.keys())
 	expected.sort_custom(_by_text)
 	assert_eq(ContentCatalog.new(root).types(), expected)
-	assert_eq(ContentCatalog.DEFAULT_TYPES.size(), 12)
+	assert_eq(ContentCatalog.DEFAULT_TYPES.size(), 13)
 	for folder: StringName in FOLDER_CLASSES:
 		var script: Script = ContentCatalog.DEFAULT_TYPES.get(folder)
 		var found: StringName = script.get_global_name() if script != null else &""
@@ -87,7 +90,8 @@ func test_default_types_register_exactly_the_twelve_folders() -> void:
 
 func test_data_folder_declares_exactly_the_model_classes() -> void:
 	# Re-pinned 2026-12-12 (wreck-repair): 40 with CareStepData.
-	assert_eq(_model_classes().size(), 40, "the data model has 40 classes")
+	# Re-pinned 2026-12-12 (los-parajes): 42 with ParajeData and ParajeRulesData.
+	assert_eq(_model_classes().size(), 42, "the data model has 42 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)

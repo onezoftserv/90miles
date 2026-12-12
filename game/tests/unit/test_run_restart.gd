@@ -79,6 +79,9 @@ func _crossings_under(session: CoopSession) -> int:
 
 
 func test_solo_again_starts_clean() -> void:
+	# los-parajes: the sandbar is dressed from the run seed, so both runs roll the same seed and the
+	# second run's sandbar holds what the first one's did.
+	_seeds = [11, 11]
 	var shell := _solo()
 	await wait_frames(2)
 	var entities: int = shell.session.entities.get_child_count()
@@ -118,7 +121,8 @@ func test_solo_again_starts_clean() -> void:
 	assert_true(shell.session.removed_names().is_empty())
 	assert_eq(Crossing.next_serial(shell.session), 0)
 	assert_eq(shell.travel.islands_reached, 1)
-	assert_eq(shell.session.world_state["run_seed"], 12, "a new run seed")
+	assert_true(_seeds.is_empty(), "a new run seed was rolled")
+	assert_eq(shell.session.world_state["run_seed"], 11, "the seed rolled for the new run")
 	assert_false(get_tree().paused)
 	assert_not_null(shell.hud)
 	await wait_frames(2)

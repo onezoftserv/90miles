@@ -84,6 +84,13 @@ const LAUNCH_LINE_MAX: int = 27
 @export var decor_glyphs: Dictionary[String, StringName] = {}
 ## Each decor id's placeholder colour, drawn on its cells until its art comes.
 @export var decor_colors: Dictionary[StringName, Color] = {}
+@export_group("Parajes")
+## los-parajes: the rules that dress this island's empty ground from the run seed (ParajeDresser);
+## null means the island is the same every run (the secret cay).
+@export var parajes: ParajeRulesData = null
+## los-parajes: glyphs whose cells hold a creature the host stands there (a hutía in the thicket):
+## glyph to creature id (an id in game/resources/creatures/).
+@export var creature_glyphs: Dictionary[String, StringName] = {}
 
 
 ## The launch line in `locale` (English, else Spanish); "" when the island has none.

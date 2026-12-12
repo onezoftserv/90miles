@@ -318,6 +318,21 @@ Each chain has two variants. The generator picks one per visit; a run rarely see
 | 16 | **La balsa en la sala** | Village cay, 60%, once per run, island 2+ | A finished raft fills a fishermen's house and will not fit the door. Take it apart (3 tubes, 2 rope, 2 driftwood), knock the wall down (everything, but noise 20 tiles and a 40% patrol alert: somebody reports you even on an empty cay) or take it out the window on its edge (everything, quiet, morale +5 to the party; needs a Mecánico or 2 players within 5 tiles) |
 | 17 | **El pilote** | Final sandbar, 50% | A piling six tiles offshore with an official board; read it (morale +5 on first read) for a ruling on whether a piling is land. Tomás or Ramón in the party adds an exchange |
 
+## Parajes on the handmade islands (built by `los-parajes`, 2026-12-12)
+
+The sandbar and the coast cay are drawn by hand, but every run dresses them from the run seed: 3 or 4 *parajes* (places) go on the ground that is farthest from anything standing, so no two runs start on the same sandbar. The island's own places (the hut, the palms, the flotsam line, the post, the lagoon, the bench, every spawn and pick-up) and the ground within 5 tiles of each never move. Every piece laid stays reachable on foot. A run seed of 0 keeps the island as drawn (tests, dev scenes). Each paraje is a data file in `game/resources/parajes/`.
+
+| Paraje | Where | What it holds | Odds (60 seeds) |
+| --- | --- | --- | --- |
+| Se vende balsa (raft for sale) | Beach or dune 1–5 tiles from the sea | A half-built raft and a SE VENDE sign; 2 inner tubes, 3 driftwood, rope 50% | Weight 0.3: ~40% of sandbars, ~25% of coast cays |
+| El bote varao (the stranded boat) | In a cove bitten 6–12 cells into the shore | A holed boat with its name on the bow; nails ×3, a rag 60%, fishing line 40% | ~80% sandbar, ~60% cay |
+| El campamento de los que se fueron (the camp of the ones who left) | 3–8 tiles inland | A tarp lean-to whose shade is a roof to rest under, cold embers, a drag mark to the water, their note; a rag, dry grass ×2, a rain cup 40% | ~80% sandbar, ~70% cay |
+| El diente de perro (the dogtooth) | A rock point grown 8–16 cells into the sea | 2–3 tide pools; oysters ×3 on rock beside the water, conch 60%, salt 50% | ~70% sandbar, ~60% cay |
+| El monte (the thicket) | 24–40 cells of scrub inland | Cover to hide in; sea grapes ×3, dry grass ×2, wild tobacco 30%, a hutía 70% | ~70% sandbar, ~60% cay |
+| La colonia (the rookery) | Coast cay only: a sand point of 8–14 cells | A gull colony that screams at anyone walking by upright; bird eggs ×3 | ~80% cay |
+
+The raft for sale replaces the "20% on either variant" and "Bunker 25%" rows above: it is laid more often on the sandbar because the sandbar rolls from fewer kinds.
+
 ## Density after expansion
 
 18 layouts, 17 set pieces, ~50 POI types, 39 creatures, 113 items, 8 companions. A 7-island run uses roughly a third of the pool.

@@ -136,7 +136,8 @@ func chain_family() -> int:
 
 ## coop-full-run: the island the party sails to next starts generating on a worker thread now, on
 ## every peer, so the travel there does not freeze the game (IslandSource.prepare). Nothing until
-## the run seed is known (a client hears it with the world state), and nothing for a handmade island.
+## the run seed is known (a client hears it with the world state); a handmade island with parajes
+## rules is dressed for the run seed the same way (los-parajes).
 func prepare_next() -> void:
 	if session == null or island == null or island.layout == null:
 		return
@@ -437,9 +438,12 @@ func follow(state: Dictionary) -> void:
 	var island_hash: Variant = state.get("island_hash", &"")
 	if not index is int:
 		index = history.current_index()
-	if id is StringName and not (id as StringName).is_empty() and (id != history.current_id() or index != history.current_index()):
+	var wanted: String = String(island_hash) if island_hash is StringName else ""
+	# los-parajes: the first island too is the run's own (dressed from the run seed), so a client
+	# that built it before it knew the seed builds it again when the host's hash is not its own.
+	var moved: bool = id != history.current_id() or index != history.current_index()
+	if id is StringName and not (id as StringName).is_empty() and (moved or wanted != IslandSource.hash_of(island.layout)):
 		var raft: Variant = state.get("raft")
-		var wanted: String = String(island_hash) if island_hash is StringName else ""
 		if CoopSession.is_travel(id, index, wanted):
 			_load(id, {}, raft if raft is float else 0.0, index, wanted)
 	var islands: Variant = state.get("islands")
@@ -600,9 +604,10 @@ func _travel_when_idle() -> void:
 
 
 # Every peer, from the host's travel_to: the old level goes, the next one is built and the players
-# land on it. A chain's island is generated here from the run seed; when its hash is not the host's
-# `island_hash`, the client warns, asks the host for its text once and lands when it arrives
-# (island-generator design §6).
+# land on it. A chain's island is generated here from the run seed (and a handmade one dressed,
+# los-parajes); when its hash is not the host's `island_hash`, the client warns, asks the host for
+# its text once and lands when it arrives (island-generator design §6). A host that keeps the
+# handmade island as drawn (empty hash) is followed as drawn.
 func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, index: int = 0, island_hash: String = "") -> void:
 	if index <= 0:
 		index = _next_index(layout_id)
@@ -610,11 +615,14 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	var next_layout: IslandLayoutData = resolved.get("layout")
 	if next_layout == null:
 		return
-	if resolved["chain"] and resolved["island_hash"] != island_hash:
-		next_layout = _received.get(island_hash)
-		if next_layout == null:
-			_ask_for(layout_id, arrivals, raft_integrity, index, island_hash, String(resolved["island_hash"]))
-			return
+	if resolved["island_hash"] != island_hash:
+		if island_hash.is_empty() and not resolved["chain"]:
+			next_layout = GameState.content.get_entry(&"islands", layout_id) as IslandLayoutData
+		else:
+			next_layout = _received.get(island_hash)
+			if next_layout == null:
+				_ask_for(layout_id, arrivals, raft_integrity, index, island_hash, String(resolved["island_hash"]))
+				return
 	_pending.clear()
 	var with_creatures: bool = island.with_creatures
 	_clear_level()
@@ -661,11 +669,12 @@ func _ask_for(island_id: StringName, arrivals: Dictionary, raft: float, index: i
 	session.request_island.rpc_id(CoopSession.HOST_ID, String(island_id), index)
 
 
-# Host: a client asked for the text of `island_id` number `index`; it gets the host's island.
+# Host: a client asked for the text of `island_id` number `index`; it gets the host's island (a
+# chain's or a dressed handmade one's, los-parajes; a layout as drawn has none to send).
 func _on_island_text_requested(peer_id: int, island_id: StringName, index: int) -> void:
-	var resolved: Dictionary = resolve(island_id, index)
-	if resolved.get("chain", false):
-		session.receive_island.rpc_id(peer_id, IslandLayoutWriter.write(resolved["layout"]))
+	var text: String = IslandSource.text_of(resolve(island_id, index))
+	if not text.is_empty():
+		session.receive_island.rpc_id(peer_id, text)
 
 
 # Client: the host's text. It parses with its size limit, must hash to the host's hash, and then the
@@ -677,11 +686,10 @@ func _on_island_text_received(text: String) -> void:
 	if text.sha256_text() != island_hash:
 		push_warning("island-generator: the host's island text does not match its hash; ignored")
 		return
-	var layout := IslandLayoutWriter.parse(text, GameState.content)
+	var layout := IslandSource.layout_from_text(text, GameState.content)
 	if layout == null:
 		push_warning("island-generator: the host's island text does not read; ignored")
 		return
-	layout.set_meta(IslandSource.ART_KEY_META, StringName(island_hash))
 	_received[island_hash] = layout
 	var waiting: Dictionary = _pending
 	_load(waiting["island_id"], waiting["arrivals"], waiting["raft"], waiting["index"], island_hash)
