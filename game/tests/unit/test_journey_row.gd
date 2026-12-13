@@ -188,11 +188,11 @@ func test_a_new_act_names_itself_for_four_seconds() -> void:
 	assert_eq(row.words(), "Milla 6 de 90")
 	_arrive(3)
 	assert_true(row.announcing())
-	assert_eq(row.words(), "El arrecife")
+	assert_eq(row.words(), "Los cayos")
 	assert_eq(row.words_color(), HudStyle.SUN, "in the sun yellow")
 	row.step(JourneyRow.ACT_SHOW_S - 0.5)
 	hud.refresh()
-	assert_eq(row.words(), "El arrecife", "still there at 3.5 s")
+	assert_eq(row.words(), "Los cayos", "still there at 3.5 s")
 	row.step(0.6)
 	assert_false(row.announcing())
 	assert_eq(row.words(), "Milla 20 de 90", "then the miles")
@@ -248,7 +248,7 @@ func test_a_crossing_from_the_secret_cay_sails_no_miles() -> void:
 	assert_eq(row.progress, 0.0)
 	sea.shown = false
 	_arrive(3)
-	assert_eq(row.words(), "El arrecife", "back on the journey at the next stop")
+	assert_eq(row.words(), "Los cayos", "back on the journey at the next stop")
 	row.step(JourneyRow.ACT_SHOW_S + 0.1)
 	assert_eq(row.words(), "Milla 20 de 90")
 
@@ -267,7 +267,7 @@ func test_the_act_name_in_english() -> void:
 	session.locale = "en"
 	_arrive(2)
 	_arrive(3)
-	assert_eq(hud.journey_row.words(), "The reef")
+	assert_eq(hud.journey_row.words(), "The keys")
 
 
 func test_another_journey_is_a_data_edit() -> void:
@@ -338,6 +338,6 @@ func test_a_paper_card_covers_the_rows_and_the_act_name_waits_for_it() -> void:
 	paper.showing = false
 	hud.refresh()
 	assert_true(row.is_visible_in_tree())
-	assert_eq(row.words(), "El arrecife", "the name shows once the card leaves")
+	assert_eq(row.words(), "Los cayos", "the name shows once the card leaves")
 	row.step(JourneyRow.ACT_SHOW_S + 0.1)
 	assert_eq(row.words(), "Milla 20 de 90")

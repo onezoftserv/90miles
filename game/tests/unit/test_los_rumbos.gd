@@ -33,23 +33,30 @@ func _journey(options: Array[StringName], weights: PackedFloat32Array = PackedFl
 
 # el-faro (2026-12-13): the shipped journey's first fork is island 4 (the reef or the lighthouse
 # key); every other stop is its main line alone.
-func test_the_shipped_journey_forks_only_at_island_4() -> void:
+func test_the_shipped_journey_forks_at_islands_3_and_4() -> void:
 	assert_eq(Journey.data().stops.size(), Journey.island_count(), "one stop per island")
+	var forks: Dictionary[int, Array] = {
+		3: [&"reef_traps", &"mangrove_maze"] as Array[StringName],
+		4: [&"reef_traps", &"lighthouse_caridad"] as Array[StringName],
+	}
 	for index: int in range(1, Journey.island_count() + 1):
-		if index == 4:
+		if forks.has(index):
 			continue
 		for run_seed: int in [0, 1, 7, 90]:
 			assert_eq(Journey.offers(index, run_seed), [Journey.island_id(index)] as Array[StringName], "island %d, seed %d" % [index, run_seed])
 			assert_false(Journey.is_fork(index, run_seed))
 		assert_eq(Journey.pool(index), [Journey.island_id(index)] as Array[StringName])
-	assert_eq(Journey.pool(4), [&"reef_traps", &"lighthouse_caridad"] as Array[StringName])
-	assert_eq(Journey.offers(4, 0), [&"reef_traps", &"lighthouse_caridad"] as Array[StringName], "seed 0: the main line first")
-	for run_seed: int in [1, 7, 90]:
-		assert_true(Journey.is_fork(4, run_seed), "island 4 is a fork, seed %d" % run_seed)
-		assert_eq(Journey.offers(4, run_seed).size(), 2)
+	for index: int in forks:
+		assert_eq(Journey.pool(index), forks[index])
+		assert_eq(Journey.offers(index, 0), forks[index], "island %d, seed 0: the main line first" % index)
+		for run_seed: int in [1, 7, 90]:
+			assert_true(Journey.is_fork(index, run_seed), "island %d is a fork, seed %d" % [index, run_seed])
+			assert_eq(Journey.offers(index, run_seed).size(), 2)
 	assert_true(Journey.holds(3, &"reef_traps"))
+	assert_true(Journey.holds(3, &"mangrove_maze"))
 	assert_true(Journey.holds(4, &"lighthouse_caridad"))
 	assert_false(Journey.holds(3, &"lighthouse_caridad"))
+	assert_false(Journey.holds(4, &"mangrove_maze"))
 	assert_false(Journey.holds(3, &"coast_cay"))
 	assert_eq(Journey.offers(7, 1), [] as Array[StringName], "past the journey there is nothing")
 

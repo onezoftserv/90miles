@@ -14,6 +14,9 @@ const LEGEND: String = "legend"
 const TERRAIN_GLYPHS: Dictionary[int, String] = {
 	T.DEEP: "~", T.SHALLOWS: "-", T.BEACH: ".", T.ROCK: "^", T.SCRUB: ",",
 }
+## el-manglar: ground only some chains paint, listed in an island's text only when the island has it,
+## so every reef keeps its text and hash.
+const EXTRA_TERRAIN_GLYPHS: Dictionary[int, String] = {T.MANGROVE: ";", T.HAMMOCK: ":"}
 const LANDING_GLYPHS: String = "1234"
 const RAFT_GLYPH: String = "B"
 const PALM_GLYPH: String = "P"
@@ -36,6 +39,9 @@ static func alphabet() -> String:
 	var glyphs: String = ""
 	for glyph: String in TERRAIN_GLYPHS.values():
 		glyphs += glyph
+	for glyph: String in EXTRA_TERRAIN_GLYPHS.values():
+		if not ParajeDresser.ALPHABET.contains(glyph):
+			glyphs += glyph
 	return glyphs + LANDING_GLYPHS + RAFT_GLYPH + PALM_GLYPH + BENCH_GLYPH + POOL + ParajeDresser.ALPHABET
 
 
@@ -80,7 +86,11 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 				row += marks[i]
 				continue
 			if not shade.has(i) and not items.has(i):
-				row += TERRAIN_GLYPHS[placer.terrain[i]]
+				var plain: String = TERRAIN_GLYPHS.get(placer.terrain[i], "")
+				if plain.is_empty():
+					plain = EXTRA_TERRAIN_GLYPHS[placer.terrain[i]]
+					glyph_terrain[plain] = placer.terrain[i] as DataEnums.Terrain
+				row += plain
 				continue
 			var pickup: Dictionary = items.get(i, {})
 			var key: String = "%d|%d|%s|%d|%d|%s|%.4f" % [
@@ -286,7 +296,8 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				if parts.size() != 2 or parts[0].length() != 1 or not allowed.contains(parts[0]) or not parts[1].is_valid_int():
 					return null
 				var terrain_id: int = parts[1].to_int()
-				if not TERRAIN_GLYPHS.has(terrain_id) and not DRESSED_TERRAIN.has(terrain_id):
+				if not TERRAIN_GLYPHS.has(terrain_id) and not DRESSED_TERRAIN.has(terrain_id) \
+						and not EXTRA_TERRAIN_GLYPHS.has(terrain_id):
 					return null
 				glyph_terrain[parts[0]] = terrain_id as DataEnums.Terrain
 			"shade":

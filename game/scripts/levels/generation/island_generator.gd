@@ -10,10 +10,11 @@ extends RefCounted
 
 ## Layout rule -> painter (a class with a static `paint`). A new chain with an existing painter is
 ## data only. el-faro: the lighthouse key is the reef's painter with its own numbers (a short, wide
-## spine: a compact oval), so its rule names the same painter.
+## spine: a compact oval), so its rule names the same painter. el-manglar: the mangrove maze has its own.
 const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.REEF_RING: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
 	ChainData.LayoutRule.LIGHTHOUSE_ISLAND: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
+	ChainData.LayoutRule.MANGROVE_MAZE: preload("res://scripts/levels/generation/mangrove_maze_painter.gd"),
 }
 ## la-red-fantasma: `starters` last, so the starter POIs' draws are their own and move no other stage.
 const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes", &"starters"]
@@ -100,7 +101,8 @@ static func attempt_island(run_seed: int, index: int, chain: ChainData, catalog:
 	var placer := PoiPlacer.new(chain, catalog, painted)
 	placer.place(rngs[&"landing"], rngs[&"pois"], rngs[&"pickups"], rngs[&"routes"], relaxed)
 	# la-red-fantasma: the rolled routes' starter POIs (Vieja's ghost net), after everything else and
-	# only on an attempt still standing; one that fits nowhere is skipped, so it never fails one.
+	# only on an attempt still standing; one that fits nowhere is skipped, so it never fails one
+	# (el-manglar: unless its route is guaranteed and needs it: the mangrove's skiff).
 	if placer.failures.is_empty():
 		placer.place_starters(rngs[&"starters"])
 	var failures := PackedStringArray(painted["failures"])

@@ -41,8 +41,9 @@ func current_at(_cell: Vector2i) -> Vector2:
 	return current
 
 
+## el-manglar: a mangrove cell is shade too, under its canopy (no direct sun), though not a roof.
 func is_shaded(cell: Vector2i) -> bool:
-	return shaded.has(cell) or structure_shade.has(cell)
+	return shaded.has(cell) or structure_shade.has(cell) or terrain_at(cell) == DataEnums.Terrain.MANGROVE
 
 
 func is_roofed(cell: Vector2i) -> bool:

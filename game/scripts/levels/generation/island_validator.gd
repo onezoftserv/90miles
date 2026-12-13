@@ -4,7 +4,8 @@ extends RefCounted
 ## naming the check. Reads the built island (so a test can edit its grid) and its POI anchors.
 
 const T := DataEnums.Terrain
-const LAND: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK]
+## el-manglar: mangrove and the hardwood hammock are land too.
+const LAND: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK]
 
 
 ## Failure messages; empty when the island passes.
@@ -22,7 +23,7 @@ static func check(chain: ChainData, built: IslandLayout, pois: Array[Dictionary]
 	if built.coop_spawns.is_empty():
 		failures.append("landing: no landing cells")
 		return failures
-	var walk: PackedInt32Array = grid.chamfer_walk(grid.mask_of(terrain, IslandLayout.WALKABLE), built.coop_spawns[0])
+	var walk: PackedInt32Array = grid.chamfer_walk(grid.walk_costs(terrain), built.coop_spawns[0])
 	_check_reach(grid, built, walk, failures)
 	_check_landing(chain, built, failures)
 	_check_walks(chain, grid, built, land, walk, pois, failures)
@@ -147,7 +148,7 @@ static func _check_walks(chain: ChainData, grid: IslandGrid, built: IslandLayout
 	_band("far end", far, chain.far_end_walk_s, failures)
 	# reef-growth "Zones spread".
 	if chain.poi_spread_walk_s > 0.0:
-		var spread: int = PoiPlacer.zone_spread(grid, grid.mask_of(_terrain_of(grid, built), IslandLayout.WALKABLE), pois, walk)
+		var spread: int = PoiPlacer.zone_spread(grid, grid.walk_costs(_terrain_of(grid, built)), pois, walk)
 		if spread < PoiPlacer.spread_floor(chain.poi_spread_walk_s):
 			failures.append("walk: zones spread %.1f s, under %.1f" % [spread / PoiPlacer.HALF_TILES_PER_S, chain.poi_spread_walk_s])
 

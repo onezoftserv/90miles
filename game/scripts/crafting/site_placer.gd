@@ -34,11 +34,14 @@ static func grounds(recipe: RecipeData) -> bool:
 	return recipe.ground_craft and not recipe.build_site and recipe.output_kind == RecipeData.OutputKind.STRUCTURE
 
 
-## Whether `recipe`'s structure may go on `cell`: ground the recipe allows (any land when it lists
-## none, never water), with nothing of `taken` within GROUND_CLEAR_PX of its centre.
+## Whether `recipe`'s structure may go on `cell`: ground the recipe allows (any land but the roots
+## when it lists none, never water), with nothing of `taken` within GROUND_CLEAR_PX of its centre.
 static func ground_fits(cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery, taken: Array[Vector2]) -> bool:
 	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
 	if TerrainQuery.is_water(ground):
+		return false
+	if recipe.placement_terrain.is_empty() and ground == DataEnums.Terrain.MANGROVE:
+		# el-manglar: the roots are wet; nothing stands on mangrove unless its recipe names it.
 		return false
 	if not recipe.placement_terrain.is_empty() and not recipe.placement_terrain.has(ground):
 		return false
@@ -78,8 +81,8 @@ static func cell_at(at: Vector2) -> Vector2i:
 
 
 ## The free cell nearest `at` among the cell under it and its neighbours: land the recipe allows
-## (any land when it lists none), not `bench_cell`, with nothing of `taken` within half a tile of
-## its centre. Empty when there is none; a tie goes to the first in reading order.
+## (any land but the roots when it lists none), not `bench_cell`, with nothing of `taken` within
+## half a tile of its centre. Empty when there is none; a tie goes to the first in reading order.
 static func free_cell(at: Vector2, bench_cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery, taken: Array[Vector2]) -> Array[Vector2i]:
 	var here := cell_at(at)
 	var best: Array[Vector2i] = []
@@ -102,7 +105,8 @@ static func _fits(cell: Vector2i, bench_cell: Vector2i, recipe: RecipeData, terr
 	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
 	var allowed: bool = recipe.placement_terrain.has(ground)
 	if recipe.placement_terrain.is_empty():
-		allowed = not TerrainQuery.is_water(ground)
+		# el-manglar: the roots are wet; nothing stands on mangrove unless its recipe names it.
+		allowed = not TerrainQuery.is_water(ground) and ground != DataEnums.Terrain.MANGROVE
 	if not allowed:
 		return false
 	var centre := IslandLayout.cell_center(cell)

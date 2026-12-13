@@ -6,13 +6,18 @@ extends RefCounted
 ## los-parajes: the layout meta naming the shade glyphs the shelter art stands over (shelter_cells).
 const SHELTER_META: StringName = &"shelter_glyphs"
 const TILE: int = DevIslandTerrain.TILE
+## el-manglar: mangrove (slow, shaded) and the hardwood hammock are walked too.
 const WALKABLE: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
-	DataEnums.Terrain.SHALLOWS,
+	DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK,
 ]
 ## Land a secret piece may hide on: walkable ground that is not shallows or rock (secret-cay
 ## "Hiding spots").
-const LAND: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB]
+## el-manglar: a piece may hide in the mangrove's roots and on the hammock too.
+const LAND: Array[DataEnums.Terrain] = [
+	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.MANGROVE,
+	DataEnums.Terrain.HAMMOCK,
+]
 const STEPS: Array[Vector2i] = [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]
 
 var terrain: GridTerrain = GridTerrain.new()

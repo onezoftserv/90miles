@@ -15,8 +15,9 @@ offered = 1
 
 [sub_resource type="Resource" id="Stop_3"]
 script = ExtResource("2_stop")
-options = Array[StringName]([&"reef_traps"])
-offered = 1
+options = Array[StringName]([&"reef_traps", &"mangrove_maze"])
+weights = PackedFloat32Array(1, 1)
+offered = 2
 
 [sub_resource type="Resource" id="Stop_4"]
 script = ExtResource("2_stop")
@@ -41,6 +42,6 @@ islands = Array[StringName]([&"sandbar", &"coast_cay", &"reef_traps", &"reef_tra
 stops = Array[ExtResource("2_stop")]([SubResource("Stop_1"), SubResource("Stop_2"), SubResource("Stop_3"), SubResource("Stop_4"), SubResource("Stop_5"), SubResource("Stop_6")])
 island_miles = PackedInt32Array(0, 6, 20, 35, 50, 66)
 act_starts = PackedInt32Array(1, 3, 6)
-act_names_es = PackedStringArray("La costa", "El arrecife", "La corriente")
-act_names_en = PackedStringArray("The coast", "The reef", "The current")
+act_names_es = PackedStringArray("La costa", "Los cayos", "La corriente")
+act_names_en = PackedStringArray("The coast", "The keys", "The current")
 ramp_from_index = 2

@@ -41,23 +41,13 @@ const ROCK_TOLERANCE: float = 0.05
 ## arrays are empty.
 static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: RandomNumberGenerator) -> Dictionary:
 	var grid := IslandGrid.new(chain.grid_size.x, chain.grid_size.y)
-	var failures := PackedStringArray()
-	var spine: Dictionary = _heights(chain, grid, land_rng)
-	# reef-growth: a spine cut under the chain's shortest is rerolled before anything is painted.
-	if spine["spine_tiles"] < chain.shape_min_spine_tiles:
-		failures.append("spine: %d tiles after the fit, under %d" % [spine["spine_tiles"], chain.shape_min_spine_tiles])
-		return {
-			"terrain": PackedInt32Array(), "grid": grid, "land_target": 0, "land_count": 0, "shore_width": 0,
-			"spine_tiles": spine["spine_tiles"], "rolled_tiles": spine["rolled_tiles"], "to_water": PackedInt32Array(),
-			"lee_coast": PackedInt32Array(), "failures": failures,
-		}
-	var heights: PackedInt32Array = spine["heights"]
-	var target: int = _land_target(chain, grid, land_rng)
-	var land: PackedInt32Array = _land_by_rank(chain, grid, heights, target)
-	_clean_up(grid, land)
-	var land_count: int = 0
-	for value: int in land:
-		land_count += value
+	var shaped: Dictionary = land_of(chain, grid, land_rng)
+	var failures: PackedStringArray = shaped["failures"]
+	if not failures.is_empty():
+		return failed(grid, shaped)
+	var target: int = shaped["target"]
+	var land: PackedInt32Array = shaped["land"]
+	var land_count: int = shaped["land_count"]
 	var terrain := grid.filled(T.DEEP)
 	var to_land: PackedInt32Array = grid.chebyshev_from(land)
 	var shallows: int = chain.shallows_width_tiles.y
@@ -71,12 +61,49 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 		water[i] = 1 - land[i]
 	var to_water: PackedInt32Array = grid.chebyshev_from(water)
 	var shore_width: int = bands_rng.randi_range(chain.beach_width_tiles.x, chain.beach_width_tiles.y)
-	var lee_coast: PackedInt32Array = _lee_coast(chain, grid, land, to_water)
+	var lee_coast: PackedInt32Array = lee_coast_cells(chain, grid, land, to_water)
 	_paint_shore(chain, grid, terrain, land, to_water, lee_coast, shore_width)
 	_paint_interior(chain, grid, terrain, land, to_water, shore_width, bands_rng)
 	return {
 		"terrain": terrain, "grid": grid, "land_target": target, "land_count": land_count,
-		"shore_width": shore_width, "spine_tiles": spine["spine_tiles"], "rolled_tiles": spine["rolled_tiles"], "to_water": to_water, "lee_coast": lee_coast, "failures": failures,
+		"shore_width": shore_width, "spine_tiles": shaped["spine_tiles"], "rolled_tiles": shaped["rolled_tiles"], "to_water": to_water, "lee_coast": lee_coast, "failures": failures,
+	}
+
+
+## el-manglar: steps 2–5, the land every painter of a round-the-spine island shares: the spine and
+## its heights, the land target, the rank cut at the target plus `extra_percent` of it (the share a
+## painter carves back to water), and the clean-up to one 4-connected body. Returns {land,
+## land_count, target, spine_tiles, rolled_tiles, failures}; with a failure (a spine cut under the
+## chain's shortest, rerolled before anything is painted) the land is empty and no target is drawn.
+## The reef calls it with no extra, so its draws and its land are what they were.
+static func land_of(chain: ChainData, grid: IslandGrid, land_rng: RandomNumberGenerator, extra_percent: int = 0) -> Dictionary:
+	var failures := PackedStringArray()
+	var spine: Dictionary = _heights(chain, grid, land_rng)
+	# reef-growth: a spine cut under the chain's shortest is rerolled before anything is painted.
+	if spine["spine_tiles"] < chain.shape_min_spine_tiles:
+		failures.append("spine: %d tiles after the fit, under %d" % [spine["spine_tiles"], chain.shape_min_spine_tiles])
+		return {
+			"land": PackedInt32Array(), "land_count": 0, "target": 0, "spine_tiles": spine["spine_tiles"],
+			"rolled_tiles": spine["rolled_tiles"], "failures": failures,
+		}
+	var target: int = _land_target(chain, grid, land_rng)
+	var land: PackedInt32Array = _land_by_rank(chain, grid, spine["heights"], target + target * extra_percent / 100)
+	_clean_up(grid, land)
+	var land_count: int = 0
+	for value: int in land:
+		land_count += value
+	return {
+		"land": land, "land_count": land_count, "target": target, "spine_tiles": spine["spine_tiles"],
+		"rolled_tiles": spine["rolled_tiles"], "failures": failures,
+	}
+
+
+## el-manglar: what a painter returns for an attempt that failed before painting: nothing painted.
+static func failed(grid: IslandGrid, shaped: Dictionary) -> Dictionary:
+	return {
+		"terrain": PackedInt32Array(), "grid": grid, "land_target": 0, "land_count": 0, "shore_width": 0,
+		"spine_tiles": shaped["spine_tiles"], "rolled_tiles": shaped["rolled_tiles"], "to_water": PackedInt32Array(),
+		"lee_coast": PackedInt32Array(), "failures": shaped["failures"],
 	}
 
 
@@ -339,11 +366,11 @@ static func _open_diagonals(grid: IslandGrid, land: PackedInt32Array) -> bool:
 	return changed
 
 
-# Step 7: a coast cell (land at Chebyshev 1 from water) is a lee coast cell when its ray in the lee
-# direction reaches the grid's edge over water only. (With any of three rays, west, north-west or
-# south-west, nearly every coast was lee; with all three, too little beach was left for the
-# driftwood and the flotsam.)
-static func _lee_coast(chain: ChainData, grid: IslandGrid, land: PackedInt32Array, to_water: PackedInt32Array) -> PackedInt32Array:
+## Step 7: a coast cell (land at Chebyshev 1 from water) is a lee coast cell when its ray in the lee
+## direction reaches the grid's edge over water only. (With any of three rays, west, north-west or
+## south-west, nearly every coast was lee; with all three, too little beach was left for the
+## driftwood and the flotsam.) el-manglar: public, the mangrove painter's lee too.
+static func lee_coast_cells(chain: ChainData, grid: IslandGrid, land: PackedInt32Array, to_water: PackedInt32Array) -> PackedInt32Array:
 	var lee := grid.filled(0)
 	var ray := Vector2i(signi(chain.lee_facing.x), signi(chain.lee_facing.y))
 	for i: int in land.size():

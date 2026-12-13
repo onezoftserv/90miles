@@ -89,7 +89,7 @@ func test_the_route_marks_every_stop_with_its_miles_and_the_party() -> void:
 	await wait_process_frames(2)
 	assert_eq(page.route_title.text, "La ruta")
 	assert_eq(page.where_label.text, "Milla 20 de 90")
-	assert_eq(page.act_label.text, "El arrecife")
+	assert_eq(page.act_label.text, "Los cayos")
 	var marks: Array[Dictionary] = page.stop_marks()
 	assert_eq(marks.size(), Journey.island_count(), "a mark per stop")
 	var labels := PackedStringArray()
@@ -100,7 +100,7 @@ func test_the_route_marks_every_stop_with_its_miles_and_the_party() -> void:
 	assert_eq(labels, PackedStringArray(["Milla 0", "Milla 6", "Milla 20", "Milla 35", "Milla 50", "Milla 66"]))
 	assert_eq(states, [S.REACHED, S.REACHED, S.CURRENT, S.AHEAD, S.AHEAD, S.AHEAD] as Array[JourneyRow.Stop])
 	assert_eq(states, JourneyRow.stop_states(3, false), "the journey row's own rule")
-	assert_eq(page.act_names(), PackedStringArray(["La costa", "El arrecife", "La corriente"]))
+	assert_eq(page.act_names(), PackedStringArray(["La costa", "Los cayos", "La corriente"]))
 	assert_eq(page.party_rect().get_center().y, marks[2]["y"] + 0.5, "the party stands on island 3's mark")
 	# To scale, Cuba at the bottom: each stop is above the one before with room for its label.
 	var last: float = INF
