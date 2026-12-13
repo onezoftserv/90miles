@@ -20,5 +20,5 @@ Third DST pass, built 2026-12-11 without owner answers (calls in proposal.md).
 
 ## 4. After playing
 
-- [ ] 4.1 Swing and hit sounds (no cue yet).
-- [ ] 4.2 A swing pose in the player frames (an arc is drawn today).
+- [x] 4.1 Swing and hit sounds (no cue yet): `swing`, `hit_flesh`, `hit_shell`, `hit_fish` by `la-bulla` (#166).
+- [x] 4.2 A swing pose in the player frames (an arc is drawn today): decided in `el-golpe` (2026-12-13) to draw the swung item sweeping with the arc instead of new body frames (its design.md D1).
