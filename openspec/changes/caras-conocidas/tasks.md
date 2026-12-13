@@ -24,5 +24,5 @@ Built 2026-12-12 after `papo`, `dayana`, `el-chino` and `a-bordo`. The calls are
 ## 5. Follow-ups (not built)
 
 - [x] 5.1 Dayana's splint drawn while her ankle is broken (a look per status; design.md D10): built by `la-tablilla` (a status overlay over the standing figure, from the synced statuses).
-- [ ] 5.2 A tracksuit outfit part for El Chino, and Papo's flask as an item part.
+- [x] 5.2 A tracksuit outfit part for El Chino, and Papo's flask as an item part: built by `mono-y-pomo` (the uniform's cut recoloured by the tool, and the first part on the item layer).
 - [ ] 5.3 Heads of their own for the companions not built yet.
