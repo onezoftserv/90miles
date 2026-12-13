@@ -37,6 +37,8 @@ extends GutTest
 ## this file's setup on the 6-minute clock first tried, 12 met every band; seed 14 had room on each and
 ## keeps it on the clock that shipped, with the harsh-review fixes (#209): 6 islands in 3,433 game s,
 ## 6 long stays of 268 s or more, 10 mends, lowest thirst 49. It was 39.
+## Checked 2026-12-13 (el-recorte): with the reefs thinning 0.3 a stage, seed 14 still meets every band
+## (6 islands in 3,160 game s, 6 long stays of 281 s or more, 10 mends, lowest thirst 43), so it stays.
 const SEED: int = 14
 
 

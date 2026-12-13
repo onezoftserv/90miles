@@ -113,7 +113,9 @@ func test_solo_a_reefs_pick_ups_carry_their_holds() -> void:
 	assert_gt(seen, 15)
 	assert_between(crusts, 1, food.salt_spots, "the reef's salt crusts")
 	assert_eq(food.salt_hold_s, 3.0, "a crust is scraped for 3 s from island 3")
-	assert_eq(held.get("traps/lobster", 0), 2)
+	# el-recorte (2026-12-13): island 3 keeps 0.7 of its food, so the traps' 2 lobsters round to 1
+	# (1.4; it was 2 at la-sequia's 0.8). Rope is the raft's and never thins.
+	assert_eq(held.get("traps/lobster", 0), 1)
 	assert_eq(held.get("traps/rope", 0), 6)
 	assert_eq(held.get("wreck/driftwood", 0), 3)
 	assert_eq(held.get("wreck/rope", 0), 1)

@@ -164,10 +164,11 @@ func test_a_solo_reef_thins_with_the_stage() -> void:
 	assert_not_null(grove, "a reef with a palm grove and a cave")
 	if grove == null:
 		return
-	# la-sequia (2026-12-12): 0.2 a stage from stage 1, never under a fifth; it was [5, 4, 3, 2] and
-	# [2, 2, 1, 1] (and [5, 5, 4, 4] and [2, 2, 2, 1] before run-bot's 0.2).
-	var expected_nuts: Array[int] = [4, 3, 2, 1]
-	var expected_cups: Array[int] = [2, 1, 1, 1]
+	# el-recorte (2026-12-13): 0.3 a stage from stage 1, never under a fifth; it was [4, 3, 2, 1] and
+	# [2, 1, 1, 1] at la-sequia's 0.2 from stage 1, [5, 4, 3, 2] and [2, 2, 1, 1] before it (and
+	# [5, 5, 4, 4] and [2, 2, 2, 1] before run-bot's 0.2).
+	var expected_nuts: Array[int] = [4, 2, 1, 1]
+	var expected_cups: Array[int] = [1, 1, 1, 1]
 	for index: int in range(3, 7):
 		var session := CrossingRig.make_session(self, 1)
 		var scene := ISLAND_SCENE.instantiate() as SandbarIsland
