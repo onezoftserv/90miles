@@ -136,6 +136,12 @@ func spawn_points(solo: bool) -> Array[Vector2]:
 ## The host also starts the creatures, unless the layout is off-graph.
 func furnish(session: CoopSession) -> void:
 	_session = session
+	# el-cayo-real: the secret's hunt on every journey island, on every peer, so the host's word that
+	# the map was taken reaches each copy (the host lays the island's piece in place_pickups).
+	if not layout.off_graph and session.get_node_or_null(NodePath(SecretHunt.NAME)) == null:
+		var hunt := SecretHunt.new()
+		session.add_child(hunt)
+		hunt.setup(session, self)
 	if built.workbench.x >= 0:
 		var bench := Workbench.new()
 		bench.name = BENCH_NAME
@@ -406,6 +412,8 @@ func place_pickups(session: CoopSession) -> void:
 		Matas.furnish(session, built, layout, journey_index)
 		# la-marea-roja: a red-tide run's reefs poison their seafood; any other island clears it.
 		MareaRoja.mark(session, layout)
+		# el-cayo-real: the secret's piece this island holds on a run that has one.
+		_lay_secret_piece(session)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()
@@ -413,6 +421,20 @@ func place_pickups(session: CoopSession) -> void:
 		_party_clock.timeout.connect(_on_party_check)
 		add_child(_party_clock)
 		_party_clock.start()
+
+
+# Host, el-cayo-real: lays the map or the compass when the run's secret puts one on this journey island.
+func _lay_secret_piece(session: CoopSession) -> void:
+	var hunt := session.get_node_or_null(NodePath(SecretHunt.NAME)) as SecretHunt
+	if hunt == null or layout.off_graph:
+		return
+	var run_seed_value: Variant = session.world_state.get("run_seed", 0)
+	var piece: StringName = SecretRun.piece_at(run_seed_value if run_seed_value is int else 0, journey_index, hunt.tuning)
+	if piece.is_empty():
+		return
+	var cell: Vector2i = SecretRun.spot_for(built, piece, hunt.tuning, BuriedCaches.layout_seed(layout, journey_index))
+	if cell.x >= 0:
+		hunt.place_one(piece, cell, hunt.tuning.compass_spot_kind)
 
 
 ## The island's ramp stage (Journey.stage of its index).
