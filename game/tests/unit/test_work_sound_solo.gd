@@ -55,5 +55,6 @@ func test_a_solo_run_has_the_three_layers_wired() -> void:
 func test_ending_the_run_leaves_nothing_playing() -> void:
 	shell.back_to_title()
 	await wait_physics_frames(2)
-	assert_eq(AudioManager.playing_loops(), [] as Array[StringName])
+	# 2026-12-13, change la-musica: only the title's loop plays, back under the title.
+	assert_eq(AudioManager.playing_loops(), [AudioManager.bank.title_music] as Array[StringName])
 	assert_eq(AudioManager.loop_pan(&"surf"), 0.0)
