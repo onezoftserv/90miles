@@ -88,6 +88,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"net_untangle": PackedStringArray("Desenredar", "Untangle"),
 &"spear_fish": PackedStringArray("Pescar con", "Fish with"),
 &"line_fish": PackedStringArray("Echar", "Cast"),
+&"trap_set": PackedStringArray("Armar trampa con", "Set a trap with"),
 &"look_sign": PackedStringArray("Mirar", "Look"),
 &"rite_cross": PackedStringArray("Plantar una cruz", "Plant a cross"),
 &"rite_flower": PackedStringArray("Echar una flor al mar", "Cast a flower to the sea"),

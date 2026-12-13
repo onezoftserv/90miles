@@ -13,6 +13,10 @@ extends Interactable
 ##   energy, that brings up a fish on the tuning's share of strikes.
 ## - LINE: a line in hand, with deep water near: a timed wait that brings up a fish on the tuning's
 ##   share of holds, for one use of the line only when one bites. The lure carried shortens it.
+## el-lazo (crafting-inventory "Setting a trap", "The net is set only on the sand"), last:
+## - SET: an item that traps in hand (the snare; the net when no thief is in range and it is not in
+##   the shallows), standing on the tuning's sand: a timed hold that lays the item where the player
+##   stands, with its uses, as a pick-up whose nights the session's TrapKeeper counts.
 ## It only reports the hold; the host does the work when the hold completes.
 
 enum Verb {
@@ -22,6 +26,7 @@ enum Verb {
 	UNTANGLE,
 	SPEAR,
 	LINE,
+	SET,
 }
 
 const NODE_NAME: StringName = &"HandWork"
@@ -31,6 +36,7 @@ const PROMPTS: Dictionary[int, StringName] = {
 	Verb.UNTANGLE: &"net_untangle",
 	Verb.SPEAR: &"spear_fish",
 	Verb.LINE: &"line_fish",
+	Verb.SET: &"trap_set",
 }
 ## A throw is urgent: it goes before anything else in reach. The others wait behind everything.
 const THROW_PRIORITY: int = 2
@@ -83,6 +89,8 @@ func hold_time_for(by: Node) -> float:
 			# la-pesquera: the lure carried makes the fish bite sooner (its line-fishing rate).
 			var rate: float = maxf(Equipo.factor(by, ModifierData.Stat.LINE_FISH_RATE, ModifierData.Context.ON_LAND), 0.01)
 			return tuning.line_hold_s / (Practica.fishing_factor(by as PlayerBody) * rate)
+		Verb.SET:
+			return tuning.trap_set_hold_s
 	return hold_time_s
 
 
@@ -90,12 +98,16 @@ func prompt_id_for(by: Node) -> StringName:
 	return PROMPTS.get(verb_for(by), &"")
 
 
-func prompt_target(_by: Node, _locale: String) -> String:
-	return ""
+## el-lazo: the trap being set is named ("Armar trampa con Lazo"); the other verbs name nothing.
+func prompt_target(by: Node, locale: String) -> String:
+	if verb_for(by) != Verb.SET:
+		return ""
+	var item: ItemData = ToolVerbs.held_item(by)
+	return item.get_display_name(locale) if item != null else ""
 
 
 ## What the item in `by`'s hand does here now; NONE for anyone but this point's own player, for a
-## player who cannot act, and for a hand without a net.
+## player who cannot act, and for a hand with nothing that works here.
 func verb_for(by: Node) -> Verb:
 	var body: PlayerBody = _body()
 	if body == null or by != body or tuning == null:
@@ -112,14 +124,26 @@ func verb_for(by: Node) -> Verb:
 			return Verb.THROW
 		if body.terrain != null and tuning.cast_terrain.has(body.terrain.terrain_at(body.cell())):
 			return Verb.CAST
-		return Verb.NONE
+		return Verb.SET if can_set(body, item) else Verb.NONE
 	if item.capabilities.has(DataEnums.Capability.SPEAR_FISH):
 		if body.terrain != null and tuning.spear_terrain.has(body.terrain.terrain_at(body.cell())):
 			return Verb.SPEAR
 		return Verb.NONE
 	if item.capabilities.has(DataEnums.Capability.LINE_FISH) and near_deep_water(body):
 		return Verb.LINE
+	if can_set(body, item):
+		return Verb.SET
 	return Verb.NONE
+
+
+## el-lazo: whether `item` traps (the TRAP capability and a creature to catch) and `body` stands on
+## the sand a trap is set on.
+func can_set(body: PlayerBody, item: ItemData) -> bool:
+	if body == null or item == null or body.terrain == null:
+		return false
+	if not item.capabilities.has(DataEnums.Capability.TRAP) or item.trap_catches.is_empty():
+		return false
+	return tuning.trap_terrain.has(body.terrain.terrain_at(body.cell()))
 
 
 ## la-pesquera: whether deep water lies within the tuning's reach of where `body` stands.
@@ -164,6 +188,8 @@ func work(body: PlayerBody) -> Verb:
 			_strike(body, slot)
 		Verb.LINE:
 			_wait_line(body, slot)
+		Verb.SET:
+			_set_trap(body, slot)
 	return verb
 
 
@@ -199,6 +225,24 @@ func _wait_line(body: PlayerBody, slot: int) -> void:
 	if body.inventory.add(tuning.cast_item_id, 1) > 0:
 		# la-practica: a fish on the line, like the stern line's.
 		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.LINE_CATCH)
+
+
+# el-lazo: the item in hand leaves its slot with the uses it has and lies where the player stands,
+# a pick-up whose nights the session's keeper counts from now on.
+func _set_trap(body: PlayerBody, slot: int) -> void:
+	var session := CoopSession.of(body)
+	if session == null or slot < 0:
+		return
+	var held: InventorySlot = body.inventory.slots[slot]
+	var item_id: StringName = held.item_id
+	var uses: int = held.uses_left
+	if body.inventory.take_from_slot(slot, 1) < 1:
+		return
+	var laid: WorldItem = session.spawn_pickup(item_id, 1, body.position)
+	if laid == null:
+		return
+	laid.uses_left = uses
+	TrapKeeper.of(session).add_trap(laid, Practica.fishing_factor(body))
 
 
 # The dice, 0 to 1 (a test's `roll` when it set one).
