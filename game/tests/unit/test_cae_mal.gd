@@ -144,6 +144,11 @@ func test_solo_oysters_cut_a_bare_hand_and_not_a_gloved_one() -> void:
 	assert_almost_eq(body.meters.bleeding_left_s, body.meters.tuning.bleeding_s, 0.001, "bleeding's own time")
 	var gloved := _body()
 	gloved.inventory.add(&"gloves", 1)
+	# 2026-12-13 (equipment, #204): gear works worn, so the gloves are put on, not just carried.
+	for i: int in gloved.inventory.slots.size():
+		if gloved.inventory.slots[i].item_id == &"gloves":
+			assert_true(gloved.inventory.wear(i), "the gloves go on")
+			break
 	_pick(gloved, &"oysters")
 	assert_false(gloved.meters.has_status(ST.BLEEDING), "gloves: no cut")
 
