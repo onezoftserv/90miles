@@ -1,9 +1,14 @@
 class_name RunRecord
 extends RefCounted
 ## What the host remembers for one run (creature-perch-ride): the run's flags, how many of each
-## creature the run has placed (`max_per_run`), and the day each limited effect last fired. Host
-## only and never sent: flags are read by the host's endings, limits where effects apply. The
+## creature the run has placed (`max_per_run`), and the day each limited effect last fired. The host
+## decides all of it; limits and counts are never sent. los-finales: the flags are mirrored to every
+## client (coop-networking "Run flags on every peer": the session sends each change and a joiner the
+## whole set), so every peer's ending reads the same flags; a client never sets one itself. The
 ## session holds one, so a new run starts empty.
+
+## los-finales: a flag was set (`now_set`) or cleared; only a change emits.
+signal flag_changed(id: StringName, now_set: bool)
 
 var flags: Dictionary[StringName, bool] = {}
 var creature_counts: Dictionary[StringName, int] = {}
@@ -31,11 +36,17 @@ func claim(key: String, limit: EffectData.Limit, day: int) -> bool:
 
 
 func set_flag(id: StringName) -> void:
+	if flags.get(id, false):
+		return
 	flags[id] = true
+	flag_changed.emit(id, true)
 
 
 func clear_flag(id: StringName) -> void:
+	if not flags.has(id):
+		return
 	flags.erase(id)
+	flag_changed.emit(id, false)
 
 
 func has_flag(id: StringName) -> bool:

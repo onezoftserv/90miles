@@ -122,7 +122,8 @@ func test_her_lines_in_the_endings() -> void:
 	assert_eq(_texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", lost))[-1], wall, "her wall is the last screen")
 	assert_eq(_texts(EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "es", lost))[-1], wall, "for a lone balsero too")
 	var none: Dictionary[StringName, int] = {}
-	assert_eq(EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "es", none).size(), 5, "nobody lost: Solo as before")
+	# los-finales (2026-12-13): 5 -> 6, the piling line ("Pisamos arena...") is on every landing card.
+	assert_eq(EndingScene.pages(DataEnums.Ending.SOLO, GameState.content, "es", none).size(), 6, "nobody lost: Solo as before")
 
 
 func test_she_speaks_spanish_first_and_english_too() -> void:

@@ -116,6 +116,9 @@ enum AmbientBehavior {
 @export var ending_flags: Array[StringName] = []
 ## Slots this NPC fills in ending scenes, so a new companion never edits an ending file.
 @export var ending_roles: Array[EndingRoleData] = []
+## los-finales: the ending this companion's arrival picks (a DataEnums.Ending; -1 for none), tested
+## right after Devuelto (endings-progression "El Niño": Yunior names EL_NINO).
+@export_enum("Ninguno:-1", "Todos:0", "Los que llegamos:1", "Solo:2", "Devuelto:3", "El Niño:4") var arrival_ending: int = -1
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

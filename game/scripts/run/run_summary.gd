@@ -49,6 +49,9 @@ var ending: bool = false
 ## card pages, which open the landing card (for `devuelto`, they are the whole card).
 var ending_id: int = -1
 var ending_pages: Array[Dictionary] = []
+## los-finales: the run's flags when the summary was made (the host's, mirrored to every client:
+## coop-networking "Run flags on every peer"), which the ending's lines and roles read.
+var flags: Dictionary[StringName, bool] = {}
 
 
 ## The summary of `session`'s run, read from its players, their routes and the run seed.
@@ -69,6 +72,7 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	var companions := CompanionKeeper.of(session)
 	if companions != null:
 		made.set_companions(companions.fates())
+	made.flags = session.run_record.flags.duplicate()
 	var removed: Array[String] = session.removed_names()
 	var causes: Array[StringName] = session.removed_causes()
 	for index: int in removed.size():
