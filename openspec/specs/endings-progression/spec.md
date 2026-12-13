@@ -527,3 +527,28 @@ At the run's end every peer SHALL know each companion met as arrived, died, left
 - **GIVEN** a party that lands with Papo, Dayana and El Chino
 - **WHEN** *Todos* plays
 - **THEN** Papo is on the beach, Dayana calls the families after the count, and El Chino has the last word
+
+### Requirement: Identified plants are kept
+When a run ends, however it ends, every peer SHALL add every plant its party identified to its own profile, and keep it for good. When a player's body appears in the next run, the profile's plants go to the host with the rest of what the profile carries; the host identifies every one that names an unknown plant, for the whole party, without saying it. The same with exactly 1 player, offline.
+
+#### Scenario: Solo, what was learned stays learned
+- **GIVEN** one offline player who identified the manchineel and died on island 2
+- **WHEN** their next run starts
+- **THEN** the manchineel shows as "Manzanillo" from the first moment
+
+#### Scenario: A client's plants reach the party
+- **GIVEN** a client whose profile knows noni, and a host whose profile knows nothing
+- **WHEN** the client's player appears
+- **THEN** noni is identified for both
+
+### Requirement: Yunior's empty chair
+When Yunior is lost in a run that ends in Los que llegamos, the ending picture SHALL set his empty chair with his cracked phone: dead when his charger errand was not done, lit beside its small solar panel when it was, the same as the line the scene reads. A chair role whose conditions do not hold against the run's flags SHALL leave nothing on the chair. Drawing only.
+
+#### Scenario: Solo, landed with Papo, Yunior lost
+- **GIVEN** one offline player who landed with Papo while Yunior died
+- **WHEN** the ending is Los que llegamos and its picture is drawn
+- **THEN** one empty chair is set, and it holds the charged phone if his charger errand was done, the dead phone otherwise, matching the scene's chair line
+
+#### Scenario: A gated chair role
+- **WHEN** a lost companion's only chair role names an icon and a flag the run did not set
+- **THEN** its chair stands bare
