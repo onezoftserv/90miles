@@ -174,10 +174,11 @@ func test_solo_feeds_her_three_fish_and_only_then_rides_alone() -> void:
 	assert_false(routes.start_for(1, &"turtle"), "tangled: she carries nobody")
 	vieja.interacted.emit(body)
 	assert_eq(vieja.stage(), RouteSighting.Stage.FEED)
-	assert_false(vieja.usable_by(body), "no fish, nothing to give her")
+	assert_true(vieja.usable_by(body), "rutas-claras: her prompt shows, with what she wants")
+	assert_false(vieja.can_care(body), "no fish, nothing to give her")
 	assert_false(routes.start_for(1, &"turtle"), "hungry: she carries nobody")
 	body.inventory.add(&"fish_raw", 4)
-	assert_true(vieja.usable_by(body))
+	assert_true(vieja.can_care(body))
 	assert_eq(vieja.prompt_id_for(body), &"feed_turtle")
 	for i: int in 3:
 		vieja.interacted.emit(body)

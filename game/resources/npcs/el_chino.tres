@@ -25,6 +25,16 @@ script = ExtResource("3_companion")
 aura_id = &"company"
 fire_fear_tiles = 6.0
 fire_fear_aura_id = &"candela_de_noche"
+flask_max = 60.0
+flask_sip = 20.0
+flask_sip_below = 60.0
+flask_fills = Dictionary[StringName, float]({
+&"coco": 30.0,
+&"rain_cup": 50.0,
+&"still_cup": 60.0,
+&"suero_casero": 60.0,
+&"well_cup": 60.0
+})
 seats = 1
 modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_stealth")])
 skill_range_tiles = 6.0

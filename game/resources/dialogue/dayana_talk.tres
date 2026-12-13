@@ -164,8 +164,77 @@ script = ExtResource("2_state")
 state = &"ending_chair"
 lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_ending_chair")])
 
+[sub_resource type="Resource" id="Line_dayana_prompt_flask"]
+script = ExtResource("3_line")
+id = &"dayana_prompt_flask"
+speaker_id = &"dayana"
+text_es = "Darle agua a %s"
+text_en = "Give %s water"
+
+[sub_resource type="Resource" id="Line_dayana_flask_filled_1"]
+script = ExtResource("3_line")
+id = &"dayana_flask_filled_1"
+speaker_id = &"dayana"
+text_es = "Agua. En el provincial venía dos horas al día, y nunca en mi turno."
+text_en = "Water. At the provincial hospital it came two hours a day, and never on my shift."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_dayana_flask_filled_2"]
+script = ExtResource("3_line")
+id = &"dayana_flask_filled_2"
+speaker_id = &"dayana"
+text_es = "Eso. Una enfermera seca no le cura na' a nadie."
+text_en = "That's it. A dried-up nurse cures nobody of anything."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_dayana_flask_full"]
+script = ExtResource("3_line")
+id = &"dayana_flask_full"
+speaker_id = &"dayana"
+text_es = "Ya tengo, mi amor. Tómatela tú, que te veo los labios partíos."
+text_en = "I've got enough, love. You drink it; I can see your lips are cracked."
+
+[sub_resource type="Resource" id="Line_dayana_flask_empty_1"]
+script = ExtResource("3_line")
+id = &"dayana_flask_empty_1"
+speaker_id = &"dayana"
+text_es = "Se me acabó el agua. Sin agua no hay enfermera, ni sistema, ni na'."
+text_en = "My water's gone. No water, no nurse, no system, nothing."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_dayana_flask_empty_2"]
+script = ExtResource("3_line")
+id = &"dayana_flask_empty_2"
+speaker_id = &"dayana"
+text_es = "Tengo la boca como el botiquín del policlínico: vacía."
+text_en = "My mouth is like the clinic's first-aid kit: empty."
+emotion = 2
+
+[sub_resource type="Resource" id="State_prompt_flask"]
+script = ExtResource("2_state")
+state = &"prompt_flask"
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_prompt_flask")])
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_filled_1"), SubResource("Line_dayana_flask_filled_2")])
+
+[sub_resource type="Resource" id="State_flask_full"]
+script = ExtResource("2_state")
+state = &"flask_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_full")])
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_dayana_flask_empty_1"), SubResource("Line_dayana_flask_empty_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"dayana"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_cure"), SubResource("State_chat"), SubResource("State_cure_missing"), SubResource("State_cured"), SubResource("State_ending_phone"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
 id = &"dayana_talk"

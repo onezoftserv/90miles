@@ -1,0 +1,99 @@
+class_name RouteRefusal
+extends RefCounted
+## rutas-claras (escape-routes "A refused route says why"): why the host did not start a route for a
+## player, or did not take a tended carrier's care, as a key of `HudText.refusals` and its argument.
+## The host works the reason out (`of_condition`, the passed and seen keys) and sends the key, an id
+## and a number to the sender, whose HUD writes the line in its own language (`line`). Pure: nothing
+## here sends, draws or changes the run.
+
+## A key with no line to show: the refusal is told some other way (the raft's lashings are on its
+## launch prompt) or there is nothing a player could do about it.
+const NONE: StringName = &""
+const CLEAR: StringName = &"route_clear"
+const WEATHER: StringName = &"route_weather"
+const HOUR: StringName = &"route_hour"
+const ITEM: StringName = &"route_item"
+const FIRE: StringName = &"route_fire"
+const METER: StringName = &"route_meter"
+const STATUS: StringName = &"route_status"
+const BUILD: StringName = &"route_build"
+const PASSED: StringName = &"route_passed"
+const ASKED: StringName = &"route_asked"
+const SEEN: StringName = &"route_seen"
+## An item that starts a route this island does not offer (the binoculars where no cay is in sight).
+const NOT_HERE: StringName = &"route_not_here"
+const NOT_NOW: StringName = &"not_now"
+## DAY_PHASE_IS: one key per phase (DataEnums.DayPhase order), so each reads naturally.
+const PHASES: Array[StringName] = [&"route_dawn", &"route_day", &"route_dusk", &"route_night"]
+
+
+## Why `condition` refuses, as {key, ref, amount}: the key of the line, the id it names (an item, a
+## weather, a recipe) and the number it names (a meter's line). A condition the HUD cannot word reads
+## NOT_NOW; null reads NONE.
+static func of_condition(condition: ConditionData) -> Dictionary:
+	if condition == null:
+		return reason(NONE)
+	var K := ConditionData.Kind
+	match condition.kind:
+		K.WEATHER_IS_CLEAR:
+			return reason(CLEAR) if not condition.negate else reason(NOT_NOW)
+		K.WEATHER_IS:
+			return reason(WEATHER, condition.ref_id) if not condition.negate else reason(NOT_NOW)
+		K.DAY_PHASE_IS:
+			return reason(PHASES[clampi(condition.phase, 0, PHASES.size() - 1)]) if not condition.negate else reason(HOUR)
+		K.TIME_IN_PHASE:
+			return reason(HOUR)
+		K.ANY_OF:
+			return reason(HOUR) if RouteSighting.is_window(condition) else reason(NOT_NOW)
+		K.HAS_ITEM:
+			return reason(ITEM, condition.ref_id) if not condition.negate else reason(NOT_NOW)
+		K.LIT_FIRE_NEARBY:
+			return reason(FIRE) if not condition.negate else reason(NOT_NOW)
+		K.METER_AT_LEAST:
+			return reason(METER, StringName(str(int(condition.meter))), ceili(condition.amount)) if not condition.negate else reason(NOT_NOW)
+		K.STATUS_ACTIVE:
+			return reason(STATUS, StringName(str(int(condition.status)))) if condition.negate else reason(NOT_NOW)
+		K.STRUCTURE_BUILT, K.STRUCTURE_FITTED:
+			return reason(BUILD, condition.ref_id) if not condition.negate else reason(NOT_NOW)
+	return reason(NOT_NOW)
+
+
+## One reason: `key`, the id it names and the number it names.
+static func reason(key: StringName, ref: StringName = &"", amount: int = 0) -> Dictionary:
+	return {"key": key, "ref": ref, "amount": amount}
+
+
+## Why the first failing of `conditions` refuses `player`, or NONE when they all hold.
+static func of_conditions(conditions: Array[ConditionData], player: PlayerBody) -> Dictionary:
+	if player == null:
+		return reason(NONE)
+	return of_condition(ConditionCheck.first_failing(conditions, player))
+
+
+## The line `key` reads in `locale` with its id and number filled in, or "" for NONE or a key with no
+## line (an unknown key from a newer host reads "Ahora no se puede.").
+static func line(key: StringName, ref: StringName, amount: int, words: HudText, locale: String = "es") -> String:
+	if key == NONE or words == null:
+		return ""
+	var form: String = words.refusal(key, locale)
+	if form.is_empty():
+		return words.refusal(NOT_NOW, locale)
+	match key:
+		ITEM:
+			return form % _lower(HudText.item_name(ref, locale))
+		WEATHER:
+			var weather := GameState.content.get_entry(&"weather", ref) as WeatherData
+			return form % _lower(weather.get_display_name(locale) if weather != null else String(ref))
+		METER:
+			return form % [_lower(words.meter_word(int(String(ref)) as DataEnums.Meter, locale)), amount]
+		STATUS:
+			return form % _lower(words.status_word(int(String(ref)) as DataEnums.Status, locale))
+		BUILD:
+			var recipe := GameState.content.get_entry(&"recipes", ref) as RecipeData
+			return form % _lower(recipe.get_display_name(locale) if recipe != null else String(ref))
+	return form
+
+
+# Names in the middle of a line read lower-case ("Te falta: prismáticos.").
+static func _lower(text: String) -> String:
+	return text.to_lower()

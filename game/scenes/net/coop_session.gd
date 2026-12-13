@@ -69,6 +69,11 @@ signal join_state_sent(peer_id: int)
 signal item_handed(from_peer: int, to_peer: int, item_id: StringName)
 ## This peer's hand-over was refused by the host (a HandOver.Reason), naming `to_peer`'s player.
 signal give_refused(reason: int, to_peer: int)
+## rutas-claras, on the peer whose player asked: the host did not start `route_id` (or take a care
+## step of its carrier) for `key` (RouteRefusal), naming `ref` and `amount`.
+signal route_refused(route_id: StringName, key: StringName, ref: StringName, amount: int)
+## rutas-claras, every peer: the host found the route `route_id` on this island (its hint shows).
+signal route_found(route_id: StringName)
 ## Every peer, anima: the dead player of `peer_id` did `act` (an Anima.Act) at `at`; `to` is where
 ## the threat warned of stands or where the nudged item lies now (session coordinates).
 signal anima_shown(peer_id: int, act: int, at: Vector2, to: Vector2)
