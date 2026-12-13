@@ -37,6 +37,9 @@ const GROUP: StringName = &"island_routes"
 const HOST_ID: int = 1
 ## Host: seconds between the discovery checks a clock-gated route needs (dolphins, fishing-boat).
 const DISCOVER_EVERY_S: float = 1.0
+## primera-hora: a launch a patrol boat would see is only a warning on the first press; a second
+## press within this many seconds is the launch it sees (and the spot that follows).
+const SEEN_CONFIRM_S: float = 6.0
 ## Cells (4-neighbour steps) apart two sightings keep.
 const SIGHTING_APART_TILES: int = 4
 ## el-nido: mixed into the island's seed so the nest's roll follows no other system's.
@@ -72,6 +75,9 @@ var nests: Dictionary[StringName, TurtleNest] = {}
 ## el-nido, every peer: route id -> true once its carrier's nest was dug up (she carries nobody).
 var spurned: Dictionary[StringName, bool] = {}
 var _discover_s: float = 0.0
+## primera-hora, host: seconds of island time, and when each peer was last warned of the boat's sight.
+var _clock_s: float = 0.0
+var _seen_warned_s: Dictionary[int, float] = {}
 
 var _session: CoopSession
 
@@ -333,6 +339,7 @@ static func ask_key(climate: ClimateState) -> int:
 
 
 func _process(delta: float) -> void:
+	_clock_s += maxf(delta, 0.0)
 	if not _is_live_host():
 		return
 	_discover_s += delta
@@ -420,6 +427,12 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	if route.seen_at_launch:
 		var seen_by: Creature = LaunchSight.seen_in(_session, sender.global_position)
 		if seen_by != null:
+			# primera-hora: the first press in the boat's sight is only the warning, as the prompt's
+			# (nothing spent, no spot); a second press within SEEN_CONFIRM_S is the launch it sees.
+			if not _confirms_seen(peer):
+				var lit: bool = seen_by.data.patrol.searchlight_phases.has(_session.climate.phase)
+				_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEEN_LIGHT if lit else RouteRefusal.SEEN_DAY))
+				return false
 			if seen_by.brain is PatrolRoute:
 				(seen_by.brain as PatrolRoute).launch_seen(sender)
 			launch_seen.emit(route_id, peer)
@@ -466,6 +479,17 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
 	return true
+
+
+# primera-hora, host: true when `peer` was warned of the boat's sight within SEEN_CONFIRM_S, so this
+# press is the second; otherwise this press is the warning, and it is remembered.
+func _confirms_seen(peer: int) -> bool:
+	var warned_s: float = _seen_warned_s.get(peer, -INF)
+	if _clock_s - warned_s <= SEEN_CONFIRM_S:
+		_seen_warned_s.erase(peer)
+		return true
+	_seen_warned_s[peer] = _clock_s
+	return false
 
 
 ## tarp-sail, gulf-stream: what a launch asked of `route` by `sender` sails. A launch from the built

@@ -4,6 +4,9 @@ extends Control
 ## (art-balsa), a vertical menu (Shattered Pixel Dungeon's title), one panel that describes the
 ## focused option (DCSS's main menu) and the version. It only asks: the shell decides what each
 ## choice does.
+## oficio-cierto: "Jugar solo" asks the oficio first (Shattered Pixel Dungeon's hero select): the
+## oficio window opens over the menu with the saved one focused; a pick saves it and only then asks
+## for the solo run (`solo_requested`); "Volver" or Esc leaves the menu as it was.
 
 signal solo_requested
 signal host_requested
@@ -28,6 +31,7 @@ const DESCRIPTIONS: Array[String] = [
 ]
 
 const NAME_PROMPT_SCENE: PackedScene = preload("res://scenes/shell/name_prompt.tscn")
+const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
 ## The raft's two frames stand side by side in its texture; the second has the raft a pixel higher
 ## on the swell, and they swap every RAFT_BOB_S.
 const RAFT_FRAME: Vector2 = Vector2(80.0, 44.0)
@@ -35,6 +39,11 @@ const RAFT_BOB_S: float = 0.9
 
 ## The first-launch name window while it is open (run-menu design D7), else null.
 var name_prompt: NamePrompt = null
+## oficio-cierto: the oficio window "Jugar solo" opened, while it is open; else null.
+var oficio_screen: OficioScreen = null
+## oficio-cierto: the install's settings, where the oficio picked before a solo run is kept (the
+## shell sets them). Without them the window marks the fresh install's background and keeps nothing.
+var settings: GameSettings = null
 
 @onready var sea: ColorRect = %Sea
 @onready var logo: Label = %Logo
@@ -48,6 +57,8 @@ var name_prompt: NamePrompt = null
 @onready var raft: TextureRect = %Raft
 
 var _bob_s: float = 0.0
+# oficio-cierto: the open oficio window had a pick, so its closing asks for the solo run.
+var _oficio_picked: bool = false
 
 
 func _ready() -> void:
@@ -57,7 +68,11 @@ func _ready() -> void:
 	var requests: Array[Signal] = [solo_requested, host_requested, join_requested, recuerdos_requested, settings_requested, controls_requested, credits_requested, quit_requested]
 	var menu := buttons()
 	for i: int in menu.size():
-		menu[i].pressed.connect(requests[i].emit)
+		# oficio-cierto: "Jugar solo" asks the oficio before it asks for the run.
+		if i == 0:
+			menu[i].pressed.connect(ask_oficio)
+		else:
+			menu[i].pressed.connect(requests[i].emit)
 		menu[i].focus_entered.connect(_describe.bind(i))
 		menu[i].mouse_entered.connect(menu[i].grab_focus)
 	menu[0].grab_focus()
@@ -115,6 +130,38 @@ func _on_name_given() -> void:
 	for button: Button in menu:
 		button.focus_mode = Control.FOCUS_ALL
 	menu[0].grab_focus()
+
+
+## oficio-cierto: opens the oficio window over the menu (the buttons give up the focus until it
+## closes); a pick asks for the solo run, a close without one gives "Jugar solo" the focus back.
+func ask_oficio() -> void:
+	if oficio_screen != null or name_prompt != null:
+		return
+	for button: Button in buttons():
+		button.focus_mode = Control.FOCUS_NONE
+	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
+	oficio_screen.heading_text = OficioScreen.START_HEADING
+	add_child(oficio_screen)
+	oficio_screen.picked.connect(_on_oficio_picked)
+	oficio_screen.closed.connect(_on_oficio_closed)
+	oficio_screen.ask(settings)
+
+
+func _on_oficio_picked(_id: StringName) -> void:
+	_oficio_picked = true
+
+
+func _on_oficio_closed() -> void:
+	if oficio_screen != null:
+		oficio_screen.queue_free()
+		oficio_screen = null
+	var menu := buttons()
+	for button: Button in menu:
+		button.focus_mode = Control.FOCUS_ALL
+	menu[0].grab_focus()
+	if _oficio_picked:
+		_oficio_picked = false
+		solo_requested.emit()
 
 
 ## Puts the focus on the button named `node_name` (as in the scene: "Settings", "Controls"), as

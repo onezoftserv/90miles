@@ -8,6 +8,54 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="6_ofart"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="7_ove2u"]
 
+[sub_resource type="Resource" id="Resource_acta_flag"]
+script = ExtResource("4_gvtwb")
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Resource_acta_one"]
+script = ExtResource("4_gvtwb")
+kind = 32
+negate = true
+amount = 2.0
+
+[sub_resource type="Resource" id="Resource_acta_many"]
+script = ExtResource("4_gvtwb")
+kind = 32
+amount = 2.0
+
+[sub_resource type="Resource" id="Resource_puerto"]
+script = ExtResource("6_ofart")
+id = &"captura_puerto"
+speaker_id = &"rodriguez"
+text_es = "Y yo me voy pa' puerto a entregar esto. Eso me lleva un rato."
+text_en = "And I'm off to port to hand this in. That takes me a while."
+emotion = 6
+
+[sub_resource type="Resource" id="Resource_aqui_one"]
+script = ExtResource("6_ofart")
+id = &"captura_aqui_singular"
+speaker_id = &"rodriguez"
+text_es = "Mira, dos actas tan seguidas no me las firma nadie. Quédate ahí, que yo no te vi. Los fósforos sí me los llevo."
+text_en = "Look, nobody signs two actas this close together. Stay right there, I never saw you. The matches I'm taking, though."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
+
+[sub_resource type="Resource" id="Resource_aqui_many"]
+script = ExtResource("6_ofart")
+id = &"captura_aqui_plural"
+speaker_id = &"rodriguez"
+text_es = "Miren, dos actas tan seguidas no me las firma nadie. Quédense ahí, que yo no los vi. Los fósforos sí me los llevo."
+text_en = "Look, nobody signs two actas this close together. Stay right there, I never saw you. The matches I'm taking, though."
+emotion = 6
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
+
+[sub_resource type="Resource" id="Resource_aqui_acta"]
+script = ExtResource("6_ofart")
+id = &"captura_aqui_acta"
+speaker_id = &"rodriguez"
+text_es = "Se archiva la presente por duplicidad. Se decomisan los medios de ignición."
+text_en = "This report is filed as a duplicate. The means of ignition are confiscated."
+
 [sub_resource type="Resource" id="Resource_cgbl5"]
 script = ExtResource("4_gvtwb")
 ref_id = &"captura_previa"
@@ -342,8 +390,8 @@ kind = 37
 script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_joa2g")])
-priority = 2
-lines = Array[ExtResource("6_ofart")]([SubResource("Resource_j1esc"), SubResource("Resource_o5hca"), SubResource("Resource_63axk"), SubResource("Resource_propr"), SubResource("Resource_oebyu")])
+priority = 3
+lines = Array[ExtResource("6_ofart")]([SubResource("Resource_j1esc"), SubResource("Resource_o5hca"), SubResource("Resource_63axk"), SubResource("Resource_puerto"), SubResource("Resource_propr"), SubResource("Resource_oebyu")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_wcjqc"), SubResource("Resource_he16p")])
 
 [sub_resource type="Resource" id="Resource_y36f4"]
@@ -445,13 +493,13 @@ script = ExtResource("2_tfpqk")
 state = &"outcome"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_y36f4")])
 priority = 1
-lines = Array[ExtResource("6_ofart")]([SubResource("Resource_nafec"), SubResource("Resource_t70ey"), SubResource("Resource_0awxu"), SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_s2ays")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Resource_nafec"), SubResource("Resource_t70ey"), SubResource("Resource_0awxu"), SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_f75kx"), SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Resource_req8o"]
 script = ExtResource("2_tfpqk")
 state = &"outcome"
-lines = Array[ExtResource("6_ofart")]([SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_s2ays")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Resource_kkteq"), SubResource("Resource_ih14s"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
 [sub_resource type="Resource" id="Resource_marisol_aboard"]
@@ -516,9 +564,17 @@ priority = 10
 lines = Array[ExtResource("6_ofart")]([SubResource("Line_captura_marisol_open"), SubResource("Line_captura_marisol_plea"), SubResource("Line_captura_marisol_release"), SubResource("Line_captura_marisol_acta")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Effect_marisol_previa"), SubResource("Effect_marisol_spent"), SubResource("Effect_marisol_release")])
 
+[sub_resource type="Resource" id="Resource_aqui"]
+script = ExtResource("2_tfpqk")
+state = &"outcome"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_flag")])
+priority = 2
+lines = Array[ExtResource("6_ofart")]([SubResource("Resource_aqui_one"), SubResource("Resource_aqui_many"), SubResource("Resource_puerto"), SubResource("Resource_aqui_acta")])
+on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt")])
+
 [resource]
 script = ExtResource("1_flm6x")
 kind = 1
 npc_id = &"rodriguez"
-states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("Resource_b4yn8"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
+states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("Resource_b4yn8"), SubResource("Resource_aqui"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
 id = &"beat_la_captura"

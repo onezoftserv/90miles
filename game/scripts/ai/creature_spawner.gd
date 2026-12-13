@@ -39,6 +39,15 @@ var trails: TrailKeeper = null
 
 var _catalog: ContentCatalog
 var _live: Dictionary[String, Array] = {}
+# el-acta: the island's patrol in port, host only: seconds left by spawn-rule key ("<id>:<index>") of a
+# PATROL creature. A rule held here spawns nothing until its time is up.
+var _in_port: Dictionary[String, float] = {}
+# el-acta: how many boats a rule had on the island when they went to port; they come back unrolled. A
+# rule held from the island's start is absent and rolls as on any island when its time is up.
+var _in_port_boats: Dictionary[String, int] = {}
+# el-acta with los-cuatro: how many of those boats swept (the island's own roll); the rest were a
+# bigger party's extra boats, which come back not sweeping.
+var _in_port_sweepers: Dictionary[String, int] = {}
 var _fire_seen: bool = false
 var _patrol_stream: RandomNumberGenerator = null
 
@@ -122,11 +131,14 @@ func _physics_process(delta: float) -> void:
 		check_fires()
 		world.island_age_s += maxf(delta, 0.0)
 		# la-vigilancia: the wait that counts is the one with a raft on the beach (built, or beached on
-		# landing): the time it takes to build one is not waiting.
-		if not world.rafts().is_empty():
+		# landing): the time it takes to build one is not waiting. primera-hora: nor is the wait the
+		# game asks for: while a boat would see a launch from the raft (by day), the clock holds.
+		var beached: Array[Node2D] = world.rafts()
+		if not beached.is_empty() and not LaunchSight.waits_for_dark(session, beached[0].global_position):
 			world.stay_s += maxf(delta, 0.0)
 		watch.step(delta)
 		raid.step(delta)
+		_tick_port(delta)
 
 
 ## The island's living creatures of `id` (all of them when empty). A passing creature (the
@@ -190,6 +202,9 @@ func _spawn_rules(phase: Variant) -> void:
 			var key := "%s:%d" % [id, index]
 			if not _matches(rule, phase) or _has_live(key):
 				continue
+			# el-acta: a patrol in port rolls nothing yet, so its stream is drawn in the same order later.
+			if _in_port.has(key):
+				continue
 			# guardacostas-capture "Fade with distance": a patrol's chance is rolled from its own stream
 			# (the run seed and the island), so a restarted island rolls the same.
 			var dice: RandomNumberGenerator = _patrol_dice() if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
@@ -198,13 +213,21 @@ func _spawn_rules(phase: Variant) -> void:
 			_live[key] = _spawn_rule(data, rule)
 
 
-func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData) -> Array:
+func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData, boats: int = -1, sweepers: int = -1) -> Array:
 	var spawned: Array = []
 	# A patrol's counts and spots come from its own stream (run seed and island), not the constant
 	# one every other creature uses, so the coast cay's second boat varies by run.
 	var dice: RandomNumberGenerator = _patrol_dice() if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
-	var rolled: int = _rolled_count(rule, dice)
-	var each: int = _count(data, rule, rolled)
+	var rolled: int = 0
+	var each: int = 0
+	if boats >= 0:
+		# el-acta: boats back from port come back as many as they left, unrolled, and the same
+		# number of them sweep (los-cuatro).
+		each = boats
+		rolled = sweepers if sweepers >= 0 else boats
+	else:
+		rolled = _rolled_count(rule, dice)
+		each = _count(data, rule, rolled)
 	var spots: Array[Vector2] = []
 	if rule.anchor == CreatureSpawnRuleData.Anchor.NEST_PALM:
 		for palm: int in layout.nest_palms:
@@ -389,6 +412,102 @@ func _is_fire_shy(data: CreatureData) -> bool:
 
 
 # Host: a squad member steps ashore through the session's spawner, so every client sees it.
+# --- el-acta: the patrol in port -------------------------------------------------------------------
+
+## Host (el-acta "The patrol stands off after a capture"): the party landed here from a whole-party
+## capture. Called before the island's creatures start, so every PATROL rule of the island waits in
+## port for its patrol's capture_standoff_s, from the island's start, before it rolls and spawns as on
+## any island. A patrol with no stand-off is not held.
+func hold_patrol() -> void:
+	for id: StringName in _ids():
+		var data := _data(id)
+		if not _is_patrol(data) or data.patrol.capture_standoff_s <= 0.0:
+			continue
+		for index: int in data.spawn_rules.size():
+			if _matches(data.spawn_rules[index], null):
+				_in_port["%s:%d" % [id, index]] = data.patrol.capture_standoff_s
+
+
+## Host (el-acta "A second capture on one visit"): the island's patrol boats leave for port now, each
+## with its squad, and come back as many as they were after their patrol's capture_standoff_s. A patrol
+## with no stand-off stays.
+func send_patrol_to_port() -> void:
+	for key: String in _live.keys():
+		if not _has_live(key):
+			continue
+		var boats: Array = _live[key]
+		var data: CreatureData = (boats[0] as Creature).data
+		if not _is_patrol(data) or data.patrol.capture_standoff_s <= 0.0:
+			continue
+		var sweepers: int = 0
+		for node: Variant in boats:
+			var boat := node as Creature
+			var route := boat.brain as PatrolRoute
+			if route != null:
+				if route.sweeps:
+					sweepers += 1
+				route.to_port()
+			watch.boats.erase(boat)
+			_remove(boat)
+		_live[key] = []
+		_in_port[key] = data.patrol.capture_standoff_s
+		_in_port_boats[key] = boats.size()
+		_in_port_sweepers[key] = sweepers
+
+
+## el-acta: seconds until the island's first patrol boat comes back from port, 0 when none is in port.
+func patrol_in_port_s() -> float:
+	var soonest: float = 0.0
+	for left: float in _in_port.values():
+		if soonest <= 0.0 or left < soonest:
+			soonest = left
+	return maxf(soonest, 0.0)
+
+
+# el-acta: the clocks of the patrols in port; one that runs out spawns its rule now (after the
+# island's own creatures, so nothing else's dice move).
+func _tick_port(delta: float) -> void:
+	if _in_port.is_empty():
+		return
+	for key: String in _in_port.keys():
+		_in_port[key] -= maxf(delta, 0.0)
+		if _in_port[key] > 0.0:
+			continue
+		_in_port.erase(key)
+		var boats: int = _in_port_boats.get(key, -1)
+		var sweepers: int = _in_port_sweepers.get(key, -1)
+		_in_port_boats.erase(key)
+		_in_port_sweepers.erase(key)
+		_back_from_port(key, boats, sweepers)
+
+
+# el-acta: the rule `key` is back from port: as many boats as left (`boats`, `sweepers` of them
+# sweeping), or, held from the island's start (-1), rolled as on any island.
+func _back_from_port(key: String, boats: int, sweepers: int = -1) -> void:
+	var parts: PackedStringArray = key.rsplit(":", true, 1)
+	if parts.size() != 2:
+		return
+	var data := _data(StringName(parts[0]))
+	var index: int = parts[1].to_int()
+	if data == null or index < 0 or index >= data.spawn_rules.size():
+		return
+	var rule: CreatureSpawnRuleData = data.spawn_rules[index]
+	if _has_live(key):
+		return
+	if boats >= 0:
+		_live[key] = _spawn_rule(data, rule, boats, sweepers)
+		return
+	if not _matches(rule, null):
+		return
+	if rule.chance < 1.0 and _patrol_dice().randf() > rule.chance:
+		return
+	_live[key] = _spawn_rule(data, rule)
+
+
+func _is_patrol(data: CreatureData) -> bool:
+	return data != null and data.creature_tags.has(DataEnums.CreatureTag.PATROL) and data.patrol != null
+
+
 func _spawn_squad_member(data: CreatureData, at: Vector2) -> Creature:
 	var made := session.spawn_creature(data, at)
 	if made != null:

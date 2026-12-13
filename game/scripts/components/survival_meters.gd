@@ -389,20 +389,22 @@ func harm(amount: float, cause: StringName) -> void:
 	_update_states()
 
 
-## Adds `amount` (negative to take) to `meter` now. Energy respects the starving cap.
-func add(meter: DataEnums.Meter, amount: float) -> void:
+## Adds `amount` (negative to take) to `meter` now. Energy respects the starving cap. A loss of
+## health records `cause` (a DeathCause id; empty records `other`).
+func add(meter: DataEnums.Meter, amount: float, cause: StringName = &"") -> void:
 	if dead:
 		return
-	_add_raw(meter, amount)
+	_add_raw(meter, amount, cause)
 	_update_states()
 
 
-## Spreads `total` over `duration_s` seconds of ticks; instant when the duration is 0.
-func add_over_time(meter: DataEnums.Meter, total: float, duration_s: float) -> void:
+## Spreads `total` over `duration_s` seconds of ticks; instant when the duration is 0. A loss of
+## health records `cause` each step, as `add` does.
+func add_over_time(meter: DataEnums.Meter, total: float, duration_s: float, cause: StringName = &"") -> void:
 	if duration_s <= 0.0:
-		add(meter, total)
+		add(meter, total, cause)
 		return
-	_timed.append(MeterOverTime.new(meter, total, duration_s))
+	_timed.append(MeterOverTime.new(meter, total, duration_s, cause))
 
 
 ## Holds `effect` for `delay_s` seconds of ticks, then emits `effect_due` once. Time does not run
@@ -614,7 +616,7 @@ func gain_energy(amount: float) -> void:
 		energy = maxf(energy, minf(energy + amount, energy_cap()))
 
 
-func _add_raw(meter: DataEnums.Meter, amount: float) -> void:
+func _add_raw(meter: DataEnums.Meter, amount: float, cause: StringName = &"") -> void:
 	if meter == DataEnums.Meter.ENERGY:
 		if amount >= 0.0:
 			gain_energy(amount)
@@ -622,7 +624,7 @@ func _add_raw(meter: DataEnums.Meter, amount: float) -> void:
 			spend_energy(-amount)
 		return
 	if meter == DataEnums.Meter.HEALTH and amount < 0.0:
-		_last_harm = DeathCause.OTHER
+		_last_harm = cause if not cause.is_empty() else DeathCause.OTHER
 	set_value(meter, value(meter) + amount)
 
 
@@ -743,7 +745,7 @@ func _advance_vision(delta: float) -> void:
 func _advance_timed(delta: float) -> void:
 	var running: Array[MeterOverTime] = []
 	for change: MeterOverTime in _timed:
-		_add_raw(change.meter, change.take(delta))
+		_add_raw(change.meter, change.take(delta), change.cause)
 		if not change.finished():
 			running.append(change)
 	_timed = running

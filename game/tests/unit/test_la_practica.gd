@@ -191,6 +191,9 @@ func test_a_mecanico_is_at_2_14_times_at_level_1_and_2_70_at_level_5() -> void:
 	var raft := _recipe(&"test_practica_raft", 100.0, S.BUILDING)
 	assert_almost_eq(body.crafter.recipe_time(raft), 100.0, 0.0001, "no background, no level: the recipe's time")
 	Oficio.of(body).set_background(&"mecanico")
+	# oficio-cierto: his kit's pliers build ×1.5 while carried (equipment); this measures the
+	# background and the practice alone, so the kit is set aside.
+	PeopleRig.empty_hands(body)
 	assert_almost_eq(body.crafter.recipe_time(raft), 100.0 / 2.14, 0.0001, "the background's 2x times level 1's 1.07")
 	for i: int in 200:
 		practica.practise(S.BUILDING, PracticaTuning.VESSEL_BUILT)

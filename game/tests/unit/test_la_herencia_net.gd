@@ -49,7 +49,9 @@ func test_the_host_applies_what_the_clients_profile_carries() -> void:
 	assert_almost_eq(papo_on_host.meters.morale_drain_factor, 0.7, 0.0001)
 	var practica := Practica.of(papo_on_host)
 	assert_eq(practica.xp(DataEnums.Skill.BUILDING), 30, "999 carried is held to level 2 (la-medida)")
-	assert_true(Oficio.of(papo_on_host).has_learned(&"raft_calafateo"))
+	# Re-pinned 2026-12-12 (oficio-cierto): the knot mend carries; an oficio's caulking does not.
+	assert_true(Oficio.of(papo_on_host).has_learned(&"raft_amarre"))
+	assert_false(Oficio.of(papo_on_host).has_learned(&"raft_calafateo"), "an oficio's recipe is passed over")
 	assert_true(await shells.wait(func() -> bool: return papo_on_host.boosts_applied), "and its boosts")
 	assert_eq(papo_on_host.inventory.count_id(&"rope"), 1)
 	assert_almost_eq(papo_on_host.meters.downed_bonus_s, 20.0, 0.0001, "10 s of Experiencia 2 and 10 s of Aguante")
@@ -65,7 +67,7 @@ func _write(perfil_path: String) -> void:
 	perfil.keepsakes = PackedStringArray(["foto_familia", "medalla_caridad"])
 	perfil.chosen_keepsakes = PackedStringArray(["foto_familia", "medalla_caridad"])
 	perfil.carried_xp[int(DataEnums.Skill.BUILDING)] = 999
-	perfil.taught_recipes = PackedStringArray(["raft_calafateo"])
+	perfil.taught_recipes = PackedStringArray(["raft_calafateo", "raft_amarre"])
 	perfil.experiencia_level = 2
 	perfil.boost_ranks = {"soga": 1, "aguante": 1} as Dictionary[String, int]
 	perfil.save()

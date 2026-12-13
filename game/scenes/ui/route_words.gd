@@ -108,6 +108,6 @@ func _on_found(route_id: StringName) -> void:
 func _show_page() -> void:
 	if _pages.is_empty() or notice == null:
 		return
-	notice.show_line(_pages[0], PAGE_S)
+	notice.show_line(_pages[0], PAGE_S, HudNotice.Priority.ALERT)
 	_pages.remove_at(0)
 	_page_left_s = PAGE_S

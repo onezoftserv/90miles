@@ -89,7 +89,7 @@ func _announce() -> void:
 		_said += 1
 		session.show_bubble(player, tuning.line(index, locale), null, tuning.line_s)
 	elif is_instance_valid(notice):
-		notice.show_line(tuning.hint(locale), tuning.line_s)
+		notice.show_line(tuning.hint(locale), tuning.line_s, HudNotice.Priority.ALERT)
 
 
 func _sky() -> WorldSky:

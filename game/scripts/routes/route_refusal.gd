@@ -20,6 +20,10 @@ const BUILD: StringName = &"route_build"
 const PASSED: StringName = &"route_passed"
 const ASKED: StringName = &"route_asked"
 const SEEN: StringName = &"route_seen"
+## primera-hora: the first press of a launch a patrol boat would see, by day (it watches the whole
+## sea) or in its searchlight; a second press is the launch it sees (SEEN).
+const SEEN_DAY: StringName = &"route_seen_day"
+const SEEN_LIGHT: StringName = &"route_seen_light"
 ## An item that starts a route this island does not offer (the binoculars where no cay is in sight).
 const NOT_HERE: StringName = &"route_not_here"
 const NOT_NOW: StringName = &"not_now"

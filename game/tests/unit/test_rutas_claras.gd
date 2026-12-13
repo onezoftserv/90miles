@@ -93,7 +93,8 @@ func test_the_lines_fill_in_names_and_numbers() -> void:
 func test_every_reason_has_both_languages_and_fits_the_row() -> void:
 	var keys: Array[StringName] = [RouteRefusal.CLEAR, RouteRefusal.WEATHER, RouteRefusal.HOUR, RouteRefusal.ITEM,
 		RouteRefusal.FIRE, RouteRefusal.METER, RouteRefusal.STATUS, RouteRefusal.BUILD, RouteRefusal.PASSED,
-		RouteRefusal.ASKED, RouteRefusal.SEEN, RouteRefusal.NOT_HERE, RouteRefusal.NOT_NOW]
+		RouteRefusal.ASKED, RouteRefusal.SEEN, RouteRefusal.SEEN_DAY, RouteRefusal.SEEN_LIGHT, RouteRefusal.NOT_HERE,
+		RouteRefusal.NOT_NOW]
 	keys.append_array(RouteRefusal.PHASES)
 	for key: StringName in keys:
 		var pair: PackedStringArray = text.refusals.get(key, PackedStringArray())

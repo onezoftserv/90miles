@@ -11,6 +11,7 @@
 script = ExtResource("1_2b6dk")
 meter = 6
 amount = -50.0
+cause = &"poison"
 duration_s = 60.0
 
 [sub_resource type="Resource" id="Resource_6i4kl"]

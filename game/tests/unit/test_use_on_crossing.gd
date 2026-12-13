@@ -51,6 +51,14 @@ func _launch() -> Array:
 	return [shell, crossing]
 
 
+# The strip slot that holds `item_id` (the background's kit, oficio-cierto, takes the first slots).
+func _slot_of(body: PlayerBody, item_id: StringName) -> int:
+	for index: int in body.inventory.slots.size():
+		if body.inventory.slots[index].item_id == item_id:
+			return index
+	return -1
+
+
 func _f(pressed: bool) -> void:
 	var event := InputEventKey.new()
 	event.physical_keycode = KEY_F
@@ -78,7 +86,7 @@ func test_at_sea_the_rain_cup_is_refused_and_stays() -> void:
 	body.inventory.add(&"rain_cup", 1)
 	var hud := shell.hud
 	watch_signals(hud.strip)
-	hud.strip.select(0)
+	hud.strip.select(_slot_of(body, &"rain_cup"))
 	_hold(hud, STEP_S)
 	assert_true(hud.strip.visible, "the strip stays at sea")
 	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia", "the line names no [F] and no verb")
@@ -88,7 +96,7 @@ func test_at_sea_the_rain_cup_is_refused_and_stays() -> void:
 	assert_signal_emit_count(hud.strip, "use_sent", 0, "nothing is sent")
 	assert_eq(body.inventory.count_id(&"rain_cup"), 1, "the cup stays")
 	assert_eq(body.meters.thirst, 50.0)
-	assert_false(shell.session.use_for(1, 0, 0, 0), "the host refuses a rider too, as it does today")
+	assert_false(shell.session.use_for(1, _slot_of(body, &"rain_cup"), 0, 0), "the host refuses a rider too, as it does today")
 
 
 func test_back_on_land_the_line_names_f_again() -> void:
@@ -97,7 +105,7 @@ func test_back_on_land_the_line_names_f_again() -> void:
 	var body := shell.session.body(1)
 	body.inventory.add(&"rain_cup", 1)
 	var hud := shell.hud
-	hud.strip.select(0)
+	hud.strip.select(_slot_of(body, &"rain_cup"))
 	_hold(hud, STEP_S)
 	assert_eq(hud.strip.item_line.text, "Vaso de agua de lluvia", "at sea from the moment the raft leaves")
 	var routes := shell.session.get_node(^"Routes") as IslandRoutes

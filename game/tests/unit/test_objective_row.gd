@@ -54,7 +54,8 @@ func test_the_row_shows_under_the_clock() -> void:
 	if row == null:
 		return
 	assert_true(row.is_visible_in_tree())
-	assert_eq(row.label.text, "Arma la balsa: 0/6 madera")
+	# primera-hora: the row asks for what the stage being built still lacks; the tubes come first.
+	assert_eq(row.label.text, "Arma la balsa: 0/2 cámaras")
 	assert_eq(row.theme_type_variation, &"HudPanelThin")
 	var rect := row.get_global_rect()
 	assert_true(BAND.encloses(rect), "inside the band: %s" % rect)
@@ -66,9 +67,9 @@ func test_the_row_shows_under_the_clock() -> void:
 func test_the_row_follows_the_goal() -> void:
 	var shell := _shell()
 	await wait_process_frames(2)
-	shell.session.body(1).inventory.add(&"driftwood", 6)
+	shell.session.body(1).inventory.add(&"inner_tube", 2)
 	await wait_process_frames(2)
-	assert_eq(_row(shell).label.text, "Arma la balsa: 0/2 cámaras")
+	assert_eq(_row(shell).label.text, "Arma la balsa: 0/1 sogas")
 	assert_true(BAND.encloses(_row(shell).get_global_rect()), "resized, still inside the band")
 
 
@@ -76,7 +77,7 @@ func test_english() -> void:
 	var shell := _shell()
 	shell.session.locale = "en"
 	await wait_process_frames(2)
-	assert_eq(_row(shell).label.text, "Build the raft: 0/6 wood")
+	assert_eq(_row(shell).label.text, "Build the raft: 0/2 tubes")
 
 
 func test_a_sign_note_covers_the_row() -> void:

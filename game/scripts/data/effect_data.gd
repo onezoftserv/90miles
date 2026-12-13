@@ -104,6 +104,9 @@ enum TimeCost {
 @export_group("Magnitude")
 ## Meter delta (total over duration_s), REVIVE health, trust/skill delta, SLOWED speed fraction.
 @export var amount: float = 0.0
+## de-que-fue: what a death from a METER_ADD that takes health was: a DeathCause id (`rotten`,
+## `poison`) or a creature id. The content check holds every effect that takes health to one.
+@export var cause: StringName = &""
 ## Factor for DRAIN_MULTIPLIER, a meter status drain (STUNG thirst x1.5) or MULTIPLY_MODIFIER.
 @export var multiplier: float = 1.0
 ## Units for GIVE_ITEM, TAKE_ITEM and SPAWN_*; number of routes for REVEAL_ROUTES.

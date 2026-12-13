@@ -17,10 +17,12 @@ extends Resource
 @export var downed_s_per_level: float = 5.0
 ## Seconds the coast guard's loop gains per level.
 @export var patrol_s_per_level: float = 10.0
-## Extra units per level on every island of the journey (never the secret cay), by item id.
-## An item the island lays no pick-up of gets none, except the coconut, which goes on the palms.
-@export var island_extra_items: Dictionary[StringName, int] = {&"driftwood": 1, &"coco": 1}
-## The item whose extra units go on the palms when the island has any.
+## sin-regalo: the share of what an island of the journey lays of an item (for this party, at this
+## stage) that each level adds, by item id: a quarter is three times the island's own at level 8. Rounded
+## to the nearest unit per island, so the late islands stay thinner than the early ones at every
+## level. An item the island lays none of gets none, and the secret cay gets none.
+@export var island_share_per_level: Dictionary[StringName, float] = {&"driftwood": 0.25, &"coco": 0.25}
+## The item the palms hold: they grow by its share of their own coconuts.
 @export var palm_item_id: StringName = &"coco"
 ## la-herencia: the share of the skill XP a run earned that the next run starts with, after a
 ## loss and after a landing.

@@ -255,8 +255,10 @@ func test_the_oficio_window_lists_the_six_and_keeps_the_pick() -> void:
 	assert_string_contains(screen.mania.text, "Manía: En tierra se desespera")
 	screen.buttons()[3].grab_focus()
 	assert_string_contains(screen.description.text, "consultorio")
-	assert_eq(screen.skill.text, "Medicina: cura mejor, reconoce las plantas")
+	# Re-pinned 2026-12-12 (oficio-cierto): the line says what the Médico does (no plant is unknown).
+	assert_eq(screen.skill.text, "Medicina: cura mejor y, con ánimo, convence a los guardias")
 	assert_eq(screen.knows.text, "Sabe hacer: Suero casero")
+	assert_eq(screen.kit.text, "Lleva: Sábila ×2, Trapo ×2")
 	assert_eq(screen.mania.text, "Manía: Manos de consultorio: remienda la balsa más despacio.")
 	screen.buttons()[3].pressed.emit()
 	assert_signal_emitted(screen, "closed")

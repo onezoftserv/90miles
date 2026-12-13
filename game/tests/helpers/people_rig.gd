@@ -39,13 +39,16 @@ func forget() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-## A solo run in the shell: exactly one player, offline, no creatures, the player's own input off.
+## A solo run in the shell: exactly one player, offline, no creatures, the player's own input off,
+## and empty hands: the background's kit (oficio-cierto) is taken back, because the people tests
+## count what the player holds.
 func shell(run_seed: int = 7) -> GameShell:
 	var made := SHELL_SCENE.instantiate() as GameShell
 	made.settings_path = settings_path
 	made.seed_source = func() -> int: return run_seed
 	test.add_child_autofree(made)
 	(made.screen as TitleScreen).solo_requested.emit()
+	empty_hands(made.session.body(1))
 	made.session.body(1).player_input.enabled = false
 	made.island.with_creatures = false
 	return made
@@ -72,6 +75,12 @@ static func talk(made: GameShell, id: StringName, body: PlayerBody = null) -> Ar
 	var heard: Array[StringName] = keeper.last_heard.duplicate()
 	keeper.panel.close()
 	return heard
+
+
+## Takes every stack out of `body`'s inventory (the background's kit with it).
+static func empty_hands(body: PlayerBody) -> void:
+	for index: int in body.inventory.slots.size():
+		body.inventory.take_stack(index)
 
 
 ## Puts `count` of `item_id` in `body`'s hand: added, and its slot selected as the strip would.

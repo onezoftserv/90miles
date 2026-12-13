@@ -226,9 +226,105 @@ state = &"other"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_death_other_1"), SubResource("Line_death_other_2"), SubResource("Line_death_other_3")])
 
+[sub_resource type="Resource" id="Line_death_rock_1"]
+script = ExtResource("3_dl")
+id = &"death_rock_1"
+speaker_id = &"narrator"
+text_es = "Le gritaron '¡piedra al frente!' y creyó que era otro discurso."
+text_en = "They yelled 'rock ahead!' and it sounded like one more speech."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_rock_2"]
+script = ExtResource("3_dl")
+id = &"death_rock_2"
+speaker_id = &"narrator"
+text_es = "La piedra no se movió. Aquí las piedras no se mueven por na', igualito que los trámites."
+text_en = "The rock didn't move. Rocks here don't move for anything, just like the paperwork."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_rock_3"]
+script = ExtResource("3_dl")
+id = &"death_rock_3"
+speaker_id = &"narrator"
+text_es = "Noventa millas de mar abierto y fue a dar con la única piedra. Ni pa' la bolita tuvo esa puntería."
+text_en = "Ninety miles of open sea and they found the one rock. Never had aim like that at la bolita."
+emotion = 5
+
+[sub_resource type="Resource" id="State_rock"]
+script = ExtResource("2_ds")
+state = &"rock"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_rock_1"), SubResource("Line_death_rock_2"), SubResource("Line_death_rock_3")])
+
+[sub_resource type="Resource" id="Line_death_debris_1"]
+script = ExtResource("3_dl")
+id = &"death_debris_1"
+speaker_id = &"narrator"
+text_es = "Un palo a la deriva le cortó el viaje. Hasta la basura sale del país más fácil."
+text_en = "A drifting plank cut the trip short. Even the garbage leaves the country more easily."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_debris_2"]
+script = ExtResource("3_dl")
+id = &"death_debris_2"
+speaker_id = &"narrator"
+text_es = "Esquivó la guardia, la sed y el tiburón, y un tronco viejo tuvo la última palabra."
+text_en = "Dodged the guard, the thirst and the shark, and an old log got the last word."
+emotion = 2
+
+[sub_resource type="Resource" id="State_debris"]
+script = ExtResource("2_ds")
+state = &"debris"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_debris_1"), SubResource("Line_death_debris_2")])
+
+[sub_resource type="Resource" id="Line_death_rotten_1"]
+script = ExtResource("3_dl")
+id = &"death_rotten_1"
+speaker_id = &"narrator"
+text_es = "Se comió lo que había, como siempre. Lo que había 'taba podrío, como siempre."
+text_en = "Ate what there was, as always. What there was had gone bad, as always."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_death_rotten_2"]
+script = ExtResource("3_dl")
+id = &"death_rotten_2"
+speaker_id = &"narrator"
+text_es = "Comida vencida: lo único que nunca falta en la bodega, y ahora tampoco en la balsa."
+text_en = "Expired food: the one thing the bodega always has in stock, and now the raft too."
+emotion = 5
+
+[sub_resource type="Resource" id="State_rotten"]
+script = ExtResource("2_ds")
+state = &"rotten"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_rotten_1"), SubResource("Line_death_rotten_2")])
+
+[sub_resource type="Resource" id="Line_death_poison_1"]
+script = ExtResource("3_dl")
+id = &"death_poison_1"
+speaker_id = &"narrator"
+text_es = "Se comió lo que no debía. Aquí to' lo bonito tiene trampa."
+text_en = "Ate what shouldn't be eaten. Around here everything pretty has a catch."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_death_poison_2"]
+script = ExtResource("3_dl")
+id = &"death_poison_2"
+speaker_id = &"narrator"
+text_es = "Veneno del monte. Por lo menos ese no hubo que comprarlo por la izquierda."
+text_en = "Poison from the bush. At least that one didn't have to be bought por la izquierda."
+emotion = 5
+
+[sub_resource type="Resource" id="State_poison"]
+script = ExtResource("2_ds")
+state = &"poison"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_poison_1"), SubResource("Line_death_poison_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de muerte (borrador)"
 kind = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison")])
 id = &"death_one_liners"

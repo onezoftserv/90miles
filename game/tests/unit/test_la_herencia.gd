@@ -1,11 +1,16 @@
 extends GutTest
 ## la-herencia (endings-progression "Experiencia carry-over"): a lost run keeps half the skill XP
-## it earned, a landing all of it, never past level 2 (la-medida; it was 3), and recipes a run taught are kept. Through
-## the shell with exactly 1 player, offline, a Pescador (Pesca is his own skill, starting at level
-## 1). Every profile here is a scratch file, wiped.
+## it earned, a landing all of it, never past level 2 (la-medida; it was 3), and recipes a run taught are kept,
+## except a background's own (oficio-cierto: those stay a lesson of that run). Through the shell with
+## exactly 1 player, offline, a Pescador (Pesca is his own skill, starting at level 1). Every profile
+## here is a scratch file, wiped.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-const TAUGHT: StringName = &"raft_calafateo"
+## Re-pinned 2026-12-12 (oficio-cierto): the knot mend, a recipe of nobody's oficio (it was the
+## Mecánico's caulking, which no longer carries).
+const TAUGHT: StringName = &"raft_amarre"
+## A background's own recipe a run can teach (the Mecánico's caulking): it does not carry.
+const OFICIO_TAUGHT: StringName = &"raft_calafateo"
 
 var settings_path: String = UserTmp.path("test_la_herencia_settings.cfg")
 
@@ -120,10 +125,24 @@ func test_solo_a_taught_recipe_is_kept_for_good() -> void:
 	var shell := _shell()
 	var oficio := Oficio.of(shell.session.body(1))
 	assert_true(oficio.learn(TAUGHT))
+	assert_true(oficio.learn(OFICIO_TAUGHT), "the run teaches the Pescador the caulking too")
 	_end(shell, false)
-	assert_true(Perfil.load_from(Perfil.path_beside(settings_path)).taught_recipes.has(String(TAUGHT)))
+	var kept := Perfil.load_from(Perfil.path_beside(settings_path))
+	assert_true(kept.taught_recipes.has(String(TAUGHT)))
+	assert_false(kept.taught_recipes.has(String(OFICIO_TAUGHT)), "an oficio's recipe is not kept")
 	_again(shell)
 	assert_true(Oficio.of(shell.session.body(1)).has_learned(TAUGHT), "known from the next run's start")
+	assert_false(Oficio.of(shell.session.body(1)).knows(GameState.content.get_entry(&"recipes", OFICIO_TAUGHT) as RecipeData), "and the caulking is the Mecánico's again")
+
+
+func test_solo_an_old_profile_carries_no_oficio_recipe() -> void:
+	var perfil := Perfil.load_from(Perfil.path_beside(settings_path))
+	perfil.taught_recipes = PackedStringArray([String(OFICIO_TAUGHT), String(TAUGHT)])
+	perfil.save()
+	var shell := _shell()
+	var oficio := Oficio.of(shell.session.body(1))
+	assert_true(oficio.has_learned(TAUGHT))
+	assert_false(oficio.has_learned(OFICIO_TAUGHT), "a profile kept before the change still lists it; the host passes it over")
 
 
 func test_the_recuerdos_page_shows_what_is_carried() -> void:

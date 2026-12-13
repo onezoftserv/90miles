@@ -10,11 +10,14 @@ value = 0.8
 
 [resource]
 script = ExtResource("1_background")
-description_es = "Tocaba en un trío pa' turistas por la propina y un refresco. Le quedan dos cuerdas en la guitarra y to' el repertorio en la cabeza."
-description_en = "Played in a trio for tourists, for tips and a soft drink. He has two strings left on the guitar and the whole repertoire in his head."
+description_es = "Tocaba en un trío pa' turistas por la propina y un refresco. La guitarra se quedó en La Habana; las maracas y to' el repertorio vienen con él."
+description_en = "Played in a trio for tourists, for tips and a soft drink. The guitar stayed in Havana; the maracas and the whole repertoire come with him."
 skill_summary_es = "Ánimo: su música le levanta el ánimo al grupo"
 skill_summary_en = "Morale: his music lifts the party's spirits"
 skills = Array[int]([5])
+starting_items = Dictionary[StringName, int]({
+&"maracas": 1
+})
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_mania")])
 mania_es = "Cuida los dedos: en el banco y construyendo va más lento."
 mania_en = "Minds his fingers: slower at the bench and at building."

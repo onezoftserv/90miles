@@ -1,16 +1,28 @@
 class_name OficioScreen
 extends Control
-## recetas-de-oficio "Choosing a background": a paper window over Ajustes listing every background
-## file by its Spanish name. The focused one shows its description, its skill line, the recipes
-## only it knows ("Sabe hacer") and its manía; a press (or Enter) keeps it in the install's
-## settings and closes; Esc or "Volver" closes keeping the one it had. The list is read from
-## game/resources/backgrounds/ and the recipes' `backgrounds`, so a new background or recipe file
-## shows with no script change. The choice is sent to the host when the next run starts.
+## recetas-de-oficio "Choosing a background": a paper window listing every background file by its
+## Spanish name. The focused one shows its description, its skill line, the recipes only it knows
+## ("Sabe hacer"), what it starts the run with ("Lleva", oficio-cierto) and its manía; a press (or
+## Enter) keeps it in the install's settings, says which one (`picked`) and closes; Esc or "Volver"
+## closes keeping the one it had. The list is read from game/resources/backgrounds/, the recipes'
+## `backgrounds` and the backgrounds' `starting_items`, so a new background, recipe or kit shows
+## with no script change. The choice is sent to the host when the next run starts.
+## oficio-cierto: it opens over Ajustes, over the title before a solo run ("Jugar solo" asks it
+## first, with START_HEADING) and over the lobby.
 
 ## The window is done: the settings are saved (when a background was picked) and it can go.
 signal closed
+## oficio-cierto: `id` was picked (just before `closed`); a closed window with no pick sends nothing.
+signal picked(id: StringName)
 
 const HEADING: String = "Tu oficio"
+## oficio-cierto: the heading when the window opens before a solo run.
+const START_HEADING: String = "¿Qué oficio llevas?"
+const KIT: String = "Lleva: %s"
+const KIT_NOTHING: String = "Lleva: lo que tiene puesto"
+## One kit entry of more than one unit: "Clavos ×4".
+const KIT_COUNT: String = "%s ×%d"
+const ITEMS: StringName = &"items"
 const BACK_TEXT: String = "Volver"
 const KNOWS: String = "Sabe hacer: %s"
 const KNOWS_NOTHING: String = "Sabe hacer: lo de to' el mundo"
@@ -28,11 +40,14 @@ var settings: GameSettings
 var ids: Array[StringName] = []
 ## el-recomendado: the install's profile (beside the settings file), read when the list is shown.
 var perfil: Perfil = null
+## oficio-cierto: the heading shown (HEADING; START_HEADING before a solo run). Set before `ask`.
+var heading_text: String = HEADING
 
 @onready var heading: Label = %Heading
 @onready var description: Label = %Description
 @onready var skill: Label = %Skill
 @onready var knows: Label = %Knows
+@onready var kit: Label = %Kit
 @onready var mania: Label = %Mania
 @onready var back_button: Button = %Back
 @onready var _list: VBoxContainer = %List
@@ -77,8 +92,23 @@ static func knows_line(catalog: ContentCatalog, background_id: StringName) -> St
 	return KNOWS % LIST_COMMA.join(names) if not names.is_empty() else KNOWS_NOTHING
 
 
+## oficio-cierto: the "Lleva" line of `background_id`: each starting item by its Spanish name, in the
+## data's order, with its count past one.
+static func kit_line(catalog: ContentCatalog, background_id: StringName) -> String:
+	var data := catalog.get_entry(CONTENT_TYPE, background_id) as BackgroundData if catalog != null else null
+	var names := PackedStringArray()
+	if data != null:
+		for id: StringName in data.starting_items:
+			var count: int = data.starting_items[id]
+			var item := catalog.get_entry(ITEMS, id) as ItemData
+			if count <= 0 or item == null:
+				continue
+			names.append(item.name_es if count == 1 else KIT_COUNT % [item.name_es, count])
+	return KIT % LIST_COMMA.join(names) if not names.is_empty() else KIT_NOTHING
+
+
 func _ready() -> void:
-	heading.text = HEADING
+	heading.text = heading_text
 	back_button.text = BACK_TEXT
 	back_button.pressed.connect(close)
 
@@ -86,7 +116,10 @@ func _ready() -> void:
 ## Shows the backgrounds, the one `source` keeps marked and focused.
 func ask(source: GameSettings) -> void:
 	settings = source
+	heading.text = heading_text
 	perfil = Perfil.load_from(Perfil.path_beside(source.path)) if source != null else null
+	# With no settings (a title on its own), the fresh install's background is the one marked.
+	var saved: StringName = settings.background_id if settings != null else GameSettings.DEFAULT_BACKGROUND
 	for child: Node in _list.get_children():
 		_list.remove_child(child)
 		child.queue_free()
@@ -95,7 +128,7 @@ func ask(source: GameSettings) -> void:
 	for id: StringName in ids:
 		var data := GameState.content.get_entry(CONTENT_TYPE, id) as BackgroundData
 		var button := Button.new()
-		button.text = CHOSEN_MARK % data.name_es if id == settings.background_id else data.name_es
+		button.text = CHOSEN_MARK % data.name_es if id == saved else data.name_es
 		if is_locked(id):
 			button.text = LOCKED_MARK % data.name_es
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -103,7 +136,7 @@ func ask(source: GameSettings) -> void:
 		button.focus_entered.connect(describe.bind(id))
 		button.mouse_entered.connect(button.grab_focus)
 		_list.add_child(button)
-		if id == settings.background_id:
+		if id == saved:
 			focused = button
 	if focused == null and _list.get_child_count() > 0:
 		focused = _list.get_child(0) as Button
@@ -139,22 +172,28 @@ func describe(id: StringName) -> void:
 		description.text = LOCKED_LINE
 		skill.text = ""
 		knows.text = ""
+		kit.text = ""
 		mania.text = ""
 		return
 	description.text = data.description_es
 	skill.text = data.skill_summary_es
 	knows.text = knows_line(GameState.content, id)
+	kit.text = kit_line(GameState.content, id)
 	mania.text = MANIA % data.mania_es if not data.mania_es.is_empty() else ""
 
 
-## Keeps `id` as the install's background and closes. A background still closed is only described.
+## Keeps `id` as the install's background, says so (`picked`) and closes. A background still closed
+## is only described.
 func pick(id: StringName) -> void:
 	if is_locked(id):
 		describe(id)
 		return
-	if settings != null and GameState.content.has_entry(CONTENT_TYPE, id):
+	if not GameState.content.has_entry(CONTENT_TYPE, id):
+		return
+	if settings != null:
 		settings.background_id = id
 		settings.save()
+	picked.emit(id)
 	close()
 
 

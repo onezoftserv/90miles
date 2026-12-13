@@ -7,8 +7,8 @@ extends SceneTree
 ## The host (Yuni) starts the run once the client (Papo) is in the lobby. Then:
 ## 1. The host puts the one clock at 14:00 on day 2. Papo checks his clock row reads "Día 2", "6h" or
 ##    "5h" (the clock runs) and "Mediodía", with the moon mark; the host checks its own row the same.
-## 2. Yuni drops 6 driftwood into the raft site. Papo, carrying nothing, checks his objective row moves
-##    from "Arma la balsa: 0/6 madera" to "Arma la balsa: 0/2 cámaras".
+## 2. Yuni drops 2 inner tubes into the raft site. Papo, carrying nothing, checks his objective row moves
+##    from "Arma la balsa: 0/2 cámaras" to "Arma la balsa: 0/1 sogas" (primera-hora: the stage's needs).
 ## 3. A bite makes Papo bleed on the host. Papo checks "Sangrando" shows with its time bar near full,
 ##    and that the bar drains with the host's time left (lower 3 s later, matching his synced time).
 ## 4. The host puts Yuni beside the raft site and Papo up by the hut. Papo's arrow points south-west
@@ -115,16 +115,16 @@ func _host() -> void:
 	_check("the host's clock row", row[0] == "Día 2" and row[1] in ["6h", "5h"] and row[2] == "Mediodía", str(row))
 	print("HUDC step 1: the clock at 14:00 on day 2")
 	await _seconds(4.0)
-	# 2. Yuni drops 6 driftwood into the raft site.
-	(yuni.get("inventory") as Object).call("add", &"driftwood", 6)
+	# 2. Yuni drops 2 inner tubes into the raft site.
+	(yuni.get("inventory") as Object).call("add", &"inner_tube", 2)
 	var site: Node = session.get_node_or_null("RaftSite")
 	if not _check("the level's raft site", site != null):
 		return
 	site.call("deposit", yuni)
-	_check("the site holds 6 driftwood on the host", int((site.get("deposited") as Dictionary).get(&"driftwood", 0)) == 6)
+	_check("the site holds 2 inner tubes on the host", int((site.get("deposited") as Dictionary).get(&"inner_tube", 0)) == 2)
 	var yuni_moved := func() -> bool: return _objective(hud) == "Arma la balsa: 0/2 cámaras"
 	_check("Yuni's own row moved on", await _wait_for("Yuni's row", yuni_moved, 2.0), _objective(hud))
-	print("HUDC step 2: Yuni deposited 6 driftwood")
+	print("HUDC step 2: Yuni deposited 2 inner tubes")
 	await _seconds(4.0)
 	# 3. Papo bleeds on the host.
 	var papo_meters: Object = papo.get("meters")
@@ -183,9 +183,9 @@ func _client() -> void:
 	_check("Papo's clock row follows the host's", await _wait_for("Día 2 at 14:00", clock_ok, 30.0), str(_clock_row(hud)))
 	_check("the moon mark: time to dark", (hud.get("clock") as Object).get("counts_to_dawn") == false)
 	# 2. The host's deposit.
-	_check("Papo's row before the deposit", _objective(hud) == "Arma la balsa: 0/6 madera", _objective(hud))
-	var moved := func() -> bool: return _objective(hud) == "Arma la balsa: 0/2 cámaras"
-	_check("Papo's row follows the host's deposit", await _wait_for("0/2 cámaras", moved, 30.0), _objective(hud))
+	_check("Papo's row before the deposit", _objective(hud) == "Arma la balsa: 0/2 cámaras", _objective(hud))
+	var moved := func() -> bool: return _objective(hud) == "Arma la balsa: 0/1 sogas"
+	_check("Papo's row follows the host's deposit", await _wait_for("0/1 sogas", moved, 30.0), _objective(hud))
 	# 3. Papo bleeds: the row and its bar.
 	var own_meters: Object = own.get("meters")
 	var meters_hud: Object = hud.get("meters")

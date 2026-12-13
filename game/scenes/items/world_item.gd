@@ -39,6 +39,9 @@ const BOUNCE_PX: float = 3.0
 var harvest_hold_s: float = 0.0
 ## Uses a tool still has; -1 means a fresh one.
 var uses_left: int = -1
+## los-restos, host: seconds of freshness a stack that spoils still has (what came ashore from a
+## wrecked raft's cajón); -1 means a fresh one.
+var spoil_left_s: float = -1.0
 ## The secret tuning: shimmer timing and the concealed pick-up hold.
 var tuning: SecretTuning = SecretTuning.standard():
 	set(value):
@@ -174,7 +177,7 @@ func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null:
 		return
-	var took: int = player.inventory.add(item_id, count, uses_left)
+	var took: int = player.inventory.add(item_id, count, uses_left, spoil_left_s)
 	if took <= 0:
 		return
 	var item := player.inventory.item_for(item_id)

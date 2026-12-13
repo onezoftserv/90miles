@@ -130,7 +130,8 @@ func test_solo_hud_names_the_tier_and_veils_the_screen() -> void:
 	hud.step(0.1)
 	assert_eq(veil.mark_text(), "Bajón")
 	var row := hud.bar_for(DataEnums.Meter.MORALE)
-	assert_eq(row.label.text, "Bajón", "the Ánimo row's own label carries it")
+	# en-la-mala: the row keeps its name; the mark is said on the notice row (RunHud).
+	assert_eq(row.label.text, "Ánimo", "the Ánimo row keeps its name")
 	assert_true(row.visible)
 	assert_between(veil.desaturation(), 0.01, 0.1, "the colour goes slowly, never in one frame")
 	hud.step(10.0)
@@ -153,7 +154,8 @@ func test_solo_hud_names_the_tier_and_veils_the_screen() -> void:
 	me.meters.force_vision()
 	hud.step(0.1)
 	assert_true(row.visible, "forced visions bring the row back")
-	assert_eq(row.label.text, "Visiones", "and name themselves at full Ánimo")
+	assert_eq(veil.mark_text(), "Visiones", "and name themselves at full Ánimo")
+	assert_eq(row.label.text, "Ánimo", "on the notice row, not in the row's name")
 	assert_eq(hud.shown_bars().size(), rows + 1, "the Ánimo row itself, no new row")
 	veil.locale = "en"
 	hud.step(0.1)

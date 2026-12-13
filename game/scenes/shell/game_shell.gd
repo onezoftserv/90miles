@@ -172,6 +172,8 @@ func apply_pixel_filter() -> void:
 
 func show_title() -> void:
 	var title := _show(TITLE_SCENE, Flow.TITLE) as TitleScreen
+	# oficio-cierto: "Jugar solo" asks the oficio first and keeps it in these settings.
+	title.settings = settings
 	title.solo_requested.connect(start_solo)
 	title.host_requested.connect(start_host)
 	title.join_requested.connect(show_join)
@@ -270,6 +272,8 @@ func show_lobby(is_host: bool) -> void:
 	var lobby := _show(LOBBY_SCENE, Flow.LOBBY) as LobbyScreen
 	lobby.is_host = is_host
 	lobby.rematch = _rematch_lobby
+	# oficio-cierto: each player picks their oficio in the lobby, kept in these settings.
+	lobby.settings = settings
 	lobby.show_roster(session.roster)
 	if is_host:
 		# How others join comes from the backend: the port opened and, on ENet, the LAN addresses.

@@ -163,8 +163,13 @@ func test_a_lone_player_on_the_first_island_counts_the_stay_only_with_a_raft_on_
 	raft.position = body.global_position
 	session.add_child(raft)
 	raft.on_built(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
+	# primera-hora: by day the boat would see the launch, so the wait is the one the game asks for and
+	# the clock holds; at night it counts.
 	spawner._physics_process(2.0)
-	assert_almost_eq(spawner.world.stay_s, before + 2.0, 0.0001, "with a raft on the beach the stay is counted, on the first island too")
+	assert_eq(spawner.world.stay_s, before, "by day, waiting for the dark is not dawdling")
+	WeatherManager.sky.start_at(NIGHT_S)
+	spawner._physics_process(2.0)
+	assert_almost_eq(spawner.world.stay_s, before + 2.0, 0.0001, "with a raft on the beach the stay is counted at night, on the first island too")
 
 
 # --- the effects, solo --------------------------------------------------------------------------------
