@@ -548,6 +548,169 @@ script = ExtResource("2_state")
 state = &"caridad_la_carta_kept"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_kept_1"), SubResource("Line_caridad_la_carta_kept_2")])
 
+[sub_resource type="Resource" id="Line_caridad_leccion_tonight_1"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_tonight_1"
+speaker_id = &"caridad"
+text_es = "Y vuelva cuando oscurezca, que le voy a tomar la lección. Quien no sabe encontrar la Polar no debería montarse en una balsa."
+text_en = "And come back when it gets dark: I am going to test you. Whoever cannot find Polaris has no business on a raft."
+
+[sub_resource type="Resource" id="State_21_caridad_leccion_tonight"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_tonight"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_tonight_1")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_ask_1"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_ask_1"
+speaker_id = &"caridad"
+text_es = "Venga acá, que ya oscureció. Mire al norte. La Polar no es la más brillante: es la que no se mueve."
+text_en = "Come here, it is dark now. Look north. Polaris is not the brightest star: it is the one that does not move."
+
+[sub_resource type="Resource" id="Line_caridad_leccion_ask_2"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_ask_2"
+speaker_id = &"caridad"
+text_es = "Las dos estrellas del borde del Carro apuntan a ella, a cinco veces lo que las separa. Si el Carro se ahogó en el mar, busque la W de Casiopea. Enséñemela."
+text_en = "The two stars at the lip of the Dipper point to it, five times the gap between them. If the Dipper has drowned in the sea, find Cassiopeia's W. Show it to me."
+
+[sub_resource type="Resource" id="State_22_caridad_leccion_ask"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_ask"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_ask_1"), SubResource("Line_caridad_leccion_ask_2")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_again_1"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_again_1"
+speaker_id = &"caridad"
+text_es = "Otra vez. El cielo ya dio vueltas desde la última: búsquemela sin que yo le diga nada."
+text_en = "Again. The sky has turned since the last time: find it without a word from me."
+
+[sub_resource type="Resource" id="State_23_caridad_leccion_again"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_again_1")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_wait_1"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_wait_1"
+speaker_id = &"caridad"
+text_es = "Todavía no. Deje pasar un par de horas, que el cielo se mueva, y me la vuelve a enseñar."
+text_en = "Not yet. Let a couple of hours go by, so the sky moves, and then show it to me again."
+
+[sub_resource type="Resource" id="State_24_caridad_leccion_wait"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_wait"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_wait_1")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_cloudy_1"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_cloudy_1"
+speaker_id = &"caridad"
+text_es = "Con este cielo no hay lección. Las nubes tapan la Polar, pero no la mueven: mañana sigue en su sitio."
+text_en = "No lesson under this sky. Clouds hide Polaris, but they do not move it: tomorrow it is still in its place."
+
+[sub_resource type="Resource" id="State_25_caridad_leccion_cloudy"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_cloudy"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_cloudy_1")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_found_1"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_found_1"
+speaker_id = &"caridad"
+text_es = "Esa es. Una vez es suerte; tres veces es saber."
+text_en = "That is the one. Once is luck; three times is knowledge."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_caridad_leccion_found_1_charts"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_found_1_charts"
+speaker_id = &"caridad"
+text_es = "Llévese mis cartas de la academia, con mis notas al margen. Búsquela otra vez cuando el cielo haya dado vueltas: dentro de un par de horas, o mañana, donde esté."
+text_en = "Take my charts from the academy, with my notes in the margin. Find it again once the sky has turned: in a couple of hours, or tomorrow, wherever you are."
+
+[sub_resource type="Resource" id="State_26_caridad_leccion_found"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_found"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_found_1"), SubResource("Line_caridad_leccion_found_1_charts")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_found_1_shared"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_found_1_shared"
+speaker_id = &"caridad"
+text_es = "Esa es. Una vez es suerte; tres veces es saber. Mis cartas ya las tiene uno de los suyos: pídaselas, que mis notas sirven para todos."
+text_en = "That is the one. Once is luck; three times is knowledge. One of your people already has my charts: ask for them, my notes serve everyone."
+emotion = 1
+
+[sub_resource type="Resource" id="State_27_caridad_leccion_found_shared"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_found_shared"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_found_1_shared")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_found_2"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_found_2"
+speaker_id = &"caridad"
+text_es = "Dos. Ya casi. Una vez más, y esto ya no se lo quita nadie."
+text_en = "Two. Nearly there. Once more, and nobody can take this from you."
+emotion = 1
+
+[sub_resource type="Resource" id="State_28_caridad_leccion_found_two"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_found_two"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_found_2")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_found_3"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_found_3"
+speaker_id = &"caridad"
+text_es = "Tres. Ahora sí sabe. El mar le va a mentir, la corriente le va a mentir; la Polar, no."
+text_en = "Three. Now you know. The sea will lie to you, the current will lie to you; Polaris will not."
+emotion = 7
+
+[sub_resource type="Resource" id="State_29_caridad_leccion_found_three"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_found_three"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_found_3")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_wrong_guard"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_wrong_guard"
+speaker_id = &"caridad"
+text_es = "No. Esa es una de las guardianas de la Polar: le da vueltas, como todas. Siga las dos del borde del Carro, y pruebe dentro de una hora."
+text_en = "No. That is one of Polaris's guardians: it circles it, like all the rest. Follow the two at the lip of the Dipper, and try again in an hour."
+
+[sub_resource type="Resource" id="State_30_caridad_leccion_wrong_guard"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_wrong_guard"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_wrong_guard")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_wrong_bright"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_wrong_bright"
+speaker_id = &"caridad"
+text_es = "No. Esa es de las más brillantes, y la Polar no presume. ¡Mira que tú eres bruto! Pruebe otra vez dentro de una hora."
+text_en = "No. That is one of the brightest, and Polaris does not show off. ¡Mira que tú eres bruto! Try again in an hour."
+emotion = 5
+
+[sub_resource type="Resource" id="State_31_caridad_leccion_wrong_bright"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_wrong_bright"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_wrong_bright")])
+
+[sub_resource type="Resource" id="Line_caridad_leccion_wrong"]
+script = ExtResource("3_line")
+id = &"caridad_leccion_wrong"
+speaker_id = &"caridad"
+text_es = "No. Esa da vueltas como todas. Pruebe otra vez dentro de una hora, y esta vez siga las dos del borde del Carro."
+text_en = "No. That one circles like all the rest. Try again in an hour, and this time follow the two at the lip of the Dipper."
+
+[sub_resource type="Resource" id="State_32_caridad_leccion_wrong"]
+script = ExtResource("2_state")
+state = &"caridad_leccion_wrong"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_leccion_wrong")])
+
 [sub_resource type="Resource" id="Line_caridad_ending_credits_todos"]
 script = ExtResource("3_line")
 id = &"caridad_ending_credits_todos"
@@ -556,7 +719,7 @@ text_es = "En el cayo del faro, Caridad apagó la lámpara cuando aclaró. Esa n
 text_en = "On the lighthouse key, Caridad put out the lamp at first light. That night a whole raft had gone by, with nobody missing."
 emotion = 1
 
-[sub_resource type="Resource" id="State_21_ending_credits_todos"]
+[sub_resource type="Resource" id="State_33_ending_credits_todos"]
 script = ExtResource("2_state")
 state = &"ending_credits_todos"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_todos")])
@@ -569,7 +732,7 @@ text_es = "En el cayo del faro, Caridad dejó la lámpara prendida hasta el medi
 text_en = "On the lighthouse key, Caridad left the lamp burning until noon, in case someone was still out on the water."
 emotion = 2
 
-[sub_resource type="Resource" id="State_22_ending_credits_los_que_llegamos"]
+[sub_resource type="Resource" id="State_34_ending_credits_los_que_llegamos"]
 script = ExtResource("2_state")
 state = &"ending_credits_los_que_llegamos"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_los_que_llegamos")])
@@ -582,7 +745,7 @@ text_es = "En el cayo del faro, Caridad vio cruzar una sola lucecita y le habló
 text_en = "On the lighthouse key, Caridad watched one small light cross and talked to it all night, like a student who sits at the back."
 emotion = 7
 
-[sub_resource type="Resource" id="State_23_ending_credits_solo"]
+[sub_resource type="Resource" id="State_35_ending_credits_solo"]
 script = ExtResource("2_state")
 state = &"ending_credits_solo"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_solo")])
@@ -595,7 +758,7 @@ text_es = "En el cayo del faro, Caridad vio pasar la lancha de vuelta, con usted
 text_en = "On the lighthouse key, Caridad watched the patrol boat go back with you on deck. The next night she lit the lamp again, for the next ones."
 emotion = 2
 
-[sub_resource type="Resource" id="State_24_ending_credits_devuelto"]
+[sub_resource type="Resource" id="State_36_ending_credits_devuelto"]
 script = ExtResource("2_state")
 state = &"ending_credits_devuelto"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_devuelto")])
@@ -608,7 +771,7 @@ text_es = "En el cayo del faro, Caridad le contó a la lámpara que esa noche ha
 text_en = "On the lighthouse key, Caridad told the lamp a child had gone by that night. For the first time in thirty years, she put it out smiling."
 emotion = 1
 
-[sub_resource type="Resource" id="State_25_ending_credits_el_nino"]
+[sub_resource type="Resource" id="State_37_ending_credits_el_nino"]
 script = ExtResource("2_state")
 state = &"ending_credits_el_nino"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_el_nino")])
@@ -621,7 +784,7 @@ text_es = "En Hialeah, alguien leyó una carta en voz alta frente a una lápida 
 text_en = "In Hialeah, someone read a letter aloud in front of a headstone from two thousand three. It came late, and it came."
 emotion = 7
 
-[sub_resource type="Resource" id="State_26_ending_letter_told"]
+[sub_resource type="Resource" id="State_38_ending_letter_told"]
 script = ExtResource("2_state")
 state = &"ending_letter_told"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_told")])
@@ -634,7 +797,7 @@ text_es = "En Hialeah, una vecina de Octavio recibió la carta, se persignó y l
 text_en = "In Hialeah, a neighbour of Octavio's took the letter, crossed herself and put it in a drawer unopened. Some letters look after themselves."
 emotion = 7
 
-[sub_resource type="Resource" id="State_27_ending_letter_kept"]
+[sub_resource type="Resource" id="State_39_ending_letter_kept"]
 script = ExtResource("2_state")
 state = &"ending_letter_kept"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_kept")])
@@ -647,7 +810,7 @@ text_es = "La carta de Caridad volvió a Cuba en la lancha, seca en su nailon. N
 text_en = "Caridad's letter came back to Cuba on the patrol boat, dry in its plastic. Nobody opened it. Neither did Caridad: she put it with the others."
 emotion = 2
 
-[sub_resource type="Resource" id="State_28_ending_letter_devuelto"]
+[sub_resource type="Resource" id="State_40_ending_letter_devuelto"]
 script = ExtResource("2_state")
 state = &"ending_letter_devuelto"
 lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_devuelto")])
@@ -655,5 +818,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_de
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"caridad"
-states = Array[ExtResource("2_state")]([SubResource("State_00_prompt"), SubResource("State_01_greet"), SubResource("State_02_greet"), SubResource("State_03_chat"), SubResource("State_04_caridad_el_queroseno_offer"), SubResource("State_05_caridad_el_queroseno_prompt"), SubResource("State_06_caridad_el_queroseno_active"), SubResource("State_07_caridad_el_queroseno_done"), SubResource("State_08_caridad_el_queroseno_done"), SubResource("State_09_caridad_el_queroseno_after"), SubResource("State_10_caridad_el_queroseno_met_after"), SubResource("State_11_caridad_la_carta_offer"), SubResource("State_12_caridad_la_carta_prompt"), SubResource("State_13_caridad_la_carta_active"), SubResource("State_14_caridad_la_carta_done"), SubResource("State_15_caridad_la_carta_done"), SubResource("State_16_caridad_la_carta_after"), SubResource("State_17_caridad_la_carta_after"), SubResource("State_18_caridad_la_carta_after"), SubResource("State_19_caridad_la_carta_told"), SubResource("State_20_caridad_la_carta_kept"), SubResource("State_21_ending_credits_todos"), SubResource("State_22_ending_credits_los_que_llegamos"), SubResource("State_23_ending_credits_solo"), SubResource("State_24_ending_credits_devuelto"), SubResource("State_25_ending_credits_el_nino"), SubResource("State_26_ending_letter_told"), SubResource("State_27_ending_letter_kept"), SubResource("State_28_ending_letter_devuelto")])
+states = Array[ExtResource("2_state")]([SubResource("State_00_prompt"), SubResource("State_01_greet"), SubResource("State_02_greet"), SubResource("State_03_chat"), SubResource("State_04_caridad_el_queroseno_offer"), SubResource("State_05_caridad_el_queroseno_prompt"), SubResource("State_06_caridad_el_queroseno_active"), SubResource("State_07_caridad_el_queroseno_done"), SubResource("State_08_caridad_el_queroseno_done"), SubResource("State_09_caridad_el_queroseno_after"), SubResource("State_10_caridad_el_queroseno_met_after"), SubResource("State_11_caridad_la_carta_offer"), SubResource("State_12_caridad_la_carta_prompt"), SubResource("State_13_caridad_la_carta_active"), SubResource("State_14_caridad_la_carta_done"), SubResource("State_15_caridad_la_carta_done"), SubResource("State_16_caridad_la_carta_after"), SubResource("State_17_caridad_la_carta_after"), SubResource("State_18_caridad_la_carta_after"), SubResource("State_19_caridad_la_carta_told"), SubResource("State_20_caridad_la_carta_kept"), SubResource("State_21_caridad_leccion_tonight"), SubResource("State_22_caridad_leccion_ask"), SubResource("State_23_caridad_leccion_again"), SubResource("State_24_caridad_leccion_wait"), SubResource("State_25_caridad_leccion_cloudy"), SubResource("State_26_caridad_leccion_found"), SubResource("State_27_caridad_leccion_found_shared"), SubResource("State_28_caridad_leccion_found_two"), SubResource("State_29_caridad_leccion_found_three"), SubResource("State_30_caridad_leccion_wrong_guard"), SubResource("State_31_caridad_leccion_wrong_bright"), SubResource("State_32_caridad_leccion_wrong"), SubResource("State_33_ending_credits_todos"), SubResource("State_34_ending_credits_los_que_llegamos"), SubResource("State_35_ending_credits_solo"), SubResource("State_36_ending_credits_devuelto"), SubResource("State_37_ending_credits_el_nino"), SubResource("State_38_ending_letter_told"), SubResource("State_39_ending_letter_kept"), SubResource("State_40_ending_letter_devuelto")])
 id = &"caridad_talk"

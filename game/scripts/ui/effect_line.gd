@@ -4,7 +4,8 @@ extends RefCounted
 ## built from that use's own effects by the rules the host applies, so the text never drifts from
 ## them: "Sed +15 · Hambre +5 · Energía +10" (a hunger gain at once is a meal), "Sed +15 (+6 útil)"
 ## when only part fits (Brogue's food check), "Salud -50 en 60 s", "Cura quemadura y sangrado",
-## "Levanta", "Hace ruido". It knows exactly the kinds EffectApplier interprets (HANDLED, kept equal by a test);
+## "Levanta", "Hace ruido", "Navegación +2" (la-leccion). It knows exactly the kinds EffectApplier
+## interprets (HANDLED, kept equal by a test);
 ## flags, keepsakes opened by a favour, a route granted by one (las-nasas) and the capture scene's kinds
 ## (taking fire sources, the two travels: no item uses them) say nothing, and kinds the host skips are left out. Words come from hud_text.tres.
 
@@ -21,7 +22,7 @@ const HANDLED: Array[EffectData.Kind] = [
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
-	EffectData.Kind.GRANT_ROUTE,
+	EffectData.Kind.GRANT_ROUTE, EffectData.Kind.ADD_SKILL_LEVEL,
 ]
 
 
@@ -81,6 +82,11 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 					parts.append(words.line(&"effect_lend", locale) % [taught.get_display_name(locale), effect.count])
 				elif taught != null:
 					parts.append(words.line(&"effect_teach", locale) % taught.get_display_name(locale))
+			EffectData.Kind.ADD_SKILL_LEVEL:
+				# la-leccion: "Navegación +2".
+				var skill: String = PracticaTuning.standard().skill_name(effect.skill, locale)
+				if not skill.is_empty() and roundi(effect.amount) > 0:
+					parts.append(words.line(&"effect_skill", locale) % [skill, roundi(effect.amount)])
 			EffectData.Kind.START_ROUTE:
 				var route := GameState.content.get_entry(&"routes", effect.ref_id)
 				if route != null:

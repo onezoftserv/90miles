@@ -100,6 +100,15 @@ func _light(shell: GameShell) -> Array[StringName]:
 	return PeopleRig.talk(shell, CARIDAD)
 
 
+# la-leccion: a plain talk by day may end with her come-back-tonight line; her lines without the lesson's.
+static func _her_own(lines: Array[StringName]) -> Array[StringName]:
+	var own: Array[StringName] = []
+	for line_id: StringName in lines:
+		if not String(line_id).begins_with("caridad_leccion_"):
+			own.append(line_id)
+	return own
+
+
 # Talks to NPC `id` and lets the talk panel run to its end (the press of a player reading on).
 func _talk_through(shell: GameShell, id: StringName) -> Array[StringName]:
 	var keeper := NpcKeeper.of(shell.session)
@@ -159,7 +168,7 @@ func test_solo_lights_the_lamp_and_carries_the_letter() -> void:
 	# A talk with one drum is still a wait.
 	await _haul(shell, drums.slice(0, 1))
 	assert_eq(body.inventory.count_id(DRUM), 1)
-	var waiting: Array[StringName] = PeopleRig.talk(shell, CARIDAD)
+	var waiting: Array[StringName] = _her_own(PeopleRig.talk(shell, CARIDAD))
 	assert_true(String(waiting[-1]).begins_with("caridad_el_queroseno_active_"), "one drum is not the lamp")
 	await _haul(shell, _drums(shell))
 	assert_eq(body.inventory.count_id(DRUM), 2, "both drums in the bag")
@@ -243,7 +252,7 @@ func test_with_alfredo_along_she_can_be_told_the_truth() -> void:
 	assert_eq(body.inventory.count_id(LETTER), 1, "the letter is kept")
 	assert_false(keeper.choices.decide(1, CARIDAD, &"caridad_la_carta_after_alfredo_1", &"callar"), "asked once")
 	assert_false(shell.session.run_record.has_flag(&"caridad_callado"))
-	var later: Array[StringName] = PeopleRig.talk(shell, CARIDAD)
+	var later: Array[StringName] = _her_own(PeopleRig.talk(shell, CARIDAD))
 	assert_true(String(later[-1]).begins_with("caridad_la_carta_after_told_"), "and talks of it after")
 
 

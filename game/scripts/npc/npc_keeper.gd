@@ -78,6 +78,8 @@ var skippers: CarrierTalkKeeper
 var favour_lays: FavourLays
 ## la-farera: the choices a talk's last line may end with (asked last; it never answers a talk).
 var choices: NpcChoices
+## la-leccion: Caridad's lesson, which ends her talk with her ask at night (before the choices).
+var leccion: LeccionRole
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
 # Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
@@ -228,6 +230,9 @@ func _add_roles() -> void:
 	# papo: the companions who join the party (asked last: it answers only for NPCs with a companion block).
 	companions = CompanionKeeper.new()
 	roles.append(companions)
+	# la-leccion: Caridad's lesson words the end of her talk (never when its last line has choices).
+	leccion = LeccionRole.new()
+	roles.append(leccion)
 	# la-farera: the choices a talk ends with, after every role has worded the lines.
 	choices = NpcChoices.new()
 	roles.append(choices)

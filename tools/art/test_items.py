@@ -164,10 +164,11 @@ class TrackedRecipeTests(unittest.TestCase):
         # 2026-12-13, las-nasas: Ramón's trap with its red buoy, hand drawn, 113 -> 114.
         # 2026-12-13, los-encargos: Yunior's solar charger and his uncle's watch, hand drawn, 114 -> 116.
         # 2026-12-13, la-farera: Caridad's letter in its envelope, hand drawn, 116 -> 117.
+        # 2026-12-13, la-leccion: Caridad's charts, the charts with her star, hand drawn, 117 -> 118.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 117)
-        self.assertEqual(len(set(ids)), 117)
+        self.assertEqual(len(ids), 118)
+        self.assertEqual(len(set(ids)), 118)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])
