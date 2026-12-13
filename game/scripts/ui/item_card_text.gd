@@ -40,9 +40,14 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 		return card
 	var width: int = tuning.row_chars()
 	var count: int = held.count if held != null else 1
-	var title: String = item.get_display_name(locale)
+	# fruta-roja (crafting-inventory "An unknown plant hides what it is"): an unnamed plant's card is
+	# its look, its weight, its verbs with what they do unknown, its notes on the unknown, and no more.
+	var hidden: bool = PlantLooks.hides(item, body)
+	var title: String = PlantLooks.shown_name(item, body, locale)
 	card._add(words.line(&"count", locale) % [title, count] if count > 1 else title, Tone.TITLE, width)
 	card._add(weight_row(item, count, body, tuning, words, locale), Tone.PLAIN, width)
+	if hidden:
+		return _unnamed(card, item, tuning, words, locale, solo, width)
 	# jaba-amarra: what is tied up in a sealed bundle.
 	if held != null and not held.bundle.is_empty() and body != null:
 		card._wrap(Jaba.contents_line(body.inventory, held, locale).split(LIST), LIST, Tone.PLAIN, width)
@@ -88,10 +93,9 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var touch: PackedStringArray = pickup_parts(item, body, words, locale)
 	if not touch.is_empty():
 		card._wrap(_led(tuning.word(&"on_pickup", locale), touch), SEPARATOR, Tone.WARN, width)
-	# alfredo: beside a companion who identifies plants, an unknown plant is known.
-	var known: bool = not item.tags.has(DataEnums.ItemTag.UNKNOWN) or (body != null and CompanionSkill.identifies_at(body))
+	# fruta-roja: a named plant's card is a whole card (standing by Alfredo names it for the party).
 	for tag: DataEnums.ItemTag in item.tags:
-		if tag == DataEnums.ItemTag.UNKNOWN and known:
+		if tag == DataEnums.ItemTag.UNKNOWN:
 			continue
 		var note: String = tuning.tag_note(tag, locale)
 		if not note.is_empty():
@@ -104,13 +108,33 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	if item.stack_size > 1:
 		card._add(tuning.word(&"stack", locale) % item.stack_size, Tone.DIM, width)
 	var about: String = item.description_en if locale.begins_with("en") and not item.description_en.is_empty() else item.description_es
-	if not about.is_empty() and tuning.description_rows > 0 and known:
+	if not about.is_empty() and tuning.description_rows > 0:
 		var rows: PackedStringArray = wrap_words(about.replace("\n", " "), width)
 		if rows.size() > tuning.description_rows:
 			rows = rows.slice(0, tuning.description_rows)
 			rows[rows.size() - 1] = cut(rows[rows.size() - 1] + ELLIPSIS, width)
 		for row: String in rows:
 			card._add(row, Tone.DIM, width)
+	card._trim(tuning.max_rows)
+	return card
+
+
+# fruta-roja: the rest of an unnamed plant's card: each use's verb with "¿?" for what it does (a use
+# on a teammate left out solo), its tag notes with the unknown one, and its stack. Nothing that would
+# tell it apart from the other plants of its group.
+static func _unnamed(card: ItemCardText, item: ItemData, tuning: ItemCardTuning, words: HudText, locale: String, solo: bool, width: int) -> ItemCardText:
+	var listed: int = 0
+	for action: ItemUseData in item.uses:
+		if action == null or listed >= tuning.max_uses or (solo and action.can_target_others):
+			continue
+		card._add(tuning.word(&"use", locale) % [words.use_verb(action.action, locale), tuning.word(&"unknown_does", locale)], Tone.PLAIN, width)
+		listed += 1
+	for tag: DataEnums.ItemTag in item.tags:
+		var note: String = tuning.tag_note(tag, locale)
+		if not note.is_empty():
+			card._add(note, Tone.WARN, width)
+	if item.stack_size > 1:
+		card._add(tuning.word(&"stack", locale) % item.stack_size, Tone.DIM, width)
 	card._trim(tuning.max_rows)
 	return card
 

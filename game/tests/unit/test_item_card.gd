@@ -74,9 +74,11 @@ func test_the_tuning_loads_with_every_word_in_both_languages() -> void:
 
 func test_only_tags_the_run_acts_on_have_a_note() -> void:
 	# Crabs and gulls take FOOD (CreatureWorld.is_food). SHINY and MEAT draw nothing yet: no note.
+	# Re-pinned 2026-12-13 (fruta-roja): UNKNOWN is acted on now (an unknown plant shows only its run's
+	# look), and its note is the one line an unnamed plant's card keeps.
 	var tags: Array[DataEnums.ItemTag] = []
 	tags.assign(tuning.tag_notes.keys())
-	assert_eq(tags, [DataEnums.ItemTag.FOOD] as Array[DataEnums.ItemTag])
+	assert_eq(tags, [DataEnums.ItemTag.FOOD, DataEnums.ItemTag.UNKNOWN] as Array[DataEnums.ItemTag])
 
 
 # --- rows --------------------------------------------------------------------------------------------
@@ -152,6 +154,8 @@ func test_the_fire_wood_says_what_it_adds_to_a_fire_and_what_it_goes_into() -> v
 
 
 func test_what_picking_it_up_does_and_what_its_tag_draws_are_warnings() -> void:
+	# fruta-roja: an unnamed plant's card tells nothing, so the party knows the guao here.
+	IdentifyKeeper.of(session).identify(&"guao", false)
 	var guao := _card(&"guao")
 	var row: int = -1
 	for i: int in guao.size():

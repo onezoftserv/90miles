@@ -136,7 +136,7 @@ Night is cooler (thirst ×0.5) but dark. Searchlights, crocodiles and crabs come
 
 **Fire without a bench** (`fire-anywhere`, 2026-12-08). A *fogatica* is made anywhere on dry ground by holding E with 2 driftwood and 1 tinder in the bag: 12 s and 10 energy by friction, 1 s with a lighter. It is not made in water or within 1.5 tiles of the raft, its site or another structure. It burns 150 s, half a night, and leaves nothing. Any fire in its last 60 s burns low and takes 1 driftwood for 90 s more ("Echarle leña a la candela"). It does everything the bench's fire does: +5 morale when lit, company at night within 5 tiles, crabs stay out of its light, and patrols see it. Every reef has 2 dry grass in the scrub and 8 driftwood against the raft's 6, so the first fogatica is free and every stick after it comes out of the raft or a mend. A squall puts any fire out after 5 s.
 
-**Identification.** Unknown fruit shows as "fruta roja" until someone eats it or an NPC names it. Manchineel looks like a small green apple and burns you from the inside. Once one player learns a plant, the party knows it.
+**Identification.** Each unknown plant shows a look the run draws for it ("fruta roja", "hongo blanco") until someone eats it, a Médico sees it, a trader sells it or a text names it. Manchineel always looks like a small green apple and burns you from the inside. Once one player learns a plant, the party knows it, and every player keeps it for later runs.
 
 **Using an item** (`damage-feedback`). The row above the selected item says what its use does, built from the item's own data:
 - "Sed +15 · Hambre +5 · Energía +10" for a coconut, which counts as a meal;

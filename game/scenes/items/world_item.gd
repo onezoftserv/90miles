@@ -138,7 +138,8 @@ func drawn_state() -> StringName:
 ## The interact prompt names the item lying here.
 func prompt_target(_by: Node, locale: String) -> String:
 	var item := GameState.content.get_entry(&"items", item_id) as ItemData
-	return item.get_display_name(locale) if item != null else ""
+	# fruta-roja: an unknown plant is named by its run's look until its party knows it.
+	return PlantLooks.shown_name(item, self, locale)
 
 
 func _apply_hold() -> void:
@@ -181,8 +182,13 @@ func _on_interacted(by: Node) -> void:
 	if took <= 0:
 		return
 	var item := player.inventory.item_for(item_id)
+	# fruta-roja: a touch that lands (the guao's burn on a bare hand) names the plant.
+	var touched: bool = false
 	for effect: EffectData in item.pickup_effects:
+		touched = touched or effect.conditions.is_empty() or ConditionCheck.all_hold(effect.conditions, player)
 		EffectApplier.apply(effect, player, null)
+	if touched and PlantLooks.is_plant(item):
+		IdentifyKeeper.name_for(player, item.id)
 	# la-practica: a catch harvested out of its trap (a pick-up with a hold) is Pesca practice.
 	if harvest_hold_s > 0.0 and PracticaTuning.standard().trap_catches.has(item_id):
 		Practica.award(player, DataEnums.Skill.FISHING, PracticaTuning.TRAP_CATCH)

@@ -31,6 +31,11 @@ const SKILL_KEY: String = "skill_%d"
 const MAX_TAUGHT: int = 64
 ## los-puntos: the banked Experiencia points and the boost ranks bought.
 const PUNTOS_SECTION: String = "puntos"
+## fruta-roja: the plants this install's player has seen identified, kept for good (endings-progression
+## "Identified plants are kept").
+const PLANTAS_SECTION: String = "plantas"
+## A sanity bound on the plants kept (there are nine).
+const MAX_PLANTS: int = 32
 ## la-bitacora: the last runs, newest first: {number, islands, days, landed, end} ("end" is how the
 ## run ended, as the summary said it; the key is not "cause", which la-cruz keeps out of the file).
 const BITACORA_SECTION: String = "bitacora"
@@ -81,6 +86,8 @@ var puntos: int = 0
 var boost_ranks: Dictionary[String, int] = {}
 ## la-bitacora: the last MAX_LOG runs, newest first.
 var run_log: Array[Dictionary] = []
+## fruta-roja: plant ids identified in any run, in the order first kept.
+var plants: PackedStringArray = []
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -148,6 +155,7 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 				var ranks: int = _count(config.get_value(PUNTOS_SECTION, key, 0))
 				if ranks > 0:
 					made.boost_ranks[key] = ranks
+	made.plants = _ids(config.get_value(PLANTAS_SECTION, "known", PackedStringArray())).slice(0, MAX_PLANTS)
 	var logged: Variant = config.get_value(BITACORA_SECTION, "runs", [])
 	if logged is Array:
 		for raw: Variant in (logged as Array).slice(0, MAX_LOG):
@@ -266,11 +274,26 @@ func save() -> bool:
 		config.set_value(HERENCIA_SECTION, "recipes", taught_recipes)
 	if not run_log.is_empty():
 		config.set_value(BITACORA_SECTION, "runs", run_log)
+	if not plants.is_empty():
+		config.set_value(PLANTAS_SECTION, "known", plants)
 	if puntos > 0 or not boost_ranks.is_empty():
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:
 			config.set_value(PUNTOS_SECTION, key, boost_ranks[key])
 	return config.save(path) == OK
+
+
+## fruta-roja: adds every id of `ids` not kept yet, up to MAX_PLANTS. Does not save. Returns how
+## many were added.
+func keep_plants(ids: PackedStringArray) -> int:
+	var added: int = 0
+	for id: String in ids:
+		if plants.size() >= MAX_PLANTS:
+			break
+		if not id.is_empty() and not plants.has(id):
+			plants.append(id)
+			added += 1
+	return added
 
 
 ## la-herencia: the carried XP as one row, one count per DataEnums.Skill value (Practica.to_net's

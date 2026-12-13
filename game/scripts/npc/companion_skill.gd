@@ -48,8 +48,8 @@ static func modifiers_near(at: Node2D, stat: int) -> Array[ModifierData]:
 	return found
 
 
-## alfredo: whether a companion near `at` identifies plants (a player beside him reads what an
-## unknown plant is). False for a null or detached node.
+## alfredo: whether a companion near `at` identifies plants (what a player beside him sees is named
+## for the party: IdentifyKeeper's sight check). False for a null or detached node.
 static func identifies_at(at: Node2D) -> bool:
 	for block: CompanionData in blocks_near(at):
 		if block.abilities.has(CompanionData.Ability.IDENTIFY_PLANTS):

@@ -4,7 +4,8 @@ extends GutTest
 ## game itself reads (GameState.content and the tuning tables), never from text: the hand-drawn
 ## islands, the generated chains and their POIs, the shore's salt and net, buried caches, tide-cave
 ## chambers, heavy finds, found pages, squall coconuts, the secret cay, the puntos start items, the
-## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, creature loot,
+## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, the identify game's
+## plants (fruta-roja), creature loot,
 ## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, and every
 ## GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
@@ -22,13 +23,6 @@ extends GutTest
 const WAITS_ON: Dictionary[StringName, String] = {
 	# No iguana and no raw iguana exist yet; once one does, the fire roasts it (a-la-brasa).
 	&"iguana_cooked": "content-batch-2 (the iguana and its loot)",
-	# The identify game's plants: laid with their names showing they would give the game away.
-	&"guanabana": "item-effects-runtime (identification)",
-	&"guao": "item-effects-runtime (identification)",
-	&"jaguey": "item-effects-runtime (identification)",
-	&"manzanillo": "item-effects-runtime (identification)",
-	&"noni": "item-effects-runtime (identification)",
-	&"uva_caleta_unripe": "item-effects-runtime (identification)",
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	&"well_cup": "the lighthouse chain (TASKS: Lighthouse, storm key, shipwreck reef chains)",
@@ -39,9 +33,9 @@ const WAITS_ON: Dictionary[StringName, String] = {
 
 ## Workbench recipes whose inputs are not all found by the last bench island, with what they wait
 ## on. Each one's output must still have a source elsewhere (test_bench_waits_on_is_current).
+## (2026-12-13, fruta-roja: the beach mushroom grows on the sandbar and the coast cay now, so the
+## sleeping bait is made at their bench and left this list.)
 const BENCH_WAITS_ON: Dictionary[StringName, String] = {
-	# The beach mushroom is sold on the reefs, which have no bench; its own use makes the bait there.
-	&"carnada_dormida": "a mushroom spot on the coast cay (after los-parajes, #189) or a bench on the reefs (TASKS wave 1, refining on reefs)",
 }
 
 ## Routes whose starter, feed or care items may wait on a change, with the change.
@@ -123,6 +117,9 @@ func test_every_recipe_has_reachable_inputs() -> void:
 
 
 func test_bench_waits_on_is_current() -> void:
+	if BENCH_WAITS_ON.is_empty():
+		pass_test("no workbench recipe waits on a change")
+		return
 	for recipe_id: StringName in BENCH_WAITS_ON:
 		var recipe := _content.get_entry(&"recipes", recipe_id) as RecipeData
 		assert_not_null(recipe, "BENCH_WAITS_ON names %s, which is no recipe" % recipe_id)
@@ -312,6 +309,15 @@ func _from_tables(found: Dictionary[StringName, String], early: bool) -> void:
 	var drops := load(CocoDropTuning.PATH) as CocoDropTuning
 	if drops.max_per_squall > 0 and drops.item_count > 0:
 		_add(found, drops.item_id, "squall coconut")
+	# fruta-roja: the identify game's plants on every journey island, the sandbar on (Matas): the
+	# manchineel on some, the others by spawn weight.
+	var plants := IdentifyTuning.standard()
+	if plants != null and maxi(plants.per_island.x, plants.per_island.y) > 0:
+		if plants.manzanillo_chance > 0.0 and not plants.manzanillo_id.is_empty():
+			_add(found, plants.manzanillo_id, "a plant of the identify game")
+		for item: ItemData in PlantLooks.plants(_content):
+			if item.id != plants.manzanillo_id and item.spawn_weight > 0.0:
+				_add(found, item.id, "a plant of the identify game")
 	if early:
 		return
 	var tide := load(TideTuning.STANDARD_PATH) as TideTuning
