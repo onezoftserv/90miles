@@ -21,14 +21,19 @@ const OFICIO_TEXT: String = "Oficio: %s"
 const OFICIO_NONE: String = "—"
 ## Loaded when the row is pressed, never preloaded.
 const OFICIO_SCENE: String = "res://scenes/shell/oficio_screen.tscn"
+## la-pinta: loaded when the row is pressed, never preloaded.
+const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
 
 var settings: GameSettings = GameSettings.new()
 ## recetas-de-oficio: the oficio window while it is open, else null.
 var oficio_screen: OficioScreen = null
+## la-pinta: the look window while it is open, else null.
+var pinta_screen: PintaScreen = null
 
 @onready var name_label: Label = %NameLabel
 @onready var name_field: LineEdit = %Name
 @onready var oficio_button: Button = %Oficio
+@onready var pinta_button: Button = %Pinta
 @onready var fullscreen_box: CheckBox = %Fullscreen
 @onready var scale_picker: OptionButton = %Scale
 @onready var filter_picker: OptionButton = %PixelFilter
@@ -50,6 +55,7 @@ func _ready() -> void:
 	name_field.text_submitted.connect(_on_name)
 	name_field.focus_exited.connect(func() -> void: _on_name(name_field.text))
 	oficio_button.pressed.connect(open_oficio)
+	pinta_button.pressed.connect(open_pinta)
 	fullscreen_box.toggled.connect(_on_fullscreen)
 	scale_picker.item_selected.connect(_on_scale)
 	filter_picker.item_selected.connect(_on_filter)
@@ -84,7 +90,7 @@ func bind(source: GameSettings) -> void:
 func hide_name() -> void:
 	name_field.release_focus()
 	# recetas-de-oficio: the background was sent with the run too, so its row goes as well.
-	for row: Control in [name_label, name_field, oficio_button]:
+	for row: Control in [name_label, name_field, oficio_button, pinta_button]:
 		row.visible = false
 	fullscreen_box.grab_focus()
 
@@ -97,6 +103,24 @@ func open_oficio() -> void:
 	add_child(oficio_screen)
 	oficio_screen.closed.connect(_on_oficio_closed)
 	oficio_screen.ask(settings)
+
+
+## la-pinta: opens the look window over the settings; it saves each change itself. Inside a run
+## the row is hidden: the look was fixed when the body spawned.
+func open_pinta() -> void:
+	if pinta_screen != null:
+		return
+	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
+	add_child(pinta_screen)
+	pinta_screen.closed.connect(_on_pinta_closed)
+	pinta_screen.ask(settings)
+
+
+func _on_pinta_closed() -> void:
+	if pinta_screen != null:
+		pinta_screen.queue_free()
+		pinta_screen = null
+	pinta_button.grab_focus()
 
 
 func _on_oficio_closed() -> void:
@@ -115,7 +139,7 @@ func _show_oficio() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if oficio_screen != null:
+	if oficio_screen != null or pinta_screen != null:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		_back()
