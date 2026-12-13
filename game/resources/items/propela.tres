@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/propela.png" id="icon_propela"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_propela")
+description_es = "Una propela de bronce de una lancha que ya no existe. Encajá en el eje del almendrón, el carro camina por el agua. En tierra no sirve pa' na', y pesa."
+description_en = "A bronze propeller off a launch that no longer exists. Fitted to the almendrón's drive shaft, the car walks on water. On land it is good for nothing, and it is heavy."
+category = 4
+tags = Array[int]([4])
+stack_size = 1
+weight = 3.0
+spawn_weight = 0.0
+id = &"propela"
+name_es = "Propela"
+name_en = "Propeller"

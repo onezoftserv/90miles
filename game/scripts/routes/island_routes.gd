@@ -410,6 +410,11 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	for rider: PlayerBody in riders:
 		peers.append(peer_of(rider))
 	RouteLauncher.spend(route, sender, riders)
+	# el-almendron: what starting the route does at the sender (the car's engine heard 25 tiles off,
+	# the run's almendron_a_bordo flag), on the host, once the route is sure to leave.
+	for effect: EffectData in route.on_start_effects:
+		if effect != null:
+			EffectApplier.apply(effect, sender, sender)
 	departure_integrity[route_id] = _structure_integrity(route)
 	# el-tigre, la-jefa-avisa: a hunting tiger that hears a raft leave its island follows it out once.
 	# The raft sets out whole (the lashings floor reads what it launched with); her pass comes at sea,

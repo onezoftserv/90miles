@@ -1,0 +1,42 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/art/structures/car.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_sunk"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_bailed"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 0, 64, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_mended"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 64, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_sunk")
+}],
+"loop": true,
+"name": &"sunk",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bailed")
+}],
+"loop": true,
+"name": &"bailed",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_mended")
+}],
+"loop": true,
+"name": &"mended",
+"speed": 1.0
+}]

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tabla_surf.png" id="icon_tabla_surf"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_tabla_surf")
+description_es = "Una tabla de surf de alquiler. El recibo dice «devolver antes de las 5». No dice de qué día. Sola no sirve pa' na': con una lona, un palo duro y soga en un banco se le pone vela."
+description_en = "A rental surfboard. The receipt says 'return before 5'. It does not say which day. Alone it is good for nothing: with a tarp, a hardwood pole and rope at a workbench it gets a sail."
+category = 3
+tags = Array[int]([4])
+stack_size = 1
+weight = 4.0
+spawn_weight = 0.0
+id = &"tabla_surf"
+name_es = "Tabla de surf"
+name_en = "Surfboard"

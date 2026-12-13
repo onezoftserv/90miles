@@ -45,6 +45,20 @@ static func dressed(run_seed: int, index: int = INDEX) -> GeneratedIsland:
 	return _dressed[key]
 
 
+## la-tabla, el-almendron (2026-12-12): the pick-up groups laid by the island's starter POIs (the
+## rental shack's "caseta", the beached car's "almendron_varado"): a route's own kit, laid only with
+## it, which the reef's budgets count apart (la-red-fantasma: "its own change must count").
+static func starter_groups(layout: IslandLayoutData) -> Dictionary[StringName, bool]:
+	var found: Dictionary[StringName, bool] = {}
+	for route_id: StringName in layout.route_start_pois:
+		var poi := GameState.content.get_entry(&"pois", layout.route_start_pois[route_id]) as PoiData
+		if poi == null:
+			continue
+		for entry: SpawnEntryData in poi.loot:
+			found[entry.group if not entry.group.is_empty() else poi.id] = true
+	return found
+
+
 ## Islands for run seeds 1 to `count`.
 static func islands(count: int = SEEDS) -> Array[GeneratedIsland]:
 	var found: Array[GeneratedIsland] = []

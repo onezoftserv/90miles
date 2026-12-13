@@ -158,10 +158,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # 2026-12-12, el-nido: the turtle eggs, raw and roasted, hand drawn, 104 -> 106.
         # 2026-12-12, agua-dulce: the nailon (the solar still's plastic sheet), hand drawn, 106 -> 107.
         # 2026-12-12, alfredo: the expired pills, hand drawn, 107 -> 108.
+        # 2026-12-12, la-tabla: the surfboard and the rigged board, hand drawn, 108 -> 110;
+        # el-almendron: the dented drum and the propeller, hand drawn, 110 -> 112.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 108)
-        self.assertEqual(len(set(ids)), 108)
+        self.assertEqual(len(ids), 112)
+        self.assertEqual(len(set(ids)), 112)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

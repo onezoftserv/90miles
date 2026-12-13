@@ -53,6 +53,24 @@ route_id = &"gulf_stream"
 hint_es = "La brújula y las cartas andan por el cayo. Con un maestro o con mar en el cuerpo, la corriente te lleva rápido; no te caigas."
 hint_en = "The compass and the charts are somewhere on the cay. With a Maestro or sea behind you, the current takes you fast; do not fall in."
 
+[sub_resource type="Resource" id="Resource_tabla"]
+script = ExtResource("2_route")
+route_id = &"tabla"
+weight = 0.4
+starter_poi_id = &"caseta_alquiler"
+starter_required = true
+hint_es = "En la caseta de alquiler hay tablas, lona, madera dura y soga, y un banco pa' armarles vela. Con la brisa, cada uno en su tabla."
+hint_en = "The rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the trade wind, each on their own board."
+
+[sub_resource type="Resource" id="Resource_almendron"]
+script = ExtResource("2_route")
+route_id = &"almendron"
+weight = 0.6
+starter_poi_id = &"almendron_varado"
+starter_required = true
+hint_es = "Detrás de la playa hay un almendrón varao. Flotar, no flota... todavía. El alicate, la propela y los clavos 'tán debajo del chasis; los otros tanques, la soga, los palos y el bidón, regaos por el cayo."
+hint_en = "Behind the beach sits a beached almendrón. Float, it does not... yet. The pliers, the propeller and the nails are under the chassis; the other drums, the rope, the sticks and the fuel drum are scattered round the cay."
+
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
 ref_id = &"driftwood"
@@ -130,11 +148,13 @@ landing_spread_tiles = 5
 raft_site_walk_s = Vector2(3, 8)
 far_end_walk_s = Vector2(25, 45)
 poi_walk_s = Dictionary[StringName, Vector2]({
+&"almendron_varado": Vector2(8, 40),
 &"flotsam_line": Vector2(4, 15),
 &"limestone_cave": Vector2(15, 40),
 &"lobster_traps": Vector2(12, 45),
 &"palm_grove": Vector2(8, 30),
 &"balsa_vacia": Vector2(20, 45),
+&"caseta_alquiler": Vector2(8, 40),
 &"uvero": Vector2(10, 40),
 &"red_fantasma": Vector2(12, 40),
 &"varadero": Vector2(6, 40)
@@ -149,7 +169,7 @@ poi_chances = Dictionary[StringName, float]({
 guaranteed_poi_ids = Array[StringName]([&"flotsam_line", &"palm_grove", &"limestone_cave", &"balsa_vacia"])
 signature_poi_id = &"lobster_traps"
 route_count = Vector2i(2, 3)
-routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim"), SubResource("Resource_dolphins"), SubResource("Resource_boat"), SubResource("Resource_turtle"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck"), SubResource("Resource_gulf_stream")])
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim"), SubResource("Resource_dolphins"), SubResource("Resource_boat"), SubResource("Resource_turtle"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck"), SubResource("Resource_gulf_stream"), SubResource("Resource_tabla"), SubResource("Resource_almendron")])
 set_piece_chance = 0.0
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)

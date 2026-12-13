@@ -15,6 +15,8 @@ const TERRAIN_GLYPHS: Dictionary[int, String] = {
 const LANDING_GLYPHS: String = "1234"
 const RAFT_GLYPH: String = "B"
 const PALM_GLYPH: String = "P"
+## la-tabla: the island's workbench (a starter POI with the WORKBENCH feature: the rental shack's bench).
+const BENCH_GLYPH: String = "="
 ## One glyph per distinct (terrain, shaded, item, units, respawn, group, scaling), in this order.
 const POOL: String = "abcdefghijklmnopqrstuvwxyzACDEFGHIJKLMNOQRSTUVWXYZ056789!#$%&*+?@"
 const MAX_CELLS: int = 128
@@ -32,7 +34,7 @@ static func alphabet() -> String:
 	var glyphs: String = ""
 	for glyph: String in TERRAIN_GLYPHS.values():
 		glyphs += glyph
-	return glyphs + LANDING_GLYPHS + RAFT_GLYPH + PALM_GLYPH + POOL + ParajeDresser.ALPHABET
+	return glyphs + LANDING_GLYPHS + RAFT_GLYPH + PALM_GLYPH + BENCH_GLYPH + POOL + ParajeDresser.ALPHABET
 
 
 ## The layout of a placed island: id `<chain id>_<index>`, names from the chain, no next island.
@@ -45,6 +47,10 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 		marks[grid.index_of(placer.raft_site)] = RAFT_GLYPH
 	for cell: Vector2i in placer.palms:
 		marks[grid.index_of(cell)] = PALM_GLYPH
+	# la-tabla: the bench of a starter POI with a workbench (the rental shack), on its anchor.
+	var bench: Vector2i = placer.workbench()
+	if bench.x >= 0:
+		marks[grid.index_of(bench)] = BENCH_GLYPH
 	var shade: Dictionary[int, bool] = {}
 	for cell: Vector2i in placer.shaded:
 		shade[grid.index_of(cell)] = true
@@ -58,6 +64,9 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 		glyph_terrain[TERRAIN_GLYPHS[terrain_id]] = terrain_id as DataEnums.Terrain
 	for glyph: String in LANDING_GLYPHS + RAFT_GLYPH + PALM_GLYPH:
 		glyph_terrain[glyph] = T.BEACH
+	# The bench glyph stands for its one cell, so it carries that cell's ground.
+	if bench.x >= 0:
+		glyph_terrain[BENCH_GLYPH] = placer.terrain[grid.index_of(bench)] as DataEnums.Terrain
 	var shade_glyphs: String = ""
 	var pickups: Array[IslandGlyphData] = []
 	var rows := PackedStringArray()
@@ -93,6 +102,9 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 					pickups.append(entry)
 			row += glyph_of[key]
 		rows.append(row)
+	# la-tabla: the bench stands in its shack's shade, so its glyph is a shade glyph too.
+	if bench.x >= 0 and shade.has(grid.index_of(bench)):
+		shade_glyphs += BENCH_GLYPH
 	layout.id = StringName("%s_%d" % [chain.id, index])
 	layout.rows = rows
 	layout.terrain_glyphs = glyph_terrain
@@ -102,6 +114,7 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	layout.solo_spawn_glyph = LANDING_GLYPHS[0]
 	layout.coop_spawn_glyphs = LANDING_GLYPHS.substr(0, placer.landing.size())
 	layout.raft_site_glyph = RAFT_GLYPH if placer.raft_site.x >= 0 else ""
+	layout.workbench_glyph = BENCH_GLYPH if bench.x >= 0 else ""
 	layout.route_ids = placer.routes.duplicate()
 	# la-red-fantasma: where each rolled route's starter POI went.
 	for route_id: StringName in placer.starters:
@@ -151,6 +164,9 @@ static func write(layout: IslandLayoutData) -> String:
 	lines.append("solo %s" % layout.solo_spawn_glyph)
 	lines.append("coop %s" % layout.coop_spawn_glyphs)
 	lines.append("raft %s" % layout.raft_site_glyph)
+	# la-tabla: written only when the island has a bench, so every island without one keeps its hash.
+	if not layout.workbench_glyph.is_empty():
+		lines.append("bench %s" % layout.workbench_glyph)
 	var entries: Array[IslandGlyphData] = layout.pickups.duplicate()
 	entries.sort_custom(func(a: IslandGlyphData, b: IslandGlyphData) -> bool: return a.glyph < b.glyph)
 	for entry: IslandGlyphData in entries:
@@ -266,6 +282,8 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				layout.coop_spawn_glyphs = value
 			"raft":
 				layout.raft_site_glyph = value
+			"bench":
+				layout.workbench_glyph = value
 			"pickup":
 				if parts.size() != 6 or not parts[2].is_valid_int() or not parts[3].is_valid_int() or not parts[5].is_valid_float():
 					return null

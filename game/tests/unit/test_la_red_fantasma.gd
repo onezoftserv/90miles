@@ -45,6 +45,12 @@ func _reef(forced: bool, starter: StringName) -> ChainData:
 				copy.guaranteed = true
 				copy.chance = 1.0
 			copy.starter_poi_id = starter
+		else:
+			# 2026-12-12 (la-tabla, el-almendron): the board's shack and the car are starters too; a
+			# second starter is placed after the net and may move with it, so the copy names the net
+			# alone (run seeds 2 on islands 4 and 5 roll another starter beside the turtle).
+			copy.starter_poi_id = &""
+			copy.starter_required = false
 		rows.append(copy)
 	chain.routes = rows
 	return chain

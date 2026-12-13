@@ -42,7 +42,9 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## table change the rolled routes line); it was 61d0a38c…7963.
 ## Re-recorded 2026-12-12 (el-varadero: the island offers the wreck, so its text gains the start line
 ## of the launch's haul-out at (40, 71)); it was 6ad2f888…c8bf.
-const FALLBACK_HASH: String = "3e16112170800c5669b9c4425c6dfa578109036aee5677df89e5701879867b43"
+## Re-recorded 2026-12-13 (la-tabla, el-almendron: two more rows in the reef's route table change
+## the rolled routes line); it was 3e161121…7b43.
+const FALLBACK_HASH: String = "a453bbbecf3e22a4366f04be0b00ac63f74b6c8eb64b5083e49a808153d16379"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 
@@ -187,8 +189,15 @@ func test_the_rafts_materials_are_spread_and_all_in_reach() -> void:
 		var units: Dictionary[StringName, int] = {}
 		var near: Dictionary[StringName, int] = {}
 		var places: Dictionary[StringName, bool] = {}
+		# 2026-12-12 (la-tabla, el-almendron): the rental shack's and the beached car's pieces are their
+		# route's own kit, laid only with it by the starter stage; they must be reached, but the budgets
+		# below are the island's own pieces (island 3 seed 4 and island 6 seed 12 lay the shack's or the
+		# car's 2 rope within 10 s of the landing).
+		var kit: Dictionary[StringName, bool] = ReefSamples.starter_groups(island.layout)
 		for pickup: Dictionary in built.pickups:
 			stops.append(pickup["cell"])
+			if kit.has(pickup["group"]):
+				continue
 			var item_id: StringName = pickup["item_id"]
 			units[item_id] = units.get(item_id, 0) + pickup["count"]
 			if ReefSamples.seconds(astar, from, pickup["cell"]) <= 10.0 and not astar.get_id_path(from, pickup["cell"]).is_empty():

@@ -53,6 +53,7 @@ func test_the_reef_template_loads_with_every_value() -> void:
 		&"lobster_traps": Vector2(12, 45), &"palm_grove": Vector2(8, 30),
 		&"balsa_vacia": Vector2(20, 45), &"uvero": Vector2(10, 40),
 		&"red_fantasma": Vector2(12, 40), &"varadero": Vector2(6, 40),
+		&"caseta_alquiler": Vector2(8, 40), &"almendron_varado": Vector2(8, 40),
 	})
 	assert_eq(chain.poi_count, Vector2i(5, 6))
 	assert_eq(chain.signature_poi_id, &"lobster_traps")
@@ -62,8 +63,10 @@ func test_the_reef_template_loads_with_every_value() -> void:
 	# Re-pinned 2026-12-11 (dolphins, fishing-boat): two more rolled rows after binoculars-and-swim.
 	# Re-pinned 2026-12-12 (turtle-route): and the turtle's after them.
 	# Re-pinned 2026-12-12 (tarp-sail, wreck-repair, gulf-stream): and the last three routes' after it.
-	assert_eq(chain.routes.size(), 8)
-	if chain.routes.size() == 8:
+	# Re-pinned 2026-12-12 (la-tabla, el-almendron): then the board (0.4, the rental shack) and the car
+	# (0.6, the beached car), each bringing its starter POI; the shack and the car have walk bands.
+	assert_eq(chain.routes.size(), 10)
+	if chain.routes.size() == 10:
 		assert_eq(chain.routes[0].route_id, &"raft")
 		assert_true(chain.routes[0].guaranteed, "the raft is guaranteed")
 		var rolled: Array[StringName] = [&"binoculars_swim", &"dolphins", &"fishing_boat", &"turtle", &"tarp_sail", &"wreck_repair", &"gulf_stream"]
@@ -71,6 +74,15 @@ func test_the_reef_template_loads_with_every_value() -> void:
 			assert_eq(chain.routes[k + 1].route_id, rolled[k])
 			assert_false(chain.routes[k + 1].guaranteed)
 			assert_eq(chain.routes[k + 1].weight, 1.0)
+		var extras: Array = [[&"tabla", 0.4, &"caseta_alquiler"], [&"almendron", 0.6, &"almendron_varado"]]
+		for k: int in extras.size():
+			var row: ChainRouteEntryData = chain.routes[rolled.size() + 1 + k]
+			assert_eq(row.route_id, extras[k][0])
+			assert_false(row.guaranteed)
+			assert_eq(row.weight, extras[k][1])
+			assert_eq(row.starter_poi_id, extras[k][2])
+			# 2026-12-12 (la-tabla, el-almendron on la-red-fantasma's starter stage): no shack or car, no route.
+			assert_true(row.starter_required, "%s needs its starter" % row.route_id)
 	assert_eq(chain.ambient_resources.size(), 3)
 	if chain.ambient_resources.size() == 3:
 		var grass: SpawnEntryData = chain.ambient_resources[2]

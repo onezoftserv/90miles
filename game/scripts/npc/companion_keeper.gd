@@ -432,9 +432,15 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 			if CompanionVitals.stays(member.state, block):
 				_call(member, STAY_WAVE_CALL)
 			elif refuses(block, route):
-				_call(member, REFUSE_CALL)
+				# la-tabla: a refusal of its own for this route ("refuse_tabla") when the dialogue has one.
+				_call(member, _state_or(member, StringName("refuse_%s" % route.id), REFUSE_CALL))
 			continue
 		taken += block.seats
+		# el-almendron: a line of its own as it climbs aboard this route ("board_almendron": Tomás on
+		# the car), when the dialogue has one; said before its body leaves the island.
+		var boarding: StringName = StringName("board_%s" % route.id)
+		if _has_lines(member, boarding):
+			_call(member, boarding)
 		member.where = Where.ABOARD
 		member.night_ashore = false
 		member.route_id = route.id
@@ -459,6 +465,9 @@ static func may_ride(block: CompanionData, route: RouteData, taken: int, state: 
 	if state != null and (state.fled or CompanionVitals.stays(state, block)):
 		return false
 	if not block.allowed_vessels.is_empty() and not block.allowed_vessels.has(route.vessel):
+		return false
+	# la-tabla: a board carries the one player who rigged it (one board per rider), never a companion.
+	if route.vessel == DataEnums.Vessel.BOARD:
 		return false
 	match route.capacity_mode:
 		RouteData.CapacityMode.FIXED:
@@ -685,6 +694,22 @@ func _chased() -> Array[PlayerBody]:
 		if creature != null and creature.brain != null and is_instance_valid(creature.brain.chase_target) and not found.has(creature.brain.chase_target):
 			found.append(creature.brain.chase_target)
 	return found
+
+
+# la-tabla: `preferred` when `member`'s dialogue has lines for it, else `fallback`.
+func _state_or(member: Member, preferred: StringName, fallback: StringName) -> StringName:
+	return preferred if _has_lines(member, preferred) else fallback
+
+
+# Whether `member`'s dialogue has a state `state` with lines.
+func _has_lines(member: Member, state: StringName) -> bool:
+	var npc_talk := keeper.talk_of(member.npc.id) if member.npc != null else null
+	if npc_talk == null or npc_talk.dialogue == null:
+		return false
+	for found: DialogueStateData in npc_talk.dialogue.states:
+		if found != null and found.state == state and not found.lines.is_empty():
+			return true
+	return false
 
 
 # Every peer sees companion `member` call out the next line of its dialogue state `state`.

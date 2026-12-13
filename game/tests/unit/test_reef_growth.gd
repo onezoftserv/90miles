@@ -43,7 +43,9 @@ const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(12
 ## Re-recorded 2026-12-12 (la-medida: stage 4's far arms lay 6 hicaco and 12 dry grass as "monte"
 ## pieces, closer together and farther out; tarp-sail, wreck-repair, gulf-stream: three more rows in
 ## the reef's route table change the rolled routes line); it was b04503ef…95ab.
-const LAST_REEF_HASH: String = "ebf6bda7fce9f8f6dfaf4fbde695cba57fc71a6911e0db00f886c73def031866"
+## Re-recorded 2026-12-12 (la-tabla, el-almendron: two more rows in the reef's route table change
+## the rolled routes and what they bring); it was ebf6bda7…1866.
+const LAST_REEF_HASH: String = "dd3c34c9c5b612670f64a284f81dcfa761fff2e29f44aded746cb6193cdffe28"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData
@@ -254,7 +256,13 @@ func test_zones_by_stage() -> void:
 			else:
 				assert_false(kinds.has(&"limestone_cave") and kinds.has(&"uvero"), "%s: an early reef draws one extra zone at most" % what)
 			var units: Dictionary[StringName, int] = {}
+			# 2026-12-12 (la-tabla, el-almendron): the rental shack's and the beached car's pieces (2 rope
+			# each) are their route's own kit, laid only with it by the starter stage, so they are counted
+			# apart from the reef's budget.
+			var kit: Dictionary[StringName, bool] = ReefSamples.starter_groups(island.layout)
 			for pickup: Dictionary in island.built.pickups:
+				if kit.has(pickup["group"]):
+					continue
 				units[pickup["item_id"]] = int(units.get(pickup["item_id"], 0)) + int(pickup["count"])
 			assert_eq(units.get(&"driftwood", 0), 8, "%s: a raft's and a mend's driftwood" % what)
 			assert_eq(units.get(&"rope", 0), 9, "%s: its rope" % what)

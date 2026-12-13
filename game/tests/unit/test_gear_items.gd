@@ -25,10 +25,13 @@ const WEARABLES: Array[StringName] = [
 const SHIPPED: Array[StringName] = [
 	&"knife", &"lighter", &"mirror", &"binoculars", &"driftwood", &"dry_grass", &"inner_tube",
 	&"plastic_jug", &"rope", &"tarp", &"nails", &"sombrero_cinta_roja",
+	# 2026-12-12: la-tabla shipped the surfboard and the rigged board, el-almendron the drum and the
+	# propeller, ahead of content-batch-11.
+	&"tabla_surf", &"tabla_vela", &"tanque_55", &"propela",
 ]
 ## content-batch-11 builds these (balsero-lore 8.1).
 const BATCH_11: Array[StringName] = [
-	&"tabla_surf", &"tabla_vela", &"tanque_55", &"propela", &"bidon_combustible", &"azucar", &"camara_bici",
+	&"bidon_combustible", &"azucar", &"camara_bici",
 ]
 ## Spoken Cuban contractions and words (CLAUDE.md "Writing and dialogue"); every Spanish
 ## description of the batch has at least one.

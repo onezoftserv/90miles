@@ -109,6 +109,28 @@ state = &"refuse_vessel"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_refuse_vessel_1"), SubResource("Line_marisol_refuse_vessel_2")])
 
+[sub_resource type="Resource" id="Line_marisol_refuse_tabla_1"]
+script = ExtResource("3_line")
+id = &"marisol_refuse_tabla_1"
+speaker_id = &"marisol"
+text_es = "¿En una tabla, con el polizón? Ni que yo fuera sirena. Vayan ustedes."
+text_en = "On a board, with the stowaway? Like I'm a mermaid. You go."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_marisol_refuse_tabla_2"]
+script = ExtResource("3_line")
+id = &"marisol_refuse_tabla_2"
+speaker_id = &"marisol"
+text_es = "Una tabla de alquiler... y yo con siete meses. Mejor me quedo con mi coco."
+text_en = "A rental board... and me seven months gone. I'd better stay with my coconut."
+emotion = 2
+
+[sub_resource type="Resource" id="State_refuse_tabla"]
+script = ExtResource("2_state")
+state = &"refuse_tabla"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_refuse_tabla_1"), SubResource("Line_marisol_refuse_tabla_2")])
+
 [sub_resource type="Resource" id="Line_marisol_ending_baby_1"]
 script = ExtResource("3_line")
 id = &"marisol_ending_baby_1"
@@ -143,8 +165,29 @@ script = ExtResource("2_state")
 state = &"ending_chair"
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_ending_chair_1")])
 
+[sub_resource type="Resource" id="Line_marisol_board_almendron_1"]
+script = ExtResource("3_line")
+id = &"marisol_board_almendron_1"
+speaker_id = &"marisol"
+text_es = "Un almendrón con asientos... El polizón va a nacer creyendo que esto es un taxi."
+text_en = "An almendrón with seats... The stowaway will be born thinking this is a taxi."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_marisol_board_almendron_2"]
+script = ExtResource("3_line")
+id = &"marisol_board_almendron_2"
+speaker_id = &"marisol"
+text_es = "Sesenta años esperando un carro y mira: lo dan cuando hay que irse nadando."
+text_en = "Sixty years waiting for a car, and look: they hand it out when you have to swim for it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_board_almendron"]
+script = ExtResource("2_state")
+state = &"board_almendron"
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_board_almendron_1"), SubResource("Line_marisol_board_almendron_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_ending_baby"), SubResource("State_ending_chair")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair")])
 id = &"marisol_talk"

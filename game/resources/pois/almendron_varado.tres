@@ -1,0 +1,65 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_pliers"]
+script = ExtResource("2_spawn")
+ref_id = &"pliers"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 2
+apart_tiles = 1
+group = &"almendron_varado"
+
+[sub_resource type="Resource" id="Resource_propela"]
+script = ExtResource("2_spawn")
+ref_id = &"propela"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 2
+apart_tiles = 1
+group = &"almendron_varado"
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_spawn")
+ref_id = &"nails"
+count = Vector2i(6, 6)
+per_cell = 6
+within_tiles = 2
+apart_tiles = 1
+group = &"almendron_varado"
+
+[sub_resource type="Resource" id="Resource_tanque_55"]
+script = ExtResource("2_spawn")
+ref_id = &"tanque_55"
+count = Vector2i(2, 2)
+per_cell = 2
+within_tiles = 2
+apart_tiles = 1
+group = &"almendron_varado"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(2, 2)
+per_cell = 2
+within_tiles = 2
+apart_tiles = 1
+group = &"almendron_varado"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"almendron_varado"
+name_es = "El almendrón varao"
+name_en = "The beached almendrón"
+description_es = "Un carro americano del cincuenta y dos sin gomas, sin motor y sin pintura, empujao hasta la arena por alguien que se cansó a mitad de camino. Debajo del chasis hay sombra, un alicate, una propela, clavos, dos tanques y soga. En la puerta, con tiza: «ESTE CARRO ES DEL PUEBLO». El pueblo no ha venido a buscarlo."
+description_en = "A fifty-two American car with no tyres, no engine and no paint, pushed onto the sand by someone who got tired halfway. Under the chassis there is shade, a pair of pliers, a propeller, nails, two drums and rope. On the door, in chalk: 'THIS CAR BELONGS TO THE PEOPLE'. The people have not come for it."
+category = 4
+placement = 1
+min_distance_tiles = 12
+anchor_terrain = Array[int]([3])
+anchor_min_water_tiles = 2
+shade_tiles = 1
+features = Array[int]([1])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_pliers"), SubResource("Resource_propela"), SubResource("Resource_nails"), SubResource("Resource_tanque_55"), SubResource("Resource_rope")])

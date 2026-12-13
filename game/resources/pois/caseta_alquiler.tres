@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_boards"]
+script = ExtResource("2_spawn")
+ref_id = &"tabla_surf"
+count = Vector2i(1, 2)
+per_cell = 1
+within_tiles = 3
+apart_tiles = 1
+group = &"caseta"
+
+[sub_resource type="Resource" id="Resource_tarp"]
+script = ExtResource("2_spawn")
+ref_id = &"tarp"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 3
+apart_tiles = 1
+group = &"caseta"
+
+[sub_resource type="Resource" id="Resource_hardwood"]
+script = ExtResource("2_spawn")
+ref_id = &"hardwood"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 3
+apart_tiles = 1
+group = &"caseta"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(2, 2)
+per_cell = 2
+within_tiles = 3
+apart_tiles = 1
+group = &"caseta"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"caseta_alquiler"
+name_es = "La caseta de alquiler"
+name_en = "The rental shack"
+description_es = "Una caseta de alquiler de tablas de cuando venían turistas, con el techo de guano medio caído y un banco de trabajo adentro. En la pizarra todavía dice «SE ALQUILAN TABLAS — PAGO EN DIVISA». Las tablas siguen ahí; el que cobraba, no."
+description_en = "A board-rental shack from when the tourists came, its thatched roof half down and a workbench inside. The chalkboard still says 'BOARDS FOR RENT — HARD CURRENCY ONLY'. The boards are still there; the man who took the money is not."
+category = 2
+placement = 1
+min_distance_tiles = 12
+anchor_terrain = Array[int]([3])
+anchor_min_water_tiles = 2
+shade_tiles = 1
+features = Array[int]([0, 1])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_boards"), SubResource("Resource_tarp"), SubResource("Resource_hardwood"), SubResource("Resource_rope")])

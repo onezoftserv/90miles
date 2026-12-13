@@ -1,0 +1,85 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/care_step_data.gd" id="2_step"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+
+[sub_resource type="Resource" id="Resource_drums"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"tanque_55"])
+count = 4
+prompt_id = &"drum_almendron"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"rope"])
+count = 4
+prompt_id = &"lash_almendron"
+
+[sub_resource type="Resource" id="Resource_wood"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"driftwood"])
+count = 4
+prompt_id = &"deck_almendron"
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"nails"])
+count = 6
+prompt_id = &"nail_almendron"
+
+[sub_resource type="Resource" id="Resource_prop"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"propela"])
+count = 1
+prompt_id = &"prop_almendron"
+
+[sub_resource type="Resource" id="Resource_fuel"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"bidon"])
+count = 1
+prompt_id = &"fuel_almendron"
+
+[sub_resource type="Resource" id="Resource_noise"]
+script = ExtResource("3_effect")
+kind = 39
+ref_id = &"almendron"
+radius_tiles = 25.0
+
+[sub_resource type="Resource" id="Resource_flag"]
+script = ExtResource("3_effect")
+kind = 13
+ref_id = &"almendron_a_bordo"
+
+[resource]
+script = ExtResource("1_route")
+description_es = "Un almendrón del cincuenta y pico empujao hasta la orilla, con el eje de la transmisión todavía puesto. Hay que destrabarle el eje, amarrarle cuatro tanques debajo, ponerle cubierta de palos, clavarla, encajarle la propela y echarle el bidón. Es lo más rápido que hay y caben to', pero cuando arranca lo oye medio cayo, y un chubasco lo hunde como una piedra."
+description_en = "A fifties almendrón pushed down to the shore, its drive shaft still in place. Free up the shaft, lash four drums underneath, give it a deck of sticks, nail it down, fit the propeller and pour in the fuel drum. It is the fastest thing there is and everyone fits, but when it starts half the cay hears it, and a squall sinks it like a stone."
+capacity_mode = 0
+board_radius_tiles = 6
+starter_kind = 4
+starter_id = &"almendron_varado"
+reveal_radius_tiles = 12
+on_start_effects = Array[ExtResource("3_effect")]([SubResource("Resource_noise"), SubResource("Resource_flag")])
+seen_at_launch = true
+free_hold_s = 12.0
+free_tool_kind = &"car_shaft"
+care_is_repair = true
+care_steps = Array[ExtResource("2_step")]([SubResource("Resource_drums"), SubResource("Resource_rope"), SubResource("Resource_wood"), SubResource("Resource_nails"), SubResource("Resource_prop"), SubResource("Resource_fuel")])
+island_finds = Dictionary[StringName, int]({
+&"bidon": 1,
+&"driftwood": 4,
+&"rope": 2,
+&"tanque_55": 2
+})
+vessel = 5
+vessel_integrity = 160
+vessel_kept_on_arrival = false
+duration_s = Vector2(32, 40)
+threat_multiplier = 1.2
+shark_multiplier = 0.6
+squall_damage_multiplier = 1.5
+dump_triggers = Array[int]([2])
+id = &"almendron"
+name_es = "El almendrón"
+name_en = "The almendrón"

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="2_use"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_item"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tabla_vela.png" id="icon_tabla_vela"]
+
+[sub_resource type="Resource" id="Resource_wind"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"brisa"
+
+[sub_resource type="Resource" id="Resource_start"]
+script = ExtResource("1_effect")
+kind = 24
+ref_id = &"tabla"
+
+[sub_resource type="Resource" id="Resource_use"]
+script = ExtResource("2_use")
+action = 12
+spends_use = false
+conditions = Array[ExtResource("4_condition")]([SubResource("Resource_wind")])
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_start")])
+
+[resource]
+script = ExtResource("3_item")
+sprite = ExtResource("icon_tabla_vela")
+description_es = "La tabla con su vela de lona. Con la brisa soplando, al agua y pa'lante: es lo más rápido que hay, pero vas solo, sin amarra, y lo que te tumbe te tumba. Cada uno la suya."
+description_en = "The board with its tarp sail. With the trade wind blowing, into the water and away: nothing is faster, but you go alone, with nothing to tie to, and whatever knocks you off knocks you off. One each."
+category = 3
+stack_size = 1
+weight = 6.0
+spawn_weight = 0.0
+uses = Array[ExtResource("2_use")]([SubResource("Resource_use")])
+id = &"tabla_vela"
+name_es = "Tabla con vela"
+name_en = "Sail board"

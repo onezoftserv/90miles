@@ -50,6 +50,11 @@ func _reef(forced: Array[StringName], starter: StringName) -> ChainData:
 			copy.chance = 1.0
 		if copy.route_id == WRECK:
 			copy.starter_poi_id = starter
+		elif copy.route_id == &"tabla" or copy.route_id == &"almendron":
+			# 2026-12-13 (la-tabla, el-almendron): the board's shack and the car are starters placed after
+			# the haul-out, so they would move with it; the copy keeps them out (the net stays).
+			copy.starter_poi_id = &""
+			copy.starter_required = false
 		rows.append(copy)
 	chain.routes = rows
 	return chain

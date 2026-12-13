@@ -783,6 +783,11 @@ func _show_line() -> void:
 				var needier := HandOver.needier(body, item.uses[plan.use_index], session, _party)
 				if needier != null:
 					effects = text.line(&"needs_more", locale) % session.player_name(session.peer_of(needier))
+			# la-tabla (inventory-hud "Launch warning"): a use that starts a route names who it would
+			# leave ashore ("Papo se queda"); nothing is refused.
+			var stays: String = InteractPrompt.stay_line(RouteStay.names(RouteStay.route_of(item, plan.use_index), body, session, locale), text, locale)
+			if not stays.is_empty():
+				effects = stays
 		# salpreso (inventory-hud "Freshness on the item line"): "Pescado crudo (pasado)".
 		line = item_line_text(Spoilage.label(item.get_display_name(locale), Spoilage.state_at(body, selected), text, locale), _use_key, verb, teammate)
 		# coop-hands "Hand-over": the give key, while a teammate stands in reach (never solo).

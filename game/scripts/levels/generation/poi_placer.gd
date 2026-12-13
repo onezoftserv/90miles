@@ -419,6 +419,9 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 		for cell: Vector2i in shade:
 			if cell != anchor:
 				taken[grid.index_of(cell)] = true
+	# la-tabla: a POI's workbench stands on its anchor, so nothing of its loot is laid there.
+	if poi.features.has(PoiData.Feature.WORKBENCH):
+		taken[grid.index_of(anchor)] = true
 	var found: Array[Dictionary] = []
 	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0:
 		found.append({
@@ -605,9 +608,11 @@ static func carrier_here(row: ChainRouteEntryData, routes_seed: int) -> bool:
 ## draw moves): each offered route whose chain row names a starter POI (`starter_poi_id`) gets it,
 ## placed by the usual POI rules (anchor, walk band, pieces) and at least its minimum distance from
 ## every POI and starter. A starter that fits nowhere is skipped (`starters_missed`) and its route
-## stays offered: it never costs the attempt, and every cell it takes was free.
+## stays offered: it never costs the attempt, and every cell it takes was free. la-tabla,
+## el-almendron: a row with `starter_required` (the rental shack holds the boards, the beached car is
+## the carrier) is taken off the island's routes instead, since that route cannot start without it.
 func place_starters(rng: RandomNumberGenerator) -> void:
-	for route_id: StringName in routes:
+	for route_id: StringName in routes.duplicate():
 		var row: ChainRouteEntryData = _row_of(route_id)
 		if row == null or row.starter_poi_id.is_empty() or starters.has(route_id) or starters_missed.has(route_id):
 			continue
@@ -615,11 +620,25 @@ func place_starters(rng: RandomNumberGenerator) -> void:
 		var spot: Dictionary = _find_spot(poi, rng) if poi != null else {}
 		if spot.is_empty():
 			starters_missed.append(route_id)
+			if row.starter_required:
+				routes.erase(route_id)
 			continue
 		starters[route_id] = {"id": poi.id, "anchor": spot["anchor"], "centre": spot["centre"]}
 		_take(poi, spot["pieces"])
 		# Its look stands on the anchor: nothing else goes there.
 		_taken[grid.index_of(spot["anchor"])] = true
+
+
+## la-tabla: the island's workbench, the anchor of the first placed starter POI (in route order)
+## whose features include WORKBENCH (the rental shack's bench), or (-1, -1) when none is.
+func workbench() -> Vector2i:
+	for route_id: StringName in routes:
+		if not starters.has(route_id):
+			continue
+		var poi := catalog.get_entry(&"pois", starters[route_id]["id"]) as PoiData
+		if poi != null and poi.features.has(PoiData.Feature.WORKBENCH):
+			return starters[route_id]["anchor"]
+	return Vector2i(-1, -1)
 
 
 # The chain's route row of `route_id`, or null.
