@@ -37,6 +37,7 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/crab_click.wav" id="lb_crab_click"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/shark_lunge.wav" id="lb_shark_lunge"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/moray_rise.wav" id="lb_moray_rise"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx/moray_bite.wav" id="lb_moray_bite"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/jelly_sting.wav" id="lb_jelly_sting"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/picua_dart.wav" id="lb_picua_dart"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx/gull_squawk.wav" id="lb_gull_squawk"]
@@ -484,6 +485,18 @@ min_interval_s = 0.3
 fade_s = 1.0
 generated = true
 
+[sub_resource type="Resource" id="Resource_moray_bite"]
+script = ExtResource("2_data")
+id = &"moray_bite"
+stream = ExtResource("lb_moray_bite")
+bus = 0
+volume_db = -1.5
+loop = false
+pitch_spread = 0.05
+min_interval_s = 0.3
+fade_s = 1.0
+generated = true
+
 [sub_resource type="Resource" id="Resource_jelly_sting"]
 script = ExtResource("2_data")
 id = &"jelly_sting"
@@ -798,7 +811,7 @@ generated = true
 
 [resource]
 script = ExtResource("1_bank")
-entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol"), SubResource("Resource_work_wood"), SubResource("Resource_work_sand"), SubResource("Resource_work_leaf"), SubResource("Resource_radio_faena"), SubResource("Resource_surf"), SubResource("Resource_monte"), SubResource("Resource_laguna"), SubResource("Resource_hit_flesh"), SubResource("Resource_hit_shell"), SubResource("Resource_hit_fish"), SubResource("Resource_creature_death"), SubResource("Resource_swing"), SubResource("Resource_crab_click"), SubResource("Resource_shark_lunge"), SubResource("Resource_moray_rise"), SubResource("Resource_jelly_sting"), SubResource("Resource_picua_dart"), SubResource("Resource_gull_squawk"), SubResource("Resource_hutia_squeak"), SubResource("Resource_boss_sting"), SubResource("Resource_boss_rage"), SubResource("Resource_big_splash"), SubResource("Resource_dolphin_chatter"), SubResource("Resource_boat_horn"), SubResource("Resource_net_cut"), SubResource("Resource_munch"), SubResource("Resource_fire_light"), SubResource("Resource_locker_open"), SubResource("Resource_page_turn"), SubResource("Resource_keepsake_pick"), SubResource("Resource_birds_day"), SubResource("Resource_rain"), SubResource("Resource_music_night"), SubResource("Resource_music_boss"), SubResource("Resource_landing_tune"), SubResource("Resource_lost_tune"), SubResource("Resource_rooster"), SubResource("Resource_refuse"), SubResource("Resource_ui_tick"), SubResource("Resource_build_done"), SubResource("Resource_cutter_siren")])
+entries = Array[ExtResource("2_data")]([SubResource("Resource_sea"), SubResource("Resource_wind"), SubResource("Resource_night"), SubResource("Resource_patrol_motor"), SubResource("Resource_pickup"), SubResource("Resource_hurt_hit"), SubResource("Resource_hurt_big"), SubResource("Resource_hurt_drain"), SubResource("Resource_use_done"), SubResource("Resource_thirst_low"), SubResource("Resource_raft_hit"), SubResource("Resource_loudhailer"), SubResource("Resource_thunder"), SubResource("Resource_arrival"), SubResource("Resource_compass_rattle"), SubResource("Resource_footstep"), SubResource("Resource_swim_stroke"), SubResource("Resource_oar_stroke"), SubResource("Resource_music_danger"), SubResource("Resource_music_patrol"), SubResource("Resource_work_wood"), SubResource("Resource_work_sand"), SubResource("Resource_work_leaf"), SubResource("Resource_radio_faena"), SubResource("Resource_surf"), SubResource("Resource_monte"), SubResource("Resource_laguna"), SubResource("Resource_hit_flesh"), SubResource("Resource_hit_shell"), SubResource("Resource_hit_fish"), SubResource("Resource_creature_death"), SubResource("Resource_swing"), SubResource("Resource_crab_click"), SubResource("Resource_shark_lunge"), SubResource("Resource_moray_rise"), SubResource("Resource_moray_bite"), SubResource("Resource_jelly_sting"), SubResource("Resource_picua_dart"), SubResource("Resource_gull_squawk"), SubResource("Resource_hutia_squeak"), SubResource("Resource_boss_sting"), SubResource("Resource_boss_rage"), SubResource("Resource_big_splash"), SubResource("Resource_dolphin_chatter"), SubResource("Resource_boat_horn"), SubResource("Resource_net_cut"), SubResource("Resource_munch"), SubResource("Resource_fire_light"), SubResource("Resource_locker_open"), SubResource("Resource_page_turn"), SubResource("Resource_keepsake_pick"), SubResource("Resource_birds_day"), SubResource("Resource_rain"), SubResource("Resource_music_night"), SubResource("Resource_music_boss"), SubResource("Resource_landing_tune"), SubResource("Resource_lost_tune"), SubResource("Resource_rooster"), SubResource("Resource_refuse"), SubResource("Resource_ui_tick"), SubResource("Resource_build_done"), SubResource("Resource_cutter_siren")])
 motor_low_db = -24.0
 motor_high_db = 0.0
 motor_near_tiles = 8.0

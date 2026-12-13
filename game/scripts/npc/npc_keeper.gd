@@ -72,8 +72,13 @@ var consignas: ConsignaKeeper
 var companions: CompanionKeeper
 ## la-caleta: a skipper who stands by his own boat talks about it, and sails with it.
 var skippers: CarrierTalkKeeper
+## las-nasas: what a spawn rule lays round its NPC for a favour once it is asked.
+var favour_lays: FavourLays
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
+# Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
+# the island it was granted on, so that island loading anew grants it again where he stands again.
+var _granted: Dictionary[StringName, Dictionary] = {}
 # This peer: the NPC whose talk its panel is playing.
 var _talking_to: StringName = &""
 
@@ -173,6 +178,19 @@ func cells_placed() -> Array[StringName]:
 	return ids
 
 
+## Host (las-nasas, escape-routes "A route granted by an effect"): offers route `route_id` on the island
+## the host is on, carried by NPC `npc_id`, its carrier nearest `near` (IslandRoutes.grant), and
+## remembers it so the island loading anew grants it again. False when the island's routes refuse.
+func grant_route(route_id: StringName, npc_id: StringName, near: Vector2i) -> bool:
+	if not session.multiplayer.is_server():
+		return false
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
+	if routes == null or not routes.grant(route_id, npc_id, near):
+		return false
+	_granted[route_id] = {"npc": npc_id, "index": travel.history.current_index()}
+	return true
+
+
 ## Every peer: NPC `id` is gone from the island (the boatman left): its body goes and a later
 ## island load does not stand it again.
 func withdraw(id: StringName) -> void:
@@ -194,6 +212,9 @@ func _add_roles() -> void:
 	# la-caleta: a skipper by his own moored boat talks about the boat (his rule names its route).
 	skippers = CarrierTalkKeeper.new()
 	roles.append(skippers)
+	# las-nasas: lays what a favour asks for once it is asked (it never answers a talk).
+	favour_lays = FavourLays.new()
+	roles.append(favour_lays)
 	# comite-del-cayo, el-inspector, las-consignas: asked after the four above, except that the
 	# post and the inspector answer a talk before anyone else's default.
 	comite = ComiteKeeper.new()
@@ -282,6 +303,11 @@ func _place_all() -> void:
 		place.rpc(String(id), index, IslandLayout.cell_center(cell), talk_of(id).quest_done)
 		for role: NpcRole in roles:
 			role.npc_placed(id, index, cell)
+		# las-nasas: the island loaded anew keeps the route his favour granted on it.
+		for route_id: StringName in _granted:
+			var grant_of: Dictionary = _granted[route_id]
+			if grant_of["npc"] == id and grant_of["index"] == index and routes != null:
+				routes.grant(route_id, id, cell)
 
 
 # Host, yusnavy: how many companions have stood somewhere this run (la-foto: those that join on a
@@ -390,6 +416,11 @@ func _on_talked(by: Node, id: StringName) -> void:
 				set_favour.rpc(String(id), String(paid.id), true)
 			for role: NpcRole in roles:
 				role.favour_done(id)
+		# las-nasas: a favour asked in this talk may lay what it asks for (FavourLays).
+		var asked := StringName(result.get("asked", &""))
+		if not asked.is_empty():
+			for role: NpcRole in roles:
+				role.favour_asked(id, asked)
 		# el-inspector: a role may put other lines in the place of the NPC's own (what was taken
 		# and paid above does not change).
 		var said: Array[StringName] = []
@@ -420,7 +451,8 @@ func say_to(player: PlayerBody, id: StringName, line_ids: Array[StringName], fir
 # Host: the favour's steps take what they ask from `player` and its rewards are paid to them; an
 # item that does not fit their inventory lies at the NPC's feet. The run records the favour.
 # la-foto: JOIN_PARTY makes the NPC it names (this one when it names none) join the party from `at`
-# once the talk is said (the companion keeper).
+# once the talk is said (the companion keeper). las-nasas: GRANT_ROUTE offers its route on this island,
+# carried by this NPC (`grant_route`).
 func _pay(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> void:
 	for step: QuestStepData in favour.steps:
 		for effect: EffectData in step.on_complete:
@@ -429,6 +461,10 @@ func _pay(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> 
 		if effect.kind == EffectData.Kind.JOIN_PARTY:
 			if companions != null:
 				companions.join_later(effect.ref_id if not effect.ref_id.is_empty() else talk.npc.id, at)
+			continue
+		# las-nasas: a route the favour grants is carried by this NPC, from where he stands.
+		if effect.kind == EffectData.Kind.GRANT_ROUTE:
+			grant_route(effect.ref_id, talk.npc.id, CreatureNav.cell_of(at))
 			continue
 		if effect.kind != EffectData.Kind.GIVE_ITEM:
 			EffectApplier.apply(effect, player, player)

@@ -6,8 +6,9 @@ extends GutTest
 ## chambers, heavy finds, found pages, squall coconuts, the secret cay, the puntos start items, the
 ## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, the identify game's
 ## plants (fruta-roja), creature loot,
-## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, and every
-## GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
+## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
+## spawn rule lays once his favour is asked (las-nasas), and every GIVE_ITEM effect an NPC, a dialogue
+## or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
 ## its uses, the drying rack, the nasa, the net, the jaba, the troll line, the caldero, and roasting
@@ -388,7 +389,13 @@ func _from_creatures(found: Dictionary[StringName, String], early: bool) -> void
 
 func _from_people(found: Dictionary[StringName, String]) -> void:
 	for npc_id: StringName in _content.list_ids(&"npcs"):
-		_walk(found, _content.get_entry(&"npcs", npc_id), "NPC %s" % npc_id, {})
+		var npc := _content.get_entry(&"npcs", npc_id) as NpcData
+		_walk(found, npc, "NPC %s" % npc_id, {})
+		# las-nasas: what a spawn rule lays round its NPC once a favour is asked (Ramón's traps).
+		for rule: NpcSpawnRuleData in npc.spawn_rules:
+			if rule != null and not rule.lays_for.is_empty():
+				for entry: SpawnEntryData in rule.lays:
+					_add_spawn(found, entry, "%s's favour lays it" % npc_id)
 		var trader_path: String = TraderData.PATH % npc_id
 		if ResourceLoader.exists(trader_path):
 			var trader := load(trader_path) as TraderData

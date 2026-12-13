@@ -10,7 +10,8 @@ const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const MAX_CHARACTERS: int = 120
 ## la-cuenta: every route has its own lines.
 ## la-caleta: Ramón's La Esperanza II too.
-const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"tabla", &"almendron", &"esperanza_ii", &"other"]
+## Re-pinned 2026-12-13 (las-nasas): and La Esperanza II paid with his traps (`esperanza_nasas`).
+const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"tabla", &"almendron", &"esperanza_ii", &"esperanza_nasas", &"other"]
 const SWEARS: Array[String] = ["coño", "cojones", "carajo", "pinga", "mierda", "singao", "cabrón", "me cago"]
 
 var _lines: DeathLines

@@ -1430,24 +1430,29 @@ func attack_for(peer: int) -> Pelea.Outcome:
 	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
 		if _is_own(node):
 			candidates.append(node)
+	# el-golpe: what was in hand as the swing began (a swing may wear it out).
+	var weapon: ItemData = Pelea.weapon_of(player)
 	var outcome: Pelea.Outcome = pelea.swing(player, candidates, clock.call())
 	if outcome == Pelea.Outcome.REFUSED:
 		return outcome
 	var toward: Vector2 = Vector2.ZERO
 	if pelea.last_target != null and is_instance_valid(pelea.last_target):
 		toward = pelea.last_target.global_position - player.global_position
-	show_swing.rpc(peer, toward, outcome != Pelea.Outcome.MISSED)
+	show_swing.rpc(peer, toward, outcome != Pelea.Outcome.MISSED, String(weapon.id) if weapon != null else "")
 	return outcome
 
 
+## el-golpe: `weapon_id` is the item swung ("" a bare hand), drawn sweeping with the arc.
 @rpc("authority", "call_local", "reliable")
-func show_swing(peer_id: int, toward: Vector2, landed: bool) -> void:
+func show_swing(peer_id: int, toward: Vector2, landed: bool, weapon_id: String) -> void:
 	var player := body(peer_id)
 	if player == null:
 		return
 	var arc := SwingArc.new()
 	arc.direction = toward.normalized() if toward != Vector2.ZERO else Vector2.RIGHT
 	arc.landed = landed
+	var weapon := GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null
+	arc.weapon = weapon.sprite if weapon != null else null
 	player.add_child(arc)
 
 
