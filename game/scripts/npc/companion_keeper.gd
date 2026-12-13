@@ -249,7 +249,7 @@ func staying(route: RouteData, anchor: Vector2, rider_count: int) -> Array[Strin
 	if route == null:
 		return found
 	var taken: int = rider_count
-	var radius_px: float = route.board_radius_tiles * PlayerBody.TILE_SIZE
+	var radius_px: float = RouteLauncher.board_radius_px(route, _party_bodies())
 	for id: StringName in members:
 		var member: Member = members[id]
 		if member.where != Where.ISLAND or member.fate != EndingRoleData.NpcEndState.ANY or member.npc == null:
@@ -429,7 +429,7 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 	for rider: PlayerBody in riders:
 		peers.append(session().peer_of(rider))
 	var taken: int = riders.size()
-	var radius_px: float = route.board_radius_tiles * PlayerBody.TILE_SIZE
+	var radius_px: float = RouteLauncher.board_radius_px(route, _party_bodies())
 	for id: StringName in members:
 		var member: Member = members[id]
 		if member.where != Where.ISLAND or not _alive(member) or not is_instance_valid(member.body):
@@ -1132,3 +1132,16 @@ func _member_of(id: StringName) -> Member:
 	member.npc = npc
 	members[id] = member
 	return member
+
+
+# los-delfines-del-musico: the players of the session, for a route's boarding radius.
+func _party_bodies() -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
+	var run_session: CoopSession = session()
+	if run_session == null:
+		return found
+	for peer: int in run_session.peer_ids():
+		var player := run_session.body(peer)
+		if player != null:
+			found.append(player)
+	return found

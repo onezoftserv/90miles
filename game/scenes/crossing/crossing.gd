@@ -189,6 +189,9 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
 		rolled = EstrechoPass.applied(rolled, final, crossing.tuning)
 		# la-jefa-avisa: a tiger that heard the raft leave follows it out once (IslandRoutes.departure_ram).
+		# los-delfines-del-musico: a route no shark follows (the dolphins' pod) keeps her off too.
+		if started != null and started.shark_multiplier <= 0.0:
+			tiger_hit = 0.0
 		rolled = TigerPass.applied(rolled, tiger_hit, crossing.tuning)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
 	if rolled != null and rolled.boss_beat != null:
