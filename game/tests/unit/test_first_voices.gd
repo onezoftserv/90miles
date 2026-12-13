@@ -45,9 +45,12 @@ func test_ramon_is_data() -> void:
 	assert_eq(npc.age, 61)
 	assert_eq(npc.dialogue_mode, NpcData.DialogueMode.HANDWRITTEN, "v1 is handwritten only")
 	assert_eq(npc.presence, NpcData.Presence.STANDING)
-	assert_eq(npc.max_per_run, 1)
-	assert_eq(npc.spawn_rules.size(), 1)
+	# Re-pinned 2026-12-12 (la-caleta): a second rule stands him by La Esperanza II in the coast cay's
+	# cove, so he may stand on two islands of a run (the cove, then his traps on the first reef).
+	assert_eq(npc.max_per_run, 2)
+	assert_eq(npc.spawn_rules.size(), 2)
 	assert_eq(npc.spawn_rules[0].poi_id, TRAPS)
+	assert_eq(npc.spawn_rules[1].route_id, &"esperanza_ii", "the cove's rule stands him by his boat")
 	assert_eq(npc.quests.size(), 1, "one favour")
 	assert_eq(npc.quests[0].id, QUEST)
 	assert_false(npc.quests[0].repeatable, "once a run")
@@ -149,6 +152,11 @@ func test_the_rule_lets_him_stand_on_the_first_reef_only() -> void:
 	assert_eq(stands, [3] as Array[int], "island 3: the first reef of the journey")
 	assert_eq(Journey.island_id(3), REEF)
 	assert_null(NpcPlacement.rule_for(npc, &"coast_cay", 3), "never on another chain")
+	# la-caleta: on the coast cay only when the island rolled his boat, and only as island 2.
+	var cove: Array[StringName] = [&"raft", &"esperanza_ii"]
+	assert_eq(NpcPlacement.rule_for(npc, &"coast_cay", 2, cove), npc.spawn_rules[1], "by La Esperanza II in the cove")
+	assert_null(NpcPlacement.rule_for(npc, &"coast_cay", 2, [&"raft"] as Array[StringName]), "no boat, no Ramón in the cove")
+	assert_null(NpcPlacement.rule_for(npc, &"coast_cay", 3, cove), "the cove is island 2's")
 	assert_null(NpcPlacement.rule_for(GameState.content.get_entry(&"npcs", &"rodriguez") as NpcData, REEF, 3), "an NPC aboard a vessel never stands")
 
 

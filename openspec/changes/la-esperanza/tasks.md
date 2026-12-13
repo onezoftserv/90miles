@@ -24,4 +24,4 @@ Built on 2026-12-12 on top of `las-cartas` (stacked after the queue), on main 45
 - [x] 4.2 `NpcTalk` honours a state's `conditions` and `priority` for the player who talks; `NpcKeeper` passes the player. Verified by `test_la_esperanza_solo.gd` (the variant picking, the greeting's data, the shell run to the first reef) and `test_la_esperanza_net.gd` (a client who rides is remembered; a client hears the remembered greeting); `test_first_voices.gd` reads the plain greeting and lets a variant reuse a line
 
 ## 5. After
-- [ ] 5.1 The coast cay's "Ramón's cove" with *La Esperanza II* (docs/ISLANDS.md, 40%): a quest route of its own
+- [x] 5.1 The coast cay's "Ramón's cove" with *La Esperanza II* (docs/ISLANDS.md, 40%): a quest route of its own. Built by `la-caleta` (2026-12-12): three nails, three seats, one boatload; his memory lines reworded to fit either trip

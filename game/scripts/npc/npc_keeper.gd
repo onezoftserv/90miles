@@ -54,7 +54,8 @@ var _stood_on: Dictionary[StringName, Array] = {}
 # This peer: the NPCs its own player has met, and the one whose libreta line waits for the panel.
 var _met_here: Dictionary[StringName, bool] = {}
 var _note_for: StringName = &""
-## The role keepers, in the order they are asked: the informer, the boatman, the trader, the locks.
+## The role keepers, in the order they are asked: the informer, the boatman, the trader, the locks,
+## the skipper by his boat (la-caleta), then the rest.
 var roles: Array[NpcRole] = []
 var trade: TradeKeeper
 var informers: InformerKeeper
@@ -64,6 +65,8 @@ var comite: ComiteKeeper
 var inspectors: InspectorKeeper
 var consignas: ConsignaKeeper
 var companions: CompanionKeeper
+## la-caleta: a skipper who stands by his own boat talks about it, and sails with it.
+var skippers: CarrierTalkKeeper
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
 # This peer: the NPC whose talk its panel is playing.
@@ -181,6 +184,9 @@ func _add_roles() -> void:
 	trade = TradeKeeper.new()
 	locks = DominoKeeper.new()
 	roles = [informers, boatmen, trade, locks]
+	# la-caleta: a skipper by his own moored boat talks about the boat (his rule names its route).
+	skippers = CarrierTalkKeeper.new()
+	roles.append(skippers)
 	# comite-del-cayo, el-inspector, las-consignas: asked after the four above, except that the
 	# post and the inspector answer a talk before anyone else's default.
 	comite = ComiteKeeper.new()

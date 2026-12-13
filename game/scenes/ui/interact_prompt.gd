@@ -221,8 +221,13 @@ static func build_lines(site: BuildSite, player: PlayerBody, words: HudText, loc
 ## `player` stands would be seen: by day the two day lines, in a searchlight phase the night line;
 ## none when no boat would see it or the route is not seen at launch. It never refuses the launch.
 static func launch_lines(raft: Raft, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	return route_launch_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, player, run_session, words, locale)
+
+
+## la-caleta: the same warning for any `route` seen at launch, boarded where `player` stands: a carrier
+## ready to ride (Ramón's boat in the cove, the fishing boat, the wreck's launch) as well as the raft.
+static func route_launch_lines(route: RouteData, player: PlayerBody, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
 	var shown: PackedStringArray = []
-	var route := GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData
 	if route == null or not route.seen_at_launch or player == null or run_session == null:
 		return shown
 	var boat: Creature = LaunchSight.seen_in(run_session, player.global_position)
@@ -435,9 +440,11 @@ func tick(delta: float) -> void:
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tiger_lines(raft, session, text, _locale()))
 		shown.append_array(companion_lines(GameState.content.get_entry(&"routes", raft.recipe_id) as RouteData, raft.global_position, body, session, text, _locale()))
-	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too.
+	# a-bordo: a carrier ready to ride (the wreck's launch, Vieja, the boat) warns of who stays too;
+	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting
 	if sighting != null and sighting.ready_to_ride() and sighting.route != null:
+		shown.append_array(route_launch_lines(sighting.route, body, session, text, _locale()))
 		shown.append_array(companion_lines(sighting.route, sighting.global_position, body, session, text, _locale()))
 	# rutas-claras: a carrier being tended says what the step under way still takes.
 	if sighting != null:

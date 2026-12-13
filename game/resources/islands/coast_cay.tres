@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
 [ext_resource type="Script" path="res://scripts/data/island_sign_data.gd" id="4_sign"]
 [ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="9_parajes"]
+[ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="10_route"]
 
 [sub_resource type="Resource" id="Resource_climb"]
 script = ExtResource("3_effect")
@@ -117,6 +118,14 @@ apart_tiles = 12
 keep_tiles = 5
 site_tiles = 6
 
+[sub_resource type="Resource" id="Resource_ramon_cove"]
+script = ExtResource("10_route")
+route_id = &"esperanza_ii"
+chance = 0.4
+starter_npc_id = &"ramon"
+hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
+hint_en = "Some runs Ramón moors La Esperanza II in the cove of the bay, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
+
 [resource]
 script = ExtResource("1_layout")
 description_es = "Una costa de playa y dunas con una laguna salobre al oeste y una punta de piedra al este, donde se pudre una garita de vigilancia con las consignas todavía pintadas. Desde aquí, en las noches claras, se ve el resplandor de La Habana."
@@ -133,6 +142,10 @@ solo_spawn_glyph = "1"
 coop_spawn_glyphs = "1234"
 raft_site_glyph = "B"
 route_ids = Array[StringName]([&"raft"])
+route_rows = Array[ExtResource("10_route")]([SubResource("Resource_ramon_cove")])
+route_starts = Dictionary[StringName, Vector2i]({
+&"esperanza_ii": Vector2i(57, 28)
+})
 chain_family = 1
 drink_glyph = "D"
 drink_effects = Array[ExtResource("3_effect")]([SubResource("Resource_drink"), SubResource("Resource_salt")])

@@ -259,11 +259,16 @@ func _read(layout: IslandLayoutData) -> void:
 
 # la-red-fantasma: each route's starter POI, by route id as text: its anchor in `route_starts` and
 # standing in `decor` under its POI id. A start of a route the island does not offer, with no POI or
-# off the map is a problem.
+# off the map is a problem. la-caleta: a route the island may roll (`route_rows`) may start here too,
+# and its start may name no POI: it only anchors the route's carrier (Ramón's mooring), with no decor.
 func _read_starts() -> void:
 	for route_id: StringName in _layout.route_start_pois:
 		if not _layout.route_starts.has(route_id):
 			_problems.append("start of route %s has no cell" % route_id)
+	var rolled: Array[StringName] = []
+	for row: ChainRouteEntryData in _layout.route_rows:
+		if row != null:
+			rolled.append(row.route_id)
 	var ids: Array[String] = []
 	for route_id: StringName in _layout.route_starts:
 		ids.append(String(route_id))
@@ -272,15 +277,17 @@ func _read_starts() -> void:
 		var route_id := StringName(id)
 		var cell: Vector2i = _layout.route_starts[route_id]
 		var poi_id: StringName = _layout.route_start_pois.get(route_id, &"")
-		if not _layout.route_ids.has(route_id):
+		var offered: bool = _layout.route_ids.has(route_id)
+		if not offered and not rolled.has(route_id):
 			_problems.append("start of route %s, which the island does not offer" % route_id)
-		elif poi_id.is_empty():
+		elif poi_id.is_empty() and offered:
 			_problems.append("start of route %s names no POI" % route_id)
 		elif cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
 			_problems.append("start of route %s at %s is off the map" % [route_id, cell])
 		else:
 			route_starts[route_id] = cell
-			decor.append({"cell": cell, "decor_id": poi_id})
+			if not poi_id.is_empty():
+				decor.append({"cell": cell, "decor_id": poi_id})
 	if not route_starts.is_empty():
 		decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 			return _reading_order(a["cell"], b["cell"]) or a["cell"] == b["cell"] and String(a["decor_id"]) < String(b["decor_id"]))

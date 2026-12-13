@@ -47,7 +47,7 @@ When a carrier that the island's row names (Ramón for the sandbar's boat) takes
 #### Scenario: Solo, remembered on the first reef
 - **GIVEN** exactly one offline player who rode Ramón's boat off the sandbar
 - **WHEN** they reach the first reef and talk to Ramón for the first time
-- **THEN** he says "¡Mira quién llegó! Los del banco. ¿Viste que La Esperanza sí flota?…", then that half the traps are his, then asks about the blue raft and expects no answer, then offers his favour
+- **THEN** he says "¡Mira quién llegó! ¿Viste que La Esperanza sí flota?…", then that half the traps are his, then asks about the blue raft and expects no answer, then offers his favour
 
 #### Scenario: A boat that went past
 - **GIVEN** exactly one offline player whose hail the boat went past
