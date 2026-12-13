@@ -84,6 +84,14 @@ func fire_lit() -> bool:
 	return fire != null and fire.get(&"lit") == true
 
 
+## a-la-brasa: whether something roasts on the fire's sticks (then the pot cannot go on). Found by
+## name, untyped: the sticks' script reads this one back.
+func sticks_busy() -> bool:
+	var fire := get_parent()
+	var sticks: Node = fire.get_node_or_null(^"Asador") if fire != null else null
+	return sticks != null and int(sticks.get(&"count")) > 0
+
+
 ## The dish the pot would give now.
 func dish_id() -> StringName:
 	return table.dish_for(ids(), spoiled, _item)
@@ -96,7 +104,7 @@ func point_prompt(by: Node) -> StringName:
 		return &""
 	var held: ItemData = ToolVerbs.held_item(player)
 	if not mounted:
-		return PROMPT_SET if fire_lit() and held != null and held.id == table.pot_item_id else &""
+		return PROMPT_SET if fire_lit() and held != null and held.id == table.pot_item_id and not sticks_busy() else &""
 	if not fire_lit():
 		return PROMPT_TAKE
 	var count: int = ids().size()

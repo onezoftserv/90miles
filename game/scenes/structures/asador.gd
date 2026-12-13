@@ -1,0 +1,250 @@
+class_name Asador
+extends Node2D
+## a-la-brasa (crafting-inventory "Roasting at a fire"): sticks over every island fire. A player with
+## something that roasts in hand (an item with `cooks_into`) puts as many as fit on the sticks with a
+## press, all of one kind; while the fire burns they roast in the item's `cook_time_s` (more put on
+## starts the roast over for all of it) into what the item cooks into. Anyone takes them off with a
+## press: roasted once done, raw before. A raw piece keeps spoiling until it is roasted; a roasted one
+## comes off with half the spoilage the raw one had built up undone, and a rotten one comes off
+## rotten. The pot and the sticks never share a fire. A fire that leaves nothing drops what was on
+## it. Host state; `item_id`, `count` and `cooked` reach every client through the fire's synchronizer
+## (`sync_for`). It draws the pieces over the fire with their own icons.
+
+const NODE_NAME: StringName = &"Asador"
+const SYNC_NAME: StringName = &"AsadorSync"
+const PROMPT_PUT: StringName = &"roast_put"
+const PROMPT_TAKE: StringName = &"roast_take"
+## The pot's own rank on a fire: the two never offer at once (the pot is on, or the sticks are busy).
+const POINT_PRIORITY: int = 2
+## The fire's pot, found by name (no typed reference: the pot's script reads this one back).
+const POT_NODE: NodePath = ^"Caldero"
+## The pieces drawn: each icon at this size, this far apart, centred this far above the fire's foot,
+## on a stick of this colour (the dark wood outline tone).
+const ART_PIECE_PX: float = 10.0
+const ART_STEP_PX: float = 5.0
+const ART_RISE_PX: float = -9.0
+const STICK_COLOR: Color = Color("#45283c")
+
+var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
+## What is on the sticks, how many, and whether it is roasted.
+var item_id: StringName = &""
+var count: int = 0
+var cooked: bool = false
+## Host: seconds of fire still needed, and the freshness the raw pieces have left (below 0: they do
+## not spoil).
+var cook_left_s: float = 0.0
+var spoil_left_s: float = -1.0
+
+var interactable: FoodPoint = null
+var _drawn: Array = []
+
+
+## The sticks of `fire`: the ones it has, else new ones added to it.
+static func attach_to(fire: Node2D) -> Asador:
+	var found := fire.get_node_or_null(NodePath(NODE_NAME)) as Asador
+	if found != null:
+		return found
+	var sticks := Asador.new()
+	sticks.name = NODE_NAME
+	fire.add_child(sticks)
+	return sticks
+
+
+## The synchronizer a spawned fire adds beside its own: what is on the sticks, from the host, with
+## the spawn and on each change. Its root is the fire, so it travels with the fire's spawn.
+static func sync_for() -> MultiplayerSynchronizer:
+	var prefix: String = String(NODE_NAME)
+	return SitePlacer.state_sync(SYNC_NAME, PackedStringArray([prefix + ":item_id", prefix + ":count", prefix + ":cooked"]))
+
+
+func _ready() -> void:
+	interactable = FoodPoint.new()
+	interactable.priority = POINT_PRIORITY
+	add_child(interactable)
+	interactable.interacted.connect(_on_interacted)
+
+
+## Whether the fire under the sticks burns.
+func fire_lit() -> bool:
+	var fire := get_parent()
+	return fire != null and fire.get(&"lit") == true
+
+
+## Whether the fire's pot stands on it (then the sticks offer nothing).
+func pot_on() -> bool:
+	var fire := get_parent()
+	var pot: Node = fire.get_node_or_null(POT_NODE) if fire != null else null
+	return pot != null and pot.get(&"mounted") == true
+
+
+## How many pieces the sticks hold.
+func slots() -> int:
+	return maxi(tuning.roast_slots, 1)
+
+
+## What `by` would do: put what is in their hand on the sticks (something that roasts, the same as
+## what is on them, while the fire burns, there is room and nothing is roasted yet), else take what
+## is on them with an empty hand or food that roasts in it, else nothing. With anything else in hand
+## (wood, a tool) the sticks offer nothing, so the fire's own prompts answer: feed it, put it out.
+## Nothing while the pot is on the fire.
+func point_prompt(by: Node) -> StringName:
+	var player := by as PlayerBody
+	if player == null or player.downed or player.captive or player.meters.dead or pot_on():
+		return &""
+	if _roastable(by) != null:
+		return PROMPT_PUT
+	if count <= 0:
+		return &""
+	var held: ItemData = ToolVerbs.held_item(by)
+	return PROMPT_TAKE if held == null or not held.cooks_into.is_empty() else &""
+
+
+func point_hold(_by: Node) -> float:
+	return 0.0
+
+
+func prompt_target(by: Node, locale: String) -> String:
+	var named: ItemData = _roastable(by)
+	if named == null:
+		named = _item(yield_id())
+	return named.get_display_name(locale) if named != null else ""
+
+
+## What taking gives: the roasted item once done, else what was put on.
+func yield_id() -> StringName:
+	var raw: ItemData = _item(item_id)
+	return raw.cooks_into if cooked and raw != null else item_id
+
+
+## Host: `delta` seconds pass: the raw pieces spoil, and roast while the fire burns.
+func advance(delta: float) -> void:
+	if count <= 0 or cooked:
+		return
+	if spoil_left_s > 0.0:
+		spoil_left_s = maxf(spoil_left_s - delta, 0.0)
+	if not fire_lit():
+		return
+	cook_left_s -= delta
+	if cook_left_s <= 0.0:
+		cook_left_s = 0.0
+		cooked = true
+
+
+## Host: `player` puts what they have in hand on the sticks, as many as fit.
+func put_from(player: PlayerBody) -> bool:
+	var held: ItemData = _roastable(player)
+	if held == null:
+		return false
+	var slot: int = ToolVerbs.held_slot(player)
+	var freshness: float = player.inventory.slots[slot].spoil_left_s if held.spoil_s > 0.0 else -1.0
+	var put: int = player.inventory.take_from_slot(slot, slots() - count)
+	if put <= 0:
+		return false
+	spoil_left_s = freshness if count == 0 else minf(spoil_left_s, freshness)
+	item_id = held.id
+	count += put
+	# More on the sticks: the roast starts over for all of it.
+	cook_left_s = maxf(held.cook_time_s, 0.0)
+	cooked = false
+	return true
+
+
+## Host: `player` takes what is on the sticks; what does not fit stays on them.
+func take(player: PlayerBody) -> bool:
+	if count <= 0:
+		return false
+	var took: int = player.inventory.add(yield_id(), count, -1, yield_fresh())
+	count -= took
+	if count <= 0:
+		_clear()
+	return took > 0
+
+
+## The freshness a piece comes off with: the raw one's before it is roasted; once roasted, the cooked
+## item's keeping time with half the spoilage the raw one had built up undone (a rotten one stays
+## rotten). Below 0: fresh, or an item that does not spoil.
+func yield_fresh() -> float:
+	var raw: ItemData = _item(item_id)
+	if raw == null:
+		return -1.0
+	if not cooked:
+		return spoil_left_s if raw.spoil_s > 0.0 else -1.0
+	var done: ItemData = _item(raw.cooks_into)
+	if done == null or done.spoil_s <= 0.0 or raw.spoil_s <= 0.0 or spoil_left_s < 0.0:
+		return -1.0
+	if spoil_left_s <= 0.0:
+		return 0.0
+	var share: float = clampf(spoil_left_s / raw.spoil_s, 0.0, 1.0)
+	return done.spoil_s * (1.0 + share) / 2.0
+
+
+## Host: the fire is going for good (a fogatica leaves nothing): what was on the sticks lies where
+## the fire stood, as it was. Outside a session there is nowhere to lay it.
+func spill() -> void:
+	if count <= 0:
+		return
+	var above: Node = get_parent()
+	while above != null and not above.has_method(&"spawn_pickup"):
+		above = above.get_parent()
+	var frame := above as Node2D
+	if frame != null:
+		frame.call(&"spawn_pickup", yield_id(), count, frame.to_local(global_position))
+	_clear()
+
+
+func _physics_process(delta: float) -> void:
+	if is_inside_tree() and multiplayer.is_server():
+		advance(delta)
+	var now: Array = [item_id, count, cooked]
+	if now != _drawn:
+		_drawn = now
+		queue_redraw()
+
+
+func _draw() -> void:
+	if count <= 0:
+		return
+	var shown: ItemData = _item(yield_id())
+	var icon: Texture2D = shown.sprite if shown != null else null
+	var pieces: int = clampi(count, 1, slots())
+	var width: float = (pieces - 1) * ART_STEP_PX
+	var left: float = -width / 2.0
+	draw_line(Vector2(left - ART_PIECE_PX / 2.0 - 1.0, ART_RISE_PX + 1.0), Vector2(left + width + ART_PIECE_PX / 2.0 + 1.0, ART_RISE_PX + 1.0), STICK_COLOR, 1.0)
+	if icon == null:
+		return
+	for index: int in pieces:
+		var centre := Vector2(left + index * ART_STEP_PX, ART_RISE_PX)
+		draw_texture_rect(icon, Rect2(centre - Vector2.ONE * ART_PIECE_PX / 2.0, Vector2.ONE * ART_PIECE_PX), false)
+
+
+func _clear() -> void:
+	item_id = &""
+	count = 0
+	cooked = false
+	cook_left_s = 0.0
+	spoil_left_s = -1.0
+
+
+# The item in `by`'s hand when it can go on the sticks now, else null.
+func _roastable(by: Node) -> ItemData:
+	if not fire_lit() or cooked or count >= slots():
+		return null
+	var held: ItemData = ToolVerbs.held_item(by)
+	if held == null or held.cooks_into.is_empty() or _item(held.cooks_into) == null:
+		return null
+	return held if count == 0 or held.id == item_id else null
+
+
+func _item(id: StringName) -> ItemData:
+	return GameState.content.get_entry(&"items", id) as ItemData if not id.is_empty() else null
+
+
+func _on_interacted(by: Node) -> void:
+	var player := by as PlayerBody
+	if player == null or not is_inside_tree() or not multiplayer.is_server():
+		return
+	match point_prompt(player):
+		PROMPT_PUT:
+			put_from(player)
+		PROMPT_TAKE:
+			take(player)
