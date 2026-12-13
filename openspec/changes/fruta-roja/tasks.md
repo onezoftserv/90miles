@@ -9,7 +9,7 @@
 ## 2. The rules
 
 - [x] 2.1 `PlantLooks`: the run's draw from the seed (SHA-256, fixed looks first, no shared look in a group); `hides`, `shown_name`, `shown_icon` for a node's session.
-- [x] 2.2 `IdentifyKeeper`: made by the session on every peer; the host draws the looks (again whenever the run seed changes under it: a test, the island playground), `identify(id, said)`, the sight checks (perk, `identified_on_sight_by`, Alfredo), the message to clients, the joiner's state; `identified` signal.
+- [x] 2.2 `IdentifyKeeper`: made by the session on every peer; every peer draws the looks from the run seed (again whenever it changes under it: a joiner, a test, the island playground); `identify(id, said)`, the sight checks (perk, `identified_on_sight_by`, Alfredo), the known list to clients, the joiner's state; `identified` signal.
 - [x] 2.3 What names a plant: `ItemUser.use` (a finished use), `WorldItem` (a touch that lands), `TradeKeeper` (a sale), `EffectApplier` (`IDENTIFY_ITEM`); `ItemUser.check` never NOTHING_TO_DO for an unknown plant.
 - [x] 2.4 `Matas.furnish` in `SandbarIsland.place_pickups`.
 - [x] 2.5 The carry: `Perfil.plants` (section `plantas`), `RecuerdosKeeper.close_run` writes it, `bring` and `CoopSession.ask_carried` bring it, the host identifies silently.

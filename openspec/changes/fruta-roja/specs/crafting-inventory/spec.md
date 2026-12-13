@@ -60,7 +60,7 @@ The host SHALL identify a plant for the party when: a player finishes a use of i
 - **THEN** the beach mushroom is identified
 
 ### Requirement: Every peer knows what the party knows
-The run's looks and the party's identified plants SHALL live on the host in one keeper of the session. Every client receives both in one message whenever either changes, and a player who joins receives them on arrival; a client never changes them and ignores a message that is not the host's or that names an item that is not an unknown plant.
+The party's identified plants SHALL live on the host in one keeper of the session. Every peer SHALL draw the run's looks itself from the run seed. Every client receives the identified plants whenever they change, and a player who joins receives them on arrival; a client never changes them and ignores a message that is not the host's or that names an item that is not an unknown plant.
 
 #### Scenario: A client sees what the host learned
 - **GIVEN** a host and a client, a fruit unidentified

@@ -394,7 +394,8 @@ func place_pickups(session: CoopSession) -> void:
 			RouteFinds.furnish(session, built, layout, journey_index, routes.offered)
 		# agua-dulce: the solar still's nailon by the reef's empty raft, one per player there now.
 		NailonFinds.furnish(session, built, layout, journey_index, session.island_difficulty().players)
-		# fruta-roja: the identify game's plants on the dune and the scrub, after everything else.
+		# fruta-roja: the identify game's plants on the dune and the scrub, after the furnishings and on
+		# cells the layout's own pick-ups (laid by _grow_party below) never use.
 		Matas.furnish(session, built, layout, journey_index)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():

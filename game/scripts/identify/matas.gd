@@ -7,8 +7,9 @@ extends RefCounted
 ## from it and `apart_tiles` apart, never where the layout lays a pick-up. On `manzanillo_chance` of
 ## islands one of them is the manchineel; the rest are drawn by spawn weight among the other unknown
 ## plants. Host only: the session shows them to every client. Rolled with their own dice from the
-## island's seed, after everything else, so nothing else on the island moves; not scaled by party
-## size, and never laid again on the same island (the caller lays them once).
+## island's seed, after the island's furnishings and before the layout's own pick-ups (whose cells
+## they never take), so nothing else on the island moves; not scaled by party size, and never laid
+## again on the same island (the caller lays them once).
 
 const SEED_SALT: int = 0x6d47a5
 
