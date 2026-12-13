@@ -26,6 +26,7 @@
 - [x] 4.3 `test_fruta_roja_solo.gd`: exactly 1 player, offline, through the real shell: a plant on the sandbar shows its look on the ground, in the bag, on the card and the line; eating names it; the profile keeps it; the next run starts knowing it; a solo Médico names a plant by sight.
 - [x] 4.4 `test_fruta_roja_net.gd`: host and client see the same looks; the host's bite names it on the client; a joiner gets the state; a client's profile brings its plants.
 - [x] 4.5 `test_item_sources.gd`: the plants' source is the island table; WAITS_ON loses them, and BENCH_WAITS_ON loses the sleeping bait (the beach mushroom grows on the bench islands now).
+- [x] 4.6 The keeper crosses with the party: the island keeper freed every session child but its own list at each crossing, so the named plants were forgotten after island 1 and the HUD stopped hearing the keeper. `IdentifyKeeper` joins `IslandTravel.SESSION_NODES`; `test_fruta_roja_solo.gd` names the noni on the sandbar, crosses to the coast cay and finds it still named, with a plant named there said on the notice row.
 
 ## 5. Bot and checks
 

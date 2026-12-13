@@ -144,6 +144,30 @@ func test_solo_a_plant_shows_its_look_until_a_bite_names_it_and_the_next_run_kno
 	assert_eq(PlantLooks.shown_name(_item(NONI), shell.session.body(1)), "Noni")
 
 
+func test_solo_a_named_plant_stays_named_on_the_next_island() -> void:
+	var shell := _shell(&"pescador")
+	await wait_process_frames(2)
+	var session: CoopSession = shell.session
+	var names := IdentifyKeeper.find(session)
+	assert_not_null(names)
+	if names == null:
+		return
+	var looks_before: Dictionary[StringName, StringName] = names.looks.duplicate()
+	assert_true(names.identify(NONI), "the noni is named on the sandbar")
+	var heard: Array[StringName] = []
+	names.identified.connect(func(item_id: StringName, _said: bool) -> void: heard.append(item_id))
+	shell.travel.travel(&"coast_cay")
+	await wait_process_frames(3)
+	assert_eq(shell.travel.island.layout.id, &"coast_cay", "the party crossed to the coast cay")
+	assert_eq(IdentifyKeeper.find(session), names, "the identify game crosses with the party")
+	assert_true(names.knows(NONI), "the noni is still named")
+	assert_eq(names.looks, looks_before, "the run's looks stay")
+	assert_eq(PlantLooks.shown_name(_item(NONI), session.body(1)), "Noni")
+	assert_true(names.identify(&"guanabana"), "a plant named on the next island")
+	assert_eq(heard, [&"guanabana"] as Array[StringName], "is heard as before")
+	assert_eq(shell.hud.identify_watch.last_line, "%s: ¡era guanábana!" % names.look_of(&"guanabana").name_es, "and said on the notice row")
+
+
 func test_solo_a_medico_names_a_plant_on_the_way() -> void:
 	var shell := _shell(&"medico")
 	await wait_process_frames(2)
