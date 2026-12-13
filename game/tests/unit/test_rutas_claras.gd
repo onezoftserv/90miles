@@ -149,6 +149,9 @@ func _copy(route_ids: Array[StringName]) -> IslandLayoutData:
 	var copy := (GameState.content.get_entry(&"islands", &"sandbar") as IslandLayoutData).duplicate() as IslandLayoutData
 	copy.id = COPY_ID
 	copy.route_ids = route_ids
+	# la-esperanza: none of the sandbar's rolled rows, so a boat listed here has no carrier by name
+	# and goes past with the plain line.
+	copy.route_rows = [] as Array[ChainRouteEntryData]
 	return copy
 
 
