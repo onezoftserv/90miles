@@ -52,6 +52,9 @@ var ending_pages: Array[Dictionary] = []
 ## los-finales: the run's flags when the summary was made (the host's, mirrored to every client:
 ## coop-networking "Run flags on every peer"), which the ending's lines and roles read.
 var flags: Dictionary[StringName, bool] = {}
+## las-estampas: each player's look when the summary was made, by peer id: {slot, pinta} (the body's
+## look slot and its Pinta). The ending's picture draws the living players in them; drawing only.
+var looks: Dictionary[int, Dictionary] = {}
 
 
 ## The summary of `session`'s run, read from its players, their routes and the run seed.
@@ -63,7 +66,9 @@ static func collect(session: CoopSession, islands: int, day: int, run_length_s: 
 	var run_seed: int = session.world_state["run_seed"] if session.world_state.get("run_seed") is int else 0
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	for peer_id: int in session.peer_ids():
-		var meters := session.body(peer_id).meters
+		var body: PlayerBody = session.body(peer_id)
+		made.looks[peer_id] = {"slot": body.look_slot, "pinta": body.pinta}
+		var meters := body.meters
 		var player_name: String = session.player_name(peer_id)
 		if meters.dead:
 			made._add_dead(player_name, peer_id, DeathCause.of(meters), run_seed, lines, catalog, session.locale)

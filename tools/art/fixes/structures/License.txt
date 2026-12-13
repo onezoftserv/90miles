@@ -89,3 +89,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_farero.png (48x48: the keeper's house, white walls, orange tile roof, blue window frames, a wooden door); faro.png (32x80: the lighthouse tower with slit windows, gallery and lantern on a stone footing); pozo_faro.png (two 24x24 frames: the well with its bucket up and down); muelle_faro.png (32x24: a plank pier with a rowboat tied at the bow, no oars); mata_mango.png (32x32: a mango tree with ripe fruit), in master palette colours; the builder rims each frame
+
+Work: 90 Millas ending pictures hand work (las-estampas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: estampa_silla.png (16x16: an empty white plastic chair); estampa_telefono.png (16x32: a public phone box on its post); estampa_muelle.png (48x112: a plank pier on posts, running up the picture); estampa_cubierta.png (208x80: a coast guard cutter's grey deck from above with rivets, a white rail, a hatch and a coil of rope); estampa_pomo.png, estampa_tarjeta.png, estampa_gorra.png, estampa_pelota.png (16x16 each: a dented metal flask, a scratched internet card, a cap and a stitched baseball, left on the empty chairs), in master palette colours; the builder rims them

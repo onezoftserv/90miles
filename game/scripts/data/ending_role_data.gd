@@ -24,3 +24,6 @@ enum NpcEndState {
 @export var slot: StringName = &""
 ## State in this NPC's own DialogueData with the slot lines.
 @export var dialogue_state: StringName = &""
+## las-estampas: what this NPC leaves on its empty chair in the ending's picture (drawing only),
+## for a role whose fate is a loss; null leaves the chair bare.
+@export var chair_icon: Texture2D = null
