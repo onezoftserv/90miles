@@ -1,0 +1,52 @@
+extends GutTest
+## la-pinta with exactly 1 player, offline, through the real shell: the look picked in Ajustes is the
+## look the solo run's player is drawn in.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+
+var settings_path: String = UserTmp.path("test_la_pinta_solo.cfg")
+var shell: GameShell
+
+
+func before_each() -> void:
+	var stored := GameSettings.new(settings_path)
+	stored.name_asked = true
+	stored.save()
+	NetManager.start_solo()
+	WeatherManager.stop()
+	shell = SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	shell.seed_source = func() -> int: return 7
+	add_child_autofree(shell)
+
+
+func after_each() -> void:
+	WeatherManager.stop()
+	NetManager.leave()
+	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func test_the_look_picked_in_ajustes_walks_the_solo_run() -> void:
+	shell.show_settings()
+	var ajustes := shell.screen as SettingsScreen
+	ajustes.open_pinta()
+	var picker := ajustes.pinta_screen
+	assert_not_null(picker, "Tu pinta opens over Ajustes")
+	picker.step(0, 1)
+	picker.step(2, 1)
+	var picked: String = shell.settings.pinta
+	assert_ne(picked, "", "a look of the player's own")
+	picker.close()
+	shell.show_title()
+	(shell.screen as TitleScreen).solo_requested.emit()
+	await wait_physics_frames(2)
+	var body := shell.session.body(CoopSession.HOST_ID)
+	assert_not_null(body)
+	assert_eq(body.pinta, picked, "the run's player carries it")
+	var look := body.get_node(^"Look") as PlayerLook
+	look.step(0.0)
+	assert_eq(look.look_data.body_id, Pinta.body_of(picked))
+	assert_eq(look.look_data.hair_id, Pinta.hair_of(picked))
+	assert_eq(look.look_data.outfit_id, BodyArt.standard().look_for_slot(0).outfit_id, "the clothes stay the slot's")

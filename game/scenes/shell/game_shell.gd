@@ -291,6 +291,9 @@ func show_lobby(is_host: bool) -> void:
 	lobby.rematch = _rematch_lobby
 	# oficio-cierto: each player picks their oficio in the lobby, kept in these settings.
 	lobby.settings = settings
+	lobby.pinta_changed.connect(func(pinta: String) -> void:
+		if is_instance_valid(session):
+			session.change_pinta(pinta))
 	lobby.show_roster(session.roster)
 	if is_host:
 		# How others join comes from the backend: the port opened and, on ENet, the LAN addresses.
@@ -545,6 +548,7 @@ func _build_run(as_client: bool = false) -> void:
 	_world.add_child(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
 	session.locale = Habla.locale
+	session.local_pinta = settings.pinta
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky

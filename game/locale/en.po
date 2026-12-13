@@ -52,6 +52,12 @@ msgstr "Opening the game…"
 msgid "Agacharse, bucear"
 msgstr "Crouch, dive"
 
+msgid "Ahora: la pinta de siempre."
+msgstr "Now: the usual look."
+
+msgid "Ahora: tu pinta. La ropa lleva el color de tu puesto."
+msgstr "Now: your own look. Your clothes keep your player colour."
+
 msgid "Ajustes"
 msgstr "Settings"
 
@@ -79,6 +85,9 @@ msgstr "Close the game"
 msgid "Chat rápido"
 msgstr "Quick chat"
 
+msgid "Claro"
+msgstr "Light"
+
 msgid "Co-op de prueba"
 msgstr "Test co-op"
 
@@ -105,6 +114,12 @@ msgstr "Run"
 
 msgid "Créditos"
 msgstr "Credits"
+
+msgid "Cuerpo: %s"
+msgstr "Body: %s"
+
+msgid "Cuerpo: Hombre"
+msgstr "Body: Man"
 
 msgid "Cuesta %d puntos. Lo que compras se queda; puedes devolverlo cuando quieras."
 msgstr "Costs %d points. What you buy stays; you can return it whenever you like."
@@ -184,6 +199,9 @@ msgstr "Strike"
 msgid "Gracias también a"
 msgstr "Thanks also to"
 
+msgid "Hombre"
+msgstr "Man"
+
 msgid "Hospedar"
 msgstr "Host"
 
@@ -210,6 +228,9 @@ msgstr "Left"
 
 msgid "Jugar solo"
 msgstr "Play solo"
+
+msgid "La de siempre"
+msgstr "The usual look"
 
 msgid "La experiencia"
 msgstr "Experience"
@@ -274,8 +295,14 @@ msgstr "Shift"
 msgid "Menú"
 msgstr "Menu"
 
+msgid "Moreno"
+msgstr "Dark"
+
 msgid "Moverse"
 msgstr "Move"
+
+msgid "Mujer"
+msgstr "Woman"
 
 msgid "Nivel %d (era %d). %s"
 msgstr "Level %d (was %d). %s"
@@ -316,8 +343,23 @@ msgstr "Fullscreen (F11)"
 msgid "Pausa"
 msgstr "Paused"
 
+msgid "Peinado %d"
+msgstr "Hairstyle %d"
+
+msgid "Pelo: %s"
+msgstr "Hair: %s"
+
+msgid "Pelo: Peinado 1"
+msgstr "Hair: Hairstyle 1"
+
 msgid "Perder sube %s; llegar baja %s."
 msgstr "Losing raises it %s; making it lowers it %s."
+
+msgid "Piel: %s"
+msgstr "Skin: %s"
+
+msgid "Piel: Moreno"
+msgstr "Skin: Dark"
 
 msgid "Por internet, el anfitrión abre el puerto UDP 7777 en su router."
 msgstr "Over the internet, the host opens UDP port 7777 on their router."
@@ -382,6 +424,9 @@ msgstr "You have no keepsakes yet. They open as you play."
 msgid "Travesías: %d · Llegaste: %d · Isla más lejana: %d"
 msgstr "Crossings: %d · Made it: %d · Farthest island: %d"
 
+msgid "Trigueño"
+msgstr "Olive"
+
 msgid "Tu IP: %s"
 msgstr "Your IP: %s"
 
@@ -390,6 +435,9 @@ msgstr "Your oficio"
 
 msgid "Tu oficio: %s"
 msgstr "Your oficio: %s"
+
+msgid "Tu pinta"
+msgstr "Your look"
 
 msgid "Unirse"
 msgstr "Join"

@@ -73,6 +73,12 @@ layout_mode = 2
 size_flags_horizontal = 4
 text = "Tu oficio: Pescador"
 
+[node name="Pinta" type="Button" parent="Panel/Box"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Tu pinta"
+
 [node name="Buttons" type="HBoxContainer" parent="Panel/Box"]
 layout_mode = 2
 theme_override_constants/separation = 6

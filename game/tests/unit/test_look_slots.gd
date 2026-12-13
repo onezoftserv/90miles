@@ -10,7 +10,8 @@ const SPAWNS: Array[Vector2] = [Vector2(32.0, 48.0), Vector2(48.0, 48.0), Vector
 const TIMEOUT_S: float = 5.0
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const ART_PATH: String = "res://assets/art/characters/balsero_art.tres"
-const PAYLOAD_KEYS: Array[String] = ["look", "peer", "position"]
+# 2026-12-13, la-pinta: the payload also carries the picked look ("pinta"), drawing only.
+const PAYLOAD_KEYS: Array[String] = ["look", "peer", "pinta", "position"]
 
 var net: NetHarness
 ## Every player spawn payload a session received, by session.
@@ -216,7 +217,7 @@ func test_every_peer_draws_a_slot_from_the_same_look_and_sends_only_the_look_key
 			for key: Variant in payload.keys():
 				keys.append(str(key))
 			keys.sort()
-			assert_eq(keys, PAYLOAD_KEYS, "the spawn payload adds only look")
+			assert_eq(keys, PAYLOAD_KEYS, "the spawn payload adds only look and pinta")
 
 
 # The slot count is the player cap, written once: the session's slots and the look's clamp derive
