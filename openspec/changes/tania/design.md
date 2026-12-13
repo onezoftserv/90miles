@@ -1,0 +1,50 @@
+# Design: tania
+
+## Shape
+
+Tania rides on the companion framework (`papo`, `dayana`, `el-chino`, `yusnavy`). She adds:
+
+- **`PatrolForecast`**: a pure reader of a patrol boat's synced clock: seconds to its next pass.
+- **A badge line for a skill**: a companion with PREDICT_PATROL_LOOP and no need shows the forecast.
+- **A party factor for found pages**: `FoundPages` asks the keeper for the party's TEXT_FIND_RATE.
+- **A flight**: a host-set `fled` on the companion state, from the patrol's squad state.
+- **One placement field**: `NpcSpawnRuleData.stand_by_hut`.
+
+## Decisions
+
+1. **Where she stands.** Decided: beside the coast cay's observation post, island 2, through a new pure field `NpcSpawnRuleData.stand_by_hut` that anchors the placement on the island's first hut cell (`IslandLayout.hut_cells`, which on the coast cay is the post: its signs read «VIGILANCIA REVOLUCIONARIA ... La garita está vacía»). `NpcPlacement.cell_for` then picks the free dry cell nearest it that a player can walk to (the hut's own cells are taken). CHARACTERS says "found hiding in the observation post on the coast cay", and the coast cay is a handmade layout with no POIs, so a POI would have meant editing the layout. An island with no hut falls back to the landing rule.
+2. **Sharing island 2 with El Chino.** Decided: allowed. Both are on the coast cay because both are written there; he crouches in the scrub nearest the landing and she sits by the post on the rocky side, and `NpcPlacement` keeps them on different cells. "A chain not yet used for a companion" cannot hold for five companions on two built kinds of island; each still has its own spot.
+3. **Chances with four in the lot.** Decided: Tania 0.35 (as Yusnavy), and Dayana and El Chino from 0.6 down to 0.5, because with four at the old values the lot would meet three in about 27% of runs before Papo. At 0.5/0.5/0.35/0.35, over seeds 1 to 400: 176 runs of one, 140 of two, 84 of three; Dayana 193, El Chino 204, Yusnavy 160, Tania 151 (El Chino and Tania both in 60). Papo adds where the wreck rolls, and the run cap (`yusnavy` decision 4) keeps a run at three. `test_el_chino.gd`, `test_dayana.gd` and `test_yusnavy.gd` re-pinned their lot bounds with dated comments.
+4. **The forecast: read, not simulated.** Decided: `PatrolForecast.seconds_to_pass` reads a boat's synced `route_t`, `state_id` and `vigilance` and the patrol's period as `PatrolView` runs it (the period at the run's Experiencia level, shortened by vigilance): a boat in any state but AWAY (its warning, lap, an alert, a chase, docked) is here now (0 s); an AWAY boat comes back when its clock wraps (period minus clock). Every peer has those fields synced, so the host's lines and every peer's badge agree with no new message. "Reads the patrol logbook" is literally reading the boat's schedule.
+5. **Where the forecast shows.** Decided: on her badge, when she has no need: "Lancha en 1:20" / "Launch in 1:20", "La lancha 'tá aquí" / "Launch is here", nothing when no boat patrols the island (words in `companion_badge_tuning.tres`). A need (thirst, the water) takes the line first, because a need is the party's to answer now. And in her talk: with a boat patrolling, a talk plays `forecast_soon` (45 s or less, or here) or `forecast_later` instead of a chat line. The badge is the HUD line the brief allows, and the talk keeps her voice.
+6. **Found texts: the run's found pages.** Decided: TEXT_FIND_RATE x2 multiplies the islands a found page is laid on (`FoundPage.islands_per_run` times the party's rate, rounded up) while she travels with the party (`CompanionKeeper.party_factor`: alive, with the party, skills on). I checked: the only found texts the run lays are the found pages (`found_pages.tres`, one page, `receta_calafateo`, one island); `TextData` notes exist only in a chest. So 2x is honest and small: the empty raft's caulking page goes on a second island, which in solo is a second chance at it and in co-op a page for a teammate. `FoundPages` finds the keeper by its group, so the crafting layer loads nothing of the NPCs.
+7. **The need: she flees a squad.** Decided: while any patrol boat's squad on her island is ROWING_IN or ASHORE (`Creature.squad_state`, synced), a companion with `flees_squads` sets `fled` and runs (run speed, a straight line; she has no collision) to the nearest water cell within 24 cells, shallows first (a deep cell counts as twice as far), then stays there. Rowing in counts, because she sees the dinghy coming. The shallows matter: a player can wade to her and, talked back, she walks out on the land grid.
+8. **The sharks.** Decided: in the water she loses 1 health a second (`water_health_per_s`), so about 100 s from full to drowned: long enough to swim out to her if someone goes at once, short enough that leaving her is a choice. It stands for the sharks without spawning one, because companions take no creature damage in v1 (`papo` decision 7). Her meters keep running as usual.
+9. **Talked back.** Decided: a talk with her while she is in the water (the interact hold, so the player must reach her) clears `fled` and plays `talked_back`; she then stays out for the rest of that landing (`calmed`, cleared once no squad is rowing in or ashore), because a woman who was just fetched does not run again from the same dinghy, and a squad that searches for a minute would otherwise send her back in at once. She walks after the party again from where she stands.
+10. **She boards nothing in the water.** Decided: `CompanionKeeper.may_ride` refuses a companion whose state has `fled`, so a launch while she hides leaves her behind (the launch prompt names her, `staying`), as a companion out of the boarding radius is. That is "she will not be captured" seen from the other side: she would rather be left.
+11. **The badge.** Decided: a new need FLED ("Se tiró al agua" / "Jumped in the sea"), right after GONE and before every status and meter, because she is drowning and it is the most urgent thing a companion can need.
+12. **The state contract.** Decided: `fled`, a bool, absent means not fled, any other type is no companion, as `afraid` (`el-chino` decision 6). Synced on the body.
+13. **Ending: the credits together.** Decided: her role fills *Todos*' `credits` slot. Slot lines come in id order, so with El Chino she follows his "Fin de la transmisión" with her hashtags ("Hashtag FinDeLaTransmisión. Hashtag Llegamos...") and has the last word; without him her lines stand alone. This is "El Chino and Tania narrate the credits together" in a scene with no credits roll.
+14. **Ending: the last wall.** Decided: *Los que llegamos* and *Solo* gain a last slot, `last_wall`, which she fills when lost (died or left behind): what she wrote on the post's wall is the final screen. *Solo* too, because a lone balsero who loses her gets *Solo* (`papo` decision 17) and CHARACTERS says "the final screen". With nobody filling it the scenes read as before.
+15. **Flags.** Decided: `companion_tania_alive` and `companion_tania_left_behind`.
+16. **Art.** Decided: composed from the tracked MetroCity people parts (`body_woman`, skin row 1, `outfit_tee_shorts`, `hair_6`, unused by the others) with a purple ramp from DB32 (pink-mauve, purple, dark purple-brown, valhalla). No new pixels.
+17. **Voice.** Decided: fast and precise, every line ends with a hashtag she says aloud ("Hashtag TocToc"). The official phrase («La generación eléctrica se recupera de manera sostenida») is invented in the official register, so the satire is of the system and quotes nobody real. State Security and the knock on the door are named as daily life, never as a person. Swearing lines carry soft variants.
+18. **Run bot.** Decided: no bot rule. She stands by the post on the coast cay and joins only on a talk the bot never makes.
+
+## Reference games
+
+`reference/` is cloned. Ideas and structure only; nothing copied.
+
+- **DCSS**, `crawl-ref/source/mon-behv.cc` (`is_patrolling`): monsters that patrol keep to a route the player can learn. Borrowed: a patrol's schedule is a thing to read and use. Rejected: patrol points (ours is a timed loop).
+- **Shattered Pixel Dungeon**, `actors/buffs/Foresight.java` and `MindVision.java`: buffs that show what is out of sight. Borrowed: an ally's knowledge shown as information on the HUD rather than a change to the danger. Rejected: revealing positions (she gives a time, not a map).
+- **Shattered Pixel Dungeon**, `levels/RegularLevel.java` (the lore pages, `RegionLorePage`): documents are dropped on levels as finds. Borrowed: found texts as pick-ups laid per level, and a factor on how many a run lays. Rejected: whole document sets.
+- **Brogue CE**, `src/brogue/Monsters.c`, `monsterFleesFrom` (and `MONST_FLEES_NEAR_DEATH`): some creatures flee from a threat rather than fight. Borrowed: a companion whose answer to danger is to run. Rejected: fleeing by a health threshold (hers is a squad on the beach).
+- **Don't Starve Together**, wiki page *Hound*: hound attacks come on a timer and are announced by growls that grow before they arrive. Borrowed: a periodic threat made readable ahead of time. Ours already had the horizon chip; she adds the countdown. Rejected: the attack timer's numbers.
+- **Don't Starve Together**, wiki page *Pig*: a follower that panics from danger runs off and has to be gathered again. Borrowed: a companion who runs from a danger and has to be fetched. Rejected: loyalty timers.
+
+## Risks
+
+- A squad landing while the party sleeps far from the water can drown her before anyone wakes: the landing wakes every sleeper (rest-and-sleep), and the badge says so at once.
+- She waits in the water until fetched, even after the squad leaves. That is the need; her badge and her flight call make it visible.
+- The found-page factor only matters while the table has pages with a point of interest the run reaches; with one page today the effect is a second copy.
+- The coast cay is island 2 and its post is the first hut cell; if the layout changes, her anchor moves with it.

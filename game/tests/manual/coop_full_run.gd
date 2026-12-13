@@ -1307,6 +1307,8 @@ func _host_dolphins(island_number: int) -> bool:
 	var peers: Array[int] = _live_peers()
 	await _wait_out_weather(island_number)
 	_set_clock(DAWN_S)
+	# Rolls are off, but a squall the last crossing warned can still run here; the pod needs calm.
+	WeatherManager.sky.weather.start_weather(WeatherCycle.DEFAULT_ID)
 	for i: int in peers.size():
 		var player := _body(peers[i])
 		player.meters.energy = 95.0
@@ -1321,6 +1323,7 @@ func _host_dolphins(island_number: int) -> bool:
 		_note("island %d: dolphins refused: %s" % [island_number, _route_why(&"dolphins", _peer_of(1), pod)])
 		await _wait_out_weather(island_number)
 		_set_clock(DAWN_S)
+		WeatherManager.sky.weather.start_weather(WeatherCycle.DEFAULT_ID)
 		for i: int in peers.size():
 			var again := _body(peers[i])
 			again.meters.energy = 95.0
