@@ -16,6 +16,9 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/palo_de_los_nombres.png" id="14_palo"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/red_fantasma.png" id="13_net"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/varadero.png" id="14_haul_out"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/faro.png" id="15_faro_tower"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/muelle_faro.png" id="16_faro_dock"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/mata_mango.png" id="17_faro_garden"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_embers"]
 atlas = ExtResource("3_fire")
@@ -140,6 +143,27 @@ script = ExtResource("2_look")
 decor_id = &"varadero"
 texture = ExtResource("14_haul_out")
 
+[sub_resource type="Resource" id="Resource_faro_tower"]
+script = ExtResource("2_look")
+decor_id = &"lighthouse_tower"
+upright = true
+texture = ExtResource("15_faro_tower")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_faro_dock"]
+script = ExtResource("2_look")
+decor_id = &"lighthouse_dock"
+upright = true
+texture = ExtResource("16_faro_dock")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_faro_garden"]
+script = ExtResource("2_look")
+decor_id = &"old_garden"
+upright = true
+texture = ExtResource("17_faro_garden")
+offset = Vector2(0, 8)
+
 [resource]
 script = ExtResource("1_data")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden")])

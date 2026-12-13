@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="ChainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+
+[sub_resource type="Resource" id="Resource_raft"]
+script = ExtResource("2_route")
+route_id = &"raft"
+guaranteed = true
+
+[sub_resource type="Resource" id="Resource_gulf_stream"]
+script = ExtResource("2_route")
+route_id = &"gulf_stream"
+weight = 1.5
+hint_es = "Desde el faro se ve la raya oscura de la corriente. La brújula y las cartas andan por el cayo; con un maestro o con mar en el cuerpo, la corriente te lleva rápido."
+hint_en = "From the lighthouse you can see the dark line of the current. The compass and the charts are somewhere on the key; with a Maestro or sea behind you, the current takes you fast."
+
+[sub_resource type="Resource" id="Resource_boat"]
+script = ExtResource("2_route")
+route_id = &"fishing_boat"
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, y se guía por el faro aunque esté apagao. Candela en la orilla."
+hint_en = "The fishing boat passes at night, early and before dawn, and steers by the lighthouse even dark. A fire on the shore."
+
+[sub_resource type="Resource" id="Resource_dolphins"]
+script = ExtResource("2_route")
+route_id = &"dolphins"
+hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
+hint_en = "At dawn, if it is clear, the dolphins pass the shore by the raft."
+
+[sub_resource type="Resource" id="Resource_tarp_sail"]
+script = ExtResource("2_route")
+route_id = &"tarp_sail"
+hint_es = "Con la vela puesta en la balsa, espera la brisa: la deja la turbonada, y algunas mañanas se levanta sola. Recógela si avisan otro chubasco."
+hint_en = "With the sail on the raft, wait for the trade wind: the squall leaves it behind, and some mornings it rises on its own. Furl it if another squall is called."
+
+[sub_resource type="Resource" id="Resource_driftwood"]
+script = ExtResource("3_spawn")
+ref_id = &"driftwood"
+count = Vector2i(4, 4)
+per_cell = 1
+on_terrain = Array[int]([3])
+apart_tiles = 6
+group = &"beach"
+respawn = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_driftwood_rocks"]
+script = ExtResource("3_spawn")
+ref_id = &"driftwood"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([6])
+beside_terrain = Array[int]([1])
+apart_tiles = 16
+group = &"rocks"
+respawn = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_dry_grass"]
+script = ExtResource("3_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([7])
+apart_tiles = 10
+group = &"scrub"
+
+[resource]
+script = ExtResource("1_chain")
+id = &"lighthouse_caridad"
+name_es = "El cayo del faro"
+name_en = "The lighthouse key"
+description_es = "Un faro español de 1859, apagao desde el 91, con la casa del farero al lado, un pozo y un muelle viejo. El que pasa por aquí raya su nombre en la pared. Es el último resuello antes del mar grande."
+description_en = "A Spanish lighthouse from 1859, dark since '91, with the keeper's house beside it, a well and an old dock. Whoever passes through scratches their name on the wall. It is the last breath before the open sea."
+family = 5
+distance_band = 1
+fixed_slot = 0
+layout_rule = 10
+land_fraction = Vector2(0.2, 0.28)
+landmass_count = 1
+max_inland_distance_tiles = 15
+shallows_width_tiles = Vector2i(2, 2)
+beach_width_tiles = Vector2i(2, 3)
+biome_weights = Dictionary[int, float]({
+7: 0.8,
+6: 0.2
+})
+grid_size = Vector2i(88, 68)
+edge_margin_tiles = 8
+land_cells = Vector2i(1250, 1600)
+shore_terrain = 6
+lee_terrain = 3
+lee_facing = Vector2i(-1, 0)
+shape_length_tiles = Vector2i(28, 40)
+shape_bend_degrees = Vector2i(0, 60)
+shape_half_width_tiles = Vector2i(9, 12)
+landing_cell_count = 4
+landing_spread_tiles = 5
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(8, 24)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"keepers_house": Vector2(4, 18),
+&"lighthouse_dock": Vector2(3, 22),
+&"lighthouse_tower": Vector2(6, 24),
+&"lighthouse_well": Vector2(3, 20),
+&"old_garden": Vector2(4, 22)
+})
+max_attempts = 50
+relaxed_attempts = 5
+fallback_seed = 1859
+poi_count = Vector2i(5, 5)
+guaranteed_poi_ids = Array[StringName]([&"lighthouse_tower", &"lighthouse_well", &"lighthouse_dock", &"old_garden"])
+signature_poi_id = &"keepers_house"
+route_count = Vector2i(2, 3)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_gulf_stream"), SubResource("Resource_boat"), SubResource("Resource_dolphins"), SubResource("Resource_tarp_sail")])
+set_piece_chance = 0.0
+creature_types_per_island = Vector2i(1, 2)
+ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
+bottle_note_count = Vector2i(0, 0)
+important_text_count = 0

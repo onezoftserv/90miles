@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_climb"]
+script = ExtResource("2_effect")
+meter = 4
+amount = -5.0
+
+[resource]
+script = ExtResource("1_poi")
+id = &"lighthouse_tower"
+name_es = "El faro"
+name_en = "The lighthouse"
+description_es = "La torre de piedra de 1859, blanca y descascará, con la linterna negra arriba y el cristal partío. Por dentro, una escalera de caracol que no se acaba nunca. Desde arriba se ve to' lo que queda del camino."
+description_en = "The stone tower from 1859, white and peeling, with the black lantern on top and its glass cracked. Inside, a spiral stair that never ends. From the top you can see all that is left of the way."
+category = 5
+placement = 5
+min_distance_tiles = 10
+anchor_terrain = Array[int]([6])
+stands = true
+rows_behind = 4
+harvest_effects = Array[ExtResource("2_effect")]([SubResource("Resource_climb")])
+vantage = 2

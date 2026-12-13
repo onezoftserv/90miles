@@ -277,6 +277,18 @@ func fork_ahead() -> bool:
 	return next_offers().size() > 1
 
 
+## el-faro (island-generation "The lighthouse lookout"): what lies ahead of the island the party is on,
+## nearest first: one list per stop left on the journey, every island that stop offers the run. Empty
+## on the last island, or when the next island is not the journey's (a fixture, a dev scene).
+func offers_ahead() -> Array[Array]:
+	var ahead: Array[Array] = []
+	if not _leads_by_journey():
+		return ahead
+	for index: int in range(history.current_index() + 1, Journey.island_count() + 1):
+		ahead.append(Journey.offers(index, run_seed()))
+	return ahead
+
+
 ## los-rumbos: the island the party heads for at the stop of `index`: the heading chosen there while
 ## the run is offered it, else the stop's first offer; empty past the journey.
 func heading_for(index: int) -> StringName:

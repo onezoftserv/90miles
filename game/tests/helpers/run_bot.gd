@@ -97,7 +97,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"heading"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -170,6 +170,10 @@ var knows_water: bool = false
 var norte_hurry: bool = false
 var players: int = 1
 var run_seed: int = 1
+## el-faro: the heading at a fork (the table's --heading): "first" keeps the deal's first offer and
+## never turns the post, "main" turns to the stop's main line, a chain id turns to that chain when the
+## fork offers it, "random" turns to an offer of its own dice, once per fork.
+var heading: String = "first"
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
 ## piece of flotsam): the attentive and the rusher 0.85, the idle 0.
 var skill: float = 0.85
@@ -282,7 +286,9 @@ var _still_at: Dictionary[int, Vector2] = {}
 var _launch_wanted_s: float = -100.0
 # agua-dulce: thirst points restored by item id over the run.
 var _drank: Dictionary[StringName, float] = {}
-var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0}
+var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0}
+# el-faro: the offer the "random" heading drew at each fork, by the stop's index.
+var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
 
 
@@ -550,6 +556,11 @@ func _step() -> void:
 		var still := node as SolarStill
 		if still != null and not still.is_queued_for_deletion():
 			still.advance(delta)
+	# el-faro: the wells' buckets, stepped the same way.
+	for node: Node in session.get_children():
+		var well := node as Well
+		if well != null and not well.is_queued_for_deletion():
+			well.advance(delta)
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
 	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
@@ -1289,6 +1300,9 @@ func _choose(agent: Agent) -> void:
 	if raft != null:
 		if knows_water and _still_down(agent):
 			return
+		# el-faro: at a fork, the post is turned before the crossing leaves.
+		if _turn_heading(agent):
+			return
 		_begin(agent, &"launch", raft, raft.global_position)
 		return
 	# Nothing known to build with: the novice goes to look.
@@ -1431,10 +1445,17 @@ func _fetch(agent: Agent, meter: DataEnums.Meter) -> bool:
 		var still: SolarStill = _still_with_cups(agent)
 		if still != null and body.global_position.distance_to(still.global_position) < best_d:
 			best = still
+			best_d = body.global_position.distance_to(still.global_position)
+		# el-faro: a well with its bucket up (a cup to carry, like a pick-up).
+		var well: Well = _well_up(agent)
+		if well != null and body.global_position.distance_to(well.global_position) < best_d:
+			best = well
 	if best == null:
 		return false
 	if best is SolarStill:
 		_begin_take(agent, best as SolarStill)
+	elif best is Well:
+		_begin_draw(agent, best as Well)
 	elif best is WorldItem:
 		_begin_pickup(agent, best as WorldItem)
 	elif best is Palm:
@@ -1551,6 +1572,12 @@ func _gather_source(agent: Agent, meter: DataEnums.Meter) -> bool:
 		var still: SolarStill = _still_with_cups(agent)
 		if still != null:
 			_begin_take(agent, still)
+			return true
+	# el-faro: a well's cups are carried like any other.
+	if meter == DataEnums.Meter.THIRST:
+		var well: Well = _well_up(agent)
+		if well != null:
+			_begin_draw(agent, well)
 			return true
 	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool:
 		return _party_can_use(body.inventory.item_for(found.item_id), meter))
@@ -1905,6 +1932,30 @@ func _run_task(agent: Agent) -> void:
 				_clear(agent)
 		&"still":
 			_set_still_here(agent)
+		&"well":
+			var well := agent.target as Well
+			if not is_instance_valid(well) or not well.bucket_up:
+				_clear(agent)
+				return
+			# The draw is a hold at the well; then the bucket comes up full.
+			body.intent = MoveIntent.new()
+			agent.hold_s += dt
+			if agent.hold_s >= well.hold_time_s:
+				var before: int = body.inventory.count_id(well.item_id)
+				well.use(body)
+				_water_counts["well_cups"] += body.inventory.count_id(well.item_id) - before
+				_clear(agent)
+		&"heading":
+			var post := agent.target as RumboPost
+			if not is_instance_valid(post) or not post.enabled:
+				_clear(agent)
+				return
+			body.intent = MoveIntent.new()
+			agent.hold_s += dt
+			if agent.hold_s >= post.hold_time_s:
+				post.use(body)
+				_note("peer %d: turned the heading to %s" % [agent.peer, shell.travel.next_heading()])
+				_clear(agent)
 		&"still_take":
 			var still := agent.target as SolarStill
 			if is_instance_valid(still) and not still.is_queued_for_deletion() and still.cups > 0:
@@ -2136,6 +2187,59 @@ func _begin_take(agent: Agent, still: SolarStill) -> void:
 	_begin(agent, &"still_take", still, still.global_position)
 	if agent.task == &"still_take":
 		_claims[still.get_instance_id()] = agent.peer
+
+
+# el-faro: the nearest well this agent knows with its bucket up and nobody else going to it, or null.
+func _well_up(agent: Agent) -> Well:
+	var best: Well = null
+	for node: Node in session.get_children():
+		var well := node as Well
+		if well == null or not well.bucket_up or _bad.has(well.get_instance_id()) or not _knows(well) or not _free_for(agent, well):
+			continue
+		if best == null or agent.body.global_position.distance_to(well.global_position) < agent.body.global_position.distance_to(best.global_position):
+			best = well
+	return best
+
+
+func _begin_draw(agent: Agent, well: Well) -> void:
+	_begin(agent, &"well", well, well.global_position)
+	if agent.task == &"well":
+		_claims[well.get_instance_id()] = agent.peer
+
+
+# el-faro: at a fork, walks to the arrow post and turns it, one turn a visit, until the party heads
+# where the heading policy wants. False with no fork ahead, once the heading holds, or when it already
+# points there.
+func _turn_heading(agent: Agent) -> bool:
+	var travel: IslandTravel = shell.travel
+	if travel == null or travel.heading_locked():
+		return false
+	var goal: StringName = _heading_goal(travel)
+	if goal.is_empty() or travel.next_heading() == goal:
+		return false
+	var post := session.get_node_or_null(NodePath(String(RumboPost.NODE_NAME))) as RumboPost
+	if post == null or not post.enabled or _bad.has(post.get_instance_id()):
+		return false
+	_begin(agent, &"heading", post, post.global_position)
+	return agent.task == &"heading"
+
+
+# The island the heading policy wants at the fork ahead, or empty with no fork there.
+func _heading_goal(travel: IslandTravel) -> StringName:
+	var index: int = travel.history.current_index() + 1
+	var offered: Array[StringName] = Journey.offers(index, travel.run_seed())
+	if offered.size() < 2:
+		return &""
+	match heading:
+		"first":
+			return offered[0]
+		"main":
+			return Journey.island_id(index) if offered.has(Journey.island_id(index)) else offered[0]
+		"random":
+			if not _random_heading.has(index):
+				_random_heading[index] = offered[_dice.randi_range(0, offered.size() - 1)]
+			return _random_heading[index]
+	return StringName(heading) if offered.has(StringName(heading)) else offered[0]
 
 
 # The agent's own still on this island, or null once it is gone.
@@ -2619,8 +2723,9 @@ func _look() -> void:
 			if is_instance_valid(palm) and not _known.has(palm.get_instance_id()) and palm.global_position.distance_to(body.global_position) <= reach:
 				_known[palm.get_instance_id()] = true
 		for node: Node in session.get_children():
-			var spot := node as DrinkSpot
-			if spot != null and not _known.has(spot.get_instance_id()) and spot.global_position.distance_to(body.global_position) <= reach:
+			# el-faro: a well is seen like a drinking spot.
+			var spot := node as Node2D
+			if (node is DrinkSpot or node is Well) and not _known.has(spot.get_instance_id()) and spot.global_position.distance_to(body.global_position) <= reach:
 				_known[spot.get_instance_id()] = true
 
 

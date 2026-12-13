@@ -99,3 +99,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: rumbo_post.png (the arrow post by the raft site where the party sets its heading at a fork, two 16x24 frames: a driftwood plank cut to an arrowhead and nailed across a post, chalk marks scratched along it and a red rag knotted below, pointing left and pointing right); and rumbo_post_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas lighthouse key (el-faro)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_farero.png (the keeper's house over its porch, 48x48: whitewashed walls with flaking patches, an orange tile roof, blue window frames and a wooden door); faro.png (the lighthouse tower on the rock shore, 32x80: a white tower with flaking patches, slit windows and a wooden door, its gallery rail and lantern room with one pane cracked, on a stone footing); pozo_faro.png (the keeper's well, two 24x24 frames: a stone ring under a wooden crossbar and pulley, the bucket resting up on the rim and its rope run down the shaft); muelle_faro.png (the old dock, 32x24: a plank pier with a rowboat tied by the bow, no oars in it); mata_mango.png (the old garden's mango tree, 32x32: a round dark canopy on a short trunk with a few ripe mangoes); and well_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
