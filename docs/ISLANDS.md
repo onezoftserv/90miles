@@ -261,7 +261,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | Fish | Infinite with skill; 1 per 30 s base, 1 per 10 s for a Pescador | |
 | Rope | 2–4 | Lobster traps +1 each |
 | Tubes/jugs | 2–3 on flotsam | Respawn after squall |
-| Unknown fruit | 3–5, one is manchineel on 50% of islands | |
+| Unknown plants | 3–4 on every journey island (none on the secret cay), on dune and scrub a walk from the landing (the beach when short); one is the manchineel on 50% of islands, the rest by spawn weight | `fruta-roja` (2026-12-13): 3–4 rather than 3–5 because the reefs were just thinned (`el-recorte`); never scaled by party size, they are a gamble, not a ration |
 | Keepsake/text | 1 important text + 1–3 bottle notes | |
 
 Off-graph handmade layouts (today only the secret cay) skip this table: they place exactly the pick-ups their layout lists, never scaled by party size or Experiencia, and none respawns after a squall or a night.

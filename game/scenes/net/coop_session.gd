@@ -276,6 +276,8 @@ func _ready() -> void:
 	add_child(capture)
 	# la-chismosa, bengala, smouldering-scrub: the session's lights and smoke, on every peer.
 	LightKeeper.of(self)
+	# fruta-roja: the identify game's looks and what the party knows, on every peer.
+	IdentifyKeeper.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -900,16 +902,16 @@ func tell_background(peer: int, id: String, learned_list: PackedStringArray) -> 
 ## taught, and (los-puntos) the boost ranks it bought. The host bounds them (Recuerdos.checked, Practica.carry, Oficio.learn) and equips the
 ## keepsakes once; like the background, the message goes through the session. A message after its
 ## run ended finds no body and is dropped.
-func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray) -> void:
+func ask_carried(ids: Array[StringName], row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray = PackedStringArray()) -> void:
 	var names := PackedStringArray()
 	for id: StringName in ids:
 		names.append(String(id))
-	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts)
+	request_carried.rpc_id(HOST_ID, names, row, recipes, boosts, plants)
 
 
 @rpc("any_peer", "call_remote", "reliable")
-func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray) -> void:
-	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT:
+func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: PackedStringArray, boosts: PackedStringArray, plants: PackedStringArray) -> void:
+	if not multiplayer.is_server() or ids.size() > Recuerdos.MAX_CHOSEN or recipes.size() > Perfil.MAX_TAUGHT or plants.size() > Perfil.MAX_PLANTS:
 		return
 	var holder := body(multiplayer.get_remote_sender_id())
 	if holder == null:
@@ -918,6 +920,10 @@ func request_carried(ids: PackedStringArray, row: PackedInt32Array, recipes: Pac
 	Herencia.apply(holder, row, recipes)
 	# los-puntos: the boosts the client's profile bought.
 	Puntos.apply(holder, Puntos.checked(boosts))
+	# fruta-roja: the plants the client's profile knows, known to the party (unknown plants only).
+	var keeper := IdentifyKeeper.of(self)
+	if keeper != null:
+		keeper.bring(plants)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -1477,7 +1483,8 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
 	var fly := TakeFly.new()
 	fly.from = at
 	fly.target = player
-	fly.texture = item.sprite if item != null else null
+	# fruta-roja: an unknown plant flies as its run's look.
+	fly.texture = PlantLooks.shown_icon(item, self) if item != null else null
 	add_child(fly)
 
 

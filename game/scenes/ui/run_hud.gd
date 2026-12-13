@@ -94,6 +94,8 @@ var norte_watch: NorteWatch
 var route_words: RouteWords = null
 ## equipment: the local player warns before a squall takes the hat they wear, and says when it does.
 var worn_watch: WornWatch
+## fruta-roja: each plant the party names, on the notice row.
+var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
 var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
@@ -271,6 +273,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	worn_watch = WornWatch.new()
 	add_child(worn_watch)
 	worn_watch.bind(session, local_peer_id, notice)
+	identify_watch = IdentifyWatch.new()
+	add_child(identify_watch)
+	identify_watch.bind(session, notice)
 	# los-restos: the raft the landing took apart, on the notice row.
 	session.raft_salvaged.connect(_on_raft_salvaged)
 	# companion-badge: the companions' state, in the left column under the raft chip.
@@ -389,6 +394,8 @@ func set_screen_shown(value: bool) -> void:
 		norte_watch.screen_shown = value
 	if worn_watch != null:
 		worn_watch.screen_shown = value
+	if identify_watch != null:
+		identify_watch.screen_shown = value
 	if companion_badges != null:
 		companion_badges.set_screen_shown(value)
 	floats.screen_shown = value

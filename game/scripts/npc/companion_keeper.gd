@@ -28,8 +28,9 @@ extends NpcRole
 ## - The heart (alfredo): a companion with a daily dose takes one at each dawn while ashore with the
 ##   party (calling it out), or loses its block's health without one; a player holding that item
 ##   hands one over through the talk point. A swimmers' route longer than its longest swim is
-##   refused. One that identifies plants lets a player near it read an unknown plant's notes
-##   (CompanionSkill.identifies_at), and its HEAL_PER_NIGHT doubles Dayana's.
+##   refused. One that identifies plants names, for the party, every unknown plant a player near it
+##   sees (CompanionSkill.identifies_at, read by IdentifyKeeper's sight check; fruta-roja), and its
+##   HEAL_PER_NIGHT doubles Dayana's.
 ## - Crossing: when a route starts, it boards if it stands within the route's boarding radius and
 ##   the vessel has room after the players (its seats count); otherwise it stays. Aboard, it has no
 ##   body and its meters wait (a-bordo: the crossing's CrossingCompanionsLook draws it seated on the

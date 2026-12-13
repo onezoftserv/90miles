@@ -74,7 +74,8 @@ func _show() -> void:
 	if item_id != _item_id:
 		_item_id = item_id
 		_item = GameState.content.get_entry(&"items", item_id) as ItemData
-	var texture: Texture2D = _item.sprite if _item != null else null
+	# fruta-roja: an unknown plant shows its run's look until its party knows it.
+	var texture: Texture2D = PlantLooks.shown_icon(_item, get_parent()) if _item != null else null
 	if texture != _texture:
 		_texture = texture
 		_raise = raise_for(texture)
