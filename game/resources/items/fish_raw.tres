@@ -12,6 +12,13 @@ script = ExtResource("1_735jn")
 meter = 2
 amount = 30.0
 
+[sub_resource type="Resource" id="Resource_not_pescador"]
+script = ExtResource("6_ij6an")
+kind = 13
+scope = 0
+ref_id = &"pescador"
+negate = true
+
 [sub_resource type="Resource" id="Resource_rno77"]
 script = ExtResource("1_735jn")
 kind = 4
@@ -20,6 +27,7 @@ status = 3
 amount = -20.0
 duration_s = 30.0
 chance = 0.3
+conditions = Array[ExtResource("6_ij6an")]([SubResource("Resource_not_pescador")])
 
 [sub_resource type="Resource" id="Resource_rv2r4"]
 script = ExtResource("5_sjlny")
