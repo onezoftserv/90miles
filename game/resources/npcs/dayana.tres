@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="4_modifier"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
 [ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="6_status"]
+[ext_resource type="Texture2D" path="res://assets/art/characters/status/splint_dayana.png" id="7_splint"]
 
 [sub_resource type="Resource" id="Rule_reef"]
 script = ExtResource("2_rule")
@@ -29,6 +30,7 @@ name_en = "Broken ankle"
 walk_speed_mult = 0.5
 carried_on_crossings = true
 cure_item_ids = Array[StringName]([&"aloe", &"cloth"])
+overlay = ExtResource("7_splint")
 
 [sub_resource type="Resource" id="Companion_dayana"]
 script = ExtResource("3_companion")

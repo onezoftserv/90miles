@@ -1,0 +1,5 @@
+Work: 90 Millas companion status overlays (la-tablilla)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: splint_dayana.png (Dayana's splint while her ankle is broken), drawn from master palette keys by tools/art/companions.py (the "overlays" of tools/art/companions.json) and fitted to her standing frame, which is composed from the MetroCity parts in ../parts/ (CC0)

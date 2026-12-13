@@ -37,8 +37,12 @@ var afraid: bool = false
 var fled: bool = false
 ## alfredo: the daily doses it carries, as the host has them (CompanionState.NO_DOSES for none).
 var doses: int = CompanionState.NO_DOSES
-## dayana: the ids of its active statuses (a broken ankle), as the host has them.
-var statuses: PackedStringArray = PackedStringArray()
+## dayana: the ids of its active statuses (a broken ankle), as the host has them. la-tablilla: a
+## change redraws their overlays, on the host (show_state) and on every client (the sync).
+var statuses: PackedStringArray = PackedStringArray():
+	set(value):
+		statuses = value
+		_draw_statuses()
 var alive: bool = true:
 	set(value):
 		alive = value
@@ -48,6 +52,7 @@ var facing_left: bool = false:
 		facing_left = value
 		if sprite != null:
 			sprite.flip_h = value
+		_draw_statuses()
 ## AnimoAuras reads it (the `animo_auras` group): the flask's aura while alive, none once dead.
 var animo_aura_id: StringName:
 	get:
@@ -91,6 +96,7 @@ func _ready() -> void:
 		sprite.texture = NpcLookData.frame_of(npc_id)
 		sprite.flip_h = facing_left
 	_draw_alive()
+	_draw_statuses()
 	interactable.interacted.connect(_on_used)
 
 
@@ -158,6 +164,12 @@ func _on_used(by: Node) -> void:
 	var own := keeper()
 	if own != null and by is PlayerBody:
 		own.call(&"used", self, by)
+
+
+# la-tablilla: the overlays of the active statuses over the figure (Dayana's splint).
+func _draw_statuses() -> void:
+	if sprite != null and data != null and data.companion != null:
+		StatusOverlays.draw(sprite, data.companion.statuses, statuses)
 
 
 # A dead companion lies on its side and offers nothing.
