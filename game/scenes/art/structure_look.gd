@@ -8,7 +8,8 @@ extends Node2D
 ## origin, with the shadow its kind names. A raft and its site lean toward land by their look offset
 ## (art-terrain-polish D3), shadow and all. It never writes the structure. Each peer draws the state
 ## it holds: palm coconuts, fire burn-out and rain cups are host state a client does not receive
-## today, so a client's look follows its own copy (design.md D18's risk note).
+## today, so a client's look follows its own copy (design.md D18's risk note). A palm leans in a
+## weather that tells PALMS_LEAN (palmas-al-viento), read from the peer's own copy of the sky.
 
 const SCENE_PATH: String = "res://scenes/art/structure_look.tscn"
 const NODE_NAME: StringName = &"Look"
@@ -20,6 +21,9 @@ var data: StructureArtData = StructureArtData.standard()
 ## A palm's look (art-prop-polish D4): picked once from its island's art key (IslandSource.art_key) and its cell, and
 ## kept; -1 until it is drawn. A palm on no island draws today's palm, look 0.
 var palm_look: int = -1
+## palmas-al-viento: how far this palm's crown leans now (a skew about its trunk base; 0 upright),
+## set every step from PalmWind. Other kinds never lean.
+var lean_skew: float = 0.0
 ## art-mood-pass D2: a fire's light, made on its first step (other kinds never have one).
 var fire_light: PointLight2D = null
 var _art: ArtTuning = ArtTuning.standard()
@@ -96,9 +100,10 @@ func frame() -> StringName:
 	return StructureArt.NO_FRAME
 
 
-## Where a perched gull stands on this palm, in global coordinates: the crown's nest point.
+## Where a perched gull stands on this palm, in global coordinates: the crown's nest point, leaning
+## with the crown (palmas-al-viento D6).
 func nest_point() -> Vector2:
-	return global_position + data.nest_point
+	return global_position + PalmWind.crown_offset(data.nest_point, lean_skew)
 
 
 ## The coconuts this look draws (0 to 3).
@@ -127,6 +132,12 @@ func _show_palm(palm: Palm) -> void:
 		nest.texture = data.nest
 		nest.offset = still.offset
 		nest.visible = true
+	# palmas-al-viento D3: the crown leans in the wind about the trunk base, its coconuts and nest
+	# with it; upright in any weather that does not lean the palms.
+	lean_skew = PalmWind.skew_now(PalmWind.cell_of(palm.global_position), _art)
+	still.skew = lean_skew
+	coconuts.skew = lean_skew
+	nest.skew = lean_skew
 
 
 # The island's layout, read by name: the island's script preloads the palm and raft scenes, which

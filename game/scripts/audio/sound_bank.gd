@@ -42,6 +42,8 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 @export var thunder_far_db: float = -12.0
 ## Weathers that blow: thunder, and the wind at its squall level.
 @export var squall_weathers: Array[StringName] = [&"squall"]
+## palmas-al-viento D7: weathers that bring a breeze ashore: the wind at `wind_breeze` on an island.
+@export var breeze_weathers: Array[StringName] = [&"brisa"]
 
 @export_group("Ambience")
 ## Loop levels (0 to 1, on top of each loop's bank level).
@@ -49,6 +51,8 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 @export var sea_crossing: float = 1.0
 @export var wind_crossing: float = 0.6
 @export var wind_squall: float = 1.0
+## palmas-al-viento D7: the wind on an island while a breeze weather blows (under the crossing's).
+@export var wind_breeze: float = 0.35
 @export var night_level: float = 1.0
 ## el-ambiente: the day birds by day, and at dawn and dusk; the rain in a squall.
 @export var birds_day_level: float = 1.0
