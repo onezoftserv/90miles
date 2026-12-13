@@ -20,6 +20,8 @@ const SHADOW_FIELDS: Array[String] = [
 	# client's prediction spends it).
 	# hud-clarity: the bleeding time, so a client's "Sangrando" bar drains with the host's.
 	"SurvivalMeters:bleeding_left_s",
+	# quemao (2026-12-13): the burn's time, so a client's "Quemao" bar empties with the host's.
+	"SurvivalMeters:burn_left_s",
 	"SurvivalMeters:dead",
 	"SurvivalMeters:death_cause",
 	"SurvivalMeters:downed",

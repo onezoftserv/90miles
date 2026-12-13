@@ -427,7 +427,7 @@ func _on_statuses_changed(_flags: int) -> void:
 
 
 # The status rows' time bars: the sunstroke's cooling from sunstroke_at down to sunstroke_ends_below,
-# and the bleeding's synced time left.
+# and the bleeding's and the burn's synced time left.
 func _fill_status_rows() -> void:
 	if _meters == null or not is_instance_valid(_meters):
 		return
@@ -436,8 +436,9 @@ func _fill_status_rows() -> void:
 	_sun_row.show_fill((_meters.heat - tuning.sunstroke_ends_below) / span if span > 0.0 else 0.0)
 	_bleeding_row.show_fill(_meters.bleeding_left_s / tuning.bleeding_s if tuning.bleeding_s > 0.0 else 0.0)
 	_soaked_row.show_fill(_meters.wetness_ratio())
-	# The sting's time left is the host's alone; the row stays full while it burns. So do poison's and
-	# the burn's (cae-mal).
+	# The sting's time left is the host's alone; the row stays full while it burns. So does poison's
+	# (cae-mal).
 	_stung_row.show_fill(1.0)
 	_poisoned_row.show_fill(1.0)
-	_burnt_row.show_fill(1.0)
+	# quemao: the burn's synced time left over a day of sun burn (a guao burn shows its short time).
+	_burnt_row.show_fill(clampf(_meters.burn_left_s / tuning.sunburn_s, 0.0, 1.0) if tuning.sunburn_s > 0.0 else 1.0)

@@ -93,3 +93,9 @@ extends Resource
 @export var stung_s: float = 30.0
 ## la-aguaviva: thirst drains this many times as fast while stung.
 @export var stung_thirst_factor: float = 1.5
+## quemao: seconds the sun's burn (SUNBURN) lasts once Calor reaches the sunstroke mark in direct
+## sun; held at full while the player stays there. One day of the clock.
+@export var sunburn_s: float = 720.0
+## quemao: while burnt, a rise in Calor is this many times what it would have been; a fall is
+## unchanged (heat never costs health).
+@export var sunburn_heat_rise_factor: float = 1.5

@@ -263,10 +263,18 @@ var _status_left_s: Dictionary[int, float] = {}
 ## cae-mal: the health each draining status (poison, a burn on the skin) takes a second while it is
 ## on, keyed by DataEnums.Status. Host only; set by `start_draining_status`, dropped when it ends.
 var _status_drain_per_s: Dictionary[int, float] = {}
+## quemao D5: seconds each drain of `_status_drain_per_s` still runs, keyed like it. A drain lasts
+## only the seconds its own source gave it, even while its status goes on longer (a guao touch on a
+## sun burn drains its 10 health over its own 20 s). Host only.
+var _status_drain_left_s: Dictionary[int, float] = {}
 ## Seconds of bleeding left, 0 while not bleeding (hud-clarity, survival-meters "Bleeding time on every
 ## peer"). The host writes it with the status's time; it is synced, so every peer's "Sangrando" bar
 ## drains with the host's.
 var bleeding_left_s: float = 0.0
+## quemao (survival-meters "A burn's time on every peer"): seconds of the burn (SUNBURN) left, 0 while
+## not burnt. The host writes it with the status's time; it is synced, so every peer's "Quemao" bar
+## empties with the host's.
+var burn_left_s: float = 0.0
 ## empapao (survival-meters "Mojao"): how wet the player is, 0 (dry) to `soak.wet_max`. The host
 ## raises it in the water and under open rain and lowers it as the player dries; while it is above
 ## 0 the SOAKED status is on. Synced, so every peer's "Mojao" bar drains with the host's.
@@ -356,7 +364,7 @@ func tick(delta: float, context: MeterContext) -> void:
 	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * thirst_boost_factor * delta
 	hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * delta
 	_soak(delta, context)
-	heat = _soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta))
+	heat = _burnt_heat(_soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta)))
 	var morale_per_s: float = SurvivalRules.morale_rate(context, tuning)
 	if morale_per_s < 0.0:
 		morale_per_s *= morale_drain_factor
@@ -377,6 +385,8 @@ func tick(delta: float, context: MeterContext) -> void:
 	_advance_vision(delta)
 	_update_states()
 	_advance_statuses(delta)
+	# quemao: after the count-down, so a player held in the sun keeps the whole day of burn.
+	_burn_in_sun(context)
 
 
 ## Takes `amount` of health now and remembers `cause` (a DeathCause id) for the death it may lead
@@ -512,11 +522,13 @@ func set_status(status: DataEnums.Status, active: bool) -> void:
 	status_flags = (status_flags | bit) if active else (status_flags & ~bit)
 	var duration_s: float = status_duration_s(status)
 	if active and duration_s > 0.0:
-		_status_left_s[status] = duration_s
+		# quemao D5: started again while on, it keeps the longer of its time left and the new time.
+		_status_left_s[status] = maxf(float(_status_left_s.get(status, 0.0)), duration_s)
 	else:
 		_status_left_s.erase(status)
 	if not active:
 		_status_drain_per_s.erase(status)
+		_status_drain_left_s.erase(status)
 	_write_bleeding_left()
 
 
@@ -527,14 +539,24 @@ func set_status(status: DataEnums.Status, active: bool) -> void:
 func start_draining_status(status: DataEnums.Status, seconds: float, health_total: float = 0.0) -> void:
 	if not _is_real_status(status) or dead:
 		return
-	set_status(status, true)
+	var was_on: bool = has_status(status)
+	# quemao D5: what was left before this start; a status on with no time lasts until cured.
+	var was_left: float = float(_status_left_s.get(status, 0.0)) if was_on else 0.0
+	var until_cured: bool = was_on and not _status_left_s.has(status)
+	status_flags = status_flags | (1 << status)
 	var lasts: float = seconds if seconds > 0.0 else status_duration_s(status)
-	if lasts > 0.0:
-		_status_left_s[status] = lasts
-	if lasts > 0.0 and absf(health_total) > 0.0:
-		_status_drain_per_s[status] = absf(health_total) / lasts
+	if until_cured or lasts <= 0.0:
+		_status_left_s.erase(status)
 	else:
+		# The longer of its time left and the new time (a guao touch never shortens a sun burn).
+		_status_left_s[status] = maxf(was_left, lasts)
+	if lasts > 0.0 and absf(health_total) > 0.0:
+		# The new drain replaces the old and runs for its own seconds only.
+		_status_drain_per_s[status] = absf(health_total) / lasts
+		_status_drain_left_s[status] = lasts
+	elif not was_on:
 		_status_drain_per_s.erase(status)
+		_status_drain_left_s.erase(status)
 	_write_bleeding_left()
 
 
@@ -549,6 +571,8 @@ func status_duration_s(status: DataEnums.Status) -> float:
 		return tuning.bleeding_s
 	if status == DataEnums.Status.STUNG:
 		return tuning.stung_s
+	if status == DataEnums.Status.SUNBURN:
+		return tuning.sunburn_s
 	return 0.0
 
 
@@ -655,9 +679,19 @@ func _bleed(delta: float) -> void:
 # or kills, and it names no cause.
 func _drain_statuses(delta: float) -> void:
 	for status: int in _status_drain_per_s.keys():
-		if not has_status(status as DataEnums.Status) or health <= tuning.bleeding_floor:
+		if not has_status(status as DataEnums.Status):
 			continue
-		health = maxf(health - _status_drain_per_s[status] * delta, tuning.bleeding_floor)
+		# quemao D5: a drain runs only for its own seconds; the last step takes only what is left.
+		var left_s: float = float(_status_drain_left_s.get(status, INF))
+		var step_s: float = minf(delta, left_s)
+		if health > tuning.bleeding_floor:
+			health = maxf(health - _status_drain_per_s[status] * step_s, tuning.bleeding_floor)
+		left_s -= delta
+		if left_s <= EMPTY_EPSILON:
+			_status_drain_per_s.erase(status)
+			_status_drain_left_s.erase(status)
+		elif _status_drain_left_s.has(status):
+			_status_drain_left_s[status] = left_s
 
 
 # Counts the timed statuses down, after this tick's drain, and ends each one whose time is up.
@@ -673,6 +707,7 @@ func _advance_statuses(delta: float) -> void:
 
 func _write_bleeding_left() -> void:
 	bleeding_left_s = _status_left_s.get(DataEnums.Status.BLEEDING, 0.0)
+	burn_left_s = _status_left_s.get(DataEnums.Status.SUNBURN, 0.0)
 
 
 ## Host, empapao: sets how wet the player is (held to 0..`soak.wet_max`) and the SOAKED status with
@@ -707,6 +742,24 @@ func _soaked_heat(next: float) -> float:
 	if soak == null or next <= heat or not has_status(DataEnums.Status.SOAKED):
 		return next
 	return heat + (next - heat) * clampf(soak.heat_rise_factor, 0.0, 1.0)
+
+
+# quemao (survival-meters "Burnt heat"): burnt skin takes the sun worse, so a rise in Calor is
+# `sunburn_heat_rise_factor` of itself while burnt (after the soak's factor: both apply). A fall is
+# untouched, and nothing here takes health.
+func _burnt_heat(next: float) -> float:
+	if next <= heat or not has_status(DataEnums.Status.SUNBURN):
+		return next
+	return heat + (next - heat) * maxf(tuning.sunburn_heat_rise_factor, 0.0)
+
+
+# quemao (survival-meters "Sunburn from the sun"): Calor at the sunstroke mark in direct sun burns the
+# player for `sunburn_s`, and holds the burn's time at full while they stay there. Shade, water and
+# the night never burn (and never reach the mark).
+func _burn_in_sun(context: MeterContext) -> void:
+	if dead or heat < tuning.sunstroke_at or not context.in_direct_sun() or tuning.sunburn_s <= 0.0:
+		return
+	set_status(DataEnums.Status.SUNBURN, true)
 
 
 # The tier morale puts the player in now (every peer; see `animo_tier`).
