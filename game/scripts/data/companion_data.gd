@@ -20,7 +20,7 @@ enum Ability {
 }
 
 @export_group("Meters")
-## Who it follows (Yunior: whoever feeds him first).
+## Who it follows (yunior: FIRST_FEEDER, the player who fed it first, while alive and ashore).
 @export var follow_mode: FollowMode = FollowMode.NEAREST_PLAYER
 ## Simplified thirst and health meters; false for vieja_turtle.
 @export var has_meters: bool = true
@@ -63,6 +63,11 @@ enum Ability {
 @export var stay_status_id: StringName = &""
 ## tomas: morale added to every living player when a talk insists it comes (negative).
 @export var insist_morale: float = 0.0
+## yunior: creatures (ids) that frighten it: one of them alive within `panic_tiles` of it ashore
+## costs every living player `panic_morale` (negative) and it shouts, once per creature a landing.
+@export var panic_creature_ids: Array[StringName] = []
+@export var panic_tiles: float = 6.0
+@export var panic_morale: float = 0.0
 
 @export_group("Flask")
 ## papo: what the flask holds when full; 0 means no flask. agua-pa-todos: Dayana and El Chino carry

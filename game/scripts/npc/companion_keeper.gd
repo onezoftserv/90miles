@@ -53,6 +53,13 @@ extends NpcRole
 ##   living player its block's morale.
 ## - The ending: `fates()` says, on every peer, what became of each one met (EndingRoleData's end
 ##   states), from the records the host sends (where it is, its riders, its fate).
+## - The boy (yunior): one that follows its first feeder (FIRST_FEEDER) joins only when a talk hands
+##   it food it eats (one taken from the talker's hand, eaten as it joins) and asks for food
+##   otherwise; its standing figure's prompt offers the food. It walks after the player who fed it
+##   first while that player can be followed, the nearest otherwise, and a meal while its feeder is
+##   gone makes the giver its feeder. One with panic creatures (sharks) shouts as one of them comes
+##   within its range ashore, which costs every living player its block's morale, once a creature
+##   each landing.
 ## Works the same with exactly one player offline.
 
 enum Where {
@@ -120,6 +127,10 @@ const FOOD_REFUSED: StringName = &"food_refused"
 const HUNGRY: StringName = &"hungry"
 ## la-jama: the feed prompt's HUD line ("Darle de comer a %s").
 const FEED_PROMPT: StringName = &"companion_feed"
+## yunior: what one that joins by a meal says to a talk with nothing to eat in hand, and the line it
+## shouts as a creature it fears comes near.
+const ASK_FOOD: StringName = &"ask_food"
+const SHARK_PANIC: StringName = &"shark_panic"
 ## A sanity bound on the routes named in one host message.
 const MAX_NAMED_ROUTES: int = 16
 ## tania: how far (cells) she looks for water to run into.
@@ -162,6 +173,10 @@ class Member extends RefCounted:
 	## its one word with (`chat_<id>`).
 	var stay_asked: bool = false
 	var chatted: Array[StringName] = []
+	## yunior, host: the player who fed it first (FIRST_FEEDER: it walks after them; their body,
+	## which a reclaim keeps), and the creatures (instance ids) that have frightened it this landing.
+	var feeder: PlayerBody = null
+	var panicked: Dictionary[int, bool] = {}
 
 
 ## Every peer: NPC id -> record, for every companion that has joined this run.
@@ -289,6 +304,7 @@ func staying_names(route: RouteData, anchor: Vector2, rider_count: int, locale: 
 
 ## Host: a talk with a standing NPC that can join: its greeting and its joining lines, and it joins.
 ## la-foto: an NPC that joins by one of its favours (Ramón) is left to its favours (`join_later`).
+## yunior: one that follows its first feeder joins only on a meal from the talker's hand (`_first_meal`).
 func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	if npc_talk == null or npc_talk.npc.companion == null or has_joined(id) or CompanionLot.joins_by_favour(npc_talk.npc):
 		return {}
@@ -297,12 +313,42 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	var lines: Array[StringName] = []
 	if first:
 		lines.append_array(npc_talk.state_lines(NpcTalk.GREET, key))
-	lines.append_array(npc_talk.state_lines(JOIN, key))
 	var standing := keeper.body_of(id)
 	var at: Vector2 = standing.position if standing != null else player.global_position
+	if npc_talk.npc.companion.follow_mode == CompanionData.FollowMode.FIRST_FEEDER:
+		lines.append_array(npc_talk.state_lines(_first_meal(id, player, npc_talk.npc.companion, at), key))
+		return {"lines": lines, "first": first, "paid": false}
+	lines.append_array(npc_talk.state_lines(JOIN, key))
 	# After the talk is answered: the standing figure is freed, and it is the one being talked to.
 	_join.call_deferred(id, at)
 	return {"lines": lines, "first": first, "paid": false}
+
+
+## Every peer, yunior: over the standing figure of one that joins by a meal, the feed prompt while
+## `by` holds food ("Darle de comer a Yunior"; what its flask takes is drink); its own otherwise.
+func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, _met: bool) -> String:
+	var npc: NpcData = npc_talk.npc if npc_talk != null else null
+	if npc == null or npc.companion == null or npc.companion.follow_mode != CompanionData.FollowMode.FIRST_FEEDER or has_joined(id):
+		return ""
+	var item := held_item(by)
+	if item == null or CompanionVitals.fill_of(npc.companion, item.id) > 0.0 or CompanionVitals.food_gain(item) <= 0.0:
+		return ""
+	return _hud_text.line(FEED_PROMPT, locale) % npc.get_display_name(locale)
+
+
+# Host, yunior: `player` talks to companion `id` standing at `at`, which joins by a meal: food in
+# their hand that it eats is taken, one, and it joins with that meal eaten and `player` as its feeder
+# (JOIN); food it will not eat stays in the hand (FOOD_REFUSED); with nothing to eat it asks (ASK_FOOD).
+func _first_meal(id: StringName, player: PlayerBody, block: CompanionData, at: Vector2) -> StringName:
+	var item := held_item(player)
+	var gain: float = CompanionVitals.food_gain(item) if item != null and CompanionVitals.fill_of(block, item.id) <= 0.0 else 0.0
+	if gain <= 0.0:
+		return ASK_FOOD
+	if not _eats(item, player) or player.inventory.take_from_slot(player.held_slot, 1) < 1:
+		return FOOD_REFUSED
+	# After the talk is answered, as any joining: the standing figure is the one being talked to.
+	_join.call_deferred(id, at, gain, player)
+	return JOIN
 
 
 ## Host, la-foto: NPC `id` joins the party from `at` once the talk now being answered is said (a
@@ -553,6 +599,9 @@ func _physics_process(delta: float) -> void:
 		# el-chino: a lit fire near him at night frightens him (his aura sinks the party's Ánimo).
 		if block.fire_fear_tiles > 0.0:
 			member.state.afraid = member.state.alive and CompanionVitals.frightened(block, member.body.global_position, _is_night(), _fires(member.body))
+		# yunior: a shark near him ashore; everyone's Ánimo takes the blow and he shouts.
+		if not block.panic_creature_ids.is_empty() and member.state.alive:
+			_panic(member)
 		var fleeing: bool = block.flees_squads and _flee_step(member, squad, delta)
 		member.body.show_state(member.state)
 		if not member.state.alive:
@@ -713,6 +762,40 @@ func _take_dose(member: Member) -> void:
 		_died(member)
 
 
+# Host, yunior: each creature `member` fears that has come near it and has not frightened it yet
+# this landing costs every living player its block's panic morale; it shouts once for them all.
+func _panic(member: Member) -> void:
+	var block: CompanionData = member.npc.companion
+	var fresh: bool = false
+	for creature: Creature in panic_sources(block, member.body.global_position, _creatures()):
+		var key: int = creature.get_instance_id()
+		if member.panicked.has(key):
+			continue
+		member.panicked[key] = true
+		_weigh(block.panic_morale)
+		fresh = true
+	if fresh:
+		_call(member, SHARK_PANIC)
+
+
+## yunior: the creatures of `creatures` that frighten a companion of `block` standing at `at`:
+## alive, of its panic creatures, within its panic range. None for a block without panic creatures.
+static func panic_sources(block: CompanionData, at: Vector2, creatures: Array[Node]) -> Array[Creature]:
+	var found: Array[Creature] = []
+	if block == null or block.panic_creature_ids.is_empty() or block.panic_tiles <= 0.0:
+		return found
+	var reach: float = block.panic_tiles * CreatureNav.TILE
+	for node: Node in creatures:
+		if not is_instance_valid(node) or node.is_queued_for_deletion():
+			continue
+		var creature := node as Creature
+		if creature == null or creature.data == null or creature.slain or not block.panic_creature_ids.has(creature.data.id):
+			continue
+		if creature.global_position.distance_to(at) <= reach:
+			found.append(creature)
+	return found
+
+
 # The creatures of this peer's world (the session's creature group), for a companion's stones.
 func _creatures() -> Array[Node]:
 	var found: Array[Node] = []
@@ -756,7 +839,10 @@ func _call(member: Member, state: StringName) -> void:
 
 func _walk(member: Member, delta: float) -> void:
 	var body: CompanionBody = member.body
-	var leader: PlayerBody = CompanionFollow.leader(body.global_position, _players())
+	# yunior: one that follows its first feeder walks after that player while they can be followed.
+	var leader: PlayerBody = _feeder_of(member)
+	if leader == null:
+		leader = CompanionFollow.leader(body.global_position, _players())
 	if leader == null:
 		return
 	if member.follow == null:
@@ -800,7 +886,8 @@ func _players() -> Array[PlayerBody]:
 
 # --- joining, landing, losing (host) ---------------------------------------------------------------
 
-func _join(id: StringName, at: Vector2) -> void:
+# `gain`, `feeder` (yunior): the hunger of the meal it joins on, and the player who handed it over.
+func _join(id: StringName, at: Vector2, gain: float = 0.0, feeder: PlayerBody = null) -> void:
 	if has_joined(id) or not is_host():
 		return
 	var npc_talk := keeper.talk_of(id)
@@ -809,6 +896,8 @@ func _join(id: StringName, at: Vector2) -> void:
 	var member := Member.new()
 	member.npc = npc_talk.npc
 	member.state = CompanionState.starting(member.npc)
+	member.state.hunger = minf(member.state.hunger + maxf(gain, 0.0), CompanionState.FULL)
+	member.feeder = feeder if is_instance_valid(feeder) else null
 	member.flask = member.npc.companion.flask_max
 	members[id] = member
 	session().run_record.set_flag(StringName(ALIVE_FLAG % id))
@@ -823,6 +912,8 @@ func _spawn(member: Member, at: Vector2) -> void:
 	member.load_serial = _loads
 	member.follow = null
 	member.night_ashore = false
+	# yunior: a new landing starts clean (each creature frightens it once a landing).
+	member.panicked.clear()
 	member.body = session().spawn_companion(member.npc.id, at)
 	if member.body != null:
 		member.body.show_state(member.state)
@@ -1084,16 +1175,34 @@ func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> Strin
 	var block: CompanionData = member.npc.companion
 	if member.state.hunger >= block.fed_full_at:
 		return FOOD_FULL
-	if CompanionVitals.harmful_food(item) or PlantLooks.hides(item, session()):
-		return FOOD_REFUSED
-	if Spoilage.state_at(by, by.held_slot) == Spoilage.State.PODRIDO:
-		return FOOD_REFUSED
-	if by.inventory.take_from_slot(by.held_slot, 1) < 1:
+	if not _eats(item, by) or by.inventory.take_from_slot(by.held_slot, 1) < 1:
 		return FOOD_REFUSED
 	member.state.hunger = minf(member.state.hunger + gain, CompanionState.FULL)
 	if is_instance_valid(member.body):
 		member.body.show_state(member.state)
+	# yunior: a meal while its feeder cannot be followed makes the giver its feeder.
+	if block.follow_mode == CompanionData.FollowMode.FIRST_FEEDER and _feeder_of(member) == null:
+		member.feeder = by
 	return FED
+
+
+# Host, la-jama: whether a companion eats `item` from `by`'s hand: nothing harmful (raw, poisonous),
+# no plant the party has not named, nothing rotten.
+func _eats(item: ItemData, by: PlayerBody) -> bool:
+	if CompanionVitals.harmful_food(item) or PlantLooks.hides(item, session()):
+		return false
+	return Spoilage.state_at(by, by.held_slot) != Spoilage.State.PODRIDO
+
+
+# Host, yunior: `member`'s feeder while that player can be followed (alive, on the island, neither
+# held nor taken), or null.
+func _feeder_of(member: Member) -> PlayerBody:
+	if not is_instance_valid(member.feeder) or member.feeder.is_queued_for_deletion():
+		return null
+	var player: PlayerBody = member.feeder
+	if player.left_island or player.captive or player.taken or not CoopSession.is_alive(player):
+		return null
+	return player
 
 
 # la-jama: the hunger at or under which a companion is hungry.

@@ -268,6 +268,9 @@ func _place_all() -> void:
 			continue
 		if rule == CompanionLot.lot_rule(npc) and lot.get(id, -1) != index:
 			continue
+		# yunior: a companion that rolls on its own stands only on the island its roll picked.
+		if rule == CompanionLot.own_rule(npc) and CompanionLot.own_island(travel.run_seed(), npc) != index:
+			continue
 		# yusnavy: at most CompanionLot.MAX_PER_RUN companions stand in a run, Papo's wreck counted:
 		# a companion new to the run stands only while fewer have stood before it. la-foto: one that
 		# joins by a favour (Ramón) stands by its own rules and is not counted.

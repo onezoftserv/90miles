@@ -70,6 +70,8 @@ Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targe
 
 **Voice.** Fast, loud, Havana kid slang (*asere, qué volá, candela, tremendo*). Swears, then apologizes, then swears again. Explains the offside rule to sharks. Haiku profile: `backend/prompts/npcs/yunior.md`.
 
+**In the build today (`yunior`, 2026-12-13).** Handwritten (v1). He rolls on his own, outside the companion lot: 4 runs in 10, on one island of 2 to 5, on scrub or dune, and he does not count toward the lot's three. A talk gets his greeting and an ask for food; he joins only when a player hands him food he will eat (not raw, rotten or an unknown plant) and follows that player while they are alive and ashore, the nearest player otherwise; whoever feeds him while his feeder is gone takes over. Found at hunger 15, he eats half rations, has 60 health and a 40 flask, takes no seat on any vessel (the full turtle carries him), and every swim crossing is longer than his 12 tiles. A reef shark or El Tigre within 6 tiles of him ashore costs every living player 10 morale, once a shark each landing, and he shouts. Left behind: −20 morale. Arrived, *El Niño* plays (its scene is the endings'); lost, his cracked phone lies on the empty chair in *Los que llegamos* and *Solo* ends on the goal he drew in the cay's sand. In his lines football is "el diez", never a real player. He is drawn from the shared people parts in a sky-blue shirt; his own head and smaller body wait for the heads pass. *El teléfono* and *Tío* are not built yet.
+
 ---
 
 ### El Capitán Rodríguez — AI (as antagonist)

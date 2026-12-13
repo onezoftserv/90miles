@@ -1,0 +1,69 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+
+[sub_resource type="Resource" id="Rule_hiding"]
+script = ExtResource("2_rule")
+stand_terrains = Array[int]([4, 7])
+own_roll = true
+chance = 0.4
+min_island = 2
+max_island = 5
+
+[sub_resource type="Resource" id="Companion_yunior"]
+script = ExtResource("3_companion")
+follow_mode = 1
+max_health = 60.0
+consumption_mult = 0.5
+start_hunger = 15.0
+aura_id = &"company"
+left_behind_morale = -20.0
+panic_creature_ids = Array[StringName]([&"reef_shark", &"el_tigre"])
+panic_tiles = 6.0
+panic_morale = -10.0
+flask_max = 40.0
+flask_sip = 20.0
+flask_sip_below = 60.0
+flask_fills = Dictionary[StringName, float]({
+&"coco": 30.0,
+&"rain_cup": 50.0,
+&"still_cup": 60.0,
+&"suero_casero": 60.0,
+&"well_cup": 60.0
+})
+max_swim_tiles = 12
+seats = 0
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("5_role")
+endings = Array[int]([1])
+npc_state = 2
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[sub_resource type="Resource" id="Role_last_wall"]
+script = ExtResource("5_role")
+endings = Array[int]([2])
+npc_state = 2
+slot = &"last_wall"
+dialogue_state = &"ending_last_wall"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Doce años, de Santa Cruz del Norte. La balsa del tío se partió la primera noche y él llegó nadando a un cayo. Lleva once días escondido, comiendo uvas caletas, con un teléfono muerto que pone al sol pa' que cargue."
+description_en = "Twelve, from Santa Cruz del Norte. His uncle's raft split on the first night and he swam to a cay. Eleven days hiding there on sea grapes, with a dead phone he sets in the sun to charge."
+category = 0
+age = 12
+dialogue_mode = 1
+dialogue_id = &"yunior_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_hiding")])
+companion = SubResource("Companion_yunior")
+ending_flags = Array[StringName]([&"companion_yunior_alive", &"companion_yunior_left_behind"])
+ending_roles = Array[ExtResource("5_role")]([SubResource("Role_chair"), SubResource("Role_last_wall")])
+arrival_ending = 4
+id = &"yunior"
+name_es = "Yunior"
+name_en = "Yunior"

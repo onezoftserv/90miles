@@ -1,0 +1,333 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_yunior_greet_1"]
+script = ExtResource("3_line")
+id = &"yunior_greet_1"
+speaker_id = &"yunior"
+text_es = "¡Asere, qué volá! ¿Tú vienes de la balsa? ¿Viste a mi tío? Flaquito, con una gorra azul."
+text_en = "Asere, qué volá! You from the raft? Seen my uncle? Skinny guy, blue cap."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yunior_greet_2"]
+script = ExtResource("3_line")
+id = &"yunior_greet_2"
+speaker_id = &"yunior"
+text_es = "Yunior, doce años, de Santa Cruz del Norte. Once días aquí comiendo uvas caletas, que el cangrejo crudo me cayó como una patada."
+text_en = "Yunior, twelve, from Santa Cruz del Norte. Eleven days here eating sea grapes, 'cause raw crab hit me like a kick."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_greet_3"]
+script = ExtResource("3_line")
+id = &"yunior_greet_3"
+speaker_id = &"yunior"
+text_es = "Mi tío viene ahorita. Él dijo. Bueno, él no dijo na' porque la balsa se partió, pero él viene."
+text_en = "My uncle's coming any minute. He said so. Well, he didn't say anything 'cause the raft split, but he's coming."
+emotion = 7
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_greet_1"), SubResource("Line_yunior_greet_2"), SubResource("Line_yunior_greet_3")])
+
+[sub_resource type="Resource" id="Line_yunior_ask_food_1"]
+script = ExtResource("3_line")
+id = &"yunior_ask_food_1"
+speaker_id = &"yunior"
+text_es = "¿Tienes algo de comer? Lo que sea. Bueno, lo que sea no: crudo no, que ya aprendí."
+text_en = "Got anything to eat? Anything. Well, not anything: nothing raw, I learned that."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_yunior_ask_food_2"]
+script = ExtResource("3_line")
+id = &"yunior_ask_food_2"
+speaker_id = &"yunior"
+text_es = "Si me das comida me voy contigo. Yo no molesto. Bueno, hablo un poco. Bueno, hablo bastante."
+text_en = "Give me food and I'll go with you. I'm no bother. Well, I talk a bit. Well, a lot."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ask_food"]
+script = ExtResource("2_state")
+state = &"ask_food"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ask_food_1"), SubResource("Line_yunior_ask_food_2")])
+
+[sub_resource type="Resource" id="Line_yunior_join_1"]
+script = ExtResource("3_line")
+id = &"yunior_join_1"
+speaker_id = &"yunior"
+text_es = "¡Tremendo, asere! Ya está: yo voy contigo. Contigo, ¿oíste? No me dejes, que yo me porto bien."
+text_en = "Tremendo, asere! That's it: I'm going with you. With you, hear? Don't leave me, I'll behave."
+emotion = 1
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_join_1")])
+
+[sub_resource type="Resource" id="Line_yunior_prompt_talk"]
+script = ExtResource("3_line")
+id = &"yunior_prompt_talk"
+speaker_id = &"yunior"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_yunior_prompt_flask"]
+script = ExtResource("3_line")
+id = &"yunior_prompt_flask"
+speaker_id = &"yunior"
+text_es = "Darle agua a %s"
+text_en = "Give %s water"
+
+[sub_resource type="Resource" id="State_prompt_flask"]
+script = ExtResource("2_state")
+state = &"prompt_flask"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_prompt_flask")])
+
+[sub_resource type="Resource" id="Line_yunior_chat_1"]
+script = ExtResource("3_line")
+id = &"yunior_chat_1"
+speaker_id = &"yunior"
+text_es = "Cuando sea grande voy a jugar de diez. El diez es el que manda, como el capitán, pero sin gritar."
+text_en = "When I grow up I'm playing number ten. The ten's the one in charge, like the captain, but without yelling."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_2"]
+script = ExtResource("3_line")
+id = &"yunior_chat_2"
+speaker_id = &"yunior"
+text_es = "¿Tú sabes lo que es fuera de juego? Mira: el tiburón 'tá aquí, tú allá... Bueno, mejor no te metas al agua."
+text_en = "You know what offside is? Look: the shark's here, you're there... Well, better stay out of the water."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_3"]
+script = ExtResource("3_line")
+id = &"yunior_chat_3"
+speaker_id = &"yunior"
+text_es = "El teléfono lo pongo al sol pa' que cargue. No carga, pero el sol hay que aprovecharlo."
+text_en = "I put the phone in the sun to charge. It doesn't charge, but you've got to make use of the sun."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_chat_4"]
+script = ExtResource("3_line")
+id = &"yunior_chat_4"
+speaker_id = &"yunior"
+text_es = "En la escuela había que gritar la consigna to' los días. Yo la gritaba con hambre, que es como mejor sale."
+text_en = "At school you had to shout the slogan every day. I shouted it hungry, which is how it comes out best."
+emotion = 5
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_3"), SubResource("Line_yunior_chat_4")])
+
+[sub_resource type="Resource" id="Line_yunior_flask_filled_1"]
+script = ExtResource("3_line")
+id = &"yunior_flask_filled_1"
+speaker_id = &"yunior"
+text_es = "¡Agua! Asere, esto sabe a gloria. Bueno, sabe a agua. Pero a gloria."
+text_en = "Water! Asere, this tastes like glory. Well, like water. But like glory."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yunior_flask_filled_2"]
+script = ExtResource("3_line")
+id = &"yunior_flask_filled_2"
+speaker_id = &"yunior"
+text_es = "Gracias. Mi mamá dice que hay que dar las gracias. Gracias, gracias."
+text_en = "Thanks. My mom says you have to say thanks. Thanks, thanks."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_flask_filled_1"), SubResource("Line_yunior_flask_filled_2")])
+
+[sub_resource type="Resource" id="Line_yunior_flask_full"]
+script = ExtResource("3_line")
+id = &"yunior_flask_full"
+speaker_id = &"yunior"
+text_es = "Ya 'tá lleno, asere. Tómatela tú, que tú eres más grande y te secas más."
+text_en = "It's full, asere. You drink it, you're bigger so you dry out more."
+emotion = 7
+
+[sub_resource type="Resource" id="State_flask_full"]
+script = ExtResource("2_state")
+state = &"flask_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_flask_full")])
+
+[sub_resource type="Resource" id="Line_yunior_flask_empty_1"]
+script = ExtResource("3_line")
+id = &"yunior_flask_empty_1"
+speaker_id = &"yunior"
+text_es = "Se me acabó el agua. ¿Tú sabes lo que es tener sed rodeado de agua? Candela."
+text_en = "I'm out of water. You know what it's like being thirsty with water all around? Candela."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_yunior_flask_empty_2"]
+script = ExtResource("3_line")
+id = &"yunior_flask_empty_2"
+speaker_id = &"yunior"
+text_es = "Tengo la boca como una chancleta al sol. ¿Hay agua? Agua de verdad, no de mar."
+text_en = "My mouth's like a flip-flop in the sun. Any water? Real water, not sea."
+emotion = 6
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_flask_empty_1"), SubResource("Line_yunior_flask_empty_2")])
+
+[sub_resource type="Resource" id="Line_yunior_hungry_1"]
+script = ExtResource("3_line")
+id = &"yunior_hungry_1"
+speaker_id = &"yunior"
+text_es = "¡Asere, tengo un hambre que me como la balsa! Bueno, la balsa no, que nos hace falta."
+text_en = "Asere, I'm so hungry I'd eat the raft! Well, not the raft, we need it."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_hungry_2"]
+script = ExtResource("3_line")
+id = &"yunior_hungry_2"
+speaker_id = &"yunior"
+text_es = "Me suenan las tripas como los tambores del barrio. ¿Hay algo cocinao? Cocinao, ¿eh?"
+text_en = "My guts sound like the barrio drums. Anything cooked? Cooked, eh?"
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_hungry_1"), SubResource("Line_yunior_hungry_2")])
+
+[sub_resource type="Resource" id="Line_yunior_fed_1"]
+script = ExtResource("3_line")
+id = &"yunior_fed_1"
+speaker_id = &"yunior"
+text_es = "¡Tremendo! Esto 'tá más rico que el pan de la bodega. Bueno, eso no es difícil."
+text_en = "Tremendo! This is tastier than the ration-store bread. Well, that's not hard."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yunior_fed_2"]
+script = ExtResource("3_line")
+id = &"yunior_fed_2"
+speaker_id = &"yunior"
+text_es = "Gracias, asere. Cuando lleguemos te invito a una pizza. Con queso. Con mucho queso."
+text_en = "Thanks, asere. When we get there I'll buy you a pizza. With cheese. Lots of cheese."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_fed_1"), SubResource("Line_yunior_fed_2")])
+
+[sub_resource type="Resource" id="Line_yunior_food_full"]
+script = ExtResource("3_line")
+id = &"yunior_food_full"
+speaker_id = &"yunior"
+text_es = "No puedo más, me voy a reventar. Guárdalo, que mañana me da hambre otra vez. Seguro."
+text_en = "I can't, I'll burst. Save it, I'll be hungry again tomorrow. For sure."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_food_full")])
+
+[sub_resource type="Resource" id="Line_yunior_food_refused"]
+script = ExtResource("3_line")
+id = &"yunior_food_refused"
+speaker_id = &"yunior"
+text_es = "¡Eso no, coño! Perdón. Pero eso no: crudo, podrío o raro me cae mal, ya me pasó."
+text_en = "Not that, coño! Sorry. But not that: raw, rotten or weird makes me sick, it happened already."
+text_es_soft = "¡Eso no! Perdón. Pero eso no: crudo, podrío o raro me cae mal, ya me pasó."
+text_en_soft = "Not that! Sorry. But not that: raw, rotten or weird makes me sick, it happened already."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_food_refused")])
+
+[sub_resource type="Resource" id="Line_yunior_shark_panic_1"]
+script = ExtResource("3_line")
+id = &"yunior_shark_panic_1"
+speaker_id = &"yunior"
+text_es = "¡Tiburón! ¡Tiburón, coño! ¡Perdón! ¡Pero es un tiburón!"
+text_en = "Shark! Shark, coño! Sorry! But it's a shark!"
+text_es_soft = "¡Tiburón! ¡Tiburón! ¡Que es un tiburón, asere!"
+text_en_soft = "Shark! Shark! It's a shark, asere!"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_yunior_shark_panic_2"]
+script = ExtResource("3_line")
+id = &"yunior_shark_panic_2"
+speaker_id = &"yunior"
+text_es = "¡Sal del agua, sal del agua! ¡Ese 'tá en fuera de juego y el árbitro no lo ve!"
+text_en = "Get out of the water, get out! That one's offside and the ref can't see it!"
+emotion = 4
+
+[sub_resource type="Resource" id="State_shark_panic"]
+script = ExtResource("2_state")
+state = &"shark_panic"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_shark_panic_1"), SubResource("Line_yunior_shark_panic_2")])
+
+[sub_resource type="Resource" id="Line_yunior_refuse_vessel"]
+script = ExtResource("3_line")
+id = &"yunior_refuse_vessel"
+speaker_id = &"yunior"
+text_es = "¿Nadando hasta allá? Yo nado de aquí a la orilla na' más, asere. ¡No me dejen aquí!"
+text_en = "Swim all that way? I can only swim from here to the shore, asere. Don't leave me here!"
+emotion = 4
+
+[sub_resource type="Resource" id="State_refuse_vessel"]
+script = ExtResource("2_state")
+state = &"refuse_vessel"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_refuse_vessel")])
+
+[sub_resource type="Resource" id="Line_yunior_ending_chair"]
+script = ExtResource("3_line")
+id = &"yunior_ending_chair"
+speaker_id = &"narrator"
+text_es = "En la silla vacía hay un teléfono con la pantalla rajada, puesto al sol pa' que cargue."
+text_en = "On the empty chair there's a phone with a cracked screen, set in the sun to charge."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_chair")])
+
+[sub_resource type="Resource" id="Line_yunior_ending_last_wall"]
+script = ExtResource("3_line")
+id = &"yunior_ending_last_wall"
+speaker_id = &"narrator"
+text_es = "En la arena del cayo quedó una portería de dos palos y, escrito con el dedo, un nombre: Yunior, el diez."
+text_en = "On the cay's sand there's a goal of two sticks and a name written with a finger: Yunior, number ten."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_last_wall"]
+script = ExtResource("2_state")
+state = &"ending_last_wall"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_last_wall")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"yunior"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ask_food"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_shark_panic"), SubResource("State_refuse_vessel"), SubResource("State_ending_chair"), SubResource("State_ending_last_wall")])
+id = &"yunior_talk"
