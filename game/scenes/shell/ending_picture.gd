@@ -183,7 +183,8 @@ static func spots(with_art: EndingArtData, count: int) -> Array[Vector2]:
 
 ## One entry per empty chair of `ending` (design D4): each lost companion in id order (any fate but
 ## arrived or stayed) with the `chair_icon` of its first role for this ending and fate that has one
-## (null when none), then a bare chair (null) for each dead player.
+## (null when none), then a bare chair (null) for each dead player. el-celular: a role whose
+## conditions do not hold against the run's flags leaves nothing, as its line does not show.
 static func losses(summary: RunSummary, catalog: ContentCatalog, ending: int) -> Array[Texture2D]:
 	var found: Array[Texture2D] = []
 	var ids := PackedStringArray()
@@ -194,7 +195,7 @@ static func losses(summary: RunSummary, catalog: ContentCatalog, ending: int) ->
 	ids.sort()
 	for id_text: String in ids:
 		var id := StringName(id_text)
-		found.append(chair_icon_of(catalog.get_entry(&"npcs", id) as NpcData if catalog != null else null, ending, summary.companion_fates[id]))
+		found.append(chair_icon_of(catalog.get_entry(&"npcs", id) as NpcData if catalog != null else null, ending, summary.companion_fates[id], summary.flags))
 	for entry: Dictionary in summary.entries:
 		if entry.get("dead", false):
 			found.append(null)
@@ -202,8 +203,10 @@ static func losses(summary: RunSummary, catalog: ContentCatalog, ending: int) ->
 
 
 ## What `npc` leaves on its empty chair in `ending` for `fate`: the icon of its first ending role for
-## that ending and fate that names one, or null.
-static func chair_icon_of(npc: NpcData, ending: int, fate: int) -> Texture2D:
+## that ending and fate that names one, or null. el-celular: only a role whose conditions hold against
+## the run's `flags` (EndingScene.holds, as the scene picks its line), so Yunior's phone lies charged
+## on his chair when his charger errand was done, and dead when it was not.
+static func chair_icon_of(npc: NpcData, ending: int, fate: int, flags: Dictionary[StringName, bool] = {}) -> Texture2D:
 	if npc == null:
 		return null
 	for role: EndingRoleData in npc.ending_roles:
@@ -211,7 +214,7 @@ static func chair_icon_of(npc: NpcData, ending: int, fate: int) -> Texture2D:
 			continue
 		if not role.endings.is_empty() and not role.endings.has(ending):
 			continue
-		if EndingScene.fills(role.npc_state, fate):
+		if EndingScene.fills(role.npc_state, fate) and EndingScene.holds(role.conditions, flags):
 			return role.chair_icon
 	return null
 
