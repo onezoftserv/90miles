@@ -55,7 +55,7 @@ func bring(body: PlayerBody) -> void:
 	var ids: Array[StringName] = perfil.chosen()
 	var row: PackedInt32Array = perfil.carried_row()
 	var boosts: PackedStringArray = Puntos.to_list(perfil)
-	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty():
+	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
@@ -63,8 +63,12 @@ func bring(body: PlayerBody) -> void:
 		Herencia.apply(body, row, perfil.taught_recipes)
 		# los-puntos: the boosts bought with Experiencia points.
 		Puntos.apply(body, Puntos.checked(boosts))
+		# fruta-roja: the plants this profile knows, known to the party, unsaid.
+		var keeper := IdentifyKeeper.of(session)
+		if keeper != null:
+			keeper.bring(perfil.plants)
 	else:
-		session.ask_carried(ids, row, perfil.taught_recipes, boosts)
+		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants)
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -96,6 +100,10 @@ func close_run(summary: RunSummary) -> void:
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
 		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
+	# fruta-roja: every plant the party named this run, kept for good, however the run ended.
+	var plants_known := IdentifyKeeper.of(session)
+	if plants_known != null:
+		perfil.keep_plants(plants_known.known_list())
 	# la-bitacora: the run goes in the log, with what ended this peer's player.
 	var cause: String = ""
 	for entry: Dictionary in summary.entries:

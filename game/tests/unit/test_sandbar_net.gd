@@ -76,7 +76,14 @@ func test_spawns_are_20_to_30_tiles_from_the_next_and_the_client_sees_the_pickup
 	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
 	# los-prismaticos (2026-12-12): plus the binoculars the swim asks for (escape-routes "Route finds").
-	assert_eq(a.pickups.get_child_count(), 23)
+	# fruta-roja (2026-12-13): plus the island's 3 or 4 unknown plants (Matas).
+	var plants: int = 0
+	for node: Node in a.pickups.get_children():
+		var lying := node as WorldItem
+		if lying != null and PlantLooks.is_plant(GameState.content.get_entry(&"items", lying.item_id) as ItemData):
+			plants += 1
+	assert_between(plants, 3, 4, "the client sees the island's plants")
+	assert_eq(a.pickups.get_child_count(), 23 + plants)
 
 
 func test_a_clients_pickup_is_applied_by_the_host() -> void:

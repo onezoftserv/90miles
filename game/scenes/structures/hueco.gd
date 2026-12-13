@@ -99,12 +99,13 @@ func prompt_target(by: Node, locale: String) -> String:
 	var player := by as PlayerBody
 	if player != null and _buriable(player):
 		var held: ItemData = ToolVerbs.held_item(player)
-		return held.get_display_name(locale) if held != null else ""
+		# fruta-roja: an unnamed plant shows its run's look.
+		return PlantLooks.shown_name(held, player, locale) if held != null else ""
 	var ids := buried_ids()
 	if ids.is_empty():
 		return ""
 	var first := GameState.content.get_entry(&"items", ids[0]) as ItemData
-	var name_text: String = first.get_display_name(locale) if first != null else String(ids[0])
+	var name_text: String = PlantLooks.shown_name(first, self, locale) if first != null else String(ids[0])
 	return name_text if ids.size() == 1 else "%s +%d" % [name_text, ids.size() - 1]
 
 

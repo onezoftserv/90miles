@@ -419,6 +419,9 @@ func _meta_profile() -> Perfil:
 		var top_xp: int = practica.xp_for(Experiencia.tuning().carry_cap_level)
 		for skill: DataEnums.Skill in practica.skills:
 			perfil.carried_xp[int(skill)] = top_xp
+		# fruta-roja: a veteran's profile has named every plant.
+		for plant: ItemData in PlantLooks.plants():
+			perfil.plants.append(String(plant.id))
 	if meta_parts.has("boosts"):
 		var puntos := Puntos.tuning()
 		for boost: StringName in puntos.boosts:
@@ -1340,7 +1343,7 @@ func _blade_holder(agent: Agent, meter: DataEnums.Meter) -> Agent:
 	var body := agent.body
 	for index: int in body.inventory.slots.size():
 		var item := ItemUser.item_at(body, index)
-		if item == null or _useless.has(item.id) or _spoil_state(body, index) == Spoilage.State.PODRIDO:
+		if item == null or _shunned(item) or _spoil_state(body, index) == Spoilage.State.PODRIDO:
 			continue
 		var use: int = _use_index(item, meter)
 		if use < 0 or ItemUser.check(body, index, use) != ItemUser.Reason.CONDITION:
@@ -1357,8 +1360,14 @@ func _blade_holder(agent: Agent, meter: DataEnums.Meter) -> Agent:
 
 # Whether someone in the party can open what `item` needs for its use on `meter` (so it is worth
 # picking up): every HAS_CAPABILITY condition of that use is held by a living player.
+# Whether the bot leaves `item` alone: a kind it found useless, or (fruta-roja) a plant its party has
+# not named, which only the novice eats.
+func _shunned(item: ItemData) -> bool:
+	return _useless.has(item.id) or (policy != Policy.NOVICE and PlantLooks.hides(item, session))
+
+
 func _party_can_use(item: ItemData, meter: DataEnums.Meter) -> bool:
-	if item == null or _useless.has(item.id):
+	if item == null or _shunned(item):
 		return false
 	for use: int in item.uses.size():
 		if _use_gain(item.uses[use], meter) <= 0.0:
@@ -2714,7 +2723,7 @@ func _carried_source(body: PlayerBody, meter: DataEnums.Meter) -> int:
 	_source_use = -1
 	for index: int in body.inventory.slots.size():
 		var item := ItemUser.item_at(body, index)
-		if item == null or _useless.has(item.id):
+		if item == null or _shunned(item):
 			continue
 		var state: Spoilage.State = _spoil_state(body, index)
 		if state == Spoilage.State.PODRIDO:
@@ -2744,7 +2753,7 @@ func _carried_units(body: PlayerBody, meter: DataEnums.Meter) -> int:
 	var units: int = 0
 	for index: int in body.inventory.slots.size():
 		var item := ItemUser.item_at(body, index)
-		if item != null and not _useless.has(item.id) and _gain(item, meter) > 0.0 and _spoil_state(body, index) != Spoilage.State.PODRIDO:
+		if item != null and not _shunned(item) and _gain(item, meter) > 0.0 and _spoil_state(body, index) != Spoilage.State.PODRIDO:
 			units += body.inventory.slots[index].count
 	return units
 

@@ -2,7 +2,7 @@ extends GutTest
 ## alfredo (npcs-dialogue "Companions", endings-progression "Ending selection") with exactly 1 player,
 ## offline (no hosting, no port, no second peer), through the real shell on a real reef cay: the
 ## run's companion lot stands the doctor on the rocks; one talk and he joins; a night's rest beside
-## him heals twice Dayana's rate, and beside him an unknown plant's card reads what it is; he takes a
+## him heals twice Dayana's rate, and beside him an unknown plant in the bag is named; he takes a
 ## pill each dawn, and with none left the dawn costs him 20 health until the player hands him the
 ## expired pills; he refuses the long swim and rafts on with the player; landed, he speaks at the pier.
 ## With no pills he dies, and his bag is on the empty chair; left behind, he says why.
@@ -133,11 +133,23 @@ func test_solo_meets_heals_identifies_takes_his_pills_and_speaks_at_the_pier() -
 	# The médico: a night beside him heals twice Dayana's rate.
 	alfredo.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
 	assert_almost_eq(CompanionSkill.heal_per_night_at(body), 60.0, 0.0001, "60 a night beside him")
-	# He identifies plants: beside him the manzanillo's card says what it is; away from him it does not.
+	# He identifies plants. Re-pinned 2026-12-13 (fruta-roja): the card no longer reads the plant by
+	# itself beside him; beside him an unknown plant in the bag is named for the party, for good, and
+	# then its card says what it is. Away from him nothing names it.
+	var names := IdentifyKeeper.of(shell.session)
+	body.inventory.add(&"manzanillo", 1)
+	alfredo.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE * 20.0, 0.0)
+	names.check_sight()
+	assert_false(names.knows(&"manzanillo"), "alone, an unknown plant")
+	assert_false(_card(&"manzanillo", body).contains("manzanita de la muerte"), "its card tells nothing")
+	alfredo.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
+	names.check_sight()
+	assert_true(names.knows(&"manzanillo"), "he names it")
 	assert_true(_card(&"manzanillo", body).contains("manzanita de la muerte"), "he knows the plant")
 	alfredo.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE * 20.0, 0.0)
-	assert_false(_card(&"manzanillo", body).contains("manzanita de la muerte"), "alone, an unknown plant")
+	assert_true(_card(&"manzanillo", body).contains("manzanita de la muerte"), "known for good")
 	alfredo.global_position = body.global_position + Vector2(PlayerBody.TILE_SIZE, 0.0)
+	body.inventory.remove_id(&"manzanillo", 1)
 	# His heart: no running.
 	assert_false(CompanionVitals.can_run(member.state, block))
 	# A pill at dawn.

@@ -131,7 +131,8 @@ func float_over(player: PlayerBody, text: String, color: Color) -> void:
 func _on_item_handed(from_peer: int, to_peer: int, item_id: StringName) -> void:
 	if not is_instance_valid(session):
 		return
-	var item_name: String = HudText.item_name(item_id, locale)
+	# fruta-roja: an unnamed plant floats as its run's look.
+	var item_name: String = PlantLooks.name_of(item_id, session, locale)
 	if item_name.is_empty():
 		return
 	float_over(session.body(from_peer), _text.line(&"gave_float", locale) % item_name, HudStyle.CREAM)
