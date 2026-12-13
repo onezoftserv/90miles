@@ -148,6 +148,10 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"island_hash": TYPE_STRING_NAME,
 	"waiting": TYPE_ARRAY,
 	"raft": TYPE_FLOAT,
+	# los-rumbos: the party's heading at each stop of the journey (the island id, stop 1 first, empty
+	# where none was chosen) and 1 once a crossing has left the island, so its heading holds.
+	"headings": TYPE_PACKED_STRING_ARRAY,
+	"heading_locked": TYPE_INT,
 }
 ## The most players in a `waiting` list or an arrivals message: a sanity bound on a host message,
 ## not the player cap. Dropped bodies hold no place in the cap, so four connected players and dropped
@@ -1709,6 +1713,10 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 						if entry is int:
 							peers.append(entry)
 					clean[key] = peers
+			TYPE_PACKED_STRING_ARRAY:
+				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
+				if value is PackedStringArray and (value as PackedStringArray).size() <= MAX_ISLAND_INDEX:
+					clean[key] = (value as PackedStringArray).duplicate()
 	return clean
 
 

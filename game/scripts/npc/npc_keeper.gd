@@ -257,8 +257,13 @@ func _place_all() -> void:
 		# marisol: or under a palm (the sandbar's last palm in reading order).
 		if rule.stand_by_palm and not travel.island.built.palms.is_empty():
 			anchor = travel.island.built.palms[-1]
-		# Two NPCs of one island never share a cell: the second takes the next nearest.
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, cells_taken(), rule.stand_terrains)
+		# Two NPCs of one island never share a cell: the second takes the next nearest. los-rumbos: nor
+		# does an NPC stand on the arrow post's cell.
+		var occupied: Array[Vector2i] = cells_taken()
+		var post: Vector2i = RumboKeeper.cell_on(travel)
+		if post != RumboKeeper.NO_CELL:
+			occupied.append(post)
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		_cells[id] = cell
