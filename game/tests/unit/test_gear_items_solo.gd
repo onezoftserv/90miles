@@ -107,6 +107,7 @@ func test_flint_and_steel_light_a_fire_in_10_s() -> void:
 	me.crafter.advance(0.25)
 	assert_eq(_fires().size(), fires_before + 1, "a lit fire after 10 s of work")
 	assert_eq(me.inventory.count_id(&"flint_steel"), 1, "the flint never wears out")
+	assert_true(_uses_left(&"flint_steel") >= 0, "sin-cuenta: no use counted below zero")
 
 
 func test_eating_a_conch_leaves_its_horn() -> void:
