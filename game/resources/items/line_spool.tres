@@ -2,16 +2,43 @@
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://bi68es4o3wc5i" path="res://assets/art/items/line_spool.png" id="icon_line_spool"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+
+[sub_resource type="Resource" id="Has_stick"]
+script = ExtResource("4_condition")
+kind = 2
+ref_id = &"driftwood"
+scope = 0
+
+[sub_resource type="Resource" id="Take_stick"]
+script = ExtResource("2_effect")
+kind = 9
+ref_id = &"driftwood"
+
+[sub_resource type="Resource" id="Give_line"]
+script = ExtResource("2_effect")
+kind = 8
+ref_id = &"fishing_line"
+
+[sub_resource type="Resource" id="Use_rig"]
+script = ExtResource("3_use")
+action = 16
+time_s = 5.0
+conditions = Array[ExtResource("4_condition")]([SubResource("Has_stick")])
+effects = Array[ExtResource("2_effect")]([SubResource("Take_stick"), SubResource("Give_line")])
 
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_line_spool")
-description_es = "Un rollo de nylon de pescar. Pa' cordeles, lazos y pa' coser lo que se rompa."
-description_en = "A spool of fishing nylon. For lines, snares and stitching whatever tears."
+description_es = "Un rollo de nylon de pescar. Enrollao en un palito de la costa es un cordel nuevo pa' pescar."
+description_en = "A spool of fishing nylon. Wound on a stick from the shore, it's a fresh hand line."
 category = 4
 tags = Array[int]([4])
 stack_size = 5
 weight = 0.1
+uses = Array[ExtResource("3_use")]([SubResource("Use_rig")])
 id = &"line_spool"
 name_es = "Rollo de nylon"
 name_en = "Fishing line (spool)"

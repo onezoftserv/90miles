@@ -41,12 +41,17 @@ const RING_COLOR: Color = HudStyle.SUN
 ## el-pop: the gain hop's height and length.
 const HOP_PX: float = 3.0
 const HOP_S: float = 0.2
+## equipment: a worn item's mark, a green square with its outline in the slot's bottom-left corner.
+const WORN_RECT: Rect2 = Rect2(2.0, 19.0, 5.0, 5.0)
+const WORN_COLOR: Color = HudStyle.GREEN
 
 var selected: bool = false
 ## The use button would refuse this slot's use now.
 var dimmed: bool = false
 ## How much of the use hold has passed, 0 (no ring) to 1.
 var ring: float = 0.0
+## equipment: the item shown is worn (its mark is drawn).
+var worn: bool = false
 ## The key's text shows here only while the slot is selected; the count's always.
 var key_label: Label = _label(KEY_RECT, HORIZONTAL_ALIGNMENT_LEFT)
 var name_label: Label = _label(NAME_RECT, HORIZONTAL_ALIGNMENT_CENTER)
@@ -124,6 +129,10 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 		name_label.text = "" if item.sprite != null else item.get_display_name(locale).left(LETTERS)
 		count_label.text = count_text(held.count, item.durability, held.uses_left)
 		_last_use = held.count <= 1 and item.durability > 1 and held.uses_left == 1
+	var worn_now: bool = item != null and not held.is_empty() and held.worn
+	if worn_now != worn:
+		worn = worn_now
+		queue_redraw()
 	count_digits.show_text(count_label.text, HudDigits.Tone.ORANGE if _last_use else HudDigits.Tone.CREAM)
 	_show_key()
 	# el-pop: a slot that gains (a new item, or more of the one it holds) hops its icon; the first
@@ -205,6 +214,9 @@ func set_ring(value: float) -> void:
 
 
 func _draw() -> void:
+	if worn:
+		draw_rect(WORN_RECT.grow(1.0), HudStyle.OUTLINE)
+		draw_rect(WORN_RECT, WORN_COLOR)
 	if ring <= 0.0:
 		return
 	var start: float = -PI / 2.0

@@ -3,12 +3,19 @@
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
 [ext_resource type="Texture2D" uid="uid://tu320w5icbct" path="res://assets/art/items/military_belt.png" id="icon_military_belt"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="9_use"]
 
 [sub_resource type="Resource" id="Resource_mod0"]
 script = ExtResource("2_modifier")
 stat = 5
 op = 1
 value = 2.0
+
+[sub_resource type="Resource" id="Use_wear"]
+script = ExtResource("9_use")
+action = 15
+time_s = 1.0
+spends_use = false
 
 [resource]
 script = ExtResource("1_item")
@@ -18,6 +25,7 @@ description_en = "An olive-green belt with more pockets than a revendedor. Two m
 category = 5
 tags = Array[int]([5])
 weight = 0.5
+uses = Array[ExtResource("9_use")]([SubResource("Use_wear")])
 equip_slot = 7
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_mod0")])
 id = &"military_belt"

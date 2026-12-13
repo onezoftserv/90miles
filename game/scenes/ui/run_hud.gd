@@ -83,6 +83,8 @@ var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 var notice: HudNotice
 var raid_warning: RaidWarning
 var squall_forecast: SquallForecast
+## equipment: the local player warns before a squall takes the hat they wear, and says when it does.
+var worn_watch: WornWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
 var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
@@ -249,6 +251,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	squall_forecast = SquallForecast.new()
 	add_child(squall_forecast)
 	squall_forecast.bind(session, local_peer_id, notice)
+	worn_watch = WornWatch.new()
+	add_child(worn_watch)
+	worn_watch.bind(session, local_peer_id, notice)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -359,6 +364,8 @@ func set_screen_shown(value: bool) -> void:
 		raid_warning.screen_shown = value
 	if squall_forecast != null:
 		squall_forecast.screen_shown = value
+	if worn_watch != null:
+		worn_watch.screen_shown = value
 	if companion_badges != null:
 		companion_badges.set_screen_shown(value)
 	floats.screen_shown = value

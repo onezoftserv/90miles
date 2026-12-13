@@ -266,16 +266,17 @@ func tick(delta: float) -> void:
 
 
 ## How fast this player works `recipe` beside its own speed: the background's REPAIR_SPEED for a
-## mend, its BUILD_SPEED for anything else (1 with no background), times the work factor of a song
-## they hear (sabor; 1 with none).
+## mend, its BUILD_SPEED for anything else (1 with no background), times what they carry and wear,
+## times the work factor of a song they hear (sabor; 1 with none).
 func work_factor(recipe: RecipeData) -> float:
 	var data := background()
 	if recipe == null:
 		return song_factor()
 	var repair: bool = recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR
 	var stat: ModifierData.Stat = ModifierData.Stat.REPAIR_SPEED if repair else ModifierData.Stat.BUILD_SPEED
-	# los-recuerdos: a keepsake the player carries works too (the almendrón key: building x1.2).
-	var kept: float = Recuerdos.holder_factor(body, stat)
+	# los-recuerdos: a keepsake the player carries works too (the almendrón key: building x1.2);
+	# equipment: so does a tool (the pliers: building x1.5), each item once.
+	var kept: float = Equipo.factor(body, stat, ModifierData.Context.ON_LAND)
 	if data == null:
 		return kept * song_factor()
 	var factor: float = data.factor(stat)

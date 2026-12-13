@@ -1203,7 +1203,8 @@ func _swim(body: PlayerBody, delta: float) -> void:
 	# clinging to a broken raft's tube.
 	var row: FloatRow = _float_row(body)
 	body.meters.spend_energy(tuning.pace_drain_per_s * route.swim_drain_multiplier * (row.sea_drain_factor if row != null else 1.0) * delta)
-	if body.meters.energy <= EPSILON_S:
+	# equipment: a worn life vest keeps a rider with no energy afloat (FLOAT_AT_ZERO_ENERGY).
+	if body.meters.energy <= EPSILON_S and not Equipo.has_capability(body, DataEnums.Capability.FLOAT_AT_ZERO_ENERGY):
 		body.meters.harm(tuning.drown_health_per_s * (row.drown_factor if row != null else 1.0) * delta, DeathCause.DROWNING)
 	if integrity.intact() and deck_rect().has_point(body.global_position):
 		body.global_position = _edge_outside(body.global_position, deck_rect())
