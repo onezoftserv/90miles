@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_tuning")
 from_stage = 1
-after_s = Array[float]([150.0, 300.0, 450.0])
+after_s = Array[float]([120.0, 240.0, 360.0])
 party_stretch = 0.5
 crossing_stages = Array[int]([2, 4, 6])
 cloud_from_level = 2
