@@ -37,6 +37,7 @@
 - [x] 6.3 Run bot: `heading` policy (`first`, `main`, a chain id, `random`) and the well as a water source; verify `test_run_bot.gd` passes (re-pin the seed in the GUT context if the fork moves it)
 - [x] 6.4 Bands: seeds 1–40 solo and 1–20 four with `--heading=main` (the reef) and `--heading=lighthouse_caridad`; record in design.md, tune if out of band (recorded; no tuning: every gap is inside paired-seed noise)
 - [x] 6.5 Import twice, smoke run, the related unit tests and `openspec validate el-faro`
+- [x] 6.6 The four-player check's mango (D11): `WorldItem.attach_sync` (count, spawn state and on change), added by the session's pick-up spawn; `test_world_item_count_net.gd` (a client follows a take that leaves some, a joiner sees what is left) and `test_world_item_count_solo.gd`; every `*_net.gd` file passes
 
 ## 7. Docs
 

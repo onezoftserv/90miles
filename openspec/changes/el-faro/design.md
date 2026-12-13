@@ -79,6 +79,10 @@ People follow their rules, which name `reef_traps`: Mirta's stall stands on the 
 
 The bot gets a heading policy: `first` (default: the deal's first offer, no turn), `main` (the stop's main line), a chain id (turn to it when it is offered) or `random` (its own dice). It turns the heading at the post as a player does. On an island with a well it draws cups as it takes a still's: when thirsty, and while it carries fewer than its spare drinks. **Why:** the bands must hold for a party that does not care where it goes (`first`) and for one that always picks the easier island.
 
+### D11. What is left of a pick-up reaches every peer
+
+The four-player check (`coop_full_run`, seed 1, which turns to the lighthouse) failed at island 4's raft: the host's presses at the raft site took one of the garden's two mangoes, and every client still drew two. A take that leaves some behind changed the count on the host alone; so did a crab's or a gull's theft and a piece burnt on the ground. The session now gives every pick-up it spawns a synchronizer for its count (spawn state and on change, as the fires' sticks and the rain catchers have), so a client follows each change and a joiner gets what is left. **Why:** the lighthouse's garden lays the first stack of two by a raft site; the bug is older than the garden, and the fix belongs where every pick-up is made, not in the garden. A stack of one, taken whole, never needed it (the spawner removes it everywhere).
+
 ## Risks / Trade-offs
 
 - **The lighthouse is easier than the reef at island 4** (water without limit, no patrol). That is the design ("the breath"), and the price is the stay clock: drawing ten cups takes over three minutes of a norte that greys the sky at two. The bands are measured with `first` and with the lighthouse always taken; see Bands.
