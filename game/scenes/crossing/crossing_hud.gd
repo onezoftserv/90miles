@@ -258,9 +258,10 @@ func current_line(locale: String = Habla.locale) -> String:
 		return HudText.pick(text.broke_refloat, locale) % crossing.tuning.refloat_count
 	if now < _refloated_line_until_s:
 		return HudText.pick(text.refloated, locale)
-	# el-estrecho: the Strait's opening line, as the final crossing starts (letra-entera: page by page).
+	# el-estrecho: the Strait's opening line, as the final crossing starts (letra-entera: page by page;
+	# la-farera: with the beam's page after the others when Caridad's lamp lights it).
 	if crossing.in_strait:
-		var opening: String = EstrechoTuning.standard().opening_line(now, locale)
+		var opening: String = EstrechoTuning.standard().opening_line(now, locale, crossing.lamp_lit)
 		if not opening.is_empty():
 			return opening
 	# el-guardacostas: the cutter's warning, its loudhailer and how its pass ended (its window holds no

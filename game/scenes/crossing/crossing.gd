@@ -115,6 +115,9 @@ var fe: FalseShore = FalseShore.new()
 var cutter: CrossingCutter = CrossingCutter.new()
 ## el-estrecho: true once this crossing rides the Strait's current (the final crossing, plan known).
 var in_strait: bool = false
+## la-farera: true once this crossing rides a Strait lit by Caridad's lamp (the run flag
+## EstrechoTuning.beam_flag, read from this peer's copy of the run's flags as the Strait starts).
+var lamp_lit: bool = false
 ## la-jefa-avisa: the index of the tiger's pass in the plan (TigerPass), or -1; every peer holds it
 ## (the play state's "boss"). `boss_hit` is what it takes unshooed (host).
 var boss_pass: int = -1
@@ -337,11 +340,18 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 ## el-estrecho (crossing "The Strait"): on the final crossing (the session's island keeper says so, as
 ## it does for the false lights), once the plan is known, the vessel rides the Strait's current: its
 ## route becomes a copy with the Gulf Stream's push. Every peer works it out; nothing is sent. Once.
+## la-farera: with Caridad's lamp lit this run (the host's run flags, mirrored to every client and a
+## joiner), the push is eased (EstrechoPass.strait_route) and the beam is drawn (FaroBeamView).
 func enter_strait() -> void:
 	if in_strait or plan == null or route == null or not fe.is_final(self):
 		return
 	in_strait = true
-	route = EstrechoPass.strait_route(route)
+	var estrecho := EstrechoTuning.standard()
+	var session_now := session()
+	lamp_lit = session_now != null and estrecho.lit_by(session_now.run_record)
+	route = EstrechoPass.strait_route(route, estrecho, lamp_lit)
+	if lamp_lit and get_node_or_null(NodePath(String(FaroBeamView.NODE_NAME))) == null:
+		add_child(FaroBeamView.create(estrecho))
 
 
 func peers() -> Array[int]:

@@ -336,6 +336,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"domino_title": PackedStringArray("Candado de dominó", "Domino padlock"),
 &"domino_tried": PackedStringArray("Probaste: %s", "You tried: %s"),
 &"domino_turn": PackedStringArray("[%s][%s] Girar la ficha", "[%s][%s] Turn the tile"),
+&"choice_foot": PackedStringArray("[%s] Decir  [%s] Salir", "[%s] Say it  [%s] Leave"),
+&"choice_head": PackedStringArray("%s espera tu respuesta", "%s waits for your answer"),
 &"trade_foot": PackedStringArray("[%s] Cambiar  [%s] Salir", "[%s] Trade  [%s] Leave"),
 &"trade_gift": PackedStringArray("Regalarle 1 de %s", "Give 1 of %s as a gift"),
 &"trade_gift_none": PackedStringArray("Regalarle algo", "Give a gift"),

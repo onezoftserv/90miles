@@ -15,6 +15,11 @@ chance = 0.2
 min_island = 5
 max_island = 6
 
+[sub_resource type="Resource" id="Rule_lighthouse"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"lighthouse_caridad"])
+poi_id = &"keepers_house"
+
 [sub_resource type="Resource" id="Modifier_heal"]
 script = ExtResource("4_modifier")
 stat = 19
@@ -76,7 +81,7 @@ category = 1
 age = 67
 dialogue_mode = 1
 dialogue_id = &"alfredo_talk"
-spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_rocks"), SubResource("Rule_lighthouse")])
 companion = SubResource("Companion_alfredo")
 ending_flags = Array[StringName]([&"companion_alfredo_alive", &"companion_alfredo_left_behind"])
 ending_roles = Array[ExtResource("5_role")]([SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_stayed")])

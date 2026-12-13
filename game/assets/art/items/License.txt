@@ -63,3 +63,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cargador_solar.png (a small solar panel in a grey frame, one cell cracked, its cable ending in a plug), reloj_del_tio.png (a wind-up wristwatch: steel case, cream face, black hands, a red seconds hand, brown leather strap). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas letter icon (la-farera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: carta_de_caridad.png (an old sealed envelope, its flap folded down, two lines of ink handwriting and a stamp in the corner). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/carta_de_caridad.png; made by tools/art/items.py from tools/art/item_icons.json.

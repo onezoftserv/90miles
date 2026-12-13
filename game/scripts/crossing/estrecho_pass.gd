@@ -8,7 +8,8 @@ extends RefCounted
 ## `min_shark_passes` shark passes, made from the flotsam (else debris, else other hazard) beats
 ## nearest the rolled plan's middle, or new ones at free times there; and the cutter's last pass,
 ## wanted at the start of the last stretch. Pure: sides come from a generator seeded from the plan,
-## so the crossing's own takes no draw. Clients receive the plan. `strait_route` is the Gulf Stream every peer applies to a vessel on the final crossing.
+## so the crossing's own takes no draw. Clients receive the plan. `strait_route` is the Gulf Stream every peer applies to a vessel on the final crossing
+## (la-farera: eased under Caridad's beam).
 
 const SALT: int = 0xe57ec0
 const SQUALL_ID: StringName = &"squall"
@@ -58,15 +59,24 @@ static func built(plan: CrossingPlan, tuning: CrossingTuning, estrecho: Estrecho
 
 
 ## A copy of `route` riding the Strait's current, for a vessel with less of its own; swimmers' routes
-## and routes with as much or more come back as they are.
-static func strait_route(route: RouteData, estrecho: EstrechoTuning = null) -> RouteData:
+## and routes with as much or more come back as they are. la-farera: under Caridad's beam (`lit`) the
+## Strait's push is `beam_current_factor` of it.
+static func strait_route(route: RouteData, estrecho: EstrechoTuning = null, lit: bool = false) -> RouteData:
 	if estrecho == null:
 		estrecho = EstrechoTuning.standard()
-	if route == null or route.riders_swim or route.current_tiles_per_s >= estrecho.current_tiles_per_s:
+	var push: float = strait_push(estrecho, lit)
+	if route == null or route.riders_swim or route.current_tiles_per_s >= push:
 		return route
 	var copy := route.duplicate() as RouteData
-	copy.current_tiles_per_s = estrecho.current_tiles_per_s
+	copy.current_tiles_per_s = push
 	return copy
+
+
+## la-farera: the Strait's push, tiles a second east: `current_tiles_per_s`, times `beam_current_factor`
+## under Caridad's beam (`lit`).
+static func strait_push(estrecho: EstrechoTuning, lit: bool) -> float:
+	var push: float = maxf(estrecho.current_tiles_per_s, 0.0)
+	return push * clampf(estrecho.beam_current_factor, 0.0, 1.0) if lit else push
 
 
 ## How many beats of `kind` `plan` holds.
