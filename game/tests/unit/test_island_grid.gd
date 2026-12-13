@@ -107,3 +107,40 @@ func test_the_chamfer_walk_wades_cuts_no_corner_and_never_swims() -> void:
 	assert_eq(walk[grid.index_of(Vector2i(2, 0))], -1, "no diagonal past the deep cell at (1, 0) and (2, 1)")
 	assert_eq(walk[grid.index_of(Vector2i(4, 0))], -1, "deep water is never walked")
 	assert_eq(walk[grid.index_of(Vector2i(1, 0))], -1, "the deep cell itself")
+
+
+# el-manglar: the cost mask of a terrain grid and a walk that counts the roots' half speed.
+func _costed(rows: Array[String]) -> Dictionary:
+	var kinds: Dictionary[String, int] = {".": T.BEACH, "-": T.SHALLOWS, "~": T.DEEP, ";": T.MANGROVE, ":": T.HAMMOCK}
+	var grid := IslandGrid.new(rows[0].length(), rows.size())
+	var terrain := PackedInt32Array()
+	for row: String in rows:
+		for k: int in row.length():
+			terrain.append(kinds[row[k]])
+	return {"grid": grid, "terrain": terrain, "costs": grid.walk_costs(terrain)}
+
+
+func test_the_walk_costs_are_the_walkable_mask_without_mangrove() -> void:
+	var made: Dictionary = _costed([
+		".~..:",
+		"--~..",
+	])
+	var grid: IslandGrid = made["grid"]
+	assert_eq(made["costs"], grid.mask_of(made["terrain"], IslandLayout.WALKABLE), "no mangrove: the 0/1 mask as before")
+
+
+func test_a_step_into_the_mangrove_costs_twice() -> void:
+	var made: Dictionary = _costed([
+		".;;;:",
+		".....",
+		"~~~~~",
+	])
+	var grid: IslandGrid = made["grid"]
+	var costs: PackedInt32Array = made["costs"]
+	assert_eq(costs[grid.index_of(Vector2i(1, 0))], IslandGrid.MANGROVE_WALK_COST, "the roots cost 2")
+	assert_eq(costs[grid.index_of(Vector2i(4, 0))], 1, "the hammock is dry ground at full speed")
+	assert_eq(costs[grid.index_of(Vector2i(0, 2))], 0, "deep water cannot be walked")
+	var walk: PackedInt32Array = grid.chamfer_walk(costs, Vector2i(0, 0))
+	assert_eq(walk[grid.index_of(Vector2i(1, 0))], 4, "one step into the roots: 2 half-tiles at half speed")
+	assert_eq(walk[grid.index_of(Vector2i(3, 0))], 11, "along the sand (5) and a diagonal up into the roots (6) beats three steps through them (12)")
+	assert_eq(walk[grid.index_of(Vector2i(4, 0))], 10, "round the roots on the sand to the hammock: two diagonals and two straight")

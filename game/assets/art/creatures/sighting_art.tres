@@ -6,6 +6,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/turtle_frames.tres" id="4_turtle"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/wreck_frames.tres" id="5_wreck"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/almendron_frames.tres" id="6_car"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/esquife_frames.tres" id="7_skiff"]
 
 [resource]
 script = ExtResource("1_art")
@@ -14,7 +15,8 @@ fishing_boat = ExtResource("3_boat")
 turtle = ExtResource("4_turtle")
 route_frames = Dictionary[StringName, SpriteFrames]({
 &"wreck_repair": ExtResource("5_wreck"),
-&"almendron": ExtResource("6_car")
+&"almendron": ExtResource("6_car"),
+&"esquife": ExtResource("7_skiff")
 })
 crossing_pod_offsets = Array[Vector2]([Vector2(-50, -10), Vector2(46, 8)])
 crossing_pod_phases = Array[int]([0, 1])

@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_hardwood"]
+script = ExtResource("2_spawn")
+ref_id = &"hardwood"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([9])
+within_tiles = 4
+group = &"hamaca"
+
+[sub_resource type="Resource" id="Resource_grass"]
+script = ExtResource("2_spawn")
+ref_id = &"dry_grass"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([9])
+within_tiles = 4
+group = &"hamaca"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([9])
+within_tiles = 4
+group = &"hamaca"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"hamaca_dura"
+name_es = "El monte firme"
+name_en = "The hardwood hammock"
+description_es = "Un parche de tierra seca en el medio del manglar, con caobas viejas y una hamaca podrida colgá entre dos de ellas. Lo único seco en to' el cayo: aquí sí se puede prender candela."
+description_en = "A patch of dry ground in the middle of the mangrove, with old mahoganies and a rotten hammock slung between two of them. The only dry ground on the whole key: here you can light a fire."
+category = 2
+placement = 0
+min_distance_tiles = 12
+anchor_terrain = Array[int]([9])
+stands = true
+rows_behind = 1
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_hardwood"), SubResource("Resource_grass"), SubResource("Resource_rope")])
+features = Array[int]([5])

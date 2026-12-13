@@ -178,7 +178,9 @@ var players: int = 1
 var run_seed: int = 1
 ## el-faro: the heading at a fork (the table's --heading): "first" keeps the deal's first offer and
 ## never turns the post, "main" turns to the stop's main line, a chain id turns to that chain when the
-## fork offers it, "random" turns to an offer of its own dice, once per fork.
+## fork offers it, "random" turns to an offer of its own dice, once per fork. el-manglar: choices
+## joined by "+" are tried in order at each fork ("mangrove_maze+main": the mangrove at island 3,
+## the main line at island 4); a fork none of them answers keeps the deal's first offer.
 var heading: String = "first"
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
 ## piece of flotsam): the attentive and the rusher 0.85, the idle 0.
@@ -715,6 +717,9 @@ func _enter_island() -> void:
 			# Wading is swimming (3 energy a second): only where there is no way round.
 			if TerrainQuery.is_water(ground):
 				_land.set_point_weight_scale(cell, 12.0)
+			# el-manglar: the roots halve the walk, so a way through them costs what it takes.
+			elif MovementModel.ground_factor(ground) < 1.0:
+				_land.set_point_weight_scale(cell, 1.0 / MovementModel.ground_factor(ground))
 	_dry = AStarGrid2D.new()
 	_dry.region = _land.region
 	_dry.cell_size = Vector2.ONE
@@ -726,6 +731,7 @@ func _enter_island() -> void:
 		for x: int in _built.size.x:
 			var cell := Vector2i(x, y)
 			_dry.set_point_solid(cell, _land.is_point_solid(cell) or TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+			_dry.set_point_weight_scale(cell, _land.get_point_weight_scale(cell))
 	_claims.clear()
 	_bad.clear()
 	_known.clear()
@@ -2236,16 +2242,21 @@ func _heading_goal(travel: IslandTravel) -> StringName:
 	var offered: Array[StringName] = Journey.offers(index, travel.run_seed())
 	if offered.size() < 2:
 		return &""
-	match heading:
-		"first":
-			return offered[0]
-		"main":
-			return Journey.island_id(index) if offered.has(Journey.island_id(index)) else offered[0]
-		"random":
-			if not _random_heading.has(index):
-				_random_heading[index] = offered[_dice.randi_range(0, offered.size() - 1)]
-			return _random_heading[index]
-	return StringName(heading) if offered.has(StringName(heading)) else offered[0]
+	for choice: String in heading.split("+", false):
+		match choice:
+			"first":
+				return offered[0]
+			"main":
+				if offered.has(Journey.island_id(index)):
+					return Journey.island_id(index)
+			"random":
+				if not _random_heading.has(index):
+					_random_heading[index] = offered[_dice.randi_range(0, offered.size() - 1)]
+				return _random_heading[index]
+			_:
+				if offered.has(StringName(choice)):
+					return StringName(choice)
+	return offered[0]
 
 
 # The agent's own still on this island, or null once it is gone.

@@ -14,6 +14,10 @@ const DRAG_SPEED: float = 2.0
 ## A dragged body stops this close (tiles) to the dragger.
 const DRAG_STOP_DISTANCE: float = 0.5
 
+## el-manglar: the roots halve a player's speed on land in every posture (ISLANDS §3 "slow
+## movement"); energy per second is unchanged, so a tile through them costs twice.
+const MANGROVE_SPEED_FACTOR: float = 0.5
+
 const RUN_ENERGY_PER_S: float = 0.5
 const SWIM_ENERGY_PER_S: float = 3.0
 const DIVE_ENERGY_COST: float = 10.0
@@ -53,6 +57,7 @@ func step(terrain: DataEnums.Terrain, current: Vector2, energy: float, intent: M
 	else:
 		_end_dive(false)
 		_dive_locked = false
+		stride *= ground_factor(terrain)
 		if energy <= EXHAUSTED_EPSILON:
 			result.movement = MovementStep.Move.CRAWL
 			result.velocity = stride * CRAWL_SPEED
@@ -71,6 +76,11 @@ func step(terrain: DataEnums.Terrain, current: Vector2, energy: float, intent: M
 
 	result.energy_spent = minf(cost, maxf(energy, 0.0))
 	return result
+
+
+## el-manglar: what the ground under a player on land does to their own speed: the roots halve it.
+static func ground_factor(terrain: DataEnums.Terrain) -> float:
+	return MANGROVE_SPEED_FACTOR if terrain == DataEnums.Terrain.MANGROVE else 1.0
 
 
 ## A downed body being dragged: 2 tiles/s toward the dragger, stopping DRAG_STOP_DISTANCE short
