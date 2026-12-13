@@ -122,7 +122,7 @@ static func is_fork(index: int, run_seed: int) -> bool:
 
 ## los-rumbos: the player-visible name of island `id` (a handmade layout or a chain) in `locale`, as
 ## its content file names it; the id itself when the catalog knows neither.
-static func island_name(id: StringName, locale: String = "es") -> String:
+static func island_name(id: StringName, locale: String = Habla.locale) -> String:
 	var catalog: ContentCatalog = GameState.content
 	if catalog != null:
 		for kind: StringName in [&"islands", &"chains"]:
