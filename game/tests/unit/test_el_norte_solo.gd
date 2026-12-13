@@ -78,6 +78,20 @@ func test_no_norte_before_the_first_reef_and_a_level_at_each_threshold() -> void
 		assert_eq(TUNING.level_for(TUNING.after_s[i], 1), i + 1, "level %d at %.0f s" % [i + 1, TUNING.after_s[i]])
 		assert_eq(TUNING.level_for(TUNING.after_s[i], 4), i + 1, "the same on the last reef")
 	assert_eq(TUNING.level_for(100000.0, 2), TUNING.levels(), "it stops at the top level")
+	# A bigger party's thresholds come later by the stretch per player past the first; solo's never.
+	var four: float = 1.0 + TUNING.party_stretch * 3.0
+	assert_eq(TUNING.level_for(TUNING.after_s[0], 1, 1), 1, "solo is the plain clock")
+	assert_eq(TUNING.level_for(TUNING.after_s[0] * four, 1, 4), 1, "four players at the stretched threshold")
+	if TUNING.party_stretch > 0.0:
+		assert_eq(TUNING.level_for(TUNING.after_s[0], 1, 4), 0, "not yet for four at solo's")
+	var stretched := NorteTuning.new()
+	stretched.from_stage = 1
+	stretched.after_s = [100.0, 200.0]
+	stretched.party_stretch = 0.5
+	assert_eq(stretched.level_for(149.0, 1, 2), 0, "two players: 150 s for level 1")
+	assert_eq(stretched.level_for(150.0, 1, 2), 1)
+	assert_eq(stretched.level_for(250.0, 1, 4), 1, "four players: 250 s for level 1, 500 s for level 2")
+	assert_eq(stretched.level_for(500.0, 1, 4), 2)
 	assert_eq(TUNING.stages_at(0), 0)
 	for level: int in range(1, TUNING.levels() + 1):
 		assert_eq(TUNING.stages_at(level), TUNING.crossing_stages[level - 1])
@@ -118,6 +132,7 @@ func test_a_solo_reef_stay_raises_the_level_and_the_sandbar_never_does() -> void
 	await wait_physics_frames(3)
 	var spawner := session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
 	assert_eq(spawner.stage, 0, "the sandbar is stage 0")
+	assert_eq(spawner.norte_party, 1, "the island began with one player")
 	spawner.world.stay_s = 5000.0
 	spawner._physics_process(0.0)
 	assert_eq(session.sky.norte, 0, "the sandbar's sea never builds")
@@ -131,6 +146,13 @@ func test_a_solo_reef_stay_raises_the_level_and_the_sandbar_never_does() -> void
 		spawner._physics_process(0.0)
 		assert_eq(session.sky.norte, i + 1)
 		assert_eq(Crossing.norte_stages(session), TUNING.crossing_stages[i], "the crossing out adds the level's stages")
+	if TUNING.party_stretch > 0.0:
+		spawner.world.stay_s = 0.0
+		spawner._physics_process(0.0)
+		spawner.norte_party = 4
+		spawner.world.stay_s = TUNING.after_s[0]
+		spawner._physics_process(0.0)
+		assert_eq(session.sky.norte, 0, "a party of four's norte comes later")
 
 
 func test_a_rougher_sea_rolls_a_longer_meaner_crossing() -> void:

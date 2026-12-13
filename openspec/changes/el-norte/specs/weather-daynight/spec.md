@@ -1,12 +1,17 @@
 ## ADDED Requirements
 
 ### Requirement: El norte
-On an island at ramp stage 1 or later (island 3, the first reef, and every island after it), the sea SHALL build with the party's stay there: the seconds with a raft on the beach that la-vigilancia counts (`CreatureWorld.stay_s`; the time it takes to build a raft does not count, a raft beached on landing counts from the landing). The norte level is the number of thresholds in the data (`norte_tuning.tres` `after_s`, rising) the stay has reached, from 0 (calm) to the number of thresholds; islands before the first reef never build. The host writes the level on the sky (`WorldSky.norte`) whenever it changes, and the sky's state carries it to clients under the optional key `norte` (a host state without it reads 0; one whose value is not an integer is refused). A new island, a restarted one included, starts at 0. Ashore only the grey sky reads it ("The norte's grey sky"): no meter, creature or patrol does. With exactly 1 player, offline, the same holds.
+On an island at ramp stage 1 or later (island 3, the first reef, and every island after it), the sea SHALL build with the party's stay there: the seconds with a raft on the beach that la-vigilancia counts (`CreatureWorld.stay_s`; the time it takes to build a raft does not count, a raft beached on landing counts from the landing). The norte level is the number of thresholds in the data (`norte_tuning.tres` `after_s`, rising: 180, 360 and 540 s) the stay has reached, from 0 (calm) to the number of thresholds; islands before the first reef never build. For a party of more than one, every threshold comes later by the data's `party_stretch` (0.25) of it for each player past the first, counted from the players alive when the island began (a death on the island does not bring the norte on sooner): four players' levels come at 315, 630 and 945 s. The host writes the level on the sky (`WorldSky.norte`) whenever it changes, and the sky's state carries it to clients under the optional key `norte` (a host state without it reads 0; one whose value is not an integer is refused). A new island, a restarted one included, starts at 0. Ashore only the grey sky reads it ("The norte's grey sky"): no meter, creature or patrol does. With exactly 1 player, offline, the same holds.
 
 #### Scenario: Solo on a reef
 - **GIVEN** one offline player on island 3 with a raft on the beach
 - **WHEN** the stay reaches each threshold
 - **THEN** the sky's norte level is 1, then 2, then 3
+
+#### Scenario: Four players get longer
+- **GIVEN** four players on island 4 with a raft on the beach
+- **WHEN** the stay reaches 360 s, then 630 s
+- **THEN** the norte level is 1 at 360 s and 2 at 630 s
 
 #### Scenario: Never on the coast
 - **GIVEN** a solo player on the sandbar or the coast cay
