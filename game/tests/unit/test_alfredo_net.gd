@@ -2,8 +2,9 @@ extends GutTest
 ## alfredo with a host and a client over ENet on localhost (NetHarness): his standing figure is on
 ## both peers; the client's player talks him into the party on the host and his body reaches the
 ## client with his pills; the client's player hands him a bottle through the host and the client sees
-## the count; beside him the client's own item card knows an unknown plant (read from his synced
-## body); a dawn with no pill on the host reaches the client as his call and his badge. A test copy
+## the count; beside him an unknown plant in the client's player's bag is named for the party by
+## the host and the client's own item card knows it; a dawn with no pill on the host reaches the
+## client as his call and his badge. A test copy
 ## of the sandbar stands in for his reef cay as island 2 (his rule is opened for it in the cache).
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
@@ -100,10 +101,18 @@ func test_his_pills_his_plants_and_his_heart_reach_every_peer() -> void:
 	assert_eq(host_keeper.members[ALFREDO].state.doses, 4, "taken on the host")
 	assert_true(await wait_until(func() -> bool: return on_client.doses == 4, TIMEOUT_S), "and seen on the client")
 	assert_true(await wait_until(func() -> bool: return NpcKeeper.of(client).last_heard.has(&"alfredo_dose_given_1"), TIMEOUT_S), "the giver hears him")
-	# Beside him, the client's own card knows the manzanillo.
+	# Beside him, an unknown plant in the client's player's bag is named for the party on the host,
+	# and the client's own card then knows it. Re-pinned 2026-12-13 (fruta-roja's crossing fix): the
+	# identify keeper now lasts across crossings, so after the trip to island 2 the client's card no
+	# longer reads every plant as itself (it had no keeper); it reads what the party knows, as the
+	# solo test does.
 	var own: PlayerBody = client.body(client_id)
 	var manzanillo := GameState.content.get_entry(&"items", &"manzanillo") as ItemData
 	var tuning := load(ItemCardTuning.STANDARD_PATH) as ItemCardTuning
+	alfredo_host.global_position = on_host.global_position + Vector2(8.0, 0.0)
+	on_host.inventory.add(&"manzanillo", 1)
+	own.inventory.add(&"manzanillo", 1)
+	assert_true(await wait_until(func() -> bool: return IdentifyKeeper.of(host).knows(&"manzanillo"), TIMEOUT_S), "the host names it beside him")
 	assert_true(await wait_until(func() -> bool:
 		return ItemCardText.build(manzanillo, null, own, tuning, HudText.load_default()).text().contains("manzanita de la muerte"), TIMEOUT_S), "the client reads the plant beside him")
 	# A dawn with no pill: the host decides, the client hears it and its badge asks for pills.
