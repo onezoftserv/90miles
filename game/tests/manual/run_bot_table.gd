@@ -32,8 +32,9 @@ var sight: float = -1.0
 var meta_parts: PackedStringArray = ["keepsakes", "carry", "boosts"]
 ## agua-dulce: -1 the policy's own knowledge of the water techniques, 0 none, 1 all (RunBot.water).
 var water: int = -1
-## el-norte: --norte-hurry=0 keeps the careful bot waiting for its still's cup through the norte (RunBot.norte_hurry).
-var norte_hurry: bool = true
+## el-norte: --norte-hurry=1 has the careful bot stop waiting for its still's cup at the norte's first
+## level (RunBot.norte_hurry; off by default: the grey sky ends the wait).
+var norte_hurry: bool = false
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
 var _kept: Array[Resource] = []
 

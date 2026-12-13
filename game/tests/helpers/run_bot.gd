@@ -161,10 +161,11 @@ var policy: Policy = Policy.ATTENTIVE
 var water: int = -1
 ## Whether this run uses the still and distilling (set from `water` and the policy).
 var knows_water: bool = false
-## el-norte: true (the table's default, `--norte-hurry=1`), a careful player hurries off an island
-## once its norte comes (the sea starts building): it stops waiting for its still's next cup (it
-## still drinks, eats and picks up what is at hand). false: it waits as if the norte meant nothing.
-var norte_hurry: bool = true
+## el-norte: false (the default), a careful player keeps waiting for its still's next cup while the
+## sun is on it, and the norte's grey sky ends the wait (SolarStill.sunny). true (`--norte-hurry=1`,
+## an experiment): it stops waiting for the cup as soon as the norte's first level comes (it still
+## drinks, eats and picks up what is at hand).
+var norte_hurry: bool = false
 var players: int = 1
 var run_seed: int = 1
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
@@ -2229,7 +2230,8 @@ func _still_down(agent: Agent) -> bool:
 # la-sequia: whether `agent`'s still is worth one more wait before the launch: the agent carries
 # fewer drinks than it likes to and has room for a cup, the still has room and the sun on it now,
 # its next cup comes before the daylight ends, no raid is on and the agent is not hungry.
-# el-norte: never once the island's norte has come (the careful player hurries off).
+# el-norte: never under the norte's grey sky (the still counts no sun), nor once the norte has come
+# when the bot hurries (`--norte-hurry=1`).
 func _cup_worth_waiting(agent: Agent) -> bool:
 	var still: SolarStill = _own_still(agent)
 	var body := agent.body
@@ -2250,9 +2252,9 @@ func _cup_room(agent: Agent, still: SolarStill) -> bool:
 	return agent.body.inventory.room_for(cup) == Inventory.Room.ROOM_OK
 
 
-# el-norte: whether a careful player hurries off this island: its sea has started building. A
-# hurried player still drinks, eats and picks up what is at hand, as before; it only stops waiting
-# for its still's next cup.
+# el-norte (`--norte-hurry=1` only): whether a careful player hurries off this island: its sea has
+# started building. A hurried player still drinks, eats and picks up what is at hand, as before; it
+# only stops waiting for its still's next cup.
 func _hurried() -> bool:
 	return norte_hurry and policy == Policy.ATTENTIVE and sky != null and sky.norte >= 1
 
