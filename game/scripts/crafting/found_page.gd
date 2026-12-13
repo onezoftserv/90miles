@@ -18,3 +18,7 @@ const SELF: Script = FoundPage
 ## la-foto: whether a companion who finds texts lays it on more islands (tania's TEXT_FIND_RATE);
 ## a one-off object (Ramón's photo) is false.
 @export var scaled_by_finds: bool = true
+## los-encargos: a run flag the page waits for: laid only on islands that load while the flag is set
+## (Yunior's charger and his uncle's watch, while he travels with the party); an island that loads
+## without it neither gets the page nor counts. Empty: no flag asked.
+@export var while_flag: StringName = &""

@@ -1,10 +1,10 @@
 class_name CompanionBadge
 extends Control
 ## companion-badge: one companion on the HUD, a thin dark window of two lines: the companion's name
-## and, under it, a health bar over a thinner thirst bar (as a teammate's block) beside what they
-## need now ("Tiene sed", "No puede caminar", "Pide sábila"). A companion with no meters shows no
-## bars; one who is gone shows only the name, greyed, and the line. It shows what CompanionBadges
-## hands it and reads nothing itself.
+## and, under it, a health bar over a thinner row that holds the thirst bar and, beside it, the
+## hunger bar (la-jama), next to what they need now ("Tiene sed", "No puede caminar", "Pide
+## sábila"). A companion with no meters shows no bars; one who is gone shows only the name, greyed,
+## and the line. It shows what CompanionBadges hands it and reads nothing itself.
 
 const PANEL_STYLE: StringName = &"HudPanelTight"
 const PAD: Vector2 = Vector2(3.0, 1.0)
@@ -19,6 +19,8 @@ var need: String = ""
 var need_kind: CompanionNeed.Kind = CompanionNeed.Kind.NONE
 var health_share: float = 0.0
 var thirst_share: float = 0.0
+## la-jama: the hunger bar's share.
+var hunger_share: float = 0.0
 var bars_shown: bool = false
 
 var panel: PanelContainer = PanelContainer.new()
@@ -49,6 +51,7 @@ func show_state(state: CompanionState, display_name: String, kind: CompanionNeed
 	bars_shown = state.has_meters and state.alive
 	health_share = state.health_share() if bars_shown else 0.0
 	thirst_share = state.thirst_share() if bars_shown else 0.0
+	hunger_share = state.hunger_share() if bars_shown else 0.0
 	name_label.text = display_name
 	need_label.text = need_line
 	if kind == CompanionNeed.Kind.GONE:
@@ -67,12 +70,16 @@ func summary() -> String:
 	return ("%s %s %s" % [shown_name, bars, need]).strip_edges()
 
 
-## The health bar's and the thirst bar's rects, in the badge's own coordinates.
+## The health bar's, the thirst bar's and the hunger bar's rects, in the badge's own coordinates:
+## thirst and hunger share the row under the health bar, a pixel apart (la-jama).
 func bar_rects() -> Array[Rect2]:
 	var top: float = PAD.y + LINE_PX + 1.0
+	var row: float = top + tuning.health_bar_px + 1.0
+	var thirst_width: float = floorf((tuning.bar_width_px - 1.0) * 0.5)
 	return [
 		Rect2(PAD.x, top, tuning.bar_width_px, tuning.health_bar_px),
-		Rect2(PAD.x, top + tuning.health_bar_px + 1.0, tuning.bar_width_px, tuning.thirst_bar_px),
+		Rect2(PAD.x, row, thirst_width, tuning.thirst_bar_px),
+		Rect2(PAD.x + thirst_width + 1.0, row, tuning.bar_width_px - thirst_width - 1.0, tuning.thirst_bar_px),
 	]
 
 
@@ -95,6 +102,7 @@ func _draw() -> void:
 	var rects: Array[Rect2] = bar_rects()
 	_bar(rects[0], health_share, tuning.health_color)
 	_bar(rects[1], thirst_share, tuning.thirst_color)
+	_bar(rects[2], hunger_share, tuning.hunger_color)
 
 
 # A sliver never reads as empty: any share above 0 fills one whole pixel at least.

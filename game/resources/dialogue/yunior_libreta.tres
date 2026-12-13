@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_yunior_libreta_1"]
+script = ExtResource("3_line")
+id = &"yunior_libreta_1"
+speaker_id = &"player"
+text_es = "Yunior. Doce años. Come como un pajarito y habla como un radio."
+text_en = "Yunior. Twelve. Eats like a bird and talks like a radio."
+
+[sub_resource type="Resource" id="Line_yunior_libreta_2"]
+script = ExtResource("3_line")
+id = &"yunior_libreta_2"
+speaker_id = &"player"
+text_es = "Lo encontré solo en el cayo, esperando a un tío que no viene. Le di de comer y ya no se despega."
+text_en = "Found him alone on the cay, waiting for an uncle who isn't coming. I fed him and now he won't leave my side."
+
+[sub_resource type="Resource" id="Line_yunior_libreta_3"]
+script = ExtResource("3_line")
+id = &"yunior_libreta_3"
+speaker_id = &"player"
+text_es = "Los tiburones lo vuelven loco. Y cuando él grita, a to' el mundo se le cae el ánimo."
+text_en = "Sharks drive him crazy. And when he screams, everybody's spirits sink."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_libreta_1"), SubResource("Line_yunior_libreta_2"), SubResource("Line_yunior_libreta_3")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"yunior"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"yunior_libreta"

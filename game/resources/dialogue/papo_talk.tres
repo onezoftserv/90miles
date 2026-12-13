@@ -202,8 +202,80 @@ script = ExtResource("2_state")
 state = &"ending_chair"
 lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_chair")])
 
+[sub_resource type="Resource" id="Line_papo_hungry_1"]
+script = ExtResource("3_line")
+id = &"papo_hungry_1"
+speaker_id = &"papo"
+text_es = "Mijo, la barriga me suena como el diferencial del Chevy. Algo de comer, aunque sea un pescao asao."
+text_en = "Mijo, my belly's knocking like the Chevy's differential. Something to eat, even a grilled fish."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_papo_hungry_2"]
+script = ExtResource("3_line")
+id = &"papo_hungry_2"
+speaker_id = &"papo"
+text_es = "Motor sin gasolina no camina, y mecánico sin jama tampoco. ¿Qué hay de comer, mijo?"
+text_en = "An engine with no gas won't go, and a mechanic with no grub won't either. What's to eat, mijo?"
+emotion = 5
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_hungry_1"), SubResource("Line_papo_hungry_2")])
+
+[sub_resource type="Resource" id="Line_papo_fed_1"]
+script = ExtResource("3_line")
+id = &"papo_fed_1"
+speaker_id = &"papo"
+text_es = "¡Eso! Con esto aprieto tuercas hasta Cayo Hueso."
+text_en = "That's it! With this I'll tighten nuts all the way to Key West."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_fed_2"]
+script = ExtResource("3_line")
+id = &"papo_fed_2"
+speaker_id = &"papo"
+text_es = "En las guaguas del Estado almorzábamos pan con na'. Esto es un banquete, mijo."
+text_en = "On the state's guaguas we had bread with nothing for lunch. This is a banquet, mijo."
+emotion = 5
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_fed_1"), SubResource("Line_papo_fed_2")])
+
+[sub_resource type="Resource" id="Line_papo_food_full"]
+script = ExtResource("3_line")
+id = &"papo_food_full"
+speaker_id = &"papo"
+text_es = "No, no, mijo, que reviento como una goma vieja. Guárdalo pa' después."
+text_en = "No, no, mijo, I'll blow like an old tyre. Save it for later."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_full")])
+
+[sub_resource type="Resource" id="Line_papo_food_refused"]
+script = ExtResource("3_line")
+id = &"papo_food_refused"
+speaker_id = &"papo"
+text_es = "¿Eso? No, mijo. Lo crudo, lo podrío y lo que no conozco no entra en este motor."
+text_en = "That? No, mijo. Raw, rotten or something I don't know: none of it goes in this engine."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"papo_talk"

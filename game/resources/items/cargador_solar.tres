@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cargador_solar.png" id="icon_cargador_solar"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_cargador_solar")
+description_es = "Un cargador solar con la plaquita rajada, de una mochila que trajo la resaca. Todavía carga, si el sol quiere."
+description_en = "A solar charger with a cracked little panel, from a backpack the tide brought in. It still charges, if the sun feels like it."
+category = 6
+short_name_es = "cargador"
+short_name_en = "charger"
+weight = 0.1
+spawn_weight = 0.0
+kept_overboard = true
+trade_value = 3
+id = &"cargador_solar"
+name_es = "Cargador solar"
+name_en = "Solar charger"

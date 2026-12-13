@@ -5,6 +5,7 @@ status overlays (la-tablilla) get the same checks: the tracked splint_dayana is 
 runs write the same bytes, and a refused overlay writes nothing. mono-y-pomo: Papo's flask is an
 item part drawn like a head, at his left hip; El Chino's tracksuit is the soldiers' uniform recoloured
 by a colour map, with its mask, poses and rim kept, and the builder refuses a map it cannot apply.
+caras-propias: the other six companions' heads are recipe parts too, held to the same checks.
 
 Run: python -I -m pytest -q tools/art
 """
@@ -30,7 +31,11 @@ BODY = png.read_png(PARTS / "body_man.png")
 ## walk and hair_5 moves on its own, so the method does not claim them.
 BOBBED_HAIRS = ("hair_1", "hair_2", "hair_4", "hair_6", "hair_7", "hair_cap")
 SWAYING_HAIRS = ("hair_0", "hair_3", "hair_5")
-COMPANION_PARTS = ("hair_papo", "hair_dayana", "hair_el_chino", "item_flask_papo")
+## caras-propias: the other six companions' heads follow Papo's flask in the recipe.
+COMPANION_PARTS = (
+    "hair_papo", "hair_dayana", "hair_el_chino", "item_flask_papo",
+    "hair_yusnavy", "hair_tania", "hair_marisol", "hair_alfredo", "hair_tomas", "hair_yunior",
+)
 ## The layer each part's .tres names, by id prefix (LookPart.Layer: OUTFIT 1, HAIR 2, ITEM 3).
 LAYERS = {"hair_": 2, "item_": 3, "outfit_": 1}
 STATUS = companions.DEFAULT_STATUS
@@ -97,7 +102,7 @@ class MethodTest(unittest.TestCase):
 
 
 class TrackedTest(unittest.TestCase):
-    def test_the_recipe_holds_the_three_heads_and_papos_flask(self):
+    def test_the_recipe_holds_the_nine_heads_and_papos_flask(self):
         self.assertEqual(tuple(p["id"] for p in _recipe()), COMPANION_PARTS)
 
     def test_the_tracked_companion_parts_are_the_recipes(self):

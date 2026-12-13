@@ -97,6 +97,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			return _structure_fitted(actor, condition.ref_id)
 		K.BINOCULARS_SEE:
 			return binoculars_see(actor.climate, actor.inventory)
+		K.ITEM_IN_HAND:
+			return in_hand(actor, condition.ref_id, maxi(roundi(condition.amount), 1))
 		K.SKILL_AT_LEAST:
 			return _skill_level(actor, condition.skill) >= roundi(condition.amount)
 		K.PLAYERS_AT_LEAST:
@@ -127,6 +129,18 @@ static func clock_holds(condition: ConditionData, climate: ClimateState) -> bool
 	var from_s: float = condition.window_s.x + length if condition.window_s.x < 0.0 else condition.window_s.x
 	var to_s: float = condition.window_s.y + length if condition.window_s.y < 0.0 else condition.window_s.y
 	return into >= from_s and into < to_s
+
+
+## los-encargos: whether `actor` holds at least `count` of item `id` in hand (its selected slot,
+## ToolVerbs.held_slot); a stack packed in another slot does not count.
+static func in_hand(actor: PlayerBody, id: StringName, count: int = 1) -> bool:
+	if actor == null or actor.inventory == null or id.is_empty():
+		return false
+	var slot: int = ToolVerbs.held_slot(actor)
+	if slot == ToolVerbs.NO_SLOT:
+		return false
+	var held: InventorySlot = actor.inventory.slots[slot]
+	return held.item_id == id and held.count >= count
 
 
 ## las-prendas: whether a player with `inventory` sees out through binoculars under `climate`

@@ -14,6 +14,9 @@ extends RefCounted
 ## that makes 1 to 3 companions a run once the lot holds two.
 ## la-foto: a companion that joins only through one of its own favours (Ramón, for his son's photo)
 ## takes no part in the lot and does not count toward MAX_PER_RUN (`counts`).
+## yunior: a companion whose rule has its own roll (`own_roll`) takes no part in the lot and does not
+## count toward MAX_PER_RUN either: it rolls its own chance with the same draws and stands on one
+## island of its range, or none (`own_island`).
 
 ## The design's budget: one to three companions a run (lot companions only; the wreck adds Papo).
 const MAX_PER_RUN: int = 3
@@ -60,8 +63,28 @@ static func lot_rule(npc: NpcData) -> NpcSpawnRuleData:
 		return null
 	for rule: NpcSpawnRuleData in npc.spawn_rules:
 		if rule != null and rule.timing == NpcSpawnRuleData.Timing.ON_GENERATE:
-			return rule if rule.route_id.is_empty() else null
+			return rule if rule.route_id.is_empty() and not rule.own_roll else null
 	return null
+
+
+## yunior: the rule through which companion `npc` rolls on its own, or null: its first ON_GENERATE
+## rule, when that rule has `own_roll` and names no route.
+static func own_rule(npc: NpcData) -> NpcSpawnRuleData:
+	if npc == null or npc.companion == null:
+		return null
+	for rule: NpcSpawnRuleData in npc.spawn_rules:
+		if rule != null and rule.timing == NpcSpawnRuleData.Timing.ON_GENERATE:
+			return rule if rule.route_id.is_empty() and rule.own_roll else null
+	return null
+
+
+## yunior: the island companion `npc` stands on in run `run_seed` by its own roll, or -1 when it
+## has no such rule or its roll fails (sha256 of the seed, the id and "own", against the chance).
+static func own_island(run_seed: int, npc: NpcData) -> int:
+	var rule := own_rule(npc)
+	if rule == null or draw_of(run_seed, npc.id, "own") >= clampf(rule.chance, 0.0, 1.0):
+		return -1
+	return island_of(run_seed, npc.id, rule)
 
 
 ## la-foto: whether `npc` joins the party only through one of its own favours: a favour whose rewards
@@ -79,9 +102,10 @@ static func joins_by_favour(npc: NpcData) -> bool:
 
 
 ## la-foto: whether `npc` counts toward the companions a run stands (MAX_PER_RUN): a companion that
-## joins on a talk, Papo's wreck included; never one that joins by a favour.
+## joins on a talk, Papo's wreck included; never one that joins by a favour, nor (yunior) one that
+## rolls on its own.
 static func counts(npc: NpcData) -> bool:
-	return npc != null and npc.companion != null and not joins_by_favour(npc)
+	return npc != null and npc.companion != null and not joins_by_favour(npc) and own_rule(npc) == null
 
 
 ## The island of `rule`'s range that NPC `id` stands on in run `run_seed`.

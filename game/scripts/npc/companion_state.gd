@@ -4,7 +4,7 @@ extends RefCounted
 ## between whatever makes companions follow (not built yet) and the HUD's badges.
 ## A companion is any node in the group GROUP, inside the run's session, that answers
 ## `companion_state()` with this object or with its dictionary form (`to_dict`): the NPC's id, its
-## health and thirst as the host last sent them, the ids of its active statuses (CompanionData
+## health, thirst and hunger (la-jama) as the host last sent them, the ids of its active statuses (CompanionData
 ## .statuses) and whether it is alive. The host owns the numbers; a client only holds what it was
 ## sent. Nothing here changes the simulation.
 
@@ -12,7 +12,7 @@ extends RefCounted
 const GROUP: StringName = &"party_companions"
 ## The method such a node answers.
 const METHOD: StringName = &"companion_state"
-const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses", "flask", "afraid", "fled", "doses"]
+const KEYS: Array[String] = ["npc_id", "health", "max_health", "thirst", "has_meters", "alive", "statuses", "flask", "afraid", "fled", "doses", "hunger"]
 const FULL: float = 100.0
 const NO_FLASK: float = -1.0
 ## alfredo: a companion with no daily dose.
@@ -27,6 +27,8 @@ var health: float = FULL
 var max_health: float = FULL
 ## Thirst, 0 (parched) to 100, as the players' meter.
 var thirst: float = FULL
+## la-jama: hunger, 0 (starving) to 100, as the players' meter (an answer without it reads full).
+var hunger: float = FULL
 ## False for a companion with no meters (an animal that only follows): the badge shows no bars.
 var has_meters: bool = true
 var alive: bool = true
@@ -53,6 +55,7 @@ static func starting(npc: NpcData) -> CompanionState:
 	state.npc_id = npc.id
 	state.max_health = npc.companion.max_health
 	state.health = npc.companion.max_health
+	state.hunger = clampf(npc.companion.start_hunger, 0.0, FULL)
 	state.has_meters = npc.companion.has_meters
 	state.statuses.assign(npc.companion.initial_status_ids)
 	state.flask = 1.0 if npc.companion.flask_max > 0.0 else NO_FLASK
@@ -73,7 +76,7 @@ static func from_variant(raw: Variant) -> CompanionState:
 		return null
 	var state := CompanionState.new()
 	state.npc_id = StringName(id)
-	for key: String in ["health", "max_health", "thirst", "flask"]:
+	for key: String in ["health", "max_health", "thirst", "flask", "hunger"]:
 		if not given.has(key):
 			continue
 		var value: Variant = given[key]
@@ -100,6 +103,7 @@ static func from_variant(raw: Variant) -> CompanionState:
 	state.max_health = maxf(state.max_health, 1.0)
 	state.health = clampf(state.health, 0.0, state.max_health)
 	state.thirst = clampf(state.thirst, 0.0, FULL)
+	state.hunger = clampf(state.hunger, 0.0, FULL)
 	state.flask = NO_FLASK if state.flask < 0.0 else minf(state.flask, 1.0)
 	return state
 
@@ -112,7 +116,7 @@ static func of_node(node: Node) -> CompanionState:
 
 
 func to_dict() -> Dictionary:
-	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate(), "flask": flask, "afraid": afraid, "fled": fled, "doses": doses}
+	return {"npc_id": npc_id, "health": health, "max_health": max_health, "thirst": thirst, "has_meters": has_meters, "alive": alive, "statuses": statuses.duplicate(), "flask": flask, "afraid": afraid, "fled": fled, "doses": doses, "hunger": hunger}
 
 
 ## Health as a share of its cap, 0 to 1.
@@ -122,6 +126,11 @@ func health_share() -> float:
 
 func thirst_share() -> float:
 	return clampf(thirst / FULL, 0.0, 1.0)
+
+
+## la-jama: hunger as a share of full, 0 to 1.
+func hunger_share() -> float:
+	return clampf(hunger / FULL, 0.0, 1.0)
 
 
 ## alfredo: it takes a daily dose and carries none.

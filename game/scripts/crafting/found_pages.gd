@@ -13,6 +13,10 @@ extends Node
 ## la-foto: a page may wait for a later island (`from_island`) and stay a one-off that no companion
 ## multiplies (`scaled_by_finds`); rows that lay one item share its islands, and one load lays an
 ## item once (Ramón's photo beside the son's raft or, failing that, an empty raft, from island 4).
+## los-encargos: a page with a `while_flag` is laid only while the run has that flag (Yunior's errands
+## while he travels with the party); an island that loads without it neither gets it nor counts. The
+## NPC keeper attaches first, so a companion left behind or lost at this load has already cleared its
+## flag.
 
 const NODE_NAME: StringName = &"FoundPages"
 
@@ -62,6 +66,8 @@ func lay() -> Array[WorldItem]:
 	for page: FoundPage in table.pages:
 		if page == null or laid_now.has(page.item_id) or not GameState.content.has_entry(&"items", page.item_id):
 			continue
+		if not waits_over(page):
+			continue
 		var islands: Array = _laid_on.get(page.item_id, [])
 		if not due(page, index, islands, rate):
 			continue
@@ -93,6 +99,11 @@ static func due(page: FoundPage, index: int, laid_islands: Array, rate: float) -
 	if laid_islands.has(index):
 		return true
 	return laid_islands.size() < islands_for(page, rate if page.scaled_by_finds else 1.0)
+
+
+## los-encargos: whether `page` may be laid now: it waits for no flag, or the host's run has it.
+func waits_over(page: FoundPage) -> bool:
+	return page.while_flag.is_empty() or (session != null and session.run_record.has_flag(page.while_flag))
 
 
 ## How many islands of a run get `page` at find rate `rate`: its own count times the rate, rounded up.

@@ -186,8 +186,80 @@ script = ExtResource("2_state")
 state = &"board_almendron"
 lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_board_almendron_1"), SubResource("Line_marisol_board_almendron_2")])
 
+[sub_resource type="Resource" id="Line_marisol_hungry_1"]
+script = ExtResource("3_line")
+id = &"marisol_hungry_1"
+speaker_id = &"marisol"
+text_es = "El polizón 'tá pateando, y no es por Florida: es hambre. Algo de comer, por favor."
+text_en = "The stowaway's kicking, and it's not about Florida: it's hunger. Something to eat, please."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_marisol_hungry_2"]
+script = ExtResource("3_line")
+id = &"marisol_hungry_2"
+speaker_id = &"marisol"
+text_es = "Como por dos y no como ni por uno. ¿No hay algo cocinao?"
+text_en = "I'm eating for two and not even eating for one. Isn't there anything cooked?"
+emotion = 2
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_hungry_1"), SubResource("Line_marisol_hungry_2")])
+
+[sub_resource type="Resource" id="Line_marisol_fed_1"]
+script = ExtResource("3_line")
+id = &"marisol_fed_1"
+speaker_id = &"marisol"
+text_es = "Ay, gracias. El polizón también te da las gracias: se quedó quietecito."
+text_en = "Oh, thank you. The stowaway says thanks too: not a kick."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_marisol_fed_2"]
+script = ExtResource("3_line")
+id = &"marisol_fed_2"
+speaker_id = &"marisol"
+text_es = "Esto sí. En Cienfuegos, con la libreta, esto era pa' fin de año."
+text_en = "Now this. Back in Cienfuegos, on the ration book, this was for New Year's."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_fed_1"), SubResource("Line_marisol_fed_2")])
+
+[sub_resource type="Resource" id="Line_marisol_food_full"]
+script = ExtResource("3_line")
+id = &"marisol_food_full"
+speaker_id = &"marisol"
+text_es = "No puedo más. Entre el polizón y yo no cabe ni un grano de arroz."
+text_en = "I can't. Between the stowaway and me there's no room for a grain of rice."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_food_full")])
+
+[sub_resource type="Resource" id="Line_marisol_food_refused"]
+script = ExtResource("3_line")
+id = &"marisol_food_refused"
+speaker_id = &"marisol"
+text_es = "Eso no, que 'toy embarazada, no loca. Crudo, podrido o raro, el polizón no lo prueba."
+text_en = "Not that, I'm pregnant, not crazy. Raw, rotten or strange, the stowaway doesn't taste it."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_marisol_food_refused")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"marisol"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ending_baby"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"marisol_talk"

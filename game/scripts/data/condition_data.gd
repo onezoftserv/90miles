@@ -47,6 +47,10 @@ enum Kind {
 	## las-prendas: the actor can see out through binoculars in this weather (WeatherData.binoculars):
 	## CLEAR always, BLOCKED never, GLARE outside the 10:00-16:00 midday or with GLARE_PROTECTION worn.
 	BINOCULARS_SEE,
+	## los-encargos: the actor holds the item `ref_id` in hand (its selected slot), at least `amount`
+	## of it (1 when 0); the same item packed in another slot does not count (Yunior's uncle's watch
+	## held out is the truth, carried it is the lie).
+	ITEM_IN_HAND,
 }
 
 enum Scope {
