@@ -224,6 +224,26 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "hormigas",
+      "size": [64, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "hormigas.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "raya",
+      "size": [64, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "raya.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

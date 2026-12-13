@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/hormigas_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_dunes"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([1, 3, 4])
+terrain = Array[int]([4])
+count = Vector2i(1, 2)
+extra_from_stage = 4
+
+[sub_resource type="Resource" id="Resource_sandals"]
+script = ExtResource("3_counter")
+trigger = 4
+item_ids = Array[StringName]([&"sandals"])
+response = 5
+duration_s = -1.0
+
+[sub_resource type="Resource" id="Resource_venom"]
+script = ExtResource("4_effect")
+kind = 4
+meter = 6
+amount = -10.0
+status = 3
+duration_s = 20.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"hormigas"
+name_es = "Hormigas bravas"
+name_en = "Fire ants (hormigas bravas)"
+sight_line_es = "Un montoncito de arena que camina: hormigas bravas. Ni se te ocurra."
+sight_line_en = "A little pile of sand that moves: fire ants. Don't even think about it."
+description_es = "Un hormiguero en la duna. Mientras uno mira el horizonte, las bravas suben por el pie y pican como candela. El veneno arde un rato y se va."
+description_en = "An ant mound on the dune. While you're looking at the horizon, the fire ants climb your foot and sting like fire. The venom burns a while and goes."
+hint_es = "Mira dónde pisas en la duna. Con chancletas de goma puestas no te alcanzan."
+hint_en = "Watch where you step on the dune. With tire sandals on they can't get you."
+category = 1
+sprite_frames = ExtResource("9_frames")
+health = 4
+damage = 2.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 0.55
+domains = Array[int]([0])
+behavior = 8
+disposition = 3
+visibility = 0
+retreat_time_s = 4.0
+contact_effects = Array[ExtResource("4_effect")]([SubResource("Resource_venom")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_sandals")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_dunes")])
+hurt_sound_id = &"crab_click"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"BRISTLE": &"crab_click"
+})
