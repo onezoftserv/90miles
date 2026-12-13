@@ -80,6 +80,18 @@ enum Vantage {
 ## placer keeps those cells, as wide as the base and at least 3 wide, clear of pick-ups so that
 ## nothing lies hidden behind the art.
 @export var rows_behind: int = 0
+## las-noventa-millas (island-generation "Offshore POIs"): with the OFFSHORE placement, the
+## Chebyshev distance in tiles from the anchor (a shallows cell) to the nearest land.
+@export var offshore_tiles: int = 6
+
+@export_group("Sign")
+## las-noventa-millas (island-generation "A POI's sign"): a sign stands on the anchor with these
+## lines (no sign when the Spanish line is empty): E opens the note on the reader's HUD, like every
+## flavour sign, and reading changes nothing.
+@export_multiline var sign_es: String = ""
+@export_multiline var sign_en: String = ""
+## How the sign is drawn: a key of StructureArtData.sign_looks, or empty for the sign board.
+@export var sign_look: StringName = &""
 
 @export_group("Palms")
 ## Min/max palms in the POI.

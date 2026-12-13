@@ -27,6 +27,8 @@ var shore_width: int = 0
 var walkable: PackedInt32Array
 ## el-manglar: Chebyshev tiles to deep water, made the first time a CHANNEL placement asks.
 var _to_deep := PackedInt32Array()
+## las-noventa-millas: Chebyshev tiles to land, made the first time an OFFSHORE placement asks.
+var _to_land := PackedInt32Array()
 
 var failures := PackedStringArray()
 var landing: Array[Vector2i] = []
@@ -355,7 +357,7 @@ func _anchor_fits(poi: PoiData, cell: Vector2i, band: Vector2i) -> bool:
 		return false
 	if not poi.anchor_terrain.is_empty() and not poi.anchor_terrain.has(terrain[i]):
 		return false
-	if not _placement_fits(poi.placement, cell):
+	if not _placement_fits(poi.placement, cell, poi.offshore_tiles):
 		return false
 	if to_water[i] < poi.anchor_min_water_tiles:
 		return false
@@ -371,7 +373,7 @@ func _anchor_fits(poi: PoiData, cell: Vector2i, band: Vector2i) -> bool:
 	return true
 
 
-func _placement_fits(placement: DataEnums.Placement, cell: Vector2i) -> bool:
+func _placement_fits(placement: DataEnums.Placement, cell: Vector2i, offshore_tiles: int = 0) -> bool:
 	var i: int = grid.index_of(cell)
 	match placement:
 		DataEnums.Placement.ANY_LAND:
@@ -393,7 +395,21 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i) -> bool:
 		# la-piedra: on the cliff tops (the cairn, the bird colony).
 		DataEnums.Placement.CLIFF_TOP:
 			return terrain[i] == T.CLIFF
+
+		# las-noventa-millas: in the shallows, a set distance from the nearest land (the piling).
+		DataEnums.Placement.OFFSHORE:
+			return terrain[i] == T.SHALLOWS and _to_land_at(i) == offshore_tiles
 	return false
+
+
+# las-noventa-millas: the Chebyshev distance in tiles from cell index `i` to the nearest land cell.
+func _to_land_at(i: int) -> int:
+	if _to_land.is_empty():
+		var land := grid.filled(0)
+		for k: int in terrain.size():
+			land[k] = 1 if is_land(grid.cell_of(k)) else 0
+		_to_land = grid.chebyshev_from(land)
+	return _to_land[i]
 
 
 # el-manglar: whether a shallows cell orthogonally beside `cell` lies more than CHANNEL_FROM_SEA

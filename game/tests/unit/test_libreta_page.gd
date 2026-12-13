@@ -97,7 +97,7 @@ func test_the_route_marks_every_stop_with_its_miles_and_the_party() -> void:
 	for mark: Dictionary in marks:
 		labels.append(mark["label"])
 		states.append(mark["state"])
-	assert_eq(labels, PackedStringArray(["Milla 0", "Milla 6", "Milla 20", "Milla 35", "Milla 50", "Milla 66"]))
+	assert_eq(labels, PackedStringArray(["Milla 0", "Milla 6", "Milla 20", "Milla 35", "Milla 50", "Milla 70"]))
 	assert_eq(states, [S.REACHED, S.REACHED, S.CURRENT, S.AHEAD, S.AHEAD, S.AHEAD] as Array[JourneyRow.Stop])
 	assert_eq(states, JourneyRow.stop_states(3, false), "the journey row's own rule")
 	assert_eq(page.act_names(), PackedStringArray(["La costa", "Los cayos", "La corriente"]))

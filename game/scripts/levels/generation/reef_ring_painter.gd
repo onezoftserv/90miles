@@ -76,9 +76,12 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 ## land_count, target, spine_tiles, rolled_tiles, failures}; with a failure (a spine cut under the
 ## chain's shortest, rerolled before anything is painted) the land is empty and no target is drawn.
 ## The reef calls it with no extra, so its draws and its land are what they were.
-static func land_of(chain: ChainData, grid: IslandGrid, land_rng: RandomNumberGenerator, extra_percent: int = 0) -> Dictionary:
+## las-noventa-millas: `bumps` is how many coast bumps roughen the heights. A thin bar's few hundred
+## cells would all be bump tops (scattered blobs the clean-up drops), so the final bar takes none
+## and its rank cut is a band of even width along the spine.
+static func land_of(chain: ChainData, grid: IslandGrid, land_rng: RandomNumberGenerator, extra_percent: int = 0, bumps: int = BUMPS) -> Dictionary:
 	var failures := PackedStringArray()
-	var spine: Dictionary = _heights(chain, grid, land_rng)
+	var spine: Dictionary = _heights(chain, grid, land_rng, bumps)
 	# reef-growth: a spine cut under the chain's shortest is rerolled before anything is painted.
 	if spine["spine_tiles"] < chain.shape_min_spine_tiles:
 		failures.append("spine: %d tiles after the fit, under %d" % [spine["spine_tiles"], chain.shape_min_spine_tiles])
@@ -108,7 +111,7 @@ static func failed(grid: IslandGrid, shaped: Dictionary) -> Dictionary:
 
 
 # Steps 2–3: the spine and its heights.
-static func _heights(chain: ChainData, grid: IslandGrid, rng: RandomNumberGenerator) -> Dictionary:
+static func _heights(chain: ChainData, grid: IslandGrid, rng: RandomNumberGenerator, bumps: int = BUMPS) -> Dictionary:
 	var length: int = rng.randi_range(chain.shape_length_tiles.x, chain.shape_length_tiles.y)
 	var bend: int = rng.randi_range(chain.shape_bend_degrees.x, chain.shape_bend_degrees.y)
 	var notches: int = (bend * 10 + 112) / 225
@@ -177,7 +180,7 @@ static func _heights(chain: ChainData, grid: IslandGrid, rng: RandomNumberGenera
 		return {"heights": heights, "spine_tiles": (points.size() - 1) * STEP_TILES, "rolled_tiles": length}
 	for i: int in points.size():
 		_add_cap(grid, heights, points[i], widths[i] + CAP_EXTRA_TILES, 0, CAP_PEAK)
-	for bump: int in BUMPS:
+	for bump: int in bumps:
 		var at: int = rng.randi_range(0, points.size() - 1)
 		var reach: int = widths[at] + 2
 		var offset := Vector2i(rng.randi_range(-reach, reach), rng.randi_range(-reach, reach))
