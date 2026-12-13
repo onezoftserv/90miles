@@ -29,6 +29,9 @@ func after_each() -> void:
 func _shell() -> GameShell:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
+	# The islands as drawn (run seed 0, los-parajes): a dressed coast cay changes from run to run, and
+	# a paraje's pick-ups beside the radio or the raft's stores made these checks flaky.
+	shell.seed_source = func() -> int: return 0
 	add_child_autofree(shell)
 	(shell.screen as TitleScreen).solo_requested.emit()
 	shell.session.body(1).player_input.enabled = false
