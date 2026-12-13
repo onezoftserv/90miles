@@ -102,7 +102,7 @@ static func look_for(item: ItemData, at: Node) -> PlantLook:
 
 
 ## The name the peer of `at` reads for `item`: its look's while hidden, else its own ("" for null).
-static func shown_name(item: ItemData, at: Node, locale: String = "es") -> String:
+static func shown_name(item: ItemData, at: Node, locale: String = Habla.locale) -> String:
 	if item == null:
 		return ""
 	var look: PlantLook = look_for(item, at)
@@ -118,6 +118,6 @@ static func shown_icon(item: ItemData, at: Node) -> Texture2D:
 
 
 ## The name of the item `id` for the peer of `at` ("" for an id the content does not have).
-static func name_of(id: StringName, at: Node, locale: String = "es") -> String:
+static func name_of(id: StringName, at: Node, locale: String = Habla.locale) -> String:
 	var item := GameState.content.get_entry(ITEMS, id) as ItemData if GameState.content != null else null
 	return shown_name(item, at, locale)

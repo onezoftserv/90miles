@@ -34,7 +34,7 @@ func bind(run_session: CoopSession, row: HudNotice) -> void:
 
 
 ## The line for plant `item_id` named under `look` in `locale`: "Fruta roja: ¡era noni!".
-static func line_for(item: ItemData, look: PlantLook, words: HudText, locale: String = "es") -> String:
+static func line_for(item: ItemData, look: PlantLook, words: HudText, locale: String = Habla.locale) -> String:
 	if item == null or look == null or words == null:
 		return ""
 	var named: String = item.get_display_name(locale)
