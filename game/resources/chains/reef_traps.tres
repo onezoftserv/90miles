@@ -68,8 +68,8 @@ route_id = &"almendron"
 weight = 0.6
 starter_poi_id = &"almendron_varado"
 starter_required = true
-hint_es = "Detrás de la playa hay un almendrón varao. Flotar, no flota... todavía. El alicate, la propela y los clavos 'tán debajo del chasis; los otros tanques, la soga, los palos y el bidón, regaos por el cayo."
-hint_en = "Behind the beach sits a beached almendrón. Float, it does not... yet. The pliers, the propeller and the nails are under the chassis; the other drums, the rope, the sticks and the fuel drum are scattered round the cay."
+hint_es = "Detrás de la playa hay un almendrón varao. Flotar, no flota... todavía. Las piezas, debajo del chasis y regás por el cayo."
+hint_en = "Behind the beach sits a beached almendrón. Float, it does not... yet. The parts are under the chassis and round the cay."
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")

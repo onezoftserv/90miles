@@ -55,6 +55,13 @@ func _pick(body: PlayerBody, id: StringName) -> void:
 	item._on_interacted(body)
 
 
+func _slot_of(body: PlayerBody, id: StringName) -> int:
+	for index: int in body.inventory.slots.size():
+		if body.inventory.slots[index].item_id == id:
+			return index
+	return -1
+
+
 func test_every_raw_food_can_poison_and_says_so() -> void:
 	for id: StringName in RAW:
 		var effect := _status_effect(_item(id))
@@ -142,15 +149,16 @@ func test_solo_oysters_cut_a_bare_hand_and_not_a_gloved_one() -> void:
 	_pick(body, &"oysters")
 	assert_true(body.meters.has_status(ST.BLEEDING), "bare hands: cut")
 	assert_almost_eq(body.meters.bleeding_left_s, body.meters.tuning.bleeding_s, 0.001, "bleeding's own time")
+	# Since equipment (#204) gloves work only worn: carried in the bag they do not shield the hand.
+	var carried := _body()
+	carried.inventory.add(&"gloves", 1)
+	_pick(carried, &"oysters")
+	assert_true(carried.meters.has_status(ST.BLEEDING), "gloves in the bag: cut")
 	var gloved := _body()
 	gloved.inventory.add(&"gloves", 1)
-	# 2026-12-13 (equipment, #204): gear works worn, so the gloves are put on, not just carried.
-	for i: int in gloved.inventory.slots.size():
-		if gloved.inventory.slots[i].item_id == &"gloves":
-			assert_true(gloved.inventory.wear(i), "the gloves go on")
-			break
+	assert_true(Equipo.toggle(gloved.inventory, _slot_of(gloved, &"gloves")), "the gloves go on")
 	_pick(gloved, &"oysters")
-	assert_false(gloved.meters.has_status(ST.BLEEDING), "gloves: no cut")
+	assert_false(gloved.meters.has_status(ST.BLEEDING), "gloves worn: no cut")
 
 
 func test_solo_the_rows_say_envenenao_and_quemao() -> void:
