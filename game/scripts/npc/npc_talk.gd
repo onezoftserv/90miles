@@ -13,6 +13,12 @@ extends RefCounted
 ## - later, favour open and the player cannot pay: one line of `chat`, then one of `<quest>_active`;
 ## - later, favour done: one line of `chat`, then one of `<quest>_after`.
 ## An NPC with no quest plays `greet`, then one line of `chat` per talk.
+##
+## la-esperanza: a state may have variants, entries of the same name with `conditions`; for the
+## player who talks, the highest-`priority` entry whose conditions hold for them plays (the capture
+## scene picks its states the same way), and an entry with no conditions always holds. With no player
+## only the entries with no conditions hold. Ramón's `greet` has one: he remembers the party his boat
+## took off the sandbar (the run flag `rode_with_ramon`).
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
@@ -71,26 +77,27 @@ func can_pay(actor: PlayerBody) -> bool:
 	return true
 
 
-## The player `key` talks. `pays`: the favour is open and they hold what it asks. Returns
+## The player `key` talks. `pays`: the favour is open and they hold what it asks. `actor`: their
+## body, which a state's variants are tested against (null: the plain entries only). Returns
 ## {lines: Array[StringName] (line ids in order), first: bool, paid: bool}; `paid` marks the favour
 ## done here, and the caller takes and gives.
-func talk(key: int, pays: bool) -> Dictionary:
+func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 	var lines: Array[StringName] = []
 	var first: bool = not has_met(key)
 	var paid: bool = false
 	if first:
 		_met[key] = true
-		lines.append_array(_lines_of(GREET, key))
+		lines.append_array(_lines_of(GREET, key, actor))
 		if quest != null:
-			lines.append_array(_lines_of(_quest_state(MET_AFTER if quest_done else OFFER), key))
+			lines.append_array(_lines_of(_quest_state(MET_AFTER if quest_done else OFFER), key, actor))
 	elif quest_open() and pays:
 		quest_done = true
 		paid = true
-		lines.append_array(_lines_of(_quest_state(DONE), key))
+		lines.append_array(_lines_of(_quest_state(DONE), key, actor))
 	else:
-		lines.append_array(_lines_of(CHAT, key))
+		lines.append_array(_lines_of(CHAT, key, actor))
 		if quest != null:
-			lines.append_array(_lines_of(_quest_state(AFTER if quest_done else ACTIVE), key))
+			lines.append_array(_lines_of(_quest_state(AFTER if quest_done else ACTIVE), key, actor))
 	return {"lines": lines, "first": first, "paid": paid}
 
 
@@ -102,9 +109,10 @@ func mark_met(key: int) -> bool:
 	return first
 
 
-## The ids `key` hears from the state `named` (a role's own states), by the state's pick rule.
-func state_lines(named: StringName, key: int) -> Array[StringName]:
-	return _lines_of(named, key)
+## The ids `key` hears from the state `named` (a role's own states), by the state's pick rule;
+## `actor`, when given, picks among the state's variants.
+func state_lines(named: StringName, key: int, actor: PlayerBody = null) -> Array[StringName]:
+	return _lines_of(named, key, actor)
 
 
 ## The one-line form of state `named` in `locale`, its %s filled with the NPC's name (a role's
@@ -150,20 +158,26 @@ func _quest_state(form: String) -> StringName:
 	return StringName(form % quest.id)
 
 
-func _state(named: StringName) -> DialogueStateData:
+## The entry of state `named` that plays for `actor`: of those whose conditions hold for them, the
+## one with the highest priority, the first in file order on a tie. An entry with no conditions
+## always holds; with no actor, only those do. Null when the dialogue has no such state.
+func _state(named: StringName, actor: PlayerBody = null) -> DialogueStateData:
 	if dialogue == null:
 		return null
+	var best: DialogueStateData = null
 	for state: DialogueStateData in dialogue.states:
-		if state != null and state.state == named:
-			return state
-	return null
+		if state == null or state.state != named or (best != null and state.priority <= best.priority):
+			continue
+		if state.conditions.is_empty() or (actor != null and ConditionCheck.all_hold(state.conditions, actor)):
+			best = state
+	return best
 
 
 # The ids `key` hears from the state `named`: all of a SEQUENCE in order; of a CYCLE the next
 # one for that player; of a RANDOM_ONE one picked from the run seed and their visit.
-func _lines_of(named: StringName, key: int) -> Array[StringName]:
+func _lines_of(named: StringName, key: int, actor: PlayerBody = null) -> Array[StringName]:
 	var ids: Array[StringName] = []
-	var state := _state(named)
+	var state := _state(named, actor)
 	if state == null or state.lines.is_empty():
 		return ids
 	if state.pick == DialogueStateData.Pick.SEQUENCE:

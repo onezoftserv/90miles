@@ -229,6 +229,8 @@ func test_solo_hailed_in_a_patrol_light_is_seen() -> void:
 	patrol.beam = -90.0
 	patrol.light_on = true
 	boat.interacted.emit(body)
+	assert_eq(seen, [], "primera-hora: the first hail in the light is only a warning")
+	boat.interacted.emit(body)
 	assert_eq(seen, [[&"fishing_boat", 1]], "seen in the light")
 	assert_false(routes.has_left(1))
 

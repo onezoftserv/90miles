@@ -300,6 +300,7 @@ func _meter_context() -> MeterContext:
 	context.midday = climate.midday
 	context.heat_factor = climate.heat_factor
 	context.shaded = terrain.is_shaded(here)
+	context.open_to_rain = context.shaded and not terrain.is_roofed(here)
 	context.in_water = TerrainQuery.is_water(terrain.terrain_at(here))
 	context.swimming = movement_state == MovementStep.Move.SWIM or movement_state == MovementStep.Move.DIVE
 	# animo-auras: company, a lit fire and every place that lifts or sinks Ánimo are aura data.

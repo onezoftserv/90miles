@@ -98,7 +98,7 @@ func thin_goal() -> float:
 
 
 ## Whether the viewed player stands under cover: the cell of the body the current camera follows
-## is shaded on its terrain.
+## is roofed on its terrain (a pit's shade keeps no rain off).
 func sheltered() -> bool:
 	if shelter_override >= 0:
 		return shelter_override > 0
@@ -109,7 +109,7 @@ func sheltered() -> bool:
 	if not is_instance_valid(found) or not found is PlayerBody:
 		return false
 	var body := found as PlayerBody
-	return body.terrain != null and body.terrain.is_shaded(body.cell())
+	return body.terrain != null and body.terrain.is_roofed(body.cell())
 
 
 ## The veil's alpha now (0 while the squall itself falls, or with nothing building).

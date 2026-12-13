@@ -57,6 +57,9 @@ enum DumpTrigger {
 @export var starter_id: StringName = &""
 ## Known without discovery (raft).
 @export var starts_discovered: bool = false
+## los-prismaticos: false for a route the journey's last island does not offer (a swim cannot reach
+## Florida): there the island offers it to nobody and lays none of its finds.
+@export var offered_on_last_island: bool = true
 ## The route becomes known the first time all of these hold for a player on the island.
 @export var discover_conditions: Array[ConditionData] = []
 ## Seen within this distance of the starter, in tiles (TBD). A SIGHTING route is discovered only by a
@@ -185,6 +188,23 @@ func care_items_at(given: int) -> Array[StringName]:
 			return items
 		left -= step.count
 	return items
+
+
+## rutas-claras: the care step under way once `given` units are in, as (units of it already in, units
+## it takes); (0, 0) once the care is complete. The feeding counts as the first step.
+func care_step_progress(given: int) -> Vector2i:
+	var left: int = maxi(given, 0)
+	if not feed_item_id.is_empty() and feed_count > 0:
+		if left < feed_count:
+			return Vector2i(left, feed_count)
+		left -= feed_count
+	for step: CareStepData in care_steps:
+		if step == null or step.item_ids.is_empty() or step.count <= 0:
+			continue
+		if left < step.count:
+			return Vector2i(left, step.count)
+		left -= step.count
+	return Vector2i.ZERO
 
 
 ## wreck-repair: the HUD prompt for the next unit once `given` are in: "feed_" and the route id while

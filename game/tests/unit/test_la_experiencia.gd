@@ -7,6 +7,7 @@ extends GutTest
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
+const PAGE_SCENE: PackedScene = preload("res://scenes/shell/recuerdos_screen.tscn")
 const TOLERANCE: float = 0.0001
 
 var settings_path: String = UserTmp.path("test_la_experiencia_settings.cfg")
@@ -53,8 +54,15 @@ func test_what_each_level_does() -> void:
 	assert_gte(Experiencia.drain_factor(99), 0.76, "never under the floor")
 	assert_almost_eq(Experiencia.downed_bonus_s(4), 20.0, TOLERANCE)
 	assert_almost_eq(Experiencia.patrol_bonus_s(2), 20.0, TOLERANCE)
-	assert_eq(Experiencia.island_extras(0), {} as Dictionary[StringName, int], "nothing at level 0")
-	assert_eq(Experiencia.island_extras(3), {&"coco": 3, &"driftwood": 3} as Dictionary[StringName, int])
+	# sin-regalo: a share of the island's own stock, rounded to the nearest unit.
+	var stock: Dictionary[StringName, int] = {&"coco": 8, &"driftwood": 8, &"rope": 4}
+	assert_eq(Experiencia.island_extras(0, stock), {} as Dictionary[StringName, int], "nothing at level 0")
+	assert_eq(Experiencia.island_extras(3, stock), {&"coco": 6, &"driftwood": 6} as Dictionary[StringName, int], "3/4 of 8; rope has no share")
+	assert_eq(Experiencia.island_extras(8, stock), {&"coco": 16, &"driftwood": 16} as Dictionary[StringName, int], "three times the island's own at the top")
+	assert_eq(Experiencia.island_extras(1, {&"coco": 2, &"driftwood": 0} as Dictionary[StringName, int]), {&"coco": 1} as Dictionary[StringName, int], "1/4 of 2 is 0.5, rounded to 1; an item the island lays none of gets none")
+	assert_eq(Experiencia.extra_units(1, &"coco", 1), 0, "a grove of one gains nothing at level 1")
+	assert_almost_eq(Experiencia.island_share(3, &"coco"), 0.75, TOLERANCE)
+	assert_almost_eq(Experiencia.island_share(99, &"driftwood"), 2.0, TOLERANCE, "held to the cap")
 
 
 func test_every_level_has_a_line_in_both_languages() -> void:
@@ -120,23 +128,94 @@ func test_party_coconuts_share_the_extra_round_the_palms() -> void:
 	assert_eq(total, 9)
 
 
-func test_solo_a_reef_at_level_3_holds_3_more_driftwood_and_3_more_coconuts() -> void:
+func test_solo_a_reef_at_level_8_holds_three_times_its_own() -> void:
 	var reef: GeneratedIsland = ReefSamples.island(1)
 	var plain := _placed(reef.layout)
 	var wood: int = _units(plain, &"driftwood")
 	var nuts: int = _nuts(plain)
-	GameState.experiencia_level = 3
+	assert_gt(wood, 0, "the reef lays driftwood")
+	GameState.experiencia_level = 8
 	var eased := _placed(reef.layout)
-	assert_eq(_units(eased, &"driftwood"), wood + 3)
+	assert_eq(_units(eased, &"driftwood"), wood * 3)
 	if not eased.palms.is_empty():
-		assert_eq(_nuts(eased), nuts + 3)
+		assert_eq(_nuts(eased), nuts * 3)
 
 
-# An offline one-player session with `layout` furnished and its pick-ups placed.
-func _placed(layout: IslandLayoutData) -> SandbarIsland:
-	var session := CrossingRig.make_session(self, 1)
+# sin-regalo (the harsh review's Incoherent 5): one flat coconut a level made island 6's one
+# coconut nine at level 8. As a share of each island's own, the late islands stay thinner.
+func test_solo_the_late_reefs_stay_thinner_than_the_early_ones_at_the_top_level() -> void:
+	var early: GeneratedIsland = ReefSamples.dressed(1, 3)
+	var late: GeneratedIsland = ReefSamples.dressed(1, 6)
+	var early_plain: int = _nuts(_placed(early.layout, 3))
+	var late_plain: int = _nuts(_placed(late.layout, 6))
+	assert_gt(early_plain, late_plain, "the ramp thins the late reef")
+	GameState.experiencia_level = 8
+	var early_eased: int = _nuts(_placed(early.layout, 3))
+	var late_eased: int = _nuts(_placed(late.layout, 6))
+	assert_eq(late_eased, late_plain * 3, "three times its own, not eight more")
+	assert_eq(early_eased, early_plain * 3)
+	assert_gt(early_eased, late_eased, "still thinner at the top level")
+
+
+func test_a_party_of_four_grows_by_its_own_stock() -> void:
+	var sandbar: IslandLayoutData = load("res://resources/islands/sandbar.tres")
+	var solo_plain := _placed(sandbar, 1, 1)
+	var four_plain := _placed(sandbar, 1, 4)
+	var solo_nuts: int = _nuts(solo_plain)
+	var four_nuts: int = _nuts(four_plain)
+	var four_wood: int = _units(four_plain, &"driftwood")
+	assert_gt(four_nuts, solo_nuts, "four share a bigger grove")
+	GameState.experiencia_level = 8
+	var four_eased := _placed(sandbar, 1, 4)
+	assert_eq(_nuts(four_eased), four_nuts * 3, "three times the party's own coconuts")
+	assert_eq(_units(four_eased, &"driftwood"), four_wood * 3)
+	assert_gt(_nuts(four_eased) - four_nuts, _nuts(_placed(sandbar, 1, 1)) - solo_nuts, "a party of four gains more than one player")
+
+
+func test_the_secret_cay_never_grows() -> void:
+	var cay: IslandLayoutData = load("res://resources/islands/cayo_sin_norte.tres")
+	assert_true(cay.off_graph)
+	var plain := _placed(cay, 1)
+	GameState.experiencia_level = 8
+	var eased := _placed(cay, 1)
+	assert_eq(_units(eased, &"driftwood"), _units(plain, &"driftwood"))
+	assert_eq(_nuts(eased), _nuts(plain))
+
+
+# --- the page says what a level does (sin-regalo) ------------------------------------------------
+
+func test_the_recuerdos_page_says_what_the_level_eases_and_how_it_moves() -> void:
+	var at_3: String = RecuerdosScreen.easing_text(3)
+	assert_string_contains(at_3, "Sed y hambre −9%")
+	assert_string_contains(at_3, "coco y madera +75% por isla")
+	assert_string_contains(at_3, "30 s más")
+	assert_string_contains(at_3, "aguantas 15 s más")
+	assert_string_contains(at_3, "Perder sube un nivel; llegar baja dos niveles.")
+	var at_8: String = RecuerdosScreen.easing_text(8)
+	assert_string_contains(at_8, "Sed y hambre −22%")
+	assert_string_contains(at_8, "coco y madera +200% por isla")
+	assert_string_contains(at_8, "80 s más")
+	assert_string_contains(at_8, "aguantas 40 s más")
+	var at_0: String = RecuerdosScreen.easing_text(0)
+	assert_false(at_0.contains("%"), "level 0 eases nothing")
+	assert_string_contains(at_0, "Perder sube un nivel; llegar baja dos niveles.")
+	var perfil := Perfil.load_from(perfil_path)
+	perfil.experiencia_level = 3
+	var page := PAGE_SCENE.instantiate() as RecuerdosScreen
+	add_child_autofree(page)
+	page.show_profile(perfil)
+	assert_string_contains(page.level.text, "Experiencia 3 de 8")
+	assert_string_contains(page.level.text, at_3, "under the level and its line")
+
+
+# An offline session of `players` with `layout` furnished as island `index` of the journey and its
+# pick-ups placed (one player unless asked).
+func _placed(layout: IslandLayoutData, index: int = -1, players: int = 1) -> SandbarIsland:
+	var session := CrossingRig.make_session(self, players)
 	var scene := ISLAND_SCENE.instantiate() as SandbarIsland
 	scene.layout = layout
+	if index > 0:
+		scene.journey_index = index
 	scene.with_creatures = false
 	session.get_parent().add_child(scene)
 	autofree(scene)

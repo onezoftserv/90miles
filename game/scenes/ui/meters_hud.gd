@@ -23,6 +23,11 @@ signal hurt_cued(id: StringName)
 
 ## Ánimo at this or more, and not falling, is at rest: its row hides.
 const MORALE_REST: float = 80.0
+## en-la-mala (harsh review 2026-12-12: the meter voice and the squall line could not be read under
+## the sunstroke blur, while the prompt stayed sharp): the speech bubbles on screen stay clear of the
+## blur, up to this many at once (the shader's array), each grown by CLEAR_PAD_PX for its outline.
+const BLUR_CLEAR_MAX: int = 8
+const CLEAR_PAD_PX: float = 1.0
 
 var _meters: SurvivalMeters = null
 # The recent rate of each bar's meter, by DataEnums.Meter.
@@ -37,6 +42,8 @@ var _overlay: HurtOverlay = HurtOverlay.new()
 var _veil: AnimoVeil = AnimoVeil.new()
 ## la-promesa (ui-shell "Promise mark"): the mark inside the Salud row's bar.
 var _promise: PromiseMark = null
+## en-la-mala: the rects the blur was last told to keep clear.
+var _clear_rects: Array[Rect2] = []
 var _flash_peak: float = 0.0
 var _flash_age_s: float = 0.0
 var _since_flash_start_s: float = INF
@@ -76,6 +83,12 @@ func _ready() -> void:
 	# empapao: the row's drop is drawn from pixels (SoakLook), and its word is the water's blue.
 	_soaked_row.icon.texture = SoakLook.icon()
 	_soaked_row.word.add_theme_color_override(&"font_color", SoakLook.BLUE)
+	# en-la-mala: Picao, Envenenao and Quemao get icons drawn the same way (StatusIcons).
+	_stung_row.icon.texture = StatusIcons.sting()
+	_poisoned_row.icon.texture = StatusIcons.poison()
+	_burnt_row.icon.texture = StatusIcons.burn()
+	# en-la-mala: this panel's own blur material, so the clear rects it sets are its own.
+	_blur.material = (_blur.material as ShaderMaterial).duplicate() as ShaderMaterial
 
 
 func _process(delta: float) -> void:
@@ -191,6 +204,7 @@ func step(delta: float) -> void:
 		_cue(&"use_done")
 	_fill_status_rows()
 	_veil.step(delta)
+	_clear_bubbles()
 	if _promise != null:
 		_promise.step()
 	_refresh_rows()
@@ -198,6 +212,36 @@ func step(delta: float) -> void:
 	_since_drain_s += delta
 	if _draining and _since_drain_s >= _tuning.glow_linger_s:
 		_draining = false
+
+
+## en-la-mala: the rects the blur keeps clear now, in the blur's own pixels (none while it is off).
+func blur_clear_rects() -> Array[Rect2]:
+	return _clear_rects.duplicate()
+
+
+# en-la-mala: hands the blur the speech bubbles' plates as rects to leave sharp.
+func _clear_bubbles() -> void:
+	var material := _blur.material as ShaderMaterial
+	if material == null:
+		return
+	var rects := PackedVector4Array()
+	_clear_rects.clear()
+	if _blur.visible and is_inside_tree():
+		var to_blur: Transform2D = _blur.get_global_transform_with_canvas().affine_inverse()
+		for node: Node in get_tree().get_nodes_in_group(SpeechBubble.GROUP):
+			var bubble := node as SpeechBubble
+			if bubble == null or bubble.label == null or not bubble.is_visible_in_tree() or bubble.is_queued_for_deletion():
+				continue
+			var plate: Rect2 = (to_blur * bubble.screen_rect()).grow(CLEAR_PAD_PX)
+			_clear_rects.append(plate)
+			rects.append(Vector4(plate.position.x, plate.position.y, plate.size.x, plate.size.y))
+			if rects.size() >= BLUR_CLEAR_MAX:
+				break
+	var count: int = rects.size()
+	while rects.size() < BLUR_CLEAR_MAX:
+		rects.append(Vector4.ZERO)
+	material.set_shader_parameter(&"clear_rects", rects)
+	material.set_shader_parameter(&"clear_count", count)
 
 
 ## The edge flash's alpha now (0 when none shows).

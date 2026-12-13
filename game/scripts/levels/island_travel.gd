@@ -91,6 +91,13 @@ var _received: Dictionary[String, IslandLayoutData] = {}
 # Host (el-cajon): the stacks of the cajón of a raft at sea, by the route it left by; they keep
 # turning at the pace they turn carried, and land in the beached raft's locker or are lost.
 var _cargo: Dictionary[StringName, Inventory] = {}
+# Host (los-restos): what the raft this travel lands leaves on the next island's site when the landing
+# wears it to nothing, set by `travel` alone (a capture's restart or release salvages nothing) and
+# taken by the `_load` it starts.
+var _salvage: Dictionary[StringName, int] = {}
+# Host (el-acta): the load about to run comes from a whole-party capture (a restart or a release), so
+# the island it builds keeps its patrol in port at first. Set by `_relocate` alone, taken by `_load`.
+var _capture_landing: bool = false
 
 
 ## The island keeper of `of_session` (its IslandTravel child, whatever its name), or null.
@@ -129,6 +136,8 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 		keeper.in_final_crossing = caught_on_final
 		keeper.run_devuelto.connect(_on_run_devuelto.bind(keeper))
 		keeper.devuelto_reached.connect(end_devuelto)
+		# el-acta: an outcome that sends the party nowhere sets it down here.
+		keeper.released_here.connect(_on_released_here)
 	prepare_next()
 
 
@@ -164,6 +173,8 @@ func _exit_tree() -> void:
 ## The host moves the party on when nobody else is left playing.
 func crossing_ended(result: CrossingResult) -> void:
 	_results.append(result)
+	# el-acta: the party left the island the acta was written on.
+	_close_acta()
 	for peer_id: int in result.riders:
 		var rider := session.body(peer_id)
 		if rider != null:
@@ -275,6 +286,9 @@ func travel(to_id: StringName) -> void:
 		if cells.has(peer_id):
 			arrival["cell"] = cells[peer_id]
 		arrivals[peer_id] = arrival
+	_salvage = salvage_kit()
+	# el-acta: a crossing's landing is a visit no capture began.
+	_close_acta()
 	session.travel_to.rpc(String(to_id), index, resolved.get("island_hash", ""), arrivals, arrival_integrity())
 
 
@@ -335,6 +349,16 @@ func arrival_integrity() -> float:
 	var best := _beached_result()
 	var left: float = best.integrity if best != null else 0.0
 	return CrossingTuning.standard().worn(left, ramp_stage(), best.launched, best.maximum) if left > 0.0 else 0.0
+
+
+## Host (los-restos, crossing "Salvage from a raft lost to the landing"): what the next island's site
+## gets when a raft came ashore whole (the sturdiest intact raft, "Beaching by vessel") and the landing
+## wear took it to 0: the tuning's salvage; empty when a raft beaches, or none came ashore.
+func salvage_kit() -> Dictionary[StringName, int]:
+	var kit: Dictionary[StringName, int] = {}
+	if _beached_result() != null and arrival_integrity() <= 0.0:
+		kit = CrossingTuning.standard().salvage.duplicate()
+	return kit
 
 
 ## The island `island_id` names as island number `index` of this run (island-generator design §6):
@@ -458,7 +482,39 @@ func _relocate(island_id: StringName, index: int) -> void:
 		var meters := session.body(peer_id).meters
 		arrivals[peer_id] = {"health": meters.health, "energy": meters.energy}
 	var resolved: Dictionary = resolve(island_id, index)
+	# el-acta: the visit this capture begins has its acta, and its island starts with the patrol in port.
+	session.run_record.set_flag(CaptureScene.ACTA_FLAG)
+	_capture_landing = true
 	session.travel_to.rpc(String(island_id), index, resolved.get("island_hash", ""), arrivals, 0.0)
+	_capture_landing = false
+
+
+# Host (el-acta): the party is on no visit a capture began: the next whole-party capture sends it on or
+# back again.
+func _close_acta() -> void:
+	if session.multiplayer.is_server():
+		session.run_record.clear_flag(CaptureScene.ACTA_FLAG)
+
+
+# Every peer, from the capture keeper (el-acta "A second capture on one visit"): the scene's outcome
+# set the party down on the island it was caught on: every living player stands on this island's
+# landing cells, as after a restart, with the island as it is. The host sends the island's patrol to
+# port.
+func _on_released_here() -> void:
+	var peers: Array[int] = []
+	for peer_id: int in session.peer_ids():
+		var player := session.body(peer_id)
+		if player != null and not player.meters.dead:
+			peers.append(peer_id)
+	var positions: Dictionary[int, Vector2] = IslandArrival.landing_positions(island.built, peers)
+	for peer_id: int in peers:
+		var player := session.body(peer_id)
+		player.terrain = island.terrain
+		IslandArrival.land(player, positions[peer_id], island.terrain)
+	if session.multiplayer.is_server():
+		var spawner := session.get_node_or_null(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+		if spawner != null:
+			spawner.send_patrol_to_port()
 
 
 ## Client: a joiner or rejoined player hears which island the host is on and who waits there. It
@@ -642,6 +698,9 @@ func _travel_when_idle() -> void:
 # its text once and lands when it arrives (island-generator design §6). A host that keeps the
 # handmade island as drawn (empty hash) is followed as drawn.
 func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, index: int = 0, island_hash: String = "") -> void:
+	# los-restos: only the load `travel` started takes its salvage; any other load finds none.
+	var salvage: Dictionary[StringName, int] = _salvage
+	_salvage = {}
 	if index <= 0:
 		index = _next_index(layout_id)
 	var resolved: Dictionary = resolve(layout_id, index)
@@ -670,6 +729,11 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	_land(arrivals)
 	fresh.furnish(session)
 	fresh.beach_raft(raft_integrity)
+	if session.multiplayer.is_server() and _capture_landing:
+		# el-acta: the boats that made the capture are in port with the acta.
+		var spawner := session.get_node_or_null(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+		if spawner != null:
+			spawner.hold_patrol()
 	if session.multiplayer.is_server():
 		# el-cajon: taken whether or not a raft came ashore, so nothing lost waits for a later one.
 		var cargo: Array[InventorySlot] = _take_cargo()
@@ -678,6 +742,11 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			fresh.restock_raft(cargo)
 			# fogon-a-bordo: the stove and its pot as the crossing left them.
 			fresh.restove_raft(_beached_stove())
+		elif not salvage.is_empty():
+			# los-restos: the raft came ashore and the landing took it apart: what was left of it on
+			# the site, its cajón's load round it, and every peer told.
+			fresh.salvage_raft(salvage, cargo)
+			session.tell_raft_salvaged()
 		fresh.place_pickups(session)
 	landed_results = _results.duplicate()
 	_results.clear()

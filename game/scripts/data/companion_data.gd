@@ -36,7 +36,7 @@ enum Ability {
 @export var health_regen_per_s: float = 0.05
 
 ## dayana: the Ánimo aura (animo_auras.tres) it carries while alive and no need of its own speaks
-## (company: a balsera at your side); a flask's auras come first. Empty carries none.
+## (company: a balsera at your side); a flask's auras come first where set. Empty carries none.
 @export var aura_id: StringName = &""
 
 ## el-chino: a lit fire within this many tiles of it at night frightens it (0: no fear), and while
@@ -58,7 +58,8 @@ enum Ability {
 @export var insist_morale: float = 0.0
 
 @export_group("Flask")
-## papo: what the flask holds when full; 0 means no flask (every other companion).
+## papo: what the flask holds when full; 0 means no flask. agua-pa-todos: Dayana and El Chino carry
+## one too, so a party can water them.
 @export var flask_max: float = 0.0
 ## What one swig takes from the flask and gives to thirst.
 @export var flask_sip: float = 20.0
@@ -67,7 +68,7 @@ enum Ability {
 ## Item id -> flask units one of it pours in (a cup of rain, a coconut, the rum).
 @export var flask_fills: Dictionary[StringName, float] = {}
 ## The Ánimo aura (animo_auras.tres) it carries while the flask holds something, and while it is
-## empty. Empty ids carry none.
+## empty. An empty id leaves its own aura (aura_id) on.
 @export var flask_full_aura_id: StringName = &""
 @export var flask_empty_aura_id: StringName = &""
 

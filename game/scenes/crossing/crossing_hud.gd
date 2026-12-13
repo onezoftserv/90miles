@@ -65,6 +65,11 @@ var _leak_line_until_s: float = -1.0
 # coop-hands "Vigía": whether a lookout stood watch last frame, and until when its line shows.
 var _had_lookout: bool = false
 var _lookout_line_until_s: float = -1.0
+# a-flote: the break's line while the raft can float again, and the line when it floats again.
+var _could_refloat: bool = false
+var _was_refloated: bool = false
+var _broke_line_until_s: float = -1.0
+var _refloated_line_until_s: float = -1.0
 # letra-entera: how many rows the line on show takes.
 var _line_rows: int = 1
 
@@ -248,6 +253,11 @@ func current_line(locale: String = "es") -> String:
 	var now: float = crossing.elapsed_s
 	if now < _leak_line_until_s:
 		return HudText.pick(text.leak, locale)
+	# a-flote: a broken raft says how it floats again, and says it when it does.
+	if now < _broke_line_until_s:
+		return HudText.pick(text.broke_refloat, locale) % crossing.tuning.refloat_count
+	if now < _refloated_line_until_s:
+		return HudText.pick(text.refloated, locale)
 	# el-estrecho: the Strait's opening line, as the final crossing starts (letra-entera: page by page).
 	if crossing.in_strait:
 		var opening: String = EstrechoTuning.standard().opening_line(now, locale)
@@ -329,6 +339,15 @@ func _refresh() -> void:
 	elif not has_lookout:
 		_lookout_line_until_s = -1.0
 	_had_lookout = has_lookout
+	var floatable: bool = crossing.can_refloat()
+	if floatable and not _could_refloat:
+		_broke_line_until_s = crossing.elapsed_s + text.line_s * 2.0
+	_could_refloat = floatable
+	var afloat_again: bool = crossing.integrity.refloated and crossing.integrity.intact()
+	if afloat_again and not _was_refloated:
+		_broke_line_until_s = -1.0
+		_refloated_line_until_s = crossing.elapsed_s + text.line_s
+	_was_refloated = afloat_again
 	_lay_out()
 	var locale: String = _locale()
 	_label.text = integrity_text(locale)

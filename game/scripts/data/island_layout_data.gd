@@ -41,6 +41,10 @@ const LAUNCH_LINE_MAX: int = 27
 @export_group("Routes")
 ## The routes the island offers (RouteData ids in game/resources/routes/).
 @export var route_ids: Array[StringName] = []
+## la-esperanza: routes a drawn island offers only on some runs, one row each (read for `route_id`,
+## `chance` and `starter_npc_id`): each row's carrier `chance` is rolled once for the run's own
+## island, after `route_ids` (IslandRoutes.offered_ids). The island as drawn offers none of them.
+@export var route_rows: Array[ChainRouteEntryData] = []
 ## la-red-fantasma: route id -> the anchor cell of the starter POI the generator forced in for it
 ## (its chain row's `starter_poi_id`); the route's carrier waits beside it. A route whose starter
 ## fitted nowhere has none. Written to the island text as `start` lines.

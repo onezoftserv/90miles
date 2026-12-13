@@ -128,6 +128,8 @@ func test_a_clients_day_launch_is_seen_and_both_see_the_boat_dock() -> void:
 	boat.patrol_alerted.connect(func(cause: StringName, at: Vector2) -> void: alerts.append([cause, at]))
 	assert_true(await _beside_the_raft(host, client), "the raft built on both peers")
 	assert_true(await wait_until(func() -> bool: return _client_boat(client) != null, TIMEOUT_S), "the client has the boat")
+	# primera-hora: the first press in the boat's sight is only a warning; the second is the launch.
+	client.start_route(&"raft")
 	client.start_route(&"raft")
 	assert_true(await wait_until(func() -> bool: return boat.state_id == PatrolRoute.State.DOCKED, TIMEOUT_S), "the host's boat docks")
 	assert_eq(alerts.size(), 1)

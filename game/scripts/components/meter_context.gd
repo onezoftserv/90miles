@@ -8,8 +8,10 @@ extends RefCounted
 var phase: DataEnums.DayPhase = DataEnums.DayPhase.DAWN
 ## In-game 10:00-16:00, the only time direct sun raises heat.
 var midday: bool = false
-## Under a roof, a tarp or a palm canopy.
+## Under a roof, a tarp or a palm canopy, or down in a dug pit.
 var shaded: bool = false
+## la-pala: the shade here keeps no rain off (a pit, open to the sky).
+var open_to_rain: bool = false
 var in_water: bool = false
 ## Moving through water under the player's own power (not floating).
 var swimming: bool = false
@@ -42,7 +44,8 @@ var aura_morale_per_s: float = 0.0
 var aura_keeps_company: bool = false
 
 ## empapao: rain is falling (the weather's `rain`; a roof, tarp or canopy over the player is
-## `shaded`), and a lit fire is near enough to dry by (SoakTuning.fire_dry_tiles).
+## `shaded` and not `open_to_rain`), and a lit fire is near enough to dry by
+## (SoakTuning.fire_dry_tiles).
 var raining: bool = false
 var drying_fire: bool = false
 

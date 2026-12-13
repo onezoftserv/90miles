@@ -154,8 +154,77 @@ script = ExtResource("2_state")
 state = &"ending_chair"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_ending_chair")])
 
+[sub_resource type="Resource" id="Line_el_chino_prompt_flask"]
+script = ExtResource("3_line")
+id = &"el_chino_prompt_flask"
+speaker_id = &"el_chino"
+text_es = "Darle agua a %s"
+text_en = "Give %s water"
+
+[sub_resource type="Resource" id="Line_el_chino_flask_filled_1"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_filled_1"
+speaker_id = &"el_chino"
+text_es = "Agua, socio. Esto sí es conectarse."
+text_en = "Water, socio. Now that's getting connected."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_flask_filled_2"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_filled_2"
+speaker_id = &"el_chino"
+text_es = "Gracias. Te la apunto: una hora de internet cuando lleguemos."
+text_en = "Thanks. I'll put it on your tab: one hour of internet when we get there."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_flask_full"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_full"
+speaker_id = &"el_chino"
+text_es = "Ya 'toy lleno, socio. No la botes, que el agua aquí es como el saldo."
+text_en = "I'm full, socio. Don't waste it; water out here is like phone credit."
+
+[sub_resource type="Resource" id="Line_el_chino_flask_empty_1"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_empty_1"
+speaker_id = &"el_chino"
+text_es = "Me quedé seco, socio. Sin agua ni el Chino tiene señal."
+text_en = "I've run dry, socio. Without water even el Chino gets no signal."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_el_chino_flask_empty_2"]
+script = ExtResource("3_line")
+id = &"el_chino_flask_empty_2"
+speaker_id = &"el_chino"
+text_es = "Ni una gota. Esto 'tá peor que la cola del agua en el barrio."
+text_en = "Not a drop. This is worse than the water line back in the barrio."
+emotion = 2
+
+[sub_resource type="Resource" id="State_prompt_flask"]
+script = ExtResource("2_state")
+state = &"prompt_flask"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_prompt_flask")])
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_filled_1"), SubResource("Line_el_chino_flask_filled_2")])
+
+[sub_resource type="Resource" id="State_flask_full"]
+script = ExtResource("2_state")
+state = &"flask_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_full")])
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_empty_1"), SubResource("Line_el_chino_flask_empty_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
 id = &"el_chino_talk"

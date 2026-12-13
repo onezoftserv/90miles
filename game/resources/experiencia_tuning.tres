@@ -11,9 +11,9 @@ drain_factor_per_level = 0.97
 min_drain_factor = 0.76
 downed_s_per_level = 5.0
 patrol_s_per_level = 10.0
-island_extra_items = Dictionary[StringName, int]({
-&"coco": 1,
-&"driftwood": 1
+island_share_per_level = Dictionary[StringName, float]({
+&"coco": 0.25,
+&"driftwood": 0.25
 })
 palm_item_id = &"coco"
 carry_share_loss = 0.5

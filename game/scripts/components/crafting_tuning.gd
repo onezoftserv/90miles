@@ -19,6 +19,10 @@ extends Resource
 @export var fire_feed_s: float = 90.0
 ## Seconds the feed interaction is held.
 @export var fire_feed_hold_s: float = 1.0
+## a-la-brasa: pieces of one kind a fire's sticks roast at once.
+@export var roast_slots: int = 3
+## la-pala: stacks a dug pit holds buried at its bottom.
+@export var pit_stacks: int = 4
 ## Seconds of continuous rain for each cup a rain catcher holds (agua-dulce: through the squall).
 @export var rain_fill_s: float = 30.0
 ## agua-dulce: the most cups a rain catcher holds before someone takes them.

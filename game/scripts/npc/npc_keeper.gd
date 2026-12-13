@@ -354,7 +354,7 @@ func _on_talked(by: Node, id: StringName) -> void:
 		if not result.is_empty():
 			break
 	if result.is_empty():
-		result = talk.talk(key, talk.has_met(key) and talk.can_pay(player))
+		result = talk.talk(key, talk.has_met(key) and talk.can_pay(player), player)
 		if result["paid"]:
 			_pay(talk, player, npc_body.position)
 			set_quest.rpc(String(id), true)

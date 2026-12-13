@@ -40,11 +40,12 @@ Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where th
 
 - The coco plum is *hicaco*, one of the plants below; it was listed twice.
 - Raw crab and raw fish cook into their cooked forms in 20 s at a fire (`cooks_into`, no recipe). Cooked forms carry no risk.
+- **Roasting** (`a-la-brasa`, 2026-12-12): every fire, a fogatica included, has sticks. At a lit fire, a press with raw fish, crab, hutía or turtle eggs in hand puts that stack on them, up to 3 of one kind ("Asar:"); they roast in their own `cook_time_s` (fish and crab 20 s, hutía 25 s, eggs 15 s) while the fire burns, and more put on starts the roast over. A press with an empty hand or other food that roasts takes them off ("Quitar del fuego:"); with wood or a tool in hand the fire's own prompts answer. A raw piece spoils on the sticks; a roasted one comes off with half the spoilage built up undone, a rotten one rotten. The pot and the sticks never share a fire, and a dying fogatica drops what was on its sticks.
 - Every poison in these tables is the raw-food profile: 20 health over 30 s.
 - "Oysters (6)" and "Bird eggs (5)" are stack sizes.
 - Canned food opens with anything that opens cans (the knife or the pliers), one use per can.
 - Oysters cut (bleeding) whoever picks them up without hand protection. Red tide, the Pescador's exemption and the ex-militar spotting wild tobacco wait for the batches that build them.
-- The game rolls none of these risks yet: chances, statuses, pick-up effects and cooking are data until the `item-effects-runtime` change.
+- The game rolls none of these risks yet: chances, statuses and pick-up effects are data until the `item-effects-runtime` change. Cooking at a fire runs since `a-la-brasa`.
 
 ### Food that keeps (`salpreso`, `la-nasa`, `enredado`; 2026-12-10)
 
@@ -105,7 +106,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Mirror | Signal boats by day; shiny | — | Observation post |
 | Lighter | Instant fire; 20 uses | 20 | Rope cache |
 | Flint + steel | Fire in 10 s | — | Craft: rock + knife |
-| Shovel (oar) | Dig shade pits, bury stashes, dig in for the hurricane | 30 | Papo makes from hardwood |
+| Shovel (oar) | Dig shade pits, bury stashes (`la-pala`); buried caches come up faster; dig in for the hurricane (waits on the storm) | 30 | Papo makes from hardwood |
 | Tabla (surfboard) | Base for the sail; no use alone | — | The rental shack (1–2), tourist wreck (30%), a yacht vault. "Era de alquiler. El recibo dice 'devolver antes de las 5'. No dice de qué día." |
 | Tabla con vela | Activate with trade wind to cross on the board route; one per rider; used up | — | Craft at a workbench: board + tarp + hardwood + 2 rope, 60 s (Mecánico ×2) |
 | Guamo (conch horn) | Blow it ("Tocar"): noise radius 15; never used up | — | The conch's shell, left in the eater's inventory with the last bite (`content-batch-4`) |
@@ -157,6 +158,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 - The lure's ×2 is the line-fishing rate and the pliers' ×1.5 the build speed, both while carried; the wetsuit's "×2 instead of ×3" sets the swim thirst factor to 2. Life-vest "+buoyancy" is its float at 0 energy.
 - The sandals' immunity lives on the urchin, stingray and fire-ant files (their worn-item counters), not on the sandals. The net and the snare catch only the land crab until the hutía exists.
 - What runs today: the pliers open cans, the machete opens coconuts, flint and steel are the fire's fast tool, and the conch leaves its horn. Weapons, line and net fishing beyond the stern line, traps, navigation and the horn's noise are data until their code changes (`TASKS.md`).
+- The pit (`la-pala`, 2026-12-12): with the shovel-oar in hand, "Cavar Hueco" digs a pit where the player stands (a ground recipe: beach, dune, scrub, hammock or casuarina; 8 s, 5 energy, one shovel use). Its cell is shade from the sun on every peer (heat falls, no sun thirst, a siesta may be taken, a player in it is hidden in any posture), but no roof: the rain still soaks and a fire's smoke still shows. A press with a stack in hand buries it whole ("Enterrar:"), up to 4 stacks, a sealed bundle whole, never a keepsake or the secret's items; a press with nothing in hand digs out what fits ("Sacar del hueco:"). Buried food keeps turning; nothing steals from a pit; what is buried stays when the party sails.
 - Wearing (`equipment`, 2026-12-12): a wearable's one use, Ponerse, puts it on (donning: hat and sunglasses 0.5 s; gloves, belt and sandals 1 s; fins 1.5 s; life vest 2 s; wetsuit 3 s) and Quitarse takes it off; it stays in its strip slot with a green mark, one per place, and a stack that leaves its slot comes off. A wearable works only worn; the pliers, the lure and the keepsakes work carried; each item counts once, and modifiers multiply (a Mecánico with pliers builds three times as fast). Running: the hats' heat ×0.7 (at sea too), the fins' swim ×1.3 and walk ×0.7, the vest's float at 0 energy at sea and swim ×0.8, the wetsuit's swim thirst 2 and heat ×1.2 on land, the pliers' build ×1.5, the lure doubling the stern line's bites. A squall takes a worn yarey hat into the sea (one in the bag stays), and the player warns when the squall is called. Sources: Ramón sells the yarey hat, Mirta the wetsuit, Tito the life vest; the fins are in the tide cave. Still waiting: the belt's slots, the gloves (the oyster cut), the sandals (their creature counters), the sunglasses (the binoculars' glare) and coral cuts.
 
 ## Wreck loot and oddities (15)

@@ -81,8 +81,9 @@ func test_the_host_places_every_pickup_once() -> void:
 	_run()
 	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
-	assert_eq(_counts(), {&"tarp": 1, &"driftwood": 8, &"knife": 1, &"inner_tube": 2, &"plastic_jug": 3, &"rope": 3, &"dry_grass": 3, &"salt": 4})
-	assert_eq(session.pickups.get_child_count(), 22)
+	# los-prismaticos (2026-12-12): and the binoculars the swim asks for (escape-routes "Route finds").
+	assert_eq(_counts(), {&"tarp": 1, &"driftwood": 8, &"knife": 1, &"inner_tube": 2, &"plastic_jug": 3, &"rope": 3, &"dry_grass": 3, &"salt": 4, &"binoculars": 1})
+	assert_eq(session.pickups.get_child_count(), 23)
 
 
 func test_a_solo_player_climbs_and_opens_the_coconut_with_the_hut_knife() -> void:
@@ -148,16 +149,16 @@ func test_an_entry_with_a_count_is_one_pickup_carrying_it() -> void:
 			entry_nodes += 1
 	assert_eq(entry_nodes, 1, "one node, not three on one cell")
 	assert_eq(on_the_cell, 1, "and nothing else laid on its cell")
-	assert_eq(session.pickups.get_child_count(), 3, "the entry and the two salt crusts")
-	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4})
+	assert_eq(session.pickups.get_child_count(), 4, "the entry, the two salt crusts and the binoculars")
+	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4, &"binoculars": 1})
 	var body := session.body(1)
 	body.player_input.enabled = false
 	await _take(body, &"driftwood")
 	assert_eq(body.inventory.count_id(&"driftwood"), 3)
-	assert_eq(_counts(), {&"salt": 4})
+	assert_eq(_counts(), {&"salt": 4, &"binoculars": 1})
 	WeatherManager.sky.weather.start_weather(&"squall")
 	WeatherManager.sky.weather.start_weather(&"calm")
-	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4}, "the refresh puts the whole entry back once")
+	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4, &"binoculars": 1}, "the refresh puts the whole entry back once")
 
 
 func test_flotsam_refreshes_after_a_squall_ends() -> void:
@@ -205,10 +206,11 @@ func test_a_solo_run_starts_on_the_sandbar() -> void:
 	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
 	# los-parajes (2026-12-12): plus what the run's parajes lay on the sandbar as dressed.
+	# los-prismaticos (2026-12-12): plus the binoculars the swim asks for.
 	var drawn := IslandLayout.build(load("res://resources/islands/sandbar.tres") as IslandLayoutData)
 	var laid: int = shell.island.built.pickups.size() - drawn.pickups.size()
 	assert_gt(laid, 0, "the run's parajes lay pick-ups")
-	assert_eq(shell.session.pickups.get_child_count(), 22 + laid)
+	assert_eq(shell.session.pickups.get_child_count(), 23 + laid)
 	assert_eq(shell.island.get_node("Palms").get_child_count(), 6)
 	# Re-pinned 2026-12-11 (islas-grandes): the sandbar's grid is 112×92 (was 80×72).
 	assert_eq(body.camera.limit_right, 112 * 16)

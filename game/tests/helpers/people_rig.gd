@@ -39,13 +39,16 @@ func forget() -> void:
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 
 
-## A solo run in the shell: exactly one player, offline, no creatures, the player's own input off.
+## A solo run in the shell: exactly one player, offline, no creatures, the player's own input off,
+## and empty hands: the background's kit (oficio-cierto) is taken back, because the people tests
+## count what the player holds.
 func shell(run_seed: int = 7) -> GameShell:
 	var made := SHELL_SCENE.instantiate() as GameShell
 	made.settings_path = settings_path
 	made.seed_source = func() -> int: return run_seed
 	test.add_child_autofree(made)
 	(made.screen as TitleScreen).solo_requested.emit()
+	empty_hands(made.session.body(1))
 	made.session.body(1).player_input.enabled = false
 	made.island.with_creatures = false
 	return made
@@ -74,6 +77,12 @@ static func talk(made: GameShell, id: StringName, body: PlayerBody = null) -> Ar
 	return heard
 
 
+## Takes every stack out of `body`'s inventory (the background's kit with it).
+static func empty_hands(body: PlayerBody) -> void:
+	for index: int in body.inventory.slots.size():
+		body.inventory.take_stack(index)
+
+
 ## Puts `count` of `item_id` in `body`'s hand: added, and its slot selected as the strip would.
 static func hold(body: PlayerBody, item_id: StringName, count: int = 1) -> void:
 	body.inventory.add(item_id, count)
@@ -85,22 +94,26 @@ static func hold(body: PlayerBody, item_id: StringName, count: int = 1) -> void:
 
 ## Checks the dialogue `id`: every line has Spanish and English, soft lines both, spoken lines fit
 ## the talk panel, call lines (states starting "call_") fit a call window, trade answers fit the
-## trade panel's two rows, nothing is said in digits, and the Spanish is spoken Cuban.
+## trade panel's two rows, nothing is said in digits, and the Spanish is spoken Cuban. A line a
+## variant reuses (the same line in two entries) counts once.
 func check_dialogue(id: StringName, speaker: StringName) -> int:
 	var talk_data := GameState.content.get_entry(&"dialogue", id) as DialogueData
 	test.assert_not_null(talk_data, "resources/dialogue/%s.tres" % id)
 	if talk_data == null:
 		return 0
 	test.assert_eq(talk_data.npc_id, speaker)
-	var seen: Dictionary[StringName, bool] = {}
+	var seen: Dictionary[StringName, DialogueLineData] = {}
 	var count: int = 0
 	var digits := RegEx.create_from_string("[0-9]")
 	for state: DialogueStateData in talk_data.states:
 		var named: String = String(state.state)
 		for line: DialogueLineData in state.lines:
+			# la-esperanza: a state's variant may say some of the same lines (the same line, not a copy).
+			if seen.get(line.id) == line:
+				continue
 			count += 1
 			test.assert_false(seen.has(line.id), "%s is one line" % line.id)
-			seen[line.id] = true
+			seen[line.id] = line
 			test.assert_false(line.text_es.strip_edges().is_empty(), "%s has Spanish" % line.id)
 			test.assert_false(line.text_en.strip_edges().is_empty(), "%s has English beside it" % line.id)
 			test.assert_eq(line.text_es_soft.is_empty(), line.text_en_soft.is_empty(), "%s: a soft line has both languages" % line.id)

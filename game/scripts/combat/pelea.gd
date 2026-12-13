@@ -80,6 +80,16 @@ func damage_for(body: Node, weapon: ItemData, creature: Creature) -> float:
 
 ## The background's MELEE_DAMAGE factor of `body` (1 with none).
 static func melee_factor(body: Node) -> float:
+	return _background_factor(body, ModifierData.Stat.MELEE_DAMAGE)
+
+
+## oficio-cierto: the background's NOISE_RADIUS factor of `body` (1 with none): how far the noise of
+## their swings and blows carries (the Ex-militar's, half as far).
+static func noise_factor(body: Node) -> float:
+	return _background_factor(body, ModifierData.Stat.NOISE_RADIUS)
+
+
+static func _background_factor(body: Node, stat: ModifierData.Stat) -> float:
 	var player := body as PlayerBody
 	var oficio := Oficio.of(player)
 	if oficio == null:
@@ -87,7 +97,7 @@ static func melee_factor(body: Node) -> float:
 	var data := oficio.background()
 	if data == null:
 		return 1.0
-	var factor: float = data.factor(ModifierData.Stat.MELEE_DAMAGE)
+	var factor: float = data.factor(stat)
 	return factor if factor > 0.0 else 1.0
 
 
@@ -126,14 +136,14 @@ func swing(body: PlayerBody, candidates: Array[Node], now_s: float) -> Outcome:
 	var target := target_for(body, weapon, candidates)
 	if target == null:
 		if events != null:
-			events.make_noise(body.global_position, tuning.swing_noise_tiles, &"swing")
+			events.make_noise(body.global_position, tuning.swing_noise_tiles * noise_factor(body), &"swing")
 		return Outcome.MISSED
 	last_target = target
 	last_damage = damage_for(body, weapon, target)
 	if weapon != null:
 		_wear(body)
 	if events != null:
-		events.make_noise(target.global_position, tuning.hit_noise_tiles, &"fight")
+		events.make_noise(target.global_position, tuning.hit_noise_tiles * noise_factor(body), &"fight")
 	var killed: bool = target.struck(last_damage, body)
 	return Outcome.KILLED if killed else Outcome.HIT
 

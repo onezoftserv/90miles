@@ -30,8 +30,15 @@ signal scene_ended
 signal line_changed
 ## Every peer (art-guardacostas D13): the host says what this peer's own player lost to the outcome.
 signal confiscation_shown(ids: PackedStringArray)
+## Every peer (el-acta "A second capture on one visit"): the outcome sends the party nowhere; the island
+## keeper sets every living player down on the island's landing cells.
+signal released_here
 
 const NODE_NAME: StringName = &"CaptureScene"
+## el-acta: the run flag the host keeps while the party is on an island visit a whole-party capture
+## began (a restart or a release) and no crossing has ended since: `la_captura` reads it to set the
+## party down where it was caught instead of sending it back again.
+const ACTA_FLAG: StringName = &"ya_hay_acta"
 const DEFAULT_SCENE_ID: StringName = &"beat_la_captura"
 const REVEAL_CHARS_PER_S: float = 40.0
 const LINE_HOLD_S: float = 2.0
@@ -190,6 +197,14 @@ func _next_line() -> void:
 	show_line.rpc(_index + 1, String(_scene_id), String(line["id"]), String(line["speaker"]), int(line["peer"]))
 
 
+## el-acta: whether `outcome`'s effects move the party to another island (a release or a restart).
+static func travels(outcome: DialogueStateData) -> bool:
+	for effect: EffectData in outcome.on_enter_effects:
+		if effect.kind == EffectData.Kind.TRAVEL_NEXT_ISLAND or effect.kind == EffectData.Kind.TRAVEL_PREVIOUS_ISLAND:
+			return true
+	return false
+
+
 ## Seconds a line of `text` stays (art-guardacostas D12): 1 s plus 1 s per 15 characters, never less than
 ## its reveal at 40 chars/s plus 2 s.
 static func hold_s(text: String) -> float:
@@ -217,11 +232,15 @@ static func losses(before: Dictionary[StringName, int], after: Dictionary[String
 
 
 # The scene ends: the party is free and in play again, a downed player stands at 30 health, and the
-# outcome's effects run (the flags, the fire sources, then the release or the restart).
+# outcome's effects run (the flags, the fire sources, then the release or the restart). el-acta: an
+# outcome that sends the party nowhere sets it down on this island's landing cells before the scene
+# ends, so no check ever sees everyone held and nobody playing in between.
 func _finish() -> void:
 	var outcome := _outcome
 	var party := _party.duplicate()
-	end_scene.rpc()
+	var here: bool = outcome == null or not travels(outcome)
+	if not here:
+		end_scene.rpc()
 	for body: PlayerBody in party:
 		if not is_instance_valid(body):
 			continue
@@ -230,6 +249,9 @@ func _finish() -> void:
 		var peer: int = _session.peer_of(body)
 		if body.meters.downed and not body.meters.dead and not _session.is_dropped(peer):
 			body.meters.revive()
+	if here:
+		release_here.rpc()
+		end_scene.rpc()
 	if outcome == null:
 		return
 	var before: Dictionary[PlayerBody, Dictionary] = {}
@@ -374,6 +396,15 @@ func end_scene() -> void:
 	current_serial = 0
 	current_line_id = &""
 	scene_ended.emit()
+
+
+## Every peer, from the host (el-acta "A second capture on one visit"): the outcome sends the party
+## nowhere, so the island keeper sets it down where it was caught (before `end_scene`).
+@rpc("authority", "call_local", "reliable")
+func release_here() -> void:
+	if not _from_host():
+		return
+	released_here.emit()
 
 
 ## Every peer, from the host: what this peer's own player lost to the outcome (art-guardacostas D13). At

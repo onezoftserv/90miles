@@ -44,7 +44,7 @@ static func announce(meters: SurvivalMeters, notice: HudNotice, session: CoopSes
 		if not is_instance_valid(notice):
 			return
 		var locale: String = CoopSession.locale_of(session) if is_instance_valid(session) else CoopSession.DEFAULT_LOCALE
-		notice.show_line(tuning.kept_line(locale) if kept else tuning.made_line(locale), tuning.line_s)
+		notice.show_line(tuning.kept_line(locale) if kept else tuning.made_line(locale), tuning.line_s, HudNotice.Priority.NEWS)
 		play_cue(tuning.kept_cue if kept else tuning.made_cue)
 	# A HUD made again for the same body takes the lines over from the one before.
 	for old: Variant in meters.get_meta(ANNOUNCE_META, []):

@@ -6,7 +6,9 @@ extends RefCounted
 ##   landing all of it, added to what was carried before; carried XP never lifts a skill past level
 ##   2 (experiencia_tuning.tres `carry_cap_level`; 3 before la-medida), only a run's own practice does.
 ## - Recipes a run taught (an NPC's favour, a found text): kept for good, known from the next run's
-##   start. A loan (el-manual) is not kept.
+##   start. A loan (el-manual) is not kept, and neither is a recipe of a background (oficio-cierto:
+##   Ramón's salting, the caulking page): what an oficio makes stays that oficio's, so a run teaches
+##   it for that run only. A profile kept before still lists them; `apply` passes them over.
 ## The owning peer reads its own player's copy at the run's end (`keep`) and sends the profile's
 ## carry when its player appears (with the keepsakes, `CoopSession.ask_carried`); the host clamps it
 ## (`apply`). A client's profile is its own: the host cannot check it, only bound it. The same with
@@ -14,7 +16,7 @@ extends RefCounted
 
 
 ## Host: puts a profile's carry on `body`: the skill row through Practica.carry, then each recipe id
-## through Oficio.learn (which drops an id that is no recipe or one already known).
+## that may carry through Oficio.learn (which drops an id that is no recipe or one already known).
 static func apply(body: PlayerBody, row: PackedInt32Array, recipes: PackedStringArray) -> void:
 	var oficio := Oficio.of(body)
 	if oficio == null:
@@ -22,8 +24,17 @@ static func apply(body: PlayerBody, row: PackedInt32Array, recipes: PackedString
 	if oficio.practica != null:
 		oficio.practica.carry(row, Experiencia.tuning().carry_cap_level)
 	for id: String in recipes.slice(0, Perfil.MAX_TAUGHT):
-		if id.length() <= GameSettings.MAX_BACKGROUND_LENGTH:
+		if id.length() <= GameSettings.MAX_BACKGROUND_LENGTH and carries(StringName(id)):
 			oficio.learn(StringName(id))
+
+
+## oficio-cierto: whether a taught recipe `id` carries to the next run: a recipe file that names no
+## background. An id that is no recipe carries nothing.
+static func carries(id: StringName) -> bool:
+	if GameState.content == null:
+		return false
+	var recipe := GameState.content.get_entry(&"recipes", id) as RecipeData
+	return recipe != null and not recipe.is_oficio()
 
 
 ## The run is over for this peer: `body`'s skills and taught recipes go to `perfil` (half the XP
@@ -47,7 +58,7 @@ static func keep(perfil: Perfil, body: PlayerBody, landed: bool) -> Array[Dictio
 		if level > 0:
 			kept.append({"skill": skill, "level": level})
 	for id: String in oficio.learned_ids():
-		if not perfil.taught_recipes.has(id) and perfil.taught_recipes.size() < Perfil.MAX_TAUGHT:
+		if carries(StringName(id)) and not perfil.taught_recipes.has(id) and perfil.taught_recipes.size() < Perfil.MAX_TAUGHT:
 			perfil.taught_recipes.append(id)
 	return kept
 

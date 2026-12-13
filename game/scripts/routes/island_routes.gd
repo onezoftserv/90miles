@@ -4,6 +4,10 @@ extends Node
 ## session on every peer. The host starts a route for a sender, picks the riders and tells the
 ## clients; the riders leave the island into the crossing and everyone else stays, with every route
 ## still on offer. Discovery is host-only state; no map UI reads it yet.
+## rutas-claras: a found route is told to every peer, whose HUD shows the island chain's hint for it
+## (`hint_of`); a start or a care step the host refuses is told to the sender with its reason
+## (RouteRefusal), which the sender's HUD shows. Both reach the HUD through the session's
+## `route_found` and `route_refused` signals, so they are the same for a solo player.
 
 ## Every peer: `route_id` started with these riders.
 signal route_started(route_id: StringName, peer_ids: Array[int])
@@ -22,6 +26,9 @@ signal launch_rammed(route_id: StringName, integrity: float)
 signal carrier_passed(route_id: StringName, peer: int)
 ## Host (el-nido): `peer` dug up the nest of `route_id`'s carrier; she carries nobody from now on.
 signal nest_dug(route_id: StringName, peer: int)
+## rutas-claras, host: `peer`'s start of `route_id` (or a care step of its carrier) was refused for
+## `key`, a RouteRefusal key the sender's HUD words.
+signal start_refused(route_id: StringName, peer: int, key: StringName)
 ## A joiner: the host's departures and crossings under way arrived (crossing-late-join);
 ## `restored` are the crossings this peer built or refreshed from them.
 signal progress_received(restored: Array[Crossing])
@@ -30,6 +37,9 @@ const GROUP: StringName = &"island_routes"
 const HOST_ID: int = 1
 ## Host: seconds between the discovery checks a clock-gated route needs (dolphins, fishing-boat).
 const DISCOVER_EVERY_S: float = 1.0
+## primera-hora: a launch a patrol boat would see is only a warning on the first press; a second
+## press within this many seconds is the launch it sees (and the spot that follows).
+const SEEN_CONFIRM_S: float = 6.0
 ## Cells (4-neighbour steps) apart two sightings keep.
 const SIGHTING_APART_TILES: int = 4
 ## el-nido: mixed into the island's seed so the nest's roll follows no other system's.
@@ -38,9 +48,17 @@ const NEST_SALT: int = 0x6e1d0
 ## wet sand, and this many clear of anything else on the island.
 const NEST_DRY_TILES: int = 2
 const NEST_CLEAR_TILES: int = 2
+## la-esperanza: hex digits of the island hash that seed its rolled rows (15 fit in an int).
+const ROWS_SEED_HEX: int = 15
+## la-esperanza: the run flag the host sets when a named carrier takes riders, with its NPC id
+## (`rode_with_ramon`): his dialogue reads it to remember the trip.
+const RODE_FLAG: String = "rode_with_%s"
 
 var offered: Array[RouteData] = []
 var discovered: Dictionary[StringName, bool] = {}
+## rutas-claras: the chain the island was generated from (its route rows carry the hints), or empty
+## for a handmade island.
+var chain_id: StringName = &""
 ## Peer id -> the route that player left by.
 var departed: Dictionary[int, StringName] = {}
 ## Host: route id -> integrity of the vessel that left (the sandbar frees the raft as the route starts).
@@ -61,7 +79,13 @@ var _asked: Dictionary[StringName, int] = {}
 var nests: Dictionary[StringName, TurtleNest] = {}
 ## el-nido, every peer: route id -> true once its carrier's nest was dug up (she carries nobody).
 var spurned: Dictionary[StringName, bool] = {}
+## la-esperanza, every peer: route id -> the NPC id that carries it on this island (a rolled row's
+## `starter_npc_id`: Ramón's boat off the sandbar); its lines name him. Absent: no one by name.
+var carriers: Dictionary[StringName, StringName] = {}
 var _discover_s: float = 0.0
+## primera-hora, host: seconds of island time, and when each peer was last warned of the boat's sight.
+var _clock_s: float = 0.0
+var _seen_warned_s: Dictionary[int, float] = {}
 
 var _session: CoopSession
 
@@ -70,17 +94,44 @@ func _ready() -> void:
 	add_to_group(GROUP)
 
 
-## Offers `route_ids` in `session`'s world.
-func setup(session: CoopSession, route_ids: Array[StringName]) -> void:
+## Offers `route_ids` in `session`'s world; `chain` is the chain the island was generated from.
+## los-prismaticos: on the journey's `last_island` a route not offered there is left out.
+## la-esperanza: `rows` are the island's rolled route rows; an offered route whose row names a
+## carrier NPC is carried by that NPC here (`carriers`).
+func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName = &"", last_island: bool = false, rows: Array[ChainRouteEntryData] = []) -> void:
 	_session = session
+	chain_id = chain
 	for id: StringName in route_ids:
 		var route := GameState.content.get_entry(&"routes", id) as RouteData
-		if route != null:
+		if route != null and (route.offered_on_last_island or not last_island):
 			offered.append(route)
 			discovered[id] = route.starts_discovered
+	for row: ChainRouteEntryData in rows:
+		if row != null and route_ids.has(row.route_id) and not row.starter_npc_id.is_empty():
+			carriers[row.route_id] = row.starter_npc_id
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
+
+
+## la-esperanza: the routes island `layout` offers on this run: its `route_ids`, then each of its
+## `route_rows` whose carrier is there this time (PoiPlacer.carrier_here, el-nido's roll), in row order.
+## The rows roll only on the run's own island, which has an island hash (a dressed handmade island or a
+## generated one): every peer holds the same hash, so every peer offers the same routes with nothing
+## sent. A layout as drawn (run seed 0) offers its `route_ids` alone.
+static func offered_ids(layout: IslandLayoutData) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	if layout == null:
+		return ids
+	ids.assign(layout.route_ids)
+	var island_hash: String = IslandSource.hash_of(layout)
+	if island_hash.length() < ROWS_SEED_HEX:
+		return ids
+	var rows_seed: int = island_hash.substr(0, ROWS_SEED_HEX).hex_to_int()
+	for row: ChainRouteEntryData in layout.route_rows:
+		if row != null and not ids.has(row.route_id) and PoiPlacer.carrier_here(row, rows_seed):
+			ids.append(row.route_id)
+	return ids
 
 
 ## Every peer (dolphins, fishing-boat): puts each offered SIGHTING route's carrier on the water cell
@@ -321,6 +372,7 @@ static func ask_key(climate: ClimateState) -> int:
 
 
 func _process(delta: float) -> void:
+	_clock_s += maxf(delta, 0.0)
 	if not _is_live_host():
 		return
 	_discover_s += delta
@@ -372,18 +424,35 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	discover_check()
 	var route := _route(route_id)
 	var sender := _session.body(peer)
-	if route == null or sender == null or has_left(peer) or not is_discovered(route_id):
+	if sender == null or has_left(peer):
+		return false
+	if route == null:
+		# rutas-claras: an item that starts a route this island does not offer says so.
+		var known := GameState.content.get_entry(&"routes", route_id) as RouteData
+		if known != null and known.starter_kind == RouteData.StarterKind.ITEM_USE:
+			_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.NOT_HERE))
+		return false
+	if not is_discovered(route_id):
+		# rutas-claras: an item that starts a route not found yet (the binoculars on a grey day) says
+		# what is missing to find it.
+		if route.starter_kind == RouteData.StarterKind.ITEM_USE:
+			_refuse(peer, route_id, RouteRefusal.of_conditions(route.discover_conditions, sender))
 		return false
 	# tarp-sail, gulf-stream: a launch from the raft itself sails the raft's variant when it holds.
 	route = launch_route(route, sender)
 	route_id = route.id
 	var anchor: Variant = _anchor(route, sender)
-	if anchor == null or not RouteLauncher.can_start(route, sender):
+	if anchor == null:
+		return false
+	# rutas-claras: a requirement that does not hold says which (the clear day, the fire, the item).
+	if not RouteLauncher.can_start(route, sender):
+		_refuse(peer, route_id, RouteRefusal.of_conditions(route.requirements, sender))
 		return false
 	# turtle-route: a carrier that needs care carries nobody until it is freed and fed.
 	if not carrier_ready(route):
 		return false
 	# la-travesia "Las amarras": a raft under the refusal line does not launch, and spends nothing.
+	# (Its launch prompt already says so: no line is sent.)
 	if raft_refused(route):
 		launch_refused.emit(route_id, peer)
 		return false
@@ -391,12 +460,22 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	if route.seen_at_launch:
 		var seen_by: Creature = LaunchSight.seen_in(_session, sender.global_position)
 		if seen_by != null:
+			# primera-hora: the first press in the boat's sight is only the warning, as the prompt's
+			# (nothing spent, no spot); a second press within SEEN_CONFIRM_S is the launch it sees.
+			if not _confirms_seen(peer):
+				var lit: bool = seen_by.data.patrol.searchlight_phases.has(_session.climate.phase)
+				_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEEN_LIGHT if lit else RouteRefusal.SEEN_DAY))
+				return false
 			if seen_by.brain is PatrolRoute:
 				(seen_by.brain as PatrolRoute).launch_seen(sender)
 			launch_seen.emit(route_id, peer)
+			_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEEN))
 			return false
 	var riders := RouteLauncher.riders(route, sender, _on_island(), anchor)
 	if riders.is_empty():
+		# rutas-claras: a swimmer who cannot ride hears which of their own rules fails (the energy).
+		if route.capacity_mode == RouteData.CapacityMode.PER_SWIMMER:
+			_refuse(peer, route_id, RouteRefusal.of_conditions(route.rider_requirements, sender))
 		return false
 	# fishing-boat: the carrier may not stop; it is asked once an in-game hour, and a refusal spends nothing.
 	if route.success_chance < 1.0:
@@ -405,6 +484,7 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		_asked[route_id] = key
 		if asked_before or not carrier_stops(route, int(_session.world_state.get("run_seed", 0)), key):
 			carrier_passed.emit(route_id, peer)
+			_refuse(peer, route_id, passed_reason(route_id, asked_before))
 			return false
 	var peers: Array[int] = []
 	for rider: PlayerBody in riders:
@@ -415,6 +495,9 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	for effect: EffectData in route.on_start_effects:
 		if effect != null:
 			EffectApplier.apply(effect, sender, sender)
+	# la-esperanza: a carrier with a name remembers who rode with him.
+	if carriers.has(route_id):
+		_session.run_record.set_flag(rode_flag(carriers[route_id]))
 	departure_integrity[route_id] = _structure_integrity(route)
 	# el-tigre, la-jefa-avisa: a hunting tiger that hears a raft leave its island follows it out once.
 	# The raft sets out whole (the lashings floor reads what it launched with); her pass comes at sea,
@@ -437,6 +520,17 @@ func start_for(peer: int, route_id: StringName) -> bool:
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
 	return true
+
+
+# primera-hora, host: true when `peer` was warned of the boat's sight within SEEN_CONFIRM_S, so this
+# press is the second; otherwise this press is the warning, and it is remembered.
+func _confirms_seen(peer: int) -> bool:
+	var warned_s: float = _seen_warned_s.get(peer, -INF)
+	if _clock_s - warned_s <= SEEN_CONFIRM_S:
+		_seen_warned_s.erase(peer)
+		return true
+	_seen_warned_s[peer] = _clock_s
+	return false
 
 
 ## tarp-sail, gulf-stream: what a launch asked of `route` by `sender` sails. A launch from the built
@@ -529,7 +623,76 @@ func discover_check() -> void:
 			if ConditionCheck.all_hold(route.discover_conditions, player) and _sees_starter(route, player):
 				discovered[route.id] = true
 				route_discovered.emit(route.id)
+				_tell_found(route.id)
 				break
+
+
+## rutas-claras: the hint of `route_id` in `locale`: the island's chain row for it, else the first
+## chain row (by chain id) that names the route with a hint (a handmade island offering a reef route);
+## "" when no row has one.
+func hint_of(route_id: StringName, locale: String = "es") -> String:
+	var rows: Array[ChainRouteEntryData] = []
+	var own := GameState.content.get_entry(&"chains", chain_id) as ChainData if not chain_id.is_empty() else null
+	if own != null:
+		rows.append_array(own.routes)
+	for id: StringName in GameState.content.list_ids(&"chains"):
+		var chain := GameState.content.get_entry(&"chains", id) as ChainData
+		if chain != null and chain != own:
+			rows.append_array(chain.routes)
+	for row: ChainRouteEntryData in rows:
+		if row != null and row.route_id == route_id:
+			var hint: String = row.hint_en if locale.begins_with("en") and not row.hint_en.is_empty() else row.hint_es
+			if not hint.is_empty():
+				return hint
+	return ""
+
+
+## rutas-claras, host: `peer` tried a care step of `route_id`'s carrier with nothing it takes in hand;
+## they hear what it wants (the first item of the step under way).
+func refuse_care(peer: int, route_id: StringName, item_id: StringName) -> void:
+	if item_id.is_empty():
+		return
+	_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.ITEM, item_id))
+
+
+# rutas-claras, host: tells `peer` why `route_id` did not start (`why` from RouteRefusal); the host's
+# own player hears it here, a client through `receive_refusal`.
+func _refuse(peer: int, route_id: StringName, why: Dictionary) -> void:
+	var key: StringName = why.get("key", RouteRefusal.NONE)
+	if key == RouteRefusal.NONE or not is_instance_valid(_session):
+		return
+	start_refused.emit(route_id, peer, key)
+	var ref: StringName = why.get("ref", &"")
+	var amount: int = int(why.get("amount", 0))
+	if peer == _session.multiplayer.get_unique_id():
+		_session.route_refused.emit(route_id, key, ref, amount)
+	elif _session.multiplayer.get_peers().has(peer):
+		receive_refusal.rpc_id(peer, route_id, key, ref, amount)
+
+
+## The refused sender (rutas-claras): the host did not start `route_id` for this peer's player.
+@rpc("authority", "call_remote", "reliable")
+func receive_refusal(route_id: StringName, key: StringName, ref: StringName, amount: int) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or not GameState.content.has_entry(&"routes", route_id) or not is_instance_valid(_session):
+		return
+	_session.route_refused.emit(route_id, key, ref, amount)
+
+
+# rutas-claras, host: a route was found on this island: every peer's HUD shows its hint.
+func _tell_found(route_id: StringName) -> void:
+	if not is_instance_valid(_session):
+		return
+	_session.route_found.emit(route_id)
+	if not _session.multiplayer.get_peers().is_empty():
+		receive_found.rpc(route_id)
+
+
+## Clients (rutas-claras): the host found `route_id` on this island.
+@rpc("authority", "call_remote", "reliable")
+func receive_found(route_id: StringName) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or _route(route_id) == null or not is_instance_valid(_session):
+		return
+	_session.route_found.emit(route_id)
 
 
 ## Clients: the host started a route; its riders leave here too.
@@ -538,6 +701,20 @@ func receive_departure(route_id: StringName, peer_ids: Array[int]) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or _route(route_id) == null:
 		return
 	_depart(route_id, peer_ids)
+
+
+## Host (la-esperanza): why `route_id`'s carrier went past a hailer, as a RouteRefusal reason: asked
+## again within the hour, or passed by, naming the island's carrier NPC when its row names one (the
+## hailer's HUD then reads "Ramón siguió de largo. ¿No te vio, o no quiso?").
+func passed_reason(route_id: StringName, asked_before: bool) -> Dictionary:
+	if asked_before:
+		return RouteRefusal.reason(RouteRefusal.ASKED)
+	return RouteRefusal.reason(RouteRefusal.PASSED, carriers.get(route_id, &""))
+
+
+## la-esperanza: the run flag set when NPC `npc_id`'s carrier takes riders (RODE_FLAG).
+static func rode_flag(npc_id: StringName) -> StringName:
+	return StringName(RODE_FLAG % npc_id)
 
 
 ## Host: tells `peer`, which just joined or took back its body, who left by which route, the next

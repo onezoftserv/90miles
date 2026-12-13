@@ -161,7 +161,8 @@ func furnish(session: CoopSession) -> void:
 	var routes := IslandRoutes.new()
 	routes.name = ROUTES_NAME
 	session.add_child(routes)
-	routes.setup(session, layout.route_ids)
+	# la-esperanza: with the rows the run's own island rolled (Ramón's boat off the sandbar, 30%).
+	routes.setup(session, IslandRoutes.offered_ids(layout), layout.get_meta(IslandLayoutWriter.CHAIN_META, &""), Journey.is_last(journey_index), layout.route_rows)
 	routes.route_started.connect(_on_route_started)
 	# dolphins, fishing-boat: the carriers seen off the beach, by the raft site (the solo spawn without
 	# one); la-red-fantasma: a carrier whose starter POI the island holds (Vieja's ghost net) beside it.
@@ -266,6 +267,63 @@ func restove_raft(state: Dictionary) -> void:
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME)) as Raft if _session != null else null
 	if raft != null and not state.is_empty():
 		raft.restove(state)
+
+
+## Host (los-restos, crossing "Salvage from a raft lost to the landing"): the raft came ashore but the
+## landing wore it to nothing. The fresh site holds what was left of it (`kit`, never past what the
+## site asks), and what its cajón carried (`cargo`) lies on the land round the site, one pick-up per
+## stack with the uses and freshness it had; a sealed bundle comes out opened, its stacks loose and
+## its cloth beside them, as opening it gives. Returns the pick-ups laid. Nothing on a client or
+## without a site.
+func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot]) -> Array[WorldItem]:
+	var laid: Array[WorldItem] = []
+	if built.raft_site.x < 0 or _session == null or not _session.multiplayer.is_server():
+		return laid
+	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
+	if site != null:
+		site.put_in(kit)
+	var stacks: Array[InventorySlot] = []
+	var cloth: StringName = Jaba.tuning().leaves_item_id
+	for stack: InventorySlot in cargo:
+		if stack.bundle.is_empty():
+			stacks.append(stack)
+			continue
+		stacks.append_array(stack.bundle)
+		if not cloth.is_empty():
+			var rag := InventorySlot.new()
+			rag.item_id = cloth
+			rag.count = 1
+			stacks.append(rag)
+	stacks = stacks.filter(func(stack: InventorySlot) -> bool: return not stack.is_empty() and stack.count > 0)
+	var cells: Array[Vector2i] = salvage_cells(stacks.size())
+	for i: int in stacks.size():
+		var stack: InventorySlot = stacks[i]
+		var item := _session.spawn_pickup(stack.item_id, stack.count, IslandLayout.cell_center(cells[i % cells.size()]))
+		if item == null:
+			continue
+		item.uses_left = stack.uses_left if stack.uses_left > 0 else -1
+		item.spoil_left_s = stack.spoil_left_s
+		laid.append(item)
+	return laid
+
+
+## los-restos: up to `wanted` cells to lay what came ashore on: the land cells a player walks to from
+## the raft site, nearest first, then in reading order; the site's own cell when there is none.
+func salvage_cells(wanted: int) -> Array[Vector2i]:
+	var found: Array[Vector2i] = []
+	if built.raft_site.x < 0 or wanted <= 0:
+		return found
+	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(built.raft_site)
+	for cell: Vector2i in walk:
+		if walk[cell] > 0 and IslandLayout.LAND.has(built.terrain.terrain_at(cell)):
+			found.append(cell)
+	found.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		if walk[a] != walk[b]:
+			return walk[a] < walk[b]
+		return a.y < b.y or (a.y == b.y and a.x < b.x))
+	if found.is_empty():
+		found.append(built.raft_site)
+	return found.slice(0, wanted)
 
 
 # Host: the creature spawner runs the island's crabs, gulls and shark. Clients only receive them.
@@ -397,6 +455,15 @@ static func party_pickups(pickups: Array[Dictionary], scaling: DifficultyScaling
 	return result
 
 
+## sin-regalo: the units of each item in `pickups` (one entry per cell, as party_pickups returns).
+static func stock_of(pickups: Array[Dictionary]) -> Dictionary[StringName, int]:
+	var stock: Dictionary[StringName, int] = {}
+	for spec: Dictionary in pickups:
+		var id: StringName = spec["item_id"]
+		stock[id] = int(stock.get(id, 0)) + int(spec["count"])
+	return stock
+
+
 ## The coconuts each palm holds for a party at ramp `stage`: `scaling.consumables` of the layout's
 ## total, shared round the palms in layout order as the layout shares them. la-experiencia: `extra`
 ## more coconuts are shared with them.
@@ -425,17 +492,21 @@ func _grow_party(players: int) -> void:
 	# An off-graph layout (the secret cay) is never scaled (coop-networking "Difficulty scaling"): its
 	# contents are the same for 1 to 4 players and no stage thins it.
 	var scaling := DifficultyScaling.for_players(1 if layout.off_graph else players)
-	# la-experiencia: the run's level adds driftwood and coconuts on the journey's islands, never on
-	# the secret cay. A coconut goes on the palms when the island has any.
+	var at_stage: int = 0 if layout.off_graph else stage()
+	var with_site: bool = built.raft_site.x >= 0
+	# la-experiencia, sin-regalo: the run's level grows the journey's driftwood and coconuts by a
+	# share of what the island lays of them for this party at this stage (the pick-ups and the palms
+	# each by their own), never the secret cay's.
 	var extras: Dictionary[StringName, int] = {}
-	if not layout.off_graph:
-		extras = Experiencia.island_extras(Experiencia.run_level())
-	var palm_id: StringName = Experiencia.tuning().palm_item_id
 	var extra_nuts: int = 0
-	if not built.palm_coconuts.is_empty() and extras.has(palm_id):
-		extra_nuts = extras[palm_id]
-		extras.erase(palm_id)
-	var wanted: Array[Dictionary] = party_pickups(built.pickups, scaling, 0 if layout.off_graph else stage(), built.raft_site.x >= 0, null, extras)
+	var level: int = Experiencia.run_level()
+	if not layout.off_graph and level > 0:
+		extras = Experiencia.island_extras(level, stock_of(party_pickups(built.pickups, scaling, at_stage, with_site)))
+		var palm_stock: int = 0
+		for count: int in party_coconuts(built.palm_coconuts, scaling, at_stage):
+			palm_stock += count
+		extra_nuts = Experiencia.extra_units(level, Experiencia.tuning().palm_item_id, palm_stock)
+	var wanted: Array[Dictionary] = party_pickups(built.pickups, scaling, at_stage, with_site, null, extras)
 	if _laid.is_empty():
 		_laid.resize(wanted.size())
 		_laid.fill(0)
@@ -447,7 +518,7 @@ func _grow_party(players: int) -> void:
 		spec["count"] = more
 		_laid[i] += more
 		_placed.append({"spec": spec, "node": _session.spawn_pickup(spec["item_id"], more, IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))})
-	var nuts: Array[int] = party_coconuts(built.palm_coconuts, scaling, 0 if layout.off_graph else stage(), extra_nuts)
+	var nuts: Array[int] = party_coconuts(built.palm_coconuts, scaling, at_stage, extra_nuts)
 	if _palm_given.is_empty():
 		# The palms start with the layout's counts on every peer; the host moves them to the party's.
 		_palm_given.assign(built.palm_coconuts)

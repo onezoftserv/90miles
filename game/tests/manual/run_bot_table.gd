@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--norte-hurry=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
@@ -32,6 +32,9 @@ var sight: float = -1.0
 var meta_parts: PackedStringArray = ["keepsakes", "carry", "boosts"]
 ## agua-dulce: -1 the policy's own knowledge of the water techniques, 0 none, 1 all (RunBot.water).
 var water: int = -1
+## el-norte: --norte-hurry=1 has the careful bot stop waiting for its still's cup at the norte's first
+## level (RunBot.norte_hurry; off by default: the grey sky ends the wait).
+var norte_hurry: bool = false
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
 var _kept: Array[Resource] = []
 
@@ -61,6 +64,8 @@ func _ready() -> void:
 			sight = float(arg.trim_prefix("--sight="))
 		elif arg.begins_with("--water="):
 			water = int(arg.trim_prefix("--water="))
+		elif arg.begins_with("--norte-hurry="):
+			norte_hurry = int(arg.trim_prefix("--norte-hurry=")) != 0
 		elif arg == "--verbose":
 			verbose = true
 		elif arg == "--events":
@@ -130,6 +135,7 @@ func _main() -> void:
 				bot.sight = sight
 				bot.meta_parts = meta_parts
 				bot.water = water
+				bot.norte_hurry = norte_hurry
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
 				report["wall_ms"] = Time.get_ticks_msec() - started

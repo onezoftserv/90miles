@@ -24,4 +24,4 @@ Built 2026-12-12 after `el-guardacostas`, with the calls made in design.md (no o
 
 - [ ] 5.1 *Todos* and *El Niño* scenes and the flag-gated epilogue lines, once companions and Yunior exist.
 - [ ] 5.2 A beach or pier behind the card, credits, and the owner's voice pass on the scenes.
-- [ ] 5.3 Measure the Strait with the run-bot table (how often a careful solo loses its raft to the squall plus the reef).
+- [x] 5.3 Measured on 2026-12-12 with the run-bot table, careful solo (`attentive --sight=11`), seeds 1 to 30, on main 87e83f47 and on the leftover-routes queue: 25 of 30 runs reach the Strait, 3 of them (12%) lose the raft there, and 2 of those drown. A median Strait crossing takes 47 of the raft. The queue changes nothing measurable (23 of 30 wins on both). A harder final gate belongs with the late-game tuning work. Notes: project file `leftover-routes-art/strait-measure-2026-12-12.md`.

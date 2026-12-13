@@ -17,8 +17,13 @@ extends Node
 ##   through EffectData TEACH_RECIPE). The Crafter lists and starts only known recipes, so the host
 ##   refuses a craft the player does not know whatever the client asked.
 ## - The manía (`tick`, host, from the Crafter's step): the background's `meter_drain_per_min`
-##   wears its meters while the player stands on an island; `work_factor` slows its bench and
-##   building work or its mends by the background's BUILD_SPEED and REPAIR_SPEED modifiers.
+##   wears its meters while the player stands on an island (oficio-cierto: a manía bound to dry
+##   land, the Pescador's, pays only with no water within `drain_away_from_water_tiles`);
+##   `work_factor` slows its bench and building work or its mends by the background's BUILD_SPEED
+##   and REPAIR_SPEED modifiers.
+## - The kit (oficio-cierto, `set_background`, host): the background's `starting_items` go into the
+##   player's inventory once, as the run sets the background. A second choice, a rejoin or a resumed
+##   client sets nothing, so it hands nothing.
 ## - A loan (el-manual "Te tiro un cabo", `lend`, host: EffectData TEACH_RECIPE with param `lend`
 ##   and its count): a recipe the player does not know is theirs for that many makes; each one made
 ##   spends a use (`spend`: from the Crafter for a bench craft, from the Raft when a mend or fitting
@@ -44,6 +49,8 @@ const LEND_PARAM: StringName = &"lend"
 const LENT_MARK: String = ":"
 ## A sanity bound on the uses one loan can carry.
 const MAX_USES: int = 9
+## oficio-cierto: how often a water-bound manía looks for water around the player (the tide moves it).
+const WATER_LOOK_S: float = 0.5
 
 var body: PlayerBody
 # Recipe id -> learned this run. Host state; the owning peer holds a copy.
@@ -59,6 +66,9 @@ var practica: Practica = null
 ## said this player speaks from (those peers are never told the background itself).
 var told_voice_id: StringName = &""
 var _tells_joiners: bool = false
+# oficio-cierto: the last look for water around the player, and the seconds until the next.
+var _water_near: bool = false
+var _water_look_s: float = 0.0
 
 
 func _ready() -> void:
@@ -224,12 +234,38 @@ func set_background(id: StringName) -> bool:
 	if GameState.content == null or not GameState.content.has_entry(CONTENT_TYPE, id):
 		return false
 	body.background_id = id
+	# oficio-cierto: the kit goes in before anyone hears of the change, so the crafting list and
+	# the inventory a client is told about agree.
+	_hand_kit()
 	_changed()
 	_tell_voice()
 	# la-practica: the background's own skills start at their level.
 	if practica != null:
 		practica.seed_own()
 	return true
+
+
+## oficio-cierto: the item ids and counts this player's background starts a run with, in the data's
+## order; empty with no background or no kit.
+func kit() -> Dictionary[StringName, int]:
+	var data := background()
+	var found: Dictionary[StringName, int] = {}
+	if data == null:
+		return found
+	for id: StringName in data.starting_items:
+		if data.starting_items[id] > 0:
+			found[id] = data.starting_items[id]
+	return found
+
+
+# oficio-cierto, host (or offline): the background's kit goes into the inventory, unit by unit, as
+# far as the bags and the weight limit allow.
+func _hand_kit() -> void:
+	if body == null or body.inventory == null:
+		return
+	var items: Dictionary[StringName, int] = kit()
+	for id: StringName in items:
+		body.inventory.add(id, items[id])
 
 
 ## Host: the run teaches this player `recipe_id` (a recipe file's id). False, changing nothing, for
@@ -259,10 +295,36 @@ func tick(delta: float) -> void:
 	var data := background()
 	if data == null:
 		return
+	if data.drain_away_from_water_tiles > 0 and _by_the_water(data.drain_away_from_water_tiles, delta):
+		return
 	for meter: DataEnums.Meter in data.meter_drain_per_min:
 		var per_min: float = data.meter_drain_per_min[meter]
 		if per_min > 0.0:
 			body.meters.add(meter, -per_min * delta / SECONDS_PER_MINUTE)
+
+
+# oficio-cierto: whether a water cell lies within `tiles` of the player's cell (their own included),
+# looked at again every WATER_LOOK_S, so a tide that comes in or goes out is noticed.
+func _by_the_water(tiles: int, delta: float) -> bool:
+	_water_look_s -= delta
+	if _water_look_s > 0.0:
+		return _water_near
+	_water_look_s = WATER_LOOK_S
+	_water_near = water_within(body, tiles)
+	return _water_near
+
+
+## oficio-cierto: whether `player` stands within `tiles` of a water cell (deep, shallows or brackish),
+## by the ground they read; false with no player.
+static func water_within(player: PlayerBody, tiles: int) -> bool:
+	if player == null or player.terrain == null:
+		return false
+	var here: Vector2i = player.cell()
+	for dy: int in range(-tiles, tiles + 1):
+		for dx: int in range(-tiles, tiles + 1):
+			if TerrainQuery.is_water(player.terrain.terrain_at(here + Vector2i(dx, dy))):
+				return true
+	return false
 
 
 ## How fast this player works `recipe` beside its own speed: the background's REPAIR_SPEED for a

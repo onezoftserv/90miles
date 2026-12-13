@@ -9,9 +9,9 @@ extends GutTest
 ## GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
-## its uses, the drying rack, the nasa, the net, the jaba, the troll line and the caldero. Cooking
-## at a fire (ItemData.cooks_into) is not a source: no code reads it yet (TASKS
-## `item-effects-runtime`), so the fire-cooked items wait on it.
+## its uses, the drying rack, the nasa, the net, the jaba, the troll line, the caldero, and roasting
+## at a lit fire (ItemData.cooks_into, a-la-brasa: the sticks over every fire, once a fire can be
+## built).
 ## A workbench recipe is made only at a bench, and only the hand-drawn islands with a workbench glyph
 ## have one (the sandbar and the coast cay; reefs have none), so its inputs must be found by then:
 ## `_early` is what those islands, the run's start and the first crossing give, closed with every
@@ -20,15 +20,8 @@ extends GutTest
 ## Items with no source yet, each with the change it waits on. An entry that has a source now, or
 ## names no item, fails test_waits_on_is_current, so this list only ever shrinks.
 const WAITS_ON: Dictionary[StringName, String] = {
-	# The review thread's change owns the binoculars and their swim route.
-	&"binoculars": "los-prismaticos (review thread)",
-	# Cooked at a lit fire from the raw item (ItemData.cooks_into), which no code reads yet.
-	&"crab_cooked": "item-effects-runtime (cooking at a lit fire)",
-	&"fish_cooked": "item-effects-runtime (cooking at a lit fire)",
-	&"hutia_cooked": "item-effects-runtime (cooking at a lit fire)",
-	&"turtle_eggs_cooked": "item-effects-runtime (cooking at a lit fire)",
-	# No iguana and no raw iguana exist yet, and cooking is not run.
-	&"iguana_cooked": "content-batch-2 (the iguana and its loot), then item-effects-runtime (cooking)",
+	# No iguana and no raw iguana exist yet; once one does, the fire roasts it (a-la-brasa).
+	&"iguana_cooked": "content-batch-2 (the iguana and its loot)",
 	# The identify game's plants: laid with their names showing they would give the game away.
 	&"guanabana": "item-effects-runtime (identification)",
 	&"guao": "item-effects-runtime (identification)",
@@ -47,7 +40,7 @@ const WAITS_ON: Dictionary[StringName, String] = {
 	&"gloves": "item-effects-runtime (the oyster cut on pick-up) and fishing-traps (the trap cut)",
 	&"military_belt": "the inventory-slots reader and the Ex-militar's starting kit (content-batch-9)",
 	&"sandals": "content-batch-1 (the urchin, stingray and fire-ant ITEM_WORN counters)",
-	&"sunglasses": "los-prismaticos (the binoculars' glare rule)",
+	&"sunglasses": "the binoculars' glare rule (WeatherData.binoculars GLARE; los-prismaticos left it out)",
 	# Its only use is the sandals' recipe (tire + rope), a wearable that waits above.
 	&"tire": "content-batch-1 (the sandals: tire + rope)",
 }
@@ -61,7 +54,6 @@ const BENCH_WAITS_ON: Dictionary[StringName, String] = {
 
 ## Routes whose starter, feed or care items may wait on a change, with the change.
 const ROUTE_WAITS_ON: Dictionary[StringName, String] = {
-	&"binoculars_swim": "los-prismaticos (review thread)",
 }
 
 const ITEMS: StringName = &"items"
@@ -185,6 +177,9 @@ func test_every_route_starter_feed_and_care_item_is_reachable() -> void:
 
 
 func test_route_waits_on_is_current() -> void:
+	if ROUTE_WAITS_ON.is_empty():
+		pass_test("no route waits on a change")
+		return
 	for route_id: StringName in ROUTE_WAITS_ON:
 		assert_true(_content.has_entry(&"routes", route_id), "ROUTE_WAITS_ON names %s, which is no route" % route_id)
 
@@ -285,6 +280,14 @@ func _from_tables(found: Dictionary[StringName, String], early: bool) -> void:
 	for boost: StringName in puntos.start_item:
 		if puntos.boosts.has(boost):
 			_add(found, puntos.start_item[boost], "puntos start item %s" % boost)
+	# oficio-cierto: each background's kit, handed once at the run's start.
+	for background_id: StringName in _content.list_ids(&"backgrounds"):
+		var background := _content.get_entry(&"backgrounds", background_id) as BackgroundData
+		if background == null:
+			continue
+		for item_id: StringName in background.starting_items:
+			if background.starting_items[item_id] > 0:
+				_add(found, item_id, "the %s's kit" % background_id)
 	var crossing := load(CrossingTuning.STANDARD_PATH) as CrossingTuning
 	if crossing.flotsam_weight.get(DataEnums.DistanceBand.COAST, 0.0) > 0.0 or not early:
 		for k: int in crossing.flotsam_items.size():
@@ -437,6 +440,8 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 					_add_effects(found, use.effects, "using %s" % item_id)
 			if _built.has(&"tendedero"):
 				_add(found, item.dries_into, "%s dried on the rack" % item_id)
+			if _built.has(&"fire") or _built.has(&"small_fire"):
+				_add(found, item.cooks_into, "%s roasted at a fire" % item_id)
 			if item.capabilities.has(DataEnums.Capability.NET_FISH):
 				_add(found, food.cast_item_id, "a cast of the %s" % item_id)
 				_add(found, food.tangled_id, "the %s thrown" % item_id)

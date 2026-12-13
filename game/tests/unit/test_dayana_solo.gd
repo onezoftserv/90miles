@@ -204,6 +204,7 @@ func test_when_she_dies_her_chair_is_empty() -> void:
 		return
 	var keeper := _keeper()
 	var member: CompanionKeeper.Member = keeper.members[DAYANA]
+	member.flask = 0.0
 	member.state.thirst = 0.0
 	member.state.health = 1.0
 	keeper._physics_process(4.0)

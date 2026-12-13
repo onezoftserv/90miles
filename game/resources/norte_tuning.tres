@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NorteTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/norte_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+from_stage = 1
+after_s = Array[float]([120.0, 240.0, 360.0])
+party_stretch = 0.5
+crossing_stages = Array[int]([2, 4, 6])
+cloud_from_level = 2
+cloud_tint = Color(0.8, 0.84, 0.9, 1)
+sound_id = &"thunder"
+sound_db = -24.0
+line_s = 5.0
+lines_es = PackedStringArray("El mar se 'tá picando del norte y vienen nubes. Mientras más esperemos, peor.", "Se nubló to'. Sin sol no se saca agua, y el mar sigue creciendo.", "Entró el norte con to'. Salir es jugársela, pero quedarse no lo arregla.")
+lines_en = PackedStringArray("The sea's picking up from the north, clouds coming. The longer we wait, the worse.", "The sky's closed over. No sun, no water drawn, and the sea keeps building.", "The norte's in for real. Going out's a gamble, but staying won't fix it.")
+hints_es = PackedStringArray("Mar picado", "Norte nublado", "Norte duro")
+hints_en = PackedStringArray("Choppy sea", "Overcast norte", "Hard norte")
