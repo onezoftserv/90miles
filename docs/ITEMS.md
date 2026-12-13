@@ -102,7 +102,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Pliers | Pull nails, open cans, repair; building ×1.5 | 50 | Buried caches, rare (`todo-aparece`); Mecánico start once built |
 | Binoculars | Spot islands at any time of day; reveals routes | — | Rock cairn, captain's chest |
 | Compass | Steer on crossings | — | Lighthouse, Caridad |
-| Charts | Gulf Stream route; island layouts for the chain | — | Caridad (quest) |
+| Charts | Gulf Stream route; island layouts for the chain (carried, they chart the whole island the party stands on in the run menu's map, never a secret one) | — | Caridad (quest) |
 | Mirror | Signal boats by day; shiny | — | Observation post |
 | Lighter | Instant fire; 20 uses | 20 | Rope cache |
 | Flint + steel | Fire in 10 s | — | Craft: rock + knife |
@@ -153,7 +153,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
 
 - Tools whose durability is "—" (lure, compass, charts, flint and steel, the horn) and every wearable never wear out.
-- Every capability is the "Use" column's, no more: the machete opens coconuts and cuts paths, the shovel-oar digs and buries, the net fishes and traps, the charts navigate the stream and reveal layouts, the compass steers. Only the broken bottle, the lure and the sunglasses are shiny.
+- Every capability is the "Use" column's, no more: the machete opens coconuts and cuts paths, the shovel-oar digs and buries, the net fishes and traps, the charts navigate the stream and reveal layouts (the run menu's map, `el-mapa`), the compass steers. Only the broken bottle, the lure and the sunglasses are shiny.
 - Worn slots: hat on the head, sunglasses on the face, wetsuit on the body, life vest as a vest, gloves on the hands, belt at the waist. Fins and sandals share the feet: a player picks swim speed or safe feet.
 - The lure's ×2 is the line-fishing rate and the pliers' ×1.5 the build speed, both while carried; the wetsuit's "×2 instead of ×3" sets the swim thirst factor to 2. Life-vest "+buoyancy" is its float at 0 energy.
 - The sandals' immunity lives on the urchin, stingray and fire-ant files (their worn-item counters), not on the sandals. Overnight the net and the snare catch only the land crab (`trap_catches`, `el-lazo`); a hutía (the monte paraje's) is caught by pressing the snare or the net on it when it is cornered. Adding `hutia` to the snare's `trap_catches` would let a snare set near one catch it at night, with no script change.

@@ -54,10 +54,12 @@ signal heading_held
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 ## The session's own nodes, which stay when an island's furniture goes. The world event bus is the
 ## session's (guardacostas-stealth decision 8), so it stays too: the next island's spawner and patrol
-## boats listen to it.
+## boats listen to it. The identify game's keeper (fruta-roja) stays as well: the plants the party
+## has named stay named for the whole run, and the HUD keeps hearing it. So does this peer's map
+## (el-mapa): it starts a blank map of each new island by itself.
 const SESSION_NODES: Array[StringName] = [
 	&"Players", &"PlayerSpawner", &"Entities", &"EntitySpawner", &"Pickups", &"PickupSpawner",
-	&"WorldEvents", &"CaptureScene",
+	&"WorldEvents", &"CaptureScene", &"IdentifyKeeper", &"MapKeeper",
 ]
 const RAFT_NAME: StringName = &"Raft"
 ## escape-routes "Split parties" (dropped-teammate-state): once dropped players still on the island

@@ -216,6 +216,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	pause_menu = PAUSE_SCENE.instantiate() as PauseMenu
 	pause_menu.session = session
 	add_child(pause_menu)
+	# el-mapa: this peer's map of the island fills in from the landing (the run menu's "Mapa").
+	MapKeeper.of(session)
 	session.player_spawned.connect(func(peer_id: int, _body: PlayerBody) -> void: _follow(peer_id))
 	session.roster_updated.connect(_rename_tags)
 	session.player_rebound.connect(_on_player_rebound)
