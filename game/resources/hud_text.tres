@@ -21,7 +21,8 @@ use_verbs = Dictionary[int, PackedStringArray]({
 13: PackedStringArray("Desarmar", "Take apart"),
 14: PackedStringArray("Abrir", "Open"),
 15: PackedStringArray("Ponerse", "Put on"),
-16: PackedStringArray("Armar", "Rig")
+16: PackedStringArray("Armar", "Rig"),
+17: PackedStringArray("Otear", "Look out")
 })
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"route_dolphins": PackedStringArray("Seguir", "Follow"),
@@ -234,9 +235,28 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"raft_has_it": PackedStringArray("La balsa ya lo tiene.", "The raft already has it."),
 &"raft_whole": PackedStringArray("La balsa está entera.", "The raft is whole."),
 &"wasted_cures": PackedStringArray("No hay na' que curar.", "There's nothing to cure."),
-&"wasted_other": PackedStringArray("A %s no le hace falta.", "%s doesn't need it.")
+&"wasted_other": PackedStringArray("A %s no le hace falta.", "%s doesn't need it."),
+&"route_asked": PackedStringArray("Ya siguió de largo. Prueba en otra hora.", "It already went by. Try another hour."),
+&"route_build": PackedStringArray("Falta: %s.", "Missing: %s."),
+&"route_clear": PackedStringArray("Eso es con el día claro.", "Only on a clear day."),
+&"route_dawn": PackedStringArray("Eso es al amanecer.", "That's at dawn."),
+&"route_day": PackedStringArray("Eso es de día.", "That's by day."),
+&"route_dusk": PackedStringArray("Eso es al atardecer.", "That's at dusk."),
+&"route_fire": PackedStringArray("Sin candela al lado no te ven.", "Without a fire beside you, they won't see you."),
+&"route_hour": PackedStringArray("No es la hora.", "It's not the hour."),
+&"route_item": PackedStringArray("Te falta: %s.", "You need: %s."),
+&"route_meter": PackedStringArray("Te falta %s: hace falta %d.", "Not enough %s: it takes %d."),
+&"route_night": PackedStringArray("Eso es de noche.", "That's at night."),
+&"route_not_here": PackedStringArray("Aquí eso no sirve de na'.", "That's no good here."),
+&"route_passed": PackedStringArray("El barco siguió de largo.", "The boat kept going."),
+&"route_seen": PackedStringArray("La lancha te vio zarpar.", "The patrol boat saw you set off."),
+&"route_status": PackedStringArray("Con %s, ni lo pienses.", "Not with %s."),
+&"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
+&"care_need": PackedStringArray("%s: %d/%d", "%s: %d/%d"),
+&"care_need_none": PackedStringArray("Te falta %s: %d/%d", "You need %s: %d/%d"),
+&"care_or": PackedStringArray(" o ", " or "),
 &"controls_header": PackedStringArray("Cómo se juega", "How to play"),
 &"controls_page": PackedStringArray("%s: caminar. %s: correr. %s: agacharte y esconderte. %s: recoger, abrir y trabajar. %s: usar lo que tienes en la mano. Nadar cansa.", "%s: walk. %s: run. %s: crouch and hide. %s: pick up, open and work. %s: use what you hold. Swimming tires you."),
 &"cajon_empty": PackedStringArray("(vacío)", "(empty)"),

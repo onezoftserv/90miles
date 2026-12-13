@@ -75,7 +75,8 @@ func test_spawns_are_20_to_30_tiles_from_the_next_and_the_client_sees_the_pickup
 	assert_true(await wait_until(same, TIMEOUT_S), "the client sees the host's pick-ups")
 	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
-	assert_eq(a.pickups.get_child_count(), 22)
+	# los-prismaticos (2026-12-12): plus the binoculars the swim asks for (escape-routes "Route finds").
+	assert_eq(a.pickups.get_child_count(), 23)
 
 
 func test_a_clients_pickup_is_applied_by_the_host() -> void:
