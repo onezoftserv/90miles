@@ -8,11 +8,11 @@ What the still changed is time. A careful player who knows it lands on a reef, m
 
 ## What Changes
 
-- **El norte: the reefs' sea builds the longer the party waits there.** On an island from the first reef on (ramp stage 1, island 3), the same stay la-vigilancia counts (seconds with a raft on the beach; building one does not count) brings the norte up a level at each threshold in data. A new island starts calm. Solo is the same game.
+- **El norte: the reefs' sea builds the longer the party waits there.** On an island from the first reef on (ramp stage 1, island 3), the same stay la-vigilancia counts (seconds with a raft on the beach; building one does not count) brings the norte up a level at each threshold in data (3, 6 and 9 minutes for one player; half again later per extra player, so four players' at 7.5, 15 and 22.5 minutes). A new island starts calm. Solo is the same game.
 - **From level 2 the sky closes over.** Under the norte's grey sky a solar still and a drying rack count no sun (they keep what they counted) and the screen greys; a calm new island gives the sun back. The still is what made waiting free, so after six minutes on a reef the norte takes exactly that back; a player who does not make water loses nothing ashore.
 - **The crossing out is rougher for it.** The crossing that leaves an island is rolled that many ramp stages rougher on top of the island's own stage (more rocks and debris, less flotsam, the shark more likely, a longer crossing up to the cap): the norte's stages per level are data. Nothing else at sea changes.
 - **Told in steps.** As each level comes the local player says its line (Cuban voice, one line per level; level 1 warns of the clouds) in a bubble only that peer sees, a far rumble plays, and the HUD's weather window reads the level ("Mar picado", "Norte nublado", "Norte duro") while it holds and until the next island. A player who cannot speak reads it on the notice row. The level is one int the host writes on the sky; it reaches clients in the sky's state.
-- **The run bot hurries off like a careful player.** Once the norte comes, the careful bot stops waiting for its still's next cup (it still drinks, eats and picks up what is at hand; `--norte-hurry=0` keeps it waiting). The run line prints the highest level reached on each island.
+- **The run bot reads the norte like a careful player.** It keeps waiting for its still's next cup while the sun is on it, and the grey sky ends the wait (`--norte-hurry=1`, an experiment, stops the wait at level 1 instead). The run line prints the highest level reached on each island.
 
 ## Capabilities
 

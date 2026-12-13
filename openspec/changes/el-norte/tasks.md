@@ -1,8 +1,8 @@
 ## 1. The level
 
-- [x] 1.1 `NorteTuning` (`scripts/world/norte_tuning.gd`) and `resources/norte_tuning.tres`: first stage, thresholds, stages per level, cloud level and tint, lines, hints, cue; `level_for`, `stages_at`, `clouds`, `line`, `hint`
+- [x] 1.1 `NorteTuning` (`scripts/world/norte_tuning.gd`) and `resources/norte_tuning.tres`: first stage, thresholds, party stretch, stages per level, cloud level and tint, lines, hints, cue; `level_for`, `stages_at`, `clouds`, `line`, `hint`
 - [x] 1.2 `WorldSky.norte` and `set_norte`; the optional `norte` key in `to_state`/`apply_state` (refused when not an int); `CoopSession.WORLD_STATE_TYPES`
-- [x] 1.3 `CreatureSpawner` writes the level from `CreatureWorld.stay_s` and the island's stage each physics step, 0 in `_begin`, and sends the sky on a change
+- [x] 1.3 `CreatureSpawner` writes the level from `CreatureWorld.stay_s`, the island's stage and the party it began with (`norte_party`) each physics step, 0 in `_begin`, and sends the sky on a change
 
 ## 2. The bite
 
@@ -16,7 +16,7 @@
 
 ## 4. Run bot
 
-- [x] 4.1 `RunBot._hurried()`: the careful player stops waiting for its still's cup once the norte comes; `--norte-hurry=0|1` in the table
+- [x] 4.1 The careful bot's cup wait ends under the grey sky (`SolarStill.sunny()`); `--norte-hurry=1` (`RunBot._hurried()`, an experiment) ends it at level 1
 - [x] 4.2 The run line prints the highest level reached on each island (`norte=[...]`)
 
 ## 5. Tests and measure
