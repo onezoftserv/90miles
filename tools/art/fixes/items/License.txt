@@ -41,3 +41,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: foto_del_hijo.png, nasa_de_ramon.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas errand icons (los-encargos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cargador_solar.png, reloj_del_tio.png (drawn by hand, pixel by pixel, with a black outline)

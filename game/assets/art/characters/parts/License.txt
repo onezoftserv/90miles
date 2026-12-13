@@ -21,3 +21,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: item_flask_papo.png (Papo's flask), drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), hung at the hip of the MetroCity body_man.png (CC0, the first block) and posed by tools/art/poses.py
+
+Work: 90 Millas companion heads (caras-propias)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hair_yusnavy.png, hair_tania.png, hair_marisol.png, hair_alfredo.png, hair_tomas.png and hair_yunior.png, drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block) and posed by tools/art/poses.py

@@ -265,8 +265,82 @@ script = ExtResource("2_state")
 state = &"ending_stayed_behind"
 lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_stayed_behind_1")])
 
+[sub_resource type="Resource" id="Line_alfredo_hungry_1"]
+script = ExtResource("3_line")
+id = &"alfredo_hungry_1"
+speaker_id = &"alfredo"
+text_es = "Honestly, a esta hora en Hialeah ya me había comido dos pastelitos de guayaba. Aquí, na'. Ay, Virgencita."
+text_en = "Honestly, by this hour in Hialeah I'd have had two guava pastelitos. Here, nothing. Ay, Virgencita."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_alfredo_hungry_2"]
+script = ExtResource("3_line")
+id = &"alfredo_hungry_2"
+speaker_id = &"alfredo"
+text_es = "Se me 'tá cayendo el azúcar, mijo. Damn it, algo de comer, que el corazón no trabaja en vacío."
+text_en = "My blood sugar's dropping, kid. Damn it, something to eat, the heart doesn't run on empty."
+text_es_soft = "Se me 'tá cayendo el azúcar, mijo. Algo de comer, que el corazón no trabaja en vacío."
+text_en_soft = "My blood sugar's dropping, kid. Something to eat, the heart doesn't run on empty."
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_hungry_1"), SubResource("Line_alfredo_hungry_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_fed_1"]
+script = ExtResource("3_line")
+id = &"alfredo_fed_1"
+speaker_id = &"alfredo"
+text_es = "Thank God. En Hialeah esto cuesta doce dólares, más el tip."
+text_en = "Thank God. In Hialeah this costs twelve dollars, plus tip."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_alfredo_fed_2"]
+script = ExtResource("3_line")
+id = &"alfredo_fed_2"
+speaker_id = &"alfredo"
+text_es = "Gracias, mijo. Ahora sí el motor tiene aceite."
+text_en = "Thanks, kid. Now the engine's got oil."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_fed_1"), SubResource("Line_alfredo_fed_2")])
+
+[sub_resource type="Resource" id="Line_alfredo_food_full"]
+script = ExtResource("3_line")
+id = &"alfredo_food_full"
+speaker_id = &"alfredo"
+text_es = "No, no, I'm full. El médico recomienda no comer de más, y el médico soy yo."
+text_en = "No, no, I'm full. Doctor's orders: don't overeat. And the doctor is me."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_full")])
+
+[sub_resource type="Resource" id="Line_alfredo_food_refused"]
+script = ExtResource("3_line")
+id = &"alfredo_food_refused"
+speaker_id = &"alfredo"
+text_es = "No way. Crudo, podrido o sin saber qué es: eso es una intoxicación con fecha y hora."
+text_en = "No way. Raw, rotten or unknown: that's food poisoning with a date and a time."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_refused")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"alfredo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"alfredo_talk"

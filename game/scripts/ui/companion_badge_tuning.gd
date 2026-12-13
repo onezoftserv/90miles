@@ -4,13 +4,16 @@ extends Resource
 ## res://resources/companion_badge_tuning.tres. Drawing only. Each words entry is (Spanish, English).
 
 const STANDARD_PATH: String = "res://resources/companion_badge_tuning.tres"
-const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt", &"fire", &"flask", &"rest", &"fled", &"patrol_in", &"patrol_here", &"dose", &"stay"]
+const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt", &"fire", &"flask", &"rest", &"fled", &"patrol_in", &"patrol_here", &"dose", &"stay", &"food"]
 
 @export_group("Needs")
 ## Thirst (0 to 100) at or under which the badge says the companion is thirsty.
 @export var thirst_need_at: float = 30.0
 ## Health (percent of its cap) at or under which it says the companion is hurt.
 @export var health_need_at: float = 40.0
+## la-jama: hunger (0 to 100) at or under which it says the companion is hungry; the companion calls
+## out once as its hunger falls through it.
+@export var hunger_need_at: float = 30.0
 
 @export_group("Layout")
 ## The most badges shown; the party's companion budget is 1 to 3.
@@ -25,6 +28,8 @@ const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt",
 ## The bars' fills (the Salud and Sed ramps' base colours) and their empty track.
 @export var health_color: Color = Color(0.41568627, 0.74509804, 0.18823529)
 @export var thirst_color: Color = Color(0.38823529, 0.60784314, 1.0)
+## la-jama: the hunger bar's fill (the Hambre ramp's base colour), on the thirst bar's row.
+@export var hunger_color: Color = Color(0.85098039, 0.62745098, 0.4)
 @export var track_color: Color = Color(0.24705882, 0.24705882, 0.45490196)
 ## Seconds between readings of the companions.
 @export var refresh_s: float = 0.25
@@ -46,6 +51,6 @@ func problems() -> PackedStringArray:
 			found.append("words[%s] needs Spanish and English" % key)
 	if max_badges < 1 or badge_height_px < 20.0:
 		found.append("a badge needs room for its two lines")
-	if thirst_need_at < 0.0 or thirst_need_at > 100.0 or health_need_at < 0.0 or health_need_at > 100.0:
+	if thirst_need_at < 0.0 or thirst_need_at > 100.0 or health_need_at < 0.0 or health_need_at > 100.0 or hunger_need_at < 0.0 or hunger_need_at > 100.0:
 		found.append("the need lines are percentages")
 	return found

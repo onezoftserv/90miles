@@ -26,6 +26,7 @@ flask_fills = Dictionary[StringName, float]({
 &"well_cup": 60.0
 })
 thirst_drain_mult = 1.5
+consumption_mult = 1.25
 aura_id = &"company"
 left_behind_morale = -15.0
 can_swim = false

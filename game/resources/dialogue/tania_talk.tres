@@ -212,8 +212,79 @@ script = ExtResource("2_state")
 state = &"ending_last_wall"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tania_ending_last_wall")])
 
+[sub_resource type="Resource" id="Line_tania_hungry_1"]
+script = ExtResource("3_line")
+id = &"tania_hungry_1"
+speaker_id = &"tania"
+text_es = "Tengo hambre. Lo apunto: hoy, cero calorías. Hashtag LibretaVacía."
+text_en = "I'm hungry. Noting it down: today, zero calories. Hashtag EmptyRationBook."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_tania_hungry_2"]
+script = ExtResource("3_line")
+id = &"tania_hungry_2"
+speaker_id = &"tania"
+text_es = "Llevo horas sin comer y no es por dieta. Hashtag DietaRevolucionaria."
+text_en = "Hours without food, and it's not a diet. Hashtag RevolutionaryDiet."
+emotion = 5
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_hungry_1"), SubResource("Line_tania_hungry_2")])
+
+[sub_resource type="Resource" id="Line_tania_fed_1"]
+script = ExtResource("3_line")
+id = &"tania_fed_1"
+speaker_id = &"tania"
+text_es = "Comida de verdad. Esto merece un post. Hashtag Banquete."
+text_en = "Real food. This deserves a post. Hashtag Banquet."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_tania_fed_2"]
+script = ExtResource("3_line")
+id = &"tania_fed_2"
+speaker_id = &"tania"
+text_es = "Gracias. Lo escribo en la pared: hoy alguien compartió. Hashtag Noticia."
+text_en = "Thanks. I'm writing it on the wall: today someone shared. Hashtag News."
+emotion = 7
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_fed_1"), SubResource("Line_tania_fed_2")])
+
+[sub_resource type="Resource" id="Line_tania_food_full"]
+script = ExtResource("3_line")
+id = &"tania_food_full"
+speaker_id = &"tania"
+text_es = "Ya comí. Guárdalo, que mañana no hay. Hashtag Previsión."
+text_en = "I've eaten. Keep it, tomorrow there's none. Hashtag Foresight."
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_full")])
+
+[sub_resource type="Resource" id="Line_tania_food_refused"]
+script = ExtResource("3_line")
+id = &"tania_food_refused"
+speaker_id = &"tania"
+text_es = "¿Eso? Crudo, podrido o sin nombre, no me lo como. Hashtag VerificaLaFuente."
+text_en = "That? Raw, rotten or nameless, I'm not eating it. Hashtag CheckTheSource."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_food_refused")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tania"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_forecast_soon"), SubResource("State_forecast_later"), SubResource("State_talked_back"), SubResource("State_flee"), SubResource("State_ending_credits"), SubResource("State_ending_last_wall"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"tania_talk"

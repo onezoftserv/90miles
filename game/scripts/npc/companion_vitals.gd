@@ -4,7 +4,10 @@ extends RefCounted
 ## stands on an island with the party. Pure: a state, its flask and its NpcData's companion block in,
 ## the state and the flask out. Thirst drains at the players' base rate times the block's factor
 ## (Papo x1.5); at or under the block's line it takes a swig from the flask; at 0 thirst its health
-## drains, above 0 it heals slowly; at 0 health it is dead. Nothing here knows of bodies or peers.
+## drains, above 0 it heals slowly; at 0 health it is dead. la-jama: hunger drains at the players'
+## base rate times the block's share of a ration; at 0 hunger health drains and nothing heals; the
+## hunger a food gives and the food a companion turns down are read from the item's own data.
+## Nothing here knows of bodies or peers.
 
 ## The players' base thirst drain (survival-meters), which a companion's factor multiplies.
 const SURVIVAL: SurvivalTuning = preload("res://resources/survival_tuning.tres")
@@ -16,19 +19,70 @@ static func step(state: CompanionState, flask: float, block: CompanionData, delt
 	if state == null or block == null or not state.alive or not state.has_meters or delta <= 0.0:
 		return flask
 	state.thirst = maxf(state.thirst - SURVIVAL.thirst_per_s * block.thirst_drain_mult * delta, 0.0)
+	state.hunger = maxf(state.hunger - SURVIVAL.hunger_per_s * maxf(block.consumption_mult, 0.0) * delta, 0.0)
 	if block.flask_max > 0.0 and state.thirst <= block.flask_sip_below and flask > 0.0:
 		var swig: float = minf(minf(block.flask_sip, flask), CompanionState.FULL - state.thirst)
 		flask -= swig
 		state.thirst += swig
+	# la-jama: starving costs health and stops the healing; parched stacks on it.
+	var starving: bool = state.hunger <= 0.0
+	if starving:
+		state.health = maxf(state.health - maxf(block.starved_health_per_s, 0.0) * delta, 0.0)
 	if state.thirst <= 0.0:
 		state.health = maxf(state.health - block.parched_health_per_s * delta, 0.0)
-	elif not state.out_of_doses():
+	elif not starving and not state.out_of_doses():
 		# alfredo: out of his heart pills he does not heal by himself.
 		state.health = minf(state.health + block.health_regen_per_s * delta, state.max_health)
 	if state.health <= 0.0:
 		state.alive = false
 	state.flask = clampf(flask / block.flask_max, 0.0, 1.0) if block.flask_max > 0.0 else CompanionState.NO_FLASK
 	return flask
+
+
+## la-jama: the hunger `item` gives a player, which it gives a companion that eats it: the positive
+## METER_ADD changes of HUNGER in its first use that has one. 0 for an item that is no food.
+static func food_gain(item: ItemData) -> float:
+	var use: ItemUseData = _food_use(item)
+	if use == null:
+		return 0.0
+	var gain: float = 0.0
+	for effect: EffectData in use.effects:
+		if _feeds(effect):
+			gain += effect.amount
+	return gain
+
+
+## la-jama: whether `item`'s food can poison or hurt whoever eats it: its food use applies a status
+## (raw fish, raw crab) or lowers health.
+static func harmful_food(item: ItemData) -> bool:
+	var use: ItemUseData = _food_use(item)
+	if use == null:
+		return false
+	for effect: EffectData in use.effects:
+		if effect == null:
+			continue
+		if effect.kind == EffectData.Kind.APPLY_STATUS:
+			return true
+		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.HEALTH and effect.amount < 0.0:
+			return true
+	return false
+
+
+# The first use of `item` that raises hunger, or null.
+static func _food_use(item: ItemData) -> ItemUseData:
+	if item == null:
+		return null
+	for use: ItemUseData in item.uses:
+		if use == null:
+			continue
+		for effect: EffectData in use.effects:
+			if _feeds(effect):
+				return use
+	return null
+
+
+static func _feeds(effect: EffectData) -> bool:
+	return effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.HUNGER and effect.amount > 0.0
 
 
 ## The flask units one `item_id` pours in for this block, 0 for an item it does not take.

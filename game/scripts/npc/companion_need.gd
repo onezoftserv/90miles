@@ -2,10 +2,11 @@ class_name CompanionNeed
 extends RefCounted
 ## companion-badge: what a companion needs from the party now, worked out on each peer from the
 ## state it holds, most urgent first: gone; fled into the water from a squad (tania); an active
-## status that keeps it on the island (tomas: he asks to stay); an active
-## status that means it must be carried on a crossing; an active status an item cures; an active
-## status a night's rest cures (yusnavy: his arm); thirst at or under the tuning's line; health at
-## or under its line; out of its daily pills (alfredo); frightened by a fire at night (el-chino); a dry flask (papo); else nothing.
+## status that keeps it on the island (tomas: he asks to stay); an active status that means it must
+## be carried on a crossing; an active status an item cures; an active status a night's rest cures
+## (yusnavy: his arm); thirst at or under the tuning's line; hunger at or under its line (la-jama);
+## health at or under its line; out of its daily pills (alfredo); frightened by a fire at night
+## (el-chino); a dry flask (papo); else nothing.
 
 enum Kind {
 	NONE,
@@ -25,6 +26,8 @@ enum Kind {
 	DOSE,
 	## tomas: asks to stay on the last island; a talk insists he comes. Appended; ranked after FLED.
 	STAY,
+	## la-jama: hunger at or under the tuning's line. Appended; ranked after WATER, before HURT.
+	FOOD,
 }
 
 
@@ -52,6 +55,8 @@ static func of(state: CompanionState, block: CompanionData, tuning: CompanionBad
 		return Kind.REST
 	if state.has_meters and state.thirst <= tuning.thirst_need_at:
 		return Kind.WATER
+	if state.has_meters and state.hunger <= tuning.hunger_need_at:
+		return Kind.FOOD
 	if state.has_meters and state.health_share() * 100.0 <= tuning.health_need_at:
 		return Kind.HURT
 	if state.out_of_doses():
@@ -100,6 +105,8 @@ static func line(state: CompanionState, block: CompanionData, tuning: CompanionB
 			return tuning.word(&"cure", locale) % ", ".join(names) if not names.is_empty() else tuning.word(&"hurt", locale)
 		Kind.WATER:
 			return tuning.word(&"water", locale)
+		Kind.FOOD:
+			return tuning.word(&"food", locale)
 		Kind.HURT:
 			return tuning.word(&"hurt", locale)
 		Kind.FIRE:

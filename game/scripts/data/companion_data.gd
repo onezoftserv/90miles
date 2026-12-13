@@ -20,7 +20,7 @@ enum Ability {
 }
 
 @export_group("Meters")
-## Who it follows (Yunior: whoever feeds him first).
+## Who it follows (yunior: FIRST_FEEDER, the player who fed it first, while alive and ashore).
 @export var follow_mode: FollowMode = FollowMode.NEAREST_PLAYER
 ## Simplified thirst and health meters; false for vieja_turtle.
 @export var has_meters: bool = true
@@ -28,12 +28,19 @@ enum Ability {
 @export var max_health: float = 100.0
 ## Thirst drain factor (Marisol x1.5, Tomas x1.3).
 @export var thirst_drain_mult: float = 1.0
-## Share of a normal ration (Yunior 0.5).
+## Share of a normal ration: its hunger drains at the players' base rate times this (la-jama:
+## Marisol 1.25, she eats for two; Tomás 0.75; Yunior 0.5).
 @export var consumption_mult: float = 1.0
 ## papo: health lost each second while thirst is at 0.
 @export var parched_health_per_s: float = 0.5
 ## papo: health won back each second while thirst is above 0, up to the cap.
 @export var health_regen_per_s: float = 0.05
+## la-jama: the hunger it has when it joins, 0 to 100 (one found starving starts low).
+@export_range(0.0, 100.0) var start_hunger: float = 100.0
+## la-jama: health lost each second while hunger is at 0; it heals nothing then.
+@export var starved_health_per_s: float = 0.1
+## la-jama: at or over this hunger it turns food down (it is full).
+@export_range(0.0, 100.0) var fed_full_at: float = 90.0
 
 ## dayana: the Ánimo aura (animo_auras.tres) it carries while alive and no need of its own speaks
 ## (company: a balsera at your side); a flask's auras come first where set. Empty carries none.
@@ -56,6 +63,18 @@ enum Ability {
 @export var stay_status_id: StringName = &""
 ## tomas: morale added to every living player when a talk insists it comes (negative).
 @export var insist_morale: float = 0.0
+## yunior: creatures (ids) that frighten it: one of them alive within `panic_tiles` of it ashore
+## costs every living player `panic_morale` (negative) and it shouts, once per creature a landing.
+@export var panic_creature_ids: Array[StringName] = []
+@export var panic_tiles: float = 6.0
+@export var panic_morale: float = 0.0
+## los-encargos: the state of its dialogue it calls out once a run on the journey's last island (as
+## it lands or joins there, or as the favour setting `last_island_call_flag` is done there); empty:
+## none. Yunior's missed call home (`phone_call`).
+@export var last_island_call: StringName = &""
+## los-encargos: the run flag the last-island call waits for (Yunior: his charger handed over,
+## `yunior_el_telefono_done`); empty: none asked.
+@export var last_island_call_flag: StringName = &""
 
 @export_group("Flask")
 ## papo: what the flask holds when full; 0 means no flask. agua-pa-todos: Dayana and El Chino carry
