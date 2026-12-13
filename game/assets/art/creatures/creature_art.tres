@@ -81,6 +81,13 @@ script = ExtResource("2_entry")
 foot_px = 3.0
 has_shadow = false
 
+[sub_resource type="Resource" id="Resource_viejo"]
+script = ExtResource("2_entry")
+foot_px = 11.0
+has_shadow = false
+water_line = true
+water_line_px = 18.0
+
 [resource]
 script = ExtResource("1_art")
 entries = Dictionary[StringName, Resource]({
@@ -91,6 +98,7 @@ entries = Dictionary[StringName, Resource]({
 &"reef_shark": SubResource("Resource_shark"),
 &"el_tigre": SubResource("Resource_tigre"),
 &"erizos": SubResource("Resource_erizos"),
+&"el_viejo": SubResource("Resource_viejo"),
 &"fisherman_dog": SubResource("Resource_dog"),
 &"gull_colony": SubResource("Resource_colony"),
 &"hutia": SubResource("Resource_hutia"),

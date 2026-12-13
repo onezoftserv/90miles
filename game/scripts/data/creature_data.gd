@@ -46,6 +46,10 @@ enum Behavior {
 	## el-tigre: the reef chain's boss, a shark that is driven off by a hit in its tell and rams a
 	## launching raft (game/scripts/ai/tiger_hunt.gd).
 	TIGER_HUNT,
+	## el-viejo: the mangrove chain's boss, an old crocodile that guards its nest on the skiff, hunts
+	## at dusk, is driven off by six hits and sleeps a night on five cooked crabs
+	## (game/scripts/ai/nest_guard.gd).
+	NEST_GUARD,
 }
 
 ## How it treats players.

@@ -234,6 +234,16 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "el_viejo",
+      "size": [384, 24],
+      "cell": [48, 24],
+      "layers": [
+        {"hand": "el_viejo.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

@@ -11,6 +11,8 @@ extends Node
 ## Open-water spawns stay within this many tiles of land, so the creature is near the island.
 const OFFSHORE_MAX_TILES: int = 10
 const WORLD_SEED: int = 90
+## el-viejo: how far from a POI's anchor a creature it names may be placed, in tiles.
+const POI_REACH_TILES: int = 6
 
 ## The party the counts scale for; the island sets `auto_party` to read it from the session.
 var party_size: int = 1
@@ -20,6 +22,9 @@ var stage: int = 0
 var session: CoopSession
 var layout: IslandLayoutData
 var built: IslandLayout
+## el-viejo: the island's placed POIs ({id, anchor}), read once by island_pois().
+var pois: Array[Dictionary] = []
+var _pois_read: bool = false
 var nav: CreatureNav
 var world: CreatureWorld = CreatureWorld.new()
 ## The spot meters' one stepper (guardacostas-stealth decision 5): the host steps it each physics
@@ -212,6 +217,51 @@ func _island_index() -> int:
 	return maxi(travel.history.current_index(), 1) if travel != null else 1
 
 
+## el-viejo: the id of the chain this island belongs to (the travel's), else the layout's own id.
+func chain_id() -> StringName:
+	var travel := IslandTravel.of(session) if session != null else null
+	if travel != null and not travel.history.current_id().is_empty():
+		return travel.history.current_id()
+	return layout.id if layout != null else &""
+
+
+## el-viejo: the island's placed POIs, {id, anchor}: a chain's generated island keeps them, a
+## handmade layout has none. Read once; a test may set `pois` first.
+func island_pois() -> Array[Dictionary]:
+	if _pois_read:
+		return pois
+	_pois_read = true
+	var id: StringName = chain_id()
+	var chain := _catalog.get_entry(&"chains", id) as ChainData if _catalog != null else null
+	if chain == null or _catalog.get_entry(&"islands", id) != null:
+		return pois
+	pois = IslandSource.generated_island(chain, _island_index(), world.island_run_seed, _catalog).pois
+	return pois
+
+
+## el-viejo: up to `count` spots per POI the rule names, on the rule's terrain nearest each POI's
+## anchor (within POI_REACH_TILES; the anchor itself when the rule names no terrain).
+func poi_spots(rule: CreatureSpawnRuleData, count: int) -> Array[Vector2]:
+	var spots: Array[Vector2] = []
+	for poi: Dictionary in island_pois():
+		if not rule.poi_ids.has(poi.get("id", &"")):
+			continue
+		var anchor: Vector2i = poi.get("anchor", Vector2i.ZERO)
+		var cells: Array[Vector2i] = []
+		for dy: int in range(-POI_REACH_TILES, POI_REACH_TILES + 1):
+			for dx: int in range(-POI_REACH_TILES, POI_REACH_TILES + 1):
+				var cell := anchor + Vector2i(dx, dy)
+				if rule.terrain.is_empty() and cell == anchor or rule.terrain.has(built.terrain.terrain_at(cell)):
+					cells.append(cell)
+		cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+			var da: int = (a - anchor).length_squared()
+			var db: int = (b - anchor).length_squared()
+			return da < db or da == db and (a.y < b.y or a.y == b.y and a.x < b.x))
+		for i: int in mini(count, cells.size()):
+			spots.append(CreatureNav.center_of(cells[i]))
+	return spots
+
+
 func _spawn_rules(phase: Variant) -> void:
 	for id: StringName in _ids():
 		var data := _data(id)
@@ -247,7 +297,10 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData, boats: int = -
 		rolled = _rolled_count(rule, dice)
 		each = _count(data, rule, rolled)
 	var spots: Array[Vector2] = []
-	if rule.anchor == CreatureSpawnRuleData.Anchor.NEST_PALM:
+	if not rule.poi_ids.is_empty():
+		# el-viejo: beside the rule's POIs (the skiff the old crocodile nests on).
+		spots.append_array(poi_spots(rule, each))
+	elif rule.anchor == CreatureSpawnRuleData.Anchor.NEST_PALM:
 		for palm: int in layout.nest_palms:
 			for i: int in each:
 				spots.append(IslandLayout.cell_center(built.palms[palm]))
@@ -406,6 +459,9 @@ func _matches(rule: CreatureSpawnRuleData, phase: Variant) -> bool:
 	if not rule.chain_families.is_empty() and not rule.chain_families.has(layout.chain_family):
 		return false
 	if not rule.island_indices.is_empty() and not rule.island_indices.has(_island_index()):
+		return false
+	# el-viejo: a rule may name the chains it belongs to by id.
+	if not rule.chain_ids.is_empty() and not rule.chain_ids.has(chain_id()):
 		return false
 	if rule.phases.is_empty():
 		return phase == null
