@@ -2,7 +2,7 @@ Pack: MetroCity Free Top Down Character Pack (1.0)
 Author: JIK-A-4
 Licence: CC0 1.0
 Source: https://jik-a-4.itch.io/metrocity-free-topdown-character-pack
-Files: body_man.png and body_woman.png (CharacterModel/Character Model.png, rows 0 and 2), outfit_tee_shorts.png (Outfits/Outfit5.png, the shoes dropped), outfit_uniform.png (Outfits/Outfit5.png with its shoes kept, recoloured to the olive ramp and #222034 boots; art-guardacostas D2), hair_0.png to hair_7.png (Hair/Hairs.png, bands 0-7), hair_cap.png (Hair/Hairs.png band 7), outfit_tracksuit.png (outfit_uniform.png recoloured by tools/art/companions.py to the clothing key ramp with white trim and sneakers; mono-y-pomo), and body_boy.png and outfit_tee_shorts_boy.png (body_man.png and outfit_tee_shorts.png with three torso rows taken out of each walk frame by tools/art/companions.py; el-chama); modified: cut to the frame layout, posed by tools/art/poses.py, recoloured to the master palette by the maps in tools/art/look_parts.json and rimmed in #000000 by tools/art/compose.py
+Files: body_man.png and body_woman.png (CharacterModel/Character Model.png, rows 0 and 2), outfit_tee_shorts.png (Outfits/Outfit5.png, the shoes dropped), outfit_uniform.png (Outfits/Outfit5.png with its shoes kept, recoloured to the olive ramp and #222034 boots; art-guardacostas D2), hair_0.png to hair_7.png (Hair/Hairs.png, bands 0-7), hair_cap.png (Hair/Hairs.png band 7), outfit_tracksuit.png (outfit_uniform.png recoloured by tools/art/companions.py to the clothing key ramp with white trim and sneakers; mono-y-pomo), body_boy.png and outfit_tee_shorts_boy.png (body_man.png and outfit_tee_shorts.png with three torso rows taken out of each walk frame by tools/art/companions.py; el-chama), and body_woman_panza.png and outfit_tee_shorts_panza.png (body_woman.png and outfit_tee_shorts.png with a belly laid on each walk frame by tools/art/companions.py; la-panza); modified: cut to the frame layout, posed by tools/art/poses.py, recoloured to the master palette by the maps in tools/art/look_parts.json and rimmed in #000000 by tools/art/compose.py
 
 Work: 90 Millas player part edits
 Author: 90 Millas
@@ -26,10 +26,16 @@ Work: 90 Millas companion heads (caras-propias)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: hair_yusnavy.png, hair_tania.png, hair_marisol.png, hair_alfredo.png, hair_tomas.png and hair_yunior.png, drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block; hair_yunior.png sits 3 px lower, on body_boy.png, since el-chama) and posed by tools/art/poses.py
+Files: hair_yusnavy.png, hair_tania.png, hair_marisol.png, hair_alfredo.png, hair_tomas.png and hair_yunior.png, drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block; hair_yunior.png sits 3 px lower, on body_boy.png, since el-chama; hair_marisol.png is posed over body_woman_panza.png since la-panza) and posed by tools/art/poses.py
 
 Work: 90 Millas boy figure (el-chama)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: the boy's pose rules in tools/art/poses.py (the crouch, swim, downed and dead cells of body_boy.png, outfit_tee_shorts_boy.png and hair_yunior.png) and the knees in the crouch cells and the shut eyes in the dead cell of body_boy.png (tools/art/fixes/body_boy.png, body_man.png's fix, which fits the same rows)
+
+Work: 90 Millas panza figure (la-panza)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: the belly laid on body_woman_panza.png and outfit_tee_shorts_panza.png (the "bump" drawings in tools/art/companions.json: the belly in profile, and the shirt's hem dipping over it from the front), the panza crouch rule in tools/art/poses.py (the crouch cells of body_woman_panza.png, outfit_tee_shorts_panza.png and hair_marisol.png), and the knees in the crouch cells and the shut eyes in the dead cell of body_woman_panza.png (tools/art/fixes/body_woman_panza.png, body_woman.png's fix, which fits the same rows)

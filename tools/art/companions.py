@@ -38,6 +38,13 @@ laid on as compose.py lays one, and the rim, over the figure's body for an overl
 the pose invariant by its figure's rules. A part whose "over" is a body of another figure (hair_yunior
 over body_boy) is drawn on that figure's rows and made by its rules.
 
+la-panza: a "figures" entry of the panza figure (Marisol's, seven months pregnant) has a "bump" in
+place of the shrink: per facing, a "mode" (poses.BUMP_MODES) and frame 0's belly drawn like a facing
+of a part ("legend", "rows"), laid on each walk frame raised by the bob (poses.bump_walk). "around"
+lays a pixel only where the grown body the figure comes from and the part's own frame have room, so
+an arm swung forward stays in front of the belly; "over" lays it on the shirt. The grown body is the
+entry's "from" for a body and its body's "from" for an outfit.
+
 Recipe: {"parts": [{"id": "hair_papo", "over": "body_man", "outline": "#000000",
 "legend": {"K": "#000000", ...}, "down": [rows], "side": [rows], "up": [rows]}],
 "recolours": [{"id": "outfit_tracksuit", "from": "outfit_uniform", "over": "body_man",
@@ -45,7 +52,8 @@ Recipe: {"parts": [{"id": "hair_papo", "over": "body_man", "outline": "#000000",
 "overlays": [{"id": "splint_dayana", "legend": {...}, "rows": [rows]}],
 "figures": [{"id": "body_boy", "from": "body_man", "figure": "boy", "outline": "#000000"},
 {"id": "outfit_tee_shorts_boy", "from": "outfit_tee_shorts", "figure": "boy", "over": "body_boy",
-"outline": "#000000"}]}. Each facing
+"outline": "#000000"}, {"id": "body_woman_panza", "from": "body_woman", "figure": "panza",
+"outline": "#000000", "bump": {"side": {"mode": "around", "legend": {...}, "rows": [rows]}}}]}. Each facing
 holds 1 to 32 rows of exactly 32 characters, top row first; missing rows are empty. Row 0 stays
 empty (the bob would raise it out of the cell), and every legend key is drawn somewhere.
 
@@ -264,11 +272,34 @@ def build_recolour(entry, parts_dir, palette_colours, outline_colours):
     return sheet
 
 
-def build_figure(entry, parts_dir, outline_colours, built=None, fixes=DEFAULT_FIXES):
+def _bumps(entry_id, bump, palette_colours):
+    """la-panza: an entry's "bump" as poses.bump_walk takes it, {facing: (mode, pixels)}."""
+    if not isinstance(bump, dict) or not bump:
+        raise CompanionError(f"{entry_id}: the panza figure needs a \"bump\" of one facing or more")
+    found = {}
+    for facing, drawing in bump.items():
+        if facing not in poses.FACINGS:
+            raise CompanionError(f"{entry_id}: bump facing {facing!r} is not one of {', '.join(poses.FACINGS)}")
+        if not isinstance(drawing, dict) or drawing.get("mode") not in poses.BUMP_MODES:
+            raise CompanionError(f"{entry_id}: the {facing} bump's \"mode\" must be one of {', '.join(poses.BUMP_MODES)}")
+        piece = {"id": f"{entry_id} bump", "legend": drawing.get("legend"), facing: drawing.get("rows")}
+        colours = _legend(piece, palette_colours)
+        frame = frame_of(piece, facing, colours)
+        drawn = {key for row in drawing["rows"] for key in row}
+        unused = sorted(set(colours) - drawn)
+        if unused:
+            raise CompanionError(f"{entry_id}: the {facing} bump's legend {', '.join(unused)} is never drawn")
+        pixels = [(x, y, frame.get(x, y)) for y in range(poses.CELL) for x in range(poses.CELL) if frame.get(x, y)[3]]
+        found[facing] = (drawing["mode"], pixels)
+    return found
+
+
+def build_figure(entry, parts_dir, outline_colours, built=None, fixes=DEFAULT_FIXES, palette_colours=None, sources=None):
     """One part of another figure (el-chama): the tracked sheet "from" names, its walk frames
-    shrunk to the figure, every pose made by the figure's rules, the hand fix laid on, then the
-    rim, over the figure's body for an overlay (from `built` when it was just made); raises
-    CompanionError when it breaks the invariant by its figure's rules."""
+    shrunk to the figure (the boy) or with its belly laid on (la-panza: `sources` maps each figure
+    body of the recipe to its grown "from"), every pose made by the figure's rules, the hand fix laid
+    on, then the rim, over the figure's body for an overlay (from `built` when it was just made);
+    raises CompanionError when it breaks the invariant by its figure's rules."""
     for key in ("id", "from", "figure", "outline"):
         if key not in entry:
             raise CompanionError(f"figure part {entry.get('id', '?')} has no \"{key}\"")
@@ -295,7 +326,18 @@ def build_figure(entry, parts_dir, outline_colours, built=None, fixes=DEFAULT_FI
     if not source_path.is_file():
         raise CompanionError(f"{entry_id}: its source {source_path} is not built")
     try:
-        walk = poses.shrink_walk(poses.walk_cells(png.read_png(source_path)), entry_id)
+        source = poses.walk_cells(png.read_png(source_path))
+        if figure == poses.PANZA:
+            bumps = _bumps(entry_id, entry.get("bump"), palette.load_palette() if palette_colours is None else palette_colours)
+            grown_id = source_id if body is None else (sources or {}).get(str(entry["over"]))
+            grown_path = pathlib.Path(parts_dir) / f"{grown_id}.png"
+            if grown_id is None or not BODY_ID.match(grown_id) or not grown_path.is_file():
+                raise CompanionError(f"{entry_id}: the grown body of {entry.get('over', entry_id)} is no built body of the recipe's figures")
+            walk = poses.bump_walk(source, entry_id, bumps, poses.walk_cells(png.read_png(grown_path)), outline_colours)
+        else:
+            if "bump" in entry:
+                raise CompanionError(f"{entry_id}: only a panza figure part takes a \"bump\"")
+            walk = poses.shrink_walk(source, entry_id)
         sheet = poses.build_sheet(walk, entry_id, figure)
     except poses.PoseError as error:
         raise CompanionError(str(error)) from error
@@ -387,6 +429,7 @@ def main(argv=None):
         for name, entries in (("overlays", overlays), ("recolours", recolours), ("figures", figures)):
             if not isinstance(entries, list):
                 raise CompanionError(f"{args.recipe}: \"{name}\" is not a list")
+        sources = {str(f.get("id")): str(f.get("from")) for f in figures if isinstance(f, dict)}
         if args.ids:
             known = {e.get("id") for e in (*parts, *recolours, *overlays, *figures)}
             unknown = set(args.ids) - known
@@ -402,7 +445,7 @@ def main(argv=None):
         # The figure parts come first: a part drawn over one of their bodies reads it from them.
         built_parts = {}
         for entry in figures:
-            built_parts[str(entry.get("id"))] = build_figure(entry, args.parts, outline, built_parts, args.fixes)
+            built_parts[str(entry.get("id"))] = build_figure(entry, args.parts, outline, built_parts, args.fixes, colours, sources)
         built_parts.update({str(p.get("id")): build_part(p, args.parts, colours, outline, built_parts) for p in parts})
         built_parts.update({str(r.get("id")): build_recolour(r, args.parts, colours, outline) for r in recolours})
         built_overlays = {str(o.get("id")): build_overlay(o, colours) for o in overlays}

@@ -490,10 +490,11 @@ if __name__ == "__main__":
 
 
 class FigureTest(unittest.TestCase):
-    """el-chama: the boy's figure, made from the tracked grown sheets."""
+    """el-chama: the boy's figure, made from the tracked grown sheets; la-panza: the pregnant woman's."""
 
     def setUp(self):
         self.figures = companions.load_recipe()["figures"]
+        self.sources = {f["id"]: f["from"] for f in self.figures}
 
     def _figure(self, figure_id):
         return copy.deepcopy({f["id"]: f for f in self.figures}[figure_id])
@@ -501,12 +502,13 @@ class FigureTest(unittest.TestCase):
     def _build_all(self):
         built = {}
         for entry in self.figures:
-            built[entry["id"]] = companions.build_figure(entry, PARTS, OUTLINE_SET, built)
+            built[entry["id"]] = companions.build_figure(entry, PARTS, OUTLINE_SET, built, sources=self.sources)
         return built
 
-    def test_the_recipe_holds_the_boys_body_and_outfit(self):
-        self.assertEqual([f["id"] for f in self.figures], ["body_boy", "outfit_tee_shorts_boy"])
-        self.assertEqual([(f["from"], f["figure"]) for f in self.figures], [("body_man", "boy"), ("outfit_tee_shorts", "boy")])
+    def test_the_recipe_holds_the_boys_and_the_panza_bodies_and_outfits(self):
+        self.assertEqual([f["id"] for f in self.figures], ["body_boy", "outfit_tee_shorts_boy", "body_woman_panza", "outfit_tee_shorts_panza"])
+        self.assertEqual([(f["from"], f["figure"]) for f in self.figures],
+                         [("body_man", "boy"), ("outfit_tee_shorts", "boy"), ("body_woman", "panza"), ("outfit_tee_shorts", "panza")])
 
     def test_the_tracked_figure_parts_are_the_recipes(self):
         for part_id, built in self._build_all().items():
@@ -608,3 +610,135 @@ class FigureTest(unittest.TestCase):
         entry["id"] = "hair_boy"
         with self.assertRaises(companions.CompanionError):
             companions.build_figure(entry, PARTS, OUTLINE_SET)
+
+
+class PanzaFigureTest(unittest.TestCase):
+    """la-panza: Marisol's figure, the grown woman's tracked sheets with the recipe's belly laid on
+    every walk frame."""
+
+    def setUp(self):
+        self.figures = companions.load_recipe()["figures"]
+        self.sources = {f["id"]: f["from"] for f in self.figures}
+
+    def _figure(self, figure_id):
+        return copy.deepcopy({f["id"]: f for f in self.figures}[figure_id])
+
+    def _refused(self, entry, sources=None):
+        with self.assertRaises(companions.CompanionError):
+            companions.build_figure(entry, PARTS, OUTLINE_SET, sources=self.sources if sources is None else sources)
+
+    def test_each_keeps_the_panza_pose_invariant_and_not_the_grown_one(self):
+        panza_body = png.read_png(PARTS / "body_woman_panza.png")
+        fix = companions.compose.fix_pixels(png.read_png(companions.DEFAULT_FIXES / "body_woman_panza.png"))
+        for part_id, over, exempt in (("body_woman_panza", None, fix), ("outfit_tee_shorts_panza", panza_body, frozenset())):
+            with self.subTest(part_id):
+                sheet = png.read_png(PARTS / f"{part_id}.png")
+                self.assertEqual(poses.invariant_problems(sheet, part_id, OUTLINE_SET, over=over, exempt=exempt, figure="panza"), [])
+                self.assertNotEqual(poses.invariant_problems(sheet, part_id, OUTLINE_SET, over=over, exempt=exempt), [], "not the grown rules")
+        hair = png.read_png(PARTS / "hair_marisol.png")
+        self.assertEqual(poses.invariant_problems(hair, "hair_marisol", OUTLINE_SET, over=panza_body, figure="panza"), [])
+
+    def test_only_the_recipes_belly_pixels_change_moved_by_each_frames_bob(self):
+        outline = {tuple(c[:3]) for c in OUTLINE_SET}
+        for part_id in ("body_woman_panza", "outfit_tee_shorts_panza"):
+            entry = self._figure(part_id)
+            bumps = companions._bumps(part_id, entry["bump"], PALETTE)
+            panza, grown = png.read_png(PARTS / f"{part_id}.png"), png.read_png(PARTS / f"{entry['from']}.png")
+            changed = 0
+            for row, facing in enumerate(poses.FACINGS):
+                laid = {(x, y): rgba for x, y, rgba in bumps.get(facing, ("over", []))[1]}
+                for index in range(poses.WALK_FRAMES):
+                    bob = poses.WALK_BOBS[index]
+                    a, b = poses.cell(panza, index, row), poses.cell(grown, index, row)
+                    for y in range(poses.CELL):
+                        for x in range(poses.CELL):
+                            if a.get(x, y) == b.get(x, y):
+                                continue
+                            changed += 1
+                            with self.subTest(part=part_id, cell=(index, row), pixel=(x, y)):
+                                self.assertIn((x, y - bob), laid, "a changed pixel is a belly pixel")
+                                self.assertTrue(a.get(x, y) == laid[(x, y - bob)] or a.get(x, y)[:3] in outline, "in the belly's colour")
+            self.assertGreater(changed, 0, part_id)
+
+    def test_from_behind_and_at_her_head_and_feet_she_is_the_grown_woman(self):
+        for part_id in ("body_woman_panza", "outfit_tee_shorts_panza"):
+            panza, grown = png.read_png(PARTS / f"{part_id}.png"), png.read_png(PARTS / f"{self.sources[part_id]}.png")
+            up = poses.FACINGS.index("up")
+            for index in range(poses.WALK_FRAMES):
+                with self.subTest(part=part_id, cell=(index, up)):
+                    self.assertEqual(poses.cell(panza, index, up), poses.cell(grown, index, up))
+        panza, woman = png.read_png(PARTS / "body_woman_panza.png"), png.read_png(PARTS / "body_woman.png")
+        for row in range(len(poses.FACINGS)):
+            for index in range(poses.WALK_FRAMES):
+                rows = []
+                for sheet in (panza, woman):
+                    cell = poses.cell(sheet, index, row)
+                    opaque = [y for y in range(poses.CELL) if any(cell.alpha(x, y) for x in range(poses.CELL))]
+                    rows.append((opaque[0], opaque[-1]))
+                with self.subTest(cell=(index, row)):
+                    self.assertEqual(rows[0], rows[1], "the same top and bottom rows")
+
+    def test_seated_only_the_rows_her_belly_rests_on_differ(self):
+        # The panza crouch keeps the grown head and chest rows above the belly and the grown knees and
+        # feet below it, so the hand-fixed knees and feet fit her as they are.
+        panza, woman = png.read_png(PARTS / "body_woman_panza.png"), png.read_png(PARTS / "body_woman.png")
+        for row in range(len(poses.FACINGS)):
+            for column in poses.CROUCH_COLUMNS:
+                a, b = poses.cell(panza, column, row), poses.cell(woman, column, row)
+                differ = {y for y in range(poses.CELL) for x in range(poses.CELL) if a.get(x, y) != b.get(x, y)}
+                with self.subTest(cell=(column, row)):
+                    self.assertTrue(differ, "her lap holds the belly")
+                    self.assertLessEqual(differ, {25, 26, 27})
+
+    def test_marisols_headwrap_is_drawn_on_the_panza_figure(self):
+        entry = _entry("hair_marisol")
+        self.assertEqual(entry["over"], "body_woman_panza")
+        self.assertEqual(companions._figure(entry, "hair_marisol"), "panza")
+
+    def test_two_runs_write_the_tracked_bytes(self):
+        with tempfile.TemporaryDirectory() as root:
+            for name in ("a", "b"):
+                code = companions.main(["body_woman_panza", "outfit_tee_shorts_panza", "hair_marisol", "--out", str(pathlib.Path(root) / name)])
+                self.assertEqual(code, 0)
+            names = sorted(path.name for path in (pathlib.Path(root) / "a").iterdir())
+            self.assertEqual(names, ["body_woman_panza.png", "hair_marisol.png", "outfit_tee_shorts_panza.png"])
+            for name in names:
+                self.assertEqual((pathlib.Path(root) / "a" / name).read_bytes(), (pathlib.Path(root) / "b" / name).read_bytes(), name)
+                self.assertEqual((pathlib.Path(root) / "a" / name).read_bytes(), (PARTS / name).read_bytes(), f"{name} is the tracked file")
+
+    def test_a_panza_part_without_a_belly_is_refused(self):
+        entry = self._figure("body_woman_panza")
+        del entry["bump"]
+        self._refused(entry)
+
+    def test_a_belly_on_a_boy_part_is_refused(self):
+        entry = self._figure("body_boy")
+        entry["bump"] = self._figure("body_woman_panza")["bump"]
+        self._refused(entry)
+
+    def test_a_belly_on_an_unknown_facing_or_in_an_unknown_mode_is_refused(self):
+        entry = self._figure("body_woman_panza")
+        entry["bump"]["left"] = entry["bump"].pop("side")
+        self._refused(entry)
+        entry = self._figure("body_woman_panza")
+        entry["bump"]["side"]["mode"] = "under"
+        self._refused(entry)
+
+    def test_a_belly_off_the_palette_or_with_a_colour_never_drawn_is_refused(self):
+        entry = self._figure("body_woman_panza")
+        entry["bump"]["side"]["legend"]["B"] = "#123456"
+        self._refused(entry)
+        entry = self._figure("body_woman_panza")
+        entry["bump"]["side"]["legend"]["Z"] = "#000000"
+        self._refused(entry)
+
+    def test_a_belly_that_leaves_a_raised_frame_is_refused(self):
+        entry = self._figure("body_woman_panza")
+        entry["bump"]["side"] = {"mode": "over", "legend": {"K": "#000000"}, "rows": ["K" + "." * (poses.CELL - 1)]}
+        self._refused(entry)
+
+    def test_an_outfit_whose_grown_body_is_unknown_is_refused(self):
+        self._refused(self._figure("outfit_tee_shorts_panza"), sources={})
+        entry = self._figure("outfit_tee_shorts_panza")
+        entry["over"] = "body_boy"
+        self._refused(entry)

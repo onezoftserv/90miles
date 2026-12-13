@@ -136,6 +136,31 @@ CROUCH_BOY = Rule("boy crouch", _crouch_boy, BOY_CROUCH_DELETED_ROWS)
 LIE_BOY = Rule("boy lying", _lie_boy, BOY_LIE_DELETED_ROWS)
 CHEST_LIFT_BOY = Rule("boy chest lift", lambda x, y: (x, y - 1) if x in BOY_CHEST_COLUMNS else (x, y))
 
+## la-panza (caras-propias 5.2): the figure of a woman seven months pregnant, Marisol's. It is the
+## MetroCity figure with a belly laid on every walk frame (the recipe's `bump` drawing of frame 0,
+## moved by the frame's bob): in profile it stands out in front of the torso, laid only where the
+## grown body and the part leave room, so an arm swung forward stays in front of it; from the front
+## it is drawn on the shirt. Its rules are the MetroCity rules but for the crouch, which takes out
+## the chest rows above the belly instead of the waist rows, so she sits with her belly on her lap.
+PANZA = "panza"
+PANZA_CROUCH_DELETED_ROWS = frozenset({19, 20, 21, 27, 28, 29})
+## How a bump pixel lies: "around" only where the grown body's frame and the part's own frame are
+## transparent or outline (in front of the torso, behind a swung arm), "over" anywhere (on the shirt).
+BUMP_MODES = ("around", "over")
+
+
+def _crouch_panza(x, y):
+    if y in PANZA_CROUCH_DELETED_ROWS:
+        return None
+    if y < 19:
+        return (x, y + 6)
+    if y < 27:
+        return (x, y + 3)
+    return (x, y)
+
+
+CROUCH_PANZA = Rule("panza crouch", _crouch_panza, PANZA_CROUCH_DELETED_ROWS)
+
 
 @dataclass(frozen=True)
 class MadeCell:
@@ -163,9 +188,9 @@ def _made_cells(crouch=CROUCH, lie=LIE, chest_lift=CHEST_LIFT):
 
 MADE_CELLS = _made_cells()
 ## el-chama: each figure's made cells. "" is the MetroCity figure every grown body shares.
-FIGURES = {"": MADE_CELLS, "boy": _made_cells(CROUCH_BOY, LIE_BOY, CHEST_LIFT_BOY)}
+FIGURES = {"": MADE_CELLS, "boy": _made_cells(CROUCH_BOY, LIE_BOY, CHEST_LIFT_BOY), PANZA: _made_cells(CROUCH_PANZA, LIE, CHEST_LIFT)}
 ## The figure each body sheet is drawn on; an overlay takes its body's.
-BODY_FIGURES = {"body_man": "", "body_woman": "", "body_boy": "boy"}
+BODY_FIGURES = {"body_man": "", "body_woman": "", "body_boy": "boy", "body_woman_panza": PANZA}
 
 
 def made_cells(figure=""):
@@ -241,6 +266,38 @@ def shrink_walk(walk, part):
     row higher on a raised frame), everything above them moved down."""
     return {facing: [apply_rule(SHRINKS[WALK_BOBS[index]], frame, part, (index, row)) for index, frame in enumerate(walk[facing])]
             for row, facing in enumerate(FACINGS)}
+
+
+def _room(frame, x, y, outline):
+    pixel = frame.get(x, y)
+    return pixel[3] == 0 or tuple(pixel[:3]) in outline
+
+
+def bump_walk(walk, part, bumps, body_walk, outline_set):
+    """la-panza: the walk frames of a MetroCity part with a belly laid on. `bumps` maps a facing to
+    (mode, pixels): frame 0's pixels as (x, y, rgba), moved by each frame's bob; "around" lays one
+    only where `body_walk` (the grown body's walk frames) and the part's own frame have room
+    (transparent or an outline colour of `outline_set`), "over" lays it anywhere."""
+    outline = {tuple(c[:3]) for c in outline_set}
+    made = {}
+    for row, facing in enumerate(FACINGS):
+        frames = []
+        mode, pixels = bumps.get(facing, ("over", ()))
+        if mode not in BUMP_MODES:
+            raise PoseError(f"{part}: bump mode {mode!r} for {facing} is not one of {', '.join(BUMP_MODES)}")
+        for index, source in enumerate(walk[facing]):
+            frame = source.crop(0, 0, CELL, CELL)
+            bob = WALK_BOBS[index]
+            for x, y, rgba in pixels:
+                ty = y + bob
+                if not (0 <= x < CELL and 0 <= ty < CELL):
+                    raise PoseError(f"{part}: a bump pixel ({x}, {y}) leaves walk frame {index} of {facing}")
+                if mode == "around" and not (_room(body_walk[facing][index], x, ty, outline) and _room(source, x, ty, outline)):
+                    continue
+                frame.set(x, ty, rgba)
+            frames.append(frame)
+        made[facing] = frames
+    return made
 
 
 def edge_pixels(frame):
