@@ -9,7 +9,7 @@ id = &"yusnavy"
 body_id = &"body_man"
 skin_row = 0
 outfit_id = &"outfit_tee_shorts"
-hair_id = &"hair_cap"
+hair_id = &"hair_yusnavy"
 
 [resource]
 script = ExtResource("1_look")

@@ -12,9 +12,12 @@ const FIXTURE_ROOT: String = "res://tests/fixtures/art/look"
 ## caras-conocidas: hair_dayana, hair_el_chino and hair_papo are the companions' own heads
 ## (tools/art/companions.py), hairs like the rest. mono-y-pomo: item_flask_papo is Papo's flask, the
 ## first part on the item layer, and outfit_tracksuit is El Chino's tracksuit, the uniform recoloured.
+## caras-propias: hair_alfredo, hair_marisol, hair_tania, hair_tomas, hair_yunior and hair_yusnavy are
+## the other six companions' own heads, from the same tool.
 const SHIPPED: Array[String] = [
 	"body_man", "body_woman", "hair_0", "hair_1", "hair_2", "hair_3", "hair_4", "hair_5", "hair_6",
-	"hair_7", "hair_cap", "hair_dayana", "hair_el_chino", "hair_papo", "item_flask_papo",
+	"hair_7", "hair_alfredo", "hair_cap", "hair_dayana", "hair_el_chino", "hair_marisol", "hair_papo",
+	"hair_tania", "hair_tomas", "hair_yunior", "hair_yusnavy", "item_flask_papo",
 	"outfit_tee_shorts", "outfit_tracksuit", "outfit_uniform",
 ]
 const BODIES: Array[String] = ["body_man", "body_woman"]
@@ -64,7 +67,7 @@ func _colours(image: Image) -> Dictionary:
 	return keys
 
 
-func test_the_shipped_parts_are_two_bodies_twelve_hairs_an_item_and_three_outfits() -> void:
+func test_the_shipped_parts_are_two_bodies_eighteen_hairs_an_item_and_three_outfits() -> void:
 	var ids: Array[String] = []
 	for id: StringName in _catalog().list_ids(&"parts"):
 		ids.append(String(id))
