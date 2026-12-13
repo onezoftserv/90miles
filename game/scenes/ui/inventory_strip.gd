@@ -390,6 +390,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		return wasted_line(item.uses[use_index], body, target, target_name, text, locale)
 	if reason == ItemUser.Reason.CONDITION:
 		var missing := ItemUser.failed_condition(body, slot, use_index)
+		# efecto-entero: a use that wants a lit fire near (wild tobacco) says so.
+		if missing != null and missing.kind == ConditionData.Kind.LIT_FIRE_NEARBY and not missing.negate:
+			return text.refusal(&"need_fire", locale)
 		var is_tool: bool = missing != null and missing.kind == ConditionData.Kind.HAS_CAPABILITY and not missing.negate
 		var phrase: String = text.tool_phrase(missing.capability, locale) if is_tool else ""
 		if not phrase.is_empty():
