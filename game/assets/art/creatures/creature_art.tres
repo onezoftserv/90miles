@@ -93,6 +93,16 @@ has_shadow = false
 water_line = true
 water_line_px = 9.0
 
+[sub_resource type="Resource" id="Resource_mosquitos"]
+script = ExtResource("2_entry")
+foot_px = 8.0
+has_shadow = false
+
+[sub_resource type="Resource" id="Resource_jejenes"]
+script = ExtResource("2_entry")
+foot_px = 6.0
+has_shadow = false
+
 [resource]
 script = ExtResource("1_art")
 entries = Dictionary[StringName, Resource]({
@@ -107,7 +117,9 @@ entries = Dictionary[StringName, Resource]({
 &"gull_colony": SubResource("Resource_colony"),
 &"hormigas": SubResource("Resource_hormigas"),
 &"hutia": SubResource("Resource_hutia"),
+&"jejenes": SubResource("Resource_jejenes"),
 &"morena": SubResource("Resource_morena"),
+&"mosquitos": SubResource("Resource_mosquitos"),
 &"picua": SubResource("Resource_picua"),
 &"raya": SubResource("Resource_raya"),
 &"seagull": SubResource("Resource_gull"),
