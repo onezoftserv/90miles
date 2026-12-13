@@ -99,8 +99,8 @@ text_en = "‘NOBODY SURRENDERS HERE’, and under it, in charcoal: ‘nobody st
 script = ExtResource("4_sign")
 glyph = "c"
 look = &"slogan"
-text_es = "«VIGILANCIA REVOLUCIONARIA» — la pintura está tan vieja como la garita. La garita está vacía."
-text_en = "‘REVOLUTIONARY VIGILANCE’. The paint is as old as the post. The post is empty."
+text_es = "«VIGILANCIA REVOLUCIONARIA» — y la garita vacía. Debajo, rayado con un clavo: «Los guardias se mudaron pa'l guardacostas. Si te alumbra, amárrate pegao al piso o rema pa'l lado oscuro»."
+text_en = "‘REVOLUTIONARY VIGILANCE’, over an empty post. Under it, scratched with a nail: ‘The guards moved to the cutter. If its light finds you, tie yourself down flat or paddle for the dark side’."
 
 [sub_resource type="Resource" id="Resource_sign_x"]
 script = ExtResource("4_sign")
