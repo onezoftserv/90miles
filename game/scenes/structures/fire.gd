@@ -44,6 +44,8 @@ var _wet_s: float = 0.0
 @onready var feed_point: FireFeed = $Feed
 ## caldero: the pot that can stand on this fire (made here, or before the spawn by `attach_sync`).
 var pot: Caldero = null
+## a-la-brasa: the sticks that roast over this fire (made like the pot).
+var roast: Asador = null
 
 
 func _ready() -> void:
@@ -52,6 +54,7 @@ func _ready() -> void:
 	feed_point.hold_time_s = tuning.fire_feed_hold_s
 	feed_point.interacted.connect(_on_fed)
 	pot = Caldero.attach_to(self)
+	roast = Asador.attach_to(self)
 	# A fire whose spawn says lit (a client's copy, and the host's own before on_built) burns now.
 	if lit:
 		_burn()
@@ -65,6 +68,9 @@ func attach_sync() -> void:
 	# caldero: the pot and its state exist on every peer before the spawn's first state lands.
 	Caldero.attach_to(self)
 	add_child(Caldero.sync_for())
+	# a-la-brasa: and the sticks, the same way.
+	Asador.attach_to(self)
+	add_child(Asador.sync_for())
 
 
 ## Called by a BuildSite or the session when the build completes: a built fire is lit. A recipe with
@@ -106,6 +112,9 @@ func put_out() -> void:
 		# caldero: a pot left on it lies on the ground with what was in it.
 		if pot != null:
 			pot.spill()
+		# a-la-brasa: and what was on the sticks, as it was.
+		if roast != null:
+			roast.spill()
 		queue_free()
 
 
