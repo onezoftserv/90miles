@@ -587,6 +587,8 @@ func _build_run(as_client: bool = false) -> void:
 	FoundPages.attach(travel)
 	# botella-al-mar: the run's bottle and the wreck it points to on the next island.
 	BotellaKeeper.attach(travel)
+	# los-rumbos: the arrow post where the party sets its heading at a fork ahead.
+	RumboKeeper.attach(travel)
 	var routes := session.get_node(^"Routes") as IslandRoutes
 	routes.route_started.connect(_on_route_started)
 	routes.progress_received.connect(_on_progress_received)

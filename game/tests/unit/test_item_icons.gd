@@ -72,8 +72,15 @@ func test_a_solo_player_sees_each_icon_in_the_strip() -> void:
 		hud.strip.refresh()
 		var slot: StripSlot = hud.strip.slot_view(0)
 		assert_not_null(item.sprite, "%s has an icon" % item.id)
-		assert_eq(slot.icon.texture, item.sprite, "%s shows its icon" % item.id)
+		# fruta-roja (2026-12-13): an unknown plant shows its run's look until the party knows it.
+		var look: PlantLook = PlantLooks.look_for(item, body)
+		var drawn: Texture2D = look.sprite if look != null else item.sprite
+		assert_eq(slot.icon.texture, drawn, "%s shows its icon" % item.id)
 		assert_true(slot.icon.visible, "%s's icon is visible" % item.id)
+		if look != null:
+			IdentifyKeeper.of(session).identify(item.id, false)
+			hud.strip.refresh()
+			assert_eq(slot.icon.texture, item.sprite, "%s named shows its own icon" % item.id)
 		shown += 1
 	assert_gte(shown, 14, "every item went through the strip")
 

@@ -12,6 +12,8 @@ extends RefCounted
 ## When none rolls, the one that came nearest (the lowest draw for its chance) stands anyway, so a
 ## run always meets at least one; at most MAX_PER_RUN stand, the nearest first. With Papo's wreck
 ## that makes 1 to 3 companions a run once the lot holds two.
+## la-foto: a companion that joins only through one of its own favours (Ramón, for his son's photo)
+## takes no part in the lot and does not count toward MAX_PER_RUN (`counts`).
 
 ## The design's budget: one to three companions a run (lot companions only; the wreck adds Papo).
 const MAX_PER_RUN: int = 3
@@ -52,14 +54,34 @@ static func plan_for(run_seed: int, catalog: ContentCatalog) -> Dictionary[Strin
 
 
 ## The rule through which `npc` takes part in the lot, or null: a companion's first ON_GENERATE
-## rule, when it names no route.
+## rule, when it names no route (la-foto: and the companion does not join by a favour).
 static func lot_rule(npc: NpcData) -> NpcSpawnRuleData:
-	if npc == null or npc.companion == null:
+	if npc == null or npc.companion == null or joins_by_favour(npc):
 		return null
 	for rule: NpcSpawnRuleData in npc.spawn_rules:
 		if rule != null and rule.timing == NpcSpawnRuleData.Timing.ON_GENERATE:
 			return rule if rule.route_id.is_empty() else null
 	return null
+
+
+## la-foto: whether `npc` joins the party only through one of its own favours: a favour whose rewards
+## hold JOIN_PARTY naming it (or naming nobody). Such an NPC never joins on a talk.
+static func joins_by_favour(npc: NpcData) -> bool:
+	if npc == null:
+		return false
+	for quest: QuestData in npc.quests:
+		if quest == null:
+			continue
+		for effect: EffectData in quest.rewards:
+			if effect != null and effect.kind == EffectData.Kind.JOIN_PARTY and (effect.ref_id.is_empty() or effect.ref_id == npc.id):
+				return true
+	return false
+
+
+## la-foto: whether `npc` counts toward the companions a run stands (MAX_PER_RUN): a companion that
+## joins on a talk, Papo's wreck included; never one that joins by a favour.
+static func counts(npc: NpcData) -> bool:
+	return npc != null and npc.companion != null and not joins_by_favour(npc)
 
 
 ## The island of `rule`'s range that NPC `id` stands on in run `run_seed`.

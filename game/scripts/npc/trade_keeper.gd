@@ -83,11 +83,14 @@ func open(hud: RunHud) -> void:
 	panel.closed.connect(func() -> void: hud.list_open = false)
 
 
-# The talk with a trader this peer's player has met ran to its end: the panel opens.
+# The talk with a trader this peer's player has met ran to its end: the panel opens. la-foto: not
+# once the trader's standing figure is gone (Ramón joined the party with that talk).
 func talk_finished(id: StringName) -> void:
 	var trader := trader_of(id)
 	var talk := keeper.talk_of(id)
 	if trader == null or talk == null or not keeper.met(id) or panel == null or not is_instance_valid(panel):
+		return
+	if keeper.body_of(id) == null:
 		return
 	if keeper.trade_closed(id):
 		return
@@ -172,6 +175,8 @@ func _decide(peer: int, id: StringName, offer_index: int, item_id: StringName) -
 		var left: int = offer.count - player.inventory.add(offer.item_id, offer.count)
 		if left > 0:
 			session().spawn_pickup(offer.item_id, left, npc_body.position)
+		# fruta-roja (crafting-inventory "What names a plant"): the trader names what he sells.
+		IdentifyKeeper.name_for(session(), offer.item_id)
 	var sold: PackedInt32Array = _sold.get(id, PackedInt32Array())
 	sold.resize(trader.offers.size())
 	sold[offer_index] += 1

@@ -63,7 +63,8 @@ func prompt_target(by: Node, locale: String) -> String:
 	if not _puttable(by):
 		return ""
 	var held: ItemData = ToolVerbs.held_item(by)
-	return held.get_display_name(locale) if held != null else ""
+	# fruta-roja: an unnamed plant in hand shows its run's look.
+	return PlantLooks.shown_name(held, by, locale) if held != null else ""
 
 
 ## Host: `player` puts the stack in their hand on it. False, changing nothing, when it cannot go.

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_planks"]
+script = ExtResource("2_spawn")
+ref_id = &"driftwood"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([6])
+within_tiles = 4
+apart_tiles = 2
+group = &"wreck"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([6])
+within_tiles = 4
+apart_tiles = 2
+group = &"wreck"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"balsa_del_hijo"
+name_es = "La balsa azul"
+name_en = "The blue raft"
+description_es = "Una balsa azul de cámaras de camión y una puerta de casa, encallada y vacía. Los nudos 'tán bien hechos: el que la amarró sabía. Por dentro, en la puerta, algo clavado."
+description_en = "A blue raft of truck inner tubes and a house door, run aground and empty. The knots are well tied: whoever lashed it knew how. Inside, on the door, something nailed."
+category = 4
+placement = 5
+needs_shoreline_access = true
+min_distance_tiles = 16
+anchor_terrain = Array[int]([6])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope")])

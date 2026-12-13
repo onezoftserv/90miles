@@ -1,0 +1,154 @@
+[gd_resource type="Resource" script_class="IdentifyTuning" load_steps=33 format=3]
+
+[ext_resource type="Script" path="res://scripts/identify/identify_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/identify/plant_look.gd" id="2_look"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/fruta_roja.png" id="icon_fruta_roja"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/fruta_verde.png" id="icon_fruta_verde"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/fruta_amarilla.png" id="icon_fruta_amarilla"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/fruta_anaranjada.png" id="icon_fruta_anaranjada"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/fruta_pinta.png" id="icon_fruta_pinta"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/fruta_peluda.png" id="icon_fruta_peluda"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/baya_morada.png" id="icon_baya_morada"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/baya_negra.png" id="icon_baya_negra"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/hongo_blanco.png" id="icon_hongo_blanco"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/hongo_pardo.png" id="icon_hongo_pardo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/hongo_rojo.png" id="icon_hongo_rojo"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/hoja_ancha.png" id="icon_hoja_ancha"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/hoja_brillosa.png" id="icon_hoja_brillosa"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/hoja_peluda.png" id="icon_hoja_peluda"]
+[ext_resource type="Texture2D" path="res://assets/art/items/looks/yerba_roja.png" id="icon_yerba_roja"]
+
+[sub_resource type="Resource" id="Look_fruta_roja"]
+script = ExtResource("2_look")
+id = &"fruta_roja"
+group = 1
+name_es = "Fruta roja"
+name_en = "Red fruit"
+sprite = ExtResource("icon_fruta_roja")
+
+[sub_resource type="Resource" id="Look_fruta_verde"]
+script = ExtResource("2_look")
+id = &"fruta_verde"
+group = 1
+name_es = "Fruta verde"
+name_en = "Green fruit"
+sprite = ExtResource("icon_fruta_verde")
+
+[sub_resource type="Resource" id="Look_fruta_amarilla"]
+script = ExtResource("2_look")
+id = &"fruta_amarilla"
+group = 1
+name_es = "Fruta amarilla"
+name_en = "Yellow fruit"
+sprite = ExtResource("icon_fruta_amarilla")
+
+[sub_resource type="Resource" id="Look_fruta_anaranjada"]
+script = ExtResource("2_look")
+id = &"fruta_anaranjada"
+group = 1
+name_es = "Fruta anaranjada"
+name_en = "Orange fruit"
+sprite = ExtResource("icon_fruta_anaranjada")
+
+[sub_resource type="Resource" id="Look_fruta_pinta"]
+script = ExtResource("2_look")
+id = &"fruta_pinta"
+group = 1
+name_es = "Fruta pinta"
+name_en = "Speckled fruit"
+sprite = ExtResource("icon_fruta_pinta")
+
+[sub_resource type="Resource" id="Look_fruta_peluda"]
+script = ExtResource("2_look")
+id = &"fruta_peluda"
+group = 1
+name_es = "Fruta peluda"
+name_en = "Fuzzy fruit"
+sprite = ExtResource("icon_fruta_peluda")
+
+[sub_resource type="Resource" id="Look_baya_morada"]
+script = ExtResource("2_look")
+id = &"baya_morada"
+group = 1
+name_es = "Baya morada"
+name_en = "Purple berry"
+sprite = ExtResource("icon_baya_morada")
+
+[sub_resource type="Resource" id="Look_baya_negra"]
+script = ExtResource("2_look")
+id = &"baya_negra"
+group = 1
+name_es = "Baya negra"
+name_en = "Dark berry"
+sprite = ExtResource("icon_baya_negra")
+
+[sub_resource type="Resource" id="Look_hongo_blanco"]
+script = ExtResource("2_look")
+id = &"hongo_blanco"
+group = 2
+name_es = "Hongo blanco"
+name_en = "White mushroom"
+sprite = ExtResource("icon_hongo_blanco")
+
+[sub_resource type="Resource" id="Look_hongo_pardo"]
+script = ExtResource("2_look")
+id = &"hongo_pardo"
+group = 2
+name_es = "Hongo pardo"
+name_en = "Brown mushroom"
+sprite = ExtResource("icon_hongo_pardo")
+
+[sub_resource type="Resource" id="Look_hongo_rojo"]
+script = ExtResource("2_look")
+id = &"hongo_rojo"
+group = 2
+name_es = "Hongo rojo"
+name_en = "Red mushroom"
+sprite = ExtResource("icon_hongo_rojo")
+
+[sub_resource type="Resource" id="Look_hoja_ancha"]
+script = ExtResource("2_look")
+id = &"hoja_ancha"
+group = 3
+name_es = "Hoja ancha"
+name_en = "Broad leaf"
+sprite = ExtResource("icon_hoja_ancha")
+
+[sub_resource type="Resource" id="Look_hoja_brillosa"]
+script = ExtResource("2_look")
+id = &"hoja_brillosa"
+group = 3
+name_es = "Hoja brillosa"
+name_en = "Glossy leaf"
+sprite = ExtResource("icon_hoja_brillosa")
+
+[sub_resource type="Resource" id="Look_hoja_peluda"]
+script = ExtResource("2_look")
+id = &"hoja_peluda"
+group = 3
+name_es = "Hoja peluda"
+name_en = "Hairy leaf"
+sprite = ExtResource("icon_hoja_peluda")
+
+[sub_resource type="Resource" id="Look_yerba_roja"]
+script = ExtResource("2_look")
+id = &"yerba_roja"
+group = 3
+name_es = "Yerba roja"
+name_en = "Red weed"
+sprite = ExtResource("icon_yerba_roja")
+
+[resource]
+script = ExtResource("1_tuning")
+looks = Array[ExtResource("2_look")]([SubResource("Look_fruta_roja"), SubResource("Look_fruta_verde"), SubResource("Look_fruta_amarilla"), SubResource("Look_fruta_anaranjada"), SubResource("Look_fruta_pinta"), SubResource("Look_fruta_peluda"), SubResource("Look_baya_morada"), SubResource("Look_baya_negra"), SubResource("Look_hongo_blanco"), SubResource("Look_hongo_pardo"), SubResource("Look_hongo_rojo"), SubResource("Look_hoja_ancha"), SubResource("Look_hoja_brillosa"), SubResource("Look_hoja_peluda"), SubResource("Look_yerba_roja")])
+sight_tiles = 3.0
+show_tiles = 2.0
+check_s = 0.5
+max_carried = 32
+per_island = Vector2i(3, 4)
+manzanillo_id = &"manzanillo"
+manzanillo_chance = 0.5
+terrains = Array[int]([4, 7])
+fallback_terrains = Array[int]([3])
+min_walk_tiles = 6
+apart_tiles = 3

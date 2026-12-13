@@ -51,8 +51,10 @@ func test_what_fills_the_flask() -> void:
 	assert_eq(CompanionVitals.fill_of(block, &"rain_cup"), 50.0)
 	assert_eq(CompanionVitals.fill_of(block, &"rum"), 100.0, "he takes rum gladly")
 	assert_eq(CompanionVitals.fill_of(block, &"seawater_cup"), 0.0, "never seawater")
-	var ramon := GameState.content.get_entry(&"npcs", &"ramon") as NpcData
-	assert_eq(CompanionVitals.fill_of(ramon.companion, &"rain_cup"), 0.0, "no block, no flask")
+	# Re-pinned 2026-12-13 (la-foto): Ramón now has a flask (he joins for the last crossing); Mirta has none.
+	var mirta := GameState.content.get_entry(&"npcs", &"mirta") as NpcData
+	assert_null(mirta.companion)
+	assert_eq(CompanionVitals.fill_of(mirta.companion, &"rain_cup"), 0.0, "no block, no flask")
 
 
 func test_a_full_flask_is_company_and_a_dry_one_sinks_animo() -> void:
@@ -115,7 +117,8 @@ func test_the_leader_is_the_nearest_living_player() -> void:
 func test_the_flask_in_the_state_contract() -> void:
 	var state := CompanionState.starting(npc)
 	assert_eq(state.flask, 1.0)
-	assert_eq(CompanionState.starting(GameState.content.get_entry(&"npcs", &"ramon") as NpcData), null, "Ramón does not join")
+	# Re-pinned 2026-12-13 (la-foto): Ramón joins now (by his favour); Mirta never does.
+	assert_eq(CompanionState.starting(GameState.content.get_entry(&"npcs", &"mirta") as NpcData), null, "Mirta does not join")
 	var copy := CompanionState.from_variant(state.to_dict())
 	assert_eq(copy.flask, 1.0)
 	var raw := state.to_dict()

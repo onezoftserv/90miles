@@ -14,6 +14,9 @@ extends Node
 ## - The peer that talked: its HUD's talk panel plays the lines (local; nothing pauses), and after
 ##   a first meeting its libreta gets one line about the NPC, from `<npc id>_libreta`.
 ## Nothing is kept between runs. Works the same with exactly one player offline.
+## la-foto: an NPC's later favours are paid the same way (the first open one the player can pay), every
+## peer and a joiner are told (`set_favour`), and a favour that pays JOIN_PARTY makes the NPC join the
+## party through the companion keeper once the talk is said.
 ## The people changes (trade, el-chivato, el-lanchero, candado-de-domino) hang their own keepers
 ## under this one (`roles`, each an NpcRole at the same path on every peer, with its own RPCs): a
 ## role may answer a talk in place of NpcTalk, word the prompt, and hear where an NPC was stood.
@@ -24,6 +27,8 @@ signal placed(npc_id: StringName)
 signal heard(npc_id: StringName, line_ids: Array[StringName], first: bool)
 ## Every peer: an NPC's favour was done for the party.
 signal quest_changed(npc_id: StringName, done: bool)
+## Every peer, la-foto: one of an NPC's later favours was done for the party.
+signal favour_changed(npc_id: StringName, quest_id: StringName, done: bool)
 
 const NODE_NAME: StringName = &"Npcs"
 const BODY_SCENE: PackedScene = preload("res://scenes/npc/npc.tscn")
@@ -141,7 +146,9 @@ func prompt_for(id: StringName, by: PlayerBody, locale: String) -> String:
 		var words: String = role.prompt(id, by, talk, locale, met(id))
 		if not words.is_empty():
 			return words
-	return talk.prompt_text(locale, met(id) and talk.can_pay(by))
+	# la-foto: the hand-over of the first open favour `by` can pay ("Darle la foto a Ramón").
+	var held: QuestData = talk.payable(by) if met(id) else null
+	return talk.prompt_text(locale, held != null, held)
 
 
 ## Whether NPC `id` does not trade now: any role may close it (the Comité's post by night).
@@ -241,8 +248,9 @@ func _place_all() -> void:
 		if rule == CompanionLot.lot_rule(npc) and lot.get(id, -1) != index:
 			continue
 		# yusnavy: at most CompanionLot.MAX_PER_RUN companions stand in a run, Papo's wreck counted:
-		# a companion new to the run stands only while fewer have stood before it.
-		if npc.companion != null and not _stood_on.has(id) and _companions_stood() >= CompanionLot.MAX_PER_RUN:
+		# a companion new to the run stands only while fewer have stood before it. la-foto: one that
+		# joins by a favour (Ramón) stands by its own rules and is not counted.
+		if CompanionLot.counts(npc) and not _stood_on.has(id) and _companions_stood() >= CompanionLot.MAX_PER_RUN:
 			continue
 		# papo: a rule that names a route stands the NPC beside its carrier (the wreck's launch).
 		var anchor: Vector2i = NpcPlacement.anchor_of(_pois(island_id, index), rule.poi_id)
@@ -257,8 +265,13 @@ func _place_all() -> void:
 		# marisol: or under a palm (the sandbar's last palm in reading order).
 		if rule.stand_by_palm and not travel.island.built.palms.is_empty():
 			anchor = travel.island.built.palms[-1]
-		# Two NPCs of one island never share a cell: the second takes the next nearest.
-		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, cells_taken(), rule.stand_terrains)
+		# Two NPCs of one island never share a cell: the second takes the next nearest. los-rumbos: nor
+		# does an NPC stand on the arrow post's cell.
+		var occupied: Array[Vector2i] = cells_taken()
+		var post: Vector2i = RumboKeeper.cell_on(travel)
+		if post != RumboKeeper.NO_CELL:
+			occupied.append(post)
+		var cell: Vector2i = NpcPlacement.cell_for(travel.island.built, anchor, occupied, rule.stand_terrains)
 		if cell == NpcPlacement.NO_CELL:
 			continue
 		_cells[id] = cell
@@ -271,12 +284,13 @@ func _place_all() -> void:
 			role.npc_placed(id, index, cell)
 
 
-# Host, yusnavy: how many companions have stood somewhere this run.
+# Host, yusnavy: how many companions have stood somewhere this run (la-foto: those that join on a
+# talk; one that joins by a favour is not counted).
 func _companions_stood() -> int:
 	var count: int = 0
 	for id: StringName in _stood_on:
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
-		if npc != null and npc.companion != null:
+		if CompanionLot.counts(npc):
 			count += 1
 	return count
 
@@ -342,6 +356,11 @@ func _tell_joiner(peer_id: int) -> void:
 	for id: StringName in _placements:
 		var spot: Dictionary = _placements[id]
 		place.rpc_id(peer_id, String(id), spot["index"], spot["position"], talks[id].quest_done)
+	# la-foto: and which later favours are done, standing NPC or not (Ramón walks with the party once
+	# his is done).
+	for id: StringName in talks:
+		for quest_id: StringName in talks[id].later_done():
+			set_favour.rpc_id(peer_id, String(id), String(quest_id), true)
 
 
 # --- talking (host) --------------------------------------------------------------------------------
@@ -361,9 +380,14 @@ func _on_talked(by: Node, id: StringName) -> void:
 			break
 	if result.is_empty():
 		result = talk.talk(key, talk.has_met(key) and talk.can_pay(player), player)
-		if result["paid"]:
-			_pay(talk, player, npc_body.position)
-			set_quest.rpc(String(id), true)
+		var paid: QuestData = talk.favour(StringName(result.get("quest", &""))) if result["paid"] else null
+		if paid != null:
+			_pay(talk, paid, player, npc_body.position)
+			# la-foto: the first favour keeps its own message; a later one has its own.
+			if paid == talk.quest:
+				set_quest.rpc(String(id), true)
+			else:
+				set_favour.rpc(String(id), String(paid.id), true)
 			for role: NpcRole in roles:
 				role.favour_done(id)
 		# el-inspector: a role may put other lines in the place of the NPC's own (what was taken
@@ -395,18 +419,24 @@ func say_to(player: PlayerBody, id: StringName, line_ids: Array[StringName], fir
 
 # Host: the favour's steps take what they ask from `player` and its rewards are paid to them; an
 # item that does not fit their inventory lies at the NPC's feet. The run records the favour.
-func _pay(talk: NpcTalk, player: PlayerBody, at: Vector2) -> void:
-	for step: QuestStepData in talk.quest.steps:
+# la-foto: JOIN_PARTY makes the NPC it names (this one when it names none) join the party from `at`
+# once the talk is said (the companion keeper).
+func _pay(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> void:
+	for step: QuestStepData in favour.steps:
 		for effect: EffectData in step.on_complete:
 			EffectApplier.apply(effect, player, player)
-	for effect: EffectData in talk.quest.rewards:
+	for effect: EffectData in favour.rewards:
+		if effect.kind == EffectData.Kind.JOIN_PARTY:
+			if companions != null:
+				companions.join_later(effect.ref_id if not effect.ref_id.is_empty() else talk.npc.id, at)
+			continue
 		if effect.kind != EffectData.Kind.GIVE_ITEM:
 			EffectApplier.apply(effect, player, player)
 			continue
 		var left: int = effect.count - player.inventory.add(effect.ref_id, effect.count)
 		if left > 0:
 			session.spawn_pickup(effect.ref_id, left, at)
-	session.run_record.set_flag(talk.done_flag())
+	session.run_record.set_flag(talk.done_flag(favour))
 
 
 ## Every peer, from the host: NPC `npc_id`'s favour is done (or not) for the party.
@@ -417,6 +447,17 @@ func set_quest(npc_id: String, done: bool) -> void:
 		return
 	talk.quest_done = done
 	quest_changed.emit(talk.npc.id, done)
+
+
+## Every peer, from the host, la-foto: NPC `npc_id`'s later favour `quest_id` is done (or not) for
+## the party. An id the NPC has no favour of is ignored.
+@rpc("authority", "call_local", "reliable")
+func set_favour(npc_id: String, quest_id: String, done: bool) -> void:
+	var talk := talk_of(StringName(npc_id)) if _is_from_host() else null
+	if talk == null or talk.favour(StringName(quest_id)) == null:
+		return
+	talk.set_done(StringName(quest_id), done)
+	favour_changed.emit(talk.npc.id, StringName(quest_id), done)
 
 
 ## The peer whose player talked, from the host: the lines NPC `npc_id` says to them, in order.

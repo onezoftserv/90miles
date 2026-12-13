@@ -5,9 +5,11 @@ extends RefCounted
 ## from every player of the session), START_ROUTE, SET_FLAG and CLEAR_FLAG (the run flags in the
 ## session's RunRecord; nothing outside a session), NOISE and SMOKE (the world event bus), and
 ## TRAVEL_NEXT_ISLAND and TRAVEL_PREVIOUS_ISLAND (guardacostas-capture: the session's IslandTravel
-## releases or restarts the party, on the host only), and TEACH_RECIPE (recetas-de-oficio: the subject
-## learns the recipe for this run, or with PARTY or ALL_PLAYERS every player of the session does);
-## any other kind is skipped with one warning.
+## releases or restarts the party, on the host only), TEACH_RECIPE (recetas-de-oficio: the subject
+## learns the recipe for this run, or with PARTY or ALL_PLAYERS every player of the session does),
+## IDENTIFY_ITEM (fruta-roja: the party of the actor's session learns the plant `ref_id`) and
+## UNLOCK_KEEPSAKE (la-foto: the run flag `keepsake_<id>`, which opens that keepsake in every peer's
+## profile when the run ends); any other kind is skipped with one warning.
 ## Anything that restores hunger is a meal
 ## (survival-meters). An effect with delay_s waits in the subject's meters for that many seconds of
 ## their own time (frozen while they are out of play), then applies to them.
@@ -21,7 +23,7 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.SET_FLAG, EffectData.Kind.CLEAR_FLAG, EffectData.Kind.NOISE, EffectData.Kind.SMOKE,
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
-	EffectData.Kind.DECOY,
+	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
 ]
 
 ## animo-tiers: the dice of a chance-gated APPLY_STATUS, 0 to 1; a test replaces it.
@@ -68,6 +70,8 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			_set_flag(effect, actor, true)
 		EffectData.Kind.CLEAR_FLAG:
 			_set_flag(effect, actor, false)
+		EffectData.Kind.UNLOCK_KEEPSAKE:
+			_unlock_keepsake(effect, actor)
 		EffectData.Kind.NOISE:
 			_make_noise(effect, actor)
 		EffectData.Kind.SMOKE:
@@ -76,6 +80,9 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			# bengala, la-chismosa: a flare thrown along the actor's facing, or (param "set") the
 			# light in hand set down; the session's LightKeeper does it, on the host.
 			LightKeeper.apply_decoy(effect, actor)
+		EffectData.Kind.IDENTIFY_ITEM:
+			# fruta-roja: a found text, a choice or a reward names the plant `ref_id` for the party.
+			IdentifyKeeper.name_for(actor, effect.ref_id)
 		EffectData.Kind.TEACH_RECIPE:
 			for player: PlayerBody in _players_hit(effect, subject):
 				var oficio := Oficio.of(player)
@@ -189,6 +196,14 @@ static func _start_route(effect: EffectData, actor: PlayerBody) -> void:
 
 
 # Sets or clears the run flag `effect.ref_id` in the actor's session; a body in no session has no run.
+# la-foto: a keepsake opened by a favour is the run flag `keepsake_<id>`; every peer opens it in its
+# own profile at the run's end (RecuerdosKeeper.close_run). Nothing outside a session.
+static func _unlock_keepsake(effect: EffectData, actor: PlayerBody) -> void:
+	var session := CoopSession.of(actor)
+	if session != null and not effect.ref_id.is_empty():
+		session.run_record.set_flag(Recuerdos.unlock_flag(effect.ref_id))
+
+
 static func _set_flag(effect: EffectData, actor: PlayerBody, on: bool) -> void:
 	var session := CoopSession.of(actor)
 	if session == null or effect.ref_id.is_empty():

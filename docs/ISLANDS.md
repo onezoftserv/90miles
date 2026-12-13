@@ -1,6 +1,6 @@
 # 90 Millas — Islands and Resource Places
 
-Islands are generated from **chain templates**. A run is 6–8 islands: island 1 is always the sandbar; island 2 is always a coast-chain island; from island 3 the route branches between chains; the last island is always the final approach. Each island rolls 2–3 escape routes and 3–6 points of interest (POIs) from its chain's table. The one exception is the secret cay, an off-graph detour that never counts as one of the 6–8 islands and has only the routes its layout lists (see "Secret: El cayo sin norte").
+Islands are generated from **chain templates**. A run is 6–8 islands: island 1 is always the sandbar; island 2 is always a coast-chain island; from island 3 the route branches between chains; the last island is always the final approach. Branching (`los-rumbos`, 2026-12-13): each stop of the journey (`journey.tres`) is a pool of chains; the run seed deals what a stop offers, and at a fork the party sets its heading at the arrow post beside the raft site (any player, last turn stands, held once a crossing leaves). Every path is 6 islands at the same miles and ramp stages; the shipped graph, as the chains land: island 3 from reef, mangrove and rocky key; island 4 from reef, rocky key, lighthouse and mangrove; island 5 from storm key and shipwreck reef; island 6 the final approach. Each island rolls 2–3 escape routes and 3–6 points of interest (POIs) from its chain's table. The one exception is the secret cay, an off-graph detour that never counts as one of the 6–8 islands and has only the routes its layout lists (see "Secret: El cayo sin norte").
 
 Generation: `IslandGenerator` builds a landmass from seeded integer steps (height bumps along a spine, integer smoothing, a sea level picked by rank; no floating-point noise, so every peer builds the same island from the run seed) on the chain template's grid (the reef cay: 128×96), places biome bands (deep water → shallows → beach → dunes/mangrove/rock → interior), then places POIs with a rule set (min distance, shoreline access, no two of the same kind). Escape routes are POIs with a flag. See `openspec/specs/island-generation/spec.md`.
 
@@ -261,7 +261,7 @@ Generation: `IslandGenerator` builds a landmass from seeded integer steps (heigh
 | Fish | Infinite with skill; 1 per 30 s base, 1 per 10 s for a Pescador | |
 | Rope | 2–4 | Lobster traps +1 each |
 | Tubes/jugs | 2–3 on flotsam | Respawn after squall |
-| Unknown fruit | 3–5, one is manchineel on 50% of islands | |
+| Unknown plants | 3–4 on every journey island (none on the secret cay), on dune and scrub a walk from the landing (the beach when short); one is the manchineel on 50% of islands, the rest by spawn weight | `fruta-roja` (2026-12-13): 3–4 rather than 3–5 because the reefs were just thinned (`el-recorte`); never scaled by party size, they are a gamble, not a ration |
 | Keepsake/text | 1 important text + 1–3 bottle notes | |
 
 Off-graph handmade layouts (today only the secret cay) skip this table: they place exactly the pick-ups their layout lists, never scaled by party size or Experiencia, and none respawns after a squall or a night.

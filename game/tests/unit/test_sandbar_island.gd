@@ -43,13 +43,38 @@ func _run() -> PlayerBody:
 	return body
 
 
+# The laid pick-ups by item, leaving out the identify game's plants (fruta-roja: Matas grows 3 or 4 on
+# every journey island, after everything else; test_matas.gd checks them).
 func _counts() -> Dictionary:
 	var counts: Dictionary = {}
 	for node: Node in session.pickups.get_children():
 		var item := node as WorldItem
-		if not item.is_queued_for_deletion():
+		if not item.is_queued_for_deletion() and not _is_plant(item):
 			counts[item.item_id] = counts.get(item.item_id, 0) + item.count
 	return counts
+
+
+func _is_plant(item: WorldItem) -> bool:
+	return PlantLooks.is_plant(GameState.content.get_entry(&"items", item.item_id) as ItemData)
+
+
+# How many of `of_session`'s pick-ups are the identify game's plants.
+func _plants(of_session: CoopSession) -> int:
+	var found: int = 0
+	for node: Node in of_session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion() and _is_plant(item):
+			found += 1
+	return found
+
+
+# How many of a built layout's pick-ups are the identify game's plants (what a paraje lays).
+func _plants_in(built: IslandLayout) -> int:
+	var found: int = 0
+	for pickup: Dictionary in built.pickups:
+		if PlantLooks.is_plant(GameState.content.get_entry(&"items", pickup["item_id"]) as ItemData):
+			found += 1
+	return found
 
 
 func _take(body: PlayerBody, item_id: StringName) -> void:
@@ -83,7 +108,9 @@ func test_the_host_places_every_pickup_once() -> void:
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
 	# los-prismaticos (2026-12-12): and the binoculars the swim asks for (escape-routes "Route finds").
 	assert_eq(_counts(), {&"tarp": 1, &"driftwood": 8, &"knife": 1, &"inner_tube": 2, &"plastic_jug": 3, &"rope": 3, &"dry_grass": 3, &"salt": 4, &"binoculars": 1})
-	assert_eq(session.pickups.get_child_count(), 23)
+	# fruta-roja (2026-12-13): plus the island's 3 or 4 unknown plants.
+	assert_between(_plants(session), 3, 4)
+	assert_eq(session.pickups.get_child_count(), 23 + _plants(session))
 
 
 func test_a_solo_player_climbs_and_opens_the_coconut_with_the_hut_knife() -> void:
@@ -149,7 +176,8 @@ func test_an_entry_with_a_count_is_one_pickup_carrying_it() -> void:
 			entry_nodes += 1
 	assert_eq(entry_nodes, 1, "one node, not three on one cell")
 	assert_eq(on_the_cell, 1, "and nothing else laid on its cell")
-	assert_eq(session.pickups.get_child_count(), 4, "the entry, the two salt crusts and the binoculars")
+	# fruta-roja (2026-12-13): and the island's unknown plants.
+	assert_eq(session.pickups.get_child_count(), 4 + _plants(session), "the entry, the two salt crusts, the binoculars and the plants")
 	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4, &"binoculars": 1})
 	var body := session.body(1)
 	body.player_input.enabled = false
@@ -210,7 +238,11 @@ func test_a_solo_run_starts_on_the_sandbar() -> void:
 	var drawn := IslandLayout.build(load("res://resources/islands/sandbar.tres") as IslandLayoutData)
 	var laid: int = shell.island.built.pickups.size() - drawn.pickups.size()
 	assert_gt(laid, 0, "the run's parajes lay pick-ups")
-	assert_eq(shell.session.pickups.get_child_count(), 23 + laid)
+	# fruta-roja (2026-12-13): plus the island's 3 or 4 unknown plants (a paraje may lay a plant of its
+	# own, already in `laid`).
+	var grown: int = _plants(shell.session) - _plants_in(shell.island.built)
+	assert_between(grown, 3, 4)
+	assert_eq(shell.session.pickups.get_child_count(), 23 + laid + grown)
 	assert_eq(shell.island.get_node("Palms").get_child_count(), 6)
 	# Re-pinned 2026-12-11 (islas-grandes): the sandbar's grid is 112×92 (was 80×72).
 	assert_eq(body.camera.limit_right, 112 * 16)

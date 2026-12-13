@@ -17,7 +17,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 | Engine | Godot 4.7, GDScript |
 | View | 2D top-down pixel art, 16×16 tiles |
 | Time model | Real-time, Don't Starve Together pace; a full day is 12 real minutes |
-| Run length | 6 islands and 90 miles today (`la-travesia`: sandbar, coast cay and four reef cays, then land; the journey is data in `journey.tres`), aiming at 6–8 islands, 60–90 minutes. The secret cay is an optional detour that never counts as one of them (`ISLANDS.md` "Secret: El cayo sin norte") |
+| Run length | 6 islands and 90 miles on every path (`la-travesia`: sandbar, coast cay and four reef cays, then land; the journey is data in `journey.tres`), inside the 6–8 islands and 60–90 minutes aimed at. `los-rumbos` (2026-12-13): a stop can be a fork the run seed deals, where the party picks its heading at the arrow post (§3 "Every run is different"); a fork changes which island a stop is, never how many. The secret cay is an optional detour that never counts as one of them (`ISLANDS.md` "Secret: El cayo sin norte") |
 | Language | Spanish original; English keeps key slang |
 | Rating | Mature: swearing, political satire, danger |
 | Tone | Dark comedy with real stakes; Cubans laughing at the worst day of their lives |
@@ -38,7 +38,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 ### Every run is different
 
 - Islands are generated fresh each run from chain templates (see `ISLANDS.md`).
-- After island 1 the route branches (mangroves, reefs, storm keys). You cannot see every chain in one run.
+- After the coast the route branches (mangroves, reefs, storm keys). You cannot see every chain in one run. `los-rumbos` (2026-12-13): each stop of the journey is a pool; the run seed deals what a stop offers (usually two islands), the same on every peer. On an island before a fork, a driftwood arrow nailed to a post stands three cells from the raft site, and the notice row names the islands offered. Anyone holds interact at the arrow to turn the party's heading to the other island; the last turn stands, and once any crossing leaves the island the heading holds, because the whole party goes on to one island. With one player it is the same post. The forks themselves arrive with the new chains (lighthouse first).
 - The order of NPCs, found texts and events is shuffled. Important NPCs can appear on any island; their lines react to what has happened so far (handwritten in v1; AI-generated in v2, §16).
 - Seeded runs let friends share a seed. Daily runs use the date. (v2: seeds, dailies and challenges are not in v1.)
 
@@ -136,7 +136,7 @@ Night is cooler (thirst ×0.5) but dark. Searchlights, crocodiles and crabs come
 
 **Fire without a bench** (`fire-anywhere`, 2026-12-08). A *fogatica* is made anywhere on dry ground by holding E with 2 driftwood and 1 tinder in the bag: 12 s and 10 energy by friction, 1 s with a lighter. It is not made in water or within 1.5 tiles of the raft, its site or another structure. It burns 150 s, half a night, and leaves nothing. Any fire in its last 60 s burns low and takes 1 driftwood for 90 s more ("Echarle leña a la candela"). It does everything the bench's fire does: +5 morale when lit, company at night within 5 tiles, crabs stay out of its light, and patrols see it. Every reef has 2 dry grass in the scrub and 8 driftwood against the raft's 6, so the first fogatica is free and every stick after it comes out of the raft or a mend. A squall puts any fire out after 5 s.
 
-**Identification.** Unknown fruit shows as "fruta roja" until someone eats it or an NPC names it. Manchineel looks like a small green apple and burns you from the inside. Once one player learns a plant, the party knows it.
+**Identification.** Each unknown plant shows a look the run draws for it ("fruta roja", "hongo blanco") until someone eats it, a Médico sees it, a trader sells it or a text names it. Manchineel always looks like a small green apple and burns you from the inside. Once one player learns a plant, the party knows it, and every player keeps it for later runs.
 
 **Using an item** (`damage-feedback`). The row above the selected item says what its use does, built from the item's own data:
 - "Sed +15 · Hambre +5 · Energía +10" for a coconut, which counts as a meal;

@@ -55,7 +55,7 @@ func bring(body: PlayerBody) -> void:
 	var ids: Array[StringName] = perfil.chosen()
 	var row: PackedInt32Array = perfil.carried_row()
 	var boosts: PackedStringArray = Puntos.to_list(perfil)
-	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty():
+	if ids.is_empty() and perfil.carried_xp.is_empty() and perfil.taught_recipes.is_empty() and boosts.is_empty() and perfil.plants.is_empty():
 		return
 	if session.multiplayer.is_server():
 		Recuerdos.equip(body, Recuerdos.checked(ids))
@@ -63,8 +63,12 @@ func bring(body: PlayerBody) -> void:
 		Herencia.apply(body, row, perfil.taught_recipes)
 		# los-puntos: the boosts bought with Experiencia points.
 		Puntos.apply(body, Puntos.checked(boosts))
+		# fruta-roja: the plants this profile knows, known to the party, unsaid.
+		var keeper := IdentifyKeeper.of(session)
+		if keeper != null:
+			keeper.bring(perfil.plants)
 	else:
-		session.ask_carried(ids, row, perfil.taught_recipes, boosts)
+		session.ask_carried(ids, row, perfil.taught_recipes, boosts, perfil.plants)
 
 
 ## Counts one more `key` this run (a test, or the shell).
@@ -85,8 +89,8 @@ func crossed(finished: CrossingResult) -> void:
 
 
 ## The run is over (from LibretaKeeper.close_run, after the run was counted): the counts go to the
-## profile, the keepsakes the record earned open and `summary` names them. A second call changes
-## nothing.
+## profile, the keepsakes the record earned open, so do those a favour opened (la-foto: the run's
+## `keepsake_<id>` flags), and `summary` names them. A second call changes nothing.
 func close_run(summary: RunSummary) -> void:
 	if _closed or perfil == null:
 		return
@@ -96,6 +100,10 @@ func close_run(summary: RunSummary) -> void:
 	# la-herencia: what this peer's player learned goes to the profile.
 	if _body != null and is_instance_valid(_body):
 		summary.carried = Herencia.kept_line(Herencia.keep(perfil, _body, summary.landed))
+	# fruta-roja: every plant the party named this run, kept for good, however the run ended.
+	var plants_known := IdentifyKeeper.of(session)
+	if plants_known != null:
+		perfil.keep_plants(plants_known.known_list())
 	# la-bitacora: the run goes in the log, with what ended this peer's player.
 	var cause: String = ""
 	for entry: Dictionary in summary.entries:
@@ -106,7 +114,10 @@ func close_run(summary: RunSummary) -> void:
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
 	summary.points_banked = perfil.puntos
 	perfil.save()
-	for id: StringName in Recuerdos.newly_unlocked(perfil):
+	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).
+	var opened: Array[StringName] = Recuerdos.open_from_flags(perfil, summary.flags)
+	opened.append_array(Recuerdos.newly_unlocked(perfil))
+	for id: StringName in opened:
 		var keepsake := Recuerdos.data(id)
 		if keepsake != null:
 			summary.new_keepsakes.append(Habla.field(keepsake, "name"))
