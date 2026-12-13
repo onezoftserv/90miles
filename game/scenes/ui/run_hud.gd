@@ -88,6 +88,8 @@ var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 var notice: HudNotice
 var raid_warning: RaidWarning
 var squall_forecast: SquallForecast
+## el-norte: the local player tells the reef's sea building; the weather window reads its level.
+var norte_watch: NorteWatch
 ## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 var route_words: RouteWords = null
 ## equipment: the local player warns before a squall takes the hat they wear, and says when it does.
@@ -258,6 +260,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	squall_forecast = SquallForecast.new()
 	add_child(squall_forecast)
 	squall_forecast.bind(session, local_peer_id, notice)
+	# el-norte: the local player tells the island's sea building.
+	norte_watch = NorteWatch.new()
+	add_child(norte_watch)
+	norte_watch.bind(session, local_peer_id, notice)
 	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 	route_words = RouteWords.new()
 	add_child(route_words)
@@ -379,6 +385,8 @@ func set_screen_shown(value: bool) -> void:
 		raid_warning.screen_shown = value
 	if squall_forecast != null:
 		squall_forecast.screen_shown = value
+	if norte_watch != null:
+		norte_watch.screen_shown = value
 	if worn_watch != null:
 		worn_watch.screen_shown = value
 	if companion_badges != null:
@@ -662,12 +670,15 @@ func objective_layout() -> IslandLayoutData:
 
 ## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
 ## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
-## squall forecast's hint, and last (el-alisio) the name of a wind that fills a sail ("Brisa").
+## squall forecast's hint, then (el-norte) the island's norte level ("Mar picado", "Norte nublado",
+## "Norte duro"), and last (el-alisio) the name of a wind that fills a sail ("Brisa").
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var shown: String = weather_name(session.climate.weather_id, locale)
 	if shown.is_empty() and squall_forecast != null:
 		shown = squall_forecast.hint(locale)
+	if shown.is_empty() and norte_watch != null:
+		shown = norte_watch.hint(locale)
 	if shown.is_empty():
 		shown = wind_name(session.climate.weather_id, locale)
 	weather_label.text = shown

@@ -138,6 +138,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"pending_in_s": TYPE_FLOAT,
 	# squall-pressure: 1 while a squall is forecast (WorldSky.FORECAST_KEY).
 	"forecast": TYPE_INT,
+	# el-norte: the norte level of the island the party is on (WorldSky.NORTE_KEY).
+	"norte": TYPE_INT,
 	# The island the host is on (an id in game/resources/islands/, or a chain in chains/ for a
 	# generated island, with its index and hash) and the peers waiting out of play on it, for a
 	# joiner or a rejoined player.

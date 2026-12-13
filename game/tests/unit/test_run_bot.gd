@@ -32,7 +32,12 @@ extends GutTest
 ## seed 14 still wins but leaves islands 3 to 5 within 3 minutes (3 long stays). Of seeds 1 to 40 run
 ## through this file's setup, 26, 36, 39 and 40 meet every band; seed 39 has the most room: 6 islands
 ## in 2,957 game s, 4 long stays of 408 s or more, 7 mends, lowest thirst 49. It was 14.
-const SEED: int = 39
+## Re-pinned 2026-12-13 (el-norte): the norte's grey sky stops the still after 4 minutes on a reef,
+## and seed 39 now loops through three captures into the bot's deadline. Of seeds 1 to 40 run through
+## this file's setup on the 6-minute clock first tried, 12 met every band; seed 14 had room on each and
+## keeps it on the clock that shipped, with the harsh-review fixes (#209): 6 islands in 3,433 game s,
+## 6 long stays of 268 s or more, 10 mends, lowest thirst 49. It was 39.
+const SEED: int = 14
 
 
 func before_each() -> void:

@@ -161,6 +161,11 @@ var policy: Policy = Policy.ATTENTIVE
 var water: int = -1
 ## Whether this run uses the still and distilling (set from `water` and the policy).
 var knows_water: bool = false
+## el-norte: false (the default), a careful player keeps waiting for its still's next cup while the
+## sun is on it, and the norte's grey sky ends the wait (SolarStill.sunny). true (`--norte-hurry=1`,
+## an experiment): it stops waiting for the cup as soon as the norte's first level comes (it still
+## drinks, eats and picks up what is at hand).
+var norte_hurry: bool = false
 var players: int = 1
 var run_seed: int = 1
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
@@ -540,9 +545,16 @@ func _step() -> void:
 		var still := node as SolarStill
 		if still != null and not still.is_queued_for_deletion():
 			still.advance(delta)
-	for fire: Fire in _bot_fires.duplicate():
+	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
+	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
+	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
+	var lit: Array[Fire] = []
+	for item: Variant in _bot_fires:
+		if is_instance_valid(item) and not (item as Fire).is_queued_for_deletion():
+			lit.append(item as Fire)
+	_bot_fires = lit
+	for fire: Fire in lit.duplicate():
 		if not is_instance_valid(fire) or fire.is_queued_for_deletion():
-			_bot_fires.erase(fire)
 			continue
 		fire.advance(delta)
 		if is_instance_valid(fire) and not fire.is_queued_for_deletion() and fire.pot != null:
@@ -710,7 +722,7 @@ func _enter_island() -> void:
 		"ashore_s": 0.0, "sea_s": 0.0, "min_thirst": 100.0, "min_hunger": 100.0, "min_health": 100.0,
 		"land_thirst": 100.0, "raft_in": raft.integrity if raft != null else 0.0, "raft_out": 0.0,
 		"mends": 0, "built": 0, "raids": 0, "seen": 0, "captures": 0,
-		"clock_in": sky.clock.time_of_day_s,
+		"clock_in": sky.clock.time_of_day_s, "norte": 0,
 	}
 	_had_raft = raft != null
 	for agent: Agent in agents:
@@ -757,6 +769,10 @@ func _ashore() -> void:
 			_stop["raids"] += 1
 			_note("raid")
 		_raid_was = raid
+		# el-norte: the highest level the island's sea reached while the party was on it.
+		if sky.norte > int(_stop.get("norte", 0)):
+			_stop["norte"] = sky.norte
+			_note("norte %d" % sky.norte)
 		_look()
 		for agent: Agent in agents:
 			_drive(agent, raid)
@@ -2221,10 +2237,12 @@ func _still_down(agent: Agent) -> bool:
 # la-sequia: whether `agent`'s still is worth one more wait before the launch: the agent carries
 # fewer drinks than it likes to and has room for a cup, the still has room and the sun on it now,
 # its next cup comes before the daylight ends, no raid is on and the agent is not hungry.
+# el-norte: never under the norte's grey sky (the still counts no sun), nor once the norte has come
+# when the bot hurries (`--norte-hurry=1`).
 func _cup_worth_waiting(agent: Agent) -> bool:
 	var still: SolarStill = _own_still(agent)
 	var body := agent.body
-	if still == null or still.cups >= still.tuning.still_max_cups or not still.sunny() or _raid_on():
+	if still == null or still.cups >= still.tuning.still_max_cups or not still.sunny() or _raid_on() or _hurried():
 		return false
 	if not _cup_room(agent, still):
 		return false
@@ -2239,6 +2257,13 @@ func _cup_worth_waiting(agent: Agent) -> bool:
 func _cup_room(agent: Agent, still: SolarStill) -> bool:
 	var cup: StringName = still.recipe.produces_item_id if still.recipe != null else &"still_cup"
 	return agent.body.inventory.room_for(cup) == Inventory.Room.ROOM_OK
+
+
+# el-norte (`--norte-hurry=1` only): whether a careful player hurries off this island: its sea has
+# started building. A hurried player still drinks, eats and picks up what is at hand, as before; it
+# only stops waiting for its still's next cup.
+func _hurried() -> bool:
+	return norte_hurry and policy == Policy.ATTENTIVE and sky != null and sky.norte >= 1
 
 
 # Whether the raft could put to sea now: no lookout sees it and (for the careful) no squall about.
