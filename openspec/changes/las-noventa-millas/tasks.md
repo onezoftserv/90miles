@@ -24,7 +24,7 @@
 
 ## 5. The journey
 
-- [ ] 5.1 `journey.tres` island 6 `final_sandbar`, stop 6, mile 70
+- [ ] 5.1 `journey.tres` island 6 `final_sandbar`, stop 6, mile 70; island 5 at mile 52 (the last leg stays the longest)
 - [ ] 5.2 Update the tests that read island 6 or pin a run through it
 
 ## 6. Tests

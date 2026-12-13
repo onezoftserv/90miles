@@ -13,7 +13,7 @@ The owner's list of missing v1 pieces (2026-12-13) names the final approach amon
 - **A landing with no raft.** A chain may name a kit its build site holds when the party lands with no raft at all (after a swim or a carrier's ride): the final bar's site holds two tubes and three ropes from someone else's raft, so its six pieces of driftwood finish one. A solo player who reached the bar any way can leave it.
 - **Telling the tide.** The tide mark beside the clock shows the flood (rising, a pip for each step left, orange on the last); the player's own bubble says each step's line and the weather window shows its hint; the norte's lines stay quiet on a flooding island (its effects still hold).
 - **The glow.** On the final approach, at dusk and night, a warm glow lies on the north edge of the screen: Key West, twenty miles off. Drawing only.
-- **The journey.** The sixth stop is the final approach on every run (`journey.tres`: island 6 `final_sandbar`, mile 70).
+- **The journey.** The sixth stop is the final approach on every run (`journey.tres`: island 6 `final_sandbar`, mile 70; island 5 moves to mile 52 so the last leg stays the longest).
 
 ## Capabilities
 

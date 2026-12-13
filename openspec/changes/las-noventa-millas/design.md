@@ -16,7 +16,7 @@ The islands thread's shape (new-island-types): every run is 6 islands; island 6 
 
 ### D1. Island 6 is the final approach on every run
 
-`journey.tres`: `islands[5] = final_sandbar`, stop 6 offers only `final_sandbar`, mile 70 (twenty miles from Key West; the miles are shown by the journey row and the libreta and change no rule: `Journey.leg_miles` has no reader). Islands 3 to 5 keep their pools. A test journey that is a line (stops not one per island) keeps working.
+`journey.tres`: `islands[5] = final_sandbar`, stop 6 offers only `final_sandbar`, mile 70 (twenty miles from Key West; the miles are shown by the journey row and the libreta and change no rule: `Journey.leg_miles` has no reader). Island 5 moves from mile 50 to 52, so the legs still lengthen and the last (20 miles) stays the longest, as la-travesia set it: 6, 14, 15, 17, 18 and 20. Islands 3 to 5 keep their pools. A test journey that is a line (stops not one per island) keeps working.
 
 ### D2. The painter
 
@@ -25,6 +25,7 @@ The islands thread's shape (new-island-types): every run is 6 islands; island 6 
 - Borrowed: DCSS `dgn-shoals.cc` builds its islands from heights and reads each cell's feature from its height (`_shoals_feature_by_height`: floor above a level, shallow water below, deep water lower still); the bar's sea is the same idea with distance to land for depth.
 - Rejected: DCSS's cliffs and plants on the Shoals (the bar has neither); Brogue's lakes (`designLakes`), which wet a dungeon from inside: the bar's water is all outside.
 - As built: `land_of` takes a `bumps` count (the reef's 24 by default, so every other island is drawn as before). With the bumps, a bar of a few hundred cells was all bump tops: scattered blobs that the clean-up cut down to 60 to 120 cells, and every attempt failed. With none, the rank cut is a band round the spine.
+- As built, the reef off its pool: `IslandShapes.row` deals a shape family only to the journey's stops whose pool holds the chain, so with island 6 the bar a reef painted at index 6 (a fixture journey, the bands' reef lane, a test) reused island 5's family, sized for stage 3, and failed every attempt and its fallback. The island painted now always takes a card; the islands before it still take theirs only where their pool holds the chain, so every journey island is dealt as before (the reef hashes are unchanged).
 
 ### D3. The chain
 
