@@ -154,8 +154,8 @@ func test_his_lines_in_both_languages() -> void:
 			assert_false(line.text_es.is_empty() or line.text_en.is_empty(), String(line.id))
 			for text: String in [line.text_es, line.text_en]:
 				assert_false(text.contains("Messi"), "no real people: %s" % line.id)
-			# Said over his head or in a bubble: they fit.
-			if not state.state in [&"greet", &"ending_chair", &"ending_last_wall"]:
+			# Said over his head or in a bubble: they fit (the ending card's lines are not bubbles).
+			if state.state != &"greet" and not String(state.state).begins_with("ending_"):
 				assert_lte(line.text_es.length(), 120, String(line.id))
 				assert_lte(line.text_en.length(), 120, String(line.id))
 	for wanted: StringName in [&"greet", &"ask_food", &"join", &"prompt", &"prompt_flask", &"chat", &"flask_filled", &"flask_full", &"flask_empty", &"hungry", &"fed", &"food_full", &"food_refused", &"shark_panic", &"refuse_vessel", &"ending_chair", &"ending_last_wall"]:

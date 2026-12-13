@@ -177,6 +177,8 @@ class Member extends RefCounted:
 	## which a reclaim keeps), and the creatures (instance ids) that have frightened it this landing.
 	var feeder: PlayerBody = null
 	var panicked: Dictionary[int, bool] = {}
+	## los-encargos, host: it has made its last-island call (once a run; a reload does not repeat it).
+	var last_called: bool = false
 
 
 ## Every peer: NPC id -> record, for every companion that has joined this run.
@@ -408,7 +410,9 @@ func prompt_for(body: CompanionBody, by: PlayerBody, locale: String) -> String:
 	if _food_in_hand(body, by):
 		# la-jama: one line for every companion, its name in it.
 		return _hud_text.line(FEED_PROMPT, locale) % body.data.get_display_name(locale)
-	return npc_talk.prompt_text(locale)
+	# los-encargos: a favour of its own that `by` can pay now names the hand-over.
+	var favour: QuestData = npc_talk.payable(by)
+	return npc_talk.prompt_text(locale, favour != null, favour)
 
 
 ## Host: `by` completed the hold on `body`'s talk point.
@@ -427,6 +431,8 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var gain: float = CompanionVitals.food_gain(item) if item != null and block.has_meters and fill <= 0.0 else 0.0
 	var lines: Array[StringName] = []
 	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
+	# los-encargos: the favour `by` can pay now, asked before the hand-over is changed by anything else.
+	var favour: QuestData = npc_talk.payable(by)
 	if CompanionVitals.stays(member.state, block):
 		# tomas: insisted he comes; it weighs on everyone.
 		for stay: CompanionStatusData in CompanionNeed.active_statuses(member.state, block):
@@ -461,6 +467,11 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	elif gain > 0.0:
 		# la-jama: food handed over, or turned down with a line.
 		lines = npc_talk.state_lines(_feed(member, by, item, gain), key)
+	elif favour != null:
+		# los-encargos: a favour of its own, paid as a standing NPC's (the keeper's one pay path).
+		npc_talk.set_done(favour.id, true)
+		keeper.settle_favour(npc_talk, favour, by, body.global_position)
+		lines = npc_talk.state_lines(StringName(NpcTalk.DONE % favour.id), key, by)
 	elif fill > 0.0:
 		lines = npc_talk.state_lines(FLASK_FULL, key)
 	elif CompanionVitals.resting(member.state, block):
@@ -933,6 +944,8 @@ func _arrived(member: Member) -> void:
 		if not found.is_empty():
 			member.calls += 1
 			call_routes.rpc(String(member.npc.id), String(REVEAL_CALL), member.calls - 1, PackedStringArray(found))
+	# los-encargos: its call for the last island, once a run, while its flag is set.
+	_last_island_call(member)
 	if block.stay_status_id.is_empty() or member.stay_asked or keeper.travel == null or not keeper.travel.on_last_island():
 		return
 	member.stay_asked = true
@@ -940,6 +953,30 @@ func _arrived(member: Member) -> void:
 		member.state.statuses.append(block.stay_status_id)
 	member.body.show_state(member.state)
 	_call(member, ASK_STAY_CALL)
+
+
+## Host, los-encargos: a favour of NPC `id` was just paid; one that travels with the party and
+## stands on the last island makes its call there if that favour set its flag.
+func favour_done(id: StringName) -> void:
+	var member: Member = members.get(id)
+	if member != null and is_host():
+		_last_island_call(member)
+
+
+# Host, los-encargos: `member` calls out its last-island line (CompanionData.last_island_call) to
+# every peer, once a run: on the journey's last island, alive and ashore, while its flag is set.
+func _last_island_call(member: Member) -> void:
+	var block: CompanionData = member.npc.companion
+	if block == null or block.last_island_call.is_empty() or member.last_called:
+		return
+	if member.where != Where.ISLAND or not _alive(member) or not is_instance_valid(member.body):
+		return
+	if keeper.travel == null or not keeper.travel.on_last_island():
+		return
+	if not block.last_island_call_flag.is_empty() and not session().run_record.has_flag(block.last_island_call_flag):
+		return
+	member.last_called = true
+	_call(member, block.last_island_call)
 
 
 # Lands an aboard companion beside the first living rider of its route, or loses it at sea.

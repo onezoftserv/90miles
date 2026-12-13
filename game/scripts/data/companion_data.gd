@@ -68,6 +68,13 @@ enum Ability {
 @export var panic_creature_ids: Array[StringName] = []
 @export var panic_tiles: float = 6.0
 @export var panic_morale: float = 0.0
+## los-encargos: the state of its dialogue it calls out once a run on the journey's last island (as
+## it lands or joins there, or as the favour setting `last_island_call_flag` is done there); empty:
+## none. Yunior's missed call home (`phone_call`).
+@export var last_island_call: StringName = &""
+## los-encargos: the run flag the last-island call waits for (Yunior: his charger handed over,
+## `yunior_el_telefono_done`); empty: none asked.
+@export var last_island_call_flag: StringName = &""
 
 @export_group("Flask")
 ## papo: what the flask holds when full; 0 means no flask. agua-pa-todos: Dayana and El Chino carry

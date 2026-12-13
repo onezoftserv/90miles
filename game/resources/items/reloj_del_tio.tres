@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/reloj_del_tio.png" id="icon_reloj_del_tio"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_reloj_del_tio")
+description_es = "Un reloj ruso de cuerda que todavía camina y suena como una bomba. Estaba en la muñeca de un flaco con gorra azul, al lado de lo que quedó de una balsa."
+description_en = "A Russian wind-up watch that still runs and ticks like a bomb. It was on the wrist of a skinny man in a blue cap, beside what was left of a raft."
+category = 6
+short_name_es = "reloj"
+short_name_en = "watch"
+weight = 0.05
+spawn_weight = 0.0
+kept_overboard = true
+trade_value = 4
+id = &"reloj_del_tio"
+name_es = "Reloj ruso"
+name_en = "Russian watch"

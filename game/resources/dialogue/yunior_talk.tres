@@ -3,6 +3,28 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+
+[sub_resource type="Resource" id="Condition_phone_done"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"yunior_el_telefono_done"
+
+[sub_resource type="Resource" id="Condition_told"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"yunior_tio_done"
+
+[sub_resource type="Resource" id="Condition_not_told"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"yunior_tio_done"
+negate = true
+
+[sub_resource type="Resource" id="Condition_lied"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"yunior_tio_callado_done"
 
 [sub_resource type="Resource" id="Line_yunior_greet_1"]
 script = ExtResource("3_line")
@@ -124,11 +146,75 @@ text_es = "En la escuela había que gritar la consigna to' los días. Yo la grit
 text_en = "At school you had to shout the slogan every day. I shouted it hungry, which is how it comes out best."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_yunior_chat_5"]
+script = ExtResource("3_line")
+id = &"yunior_chat_5"
+speaker_id = &"yunior"
+text_es = "Si ves una gorra azul, avísame. Es mi tío: flaquito, con un reloj ruso que suena como una bomba."
+text_en = "If you see a blue cap, tell me. That's my uncle: skinny, with a Russian watch that ticks like a bomb."
+emotion = 5
+
 [sub_resource type="Resource" id="State_chat"]
 script = ExtResource("2_state")
 state = &"chat"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_3"), SubResource("Line_yunior_chat_4")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_3"), SubResource("Line_yunior_chat_4"), SubResource("Line_yunior_chat_5")])
+
+[sub_resource type="Resource" id="Line_yunior_chat_3b"]
+script = ExtResource("3_line")
+id = &"yunior_chat_3b"
+speaker_id = &"yunior"
+text_es = "Ahora sí carga, ¿tú viste? La rayita sube. Na' más falta la señal, y eso es cosa de la Yuma."
+text_en = "Now it really charges, see? The little bar goes up. Only the signal's missing, and that's up to the Yuma."
+emotion = 1
+
+[sub_resource type="Resource" id="State_chat_phone"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_phone_done")])
+priority = 1
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_3b"), SubResource("Line_yunior_chat_4"), SubResource("Line_yunior_chat_5")])
+
+[sub_resource type="Resource" id="Line_yunior_chat_told_1"]
+script = ExtResource("3_line")
+id = &"yunior_chat_told_1"
+speaker_id = &"yunior"
+text_es = "Le doy cuerda al reloj to' los días. Si se para, se me olvida cómo sonaba él."
+text_en = "I wind the watch every day. If it stops, I'll forget what he sounded like."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_yunior_chat_told_2"]
+script = ExtResource("3_line")
+id = &"yunior_chat_told_2"
+speaker_id = &"yunior"
+text_es = "Mi tío fue el que me enseñó a nadar. Decía que yo nadaba como un perro. Decía."
+text_en = "My uncle's the one who taught me to swim. Said I swam like a dog. Used to say."
+emotion = 7
+
+[sub_resource type="Resource" id="State_chat_told"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_told")])
+priority = 2
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_4"), SubResource("Line_yunior_chat_told_1"), SubResource("Line_yunior_chat_told_2")])
+
+[sub_resource type="Resource" id="Line_yunior_chat_lied_1"]
+script = ExtResource("3_line")
+id = &"yunior_chat_lied_1"
+speaker_id = &"yunior"
+text_es = "Cuando lleguemos, mi tío va a 'tar en la playa con la gorra azul, esperando. Ya verás."
+text_en = "When we get there, my uncle'll be on the beach in his blue cap, waiting. You'll see."
+emotion = 1
+
+[sub_resource type="Resource" id="State_chat_lied"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_lied"), SubResource("Condition_not_told")])
+priority = 2
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_chat_1"), SubResource("Line_yunior_chat_2"), SubResource("Line_yunior_chat_4"), SubResource("Line_yunior_chat_lied_1"), SubResource("Line_yunior_chat_5")])
 
 [sub_resource type="Resource" id="Line_yunior_flask_filled_1"]
 script = ExtResource("3_line")
@@ -326,8 +412,200 @@ script = ExtResource("2_state")
 state = &"ending_last_wall"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_last_wall")])
 
+[sub_resource type="Resource" id="Line_yunior_prompt_charger"]
+script = ExtResource("3_line")
+id = &"yunior_prompt_charger"
+speaker_id = &"yunior"
+text_es = "Darle el cargador a %s"
+text_en = "Give %s the charger"
+
+[sub_resource type="Resource" id="State_yunior_el_telefono_prompt"]
+script = ExtResource("2_state")
+state = &"yunior_el_telefono_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_prompt_charger")])
+
+[sub_resource type="Resource" id="Line_yunior_charger_done_1"]
+script = ExtResource("3_line")
+id = &"yunior_charger_done_1"
+speaker_id = &"yunior"
+text_es = "¡Un cargador! ¡Con placa y to'! Mira, mira: ¡la rayita de la batería se mueve!"
+text_en = "A charger! With a panel and everything! Look, look: the battery bar's moving!"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yunior_charger_done_2"]
+script = ExtResource("3_line")
+id = &"yunior_charger_done_2"
+speaker_id = &"yunior"
+text_es = "Ahora na' más falta señal. En el último cayo seguro que hay, que desde allí ya se ve la Yuma."
+text_en = "Now we just need signal. The last cay's bound to have some, you can see the Yuma from there."
+emotion = 5
+
+[sub_resource type="Resource" id="State_yunior_el_telefono_done"]
+script = ExtResource("2_state")
+state = &"yunior_el_telefono_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_charger_done_1"), SubResource("Line_yunior_charger_done_2")])
+
+[sub_resource type="Resource" id="Line_yunior_prompt_watch"]
+script = ExtResource("3_line")
+id = &"yunior_prompt_watch"
+speaker_id = &"yunior"
+text_es = "Darle el reloj del tío a %s"
+text_en = "Give %s his uncle's watch"
+
+[sub_resource type="Resource" id="State_yunior_tio_prompt"]
+script = ExtResource("2_state")
+state = &"yunior_tio_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_prompt_watch")])
+
+[sub_resource type="Resource" id="Line_yunior_watch_done_1"]
+script = ExtResource("3_line")
+id = &"yunior_watch_done_1"
+speaker_id = &"yunior"
+text_es = "Ese es el reloj de mi tío. Lo conozco por el ruido: suena como una bomba."
+text_en = "That's my uncle's watch. I know it by the noise: it ticks like a bomb."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_yunior_watch_done_2"]
+script = ExtResource("3_line")
+id = &"yunior_watch_done_2"
+speaker_id = &"yunior"
+text_es = "No me digas na'. Ya yo sabía. Desde la primera noche yo sabía."
+text_en = "Don't tell me anything. I knew. Since the first night, I knew."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_yunior_watch_done_3"]
+script = ExtResource("3_line")
+id = &"yunior_watch_done_3"
+speaker_id = &"yunior"
+text_es = "Él llegaba tarde a to', asere. A to'. Pero siempre llegaba."
+text_en = "He was late to everything, asere. Everything. But he always got there."
+emotion = 7
+
+[sub_resource type="Resource" id="State_yunior_tio_done"]
+script = ExtResource("2_state")
+state = &"yunior_tio_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_watch_done_1"), SubResource("Line_yunior_watch_done_2"), SubResource("Line_yunior_watch_done_3")])
+
+[sub_resource type="Resource" id="Line_yunior_prompt_quiet"]
+script = ExtResource("3_line")
+id = &"yunior_prompt_quiet"
+speaker_id = &"yunior"
+text_es = "Decirle a %s que no lo has visto"
+text_en = "Tell %s you haven't seen him"
+
+[sub_resource type="Resource" id="State_yunior_tio_callado_prompt"]
+script = ExtResource("2_state")
+state = &"yunior_tio_callado_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_prompt_quiet")])
+
+[sub_resource type="Resource" id="Line_yunior_quiet_done_1"]
+script = ExtResource("3_line")
+id = &"yunior_quiet_done_1"
+speaker_id = &"yunior"
+text_es = "¿No? Bueno. Él viene después, seguro. Llega tarde a to', pero llega."
+text_en = "No? OK. He's coming later, for sure. He's late to everything, but he gets there."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yunior_quiet_done_2"]
+script = ExtResource("3_line")
+id = &"yunior_quiet_done_2"
+speaker_id = &"yunior"
+text_es = "Si lo ves, dile que yo 'toy contigo. Que me porto bien."
+text_en = "If you see him, tell him I'm with you. That I'm behaving."
+emotion = 7
+
+[sub_resource type="Resource" id="State_yunior_tio_callado_done"]
+script = ExtResource("2_state")
+state = &"yunior_tio_callado_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_quiet_done_1"), SubResource("Line_yunior_quiet_done_2")])
+
+[sub_resource type="Resource" id="Line_yunior_phone_call"]
+script = ExtResource("3_line")
+id = &"yunior_phone_call"
+speaker_id = &"yunior"
+text_es = "¡Una rayita, asere! Le di un timbrazo a mami. Sin saldo no se habla, pero un timbrazo quiere decir: 'toy vivo."
+text_en = "One bar, asere! I rang mom and hung up. No credit to talk, but one ring means: I'm alive."
+emotion = 1
+
+[sub_resource type="Resource" id="State_phone_call"]
+script = ExtResource("2_state")
+state = &"phone_call"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_phone_call")])
+
+[sub_resource type="Resource" id="Line_yunior_ending_chair_charged"]
+script = ExtResource("3_line")
+id = &"yunior_ending_chair_charged"
+speaker_id = &"narrator"
+text_es = "En la silla vacía, un teléfono rajado con su cargador solar al sol. Tiene carga. Nadie se atreve a mirar la última llamada."
+text_en = "On the empty chair, a cracked phone with its solar charger in the sun. It has charge. Nobody dares look at the last call."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair_charged"]
+script = ExtResource("2_state")
+state = &"ending_chair_charged"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_chair_charged")])
+
+[sub_resource type="Resource" id="Line_yunior_ending_beach_phone"]
+script = ExtResource("3_line")
+id = &"yunior_ending_beach_phone"
+speaker_id = &"narrator"
+text_es = "En la arena, el teléfono de Yunior coge señal. Entra un mensaje de su mamá: «Vi el timbrazo. Avísame cuando llegues»."
+text_en = "On the sand, Yunior's phone picks up a signal. A message from his mom comes in: 'Saw the ring. Tell me when you get there.'"
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_beach_phone"]
+script = ExtResource("2_state")
+state = &"ending_beach_phone"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_beach_phone")])
+
+[sub_resource type="Resource" id="Line_yunior_ending_beach_watch"]
+script = ExtResource("3_line")
+id = &"yunior_ending_beach_watch"
+speaker_id = &"narrator"
+text_es = "En la muñeca lleva el reloj de su tío, con dos vueltas de correa. Le da cuerda: todavía camina."
+text_en = "On his wrist he wears his uncle's watch, the strap wrapped round twice. He winds it: it still runs."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_beach_watch"]
+script = ExtResource("2_state")
+state = &"ending_beach_watch"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_beach_watch")])
+
+[sub_resource type="Resource" id="Line_yunior_ending_beach_cap"]
+script = ExtResource("3_line")
+id = &"yunior_ending_beach_cap"
+speaker_id = &"narrator"
+text_es = "Antes de subir la playa, Yunior se vira pa'l mar a ver si aparece una gorra azul. Nadie le dice na'."
+text_en = "Before going up the beach, Yunior turns to the sea to see if a blue cap shows up. Nobody says a thing."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_beach_cap"]
+script = ExtResource("2_state")
+state = &"ending_beach_cap"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_beach_cap")])
+
+[sub_resource type="Resource" id="Line_yunior_ending_deck_call_1"]
+script = ExtResource("3_line")
+id = &"yunior_ending_deck_call_1"
+speaker_id = &"narrator"
+text_es = "Frente a la Florida, el teléfono de Yunior coge una rayita y suena. Es su mamá."
+text_en = "Off Florida, Yunior's phone picks up one bar and rings. It's his mom."
+
+[sub_resource type="Resource" id="Line_yunior_ending_deck_call_2"]
+script = ExtResource("3_line")
+id = &"yunior_ending_deck_call_2"
+speaker_id = &"yunior"
+text_es = "—Mami, nos viraron. Pero 'toy vivo, mami. 'Toy vivo."
+text_en = "—Mami, they turned us back. But I'm alive, mami. I'm alive."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_deck_call"]
+script = ExtResource("2_state")
+state = &"ending_deck_call"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yunior_ending_deck_call_1"), SubResource("Line_yunior_ending_deck_call_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yunior"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ask_food"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_shark_panic"), SubResource("State_refuse_vessel"), SubResource("State_ending_chair"), SubResource("State_ending_last_wall")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_ask_food"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_chat_phone"), SubResource("State_chat_told"), SubResource("State_chat_lied"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_shark_panic"), SubResource("State_refuse_vessel"), SubResource("State_ending_chair"), SubResource("State_ending_last_wall"), SubResource("State_yunior_el_telefono_prompt"), SubResource("State_yunior_el_telefono_done"), SubResource("State_yunior_tio_prompt"), SubResource("State_yunior_tio_done"), SubResource("State_yunior_tio_callado_prompt"), SubResource("State_yunior_tio_callado_done"), SubResource("State_phone_call"), SubResource("State_ending_chair_charged"), SubResource("State_ending_beach_phone"), SubResource("State_ending_beach_watch"), SubResource("State_ending_beach_cap"), SubResource("State_ending_deck_call")])
 id = &"yunior_talk"

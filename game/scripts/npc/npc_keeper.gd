@@ -388,6 +388,9 @@ func _tell_joiner(peer_id: int) -> void:
 	# la-foto: and which later favours are done, standing NPC or not (Ramón walks with the party once
 	# his is done).
 	for id: StringName in talks:
+		# los-encargos: a joined companion's first favour too (it stands nowhere once it walks along).
+		if talks[id].quest_done and not _placements.has(id):
+			set_quest.rpc_id(peer_id, String(id), true)
 		for quest_id: StringName in talks[id].later_done():
 			set_favour.rpc_id(peer_id, String(id), String(quest_id), true)
 
@@ -411,14 +414,7 @@ func _on_talked(by: Node, id: StringName) -> void:
 		result = talk.talk(key, talk.has_met(key) and talk.can_pay(player), player)
 		var paid: QuestData = talk.favour(StringName(result.get("quest", &""))) if result["paid"] else null
 		if paid != null:
-			_pay(talk, paid, player, npc_body.position)
-			# la-foto: the first favour keeps its own message; a later one has its own.
-			if paid == talk.quest:
-				set_quest.rpc(String(id), true)
-			else:
-				set_favour.rpc(String(id), String(paid.id), true)
-			for role: NpcRole in roles:
-				role.favour_done(id)
+			settle_favour(talk, paid, player, npc_body.position)
 		# las-nasas: a favour asked in this talk may lay what it asks for (FavourLays).
 		var asked := StringName(result.get("asked", &""))
 		if not asked.is_empty():
@@ -434,6 +430,24 @@ func _on_talked(by: Node, id: StringName) -> void:
 	var said_ids: Array[StringName] = []
 	said_ids.assign(result["lines"])
 	say_to(player, id, said_ids, result["first"])
+
+
+## Host: favour `favour` of `talk`'s NPC, already marked done on `talk`, is paid by `player` at `at`:
+## its steps take and its rewards give (`_pay`), every peer is told, and every role hears it is done.
+## los-encargos: the one pay path for a standing NPC's favours and a joined companion's (paid at its
+## talk point by the companion keeper).
+func settle_favour(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> void:
+	if talk == null or favour == null or not session.multiplayer.is_server():
+		return
+	var id: StringName = talk.npc.id
+	_pay(talk, favour, player, at)
+	# la-foto: the first favour keeps its own message; a later one has its own.
+	if favour == talk.quest:
+		set_quest.rpc(String(id), true)
+	else:
+		set_favour.rpc(String(id), String(favour.id), true)
+	for role: NpcRole in roles:
+		role.favour_done(id)
 
 
 ## Host: NPC `id` says the lines `line_ids` to `player` alone: on the host's own HUD, or sent to the
