@@ -9,7 +9,7 @@ const SUMMARY_SCENE: PackedScene = preload("res://scenes/shell/summary_screen.ts
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const MAX_CHARACTERS: int = 120
 ## la-cuenta: every route has its own lines.
-const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"other"]
+const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"tabla", &"almendron", &"other"]
 const SWEARS: Array[String] = ["coño", "cojones", "carajo", "pinga", "mierda", "singao", "cabrón", "me cago"]
 
 var _lines: DeathLines
