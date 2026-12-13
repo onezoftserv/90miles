@@ -21,7 +21,8 @@ skill_summary_es = "Sigilo y combate: hace menos ruido, pega más duro"
 skill_summary_en = "Stealth and combat: quieter, hits harder"
 skills = Array[int]([6, 7])
 starting_items = Dictionary[StringName, int]({
-&"machete": 1
+&"machete": 1,
+&"military_belt": 1
 })
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Modifier_melee"), SubResource("Modifier_noise")])
 mania_es = "Duerme con un ojo abierto: se cansa más."

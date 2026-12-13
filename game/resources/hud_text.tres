@@ -263,6 +263,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"no_use": PackedStringArray("Eso no se usa así.", "That's not how it's used."),
 &"not_now": PackedStringArray("Ahora no se puede.", "Not now."),
 &"jaba_no_room": PackedStringArray("No te cabe na' de lo que hay en la jaba.", "Nothing in the bundle fits on you."),
+&"pockets_full": PackedStringArray("Lo que llevas en el cinto no cabe en otro lao.", "What's in the belt's pockets won't fit anywhere else."),
 &"raft_has_it": PackedStringArray("La balsa ya lo tiene.", "The raft already has it."),
 &"raft_whole": PackedStringArray("La balsa está entera.", "The raft is whole."),
 &"wasted_cures": PackedStringArray("No hay na' que curar.", "There's nothing to cure."),
