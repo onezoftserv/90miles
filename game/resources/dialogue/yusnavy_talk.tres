@@ -1,0 +1,207 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_1"
+speaker_id = &"yusnavy"
+text_es = "¡Strike tres! ¿Viste eso? Esa gaviota 'taba robando y la ponché desde las rocas. Zurdo, compadre: la izquierda no falla."
+text_en = "Strike three! See that? That gull was stealing and I struck it out from the rocks. Lefty, compadre: the left never misses."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_greet_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_greet_2"
+speaker_id = &"yusnavy"
+text_es = "Yusnavy. Lanzador, de Las Tunas. Tuve una prueba con una academia dominicana, me firmaron el papel y to'. La visa nunca llegó. Llegó el apagón, eso sí."
+text_en = "Yusnavy. Pitcher, from Las Tunas. Had a tryout with a Dominican academy, they signed the paper and all. The visa never came. The blackout came, though."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_greet_1"), SubResource("Line_yusnavy_greet_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_join_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_join_1"
+speaker_id = &"yusnavy"
+text_es = "Me apunto. Lo que se les acerque, le tiro una piedra. Y si alguien se 'tá ahogando, le tiro la soga, diez brazadas pa' fuera. Eso sí: a mí no me pongan a nadar mucho. El brazo es lo único que tengo."
+text_en = "I'm in. Anything that comes near you, I throw a stone at it. And if somebody's drowning, I throw them the rope, ten strokes out. But don't make me swim much. This arm is all I've got."
+emotion = 1
+
+[sub_resource type="Resource" id="State_join"]
+script = ExtResource("2_state")
+state = &"join"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_join_1")])
+
+[sub_resource type="Resource" id="Line_yusnavy_prompt_talk"]
+script = ExtResource("3_line")
+id = &"yusnavy_prompt_talk"
+speaker_id = &"yusnavy"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_prompt_talk")])
+
+[sub_resource type="Resource" id="Line_yusnavy_chat_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_chat_1"
+speaker_id = &"yusnavy"
+text_es = "Esto es la séptima entrada, compadre. Vamos perdiendo por una, pero el bullpen 'tá fresco."
+text_en = "This is the seventh inning, compadre. We're down by one, but the bullpen's fresh."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yusnavy_chat_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_chat_2"
+speaker_id = &"yusnavy"
+text_es = "El tiburón es un bateador de fuerza: espera la recta. Tú no le des la recta. Tú nada en curva."
+text_en = "The shark is a power hitter: he sits on the fastball. Don't give him the fastball. Swim in a curve."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yusnavy_chat_3"]
+script = ExtResource("3_line")
+id = &"yusnavy_chat_3"
+speaker_id = &"yusnavy"
+text_es = "En el estadio había un cartel: «Cada pelota, una trinchera». Y era verdad: pelota había una sola, y la defendíamos con la vida."
+text_en = "There was a sign at the ballpark: 'Every ball, a trench.' And it was true: there was only one ball, and we defended it with our lives."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_yusnavy_chat_4"]
+script = ExtResource("3_line")
+id = &"yusnavy_chat_4"
+speaker_id = &"yusnavy"
+text_es = "Un scout me midió noventa millas por hora. Noventa millas, compadre: lo mismo que hay de aquí a Cayo Hueso. Y ninguna de las dos me ha llevado."
+text_en = "A scout clocked me at ninety miles an hour. Ninety miles, compadre: same as from here to Key West. And neither one has got me there."
+emotion = 2
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_chat_1"), SubResource("Line_yusnavy_chat_2"), SubResource("Line_yusnavy_chat_3"), SubResource("Line_yusnavy_chat_4")])
+
+[sub_resource type="Resource" id="Line_yusnavy_rest_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_rest_1"
+speaker_id = &"yusnavy"
+text_es = "El brazo, compadre. Nadé de más y ahora no levanto ni una pelota de ping-pong. Una noche en tierra y vuelvo a la lomita."
+text_en = "The arm, compadre. I swam too much and now I can't lift a ping-pong ball. One night on land and I'm back on the mound."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_yusnavy_rest_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_rest_2"
+speaker_id = &"yusnavy"
+text_es = "Lanzador que nada no lanza. Eso lo sabe cualquier mánager. Déjame dormir una noche, coño."
+text_en = "A pitcher who swims doesn't pitch. Any manager knows that. Let me sleep one night, damn it."
+text_es_soft = "Lanzador que nada no lanza. Eso lo sabe cualquier mánager. Déjame dormir una noche, compadre."
+text_en_soft = "A pitcher who swims doesn't pitch. Any manager knows that. Let me sleep one night, man."
+emotion = 3
+
+[sub_resource type="Resource" id="State_rest_needed"]
+script = ExtResource("2_state")
+state = &"rest_needed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_rest_1"), SubResource("Line_yusnavy_rest_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_stone_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_stone_1"
+speaker_id = &"yusnavy"
+text_es = "¡Ponchao!"
+text_en = "Struck out!"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_stone_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_stone_2"
+speaker_id = &"yusnavy"
+text_es = "¡Strike! ¡Por el medio del plato!"
+text_en = "Strike! Right down the middle!"
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_stone_3"]
+script = ExtResource("3_line")
+id = &"yusnavy_stone_3"
+speaker_id = &"yusnavy"
+text_es = "¡Pa' la cueva, cabrón!"
+text_en = "Back to the dugout, cabrón!"
+text_es_soft = "¡Pa' la cueva!"
+text_en_soft = "Back to the dugout!"
+emotion = 3
+
+[sub_resource type="Resource" id="State_stone"]
+script = ExtResource("2_state")
+state = &"stone"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_stone_1"), SubResource("Line_yusnavy_stone_2"), SubResource("Line_yusnavy_stone_3")])
+
+[sub_resource type="Resource" id="Line_yusnavy_rope_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_rope_1"
+speaker_id = &"yusnavy"
+text_es = "¡Agarra la soga! ¡Agárrala como si fuera la visa!"
+text_en = "Grab the rope! Grab it like it's your visa!"
+emotion = 4
+
+[sub_resource type="Resource" id="Line_yusnavy_rope_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_rope_2"
+speaker_id = &"yusnavy"
+text_es = "¡Te tengo! Doble play, y pa' la orilla."
+text_en = "Got you! Double play, and back to shore."
+emotion = 1
+
+[sub_resource type="Resource" id="State_rope"]
+script = ExtResource("2_state")
+state = &"rope"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_rope_1"), SubResource("Line_yusnavy_rope_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_ending_inning_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_inning_1"
+speaker_id = &"narrator"
+text_es = "Yusnavy coge una piedra de la orilla, la mira como si fuera la última pelota de Cuba, y la tira pa'l mar de zurda, lo más lejos que puede."
+text_en = "Yusnavy picks a stone off the shore, looks at it like it's the last ball in Cuba, and throws it out to sea left-handed, as far as he can."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_yusnavy_ending_inning_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_inning_2"
+speaker_id = &"yusnavy"
+text_es = "Fin del noveno, compadre. Ganamos. Ganamos por una."
+text_en = "End of the ninth, compadre. We won. We won by one."
+emotion = 7
+
+[sub_resource type="Resource" id="State_ending_inning"]
+script = ExtResource("2_state")
+state = &"ending_inning"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_inning_1"), SubResource("Line_yusnavy_ending_inning_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_ending_chair"]
+script = ExtResource("3_line")
+id = &"yusnavy_ending_chair"
+speaker_id = &"narrator"
+text_es = "En la silla vacía hay una pelota de béisbol pelada, cosida con hilo de pescar. Yusnavy decía que era la de la prueba."
+text_en = "On the empty chair lies a bald baseball, stitched with fishing line. Yusnavy said it was the one from the tryout."
+emotion = 2
+
+[sub_resource type="Resource" id="State_ending_chair"]
+script = ExtResource("2_state")
+state = &"ending_chair"
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_chair")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"yusnavy"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair")])
+id = &"yusnavy_talk"

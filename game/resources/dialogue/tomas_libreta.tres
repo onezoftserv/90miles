@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_tomas_libreta_1"]
+script = ExtResource("3_line")
+id = &"tomas_libreta_1"
+speaker_id = &"player"
+text_es = "El viejo Tomás. Tercera vez que se tira. Cada cuento empieza con un año y termina con una mala palabra."
+text_en = "Old Tomás. His third time out. Every story starts with a year and ends with a swear word."
+
+[sub_resource type="Resource" id="Line_tomas_libreta_2"]
+script = ExtResource("3_line")
+id = &"tomas_libreta_2"
+speaker_id = &"player"
+text_es = "Conoce todas las salidas de cada cayo. Camina a la mitad y en balsa no se monta: lancha, tortuga o delfines."
+text_en = "He knows every way off every cay. Walks at half speed and won't get on a raft: launch, turtle or dolphins."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_libreta_1"), SubResource("Line_tomas_libreta_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"tomas"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"tomas_libreta"

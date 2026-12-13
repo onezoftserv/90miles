@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_yusnavy_libreta_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_libreta_1"
+speaker_id = &"player"
+text_es = "Yusnavy. Zurdo, lanzador, cuenta to' en entradas. A las gaviotas las poncha a pedradas."
+text_en = "Yusnavy. Lefty, pitcher, counts everything in innings. Strikes out the gulls with stones."
+
+[sub_resource type="Resource" id="Line_yusnavy_libreta_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_libreta_2"
+speaker_id = &"player"
+text_es = "Le tira la soga a cualquiera que se 'té ahogando. Pero si nada mucho, se le jode el brazo."
+text_en = "Throws the rope to anyone who's drowning. But if he swims too far, his arm's shot."
+text_es_soft = "Le tira la soga a cualquiera que se 'té ahogando. Pero si nada mucho, se le fastidia el brazo."
+text_en_soft = "Throws the rope to anyone who's drowning. But if he swims too far, his arm gives out."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_libreta_1"), SubResource("Line_yusnavy_libreta_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"yusnavy"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"yusnavy_libreta"

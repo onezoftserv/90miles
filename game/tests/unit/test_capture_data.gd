@@ -152,11 +152,17 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 	assert_eq(by_state.keys().size(), 4)
 	for state: StringName in [&"open", &"act", &"plea", &"outcome"]:
 		assert_true(by_state.has(state), "state %s" % state)
-	assert_eq(by_state[&"open"].size(), 4, "again + plural, again, plural, singular")
+	# marisol (2026-12-12): a fifth open entry, the captain softening toward a party with Marisol,
+	# closes the scene by itself (it is its own outcome: the release, once a run).
+	assert_eq(by_state[&"open"].size(), 5, "marisol, again + plural, again, plural, singular")
 	assert_eq(by_state[&"act"].size(), 1)
 	assert_eq(by_state[&"plea"].size(), 3, "Médico, Maestro, nobody")
 	assert_eq(by_state[&"outcome"].size(), 3, "release, car return, return")
 	for entry: DialogueStateData in by_state[&"open"]:
+		if entry.priority == 10:
+			assert_eq(entry.next_state, &"", "Marisol's entry closes the scene")
+			assert_false(entry.on_enter_effects.is_empty())
+			continue
 		assert_eq(entry.next_state, &"act")
 	assert_eq((by_state[&"act"][0] as DialogueStateData).next_state, &"plea")
 	for entry: DialogueStateData in by_state[&"plea"]:

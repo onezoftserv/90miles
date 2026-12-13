@@ -91,9 +91,24 @@ func refresh() -> void:
 		var npc: NpcData = data_source.call(state.npc_id) as NpcData if data_source.is_valid() else null
 		var block: CompanionData = npc.companion if npc != null else null
 		var shown_name: String = npc.get_display_name(locale) if npc != null else String(state.npc_id).capitalize()
-		row.show_state(state, shown_name, CompanionNeed.of(state, block, tuning), CompanionNeed.line(state, block, tuning, locale))
+		var kind: CompanionNeed.Kind = CompanionNeed.of(state, block, tuning)
+		var line: String = CompanionNeed.line(state, block, tuning, locale)
+		# tania: with nothing to ask, a companion who reads the patrol's log says when it comes round.
+		if kind == CompanionNeed.Kind.NONE and block != null and block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
+			line = forecast_line(locale)
+		row.show_state(state, shown_name, kind, line)
 	visible = not screen_shown and not states.is_empty()
 	_layout()
+
+
+## tania: "Lancha en 1:20", "La lancha 'tá aquí", or "" when no boat patrols this island.
+func forecast_line(locale: String) -> String:
+	var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(session if is_instance_valid(session) else null))
+	if seconds < 0.0:
+		return ""
+	if seconds <= 0.0:
+		return tuning.word(&"patrol_here", locale)
+	return tuning.word(&"patrol_in", locale) % PatrolForecast.clock_text(seconds)
 
 
 func set_screen_shown(value: bool) -> void:
