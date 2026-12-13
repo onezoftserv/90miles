@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dd"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_ds"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_dl"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_cd"]
 
 [sub_resource type="Resource" id="Line_title"]
 script = ExtResource("3_dl")
@@ -50,10 +51,64 @@ text_es = "La próxima vez."
 text_en = "Next time."
 emotion = 3
 
+[sub_resource type="Resource" id="Cond_galleguito"]
+script = ExtResource("4_cd")
+kind = 5
+ref_id = &"galleguito_a_bordo"
+
+[sub_resource type="Resource" id="Cond_almendron"]
+script = ExtResource("4_cd")
+kind = 5
+ref_id = &"almendron_a_bordo"
+
+[sub_resource type="Resource" id="Cond_not_hundido"]
+script = ExtResource("4_cd")
+kind = 5
+ref_id = &"almendron_hundido"
+negate = true
+
+[sub_resource type="Resource" id="Cond_hundido"]
+script = ExtResource("4_cd")
+kind = 5
+ref_id = &"almendron_hundido"
+
+[sub_resource type="Resource" id="Line_epilogue_galleguito"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_galleguito"
+speaker_id = &"narrator"
+text_es = "Al galleguito nadie lo devuelve: se va volando pa'l norte, sin papeles y sin acta."
+text_en = "Nobody sends the gull back: he flies off north, no papers and no report."
+emotion = 1
+conditions = Array[ExtResource("4_cd")]([SubResource("Cond_galleguito")])
+
+[sub_resource type="Resource" id="Line_epilogue_almendron"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_almendron"
+speaker_id = &"narrator"
+text_es = "Del almendrón te queda la llave en el bolsillo. En el guardacostas nadie te la pide."
+text_en = "Of the almendrón you keep the key in your pocket. On the cutter nobody asks you for it."
+emotion = 2
+conditions = Array[ExtResource("4_cd")]([SubResource("Cond_almendron"), SubResource("Cond_not_hundido")])
+
+[sub_resource type="Resource" id="Line_epilogue_hundido"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_hundido"
+speaker_id = &"narrator"
+text_es = "El almendrón se queda en el fondo, con la llave puesta y las ventanillas abiertas, como en la cuadra."
+text_en = "The almendrón stays on the bottom, key in the ignition and windows down, like back on the block."
+emotion = 2
+conditions = Array[ExtResource("4_cd")]([SubResource("Cond_hundido")])
+
+[sub_resource type="Resource" id="Line_credits"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_credits"
+speaker_id = &"narrator"
+slot = &"credits"
+
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_next")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_hundido"), SubResource("Line_credits"), SubResource("Line_next")])
 
 [resource]
 script = ExtResource("1_dd")

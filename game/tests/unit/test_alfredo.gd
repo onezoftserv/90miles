@@ -123,8 +123,10 @@ func test_his_lines_in_the_endings() -> void:
 	assert_true(died.has(pills), "dead, his bag of pills on the chair")
 	var left := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {ALFREDO: EndingRoleData.NpcEndState.LEFT_BEHIND} as Dictionary[StringName, int]))
 	assert_false(left.has(pills), "left behind, he has his bag with him")
-	assert_true(left[-1].begins_with("Alguien dice «en Hialeah»"))
-	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 4, "no companion: the slots stay empty")
+	# los-finales (2026-12-13): [-1] -> [-2], the piling line follows the empty chair.
+	assert_true(left[-2].begins_with("Alguien dice «en Hialeah»"))
+	# los-finales (2026-12-13): 4 -> 5, the piling line ("Pisamos arena...") is on every landing card.
+	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 5, "no companion: the slots stay empty")
 
 
 func test_he_speaks_spanglish_and_fits_the_panel() -> void:

@@ -114,7 +114,8 @@ func test_his_lines_in_the_endings() -> void:
 		var texts := _texts(EndingScene.pages(ending, GameState.content, "es", stayed))
 		assert_eq(texts.find(WAVE), 1, "he waves in ending %d, right after the title" % ending)
 		assert_false(texts.has(CAP), "no chair for one who stayed")
-	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 4, "no companion: the slots stay empty")
+	# los-finales (2026-12-13): 4 -> 5, the piling line ("Pisamos arena...") is on every landing card.
+	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 5, "no companion: the slots stay empty")
 
 
 func test_he_swears_like_a_sailor_and_starts_with_a_year() -> void:

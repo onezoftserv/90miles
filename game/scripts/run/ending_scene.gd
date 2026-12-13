@@ -4,9 +4,10 @@ extends RefCounted
 ## ended on land or by `devuelto` gets, and its handwritten scene as landing-card pages. Pure: the
 ## shell picks it once the run is over and puts the pages on the summary (`ending_id`,
 ## `ending_pages`); the summary screen plays them before the libreta. The order is the design's:
-## Devuelto, (El Niño), Solo (exactly one survivor), Todos, Los que llegamos. El Niño needs Yunior,
-## who does not exist yet, so it is never picked here. Survivors are the players alive on land and
-## the companions who arrived with them (papo); Todos needs at least one companion met and none lost.
+## Devuelto, El Niño, Solo (exactly one survivor), Todos, Los que llegamos. los-finales: El Niño is
+## picked by data, when a companion whose NPC names it as its `arrival_ending` (Yunior) arrived.
+## Survivors are the players alive on land and the companions who arrived with them (papo); Todos
+## needs at least one companion met and none lost.
 ## Each scene is a DialogueData of the ENDING kind, `ending_<name>`, whose state `scene` holds its
 ## lines in order; the first is the ending's title. A line with a `slot` is no page of its own: it
 ## becomes the lines of every companion whose ending role fills that slot in this ending for its fate
@@ -16,6 +17,10 @@ extends RefCounted
 ## `vessel_dolphin_pod`), or `vessel_any` when it is not known or not written; `loss` becomes the state
 ## `loss` only when someone was lost: a dead player or a companion lost. Todos needs no loss of any
 ## kind, dead players included.
+## los-finales: a line that names conditions shows only when they hold against the run's flags (the
+## epilogue lines: `galleguito_a_bordo`, `almendron_a_bordo` ...), and so does a role (Caridad's lamp).
+## An NPC that never joined fills a role for any end state that names conditions that hold. Nobody is
+## tested: an ending reads flags alone, the same on every peer (coop-networking "Run flags on every peer").
 
 const CONTENT_TYPE: StringName = &"dialogue"
 const STATE: StringName = &"scene"
@@ -34,17 +39,25 @@ const IDS: Dictionary[int, StringName] = {
 	DataEnums.Ending.LOS_QUE_LLEGAMOS: &"ending_los_que_llegamos",
 	DataEnums.Ending.SOLO: &"ending_solo",
 	DataEnums.Ending.DEVUELTO: &"ending_devuelto",
+	DataEnums.Ending.EL_NINO: &"ending_el_nino",
 }
+
+# los-finales: condition kinds an ending cannot read, warned once each.
+static var _warned: Dictionary[int, bool] = {}
 
 
 ## The ending of a run that `landed` or ended `devuelto`, with `survivors` alive on land (players
 ## and arrived companions), `met` companions met this run, `lost` of them lost and `dead` players
 ## dead or gone: a DataEnums.Ending, or NONE. la-cuenta: a dead player is a loss, so Todos needs none.
-static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, lost: int = 0, dead: int = 0) -> int:
+## los-finales: `arrival` is the ending an arrived companion picks (`arrival_of`, El Niño), right
+## after Devuelto; NONE (or Devuelto, which no landing is) picks nothing.
+static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, lost: int = 0, dead: int = 0, arrival: int = NONE) -> int:
 	if devuelto:
 		return DataEnums.Ending.DEVUELTO
 	if not landed or survivors <= 0:
 		return NONE
+	if arrival != DataEnums.Ending.DEVUELTO and IDS.has(arrival):
+		return arrival
 	if survivors == 1:
 		return DataEnums.Ending.SOLO
 	if met > 0 and lost == 0 and dead == 0:
@@ -56,7 +69,8 @@ static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, los
 ## `catalog`; empty for NONE or a scene not written. `fates` (NPC id -> EndingRoleData.NpcEndState)
 ## fill its slot lines. la-cuenta: `vessel` (a DataEnums.Vessel, or NO_VESSEL) picks the vessel line,
 ## and the loss line shows when `dead` players were lost or a companion in `fates` was.
-static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}, vessel: int = NO_VESSEL, dead: int = 0) -> Array[Dictionary]:
+## los-finales: `flags` (the run's flags) decide every line and role that names conditions.
+static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}, vessel: int = NO_VESSEL, dead: int = 0, flags: Dictionary[StringName, bool] = {}) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if catalog == null or not IDS.has(ending):
 		return found
@@ -65,6 +79,8 @@ static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: D
 		return found
 	var lost_any: bool = dead > 0 or lost_count(fates) > 0
 	for line: DialogueLineData in own_lines(scene, STATE):
+		if line == null or not holds(line.conditions, flags):
+			continue
 		var filled: Array[DialogueLineData] = []
 		if line.slot == VESSEL_SLOT:
 			filled = vessel_lines(scene, vessel)
@@ -72,11 +88,12 @@ static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: D
 			if lost_any:
 				filled = own_lines(scene, LOSS_STATE)
 		elif not line.slot.is_empty():
-			filled = slot_lines(ending, line.slot, fates, catalog)
+			filled = slot_lines(ending, line.slot, fates, catalog, flags)
 		elif not line.text_es.is_empty():
 			filled.append(line)
 		for each: DialogueLineData in filled:
-			found.append({"header": "", "text": _text(each, locale)})
+			if each != null and holds(each.conditions, flags):
+				found.append({"header": "", "text": _text(each, locale)})
 	return found
 
 
@@ -116,21 +133,32 @@ static func lost_count(fates: Dictionary[StringName, int]) -> int:
 ## papo: the lines that fill slot `slot` of `ending`: for each companion in `fates` (in id order),
 ## the lines of its own dialogue state named by each of its ending roles for this ending, slot and
 ## fate. A role's LOST is any loss (died or left behind); ANY is every fate.
-static func slot_lines(ending: int, slot: StringName, fates: Dictionary[StringName, int], catalog: ContentCatalog) -> Array[DialogueLineData]:
+## los-finales: a role fills only while its conditions hold against `flags`; an NPC of `catalog`
+## that is not in `fates` (never joined) fills a role for ANY end state that names conditions that
+## hold (Caridad's lamp). Every NPC is taken in id order.
+static func slot_lines(ending: int, slot: StringName, fates: Dictionary[StringName, int], catalog: ContentCatalog, flags: Dictionary[StringName, bool] = {}) -> Array[DialogueLineData]:
 	var lines: Array[DialogueLineData] = []
 	var ids := PackedStringArray()
-	for id: StringName in fates:
+	for id: StringName in catalog.list_ids(&"npcs"):
 		ids.append(String(id))
+	for id: StringName in fates:
+		if not ids.has(String(id)):
+			ids.append(String(id))
 	ids.sort()
 	for id_text: String in ids:
 		var id := StringName(id_text)
 		var npc := catalog.get_entry(&"npcs", id) as NpcData
 		if npc == null:
 			continue
+		var met: bool = fates.has(id)
 		for role: EndingRoleData in npc.ending_roles:
 			if role == null or role.slot != slot or (not role.endings.is_empty() and not role.endings.has(ending)):
 				continue
-			if not fills(role.npc_state, fates[id]):
+			if met and not fills(role.npc_state, fates[id]):
+				continue
+			if not met and (role.npc_state != EndingRoleData.NpcEndState.ANY or role.conditions.is_empty()):
+				continue
+			if not holds(role.conditions, flags):
 				continue
 			var dialogue := catalog.get_entry(CONTENT_TYPE, npc.dialogue_id if not npc.dialogue_id.is_empty() else id) as DialogueData
 			if dialogue == null:
@@ -155,6 +183,61 @@ static func _text(line: DialogueLineData, locale: String) -> String:
 	return line.text_in(locale)
 
 
+## los-finales: whether every one of `conditions` holds against the run's `flags`, as an ending reads
+## them with nobody to test (null entries are skipped; none at all holds).
+static func holds(conditions: Array[ConditionData], flags: Dictionary[StringName, bool]) -> bool:
+	for condition: ConditionData in conditions:
+		if condition != null and not holds_one(condition, flags):
+			return false
+	return true
+
+
+## los-finales: one condition against the run's `flags`: FLAG_SET (the flag), QUEST_DONE (the quest's
+## done flag, `<quest id>_done`), ALL_OF and ANY_OF (their children), each negated or not. Any other
+## kind never holds, negated or not, and is warned once.
+static func holds_one(condition: ConditionData, flags: Dictionary[StringName, bool]) -> bool:
+	var result: bool = false
+	match condition.kind:
+		ConditionData.Kind.FLAG_SET:
+			result = not condition.ref_id.is_empty() and flags.get(condition.ref_id, false)
+		ConditionData.Kind.QUEST_DONE:
+			result = not condition.ref_id.is_empty() and flags.get(StringName(NpcTalk.DONE_FLAG % condition.ref_id), false)
+		ConditionData.Kind.ALL_OF:
+			result = true
+			for child: DataPart in condition.children:
+				if child is ConditionData and not holds_one(child as ConditionData, flags):
+					result = false
+					break
+		ConditionData.Kind.ANY_OF:
+			for child: DataPart in condition.children:
+				if child is ConditionData and holds_one(child as ConditionData, flags):
+					result = true
+					break
+		_:
+			if not _warned.has(condition.kind):
+				_warned[condition.kind] = true
+				push_warning("EndingScene: an ending cannot read %s; it never holds" % ConditionData.Kind.keys()[condition.kind])
+			return false
+	return result != condition.negate
+
+
+## los-finales: the ending an arrived companion picks: of the companions whose fate in `fates` is
+## ARRIVED, in id order, the first whose NPC names an `arrival_ending`; NONE when none does.
+static func arrival_of(fates: Dictionary[StringName, int], catalog: ContentCatalog) -> int:
+	if catalog == null:
+		return NONE
+	var ids := PackedStringArray()
+	for id: StringName in fates:
+		if fates[id] == EndingRoleData.NpcEndState.ARRIVED:
+			ids.append(String(id))
+	ids.sort()
+	for id_text: String in ids:
+		var npc := catalog.get_entry(&"npcs", StringName(id_text)) as NpcData
+		if npc != null and npc.arrival_ending != DataEnums.Ending.DEVUELTO and IDS.has(npc.arrival_ending):
+			return npc.arrival_ending
+	return NONE
+
+
 ## The shell's one call at the run's end: `summary` gets its ending and the scene's pages. A
 ## survivor is a player alive on land or a companion who arrived with them (or, by `devuelto`, nobody).
 static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, locale: String) -> void:
@@ -165,8 +248,9 @@ static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, l
 			dead += 1
 		else:
 			survivors += 1
-	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost, dead)
-	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead)
+	var arrival: int = arrival_of(summary.companion_fates, catalog)
+	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost, dead, arrival)
+	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead, summary.flags)
 	# Returned players reached no shore: no route's arrival line under their names.
 	if summary.ending_id == DataEnums.Ending.DEVUELTO:
 		for entry: Dictionary in summary.entries:

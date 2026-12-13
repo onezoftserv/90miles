@@ -90,6 +90,9 @@ enum Phase {
 ## coop-full-run: the most creature kinds, and kills of one kind, a join's kill list may carry.
 const MAX_KILL_KINDS: int = 64
 const MAX_KILLS_OF_A_KIND: int = 9999
+## los-finales: the most run flags a joiner's set carries, and the longest flag id a message may name.
+const MAX_RUN_FLAGS: int = 256
+const MAX_FLAG_LENGTH: int = 64
 const PLAYER_SCENE: PackedScene = preload("res://scenes/player/player.tscn")
 const SPEECH_BUBBLE_SCENE: PackedScene = preload("res://scenes/ui/speech_bubble.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
@@ -195,7 +198,9 @@ var locale: String = DEFAULT_LOCALE
 var events: WorldEvents = null
 ## The capture keeper and scene runner (guardacostas-capture): a child node, added in _ready.
 var capture: CaptureScene = null
-var run_record: RunRecord = RunRecord.new()  # Host: this run's flags, creature counts and effect limits (never sent); a client keeps only the kills it is shown (coop-full-run).
+var run_record: RunRecord = RunRecord.new()  # Host: this run's flags, creature counts and effect limits; a client keeps the kills it is shown (coop-full-run) and the host's flags (los-finales).
+## los-finales, host: how many run-flag messages it has sent (a set to a joiner counts once).
+var run_flags_sent: int = 0
 ## Host, in a rematch (art-pass "Look slots in a rematch"): the look slot each peer kept from the
 ## run that ended, by peer id (nobody reconnects, so the ids stay). The shell sets it before
 ## start() from the old session's look_slots(); empty for any other run.
@@ -288,6 +293,9 @@ func start(lobby: bool = false) -> void:
 			_identities.reserve(local_identity.id, local_identity.secret, multiplayer.get_unique_id())
 		multiplayer.peer_connected.connect(_on_peer_connected)
 		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+		# los-finales: every run flag the host sets or clears reaches the clients.
+		if not run_record.flag_changed.is_connected(_on_run_flag_changed):
+			run_record.flag_changed.connect(_on_run_flag_changed)
 		if phase == Phase.RUN:
 			_add_player(multiplayer.get_unique_id())
 		# Peers that connected before start() are handled now.
@@ -403,6 +411,7 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 		(get_node(^"Routes") as IslandRoutes).send_progress(sender)
 	if _started and phase == Phase.RUN and body(sender) != null:
 		_send_kills(sender)
+		_send_run_flags(sender)
 		join_state_sent.emit(sender)
 	_share_roster(sender)
 
@@ -1748,6 +1757,60 @@ func receive_kills(kills: Dictionary) -> void:
 		var count: Variant = kills[raw]
 		if (raw is String or raw is StringName) and count is int and count > 0 and count <= MAX_KILLS_OF_A_KIND and _catalog().has_entry(&"creatures", StringName(raw)):
 			run_record.kills[StringName(raw)] = count
+
+
+# Host, los-finales (coop-networking "Run flags on every peer"): a run flag set or cleared goes to
+# every client in the run; an offline player has nobody to send it to.
+func _on_run_flag_changed(id: StringName, now_set: bool) -> void:
+	if not multiplayer.is_server() or multiplayer.multiplayer_peer is OfflineMultiplayerPeer or multiplayer.get_peers().is_empty():
+		return
+	run_flags_sent += 1
+	receive_run_flag.rpc(String(id), now_set)
+
+
+## Clients, los-finales: the host set (or cleared) run flag `id`. Anything not from the host, or not
+## shaped like a flag, changes nothing.
+@rpc("authority", "call_remote", "reliable")
+func receive_run_flag(id: String, now_set: bool) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or not is_flag_name(id):
+		return
+	if now_set:
+		run_record.set_flag(StringName(id))
+	else:
+		run_record.clear_flag(StringName(id))
+
+
+# Host, los-finales: the run's flags so far, to a joiner or a player back in the run.
+func _send_run_flags(peer_id: int) -> void:
+	var ids := PackedStringArray()
+	for id: StringName in run_record.flags:
+		if run_record.flags[id]:
+			ids.append(String(id))
+	run_flags_sent += 1
+	receive_run_flags.rpc_id(peer_id, ids)
+
+
+## Clients, los-finales: the host's whole set of run flags, on a join: this peer's flags become those
+## (a rejoined client's old ones that the host cleared meanwhile go). Past MAX_RUN_FLAGS, or not shaped
+## like a flag, an id is dropped.
+@rpc("authority", "call_remote", "reliable")
+func receive_run_flags(ids: PackedStringArray) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	var kept: Dictionary[StringName, bool] = {}
+	for id: String in ids.slice(0, MAX_RUN_FLAGS):
+		if is_flag_name(id):
+			kept[StringName(id)] = true
+	for id: StringName in run_record.flags.keys():
+		if not kept.has(id):
+			run_record.clear_flag(id)
+	for id: StringName in kept:
+		run_record.set_flag(id)
+
+
+## los-finales: whether `id` can name a run flag in a message (1 to MAX_FLAG_LENGTH characters).
+static func is_flag_name(id: String) -> bool:
+	return not id.is_empty() and id.length() <= MAX_FLAG_LENGTH
 
 
 ## Host: what a joiner (or a rejoined player) receives: the world state with the clock and

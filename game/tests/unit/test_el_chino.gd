@@ -113,10 +113,12 @@ func test_he_narrates_the_end_of_todos() -> void:
 	assert_eq(texts[-1], "Esta travesía fue posible gracias a... nadie, socio. A nadie. Bueno, a ustedes. Fin de la transmisión.", "the last words are his")
 	var all: Dictionary[StringName, int] = {CHINO: EndingRoleData.NpcEndState.ARRIVED, &"dayana": EndingRoleData.NpcEndState.ARRIVED, &"papo": EndingRoleData.NpcEndState.ARRIVED}
 	var full := _texts(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", all))
-	assert_eq(full.size(), 8, "the title, the scene, and each companion's lines")
+	# los-finales (2026-12-13): 8 -> 9, the piling line ("Pisamos arena...") comes right before his narration.
+	assert_eq(full.size(), 9, "the title, the scene, and each companion's lines")
 	assert_true(full[2].begins_with("Papo se baja"), "Papo on the beach")
 	assert_true(full[4].begins_with("En el muelle, Dayana"), "Dayana on the phone")
-	assert_true(full[6].begins_with("Y el Chino"), "el Chino has the last word")
+	assert_eq(full[6], "Pisamos arena. Ahora empieza la otra cola: la de los papeles.")
+	assert_true(full[7].begins_with("Y el Chino"), "el Chino has the last word")
 	var lost := _texts(EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "es", {CHINO: EndingRoleData.NpcEndState.LEFT_BEHIND} as Dictionary[StringName, int]))
 	assert_eq(lost[4], "En la silla vacía hay una tarjeta de internet, raspada y sin usar. El Chino siempre guardaba una pa' cuando llegara.")
 

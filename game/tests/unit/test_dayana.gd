@@ -120,7 +120,8 @@ func test_her_lines_in_the_endings() -> void:
 	assert_eq(texts[0], "Todos.")
 	var phone: int = texts.find(texts.filter(func(text: String) -> bool: return text.begins_with("En el muelle, Dayana"))[0])
 	assert_eq(texts[phone - 1], "Suben la playa en fila, contando cabezas. Esta vez la cuenta da.", "she calls the families after the count")
-	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 4, "no companion: the slots stay empty")
+	# los-finales (2026-12-13): 4 -> 5, the piling line ("Pisamos arena...") is on every landing card.
+	assert_eq(EndingScene.pages(DataEnums.Ending.TODOS, GameState.content, "es", {} as Dictionary[StringName, int]).size(), 5, "no companion: the slots stay empty")
 	var lost := EndingScene.pages(DataEnums.Ending.LOS_QUE_LLEGAMOS, GameState.content, "en", {DAYANA: EndingRoleData.NpcEndState.DIED} as Dictionary[StringName, int])
 	assert_eq(lost[4]["text"], "On the empty chair lie a rolled-up rag and an aloe leaf. Dayana would have said that's not a bandage, that's a disgrace.")
 
