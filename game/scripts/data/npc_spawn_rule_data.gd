@@ -41,6 +41,9 @@ enum Timing {
 @export var min_island: int = 1
 ## Last island it may spawn on; 0 means no limit.
 @export var max_island: int = 0
+## la-foto: the rule holds only on the journey's last island (Journey.is_last), inside its own
+## range (Ramón waits there for his son's photo).
+@export var last_island: bool = false
 ## All must hold at roll time.
 @export var conditions: Array[ConditionData] = []
 ## When these hold, bonus_chance is added.

@@ -11,4 +11,10 @@ const SELF: Script = FoundPage
 ## The point of interest it lies beside; an island without it gets none.
 @export var poi_id: StringName = &""
 ## Islands of one run that get it; the first ones the party reaches that have the point of interest.
+## Rows that lay the same item share the count (la-foto: the photo beside either raft).
 @export var islands_per_run: int = 1
+## la-foto: the first island of a run it may lie on (1: any); Ramón's photo waits for island 4.
+@export var from_island: int = 1
+## la-foto: whether a companion who finds texts lays it on more islands (tania's TEXT_FIND_RATE);
+## a one-off object (Ramón's photo) is false.
+@export var scaled_by_finds: bool = true

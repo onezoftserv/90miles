@@ -43,6 +43,12 @@ text_es = "Yunior es el primero en pisar la arena. Se vira pa' contar con los de
 text_en = "Yunior is the first to set foot on the sand. He turns to count on his fingers, the way they taught him at school."
 emotion = 1
 
+[sub_resource type="Resource" id="Line_beach"]
+script = ExtResource("3_dl")
+id = &"ending_el_nino_beach"
+speaker_id = &"narrator"
+slot = &"beach"
+
 [sub_resource type="Resource" id="Line_loss"]
 script = ExtResource("3_dl")
 id = &"ending_el_nino_loss"
@@ -174,7 +180,7 @@ emotion = 2
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_vessel"), SubResource("Line_first"), SubResource("Line_loss"), SubResource("Line_phone"), SubResource("Line_call"), SubResource("Line_offside"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_pilote"), SubResource("Line_credits"), SubResource("Line_fin")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_vessel"), SubResource("Line_first"), SubResource("Line_beach"), SubResource("Line_loss"), SubResource("Line_phone"), SubResource("Line_call"), SubResource("Line_offside"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_pilote"), SubResource("Line_credits"), SubResource("Line_fin")])
 
 [sub_resource type="Resource" id="State_vessel_raft"]
 script = ExtResource("2_ds")

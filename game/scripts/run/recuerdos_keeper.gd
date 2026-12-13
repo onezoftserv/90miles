@@ -85,8 +85,8 @@ func crossed(finished: CrossingResult) -> void:
 
 
 ## The run is over (from LibretaKeeper.close_run, after the run was counted): the counts go to the
-## profile, the keepsakes the record earned open and `summary` names them. A second call changes
-## nothing.
+## profile, the keepsakes the record earned open, so do those a favour opened (la-foto: the run's
+## `keepsake_<id>` flags), and `summary` names them. A second call changes nothing.
 func close_run(summary: RunSummary) -> void:
 	if _closed or perfil == null:
 		return
@@ -106,7 +106,10 @@ func close_run(summary: RunSummary) -> void:
 	summary.points_earned = Puntos.earn(perfil, summary.islands_reached)
 	summary.points_banked = perfil.puntos
 	perfil.save()
-	for id: StringName in Recuerdos.newly_unlocked(perfil):
+	# la-foto: a keepsake a favour opened this run (its run flag reaches every peer).
+	var opened: Array[StringName] = Recuerdos.open_from_flags(perfil, summary.flags)
+	opened.append_array(Recuerdos.newly_unlocked(perfil))
+	for id: StringName in opened:
 		var keepsake := Recuerdos.data(id)
 		if keepsake != null:
 			summary.new_keepsakes.append(Habla.field(keepsake, "name"))

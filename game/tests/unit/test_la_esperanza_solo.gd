@@ -146,7 +146,8 @@ func test_ramon_remembers_the_boat_in_his_greeting() -> void:
 		if state.state == NpcTalk.GREET:
 			if state.conditions.is_empty():
 				plain = state
-			else:
+			# la-foto: another variant greets the photo in hand; this one reads the ride's flag.
+			elif state.conditions[0].kind == ConditionData.Kind.FLAG_SET:
 				remembers = state
 	assert_not_null(plain)
 	assert_not_null(remembers, "a greeting for the party his boat carried")
