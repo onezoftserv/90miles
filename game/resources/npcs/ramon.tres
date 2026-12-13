@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="4_step"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+[ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="7_companion"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="8_role"]
 
 [sub_resource type="Resource" id="Rule_first_reef"]
 script = ExtResource("2_rule")
@@ -20,6 +22,11 @@ layout_ids = Array[StringName]([&"coast_cay"])
 route_id = &"esperanza_ii"
 min_island = 2
 max_island = 2
+
+[sub_resource type="Resource" id="Rule_last_island"]
+script = ExtResource("2_rule")
+min_island = 3
+last_island = true
 
 [sub_resource type="Resource" id="Condition_wood"]
 script = ExtResource("5_condition")
@@ -59,6 +66,132 @@ kind = 20
 target = 2
 ref_id = &"pescado_salao"
 
+[sub_resource type="Resource" id="Condition_photo"]
+script = ExtResource("5_condition")
+kind = 2
+ref_id = &"foto_del_hijo"
+scope = 0
+amount = 1.0
+
+[sub_resource type="Resource" id="Effect_take_photo"]
+script = ExtResource("6_effect")
+kind = 9
+ref_id = &"foto_del_hijo"
+
+[sub_resource type="Resource" id="Step_bring_photo"]
+script = ExtResource("4_step")
+id = &"bring_photo"
+description_es = "Llévale a Ramón la foto de la balsa azul."
+description_en = "Bring Ramón the photo from the blue raft."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_photo")])
+on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take_photo")])
+
+[sub_resource type="Resource" id="Effect_give_bidon"]
+script = ExtResource("6_effect")
+kind = 8
+ref_id = &"bidon"
+
+[sub_resource type="Resource" id="Effect_flag_photo"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"ramon_photo"
+
+[sub_resource type="Resource" id="Effect_unlock_knot"]
+script = ExtResource("6_effect")
+kind = 19
+ref_id = &"nudo_pescador"
+
+[sub_resource type="Resource" id="Effect_join"]
+script = ExtResource("6_effect")
+kind = 29
+ref_id = &"ramon"
+
+[sub_resource type="Resource" id="Quest_la_foto"]
+script = ExtResource("3_quest")
+id = &"ramon_la_foto"
+name_es = "La foto"
+name_en = "The photo"
+description_es = "El hijo de Ramón salió en una balsa azul hace tres años y no ha llama'o. Si la balsa aparece, adentro hay una foto clavada, y Ramón la quiere ver."
+description_en = "Ramón's son left on a blue raft three years ago and hasn't called. If the raft turns up, there's a photo nailed inside, and Ramón wants to see it."
+kind = 2
+steps = Array[ExtResource("4_step")]([SubResource("Step_bring_photo")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_bidon"), SubResource("Effect_flag_photo"), SubResource("Effect_unlock_knot"), SubResource("Effect_join")])
+
+[sub_resource type="Resource" id="Companion_ramon"]
+script = ExtResource("7_companion")
+parched_health_per_s = 0.5
+health_regen_per_s = 0.05
+flask_max = 100.0
+flask_sip = 20.0
+flask_sip_below = 60.0
+flask_fills = Dictionary[StringName, float]({
+&"coco": 30.0,
+&"rain_cup": 50.0,
+&"rum": 100.0,
+&"still_cup": 75.0,
+&"suero_casero": 60.0,
+&"well_cup": 75.0
+})
+seats = 1
+
+[sub_resource type="Resource" id="Condition_ramon_alive"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"companion_ramon_alive"
+
+[sub_resource type="Resource" id="Condition_rode_with_ramon"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"rode_with_ramon"
+
+[sub_resource type="Resource" id="Condition_no_photo"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"ramon_photo"
+negate = true
+
+[sub_resource type="Resource" id="Role_beach"]
+script = ExtResource("8_role")
+endings = Array[int]([0, 4])
+npc_state = 1
+slot = &"beach"
+dialogue_state = &"ending_beach"
+
+[sub_resource type="Resource" id="Role_pier"]
+script = ExtResource("8_role")
+endings = Array[int]([1])
+npc_state = 1
+slot = &"pier"
+dialogue_state = &"ending_pier"
+
+[sub_resource type="Resource" id="Role_chair"]
+script = ExtResource("8_role")
+endings = Array[int]([1])
+npc_state = 3
+slot = &"empty_chair"
+dialogue_state = &"ending_chair"
+
+[sub_resource type="Resource" id="Role_left"]
+script = ExtResource("8_role")
+endings = Array[int]([1])
+npc_state = 4
+slot = &"empty_chair"
+dialogue_state = &"ending_left_behind"
+
+[sub_resource type="Resource" id="Role_deck"]
+script = ExtResource("8_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_ramon_alive")])
+slot = &"deck"
+dialogue_state = &"ending_deck"
+
+[sub_resource type="Resource" id="Role_boat"]
+script = ExtResource("8_role")
+endings = Array[int]([1])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_rode_with_ramon"), SubResource("Condition_no_photo")])
+slot = &"pier"
+dialogue_state = &"ending_boat"
+
 [sub_resource type="Resource" id="Quest_la_nasa"]
 script = ExtResource("3_quest")
 id = &"ramon_la_nasa"
@@ -72,15 +205,18 @@ rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_lobster"), Su
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Un pescador de sesenta y un años que cuida sus nasas en el arrecife y a veces amarra La Esperanza II en la caleta del cayo de la costa. Habla despacio, y a to' el que pasa le pregunta por una balsa azul."
-description_en = "A fisherman of sixty-one who minds his traps on the reef and sometimes moors La Esperanza II in the coast cay's cove. He talks slowly, and asks everyone who passes about a blue raft."
+description_es = "Un pescador de sesenta y un años que cuida sus nasas en el arrecife, a veces amarra La Esperanza II en la caleta del cayo de la costa y espera en el último cayo antes de allá. Habla despacio, y a to' el que pasa le pregunta por una balsa azul."
+description_en = "A fisherman of sixty-one who minds his traps on the reef, sometimes moors La Esperanza II in the coast cay's cove and waits on the last cay before the other side. He talks slowly, and asks everyone who passes about a blue raft."
 category = 0
 age = 61
 dialogue_mode = 1
 dialogue_id = &"ramon_talk"
-spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_first_reef"), SubResource("Rule_cove")])
-max_per_run = 2
-quests = Array[ExtResource("3_quest")]([SubResource("Quest_la_nasa")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_first_reef"), SubResource("Rule_cove"), SubResource("Rule_last_island")])
+max_per_run = 3
+quests = Array[ExtResource("3_quest")]([SubResource("Quest_la_nasa"), SubResource("Quest_la_foto")])
+companion = SubResource("Companion_ramon")
+ending_flags = Array[StringName]([&"rode_with_ramon", &"ramon_photo", &"companion_ramon_alive", &"companion_ramon_left_behind"])
+ending_roles = Array[ExtResource("8_role")]([SubResource("Role_beach"), SubResource("Role_pier"), SubResource("Role_chair"), SubResource("Role_left"), SubResource("Role_deck"), SubResource("Role_boat")])
 id = &"ramon"
 name_es = "Ramón"
 name_en = "Ramón"

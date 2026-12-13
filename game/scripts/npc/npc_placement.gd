@@ -20,7 +20,8 @@ const LANDING_GAP: int = 3
 ## `island_id`, or null: an ON_GENERATE rule whose island range holds `index` and whose chains or
 ## handmade islands (la-caleta: `layout_ids`; when it names any) include the island's, and whose route (papo: `route_id`, when it names one)
 ## is among `offered_routes`, the routes the island offers. Chance and conditions are not rolled in
-## v1: a rule that matches always places.
+## v1: a rule that matches always places. la-foto: a `last_island` rule holds only on the journey's
+## last island.
 static func rule_for(npc: NpcData, island_id: StringName, index: int, offered_routes: Array[StringName] = []) -> NpcSpawnRuleData:
 	if npc == null or npc.presence != NpcData.Presence.STANDING:
 		return null
@@ -28,6 +29,8 @@ static func rule_for(npc: NpcData, island_id: StringName, index: int, offered_ro
 		if rule == null or rule.timing != NpcSpawnRuleData.Timing.ON_GENERATE:
 			continue
 		if index < rule.min_island or (rule.max_island > 0 and index > rule.max_island):
+			continue
+		if rule.last_island and not Journey.is_last(index):
 			continue
 		# la-caleta: a handmade island may be named instead (`layout_ids`); either list naming it holds.
 		var named: bool = rule.chain_ids.has(island_id) or rule.layout_ids.has(island_id)

@@ -5,6 +5,7 @@ extends GutTest
 ## stand on island 3 of the journey and nowhere else, his cell is beside the lobster traps on every
 ## sampled reef, and NpcTalk gives the lines in the order the spec says. The run with exactly 1
 ## player is in test_first_voices_solo.gd, a host and a client in test_first_voices_net.gd.
+## la-foto: he also waits on the last island with a second favour (test_la_foto*.gd).
 
 const RAMON: StringName = &"ramon"
 const REEF: StringName = &"reef_traps"
@@ -47,11 +48,14 @@ func test_ramon_is_data() -> void:
 	assert_eq(npc.presence, NpcData.Presence.STANDING)
 	# Re-pinned 2026-12-12 (la-caleta): a second rule stands him by La Esperanza II in the coast cay's
 	# cove, so he may stand on two islands of a run (the cove, then his traps on the first reef).
-	assert_eq(npc.max_per_run, 2)
-	assert_eq(npc.spawn_rules.size(), 2)
+	# Re-pinned 2026-12-13 (la-foto): a third rule waits for him on the last island, so he may stand
+	# on three islands of a run, and a second favour (his son's photo) follows the first.
+	assert_eq(npc.max_per_run, 3)
+	assert_eq(npc.spawn_rules.size(), 3)
 	assert_eq(npc.spawn_rules[0].poi_id, TRAPS)
 	assert_eq(npc.spawn_rules[1].route_id, &"esperanza_ii", "the cove's rule stands him by his boat")
-	assert_eq(npc.quests.size(), 1, "one favour")
+	assert_true(npc.spawn_rules[2].last_island, "the last island's rule")
+	assert_eq(npc.quests.size(), 2, "the nasa, then the photo")
 	assert_eq(npc.quests[0].id, QUEST)
 	assert_false(npc.quests[0].repeatable, "once a run")
 	assert_not_null(NpcLookData.of(RAMON), "his look file")
@@ -143,13 +147,14 @@ func test_the_libreta_lines_fit_the_libreta_card() -> void:
 			assert_lte(SignNote.wrap_count(text), LIBRETA_WRAP, "%s wraps to fit" % line.id)
 
 
-func test_the_rule_lets_him_stand_on_the_first_reef_only() -> void:
+func test_the_rules_let_him_stand_on_the_first_reef_and_the_last_island() -> void:
 	var npc := _npc()
 	var stands: Array[int] = []
 	for index: int in range(1, Journey.island_count() + 1):
 		if NpcPlacement.rule_for(npc, Journey.island_id(index), index) != null:
 			stands.append(index)
-	assert_eq(stands, [3] as Array[int], "island 3: the first reef of the journey")
+	# Re-pinned 2026-12-13 (la-foto): he also waits on the journey's last island.
+	assert_eq(stands, [3, Journey.island_count()] as Array[int], "island 3: the first reef of the journey, and the last island")
 	assert_eq(Journey.island_id(3), REEF)
 	assert_null(NpcPlacement.rule_for(npc, &"coast_cay", 3), "never on another chain")
 	# la-caleta: on the coast cay only when the island rolled his boat, and only as island 2.

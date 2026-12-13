@@ -9,6 +9,22 @@ item_id = &"receta_calafateo"
 poi_id = &"balsa_vacia"
 islands_per_run = 1
 
+[sub_resource type="Resource" id="Page_foto_hijo"]
+script = ExtResource("1_page")
+item_id = &"foto_del_hijo"
+poi_id = &"balsa_del_hijo"
+islands_per_run = 1
+from_island = 4
+scaled_by_finds = false
+
+[sub_resource type="Resource" id="Page_foto_vacia"]
+script = ExtResource("1_page")
+item_id = &"foto_del_hijo"
+poi_id = &"balsa_vacia"
+islands_per_run = 1
+from_island = 4
+scaled_by_finds = false
+
 [resource]
 script = ExtResource("2_table")
-pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo")])
+pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia")])
