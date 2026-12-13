@@ -6,6 +6,7 @@
 [sub_resource type="Resource" id="Song_son"]
 script = ExtResource("2_song")
 id = &"son"
+loop_id = &"song_son"
 name_es = "Son"
 name_en = "Son"
 call_es = "¡Un son pa' levantar a esta gente!"
@@ -18,6 +19,7 @@ morale_per_s = 0.2
 [sub_resource type="Resource" id="Song_guaguanco"]
 script = ExtResource("2_song")
 id = &"guaguanco"
+loop_id = &"song_guaguanco"
 name_es = "Guaguancó"
 name_en = "Guaguancó"
 call_es = "¡Guaguancó! ¡A trabajar con ritmo, caballero!"
@@ -31,6 +33,7 @@ work_factor = 1.25
 [sub_resource type="Resource" id="Song_bolero"]
 script = ExtResource("2_song")
 id = &"bolero"
+loop_id = &"song_bolero"
 name_es = "Bolero"
 name_en = "Bolero"
 call_es = "Un bolero, despacito, que el cuerpo también descansa."

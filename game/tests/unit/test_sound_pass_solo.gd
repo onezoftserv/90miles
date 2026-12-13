@@ -231,7 +231,10 @@ func test_solo_death_stops_every_loop() -> void:
 	# The summary queues the HUD (and its RunSounds) for freeing at the end of this frame.
 	await wait_frames(1)
 	assert_null(shell.hud)
-	assert_eq(AudioManager.playing_loops(), [] as Array[StringName], "nothing plays over the summary")
+	# 2026-12-13, change la-musica: the summary's ending theme is the shell's and plays on; every
+	# loop of the run stops.
+	assert_eq(_run_loops(), [] as Array[StringName], "nothing of the run plays over the summary")
+	assert_eq(AudioManager.playing_loops(), [AudioManager.bank.lost_music] as Array[StringName], "only the lost run's theme")
 
 
 func test_quitting_the_run_to_the_title_stops_every_loop() -> void:
@@ -240,4 +243,16 @@ func test_quitting_the_run_to_the_title_stops_every_loop() -> void:
 	assert_true(AudioManager.loop_playing(&"sea"))
 	shell.back_to_title()
 	assert_eq(shell.flow, GameShell.Flow.TITLE)
-	assert_eq(AudioManager.playing_loops(), [] as Array[StringName], "abandoning the run frees the HUD and its sounds at once")
+	# 2026-12-13, change la-musica: the title's loop comes back; every loop of the run stops.
+	assert_eq(_run_loops(), [] as Array[StringName], "abandoning the run frees the HUD and its sounds at once")
+	assert_true(AudioManager.loop_playing(AudioManager.bank.title_music), "the title's loop under the title")
+
+
+## The loops playing that are not the shell's own music (la-musica).
+func _run_loops() -> Array[StringName]:
+	var kept: Array[StringName] = AudioManager.bank.shell_music()
+	var ids: Array[StringName] = []
+	for id: StringName in AudioManager.playing_loops():
+		if not kept.has(id):
+			ids.append(id)
+	return ids
