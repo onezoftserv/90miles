@@ -305,6 +305,25 @@ static func carries_negator(data: CreatureData, body: PlayerBody) -> bool:
 	return false
 
 
+## los-erizos: true when `body` wears an item that one of `data`'s ITEM_WORN → NEGATE counters names
+## (tire sandals on the urchins): worn, not carried, so sandals in the bag protect no feet.
+static func wears_negator(data: CreatureData, body: PlayerBody) -> bool:
+	for counter: CreatureCounterData in data.counters:
+		if counter.trigger != CreatureCounterData.Trigger.ITEM_WORN or counter.response != CreatureCounterData.Response.NEGATE:
+			continue
+		for i: int in body.inventory.slots.size():
+			var slot := body.inventory.slots[i]
+			if slot.is_empty() or not slot.worn:
+				continue
+			if counter.item_ids.has(slot.item_id):
+				return true
+			for tag: DataEnums.ItemTag in counter.item_tags:
+				var item := body.inventory.item_for(slot.item_id)
+				if item != null and item.tags.has(tag):
+					return true
+	return false
+
+
 ## Takes one item of the player's held food (their inventory's first FOOD slot); &"" if none.
 func take_held(body: PlayerBody) -> StringName:
 	var id: StringName = body.inventory.held_food()
