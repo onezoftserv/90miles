@@ -69,6 +69,25 @@ func level_for(stay_s: float, stage: int, players: int = 1) -> int:
 	return level
 
 
+## Seconds of stay still to go, from `stay_s`, before `level` comes on an island at ramp `stage` for a
+## party of `players`: 0 once it has come, INF when it never comes (before `from_stage`, or a level
+## past the last threshold). Bots read it the way a person reads the norte's first line.
+func seconds_to(level: int, stay_s: float, stage: int, players: int = 1) -> float:
+	if level <= 0:
+		return 0.0
+	if stage < from_stage or level > after_s.size():
+		return INF
+	var stretch: float = 1.0 + maxf(party_stretch, 0.0) * maxi(players - 1, 0)
+	return maxf(after_s[level - 1] * stretch - stay_s, 0.0)
+
+
+## Seconds of stay still to go before the grey sky (`cloud_from_level`); INF when it never comes.
+func seconds_to_clouds(stay_s: float, stage: int, players: int = 1) -> float:
+	if cloud_from_level <= 0:
+		return INF
+	return seconds_to(cloud_from_level, stay_s, stage, players)
+
+
 ## The ramp stages a crossing out of an island at norte `level` adds (0 at level 0).
 func stages_at(level: int) -> int:
 	if level <= 0 or crossing_stages.is_empty():

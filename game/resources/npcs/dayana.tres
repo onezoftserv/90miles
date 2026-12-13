@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
 [ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="6_status"]
 [ext_resource type="Texture2D" path="res://assets/art/characters/status/splint_dayana.png" id="7_splint"]
+[ext_resource type="Texture2D" path="res://assets/art/items/aloe.png" id="chair_icon"]
 
 [sub_resource type="Resource" id="Rule_reef"]
 script = ExtResource("2_rule")
@@ -64,6 +65,7 @@ endings = Array[int]([1])
 npc_state = 2
 slot = &"empty_chair"
 dialogue_state = &"ending_chair"
+chair_icon = ExtResource("chair_icon")
 
 [resource]
 script = ExtResource("1_npc")

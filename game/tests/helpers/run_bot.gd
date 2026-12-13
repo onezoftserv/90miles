@@ -69,6 +69,7 @@ const NAILON: StringName = &"nailon"
 const JUG: StringName = &"plastic_jug"
 const POT: StringName = &"caldero"
 const STILL_RECIPE: StringName = &"destilador"
+const STILL_TUNING: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 const FIRE_RECIPE: StringName = &"small_fire"
 ## la-sequia: a still stands this far from the raft, its site and every other structure but a still,
 ## so no interact hold there (a deposit, a mend, the launch, the pot) is in reach of the still's
@@ -168,6 +169,11 @@ var knows_water: bool = false
 ## an experiment): it stops waiting for the cup as soon as the norte's first level comes (it still
 ## drinks, eats and picks up what is at hand).
 var norte_hurry: bool = false
+## el-recado: true (the default), a careful player that has heard the norte's first line sets no still
+## whose first cup would come after the grey sky, and only waits for a cup due before it
+## (NorteTuning.seconds_to_clouds), as a person who reads that line would. false (`--norte-read=0`,
+## el-norte's old bot) waits for any cup due before nightfall.
+var norte_read: bool = true
 var players: int = 1
 var run_seed: int = 1
 ## el-faro: the heading at a fork (the table's --heading): "first" keeps the deal's first offer and
@@ -2276,6 +2282,12 @@ func _set_still(agent: Agent) -> bool:
 		# down again before its first cup, the nailon torn for nothing. It goes up at dawn instead.
 		if sky.clock.time_of_day_s >= DayClock.NIGHT_START_S:
 			return false
+		# el-recado (on unless `--norte-read=0`): once the norte's first line has come, a still whose first cup
+		# would come after the grey sky is not set at all: the nailon and the hold for nothing.
+		if _clouds_left_s() <= STILL_TUNING.still_sun_s:
+			_still_after_s = INF
+			_note("peer %d: no still, the grey sky comes first" % agent.peer)
+			return false
 		var recipe := GameState.content.get_entry(&"recipes", STILL_RECIPE) as RecipeData
 		var site := _site()
 		var from: Vector2 = site.global_position if site != null else body.global_position
@@ -2374,7 +2386,18 @@ func _cup_worth_waiting(agent: Agent) -> bool:
 		return false
 	var wait_s: float = maxf(still.tuning.still_sun_s - still.sun_s, 0.0)
 	var daylight_left_s: float = DayClock.NIGHT_START_S - sky.clock.time_of_day_s
-	return wait_s < daylight_left_s
+	return wait_s < daylight_left_s and wait_s < _clouds_left_s()
+
+
+# el-recado (on unless `--norte-read=0`): seconds of stay before the norte's grey sky stops the still, for
+# a careful player that has heard the norte's first line (level 1 or more); INF otherwise.
+func _clouds_left_s() -> float:
+	if not norte_read or policy != Policy.ATTENTIVE or sky == null or sky.norte < 1:
+		return INF
+	var spawner := session.get_node_or_null(^"Creatures") as CreatureSpawner
+	if spawner == null:
+		return INF
+	return spawner.norte_tuning.seconds_to_clouds(spawner.world.stay_s, spawner.stage, spawner.norte_party)
 
 
 # Whether the bag takes one more of the still's cups.

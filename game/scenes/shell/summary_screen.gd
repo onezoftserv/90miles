@@ -13,6 +13,8 @@ extends Control
 ## and a line per island reached, unfinished after a death). After a landing this peer lived
 ## through, the landing card (LibretaEnding) plays first over the hidden panel; when it ends the
 ## panel shows under the heading "Llegaste: noventa millas" and the 0.8 s gate starts then.
+## las-estampas: the card is handed the ending's picture (EndingPicture, built here from this peer's
+## own summary) and draws it behind the scene's pages.
 
 signal home_requested
 signal restart_requested
@@ -274,11 +276,27 @@ func _play_ending(shown: RunSummary) -> void:
 	ending = ENDING_SCENE.instantiate() as LibretaEnding
 	add_child(ending)
 	ending.finished.connect(_on_ending_finished)
+	# las-estampas: the ending's picture behind its scene, drawn from this peer's own summary.
+	var picture: EndingPicture = picture_for(shown)
+	var scene_pages: int = shown.ending_pages.size() if picture != null else 0
 	# el-estrecho: the ending's scene first; a landing then reads the libreta back.
 	if shown.ending:
-		ending.play(shown.ending_pages + shown.libreta + shown.landing)
+		ending.play(shown.ending_pages + shown.libreta + shown.landing, scene_pages, picture)
 	else:
-		ending.play(shown.ending_pages)
+		ending.play(shown.ending_pages, scene_pages, picture)
+
+
+## las-estampas: the picture of `shown`'s ending, built from it, or null when the ending has none or
+## the run wrote no scene for it.
+static func picture_for(shown: RunSummary) -> EndingPicture:
+	if shown.ending_pages.is_empty():
+		return null
+	var art: EndingArtData = EndingArtData.of(shown.ending_id)
+	if art == null:
+		return null
+	var made := EndingPicture.new()
+	made.build(art, shown, GameState.content)
+	return made
 
 
 func _on_ending_finished() -> void:
