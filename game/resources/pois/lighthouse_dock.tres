@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_planks"]
+script = ExtResource("2_spawn")
+ref_id = &"driftwood"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 3
+group = &"muelle"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 3
+group = &"muelle"
+
+[sub_resource type="Resource" id="Resource_fenders"]
+script = ExtResource("2_spawn")
+ref_id = &"inner_tube"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 3
+group = &"muelle"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"lighthouse_dock"
+name_es = "El muelle"
+name_en = "The dock"
+description_es = "Cuatro horcones, unas tablas podrías, dos cámaras viejas de defensa y un bote de remos amarrao. Los remos no aparecen por ningún lao."
+description_en = "Four posts, a few rotten planks, two old inner tubes for fenders and a rowboat tied up. The oars are nowhere to be found."
+category = 5
+placement = 5
+needs_shoreline_access = true
+min_distance_tiles = 8
+anchor_terrain = Array[int]([3, 6])
+stands = true
+rows_behind = 1
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope"), SubResource("Resource_fenders")])
+features = Array[int]([10])

@@ -51,6 +51,10 @@ const LAUNCH_LINE_MAX: int = 27
 @export var route_starts: Dictionary[StringName, Vector2i] = {}
 ## la-red-fantasma: route id -> that starter POI's id (a PoiData id), drawn at its cell as decor.
 @export var route_start_pois: Dictionary[StringName, StringName] = {}
+## el-faro (island-generation "Standing POIs"): POI id -> the anchor cell of a placed POI whose data
+## says it stands (the keeper's house, the lighthouse, the well), drawn at its cell as decor under its
+## id and fitted there (PoiFittings). Written to the island text as `poi` lines.
+@export var poi_cells: Dictionary[StringName, Vector2i] = {}
 ## The island riders reach when a crossing from this one ends (an id in game/resources/islands/);
 ## empty when none is built yet, and the run ends with the summary instead.
 @export var next_island: StringName = &""

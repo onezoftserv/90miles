@@ -9,9 +9,11 @@ extends RefCounted
 ## size, land, zones and walk bands. `attempt_island` takes the chain as given.
 
 ## Layout rule -> painter (a class with a static `paint`). A new chain with an existing painter is
-## data only.
+## data only. el-faro: the lighthouse key is the reef's painter with its own numbers (a short, wide
+## spine: a compact oval), so its rule names the same painter.
 const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.REEF_RING: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
+	ChainData.LayoutRule.LIGHTHOUSE_ISLAND: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
 }
 ## la-red-fantasma: `starters` last, so the starter POIs' draws are their own and move no other stage.
 const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes", &"starters"]

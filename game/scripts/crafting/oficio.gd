@@ -266,6 +266,15 @@ func _hand_kit() -> void:
 	var items: Dictionary[StringName, int] = kit()
 	for id: StringName in items:
 		body.inventory.add(id, items[id])
+	# el-cinto: a wearable in the kit starts on (the Ex-militar's belt round the waist), one per place.
+	for id: StringName in items:
+		var item := body.inventory.item_for(id)
+		if item == null or item.equip_slot == ItemData.EquipSlot.NONE or body.inventory.worn_slot(item.equip_slot) >= 0:
+			continue
+		for i: int in body.inventory.slots.size():
+			if body.inventory.slots[i].item_id == id:
+				body.inventory.wear(i)
+				break
 
 
 ## Host: the run teaches this player `recipe_id` (a recipe file's id). False, changing nothing, for

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+
+[resource]
+script = ExtResource("1_poi")
+id = &"lighthouse_well"
+name_es = "El pozo"
+name_en = "The well"
+description_es = "Un brocal de piedra y un cubo amarrao a una soga larguísima. El agua sale fría y limpia, y no se acaba nunca; lo que se acaba es la paciencia esperando que suba el cubo."
+description_en = "A stone curb and a bucket tied to a very long rope. The water comes up cold and clean and never runs out; what runs out is your patience waiting for the bucket to come up."
+category = 1
+placement = 3
+min_distance_tiles = 6
+anchor_terrain = Array[int]([7])
+stands = true
+rows_behind = 1
+water_item_id = &"well_cup"
+water_refill = 1
+seconds_per_cup = 20.0
