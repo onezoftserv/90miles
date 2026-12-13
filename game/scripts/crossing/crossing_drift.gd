@@ -154,7 +154,12 @@ func is_navigator(body: PlayerBody) -> bool:
 	var practica := Practica.of(body)
 	if practica != null and practica.level(DataEnums.Skill.NAVIGATION) >= tuning.navigator_skill_level:
 		return true
-	return body.inventory != null and body.inventory.count_id(tuning.compass_item_id) > 0 and body.inventory.count_id(tuning.charts_item_id) > 0
+	if body.inventory == null or tuning.navigator_capabilities.is_empty():
+		return false
+	for capability: DataEnums.Capability in tuning.navigator_capabilities:
+		if body.inventory.capability_slot(capability) < 0:
+			return false
+	return true
 
 
 ## The overshoot line of `route` in tiles: 0 (never drifts) for a route with no current.

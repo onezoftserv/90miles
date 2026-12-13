@@ -11,14 +11,14 @@ ref_id = &"raft"
 
 [sub_resource type="Resource" id="Resource_compass"]
 script = ExtResource("2_condition")
-kind = 2
-ref_id = &"compass"
+kind = 4
+capability = 14
 scope = 0
 
 [sub_resource type="Resource" id="Resource_charts"]
 script = ExtResource("2_condition")
-kind = 2
-ref_id = &"charts"
+kind = 4
+capability = 15
 scope = 0
 
 [sub_resource type="Resource" id="Resource_maestro"]
@@ -41,8 +41,8 @@ children = Array[ExtResource("3_part")]([SubResource("Resource_maestro"), SubRes
 
 [sub_resource type="Resource" id="Resource_read_charts"]
 script = ExtResource("2_condition")
-kind = 2
-ref_id = &"charts"
+kind = 4
+capability = 15
 scope = 0
 
 [resource]

@@ -24,6 +24,9 @@ const SEEN: StringName = &"route_seen"
 ## sea) or in its searchlight; a second press is the launch it sees (SEEN).
 const SEEN_DAY: StringName = &"route_seen_day"
 const SEEN_LIGHT: StringName = &"route_seen_light"
+## las-cartas: a tool the route asks for by what it does (HAS_CAPABILITY): "Te falta con qué llevar el
+## timón." The id is the capability's number.
+const TOOL: StringName = &"route_tool"
 ## An item that starts a route this island does not offer (the binoculars where no cay is in sight).
 const NOT_HERE: StringName = &"route_not_here"
 const NOT_NOW: StringName = &"not_now"
@@ -51,6 +54,8 @@ static func of_condition(condition: ConditionData) -> Dictionary:
 			return reason(HOUR) if RouteSighting.is_window(condition) else reason(NOT_NOW)
 		K.HAS_ITEM:
 			return reason(ITEM, condition.ref_id) if not condition.negate else reason(NOT_NOW)
+		K.HAS_CAPABILITY:
+			return reason(TOOL, StringName(str(int(condition.capability)))) if not condition.negate else reason(NOT_NOW)
 		K.LIT_FIRE_NEARBY:
 			return reason(FIRE) if not condition.negate else reason(NOT_NOW)
 		K.METER_AT_LEAST:
@@ -92,6 +97,9 @@ static func line(key: StringName, ref: StringName, amount: int, words: HudText, 
 			return form % [_lower(words.meter_word(int(String(ref)) as DataEnums.Meter, locale)), amount]
 		STATUS:
 			return form % _lower(words.status_word(int(String(ref)) as DataEnums.Status, locale))
+		TOOL:
+			var phrase: String = words.tool_phrase(int(String(ref)) as DataEnums.Capability, locale)
+			return form % phrase if not phrase.is_empty() else words.refusal(NOT_NOW, locale)
 		BUILD:
 			var recipe := GameState.content.get_entry(&"recipes", ref) as RecipeData
 			return form % _lower(recipe.get_display_name(locale) if recipe != null else String(ref))

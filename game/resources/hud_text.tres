@@ -260,6 +260,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_seen_day": PackedStringArray("Si zarpas ahora, te ve la lancha y viene.", "Set off now and the patrol sees you and comes."),
 &"route_seen_light": PackedStringArray("Con la luz encima te ven y vienen. Espera.", "With the light on you they'd see and come. Wait."),
 &"route_status": PackedStringArray("Con %s, ni lo pienses.", "Not with %s."),
+&"route_tool": PackedStringArray("Te falta con qué %s.", "You need something to %s."),
 &"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
