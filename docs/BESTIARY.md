@@ -161,6 +161,8 @@ The same species, the laughing gull Cubans call *galleguito*, and the same attit
 
 **Behavior.** Static mounds on dunes; stepping on one gives **burning** 10 s (3 damage/s, speed −30%). Aloe cures.
 
+*Built in `lo-que-se-pisa` (2026-12-13) as venom instead: 2 damage and poison draining 10 health over 20 s; tire sandals negate it.*
+
 **Reference.** Floor traps.
 
 ---
