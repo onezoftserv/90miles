@@ -24,3 +24,10 @@ extends DataPart
 @export var weight: float = 1.0
 ## The entry is eligible only when all hold.
 @export var conditions: Array[ConditionData] = []
+
+
+## las-malas-palabras: the body in `locale` (English falls back to Spanish), clean when this install
+## asked for soft speech (Habla.soft).
+func body_in(locale: String = "es") -> String:
+	var english: bool = locale.begins_with("en") and not body_en.is_empty()
+	return Habla.pick(body_en if english else body_es, body_en_soft if english else body_es_soft)

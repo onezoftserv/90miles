@@ -45,9 +45,7 @@ func text(slot: int, locale: String = "es") -> String:
 	var line := _line(slot)
 	if line == null:
 		return ""
-	if locale.begins_with("en") and not line.text_en.is_empty():
-		return line.text_en
-	return line.text_es
+	return line.text_in(locale)
 
 
 func line_id(slot: int) -> StringName:

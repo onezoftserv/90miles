@@ -15,6 +15,8 @@ signal abandon_confirmed
 signal display_changed
 signal flashes_changed
 signal volume_changed
+## las-malas-palabras: "Sin malas palabras" changed in the run menu's Ajustes.
+signal speech_changed
 
 enum Role {
 	SOLO,
@@ -156,6 +158,7 @@ func open_settings() -> void:
 	screen.display_changed.connect(display_changed.emit)
 	screen.flashes_changed.connect(flashes_changed.emit)
 	screen.volume_changed.connect(volume_changed.emit)
+	screen.speech_changed.connect(speech_changed.emit)
 
 
 func open_controls() -> void:

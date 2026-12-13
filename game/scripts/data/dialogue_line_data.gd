@@ -22,3 +22,12 @@ extends DataPart
 @export var slot: StringName = &""
 ## The line plays only when all hold.
 @export var conditions: Array[ConditionData] = []
+
+
+## las-malas-palabras: the line in `locale` ("en" falls back to Spanish when the English is empty),
+## its clean variant when this install asked for soft speech (Habla.soft) or `soft` is true.
+func text_in(locale: String = "es", soft: bool = false) -> String:
+	var english: bool = locale.begins_with("en") and not text_en.is_empty()
+	var normal: String = text_en if english else text_es
+	var clean: String = text_en_soft if english else text_es_soft
+	return clean if (soft or Habla.soft) and not clean.is_empty() else normal

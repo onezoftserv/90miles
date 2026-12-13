@@ -70,8 +70,8 @@ static func header(entry: Dictionary, locale: String = "es") -> String:
 static func text(entry: Dictionary, locale: String = "es") -> String:
 	var english: String = entry.get("en", "")
 	if locale.begins_with("en") and not english.is_empty():
-		return english
-	return entry.get("es", "")
+		return Habla.pick(english, entry.get("en_soft", ""))
+	return Habla.pick(entry.get("es", ""), entry.get("es_soft", ""))
 
 
 ## The promise this run opens on: (run seed + slot) modulo the pool, so slots differ.
@@ -204,4 +204,6 @@ static func _entry(index: int, day: int, mile: int, line: DialogueLineData) -> D
 		"id": line.id if line != null else &"",
 		"es": line.text_es if line != null else "",
 		"en": line.text_en if line != null else "",
+		"es_soft": line.text_es_soft if line != null else "",
+		"en_soft": line.text_en_soft if line != null else "",
 	}

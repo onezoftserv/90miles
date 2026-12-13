@@ -152,7 +152,7 @@ static func fills(wanted: int, fate: int) -> bool:
 
 
 static func _text(line: DialogueLineData, locale: String) -> String:
-	return line.text_en if locale == "en" and not line.text_en.is_empty() else line.text_es
+	return line.text_in(locale)
 
 
 ## The shell's one call at the run's end: `summary` gets its ending and the scene's pages. A
