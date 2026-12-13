@@ -29,7 +29,8 @@ var started: Array = []
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
-	WeatherManager.sky.start_at(200.0)
+	# las-prendas: the afternoon after the calm's midday glare (10:00-16:00), so the binoculars see.
+	WeatherManager.sky.start_at(320.0)
 	started.clear()
 
 

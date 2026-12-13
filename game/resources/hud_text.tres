@@ -274,6 +274,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_item": PackedStringArray("Te falta: %s.", "You need: %s."),
 &"route_meter": PackedStringArray("Te falta %s: hace falta %d.", "Not enough %s: it takes %d."),
 &"route_night": PackedStringArray("Eso es de noche.", "That's at night."),
+&"route_glare": PackedStringArray("Con esta resolana no se ve na'. Hacen falta espejuelos.", "Can't see a thing in this glare. You need sunglasses."),
 &"route_not_here": PackedStringArray("Aquí eso no sirve de na'.", "That's no good here."),
 &"route_passed": PackedStringArray("El barco siguió de largo.", "The boat kept going."),
 &"route_passed_by": PackedStringArray("%s siguió de largo. ¿No te vio, o no quiso?", "%s went by. Didn't see you, or didn't want to?"),

@@ -26,10 +26,12 @@ func test_binoculars_and_swim_loads_from_data() -> void:
 	assert_eq(route.starter_id, &"binoculars")
 	assert_false(route.starts_discovered)
 	# los-prismaticos: found with the binoculars in hand, on a clear day.
-	assert_eq(route.discover_conditions.size(), 2)
+	# las-prendas: and not through the scorching calm's midday glare.
+	assert_eq(route.discover_conditions.size(), 3)
 	assert_eq(route.discover_conditions[0].kind, ConditionData.Kind.HAS_ITEM)
 	assert_eq(route.discover_conditions[0].ref_id, &"binoculars")
 	assert_eq(route.discover_conditions[1].kind, ConditionData.Kind.WEATHER_IS_CLEAR)
+	assert_eq(route.discover_conditions[2].kind, ConditionData.Kind.BINOCULARS_SEE)
 	assert_eq(route.rider_requirements.size(), 2)
 	assert_true(route.riders_swim)
 	assert_false(route.name_es.is_empty())
