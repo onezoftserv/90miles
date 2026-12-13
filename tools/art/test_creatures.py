@@ -171,7 +171,7 @@ class CreatureArtTest(unittest.TestCase):
                     self.assertIn(layer["from"], recipe["sources"])
         self.assertEqual(sorted(ids), [
             "aguaviva", "cutter", "dinghy", "dolphin_pod", "el_tigre", "erizos", "fisherman_dog", "fishing_boat", "gull_colony", "hormigas",
-            "hutia", "jejenes", "land_crab", "morena", "mosquitos", "patrol_boat", "picua", "platino", "raya", "reef_shark", "seagull",
+            "hutia", "jejenes", "land_crab", "manzanillo_arbol", "morena", "mosquitos", "patrol_boat", "picua", "platino", "raya", "reef_shark", "seagull",
             "seagull_flight", "stray_dog",
             "turtle", "wreck",
         ])

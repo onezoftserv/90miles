@@ -175,6 +175,8 @@ The same species, the laughing gull Cubans call *galleguito*, and the same attit
 
 **Reference.** Unidentified potions in SPD/Brogue.
 
+**Built** (`el-manzanillo`, 2026-12-13): `manzanillo_arbol` on the brush of half the coast cays and reefs; in a squall its sap gives Quemao (the guao's burn: 5 health over 10 s from the last second under it), which aloe cures.
+
 ---
 
 ## Human

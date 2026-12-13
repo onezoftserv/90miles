@@ -7,6 +7,9 @@ extends CreatureBrain
 ## player a lit fire's light covers when the data has a SMOKE counter (the smoke keeps them off).
 ## HOVER while nobody is in it, BITE while someone is. Fire-shy clouds (a FIRE_LIGHT → DISPERSE
 ## counter) are also thinned by the spawner when a fire is lit, like the crabs.
+## el-manzanillo: an APPLY_STATUS aura effect is started on every player under it while its own
+## conditions hold (the manchineel tree's sap burns in the rain: WEATHER_IS squall); started again
+## each tick, so it runs its seconds again from the moment the player steps out.
 ##
 ## Borrowed (la-plaga design.md): Brogue CE's and DCSS's gas clouds (an area that works on whoever
 ## stands in it, `updateGas`, `cloud_struct`), without the spreading; Don't Starve Together's
@@ -43,8 +46,13 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		enter(State.BITE)
 	for body: PlayerBody in inside:
 		for effect: EffectData in creature.data.aura_effects:
-			if effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.meter != DataEnums.Meter.NONE:
+			if effect == null:
+				continue
+			if effect.kind == EffectData.Kind.METER_ADD and effect.meter != DataEnums.Meter.NONE:
 				body.meters.add(effect.meter, effect.amount * delta, creature.data.id)
+			elif effect.kind == EffectData.Kind.APPLY_STATUS:
+				# Its own conditions are checked by the applier (the rain for the manchineel).
+				EffectApplier.apply(effect, body, body)
 		bitten_s += delta
 
 

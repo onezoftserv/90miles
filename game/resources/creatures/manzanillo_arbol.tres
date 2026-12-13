@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/manzanillo_arbol_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_grows"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([1, 3])
+terrain = Array[int]([7])
+count = Vector2i(1, 1)
+chance = 0.5
+hostile = false
+
+[sub_resource type="Resource" id="Resource_rain"]
+script = ExtResource("5_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Resource_sap"]
+script = ExtResource("4_effect")
+kind = 4
+meter = 6
+status = 7
+amount = -5.0
+duration_s = 10.0
+conditions = Array[ExtResource("5_condition")]([SubResource("Resource_rain")])
+
+[resource]
+script = ExtResource("1_creature")
+id = &"manzanillo_arbol"
+name_es = "Manzanillo"
+name_en = "Manchineel tree (manzanillo)"
+sight_line_es = "Buena sombra, manzanitas verdes... Ojo, que es un manzanillo."
+sight_line_en = "Good shade, little green apples... Careful, it's a manchineel."
+description_es = "El árbol más jodío del Caribe. Los españoles le decían la manzanita de la muerte. Seco no hace na', pero cuando llueve, la leche que gotea de sus hojas te quema el cuero."
+description_en = "The nastiest tree in the Caribbean. The Spaniards called it the little apple of death. Dry it does nothing, but when it rains, the milk dripping off its leaves burns your skin."
+hint_es = "Cuando llueva, no te metas debajo. Busca otro techo. La sábila alivia la quemadura."
+hint_en = "When it rains, don't shelter under it. Find another roof. Aloe soothes the burn."
+category = 3
+sprite_frames = ExtResource("9_frames")
+domains = Array[int]([0])
+behavior = 7
+disposition = 3
+visibility = 0
+area_radius_tiles = 1.5
+party_rate_mult_per_extra_player = 1.0
+aura_effects = Array[ExtResource("4_effect")]([SubResource("Resource_sap")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_grows")])
