@@ -18,12 +18,13 @@
 
 - [x] 4.1 The careful bot's cup wait ends under the grey sky (`SolarStill.sunny()`); `--norte-hurry=1` (`RunBot._hurried()`, an experiment) ends it at level 1
 - [x] 4.2 The run line prints the highest level reached on each island (`norte=[...]`)
+- [x] 4.3 The bot's lit fires are pruned through an untyped loop before they are stepped (a fire freed with its island stalled a run at sea in a loop of script errors)
 
 ## 5. Tests and measure
 
 - [x] 5.1 `test_el_norte_solo.gd` (1 player, offline): data, levels, sync, the solo stay, the rougher roll, the grey sky on the still, the rack and the screen, the HUD line and hint, a downed player
 - [x] 5.2 Tune with the run bot (careful solo with the still) and measure every la-medida row; write the table in design.md "Result"
-- [x] 5.3 `test_run_bot.gd`'s pinned seed still passes in the GUT context
+- [x] 5.3 `test_run_bot.gd`'s pinned seed still passes in the GUT context (re-pinned 39 to 14)
 - [x] 5.4 Import twice, smoke, full GUT
 
 ## 6. Docs

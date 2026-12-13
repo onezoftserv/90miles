@@ -545,9 +545,16 @@ func _step() -> void:
 		var still := node as SolarStill
 		if still != null and not still.is_queued_for_deletion():
 			still.advance(delta)
-	for fire: Fire in _bot_fires.duplicate():
+	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
+	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
+	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
+	var lit: Array[Fire] = []
+	for item: Variant in _bot_fires:
+		if is_instance_valid(item) and not (item as Fire).is_queued_for_deletion():
+			lit.append(item as Fire)
+	_bot_fires = lit
+	for fire: Fire in lit.duplicate():
 		if not is_instance_valid(fire) or fire.is_queued_for_deletion():
-			_bot_fires.erase(fire)
 			continue
 		fire.advance(delta)
 		if is_instance_valid(fire) and not fire.is_queued_for_deletion() and fire.pot != null:
