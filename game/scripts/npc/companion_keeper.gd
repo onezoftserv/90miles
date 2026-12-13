@@ -1226,7 +1226,8 @@ func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> Strin
 # Host, la-jama: whether a companion eats `item` from `by`'s hand: nothing harmful (raw, poisonous),
 # no plant the party has not named, nothing rotten.
 func _eats(item: ItemData, by: PlayerBody) -> bool:
-	if CompanionVitals.harmful_food(item) or PlantLooks.hides(item, session()):
+	var record: RunRecord = session().run_record if session() != null else null
+	if CompanionVitals.harmful_food(item, record) or PlantLooks.hides(item, session()):
 		return false
 	return Spoilage.state_at(by, by.held_slot) != Spoilage.State.PODRIDO
 
