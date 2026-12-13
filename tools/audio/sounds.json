@@ -458,6 +458,17 @@
       ]
     },
     {
+      "id": "moray_bite",
+      "folder": "sfx",
+      "length_s": 0.45,
+      "about": "el-golpe, la-morena 2.1: the moray bites and sinks: a hard jaw snap, then a small splash as it ducks back in.",
+      "parts": [
+        {"wave": "noise", "freq": 20000, "seed": 613, "highpass": 1800, "lowpass": 9000, "length": 0.035, "volume": 0.8, "env": {"attack": 0.001, "decay": 0.02, "sustain": 0.2, "release": 0.01}},
+        {"wave": "square", "freq": 220, "to": 90, "length": 0.05, "volume": 0.35, "env": {"attack": 0.001, "decay": 0.03, "sustain": 0.2, "release": 0.015}},
+        {"wave": "noise", "freq": 20000, "seed": 617, "highpass": 400, "lowpass": 3200, "start": 0.12, "length": 0.3, "volume": 0.4, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.3, "release": 0.15}}
+      ]
+    },
+    {
       "id": "jelly_sting",
       "folder": "sfx",
       "length_s": 0.35,

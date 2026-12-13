@@ -11,6 +11,6 @@ Third DST pass, built 2026-12-11 without owner answers (calls in proposal.md). D
 
 ## 2. After playing
 
-- [ ] 2.1 A bite sound and a splash as it sinks.
-- [ ] 2.2 Sprite frames from DawnLike or kitbashed, to replace the drawn shape.
+- [x] 2.1 A bite sound and a splash as it sinks: `moray_bite` on SINK (`el-golpe`, 2026-12-13).
+- [x] 2.2 Sprite frames from DawnLike or kitbashed, to replace the drawn shape: hand-drawn by `art-bestiario` (#187).
 - [ ] 2.3 Lionfish and sea snake as more `HIDDEN_AMBUSH` files (BESTIARY 19, 23).
