@@ -21,3 +21,18 @@ static func standard() -> ShelterArtData:
 ## The shelter of the layout `layout_id`, or null for none.
 func shelter_for(layout_id: StringName) -> PackedScene:
 	return shelters.get(layout_id, null) as PackedScene
+
+
+## el-faro: the shelter of `layout`: by its id, else by the chain it was generated from (a generated
+## island's id is `<chain>_<index>`, so a chain's islands share its entry), or null for none.
+func shelter_of(layout: IslandLayoutData) -> PackedScene:
+	if layout == null:
+		return null
+	var scene: PackedScene = shelter_for(layout.id)
+	return scene if scene != null else shelter_for(IslandSource.source_id(layout))
+
+
+## el-faro: whether the shaded cells of the layout named `layout_name`, generated from `chain_name`
+## (its own name for a handmade one), take the hut shade.
+func hut_shade_for(layout_name: StringName, chain_name: StringName) -> bool:
+	return hut_shade.get(layout_name, false) or hut_shade.get(chain_name, false)

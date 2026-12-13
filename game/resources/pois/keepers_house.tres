@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 3
+group = &"casa"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"keepers_house"
+name_es = "La casa del farero"
+name_en = "The keeper's house"
+description_es = "Paredes de cal, techo de tejas y un portal con sombra. Adentro, en la pared, nombres rayaos con un clavo, uno debajo del otro; algunos 'tán tachaos con otra letra."
+description_en = "Whitewashed walls, a tiled roof and a shady porch. Inside, on the wall, names scratched with a nail, one under the other; some are crossed out in a different hand."
+category = 2
+placement = 3
+min_distance_tiles = 8
+anchor_terrain = Array[int]([7])
+anchor_min_water_tiles = 5
+shade_tiles = 1
+stands = true
+rows_behind = 3
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rope")])
+features = Array[int]([1, 2, 4])

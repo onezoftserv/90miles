@@ -314,6 +314,20 @@ static func _reach(poi: PoiData) -> int:
 	return reach
 
 
+## el-faro: the cells a standing POI's art covers behind its base (PoiData.rows_behind): the rows
+## north of its shade block, as wide as the block, else north of its anchor, three wide.
+static func behind_cells(poi: PoiData, anchor: Vector2i) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	if not poi.stands or poi.rows_behind <= 0:
+		return cells
+	var half: int = maxi(1, poi.shade_tiles)
+	var north: int = anchor.y - maxi(0, poi.shade_tiles)
+	for dy: int in range(1, poi.rows_behind + 1):
+		for dx: int in range(-half, half + 1):
+			cells.append(Vector2i(anchor.x + dx, north - dy))
+	return cells
+
+
 # The POI's cells: its anchor, then its shade, pick-ups and palms.
 static func _cells_of(anchor: Vector2i, pieces: Dictionary) -> Array[Vector2i]:
 	var cells: Array[Vector2i] = [anchor]
@@ -419,9 +433,17 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 		for cell: Vector2i in shade:
 			if cell != anchor:
 				taken[grid.index_of(cell)] = true
-	# la-tabla: a POI's workbench stands on its anchor, so nothing of its loot is laid there.
-	if poi.features.has(PoiData.Feature.WORKBENCH):
+	# la-tabla: a POI's workbench stands on its anchor, so nothing of its loot is laid there. el-faro:
+	# so does a standing POI's structure (the well, the lighthouse).
+	if poi.features.has(PoiData.Feature.WORKBENCH) or poi.stands:
 		taken[grid.index_of(anchor)] = true
+	# el-faro: the cells the standing structure's art covers behind its base stay clear.
+	for cell: Vector2i in behind_cells(poi, anchor):
+		if not grid.has(cell):
+			continue
+		if taken.has(grid.index_of(cell)):
+			return {}
+		taken[grid.index_of(cell)] = true
 	var found: Array[Dictionary] = []
 	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0:
 		found.append({

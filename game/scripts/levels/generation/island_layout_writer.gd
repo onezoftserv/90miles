@@ -6,6 +6,8 @@ extends RefCounted
 ## parajes-del-arrecife: a generated island dressed with parajes (ParajeDresser.generated) also
 ## writes what the dressing stood (tide pools, decor, signs, creatures and the shelter's shade) in
 ## lines of its own after the rest; an island as generated has none, so its text stays as it was.
+## el-faro: a placed POI whose data says it stands keeps its anchor in a `poi` line (none on an island
+## without one, so every reef keeps its hash).
 
 const T := DataEnums.Terrain
 const LEGEND: String = "legend"
@@ -120,6 +122,11 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	for route_id: StringName in placer.starters:
 		layout.route_starts[route_id] = placer.starters[route_id]["anchor"]
 		layout.route_start_pois[route_id] = placer.starters[route_id]["id"]
+	# el-faro: where each placed POI that stands is (the keeper's house, the lighthouse, the well).
+	for placed: Dictionary in placer.pois:
+		var poi := catalog.get_entry(&"pois", placed["id"]) as PoiData
+		if poi != null and poi.stands:
+			layout.poi_cells[placed["id"]] = placed["anchor"]
 	layout.pickups = pickups
 	layout.chain_family = chain.family
 	layout.set_meta(CHAIN_META, chain.id)
@@ -173,6 +180,7 @@ static func write(layout: IslandLayoutData) -> String:
 		lines.append("pickup %s %s %d %d %s %.4f" % [entry.glyph, entry.item_id, entry.count, entry.respawn, entry.group, entry.party_scaling_per_extra_player])
 	lines.append("routes %s" % ",".join(PackedStringArray(layout.route_ids)))
 	lines.append_array(_start_lines(layout))
+	lines.append_array(_poi_lines(layout))
 	lines.append("family %d" % layout.chain_family)
 	lines.append("chain %s" % layout.get_meta(CHAIN_META, &""))
 	lines.append("id %s" % layout.id)
@@ -220,6 +228,20 @@ static func _start_lines(layout: IslandLayoutData) -> PackedStringArray:
 	return lines
 
 
+# el-faro: one `poi <id> <x> <y>` line a standing POI, by POI id as text; none on an island without
+# one, whose text (and hash) stays as it was.
+static func _poi_lines(layout: IslandLayoutData) -> PackedStringArray:
+	var ids: Array[String] = []
+	for poi_id: StringName in layout.poi_cells:
+		ids.append(String(poi_id))
+	ids.sort()
+	var lines := PackedStringArray()
+	for id: String in ids:
+		var cell: Vector2i = layout.poi_cells[StringName(id)]
+		lines.append("poi %s %d %d" % [id, cell.x, cell.y])
+	return lines
+
+
 ## The island hash: the SHA-256 of the canonical text, 64 lowercase hex characters.
 static func digest(layout: IslandLayoutData) -> String:
 	return write(layout).sha256_text()
@@ -252,6 +274,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	var creatures: Dictionary[String, StringName] = {}
 	var starts: Dictionary[StringName, Vector2i] = {}
 	var start_pois: Dictionary[StringName, StringName] = {}
+	var poi_cells: Dictionary[StringName, Vector2i] = {}
 	var seen: Dictionary[String, bool] = {}
 	for k: int in range(legend + 1, lines.size()):
 		var line: String = lines[k]
@@ -307,6 +330,14 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 					return null
 				starts[route_id] = Vector2i(parts[2].to_int(), parts[3].to_int())
 				start_pois[route_id] = StringName(parts[1])
+			"poi":
+				# el-faro: a standing POI and its anchor; one line a POI, naming one the catalog has.
+				if parts.size() != 3 or parts[0].is_empty() or not parts[1].is_valid_int() or not parts[2].is_valid_int():
+					return null
+				var poi_id := StringName(parts[0])
+				if poi_cells.has(poi_id) or catalog.get_entry(&"pois", poi_id) == null:
+					return null
+				poi_cells[poi_id] = Vector2i(parts[1].to_int(), parts[2].to_int())
 			"family":
 				if not value.is_valid_int():
 					return null
@@ -349,7 +380,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				layout.set_meta(IslandLayout.SHELTER_META, value)
 			_:
 				return null
-		if key != "terrain" and key != "pickup" and key != "start":
+		if key != "terrain" and key != "pickup" and key != "start" and key != "poi":
 			if seen.has(key):
 				return null
 			seen[key] = true
@@ -361,6 +392,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	layout.creature_glyphs = creatures
 	layout.route_starts = starts
 	layout.route_start_pois = start_pois
+	layout.poi_cells = poi_cells
 	if not _dress(layout, catalog):
 		return null
 	if not IslandLayout.build(layout).problems().is_empty():

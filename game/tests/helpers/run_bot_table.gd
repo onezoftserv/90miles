@@ -42,18 +42,21 @@ static func run_line(report: Dictionary) -> String:
 	var thirst: PackedStringArray = []
 	var rafts: PackedStringArray = []
 	var nortes: PackedStringArray = []
+	# el-faro: the islands the run went through (a fork shows which way it went).
+	var path: PackedStringArray = []
 	for stop: Dictionary in report["stops"]:
 		stays.append("%.0f" % float(stop["ashore_s"]))
 		thirst.append("%.0f" % float(stop["min_thirst"]))
 		rafts.append("%.0f" % float(stop["raft_in"]))
 		nortes.append("%d" % int(stop.get("norte", 0)))
+		path.append(String(stop["id"]))
 	var left: PackedStringArray = []
 	for id: Variant in report["left"]:
 		left.append("%s×%d" % [id, int(report["left"][id])])
-	return "RUNBOT run seed=%d policy=%s players=%d %s cause=%s game_s=%.0f islands=%d stays=[%s] min_thirst=[%s] raft_in=[%s] mends=%d builds=%d captures=%d alive=%d left=[%s] norte=[%s] wall_ms=%d" % [
+	return "RUNBOT run seed=%d policy=%s players=%d %s cause=%s game_s=%.0f islands=%d stays=[%s] min_thirst=[%s] raft_in=[%s] mends=%d builds=%d captures=%d alive=%d left=[%s] norte=[%s] path=[%s] wall_ms=%d" % [
 		report["seed"], report["policy"], report["players"], "WIN" if report["won"] else "LOSS", report["cause"],
 		report["game_s"], report["islands"], ",".join(stays), ",".join(thirst), ",".join(rafts), report["mends"],
-		report["builds"], report["captures"], report["alive"], " ".join(left), ",".join(nortes), int(report.get("wall_ms", 0))]
+		report["builds"], report["captures"], report["alive"], " ".join(left), ",".join(nortes), ",".join(path), int(report.get("wall_ms", 0))]
 
 
 static func stop_line(stop: Dictionary) -> String:

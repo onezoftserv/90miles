@@ -2043,6 +2043,7 @@ func _spawn_pickup(data: Variant) -> Node:
 	var from: Variant = info.get("from")
 	if from is Vector2 and from.is_finite():
 		item.fly_from = from
+	item.attach_sync()
 	return item
 
 

@@ -8,6 +8,8 @@ extends GutTest
 ## built again on the third reef) → 55 → the landing.
 ## Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, so a raft refused at 5 takes one mend to
 ## 40, not two of 20 to 45, and 40 less the next wear of 40 loses it one reef sooner.
+## el-faro (2026-12-13): island 4 is now a fork; unturned, run seed 1 sails its first offer, the
+## lighthouse key, so the lone balsero crosses the lighthouse on the way. The raft's numbers are the same.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const REEF: StringName = &"reef_traps"
@@ -100,16 +102,21 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 	var integrity: float = 0.0
 	for index: int in range(1, 7):
 		assert_eq(travel.history.current_index(), index, "island %d" % index)
-		assert_eq(travel.history.current_id(), Journey.island_id(index), "island %d is the journey's" % index)
+		# el-faro: island 4 is a fork (the reef or the lighthouse key); unturned, the party sails the
+		# seed's first offer, which for run seed 1 is the lighthouse.
+		var island_id: StringName = travel.heading_for(index)
+		assert_eq(travel.history.current_id(), island_id, "island %d is the journey's" % index)
+		if index == 4:
+			assert_eq(island_id, &"lighthouse_caridad", "run seed 1 deals the lighthouse first at the fork")
 		assert_eq(travel.islands_reached, index)
 		assert_eq(shell.island.journey_index, index, "the island knows its number")
 		assert_false(travel.landed, "not landed on island %d" % index)
 		assert_ne(travel.check(), IslandTravel.Outcome.OVER, "the run goes on at island %d" % index)
 		if index >= 3:
-			var expected: Dictionary = IslandSource.resolve(REEF, index, RUN_SEED)
+			var expected: Dictionary = IslandSource.resolve(island_id, index, RUN_SEED)
 			assert_true(expected["chain"], "island %d is generated" % index)
-			assert_eq(shell.island.layout.id, StringName("reef_traps_%d" % index))
-			assert_eq(IslandSource.hash_of(shell.island.layout), expected["island_hash"], "the reef of run seed 1, island %d" % index)
+			assert_eq(shell.island.layout.id, StringName("%s_%d" % [island_id, index]))
+			assert_eq(IslandSource.hash_of(shell.island.layout), expected["island_hash"], "the island of run seed 1 at %d" % index)
 		else:
 			# los-parajes: the handmade islands are dressed from the run seed, and carry its hash.
 			var drawn: Dictionary = IslandSource.resolve(Journey.island_id(index), index, RUN_SEED)
