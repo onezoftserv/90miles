@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/tanque_55.png" id="icon_tanque_55"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_tanque_55")
+description_es = "Un tanque de aceite abollao, de los chiquitos, vacío y con la tapa enroscá. Uno solo no flota a nadie; cuatro amarraos debajo de un almendrón, flotan un carro entero."
+description_en = "A dented oil drum, one of the small ones, empty and with its cap screwed on. One alone floats nobody; four lashed under an almendrón float a whole car."
+category = 4
+tags = Array[int]([4])
+stack_size = 4
+weight = 2.0
+spawn_weight = 0.0
+id = &"tanque_55"
+name_es = "Tanque abollao"
+name_en = "Dented drum"

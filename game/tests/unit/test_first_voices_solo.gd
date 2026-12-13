@@ -88,7 +88,13 @@ func test_he_stands_on_island_three_only_beside_the_traps() -> void:
 	var ramon := _ramon(shell)
 	assert_not_null(ramon, "on the first reef")
 	assert_eq(ramon.get_parent(), shell.session, "in the session, with the island's furniture")
-	assert_eq(get_tree().get_nodes_in_group(NpcBody.GROUP).size(), 1, "one Ramón")
+	# 2026-12-12, la-tabla and el-almendron: the reef's route draws moved, and seed 7's first reef now
+	# offers the wreck, so Papo stands there too; only Ramón is counted.
+	var ramones: int = 0
+	for node: Node in get_tree().get_nodes_in_group(NpcBody.GROUP):
+		if node is NpcBody and (node as NpcBody).data != null and (node as NpcBody).data.id == RAMON:
+			ramones += 1
+	assert_eq(ramones, 1, "one Ramón")
 	var chain := GameState.content.get_entry(&"chains", REEF) as ChainData
 	var island: GeneratedIsland = IslandSource.generated_island(chain, 3, RUN_SEED, GameState.content)
 	var anchor: Vector2i = NpcPlacement.anchor_of(island.pois, &"lobster_traps")

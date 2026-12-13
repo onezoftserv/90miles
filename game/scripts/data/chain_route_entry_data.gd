@@ -14,6 +14,10 @@ extends DataPart
 @export var chance: float = 1.0
 ## POI id that anchors and starts the route here (forced into the island when rolled).
 @export var starter_poi_id: StringName = &""
+## la-tabla, el-almendron: the route is offered only when its starter POI found a place (the rental
+## shack holds the boards, the beached car is the carrier). Unset, a missed starter leaves the route
+## offered with its carrier by the raft site (la-red-fantasma).
+@export var starter_required: bool = false
 ## NPC id of the carrier or giver here.
 @export var starter_npc_id: StringName = &""
 ## Terrain anchor when there is no starter POI.

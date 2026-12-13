@@ -150,6 +150,28 @@ state = &"refuse_vessel"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_vessel_1"), SubResource("Line_tomas_refuse_vessel_2")])
 
+[sub_resource type="Resource" id="Line_tomas_refuse_tabla_1"]
+script = ExtResource("3_line")
+id = &"tomas_refuse_tabla_1"
+speaker_id = &"tomas"
+text_es = "¿En una tabla? ¿Yo? Eso es pa' los muchachos que alquilaban en Varadero. Ni muerto."
+text_en = "On a board? Me? That's for the boys who rented them in Varadero. Not even dead."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_tomas_refuse_tabla_2"]
+script = ExtResource("3_line")
+id = &"tomas_refuse_tabla_2"
+speaker_id = &"tomas"
+text_es = "Ochenta años tengo, mijo, no veinte. Yo en eso no me paro ni en tierra. Vayan, que yo espero algo con motor."
+text_en = "I'm eighty, son, not twenty. I couldn't stand on that thing on dry land. Go on, I'll wait for something with an engine."
+emotion = 3
+
+[sub_resource type="Resource" id="State_refuse_tabla"]
+script = ExtResource("2_state")
+state = &"refuse_tabla"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_tabla_1"), SubResource("Line_tomas_refuse_tabla_2")])
+
 [sub_resource type="Resource" id="Line_tomas_ask_stay_1"]
 script = ExtResource("3_line")
 id = &"tomas_ask_stay_1"
@@ -242,8 +264,21 @@ script = ExtResource("2_state")
 state = &"ending_wave"
 lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_ending_wave_1")])
 
+[sub_resource type="Resource" id="Line_tomas_board_almendron_1"]
+script = ExtResource("3_line")
+id = &"tomas_board_almendron_1"
+speaker_id = &"tomas"
+text_es = "¿En almendrón? Eso es otra cosa: los carros americanos no se hunden, los hunden."
+text_en = "In an almendrón? That's different: American cars don't sink, they get sunk."
+emotion = 5
+
+[sub_resource type="Resource" id="State_board_almendron"]
+script = ExtResource("2_state")
+state = &"board_almendron"
+lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_board_almendron_1")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"tomas"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_chat_marisol"), SubResource("State_reveal"), SubResource("State_refuse_vessel"), SubResource("State_refuse_tabla"), SubResource("State_board_almendron"), SubResource("State_ask_stay"), SubResource("State_stay_wave"), SubResource("State_insisted"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_ending_wave")])
 id = &"tomas_talk"

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "La tabla de alquiler, un palo de madera dura de mástil, la lona de vela y dos sogas pa' amarrarlo to'. Una tabla, un balsero."
+description_en = "The rental board, a hardwood pole for a mast, the tarp for a sail and two ropes to lash it all. One board, one balsero."
+inputs = Dictionary[StringName, int]({
+&"hardwood": 1,
+&"rope": 2,
+&"tabla_surf": 1,
+&"tarp": 1
+})
+station = 1
+time_s = 60.0
+skill = 2
+skill_speed_multiplier = 2.0
+output_item_id = &"tabla_vela"
+id = &"vela_tabla"
+name_es = "Tabla con vela"
+name_en = "Sail board"

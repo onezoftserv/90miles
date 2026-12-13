@@ -490,6 +490,11 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	for rider: PlayerBody in riders:
 		peers.append(peer_of(rider))
 	RouteLauncher.spend(route, sender, riders)
+	# el-almendron: what starting the route does at the sender (the car's engine heard 25 tiles off,
+	# the run's almendron_a_bordo flag), on the host, once the route is sure to leave.
+	for effect: EffectData in route.on_start_effects:
+		if effect != null:
+			EffectApplier.apply(effect, sender, sender)
 	# la-esperanza: a carrier with a name remembers who rode with him.
 	if carriers.has(route_id):
 		_session.run_record.set_flag(rode_flag(carriers[route_id]))

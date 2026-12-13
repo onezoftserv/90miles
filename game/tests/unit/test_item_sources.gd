@@ -124,7 +124,7 @@ func test_every_recipe_has_reachable_inputs() -> void:
 		if not _at_bench(recipe):
 			var missing: PackedStringArray = _missing_for(_source, recipe)
 			assert_eq(missing.size(), 0, "recipe %s is dimmed for good: no source for %s" % [recipe_id, ", ".join(missing)])
-		elif not BENCH_WAITS_ON.has(recipe_id):
+		elif not BENCH_WAITS_ON.has(recipe_id) and not (_poi_bench() and _missing_for(_source, recipe).is_empty()):
 			var late: PackedStringArray = _missing_for(_early, recipe)
 			assert_eq(late.size(), 0, "recipe %s is made only at a workbench (the sandbar and the coast cay), and nothing found by then gives %s" % [recipe_id, ", ".join(late)])
 
@@ -229,6 +229,10 @@ func _from_chains(found: Dictionary[StringName, String]) -> void:
 		for entry: ChainRouteEntryData in chain.routes:
 			if entry != null and (entry.guaranteed or (entry.chance > 0.0 and entry.weight > 0.0)):
 				_offered_routes[entry.route_id] = true
+				# 2026-12-13 (la-tabla, el-almendron): an offered route's starter POI is placed with it
+				# (la-red-fantasma's starter stage), loot and all.
+				if not entry.starter_poi_id.is_empty():
+					_placed_pois[entry.starter_poi_id] = true
 	var growth := load("res://resources/island_growth.tres") as IslandGrowthData
 	if growth == null:
 		return
@@ -448,7 +452,7 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 			if item_id == jaba.bundle_item_id:
 				_add(found, jaba.leaves_item_id, "the jaba opened")
 		for recipe: RecipeData in recipes:
-			if (_at_bench(recipe) and not early) or not _missing_for(found, recipe).is_empty() or not _available(recipe):
+			if (_at_bench(recipe) and not early and not _poi_bench()) or not _missing_for(found, recipe).is_empty() or not _available(recipe):
 				continue
 			var made: String = "recipe %s" % recipe.id
 			if recipe.output_kind == RecipeData.OutputKind.ITEM:
@@ -573,6 +577,16 @@ func _available(recipe: RecipeData) -> bool:
 
 
 # Whether `recipe` is made at a workbench (Crafter.start: an item, at the WORKBENCH station).
+## 2026-12-13 (la-tabla): whether a POI placed in the run brings its own workbench (the rental
+## shack on the reef), so bench recipes are made later in the run too, from what is found by then.
+func _poi_bench() -> bool:
+	for poi_id: StringName in _placed_pois:
+		var poi := _content.get_entry(&"pois", poi_id) as PoiData
+		if poi != null and poi.features.has(PoiData.Feature.WORKBENCH):
+			return true
+	return false
+
+
 func _at_bench(recipe: RecipeData) -> bool:
 	return recipe.station == RecipeData.Station.WORKBENCH and recipe.output_kind == RecipeData.OutputKind.ITEM
 

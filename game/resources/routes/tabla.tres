@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/data/data_part.gd" id="3_part"]
+
+[sub_resource type="Resource" id="Resource_wind"]
+script = ExtResource("2_condition")
+kind = 23
+ref_id = &"brisa"
+
+[sub_resource type="Resource" id="Resource_board"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"tabla_vela"
+scope = 4
+consume = true
+
+[sub_resource type="Resource" id="Resource_bleeding"]
+script = ExtResource("2_condition")
+kind = 19
+scope = 4
+negate = true
+status = 1
+
+[sub_resource type="Resource" id="Resource_has_board"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"tabla_surf"
+scope = 0
+
+[sub_resource type="Resource" id="Resource_has_sail_board"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"tabla_vela"
+scope = 0
+
+[sub_resource type="Resource" id="Resource_found"]
+script = ExtResource("2_condition")
+kind = 1
+children = Array[ExtResource("3_part")]([SubResource("Resource_has_board"), SubResource("Resource_has_sail_board")])
+
+[resource]
+script = ExtResource("1_route")
+description_es = "Una tabla de surf de alquiler con su vela de lona (tabla, lona, madera dura y dos sogas en un banco). Solo con la brisa, y sin sangrar. Es lo más rápido y lo más solo que hay: cada uno en su tabla, los tiburones te buscan más, la brisa te tira pa'l este, y un chubasco o un tiburón te bota al agua. La tabla no llega: se pierde al llegar."
+description_en = "A rental surfboard rigged with a tarp sail (board, tarp, hardwood and two ropes at a workbench). Only in the trade wind, and not bleeding. Nothing is faster or lonelier: each on their own board, sharks come for you more, the wind throws you east, and a squall or a shark knocks you into the water. The board does not make it: it is lost on arrival."
+requirements = Array[ExtResource("2_condition")]([SubResource("Resource_wind")])
+rider_requirements = Array[ExtResource("2_condition")]([SubResource("Resource_board"), SubResource("Resource_bleeding")])
+capacity_mode = 2
+board_radius_tiles = 5
+starter_kind = 3
+starter_id = &"tabla_vela"
+discover_conditions = Array[ExtResource("2_condition")]([SubResource("Resource_found")])
+vessel = 6
+vessel_integrity = 60
+vessel_kept_on_arrival = false
+arrival_scatter_tiles = Vector2i(10, 20)
+duration_s = Vector2(30, 40)
+shark_multiplier = 1.3
+drift_multiplier = 1.5
+overshoot_tiles = 40
+current_tiles_per_s = 1.0
+dump_triggers = Array[int]([2, 1])
+id = &"tabla"
+name_es = "La tabla"
+name_en = "The board"

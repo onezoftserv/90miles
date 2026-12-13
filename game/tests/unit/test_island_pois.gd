@@ -13,6 +13,10 @@ extends GutTest
 ## the thicket, so the seep and the shade are the cave's when it is there and absent otherwise. The
 ## raft's materials (8 driftwood, 9 rope, 2 inner tubes) and the coconuts do not move. The palm-less
 ## case runs on the template with the growth table set aside.
+## Re-pinned 2026-12-12 (la-tabla, el-almendron): a reef that rolls the board has the rental shack
+## (group "caseta": 1–2 boards, a tarp, hardwood, 2 rope; a workbench; 3×3 shade), and one that rolls
+## the almendrón has the beached car (group "almendron_varado": pliers, propeller, 6 nails, 2 drums,
+## 2 rope; 3×3 shade). Their pieces and shade are counted apart; nothing else moves.
 
 const T := DataEnums.Terrain
 const R := DataEnums.RespawnTrigger
@@ -28,6 +32,11 @@ func _anchor(island: GeneratedIsland, poi_id: StringName) -> Vector2i:
 	for placed: Dictionary in island.pois:
 		if placed["id"] == poi_id:
 			return placed["anchor"]
+	# 2026-12-12 (la-tabla, el-almendron on la-red-fantasma): the shack and the car are starter POIs,
+	# kept off the island's POIs and recorded as their route's start.
+	for route_id: StringName in island.layout.route_start_pois:
+		if island.layout.route_start_pois[route_id] == poi_id:
+			return island.layout.route_starts[route_id]
 	return Vector2i(-1, -1)
 
 
@@ -109,6 +118,10 @@ func test_a_solo_reefs_contents() -> void:
 		var thicket: Array[Dictionary] = _pieces(island, &"uvero")
 		var seep: Array[Dictionary] = _pieces(island, &"limestone_cave")
 		var scrub: Array[Dictionary] = _pieces(island, &"scrub")
+		var shack: Array[Dictionary] = _pieces(island, &"caseta")
+		var car: Array[Dictionary] = _pieces(island, &"almendron_varado")
+		assert_eq(not shack.is_empty(), island.layout.route_ids.has(&"tabla"), "%s: the shack only with the board" % what)
+		assert_eq(not car.is_empty(), island.layout.route_ids.has(&"almendron"), "%s: the car only with the almendrón" % what)
 		assert_eq(_units(scrub, &"dry_grass"), 2, "%s dry grass" % what)
 		assert_eq(scrub.size(), 2, "%s: one dry grass per cell, nothing else in the scrub group" % what)
 		assert_eq(_units(traps, &"rope"), 6, "%s trap rope" % what)
@@ -123,7 +136,7 @@ func test_a_solo_reefs_contents() -> void:
 		assert_eq(_units(wreck, &"rope"), 1, "%s: the empty raft's rope" % what)
 		assert_eq(wreck.size(), 4, "%s: nothing else at the empty raft" % what)
 		assert_eq(_units(island.built.pickups, &"driftwood"), 8, "%s driftwood in all" % what)
-		assert_eq(_units(island.built.pickups, &"rope"), 9, "%s rope in all" % what)
+		assert_eq(_units(island.built.pickups, &"rope"), 9 + _units(shack, &"rope") + _units(car, &"rope"), "%s rope in all" % what)
 		if _anchor(island, &"uvero").x >= 0:
 			assert_eq(_units(thicket, &"sea_grapes"), 4, "%s sea grapes" % what)
 		assert_eq(thicket.size(), 4 if _anchor(island, &"uvero").x >= 0 else 0, "%s: grapes only with a thicket" % what)
@@ -133,7 +146,7 @@ func test_a_solo_reefs_contents() -> void:
 			assert_eq(seep[0]["count"], 2, "%s: two cups" % what)
 			assert_eq(seep[0]["respawn"], R.DAILY)
 			assert_eq(seep[0]["cell"], _anchor(island, &"limestone_cave"), "%s: on the cave's anchor" % what)
-		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size() + scrub.size(), "%s: nothing else lies there" % what)
+		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size() + scrub.size() + shack.size() + car.size(), "%s: nothing else lies there" % what)
 
 
 func test_where_a_solo_reefs_pieces_lie() -> void:
@@ -193,11 +206,20 @@ func test_the_cave_is_the_only_shade_and_its_nine_cells_are_land() -> void:
 		var built: IslandLayout = island.built
 		var cave: Vector2i = _anchor(island, &"limestone_cave")
 		var what: String = "run seed %d" % (k + 1)
+		# la-tabla, el-almendron: the shack's and the car's 3×3 shade are counted apart.
+		var other_shade: int = 0
+		for poi_id: StringName in [&"caseta_alquiler", &"almendron_varado"]:
+			var at: Vector2i = _anchor(island, poi_id)
+			if at.x >= 0:
+				other_shade += 9
+				for dy: int in range(-1, 2):
+					for dx: int in range(-1, 2):
+						assert_true(built.terrain.is_shaded(at + Vector2i(dx, dy)), "%s: %s's shade" % [what, poi_id])
 		if cave.x < 0:
-			assert_eq(built.terrain.shaded.size(), 0, "%s: no cave, no shade" % what)
+			assert_eq(built.terrain.shaded.size(), other_shade, "%s: no cave, no shade but the shack's or the car's" % what)
 			continue
 		assert_eq(built.terrain.terrain_at(cave), T.ROCK, "%s: the cave is in rock" % what)
-		assert_eq(built.terrain.shaded.size(), 9, "%s: nine shaded cells" % what)
+		assert_eq(built.terrain.shaded.size(), 9 + other_shade, "%s: nine shaded cells" % what)
 		for dy: int in range(-1, 2):
 			for dx: int in range(-1, 2):
 				var cell := cave + Vector2i(dx, dy)
@@ -256,13 +278,15 @@ func test_a_generated_island_builds_like_a_handmade_one() -> void:
 		# Re-pinned 2026-12-11 (dolphins, fishing-boat): the raft first, then one or two different rolled
 		# rows of the reef's table. Re-pinned 2026-12-12 (turtle-route): the turtle is one of them.
 		# Re-pinned 2026-12-12 (tarp-sail, wreck-repair, gulf-stream): so are the last three routes.
+		# Re-pinned 2026-12-12 (la-tabla, el-almendron): so are the board and the car, and the shack's
+		# bench is the island's workbench when the board is rolled.
 		assert_eq(layout.route_ids[0], &"raft", "%s routes start with the raft" % what)
 		assert_between(layout.route_ids.size(), 2, 3, "%s route count" % what)
 		var rolled: Array[StringName] = layout.route_ids.slice(1)
 		for id: StringName in rolled:
-			assert_true([&"binoculars_swim", &"dolphins", &"fishing_boat", &"turtle", &"tarp_sail", &"wreck_repair", &"gulf_stream"].has(id), "%s: %s is a reef route" % [what, id])
+			assert_true([&"binoculars_swim", &"dolphins", &"fishing_boat", &"turtle", &"tarp_sail", &"wreck_repair", &"gulf_stream", &"tabla", &"almendron"].has(id), "%s: %s is a reef route" % [what, id])
 		assert_true(rolled.size() < 2 or rolled[0] != rolled[1], "%s: no route twice" % what)
-		assert_eq(layout.workbench_glyph, "", "%s: no workbench" % what)
+		assert_eq(layout.workbench_glyph, "=" if rolled.has(&"tabla") else "", "%s: a workbench only with the shack" % what)
 		assert_eq(layout.drink_glyph, "", "%s: no drinking spot" % what)
 		assert_eq(layout.tide_pool_glyph, "", "%s: no tide pool" % what)
 		assert_eq(layout.signs.size(), 0, "%s: no sign" % what)

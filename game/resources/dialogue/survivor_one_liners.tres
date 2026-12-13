@@ -218,9 +218,53 @@ state = &"turtle"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_turtle_1"), SubResource("Line_arrival_turtle_2")])
 
+[sub_resource type="Resource" id="Line_arrival_tabla_1"]
+script = ExtResource("3_dl")
+id = &"arrival_tabla_1"
+speaker_id = &"narrator"
+text_es = "Llegó parado en una tabla de alquiler con vela. El turismo, por fin, sirvió pa' algo."
+text_en = "Arrived standing on a rental board with a sail. Tourism, at last, was good for something."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_tabla_2"]
+script = ExtResource("3_dl")
+id = &"arrival_tabla_2"
+speaker_id = &"narrator"
+text_es = "Cruzó solo en su tabla, con la brisa de socia. Nadie le cobró el alquiler."
+text_en = "Crossed alone on a board, with the trade wind for a partner. Nobody charged for the rental."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_almendron_1"]
+script = ExtResource("3_dl")
+id = &"arrival_almendron_1"
+speaker_id = &"narrator"
+text_es = "Llegó en un almendrón del 50 que flotaba. Los carros americanos no se hunden, los hunden."
+text_en = "Arrived in a fifties almendrón that floated. American cars don't sink, they get sunk."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_almendron_2"]
+script = ExtResource("3_dl")
+id = &"arrival_almendron_2"
+speaker_id = &"narrator"
+text_es = "Cruzó en un carro más viejo que el sistema, y el carro sí aguantó."
+text_en = "Crossed in a car older than the system, and the car held up."
+emotion = 5
+
+[sub_resource type="Resource" id="State_tabla"]
+script = ExtResource("2_ds")
+state = &"tabla"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_tabla_1"), SubResource("Line_arrival_tabla_2")])
+
+[sub_resource type="Resource" id="State_almendron"]
+script = ExtResource("2_ds")
+state = &"almendron"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_almendron_1"), SubResource("Line_arrival_almendron_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de llegada"
 kind = 6
-states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_other")])
+states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_tabla"), SubResource("State_almendron"), SubResource("State_other")])
 id = &"survivor_one_liners"

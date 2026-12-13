@@ -111,6 +111,10 @@
     {"id": "nudo_pescador", "hand": "nudo_pescador.png"},
     {"id": "pluma_galleguito", "hand": "pluma_galleguito.png"},
     {"id": "llave_almendron", "hand": "llave_almendron.png"},
-    {"id": "nailon", "hand": "nailon.png"}
+    {"id": "nailon", "hand": "nailon.png"},
+    {"id": "tabla_surf", "hand": "tabla_surf.png"},
+    {"id": "tabla_vela", "hand": "tabla_vela.png"},
+    {"id": "tanque_55", "hand": "tanque_55.png"},
+    {"id": "propela", "hand": "propela.png"}
   ]
 }
