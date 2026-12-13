@@ -96,7 +96,11 @@ func test_the_standard_tuning_holds_every_new_number() -> void:
 	assert_true(tuning.flotsam_items.has(CrossingTuning.PLANK_ID))
 	# Re-pinned 2026-12-10 (botella-al-mar): the bottle, like the plank, is a piece that is no item
 	# (it is read, not carried); it keeps weight 0 so the paced roll never draws it.
+	# Re-pinned 2026-12-13 (crossing-encounters): the castaway and the turtle are no items either
+	# (helped, not carried), and keep weight 0 the same way.
 	for id: StringName in tuning.flotsam_items:
-		if id != CrossingTuning.PLANK_ID and id != BottleTuning.PIECE_ID:
+		if id != CrossingTuning.PLANK_ID and id != BottleTuning.PIECE_ID and EncounterTuning.of(tuning, id) == null:
 			assert_not_null(GameState.content.get_entry(&"items", id), "flotsam %s is an item" % id)
 	assert_eq(tuning.flotsam_weights[tuning.flotsam_items.find(BottleTuning.PIECE_ID)], 0.0, "the bottle is never a paced piece")
+	for encounter: EncounterTuning in tuning.encounters:
+		assert_eq(tuning.flotsam_weights[tuning.flotsam_items.find(encounter.piece_id)], 0.0, "nor %s" % encounter.piece_id)

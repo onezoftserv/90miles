@@ -1,0 +1,204 @@
+extends GutTest
+## crossing-encounters (la-balsa-en-apuros, la-tortuga-enredada) through the shell with exactly 1
+## player, offline (no hosting, no port, no second peer), plus the pure rules: each encounter is a
+## flotsam piece that is no item and that only its own chance puts in a plan (never from the
+## sandbar); taken, the rider's Ánimo rises and they get its gift; left behind, the Ánimo falls; and
+## the state mirrors to a client.
+
+const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
+const K := CrossingBeat.Kind
+const CASTAWAY: StringName = &"naufrago"
+const TURTLE: StringName = &"tortuga_enredada"
+
+var settings_path: String = UserTmp.path("test_crossing_encounters_settings.cfg")
+
+
+func before_each() -> void:
+	_forget()
+	NetManager.start_solo()
+	WeatherManager.stop()
+	WeatherManager.sky.start_at(0.0)
+
+
+func after_each() -> void:
+	get_tree().paused = false
+	WeatherManager.stop()
+	NetManager.leave()
+	_forget()
+
+
+func _forget() -> void:
+	for path: String in [settings_path, Perfil.path_beside(settings_path)]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+func _shell() -> GameShell:
+	var shell := SHELL_SCENE.instantiate() as GameShell
+	shell.settings_path = settings_path
+	shell.seed_source = func() -> int: return 0
+	add_child_autofree(shell)
+	(shell.screen as TitleScreen).solo_requested.emit()
+	shell.session.body(1).player_input.enabled = false
+	shell.island.with_creatures = false
+	return shell
+
+
+func _tuning(id: StringName) -> EncounterTuning:
+	return EncounterTuning.of(CrossingTuning.standard(), id)
+
+
+func _piece(id: StringName) -> int:
+	return CrossingTuning.standard().flotsam_items.find(id)
+
+
+# A crossing in the shell's session whose plan holds encounter `id` at 40 s in lane 3.
+func _crossing_with(shell: GameShell, id: StringName) -> Crossing:
+	var beats: Array[RefCounted] = [CrossingBeat.create(40.0, K.FLOTSAM, 3, _piece(id))]
+	return CrossingRig.launch_on(shell.session, &"raft", [1] as Array[int], 100.0, 60.0, beats)
+
+
+func _count(body: PlayerBody, id: StringName = &"") -> int:
+	var count: int = 0
+	for slot: InventorySlot in body.inventory.slots:
+		if not slot.is_empty() and (id == &"" or slot.item_id == id):
+			count += slot.count
+	return count
+
+
+func test_the_numbers_and_words_live_in_data() -> void:
+	var crossing_tuning := CrossingTuning.standard()
+	assert_eq(crossing_tuning.encounters.size(), 2, "a castaway and a turtle")
+	for encounter: EncounterTuning in crossing_tuning.encounters:
+		var id: StringName = encounter.piece_id
+		assert_gte(_piece(id), 0, "%s is a piece of the flotsam table" % id)
+		assert_eq(crossing_tuning.flotsam_weights[_piece(id)], 0.0, "the paced roll never draws it")
+		assert_null(GameState.content.get_entry(&"items", id), "and no item")
+		assert_not_null(encounter.float_sprite, "it floats with a sprite of its own")
+		assert_gt(encounter.cheer, 0.0)
+		assert_gt(encounter.sorrow, 0.0)
+		assert_false(encounter.gifts.is_empty())
+		for gift: StringName in encounter.gifts:
+			assert_not_null(GameState.content.get_entry(&"items", gift), String(gift))
+		for pair: PackedStringArray in [encounter.piece_name, encounter.taken_line, encounter.lost_line]:
+			assert_eq(pair.size(), 2, "Spanish then English")
+			for line: String in pair:
+				assert_lte(line.length(), 64, "the crossing's line fits: %s" % line)
+		assert_eq(encounter.chance_at(0), 0.0, "never leaving the sandbar")
+		assert_almost_eq(encounter.chance_at(2), encounter.chance + encounter.stage_chance * 2, 0.0001)
+	assert_eq(_tuning(TURTLE).gifts, [&"net_tangled"] as Array[StringName], "the turtle leaves the net she was caught in")
+
+
+func test_only_their_own_chance_puts_them_in_a_plan_and_never_from_the_sandbar() -> void:
+	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
+	var crossing_tuning := CrossingTuning.standard()
+	var met: Dictionary[StringName, int] = {CASTAWAY: 0, TURTLE: 0}
+	var plans: int = 200
+	for seed_value: int in plans:
+		for stage: int in [0, 2]:
+			var rng := RandomNumberGenerator.new()
+			rng.seed = seed_value
+			var plan := CrossingPlan.roll(route, DataEnums.DistanceBand.COAST, WeatherManager.sky, rng, crossing_tuning, 1, stage)
+			for id: StringName in met:
+				var here: int = 0
+				for item: RefCounted in plan.events:
+					var beat := item as CrossingBeat
+					if beat.kind == K.FLOTSAM and beat.extra == _piece(id):
+						here += 1
+						assert_between(absi(beat.lane), crossing_tuning.flotsam_lanes.x, crossing_tuning.flotsam_lanes.y, "in a lane a rider can reach")
+				assert_lte(here, 1)
+				if stage == 0:
+					assert_eq(here, 0, "no %s off the sandbar (seed %d)" % [id, seed_value])
+				else:
+					met[id] += here
+	for id: StringName in met:
+		assert_between(met[id], 5, int(plans * 0.35), "%s: rare, but it happens: %d of %d" % [id, met[id], plans])
+
+
+func test_solo_the_castaway_is_pulled_aboard_cheers_the_rider_and_hands_a_gift() -> void:
+	var tuning := _tuning(CASTAWAY)
+	var shell := _shell()
+	var crossing := _crossing_with(shell, CASTAWAY)
+	var body := shell.session.body(1)
+	body.meters.morale = 50.0
+	var carried: int = _count(body)
+	assert_eq(crossing.flotsam_name(0, "es"), tuning.piece_name[0], "the prompt names the castaway")
+	var hazards := crossing.get_node(^"Hazards") as CrossingHazards
+	CrossingRig.run(crossing, 39.0)
+	var look: Dictionary = hazards.piece_look(crossing.plan.beat_at(0))
+	assert_false(look.is_empty(), "drawn on the sea")
+	assert_eq((look["texture"] as Texture2D).resource_path, tuning.float_sprite.resource_path, "with the castaway's sprite")
+	var morale: float = body.meters.morale
+	assert_true(crossing.take_flotsam(0, 1))
+	assert_eq(crossing.encounter_of(CASTAWAY).state, 1)
+	assert_almost_eq(body.meters.morale, morale + tuning.cheer, 0.01, "Ánimo for the rider")
+	assert_eq(_count(body), carried + 1, "a thing from the wreck")
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), tuning.taken_line[0])
+	CrossingRig.run(crossing, 20.0)
+	assert_eq(crossing.encounter_of(CASTAWAY).state, 1, "aboard stays aboard")
+	assert_almost_eq(body.meters.morale, morale + tuning.cheer, 0.5, "and no sorrow after")
+	crossing.queue_free()
+
+
+func test_solo_a_castaway_left_behind_saddens_the_rider() -> void:
+	var tuning := _tuning(CASTAWAY)
+	var shell := _shell()
+	var crossing := _crossing_with(shell, CASTAWAY)
+	var body := shell.session.body(1)
+	body.meters.morale = 80.0
+	CrossingRig.run(crossing, 39.0)
+	var morale: float = body.meters.morale
+	assert_eq(crossing.encounter_of(CASTAWAY).state, 0, "still adrift")
+	for second: int in 15:
+		if crossing.encounter_of(CASTAWAY).state == CrossingEncounter.LOST:
+			break
+		CrossingRig.run(crossing, 1.0)
+	assert_eq(crossing.encounter_of(CASTAWAY).state, CrossingEncounter.LOST, "drifted past")
+	assert_lt(body.meters.morale, morale - tuning.sorrow + 1.0, "the Ánimo falls")
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), tuning.lost_line[0])
+	crossing.queue_free()
+
+
+func test_solo_the_turtle_is_freed_and_leaves_her_net() -> void:
+	var tuning := _tuning(TURTLE)
+	var shell := _shell()
+	var crossing := _crossing_with(shell, TURTLE)
+	var body := shell.session.body(1)
+	body.meters.morale = 50.0
+	var nets: int = _count(body, &"net_tangled")
+	assert_eq(crossing.flotsam_name(0, "es"), tuning.piece_name[0], "the prompt names the turtle")
+	CrossingRig.run(crossing, 39.0)
+	var look: Dictionary = (crossing.get_node(^"Hazards") as CrossingHazards).piece_look(crossing.plan.beat_at(0))
+	assert_eq((look["texture"] as Texture2D).resource_path, tuning.float_sprite.resource_path, "with the turtle's sprite")
+	var morale: float = body.meters.morale
+	assert_true(crossing.take_flotsam(0, 1))
+	assert_almost_eq(body.meters.morale, morale + tuning.cheer, 0.01, "Ánimo for the rider")
+	assert_eq(_count(body, &"net_tangled"), nets + 1, "the tangled net to undo")
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), tuning.taken_line[0])
+	crossing.queue_free()
+
+
+func test_a_client_mirrors_the_hosts_state_only_when_it_is_shaped_like_one() -> void:
+	NetManager.leave()
+	var beats: Array[RefCounted] = [CrossingBeat.create(40.0, K.FLOTSAM, 3, _piece(CASTAWAY))]
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	CrossingRig.run(crossing, 39.0)
+	assert_true(crossing.take_flotsam(0, 1))
+	var states: Array = crossing.play_state()["encounters"]
+	assert_eq(states, [1, 0], "the castaway taken by rider 1, the turtle never met")
+	var mirror := CrossingEncounter.new(_tuning(CASTAWAY))
+	mirror.read(states[0], crossing)
+	assert_eq(mirror.state, 1)
+	var other := CrossingEncounter.new(_tuning(CASTAWAY))
+	other.read(77, crossing)
+	assert_eq(other.state, 0, "a rider who is not aboard is refused")
+	other.read("x", crossing)
+	assert_eq(other.state, 0)
+	other.read(CrossingEncounter.LOST, crossing)
+	assert_eq(other.state, CrossingEncounter.LOST)
+	other.rebind(CrossingEncounter.LOST, 5)
+	assert_eq(other.state, CrossingEncounter.LOST, "a lost one is no rider")
+	var client := CrossingRig.make(self, &"raft", 1, 100.0, 60.0, beats)
+	client.apply_play({"encounters": [CrossingEncounter.LOST, "bad"]})
+	assert_eq(client.encounter_of(CASTAWAY).state, CrossingEncounter.LOST, "apply_play reads the list")
+	assert_eq(client.encounter_of(TURTLE).state, 0, "a malformed entry is ignored")

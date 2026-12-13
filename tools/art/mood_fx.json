@@ -7,6 +7,8 @@
     {"source": "wake_stern.png", "to": "sea/wake_stern.png", "frame": [32, 24], "frames": 3, "colours": ["#cbdbfc", "#9badb7"]},
     {"source": "flotsam_ring.png", "to": "sea/flotsam_ring.png", "frame": [18, 5], "frames": 2, "colours": ["#cbdbfc", "#9badb7"]},
     {"source": "plank.png", "to": "sea/plank.png", "frame": [16, 5], "frames": 1, "outline": "#000000"},
+    {"source": "naufrago.png", "to": "sea/naufrago.png", "frame": [16, 16], "frames": 1, "outline": "#000000"},
+    {"source": "tortuga_enredada.png", "to": "sea/tortuga_enredada.png", "frame": [16, 16], "frames": 1, "outline": "#000000"},
     {"source": "rock.png", "to": "sea/rock.png", "frame": [32, 16], "frames": 1, "outline": "#000000", "colours": ["#000000", "#45283c", "#595652", "#847e87", "#9badb7"]},
     {"source": "rock_surf.png", "to": "sea/rock_surf.png", "frame": [36, 6], "frames": 3, "colours": ["#cbdbfc", "#9badb7"]},
     {"source": "debris.png", "to": "sea/debris.png", "frame": [16, 10], "frames": 1, "outline": "#000000", "colours": ["#000000", "#222034", "#663931", "#847e87", "#8f563b", "#9badb7", "#c08a5a"]},
