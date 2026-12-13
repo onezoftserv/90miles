@@ -6,8 +6,9 @@ extends GutTest
 ## chambers, heavy finds, found pages, squall coconuts, the secret cay, the puntos start items, the
 ## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, the identify game's
 ## plants (fruta-roja), creature loot,
-## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, and every
-## GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
+## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
+## spawn rule lays once his favour is asked (las-nasas), and every GIVE_ITEM effect an NPC, a dialogue
+## or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
 ## its uses, the drying rack, the nasa, the net, the jaba, the troll line, the caldero, and roasting
@@ -25,7 +26,6 @@ const WAITS_ON: Dictionary[StringName, String] = {
 	&"iguana_cooked": "content-batch-2 (the iguana and its loot)",
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
-	&"well_cup": "the lighthouse chain (TASKS: Lighthouse, storm key, shipwreck reef chains)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
 	# worn item with nothing to do would be a promise the game does not keep.
 }
@@ -266,7 +266,8 @@ func _from_pois(found: Dictionary[StringName, String]) -> void:
 		var where: String = "POI %s" % poi_id
 		for entry: SpawnEntryData in poi.loot:
 			_add_spawn(found, entry, where)
-		if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0:
+		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too.
+		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.seconds_per_cup > 0.0):
 			_add(found, poi.water_item_id, where + " water")
 		if poi.palm_count.y > 0 and poi.palm_coconuts.y > 0:
 			_add(found, Palm.COCONUT_ID, where + " palms")
@@ -388,7 +389,13 @@ func _from_creatures(found: Dictionary[StringName, String], early: bool) -> void
 
 func _from_people(found: Dictionary[StringName, String]) -> void:
 	for npc_id: StringName in _content.list_ids(&"npcs"):
-		_walk(found, _content.get_entry(&"npcs", npc_id), "NPC %s" % npc_id, {})
+		var npc := _content.get_entry(&"npcs", npc_id) as NpcData
+		_walk(found, npc, "NPC %s" % npc_id, {})
+		# las-nasas: what a spawn rule lays round its NPC once a favour is asked (Ramón's traps).
+		for rule: NpcSpawnRuleData in npc.spawn_rules:
+			if rule != null and not rule.lays_for.is_empty():
+				for entry: SpawnEntryData in rule.lays:
+					_add_spawn(found, entry, "%s's favour lays it" % npc_id)
 		var trader_path: String = TraderData.PATH % npc_id
 		if ResourceLoader.exists(trader_path):
 			var trader := load(trader_path) as TraderData

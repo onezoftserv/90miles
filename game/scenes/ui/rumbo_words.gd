@@ -8,6 +8,10 @@ extends Node
 ## travel keeper's signals and writes nothing to the run, so a solo player, the host and every client
 ## read the same. The keeper is read by name (as the run HUD reads it): IslandTravel's script preloads
 ## the island scene, whose looks name the session, so naming the class here would load them in a cycle.
+## el-faro: when a player climbs a lookout on the island (the lighthouse), every player on it reads
+## what the top shows (every stop left with every island it may offer, or the next stop alone, or only
+## water on the last island), then the hints of the routes that climb found. Lookouts are found by
+## their group and followed by their signal's name, for the same reason.
 
 ## Seconds after an island loads before the fork is told: the travel fade is over by then.
 const ARRIVAL_DELAY_S: float = 3.0
@@ -17,6 +21,9 @@ const PAGE_S: float = 6.0
 const LINE_S: float = 4.0
 ## The session's island keeper, by name (GameShell names its IslandTravel so).
 const TRAVEL_NAME: NodePath = ^"Travel"
+## el-faro: the group every lookout joins (Lookout.LOOKOUT_GROUP) and the session's routes node.
+const LOOKOUT_GROUP: StringName = &"lookouts"
+const ROUTES_PATH: NodePath = ^"Routes"
 
 var session: CoopSession = null
 var notice: HudNotice = null
@@ -54,6 +61,7 @@ func bind(run_session: CoopSession, row: HudNotice, peer_id: int = 0) -> void:
 	for pair: Array in [[&"island_loaded", _on_island_loaded], [&"heading_changed", _on_heading_changed], [&"heading_held", _on_heading_held]]:
 		if not _travel.is_connected(pair[0], pair[1]):
 			_travel.connect(pair[0], pair[1])
+	_follow_lookouts()
 
 
 ## One frame: the fork is told once the arrival delay is over, then its next page once the one on
@@ -88,6 +96,23 @@ func fork_line(offered: Array[StringName], locale: String) -> String:
 	return text.line(&"rumbo_fork", locale) % joined
 
 
+## el-faro: what the top of a lookout shows in `locale`, for the stops `ahead` (each the islands it
+## may offer, nearest first): every stop ("Desde arriba se ve lo que queda: A, y después B o C."), the
+## next one alone when `next_only`, and only water when nothing is left.
+func lookout_line(ahead: Array[Array], next_only: bool, locale: String) -> String:
+	if ahead.is_empty():
+		return text.line(&"lookout_sea", locale)
+	var stops := PackedStringArray()
+	for offered: Array in ahead:
+		var names := PackedStringArray()
+		for id: Variant in offered:
+			names.append(Journey.island_name(StringName(id), locale))
+		stops.append(text.line(&"lookout_or", locale).join(names))
+	if next_only:
+		return text.line(&"lookout_next", locale) % stops[0]
+	return text.line(&"lookout_ahead", locale) % text.line(&"lookout_then", locale).join(stops)
+
+
 ## The pages of the fork's line still to come (tests).
 func pages_left() -> int:
 	return _pages.size()
@@ -101,6 +126,36 @@ func fork_ahead() -> bool:
 func _on_island_loaded(_loaded: Node) -> void:
 	_pages.clear()
 	_arrival_left_s = ARRIVAL_DELAY_S if fork_ahead() else -1.0
+	_follow_lookouts()
+
+
+# el-faro: follows every lookout the session holds (the island stands them before it is loaded).
+func _follow_lookouts() -> void:
+	if not is_instance_valid(session):
+		return
+	for child: Node in session.get_children():
+		if child.is_in_group(LOOKOUT_GROUP) and child.has_signal(&"looked_out") and not child.is_connected(&"looked_out", _on_looked_out):
+			child.connect(&"looked_out", _on_looked_out.bind(child))
+
+
+# el-faro: a player reached the top of `lookout`: what it shows, then the found routes' hints.
+func _on_looked_out(_by_peer: int, found: PackedStringArray, lookout: Node) -> void:
+	if notice == null or not is_instance_valid(session) or not is_instance_valid(lookout) or session.off_island(viewer()):
+		return
+	var locale: String = CoopSession.locale_of(session)
+	var ahead: Array[Array] = []
+	if is_instance_valid(_travel):
+		ahead.assign(_travel.call(&"offers_ahead"))
+	var next_only: bool = int(lookout.get(&"vantage")) == PoiData.Vantage.NEXT_ISLAND
+	last_line = lookout_line(ahead, next_only, locale)
+	_arrival_left_s = -1.0
+	_pages = RouteWords.pages_of(last_line)
+	var routes := session.get_node_or_null(ROUTES_PATH)
+	for route_id: String in found:
+		var hint: String = String(routes.call(&"hint_of", StringName(route_id), locale)) if routes != null else ""
+		if not hint.is_empty():
+			_pages.append_array(RouteWords.pages_of(hint))
+	_show_page()
 
 
 func _tell_fork() -> void:

@@ -17,6 +17,8 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-12, change el-ambiente: re-pinned on purpose, the bank gains the day birds, the rain and
 	# the night and boss music stems (loops on the ambience bus) and six one-shots: the landing and lost
 	# tunes, the rooster, the refusal, the UI tick and the build's knocks.
+	# 2026-12-13, change el-golpe: re-pinned on purpose, the moray's bite (moray_bite, a one-shot) as
+	# it sinks after a bite.
 	# 2026-12-12, change el-megafono: re-pinned on purpose, the bank gains the coast guard cutter's
 	# siren (cutter_siren, a one-shot), played when the cutter spots the vessel on a crossing.
 	# 2026-12-13, change la-musica: re-pinned on purpose, the bank gains seven music loops from
@@ -25,7 +27,7 @@ const SPEC_IDS: PackedStringArray = [
 	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dolphin_chatter", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light", "footstep",
 	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
 	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",
-	"moray_rise", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
+	"moray_bite", "moray_rise", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
 	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_faena", "raft_hit", "rain",
 	"refuse", "rooster", "sea", "shark_lunge", "song_bolero", "song_guaguanco", "song_son", "surf", "swim_stroke", "swing", "thirst_low", "thunder",
 	"ui_tick", "use_done", "wind", "work_leaf", "work_sand", "work_wood",

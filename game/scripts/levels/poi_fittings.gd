@@ -1,0 +1,43 @@
+class_name PoiFittings
+extends RefCounted
+## el-faro (island-generation "POI fittings"): the services an island's standing POIs offer, stood on
+## their cells when the island is furnished, on every peer, in the order of the POI ids and under the
+## same names, so a host's message finds the same node on a client. What a POI gets is read from its
+## data, never its id: a POI with a water item, no capacity (unlimited) and seconds per cup gets a
+## Well; a POI with a vantage gets a Lookout. A standing POI that names neither stands only as
+## scenery (its decor look). Adding a well or a lookout to another chain is a data change.
+
+
+## Stands the fittings of `built`'s standing POIs in `session`; the nodes added, in order.
+static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null) -> Array[Node]:
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var placed: Array[Node] = []
+	var ids: Array[String] = []
+	for poi_id: StringName in built.poi_cells:
+		ids.append(String(poi_id))
+	ids.sort()
+	for id: String in ids:
+		var poi := content.get_entry(&"pois", StringName(id)) as PoiData
+		if poi == null:
+			continue
+		var at: Vector2 = IslandLayout.cell_center(built.poi_cells[StringName(id)])
+		if is_well(poi):
+			var well := Well.new()
+			well.name = Well.NAME_PREFIX + id
+			well.position = at
+			session.add_child(well)
+			well.setup(session, poi)
+			placed.append(well)
+		if poi.vantage != PoiData.Vantage.NONE:
+			var lookout := Lookout.new()
+			lookout.name = Lookout.NAME_PREFIX + id
+			lookout.position = at
+			session.add_child(lookout)
+			lookout.setup(session, poi)
+			placed.append(lookout)
+	return placed
+
+
+## Whether `poi` is a well: a water item, no capacity (it never runs dry) and a time per cup.
+static func is_well(poi: PoiData) -> bool:
+	return poi != null and not poi.water_item_id.is_empty() and poi.water_capacity_cups <= 0 and poi.seconds_per_cup > 0.0

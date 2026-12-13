@@ -243,7 +243,8 @@ func test_the_favour_takes_the_wood_and_pays_once() -> void:
 	var rope: int = body.inventory.count_id(&"rope")
 	var paid: Array[StringName] = _talk(shell)
 	# Re-pinned 2026-12-10 (recetas-de-oficio): Ramón also teaches salting the catch, in one more line.
-	assert_eq(paid, [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_teach", &"ramon_la_nasa_done_3"] as Array[StringName])
+	# Re-pinned 2026-12-13 (las-nasas): and asks for his four traps right after.
+	assert_eq(paid, [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_teach", &"ramon_la_nasa_done_3", &"ramon_las_nasas_offer_1", &"ramon_las_nasas_offer_2"] as Array[StringName])
 	assert_eq(body.inventory.count_id(&"driftwood"), 1, "2 driftwood taken")
 	assert_eq(body.inventory.count_id(&"lobster"), 1, "a lobster")
 	assert_eq(body.inventory.count_id(&"rope"), rope + 2, "and 2 rope")
@@ -253,7 +254,8 @@ func test_the_favour_takes_the_wood_and_pays_once() -> void:
 	# Once a run: more wood buys nothing more, and his farewell is another line.
 	body.inventory.add(&"driftwood", 2)
 	var after: Array[StringName] = _talk(shell)
-	assert_eq(after[-1], &"ramon_la_nasa_after_1", "his farewell changed")
+	# Re-pinned 2026-12-13 (las-nasas): it talks of the traps still out.
+	assert_eq(after[-1], &"ramon_las_nasas_active_1", "his farewell changed")
 	assert_eq(body.inventory.count_id(&"driftwood"), 3, "nothing more is taken")
 	assert_eq(body.inventory.count_id(&"lobster"), 1, "and nothing more is paid")
 	shell.hud.prompt.tick(STEP_S)

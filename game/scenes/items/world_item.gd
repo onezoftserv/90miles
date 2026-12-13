@@ -31,6 +31,8 @@ const FLY_MAX_PX: float = 64.0
 ## this high again, this long, as it lands, in whole pixels. Drawing only.
 const BOUNCE_S: float = 0.14
 const BOUNCE_PX: float = 3.0
+## The synchronizer the session adds to each pick-up it spawns (`attach_sync`).
+const SYNC_NAME: StringName = &"CountSync"
 
 @export var item_id: StringName = &""
 @export var count: int = 1
@@ -82,6 +84,25 @@ func _ready() -> void:
 	if fly_from.is_finite() and fly_from.distance_to(position) <= FLY_MAX_PX and fly_from != position:
 		fly_left_s = FLY_S
 	step(0.0)
+
+
+## Adds the synchronizer that sends the count from the host to every client: with the spawn, so a
+## joiner sees what is left, and on each change, so a take that leaves some behind (a full bag), a
+## crab's or a gull's theft and a piece burnt on the ground reach everyone (el-faro: the garden's
+## two mangoes read 1 on the host and 2 on every client). The session does it for the pick-ups it
+## spawns, so an item outside a session has none.
+func attach_sync() -> void:
+	if get_node_or_null(NodePath(String(SYNC_NAME))) != null:
+		return
+	var config := SceneReplicationConfig.new()
+	var path := NodePath(".:count")
+	config.add_property(path)
+	config.property_set_spawn(path, true)
+	config.property_set_replication_mode(path, SceneReplicationConfig.REPLICATION_MODE_ON_CHANGE)
+	var sync := MultiplayerSynchronizer.new()
+	sync.name = SYNC_NAME
+	sync.replication_config = config
+	add_child(sync)
 
 
 func _process(delta: float) -> void:

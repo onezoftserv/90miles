@@ -50,6 +50,9 @@ var decor: Array[Dictionary] = []
 var creature_posts: Array[Dictionary] = []
 ## la-red-fantasma: route id -> the anchor cell of its starter POI (the layout's `route_starts`).
 var route_starts: Dictionary[StringName, Vector2i] = {}
+## el-faro (island-generation "Standing POIs"): POI id -> the anchor cell of a standing POI (the
+## layout's `poi_cells`), which stands in `decor` under its POI id too.
+var poi_cells: Dictionary[StringName, Vector2i] = {}
 
 var _layout: IslandLayoutData
 var _problems: PackedStringArray = PackedStringArray()
@@ -255,6 +258,28 @@ func _read(layout: IslandLayoutData) -> void:
 		if index < 0 or index >= palms.size():
 			_problems.append("nest palm %d is not a palm" % index)
 	_read_starts()
+	_read_pois()
+
+
+# el-faro: each standing POI, by POI id as text: its anchor in `poi_cells` and standing in `decor`
+# under its POI id. A cell off the map is a problem.
+func _read_pois() -> void:
+	if _layout.poi_cells.is_empty():
+		return
+	var ids: Array[String] = []
+	for poi_id: StringName in _layout.poi_cells:
+		ids.append(String(poi_id))
+	ids.sort()
+	for id: String in ids:
+		var poi_id := StringName(id)
+		var cell: Vector2i = _layout.poi_cells[poi_id]
+		if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+			_problems.append("standing POI %s at %s is off the map" % [poi_id, cell])
+			continue
+		poi_cells[poi_id] = cell
+		decor.append({"cell": cell, "decor_id": poi_id})
+	decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return _reading_order(a["cell"], b["cell"]) or a["cell"] == b["cell"] and String(a["decor_id"]) < String(b["decor_id"]))
 
 
 # la-red-fantasma: each route's starter POI, by route id as text: its anchor in `route_starts` and

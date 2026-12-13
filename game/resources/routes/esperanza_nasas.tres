@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+
+[resource]
+script = ExtResource("1_route")
+description_es = "Ramón te lleva en La Esperanza II al próximo cayo por halarle las nasas. Caben cuatro y él se cuenta: va el que se suba y los dos que estén más cerca. El bote se va una vez y no vuelve."
+description_en = "Ramón takes you to the next cay on La Esperanza II for pulling his traps. She holds four and he counts himself: whoever boards goes, with the two standing closest. The boat leaves once and doesn't come back."
+capacity_mode = 1
+capacity = 3
+board_radius_tiles = 6
+starter_kind = 4
+starter_id = &"esperanza_ii"
+starts_discovered = true
+reveal_radius_tiles = 12
+seen_at_launch = true
+vessel = 1
+vessel_integrity = 200
+vessel_kept_on_arrival = false
+duration_s = Vector2(60, 75)
+shark_multiplier = 0.5
+squall_damage_multiplier = 0.5
+id = &"esperanza_nasas"
+name_es = "La Esperanza II"
+name_en = "La Esperanza II"

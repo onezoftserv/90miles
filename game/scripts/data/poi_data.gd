@@ -71,6 +71,15 @@ enum Vantage {
 @export var anchor_min_water_tiles: int = 0
 ## Cells within this Chebyshev distance of the anchor are shaded; -1 means none.
 @export var shade_tiles: int = -1
+## el-faro (island-generation "Standing POIs"): its structure stands at its anchor. A generated
+## island keeps the anchor in its text (a `poi` line), stands it as scenery under this POI's id (its
+## look, if the decor art has one) and fits there the well or lookout its data names (PoiFittings).
+@export var stands: bool = false
+## el-faro: how many rows of tiles the standing structure's art rises behind (north of) its base,
+## the base being its shade block when it has one (the porch before a house), else its anchor. The
+## placer keeps those cells, as wide as the base and at least 3 wide, clear of pick-ups so that
+## nothing lies hidden behind the art.
+@export var rows_behind: int = 0
 
 @export_group("Palms")
 ## Min/max palms in the POI.

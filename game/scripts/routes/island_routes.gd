@@ -50,6 +50,9 @@ const NEST_DRY_TILES: int = 2
 const NEST_CLEAR_TILES: int = 2
 ## la-esperanza: hex digits of the island hash that seed its rolled rows (15 fit in an int).
 const ROWS_SEED_HEX: int = 15
+## las-nasas: the largest cell coordinate a granted carrier may arrive at on a client (an island is far
+## smaller).
+const MAX_GRANT_CELL: int = 1024
 ## la-esperanza: the run flag the host sets when a named carrier takes riders, with its NPC id
 ## (`rode_with_ramon`): his dialogue reads it to remember the trip.
 const RODE_FLAG: String = "rode_with_%s"
@@ -82,12 +85,20 @@ var spurned: Dictionary[StringName, bool] = {}
 ## la-esperanza, every peer: route id -> the NPC id that carries it on this island (a rolled row's
 ## `starter_npc_id`: Ramón's boat off the sandbar); its lines name him. Absent: no one by name.
 var carriers: Dictionary[StringName, StringName] = {}
+## las-nasas, every peer: route id -> {npc: StringName, cell: Vector2i} for each route an effect granted
+## on this island (`grant`): who carries it by name (empty: nobody) and where its carrier floats.
+var granted: Dictionary[StringName, Dictionary] = {}
 var _discover_s: float = 0.0
 ## primera-hora, host: seconds of island time, and when each peer was last warned of the boat's sight.
 var _clock_s: float = 0.0
 var _seen_warned_s: Dictionary[int, float] = {}
 
 var _session: CoopSession
+# las-nasas: the island's ground and size (place_sightings), where a granted carrier is put on the host.
+var _terrain: TerrainQuery = null
+var _size: Vector2i = Vector2i.ZERO
+# las-nasas: this is the journey's last island (a route it does not offer is never granted here).
+var _last_island: bool = false
 
 
 func _ready() -> void:
@@ -101,6 +112,7 @@ func _ready() -> void:
 func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName = &"", last_island: bool = false, rows: Array[ChainRouteEntryData] = []) -> void:
 	_session = session
 	chain_id = chain
+	_last_island = last_island
 	for id: StringName in route_ids:
 		var route := GameState.content.get_entry(&"routes", id) as RouteData
 		if route != null and (route.offered_on_last_island or not last_island):
@@ -142,6 +154,8 @@ static func offered_ids(layout: IslandLayoutData) -> Array[StringName]:
 func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, starts: Dictionary[StringName, Vector2i] = {}) -> void:
 	if not is_instance_valid(_session):
 		return
+	_terrain = terrain
+	_size = size
 	var order: Array[RouteData] = []
 	for route: RouteData in offered:
 		if starts.has(route.id):
@@ -158,14 +172,77 @@ func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, star
 		if cell.x < 0:
 			continue
 		taken.append(cell)
-		var sighting := RouteSighting.new()
-		sighting.name = RouteSighting.node_name(route.id)
-		sighting.route = route
-		sighting.climate = _session.climate
-		sighting.routes = self
-		sighting.position = IslandLayout.cell_center(cell)
-		_session.add_child(sighting)
-		sightings[route.id] = sighting
+		_add_sighting(route, cell)
+
+
+# The carrier of SIGHTING route `route` on `cell`, at the same path on every peer.
+func _add_sighting(route: RouteData, cell: Vector2i) -> RouteSighting:
+	var sighting := RouteSighting.new()
+	sighting.name = RouteSighting.node_name(route.id)
+	sighting.route = route
+	sighting.climate = _session.climate
+	sighting.routes = self
+	sighting.position = IslandLayout.cell_center(cell)
+	_session.add_child(sighting)
+	sightings[route.id] = sighting
+	return sighting
+
+
+## las-nasas, host (escape-routes "A route granted by an effect"): offers `route_id` on this island from
+## now on, discovered, carried by name by NPC `npc_id` when one is named (`carriers`: one boatload, and
+## he sails with it), and a SIGHTING route's carrier floats on the free shore water cell nearest `near`,
+## clear of the island's other carriers. Every client is told, with the cell (`receive_grant`), and so is
+## a joiner (`send_progress`). False, changing nothing, for an unknown route, a route already offered, a
+## route the journey's last island does not offer there, or a SIGHTING route with no shore water.
+func grant(route_id: StringName, npc_id: StringName, near: Vector2i) -> bool:
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server() or _route(route_id) != null:
+		return false
+	var route := GameState.content.get_entry(&"routes", route_id) as RouteData
+	if route == null or (_last_island and not route.offered_on_last_island):
+		return false
+	var cell := Vector2i(-1, -1)
+	if route.starter_kind == RouteData.StarterKind.SIGHTING:
+		if _terrain == null:
+			return false
+		var taken: Array[Vector2i] = []
+		for id: StringName in sightings:
+			if is_instance_valid(sightings[id]):
+				taken.append(CreatureNav.cell_of(sightings[id].position))
+		cell = shore_water_cell(_terrain, _size, near, taken)
+		if cell.x < 0:
+			return false
+	_apply_grant(route, npc_id, cell)
+	if not _session.multiplayer.get_peers().is_empty():
+		receive_grant.rpc(String(route_id), String(npc_id), cell)
+	return true
+
+
+## Clients (las-nasas): the host granted `route_id` on this island, carried by `npc_id` (empty: nobody),
+## its carrier on `cell`. Anything not from the host, an unknown route, one already offered, or a
+## SIGHTING carrier off the map is ignored.
+@rpc("authority", "call_remote", "reliable")
+func receive_grant(route_id: String, npc_id: String, cell: Vector2i) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or not is_instance_valid(_session):
+		return
+	var route := GameState.content.get_entry(&"routes", StringName(route_id)) as RouteData
+	if route == null or _route(route.id) != null:
+		return
+	if route.starter_kind == RouteData.StarterKind.SIGHTING and (cell.x < 0 or cell.y < 0 or cell.x > MAX_GRANT_CELL or cell.y > MAX_GRANT_CELL):
+		return
+	var carrier := StringName(npc_id)
+	if not carrier.is_empty() and not GameState.content.has_entry(&"npcs", carrier):
+		carrier = &""
+	_apply_grant(route, carrier, cell)
+
+
+func _apply_grant(route: RouteData, npc_id: StringName, cell: Vector2i) -> void:
+	offered.append(route)
+	discovered[route.id] = true
+	if not npc_id.is_empty():
+		carriers[route.id] = npc_id
+	if route.starter_kind == RouteData.StarterKind.SIGHTING and not sightings.has(route.id):
+		_add_sighting(route, cell)
+	granted[route.id] = {"npc": npc_id, "cell": cell}
 
 
 ## el-nido, every peer: lays the nest of each offered route that has one and whose carrier was placed
@@ -744,6 +821,10 @@ func send_progress(peer: int) -> void:
 	var departures: Dictionary = {}
 	for rider: int in departed:
 		departures[rider] = String(departed[rider])
+	# las-nasas: the routes granted here first, so a departure on one and its carrier's state find it.
+	for route_id: StringName in granted:
+		var grant_of: Dictionary = granted[route_id]
+		receive_grant.rpc_id(peer, String(route_id), String(grant_of["npc"]), grant_of["cell"])
 	receive_progress.rpc_id(peer, departures, Crossing.next_serial(_session), snapshots)
 	# turtle-route: the tended carriers' care as the host has it. la-caleta: and whether a named
 	# skipper's boat already sailed.

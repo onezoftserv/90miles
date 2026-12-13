@@ -1,11 +1,44 @@
 [gd_resource type="Resource" script_class="JourneyData" format=3]
 
 [ext_resource type="Script" path="res://scripts/run/journey_data.gd" id="1_journey"]
+[ext_resource type="Script" path="res://scripts/run/journey_stop_data.gd" id="2_stop"]
+
+[sub_resource type="Resource" id="Stop_1"]
+script = ExtResource("2_stop")
+options = Array[StringName]([&"sandbar"])
+offered = 1
+
+[sub_resource type="Resource" id="Stop_2"]
+script = ExtResource("2_stop")
+options = Array[StringName]([&"coast_cay"])
+offered = 1
+
+[sub_resource type="Resource" id="Stop_3"]
+script = ExtResource("2_stop")
+options = Array[StringName]([&"reef_traps"])
+offered = 1
+
+[sub_resource type="Resource" id="Stop_4"]
+script = ExtResource("2_stop")
+options = Array[StringName]([&"reef_traps", &"lighthouse_caridad"])
+weights = PackedFloat32Array(1, 1)
+offered = 2
+
+[sub_resource type="Resource" id="Stop_5"]
+script = ExtResource("2_stop")
+options = Array[StringName]([&"reef_traps"])
+offered = 1
+
+[sub_resource type="Resource" id="Stop_6"]
+script = ExtResource("2_stop")
+options = Array[StringName]([&"reef_traps"])
+offered = 1
 
 [resource]
 script = ExtResource("1_journey")
 total_miles = 90
 islands = Array[StringName]([&"sandbar", &"coast_cay", &"reef_traps", &"reef_traps", &"reef_traps", &"reef_traps"])
+stops = Array[ExtResource("2_stop")]([SubResource("Stop_1"), SubResource("Stop_2"), SubResource("Stop_3"), SubResource("Stop_4"), SubResource("Stop_5"), SubResource("Stop_6")])
 island_miles = PackedInt32Array(0, 6, 20, 35, 50, 66)
 act_starts = PackedInt32Array(1, 3, 6)
 act_names_es = PackedStringArray("La costa", "El arrecife", "La corriente")

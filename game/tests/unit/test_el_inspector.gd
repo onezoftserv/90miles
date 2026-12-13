@@ -278,11 +278,13 @@ func test_solo_ramon_says_his_watched_lines_while_he_is_watched() -> void:
 	assert_eq(PeopleRig.talk(shell, RAMON), [&"ramon_watched_chat_1", &"ramon_watched_ramon_la_nasa_active_1"] as Array[StringName])
 	# The favour is the same favour: the wood is taken and the reward paid, lobster included.
 	body.inventory.add(&"driftwood", 2)
-	assert_eq(PeopleRig.talk(shell, RAMON), [&"ramon_watched_ramon_la_nasa_done_1", &"ramon_watched_ramon_la_nasa_done_2", &"ramon_watched_ramon_la_nasa_done_3"] as Array[StringName])
+	# las-nasas (2026-12-13): his traps are asked in turn right after, quietly too.
+	assert_eq(PeopleRig.talk(shell, RAMON), [&"ramon_watched_ramon_la_nasa_done_1", &"ramon_watched_ramon_la_nasa_done_2", &"ramon_watched_ramon_la_nasa_done_3", &"ramon_watched_ramon_las_nasas_offer_1", &"ramon_watched_ramon_las_nasas_offer_2"] as Array[StringName])
 	assert_eq(body.inventory.count_id(&"driftwood"), 0)
 	assert_eq(body.inventory.count_id(LOBSTER), 1, "paid in lobster, under the inspector's nose")
 	assert_true(keeper.talk_of(RAMON).quest_done)
-	assert_eq(PeopleRig.talk(shell, RAMON), [&"ramon_watched_chat_2", &"ramon_watched_ramon_la_nasa_after_1"] as Array[StringName])
+	# las-nasas (2026-12-13): the talk closes on the traps he asked for, not on the mended trap.
+	assert_eq(PeopleRig.talk(shell, RAMON), [&"ramon_watched_chat_2", &"ramon_watched_ramon_las_nasas_active_1"] as Array[StringName])
 	# Bribed, the inspector is not watching and Ramón talks as himself.
 	body.inventory.remove_id(LOBSTER, 1)
 	PeopleRig.talk(shell, GARRIDO)
@@ -292,7 +294,8 @@ func test_solo_ramon_says_his_watched_lines_while_he_is_watched() -> void:
 	var own: Array[StringName] = PeopleRig.talk(shell, RAMON)
 	assert_eq(own.size(), 2)
 	assert_true(String(own[0]).begins_with("ramon_chat_"), "his own chat: %s" % own[0])
-	assert_true(String(own[1]).begins_with("ramon_la_nasa_after_"), "his own thanks: %s" % own[1])
+	# las-nasas (2026-12-13): his own word about the traps still out.
+	assert_true(String(own[1]).begins_with("ramon_las_nasas_active_"), "his own word on the traps: %s" % own[1])
 
 
 func test_solo_on_a_run_without_him_lobster_is_just_lobster() -> void:
