@@ -34,6 +34,40 @@ const PATH: String = "res://resources/food_tuning.tres"
 ## Weights of bringing up 0, 1, 2... units; never more than the net's catch_per_use.
 @export var cast_weights: PackedInt32Array = PackedInt32Array()
 
+@export_group("Spear and line")
+## la-pesquera: terrains a spear strikes fish from (the wading water).
+@export var spear_terrain: Array[DataEnums.Terrain] = []
+## Seconds interact is held for one strike of the spear.
+@export var spear_hold_s: float = 3.0
+## Energy a strike costs.
+@export var spear_energy: float = 2.0
+## Share of strikes that bring up one fish (the item is `cast_item_id`).
+@export_range(0.0, 1.0) var spear_chance: float = 0.35
+## The line is cast from any cell with deep water this near (tiles, either axis).
+@export var line_reach_tiles: int = 2
+## Seconds interact is held for one cast of the line from the shore (divided by the carried line-fishing rate).
+@export var line_hold_s: float = 8.0
+## Share of the line's holds a fish bites on (one fish, one use of the line).
+@export_range(0.0, 1.0) var line_chance: float = 0.5
+
+@export_group("Traps overnight")
+## el-lazo: terrains a trap is set on (where a stake goes in).
+@export var trap_terrain: Array[DataEnums.Terrain] = []
+## Seconds interact is held to set the trap in hand.
+@export var trap_set_hold_s: float = 1.5
+## Seconds of night a set trap must lie through for the dawn to bring a catch.
+@export var trap_min_night_s: float = 60.0
+## Seconds between the keeper's looks for the creatures that come near a trap at night.
+@export var trap_scan_s: float = 1.0
+## A creature of a trap's list this near (tiles) during its night may be caught at dawn.
+@export var trap_reach_tiles: float = 8.0
+## Share of visited dawns a trap catches on (times its setter's Pesca luck).
+@export_range(0.0, 1.0) var trap_chance: float = 0.5
+## Seconds interact is held to take a catch out of a trap.
+@export var trap_take_hold_s: float = 1.0
+## Uses a catch takes off the trap.
+@export var trap_wear: int = 1
+
 @export_group("Net over a pack")
 ## A thieving creature this near (tiles) can have the net thrown over it.
 @export var throw_range_tiles: float = 4.0

@@ -87,6 +87,15 @@ var health_left: float = 0.0
 var hit_serial: int = 0
 ## la-pelea: it is about to be freed by a killing blow (no second death, no second loot).
 var slain: bool = false
+## Host (la-herida): seconds of bleeding left from a weapon's cut, and the health a second it loses
+## meanwhile.
+var bleed_left_s: float = 0.0:
+	set(value):
+		bleed_left_s = value
+		bleeding = value > 0.0
+var bleed_per_s: float = 0.0
+## Synced (la-herida): it bleeds; every peer draws it dripping (BleedDrops).
+var bleeding: bool = false
 ## Host (noisy-nests): its stir meter, made on its first tick when its data has stir rules.
 var stir: Stir = null
 ## Host (sueno-acumulado): seconds of sleep left, and how many times it has been put to sleep.
@@ -113,6 +122,7 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	add_child(NetOver.new())  # enredado: drawing only.
 	add_child(HitFlash.new())  # la-pelea: drawing only.
+	add_child(BleedDrops.new())  # la-herida: drawing only.
 	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
 		add_child(BossBar.new())  # el-tigre: drawing only.
 	if data != null and health_left <= 0.0:
@@ -143,7 +153,7 @@ func _ready() -> void:
 ## none.
 func attach_sync() -> void:
 	var config := SceneReplicationConfig.new()
-	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled", ".:hit_serial"]
+	var properties: Array[String] = [".:position", ".:facing", ".:state_id", ".:perch_peer", ".:windup", ".:stir_level", ".:asleep", ".:voice_serial", ".:tangled", ".:hit_serial", ".:bleeding"]
 	# el-tigre: a bodied boss's health reaches every peer for its bar.
 	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
 		properties.append(".:health_left")
@@ -205,6 +215,9 @@ func advance(delta: float) -> void:
 		lifetime_s -= delta
 		if lifetime_s <= 0.0:
 			queue_free()
+		return
+	# la-herida: a cut bleeds whatever else it is doing (asleep, in a net, fleeing).
+	if bleed_left_s > 0.0 and bleed(delta):
 		return
 	# enredado: a tangled creature waits the net out: nothing of it runs.
 	if tangled_s > 0.0:
@@ -309,6 +322,33 @@ func struck(amount: float, by: Node2D) -> bool:
 	return true
 
 
+## Host (la-herida): a weapon's cut: it bleeds `per_s` health a second for `seconds`. A new cut keeps
+## the longer time and the stronger rate; nothing adds up. Nothing for a creature that cannot be
+## struck or is already dying.
+func cut(seconds: float, per_s: float) -> void:
+	if slain or data == null or data.health <= 0 or health_left <= 0.0 or seconds <= 0.0 or per_s <= 0.0:
+		return
+	bleed_left_s = maxf(bleed_left_s, seconds)
+	bleed_per_s = maxf(bleed_per_s, per_s)
+
+
+## Host (la-herida): `delta` seconds of its cut's bleeding. No flash and no new turn on anyone (a
+## drip is no blow); at no health left it dies as from a blow. Returns true when it died of it.
+func bleed(delta: float) -> bool:
+	if slain or bleed_left_s <= 0.0 or delta <= 0.0:
+		return false
+	var step: float = minf(delta, bleed_left_s)
+	health_left -= step * bleed_per_s
+	bleed_left_s -= step
+	if bleed_left_s <= 0.0:
+		bleed_left_s = 0.0
+		bleed_per_s = 0.0
+	if health_left > 0.0:
+		return false
+	_die()
+	return true
+
+
 ## loot-fling: where the `piece`-th thing it drops lands, from its body: round it on a golden-angle
 ## spiral, LOOT_THROW_PX out, turned by its name so two kills do not drop alike.
 func loot_offset(piece: int) -> Vector2:
@@ -320,6 +360,7 @@ func loot_offset(piece: int) -> Vector2:
 func _die() -> void:
 	slain = true
 	health_left = 0.0
+	bleed_left_s = 0.0
 	interactable.enabled = false
 	var session := CoopSession.of(self)
 	if session != null:

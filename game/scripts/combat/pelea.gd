@@ -145,7 +145,24 @@ func swing(body: PlayerBody, candidates: Array[Node], now_s: float) -> Outcome:
 	if events != null:
 		events.make_noise(target.global_position, tuning.hit_noise_tiles * noise_factor(body), &"fight")
 	var killed: bool = target.struck(last_damage, body)
+	if not killed:
+		wound(weapon, target)
 	return Outcome.KILLED if killed else Outcome.HIT
+
+
+## la-herida (creatures-ai "A cut bleeds"): the hit effects of `weapon` that land on `creature`,
+## which a blow of it struck and left alive: each APPLY_STATUS whose status bleeds a creature (the
+## tuning's `creature_drain_per_s`) cuts it for the effect's time at that rate. Any other hit effect is
+## a player's and does nothing here; `chance` and `conditions` are not read (no weapon has either).
+func wound(weapon: ItemData, creature: Creature) -> void:
+	if weapon == null or creature == null or not is_instance_valid(creature):
+		return
+	for effect: EffectData in weapon.hit_effects:
+		if effect == null or effect.kind != EffectData.Kind.APPLY_STATUS or effect.duration_s <= 0.0:
+			continue
+		var per_s: float = float(tuning.creature_drain_per_s.get(effect.status, 0.0))
+		if per_s > 0.0:
+			creature.cut(effect.duration_s, per_s)
 
 
 # The weapon in hand loses the tuning's uses for a landed hit.

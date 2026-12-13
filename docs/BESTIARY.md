@@ -4,6 +4,8 @@ Every threat, with lore, behavior spec, numbers for the first balance pass, and 
 
 Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far) and by **party size**, the living, connected players when the island is set up (patrols +1 per 2 players, spawn rates ×1.2 per extra player).
 
+**Cut creatures bleed** (`la-herida`, 2026-12-13). A weapon's hit status works on creatures too: a landed broken-bottle blow that does not kill leaves the creature bleeding 1 health a second for 10 s (the rate per status lives in the fight's tuning). The drip is no blow: no flash, no new turn on anyone, and it runs while the creature is netted, asleep or fleeing. A new cut keeps the longer time and the stronger rate, never adds them. Bleeding to death is a kill like a blow's: loot, the run's count, the puff. Every peer draws red drops falling off it while it bleeds; a boss bleeds like the rest.
+
 ---
 
 ## Sea

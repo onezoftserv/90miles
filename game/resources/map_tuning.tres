@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="MapTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/map_tuning.gd" id="1_map"]
+
+[resource]
+script = ExtResource("1_map")
+seen_tiles_day = 10.0
+seen_tiles_dusk = 6.0
+seen_tiles_night = 3.0
+scan_s = 0.25
+cell_px_max = 6
+cell_px_min = 1
+terrain_inks = Dictionary[int, Color]({
+0: Color(0.18823529, 0.3764706, 0.50980395, 1),
+1: Color(0.37254903, 0.8039216, 0.89411765, 1),
+2: Color(0.21568628, 0.5803922, 0.43137255, 1),
+3: Color(0.93333334, 0.7647059, 0.6039216, 1),
+4: Color(0.8509804, 0.627451, 0.4, 1),
+5: Color(0.32156864, 0.29411766, 0.14117648, 1),
+6: Color(0.4117647, 0.41568628, 0.41568628, 1),
+7: Color(0.41568628, 0.74509805, 0.1882353, 1),
+8: Color(0.5176471, 0.49411765, 0.5294118, 1),
+9: Color(0.29411766, 0.4117647, 0.18431373, 1),
+10: Color(0.56078434, 0.5921569, 0.2901961, 1),
+11: Color(0.60784316, 0.6784314, 0.7176471, 1),
+12: Color(0.8627451, 0.6509804, 0.5529412, 1),
+13: Color(0.34901962, 0.3372549, 0.32156864, 1),
+14: Color(0.4, 0.22352941, 0.19215687, 1)
+})
+charted_alpha = 0.45
+mark_inks = Dictionary[StringName, Color]({
+&"you": Color(0.8509804, 0.34117648, 0.3882353, 1),
+&"mate": Color(0.13333334, 0.1254902, 0.20392157, 1),
+&"raft": Color(0.56078434, 0.3372549, 0.23137255, 1),
+&"bench": Color(0.4, 0.22352941, 0.19215687, 1),
+&"shelter": Color(0.27058825, 0.15686275, 0.23529412, 1),
+&"water": Color(0.35686275, 0.43137255, 0.88235295, 1),
+&"pool": Color(0.3882353, 0.60784316, 1, 1),
+&"palm": Color(0.29411766, 0.4117647, 0.18431373, 1),
+&"sign": Color(0.5411765, 0.43529412, 0.1882353, 1)
+})
+mark_px = Dictionary[StringName, int]({
+&"you": 5,
+&"mate": 4,
+&"raft": 4,
+&"bench": 3,
+&"shelter": 3,
+&"water": 3,
+&"pool": 2,
+&"palm": 2,
+&"sign": 2
+})
+words = Dictionary[StringName, PackedStringArray]({
+&"title": PackedStringArray("Mapa", "Map"),
+&"seen": PackedStringArray("Lo que has visto", "What you have seen"),
+&"charted": PackedStringArray("Con las cartas: la isla entera", "With the charts: the whole island"),
+&"at_sea": PackedStringArray("En el mar", "At sea"),
+&"no_island": PackedStringArray("Sin isla a la vista", "No island in sight"),
+&"you": PackedStringArray("Tú", "You"),
+&"mate": PackedStringArray("Los tuyos", "Your party"),
+&"raft": PackedStringArray("Balsa", "Raft"),
+&"bench": PackedStringArray("Banco", "Bench"),
+&"shelter": PackedStringArray("Refugio", "Shelter"),
+&"water": PackedStringArray("Agua", "Water"),
+&"pool": PackedStringArray("Charco", "Tide pool"),
+&"palm": PackedStringArray("Palma", "Palm"),
+&"sign": PackedStringArray("Letrero", "Sign")
+})

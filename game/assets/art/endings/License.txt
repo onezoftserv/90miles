@@ -1,0 +1,5 @@
+Work: 90 Millas ending pictures (las-estampas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: silla.png (16x16: the empty white plastic chair set out in Los que llegamos for each one who did not make it); telefono.png (16x32: the public phone Solo ends at, a blue box with its slot and keys on a grey post, no maker's mark); muelle.png (48x112: the plank pier the party stands at in Los que llegamos, boards on posts running up the picture); cubierta.png (208x80: the coast guard cutter's grey deck from above in Devuelto, riveted plates, a white rail along both edges, a closed hatch and a coil of rope); pomo.png (a dented metal flask), tarjeta.png (a scratched internet card), gorra.png (a faded cap), pelota.png (a stitched baseball), 16x16 each and outlined in black like the item icons, the things left on the empty chairs; and ending_todos.tres, ending_los_que_llegamos.tres, ending_solo.tres, ending_devuelto.tres, ending_el_nino.tres (the five pictures' data). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

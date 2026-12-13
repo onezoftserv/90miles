@@ -35,6 +35,12 @@ const PATH: String = "res://resources/pelea_tuning.tres"
 @export var quick_blade_ids: Array[StringName] = []
 @export var quick_blade_sneak_mult: float = 5.0
 
+@export_group("Wounds")
+## la-herida: health a second a creature loses from each status a weapon's hit effects can give it
+## (DataEnums.Status -> health a second). A hit effect whose status is missing here does nothing to a
+## creature (it is a player's).
+@export var creature_drain_per_s: Dictionary[DataEnums.Status, float] = {}
+
 @export_group("Feedback")
 ## Seconds the struck creature is drawn white, and the swing arc is drawn.
 @export var flash_s: float = 0.12

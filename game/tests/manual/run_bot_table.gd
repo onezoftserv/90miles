@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
@@ -38,6 +38,9 @@ var heading: String = "first"
 ## el-norte: --norte-hurry=1 has the careful bot stop waiting for its still's cup at the norte's first
 ## level (RunBot.norte_hurry; off by default: the grey sky ends the wait).
 var norte_hurry: bool = false
+## el-recado: the careful bot sets and waits for a still only for cups due before the grey sky
+## (RunBot.norte_read, on by default); --norte-read=0 is el-norte's old bot.
+var norte_read: bool = true
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
 var _kept: Array[Resource] = []
 
@@ -69,6 +72,8 @@ func _ready() -> void:
 			water = int(arg.trim_prefix("--water="))
 		elif arg.begins_with("--heading="):
 			heading = arg.trim_prefix("--heading=")
+		elif arg.begins_with("--norte-read="):
+			norte_read = int(arg.trim_prefix("--norte-read=")) != 0
 		elif arg.begins_with("--norte-hurry="):
 			norte_hurry = int(arg.trim_prefix("--norte-hurry=")) != 0
 		elif arg == "--verbose":
@@ -142,6 +147,7 @@ func _main() -> void:
 				bot.water = water
 				bot.heading = heading
 				bot.norte_hurry = norte_hurry
+				bot.norte_read = norte_read
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
 				report["wall_ms"] = Time.get_ticks_msec() - started

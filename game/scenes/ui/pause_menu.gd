@@ -1,13 +1,15 @@
 class_name PauseMenu
 extends CanvasLayer
 ## The run menu (ui-shell "Run menu" and "Abandoning a run", coop-networking "Pause"; run-menu
-## design D1-D5; libreta-page): "Seguir", "Libreta", "Ajustes", "Controles" and "Abandonar viaje" in
-## every mode. Solo
+## design D1-D5; libreta-page; el-mapa): "Seguir", "Libreta", "Mapa", "Ajustes", "Controles" and
+## "Abandonar viaje" in every mode. Solo
 ## freezes the whole simulation ("Pausa"); in co-op and for a host alone nothing pauses ("Menú",
 ## "La partida sigue.") and only this peer's player is held still, crouch kept. Ajustes, Controles
 ## and the abandon question open inside it in the dark run look; "Libreta" opens this peer's libreta
-## and the route on paper (LibretaPage), read-only. Esc and the gamepad back button
-## close one layer: an open view, else the menu. The back button never opens it (it is also crouch).
+## and the route on paper (LibretaPage), read-only; "Mapa" opens the island as this peer's player
+## knows it (MapPage), read-only, and the map key opens the menu straight on it and closes it again.
+## Esc and the gamepad back button close one layer: an open view, else the menu. The back button
+## never opens it (it is also crouch).
 
 ## "Abandonar" was confirmed: the shell ends this player's run and goes to the title.
 signal abandon_confirmed
@@ -44,6 +46,10 @@ const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 ## Loaded when the page opens, not preloaded: the page's script names the session, whose scripts
 ## lead back to the run HUD that preloads this menu.
 const LIBRETA_SCENE: String = "res://scenes/shell/libreta_page.tscn"
+## el-mapa: loaded when the page opens, for the same reason.
+const MAP_SCENE: String = "res://scenes/shell/map_page.tscn"
+## el-mapa: the key that opens the menu on the map and closes it (M; a gamepad opens "Mapa").
+const MAP_ACTION: StringName = &"map"
 
 var session: CoopSession
 ## The install's settings, handed over by the shell; Ajustes saves into it.
@@ -60,6 +66,7 @@ var _held_body: PlayerBody = null
 @onready var practica_row: Label = %Practica
 @onready var resume_button: Button = %Resume
 @onready var libreta_button: Button = %Libreta
+@onready var map_button: Button = %Mapa
 @onready var settings_button: Button = %Settings
 @onready var controls_button: Button = %Controls
 @onready var abandon_button: Button = %Abandon
@@ -71,12 +78,17 @@ func _ready() -> void:
 	visible = false
 	resume_button.pressed.connect(resume)
 	libreta_button.pressed.connect(open_libreta)
+	map_button.pressed.connect(open_map)
 	settings_button.pressed.connect(open_settings)
 	controls_button.pressed.connect(open_controls)
 	abandon_button.pressed.connect(ask_abandon)
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(MAP_ACTION):
+		if toggle_map() and is_inside_tree():
+			get_viewport().set_input_as_handled()
+		return
 	var pause: bool = event.is_action_pressed(ACTION)
 	var cancel: bool = event.is_action_pressed(CANCEL_ACTION)
 	if not pause and not cancel:
@@ -146,6 +158,26 @@ func open_libreta() -> void:
 	_open_view(page, libreta_button)
 	page.bind(session, get_parent())
 	page.back_requested.connect(close_view)
+
+
+## el-mapa: the island this peer's player stands on, as far as they know it, on paper. Nothing is
+## sent and nothing changes.
+func open_map() -> void:
+	var page := (load(MAP_SCENE) as PackedScene).instantiate() as MapPage
+	_open_view(page, map_button)
+	page.bind(session)
+	page.back_requested.connect(close_view)
+
+
+## el-mapa: the map key. With the map open it closes the menu; otherwise it opens the menu, if it is
+## not open, straight on the map. False with no session.
+func toggle_map() -> bool:
+	if visible and view is MapPage:
+		return resume()
+	if not visible and not open():
+		return false
+	open_map()
+	return true
 
 
 func open_settings() -> void:

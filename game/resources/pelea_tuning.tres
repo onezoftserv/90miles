@@ -21,5 +21,8 @@ wear_per_hit = 1
 sneak_mult = 3.0
 quick_blade_ids = Array[StringName]([&"knife", &"broken_bottle"])
 quick_blade_sneak_mult = 5.0
+creature_drain_per_s = Dictionary[int, float]({
+1: 1.0
+})
 flash_s = 0.12
 swing_s = 0.16

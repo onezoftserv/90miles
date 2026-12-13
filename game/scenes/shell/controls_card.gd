@@ -31,6 +31,7 @@ const ROWS: Array[Dictionary] = [
 	{"id": &"craft_list", "label": "Lista de fabricar", "keys": [&"list_up", &"list_down"], "pad": [&"list_up", &"list_down"]},
 	{"id": &"quick_chat", "label": "Chat rápido", "keys": [&"quick_chat"], "pad": [&"quick_chat"], "group": true},
 	{"id": &"pause", "label": "Menú", "keys": [&"pause"], "pad": [&"pause"]},
+	{"id": &"map", "label": "Mapa", "keys": [&"map"], "pad": []},
 	{"id": &"fullscreen", "label": "Pantalla completa", "keys": [&"toggle_fullscreen"], "pad": []},
 ]
 ## Named keys in words that fit the card; a printed key reads as the keyboard layout prints it.
