@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
 [ext_resource type="Texture2D" uid="uid://cw6mbnowh34a3" path="res://assets/art/items/fins.png" id="icon_fins"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="9_use"]
 
 [sub_resource type="Resource" id="Resource_mod0"]
 script = ExtResource("2_modifier")
@@ -16,6 +17,12 @@ stat = 1
 value = 0.7
 context = 1
 
+[sub_resource type="Resource" id="Use_wear"]
+script = ExtResource("9_use")
+action = 15
+time_s = 1.5
+spends_use = false
+
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_fins")
@@ -24,6 +31,7 @@ description_en = "Diving fins. In the water you fly; on land you waddle like a d
 category = 5
 tags = Array[int]([5])
 weight = 1.0
+uses = Array[ExtResource("9_use")]([SubResource("Use_wear")])
 equip_slot = 6
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_mod0"), SubResource("Resource_mod1")])
 id = &"fins"

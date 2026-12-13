@@ -86,6 +86,8 @@ func roll_bites(crossing: Crossing) -> void:
 	var from: float = tuning.bite_margin_s
 	var to: float = crossing.plan.length_s - tuning.bite_margin_s
 	var count: int = rng.randi_range(mini(tuning.bites.x, tuning.bites.y), maxi(tuning.bites.x, tuning.bites.y))
+	# equipment: a lure carried by anyone aboard at the launch multiplies the bites (x2), as many as fit.
+	count = roundi(count * rate_factor(crossing))
 	for attempt: int in count * 8:
 		if bites.size() >= count or to <= from:
 			break
@@ -96,6 +98,17 @@ func roll_bites(crossing: Crossing) -> void:
 		if clear:
 			bites.append(at)
 	bites.sort()
+
+
+## equipment: what the line's bites are multiplied by: the best LINE_FISH_RATE among the riders
+## aboard (the lure's x2), 1 with none.
+static func rate_factor(crossing: Crossing) -> float:
+	var best: float = 1.0
+	for peer: int in crossing.peers():
+		var body := crossing.body_of(peer)
+		if body != null and not body.meters.dead:
+			best = maxf(best, Equipo.factor(body, ModifierData.Stat.LINE_FISH_RATE, ModifierData.Context.ABOARD_VESSEL))
+	return best
 
 
 ## Whether `by` may work the line: aboard, untied, carrying something that line-fishes.

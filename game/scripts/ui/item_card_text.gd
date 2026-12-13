@@ -5,8 +5,8 @@ extends RefCounted
 ## limit, the uses with what they do (EffectLine, the cooling of a fruit included) and what they
 ## ask for, the uses left, what the item lets you do (its capabilities, and its verbs as the tool in
 ## hand), what it feeds (the fire, recipes), how long it keeps when the item says so, and what it
-## costs (what picking it up does, what its tags draw). Fields the simulation does not read yet
-## (worn slots, passive modifiers, cooking) are left out on purpose.
+## costs (what picking it up does, what its tags draw), and what it gives worn or carried
+## (equipment). Cooking, which the simulation does not read yet, is left out on purpose.
 
 enum Tone {
 	TITLE,
@@ -19,6 +19,13 @@ const SEPARATOR: String = " · "
 const LIST: String = ", "
 const INDENT: String = "  "
 const ELLIPSIS: String = "…"
+const SURVIVAL: SurvivalTuning = preload("res://resources/survival_tuning.tres")
+## equipment: a stat that only happens in one place needs no "en el agua" after it.
+const IMPLIED_CONTEXT: Dictionary[ModifierData.Stat, ModifierData.Context] = {
+	ModifierData.Stat.SWIM_SPEED: ModifierData.Context.IN_WATER,
+	ModifierData.Stat.SWIM_THIRST_FACTOR: ModifierData.Context.IN_WATER,
+	ModifierData.Stat.WALK_SPEED: ModifierData.Context.ON_LAND,
+}
 
 var lines: PackedStringArray = PackedStringArray()
 var tones: PackedInt32Array = PackedInt32Array()
@@ -57,6 +64,14 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 	var able: PackedStringArray = capability_phrases(item, words, locale)
 	if not able.is_empty():
 		card._wrap(_led(tuning.word(&"good_for", locale), able), LIST, Tone.PLAIN, width)
+	# equipment: what it changes while worn (dim until it is), or while carried for an item with no
+	# equip slot.
+	var survival: SurvivalTuning = body.meters.tuning if body != null and body.meters != null else SURVIVAL
+	var gear: PackedStringArray = gear_parts(item, tuning, locale, normal_values(survival))
+	if not gear.is_empty():
+		var unslotted: bool = item.equip_slot == ItemData.EquipSlot.NONE
+		var worn: bool = held != null and held.worn
+		card._wrap(_led(tuning.word(&"carried_gives" if unslotted else &"worn", locale), gear), LIST, Tone.PLAIN if unslotted or worn else Tone.DIM, width)
 	var in_hand: PackedStringArray = tool_phrases(item, tuning, words, locale, table)
 	if not in_hand.is_empty():
 		card._wrap(_led(tuning.word(&"in_hand", locale), in_hand), LIST, Tone.PLAIN, width)
@@ -123,6 +138,52 @@ static func use_parts(action: ItemUseData, body: PlayerBody, tuning: ItemCardTun
 		return PackedStringArray([verb])
 	parts[0] = tuning.word(&"use", locale) % [verb, parts[0]]
 	return parts
+
+
+## equipment: what the item's holder-scoped modifiers change, in words: "calor -30%", "nadar +30%",
+## "calor +20% en tierra", and "el turbión se lo lleva" for an item a weather knocks off. A SET is
+## told against the stat's value in `normal` (Stat -> value) when it has one, so the wetsuit's swim
+## thirst of 2 against 3 reads "sed al nadar -33%". A stat the tuning has no word for is left out.
+static func gear_parts(item: ItemData, tuning: ItemCardTuning, locale: String = "es", normal: Dictionary = {}) -> PackedStringArray:
+	var parts: PackedStringArray = []
+	for modifier: ModifierData in item.modifiers:
+		if modifier == null or modifier.scope != ModifierData.Scope.HOLDER:
+			continue
+		var noun: String = tuning.word(StringName("stat_" + String(ModifierData.Stat.keys()[modifier.stat]).to_lower()), locale)
+		if noun.is_empty():
+			continue
+		var amount: String = ""
+		match modifier.op:
+			ModifierData.Op.MULTIPLY:
+				amount = "%+d%%" % roundi((modifier.value - 1.0) * 100.0)
+			ModifierData.Op.SET:
+				var usual: float = float(normal.get(modifier.stat, 0.0))
+				if usual > 0.0:
+					amount = "%+d%%" % roundi((modifier.value / usual - 1.0) * 100.0)
+				else:
+					amount = "x%s" % InventoryStrip.decimal(modifier.value, tuning.word(&"decimal_point", locale))
+			ModifierData.Op.ADD:
+				amount = "%+d" % roundi(modifier.value)
+		var where: String = ""
+		if IMPLIED_CONTEXT.get(modifier.stat, -1) != modifier.context:
+			match modifier.context:
+				ModifierData.Context.IN_WATER:
+					where = tuning.word(&"in_water", locale)
+				ModifierData.Context.ON_LAND:
+					where = tuning.word(&"on_land", locale)
+				ModifierData.Context.ABOARD_VESSEL:
+					where = tuning.word(&"aboard", locale)
+		parts.append(("%s %s %s" % [noun, amount, where]).strip_edges())
+	if not item.drops_in_weather_ids.is_empty():
+		var blown: String = tuning.word(&"blows_off", locale)
+		if not blown.is_empty():
+			parts.append(blown)
+	return parts
+
+
+## equipment: the usual value of each stat an item can SET, for gear_parts.
+static func normal_values(survival: SurvivalTuning) -> Dictionary:
+	return {ModifierData.Stat.SWIM_THIRST_FACTOR: survival.thirst_swim_factor}
 
 
 ## What the item lets its holder do, by its capabilities ("abrir el coco", "abrir la lata").

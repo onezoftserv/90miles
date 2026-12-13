@@ -22,6 +22,10 @@ const STANDARD_PATH: String = "res://resources/party_tuning.tres"
 @export var thin_after_stage: int
 ## A thinned kind never drops below this many units while the island held any.
 @export var thin_floor_units: int
+## la-sequia: the thinning stops at this share of what the island holds for the party, so the last
+## reefs keep the same share for every party size however steep the ramp (the unit floor alone would
+## leave four players the one coconut it leaves a lone player).
+@export var thin_floor_share: float
 
 @export_group("Hands")
 ## coop-hands "Hand-over": seconds the give button is held before the request goes to the host.

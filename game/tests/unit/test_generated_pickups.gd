@@ -131,8 +131,9 @@ func test_the_coast_cay_scales_for_four_players() -> void:
 	var nuts: int = 0
 	for palm: Palm in four.palms:
 		nuts += palm.coconuts
-	# 2026-12-10, tuning-pass-2: 0.8 per extra player (it was 28, 10 × 2.8).
-	assert_eq(nuts, 34, "10 coconuts × 3.4")
+	# 2026-12-12, la-sequia: a full share per extra player (it was 34, 10 × 3.4, and 28, 10 × 2.8,
+	# before tuning-pass-2).
+	assert_eq(nuts, 40, "10 coconuts × 4")
 	nuts = 0
 	for palm: Palm in solo.palms:
 		nuts += palm.coconuts
@@ -163,9 +164,10 @@ func test_a_solo_reef_thins_with_the_stage() -> void:
 	assert_not_null(grove, "a reef with a palm grove and a cave")
 	if grove == null:
 		return
-	# run-bot (2026-12-08): thin_per_stage 0.1 → 0.2; it was [5, 5, 4, 4] and [2, 2, 2, 1].
-	var expected_nuts: Array[int] = [5, 4, 3, 2]
-	var expected_cups: Array[int] = [2, 2, 1, 1]
+	# la-sequia (2026-12-12): 0.2 a stage from stage 1, never under a fifth; it was [5, 4, 3, 2] and
+	# [2, 2, 1, 1] (and [5, 5, 4, 4] and [2, 2, 2, 1] before run-bot's 0.2).
+	var expected_nuts: Array[int] = [4, 3, 2, 1]
+	var expected_cups: Array[int] = [2, 1, 1, 1]
 	for index: int in range(3, 7):
 		var session := CrossingRig.make_session(self, 1)
 		var scene := ISLAND_SCENE.instantiate() as SandbarIsland

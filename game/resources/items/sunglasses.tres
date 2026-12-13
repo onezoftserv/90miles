@@ -2,6 +2,13 @@
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" uid="uid://dqksbf11sy7vx" path="res://assets/art/items/sunglasses.png" id="icon_sunglasses"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="9_use"]
+
+[sub_resource type="Resource" id="Use_wear"]
+script = ExtResource("9_use")
+action = 15
+time_s = 0.5
+spends_use = false
 
 [resource]
 script = ExtResource("1_item")
@@ -11,6 +18,7 @@ description_en = "Tourist sunglasses (espejuelos). In the glare you can still lo
 category = 5
 tags = Array[int]([5, 6])
 weight = 0.1
+uses = Array[ExtResource("9_use")]([SubResource("Use_wear")])
 equip_slot = 2
 capabilities = Array[int]([25])
 id = &"sunglasses"

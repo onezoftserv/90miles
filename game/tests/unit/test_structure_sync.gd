@@ -139,9 +139,10 @@ func test_a_palm_count_is_held_between_0_and_a_full_partys() -> void:
 	var island := run["island"] as SandbarIsland
 	var sync := (run["session"] as CoopSession).get_node(NodePath(SandbarIsland.PALM_SYNC_NAME)) as PalmSync
 	var palm := island.palms[PALM]
-	# 2026-12-10, tuning-pass-2: ×3.4 for four players, so the bound is 2 × 3.4 rounded: 7 (it was 6).
+	# 2026-12-12, la-sequia: ×4 for four players, so the bound is 2 × 4: 8 (it was 7 at ×3.4 and 6 at
+	# ×2.8).
 	sync.apply_count(PALM, 9)
-	assert_eq(palm.coconuts, 7, "more than a full party's 7 shows 7")
+	assert_eq(palm.coconuts, 8, "more than a full party's 8 shows 8")
 	sync.apply_count(PALM, 5)
 	assert_eq(palm.coconuts, 5, "a count within it is kept")
 	sync.apply_count(PALM, -1)
