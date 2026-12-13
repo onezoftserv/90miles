@@ -76,14 +76,18 @@ func set_norte(level: int) -> bool:
 
 
 ## The CanvasModulate colour: the phase colour blended from the previous phase's over
-## blend_s, times the weather's tint.
+## blend_s, times the weather's tint (el-norte: and the norte's grey sky from its cloud level on).
 func tint() -> Color:
 	var phase: int = clock.phase()
 	var previous: Color = tuning.phase_tints[(phase + 3) % 4]
 	var blend: float = 1.0
 	if tuning.blend_s > 0.0:
 		blend = clampf(clock.phase_elapsed_s() / tuning.blend_s, 0.0, 1.0)
-	return previous.lerp(tuning.phase_tints[phase], blend) * weather.current.canvas_tint
+	var colour: Color = previous.lerp(tuning.phase_tints[phase], blend) * weather.current.canvas_tint
+	var norte_tuning: NorteTuning = NorteTuning.standard()
+	if norte_tuning.clouds(norte):
+		colour *= norte_tuning.cloud_tint
+	return colour
 
 
 ## The dark horizon line shows while a weather with that tell is warned.

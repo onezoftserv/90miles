@@ -4,8 +4,9 @@ extends Resource
 ## (the script has no defaults, like SquallPressureTuning). On an island at ramp stage `from_stage`
 ## or later, the sea builds the longer the party waits there with a raft on the beach (the stay
 ## la-vigilancia counts, CreatureWorld.stay_s): a level comes at each of `after_s`, the local player
-## says its line, and the crossing out of that island is rolled that many ramp stages rougher. A new
-## island starts calm. All numbers are provisional until a playtest.
+## says its line, and the crossing out of that island is rolled that many ramp stages rougher. From
+## `cloud_from_level` the sky closes over: no sun for a solar still or a drying rack, and the screen
+## greys by `cloud_tint`. A new island starts calm. All numbers are provisional until a playtest.
 
 const PATH: String = "res://resources/norte_tuning.tres"
 
@@ -13,11 +14,17 @@ const PATH: String = "res://resources/norte_tuning.tres"
 @export var from_stage: int
 ## Seconds of stay with a raft on the beach at which each level comes, rising: level 1 at the first.
 @export var after_s: Array[float]
+## How much later every threshold comes for each player past the first, as a share of it (a bigger
+## party has more mouths to water and more to gather before it can go): 0.25 puts four players'
+## levels at 1.75 times the seconds. 0 for the same clock at every party size.
+@export var party_stretch: float
 ## Ramp stages the crossing out of the island is rolled with on top of the island's own stage, per
 ## level (the first entry is level 1's), never falling.
 @export var crossing_stages: Array[int]
-## The level from which the norte's grey sky gives a solar still no sun (0: never).
+## The level from which the norte's grey sky gives a solar still and a drying rack no sun (0: never).
 @export var cloud_from_level: int
+## What the grey sky multiplies into the sky's CanvasModulate colour (drawing only).
+@export var cloud_tint: Color
 
 @export_group("Telling")
 ## The cue played once as a level comes, and how far below its own level.
@@ -49,14 +56,15 @@ func levels() -> int:
 	return after_s.size()
 
 
-## The level after `stay_s` seconds of stay with a raft on the beach, on an island at ramp `stage`:
-## 0 before the first threshold and on every island before `from_stage`.
-func level_for(stay_s: float, stage: int) -> int:
+## The level after `stay_s` seconds of stay with a raft on the beach, on an island at ramp `stage`,
+## for a party of `players`: 0 before the first threshold and on every island before `from_stage`.
+func level_for(stay_s: float, stage: int, players: int = 1) -> int:
 	if stage < from_stage:
 		return 0
+	var stretch: float = 1.0 + maxf(party_stretch, 0.0) * maxi(players - 1, 0)
 	var level: int = 0
 	for after: float in after_s:
-		if stay_s + 0.0001 >= after:
+		if stay_s + 0.0001 >= after * stretch:
 			level += 1
 	return level
 
@@ -68,7 +76,7 @@ func stages_at(level: int) -> int:
 	return maxi(crossing_stages[mini(level, crossing_stages.size()) - 1], 0)
 
 
-## Whether the sky is grey enough at `level` that a solar still counts no sun.
+## Whether the sky is grey enough at `level` that a solar still and a drying rack count no sun.
 func clouds(level: int) -> bool:
 	return cloud_from_level > 0 and level >= cloud_from_level
 

@@ -40,11 +40,22 @@ func attach_sync() -> void:
 	add_child(SitePlacer.state_sync(SYNC_NAME, PackedStringArray([".:item_id", ".:count", ".:dried"])))
 
 
-## Whether the sun is drying now: day, and none of the tuning's wet weathers.
+## Whether the sun is drying now: day, none of the tuning's wet weathers and no norte's grey sky
+## (el-norte: from its cloud level on).
 func sunny() -> bool:
 	if climate == null or climate.phase != DataEnums.DayPhase.DAY:
 		return false
-	return not tuning.rack_wet_weather_ids.has(climate.weather_id)
+	if tuning.rack_wet_weather_ids.has(climate.weather_id):
+		return false
+	return not NorteTuning.standard().clouds(_norte_level())
+
+
+# el-norte: the island's norte level on the session's sky (0 with none).
+func _norte_level() -> int:
+	var session: CoopSession = CoopSession.of(self) if is_inside_tree() else null
+	if session == null or session.sky == null:
+		return 0
+	return session.sky.norte
 
 
 ## What `by` would do: hang what is in their hand (something that dries, the same as what hangs,

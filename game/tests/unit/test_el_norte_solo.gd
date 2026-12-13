@@ -7,11 +7,14 @@ extends GutTest
 ## - no norte before the first reef, whatever the stay; on a reef a level at each threshold;
 ## - the host writes the level on the sky, which carries it in its state to a client;
 ## - the crossing out adds the level's stages, and a plan rolled with them is longer and meaner;
+## - from the cloud level the grey sky gives a solar still and a drying rack no sun and greys the
+##   screen; a calm new island gives the sun back;
 ## - the HUD: the player says the level's line once, the weather window reads its hint, a far rumble.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const TUNING: NorteTuning = preload("res://resources/norte_tuning.tres")
+const STILL_SCENE: PackedScene = preload("res://scenes/structures/destilador.tscn")
 const COAST := DataEnums.DistanceBand.COAST
 var settings_path: String = UserTmp.path("test_el_norte_solo_settings.cfg")
 
@@ -61,7 +64,10 @@ func test_the_data_has_a_line_a_hint_and_stages_for_every_level() -> void:
 		for text: String in list:
 			assert_false(text.is_empty())
 	assert_eq(TUNING.hints_es[0], "Mar picado")
-	assert_true(TUNING.lines_en[1].contains("norte"), "the English keeps 'norte'")
+	assert_true(TUNING.hints_en[1].contains("norte"), "the English keeps 'norte'")
+	assert_true(TUNING.lines_en[2].contains("norte"))
+	assert_between(TUNING.cloud_from_level, 1, levels, "the sky greys at one of the levels")
+	assert_lt(TUNING.cloud_tint.get_luminance(), 1.0, "the grey sky darkens the screen")
 
 
 func test_no_norte_before_the_first_reef_and_a_level_at_each_threshold() -> void:
@@ -149,6 +155,57 @@ func test_a_rougher_sea_rolls_a_longer_meaner_crossing() -> void:
 					flotsam[i] += 1
 	assert_gt(hazards[1], hazards[0], "more rocks and debris at the top level (%d, %d)" % [hazards[0], hazards[1]])
 	assert_lt(flotsam[1], flotsam[0], "less flotsam (%d, %d)" % [flotsam[0], flotsam[1]])
+
+
+func test_from_its_cloud_level_the_grey_sky_gives_the_still_and_the_rack_no_sun() -> void:
+	var sky := WorldSky.from_catalog(GameState.content)
+	sky.start_at(100.0, 31)
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	session.sky = sky
+	session.climate = sky.climate
+	session.world_state = {"run_seed": 31}
+	add_child_autofree(session)
+	session.start()
+	var still := STILL_SCENE.instantiate() as SolarStill
+	still.climate = ClimateState.new()
+	still.climate.phase = DataEnums.DayPhase.DAY
+	still.terrain = GridTerrain.new()
+	still.position = IslandLayout.cell_center(Vector2i.ZERO)
+	session.add_child(still)
+	still.set_physics_process(false)
+	var rack := Tendedero.new()
+	session.add_child(rack)
+	rack.set_physics_process(false)
+	rack.climate = ClimateState.new()
+	rack.climate.phase = DataEnums.DayPhase.DAY
+	var clear: Color = sky.tint()
+	for level: int in range(0, TUNING.levels() + 1):
+		sky.set_norte(level)
+		var grey: bool = level >= TUNING.cloud_from_level
+		assert_eq(still.sunny(), not grey, "the still's sun at level %d" % level)
+		assert_eq(rack.sunny(), not grey, "the rack's sun at level %d" % level)
+		assert_eq(sky.tint(), clear * TUNING.cloud_tint if grey else clear, "the screen at level %d" % level)
+	sky.set_norte(TUNING.cloud_from_level)
+	var every: float = still.tuning.still_sun_s
+	for i: int in roundi(every * 2.0):
+		still.advance(1.0)
+	assert_eq(still.cups, 0, "no cup under the grey sky")
+	assert_false(still.dripping)
+	sky.set_norte(0)
+	for i: int in roundi(every):
+		still.advance(1.0)
+	assert_eq(still.cups, 1, "a calm new island's sun fills it again")
+	var fish := GameState.content.get_entry(&"items", &"fish_raw") as ItemData
+	rack.item_id = fish.id
+	rack.count = 2
+	rack.dry_left_s = fish.dry_time_s
+	rack.spoil_left_s = fish.dry_time_s * 10.0
+	sky.set_norte(TUNING.cloud_from_level)
+	rack.advance(fish.dry_time_s * 2.0)
+	assert_false(rack.dried, "the grey sky dries nothing")
+	sky.set_norte(0)
+	rack.advance(fish.dry_time_s)
+	assert_true(rack.dried, "the sun dries it")
 
 
 func test_the_one_player_says_each_level_once_and_the_window_reads_it() -> void:

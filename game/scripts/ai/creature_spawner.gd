@@ -36,6 +36,9 @@ var raid: RaidDirector = RaidDirector.new()
 var posts: Array[Node2D] = []
 ## el-norte: the reefs' clock (levels by the stay, from the island's stage); a test may hand its own.
 var norte_tuning: NorteTuning = NorteTuning.standard()
+## el-norte: the party the island began with, whose size stretches the norte's thresholds (a death
+## on the island does not bring the norte on sooner).
+var norte_party: int = 1
 ## el-rastro: the island's trail of tracks, on every peer (null before `setup`).
 var trails: TrailKeeper = null
 
@@ -104,6 +107,7 @@ func _begin() -> void:
 	# el-norte: a new island's sea is calm.
 	_write_norte(0)
 	spawn_permanent()
+	norte_party = maxi(party_size, 1)
 	WeatherManager.phase_changed.connect(apply_phase)
 	apply_phase(WeatherManager.phase())
 
@@ -130,7 +134,7 @@ func _physics_process(delta: float) -> void:
 		if not world.rafts().is_empty():
 			world.stay_s += maxf(delta, 0.0)
 		# el-norte: on the reefs the sea builds with that same stay.
-		_write_norte(norte_tuning.level_for(world.stay_s, stage))
+		_write_norte(norte_tuning.level_for(world.stay_s, stage, norte_party))
 		watch.step(delta)
 		raid.step(delta)
 
