@@ -1,13 +1,15 @@
 extends GutTest
 ## guardacostas-capture, group 11 (design.md §12, spec "Fade with distance"): the patrol boat's third
-## spawn rule. A mid-chain island (mangrove, reef, rocky key, lighthouse) gets its boats 30% of the time,
+## spawn rule. A mid-chain island (mangrove, reef, rocky key) gets its boats 30% of the time,
 ## rolled from the run seed and the island, then as many as a coast island (1 or 2 for one player); a
 ## far-chain island (storm key, shipwreck reef) gets none. Over 1,000 run seeds the REEF fixture has
 ## boats in 26-34% of them; the same seed sets the island up the same way twice.
+## Re-pinned 2026-12-13 (el-faro, design D8): the lighthouse key left the mid rule; no patrol comes
+## there ("the breath before the far chains").
 
 const SEEDS: int = 1000
 const MID: Array[DataEnums.ChainFamily] = [DataEnums.ChainFamily.MANGROVE, DataEnums.ChainFamily.REEF,
-	DataEnums.ChainFamily.ROCK, DataEnums.ChainFamily.LIGHTHOUSE]
+	DataEnums.ChainFamily.ROCK]
 const FAR: Array[DataEnums.ChainFamily] = [DataEnums.ChainFamily.STORM, DataEnums.ChainFamily.SHIPWRECK]
 
 var boat: CreatureData
@@ -42,10 +44,12 @@ func test_the_mid_chain_rule_is_data() -> void:
 		for family: DataEnums.ChainFamily in MID:
 			if rule.chain_families.has(family) and not mid.has(rule):
 				mid.append(rule)
-	assert_eq(mid.size(), 1, "one rule for the four mid families")
+	assert_eq(mid.size(), 1, "one rule for the three mid families with boats")
 	var rule: CreatureSpawnRuleData = mid[0]
 	for family: DataEnums.ChainFamily in MID:
 		assert_true(rule.chain_families.has(family))
+	for any: CreatureSpawnRuleData in boat.spawn_rules:
+		assert_false(any.chain_families.has(DataEnums.ChainFamily.LIGHTHOUSE), "no patrol rule names the lighthouse key")
 	assert_almost_eq(rule.chance, 0.3, 0.000001)
 	assert_eq(rule.count, Vector2i(1, 2), "the coast rule's count")
 

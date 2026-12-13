@@ -2220,6 +2220,122 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/pozo_faro.png",
+      "frame": [
+        24,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "pozo_faro.png",
+            "rect": [
+              0,
+              0,
+              24,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pozo_faro.png",
+            "rect": [
+              24,
+              0,
+              24,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/faro.png",
+      "frame": [
+        32,
+        80
+      ],
+      "frames": [
+        [
+          {
+            "hand": "faro.png",
+            "rect": [
+              0,
+              0,
+              32,
+              80
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/muelle_faro.png",
+      "frame": [
+        32,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "muelle_faro.png",
+            "rect": [
+              0,
+              0,
+              32,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/mata_mango.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "mata_mango.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_farero.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_farero.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }
