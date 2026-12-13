@@ -225,17 +225,22 @@ func chain_id() -> StringName:
 	return layout.id if layout != null else &""
 
 
-## el-viejo: the island's placed POIs, {id, anchor}: a chain's generated island keeps them, a
-## handmade layout has none. Read once; a test may set `pois` first.
+## el-viejo: the island's POIs, {id, anchor}: the layout's route starts that name a POI (the
+## mangrove's stranded skiff, `esquife_varado`), then the standing POIs a chain's generated island
+## keeps (a handmade layout has none). Read once; a test may set `pois` first.
 func island_pois() -> Array[Dictionary]:
 	if _pois_read:
 		return pois
 	_pois_read = true
+	if layout != null:
+		for route: StringName in layout.route_start_pois:
+			if layout.route_starts.has(route):
+				pois.append({"id": layout.route_start_pois[route], "anchor": layout.route_starts[route]})
 	var id: StringName = chain_id()
 	var chain := _catalog.get_entry(&"chains", id) as ChainData if _catalog != null else null
 	if chain == null or _catalog.get_entry(&"islands", id) != null:
 		return pois
-	pois = IslandSource.generated_island(chain, _island_index(), world.island_run_seed, _catalog).pois
+	pois.append_array(IslandSource.generated_island(chain, _island_index(), world.island_run_seed, _catalog).pois)
 	return pois
 
 

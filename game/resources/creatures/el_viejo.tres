@@ -10,7 +10,7 @@ script = ExtResource("2_rule")
 context = 0
 chain_families = Array[int]([2])
 chain_ids = Array[StringName]([&"mangrove_maze"])
-terrain = Array[int]([2, 1, 5])
+terrain = Array[int]([2, 1])
 poi_ids = Array[StringName]([&"esquife_varado"])
 count = Vector2i(1, 1)
 

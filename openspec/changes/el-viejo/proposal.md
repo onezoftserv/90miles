@@ -8,7 +8,7 @@ TASKS.md lists "Bosses: old crocodile nest" as the last creature boss not built 
 
 - **El Viejo** (`resources/creatures/el_viejo.tres`), a bodied boss with a boss bar, on the mangrove chain (`mangrove_maze`) beside the stranded skiff POI (`esquife_varado`), once a run.
 - **`NestGuard` brain** (`CreatureData.Behavior.NEST_GUARD`): GUARD sunk by the nest; RISE (a 1.2 s tell) at anyone within 2 tiles, creeping or not; LUNGE for 80 and bleeding if they stayed; SINK for its retreat; HUNT away from the nest for 90 s once each dusk, then RETURN; six landed hits while it is up DRIVE it OFF for 120 s; five cooked crabs (an ITEM_FED counter, CALM, count 5) and it sleeps 360 s, a full night.
-- **The spawner** honours two rule fields that existed but were never read: `chain_ids` (the travel's chain id) and `poi_ids` (spots on the rule's terrain nearest each named POI's anchor, within 6 tiles).
+- **The spawner** honours two rule fields that existed but were never read: `chain_ids` (the travel's chain id) and `poi_ids` (spots on the rule's terrain nearest each named POI's anchor, within 6 tiles; a layout's route starts that name a POI count, which is how the mangrove marks its skiff).
 - Art (`el_viejo.png`, eight 48×24 frames), an apunte, two feat lines (driven off, killed).
 
 ## Capabilities

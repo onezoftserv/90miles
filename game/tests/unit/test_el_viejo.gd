@@ -169,3 +169,16 @@ func test_the_spawner_places_it_beside_the_skiff() -> void:
 	var spots: Array[Vector2] = spawner.poi_spots(data.spawn_rules[0], 1)
 	assert_eq(spots.size(), 1)
 	assert_eq(CreatureNav.cell_of(spots[0]), Vector2i(10, 11), "the nearest brackish cell to the skiff")
+
+
+func test_the_skiff_is_found_as_a_route_start() -> void:
+	var spawner := CreatureSpawner.new()
+	autofree(spawner)
+	spawner.built = IslandLayout.new()
+	spawner.built.terrain = rig.terrain
+	spawner.layout = IslandLayoutData.new()
+	spawner.layout.route_starts = {&"esquife": Vector2i(10, 12)}
+	spawner.layout.route_start_pois = {&"esquife": &"esquife_varado"}
+	var spots: Array[Vector2] = spawner.poi_spots(data.spawn_rules[0], 1)
+	assert_eq(spots.size(), 1, "the mangrove's skiff is a route start, not a standing POI")
+	assert_eq(CreatureNav.cell_of(spots[0]), Vector2i(10, 11))
