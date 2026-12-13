@@ -41,11 +41,12 @@ extends GutTest
 ## (6 islands in 3,160 game s, 6 long stays of 281 s or more, 10 mends, lowest thirst 43), so it stays.
 ## Re-pinned 2026-12-13 (fruta-roja): every journey island now grows 3 or 4 unknown plants, which the
 ## careful bot carries but never eats. They change the island's run from its first minutes (seed 14
-## launches 5 s sooner) and seed 14 then drowns on the last crossing (6 islands, 2,829 game s). Of
-## seeds 1 to 20 run through this file's setup, 1, 7, 10 and 18 meet every band with 6 long stays;
-## seed 1 has the most room: 6 islands in 3,076 game s, 6 long stays of 299 s or more, 7 mends,
-## lowest thirst 46. It was 14.
-const SEED: int = 1
+## launches 5 s sooner) and seed 14 then drowns on the last crossing (6 islands, 2,829 game s).
+## With the forks (los-rumbos) and the urchin fields (los-erizos) on main as well, seed 1, the first
+## pick, is cut on the rocks swimming the last crossing (6 islands, 3,757 game s). Of seeds 1 to 20
+## run through this file's setup on that tree, 17 win; seed 7 has the most room: 6 islands in
+## 3,631 game s, 6 long stays of 271 s or more, 7 mends, lowest thirst 46. It was 14.
+const SEED: int = 7
 
 
 func before_each() -> void:

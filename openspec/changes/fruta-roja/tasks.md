@@ -30,6 +30,6 @@
 ## 5. Bot and checks
 
 - [x] 5.1 `RunBot`: careful and veteran use and gather only named plants; the novice eats an unnamed fruit; a meta run's carry knows every plant.
-- [ ] 5.2 `openspec validate fruta-roja`; import twice with no ERROR; smoke 0 problems; the related test files.
-- [ ] 5.3 Run bot against la-medida's bands (careful solo, careful four, veteran, novice), before and after.
+- [x] 5.2 `openspec validate fruta-roja`; import twice with no ERROR; smoke 0 problems; the related test files (37, then 33 after merging main's forks, urchins and looks: 260 tests); `test_run_bot` re-pinned to seed 7.
+- [x] 5.3 Run bot against la-medida's bands (careful solo, careful four, veteran, novice), before and after. On main e7713a7 without and with fruta-roja: careful solo 22/40 and 23/40, veteran 21/40 and 18/40, careful four 11/20 with it (9/20 on 10e0342), novice 0/20 and 0/20. The careful bot carries the unknown plants and never eats them, so a seed moves by chance, not by the plants.
 - [x] 5.4 Docs: ITEMS.md (looks, what names a plant, the islands), ISLANDS.md resource rules, GAME_DESIGN identification line, TASKS.md.
