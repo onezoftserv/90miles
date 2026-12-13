@@ -77,6 +77,14 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		enter(State.BRISTLE)
 
 
+## la-cuera: what a cut on `body` is multiplied by: the CORAL_DAMAGE of what it wears when it stands
+## in the water (shallows included), 1 on dry ground.
+static func coral_factor(body: PlayerBody, world: CreatureWorld) -> float:
+	if world == null or not world.in_water(body.global_position):
+		return 1.0
+	return Equipo.factor(body, ModifierData.Stat.CORAL_DAMAGE, ModifierData.Context.IN_WATER)
+
+
 ## lo-que-se-pisa: whether `body` crouches or crawls and `data` has a CROUCHING → NEGATE counter (a
 ## stingray flees from feet that shuffle).
 static func shuffles_past(data: CreatureData, body: PlayerBody) -> bool:
@@ -90,11 +98,15 @@ static func shuffles_past(data: CreatureData, body: PlayerBody) -> bool:
 
 
 # The data's damage, then its contact effects (the ants' venom), or the urchins' bleeding with none.
+# la-cuera: a cut taken standing in the water (the reef shallows' urchins and stingray) is a coral cut,
+# which a worn wetsuit's CORAL_DAMAGE modifier shrinks.
 func _prick(body: PlayerBody, data: CreatureData, world: CreatureWorld) -> void:
+	var damage: float = data.damage * coral_factor(body, world)
 	if data.contact_effects.is_empty():
-		world.strike(body, data)
+		body.meters.harm(damage, data.id)
+		body.meters.set_status(DataEnums.Status.BLEEDING, true)
 		return
-	body.meters.harm(data.damage, data.id)
+	body.meters.harm(damage, data.id)
 	for effect: EffectData in data.contact_effects:
 		if effect != null:
 			EffectApplier.apply(effect, body, body)
