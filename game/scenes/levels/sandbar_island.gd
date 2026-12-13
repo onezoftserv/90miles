@@ -356,7 +356,7 @@ func stage() -> int:
 ## an item the raft asks more of per player (`scaling.raft_extra`), on an island `with_raft_site`,
 ## that many more. Units added go one at a time round the item's cells in reading order; units taken
 ## come off its last cells first (a cell may be left with 0 and is then not laid). With 1 player at
-## stage 0 or 1 nothing changes. A layout's `scaling` field is no longer read: this is the one rule.
+## stage 0 nothing changes (la-sequia: the reefs thin from stage 1). A layout's `scaling` field is no longer read: this is the one rule.
 ## la-experiencia: `extras` (item id -> units, Experiencia.island_extras) adds that many more of an
 ## item the island already lays; an item it does not lay gets none.
 static func party_pickups(pickups: Array[Dictionary], scaling: DifficultyScaling, stage: int = 0, with_raft_site: bool = true, catalog: ContentCatalog = null, extras: Dictionary[StringName, int] = {}) -> Array[Dictionary]:

@@ -93,11 +93,12 @@ func test_a_second_player_brings_their_share_to_both_peers() -> void:
 	sandbar._on_party_check()
 	assert_eq(_units(host, &"driftwood"), solo_wood + 2, "2 more driftwood for the second rider")
 	assert_eq(_units(host, &"rope"), solo_rope + 1, "1 more rope")
-	# 2026-12-10, tuning-pass-2: 0.8 per extra player (it was 11, 7 × 1.6).
-	assert_eq(_coconuts(host), 13, "7 × 1.8 coconuts, rounded half up")
+	# 2026-12-12, la-sequia: a full share per extra player (it was 13, 7 × 1.8, and 11, 7 × 1.6, before
+	# tuning-pass-2).
+	assert_eq(_coconuts(host), 14, "7 × 2 coconuts")
 	var both := func() -> bool:
 		var site := client.get_node_or_null("RaftSite") as BuildSite
-		return site != null and site.recipe.inputs[&"driftwood"] == 8 and _coconuts(client) == 13 and _units(client, &"driftwood") == solo_wood + 2
+		return site != null and site.recipe.inputs[&"driftwood"] == 8 and _coconuts(client) == 14 and _units(client, &"driftwood") == solo_wood + 2
 	assert_true(await wait_until(both, TIMEOUT_S), "the client's site asks for 8 driftwood, its palms hold 13 and it sees the driftwood")
 	for session: CoopSession in [host, client] as Array[CoopSession]:
 		var site := session.get_node("RaftSite") as BuildSite
@@ -136,7 +137,9 @@ func test_two_players_follow_the_journey_and_land_together() -> void:
 	var reef_hash: String = IslandSource.resolve(REEF, 3, 20)["island_hash"]
 	for session: CoopSession in pair:
 		assert_eq(IslandSource.hash_of(_travel(session).island.layout), reef_hash, "the same generated reef")
-		assert_eq(_units(session, &"rain_cup"), 3, "the seep gives 3 cups for two")
+		# 2026-12-12, la-sequia: the reefs thin from the first one, so island 3 (stage 1) keeps 0.8 of
+		# the seep's 3 cups for two: 2.4, 2 (it was 3).
+		assert_eq(_units(session, &"rain_cup"), 2, "the seep gives 2 cups for two on the first reef")
 	# Straight to the last island, as a later crossing would bring them.
 	host.travel_to.rpc(String(REEF), 6, IslandSource.resolve(REEF, 6, 20)["island_hash"], {1: {"health": 90.0, "energy": 50.0}, client_id: {"health": 90.0, "energy": 50.0}}, 0.0)
 	assert_true(await wait_until(on.call(6), TIMEOUT_S), "both on island 6")

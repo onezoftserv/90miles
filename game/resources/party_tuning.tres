@@ -4,15 +4,16 @@
 
 [resource]
 script = ExtResource("1_tuning")
-consumable_per_extra_player = 0.8
+consumable_per_extra_player = 1.0
 water_cups_per_extra_player = 1
 raft_extra_inputs = Dictionary[StringName, int]({
 &"driftwood": 2,
 &"rope": 1
 })
 thin_per_stage = 0.2
-thin_after_stage = 1
+thin_after_stage = 0
 thin_floor_units = 1
+thin_floor_share = 0.2
 handover_hold_s = 0.4
 revive_morale = 15.0
 downed_teammate_morale_per_s = 0.06666666666666667

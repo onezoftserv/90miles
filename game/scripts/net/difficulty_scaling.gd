@@ -12,7 +12,7 @@ extends RefCounted
 var players: int = 1
 ## Players past the first.
 var extra_players: int = 0
-## Multiplier on island consumables: 1 + 0.6 per extra player.
+## Multiplier on island consumables: 1 + `consumable_per_extra_player` (party_tuning.tres) per extra player.
 var consumable_multiplier: float = 1.0
 
 var _tuning: PartyTuning
@@ -28,9 +28,10 @@ static func for_players(count: int, tuning: PartyTuning = null) -> DifficultySca
 
 
 ## The share of consumables and water an island at ramp `stage` keeps: 1 up to the tuning's stage,
-## then 10% less per stage, never negative.
+## then `thin_per_stage` less per stage, never under `thin_floor_share` (la-sequia: 0.2 a stage from
+## stage 1, down to a fifth).
 func thin(stage: int) -> float:
-	return maxf(1.0 - _tuning.thin_per_stage * maxi(stage - _tuning.thin_after_stage, 0), 0.0)
+	return maxf(1.0 - _tuning.thin_per_stage * maxi(stage - _tuning.thin_after_stage, 0), maxf(_tuning.thin_floor_share, 0.0))
 
 
 ## The units of a consumable (coconuts, a food pick-up) an island that holds `base` of it gives this
