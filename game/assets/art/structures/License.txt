@@ -81,3 +81,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: red_fantasma.png (the reef's ghost net where La Vieja is tangled, drawn by hand in one 32x16 frame lying flat on the rocky shore: a heap of faded green fishing net with a diamond mesh, two orange floats and a white one, weed caught in it, and loose mesh spreading round it; no maker's mark); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas haul-out (el-varadero)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: varadero.png (the reef's haul-out where the stranded launch lies, drawn by hand in one 32x16 frame lying flat on the beach sand: two wooden log rollers with their cut ends showing, a coil of rope with its loose end trailing over the sand, and a small tar can with a black drip and a puddle at its foot); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

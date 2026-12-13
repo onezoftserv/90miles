@@ -23,6 +23,16 @@ scope = 1
 
 [sub_resource type="Resource" id="Companion_alfredo"]
 script = ExtResource("3_companion")
+flask_max = 60.0
+flask_sip = 20.0
+flask_sip_below = 60.0
+flask_fills = Dictionary[StringName, float]({
+&"coco": 30.0,
+&"rain_cup": 50.0,
+&"still_cup": 60.0,
+&"suero_casero": 60.0,
+&"well_cup": 60.0
+})
 aura_id = &"company"
 can_run = false
 max_swim_tiles = 20

@@ -19,4 +19,4 @@ Built on 2026-12-12 in the shared checkout, after `tarp-sail`.
 
 ## 4. After
 - [x] 4.1 Wreck art at the sighting and a launch hull at sea (`deriva-a-la-vista`)
-- [ ] 4.2 Mangroves and a wreck POI with its own placement, once rolled routes force their starter POI
+- [x] 4.2 A wreck POI with its own placement, once rolled routes force their starter POI (`el-varadero`, 2026-12-12: the haul-out on the beach; no mangrove chain exists, so mangroves stay out)

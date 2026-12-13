@@ -262,6 +262,7 @@ func test_parched_he_dies() -> void:
 		return
 	var keeper := _keeper()
 	var member: CompanionKeeper.Member = keeper.members[TOMAS]
+	member.flask = 0.0  # 2026-12-12: he carries a flask now; empty it first.
 	member.state.thirst = 0.0
 	member.state.health = 1.0
 	keeper._physics_process(4.0)

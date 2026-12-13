@@ -986,7 +986,11 @@ func _cover_ahead(from: Vector2i, avoid: Array[Vector3], squad: PatrolRoute) -> 
 				continue
 			depth[next] = depth[cell] + 1
 			queue.append(next)
-	return [first] if first != NO_CELL else []
+	# An array literal in a conditional expression is not typed by the return type, so the two
+	# returns stay apart (a plain Array assigned to Array[Vector2i] is a script error).
+	if first != NO_CELL:
+		return [first]
+	return []
 
 
 # The nearest cell for which `fits` holds that cover joins to `from` (a crouched body stays hidden on

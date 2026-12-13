@@ -23,14 +23,19 @@ const DAYLIGHT_AFTER_S: float = 60.0
 ## the review's squall throw-in was (before/crossing_raft_squall.png).
 const NORTH_WEST_PX: float = 12.0
 const NORTH_PX: float = 3.0
+## --night: this long into the night, so the dusk blend is over.
+const NIGHT_AFTER_S: float = 90.0
 
 var _out_dir: String = ""
+var _night: bool = false
 
 
 func _ready() -> void:
 	for arg: String in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out_dir = arg.trim_prefix("--out=")
+		elif arg == "--night":
+			_night = true
 	if _out_dir.is_empty():
 		push_error("capture_crossing: pass --out=<dir>")
 		get_tree().quit(1)
@@ -47,8 +52,8 @@ func _ready() -> void:
 	add_child(shell)
 	await _frames(5)
 	shell.start_solo()
-	# Full daylight, past the dawn blend, so the colours are the art's own.
-	WeatherManager.sky.start_at(DayClock.DAY_START_S + DAYLIGHT_AFTER_S)
+	# Full daylight, past the dawn blend, so the colours are the art's own (--night: deep night).
+	WeatherManager.sky.start_at(DayClock.NIGHT_START_S + NIGHT_AFTER_S if _night else DayClock.DAY_START_S + DAYLIGHT_AFTER_S)
 	var session := shell.session
 	var body := session.body(1)
 	body.player_input.enabled = false
@@ -58,6 +63,9 @@ func _ready() -> void:
 		get_tree().quit(1)
 		return
 	await _frames(SETTLE_FRAMES * 2)
+	if _night:
+		# The dark comes on over the tuning's fade.
+		await get_tree().create_timer(LightTuning.standard().fade_s).timeout
 	_save("crossing_aboard_0")
 	await get_tree().create_timer(1.0).timeout
 	_save("crossing_aboard_1")
@@ -98,6 +106,11 @@ func _ready() -> void:
 	crossing.hole_vessel(CrossingBeat.create(crossing.elapsed_s, CrossingBeat.Kind.DEBRIS, 1))
 	await get_tree().create_timer(1.0).timeout
 	_save("crossing_hazards")
+	if _night:
+		# mar-de-luna: the cutter sweeping from the west, its hull and beam lit through the dark.
+		crossing.plan = CrossingPlan.create(PLAN_S, [CrossingBeat.create(crossing.elapsed_s + 1.0, CrossingBeat.Kind.CUTTER, 0, CrossingBeat.Side.WEST)])
+		await get_tree().create_timer(2.5).timeout
+		_save("crossing_cutter")
 	get_tree().quit()
 
 

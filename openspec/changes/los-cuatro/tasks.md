@@ -7,4 +7,5 @@
 - [x] 5 Run bot: ride a crossing when part of the party sits captured or taken (`_split_at_sea`); lie low from a squad (`_lie_low`, `_hide_from`, `_squad_searches`, `_hides`, sneaking through cover); no eating while hidden; `devuelto` as the cause when the final crossing is caught
 - [x] 6 Measure careful solo and four on main, the bot with the old rule, and this change; on main + agua-dulce for the water thread (design.md)
 - [x] 7 The spawner, patrol, vigilance, capture and run-bot test files alone; import; smoke
+- [x] 9 After merge: `_cover_ahead` returned an untyped array from a conditional expression, which aborted `_hide_from` on the rare search that ends with no clear cover (seen by the water thread); two plain returns now. Measured on main after los-parajes (design.md)
 - [ ] 8 Host and client by hand; a played four-player run

@@ -60,7 +60,8 @@ func test_a_mixed_party_covers_more_and_the_host_checks_each_player() -> void:
 	papo_on_host.global_position = bench.global_position + Vector2(0.0, 10.0)
 	papo_on_host.inventory.add(&"coco", 3)
 	papo_on_host.inventory.add(&"driftwood", 1)
-	papo_on_host.inventory.add(&"sea_grapes", 1)
+	# Re-pinned 2026-12-12 (todo-aparece): the suero takes salt, not a sea grape.
+	papo_on_host.inventory.add(&"salt", 1)
 	assert_false(host.session.craft_for(papo_id, &"maracas", path), "no maracas for a Médico")
 	assert_false(papo_on_host.crafter.is_crafting())
 	assert_true(host.session.craft_for(papo_id, &"suero_casero", path), "their own starts")

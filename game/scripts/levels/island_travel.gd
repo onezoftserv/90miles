@@ -200,6 +200,10 @@ func check() -> Outcome:
 		return Outcome.PLAYING
 	if waiting == 0 or next_id().is_empty():
 		if waiting > 0 and not _off_chain and on_last_island():
+			# devuelto-para-todos: a final crossing the cutter rammed with the whole party is the host's
+			# capture router's to end (devuelto); no peer lands it while that word is on its way.
+			if keeper != null and caught_whole_party():
+				return Outcome.PLAYING
 			_mark_landed()
 		return Outcome.OVER
 	if session.multiplayer.is_server() and not _travel_queued:
@@ -385,6 +389,28 @@ func release() -> void:
 ## this island is the final crossing. An island capture on the last island is not.
 func caught_on_final() -> bool:
 	return not _results.is_empty() and (_results.back() as CrossingResult).caught and is_final_crossing()
+
+
+## devuelto-para-todos: the final crossing ended in the cutter's ram (`caught_on_final`) and nobody in
+## the run is left free, so the host's capture router ends the run as devuelto (el-estrecho "Devuelto
+## at sea"). Read from the crossing's result, where every living rider of a rammed crossing is a
+## captive (Crossing.catch_all), never from the riders' capture flags: those reach a client after the
+## crossing's end, and a client that read them would land the party before the host's word came.
+func caught_whole_party() -> bool:
+	if not caught_on_final():
+		return false
+	var rammed: CrossingResult = _results.back()
+	var members: Array[CaptureRules.Member] = []
+	for peer_id: int in session.peer_ids():
+		var body := session.body(peer_id)
+		if body == null:
+			continue
+		var member := CaptureRules.member_of(body, session.is_dropped(peer_id))
+		if rammed.riders.has(peer_id):
+			member.dead = member.dead or rammed.riders[peer_id].get("dead", false) == true
+			member.captive = not member.dead
+		members.append(member)
+	return CaptureRules.is_whole_party(members)
 
 
 # Host (el-estrecho): the router said `devuelto`; every peer ends the run.

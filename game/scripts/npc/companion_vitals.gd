@@ -46,7 +46,10 @@ static func aura_of(state: CompanionState, block: CompanionData) -> StringName:
 	if state.afraid and not block.fire_fear_aura_id.is_empty():
 		return block.fire_fear_aura_id
 	if block.flask_max > 0.0:
-		return block.flask_empty_aura_id if state.flask_empty() else block.flask_full_aura_id
+		# A flask with no aura of its own (2026-12-12: the five later companions) keeps the block's.
+		var flask_aura: StringName = block.flask_empty_aura_id if state.flask_empty() else block.flask_full_aura_id
+		if not flask_aura.is_empty():
+			return flask_aura
 	return block.aura_id
 
 

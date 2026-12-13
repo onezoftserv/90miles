@@ -117,6 +117,26 @@ func false_lit(tuning: FeTuning) -> Array[bool]:
 	return flags
 
 
+## mar-de-luna: the lights this peer's player sees, glinting through the night's dark (drawing only),
+## in world px as (x, y, radius): the true shore's while shown, the false ones' while believed, each
+## its span's half plus `extra_px`.
+func glints(extra_px: float) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	var crossing := get_parent() as Crossing
+	if crossing == null or not shows_true():
+		return found
+	var to_world: Transform2D = (crossing.get_parent() as Node2D).global_transform if crossing.get_parent() is Node2D else Transform2D.IDENTITY
+	var tuning: FeTuning = crossing.fe.tuning
+	var radius: float = float(maxi(tuning.lights - 1, 0)) * tuning.light_gap_px * 0.5 + extra_px
+	var centers: Array[Vector2] = [true_center(crossing)]
+	if shows_false():
+		centers.append(false_center(crossing))
+	for center: Vector2 in centers:
+		var at: Vector2 = to_world * center
+		found.append(Vector3(at.x, at.y, radius))
+	return found
+
+
 func _draw() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null or not shows_true():

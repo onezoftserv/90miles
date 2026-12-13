@@ -12,19 +12,17 @@ text_es = "Solo."
 text_en = "Solo."
 emotion = 0
 
-[sub_resource type="Resource" id="Line_wave"]
+[sub_resource type="Resource" id="Line_vessel"]
 script = ExtResource("3_dl")
-id = &"ending_solo_wave"
+id = &"ending_solo_vessel"
 speaker_id = &"narrator"
-slot = &"wave"
+slot = &"vessel"
 
-[sub_resource type="Resource" id="Line_shore"]
+[sub_resource type="Resource" id="Line_loss"]
 script = ExtResource("3_dl")
-id = &"ending_solo_shore"
+id = &"ending_solo_loss"
 speaker_id = &"narrator"
-text_es = "La balsa se queda en la orilla, con la panza pa'rriba. Tú no te quedas."
-text_en = "The raft stays at the waterline, belly up. You don't."
-emotion = 6
+slot = &"loss"
 
 [sub_resource type="Resource" id="Line_sand"]
 script = ExtResource("3_dl")
@@ -50,6 +48,68 @@ text_es = "—Mami, llegué."
 text_en = "—Mami, I made it."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_shore_raft"]
+script = ExtResource("3_dl")
+id = &"ending_solo_shore"
+speaker_id = &"narrator"
+text_es = "La balsa se queda en la orilla, con la panza pa'rriba. Tú no te quedas."
+text_en = "The raft stays at the waterline, belly up. You don't."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_shore_boat"]
+script = ExtResource("3_dl")
+id = &"ending_solo_shore_boat"
+speaker_id = &"narrator"
+text_es = "El bote se queda meciéndose en el agua bajita. Tú no te quedas."
+text_en = "The boat stays rocking in the shallows. You don't."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_shore_turtle"]
+script = ExtResource("3_dl")
+id = &"ending_solo_shore_turtle"
+speaker_id = &"narrator"
+text_es = "La Vieja te deja en el agua bajita y se va pa'l fondo sin mirar atrás. Tú tampoco miras atrás."
+text_en = "La Vieja leaves you in the shallows and heads for deep water without looking back. You don't look back either."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_shore_swimmers"]
+script = ExtResource("3_dl")
+id = &"ending_solo_shore_swimmers"
+speaker_id = &"narrator"
+text_es = "Sales del agua a gatas, como un cangrejo. Nadie te ve. Mejor."
+text_en = "You crawl out of the water on all fours, like a crab. Nobody sees you. Better."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_shore_dolphin_pod"]
+script = ExtResource("3_dl")
+id = &"ending_solo_shore_dolphin_pod"
+speaker_id = &"narrator"
+text_es = "Los delfines te sueltan cerca de la orilla y se van saltando, como si na'. Tú sales caminando."
+text_en = "The dolphins let you go near the shore and leave leaping, like it's nothing. You walk out."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_shore_any"]
+script = ExtResource("3_dl")
+id = &"ending_solo_shore_any"
+speaker_id = &"narrator"
+text_es = "La orilla te recibe sin preguntar na'. Tú no te quedas en ella."
+text_en = "The shore takes you in without asking a thing. You don't stay on it."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_count"]
+script = ExtResource("3_dl")
+id = &"ending_solo_count"
+speaker_id = &"narrator"
+text_es = "Por costumbre cuentas cabezas. Te da una sola."
+text_en = "Out of habit you count heads. You get one."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_wave"]
+script = ExtResource("3_dl")
+id = &"ending_solo_wave"
+speaker_id = &"narrator"
+slot = &"wave"
+
 [sub_resource type="Resource" id="Line_last_wall"]
 script = ExtResource("3_dl")
 id = &"ending_solo_last_wall"
@@ -59,12 +119,47 @@ slot = &"last_wall"
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_shore"), SubResource("Line_sand"), SubResource("Line_phone"), SubResource("Line_words"), SubResource("Line_last_wall")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_vessel"), SubResource("Line_loss"), SubResource("Line_sand"), SubResource("Line_phone"), SubResource("Line_words"), SubResource("Line_last_wall")])
+
+[sub_resource type="Resource" id="State_vessel_raft"]
+script = ExtResource("2_ds")
+state = &"vessel_raft"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_shore_raft")])
+
+[sub_resource type="Resource" id="State_vessel_boat"]
+script = ExtResource("2_ds")
+state = &"vessel_boat"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_shore_boat")])
+
+[sub_resource type="Resource" id="State_vessel_turtle"]
+script = ExtResource("2_ds")
+state = &"vessel_turtle"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_shore_turtle")])
+
+[sub_resource type="Resource" id="State_vessel_swimmers"]
+script = ExtResource("2_ds")
+state = &"vessel_swimmers"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_shore_swimmers")])
+
+[sub_resource type="Resource" id="State_vessel_dolphin_pod"]
+script = ExtResource("2_ds")
+state = &"vessel_dolphin_pod"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_shore_dolphin_pod")])
+
+[sub_resource type="Resource" id="State_vessel_any"]
+script = ExtResource("2_ds")
+state = &"vessel_any"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_shore_any")])
+
+[sub_resource type="Resource" id="State_loss"]
+script = ExtResource("2_ds")
+state = &"loss"
+lines = Array[ExtResource("3_dl")]([SubResource("Line_count")])
 
 [resource]
 script = ExtResource("1_dd")
 name_es = "Final: Solo"
 kind = 2
 ending = 2
-states = Array[ExtResource("2_ds")]([SubResource("State_scene")])
+states = Array[ExtResource("2_ds")]([SubResource("State_scene"), SubResource("State_vessel_raft"), SubResource("State_vessel_boat"), SubResource("State_vessel_turtle"), SubResource("State_vessel_swimmers"), SubResource("State_vessel_dolphin_pod"), SubResource("State_vessel_any"), SubResource("State_loss")])
 id = &"ending_solo"

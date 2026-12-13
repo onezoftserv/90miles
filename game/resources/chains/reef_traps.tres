@@ -43,8 +43,9 @@ hint_en = "With the sail on the raft, wait for the trade wind: the squall leaves
 [sub_resource type="Resource" id="Resource_wreck"]
 script = ExtResource("2_route")
 route_id = &"wreck_repair"
-hint_es = "Hay una lancha varada en la orilla. Los clavos, la resina y el bidón andan regaos por el cayo."
-hint_en = "A launch lies aground on the shore. The nails, the resin and the fuel drum are scattered round the cay."
+starter_poi_id = &"varadero"
+hint_es = "Hay una lancha varada en el varadero, al lado de los rodillos de la playa. Los clavos, la resina y el bidón andan regaos por el cayo."
+hint_en = "A launch lies aground at the haul-out, beside the log rollers on the beach. The nails, the resin and the fuel drum are scattered round the cay."
 
 [sub_resource type="Resource" id="Resource_gulf_stream"]
 script = ExtResource("2_route")
@@ -135,7 +136,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 &"palm_grove": Vector2(8, 30),
 &"balsa_vacia": Vector2(20, 45),
 &"uvero": Vector2(10, 40),
-&"red_fantasma": Vector2(12, 40)
+&"red_fantasma": Vector2(12, 40),
+&"varadero": Vector2(6, 40)
 })
 max_attempts = 50
 relaxed_attempts = 5

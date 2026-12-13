@@ -62,14 +62,18 @@ func _poison(chance: float) -> Array:
 
 
 func _first_use_is(id: StringName, expected: Array) -> void:
+	_use_is(id, 0, expected)
+
+
+func _use_is(id: StringName, index: int, expected: Array) -> void:
 	var item := _item(id)
-	if item == null or item.uses.is_empty():
-		fail_test("%s has no use" % id)
+	if item == null or item.uses.size() <= index:
+		fail_test("%s has no use %d" % [id, index])
 		return
 	var shapes: Array = []
-	for effect: EffectData in item.uses[0].effects:
+	for effect: EffectData in item.uses[index].effects:
 		shapes.append(_shape(effect))
-	assert_eq(shapes, expected, "%s's first use" % id)
+	assert_eq(shapes, expected, "%s's use %d" % [id, index])
 
 
 func _all_effects(item: ItemData) -> Array[EffectData]:
@@ -291,7 +295,9 @@ func test_plant_numbers() -> void:
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): the soursop also lowers Calor by 12.
 	_first_use_is(&"guanabana", [_add(M.HUNGER, 25.0), _add(M.THIRST, 15.0), _add(M.MORALE, 10.0), _add(M.HEAT, -12.0)])
 	_first_use_is(&"noni", [_add(M.HUNGER, 5.0), _add(M.HEALTH, 10.0), _e(K.CURE_STATUS, M.NONE, ST.POISON, 0.0)])
-	_first_use_is(&"hongo_playa", [_e(K.APPLY_STATUS, M.NONE, ST.HALLUCINATING, 0.0, 120.0, 0.0, 0.4, 1), _e(K.METER_ADD, M.HUNGER, ST.NONE, 10.0, 0.0, 0.0, 0.6, 1)])
+	# Re-pinned 2026-12-12 (todo-aparece): the mushroom's first use makes the sleepy bait from a raw fish
+	# in the bag (like the salt's); eating it is its second, the use the strip falls back to.
+	_use_is(&"hongo_playa", 1, [_e(K.APPLY_STATUS, M.NONE, ST.HALLUCINATING, 0.0, 120.0, 0.0, 0.4, 1), _e(K.METER_ADD, M.HUNGER, ST.NONE, 10.0, 0.0, 0.0, 0.6, 1)])
 	_first_use_is(&"tabaco_silvestre", [_add(M.MORALE, 10.0)])
 	assert_eq(_item(&"manzanillo").uses[0].effects[1].multiplier, 2.0, "thirst x2")
 
@@ -328,7 +334,9 @@ func test_guao_burns_on_touch_and_is_not_eaten() -> void:
 	var guao := _item(&"guao")
 	assert_true(guao.uses.is_empty(), "no food")
 	assert_eq(guao.pickup_effects.size(), 1)
-	assert_eq(_shape(guao.pickup_effects[0]), _e(K.APPLY_STATUS, M.NONE, ST.BURNING, 0.0, 20.0))
+	# cae-mal: the guao's touch is a burn on the skin (SUNBURN, "quemadura", which sábila cures) that
+	# takes 10 health over its 20 s.
+	assert_eq(_shape(guao.pickup_effects[0]), _e(K.APPLY_STATUS, M.HEALTH, ST.SUNBURN, -10.0, 20.0))
 
 
 func test_wild_tobacco_is_smoked_at_a_fire() -> void:

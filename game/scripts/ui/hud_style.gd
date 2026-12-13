@@ -28,3 +28,34 @@ const ORANGE: Color = Color(0.8745098, 0.44313725, 0.14901961)
 const GREEN: Color = Color(0.41568627, 0.74509804, 0.18823529)
 ## Width of one glyph of the HUD's 8 px pixel font (the theme's default font size).
 const GLYPH_PX: float = 8.0
+## letra-entera: the height of one row of the HUD's 8 px font in a thin window (two rows show in 20).
+const ROW_PX: float = 10.0
+
+
+## letra-entera: `text` in rows of at most `glyphs` glyphs, broken at its spaces (a longer word is cut),
+## as the HUD's monospaced font lays it out. A thin row that holds a line too long for it shows these
+## rows one under the other instead of cutting the line's ends.
+static func wrap(text: String, glyphs: int) -> PackedStringArray:
+	var out := PackedStringArray()
+	if glyphs <= 0:
+		return out
+	var row: String = ""
+	for word: String in text.split(" ", false):
+		while word.length() > glyphs:
+			if not row.is_empty():
+				out.append(row)
+				row = ""
+			out.append(word.left(glyphs))
+			word = word.substr(glyphs)
+		if word.is_empty():
+			continue
+		if row.is_empty():
+			row = word
+		elif row.length() + 1 + word.length() <= glyphs:
+			row += " " + word
+		else:
+			out.append(row)
+			row = word
+	if not row.is_empty():
+		out.append(row)
+	return out
