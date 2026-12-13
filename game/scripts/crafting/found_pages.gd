@@ -10,6 +10,9 @@ extends Node
 ## no island changes shape or loot. Nothing is kept between runs; the same with one player offline.
 ## tania: while a companion who finds texts travels with the party (her TEXT_FIND_RATE x2), each
 ## page is laid on that many times its islands (rounded up): a page of one island goes on two.
+## la-foto: a page may wait for a later island (`from_island`) and stay a one-off that no companion
+## multiplies (`scaled_by_finds`); rows that lay one item share its islands, and one load lays an
+## item once (Ramón's photo beside the son's raft or, failing that, an empty raft, from island 4).
 
 const NODE_NAME: StringName = &"FoundPages"
 
@@ -54,11 +57,13 @@ func lay() -> Array[WorldItem]:
 	var pois: Array[Dictionary] = _pois(IslandSource.source_id(travel.island.layout), index)
 	var used: Array[Vector2i] = []
 	var rate: float = find_rate()
+	# la-foto: an item two rows lay (the photo beside either raft) goes down once per load.
+	var laid_now: Dictionary[StringName, bool] = {}
 	for page: FoundPage in table.pages:
-		if page == null or not GameState.content.has_entry(&"items", page.item_id):
+		if page == null or laid_now.has(page.item_id) or not GameState.content.has_entry(&"items", page.item_id):
 			continue
 		var islands: Array = _laid_on.get(page.item_id, [])
-		if not islands.has(index) and islands.size() >= islands_for(page, rate):
+		if not due(page, index, islands, rate):
 			continue
 		var anchor: Vector2i = NpcPlacement.anchor_of(pois, page.poi_id)
 		if anchor == NpcPlacement.NO_CELL:
@@ -70,11 +75,24 @@ func lay() -> Array[WorldItem]:
 		if pickup == null:
 			continue
 		used.append(cell)
+		laid_now[page.item_id] = true
 		if not islands.has(index):
 			islands.append(index)
 		_laid_on[page.item_id] = islands
 		laid.append(pickup)
 	return laid
+
+
+## la-foto: whether `page` is due on island `index` of a run whose earlier loads laid its item on
+## `laid_islands`, at find rate `rate`: never before its `from_island`; again on an island it was laid
+## on (a reload); else while its item lies on fewer islands than `islands_for` allows, at rate 1 for a
+## one-off that no companion multiplies.
+static func due(page: FoundPage, index: int, laid_islands: Array, rate: float) -> bool:
+	if page == null or index < page.from_island:
+		return false
+	if laid_islands.has(index):
+		return true
+	return laid_islands.size() < islands_for(page, rate if page.scaled_by_finds else 1.0)
 
 
 ## How many islands of a run get `page` at find rate `rate`: its own count times the rate, rounded up.

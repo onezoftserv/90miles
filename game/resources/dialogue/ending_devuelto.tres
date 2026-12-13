@@ -27,6 +27,12 @@ text_es = "La cubierta del guardacostas huele a gasoil y a café recalentado."
 text_en = "The cutter's deck smells of diesel and reheated coffee."
 emotion = 2
 
+[sub_resource type="Resource" id="Line_deck_slot"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_deck_slot"
+speaker_id = &"narrator"
+slot = &"deck"
+
 [sub_resource type="Resource" id="Line_notice"]
 script = ExtResource("3_dl")
 id = &"ending_devuelto_notice"
@@ -108,7 +114,7 @@ slot = &"credits"
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_hundido"), SubResource("Line_credits"), SubResource("Line_next")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_deck_slot"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_hundido"), SubResource("Line_credits"), SubResource("Line_next")])
 
 [resource]
 script = ExtResource("1_dd")

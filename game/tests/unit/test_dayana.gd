@@ -89,7 +89,8 @@ func test_the_lot_is_seeded_and_stands_her_on_one_reef_island() -> void:
 	var rule := CompanionLot.lot_rule(npc)
 	assert_not_null(rule, "she is in the lot")
 	assert_null(CompanionLot.lot_rule(GameState.content.get_entry(&"npcs", &"papo") as NpcData), "Papo's wreck is his own roll")
-	assert_null(CompanionLot.lot_rule(GameState.content.get_entry(&"npcs", &"ramon") as NpcData), "Ramón is no companion")
+	# la-foto: Ramón joins by his favour (his son's photo), never by the lot.
+	assert_null(CompanionLot.lot_rule(GameState.content.get_entry(&"npcs", &"ramon") as NpcData), "Ramón is in no lot")
 	assert_eq(CompanionLot.plan_for(42, GameState.content), CompanionLot.plan_for(42, GameState.content), "the same seed, the same plan")
 	var met: int = 0
 	var islands: Dictionary[int, bool] = {}

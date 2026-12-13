@@ -19,6 +19,12 @@ extends RefCounted
 ## scene picks its states the same way), and an entry with no conditions always holds. With no player
 ## only the entries with no conditions hold. Ramón's `greet` has one: he remembers the party his boat
 ## took off the sandbar (the run flag `rode_with_ramon`).
+##
+## la-foto (npcs-dialogue "Later favours"): the NPC's quests after the first are favours it takes by
+## hand. A later talk pays the first open favour, in list order, the player can pay (its own
+## `<quest>_done`), and the prompt names it (`<quest>_prompt`); a first meeting with a player who can
+## already pay a later favour plays that favour's `<quest>_offer` after the greeting, in place of the
+## first favour's. Each favour is done once a run for the party; the first keeps every rule above.
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
@@ -35,11 +41,20 @@ const DONE_FLAG: String = "%s_done"
 
 var npc: NpcData
 var dialogue: DialogueData
-## The NPC's one favour, or null.
+## The NPC's first favour (the one it offers), or null.
 var quest: QuestData
-## The favour is done for the whole party. The host decides; clients are told.
-var quest_done: bool = false
+## la-foto: every favour of the NPC, in its list order (the first is `quest`).
+var favours: Array[QuestData] = []
+## The first favour is done for the whole party. The host decides; clients are told.
+var quest_done: bool:
+	get:
+		return quest != null and _done.has(quest.id)
+	set(value):
+		if quest != null:
+			set_done(quest.id, value)
 var run_seed: int = 0
+# la-foto: quest id -> done, for each favour done this run.
+var _done: Dictionary[StringName, bool] = {}
 # Player key -> met.
 var _met: Dictionary[int, bool] = {}
 # "state|player key" -> how many times that player has been given a line of that state.
@@ -53,7 +68,10 @@ static func create(of_npc: NpcData, catalog: ContentCatalog, seed_value: int = 0
 	talk.run_seed = seed_value
 	var dialogue_id: StringName = of_npc.dialogue_id if not of_npc.dialogue_id.is_empty() else of_npc.id
 	talk.dialogue = catalog.get_entry(&"dialogue", dialogue_id) as DialogueData if catalog != null else null
-	talk.quest = of_npc.quests[0] if not of_npc.quests.is_empty() else null
+	for each: QuestData in of_npc.quests:
+		if each != null:
+			talk.favours.append(each)
+	talk.quest = talk.favours[0] if not talk.favours.is_empty() else null
 	return talk
 
 
@@ -62,43 +80,90 @@ func has_met(key: int) -> bool:
 	return _met.has(key)
 
 
-## Whether the favour is still asked for.
+## Whether the first favour is still asked for.
 func quest_open() -> bool:
 	return quest != null and not quest_done
 
 
-## Whether `actor` holds what the favour asks for: every step's conditions hold for them alone.
+## la-foto: whether favour `quest_id` is done for the party.
+func is_done(quest_id: StringName) -> bool:
+	return _done.has(quest_id)
+
+
+## la-foto: marks favour `quest_id` done for the party, or not. The host decides; clients are told.
+func set_done(quest_id: StringName, done: bool) -> void:
+	if quest_id.is_empty():
+		return
+	if done:
+		_done[quest_id] = true
+	else:
+		_done.erase(quest_id)
+
+
+## la-foto: the favour `quest_id` of this NPC, or null.
+func favour(quest_id: StringName) -> QuestData:
+	for each: QuestData in favours:
+		if each.id == quest_id:
+			return each
+	return null
+
+
+## la-foto: the ids of the favours after the first that are done (a joiner is told them).
+func later_done() -> Array[StringName]:
+	var found: Array[StringName] = []
+	for each: QuestData in favours:
+		if each != quest and _done.has(each.id):
+			found.append(each.id)
+	return found
+
+
+## la-foto: the first open favour, in list order, that `actor` can pay: every step's conditions hold
+## for them alone. Null with none, or with no actor.
+func payable(actor: PlayerBody) -> QuestData:
+	if actor == null:
+		return null
+	for each: QuestData in favours:
+		if not _done.has(each.id) and _holds(each, actor):
+			return each
+	return null
+
+
+## Whether `actor` holds what an open favour asks for (`payable`).
 func can_pay(actor: PlayerBody) -> bool:
-	if not quest_open() or actor == null:
-		return false
-	for step: QuestStepData in quest.steps:
-		if not ConditionCheck.all_hold(step.conditions, actor):
-			return false
-	return true
+	return payable(actor) != null
 
 
-## The player `key` talks. `pays`: the favour is open and they hold what it asks. `actor`: their
-## body, which a state's variants are tested against (null: the plain entries only). Returns
-## {lines: Array[StringName] (line ids in order), first: bool, paid: bool}; `paid` marks the favour
-## done here, and the caller takes and gives.
+## The player `key` talks. `pays`: they hold what an open favour asks. `actor`: their body, which a
+## state's variants and the favours' steps are tested against (null: the plain entries only, and a
+## paying talk pays the first favour). Returns {lines: Array[StringName] (line ids in order), first:
+## bool, paid: bool, quest: StringName}; `paid` marks the favour `quest` done here, and the caller
+## takes and gives.
 func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 	var lines: Array[StringName] = []
 	var first: bool = not has_met(key)
 	var paid: bool = false
+	var paid_id: StringName = &""
+	var paying: QuestData = null
+	if not first and pays:
+		paying = payable(actor) if actor != null else (quest if quest_open() else null)
 	if first:
 		_met[key] = true
 		lines.append_array(_lines_of(GREET, key, actor))
-		if quest != null:
+		var asked: QuestData = _asked_first(actor)
+		if asked != null:
+			lines.append_array(_lines_of(_favour_state(asked, OFFER), key, actor))
+		elif quest != null:
 			lines.append_array(_lines_of(_quest_state(MET_AFTER if quest_done else OFFER), key, actor))
-	elif quest_open() and pays:
-		quest_done = true
+	elif paying != null:
+		set_done(paying.id, true)
 		paid = true
-		lines.append_array(_lines_of(_quest_state(DONE), key, actor))
+		paid_id = paying.id
+		lines.append_array(_lines_of(_favour_state(paying, DONE), key, actor))
 	else:
 		lines.append_array(_lines_of(CHAT, key, actor))
 		if quest != null:
 			lines.append_array(_lines_of(_quest_state(AFTER if quest_done else ACTIVE), key, actor))
-	return {"lines": lines, "first": first, "paid": paid}
+	return {"lines": lines, "first": first, "paid": paid, "quest": paid_id}
 
 
 ## The player `key` has now met the NPC; returns whether this was the first time. For a role that
@@ -137,10 +202,12 @@ func line(id: StringName) -> DialogueLineData:
 
 
 ## The prompt's words in `locale`: "Hablar con Ramón", or with `give` the favour's hand-over
-## ("Darle la madera a Ramón"). The NPC's name alone when the dialogue has no such line.
-func prompt_text(locale: String, give: bool = false) -> String:
+## ("Darle la madera a Ramón"); la-foto: `held` names which favour (the first when null: "Darle la
+## foto a Ramón" for his second). The NPC's name alone when the dialogue has no such line.
+func prompt_text(locale: String, give: bool = false, held: QuestData = null) -> String:
 	var named: String = npc.get_display_name(locale)
-	var state: DialogueStateData = _state(_quest_state(QUEST_PROMPT)) if give and quest != null else null
+	var asked: QuestData = held if held != null else quest
+	var state: DialogueStateData = _state(_favour_state(asked, QUEST_PROMPT)) if give and asked != null else null
 	if state == null:
 		state = _state(PROMPT)
 	if state == null or state.lines.is_empty():
@@ -149,13 +216,42 @@ func prompt_text(locale: String, give: bool = false) -> String:
 	return form % named if form.contains("%s") else form
 
 
-## The run flag set when the favour is done; empty with no favour.
-func done_flag() -> StringName:
-	return StringName(DONE_FLAG % quest.id) if quest != null else &""
+## The run flag set when the favour is done (the first when `of_favour` is null); empty with no
+## favour.
+func done_flag(of_favour: QuestData = null) -> StringName:
+	var asked: QuestData = of_favour if of_favour != null else quest
+	return StringName(DONE_FLAG % asked.id) if asked != null else &""
 
 
 func _quest_state(form: String) -> StringName:
 	return StringName(form % quest.id)
+
+
+# la-foto: the state `form` of favour `of_favour` (`ramon_la_foto_done`).
+func _favour_state(of_favour: QuestData, form: String) -> StringName:
+	return StringName(form % of_favour.id)
+
+
+# la-foto: every step's conditions of `of_favour` hold for `actor` alone.
+func _holds(of_favour: QuestData, actor: PlayerBody) -> bool:
+	for step: QuestStepData in of_favour.steps:
+		if not ConditionCheck.all_hold(step.conditions, actor):
+			return false
+	return true
+
+
+# la-foto: on a first meeting, the later favour whose offer plays in place of the first's: the first
+# open favour after the first, in list order, that `actor` can already pay and whose `<quest>_offer`
+# is written (even when they could pay the first too). Else null.
+func _asked_first(actor: PlayerBody) -> QuestData:
+	if actor == null:
+		return null
+	for each: QuestData in favours:
+		if each == quest or _done.has(each.id) or not _holds(each, actor):
+			continue
+		if _state(_favour_state(each, OFFER), actor) != null:
+			return each
+	return null
 
 
 ## The entry of state `named` that plays for `actor`: of those whose conditions hold for them, the

@@ -277,8 +277,9 @@ func staying_names(route: RouteData, anchor: Vector2, rider_count: int, locale: 
 # --- the role --------------------------------------------------------------------------------------
 
 ## Host: a talk with a standing NPC that can join: its greeting and its joining lines, and it joins.
+## la-foto: an NPC that joins by one of its favours (Ramón) is left to its favours (`join_later`).
 func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
-	if npc_talk == null or npc_talk.npc.companion == null or has_joined(id):
+	if npc_talk == null or npc_talk.npc.companion == null or has_joined(id) or CompanionLot.joins_by_favour(npc_talk.npc):
 		return {}
 	var key: int = player.get_instance_id()
 	var first: bool = npc_talk.mark_met(key)
@@ -291,6 +292,14 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	# After the talk is answered: the standing figure is freed, and it is the one being talked to.
 	_join.call_deferred(id, at)
 	return {"lines": lines, "first": first, "paid": false}
+
+
+## Host, la-foto: NPC `id` joins the party from `at` once the talk now being answered is said (a
+## favour paid JOIN_PARTY); the standing figure is the one being talked to until then. Nothing for
+## an NPC with no companion block, or one that has joined.
+func join_later(id: StringName, at: Vector2) -> void:
+	if is_host() and not has_joined(id):
+		_join.call_deferred(id, at)
 
 
 ## Host: a joined companion never stands again as a figure to talk to.
@@ -405,7 +414,8 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		if seconds >= 0.0:
 			lines = npc_talk.state_lines(FORECAST_SOON if seconds <= FORECAST_SOON_S else FORECAST_LATER, key)
 	if lines.is_empty():
-		lines = npc_talk.state_lines(CHAT, key)
+		# la-foto: for the player who talks, so a chat variant holds (Ramón's companion chat).
+		lines = npc_talk.state_lines(CHAT, key, by)
 	keeper.say_to(by, body.npc_id, lines, npc_talk.mark_met(key))
 
 
