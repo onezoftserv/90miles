@@ -88,6 +88,9 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 		return Reason.OK if actor.inventory.bundle_room(slot_index) > 0 else Reason.NOTHING_TO_DO
 	# equipment: only an item with an equip slot is put on (and taking it off always changes it).
 	if Equipo.wears(action):
+		# el-cinto: a belt whose pockets hold what fits nowhere else stays on.
+		if actor.inventory.pockets_full(slot_index):
+			return Reason.NOTHING_TO_DO
 		return Reason.OK if item.equip_slot != ItemData.EquipSlot.NONE else Reason.NOTHING_TO_DO
 	# An item that leaves a remainder (a conch's horn) always gives something. fruta-roja: an unknown
 	# plant the party does not know is never "nothing to do": eating it is the test, and a refusal

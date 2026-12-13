@@ -31,14 +31,25 @@ func _journey(options: Array[StringName], weights: PackedFloat32Array = PackedFl
 	return journey
 
 
-func test_the_shipped_journey_is_a_line() -> void:
-	assert_true(Journey.data().stops.is_empty(), "no fork ships until a change adds one")
+# el-faro (2026-12-13): the shipped journey's first fork is island 4 (the reef or the lighthouse
+# key); every other stop is its main line alone.
+func test_the_shipped_journey_forks_only_at_island_4() -> void:
+	assert_eq(Journey.data().stops.size(), Journey.island_count(), "one stop per island")
 	for index: int in range(1, Journey.island_count() + 1):
+		if index == 4:
+			continue
 		for run_seed: int in [0, 1, 7, 90]:
 			assert_eq(Journey.offers(index, run_seed), [Journey.island_id(index)] as Array[StringName], "island %d, seed %d" % [index, run_seed])
 			assert_false(Journey.is_fork(index, run_seed))
 		assert_eq(Journey.pool(index), [Journey.island_id(index)] as Array[StringName])
+	assert_eq(Journey.pool(4), [&"reef_traps", &"lighthouse_caridad"] as Array[StringName])
+	assert_eq(Journey.offers(4, 0), [&"reef_traps", &"lighthouse_caridad"] as Array[StringName], "seed 0: the main line first")
+	for run_seed: int in [1, 7, 90]:
+		assert_true(Journey.is_fork(4, run_seed), "island 4 is a fork, seed %d" % run_seed)
+		assert_eq(Journey.offers(4, run_seed).size(), 2)
 	assert_true(Journey.holds(3, &"reef_traps"))
+	assert_true(Journey.holds(4, &"lighthouse_caridad"))
+	assert_false(Journey.holds(3, &"lighthouse_caridad"))
 	assert_false(Journey.holds(3, &"coast_cay"))
 	assert_eq(Journey.offers(7, 1), [] as Array[StringName], "past the journey there is nothing")
 

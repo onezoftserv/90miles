@@ -95,7 +95,8 @@ func _ready() -> void:
 # The layout's shelter, if the art data names one, with its origin on the hut's back edge (the top
 # edge of the hut's northmost row), centred on the hut, so it sorts with the palms and the session.
 func _place_shelter() -> void:
-	var scene: PackedScene = ShelterArtData.standard().shelter_for(layout.id)
+	# el-faro: by the layout's id, else its chain's (the lighthouse's keeper's house).
+	var scene: PackedScene = ShelterArtData.standard().shelter_of(layout)
 	if scene == null or built.shelter_cells.is_empty():
 		return
 	var west: int = built.shelter_cells[0].x
@@ -141,6 +142,8 @@ func furnish(session: CoopSession) -> void:
 		bench.position = IslandLayout.cell_center(built.workbench)
 		session.add_child(bench)
 	_place_water_and_signs()
+	# el-faro (island-generation "POI fittings"): the wells and lookouts of the standing POIs.
+	PoiFittings.furnish(session, built)
 	_place_palm_sync()
 	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
 	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)

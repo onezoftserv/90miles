@@ -14,7 +14,7 @@ const KITS: Dictionary[StringName, Dictionary] = {
 	&"medico": {&"aloe": 2, &"cloth": 2},
 	&"maestro": {&"charts": 1},
 	&"musico": {&"maracas": 1},
-	&"ex_militar": {&"machete": 1},
+	&"ex_militar": {&"machete": 1, &"military_belt": 1},
 	&"el_recomendado": {},
 }
 ## Background -> its skill line, each a thing the game does for that background alone.
@@ -85,7 +85,7 @@ func test_the_screen_says_what_each_one_carries() -> void:
 	assert_eq(OficioScreen.kit_line(GameState.content, &"medico"), "Lleva: Sábila ×2, Trapo ×2")
 	assert_eq(OficioScreen.kit_line(GameState.content, &"maestro"), "Lleva: Cartas náuticas")
 	assert_eq(OficioScreen.kit_line(GameState.content, &"musico"), "Lleva: Maracas de coco")
-	assert_eq(OficioScreen.kit_line(GameState.content, &"ex_militar"), "Lleva: Machete")
+	assert_eq(OficioScreen.kit_line(GameState.content, &"ex_militar"), "Lleva: Machete, Cinto militar")
 	assert_eq(OficioScreen.kit_line(GameState.content, &"el_recomendado"), "Lleva: lo que tiene puesto")
 
 

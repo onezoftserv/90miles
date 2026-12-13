@@ -25,10 +25,8 @@ const WAITS_ON: Dictionary[StringName, String] = {
 	&"iguana_cooked": "content-batch-2 (the iguana and its loot)",
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
-	&"well_cup": "the lighthouse chain (TASKS: Lighthouse, storm key, shipwreck reef chains)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
 	# worn item with nothing to do would be a promise the game does not keep.
-	&"military_belt": "the inventory-slots reader and the Ex-militar's starting kit (content-batch-9)",
 }
 
 ## Workbench recipes whose inputs are not all found by the last bench island, with what they wait
@@ -267,7 +265,8 @@ func _from_pois(found: Dictionary[StringName, String]) -> void:
 		var where: String = "POI %s" % poi_id
 		for entry: SpawnEntryData in poi.loot:
 			_add_spawn(found, entry, where)
-		if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0:
+		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too.
+		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.seconds_per_cup > 0.0):
 			_add(found, poi.water_item_id, where + " water")
 		if poi.palm_count.y > 0 and poi.palm_coconuts.y > 0:
 			_add(found, Palm.COCONUT_ID, where + " palms")
