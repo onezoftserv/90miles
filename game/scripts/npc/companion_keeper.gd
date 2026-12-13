@@ -112,6 +112,14 @@ const REVEAL_CALL: StringName = &"reveal"
 const ASK_STAY_CALL: StringName = &"ask_stay"
 const STAY_WAVE_CALL: StringName = &"stay_wave"
 const INSISTED: StringName = &"insisted"
+## la-jama: what a companion says when it is fed, when it is full, when it turns food down (spoiled,
+## unknown, harmful), and when it is hungry (a talk, and its call as its hunger falls through the line).
+const FED: StringName = &"fed"
+const FOOD_FULL: StringName = &"food_full"
+const FOOD_REFUSED: StringName = &"food_refused"
+const HUNGRY: StringName = &"hungry"
+## la-jama: the feed prompt's HUD line ("Darle de comer a %s").
+const FEED_PROMPT: StringName = &"companion_feed"
 ## A sanity bound on the routes named in one host message.
 const MAX_NAMED_ROUTES: int = 16
 ## tania: how far (cells) she looks for water to run into.
@@ -164,6 +172,9 @@ var last_call: StringName = &""
 var _loads: int = 0
 ## yusnavy, host: whether it was night at the last step (a night's rest is counted dawn to dawn).
 var _was_night: bool = false
+## la-jama: the hunger line ("Tiene hambre", the badges' tuning) and the feed prompt's words.
+var _badge_tuning: CompanionBadgeTuning = load(CompanionBadgeTuning.STANDARD_PATH) as CompanionBadgeTuning
+var _hud_text: HudText = HudText.load_default()
 
 
 ## The companion keeper of `of_session`'s run, or null.
@@ -348,6 +359,9 @@ func prompt_for(body: CompanionBody, by: PlayerBody, locale: String) -> String:
 		var form: String = npc_talk.form_text(PROMPT_FLASK, locale)
 		if not form.is_empty():
 			return form
+	if _food_in_hand(body, by):
+		# la-jama: one line for every companion, its name in it.
+		return _hud_text.line(FEED_PROMPT, locale) % body.data.get_display_name(locale)
 	return npc_talk.prompt_text(locale)
 
 
@@ -363,6 +377,8 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var block: CompanionData = member.npc.companion
 	var item := held_item(by)
 	var fill: float = CompanionVitals.fill_of(block, item.id) if item != null else 0.0
+	# la-jama: what its flask takes is drink, never food (a coconut still fills the flask).
+	var gain: float = CompanionVitals.food_gain(item) if item != null and block.has_meters and fill <= 0.0 else 0.0
 	var lines: Array[StringName] = []
 	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
 	if CompanionVitals.stays(member.state, block):
@@ -396,12 +412,17 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 		lines = npc_talk.state_lines(StringName(FLASK_ITEM % item.id), key)
 		if lines.is_empty():
 			lines = npc_talk.state_lines(FLASK_FILLED, key)
+	elif gain > 0.0:
+		# la-jama: food handed over, or turned down with a line.
+		lines = npc_talk.state_lines(_feed(member, by, item, gain), key)
 	elif fill > 0.0:
 		lines = npc_talk.state_lines(FLASK_FULL, key)
 	elif CompanionVitals.resting(member.state, block):
 		lines = npc_talk.state_lines(REST_NEEDED, key)
 	elif member.state.afraid:
 		lines = npc_talk.state_lines(FIRE_AFRAID, key)
+	elif block.has_meters and member.state.hunger <= _hunger_line():
+		lines = npc_talk.state_lines(HUNGRY, key)
 	elif member.state.flask_empty():
 		lines = npc_talk.state_lines(FLASK_EMPTY, key)
 	elif member.state.out_of_doses():
@@ -524,7 +545,11 @@ func _physics_process(delta: float) -> void:
 		if not member.state.alive:
 			continue
 		var block: CompanionData = member.npc.companion
+		var hunger_before: float = member.state.hunger
 		member.flask = CompanionVitals.step(member.state, member.flask, block, delta)
+		# la-jama: it says so once as its hunger falls through the line.
+		if block.has_meters and member.state.alive and hunger_before > _hunger_line() and member.state.hunger <= _hunger_line():
+			_call(member, HUNGRY)
 		# el-chino: a lit fire near him at night frightens him (his aura sinks the party's Ánimo).
 		if block.fire_fear_tiles > 0.0:
 			member.state.afraid = member.state.alive and CompanionVitals.frightened(block, member.body.global_position, _is_night(), _fires(member.body))
@@ -1041,6 +1066,39 @@ func _fill_in_hand(body: CompanionBody, by: PlayerBody) -> float:
 	if body.flask >= 1.0:
 		return 0.0
 	return CompanionVitals.fill_of(block, item.id)
+
+
+# la-jama: whether `by` holds food a living companion with meters could be handed (not what its
+# flask takes: that is drink).
+func _food_in_hand(body: CompanionBody, by: PlayerBody) -> bool:
+	var item := held_item(by)
+	if item == null or body.data == null or body.data.companion == null or not body.alive:
+		return false
+	var block: CompanionData = body.data.companion
+	return block.has_meters and CompanionVitals.fill_of(block, item.id) <= 0.0 and CompanionVitals.food_gain(item) > 0.0
+
+
+# Host, la-jama: `member` is handed `item` from `by`'s hand: it eats one (its hunger rises by `gain`)
+# or turns it down. Returns the dialogue state to say.
+func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> StringName:
+	var block: CompanionData = member.npc.companion
+	if member.state.hunger >= block.fed_full_at:
+		return FOOD_FULL
+	if CompanionVitals.harmful_food(item) or PlantLooks.hides(item, session()):
+		return FOOD_REFUSED
+	if Spoilage.state_at(by, by.held_slot) == Spoilage.State.PODRIDO:
+		return FOOD_REFUSED
+	if by.inventory.take_from_slot(by.held_slot, 1) < 1:
+		return FOOD_REFUSED
+	member.state.hunger = minf(member.state.hunger + gain, CompanionState.FULL)
+	if is_instance_valid(member.body):
+		member.body.show_state(member.state)
+	return FED
+
+
+# la-jama: the hunger at or under which a companion is hungry.
+func _hunger_line() -> float:
+	return _badge_tuning.hunger_need_at if _badge_tuning != null else 30.0
 
 
 # --- every peer ------------------------------------------------------------------------------------

@@ -13,7 +13,7 @@ extends Node2D
 const SCENE_PATH: String = "res://scenes/npc/companion.tscn"
 const SYNC_NAME: StringName = &"Sync"
 const SYNC_INTERVAL_S: float = 0.1
-const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid", ".:fled", ".:doses"]
+const SYNCED: Array[String] = [".:position", ".:health", ".:thirst", ".:flask", ".:alive", ".:facing_left", ".:statuses", ".:afraid", ".:fled", ".:doses", ".:hunger"]
 ## The session's entity payload kind.
 const KIND: String = "companion"
 const CONTENT_TYPE: StringName = &"npcs"
@@ -27,6 +27,10 @@ var health: float = CompanionState.FULL:
 var thirst: float = CompanionState.FULL:
 	set(value):
 		thirst = value if is_finite(value) else thirst
+## la-jama: its hunger, 0 to 100.
+var hunger: float = CompanionState.FULL:
+	set(value):
+		hunger = clampf(value, 0.0, CompanionState.FULL) if is_finite(value) else hunger
 ## 0 to 1, or CompanionState.NO_FLASK.
 var flask: float = CompanionState.NO_FLASK:
 	set(value):
@@ -121,6 +125,7 @@ func companion_state() -> Dictionary:
 		"npc_id": npc_id, "health": health, "max_health": block.max_health if block != null else CompanionState.FULL,
 		"thirst": thirst, "has_meters": block.has_meters if block != null else true, "alive": alive,
 		"statuses": Array(statuses), "flask": flask, "afraid": afraid, "fled": fled, "doses": doses,
+		"hunger": hunger,
 	}
 
 
@@ -128,6 +133,7 @@ func companion_state() -> Dictionary:
 func show_state(state: CompanionState) -> void:
 	health = state.health
 	thirst = state.thirst
+	hunger = state.hunger
 	flask = state.flask
 	afraid = state.afraid
 	fled = state.fled

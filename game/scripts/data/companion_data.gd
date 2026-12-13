@@ -28,12 +28,19 @@ enum Ability {
 @export var max_health: float = 100.0
 ## Thirst drain factor (Marisol x1.5, Tomas x1.3).
 @export var thirst_drain_mult: float = 1.0
-## Share of a normal ration (Yunior 0.5).
+## Share of a normal ration: its hunger drains at the players' base rate times this (la-jama:
+## Marisol 1.25, she eats for two; Tomás 0.75; Yunior 0.5).
 @export var consumption_mult: float = 1.0
 ## papo: health lost each second while thirst is at 0.
 @export var parched_health_per_s: float = 0.5
 ## papo: health won back each second while thirst is above 0, up to the cap.
 @export var health_regen_per_s: float = 0.05
+## la-jama: the hunger it has when it joins, 0 to 100 (one found starving starts low).
+@export_range(0.0, 100.0) var start_hunger: float = 100.0
+## la-jama: health lost each second while hunger is at 0; it heals nothing then.
+@export var starved_health_per_s: float = 0.1
+## la-jama: at or over this hunger it turns food down (it is full).
+@export_range(0.0, 100.0) var fed_full_at: float = 90.0
 
 ## dayana: the Ánimo aura (animo_auras.tres) it carries while alive and no need of its own speaks
 ## (company: a balsera at your side); a flask's auras come first where set. Empty carries none.

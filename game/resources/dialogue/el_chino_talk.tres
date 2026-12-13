@@ -223,8 +223,80 @@ state = &"flask_empty"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_flask_empty_1"), SubResource("Line_el_chino_flask_empty_2")])
 
+[sub_resource type="Resource" id="Line_el_chino_hungry_1"]
+script = ExtResource("3_line")
+id = &"el_chino_hungry_1"
+speaker_id = &"el_chino"
+text_es = "Socio, tengo más hambre que un perro en la bodega. Y eso que en la bodega no hay na'."
+text_en = "Socio, I'm hungrier than a dog at the ration store. And there's nothing at the ration store."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_chino_hungry_2"]
+script = ExtResource("3_line")
+id = &"el_chino_hungry_2"
+speaker_id = &"el_chino"
+text_es = "«La canasta básica está garantizada», decía el cartel. Garantízame algo tú, socio, que me muero."
+text_en = "'The basic food basket is guaranteed,' said the sign. You guarantee me something, socio, I'm dying here."
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_hungry_1"), SubResource("Line_el_chino_hungry_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_fed_1"]
+script = ExtResource("3_line")
+id = &"el_chino_fed_1"
+speaker_id = &"el_chino"
+text_es = "¡Eso, socio! Esto no venía ni por la libreta."
+text_en = "That's it, socio! This never came even on the ration book."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_el_chino_fed_2"]
+script = ExtResource("3_line")
+id = &"el_chino_fed_2"
+speaker_id = &"el_chino"
+text_es = "Gracias. Te lo apunto con la hora de internet: ya te debo dos."
+text_en = "Thanks. I'll put it on your tab with the hour of internet: that's two I owe you."
+emotion = 5
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_fed_1"), SubResource("Line_el_chino_fed_2")])
+
+[sub_resource type="Resource" id="Line_el_chino_food_full"]
+script = ExtResource("3_line")
+id = &"el_chino_food_full"
+speaker_id = &"el_chino"
+text_es = "No, no, ya 'toy lleno, socio. Guárdalo, que mañana lo racionan."
+text_en = "No, no, I'm full, socio. Keep it, tomorrow they'll ration it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_food_full")])
+
+[sub_resource type="Resource" id="Line_el_chino_food_refused"]
+script = ExtResource("3_line")
+id = &"el_chino_food_refused"
+speaker_id = &"el_chino"
+text_es = "¿Eso? Ni regalao, socio. Crudo, podrío o sin etiqueta: eso es de lo que vendían por la izquierda."
+text_en = "That? Not even free, socio. Raw, rotten or no label: that's the stuff they sold under the table."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_food_refused")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"el_chino_talk"

@@ -200,8 +200,80 @@ script = ExtResource("2_state")
 state = &"ending_chair"
 lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_chair")])
 
+[sub_resource type="Resource" id="Line_yusnavy_hungry_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_hungry_1"
+speaker_id = &"yusnavy"
+text_es = "Compadre, voy por la novena entrada sin comer. Hasta el brazo me pide jama."
+text_en = "Compadre, I'm in the ninth inning with no food. Even my arm wants grub."
+emotion = 6
+
+[sub_resource type="Resource" id="Line_yusnavy_hungry_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_hungry_2"
+speaker_id = &"yusnavy"
+text_es = "Lanzador sin comida no pasa del primer inning. Tírame algo, que yo lo cojo."
+text_en = "A pitcher with no food doesn't get past the first inning. Toss me something, I'll catch it."
+emotion = 5
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_hungry_1"), SubResource("Line_yusnavy_hungry_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_fed_1"]
+script = ExtResource("3_line")
+id = &"yusnavy_fed_1"
+speaker_id = &"yusnavy"
+text_es = "¡Out! Eso entró como una recta por el medio."
+text_en = "Out! That went down like a fastball right down the middle."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_yusnavy_fed_2"]
+script = ExtResource("3_line")
+id = &"yusnavy_fed_2"
+speaker_id = &"yusnavy"
+text_es = "Gracias, compadre. Con esto lanzo hasta extra innings."
+text_en = "Thanks, compadre. With this I'll pitch into extra innings."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_fed_1"), SubResource("Line_yusnavy_fed_2")])
+
+[sub_resource type="Resource" id="Line_yusnavy_food_full"]
+script = ExtResource("3_line")
+id = &"yusnavy_food_full"
+speaker_id = &"yusnavy"
+text_es = "Ya 'toy lleno, compadre. Si como más, me ponchan por pesao."
+text_en = "I'm full, compadre. Eat any more and I'll get struck out for being slow."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_food_full")])
+
+[sub_resource type="Resource" id="Line_yusnavy_food_refused"]
+script = ExtResource("3_line")
+id = &"yusnavy_food_refused"
+speaker_id = &"yusnavy"
+text_es = "Esa no la bateo, compadre. Cruda, podrida o que no sé lo que es: bola mala."
+text_en = "I'm not swinging at that, compadre. Raw, rotten or who knows what: ball, way outside."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_food_refused")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"yusnavy"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_rest_needed"), SubResource("State_stone"), SubResource("State_rope"), SubResource("State_ending_inning"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"yusnavy_talk"

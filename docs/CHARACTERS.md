@@ -91,7 +91,7 @@ Voice notes are for the Chatterbox clones and for the Haiku prompt. Satire targe
 
 ### Rescued balseros (companions, AI)
 
-Rescued balseros join the party as AI companions. Each one has a need, a skill, and a line in the ending. Eight exist; one to three appear per run, rolled from chains not yet used for a companion, so a run with Marisol and a run with Tomás play very differently.
+Rescued balseros join the party as AI companions. Each one has a need, a skill, and a line in the ending. All of them eat (`la-jama`): hungry, they say so, and they take food from a player's hand, but not raw, rotten or unknown food. Eight exist; one to three appear per run, rolled from chains not yet used for a companion, so a run with Marisol and a run with Tomás play very differently.
 
 #### Dayana — AI
 
@@ -107,7 +107,7 @@ Rescued balseros join the party as AI companions. Each one has a need, a skill, 
 
 #### Marisol — AI
 
-**Age:** 24. Seven months pregnant, from Cienfuegos; her husband was on the raft and did not surface. Found on a sandbar under a palm, rationing one coconut a day. **Skill:** none while pregnant, but every NPC in the game softens toward a party with her (Rodríguez releases a party with Marisol on the first capture, once). **Need:** thirst ×1.5, cannot swim at all, cannot climb; must ride a raft, boat or almendrón (never the board, which dumps its rider). Morale −15 to everyone if she is left behind. **Ending:** in *Todos* the credits say the baby's name. **Voice:** quiet, very funny when she decides to be, calls the baby *el polizón* (the stowaway).
+**Age:** 24. Seven months pregnant, from Cienfuegos; her husband was on the raft and did not surface. Found on a sandbar under a palm, rationing one coconut a day. **Skill:** none while pregnant, but every NPC in the game softens toward a party with her (Rodríguez releases a party with Marisol on the first capture, once). **Need:** thirst ×1.5, hunger ×1.25 (she eats for two), cannot swim at all, cannot climb; must ride a raft, boat or almendrón (never the board, which dumps its rider). Morale −15 to everyone if she is left behind. **Ending:** in *Todos* the credits say the baby's name. **Voice:** quiet, very funny when she decides to be, calls the baby *el polizón* (the stowaway).
 
 #### Doctor Alfredo — AI
 
@@ -123,7 +123,7 @@ Rescued balseros join the party as AI companions. Each one has a need, a skill, 
 
 #### El Viejo Tomás — AI
 
-**Age:** 80. Was on a raft in 1994 and was returned; tried again in 2005 and was returned; this is the third time. Found on the shipwreck reef, sitting in the hull camp like it is his living room. **Skill:** knows every chain: reveals all routes on arrival at any island he has been to (all of them). **Need:** walks at half speed; thirst ×1.3; refuses rafts and boards (he has seen three break: "Ni muerto.") and will only cross by boat, almendrón, turtle, or dolphins. The car is different: "¿En almendrón? Eso es otra cosa: los carros americanos no se hunden, los hunden." **Ending:** he does not want to reach land: on the final approach he asks to stay on the sandbar. The party can insist (morale −20, he comes) or let him (he waves from the sandbar in every ending). **Voice:** the slowest speaker; every story starts with a year; swears like a sailor and apologizes to Marisol's belly. **The piling.** If the party reaches *El pilote* on the final sandbar, he remembers the old rule and has plans for it: "Antes era tocar tierra y ya. Pies secos." A younger party member: "Abuelo, eso se acabó en el 2017." He: "¿Y entonces pa' qué me apuran? Yo me quedo en mi pilote." It fits his wish to stay on the sandbar.
+**Age:** 80. Was on a raft in 1994 and was returned; tried again in 2005 and was returned; this is the third time. Found on the shipwreck reef, sitting in the hull camp like it is his living room. **Skill:** knows every chain: reveals all routes on arrival at any island he has been to (all of them). **Need:** walks at half speed; thirst ×1.3; hunger ×0.75 (an old man eats little); refuses rafts and boards (he has seen three break: "Ni muerto.") and will only cross by boat, almendrón, turtle, or dolphins. The car is different: "¿En almendrón? Eso es otra cosa: los carros americanos no se hunden, los hunden." **Ending:** he does not want to reach land: on the final approach he asks to stay on the sandbar. The party can insist (morale −20, he comes) or let him (he waves from the sandbar in every ending). **Voice:** the slowest speaker; every story starts with a year; swears like a sailor and apologizes to Marisol's belly. **The piling.** If the party reaches *El pilote* on the final sandbar, he remembers the old rule and has plans for it: "Antes era tocar tierra y ya. Pies secos." A younger party member: "Abuelo, eso se acabó en el 2017." He: "¿Y entonces pa' qué me apuran? Yo me quedo en mi pilote." It fits his wish to stay on the sandbar.
 
 
 ---
