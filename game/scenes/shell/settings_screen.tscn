@@ -14,7 +14,7 @@ script = ExtResource("1_settings")
 [node name="Panel" type="PanelContainer" parent="."]
 layout_mode = 0
 offset_left = 176.0
-offset_top = 64.0
+offset_top = 12.0
 offset_right = 464.0
 offset_bottom = 296.0
 
