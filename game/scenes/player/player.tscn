@@ -100,6 +100,9 @@ properties/26/replication_mode = 1
 properties/27/path = NodePath("SurvivalMeters:promise")
 properties/27/spawn = true
 properties/27/replication_mode = 1
+properties/28/path = NodePath("SurvivalMeters:burn_left_s")
+properties/28/spawn = true
+properties/28/replication_mode = 1
 
 [node name="Player" type="CharacterBody2D"]
 collision_layer = 2
