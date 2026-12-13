@@ -116,6 +116,7 @@
     {"id": "tabla_vela", "hand": "tabla_vela.png"},
     {"id": "tanque_55", "hand": "tanque_55.png"},
     {"id": "propela", "hand": "propela.png"},
-    {"id": "foto_del_hijo", "hand": "foto_del_hijo.png"}
+    {"id": "foto_del_hijo", "hand": "foto_del_hijo.png"},
+    {"id": "nasa_de_ramon", "hand": "nasa_de_ramon.png"}
   ]
 }

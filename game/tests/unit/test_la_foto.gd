@@ -140,8 +140,10 @@ func test_the_son_is_fiction_and_the_lines_fit() -> void:
 
 func test_his_second_favour_asks_for_the_photo_and_pays_drum_flag_knot_and_himself() -> void:
 	var npc := _npc()
-	assert_eq(npc.quests.size(), 2)
+	# Re-pinned 2026-12-13 (las-nasas): his traps come second, the photo last.
+	assert_eq(npc.quests.size(), 3)
 	assert_eq(npc.quests[0].id, NASA, "the nasa stays his first")
+	assert_eq(npc.quests[2].id, FAVOUR, "the photo his last")
 	var favour := _favour()
 	assert_not_null(favour)
 	if favour == null:

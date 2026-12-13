@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/nasa_de_ramon.png" id="icon_nasa_de_ramon"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_nasa_de_ramon")
+description_es = "Una nasa de varillas con boya roja y el nudo de Ramón en la soga. Pesa, chorrea, y la langosta que tiene adentro no es tuya."
+description_en = "A slatted trap with a red buoy and Ramón's knot on the line. It's heavy, it drips, and the lobster inside isn't yours."
+category = 4
+short_name_es = "nasa"
+short_name_en = "trap"
+stack_size = 4
+weight = 2.5
+spawn_weight = 0.0
+id = &"nasa_de_ramon"
+name_es = "Nasa de Ramón"
+name_en = "Ramón's trap"

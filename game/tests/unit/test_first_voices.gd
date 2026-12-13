@@ -55,7 +55,8 @@ func test_ramon_is_data() -> void:
 	assert_eq(npc.spawn_rules[0].poi_id, TRAPS)
 	assert_eq(npc.spawn_rules[1].route_id, &"esperanza_ii", "the cove's rule stands him by his boat")
 	assert_true(npc.spawn_rules[2].last_island, "the last island's rule")
-	assert_eq(npc.quests.size(), 2, "the nasa, then the photo")
+	# Re-pinned 2026-12-13 (las-nasas): his four traps come between the nasa and the photo.
+	assert_eq(npc.quests.size(), 3, "the nasa, the traps, then the photo")
 	assert_eq(npc.quests[0].id, QUEST)
 	assert_false(npc.quests[0].repeatable, "once a run")
 	assert_not_null(NpcLookData.of(RAMON), "his look file")
@@ -217,10 +218,12 @@ func test_the_favour_is_done_once_and_changes_his_farewell() -> void:
 	assert_true(paid["paid"])
 	assert_true(talk.quest_done)
 	# Re-pinned 2026-12-10 (recetas-de-oficio): Ramón also teaches salting the catch, in one more line.
-	assert_eq(paid["lines"], [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_teach", &"ramon_la_nasa_done_3"] as Array[StringName])
+	# Re-pinned 2026-12-13 (las-nasas): his traps are asked in turn right after the thanks, and his
+	# farewell talks of them while they are still out.
+	assert_eq(paid["lines"], [&"ramon_la_nasa_done_1", &"ramon_la_nasa_done_2", &"ramon_la_nasa_done_teach", &"ramon_la_nasa_done_3", &"ramon_las_nasas_offer_1", &"ramon_las_nasas_offer_2"] as Array[StringName])
 	var again: Dictionary = talk.talk(1, true)
 	assert_false(again["paid"], "never twice")
-	assert_eq(again["lines"], [&"ramon_chat_1", &"ramon_la_nasa_after_1"] as Array[StringName], "his farewell is another line now")
+	assert_eq(again["lines"], [&"ramon_chat_1", &"ramon_las_nasas_active_1"] as Array[StringName], "his farewell is another line now")
 	# A teammate who meets him after the party's favour is not asked for it.
 	var teammate: Dictionary = talk.talk(2, true)
 	assert_true(teammate["first"])

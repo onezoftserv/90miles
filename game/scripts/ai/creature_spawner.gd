@@ -526,6 +526,20 @@ func _is_patrol(data: CreatureData) -> bool:
 	return data != null and data.creature_tags.has(DataEnums.CreatureTag.PATROL) and data.patrol != null
 
 
+## Host (las-nasas): puts one creature of `data` at `at` (session coordinates) as the island's own
+## (its world is this island's, so its kill counts and phases are; its nest is where it is laid), for
+## what a favour lays (FavourLays). Null on a client or for no data.
+func spawn_at(data: CreatureData, at: Vector2) -> Creature:
+	if data == null or session == null or not session.multiplayer.is_server():
+		return null
+	var made := session.spawn_creature(data, at)
+	if made == null:
+		return null
+	made.world = world
+	made.nest = at
+	return made
+
+
 func _spawn_squad_member(data: CreatureData, at: Vector2) -> Creature:
 	var made := session.spawn_creature(data, at)
 	if made != null:

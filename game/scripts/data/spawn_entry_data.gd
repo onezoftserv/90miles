@@ -2,7 +2,9 @@ class_name SpawnEntryData
 extends DataPart
 ## One weighted placement of an item, item tag, creature or NPC, with respawn and party and
 ## Experiencia scaling. Embedded in pois (loot, vaults), chains (ambient resources), set_pieces
-## and weather loot; CREATURE and NPC only in SetPieceData.spawns. Sources: ISLANDS, GAME_DESIGN 10.
+## and weather loot; CREATURE and NPC only in SetPieceData.spawns, and (las-nasas) ITEM and CREATURE in
+## NpcSpawnRuleData.lays, where a CREATURE row's `within_tiles` counts from the items laid before it.
+## Sources: ISLANDS, GAME_DESIGN 10.
 
 enum Kind {
 	ITEM,

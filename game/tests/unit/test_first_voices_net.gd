@@ -96,7 +96,8 @@ func test_the_client_sees_him_and_the_favour_is_shared() -> void:
 	assert_eq(host_keeper.last_heard[-1], &"ramon_la_nasa_met_after_1", "and thanks her people")
 	host_keeper.panel.close()
 	on_host.interactable.use(yuni)
-	assert_eq(host_keeper.last_heard[-1], &"ramon_la_nasa_after_1")
+	# Re-pinned 2026-12-13 (las-nasas): her next talk is his ask for the traps, once to each player.
+	assert_eq(host_keeper.last_heard[-1], &"ramon_las_nasas_offer_2")
 	assert_eq(yuni.inventory.count_id(&"driftwood"), 2, "nothing is taken twice")
 	assert_eq(yuni.inventory.count_id(&"lobster"), 0)
 	host_keeper.panel.close()
