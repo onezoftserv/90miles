@@ -188,6 +188,12 @@ func has_loop(id: StringName) -> bool:
 	return sound != null and sound.stream != null and sound.loop
 
 
+## la-musica: the title's loop plays from the first frame, so at quit a loop can still hold its
+## stream; every loop is stopped and freed as the autoload leaves the tree.
+func _exit_tree() -> void:
+	stop_loops()
+
+
 ## Stops every loop at once, with no fade (a run ending).
 func stop_loops() -> void:
 	for id: StringName in _loops.keys():
