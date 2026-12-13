@@ -263,3 +263,63 @@ class InvariantAfterRimTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class BoyFigureTest(unittest.TestCase):
+    """el-chama: the boy's figure is the grown one with three torso rows out, and his pose rules are
+    the grown ones moved to his rows."""
+
+    def _rows(self, rule, rows=range(32)):
+        return {y: rule.mapping(0, y) for y in rows}
+
+    def test_the_shrink_takes_three_torso_rows_out_one_higher_on_a_raised_frame(self):
+        rest, raised = poses.SHRINKS[0], poses.SHRINKS[-1]
+        self.assertEqual(poses.BOY_SHRINK_ROWS, frozenset({19, 21, 23}))
+        self.assertEqual(rest.deleted_rows, frozenset({19, 21, 23}))
+        self.assertEqual(raised.deleted_rows, frozenset({18, 20, 22}))
+        self.assertEqual(rest.mapping(5, 3), (5, 6), "the head moves down 3 px")
+        self.assertEqual(rest.mapping(5, 20), (5, 22))
+        self.assertEqual(rest.mapping(5, 22), (5, 23))
+        self.assertEqual(rest.mapping(5, 24), (5, 24), "the hem and below stay")
+        self.assertEqual(rest.mapping(5, 30), (5, 30), "the feet stay")
+        self.assertEqual(raised.mapping(5, 19), (5, 21))
+        self.assertEqual(raised.mapping(5, 23), (5, 23))
+        self.assertEqual(poses.WALK_BOBS, (0, -1, -1, 0, -1, -1))
+
+    def test_his_crouch_deletes_his_lower_torso_row_and_the_grown_shorts_and_leg_rows(self):
+        mapping = self._rows(poses.CROUCH_BOY)
+        self.assertEqual({y for y, to in mapping.items() if to is None}, {23, 27, 28, 29})
+        self.assertEqual(mapping[6], (0, 10), "his head goes down 4 px")
+        self.assertEqual(mapping[22], (0, 26))
+        self.assertEqual([mapping[y] for y in (24, 25, 26)], [(0, 27), (0, 28), (0, 29)])
+        self.assertEqual(mapping[30], (0, 30), "on the same feet")
+
+    def test_lying_his_head_block_moves_unturned_and_his_shorter_body_turns_to_meet_it(self):
+        self.assertEqual(poses.BOY_NECK_ROW, 21)
+        self.assertEqual(poses.LIE_BOY.mapping(12, 20), (17, 30), "his neck row lies on the feet line, as a grown one's")
+        self.assertEqual(poses.LIE.mapping(12, 17), (17, 30))
+        self.assertIsNone(poses.LIE_BOY.mapping(12, 21), "his shoulder row is left out")
+        self.assertEqual(poses.LIE_BOY.mapping(12, 22), (11, 20), "his shoulders meet the head where a grown body's do")
+        self.assertEqual(poses.LIE.mapping(12, 20), (11, 20))
+        self.assertEqual(poses.LIE_BOY.mapping(12, 30), (3, 20), "his feet lie 2 px nearer the head")
+        self.assertEqual(poses.LIE.mapping(12, 30), (1, 20))
+        self.assertEqual(list(poses.BOY_CHEST_COLUMNS), [9, 10, 11])
+
+    def test_each_figure_has_its_made_cells_and_an_unknown_one_is_refused(self):
+        self.assertIs(poses.made_cells(), poses.MADE_CELLS)
+        boy = poses.made_cells("boy")
+        self.assertEqual([(m.column, m.row) for m in boy], [(m.column, m.row) for m in poses.MADE_CELLS])
+        self.assertIn(poses.CROUCH_BOY, {rule for m in boy for rule in m.rules})
+        self.assertNotIn(poses.CROUCH, {rule for m in boy for rule in m.rules})
+        self.assertEqual(poses.BODY_FIGURES, {"body_man": "", "body_woman": "", "body_boy": "boy"})
+        with self.assertRaises(poses.PoseError):
+            poses.made_cells("giant")
+
+    def test_his_sheet_from_shrunk_grown_frames_keeps_his_invariant_and_not_the_grown_one(self):
+        walk = {facing: [figure(i + 7 * row) for i in range(poses.WALK_FRAMES)] for row, facing in enumerate(poses.FACINGS)}
+        boy_walk = poses.shrink_walk(walk, "fixture")
+        sheet = rim.rim(poses.build_sheet(boy_walk, "fixture", "boy"), OUTLINE_SET, cell=poses.CELL, outline=BLACK)
+        self.assertEqual(poses.invariant_problems(sheet, "fixture", OUTLINE_SET, figure="boy"), [])
+        self.assertNotEqual(poses.invariant_problems(sheet, "fixture", OUTLINE_SET), [])
+        top = next(y for y in range(32) if boy_walk["down"][0].alpha(15, y))
+        self.assertEqual(top, 6, "the fixture's top row 3 is 3 px lower")

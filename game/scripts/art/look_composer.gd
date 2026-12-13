@@ -6,7 +6,8 @@ extends RefCounted
 ## that a copy of the template balsero_frames.tres points every region at. The clothing stays in
 ## the key ramp: the slot colour is the shader's. A missing part is drawn with the default look's
 ## part for that layer, with a warning, and listed in `fallbacks`. Head anchors are measured on
-## the composite per pose family: 1 px above its topmost opaque row, after the swim drop.
+## the composite per pose family: 1 px above its topmost opaque row, after the swim drop. A part
+## drawn on another figure than its body's (el-chama) is blended anyway and listed in `fallbacks`.
 ## Composed once per catalog root and look (`cache_key()`), kept for the session; no autoload.
 
 const DEFAULT_ROOT: String = "res://assets/art/characters"
@@ -45,6 +46,12 @@ static func compose(look: PlayerLookData, catalog: ContentCatalog = null) -> Com
 		var part: LookPart = _part(catalog, layers[i], defaults[i], composed)
 		if part == null:
 			continue
+		# el-chama: a part drawn on another figure than its body's sits wrong on it; it is still
+		# blended, and the look reports it.
+		if body != null and part.figure != body.figure:
+			var line: String = "part %s is drawn on figure \"%s\", its body %s on \"%s\"" % [part.id, part.figure, body.id, body.figure]
+			push_warning("LookComposer: " + line)
+			composed.fallbacks.append(line)
 		var sheet: Image = _sheet(part)
 		image.blend_rect(sheet, Rect2i(Vector2i.ZERO, sheet.get_size()), Vector2i.ZERO)
 	composed.image = image

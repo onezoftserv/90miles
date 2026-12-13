@@ -6,6 +6,9 @@ runs write the same bytes, and a refused overlay writes nothing. mono-y-pomo: Pa
 item part drawn like a head, at his left hip; El Chino's tracksuit is the soldiers' uniform recoloured
 by a colour map, with its mask, poses and rim kept, and the builder refuses a map it cannot apply.
 caras-propias: the other six companions' heads are recipe parts too, held to the same checks.
+el-chama: the recipe's figure parts (the boy's body and outfit) are the tracked grown sheets with
+three torso rows out of each walk frame and every pose made by the boy's rules; Yunior's head is
+drawn over the boy's body, and the builder refuses a figure part it cannot make.
 
 Run: python -I -m pytest -q tools/art
 """
@@ -111,11 +114,13 @@ class TrackedTest(unittest.TestCase):
                 tracked = png.read_png(PARTS / f"{part['id']}.png")
                 self.assertEqual(tracked, _build(part), "rebuild with python -I tools/art/companions.py")
 
-    def test_each_tracked_part_keeps_the_pose_invariant_over_the_body(self):
-        for part_id in COMPANION_PARTS:
-            with self.subTest(part_id):
-                sheet = png.read_png(PARTS / f"{part_id}.png")
-                self.assertEqual(poses.invariant_problems(sheet, part_id, OUTLINE_SET, over=BODY), [])
+    def test_each_tracked_part_keeps_the_pose_invariant_over_its_body(self):
+        for part in _recipe():
+            with self.subTest(part["id"]):
+                sheet = png.read_png(PARTS / f"{part['id']}.png")
+                body = png.read_png(PARTS / f"{part['over']}.png")
+                figure = poses.BODY_FIGURES[part["over"]]
+                self.assertEqual(poses.invariant_problems(sheet, part["id"], OUTLINE_SET, over=body, figure=figure), [])
 
     def test_each_part_has_a_tres_beside_it_on_its_layer(self):
         for part_id in COMPANION_PARTS + RECOLOURS:
@@ -482,3 +487,124 @@ class OverlayTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FigureTest(unittest.TestCase):
+    """el-chama: the boy's figure, made from the tracked grown sheets."""
+
+    def setUp(self):
+        self.figures = companions.load_recipe()["figures"]
+
+    def _figure(self, figure_id):
+        return copy.deepcopy({f["id"]: f for f in self.figures}[figure_id])
+
+    def _build_all(self):
+        built = {}
+        for entry in self.figures:
+            built[entry["id"]] = companions.build_figure(entry, PARTS, OUTLINE_SET, built)
+        return built
+
+    def test_the_recipe_holds_the_boys_body_and_outfit(self):
+        self.assertEqual([f["id"] for f in self.figures], ["body_boy", "outfit_tee_shorts_boy"])
+        self.assertEqual([(f["from"], f["figure"]) for f in self.figures], [("body_man", "boy"), ("outfit_tee_shorts", "boy")])
+
+    def test_the_tracked_figure_parts_are_the_recipes(self):
+        for part_id, built in self._build_all().items():
+            with self.subTest(part_id):
+                self.assertEqual(png.read_png(PARTS / f"{part_id}.png"), built, "rebuild with python -I tools/art/companions.py")
+
+    def test_each_keeps_the_boys_pose_invariant(self):
+        boy_body = png.read_png(PARTS / "body_boy.png")
+        for part_id, over, exempt in (("body_boy", None, companions.compose.fix_pixels(png.read_png(companions.DEFAULT_FIXES / "body_boy.png"))),
+                                      ("outfit_tee_shorts_boy", boy_body, frozenset()), ("hair_yunior", boy_body, frozenset())):
+            with self.subTest(part_id):
+                sheet = png.read_png(PARTS / f"{part_id}.png")
+                self.assertEqual(poses.invariant_problems(sheet, part_id, OUTLINE_SET, over=over, exempt=exempt, figure="boy"), [])
+                self.assertNotEqual(poses.invariant_problems(sheet, part_id, OUTLINE_SET, over=over, exempt=exempt), [], "not the grown rules")
+
+    def test_his_walk_frames_are_the_grown_ones_with_three_torso_rows_out(self):
+        for part_id, source_id in (("body_boy", "body_man"), ("outfit_tee_shorts_boy", "outfit_tee_shorts")):
+            boy, grown = png.read_png(PARTS / f"{part_id}.png"), png.read_png(PARTS / f"{source_id}.png")
+            shrunk = poses.shrink_walk(poses.walk_cells(grown), part_id)
+            for row, facing in enumerate(poses.FACINGS):
+                for index in range(poses.WALK_FRAMES):
+                    with self.subTest(part=part_id, cell=(index, row)):
+                        cell = poses.cell(boy, index, row)
+                        expected = shrunk[facing][index]
+                        self.assertEqual([[cell.alpha(x, y) > 0 for x in range(32)] for y in range(32)],
+                                         [[expected.alpha(x, y) > 0 for x in range(32)] for y in range(32)])
+
+    def test_his_head_is_three_rows_lower_on_the_same_feet(self):
+        boy, man = png.read_png(PARTS / "body_boy.png"), png.read_png(PARTS / "body_man.png")
+        for row in range(len(poses.FACINGS)):
+            for index in range(poses.WALK_FRAMES):
+                rows = []
+                for sheet in (boy, man):
+                    cell = poses.cell(sheet, index, row)
+                    opaque = [y for y in range(32) if any(cell.alpha(x, y) for x in range(32))]
+                    rows.append((opaque[0], opaque[-1]))
+                with self.subTest(cell=(index, row)):
+                    self.assertEqual(rows[0], (rows[1][0] + poses.BOY_DROP, rows[1][1]))
+
+    def test_his_crouch_keeps_the_grown_knees_and_feet(self):
+        # His crouch's bottom rows come from the same body rows as a grown crouch's, so the hand-fixed
+        # knees and feet fit him as they are: the same mask, and the same pixels below the knee row
+        # (the knee row's rim follows the torso above it).
+        boy, man = png.read_png(PARTS / "body_boy.png"), png.read_png(PARTS / "body_man.png")
+        for row in range(len(poses.FACINGS)):
+            for column in poses.CROUCH_COLUMNS:
+                with self.subTest(cell=(column, row)):
+                    a, b = poses.cell(boy, column, row), poses.cell(man, column, row)
+                    self.assertEqual([[a.alpha(x, y) > 0 for x in range(32)] for y in range(27, 32)],
+                                     [[b.alpha(x, y) > 0 for x in range(32)] for y in range(27, 32)])
+                    self.assertEqual([[a.get(x, y) for x in range(32)] for y in range(28, 32)],
+                                     [[b.get(x, y) for x in range(32)] for y in range(28, 32)])
+
+    def test_yuniors_head_is_drawn_over_the_boys_body_by_his_rules(self):
+        self.assertEqual(_entry("hair_yunior")["over"], "body_boy")
+        tracked = png.read_png(PARTS / "hair_yunior.png")
+        entry = _entry("hair_yunior")
+        entry["over"] = "body_man"
+        self.assertNotEqual(_build(entry), tracked, "the grown rules would make another sheet")
+
+    def test_two_runs_write_the_tracked_bytes(self):
+        with tempfile.TemporaryDirectory() as root:
+            for name in ("a", "b"):
+                out = pathlib.Path(root) / name
+                code = companions.main(["body_boy", "outfit_tee_shorts_boy", "hair_yunior", "--out", str(out)])
+                self.assertEqual(code, 0)
+            names = sorted(path.name for path in (pathlib.Path(root) / "a").iterdir())
+            self.assertEqual(names, ["body_boy.png", "hair_yunior.png", "outfit_tee_shorts_boy.png"])
+            for name in names:
+                self.assertEqual((pathlib.Path(root) / "a" / name).read_bytes(), (pathlib.Path(root) / "b" / name).read_bytes(), name)
+                self.assertEqual((pathlib.Path(root) / "a" / name).read_bytes(), (PARTS / name).read_bytes(), f"{name} is the tracked file")
+
+    def test_an_unknown_figure_is_refused(self):
+        entry = self._figure("body_boy")
+        entry["figure"] = "giant"
+        with self.assertRaises(companions.CompanionError):
+            companions.build_figure(entry, PARTS, OUTLINE_SET)
+
+    def test_a_body_drawn_over_something_is_refused(self):
+        entry = self._figure("body_boy")
+        entry["over"] = "body_man"
+        with self.assertRaises(companions.CompanionError):
+            companions.build_figure(entry, PARTS, OUTLINE_SET)
+
+    def test_an_outfit_over_a_grown_body_is_refused(self):
+        entry = self._figure("outfit_tee_shorts_boy")
+        entry["over"] = "body_man"
+        with self.assertRaises(companions.CompanionError):
+            companions.build_figure(entry, PARTS, OUTLINE_SET)
+
+    def test_a_source_not_built_is_refused(self):
+        entry = self._figure("outfit_tee_shorts_boy")
+        entry["from"] = "outfit_nothing"
+        with self.assertRaises(companions.CompanionError):
+            companions.build_figure(entry, PARTS, OUTLINE_SET)
+
+    def test_an_id_that_is_not_a_body_or_an_outfit_is_refused(self):
+        entry = self._figure("outfit_tee_shorts_boy")
+        entry["id"] = "hair_boy"
+        with self.assertRaises(companions.CompanionError):
+            companions.build_figure(entry, PARTS, OUTLINE_SET)
