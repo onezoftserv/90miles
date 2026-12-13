@@ -15,3 +15,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: night.wav, patrol_motor.wav, music_danger.wav, music_patrol.wav, radio_faena.wav, surf.wav, monte.wav, laguna.wav, birds_day.wav, rain.wav, music_night.wav, music_boss.wav (made by tools/audio/sfx.py from tools/audio/sounds.json, openspec change sound-pass D1: synthesized from square, saw, sine and seeded noise voices, each folded into a seamless loop)
+
+Work: 90 Millas generated music
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: song_son.wav, song_guaguanco.wav, song_bolero.wav, ending_llegada.wav, ending_solo.wav, ending_devuelto.wav, music_title.wav (made by tools/audio/music.py from tools/audio/music.json, openspec change la-musica: original pieces written for the game, played by plucked-string, bass, flute and hand-percussion voices synthesized from scratch, each folded into a seamless loop)

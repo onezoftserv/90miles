@@ -197,6 +197,20 @@ func stop_loops() -> void:
 	_loop_pan.clear()
 
 
+## la-musica: stops every loop but the shell's music (SoundBank.shell_music), which goes on under
+## the summary as the run that ended takes its sounds with it.
+func stop_run_loops() -> void:
+	var kept: Array[StringName] = bank.shell_music() if bank != null else []
+	for id: StringName in _loops.keys():
+		if not kept.has(id):
+			_drop_loop(id)
+	for id: StringName in _loop_target.keys():
+		if not kept.has(id):
+			_loop_target.erase(id)
+	_music_target.clear()
+	_loop_pan.clear()
+
+
 ## Sets the volume setting (0 to 1) on the Master bus; 0 mutes.
 func set_volume(level: float) -> void:
 	_volume = clampf(level, 0.0, 1.0)

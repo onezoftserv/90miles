@@ -71,7 +71,12 @@ func _process(delta: float) -> void:
 
 
 func _exit_tree() -> void:
-	_out().stop_loops()
+	# la-musica: the title's and endings' loops belong to the shell and outlive the run.
+	var out: Node = _out()
+	if out.has_method(&"stop_run_loops"):
+		out.call(&"stop_run_loops")
+	else:
+		out.stop_loops()
 
 
 ## Follows `run_session` from now on as `peer_id`'s player, and `needle` (the HUD's compass needle)

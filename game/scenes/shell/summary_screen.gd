@@ -144,6 +144,9 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	shown_at_s = clock.call()
 	# el-ambiente: the summary opens on a tune, bright for a landing, falling for a lost run.
 	AudioManager.play_sfx(&"landing_tune" if shown.ending else &"lost_tune")
+	# la-musica: then the ending's theme, which fades in under the tune and stays until a menu.
+	if AudioManager.bank != null:
+		AudioManager.set_loop_level(AudioManager.bank.ending_theme(shown.ending_id), 1.0)
 	_hold_buttons(true)
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
 	islands.text = Habla.t("Islas: %d") % shown.islands_reached

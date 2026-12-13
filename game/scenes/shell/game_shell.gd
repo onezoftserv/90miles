@@ -601,6 +601,7 @@ func _enter_run() -> void:
 		return
 	_close_screen()
 	flow = Flow.RUN
+	play_shell_music(Flow.RUN)
 	_run_started_s = clock.call()
 	# The host owns the clock; a client runs its own between the host's resyncs (receive_sky)
 	# without restarting the day or rolling weather.
@@ -639,6 +640,10 @@ func _enter_run() -> void:
 	var sounds := RunSounds.new()
 	hud.add_child(sounds)
 	sounds.bind(session, session.multiplayer.get_unique_id(), hud.needle)
+	# la-musica: the Músico's song for this peer's player; freed with the HUD.
+	var song_music := SaborMusic.new()
+	hud.add_child(song_music)
+	song_music.bind(session, session.multiplayer.get_unique_id())
 	# patrol-sounds: this peer's landing steps and its own Pisadas; freed with the HUD.
 	var patrol_cues := PatrolCues.new()
 	hud.add_child(patrol_cues)
@@ -900,11 +905,27 @@ func _make_wait_label() -> Label:
 
 func _show(scene: PackedScene, next: Flow) -> Control:
 	_close_screen()
+	play_shell_music(next)
 	screen = scene.instantiate() as Control
 	_backdrop.visible = next != Flow.TITLE and next != Flow.SUMMARY
 	_screens.add_child(screen)
 	flow = next
 	return screen
+
+
+## la-musica: the title's loop under every menu (title, join, lobby, Ajustes, credits, controls,
+## Recuerdos, the host-lost window), silent in a run and under the summary; the endings' themes
+## silent everywhere but the summary, which starts its own.
+func play_shell_music(next: Flow) -> void:
+	var bank: SoundBank = AudioManager.bank
+	if bank == null:
+		return
+	var menu: bool = next != Flow.RUN and next != Flow.SUMMARY
+	AudioManager.set_loop_level(bank.title_music, 1.0 if menu else 0.0)
+	if next != Flow.SUMMARY:
+		for id: StringName in bank.shell_music():
+			if id != bank.title_music:
+				AudioManager.set_loop_level(id, 0.0)
 
 
 func _close_screen() -> void:

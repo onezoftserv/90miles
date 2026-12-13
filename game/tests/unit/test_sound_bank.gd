@@ -19,16 +19,18 @@ const SPEC_IDS: PackedStringArray = [
 	# tunes, the rooster, the refusal, the UI tick and the build's knocks.
 	# 2026-12-12, change el-megafono: re-pinned on purpose, the bank gains the coast guard cutter's
 	# siren (cutter_siren, a one-shot), played when the cutter spots the vessel on a crossing.
+	# 2026-12-13, change la-musica: re-pinned on purpose, the bank gains seven music loops from
+	# tools/audio/music.py: the three Músico songs, the three ending themes and the title's.
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "build_done",
-	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dolphin_chatter", "fire_light", "footstep",
+	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dolphin_chatter", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light", "footstep",
 	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
 	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",
-	"moray_rise", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "net_cut", "night",
+	"moray_rise", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
 	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_faena", "raft_hit", "rain",
-	"refuse", "rooster", "sea", "shark_lunge", "surf", "swim_stroke", "swing", "thirst_low", "thunder",
+	"refuse", "rooster", "sea", "shark_lunge", "song_bolero", "song_guaguanco", "song_son", "surf", "swim_stroke", "swing", "thirst_low", "thunder",
 	"ui_tick", "use_done", "wind", "work_leaf", "work_sand", "work_wood",
 ]
-const LOOP_IDS: PackedStringArray = ["birds_day", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "night", "patrol_motor", "radio_faena", "rain", "sea", "surf", "wind"]
+const LOOP_IDS: PackedStringArray = ["birds_day", "ending_devuelto", "ending_llegada", "ending_solo", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "radio_faena", "rain", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
 const RECORDING_IDS: PackedStringArray = ["sea", "thunder", "wind"]
 
