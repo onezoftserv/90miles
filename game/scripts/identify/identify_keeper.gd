@@ -3,21 +3,23 @@ extends Node
 ## fruta-roja (crafting-inventory "Every peer knows what the party knows", "What names a plant"):
 ## the session's keeper of the identify game. A child named IdentifyKeeper of every CoopSession
 ## (never an autoload: it ends with its session), made when the session is ready, on every peer.
-## The host draws the run's looks from the run seed (PlantLooks.draw), keeps the plants the party
-## knows, names a plant when something names it (`identify`: a finished use, a touch that lands, a
-## sale, an IDENTIFY_ITEM effect, a profile's carry) and checks sight every `check_s`: a player whose
-## background carries IDENTIFIES_UNKNOWN_PLANTS, or is listed in a plant's `identified_on_sight_by`,
-## or who stands by a companion who identifies plants (alfredo), names the plants in their own bag,
-## on the ground within `sight_tiles` and in another living player's bag within `show_tiles`.
-## Every change goes to every client in one message (the looks and the known list); a joiner gets
-## them on arrival. A client's copy is for drawing only: it never names a plant and drops anything
-## that is not the host's or names an item that is no unknown plant. The same with exactly one
-## player offline (the local peer is the host). A test steps the sight check by hand (`step`).
+## Every peer draws the run's looks from the run seed it holds (PlantLooks.draw on the world state's
+## seed: the same SHA-256 dice everywhere), again whenever that seed changes. The host keeps the
+## plants the party knows, names a plant when something names it (`identify`: a finished use, a touch
+## that lands, a sale, an IDENTIFY_ITEM effect, a profile's carry) and checks sight every `check_s`:
+## a player whose background carries IDENTIFIES_UNKNOWN_PLANTS, or is listed in a plant's
+## `identified_on_sight_by`, or who stands by a companion who identifies plants (alfredo), names the
+## plants in their own bag, on the ground within `sight_tiles` and in another living player's bag
+## within `show_tiles`. Each change sends the known list to every client whose player is in the
+## session; a joiner gets it on arrival when it is not empty. A client's copy is for drawing only: it
+## never names a plant and drops anything that is not the host's or names an item that is no unknown
+## plant. The same with exactly one player offline (the local peer is the host). A test steps the
+## sight check by hand (`step`).
 
 ## A plant was named for the party, on every peer. `said`: it is news (the notice row says it);
 ## false for what a profile brought at the start.
 signal identified(item_id: StringName, said: bool)
-## The looks or the known list changed (a client's first message included).
+## The looks or the known list changed (a new draw, a client's message included).
 signal state_changed
 
 const NODE_NAME: StringName = &"IdentifyKeeper"
@@ -32,7 +34,7 @@ var session: CoopSession = null
 var tuning: IdentifyTuning = IdentifyTuning.standard()
 ## A test's run seed for the draw (-1: the session's world state).
 var seed_override: int = -1
-## plant id -> look id: the host's draw, or the host's last message on a client.
+## plant id -> look id: this peer's draw from the run seed.
 var looks: Dictionary[StringName, StringName] = {}
 ## The plants the party knows, in the order learned.
 var known: Array[StringName] = []
@@ -85,13 +87,14 @@ func _ready() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if session == null or not is_host():
+	if session == null:
 		return
-	# A host whose peer came up after the session was ready draws now, and so does one whose run
-	# seed was set after it drew (a test, the island playground): the looks are always the seed's.
+	# Every peer draws again when the run seed it holds changes (a client's world state arriving, a
+	# test or the island playground setting it late): the looks are always the seed's.
 	if not _drawn or _drawn_seed != run_seed():
 		draw_looks(true)
-	step(delta)
+	if is_host():
+		step(delta)
 
 
 func is_host() -> bool:
@@ -106,8 +109,8 @@ func knows(item_id: StringName) -> bool:
 	return known.has(item_id) or not PlantLooks.is_plant(_item(item_id))
 
 
-## The look `item_id` shows this run: the drawn one, or before the host's draw has arrived the first
-## look of its group that no plant keeps for itself (a client's first frames). Null for a non-plant.
+## The look `item_id` shows this run: the drawn one, or before any draw the first look of its group
+## that no plant keeps for itself. Null for a non-plant.
 func look_of(item_id: StringName) -> PlantLook:
 	var item := _item(item_id)
 	if not PlantLooks.is_plant(item) or tuning == null:
@@ -121,18 +124,19 @@ func look_of(item_id: StringName) -> PlantLook:
 	return null
 
 
-## Host: draws the run's looks (once; again with `force`) and tells every client.
+## Draws the run's looks from the run seed this peer holds (once; again with `force`). Nothing is
+## sent: every peer draws the same looks from the same seed.
 func draw_looks(force: bool = false) -> void:
-	if not is_host() or (_drawn and not force):
+	if _drawn and not force:
 		return
 	_drawn = true
 	_drawn_seed = run_seed()
 	looks = PlantLooks.draw(_drawn_seed, GameState.content, tuning)
-	_send(&"")
 	state_changed.emit()
 
 
-## The seed the host draws from: a test's, else the session's world state (0 when unset).
+## The seed this peer draws from: a test's, else the session's world state (0 when unset; a client
+## holds the host's).
 func run_seed() -> int:
 	if seed_override >= 0:
 		return seed_override
@@ -248,38 +252,30 @@ func _living() -> Array[PlayerBody]:
 
 # --- messages -----------------------------------------------------------------------------------
 
+# The known list, to every client whose player is in this session (a peer still in another run, as
+# at a rematch, has no keeper at this path yet: it gets the list when it joins, from join_state_sent).
 func _send(said_id: StringName) -> void:
-	if not is_host() or multiplayer.get_peers().is_empty():
+	if not is_host() or session == null or multiplayer.get_peers().is_empty():
 		return
-	receive_state.rpc(_looks_list(), known_list(), String(said_id))
+	var ids: PackedStringArray = known_list()
+	var connected: PackedInt32Array = multiplayer.get_peers()
+	for peer_id: int in session.peer_ids():
+		if peer_id != multiplayer.get_unique_id() and connected.has(peer_id):
+			receive_state.rpc_id(peer_id, ids, String(said_id))
 
 
+# A joiner: what the party knows, when it knows anything (the looks it draws itself).
 func _on_join_state_sent(peer_id: int) -> void:
-	if is_host():
-		receive_state.rpc_id(peer_id, _looks_list(), known_list(), "")
+	if is_host() and not known.is_empty():
+		receive_state.rpc_id(peer_id, known_list(), "")
 
 
-# "plant=look" pairs.
-func _looks_list() -> PackedStringArray:
-	var out := PackedStringArray()
-	for id: StringName in looks:
-		out.append("%s=%s" % [id, looks[id]])
-	return out
-
-
-## Clients, from the host: the run's looks ("plant=look"), the known list, and the plant just
-## named ("" for none). Anything not from the host, too long, or naming an item that is no unknown
-## plant (or a look the table does not have) is dropped.
+## Clients, from the host: the known list and the plant just named ("" for none). Anything not from
+## the host, too long, or naming an item that is no unknown plant is dropped.
 @rpc("authority", "call_remote", "reliable")
-func receive_state(look_pairs: PackedStringArray, known_ids: PackedStringArray, said_id: String) -> void:
-	if multiplayer.get_remote_sender_id() != HOST_ID or look_pairs.size() > MAX_ENTRIES or known_ids.size() > MAX_ENTRIES:
+func receive_state(known_ids: PackedStringArray, said_id: String) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID or known_ids.size() > MAX_ENTRIES:
 		return
-	var new_looks: Dictionary[StringName, StringName] = {}
-	for pair: String in look_pairs:
-		var parts: PackedStringArray = pair.split("=")
-		if parts.size() != 2 or not PlantLooks.is_plant(_item(StringName(parts[0]))) or tuning.look(StringName(parts[1])) == null:
-			return
-		new_looks[StringName(parts[0])] = StringName(parts[1])
 	var new_known: Array[StringName] = []
 	for id: String in known_ids:
 		if not PlantLooks.is_plant(_item(StringName(id))):
@@ -287,7 +283,6 @@ func receive_state(look_pairs: PackedStringArray, known_ids: PackedStringArray, 
 		if not new_known.has(StringName(id)):
 			new_known.append(StringName(id))
 	var before: Array[StringName] = known.duplicate()
-	looks = new_looks
 	known = new_known
 	for id: StringName in known:
 		if not before.has(id):

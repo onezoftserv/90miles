@@ -1,6 +1,6 @@
 extends GutTest
-## fruta-roja over ENet on localhost (NetHarness): the host draws the run's looks and every client
-## shows the same ones; a client's bite (its intent, run on the host) names the plant for the party,
+## fruta-roja over ENet on localhost (NetHarness): every peer draws the run's looks from the host's
+## run seed, so a client shows the host's; a client's bite (its intent, run on the host) names the plant for the party,
 ## every peer knows it and says it; a client's profile plants reach the party through the carry
 ## (unknown plants only); a player who joins later gets the looks and the known list on arrival,
 ## unsaid. A client never names a plant by itself, and a message that is not the host's is dropped.
@@ -57,11 +57,11 @@ func test_the_party_shares_its_looks_and_what_it_learns() -> void:
 	if on_host == null or on_client == null:
 		return
 	var same_looks := func() -> bool: return not on_host.looks.is_empty() and on_client.looks == on_host.looks
-	assert_true(await wait_until(same_looks, TIMEOUT_S), "the client shows the host's looks")
+	assert_true(await wait_until(same_looks, TIMEOUT_S), "the client draws the host's looks from its run seed")
 	assert_eq(on_host.looks, PlantLooks.draw(7), "drawn from the run seed")
 	# A client names nothing by itself, and drops what is not the host's.
 	assert_false(on_client.identify(NONI), "a client's keeper names nothing")
-	on_client.receive_state(PackedStringArray(), PackedStringArray(["manzanillo"]), "manzanillo")
+	on_client.receive_state(PackedStringArray(["manzanillo"]), "manzanillo")
 	assert_false(on_client.knows(&"manzanillo"), "a message that is not the host's is dropped")
 	# The client's player eats a noni: the intent runs on the host, which names it for the party.
 	var mine := net.own_body(client)
@@ -93,6 +93,6 @@ func test_the_party_shares_its_looks_and_what_it_learns() -> void:
 	var late_heard: Array[bool] = []
 	on_late.identified.connect(func(_id: StringName, said: bool) -> void: late_heard.append(said))
 	var caught_up := func() -> bool: return on_late.looks == on_host.looks and on_late.known == on_host.known
-	assert_true(await wait_until(caught_up, TIMEOUT_S), "a joiner gets the looks and the known list")
+	assert_true(await wait_until(caught_up, TIMEOUT_S), "a joiner draws the looks and gets the known list")
 	assert_eq(late_heard.size(), on_host.known.size(), "each plant arrives once")
 	assert_false(late_heard.has(true), "nothing said on arrival")
