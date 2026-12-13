@@ -44,6 +44,11 @@ func favour_done(_id: StringName) -> void:
 	pass
 
 
+## Host (las-nasas): a talk with NPC `id` played favour `quest_id`'s offer to a player.
+func favour_asked(_id: StringName, _quest_id: StringName) -> void:
+	pass
+
+
 ## This peer: its talk with NPC `id` ran to the last line.
 func talk_finished(_id: StringName) -> void:
 	pass

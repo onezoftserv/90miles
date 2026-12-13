@@ -839,8 +839,198 @@ script = ExtResource("2_state")
 state = &"ending_boat"
 lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_ending_boat")])
 
+[sub_resource type="Resource" id="Line_ramon_las_nasas_offer_1"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_offer_1"
+speaker_id = &"ramon"
+text_es = "Ya que tienes manos, mijo: tengo cuatro nasas tendidas en el borde del arrecife. Las de boya roja, con mi nudo en la soga."
+text_en = "Since you've got hands, mijo: I've four traps set along the reef edge. The ones with the red buoy and my knot on the line."
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_offer_2"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_offer_2"
+speaker_id = &"ramon"
+text_es = "La espalda no me da pa' halarlas. Tráemelas y te llevo en La Esperanza II al próximo cayo. Ojo con las morenas, que se acuestan al la'o de las nasas a robarme la carnada."
+text_en = "My back won't let me haul them. Bring them here and I'll take you to the next cay on La Esperanza II. Mind the morays: they bed down beside the traps to steal my bait."
+
+[sub_resource type="Resource" id="State_ramon_las_nasas_offer"]
+script = ExtResource("2_state")
+state = &"ramon_las_nasas_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_offer_1"), SubResource("Line_ramon_las_nasas_offer_2")])
+
+[sub_resource type="Resource" id="Condition_has_traps"]
+script = ExtResource("4_condition")
+kind = 2
+ref_id = &"nasa_de_ramon"
+amount = 4.0
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_offer_held_1"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_offer_held_1"
+speaker_id = &"ramon"
+text_es = "Espérate… ¿esas nasas? Son mías: ese nudo no lo amarra nadie más en este mar."
+text_en = "Hold on… those traps? They're mine: nobody else on this sea ties that knot."
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_offer_held_2"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_offer_held_2"
+speaker_id = &"ramon"
+text_es = "Dámelas y te ganaste el viaje en La Esperanza II. Sin cola, sin papeleo y sin carné."
+text_en = "Hand them over and you've earned the ride on La Esperanza II. No queue, no paperwork, no ID card."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ramon_las_nasas_offer_held"]
+script = ExtResource("2_state")
+state = &"ramon_las_nasas_offer"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_has_traps")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_offer_held_1"), SubResource("Line_ramon_las_nasas_offer_held_2")])
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_active_1"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_active_1"
+speaker_id = &"ramon"
+text_es = "Cuatro nasas, mijo, boya roja. Están en el bajo, pegaditas al arrecife, donde el agua te da por la rodilla."
+text_en = "Four traps, mijo, red buoy. They're in the shallows right up against the reef, where the water comes to your knee."
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_active_2"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_active_2"
+speaker_id = &"ramon"
+text_es = "Si ves burbujitas al la'o de una nasa, esa es la morena. Ella no persigue: muerde lo que pasa pegao y se vuelve a meter. Hala la nasa por el otro la'o."
+text_en = "If you see little bubbles beside a trap, that's the moray. She doesn't chase: she bites whatever passes close and ducks back in. Haul the trap from the other side."
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_active_3"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_active_3"
+speaker_id = &"ramon"
+text_es = "No te apures. La Esperanza II no se va sin mí, y yo no me voy sin mis nasas."
+text_en = "No rush. La Esperanza II doesn't leave without me, and I don't leave without my traps."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ramon_las_nasas_active"]
+script = ExtResource("2_state")
+state = &"ramon_las_nasas_active"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_active_1"), SubResource("Line_ramon_las_nasas_active_2"), SubResource("Line_ramon_las_nasas_active_3")])
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_done_1"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_done_1"
+speaker_id = &"ramon"
+text_es = "Cuatro. Contaditas. Hacía años que nadie me halaba una nasa sin cobrarme."
+text_en = "Four. Every one. It's been years since anybody hauled a trap for me without charging."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_done_2"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_done_2"
+speaker_id = &"ramon"
+text_es = "Toma, soga buena, de la que no se pudre. Esa no la venden ni en la shopping."
+text_en = "Here, good rope, the kind that doesn't rot. Not even the dollar store sells that."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_done_3"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_done_3"
+speaker_id = &"ramon"
+text_es = "Y lo prometido: La Esperanza II 'tá amarrada ahí mismito, en la orilla. Va el que se suba y los dos que estén más cerca. Cuando estén listos, se suben."
+text_en = "And as promised: La Esperanza II is tied up right there on the shore. Whoever boards goes, with the two standing closest. When you're ready, climb aboard."
+emotion = 1
+
+[sub_resource type="Resource" id="State_ramon_las_nasas_done"]
+script = ExtResource("2_state")
+state = &"ramon_las_nasas_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_done_1"), SubResource("Line_ramon_las_nasas_done_2"), SubResource("Line_ramon_las_nasas_done_3")])
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_after_1"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_after_1"
+speaker_id = &"ramon"
+text_es = "La Esperanza II 'tá ahí. Yo no tengo apuro, pero el mar sí."
+text_en = "La Esperanza II is right there. I'm in no hurry, but the sea is."
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_after_2"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_after_2"
+speaker_id = &"ramon"
+text_es = "En el noventa y cuatro sacaba gente de la costa por un pomo de luz brillante. Hoy lo hago por cuatro nasas. La inflación al revés."
+text_en = "In ninety-four I ran people off the coast for a jar of lamp oil. Today I do it for four traps. Inflation in reverse."
+emotion = 5
+
+[sub_resource type="Resource" id="State_ramon_las_nasas_after"]
+script = ExtResource("2_state")
+state = &"ramon_las_nasas_after"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_after_1"), SubResource("Line_ramon_las_nasas_after_2")])
+
+[sub_resource type="Resource" id="Line_ramon_las_nasas_prompt_give"]
+script = ExtResource("3_line")
+id = &"ramon_las_nasas_prompt_give"
+speaker_id = &"ramon"
+text_es = "Darle las nasas a %s"
+text_en = "Give %s the traps"
+
+[sub_resource type="Resource" id="State_ramon_las_nasas_prompt"]
+script = ExtResource("2_state")
+state = &"ramon_las_nasas_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_prompt_give")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_las_nasas_offer_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_las_nasas_offer_1"
+speaker_id = &"ramon"
+text_es = "(Bajito:) Cuatro nasas de boya roja en el borde del arrecife. Son mías, pero con ese mirando son del Estado."
+text_en = "(Quietly:) Four red-buoy traps at the reef's edge. They're mine, but with him watching they belong to the State."
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_las_nasas_offer_2"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_las_nasas_offer_2"
+speaker_id = &"ramon"
+text_es = "Hálamelas como quien no hala na', y te saco de aquí en La Esperanza II. Ojo con las morenas, que esas no cogen soborno."
+text_en = "Pull them like someone pulling nothing at all, and I'll get you out of here on La Esperanza II. Mind the morays: those don't take bribes."
+emotion = 5
+
+[sub_resource type="Resource" id="State_watched_ramon_las_nasas_offer"]
+script = ExtResource("2_state")
+state = &"watched_ramon_las_nasas_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_las_nasas_offer_1"), SubResource("Line_ramon_watched_ramon_las_nasas_offer_2")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_las_nasas_active_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_las_nasas_active_1"
+speaker_id = &"ramon"
+text_es = "Las nasas, mijo, bajito. Si ese pregunta, tú 'tás recogiendo caracoles."
+text_en = "The traps, mijo, quietly. If he asks, you're collecting shells."
+emotion = 5
+
+[sub_resource type="Resource" id="State_watched_ramon_las_nasas_active"]
+script = ExtResource("2_state")
+state = &"watched_ramon_las_nasas_active"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_las_nasas_active_1")])
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_las_nasas_done_1"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_las_nasas_done_1"
+speaker_id = &"ramon"
+text_es = "(Bajito:) Cuatro. Dámelas por debajo, que ese cuenta hasta las boyas."
+text_en = "(Quietly:) Four. Pass them low, he even counts the buoys."
+
+[sub_resource type="Resource" id="Line_ramon_watched_ramon_las_nasas_done_2"]
+script = ExtResource("3_line")
+id = &"ramon_watched_ramon_las_nasas_done_2"
+speaker_id = &"ramon"
+text_es = "Toma la soga, y no la enseñes. La Esperanza II 'tá en la orilla: va el que se suba y los dos que estén más cerca."
+text_en = "Take the rope, and don't flash it. La Esperanza II is on the shore: whoever boards goes, with the two standing closest."
+emotion = 5
+
+[sub_resource type="Resource" id="State_watched_ramon_las_nasas_done"]
+script = ExtResource("2_state")
+state = &"watched_ramon_las_nasas_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_watched_ramon_las_nasas_done_1"), SubResource("Line_ramon_watched_ramon_las_nasas_done_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"ramon"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_rode"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after"), SubResource("State_esperanza_ii_greet"), SubResource("State_esperanza_ii_ready"), SubResource("State_esperanza_ii_ready_day"), SubResource("State_esperanza_ii_chat"), SubResource("State_greet_photo"), SubResource("State_ramon_la_foto_offer"), SubResource("State_ramon_la_foto_done"), SubResource("State_ramon_la_foto_prompt"), SubResource("State_chat_companion"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_left_behind"), SubResource("State_ending_deck"), SubResource("State_ending_boat")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_rode"), SubResource("State_ramon_la_nasa_offer"), SubResource("State_ramon_la_nasa_met_after"), SubResource("State_chat"), SubResource("State_ramon_la_nasa_active"), SubResource("State_ramon_la_nasa_done"), SubResource("State_ramon_la_nasa_after"), SubResource("State_prompt"), SubResource("State_ramon_la_nasa_prompt"), SubResource("State_ramon_las_nasas_offer"), SubResource("State_ramon_las_nasas_offer_held"), SubResource("State_ramon_las_nasas_active"), SubResource("State_ramon_las_nasas_done"), SubResource("State_ramon_las_nasas_after"), SubResource("State_ramon_las_nasas_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_watched_chat"), SubResource("State_watched_ramon_la_nasa_offer"), SubResource("State_watched_ramon_la_nasa_active"), SubResource("State_watched_ramon_la_nasa_done"), SubResource("State_watched_ramon_la_nasa_after"), SubResource("State_watched_ramon_las_nasas_offer"), SubResource("State_watched_ramon_las_nasas_active"), SubResource("State_watched_ramon_las_nasas_done"), SubResource("State_esperanza_ii_greet"), SubResource("State_esperanza_ii_ready"), SubResource("State_esperanza_ii_ready_day"), SubResource("State_esperanza_ii_chat"), SubResource("State_greet_photo"), SubResource("State_ramon_la_foto_offer"), SubResource("State_ramon_la_foto_done"), SubResource("State_ramon_la_foto_prompt"), SubResource("State_chat_companion"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_left_behind"), SubResource("State_ending_deck"), SubResource("State_ending_boat")])
 id = &"ramon_talk"

@@ -55,6 +55,16 @@ enum Timing {
 ## NPC and dialogue state on spawn (vieja_turtle: tangled).
 @export var initial_state: StringName = &""
 
+@export_group("Lays")
+## las-nasas: the favour of this NPC (a quest id of its NpcData.quests) that `lays` serve. Empty: the
+## rule lays nothing.
+@export var lays_for: StringName = &""
+## las-nasas: what the host lays around the NPC once `lays_for` is asked on an island where this rule
+## stands him (and again when that island loads anew while it is open): ITEM rows as pick-ups within
+## their `within_tiles` of his cell, CREATURE rows as creatures `within_tiles` from each item laid
+## before them (FavourLays). Ramón's four traps on the first reef, two with a moray beside them.
+@export var lays: Array[SpawnEntryData] = []
+
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {&"chain_ids": &"chains", &"layout_ids": &"islands", &"poi_id": &"pois", &"route_id": &"routes"}

@@ -25,6 +25,14 @@ extends RefCounted
 ## `<quest>_done`), and the prompt names it (`<quest>_prompt`); a first meeting with a player who can
 ## already pay a later favour plays that favour's `<quest>_offer` after the greeting, in place of the
 ## first favour's. Each favour is done once a run for the party; the first keeps every rule above.
+##
+## las-nasas (npcs-dialogue "Favours asked in turn"): a later favour that has `<quest>_active` lines is
+## asked in turn (`asked_in_turn`): once the first favour is done, the talk that pays a favour plays its
+## `<quest>_done` and then that favour's `<quest>_offer`, and a later talk of a player who has not heard
+## it plays the offer alone; after that the player's talks close with its `<quest>_active` while it is
+## open, and every talk once it is done closes with the `<quest>_after` of the last done favour that has
+## one. A favour with no `_active` lines (Ramón's photo) is only taken by hand. A talk that asked a
+## favour returns its id as `asked`; whether anyone in the party heard it is `was_asked`.
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
@@ -59,6 +67,10 @@ var _done: Dictionary[StringName, bool] = {}
 var _met: Dictionary[int, bool] = {}
 # "state|player key" -> how many times that player has been given a line of that state.
 var _visits: Dictionary[String, int] = {}
+# las-nasas: "quest id|player key" -> that player heard the favour's offer.
+var _heard: Dictionary[String, bool] = {}
+# las-nasas: quest id -> someone in the party heard its offer.
+var _asked: Dictionary[StringName, bool] = {}
 
 
 ## The talk state of `of_npc`, reading its dialogue from `catalog`.
@@ -133,16 +145,40 @@ func can_pay(actor: PlayerBody) -> bool:
 	return payable(actor) != null
 
 
+## las-nasas: the favour asked in turn now: the first open favour after the first, in list order,
+## that has `<quest>_active` lines, once the first favour is done. Null with none.
+func asked_in_turn() -> QuestData:
+	if quest == null or not _done.has(quest.id):
+		return null
+	for each: QuestData in favours:
+		if each == quest or _done.has(each.id):
+			continue
+		if _state(_favour_state(each, ACTIVE)) != null:
+			return each
+	return null
+
+
+## las-nasas: whether anyone in the party has heard favour `quest_id`'s offer this run.
+func was_asked(quest_id: StringName) -> bool:
+	return _asked.has(quest_id)
+
+
+## las-nasas: whether the player `key` has heard favour `quest_id`'s offer.
+func has_heard(quest_id: StringName, key: int) -> bool:
+	return _heard.has("%s|%d" % [quest_id, key])
+
+
 ## The player `key` talks. `pays`: they hold what an open favour asks. `actor`: their body, which a
 ## state's variants and the favours' steps are tested against (null: the plain entries only, and a
 ## paying talk pays the first favour). Returns {lines: Array[StringName] (line ids in order), first:
-## bool, paid: bool, quest: StringName}; `paid` marks the favour `quest` done here, and the caller
-## takes and gives.
+## bool, paid: bool, quest: StringName, asked: StringName}; `paid` marks the favour `quest` done here,
+## and the caller takes and gives; `asked` is the favour whose offer this talk played (empty: none).
 func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 	var lines: Array[StringName] = []
 	var first: bool = not has_met(key)
 	var paid: bool = false
 	var paid_id: StringName = &""
+	var asked_id: StringName = &""
 	var paying: QuestData = null
 	if not first and pays:
 		paying = payable(actor) if actor != null else (quest if quest_open() else null)
@@ -151,7 +187,8 @@ func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 		lines.append_array(_lines_of(GREET, key, actor))
 		var asked: QuestData = _asked_first(actor)
 		if asked != null:
-			lines.append_array(_lines_of(_favour_state(asked, OFFER), key, actor))
+			lines.append_array(_offer_to(asked, key, actor))
+			asked_id = asked.id
 		elif quest != null:
 			lines.append_array(_lines_of(_quest_state(MET_AFTER if quest_done else OFFER), key, actor))
 	elif paying != null:
@@ -159,11 +196,23 @@ func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 		paid = true
 		paid_id = paying.id
 		lines.append_array(_lines_of(_favour_state(paying, DONE), key, actor))
+		# las-nasas: the favour asked in turn now is offered right after the pay.
+		var next: QuestData = asked_in_turn()
+		if next != null and not has_heard(next.id, key):
+			lines.append_array(_offer_to(next, key, actor))
+			asked_id = next.id
 	else:
-		lines.append_array(_lines_of(CHAT, key, actor))
-		if quest != null:
-			lines.append_array(_lines_of(_quest_state(AFTER if quest_done else ACTIVE), key, actor))
-	return {"lines": lines, "first": first, "paid": paid, "quest": paid_id}
+		var next: QuestData = asked_in_turn()
+		if next != null and not has_heard(next.id, key):
+			lines.append_array(_offer_to(next, key, actor))
+			asked_id = next.id
+		else:
+			lines.append_array(_lines_of(CHAT, key, actor))
+			if next != null:
+				lines.append_array(_lines_of(_favour_state(next, ACTIVE), key, actor))
+			elif quest != null:
+				lines.append_array(_closing(key, actor))
+	return {"lines": lines, "first": first, "paid": paid, "quest": paid_id, "asked": asked_id}
 
 
 ## The player `key` has now met the NPC; returns whether this was the first time. For a role that
@@ -230,6 +279,26 @@ func _quest_state(form: String) -> StringName:
 # la-foto: the state `form` of favour `of_favour` (`ramon_la_foto_done`).
 func _favour_state(of_favour: QuestData, form: String) -> StringName:
 	return StringName(form % of_favour.id)
+
+
+# las-nasas: the offer of `of_favour` for the player `key`, who has now heard it (and so has the party).
+func _offer_to(of_favour: QuestData, key: int, actor: PlayerBody) -> Array[StringName]:
+	_heard["%s|%d" % [of_favour.id, key]] = true
+	_asked[of_favour.id] = true
+	return _lines_of(_favour_state(of_favour, OFFER), key, actor)
+
+
+# las-nasas: the closing line of a talk with no favour asked in turn: the first favour's `_active` while
+# it is open; once done, the `_after` of the last done favour in list order that has one, else the
+# first's.
+func _closing(key: int, actor: PlayerBody) -> Array[StringName]:
+	if quest_open():
+		return _lines_of(_quest_state(ACTIVE), key, actor)
+	for at: int in range(favours.size() - 1, 0, -1):
+		var each: QuestData = favours[at]
+		if _done.has(each.id) and _state(_favour_state(each, AFTER), actor) != null:
+			return _lines_of(_favour_state(each, AFTER), key, actor)
+	return _lines_of(_quest_state(AFTER), key, actor)
 
 
 # la-foto: every step's conditions of `of_favour` hold for `actor` alone.

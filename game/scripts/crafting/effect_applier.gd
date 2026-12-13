@@ -8,7 +8,9 @@ extends RefCounted
 ## releases or restarts the party, on the host only), and TEACH_RECIPE (recetas-de-oficio: the subject
 ## learns the recipe for this run, or with PARTY or ALL_PLAYERS every player of the session does),
 ## and UNLOCK_KEEPSAKE (la-foto: the run flag `keepsake_<id>`, which opens that keepsake in every
-## peer's profile when the run ends); any other kind is skipped with one warning.
+## peer's profile when the run ends), and GRANT_ROUTE (las-nasas: the island the actor is on offers the
+## route from now on, its carrier nearest the actor, carried by nobody by name; an NPC's favour grants it
+## through the NPC keeper instead, which names him); any other kind is skipped with one warning.
 ## Anything that restores hunger is a meal
 ## (survival-meters). An effect with delay_s waits in the subject's meters for that many seconds of
 ## their own time (frozen while they are out of play), then applies to them.
@@ -22,7 +24,7 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.SET_FLAG, EffectData.Kind.CLEAR_FLAG, EffectData.Kind.NOISE, EffectData.Kind.SMOKE,
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
-	EffectData.Kind.DECOY, EffectData.Kind.UNLOCK_KEEPSAKE,
+	EffectData.Kind.DECOY, EffectData.Kind.UNLOCK_KEEPSAKE, EffectData.Kind.GRANT_ROUTE,
 ]
 
 ## animo-tiers: the dice of a chance-gated APPLY_STATUS, 0 to 1; a test replaces it.
@@ -65,6 +67,8 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 			_travel(actor, false)
 		EffectData.Kind.START_ROUTE:
 			_start_route(effect, actor)
+		EffectData.Kind.GRANT_ROUTE:
+			_grant_route(effect, actor)
 		EffectData.Kind.SET_FLAG:
 			_set_flag(effect, actor, true)
 		EffectData.Kind.CLEAR_FLAG:
@@ -189,6 +193,15 @@ static func _start_route(effect: EffectData, actor: PlayerBody) -> void:
 	var routes := actor.get_tree().get_first_node_in_group(IslandRoutes.GROUP) as IslandRoutes
 	if routes != null:
 		routes.start_for(routes.peer_of(actor), effect.ref_id)
+
+
+# las-nasas: the island of the actor's session offers the route from now on, its carrier nearest the
+# actor, carried by nobody by name (IslandRoutes.grant refuses on a client).
+static func _grant_route(effect: EffectData, actor: PlayerBody) -> void:
+	var session := CoopSession.of(actor)
+	var routes := session.get_node_or_null(^"Routes") as IslandRoutes if session != null else null
+	if routes != null:
+		routes.grant(effect.ref_id, &"", CreatureNav.cell_of(actor.global_position))
 
 
 # Sets or clears the run flag `effect.ref_id` in the actor's session; a body in no session has no run.

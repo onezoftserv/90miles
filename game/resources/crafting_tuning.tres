@@ -26,6 +26,7 @@ action_burst = 10.0
 actions_per_s = 10.0
 harvest_hold_s = Dictionary[String, float]({
 "traps/lobster": 5.0,
+"nasas_ramon": 4.0,
 "traps/rope": 3.0,
 "wreck/driftwood": 3.0,
 "wreck/rope": 4.0,
