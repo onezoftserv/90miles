@@ -19,7 +19,9 @@ use_verbs = Dictionary[int, PackedStringArray]({
 11: PackedStringArray("Cargar", "Charge"),
 12: PackedStringArray("Prender", "Switch on"),
 13: PackedStringArray("Desarmar", "Take apart"),
-14: PackedStringArray("Abrir", "Open")
+14: PackedStringArray("Abrir", "Open"),
+15: PackedStringArray("Ponerse", "Put on"),
+16: PackedStringArray("Armar", "Rig")
 })
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"route_dolphins": PackedStringArray("Seguir", "Follow"),
@@ -340,8 +342,11 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"watch_keys": PackedStringArray("[%s] [%s] Cambiar", "[%s] [%s] Switch"),
 &"watching": PackedStringArray("Mirando a: %s", "Watching: %s"),
 &"watching_dropped": PackedStringArray("Mirando a: %s (desconectado)", "Watching: %s (disconnected)"),
+&"wear_off": PackedStringArray("Quitarse", "Take off"),
 &"weight": PackedStringArray("Peso", "Weight"),
-&"weight_readout": PackedStringArray("%s %s/%s", "%s %s/%s")
+&"weight_readout": PackedStringArray("%s %s/%s", "%s %s/%s"),
+&"worn_blow_warn": PackedStringArray("Viene el turbión: o me quito el %s o se lo lleva el viento.", "Squall coming: take off the %s or the wind takes it."),
+&"worn_blown_off": PackedStringArray("¡Mi %s! Se lo llevó el turbión pa'l mar.", "My %s! The squall took it out to sea.")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),

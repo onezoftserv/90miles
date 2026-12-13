@@ -39,5 +39,20 @@ words = Dictionary[StringName, PackedStringArray]({
 &"use_needs": PackedStringArray("pide con qué %s", "needs something to %s"),
 &"uses_left": PackedStringArray("Le quedan %d de %d usos", "%d of %d uses left"),
 &"weight_one": PackedStringArray("Peso %s de %s", "Weight %s of %s"),
-&"weight_stack": PackedStringArray("Peso %s · x%d = %s de %s", "Weight %s · x%d = %s of %s")
+&"weight_stack": PackedStringArray("Peso %s · x%d = %s de %s", "Weight %s · x%d = %s of %s"),
+&"worn": PackedStringArray("Puesto: %s", "Worn: %s"),
+&"carried_gives": PackedStringArray("Encima: %s", "Carried: %s"),
+&"decimal_point": PackedStringArray(",", "."),
+&"in_water": PackedStringArray("en el agua", "in the water"),
+&"on_land": PackedStringArray("en tierra", "on land"),
+&"aboard": PackedStringArray("a bordo", "aboard"),
+&"blows_off": PackedStringArray("el turbión se lo lleva", "a squall blows it off"),
+&"stat_heat_gain": PackedStringArray("calor", "heat"),
+&"stat_walk_speed": PackedStringArray("caminar", "walking"),
+&"stat_swim_speed": PackedStringArray("nadar", "swimming"),
+&"stat_swim_thirst_factor": PackedStringArray("sed al nadar", "swim thirst"),
+&"stat_build_speed": PackedStringArray("construir", "building"),
+&"stat_repair_speed": PackedStringArray("remendar", "mending"),
+&"stat_line_fish_rate": PackedStringArray("picadas del cordel", "line bites"),
+&"stat_morale_drain": PackedStringArray("ánimo que se va", "morale drain")
 })

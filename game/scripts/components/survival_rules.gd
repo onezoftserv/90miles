@@ -8,7 +8,7 @@ extends RefCounted
 static func thirst_drain(context: MeterContext, tuning: SurvivalTuning) -> float:
 	var rate: float = tuning.thirst_per_s
 	if context.swimming:
-		rate *= tuning.thirst_swim_factor
+		rate *= context.swim_thirst_factor if context.swim_thirst_factor >= 0.0 else tuning.thirst_swim_factor
 	elif context.in_direct_sun():
 		rate *= tuning.thirst_sun_factor
 	if context.phase == DataEnums.DayPhase.NIGHT:

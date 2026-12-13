@@ -246,9 +246,27 @@ func test_durability_as_the_doc_gives_it() -> void:
 		assert_eq(item.durability, 0, "%s never wears out" % item.id)
 
 
-func test_only_the_horn_has_a_use() -> void:
+## Changed 2026-12-12 (equipment): a wearable is now put on and taken off by its one use, Ponerse,
+## which spends nothing and has no conditions or effects of its own; what it gives still comes from
+## its modifiers and capabilities while worn. The nylon spool rigs a hand line with a stick (Armar).
+## Tools and other materials keep no use but the horn's. It was "only the horn has a use".
+func test_only_the_horn_the_put_on_and_the_spool_are_uses() -> void:
 	for item: ItemData in _loaded(_batch()):
 		if item.id == &"conch_horn":
+			continue
+		if item.id == &"line_spool":
+			assert_eq(item.uses.size(), 1, "the spool rigs a line")
+			if item.uses.size() == 1:
+				assert_eq((item.uses[0] as ItemUseData).action, ItemUseData.UseAction.RIG)
+			continue
+		if WEARABLES.has(item.id):
+			assert_eq(item.uses.size(), 1, "%s is put on by one use" % item.id)
+			if item.uses.size() == 1:
+				var wear: ItemUseData = item.uses[0]
+				assert_eq(wear.action, ItemUseData.UseAction.WEAR, "%s's use is Ponerse" % item.id)
+				assert_false(wear.spends_use, "%s is put on again and again" % item.id)
+				assert_eq(wear.conditions.size(), 0, "%s needs nothing to be put on" % item.id)
+				assert_eq(wear.effects.size(), 0, "%s works by what it enables while worn" % item.id)
 			continue
 		assert_eq(item.uses.size(), 0, "%s works by what it enables, not by a use" % item.id)
 
@@ -317,4 +335,7 @@ func test_sandals_carry_no_immunity_of_their_own() -> void:
 	var sandals := _item(&"sandals")
 	assert_eq(sandals.capabilities.size(), 0)
 	assert_eq(sandals.modifiers.size(), 0)
-	assert_eq(sandals.uses.size(), 0, "the urchin, stingray and fire-ant counters hold the immunity")
+	## Changed 2026-12-12 (equipment): the one use is putting them on; it was no use at all.
+	assert_eq(sandals.uses.size(), 1, "putting them on is their only use")
+	for use: ItemUseData in sandals.uses:
+		assert_eq(use.effects.size(), 0, "the urchin, stingray and fire-ant counters hold the immunity")

@@ -142,6 +142,8 @@ func _tick_meters(delta: float) -> void:
 	# kills instead of waiting for a revive nobody can give.
 	meters.solo = not _has_living_teammate(INF)
 	crafter.advance(delta)
+	# equipment: a squall takes a worn yarey hat (into the sea; one in the bag stays).
+	Equipo.blow_off(inventory, climate.weather_id)
 	meters.tick(delta, _meter_context())
 
 
@@ -166,7 +168,7 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 or winded else intent
 		if heavy_hands:
 			step_intent = MoveIntent.create(step_intent.direction, false, step_intent.crouch, step_intent.interact_held)
-		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell), terrain.is_shaded(cell))
+		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell) * _worn_speed_factor(cell), terrain.is_shaded(cell))
 		var swimming: bool = result.movement == MovementStep.Move.SWIM or result.movement == MovementStep.Move.DIVE
 		meters.spend_energy(result.energy_spent * (swim_energy_factor if swimming else 1.0))
 	movement_state = result.movement
@@ -264,6 +266,12 @@ func _float_factor(at: Vector2i) -> float:
 	return Flotador.swim_speed_factor(self) if TerrainQuery.is_water(terrain.terrain_at(at)) else 1.0
 
 
+# equipment: what the body wears changes its own speed: fins in the water and on land, the life vest
+# in the water (Equipo.speed_factor; a client predicts with the worn flags the host sent).
+func _worn_speed_factor(at: Vector2i) -> float:
+	return Equipo.speed_factor(self, TerrainQuery.is_water(terrain.terrain_at(at)))
+
+
 # la-orilla (first-time player review, 2026-12-12): a swimmer who ran dry floated with the arrows held
 # and never got a breather (a stroke is not "still"), so a newcomer could sit adrift for minutes. Now
 # running dry in the water winds the body: it floats on the current, its strokes ignored, and gets its
@@ -298,6 +306,13 @@ func _meter_context() -> MeterContext:
 	AnimoAuras.fill(context, self)
 	context.crafting = crafter.is_crafting()
 	context.at_sea = _departed()
+	# equipment: a worn hat takes a share off the sun's heat, the wetsuit adds some on land; the
+	# wetsuit's swim thirst replaces the tuning's in the water.
+	var where: ModifierData.Context = Equipo.ground(context.in_water)
+	if context.at_sea and not context.in_water:
+		where = ModifierData.Context.ABOARD_VESSEL
+	context.heat_factor *= Equipo.factor(self, ModifierData.Stat.HEAT_GAIN, where)
+	context.swim_thirst_factor = Equipo.set_value(self, ModifierData.Stat.SWIM_THIRST_FACTOR, ModifierData.Context.IN_WATER, -1.0)
 	# empapao: rain overhead, and a fire to dry by once wet.
 	context.raining = climate.rain
 	context.drying_fire = meters.wetness > 0.0 and meters.soak != null and _near_lit_fire(meters.soak.fire_dry_tiles * TILE_SIZE)

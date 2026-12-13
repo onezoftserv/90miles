@@ -104,6 +104,14 @@ func use_verb(action: ItemUseData.UseAction, locale: String = "es") -> String:
 	return pick(use_verbs.get(action, PackedStringArray()), locale)
 
 
+## equipment: the verb of `action` on the stack `held`: "Quitarse" for the WEAR use of a worn item,
+## else the action's own verb.
+func slot_use_verb(action: ItemUseData, held: InventorySlot, locale: String = "es") -> String:
+	if Equipo.wears(action) and held != null and held.worn:
+		return line(&"wear_off", locale)
+	return use_verb(action.action, locale)
+
+
 func prompt_verb(prompt_id: StringName, locale: String = "es") -> String:
 	return pick(prompt_verbs.get(prompt_id, PackedStringArray()), locale)
 
