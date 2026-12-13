@@ -11,9 +11,22 @@ extends RefCounted
 ## lines in order; the first is the ending's title. A line with a `slot` is no page of its own: it
 ## becomes the lines of every companion whose ending role fills that slot in this ending for its fate
 ## (NpcData.ending_roles: Papo on the beach in Todos, his empty chair in Los que llegamos).
+## la-cuenta: two slots are filled from the scene's own states instead. `vessel` becomes the state
+## `vessel_<kind>` for the vessel the party landed in (DataEnums.Vessel, lower case: `vessel_raft`,
+## `vessel_dolphin_pod`), or `vessel_any` when it is not known or not written; `loss` becomes the state
+## `loss` only when someone was lost: a dead player or a companion lost. Todos needs no loss of any
+## kind, dead players included.
 
 const CONTENT_TYPE: StringName = &"dialogue"
 const STATE: StringName = &"scene"
+## la-cuenta: the slots the scene fills from its own states.
+const VESSEL_SLOT: StringName = &"vessel"
+const LOSS_SLOT: StringName = &"loss"
+const VESSEL_STATE_PREFIX: String = "vessel_"
+const ANY_VESSEL_STATE: StringName = &"vessel_any"
+const LOSS_STATE: StringName = &"loss"
+## No vessel known (a summary made by hand, a survivor who left by no route).
+const NO_VESSEL: int = -1
 ## No ending: the run did not end on land or by `devuelto`.
 const NONE: int = -1
 const IDS: Dictionary[int, StringName] = {
@@ -25,41 +38,79 @@ const IDS: Dictionary[int, StringName] = {
 
 
 ## The ending of a run that `landed` or ended `devuelto`, with `survivors` alive on land (players
-## and arrived companions), `met` companions met this run and `lost` of them lost: a
-## DataEnums.Ending, or NONE.
-static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, lost: int = 0) -> int:
+## and arrived companions), `met` companions met this run, `lost` of them lost and `dead` players
+## dead or gone: a DataEnums.Ending, or NONE. la-cuenta: a dead player is a loss, so Todos needs none.
+static func pick(landed: bool, devuelto: bool, survivors: int, met: int = 0, lost: int = 0, dead: int = 0) -> int:
 	if devuelto:
 		return DataEnums.Ending.DEVUELTO
 	if not landed or survivors <= 0:
 		return NONE
 	if survivors == 1:
 		return DataEnums.Ending.SOLO
-	if met > 0 and lost == 0:
+	if met > 0 and lost == 0 and dead == 0:
 		return DataEnums.Ending.TODOS
 	return DataEnums.Ending.LOS_QUE_LLEGAMOS
 
 
 ## The scene of `ending` in `locale` as landing-card pages ({header, text}, no header), from
 ## `catalog`; empty for NONE or a scene not written. `fates` (NPC id -> EndingRoleData.NpcEndState)
-## fill its slot lines.
-static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}) -> Array[Dictionary]:
+## fill its slot lines. la-cuenta: `vessel` (a DataEnums.Vessel, or NO_VESSEL) picks the vessel line,
+## and the loss line shows when `dead` players were lost or a companion in `fates` was.
+static func pages(ending: int, catalog: ContentCatalog, locale: String, fates: Dictionary[StringName, int] = {}, vessel: int = NO_VESSEL, dead: int = 0) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
 	if catalog == null or not IDS.has(ending):
 		return found
 	var scene := catalog.get_entry(CONTENT_TYPE, IDS[ending]) as DialogueData
 	if scene == null:
 		return found
-	for entry: DialogueStateData in scene.states:
-		if entry.state != STATE:
-			continue
-		for line: DialogueLineData in entry.lines:
-			if not line.slot.is_empty():
-				for filled: DialogueLineData in slot_lines(ending, line.slot, fates, catalog):
-					found.append({"header": "", "text": _text(filled, locale)})
-			elif not line.text_es.is_empty():
-				found.append({"header": "", "text": _text(line, locale)})
-		break
+	var lost_any: bool = dead > 0 or lost_count(fates) > 0
+	for line: DialogueLineData in own_lines(scene, STATE):
+		var filled: Array[DialogueLineData] = []
+		if line.slot == VESSEL_SLOT:
+			filled = vessel_lines(scene, vessel)
+		elif line.slot == LOSS_SLOT:
+			if lost_any:
+				filled = own_lines(scene, LOSS_STATE)
+		elif not line.slot.is_empty():
+			filled = slot_lines(ending, line.slot, fates, catalog)
+		elif not line.text_es.is_empty():
+			filled.append(line)
+		for each: DialogueLineData in filled:
+			found.append({"header": "", "text": _text(each, locale)})
 	return found
+
+
+## la-cuenta: the lines of `scene`'s own state `state`, or none.
+static func own_lines(scene: DialogueData, state: StringName) -> Array[DialogueLineData]:
+	if scene != null:
+		for entry: DialogueStateData in scene.states:
+			if entry != null and entry.state == state:
+				return entry.lines
+	return [] as Array[DialogueLineData]
+
+
+## la-cuenta: the lines `scene` says its vessel with: its state for `vessel` (`vessel_raft` ...),
+## else `vessel_any`.
+static func vessel_lines(scene: DialogueData, vessel: int) -> Array[DialogueLineData]:
+	if vessel >= 0 and vessel < DataEnums.Vessel.size():
+		var lines: Array[DialogueLineData] = own_lines(scene, vessel_state(vessel))
+		if not lines.is_empty():
+			return lines
+	return own_lines(scene, ANY_VESSEL_STATE)
+
+
+## la-cuenta: the state name of `vessel`'s line: `vessel_` and its DataEnums.Vessel name in lower case.
+static func vessel_state(vessel: int) -> StringName:
+	return StringName(VESSEL_STATE_PREFIX + String(DataEnums.Vessel.keys()[vessel]).to_lower())
+
+
+## la-cuenta: how many companions in `fates` were lost (any fate but ARRIVED).
+static func lost_count(fates: Dictionary[StringName, int]) -> int:
+	var count: int = 0
+	for id: StringName in fates:
+		if fates[id] != EndingRoleData.NpcEndState.ARRIVED:
+			count += 1
+	return count
 
 
 ## papo: the lines that fill slot `slot` of `ending`: for each companion in `fates` (in id order),
@@ -108,11 +159,14 @@ static func _text(line: DialogueLineData, locale: String) -> String:
 ## survivor is a player alive on land or a companion who arrived with them (or, by `devuelto`, nobody).
 static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, locale: String) -> void:
 	var survivors: int = summary.companions_saved
+	var dead: int = 0
 	for entry: Dictionary in summary.entries:
-		if not entry.get("dead", false):
+		if entry.get("dead", false):
+			dead += 1
+		else:
 			survivors += 1
-	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost)
-	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates)
+	summary.ending_id = pick(summary.landed, devuelto, survivors, summary.companion_fates.size(), summary.companions_lost, dead)
+	summary.ending_pages = pages(summary.ending_id, catalog, locale, summary.companion_fates, vessel_of(summary, catalog), dead)
 	# Returned players reached no shore: no route's arrival line under their names.
 	if summary.ending_id == DataEnums.Ending.DEVUELTO:
 		for entry: Dictionary in summary.entries:
@@ -121,3 +175,26 @@ static func fill(summary: RunSummary, devuelto: bool, catalog: ContentCatalog, l
 				entry.erase("route_id")
 				entry["line"] = ""
 				entry["line_id"] = &""
+
+
+## la-cuenta: the vessel the party landed in: that of the route most survivors left by (the first of
+## them on a tie, in entry order), or NO_VESSEL when none left by a route the catalog knows.
+static func vessel_of(summary: RunSummary, catalog: ContentCatalog) -> int:
+	var counts: Dictionary[StringName, int] = {}
+	var order: Array[StringName] = []
+	for entry: Dictionary in summary.entries:
+		var route_id: StringName = entry.get("route_id", &"")
+		if entry.get("dead", false) or route_id.is_empty():
+			continue
+		if not counts.has(route_id):
+			counts[route_id] = 0
+			order.append(route_id)
+		counts[route_id] += 1
+	var best: StringName = &""
+	for route_id: StringName in order:
+		if best.is_empty() or counts[route_id] > counts[best]:
+			best = route_id
+	var route: RouteData = null
+	if catalog != null and not best.is_empty():
+		route = catalog.get_entry(&"routes", best) as RouteData
+	return route.vessel if route != null else NO_VESSEL

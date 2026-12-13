@@ -104,16 +104,30 @@ static func add_meter_to(effect: EffectData, meters: SurvivalMeters) -> void:
 		meters.add_over_time(effect.meter, effect.amount, effect.duration_s)
 
 
-# animo-tiers "Forced visions": APPLY_STATUS is built for HALLUCINATING only (the beach mushroom,
-# rum); every other status is still skipped with the one warning. The effect's chance is rolled here,
-# `count` is how many doses it takes (rum: the second swig) and `duration_s` how long the visions last.
+## cae-mal: the statuses APPLY_STATUS starts as a timed drain (SurvivalMeters.start_draining_status):
+## bad food's poison, the guao's burn on the skin, an oyster's cut.
+const DRAINING: Array[DataEnums.Status] = [DataEnums.Status.POISON, DataEnums.Status.SUNBURN, DataEnums.Status.BLEEDING]
+
+
+# animo-tiers "Forced visions": APPLY_STATUS gives HALLUCINATING (the beach mushroom, rum), `count`
+# being how many doses it takes (rum: the second swig) and `duration_s` how long the visions last.
+# cae-mal: it starts POISON, SUNBURN and BLEEDING for `duration_s` (the status's tuned time when 0),
+# draining `amount` health over it when the effect's meter is HEALTH. The effect's own conditions must
+# hold for the subject (the oysters cut only bare hands) and its chance is rolled here. Every other
+# status is still skipped with the one warning.
 static func _apply_status(effect: EffectData, subject: PlayerBody) -> void:
-	if effect.status != DataEnums.Status.HALLUCINATING:
+	if effect.status != DataEnums.Status.HALLUCINATING and not DRAINING.has(effect.status):
 		_warn(effect.kind)
+		return
+	if not effect.conditions.is_empty() and not ConditionCheck.all_hold(effect.conditions, subject):
 		return
 	if effect.chance < 1.0 and (float(roll.call()) if roll.is_valid() else randf()) >= effect.chance:
 		return
-	subject.meters.take_vision_dose(effect.count, effect.duration_s)
+	if effect.status == DataEnums.Status.HALLUCINATING:
+		subject.meters.take_vision_dose(effect.count, effect.duration_s)
+		return
+	var health_total: float = effect.amount if effect.meter == DataEnums.Meter.HEALTH else 0.0
+	subject.meters.start_draining_status(effect.status, effect.duration_s, health_total)
 
 
 static func _warn(kind: EffectData.Kind) -> void:

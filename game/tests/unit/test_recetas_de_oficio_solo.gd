@@ -116,7 +116,9 @@ func test_the_host_refuses_another_backgrounds_recipe() -> void:
 	body.inventory.add(&"driftwood", 1)
 	assert_false(shell.session.craft_for(1, &"maracas", path), "a Médico makes no maracas, inputs or not")
 	assert_false(body.crafter.is_crafting())
-	body.inventory.add(&"sea_grapes", 1)
+	# Re-pinned 2026-12-12 (todo-aparece): the suero takes salt, not a sea grape (the grape grows only
+	# on the reefs, which have no bench).
+	body.inventory.add(&"salt", 1)
 	assert_true(shell.session.craft_for(1, &"suero_casero", path), "their own starts")
 	body.crafter.advance(12.1)
 	assert_eq(body.inventory.count_id(&"suero_casero"), 1)

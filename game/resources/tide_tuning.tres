@@ -34,6 +34,11 @@ script = ExtResource("2_loot")
 item_id = &"conch"
 weight = 2.0
 
+[sub_resource type="Resource" id="Loot_machete"]
+script = ExtResource("2_loot")
+item_id = &"machete"
+weight = 0.75
+
 [resource]
 script = ExtResource("1_tuning")
 turns_s = Array[float]([90.0, 270.0, 450.0, 630.0])
@@ -46,7 +51,7 @@ chamber_min_tiles = 2
 chamber_max_tiles = 4
 cache_hold_s = 4.0
 cache_rolls = 2
-cache_loot = Array[ExtResource("2_loot")]([SubResource("Loot_fins"), SubResource("Loot_lure"), SubResource("Loot_flare"), SubResource("Loot_can"), SubResource("Loot_compass"), SubResource("Loot_conch")])
+cache_loot = Array[ExtResource("2_loot")]([SubResource("Loot_fins"), SubResource("Loot_lure"), SubResource("Loot_flare"), SubResource("Loot_can"), SubResource("Loot_compass"), SubResource("Loot_conch"), SubResource("Loot_machete")])
 caught_meters = Dictionary[int, float]({
 4: -12.0,
 5: -8.0

@@ -224,6 +224,18 @@ static func restore(session: CoopSession, snapshot: CrossingSnapshot) -> Crossin
 	return crossing
 
 
+## mar-de-luna: the crossing under way in `session` that `peer` rides (not ended, with a plan), or
+## null. Every peer can ask: a client's crossing has its plan from the host.
+static func ridden_by(session: Node, peer: int) -> Crossing:
+	if session == null or peer == 0:
+		return null
+	for child: Node in session.get_children():
+		var crossing := child as Crossing
+		if crossing != null and not crossing.finished and crossing.plan != null and not crossing.is_queued_for_deletion() and crossing.peers().has(peer):
+			return crossing
+	return null
+
+
 ## Host: the crossings under way in `session` (not ended, with a plan), oldest first.
 static func under_way(session: CoopSession) -> Array[Crossing]:
 	var list: Array[Crossing] = []

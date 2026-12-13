@@ -53,8 +53,8 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_revive"), SubResou
 [resource]
 script = ExtResource("2_item")
 sprite = ExtResource("icon")
-description_es = "Agua de coco, una uva caleta machucá y una pizca de salitre. En el consultorio nunca había suero: se hacía así. Quita la sed, refresca y levanta a un caído."
-description_en = "Coconut water, a crushed sea grape and a pinch of sea salt. The clinic never had any suero: this is how you made it. It kills thirst, cools you down and stands a downed teammate up."
+description_es = "Agua de coco y una pizca de sal de charco. En el consultorio nunca había suero: se hacía así. Quita la sed, refresca y levanta a un caído."
+description_en = "Coconut water and a pinch of rock-pool salt. The clinic never had any suero: this is how you made it. It kills thirst, cools you down and stands a downed teammate up."
 category = 0
 tags = Array[int]([1, 11])
 stack_size = 2

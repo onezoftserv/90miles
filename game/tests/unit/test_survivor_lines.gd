@@ -8,7 +8,8 @@ const PATH: String = "res://resources/dialogue/survivor_one_liners.tres"
 const SUMMARY_SCENE: PackedScene = preload("res://scenes/shell/summary_screen.tscn")
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const MAX_CHARACTERS: int = 120
-const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"other"]
+## la-cuenta: every route has its own lines.
+const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"other"]
 const SWEARS: Array[String] = ["coño", "cojones", "carajo", "pinga", "mierda", "singao", "cabrón", "me cago"]
 
 var _lines: DeathLines
@@ -64,6 +65,13 @@ func test_the_content_check() -> void:
 			n += 1
 	assert_eq(seen, STATES)
 	assert_eq(ContentValidator.validate(ContentCatalog.new()), PackedStringArray(), "the content validates")
+
+
+func test_every_route_has_its_own_lines() -> void:
+	# la-cuenta: nobody who rode the dolphins in reads "Llegó. Cómo, nadie sabe".
+	for route_id: StringName in GameState.content.list_ids(&"routes"):
+		assert_true(STATES.has(route_id), "%s has arrival lines" % route_id)
+		assert_ne(_lines.line_for(route_id, 0, 0).id, &"arrival_other_1", "%s reads its own" % route_id)
 
 
 func test_every_state_but_other_is_a_route() -> void:

@@ -68,6 +68,102 @@ text_es = "Un pie en tierra y ya 'tá pensando en mandar remesas pa' la casa."
 text_en = "One foot on land and already thinking about sending remesas back home."
 emotion = 7
 
+[sub_resource type="Resource" id="Line_arrival_tarp_sail_1"]
+script = ExtResource("3_dl")
+id = &"arrival_tarp_sail_1"
+speaker_id = &"narrator"
+text_es = "Cruzó a vela con una lona del agro. El viento, por una vez, del lado de uno."
+text_en = "Crossed under a tarp from the farmers' market. The wind, for once, on your side."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_tarp_sail_2"]
+script = ExtResource("3_dl")
+id = &"arrival_tarp_sail_2"
+speaker_id = &"narrator"
+text_es = "Le puso vela a la balsa y llegó en un pestañazo. Mira lo que hace la brisa cuando nadie la raciona."
+text_en = "Put a sail on the raft and made it in a blink. Look what the breeze does when nobody rations it."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_gulf_stream_1"]
+script = ExtResource("3_dl")
+id = &"arrival_gulf_stream_1"
+speaker_id = &"narrator"
+text_es = "La corriente del Golfo empujó la balsa rapidito. Lo único del viaje que funcionó sin pedir permiso."
+text_en = "The Gulf Stream pushed the raft along fast. The only thing on the trip that worked without asking permission."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_gulf_stream_2"]
+script = ExtResource("3_dl")
+id = &"arrival_gulf_stream_2"
+speaker_id = &"narrator"
+text_es = "Brújula, cartas y alguien que supiera leerlas. Por fin la escuela sirvió pa' algo."
+text_en = "A compass, charts and someone who could read them. School was finally good for something."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_fishing_boat_1"]
+script = ExtResource("3_dl")
+id = &"arrival_fishing_boat_1"
+speaker_id = &"narrator"
+text_es = "Un barco de pesca paró por la candela. Llegó oliendo a pescao y a gasoil, pero llegó."
+text_en = "A fishing boat stopped for the fire. Made it smelling of fish and diesel, but made it."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_fishing_boat_2"]
+script = ExtResource("3_dl")
+id = &"arrival_fishing_boat_2"
+speaker_id = &"narrator"
+text_es = "Hizo señas con candela hasta que un pescador paró. Hay gente buena hasta en el mar."
+text_en = "Signalled with fire until a fisherman stopped. There are good people even at sea."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_wreck_repair_1"]
+script = ExtResource("3_dl")
+id = &"arrival_wreck_repair_1"
+speaker_id = &"narrator"
+text_es = "Llegó en una lancha que estaba muerta en la orilla. Cuatro tablas y resina, y resucitó."
+text_en = "Made it in a lancha that lay dead on the beach. Four planks and resin, and she came back to life."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_wreck_repair_2"]
+script = ExtResource("3_dl")
+id = &"arrival_wreck_repair_2"
+speaker_id = &"narrator"
+text_es = "Achicó, clavó y calafateó. Allá eso se llama mantenimiento; aquí, milagro."
+text_en = "Bailed, nailed and caulked. Back home they call that maintenance; here, a miracle."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_dolphins_1"]
+script = ExtResource("3_dl")
+id = &"arrival_dolphins_1"
+speaker_id = &"narrator"
+text_es = "Llegó con escolta de delfines. Allá eso saldría en el noticiero como un logro de la Revolución."
+text_en = "Made it with a dolphin escort. Back home that would be on the news as an achievement of the Revolution."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_dolphins_2"]
+script = ExtResource("3_dl")
+id = &"arrival_dolphins_2"
+speaker_id = &"narrator"
+text_es = "Nadó detrás de los delfines sin preguntar pa' dónde iban. Por una vez, alguien sabía el camino."
+text_en = "Swam after the dolphins without asking where they were going. For once, somebody knew the way."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_turtle_1"]
+script = ExtResource("3_dl")
+id = &"arrival_turtle_1"
+speaker_id = &"narrator"
+text_es = "Cruzó encima de una caguama. Que no se entere el inspector de pesca."
+text_en = "Crossed on the back of a sea turtle. Don't let the fisheries inspector find out."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_turtle_2"]
+script = ExtResource("3_dl")
+id = &"arrival_turtle_2"
+speaker_id = &"narrator"
+text_es = "Despacito, sin apuro, como la guagua, pero sin cola: la Vieja cumplió."
+text_en = "Slowly, in no hurry, like the bus, but with no queue: La Vieja delivered."
+emotion = 5
+
 [sub_resource type="Resource" id="State_raft"]
 script = ExtResource("2_ds")
 state = &"raft"
@@ -86,9 +182,45 @@ state = &"other"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_other_1"), SubResource("Line_arrival_other_2")])
 
+[sub_resource type="Resource" id="State_tarp_sail"]
+script = ExtResource("2_ds")
+state = &"tarp_sail"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_tarp_sail_1"), SubResource("Line_arrival_tarp_sail_2")])
+
+[sub_resource type="Resource" id="State_gulf_stream"]
+script = ExtResource("2_ds")
+state = &"gulf_stream"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_gulf_stream_1"), SubResource("Line_arrival_gulf_stream_2")])
+
+[sub_resource type="Resource" id="State_fishing_boat"]
+script = ExtResource("2_ds")
+state = &"fishing_boat"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_fishing_boat_1"), SubResource("Line_arrival_fishing_boat_2")])
+
+[sub_resource type="Resource" id="State_wreck_repair"]
+script = ExtResource("2_ds")
+state = &"wreck_repair"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_wreck_repair_1"), SubResource("Line_arrival_wreck_repair_2")])
+
+[sub_resource type="Resource" id="State_dolphins"]
+script = ExtResource("2_ds")
+state = &"dolphins"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_dolphins_1"), SubResource("Line_arrival_dolphins_2")])
+
+[sub_resource type="Resource" id="State_turtle"]
+script = ExtResource("2_ds")
+state = &"turtle"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_turtle_1"), SubResource("Line_arrival_turtle_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de llegada"
 kind = 6
-states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_other")])
+states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_other")])
 id = &"survivor_one_liners"
