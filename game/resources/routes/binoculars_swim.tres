@@ -3,6 +3,12 @@
 [ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
 
+[sub_resource type="Resource" id="Resource_discover_glasses"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"binoculars"
+scope = 0
+
 [sub_resource type="Resource" id="Resource_discover"]
 script = ExtResource("2_condition")
 kind = 24
@@ -40,12 +46,16 @@ rider_requirements = Array[ExtResource("2_condition")]([SubResource("Resource_en
 capacity_mode = 2
 starter_kind = 3
 starter_id = &"binoculars"
-discover_conditions = Array[ExtResource("2_condition")]([SubResource("Resource_discover")])
+discover_conditions = Array[ExtResource("2_condition")]([SubResource("Resource_discover_glasses"), SubResource("Resource_discover")])
+island_finds = Dictionary[StringName, int]({
+&"binoculars": 1
+})
 vessel = 3
 vessel_kept_on_arrival = false
 duration_s = Vector2(60, 60)
 riders_swim = true
 swim_drain_multiplier = 0.4
+offered_on_last_island = false
 id = &"binoculars_swim"
 name_es = "Prismáticos y a nadar"
 name_en = "Binoculars and swim"

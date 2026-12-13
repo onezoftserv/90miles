@@ -12,7 +12,8 @@ var islands_reached: int = 1
 var days: int = 1
 var length_s: float = 0.0
 ## papo: companions who reached land with the party, and those met and lost (dead, left behind, or
-## still with a party that never landed). Found texts stay 0 until they exist.
+## still with a party that never landed). Found texts stay 0 until they exist. One that stayed of its
+## own will (tomas, STAYED) is neither.
 var companions_saved: int = 0
 var companions_lost: int = 0
 ## papo: what became of each companion met (NPC id -> EndingRoleData.NpcEndState), which the
@@ -84,7 +85,7 @@ func set_companions(fates: Dictionary[StringName, int]) -> void:
 	for id: StringName in fates:
 		if fates[id] == EndingRoleData.NpcEndState.ARRIVED:
 			companions_saved += 1
-		else:
+		elif fates[id] != EndingRoleData.NpcEndState.STAYED:
 			companions_lost += 1
 
 

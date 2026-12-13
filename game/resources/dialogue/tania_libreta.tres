@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_tania_libreta_1"]
+script = ExtResource("3_line")
+id = &"tania_libreta_1"
+speaker_id = &"player"
+text_es = "Tania. Bloguera. Habla en hashtags y apunta a qué hora pasa la lancha."
+text_en = "Tania. Blogger. Talks in hashtags and writes down when the launch goes by."
+
+[sub_resource type="Resource" id="Line_tania_libreta_2"]
+script = ExtResource("3_line")
+id = &"tania_libreta_2"
+speaker_id = &"player"
+text_es = "Si desembarca la tropa, se tira al agua. Hay que ir a buscarla antes que los tiburones."
+text_en = "If the soldiers land, she jumps in the water. Someone has to fetch her before the sharks do."
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_tania_libreta_1"), SubResource("Line_tania_libreta_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"tania"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"tania_libreta"

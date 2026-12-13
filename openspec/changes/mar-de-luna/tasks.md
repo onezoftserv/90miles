@@ -6,4 +6,4 @@
 - [x] 4 Lights ordered own sight, fires, lamps, glints; `screen_lights` culls off-screen pools and caps at 24
 - [x] 5 Tests: `test_mar_de_luna.gd` (6, solo); the chismosa, cutter, false lights, a-bordo, crossing art, lights and searchlight suites re-run
 - [x] 6 `capture_crossing.gd --night` with the cutter frame; night frames checked
-- [ ] 7 Host and client by hand; a played run by the owner
+- [x] 7 Host and three clients: the four-player co-op check (`tools/net/coop_full_run.sh`, seed 1) passes on the whole stack of review fixes

@@ -10,7 +10,7 @@
 [sub_resource type="Resource" id="Rule_reef"]
 script = ExtResource("2_rule")
 chain_ids = Array[StringName]([&"reef_traps"])
-chance = 0.6
+chance = 0.35
 min_island = 3
 max_island = 5
 
@@ -33,6 +33,16 @@ cure_item_ids = Array[StringName]([&"aloe", &"cloth"])
 [sub_resource type="Resource" id="Companion_dayana"]
 script = ExtResource("3_companion")
 aura_id = &"company"
+flask_max = 60.0
+flask_sip = 20.0
+flask_sip_below = 60.0
+flask_fills = Dictionary[StringName, float]({
+&"coco": 30.0,
+&"rain_cup": 50.0,
+&"still_cup": 60.0,
+&"suero_casero": 60.0,
+&"well_cup": 60.0
+})
 seats = 1
 modifiers = Array[ExtResource("4_modifier")]([SubResource("Modifier_heal")])
 skill_range_tiles = 6.0

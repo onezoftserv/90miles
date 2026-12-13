@@ -12,6 +12,12 @@ text_es = "Devuelto."
 text_en = "Devuelto."
 emotion = 0
 
+[sub_resource type="Resource" id="Line_wave"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_wave"
+speaker_id = &"narrator"
+slot = &"wave"
+
 [sub_resource type="Resource" id="Line_deck"]
 script = ExtResource("3_dl")
 id = &"ending_devuelto_deck"
@@ -47,7 +53,7 @@ emotion = 3
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_deck"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_next")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_next")])
 
 [resource]
 script = ExtResource("1_dd")

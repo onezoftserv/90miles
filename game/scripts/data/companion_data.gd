@@ -15,6 +15,8 @@ enum Ability {
 	ROPE_THROW,
 	REVEAL_ROUTES_ON_ARRIVAL,
 	PREDICT_PATROL_LOOP,
+	## alfredo: a player near it reads what an unknown plant is (the item card shows its notes).
+	IDENTIFY_PLANTS,
 }
 
 @export_group("Meters")
@@ -34,7 +36,7 @@ enum Ability {
 @export var health_regen_per_s: float = 0.05
 
 ## dayana: the Ánimo aura (animo_auras.tres) it carries while alive and no need of its own speaks
-## (company: a balsera at your side); a flask's auras come first. Empty carries none.
+## (company: a balsera at your side); a flask's auras come first where set. Empty carries none.
 @export var aura_id: StringName = &""
 
 ## el-chino: a lit fire within this many tiles of it at night frightens it (0: no fear), and while
@@ -42,8 +44,22 @@ enum Ability {
 @export var fire_fear_tiles: float = 0.0
 @export var fire_fear_aura_id: StringName = &""
 
+## tania: when a squad lands on its island it runs into the water (it will not be captured) until
+## a player talks it back, and loses this much health each second it is in the water (the sharks).
+@export var flees_squads: bool = false
+@export var water_health_per_s: float = 0.0
+
+## marisol: what every living player's morale changes by when the party leaves it behind (0: none).
+@export var left_behind_morale: float = 0.0
+## tomas: the status (one of `statuses`, with stays_behind) it takes on reaching the journey's last
+## island, asking to stay there; empty for none.
+@export var stay_status_id: StringName = &""
+## tomas: morale added to every living player when a talk insists it comes (negative).
+@export var insist_morale: float = 0.0
+
 @export_group("Flask")
-## papo: what the flask holds when full; 0 means no flask (every other companion).
+## papo: what the flask holds when full; 0 means no flask. agua-pa-todos: Dayana and El Chino carry
+## one too, so a party can water them.
 @export var flask_max: float = 0.0
 ## What one swig takes from the flask and gives to thirst.
 @export var flask_sip: float = 20.0
@@ -52,7 +68,7 @@ enum Ability {
 ## Item id -> flask units one of it pours in (a cup of rain, a coconut, the rum).
 @export var flask_fills: Dictionary[StringName, float] = {}
 ## The Ánimo aura (animo_auras.tres) it carries while the flask holds something, and while it is
-## empty. Empty ids carry none.
+## empty. An empty id leaves its own aura (aura_id) on.
 @export var flask_full_aura_id: StringName = &""
 @export var flask_empty_aura_id: StringName = &""
 
@@ -63,10 +79,19 @@ enum Ability {
 @export var can_run: bool = true
 ## false also rules out the SWIMMERS, DOLPHIN_POD and BOARD vessels.
 @export var can_swim: bool = true
-## Longest swim in tiles; -1 means unlimited.
+## Longest swim in tiles; -1 means unlimited. alfredo: a swimmers' route longer than this is refused.
 @export var max_swim_tiles: int = -1
 ## false for marisol.
 @export var can_climb: bool = true
+
+@export_group("Daily dose")
+## alfredo: an item it must take one of each dawn (his heart pills); empty for none. It carries
+## `daily_item_start` when met and holds at most `daily_item_max`; a dawn with none costs
+## `daily_miss_health` health.
+@export var daily_item_id: StringName = &""
+@export var daily_item_start: int = 0
+@export var daily_item_max: int = 0
+@export var daily_miss_health: float = 0.0
 
 @export_group("Crossing")
 ## Route capacity used (yunior 0).
@@ -85,13 +110,25 @@ enum Ability {
 @export var ability_range_tiles: float = 0.0
 ## papo: its BUILD_SPEED and REPAIR_SPEED modifiers work on a worker within this many tiles.
 @export var skill_range_tiles: float = 4.0
+## yusnavy: stones thrown at a creature that is on to someone: within this many tiles of it (0:
+## it throws none), one every `stone_period_s`, each doing `stone_damage` times the block's
+## THROWN_DAMAGE factor.
+@export var stone_range_tiles: float = 0.0
+@export var stone_damage: float = 1.0
+@export var stone_period_s: float = 2.5
+## yusnavy: seconds between two ROPE_THROW hauls (its range is `ability_range_tiles`).
+@export var rope_cooldown_s: float = 10.0
 
 @export_group("Statuses")
 ## Local status ids (from statuses) active when met.
 @export var initial_status_ids: Array[StringName] = []
 ## Definitions of the statuses it can have.
 @export var statuses: Array[CompanionStatusData] = []
+## yusnavy: a crossing it swims for more than this many tiles (0: none) gives it this status (his
+## arm).
+@export var swim_injury_tiles: float = 0.0
+@export var swim_injury_status_id: StringName = &""
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
-	return {&"acts_as_background_ids": &"backgrounds", &"flask_fills": &"items"}
+	return {&"acts_as_background_ids": &"backgrounds", &"flask_fills": &"items", &"daily_item_id": &"items"}

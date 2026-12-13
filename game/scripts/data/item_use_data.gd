@@ -29,6 +29,8 @@ enum UseAction {
 	## equipment: rigs something new from the item and what the conditions ask for (the nylon spool
 	## wound on a stick makes a hand line). Runs through the item's effects like any other use.
 	RIG,
+	## los-prismaticos: the binoculars are held to the eyes to look out over the sea.
+	LOOK_OUT,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.

@@ -83,6 +83,8 @@ var device: InputLabels.Device = InputLabels.Device.KEYBOARD
 var notice: HudNotice
 var raid_warning: RaidWarning
 var squall_forecast: SquallForecast
+## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
+var route_words: RouteWords = null
 ## equipment: the local player warns before a squall takes the hat they wear, and says when it does.
 var worn_watch: WornWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -251,6 +253,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	squall_forecast = SquallForecast.new()
 	add_child(squall_forecast)
 	squall_forecast.bind(session, local_peer_id, notice)
+	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
+	route_words = RouteWords.new()
+	add_child(route_words)
+	route_words.bind(session, notice, local_peer_id)
 	worn_watch = WornWatch.new()
 	add_child(worn_watch)
 	worn_watch.bind(session, local_peer_id, notice)

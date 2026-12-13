@@ -14,6 +14,22 @@ extends NpcRole
 ##   through the talk point (one of each cure item taken, or nothing and a line about what is missing).
 ## - Fear (el-chino): a companion that fears fire is frightened while a lit fire burns within its fear
 ##   range at night; the host sets it each step, its body carries its fear aura and its badge says so.
+## - The arm (yusnavy): a companion with a stone range throws a stone at the nearest creature on to
+##   someone within it, and one with ROPE_THROW hauls a winded or chased swimmer ashore beside it
+##   (CompanionThrow). A crossing it swims longer than its line hurts it (a status that turns its
+##   skills off), and a status cured by a night's rest goes at the first dawn after a whole night
+##   it spent ashore with the party.
+## - The squad (tania): a companion that flees squads runs into the nearest water when a patrol's
+##   squad rows in or stands ashore on its island, and stays there, losing health to the sharks,
+##   until a player talks it back (it then stays out for the rest of that landing). It does not
+##   board while it is in the water. A companion who reads the patrol's log answers a talk with
+##   when the boat comes round (PatrolForecast), and one that finds texts lays the run's found pages
+##   on more islands (`party_factor`).
+## - The heart (alfredo): a companion with a daily dose takes one at each dawn while ashore with the
+##   party (calling it out), or loses its block's health without one; a player holding that item
+##   hands one over through the talk point. A swimmers' route longer than its longest swim is
+##   refused. One that identifies plants lets a player near it read an unknown plant's notes
+##   (CompanionSkill.identifies_at), and its HEAL_PER_NIGHT doubles Dayana's.
 ## - Crossing: when a route starts, it boards if it stands within the route's boarding radius and
 ##   the vessel has room after the players (its seats count); otherwise it stays. Aboard, it has no
 ##   body and its meters wait (a-bordo: the crossing's CrossingCompanionsLook draws it seated on the
@@ -21,7 +37,19 @@ extends NpcRole
 ##   island beside the first living rider of its route. If no rider of its route is alive by then,
 ##   it was lost at sea. Before a launch, `staying_names` tells the launch prompt who would stay.
 ## - Left behind: a route that takes the last living players off its island without it leaves it
-##   behind (`companion_<id>_left_behind`); so does an island change or the landing.
+##   behind (`companion_<id>_left_behind`); so does an island change or the landing. One whose block
+##   says so (marisol) drops every living player's morale as it is left.
+## - Captured (marisol): a capture's release or restart moves the whole party, and every living
+##   companion on the island goes with it (the guards take everyone), landing beside a player.
+## - The sea (marisol): a companion who cannot swim, or must be carried, aboard a vessel that breaks
+##   is held up by a broken raft's spare tube or a rider's own float, one each; with none left it
+##   drowns. One refused by the vessel that leaves without it says so (`refuse_vessel`).
+## - The old sailor (tomas): one that reveals routes on arrival marks every route of the island it
+##   lands on (or joins on) as discovered and calls them out by name (`reveal`). One with a stay
+##   status takes it on reaching the journey's last island and asks to stay (`ask_stay`): it stands,
+##   boards nothing, and a route that leaves without it lets it stay (STAYED, `companion_<id>_stayed`,
+##   no loss) waving them off (`stay_wave`); a talk insists it comes (`insisted`), costing every
+##   living player its block's morale.
 ## - The ending: `fates()` says, on every peer, what became of each one met (EndingRoleData's end
 ##   states), from the records the host sends (where it is, its riders, its fate).
 ## Works the same with exactly one player offline.
@@ -38,6 +66,8 @@ enum Where {
 ## The run flags (npcs-dialogue "Ending flags"): set when it joins, and when it is lost.
 const ALIVE_FLAG: String = "companion_%s_alive"
 const LEFT_FLAG: String = "companion_%s_left_behind"
+## tomas: set when it stays on the last island of its own will.
+const STAYED_FLAG: String = "companion_%s_stayed"
 ## Dialogue states of the companion's own talk file.
 const JOIN: StringName = &"join"
 const PROMPT_FLASK: StringName = &"prompt_flask"
@@ -53,6 +83,38 @@ const CURED: StringName = &"cured"
 const CURE_MISSING: StringName = &"cure_missing"
 ## el-chino: what a companion frightened by a fire at night says when talked to.
 const FIRE_AFRAID: StringName = &"fire_afraid"
+## yusnavy: what a companion says while a status waits for a night's rest (his arm), and the lines
+## it calls out over its head when it throws a stone or its rope.
+const REST_NEEDED: StringName = &"rest_needed"
+const STONE_CALL: StringName = &"stone"
+const ROPE_CALL: StringName = &"rope"
+## tania: her talk while a boat patrols (soon: within FORECAST_SOON_S, or here; later), what she says
+## when talked back out of the water, and what she calls out as she runs into it.
+const FORECAST_SOON: StringName = &"forecast_soon"
+const FORECAST_LATER: StringName = &"forecast_later"
+const FORECAST_SOON_S: float = 45.0
+const TALKED_BACK: StringName = &"talked_back"
+const FLEE_CALL: StringName = &"flee"
+## marisol: what a companion calls out when a launch leaves it because it will not ride that vessel.
+const REFUSE_CALL: StringName = &"refuse_vessel"
+## alfredo: the daily dose: the prompt while a player holds one, the lines when one is handed over or
+## the bag is full, a talk while it carries none, and the calls at dawn (taken, or none to take).
+const PROMPT_DOSE: StringName = &"prompt_dose"
+const DOSE_GIVEN: StringName = &"dose_given"
+const DOSE_FULL: StringName = &"dose_full"
+const NO_DOSES_TALK: StringName = &"no_pills_talk"
+const DOSE_CALL: StringName = &"pill"
+const NO_DOSE_CALL: StringName = &"no_pill"
+## tomas: the routes he names on arrival (`%s`: their names), his ask to stay on the last island, his
+## wave as the party leaves him there, and his answer when a talk insists.
+const REVEAL_CALL: StringName = &"reveal"
+const ASK_STAY_CALL: StringName = &"ask_stay"
+const STAY_WAVE_CALL: StringName = &"stay_wave"
+const INSISTED: StringName = &"insisted"
+## A sanity bound on the routes named in one host message.
+const MAX_NAMED_ROUTES: int = 16
+## tania: how far (cells) she looks for water to run into.
+const FLEE_SEARCH_CELLS: int = 24
 ## A sanity bound on a host message.
 const MAX_RIDERS: int = 8
 ## Every keeper joins it, so a companion body finds its own (CompanionBody.keeper).
@@ -67,7 +129,7 @@ class Member extends RefCounted:
 	## Flask units (0 to the block's flask_max).
 	var flask: float = 0.0
 	var where: Where = Where.ISLAND
-	## EndingRoleData.NpcEndState once settled: DIED or LEFT_BEHIND; ANY while it travels.
+	## EndingRoleData.NpcEndState once settled: DIED, LEFT_BEHIND or STAYED; ANY while it travels.
 	var fate: int = EndingRoleData.NpcEndState.ANY
 	## The route it boarded and the peers that rode it.
 	var route_id: StringName = &""
@@ -76,12 +138,31 @@ class Member extends RefCounted:
 	var body: CompanionBody = null
 	var follow: CompanionFollow = null
 	var load_serial: int = -1
+	## yusnavy, host: seconds before its next stone and its next rope; whether it has been ashore
+	## with the party since the night began (a status cured by a night's rest goes at dawn); how
+	## many calls it has made (they take turns).
+	var stone_wait_s: float = 0.0
+	var rope_wait_s: float = 0.0
+	var night_ashore: bool = false
+	var calls: int = 0
+	## tania, host: talked back out of the water during this landing (cleared once no squad is
+	## ashore), and where in the water it runs to.
+	var calmed: bool = false
+	var flee_to: Vector2 = Vector2.ZERO
+	## tomas, host: it has asked to stay on the last island (once a run); the companions it has had
+	## its one word with (`chat_<id>`).
+	var stay_asked: bool = false
+	var chatted: Array[StringName] = []
 
 
 ## Every peer: NPC id -> record, for every companion that has joined this run.
 var members: Dictionary[StringName, Member] = {}
+## yusnavy, every peer: the id of the line a companion last called out over its head.
+var last_call: StringName = &""
 ## Counts island loads on this peer (a body stands on the load it was spawned on).
 var _loads: int = 0
+## yusnavy, host: whether it was night at the last step (a night's rest is counted dawn to dawn).
+var _was_night: bool = false
 
 
 ## The companion keeper of `of_session`'s run, or null.
@@ -98,15 +179,20 @@ func _enter_tree() -> void:
 	add_to_group(GROUP)
 
 
+func _ready() -> void:
+	if keeper != null and keeper.travel != null:
+		keeper.travel.party_moving.connect(_carry_all)
+
+
 ## Whether NPC `id` has joined the party this run.
 func has_joined(id: StringName) -> bool:
 	return members.has(id)
 
 
 ## What became of each companion met this run, on this peer: NPC id -> EndingRoleData.NpcEndState.
-## DIED and LEFT_BEHIND as they happened; after the landing, ARRIVED for one aboard the last
-## crossing with a living rider (DIED if none lives) and LEFT_BEHIND for one still on the island;
-## ANY for one still with a party that has not landed.
+## DIED, LEFT_BEHIND and STAYED (tomas) as they happened; after the landing, ARRIVED for one aboard
+## the last crossing with a living rider (DIED if none lives) and LEFT_BEHIND for one still on the
+## island (STAYED if it asked to stay); ANY for one still with a party that has not landed.
 func fates() -> Dictionary[StringName, int]:
 	var found: Dictionary[StringName, int] = {}
 	var landed: bool = keeper != null and keeper.travel != null and keeper.travel.landed
@@ -118,6 +204,8 @@ func fates() -> Dictionary[StringName, int]:
 		elif fate == EndingRoleData.NpcEndState.ANY and landed:
 			if member.where == Where.ABOARD:
 				fate = EndingRoleData.NpcEndState.ARRIVED if _a_rider_lives(member) else EndingRoleData.NpcEndState.DIED
+			elif member.state != null and CompanionVitals.stays(member.state, member.npc.companion):
+				fate = EndingRoleData.NpcEndState.STAYED
 			else:
 				fate = EndingRoleData.NpcEndState.LEFT_BEHIND
 		found[id] = fate
@@ -242,6 +330,10 @@ func prompt_for(body: CompanionBody, by: PlayerBody, locale: String) -> String:
 		var cure: String = npc_talk.form_text(PROMPT_CURE, locale)
 		if not cure.is_empty():
 			return cure
+	if _dose_in_hand(body, by):
+		var dose: String = npc_talk.form_text(PROMPT_DOSE, locale)
+		if not dose.is_empty():
+			return dose
 	if _fill_in_hand(body, by) > 0.0:
 		var form: String = npc_talk.form_text(PROMPT_FLASK, locale)
 		if not form.is_empty():
@@ -263,8 +355,30 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 	var fill: float = CompanionVitals.fill_of(block, item.id) if item != null else 0.0
 	var lines: Array[StringName] = []
 	var status: CompanionStatusData = CompanionVitals.status_cured_by(member.state, block, item.id) if item != null else null
-	if status != null:
+	if CompanionVitals.stays(member.state, block):
+		# tomas: insisted he comes; it weighs on everyone.
+		for stay: CompanionStatusData in CompanionNeed.active_statuses(member.state, block):
+			if stay.stays_behind:
+				member.state.statuses.erase(stay.id)
+		body.show_state(member.state)
+		_weigh(block.insist_morale)
+		lines = npc_talk.state_lines(INSISTED, key)
+	elif member.state.fled:
+		# tania: talked back out of the water; she stays out for the rest of this landing.
+		member.state.fled = false
+		member.calmed = true
+		body.show_state(member.state)
+		lines = npc_talk.state_lines(TALKED_BACK, key)
+	elif status != null:
 		lines = npc_talk.state_lines(CURED if _cure(member, status, by) else CURE_MISSING, key)
+	elif item != null and not block.daily_item_id.is_empty() and item.id == block.daily_item_id:
+		# alfredo: a pill handed over, while the bag has room.
+		if member.state.doses < block.daily_item_max and by.inventory.remove_id(item.id, 1):
+			member.state.doses = maxi(member.state.doses, 0) + 1
+			body.show_state(member.state)
+			lines = npc_talk.state_lines(DOSE_GIVEN, key)
+		else:
+			lines = npc_talk.state_lines(DOSE_FULL, key)
 	elif fill > 0.0 and member.flask < block.flask_max and by.inventory.remove_id(item.id, 1):
 		member.flask = minf(member.flask + fill, block.flask_max)
 		member.state.flask = member.flask / block.flask_max
@@ -274,10 +388,21 @@ func used(body: CompanionBody, by: PlayerBody) -> void:
 			lines = npc_talk.state_lines(FLASK_FILLED, key)
 	elif fill > 0.0:
 		lines = npc_talk.state_lines(FLASK_FULL, key)
+	elif CompanionVitals.resting(member.state, block):
+		lines = npc_talk.state_lines(REST_NEEDED, key)
 	elif member.state.afraid:
 		lines = npc_talk.state_lines(FIRE_AFRAID, key)
 	elif member.state.flask_empty():
 		lines = npc_talk.state_lines(FLASK_EMPTY, key)
+	elif member.state.out_of_doses():
+		lines = npc_talk.state_lines(NO_DOSES_TALK, key)
+	if lines.is_empty():
+		lines = _chat_with_other(member, npc_talk, key)
+	if lines.is_empty() and block.abilities.has(CompanionData.Ability.PREDICT_PATROL_LOOP):
+		# tania: she reads the patrol's log: when the boat comes round.
+		var seconds: float = PatrolForecast.next_pass_s(PatrolForecast.boats_of(body))
+		if seconds >= 0.0:
+			lines = npc_talk.state_lines(FORECAST_SOON if seconds <= FORECAST_SOON_S else FORECAST_LATER, key)
 	if lines.is_empty():
 		lines = npc_talk.state_lines(CHAT, key)
 	keeper.say_to(by, body.npc_id, lines, npc_talk.mark_met(key))
@@ -299,10 +424,19 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 		if member.where != Where.ISLAND or not _alive(member) or not is_instance_valid(member.body):
 			continue
 		var block: CompanionData = member.npc.companion
-		if member.body.global_position.distance_to(anchor) > radius_px or not may_ride(block, route, taken, member.state):
+		if member.body.global_position.distance_to(anchor) > radius_px:
+			continue
+		if not may_ride(block, route, taken, member.state):
+			# tomas: one that asked to stay waves them off; marisol: one standing by that will not
+			# ride this vessel says so as it leaves.
+			if CompanionVitals.stays(member.state, block):
+				_call(member, STAY_WAVE_CALL)
+			elif refuses(block, route):
+				_call(member, REFUSE_CALL)
 			continue
 		taken += block.seats
 		member.where = Where.ABOARD
+		member.night_ashore = false
 		member.route_id = route.id
 		member.riders = peers.duplicate()
 		_free_body(member)
@@ -321,21 +455,48 @@ func board(route: RouteData, anchor: Vector2, riders: Array[PlayerBody]) -> void
 static func may_ride(block: CompanionData, route: RouteData, taken: int, state: CompanionState = null) -> bool:
 	if block == null or route == null:
 		return false
+	# tania: in the water, hiding from a squad, it boards nothing; tomas: nor one that asked to stay.
+	if state != null and (state.fled or CompanionVitals.stays(state, block)):
+		return false
 	if not block.allowed_vessels.is_empty() and not block.allowed_vessels.has(route.vessel):
 		return false
 	match route.capacity_mode:
 		RouteData.CapacityMode.FIXED:
 			return taken + block.seats <= route.capacity
 		RouteData.CapacityMode.PER_SWIMMER:
-			return block.can_swim and not CompanionVitals.carried(state, block)
+			return block.can_swim and not swims_too_far(block, route) and not CompanionVitals.carried(state, block)
 	return true
+
+
+## alfredo: whether `route` makes a companion of `block` swim farther than its longest swim.
+static func swims_too_far(block: CompanionData, route: RouteData) -> bool:
+	if block == null or block.max_swim_tiles < 0:
+		return false
+	return CompanionThrow.swim_tiles(route, CrossingTuning.standard().scroll_tiles_per_s) > float(block.max_swim_tiles)
+
+
+## marisol: whether a companion of `block` refuses `route`'s vessel outright (not a lack of room or a
+## status): a vessel off its list, or a swimmers' route when it cannot swim.
+static func refuses(block: CompanionData, route: RouteData) -> bool:
+	if block == null or route == null:
+		return false
+	if not block.allowed_vessels.is_empty() and not block.allowed_vessels.has(route.vessel):
+		return true
+	return route.capacity_mode == RouteData.CapacityMode.PER_SWIMMER and (not block.can_swim or swims_too_far(block, route))
 
 
 # --- the host's step -------------------------------------------------------------------------------
 
 func _physics_process(delta: float) -> void:
-	if members.is_empty() or not is_host():
+	if not is_host():
 		return
+	var night: bool = _is_night()
+	if night != _was_night:
+		_night_turned(night)
+	_was_night = night
+	if members.is_empty():
+		return
+	var squad: bool = _squad_landed()
 	for id: StringName in members:
 		var member: Member = members[id]
 		if member.where != Where.ISLAND or not is_instance_valid(member.body) or member.body.is_queued_for_deletion():
@@ -347,11 +508,189 @@ func _physics_process(delta: float) -> void:
 		# el-chino: a lit fire near him at night frightens him (his aura sinks the party's Ánimo).
 		if block.fire_fear_tiles > 0.0:
 			member.state.afraid = member.state.alive and CompanionVitals.frightened(block, member.body.global_position, _is_night(), _fires(member.body))
+		var fleeing: bool = block.flees_squads and _flee_step(member, squad, delta)
 		member.body.show_state(member.state)
 		if not member.state.alive:
 			_died(member)
 			continue
+		if fleeing:
+			continue
 		_walk(member, delta)
+		_use_arm(member, delta)
+
+
+# tania: a companion that flees squads runs for the water while a squad lands (unless talked back
+# this landing) and waits there, losing health each second it is in the water. True while it is
+# fled (the walk after the party waits).
+func _flee_step(member: Member, squad: bool, delta: float) -> bool:
+	if not squad:
+		member.calmed = false
+	var state: CompanionState = member.state
+	var body: CompanionBody = member.body
+	if not state.fled:
+		if not squad or member.calmed:
+			return false
+		var cell: Vector2i = _water_near(body.global_position)
+		if cell == NpcPlacement.NO_CELL:
+			return false
+		state.fled = true
+		member.flee_to = IslandLayout.cell_center(cell)
+		_call(member, FLEE_CALL)
+	var from: Vector2 = body.global_position
+	body.global_position = from.move_toward(member.flee_to, MovementModel.RUN_SPEED * PlayerBody.TILE_SIZE * delta)
+	if absf(body.global_position.x - from.x) > 0.01:
+		body.facing_left = body.global_position.x < from.x
+	var built: IslandLayout = keeper.travel.island.built if keeper.travel.island != null else null
+	if built != null and TerrainQuery.is_water(built.terrain.terrain_at(CreatureNav.cell_of(body.global_position))):
+		state.health = maxf(state.health - member.npc.companion.water_health_per_s * delta, 0.0)
+		if state.health <= 0.0:
+			state.alive = false
+	return true
+
+
+# tania: the water cell nearest `at` (shallows first, where a player can wade to her and she can
+# walk back), within FLEE_SEARCH_CELLS; NO_CELL with none.
+func _water_near(at: Vector2) -> Vector2i:
+	var built: IslandLayout = keeper.travel.island.built if keeper.travel.island != null else null
+	if built == null:
+		return NpcPlacement.NO_CELL
+	var from: Vector2i = CreatureNav.cell_of(at)
+	var best: Vector2i = NpcPlacement.NO_CELL
+	var best_score: int = -1
+	for dy: int in range(-FLEE_SEARCH_CELLS, FLEE_SEARCH_CELLS + 1):
+		for dx: int in range(-FLEE_SEARCH_CELLS, FLEE_SEARCH_CELLS + 1):
+			var cell := from + Vector2i(dx, dy)
+			var ground: DataEnums.Terrain = built.terrain.terrain_at(cell)
+			if not TerrainQuery.is_water(ground):
+				continue
+			# Deep water only when no shallows are near: the distance counts double.
+			var score: int = (dx * dx + dy * dy) * (1 if ground == DataEnums.Terrain.SHALLOWS else 4)
+			if best_score < 0 or score < best_score:
+				best = cell
+				best_score = score
+	return best
+
+
+# tania: whether a patrol's squad is rowing in or ashore on this peer's island.
+func _squad_landed() -> bool:
+	for node: Node in _creatures():
+		var creature := node as Creature
+		if creature == null or creature.data == null or creature.data.patrol == null:
+			continue
+		if creature.squad_state == PatrolRoute.Squad.ROWING_IN or creature.squad_state == PatrolRoute.Squad.ASHORE:
+			return true
+	return false
+
+
+## tania, host: the best `stat` factor (MULTIPLY) of the living companions still with the party
+## whose skills work (1 with none): her TEXT_FIND_RATE for the run's found pages.
+func party_factor(stat: int) -> float:
+	var best: float = 1.0
+	for id: StringName in members:
+		var member: Member = members[id]
+		if member.npc == null or member.where == Where.GONE or member.fate != EndingRoleData.NpcEndState.ANY or not _alive(member):
+			continue
+		if not CompanionVitals.skills_on(member.state, member.npc.companion):
+			continue
+		best = maxf(best, CompanionVitals.stat_factor(member.npc.companion, stat))
+	return best
+
+
+# yusnavy: a stone at the nearest creature on to someone, and the rope to a swimmer in trouble,
+# each on its own wait, while its skills work.
+func _use_arm(member: Member, delta: float) -> void:
+	var block: CompanionData = member.npc.companion
+	member.stone_wait_s = maxf(member.stone_wait_s - delta, 0.0)
+	member.rope_wait_s = maxf(member.rope_wait_s - delta, 0.0)
+	if not CompanionVitals.skills_on(member.state, block):
+		return
+	var at: Vector2 = member.body.global_position
+	if block.stone_range_tiles > 0.0 and member.stone_wait_s <= 0.0:
+		var target: Creature = CompanionThrow.stone_target(block, at, _creatures())
+		if target != null:
+			member.stone_wait_s = maxf(block.stone_period_s, 0.1)
+			member.body.facing_left = target.global_position.x < at.x
+			target.struck(CompanionThrow.stone_damage(block), member.body)
+			_call(member, STONE_CALL)
+	if member.rope_wait_s <= 0.0 and block.abilities.has(CompanionData.Ability.ROPE_THROW):
+		var swimmer: PlayerBody = CompanionThrow.rope_target(block, at, _players(), _chased())
+		if swimmer != null and _haul(member, swimmer):
+			member.rope_wait_s = maxf(block.rope_cooldown_s, 0.1)
+			_call(member, ROPE_CALL)
+
+
+# yusnavy: `swimmer` is hauled ashore on the free dry cell nearest the companion (false when the
+# island has none), out of breath no more.
+func _haul(member: Member, swimmer: PlayerBody) -> bool:
+	if keeper.travel.island == null:
+		return false
+	var cell: Vector2i = NpcPlacement.cell_for(keeper.travel.island.built, CreatureNav.cell_of(member.body.global_position))
+	if cell == NpcPlacement.NO_CELL:
+		return false
+	swimmer.global_position = IslandLayout.cell_center(cell)
+	swimmer.velocity = Vector2.ZERO
+	swimmer.model.reset()
+	swimmer.winded = false
+	return true
+
+
+# yusnavy, host: the night began (every companion ashore now starts its night's rest) or ended (one
+# that spent the whole night ashore is rested: its statuses cured by a night's rest go).
+func _night_turned(night: bool) -> void:
+	for id: StringName in members:
+		var member: Member = members[id]
+		var ashore: bool = member.where == Where.ISLAND and is_instance_valid(member.body) and member.state != null and member.state.alive
+		if night:
+			member.night_ashore = ashore
+			continue
+		if member.night_ashore and ashore and CompanionVitals.rest_cures(member.state, member.npc.companion):
+			member.body.show_state(member.state)
+		member.night_ashore = false
+		if ashore:
+			_take_dose(member)
+
+
+# alfredo, host, at dawn: a companion ashore with a daily dose takes one, or loses health without.
+func _take_dose(member: Member) -> void:
+	var block: CompanionData = member.npc.companion
+	if block.daily_item_id.is_empty():
+		return
+	if member.state.doses > 0:
+		member.state.doses -= 1
+		_call(member, DOSE_CALL)
+	else:
+		member.state.health = maxf(member.state.health - block.daily_miss_health, 0.0)
+		if member.state.health <= 0.0:
+			member.state.alive = false
+		_call(member, NO_DOSE_CALL)
+	member.body.show_state(member.state)
+	if not member.state.alive:
+		_died(member)
+
+
+# The creatures of this peer's world (the session's creature group), for a companion's stones.
+func _creatures() -> Array[Node]:
+	var found: Array[Node] = []
+	for node: Node in get_tree().get_nodes_in_group(Creature.GROUP):
+		if node.multiplayer == multiplayer and not node.is_queued_for_deletion():
+			found.append(node)
+	return found
+
+
+# The players a creature of this peer's world chases now.
+func _chased() -> Array[PlayerBody]:
+	var found: Array[PlayerBody] = []
+	for node: Node in _creatures():
+		var creature := node as Creature
+		if creature != null and creature.brain != null and is_instance_valid(creature.brain.chase_target) and not found.has(creature.brain.chase_target):
+			found.append(creature.brain.chase_target)
+	return found
+
+
+# Every peer sees companion `member` call out the next line of its dialogue state `state`.
+func _call(member: Member, state: StringName) -> void:
+	member.calls += 1
+	call_out.rpc(String(member.npc.id), String(state), member.calls - 1)
 
 
 func _walk(member: Member, delta: float) -> void:
@@ -422,10 +761,33 @@ func _spawn(member: Member, at: Vector2) -> void:
 	member.where = Where.ISLAND
 	member.load_serial = _loads
 	member.follow = null
+	member.night_ashore = false
 	member.body = session().spawn_companion(member.npc.id, at)
 	if member.body != null:
 		member.body.show_state(member.state)
 	_tell(member)
+	_arrived(member)
+
+
+# Host, tomas: `member` stands on this island with the party (joined or landed): one that reveals
+# routes marks and names them; one with a stay status asks to stay once it reaches the last island.
+func _arrived(member: Member) -> void:
+	if not is_instance_valid(member.body):
+		return
+	var block: CompanionData = member.npc.companion
+	if block.abilities.has(CompanionData.Ability.REVEAL_ROUTES_ON_ARRIVAL) and CompanionVitals.skills_on(member.state, block):
+		var routes := session().get_node_or_null(^"Routes") as IslandRoutes
+		var found: Array[StringName] = routes.reveal_all() if routes != null else [] as Array[StringName]
+		if not found.is_empty():
+			member.calls += 1
+			call_routes.rpc(String(member.npc.id), String(REVEAL_CALL), member.calls - 1, PackedStringArray(found))
+	if block.stay_status_id.is_empty() or member.stay_asked or keeper.travel == null or not keeper.travel.on_last_island():
+		return
+	member.stay_asked = true
+	if not member.state.statuses.has(block.stay_status_id):
+		member.state.statuses.append(block.stay_status_id)
+	member.body.show_state(member.state)
+	_call(member, ASK_STAY_CALL)
 
 
 # Lands an aboard companion beside the first living rider of its route, or loses it at sea.
@@ -437,12 +799,19 @@ func _land(member: Member) -> void:
 			rider = player
 			break
 	if rider == null:
-		member.state.alive = false
-		member.where = Where.GONE
-		member.fate = EndingRoleData.NpcEndState.DIED
-		session().run_record.clear_flag(StringName(ALIVE_FLAG % member.npc.id))
-		_tell(member)
+		_lost_at_sea(member)
 		return
+	var block: CompanionData = member.npc.companion
+	# marisol: the vessel broke under one who cannot swim and nothing was left to hold it up.
+	if not _held_up(member):
+		_lost_at_sea(member)
+		return
+	# yusnavy: a long swim hurts its arm.
+	var route: RouteData = null
+	if not member.route_id.is_empty():
+		route = GameState.content.get_entry(&"routes", member.route_id) as RouteData
+	if CompanionThrow.hurts(block, route, CrossingTuning.standard().scroll_tiles_per_s) and not member.state.statuses.has(block.swim_injury_status_id):
+		member.state.statuses.append(block.swim_injury_status_id)
 	var at: Vector2 = rider.global_position
 	if keeper.travel.island != null:
 		var cell: Vector2i = NpcPlacement.cell_for(keeper.travel.island.built, CreatureNav.cell_of(rider.global_position))
@@ -453,10 +822,109 @@ func _land(member: Member) -> void:
 
 func _leave_behind(member: Member) -> void:
 	member.where = Where.GONE
+	session().run_record.clear_flag(StringName(ALIVE_FLAG % member.npc.id))
+	# tomas: one that asked to stay stays, alive and of its own will: no loss.
+	if member.state != null and CompanionVitals.stays(member.state, member.npc.companion):
+		member.fate = EndingRoleData.NpcEndState.STAYED
+		session().run_record.set_flag(StringName(STAYED_FLAG % member.npc.id))
+		_tell(member)
+		return
 	member.fate = EndingRoleData.NpcEndState.LEFT_BEHIND
 	session().run_record.set_flag(StringName(LEFT_FLAG % member.npc.id))
+	# marisol: leaving her weighs on everyone.
+	_weigh(member.npc.companion.left_behind_morale)
+	_tell(member)
+
+
+# Host, tomas: the first time it is talked to while another living companion stands on this island
+# and it has lines for that one (`chat_<id>`: his apology to Marisol's belly), those lines, once.
+func _chat_with_other(member: Member, npc_talk: NpcTalk, key: int) -> Array[StringName]:
+	for id: StringName in members:
+		var other: Member = members[id]
+		if other == member or member.chatted.has(id) or other.where != Where.ISLAND or not _alive(other):
+			continue
+		var lines: Array[StringName] = npc_talk.state_lines(StringName("chat_%s" % id), key)
+		if not lines.is_empty():
+			member.chatted.append(id)
+			return lines
+	return [] as Array[StringName]
+
+
+# Host: every living player's morale changes by `weight` (0: nothing).
+func _weigh(weight: float) -> void:
+	if weight == 0.0:
+		return
+	for player: PlayerBody in _players():
+		if not player.meters.dead:
+			player.meters.add(DataEnums.Meter.MORALE, weight)
+
+
+# Gone at sea: dead, out of the party for good.
+func _lost_at_sea(member: Member) -> void:
+	member.state.alive = false
+	member.where = Where.GONE
+	member.fate = EndingRoleData.NpcEndState.DIED
 	session().run_record.clear_flag(StringName(ALIVE_FLAG % member.npc.id))
 	_tell(member)
+
+
+# marisol: whether `member` came through its crossing afloat: true unless its vessel broke (the
+# crossing that ended for its riders on its route) while it cannot swim or must be carried and no
+# spare tube or float was left for it. Companions of the same crossing take them in join order.
+func _held_up(member: Member) -> bool:
+	var block: CompanionData = member.npc.companion
+	if block.can_swim and not CompanionVitals.carried(member.state, block):
+		return true
+	var result: CrossingResult = _result_of(member)
+	if result == null or not result.broken:
+		return true
+	var helps: int = result.tubes_left + result.floats_worn
+	for id: StringName in members:
+		var other: Member = members[id]
+		if other == member:
+			break
+		var other_block: CompanionData = other.npc.companion
+		if other.route_id == member.route_id and (not other_block.can_swim or CompanionVitals.carried(other.state, other_block)) and _result_of(other) == result:
+			helps -= 1
+	return helps > 0
+
+
+# The result of the crossing `member` rode: one of its route that ended for one of its riders.
+func _result_of(member: Member) -> CrossingResult:
+	if member.route_id.is_empty() or keeper.travel == null:
+		return null
+	for result: CrossingResult in keeper.travel.landed_results:
+		if result.route_id != member.route_id:
+			continue
+		for peer: int in member.riders:
+			if result.riders.has(peer):
+				return result
+	return null
+
+
+# Host, marisol: a capture's outcome moves the whole party; every living companion on the island
+# goes with it, riding with every living player, and lands beside the first of them.
+func _carry_all(_onward: bool) -> void:
+	if not is_host():
+		return
+	var peers: Array[int] = []
+	for peer_id: int in session().peer_ids():
+		var player := session().body(peer_id)
+		if player != null and not player.meters.dead:
+			peers.append(peer_id)
+	for id: StringName in members:
+		var member: Member = members[id]
+		if member.where != Where.ISLAND or member.fate != EndingRoleData.NpcEndState.ANY or not _alive(member):
+			continue
+		member.where = Where.ABOARD
+		member.night_ashore = false
+		member.route_id = &""
+		member.riders = peers.duplicate()
+		# tania: taken out of the water with everyone else.
+		member.state.fled = false
+		member.calmed = false
+		_free_body(member)
+		_tell(member)
 
 
 func _died(member: Member) -> void:
@@ -520,6 +988,14 @@ func _cure(member: Member, status: CompanionStatusData, by: PlayerBody) -> bool:
 	return true
 
 
+# alfredo: whether `by` holds the item `body` takes each day.
+func _dose_in_hand(body: CompanionBody, by: PlayerBody) -> bool:
+	var item := held_item(by)
+	if item == null or body.data == null or not body.alive:
+		return false
+	return not body.data.companion.daily_item_id.is_empty() and item.id == body.data.companion.daily_item_id
+
+
 # How much flask `by`'s held item would pour into `body`'s, 0 for none or a full flask.
 func _fill_in_hand(body: CompanionBody, by: PlayerBody) -> float:
 	var item := held_item(by)
@@ -546,6 +1022,54 @@ func joined_party(npc_id: String) -> void:
 	var id := StringName(npc_id)
 	_member_of(id)
 	keeper.withdraw(id)
+
+
+## Every peer, from the host (yusnavy): companion `npc_id` calls out line `index` (wrapping) of its
+## dialogue state `state_name` over its body, as the standing NPCs' calls are shown.
+@rpc("authority", "call_local", "reliable")
+func call_out(npc_id: String, state_name: String, index: int) -> void:
+	if not _is_from_host() or index < 0:
+		return
+	var id := StringName(npc_id)
+	var npc_talk := keeper.talk_of(id)
+	var body := body_of(id)
+	if npc_talk == null or npc_talk.dialogue == null or body == null:
+		return
+	for state: DialogueStateData in npc_talk.dialogue.states:
+		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
+			var line: DialogueLineData = state.lines[index % state.lines.size()]
+			last_call = line.id
+			session().call_shown.emit(body, DeathLines.text(line, CoopSession.locale_of(session())))
+			return
+
+
+## Every peer, from the host (tomas): companion `npc_id` calls out line `index` (wrapping) of its
+## dialogue state `state_name`, its `%s` filled with the names of `route_ids` in this peer's locale.
+@rpc("authority", "call_local", "reliable")
+func call_routes(npc_id: String, state_name: String, index: int, route_ids: PackedStringArray) -> void:
+	if not _is_from_host() or index < 0 or route_ids.size() > MAX_NAMED_ROUTES:
+		return
+	var id := StringName(npc_id)
+	var npc_talk := keeper.talk_of(id)
+	if npc_talk == null or npc_talk.dialogue == null:
+		return
+	var locale: String = CoopSession.locale_of(session())
+	var names := PackedStringArray()
+	for route_id: String in route_ids:
+		var route := GameState.content.get_entry(&"routes", StringName(route_id)) as RouteData
+		if route != null:
+			names.append(route.get_display_name(locale))
+	if names.is_empty():
+		return
+	for state: DialogueStateData in npc_talk.dialogue.states:
+		if state != null and state.state == StringName(state_name) and not state.lines.is_empty():
+			var line: DialogueLineData = state.lines[index % state.lines.size()]
+			last_call = line.id
+			var body := body_of(id)
+			var text: String = DeathLines.text(line, locale)
+			if body != null and text.contains("%s"):
+				session().call_shown.emit(body, text % ", ".join(names))
+			return
 
 
 ## Every client, from the host: where companion `npc_id` is, its fate and its route's riders.
