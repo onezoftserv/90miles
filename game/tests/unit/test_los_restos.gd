@@ -33,6 +33,9 @@ func after_each() -> void:
 func _shell() -> GameShell:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
+	# Seed 0: the islands as drawn, so a paraje's pick-ups (a cloth, a driftwood) never add to the
+	# stacks counted below.
+	shell.seed_source = func() -> int: return 0
 	add_child_autofree(shell)
 	(shell.screen as TitleScreen).solo_requested.emit()
 	shell.session.body(1).player_input.enabled = false
