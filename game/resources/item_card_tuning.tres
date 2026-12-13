@@ -15,7 +15,8 @@ description_rows = 2
 spoil_fields = Array[StringName]([&"spoil_s"])
 spoil_left_fields = Array[StringName]([&"spoil_left_s"])
 tag_notes = Dictionary[int, PackedStringArray]({
-0: PackedStringArray("Comida: te la roban los bichos", "Food: critters steal it")
+0: PackedStringArray("Comida: te la roban los bichos", "Food: critters steal it"),
+12: PackedStringArray("Ni idea de qué es: comida o veneno", "No idea what it is: food or poison")
 })
 tool_kind_words = Dictionary[StringName, PackedStringArray]({
 &"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what is buried"),
@@ -35,6 +36,7 @@ words = Dictionary[StringName, PackedStringArray]({
 &"spoils": PackedStringArray("Se echa a perder en %s", "Spoils in %s"),
 &"spoils_left": PackedStringArray("Fresco: quedan %s de %s", "Fresh: %s left of %s"),
 &"stack": PackedStringArray("Caben %d en una casilla", "%d fit in one slot"),
+&"unknown_does": PackedStringArray("¿?", "?"),
 &"use": PackedStringArray("%s: %s", "%s: %s"),
 &"use_other": PackedStringArray("A otro: %s", "On a mate: %s"),
 &"use_needs": PackedStringArray("pide con qué %s", "needs something to %s"),

@@ -56,5 +56,6 @@ static func contents_line(inventory: Inventory, slot: InventorySlot, locale: Str
 	var parts := PackedStringArray()
 	for inner: InventorySlot in slot.bundle:
 		var item := inventory.item_for(inner.item_id)
-		parts.append("%d %s" % [inner.count, item.get_display_name(locale) if item != null else String(inner.item_id)])
+		# fruta-roja: an unnamed plant inside shows its run's look.
+		parts.append("%d %s" % [inner.count, PlantLooks.shown_name(item, inventory, locale) if item != null else String(inner.item_id)])
 	return ", ".join(parts)

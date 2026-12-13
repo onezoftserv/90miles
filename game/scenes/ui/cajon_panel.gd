@@ -99,4 +99,5 @@ func _refresh() -> void:
 # "3 Coco": a stack's count and name.
 func _stack_name(inventory: Inventory, stack: InventorySlot) -> String:
 	var item := inventory.item_for(stack.item_id)
-	return "%d %s" % [stack.count, item.get_display_name(locale) if item != null else String(stack.item_id)]
+	# fruta-roja: an unnamed plant in the locker shows its run's look.
+	return "%d %s" % [stack.count, PlantLooks.shown_name(item, inventory, locale) if item != null else String(stack.item_id)]

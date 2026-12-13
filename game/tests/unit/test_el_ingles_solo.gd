@@ -22,8 +22,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
-	# The run menu paused the solo game; a test after this one in the same process must not start
-	# paused (a net test then waits forever on frames that never come).
+	# fruta-roja (2026-12-13): the run menu froze the solo run (CoopSession.set_paused) and the test
+	# ends with it open; freeing the shell does not thaw the tree, and the next script's waits (a
+	# co-op test's join) then never ended.
 	get_tree().paused = false
 	Habla.set_locale("es")
 	WeatherManager.stop()

@@ -20,7 +20,8 @@ const HANDLED: Array[EffectData.Kind] = [
 	EffectData.Kind.SET_FLAG, EffectData.Kind.CLEAR_FLAG, EffectData.Kind.NOISE, EffectData.Kind.SMOKE,
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
-	EffectData.Kind.DECOY, EffectData.Kind.UNLOCK_KEEPSAKE, EffectData.Kind.GRANT_ROUTE,
+	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
+	EffectData.Kind.GRANT_ROUTE,
 ]
 
 
@@ -67,6 +68,11 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 				parts.append(words.line(&"effect_noise", locale))
 			EffectData.Kind.SMOKE:
 				parts.append(words.line(&"effect_smoke", locale))
+			EffectData.Kind.IDENTIFY_ITEM:
+				# fruta-roja: "Dice qué es: Noni".
+				var named: String = HudText.item_name(effect.ref_id, locale)
+				if not named.is_empty():
+					parts.append(words.line(&"effect_identify", locale) % named)
 			EffectData.Kind.TEACH_RECIPE:
 				# recetas-de-oficio: "Enseña: Calafateo".
 				var taught := GameState.content.get_entry(&"recipes", effect.ref_id)
