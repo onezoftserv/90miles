@@ -18,6 +18,8 @@ const METER: StringName = &"route_meter"
 const STATUS: StringName = &"route_status"
 const BUILD: StringName = &"route_build"
 const PASSED: StringName = &"route_passed"
+## la-esperanza: PASSED with an NPC id: the island's carrier went past by name ("Ramón siguió de largo").
+const PASSED_BY: StringName = &"route_passed_by"
 const ASKED: StringName = &"route_asked"
 const SEEN: StringName = &"route_seen"
 ## primera-hora: the first press of a launch a patrol boat would see, by day (it watches the whole
@@ -80,10 +82,16 @@ static func of_conditions(conditions: Array[ConditionData], player: PlayerBody) 
 
 
 ## The line `key` reads in `locale` with its id and number filled in, or "" for NONE or a key with no
-## line (an unknown key from a newer host reads "Ahora no se puede.").
+## line (an unknown key from a newer host reads "Ahora no se puede."). la-esperanza: PASSED naming
+## an NPC reads PASSED_BY with his name.
 static func line(key: StringName, ref: StringName, amount: int, words: HudText, locale: String = "es") -> String:
 	if key == NONE or words == null:
 		return ""
+	if key == PASSED and not ref.is_empty():
+		var npc := GameState.content.get_entry(&"npcs", ref) as NpcData
+		var by: String = words.refusal(PASSED_BY, locale)
+		if npc != null and not by.is_empty():
+			return by % npc.get_display_name(locale)
 	var form: String = words.refusal(key, locale)
 	if form.is_empty():
 		return words.refusal(NOT_NOW, locale)

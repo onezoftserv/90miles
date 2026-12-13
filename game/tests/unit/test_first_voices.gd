@@ -88,13 +88,16 @@ func test_every_line_has_its_english_and_fits_the_talk_panel() -> void:
 	var talk := _dialogue(&"ramon_talk")
 	assert_not_null(talk)
 	assert_eq(talk.npc_id, RAMON)
-	var seen: Dictionary[StringName, bool] = {}
+	var seen: Dictionary[StringName, DialogueLineData] = {}
 	var count: int = 0
 	for state: DialogueStateData in talk.states:
 		for line: DialogueLineData in state.lines:
+			# la-esperanza: a state's variant may say some of the same lines (the same line, not a copy).
+			if seen.get(line.id) == line:
+				continue
 			count += 1
 			assert_false(seen.has(line.id), "%s is one line" % line.id)
-			seen[line.id] = true
+			seen[line.id] = line
 			assert_false(line.text_es.strip_edges().is_empty(), "%s has Spanish" % line.id)
 			assert_false(line.text_en.strip_edges().is_empty(), "%s has English beside it" % line.id)
 			assert_eq(line.text_es_soft.is_empty(), line.text_en_soft.is_empty(), "%s: a soft line has both languages" % line.id)
@@ -112,7 +115,9 @@ func test_the_states_hold_what_the_spec_counts() -> void:
 	var talk := _talk()
 	var sizes: Dictionary[StringName, int] = {}
 	for state: DialogueStateData in talk.dialogue.states:
-		sizes[state.state] = state.lines.size()
+		# The plain entry of each state; a variant (la-esperanza: Ramón remembers the boat) is its own test.
+		if state.conditions.is_empty():
+			sizes[state.state] = state.lines.size()
 	var intro: int = sizes[&"greet"] + sizes[&"ramon_la_nasa_offer"]
 	assert_between(intro, 5, 7, "the first meeting is 5 to 7 lines")
 	assert_gte(sizes[&"chat"], 6, "later talks rotate 6 or more")
