@@ -34,7 +34,6 @@ const WAITS_ON: Dictionary[StringName, String] = {
 	&"well_cup": "the lighthouse chain (TASKS: Lighthouse, storm key, shipwreck reef chains)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
 	# worn item with nothing to do would be a promise the game does not keep.
-	&"military_belt": "the inventory-slots reader and the Ex-militar's starting kit (content-batch-9)",
 }
 
 ## Workbench recipes whose inputs are not all found by the last bench island, with what they wait

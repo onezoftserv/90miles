@@ -376,6 +376,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		# jaba-amarra: a bundle that cannot be opened has nowhere to put what is inside.
 		if Jaba.opens(item.uses[use_index]):
 			return text.refusal(&"jaba_no_room", locale)
+		# el-cinto: gear whose pockets are full does not come off.
+		if Equipo.wears(item.uses[use_index]) and body.inventory.pockets_full(slot):
+			return text.refusal(&"pockets_full", locale)
 		var target_name: String = session.player_name(session.peer_of(target)) if target != null and session != null else ""
 		return wasted_line(item.uses[use_index], body, target, target_name, text, locale)
 	if reason == ItemUser.Reason.CONDITION:
