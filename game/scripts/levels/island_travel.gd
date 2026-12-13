@@ -17,6 +17,11 @@ extends Node
 ## that is not the journey's island at its index (a test fixture, a dev scene) follows its layout's
 ## `next_island`; an off-graph cay that names none returns to the journey. Every arrival loosens the
 ## beached raft's lashings ("Las amarras").
+##
+## los-rumbos: a stop of the journey may be a fork, where the run seed offers more than one island
+## (Journey.offers). The party has one heading per fork (`headings`, the host's, kept by every peer):
+## every crossing that leaves goes there, whatever its route, because a session runs one live island.
+## Any player turns it at the island's arrow (RumboPost); it holds once a crossing has left.
 
 ## What the party's state asks for.
 enum Outcome {
@@ -40,6 +45,11 @@ signal journey_landed
 ## Host (marisol): a capture's outcome is about to move the whole party, onward (a release) or back
 ## (a restart). The companion keeper takes every companion on the island along.
 signal party_moving(onward: bool)
+## Every peer (los-rumbos): the party's heading for the stop of `index` is now `island_id`; `by_peer`
+## turned it (0 when nobody did: a joiner hearing the host's headings).
+signal heading_changed(index: int, island_id: StringName, by_peer: int)
+## Every peer (los-rumbos): a crossing has left the island, so the heading of the fork ahead holds.
+signal heading_held
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 ## The session's own nodes, which stay when an island's furniture goes. The world event bus is the
@@ -69,6 +79,10 @@ var landed: bool = false
 ## True on every peer once the run ended as `devuelto` (el-estrecho): the whole party was caught on
 ## the final crossing.
 var devuelto: bool = false
+## los-rumbos: the heading the party chose at each fork, by the index of the stop it is for (the
+## host's; every peer keeps the host's copy). A fork with none, or with one the run is not offered,
+## heads for its first offer (`heading_for`).
+var headings: Dictionary[int, StringName] = {}
 
 # The results of the crossings that ended since the island loaded.
 var _results: Array[CrossingResult] = []
@@ -98,6 +112,8 @@ var _salvage: Dictionary[StringName, int] = {}
 # Host (el-acta): the load about to run comes from a whole-party capture (a restart or a release), so
 # the island it builds keeps its patrol in port at first. Set by `_relocate` alone, taken by `_load`.
 var _capture_landing: bool = false
+# los-rumbos (every peer): a crossing has left the island the party is on, so its heading holds.
+var _heading_locked: bool = false
 
 
 ## The island keeper of `of_session` (its IslandTravel child, whatever its name), or null.
@@ -226,18 +242,95 @@ func check() -> Outcome:
 ## The island this one leads to (la-travesia "The journey"), or empty when leaving it ends the run:
 ## the journey's next island for an island on the journey; otherwise the layout's `next_island`, and
 ## for an off-graph cay that names none, the journey's island after the one it was reached from.
+## los-rumbos: at a fork, the journey's next island is the party's heading there (`heading_for`).
 func next_id() -> StringName:
-	if on_journey():
-		return Journey.next_island(history.current_index())
-	var named: StringName = island.layout.next_island
-	if named.is_empty() and island.layout.off_graph:
-		return Journey.next_island(history.current_index())
-	return named
+	if _leads_by_journey():
+		return heading_for(history.current_index() + 1)
+	return island.layout.next_island
 
 
-## Whether the island the party is on is the journey's island at its index.
+## Whether the island the party is on is the journey's island at its index (los-rumbos: one its stop
+## may hold).
 func on_journey() -> bool:
-	return island != null and not island.layout.off_graph and IslandSource.source_id(island.layout) == Journey.island_id(history.current_index())
+	return island != null and not island.layout.off_graph and Journey.holds(history.current_index(), IslandSource.source_id(island.layout))
+
+
+# Whether the island after this one is the journey's: on the journey, or on an off-graph cay that
+# names no next island (it returns to the journey).
+func _leads_by_journey() -> bool:
+	if island == null:
+		return false
+	return on_journey() or (island.layout.off_graph and island.layout.next_island.is_empty())
+
+
+## los-rumbos: the islands the stop after this one offers the run, the heading's first by default; more
+## than one is a fork ahead. Empty when the next island is not the journey's (a fixture, a dev scene)
+## or there is none.
+func next_offers() -> Array[StringName]:
+	if not _leads_by_journey():
+		return []
+	return Journey.offers(history.current_index() + 1, run_seed())
+
+
+## los-rumbos: whether a fork lies ahead of the island the party is on.
+func fork_ahead() -> bool:
+	return next_offers().size() > 1
+
+
+## los-rumbos: the island the party heads for at the stop of `index`: the heading chosen there while
+## the run is offered it, else the stop's first offer; empty past the journey.
+func heading_for(index: int) -> StringName:
+	var offered: Array[StringName] = Journey.offers(index, run_seed())
+	if offered.is_empty():
+		return &""
+	var chosen: StringName = headings.get(index, &"")
+	return chosen if offered.has(chosen) else offered[0]
+
+
+## los-rumbos: the island the party heads for next: its heading at the stop after this one.
+func next_heading() -> StringName:
+	return heading_for(history.current_index() + 1)
+
+
+## los-rumbos: whether the heading of the fork ahead holds: a crossing has already left this island.
+func heading_locked() -> bool:
+	return _heading_locked
+
+
+## los-rumbos, every peer: a crossing has left the island (IslandRoutes' route_started), so the heading
+## the party set out on holds until the next island.
+func lock_heading() -> void:
+	if _heading_locked:
+		return
+	_heading_locked = true
+	heading_held.emit()
+
+
+## los-rumbos, host: the player of `by_peer` turns the party's heading to the next island the fork
+## ahead offers (in the order they were dealt, wrapping). Refused (false) with no fork ahead or once a
+## crossing has left. Every peer hears the new heading.
+func turn_heading(by_peer: int) -> bool:
+	if session == null or not session.multiplayer.is_server():
+		return false
+	var offered: Array[StringName] = next_offers()
+	if offered.size() < 2 or _heading_locked:
+		return false
+	var index: int = history.current_index() + 1
+	var now: int = offered.find(heading_for(index))
+	var to: StringName = offered[(now + 1) % offered.size()]
+	_heading_set.rpc(index, String(to), by_peer)
+	return true
+
+
+# Every peer, from the host: the heading of the stop of `index` is `island_id`. The island it names
+# starts generating now, so the crossing there does not wait for it.
+@rpc("authority", "call_local", "reliable")
+func _heading_set(index: int, island_id: String, by_peer: int) -> void:
+	if not Journey.holds(index, StringName(island_id)):
+		return
+	headings[index] = StringName(island_id)
+	heading_changed.emit(index, StringName(island_id), by_peer)
+	prepare_next()
 
 
 ## Whether leaving this island is the final crossing: it is the journey's last island.
@@ -538,6 +631,7 @@ func follow(state: Dictionary) -> void:
 	var islands: Variant = state.get("islands")
 	if islands is int and islands >= 1:
 		islands_reached = islands
+	_follow_headings(state)
 	var waiting: Variant = state.get("waiting")
 	_waiting_peers.clear()
 	if waiting is Array:
@@ -546,6 +640,24 @@ func follow(state: Dictionary) -> void:
 				_waiting_peers.append(peer_id)
 	_hold_waiting()
 	prepare_next()
+
+
+# los-rumbos, client: the host's headings and whether this island's holds, from its world state. A
+# heading the stop cannot hold is dropped (the stop then heads for its first offer).
+func _follow_headings(state: Dictionary) -> void:
+	var chosen: Variant = state.get("headings")
+	if chosen is PackedStringArray:
+		headings.clear()
+		var ids: PackedStringArray = chosen
+		for k: int in ids.size():
+			var id := StringName(ids[k])
+			if Journey.holds(k + 1, id):
+				headings[k + 1] = id
+	var locked: Variant = state.get("heading_locked")
+	if locked is int:
+		_heading_locked = locked != 0
+	var index: int = history.current_index() + 1
+	heading_changed.emit(index, heading_for(index), 0)
 
 
 # What a joiner is told beyond the sky: the island, the riders waiting and the raft lying there.
@@ -562,8 +674,21 @@ func _join_extras() -> Dictionary:
 	return {
 		"island": history.current_id(), "island_index": history.current_index(),
 		"island_hash": StringName(IslandSource.hash_of(island.layout)), "waiting": waiting, "raft": integrity,
-		"islands": islands_reached,
+		"islands": islands_reached, "headings": headings_text(), "heading_locked": 1 if _heading_locked else 0,
 	}
+
+
+## los-rumbos: the party's headings as the world state carries them: one island id per stop, stop 1
+## first, empty where none was chosen, as far as the last stop with one.
+func headings_text() -> PackedStringArray:
+	var ids := PackedStringArray()
+	for index: int in headings:
+		if index < 1 or index > CoopSession.MAX_ISLAND_INDEX:
+			continue
+		while ids.size() < index:
+			ids.append("")
+		ids[index - 1] = String(headings[index])
+	return ids
 
 
 # The sturdiest raft that ended a crossing intact lies on the next island's build site; any other
@@ -724,6 +849,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 	fresh.journey_index = index
 	session.get_parent().add_child(fresh)
 	island = fresh
+	# los-rumbos: the new island's heading is free until a crossing leaves it.
+	_heading_locked = false
 	session.terrain = fresh.terrain
 	session.spawn_points = fresh.spawn_points(false)
 	_land(arrivals)

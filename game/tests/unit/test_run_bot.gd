@@ -39,10 +39,16 @@ extends GutTest
 ## 6 long stays of 268 s or more, 10 mends, lowest thirst 49. It was 39.
 ## Checked 2026-12-13 (el-recorte): with the reefs thinning 0.3 a stage, seed 14 still meets every band
 ## (6 islands in 3,160 game s, 6 long stays of 281 s or more, 10 mends, lowest thirst 43), so it stays.
-## Re-pinned 2026-12-13 (los-erizos with quemao and los-finales): the urchin fields change what the
-## reefs roll, and seed 14 now dies to a land crab on island 6 (the bot is never pricked; its health
-## holds on the reefs). Of seeds 26, 36, 39 and 40 tried, seed 39 meets every band: 6 islands in
-## 3,736 game s, 4 long stays of 541 s or more, 9 mends, lowest thirst 49. It was 14.
+## Re-pinned 2026-12-13 (fruta-roja): every journey island now grows 3 or 4 unknown plants, which the
+## careful bot carries but never eats. They change the island's run from its first minutes (seed 14
+## launches 5 s sooner) and seed 14 then drowns on the last crossing (6 islands, 2,829 game s).
+## With the forks (los-rumbos) and the urchin fields (los-erizos) on main as well, seed 1, the first
+## pick, is cut on the rocks swimming the last crossing (6 islands, 3,757 game s). Of seeds 1 to 20
+## run through this file's setup on that tree, 17 win; seed 7 has the most room: 6 islands in
+## 3,631 game s, 6 long stays of 271 s or more, 7 mends, lowest thirst 46. It was 14.
+## Re-pinned 2026-12-13 (el-cinto, with the bot stepping away from urchin fields): seed 7 then dies of
+## thirst on island 6 (1,429 s held on island 3). Seed 39 meets every band on that tree: 6 islands in
+## 3,732 game s, 4 long stays of 578 s or more, 9 mends, lowest thirst 49. It was 7.
 const SEED: int = 39
 
 

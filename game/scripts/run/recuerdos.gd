@@ -18,6 +18,9 @@ extends RefCounted
 const CONTENT_TYPE: StringName = &"items"
 ## At most this many keepsakes go into one run.
 const MAX_CHOSEN: int = 2
+## la-foto: the run flag an UNLOCK_KEEPSAKE effect sets (a favour that opens a keepsake: Ramón's photo
+## opens the fisherman's knot); `open_from_flags` opens it at the run's end.
+const UNLOCK_FLAG: String = "keepsake_%s"
 
 
 ## Every keepsake file, sorted by Spanish name.
@@ -108,6 +111,29 @@ static func newly_unlocked(perfil: Perfil, catalog: ContentCatalog = null) -> Ar
 		return opened
 	for keepsake: KeepsakeData in all(catalog):
 		if perfil.has_keepsake(keepsake.id) or not earned(keepsake, perfil, catalog):
+			continue
+		perfil.keepsakes.append(String(keepsake.id))
+		opened.append(keepsake.id)
+	if not opened.is_empty():
+		perfil.save()
+	return opened
+
+
+## la-foto: the run flag that opens keepsake `id` when the run ends.
+static func unlock_flag(id: StringName) -> StringName:
+	return StringName(UNLOCK_FLAG % String(id))
+
+
+## la-foto: opens in `perfil` every keepsake that one of a run's `flags` names (`keepsake_<id>`, set
+## by an UNLOCK_KEEPSAKE effect) and it does not hold yet; an id that is no keepsake opens nothing.
+## Saves once when something opened. Returns the ids that opened now, in `all` order. Each peer opens
+## its own profile from the flags it holds, so every player of the party gets it.
+static func open_from_flags(perfil: Perfil, flags: Dictionary[StringName, bool], catalog: ContentCatalog = null) -> Array[StringName]:
+	var opened: Array[StringName] = []
+	if perfil == null or flags.is_empty():
+		return opened
+	for keepsake: KeepsakeData in all(catalog):
+		if perfil.has_keepsake(keepsake.id) or not flags.get(unlock_flag(keepsake.id), false):
 			continue
 		perfil.keepsakes.append(String(keepsake.id))
 		opened.append(keepsake.id)

@@ -21,7 +21,8 @@ const KITS: Dictionary[StringName, Dictionary] = {
 const SKILL_LINES: Dictionary[StringName, String] = {
 	&"pescador": "Pesca: pesca más rápido y le va mejor con la nasa",
 	&"mecanico": "Construcción: balsas más rápido, remienda en la mitad del tiempo",
-	&"medico": "Medicina: cura mejor y, con ánimo, convence a los guardias",
+	# fruta-roja (2026-12-13): the Médico names every unknown plant on sight.
+	&"medico": "Medicina: cura mejor, conoce las plantas y, con ánimo, convence a los guardias",
 	&"maestro": "Navegación: lleva el rumbo en el mar y, con ánimo, convence a los guardias",
 	&"musico": "Ánimo: su música le levanta el ánimo al grupo",
 	&"ex_militar": "Sigilo y combate: hace menos ruido, pega más duro",

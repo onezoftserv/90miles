@@ -44,6 +44,8 @@ var facing: Facing = Facing.new()
 var _art: BodyArt = null
 var _slot: int = -1
 var _material: ShaderMaterial = null
+## la-pinta: the pinta the look was last composed with.
+var _pinta: String = ""
 var _tuning: HurtCueTuning = HurtCues.tuning()
 var _health_watch: MeterWatch = MeterWatch.new(_tuning.change_margin, _tuning.steady_forget_s)
 var _blink: HurtBlink = HurtBlink.new(_tuning.blink_s, _tuning.blink_hz)
@@ -103,7 +105,8 @@ func step(delta: float) -> void:
 	var body := get_parent() as PlayerBody
 	if body == null:
 		return
-	if body.look_slot != _slot:
+	if body.look_slot != _slot or body.pinta != _pinta:
+		_pinta = body.pinta
 		_show_slot(body.look_slot)
 	facing.observe(body.global_position, delta)
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
@@ -124,7 +127,7 @@ func step(delta: float) -> void:
 # Composes (or takes from the cache) the slot's look and colours the clothing in the slot's row.
 func _show_slot(slot: int) -> void:
 	_slot = slot
-	look_data = _art.look_for_slot(slot)
+	look_data = Pinta.apply(_art.look_for_slot(slot), _pinta)
 	composed = LookComposer.compose(look_data)
 	sprite.sprite_frames = composed.frames
 	if _material != null:

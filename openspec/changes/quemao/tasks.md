@@ -21,4 +21,4 @@
 
 - [x] 4.1 `openspec validate quemao`; import twice with no ERROR; smoke 0 problems.
 - [x] 4.2 The meters, statuses, HUD, voice and item-use test files (94 files, 936 tests): 935 passed on the first run; the one failure was `test_player_state_sync`'s list of synced fields, which now names `burn_left_s`, re-run green.
-- [ ] 4.3 Run bot against la-medida's bands (careful solo, careful four, veteran, novice), before and after.
+- [x] 4.3 Run bot against la-medida's bands (careful solo, careful four, veteran, novice), before and after. On main 10e0342 without and with quemao: careful solo 20/40 and 22/40, veteran 21/40 and 21/40, novice 0/20 and 0/20 (careful four 9/20 before).

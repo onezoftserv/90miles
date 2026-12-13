@@ -94,6 +94,8 @@ var list_open: Callable = func() -> bool: return false
 # Typed with the base class: a typed array of one of our own classes can leak at exit.
 var _views: Array[Control] = []
 var _inventory: Inventory = null
+# fruta-roja: the session's identify keeper, whose news redraws the slots (a plant named by anyone).
+var _names: IdentifyKeeper = null
 var _use_key: String = ""
 # The slot actions the input map defines, screen slot 1 first.
 var _slot_actions: Array[StringName] = []
@@ -260,6 +262,11 @@ func bind(player: PlayerBody, run_session: CoopSession = null) -> void:
 	if _has_body():
 		_inventory = player.inventory
 		_inventory.changed.connect(_on_inventory_changed)
+	# fruta-roja: a plant named for the party (a bite, a sight, a teammate's, the host's message)
+	# shows itself in the slots at once.
+	_names = IdentifyKeeper.find(session) if is_instance_valid(session) else null
+	if _names != null and not _names.state_changed.is_connected(_on_inventory_changed):
+		_names.state_changed.connect(_on_inventory_changed)
 	refresh()
 
 
@@ -656,6 +663,8 @@ func _update_card() -> void:
 	var held := body.inventory.slots[selected]
 	# Freshness left is read to the 10 s: the card says minutes, or seconds under two minutes.
 	var inputs: Array = [selected, held.item_id, held.count, held.uses_left, _locale(), body.inventory.tuning.weight_limit, floori(ItemCardText.spoil_left(held, card_tuning) / 10.0)]
+	# fruta-roja: an open card of an unknown plant turns into the whole card once it is named.
+	inputs.append(PlantLooks.hides(ItemUser.item_at(body, selected), body))
 	inputs.append_array(_dimming_inputs())
 	if card.visible and inputs == _card_inputs:
 		return
@@ -687,6 +696,9 @@ func _unbind() -> void:
 	if is_instance_valid(_inventory) and _inventory.changed.is_connected(_on_inventory_changed):
 		_inventory.changed.disconnect(_on_inventory_changed)
 	_inventory = null
+	if is_instance_valid(_names) and _names.state_changed.is_connected(_on_inventory_changed):
+		_names.state_changed.disconnect(_on_inventory_changed)
+	_names = null
 
 
 func _on_inventory_changed() -> void:
@@ -741,7 +753,7 @@ func _show_slots() -> void:
 		var held := body.inventory.slots[i]
 		var item: ItemData = body.inventory.item_for(held.item_id) if not held.is_empty() else null
 		var view := _views[i] as StripSlot
-		view.show_item(item, held, _slot_key(i, locale), locale)
+		view.show_item(item, held, _slot_key(i, locale), locale, PlantLooks.look_for(item, body))
 		view.tooltip_text = _tooltip(i, item, locale)
 
 
@@ -780,9 +792,14 @@ func _show_line() -> void:
 			# damage-feedback (inventory-hud "Effect line"): what that use does, on the notice row.
 			# salpreso: for food that has turned, the line shows what it gives now.
 			effects = EffectLine.text(Spoilage.action_for(item.uses[plan.use_index], Spoilage.state_at(body, selected)), body, plan.target, text, locale)
+			# fruta-roja (inventory-hud "An unknown plant on the HUD"): what an unnamed plant does is
+			# the gamble, so the line says so and nobody "needs it more".
+			var unnamed: bool = PlantLooks.hides(item, body)
+			if unnamed:
+				effects = text.line(&"unknown_effect", locale)
 			# coop-hands "Who needs it more": a drink or a meal on yourself that a teammate nearby
 			# needs more says so in the effect line's place; nothing is refused.
-			if plan.target == null and session != null and is_instance_valid(session):
+			if not unnamed and plan.target == null and session != null and is_instance_valid(session):
 				var needier := HandOver.needier(body, item.uses[plan.use_index], session, _party)
 				if needier != null:
 					effects = text.line(&"needs_more", locale) % session.player_name(session.peer_of(needier))
@@ -792,7 +809,7 @@ func _show_line() -> void:
 			if not stays.is_empty():
 				effects = stays
 		# salpreso (inventory-hud "Freshness on the item line"): "Pescado crudo (pasado)".
-		line = item_line_text(Spoilage.label(item.get_display_name(locale), Spoilage.state_at(body, selected), text, locale), _use_key, verb, teammate)
+		line = item_line_text(Spoilage.label(PlantLooks.shown_name(item, body, locale), Spoilage.state_at(body, selected), text, locale), _use_key, verb, teammate)
 		# coop-hands "Hand-over": the give key, while a teammate stands in reach (never solo).
 		var to := give_receiver() if not at_sea() else null
 		if to != null:
@@ -844,5 +861,5 @@ func _tooltip(index: int, item: ItemData, locale: String) -> String:
 		return ""
 	var plan := UsePlan.choose(body, index, session)
 	if plan.use_index < 0:
-		return item.get_display_name(locale)
-	return "%s%s%s" % [item.get_display_name(locale), SEPARATOR, text.slot_use_verb(item.uses[plan.use_index], body.inventory.slots[index], locale)]
+		return PlantLooks.shown_name(item, body, locale)
+	return "%s%s%s" % [PlantLooks.shown_name(item, body, locale), SEPARATOR, text.slot_use_verb(item.uses[plan.use_index], body.inventory.slots[index], locale)]

@@ -37,6 +37,7 @@ stack_size = 5
 weight = 0.1
 uses = Array[ExtResource("5_sloi3")]([SubResource("Resource_kkxsu")])
 identify_group = 3
+identified_on_sight_by = Array[StringName]([&"ex_militar"])
 id = &"tabaco_silvestre"
 name_es = "Tabaco silvestre"
 name_en = "Wild tobacco"

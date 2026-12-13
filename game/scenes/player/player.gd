@@ -67,6 +67,9 @@ var swim_energy_factor: float = 1.0
 ## its clothing colour and look. A plain field, never replicated; set before the body enters the
 ## tree. Solo is slot 0.
 var look_slot: int = 0
+## la-pinta: the look this player picked (Pinta, "" for the slot's own), from the spawn data on
+## every peer. Drawing only.
+var pinta: String = ""
 ## The background this player plays (a BackgroundData id), read by the persuasion check
 ## (guardacostas-capture, ConditionData BACKGROUND_PRESENT). Empty until the backgrounds change ships
 ## a way to pick one; host state, never sent.

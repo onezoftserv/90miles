@@ -358,6 +358,10 @@ func _place_raft_site() -> void:
 # A launched raft is used up and a fresh site takes its place, so whoever stays can build again. An
 # unfinished mend or fitting on it ends first, giving its deposits back (island-stop).
 func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
+	# los-rumbos: a crossing has left by any route, so the party's heading holds until the next island.
+	var keeper := IslandTravel.of(_session)
+	if keeper != null:
+		keeper.lock_heading()
 	# tarp-sail, gulf-stream: the raft's variants (under sail, in the Gulf Stream) launch it too.
 	var route := GameState.content.get_entry(&"routes", route_id) as RouteData
 	if route == null or route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.starter_id != RAFT_RECIPE_ID:
@@ -394,6 +398,9 @@ func place_pickups(session: CoopSession) -> void:
 			RouteFinds.furnish(session, built, layout, journey_index, routes.offered)
 		# agua-dulce: the solar still's nailon by the reef's empty raft, one per player there now.
 		NailonFinds.furnish(session, built, layout, journey_index, session.island_difficulty().players)
+		# fruta-roja: the identify game's plants on the dune and the scrub, after the furnishings and on
+		# cells the layout's own pick-ups (laid by _grow_party below) never use.
+		Matas.furnish(session, built, layout, journey_index)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()

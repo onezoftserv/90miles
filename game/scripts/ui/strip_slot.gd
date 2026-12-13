@@ -113,7 +113,8 @@ func _ready() -> void:
 const SPOIL_TINTS: Array[Color] = [Color(1, 1, 1), Color(0.8, 0.86, 0.55), Color(0.55, 0.5, 0.35)]
 
 ## Shows `held` (an empty slot when `item` is null) with `key` top-left while selected ("" for none).
-func show_item(item: ItemData, held: InventorySlot, key: String, locale: String = Habla.locale) -> void:
+## fruta-roja: `look`, when given, is the run's look an unknown plant shows instead of itself.
+func show_item(item: ItemData, held: InventorySlot, key: String, locale: String = Habla.locale, look: PlantLook = null) -> void:
 	_key = key
 	if item == null or held.is_empty():
 		icon.texture = null
@@ -122,11 +123,13 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 		count_label.text = ""
 		_last_use = false
 	else:
-		icon.texture = item.sprite
-		icon.visible = item.sprite != null
+		var sprite: Texture2D = look.sprite if look != null else item.sprite
+		icon.texture = sprite
+		icon.visible = sprite != null
 		# salpreso: food that has turned shows it on its icon (drawing only).
 		icon.modulate = SPOIL_TINTS[Spoilage.state(item, held)]
-		name_label.text = "" if item.sprite != null else item.get_display_name(locale).left(LETTERS)
+		var shown: String = look.get_display_name(locale) if look != null else item.get_display_name(locale)
+		name_label.text = "" if sprite != null else shown.left(LETTERS)
 		count_label.text = count_text(held.count, item.durability, held.uses_left)
 		_last_use = held.count <= 1 and item.durability > 1 and held.uses_left == 1
 	var worn_now: bool = item != null and not held.is_empty() and held.worn

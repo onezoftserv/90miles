@@ -57,6 +57,10 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		actor.inventory.spend_use(actor.inventory.slots.find(slot))
 	elif action.spends_use:
 		actor.inventory.remove_id(slot.item_id, 1)
+	# fruta-roja (crafting-inventory "What names a plant"): a finished use of an unknown plant names
+	# it for the party.
+	if PlantLooks.is_plant(item):
+		IdentifyKeeper.name_for(actor, item.id)
 	return true
 
 
@@ -88,8 +92,10 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 		if actor.inventory.pockets_full(slot_index):
 			return Reason.NOTHING_TO_DO
 		return Reason.OK if item.equip_slot != ItemData.EquipSlot.NONE else Reason.NOTHING_TO_DO
-	# An item that leaves a remainder (a conch's horn) always gives something.
-	if item.remainder_item_id.is_empty() and UseOutcome.changes_nothing(action, actor, target):
+	# An item that leaves a remainder (a conch's horn) always gives something. fruta-roja: an unknown
+	# plant the party does not know is never "nothing to do": eating it is the test, and a refusal
+	# at full meters would tell a safe fruit from the manchineel.
+	if item.remainder_item_id.is_empty() and not PlantLooks.hides(item, actor) and UseOutcome.changes_nothing(action, actor, target):
 		return Reason.NOTHING_TO_DO
 	return Reason.OK
 
