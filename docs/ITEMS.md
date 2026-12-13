@@ -94,9 +94,9 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Cuchillo (knife) | Open coconuts, cut nets, craft; weapon 10 dmg | 40 uses | Hut, grandfather keepsake |
 | Machete | Weapon 20 dmg, cut mangrove paths, open coconuts | 60 | The tide cave's chamber on the reefs (`todo-aparece`); ex-militar start and wrecks once built |
 | Botella rota (broken bottle) | Weapon 8 dmg; a cut that does not kill bleeds the creature 1 health a second for 10 s, under a net and asleep too, and that death is a kill (`la-herida`); shiny | 5 | Buried caches from the sandbar on (`todo-aparece`); wrecks once built; the desperate weapon |
-| Spear | Fish in shallows; weapon 12 dmg; shark nose hit | 30 | Craft at the bench: driftwood + a blade, 15 s (`todo-aparece`) |
-| Fishing line + hook | Fish from shore or raft | 25 | Pescador start, Ramón, traps |
-| Lure (shiny) | Fish ×2 rate; attracts barracuda when swimming | — | Wrecks |
+| Spear | Fish in shallows (`la-pesquera`: a 3 s strike in shallows, brackish water or on a reef flat, 2 energy and a use, a raw fish on 35%); weapon 12 dmg; shark nose hit | 30 | Craft at the bench: driftwood + a blade, 15 s (`todo-aparece`) |
+| Fishing line + hook | Fish from shore or raft (`la-pesquera`: from any cell with deep water within 2 tiles, an 8 s wait, a raw fish on half of them for a use; no bite costs nothing. At sea, the stern line of `pesca-de-arrastre`) | 25 | Pescador start, Ramón, traps |
+| Lure (shiny) | Fish ×2 rate (carried: the shore line waits half as long, the stern line gets more bites); attracts barracuda when swimming | — | Wrecks |
 | Net | In hand: cast in the shallows (5 s, 0–3 fish), or thrown over night crabs it tangles them 8 s, tears 3 uses and must be untangled (`enredado`) | 15 | Washed up on about 1 island in 3; captain's chest, Ramón |
 | Snare | Catches hutía, crabs overnight | 10 | Craft at the bench: driftwood + rope, 10 s (`todo-aparece`) |
 | Pliers | Pull nails, open cans, repair; building ×1.5 | 50 | Buried caches, rare (`todo-aparece`); Mecánico start once built |

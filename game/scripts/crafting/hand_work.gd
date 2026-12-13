@@ -8,6 +8,11 @@ extends Interactable
 ##   the net and leaves it tangled.
 ## - CAST: standing in the shallows: a timed hold that brings up fish, for one use and some energy.
 ## - UNTANGLE: the tangled net in hand: a longer hold that makes it a net again.
+## la-pesquera (crafting-inventory "The spear in hand", "The line in hand"), after the net's verbs:
+## - SPEAR: a spear in hand, standing in the wading water: a timed strike, for one use and some
+##   energy, that brings up a fish on the tuning's share of strikes.
+## - LINE: a line in hand, with deep water near: a timed wait that brings up a fish on the tuning's
+##   share of holds, for one use of the line only when one bites. The lure carried shortens it.
 ## It only reports the hold; the host does the work when the hold completes.
 
 enum Verb {
@@ -15,6 +20,8 @@ enum Verb {
 	CAST,
 	THROW,
 	UNTANGLE,
+	SPEAR,
+	LINE,
 }
 
 const NODE_NAME: StringName = &"HandWork"
@@ -22,8 +29,10 @@ const PROMPTS: Dictionary[int, StringName] = {
 	Verb.CAST: &"net_cast",
 	Verb.THROW: &"net_throw",
 	Verb.UNTANGLE: &"net_untangle",
+	Verb.SPEAR: &"spear_fish",
+	Verb.LINE: &"line_fish",
 }
-## A throw is urgent: it goes before anything else in reach. The other two wait behind everything.
+## A throw is urgent: it goes before anything else in reach. The others wait behind everything.
 const THROW_PRIORITY: int = 2
 const IDLE_PRIORITY: int = -1
 
@@ -68,6 +77,12 @@ func hold_time_for(by: Node) -> float:
 			return tuning.throw_hold_s
 		Verb.UNTANGLE:
 			return tuning.untangle_hold_s
+		Verb.SPEAR:
+			return tuning.spear_hold_s / Practica.fishing_factor(by as PlayerBody)
+		Verb.LINE:
+			# la-pesquera: the lure carried makes the fish bite sooner (its line-fishing rate).
+			var rate: float = maxf(Equipo.factor(by, ModifierData.Stat.LINE_FISH_RATE, ModifierData.Context.ON_LAND), 0.01)
+			return tuning.line_hold_s / (Practica.fishing_factor(by as PlayerBody) * rate)
 	return hold_time_s
 
 
@@ -92,13 +107,32 @@ func verb_for(by: Node) -> Verb:
 		return Verb.NONE
 	if item.id == tuning.tangled_id:
 		return Verb.UNTANGLE
-	if not item.capabilities.has(DataEnums.Capability.NET_FISH):
+	if item.capabilities.has(DataEnums.Capability.NET_FISH):
+		if nearest_thief(body) != null:
+			return Verb.THROW
+		if body.terrain != null and tuning.cast_terrain.has(body.terrain.terrain_at(body.cell())):
+			return Verb.CAST
 		return Verb.NONE
-	if nearest_thief(body) != null:
-		return Verb.THROW
-	if body.terrain != null and tuning.cast_terrain.has(body.terrain.terrain_at(body.cell())):
-		return Verb.CAST
+	if item.capabilities.has(DataEnums.Capability.SPEAR_FISH):
+		if body.terrain != null and tuning.spear_terrain.has(body.terrain.terrain_at(body.cell())):
+			return Verb.SPEAR
+		return Verb.NONE
+	if item.capabilities.has(DataEnums.Capability.LINE_FISH) and near_deep_water(body):
+		return Verb.LINE
 	return Verb.NONE
+
+
+## la-pesquera: whether deep water lies within the tuning's reach of where `body` stands.
+func near_deep_water(body: PlayerBody) -> bool:
+	if body == null or body.terrain == null:
+		return false
+	var reach: int = maxi(tuning.line_reach_tiles, 0)
+	var here: Vector2i = body.cell()
+	for dy: int in range(-reach, reach + 1):
+		for dx: int in range(-reach, reach + 1):
+			if body.terrain.terrain_at(here + Vector2i(dx, dy)) == DataEnums.Terrain.DEEP:
+				return true
+	return false
 
 
 ## The nearest thieving creature of `body`'s world within the throw range that is not tangled yet.
@@ -126,6 +160,10 @@ func work(body: PlayerBody) -> Verb:
 			_throw(body, slot)
 		Verb.UNTANGLE:
 			_swap(body, slot, tuning.untangled_id)
+		Verb.SPEAR:
+			_strike(body, slot)
+		Verb.LINE:
+			_wait_line(body, slot)
 	return verb
 
 
@@ -139,6 +177,33 @@ func _cast(body: PlayerBody, slot: int) -> void:
 		body.inventory.add(tuning.cast_item_id, caught)
 		# la-practica: a cast that brought something up is Pesca practice.
 		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
+
+
+# la-pesquera: one strike of the spear: the energy and one use, caught or not, and a fish on the
+# tuning's share of strikes (what does not fit is lost).
+func _strike(body: PlayerBody, slot: int) -> void:
+	body.meters.spend_energy(tuning.spear_energy)
+	body.inventory.spend_use(slot)
+	if _roll() < tuning.spear_chance:
+		if body.inventory.add(tuning.cast_item_id, 1) > 0:
+			# la-practica: a catch by hand in the shallows is Pesca practice, like the net's.
+			Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.CAST_CATCH)
+
+
+# la-pesquera: one wait at the line from the shore: on the tuning's share a fish bit, one fish and
+# one use of the line; no bite costs nothing.
+func _wait_line(body: PlayerBody, slot: int) -> void:
+	if _roll() >= tuning.line_chance:
+		return
+	body.inventory.spend_use(slot)
+	if body.inventory.add(tuning.cast_item_id, 1) > 0:
+		# la-practica: a fish on the line, like the stern line's.
+		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.LINE_CATCH)
+
+
+# The dice, 0 to 1 (a test's `roll` when it set one).
+func _roll() -> float:
+	return roll.call() as float if roll.is_valid() else randf()
 
 
 func _rolled_count() -> int:

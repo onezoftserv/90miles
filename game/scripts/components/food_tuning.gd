@@ -34,6 +34,22 @@ const PATH: String = "res://resources/food_tuning.tres"
 ## Weights of bringing up 0, 1, 2... units; never more than the net's catch_per_use.
 @export var cast_weights: PackedInt32Array = PackedInt32Array()
 
+@export_group("Spear and line")
+## la-pesquera: terrains a spear strikes fish from (the wading water).
+@export var spear_terrain: Array[DataEnums.Terrain] = []
+## Seconds interact is held for one strike of the spear.
+@export var spear_hold_s: float = 3.0
+## Energy a strike costs.
+@export var spear_energy: float = 2.0
+## Share of strikes that bring up one fish (the item is `cast_item_id`).
+@export_range(0.0, 1.0) var spear_chance: float = 0.35
+## The line is cast from any cell with deep water this near (tiles, either axis).
+@export var line_reach_tiles: int = 2
+## Seconds interact is held for one cast of the line from the shore (divided by the carried line-fishing rate).
+@export var line_hold_s: float = 8.0
+## Share of the line's holds a fish bites on (one fish, one use of the line).
+@export_range(0.0, 1.0) var line_chance: float = 0.5
+
 @export_group("Net over a pack")
 ## A thieving creature this near (tiles) can have the net thrown over it.
 @export var throw_range_tiles: float = 4.0
