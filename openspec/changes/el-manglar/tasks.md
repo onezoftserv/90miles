@@ -38,9 +38,9 @@
 - [x] 6.2 `test_el_manglar_solo.gd`: 1 player, offline, through the shell: turn the post on the coast cay, land on island 3 `mangrove_maze` (the row names "Los cayos"); walk the roots at half speed, hidden; heat falls in the roots at noon and the rain still soaks; no fire on mangrove, but on the hammock and the sand; bail and mend the skiff and leave in it
 - [x] 6.3 `test_el_manglar_net.gd`: host and client: the client's walk through the roots matches the host's; the client mends the skiff through the host and both see each step; a joiner sees the skiff's care
 - [x] 6.4 Run bot: headings joined by `+` (`--heading=mangrove_maze+main`), the roots weighed 2 in its land walk; `test_run_bot.gd` passes (re-pin in the GUT context if the fork moves its seed)
-- [ ] 6.5 Bands: seeds 1–40 solo and 1–20 four with `--heading=main` and `--heading=mangrove_maze`; record in this design, tune if out of band
-- [ ] 6.6 Import twice, smoke run, the related unit tests and `openspec validate el-manglar`
+- [x] 6.5 Bands: seeds 1–40 solo and 1–20 four with `--heading=main` and `--heading=mangrove_maze`; record in this design, tune if out of band
+- [x] 6.6 Import twice, smoke run, the related unit tests and `openspec validate el-manglar`
 
 ## 7. Docs
 
-- [ ] 7.1 `docs/ISLANDS.md` §3 (built as) and run structure, `docs/GAME_DESIGN.md` run length, `TASKS.md` (the mangrove ticked, follow-ups listed); tell the croc-boss thread where the skiff lies
+- [x] 7.1 `docs/ISLANDS.md` §3 (built as) and run structure, `docs/GAME_DESIGN.md` run length, `TASKS.md` (the mangrove ticked, follow-ups listed); tell the croc-boss thread where the skiff lies

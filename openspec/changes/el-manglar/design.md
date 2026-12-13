@@ -109,4 +109,15 @@ The bot walks the roots at their speed (its body runs the same rules) and weighs
 
 ## Bands
 
-To measure with the run bot on main plus this change: seeds 1–40 solo (careful, no-still, veteran, novice) and 1–20 four, with `--heading=main` (the reef at 3) and `--heading=mangrove_maze`.
+Measured on main 04f362ea plus this change (run bot, `--heading=main`, the reef at 3, against `--heading=mangrove_maze+main`, the mangrove always taken at 3 and the main line after it), the same seeds both ways; careful = `--policies=attentive --sight=11`.
+
+| Lane | Seeds | Mangrove at 3 | Reef at 3 | Seeds only the mangrove wins / only the reef | Sign test |
+| --- | --- | --- | --- | --- | --- |
+| Careful, solo | 1–40 | 21 | 24 | 5 / 8 | p 0.58 |
+| Careful, solo, no still (`--water=0`) | 1–40 | 21 | 17 | 11 / 7 | p 0.48 |
+| Veteran (`--meta=0`), solo | 1–40 | 21 | 18 | 8 / 5 | p 0.58 |
+| Novice, solo | 1–20 | 0 | (main: 0 of 20) | | |
+| Careful, four | 1–20 | 9 | 11 | 2 / 4 | p 0.69 |
+| Veteran, four | 1–20 | 11 | 13 | 3 / 5 | p 0.73 |
+
+No lane moves beyond chance, and every lane holds its band with the mangrove always taken: careful 53% (35–55%), veteran 53% solo and 55% four (at most 65%), novice 0% (at most 15%). The losses are thirst as on the reef (14 of 19 careful solo losses); the roots' slower errands cost no more runs than the reef's sharks and morays. No tuning.
