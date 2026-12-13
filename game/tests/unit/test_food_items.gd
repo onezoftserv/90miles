@@ -216,11 +216,13 @@ func test_seawater_and_rum_never_revive() -> void:
 func test_food_numbers() -> void:
 	_first_use_is(&"crab_raw", [_add(M.HUNGER, 20.0), _poison(0.3)])
 	_first_use_is(&"crab_cooked", [_add(M.HUNGER, 25.0)])
-	_first_use_is(&"fish_raw", [_add(M.HUNGER, 30.0), _poison(0.3)])
-	_first_use_is(&"fish_cooked", [_add(M.HUNGER, 35.0)])
-	_first_use_is(&"lobster", [_add(M.HUNGER, 35.0)])
-	_first_use_is(&"oysters", [_add(M.HUNGER, 12.0), _add(M.THIRST, 2.0)])
-	_first_use_is(&"conch", [_add(M.HUNGER, 25.0)])
+	# Re-pinned 2026-12-13 (la-marea-roja): the sea's food carries the red tide's poison too, a 60%
+	# roll that only fires while the run flag `marea_roja` is set (its condition, not pinned here).
+	_first_use_is(&"fish_raw", [_add(M.HUNGER, 30.0), _poison(0.3), _poison(0.6)])
+	_first_use_is(&"fish_cooked", [_add(M.HUNGER, 35.0), _poison(0.6)])
+	_first_use_is(&"lobster", [_add(M.HUNGER, 35.0), _poison(0.6)])
+	_first_use_is(&"oysters", [_add(M.HUNGER, 12.0), _add(M.THIRST, 2.0), _poison(0.6)])
+	_first_use_is(&"conch", [_add(M.HUNGER, 25.0), _poison(0.6)])
 	_first_use_is(&"bird_eggs", [_add(M.HUNGER, 10.0)])
 	# Re-pinned 2026-12-10 (cooling-food "Cooling food"): fruit also lowers Calor at once.
 	_first_use_is(&"sea_grapes", [_add(M.HUNGER, 5.0), _add(M.HEAT, -4.0)])
@@ -247,8 +249,18 @@ func test_raw_food_cooks_into_its_safe_form() -> void:
 	for raw: StringName in pairs:
 		assert_eq(_item(raw).cooks_into, pairs[raw])
 		assert_eq(_item(raw).cook_time_s, 20.0, "%s cooks in 20 s" % raw)
+		# Re-pinned 2026-12-13 (la-marea-roja): cooking takes the raw poison away; the red tide's,
+		# gated on its run flag, is the only poison a cooked piece may carry.
 		for effect: EffectData in _all_effects(_item(pairs[raw])):
-			assert_ne(effect.status, ST.POISON, "%s is safe" % pairs[raw])
+			if effect.status == ST.POISON:
+				assert_true(_red_tide_only(effect), "%s is safe outside the red tide" % pairs[raw])
+
+
+func _red_tide_only(effect: EffectData) -> bool:
+	for condition: ConditionData in effect.conditions:
+		if condition.kind == ConditionData.Kind.FLAG_SET and condition.ref_id == MareaRoja.FLAG:
+			return true
+	return false
 
 
 func test_oysters_cut_hands_without_gloves() -> void:
