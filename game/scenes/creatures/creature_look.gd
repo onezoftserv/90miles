@@ -25,6 +25,8 @@ const STIR_STEPS: Array[StringName] = [&"rustle", &"alert", &"swarm"]
 @export var art: CreatureArt
 
 var _anim: CreatureAnim = CreatureAnim.new()
+## palmas-al-viento: the palms' lean numbers, for a creature perched on a leaning crown.
+var _art_tuning: ArtTuning = ArtTuning.standard()
 ## el-rebote: the drawn creature's squash and stretch: a blow squashes it, a windup crouches it
 ## (anticipation) and its release stretches it (the lunge). Read from the synced `hit_serial` and
 ## `windup`, so every peer draws the same beats.
@@ -148,7 +150,9 @@ func _place(entry: CreatureArtEntry, state: StringName, frame_height: float) -> 
 	var airborne: bool = entry.airborne_states.has(String(state))
 	position = Vector2(0.0, PERCH_SORT_PX if perched else 0.0)
 	var feet: float = -entry.perch_lift_px if perched else entry.foot_px - (entry.air_lift_px if airborne else 0.0)
-	sprite.position = Vector2(0.0, feet - frame_height / 2.0 - position.y)
+	# palmas-al-viento D6: a perched creature's feet stay on its palm's crown as the crown leans.
+	var lean: Vector2 = _crown_lean(entry) if perched else Vector2.ZERO
+	sprite.position = Vector2(lean.x, feet - frame_height / 2.0 - position.y + lean.y)
 	shadow.visible = entry.has_shadow and not perched and not entry.water_line
 	if shadow.size != entry.shadow_size:
 		shadow.size = entry.shadow_size
@@ -162,6 +166,17 @@ func _place(entry: CreatureArtEntry, state: StringName, frame_height: float) -> 
 		water.shader = WATERLINE_SHADER
 		sprite.material = water
 	water.set_shader_parameter(&"water_line_y", entry.water_line_px - frame_height / 2.0)
+
+
+# palmas-al-viento D6: how far the leaning crown carries a perched creature's feet from where they
+# stand on an upright palm. The palm is the one whose trunk base is the creature's position.
+func _crown_lean(entry: CreatureArtEntry) -> Vector2:
+	var creature := get_parent() as Node2D
+	if creature == null:
+		return Vector2.ZERO
+	var perch := Vector2(0.0, -entry.perch_lift_px)
+	var skew: float = PalmWind.skew_now(PalmWind.cell_of(creature.global_position), _art_tuning)
+	return PalmWind.crown_offset(perch, skew) - perch
 
 
 func _show_nothing() -> void:

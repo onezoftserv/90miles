@@ -31,7 +31,8 @@ enum ChanceScope {
 	PER_PARENT_STATE,
 }
 
-## Warning cue shown before it starts.
+## Warning cue shown before it starts. Read today: HORIZON_LINE (a warned weather's line on the
+## horizon, WorldSky) and PALMS_LEAN (the palms lean while it is warned or blows, PalmWind).
 enum Tell {
 	NONE,
 	WHITE_SKY,

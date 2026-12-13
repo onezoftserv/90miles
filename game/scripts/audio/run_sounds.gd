@@ -160,8 +160,10 @@ func _on_rattled() -> void:
 # --- world events ----------------------------------------------------------------------------------
 
 func _step_ambience() -> void:
-	var squall: bool = RunAmbience.is_squall(weather_source.call(), bank)
-	var levels: Dictionary[StringName, float] = RunAmbience.levels(riding() != null, phase_source.call(), squall, bank)
+	var weather_id: StringName = weather_source.call()
+	var squall: bool = RunAmbience.is_squall(weather_id, bank)
+	var breeze: bool = RunAmbience.is_breeze(weather_id, bank)
+	var levels: Dictionary[StringName, float] = RunAmbience.levels(riding() != null, phase_source.call(), squall, bank, breeze)
 	for id: StringName in levels:
 		_out().set_loop_level(id, levels[id])
 

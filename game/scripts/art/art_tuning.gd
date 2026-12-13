@@ -59,6 +59,15 @@ const STANDARD_PATH: String = "res://resources/art_tuning.tres"
 ## time, and the most a rock's or debris's collar may reach past its body a side, in px.
 @export var hazard_fps: float
 @export var hazard_collar_px: int
+## palmas-al-viento D3-D5: in a weather that tells PALMS_LEAN a palm's crown leans downwind by
+## `palm_lean_rad` (a skew about its trunk base), easing in over the weather's first
+## `palm_lean_ease_s` and out over its last, and sways `palm_sway_rad` either side of the lean every
+## `palm_sway_period_s` of the day clock (a whole number of sways per 720 s day, so the day's wrap
+## never jerks a crown).
+@export var palm_lean_rad: float
+@export var palm_lean_ease_s: float
+@export var palm_sway_rad: float
+@export var palm_sway_period_s: float
 ## One pixel per colour: DawnBringer's 32 and the added colours (at most 64 in all).
 @export var master_palette: Texture2D
 ## Row 0 the clothing key ramp, rows 1-4 the look slots azul, rojo, amarillo and verde; columns

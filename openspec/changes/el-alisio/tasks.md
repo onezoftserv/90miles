@@ -25,4 +25,4 @@ Built on 2026-12-12 after `tarp-sail` (its tasks 4.2). Archive it after `tarp-sa
 
 ## 5. Later
 - [ ] 5.1 Weights for the chains still to build (mangrove, rock, lighthouse, storm, shipwreck, final)
-- [ ] 5.2 A light wind loop on the island while the trade wind blows (`el-ambiente`'s bank), and the palms leaning (`Tell.PALMS_LEAN`)
+- [x] 5.2 A light wind loop on the island while the trade wind blows (`el-ambiente`'s bank), and the palms leaning (`Tell.PALMS_LEAN`): built by `palmas-al-viento` (2026-12-13)
