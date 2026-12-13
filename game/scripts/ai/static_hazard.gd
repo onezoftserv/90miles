@@ -1,0 +1,79 @@
+class_name StaticHazard
+extends CreatureBrain
+## A hazard that never moves and hurts whoever steps on it (los-erizos: a field of sea urchins on the
+## reef flats). SET while nobody is on it. A player on foot or wading (not swimming over it, not
+## dead) within its attack range is PRICKED: the data's damage and bleeding (CreatureWorld.strike),
+## unless one of its ITEM_WORN → NEGATE counters holds (tire sandals on the feet), and then it
+## BRISTLEs for `retreat_time_s`, while that player cannot be pricked again, so a player who keeps
+## standing in it is pricked once per bristle, not every frame. It never chases. Struck, it breaks
+## like any creature (its health).
+##
+## Borrowed (los-erizos design.md): Shattered Pixel Dungeon's floor traps that fire on whoever steps
+## on them, here visible and lasting; Don't Starve Together's worn-item immunity (the beekeeper hat).
+
+enum State {
+	SET,
+	BRISTLE,
+}
+
+## Fallback touch reach in tiles when its data has none.
+const DEFAULT_TOUCH_TILES: float = 0.55
+## Fallback bristle when its data has no retreat time.
+const DEFAULT_BRISTLE_S: float = 3.0
+
+## How many pricks it has given (tests read it).
+var pricks: int = 0
+## How many times worn gear stopped a prick (tests read it).
+var negated: int = 0
+
+var _bristle_left_s: float = 0.0
+## Instance id of each player pricked or shielded in this bristle.
+var _spared: Dictionary[int, bool] = {}
+
+
+func names() -> Array[StringName]:
+	return [&"SET", &"BRISTLE"]
+
+
+## It stays where it grew.
+func can_stand(creature: Creature, _world: CreatureWorld, position: Vector2) -> bool:
+	return position.distance_to(creature.nest) < 1.0
+
+
+func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
+	if state == State.BRISTLE:
+		_bristle_left_s -= delta
+		if _bristle_left_s <= 0.0:
+			_spared.clear()
+			enter(State.SET)
+	for body: PlayerBody in touching(creature, world):
+		var key: int = body.get_instance_id()
+		if _spared.has(key):
+			continue
+		_spared[key] = true
+		if CreatureWorld.wears_negator(creature.data, body):
+			negated += 1
+			continue
+		world.strike(body, creature.data)
+		pricks += 1
+		if body.global_position != creature.position:
+			creature.facing = (body.global_position - creature.position).normalized()
+		_bristle_left_s = maxf(creature.data.retreat_time_s, 0.5) if creature.data.retreat_time_s > 0.0 else DEFAULT_BRISTLE_S
+		enter(State.BRISTLE)
+
+
+## The players standing or wading on it now: within its reach, alive, not swimming over it.
+func touching(creature: Creature, world: CreatureWorld) -> Array[PlayerBody]:
+	var reach_px: float = (creature.data.attack_range_tiles if creature.data.attack_range_tiles > 0.0 else DEFAULT_TOUCH_TILES) * CreatureNav.TILE
+	var found: Array[PlayerBody] = []
+	for body: PlayerBody in world.players():
+		if body.meters.dead or CreatureWorld.is_swimming(body):
+			continue
+		if body.global_position.distance_to(creature.position) <= reach_px:
+			found.append(body)
+	return found
+
+
+## Seconds left of its bristle (0 while set).
+func bristle_left_s() -> float:
+	return _bristle_left_s if state == State.BRISTLE else 0.0

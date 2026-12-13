@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Dos suelas cortás de una goma de carro y amarrás con soga. Feas, pero ni el erizo pasa."
+description_en = "Two soles cut from a car tire and tied on with rope. Ugly, but not even an urchin gets through."
+inputs = Dictionary[StringName, int]({
+&"rope": 1,
+&"tire": 1
+})
+tools = Array[int]([5])
+time_s = 12.0
+work_energy_per_s = 0.4
+exhausted_work_factor = 0.25
+output_item_id = &"sandals"
+id = &"chancletas"
+name_es = "Chancletas de goma"
+name_en = "Tire sandals"

@@ -214,6 +214,16 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "erizos",
+      "size": [64, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "erizos.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

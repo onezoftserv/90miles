@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/erizos_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_reef"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([3])
+terrain = Array[int]([1])
+count = Vector2i(2, 3)
+extra_from_stage = 4
+
+[sub_resource type="Resource" id="Resource_sandals"]
+script = ExtResource("3_counter")
+trigger = 4
+item_ids = Array[StringName]([&"sandals"])
+response = 5
+duration_s = -1.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"erizos"
+name_es = "Erizos"
+name_en = "Sea urchins (erizos)"
+sight_line_es = "Bolitas negras con púas: erizos. Descalzo por ahí, ni loco."
+sight_line_en = "Little black balls with spines: erizos. Barefoot through there? No way."
+description_es = "Un manchón de erizos negros pegaos al fondo de la orilla. No se mueven, pero el que los pisa se queda con las púas adentro y sangrando un rato."
+description_en = "A patch of black urchins stuck to the bottom of the shallows. They don't move, but whoever steps on them keeps the spines inside and bleeds a while."
+hint_es = "Rodéalos, o pasa nadando por encima. Con chancletas de goma puestas, písalos que no pasa na'."
+hint_en = "Go round them, or swim over. With tire sandals on, step right on them and nothing happens."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 3
+damage = 5.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 0.55
+domains = Array[int]([1])
+behavior = 8
+disposition = 3
+visibility = 0
+retreat_time_s = 3.0
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_sandals")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_reef")])
+hurt_sound_id = &"hit_shell"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"BRISTLE": &"hit_shell"
+})
