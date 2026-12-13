@@ -52,6 +52,8 @@ const WADE_ENERGY: float = 15.0
 const SWIM_MARGIN: float = 1.3
 ## A crab this near is stepped away from (it pinches within 1.5 tiles).
 const EVADE_TILES: float = 2.2
+## los-erizos: how close an urchin field turns the agent away (it pricks within 0.55 tiles).
+const URCHIN_EVADE_TILES: float = 1.2
 ## Tiles past its searchlight's reach at which a lit patrol boat sends the bot to cover.
 const COVER_MARGIN_TILES: float = 4.0
 const RAFT: StringName = &"raft"
@@ -1180,10 +1182,19 @@ func _evade(agent: Agent) -> bool:
 			# player sees the blue float).
 			if found != null and (found.brain is NightThief or found.brain is DriftTrap) and found.data.damage > 0.0:
 				_pinchers.append(found)
+			# los-erizos: an urchin field is stepped away from too, close up only (it never moves),
+			# unless the agent walks it in sandals.
+			elif found != null and found.brain is StaticHazard and found.data.damage > 0.0:
+				_pinchers.append(found)
 	for creature: Creature in _pinchers:
 		if not is_instance_valid(creature) or creature.is_queued_for_deletion():
 			continue
-		if creature.position.distance_to(body.global_position) <= EVADE_TILES * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
+		var reach_tiles: float = EVADE_TILES
+		if creature.brain is StaticHazard:
+			if CreatureWorld.wears_negator(creature.data, body):
+				continue
+			reach_tiles = URCHIN_EVADE_TILES
+		if creature.position.distance_to(body.global_position) <= reach_tiles * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
 			threat = creature
 	if threat == null:
 		return false

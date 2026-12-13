@@ -14,7 +14,7 @@ const KITS: Dictionary[StringName, Dictionary] = {
 	&"medico": {&"aloe": 2, &"cloth": 2},
 	&"maestro": {&"charts": 1},
 	&"musico": {&"maracas": 1},
-	&"ex_militar": {&"machete": 1},
+	&"ex_militar": {&"machete": 1, &"military_belt": 1},
 }
 
 var settings_path: String = UserTmp.path("test_oficio_cierto_solo_settings.cfg")
