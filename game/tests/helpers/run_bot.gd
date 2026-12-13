@@ -68,6 +68,16 @@ const JUG: StringName = &"plastic_jug"
 const POT: StringName = &"caldero"
 const STILL_RECIPE: StringName = &"destilador"
 const FIRE_RECIPE: StringName = &"small_fire"
+## la-sequia: a still stands this far from the raft, its site and every other structure but a still,
+## so no interact hold there (a deposit, a mend, the launch, the pot) is in reach of the still's
+## take-down point, which outranks them (1 against 0) and would take it down for whoever held.
+const STILL_CLEAR_PX: float = 3.5 * TILE
+## And this far from anything else a press goes to (a pick-up, a palm, a pot): two reaches, so a
+## press made from any side of it never reaches the still.
+const STILL_PRESS_CLEAR_PX: float = 2.0 * InteractionPicker.REACH_PX + 4.0
+## The tasks that go to a ground cell to make something there: a cell one of them is headed for is
+## taken for the others, so two never plan the same cell.
+const GROUND_TASKS: Array[StringName] = [&"still", &"fire"]
 ## A run that is still going after this much game time is reported as stalled.
 const DEADLINE_S: float = 7200.0
 ## A task that takes longer than this is dropped and its target is not tried again on this island.
@@ -83,6 +93,8 @@ const SAFE_TILES: float = 0.3
 ## The tasks that work on a node of the island.
 # agua-dulce: how long a leader's "ready but for a still" call stands for the still's owner.
 const LAUNCH_WANTED_S: float = 10.0
+## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
+const PASADO_FIRST: float = 1000.0
 const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
@@ -258,6 +270,8 @@ var _still_after_s: float = 0.0
 # agua-dulce: each agent's own still on this island (peer -> still), taken down before the launch;
 # when the launch's leader last found everything ready but a still standing.
 var _still_of: Dictionary[int, SolarStill] = {}
+# Where each agent's still stands, for the note when it is gone.
+var _still_at: Dictionary[int, Vector2] = {}
 var _launch_wanted_s: float = -100.0
 # agua-dulce: thirst points restored by item id over the run.
 var _drank: Dictionary[StringName, float] = {}
@@ -1310,7 +1324,7 @@ func _blade_holder(agent: Agent, meter: DataEnums.Meter) -> Agent:
 	var body := agent.body
 	for index: int in body.inventory.slots.size():
 		var item := ItemUser.item_at(body, index)
-		if item == null or _useless.has(item.id):
+		if item == null or _useless.has(item.id) or _spoil_state(body, index) == Spoilage.State.PODRIDO:
 			continue
 		var use: int = _use_index(item, meter)
 		if use < 0 or ItemUser.check(body, index, use) != ItemUser.Reason.CONDITION:
@@ -1929,16 +1943,21 @@ func _launch(agent: Agent) -> void:
 		body.intent = MoveIntent.new()
 		return
 	# agua-dulce: everything is ready but a still stands: its owner takes it down first (the jug
-	# comes back), and the launch waits for them.
+	# comes back), and the launch waits for them. la-sequia: an owner short of water whose still
+	# will give its next cup in the sun soon keeps it up, and the party waits for that cup.
 	if knows_water:
 		var standing: bool = false
+		var cup_coming: bool = false
 		for other: Agent in agents:
 			if _acting(other) and _own_still(other) != null:
 				standing = true
-				if other.task == &"launch":
+				if _cup_worth_waiting(other):
+					cup_coming = true
+				elif other.task == &"launch":
 					_clear(other)
 		if standing:
-			_launch_wanted_s = game_s
+			if not cup_coming:
+				_launch_wanted_s = game_s
 			agent.hold_s = 0.0
 			body.intent = MoveIntent.new()
 			return
@@ -2093,7 +2112,12 @@ func _own_still(agent: Agent) -> SolarStill:
 	var still: SolarStill = held as SolarStill if is_instance_valid(held) else null
 	if still == null or still.is_queued_for_deletion():
 		_still_of.erase(agent.peer)
-		_note("peer %d: its still is gone (not taken down by them)" % agent.peer)
+		var near: PackedStringArray = []
+		var at: Vector2 = _still_at.get(agent.peer, Vector2.INF)
+		for other: Agent in agents:
+			if is_instance_valid(other.body) and at != Vector2.INF and other.body.global_position.distance_to(at) <= 2.0 * TILE:
+				near.append("peer %d %s" % [other.peer, other.task])
+		_note("peer %d: its still is gone (not taken down by them; near it: %s)" % [agent.peer, ", ".join(near)])
 		return null
 	return still
 
@@ -2165,6 +2189,7 @@ func _set_still_here(agent: Agent) -> void:
 	else:
 		_known[made.get_instance_id()] = true
 		_still_of[agent.peer] = made
+		_still_at[agent.peer] = made.global_position
 		_water_counts["stills"] += 1
 		_note("peer %d: still up at %s (%.0f s into the day, island %ds in)" % [agent.peer, _cell(body.global_position), sky.clock.time_of_day_s, int(_stop.get("ashore_s", 0.0))])
 	_clear(agent)
@@ -2182,8 +2207,32 @@ func _still_down(agent: Agent) -> bool:
 		return agent.task == &"still_take"
 	if game_s - _launch_wanted_s > LAUNCH_WANTED_S or not _launch_ready():
 		return false
+	# la-sequia: a still holding cups the bag has no room for cannot be taken down: it is left
+	# standing, jug and all, rather than holding the launch.
+	if still.cups > 0:
+		_still_of.erase(agent.peer)
+		_still_after_s = INF
+		_note("peer %d: still left standing with %d cups (bag full)" % [agent.peer, still.cups])
+		return false
 	_begin(agent, &"still_down", still, still.global_position)
 	return agent.task == &"still_down"
+
+
+# la-sequia: whether `agent`'s still is worth one more wait before the launch: the agent carries
+# fewer drinks than it likes to and has room for a cup, the still has room and the sun on it now,
+# its next cup comes before the daylight ends, no raid is on and the agent is not hungry.
+func _cup_worth_waiting(agent: Agent) -> bool:
+	var still: SolarStill = _own_still(agent)
+	var body := agent.body
+	if still == null or still.cups >= still.tuning.still_max_cups or not still.sunny() or _raid_on():
+		return false
+	if not _cup_room(agent, still):
+		return false
+	if _carried_units(body, DataEnums.Meter.THIRST) >= spare_drinks or body.meters.hunger < eat_at:
+		return false
+	var wait_s: float = maxf(still.tuning.still_sun_s - still.sun_s, 0.0)
+	var daylight_left_s: float = DayClock.NIGHT_START_S - sky.clock.time_of_day_s
+	return wait_s < daylight_left_s
 
 
 # Whether the bag takes one more of the still's cups.
@@ -2399,11 +2448,25 @@ func _wood_to_spare(agent: Agent) -> bool:
 # its ground, no water, nothing built within the clearance, and with `sunny` no shade. INF for none.
 func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
 	var taken: Array[Vector2] = []
+	var far: Array[Vector2] = []
+	var a_still: bool = recipe.id == STILL_RECIPE
 	for group: StringName in [BuildSite.GROUP, PlayerBody.STRUCTURE_GROUP]:
 		for node: Node in session.get_tree().get_nodes_in_group(group):
 			var thing := node as Node2D
 			if thing != null and not thing.is_queued_for_deletion():
 				taken.append(thing.global_position)
+				# la-sequia: a still keeps out of reach of what players hold interact at.
+				if a_still and not thing is SolarStill:
+					far.append(thing.global_position)
+	var pressed: Array[Vector2] = []
+	if a_still:
+		for node: Node in session.get_tree().get_nodes_in_group(Interactable.GROUP):
+			var point := node as Interactable
+			if point != null and point.enabled and not point.get_parent() is SolarStill and not point.get_parent() is PlayerBody:
+				pressed.append(point.global_position)
+	for agent: Agent in agents:
+		if GROUND_TASKS.has(agent.task):
+			taken.append(agent.goal)
 	var start: Vector2i = _cell(from)
 	if not _land.is_in_boundsv(start):
 		return Vector2.INF
@@ -2420,6 +2483,16 @@ func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
 		if fits:
 			for spot: Vector2 in taken:
 				if spot.distance_to(_center(cell)) < SitePlacer.GROUND_CLEAR_PX:
+					fits = false
+					break
+		if fits:
+			for spot: Vector2 in far:
+				if spot.distance_to(_center(cell)) < STILL_CLEAR_PX:
+					fits = false
+					break
+		if fits:
+			for spot: Vector2 in pressed:
+				if spot.distance_to(_center(cell)) < STILL_PRESS_CLEAR_PX:
 					fits = false
 					break
 		if fits:
@@ -2607,34 +2680,46 @@ func _use_gain(use: ItemUseData, meter: DataEnums.Meter) -> float:
 	return 0.0 if harm else total
 
 
-# The slot of a carried item that restores `meter` and can be used now, or -1.
+# The slot of a carried item that restores `meter` and can be used now, or -1. la-sequia: every
+# player reads the state in the item's name and never uses a podrido stack (its gain comes with
+# harm); the careful player uses a pasado stack before a fresh one, since it only gets worse.
 func _carried_source(body: PlayerBody, meter: DataEnums.Meter) -> int:
 	var best: int = -1
-	var best_gain: float = 0.0
+	var best_rank: float = 0.0
 	_source_use = -1
 	for index: int in body.inventory.slots.size():
 		var item := ItemUser.item_at(body, index)
 		if item == null or _useless.has(item.id):
 			continue
+		var state: Spoilage.State = _spoil_state(body, index)
+		if state == Spoilage.State.PODRIDO:
+			continue
 		# The item's first use that gives `meter` and goes through now (a coconut: with the blade,
 		# else cracked without one).
 		for use: int in item.uses.size():
-			var gain: float = _use_gain(item.uses[use], meter)
+			var gain: float = _use_gain(Spoilage.action_for(item.uses[use], state), meter)
 			if gain <= 0.0 or ItemUser.check(body, index, use) != ItemUser.Reason.OK:
 				continue
-			if gain > best_gain:
+			var rank: float = gain + (PASADO_FIRST if state == Spoilage.State.PASADO and policy == Policy.ATTENTIVE else 0.0)
+			if rank > best_rank:
 				best = index
-				best_gain = gain
+				best_rank = rank
 				_source_use = use
 			break
 	return best
+
+
+# salpreso: the state of the stack in `body`'s slot `index` (fresh for an item that never spoils).
+func _spoil_state(body: PlayerBody, index: int) -> Spoilage.State:
+	var slot: InventorySlot = body.inventory.slots[index]
+	return Spoilage.state(body.inventory.item_for(slot.item_id), slot) if not slot.is_empty() else Spoilage.State.FRESH
 
 
 func _carried_units(body: PlayerBody, meter: DataEnums.Meter) -> int:
 	var units: int = 0
 	for index: int in body.inventory.slots.size():
 		var item := ItemUser.item_at(body, index)
-		if item != null and not _useless.has(item.id) and _gain(item, meter) > 0.0:
+		if item != null and not _useless.has(item.id) and _gain(item, meter) > 0.0 and _spoil_state(body, index) != Spoilage.State.PODRIDO:
 			units += body.inventory.slots[index].count
 	return units
 
