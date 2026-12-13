@@ -42,9 +42,9 @@ enum Perk {
 @export var sight_tiles: float = 0.0
 
 
-func text_for(locale: String = "es") -> String:
+func text_for(locale: String = Habla.locale) -> String:
 	return text_en if locale.begins_with("en") and not text_en.is_empty() else text_es
 
 
-func perk_for(locale: String = "es") -> String:
+func perk_for(locale: String = Habla.locale) -> String:
 	return perk_en if locale.begins_with("en") and not perk_en.is_empty() else perk_es

@@ -25,14 +25,14 @@ const HANDLED: Array[EffectData.Kind] = [
 
 
 ## The line for `action` by `actor` on `target` (null: on themself), or "" with no action.
-static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = "es") -> String:
+static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale) -> String:
 	return cut(SEPARATOR.join(parts(action, actor, target, words, locale)))
 
 
 ## item-card: the line's parts, one per thing the use does, uncut ("Sed +15", "Calor -20"); empty
 ## with no action. The item card wraps them over its own rows. `plain` leaves out how much of a
 ## gain would land now ("(+6 útil)"): the card says what the item is worth, whoever holds it.
-static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = "es", plain: bool = false) -> PackedStringArray:
+static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale, plain: bool = false) -> PackedStringArray:
 	if action == null:
 		return PackedStringArray()
 	var gains: Array[Vector2] = UseOutcome.useful_gains(action, actor, target)

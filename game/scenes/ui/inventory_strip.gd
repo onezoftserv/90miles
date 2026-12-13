@@ -390,7 +390,7 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 ## Why `action` would do nothing (inventory-hud "Uses that would do nothing"): on a teammate, that
 ## they do not need it; else the line of the first meter it raises ("No tienes sed."), of the one
 ## status it cures ("No 'tás sangrando."), or that there is nothing to cure.
-static func wasted_line(action: ItemUseData, actor: PlayerBody, target: PlayerBody, target_name: String, words: HudText, locale: String = "es") -> String:
+static func wasted_line(action: ItemUseData, actor: PlayerBody, target: PlayerBody, target_name: String, words: HudText, locale: String = Habla.locale) -> String:
 	if target != null and target != actor:
 		return words.refusal(&"wasted_other", locale) % target_name
 	var cures: Array[DataEnums.Status] = []

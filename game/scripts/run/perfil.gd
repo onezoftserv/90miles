@@ -389,7 +389,7 @@ func _keep(list_name: StringName, id: StringName) -> bool:
 
 ## The album page (el-album-page): one row per kind that has a sight line, in catalog order. A row
 ## is {id, seen, killed, name, line}; a kind never seen keeps its name and line hidden (empty).
-func album_listing(locale: String = "es", catalog: ContentCatalog = null) -> Array[Dictionary]:
+func album_listing(locale: String = Habla.locale, catalog: ContentCatalog = null) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var source: ContentCatalog = catalog if catalog != null else GameState.content
 	if source == null:

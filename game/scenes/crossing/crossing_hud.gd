@@ -188,7 +188,7 @@ func shown_to_viewer() -> bool:
 
 ## What the raft chip shows for the viewer's vessel: the strip's words, the integrity, its maximum
 ## and, on a raft, its fittings. Null with no vessel (swimmers, a sunk one).
-func vessel_readout(locale: String = "es") -> RaftReadout:
+func vessel_readout(locale: String = Habla.locale) -> RaftReadout:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.route == null:
 		return null
@@ -216,7 +216,7 @@ func chip_covers() -> bool:
 
 ## The strip's words for the viewer: the vessel's name and its integrity out of its maximum, or
 ## "A nado" with none.
-func integrity_text(locale: String = "es") -> String:
+func integrity_text(locale: String = Habla.locale) -> String:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.route == null:
 		return ""
@@ -246,7 +246,7 @@ func integrity_color() -> Color:
 
 ## The warning line showing now, or "" (the squall's two lines, a fin as it shows, a leak as it
 ## opens), each for `line_s`.
-func current_line(locale: String = "es") -> String:
+func current_line(locale: String = Habla.locale) -> String:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.plan == null:
 		return ""

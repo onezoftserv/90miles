@@ -33,15 +33,15 @@ const WORDS: Array[StringName] = [&"weight_one", &"weight_stack", &"stack", &"us
 @export var words: Dictionary[StringName, PackedStringArray] = {}
 
 
-func word(key: StringName, locale: String = "es") -> String:
+func word(key: StringName, locale: String = Habla.locale) -> String:
 	return HudText.pick(words.get(key, PackedStringArray()), locale)
 
 
-func tag_note(tag: DataEnums.ItemTag, locale: String = "es") -> String:
+func tag_note(tag: DataEnums.ItemTag, locale: String = Habla.locale) -> String:
 	return HudText.pick(tag_notes.get(tag, PackedStringArray()), locale)
 
 
-func tool_kind_word(kind: StringName, locale: String = "es") -> String:
+func tool_kind_word(kind: StringName, locale: String = Habla.locale) -> String:
 	return HudText.pick(tool_kind_words.get(kind, PackedStringArray()), locale)
 
 

@@ -102,7 +102,7 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		child.queue_free()
 	_aboard = 0
 	if roster.has(host_id):
-		_add_row(roster[host_id] + HOST_TAG)
+		_add_row(roster[host_id] + Habla.t(HOST_TAG))
 	for peer_id: int in roster:
 		if peer_id != host_id:
 			_add_row(roster[peer_id])
@@ -112,7 +112,7 @@ func show_roster(roster: Dictionary[int, String], host_id: int = CoopSession.HOS
 		return
 	for i: int in range(_aboard, SEATS):
 		_add_row(FREE_SEAT, true)
-	heading.text = HEADING_COUNT % [_aboard, SEATS]
+	heading.text = Habla.t(HEADING_COUNT) % [_aboard, SEATS]
 
 
 ## The host's lobby while a slower backend opens the session: nobody listed, no "Empezar viaje",
@@ -126,7 +126,7 @@ func show_opening() -> void:
 
 
 func set_addresses(list: PackedStringArray) -> void:
-	addresses.text = "Tu IP: %s" % ", ".join(list) if not list.is_empty() else ""
+	addresses.text = Habla.t("Tu IP: %s") % ", ".join(list) if not list.is_empty() else ""
 
 
 ## The filled seats' names, top to bottom.
@@ -210,7 +210,7 @@ func _refresh_oficio() -> void:
 	var data: BackgroundData = null
 	if settings != null and GameState.content != null:
 		data = GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
-	oficio_button.text = OFICIO_TEXT % (data.name_es if data != null else String(GameSettings.DEFAULT_BACKGROUND))
+	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name") if data != null else String(GameSettings.DEFAULT_BACKGROUND))
 	oficio_button.visible = settings != null and not _opening
 
 

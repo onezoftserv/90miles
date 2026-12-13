@@ -109,7 +109,7 @@ func close_run(summary: RunSummary) -> void:
 	for id: StringName in Recuerdos.newly_unlocked(perfil):
 		var keepsake := Recuerdos.data(id)
 		if keepsake != null:
-			summary.new_keepsakes.append(keepsake.name_es)
+			summary.new_keepsakes.append(Habla.field(keepsake, "name"))
 
 
 func _on_downed_changed(active: bool) -> void:

@@ -47,7 +47,7 @@ func is_forecast() -> bool:
 
 
 ## The weather window's line in `locale` while the forecast lasts, or "".
-func hint(locale: String = "es") -> String:
+func hint(locale: String = Habla.locale) -> String:
 	return tuning.hint(locale) if is_forecast() else ""
 
 

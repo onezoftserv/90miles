@@ -34,7 +34,7 @@ const WORDS: Array[StringName] = [&"gone", &"carry", &"cure", &"water", &"hurt",
 @export var words: Dictionary[StringName, PackedStringArray] = {}
 
 
-func word(key: StringName, locale: String = "es") -> String:
+func word(key: StringName, locale: String = Habla.locale) -> String:
 	return HudText.pick(words.get(key, PackedStringArray()), locale)
 
 

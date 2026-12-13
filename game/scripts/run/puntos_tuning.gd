@@ -26,12 +26,12 @@ extends Resource
 
 
 ## The name of `boost` in `locale` ("" when unknown).
-func name_of(boost: StringName, locale: String = "es") -> String:
+func name_of(boost: StringName, locale: String = Habla.locale) -> String:
 	return _pick(names.get(boost, PackedStringArray()), locale)
 
 
 ## What one rank of `boost` does, in `locale`.
-func effect_of(boost: StringName, locale: String = "es") -> String:
+func effect_of(boost: StringName, locale: String = Habla.locale) -> String:
 	return _pick(effects.get(boost, PackedStringArray()), locale)
 
 

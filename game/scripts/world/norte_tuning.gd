@@ -82,12 +82,12 @@ func clouds(level: int) -> bool:
 
 
 ## What the local player says as `level` comes, in `locale` (English falls back to Spanish); "" at 0.
-func line(level: int, locale: String = "es") -> String:
+func line(level: int, locale: String = Habla.locale) -> String:
 	return _pick(lines_es, lines_en, level, locale)
 
 
 ## The weather window's text while `level` holds, in `locale`; "" at 0.
-func hint(level: int, locale: String = "es") -> String:
+func hint(level: int, locale: String = Habla.locale) -> String:
 	return _pick(hints_es, hints_en, level, locale)
 
 

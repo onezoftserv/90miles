@@ -1,0 +1,123 @@
+extends GutTest
+## el-ingles (specs/ui-shell "Idioma"): the language setting, the menu catalog (game/locale/en.po)
+## and the data picker. Every Spanish menu string the shell's scenes show has an English entry that
+## keeps its placeholders.
+
+const SHELL_SCENES: String = "res://scenes/shell"
+const MENU_SCENES: PackedStringArray = ["res://scenes/ui/pause_menu.tscn", "res://scenes/ui/host_lost_screen.tscn"]
+## Shown as written in both languages: names, and texts the screen replaces before it shows.
+const KEPT: PackedStringArray = ["90 Millas", "Balsero", "Tu oficio: Pescador", "Oficio: Pescador", "Solo", "Recuerdos", "Libreta", "-", "+"]
+
+var settings_path: String = UserTmp.path("test_el_ingles.cfg")
+var field := RegEx.new()
+var placeholder := RegEx.new()
+
+
+func before_all() -> void:
+	field.compile("(?m)^(?:text|placeholder_text|tooltip_text) = \"((?:[^\"\\\\]|\\\\.)+)\"")
+	placeholder.compile("%[-0-9.]*[sdf%]")
+
+
+func after_each() -> void:
+	Habla.set_locale("es")
+	if FileAccess.file_exists(settings_path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(settings_path))
+
+
+func _scene_texts() -> PackedStringArray:
+	var paths := PackedStringArray()
+	for file: String in DirAccess.get_files_at(SHELL_SCENES):
+		if file.ends_with(".tscn"):
+			paths.append(SHELL_SCENES.path_join(file))
+	paths.append_array(MENU_SCENES)
+	var texts := PackedStringArray()
+	for path: String in paths:
+		for found: RegExMatch in field.search_all(FileAccess.get_file_as_string(path)):
+			var text: String = found.get_string(1).c_unescape()
+			var words := RegEx.create_from_string("[a-záéíóúñ]{2,}")
+			if not texts.has(text) and not KEPT.has(text) and words.search(text) != null:
+				texts.append(text)
+	return texts
+
+
+func _catalog() -> Translation:
+	return load("res://locale/en.po") as Translation
+
+
+func test_the_game_starts_in_spanish_whatever_the_system_says() -> void:
+	assert_eq(Habla.locale, "es")
+	assert_eq(TranslationServer.get_locale(), "es")
+	assert_eq(Habla.t("Ajustes"), "Ajustes")
+
+
+func test_every_menu_text_of_the_shell_has_english() -> void:
+	Habla.set_locale("en")
+	var missing := PackedStringArray()
+	for text: String in _scene_texts():
+		if Habla.t(text) == text:
+			missing.append(text)
+	assert_eq(missing.size(), 0, "no English for: " + " | ".join(missing))
+
+
+func test_every_entry_keeps_its_placeholders() -> void:
+	var catalog := _catalog()
+	assert_not_null(catalog, "en.po loads")
+	assert_gt(catalog.get_message_count(), 100)
+	for spanish: String in catalog.get_message_list():
+		if spanish.is_empty():
+			continue
+		var english: String = String(catalog.get_message(spanish))
+		assert_false(english.is_empty(), spanish)
+		var want := PackedStringArray()
+		for found: RegExMatch in placeholder.search_all(spanish):
+			want.append(found.get_string())
+		var got := PackedStringArray()
+		for found: RegExMatch in placeholder.search_all(english):
+			got.append(found.get_string())
+		assert_eq(got, want, "placeholders of: " + spanish)
+
+
+func test_formatted_menu_lines_read_in_english() -> void:
+	Habla.set_locale("en")
+	assert_eq(SummaryScreen.format_companions(2, 1), "2 saved, 1 lost")
+	assert_eq(SummaryScreen.format_texts(0), "none")
+	assert_eq(DeathCause.label(DeathCause.THIRST, GameState.content), "thirst")
+	assert_eq(Habla.t("A bordo (%d/%d)") % [2, 4], "Aboard (2/4)")
+
+
+func test_data_reads_its_english_field_and_falls_back_to_spanish() -> void:
+	var pescador := GameState.content.get_entry(&"backgrounds", &"pescador") as BackgroundData
+	assert_eq(Habla.field(pescador, "name"), pescador.name_es)
+	Habla.set_locale("en")
+	assert_eq(Habla.field(pescador, "name"), pescador.name_en)
+	var bare := BackgroundData.new()
+	bare.name_es = "Pescador"
+	assert_eq(Habla.field(bare, "name"), "Pescador", "no English: the Spanish")
+	assert_eq(Habla.field(null, "name"), "")
+
+
+func test_the_setting_is_spanish_on_a_fresh_install_and_is_kept() -> void:
+	var fresh := GameSettings.load_from(settings_path)
+	assert_eq(fresh.language, "es")
+	fresh.language = "en"
+	fresh.save()
+	assert_eq(GameSettings.load_from(settings_path).language, "en")
+	var config := ConfigFile.new()
+	config.set_value("text", "language", "fr")
+	config.save(settings_path)
+	assert_eq(GameSettings.load_from(settings_path).language, "es", "a language Ajustes does not offer")
+
+
+func test_the_idioma_row_names_each_language_in_itself_and_saves() -> void:
+	var screen := (load("res://scenes/shell/settings_screen.tscn") as PackedScene).instantiate() as SettingsScreen
+	add_child_autofree(screen)
+	var settings := GameSettings.new(settings_path)
+	screen.bind(settings)
+	watch_signals(screen)
+	assert_eq(screen.language_picker.item_count, 2)
+	assert_eq(screen.language_picker.get_item_text(1), "Language: English")
+	assert_eq(screen.language_picker.selected, 0)
+	screen.language_picker.select(1)
+	screen.language_picker.item_selected.emit(1)
+	assert_signal_emitted(screen, "language_changed")
+	assert_eq(GameSettings.load_from(settings_path).language, "en")

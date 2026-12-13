@@ -643,7 +643,7 @@ func discover_check() -> void:
 ## rutas-claras: the hint of `route_id` in `locale`: the island's chain row for it, else the first
 ## chain row (by chain id) that names the route with a hint (a handmade island offering a reef route);
 ## "" when no row has one.
-func hint_of(route_id: StringName, locale: String = "es") -> String:
+func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
 	var rows: Array[ChainRouteEntryData] = []
 	var own := GameState.content.get_entry(&"chains", chain_id) as ChainData if not chain_id.is_empty() else null
 	if own != null:

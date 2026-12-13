@@ -50,7 +50,7 @@ static func open(inventory: Inventory, index: int, numbers: JabaTuning = null) -
 
 
 ## "2 Pescado crudo, 1 Coco": what is tied up in `slot`, for the item card; "" for no bundle.
-static func contents_line(inventory: Inventory, slot: InventorySlot, locale: String = "es") -> String:
+static func contents_line(inventory: Inventory, slot: InventorySlot, locale: String = Habla.locale) -> String:
 	if inventory == null or slot == null or slot.bundle.is_empty():
 		return ""
 	var parts := PackedStringArray()

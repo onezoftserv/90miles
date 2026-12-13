@@ -61,13 +61,13 @@ static func reading_time(text: String) -> float:
 
 
 ## "Día 2 · Milla 20" for `entry` in `locale`.
-static func header(entry: Dictionary, locale: String = "es") -> String:
+static func header(entry: Dictionary, locale: String = Habla.locale) -> String:
 	var form: String = HEADER_EN if locale.begins_with("en") else HEADER_ES
 	return form % [entry.get("day", 1), entry.get("mile", 0)]
 
 
 ## The text of `entry` in `locale` (English falls back to Spanish).
-static func text(entry: Dictionary, locale: String = "es") -> String:
+static func text(entry: Dictionary, locale: String = Habla.locale) -> String:
 	var english: String = entry.get("en", "")
 	if locale.begins_with("en") and not english.is_empty():
 		return Habla.pick(english, entry.get("en_soft", ""))

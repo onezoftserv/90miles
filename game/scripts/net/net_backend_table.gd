@@ -82,14 +82,14 @@ func create(chosen: NetBackendProfile) -> NetBackend:
 
 
 ## The reason's line in `locale`, formatted with `args`; "" for NONE, CANCELLED or a missing line.
-func failure_text(reason: NetFailure.Reason, args: Array = [], locale: String = "es") -> String:
+func failure_text(reason: NetFailure.Reason, args: Array = [], locale: String = Habla.locale) -> String:
 	if reason == NetFailure.Reason.NONE or reason == NetFailure.Reason.CANCELLED:
 		return ""
 	return _format(HudText.pick(failure_texts.get(reason, PackedStringArray()), locale), args)
 
 
 ## `chosen`'s lobby note in `locale` with the port opened; "" when the profile has none.
-func lobby_note(chosen: NetBackendProfile, port: int, locale: String = "es") -> String:
+func lobby_note(chosen: NetBackendProfile, port: int, locale: String = Habla.locale) -> String:
 	if chosen == null:
 		return ""
 	return _format(HudText.pick(chosen.lobby_note, locale), [port])

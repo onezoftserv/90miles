@@ -105,7 +105,7 @@ func active(creature_id: StringName, perk: Apunte.Perk) -> Apunte:
 
 
 ## The notes for a page in `locale`, oldest first: each {id, name, perk, in_use}.
-func listing(locale: String = "es") -> Array[Dictionary]:
+func listing(locale: String = Habla.locale) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for id: StringName in written:
 		var row: Apunte = table.row_for(id) if table != null else null

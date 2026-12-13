@@ -27,9 +27,9 @@ const SELF: Script = SaborSong
 @export var work_factor: float = 1.0
 
 
-func name_for(locale: String = "es") -> String:
+func name_for(locale: String = Habla.locale) -> String:
 	return name_en if locale.begins_with("en") and not name_en.is_empty() else name_es
 
 
-func call_for(locale: String = "es") -> String:
+func call_for(locale: String = Habla.locale) -> String:
 	return call_en if locale.begins_with("en") and not call_en.is_empty() else call_es

@@ -34,7 +34,7 @@ var tones: PackedInt32Array = PackedInt32Array()
 ## The card of `item` held in `held` by `body`. `recipes` are the names of what the item goes into,
 ## `solo` leaves out the uses made on a teammate, and `table` is the tool verbs (null: the standard
 ## ones). Null `item` gives no rows.
-static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = "es", recipes: PackedStringArray = PackedStringArray(), solo: bool = true, table: ToolVerbTable = null) -> ItemCardText:
+static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = Habla.locale, recipes: PackedStringArray = PackedStringArray(), solo: bool = true, table: ToolVerbTable = null) -> ItemCardText:
 	var card := ItemCardText.new()
 	if item == null or tuning == null or words == null:
 		return card
@@ -116,7 +116,7 @@ static func build(item: ItemData, held: InventorySlot, body: PlayerBody, tuning:
 
 
 ## "Peso 0,5 de 30", or for a stack "Peso 0,5 · x3 = 1,5 de 30": one unit, the stack and the limit.
-static func weight_row(item: ItemData, count: int, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = "es") -> String:
+static func weight_row(item: ItemData, count: int, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = Habla.locale) -> String:
 	var point: String = words.line(&"decimal_point", locale)
 	var limit: float = body.inventory.tuning.weight_limit if is_instance_valid(body) and body.inventory != null else (load("res://resources/crafting_tuning.tres") as CraftingTuning).weight_limit
 	var unit: String = InventoryStrip.decimal(item.weight, point)
@@ -126,7 +126,7 @@ static func weight_row(item: ItemData, count: int, body: PlayerBody, tuning: Ite
 
 
 ## One use as parts to wrap: "Beber: Sed +15", "Hambre +5", "Calor -20", "pide abrir el coco".
-static func use_parts(action: ItemUseData, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = "es") -> PackedStringArray:
+static func use_parts(action: ItemUseData, body: PlayerBody, tuning: ItemCardTuning, words: HudText, locale: String = Habla.locale) -> PackedStringArray:
 	var parts: PackedStringArray = EffectLine.parts(action, body, null, words, locale, true)
 	for condition: ConditionData in action.conditions:
 		if condition != null and condition.kind == ConditionData.Kind.HAS_CAPABILITY and not condition.negate:
@@ -144,7 +144,7 @@ static func use_parts(action: ItemUseData, body: PlayerBody, tuning: ItemCardTun
 ## "calor +20% en tierra", and "el turbión se lo lleva" for an item a weather knocks off. A SET is
 ## told against the stat's value in `normal` (Stat -> value) when it has one, so the wetsuit's swim
 ## thirst of 2 against 3 reads "sed al nadar -33%". A stat the tuning has no word for is left out.
-static func gear_parts(item: ItemData, tuning: ItemCardTuning, locale: String = "es", normal: Dictionary = {}) -> PackedStringArray:
+static func gear_parts(item: ItemData, tuning: ItemCardTuning, locale: String = Habla.locale, normal: Dictionary = {}) -> PackedStringArray:
 	var parts: PackedStringArray = []
 	for modifier: ModifierData in item.modifiers:
 		if modifier == null or modifier.scope != ModifierData.Scope.HOLDER:
@@ -187,7 +187,7 @@ static func normal_values(survival: SurvivalTuning) -> Dictionary:
 
 
 ## What the item lets its holder do, by its capabilities ("abrir el coco", "abrir la lata").
-static func capability_phrases(item: ItemData, words: HudText, locale: String = "es") -> PackedStringArray:
+static func capability_phrases(item: ItemData, words: HudText, locale: String = Habla.locale) -> PackedStringArray:
 	var phrases: PackedStringArray = []
 	for capability: DataEnums.Capability in item.capabilities:
 		var phrase: String = words.tool_phrase(capability, locale)
@@ -198,7 +198,7 @@ static func capability_phrases(item: ItemData, words: HudText, locale: String = 
 
 ## What the item does as the tool in hand (tool-verbs), one phrase per kind of target it has a verb
 ## on: the tuning's phrase for the kind, else the verb's own prompt word.
-static func tool_phrases(item: ItemData, tuning: ItemCardTuning, words: HudText, locale: String = "es", table: ToolVerbTable = null) -> PackedStringArray:
+static func tool_phrases(item: ItemData, tuning: ItemCardTuning, words: HudText, locale: String = Habla.locale, table: ToolVerbTable = null) -> PackedStringArray:
 	var phrases: PackedStringArray = []
 	if item.capabilities.is_empty():
 		return phrases
@@ -217,7 +217,7 @@ static func tool_phrases(item: ItemData, tuning: ItemCardTuning, words: HudText,
 
 
 ## "Leña: +90 s de candela" for the item the fire is fed with, else "".
-static func fuel_row(item: ItemData, body: PlayerBody, tuning: ItemCardTuning, locale: String = "es") -> String:
+static func fuel_row(item: ItemData, body: PlayerBody, tuning: ItemCardTuning, locale: String = Habla.locale) -> String:
 	if not is_instance_valid(body) or body.inventory == null or body.inventory.tuning == null:
 		return ""
 	var crafting: CraftingTuning = body.inventory.tuning
@@ -250,7 +250,7 @@ static func _first_above_zero(from: Object, fields: Array[StringName]) -> float:
 
 
 ## What picking the item up does (guao's rash, the oysters' cuts), as EffectLine says it.
-static func pickup_parts(item: ItemData, body: PlayerBody, words: HudText, locale: String = "es") -> PackedStringArray:
+static func pickup_parts(item: ItemData, body: PlayerBody, words: HudText, locale: String = Habla.locale) -> PackedStringArray:
 	if item.pickup_effects.is_empty():
 		return PackedStringArray()
 	var touch := ItemUseData.new()
@@ -267,7 +267,7 @@ static func pickup_parts(item: ItemData, body: PlayerBody, words: HudText, local
 
 
 ## "90 s" under two minutes, else whole minutes ("4 min").
-static func span(seconds: float, tuning: ItemCardTuning, locale: String = "es") -> String:
+static func span(seconds: float, tuning: ItemCardTuning, locale: String = Habla.locale) -> String:
 	if seconds < 120.0:
 		return tuning.word(&"seconds", locale) % roundi(seconds)
 	return tuning.word(&"minutes", locale) % roundi(seconds / 60.0)

@@ -85,7 +85,7 @@ static func cure_items(state: CompanionState, block: CompanionData) -> Array[Str
 
 
 ## The badge's need line in `locale`: "Tiene sed", "Pide Sábila" (the cure's item names), "".
-static func line(state: CompanionState, block: CompanionData, tuning: CompanionBadgeTuning, locale: String = "es") -> String:
+static func line(state: CompanionState, block: CompanionData, tuning: CompanionBadgeTuning, locale: String = Habla.locale) -> String:
 	match of(state, block, tuning):
 		Kind.GONE:
 			return tuning.word(&"gone", locale)

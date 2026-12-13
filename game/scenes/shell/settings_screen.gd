@@ -10,6 +10,8 @@ signal display_changed
 signal flashes_changed
 ## "Sin malas palabras" changed: the shell hands it to Habla (las-malas-palabras).
 signal speech_changed
+## el-ingles: "Idioma" changed; the shell applies it and redraws the screen.
+signal language_changed
 ## "Volumen" changed: the shell applies the level at once (sound-pass "Volume level").
 signal volume_changed
 
@@ -31,6 +33,7 @@ var oficio_screen: OficioScreen = null
 @onready var scale_picker: OptionButton = %Scale
 @onready var filter_picker: OptionButton = %PixelFilter
 @onready var reduce_flashes_box: CheckBox = %ReduceFlashes
+@onready var language_picker: OptionButton = %Language
 @onready var soft_speech_box: CheckBox = %SoftSpeech
 @onready var volume_down: Button = %VolumeDown
 @onready var volume_up: Button = %VolumeUp
@@ -52,6 +55,9 @@ func _ready() -> void:
 	filter_picker.item_selected.connect(_on_filter)
 	reduce_flashes_box.toggled.connect(_on_reduce_flashes)
 	soft_speech_box.toggled.connect(_on_soft_speech)
+	for label: String in Habla.LOCALE_LABELS:
+		language_picker.add_item(label)
+	language_picker.item_selected.connect(_on_language)
 	volume_down.pressed.connect(step_volume.bind(-1))
 	volume_up.pressed.connect(step_volume.bind(1))
 	_show_volume()
@@ -69,6 +75,7 @@ func bind(source: GameSettings) -> void:
 	filter_picker.select(settings.pixel_filter)
 	reduce_flashes_box.set_pressed_no_signal(settings.reduce_flashes)
 	soft_speech_box.set_pressed_no_signal(settings.soft_speech)
+	language_picker.select(maxi(Habla.LOCALES.find(settings.language), 0))
 	_show_volume()
 
 
@@ -104,7 +111,7 @@ func _show_oficio() -> void:
 	if oficio_button == null:
 		return
 	var data := GameState.content.get_entry(&"backgrounds", settings.background_id) as BackgroundData
-	oficio_button.text = OFICIO_TEXT % (data.name_es if data != null else OFICIO_NONE)
+	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name") if data != null else OFICIO_NONE)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -175,3 +182,10 @@ func _on_soft_speech(on: bool) -> void:
 	settings.soft_speech = on
 	settings.save()
 	speech_changed.emit()
+
+
+func _on_language(index: int) -> void:
+	settings.language = Habla.LOCALES[clampi(index, 0, Habla.LOCALES.size() - 1)]
+	settings.save()
+	language_changed.emit()
+	_show_oficio()
