@@ -12,7 +12,10 @@ const HALF_TILES_PER_S: float = MovementModel.WALK_SPEED * 2.0
 const LOWER_BAND_RAISE: float = 1.07
 ## Anchors tried per POI before it fits nowhere.
 const ANCHOR_TRIES: int = 20
-const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK]
+## el-manglar: mangrove and the hardwood hammock are land too.
+const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK]
+## el-manglar: water this far (Chebyshev tiles) or nearer to deep water is the sea's, not a channel's.
+const CHANNEL_FROM_SEA: int = 3
 
 var chain: ChainData
 var catalog: ContentCatalog
@@ -22,6 +25,8 @@ var to_water: PackedInt32Array
 var lee_coast: PackedInt32Array
 var shore_width: int = 0
 var walkable: PackedInt32Array
+## el-manglar: Chebyshev tiles to deep water, made the first time a CHANNEL placement asks.
+var _to_deep := PackedInt32Array()
 
 var failures := PackedStringArray()
 var landing: Array[Vector2i] = []
@@ -59,7 +64,8 @@ func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) ->
 	to_water = painted["to_water"]
 	lee_coast = painted["lee_coast"]
 	shore_width = painted["shore_width"]
-	walkable = grid.mask_of(terrain, IslandLayout.WALKABLE)
+	# el-manglar: a cost mask, so a walk through the roots counts their half speed.
+	walkable = grid.walk_costs(terrain)
 
 
 ## Runs every step; failures says why the attempt cannot be used (empty when it can).
@@ -378,6 +384,24 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i) -> bool:
 			return is_land(cell) and to_water[i] == 1
 		DataEnums.Placement.SHALLOWS:
 			return terrain[i] == T.SHALLOWS
+		# el-manglar: on the roots at the water (oysters), and beside water inside the land (a channel
+		# or a pond: shallows more than CHANNEL_FROM_SEA tiles from deep water).
+		DataEnums.Placement.MANGROVE_EDGE:
+			return terrain[i] == T.MANGROVE and _beside(cell, [T.SHALLOWS])
+		DataEnums.Placement.CHANNEL:
+			return is_land(cell) and _beside_inner_water(cell)
+	return false
+
+
+# el-manglar: whether a shallows cell orthogonally beside `cell` lies more than CHANNEL_FROM_SEA
+# tiles (Chebyshev) from deep water.
+func _beside_inner_water(cell: Vector2i) -> bool:
+	if _to_deep.is_empty():
+		_to_deep = grid.chebyshev_from(grid.mask_of(terrain, [T.DEEP]))
+	for step: Vector2i in IslandGrid.ORTHOGONAL:
+		var next: Vector2i = cell + step
+		if grid.has(next) and _at(next) == T.SHALLOWS and _to_deep[grid.index_of(next)] > CHANNEL_FROM_SEA:
+			return true
 	return false
 
 
@@ -633,6 +657,8 @@ static func carrier_here(row: ChainRouteEntryData, routes_seed: int) -> bool:
 ## stays offered: it never costs the attempt, and every cell it takes was free. la-tabla,
 ## el-almendron: a row with `starter_required` (the rental shack holds the boards, the beached car is
 ## the carrier) is taken off the island's routes instead, since that route cannot start without it.
+## el-manglar: a row both guaranteed and `starter_required` (the mangrove's skiff, whose channel the
+## crocodiles' nest is laid beside) fails the attempt instead, so every island of the chain has it.
 func place_starters(rng: RandomNumberGenerator) -> void:
 	for route_id: StringName in routes.duplicate():
 		var row: ChainRouteEntryData = _row_of(route_id)
@@ -642,7 +668,9 @@ func place_starters(rng: RandomNumberGenerator) -> void:
 		var spot: Dictionary = _find_spot(poi, rng) if poi != null else {}
 		if spot.is_empty():
 			starters_missed.append(route_id)
-			if row.starter_required:
+			if row.starter_required and row.guaranteed:
+				failures.append("starter %s: fits nowhere, and route %s needs it" % [row.starter_poi_id, route_id])
+			elif row.starter_required:
 				routes.erase(route_id)
 			continue
 		starters[route_id] = {"id": poi.id, "anchor": spot["anchor"], "centre": spot["centre"]}

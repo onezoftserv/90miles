@@ -2338,6 +2338,133 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/lancha_turistica.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "lancha_turistica.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/hamaca_dura.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "hamaca_dura.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cangrejal.png",
+      "frame": [
+        32,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cangrejal.png",
+            "rect": [
+              0,
+              0,
+              32,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/esquife_varado.png",
+      "frame": [
+        32,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "esquife_varado.png",
+            "rect": [
+              0,
+              0,
+              32,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/esquife_deck.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "esquife_deck.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "esquife_deck.png",
+            "rect": [
+              64,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "esquife_deck.png",
+            "rect": [
+              128,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "endings/silla.png",
       "frame": [
         16,

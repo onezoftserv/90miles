@@ -7,7 +7,7 @@ extends PanelContainer
 ## the end. During a crossing the miles advance with the crossing's progress (`Journey.mile_between`)
 ## and a sun-yellow marker sails the track between two pips (a crossing to or from an off-graph cay
 ## is given progress 0 by RunHud: the miles stay at the island left and the marker rests on its pip). When the party arrives on an island
-## whose act differs from the one it left, the words give way to the act's name ("El arrecife") in
+## whose act differs from the one it left, the words give way to the act's name ("Los cayos") in
 ## the sun yellow for ACT_SHOW_S of the time the row is on show (an arrival's paper card covers the
 ## row first; the name waits for it to leave). Every number comes from Journey and the island index every peer
 ## holds, so the row is the same on every peer. RunHud feeds it every frame and hides it while a

@@ -353,3 +353,40 @@ func test_reset_ends_a_dive_in_progress() -> void:
 	model.reset()
 	var again := model.step(T.DEEP, CURRENT, 40.0, crouch, MovementSim.DT)
 	assert_almost_eq(again.energy_spent, MovementModel.DIVE_ENERGY_COST, 0.0001, "a fresh dive is paid for")
+
+
+# --- the roots (el-manglar "Walking through mangrove") ----------------------------------------
+
+func test_the_roots_halve_every_posture_on_land() -> void:
+	assert_almost_eq(_tiles(_run(T.MANGROVE, 50.0, MoveIntent.create(EAST), 1.0)).x, 2.0, 0.001, "walk 2 tiles/s")
+	model.reset()
+	assert_almost_eq(_tiles(_run(T.MANGROVE, 50.0, MoveIntent.create(EAST, true), 1.0)).x, 3.0, 0.001, "run 3 tiles/s")
+	model.reset()
+	assert_almost_eq(_tiles(_run(T.MANGROVE, 50.0, MoveIntent.create(EAST, false, true), 1.0)).x, 1.0, 0.001, "crouch 1 tile/s")
+	model.reset()
+	var crawl := _run(T.MANGROVE, 0.0, MoveIntent.create(EAST, true), 1.0)
+	assert_eq(_last(crawl).movement, MovementStep.Move.CRAWL)
+	assert_almost_eq(_tiles(crawl).x, 0.5, 0.001, "crawl half a tile a second")
+
+
+func test_running_in_the_roots_costs_the_same_energy_a_second() -> void:
+	var r := _run(T.MANGROVE, 50.0, MoveIntent.create(EAST, true), 10.0)
+	assert_almost_eq(_tiles(r).x, 30.0, 0.01, "half the sand's 60 tiles")
+	assert_almost_eq(r["energy"] as float, 45.0, 0.001, "5 energy, as on sand: twice the energy a tile")
+
+
+func test_the_hammock_is_walked_at_full_speed() -> void:
+	var r := _run(T.HAMMOCK, 50.0, MoveIntent.create(EAST), 1.0)
+	assert_almost_eq(_tiles(r).x, 4.0, 0.001)
+	assert_eq(_last(r).stealth, MovementStep.Stealth.VISIBLE, "no roots to hide in")
+
+
+func test_the_roots_and_sunstroke_both_slow() -> void:
+	var step := model.step(T.MANGROVE, CURRENT, 50.0, MoveIntent.create(EAST), MovementSim.DT, 0.6)
+	assert_almost_eq(step.velocity.x, 4.0 * 0.6 * 0.5, 0.0001, "the sun's 0.6 and the roots' 0.5")
+
+
+func test_only_the_roots_change_the_ground_factor() -> void:
+	assert_eq(MovementModel.ground_factor(T.SHALLOWS), 1.0)
+	assert_eq(MovementModel.ground_factor(T.BEACH), 1.0)
+	assert_eq(MovementModel.ground_factor(T.MANGROVE), MovementModel.MANGROVE_SPEED_FACTOR)

@@ -7,6 +7,8 @@ extends RefCounted
 
 ## A distance no real cell reaches.
 const FAR: int = 1 << 30
+## el-manglar: a step into the mangrove costs twice a step on sand (MovementModel.MANGROVE_SPEED_FACTOR).
+const MANGROVE_WALK_COST: int = 2
 const ORTHOGONAL: Array[Vector2i] = [Vector2i(0, -1), Vector2i(-1, 0), Vector2i(1, 0), Vector2i(0, 1)]
 const EIGHT: Array[Vector2i] = [
 	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1), Vector2i(-1, 0),
@@ -53,6 +55,19 @@ func mask_of(grid: PackedInt32Array, values: Array) -> PackedInt32Array:
 		if values.has(grid[i]):
 			mask[i] = 1
 	return mask
+
+
+## el-manglar: the walk's cost mask of a terrain grid: 0 where a player cannot walk, 1 on ground
+## walked at full speed, 2 in the mangrove (half speed). An island without mangrove gets the
+## same mask as `mask_of(terrain, IslandLayout.WALKABLE)`, so its walks are what they were.
+func walk_costs(terrain: PackedInt32Array) -> PackedInt32Array:
+	var costs := filled(0)
+	for i: int in terrain.size():
+		if terrain[i] == DataEnums.Terrain.MANGROVE:
+			costs[i] = MANGROVE_WALK_COST
+		elif IslandLayout.WALKABLE.has(terrain[i]):
+			costs[i] = 1
+	return costs
 
 
 ## Chebyshev distance (8-way rings) from every cell to the nearest cell where `sources` is not 0;
@@ -148,11 +163,13 @@ func label_bodies(mask: PackedInt32Array) -> Dictionary:
 ## orthogonal step costs 2, a diagonal 3, and a diagonal is taken only where both orthogonal
 ## neighbours are walkable (AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES). Unreached cells -1.
 ## Never shorter than the Euclidean shortest path and at most 6.1% longer.
+## el-manglar: `walkable` is a cost mask (`walk_costs`): a step costs its 2 or 3 times the value of
+## the cell it steps onto, so a 0/1 mask walks exactly as before.
 func chamfer_walk(walkable: PackedInt32Array, start: Vector2i) -> PackedInt32Array:
 	var distance := filled(-1)
 	if not has(start) or walkable[index_of(start)] == 0:
 		return distance
-	# A bucket queue: every step costs 2 or 3, so buckets by distance are processed in order.
+	# A bucket queue: every step costs a positive whole number, so buckets by distance are processed in order.
 	var buckets: Array[Array] = [[index_of(start)]]
 	var best := filled(FAR)
 	best[index_of(start)] = 0
@@ -180,7 +197,7 @@ func chamfer_walk(walkable: PackedInt32Array, start: Vector2i) -> PackedInt32Arr
 						if walkable[y * width + xx] == 0 or walkable[yy * width + x] == 0:
 							continue
 						cost = 3
-					var reach: int = d + cost
+					var reach: int = d + cost * walkable[j]
 					if reach >= best[j]:
 						continue
 					best[j] = reach

@@ -56,4 +56,4 @@ func test_acts() -> void:
 	assert_eq(Journey.act(5), 1)
 	assert_eq(Journey.act(6), 2)
 	assert_eq(Journey.act_name(2), "La corriente")
-	assert_eq(Journey.act_name(1, true), "The reef")
+	assert_eq(Journey.act_name(1, true), "The keys")

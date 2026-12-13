@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/care_step_data.gd" id="2_step"]
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"nails"])
+count = 6
+prompt_id = &"nail_esquife"
+
+[sub_resource type="Resource" id="Resource_resin"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"resin"])
+count = 2
+prompt_id = &"caulk_esquife"
+
+[sub_resource type="Resource" id="Resource_drive"]
+script = ExtResource("2_step")
+item_ids = Array[StringName]([&"shovel_oar", &"bidon"])
+count = 1
+prompt_id = &"oar_esquife"
+
+[resource]
+script = ExtResource("1_route")
+description_es = "Un esquife de madera virao en un caño del manglar, con el fondo abierto. Hay que achicarlo, clavarle seis tablas, calafatearlo con resina y ponerle un remo o un bidón pa'l motorcito; las piezas andan regás por el cayo. Más chiquito que una lancha, pero caben to' y no se mete en los mangles."
+description_en = "A wooden skiff capsized in a mangrove channel, its bottom stove in. Bail it out, nail on six planks, caulk it with resin and give it an oar or a fuel drum for the little motor; the parts lie scattered round the key. Smaller than a launch, but everyone fits and it does not tangle in the mangroves."
+capacity_mode = 0
+board_radius_tiles = 6
+starter_kind = 4
+starter_id = &"esquife"
+reveal_radius_tiles = 12
+seen_at_launch = true
+free_hold_s = 10.0
+care_is_repair = true
+care_steps = Array[ExtResource("2_step")]([SubResource("Resource_nails"), SubResource("Resource_resin"), SubResource("Resource_drive")])
+island_finds = Dictionary[StringName, int]({
+&"bidon": 1,
+&"nails": 6,
+&"resin": 2
+})
+vessel = 1
+vessel_integrity = 160
+vessel_kept_on_arrival = false
+duration_s = Vector2(60, 75)
+threat_multiplier = 0.5
+shark_multiplier = 0.5
+squall_damage_multiplier = 0.5
+id = &"esquife"
+name_es = "El esquife"
+name_en = "The skiff"

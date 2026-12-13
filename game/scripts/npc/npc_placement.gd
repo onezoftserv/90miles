@@ -6,8 +6,10 @@ extends RefCounted
 ## ({id, anchor}), so moving a POI moves the NPC with it.
 
 ## Ground an NPC stands on: dry, and walkable.
+## el-manglar: the hardwood hammock is dry ground; nobody stands in the mangrove's roots.
 const DRY: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
+	DataEnums.Terrain.HAMMOCK,
 ]
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## Beside a POI: at least this many cells from its anchor.

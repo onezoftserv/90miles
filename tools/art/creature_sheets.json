@@ -116,6 +116,16 @@
       "outline": "#000000"
     },
     {
+      "id": "esquife",
+      "size": [288, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "esquife.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "turtle",
       "size": [224, 24],
       "cell": [32, 24],

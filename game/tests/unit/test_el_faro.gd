@@ -158,7 +158,7 @@ func test_island_four_offers_the_reef_and_the_lighthouse() -> void:
 	assert_eq(Journey.island_count(), 6, "the run stays six islands")
 	assert_eq(Journey.island_id(4), &"reef_traps", "the reef is still the main line")
 	assert_true(Journey.holds(4, CHAIN))
-	assert_false(Journey.holds(3, CHAIN), "island 3 stays a reef")
+	assert_false(Journey.holds(3, CHAIN), "island 3 is the reef or the mangrove")
 	assert_false(Journey.holds(5, CHAIN))
 	assert_eq(Journey.offers(4, 0), [&"reef_traps", CHAIN] as Array[StringName], "seed 0 deals the main line first")
 	var lighthouse_first: int = 0
@@ -169,7 +169,7 @@ func test_island_four_offers_the_reef_and_the_lighthouse() -> void:
 			lighthouse_first += 1
 	assert_gte(lighthouse_first, 70, "the lighthouse comes first often")
 	assert_lte(lighthouse_first, 130, "and so does the reef")
-	for index: int in [1, 2, 3, 5, 6]:
+	for index: int in [1, 2, 5, 6]:
 		assert_false(Journey.is_fork(index, 1), "island %d is a fixed stop" % index)
 
 

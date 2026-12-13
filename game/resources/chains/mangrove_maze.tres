@@ -1,0 +1,121 @@
+[gd_resource type="Resource" script_class="ChainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+
+[sub_resource type="Resource" id="Resource_raft"]
+script = ExtResource("2_route")
+route_id = &"raft"
+guaranteed = true
+
+[sub_resource type="Resource" id="Resource_esquife"]
+script = ExtResource("2_route")
+route_id = &"esquife"
+guaranteed = true
+starter_poi_id = &"esquife_varado"
+starter_required = true
+hint_es = "En un caño del manglar hay un esquife virao de lao. Achícalo, clávale seis tablas, calafatéalo con resina y ponle un remo o un bidón; las piezas andan regás por el cayo."
+hint_en = "In a channel of the mangrove lies a skiff turned on its side. Bail it, nail on six planks, caulk it with resin and give it an oar or a fuel drum; the parts are scattered round the cay."
+
+[sub_resource type="Resource" id="Resource_dolphins"]
+script = ExtResource("2_route")
+route_id = &"dolphins"
+hint_es = "Al amanecer, si 'tá claro, los delfines pasan por la orilla de la balsa."
+hint_en = "At dawn, if it is clear, the dolphins pass the shore by the raft."
+
+[sub_resource type="Resource" id="Resource_boat"]
+script = ExtResource("2_route")
+route_id = &"fishing_boat"
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, por fuera del manglar. Candela en la playa, que entre los mangles no se ve."
+hint_en = "The fishing boat passes at night, early and before dawn, outside the mangrove. A fire on the beach: among the mangroves nobody sees it."
+
+[sub_resource type="Resource" id="Resource_tabla"]
+script = ExtResource("2_route")
+route_id = &"tabla"
+weight = 0.4
+starter_poi_id = &"caseta_alquiler"
+starter_required = true
+hint_es = "En la caseta de alquiler de la excursión hay tablas, lona, madera dura y soga, y un banco pa' armarles vela. Con la brisa, cada uno en su tabla."
+hint_en = "The tour's rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the trade wind, each on their own board."
+
+[sub_resource type="Resource" id="Resource_driftwood"]
+script = ExtResource("3_spawn")
+ref_id = &"driftwood"
+count = Vector2i(4, 4)
+per_cell = 1
+on_terrain = Array[int]([3])
+apart_tiles = 6
+group = &"beach"
+respawn = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_driftwood_roots"]
+script = ExtResource("3_spawn")
+ref_id = &"driftwood"
+count = Vector2i(3, 3)
+per_cell = 1
+on_terrain = Array[int]([5])
+beside_terrain = Array[int]([1])
+apart_tiles = 16
+group = &"raices"
+respawn = 1
+party_scaling_per_extra_player = 0.8
+
+[resource]
+script = ExtResource("1_chain")
+id = &"mangrove_maze"
+name_es = "El cayo del manglar"
+name_en = "The mangrove key"
+description_es = "Un cayo tupío de mangle rojo, con caños que se meten pa'dentro y lagunitas en el medio. Las raíces no te dejan correr, pero tampoco dejan que te vean. Una lancha de excursión se hundió en la orilla, y por algún caño hay un esquife virao."
+description_en = "A key thick with red mangrove, channels running inland and little lagoons in the middle. The roots won't let you run, but they won't let anyone see you either. A tour boat sank at the shore, and somewhere up a channel lies a skiff on its side."
+family = 2
+distance_band = 1
+fixed_slot = 0
+layout_rule = 4
+terrain_features = Array[int]([2, 7])
+land_fraction = Vector2(0.21, 0.28)
+landmass_count = 0
+max_inland_distance_tiles = 18
+shallows_width_tiles = Vector2i(2, 2)
+beach_width_tiles = Vector2i(2, 3)
+biome_weights = Dictionary[int, float]({
+5: 0.93,
+9: 0.02,
+1: 0.05
+})
+grid_size = Vector2i(104, 84)
+edge_margin_tiles = 8
+land_cells = Vector2i(1900, 2400)
+shore_terrain = 5
+lee_terrain = 3
+lee_facing = Vector2i(-1, 0)
+shape_length_tiles = Vector2i(30, 44)
+shape_bend_degrees = Vector2i(0, 90)
+shape_half_width_tiles = Vector2i(12, 16)
+landing_cell_count = 4
+landing_spread_tiles = 5
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(18, 40)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"cangrejal": Vector2(4, 24),
+&"caseta_alquiler": Vector2(4, 30),
+&"esquife_varado": Vector2(8, 45),
+&"hamaca_dura": Vector2(4, 45),
+&"lancha_turistica": Vector2(10, 45),
+&"ostionera": Vector2(6, 40),
+&"palm_grove": Vector2(3, 24)
+})
+max_attempts = 50
+relaxed_attempts = 5
+fallback_seed = 1717
+poi_count = Vector2i(5, 5)
+guaranteed_poi_ids = Array[StringName]([&"hamaca_dura", &"cangrejal", &"ostionera", &"palm_grove"])
+signature_poi_id = &"lancha_turistica"
+route_count = Vector2i(3, 4)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_esquife"), SubResource("Resource_dolphins"), SubResource("Resource_boat"), SubResource("Resource_tabla")])
+set_piece_chance = 0.0
+creature_types_per_island = Vector2i(1, 2)
+ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_roots")])
+bottle_note_count = Vector2i(0, 0)
+important_text_count = 0

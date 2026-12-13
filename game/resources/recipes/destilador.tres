@@ -12,7 +12,7 @@ inputs = Dictionary[StringName, int]({
 })
 station = 0
 time_s = 3.0
-placement_terrain = Array[int]([3, 4, 6, 7, 8])
+placement_terrain = Array[int]([3, 4, 6, 7, 8, 9])
 ground_craft = true
 ground_in_hand_ids = Array[StringName]([&"plastic_jug", &"nailon"])
 dismantle_s = 2.0

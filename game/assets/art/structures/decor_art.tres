@@ -19,6 +19,10 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/faro.png" id="15_faro_tower"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/muelle_faro.png" id="16_faro_dock"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/mata_mango.png" id="17_faro_garden"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/lancha_turistica.png" id="18_tour_boat"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/hamaca_dura.png" id="19_hardwood"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/cangrejal.png" id="20_crab_mounds"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/esquife_varado.png" id="21_skiff_stake"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_embers"]
 atlas = ExtResource("3_fire")
@@ -164,6 +168,30 @@ upright = true
 texture = ExtResource("17_faro_garden")
 offset = Vector2(0, 8)
 
+[sub_resource type="Resource" id="Resource_tour_boat"]
+script = ExtResource("2_look")
+decor_id = &"lancha_turistica"
+upright = true
+texture = ExtResource("18_tour_boat")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_hardwood"]
+script = ExtResource("2_look")
+decor_id = &"hamaca_dura"
+upright = true
+texture = ExtResource("19_hardwood")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_crab_mounds"]
+script = ExtResource("2_look")
+decor_id = &"cangrejal"
+texture = ExtResource("20_crab_mounds")
+
+[sub_resource type="Resource" id="Resource_skiff_stake"]
+script = ExtResource("2_look")
+decor_id = &"esquife_varado"
+texture = ExtResource("21_skiff_stake")
+
 [resource]
 script = ExtResource("1_data")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden"), SubResource("Resource_tour_boat"), SubResource("Resource_hardwood"), SubResource("Resource_crab_mounds"), SubResource("Resource_skiff_stake")])

@@ -90,6 +90,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_farero.png (48x48: the keeper's house, white walls, orange tile roof, blue window frames, a wooden door); faro.png (32x80: the lighthouse tower with slit windows, gallery and lantern on a stone footing); pozo_faro.png (two 24x24 frames: the well with its bucket up and down); muelle_faro.png (32x24: a plank pier with a rowboat tied at the bow, no oars); mata_mango.png (32x32: a mango tree with ripe fruit), in master palette colours; the builder rims each frame
 
+Work: 90 Millas mangrove key hand work (el-manglar)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: lancha_turistica.png (48x32: the sunk eco-tour launch with its torn canopy and menu board, a mangrove over its stern); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab); esquife_varado.png (32x16: a mooring stake, its painter, a stove-in plank and a drag mark); esquife_deck.png (three 64x32 frames: the skiff from above, whole, worn and breaking), in master palette colours; the builder rims each frame
+
 Work: 90 Millas ending pictures hand work (las-estampas)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
