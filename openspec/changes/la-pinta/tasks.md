@@ -22,4 +22,4 @@ Milestone G "choosing your look in the lobby", built 2026-12-13. The calls are i
 
 - [x] 4.1 `test_la_pinta.gd`: rules, every combination composes with no fallback, words in both languages, the setting, the window, a host and client over ENet.
 - [x] 4.2 `test_la_pinta_solo.gd`: exactly 1 player, offline, through the shell.
-- [x] 4.3 Related GUT files one at a time; import clean; smoke. Contact sheet `la-pinta/pinta_contact_x3.png` in project files, checked by eye.
+- [x] 4.3 Related GUT files one at a time; import clean; smoke. Every body, skin and hair combination composes with no fallback (test_la_pinta.gd); a contact sheet was checked by eye during the work.
