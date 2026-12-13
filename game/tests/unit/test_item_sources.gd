@@ -28,19 +28,14 @@ const WAITS_ON: Dictionary[StringName, String] = {
 	&"jaguey": "item-effects-runtime (identification)",
 	&"manzanillo": "item-effects-runtime (identification)",
 	&"noni": "item-effects-runtime (identification)",
-	&"tabaco_silvestre": "item-effects-runtime (identification)",
 	&"uva_caleta_unripe": "item-effects-runtime (identification)",
-	# Their cost is the cut on pick-up without hand protection, which is not run yet.
-	&"oysters": "item-effects-runtime (the cut on pick-up), then the mangrove roots they grow on",
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	&"well_cup": "the lighthouse chain (TASKS: Lighthouse, storm key, shipwreck reef chains)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
 	# worn item with nothing to do would be a promise the game does not keep.
-	&"gloves": "item-effects-runtime (the oyster cut on pick-up) and fishing-traps (the trap cut)",
 	&"military_belt": "the inventory-slots reader and the Ex-militar's starting kit (content-batch-9)",
 	&"sandals": "content-batch-1 (the urchin, stingray and fire-ant ITEM_WORN counters)",
-	&"sunglasses": "the binoculars' glare rule (WeatherData.binoculars GLARE; los-prismaticos left it out)",
 	# Its only use is the sandals' recipe (tire + rope), a wearable that waits above.
 	&"tire": "content-batch-1 (the sandals: tire + rope)",
 }
@@ -88,6 +83,7 @@ func collect(early: bool) -> Dictionary[StringName, String]:
 		for item_id: StringName in _early:
 			found[item_id] = _early[item_id]
 	_from_islands(found, early)
+	_from_parajes(found, early)
 	if not early:
 		_from_chains(found)
 		_from_pois(found)
@@ -210,6 +206,27 @@ func _from_islands(found: Dictionary[StringName, String], early: bool) -> void:
 		_add_effects(found, island.drink_effects, where + " drink")
 		for route_id: StringName in island.route_ids:
 			_offered_routes[route_id] = true
+
+
+## las-prendas: the parajes that dress a run's islands (los-parajes, parajes-del-arrecife) lay their
+## loot (the dogtooth rock's oysters). One that dresses a bench island counts early.
+func _from_parajes(found: Dictionary[StringName, String], early: bool) -> void:
+	for paraje_id: StringName in _content.list_ids(&"parajes"):
+		var paraje := _content.get_entry(&"parajes", paraje_id) as ParajeData
+		if paraje == null or paraje.weight <= 0.0 or (paraje.layout_ids.is_empty() and paraje.chain_ids.is_empty()):
+			continue
+		if early and not _dresses_bench_island(paraje):
+			continue
+		for entry: SpawnEntryData in paraje.loot:
+			_add_spawn(found, entry, "paraje %s" % paraje_id)
+
+
+func _dresses_bench_island(paraje: ParajeData) -> bool:
+	for island_id: StringName in paraje.layout_ids:
+		var island := _content.get_entry(&"islands", island_id) as IslandLayoutData
+		if island != null and not island.workbench_glyph.is_empty():
+			return true
+	return false
 
 
 func _from_chains(found: Dictionary[StringName, String]) -> void:

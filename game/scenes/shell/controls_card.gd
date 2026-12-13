@@ -94,7 +94,7 @@ func refresh() -> void:
 		var group: bool = row.get("group", false)
 		if group and _in_run and _solo:
 			continue
-		var label: String = row["label"] + (GROUP_MARK if group and not _in_run else "")
+		var label: String = Habla.t(row["label"]) + (Habla.t(GROUP_MARK) if group and not _in_run else "")
 		var keys: String = keyboard_text(row)
 		var pad: String = gamepad_text(row, text)
 		shown[row["id"]] = PackedStringArray([label, keys, pad])
@@ -182,9 +182,9 @@ static func _first_key(action: StringName) -> String:
 ## body font lacks it), else what the keyboard layout prints.
 static func key_word(physical: Key) -> String:
 	if KEY_WORDS.has(physical):
-		return KEY_WORDS[physical]
+		return Habla.t(KEY_WORDS[physical])
 	if ARROWS.has(physical):
-		return ARROWS[physical] if body_font_has(ARROWS[physical]) else ARROW_WORDS[physical]
+		return ARROWS[physical] if body_font_has(ARROWS[physical]) else Habla.t(ARROW_WORDS[physical])
 	return InputLabels.key_label(physical)
 
 

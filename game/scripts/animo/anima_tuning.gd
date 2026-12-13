@@ -52,5 +52,5 @@ func cooldown_for(act: int) -> float:
 	return cooldown_s[act] if act >= 0 and act < cooldown_s.size() else INF
 
 
-func hint(locale: String = "es") -> String:
+func hint(locale: String = Habla.locale) -> String:
 	return hint_en if locale.begins_with("en") and not hint_en.is_empty() else hint_es

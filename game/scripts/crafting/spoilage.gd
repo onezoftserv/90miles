@@ -73,7 +73,7 @@ static func action_for(action: ItemUseData, food_state: State, numbers: FoodTuni
 
 
 ## "Pescado crudo (pasado)": the item's name with its state's word; the name alone when fresh.
-static func label(item_name: String, food_state: State, words: HudText, locale: String = "es") -> String:
+static func label(item_name: String, food_state: State, words: HudText, locale: String = Habla.locale) -> String:
 	if food_state == State.FRESH or words == null:
 		return item_name
 	var word: String = words.line(WORD_KEYS[food_state], locale)

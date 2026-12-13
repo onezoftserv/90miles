@@ -28,7 +28,7 @@ var screen_shown: bool = false:
 	set(value):
 		screen_shown = value
 		visible = not value
-var locale: String = "es"
+var locale: String = Habla.locale
 
 var _tuning: HurtCueTuning = HurtCues.tuning()
 var _text: HudText = HudText.load_default()

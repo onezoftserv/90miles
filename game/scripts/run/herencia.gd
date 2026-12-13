@@ -70,7 +70,7 @@ static func kept_line(kept: Array[Dictionary]) -> String:
 		return ""
 	var parts := PackedStringArray()
 	for row: Dictionary in kept:
-		parts.append(tuning.row_entry % [tuning.short_name(row["skill"], "es"), row["level"]])
+		parts.append(tuning.row_entry % [tuning.short_name(row["skill"], Habla.locale), row["level"]])
 	return tuning.row_separator.join(parts)
 
 

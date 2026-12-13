@@ -165,7 +165,7 @@ var island_layout: IslandLayoutData = null
 
 ## The clock row's phase word for `climate` in `locale` (ui-shell "Phase words"): "Amanecer", then
 ## by day "Mañana" (08-10), "Mediodía" (10-16) or "Tarde" (16-18), then "Atardecer" and "Noche".
-static func phase_name(climate: ClimateState, locale: String = "es") -> String:
+static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> String:
 	var key: StringName = DayStrip.WORD_KEYS[0]
 	match climate.phase:
 		DataEnums.DayPhase.DAY:
@@ -747,7 +747,7 @@ func refresh_watching() -> void:
 
 ## The spectator's line: "Mirando a: Papo  [A] [D] Cambiar", the keys for `input_device`, and
 ## "(desconectado)" after a disconnected teammate's name.
-static func watching_text(text: HudText, watched_name: String, dropped: bool, input_device: InputLabels.Device, locale: String = "es") -> String:
+static func watching_text(text: HudText, watched_name: String, dropped: bool, input_device: InputLabels.Device, locale: String = Habla.locale) -> String:
 	var who: String = text.line(&"watching_dropped" if dropped else &"watching", locale) % watched_name
 	# The walk keys on a keyboard, the D-pad on a gamepad (the walk actions name the stick there).
 	var keyboard: bool = input_device == InputLabels.Device.KEYBOARD

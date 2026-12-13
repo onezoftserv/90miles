@@ -23,5 +23,5 @@ extends Resource
 @export var phantoms: bool
 
 
-func display_name(locale: String = "es") -> String:
+func display_name(locale: String = Habla.locale) -> String:
 	return name_en if locale == "en" and not name_en.is_empty() else name_es

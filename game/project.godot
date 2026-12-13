@@ -218,6 +218,11 @@ list_down={
 ]
 }
 
+[internationalization]
+
+locale/fallback="es"
+locale/translations=PackedStringArray("res://locale/en.po")
+
 [rendering]
 
 environment/defaults/default_clear_color=Color(0.03, 0.12, 0.24, 1)

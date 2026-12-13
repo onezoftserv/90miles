@@ -46,5 +46,5 @@ static func standard() -> DueloTuning:
 	return _standard
 
 
-func luto_word(locale: String = "es") -> String:
+func luto_word(locale: String = Habla.locale) -> String:
 	return luto_en if locale.begins_with("en") and not luto_en.is_empty() else luto_es

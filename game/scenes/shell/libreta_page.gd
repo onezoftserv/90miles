@@ -55,7 +55,7 @@ var text: HudText = HudText.load_default()
 ## pages written, and the language.
 var index: int = 1
 var progress: float = -1.0
-var locale: String = "es"
+var locale: String = Habla.locale
 var _pages: Array[Dictionary] = []
 var _stop_labels: Array[Label] = []
 var _act_labels: Array[Label] = []
@@ -119,7 +119,7 @@ func follow() -> void:
 
 ## Shows `libreta` (null: no line), the party on island `island_index` and `sea_progress` (0 to 1)
 ## of the way through the crossing that leaves it, or ashore (negative), in `in_locale`.
-func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_locale: String = "es") -> void:
+func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_locale: String = Habla.locale) -> void:
 	var pages: Array[Dictionary] = pages_of(libreta, in_locale)
 	var mile_now: int = Journey.mile_between(island_index, sea_progress) if sea_progress >= 0.0 else Journey.mile_at(island_index)
 	var notes_version: int = apuntes.version if apuntes != null else -1
@@ -184,7 +184,7 @@ func toggle_apunte(creature_id: StringName) -> void:
 
 
 ## The page's entries, oldest first, each {header, text}: the promise, then every line written.
-static func pages_of(libreta: Libreta, in_locale: String = "es") -> Array[Dictionary]:
+static func pages_of(libreta: Libreta, in_locale: String = Habla.locale) -> Array[Dictionary]:
 	var pages: Array[Dictionary] = []
 	if libreta == null:
 		return pages

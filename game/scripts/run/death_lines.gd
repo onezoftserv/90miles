@@ -57,7 +57,7 @@ func line_for(cause: StringName, run_seed: int, nth: int) -> DialogueLineData:
 ## The text of `line` in `locale` (English falls back to Spanish). `soft` asks for the clean
 ## variant, which falls back to the normal text, as does this install's "Sin malas palabras"
 ## (Habla.soft); null gives "".
-static func text(line: DialogueLineData, locale: String = "es", soft: bool = false) -> String:
+static func text(line: DialogueLineData, locale: String = Habla.locale, soft: bool = false) -> String:
 	if line == null:
 		return ""
 	return line.text_in(locale, soft)

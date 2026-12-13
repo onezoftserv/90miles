@@ -33,7 +33,7 @@ var credits: ArtCredits
 ## The text the screen shows for `entry`: its Spanish line, marked when modified. A CC BY pack's
 ## licence address is given once, under its group's heading (menu-clarity design D9).
 static func entry_text(entry: ArtCredit) -> String:
-	var text: String = entry.line_es
+	var text: String = Habla.field(entry, "line")
 	if entry.modified:
 		text += MODIFIED_MARK
 	return text

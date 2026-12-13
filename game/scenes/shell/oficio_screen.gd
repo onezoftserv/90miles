@@ -88,8 +88,8 @@ static func recipes_of(catalog: ContentCatalog, background_id: StringName) -> Ar
 static func knows_line(catalog: ContentCatalog, background_id: StringName) -> String:
 	var names := PackedStringArray()
 	for recipe: RecipeData in recipes_of(catalog, background_id):
-		names.append(recipe.name_es)
-	return KNOWS % LIST_COMMA.join(names) if not names.is_empty() else KNOWS_NOTHING
+		names.append(Habla.field(recipe, "name"))
+	return Habla.t(KNOWS) % LIST_COMMA.join(names) if not names.is_empty() else KNOWS_NOTHING
 
 
 ## oficio-cierto: the "Lleva" line of `background_id`: each starting item by its Spanish name, in the
@@ -103,8 +103,8 @@ static func kit_line(catalog: ContentCatalog, background_id: StringName) -> Stri
 			var item := catalog.get_entry(ITEMS, id) as ItemData
 			if count <= 0 or item == null:
 				continue
-			names.append(item.name_es if count == 1 else KIT_COUNT % [item.name_es, count])
-	return KIT % LIST_COMMA.join(names) if not names.is_empty() else KIT_NOTHING
+			names.append(Habla.field(item, "name") if count == 1 else KIT_COUNT % [Habla.field(item, "name"), count])
+	return Habla.t(KIT) % LIST_COMMA.join(names) if not names.is_empty() else KIT_NOTHING
 
 
 func _ready() -> void:
@@ -128,9 +128,9 @@ func ask(source: GameSettings) -> void:
 	for id: StringName in ids:
 		var data := GameState.content.get_entry(CONTENT_TYPE, id) as BackgroundData
 		var button := Button.new()
-		button.text = CHOSEN_MARK % data.name_es if id == saved else data.name_es
+		button.text = CHOSEN_MARK % Habla.field(data, "name") if id == saved else Habla.field(data, "name")
 		if is_locked(id):
-			button.text = LOCKED_MARK % data.name_es
+			button.text = Habla.t(LOCKED_MARK) % Habla.field(data, "name")
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.pressed.connect(pick.bind(id))
 		button.focus_entered.connect(describe.bind(id))
@@ -175,11 +175,11 @@ func describe(id: StringName) -> void:
 		kit.text = ""
 		mania.text = ""
 		return
-	description.text = data.description_es
-	skill.text = data.skill_summary_es
+	description.text = Habla.field(data, "description")
+	skill.text = Habla.field(data, "skill_summary")
 	knows.text = knows_line(GameState.content, id)
 	kit.text = kit_line(GameState.content, id)
-	mania.text = MANIA % data.mania_es if not data.mania_es.is_empty() else ""
+	mania.text = Habla.t(MANIA) % Habla.field(data, "mania") if not Habla.field(data, "mania").is_empty() else ""
 
 
 ## Keeps `id` as the install's background, says so (`picked`) and closes. A background still closed

@@ -100,73 +100,73 @@ static func item_name(id: StringName, locale: String) -> String:
 	return item.get_display_name(locale) if item != null else ""
 
 
-func use_verb(action: ItemUseData.UseAction, locale: String = "es") -> String:
+func use_verb(action: ItemUseData.UseAction, locale: String = Habla.locale) -> String:
 	return pick(use_verbs.get(action, PackedStringArray()), locale)
 
 
 ## equipment: the verb of `action` on the stack `held`: "Quitarse" for the WEAR use of a worn item,
 ## else the action's own verb.
-func slot_use_verb(action: ItemUseData, held: InventorySlot, locale: String = "es") -> String:
+func slot_use_verb(action: ItemUseData, held: InventorySlot, locale: String = Habla.locale) -> String:
 	if Equipo.wears(action) and held != null and held.worn:
 		return line(&"wear_off", locale)
 	return use_verb(action.action, locale)
 
 
-func prompt_verb(prompt_id: StringName, locale: String = "es") -> String:
+func prompt_verb(prompt_id: StringName, locale: String = Habla.locale) -> String:
 	return pick(prompt_verbs.get(prompt_id, PackedStringArray()), locale)
 
 
-func prompt_label(prompt_id: StringName, locale: String = "es") -> String:
+func prompt_label(prompt_id: StringName, locale: String = Habla.locale) -> String:
 	return pick(prompt_labels.get(prompt_id, PackedStringArray()), locale)
 
 
-func tag_name(tag: DataEnums.ItemTag, locale: String = "es") -> String:
+func tag_name(tag: DataEnums.ItemTag, locale: String = Habla.locale) -> String:
 	return pick(tag_names.get(tag, PackedStringArray()), locale)
 
 
-func tool_phrase(capability: DataEnums.Capability, locale: String = "es") -> String:
+func tool_phrase(capability: DataEnums.Capability, locale: String = Habla.locale) -> String:
 	return pick(tool_phrases.get(capability, PackedStringArray()), locale)
 
 
-func refusal(key: StringName, locale: String = "es") -> String:
+func refusal(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(refusals.get(key, PackedStringArray()), locale)
 
 
-func line(key: StringName, locale: String = "es") -> String:
+func line(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(lines.get(key, PackedStringArray()), locale)
 
 
-func joy_button(index: int, locale: String = "es") -> String:
+func joy_button(index: int, locale: String = Habla.locale) -> String:
 	return pick(joy_buttons.get(index, PackedStringArray()), locale)
 
 
-func joy_axis(axis: int, locale: String = "es") -> String:
+func joy_axis(axis: int, locale: String = Habla.locale) -> String:
 	return pick(joy_axes.get(axis, PackedStringArray()), locale)
 
 
-func mouse_button(index: int, locale: String = "es") -> String:
+func mouse_button(index: int, locale: String = Habla.locale) -> String:
 	return pick(mouse_buttons.get(index, PackedStringArray()), locale)
 
 
-func meter_word(meter: DataEnums.Meter, locale: String = "es") -> String:
+func meter_word(meter: DataEnums.Meter, locale: String = Habla.locale) -> String:
 	return pick(meter_words.get(meter, PackedStringArray()), locale)
 
 
-func status_word(status: DataEnums.Status, locale: String = "es") -> String:
+func status_word(status: DataEnums.Status, locale: String = Habla.locale) -> String:
 	return pick(status_words.get(status, PackedStringArray()), locale)
 
 
-func wasted_meter(meter: DataEnums.Meter, locale: String = "es") -> String:
+func wasted_meter(meter: DataEnums.Meter, locale: String = Habla.locale) -> String:
 	return pick(wasted_meters.get(meter, PackedStringArray()), locale)
 
 
-func wasted_status(status: DataEnums.Status, locale: String = "es") -> String:
+func wasted_status(status: DataEnums.Status, locale: String = Habla.locale) -> String:
 	return pick(wasted_statuses.get(status, PackedStringArray()), locale)
 
 
-func clock_word(key: StringName, locale: String = "es") -> String:
+func clock_word(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(clock_words.get(key, PackedStringArray()), locale)
 
 
-func objective_line(key: StringName, locale: String = "es") -> String:
+func objective_line(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(objective_lines.get(key, PackedStringArray()), locale)

@@ -167,13 +167,13 @@ func backend_profile() -> NetBackendProfile:
 
 ## `reason`'s line from the table, Spanish unless `locale` says otherwise; "" for NONE,
 ## CANCELLED or a missing line.
-func failure_text(reason: NetFailure.Reason, args: Array = [], locale: String = "es") -> String:
+func failure_text(reason: NetFailure.Reason, args: Array = [], locale: String = Habla.locale) -> String:
 	return table.failure_text(reason, args, locale) if table != null else ""
 
 
 ## The active profile's lobby note with the port opened; "" when not hosting or when the profile
 ## has none, which keeps the lobby scene's own note.
-func lobby_note(locale: String = "es") -> String:
+func lobby_note(locale: String = Habla.locale) -> String:
 	if _host_info == null or table == null:
 		return ""
 	return table.lobby_note(backend_profile(), _host_info.port, locale)

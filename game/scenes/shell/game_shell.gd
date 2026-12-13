@@ -135,6 +135,7 @@ func _ready() -> void:
 	apply_pixel_filter()
 	apply_flashes()
 	apply_speech()
+	apply_language()
 	apply_volume()
 	show_title()
 
@@ -198,6 +199,7 @@ func show_settings() -> void:
 	settings_screen.display_changed.connect(_on_display_changed)
 	settings_screen.flashes_changed.connect(apply_flashes)
 	settings_screen.speech_changed.connect(apply_speech)
+	settings_screen.language_changed.connect(apply_language)
 	settings_screen.volume_changed.connect(apply_volume)
 
 
@@ -236,6 +238,14 @@ func apply_flashes() -> void:
 ## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
 func apply_speech() -> void:
 	Habla.soft = settings.soft_speech
+
+
+## el-ingles "Idioma": the menus' translation, the data's language and the run's HUD (the session's
+## locale, read by every keeper and panel through CoopSession.locale_of).
+func apply_language() -> void:
+	Habla.set_locale(settings.language)
+	if is_instance_valid(session):
+		session.locale = Habla.locale
 
 
 ## sound-pass "Volume level": the stored volume, on every sound. Ajustes calls it after a change.
@@ -534,6 +544,7 @@ func _build_run(as_client: bool = false) -> void:
 			island.layout = first["layout"]
 	_world.add_child(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
+	session.locale = Habla.locale
 	session.terrain = island.terrain
 	session.climate = island.climate
 	session.sky = WeatherManager.sky
@@ -620,6 +631,7 @@ func _enter_run() -> void:
 	menu.display_changed.connect(_on_display_changed)
 	menu.flashes_changed.connect(apply_flashes)
 	menu.speech_changed.connect(apply_speech)
+	menu.language_changed.connect(apply_language)
 	menu.volume_changed.connect(apply_volume)
 	# sound-pass: this peer's cues; freed with the HUD, which stops every loop when the run ends.
 	var sounds := RunSounds.new()

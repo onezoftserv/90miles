@@ -17,6 +17,8 @@ const TUNING_PATH: String = "res://resources/meter_voice_tuning.tres"
 ## la-orilla: the water's line sets in the same dialogue.
 const SWIM_KEY: StringName = &"swim_first"
 const WINDED_KEY: StringName = &"winded"
+## quemao (survival-meters "A burn is said"): said once as a burn starts.
+const BURNT_KEY: StringName = &"burnt"
 ## agua-dulce (ui-shell "Spoken water know-how"): how to make water, said when the player holds what
 ## it takes (`_know_how_key`).
 const STILL_HINT_KEY: StringName = &"still_hint"
@@ -40,6 +42,8 @@ var _voices: Dictionary[PlayerBody, MeterVoice] = {}
 ## winded since they last had their breath.
 var _swam: Dictionary[int, bool] = {}
 var _winded_said: Dictionary[int, bool] = {}
+## quemao: the players who have said their line for the burn they have now.
+var _burnt_said: Dictionary[int, bool] = {}
 # el-recomendado: dialogue id -> its line sets, read once.
 var _own_lines: Dictionary[StringName, DeathLines] = {}
 # agua-dulce: "peer/key/island" for each know-how line said, and the peers who heard the rain line
@@ -87,6 +91,8 @@ func tick(delta: float) -> void:
 			continue
 		var key: StringName = _water_key(peer_id, player)
 		if key == &"":
+			key = _burn_key(peer_id, player)
+		if key == &"":
 			key = _know_how_key(peer_id, player)
 		if key == &"":
 			key = voice.observe(MeterVoice.read(meters), _quiet(player), delta)
@@ -120,6 +126,19 @@ func _water_key(peer_id: int, player: PlayerBody) -> StringName:
 		_swam[peer_id] = true
 		return SWIM_KEY
 	return &""
+
+
+## quemao (survival-meters "A burn is said"): BURNT_KEY once for each burn, as it starts (from the
+## synced status, so every peer says it over the same player); a burn that comes while the player
+## cannot speak is said once they can, if it is still on. "" otherwise.
+func _burn_key(peer_id: int, player: PlayerBody) -> StringName:
+	if not player.meters.has_status(DataEnums.Status.SUNBURN):
+		_burnt_said.erase(peer_id)
+		return &""
+	if _burnt_said.has(peer_id) or _quiet(player):
+		return &""
+	_burnt_said[peer_id] = true
+	return BURNT_KEY
 
 
 ## agua-dulce (ui-shell "Spoken water know-how"): the line that tells `player` how to make water with

@@ -29,6 +29,8 @@ const SEEN_LIGHT: StringName = &"route_seen_light"
 ## las-cartas: a tool the route asks for by what it does (HAS_CAPABILITY): "Te falta con qué llevar el
 ## timón." The id is the capability's number.
 const TOOL: StringName = &"route_tool"
+## las-prendas: the scorching calm's midday glare blinds the binoculars (BINOCULARS_SEE).
+const GLARE: StringName = &"route_glare"
 ## An item that starts a route this island does not offer (the binoculars where no cay is in sight).
 const NOT_HERE: StringName = &"route_not_here"
 const NOT_NOW: StringName = &"not_now"
@@ -64,6 +66,8 @@ static func of_condition(condition: ConditionData) -> Dictionary:
 			return reason(METER, StringName(str(int(condition.meter))), ceili(condition.amount)) if not condition.negate else reason(NOT_NOW)
 		K.STATUS_ACTIVE:
 			return reason(STATUS, StringName(str(int(condition.status)))) if condition.negate else reason(NOT_NOW)
+		K.BINOCULARS_SEE:
+			return reason(GLARE) if not condition.negate else reason(NOT_NOW)
 		K.STRUCTURE_BUILT, K.STRUCTURE_FITTED:
 			return reason(BUILD, condition.ref_id) if not condition.negate else reason(NOT_NOW)
 	return reason(NOT_NOW)
@@ -84,7 +88,7 @@ static func of_conditions(conditions: Array[ConditionData], player: PlayerBody) 
 ## The line `key` reads in `locale` with its id and number filled in, or "" for NONE or a key with no
 ## line (an unknown key from a newer host reads "Ahora no se puede."). la-esperanza: PASSED naming
 ## an NPC reads PASSED_BY with his name.
-static func line(key: StringName, ref: StringName, amount: int, words: HudText, locale: String = "es") -> String:
+static func line(key: StringName, ref: StringName, amount: int, words: HudText, locale: String = Habla.locale) -> String:
 	if key == NONE or words == null:
 		return ""
 	if key == PASSED and not ref.is_empty():

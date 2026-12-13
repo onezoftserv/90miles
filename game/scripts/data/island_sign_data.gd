@@ -14,7 +14,7 @@ extends DataPart
 
 
 ## The line in `locale` (Spanish unless it starts with "en" and an English line exists).
-func text_for(locale: String = "es") -> String:
+func text_for(locale: String = Habla.locale) -> String:
 	if locale.begins_with("en") and not text_en.is_empty():
 		return text_en
 	return text_es

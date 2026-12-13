@@ -40,7 +40,7 @@ func opening_pages() -> int:
 
 ## letra-entera: the opening's page showing `elapsed_s` into the final crossing, in `locale`, or "" once
 ## `line_s` has passed (or with no opening).
-func opening_line(elapsed_s: float, locale: String = "es") -> String:
+func opening_line(elapsed_s: float, locale: String = Habla.locale) -> String:
 	var pages: int = opening_pages()
 	if pages <= 0 or elapsed_s < 0.0 or elapsed_s >= line_s:
 		return ""

@@ -95,6 +95,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			return _structure_built(actor, condition.ref_id)
 		K.STRUCTURE_FITTED:
 			return _structure_fitted(actor, condition.ref_id)
+		K.BINOCULARS_SEE:
+			return binoculars_see(actor.climate, actor.inventory)
 		K.SKILL_AT_LEAST:
 			return _skill_level(actor, condition.skill) >= roundi(condition.amount)
 		K.PLAYERS_AT_LEAST:
@@ -125,6 +127,24 @@ static func clock_holds(condition: ConditionData, climate: ClimateState) -> bool
 	var from_s: float = condition.window_s.x + length if condition.window_s.x < 0.0 else condition.window_s.x
 	var to_s: float = condition.window_s.y + length if condition.window_s.y < 0.0 else condition.window_s.y
 	return into >= from_s and into < to_s
+
+
+## las-prendas: whether a player with `inventory` sees out through binoculars under `climate`
+## (WeatherData.binoculars, the only binocular rule): CLEAR yes, BLOCKED no, GLARE (the scorching
+## calm's sun on the water) only outside the 10:00-16:00 midday or with GLARE_PROTECTION worn (the
+## sunglasses work only on the face, equipment). An unknown weather reads as clear.
+static func binoculars_see(climate: ClimateState, inventory: Inventory) -> bool:
+	if climate == null:
+		return true
+	var weather := GameState.content.get_entry(&"weather", climate.weather_id) as WeatherData
+	if weather == null:
+		return true
+	match weather.binoculars:
+		WeatherData.Optics.BLOCKED:
+			return false
+		WeatherData.Optics.GLARE:
+			return not climate.midday or (inventory != null and inventory.capability_slot(DataEnums.Capability.GLARE_PROTECTION) >= 0)
+	return true
 
 
 ## Whether the weather `weather_id` is a clear one (WeatherData.is_clear); unknown ids are not.

@@ -106,7 +106,7 @@ func _add_dead(player_name: String, peer_id: int, cause: StringName, run_seed: i
 
 ## A survivor: the route they left by, if any, and that route's line for the next survivor of it
 ## under `run_seed` (the same pick as death lines, so every peer shows the same line).
-func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_seed: int, arrival_lines: DeathLines, catalog: ContentCatalog, locale: String = "es") -> void:
+func add_survivor(player_name: String, peer_id: int, left_by: StringName, run_seed: int, arrival_lines: DeathLines, catalog: ContentCatalog, locale: String = Habla.locale) -> void:
 	var entry: Dictionary = _survivor(player_name, peer_id, left_by, catalog)
 	if not left_by.is_empty() and arrival_lines != null:
 		var nth: int = 0
@@ -132,4 +132,4 @@ static func _survivor(player_name: String, peer_id: int, left_by: StringName, ca
 
 static func _route_name(route_id: StringName, catalog: ContentCatalog) -> String:
 	var route := catalog.get_entry(&"routes", route_id) as RouteData
-	return route.name_es if route != null else String(route_id)
+	return Habla.field(route, "name") if route != null else String(route_id)

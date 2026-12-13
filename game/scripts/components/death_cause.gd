@@ -43,14 +43,14 @@ static func of(meters: SurvivalMeters) -> StringName:
 	return meters.death_cause if not meters.death_cause.is_empty() else OTHER
 
 
-## The Spanish label of `cause`: a creature's name, a fixed id's label, anything else `other`'s.
+## The label of `cause` in this install's language (el-ingles): a creature's name, a fixed id's label, anything else `other`'s.
 static func label(cause: StringName, catalog: ContentCatalog) -> String:
 	if LABELS.has(cause):
-		return LABELS[cause]
+		return Habla.t(LABELS[cause])
 	if catalog == null:
-		return LABELS[OTHER]
+		return Habla.t(LABELS[OTHER])
 	var creature := catalog.get_entry(&"creatures", cause) as CreatureData
-	return creature.name_es if creature != null else LABELS[OTHER]
+	return Habla.field(creature, "name") if creature != null else Habla.t(LABELS[OTHER])
 
 
 ## `value` as a cause id if it is a fixed id or a creature in `catalog`, else `fallback`.

@@ -92,7 +92,7 @@ static func give(giver: PlayerBody, slot: int, to: PlayerBody) -> StringName:
 
 
 ## The refusal line for `reason`, naming the receiver where the line does.
-static func refusal_line(reason: Reason, receiver_name: String, words: HudText, locale: String = "es") -> String:
+static func refusal_line(reason: Reason, receiver_name: String, words: HudText, locale: String = Habla.locale) -> String:
 	var line: String = words.refusal(REFUSAL_KEYS.get(reason, NOT_NOW_KEY), locale)
 	return line % receiver_name if line.contains("%s") else line
 

@@ -46,7 +46,7 @@ func level() -> int:
 
 
 ## The weather window's text in `locale` while a level holds, or "".
-func hint(locale: String = "es") -> String:
+func hint(locale: String = Habla.locale) -> String:
 	return tuning.hint(level(), locale)
 
 

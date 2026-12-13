@@ -26,7 +26,7 @@ func _ready() -> void:
 
 
 ## The line in `locale`.
-func line(locale: String = "es") -> String:
+func line(locale: String = Habla.locale) -> String:
 	if locale.begins_with("en") and not line_en.is_empty():
 		return line_en
 	return line_es

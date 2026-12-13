@@ -681,7 +681,7 @@ static func run_peers(node: Node) -> Array[int]:
 
 ## The language `session` shows its text in, or Spanish without a session (or a freed one).
 static func locale_of(session: CoopSession) -> String:
-	return session.locale if is_instance_valid(session) else DEFAULT_LOCALE
+	return session.locale if is_instance_valid(session) else Habla.locale
 
 
 ## The body of `peer_id`'s player in this session, or null.

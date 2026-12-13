@@ -196,6 +196,11 @@ func test_a_swim_is_not_a_launch() -> void:
 	await _start(AFTERNOON_S)
 	_away()
 	body.inventory.add(&"binoculars", 1)
+	# las-prendas: 14:00 in the scorching calm is the glare, so the swimmer wears sunglasses.
+	body.inventory.add(&"sunglasses", 1)
+	for i: int in body.inventory.slots.size():
+		if body.inventory.slots[i].item_id == &"sunglasses":
+			Equipo.toggle(body.inventory, i)
 	for i: int in body.inventory.slots.size():
 		var slot := body.inventory.slots[i]
 		if not slot.is_empty() and slot.item_id == &"binoculars":
