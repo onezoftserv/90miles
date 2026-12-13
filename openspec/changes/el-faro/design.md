@@ -18,7 +18,7 @@ The endings thread owns La Vieja Caridad (her NPC, the lamp, the navigation less
 **Non-Goals:**
 
 - Caridad, the lamp, the lesson, her letter and her list (endings thread).
-- The rowboat route (a later change, `el-bote`): the boat lies at the dock with no oars.
+- The rowboat route (a later change of its own, with Papo's oars): the boat lies at the dock with no oars.
 - The dark-lighthouse variant (`docs/ISLANDS.md` "Chain variants", Variant B).
 - Gulls in the garden: the generator writes no nest palms yet, so a nest-palm rule finds none on a generated island.
 - The dawn patrol that passes and does not stop (flavour; the patrol never lands here, which is the rule that matters).
@@ -87,4 +87,15 @@ The bot gets a heading policy: `first` (default: the deal's first offer, no turn
 
 ## Bands
 
-To measure with the run bot on main plus this change, seeds 1–40 solo (careful-still, w0, veteran, novice) and 1–20 four, with `--heading=first` and `--heading=lighthouse_caridad`. Filled in when measured.
+Measured 2026-12-13 with the run bot on main 6a11154 plus this change (before the rebase onto la-foto, and with two nonis in the garden where the change now lays two sea grapes: food either way), on one frozen tree, the same seeds down both forks: **L** turns to the lighthouse at island 3's post every run (`--heading=lighthouse_caridad`), **M** keeps the main line, the reef (`--heading=main`). Careful is `--policies=attentive --sight=11`; veteran adds `--meta=0`; no-still adds `--water=0`; novice is `--policies=novice`. A real party meets the fork as `first` does: the seed deals which island comes first, about half each, so a run's numbers sit between the two columns.
+
+| Row | L (lighthouse) | M (reef) | Seeds won on one path only |
+| --- | --- | --- | --- |
+| Careful solo, 1–40 | 25/40 | 23/40 | L 5, M 3 |
+| Careful solo, no still, 1–40 | 16/40 | 16/40 | L 4, M 4 |
+| Veteran solo, 1–40 | 26/40 | 20/40 | L 13, M 7 |
+| Novice solo, 1–20 | 0/20 | | |
+| Careful four, 1–20 | 11/20 | 13/20 | L 0, M 2 |
+| Veteran four, 1–20 | 15/20 | 14/20 | L 3, M 2 |
+
+Losses on both paths are thirst on islands 5 and 6. **Call: no tuning.** Every row's gap is inside paired-seed noise: the widest is the veteran solo's 6 (20 seeds go different ways, 13 to 7: a sign test gives p ≈ 0.26), and a real run takes the lighthouse about half the time, so a run's veteran sits near 23/40 (58%), under the 65% ceiling; the lighthouse column alone is at it (26/40). The careful solo row is over its 35–55% band on both paths, as on main (another thread owns that), and the veteran four is over the 65% ceiling on both paths by one win (14 and 15 of 20, against 13), so that is main's too: a note for the next rebalance, not this change's.

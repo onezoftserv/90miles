@@ -35,8 +35,8 @@
 - [x] 6.1 `test_el_faro_solo.gd`: 1 player, offline, through the shell, on a three-island journey with the lighthouse key second: the fittings stand and the house is drawn over its shaded porch; the well gives one cup, refuses the next until 20 s, then gives it; a full player takes none; the tower costs energy, finds the routes and shows the line naming what is left; land crabs at night and no patrol. The real fork (run seed 1 deals the lighthouse first on island 4) is crossed by `test_la_travesia_run_solo.gd`, the post's turn by `test_los_rumbos_solo.gd`
 - [x] 6.2 `test_el_faro_net.gd`: host and client: the client draws a cup through the host and both see the bucket down; a joiner sees the bucket's state; a client's climb shows the line on both
 - [x] 6.3 Run bot: `heading` policy (`first`, `main`, a chain id, `random`) and the well as a water source; verify `test_run_bot.gd` passes (re-pin the seed in the GUT context if the fork moves it)
-- [ ] 6.4 Bands: seeds 1–40 solo and 1–20 four with `--heading=main` (the reef) and `--heading=lighthouse_caridad`; record in design.md, tune if out of band
-- [ ] 6.5 Import twice, smoke run, the related unit tests and `openspec validate el-faro`
+- [x] 6.4 Bands: seeds 1–40 solo and 1–20 four with `--heading=main` (the reef) and `--heading=lighthouse_caridad`; record in design.md, tune if out of band (recorded; no tuning: every gap is inside paired-seed noise)
+- [x] 6.5 Import twice, smoke run, the related unit tests and `openspec validate el-faro`
 
 ## 7. Docs
 
