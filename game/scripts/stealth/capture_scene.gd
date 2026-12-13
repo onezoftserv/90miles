@@ -449,7 +449,7 @@ func current_text(locale: String) -> String:
 	var line := _line(current_scene_id, current_line_id)
 	if line == null:
 		return ""
-	return line.text_en if locale == "en" and not line.text_en.is_empty() else line.text_es
+	return line.text_in(locale)
 
 
 func current_speaker_name(locale: String) -> String:

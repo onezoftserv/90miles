@@ -327,7 +327,8 @@ Voice acting, cloned voices, runtime TTS, challenges, seeded and daily runs, and
   - the "Volumen" row in Ajustes (run-menu session; the key and `GameShell.apply_volume` are in);
   - the owner listening to every sound and retuning levels in `sound_bank.tres`, `sounds.json` or `recordings.json`. The recordings' levels only match the placeholders' RMS: sea is raised 3.2 dB in the bank because its wave peaks held it under, and thunder 1 dB;
   - the three recordings as CC0 courtesy lines on the in-game credits screen (`assets/art/credits.tres`, which art-pass owns).
-- [ ] Profanity toggle, English localization pass
+- [x] `las-malas-palabras` (OpenSpec change, built 2026-12-13): the profanity toggle. "Sin malas palabras" in Ajustes (title and run menu), off on a fresh install, saved under `[text]`; `Habla.soft` is read at draw time on each peer (never synced) by `DialogueLineData.text_in`, `TextEntryData.body_in`, death lines, the capture and ending scenes, quick chat, libreta entries and chest notes. A content test scans every `.tres`: each swearing line or found text has a clean hand-written variant, and no other field swears (the jellyfish's "sed del carajo" became "sed de madre"). Tests: `test_las_malas_palabras.gd`, `test_las_malas_palabras_solo.gd` (1 player, offline, through the shell)
+- [ ] English localization pass
 - [ ] Set pieces (Brogue machines): six from `docs/ISLANDS.md`
 - [x] A dead co-op player spectates a living teammate, a key cycling between them, instead of watching their own body (owner, 2026-11-08; `dead-spectate`, 2026-11-14, merged (#52), archived 2026-11-15)
 - [ ] `art-coast-pass` (wave 1 of the art and HUD design pass of 2026-11-14, `docs/art-pass/review-2026-11-14/`; owner: Q1 a, Q2 a, Q4 a). It fixes the owner's "things look too square" and "grass at the border of the beach looks cut", art only, with no layout or simulation change:

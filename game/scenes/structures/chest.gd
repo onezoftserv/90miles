@@ -87,7 +87,7 @@ func receive_state(is_open: bool, picked: StringName, live: bool) -> void:
 	opened_with.emit(picked)
 	var chosen := entry(picked)
 	if live and chosen != null:
-		NoteLabel.show_in(CoopSession.of(self), chosen.body_es, chosen.body_en)
+		NoteLabel.show_in(CoopSession.of(self), chosen.body_es, chosen.body_en, chosen.body_es_soft, chosen.body_en_soft)
 
 
 func _draw() -> void:

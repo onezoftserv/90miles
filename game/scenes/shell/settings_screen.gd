@@ -8,6 +8,8 @@ signal back_requested
 signal display_changed
 ## "Reducir destellos" changed: the shell hands it to every hit and change cue.
 signal flashes_changed
+## "Sin malas palabras" changed: the shell hands it to Habla (las-malas-palabras).
+signal speech_changed
 ## "Volumen" changed: the shell applies the level at once (sound-pass "Volume level").
 signal volume_changed
 
@@ -29,6 +31,7 @@ var oficio_screen: OficioScreen = null
 @onready var scale_picker: OptionButton = %Scale
 @onready var filter_picker: OptionButton = %PixelFilter
 @onready var reduce_flashes_box: CheckBox = %ReduceFlashes
+@onready var soft_speech_box: CheckBox = %SoftSpeech
 @onready var volume_down: Button = %VolumeDown
 @onready var volume_up: Button = %VolumeUp
 @onready var volume_value: Label = %VolumeValue
@@ -48,6 +51,7 @@ func _ready() -> void:
 	scale_picker.item_selected.connect(_on_scale)
 	filter_picker.item_selected.connect(_on_filter)
 	reduce_flashes_box.toggled.connect(_on_reduce_flashes)
+	soft_speech_box.toggled.connect(_on_soft_speech)
 	volume_down.pressed.connect(step_volume.bind(-1))
 	volume_up.pressed.connect(step_volume.bind(1))
 	_show_volume()
@@ -64,6 +68,7 @@ func bind(source: GameSettings) -> void:
 	scale_picker.select(settings.ui_scale)
 	filter_picker.select(settings.pixel_filter)
 	reduce_flashes_box.set_pressed_no_signal(settings.reduce_flashes)
+	soft_speech_box.set_pressed_no_signal(settings.soft_speech)
 	_show_volume()
 
 
@@ -164,3 +169,9 @@ func _on_reduce_flashes(on: bool) -> void:
 	settings.reduce_flashes = on
 	settings.save()
 	flashes_changed.emit()
+
+
+func _on_soft_speech(on: bool) -> void:
+	settings.soft_speech = on
+	settings.save()
+	speech_changed.emit()

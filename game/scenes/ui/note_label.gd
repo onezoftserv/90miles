@@ -23,12 +23,13 @@ var time_left_s: float = 0.0
 
 
 ## Shows `text_es` or `text_en` on the note label of every HUD bound to `run_session`, in that
-## HUD's language (Spanish unless English is set).
-static func show_in(run_session: CoopSession, text_es: String, text_en: String) -> void:
+## HUD's language (Spanish unless English is set), clean (`soft_es`, `soft_en`) when this install asked
+## for soft speech (las-malas-palabras).
+static func show_in(run_session: CoopSession, text_es: String, text_en: String, soft_es: String = "", soft_en: String = "") -> void:
 	if run_session == null or not run_session.is_inside_tree():
 		return
 	var english: bool = CoopSession.locale_of(run_session).begins_with("en")
-	var text: String = text_en if english and not text_en.is_empty() else text_es
+	var text: String = Habla.pick(text_en, soft_en) if english and not text_en.is_empty() else Habla.pick(text_es, soft_es)
 	for node: Node in run_session.get_tree().get_nodes_in_group(GROUP):
 		var note := node as NoteLabel
 		if note != null and note.session == run_session:

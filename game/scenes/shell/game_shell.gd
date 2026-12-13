@@ -134,6 +134,7 @@ func _ready() -> void:
 	apply_display()
 	apply_pixel_filter()
 	apply_flashes()
+	apply_speech()
 	apply_volume()
 	show_title()
 
@@ -196,6 +197,7 @@ func show_settings() -> void:
 	settings_screen.back_requested.connect(show_title)
 	settings_screen.display_changed.connect(_on_display_changed)
 	settings_screen.flashes_changed.connect(apply_flashes)
+	settings_screen.speech_changed.connect(apply_speech)
 	settings_screen.volume_changed.connect(apply_volume)
 
 
@@ -229,6 +231,11 @@ func show_recuerdos() -> void:
 ## damage-feedback "Reducir destellos": every hit and change cue reads it from HurtCues.
 func apply_flashes() -> void:
 	HurtCues.reduce_flashes = settings.reduce_flashes
+
+
+## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
+func apply_speech() -> void:
+	Habla.soft = settings.soft_speech
 
 
 ## sound-pass "Volume level": the stored volume, on every sound. Ajustes calls it after a change.
@@ -610,6 +617,7 @@ func _enter_run() -> void:
 	menu.abandon_confirmed.connect(back_to_title, CONNECT_DEFERRED)
 	menu.display_changed.connect(_on_display_changed)
 	menu.flashes_changed.connect(apply_flashes)
+	menu.speech_changed.connect(apply_speech)
 	menu.volume_changed.connect(apply_volume)
 	# sound-pass: this peer's cues; freed with the HUD, which stops every loop when the run ends.
 	var sounds := RunSounds.new()
