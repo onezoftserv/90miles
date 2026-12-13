@@ -20,6 +20,9 @@ extends DataPart
 @export var cure_item_ids: Array[StringName] = []
 ## Cleared after a night's sleep.
 @export var cured_by_night_rest: bool = false
+## tomas: while active the companion boards nothing and, left on the island, stays of its own will
+## (EndingRoleData.NpcEndState.STAYED) instead of being left behind. A talk takes it away.
+@export var stays_behind: bool = false
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

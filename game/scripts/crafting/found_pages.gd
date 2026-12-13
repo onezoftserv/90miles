@@ -8,6 +8,8 @@ extends Node
 ## ordinary one: the session's spawner shows it to every peer and a joiner. An island that loads
 ## again (a restart after a capture) gets its page again. The island generator is not touched, so
 ## no island changes shape or loot. Nothing is kept between runs; the same with one player offline.
+## tania: while a companion who finds texts travels with the party (her TEXT_FIND_RATE x2), each
+## page is laid on that many times its islands (rounded up): a page of one island goes on two.
 
 const NODE_NAME: StringName = &"FoundPages"
 
@@ -51,11 +53,12 @@ func lay() -> Array[WorldItem]:
 	var index: int = travel.history.current_index()
 	var pois: Array[Dictionary] = _pois(IslandSource.source_id(travel.island.layout), index)
 	var used: Array[Vector2i] = []
+	var rate: float = find_rate()
 	for page: FoundPage in table.pages:
 		if page == null or not GameState.content.has_entry(&"items", page.item_id):
 			continue
 		var islands: Array = _laid_on.get(page.item_id, [])
-		if not islands.has(index) and islands.size() >= page.islands_per_run:
+		if not islands.has(index) and islands.size() >= islands_for(page, rate):
 			continue
 		var anchor: Vector2i = NpcPlacement.anchor_of(pois, page.poi_id)
 		if anchor == NpcPlacement.NO_CELL:
@@ -72,6 +75,22 @@ func lay() -> Array[WorldItem]:
 		_laid_on[page.item_id] = islands
 		laid.append(pickup)
 	return laid
+
+
+## How many islands of a run get `page` at find rate `rate`: its own count times the rate, rounded up.
+static func islands_for(page: FoundPage, rate: float) -> int:
+	return ceili(float(page.islands_per_run) * maxf(rate, 1.0) - 0.0001)
+
+
+## tania: the party's TEXT_FIND_RATE, from the run's companion keeper (found by its group, so this
+## layer loads nothing of the run's NPCs); 1 with none.
+func find_rate() -> float:
+	if session == null or not session.is_inside_tree():
+		return 1.0
+	for node: Node in session.get_tree().get_nodes_in_group(&"companion_keepers"):
+		if node.multiplayer == session.multiplayer and not node.is_queued_for_deletion() and node.has_method(&"party_factor"):
+			return float(node.call(&"party_factor", ModifierData.Stat.TEXT_FIND_RATE))
+	return 1.0
 
 
 # The points of interest of the island the host is on: a chain's generated island keeps them; a

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://bjdjucd015i0h" path="res://assets/art/items/pastillas_vencidas.png" id="icon_pastillas"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_pastillas")
+description_es = "Un pomito de pastillas pa'l corazón, vencidas hace años. La etiqueta 'tá en inglés. Solo un médico sabe si todavía sirven."
+description_en = "A little bottle of heart pills, expired years ago. The label is in English. Only a doctor knows whether they still work."
+category = 6
+tags = Array[int]([11])
+stack_size = 5
+weight = 0.1
+id = &"pastillas_vencidas"
+name_es = "Pastillas vencidas"
+name_en = "Expired pills"

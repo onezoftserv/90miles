@@ -10,6 +10,8 @@ enum NpcEndState {
 	LOST,
 	DIED,
 	LEFT_BEHIND,
+	## tomas: stayed behind of its own will, alive (not lost: it waves in every ending). Appended.
+	STAYED,
 }
 
 ## Endings this role applies to; empty means every ending.
