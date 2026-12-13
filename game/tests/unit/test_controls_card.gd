@@ -44,6 +44,8 @@ func test_the_rows_read_the_input_map() -> void:
 	var card := _card()
 	assert_eq(card.shown[&"interact"], PackedStringArray(["Interactuar", "E", "A"]))
 	assert_eq(card.shown[&"pause"], PackedStringArray(["Menú", "Esc", "Start"]))
+	# el-mapa: the map key has no gamepad button of its own (a gamepad opens the menu's "Mapa").
+	assert_eq(card.shown[&"map"], PackedStringArray(["Mapa", "M", "—"]))
 	assert_eq(card.shown[&"move"], PackedStringArray(["Moverse", "W A S D", "Palanca izq."]))
 	assert_eq(card.shown[&"run"], PackedStringArray(["Correr", "Mayús", "LB"]))
 	assert_eq(card.shown[&"crouch"], PackedStringArray(["Agacharse, bucear", "Ctrl / C", "B"]))

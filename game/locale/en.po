@@ -289,6 +289,9 @@ msgstr "Gamepad"
 msgid "Manía: %s"
 msgstr "Quirk: %s"
 
+msgid "Mapa"
+msgstr "Map"
+
 msgid "Mayús"
 msgstr "Shift"
 

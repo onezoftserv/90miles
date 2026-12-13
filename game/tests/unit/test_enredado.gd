@@ -60,7 +60,9 @@ func test_one_player_casts_in_the_shallows_by_a_timed_hold() -> void:
 	var work: HandWork = body.crafter.hand_work
 	var slot: int = reef.in_hand(NET)
 	reef.stand_on(reef.built().landing_cells()[0])
-	assert_eq(work.verb_for(body), HandWork.Verb.NONE, "on dry sand the net does nothing")
+	# el-lazo (2026-12-13): on the sand the net is set for the night as a trap; it is cast only in the
+	# shallows. It was "on dry sand the net does nothing".
+	assert_eq(work.verb_for(body), HandWork.Verb.SET, "on dry sand the net is set as a trap, not cast")
 	var shallows: Vector2i = reef.cell_of([T.SHALLOWS])
 	assert_gte(shallows.x, 0)
 	reef.stand_on(shallows)
@@ -142,7 +144,7 @@ func test_thrown_over_a_pack_it_tangles_them_and_must_be_untangled() -> void:
 	reef.let_go()
 	assert_eq(held.item_id, NET)
 	assert_eq(held.uses_left, _net_item().durability - tuning.throw_wear, "untangling mends nothing")
-	assert_eq(work.verb_for(body), HandWork.Verb.NONE, "a net again, and dry sand")
+	assert_eq(work.verb_for(body), HandWork.Verb.SET, "a net again: on dry sand it is set as a trap (el-lazo)")
 
 
 func test_a_net_torn_through_is_gone() -> void:
