@@ -98,6 +98,8 @@ var rumbo_words: RumboWords = null
 var worn_watch: WornWatch
 ## la-marea-roja: the line said when the red tide is on.
 var marea_watch: MareaWatch
+## el-caloron: the weather's start line, once.
+var weather_watch: WeatherWatch
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -286,6 +288,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	marea_watch = MareaWatch.new()
 	add_child(marea_watch)
 	marea_watch.bind(session, local_peer_id, notice)
+	weather_watch = WeatherWatch.new()
+	add_child(weather_watch)
+	weather_watch.bind(session, local_peer_id, notice)
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -409,6 +414,8 @@ func set_screen_shown(value: bool) -> void:
 		worn_watch.screen_shown = value
 	if marea_watch != null:
 		marea_watch.screen_shown = value
+	if weather_watch != null:
+		weather_watch.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:

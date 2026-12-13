@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="WeatherData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather_data.gd" id="1_weather"]
+
+[resource]
+script = ExtResource("1_weather")
+id = &"caloron"
+name_es = "Calorón"
+name_en = "Heat dome"
+description_es = "El aire no se mueve y el sol aprieta desde temprano. Se suda hasta en la sombra: la sed corre el doble de rápido de día y el calor sube como en la calma chicha."
+description_en = "The air stands still and the sun bears down from early on. You sweat even in the shade: thirst runs twice as fast by day and heat rises as in a scorching calm."
+hint_es = "Pon el destilador a trabajar, cava un hueco pa' la sombra y no camines al mediodía."
+hint_en = "Set the still working, dig a pit for shade and don't walk at midday."
+start_line = PackedStringArray("¡Qué calorón! Hoy se suda hasta parao a la sombra.", "What a heat dome! Today you sweat just standing in the shade.")
+kind = 0
+context = 2
+is_clear = true
+trigger = 0
+roll_weight = 0.0
+family_weights = Dictionary[int, float]({
+3: 0.4
+})
+chain_families = Array[int]([3])
+allowed_phases = Array[int]([1])
+tell = 1
+canvas_tint = Color(1, 0.97, 0.9, 1)
+heat_gain_mult = 2.0
+thirst_drain_mult = 2.0
+direct_sun = true
+sails_work = false
+binoculars = 1

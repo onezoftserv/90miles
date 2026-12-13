@@ -157,6 +157,7 @@ func _write_climate() -> void:
 	climate.time_of_day_s = clock.time_of_day_s
 	climate.day = clock.day
 	climate.heat_factor = weather.current.heat_gain_mult
+	climate.thirst_factor = weather.current.thirst_drain_mult
 	climate.weather_id = weather.current.id
 	climate.rain = weather.current.rain
 
