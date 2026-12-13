@@ -13,4 +13,4 @@ Milestone G "Bosses: old crocodile nest", built 2026-12-13. The calls are in des
 
 - [x] 2.1 `test_el_viejo.gd`: every rule with exactly 1 player, offline, and the POI placement.
 - [x] 2.2 Pins: `test_creature_content` (last behaviour), `tools/art/test_creatures.py` (sheet ids).
-- [ ] 2.3 Once the mangrove is on main: the content validator passes and a solo run lands on the mangrove and finds El Viejo by the skiff (`test_el_viejo_solo.gd`).
+- [x] 2.3 With the mangrove (#240): the content validator passes and a solo run lands on the mangrove and finds El Viejo by the skiff (`test_el_viejo_solo.gd`).
