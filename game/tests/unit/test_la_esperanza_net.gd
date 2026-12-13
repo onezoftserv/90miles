@@ -172,7 +172,9 @@ func test_a_client_hears_ramon_remember_the_trip_on_the_first_reef() -> void:
 	on_host.interactable.use(papo_on_host)
 	assert_true(await shells.wait(func() -> bool: return not papo_keeper.last_heard.is_empty()), "Papo hears him")
 	assert_eq(papo_keeper.last_heard.slice(0, 4), [&"ramon_greet_rode_1", &"ramon_greet_rode_2", &"ramon_greet_4", &"ramon_greet_5"] as Array[StringName], "the trip, then the blue raft")
-	assert_false(papo.session.run_record.has_flag(IslandRoutes.rode_flag(&"ramon")), "the client holds no flag: the host picked the lines")
+	# Re-pinned 2026-12-13 (los-finales): run flags now reach every peer (coop-networking "Run flags
+	# on every peer"), so the client holds the host's flag too; the host still picked the lines.
+	assert_true(await shells.wait(func() -> bool: return papo.session.run_record.has_flag(IslandRoutes.rode_flag(&"ramon"))), "the client holds the host's flag")
 	papo_keeper.panel.close()
 
 
