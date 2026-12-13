@@ -2,7 +2,9 @@
 rebuilds the tracked pack hairs pixel for pixel from their frame 0, the tracked hair_papo,
 hair_dayana and hair_el_chino are the recipe's, and the builder refuses what it cannot draw. The
 status overlays (la-tablilla) get the same checks: the tracked splint_dayana is the recipe's, two
-runs write the same bytes, and a refused overlay writes nothing.
+runs write the same bytes, and a refused overlay writes nothing. mono-y-pomo: Papo's flask is an
+item part drawn like a head, at his left hip; El Chino's tracksuit is the soldiers' uniform recoloured
+by a colour map, with its mask, poses and rim kept, and the builder refuses a map it cannot apply.
 
 Run: python -I -m pytest -q tools/art
 """
@@ -28,9 +30,14 @@ BODY = png.read_png(PARTS / "body_man.png")
 ## walk and hair_5 moves on its own, so the method does not claim them.
 BOBBED_HAIRS = ("hair_1", "hair_2", "hair_4", "hair_6", "hair_7", "hair_cap")
 SWAYING_HAIRS = ("hair_0", "hair_3", "hair_5")
-COMPANION_PARTS = ("hair_papo", "hair_dayana", "hair_el_chino")
+COMPANION_PARTS = ("hair_papo", "hair_dayana", "hair_el_chino", "item_flask_papo")
+## The layer each part's .tres names, by id prefix (LookPart.Layer: OUTFIT 1, HAIR 2, ITEM 3).
+LAYERS = {"hair_": 2, "item_": 3, "outfit_": 1}
 STATUS = companions.DEFAULT_STATUS
 OVERLAYS = ("splint_dayana",)
+RECOLOURS = ("outfit_tracksuit",)
+## The clothing key ramp: highlight, base, shade, line.
+KEY_RAMP = palette.key_ramp()
 
 
 def _recipe():
@@ -47,6 +54,18 @@ def _build(part):
 
 def _overlays():
     return companions.load_recipe()["overlays"]
+
+
+def _recolours():
+    return companions.load_recipe()["recolours"]
+
+
+def _recolour(recolour_id):
+    return copy.deepcopy({r["id"]: r for r in _recolours()}[recolour_id])
+
+
+def _layer(part_id):
+    return next(layer for prefix, layer in LAYERS.items() if part_id.startswith(prefix))
 
 
 def _overlay(overlay_id):
@@ -78,7 +97,7 @@ class MethodTest(unittest.TestCase):
 
 
 class TrackedTest(unittest.TestCase):
-    def test_the_recipe_holds_the_three_companions(self):
+    def test_the_recipe_holds_the_three_heads_and_papos_flask(self):
         self.assertEqual(tuple(p["id"] for p in _recipe()), COMPANION_PARTS)
 
     def test_the_tracked_companion_parts_are_the_recipes(self):
@@ -93,12 +112,12 @@ class TrackedTest(unittest.TestCase):
                 sheet = png.read_png(PARTS / f"{part_id}.png")
                 self.assertEqual(poses.invariant_problems(sheet, part_id, OUTLINE_SET, over=BODY), [])
 
-    def test_each_part_has_a_tres_beside_it_on_the_hair_layer(self):
-        for part_id in COMPANION_PARTS:
+    def test_each_part_has_a_tres_beside_it_on_its_layer(self):
+        for part_id in COMPANION_PARTS + RECOLOURS:
             with self.subTest(part_id):
                 text = (PARTS / f"{part_id}.tres").read_text(encoding="utf-8")
                 self.assertIn(f'id = &"{part_id}"', text)
-                self.assertIn("layer = 2", text)
+                self.assertIn(f"layer = {_layer(part_id)}", text)
                 self.assertIn(f"parts/{part_id}.png", text)
 
     def test_two_runs_write_the_tracked_bytes_and_only_the_parts(self):
@@ -166,10 +185,10 @@ class RefusalTest(unittest.TestCase):
         part["down"][0] = "K" + part["down"][0][1:]
         self.assertRefused(part, "bob")
 
-    def test_an_id_that_is_not_a_hair_is_refused(self):
+    def test_an_id_that_is_not_a_hair_or_an_item_is_refused(self):
         part = _entry("hair_papo")
         part["id"] = "outfit_papo"
-        self.assertRefused(part, "outfit_papo")
+        self.assertRefused(part, "outfit_papo", "hair_ or item_")
 
     def test_an_outline_outside_the_outline_set_is_refused(self):
         part = _entry("hair_papo")
@@ -183,6 +202,177 @@ class RefusalTest(unittest.TestCase):
             with self.assertRaises(companions.CompanionError):
                 companions.build_parts([_entry("hair_papo"), bad], PARTS, out, PALETTE, OUTLINE_SET, log=lambda *_: None)
             self.assertEqual(list(pathlib.Path(out).iterdir()), [])
+
+
+class ItemTest(unittest.TestCase):
+    """mono-y-pomo: Papo's flask, an item part drawn like a head and worn at his left hip."""
+
+    def setUp(self):
+        self.sheet = png.read_png(PARTS / "item_flask_papo.png")
+
+    def _drawn(self, column, row):
+        cell = poses.cell(self.sheet, column, row)
+        return [(x, y) for y in range(poses.CELL) for x in range(poses.CELL) if cell.alpha(x, y)]
+
+    def test_the_flask_hangs_at_the_hip_in_every_walk_frame(self):
+        # Below the shoulders (the neck row and the two under it) and above the feet, so it never
+        # covers the head, the hands' top or the shoes.
+        for row, facing in enumerate(poses.FACINGS):
+            for column in range(poses.WALK_FRAMES):
+                with self.subTest(facing=facing, frame=column):
+                    drawn = self._drawn(column, row)
+                    self.assertEqual(len(drawn), 16)
+                    self.assertGreaterEqual(min(y for _, y in drawn), poses.NECK_ROW + 4)
+                    self.assertLessEqual(max(y for _, y in drawn), 27)
+
+    def test_a_walk_frame_is_frame_0_raised_by_the_bob_with_the_belt(self):
+        for row in range(len(poses.FACINGS)):
+            top = min(y for _, y in self._drawn(0, row))
+            tops = [min(y for _, y in self._drawn(column, row)) for column in range(poses.WALK_FRAMES)]
+            self.assertEqual(tops, [top + dy for dy in companions.BOB])
+
+    def test_his_left_hip_faces_the_camera_from_the_front_and_away_from_it_from_behind(self):
+        # The left hip is on the viewer's right from the front and on the viewer's left from
+        # behind: the two frames are mirror images in their mask.
+        front = set(self._drawn(0, poses.FACINGS.index("down")))
+        back = set(self._drawn(0, poses.FACINGS.index("up")))
+        self.assertTrue(all(x > poses.CELL // 2 for x, _ in front), front)
+        self.assertEqual(back, {(poses.CELL - 1 - x, y) for x, y in front})
+
+    def test_the_flask_is_metal_with_a_cap_in_black_outline(self):
+        colours = {png.colour_hex(c) for c in self.sheet.colours()}
+        self.assertEqual(colours, {"#000000", "#595652", "#cbdbfc", "#9badb7", "#847e87"})
+        self.assertFalse(set(KEY_RAMP) & self.sheet.colours(), "an item takes no slot colour")
+
+    def test_every_made_cell_has_a_frame(self):
+        for made in poses.MADE_CELLS:
+            with self.subTest(cell=(made.column, made.row)):
+                self.assertTrue(self._drawn(made.column, made.row))
+
+
+class RecolourTest(unittest.TestCase):
+    """mono-y-pomo: a recolour is a tracked outfit sheet with a colour map applied."""
+
+    def assertRefused(self, entry, *words):
+        with self.assertRaises(companions.CompanionError) as caught:
+            companions.build_recolour(entry, PARTS, PALETTE, OUTLINE_SET)
+        for word in words:
+            self.assertIn(word, str(caught.exception))
+
+    def test_the_recipe_holds_el_chinos_tracksuit(self):
+        self.assertEqual(tuple(r["id"] for r in _recolours()), RECOLOURS)
+        self.assertEqual(_recolour("outfit_tracksuit")["from"], "outfit_uniform")
+
+    def test_the_tracked_recolours_are_the_recipes(self):
+        for entry in _recolours():
+            with self.subTest(entry["id"]):
+                tracked = png.read_png(PARTS / f"{entry['id']}.png")
+                built = companions.build_recolour(entry, PARTS, PALETTE, OUTLINE_SET)
+                self.assertEqual(tracked, built, "rebuild with python -I tools/art/companions.py")
+
+    def test_the_tracksuit_is_the_uniform_with_only_the_mapped_colours_swapped(self):
+        entry = _recolour("outfit_tracksuit")
+        mapping = {png.parse_colour(k): png.parse_colour(v) for k, v in entry["map"].items()}
+        source = png.read_png(PARTS / "outfit_uniform.png")
+        tracksuit = png.read_png(PARTS / "outfit_tracksuit.png")
+        for y in range(source.height):
+            for x in range(source.width):
+                was, now = source.get(x, y), tracksuit.get(x, y)
+                self.assertEqual(was[3], now[3], f"the mask is the uniform's at ({x}, {y})")
+                if was[3]:
+                    self.assertEqual(now[:3], mapping.get(was[:3], was[:3]), f"({x}, {y})")
+
+    def test_the_tracksuit_wears_the_key_ramp_white_trim_and_sneakers_and_no_olive(self):
+        colours = png.read_png(PARTS / "outfit_tracksuit.png").colours()
+        olive = png.read_png(PARTS / "outfit_uniform.png").colours() - {(0, 0, 0)}
+        self.assertEqual(colours & olive, set(), "no colour of the soldiers' uniform is left")
+        self.assertEqual(colours & set(KEY_RAMP), set(KEY_RAMP[1:]), "base, shade and line take his colour")
+        self.assertIn((255, 255, 255), colours, "white trim and sneakers")
+        self.assertEqual(colours, set(KEY_RAMP[1:]) | {(255, 255, 255), (0, 0, 0)})
+
+    def test_each_recolour_keeps_the_pose_invariant_over_the_body(self):
+        for recolour_id in RECOLOURS:
+            with self.subTest(recolour_id):
+                sheet = png.read_png(PARTS / f"{recolour_id}.png")
+                self.assertEqual(poses.invariant_problems(sheet, recolour_id, OUTLINE_SET, over=BODY), [])
+
+    def test_two_runs_write_the_tracked_bytes_and_only_the_recolours(self):
+        with tempfile.TemporaryDirectory() as root:
+            first, second = pathlib.Path(root) / "a", pathlib.Path(root) / "b"
+            for out in (first, second):
+                companions.build_recolours(_recolours(), PARTS, out, PALETTE, OUTLINE_SET, log=lambda *_: None)
+            names = sorted(path.name for path in first.iterdir())
+            self.assertEqual(names, sorted(f"{recolour_id}.png" for recolour_id in RECOLOURS))
+            for name in names:
+                self.assertEqual((first / name).read_bytes(), (second / name).read_bytes(), name)
+                self.assertEqual((first / name).read_bytes(), (PARTS / name).read_bytes(), f"{name} is the tracked file")
+
+    def test_the_command_builds_a_recolour_into_the_out_folder_only(self):
+        with tempfile.TemporaryDirectory() as parts_out, tempfile.TemporaryDirectory() as status_out:
+            command = [sys.executable, "-I", str(HERE / "companions.py"), "outfit_tracksuit",
+                    "--out", parts_out, "--status-out", status_out]
+            result = subprocess.run(command, capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual([path.name for path in pathlib.Path(parts_out).iterdir()], ["outfit_tracksuit.png"])
+            self.assertEqual(list(pathlib.Path(status_out).iterdir()), [])
+
+    def test_an_id_that_is_not_an_outfit_is_refused(self):
+        entry = _recolour("outfit_tracksuit")
+        entry["id"] = "hair_tracksuit"
+        self.assertRefused(entry, "hair_tracksuit", "outfit_")
+
+    def test_a_source_that_is_not_another_outfit_is_refused(self):
+        entry = _recolour("outfit_tracksuit")
+        entry["from"] = "outfit_tracksuit"
+        self.assertRefused(entry, "outfit_tracksuit", "another outfit")
+        entry["from"] = "hair_papo"
+        self.assertRefused(entry, "another outfit")
+
+    def test_a_source_not_built_is_refused(self):
+        entry = _recolour("outfit_tracksuit")
+        entry["from"] = "outfit_nothing"
+        self.assertRefused(entry, "outfit_nothing", "not built")
+
+    def test_a_map_key_the_source_lacks_is_refused(self):
+        entry = _recolour("outfit_tracksuit")
+        entry["map"]["#d77bba"] = "#ffffff"
+        self.assertRefused(entry, "outfit_tracksuit", "#d77bba", "not a colour of outfit_uniform")
+
+    def test_a_map_value_off_the_master_palette_is_refused(self):
+        entry = _recolour("outfit_tracksuit")
+        entry["map"]["#8f974a"] = "#123456"
+        self.assertRefused(entry, "#8f974a", "master palette")
+
+    def test_a_colour_mapped_to_itself_is_refused(self):
+        entry = _recolour("outfit_tracksuit")
+        entry["map"]["#8f974a"] = "#8f974a"
+        self.assertRefused(entry, "#8f974a", "itself")
+
+    def test_an_empty_map_is_refused(self):
+        entry = _recolour("outfit_tracksuit")
+        entry["map"] = {}
+        self.assertRefused(entry, "no \"map\"")
+
+    def test_a_map_that_breaks_the_outline_is_refused(self):
+        # The black rim turned white leaves open edges that are no outline colour.
+        entry = _recolour("outfit_tracksuit")
+        entry["map"]["#000000"] = "#ffffff"
+        self.assertRefused(entry, "outfit_tracksuit", "outline")
+
+    def test_a_refused_recolour_stops_the_command_before_anything_is_written(self):
+        recipe = companions.load_recipe()
+        recipe["recolours"][0]["map"]["#8f974a"] = "#123456"
+        with tempfile.TemporaryDirectory() as root:
+            recipe_path = pathlib.Path(root) / "recipe.json"
+            recipe_path.write_text(json.dumps(recipe), encoding="utf-8")
+            parts_out, status_out = pathlib.Path(root) / "parts", pathlib.Path(root) / "status"
+            command = [sys.executable, "-I", str(HERE / "companions.py"), "--recipe", str(recipe_path),
+                    "--out", str(parts_out), "--status-out", str(status_out)]
+            result = subprocess.run(command, capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("master palette", result.stderr)
+            self.assertFalse(parts_out.exists() and any(parts_out.iterdir()))
+            self.assertFalse(status_out.exists() and any(status_out.iterdir()))
 
 
 class OverlayTest(unittest.TestCase):

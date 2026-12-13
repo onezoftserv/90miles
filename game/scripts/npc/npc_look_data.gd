@@ -5,7 +5,9 @@ extends Resource
 ## player_ramps.png) recoloured to this NPC's own four shades, so nobody mistakes them for a
 ## player's slot colour. One file per NPC in res://scenes/npc/looks/<npc id>.tres. Every pixel
 ## comes from the tracked parts in assets/art/characters/; a companion wears a head part of their
-## own there (caras-conocidas: hair_papo, hair_dayana, hair_el_chino). Drawing only.
+## own there (caras-conocidas: hair_papo, hair_dayana, hair_el_chino), and El Chino's tracksuit and
+## Papo's flask are parts of their own too (mono-y-pomo: outfit_tracksuit, item_flask_papo). Drawing
+## only.
 
 const LOOKS_PATH: String = "res://scenes/npc/looks/%s.tres"
 const STILL_ANIMATION: StringName = &"idle_down"

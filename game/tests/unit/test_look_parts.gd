@@ -10,11 +10,12 @@ extends GutTest
 const ROOT: String = "res://assets/art/characters"
 const FIXTURE_ROOT: String = "res://tests/fixtures/art/look"
 ## caras-conocidas: hair_dayana, hair_el_chino and hair_papo are the companions' own heads
-## (tools/art/companions.py), hairs like the rest.
+## (tools/art/companions.py), hairs like the rest. mono-y-pomo: item_flask_papo is Papo's flask, the
+## first part on the item layer, and outfit_tracksuit is El Chino's tracksuit, the uniform recoloured.
 const SHIPPED: Array[String] = [
 	"body_man", "body_woman", "hair_0", "hair_1", "hair_2", "hair_3", "hair_4", "hair_5", "hair_6",
-	"hair_7", "hair_cap", "hair_dayana", "hair_el_chino", "hair_papo", "outfit_tee_shorts",
-	"outfit_uniform",
+	"hair_7", "hair_cap", "hair_dayana", "hair_el_chino", "hair_papo", "item_flask_papo",
+	"outfit_tee_shorts", "outfit_tracksuit", "outfit_uniform",
 ]
 const BODIES: Array[String] = ["body_man", "body_woman"]
 ## The body every overlay is rimmed over (look_parts.json "over"); both bodies share its mask.
@@ -63,7 +64,7 @@ func _colours(image: Image) -> Dictionary:
 	return keys
 
 
-func test_the_shipped_parts_are_the_two_bodies_twelve_hairs_and_two_outfits() -> void:
+func test_the_shipped_parts_are_two_bodies_twelve_hairs_an_item_and_three_outfits() -> void:
 	var ids: Array[String] = []
 	for id: StringName in _catalog().list_ids(&"parts"):
 		ids.append(String(id))
@@ -87,7 +88,7 @@ func test_each_part_is_a_frame_layout_sheet_with_a_frame_in_every_pose() -> void
 				assert_false(image.get_region(Rect2i(cell * CELL, CELL)).is_invisible(), "%s: %s cell %s has a frame" % [id, family, cell])
 
 
-func test_the_layers_are_body_outfit_and_hair() -> void:
+func test_the_layers_are_body_outfit_hair_and_item() -> void:
 	for id: String in SHIPPED:
 		var part: LookPart = _part(id)
 		var expected: LookPart.Layer = LookPart.Layer.HAIR
@@ -95,6 +96,8 @@ func test_the_layers_are_body_outfit_and_hair() -> void:
 			expected = LookPart.Layer.BODY
 		elif id.begins_with("outfit_"):
 			expected = LookPart.Layer.OUTFIT
+		elif id.begins_with("item_"):
+			expected = LookPart.Layer.ITEM
 		assert_eq(part.layer, expected, id)
 
 

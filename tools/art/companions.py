@@ -23,13 +23,23 @@ standing frame while a status holds (Dayana's splint). Each is drawn from its "r
 "legend" like a facing's frame 0, with no walk, pose or rim, and written to
 game/assets/art/characters/status/<id>.png; the status that shows it names the PNG in its NPC file.
 
+mono-y-pomo: a part may also be an item ("item_..."), drawn like a head: Papo's flask hangs at his
+belt, and the belt rises with the step on the same frames as the head, so its walk is its frame 0
+raised by the same bob. The recipe's "recolours" are parts made from a tracked outfit sheet by a
+colour map ("from", "map"): every mapped colour is swapped, every other colour is kept, so the
+alpha mask, the poses and the rim are the source's (El Chino's tracksuit is the soldiers' uniform
+in the clothing key ramp, with white trim and sneakers). A map key must be a colour of the source
+and a value a master palette colour, and the result must keep the pose invariant over its body.
+
 Recipe: {"parts": [{"id": "hair_papo", "over": "body_man", "outline": "#000000",
 "legend": {"K": "#000000", ...}, "down": [rows], "side": [rows], "up": [rows]}],
+"recolours": [{"id": "outfit_tracksuit", "from": "outfit_uniform", "over": "body_man",
+"map": {"#8f974a": "#ffffff", ...}}],
 "overlays": [{"id": "splint_dayana", "legend": {...}, "rows": [rows]}]}. Each facing
 holds 1 to 32 rows of exactly 32 characters, top row first; missing rows are empty. Row 0 stays
 empty (the bob would raise it out of the cell), and every legend key is drawn somewhere.
 
-Usage: python -I tools/art/companions.py [part or overlay ids] [--recipe tools/art/companions.json]
+Usage: python -I tools/art/companions.py [part, recolour or overlay ids] [--recipe tools/art/companions.json]
        [--parts game/assets/art/characters/parts] [--out game/assets/art/characters/parts]
        [--status-out game/assets/art/characters/status]
        [--palette game/assets/art/palette/master_palette.png] [--tuning game/resources/art_tuning.tres]
@@ -54,7 +64,9 @@ DEFAULT_STATUS = palette.ART / "characters" / "status"
 ## How far each of the six walk frames is raised against frame 0 (a hair rises with the body's
 ## step on frames 1, 2, 4 and 5).
 BOB = (0, -1, -1, 0, -1, -1)
-PART_ID = re.compile(r"^hair_[a-z0-9_]+$")
+PART_ID = re.compile(r"^(hair|item)_[a-z0-9_]+$")
+RECOLOUR_ID = re.compile(r"^outfit_[a-z0-9_]+$")
+BODY_ID = re.compile(r"^body_[a-z0-9_]+$")
 OVERLAY_ID = re.compile(r"^[a-z][a-z0-9_]*$")
 LEGEND_KEY = re.compile(r"^[A-Za-z0-9]$")
 EMPTY = "."
@@ -146,6 +158,16 @@ def frame_of(part, facing, colours):
     return frame
 
 
+def _body(entry, entry_id, parts_dir):
+    """The body sheet an entry's "over" names, which it is rimmed and checked over."""
+    if not BODY_ID.match(str(entry["over"])):
+        raise CompanionError(f"{entry_id}: \"over\" must name a body part")
+    body_path = pathlib.Path(parts_dir) / f"{entry['over']}.png"
+    if not body_path.is_file():
+        raise CompanionError(f"{entry_id}: its body {body_path} is not built")
+    return png.read_png(body_path)
+
+
 def build_part(part, parts_dir, palette_colours, outline_colours):
     """One part's sheet from its recipe entry."""
     for key in ("id", "over", "outline", "legend", *poses.FACINGS):
@@ -153,16 +175,11 @@ def build_part(part, parts_dir, palette_colours, outline_colours):
             raise CompanionError(f"part {part.get('id', '?')} has no \"{key}\"")
     part_id = str(part["id"])
     if not PART_ID.match(part_id):
-        raise CompanionError(f"part id {part_id!r} is not hair_ followed by lower-case letters, digits and _")
+        raise CompanionError(f"part id {part_id!r} is not hair_ or item_ followed by lower-case letters, digits and _")
     outline = png.parse_colour(part["outline"])
     if outline not in [tuple(c[:3]) for c in outline_colours]:
         raise CompanionError(f"{part_id}: outline {part['outline']} is not in the outline set")
-    if not re.match(r"^body_[a-z0-9_]+$", str(part["over"])):
-        raise CompanionError(f"{part_id}: \"over\" must name a body part")
-    body_path = pathlib.Path(parts_dir) / f"{part['over']}.png"
-    if not body_path.is_file():
-        raise CompanionError(f"{part_id}: its body {body_path} is not built")
-    body = png.read_png(body_path)
+    body = _body(part, part_id, parts_dir)
     colours = _legend(part, palette_colours)
     frames = {facing: frame_of(part, facing, colours) for facing in poses.FACINGS}
     drawn = {key for facing in poses.FACINGS for row in part[facing] for key in row}
@@ -173,6 +190,73 @@ def build_part(part, parts_dir, palette_colours, outline_colours):
         return sheet_of(frames, part_id, body, outline_colours, outline)
     except poses.PoseError as error:
         raise CompanionError(str(error)) from error
+
+
+def _colour_map(entry, recolour_id, source_colours, palette_colours):
+    """The entry's "map" as RGB pairs: each key a colour of the source, each value a palette colour."""
+    raw = entry.get("map")
+    if not isinstance(raw, dict) or not raw:
+        raise CompanionError(f"{recolour_id}: no \"map\"")
+    mapping = {}
+    for key, value in raw.items():
+        try:
+            source, target = png.parse_colour(key), png.parse_colour(value)
+        except (ValueError, png.PngError) as error:
+            raise CompanionError(f"{recolour_id}: map {key!r} -> {value!r} is not #rrggbb to #rrggbb") from error
+        if source not in source_colours:
+            raise CompanionError(f"{recolour_id}: map {key} is not a colour of {entry['from']}")
+        if target not in palette_colours:
+            raise CompanionError(f"{recolour_id}: map {key} -> {value} is not a master palette colour")
+        if target == source:
+            raise CompanionError(f"{recolour_id}: map {key} -> {value} maps a colour to itself")
+        mapping[source] = target
+    return mapping
+
+
+def build_recolour(entry, parts_dir, palette_colours, outline_colours):
+    """One recoloured part (mono-y-pomo): the tracked sheet "from" names with the map's colours
+    swapped and every other colour kept; raises CompanionError when it breaks the invariant."""
+    for key in ("id", "from", "over", "map"):
+        if key not in entry:
+            raise CompanionError(f"recolour {entry.get('id', '?')} has no \"{key}\"")
+    recolour_id, source_id = str(entry["id"]), str(entry["from"])
+    if not RECOLOUR_ID.match(recolour_id):
+        raise CompanionError(f"recolour id {recolour_id!r} is not outfit_ followed by lower-case letters, digits and _")
+    if not RECOLOUR_ID.match(source_id) or source_id == recolour_id:
+        raise CompanionError(f"{recolour_id}: \"from\" must name another outfit part")
+    source_path = pathlib.Path(parts_dir) / f"{source_id}.png"
+    if not source_path.is_file():
+        raise CompanionError(f"{recolour_id}: its source {source_path} is not built")
+    body = _body(entry, recolour_id, parts_dir)
+    source = png.read_png(source_path)
+    mapping = _colour_map(entry, recolour_id, source.colours(), palette_colours)
+    sheet = source.copy()
+    for y in range(source.height):
+        for x in range(source.width):
+            pixel = source.get(x, y)
+            if pixel[3] and pixel[:3] in mapping:
+                sheet.set(x, y, mapping[pixel[:3]] + (pixel[3],))
+    problems = poses.invariant_problems(sheet, recolour_id, outline_colours, over=body)
+    if problems:
+        raise CompanionError("\n".join(problems))
+    return sheet
+
+
+def build_recolours(entries, parts_dir, out, palette_colours, outline_colours, log=print):
+    """Builds every recolour first, then writes them all, so a refused one leaves none behind."""
+    built = {}
+    for entry in entries:
+        built[str(entry.get("id"))] = build_recolour(entry, parts_dir, palette_colours, outline_colours)
+    _write(built, out, log)
+    return built
+
+
+def _write(built, out, log):
+    out = pathlib.Path(out)
+    out.mkdir(parents=True, exist_ok=True)
+    for entry_id, image in built.items():
+        png.write_png(out / f"{entry_id}.png", image)
+        log(f"companions: {entry_id} -> {out / (entry_id + '.png')}")
 
 
 def build_overlay(entry, palette_colours):
@@ -197,11 +281,7 @@ def build_overlays(entries, out, palette_colours, log=print):
     built = {}
     for entry in entries:
         built[str(entry.get("id"))] = build_overlay(entry, palette_colours)
-    out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
-    for overlay_id, frame in built.items():
-        png.write_png(out / f"{overlay_id}.png", frame)
-        log(f"companions: {overlay_id} -> {out / (overlay_id + '.png')}")
+    _write(built, out, log)
     return built
 
 
@@ -210,17 +290,13 @@ def build_parts(parts, parts_dir, out, palette_colours, outline_colours, log=pri
     built = {}
     for part in parts:
         built[str(part.get("id"))] = build_part(part, parts_dir, palette_colours, outline_colours)
-    out = pathlib.Path(out)
-    out.mkdir(parents=True, exist_ok=True)
-    for part_id, sheet in built.items():
-        png.write_png(out / f"{part_id}.png", sheet)
-        log(f"companions: {part_id} -> {out / (part_id + '.png')}")
+    _write(built, out, log)
     return built
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("ids", nargs="*", help="the parts and overlays to build (default: all, in file order)")
+    parser.add_argument("ids", nargs="*", help="the parts, recolours and overlays to build (default: all, in file order)")
     parser.add_argument("--recipe", default=str(DEFAULT_RECIPE))
     parser.add_argument("--parts", default=str(DEFAULT_PARTS), help="the folder holding the body sheets")
     parser.add_argument("--out", default=str(DEFAULT_PARTS))
@@ -232,20 +308,28 @@ def main(argv=None):
         recipe = load_recipe(args.recipe)
         parts = recipe["parts"]
         overlays = recipe.get("overlays", [])
-        if not isinstance(overlays, list):
-            raise CompanionError(f"{args.recipe}: \"overlays\" is not a list")
+        recolours = recipe.get("recolours", [])
+        for name, entries in (("overlays", overlays), ("recolours", recolours)):
+            if not isinstance(entries, list):
+                raise CompanionError(f"{args.recipe}: \"{name}\" is not a list")
         if args.ids:
-            unknown = set(args.ids) - {p.get("id") for p in parts} - {o.get("id") for o in overlays}
+            known = {e.get("id") for e in (*parts, *recolours, *overlays)}
+            unknown = set(args.ids) - known
             if unknown:
-                raise CompanionError(f"no such part or overlay: {', '.join(sorted(unknown))}")
+                raise CompanionError(f"no such part, recolour or overlay: {', '.join(sorted(unknown))}")
             parts = [p for p in parts if p.get("id") in args.ids]
+            recolours = [r for r in recolours if r.get("id") in args.ids]
             overlays = [o for o in overlays if o.get("id") in args.ids]
         colours = palette.load_palette(args.palette)
+        outline = palette.outline_set(args.tuning)
         # Every entry is built before anything is written, so a refused one leaves no file behind.
-        for entry in overlays:
-            build_overlay(entry, colours)
-        build_parts(parts, args.parts, args.out, colours, palette.outline_set(args.tuning))
-        build_overlays(overlays, args.status_out, colours)
+        built_parts = {str(p.get("id")): build_part(p, args.parts, colours, outline) for p in parts}
+        built_parts.update({str(r.get("id")): build_recolour(r, args.parts, colours, outline) for r in recolours})
+        built_overlays = {str(o.get("id")): build_overlay(o, colours) for o in overlays}
+        if built_parts:
+            _write(built_parts, args.out, print)
+        if built_overlays:
+            _write(built_overlays, args.status_out, print)
     except (CompanionError, png.PngError, OSError, json.JSONDecodeError) as error:
         print(f"companions: {error}", file=sys.stderr)
         return 1
