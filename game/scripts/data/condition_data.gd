@@ -44,6 +44,9 @@ enum Kind {
 	CHANCE,
 	## tarp-sail: a built structure on the island carries the fitting `ref_id` (a raft with its sail).
 	STRUCTURE_FITTED,
+	## las-prendas: the actor can see out through binoculars in this weather (WeatherData.binoculars):
+	## CLEAR always, BLOCKED never, GLARE outside the 10:00-16:00 midday or with GLARE_PROTECTION worn.
+	BINOCULARS_SEE,
 }
 
 enum Scope {

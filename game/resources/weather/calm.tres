@@ -21,4 +21,4 @@ canvas_tint = Color(1, 1, 1, 1)
 heat_gain_mult = 2.0
 direct_sun = true
 sails_work = false
-binoculars = 0
+binoculars = 1

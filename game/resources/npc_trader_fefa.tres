@@ -42,9 +42,17 @@ count = 1
 value = 3
 stock = 2
 
+[sub_resource type="Resource" id="Offer_espejuelos"]
+script = ExtResource("2_offer")
+id = &"espejuelos"
+item_id = &"sunglasses"
+count = 1
+value = 4
+stock = 1
+
 [resource]
 script = ExtResource("1_trader")
-offers = Array[ExtResource("2_offer")]([SubResource("Offer_salt"), SubResource("Offer_can"), SubResource("Offer_limonada"), SubResource("Offer_mango")])
+offers = Array[ExtResource("2_offer")]([SubResource("Offer_salt"), SubResource("Offer_can"), SubResource("Offer_limonada"), SubResource("Offer_mango"), SubResource("Offer_espejuelos")])
 wary_start = 0.4
 wary_markup = 0.5
 calm_per_value = 0.1
