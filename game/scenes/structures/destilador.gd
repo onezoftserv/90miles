@@ -3,11 +3,12 @@ extends Node2D
 ## The solar still (destilador, agua-dulce, crafting-inventory "The solar still"): a plastic jug with
 ## a nailon stretched over it, made on the ground with either in hand. It counts sun: daylight
 ## (dawn, day or dusk), no rain falling (ClimateState.rain), no norte's grey sky (el-norte) and no
-## shade over its cell (the session's terrain); every `tuning.still_sun_s` of it drips one still cup into it, up to
-## `tuning.still_max_cups`, which wait there until a player takes them. Night, rain and shade pause
-## the count and keep it. An empty still is taken down (Dismantle) for the jug; the nailon tears.
-## Host state; `cups` and `dripping` reach every client (`attach_sync`). art-destilador: it draws its
-## look from its frames (`look()`), like the other props that draw themselves.
+## shade over its cell (the session's terrain); every `tuning.still_sun_s` of it drips one still
+## cup into it, up to `tuning.still_max_cups`, which wait there until a player takes them. Night,
+## rain, the grey sky and shade pause the count and keep it. An empty still is taken down
+## (Dismantle) for the jug; the nailon tears. Host state; `cups` and `dripping` reach every client
+## (`attach_sync`). art-destilador: it draws its look from its frames (`look()`), like the other
+## props that draw themselves.
 
 ## Its synchronizer's node name.
 const SYNC_NAME: StringName = &"StateSync"

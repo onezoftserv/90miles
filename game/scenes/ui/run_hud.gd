@@ -655,8 +655,8 @@ func objective_layout() -> IslandLayoutData:
 
 ## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
 ## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
-## squall forecast's hint, then (el-norte) the island's norte level ("Mar picado", "Norte", "Norte
-## duro"), and last (el-alisio) the name of a wind that fills a sail ("Brisa").
+## squall forecast's hint, then (el-norte) the island's norte level ("Mar picado", "Norte nublado",
+## "Norte duro"), and last (el-alisio) the name of a wind that fills a sail ("Brisa").
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var shown: String = weather_name(session.climate.weather_id, locale)

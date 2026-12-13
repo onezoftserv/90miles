@@ -4,9 +4,9 @@ extends Node
 ## norte level on the sky this peer holds (the host writes it, the sky's state carries it) rises,
 ## this peer's own player says the new level's line in a bubble only this peer sees (or, with no
 ## standing player of its own, the notice row shows the level's hint), and a far rumble plays once.
-## While a level holds, `hint()` gives the weather window its text ("Mar picado", "Norte", "Norte
-## duro"). It reads the sky and writes nothing to the run, so it is the same on the host, a client
-## and a solo player, and never changes the simulation.
+## While a level holds, `hint()` gives the weather window its text ("Mar picado", "Norte nublado",
+## "Norte duro"). It reads the sky and writes nothing to the run, so it is the same on the host, a
+## client and a solo player, and never changes the simulation.
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
