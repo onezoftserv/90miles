@@ -9,6 +9,7 @@ const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const K := CrossingBeat.Kind
 const CASTAWAY: StringName = &"naufrago"
 const TURTLE: StringName = &"tortuga_enredada"
+const POD: StringName = &"cardumen"
 
 var settings_path: String = UserTmp.path("test_crossing_encounters_settings.cfg")
 
@@ -68,7 +69,7 @@ func _count(body: PlayerBody, id: StringName = &"") -> int:
 
 func test_the_numbers_and_words_live_in_data() -> void:
 	var crossing_tuning := CrossingTuning.standard()
-	assert_eq(crossing_tuning.encounters.size(), 2, "a castaway and a turtle")
+	assert_eq(crossing_tuning.encounters.size(), 3, "a castaway, a turtle and a pod")
 	for encounter: EncounterTuning in crossing_tuning.encounters:
 		var id: StringName = encounter.piece_id
 		assert_gte(_piece(id), 0, "%s is a piece of the flotsam table" % id)
@@ -76,8 +77,10 @@ func test_the_numbers_and_words_live_in_data() -> void:
 		assert_null(GameState.content.get_entry(&"items", id), "and no item")
 		assert_not_null(encounter.float_sprite, "it floats with a sprite of its own")
 		assert_gt(encounter.cheer, 0.0)
-		assert_gt(encounter.sorrow, 0.0)
-		assert_false(encounter.gifts.is_empty())
+		assert_gte(encounter.sorrow, 0.0)
+		if encounter.piece_id != POD:
+			assert_gt(encounter.sorrow, 0.0, "leaving someone in trouble weighs")
+			assert_false(encounter.gifts.is_empty())
 		for gift: StringName in encounter.gifts:
 			assert_not_null(GameState.content.get_entry(&"items", gift), String(gift))
 		for pair: PackedStringArray in [encounter.piece_name, encounter.taken_line, encounter.lost_line]:
@@ -87,12 +90,14 @@ func test_the_numbers_and_words_live_in_data() -> void:
 		assert_eq(encounter.chance_at(0), 0.0, "never leaving the sandbar")
 		assert_almost_eq(encounter.chance_at(2), encounter.chance + encounter.stage_chance * 2, 0.0001)
 	assert_eq(_tuning(TURTLE).gifts, [&"net_tangled"] as Array[StringName], "the turtle leaves the net she was caught in")
+	assert_eq(_tuning(POD).sorrow, 0.0, "a pod that swims on costs nothing")
+	assert_true(_tuning(POD).gifts.is_empty(), "and gives nothing but luck")
 
 
 func test_only_their_own_chance_puts_them_in_a_plan_and_never_from_the_sandbar() -> void:
 	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
 	var crossing_tuning := CrossingTuning.standard()
-	var met: Dictionary[StringName, int] = {CASTAWAY: 0, TURTLE: 0}
+	var met: Dictionary[StringName, int] = {CASTAWAY: 0, TURTLE: 0, POD: 0}
 	var plans: int = 200
 	for seed_value: int in plans:
 		for stage: int in [0, 2]:
@@ -178,6 +183,22 @@ func test_solo_the_turtle_is_freed_and_leaves_her_net() -> void:
 	crossing.queue_free()
 
 
+func test_solo_the_pod_cheers_the_rider_and_swims_on() -> void:
+	var tuning := _tuning(POD)
+	var shell := _shell()
+	var crossing := _crossing_with(shell, POD)
+	var body := shell.session.body(1)
+	body.meters.morale = 50.0
+	var carried: int = _count(body)
+	CrossingRig.run(crossing, 39.0)
+	var morale: float = body.meters.morale
+	assert_true(crossing.take_flotsam(0, 1), "a hand out to the dolphins")
+	assert_almost_eq(body.meters.morale, morale + tuning.cheer, 0.01, "Ánimo for the rider")
+	assert_eq(_count(body), carried, "nothing to carry")
+	assert_eq((crossing.get_node(^"Hud") as CrossingHud).current_line("es"), tuning.taken_line[0])
+	crossing.queue_free()
+
+
 func test_a_client_mirrors_the_hosts_state_only_when_it_is_shaped_like_one() -> void:
 	NetManager.leave()
 	var beats: Array[RefCounted] = [CrossingBeat.create(40.0, K.FLOTSAM, 3, _piece(CASTAWAY))]
@@ -185,7 +206,7 @@ func test_a_client_mirrors_the_hosts_state_only_when_it_is_shaped_like_one() -> 
 	CrossingRig.run(crossing, 39.0)
 	assert_true(crossing.take_flotsam(0, 1))
 	var states: Array = crossing.play_state()["encounters"]
-	assert_eq(states, [1, 0], "the castaway taken by rider 1, the turtle never met")
+	assert_eq(states, [1, 0, 0], "the castaway taken by rider 1, the turtle and the pod never met")
 	var mirror := CrossingEncounter.new(_tuning(CASTAWAY))
 	mirror.read(states[0], crossing)
 	assert_eq(mirror.state, 1)

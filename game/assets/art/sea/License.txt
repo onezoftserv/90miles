@@ -44,4 +44,4 @@ Work: 90 Millas crossing encounters
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: naufrago.png (a 16x16 castaway clinging to a grey inner tube, head and arms over the rim, outlined in black) and tortuga_enredada.png (a 16x16 sea turtle seen from above with a pale net across her shell, outlined in black); drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (la-balsa-en-apuros, la-tortuga-enredada)
+Files: naufrago.png (a 16x16 castaway clinging to a grey inner tube, head and arms over the rim, outlined in black) and tortuga_enredada.png (a 16x16 sea turtle seen from above with a pale net across her shell, outlined in black) and cardumen.png (a 16x16 pair of dolphin fins over a line of foam, outlined in black); drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py (crossing-encounters)

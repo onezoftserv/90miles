@@ -11,3 +11,7 @@
 ## 3. Tests
 - [x] 3.1 `test_crossing_encounters_solo.gd` (1 player, offline): data, plan odds, castaway pulled aboard and left behind, turtle freed, client mirror
 - [x] 3.2 `test_crossing_art.gd` keeps the 9-rows rule for the encounters' sprites
+
+## 4. The pod (el-cardumen)
+- [x] 4.1 `encounter_cardumen.tres` (cheer 12, sorrow 0, no gift) and `sea/cardumen.png`
+- [x] 4.2 Test: the pod cheers a lone rider and gives nothing to carry
