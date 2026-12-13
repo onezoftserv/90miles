@@ -404,6 +404,8 @@ func place_pickups(session: CoopSession) -> void:
 		# fruta-roja: the identify game's plants on the dune and the scrub, after the furnishings and on
 		# cells the layout's own pick-ups (laid by _grow_party below) never use.
 		Matas.furnish(session, built, layout, journey_index)
+		# la-marea-roja: a red-tide run's reefs poison their seafood; any other island clears it.
+		MareaRoja.mark(session, layout)
 	_grow_party(session.island_difficulty().players)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()
