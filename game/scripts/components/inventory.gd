@@ -26,6 +26,9 @@ var bundle_spoil_factor: float = 1.0
 var _extra: Dictionary[StringName, ItemData] = {}
 # el-cinto: true while the slots are being resized, so the change it emits does not refit again.
 var _refitting: bool = false
+# el-cinto: the slots worn gear adds right now (0 for a container: a locker, a pit, a hold, whose
+# count its owner sets and the refit never touches).
+var _fitted_extra: int = 0
 
 
 func _init() -> void:
@@ -40,7 +43,12 @@ func _init() -> void:
 ## INVENTORY_SLOTS ADD modifier of an item in effect (one per item id; the military belt's +2, worn),
 ## at most MAX_EXTRA_SLOTS more.
 func capacity() -> int:
-	return tuning.slot_count + clampi(_extra_slots(-1), 0, MAX_EXTRA_SLOTS)
+	return base_slots() + clampi(_extra_slots(-1), 0, MAX_EXTRA_SLOTS)
+
+
+## el-cinto: the slots without what worn gear adds (a player's tuning count; a container's own).
+func base_slots() -> int:
+	return slots.size() - _fitted_extra
 
 
 # The slots items in effect add, as if the item in `skip` were not (-1: none skipped).
@@ -60,15 +68,17 @@ func _extra_slots(skip: int) -> int:
 	return extra
 
 
-# el-cinto: grows or shrinks the slots to `capacity()`. A stack in a slot that goes moves to the first
+# el-cinto: grows or shrinks the slots by what worn gear adds now against what it added. A stack in a slot that goes moves to the first
 # empty slot that stays (worn flag and all); one with nowhere to go overflows, to be laid at the
 # player's feet (taking the belt off is refused before that can happen: `wear`).
 func _refit() -> void:
 	if _refitting:
 		return
-	var want: int = capacity()
-	if want == slots.size():
+	var extra: int = clampi(_extra_slots(-1), 0, MAX_EXTRA_SLOTS)
+	if extra == _fitted_extra:
 		return
+	var want: int = base_slots() + extra
+	_fitted_extra = extra
 	_refitting = true
 	if want > slots.size():
 		while slots.size() < want:
@@ -465,7 +475,7 @@ func wear(index: int) -> bool:
 ## stacks past the smaller count, against the empty slots before it (the item's own slot counts as
 ## kept, since it stays in the bag).
 func _fits_without(index: int) -> bool:
-	var keep: int = tuning.slot_count + clampi(_extra_slots(index), 0, MAX_EXTRA_SLOTS)
+	var keep: int = base_slots() + clampi(_extra_slots(index), 0, MAX_EXTRA_SLOTS)
 	if keep >= slots.size():
 		return true
 	var outside: int = 0
@@ -548,13 +558,16 @@ func _net_entry(slot: InventorySlot) -> Array:
 
 
 ## Replaces the slots with a host state. Malformed entries leave their slot empty. el-cinto: the slot
-## count follows the host's (the base count to MAX_EXTRA_SLOTS more).
+## count follows the host's, from this inventory's base count to MAX_EXTRA_SLOTS more (a container
+## keeps its own count).
 func from_net(state: Array) -> void:
-	var count: int = clampi(state.size(), tuning.slot_count, tuning.slot_count + MAX_EXTRA_SLOTS)
+	var base: int = base_slots()
+	var count: int = clampi(state.size(), base, base + MAX_EXTRA_SLOTS)
 	while slots.size() < count:
 		slots.append(InventorySlot.new())
 	while slots.size() > count:
 		slots.pop_back()
+	_fitted_extra = count - base
 	for i: int in slots.size():
 		var slot := slots[i]
 		slot.clear()
