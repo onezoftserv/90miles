@@ -77,3 +77,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: hueco.png (two 16x16 frames: an open pit in the sand with its dug heap, and the pit with a tied cloth at its bottom), in master palette colours; the builder rims the frames in #45283c
+
+Work: 90 Millas heading post hand work (los-rumbos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rumbo_post.png (two 16x24 frames of the arrow post, pointing left and right), in master palette colours; the builder rims each frame
