@@ -69,15 +69,17 @@ func test_the_ramp_thins_consumables_and_cups_from_stage_1() -> void:
 	for stage: int in 5:
 		coconuts.append(solo.consumables(5, stage))
 		cups.append(solo.water_cups(2, stage))
-	# la-sequia (2026-12-12): 0.2 a stage from stage 1, never under a fifth; it was 0.2 a stage past
-	# stage 1 ([5, 5, 4, 3, 2] and [2, 2, 2, 1, 1], and 7 coconuts and 2 cups for four at stage 4 with 0.8
-	# a head).
-	assert_eq(coconuts, [5, 4, 3, 2, 1] as Array[int], "5 × 1, 0.8, 0.6, 0.4, then the fifth")
-	assert_eq(cups, [2, 2, 1, 1, 1] as Array[int], "2, 1.6, 1.2, 0.8, 0.4 rounded half up, never below one")
+	# el-recorte (2026-12-13): 0.3 a stage from stage 1, never under a fifth, which holds from stage 3.
+	# la-sequia (2026-12-12) had 0.2 a stage from stage 1 ([5, 4, 3, 2, 1] and [2, 2, 1, 1, 1], and 8
+	# coconuts for four at stage 3); before it, 0.2 a stage past stage 1 ([5, 5, 4, 3, 2] and
+	# [2, 2, 2, 1, 1], and 7 coconuts and 2 cups for four at stage 4 with 0.8 a head).
+	assert_eq(coconuts, [5, 4, 2, 1, 1] as Array[int], "5 × 1, 0.7, 0.4, then the fifth twice")
+	assert_eq(cups, [2, 1, 1, 1, 1] as Array[int], "2, 1.4, 0.8, 0.4, 0.4 rounded half up, never below one")
 	var four := DifficultyScaling.for_players(4)
 	assert_eq(four.consumables(5, 4), 4, "20 × the fifth")
-	assert_eq(four.consumables(5, 3), 8, "20 × 0.4")
-	assert_eq(four.consumables(5, 5), 4, "the fifth holds from stage 5 (20 × 0 would leave the unit floor's 1)")
+	assert_eq(four.consumables(5, 2), 8, "20 × 0.4")
+	assert_eq(four.consumables(5, 3), 4, "the fifth holds from stage 3 (20 × 0.1 would leave 2)")
+	assert_eq(four.consumables(5, 5), 4, "and every stage after it (20 × -0.5 would leave the unit floor's 1)")
 	assert_eq(four.water_cups(2, 4), 1, "5 × the fifth")
 	assert_eq(solo.water_cups(2, 40), 1, "never below one cup")
 	assert_eq(solo.consumables(5, 40), 1, "never below one")
@@ -88,11 +90,11 @@ func test_the_ramp_thins_consumables_and_cups_from_stage_1() -> void:
 func test_the_thinning_stops_at_the_floor_share() -> void:
 	var solo := DifficultyScaling.for_players(1)
 	assert_almost_eq(solo.thin(0), 1.0, 0.000001, "the first two islands keep it all")
-	assert_almost_eq(solo.thin(1), 0.8, 0.000001)
-	assert_almost_eq(solo.thin(2), 0.6, 0.000001)
-	assert_almost_eq(solo.thin(3), 0.4, 0.000001)
-	assert_almost_eq(solo.thin(4), 0.2, 0.000001, "island 6 is the fifth")
-	assert_almost_eq(solo.thin(5), 0.2, 0.000001, "1 - 1.0 would be 0: the floor share holds")
+	assert_almost_eq(solo.thin(1), 0.7, 0.000001)
+	assert_almost_eq(solo.thin(2), 0.4, 0.000001)
+	assert_almost_eq(solo.thin(3), 0.2, 0.000001, "1 - 0.9 would be a tenth: island 5 keeps the fifth")
+	assert_almost_eq(solo.thin(4), 0.2, 0.000001, "island 6 too")
+	assert_almost_eq(solo.thin(5), 0.2, 0.000001, "1 - 1.5 would be under nothing: the floor share holds")
 	assert_almost_eq(solo.thin(40), 0.2, 0.000001)
 	var tuning := PartyTuning.standard().duplicate() as PartyTuning
 	tuning.thin_floor_share = 0.0

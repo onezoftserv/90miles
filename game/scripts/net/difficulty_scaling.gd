@@ -28,8 +28,8 @@ static func for_players(count: int, tuning: PartyTuning = null) -> DifficultySca
 
 
 ## The share of consumables and water an island at ramp `stage` keeps: 1 up to the tuning's stage,
-## then `thin_per_stage` less per stage, never under `thin_floor_share` (la-sequia: 0.2 a stage from
-## stage 1, down to a fifth).
+## then `thin_per_stage` less per stage, never under `thin_floor_share` (el-recorte: 0.3 a stage from
+## stage 1, down to a fifth, which holds from stage 3; la-sequia's was 0.2 a stage).
 func thin(stage: int) -> float:
 	return maxf(1.0 - _tuning.thin_per_stage * maxi(stage - _tuning.thin_after_stage, 0), maxf(_tuning.thin_floor_share, 0.0))
 
