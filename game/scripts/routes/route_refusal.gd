@@ -84,7 +84,7 @@ static func of_conditions(conditions: Array[ConditionData], player: PlayerBody) 
 ## The line `key` reads in `locale` with its id and number filled in, or "" for NONE or a key with no
 ## line (an unknown key from a newer host reads "Ahora no se puede."). la-esperanza: PASSED naming
 ## an NPC reads PASSED_BY with his name.
-static func line(key: StringName, ref: StringName, amount: int, words: HudText, locale: String = "es") -> String:
+static func line(key: StringName, ref: StringName, amount: int, words: HudText, locale: String = Habla.locale) -> String:
 	if key == NONE or words == null:
 		return ""
 	if key == PASSED and not ref.is_empty():

@@ -37,7 +37,7 @@ extends Resource
 
 
 ## The line for `level` in `locale`; "" with no lines.
-func level_line(level: int, locale: String = "es") -> String:
+func level_line(level: int, locale: String = Habla.locale) -> String:
 	var lines: PackedStringArray = level_lines_en if locale.begins_with("en") and not level_lines_en.is_empty() else level_lines_es
 	if lines.is_empty():
 		return ""

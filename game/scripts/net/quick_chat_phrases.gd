@@ -41,7 +41,7 @@ func size() -> int:
 
 
 ## The phrase in `locale` ("es" first; English falls back to Spanish), or "" for no phrase.
-func text(slot: int, locale: String = "es") -> String:
+func text(slot: int, locale: String = Habla.locale) -> String:
 	var line := _line(slot)
 	if line == null:
 		return ""

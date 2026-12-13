@@ -82,13 +82,13 @@ static func format_length(seconds: float) -> String:
 ## "ninguno" until companions exist, else how many were saved and lost.
 static func format_companions(saved: int, lost: int) -> String:
 	if saved == 0 and lost == 0:
-		return "ninguno"
-	return "%d salvados, %d perdidos" % [saved, lost]
+		return Habla.t("ninguno")
+	return Habla.t("%d salvados, %d perdidos") % [saved, lost]
 
 
 ## "ninguno" until found texts exist, else how many.
 static func format_texts(found: int) -> String:
-	return "ninguno" if found <= 0 else str(found)
+	return Habla.t("ninguno") if found <= 0 else str(found)
 
 
 func _ready() -> void:
@@ -146,11 +146,11 @@ func show_summary(shown: RunSummary, restart_text: String = "", local_peer: int 
 	AudioManager.play_sfx(&"landing_tune" if shown.ending else &"lost_tune")
 	_hold_buttons(true)
 	heading.text = LANDED_HEADING if shown.ending else heading_for(shown, local_peer)
-	islands.text = "Islas: %d" % shown.islands_reached
-	days.text = "Días: %d" % shown.days
+	islands.text = Habla.t("Islas: %d") % shown.islands_reached
+	days.text = Habla.t("Días: %d") % shown.days
 	run_length.text = format_length(shown.length_s)
-	companions.text = "Compañeros: %s" % format_companions(shown.companions_saved, shown.companions_lost)
-	texts.text = "Textos: %s" % format_texts(shown.texts_found)
+	companions.text = Habla.t("Compañeros: %s") % format_companions(shown.companions_saved, shown.companions_lost)
+	texts.text = Habla.t("Textos: %s") % format_texts(shown.texts_found)
 	# endings-progression "Run summary totals": each shows only once there is something to count.
 	companions.visible = shown.companions_saved > 0 or shown.companions_lost > 0
 	texts.visible = shown.texts_found > 0
@@ -214,10 +214,10 @@ static func experiencia_text(shown: RunSummary) -> String:
 		return ""
 	var line: String = Experiencia.tuning().level_line(shown.experiencia_after)
 	if shown.experiencia_after > shown.experiencia_before:
-		return EXPERIENCIA_UP % [shown.experiencia_after, shown.experiencia_before, line]
+		return Habla.t(EXPERIENCIA_UP) % [shown.experiencia_after, shown.experiencia_before, line]
 	if shown.experiencia_after < shown.experiencia_before:
-		return EXPERIENCIA_DOWN % [shown.experiencia_after, shown.experiencia_before, line]
-	return EXPERIENCIA_SAME % [shown.experiencia_after, line]
+		return Habla.t(EXPERIENCIA_DOWN) % [shown.experiencia_after, shown.experiencia_before, line]
+	return Habla.t(EXPERIENCIA_SAME) % [shown.experiencia_after, line]
 
 
 ## la-experiencia, los-recuerdos: the lines on show under "La experiencia", top to bottom.
@@ -372,5 +372,5 @@ func _show_album(shown: RunSummary) -> void:
 		texts.get_parent().add_child(_album)
 	if _album == null:
 		return
-	_album.text = "Álbum: %d de %d" % [shown.album_seen, shown.album_total]
+	_album.text = Habla.t("Álbum: %d de %d") % [shown.album_seen, shown.album_total]
 	_album.visible = shown.album_total > 0 and shown.album_seen > 0

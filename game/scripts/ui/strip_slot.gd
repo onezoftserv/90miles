@@ -113,7 +113,7 @@ func _ready() -> void:
 const SPOIL_TINTS: Array[Color] = [Color(1, 1, 1), Color(0.8, 0.86, 0.55), Color(0.55, 0.5, 0.35)]
 
 ## Shows `held` (an empty slot when `item` is null) with `key` top-left while selected ("" for none).
-func show_item(item: ItemData, held: InventorySlot, key: String, locale: String = "es") -> void:
+func show_item(item: ItemData, held: InventorySlot, key: String, locale: String = Habla.locale) -> void:
 	_key = key
 	if item == null or held.is_empty():
 		icon.texture = null

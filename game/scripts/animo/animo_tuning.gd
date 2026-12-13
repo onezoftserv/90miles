@@ -76,5 +76,5 @@ func tier(index: int) -> AnimoTier:
 	return tiers[clampi(index, 0, tiers.size() - 1)]
 
 
-func vision_word(locale: String = "es") -> String:
+func vision_word(locale: String = Habla.locale) -> String:
 	return vision_en if locale == "en" and not vision_en.is_empty() else vision_es

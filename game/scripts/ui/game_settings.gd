@@ -42,6 +42,8 @@ var volume: int = DEFAULT_VOLUME:
 ## las-malas-palabras "Sin malas palabras": handwritten lines and found texts show their clean
 ## variants on this install's screen (Habla.soft). Off on a fresh install: the swearing is intended.
 var soft_speech: bool = false
+## el-ingles "Idioma": "es" or "en" (Habla.LOCALES); Spanish on a fresh install.
+var language: String = "es"
 ## recetas-de-oficio: the background this install's player plays (a BackgroundData id), picked on the
 ## oficio screen. Sent to the host when a run starts; the host checks it names a background.
 var background_id: StringName = DEFAULT_BACKGROUND
@@ -91,6 +93,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var flashes_value: Variant = config.get_value("display", "reduce_flashes", false)
 	if flashes_value is bool:
 		settings.reduce_flashes = flashes_value
+	var language_value: Variant = config.get_value("text", "language", "es")
+	if language_value is String and Habla.is_locale(language_value):
+		settings.language = language_value
 	var soft_value: Variant = config.get_value("text", "soft_speech", false)
 	if soft_value is bool:
 		settings.soft_speech = soft_value
@@ -113,6 +118,7 @@ func save() -> Error:
 	config.set_value("display", "reduce_flashes", reduce_flashes)
 	config.set_value("audio", "volume", volume)
 	config.set_value("text", "soft_speech", soft_speech)
+	config.set_value("text", "language", language)
 	var saved := config.save(path)
 	if saved == OK:
 		identity_stored = true

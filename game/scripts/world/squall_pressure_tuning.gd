@@ -47,7 +47,7 @@ func line_count() -> int:
 
 
 ## Line `index` (wrapped) in `locale`; English falls back to Spanish.
-func line(index: int, locale: String = "es") -> String:
+func line(index: int, locale: String = Habla.locale) -> String:
 	if lines_es.is_empty():
 		return ""
 	var at: int = posmod(index, lines_es.size())
@@ -56,5 +56,5 @@ func line(index: int, locale: String = "es") -> String:
 	return lines_es[at]
 
 
-func hint(locale: String = "es") -> String:
+func hint(locale: String = Habla.locale) -> String:
 	return hint_en if locale == "en" and not hint_en.is_empty() else hint_es

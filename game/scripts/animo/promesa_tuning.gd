@@ -37,9 +37,9 @@ static func standard() -> PromesaTuning:
 	return _standard
 
 
-func made_line(locale: String = "es") -> String:
+func made_line(locale: String = Habla.locale) -> String:
 	return made_en if locale.begins_with("en") and not made_en.is_empty() else made_es
 
 
-func kept_line(locale: String = "es") -> String:
+func kept_line(locale: String = Habla.locale) -> String:
 	return kept_en if locale.begins_with("en") and not kept_en.is_empty() else kept_es

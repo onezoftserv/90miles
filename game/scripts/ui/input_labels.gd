@@ -17,7 +17,7 @@ const LAST_PRINTED_KEY: int = 0xFFFF
 
 ## The label of `action`'s first binding for `device`, or "" when it has none there. Keyboard:
 ## a key, else a mouse button; gamepad: a button, else a stick or trigger.
-static func label_for(action: StringName, device: Device, text: HudText = null, locale: String = "es") -> String:
+static func label_for(action: StringName, device: Device, text: HudText = null, locale: String = Habla.locale) -> String:
 	if not InputMap.has_action(action):
 		return ""
 	var names: HudText = text if text != null else HudText.load_default()
