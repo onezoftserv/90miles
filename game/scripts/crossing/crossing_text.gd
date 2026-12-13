@@ -19,6 +19,10 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 @export var boss_west: PackedStringArray
 @export var boss_east: PackedStringArray
 @export var leak: PackedStringArray
+## a-flote: the line when a raft breaks and can float again (a %d for the wood it takes), and the
+## line when it floats again.
+@export var broke_refloat: PackedStringArray
+@export var refloated: PackedStringArray
 ## coop-hands "Vigía": the line when a lookout takes the bow, and the lookout's early call of a rock
 ## and of debris still beyond the sea's north edge.
 @export var lookout_on: PackedStringArray

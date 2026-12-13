@@ -62,6 +62,11 @@ const CROSSING_HUD_GROUP: StringName = &"crossing_hud"
 const ROWS_BAND: Rect2 = Rect2(152.0, 20.0, 228.0, 22.0)
 ## The gap between the meters window and the raft chip under it.
 const RAFT_CHIP_GAP_PX: float = 2.0
+## los-restos: how long the notice row says the landing took the raft apart (it outlasts the
+## travel fade it starts under).
+const SALVAGE_NOTICE_S: float = 6.0
+## en-la-mala: how long the notice row says Ánimo's new mark ("Ánimo: Bajón").
+const ANIMO_NOTICE_S: float = 3.0
 ## The keys that step a spectator's view (ui-shell "Switching the watched teammate"): the walk keys
 ## A and D, the arrows (the engine's ui_left and ui_right), the D-pad and the mouse wheel. Each is
 ## an action that does nothing else for a dead or waiting player, so no input is bound twice
@@ -266,6 +271,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	worn_watch = WornWatch.new()
 	add_child(worn_watch)
 	worn_watch.bind(session, local_peer_id, notice)
+	# los-restos: the raft the landing took apart, on the notice row.
+	session.raft_salvaged.connect(_on_raft_salvaged)
 	# companion-badge: the companions' state, in the left column under the raft chip.
 	companion_badges = CompanionBadges.new()
 	add_child(companion_badges)
@@ -284,6 +291,8 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 func _ready() -> void:
 	add_to_group(GROUP)
 	notice = strip.notice
+	# en-la-mala: the Ánimo row keeps its name; its new mark is said once on the notice row.
+	meters.animo_veil().mark_changed.connect(_on_animo_mark)
 	strip.input_open = input_open
 	strip.list_open = func() -> bool: return list_open
 	prompt.input_open = input_open
@@ -772,6 +781,22 @@ func _step_spectate(event: InputEvent) -> bool:
 # A rejoined player took back its body (coop-reconnect): if that is this peer, it is now the
 # local player, with no tag and its meters in the panel. A watched teammate's rebind turned its
 # camera off: the view turns it on again at once.
+# los-restos: the raft came ashore but the landing took it apart; what was left lies on the site.
+func _on_raft_salvaged() -> void:
+	if is_instance_valid(session):
+		notice.show_line(_text.line(&"raft_salvaged", CoopSession.locale_of(session)), SALVAGE_NOTICE_S, HudNotice.Priority.ALERT)
+
+
+# en-la-mala: the local player's own Ánimo mark, said as news when it comes or changes (a watched
+# teammate's is theirs).
+func _on_animo_mark(word: String) -> void:
+	if word.is_empty() or notice == null or not is_instance_valid(session):
+		return
+	if not is_instance_valid(_local_body) or meters.shown() != _local_body.meters:
+		return
+	notice.show_line(_text.line(&"animo_mark", CoopSession.locale_of(session)) % word, ANIMO_NOTICE_S, HudNotice.Priority.NEWS)
+
+
 func _on_player_rebound(_old_peer: int, new_peer: int, player: PlayerBody) -> void:
 	if new_peer != local_peer:
 		refresh_watching()
@@ -816,7 +841,7 @@ func _on_practica_leveled(skill: DataEnums.Skill, level: int) -> void:
 		return
 	var line: String = _practica.gained_line(skill, level, CoopSession.locale_of(session))
 	if not line.is_empty():
-		notice.show_line(line, _practica.tuning.line_s)
+		notice.show_line(line, _practica.tuning.line_s, HudNotice.Priority.NEWS)
 
 
 # A name can arrive after its player spawned (a join during the run): the tags follow the roster.

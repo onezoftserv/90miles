@@ -47,6 +47,14 @@ static func seen_in(session: CoopSession, point_px: Vector2) -> Creature:
 	return seen_by(boats_of(session), session.climate.phase, weather_of(session), point_px)
 
 
+## Whether a launch at `point_px` must wait for the dark: a boat of `session`'s island sees it now
+## and that boat's searchlight is off in this phase (by day the guard watches the whole sea). The
+## objective row, the launch prompt and the vigilance's stay clock (primera-hora) read this one rule.
+static func waits_for_dark(session: CoopSession, point_px: Vector2) -> bool:
+	var boat: Creature = seen_in(session, point_px)
+	return boat != null and not boat.data.patrol.searchlight_phases.has(session.climate.phase)
+
+
 ## The weather the island's boats run on: the host's creature world, else the shared sky.
 static func weather_of(session: CoopSession) -> WeatherData:
 	# Read by name and by duck typing: naming the island's class here would close a load cycle (the

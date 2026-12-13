@@ -60,6 +60,17 @@ static func stealth_bonus_s(level: int, modifiers: Array[ModifierData] = []) -> 
 	return bonus
 
 
-## The Stealth skill level of `_player`. The seam for the skill: 0 until the skill exists.
-static func stealth_level_of(_player: Node) -> int:
-	return 0
+## The Stealth skill level of `player` (oficio-cierto): a player whose background has the skill (the
+## Ex-militar) stands at the practice tuning's start level for an own skill (1: a second longer to
+## spot); anyone else, and a node that is no player, has 0. Stealth does not grow with use yet. The
+## background is host state (the owning peer is told its own), so the host and the player's own HUD
+## read the same level.
+static func stealth_level_of(player: Node) -> int:
+	var body := player as PlayerBody
+	if body == null or body.background_id.is_empty() or GameState.content == null:
+		return 0
+	var data := GameState.content.get_entry(&"backgrounds", body.background_id) as BackgroundData
+	if data == null or not data.skills.has(DataEnums.Skill.STEALTH):
+		return 0
+	var tuning := PracticaTuning.standard()
+	return clampi(tuning.own_start_level, 0, MAX_STEALTH_LEVELS) if tuning != null else 0

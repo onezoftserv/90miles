@@ -1,8 +1,9 @@
 extends GutTest
 ## guardacostas-capture, group 1 (design.md §15, spec "Shore squad data"): PatrolData's chase, squad,
 ## soldier and freeing fields with their defaults, the shipped capture content (the shore soldier,
-## Rodríguez, la_captura and the two stub backgrounds) under the content check, the boat's squad,
-## scene and commander references, the validator's squad rules, and the fixtures later groups use.
+## Rodríguez, la_captura and the two plea backgrounds with their kits) under the content check, the
+## boat's squad, scene and commander references, the validator's squad rules, and the fixtures later
+## groups use.
 
 const FIXTURES: String = "res://tests/fixtures/content"
 const BROKEN: String = "res://tests/fixtures/squad_broken"
@@ -133,12 +134,19 @@ func test_the_boats_squad_scene_and_commander_resolve() -> void:
 	assert_eq(commander.dialogue_mode, NpcData.DialogueMode.HANDWRITTEN)
 
 
-func test_the_stub_backgrounds_have_names_and_no_starting_items() -> void:
-	for id: StringName in [&"maestro", &"medico"]:
+# oficio-cierto: the two backgrounds la-captura added as stubs now carry their kits.
+func test_the_plea_backgrounds_have_names_and_their_kits() -> void:
+	var kits: Dictionary[StringName, Dictionary] = {
+		&"maestro": {&"charts": 1},
+		&"medico": {&"aloe": 2, &"cloth": 2},
+	}
+	for id: StringName in kits:
 		var background := GameState.content.get_entry(&"backgrounds", id) as BackgroundData
 		assert_false(background.name_es.is_empty())
 		assert_false(background.name_en.is_empty())
-		assert_true(background.starting_items.is_empty(), "%s is a stub" % id)
+		assert_eq(background.starting_items.size(), kits[id].size(), "%s's kit" % id)
+		for item: StringName in kits[id]:
+			assert_eq(background.starting_items.get(item, 0), kits[id][item], "%s carries %s" % [id, item])
 
 
 # design.md §9: open → act → plea → outcome, each state's entries by priority and conditions.
@@ -157,7 +165,7 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 	assert_eq(by_state[&"open"].size(), 5, "marisol, again + plural, again, plural, singular")
 	assert_eq(by_state[&"act"].size(), 1)
 	assert_eq(by_state[&"plea"].size(), 3, "Médico, Maestro, nobody")
-	assert_eq(by_state[&"outcome"].size(), 3, "release, car return, return")
+	assert_eq(by_state[&"outcome"].size(), 4, "release, staying (el-acta), car return, return")
 	for entry: DialogueStateData in by_state[&"open"]:
 		if entry.priority == 10:
 			assert_eq(entry.next_state, &"", "Marisol's entry closes the scene")

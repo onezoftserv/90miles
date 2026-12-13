@@ -10,6 +10,9 @@ extends Node
 ## the same on every peer, the host and a solo player included.
 ## letra-entera: a player away from the island (at sea, or waiting on the next shore) neither sees nor
 ## hears the island's raid; a warning standing as they leave is dropped from the row.
+## en-la-mala: both lines are alerts (HudNotice.Priority.ALERT): news waits behind the warning, a
+## refusal shows over it and the warning comes back after; it shows again whenever the row holds
+## nothing above news.
 
 ## Seconds one showing of the warning line lasts; it is shown again while the warning does.
 const SHOW_S: float = 1.0
@@ -62,8 +65,8 @@ func step() -> void:
 		return
 	# letra-entera: away from the island the raid is not theirs; a warning on the row goes with them.
 	if session.off_island(viewer()):
-		if _warning and notice.shown_text() == tuning.warning_line(CoopSession.locale_of(session)):
-			notice.clear()
+		if _warning:
+			notice.drop_line(tuning.warning_line(CoopSession.locale_of(session)))
 		_warning = false
 		return
 	var gathered: bool = false
@@ -81,10 +84,10 @@ func step() -> void:
 		_cue()
 	elif _warning and not gathered and out and not screen_shown:
 		_cue()
-		notice.show_line(tuning.raid_line(locale), tuning.raid_line_s)
+		notice.show_line(tuning.raid_line(locale), tuning.raid_line_s, HudNotice.Priority.ALERT)
 	_warning = gathered
-	if gathered and not screen_shown and notice.shown_text().is_empty():
-		notice.show_line(tuning.warning_line(locale), SHOW_S)
+	if gathered and not screen_shown and notice.shown_priority() < HudNotice.Priority.ALERT and not notice.has_line(tuning.warning_line(locale)):
+		notice.show_line(tuning.warning_line(locale), SHOW_S, HudNotice.Priority.ALERT)
 
 
 func _cue() -> void:

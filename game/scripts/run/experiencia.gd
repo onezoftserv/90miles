@@ -7,8 +7,8 @@ extends RefCounted
 ## - thirst and hunger drain x0.97 per level, compounding, never under x0.76 (`drain_factor`);
 ## - the downed timer and a solo last stand +5 s per level (`downed_bonus_s`);
 ## - the coast guard's loop +10 s per level (PatrolLoop.period_s reads the run's level);
-## - one more driftwood and one more coconut on every island of the journey (`island_extras`),
-##   never on the secret cay.
+## - every island of the journey lays a quarter more of its own driftwood and coconuts
+##   (`island_extras`, sin-regalo: a share, so the late islands stay thin), never the secret cay.
 ## Every number is in experiencia_tuning.tres. Works the same with exactly one player offline: the
 ## peer is the host and its profile is the run's.
 
@@ -57,16 +57,31 @@ static func patrol_bonus_s(level: int, with: ExperienciaTuning = null) -> float:
 	return t.patrol_s_per_level * clamp_level(level, t)
 
 
-## The extra units each item gets on one island of the journey at `level` (empty at level 0).
-static func island_extras(level: int, with: ExperienciaTuning = null) -> Dictionary[StringName, int]:
+## sin-regalo: the extra units each item gets on one island of the journey at `level`, from the
+## island's own `stock` (item id -> the units it lays of it for this party at this stage): a share
+## of it per level, rounded to the nearest unit. Empty at level 0; an item with no share, or that
+## the island lays none of, gets none.
+static func island_extras(level: int, stock: Dictionary[StringName, int], with: ExperienciaTuning = null) -> Dictionary[StringName, int]:
 	var t: ExperienciaTuning = with if with != null else tuning()
 	var extras: Dictionary[StringName, int] = {}
-	var at: int = clamp_level(level, t)
-	if at <= 0:
-		return extras
-	for id: StringName in t.island_extra_items:
-		extras[id] = t.island_extra_items[id] * at
+	for id: StringName in stock:
+		var units: int = extra_units(level, id, stock[id], t)
+		if units > 0:
+			extras[id] = units
 	return extras
+
+
+## sin-regalo: the extra units of `item_id` that an island laying `units` of it gets at `level`.
+static func extra_units(level: int, item_id: StringName, units: int, with: ExperienciaTuning = null) -> int:
+	if units <= 0:
+		return 0
+	return roundi(units * island_share(level, item_id, with))
+
+
+## sin-regalo: the share of its own `item_id` an island gains at `level` (0.375 at level 3).
+static func island_share(level: int, item_id: StringName, with: ExperienciaTuning = null) -> float:
+	var t: ExperienciaTuning = with if with != null else tuning()
+	return float(t.island_share_per_level.get(item_id, 0.0)) * clamp_level(level, t)
 
 
 ## The run's level: the host's, as the shell set it (0 outside a run).

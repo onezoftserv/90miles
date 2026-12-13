@@ -134,7 +134,7 @@ func _on_ended() -> void:
 func _on_confiscated(ids: PackedStringArray) -> void:
 	if ids.is_empty() or hud == null or hud.notice == null:
 		return
-	hud.notice.show_line(confiscation_text(ids, CoopSession.locale_of(session), _text), NOTICE_S)
+	hud.notice.show_line(confiscation_text(ids, CoopSession.locale_of(session), _text), NOTICE_S, HudNotice.Priority.ALERT)
 
 
 func _ease_to(offset: Vector2) -> void:

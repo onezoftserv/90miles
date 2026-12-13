@@ -763,6 +763,25 @@ func _squad_back() -> bool:
 	return true
 
 
+## Host (el-acta): the boat goes to port now, leaving the island: its soldiers go with it (no row
+## back, no captives taken: a capture scene has already freed everyone), and nothing is left locked or
+## planned. The spawner then takes the boat off the island.
+func to_port() -> void:
+	for soldier: Creature in soldiers:
+		if is_instance_valid(soldier):
+			if _world != null and _world.watch != null:
+				_world.watch.soldiers.erase(soldier)
+			soldier.queue_free()
+	soldiers.clear()
+	seated.clear()
+	plan = null
+	locked = null
+	_drop_chase()
+	if _creature != null:
+		_creature.squad_state = Squad.NONE
+		_creature.dinghy_t = 0.0
+
+
 # The squad rows out: its soldiers go aboard, and its captives with them.
 func _row_out() -> void:
 	for soldier: Creature in soldiers:

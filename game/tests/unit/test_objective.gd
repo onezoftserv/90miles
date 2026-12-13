@@ -66,12 +66,14 @@ func _boats(shell: GameShell) -> Array[Creature]:
 	return found
 
 
+# Re-pinned 2026-12-12 (primera-hora): the row follows the raft's first stage, which takes the tubes
+# and a rope, as the site's prompt does; it read "0/6 madera" while the site asked for tubes.
 func test_a_solo_players_first_frame() -> void:
 	var shell := _shell()
 	var goal := _goal(shell)
 	assert_eq(goal.step, Objective.Step.GATHER)
-	assert_eq(goal.line, "Arma la balsa: 0/6 madera")
-	assert_eq(_goal(shell, "en").line, "Build the raft: 0/6 wood")
+	assert_eq(goal.line, "Arma la balsa: 0/2 cámaras")
+	assert_eq(_goal(shell, "en").line, "Build the raft: 0/2 tubes")
 
 
 func test_counting_what_is_carried_and_what_is_in() -> void:
@@ -80,8 +82,8 @@ func test_counting_what_is_carried_and_what_is_in() -> void:
 	_site(shell).deposited[&"driftwood"] = 2
 	assert_eq(_goal(shell).line, "Arma la balsa: 0/2 cámaras")
 	_bag(shell).add(&"inner_tube", 2)
-	assert_eq(_goal(shell).line, "Arma la balsa: 0/3 sogas")
-	assert_eq(_goal(shell, "en").line, "Build the raft: 0/3 ropes")
+	assert_eq(_goal(shell).line, "Arma la balsa: 0/1 sogas", "the first stage takes one rope")
+	assert_eq(_goal(shell, "en").line, "Build the raft: 0/1 ropes")
 
 
 func test_more_than_needed_counts_as_needed() -> void:
@@ -182,7 +184,7 @@ func test_a_bench_placed_build_site_is_ignored() -> void:
 	other.recipe = GameState.content.get_entry(&"recipes", &"fire") as RecipeData
 	other.name = &"FireSite"
 	shell.session.add_child(other)
-	assert_eq(_goal(shell).line, "Arma la balsa: 0/6 madera", "only the level's raft site counts")
+	assert_eq(_goal(shell).line, "Arma la balsa: 0/2 cámaras", "only the level's raft site counts")
 
 
 func test_no_raft_site_hides_the_goal() -> void:
@@ -222,7 +224,7 @@ func test_nothing_secret() -> void:
 	_bag(shell).add(&"mapa_sin_norte", 1)
 	_bag(shell).add(&"brujula_rota", 1)
 	var goal := Objective.from(shell.session, CoopSession.HOST_ID, cay, text, "es")
-	assert_eq(goal.line, "Arma la balsa: 0/6 madera")
+	assert_eq(goal.line, "Arma la balsa: 0/2 cámaras")
 	for word: String in [cay.name_es, "cofre", "mapa", "brújula", "cayo"]:
 		assert_false(goal.line.to_lower().contains(word.to_lower()), "names no %s" % word)
 	_fill(_site(shell), 1.0)

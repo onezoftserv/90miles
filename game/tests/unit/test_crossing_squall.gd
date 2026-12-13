@@ -59,8 +59,11 @@ func test_squall_rock_squall_everyone_falls_in() -> void:
 	assert_eq(crossing.rider_state(2), Crossing.Rider.IN_WATER)
 	assert_false(crossing.body_of(1).pinned)
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
-		if node is RescuePoint:
+		if node is RescuePoint and (node as RescuePoint).kind != RescuePoint.Kind.REFLOAT:
 			assert_false((node as RescuePoint).enabled, "nobody can climb or be pulled back")
+	# a-flote: the sunk deck is offered only to a swimmer carrying the wood, and neither carries any.
+	assert_false(crossing.can_refloat_by(1), "no wood, no second float")
+	assert_false(crossing.can_refloat_by(2), "no wood, no second float")
 
 
 func test_solo_squall_throws_in_the_lone_untied_player() -> void:

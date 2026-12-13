@@ -17,6 +17,8 @@ enum Kind {
 	PLUG,
 	GRAB,
 	SHOO,
+	## a-flote: a broken raft's deck, where a rider in the water lashes it back together.
+	REFLOAT,
 }
 
 var kind: Kind = Kind.CLIMB
@@ -42,6 +44,9 @@ func usable_by(by: Node) -> bool:
 			return state == Crossing.Rider.ABOARD and (swimmer == 0 or user == swimmer)
 		Kind.GRAB, Kind.SHOO:
 			return state == Crossing.Rider.ABOARD
+		Kind.REFLOAT:
+			# a-flote: a rider in the water who carries the wood, while the raft can float again.
+			return crossing.can_refloat_by(user)
 	var aboard: bool = state == Crossing.Rider.ABOARD or state == Crossing.Rider.TIED
 	return aboard and (kind == Kind.LASH or user != swimmer)
 
@@ -81,6 +86,8 @@ func prompt_id_for(by: Node) -> StringName:
 			return &"grab"
 		Kind.SHOO:
 			return &"shoo"
+		Kind.REFLOAT:
+			return &"refloat"
 		_:
 			return &"climb_aboard"
 

@@ -516,6 +516,11 @@ func _compare(label: String) -> void:
 	# No hook writes while the views are taken, and the last hook's effect has had a resync (the
 	# crossing's is every second) to reach the clients.
 	_hooks_held = true
+	# Each peer runs its clock on its own frames, and Godot caps a long frame's step at 8 physics
+	# ticks, so a client that spends seconds making an island falls behind the host until the next
+	# resync (every 10 s ashore): a CI run's late joiner was 5.1 s behind at island 5's arrival. The
+	# views are taken just after a fresh one.
+	session.send_sky()
 	await _seconds(1.2)
 	var mine: Dictionary = _snapshot()
 	var slots: Array[int] = _live_slots()

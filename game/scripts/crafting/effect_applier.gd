@@ -96,12 +96,13 @@ static func subject_of(effect: EffectData, actor: PlayerBody, target: PlayerBody
 
 
 ## A METER_ADD on `meters`: a hunger gain at once is a meal (eat, with its energy); anything else
-## is added at once or spread over its duration. UseOutcome's dry runs go through this too.
+## is added at once or spread over its duration, a loss of health recording the effect's cause
+## (de-que-fue). UseOutcome's dry runs go through this too.
 static func add_meter_to(effect: EffectData, meters: SurvivalMeters) -> void:
 	if effect.meter == DataEnums.Meter.HUNGER and effect.amount > 0.0 and effect.duration_s <= 0.0:
 		meters.eat(effect.amount)
 	else:
-		meters.add_over_time(effect.meter, effect.amount, effect.duration_s)
+		meters.add_over_time(effect.meter, effect.amount, effect.duration_s, effect.cause)
 
 
 ## cae-mal: the statuses APPLY_STATUS starts as a timed drain (SurvivalMeters.start_draining_status):

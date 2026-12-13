@@ -324,5 +324,5 @@ func set_open(index: int, forced: bool) -> void:
 		if panel != null and is_instance_valid(panel):
 			panel.close()
 		if _hud != null and is_instance_valid(_hud) and _hud.notice != null:
-			_hud.notice.show_line(HudText.load_default().line(FORCED_LINE if forced else OPENED_LINE, CoopSession.locale_of(session())))
+			_hud.notice.show_line(HudText.load_default().line(FORCED_LINE if forced else OPENED_LINE, CoopSession.locale_of(session())), HudNotice.SHOW_S, HudNotice.Priority.NEWS)
 	box_opened.emit(index, forced)

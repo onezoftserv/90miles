@@ -12,15 +12,27 @@ const HUNGER: StringName = &"hunger"
 const DROWNING: StringName = &"drowning"
 ## A player removed after their disconnect countdown (coop-networking).
 const REMOVED: StringName = &"removed"
-## Poison, item effects, and a death with no recorded cause.
+## A death with no recorded cause, and a health loss from an effect that names none.
 const OTHER: StringName = &"other"
-const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER]
+## de-que-fue: a swimmer cut on a rock in a crossing ("¡Piedra al frente!").
+const ROCK: StringName = &"rock"
+## de-que-fue: a swimmer struck by floating wood in a crossing ("¡Palos al frente!").
+const DEBRIS: StringName = &"debris"
+## de-que-fue: the harm of food eaten podrido (FoodTuning.podrido_effects).
+const ROTTEN: StringName = &"rotten"
+## de-que-fue: a poison that takes health over time, eaten or drunk (the manzanillo).
+const POISON: StringName = &"poison"
+const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER, ROCK, DEBRIS, ROTTEN, POISON]
 const LABELS: Dictionary[StringName, String] = {
 	THIRST: "sed",
 	HUNGER: "hambre",
 	DROWNING: "ahogamiento",
 	REMOVED: "desconexión",
 	OTHER: "causa desconocida",
+	ROCK: "las piedras",
+	DEBRIS: "palos en el agua",
+	ROTTEN: "comida podrida",
+	POISON: "veneno",
 }
 
 

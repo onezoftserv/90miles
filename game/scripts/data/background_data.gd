@@ -25,7 +25,8 @@ extends ContentData
 @export var skill_cap: int = 5
 ## Own skill level before carry-over (TBD).
 @export var starting_skill_level: int = 0
-## Item id -> count at run start.
+## Item id -> count at run start: the background's kit (oficio-cierto). The host hands it once, as
+## the run sets the background (Oficio.set_background); what does not fit is not handed.
 @export var starting_items: Dictionary[StringName, int] = {}
 ## Yes/no abilities. A keepsake can grant one too.
 @export var perks: Array[DataEnums.Perk] = []
@@ -42,6 +43,10 @@ extends ContentData
 ## Meter -> extra points that meter loses per real minute while the player is on an island and
 ## standing (the other shape of a manía; Oficio.tick applies it on the host).
 @export var meter_drain_per_min: Dictionary[DataEnums.Meter, float] = {}
+## oficio-cierto: a meter manía that pays only away from the water: while a water cell lies within
+## this many tiles of the player (their own cell included), `meter_drain_per_min` takes nothing.
+## 0: wherever they stand on the island.
+@export var drain_away_from_water_tiles: int = 0
 
 @export_group("Unlock and voice")
 ## el-recomendado: the oficio screen offers this background only once a run of this install has

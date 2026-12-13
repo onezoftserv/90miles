@@ -6,12 +6,15 @@ extends RefCounted
 var meter: DataEnums.Meter
 var rate_per_s: float
 var time_left_s: float
+## de-que-fue: the DeathCause id a loss of health from this change records (empty: `other`).
+var cause: StringName
 
 
-func _init(on_meter: DataEnums.Meter, total: float, duration_s: float) -> void:
+func _init(on_meter: DataEnums.Meter, total: float, duration_s: float, harm_cause: StringName = &"") -> void:
 	meter = on_meter
 	rate_per_s = total / duration_s
 	time_left_s = duration_s
+	cause = harm_cause
 
 
 ## The change due over the next `delta` seconds, never past the end. Advances the clock.

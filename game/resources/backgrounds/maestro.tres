@@ -6,9 +6,12 @@
 script = ExtResource("1_background")
 description_es = "Daba clases de geografía en un preuniversitario de Pinar del Río. Sabe leer las estrellas y convence a cualquiera con dos datos y una pregunta."
 description_en = "Taught geography at a pre-university school in Pinar del Río. Reads the stars and can talk anyone round with two facts and a question."
-skill_summary_es = "Navegación: lee las estrellas, ve islas, encuentra textos"
-skill_summary_en = "Navigation: reads the stars, spots islands, finds texts"
+skill_summary_es = "Navegación: lleva el rumbo en el mar y, con ánimo, convence a los guardias"
+skill_summary_en = "Navigation: holds the course at sea; in good spirits, talks the guards round"
 skills = Array[int]([4])
+starting_items = Dictionary[StringName, int]({
+&"charts": 1
+})
 mania_es = "Cabeza que piensa, barriga que suena: le da más hambre."
 mania_en = "A thinking head, a growling belly: gets hungry faster."
 meter_drain_per_min = Dictionary[int, float]({

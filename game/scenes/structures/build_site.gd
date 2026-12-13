@@ -94,6 +94,26 @@ func take_unit(id: StringName, _player: PlayerBody) -> bool:
 	return true
 
 
+## Host (los-restos): `units` of the recipe's inputs are already in, as a wreck's salvage: each input
+## the recipe asks for is raised to that many, never past what it asks; anything else is ignored.
+## Every client hears it. Returns the units put in.
+func put_in(units: Dictionary[StringName, int]) -> int:
+	if built or recipe == null or not is_inside_tree() or not multiplayer.is_server():
+		return 0
+	var added: int = 0
+	for id: StringName in units:
+		if not recipe.inputs.has(id):
+			continue
+		var before: int = deposited.get(id, 0)
+		var after: int = clampi(maxi(before, units[id]), 0, recipe.inputs[id])
+		if after > before:
+			deposited[id] = after
+			added += after - before
+	if added > 0:
+		_push_state()
+	return added
+
+
 ## Host: the site is built by a party of `players`: its recipe becomes the base recipe scaled for
 ## them, and every client hears it. Deposits already in stay; a smaller party simply asks less.
 func set_party(players: int) -> void:

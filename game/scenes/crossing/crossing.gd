@@ -131,6 +131,8 @@ var _clinging: Dictionary[int, bool] = {}
 var _states: Dictionary[int, int] = {}
 var _points: Dictionary[int, Interactable] = {}
 var _lash: RescuePoint
+# a-flote: the point on a broken raft's deck where a rider in the water floats it again.
+var _refloat_point: RescuePoint
 var _dirty: bool = true
 var _resync_left_s: float = 0.0
 var _scroll_px: float = 0.0
@@ -293,6 +295,8 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 		sea.fill_rect(_deck_cells(), DataEnums.Terrain.BEACH)
 		_shade_deck()
 		_lash = _make_point(RescuePoint.Kind.LASH, 0, tuning.tie_hold_s)
+		if route.vessel == DataEnums.Vessel.RAFT:
+			_refloat_point = _make_point(RescuePoint.Kind.REFLOAT, 0, tuning.refloat_hold_s)
 	if is_board_route():
 		for index: int in _peers.size():
 			_add_board(_peers[index], index)
@@ -988,6 +992,8 @@ func apply_snapshot(snapshot: CrossingSnapshot) -> void:
 	apply_play(snapshot.play)
 	if snapshot.broken:
 		_show_broken()
+	# a-flote: a raft floated once stays floated once, broken again or not.
+	integrity.refloated = integrity.refloated or snapshot.refloated
 	var inside: Rect2 = sea_rect().grow(-EDGE_GAP_PX)
 	for peer: int in _peers:
 		var body := body_of(peer)
@@ -1066,6 +1072,54 @@ func _shark_dump(riders: Array[int]) -> void:
 	for peer: int in riders:
 		if rider_state(peer) == Rider.ABOARD:
 			throw_in(peer)
+
+
+## a-flote: whether the broken raft can float again: a raft's shared deck, broken once, the crossing
+## running and the tuning on. Every peer reads it from the state it has.
+func can_refloat() -> bool:
+	return route != null and route.vessel == DataEnums.Vessel.RAFT and not route.riders_swim \
+		and not is_board_route() and integrity.has_integrity() and integrity.broken \
+		and not integrity.refloated and tuning.refloat_count > 0 and not finished
+
+
+## a-flote: whether rider `peer` can float the raft again: in the water, alive, carrying the wood.
+func can_refloat_by(peer: int) -> bool:
+	var body := body_of(peer)
+	return can_refloat() and body != null and not body.meters.dead and rider_state(peer) == Rider.IN_WATER \
+		and body.inventory.count_id(tuning.refloat_item) >= tuning.refloat_count
+
+
+## Host: a-flote, rider `peer` lashes their wood into the wreck and the raft floats again at
+## `refloat_integrity`, its deck back under the riders' feet, for the climb aboard. False, changing
+## nothing, when they cannot (`can_refloat_by`).
+func refloat_by(peer: int) -> bool:
+	if not can_refloat_by(peer):
+		return false
+	var body := body_of(peer)
+	if not body.inventory.remove_id(tuning.refloat_item, tuning.refloat_count):
+		return false
+	if not integrity.refloat(tuning.refloat_integrity):
+		return false
+	_raise_deck()
+	_clinging.clear()
+	_dirty = true
+	return true
+
+
+# Every peer: a floated raft's deck comes back where it sank, with its toldo's shade, and no leaks.
+func _raise_deck() -> void:
+	sea.fill_rect(_deck_cells(), DataEnums.Terrain.BEACH)
+	_shade_deck()
+	_sync_plug_points()
+
+
+# Clients: the host says the broken raft floats again.
+func _show_refloated() -> void:
+	if not integrity.broken or not integrity.has_integrity():
+		return
+	integrity.broken = false
+	integrity.refloated = true
+	_raise_deck()
 
 
 # A broken vessel throws everyone in, the tied included, and nobody can climb back.
@@ -1303,6 +1357,8 @@ func _on_point_used(by: Node, point: RescuePoint) -> void:
 		RescuePoint.Kind.SHOO:
 			if point.usable_by(by):
 				shoo_shark(point.target_id)
+		RescuePoint.Kind.REFLOAT:
+			refloat_by(user)
 		_:
 			bring_aboard(point.swimmer)
 
@@ -1313,6 +1369,9 @@ func _on_point_used(by: Node, point: RescuePoint) -> void:
 func _refresh_points() -> void:
 	if is_instance_valid(_lash):
 		_lash.enabled = integrity.intact()
+	if is_instance_valid(_refloat_point):
+		_refloat_point.global_position = deck_center()
+		_refloat_point.enabled = can_refloat()
 	_refresh_play_points()
 	var reach_px: float = tuning.reach_tiles * TILE_PX
 	for peer: int in _peers:
@@ -1401,6 +1460,9 @@ func _apply_state(states: Dictionary, vessel_value: float, time_s: float, board_
 		integrity.value = clampf(vessel_value, 0.0, integrity.maximum)
 		if integrity.value <= 0.0:
 			_show_broken()
+		elif integrity.broken:
+			# a-flote: a broken raft with integrity again was floated by the host.
+			_show_refloated()
 	for peer: Variant in board_values:
 		var value: Variant = board_values[peer]
 		if not peer is int or not boards.has(peer) or not (value is float or value is int) or not is_finite(float(value)):
@@ -1691,10 +1753,10 @@ func _cut_swimmers() -> void:
 			already.append(peer)
 			_cut[index] = already
 			if beat.kind == CrossingBeat.Kind.ROCK:
-				body.meters.harm(tuning.rock_cut_health, DeathCause.OTHER)
+				body.meters.harm(tuning.rock_cut_health, DeathCause.ROCK)
 				body.meters.set_status(DataEnums.Status.BLEEDING, true)
 			else:
-				body.meters.harm(tuning.debris_cut_health, DeathCause.OTHER)
+				body.meters.harm(tuning.debris_cut_health, DeathCause.DEBRIS)
 
 
 ## Host (el-guardacostas "The cutter's chase and ram"): the cutter rammed the vessel. Every living

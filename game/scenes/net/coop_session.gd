@@ -74,6 +74,9 @@ signal give_refused(reason: int, to_peer: int)
 signal route_refused(route_id: StringName, key: StringName, ref: StringName, amount: int)
 ## rutas-claras, every peer: the host found the route `route_id` on this island (its hint shows).
 signal route_found(route_id: StringName)
+## los-restos, every peer: the raft that came ashore on this island was taken apart by the landing;
+## what was left of it lies on the site.
+signal raft_salvaged
 ## Every peer, anima: the dead player of `peer_id` did `act` (an Anima.Act) at `at`; `to` is where
 ## the threat warned of stands or where the nudged item lies now (session coordinates).
 signal anima_shown(peer_id: int, act: int, at: Vector2, to: Vector2)
@@ -1515,6 +1518,24 @@ func travel_to(island_id: String, island_index: int, island_hash: String, arriva
 	if clean == null or not is_finite(raft_integrity) or not is_travel(id, island_index, island_hash):
 		return
 	island_travel_requested.emit(id, clean, maxf(raft_integrity, 0.0), island_index, island_hash)
+
+
+## Host (los-restos): the raft that came ashore was taken apart by the landing; this peer and every
+## client hear it (after the travel that landed it, which went first on the same reliable channel).
+func tell_raft_salvaged() -> void:
+	if not multiplayer.is_server():
+		return
+	raft_salvaged.emit()
+	if not multiplayer.get_peers().is_empty():
+		receive_raft_salvaged.rpc()
+
+
+## Clients (los-restos): the host's word that the landed raft came apart. Anything not from the host
+## is ignored.
+@rpc("authority", "call_remote", "reliable")
+func receive_raft_salvaged() -> void:
+	if _is_from_host():
+		raft_salvaged.emit()
 
 
 ## Whether a travel message may name (`island_id`, `index`, `island_hash`): a known handmade layout

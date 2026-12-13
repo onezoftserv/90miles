@@ -7,6 +7,9 @@ extends Control
 ## menu-clarity design D7: four seats under "A bordo (n/4)", empty ones "Libre"; the host's own
 ## addresses first; a lobby opened by "Otra vez" says so; and the host's "Cerrar partida" asks first
 ## while anyone else is aboard, with "Cancelar" focused.
+## oficio-cierto: "Tu oficio: <name>" opens the oficio window over the lobby, so each player picks
+## what they start the run as right before it starts; the pick is kept in the install's settings
+## and sent to the host as the run begins.
 
 signal start_requested
 signal back_requested
@@ -25,6 +28,8 @@ const CLOSE_QUESTION: String = "¿Cerrar la partida?"
 const CLOSE_LINE: String = "Los demás vuelven al inicio."
 const CLOSE_ACTION: String = "Cerrar"
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
+const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
+const OFICIO_TEXT: String = "Tu oficio: %s"
 
 ## Set before the screen enters the tree, or later (the buttons follow).
 var is_host: bool = true:
@@ -40,6 +45,13 @@ var rematch: bool = false:
 			rematch_line.visible = value
 ## The host's close question while it is open, else null.
 var confirm: ConfirmBox = null
+## oficio-cierto: the install's settings (the shell sets them); without them there is no oficio row.
+var settings: GameSettings = null:
+	set(value):
+		settings = value
+		_refresh_oficio()
+## oficio-cierto: the oficio window while it is open, else null.
+var oficio_screen: OficioScreen = null
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -54,6 +66,7 @@ var _aboard: int = 0
 @onready var heading: Label = %Heading
 @onready var rematch_line: Label = %RematchLine
 @onready var _rows: VBoxContainer = %Rows
+@onready var oficio_button: Button = %Oficio
 
 
 ## The LAN IPv4 addresses worth showing (no loopback, no link-local), sorted: NetPeers.lan_addresses().
@@ -66,11 +79,15 @@ func _ready() -> void:
 	leave_button.pressed.connect(_on_leave)
 	rematch_line.text = REMATCH_LINE
 	rematch_line.visible = rematch
+	oficio_button.pressed.connect(ask_oficio)
+	_refresh_oficio()
 	_refresh_role()
 
 
 # Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that.
 func _unhandled_input(event: InputEvent) -> void:
+	if oficio_screen != null:
+		return
 	if event.is_action_pressed(&"ui_cancel") and not is_host:
 		back_requested.emit()
 		if is_inside_tree():
@@ -168,6 +185,35 @@ func _add_row(text: String, free: bool = false) -> void:
 	_rows.add_child(row)
 
 
+## oficio-cierto: opens the oficio window over the lobby; closing it shows the oficio kept.
+func ask_oficio() -> void:
+	if oficio_screen != null or settings == null:
+		return
+	oficio_screen = OFICIO_SCENE.instantiate() as OficioScreen
+	add_child(oficio_screen)
+	oficio_screen.closed.connect(_on_oficio_closed)
+	oficio_screen.ask(settings)
+
+
+func _on_oficio_closed() -> void:
+	if oficio_screen != null:
+		oficio_screen.queue_free()
+		oficio_screen = null
+	_refresh_oficio()
+	if oficio_button.visible:
+		oficio_button.grab_focus()
+
+
+func _refresh_oficio() -> void:
+	if not is_node_ready():
+		return
+	var data: BackgroundData = null
+	if settings != null and GameState.content != null:
+		data = GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
+	oficio_button.text = OFICIO_TEXT % (data.name_es if data != null else String(GameSettings.DEFAULT_BACKGROUND))
+	oficio_button.visible = settings != null and not _opening
+
+
 func _refresh_role() -> void:
 	if not is_node_ready():
 		return
@@ -179,4 +225,5 @@ func _refresh_role() -> void:
 	leave_button.text = CLOSE_TEXT if host_view else LEAVE_TEXT
 	if _opening:
 		waiting.text = OPENING
+	_refresh_oficio()
 	(start_button if host_view else leave_button).grab_focus()

@@ -76,6 +76,13 @@ layout_mode = 2
 theme_type_variation = &"PanelLabel"
 autowrap_mode = 3
 
+[node name="Kit" type="Label" parent="Panel/Rows/Columns/About"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+autowrap_mode = 3
+
 [node name="Mania" type="Label" parent="Panel/Rows/Columns/About"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(300, 0)
