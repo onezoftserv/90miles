@@ -92,6 +92,8 @@ var squall_forecast: SquallForecast
 var norte_watch: NorteWatch
 ## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 var route_words: RouteWords = null
+## los-rumbos: the forks of the journey on the notice row.
+var rumbo_words: RumboWords = null
 ## equipment: the local player warns before a squall takes the hat they wear, and says when it does.
 var worn_watch: WornWatch
 ## fruta-roja: each plant the party names, on the notice row.
@@ -270,6 +272,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	route_words = RouteWords.new()
 	add_child(route_words)
 	route_words.bind(session, notice, local_peer_id)
+	# los-rumbos: a fork ahead, a turned heading and a held one, on the notice row.
+	rumbo_words = RumboWords.new()
+	add_child(rumbo_words)
+	rumbo_words.bind(session, notice, local_peer_id)
 	worn_watch = WornWatch.new()
 	add_child(worn_watch)
 	worn_watch.bind(session, local_peer_id, notice)

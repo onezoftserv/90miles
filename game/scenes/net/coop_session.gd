@@ -151,6 +151,10 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	"island_hash": TYPE_STRING_NAME,
 	"waiting": TYPE_ARRAY,
 	"raft": TYPE_FLOAT,
+	# los-rumbos: the party's heading at each stop of the journey (the island id, stop 1 first, empty
+	# where none was chosen) and 1 once a crossing has left the island, so its heading holds.
+	"headings": TYPE_PACKED_STRING_ARRAY,
+	"heading_locked": TYPE_INT,
 }
 ## The most players in a `waiting` list or an arrivals message: a sanity bound on a host message,
 ## not the player cap. Dropped bodies hold no place in the cap, so four connected players and dropped
@@ -185,6 +189,11 @@ var local_name: String = GameSettings.DEFAULT_NAME
 ## This install's player id and secret, sent with the join request (coop-reconnect); null joins
 ## without one, as a new player every time. Set by the shell from the settings.
 var local_identity: PlayerIdentity
+## la-pinta: the look this peer picked (Pinta, "" for the slot's own), sent with the join request
+## and, in the lobby, whenever it changes. Set by the shell from the settings.
+var local_pinta: String = ""
+## Host (la-pinta): each peer's checked pinta, by peer id; the spawner hands it to every peer.
+var _pintas: Dictionary[int, String] = {}
 var phase: Phase = Phase.RUN
 ## Where creature ids are read from (the game's content unless a test sets another).
 var creature_catalog: ContentCatalog = null
@@ -291,6 +300,7 @@ func start(lobby: bool = false) -> void:
 	if multiplayer.is_server():
 		phase = Phase.LOBBY if lobby else Phase.RUN
 		roster[multiplayer.get_unique_id()] = GameSettings.clean_name(local_name)
+		_pintas[multiplayer.get_unique_id()] = Pinta.checked(local_pinta)
 		if local_identity != null:
 			_identities.reserve(local_identity.id, local_identity.secret, multiplayer.get_unique_id())
 		multiplayer.peer_connected.connect(_on_peer_connected)
@@ -334,18 +344,19 @@ func begin_run() -> bool:
 func _request_join() -> void:
 	var player_id: String = local_identity.id if local_identity != null else ""
 	var player_secret: String = local_identity.secret if local_identity != null else ""
-	request_join.rpc_id(HOST_ID, local_name, player_id, player_secret)
+	request_join.rpc_id(HOST_ID, local_name, player_id, player_secret, local_pinta)
 
 
 # Host: a joiner's name and identity, once per peer. In the run it spawns the joiner, or hands it
 # back its dropped body (coop-reconnect); in the lobby it only joins the roster.
 @rpc("any_peer", "call_remote", "reliable")
-func request_join(player_name: String, player_id: String, player_secret: String) -> void:
+func request_join(player_name: String, player_id: String, player_secret: String, pinta: String = "") -> void:
 	if not multiplayer.is_server():
 		return
 	var sender := multiplayer.get_remote_sender_id()
 	if sender == HOST_ID or roster.has(sender) or _taking_over.has(sender) or not multiplayer.get_peers().has(sender):
 		return
+	_pintas[sender] = Pinta.checked(pinta)
 	_awaiting.erase(sender)
 	var outcome := _identities.claim(player_id, player_secret, sender, _is_dropped_peer)
 	# coop-party-run: the network has room for one connection past a full party, so a player whose
@@ -1725,6 +1736,10 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 						if entry is int:
 							peers.append(entry)
 					clean[key] = peers
+			TYPE_PACKED_STRING_ARRAY:
+				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
+				if value is PackedStringArray and (value as PackedStringArray).size() <= MAX_ISLAND_INDEX:
+					clean[key] = (value as PackedStringArray).duplicate()
 	return clean
 
 
@@ -1900,7 +1915,32 @@ func _add_player(peer_id: int) -> void:
 		spot = spawn_points[_joined % spawn_points.size()]
 	_joined += 1
 	_limits[peer_id] = PeerLimits.new()
-	player_spawner.spawn({"peer": peer_id, "position": spot, "look": _look_slot_for(peer_id)})
+	player_spawner.spawn({"peer": peer_id, "position": spot, "look": _look_slot_for(peer_id), "pinta": _pintas.get(peer_id, "")})
+
+
+## la-pinta: this peer picked `pinta` (the shell calls it when the lobby's picker changes it).
+## Before the run the host keeps it for the spawn; once bodies exist the look is fixed.
+func change_pinta(pinta: String) -> void:
+	local_pinta = Pinta.checked(pinta)
+	if multiplayer.is_server():
+		if phase == Phase.LOBBY or not _started:
+			_pintas[multiplayer.get_unique_id()] = local_pinta
+	elif multiplayer.multiplayer_peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED:
+		request_pinta.rpc_id(HOST_ID, local_pinta)
+
+
+## Host (la-pinta): a joined peer's new pinta, kept while the lobby is open; ignored in the run.
+@rpc("any_peer", "call_remote", "reliable")
+func request_pinta(pinta: String) -> void:
+	var sender := multiplayer.get_remote_sender_id()
+	if not multiplayer.is_server() or phase != Phase.LOBBY or not roster.has(sender):
+		return
+	_pintas[sender] = Pinta.checked(pinta)
+
+
+## Host (la-pinta): the pinta kept for `peer_id`, or "".
+func pinta_of(peer_id: int) -> String:
+	return _pintas.get(peer_id, "")
 
 
 ## Host: the look slot of the host and of every connected player with a body, by peer id: what a
@@ -1970,6 +2010,8 @@ func _spawn_player(data: Variant) -> Node:
 	new_body.name = str(peer_id)
 	new_body.position = spot
 	new_body.look_slot = look if look is int and look >= 0 and look < LOOK_SLOTS else 0
+	var pinta: Variant = info.get("pinta", "")
+	new_body.pinta = Pinta.checked(pinta) if pinta is String else ""
 	new_body.terrain = terrain
 	new_body.climate = climate
 	var role := PlayerNet.role_for(multiplayer.is_server(), multiplayer.get_unique_id(), peer_id)

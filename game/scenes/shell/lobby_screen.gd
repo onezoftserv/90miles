@@ -30,6 +30,8 @@ const CLOSE_ACTION: String = "Cerrar"
 const CONFIRM_SCENE: PackedScene = preload("res://scenes/ui/confirm_box.tscn")
 const OFICIO_SCENE: PackedScene = preload("res://scenes/shell/oficio_screen.tscn")
 const OFICIO_TEXT: String = "Tu oficio: %s"
+## la-pinta: loaded when the button is pressed, never preloaded.
+const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
 
 ## Set before the screen enters the tree, or later (the buttons follow).
 var is_host: bool = true:
@@ -52,6 +54,8 @@ var settings: GameSettings = null:
 		_refresh_oficio()
 ## oficio-cierto: the oficio window while it is open, else null.
 var oficio_screen: OficioScreen = null
+## la-pinta: the look window while it is open, else null.
+var pinta_screen: PintaScreen = null
 
 # The host's session is still opening: no roster, no start, only Salir.
 var _opening: bool = false
@@ -67,6 +71,7 @@ var _aboard: int = 0
 @onready var rematch_line: Label = %RematchLine
 @onready var _rows: VBoxContainer = %Rows
 @onready var oficio_button: Button = %Oficio
+@onready var pinta_button: Button = %Pinta
 
 
 ## The LAN IPv4 addresses worth showing (no loopback, no link-local), sorted: NetPeers.lan_addresses().
@@ -80,13 +85,14 @@ func _ready() -> void:
 	rematch_line.text = REMATCH_LINE
 	rematch_line.visible = rematch
 	oficio_button.pressed.connect(ask_oficio)
+	pinta_button.pressed.connect(ask_pinta)
 	_refresh_oficio()
 	_refresh_role()
 
 
 # Esc leaves a client's lobby. The host's lobby closes for everyone, so only Salir does that.
 func _unhandled_input(event: InputEvent) -> void:
-	if oficio_screen != null:
+	if oficio_screen != null or pinta_screen != null:
 		return
 	if event.is_action_pressed(&"ui_cancel") and not is_host:
 		back_requested.emit()
@@ -185,6 +191,29 @@ func _add_row(text: String, free: bool = false) -> void:
 	_rows.add_child(row)
 
 
+## la-pinta: the player picked a new look in the lobby (already saved); the shell tells the host.
+signal pinta_changed(pinta: String)
+
+
+## la-pinta: opens the look window over the lobby.
+func ask_pinta() -> void:
+	if pinta_screen != null or oficio_screen != null or settings == null:
+		return
+	pinta_screen = (load(PINTA_SCENE) as PackedScene).instantiate() as PintaScreen
+	add_child(pinta_screen)
+	pinta_screen.changed.connect(pinta_changed.emit)
+	pinta_screen.closed.connect(_on_pinta_closed)
+	pinta_screen.ask(settings)
+
+
+func _on_pinta_closed() -> void:
+	if pinta_screen != null:
+		pinta_screen.queue_free()
+		pinta_screen = null
+	if pinta_button.visible:
+		pinta_button.grab_focus()
+
+
 ## oficio-cierto: opens the oficio window over the lobby; closing it shows the oficio kept.
 func ask_oficio() -> void:
 	if oficio_screen != null or settings == null:
@@ -212,6 +241,7 @@ func _refresh_oficio() -> void:
 		data = GameState.content.get_entry(OficioScreen.CONTENT_TYPE, settings.background_id) as BackgroundData
 	oficio_button.text = Habla.t(OFICIO_TEXT) % (Habla.field(data, "name") if data != null else String(GameSettings.DEFAULT_BACKGROUND))
 	oficio_button.visible = settings != null and not _opening
+	pinta_button.visible = oficio_button.visible
 
 
 func _refresh_role() -> void:

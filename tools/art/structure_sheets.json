@@ -2188,6 +2188,38 @@
         ]
       ],
       "outline": "#45283c"
+    },
+    {
+      "out": "structures/rumbo_post.png",
+      "frame": [
+        16,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "rumbo_post.png",
+            "rect": [
+              0,
+              0,
+              16,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "rumbo_post.png",
+            "rect": [
+              16,
+              0,
+              16,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

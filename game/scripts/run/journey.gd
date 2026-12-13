@@ -5,6 +5,10 @@ extends RefCounted
 ## Island indexes are 1-based, as in IslandHistory. Nothing here knows the party size.
 
 const PATH: String = "res://resources/journey.tres"
+## los-rumbos: the dice the offers are dealt from (IslandSeeds), a stream of their own, so the deal
+## moves no island's generation.
+const OFFERS_CHAIN: StringName = &"journey"
+const OFFERS_STAGE: StringName = &"rumbos"
 
 static var _data: JourneyData
 
@@ -37,6 +41,95 @@ static func island_id(index: int) -> StringName:
 ## The island after island `index`, or empty when `index` is the last: leaving it lands the party.
 static func next_island(index: int) -> StringName:
 	return island_id(index + 1)
+
+
+## los-rumbos: the stop of island `index` as a pool, or null where the journey is a line (no stops,
+## not one stop per island, or past the journey).
+static func stop(index: int) -> JourneyStopData:
+	var journey := data()
+	if index < 1 or index > journey.islands.size() or journey.stops.size() != journey.islands.size():
+		return null
+	return journey.stops[index - 1]
+
+
+## los-rumbos: every island the stop of `index` may hold, the main line first and then the stop's
+## other options in their order; the main line alone on a line; empty past the journey.
+static func pool(index: int) -> Array[StringName]:
+	var main: StringName = island_id(index)
+	if main.is_empty():
+		return []
+	var found: Array[StringName] = [main]
+	var at := stop(index)
+	if at != null:
+		for option: StringName in at.options:
+			if not option.is_empty() and not found.has(option):
+				found.append(option)
+	return found
+
+
+## los-rumbos: whether island `index` may hold `id` (it is in the stop's pool).
+static func holds(index: int, id: StringName) -> bool:
+	return not id.is_empty() and pool(index).has(id)
+
+
+## los-rumbos: the islands run `run_seed` is offered at the stop of `index`, first the one a party
+## heads for when it chooses nothing. The stop's `offered` distinct options are drawn by weight (in
+## thousandths, no float decision) without replacement from the stop's own dice, the SHA-256 of the
+## seed and the index (IslandSeeds), so every peer deals the same with nothing sent, whatever the
+## party chose before (Dungeon Crawl's `create_brentry`: the game's seed deals which branch pair a
+## game sees). Run seed 0 (tests, dev scenes) is the island as drawn: the main line first, then the
+## pool in order. A line's stop offers its main line alone; past the journey, nothing.
+static func offers(index: int, run_seed: int) -> Array[StringName]:
+	var main: StringName = island_id(index)
+	if main.is_empty():
+		return []
+	var at := stop(index)
+	var choices: Array[StringName] = pool(index)
+	if at == null or choices.size() <= 1:
+		return [main]
+	var wanted: int = clampi(at.offered, 1, choices.size())
+	if run_seed == 0:
+		return choices.slice(0, wanted)
+	var rest: Array[StringName] = []
+	var weight: Dictionary[StringName, int] = {}
+	for option: StringName in choices:
+		var k: int = at.options.find(option)
+		var thousandths: int = roundi((at.weight_of(k) if k >= 0 else 1.0) * 1000.0)
+		if thousandths > 0:
+			rest.append(option)
+			weight[option] = thousandths
+	var rng: RandomNumberGenerator = IslandSeeds.rng_for(run_seed, index, OFFERS_CHAIN, 0, OFFERS_STAGE)
+	var dealt: Array[StringName] = []
+	while dealt.size() < wanted and not rest.is_empty():
+		var total: int = 0
+		for option: StringName in rest:
+			total += weight[option]
+		var draw: int = rng.randi_range(0, total - 1)
+		for k: int in rest.size():
+			draw -= weight[rest[k]]
+			if draw < 0:
+				dealt.append(rest.pop_at(k))
+				break
+	if dealt.is_empty():
+		dealt.append(main)
+	return dealt
+
+
+## los-rumbos: whether run `run_seed` is offered more than one island at the stop of `index`.
+static func is_fork(index: int, run_seed: int) -> bool:
+	return offers(index, run_seed).size() > 1
+
+
+## los-rumbos: the player-visible name of island `id` (a handmade layout or a chain) in `locale`, as
+## its content file names it; the id itself when the catalog knows neither.
+static func island_name(id: StringName, locale: String = Habla.locale) -> String:
+	var catalog: ContentCatalog = GameState.content
+	if catalog != null:
+		for kind: StringName in [&"islands", &"chains"]:
+			var entry := catalog.get_entry(kind, id) as ContentData
+			if entry != null:
+				return entry.get_display_name(locale)
+	return String(id)
 
 
 ## True when leaving island `index` is the final crossing.

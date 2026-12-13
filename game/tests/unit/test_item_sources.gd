@@ -29,9 +29,6 @@ const WAITS_ON: Dictionary[StringName, String] = {
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
 	# worn item with nothing to do would be a promise the game does not keep.
 	&"military_belt": "the inventory-slots reader and the Ex-militar's starting kit (content-batch-9)",
-	&"sandals": "content-batch-1 (the urchin, stingray and fire-ant ITEM_WORN counters)",
-	# Its only use is the sandals' recipe (tire + rope), a wearable that waits above.
-	&"tire": "content-batch-1 (the sandals: tire + rope)",
 }
 
 ## Workbench recipes whose inputs are not all found by the last bench island, with what they wait
