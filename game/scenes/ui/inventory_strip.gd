@@ -771,7 +771,7 @@ func _show_line() -> void:
 		var teammate: String = ""
 		# At sea the use button is refused (design D11), so the line names no key and no verb.
 		if plan.use_index >= 0 and not at_sea():
-			verb = text.use_verb(item.uses[plan.use_index].action, locale)
+			verb = text.slot_use_verb(item.uses[plan.use_index], body.inventory.slots[selected], locale)
 			if plan.target != null and session != null:
 				teammate = session.player_name(plan.target_peer)
 			# damage-feedback (inventory-hud "Effect line"): what that use does, on the notice row.
@@ -837,4 +837,4 @@ func _tooltip(index: int, item: ItemData, locale: String) -> String:
 	var plan := UsePlan.choose(body, index, session)
 	if plan.use_index < 0:
 		return item.get_display_name(locale)
-	return "%s%s%s" % [item.get_display_name(locale), SEPARATOR, text.use_verb(item.uses[plan.use_index].action, locale)]
+	return "%s%s%s" % [item.get_display_name(locale), SEPARATOR, text.slot_use_verb(item.uses[plan.use_index], body.inventory.slots[index], locale)]

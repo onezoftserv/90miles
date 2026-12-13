@@ -39,6 +39,9 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 	# jaba-amarra: opening a sealed bundle brings out what fits; the bundle goes when it is empty.
 	if Jaba.opens(action):
 		return Jaba.open(actor.inventory, slot_index) > 0
+	# equipment: putting an item on or taking it off spends nothing and has no effects of its own.
+	if Equipo.wears(action):
+		return Equipo.toggle(actor.inventory, slot_index)
 	_spend_consumed_tools(action, actor)
 	# la-practica: a medicine gives more health in practised hands, a medicine used is Medicina
 	# practice, and so is standing someone up.
@@ -79,6 +82,9 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 	# jaba-amarra: a bundle opens only while something inside has somewhere to go.
 	if Jaba.opens(action):
 		return Reason.OK if actor.inventory.bundle_room(slot_index) > 0 else Reason.NOTHING_TO_DO
+	# equipment: only an item with an equip slot is put on (and taking it off always changes it).
+	if Equipo.wears(action):
+		return Reason.OK if item.equip_slot != ItemData.EquipSlot.NONE else Reason.NOTHING_TO_DO
 	# An item that leaves a remainder (a conch's horn) always gives something.
 	if item.remainder_item_id.is_empty() and UseOutcome.changes_nothing(action, actor, target):
 		return Reason.NOTHING_TO_DO

@@ -23,6 +23,12 @@ enum UseAction {
 	TAKE_APART,
 	## jaba-amarra: a sealed bundle is opened and what was tied up in it comes out.
 	OPEN,
+	## equipment: puts the item on, or takes it off when it is worn (only an item with an equip slot;
+	## Equipo). Spends nothing; time_s is the donning.
+	WEAR,
+	## equipment: rigs something new from the item and what the conditions ask for (the nylon spool
+	## wound on a stick makes a hand line). Runs through the item's effects like any other use.
+	RIG,
 	## los-prismaticos: the binoculars are held to the eyes to look out over the sea.
 	LOOK_OUT,
 }

@@ -3,10 +3,17 @@
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Script" path="res://scripts/data/modifier_data.gd" id="2_modifier"]
 [ext_resource type="Texture2D" uid="uid://b4042oqwunair" path="res://assets/art/items/straw_hat.png" id="icon_straw_hat"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="9_use"]
 
 [sub_resource type="Resource" id="Resource_mod0"]
 script = ExtResource("2_modifier")
 value = 0.7
+
+[sub_resource type="Resource" id="Use_wear"]
+script = ExtResource("9_use")
+action = 15
+time_s = 0.5
+spends_use = false
 
 [resource]
 script = ExtResource("1_item")
@@ -16,6 +23,7 @@ description_en = "A hand-woven yarey hat. It keeps the sun off your head, but th
 category = 5
 tags = Array[int]([5])
 weight = 0.3
+uses = Array[ExtResource("9_use")]([SubResource("Use_wear")])
 equip_slot = 1
 modifiers = Array[ExtResource("2_modifier")]([SubResource("Resource_mod0")])
 drops_in_weather_ids = Array[StringName]([&"squall"])

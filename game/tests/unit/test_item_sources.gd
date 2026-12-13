@@ -40,16 +40,14 @@ const WAITS_ON: Dictionary[StringName, String] = {
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	&"well_cup": "the lighthouse chain (TASKS: Lighthouse, storm key, shipwreck reef chains)",
-	# Worn items: no slot, worn capability or item modifier is read yet.
-	&"gloves": "equipment",
-	&"life_vest": "equipment",
-	&"military_belt": "equipment",
-	&"sandals": "equipment",
-	&"straw_hat": "equipment",
-	&"sunglasses": "equipment",
-	&"wetsuit_top": "equipment",
-	# Its only use is the sandals' recipe (tire + rope), a wearable.
-	&"tire": "equipment (the sandals: tire + rope)",
+	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
+	# worn item with nothing to do would be a promise the game does not keep.
+	&"gloves": "item-effects-runtime (the oyster cut on pick-up) and fishing-traps (the trap cut)",
+	&"military_belt": "the inventory-slots reader and the Ex-militar's starting kit (content-batch-9)",
+	&"sandals": "content-batch-1 (the urchin, stingray and fire-ant ITEM_WORN counters)",
+	&"sunglasses": "the binoculars' glare rule (WeatherData.binoculars GLARE; los-prismaticos left it out)",
+	# Its only use is the sandals' recipe (tire + rope), a wearable that waits above.
+	&"tire": "content-batch-1 (the sandals: tire + rope)",
 }
 
 ## Workbench recipes whose inputs are not all found by the last bench island, with what they wait
