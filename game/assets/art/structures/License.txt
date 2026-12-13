@@ -87,3 +87,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: varadero.png (the reef's haul-out where the stranded launch lies, drawn by hand in one 32x16 frame lying flat on the beach sand: two wooden log rollers with their cut ends showing, a coil of rope with its loose end trailing over the sand, and a small tar can with a black drip and a puddle at its foot); drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas dug pit (la-pala)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hueco.png (the pit the shovel-oar digs, two 16x16 frames lying flat on its cell: a dark hole in the sand with its far wall lit and the dug sand heaped behind it, and the same pit with a tied cloth showing at its bottom); and hueco_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

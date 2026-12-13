@@ -6,8 +6,8 @@
 [resource]
 script = ExtResource("1_item")
 sprite = ExtResource("icon_shovel_oar")
-description_es = "Un remo de madera dura con la pala bien ancha. Más que remar, cava: un hueco pa' la sombra, otro pa' esconder lo tuyo, otro pa' meterte cuando venga el ciclón."
-description_en = "A hardwood oar with a really wide blade. It digs more than it rows: a pit for shade, another to hide your things, another to get into when the ciclón comes."
+description_es = "Un remo de madera dura con la pala bien ancha. Más que remar, cava: un hueco pa' la sombra y pa' esconder lo tuyo, y lo que otro enterró sale más rápido."
+description_en = "A hardwood oar with a really wide blade. It digs more than it rows: a pit for shade and for hiding your things, and what somebody else buried comes up faster."
 category = 3
 tags = Array[int]([2])
 weight = 2.0

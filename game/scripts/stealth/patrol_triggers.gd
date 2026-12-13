@@ -112,7 +112,7 @@ func begin_lap() -> void:
 func smoke_qualifies(cell: Vector2i, phase: DataEnums.DayPhase) -> bool:
 	if phase == DataEnums.DayPhase.DAY:
 		return distance_at(cell) <= smoke_day_tiles
-	if _terrain != null and _terrain.is_shaded(cell):
+	if _terrain != null and _terrain.is_roofed(cell):
 		return false
 	return distance_at(cell) <= smoke_night_tiles
 

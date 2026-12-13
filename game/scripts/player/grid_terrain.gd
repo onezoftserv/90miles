@@ -8,9 +8,14 @@ var default_terrain: DataEnums.Terrain = DataEnums.Terrain.BEACH
 var current: Vector2 = DEFAULT_CURRENT
 ## Raised by whoever rewrites cells in place (the tide), so a view of this grid draws it again.
 var revision: int = 0
-## Cells with shade over them.
+## Cells with a roof over them (a hut, a post, a canopy, the raft's toldo): shade that keeps the rain
+## off too.
 var shaded: Dictionary[Vector2i, bool] = {}
-
+## la-pala: cells a structure shades from the sun but leaves open to the sky (a dug pit), counted per
+## structure. They are shade to the sun's rules and hide a player (`is_shaded`), but they keep no
+## rain off and hide no fire's smoke (`is_roofed`), and the structure draws itself, so the terrain
+## view leaves them alone.
+var structure_shade: Dictionary[Vector2i, int] = {}
 
 func set_cell(cell: Vector2i, terrain: DataEnums.Terrain) -> void:
 	cells[cell] = terrain
@@ -37,4 +42,17 @@ func current_at(_cell: Vector2i) -> Vector2:
 
 
 func is_shaded(cell: Vector2i) -> bool:
+	return shaded.has(cell) or structure_shade.has(cell)
+
+
+func is_roofed(cell: Vector2i) -> bool:
 	return shaded.has(cell)
+
+
+## la-pala: a structure on `cell` starts (`on`) or stops shading it.
+func shade_by_structure(cell: Vector2i, on: bool) -> void:
+	var count: int = structure_shade.get(cell, 0) + (1 if on else -1)
+	if count > 0:
+		structure_shade[cell] = count
+	else:
+		structure_shade.erase(cell)

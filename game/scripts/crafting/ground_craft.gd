@@ -51,6 +51,12 @@ func hold_time_for(by: Node) -> float:
 	return crafter.recipe_time(recipe) if recipe != null else hold_time_s
 
 
+## la-pala: the recipe's own verb when it names one ("Cavar"), else the ground craft's ("Armar").
+func prompt_id_for(by: Node) -> StringName:
+	var recipe: RecipeData = crafter.ground_recipe(spot) if crafter != null and by == crafter.body else null
+	return recipe.ground_prompt_id if recipe != null and not recipe.ground_prompt_id.is_empty() else PROMPT_ID
+
+
 ## The prompt names what would be made.
 func prompt_target(_by: Node, locale: String) -> String:
 	var recipe: RecipeData = crafter.ground_recipe(spot) if crafter != null else null
