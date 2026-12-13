@@ -25,6 +25,7 @@ use_verbs = Dictionary[int, PackedStringArray]({
 17: PackedStringArray("Otear", "Look out")
 })
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
+&"route_esperanza_ii": PackedStringArray("Subir a", "Board"),
 &"route_dolphins": PackedStringArray("Seguir", "Follow"),
 &"route_fishing_boat": PackedStringArray("Hacerle señas", "Signal"),
 &"route_turtle": PackedStringArray("Montarse en", "Ride"),
@@ -123,6 +124,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"workbench": PackedStringArray("Fabricar", "Craft")
 })
 prompt_labels = Dictionary[StringName, PackedStringArray]({
+&"route_esperanza_ii": PackedStringArray("La Esperanza II (tres clavos)", "La Esperanza II (three nails)"),
 &"route_dolphins": PackedStringArray("a los delfines", "the dolphins"),
 &"route_fishing_boat": PackedStringArray("al barco de pesca", "the fishing boat"),
 &"route_turtle": PackedStringArray("la Vieja", "La Vieja"),

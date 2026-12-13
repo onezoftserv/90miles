@@ -18,6 +18,9 @@ enum Timing {
 @export var chain_families: Array[DataEnums.ChainFamily] = []
 ## Chain variant ids allowed (caridad: lighthouse_caridad only).
 @export var chain_ids: Array[StringName] = []
+## la-caleta: handmade island ids allowed (Ramón's cove: the coast cay); with chain_ids, either one
+## listing the island lets the rule hold. Both empty: any island.
+@export var layout_ids: Array[StringName] = []
 ## papo: the rule holds only on an island that offers this route, and the NPC stands beside its
 ## carrier (the wreck's launch) instead of a POI; empty for any island.
 @export var route_id: StringName = &""
@@ -51,4 +54,4 @@ enum Timing {
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
-	return {&"chain_ids": &"chains", &"poi_id": &"pois", &"route_id": &"routes"}
+	return {&"chain_ids": &"chains", &"layout_ids": &"islands", &"poi_id": &"pois", &"route_id": &"routes"}

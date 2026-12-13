@@ -17,8 +17,8 @@ const LANDING_GAP: int = 3
 
 
 ## The first rule of `npc` that lets it stand on island number `index` of chain (or layout)
-## `island_id`, or null: an ON_GENERATE rule whose island range holds `index` and whose chains
-## (when it names any) include the island's, and whose route (papo: `route_id`, when it names one)
+## `island_id`, or null: an ON_GENERATE rule whose island range holds `index` and whose chains or
+## handmade islands (la-caleta: `layout_ids`; when it names any) include the island's, and whose route (papo: `route_id`, when it names one)
 ## is among `offered_routes`, the routes the island offers. Chance and conditions are not rolled in
 ## v1: a rule that matches always places.
 static func rule_for(npc: NpcData, island_id: StringName, index: int, offered_routes: Array[StringName] = []) -> NpcSpawnRuleData:
@@ -29,7 +29,9 @@ static func rule_for(npc: NpcData, island_id: StringName, index: int, offered_ro
 			continue
 		if index < rule.min_island or (rule.max_island > 0 and index > rule.max_island):
 			continue
-		if not rule.chain_ids.is_empty() and not rule.chain_ids.has(island_id):
+		# la-caleta: a handmade island may be named instead (`layout_ids`); either list naming it holds.
+		var named: bool = rule.chain_ids.has(island_id) or rule.layout_ids.has(island_id)
+		if not (rule.chain_ids.is_empty() and rule.layout_ids.is_empty()) and not named:
 			continue
 		if not rule.route_id.is_empty() and not offered_routes.has(rule.route_id):
 			continue

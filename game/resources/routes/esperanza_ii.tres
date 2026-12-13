@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_condition")
+kind = 2
+ref_id = &"nails"
+scope = 0
+amount = 3.0
+consume = true
+
+[resource]
+script = ExtResource("1_route")
+description_es = "Ramón tiene La Esperanza II amarrada en la caleta, debajo de las piedras. Te lleva al próximo cayo si le traes tres clavos pa' la tabla de proa que se le zafó. Caben cuatro y él se cuenta: va el que pague y los dos que estén más cerca. El bote se va una vez y no vuelve."
+description_en = "Ramón has La Esperanza II moored in the cove, under the rocks. He'll take you to the next cay if you bring him three nails for the bow plank that came loose. She holds four and he counts himself: the one who pays goes, with the two standing closest. The boat leaves once and doesn't come back."
+requirements = Array[ExtResource("2_condition")]([SubResource("Resource_nails")])
+capacity_mode = 1
+capacity = 3
+board_radius_tiles = 6
+starter_kind = 4
+starter_id = &"esperanza_ii"
+reveal_radius_tiles = 12
+seen_at_launch = true
+vessel = 1
+vessel_integrity = 200
+vessel_kept_on_arrival = false
+duration_s = Vector2(60, 75)
+shark_multiplier = 0.5
+squall_damage_multiplier = 0.5
+id = &"esperanza_ii"
+name_es = "La Esperanza II"
+name_en = "La Esperanza II"

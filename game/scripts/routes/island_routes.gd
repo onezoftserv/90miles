@@ -549,11 +549,14 @@ func launch_route(route: RouteData, sender: PlayerBody) -> RouteData:
 
 
 ## Whether `route`'s carrier takes riders: always, except a tended carrier (turtle-route) that is not
-## yet freed and fed, or already left.
+## yet freed and fed, or already left. la-caleta: a named skipper's boat (`carriers`) that already
+## sailed with its boatload takes nobody more.
 func carrier_ready(route: RouteData) -> bool:
-	if route == null or route.starter_kind != RouteData.StarterKind.SIGHTING or not route.needs_care():
+	if route == null or route.starter_kind != RouteData.StarterKind.SIGHTING:
 		return true
 	var sighting := sightings.get(route.id) as RouteSighting
+	if not route.needs_care():
+		return not (is_instance_valid(sighting) and sighting.gone)
 	return is_instance_valid(sighting) and sighting.ready_to_ride()
 
 
@@ -576,8 +579,18 @@ func receive_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> vo
 
 func _set_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
 	var sighting := sightings.get(route_id) as RouteSighting
-	if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+	if is_instance_valid(sighting) and sighting.route != null and leaves_with_riders(route_id):
 		sighting.set_care(freed, fed, gone)
+
+
+## Whether `route_id`'s carrier leaves the island with its riders, on every peer: a tended carrier
+## (turtle-route) or, la-caleta, a boat a named skipper carries here (`carriers`: Ramón's boat takes
+## one boatload, off the sandbar or out of the coast cay's cove).
+func leaves_with_riders(route_id: StringName) -> bool:
+	if carriers.has(route_id):
+		return true
+	var sighting := sightings.get(route_id) as RouteSighting
+	return is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care()
 
 
 ## Whether `route` starts from a built raft too loose to launch (la-travesia "Las amarras"): a raft
@@ -732,10 +745,11 @@ func send_progress(peer: int) -> void:
 	for rider: int in departed:
 		departures[rider] = String(departed[rider])
 	receive_progress.rpc_id(peer, departures, Crossing.next_serial(_session), snapshots)
-	# turtle-route: the tended carriers' care as the host has it.
+	# turtle-route: the tended carriers' care as the host has it. la-caleta: and whether a named
+	# skipper's boat already sailed.
 	for route_id: StringName in sightings:
 		var sighting := sightings[route_id]
-		if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+		if is_instance_valid(sighting) and sighting.route != null and leaves_with_riders(route_id):
 			receive_care.rpc_id(peer, route_id, sighting.freed, sighting.fed, sighting.gone)
 	# el-nido: the nests already dug up.
 	for route_id: StringName in spurned:
@@ -774,9 +788,10 @@ func _apply_departures(departures: Dictionary) -> void:
 func _depart(route_id: StringName, peer_ids: Array[int]) -> void:
 	for peer: int in peer_ids:
 		departed[peer] = route_id
-	# turtle-route: a tended carrier swims off with its riders, on every peer.
+	# turtle-route: a tended carrier swims off with its riders, on every peer. la-caleta: so does a
+	# named skipper's boat.
 	var sighting := sightings.get(route_id) as RouteSighting
-	if is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care():
+	if is_instance_valid(sighting) and sighting.route != null and leaves_with_riders(route_id):
 		sighting.set_care(sighting.freed, sighting.fed, true)
 	route_started.emit(route_id, peer_ids)
 

@@ -116,6 +116,22 @@ text_es = "Hizo señas con candela hasta que un pescador paró. Hay gente buena 
 text_en = "Signalled with fire until a fisherman stopped. There are good people even at sea."
 emotion = 5
 
+[sub_resource type="Resource" id="Line_arrival_esperanza_ii_1"]
+script = ExtResource("3_dl")
+id = &"arrival_esperanza_ii_1"
+speaker_id = &"narrator"
+text_es = "Pagó el pasaje con tres clavos. Allá eso es moneda fuerte, y Ramón lo sabía."
+text_en = "Paid the fare with three nails. Back home that's hard currency, and Ramón knew it."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_esperanza_ii_2"]
+script = ExtResource("3_dl")
+id = &"arrival_esperanza_ii_2"
+speaker_id = &"narrator"
+text_es = "Cruzó en La Esperanza II. De la primera nadie habla; de esta, que llegó."
+text_en = "Crossed in La Esperanza II. Nobody talks about the first one; this one made it."
+emotion = 5
+
 [sub_resource type="Resource" id="Line_arrival_wreck_repair_1"]
 script = ExtResource("3_dl")
 id = &"arrival_wreck_repair_1"
@@ -200,6 +216,12 @@ state = &"fishing_boat"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_fishing_boat_1"), SubResource("Line_arrival_fishing_boat_2")])
 
+[sub_resource type="Resource" id="State_esperanza_ii"]
+script = ExtResource("2_ds")
+state = &"esperanza_ii"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_esperanza_ii_1"), SubResource("Line_arrival_esperanza_ii_2")])
+
 [sub_resource type="Resource" id="State_wreck_repair"]
 script = ExtResource("2_ds")
 state = &"wreck_repair"
@@ -266,5 +288,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_almendron_1"), Sub
 script = ExtResource("1_dd")
 name_es = "Frases de llegada"
 kind = 6
-states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_tabla"), SubResource("State_almendron"), SubResource("State_other")])
+states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_tabla"), SubResource("State_almendron"), SubResource("State_esperanza_ii"), SubResource("State_other")])
 id = &"survivor_one_liners"
