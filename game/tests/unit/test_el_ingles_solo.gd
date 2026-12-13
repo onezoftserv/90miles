@@ -22,6 +22,9 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	# The run menu paused the solo game; a test after this one in the same process must not start
+	# paused (a net test then waits forever on frames that never come).
+	get_tree().paused = false
 	Habla.set_locale("es")
 	WeatherManager.stop()
 	NetManager.leave()
