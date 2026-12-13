@@ -17,6 +17,10 @@
     "music": {"target_db": -23.0, "tolerance_db": 2.0, "about": "Music stems that carry a threat.",
       "ids": ["music_danger", "music_patrol", "music_boss"]},
     "calm": {"target_db": -28.0, "tolerance_db": 2.0, "about": "Calm music, kept under the beds' peaks: the night stem and the work radio.",
-      "ids": ["music_night", "radio_faena"]}
+      "ids": ["music_night", "radio_faena"]},
+    "songs": {"target_db": -21.0, "tolerance_db": 2.0, "about": "la-musica: the Músico's songs, heard near him; over the beds, under the alarms.",
+      "ids": ["song_son", "song_guaguanco", "song_bolero"]},
+    "themes": {"target_db": -20.0, "tolerance_db": 2.0, "about": "la-musica: the title and the endings' themes, under the menus and the summary, where nothing else plays.",
+      "ids": ["music_title", "ending_llegada", "ending_solo", "ending_devuelto"]}
   }
 }

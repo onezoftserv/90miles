@@ -314,6 +314,8 @@ Survivors are the players and companions who reach land. The first match wins, i
 - *El pilote* (every landing ending, no condition): "Pisamos arena. Ahora empieza la otra cola: la de los papeles." The era makes it true: landing is the win, not a legal guarantee.
 - *El almendrón* (flag `almendron_a_bordo`, the car was used this run): the key and the gas smell are all that is left. In *Devuelto*, if the car was sunk at sea (`almendron_hundido`), the car stays on the bottom.
 
+**The picture.** Each ending's scene is read over a still picture drawn from the run (las-estampas), the way a story's last page has its drawing: the ground in the game's own terrain art at the ending's hour, the vessel the party landed in, and the people who made it in their own looks (the living players in the summary's order, then the companions who arrived). *Todos* walk up the beach at dawn, backs to us, with the galleguito ahead when it came; *Los que llegamos* stand at the root of a pier facing us beside a row of white plastic chairs, one per loss, each with what that companion left on it (Alfredo's pills, Dayana's aloe, Papo's flask, Ramón's son's photo...) and a bare one for each dead player; *Solo* stands at a pay phone at dusk at the end of their own footprints; *Devuelto* crouch on the cutter's grey deck at night under the coast guard, Florida's lights along the top; in *El Niño* the kid stands at the waterline in front. The scene's lines run as subtitles low on the picture; then the shade comes down and the libreta is read back as before. The picture is drawn on each peer from its own summary and changes nothing in the game.
+
 ## 14. Roguelite progression
 
 Permadeath per run. Between runs you unlock **memories**: keepsakes you can start with.

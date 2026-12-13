@@ -45,6 +45,16 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 ## palmas-al-viento D7: weathers that bring a breeze ashore: the wind at `wind_breeze` on an island.
 @export var breeze_weathers: Array[StringName] = [&"brisa"]
 
+@export_group("Music")
+## la-musica: the loop under the title and every menu (lobby, Ajustes, Recuerdos...); never a run's.
+@export var title_music: StringName = &"music_title"
+## la-musica: each ending's theme under the summary, by DataEnums.Ending (TODOS, LOS_QUE_LLEGAMOS,
+## SOLO, DEVUELTO, EL_NINO); a missing one plays `lost_music`.
+@export var ending_music: Array[StringName] = [&"ending_llegada", &"ending_llegada", &"ending_solo", &"ending_devuelto", &"ending_llegada"]
+## la-musica: under the summary of a run that ended with no ending (everyone lost at sea).
+@export var lost_music: StringName = &"ending_devuelto"
+## la-musica: the level a Músico's song plays at for a player who hears it.
+@export_range(0.0, 1.0) var song_level: float = 1.0
 @export_group("Ambience")
 ## Loop levels (0 to 1, on top of each loop's bank level).
 @export var sea_island: float = 0.55
@@ -100,3 +110,20 @@ func problems() -> PackedStringArray:
 		if wav != null and sound.loop != (wav.loop_mode != AudioStreamWAV.LOOP_DISABLED):
 			found.append("%s's loop flag is %s but its file %s" % [sound.id, sound.loop, "loops" if sound.loop == false else "does not loop"])
 	return found
+
+
+## la-musica: the shell's own loops (the title's and the endings'), which a run's end leaves alone.
+func shell_music() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id: StringName in [title_music, lost_music] + ending_music:
+		if not id.is_empty() and not ids.has(id):
+			ids.append(id)
+	return ids
+
+
+## la-musica: the theme under a summary whose run ended with `ending` (DataEnums.Ending, or a
+## negative number for none).
+func ending_theme(ending: int) -> StringName:
+	if ending >= 0 and ending < ending_music.size() and not ending_music[ending].is_empty():
+		return ending_music[ending]
+	return lost_music

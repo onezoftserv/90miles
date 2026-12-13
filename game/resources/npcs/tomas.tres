@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="3_companion"]
 [ext_resource type="Script" path="res://scripts/data/companion_status_data.gd" id="4_status"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="5_role"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/gorra.png" id="chair_icon"]
 
 [sub_resource type="Resource" id="Rule_wreck"]
 script = ExtResource("2_rule")
@@ -65,6 +66,7 @@ endings = Array[int]([1])
 npc_state = 2
 slot = &"empty_chair"
 dialogue_state = &"ending_chair"
+chair_icon = ExtResource("chair_icon")
 
 [sub_resource type="Resource" id="Role_wave"]
 script = ExtResource("5_role")

@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/data/companion_data.gd" id="7_companion"]
 [ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="8_role"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="9_spawn"]
+[ext_resource type="Texture2D" path="res://assets/art/items/foto_del_hijo.png" id="chair_icon"]
 
 [sub_resource type="Resource" id="Lay_traps"]
 script = ExtResource("9_spawn")
@@ -191,6 +192,7 @@ endings = Array[int]([1])
 npc_state = 3
 slot = &"empty_chair"
 dialogue_state = &"ending_chair"
+chair_icon = ExtResource("chair_icon")
 
 [sub_resource type="Resource" id="Role_left"]
 script = ExtResource("8_role")

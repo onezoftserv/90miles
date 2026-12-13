@@ -2336,6 +2336,122 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "endings/silla.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_silla.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "endings/telefono.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_telefono.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "endings/muelle.png",
+      "frame": [
+        48,
+        112
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_muelle.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "endings/cubierta.png",
+      "frame": [
+        208,
+        80
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_cubierta.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "endings/pomo.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_pomo.png"
+          }
+        ]
+      ],
+      "outline": "#000000"
+    },
+    {
+      "out": "endings/tarjeta.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_tarjeta.png"
+          }
+        ]
+      ],
+      "outline": "#000000"
+    },
+    {
+      "out": "endings/gorra.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_gorra.png"
+          }
+        ]
+      ],
+      "outline": "#000000"
+    },
+    {
+      "out": "endings/pelota.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_pelota.png"
+          }
+        ]
+      ],
+      "outline": "#000000"
     }
   ]
 }

@@ -23,6 +23,8 @@ const SELF: Script = SaborSong
 ## Ánimo and energy each listener gains a second while it plays.
 @export var morale_per_s: float = 0.0
 @export var energy_per_s: float = 0.0
+## la-musica: the loop (a sound bank id) a listener hears while the song plays; empty for none.
+@export var loop_id: StringName = &""
 ## How many times as fast each listener works the bench, a build site or a mend (1: no change).
 @export var work_factor: float = 1.0
 
