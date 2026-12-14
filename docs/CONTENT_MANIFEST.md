@@ -7,7 +7,7 @@ Tick when the file exists and loads in Godot.
 ## game/resources/creatures/ (39 + 5 bosses) — `docs/BESTIARY.md`
 
 - [ ] reef_shark · moray_eel · barracuda_school · man_o_war · land_crab · seagull · mosquito_cloud · crocodile · fire_ants · manchineel_tree
-- [ ] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale
+- [ ] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale (the bull shark ships as `tiburon_toro`, `la-desembocadura`)
 - [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (the feral dogs ship as `perro_jibaro`, `la-jauria`)
 - [ ] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture)
 - [ ] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado

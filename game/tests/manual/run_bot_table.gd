@@ -30,6 +30,8 @@ extends Node
 ## and the storm key with and without their iguanas and every other post stays put.
 ## la-jauria: each run also prints a "RUNBOT dogs ..." line: the feral dogs that stood, their darts,
 ## bites and meals, the hunts on a bot and the bots' waits in the shallows for them.
+## la-desembocadura: each run also prints a "RUNBOT bull ..." line: the bull sharks that stood, the
+## circles they began on a bot, their strikes and the bots' runs for land from them.
 
 var seeds: int = 5
 var from: int = 1
@@ -198,6 +200,8 @@ func _main() -> void:
 				print("RUNBOT lightning seed=%d players=%d strikes=%d hits=%d ducks=%d" % [run_seed, party, int(bolts.get("strikes", 0)), int(bolts.get("hits", 0)), int(bolts.get("ducks", 0))])
 				var dogs: Dictionary = report.get("dogs", {})
 				print("RUNBOT dogs seed=%d players=%d dogs=%d hunts=%d darts=%d bites=%d meals=%d waits=%d" % [run_seed, party, int(dogs.get("dogs", 0)), int(dogs.get("hunts", 0)), int(dogs.get("darts", 0)), int(dogs.get("bites", 0)), int(dogs.get("meals", 0)), int(dogs.get("waits", 0))])
+				var bull: Dictionary = report.get("bull", {})
+				print("RUNBOT bull seed=%d players=%d sharks=%d circles=%d strikes=%d escapes=%d" % [run_seed, party, int(bull.get("sharks", 0)), int(bull.get("circles", 0)), int(bull.get("strikes", 0)), int(bull.get("escapes", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))

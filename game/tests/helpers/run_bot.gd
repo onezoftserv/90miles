@@ -343,6 +343,12 @@ var _dog_bites_read: Dictionary[int, int] = {}
 var _dog_hunts: int = 0
 var _dog_waits: int = 0
 var _was_hunted: Dictionary[int, bool] = {}
+# la-desembocadura: the run's bull sharks (shark instance id -> its strikes), the circles they began
+# on a bot, the bots' runs for land from them, and who was circled last step (peer).
+var _bull_strikes: Dictionary[int, int] = {}
+var _bull_circles: int = 0
+var _bull_escapes: int = 0
+var _bull_circled: Dictionary[int, bool] = {}
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -557,7 +563,7 @@ func _finish() -> void:
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
-		"lightning": _lightning_counts(), "dogs": _dog_report(),
+		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
 	}
 
 
@@ -869,6 +875,7 @@ func _ashore() -> void:
 			_note("norte %d" % sky.norte)
 		_look()
 		_watch_dogs()
+		_watch_bulls()
 		for agent: Agent in agents:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
@@ -943,6 +950,10 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if policy != Policy.IDLE and _evade(agent):
 		return
 	if policy != Policy.IDLE and _slip(agent):
+		return
+	# la-desembocadura: circled by a bull shark in the water, every policy but the novice (and the idle
+	# bot) makes for land.
+	if policy != Policy.IDLE and policy != Policy.NOVICE and _bank(agent):
 		return
 	# el-ciclon: the storm key's hurricane sends the bot into shelter.
 	if policy != Policy.IDLE and _weather_storm(agent):
@@ -2192,6 +2203,8 @@ func _run_task(agent: Agent) -> void:
 			pass
 		&"cover", &"slip":
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+		&"bank":
+			_clear(agent)
 		&"hide":
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
 			agent.wait_s -= dt
@@ -3198,6 +3211,65 @@ func _dog_report() -> Dictionary:
 		bites += counts.y
 		meals += counts.z
 	return {"dogs": _dog_counts.size(), "hunts": _dog_hunts, "darts": darts, "bites": bites, "meals": meals, "waits": _dog_waits}
+
+
+# --- la-desembocadura: the river mouth's bull sharks ----------------------------------------------
+
+# Every bot keeps the run's bull shark counts: how many stood, their strikes and the circles they
+# began on a bot.
+func _watch_bulls() -> void:
+	for node: Node in session.entities.get_children():
+		var shark := node as Creature
+		if shark != null and not shark.is_queued_for_deletion() and _is_bull(shark):
+			_bull_strikes[shark.get_instance_id()] = (shark.brain as PatrolCircleStrike).strikes
+	for agent: Agent in agents:
+		var circled: bool = not agent.body.meters.dead and not session.has_left(agent.peer) and _bull_circling(agent.body) != null
+		if circled and not _bull_circled.get(agent.peer, false):
+			_bull_circles += 1
+			_note("peer %d: circled by a bull shark" % agent.peer)
+		_bull_circled[agent.peer] = circled
+
+
+# A bull shark (a shark whose data strikes a lone swimmer) circling `body` now, or null.
+func _bull_circling(body: PlayerBody) -> Creature:
+	for node: Node in session.entities.get_children():
+		var shark := node as Creature
+		if shark != null and not shark.slain and _is_bull(shark) and (shark.brain as PatrolCircleStrike).circles(body):
+			return shark
+	return null
+
+
+static func _is_bull(creature: Creature) -> bool:
+	return creature.brain is PatrolCircleStrike and creature.data != null and creature.data.strike_conditions.has(CreatureData.TargetCondition.ALONE)
+
+
+# Circled by a bull shark in the water, the agent runs for the nearest dry cell, as an attentive
+# player gets out before the circle ends (D12); on the sand the errand is dropped and chosen anew.
+func _bank(agent: Agent) -> bool:
+	var body := agent.body
+	var wet: bool = TerrainQuery.is_water(_built.terrain.terrain_at(_cell(body.global_position)))
+	if wet and agent.task != &"bank" and _bull_circling(body) != null:
+		_clear(agent)
+		var at: Vector2 = _nearest_cell(body, func(cell: Vector2i) -> bool: return not _dry.is_point_solid(cell))
+		_begin_run_to(agent, &"bank", at if at != Vector2.INF else body.global_position)
+		_bull_escapes += 1
+		_note("peer %d: out of the water from a bull shark" % agent.peer)
+	if agent.task != &"bank":
+		return false
+	if not wet:
+		_clear(agent)
+		return false
+	_run_task(agent)
+	return true
+
+
+# The run's bull sharks: how many stood, their strikes, the circles on a bot and the bots' runs for
+# land.
+func _bull_report() -> Dictionary:
+	var strikes: int = 0
+	for count: int in _bull_strikes.values():
+		strikes += count
+	return {"sharks": _bull_strikes.size(), "circles": _bull_circles, "strikes": strikes, "escapes": _bull_escapes}
 
 
 # --- el-ciclon: the storm key's hurricane --------------------------------------------------------

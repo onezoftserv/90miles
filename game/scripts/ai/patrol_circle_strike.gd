@@ -45,6 +45,8 @@ var _leave_left_s: float = 0.0
 var flees: int = 0
 ## la-desembocadura: how many times a noise has sent it off (tests read it).
 var scares: int = 0
+## la-desembocadura: how many times it has struck (the run bot counts them).
+var strikes: int = 0
 var _angle: float = 0.0
 var _patrol_goal: Vector2 = Vector2.ZERO
 var _has_goal: bool = false
@@ -116,6 +118,11 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 				_target = null
 				_has_goal = false
 				enter(State.PATROL)
+
+
+## la-desembocadura: whether it circles `body` now (host; the run bot gets out of the water).
+func circles(body: PlayerBody) -> bool:
+	return state == State.CIRCLE and _target == body and body != null
 
 
 ## el-hocico: a hit in its tell (the fin up, `windup` above 0) with a weapon one of its data's
@@ -228,6 +235,7 @@ func _end_circle(creature: Creature, world: CreatureWorld) -> void:
 	if can_stand(creature, world, lunge):
 		creature.position = lunge
 	world.strike(_target, creature.data)
+	strikes += 1
 	_retreat_left_s = creature.data.retreat_time_s
 	enter(State.RETREAT)
 
