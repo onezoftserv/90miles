@@ -8,6 +8,11 @@ extends CreatureBrain
 ## standing in it is pricked once per bristle, not every frame. It never chases. Struck, it breaks
 ## like any creature (its health).
 ##
+## lo-que-se-pisa: the fire-ant mound on the dunes and the stingray in the shallows are the same
+## brain. A hazard whose data has `contact_effects` gives those on a prick (the ants' venom) instead
+## of the urchins' bleeding, after the data's damage; a CROUCHING → NEGATE counter spares a player
+## who crouches or crawls through it (shuffling the feet past a stingray).
+##
 ## Borrowed (los-erizos design.md): Shattered Pixel Dungeon's floor traps that fire on whoever steps
 ## on them, here visible and lasting; Don't Starve Together's worn-item immunity (the beekeeper hat).
 
@@ -46,20 +51,65 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		if _bristle_left_s <= 0.0:
 			_spared.clear()
 			enter(State.SET)
-	for body: PlayerBody in touching(creature, world):
+	var on_it: Array[PlayerBody] = touching(creature, world)
+	# lo-que-se-pisa: a player spared while set (a shuffle, worn sandals) is spared only while they
+	# stay on it: stepping off and back on barefoot, or walking, is a new step.
+	if state == State.SET:
+		var here: Dictionary[int, bool] = {}
+		for body: PlayerBody in on_it:
+			here[body.get_instance_id()] = true
+		for key: int in _spared.keys():
+			if not here.has(key):
+				_spared.erase(key)
+	for body: PlayerBody in on_it:
 		var key: int = body.get_instance_id()
 		if _spared.has(key):
 			continue
 		_spared[key] = true
-		if CreatureWorld.wears_negator(creature.data, body):
+		if CreatureWorld.wears_negator(creature.data, body) or shuffles_past(creature.data, body):
 			negated += 1
 			continue
-		world.strike(body, creature.data)
+		_prick(body, creature.data, world)
 		pricks += 1
 		if body.global_position != creature.position:
 			creature.facing = (body.global_position - creature.position).normalized()
 		_bristle_left_s = maxf(creature.data.retreat_time_s, 0.5) if creature.data.retreat_time_s > 0.0 else DEFAULT_BRISTLE_S
 		enter(State.BRISTLE)
+
+
+## la-cuera: what a cut on `body` is multiplied by: the CORAL_DAMAGE of what it wears when it stands
+## in the water (shallows included), 1 on dry ground.
+static func coral_factor(body: PlayerBody, world: CreatureWorld) -> float:
+	if world == null or not world.in_water(body.global_position):
+		return 1.0
+	return Equipo.factor(body, ModifierData.Stat.CORAL_DAMAGE, ModifierData.Context.IN_WATER)
+
+
+## lo-que-se-pisa: whether `body` crouches or crawls and `data` has a CROUCHING → NEGATE counter (a
+## stingray flees from feet that shuffle).
+static func shuffles_past(data: CreatureData, body: PlayerBody) -> bool:
+	var move: MovementStep.Move = body.movement_state
+	if move != MovementStep.Move.CROUCH and move != MovementStep.Move.CRAWL:
+		return false
+	for counter: CreatureCounterData in data.counters:
+		if counter.trigger == CreatureCounterData.Trigger.CROUCHING and counter.response == CreatureCounterData.Response.NEGATE:
+			return true
+	return false
+
+
+# The data's damage, then its contact effects (the ants' venom), or the urchins' bleeding with none.
+# la-cuera: a cut taken standing in the water (the reef shallows' urchins and stingray) is a coral cut,
+# which a worn wetsuit's CORAL_DAMAGE modifier shrinks.
+func _prick(body: PlayerBody, data: CreatureData, world: CreatureWorld) -> void:
+	var damage: float = data.damage * coral_factor(body, world)
+	if data.contact_effects.is_empty():
+		body.meters.harm(damage, data.id)
+		body.meters.set_status(DataEnums.Status.BLEEDING, true)
+		return
+	body.meters.harm(damage, data.id)
+	for effect: EffectData in data.contact_effects:
+		if effect != null:
+			EffectApplier.apply(effect, body, body)
 
 
 ## The players standing or wading on it now: within its reach, alive, not swimming over it.

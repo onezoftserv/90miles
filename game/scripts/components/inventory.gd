@@ -500,8 +500,11 @@ func spend_use(index: int) -> void:
 	if slot.is_empty():
 		return
 	var item := item_for(slot.item_id)
+	# sin-cuenta: an item with no use counter (flint and steel) never wears, so nothing is counted.
+	if item != null and item.durability <= 0:
+		return
 	slot.uses_left -= 1
-	if slot.uses_left > 0 or item == null or item.durability <= 0:
+	if slot.uses_left > 0 or item == null:
 		changed.emit()
 		return
 	slot.count -= 1

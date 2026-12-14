@@ -29,10 +29,11 @@ func _slot_of(body: PlayerBody, id: StringName) -> int:
 	return -1
 
 
-func test_only_the_calm_glares() -> void:
+# Re-pinned 2026-12-13 (el-caloron): the heat dome glares like the calm.
+func test_only_the_calm_and_the_heat_dome_glare() -> void:
 	for weather_id: StringName in GameState.content.list_ids(&"weather"):
 		var weather := GameState.content.get_entry(&"weather", weather_id) as WeatherData
-		var expected: WeatherData.Optics = WeatherData.Optics.GLARE if weather_id == &"calm" else WeatherData.Optics.CLEAR
+		var expected: WeatherData.Optics = WeatherData.Optics.GLARE if weather_id in [&"calm", &"caloron"] else WeatherData.Optics.CLEAR
 		assert_eq(weather.binoculars, expected, "%s's binoculars" % weather_id)
 
 

@@ -11,6 +11,12 @@ const STANDARD_PATH: String = "res://resources/secret_tuning.tres"
 @export var map_item_id: StringName = &"mapa_sin_norte"
 ## The broken compass's item id.
 @export var compass_item_id: StringName = &"brujula_rota"
+## el-cayo-real: the off-graph cay the party sails to, instead of the journey's next island, once it
+## carries both pieces.
+@export var cay_layout_id: StringName = &"cayo_sin_norte"
+## el-cayo-real: the kind of spot the compass is hidden by in a real run, which the map's hint names
+## (the map lies on an earlier island than the compass).
+@export var compass_spot_kind: StringName = &"palm"
 
 @export_group("Existence roll")
 ## Chance that a run holds the secret (one roll for the pair).

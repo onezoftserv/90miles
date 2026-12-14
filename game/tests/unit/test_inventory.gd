@@ -53,6 +53,22 @@ func test_spend_last_use_removes_and_adds_remainder() -> void:
 	assert_eq(inventory.slots[0].item_id, &"knife")
 
 
+## sin-cuenta (crafting-inventory "Tools that never wear out"): spending a use of an item with no
+## use counter changes nothing, so its slot never counts below zero.
+func test_spending_a_tool_with_no_counter_leaves_it_whole() -> void:
+	var flint := ItemData.new()
+	flint.id = &"flint_fixture"
+	flint.durability = 0
+	inventory.register(flint)
+	inventory.add(&"flint_fixture", 1)
+	var before: int = inventory.slots[0].uses_left
+	inventory.spend_use(0)
+	inventory.spend_use(0)
+	assert_eq(inventory.count_id(&"flint_fixture"), 1, "still carried")
+	assert_eq(inventory.slots[0].uses_left, before, "no use counted off")
+	assert_true(inventory.slots[0].uses_left >= 0, "never below zero")
+
+
 func test_remove_and_net_round_trip() -> void:
 	inventory.add(&"driftwood", 4)
 	assert_true(inventory.remove_id(&"driftwood", 3))

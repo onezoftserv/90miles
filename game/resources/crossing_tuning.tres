@@ -1,6 +1,10 @@
 [gd_resource type="Resource" script_class="CrossingTuning" format=3]
 
 [ext_resource type="Script" path="res://scripts/crossing/crossing_tuning.gd" id="1_tuning"]
+[ext_resource type="Resource" path="res://resources/encounter_naufrago.tres" id="2_naufrago"]
+[ext_resource type="Resource" path="res://resources/encounter_tortuga_enredada.tres" id="3_tortuga"]
+[ext_resource type="Script" path="res://scripts/crossing/encounter_tuning.gd" id="4_encounter"]
+[ext_resource type="Resource" path="res://resources/encounter_cardumen.tres" id="5_cardumen"]
 
 [resource]
 script = ExtResource("1_tuning")
@@ -84,8 +88,9 @@ flotsam_weight = Dictionary[int, float]({
 })
 hazard_lane_max = 4
 flotsam_lanes = Vector2i(2, 5)
-flotsam_items = Array[StringName]([&"coco", &"driftwood", &"rope", &"plastic_jug", &"cloth", &"inner_tube", &"plank", &"botella", &"hardwood"])
-flotsam_weights = Array[float]([1.0, 3.0, 2.0, 1.0, 1.0, 0.5, 0.5, 0.0, 0.5])
+flotsam_items = Array[StringName]([&"coco", &"driftwood", &"rope", &"plastic_jug", &"cloth", &"inner_tube", &"plank", &"botella", &"hardwood", &"naufrago", &"tortuga_enredada", &"cardumen"])
+flotsam_weights = Array[float]([1.0, 3.0, 2.0, 1.0, 1.0, 0.5, 0.5, 0.0, 0.5, 0.0, 0.0, 0.0])
+encounters = Array[ExtResource("4_encounter")]([ExtResource("2_naufrago"), ExtResource("3_tortuga"), ExtResource("5_cardumen")])
 stage_length_s = 8.0
 max_length_s = 120.0
 stage_rock_weight = 0.03

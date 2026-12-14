@@ -161,6 +161,56 @@ perk_es = "Marca los erizos en la orilla."
 perk_en = "Marks the urchins in the shallows."
 mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 
+[sub_resource type="Resource" id="Apunte_hormigas"]
+script = ExtResource("2_row")
+creature_id = &"hormigas"
+text_es = "Las bravas viven en la duna, en un montoncito de arena. Pican y arde un rato. Mira dónde pones el pie, o chancletas."
+text_en = "Fire ants live on the dune, in a little pile of sand. They sting and it burns a while. Watch where you put your foot, or wear sandals."
+perk = 1
+perk_es = "Marca los hormigueros en la duna."
+perk_en = "Marks the ant mounds on the dune."
+mark_states = Array[StringName]([&"SET", &"BRISTLE"])
+
+[sub_resource type="Resource" id="Apunte_raya"]
+script = ExtResource("2_row")
+creature_id = &"raya"
+text_es = "La raya se esconde en el bajo. Agachao y arrastrando los pies no te pica: se va ella sola."
+text_en = "The stingray hides in the shallows. Crouched and shuffling your feet, it won't sting you: it leaves on its own."
+perk = 1
+perk_es = "Marca las rayas en el bajo."
+perk_en = "Marks the stingrays in the shallows."
+mark_states = Array[StringName]([&"SET", &"BRISTLE"])
+
+[sub_resource type="Resource" id="Apunte_mosquitos"]
+script = ExtResource("2_row")
+creature_id = &"mosquitos"
+text_es = "Los mosquitos salen del monte cuando cae el sol. Fuego, agua, o lejos del monte hasta que oscurezca."
+text_en = "Mosquitoes come out of the brush when the sun goes down. Fire, water, or far from the brush until dark."
+perk = 1
+perk_es = "Marca las nubes de mosquitos."
+perk_en = "Marks the mosquito clouds."
+mark_states = Array[StringName]([&"HOVER", &"BITE"])
+
+[sub_resource type="Resource" id="Apunte_manzanillo"]
+script = ExtResource("2_row")
+creature_id = &"manzanillo_arbol"
+text_es = "El manzanillo da buena sombra, pero cuando llueve la leche que gotea de sus hojas quema el cuero. Con lluvia, lejos de él."
+text_en = "The manchineel gives good shade, but when it rains the milk dripping off its leaves burns the skin. In the rain, keep away from it."
+perk = 1
+perk_es = "Marca los manzanillos."
+perk_en = "Marks the manchineel trees."
+mark_states = Array[StringName]([&"HOVER", &"BITE"])
+
+[sub_resource type="Resource" id="Apunte_jejenes"]
+script = ExtResource("2_row")
+creature_id = &"jejenes"
+text_es = "Los jejenes son de la arena, al atardecer. No hacen daño de verdad, pero te ponen de mal humor."
+text_en = "Jejenes belong to the sand, at dusk. They do no real harm, but they put you in a foul mood."
+perk = 1
+perk_es = "Marca los jejenes en la playa."
+perk_en = "Marks the jejenes on the beach."
+mark_states = Array[StringName]([&"HOVER", &"BITE"])
+
 [sub_resource type="Resource" id="Apunte_picua"]
 script = ExtResource("2_row")
 creature_id = &"picua"
@@ -178,7 +228,7 @@ watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
-rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos")])
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo")])
 bar_size = Vector2(12, 2)
 bar_lift_px = 20.0
 bar_back = Color(0.133, 0.125, 0.204, 1)

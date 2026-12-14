@@ -96,6 +96,10 @@ var route_words: RouteWords = null
 var rumbo_words: RumboWords = null
 ## equipment: the local player warns before a squall takes the hat they wear, and says when it does.
 var worn_watch: WornWatch
+## la-marea-roja: the line said when the red tide is on.
+var marea_watch: MareaWatch
+## el-caloron: the weather's start line, once.
+var weather_watch: WeatherWatch
 ## fruta-roja: each plant the party names, on the notice row.
 var identify_watch: IdentifyWatch
 ## The run summary or the host-lost screen is over the run (GameShell sets it).
@@ -281,6 +285,12 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	worn_watch = WornWatch.new()
 	add_child(worn_watch)
 	worn_watch.bind(session, local_peer_id, notice)
+	marea_watch = MareaWatch.new()
+	add_child(marea_watch)
+	marea_watch.bind(session, local_peer_id, notice)
+	weather_watch = WeatherWatch.new()
+	add_child(weather_watch)
+	weather_watch.bind(session, local_peer_id, notice)
 	identify_watch = IdentifyWatch.new()
 	add_child(identify_watch)
 	identify_watch.bind(session, notice)
@@ -402,6 +412,10 @@ func set_screen_shown(value: bool) -> void:
 		norte_watch.screen_shown = value
 	if worn_watch != null:
 		worn_watch.screen_shown = value
+	if marea_watch != null:
+		marea_watch.screen_shown = value
+	if weather_watch != null:
+		weather_watch.screen_shown = value
 	if identify_watch != null:
 		identify_watch.screen_shown = value
 	if companion_badges != null:

@@ -49,6 +49,9 @@ enum DumpTrigger {
 @export var capacity: int = 0
 ## Riders must stand within this many tiles of the starter (provisional).
 @export var board_radius_tiles: int = 5
+## los-delfines-del-musico: tiles added to the boarding radius while a player of a background named
+## here is in the party (the dolphins come closer to the Músico's music). The largest one counts.
+@export var board_radius_bonus: Dictionary[StringName, int] = {}
 
 @export_group("Starter")
 ## What starts it: BUILD_SITE (recipe), POI, NPC, ITEM_USE (item) or SIGHTING (a carrier off the beach).
@@ -242,3 +245,12 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 	if not island_finds.is_empty():
 		fields[&"island_finds"] = &"items"
 	return fields
+
+
+## los-delfines-del-musico: the boarding radius in tiles when the party holds `backgrounds`:
+## `board_radius_tiles` plus the largest `board_radius_bonus` among them.
+func board_radius_for(backgrounds: Array[StringName]) -> int:
+	var bonus: int = 0
+	for background: StringName in backgrounds:
+		bonus = maxi(bonus, board_radius_bonus.get(background, 0))
+	return board_radius_tiles + bonus

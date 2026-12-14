@@ -246,9 +246,21 @@ func check() -> Outcome:
 ## for an off-graph cay that names none, the journey's island after the one it was reached from.
 ## los-rumbos: at a fork, the journey's next island is the party's heading there (`heading_for`).
 func next_id() -> StringName:
+	if secret_detour():
+		return SecretTuning.standard().cay_layout_id
 	if _leads_by_journey():
 		return heading_for(history.current_index() + 1)
 	return island.layout.next_island
+
+
+## el-cayo-real: whether the crossing out of here lands on the secret cay instead of the journey's next
+## island: the party carries both pieces, it stands on a journey island that is not the last, and it
+## has not been to the cay this run.
+func secret_detour() -> bool:
+	if not on_journey() or Journey.is_last(history.current_index()):
+		return false
+	var tuning: SecretTuning = SecretTuning.standard()
+	return not SecretRun.cay_visited(history, tuning) and SecretRun.party_carries_both(session, tuning)
 
 
 ## Whether the island the party is on is the journey's island at its index (los-rumbos: one its stop

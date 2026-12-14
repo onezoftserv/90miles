@@ -31,10 +31,26 @@ script = ExtResource("1_m5oei")
 meter = 1
 amount = 2.0
 
+[sub_resource type="Resource" id="Resource_red_tide"]
+script = ExtResource("3_glksb")
+kind = 5
+scope = 0
+ref_id = &"marea_roja"
+
+[sub_resource type="Resource" id="Resource_red_tide_poison"]
+script = ExtResource("1_m5oei")
+kind = 4
+meter = 6
+status = 3
+amount = -20.0
+duration_s = 30.0
+chance = 0.6
+conditions = Array[ExtResource("3_glksb")]([SubResource("Resource_red_tide")])
+
 [sub_resource type="Resource" id="Resource_mhhx1"]
 script = ExtResource("7_ve620")
 time_s = 1.0
-effects = Array[ExtResource("1_m5oei")]([SubResource("Resource_5i0oq"), SubResource("Resource_x4ie7")])
+effects = Array[ExtResource("1_m5oei")]([SubResource("Resource_5i0oq"), SubResource("Resource_x4ie7"), SubResource("Resource_red_tide_poison")])
 
 [resource]
 script = ExtResource("5_ijs2u")

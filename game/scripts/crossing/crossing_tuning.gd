@@ -177,10 +177,13 @@ const PLANK_ID: StringName = &"plank"
 
 @export_group("Flotsam")
 ## What drifts by, and how often: item ids (PLANK_ID for a plank) with their weights. The bottle
-## (BottleTuning.PIECE_ID, botella-al-mar) keeps weight 0 and stays last: the paced roll never
-## draws it; the plan adds it by the bottle tuning's own chance.
+## (BottleTuning.PIECE_ID, botella-al-mar) and the encounters' pieces keep weight 0: the paced
+## roll never draws them; the plan adds each by its own tuning's chance.
 @export var flotsam_items: Array[StringName]
 @export var flotsam_weights: Array[float]
+## crossing-encounters: what is met on the water (a castaway, a turtle in a net), each with its piece
+## in `flotsam_items`. Rolled in this order after the bottle.
+@export var encounters: Array[EncounterTuning] = []
 
 
 static func standard() -> CrossingTuning:

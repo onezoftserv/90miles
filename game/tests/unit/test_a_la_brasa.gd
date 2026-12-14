@@ -99,7 +99,10 @@ func test_every_food_that_roasts_has_somewhere_to_go_and_keeps_longer_roasted() 
 		assert_true(done.spoil_s >= raw.spoil_s, "%s keeps at least as long as %s" % [done.id, id])
 		for use: ItemUseData in done.uses:
 			for effect: EffectData in use.effects:
-				assert_false(effect.kind == ItemEffect.APPLY_STATUS and effect.status == DataEnums.Status.POISON, "%s: roasting takes the raw poison away" % done.id)
+				# Re-pinned 2026-12-13 (la-marea-roja): the red tide's poison, gated on its run flag,
+				# survives the fire; only the raw poison must go.
+				var tide: bool = effect.conditions.any(func(condition: ConditionData) -> bool: return condition.kind == ConditionData.Kind.FLAG_SET and condition.ref_id == MareaRoja.FLAG)
+				assert_false(effect.kind == ItemEffect.APPLY_STATUS and effect.status == DataEnums.Status.POISON and not tide, "%s: roasting takes the raw poison away" % done.id)
 	assert_gte(roasts, 4, "fish, crab, hutía and turtle eggs")
 
 

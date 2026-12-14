@@ -306,6 +306,8 @@ func _start() -> void:
 	shell = SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child_autofree(shell)
+	# Seed 0: the sandbar as drawn, so a paraje's pick-ups never change the counts below.
+	shell.seed_source = func() -> int: return 0
 	(shell.screen as TitleScreen).solo_requested.emit()
 	session = shell.session
 	island = shell.island

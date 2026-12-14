@@ -127,7 +127,7 @@ static func _with_sharks(beats: Array[CrossingBeat], middle_s: float, rolled_ree
 				var beat := beats[index]
 				if not kinds.has(beat.kind) or beat.time_s >= rolled_reef - Crossing.EPSILON_S or beat.time_s < tuning.shark_lead_s:
 					continue
-				if beat.kind == CrossingBeat.Kind.FLOTSAM and beat.extra == bottle:
+				if beat.kind == CrossingBeat.Kind.FLOTSAM and (beat.extra == bottle or EncounterTuning.of(tuning, tuning.flotsam_piece(beat.extra)) != null):
 					continue
 				if _in(beat.time_s, busy):
 					continue
