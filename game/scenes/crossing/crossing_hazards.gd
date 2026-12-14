@@ -15,6 +15,10 @@ extends Node2D
 const WATERSPOUT_DARK: Color = Color("#696a6a")
 const WATERSPOUT_LIGHT: Color = Color("#9badb7")
 const WATERSPOUT_FOAM: Color = Color("#cbdbfc")
+## el-sargazo: the mat's drawn colours (master palette).
+const SARGASSUM_DARK: Color = Color("#8a6f30")
+const SARGASSUM_GOLD: Color = Color("#d9a066")
+const SARGASSUM_BLADDER: Color = Color("#fbf236")
 
 ## Leak spurts sit just over the deck and under the riders.
 const SPURT_Z: int = -19
@@ -163,6 +167,8 @@ func _draw() -> void:
 			CrossingBeat.Kind.ROCK, CrossingBeat.Kind.DEBRIS:
 				if beat.is_waterspout():
 					_draw_waterspout(crossing, beat)
+				elif beat.is_sargassum():
+					_draw_sargassum(crossing, beat)
 				else:
 					_draw_hazard(crossing, beat)
 			CrossingBeat.Kind.FLOTSAM:
@@ -185,6 +191,21 @@ func _draw_waterspout(crossing: Crossing, beat: CrossingBeat) -> void:
 	for i: int in 6:
 		var angle: float = TAU * float(i) / 6.0 + spin * 0.4
 		draw_rect(Rect2(base + Vector2(cos(angle) * width * 0.5, sin(angle) * width * 0.18) - Vector2(2, 2), Vector2(4, 3)), WATERSPOUT_FOAM)
+
+
+# el-sargazo: a sargassum mat drawn from simple shapes in the master palette: olive and gold clumps
+# across its width, a few bladders catching the light. Drawing only.
+func _draw_sargassum(crossing: Crossing, beat: CrossingBeat) -> void:
+	var centre: Vector2 = to_local(crossing.to_global(crossing.beat_center(beat)))
+	var width: float = crossing.beat_width_tiles(beat) * Crossing.TILE_PX
+	var clumps: int = int(width / 5.0)
+	for i: int in clumps:
+		var x: float = centre.x - width * 0.5 + i * 5.0
+		var y: float = centre.y - 4.0 + float((i * 7) % 5)
+		draw_rect(Rect2(x, y, 6.0, 4.0), SARGASSUM_DARK)
+		draw_rect(Rect2(x + 1.0, y + 1.0, 3.0, 2.0), SARGASSUM_GOLD)
+		if i % 3 == 0:
+			draw_rect(Rect2(x + 4.0, y - 1.0, 2.0, 2.0), SARGASSUM_BLADDER)
 
 
 # art-crossing-hazards D1-D3: a rock or debris body, then its collar over its base.

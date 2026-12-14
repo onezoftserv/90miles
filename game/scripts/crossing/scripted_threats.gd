@@ -13,7 +13,10 @@ func resolve(event: CrossingBeat, crossing: Crossing) -> void:
 				crossing.hit_vessel(crossing.rock_hit_for(event) * crossing.hazard_factor())
 		CrossingBeat.Kind.DEBRIS:
 			if crossing.beat_hits_vessel(event):
-				crossing.hole_vessel(event)
+				if event.is_sargassum():
+					crossing.tangle_in(event)
+				else:
+					crossing.hole_vessel(event)
 		CrossingBeat.Kind.SHARK_PASS:
 			if not crossing.is_shooed(event):
 				_shark_pass(crossing, event)

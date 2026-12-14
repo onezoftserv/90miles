@@ -29,6 +29,9 @@ enum Kind {
 const CUTTER_IN_PORT: int = 2
 ## la-tromba: a rock beat's `extra` when it is a waterspout (a wider column that hits harder).
 const WATERSPOUT: int = 1
+## el-sargazo: a debris beat's `extra` when it is a sargassum mat (wide; no leak; it clings and holds
+## fish).
+const SARGASSUM: int = 1
 
 enum Side {
 	WEST,
@@ -64,6 +67,11 @@ func side() -> int:
 ## True for the beats that come down a lane (rocks, debris, flotsam).
 func is_lane_beat() -> bool:
 	return kind == Kind.ROCK or kind == Kind.DEBRIS or kind == Kind.FLOTSAM
+
+
+## el-sargazo: whether this is a sargassum mat (a debris beat whose `extra` is SARGASSUM).
+func is_sargassum() -> bool:
+	return kind == Kind.DEBRIS and extra == SARGASSUM
 
 
 ## la-tromba: whether this is a waterspout (a rock beat whose `extra` is WATERSPOUT).
@@ -116,6 +124,9 @@ static func from_array(data: Variant, pieces: int = MAX_PIECES) -> CrossingBeat:
 				return null
 		Kind.ROCK:
 			if with_extra != 0 and with_extra != WATERSPOUT:
+				return null
+		Kind.DEBRIS:
+			if with_extra != 0 and with_extra != SARGASSUM:
 				return null
 		_:
 			if with_extra != 0:

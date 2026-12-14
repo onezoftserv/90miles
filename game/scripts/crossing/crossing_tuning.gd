@@ -81,6 +81,12 @@ const PLANK_ID: StringName = &"plank"
 @export var waterspout_warn_s: float = 20.0
 @export_range(0.0, 1.0) var waterspout_chance: float = 0.0
 @export var waterspout_stage_chance: float = 0.0
+## el-sargazo: a sargassum mat's width in tiles, how long paddling stays halved after it catches the
+## vessel, the raw fish a rider aboard pulls from it, and its chance on a crossing.
+@export var sargassum_width_tiles: float = 5.0
+@export var sargassum_hold_s: float = 12.0
+@export var sargassum_fish: int = 2
+@export_range(0.0, 1.0) var sargassum_chance: float = 0.0
 @export var debris_width_tiles: float
 @export var vessel_width_tiles: float
 ## Integrity lost to debris, and what each open leak drains a second.

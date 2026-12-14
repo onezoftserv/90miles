@@ -397,6 +397,10 @@ func _roll_extras(route: RouteData, rng: RandomNumberGenerator, tuning: Crossing
 	if squally and not slots.is_empty() and extra.randf() < clampf(tuning.waterspout_chance + tuning.waterspout_stage_chance * steps, 0.0, 1.0):
 		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
 		_add(at, CrossingBeat.Kind.ROCK, extra.randi_range(-2, 2), CrossingBeat.WATERSPOUT)
+	# el-sargazo: a sargassum mat, rolled after the waterspout for the same reason.
+	if not slots.is_empty() and extra.randf() < tuning.sargassum_chance:
+		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
+		_add(at, CrossingBeat.Kind.DEBRIS, extra.randi_range(-3, 3), CrossingBeat.SARGASSUM)
 
 
 # The middles of the gaps a beat may still take: between two neighbours at least twice the minimum

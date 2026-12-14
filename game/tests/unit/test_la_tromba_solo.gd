@@ -34,7 +34,7 @@ func test_the_numbers_live_in_data_and_the_beat_travels() -> void:
 	assert_true(beat.is_waterspout())
 	assert_false(CrossingBeat.create(30.0, K.ROCK, 2).is_waterspout(), "a plain rock")
 	assert_null(CrossingBeat.from_array([30.0, int(K.ROCK), 2, 2]), "no other mark on a rock")
-	assert_null(CrossingBeat.from_array([30.0, int(K.DEBRIS), 2, CrossingBeat.WATERSPOUT]), "only a rock can be one")
+	assert_false(CrossingBeat.from_array([30.0, int(K.DEBRIS), 2, CrossingBeat.WATERSPOUT]).is_waterspout(), "only a rock can be one")
 
 
 func test_solo_it_is_called_twenty_seconds_ahead_with_its_side() -> void:
@@ -62,7 +62,9 @@ func test_solo_out_of_its_lane_it_passes_by() -> void:
 
 func test_only_a_squall_brings_one_and_the_other_draws_stay() -> void:
 	var route := GameState.content.get_entry(&"routes", &"raft") as RouteData
-	var calm := tuning.duplicate() as CrossingTuning
+	var spouty := tuning.duplicate() as CrossingTuning
+	spouty.sargassum_chance = 0.0
+	var calm := spouty.duplicate() as CrossingTuning
 	calm.waterspout_chance = 0.0
 	calm.waterspout_stage_chance = 0.0
 	var spouts: int = 0
@@ -72,7 +74,7 @@ func test_only_a_squall_brings_one_and_the_other_draws_stay() -> void:
 		rng.seed = seed_value
 		var twin := RandomNumberGenerator.new()
 		twin.seed = seed_value
-		var plan := CrossingPlan.roll(route, DataEnums.DistanceBand.MID, WeatherManager.sky, rng, tuning, 1)
+		var plan := CrossingPlan.roll(route, DataEnums.DistanceBand.MID, WeatherManager.sky, rng, spouty, 1)
 		var without := CrossingPlan.roll(route, DataEnums.DistanceBand.MID, WeatherManager.sky, twin, calm, 1)
 		var squall: bool = false
 		var spout: bool = false
