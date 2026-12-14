@@ -34,7 +34,13 @@ The flotsam line's old rows come back after a squall (`respawn = 1`). The new on
 - **Don't Starve Together**, ocean flotsam: "Flotsam" and sunken chests mix tools with materials, rare beside common.
 - **Brogue**, "Mixed item library" vaults: a tool among the junk is what makes a cache worth opening.
 
+## Measured
+
+- **Generated reefs** (`test_island_pois`, 200 first reefs): a drum on the flotsam line on 62, a flare on 45; one dry lamp at every empty raft.
+- **Haul-out** (reef with the wreck forced, seeds 1–30, islands 3–6): the launch's haul-out found no beach cell on 3 of 120 islands, 1 of 120 before. The generator allows a miss; the sample is too small to call it a change.
+- **Run bot** (`run_bot_table`, attentive, 1 player, seeds 1–40, on main before `la-piedra`): 22 wins with the change, 24 without; 5 seeds win only with it and 7 only without, so the moved islands reshuffle which seeds win rather than move the rate. Average won run 49 min with, 53 without. On main after `la-piedra`, `test_run_bot`'s seed 7 still meets every band with the change.
+
 ## Risks
 
-- Seeds move: any test or notes that pinned an island's pickups to a seed may need its numbers re-checked. The full suite says which.
+- Seeds move. Re-pinned or re-recorded for it: `test_el_varadero` (seeds 1–2 to 2–3), `test_first_voices_solo` (where the player stands to talk to Ramón), the reef hashes in `test_island_layout_writer`, `test_island_zones` and `test_reef_growth`, and the reef counts in `test_island_pois`, `test_reef_traps_data` and `test_generated_pickups`.
 - The waterspout and sargassum work (90 Millas backlog thread, nobody's branch yet on 2026-12-14) will add to the same crossing tuning file; the flotsam rows are a separate pair of lines.

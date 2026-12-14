@@ -11,4 +11,5 @@
 
 - [x] 2.1 `test_lo_que_flota.gd` (the tables, the rolls, the tour boat, the empty raft, the flotsam line, no respawn) and `test_lo_que_flota_solo.gd` (1 player offline takes each piece at sea).
 - [x] 2.2 `docs/ITEMS.md` sources; `TASKS.md`.
+- [x] 2.4 Re-pin and re-record the tests the moved reefs change (design "Risks"); measure the run bot with and without the change (design "Measured").
 - [ ] 2.3 Archive after review.

@@ -44,7 +44,9 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## of the launch's haul-out at (40, 71)); it was 6ad2f888…c8bf.
 ## Re-recorded 2026-12-13 (la-tabla, el-almendron: two more rows in the reef's route table change
 ## the rolled routes line); it was 3e161121…7b43.
-const FALLBACK_HASH: String = "a453bbbecf3e22a4366f04be0b00ac63f74b6c8eb64b5083e49a808153d16379"
+## Re-recorded 2026-12-14 (lo-que-flota: the empty raft's dry lamp and the flotsam line's chance of a
+## drum or a flare move the pick-ups); it was a453bbbe…6379.
+const FALLBACK_HASH: String = "91d61d6600e03a36bfd2f8af27512b82d1de57579517f7512e1e225e89842de8"
 ## Mean milliseconds per island the generator may take here; measured about 350 ms.
 const MEAN_MS_CAP: float = 2000.0
 
