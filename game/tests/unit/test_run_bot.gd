@@ -66,7 +66,12 @@ extends GutTest
 ## seed 21 meets every band of this file with room: 6 islands in 2,599 game s, 5 long stays of 220 s
 ## or more, 8 mends, lowest thirst 49 (seed 14 has 6 long stays but 10 mends, one under the cap). It
 ## was 7.
-const SEED: int = 21
+## Re-pinned 2026-12-14 (lo-que-flota: the drum, the dry lamp and the flare on the tour boat, the empty
+## raft and the flotsam line, whose rolls move where the other finds lie): seed 21 then meets El Viejo on
+## the mangrove (3 islands, 1,450 game s). Of seeds 1 to 30 on that tree 16 win (20 on main); seed 16
+## meets every band of this file: 6 islands in 3,204 game s, 5 long stays of 270 s or more, 8 mends,
+## lowest thirst 42. It was 21.
+const SEED: int = 16
 
 
 func before_each() -> void:
