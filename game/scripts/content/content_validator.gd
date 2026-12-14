@@ -50,6 +50,22 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_vessel_recipe(where, data))
 		errors.append_array(_check_staged_recipe(where, data))
 		errors.append_array(_check_hud_words(where, data))
+		errors.append_array(_check_variant_overrides(where, data))
+	return errors
+
+
+# la-boya (island-generation "A chain variant's generation overrides"): every override of a chain's
+# variants names a stored field of the chain, not one the chain keeps, with a value of that field's type.
+static func _check_variant_overrides(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var chain := data as ChainData
+	if chain == null:
+		return errors
+	for variant: ChainVariantData in chain.variants:
+		if variant == null:
+			continue
+		for problem: String in variant.override_problems(chain):
+			errors.append("%s: %s" % [where, problem])
 	return errors
 
 

@@ -1124,6 +1124,20 @@
       ]
     },
     {
+      "out": "structures/sign_boya.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_boya.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_slogan.png",
       "frame": [
         16,

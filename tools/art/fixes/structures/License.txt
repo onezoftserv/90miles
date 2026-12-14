@@ -120,6 +120,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: sign_pilote.png (16x32: a broken concrete piling with rusted rebar at its top and an official board bolted on, its red header and text worn by salt, algae at the waterline), in master palette colours; the builder rims the frame
 
+Work: 90 Millas final buoy hand work (la-boya)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: sign_boya.png (16x32: the weather buoy's yellow mast with its dark lamp and antenna, a white panel with channel 68 painted in red, rust streaks and a wet steel foot plate), in master palette colours with its own outline; the builder rims the frame
+
 Work: 90 Millas storm key hand work (el-ciclon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

@@ -13,7 +13,8 @@ const LOWER_BAND_RAISE: float = 1.07
 ## Anchors tried per POI before it fits nowhere.
 const ANCHOR_TRIES: int = 20
 ## el-manglar: mangrove and the hardwood hammock are land too.
-const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK, T.CLIFF]
+## la-boya: the buoy's steel deck is land too.
+const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK, T.CLIFF, T.STEEL_DECK]
 ## el-manglar: water this far (Chebyshev tiles) or nearer to deep water is the sea's, not a channel's.
 const CHANNEL_FROM_SEA: int = 3
 
@@ -189,7 +190,8 @@ func _place_landing(rng: RandomNumberGenerator) -> bool:
 	var shore: Array[Vector2i] = []
 	for i: int in terrain.size():
 		var cell: Vector2i = grid.cell_of(i)
-		if terrain[i] != T.BEACH or not _beside(cell, [T.SHALLOWS]):
+		# la-boya: on the chain's landing terrain (beach, the buoy's steel deck).
+		if terrain[i] != chain.landing_terrain or not _beside(cell, [T.SHALLOWS]):
 			continue
 		shore.append(cell)
 		if lee_coast[i] != 0:
@@ -215,14 +217,15 @@ func _place_landing(rng: RandomNumberGenerator) -> bool:
 	return true
 
 
-# Step 11: a beach cell in the raft band, nearest the band's middle.
+# Step 11: a beach cell in the raft band, nearest the band's middle (la-boya: a cell of the chain's
+# landing terrain).
 func _place_raft_site(rng: RandomNumberGenerator) -> void:
 	var band: Vector2i = walk_band(chain.raft_site_walk_s)
 	var middle: int = (band.x + band.y) / 2
 	var best: int = IslandGrid.FAR
 	var ties: Array[Vector2i] = []
 	for i: int in terrain.size():
-		if terrain[i] != T.BEACH or _taken.has(i) or walk[i] < band.x or walk[i] > band.y:
+		if terrain[i] != chain.landing_terrain or _taken.has(i) or walk[i] < band.x or walk[i] > band.y:
 			continue
 		var off: int = absi(walk[i] - middle)
 		if off < best:

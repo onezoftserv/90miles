@@ -32,7 +32,7 @@ What a chain variant can change today (`ChainVariantData`, `ChainVariants.genera
 **D2. `ChainData.landing_terrain`** (default `BEACH`). `PoiPlacer._place_landing` takes the landing from cells of this terrain beside shallows on the lee coast; `_place_raft_site` takes the raft site from cells of it; `IslandValidator._check_landing` checks the landing against it. Every shipped chain keeps beach, so no island changes (seeds 1 to 40 keep their text and hash). The buoy overrides it with `STEEL_DECK`.
 
 **D3. The steel deck terrain.** `DataEnums.Terrain.STEEL_DECK` is appended (15), so every saved number stays.
-- It joins the lists of dry, walkable ground: `IslandLayout.WALKABLE`, `PoiPlacer.LAND_TERRAIN`, `IslandValidator.LAND` and `NpcPlacement.DRY`. Its glyph in the island text is `=` (`IslandLayoutWriter.EXTRA_TERRAIN_GLYPHS`).
+- It joins the lists of dry, walkable ground: `IslandLayout.WALKABLE`, `PoiPlacer.LAND_TERRAIN`, `IslandValidator.LAND` and `NpcPlacement.DRY`. Its glyph in the island text is `_` (`IslandLayoutWriter.EXTRA_TERRAIN_GLYPHS`).
 - It stays out of `IslandLayout.LAND` (where a secret piece hides), of the palm and plant lists and of the dig rules: nothing grows on steel and nothing is buried in it.
 - A fire may be lit on it: fires already allow any dry, walkable ground.
 - **Rejected: the wreck interior's planks (`WRECK_INTERIOR`)** as the deck. The terrain exists, has tiles and no rules, but it is a wooden ship's deck, kept for the freighter, and a weather buoy is steel.
@@ -41,7 +41,7 @@ What a chain variant can change today (`ChainVariantData`, `ChainVariants.genera
 **D4. The deck's art.** A tenth row of `plain.png` and a tenth block of `plain_shore.png`, recoloured cell for cell from the wreck interior's row and block (the planks' shapes already fit every corner and shore mask). The plank browns become steel greys of the master palette (`#9badb7`, `#847e87`, `#696a6a`, `#595652`), with rivet dots and a few rust flecks (`#8f563b`). `terrain_art.tres`: `layer_of[15] = Plain`, `plain_row[15] = 9`. The recolour is a script run once; the art check and the art unit tests read the new row like any other.
 
 **D5. The BUOY painter (`BuoyPainter.paint`).**
-- The deck is a disc: every cell whose squared distance to the centre is at most R², where R² is the largest of 9, 10 or 13 whose cell count (29, 37 or 45) lies in the chain's `land_cells`, picked by the land dice among those that fit.
+- The deck is a disc: every cell whose squared distance to the centre is at most R², where R² is one of 9, 10 or 13 whose cell count (29, 37 or 45) lies in the chain's `land_cells`, drawn by the land dice.
 - The centre lies within 3 tiles of the grid's middle, picked by the land dice.
 - Water within `shallows_width_tiles` (Chebyshev) of the deck is shallows, the hull's skirt; the rest is deep.
 - The landing's coast is `ReefRingPainter.lee_coast_cells` (the side facing the chain's lee), as on the bar.
@@ -51,7 +51,7 @@ What a chain variant can change today (`ChainVariantData`, `ChainVariants.genera
 - Its overrides (D1):
   - `layout_rule` BUOY, `landing_terrain` STEEL_DECK;
   - `land_cells` (29, 45), `land_fraction` (0.005, 0.05), `shallows_width_tiles` (1, 1);
-  - `far_end_walk_s` (0.5, 4), `raft_site_walk_s` (0.5, 3);
+  - `far_end_walk_s` (0.5, 4), `raft_site_walk_s` (0.25, 0.6), so the raft site lies a step or two from the landing, on the rim, never in the middle the mast needs;
   - `rolled_poi_count` (0, 0), so no rolled POI (the piling) is drawn, and `poi_count` (2, 2).
 - Its signature POI is the mast `mastil_de_la_boya`:
   - `ANY_LAND` on the deck, `anchor_min_water_tiles` 3 (the middle), a sign with `sign_look` `boya`;

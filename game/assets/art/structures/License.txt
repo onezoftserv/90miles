@@ -130,6 +130,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: sign_pilote.png (the piling off the final bar, 16x32: a concrete piling from a bridge that is gone, broken off at the top with two rusted rebars sticking out, standing in the flats, a small official board bolted across it with a red header and lines of text faded by salt and streaked with rust, green algae and the dark wet concrete at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
+Work: 90 Millas final buoy (la-boya)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: sign_boya.png (the mast of the weather buoy on the final approach, 16x32: a yellow-painted mast with an orange shaded side and two rust streaks, a dark lamp on top with a short antenna, a white panel with the fisherman's channel 68 painted in red, and a grey steel foot plate wet at its base). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
 Work: 90 Millas storm key (el-ciclon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

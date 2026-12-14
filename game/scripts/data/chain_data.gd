@@ -150,6 +150,9 @@ enum ShapeTurns { ARC, HOOK, ESE }
 @export var shape_transpose: bool = false
 ## reef-shapes: the name of the shape family this chain copy was dealt (empty on a template).
 @export var shape_family_id: StringName = &""
+## la-boya (island-generation "The landing terrain"): the ground the party lands on and the raft site
+## stands on, beside shallows on the lee coast; beach on every island but the buoy (its steel deck).
+@export var landing_terrain: DataEnums.Terrain = DataEnums.Terrain.BEACH
 ## Beach cells where arrivals land.
 @export var landing_cell_count: int = 4
 ## Largest distance in tiles between any two landing cells.

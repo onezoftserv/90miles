@@ -20,6 +20,7 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_radio.png" id="18_sign_radio"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_sticks.png" id="19_sign_sticks"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_pilote.png" id="28_sign_pilote"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sign_boya.png" id="90_sign_boya"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_slogan.png" id="20_sign_slogan"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/boat_deck_frames.tres" id="21_boat"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/launch_deck_frames.tres" id="25_launch"]
@@ -62,6 +63,7 @@ stills = Dictionary[StringName, Texture2D]({
 &"workbench": ExtResource("10_bench")
 })
 sign_looks = Dictionary[StringName, Texture2D]({
+&"boya": ExtResource("90_sign_boya"),
 &"pilote": ExtResource("28_sign_pilote"),
 &"radio": ExtResource("18_sign_radio"),
 &"slogan": ExtResource("20_sign_slogan"),

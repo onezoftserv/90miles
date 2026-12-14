@@ -2,7 +2,7 @@
 
 - [ ] 1.1 `ChainVariantData.generation_overrides` (design D1): `changes_generation()` counts them; `ChainVariants.generating` sets each on the copy last and reports one that did not take; `ContentValidator` reports a key that is no stored `ChainData` property or a value of another type.
 - [ ] 1.2 `ChainData.landing_terrain` (D2, default beach): the placer's landing and raft site and the validator's landing check read it.
-- [ ] 1.3 `DataEnums.Terrain.STEEL_DECK` appended (D3); joins `IslandLayout.WALKABLE`, `PoiPlacer.LAND_TERRAIN`, `IslandValidator.LAND`, `NpcPlacement.DRY`; glyph `=` in `IslandLayoutWriter.EXTRA_TERRAIN_GLYPHS`.
+- [ ] 1.3 `DataEnums.Terrain.STEEL_DECK` appended (D3); joins `IslandLayout.WALKABLE`, `PoiPlacer.LAND_TERRAIN`, `IslandValidator.LAND`, `NpcPlacement.DRY`; glyph `_` in `IslandLayoutWriter.EXTRA_TERRAIN_GLYPHS`.
 - [ ] 1.4 The deck's tiles (D4): a recolour of the wreck interior's row and shore block into a tenth row of `plain.png` and a tenth block of `plain_shore.png`; `terrain_art.tres` `layer_of` and `plain_row`; credits.
 - [ ] 1.5 `BuoyPainter` (D5) and its row in `IslandGenerator.PAINTERS`.
 

@@ -139,7 +139,9 @@ static func tickets(weight: float) -> int:
 ## its route rows follow the chain's in the table; its route count, when it names one, replaces the
 ## chain's. Nothing is taken away. (The generator keeps each POI its own distance from the ones placed
 ## before it, and the check after keeps each the distance of the one placed first, so a variant's POI
-## spaced no wider than the chain's first POIs goes before them and the two agree.)
+## spaced no wider than the chain's first POIs goes before them and the two agree.) la-boya: the
+## variant's generation overrides are set on the copy last, field by field (the buoy's painter, size,
+## landing and bands).
 static func generating(chain: ChainData, variant: ChainVariantData) -> ChainData:
 	if chain == null or variant == null or not variant.changes_generation():
 		return chain
@@ -167,6 +169,17 @@ static func generating(chain: ChainData, variant: ChainVariantData) -> ChainData
 	made.routes = rows
 	if variant.route_count.y > 0:
 		made.route_count = variant.route_count
+	# la-boya: the variant's overrides last, so they have the last word (the buoy's POI count). A value
+	# that did not take (a typed array or dictionary of other element types) is reported, never kept
+	# half-set; ContentValidator reports bad keys and types before a run gets here.
+	for key: StringName in variant.generation_overrides:
+		if ChainVariantData.KEPT_FIELDS.has(key):
+			push_error("chain-variants: %s's variant %s may not override %s" % [chain.id, variant.id, key])
+			continue
+		var value: Variant = variant.generation_overrides[key]
+		made.set(key, value)
+		if made.get(key) != value:
+			push_error("chain-variants: %s's variant %s could not set %s" % [chain.id, variant.id, key])
 	return made
 
 

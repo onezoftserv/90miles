@@ -7,10 +7,10 @@ extends RefCounted
 
 ## Ground an NPC stands on: dry, and walkable.
 ## el-manglar: the hardwood hammock is dry ground; nobody stands in the mangrove's roots. la-piedra:
-## the cliff tops are dry rock.
+## the cliff tops are dry rock. la-boya: so is the buoy's steel deck (Ramón waits there).
 const DRY: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
-	DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF,
+	DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF, DataEnums.Terrain.STEEL_DECK,
 ]
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## Beside a POI: at least this many cells from its anchor.
