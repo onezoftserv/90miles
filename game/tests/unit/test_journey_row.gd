@@ -1,7 +1,7 @@
 extends GutTest
 ## la-travesia, ui-shell "Journey row", with exactly 1 player, offline: the row sits under the clock
 ## at (152,20)-(380,30) and reads "Milla 0 de 90" on island 1, "Milla 20 de 90" on island 3 and
-## "Milla 66 de 90" on island 6, with a pip per stop (reached, current, ahead) at its mile and a land
+## "Milla 70 de 90" on island 6 (las-noventa-millas: the final bar), with a pip per stop (reached, current, ahead) at its mile and a land
 ## mark; mid-crossing the miles advance with the crossing's progress; arriving on an island that
 ## starts a new act shows the act's name for about 4 s; a sign note and a screen hide it.
 
@@ -114,12 +114,12 @@ func test_island_three_reads_mile_twenty() -> void:
 	assert_eq(row.stops(), [S.REACHED, S.REACHED, S.CURRENT, S.AHEAD, S.AHEAD, S.AHEAD] as Array[JourneyRow.Stop])
 
 
-func test_island_six_reads_mile_sixty_six() -> void:
+func test_island_six_reads_mile_seventy() -> void:
 	for index: int in range(2, 7):
 		_arrive(index)
 	var row := hud.journey_row
 	row.step(JourneyRow.ACT_SHOW_S + 0.1)
-	assert_eq(row.words(), "Milla 66 de 90")
+	assert_eq(row.words(), "Milla 70 de 90")
 	assert_eq(row.stops(), [S.REACHED, S.REACHED, S.REACHED, S.REACHED, S.REACHED, S.CURRENT] as Array[JourneyRow.Stop])
 
 

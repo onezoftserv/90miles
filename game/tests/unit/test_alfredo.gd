@@ -22,7 +22,7 @@ func test_he_is_content() -> void:
 	assert_eq(npc.category, NpcData.Category.COMPANION)
 	assert_eq(npc.age, 67)
 	var rule: NpcSpawnRuleData = npc.spawn_rules[0]
-	assert_eq([rule.min_island, rule.max_island], [5, 6], "a late reef cay")
+	assert_eq([rule.min_island, rule.max_island], [5, 5], "the last reef cay (las-noventa-millas: island 6 is the final bar)")
 	assert_eq(rule.stand_terrains, [DataEnums.Terrain.ROCK] as Array[DataEnums.Terrain], "on the rocks, where a lighthouse would be")
 	assert_almost_eq(rule.chance, 0.2, 0.0001)
 	var dayana := GameState.content.get_entry(&"npcs", &"dayana") as NpcData

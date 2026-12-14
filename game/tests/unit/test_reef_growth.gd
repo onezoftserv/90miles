@@ -1,7 +1,8 @@
 extends GutTest
 ## reef-growth "The growth table", "A reef grows along the journey", "Zones by stage", "One arc and
 ## a shortest spine", "Zones spread", "The tour grows", "Each stage has its fallback island" and
-## "The same reef on every peer". The reefs are islands 3 to 6 of the journey (ramp stages 1 to 4);
+## "The same reef on every peer". The reefs are islands 3 to 5 of the journey (ramp stages 1 to 3)
+## and a reef painted at island 6, the final bar's index (stage 4, as a fixture journey has it);
 ## each is generated from the template `reef_traps.tres` with the row of `island_growth.tres` its
 ## stage reads. Nothing here reads the party: walks and tours are a lone arrival's. The last test
 ## runs a real offline session with exactly 1 player (no hosting, no port, no second peer).
@@ -120,7 +121,10 @@ func test_the_growth_table_has_a_row_for_each_reef_stage() -> void:
 	assert_lt(rows[0].land_cells.y, chain.land_cells.y, "the first reef is smaller than the template's largest")
 	assert_gt(rows[3].land_cells.x, chain.land_cells.y, "the last is larger")
 	for index: int in INDEXES:
-		assert_eq(Journey.island_id(index), REEF, "island %d of the journey is a reef" % index)
+		# las-noventa-millas: island 6 is the final bar now; the fourth row stays for a reef painted
+		# at that index (a fixture journey, the bands' reef lane).
+		if not Journey.is_last(index):
+			assert_eq(Journey.island_id(index), REEF, "island %d of the journey is a reef" % index)
 		assert_eq(IslandGrowth.row(REEF, Journey.stage(index)), rows[index - 3], "island %d reads row %d" % [index, index - 2])
 
 

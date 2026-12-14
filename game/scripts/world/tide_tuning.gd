@@ -41,6 +41,22 @@ const STANDARD_PATH: String = "res://resources/tide_tuning.tres"
 @export_range(0.0, 1.0) var sweep_chance: float
 @export var sweep_units: int
 
+@export_group("The last tide")
+## las-noventa-millas: when the final bar's flood takes a step, as fractions of its chain's
+## `time_limit_s`, ascending, the last 1.0 (the bar is gone and the raft leaves with the tide).
+@export var flood_at: Array[float]
+## The cue each step plays, and how loud.
+@export var flood_sound_id: StringName
+@export var flood_sound_db: float
+## Seconds a step's line stays up.
+@export var flood_line_s: float
+## What this peer's player says at each step, in order (English falls back to Spanish).
+@export var flood_lines_es: PackedStringArray
+@export var flood_lines_en: PackedStringArray
+## The weather window's text once each step has come.
+@export var flood_hints_es: PackedStringArray
+@export var flood_hints_en: PackedStringArray
+
 
 ## The game's numbers.
 static func standard() -> TideTuning:
@@ -58,7 +74,35 @@ func problems() -> PackedStringArray:
 			found.append("turns_s must ascend inside one day")
 			break
 		last = turn
+	var before: float = 0.0
+	for fraction: float in flood_at:
+		if fraction <= before or fraction > 1.0:
+			found.append("flood_at must ascend inside (0, 1]")
+			break
+		before = fraction
+	if not flood_at.is_empty() and not is_equal_approx(flood_at[flood_at.size() - 1], 1.0):
+		found.append("flood_at must end at 1.0, the chain's time limit")
 	return found
+
+
+## las-noventa-millas: what this peer's player says as flood step `step` (1-based) comes, in `locale`;
+## "" before the first.
+func flood_line(step: int, locale: String = Habla.locale) -> String:
+	return _flood_pick(flood_lines_es, flood_lines_en, step, locale)
+
+
+## The weather window's text once flood step `step` has come, in `locale`; "" before the first.
+func flood_hint(step: int, locale: String = Habla.locale) -> String:
+	return _flood_pick(flood_hints_es, flood_hints_en, step, locale)
+
+
+func _flood_pick(es: PackedStringArray, en: PackedStringArray, step: int, locale: String) -> String:
+	if step <= 0 or es.is_empty():
+		return ""
+	var at: int = mini(step, es.size()) - 1
+	if locale == "en" and at < en.size() and not en[at].is_empty():
+		return en[at]
+	return es[at]
 
 
 ## `rolls` different rows of the cache's loot, by weight.
