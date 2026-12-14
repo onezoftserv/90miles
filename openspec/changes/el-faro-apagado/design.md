@@ -53,7 +53,7 @@ The layout keeps its chain id. A new `variant_id` meta holds the variant's id, a
 ### D2. The draw: after the dressing, on its own dice
 
 `ChainVariants.pick(chain, index, run_seed)` returns null for the standard. Run seed 0 always gives the standard, as the parajes do, so tests and dev scenes stay as drawn. Otherwise:
-- **The dice:** one `randf()` from `IslandSeeds.rng_for(run_seed, index, chain.id, 0, &"variant")`, times the total weight.
+- **The dice:** one integer roll, `randi_range(0, total - 1)`, from `IslandSeeds.rng_for(run_seed, index, chain.id, 0, &"variant")` over the tickets: each weight's thousandths (`ChainVariants.tickets`), as the POI picks draw. The generation draws no float (`test_island_seeds` bans `randf` in it; a first draft used one and the whole suite caught it).
 - **The walk:** through the standard, then each variant in list order. A weight of 0 or less is never drawn.
 
 `IslandSource.reef_island` calls `ChainVariants.apply` after `ParajeDresser.generated`:
@@ -124,7 +124,7 @@ Clients never fix on their own. A client's hold is the same intent every other i
 - **One rope:** the island always holds one, in the keeper's house, so a lone player is never stuck. Spending it on water instead of the raft is a real choice, made in the open.
 - **Papo ×2:** his REPAIR_SPEED, read as the wreck's bailing reads it.
 - **Fixed for the rest of the visit:** the well then draws as on the standard island.
-- **The weight, 0.35 against 1.0:** about one lighthouse key in four (0.35 / 1.35 = 26%). Island 4 offers the lighthouse on about 2 of 3 runs, and a party that takes it finds it dark about one time in four. That is rare enough that Caridad's absence feels like news, and common enough that the endings thread's letter gets read.
+- **The weight, 0.35 against 1.0:** about one lighthouse key in four (350 tickets of 1,350 = 26%; 92 of 400 run seeds at island 4). Island 4 offers the lighthouse on about 2 of 3 runs, and a party that takes it finds it dark about one time in four. That is rare enough that Caridad's absence feels like news, and common enough that the endings thread's letter gets read.
 
 ### D7. Telling
 
@@ -167,8 +167,8 @@ The table takes `--variant=<chain>:<id>`, which sets the pin, for the bands, and
 
 ## Risks / Trade-offs
 
-- [Seed 3, used by the lighthouse's tests (la-farera, la-leccion, el-faro solo), draws the dark lighthouse and loses Caridad] → computed for every seed the shipped tests use: run seed 3 draws it dark on the fixture journeys' island 2 (and standard on island 4), so the eight el-faro, la-farera and la-leccion files that need her pin the standard (`ChainVariants.pin(&"lighthouse_caridad", &"")` in `before_all`). The endings thread is told.
-- [`test_run_bot`'s seed 21 path passes the lighthouse at island 4 and may draw it dark] → seed 21 draws the standard there; the test passes unchanged.
+- [A run seed used by the lighthouse's tests (la-farera, la-leccion, el-faro solo) draws the dark lighthouse and loses Caridad] → the eight el-faro, la-farera and la-leccion files that need her pin the standard (`ChainVariants.pin(&"lighthouse_caridad", &"")` in `before_all`), whatever their seed draws, so a later change to the weights or the draw moves none of them. The endings thread is told.
+- [`test_run_bot`'s seed 21 path passes the lighthouse at island 4 and may draw it dark] → since the integer draw seed 21 draws it dark there; the careful bot never draws from that well on this seed and talks to nobody, so its run is the same to the second (stays 553, 501, 250, 240, 430, 42) and the test passes unchanged.
 - [The house's rope spent on the well leaves a raft short] → by design. The raft carries over from island to island, and the island's driftwood and routes stay.
 - [A variant island's hash differs from a build without variants] → every peer runs the same build, and the hash compare already refuses another build's island.
 - [A pin left set leaks into the next test] → `unpin_all()` in `after_each`, and the pin clears the cache.

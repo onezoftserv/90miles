@@ -12,7 +12,7 @@ const CHAIN: StringName = &"lighthouse_caridad"
 const DARK: StringName = &"apagado"
 ## Run seeds whose lighthouse key at island 4 draws the dark variant, and the standard (computed with
 ## ChainVariants.pick on the shipped weights; the tests below check them).
-const DARK_SEED: int = 6
+const DARK_SEED: int = 5
 const STANDARD_SEED: int = 1
 const INDEX: int = 4
 

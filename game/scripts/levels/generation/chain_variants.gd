@@ -35,26 +35,31 @@ static func pick(chain: ChainData, index: int, run_seed: int) -> ChainVariantDat
 		return chain.variant(_pins[chain.id])
 	if run_seed == 0:
 		return null
-	var standard: float = maxf(chain.variant_weight, 0.0)
-	var total: float = standard
+	# Whole tickets, a weight's thousandths, drawn with an integer roll as the POI picks are: the
+	# generation draws no float (IslandSeeds: the same numbers on every peer).
+	var standard: int = tickets(chain.variant_weight)
+	var total: int = standard
 	for listed: ChainVariantData in chain.variants:
 		if _drawable(listed):
-			total += listed.weight
-	if total <= 0.0:
+			total += tickets(listed.weight)
+	if total <= 0:
 		return null
-	var roll: float = IslandSeeds.rng_for(run_seed, index, chain.id, 0, STAGE).randf() * total
+	var roll: int = IslandSeeds.rng_for(run_seed, index, chain.id, 0, STAGE).randi_range(0, total - 1)
 	if roll < standard:
 		return null
 	roll -= standard
-	var last: ChainVariantData = null
 	for listed: ChainVariantData in chain.variants:
 		if not _drawable(listed):
 			continue
-		last = listed
-		if roll < listed.weight:
+		if roll < tickets(listed.weight):
 			return listed
-		roll -= listed.weight
-	return last
+		roll -= tickets(listed.weight)
+	return null
+
+
+## The raffle's tickets for `weight`: its thousandths, none for 0 or less.
+static func tickets(weight: float) -> int:
+	return maxi(0, roundi(weight * 1000.0))
 
 
 ## `island`, as `chain`'s island `index` of `run_seed`, made the variant the draw gives: its layout
@@ -145,4 +150,4 @@ static func pinned() -> bool:
 
 
 static func _drawable(listed: ChainVariantData) -> bool:
-	return listed != null and not listed.id.is_empty() and listed.weight > 0.0
+	return listed != null and not listed.id.is_empty() and tickets(listed.weight) > 0
