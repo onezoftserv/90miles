@@ -18,8 +18,8 @@ func test_tuning_file_loads_as_survival_tuning() -> void:
 	assert_not_null(tuning, "%s is a SurvivalTuning" % TUNING_PATH)
 
 
-func test_thirst_drains_6_per_min_at_rest() -> void:
-	assert_almost_eq(tuning.thirst_per_s, 6.0 * PER_MIN, 1e-6)
+func test_thirst_drains_6_9_per_min_at_rest() -> void:
+	assert_almost_eq(tuning.thirst_per_s, 6.9 * PER_MIN, 1e-6)
 
 
 func test_thirst_doubles_in_direct_sun() -> void:

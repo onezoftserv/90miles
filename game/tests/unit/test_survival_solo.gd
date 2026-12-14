@@ -3,6 +3,8 @@ extends GutTest
 ## player company at night, and the sandbar's coconuts carry one player through 2 days.
 ## Re-pinned 2026-12-10 (tuning-pass-1): the sandbar holds 7 coconuts, not 10, so the meters-only
 ## guarantee is 2 days on 4 of its 7 (it was 3 days on 9 of 10; a third day would take 9). A run leaves on the first night.
+## Re-pinned 2026-12-14 (la-sed, thirst 0.115/s): a day half in the sun costs 82.8 thirst (it was 72),
+## so the 2 days take 6 of the 7 (a third day would take 11).
 
 const M := DataEnums.Meter
 const P := DataEnums.DayPhase
@@ -83,7 +85,7 @@ func test_two_solo_days_on_the_sandbar_on_coconuts() -> void:
 	assert_gt(lowest[M.THIRST], 0.0, "thirst never runs out")
 	assert_gt(lowest[M.HUNGER], 0.0, "hunger never runs out")
 	assert_gte(coconuts_left, 0, "at most the sandbar's 7 coconuts")
-	assert_eq(coconuts_left, 3, "4 coconuts at the provisional rates")
+	assert_eq(coconuts_left, 1, "6 coconuts at the provisional rates")
 	assert_gte(lowest[M.MORALE], 20.0)
 	assert_false(hallucinated)
 	assert_false(meters.dead)

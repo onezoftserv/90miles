@@ -97,7 +97,7 @@ func test_the_last_stand_keeps_draining_thirst() -> void:
 	meters.downed_bonus_s = 20.0
 	_hit_zero()
 	_run(10.0)
-	assert_almost_eq(meters.thirst, 99.0, 0.01)
+	assert_almost_eq(meters.thirst, 98.85, 0.01, "0.115/s at rest")
 
 
 func test_downed_timer_bonus_lengthens_the_co_op_downed_timer() -> void:

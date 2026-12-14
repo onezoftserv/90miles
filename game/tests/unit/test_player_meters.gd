@@ -33,11 +33,11 @@ func _climate(phase: DataEnums.DayPhase, midday: bool = false) -> ClimateState:
 	return climate
 
 
-func test_body_in_the_midday_sun_loses_thirst_at_0_2_per_second() -> void:
+func test_body_in_the_midday_sun_loses_thirst_at_0_23_per_second() -> void:
 	var body := _spawn()
 	body.climate = _climate(P.DAY, true)
 	_step([body], 10.0)
-	assert_almost_eq(body.meters.thirst, 98.0, 0.01)
+	assert_almost_eq(body.meters.thirst, 97.7, 0.01)
 	assert_almost_eq(body.meters.heat, 7.5, 0.01, "heat rises in the midday sun")
 
 
@@ -50,7 +50,7 @@ func test_swimming_body_loses_thirst_at_x3() -> void:
 	body.intent = MoveIntent.create(Vector2.DOWN)
 	_step([body], 10.0)
 	assert_eq(body.movement_state, MovementStep.Move.SWIM)
-	assert_almost_eq(body.meters.thirst, 97.0, 0.01)
+	assert_almost_eq(body.meters.thirst, 96.55, 0.01, "0.115/s ×3 for 10 s")
 	assert_eq(body.meters.heat, 0.0, "water keeps heat down")
 
 
@@ -63,7 +63,7 @@ func test_body_on_a_shaded_cell_gets_no_sun() -> void:
 	_step([body], 10.0)
 	assert_true(grid.is_shaded(Vector2i(0, 0)))
 	assert_false(grid.is_shaded(Vector2i(1, 0)))
-	assert_almost_eq(body.meters.thirst, 99.0, 0.01, "base rate in the shade")
+	assert_almost_eq(body.meters.thirst, 98.85, 0.01, "base rate in the shade")
 	assert_eq(body.meters.heat, 0.0)
 
 
@@ -251,7 +251,7 @@ func test_downed_body_keeps_losing_thirst() -> void:
 	body.climate = _climate(P.DAWN)
 	body.meters.add(M.HEALTH, -100.0)
 	_step([body], 10.0, LONG_DT)
-	assert_almost_eq(body.meters.thirst, 99.0, 0.01)
+	assert_almost_eq(body.meters.thirst, 98.85, 0.01, "the base 0.115/s at dawn")
 
 
 func test_body_that_is_not_the_host_does_not_advance_its_meters() -> void:

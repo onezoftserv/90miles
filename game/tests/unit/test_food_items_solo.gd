@@ -3,7 +3,7 @@ extends GutTest
 ## and rum", "Which of the batch's drinks revive", "Eating the batch's foods" and "Opening canned
 ## food"): a solo player drinks and eats the new items through the host's use path and the meters
 ## move by the numbers of docs/ITEMS.md. Meters are ticked by hand in a context at rest at dawn,
-## so the only drain is the 0.1/s thirst and 0.05/s hunger of survival-meters.
+## so the only drain is the 0.115/s thirst and 0.05/s hunger of survival-meters.
 
 const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
 const M := DataEnums.Meter
@@ -72,11 +72,12 @@ func test_a_solo_player_drinks_seawater() -> void:
 	me.inventory.add(&"seawater_cup", 1)
 	assert_true(_use(&"seawater_cup"))
 	assert_almost_eq(me.meters.thirst, 60.0, 0.001, "+10 at once")
+	var drain: float = me.meters.tuning.thirst_per_s
 	_run(120.0)
-	# 120 s at rest drain 12; the seawater takes 30 more.
-	assert_almost_eq(me.meters.thirst, 60.0 - 12.0 - 30.0, 0.01)
+	# 120 s at rest drain 13.8; the seawater takes 30 more.
+	assert_almost_eq(me.meters.thirst, 60.0 - 120.0 * drain - 30.0, 0.01)
 	_run(10.0)
-	assert_almost_eq(me.meters.thirst, 18.0 - 1.0, 0.01, "the seawater loss is over")
+	assert_almost_eq(me.meters.thirst, 60.0 - 130.0 * drain - 30.0, 0.01, "the seawater loss is over")
 	assert_eq(me.inventory.count_id(&"seawater_cup"), 0)
 
 
@@ -90,12 +91,13 @@ func test_one_swig_of_rum() -> void:
 	assert_almost_eq(me.meters.morale, 65.0, 0.001)
 	assert_almost_eq(me.meters.energy, 40.0, 0.001)
 	assert_eq(me.inventory.slots[_slot_of(&"rum")].uses_left, 2, "two swigs left")
+	var drain: float = me.meters.tuning.thirst_per_s
 	_run(59.75)
-	assert_almost_eq(me.meters.thirst, 55.0 - 5.975, 0.01, "nothing but the drain before 60 s")
+	assert_almost_eq(me.meters.thirst, 55.0 - 59.75 * drain, 0.01, "nothing but the drain before 60 s")
 	_run(0.25)
-	assert_almost_eq(me.meters.thirst, 55.0 - 6.0 - 10.0, 0.01, "thirst -10 at 60 s")
+	assert_almost_eq(me.meters.thirst, 55.0 - 60.0 * drain - 10.0, 0.01, "thirst -10 at 60 s")
 	_run(30.0)
-	assert_almost_eq(me.meters.thirst, 39.0 - 3.0, 0.01, "once")
+	assert_almost_eq(me.meters.thirst, 55.0 - 90.0 * drain - 10.0, 0.01, "once")
 
 
 func test_a_well_cup_stands_up_a_solo_last_stand() -> void:

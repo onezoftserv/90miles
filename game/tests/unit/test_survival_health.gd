@@ -108,7 +108,7 @@ func test_revive_is_refused_once_dead() -> void:
 func test_thirst_and_hunger_keep_draining_while_downed() -> void:
 	_go_down()
 	_run(60.0)
-	assert_almost_eq(meters.thirst, 94.0, 0.01)
+	assert_almost_eq(meters.thirst, 93.1, 0.01, "6.9/min at rest")
 	assert_almost_eq(meters.hunger, 97.0, 0.01)
 
 

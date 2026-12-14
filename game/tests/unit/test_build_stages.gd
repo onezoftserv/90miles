@@ -34,7 +34,7 @@ func before_each() -> void:
 	body.player_input.enabled = false
 	body.auto_advance = false
 	body.global_position = site.global_position
-	# Dawn, out of the sun: thirst drains at its 0.1/s rest rate.
+	# Dawn, out of the sun: thirst drains at its 0.115/s rest rate.
 	island.climate.phase = DataEnums.DayPhase.DAWN
 	island.climate.midday = false
 
@@ -180,7 +180,7 @@ func test_solo_stage_at_dawn() -> void:
 	_hold(30.0)
 	assert_eq(site.stage_index(), 1, "the first stage is done")
 	assert_almost_eq(body.meters.energy, 70.0, 0.01)
-	assert_almost_eq(body.meters.thirst, 69.5, 0.01)
+	assert_almost_eq(body.meters.thirst, 69.05, 0.01, "30 s of 0.115/s rest drain and 0.25/s of work")
 
 
 # owner Q4 (a): at 0 energy the work goes on at a quarter speed and costs thirst only.
@@ -192,7 +192,7 @@ func test_out_of_strength() -> void:
 	_hold(10.0)
 	assert_almost_eq(_work_s(), 6.25, 0.03, "5 s, then 5 s at a quarter speed")
 	assert_almost_eq(body.meters.energy, 0.0, 0.0001)
-	assert_almost_eq(body.meters.thirst, 76.5, 0.03, "the thirst of every second held, and the rest drain")
+	assert_almost_eq(body.meters.thirst, 76.35, 0.03, "the thirst of every second held, and the rest drain")
 	assert_true(site.needs_strength(body), "the prompt asks for food")
 
 
@@ -230,7 +230,7 @@ func test_building_the_raft_in_the_sun() -> void:
 	body.meters.thirst = 80.0
 	_carry(6, 2, 3)
 	_hold(20.0)
-	assert_almost_eq(body.meters.thirst, 71.0, 0.01, "0.2/s in the sun and 0.25/s of work")
+	assert_almost_eq(body.meters.thirst, 70.4, 0.01, "0.23/s in the sun and 0.25/s of work")
 
 
 func test_a_raft_stage_costs_30_energy() -> void:
