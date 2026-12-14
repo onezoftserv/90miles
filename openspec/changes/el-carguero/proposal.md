@@ -2,7 +2,7 @@
 
 ## Why
 
-`el-faro` and `el-manglar` made islands 3 and 4 forks; islands 5 and 6 are still reefs on every run. The shipwreck reef (`docs/ISLANDS.md` §8) is the first far-band island: a 1960s freighter broken on a rocky key, its hull a camp for three decades of balseros, *¡Patria y Vida!* painted on it, painted over and painted again. Two threads already wait on it: Ramón's photo (`la-foto`) lies beside his son's blue raft, `balsa_del_hijo`, "for the shipwreck reef", and Yunior's uncle's watch (`los-encargos`) is El ahogado's, "on the beach below" the hull camp. This change builds it as a generated chain and makes island 5 a fork: the reef or the shipwreck reef.
+`el-faro` and `el-manglar` made islands 3 and 4 forks; islands 5 and 6 are still reefs on every run. The shipwreck reef (`docs/ISLANDS.md` §8) is the first far-band island: a 1960s freighter broken on a rocky key, its hull a camp for three decades of balseros, *¡Patria y Vida!* painted on it, painted over and painted again. Two threads already wait on it: Ramón's photo (`la-foto`) lies beside his son's blue raft, `balsa_del_hijo`, "for the shipwreck reef", and Yunior's uncle's watch (`los-encargos`) is El ahogado's, "on the beach below" the hull camp. This change builds it as a generated chain and puts it in island 5's pool: since `el-ciclon` island 5 is the reef or the storm key, and with the shipwreck reef the run seed deals two of the three.
 
 ## What Changes
 
@@ -12,7 +12,7 @@
 - **Routes:** the raft always; then one or two of the wreck repair (weighted 1.5: the hull is beside it), the fishing boat, the dolphins and the tarp sail.
 - **Threats:** land crabs at night; the reef's morays, reef sharks and El Tigre (their reef rules now name the shipwreck family too); the patrol never comes, as on every far island so far.
 - **Yunior's watch:** a new found-page row lays his uncle's watch beside the hull (from island 4, while Yunior is with the party), so the errand has a home on a path with no empty raft.
-- **The fork.** Island 5 (`journey.tres` stop 5) holds `reef_traps` or `wreck_freighter`, both offered, equal weights: the party picks at the arrow post on island 4.
+- **The fork.** Island 5 (`journey.tres` stop 5) holds `reef_traps`, `storm_family` and `wreck_freighter`, equal weights, two offered (as island 4 since `la-piedra`): the party picks at the arrow post on island 4.
 
 ## Capabilities
 

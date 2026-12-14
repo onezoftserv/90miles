@@ -4,7 +4,7 @@ extends GutTest
 ## standing as its signature (its text keeps the hull's `poi` line, its 3x3 camp is the island's
 ## shelter, nothing hides behind its art), the flotsam line, the palms and Ramón's son's blue raft
 ## beside it; a lone player finds a whole raft and the galley, camp and captain's things by the hull;
-## island 5 of the shipped journey offers the reef and the shipwreck reef, dealt both ways; land
+## island 5 of the shipped journey deals two of the reef, the storm key and the shipwreck reef; land
 ## crabs, morays, the reef sharks and the tiger shark come to it and the patrol never does; Yunior's
 ## two errands still have a home on it. The 1-player cases through the shell are in
 ## test_el_carguero_solo.gd.
@@ -133,21 +133,26 @@ func test_the_same_seed_gives_the_same_island() -> void:
 	assert_ne(_island(7).island_hash, _island(14).island_hash, "and another seed another island")
 
 
-func test_island_five_offers_the_reef_and_the_shipwreck_reef() -> void:
+# el-ciclon (2026-12-14) made island 5 the reef or the storm key; the shipwreck reef joins that pool,
+# so the run seed deals two of the three, as island 4 does since la-piedra.
+func test_island_five_deals_two_of_the_reef_the_storm_key_and_the_shipwreck_reef() -> void:
 	assert_eq(Journey.island_count(), 6, "the run stays six islands")
 	assert_eq(Journey.island_id(5), &"reef_traps", "the reef is still the main line")
-	assert_true(Journey.holds(5, CHAIN))
+	assert_eq(Journey.pool(5), [&"reef_traps", &"storm_family", CHAIN] as Array[StringName])
 	for index: int in [1, 2, 3, 4, 6]:
 		assert_false(Journey.holds(index, CHAIN), "the shipwreck reef is island 5's alone (%d)" % index)
-	assert_eq(Journey.offers(5, 0), [&"reef_traps", CHAIN] as Array[StringName], "seed 0 deals the main line first")
+	assert_eq(Journey.offers(5, 0), [&"reef_traps", &"storm_family"] as Array[StringName], "seed 0 deals the pool as drawn")
+	var wreck_offered: int = 0
 	var wreck_first: int = 0
-	for seed_value: int in range(1, 201):
+	for seed_value: int in range(1, 301):
 		var offers: Array[StringName] = Journey.offers(5, seed_value)
-		assert_eq(offers.size(), 2, "seed %d: both offered" % seed_value)
+		assert_eq(offers.size(), 2, "seed %d: two offered" % seed_value)
+		if offers.has(CHAIN):
+			wreck_offered += 1
 		if offers[0] == CHAIN:
 			wreck_first += 1
-	assert_gte(wreck_first, 70, "the shipwreck reef comes first often")
-	assert_lte(wreck_first, 130, "and so does the reef")
+	assert_gte(wreck_offered, 150, "the shipwreck reef is dealt often")
+	assert_gte(wreck_first, 70, "and comes first often")
 
 
 func test_the_sea_creatures_come_and_the_patrol_never_lands() -> void:

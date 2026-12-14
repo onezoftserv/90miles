@@ -11,7 +11,7 @@ Two built threads point at it. `la-foto` lays Ramón's photo beside `balsa_del_h
 **Goals:**
 
 - The shipwreck reef as a generated chain, the same on every peer, winnable with exactly 1 player offline.
-- Island 5 a fork: the reef or the shipwreck reef.
+- Island 5 deals two of the reef, the storm key (`el-ciclon`) and the shipwreck reef.
 - Homes on it for the threads that wait: Ramón's son's raft and Yunior's watch.
 - Data only beside one painter line: no new script, no network message.
 
@@ -62,7 +62,7 @@ Land crabs at night (their families gain shipwreck). The reef rules of the moray
 
 ### D7. The fork
 
-Island 5 (`journey.tres` stop 5) holds `reef_traps` (weight 1) or `wreck_freighter` (weight 1) and offers both; the party turns the arrow post on island 4. Island 5's mile (50), stage and act are the same either way. The `islands` main line is unchanged, so every test that sails the main line still lands on a reef.
+Island 5 (`journey.tres` stop 5) holds `reef_traps`, `storm_family` (`el-ciclon`) and `wreck_freighter`, weight 1 each, and offers two, so the run seed deals two of the three; the party turns the arrow post on island 4. Island 5's mile (52), stage and act are the same whichever is taken. The `islands` main line is unchanged, so every test that sails the main line still lands on a reef.
 
 ## Risks / Trade-offs
 
