@@ -80,7 +80,7 @@ const STILL_CLEAR_PX: float = 3.5 * TILE
 const STILL_PRESS_CLEAR_PX: float = 2.0 * InteractionPicker.REACH_PX + 4.0
 ## The tasks that go to a ground cell to make something there: a cell one of them is headed for is
 ## taken for the others, so two never plan the same cell.
-const GROUND_TASKS: Array[StringName] = [&"still", &"fire"]
+const GROUND_TASKS: Array[StringName] = [&"still", &"fire", &"dig"]
 ## A run that is still going after this much game time is reported as stalled.
 const DEADLINE_S: float = 7200.0
 ## A task that takes longer than this is dropped and its target is not tried again on this island.
@@ -98,7 +98,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"heading"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"heading", &"tie"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -125,6 +125,15 @@ const BLOCK_TILES: int = 10
 ## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
 ## stand-up once a crossing, and 25% less raft damage).
 const META_KEEPSAKES: Array[StringName] = [&"medalla_caridad", &"nudo_pescador"]
+## el-ciclon: the careful bot is in shelter this long before the storm key's hurricane comes in, on
+## top of the walk there, and sets out no later than SHELTER_LEAD_S before it whatever the walk.
+const SHELTER_MARGIN_S: float = 20.0
+const SHELTER_LEAD_S: float = 40.0
+const TIE_RECIPE: StringName = &"raft_amarrar"
+const PIT_RECIPE: StringName = &"hueco_a_mano"
+## el-ciclon: a pit by hand is dug only where no water lies within this many tiles: the surge climbs
+## three rings and fills a pit it reaches.
+const PIT_DRY_TILES: int = 3
 
 
 class Agent extends RefCounted:
@@ -156,6 +165,9 @@ class Agent extends RefCounted:
 	var sneaking: bool = false
 	## los-cuatro: the game second its hiding place is checked again.
 	var check_at_s: float = 0.0
+	## el-ciclon: the walk to the nearest roof in seconds, looked at again at `storm_check_s`.
+	var storm_walk_s: float = INF
+	var storm_check_s: float = -100.0
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -868,6 +880,9 @@ func _drive(agent: Agent, raid: bool) -> void:
 		return
 	if policy != Policy.IDLE and _slip(agent):
 		return
+	# el-ciclon: the storm key's hurricane sends the bot into shelter.
+	if policy != Policy.IDLE and _weather_storm(agent):
+		return
 	if policy != Policy.IDLE and not raid and _lie_low(agent):
 		return
 	if agent.repath:
@@ -1297,6 +1312,9 @@ func _choose(agent: Agent) -> void:
 		if shade != Vector2.INF:
 			_begin_wait(agent, shade, 20.0)
 			return
+	# el-ciclon: while the hurricane is warned the careful bot ties the raft down.
+	if _storm_errands(agent):
+		return
 	var raft := _raft()
 	# agua-dulce: with a nailon and a jug, every island starts with a still in the sun: nobody knows
 	# how long the stay will be, and the jug comes back before the launch.
@@ -1809,7 +1827,7 @@ func _run_task(agent: Agent) -> void:
 	if agent.task == &"shallows" and not _raid_on():
 		_clear(agent)
 		return
-	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover" and agent.task != &"lie_low":
+	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover" and agent.task != &"lie_low" and agent.task != &"shelter":
 		if agent.target != null and is_instance_valid(agent.target):
 			_bad[agent.target.get_instance_id()] = true
 		_note("peer %d gave up %s" % [agent.peer, agent.task])
@@ -1998,6 +2016,12 @@ func _run_task(agent: Agent) -> void:
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
 		&"launch":
 			_launch(agent)
+		&"tie":
+			_tie_here(agent)
+		&"shelter":
+			_shelter_here(agent)
+		&"dig":
+			_dig_here(agent)
 
 
 func _launch(agent: Agent) -> void:
@@ -2085,8 +2109,10 @@ func _walk(agent: Agent) -> bool:
 	if agent.path.is_empty():
 		body.intent = MoveIntent.new()
 		return true
-	# A full stride, or the part of one that lands on the waypoint.
-	var to: Vector2 = agent.path[0] - body.global_position
+	# A full stride, or the part of one that lands on the waypoint. el-ciclon: the storm's wind adds its
+	# push to the step, so the stride aims for the waypoint less what the wind carries the body.
+	var push_px: Vector2 = StormExposure.push(body.climate, session.terrain, _cell(body.global_position), body.storm_out_in_it()) * dt * TILE
+	var to: Vector2 = agent.path[0] - body.global_position - push_px
 	var exhausted: bool = body.meters.energy <= MovementModel.EXHAUSTED_EPSILON
 	var crouch: bool = agent.sneaking and not exhausted
 	var run: bool = agent.running and not exhausted and not crouch
@@ -2283,7 +2309,8 @@ func _own_still(agent: Agent) -> SolarStill:
 # site (one per agent); with one of them, fetch the other. False when there is nothing to do for a
 # still.
 func _set_still(agent: Agent) -> bool:
-	if game_s < _still_after_s or _own_still(agent) != null:
+	# el-ciclon: no still while the hurricane is warned or blowing: it takes whatever stands.
+	if game_s < _still_after_s or _own_still(agent) != null or _hurricane() != null:
 		return false
 	var body := agent.body
 	var has_nailon: bool = body.inventory.count_id(NAILON) > 0
@@ -2687,6 +2714,218 @@ func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
 			seen[next] = true
 			queue.append(next)
 	return Vector2.INF
+
+
+# --- el-ciclon: the storm key's hurricane --------------------------------------------------------
+
+# The island's hurricane while it is warned or blowing, else null.
+func _hurricane() -> HurricaneKeeper:
+	var keeper := HurricaneKeeper.of(session)
+	return keeper if keeper != null and keeper.sea_closed() else null
+
+
+# el-ciclon: the hurricane drives the bot. While it blows, a bot out in it makes for the nearest roof
+# at a run (the novice and the rusher go only then, when they see it come) and stays in shelter. While
+# it is warned, the careful bot sets out in time: the walk to the nearest roof and SHELTER_MARGIN_S
+# before the storm, and SHELTER_LEAD_S at the latest. A use under way is finished first. True while
+# this drives the body.
+func _weather_storm(agent: Agent) -> bool:
+	var keeper := _hurricane()
+	if keeper == null:
+		if agent.task == &"shelter" or agent.task == &"dig" or agent.task == &"tie":
+			_clear(agent)
+		return false
+	if agent.task == &"shelter" or agent.task == &"dig":
+		_run_task(agent)
+		return true
+	if agent.task == &"use":
+		return false
+	if not keeper.is_blowing() and (policy != Policy.ATTENTIVE or not _shelter_due(agent, keeper)):
+		return false
+	_clear(agent)
+	_take_shelter(agent, keeper)
+	_run_task(agent)
+	return true
+
+
+# el-ciclon: whether the careful bot must set out for shelter now (the walk is looked at once a
+# second).
+func _shelter_due(agent: Agent, keeper: HurricaneKeeper) -> bool:
+	var left_s: float = keeper.warned_left_s()
+	if left_s <= SHELTER_LEAD_S:
+		return true
+	if game_s >= agent.storm_check_s:
+		agent.storm_check_s = game_s + 1.0
+		agent.storm_walk_s = _walk_s(agent.body, _roof_near(agent.body))
+	return left_s <= agent.storm_walk_s + SHELTER_MARGIN_S
+
+
+# el-ciclon: the way into shelter: the nearest roof (or a pit dug already); for the careful bot while
+# the storm is still warned and the roof is farther than the time left, a pit by hand on the nearest
+# dune clear of the surge that it can walk to and dig in time. In shelter already, it stays where it
+# stands.
+func _take_shelter(agent: Agent, keeper: HurricaneKeeper) -> void:
+	var body := agent.body
+	var roof: Vector2 = _roof_near(body)
+	if policy == Policy.ATTENTIVE and keeper.is_warned():
+		var left_s: float = keeper.warned_left_s()
+		var pit := GameState.content.get_entry(&"recipes", PIT_RECIPE) as RecipeData
+		if roof == Vector2.INF or _walk_s(body, roof) > left_s:
+			var dune: Vector2 = _pit_spot(body)
+			if dune != Vector2.INF and body.meters.energy >= pit.ground_energy and _walk_s(body, dune) + body.crafter.recipe_time(pit) < left_s:
+				_begin(agent, &"dig", null, dune)
+				if agent.task == &"dig":
+					_note("peer %d: digs a pit by hand, %.0f s before the storm" % [agent.peer, left_s])
+					return
+				_clear(agent)
+	_begin_shelter(agent, roof if roof != Vector2.INF else body.global_position)
+	agent.running = keeper.is_blowing() and body.meters.energy > WADE_ENERGY
+	if trace:
+		_note("peer %d: shelter at %s" % [agent.peer, _cell(agent.goal)])
+
+
+func _begin_shelter(agent: Agent, at: Vector2) -> void:
+	agent.task = &"shelter"
+	agent.target = null
+	agent.goal = at
+	agent.task_s = 0.0
+	agent.hold_s = 0.0
+	agent.arrived = false
+	agent.path = _path(agent.body.global_position, at, agent.body.meters.energy)
+
+
+# el-ciclon: in shelter: still under the roof or down in the pit, eating and drinking only what it
+# carries, where it stands. Not sheltered where it arrived (a pit the surge filled): it looks again.
+func _shelter_here(agent: Agent) -> void:
+	var body := agent.body
+	body.intent = MoveIntent.new()
+	if not session.terrain.is_sheltered(_cell(body.global_position)):
+		agent.hold_s += dt
+		if agent.hold_s > 1.0:
+			_clear(agent)
+		return
+	agent.hold_s = 0.0
+	var meters := body.meters
+	if meters.thirst < drink_at and _use_carried(agent, DataEnums.Meter.THIRST):
+		return
+	if (meters.hunger < eat_at or meters.energy < energy_at) and _use_carried(agent, DataEnums.Meter.HUNGER):
+		return
+
+
+# el-ciclon: eats or drinks what the bot carries for `meter`, where it stands (no walk out of the
+# gulls' sight, which would take it out of shelter). False with nothing carried that goes through now.
+func _use_carried(agent: Agent, meter: DataEnums.Meter) -> bool:
+	var slot: int = _carried_source(agent.body, meter)
+	if slot < 0:
+		return false
+	_begin_use(agent, slot, _source_use)
+	if agent.task == &"use":
+		agent.goal = agent.body.global_position
+		agent.arrived = true
+		agent.path.clear()
+	return true
+
+
+# el-ciclon: at the dune: nothing in hand, the pit's hold, the pit; then down into it. A pit that does
+# not go (a cell taken since) sends the bot for the roof.
+func _dig_here(agent: Agent) -> void:
+	var body := agent.body
+	var recipe := GameState.content.get_entry(&"recipes", PIT_RECIPE) as RecipeData
+	body.held_slot = -1
+	body.intent = MoveIntent.new()
+	agent.hold_s += dt
+	if agent.hold_s < body.crafter.recipe_time(recipe):
+		return
+	var made: Node2D = body.crafter.make_on_ground(body.position)
+	_note("peer %d: %s pit by hand at %s" % [agent.peer, "a" if made != null else "no", _cell(body.global_position)])
+	var at: Vector2 = body.global_position if made != null else _roof_near(body)
+	_clear(agent)
+	_begin_shelter(agent, at if at != Vector2.INF else body.global_position)
+
+
+# el-ciclon: the careful bot's errand while the hurricane is warned: the raft tied down while the ties
+# are open (its 2 rope carried or fetched; one bot at it). True when it gave the agent a task.
+func _storm_errands(agent: Agent) -> bool:
+	if policy != Policy.ATTENTIVE:
+		return false
+	var keeper := _hurricane()
+	var raft := _raft()
+	if keeper == null or not keeper.is_warned() or raft == null:
+		return false
+	var recipe := GameState.content.get_entry(&"recipes", TIE_RECIPE) as RecipeData
+	if not raft.refusal(recipe).is_empty():
+		return false
+	for other: Agent in agents:
+		if other != agent and other.task == &"tie":
+			return false
+	if agent.body.inventory.count_id(ROPE) >= int(recipe.inputs.get(ROPE, 2)):
+		_begin(agent, &"tie", raft, raft.work_point.global_position)
+		return agent.task == &"tie"
+	var rope := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == ROPE)
+	if rope == null:
+		return false
+	_begin_pickup(agent, rope)
+	return true
+
+
+# el-ciclon: at the raft's work point: the tie's job opened (its rope go in) and held until it is done.
+# Refused (the ties closed, another job open) or done: the task ends.
+func _tie_here(agent: Agent) -> void:
+	var raft := agent.target as Raft
+	var body := agent.body
+	if raft.tied:
+		_note("peer %d: raft tied down" % agent.peer)
+		_clear(agent)
+		return
+	if agent.hold_s <= 0.0 and raft.job == null and not session.craft_for(agent.peer, TIE_RECIPE, session.get_path_to(raft)):
+		_clear(agent)
+		_begin_wait(agent, body.global_position, 2.0)
+		return
+	if raft.job == null or String(raft.job.recipe.id) != String(TIE_RECIPE) or agent.hold_s > 20.0:
+		_clear(agent)
+		return
+	# Press on the job (deposit and start), keep holding while it is worked.
+	body.intent = MoveIntent.new() if agent.hold_s <= 0.0 else MoveIntent.create(Vector2.ZERO, false, false, true)
+	agent.hold_s += dt
+
+
+# el-ciclon: the centre of the nearest cell by walking that shelters from the storm (a roof, or a pit
+# dug already), never a landmark's own cell; Vector2.INF when none can be walked to.
+func _roof_near(body: PlayerBody) -> Vector2:
+	var anchors: Dictionary[Vector2i, bool] = {}
+	for id: StringName in _built.poi_cells:
+		anchors[_built.poi_cells[id]] = true
+	return _nearest_cell(body, func(cell: Vector2i) -> bool:
+		return session.terrain.is_sheltered(cell) and not anchors.has(cell))
+
+
+# el-ciclon: the nearest dune cell by walking with no water within PIT_DRY_TILES (the surge's reach),
+# or Vector2.INF.
+func _pit_spot(body: PlayerBody) -> Vector2:
+	return _nearest_cell(body, func(cell: Vector2i) -> bool:
+		if session.terrain.terrain_at(cell) != DataEnums.Terrain.DUNE:
+			return false
+		for dy: int in range(-PIT_DRY_TILES, PIT_DRY_TILES + 1):
+			for dx: int in range(-PIT_DRY_TILES, PIT_DRY_TILES + 1):
+				if TerrainQuery.is_water(session.terrain.terrain_at(cell + Vector2i(dx, dy))):
+					return false
+		return true)
+
+
+# el-ciclon: seconds to walk from `body` to `at` along the bot's way there (INF with none).
+func _walk_s(body: PlayerBody, at: Vector2) -> float:
+	if at == Vector2.INF:
+		return INF
+	var points: Array[Vector2] = _path(body.global_position, at, body.meters.energy)
+	if points.is_empty() and body.global_position.distance_to(at) > PlayerBody.HOLD_REACH_PX:
+		return INF
+	var length: float = 0.0
+	var from: Vector2 = body.global_position
+	for point: Vector2 in points:
+		length += from.distance_to(point)
+		from = point
+	var speed: float = MovementModel.WALK_SPEED * maxf(body.meters.speed_factor(), 0.25)
+	return length / TILE / speed
 
 
 # --- reading the game ---------------------------------------------------------------------------
