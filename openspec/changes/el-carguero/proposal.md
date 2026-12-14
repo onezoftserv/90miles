@@ -7,7 +7,7 @@
 ## What Changes
 
 - **A new chain, `wreck_freighter`** (family shipwreck, far band, layout rule `FREIGHTER`, boss El Tigre). The reef's painter with its own numbers: a long, narrow rocky key (96×72 grid, 1,300–1,700 land cells), a rock shore with a little beach on the west lee, rock and scrub inside. The same size at any index.
-- **The freighter's hull** (`casco_carguero`, the signature): a standing POI on the rock beside the water. Its 3×3 camp is the island's only shade, drawn as the rusted hull with its graffiti and a blue tarp over the camp. Around it lie the galley (8 nails, 3 cans of food, the caldero), the camp (2 cloth, a rope) and the captain's binoculars.
+- **The freighter's hull** (`casco_carguero`, the signature): a standing POI on the rock shore, 5 tiles from the water. Its 3×3 camp is the island's only shade, drawn as the rusted hull with its graffiti and a blue tarp over the camp. Around it lie the galley (8 nails, 3 cans of food, the caldero), the camp (2 cloth, a rope) and the captain's binoculars.
 - **Four POIs:** the hull, the flotsam line, the palms and Ramón's son's raft on the rock shore. With beach and shore driftwood and scrub grass a lone player has a whole raft.
 - **Routes:** the raft always; then one or two of the wreck repair (weighted 1.5: the hull is beside it), the fishing boat, the dolphins and the tarp sail.
 - **Threats:** land crabs at night; the reef's morays, reef sharks and El Tigre (their reef rules now name the shipwreck family too); the patrol never comes, as on every far island so far.

@@ -40,9 +40,9 @@ Two built threads point at it. `la-foto` lays Ramón's photo beside `balsa_del_h
 
 `IslandGenerator.PAINTERS` maps `FREIGHTER` to `ReefRingPainter`, as `el-faro` did for the lighthouse. The template gives a long spine (40–56 tiles, bend 20–80°) with a narrow half-width (8–11), a 96×72 grid and 1,300–1,700 land cells: a thin rocky key. A rock shore (shore terrain rock) with a little beach on the west lee (2–3), and inside six parts rock to four of scrub. No growth row and no shape row: the same size wherever it is dealt. **Why:** a new chain with an existing painter is data (island-generation "Chain template as data"); a painter that lays decks and holds would be the rotten-decks change.
 
-### D2. The hull stands on the rock beside the water
+### D2. The hull stands on the rock shore, 5 tiles from the water
 
-`casco_carguero` is a standing POI (`stands`, `rows_behind` 3, `shade_tiles` 1, `min_distance` 10), placed on rock with at least 3 tiles of water near it (`anchor_terrain` rock, `anchor_min_water_tiles` 3): aground. Its art is 48×48 like the keeper's house, so it rises three rows behind its base and the placer keeps those cells free of pick-ups. Its shaded cells are the island's shelter, and `shelter_art.tres` draws `casco_carguero.tscn` there by the chain id (`shelters` and `hut_shade`), so the hull covers its camp exactly as the house covers its porch. **Why:** the hull camp is the place three decades of balseros slept; the shelter is the island's sleeping place.
+`casco_carguero` is a standing POI (`stands`, `rows_behind` 3, `shade_tiles` 1, `min_distance` 10), placed on rock 5 tiles from the water (`anchor_terrain` rock, `anchor_min_water_tiles` 5, as the keeper's house): aground on the rocky shore, with its back on land. A first draft kept it 3 tiles from the water, and seed 2 put the top row of its art over the sea. Over 200 seeds every island generated (1.23 attempts on average, no fallback), the hull's back stood on land every time, a lone player had a whole raft every time, and the rolled routes came up as the wreck repair 104 times, the dolphins 78, the fishing boat 65 and the sail 55. Its art is 48×48 like the keeper's house, so it rises three rows behind its base and the placer keeps those cells free of pick-ups. Its shaded cells are the island's shelter, and `shelter_art.tres` draws `casco_carguero.tscn` there by the chain id (`shelters` and `hut_shade`), so the hull covers its camp exactly as the house covers its porch. **Why:** the hull camp is the place three decades of balseros slept; the shelter is the island's sleeping place.
 
 ### D3. What lies by the hull
 
@@ -58,7 +58,7 @@ Land crabs at night (their families gain shipwreck). The reef rules of the moray
 
 ### D6. Ramón's son's raft and Yunior's watch
 
-`balsa_del_hijo` is guaranteed, so `la-foto`'s photo finds its first home here from island 4 on. `found_pages.tres` gains a row: the watch beside `casco_carguero` (from island 4, once a run, while `companion_yunior_alive`), before the row beside `balsa_vacia`. Rows that lay the same item share their count and the first matching row on an island lays it, so a run still finds one watch: beside the hull on the wreck, beside an empty raft elsewhere. **Why:** the watch is El ahogado's, "on the beach below" the hull camp; the freighter has no empty raft, so without a row the errand would vanish on this path.
+`balsa_del_hijo` is guaranteed, so `la-foto`'s photo finds its first home here from island 4 on. `found_pages.tres` gains a row: the watch beside `casco_carguero` (from island 4, once a run, while `companion_yunior_alive`), after the row beside `balsa_vacia`. Rows that lay the same item share their count and the first matching row on an island lays it, so a run still finds one watch: beside the hull on the wreck, beside an empty raft elsewhere. **Why:** the watch is El ahogado's, "on the beach below" the hull camp; the freighter has no empty raft, so without a row the errand would vanish on this path.
 
 ### D7. The fork
 
@@ -72,4 +72,12 @@ Island 5 (`journey.tres` stop 5) holds `reef_traps` (weight 1) or `wreck_freight
 
 ## Bands
 
-To record once the run bot has crossed it: seeds 1–40 solo and 1–20 four with `--heading=main` and `--heading=wreck_freighter`.
+Run bot, careful policy (`attentive --sight=11`), seeds 1–20, on this branch:
+
+| Heading | Solo wins | Four wins | Solo losses |
+| --- | --- | --- | --- |
+| `main` (every fork the reef) | 5 / 20 | 10 / 20 | thirst 11, drowning, land crab, moray, crab raid |
+| `wreck_freighter+main` (the wreck on island 5, the reef elsewhere) | 11 / 20 | | thirst 7, drowning 2 |
+| `wreck_freighter` (the wreck on 5, each other fork the deal's first) | 13 / 20 | 14 / 20 | thirst 3, drowning 2, devuelto, El Viejo |
+
+The paired row (`main` against `wreck_freighter+main`, the same seeds with only island 5 changed) says a solo run that takes the wreck on island 5 wins more often than one that stays on the reef. Every wreck run crossed the island; no run was lost on it. The likely reasons: a reef on island 5 is a grown, thinned stage (reef growth and el-recorte), while the wreck has no growth row, and it lays the caldero and three cans by the hull. No number was tuned here: the difficulty task owns that call, and it may want to thin the wreck's loot or give it a growth row.

@@ -77,4 +77,4 @@ while_flag = &"companion_yunior_alive"
 
 [resource]
 script = ExtResource("2_table")
-pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_casco"), SubResource("Page_reloj_del_tio"), SubResource("Page_calafateo_campo"), SubResource("Page_foto_campo"), SubResource("Page_reloj_campo")])
+pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_del_tio"), SubResource("Page_calafateo_campo"), SubResource("Page_foto_campo"), SubResource("Page_reloj_campo"), SubResource("Page_reloj_casco")])
