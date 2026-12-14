@@ -9,6 +9,7 @@ caras-propias: the other six companions' heads are recipe parts too, held to the
 el-chama: the recipe's figure parts (the boy's body and outfit) are the tracked grown sheets with
 three torso rows out of each walk frame and every pose made by the boy's rules; Yunior's head is
 drawn over the boy's body, and the builder refuses a figure part it cannot make.
+la-farera: Caridad's grey bun, Dayana's rows recoloured, sits beside Dayana's head in the recipe.
 
 Run: python -I -m pytest -q tools/art
 """
@@ -34,9 +35,10 @@ BODY = png.read_png(PARTS / "body_man.png")
 ## walk and hair_5 moves on its own, so the method does not claim them.
 BOBBED_HAIRS = ("hair_1", "hair_2", "hair_4", "hair_6", "hair_7", "hair_cap")
 SWAYING_HAIRS = ("hair_0", "hair_3", "hair_5")
-## caras-propias: the other six companions' heads follow Papo's flask in the recipe.
+## caras-propias: the other six companions' heads follow Papo's flask in the recipe. la-farera:
+## Caridad's head sits beside Dayana's.
 COMPANION_PARTS = (
-    "hair_papo", "hair_dayana", "hair_el_chino", "item_flask_papo",
+    "hair_papo", "hair_dayana", "hair_caridad", "hair_el_chino", "item_flask_papo",
     "hair_yusnavy", "hair_tania", "hair_marisol", "hair_alfredo", "hair_tomas", "hair_yunior",
 )
 ## The layer each part's .tres names, by id prefix (LookPart.Layer: OUTFIT 1, HAIR 2, ITEM 3).
@@ -105,7 +107,7 @@ class MethodTest(unittest.TestCase):
 
 
 class TrackedTest(unittest.TestCase):
-    def test_the_recipe_holds_the_nine_heads_and_papos_flask(self):
+    def test_the_recipe_holds_the_ten_heads_and_papos_flask(self):
         self.assertEqual(tuple(p["id"] for p in _recipe()), COMPANION_PARTS)
 
     def test_the_tracked_companion_parts_are_the_recipes(self):
