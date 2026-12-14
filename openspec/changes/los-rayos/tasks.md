@@ -28,7 +28,7 @@
 - [x] 4.3 Run bot: every policy but the novice crouches while a strike is marked within 2 tiles; the table's `--lightning=0` (D12); verify: a careful run on a storm seed shows no lightning death with the crouch on, and `test_run_bot.gd` passes
 - [x] 4.4 Bands: frozen worktree, the first 40 run seeds, heading `storm_family+main`, careful L against N, veteran L, no-still L, four L and N, novice L (D13); record the table in design.md; tune only lightning's numbers if L is out of band and N is not
 - [x] 4.5 Docs: `docs/BESTIARY.md` lightning row (as built), `docs/ISLANDS.md` storm key (lightning built as), `docs/REFERENCE_DST.md` "Lightning" (what was borrowed), `TASKS.md` (the entry; content-batch-7's lightning struck); verify: they name what shipped
-- [ ] 4.6 Import twice, smoke run, the affected unit tests, the art tests and `openspec validate los-rayos`; verify: all clean
+- [x] 4.6 Import twice, smoke run, the affected unit tests, the art tests and `openspec validate los-rayos`; verify: all clean
 
 ## Workflow follow-up
 

@@ -9,7 +9,7 @@ See proposal.md for why. What the game already has that this change leans on:
 - The host simulates every player from the `MoveIntent` its peer sends, so the host knows each body's `intent.crouch`; crouching in water is a dive.
 - `WeatherData` has a HAZARD kind, a DURING_STATE trigger (`requires_weather_ids`, `chance`, `chance_scope`), the hazard STRIKE_TALLEST, `hazard_damage`, `hazard_interval_s` and the tell WARNING_MARKER. No script reads any of them. `WeatherCycle` only rolls PHASE_ROLL states and breaks PRESSURE ones, so a DURING_STATE weather in the folder is known to the sky but never becomes its weather.
 - A one-off harm is `SurvivalMeters.harm(amount, cause)` (the cliff fall). A cause needs a `DeathCause` id, a label and lines in `death_one_liners.tres`.
-- The casuarina grove (`casuarinas`) is a guaranteed standing POI on every storm key (`layout.poi_cells`), drawn tall (two rows behind its anchor). The storm key has no palms and no creatures.
+- The casuarina grove (`casuarinas`) is a guaranteed standing POI on every storm key (`layout.poi_cells`), drawn tall (two rows behind its anchor). The storm key has no palms.
 - `NightDarkness` is a CanvasLayer at layer 1, above the world and below the run's HUD (3); the hurricane makes the island as dark as night. `KeyWestGlow` already draws at layer 2. `HurtCues.reduce_flashes` carries "Reducir destellos".
 - `RunSounds` already plays thunder now and then while a squall blows. The sound bank has `thunder` and a far level (`thunder_far_db`).
 - `VariantWatch` (run HUD) shows how a line is said to this peer only: a bubble over its own player, or the notice row when it cannot speak.
