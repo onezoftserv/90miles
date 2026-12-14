@@ -525,6 +525,10 @@ func _samples(elem_hint: String, depth: int, problems: PackedStringArray, where:
 		TYPE_OBJECT:
 			var first := _sample_resource(detail, depth + 1, problems, where)
 			return [first] if first != null else []
+		TYPE_NIL:
+			# la-boya: a Variant element (ChainVariantData.generation_overrides values): two of
+			# the kinds an override holds, each kept with its own type through the round trip.
+			return [2.5, Vector2(4.5, 5.5)]
 	problems.append("%s: no sample elements for %s" % [where, elem_hint])
 	return []
 
