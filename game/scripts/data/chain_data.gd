@@ -1,7 +1,9 @@
 class_name ChainData
 extends ContentData
-## One playable island layout (a chain variant): family, band, run slot, landmass and layout
-## rule, POI and route tables, boss, hazards, ambient items, texts and the crossing out.
+## One playable island layout: family, band, run slot, landmass and layout rule, POI and route
+## tables, boss, hazards, ambient items, texts and the crossing out. el-faro-apagado: its `variants`
+## (ChainVariantData) are drawn per visit against the standard's `variant_weight`; a variant changes
+## only what it lists, and the island keeps this chain's id (ChainVariants).
 ## Files live in game/resources/chains/. Sources: ISLANDS, island-generation and crossing specs.
 ## Creature lists, weather weights and NPC exclusions live on the spawn rules and WeatherData.
 
@@ -60,9 +62,10 @@ enum CrossingEvent {
 @export_multiline var description_en: String = ""
 
 @export_group("Run")
-## Chain family shared by both variants; used by the run graph, filters and carry-over.
+## Chain family; used by the run graph, filters and carry-over.
 @export var family: DataEnums.ChainFamily = DataEnums.ChainFamily.SANDBAR
-## Weight when picking a variant of the family.
+## el-faro-apagado: the standard's weight in the draw against this chain's `variants` (each variant
+## its own weight); with no variants the island is always the standard.
 @export var variant_weight: float = 1.0
 ## Distance band of the chain.
 @export var distance_band: DataEnums.DistanceBand = DataEnums.DistanceBand.MID
@@ -174,7 +177,7 @@ enum ShapeTurns { ARC, HOOK, ESE }
 @export var rolled_poi_count: Vector2i = Vector2i(-1, -1)
 ## POI ids always placed.
 @export var guaranteed_poi_ids: Array[StringName] = []
-## POI id of the variant's signature; also guaranteed.
+## POI id of the chain's signature; also guaranteed.
 @export var signature_poi_id: StringName = &""
 
 @export_group("Routes")
@@ -218,6 +221,11 @@ enum ShapeTurns { ARC, HOOK, ESE }
 ## Run flags set on arrival (flag names, not content ids).
 @export var flags_on_enter: Array[StringName] = []
 
+@export_group("Variants")
+## el-faro-apagado (island-generation "Chain variants"): the variants drawn per visit against the
+## standard (`variant_weight`); the lighthouse key's dark lighthouse.
+@export var variants: Array[ChainVariantData] = []
+
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
@@ -227,3 +235,13 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"boss_id": &"creatures",
 		&"poi_walk_s": &"pois",
 	}
+
+
+## el-faro-apagado: the variant of this chain with `variant_id`, or null (the standard, or none listed).
+func variant(variant_id: StringName) -> ChainVariantData:
+	if variant_id.is_empty():
+		return null
+	for listed: ChainVariantData in variants:
+		if listed != null and listed.id == variant_id:
+			return listed
+	return null

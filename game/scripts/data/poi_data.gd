@@ -144,6 +144,11 @@ enum Vantage {
 @export var seconds_per_cup: float = 0.0
 ## The water must be boiled before drinking.
 @export var water_needs_boiling: bool = false
+## el-faro-apagado (island-generation "Fixing the broken well"): what a broken fitting of this POI takes
+## to fix (one of it, spent by the fix: the well's rope); empty means it cannot be fixed.
+@export var fix_item_id: StringName = &""
+## Seconds of holding interact to fix it, before a companion who mends faster shortens it.
+@export var fix_hold_s: float = 0.0
 
 @export_group("Services")
 ## Services offered; STORM_SHELTER is the only home of hurricane shelter.
@@ -161,4 +166,5 @@ enum Vantage {
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"water_item_id": &"items",
+		&"fix_item_id": &"items",
 	}
