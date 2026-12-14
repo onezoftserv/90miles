@@ -195,7 +195,8 @@ func test_the_water_drawn_at_a_fitting_is_the_well_and_the_quarry() -> void:
 		if poi.is_drawn_water():
 			drawn.append(id)
 	drawn.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	assert_eq(drawn, [QUARRY, &"lighthouse_well"] as Array[StringName], "a time per cup, or a capacity that stands")
+	# el-hotel: any standing POI with water is drawn at its fitting (the resort's pool, endless).
+	assert_eq(drawn, [QUARRY, &"lighthouse_well", &"piscina"] as Array[StringName], "a time per cup, or water that stands")
 	var quarry := catalog.get_entry(&"pois", QUARRY) as PoiData
 	assert_eq(quarry.water_item_id, RAIN, "rain gathered over the years")
 	assert_eq(quarry.water_capacity_cups, 20)
