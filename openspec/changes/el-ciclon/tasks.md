@@ -33,11 +33,11 @@
 
 ## 5. The run bot and the checks
 
-- [ ] 5.1 Bot: tie the raft when it has or can get 2 rope, walk to the house or dig by hand, wait out the storm, rebuild a smashed raft; `--heading=storm_family+main`; verify: a storm-key heading run of seeds 1–10 crosses island 5 alive on most seeds and `test_run_bot.gd` passes (re-pin if the fork moves its seed)
+- [x] 5.1 Bot: tie the raft when it has or can get 2 rope, walk to the house or dig by hand, wait out the storm, rebuild a smashed raft; `--heading=storm_family+main`; verify: a storm-key heading run of seeds 1–10 crosses island 5 alive on most seeds and `test_run_bot.gd` passes (re-pin if the fork moves its seed)
 - [x] 5.2 `test_el_ciclon_solo.gd` (1 player, offline, through the shell: the warning and Rosita, a hand-dug pit, the push, the harm, the surge, a tied and an untied raft, the refused launch, the aftermath, the house) and `test_el_ciclon_net.gd` (host and client: the same storm and surge, a client's push predicted, the harm on the host, the tie seen, a joiner mid-storm); verify: both pass
 - [x] 5.3 Bands: seeds 1–40 solo (careful, no-still, veteran, novice) and 1–20 four with `--heading=storm_family+main` and `--heading=main`; record in design.md, tune the harm or the warning if out of band
 - [x] 5.4 Docs: `docs/ISLANDS.md` §7 "Built as", `docs/BESTIARY.md` hurricane row, `docs/GAME_DESIGN.md` hurricane row, `TASKS.md`; verify: they name what shipped
-- [ ] 5.5 Import twice, smoke run, the affected unit tests and `openspec validate el-ciclon`; verify: all clean
+- [x] 5.5 Import twice, smoke run, the affected unit tests and `openspec validate el-ciclon`; verify: all clean
 
 ## Workflow follow-up
 
