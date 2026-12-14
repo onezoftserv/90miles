@@ -81,6 +81,17 @@ What a chain variant can change today (`ChainVariantData`, `ChainVariants.genera
 
 **D11. Bands.** Lanes with the buoy pinned (`ChainVariants.pin(&"final_sandbar", &"boya")` through the bot's variant flag) against the bar pinned, on the same seeds: careful 40, veteran 40, four players 20, novice 20. Only runs that reach island 6 differ. The bars are the buoy's numbers to tune if a lane leaves its band. Its economy is the bar's, so no tuning is expected.
 
+**Bands (4.2).** Frozen copy of the branch at the tests' commit (9d42d703), `run_bot_table`, heading main, paired by seed, island 6 pinned to the buoy (B) and to the bar (S); 40 seeds a lane, 20 for four players and the novice.
+
+| Lane | Buoy | Bar | Sign test |
+|---|---|---|---|
+| careful (`attentive --sight=11`), 1 player | 18/40 (45%) | 20/40 (50%) | p 0.50 |
+| veteran (`--meta=0`) | 23/40 (58%) | 22/40 (55%) | p 1.00 |
+| careful, 4 players | 8/20 (40%) | 8/20 (40%) | p 1.00 |
+| novice | 0/20 | | |
+
+All in band (careful 35–55%, veteran at most 65%, novice at most 15%), so the buoy is not tuned. Thirst stays the main loss on both. The two careful seeds lost only on the buoy (20, 38) still had a raft too loose to go when the last tide came, and after it the buoy leaves nothing to stand on: seed 20 drowned at 587 s, seed 38 died of thirst in the water at 522 s (on the bar both mended and left). That is the buoy's pressure as designed: cling for one tide and be gone. The one veteran seed won only on the buoy (17) was sent back on the bar. Every lane leaves the buoy sooner than the bar (careful 106 s against 170 s, veteran 168 against 211, four players 92 against 148), with less to gather on 29 to 45 cells, and about as thirsty (lowest thirst there 45 against 42 careful).
+
 ## Risks / Trade-offs
 
 - [A new terrain kind touches lists all over the code] → the lists that name every dry kind are the ones `el-manglar` and `la-piedra` extended (WALKABLE, LAND_TERRAIN, the validator's LAND, NpcPlacement.DRY, the writer's glyphs). A unit test builds a buoy and walks, places and stands on the deck through each of them.
