@@ -140,8 +140,10 @@ func test_two_players_follow_the_journey_and_land_together() -> void:
 		# 2026-12-12, la-sequia: the reefs thin from the first one, so island 3 (stage 1) keeps 0.8 of
 		# the seep's 3 cups for two: 2.4, 2 (it was 3).
 		assert_eq(_units(session, &"rain_cup"), 2, "the seep gives 2 cups for two on the first reef")
-	# Straight to the last island, as a later crossing would bring them.
-	host.travel_to.rpc(String(REEF), 6, IslandSource.resolve(REEF, 6, 20)["island_hash"], {1: {"health": 90.0, "energy": 50.0}, client_id: {"health": 90.0, "energy": 50.0}}, 0.0)
+	# Straight to the last island, as a later crossing would bring them. Re-pinned 2026-12-14
+	# (las-noventa-millas): island 6 is the final bar, no longer a reef.
+	var last: StringName = Journey.island_id(6)
+	host.travel_to.rpc(String(last), 6, IslandSource.resolve(last, 6, 20)["island_hash"], {1: {"health": 90.0, "energy": 50.0}, client_id: {"health": 90.0, "energy": 50.0}}, 0.0)
 	assert_true(await wait_until(on.call(6), TIMEOUT_S), "both on island 6")
 	_end_crossing(host, 1, 60.0)
 	await wait_frames(5)
