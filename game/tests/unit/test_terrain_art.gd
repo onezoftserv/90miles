@@ -31,7 +31,8 @@ const LACE_LINES: int = 3
 const CORNER_SETS: Array[String] = ["sand", "dune", "brush"]
 const SHADE_SHEET: String = "res://assets/art/decals/shade.png"
 const PLAIN_SHEET: String = "res://assets/art/terrain/plain.png"
-const PLAIN_ROWS: int = 9
+## la-boya: the tenth row is the steel deck.
+const PLAIN_ROWS: int = 10
 ## The most full-tile variants a plain row has (the rock's), on columns 16 and after.
 const PLAIN_VARIANTS_MAX: int = 3
 const WATER_RAMPS: String = "res://assets/art/sea/water_ramps.png"
