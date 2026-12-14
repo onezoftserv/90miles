@@ -1054,7 +1054,7 @@ func _watch_press(player: PlayerBody, item: WorldItem, lines: Array[String], sto
 	var full_at: int = start
 	var last_state: String = ""
 	lines.append("owner peer %d, role %d" % [player.net.owner_peer, player.net.role])
-	while stop.is_empty() and is_instance_valid(player) and lines.size() < WATCH_LINES:
+	while stop.is_empty() and is_instance_valid(player) and is_instance_valid(item) and lines.size() < WATCH_LINES:
 		var now: int = Time.get_ticks_msec()
 		if now >= next_at:
 			next_at = now + WATCH_EVERY_MS
