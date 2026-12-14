@@ -15,6 +15,7 @@ noise_gain = 1.0
 calm_per_s = 0.15
 swarm_s = 6.0
 swarm_noise_tiles = 12.0
+swarm_sound_id = &"dog_bark"
 
 [sub_resource type="Resource" id="Resource_bait"]
 script = ExtResource("3_counter")

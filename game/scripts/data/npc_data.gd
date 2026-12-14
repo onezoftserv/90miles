@@ -120,6 +120,13 @@ enum AmbientBehavior {
 ## right after Devuelto (endings-progression "El Niño": Yunior names EL_NINO).
 @export_enum("Ninguno:-1", "Todos:0", "Los que llegamos:1", "Solo:2", "Devuelto:3", "El Niño:4") var arrival_ending: int = -1
 
+@export_group("Sounds")
+## el-griterio: the SoundBank one-shot every peer plays, placed, as this NPC calls out over their head
+## (CoopSession.call_shown, read by WorldSounds); empty plays nothing.
+@export var call_sound_id: StringName = &""
+## The pitch the call plays at (1 is the sound's own), so one mumble gives each person a voice.
+@export_range(0.5, 2.0, 0.01) var call_pitch: float = 1.0
+
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {&"dialogue_id": &"dialogue", &"gather_item_ids": &"items", &"background_trust_mult": &"backgrounds"}

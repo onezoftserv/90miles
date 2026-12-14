@@ -15,6 +15,7 @@ noise_gain = 1.0
 calm_per_s = 0.15
 swarm_s = 10.0
 rustle_sound_id = &"compass_rattle"
+swarm_sound_id = &"gull_scream"
 swarm_creature_id = &"seagull"
 swarm_count = 2
 swarm_noise_tiles = 12.0

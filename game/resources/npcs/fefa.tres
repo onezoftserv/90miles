@@ -22,3 +22,5 @@ spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
 id = &"fefa"
 name_es = "Fefa"
 name_en = "Fefa"
+call_sound_id = &"voice_call"
+call_pitch = 1.35

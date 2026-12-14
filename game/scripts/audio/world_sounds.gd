@@ -1,0 +1,261 @@
+class_name WorldSounds
+extends Node
+## el-griterio: one per peer, under the run's HUD beside CreatureSounds. Each frame it reads state
+## this peer already holds and plays what was silent, placed as CreatureSounds places (louder near
+## the local player, from the side they are on, nothing beyond CreatureSoundTuning.hear_tiles):
+## - A swell on the crossing this peer's player rides: its call as CrossingSwell.coming turns to a
+##   beat, its crash as the beat lands (CrossingSwell.landed gains it), both from the side it comes
+##   from, and a splash when it sweeps this peer's own player off.
+## - A person calling out over their head (CoopSession.call_shown): the call sound and pitch their
+##   NpcData names ("Sounds" group), so Fefa, Garrido, Eusebio and Yoyo each sound like themselves.
+## - A boatman's motor catching as it is fixed (BoatmanKeeper.fixed_of turning true).
+## - A rite held at a rite point (its flowers or its planted cross growing).
+## - The midday smouldering scrub as it starts and as it flares (LightKeeper.smoke).
+## - This peer's own trade: coins for a deal or a gift taken, the refusal for anything else
+##   (TradeKeeper.answered, which only the asking peer hears). Its panel, so not placed.
+## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
+## session, adds no synced property or RPC and draws no random number, so it never changes the
+## simulation, and it works the same solo and offline.
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: CreatureSoundTuning = null
+## Where the cues go: the AudioManager service unless a test hands each peer its own.
+var audio: Node = null
+## Cues played, in order (tests read it): each the id.
+var played: Array[StringName] = []
+
+var _bound: bool = false
+# The crossing last read (its instance id, 0 for none), the swell beat it was calling (its index,
+# -1 for none) and the swell beats that had landed.
+var _crossing_key: int = 0
+var _calling: int = -1
+var _landed: Dictionary[int, bool] = {}
+# Each known boatman body (instance id -> his motor runs).
+var _motors: Dictionary[int, bool] = {}
+# Each known rite point (instance id -> [flowers, cross planted]).
+var _rites: Dictionary[int, Array] = {}
+# The smouldering patch last read (its instance id, 0 for none) and whether it had flared.
+var _smoke_key: int = 0
+var _smoke_flared: bool = false
+var _smoke_seeded: bool = false
+# The trade keeper whose answers are heard (held weakly: the run frees it).
+var _trade: WeakRef = null
+
+
+func _init() -> void:
+	name = "WorldSounds"
+
+
+func _process(_delta: float) -> void:
+	step()
+
+
+func _exit_tree() -> void:
+	if is_instance_valid(session) and session.call_shown.is_connected(_on_call_shown):
+		session.call_shown.disconnect(_on_call_shown)
+	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
+	if trade != null and trade.answered.is_connected(_on_answered):
+		trade.answered.disconnect(_on_answered)
+
+
+## Follows `run_session` from now on as `peer_id`'s player.
+func bind(run_session: CoopSession, peer_id: int) -> void:
+	session = run_session
+	local_peer = peer_id
+	if tuning == null:
+		tuning = CreatureSoundTuning.standard()
+	if not session.call_shown.is_connected(_on_call_shown):
+		session.call_shown.connect(_on_call_shown)
+	_bound = true
+	step()
+
+
+## One frame of reading.
+func step() -> void:
+	if not _bound or not is_instance_valid(session) or tuning == null:
+		return
+	_step_swell()
+	_step_motors()
+	_step_rites()
+	_step_smoke()
+	_watch_trade()
+
+
+# --- the swell ------------------------------------------------------------------------------------
+
+func _step_swell() -> void:
+	var crossing := riding()
+	var key: int = crossing.get_instance_id() if crossing != null else 0
+	if key != _crossing_key:
+		_crossing_key = key
+		_calling = _coming_index(crossing) if crossing != null else -1
+		_landed.clear()
+		if crossing != null and crossing.swell != null:
+			for index: int in crossing.swell.landed.keys():
+				_landed[index] = true
+		return
+	if crossing == null or crossing.swell == null or crossing.plan == null:
+		return
+	var calling: int = _coming_index(crossing)
+	if calling >= 0 and calling != _calling:
+		_play_side(tuning.swell_call_id, _beat(crossing, calling))
+	_calling = calling
+	for index: int in crossing.swell.landed.keys():
+		if _landed.has(index):
+			continue
+		_landed[index] = true
+		_play_side(tuning.swell_crash_id, _beat(crossing, index))
+		var swept: Array = crossing.swell.landed[index]
+		if swept.has(local_peer):
+			_play(tuning.swell_swept_id)
+
+
+## The live crossing this peer's player rides, or null (on an island).
+func riding() -> Crossing:
+	for node: Node in session.get_children():
+		var crossing := node as Crossing
+		if crossing != null and not crossing.finished and not crossing.is_queued_for_deletion() \
+				and crossing.peers().has(local_peer) and crossing.rider_state(local_peer) != Crossing.Rider.DEAD:
+			return crossing
+	return null
+
+
+func _coming_index(crossing: Crossing) -> int:
+	if crossing.swell == null or crossing.plan == null:
+		return -1
+	var beat: CrossingBeat = crossing.swell.coming(crossing)
+	return crossing.plan.index_of(beat) if beat != null else -1
+
+
+func _beat(crossing: Crossing, index: int) -> CrossingBeat:
+	if index < 0 or index >= crossing.plan.events.size():
+		return null
+	return crossing.plan.events[index] as CrossingBeat
+
+
+func _play_side(id: StringName, beat: CrossingBeat) -> void:
+	var pan: float = 0.0
+	if beat != null:
+		pan = tuning.swell_pan * (1.0 if beat.side() == CrossingBeat.Side.EAST else -1.0)
+	if id.is_empty():
+		return
+	played.append(id)
+	_out().play_sfx_at(id, 0.0, pan)
+
+
+# --- people ---------------------------------------------------------------------------------------
+
+func _on_call_shown(speaker: Node2D, _text: String) -> void:
+	var npc := speaker as NpcBody
+	if npc == null or not is_instance_valid(npc) or npc.data == null or not session.is_ancestor_of(npc):
+		return
+	_place(npc.data.call_sound_id, npc.global_position, 0.0, npc.data.call_pitch)
+
+
+func _step_motors() -> void:
+	var keeper := NpcKeeper.of(session)
+	var boatmen: BoatmanKeeper = keeper.boatmen if keeper != null else null
+	var seen: Dictionary[int, bool] = {}
+	if boatmen != null:
+		for node: Node in session.get_children():
+			var npc := node as NpcBody
+			if npc == null or npc.data == null or npc.is_queued_for_deletion() or boatmen.boatman_of(npc.data.id) == null:
+				continue
+			var key: int = npc.get_instance_id()
+			seen[key] = true
+			var fixed: bool = boatmen.fixed_of(npc.data.id)
+			var was: Variant = _motors.get(key)
+			_motors[key] = fixed
+			if was != null and fixed and not bool(was):
+				_place(tuning.motor_catch_id, npc.global_position)
+	for key: int in _motors.keys():
+		if not seen.has(key):
+			_motors.erase(key)
+
+
+func _step_rites() -> void:
+	var places := AnimoPlaces.of(session)
+	var seen: Dictionary[int, bool] = {}
+	if places != null:
+		for point: RitePoint in places.points:
+			if point == null or not is_instance_valid(point):
+				continue
+			var key: int = point.get_instance_id()
+			seen[key] = true
+			var now: Array = [point.flowers, point.cross_planted]
+			var was: Array = _rites.get(key, [])
+			_rites[key] = now
+			if not was.is_empty() and (int(now[0]) > int(was[0]) or (bool(now[1]) and not bool(was[1]))):
+				_place(tuning.rite_id, point.global_position)
+	for key: int in _rites.keys():
+		if not seen.has(key):
+			_rites.erase(key)
+
+
+func _step_smoke() -> void:
+	var lights := LightKeeper.of(session)
+	var smoke: SmoulderPatch = lights.smoke if lights != null else null
+	if smoke != null and (not is_instance_valid(smoke) or smoke.is_queued_for_deletion() or not smoke.is_inside_tree()):
+		smoke = null
+	var key: int = smoke.get_instance_id() if smoke != null else 0
+	var flared: bool = smoke != null and smoke.flared
+	if not _smoke_seeded:
+		_smoke_seeded = true
+	elif smoke != null and key != _smoke_key:
+		_place(tuning.smoke_id, smoke.global_position, tuning.smoke_flare_db if flared else 0.0)
+	elif smoke != null and flared and not _smoke_flared:
+		_place(tuning.smoke_id, smoke.global_position, tuning.smoke_flare_db)
+	_smoke_key = key
+	_smoke_flared = flared
+
+
+func _watch_trade() -> void:
+	var keeper := NpcKeeper.of(session)
+	var trade: TradeKeeper = keeper.trade if keeper != null else null
+	var held := _trade.get_ref() as TradeKeeper if _trade != null else null
+	if trade == held:
+		return
+	if held != null and held.answered.is_connected(_on_answered):
+		held.answered.disconnect(_on_answered)
+	_trade = weakref(trade) if trade != null else null
+	if trade != null and not trade.answered.is_connected(_on_answered):
+		trade.answered.connect(_on_answered)
+
+
+func _on_answered(_npc_id: StringName, answer: int) -> void:
+	var taken: bool = answer == TradeRules.Answer.OK or answer == TradeRules.Answer.GIFT
+	_play(tuning.trade_done_id if taken else tuning.trade_refused_id)
+
+
+# --- out ------------------------------------------------------------------------------------------
+
+## Where this peer listens from: its player, else nowhere (null).
+func ear() -> Variant:
+	var body: PlayerBody = session.body(local_peer)
+	return body.global_position if is_instance_valid(body) else null
+
+
+func _place(id: StringName, at: Vector2, db_offset: float = 0.0, pitch: float = 1.0) -> void:
+	if id.is_empty():
+		return
+	var from: Variant = ear()
+	if from == null:
+		return
+	var heard: Variant = tuning.placement(at, from)
+	if heard == null:
+		return
+	played.append(id)
+	_out().play_sfx_at(id, heard.x + db_offset, heard.y, pitch)
+
+
+func _play(id: StringName) -> void:
+	if id.is_empty():
+		return
+	played.append(id)
+	_out().play_sfx(id)
+
+
+func _out() -> Node:
+	return audio if audio != null else AudioManager

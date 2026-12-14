@@ -320,6 +320,8 @@ enum BossKind {
 @export var death_sound_id: StringName = &""
 ## Its brain's state name (CreatureBrain.names()) -> the sound played as it turns to that state.
 @export var state_sound_ids: Dictionary[StringName, StringName] = {}
+## el-griterio: as its synced `voice_serial` grows (a bark, perro-flaco).
+@export var voice_sound_id: StringName = &""
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
