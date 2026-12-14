@@ -33,9 +33,9 @@
 ## 5. Run bot, bands and docs
 
 - [x] 5.1 The run bot (D17): the den cells off the grids while the pack is unbroken, the shallows while hunted, the novice exempt, and a `RUNBOT dogs` line in the table. Verify: `test_run_bot.gd` passes, and a pinned resort seed prints the dogs line.
-- [ ] 5.2 Bands on the resort, pack against no pack (`--posts-off=perro_jibaro`), seeds 1–40 pinned to the hotel: careful, veteran, four and novice. Record them in design.md "Bands" and tune in D6's order if the pack takes the resort out of band. Verify: the table and paired test are in design.md.
-- [ ] 5.3 Docs: `docs/ISLANDS.md` (the resort's dogs as built; "Not built" updated), `docs/CONTENT_MANIFEST.md` (the feral dogs noted on their line, which holds kinds not built yet) and `TASKS.md`. Verify: the doc lines name what was built and the follow-ups.
-- [ ] 5.4 Final checks: import twice, smoke, the affected GUT batch, the art tests and `openspec validate la-jauria`.
+- [x] 5.2 Bands on the resort, pack against no pack (`--posts-off=perro_jibaro`), seeds 1–40 pinned to the hotel: careful, veteran, four and novice. Record them in design.md "Bands" and tune in D6's order if the pack takes the resort out of band. Verify: the table and paired test are in design.md.
+- [x] 5.3 Docs: `docs/ISLANDS.md` (the resort's dogs as built; "Not built" updated), `docs/CONTENT_MANIFEST.md` (the feral dogs noted on their line, which holds kinds not built yet) and `TASKS.md`. Verify: the doc lines name what was built and the follow-ups.
+- [x] 5.4 Final checks: import twice, smoke, the affected GUT batch, the art tests and `openspec validate la-jauria`.
 
 ## Workflow follow-up
 

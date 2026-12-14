@@ -188,4 +188,16 @@ None: sounds belong to the Duet chat (`el-griterio` has barks for the stray and 
 
 ## Bands
 
-(Filled when measured.)
+Measured 2026-12-14 in a frozen copy (d578ee53) with `run_bot_table`, every run pinned to the resort (`--variant=storm_family:hotel`), heading main: the pack (P) against the same seeds with the pack left out (N, `--posts-off=perro_jibaro`). Careful is `--policies=attentive --sight=11`, the veteran adds `--meta=0`.
+
+| Lane | Seeds | P wins | N wins | Paired | Resort reached |
+|---|---|---|---|---|---|
+| Careful, 1 player | 1–40 | 19/40 (48%) | 19/40 (48%) | same result on all 40, same end on 39 | 29 |
+| Veteran, 1 player | 1–40 | 26/40 (65%) | 27/40 (68%) | N-only win seed 6; sign test p = 1.00 | 36 |
+| Careful, 4 players | 1–20 | 12/20 (60%) | 12/20 (60%) | same end on all 20 | 13 |
+| Novice, 1 player | 1–20 | 0/20 | | | 4 |
+
+- No bot died to a dog (no `perro_jibaro` cause in any lane). On the careful resort visits the dogs darted 15 times and the bot waited out 23 hunts in the shallows; the veteran saw 74 darts. Losses are thirst and hunger as on the standard resort.
+- Veteran seed 6: the same path and the same resort stay give or take 9 s, then a 1,661 s stay on the final bar ending in hunger, against 62 s without the pack: one seed, inside the noise.
+- The frozen copy's run bot read the brain's `bites` after its dawn reset and missed hunts begun while it was busy (a storm shelter, a duck), so its hunt and bite columns are low; 5ff87116 counts every hunt and adds the bites up across dawns. The table above reads deaths, results and darts, which the fix does not touch.
+- Careful 48% is in the 35–55% band and novice 0% under 15%. The veteran's 65% is at its cap with the pack and 68% over it without: the resort's own veteran rate, as the lighthouse's and the rocky key's veterans were (noted for the next rebalance). Four players at 60% is the resort's own too (the pack moves nothing there). No tuning.
