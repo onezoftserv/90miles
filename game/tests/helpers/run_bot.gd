@@ -894,6 +894,12 @@ func _drive(agent: Agent, raid: bool) -> void:
 		_clear(agent)
 		body.intent = MoveIntent.new()
 		return
+	# la-boa-suelta: held by the boa, every policy but the idle one mashes interact, as the field note
+	# and the hint say (a press each other step: the hold reads rising edges).
+	if body.pinned:
+		body.intent = MoveIntent.create(Vector2.ZERO, false, false, policy != Policy.IDLE and _steps % 2 == 0)
+		agent.repath = true
+		return
 	# los-rayos: a strike marked near sends the bot down in place until it falls, whatever it was doing.
 	if _duck(agent):
 		return
@@ -1228,7 +1234,7 @@ func _begin_run_to(agent: Agent, task: StringName, at: Vector2) -> void:
 
 
 # A pinching crab holds whoever stays within a tile and a half of it, and a man o' war stings whoever
-# wades into it: step away onto land and come back.
+# wades into it: step away onto land and come back. la-boa-suelta: a boa that has shown itself too.
 func _evade(agent: Agent) -> bool:
 	var body := agent.body
 	var threat: Creature = null
@@ -1244,6 +1250,10 @@ func _evade(agent: Agent) -> bool:
 			# los-erizos: an urchin field is stepped away from too, close up only (it never moves),
 			# unless the agent walks it in sandals.
 			elif found != null and found.brain is StaticHazard and found.data.damage > 0.0:
+				_pinchers.append(found)
+			# la-boa-suelta: a boa is stepped away from once it has shown itself (rising out of the
+			# scrub, or after it has held someone): it cannot be seen before.
+			elif found != null and found.brain is HiddenAmbush and found.data.grab != null:
 				_pinchers.append(found)
 			# la-iguana: shy prey that bites when cornered (the iguana) is stepped away from while it
 			# is at bay, as an attentive player backs off from the open jaws.
@@ -1264,6 +1274,10 @@ func _evade(agent: Agent) -> bool:
 			if not _seen_hazard(creature):
 				continue
 			reach_tiles = URCHIN_EVADE_TILES
+		elif creature.brain is HiddenAmbush:
+			var lurker := creature.brain as HiddenAmbush
+			if lurker.state == HiddenAmbush.State.HIDDEN and lurker.bites == 0:
+				continue
 		if creature.position.distance_to(body.global_position) <= reach_tiles * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
 			threat = creature
 	if threat == null:

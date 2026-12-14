@@ -58,6 +58,9 @@ caught_meters = Dictionary[int, float]({
 })
 sweep_chance = 0.5
 sweep_units = 1
+pool_catch_id = &"crab_raw"
+pool_catch_count = 1
+pool_catch_chance = 0.2
 flood_at = Array[float]([0.5, 0.75, 1.0])
 flood_sound_id = &"big_splash"
 flood_sound_db = -14.0
