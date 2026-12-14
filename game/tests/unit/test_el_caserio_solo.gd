@@ -4,7 +4,8 @@ extends GutTest
 ## the fishing village"). The lone player crosses to the coast cay pinned to the village and lands on
 ## "El caserío" (the map page names it so), says the village's line once, finds three fishermen's houses
 ## drawn over their three roofs and no guard post, shelters under a roof, drinks at the rusted well (the
-## lagoon's brackish water), takes a grapefruit from each house and finds them back at dawn, and finds the
+## lagoon's brackish water), reads the cutter's warning under a house's slogan, takes a grapefruit from
+## each house and finds them back at dawn, and finds the
 ## almendrón's parts by its start, its car seen off the point's shore when the run offers it. Tania, whom
 ## the run's lot stood on the coast cay, is not there. Nothing needs a teammate.
 
@@ -36,6 +37,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	_key(KEY_E, false)
 	ChainVariants.unpin_all()
 	WeatherManager.stop()
 	NetManager.leave()
@@ -67,6 +69,24 @@ func _lying(shell: GameShell, item_id: StringName) -> Array[WorldItem]:
 		if item != null and item.item_id == item_id and not item.is_queued_for_deletion():
 			found.append(item)
 	return found
+
+
+func _key(keycode: Key, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = keycode
+	event.keycode = keycode
+	event.pressed = pressed
+	Input.parse_input_event(event)
+	Input.flush_buffered_events()
+
+
+# One 0.1 s frame of the lone player's own input, prompt and sign note.
+func _frame(shell: GameShell) -> void:
+	var body := shell.session.body(1)
+	body.intent = body.player_input.build_intent()
+	body.advance(0.1)
+	shell.hud.prompt.tick(0.1)
+	shell.hud.sign_note._process(0.1)
 
 
 static func _cell_of(node: Node2D) -> Vector2i:
@@ -134,6 +154,37 @@ func test_the_lone_player_says_the_villages_line_once_and_the_map_names_it() -> 
 	add_child_autofree(page)
 	page.bind(shell.session)
 	assert_true(page.where_line().begins_with("El caserío · "), "the map page names it: %s" % page.where_line())
+
+
+func test_a_lone_player_reads_the_cutters_warning_on_a_houses_wall() -> void:
+	# la-garita: the coast cay's leaving crossing meets the cutter, so the village warns of it too,
+	# scratched under the second house's slogan instead of the post's.
+	var shell: GameShell = await _in_the_village()
+	var slogan: IslandSign = null
+	for node: Node in shell.session.get_children():
+		var sign_node := node as IslandSign
+		if sign_node != null and sign_node.line_es.contains("guardacostas"):
+			slogan = sign_node
+	assert_not_null(slogan, "a house's slogan warns of the cutter")
+	if slogan == null:
+		return
+	assert_true(_in_a_house(_cell_of(slogan)), "on a house's wall: %s" % _cell_of(slogan))
+	for word: String in ["guardacostas", "amárrate", "oscuro"]:
+		assert_string_contains(slogan.line_es, word, false)
+	for word: String in ["cutter", "tie yourself down", "dark side"]:
+		assert_string_contains(slogan.line_en, word, false)
+	var body := shell.session.body(1)
+	body.global_position = slogan.global_position
+	_frame(shell)
+	assert_same(shell.hud.prompt.target, slogan, "the slogan is the candidate")
+	_key(KEY_E, true)
+	_frame(shell)
+	_key(KEY_E, false)
+	_frame(shell)
+	var note := shell.hud.sign_note
+	assert_true(note.is_open(), "E opens the note")
+	assert_eq(note.text_shown(), slogan.line_es, "the whole warning, in Spanish")
+	assert_lte(note.card_rect().size.y, 2.0 * SignNote.PADDING.y + SignNote.MAX_LINES * SignNote.LINE_HEIGHT + SignNote.GAP + SignNote.LINE_HEIGHT, "within the note's eight lines")
 
 
 func test_the_lone_player_drinks_the_lagoons_water_at_the_rusted_well() -> void:

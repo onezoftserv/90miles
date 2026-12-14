@@ -145,8 +145,8 @@ text_en = "‘A VANGUARD WORKER LIVES HERE’, and under it, in charcoal: ‘Liv
 script = ExtResource("4_sign")
 glyph = "c"
 look = &"slogan"
-text_es = "«¡PESCADORES, A CUMPLIR EL PLAN!» — y debajo, rayado con un clavo: «El plan era irse. Cumplido, compay»."
-text_en = "‘FISHERMEN, FULFIL THE PLAN!’, and under it, scratched with a nail: ‘The plan was to leave. Fulfilled, compay’."
+text_es = "«¡PESCADORES, A CUMPLIR EL PLAN!» — y debajo, rayado con un clavo: «El plan era irse. Cumplido, compay. Si el guardacostas te alumbra, amárrate pegao al piso o rema pa'l lado oscuro»."
+text_en = "‘FISHERMEN, FULFIL THE PLAN!’, and under it, scratched with a nail: ‘The plan was to leave. Fulfilled, compay. If the cutter's light finds you, tie yourself down flat or paddle for the dark side’."
 
 [sub_resource type="Resource" id="Resource_sign_e"]
 script = ExtResource("4_sign")

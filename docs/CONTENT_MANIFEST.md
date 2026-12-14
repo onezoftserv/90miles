@@ -16,10 +16,10 @@ Tick when the file exists and loads in Godot.
 ## game/resources/items/ (119) — `docs/ITEMS.md`
 
 - [ ] water (9; all but `milordo` exist, `milordo` waits for content-batch-11; the pool's cups are `el-hotel`'s): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida
-- [ ] food (16; all but `toronja` and `bistec_toronja` exist, which wait for content-batch-11; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
+- [x] food (16; `toronja` and `bistec_toronja` ship with the fishing village, `el-caserio`; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
 - [x] plants (10; sábila ships as `aloe` and is always known): manzanillo · guao · jaguey · uva_caleta_unripe · hicaco · guanabana · noni · aloe · hongo_playa · tabaco_silvestre
 - [ ] tools (19; all but `tabla_surf` and `tabla_vela` exist, which wait for content-batch-11; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
-- [ ] materials (17; all but `tanque_55`, `propela`, `bidon_combustible`, `azucar` and `camara_bici` exist, which wait for content-batch-11): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
+- [ ] materials (17; all but `tanque_55`, `propela`, `bidon_combustible` and `azucar` exist, which wait for content-batch-11; `camara_bici` ships with the fishing village, `el-caserio`): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
 - [x] wearables (9): straw_hat · life_vest · wetsuit_top · fins · sandals · gloves · sunglasses · military_belt · sombrero_cinta_roja (secret)
 - [ ] oddities (15; `brujula_rota`, `mapa_sin_norte` exist): flare · radio · car_battery · solar_charger · vhf · gps · expired_medicine · cigars · fire_pages · baseball · dominoes · bilge_pump · botija · brujula_rota (secret) · mapa_sin_norte (secret)
 - [ ] keepsakes (9): foto_familia · cuchillo_abuelo · medalla_caridad · nudo_pescador · pedazo_mapa · cassette_van_van · pelota_firmada · llave_almendron · pluma_galleguito
@@ -29,7 +29,7 @@ Tick when the file exists and loads in Godot.
 
 - [ ] raft · raft_hardwood · raft_repair · solar_still · rain_catcher · spear · sail · mast · oars · snare · sandals · gloves · fire · flint_steel · signal_fire · resin · bandage · shade_pit · almendron_flotante · vela_tabla · milordo · parche_bici
 
-The grapefruit steak is `toronja.cooks_into`, not a recipe.
+The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships as `camaras_de_bici` (`el-caserio`: 2 bicycle tubes and a resin make an inner tube at the bench).
 
 ## game/resources/npcs/ (24) — `docs/CHARACTERS.md`
 
