@@ -19,8 +19,6 @@ signal loop_pan_set(id: StringName, pan: float)
 ## danger-music: a music stem was asked for a new level (0 to 1), whether or not the bank has it.
 signal music_level_set(id: StringName, level: float)
 
-## Milliseconds the quit waits for the audio thread to release stopped loops (a few mix steps).
-const EXIT_DRAIN_MS: int = 100
 
 ## The sound bank; loaded from SoundBank.STANDARD_PATH at start unless set first (tests).
 var bank: SoundBank = null
@@ -199,7 +197,9 @@ func _exit_tree() -> void:
 	var playing: bool = not _loops.is_empty()
 	stop_loops()
 	if playing and get_parent() == get_tree().root:
-		OS.delay_msec(EXIT_DRAIN_MS)
+		# A few mix steps, in milliseconds (a service declares no constants).
+		var drain_ms: int = 100
+		OS.delay_msec(drain_ms)
 
 
 ## Stops every loop at once, with no fade (a run ending).
