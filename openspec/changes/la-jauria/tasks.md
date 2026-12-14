@@ -22,19 +22,19 @@
 - [x] 3.1 The hand source `tools/art/fixes/creatures/perro_jibaro.png` (D15): recoloured from the stray dog, then the growl, crouch and den frames fixed by hand. Build it with a temporary recipe and append the recipe row. Verify: the builder accepts it (palette, alpha, outline) and `python -I tools/art/test_creatures.py` passes.
 - [x] 3.2 `perro_jibaro_frames.tres` (idle, move, growl, set, den; feast, calm and cowed on the den cells), the creature file's frames, and the `creature_art.tres` entry plus the art tests' lists and counts. Verify: the art GUT tests and `tools/art/check.py` pass.
 - [x] 3.3 The libreta note row in `apuntes.tres` (D16: aware GROWL, STALK, SET, DART, BACK; mark SET) and the feat line in `feat_lines.tres`. Verify: the album and apuntes tests pass, a `test_la_jauria.gd` case reads the note's row and the feat, and a `test_la_jauria_solo.gd` case (the keeper needs the shell) shows the mark over a crouching dog only.
-- [ ] 3.4 Group checks: import twice, smoke, and the art and album GUT tests pass.
+- [x] 3.4 Group checks: import twice, smoke, and the art and album GUT tests pass.
 
 ## 4. Solo and co-op
 
 - [x] 4.1 `test_la_jauria_solo.gd`: on a real resort through the session, with one offline player. The dogs stand by the shed, growl and drive the player off by day, hunt and bite by night, the shallows end the hunt, a fish in hand is taken, and two kills break the pack and write the feat. Verify: it passes.
 - [x] 4.2 `test_la_jauria_net.gd`: host and client. A client draws the host's DEN, GROWL, SET and FEAST, a client's player is bitten on the host (the meters sync), and a client hands meat over (gone from the client's player's bag, the dog in FEAST on every peer). Verify: it passes.
-- [ ] 4.3 Group checks: import twice, smoke, and the three `test_la_jauria*` scripts with `test_el_hotel*` pass. The storm tests that pin the standard key still pass.
+- [x] 4.3 Group checks: import twice, smoke, and the three `test_la_jauria*` scripts with `test_el_hotel*` pass. The storm tests that pin the standard key still pass.
 
 ## 5. Run bot, bands and docs
 
-- [ ] 5.1 The run bot (D17): the den cells off the grids while the pack is unbroken, the shallows while hunted, the novice exempt, and a `RUNBOT dogs` line in the table. Verify: `test_run_bot.gd` passes, and a pinned resort seed prints the dogs line.
+- [x] 5.1 The run bot (D17): the den cells off the grids while the pack is unbroken, the shallows while hunted, the novice exempt, and a `RUNBOT dogs` line in the table. Verify: `test_run_bot.gd` passes, and a pinned resort seed prints the dogs line.
 - [ ] 5.2 Bands on the resort, pack against no pack (`--posts-off=perro_jibaro`), seeds 1–40 pinned to the hotel: careful, veteran, four and novice. Record them in design.md "Bands" and tune in D6's order if the pack takes the resort out of band. Verify: the table and paired test are in design.md.
-- [ ] 5.3 Docs: `docs/ISLANDS.md` (the resort's dogs as built; "Not built" updated), `docs/CONTENT_MANIFEST.md` (feral dogs ticked) and `TASKS.md`. Verify: the doc lines name what was built and the follow-ups.
+- [ ] 5.3 Docs: `docs/ISLANDS.md` (the resort's dogs as built; "Not built" updated), `docs/CONTENT_MANIFEST.md` (the feral dogs noted on their line, which holds kinds not built yet) and `TASKS.md`. Verify: the doc lines name what was built and the follow-ups.
 - [ ] 5.4 Final checks: import twice, smoke, the affected GUT batch, the art tests and `openspec validate la-jauria`.
 
 ## Workflow follow-up

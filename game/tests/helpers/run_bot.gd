@@ -326,6 +326,16 @@ var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "dis
 # times a bot went down for a strike marked near.
 var _lightning: Dictionary[int, Vector2i] = {}
 var _ducks: int = 0
+# la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
+# unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals as last read
+# (dog instance id -> counts), the hunts on a bot, the bots' waits in the shallows for them, and who
+# was hunted last step (peer).
+var _den_cells: Dictionary[Vector2i, bool] = {}
+var _dens_ringed: Dictionary[int, bool] = {}
+var _dog_counts: Dictionary[int, Vector3i] = {}
+var _dog_hunts: int = 0
+var _dog_waits: int = 0
+var _was_hunted: Dictionary[int, bool] = {}
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -540,7 +550,7 @@ func _finish() -> void:
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
-		"lightning": _lightning_counts(),
+		"lightning": _lightning_counts(), "dogs": _dog_report(),
 	}
 
 
@@ -783,6 +793,9 @@ func _enter_island() -> void:
 	_pinchers.clear()
 	_pinchers_at = -100
 	_shown_hazards.clear()
+	_den_cells.clear()
+	_dens_ringed.clear()
+	_was_hunted.clear()
 	_launch_tries_s = 0.0
 	_bot_fires.clear()
 	_still_after_s = 0.0
@@ -846,6 +859,7 @@ func _ashore() -> void:
 			_stop["norte"] = sky.norte
 			_note("norte %d" % sky.norte)
 		_look()
+		_watch_dogs()
 		for agent: Agent in agents:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
@@ -941,6 +955,18 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if raid and policy != Policy.IDLE and agent.task != &"shallows" and agent.task != &"use" and body.meters.energy > 5.0:
 		_clear(agent)
 		_start_shallows(agent)
+	# la-jauria: hunted by feral dogs, every policy but the novice (and the idle bot) runs for the
+	# shallows and waits there until no dog hunts it, as for a raid.
+	var hunted: bool = _hunted(body)
+	if hunted and not _was_hunted.get(agent.peer, false):
+		_dog_hunts += 1
+		_note("peer %d: hunted by the dogs" % agent.peer)
+	_was_hunted[agent.peer] = hunted
+	if hunted and policy != Policy.IDLE and policy != Policy.NOVICE and agent.task != &"shallows" and agent.task != &"use":
+		_clear(agent)
+		_start_shallows(agent)
+		agent.running = body.meters.energy > WADE_ENERGY
+		_dog_waits += 1
 	# el-respiro: an errand that ran the bot dry on the way (a wade) is dropped for a breather.
 	if not agent.arrived and [&"pickup", &"palm", &"spot", &"work", &"mend", &"blade"].has(agent.task) and _winded(agent):
 		_clear(agent)
@@ -1928,7 +1954,7 @@ func _run_task(agent: Agent) -> void:
 	if TARGET_TASKS.has(agent.task) and not is_instance_valid(agent.target):
 		_clear(agent)
 		return
-	if agent.task == &"shallows" and not _raid_on():
+	if agent.task == &"shallows" and not _raid_on() and not _hunted(body):
 		_clear(agent)
 		return
 	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover" and agent.task != &"lie_low" and agent.task != &"shelter":
@@ -3060,6 +3086,73 @@ func _lightning_counts() -> Dictionary:
 	return {"strikes": strikes, "hits": hits, "ducks": _ducks}
 
 
+# --- la-jauria: the resort's feral dogs -----------------------------------------------------------
+
+# Every bot but the novice (and the idle bot) keeps clear of each pack's dens: the cells within
+# `den_guard_tiles` + 1 of each den go off the walking grids once its dog is seen, until the pack is
+# broken (a cowed dog), and every agent finds a new way. Every bot keeps the run's dog counts.
+func _watch_dogs() -> void:
+	var broken: bool = false
+	var ringed: bool = false
+	for node: Node in session.entities.get_children():
+		var dog := node as Creature
+		if dog == null or dog.is_queued_for_deletion() or not dog.brain is PackHunt:
+			continue
+		var brain := dog.brain as PackHunt
+		var id: int = dog.get_instance_id()
+		_dog_counts[id] = Vector3i(brain.darts, brain.bites, brain.meals)
+		broken = broken or brain.cowed
+		if policy == Policy.IDLE or policy == Policy.NOVICE or brain.cowed or _dens_ringed.has(id):
+			continue
+		_dens_ringed[id] = true
+		ringed = true
+		var den: Vector2i = _cell(dog.nest)
+		var reach: float = dog.data.den_guard_tiles + 1.0
+		var span: int = ceili(reach)
+		for dy: int in range(-span, span + 1):
+			for dx: int in range(-span, span + 1):
+				var cell: Vector2i = den + Vector2i(dx, dy)
+				if Vector2(dx, dy).length() > reach or not _land.is_in_boundsv(cell) or _land.is_point_solid(cell):
+					continue
+				_land.set_point_solid(cell, true)
+				_dry.set_point_solid(cell, true)
+				_den_cells[cell] = true
+	if ringed:
+		for agent: Agent in agents:
+			agent.repath = true
+	if broken and not _den_cells.is_empty():
+		for cell: Vector2i in _den_cells:
+			_land.set_point_solid(cell, false)
+			_dry.set_point_solid(cell, TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+		_den_cells.clear()
+		for agent: Agent in agents:
+			agent.repath = true
+		_note("the pack is broken: its dens are open again")
+
+
+# Whether a feral dog hunts `body` now (it is the dog's quarry, circling, crouching, darting or backing
+# off).
+func _hunted(body: PlayerBody) -> bool:
+	for node: Node in session.entities.get_children():
+		var dog := node as Creature
+		if dog != null and not dog.slain and dog.brain is PackHunt and (dog.brain as PackHunt).hunts(body):
+			return true
+	return false
+
+
+# The run's feral dogs: how many stood, their darts, bites and meals, the hunts on a bot and the bots'
+# waits in the shallows.
+func _dog_report() -> Dictionary:
+	var darts: int = 0
+	var bites: int = 0
+	var meals: int = 0
+	for counts: Vector3i in _dog_counts.values():
+		darts += counts.x
+		bites += counts.y
+		meals += counts.z
+	return {"dogs": _dog_counts.size(), "hunts": _dog_hunts, "darts": darts, "bites": bites, "meals": meals, "waits": _dog_waits}
+
+
 # --- el-ciclon: the storm key's hurricane --------------------------------------------------------
 
 # The island's hurricane while it is warned or blowing, else null.
@@ -3367,6 +3460,9 @@ func _explore(agent: Agent) -> bool:
 
 func _free_for(agent: Agent, node: Node2D) -> bool:
 	if not is_instance_valid(node) or node.is_queued_for_deletion() or _bad.has(node.get_instance_id()):
+		return false
+	# la-jauria: nothing is fetched from within a ringed den.
+	if _den_cells.has(_cell(node.global_position)):
 		return false
 	if not _knows(node):
 		return false
