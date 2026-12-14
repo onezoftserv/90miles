@@ -22,7 +22,9 @@ const DEBRIS: StringName = &"debris"
 const ROTTEN: StringName = &"rotten"
 ## de-que-fue: a poison that takes health over time, eaten or drunk (the manzanillo).
 const POISON: StringName = &"poison"
-const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER, ROCK, DEBRIS, ROTTEN, POISON]
+## la-piedra: a step off a cliff into the sea (survival-meters "The fall").
+const FALL: StringName = &"fall"
+const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER, ROCK, DEBRIS, ROTTEN, POISON, FALL]
 const LABELS: Dictionary[StringName, String] = {
 	THIRST: "sed",
 	HUNGER: "hambre",
@@ -33,6 +35,7 @@ const LABELS: Dictionary[StringName, String] = {
 	DEBRIS: "palos en el agua",
 	ROTTEN: "comida podrida",
 	POISON: "veneno",
+	FALL: "la caída",
 }
 
 

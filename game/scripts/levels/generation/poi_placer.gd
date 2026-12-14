@@ -13,7 +13,7 @@ const LOWER_BAND_RAISE: float = 1.07
 ## Anchors tried per POI before it fits nowhere.
 const ANCHOR_TRIES: int = 20
 ## el-manglar: mangrove and the hardwood hammock are land too.
-const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK]
+const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK, T.CLIFF]
 ## el-manglar: water this far (Chebyshev tiles) or nearer to deep water is the sea's, not a channel's.
 const CHANNEL_FROM_SEA: int = 3
 
@@ -390,6 +390,9 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i) -> bool:
 			return terrain[i] == T.MANGROVE and _beside(cell, [T.SHALLOWS])
 		DataEnums.Placement.CHANNEL:
 			return is_land(cell) and _beside_inner_water(cell)
+		# la-piedra: on the cliff tops (the cairn, the bird colony).
+		DataEnums.Placement.CLIFF_TOP:
+			return terrain[i] == T.CLIFF
 	return false
 
 
@@ -511,8 +514,9 @@ static func _water_respawn(refill: PoiData.WaterRefill) -> DataEnums.RespawnTrig
 	match refill:
 		PoiData.WaterRefill.DAILY:
 			return DataEnums.RespawnTrigger.DAILY
+		# la-piedra: rain only falls in a squall, so a source that fills with rain fills when one ends.
 		PoiData.WaterRefill.RAIN:
-			return DataEnums.RespawnTrigger.RAIN
+			return DataEnums.RespawnTrigger.SQUALL
 	return DataEnums.RespawnTrigger.NEVER
 
 

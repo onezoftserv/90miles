@@ -371,8 +371,15 @@ static func _open_diagonals(grid: IslandGrid, land: PackedInt32Array) -> bool:
 ## south-west, nearly every coast was lee; with all three, too little beach was left for the
 ## driftwood and the flotsam.) el-manglar: public, the mangrove painter's lee too.
 static func lee_coast_cells(chain: ChainData, grid: IslandGrid, land: PackedInt32Array, to_water: PackedInt32Array) -> PackedInt32Array:
+	return coast_facing(grid, land, to_water, chain.lee_facing)
+
+
+## la-piedra: the coast cells whose straight ray toward `facing` (its signs: one of the eight
+## directions) reaches the grid's edge over water only: 1 on those cells. The lee coast faces the
+## chain's lee; the rocky key's windward cliffs face away from it.
+static func coast_facing(grid: IslandGrid, land: PackedInt32Array, to_water: PackedInt32Array, facing: Vector2i) -> PackedInt32Array:
 	var lee := grid.filled(0)
-	var ray := Vector2i(signi(chain.lee_facing.x), signi(chain.lee_facing.y))
+	var ray := Vector2i(signi(facing.x), signi(facing.y))
 	for i: int in land.size():
 		if land[i] == 0 or to_water[i] != 1:
 			continue

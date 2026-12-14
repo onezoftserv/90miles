@@ -496,6 +496,9 @@ msgstr "two"
 msgid "hambre"
 msgstr "hunger"
 
+msgid "la caída"
+msgstr "the fall"
+
 msgid "las piedras"
 msgstr "the rocks"
 

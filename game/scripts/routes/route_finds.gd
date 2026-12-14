@@ -20,7 +20,10 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	if session == null or built == null or layout == null or not session.multiplayer.is_server():
 		return laid
 	var wanted: Array[Array] = []
+	var own: Dictionary[StringName, bool] = laid_by_island(layout)
 	for route: RouteData in offered:
+		if own.has(route.id):
+			continue
 		var ids: Array = route.island_finds.keys()
 		ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 		for item_id: StringName in ids:
@@ -41,6 +44,22 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 		if find != null:
 			laid.append(find)
 	return laid
+
+
+## la-piedra: the routes whose finds the chain `layout` was generated from lays in its own POIs (a
+## chain row's `island_lays_finds`); none for a handmade island.
+static func laid_by_island(layout: IslandLayoutData, catalog: ContentCatalog = null) -> Dictionary[StringName, bool]:
+	var own: Dictionary[StringName, bool] = {}
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	if content == null or layout == null:
+		return own
+	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData
+	if chain == null:
+		return own
+	for row: ChainRouteEntryData in chain.routes:
+		if row != null and row.island_lays_finds:
+			own[row.route_id] = true
+	return own
 
 
 ## The land cells a player can walk to from the landing, at least MIN_WALK_TILES steps from it, in

@@ -278,6 +278,28 @@ state = &"debris"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_death_debris_1"), SubResource("Line_death_debris_2")])
 
+[sub_resource type="Resource" id="Line_death_fall_1"]
+script = ExtResource("3_dl")
+id = &"death_fall_1"
+speaker_id = &"narrator"
+text_es = "Se asomó al risco a ver si se veía la Florida. Lo que vio fue el fondo, de cerca."
+text_en = "Leaned over the cliff to see if Florida showed. What showed was the bottom, up close."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_fall_2"]
+script = ExtResource("3_dl")
+id = &"death_fall_2"
+speaker_id = &"narrator"
+text_es = "Allá arriba no había ni sombra ni baranda. Pa' que hubiera baranda tenía que haber plan."
+text_en = "Up there there was no shade and no railing. For a railing there'd have to be a plan."
+emotion = 2
+
+[sub_resource type="Resource" id="State_fall"]
+script = ExtResource("2_ds")
+state = &"fall"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_fall_1"), SubResource("Line_death_fall_2")])
+
 [sub_resource type="Resource" id="Line_death_rotten_1"]
 script = ExtResource("3_dl")
 id = &"death_rotten_1"
@@ -326,5 +348,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_death_poison_1"), SubResou
 script = ExtResource("1_dd")
 name_es = "Frases de muerte (borrador)"
 kind = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall")])
 id = &"death_one_liners"
