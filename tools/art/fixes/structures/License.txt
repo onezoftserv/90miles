@@ -125,3 +125,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_familia.png (48x48: the family's house of wreck planks under a lashed zinc roof, its roofed porch on the west); casuarinas.png (48x48: three casuarinas leaning west over a mat of needles); campo_de_restos.png (48x32: a broken bow, planks, a rusted drum, an inner tube, a bent zinc sheet and a coil of rope half in the sand), in master palette colours; the builder rims each frame
+
+Work: 90 Millas quarry hand work (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cantera.png (96x32, three 32x32 frames: a stepped face of cut limestone blocks over a square pit of rain water, the water still, rippled, and gone to cracked mud), in master palette colours; the builder rims each frame

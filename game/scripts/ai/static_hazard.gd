@@ -13,8 +13,15 @@ extends CreatureBrain
 ## of the urchins' bleeding, after the data's damage; a CROUCHING → NEGATE counter spares a player
 ## who crouches or crawls through it (shuffling the feet past a stingray).
 ##
+## la-cantera (creatures-ai "The scorpion under the stone"): a hazard whose data is HIDDEN (the
+## scorpion) hides while SET, drawn as a loose stone by its art, and shows only while it BRISTLEs
+## (`shows`, from the synced state, so every peer agrees). A blow that leaves it alive brings it out
+## for its retreat time (`on_struck`); the others still do nothing when struck.
+##
 ## Borrowed (los-erizos design.md): Shattered Pixel Dungeon's floor traps that fire on whoever steps
 ## on them, here visible and lasting; Don't Starve Together's worn-item immunity (the beekeeper hat).
+## la-cantera: SPD's hidden traps found by probing (`Trap.reveal`), a blow being the probe, and Brogue
+## CE's monsters that submerge and surface (`monsterCanSubmergeNow`).
 
 enum State {
 	SET,
@@ -73,8 +80,34 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		pricks += 1
 		if body.global_position != creature.position:
 			creature.facing = (body.global_position - creature.position).normalized()
-		_bristle_left_s = maxf(creature.data.retreat_time_s, 0.5) if creature.data.retreat_time_s > 0.0 else DEFAULT_BRISTLE_S
+		_bristle_left_s = bristle_s(creature.data)
 		enter(State.BRISTLE)
+
+
+## How long `data`'s hazard bristles after a prick (or, hidden, stays out after a blow).
+static func bristle_s(data: CreatureData) -> float:
+	return maxf(data.retreat_time_s, 0.5) if data.retreat_time_s > 0.0 else DEFAULT_BRISTLE_S
+
+
+## la-cantera: whether `data` hides (CreatureData.Visibility.HIDDEN: the scorpion under its stone).
+static func hides(data: CreatureData) -> bool:
+	return data != null and data.visibility == CreatureData.Visibility.HIDDEN
+
+
+## la-cantera: a hidden one shows only while it is out (BRISTLE), read from the synced state on every
+## peer; the others always show.
+func shows(creature: Creature) -> bool:
+	return not hides(creature.data) or creature.state_id == State.BRISTLE
+
+
+## la-cantera: struck and still alive, a hidden one comes out for its retreat time from the blow (a
+## blow while it is out keeps it out at least that long); the others do nothing, as before.
+func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
+	if not hides(creature.data):
+		super(creature, world, by)
+		return
+	_bristle_left_s = maxf(bristle_left_s(), bristle_s(creature.data))
+	enter(State.BRISTLE)
 
 
 ## la-cuera: what a cut on `body` is multiplied by: the CORAL_DAMAGE of what it wears when it stands

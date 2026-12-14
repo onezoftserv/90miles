@@ -53,3 +53,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: boa.png (the moray's seven 16x24 frames recoloured: the bubbles as green leaf specks, the body tan with brown blotches, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell
+
+Work: 90 Millas scorpion hand work (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: alacran.png (four 16x16 cells: a flat loose stone, the stone with a tail tip at its lifted edge, and two of the scorpion out beside the tipped stone, tail curled over its back, pincers open), drawn thick enough to keep its colours inside the rim, in master palette colours; creatures.py rims each cell

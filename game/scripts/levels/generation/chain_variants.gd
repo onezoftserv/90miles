@@ -11,6 +11,11 @@ extends RefCounted
 ## the shelter art, found pages, route finds) sees the same island. Only these read the variant: the
 ## island's names (IslandLayoutWriter.dress), the NPCs who stay away (NpcKeeper), the fittings that
 ## start broken (PoiFittings), the landing line (VariantWatch) and the run bot.
+## la-cantera (island-generation "A chain variant's own generation"): a variant may name its own
+## signature POI; IslandSource.reef_island then draws the variant first and hands it to the generator,
+## which places it in place of the chain's (`generating`, after the ramp stage and the shape). The draw
+## reads nothing the generator makes, so it is the same draw either way; a standard island, and a
+## variant with no signature, are generated exactly as before.
 
 ## The layout meta holding the variant's id; absent on a standard island.
 const META: StringName = &"variant_id"
@@ -60,6 +65,22 @@ static func pick(chain: ChainData, index: int, run_seed: int) -> ChainVariantDat
 ## The raffle's tickets for `weight`: its thousandths, none for 0 or less.
 static func tickets(weight: float) -> int:
 	return maxi(0, roundi(weight * 1000.0))
+
+
+## la-cantera: `chain` (already grown to its stage and shaped) as `variant`'s island is generated: a
+## copy with the variant's signature POI and its walk bands over the chain's, or `chain` itself for the
+## standard and for a variant that changes no generation. The copy keeps the chain's id, so seeds and
+## names do not move (as IslandGrowth and IslandShapes copy it).
+static func generating(chain: ChainData, variant: ChainVariantData) -> ChainData:
+	if chain == null or variant == null or not variant.changes_generation():
+		return chain
+	var made := chain.duplicate() as ChainData
+	made.signature_poi_id = variant.signature_poi_id
+	var bands: Dictionary[StringName, Vector2] = chain.poi_walk_s.duplicate()
+	for poi: StringName in variant.poi_walk_s:
+		bands[poi] = variant.poi_walk_s[poi]
+	made.poi_walk_s = bands
+	return made
 
 
 ## `island`, as `chain`'s island `index` of `run_seed`, made the variant the draw gives: its layout
