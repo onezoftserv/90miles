@@ -1,0 +1,195 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="3_quest"]
+[ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="4_step"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="7_role"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="8_spawn"]
+
+[sub_resource type="Resource" id="Lay_drums"]
+script = ExtResource("8_spawn")
+ref_id = &"bidon"
+count = Vector2i(2, 2)
+on_terrain = Array[int]([1])
+beside_terrain = Array[int]([0])
+within_tiles = 18
+apart_tiles = 5
+group = &"bidones_caridad"
+
+[sub_resource type="Resource" id="Rule_keepers_house"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"lighthouse_caridad"])
+poi_id = &"keepers_house"
+lays_for = &"caridad_el_queroseno"
+lays = Array[ExtResource("8_spawn")]([SubResource("Lay_drums")])
+
+[sub_resource type="Resource" id="Condition_drums"]
+script = ExtResource("5_condition")
+kind = 2
+ref_id = &"bidon"
+scope = 0
+amount = 2.0
+
+[sub_resource type="Resource" id="Effect_take_drums"]
+script = ExtResource("6_effect")
+kind = 9
+ref_id = &"bidon"
+count = 2
+
+[sub_resource type="Resource" id="Step_bring_drums"]
+script = ExtResource("4_step")
+id = &"bring_drums"
+description_es = "Llévale a Caridad dos bidones de luz brillante. La lancha del abastecimiento perdió dos en el bajo."
+description_en = "Bring Caridad two drums of kerosene. The supply launch lost two in the shallows."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_drums")])
+on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take_drums")])
+
+[sub_resource type="Resource" id="Effect_flag_lamp"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"caridad_lamp"
+
+[sub_resource type="Resource" id="Condition_maestro"]
+script = ExtResource("5_condition")
+kind = 13
+ref_id = &"maestro"
+scope = 2
+
+[sub_resource type="Resource" id="Effect_medal"]
+script = ExtResource("6_effect")
+kind = 19
+ref_id = &"medalla_caridad"
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_maestro")])
+
+[sub_resource type="Resource" id="Quest_el_queroseno"]
+script = ExtResource("3_quest")
+id = &"caridad_el_queroseno"
+name_es = "El queroseno"
+name_en = "The kerosene"
+description_es = "El faro no prende desde el 91. Caridad lo prende a mano, con una lámpara de luz brillante, las noches que ve balsas, y se le acabó el queroseno. Con dos bidones, esta noche alumbra pa' ustedes."
+description_en = "The lighthouse hasn't worked since '91. Caridad lights it by hand with a kerosene lamp on nights she sees rafts, and she's out of kerosene. With two drums it shines for you tonight."
+steps = Array[ExtResource("4_step")]([SubResource("Step_bring_drums")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_flag_lamp"), SubResource("Effect_medal")])
+
+[sub_resource type="Resource" id="Condition_lamp"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"caridad_lamp"
+
+[sub_resource type="Resource" id="Step_take_letter"]
+script = ExtResource("4_step")
+id = &"take_letter"
+description_es = "Coge la carta de Caridad pa' su hermano Octavio, en Hialeah."
+description_en = "Take Caridad's letter for her brother Octavio, in Hialeah."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp")])
+
+[sub_resource type="Resource" id="Effect_give_letter"]
+script = ExtResource("6_effect")
+kind = 8
+ref_id = &"carta_de_caridad"
+
+[sub_resource type="Resource" id="Effect_flag_letter"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"caridad_carta"
+
+[sub_resource type="Resource" id="Quest_la_carta"]
+script = ExtResource("3_quest")
+id = &"caridad_la_carta"
+name_es = "La carta"
+name_en = "The letter"
+description_es = "Caridad tiene una carta pa' su hermano Octavio, que se fue por el Mariel en el 80. Si llegan, que se la lleven."
+description_en = "Caridad has a letter for her brother Octavio, who left through Mariel in '80. If you make it, carry it to him."
+steps = Array[ExtResource("4_step")]([SubResource("Step_take_letter")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_letter"), SubResource("Effect_flag_letter")])
+
+[sub_resource type="Resource" id="Condition_letter"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"caridad_carta"
+
+[sub_resource type="Resource" id="Condition_told"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"caridad_verdad"
+
+[sub_resource type="Resource" id="Condition_not_told"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"caridad_verdad"
+negate = true
+
+[sub_resource type="Resource" id="Role_credits_todos"]
+script = ExtResource("7_role")
+endings = Array[int]([0])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp")])
+slot = &"credits"
+dialogue_state = &"ending_credits_todos"
+
+[sub_resource type="Resource" id="Role_credits_los_que_llegamos"]
+script = ExtResource("7_role")
+endings = Array[int]([1])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp")])
+slot = &"credits"
+dialogue_state = &"ending_credits_los_que_llegamos"
+
+[sub_resource type="Resource" id="Role_credits_solo"]
+script = ExtResource("7_role")
+endings = Array[int]([2])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp")])
+slot = &"credits"
+dialogue_state = &"ending_credits_solo"
+
+[sub_resource type="Resource" id="Role_credits_devuelto"]
+script = ExtResource("7_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp")])
+slot = &"credits"
+dialogue_state = &"ending_credits_devuelto"
+
+[sub_resource type="Resource" id="Role_credits_el_nino"]
+script = ExtResource("7_role")
+endings = Array[int]([4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp")])
+slot = &"credits"
+dialogue_state = &"ending_credits_el_nino"
+
+[sub_resource type="Resource" id="Role_letter_told"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp"), SubResource("Condition_letter"), SubResource("Condition_told")])
+slot = &"credits"
+dialogue_state = &"ending_letter_told"
+
+[sub_resource type="Resource" id="Role_letter_kept"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp"), SubResource("Condition_letter"), SubResource("Condition_not_told")])
+slot = &"credits"
+dialogue_state = &"ending_letter_kept"
+
+[sub_resource type="Resource" id="Role_letter_devuelto"]
+script = ExtResource("7_role")
+endings = Array[int]([3])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_lamp"), SubResource("Condition_letter")])
+slot = &"credits"
+dialogue_state = &"ending_letter_devuelto"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Una vieja de setenta y ocho años que vive en la casa del farero desde el 91. Fue maestra de navegación en la Academia del Mariel hasta que la botaron por no denunciar a su hermano. Prende el faro a mano las noches que ve balsas."
+description_en = "A woman of seventy-eight who has lived in the keeper's house since '91. She taught navigation at the naval academy in Mariel until they threw her out for not denouncing her brother. She lights the lighthouse by hand on nights she sees rafts."
+age = 78
+category = 0
+dialogue_mode = 1
+dialogue_id = &"caridad_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_keepers_house")])
+quests = Array[ExtResource("3_quest")]([SubResource("Quest_el_queroseno"), SubResource("Quest_la_carta")])
+ending_flags = Array[StringName]([&"caridad_lamp", &"caridad_carta", &"caridad_verdad", &"caridad_callado", &"keepsake_medalla_caridad"])
+ending_roles = Array[ExtResource("7_role")]([SubResource("Role_credits_todos"), SubResource("Role_credits_los_que_llegamos"), SubResource("Role_credits_solo"), SubResource("Role_credits_devuelto"), SubResource("Role_credits_el_nino"), SubResource("Role_letter_told"), SubResource("Role_letter_kept"), SubResource("Role_letter_devuelto")])
+id = &"caridad"
+name_es = "Caridad"
+name_en = "Caridad"

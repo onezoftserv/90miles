@@ -22,7 +22,8 @@ use_verbs = Dictionary[int, PackedStringArray]({
 14: PackedStringArray("Abrir", "Open"),
 15: PackedStringArray("Ponerse", "Put on"),
 16: PackedStringArray("Armar", "Rig"),
-17: PackedStringArray("Otear", "Look out")
+17: PackedStringArray("Otear", "Look out"),
+18: PackedStringArray("Mirar el cielo", "Read the sky")
 })
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"route_esperanza_ii": PackedStringArray("Subir a", "Board"),
@@ -45,6 +46,9 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"nail_esquife": PackedStringArray("Clavarle una tabla", "Nail a plank on"),
 &"caulk_esquife": PackedStringArray("Calafatear", "Caulk"),
 &"oar_esquife": PackedStringArray("Ponerle remo o combustible", "Give an oar or fuel to"),
+&"route_bote_remos": PackedStringArray("Zarpar en", "Sail"),
+&"free_bote_remos": PackedStringArray("Achicar", "Bail out"),
+&"oar_bote_remos": PackedStringArray("Tallarle un remo", "Shape an oar for"),
 &"route_almendron": PackedStringArray("Arrancar", "Start"),
 &"free_almendron": PackedStringArray("Destrabarle el eje", "Free the drive shaft of"),
 &"loosen_shaft": PackedStringArray("Aflojarle el eje con el alicate", "Loosen with the pliers the shaft of"),
@@ -131,6 +135,8 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"turn_heading": PackedStringArray("Cambiar rumbo", "Change heading"),
 &"draw_water": PackedStringArray("Sacar agua", "Draw water"),
 &"wait_bucket": PackedStringArray("Esperar el cubo", "Wait for the bucket"),
+&"fix_well": PackedStringArray("Amarrar soga nueva", "Tie a new rope"),
+&"well_no_rope": PackedStringArray("Falta una soga", "Needs a rope"),
 &"climb_lookout": PackedStringArray("Subir", "Climb"),
 &"unfurl_sail": PackedStringArray("Soltar", "Set"),
 &"untie": PackedStringArray("Soltarse", "Untie"),
@@ -157,6 +163,9 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"nail_esquife": PackedStringArray("al esquife", "the skiff"),
 &"caulk_esquife": PackedStringArray("el esquife", "the skiff"),
 &"oar_esquife": PackedStringArray("al esquife", "the skiff"),
+&"route_bote_remos": PackedStringArray("el bote", "the rowboat"),
+&"free_bote_remos": PackedStringArray("el bote", "the rowboat"),
+&"oar_bote_remos": PackedStringArray("al bote", "the rowboat"),
 &"route_almendron": PackedStringArray("el almendrón", "the almendrón"),
 &"free_almendron": PackedStringArray("al almendrón", "the almendrón"),
 &"loosen_shaft": PackedStringArray("al almendrón", "the almendrón"),
@@ -217,6 +226,8 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"turn_heading": PackedStringArray("del viaje", "of the trip"),
 &"draw_water": PackedStringArray("del pozo", "from the well"),
 &"wait_bucket": PackedStringArray("del pozo", "at the well"),
+&"fix_well": PackedStringArray("al cubo", "to the bucket"),
+&"well_no_rope": PackedStringArray("para el pozo", "for the well"),
 &"climb_lookout": PackedStringArray("a mirar", "up to look"),
 &"unfurl_sail": PackedStringArray("la vela", "the sail"),
 &"untie": PackedStringArray("de la balsa", "from the raft"),
@@ -287,6 +298,7 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"jaba_no_room": PackedStringArray("No te cabe na' de lo que hay en la jaba.", "Nothing in the bundle fits on you."),
 &"pockets_full": PackedStringArray("Lo que llevas en el cinto no cabe en otro lao.", "What's in the belt's pockets won't fit anywhere else."),
 &"raft_has_it": PackedStringArray("La balsa ya lo tiene.", "The raft already has it."),
+&"raft_tied": PackedStringArray("La balsa ya 'tá amarrá.", "The raft is already tied down."),
 &"raft_whole": PackedStringArray("La balsa está entera.", "The raft is whole."),
 &"wasted_cures": PackedStringArray("No hay na' que curar.", "There's nothing to cure."),
 &"wasted_other": PackedStringArray("A %s no le hace falta.", "%s doesn't need it."),
@@ -304,13 +316,16 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_glare": PackedStringArray("Con esta resolana no se ve na'. Hacen falta espejuelos.", "Can't see a thing in this glare. You need sunglasses."),
 &"route_not_here": PackedStringArray("Aquí eso no sirve de na'.", "That's no good here."),
 &"route_passed": PackedStringArray("El barco siguió de largo.", "The boat kept going."),
+&"route_sea_closed": PackedStringArray("La mar 'tá muy picá. Hasta que no pase el ciclón no sale na'.", "The sea's too rough. Nothing leaves until the hurricane passes."),
 &"route_passed_by": PackedStringArray("%s siguió de largo. ¿No te vio, o no quiso?", "%s went by. Didn't see you, or didn't want to?"),
 &"route_seen": PackedStringArray("La lancha te vio zarpar.", "The patrol boat saw you set off."),
 &"route_seen_day": PackedStringArray("Si zarpas ahora, te ve la lancha y viene.", "Set off now and the patrol sees you and comes."),
 &"route_seen_light": PackedStringArray("Con la luz encima te ven y vienen. Espera.", "With the light on you they'd see and come. Wait."),
 &"route_status": PackedStringArray("Con %s, ni lo pienses.", "Not with %s."),
 &"route_tool": PackedStringArray("Te falta con qué %s.", "You need something to %s."),
-&"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s.")
+&"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s."),
+&"sky_day": PackedStringArray("Las estrellas salen de noche.", "Stars come out at night."),
+&"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
 &"care_need": PackedStringArray("%s: %d/%d", "%s: %d/%d"),
@@ -328,6 +343,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"cajon_title": PackedStringArray("El cajón %d/%d", "The locker %d/%d"),
 &"cajon_warning": PackedStringArray("Si se pierde la balsa, se pierde el cajón.", "Lose the raft, lose the locker."),
 &"carried": PackedStringArray("%d/%d %s", "%d/%d %s"),
+&"cliff_fall": PackedStringArray("¡Te fuiste del risco! Al agua, y con golpe.", "Off the cliff! Into the sea, and it hurt."),
 &"close_note": PackedStringArray("[%s] Cerrar", "[%s] Close"),
 &"domino_foot": PackedStringArray("[%s] Fijar  [%s] Salir", "[%s] Set  [%s] Leave"),
 &"domino_forced": PackedStringArray("El candado saltó. Lo oyó medio cayo.", "The padlock snapped. Half the cayo heard it."),
@@ -337,6 +353,16 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"domino_title": PackedStringArray("Candado de dominó", "Domino padlock"),
 &"domino_tried": PackedStringArray("Probaste: %s", "You tried: %s"),
 &"domino_turn": PackedStringArray("[%s][%s] Girar la ficha", "[%s][%s] Turn the tile"),
+&"choice_foot": PackedStringArray("[%s] Decir  [%s] Salir", "[%s] Say it  [%s] Leave"),
+&"choice_head": PackedStringArray("%s espera tu respuesta", "%s waits for your answer"),
+&"sky_head_teacher": PackedStringArray("%s espera: ¿dónde está la Polar?", "%s waits: where is Polaris?"),
+&"sky_head_charts": PackedStringArray("Con las cartas: ¿dónde está la Polar?", "With the charts: where is Polaris?"),
+&"sky_hint_guided": PackedStringArray("Sigue las dos del borde del Carro.", "Follow the two at the lip of the Dipper."),
+&"sky_hint_teacher": PackedStringArray("No la más brillante: la que no se mueve.", "Not the brightest: the one that stays."),
+&"sky_hint_charts": PackedStringArray("«Dos del cazo, cinco veces. O la W.»", "\"Two of the pan, five times. Or the W.\""),
+&"sky_foot": PackedStringArray("[%s] Mirar  [%s] Esa  [%s] Salir", "[%s] Look  [%s] Point  [%s] Leave"),
+&"sky_arrows_keyboard": PackedStringArray("Flechas", "Arrows"),
+&"sky_arrows_gamepad": PackedStringArray("Cruz", "D-pad"),
 &"trade_foot": PackedStringArray("[%s] Cambiar  [%s] Salir", "[%s] Trade  [%s] Leave"),
 &"trade_gift": PackedStringArray("Regalarle 1 de %s", "Give 1 of %s as a gift"),
 &"trade_gift_none": PackedStringArray("Regalarle algo", "Give a gift"),
@@ -360,6 +386,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"effect_route": PackedStringArray("Ruta: %s", "Route: %s"),
 &"effect_smoke": PackedStringArray("Echa humo", "Makes smoke"),
 &"effect_teach": PackedStringArray("Enseña: %s", "Teaches: %s"),
+&"effect_skill": PackedStringArray("%s +%d", "%s +%d"),
 &"effect_identify": PackedStringArray("Dice qué es: %s", "Tells what it is: %s"),
 &"effect_lend": PackedStringArray("Presta: %s (%d usos)", "Lends: %s (%d uses)"),
 &"effect_maybe": PackedStringArray("A veces %s", "Sometimes %s"),
@@ -445,7 +472,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"weight_readout": PackedStringArray("%s %s/%s", "%s %s/%s"),
 &"worn_blow_warn": PackedStringArray("Viene el turbión: o me quito el %s o se lo lleva el viento.", "Squall coming: take off the %s or the wind takes it."),
 &"worn_blown_off": PackedStringArray("¡Mi %s! Se lo llevó el turbión pa'l mar.", "My %s! The squall took it out to sea."),
-&"marea_roja_smell": PackedStringArray("Esto huele a pescao muerto... marea roja. Hoy ni pescao ni ostiones.", "This smells of dead fish... red tide. No fish or oysters today.")
+&"marea_roja_smell": PackedStringArray("Esto huele a pescao muerto... marea roja. Hoy ni pescao ni ostiones.", "This smells of dead fish... red tide. No fish or oysters today."),
+&"marea_viva_coming": PackedStringArray("Luna llena y el agua subiendo... ¡marea viva! Lo que esté en la arena se lo lleva: to' pa' las matas.", "Full moon and the water rising... king tide! It takes whatever's on the sand: everything up by the palms.")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),

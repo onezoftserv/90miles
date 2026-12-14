@@ -47,3 +47,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cargador_solar.png, reloj_del_tio.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas letter icon (la-farera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: carta_de_caridad.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas charts icon (la-leccion)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cartas_de_caridad.png (charts.png with a star drawn on the sea and a brass clip on top, by hand, pixel by pixel, with a black outline)

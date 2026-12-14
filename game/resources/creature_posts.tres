@@ -30,6 +30,19 @@ terrain = Array[int]([3, 4])
 min_landing_tiles = 5
 clear_tiles = 2
 
+[sub_resource type="Resource" id="Resource_cliff_colonies"]
+script = ExtResource("1_rule")
+creature_id = &"gull_colony"
+chance = 1.0
+first_island_index = 1
+terrain = Array[int]([6, 13])
+min_landing_tiles = 8
+clear_tiles = 1
+chain_ids = Array[StringName]([&"rock_colony"])
+count = Vector2i(3, 4)
+near_poi_id = &"colonia_de_aves"
+near_tiles = 6
+
 [resource]
 script = ExtResource("2_table")
-rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray")])
+rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray"), SubResource("Resource_cliff_colonies")])

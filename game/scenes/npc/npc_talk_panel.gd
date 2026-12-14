@@ -221,11 +221,24 @@ func _next() -> void:
 		finished.emit()
 		return
 	elapsed_s = 0.0
+	# la-farera (npcs-dialogue "Another voice in a talk"): a line spoken by another NPC shows under them.
+	var voice: NpcData = voice_of(_lines[_index], _npc)
+	_name.text = voice.get_display_name(locale)
+	_portrait.texture = NpcBody.portrait_of(voice)
 	_text.text = DeathLines.text(_lines[_index], locale)
 	_text.visible_characters = 0
 	# The hold of the Spanish text, as the capture scene's, whatever this peer reads.
 	_hold_s = CaptureScene.hold_s(_lines[_index].text_es)
 	_layout(clampi(ScenePanel.wrap_count(_text.text), 1, MAX_LINES))
+
+
+## la-farera: who says `line` in a talk with `npc`: the NPC of the catalog its speaker names when that
+## is another NPC; else `npc` (its own lines, the narrator's and the player's).
+static func voice_of(line: DialogueLineData, npc: NpcData) -> NpcData:
+	if line == null or line.speaker_id.is_empty() or npc == null or line.speaker_id == npc.id or GameState.content == null:
+		return npc
+	var other := GameState.content.get_entry(&"npcs", line.speaker_id) as NpcData
+	return other if other != null else npc
 
 
 func _may_stay_open() -> bool:

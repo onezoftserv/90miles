@@ -5,7 +5,8 @@ extends Node
 ## IslandTravel beside the libreta keeper, and local like it: nothing is sent and nothing changes
 ## the simulation.
 ## - The first time this install's player ever sees a kind within sight, they say its sight line
-##   over their head (held long enough to read), and the kind is kept as seen.
+##   over their head (held long enough to read), and the kind is kept as seen. el-ciclon: the
+##   hurricane, which has no body, is seen once it blows on the island the player stands on.
 ## - A kind the run's apuntes write down is kept as noted; next run it takes half the watching.
 ## - At the run's end the kinds killed this run (this peer's record: the host's, or solo) are kept.
 ## Works the same with exactly one player offline. Tests call `step` and read `said`.
@@ -78,6 +79,13 @@ func step(delta: float) -> void:
 	var watcher := _local_body()
 	if watcher == null or watcher.meters.dead:
 		return
+	# el-ciclon: the hurricane has no body: it is seen once it blows on the watcher's island.
+	var storm := HurricaneKeeper.of(session)
+	if storm != null and storm.is_blowing() and not storm.boss_id.is_empty() and not perfil.has_seen(storm.boss_id):
+		var boss := GameState.content.get_entry(&"creatures", storm.boss_id) as CreatureData
+		if boss != null:
+			_see(boss, watcher)
+			return
 	var sight_px: float = SIGHT_TILES * CreatureNav.TILE
 	for node: Node in session.get_tree().get_nodes_in_group(Creature.GROUP):
 		var creature := node as Creature
@@ -87,14 +95,19 @@ func step(delta: float) -> void:
 			continue
 		if creature.global_position.distance_to(watcher.global_position) > sight_px:
 			continue
-		perfil.keep_seen(creature.data.id)
-		var line: String = _line(creature.data)
-		if not line.is_empty():
-			said.append(line)
-			session.show_bubble(watcher, line, null, show_s_for(line))
-			_quiet_left_s = GAP_S
-		first_seen.emit(creature.data.id, line)
+		_see(creature.data, watcher)
 		return
+
+
+# A kind seen for the first time ever: kept, its line said over `watcher`, and told.
+func _see(data: CreatureData, watcher: PlayerBody) -> void:
+	perfil.keep_seen(data.id)
+	var line: String = _line(data)
+	if not line.is_empty():
+		said.append(line)
+		session.show_bubble(watcher, line, null, show_s_for(line))
+		_quiet_left_s = GAP_S
+	first_seen.emit(data.id, line)
 
 
 ## The run is over: the kinds killed this run are kept, and the summary gets the album's count.

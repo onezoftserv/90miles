@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="1_condition"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="2_use"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cartas_de_caridad.png" id="icon_cartas_de_caridad"]
+
+[sub_resource type="Resource" id="Condition_night"]
+script = ExtResource("1_condition")
+kind = 25
+scope = 0
+phase = 3
+
+[sub_resource type="Resource" id="Condition_clear"]
+script = ExtResource("1_condition")
+kind = 24
+scope = 0
+
+[sub_resource type="Resource" id="Use_look_up"]
+script = ExtResource("2_use")
+action = 18
+time_s = 1.0
+spends_use = false
+conditions = Array[ExtResource("1_condition")]([SubResource("Condition_night"), SubResource("Condition_clear")])
+
+[resource]
+script = ExtResource("3_item")
+sprite = ExtResource("icon_cartas_de_caridad")
+description_es = "Las cartas náuticas de la academia, con la letra de Caridad al margen: «Dos del cazo, cinco veces. O la W.». De noche sirven pa' buscar la Polar."
+description_en = "The academy's nautical charts, with Caridad's hand in the margin: 'Two of the pan, five times. Or the W.' At night they're for finding Polaris."
+category = 3
+tags = Array[int]([2])
+short_name_es = "cartas"
+short_name_en = "charts"
+stack_size = 1
+weight = 0.1
+capabilities = Array[int]([15, 16])
+spawn_weight = 0.0
+trade_value = -1
+uses = Array[ExtResource("2_use")]([SubResource("Use_look_up")])
+id = &"cartas_de_caridad"
+name_es = "Cartas de Caridad"
+name_en = "Caridad's charts"

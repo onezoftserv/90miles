@@ -3,11 +3,21 @@
 [ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="4_variant"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
 route_id = &"raft"
 guaranteed = true
+
+[sub_resource type="Resource" id="Resource_bote"]
+script = ExtResource("2_route")
+route_id = &"bote_remos"
+guaranteed = true
+starter_poi_id = &"lighthouse_dock"
+starter_required = true
+hint_es = "Al bote del muelle le faltan los remos. Achícalo y tállale dos de madera dura, o ponle un remo pala; la madera anda tirá por el cayo."
+hint_en = "The rowboat at the dock has no oars. Bail it and shape two from hardwood, or give it a shovel oar; the hardwood lies about the key."
 
 [sub_resource type="Resource" id="Resource_gulf_stream"]
 script = ExtResource("2_route")
@@ -66,11 +76,26 @@ on_terrain = Array[int]([7])
 apart_tiles = 10
 group = &"scrub"
 
+[sub_resource type="Resource" id="Resource_apagado"]
+script = ExtResource("4_variant")
+id = &"apagado"
+weight = 0.35
+name_es = "El faro a oscuras"
+name_en = "The dark lighthouse"
+description_es = "El mismo faro de 1859, apagao desde el 91, pero esta vez la casa del farero 'tá a oscuras y nadie sale al portal. La soga del pozo se pudrió y el cubo se quedó en el fondo."
+description_en = "The same lighthouse from 1859, dark since '91, but this time the keeper's house is dark and nobody comes out onto the porch. The well's rope has rotted and the bucket stayed at the bottom."
+landing_line_es = "Esa casa 'tá a oscuras... Aquí no queda nadie."
+landing_line_en = "That house is dark... Nobody's left here."
+absent_npc_ids = Array[StringName]([&"caridad"])
+broken_poi_ids = Array[StringName]([&"lighthouse_well"])
+
 [resource]
 script = ExtResource("1_chain")
 id = &"lighthouse_caridad"
 name_es = "El cayo del faro"
 name_en = "The lighthouse key"
+short_name_es = "Faro"
+short_name_en = "Lighthouse"
 description_es = "Un faro español de 1859, apagao desde el 91, con la casa del farero al lado, un pozo y un muelle viejo. El que pasa por aquí raya su nombre en la pared. Es el último resuello antes del mar grande."
 description_en = "A Spanish lighthouse from 1859, dark since '91, with the keeper's house beside it, a well and an old dock. Whoever passes through scratches their name on the wall. It is the last breath before the open sea."
 family = 5
@@ -112,10 +137,11 @@ fallback_seed = 1859
 poi_count = Vector2i(5, 5)
 guaranteed_poi_ids = Array[StringName]([&"lighthouse_tower", &"lighthouse_well", &"lighthouse_dock", &"old_garden"])
 signature_poi_id = &"keepers_house"
-route_count = Vector2i(2, 3)
-routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_gulf_stream"), SubResource("Resource_boat"), SubResource("Resource_dolphins"), SubResource("Resource_tarp_sail")])
+route_count = Vector2i(3, 4)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_bote"), SubResource("Resource_gulf_stream"), SubResource("Resource_boat"), SubResource("Resource_dolphins"), SubResource("Resource_tarp_sail")])
 set_piece_chance = 0.0
 creature_types_per_island = Vector2i(1, 2)
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
+variants = Array[ExtResource("4_variant")]([SubResource("Resource_apagado")])

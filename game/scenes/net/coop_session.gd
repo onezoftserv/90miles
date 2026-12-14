@@ -59,6 +59,9 @@ signal off_the_chain_requested
 ## Host: an effect asks the island keeper to release the party at the next island (`onward`) or to
 ## restart the previous one (guardacostas-capture TRAVEL_NEXT_ISLAND and TRAVEL_PREVIOUS_ISLAND).
 signal party_travel_requested(onward: bool)
+## Host, la-leccion: `player` held Caridad's charts up to the night sky (a LOOK_UP use). Her lesson's
+## role opens the sky for them (ItemUser names no NPC role: the role listens here).
+signal looked_up(player: PlayerBody)
 ## Host: the capture keeper took captives or ended a scene; the island keeper checks the party again.
 signal capture_state_changed
 ## Host: a joiner or a rejoined player was sent the world state and its lobby reply; what it must
@@ -2025,6 +2028,7 @@ func _spawn_player(data: Variant) -> Node:
 	_spawn_peer[peer_id] = peer_id
 	new_body.tree_exiting.connect(_on_body_exiting.bind(new_body))
 	new_body.ready.connect(_on_body_ready.bind(peer_id, new_body), CONNECT_ONE_SHOT)
+	new_body.fell.connect(_on_body_fell.bind(new_body))
 	return new_body
 
 
@@ -2104,6 +2108,25 @@ func _on_body_ready(peer_id: int, spawned: PlayerBody) -> void:
 			practica.take_state(_practica_told[peer_id], true)
 		_practica_told.erase(peer_id)
 	player_spawned.emit(peer_id, spawned)
+
+
+# la-piedra: host, a body fell off a cliff: every other peer counts the fall on its copy of the body
+# (the notice and the splash on its owner's screen). A client's own step never counts one.
+func _on_body_fell(fallen: PlayerBody) -> void:
+	if not multiplayer.is_server() or multiplayer.get_peers().is_empty():
+		return
+	var peer_id: int = peer_of(fallen)
+	if peer_id != 0:
+		receive_fall.rpc(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_fall(peer_id: int) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	var fallen: PlayerBody = body(peer_id)
+	if fallen != null:
+		fallen.record_fall()
 
 
 # By the body, not its peer: a re-bound body is no longer under the peer it spawned for.

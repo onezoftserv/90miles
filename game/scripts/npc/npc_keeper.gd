@@ -20,6 +20,8 @@ extends Node
 ## The people changes (trade, el-chivato, el-lanchero, candado-de-domino) hang their own keepers
 ## under this one (`roles`, each an NpcRole at the same path on every peer, with its own RPCs): a
 ## role may answer a talk in place of NpcTalk, word the prompt, and hear where an NPC was stood.
+## la-farera: a talk's last line may end with choices (NpcChoices, the last role): the host notes it
+## for the player who talked, whose peer opens the choice panel when the talk has run to its end.
 
 ## Every peer: an NPC stands on this island.
 signal placed(npc_id: StringName)
@@ -74,6 +76,10 @@ var companions: CompanionKeeper
 var skippers: CarrierTalkKeeper
 ## las-nasas: what a spawn rule lays round its NPC for a favour once it is asked.
 var favour_lays: FavourLays
+## la-farera: the choices a talk's last line may end with (asked last; it never answers a talk).
+var choices: NpcChoices
+## la-leccion: Caridad's lesson, which ends her talk with her ask at night (before the choices).
+var leccion: LeccionRole
 # Host: NPC id -> the cell it stands on, on the island the host is on.
 var _cells: Dictionary[StringName, Vector2i] = {}
 # Host (las-nasas): route id -> {npc: StringName, index: int}, each route an NPC's favour granted and
@@ -224,6 +230,12 @@ func _add_roles() -> void:
 	# papo: the companions who join the party (asked last: it answers only for NPCs with a companion block).
 	companions = CompanionKeeper.new()
 	roles.append(companions)
+	# la-leccion: Caridad's lesson words the end of her talk (never when its last line has choices).
+	leccion = LeccionRole.new()
+	roles.append(leccion)
+	# la-farera: the choices a talk ends with, after every role has worded the lines.
+	choices = NpcChoices.new()
+	roles.append(choices)
 	for role: NpcRole in roles:
 		role.keeper = self
 		role.name = role.node_name()
@@ -253,6 +265,9 @@ func _place_all() -> void:
 		return
 	var index: int = travel.history.current_index()
 	var island_id: StringName = IslandSource.source_id(travel.island.layout)
+	# el-faro-apagado (npcs-dialogue "An NPC a chain variant leaves out"): whoever the island's chain
+	# variant leaves out stands nowhere on it, whatever their rules say (Caridad on the dark lighthouse).
+	var absent: Array[StringName] = ChainVariants.absent_npc_ids(travel.island.layout)
 	_cells.clear()
 	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
 	var offered: Array[StringName] = []
@@ -262,6 +277,8 @@ func _place_all() -> void:
 	# dayana: the run's companion lot says which companions stand this run, and on which island.
 	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
+		if absent.has(id):
+			continue
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
 		var rule := NpcPlacement.rule_for(npc, island_id, index, offered)
 		if rule == null or not _may_stand(npc, index) or _is_gone(id, index):
@@ -415,8 +432,9 @@ func _on_talked(by: Node, id: StringName) -> void:
 		var paid: QuestData = talk.favour(StringName(result.get("quest", &""))) if result["paid"] else null
 		if paid != null:
 			settle_favour(talk, paid, player, npc_body.position)
-		# las-nasas: a favour asked in this talk may lay what it asks for (FavourLays).
-		var asked := StringName(result.get("asked", &""))
+		# las-nasas: a favour asked in this talk may lay what it asks for (FavourLays); la-farera: the
+		# first favour's offer at a first meeting too (Caridad's drums).
+		var asked := StringName(result.get("offered", result.get("asked", &"")))
 		if not asked.is_empty():
 			for role: NpcRole in roles:
 				role.favour_asked(id, asked)
@@ -429,6 +447,9 @@ func _on_talked(by: Node, id: StringName) -> void:
 		result["lines"] = said
 	var said_ids: Array[StringName] = []
 	said_ids.assign(result["lines"])
+	# la-farera: the talk's last line is the one a choice may answer (every talk replaces it).
+	if choices != null:
+		choices.note_said(player, id, said_ids)
 	say_to(player, id, said_ids, result["first"])
 
 
@@ -469,12 +490,16 @@ func say_to(player: PlayerBody, id: StringName, line_ids: Array[StringName], fir
 # item that does not fit their inventory lies at the NPC's feet. The run records the favour.
 # la-foto: JOIN_PARTY makes the NPC it names (this one when it names none) join the party from `at`
 # once the talk is said (the companion keeper). las-nasas: GRANT_ROUTE offers its route on this island,
-# carried by this NPC (`grant_route`).
+# carried by this NPC (`grant_route`). la-farera (npcs-dialogue "A reward with conditions"): a reward
+# that names conditions is paid only when they hold for `player` (a condition scoped to any player
+# tests every standing player of the session); the rest is paid as usual.
 func _pay(talk: NpcTalk, favour: QuestData, player: PlayerBody, at: Vector2) -> void:
 	for step: QuestStepData in favour.steps:
 		for effect: EffectData in step.on_complete:
 			EffectApplier.apply(effect, player, player)
 	for effect: EffectData in favour.rewards:
+		if not effect.conditions.is_empty() and not ConditionCheck.all_hold(effect.conditions, player):
+			continue
 		if effect.kind == EffectData.Kind.JOIN_PARTY:
 			if companions != null:
 				companions.join_later(effect.ref_id if not effect.ref_id.is_empty() else talk.npc.id, at)

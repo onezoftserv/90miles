@@ -18,3 +18,12 @@ const SELF: Script = CreaturePostRule
 @export var min_landing_tiles: int = 6
 ## Least Chebyshev distance in tiles to anything else that stands on the island.
 @export var clear_tiles: int = 2
+## la-piedra (creatures-ai "Posts round a POI"): only on islands generated from these chains; empty
+## means any island.
+@export var chain_ids: Array[StringName] = []
+## la-piedra: how many posts an island that has it gets (x = min, y = max), each clear of the others.
+@export var count: Vector2i = Vector2i(1, 1)
+## la-piedra: the posts stand within `near_tiles` (Chebyshev) of this POI's anchor; an island without
+## it gets none. Empty means anywhere.
+@export var near_poi_id: StringName = &""
+@export var near_tiles: int = 0

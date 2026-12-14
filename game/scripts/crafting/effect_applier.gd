@@ -11,7 +11,10 @@ extends RefCounted
 ## UNLOCK_KEEPSAKE (la-foto: the run flag `keepsake_<id>`, which opens that keepsake in every
 ## peer's profile when the run ends), and GRANT_ROUTE (las-nasas: the island the actor is on offers the
 ## route from now on, its carrier nearest the actor, carried by nobody by name; an NPC's favour grants it
-## through the NPC keeper instead, which names him); any other kind is skipped with one warning.
+## through the NPC keeper instead, which names him), and ADD_SKILL_LEVEL (la-leccion: each player it
+## lands on, every player of the session for PARTY or ALL_PLAYERS, gains `amount` levels of `skill` at
+## once, and with param `own` the skill becomes one of theirs for the run: Practica.teach, on the
+## host); any other kind is skipped with one warning.
 ## Anything that restores hunger is a meal
 ## (survival-meters). An effect with delay_s waits in the subject's meters for that many seconds of
 ## their own time (frozen while they are out of play), then applies to them.
@@ -26,7 +29,7 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
-	EffectData.Kind.GRANT_ROUTE,
+	EffectData.Kind.GRANT_ROUTE, EffectData.Kind.ADD_SKILL_LEVEL,
 	EffectData.Kind.DRAIN_MULTIPLIER,
 ]
 
@@ -141,6 +144,12 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 					oficio.lend(effect.ref_id, effect.count)
 				else:
 					oficio.learn(effect.ref_id)
+		EffectData.Kind.ADD_SKILL_LEVEL:
+			# la-leccion: a teacher lifts a skill at once (Caridad's Navegación +2, her own for the run).
+			for player: PlayerBody in _players_hit(effect, subject):
+				var practica := Practica.of(player)
+				if practica != null:
+					practica.teach(effect.skill, roundi(effect.amount), effect.param == Practica.OWN_PARAM)
 		_:
 			_warn(effect.kind)
 

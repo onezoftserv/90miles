@@ -31,6 +31,11 @@ plain_row = Dictionary[int, int]({
 5: 7,
 14: 8
 })
+plain_kin = Dictionary[int, int]({
+6: 1,
+8: 1,
+13: 1
+})
 source_of = Dictionary[StringName, int]({
 &"Sand": 0,
 &"Dune": 1,

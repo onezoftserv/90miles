@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="ChainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+
+[sub_resource type="Resource" id="Resource_raft"]
+script = ExtResource("2_route")
+route_id = &"raft"
+guaranteed = true
+
+[sub_resource type="Resource" id="Resource_swim"]
+script = ExtResource("2_route")
+route_id = &"binoculars_swim"
+guaranteed = true
+island_lays_finds = true
+hint_es = "Los prismáticos 'tán al lado del mojón, en lo alto del risco. Con el día claro se ve la próxima cayería; nada quien tenga la energía al tope."
+hint_en = "The binoculars are beside the cairn, up on the cliff. On a clear day you can see the next cays; only those at full energy swim."
+
+[sub_resource type="Resource" id="Resource_boat"]
+script = ExtResource("2_route")
+route_id = &"fishing_boat"
+hint_es = "El barco de pesca pasa de noche, temprano y de madrugada, por el la'o de la playa de piedras. Candela en la orilla."
+hint_en = "The fishing boat passes at night, early and before dawn, off the stony beach. A fire on the shore."
+
+[sub_resource type="Resource" id="Resource_driftwood"]
+script = ExtResource("3_spawn")
+ref_id = &"driftwood"
+count = Vector2i(6, 6)
+per_cell = 1
+on_terrain = Array[int]([3])
+apart_tiles = 5
+group = &"beach"
+respawn = 1
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_driftwood_rocks"]
+script = ExtResource("3_spawn")
+ref_id = &"driftwood"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([6])
+beside_terrain = Array[int]([3])
+apart_tiles = 12
+group = &"rocks"
+respawn = 1
+party_scaling_per_extra_player = 0.8
+
+[resource]
+script = ExtResource("1_chain")
+id = &"rock_colony"
+name_es = "El cayo de piedra"
+name_en = "The rocky key"
+short_name_es = "Piedra"
+short_name_en = "Rock"
+description_es = "Un lomo de piedra pela'a con una playita de chinas al oeste y un risco al este que cae derecho al mar. No hay sombra, no hay palmas, no hay agua más que la que deja el aguacero. Lo que sí hay es pájaros, y un loco con un radio."
+description_en = "A bare ridge of rock with a little pebble beach to the west and a cliff to the east that drops straight into the sea. No shade, no palms, no water but what the downpour leaves. What it does have is birds, and a madman with a radio."
+family = 4
+distance_band = 1
+fixed_slot = 0
+layout_rule = 8
+terrain_features = Array[int]([3])
+land_fraction = Vector2(0.18, 0.25)
+landmass_count = 1
+max_inland_distance_tiles = 15
+shallows_width_tiles = Vector2i(1, 2)
+beach_width_tiles = Vector2i(2, 3)
+biome_weights = Dictionary[int, float]({
+6: 0.8,
+13: 0.12,
+3: 0.08
+})
+grid_size = Vector2i(72, 96)
+edge_margin_tiles = 8
+land_cells = Vector2i(1300, 1700)
+shore_terrain = 6
+lee_terrain = 3
+lee_facing = Vector2i(-1, 0)
+beach_look = 8
+shape_length_tiles = Vector2i(30, 42)
+shape_bend_degrees = Vector2i(0, 60)
+shape_half_width_tiles = Vector2i(9, 12)
+landing_cell_count = 4
+landing_spread_tiles = 5
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(8, 24)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"colonia_de_aves": Vector2(6, 30),
+&"cueva_de_la_radio": Vector2(4, 26),
+&"flotsam_line": Vector2(3, 18),
+&"mojon": Vector2(6, 30),
+&"pocetas": Vector2(3, 24)
+})
+max_attempts = 50
+relaxed_attempts = 5
+fallback_seed = 1965
+poi_count = Vector2i(5, 5)
+guaranteed_poi_ids = Array[StringName]([&"cueva_de_la_radio", &"mojon", &"pocetas", &"flotsam_line"])
+signature_poi_id = &"colonia_de_aves"
+route_count = Vector2i(2, 3)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_swim"), SubResource("Resource_boat")])
+set_piece_chance = 0.0
+creature_types_per_island = Vector2i(1, 2)
+hazards = Array[int]([0, 1])
+ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks")])
+bottle_note_count = Vector2i(0, 0)
+important_text_count = 0

@@ -7,6 +7,12 @@ extends Interactable
 ## party draws at the same pace as a lone player. The host keeps the bucket; every client in the run
 ## hears it go up or down on each change, and a joiner with the join state, so the prompt shows the
 ## wait. PoiFittings stands it on its POI's cell, on every peer, under the same name.
+## el-faro-apagado (island-generation "Fixing the broken well"): on a chain variant that lists it as
+## broken (the dark lighthouse) its bucket rope has rotted and it gives nothing until a player with the
+## POI's fix item (a rope) holds interact for the POI's fix hold (6 s; a companion who mends faster,
+## Papo, divides it by his REPAIR_SPEED). The host spends the rope and the well works from then on;
+## every client in the run hears the fix, and a joiner, whose own island starts it broken, with the
+## join state before the bucket. A player with no rope reads what it needs and a press does nothing.
 
 ## Its node name is this and the POI's id.
 const NAME_PREFIX: String = "Well_"
@@ -14,12 +20,17 @@ const NAME_PREFIX: String = "Well_"
 const HOLD_S: float = 1.0
 const PROMPT_DRAW: StringName = &"draw_water"
 const PROMPT_WAIT: StringName = &"wait_bucket"
+## el-faro-apagado: the broken well's prompts, with the fix item and without it.
+const PROMPT_FIX: StringName = &"fix_well"
+const PROMPT_NO_FIX: StringName = &"well_no_rope"
 const HOST_ID: int = CoopSession.HOST_ID
 ## Its looks: the bucket up on the curb, or the rope down the shaft.
 const ART: SpriteFrames = preload("res://assets/art/structures/well_frames.tres")
 const ART_FOOT_PX: float = 2.0
 const LOOK_UP: StringName = &"up"
 const LOOK_DOWN: StringName = &"down"
+## el-faro-apagado: the pulley with a frayed rope end and no bucket.
+const LOOK_BROKEN: StringName = &"broken"
 
 var words: HudText = HudText.load_default()
 var poi: PoiData = null
@@ -36,20 +47,32 @@ var wait_s: float = 0.0
 var drawn: int = 0
 ## Host: bucket messages sent to clients (tests).
 var sent_count: int = 0
+## el-faro-apagado: the bucket rope has rotted and nothing comes up until it is fixed: the host's, which
+## every client hears.
+var broken: bool = false
+## Host: fixes made (tests).
+var fixed_count: int = 0
 
 var _session: CoopSession = null
 var _drawn_look: StringName = &""
+# It stood broken when the island was built: a joiner, whose island builds it broken, hears the fix.
+var _started_broken: bool = false
 
 
 ## Every peer: follows `data` (its water item and seconds per cup) in `session`. Call once, with this
-## node in the session.
-func setup(session: CoopSession, data: PoiData) -> void:
+## node in the session. el-faro-apagado: `starts_broken` when the island's chain variant lists it.
+func setup(session: CoopSession, data: PoiData, starts_broken: bool = false) -> void:
 	_session = session
 	poi = data
 	item_id = data.water_item_id
 	seconds_per_cup = maxf(data.seconds_per_cup, 0.0)
 	hold_time_s = HOLD_S
 	prompt_id = PROMPT_DRAW
+	broken = starts_broken
+	_started_broken = starts_broken
+	if broken:
+		bucket_up = false
+		wait_s = 0.0
 	if not interacted.is_connected(_on_interacted):
 		interacted.connect(_on_interacted)
 	if not session.join_state_sent.is_connected(_send_to):
@@ -68,29 +91,54 @@ func _draw() -> void:
 	PropLook.draw(self, ART, look(), ART_FOOT_PX)
 
 
-## The look: the bucket up or down.
+## The look: the bucket up or down; el-faro-apagado: broken, the frayed rope and no bucket.
 func look() -> StringName:
+	if broken:
+		return LOOK_BROKEN
 	return LOOK_UP if bucket_up else LOOK_DOWN
 
 
-## `delta` seconds pass: the bucket comes up once its wait is over (the host decides, and tells).
+## `delta` seconds pass: the bucket comes up once its wait is over (the host decides, and tells). A
+## broken well's bucket stays at the bottom.
 func advance(delta: float) -> void:
-	if bucket_up:
+	if bucket_up or broken:
 		return
 	wait_s = maxf(wait_s - delta, 0.0)
 	if wait_s <= 0.0 and _is_host():
 		_set_bucket(true, 0.0)
 
 
-func prompt_id_for(_by: Node) -> StringName:
+func prompt_id_for(by: Node) -> StringName:
+	if broken:
+		return PROMPT_FIX if carries_fix(by) else PROMPT_NO_FIX
 	return PROMPT_DRAW if bucket_up else PROMPT_WAIT
 
 
-## While the bucket is down the prompt names the seconds left ("(sube en 12 s)"); up, its label.
+## el-faro-apagado: broken, the fix's hold for a player with the fix item (the POI's, divided by the
+## best REPAIR_SPEED of a companion near the well) and none without it (a press does nothing); else
+## the draw's.
+func hold_time_for(by: Node) -> float:
+	if broken:
+		if not carries_fix(by):
+			return 0.0
+		return maxf(poi.fix_hold_s, 0.0) / CompanionSkill.repair_factor_at(self)
+	return super(by)
+
+
+## While the bucket is down the prompt names the seconds left ("(sube en 12 s)"); up, its label;
+## broken, its label.
 func prompt_target(_by: Node, locale: String) -> String:
-	if bucket_up:
+	if bucket_up or broken:
 		return ""
 	return words.line(&"bucket_wait", locale) % maxi(1, ceili(wait_s))
+
+
+## el-faro-apagado: whether `by` carries what fixes this well (the POI's fix item: a rope).
+func carries_fix(by: Node) -> bool:
+	var player := by as PlayerBody
+	if player == null or player.inventory == null or poi == null or poi.fix_item_id.is_empty():
+		return false
+	return player.inventory.count_id(poi.fix_item_id) > 0
 
 
 ## The name of the item one draw gives, in `locale` (tests and tooltips).
@@ -100,14 +148,33 @@ func item_name(locale: String) -> String:
 
 
 # Host: a player drew. The cup goes into their inventory if it fits; the bucket goes down.
+# el-faro-apagado: on a broken well, the hold was the fix.
 func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
-	if player == null or player.meters.dead or not bucket_up or not _is_host() or item_id.is_empty():
+	if player == null or player.meters.dead or not _is_host():
+		return
+	if broken:
+		_fix(player)
+		return
+	if not bucket_up or item_id.is_empty():
 		return
 	if player.inventory.add(item_id, 1) <= 0:
 		return
 	drawn += 1
 	_set_bucket(false, seconds_per_cup)
+
+
+# Host, el-faro-apagado: `player` held the fix with the fix item. One is spent from their inventory,
+# the well is whole from now on and every client in the run hears it, then the bucket comes up full.
+func _fix(player: PlayerBody) -> void:
+	if not carries_fix(player) or not player.inventory.remove_id(poi.fix_item_id, 1):
+		return
+	broken = false
+	fixed_count += 1
+	if _session != null and is_inside_tree():
+		for peer: int in _peers_in_run():
+			receive_fixed.rpc_id(peer)
+	_set_bucket(true, 0.0)
 
 
 # Host: the bucket goes up or down, and every client in the run hears it.
@@ -130,9 +197,20 @@ func receive_bucket(up: bool, wait: float) -> void:
 	wait_s = clampf(wait, 0.0, seconds_per_cup)
 
 
-# Host: a joiner or a rejoined player hears the bucket, after the world state that loads its island.
+## Clients, el-faro-apagado: the host's well was fixed (the bucket follows in its own message).
+@rpc("authority", "call_remote", "reliable")
+func receive_fixed() -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	broken = false
+
+
+# Host: a joiner or a rejoined player hears the bucket, after the world state that loads its island;
+# el-faro-apagado: first that it was fixed, when its island builds it broken.
 func _send_to(peer: int) -> void:
 	if _is_host() and is_inside_tree() and multiplayer.get_peers().has(peer):
+		if _started_broken and not broken:
+			receive_fixed.rpc_id(peer)
 		receive_bucket.rpc_id(peer, bucket_up, wait_s)
 		sent_count += 1
 

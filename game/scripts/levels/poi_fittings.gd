@@ -9,7 +9,9 @@ extends RefCounted
 
 
 ## Stands the fittings of `built`'s standing POIs in `session`; the nodes added, in order.
-static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null) -> Array[Node]:
+## el-faro-apagado: a well whose POI id is in `broken_ids` (the island's chain variant lists it:
+## ChainVariants.broken_poi_ids) starts broken.
+static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = []) -> Array[Node]:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var placed: Array[Node] = []
 	var ids: Array[String] = []
@@ -26,7 +28,7 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			well.name = Well.NAME_PREFIX + id
 			well.position = at
 			session.add_child(well)
-			well.setup(session, poi)
+			well.setup(session, poi, broken_ids.has(StringName(id)))
 			placed.append(well)
 		if poi.vantage != PoiData.Vantage.NONE:
 			var lookout := Lookout.new()

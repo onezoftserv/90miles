@@ -381,8 +381,8 @@ func test_one_player_travels_from_reef_to_reef() -> void:
 	shell.session.travel_to(String(REEF), 3, ReefSamples.dressed(1).island_hash, {1: ARRIVAL}, 0.0)
 	await wait_process_frames(2)
 	assert_eq(shell.travel.history.current_index(), 3)
-	# el-faro: island 4 is a fork (the reef or the lighthouse key) and run seed 1 deals the lighthouse
-	# first, so the lone player turns the heading to the reef before setting out.
+	# el-faro: island 4 is a fork (la-piedra: two of the reef, the lighthouse and the rocky key), so the
+	# lone player turns the heading to the reef if the seed did not deal it first.
 	var turns: int = 0
 	while shell.travel.next_heading() != REEF and turns < shell.travel.next_offers().size():
 		assert_true(shell.travel.turn_heading(CoopSession.HOST_ID), "the lone player turns the heading")

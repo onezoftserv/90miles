@@ -116,6 +116,8 @@ var done: bool = false
 var settings_path: String = ""
 var _keep_up: bool = false
 var _hooks_held: bool = false
+# Host: the creatures held still while the views are taken, with the process mode each had.
+var _held_creatures: Dictionary[Creature, Node.ProcessMode] = {}
 var _last_frame_ms: int = 0
 # Host: the serial of the last task handed out; the routes already taken.
 var _ask_serial: int = 0
@@ -516,6 +518,7 @@ func _compare(label: String) -> void:
 	# No hook writes while the views are taken, and the last hook's effect has had a resync (the
 	# crossing's is every second) to reach the clients.
 	_hooks_held = true
+	_hold_creatures(true)
 	# Each peer runs its clock on its own frames, and Godot caps a long frame's step at 8 physics
 	# ticks, so a client that spends seconds making an island falls behind the host until the next
 	# resync (every 10 s ashore): a CI run's late joiner was 5.1 s behind at island 5's arrival. The
@@ -531,6 +534,7 @@ func _compare(label: String) -> void:
 		var got: Variant = await _wait_flag("snap_c%d_%s" % [each, label], 20.0)
 		if got != null:
 			theirs[each] = got
+	_hold_creatures(false)
 	_hooks_held = false
 	_flag("snap_host_" + label, mine)
 	# A view taken in a client's long frame (an island being made) can miss the last unreliable
@@ -549,6 +553,23 @@ func _compare(label: String) -> void:
 	for each: int in theirs:
 		var diffs: PackedStringArray = _diff(mine, theirs[each] as Dictionary)
 		_check("host and client %d agree at %s" % [each, label], diffs.is_empty(), "; ".join(diffs.slice(0, 12)) + (" (+%d more)" % (diffs.size() - 12) if diffs.size() > 12 else ""))
+
+
+## Host: while the views are taken no creature acts. A bite between the host's view and a client's is
+## a race of the two views, not a replication fault: a night landing on the island 4 reef among land
+## crabs (5 a bite, every second) bit a player standing still through both takes. A creature's last
+## move has the views' wait to reach the clients; released, each goes on as it was.
+func _hold_creatures(on: bool) -> void:
+	if on:
+		for creature: Creature in _creatures():
+			if not _held_creatures.has(creature):
+				_held_creatures[creature] = creature.process_mode
+				creature.process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	for creature: Creature in _held_creatures:
+		if is_instance_valid(creature):
+			creature.process_mode = _held_creatures[creature]
+	_held_creatures.clear()
 
 
 ## Client: answers every snapshot request that names it and that it has not answered, at once.
@@ -1002,7 +1023,8 @@ func _host_pickup_and_eat(island_number: int) -> void:
 	var item := session.spawn_pickup(&"rope", 1, player.global_position)
 	_hooked("island %d: a rope at client 1's player's feet" % island_number)
 	var answer: Dictionary = await _ask(1, "take", {"name": String(item.name), "id": "rope"}, 30.0)
-	_check("island %d: client 1's player picked up the rope" % island_number, player.inventory.count_id(&"rope") > ropes_before, str(answer))
+	if not _check("island %d: client 1's player picked up the rope" % island_number, player.inventory.count_id(&"rope") > ropes_before, str(answer)):
+		_why_not_taken(island_number, player, item)
 	player.meters.hunger = 40.0
 	var mangos_before: int = player.inventory.count_id(&"mango")
 	player.inventory.add(&"mango", 1)
@@ -1010,6 +1032,36 @@ func _host_pickup_and_eat(island_number: int) -> void:
 	answer = await _ask(1, "eat", {"id": "mango"}, 30.0)
 	var ate := func() -> bool: return player.inventory.count_id(&"mango") == mangos_before and player.meters.hunger > 41.0
 	_check("island %d: client 1's player ate the mango" % island_number, await _wait_for("the mango eaten", ate, 10.0), "hunger %.1f, %s" % [player.meters.hunger, answer])
+
+
+## Host: why client 1's player did not take `item` (twice on island 6, 2026-12-14, cause unknown):
+## the room in their bag, what lies within a hand's reach, what a fresh press would take there, and
+## where they stand.
+func _why_not_taken(island_number: int, player: PlayerBody, item: WorldItem) -> void:
+	var room: Inventory.Room = player.inventory.room_for(&"rope")
+	var bag: PackedStringArray = PackedStringArray()
+	for bag_slot: InventorySlot in player.inventory.slots:
+		if not bag_slot.is_empty():
+			bag.append("%s×%d" % [bag_slot.item_id, bag_slot.count])
+	var nearby: Array[Interactable] = []
+	var within: PackedStringArray = PackedStringArray()
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var point := node as Interactable
+		if point == null:
+			continue
+		nearby.append(point)
+		var gap: float = point.global_position.distance_to(player.global_position)
+		if gap <= InteractionPicker.REACH_PX * 2.0:
+			within.append("%s/%s %.1f px p%d%s" % [point.get_parent().name, point.name, gap, point.priority, "" if point.enabled else " off"])
+	var picked: Interactable = InteractionPicker.pick(player.global_position, nearby, player)
+	var rope_at: String = ("%.1f px away" % item.global_position.distance_to(player.global_position)) if is_instance_valid(item) else "gone"
+	var tide := TideKeeper.of(session)
+	var tide_text: String = ("bar step %d of %d at %.0f s" % [tide.bar_step, tide.bar_steps(), tide.bar_clock_s]) if tide != null and tide.bar_floods else "no bar tide"
+	_note("island %d: not taken: room %s, weight %.1f of %.1f, bag [%s]; the rope %s; a press takes %s; within 2 tiles [%s]; client 1's player at %s on terrain %s (move %d, downed %s, held %s); %s" % [
+		island_number, Inventory.Room.keys()[room], player.inventory.weight(), player.inventory.tuning.weight_limit, ", ".join(bag),
+		rope_at, ("%s/%s" % [picked.get_parent().name, picked.name]) if picked != null else "nothing", ", ".join(within),
+		player.global_position, str(session.terrain.terrain_at(player.cell())) if session.terrain != null else "?",
+		player.movement_state, player.meters.downed, player.intent.interact_held, tide_text])
 
 
 ## Host: the host's player goes down; client 1's player stands them up with a suero, then hands
