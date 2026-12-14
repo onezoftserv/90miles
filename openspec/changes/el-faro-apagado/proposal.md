@@ -11,7 +11,7 @@
 - **The dark lighthouse** (`apagado`, weight 0.35 against the standard's 1.0: about one lighthouse in four): Caridad is not in the keeper's house; the house stands dark and empty (still the island's shelter, with its coil of rope); the well's bucket rope has rotted and the bucket lies at the bottom: no water until a player fixes it.
 - **Fixing the well:** with a rope in the pack, holding interact at the well for 6 s ties a new rope to the bucket (the rope is spent) and the well works as on the standard island from then on (one well cup every 20 s, never dry). A companion who mends faster standing near (Papo, REPAIR_SPEED ×2) halves the hold. The host keeps the well's state; every client in the run hears it, and a joiner reads it with the join state. A lone player fixes it the same way.
 - **Telling:** on landing on a variant island each peer's own player says the variant's line once in a bubble only that peer sees (or the notice row shows it with no standing player); the map page names the island by the variant's name; the well's prompt says what it needs.
-- **The run bot** fixes the well when it would draw from it and carries a rope (the careful bot keeps one for it), and otherwise drinks as it does on a lighthouse with no well.
+- **The run bot** fixes the well when it would draw from it and carries a rope (it picks up the house's rope as it picks up any), and otherwise drinks as it does on a lighthouse with no well.
 - **Left for the endings thread** (told when this lands): Caridad's list, her lamp and the letter in the dark house, Alfredo there instead, and where her charts and compass go when she is not there to give them.
 
 ## Capabilities
@@ -29,7 +29,7 @@ None.
 ## Impact
 
 - Data: `ChainVariantData` (new class in `game/scripts/data/`); `ChainData.variants`; `chains/lighthouse_caridad.tres` (its variant `apagado`); the well's lines in `hud_text.tres`; the variant's lines.
-- Code: `ChainVariants` (the pick, the variant of a layout); `IslandGenerator.generate` and `IslandLayoutWriter` (the `variant` line, read back by the text parser); `NpcKeeper._place_all` (absent NPCs); `PoiFittings` and `Well` (broken, the fix hold, its sync and join state); a landing line watcher on the HUD; the run bot's well rule.
+- Code: `ChainVariants` (the pick, the variant of a layout); `IslandSource.reef_island` and `IslandLayoutWriter` (the draw after the dressing; the `variant` line, read back by the text parser); `NpcKeeper._place_all` (absent NPCs); `PoiFittings` and `Well` (broken, the fix hold, its sync and join state); a landing line watcher on the HUD; the run bot's well rule.
 - Tests: `test_el_faro_apagado.gd` (the pick over seeds, seed 0, the weights, the text round trip, the ground unchanged), `test_el_faro_apagado_solo.gd` (1 player, offline, through the shell: land on the dark lighthouse, no Caridad, the line, the well refuses water, a rope fixes it, the cup), `test_el_faro_apagado_net.gd` (host and client: the same variant, the fix seen by the client, a joiner reads the fixed well). The lighthouse's existing tests keep the standard variant where they need Caridad.
 - Docs: `docs/ISLANDS.md` (the variants' "Built as"), `TASKS.md`.
 - No new autoload. Solo: a lone player lands, finds the well broken and fixes it with a rope; nothing needs a teammate (Papo only shortens the hold).

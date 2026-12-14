@@ -141,7 +141,7 @@ A broken well the bot knows becomes a target, `well_fix`, when the bot carries a
 - The careful bot picks up the house's rope like any other pick-up.
 - The novice never fixes it.
 
-The table takes `--variant=<chain>:<id>`, which sets the pin, for the bands.
+The table takes `--variant=<chain>:<id>`, which sets the pin, for the bands, and `--seed-list=<seeds>` plays the seeds whose fork offers the island. Its water line counts the wells fixed.
 
 ## References
 
@@ -167,11 +167,28 @@ The table takes `--variant=<chain>:<id>`, which sets the pin, for the bands.
 
 ## Risks / Trade-offs
 
-- [Seed 3, used by the lighthouse's tests (la-farera, la-leccion, el-faro solo), draws the dark lighthouse and loses Caridad] → Task 3.5 computes the draw for every seed the shipped tests use. Those that need her pin the standard (`ChainVariants.pin(&"lighthouse_caridad", &"")`), and the endings thread is told.
-- [`test_run_bot`'s seed 21 path passes the lighthouse at island 4 and may draw it dark] → computed with the rest; the bot fixes the well, and the test's bands are re-checked.
+- [Seed 3, used by the lighthouse's tests (la-farera, la-leccion, el-faro solo), draws the dark lighthouse and loses Caridad] → computed for every seed the shipped tests use: run seed 3 draws it dark on the fixture journeys' island 2 (and standard on island 4), so the eight el-faro, la-farera and la-leccion files that need her pin the standard (`ChainVariants.pin(&"lighthouse_caridad", &"")` in `before_all`). The endings thread is told.
+- [`test_run_bot`'s seed 21 path passes the lighthouse at island 4 and may draw it dark] → seed 21 draws the standard there; the test passes unchanged.
 - [The house's rope spent on the well leaves a raft short] → by design. The raft carries over from island to island, and the island's driftwood and routes stay.
 - [A variant island's hash differs from a build without variants] → every peer runs the same build, and the hash compare already refuses another build's island.
 - [A pin left set leaks into the next test] → `unpin_all()` in `after_each`, and the pin clears the cache.
+
+## Bands
+
+Measured 2026-12-14 in a frozen tree of this change (bd2a8755, on the storm key, the final bar and main ca888c63). Island 4 offers the lighthouse on about two runs in three (26 of seeds 1–40), so the lanes play the first 40 run seeds whose island 4 offers it (3, 6, 8, 9, 10, 12, 15, …, 54, 56; the first 20 of them for four players) with `--heading=lighthouse_caridad+main`. D = pinned dark (`--variant=lighthouse_caridad:apagado`), S = pinned standard (`--variant=lighthouse_caridad:`); the same seeds on both, compared seed by seed with a sign test on the seeds whose result differs. Careful = attentive with `--sight=11`.
+
+| Lane | Dark (D) | Lit (S) | Only D / only S | p | Band |
+|---|---|---|---|---|---|
+| Careful, solo, 40 seeds | 24/40 (60%) | 25/40 (63%) | 0 / 1 | 1.00 | 35–55% |
+| No still (`--water=0`), solo, 40 seeds | 25/40 | 25/40 | 2 / 2 | 1.00 | — |
+| Veteran (`--meta=0`), solo, 40 seeds | 26/40 (65%) | 25/40 (63%) | 2 / 1 | 1.00 | ≤ 65% |
+| Careful, four, 20 seeds | 10/20 | 10/20 | 0 / 0 | 1.00 | — |
+| Novice, solo, 20 seeds | 0/20 | — | — | — | ≤ 15% |
+
+- The dark lighthouse moves no lane: the bot carries a rope (the house's coil, or a raft spare) and the fix costs 6 s. On the 16 careful seeds where the lit well gave the bot water, the dark one was fixed on 15; on the 16th (seed 53) the bot had spent its ropes mending at night and set out before dawn, and won anyway. The four-player lane matches seed for seed.
+- Careful solo stands over its band on both, as the lighthouse path did when `el-faro` measured it (25/40) and as main's careful solo has since the el-recado bot. That is for the difficulty tuning (the Duet chat), not this change. The veteran lane is at its cap, not over it, and the novice at 0% (cap 15%).
+- The careful losses: thirst 9, the boa 3 (seeds 9, 26 and 54, all on the lighthouse cay; 2 on S), drownings 3, Devuelto 1. The boa is told to the coordinator for its owner.
+- Not tuned: the fix's numbers (6 s, one rope) are the only levers this change owns, and no lane shows anything for them to correct.
 
 ## Migration Plan
 
