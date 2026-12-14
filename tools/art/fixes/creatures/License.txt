@@ -41,3 +41,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pelican.png (eight 24x16 frames of the brown pelican, drawn by script: standing, blinking, four wingbeats, the plunge and the plunge with its splash), rabihorcado.png (eight 24x16 frames of the frigatebird, drawn by script: two soaring, four wingbeats and two of the drop), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas crossing sea creatures hand work (la-fauna-del-cruce)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: remora.png, medusas.png, agujon.png, cornuda.png and cachalote.png (the remora, a bloom of moon jellies, the needlefish, the hammerhead and the sperm whale, drawn by script as fills in master palette colours with no outline of their own); creatures.py rims each cell black

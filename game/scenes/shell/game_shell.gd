@@ -761,7 +761,8 @@ func _on_route_started(route_id: StringName, peer_ids: Array[int]) -> void:
 	# la-jefa-avisa: the tiger that heard this raft leave follows it out (the host's; 0 on a client).
 	var tiger_hit: float = routes.departure_ram.get(route_id, 0.0)
 	var crossing := Crossing.launch(session, route, peer_ids, integrity, DataEnums.DistanceBand.COAST, _crossing_rng, fitted, stove_state, tiger_hit)
-	CrossingCreatures.attach(crossing, island.layout.chain_family, DataEnums.DistanceBand.COAST)
+	# la-fauna-del-cruce: the creatures ride along by how far out the island left is.
+	CrossingCreatures.attach(crossing, island.layout.chain_family, CrossingCreatures.band_for_island(island.journey_index, Journey.data().islands.size()))
 	crossing.ended.connect(_on_crossing_ended.bind(crossing))
 	crossings.append(crossing)
 	# travel-fade: this peer's own launch is a fade, not a cut. The crossing already runs under it.

@@ -236,13 +236,51 @@ text_es = "El rabihorcado cuenta menos que el pelícano y después de robar se p
 text_en = "The frigatebird counts less than the pelican and vanishes after a theft. What it never does is get wet."
 aware_states = Array[StringName]([&"WATCH", &"DIVE"])
 
+[sub_resource type="Resource" id="Apunte_remora"]
+script = ExtResource("2_row")
+creature_id = &"remora"
+text_es = "La rémora se pega al casco y se lleva el pescao. Un manotazo por la borda y se despega."
+text_en = "The remora sticks to the hull and takes the fish. One swat over the side and it lets go."
+perk = 1
+perk_es = "Marca la rémora pegada al casco."
+perk_en = "Marks the remora on the hull."
+mark_states = Array[StringName]([&"CLING"])
+
+[sub_resource type="Resource" id="Apunte_medusas"]
+script = ExtResource("2_row")
+creature_id = &"medusas"
+text_es = "Las medusas suben con el mar en calma y van a la deriva. Se ven venir: tuerce el rumbo a tiempo."
+text_en = "Jellyfish rise when the sea is calm and drift. You see them coming: steer off in time."
+
+[sub_resource type="Resource" id="Apunte_agujon"]
+script = ExtResource("2_row")
+creature_id = &"agujon"
+text_es = "El agujón brinca a la candela, nada más que de noche. Con el fogón apagado no hay brinco."
+text_en = "The needlefish leaps at fire, and only at night. With the stove out it never leaps."
+
+[sub_resource type="Resource" id="Apunte_cornuda"]
+script = ExtResource("2_row")
+creature_id = &"cornuda"
+text_es = "La cornuda escolta la balsa y no muerde a bordo. Al que cae al agua le da unos segundos para subir."
+text_en = "The hammerhead escorts the raft and never bites aboard. Whoever falls in gets a few seconds to climb back."
+perk = 1
+perk_es = "Marca la cornuda cuando ronda a alguien en el agua."
+perk_en = "Marks the hammerhead when it circles someone in the water."
+mark_states = Array[StringName]([&"STALK"])
+
+[sub_resource type="Resource" id="Apunte_cachalote"]
+script = ExtResource("2_row")
+creature_id = &"cachalote"
+text_es = "El cachalote no le hace daño a nadie. Cuando levanta la cola, agárrate: la ola sacude la balsa."
+text_en = "The sperm whale harms nobody. When it lifts its tail, hold on: the wake rocks the raft."
+
 [resource]
 script = ExtResource("1_table")
 watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
-rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado")])
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado"), SubResource("Apunte_remora"), SubResource("Apunte_medusas"), SubResource("Apunte_agujon"), SubResource("Apunte_cornuda"), SubResource("Apunte_cachalote")])
 bar_size = Vector2(12, 2)
 bar_lift_px = 20.0
 bar_back = Color(0.133, 0.125, 0.204, 1)
