@@ -1110,6 +1110,20 @@
       ]
     },
     {
+      "out": "structures/sign_pilote.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_pilote.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_slogan.png",
       "frame": [
         16,

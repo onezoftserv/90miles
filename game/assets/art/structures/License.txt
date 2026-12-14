@@ -117,3 +117,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: colonia_de_aves.png (the bird colony on the cliff top, 48x32: a low grey ridge spattered white with droppings, three twig nests with eggs on top and two boobies sitting, brown backs and white bellies, one with its head up); cueva_radio.png (the radio cave, 48x32: a lumpy rock hump with a low dark mouth, a battery radio with a dead red lamp on a crate at the mouth, a wire running up to a dipole antenna on a pole stuck in the rock); mojon.png (the cairn on the cliff top, 16x32: flat stones stacked on a boulder under a flat cap stone, a red rag knotted round the middle); pocetas.png (the rock pools, 32x16, flat: three hollows in the bare rock holding rain water, their rims lit on the north). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas final bar (las-noventa-millas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: sign_pilote.png (the piling off the final bar, 16x32: a concrete piling from a bridge that is gone, broken off at the top with two rusted rebars sticking out, standing in the flats, a small official board bolted across it with a red header and lines of text faded by salt and streaked with rust, green algae and the dark wet concrete at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

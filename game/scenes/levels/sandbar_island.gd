@@ -164,7 +164,11 @@ func furnish(session: CoopSession) -> void:
 	# animo-auras, luto, la-cruz: the island's places of Ánimo and of mourning, by their keeper.
 	AnimoPlaces.furnish(session, built, layout, journey_index)
 	# mareas (weather-daynight "Tides"): the island's tide, by its keeper; the ground players read from here on.
-	terrain = TideKeeper.furnish(session, built, layout, journey_index).live
+	# las-noventa-millas: on the final bar (a chain submerged at high tide) the last tide instead.
+	var tide: TideKeeper = TideKeeper.furnish(session, built, layout, journey_index, _chain_data())
+	terrain = tide.live
+	if tide.bar_floods:
+		tide.bar_flooded.connect(_on_bar_flooded)
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
@@ -188,6 +192,24 @@ func furnish(session: CoopSession) -> void:
 	_weather_id = WeatherManager.weather_id()
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	WeatherManager.phase_changed.connect(_on_phase_changed)
+
+
+# The chain this island was generated from (none for a handmade layout).
+func _chain_data() -> ChainData:
+	var id: StringName = layout.get_meta(IslandLayoutWriter.CHAIN_META, &"")
+	if id.is_empty() or not GameState.content.has_entry(&"chains", id):
+		return null
+	return GameState.content.get_entry(&"chains", id) as ChainData
+
+
+# las-noventa-millas (escape-routes "The tide takes the bar"), host: at the last tide's last step the
+# raft leaves with everyone still on the island who can board.
+func _on_bar_flooded(step: int, steps: int) -> void:
+	if step < steps or not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return
+	var routes := _session.get_node_or_null(NodePath(ROUTES_NAME)) as IslandRoutes
+	if routes != null:
+		routes.force_out()
 
 
 # The lagoon's shore and the flavour signs, named by their order in the layout.
@@ -276,6 +298,18 @@ func restove_raft(state: Dictionary) -> void:
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME)) as Raft if _session != null else null
 	if raft != null and not state.is_empty():
 		raft.restove(state)
+
+
+## las-noventa-millas (island-generation "A landing with no raft"), host: the chain's raftless kit
+## goes in the raft's build site, each item up to what the party's raft needs. Returns the units put in.
+func lay_raftless_kit() -> int:
+	if built.raft_site.x < 0 or _session == null or not _session.multiplayer.is_server():
+		return 0
+	var chain: ChainData = _chain_data()
+	if chain == null or chain.raftless_kit.is_empty():
+		return 0
+	var site := _session.get_node_or_null(NodePath(RAFT_SITE_NAME)) as BuildSite
+	return site.put_in(chain.raftless_kit) if site != null else 0
 
 
 ## Host (los-restos, crossing "Salvage from a raft lost to the landing"): the raft came ashore but the

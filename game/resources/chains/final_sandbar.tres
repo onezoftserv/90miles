@@ -1,0 +1,78 @@
+[gd_resource type="Resource" script_class="ChainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
+
+[sub_resource type="Resource" id="Resource_raft"]
+script = ExtResource("2_route")
+route_id = &"raft"
+guaranteed = true
+
+[sub_resource type="Resource" id="Resource_tarp_sail"]
+script = ExtResource("2_route")
+route_id = &"tarp_sail"
+guaranteed = true
+hint_es = "Si la balsa tiene la vela puesta y entra la brisa, sale volando. Si no, a remo y a pulmón."
+hint_en = "If the raft has its sail up and the breeze comes in, it flies. If not, it's oars and lungs."
+
+[sub_resource type="Resource" id="Resource_gulf_stream"]
+script = ExtResource("2_route")
+route_id = &"gulf_stream"
+guaranteed = true
+hint_es = "Si trajiste la brújula y las cartas, y alguien sabe leerlas, la corriente te lleva el último pedazo. Si no, que te lleve la balsa."
+hint_en = "If you brought the compass and the charts, and someone can read them, the current carries you the last stretch. If not, let the raft carry you."
+
+[resource]
+script = ExtResource("1_chain")
+id = &"final_sandbar"
+name_es = "El último banco"
+name_en = "The last sandbar"
+description_es = "Un banco de arena que la marea deja al aire un rato y después se traga. Al norte, de noche, se ve el resplandor de Cayo Hueso. Aquí no hay na' que buscar: una marea pa' arreglar la balsa y una noche pa' cruzar."
+description_en = "A sandbar the tide leaves dry for a while and then swallows. To the north, at night, you can see the glow of Key West. There's nothing to look for here: one tide to fix the raft and one night to cross."
+family = 8
+distance_band = 3
+fixed_slot = 3
+layout_rule = 15
+landmass_count = 1
+max_inland_distance_tiles = 4
+shallows_width_tiles = Vector2i(6, 8)
+beach_width_tiles = Vector2i(1, 1)
+submerged_at_high_tide = true
+time_limit_s = 360.0
+raftless_kit = Dictionary[StringName, int]({
+&"inner_tube": 2,
+&"rope": 6,
+&"driftwood": 6
+})
+grid_size = Vector2i(64, 48)
+edge_margin_tiles = 8
+land_fraction = Vector2(0.04, 0.07)
+land_cells = Vector2i(140, 200)
+shore_terrain = 3
+lee_terrain = 3
+shape_length_tiles = Vector2i(26, 34)
+shape_bend_degrees = Vector2i(30, 90)
+shape_half_width_tiles = Vector2i(2, 3)
+landing_cell_count = 4
+landing_spread_tiles = 5
+raft_site_walk_s = Vector2(0.5, 3)
+far_end_walk_s = Vector2(3, 12)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"el_pilote": Vector2(1, 16),
+&"resaca_del_banco": Vector2(0, 10)
+})
+max_attempts = 50
+relaxed_attempts = 5
+fallback_seed = 2017
+poi_count = Vector2i(1, 2)
+poi_chances = Dictionary[StringName, float]({
+&"el_pilote": 0.5
+})
+signature_poi_id = &"resaca_del_banco"
+route_count = Vector2i(3, 3)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_tarp_sail"), SubResource("Resource_gulf_stream")])
+set_piece_chance = 0.0
+creature_types_per_island = Vector2i(0, 0)
+hazards = Array[int]([0])
+bottle_note_count = Vector2i(0, 0)
+important_text_count = 0

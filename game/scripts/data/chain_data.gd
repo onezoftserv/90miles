@@ -88,10 +88,16 @@ enum CrossingEvent {
 @export var biome_weights: Dictionary[DataEnums.Terrain, float] = {}
 ## Terrain features the layout must carve.
 @export var terrain_features: Array[DataEnums.TerrainFeature] = []
-## Land exists only at low tide.
+## Land exists only at low tide. las-noventa-millas: with `time_limit_s`, the island floods instead
+## of turning the day's tide (TideKeeper: the last tide takes the sand by rings).
 @export var submerged_at_high_tide: bool = false
-## Forced departure after this many seconds; 0 means none (final 360 = one tide).
+## Forced departure after this many seconds; 0 means none (final 360 = one tide). las-noventa-millas:
+## the last tide's last step, when the raft leaves with everyone still on the island.
 @export var time_limit_s: float = 0.0
+## las-noventa-millas: what the raft's build site holds when the party lands with no raft and no
+## salvage (a swim, a carrier, a release): the site takes each item up to what the party's raft needs.
+## Empty for every chain but the final bar.
+@export var raftless_kit: Dictionary[StringName, int] = {}
 ## Min/max arrival spacing between players, in tiles (replaces the 'Scattered landing' POI).
 @export var spawn_scatter_tiles: Vector2i = Vector2i(0, 5)
 ## Players may start on different landmasses.

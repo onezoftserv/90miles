@@ -75,6 +75,25 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	# The bench glyph stands for its one cell, so it carries that cell's ground.
 	if bench.x >= 0:
 		glyph_terrain[BENCH_GLYPH] = placer.terrain[grid.index_of(bench)] as DataEnums.Terrain
+	# las-noventa-millas: a placed POI with a sign (the piling's board) puts it on its anchor: a glyph
+	# of its own from the pool, taken before the rows so no other glyph moves, standing for the
+	# anchor's ground. None on an island without one, whose text (and hash) stays as it was.
+	var signs: Array[IslandSignData] = []
+	for placed: Dictionary in placer.pois:
+		var signed := catalog.get_entry(&"pois", placed["id"]) as PoiData
+		var at: int = grid.index_of(placed["anchor"])
+		if signed == null or signed.sign_es.is_empty() or marks.has(at):
+			continue
+		var sign_glyph: String = POOL[glyph_of.size()]
+		glyph_of["sign|%s" % placed["id"]] = sign_glyph
+		glyph_terrain[sign_glyph] = placer.terrain[at] as DataEnums.Terrain
+		marks[at] = sign_glyph
+		var sign_data := IslandSignData.new()
+		sign_data.glyph = sign_glyph
+		sign_data.text_es = signed.sign_es
+		sign_data.text_en = signed.sign_en
+		sign_data.look = signed.sign_look
+		signs.append(sign_data)
 	var shade_glyphs: String = ""
 	var pickups: Array[IslandGlyphData] = []
 	var rows := PackedStringArray()
@@ -138,6 +157,7 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 		if poi != null and poi.stands:
 			layout.poi_cells[placed["id"]] = placed["anchor"]
 	layout.pickups = pickups
+	layout.signs = signs
 	layout.chain_family = chain.family
 	layout.set_meta(CHAIN_META, chain.id)
 	layout.set_meta(CLIMB_META, placer.climb_poi)

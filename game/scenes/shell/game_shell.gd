@@ -621,6 +621,8 @@ func _enter_run() -> void:
 	_world.add_child(tint)
 	# la-chismosa: the night is dark away from light on this peer's screen (drawing only).
 	tint.add_child(NightDarkness.make(session))
+	# las-noventa-millas: Key West's glow on the north edge over the final bar (drawing only).
+	tint.add_child(KeyWestGlow.make(session, travel.chain_family if travel != null else Callable()))
 	hud = HUD_SCENE.instantiate() as RunHud
 	hud.world_view = world_view
 	add_child(hud)

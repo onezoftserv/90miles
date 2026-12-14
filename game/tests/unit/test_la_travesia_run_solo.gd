@@ -13,7 +13,6 @@ extends GutTest
 ## now deals the reef first there.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-const REEF: StringName = &"reef_traps"
 const RUN_SEED: int = 1
 const MEND: StringName = &"raft_mend"
 
@@ -171,7 +170,9 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 ## A death on the way is not a landing.
 func test_a_solo_death_on_the_last_island_does_not_land() -> void:
 	var shell := _shell()
-	shell.session.travel_to(String(REEF), 6, IslandSource.resolve(REEF, 6, RUN_SEED)["island_hash"], {1: {"health": 100.0, "energy": 100.0}}, 0.0)
+	# las-noventa-millas: island 6 is the final bar.
+	var last: StringName = Journey.island_id(6)
+	shell.session.travel_to(String(last), 6, IslandSource.resolve(last, 6, RUN_SEED)["island_hash"], {1: {"health": 100.0, "energy": 100.0}}, 0.0)
 	await wait_process_frames(2)
 	assert_eq(shell.travel.history.current_index(), 6)
 	assert_true(shell.travel.on_last_island())
