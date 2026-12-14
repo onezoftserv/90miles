@@ -113,3 +113,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: sign_pilote.png (16x32: a broken concrete piling with rusted rebar at its top and an official board bolted on, its red header and text worn by salt, algae at the waterline), in master palette colours; the builder rims the frame
+
+Work: 90 Millas storm key hand work (el-ciclon)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_familia.png (48x48: the family's house of wreck planks under a lashed zinc roof, its roofed porch on the west); casuarinas.png (48x48: three casuarinas leaning west over a mat of needles); campo_de_restos.png (48x32: a broken bow, planks, a rusted drum, an inner tube, a bent zinc sheet and a coil of rope half in the sand), in master palette colours; the builder rims each frame

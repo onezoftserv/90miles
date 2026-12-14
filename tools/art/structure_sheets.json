@@ -2707,6 +2707,69 @@
         ]
       ],
       "outline": "#000000"
+    },
+    {
+      "out": "structures/casa_familia.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_familia.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casuarinas.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casuarinas.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/campo_de_restos.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "campo_de_restos.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

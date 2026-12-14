@@ -27,6 +27,8 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/cueva_radio.png" id="23_radio_cave"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/mojon.png" id="24_cairn"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/pocetas.png" id="25_rock_pools"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/casuarinas.png" id="26_grove"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/campo_de_restos.png" id="27_wreck_field"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_embers"]
 atlas = ExtResource("3_fire")
@@ -222,6 +224,20 @@ script = ExtResource("2_look")
 decor_id = &"pocetas"
 texture = ExtResource("25_rock_pools")
 
+[sub_resource type="Resource" id="Resource_grove"]
+script = ExtResource("2_look")
+decor_id = &"casuarinas"
+upright = true
+texture = ExtResource("26_grove")
+offset = Vector2(0, 8)
+
+[sub_resource type="Resource" id="Resource_wreck_field"]
+script = ExtResource("2_look")
+decor_id = &"campo_de_restos"
+upright = true
+texture = ExtResource("27_wreck_field")
+offset = Vector2(0, 8)
+
 [resource]
 script = ExtResource("1_data")
-looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden"), SubResource("Resource_tour_boat"), SubResource("Resource_hardwood"), SubResource("Resource_crab_mounds"), SubResource("Resource_skiff_stake"), SubResource("Resource_bird_colony"), SubResource("Resource_radio_cave"), SubResource("Resource_cairn"), SubResource("Resource_rock_pools")])
+looks = Array[ExtResource("2_look")]([SubResource("Resource_embers"), SubResource("Resource_cigar"), SubResource("Resource_drag"), SubResource("Resource_drag_wet"), SubResource("Resource_post"), SubResource("Resource_post_wet"), SubResource("Resource_rope"), SubResource("Resource_platino"), SubResource("Resource_half_raft"), SubResource("Resource_holed_boat"), SubResource("Resource_rancho"), SubResource("Resource_faro"), SubResource("Resource_palo"), SubResource("Resource_ghost_net"), SubResource("Resource_haul_out"), SubResource("Resource_faro_tower"), SubResource("Resource_faro_dock"), SubResource("Resource_faro_garden"), SubResource("Resource_tour_boat"), SubResource("Resource_hardwood"), SubResource("Resource_crab_mounds"), SubResource("Resource_skiff_stake"), SubResource("Resource_bird_colony"), SubResource("Resource_radio_cave"), SubResource("Resource_cairn"), SubResource("Resource_rock_pools"), SubResource("Resource_grove"), SubResource("Resource_wreck_field")])

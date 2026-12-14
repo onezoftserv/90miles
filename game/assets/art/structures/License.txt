@@ -123,3 +123,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: sign_pilote.png (the piling off the final bar, 16x32: a concrete piling from a bridge that is gone, broken off at the top with two rusted rebars sticking out, standing in the flats, a small official board bolted across it with a red header and lines of text faded by salt and streaked with rust, green algae and the dark wet concrete at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas storm key (el-ciclon)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_familia.png (the family's house on the storm key, 48x48: walls of wreck planks of every colour, one painted teal, a faded blue door with a cord latch, a window with its board shutter swung open, a corrugated zinc shed roof with rust at the seams, two ropes over it to stakes in the sand and two rocks weighing it, a lower zinc porch roof on one post over a stool and a pail on the west, sandbags along the front); casuarinas.png (the casuarina grove, 48x48: three wispy dark green casuarinas in drooping tiers, lit on their west side and leaning west, grey-brown trunks, a mat of brown needles at their feet); campo_de_restos.png (the wreck field on the windward beach, 48x32: the planked bow of a broken boat with a teal stripe under its gunwale and its ribs showing at the break, an inner tube against it, planks thrown across each other, a rusted drum on its side, a bent zinc sheet and a coil of rope, sand drifted against them). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

@@ -503,3 +503,30 @@ func test_the_storm_bar_shows_the_time_it_has_left() -> void:
 	_turn(shell, 60.0)
 	bar.step()
 	assert_false(bar.shown, "gone with the storm")
+
+
+func test_the_familys_house_the_grove_and_the_wreck_field_are_drawn() -> void:
+	var shell: GameShell = await _on_the_key()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var built: IslandLayout = shell.island.built
+	# The family's house stands behind its roofed porch: the island's shelter, by its chain.
+	var house := shell.island.get_node_or_null(NodePath(String(SandbarIsland.SHELTER_NAME))) as Node2D
+	assert_not_null(house, "the family's house stands")
+	if house != null:
+		assert_eq(house.scene_file_path, "res://scenes/art/casa_familia.tscn")
+		var porch: Vector2i = built.poi_cells[HOUSE]
+		assert_eq(house.position, Vector2((porch.x + 0.5) * IslandLayout.TILE, (porch.y - 1) * IslandLayout.TILE), "on the porch's back edge, centred")
+	assert_eq(built.shelter_cells.size(), 9, "the roofed porch, three by three, and no other roof")
+	# The grove and the wreck field stand on their cells, drawn upright.
+	var view := shell.island.get_node_or_null(^"Decor") as DecorView
+	assert_not_null(view)
+	if view == null:
+		return
+	for id: StringName in [&"casuarinas", FIELD]:
+		assert_true(built.poi_cells.has(id), "%s stands" % id)
+		var piece: Dictionary = view.piece_for({"decor_id": id, "cell": built.poi_cells.get(id, Vector2i.ZERO)})
+		assert_eq(piece["kind"], DecorView.PIECE_UPRIGHT, "%s is drawn upright" % id)
+		var look := piece["look"] as DecorLook
+		assert_true(look != null and look.texture != null and look.texture.resource_path.ends_with("%s.png" % id), "%s from its own picture" % id)
