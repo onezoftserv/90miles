@@ -59,3 +59,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: alacran.png (four 16x16 cells: a flat loose stone, the stone with a tail tip at its lifted edge, and two of the scorpion out beside the tipped stone, tail curled over its back, pincers open), drawn thick enough to keep its colours inside the rim, in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas iguana hand work (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana.png (seven 16x16 cells, side-on and facing right: two standing with the head bobbing, two walking, flat basking with the eye shut, at bay with the head up, the jaws open and the dewlap out, and pressed flat with the eye wide), drawn thick enough to keep its colours inside the rim, in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas feral dog hand work (la-jauria)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: perro_jibaro.png (thirteen 24x16 cells, side-on and facing right: the stray dog's own frames (stray_dog.png, above) recoloured to a dark brown coat with a grey patch and yellow eyes; three idle, a four-beat trot, two growling with the teeth bared and the hackles up, two crouched low on short legs before the spring, and two lying at the den with the eye open), in master palette colours; creatures.py rims each cell

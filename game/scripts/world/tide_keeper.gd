@@ -70,14 +70,9 @@ const STEPS_8: Array[Vector2i] = [
 ]
 ## Where the cache's things land round it, in order.
 const DROP_STEPS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
-## Simple drawn shapes in the master palette until the tide has art.
+## Simple drawn shapes in the master palette for what has no art (the wet specks, the waterline).
 const WET_SPECK: Color = Color("#8f563b")
 const WATER: Color = Color("#5b6ee1")
-const DEEP_WATER: Color = Color("#3f3f74")
-const FLOOR: Color = Color("#595652")
-const FLOOR_EDGE: Color = Color("#222034")
-const POST: Color = Color("#9badb7")
-const POST_DARK: Color = Color("#696a6a")
 const NOTCH: Color = Color("#ac3232")
 
 var tuning: TideTuning = null
@@ -100,6 +95,16 @@ var viva: MareaViva = null
 var flood: Array[Vector2i] = []
 ## la-marea-viva: whether the king tide is in on this peer.
 var king: bool = false
+## la-marea-baja: whether this island's layout is one the king tide covers (set by `furnish`; true
+## for a keeper set up by hand, as the tests do).
+var king_ground: bool = true
+## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
+## the low tides have left in them and how many the high tides took back (tests read them).
+var pools: Array[Vector2i] = []
+## los-mangles: the mangrove cells the high tide floods on this island.
+var rim: Array[Vector2i] = []
+var pool_laid_count: int = 0
+var pool_taken_back_count: int = 0
 ## Host: the pick-ups and pit stashes the king tide has washed away (tests read it).
 var washed_count: int = 0
 ## las-noventa-millas: whether this island floods instead of turning the day's tide.
@@ -130,7 +135,15 @@ var _read: bool = false
 var _warn: int = 0
 var _was_king: bool = false
 var _nav: CreatureNav = null
+var _flood_set: Dictionary[Vector2i, bool] = {}
+var _rim_set: Dictionary[Vector2i, bool] = {}
+var _pool_catch: Dictionary[Vector2i, Node] = {}
+var _flood_marked: bool = false
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
+## los-charcos: the pools' own dice, so the cache's rolls stay as they were.
+var _pool_dice: RandomNumberGenerator = RandomNumberGenerator.new()
+## la-marca: the tide's own art (StructureArtData.tide_mark and tide_chamber), read on the first draw.
+var _art: StructureArtData = null
 
 
 ## Every peer: the tide of the island `built` from `layout`, the journey's island number
@@ -144,6 +157,10 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	if chain != null and chain.submerged_at_high_tide and chain.time_limit_s > 0.0:
 		keeper.bar_floods = true
 		keeper.bar_limit_s = chain.time_limit_s
+	# la-marea-baja: only an island the king tide covers has its ground (the run flag is the run's,
+	# and the one the sandbar set stands until the host clears it later in the next island's set-up).
+	var viva_numbers: MareaViva = MareaViva.standard()
+	keeper.king_ground = layout != null and not layout.off_graph and viva_numbers.layout_ids.has(layout.id)
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -163,6 +180,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	_built = built
 	_seed = chamber_seed
 	_dice.seed = chamber_seed
+	_pool_dice.seed = chamber_seed + 1
 	z_index = -1
 	live = GridTerrain.new()
 	live.cells = built.terrain.cells.duplicate()
@@ -177,10 +195,20 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 		band = TideBand.cells(built, tuning.band_tiles)
 		chamber = TideBand.chamber(built, tuning, chamber_seed)
 		mark = TideBand.mark_cell(built, chamber)
+		pools = built.tide_pools.duplicate()
+		rim = TideBand.mangrove_rim(built, tuning.mangrove_flood_tiles)
+		for cell: Vector2i in rim:
+			_rim_set[cell] = true
+			live.tidal[cell] = true
+		# la-marea-baja: the band is the sea's at high tide, so nothing is built on it.
+		for cell: Vector2i in band:
+			live.tidal[cell] = true
 	# la-marea-viva: the king tide never paints the final bar, which has its own last tide.
 	viva = MareaViva.standard()
-	if not bar_floods:
+	if not bar_floods and king_ground:
 		flood = viva.flood_cells(built)
+		for cell: Vector2i in flood:
+			_flood_set[cell] = true
 	if not chamber.is_empty():
 		cache = CaveCache.new()
 		cache.name = CACHE_NAME
@@ -226,7 +254,18 @@ func step() -> void:
 		return
 	var now: float = time_s()
 	var now_low: bool = Tide.is_low(tuning, now)
-	var now_king: bool = king_flag() and viva.is_in(now)
+	var flagged: bool = king_flag()
+	var now_king: bool = flagged and viva.is_in(now)
+	# la-marea-baja: on a king-tide run its ground is the sea's for a while, so nothing is built on it.
+	# The run flag is read here, and followed both ways: the host sets or clears it for each island
+	# after its keeper is made, so a flag left from the sandbar can stand for a frame on the next.
+	if flagged != _flood_marked:
+		_flood_marked = flagged
+		for cell: Vector2i in flood:
+			if flagged:
+				live.tidal[cell] = true
+			else:
+				live.tidal.erase(cell)
 	if not _read or now_low != low or now_king != king:
 		var first: bool = not _read
 		var came_in: bool = now_king and not king
@@ -567,6 +606,11 @@ func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 		live.cells[cell] = DataEnums.Terrain.SHALLOWS if king or is_surged(cell) else _built.terrain.cells[cell]
 	for cell: Vector2i in chamber:
 		live.cells[cell] = chamber_kind
+	# los-mangles: the high tide (and the king tide) floods the mangrove's rim; the low tide gives the
+	# roots back.
+	var rim_kind_wet: bool = not low or king
+	for cell: Vector2i in rim:
+		live.cells[cell] = DataEnums.Terrain.SHALLOWS if rim_kind_wet else DataEnums.Terrain.MANGROVE
 	# The ground's art follows the tide: the island's TerrainView draws this grid again, so the
 	# uncovered band is real beach with its shore foam, not squares laid over the water.
 	live.revision += 1
@@ -578,9 +622,39 @@ func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 			_unstick()
 		if turned_now and not first and not low:
 			_catch_players()
+		if turned_now and not first:
+			_turn_pools()
 	queue_redraw()
 	if turned_now:
 		turned.emit(low)
+
+
+# los-charcos, host: a low tide (that the king tide does not hold back) may leave a catch in each
+# empty tide pool; the high tide takes back every catch nobody picked up.
+func _turn_pools() -> void:
+	if pools.is_empty() or _session == null or not is_instance_valid(_session) or not _session.has_method(&"spawn_pickup"):
+		return
+	if not low:
+		for cell: Vector2i in _pool_catch.keys():
+			var left: Node = _pool_catch[cell]
+			if is_instance_valid(left) and not left.is_queued_for_deletion():
+				left.queue_free()
+				pool_taken_back_count += 1
+		_pool_catch.clear()
+		return
+	if king or tuning.pool_catch_chance <= 0.0 or tuning.pool_catch_id.is_empty():
+		return
+	for cell: Vector2i in pools:
+		var held: Node = _pool_catch.get(cell, null)
+		if held != null and is_instance_valid(held) and not held.is_queued_for_deletion():
+			continue
+		var chance: float = float(roll.call()) if roll.is_valid() else _pool_dice.randf()
+		if chance >= tuning.pool_catch_chance:
+			continue
+		var item: Node = _session.call(&"spawn_pickup", tuning.pool_catch_id, maxi(tuning.pool_catch_count, 1), IslandLayout.cell_center(cell))
+		if item != null:
+			_pool_catch[cell] = item
+			pool_laid_count += 1
 
 
 # Host: the island's creature spawner is made after this keeper; once it is there its grids take
@@ -619,6 +693,11 @@ func _push_nav() -> void:
 		_nav.set_tide_cell(cell, live.cells[cell])
 	for cell: Vector2i in bar_drowned:
 		_nav.set_tide_cell(cell, live.cells[cell])
+	for cell: Vector2i in rim:
+		_nav.set_tide_cell(cell, live.cells[cell])
+	# la-marea-baja: the king tide's ground too, in and out (it was left to the drawn grid).
+	for cell: Vector2i in flood:
+		_nav.set_tide_cell(cell, live.cells[cell])
 	if surge != null and surge_level > 0:
 		for cell: Vector2i in rings:
 			if rings[cell] <= surge_level:
@@ -641,7 +720,7 @@ func _unstick() -> void:
 		if data == null:
 			continue
 		var cell: Vector2i = CreatureNav.cell_of(creature.position)
-		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell) and not (surge != null and rings.has(cell)):
+		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell) and not _flood_set.has(cell) and not _rim_set.has(cell) and not (surge != null and rings.has(cell)):
 			continue
 		if suits(data.domains, live.terrain_at(cell)):
 			continue
@@ -769,13 +848,9 @@ func _draw() -> void:
 			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
 	for cell: Vector2i in chamber:
 		var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
-		draw_rect(at, FLOOR_EDGE)
-		draw_rect(at.grow(-1.0), FLOOR if low else DEEP_WATER)
+		draw_texture_rect_region(_tide_art().tide_chamber, at, Rect2(Vector2(0.0 if low else TILE, 0.0), Vector2(TILE, TILE)))
 		if low and coming > 0.0:
 			draw_rect(Rect2(at.position + Vector2(1.0, TILE - 1.0 - floorf((TILE - 2.0) * coming * 0.75)), Vector2(TILE - 2.0, floorf((TILE - 2.0) * coming * 0.75))), Color(WATER, 0.7))
-		elif not low:
-			draw_rect(Rect2(at.position + Vector2(3.0, 5.0), Vector2(5.0, 1.0)), WATER)
-			draw_rect(Rect2(at.position + Vector2(8.0, 10.0), Vector2(4.0, 1.0)), WATER)
 	_draw_mark()
 
 
@@ -785,13 +860,17 @@ func _draw_mark() -> void:
 	if mark == TideBand.NO_CELL:
 		return
 	var foot: Vector2 = Vector2(mark) * TILE + Vector2(5.0, 2.0)
-	draw_rect(Rect2(foot, Vector2(6.0, 12.0)), POST_DARK)
-	draw_rect(Rect2(foot + Vector2(1.0, 0.0), Vector2(4.0, 11.0)), POST)
+	draw_texture(_tide_art().tide_mark, Vector2(mark) * TILE)
 	var wet: float = floorf(mark_level() * 10.0)
-	draw_rect(Rect2(foot + Vector2(1.0, 11.0 - wet), Vector2(4.0, wet)), WATER)
-	draw_rect(Rect2(foot + Vector2(0.0, 5.0), Vector2(6.0, 1.0)), FLOOR_EDGE)
+	draw_rect(Rect2(foot + Vector2(1.0, 11.0 - wet), Vector2(4.0, wet)), Color(WATER, 0.8))
 	for i: int in _warn:
 		draw_rect(Rect2(foot + Vector2(7.0, 9.0 - float(i) * 3.0), Vector2(2.0, 2.0)), NOTCH)
+
+
+func _tide_art() -> StructureArtData:
+	if _art == null:
+		_art = StructureArtData.standard()
+	return _art
 
 
 ## The waterline on the mark, 0 (lowest) to 1 (highest): under the notch at low tide, over it at

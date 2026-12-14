@@ -26,10 +26,14 @@ extends RefCounted
 ## drink, distils seawater with the jug over the pot on a fire, lighting a fogatica for it when it
 ## has to. The novice does not know any of it.
 ##
+## el-hotel (2026-12-14): pool water (a drink that names a boiled form) is raw to every player but the
+## novice: it goes on a burning fire's sticks, a fogatica lit for it when there is none, and comes off
+## boiled before it is drunk; only a thirst in the red drinks it raw. The novice drinks it as drawn.
+##
 ## Not modelled (see openspec/changes/archive/2026-12-10-run-bot/design.md): exploring an island the player has not
 ## seen (the bot knows where everything lies), reading time, menus, human aim and reaction beyond
 ## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire
-## (other than lighting one to distil), rain catchers, fittings, the secret cay, trading and talking
+## (other than lighting one to distil or to boil water), rain catchers, fittings, the secret cay, trading and talking
 ## to NPCs.
 
 enum Policy { ATTENTIVE, RUSHER, IDLE, NOVICE }
@@ -98,7 +102,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie", &"boil"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -134,6 +138,11 @@ const PIT_RECIPE: StringName = &"hueco_a_mano"
 ## el-ciclon: a pit by hand is dug only where no water lies within this many tiles: the surge climbs
 ## three rings and fills a pit it reaches.
 const PIT_DRY_TILES: int = 3
+## los-rayos: a strike marked this near sends every bot but the novice down in place until it falls
+## (the bolt's splash is a tile; one more for the steps taken before it sees the mark).
+const STRIKE_DUCK_TILES: float = 2.0
+## el-hotel: a burning fire farther than this is not walked to just to boil water.
+const BOIL_FIRE_TILES: float = 20.0
 
 
 class Agent extends RefCounted:
@@ -168,6 +177,10 @@ class Agent extends RefCounted:
 	## el-ciclon: the walk to the nearest roof in seconds, looked at again at `storm_check_s`.
 	var storm_walk_s: float = INF
 	var storm_check_s: float = -100.0
+	## los-rayos: down in place for a strike marked near.
+	var ducking: bool = false
+	## el-hotel: what a task is for (a fire lit to boil water rather than to distil).
+	var purpose: StringName = &""
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -308,7 +321,23 @@ var _still_at: Dictionary[int, Vector2] = {}
 var _launch_wanted_s: float = -100.0
 # agua-dulce: thirst points restored by item id over the run.
 var _drank: Dictionary[StringName, float] = {}
-var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0, "wells_fixed": 0}
+var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0, "wells_fixed": 0, "boil_fires": 0, "boiled": 0, "raw_cups": 0, "sick": 0}
+# los-rayos: each island's lightning as last read (keeper instance id -> strikes, hits), and how many
+# times a bot went down for a strike marked near.
+var _lightning: Dictionary[int, Vector2i] = {}
+var _ducks: int = 0
+# la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
+# unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals in the stay
+# (dog instance id -> counts; a dog counts its bites afresh each dawn, so the bot adds them up from
+# the last count it read, by dog), the hunts on a bot, the bots' waits in the shallows for them, and
+# who was hunted last step (peer).
+var _den_cells: Dictionary[Vector2i, bool] = {}
+var _dens_ringed: Dictionary[int, bool] = {}
+var _dog_counts: Dictionary[int, Vector3i] = {}
+var _dog_bites_read: Dictionary[int, int] = {}
+var _dog_hunts: int = 0
+var _dog_waits: int = 0
+var _was_hunted: Dictionary[int, bool] = {}
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -523,6 +552,7 @@ func _finish() -> void:
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
+		"lightning": _lightning_counts(), "dogs": _dog_report(),
 	}
 
 
@@ -583,6 +613,11 @@ func _step() -> void:
 		var well := node as Well
 		if well != null and not well.is_queued_for_deletion():
 			well.advance(delta)
+	# los-rayos: the storm key's lightning, stepped the same way (its marks fall, then a new one).
+	var lightning := LightningKeeper.of(session)
+	if lightning != null and not lightning.is_queued_for_deletion():
+		lightning.step(delta)
+		_lightning[lightning.get_instance_id()] = Vector2i(lightning.strikes, lightning.hits)
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
 	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
@@ -597,6 +632,12 @@ func _step() -> void:
 		fire.advance(delta)
 		if is_instance_valid(fire) and not fire.is_queued_for_deletion() and fire.pot != null:
 			fire.pot.hot = fire.pot.is_hot()
+	# a-la-brasa: the sticks over every burning fire roast (their own frame is paused with the tree).
+	# el-hotel: and boil the pool water put on them.
+	for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var burning := node as Fire
+		if burning != null and not burning.is_queued_for_deletion() and burning.roast != null:
+			burning.roast.advance(delta)
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
 	for node: Node in shell.crossings.duplicate():
@@ -754,6 +795,10 @@ func _enter_island() -> void:
 	_pinchers.clear()
 	_pinchers_at = -100
 	_shown_hazards.clear()
+	_den_cells.clear()
+	_dens_ringed.clear()
+	_dog_bites_read.clear()
+	_was_hunted.clear()
 	_launch_tries_s = 0.0
 	_bot_fires.clear()
 	_still_after_s = 0.0
@@ -817,6 +862,7 @@ func _ashore() -> void:
 			_stop["norte"] = sky.norte
 			_note("norte %d" % sky.norte)
 		_look()
+		_watch_dogs()
 		for agent: Agent in agents:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
@@ -879,6 +925,15 @@ func _drive(agent: Agent, raid: bool) -> void:
 		_clear(agent)
 		body.intent = MoveIntent.new()
 		return
+	# la-boa-suelta: held by the boa, every policy but the idle one mashes interact, as the field note
+	# and the hint say (a press each other step: the hold reads rising edges).
+	if body.pinned:
+		body.intent = MoveIntent.create(Vector2.ZERO, false, false, policy != Policy.IDLE and _steps % 2 == 0)
+		agent.repath = true
+		return
+	# los-rayos: a strike marked near sends the bot down in place until it falls, whatever it was doing.
+	if _duck(agent):
+		return
 	if policy != Policy.IDLE and _evade(agent):
 		return
 	if policy != Policy.IDLE and _slip(agent):
@@ -903,6 +958,14 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if raid and policy != Policy.IDLE and agent.task != &"shallows" and agent.task != &"use" and body.meters.energy > 5.0:
 		_clear(agent)
 		_start_shallows(agent)
+	# la-jauria: hunted by feral dogs, every policy but the novice (and the idle bot) runs for the
+	# shallows and waits there until no dog hunts it, as for a raid (the hunts are counted in
+	# `_watch_dogs`, also while a bot ducks or runs from the storm).
+	if _was_hunted.get(agent.peer, false) and policy != Policy.IDLE and policy != Policy.NOVICE and agent.task != &"shallows" and agent.task != &"use":
+		_clear(agent)
+		_start_shallows(agent)
+		agent.running = body.meters.energy > WADE_ENERGY
+		_dog_waits += 1
 	# el-respiro: an errand that ran the bot dry on the way (a wade) is dropped for a breather.
 	if not agent.arrived and [&"pickup", &"palm", &"spot", &"work", &"mend", &"blade"].has(agent.task) and _winded(agent):
 		_clear(agent)
@@ -1210,7 +1273,7 @@ func _begin_run_to(agent: Agent, task: StringName, at: Vector2) -> void:
 
 
 # A pinching crab holds whoever stays within a tile and a half of it, and a man o' war stings whoever
-# wades into it: step away onto land and come back.
+# wades into it: step away onto land and come back. la-boa-suelta: a boa that has shown itself too.
 func _evade(agent: Agent) -> bool:
 	var body := agent.body
 	var threat: Creature = null
@@ -1227,10 +1290,20 @@ func _evade(agent: Agent) -> bool:
 			# unless the agent walks it in sandals.
 			elif found != null and found.brain is StaticHazard and found.data.damage > 0.0:
 				_pinchers.append(found)
+			# la-boa-suelta: a boa is stepped away from once it has shown itself (rising out of the
+			# scrub, or after it has held someone): it cannot be seen before.
+			elif found != null and found.brain is HiddenAmbush and found.data.grab != null:
+				_pinchers.append(found)
+			# la-iguana: shy prey that bites when cornered (the iguana) is stepped away from while it
+			# is at bay, as an attentive player backs off from the open jaws.
+			elif found != null and found.brain is PassiveFlee and found.data.damage > 0.0:
+				_pinchers.append(found)
 	for creature: Creature in _pinchers:
 		if not is_instance_valid(creature) or creature.is_queued_for_deletion():
 			continue
 		var reach_tiles: float = EVADE_TILES
+		if creature.brain is PassiveFlee and (creature.brain as PassiveFlee).state != PassiveFlee.State.BAY:
+			continue
 		if creature.brain is StaticHazard:
 			if CreatureWorld.wears_negator(creature.data, body):
 				continue
@@ -1240,6 +1313,10 @@ func _evade(agent: Agent) -> bool:
 			if not _seen_hazard(creature):
 				continue
 			reach_tiles = URCHIN_EVADE_TILES
+		elif creature.brain is HiddenAmbush:
+			var lurker := creature.brain as HiddenAmbush
+			if lurker.state == HiddenAmbush.State.HIDDEN and lurker.bites == 0:
+				continue
 		if creature.position.distance_to(body.global_position) <= reach_tiles * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
 			threat = creature
 	if threat == null:
@@ -1300,6 +1377,7 @@ func _clear(agent: Agent) -> void:
 	agent.running = false
 	agent.sneaking = false
 	agent.check_at_s = 0.0
+	agent.purpose = &""
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
 		# agua-dulce: nothing stays in hand between tasks (a jug in hand would offer a still).
@@ -1401,6 +1479,10 @@ func _feed(agent: Agent, meter: DataEnums.Meter) -> bool:
 	var use: int = _source_use
 	if slot >= 0 and use == _use_index(ItemUser.item_at(agent.body, slot), meter):
 		_begin_use(agent, slot, use)
+		return true
+	# el-hotel: only raw water in the bags (pool water): it is boiled first, on a burning fire's sticks
+	# or a fogatica lit for it, while thirsty or with wood to spare.
+	if slot < 0 and meter == DataEnums.Meter.THIRST and _boil(agent, agent.body.meters.thirst < drink_at or _wood_to_spare(agent)):
 		return true
 	# The item's first use lacks a tool a teammate holds (the knife for a coconut): fetch it when
 	# they are near, else take the slow way that needs none (cracked on a rock) when there is one.
@@ -1871,7 +1953,7 @@ func _run_task(agent: Agent) -> void:
 	if TARGET_TASKS.has(agent.task) and not is_instance_valid(agent.target):
 		_clear(agent)
 		return
-	if agent.task == &"shallows" and not _raid_on():
+	if agent.task == &"shallows" and not _raid_on() and not _hunted(body):
 		_clear(agent)
 		return
 	if agent.task_s > TASK_LIMIT_S and agent.task != &"shallows" and agent.task != &"launch" and agent.task != &"cover" and agent.task != &"lie_low" and agent.task != &"shelter":
@@ -2061,6 +2143,8 @@ func _run_task(agent: Agent) -> void:
 			_light_here(agent)
 		&"distil":
 			_distil_here(agent)
+		&"boil":
+			_boil_here(agent)
 		&"wait":
 			agent.wait_s -= dt
 			if agent.wait_s <= 0.0:
@@ -2295,6 +2379,9 @@ func _well_up(agent: Agent) -> Well:
 	for node: Node in session.get_children():
 		var well := node as Well
 		if well == null or not well.bucket_up or _bad.has(well.get_instance_id()) or not _knows(well) or not _free_for(agent, well):
+			continue
+		# el-hotel: raw water (the pool) is drawn no faster than the sticks can boil it.
+		if _boils(agent.body.inventory.item_for(well.item_id)) and _raw_water_count(agent.body) >= maxi(STILL_TUNING.roast_slots, 1):
 			continue
 		if best == null or agent.body.global_position.distance_to(well.global_position) < agent.body.global_position.distance_to(best.global_position):
 			best = well
@@ -2666,8 +2753,12 @@ func _light_here(agent: Agent) -> void:
 		_note("peer %d: no fire at %s" % [agent.peer, _cell(body.global_position)])
 	else:
 		_bot_fires.append(made)
-		_water_counts["fires"] += 1
-		_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
+		if agent.purpose == &"boil":
+			_water_counts["boil_fires"] += 1
+			_note("peer %d: fogatica lit to boil water at %s" % [agent.peer, _cell(body.global_position)])
+		else:
+			_water_counts["fires"] += 1
+			_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
 	_clear(agent)
 
 
@@ -2737,6 +2828,162 @@ func _wood_to_spare(agent: Agent) -> bool:
 	return party > wanted
 
 
+# --- el-hotel: boiling pool water ----------------------------------------------------------------
+
+# Whether `item` is raw water: a drink (WATER) that names a boiled form (the pool's).
+func _raw_water(item: ItemData) -> bool:
+	return item != null and not item.cooks_into.is_empty() and item.tags.has(DataEnums.ItemTag.WATER)
+
+
+# Whether this run boils `item` before drinking it: raw water, to every player but the novice.
+func _boils(item: ItemData) -> bool:
+	return policy != Policy.NOVICE and _raw_water(item)
+
+
+# The slot of the raw water `body` carries (with `id`, only that kind), or -1.
+func _raw_water_slot(body: PlayerBody, id: StringName = &"") -> int:
+	for index: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, index)
+		if _boils(item) and (id.is_empty() or item.id == id):
+			return index
+	return -1
+
+
+func _raw_water_count(body: PlayerBody) -> int:
+	var cups: int = 0
+	for index: int in body.inventory.slots.size():
+		if _boils(ItemUser.item_at(body, index)):
+			cups += body.inventory.slots[index].count
+	return cups
+
+
+# The burning fire nearest `agent`, within BOIL_FIRE_TILES, whose sticks it can use now: water on them
+# (to wait out and take off) or bare sticks for the raw water it carries, nobody else at them and no
+# pot with something in it on the fire. Null for none.
+func _boil_fire(agent: Agent) -> Fire:
+	var body := agent.body
+	var best: Fire = null
+	var best_d: float = BOIL_FIRE_TILES * TILE
+	for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var fire := node as Fire
+		# A burning fire is seen from afar: no sight check, only a fire that failed and another's claim.
+		if fire == null or fire.is_queued_for_deletion() or not fire.lit or fire.roast == null or _bad.has(fire.get_instance_id()):
+			continue
+		if int(_claims.get(fire.get_instance_id(), agent.peer)) != agent.peer:
+			continue
+		if fire.pot != null and fire.pot.mounted and not fire.pot.ids().is_empty():
+			continue
+		var sticks: Asador = fire.roast
+		var usable: bool = (sticks.count > 0 and _raw_water(body.inventory.item_for(sticks.item_id))) or (sticks.count == 0 and _raw_water_slot(body) >= 0)
+		var d: float = body.global_position.distance_to(fire.global_position)
+		if usable and d < best_d:
+			best = fire
+			best_d = d
+	return best
+
+
+# Boil the raw water carried: walk to a burning fire's sticks; with `light` and none near, light a
+# fogatica for it (two sticks and tinder fetched first, energy for friction), unless a patrol's light
+# is near (the smoke draws the boats). False when nothing is carried to boil or nothing can be done.
+func _boil(agent: Agent, light: bool) -> bool:
+	var body := agent.body
+	if _raw_water_slot(body) < 0:
+		return false
+	var fire: Fire = _boil_fire(agent)
+	# The sticks hold three cups: with room left and the well's raw water up, more is drawn first
+	# (water already on a fire is seen to before that).
+	if (fire == null or fire.roast.count == 0) and _raw_water_count(body) < maxi(STILL_TUNING.roast_slots, 1):
+		var well: Well = _well_up(agent)
+		if well != null and _boils(body.inventory.item_for(well.item_id)):
+			_begin_draw(agent, well)
+			if agent.task == &"well":
+				return true
+	if fire != null:
+		_begin(agent, &"boil", fire, fire.global_position)
+		if agent.task == &"boil":
+			_claims[fire.get_instance_id()] = agent.peer
+		return agent.task == &"boil"
+	if not light or game_s < agent.dry_until_s or _boat_near(body):
+		return false
+	var recipe := GameState.content.get_entry(&"recipes", FIRE_RECIPE) as RecipeData
+	if body.inventory.count_id(DRIFTWOOD) < int(recipe.inputs.get(DRIFTWOOD, 2)):
+		var wood := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == DRIFTWOOD)
+		if wood == null:
+			return false
+		_begin_pickup(agent, wood)
+		return agent.task == &"pickup"
+	if body.inventory.count_tag(DataEnums.ItemTag.TINDER) <= 0:
+		var tinder := _nearest_pickup(agent, func(found: WorldItem) -> bool:
+			var item: ItemData = body.inventory.item_for(found.item_id)
+			return item != null and item.tags.has(DataEnums.ItemTag.TINDER))
+		if tinder == null:
+			return false
+		_begin_pickup(agent, tinder)
+		return agent.task == &"pickup"
+	# Friction costs energy; with none to spare the fire waits for a breather.
+	if body.inventory.capability_slot(recipe.fast_tool) < 0 and body.meters.energy < recipe.ground_energy + 1.0:
+		return false
+	var at: Vector2 = _ground_spot(body.global_position, recipe, false)
+	if at == Vector2.INF:
+		agent.dry_until_s = game_s + 30.0
+		return false
+	_begin(agent, &"fire", null, at)
+	if agent.task == &"fire":
+		agent.purpose = &"boil"
+		return true
+	return false
+
+
+# At the sticks: boiled water (or raw water left on a dead fire) comes off; the raw water in hand goes
+# on, as many cups as fit; the boil is waited out beside the fire, a stick on it when it burns low and
+# there is wood to spare. An empty pot on the fire comes back to the bag first.
+func _boil_here(agent: Agent) -> void:
+	var body := agent.body
+	var fire := agent.target as Fire
+	if not is_instance_valid(fire) or fire.is_queued_for_deletion() or fire.roast == null:
+		_clear(agent)
+		return
+	var sticks: Asador = fire.roast
+	body.intent = MoveIntent.new()
+	if sticks.count > 0 and (sticks.cooked or not fire.lit):
+		body.held_slot = -1
+		var id: StringName = sticks.yield_id()
+		var before: int = body.inventory.count_id(id)
+		var done: bool = sticks.cooked
+		sticks.take(body)
+		var took: int = body.inventory.count_id(id) - before
+		if done and took > 0:
+			_water_counts["boiled"] += took
+			_note("peer %d: %d %s off the fire" % [agent.peer, took, id])
+		if not fire.lit or took <= 0:
+			_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	if not fire.lit:
+		_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	# The pot and the sticks never share a fire: an empty pot comes back to the bag.
+	if fire.pot != null and fire.pot.mounted:
+		if not fire.pot.ids().is_empty() or not fire.pot.take_back(body):
+			_bad[fire.get_instance_id()] = true
+			_clear(agent)
+			return
+	var raw: int = _raw_water_slot(body, sticks.item_id if sticks.count > 0 else &"")
+	if raw >= 0 and not sticks.cooked and sticks.count < sticks.slots():
+		body.held_slot = raw
+		var held: ItemData = ItemUser.item_at(body, raw)
+		if sticks.point_prompt(body) == Asador.put_prompt_of(held) and sticks.put_from(body):
+			_note("peer %d: %d %s on the sticks" % [agent.peer, sticks.count, held.id])
+		body.held_slot = -1
+	if sticks.count <= 0 or not _raw_water(body.inventory.item_for(sticks.item_id)):
+		_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	if fire.low and body.inventory.count_id(DRIFTWOOD) > 0 and _wood_to_spare(agent):
+		fire.feed(body)
+
+
 # The centre of the walkable cell nearest `from` (by steps) where `recipe` may be made on the ground:
 # its ground, no water, nothing built within the clearance, and with `sunny` no shade. INF for none.
 func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
@@ -2797,6 +3044,121 @@ func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
 			seen[next] = true
 			queue.append(next)
 	return Vector2.INF
+
+
+# --- los-rayos: the storm key's lightning --------------------------------------------------------
+
+# A strike marked within STRIKE_DUCK_TILES of the agent's body sends every policy but the novice (and
+# the idle bot) down in place until it falls: crouched and still, whatever it was doing, then back to
+# it. True while this drives the body.
+func _duck(agent: Agent) -> bool:
+	if policy == Policy.IDLE or policy == Policy.NOVICE or not _strike_near(agent.body):
+		agent.ducking = false
+		return false
+	if not agent.ducking:
+		agent.ducking = true
+		_ducks += 1
+		_note("peer %d: down for a strike marked near" % agent.peer)
+	agent.body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+	return true
+
+
+# Whether a strike still to fall is marked within STRIKE_DUCK_TILES of `body` (session space, as the
+# keeper reads bodies).
+func _strike_near(body: PlayerBody) -> bool:
+	var keeper := LightningKeeper.of(session)
+	if keeper == null:
+		return false
+	for strike: Dictionary in keeper.falling:
+		if body.position.distance_to(strike["point"]) <= STRIKE_DUCK_TILES * TILE:
+			return true
+	return false
+
+
+# The run's lightning: strikes marked and bodies struck on every island, and the bots' drops.
+func _lightning_counts() -> Dictionary:
+	var strikes: int = 0
+	var hits: int = 0
+	for counts: Vector2i in _lightning.values():
+		strikes += counts.x
+		hits += counts.y
+	return {"strikes": strikes, "hits": hits, "ducks": _ducks}
+
+
+# --- la-jauria: the resort's feral dogs -----------------------------------------------------------
+
+# Every bot but the novice (and the idle bot) keeps clear of each pack's dens: the cells within
+# `den_guard_tiles` + 1 of each den go off the walking grids once its dog is seen, until the pack is
+# broken (a cowed dog), and every agent finds a new way. Every bot keeps the run's dog counts.
+func _watch_dogs() -> void:
+	var broken: bool = false
+	var ringed: bool = false
+	for node: Node in session.entities.get_children():
+		var dog := node as Creature
+		if dog == null or dog.is_queued_for_deletion() or not dog.brain is PackHunt:
+			continue
+		var brain := dog.brain as PackHunt
+		var id: int = dog.get_instance_id()
+		var read: int = _dog_bites_read.get(id, 0)
+		var bitten: int = _dog_counts.get(id, Vector3i.ZERO).y + (brain.bites - read if brain.bites >= read else brain.bites)
+		_dog_bites_read[id] = brain.bites
+		_dog_counts[id] = Vector3i(brain.darts, bitten, brain.meals)
+		broken = broken or brain.cowed
+		if policy == Policy.IDLE or policy == Policy.NOVICE or brain.cowed or _dens_ringed.has(id):
+			continue
+		_dens_ringed[id] = true
+		ringed = true
+		var den: Vector2i = _cell(dog.nest)
+		var reach: float = dog.data.den_guard_tiles + 1.0
+		var span: int = ceili(reach)
+		for dy: int in range(-span, span + 1):
+			for dx: int in range(-span, span + 1):
+				var cell: Vector2i = den + Vector2i(dx, dy)
+				if Vector2(dx, dy).length() > reach or not _land.is_in_boundsv(cell) or _land.is_point_solid(cell):
+					continue
+				_land.set_point_solid(cell, true)
+				_dry.set_point_solid(cell, true)
+				_den_cells[cell] = true
+	if ringed:
+		for agent: Agent in agents:
+			agent.repath = true
+	if broken and not _den_cells.is_empty():
+		for cell: Vector2i in _den_cells:
+			_land.set_point_solid(cell, false)
+			_dry.set_point_solid(cell, TerrainQuery.is_water(_built.terrain.terrain_at(cell)))
+		_den_cells.clear()
+		for agent: Agent in agents:
+			agent.repath = true
+		_note("the pack is broken: its dens are open again")
+	for agent: Agent in agents:
+		var hunted: bool = not agent.body.meters.dead and not session.has_left(agent.peer) and _hunted(agent.body)
+		if hunted and not _was_hunted.get(agent.peer, false):
+			_dog_hunts += 1
+			_note("peer %d: hunted by the dogs" % agent.peer)
+		_was_hunted[agent.peer] = hunted
+
+
+# Whether a feral dog hunts `body` now (it is the dog's quarry, circling, crouching, darting or backing
+# off).
+func _hunted(body: PlayerBody) -> bool:
+	for node: Node in session.entities.get_children():
+		var dog := node as Creature
+		if dog != null and not dog.slain and dog.brain is PackHunt and (dog.brain as PackHunt).hunts(body):
+			return true
+	return false
+
+
+# The run's feral dogs: how many stood, their darts, bites and meals, the hunts on a bot and the bots'
+# waits in the shallows.
+func _dog_report() -> Dictionary:
+	var darts: int = 0
+	var bites: int = 0
+	var meals: int = 0
+	for counts: Vector3i in _dog_counts.values():
+		darts += counts.x
+		bites += counts.y
+		meals += counts.z
+	return {"dogs": _dog_counts.size(), "hunts": _dog_hunts, "darts": darts, "bites": bites, "meals": meals, "waits": _dog_waits}
 
 
 # --- el-ciclon: the storm key's hurricane --------------------------------------------------------
@@ -3107,6 +3469,9 @@ func _explore(agent: Agent) -> bool:
 func _free_for(agent: Agent, node: Node2D) -> bool:
 	if not is_instance_valid(node) or node.is_queued_for_deletion() or _bad.has(node.get_instance_id()):
 		return false
+	# la-jauria: nothing is fetched from within a ringed den.
+	if _den_cells.has(_cell(node.global_position)):
+		return false
 	if not _knows(node):
 		return false
 	return int(_claims.get(node.get_instance_id(), agent.peer)) == agent.peer
@@ -3197,6 +3562,9 @@ func _carried_source(body: PlayerBody, meter: DataEnums.Meter) -> int:
 		var item := ItemUser.item_at(body, index)
 		if item == null or _shunned(item):
 			continue
+		# el-hotel: raw water is boiled before it is drunk, unless the thirst is in the red.
+		if _boils(item) and body.meters.thirst >= RED_THIRST:
+			continue
 		var state: Spoilage.State = _spoil_state(body, index)
 		if state == Spoilage.State.PODRIDO:
 			continue
@@ -3241,11 +3609,17 @@ func _slot_of(body: PlayerBody, id: StringName) -> int:
 func _use(agent: Agent, slot: int, use_index: int, target_peer: int) -> bool:
 	var item_id: StringName = agent.body.inventory.slots[slot].item_id if slot < agent.body.inventory.slots.size() else &""
 	var before: float = agent.body.meters.thirst
+	var sick_before: bool = agent.body.meters.has_status(DataEnums.Status.POISON)
 	var used: bool = session.use_for(agent.peer, slot, use_index, target_peer)
 	# agua-dulce: the thirst each kind of item gave this run (the water budget).
 	var gained: float = agent.body.meters.thirst - before
 	if used and gained > 0.0 and not item_id.is_empty():
 		_drank[item_id] = _drank.get(item_id, 0.0) + gained
+	# el-hotel: raw water drunk, and the times it made the drinker sick.
+	if used and _raw_water(agent.body.inventory.item_for(item_id)):
+		_water_counts["raw_cups"] += 1
+		if not sick_before and agent.body.meters.has_status(DataEnums.Status.POISON):
+			_water_counts["sick"] += 1
 	return used
 
 

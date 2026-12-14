@@ -7,6 +7,11 @@ extends RefCounted
 ## a free land cell of the rule's terrain, walked far enough from the landing and clear of
 ## everything that stands on the island, the crab nest and the earlier posts included.
 
+## la-iguana: kinds whose posts are rolled as ever but not stood (the run-bot table's `--posts-off=`),
+## so a band can measure an island with and without them while every other post stays where it was.
+## Empty in the game.
+static var left_out: Array[StringName] = []
+
 
 ## The posts' dice for `run_seed` on the island `layout_id`: seeded with the first 15 hex digits of
 ## sha256("<run seed>|<layout id>|posts").
@@ -88,6 +93,8 @@ static func place(spawner: CreatureSpawner, table: CreaturePostTable = null) -> 
 			made.append(standing)
 	var dice := stream(spawner.world.island_run_seed, spawner.layout.id)
 	for post: Dictionary in pick(spawner.built, rules, spawner.island_index(), dice, also, IslandSource.source_id(spawner.layout)):
+		if left_out.has(post["id"]):
+			continue
 		var creature: Creature = _stand(spawner, post["id"], post["cell"])
 		if creature != null:
 			made.append(creature)

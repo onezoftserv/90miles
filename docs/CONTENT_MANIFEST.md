@@ -8,15 +8,15 @@ Tick when the file exists and loads in Godot.
 
 - [ ] reef_shark · moray_eel · barracuda_school · man_o_war · land_crab · seagull · mosquito_cloud · crocodile · fire_ants · manchineel_tree
 - [ ] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale
-- [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion
+- [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (the feral dogs ship as `perro_jibaro`, `la-jauria`)
 - [ ] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture)
 - [ ] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado
 - [ ] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script)
 
-## game/resources/items/ (117) — `docs/ITEMS.md`
+## game/resources/items/ (119) — `docs/ITEMS.md`
 
-- [ ] water (7; all but `milordo` exist, `milordo` waits for content-batch-11): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo
-- [ ] food (15; all but `toronja` and `bistec_toronja` exist, which wait for content-batch-11; the coco plum is the plant `hicaco`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_cooked · canned_food · toronja · bistec_toronja
+- [ ] water (9; all but `milordo` exist, `milordo` waits for content-batch-11; the pool's cups are `el-hotel`'s): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida
+- [ ] food (16; all but `toronja` and `bistec_toronja` exist, which wait for content-batch-11; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
 - [x] plants (10; sábila ships as `aloe` and is always known): manzanillo · guao · jaguey · uva_caleta_unripe · hicaco · guanabana · noni · aloe · hongo_playa · tabaco_silvestre
 - [ ] tools (19; all but `tabla_surf` and `tabla_vela` exist, which wait for content-batch-11; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
 - [ ] materials (17; all but `tanque_55`, `propela`, `bidon_combustible`, `azucar` and `camara_bici` exist, which wait for content-batch-11): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
@@ -51,6 +51,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe.
 ## game/resources/pois/ (~50)
 
 - [ ] one per POI row in `docs/ISLANDS.md` chain tables (ruined_hut, palm_grove, flotsam_line, tide_pools, … , captains_cabin, engine_room, galley, hull_camp, sons_raft, the_buoy). Done: lobster_traps · limestone_cave · flotsam_line · palm_grove (the reef cay's, `island-generator`)
+- [x] the storm key's resort (3, `el-hotel`): hotel_a_medio_hacer · piscina · planta_electrica
 - [ ] balsero lore (5, content-batch-12): almendron_varado · caseta_alquiler · balsa_se_vende · balsa_marcada · balsa_vacia (the piling is a landmark inside its set piece, not a POI)
 
 ## game/resources/set_pieces/ (17)

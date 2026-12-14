@@ -141,3 +141,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cantera.png (the old quarry on the rocky key, three 32x32 frames: a stepped face of cut limestone blocks, some with drill marks, standing over a square pit with a pale stone lip and moss at its corners; the pit full of still rain water, the same water rippled where a bucket went in, and the pit dry, its floor gone to olive mud with cracks); cantera_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas abandoned resort (el-hotel)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hotel_shell.png (the hotel left half-built on the storm key, 48x64: a ground floor of three concrete columns over two dark bays with a block back wall, a stepped unfinished front wall in one bay and a heap of sand in the other, rust streaks off the slab; a second floor walled in cinder block on its west two thirds with two window holes and open on its east third to a far column, rebar sticking up out of the columns and the slab's end, and a pink sign on two legs reading HOTEL with its E faded into the board); piscina.png (the hotel's pool, 48x32: a tiled rim with cracks and a lost tile, the far wall's pale tiles down to a dark waterline, still green water with leaves, a bug and the sky's glint, and a steel ladder at the east end); planta_electrica.png (the generator shed, 32x32: a lean-to of corrugated zinc rusting at the seams on two wooden posts, a faded green generator with a dial and an exhaust under it, and a dented rust drum beside it); piscina_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas tides (la-marca)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot); tide_chamber.png (the cave's low-tide chamber, two 16x16 frames: the dry rock floor with cracks and a small pool left by the sea, and the same floor under dark water with ripples). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

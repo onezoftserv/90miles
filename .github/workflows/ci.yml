@@ -22,10 +22,12 @@ env:
   GODOT_SHA512: "9aa00f7a605200940bce3027a567b782f49bd8e940dd06ae9e987bd65aee1b1467edd56ed84fcdcbdd44354bf613bdbb4e5d2913e925850368e150c59ed54c65"
 
 jobs:
+  # The import, the smoke run, the tool tests and the headless launches. The unit tests run in the
+  # `gut` job's shards beside it, and "Godot headless checks" below passes only when both do.
   godot:
-    name: Godot headless checks
+    name: Import, smoke and tool tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 90
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -100,6 +102,10 @@ jobs:
       - name: Audio tool tests (Python)
         run: python3 -I -m unittest discover -s tools/audio -p 'test_*.py'
 
+      # The GUT shards' splitter (job `gut` below): offline, standard library only.
+      - name: CI tool tests (Python)
+        run: python3 -I -m unittest discover -s tools/ci -p 'test_*.py'
+
       # Runs the real game loop (autoloads first, then the main scene) to catch runtime errors in
       # autoloads and scenes outside the smoke script, and resource leaks reported at exit.
       - name: Run the game headless
@@ -114,17 +120,81 @@ jobs:
             echo "::error::errors while running the game"; exit 1
           fi
 
-      - name: Unit tests (GUT)
-        # The suite takes about 16 minutes on the runner at 4,100 tests and 26 on a slow machine at 4,390
-        # (2026-12-10). On 2026-12-12 at about 4,900 tests it took 30 to 35 minutes on most runs and
-        # 2,657 s on main (#185); a run passed 2,700 s (los-parajes) and one took about 45 minutes on a
-        # slow runner (agua-dulce), so the limit is 4,200 s inside the job's 90 minutes.
-        run: timeout 4200 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gexit
+  # The unit tests, split into shards that run side by side: tools/ci/gut_shard.py puts each test
+  # script .gutconfig.json collects in the shard a hash of its path picks (so a new test file moves
+  # no other file to another shard), in name order, with the same settings and hooks; together they
+  # run every script once. The suite took about 16 minutes at 4,100 tests (2026-12-10) and 30 to 35
+  # at 4,900 (2026-12-12). On 2026-12-14 at 6,220 tests in 794 scripts it took 43 minutes on a fast
+  # runner, about 73 on most and over 90 on a slow one, so the single run passed its 4,200 s limit
+  # on main (94746303, 399483fe). Split in three, those logs give the longest shard about 16 minutes
+  # on a fast runner, 27 on most and 33 on a slow one. Add a number to `shard` when the slowest shard
+  # passes 35 minutes on most runs: the splitter reads the count from the matrix. A test that fails
+  # only in its shard leans on the script before it: make it stand alone (the overlay test after
+  # test_status_net, 2026-12-14).
+  gut:
+    name: Unit tests (GUT ${{ matrix.shard }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 65
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Cache Godot
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/godot
+          key: godot-${{ env.GODOT_VERSION }}-linux-x86_64-${{ env.GODOT_SHA512 }}
+
+      - name: Install Godot
+        run: |
+          set -euo pipefail
+          bin="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          mkdir -p ~/godot
+          cd ~/godot
+          if [ ! -x "$bin" ]; then
+            curl -fsSL -o godot.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${bin}.zip"
+            echo "${GODOT_SHA512}  godot.zip" | sha512sum -c -
+            unzip -q godot.zip
+            rm godot.zip
+          fi
+          echo "GODOT=$HOME/godot/$bin" >> "$GITHUB_ENV"
+
+      # Twice, as on a fresh checkout (CLAUDE.md); the import's own errors fail the job above.
+      - name: Import project
+        run: |
+          timeout 300 "$GODOT" --headless --path game --import > import-warmup.log 2>&1 || true
+          timeout 300 "$GODOT" --headless --path game --import > import.log 2>&1
+
+      - name: Unit tests (GUT shard)
+        run: |
+          set -euo pipefail
+          python3 -I tools/ci/gut_shard.py --shard "${{ matrix.shard }}" --of "${{ strategy.job-total }}" --out "$RUNNER_TEMP/gut_shard.json"
+          timeout 3300 "$GODOT" --headless --path game -s res://addons/gut/gut_cmdln.gd -gconfig="$RUNNER_TEMP/gut_shard.json" -gexit
+
+  # The verdict under the check's old name: it passes only when the import, smoke and tool tests and
+  # every GUT shard passed, so a green "Godot headless checks" still means every headless check.
+  headless:
+    name: Godot headless checks
+    needs: [godot, gut]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Every headless check passed
+        env:
+          CHECKS: ${{ needs.godot.result }}
+          GUT: ${{ needs.gut.result }}
+        run: |
+          echo "import, smoke and tool tests: $CHECKS; unit tests, every shard: $GUT"
+          [ "$CHECKS" = success ] && [ "$GUT" = success ]
 
   # coop-full-run, coop-party-run: a whole four-player run, a host and three clients as headless
   # processes over UDP on localhost (one joins late, one is killed and started again), comparing
-  # what every peer sees at every stop (tests/manual/coop_full_run.gd). Its own job, beside the long
-  # GUT run, so it adds no time to it.
+  # what every peer sees at every stop (tests/manual/coop_full_run.gd). Its own job, beside the GUT
+  # shards, so it adds no time to them.
   coop:
     name: Co-op full run (host + three clients)
     runs-on: ubuntu-24.04
