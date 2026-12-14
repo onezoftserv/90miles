@@ -11,6 +11,14 @@ extends RefCounted
 ## the shelter art, found pages, route finds) sees the same island. Only these read the variant: the
 ## island's names (IslandLayoutWriter.dress), the NPCs who stay away (NpcKeeper), the fittings that
 ## start broken (PoiFittings), the landing line (VariantWatch) and the run bot.
+## la-cantera (island-generation "A chain variant's own generation"): a variant may name its own
+## signature POI; IslandSource.reef_island then draws the variant first and hands it to the generator,
+## which places it in place of the chain's (`generating`, after the ramp stage and the shape). The draw
+## reads nothing the generator makes, so it is the same draw either way; a standard island, and a
+## variant with no signature, are generated exactly as before. el-hotel (island-generation "A chain
+## variant's own POIs and routes"): a variant may also add POIs and route rows of its own and name its
+## islands' route count (the resort's pool, generator shed, almendrón and board); the route hints and
+## the finds an island lays itself read the variant's rows too (`route_rows`).
 
 ## The layout meta holding the variant's id; absent on a standard island.
 const META: StringName = &"variant_id"
@@ -60,6 +68,46 @@ static func pick(chain: ChainData, index: int, run_seed: int) -> ChainVariantDat
 ## The raffle's tickets for `weight`: its thousandths, none for 0 or less.
 static func tickets(weight: float) -> int:
 	return maxi(0, roundi(weight * 1000.0))
+
+
+## la-cantera: `chain` (already grown to its stage, before its shape family) as `variant`'s island is
+## generated: a copy with the variant's signature POI and its walk bands over the chain's, or `chain`
+## itself for the standard and for a variant that changes no generation. The copy keeps the chain's
+## id, so seeds and names do not move (as IslandGrowth and IslandShapes copy it). el-hotel: the
+## variant's own POIs join the guaranteed ones (once each, never the signature again), placed right
+## after the signature and before the chain's, and raise both ends of the POI count by their number;
+## its route rows follow the chain's in the table; its route count, when it names one, replaces the
+## chain's. Nothing is taken away. (The generator keeps each POI its own distance from the ones placed
+## before it, and the check after keeps each the distance of the one placed first, so a variant's POI
+## spaced no wider than the chain's first POIs goes before them and the two agree.)
+static func generating(chain: ChainData, variant: ChainVariantData) -> ChainData:
+	if chain == null or variant == null or not variant.changes_generation():
+		return chain
+	var made := chain.duplicate() as ChainData
+	if not variant.signature_poi_id.is_empty():
+		made.signature_poi_id = variant.signature_poi_id
+	var bands: Dictionary[StringName, Vector2] = chain.poi_walk_s.duplicate()
+	for poi: StringName in variant.poi_walk_s:
+		bands[poi] = variant.poi_walk_s[poi]
+	made.poi_walk_s = bands
+	var guaranteed: Array[StringName] = []
+	var added: int = 0
+	for poi: StringName in variant.poi_ids:
+		if poi.is_empty() or poi == made.signature_poi_id or guaranteed.has(poi) or chain.guaranteed_poi_ids.has(poi):
+			continue
+		guaranteed.append(poi)
+		added += 1
+	guaranteed.append_array(chain.guaranteed_poi_ids)
+	made.guaranteed_poi_ids = guaranteed
+	made.poi_count = chain.poi_count + Vector2i(added, added)
+	var rows: Array[ChainRouteEntryData] = chain.routes.duplicate()
+	for row: ChainRouteEntryData in variant.routes:
+		if row != null:
+			rows.append(row)
+	made.routes = rows
+	if variant.route_count.y > 0:
+		made.route_count = variant.route_count
+	return made
 
 
 ## `island`, as `chain`'s island `index` of `run_seed`, made the variant the draw gives: its layout
@@ -114,6 +162,17 @@ static func broken_poi_ids(layout: IslandLayoutData, catalog: ContentCatalog = n
 	if chosen != null:
 		ids.assign(chosen.broken_poi_ids)
 	return ids
+
+
+## el-hotel: the route rows `layout`'s variant adds to its chain's table (none on a standard island).
+static func route_rows(layout: IslandLayoutData, catalog: ContentCatalog = null) -> Array[ChainRouteEntryData]:
+	var rows: Array[ChainRouteEntryData] = []
+	var chosen: ChainVariantData = variant_of(layout, catalog)
+	if chosen != null:
+		for row: ChainRouteEntryData in chosen.routes:
+			if row != null:
+				rows.append(row)
+	return rows
 
 
 ## The layout of the island `session` stands on, or null (read by name, as the map does).

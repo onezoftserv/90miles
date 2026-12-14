@@ -80,6 +80,11 @@ enum Vantage {
 ## placer keeps those cells, as wide as the base and at least 3 wide, clear of pick-ups so that
 ## nothing lies hidden behind the art.
 @export var rows_behind: int = 0
+## los-rayos (weather-daynight "A strike seeks the tallest point near a player out in the storm"):
+## the standing structure is the tallest thing round it, so a lightning strike aimed at a player
+## near its anchor goes to it instead (the casuarina grove), and the strikes nobody stands under fall
+## on it. Read only for a standing POI.
+@export var draws_lightning: bool = false
 ## las-noventa-millas (island-generation "Offshore POIs"): with the OFFSHORE placement, the
 ## Chebyshev distance in tiles from the anchor (a shallows cell) to the nearest land.
 @export var offshore_tiles: int = 6
@@ -110,6 +115,9 @@ enum Vantage {
 @export var scene: PackedScene = null
 ## Map-knowledge icon (asset).
 @export var map_icon: Texture2D = null
+## la-cantera: the frames a fitting that stands on this POI draws (the quarry's pit: `up`, `down` and
+## `dry`); empty, the fitting's own (the lighthouse well's). Drawing only, never the simulation.
+@export var fitting_frames: SpriteFrames = null
 
 @export_group("Access")
 ## Tide needed to use it.
@@ -134,7 +142,8 @@ enum Vantage {
 @export_group("Water")
 ## Item id drawn per cup; empty means no water.
 @export var water_item_id: StringName = &""
-## Cups held; 0 with a water item means unlimited.
+## Cups held; 0 with a water item means unlimited. la-cantera: on a standing POI, the cups its fitting
+## holds before it is dry for good (the quarry's pit, 20); elsewhere a stack laid at the anchor.
 @export var water_capacity_cups: int = 0
 ## How the water refills.
 @export var water_refill: WaterRefill = WaterRefill.NONE
@@ -168,3 +177,15 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"water_item_id": &"items",
 		&"fix_item_id": &"items",
 	}
+
+
+## la-cantera (island-generation "The quarry's flooded pit"): whether this POI's water is drawn at a
+## fitting that stands on it (a Well) rather than laid as a pick-up: a time per cup (the lighthouse
+## well, endless), or a capacity on a standing POI (the quarry's pit, 20 cups). A capacity on a POI that
+## does not stand (the limestone cave's 2 cups) is a stack laid at its anchor. el-hotel (island-
+## generation "The resort's pool"): any standing POI with water is drawn at its fitting; with neither a
+## time nor a capacity it is endless and gives the next cup at once (the resort's pool).
+func is_drawn_water() -> bool:
+	if water_item_id.is_empty():
+		return false
+	return seconds_per_cup > 0.0 or stands

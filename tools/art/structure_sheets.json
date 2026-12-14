@@ -2824,6 +2824,158 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/cantera.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              32,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              64,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/hotel_shell.png",
+      "frame": [
+        48,
+        64
+      ],
+      "frames": [
+        [
+          {
+            "hand": "hotel_shell.png",
+            "rect": [
+              0,
+              0,
+              48,
+              64
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/piscina.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "piscina.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/planta_electrica.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "planta_electrica.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/tide_mark.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_mark.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/tide_chamber.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

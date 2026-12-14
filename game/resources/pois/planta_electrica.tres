@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_drums"]
+script = ExtResource("2_spawn")
+ref_id = &"tanque_55"
+count = Vector2i(2, 4)
+per_cell = 1
+on_terrain = Array[int]([7, 4, 3])
+within_tiles = 2
+group = &"planta_electrica"
+
+[sub_resource type="Resource" id="Resource_fuel"]
+script = ExtResource("2_spawn")
+ref_id = &"bidon"
+count = Vector2i(1, 2)
+per_cell = 1
+on_terrain = Array[int]([7, 4, 3])
+within_tiles = 2
+group = &"planta_electrica"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"planta_electrica"
+name_es = "La planta eléctrica"
+name_en = "The generator shed"
+description_es = "Un colgadizo de zinc encima de la planta eléctrica del hotel, comí'o por el salitre, y unos tanques que nadie cargó. La planta no arranca ni a empujones, pero el combustible es combustible."
+description_en = "A tin lean-to over the hotel's generator, eaten by the salt, and a few drums nobody carried off. The generator won't start even with a push, but fuel is fuel."
+placement = 0
+min_distance_tiles = 10
+anchor_terrain = Array[int]([7, 4])
+stands = true
+rows_behind = 1
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_drums"), SubResource("Resource_fuel")])

@@ -54,6 +54,11 @@ script = ExtResource("2_ingredient")
 item_id = &"hutia_cooked"
 tags = Array[StringName]([&"carne"])
 
+[sub_resource type="Resource" id="In_iguana_raw"]
+script = ExtResource("2_ingredient")
+item_id = &"iguana_raw"
+tags = Array[StringName]([&"carne"])
+
 [sub_resource type="Resource" id="In_iguana_cooked"]
 script = ExtResource("2_ingredient")
 item_id = &"iguana_cooked"
@@ -138,7 +143,7 @@ distil_item_id = &"plastic_jug"
 distil_cup_id = &"still_cup"
 distil_hold_s = 10.0
 distil_burn_s = 60.0
-ingredients = Array[ExtResource("2_ingredient")]([SubResource("In_fish_raw"), SubResource("In_fish_cooked"), SubResource("In_crab_raw"), SubResource("In_crab_cooked"), SubResource("In_lobster"), SubResource("In_oysters"), SubResource("In_conch"), SubResource("In_pescado_salao"), SubResource("In_hutia_raw"), SubResource("In_hutia_cooked"), SubResource("In_iguana_cooked"), SubResource("In_bird_eggs"), SubResource("In_turtle_eggs"), SubResource("In_turtle_eggs_cooked"), SubResource("In_canned_food"), SubResource("In_mango"), SubResource("In_coco"), SubResource("In_sea_grapes"), SubResource("In_rum"), SubResource("In_salt")])
+ingredients = Array[ExtResource("2_ingredient")]([SubResource("In_fish_raw"), SubResource("In_fish_cooked"), SubResource("In_crab_raw"), SubResource("In_crab_cooked"), SubResource("In_lobster"), SubResource("In_oysters"), SubResource("In_conch"), SubResource("In_pescado_salao"), SubResource("In_hutia_raw"), SubResource("In_hutia_cooked"), SubResource("In_iguana_raw"), SubResource("In_iguana_cooked"), SubResource("In_bird_eggs"), SubResource("In_turtle_eggs"), SubResource("In_turtle_eggs_cooked"), SubResource("In_canned_food"), SubResource("In_mango"), SubResource("In_coco"), SubResource("In_sea_grapes"), SubResource("In_rum"), SubResource("In_salt")])
 default_food_tag = &"comida"
 substance_tags = Array[StringName]([&"pescao", &"carne", &"comida", &"fruta"])
 dishes = Array[ExtResource("3_dish")]([SubResource("Dish_sancocho_sazonao"), SubResource("Dish_sancocho_salao"), SubResource("Dish_compota"), SubResource("Dish_sancocho")])

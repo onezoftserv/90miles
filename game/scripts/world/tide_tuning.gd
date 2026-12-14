@@ -21,6 +21,9 @@ const STANDARD_PATH: String = "res://resources/tide_tuning.tres"
 ## How many cells of shallows from the beach the low tide uncovers.
 @export var band_tiles: int
 
+## los-mangles: how many cells of mangrove from the sea the high tide floods (0: none).
+@export var mangrove_flood_tiles: int
+
 @export_group("Chamber")
 ## Cells of the cave's inner chamber.
 @export var chamber_cells: int
@@ -40,6 +43,14 @@ const STANDARD_PATH: String = "res://resources/tide_tuning.tres"
 ## is left floating in the chamber.
 @export_range(0.0, 1.0) var sweep_chance: float
 @export var sweep_units: int
+
+@export_group("Tide pools")
+## los-charcos: what each low tide may leave in a tide pool, how many, and the chance per pool per low
+## tide (one at a time: a pool still holding its catch gets none). The high tide takes back what is
+## left. Duet's difficulty pass tunes the chance.
+@export var pool_catch_id: StringName
+@export var pool_catch_count: int
+@export_range(0.0, 1.0) var pool_catch_chance: float
 
 @export_group("The last tide")
 ## las-noventa-millas: when the final bar's flood takes a step, as fractions of its chain's
@@ -80,6 +91,8 @@ func problems() -> PackedStringArray:
 			found.append("flood_at must ascend inside (0, 1]")
 			break
 		before = fraction
+	if pool_catch_chance > 0.0 and (pool_catch_id.is_empty() or pool_catch_count <= 0):
+		found.append("a pool catch with a chance needs an item and a count")
 	if not flood_at.is_empty() and not is_equal_approx(flood_at[flood_at.size() - 1], 1.0):
 		found.append("flood_at must end at 1.0, the chain's time limit")
 	return found

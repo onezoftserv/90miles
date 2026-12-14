@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/perro_jibaro_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_meat"]
+script = ExtResource("3_counter")
+trigger = 3
+item_tags = Array[int]([14])
+response = 1
+duration_s = 45.0
+radius_tiles = 1.5
+
+[sub_resource type="Resource" id="Resource_song"]
+script = ExtResource("3_counter")
+trigger = 17
+response = 4
+duration_s = 30.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"perro_jibaro"
+name_es = "Perro jíbaro"
+name_en = "Feral dog"
+sight_line_es = "Esos perros eran de alguien que se fue en bote y no volvió."
+sight_line_en = "Those dogs were somebody's who left by boat and never came back."
+description_es = "Perros de alguien que se fue en un bote y nunca volvió. De día se echan en la planta eléctrica del hotel y le gruñen al que se arrima; de noche salen en jauría, le dan la vuelta al que encuentran y le entran de uno en uno. La carne que vean en el suelo se la llevan. No se meten en el agua ni en la luz de la candela."
+description_en = "Dogs of somebody who left in a boat and never came back. By day they lie by the hotel's generator shed and growl at whoever comes near; by night they hunt as a pack, circle whoever they find and come in one at a time. Any meat they see on the ground, they take. They won't go into the water or a fire's light."
+hint_es = "De noche: candela, agua o la balsa. Con carne en la mano, el que entra se la lleva y se echan a comer. Al que se agacha pa' tirarse, dale. Mata dos y los otros se esconden. Si un Músico toca, se echan."
+hint_en = "At night: fire, water or the raft. With meat in your hand, the one that comes in takes it and they lie down to eat. Hit the one that crouches to spring. Kill two and the rest hide. If a Músico plays, they lie down."
+category = 1
+codex_order = 28
+health = 15
+speed_tiles_s = 5.0
+damage = 6.0
+attack_cooldown_s = 1.5
+attack_range_tiles = 0.8
+domains = Array[int]([0])
+behavior = 20
+triggers = Array[int]([0])
+lair_leave_phases = Array[int]([3])
+circle_time_s = Vector2(2, 3.5)
+retreat_time_s = 4.0
+flee_after_group_deaths = 2
+sight_radius_tiles = 8.0
+steal_from = Array[int]([1])
+steal_item_tags = Array[int]([14])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_meat"), SubResource("Resource_song")])
+spawn_rules = Array[ExtResource("2_rule")]([])
+leash_tiles = 20.0
+give_up_s = 1.0
+give_up_rest_s = 30.0
+pack_call_tiles = 12.0
+pack_call_max = 4
+windup_s = 0.6
+scare_radius_tiles = 6.0
+sprite_frames = ExtResource("9_frames")
+drawn_shape = &"dog"
+den_warn_tiles = 5.0
+den_guard_tiles = 2.5
+prowl_tiles = 16.0
+circle_tiles = 3.5
+bite_cap = 3
+den_weather_ids = Array[StringName]([&"huracan"])

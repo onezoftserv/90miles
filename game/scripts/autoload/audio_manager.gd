@@ -38,6 +38,8 @@ var _volume: float = 1.0
 var _music_target: Dictionary[StringName, float] = {}
 # el-monte-suena: the side each panned loop was last asked for.
 var _loop_pan: Dictionary[StringName, float] = {}
+## la-musica-callada: each loop's stream as played, a copy with no resource path (see _loop_stream).
+var _loop_streams: Dictionary[StringName, AudioStream] = {}
 
 
 func _ready() -> void:
@@ -112,7 +114,7 @@ func set_loop_level(id: StringName, level: float) -> void:
 	if target > 0.0 and not _loops.has(id):
 		var player := AudioStreamPlayer.new()
 		player.name = "Loop_%s" % id
-		player.stream = sound.stream
+		player.stream = _loop_stream(id, sound.stream)
 		player.bus = AudioBuses.name_of(sound.bus)
 		player.volume_db = linear_to_db(AudioBuses.SILENT) + sound.volume_db
 		if _loop_pan.has(id):
@@ -284,6 +286,20 @@ func _take_voice() -> AudioStreamPlayer:
 	_next_voice = (_next_voice + 1) % AudioBuses.VOICES
 	reused.stop()
 	return reused
+
+
+# la-musica-callada: a loop plays a copy of its bank stream that has no resource path, made once per
+# id (the copy shares the sample data). A stopped stream's playback is let go by the audio thread on
+# its next mix; a loop stopped as the game quits (the title music, playing from the first frame) can
+# miss that mix, and the engine clears its resource cache before the audio server, so a playback
+# still held there kept the cached .wav alive and the exit reported "1 resources still in use" (CI's
+# main-scene launch, now and then). The copy is outside the cache, so nothing cached is held.
+func _loop_stream(id: StringName, stream: AudioStream) -> AudioStream:
+	if stream == null or stream.resource_path.is_empty():
+		return stream
+	if not _loop_streams.has(id):
+		_loop_streams[id] = stream.duplicate() as AudioStream
+	return _loop_streams[id]
 
 
 func _drop_loop(id: StringName) -> void:
