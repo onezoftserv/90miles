@@ -17,8 +17,10 @@ extends Node2D
 ## RPC and draws its random numbers from its own generator, so it never changes the simulation. The
 ## only things it moves are the Sprite2D and AnimatedSprite2D children of a structure's or a
 ## pick-up's `Look`, which it puts back.
-## A client is not told of a teammate's short hold (a harvest, a dig, a take-down), so there it sees
-## its own holds and every build; the host and a solo player see all of it.
+## faena-ajena: a client also lands a teammate's timed hold (a harvest, a dig, a take-down) from the
+## host's synced row on that player (PlayerBody.work_shown, PlayerNet.net_work): the thing worked is
+## this peer's own interactable standing where the row says (within SHOWN_MATCH_PX), the material the
+## row's prompt id. So every peer sees every player's work land.
 
 ## A tick of work landed at `at` (world pixels) in `material` (a WorkFxRow id).
 signal ticked(at: Vector2, material: StringName)
@@ -31,6 +33,9 @@ const CHIPS_Z: int = 5
 const PROGRESS_EPSILON: float = 0.000001
 ## el-rebote: a player this near a build whose progress rises counts as working it.
 const WORKER_REACH_PX: float = 24.0
+## faena-ajena: this peer's interactable within this distance of a shown hold's place is the thing
+## worked (a pick-up or a structure stands on the same pixel on every peer).
+const SHOWN_MATCH_PX: float = 4.0
 
 
 class Chip extends RefCounted:
@@ -176,6 +181,9 @@ func _read_holds(worked: Dictionary[int, Node2D], prompts: Dictionary[int, Strin
 			continue
 		var hold: InteractionHold = body.interaction_hold
 		if hold.completed or hold.progress_s <= 0.0 or not is_instance_valid(hold.target):
+			# faena-ajena: on a client, a teammate's hold as the host sent it.
+			if body.work_shown.active() and session.peer_of(body) != local_peer:
+				_add_shown(body, worked, prompts)
 			continue
 		_add_hold(hold.target, body, worked, prompts)
 	var own: PlayerBody = session.body(local_peer)
@@ -194,6 +202,29 @@ func _add_hold(target: Interactable, by: PlayerBody, worked: Dictionary[int, Nod
 	worked[target.get_instance_id()] = target
 	prompts[target.get_instance_id()] = prompt_id
 	_holders[target.get_instance_id()] = by
+
+
+# faena-ajena: a teammate's hold the host sent: this peer's interactable nearest the row's place, within
+# SHOWN_MATCH_PX, in the row's material.
+func _add_shown(by: PlayerBody, worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
+	var shown: WorkShown = by.work_shown
+	if tuning.row_for(shown.prompt_id) == null or not is_inside_tree():
+		return
+	var thing: Interactable = null
+	var nearest: float = SHOWN_MATCH_PX
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var candidate := node as Interactable
+		if candidate == null or candidate.is_queued_for_deletion() or candidate.multiplayer != session.multiplayer:
+			continue
+		var distance: float = candidate.global_position.distance_to(shown.at)
+		if distance <= nearest:
+			nearest = distance
+			thing = candidate
+	if thing == null:
+		return
+	worked[thing.get_instance_id()] = thing
+	prompts[thing.get_instance_id()] = shown.prompt_id
+	_holders[thing.get_instance_id()] = by
 
 
 # Builds and raft jobs of this peer's world whose shared progress rose a moment ago. A site's first

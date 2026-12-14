@@ -55,6 +55,10 @@ var net_inventory: Array = []
 ## captive, a captive aboard the boat, taken). The host writes it; every peer applies it, late joiners
 ## with the spawn state.
 var net_capture: int = 0
+## faena-ajena (coop-networking "A teammate's work is shown"): the player's timed hold as
+## WorkShown.to_net() writes it, [] when none is under way. The host writes it; clients show it as a
+## teammate's ring and their work landing, never as a use.
+var net_work: Array = []
 
 ## The client's unacknowledged intents (PREDICTED).
 var buffer: PredictionBuffer = PredictionBuffer.new()
@@ -98,6 +102,7 @@ func attach(peer_id: int, net_role: Role, send: Callable) -> void:
 	role = net_role
 	_send = send
 	var body := _body()
+	body.work_shown.clock = func() -> float: return float(clock.call())
 	body.auto_advance = false
 	# A fresh body's state, so a host state sent before the host's first frame is right.
 	net_position = body.position
@@ -143,6 +148,7 @@ func apply_host_state() -> void:
 	_body().inventory.from_net(net_inventory)
 	_body().spot_shown = clampf(net_spot, 0.0, 1.0) if is_finite(net_spot) else 0.0
 	_body().apply_capture_code(net_capture)
+	_body().work_shown.take(net_work)
 	match role:
 		Role.PREDICTED:
 			if net_downed or _body().captive:
@@ -214,6 +220,9 @@ func _write_shadow() -> void:
 	net_capture = body.capture_code()
 	net_spot = body.spot_fraction()
 	body.spot_shown = net_spot
+	var work: Array = WorkShown.to_net(body.interaction_hold, body)
+	if work != net_work:
+		net_work = work
 	var inventory_state: Array = body.inventory.to_net()
 	if inventory_state != net_inventory:
 		net_inventory = inventory_state
