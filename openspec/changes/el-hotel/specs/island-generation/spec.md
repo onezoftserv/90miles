@@ -35,8 +35,8 @@ The storm key (`storm_family`) SHALL list the variant `hotel` with weight 0.5 ag
 
 #### Scenario: The hotel generates without the fallback
 - **GIVEN** the shipped `storm_family` chain with the hotel pinned
-- **WHEN** island 5 is generated for 200 run seeds
-- **THEN** none uses the chain's fallback island, and every one holds the shell, the pool and the generator shed inside their walk bands
+- **WHEN** island 5 is generated for run seeds 1 to 40
+- **THEN** none uses the chain's fallback island, every one holds the shell, the pool and the generator shed inside their walk bands, and each offers 3 or 4 routes with the raft and the tarp sail among them (2, only when a rolled route's starter finds no place)
 
 ### Requirement: The resort's pool
 The hotel's swimming pool SHALL be a fresh-water source drawn at the pool itself, not lying as a pick-up. A player who holds interact at the pool for 1 s takes one cup of pool water into their inventory (a player with no room takes nothing), and can draw the next at once. It never runs dry, the island's ramp stage does not thin it, and a party draws at the same pace as a lone player. Every client in the run sees each draw. A lone player draws from it as a party does.

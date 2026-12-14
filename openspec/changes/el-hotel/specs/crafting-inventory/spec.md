@@ -26,4 +26,4 @@ The sticks' prompt SHALL use the word the held item names for it; an item that n
 #### Scenario: Boil, not roast
 - **GIVEN** a player holding a cup of pool water beside a lit fire with empty sticks
 - **WHEN** the sticks' prompt is read
-- **THEN** it reads "Hervir: Agua de piscina" in Spanish and "Boil: Pool water" in English, and with raw fish in hand it still reads "Asar:"
+- **THEN** it reads "Hervir: Vaso de agua de piscina" in Spanish and "Boil: Pool water cup" in English, and with raw fish in hand it still reads "Asar:"

@@ -115,6 +115,9 @@ func test_the_storm_key_lists_the_hotel() -> void:
 	for row: ChainRouteEntryData in hotel.routes:
 		assert_true(row.starter_required, "%s: dropped when its starter finds no place" % row.route_id)
 		assert_false(row.hint_es.is_empty() or row.hint_en.is_empty(), "%s: its hint at the hotel" % row.route_id)
+		# rutas-claras: a found route's hint shows two rows at a time, two pages at most.
+		for each: String in [row.hint_es, row.hint_en]:
+			assert_lte(RouteWords.pages_of(each).size(), 2, "%s: its hint takes at most two pages: %s" % [row.route_id, " / ".join(RouteWords.pages_of(each))])
 	assert_almost_eq(hotel.routes[0].weight, 0.8, 0.0001, "the almendrón at 0.8")
 	assert_almost_eq(hotel.routes[1].weight, 1.0, 0.0001, "the board at 1.0")
 	assert_eq(hotel.routes[0].starter_poi_id, &"almendron_varado")
