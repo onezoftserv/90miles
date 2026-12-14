@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain id>:<variant id> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
@@ -18,6 +18,9 @@ extends Node
 ## whole batch (ChainVariants.pin; an empty id pins the standard), so a band can measure the dark
 ## lighthouse against the lit one; the water line also counts the broken wells fixed (wells_fixed).
 ## --seed-list=3,6,8 plays those seeds instead of --seeds/--from (the seeds whose fork offers an island).
+## los-rayos: --lightning=0 keeps the storm key's lightning from striking for the whole batch
+## (LightningKeeper.enabled, reset at the end), so a band compares the same seeds with and without it;
+## each run also prints a "RUNBOT lightning ..." line: strikes marked, bodies struck and the bots' drops.
 
 var seeds: int = 5
 var from: int = 1
@@ -85,6 +88,8 @@ func _ready() -> void:
 			sight = float(arg.trim_prefix("--sight="))
 		elif arg.begins_with("--water="):
 			water = int(arg.trim_prefix("--water="))
+		elif arg.begins_with("--lightning="):
+			LightningKeeper.enabled = int(arg.trim_prefix("--lightning=")) != 0
 		elif arg.begins_with("--heading="):
 			heading = arg.trim_prefix("--heading=")
 		elif arg.begins_with("--norte-read="):
@@ -177,6 +182,8 @@ func _main() -> void:
 				for id: Variant in drank_ids:
 					sips.append("%s:%d" % [id, roundi(float(drank[id]))])
 				print("RUNBOT water seed=%d players=%d stills=%d still_cups=%d distilled=%d fires=%d well_cups=%d wells_fixed=%d drank=%s" % [run_seed, party, int(made.get("stills", 0)), int(made.get("still_cups", 0)), int(made.get("distilled", 0)), int(made.get("fires", 0)), int(made.get("well_cups", 0)), int(made.get("wells_fixed", 0)), ",".join(sips)])
+				var bolts: Dictionary = report.get("lightning", {})
+				print("RUNBOT lightning seed=%d players=%d strikes=%d hits=%d ducks=%d" % [run_seed, party, int(bolts.get("strikes", 0)), int(bolts.get("hits", 0)), int(bolts.get("ducks", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))
@@ -186,6 +193,7 @@ func _main() -> void:
 	# The sea loop is still playing after the last run: stop it and give its player two frames to
 	# go, or the engine reports the stream "still in use at exit".
 	ChainVariants.unpin_all()
+	LightningKeeper.enabled = true
 	AudioManager.stop_loops()
 	await get_tree().process_frame
 	await get_tree().process_frame

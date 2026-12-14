@@ -306,7 +306,7 @@ The `ambient` machine is shared with the sperm whale and the pelican. A forecast
 | **King tide** (*marea viva*) | Sandbar, full moon | The whole cay floods for a half day; stashes wash away | Hang everything in the palms; climb |
 | **Heat dome** (*el calorón*) | Any, far chains | Three days of scorching calm; thirst ×2.5 | Still + rain catcher; dig a shade pit |
 | **Sargassum raft** (*sargazo*) | Crossings | A floating mat; slows the raft to half; hides remoras and a small fish bounty | Pole through; fish it |
-| **Lightning** (*rayos*) | Squalls | Strikes the tallest point (mast, palm, you) | Lower the mast; stay low |
+| **Lightning** (*rayos*) | Squalls | Strikes the tallest point (mast, palm, you) | Lower the mast; stay low (built: `los-rayos`, 2026-12-14, on the storm key only: from 30 s before its hurricane until it passes, and in its squalls, a strike every 9–15 s is marked on the ground 1.5 s ahead at a player out in the storm, or at the casuarinas within 3 tiles of them; 20 health to whoever stands within a tile; crouched, diving, under a roof or in a pit, nothing. At sea, and the mast, not built) |
 
 ## Density check
 
