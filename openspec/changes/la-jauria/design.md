@@ -32,7 +32,7 @@ See proposal.md for why. What the pack builds on:
 
 ### D1. A new machine, PACK_HUNT
 
-The bestiary sketched the dogs as "`pack_swarm` on land". `PackSwarm` is the water school: it can only stand in water, aims at shiny things and takes shiny decoys. The dogs need a den, the clock, a hunt with one dart at a time, meat, light and a song. Putting both in one script would make two machines in one file, so the dogs get `PackHunt` (`scripts/ai/pack_hunt.gd`), and `PACK_HUNT` is appended to `CreatureData.Behavior`. Its numbers are the file's. The constants are only its shape: the dart burst 1.6, the dart's 1.2 s limit, the eaters' 1.5-tile ring and the prowl's wander step.
+The bestiary sketched the dogs as "`pack_swarm` on land". `PackSwarm` is the water school: it can only stand in water, aims at shiny things and takes shiny decoys. The dogs need a den, the clock, a hunt with one dart at a time, meat, light and a song. Putting both in one script would make two machines in one file, so the dogs get `PackHunt` (`scripts/ai/pack_hunt.gd`), and `PACK_HUNT` is appended to `CreatureData.Behavior`. Its numbers are the file's. The constants are only its shape: the dart burst 1.6, the dart's 1.5 s limit, the eaters' 1.5-tile ring and the prowl's wander step.
 
 The states are DEN, GROWL, PROWL, STALK, SET, DART, BACK, FETCH, FEAST, CALM, COWED, LIGHT_FLEE, GIVE_UP and HOME. The names are the drawn animations' (`CreatureAnim.pick`) and the libreta's.
 
@@ -76,7 +76,7 @@ At 2–3.5 s of pause, 0.6 s of crouch and about 0.5 s of dart, the pack bites o
 
 ### D5. The dart
 
-A dart runs at 1.6 times the dog's speed (8 tiles a second), for at most 1.2 s, and bites within 0.8 tiles. From 3.5 tiles it closes on a walker (4 tiles a second) in about 0.9 s and on a runner (6) in about 1.75 s, past its limit. So a walker is bitten and a runner is not, and running away costs energy. A missed dart backs off like a bite.
+A dart runs at 1.6 times the dog's speed (8 tiles a second), for at most 1.5 s, and bites within 0.8 tiles. The 0.6 s crouch is the quarry's warning: a walker (4 tiles a second) going straight away from a dog on the ring (3.5 tiles) is 5.9 tiles off when it springs and is caught in about 1.3 s, while a runner (6) is 7.1 tiles off and would take over 3 s, past the limit. So a walker is bitten and a runner is not, and running away costs energy. A missed dart backs off like a bite. (The first draft had 1.2 s, which a walker going straight away outran.)
 
 ### D6. A bite cap
 
@@ -86,7 +86,7 @@ Each dog lands at most `bite_cap` (3) bites between two dawns, then lies at its 
 
 The quarry is sheltered by `CreatureWorld.is_sheltered`, so players learn one rule for crabs and dogs. A dog stands only on dry land (the `dry` grid, as the stray does). It never steps into, or deeper into, a fire's light or a holding lamp's radius, as `NightThief` and `RaidLights.blocks` do. It never comes within the raft-safe distance of a beached raft. Lit round, it runs out of the light (LIGHT_FLEE).
 
-A hunted player who reaches shelter is given up the base way: GIVE_UP for `give_up_s`, home, then a rest of `give_up_rest_s`. A downed, captive or taken player drops out of the hunt.
+A hunted player who reaches shelter is given up the base way: GIVE_UP for `give_up_s`, home, then a rest of `give_up_rest_s`. A downed, captive or taken player drops out of the hunt, and so does a solo player in their last stand: bitten there, they could never save themselves.
 
 ### D8. Whom the pack hunts
 

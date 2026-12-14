@@ -57,7 +57,7 @@ From nightfall until dawn the feral dogs SHALL prowl within 16 tiles of their de
 - **THEN** it and the dogs it calls hunt the fourth
 
 ### Requirement: The pack's bite cap
-A feral dog SHALL land at most 3 bites between one dawn and the next. After its third it goes back to its den and lies there until dawn, by day still growling but never biting. A meal or a hand-over is no bite. With exactly 1 player, offline, a full-health player who stands still in the open through a whole night among 5 dogs is not killed by them.
+A feral dog SHALL land at most 3 bites between one dawn and the next. After its third it goes back to its den and lies there until dawn, growling as it does by day but never biting. A meal or a hand-over is no bite. With exactly 1 player, offline, a full-health player who stands still in the open through a whole night among 5 dogs is not killed by them.
 
 #### Scenario: Solo, a night among five
 - **GIVEN** a night, five feral dogs and one offline player at full health standing still on open ground with no food
@@ -65,7 +65,7 @@ A feral dog SHALL land at most 3 bites between one dawn and the next. After its 
 - **THEN** the player is alive, was bitten at most 15 times (at most 90 health), and every dog ends the night at its den
 
 ### Requirement: Shelter from the pack
-A feral dog SHALL never step into water, into a lit fire's or a holding lamp's light, or within the raft-safe distance of a beached raft, and leaves a light lit round it. A hunted player who stands in one of these ends the hunt: the dogs show the give-up tell, go to their dens and rest 30 s before they hunt again. A downed, captive or taken player is never hunted or bitten. Solo: the same.
+A feral dog SHALL never step into water, into a lit fire's or a holding lamp's light, or within the raft-safe distance of a beached raft, and leaves a light lit round it. A hunted player who stands in one of these ends the hunt: the dogs show the give-up tell, go to their dens and rest 30 s before they hunt again. A downed, captive or taken player is never hunted or bitten. Solo: a player in their last stand is left alone the same way.
 
 #### Scenario: Solo, into the shallows
 - **GIVEN** a night, one offline player hunted by three feral dogs 3 tiles from the shallows
@@ -88,7 +88,7 @@ A feral dog SHALL take meat (the MEAT tag) instead of a bite: a darting dog take
 #### Scenario: Solo, the fish in hand
 - **GIVEN** a night, one offline player with a raw fish in hand hunted by three feral dogs
 - **WHEN** the next dog darts in
-- **THEN** the player loses one raw fish and no health, that dog lies down eating, and every hunter is in FEAST and bites nobody for 45 s
+- **THEN** the player loses one raw fish and no health, that dog lies down eating, the other hunters walk over and lie round it, and none bites anyone for 45 s
 
 #### Scenario: Solo, a stash in the dark
 - **GIVEN** a night, a pick-up of 2 raw fish on the ground 6 tiles from a prowling feral dog and no fire

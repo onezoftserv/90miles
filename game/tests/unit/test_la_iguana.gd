@@ -421,9 +421,18 @@ func test_the_raw_iguana_feeds_poisons_sometimes_and_cooks_into_the_roast() -> v
 
 func test_the_iguanas_stand_on_both_keys_and_move_no_other_post() -> void:
 	var catalog: ContentCatalog = GameState.content
-	var table: CreaturePostTable = CreaturePostTable.standard()
+	var standard: CreaturePostTable = CreaturePostTable.standard()
+	# la-jauria re-pin (2026-12-14): the resort's feral dogs are appended after the iguanas, so their
+	# row is no longer the last one. The table here ends at the iguanas' row.
+	var at: int = -1
+	for k: int in standard.rules.size():
+		if standard.rules[k].creature_id == IGUANA:
+			at = k
+	assert_eq(at, 5, "after every older rule, so no older rule's roll moves")
+	var table := CreaturePostTable.new()
+	table.rules = standard.rules.slice(0, at + 1)
 	var rule: CreaturePostRule = table.rules[-1]
-	assert_eq(rule.creature_id, IGUANA, "the last rule, so no other rule's roll moves")
+	assert_eq(rule.creature_id, IGUANA)
 	assert_eq(rule.chain_ids, [&"rock_colony", &"storm_family"] as Array[StringName])
 	var before := CreaturePostTable.new()
 	before.rules = table.rules.slice(0, table.rules.size() - 1)

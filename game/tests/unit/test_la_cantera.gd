@@ -432,8 +432,11 @@ func test_the_scorpions_stand_round_the_quarry_and_move_no_other_post() -> void:
 		if table.rules[k].creature_id == SCORPION:
 			at = k
 	assert_gt(at, -1, "the scorpions' rule")
+	# la-jauria re-pin (2026-12-14): the resort's feral dogs are appended after the iguanas.
+	var later_ids: Array[StringName] = []
 	for later: CreaturePostRule in table.rules.slice(at + 1):
-		assert_eq(later.creature_id, &"iguana", "only the iguanas' rule (la-iguana) comes after it, so no older rule's roll moves")
+		later_ids.append(later.creature_id)
+	assert_eq(later_ids, [&"iguana", &"perro_jibaro"] as Array[StringName], "only rules appended after it (la-iguana, la-jauria), so no older rule's roll moves")
 	var before := CreaturePostTable.new()
 	before.rules = table.rules.slice(0, at)
 	for seed_value: int in SEEDS:
