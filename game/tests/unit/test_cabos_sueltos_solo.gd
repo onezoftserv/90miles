@@ -15,7 +15,7 @@ const RUN_SEED: int = 7
 const PAGES: Dictionary[StringName, Array] = {
 	&"receta_suero": [&"suero_casero", "Suero casero", &"flotsam_line", 4],
 	&"cuaderno_maestra": [&"agua_de_sereno", "Agua de sereno", &"limestone_cave", 4],
-	&"cancionero": [&"maracas", "Maracas de coco", &"palm_grove", 3],
+	&"cancionero": [&"maracas", "Maracas de coco", &"palm_grove", 4],
 	&"manual_reservista": [&"pala_de_campana", "Pala de campaña", &"balsa_vacia", 5],
 }
 

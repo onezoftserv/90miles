@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The other four background recipes are taught
-Besides Ramón's favour and the mechanic's page, the run SHALL lay four found pages, one for each other background recipe: the clinic's prescription (suero casero) by the flotsam line from island 4, the teacher's notebook (agua de sereno) by the limestone cave from island 4, the songbook (maracas de coco) by the palm grove from island 3, and the reservist's manual (pala de campaña) by the empty raft from island 5. Each is read in 2 s to teach its recipe and stays in the bag. Solo the same.
+Besides Ramón's favour and the mechanic's page, the run SHALL lay four found pages, one for each other background recipe: the clinic's prescription (suero casero) by the flotsam line from island 4, the teacher's notebook (agua de sereno) by the limestone cave from island 4, the songbook (maracas de coco) by the palm grove from island 4, and the reservist's manual (pala de campaña) by the empty raft from island 5. Each is read in 2 s to teach its recipe and stays in the bag. Solo the same.
 
 #### Scenario: A lone Pescador reads the songbook
 - **GIVEN** one offline player who is the Pescador, carrying the songbook

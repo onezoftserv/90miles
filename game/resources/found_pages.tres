@@ -62,7 +62,7 @@ script = ExtResource("1_page")
 item_id = &"cancionero"
 poi_id = &"palm_grove"
 islands_per_run = 1
-from_island = 3
+from_island = 4
 
 [sub_resource type="Resource" id="Page_reservista"]
 script = ExtResource("1_page")
