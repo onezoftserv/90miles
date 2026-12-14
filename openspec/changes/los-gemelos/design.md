@@ -54,11 +54,31 @@ Nothing is added, so nobody restarts a run to fish for the twin bars (DCSS's arr
 
 **D12. The co-op whole-run check** (`tests/manual/coop_full_run.gd`, CI) keeps whatever island 1 its seed draws; if its seed draws the twin bars, the script's steps are made to work there (its client may start on the other bar). Measured: its `--seed=1` draws the crescent (the twin bars' first seeds are 2, 6, 7, 8, 9, 10), so the script is unchanged.
 
-**D13. The run bot.** No rule is planned. Its paths take the dry way when there is one and otherwise the way with the fewest water cells (water costs 12 a cell), which is the ford; it does not know the tide. The bands decide whether it needs one (crouching in the channel, or waiting for the low tide).
+**D13. The run bot.** No rule is planned. Its paths take the dry way when there is one and otherwise the way with the fewest water cells (water costs 12 a cell), which is the ford; it does not know the tide. The bands decide whether it needs one (crouching in the channel, or waiting for the low tide). **As built:** the probe (careful, seeds 1–3) died of thirst on island 1 every time: its path crossed the channel over a stingray, it stepped away toward land a step off, repathed over the ray again and spent its energy treading water beside it, stung each time (D15 made the rays real). So a seen static hazard standing in the water now costs four times on its swimming grid, on its cell and the ring round it, and out in a channel with no land a step away it swims off from one (`_swim_round`, `_evade`), as an attentive swimmer goes round a ray they can see. Seeds 1–3 then left island 1 after 491–567 s at full health. It still knows nothing of the tide or the shuffle.
 
 **D14. Bands.** Frozen copy, `run_bot_table`, heading main, careful (`attentive --sight=11`) party 1 seeds 1–40 with the twin bars pinned (T) and the crescent pinned (C); the veteran (`--meta=0`), four players (seeds 1–20) and the novice (T, seeds 1–20). Targets: careful 35–55%, veteran at most 65%, novice at most 15%. If the twin bars leave a band the crescent keeps, tune only the twin bars (the rays' count first). D15's fix is measured on its own: the careful and veteran lanes with the crescent pinned, without the fix (O) against with it (C), so the reef path's win rate before and after is in the PR for the difficulty work.
 
 **D15. Hazards in the shallows (a fix the channel needs).** Building the channel showed that no hazard in the shallows could ever touch a real player: `StaticHazard.touching` skipped anyone swimming or diving, and the movement model swims every SHALLOWS cell, so the reef's urchins (`los-erizos`) and stingrays (`lo-que-se-pisa`) let every barefoot wader pass, and the stingray's crouch counter could not fire in the water either (a crouch there is a dive). Their tests set the movement state by hand. Nobody else had it (coordinator, 2026-12-14 17:19 UTC), so it is fixed here. **The rule:** in the shallows the feet reach the bottom, so a swimmer or diver on a SHALLOWS cell (read on the body's own terrain, the one its movement swam, the tide's included) wades onto a hazard there; only a swimmer in deeper water passes over. For a crouching counter, a dive, or a swim with crouch still held once the dive ran out (`StaticHazard.keeps_low`), is the shuffle, so the stingray's hint ("Agáchate y arrastra los pies por el bajo") and the ford's sign mean what they say. A dive costs its 10 energy as before. The urchins have no crouching counter, so a diver in the shallows is pricked like a wader (no swimming under them). **Rejected:** a wading movement state in the shallows (it would change every swim, drowning, energy and dive rule for one hazard); rewording the sign and hint to sandals only (the shuffle is the stingray's own counter). The run bot already steps away from any static hazard within 1.2 tiles when it can step onto land (los-erizos), so no rule is added for it; the reef path is measured before and after (D14).
+
+**Bands (4.2, 4.2b).** Frozen copy at 09b1f576, paired by seed, island 1 pinned to the twin bars (T) and to the crescent (C), the shallows fix in both; 40 seeds a lane, 20 for four players and the novice.
+
+| Lane | Twin bars | Crescent | Sign test |
+|---|---|---|---|
+| careful (`attentive --sight=11`), 1 player | 19/40 (48%) | 19/40 (48%) | p 1.00 |
+| veteran (`--meta=0`) | 16/40 (40%) | 21/40 (53%) | p 0.33 |
+| careful, 4 players | 9/20 (45%) | 10/20 (50%) | p 1.00 |
+| novice | 0/20 | | |
+
+All in band (careful 35–55%, veteran at most 65%, novice at most 15%), so the twin bars are not tuned. No twin-bars run died on island 1 (one careful crescent run did, seed 14); thirst stays the main loss on both, and the extra careful drownings on the twin bars (6 against 4) are on the last bar's tide, not on island 1. The careful party leaves the twin bars sooner and less thirsty (559 s against 619 s; lowest thirst there 46 against 31), the veteran later (550 s against 430 s). The veteran's gap is not significant.
+
+The shallows fix on its own (D15), crescent pinned, the same bot without the fix (O) against with it (C):
+
+| Lane | Without the fix | With it |
+|---|---|---|
+| careful, 1 player | 19/40 | 19/40 |
+| veteran | 21/40 | 21/40 |
+
+All 80 paired runs end the same way at the same game second: the run bot swims round every hazard it sees in the water in both copies (D13), so it never wades onto one and the fix costs it nothing. The reef path gets harder only for a player who wades onto urchins (5 and a bleed) or a stingray (10 and a bleed) without sandals or a crouch, which is the danger those creatures were drawn to be.
 
 ## Risks / Trade-offs
 
