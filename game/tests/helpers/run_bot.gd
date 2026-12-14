@@ -327,12 +327,14 @@ var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "dis
 var _lightning: Dictionary[int, Vector2i] = {}
 var _ducks: int = 0
 # la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
-# unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals as last read
-# (dog instance id -> counts), the hunts on a bot, the bots' waits in the shallows for them, and who
-# was hunted last step (peer).
+# unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals in the stay
+# (dog instance id -> counts; a dog counts its bites afresh each dawn, so the bot adds them up from
+# the last count it read, by dog), the hunts on a bot, the bots' waits in the shallows for them, and
+# who was hunted last step (peer).
 var _den_cells: Dictionary[Vector2i, bool] = {}
 var _dens_ringed: Dictionary[int, bool] = {}
 var _dog_counts: Dictionary[int, Vector3i] = {}
+var _dog_bites_read: Dictionary[int, int] = {}
 var _dog_hunts: int = 0
 var _dog_waits: int = 0
 var _was_hunted: Dictionary[int, bool] = {}
@@ -795,6 +797,7 @@ func _enter_island() -> void:
 	_shown_hazards.clear()
 	_den_cells.clear()
 	_dens_ringed.clear()
+	_dog_bites_read.clear()
 	_was_hunted.clear()
 	_launch_tries_s = 0.0
 	_bot_fires.clear()
@@ -956,13 +959,9 @@ func _drive(agent: Agent, raid: bool) -> void:
 		_clear(agent)
 		_start_shallows(agent)
 	# la-jauria: hunted by feral dogs, every policy but the novice (and the idle bot) runs for the
-	# shallows and waits there until no dog hunts it, as for a raid.
-	var hunted: bool = _hunted(body)
-	if hunted and not _was_hunted.get(agent.peer, false):
-		_dog_hunts += 1
-		_note("peer %d: hunted by the dogs" % agent.peer)
-	_was_hunted[agent.peer] = hunted
-	if hunted and policy != Policy.IDLE and policy != Policy.NOVICE and agent.task != &"shallows" and agent.task != &"use":
+	# shallows and waits there until no dog hunts it, as for a raid (the hunts are counted in
+	# `_watch_dogs`, also while a bot ducks or runs from the storm).
+	if _was_hunted.get(agent.peer, false) and policy != Policy.IDLE and policy != Policy.NOVICE and agent.task != &"shallows" and agent.task != &"use":
 		_clear(agent)
 		_start_shallows(agent)
 		agent.running = body.meters.energy > WADE_ENERGY
@@ -3100,7 +3099,10 @@ func _watch_dogs() -> void:
 			continue
 		var brain := dog.brain as PackHunt
 		var id: int = dog.get_instance_id()
-		_dog_counts[id] = Vector3i(brain.darts, brain.bites, brain.meals)
+		var read: int = _dog_bites_read.get(id, 0)
+		var bitten: int = _dog_counts.get(id, Vector3i.ZERO).y + (brain.bites - read if brain.bites >= read else brain.bites)
+		_dog_bites_read[id] = brain.bites
+		_dog_counts[id] = Vector3i(brain.darts, bitten, brain.meals)
 		broken = broken or brain.cowed
 		if policy == Policy.IDLE or policy == Policy.NOVICE or brain.cowed or _dens_ringed.has(id):
 			continue
@@ -3128,6 +3130,12 @@ func _watch_dogs() -> void:
 		for agent: Agent in agents:
 			agent.repath = true
 		_note("the pack is broken: its dens are open again")
+	for agent: Agent in agents:
+		var hunted: bool = not agent.body.meters.dead and not session.has_left(agent.peer) and _hunted(agent.body)
+		if hunted and not _was_hunted.get(agent.peer, false):
+			_dog_hunts += 1
+			_note("peer %d: hunted by the dogs" % agent.peer)
+		_was_hunted[agent.peer] = hunted
 
 
 # Whether a feral dog hunts `body` now (it is the dog's quarry, circling, crouching, darting or backing
