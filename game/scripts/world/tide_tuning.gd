@@ -21,6 +21,9 @@ const STANDARD_PATH: String = "res://resources/tide_tuning.tres"
 ## How many cells of shallows from the beach the low tide uncovers.
 @export var band_tiles: int
 
+## los-mangles: how many cells of mangrove from the sea the high tide floods (0: none).
+@export var mangrove_flood_tiles: int
+
 @export_group("Chamber")
 ## Cells of the cave's inner chamber.
 @export var chamber_cells: int
