@@ -4,9 +4,10 @@ extends GutTest
 ## On a journey whose second stop is the rocky key, standard or quarry, two or three iguanas stand on
 ## its rock, dune or scrub, on the island's world, and so they do on the storm key. At noon the lone
 ## player walks up behind one, holds the interact button through the session's own interaction path
-## and has a raw iguana. The album says its line once, the libreta writes it after 10 s of watching
-## it unseen, and the note then marks a basking iguana. The run-bot table's switch that leaves the
-## iguanas out stands none and moves no other creature. A minute on the storm key prints no error.
+## and has a raw iguana; one cornered against the water turns at bay and bites them. The album says
+## its line once, the libreta writes it after 10 s of watching it unseen, and the note then marks a
+## basking iguana. The run-bot table's switch that leaves the iguanas out stands none and moves no
+## other creature. A minute on the storm key prints no error.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const PIEDRA_SOLO: GDScript = preload("res://tests/unit/test_la_piedra_solo.gd")
@@ -180,6 +181,52 @@ func test_at_noon_the_lone_player_walks_up_behind_one_and_catches_it_by_hand() -
 	await wait_process_frames(2)
 	assert_false(is_instance_valid(iguana), "off the island")
 	assert_eq(_spawner(shell).creatures(IGUANA).size(), iguanas.size() - 1, "one fewer")
+
+
+# A dry cell the iguana can stand on with no dry cell east of it and a dry one west of it; (-1, -1)
+# if none. Pressed from the west, it has no step left.
+static func _pocket(world: CreatureWorld) -> Vector2i:
+	var grid: AStarGrid2D = world.nav.dry()
+	var size: Vector2i = grid.region.size
+	for y: int in range(1, size.y - 1):
+		for x: int in range(1, size.x - 1):
+			var cell := Vector2i(x, y)
+			if CreatureNav.is_open(grid, cell) and CreatureNav.is_open(grid, cell + Vector2i.LEFT) and not CreatureNav.is_open(grid, cell + Vector2i.RIGHT):
+				return cell
+	return Vector2i(-1, -1)
+
+
+func test_cornered_against_the_water_it_turns_at_bay_and_bites_the_lone_player() -> void:
+	var shell: GameShell = await _on_the_rock(&"")
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var iguanas: Array[Creature] = _assert_iguanas(shell, "the standard")
+	var pocket: Vector2i = _pocket(_spawner(shell).world)
+	assert_ne(pocket, Vector2i(-1, -1), "a dry cell with water east of it")
+	if iguanas.is_empty() or pocket.x < 0:
+		return
+	var iguana: Creature = iguanas[0]
+	var body := shell.session.body(1)
+	body.set_physics_process(false)
+	iguana.set_physics_process(false)
+	# 08:00: it notices the player on either side.
+	WeatherManager.sky.clock.set_time(60.0, WeatherManager.sky.clock.day)
+	iguana.position = IslandLayout.cell_center(pocket)
+	body.global_position = iguana.global_position + Vector2(-14.4, 0.0)
+	var health: float = body.meters.health
+	_step(iguana, body, 0.6)
+	assert_eq(iguana.state_name(), &"BAY", "no step left: at bay")
+	# It backed up to the water's edge; the lone player steps within its reach.
+	body.global_position = iguana.global_position + Vector2(-14.0, 0.0)
+	_step(iguana, body, 0.6)
+	assert_eq((iguana.brain as PassiveFlee).bites, 1, "a 0.5 s windup, then the bite")
+	assert_almost_eq(body.meters.health, health - 8.0, 0.5, "8 health")
+	assert_eq(body.meters._last_harm, IGUANA, "the cause is the iguana")
+	body.global_position = iguana.global_position + Vector2(-3.0 * 16.0, 0.0)
+	_step(iguana, body, 0.2)
+	assert_eq(iguana.windup, 0.0, "out of its reach, no windup")
+	assert_eq((iguana.brain as PassiveFlee).bites, 1, "and no bite")
 
 
 func test_the_album_says_its_line_once_and_the_libreta_marks_it_basking() -> void:
