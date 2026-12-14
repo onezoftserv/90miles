@@ -19,7 +19,7 @@ The owner's list of missing v1 pieces (2026-12-13) names the storm key with its 
 - **After the hurricane** the wreck field is laid again at three times its count, the squall's refills run, and the trade wind fills a sail.
 - **Telling.** Each peer's weather window counts the hurricane down; the local player says a line when it is warned, when it comes in and when it passes; a boss bar shows the time it has left; a refused launch says the sea is too rough.
 - **The fork.** Island 5 (`journey.tres` stop 5) holds `reef_traps` and `storm_family`, equal weights, both offered; the party picks at the arrow post on island 4. The tiger stays the reef's boss.
-- **The run bot** shelters (a pit behind the dune, or the house, whichever is nearer), ties the raft down when it has the rope, and waits the storm out.
+- **The run bot** ties the raft down when it has or can find the rope (the careful bot), shelters in time (the house, or a pit by hand in the dune when the house is too far for the time left), and waits the storm out; the novice runs for the house when it comes in.
 - **Art**: the family's house, the casuarina grove and the wreck field (own work); the dune and the pit have art already.
 
 ## Capabilities
