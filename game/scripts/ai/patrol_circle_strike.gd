@@ -7,6 +7,10 @@ extends CreatureBrain
 ## creature-tells: a swimmer who gets to the shore margin or the sand, or who draws the shark past
 ## its leash, is given up with a tell (GIVE_UP for the data's `give_up_s`) before it patrols again;
 ## in the last `windup_s` of a circle that will end in a strike, `windup` fills (the fin rises).
+## la-desembocadura: the bull shark is this machine with three switches in its data, none of which the
+## reef shark names: ALONE among its strike conditions (no company within `alone_radius_tiles`), a
+## NOISE → FLEE counter (a noise that reaches it sends it off for the counter's duration, from everyone)
+## and a home range (`prowl_tiles`: its patrol goals are drawn round its post).
 
 enum State {
 	PATROL,
@@ -39,13 +43,23 @@ var _retreat_left_s: float = 0.0
 var _leave_left_s: float = 0.0
 ## el-hocico: how many times a nose hit has sent it off (tests read it).
 var flees: int = 0
+## la-desembocadura: how many times a noise has sent it off (tests read it).
+var scares: int = 0
 var _angle: float = 0.0
 var _patrol_goal: Vector2 = Vector2.ZERO
 var _has_goal: bool = false
+# la-desembocadura: until this clock reading a noise keeps it off everyone; where it swims away from.
+var _scared_until: float = -INF
+var _away_from: Vector2 = Vector2.ZERO
+var _listening: bool = false
+var _creature: Creature = null
+var _world: CreatureWorld = null
 
 
 ## Whether `body` meets any of the creature's strike conditions (none listed means any swimmer).
-static func qualifies(body: PlayerBody, data: CreatureData) -> bool:
+## la-desembocadura: ALONE holds when `world` counts no company within the data's `alone_radius_tiles`
+## of `body` (CreatureWorld.company_near); without a world it never holds.
+static func qualifies(body: PlayerBody, data: CreatureData, world: CreatureWorld = null) -> bool:
 	if data.strike_conditions.is_empty():
 		return true
 	for condition: CreatureData.TargetCondition in data.strike_conditions:
@@ -56,7 +70,20 @@ static func qualifies(body: PlayerBody, data: CreatureData) -> bool:
 			CreatureData.TargetCondition.LOW_ENERGY:
 				if body.meters.energy < data.low_energy_threshold:
 					return true
+			CreatureData.TargetCondition.ALONE:
+				if world != null and world.company_near(body, data.alone_radius_tiles) == 0:
+					return true
 	return false
+
+
+## la-desembocadura: the data's NOISE → FLEE counter, or null.
+static func noise_counter(data: CreatureData) -> CreatureCounterData:
+	if data == null:
+		return null
+	for counter: CreatureCounterData in data.counters:
+		if counter != null and counter.trigger == CreatureCounterData.Trigger.NOISE and counter.response == CreatureCounterData.Response.FLEE:
+			return counter
+	return null
 
 
 func names() -> Array[StringName]:
@@ -69,6 +96,8 @@ func can_stand(creature: Creature, world: CreatureWorld, position: Vector2) -> b
 
 func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	_clock_s += delta
+	if not _listening:
+		_listen(creature, world)
 	var data := creature.data
 	var grid := world.nav.water(data.keep_off_shore_tiles)
 	match state:
@@ -166,7 +195,7 @@ func _circle(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		return
 	# creature-tells: the fin rises through the last moments of a circle that will end in a strike.
 	var tell_s: float = creature.data.windup_s
-	if tell_s > 0.0 and _circle_left_s <= tell_s and qualifies(_target, creature.data):
+	if tell_s > 0.0 and _circle_left_s <= tell_s and qualifies(_target, creature.data, world):
 		creature.windup = clampf(1.0 - _circle_left_s / tell_s, 0.0, 1.0)
 	_angle += ORBIT_RATE * delta
 	var orbit: Vector2 = _target.global_position + Vector2.from_angle(_angle) * CIRCLE_RADIUS_TILES * CreatureNav.TILE
@@ -189,7 +218,7 @@ func _lost(creature: Creature, world: CreatureWorld) -> bool:
 
 
 func _end_circle(creature: Creature, world: CreatureWorld) -> void:
-	if not qualifies(_target, creature.data):
+	if not qualifies(_target, creature.data, world):
 		_ignored_until[_target.get_instance_id()] = _clock_s + IGNORE_S
 		_leave_left_s = LEAVE_S
 		enter(State.LEAVE)
@@ -227,14 +256,18 @@ func _leave(creature: Creature, world: CreatureWorld, delta: float) -> void:
 
 
 func _swim_away(creature: Creature, world: CreatureWorld, delta: float) -> void:
-	var away: Vector2 = creature.position - _target.global_position
+	var from: Vector2 = _target.global_position if is_instance_valid(_target) else _away_from
+	var away: Vector2 = creature.position - from
 	if away == Vector2.ZERO:
 		away = Vector2.RIGHT
 	step_toward(creature, world, creature.position + away.normalized() * CreatureNav.TILE * 4.0, creature.data.speed_tiles_s, delta)
 
 
-# The nearest swimmer in hearing range that is out of the shore margin and not being ignored.
+# The nearest swimmer in hearing range that is out of the shore margin and not being ignored; none
+# while a noise keeps it off (la-desembocadura).
 func _pick_target(creature: Creature, world: CreatureWorld) -> PlayerBody:
+	if _clock_s < _scared_until:
+		return null
 	var best: PlayerBody = null
 	var best_dist: float = creature.data.hearing_radius_tiles * CreatureNav.TILE
 	for body: PlayerBody in world.players():
@@ -255,11 +288,62 @@ func _reachable(creature: Creature, world: CreatureWorld, body: PlayerBody, limi
 	return creature.position.distance_to(body.global_position) <= limit_px
 
 
+# la-desembocadura: with a home range (`prowl_tiles`), the goals are drawn round its post (`nest`)
+# within that range, so it keeps to its river; otherwise round where it swims, as ever.
 func _choose_goal(creature: Creature, world: CreatureWorld, grid: AStarGrid2D) -> bool:
 	var here := CreatureNav.cell_of(creature.position)
+	var reach: int = PATROL_RANGE_TILES
+	if creature.data.prowl_tiles > 0.0:
+		here = CreatureNav.cell_of(creature.nest)
+		reach = floori(creature.data.prowl_tiles)
 	for i: int in PATROL_TRIES:
-		var offset := Vector2i(world.rng.randi_range(-PATROL_RANGE_TILES, PATROL_RANGE_TILES), world.rng.randi_range(-PATROL_RANGE_TILES, PATROL_RANGE_TILES))
+		var offset := Vector2i(world.rng.randi_range(-reach, reach), world.rng.randi_range(-reach, reach))
 		if CreatureNav.is_open(grid, here + offset):
 			_patrol_goal = CreatureNav.center_of(here + offset)
 			return true
 	return false
+
+
+# la-desembocadura: once, a creature whose data has a NOISE → FLEE counter starts hearing the world's
+# noises; it stops when it leaves the tree.
+func _listen(creature: Creature, world: CreatureWorld) -> void:
+	_listening = true
+	if noise_counter(creature.data) == null or world == null or world.events == null:
+		return
+	_creature = creature
+	_world = world
+	world.events.noise_made.connect(_on_noise)
+	creature.tree_exiting.connect(_release, CONNECT_ONE_SHOT)
+
+
+func _release() -> void:
+	if _world != null and is_instance_valid(_world.events) and _world.events.noise_made.is_connected(_on_noise):
+		_world.events.noise_made.disconnect(_on_noise)
+	_creature = null
+	_world = null
+
+
+# Host: a noise of `radius_tiles` made at `at` that reaches it (it lies within the radius) sends it off
+# from everyone for its NOISE counter's duration.
+func _on_noise(at: Vector2, radius_tiles: float, _source: StringName) -> void:
+	if _creature == null or not is_instance_valid(_creature) or not _creature.is_inside_tree():
+		return
+	var counter := noise_counter(_creature.data)
+	if counter == null or at.distance_to(_creature.position) > radius_tiles * CreatureNav.TILE:
+		return
+	scare(_creature, at, counter.duration_s)
+
+
+## Host (la-desembocadura): it gives up whatever it was doing and swims away from `at` for `seconds`,
+## picking nobody meanwhile; a noise heard while it is scared starts the time again.
+func scare(creature: Creature, at: Vector2, seconds: float) -> void:
+	creature.windup = 0.0
+	_scared_until = _clock_s + seconds
+	_away_from = at
+	_target = null
+	end_chase()
+	forget_path()
+	give_up_phase = GiveUp.NONE
+	_leave_left_s = seconds
+	scares += 1
+	enter(State.LEAVE)

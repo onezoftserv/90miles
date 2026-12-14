@@ -81,3 +81,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: perro_jibaro.png (the resort's feral dog, thirteen 24x16 cells recoloured by hand from the stray dog's: a dark brown coat with a grey patch and yellow eyes; three idle, a four-beat trot, two growling with the teeth bared and the hackles up, two crouched to spring and two lying at the den with the eye open); perro_jibaro_frames.tres (its den frames also play its meal, its calm and its cowed rest)
+
+Work: 90 Millas bull shark (la-desembocadura)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tiburon_toro.png (the river mouth's bull shark, the reef shark's fifteen 32x16 cells recoloured by hand: a dull grey-brown fin and a purple-brown body under the water line, the same white spray); tiburon_toro_frames.tres (the reef shark's frames and states over its sheet)

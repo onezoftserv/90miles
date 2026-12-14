@@ -1,8 +1,8 @@
 class_name CreatureNav
 extends RefCounted
 ## The two navigation grids of an island (creatures-ai "Creature navigation"): `land` (beach 1,
-## dune 1.5, mangrove 3, shallows 2, deep water solid) and `water(margin)` (deep and shallow water
-## only, cells closer to land than `margin` tiles solid). Cells are 16 px.
+## dune 1.5, mangrove 3, shallows 2, deep water solid) and `water(margin)` (deep, shallow and
+## brackish water only, cells closer to land than `margin` tiles solid). Cells are 16 px.
 
 const TILE: float = 16.0
 const FAR: int = 99
@@ -79,8 +79,9 @@ func kind_at(cell: Vector2i) -> DataEnums.Terrain:
 	return _tide.get(cell, _terrain.terrain_at(cell))
 
 
+# la-desembocadura: brackish water (a river, a lagoon) is water as deep and shallow water are.
 func _water_open(cell: Vector2i, kind: DataEnums.Terrain, margin: int) -> bool:
-	return (kind == DataEnums.Terrain.DEEP or kind == DataEnums.Terrain.SHALLOWS) and land_distance(cell) >= margin
+	return TerrainQuery.is_water(kind) and land_distance(cell) >= margin
 
 
 ## The water grid for creatures that keep `margin` tiles off the shore (cached per margin).

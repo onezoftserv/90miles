@@ -71,3 +71,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: perro_jibaro.png (thirteen 24x16 cells, side-on and facing right: the stray dog's own frames (stray_dog.png, above) recoloured to a dark brown coat with a grey patch and yellow eyes; three idle, a four-beat trot, two growling with the teeth bared and the hackles up, two crouched low on short legs before the spring, and two lying at the den with the eye open), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas bull shark hand work (la-desembocadura)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tiburon_toro.png (fifteen 32x16 cells: the reef shark's own frames (reef_shark.png, above) with its blue-grey fin recoloured to a dull grey-brown and its dark green body to a purple-brown, the spray left white), in master palette colours; creatures.py rims each cell
