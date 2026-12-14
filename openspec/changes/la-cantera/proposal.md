@@ -11,7 +11,7 @@
 - **The flooded pit.** The quarry's pit holds 20 cups of fresh water (rain cups). Holding interact for 1 s fills one cup; there is no wait between cups; after the 20th the pit is dry for the rest of the stay (its look and prompt change) and no squall fills it again. The 20 cups are shared by the party and are not thinned by the island's stage. The well fitting learns a capacity and its own art for this. A lone player draws the same way.
 - **The scorpion** (`alacran`). Four to six stand among the loose stones round the quarry. Each looks like a loose stone until it stings: a player on foot who steps on one takes 15 damage and loses 30 energy, and the scorpion comes out, tail up, for 15 s before it slips back under its stone. Tire sandals do not stop it. A blow (a fist is enough) makes it come out; a second fist or any blade breaks it. It never moves.
 - **Seen only once it shows.** The album keeps the scorpion, and says its line, only once it has come out within sight. The libreta writes its note only while it is out (10 s of watching, as for any creature).
-- **The run bot** draws from the pit as from any well and stops when it is dry. It steps away from a scorpion's stone close up, as it does from urchins.
+- **The run bot** draws from the pit as from any well and stops when it is dry. It does not see a scorpion until it comes out (it stung someone or was struck); from then on it keeps clear of that stone for the stay, as an attentive player remembers where one came out.
 
 ## Capabilities
 
