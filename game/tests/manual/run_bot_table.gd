@@ -3,7 +3,7 @@ extends Node
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
 ##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
-##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain id>:<variant id> ...]
+##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain or island id>:<variant id> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
 ## property; a path steps through arrays, dictionaries and sub-resources with "/":
@@ -17,6 +17,8 @@ extends Node
 ## el-faro-apagado: --variant=<chain id>:<variant id> pins that chain to one of its variants for the
 ## whole batch (ChainVariants.pin; an empty id pins the standard), so a band can measure the dark
 ## lighthouse against the lit one; the water line also counts the broken wells fixed (wells_fixed).
+## el-caserio: a hand-drawn island's id pins it the same way (--variant=coast_cay:caserio, the fishing
+## village; --variant=coast_cay: the bunker).
 ## el-hotel: and the fires lit to boil water (boil_fires), the cups that came off the sticks boiled
 ## (boiled), the raw cups drunk (raw_cups) and the drinks that made the drinker sick (sick).
 ## --seed-list=3,6,8 plays those seeds instead of --seeds/--from (the seeds whose fork offers an island).

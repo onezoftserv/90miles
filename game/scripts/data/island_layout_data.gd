@@ -105,6 +105,14 @@ const LAUNCH_LINE_MAX: int = 27
 ## los-parajes: glyphs whose cells hold a creature the host stands there (a hutía in the thicket):
 ## glyph to creature id (an id in game/resources/creatures/).
 @export var creature_glyphs: Dictionary[String, StringName] = {}
+@export_group("Variants")
+## el-caserio (island-generation "A handmade island's variants"): the standard's weight in the draw
+## against this island's `variants`, as a chain's (`ChainData.variant_weight`).
+@export var variant_weight: float = 1.0
+## el-caserio: the variants drawn per visit against the standard, as a chain's are (ChainVariants); one
+## with a `layout` is drawn whole, that layout standing in this island's place under this island's id
+## (the coast cay's fishing village).
+@export var variants: Array[ChainVariantData] = []
 
 
 ## The launch line in `locale` (English, else Spanish); "" when the island has none.
@@ -119,3 +127,13 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 	if not chest_item_id.is_empty():
 		fields[&"chest_item_id"] = &"items"
 	return fields
+
+
+## el-caserio: this island's variant with `variant_id`, or null (the standard, or none listed).
+func variant(variant_id: StringName) -> ChainVariantData:
+	if variant_id.is_empty():
+		return null
+	for listed: ChainVariantData in variants:
+		if listed != null and listed.id == variant_id:
+			return listed
+	return null

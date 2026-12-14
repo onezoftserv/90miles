@@ -2932,6 +2932,48 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/casa_pescador.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/pozo_oxidado.png",
+      "frame": [
+        24,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "pozo_oxidado.png",
+            "rect": [
+              0,
+              0,
+              24,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/tide_mark.png",
       "frame": [
         16,

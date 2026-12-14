@@ -124,6 +124,9 @@
     {"id": "cartas_de_caridad", "hand": "cartas_de_caridad.png"},
     {"id": "iguana_raw", "hand": "iguana_raw.png"},
     {"id": "agua_de_piscina", "hand": "agua_de_piscina.png"},
-    {"id": "agua_hervida", "hand": "agua_hervida.png"}
+    {"id": "agua_hervida", "hand": "agua_hervida.png"},
+    {"id": "toronja", "hand": "toronja.png"},
+    {"id": "bistec_toronja", "hand": "bistec_toronja.png"},
+    {"id": "camara_bici", "hand": "camara_bici.png"}
   ]
 }

@@ -45,6 +45,12 @@ static func variant_key(chain: StringName, variant: StringName) -> StringName:
 
 
 ## el-faro: whether the shaded cells of the layout named `layout_name`, generated from `chain_name`
-## (its own name for a handmade one), take the hut shade.
-func hut_shade_for(layout_name: StringName, chain_name: StringName) -> bool:
+## (its own name for a handmade one), take the hut shade. el-caserio: an island that drew variant
+## `variant` reads `<chain>:<variant>` first when it has an entry (the village's houses take it, the
+## bunker's post keeps its own).
+func hut_shade_for(layout_name: StringName, chain_name: StringName, variant: StringName = &"") -> bool:
+	if not variant.is_empty():
+		var key: StringName = variant_key(chain_name, variant)
+		if hut_shade.has(key):
+			return hut_shade[key]
 	return hut_shade.get(layout_name, false) or hut_shade.get(chain_name, false)

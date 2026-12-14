@@ -862,7 +862,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 		return
 	if resolved["island_hash"] != island_hash:
 		if island_hash.is_empty() and not resolved["chain"]:
-			next_layout = GameState.content.get_entry(&"islands", layout_id) as IslandLayoutData
+			# el-caserio: as drawn, but the variant the run draws for the visit (the host's own draw).
+			next_layout = ChainVariants.drawn_layout(GameState.content.get_entry(&"islands", layout_id) as IslandLayoutData, index, run_seed())
 		else:
 			next_layout = _received.get(island_hash)
 			if next_layout == null:

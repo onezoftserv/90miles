@@ -30,38 +30,97 @@ const TRAVEL_PATH: NodePath = ^"Travel"
 const ISLAND_PROPERTY: StringName = &"island"
 const LAYOUT_PROPERTY: StringName = &"layout"
 
-## Tests: chain id -> the variant id every draw of that chain gives (&"" the standard).
+## Tests: chain id (el-caserio: or handmade island id) -> the variant id every draw of it gives (&""
+## the standard).
 static var _pins: Dictionary[StringName, StringName] = {}
+## el-caserio: the drawn-whole layouts made so far, by island, variant layout and variant (layout_as).
+static var _drawn: Dictionary[String, IslandLayoutData] = {}
 
 
 ## The variant `chain`'s island draws at `index` for `run_seed`, or null for the standard. A weight
 ## of 0 or less is never drawn; with no weight at all the island is the standard.
 static func pick(chain: ChainData, index: int, run_seed: int) -> ChainVariantData:
-	if chain == null or chain.variants.is_empty():
+	if chain == null:
 		return null
-	if _pins.has(chain.id):
-		return chain.variant(_pins[chain.id])
+	return _raffle(chain.id, chain.variants, chain.variant_weight, index, run_seed)
+
+
+## el-caserio (island-generation "A handmade island's variants"): the variant the handmade island
+## `layout` draws at `index` for `run_seed`, or null for the standard: the chains' raffle on the same
+## dice, seeded by the island's id.
+static func pick_layout(layout: IslandLayoutData, index: int, run_seed: int) -> ChainVariantData:
+	if layout == null:
+		return null
+	return _raffle(layout.id, layout.variants, layout.variant_weight, index, run_seed)
+
+
+## el-caserio: the layout the handmade island `layout` stands as at `index` for `run_seed`: itself for
+## the standard and for a variant that is not drawn whole, else the variant's own layout drawn in its
+## place (`layout_as`).
+static func drawn_layout(layout: IslandLayoutData, index: int, run_seed: int) -> IslandLayoutData:
+	return layout_as(layout, pick_layout(layout, index, run_seed))
+
+
+## el-caserio: the variant `variant`'s layout standing as the handmade island `layout`: a copy of it
+## with the island's id and the variant on its meta, made once per island and variant and kept (the
+## dressing cache keys a layout by instance, and a worker thread dresses the copy it is handed), or
+## `layout` itself when the variant is not drawn whole. The copy takes the island's place in the run
+## as well as its id: its next island, family, off-graph and secret flags are the island's, and it
+## lists no variants of its own. Main thread only.
+static func layout_as(layout: IslandLayoutData, variant: ChainVariantData) -> IslandLayoutData:
+	if layout == null or variant == null or variant.layout == null:
+		return layout
+	var key: String = "%d|%d|%s" % [layout.get_instance_id(), variant.layout.get_instance_id(), variant.id]
+	var made: IslandLayoutData = _drawn.get(key) as IslandLayoutData
+	if made == null:
+		made = variant.layout.duplicate(false) as IslandLayoutData
+		made.id = layout.id
+		made.next_island = layout.next_island
+		made.chain_family = layout.chain_family
+		made.off_graph = layout.off_graph
+		made.secret = layout.secret
+		made.variants = [] as Array[ChainVariantData]
+		made.set_meta(META, variant.id)
+		_drawn[key] = made
+	return made
+
+
+# The raffle: `variants` against the standard's `standard_weight`, for the island or chain `owner_id`.
+static func _raffle(owner_id: StringName, variants: Array[ChainVariantData], standard_weight: float, index: int, run_seed: int) -> ChainVariantData:
+	if variants.is_empty():
+		return null
+	if _pins.has(owner_id):
+		return _listed(variants, _pins[owner_id])
 	if run_seed == 0:
 		return null
 	# Whole tickets, a weight's thousandths, drawn with an integer roll as the POI picks are: the
 	# generation draws no float (IslandSeeds: the same numbers on every peer).
-	var standard: int = tickets(chain.variant_weight)
+	var standard: int = tickets(standard_weight)
 	var total: int = standard
-	for listed: ChainVariantData in chain.variants:
+	for listed: ChainVariantData in variants:
 		if _drawable(listed):
 			total += tickets(listed.weight)
 	if total <= 0:
 		return null
-	var roll: int = IslandSeeds.rng_for(run_seed, index, chain.id, 0, STAGE).randi_range(0, total - 1)
+	var roll: int = IslandSeeds.rng_for(run_seed, index, owner_id, 0, STAGE).randi_range(0, total - 1)
 	if roll < standard:
 		return null
 	roll -= standard
-	for listed: ChainVariantData in chain.variants:
+	for listed: ChainVariantData in variants:
 		if not _drawable(listed):
 			continue
 		if roll < tickets(listed.weight):
 			return listed
 		roll -= tickets(listed.weight)
+	return null
+
+
+static func _listed(variants: Array[ChainVariantData], variant_id: StringName) -> ChainVariantData:
+	if variant_id.is_empty():
+		return null
+	for listed: ChainVariantData in variants:
+		if listed != null and listed.id == variant_id:
+			return listed
 	return null
 
 
@@ -127,14 +186,15 @@ static func apply(island: GeneratedIsland, chain: ChainData, index: int, run_see
 	return island
 
 
-## The id of `layout`'s variant, or &"" on a standard island (and a handmade one).
+## The id of `layout`'s variant, or &"" on a standard island (el-caserio: a handmade island's too).
 static func variant_id(layout: IslandLayoutData) -> StringName:
 	if layout == null:
 		return &""
 	return StringName(layout.get_meta(META, &""))
 
 
-## The variant `layout` is, from its chain in `catalog` (the game's by default), or null.
+## The variant `layout` is, from its chain in `catalog` (the game's by default), or null. el-caserio:
+## a handmade island's variant from the island's own entry.
 static func variant_of(layout: IslandLayoutData, catalog: ContentCatalog = null) -> ChainVariantData:
 	var id: StringName = variant_id(layout)
 	if id.is_empty():
@@ -142,8 +202,12 @@ static func variant_of(layout: IslandLayoutData, catalog: ContentCatalog = null)
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	if content == null:
 		return null
-	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData
-	return chain.variant(id) if chain != null else null
+	var source: StringName = IslandSource.source_id(layout)
+	var chain := content.get_entry(&"chains", source) as ChainData
+	if chain != null:
+		return chain.variant(id)
+	var handmade := content.get_entry(&"islands", source) as IslandLayoutData
+	return handmade.variant(id) if handmade != null else null
 
 
 ## The NPC ids that do not stand on `layout`'s island (none on a standard island).
@@ -188,8 +252,9 @@ static func layout_on(session: Node) -> IslandLayoutData:
 	return (island as Object).get(LAYOUT_PROPERTY) as IslandLayoutData
 
 
-## Tests: every draw of chain `chain_id` gives variant `id` from now on (&"" the standard), whatever
-## the seed; the island cache is cleared so no island drawn before is read again.
+## Tests: every draw of chain `chain_id` (el-caserio: or of the handmade island of that id) gives
+## variant `id` from now on (&"" the standard), whatever the seed; the island cache is cleared so no
+## island drawn before is read again.
 static func pin(chain_id: StringName, id: StringName) -> void:
 	_pins[chain_id] = id
 	IslandSource.clear_cache()

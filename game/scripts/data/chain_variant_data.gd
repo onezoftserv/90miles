@@ -8,7 +8,8 @@ extends DataPart
 ## line each player says on landing. la-cantera: and its own signature POI, which the generator places
 ## in place of the chain's (ChainVariants.generating); a variant with none leaves the ground as it is.
 ## el-hotel: and POIs and route rows of its own, added to the chain's (never taking any away), with the
-## number of routes its islands offer.
+## number of routes its islands offer. el-caserio: a handmade island (IslandLayoutData.variants) lists
+## variants too; one may be drawn whole, its own `layout` standing in the island's place.
 ## Sources: ISLANDS "Chain variants", island-generation spec.
 
 ## Id within its chain, written in the island text's `variant` line (the dark lighthouse: apagado).
@@ -54,6 +55,13 @@ extends DataPart
 ## el-hotel: the routes this variant's islands offer (min, max), in place of the chain's; (0, 0) keeps
 ## the chain's.
 @export var route_count: Vector2i = Vector2i.ZERO
+
+@export_group("Drawn whole")
+## el-caserio (island-generation "A handmade island's variants"): a handmade island's variant drawn by
+## hand in full, the layout that stands in the island's place under the island's own id and is then
+## dressed as the standard is (the coast cay's fishing village). Kept outside the catalog's islands
+## folder, so it is never a journey stop of its own. A chain's variant leaves it empty.
+@export var layout: IslandLayoutData = null
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

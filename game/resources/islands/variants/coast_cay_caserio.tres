@@ -1,0 +1,221 @@
+[gd_resource type="Resource" script_class="IslandLayoutData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/island_layout_data.gd" id="1_layout"]
+[ext_resource type="Script" path="res://scripts/data/island_glyph_data.gd" id="2_glyph"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/island_sign_data.gd" id="4_sign"]
+[ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="9_parajes"]
+[ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="10_route"]
+
+[sub_resource type="Resource" id="Resource_climb"]
+script = ExtResource("3_effect")
+meter = 4
+amount = -5.0
+
+[sub_resource type="Resource" id="Resource_drink"]
+script = ExtResource("3_effect")
+meter = 1
+amount = 10.0
+
+[sub_resource type="Resource" id="Resource_salt"]
+script = ExtResource("3_effect")
+meter = 1
+amount = -5.0
+delay_s = 30.0
+
+[sub_resource type="Resource" id="Resource_t_house"]
+script = ExtResource("2_glyph")
+glyph = "t"
+item_id = &"toronja"
+respawn = 3
+group = &"house"
+
+[sub_resource type="Resource" id="Resource_k_house"]
+script = ExtResource("2_glyph")
+glyph = "k"
+item_id = &"camara_bici"
+group = &"house"
+
+[sub_resource type="Resource" id="Resource_m_house"]
+script = ExtResource("2_glyph")
+glyph = "m"
+item_id = &"mirror"
+group = &"house"
+
+[sub_resource type="Resource" id="Resource_T_house"]
+script = ExtResource("2_glyph")
+glyph = "T"
+item_id = &"tanque_55"
+count = 2
+group = &"house"
+
+[sub_resource type="Resource" id="Resource_z_dock"]
+script = ExtResource("2_glyph")
+glyph = "z"
+item_id = &"bidon"
+group = &"dock"
+
+[sub_resource type="Resource" id="Resource_p_parts"]
+script = ExtResource("2_glyph")
+glyph = "p"
+item_id = &"pliers"
+group = &"parts"
+
+[sub_resource type="Resource" id="Resource_v_parts"]
+script = ExtResource("2_glyph")
+glyph = "v"
+item_id = &"propela"
+group = &"parts"
+
+[sub_resource type="Resource" id="Resource_n_parts"]
+script = ExtResource("2_glyph")
+glyph = "n"
+item_id = &"nails"
+count = 6
+group = &"parts"
+
+[sub_resource type="Resource" id="Resource_d_parts"]
+script = ExtResource("2_glyph")
+glyph = "d"
+item_id = &"tanque_55"
+count = 2
+group = &"parts"
+
+[sub_resource type="Resource" id="Resource_o_parts"]
+script = ExtResource("2_glyph")
+glyph = "o"
+item_id = &"rope"
+count = 2
+group = &"parts"
+
+[sub_resource type="Resource" id="Resource_y_dune"]
+script = ExtResource("2_glyph")
+glyph = "y"
+item_id = &"aloe"
+group = &"dune"
+
+[sub_resource type="Resource" id="Resource_q_cache"]
+script = ExtResource("2_glyph")
+glyph = "q"
+item_id = &"rope"
+count = 4
+group = &"cache"
+
+[sub_resource type="Resource" id="Resource_l_cache"]
+script = ExtResource("2_glyph")
+glyph = "l"
+item_id = &"lighter"
+group = &"cache"
+
+[sub_resource type="Resource" id="Resource_u_flotsam"]
+script = ExtResource("2_glyph")
+glyph = "u"
+item_id = &"inner_tube"
+respawn = 1
+group = &"flotsam"
+
+[sub_resource type="Resource" id="Resource_j_flotsam"]
+script = ExtResource("2_glyph")
+glyph = "j"
+item_id = &"plastic_jug"
+respawn = 1
+group = &"flotsam"
+
+[sub_resource type="Resource" id="Resource_w_beach"]
+script = ExtResource("2_glyph")
+glyph = "w"
+item_id = &"driftwood"
+respawn = 1
+group = &"beach"
+
+[sub_resource type="Resource" id="Resource_h_bench"]
+script = ExtResource("2_glyph")
+glyph = "h"
+item_id = &"dry_grass"
+group = &"dune"
+
+[sub_resource type="Resource" id="Resource_sign_a"]
+script = ExtResource("4_sign")
+glyph = "a"
+look = &"slogan"
+text_es = "«AQUÍ VIVE UN TRABAJADOR DE AVANZADA» — y debajo, en carbón: «Vivía. Avanzó pa'l Norte en una cámara de camión»."
+text_en = "‘A VANGUARD WORKER LIVES HERE’, and under it, in charcoal: ‘Lived. He advanced north on a truck tyre tube’."
+
+[sub_resource type="Resource" id="Resource_sign_c"]
+script = ExtResource("4_sign")
+glyph = "c"
+look = &"slogan"
+text_es = "«¡PESCADORES, A CUMPLIR EL PLAN!» — y debajo, rayado con un clavo: «El plan era irse. Cumplido, compay. Si el guardacostas te alumbra, amárrate pegao al piso o rema pa'l lado oscuro»."
+text_en = "‘FISHERMEN, FULFIL THE PLAN!’, and under it, scratched with a nail: ‘The plan was to leave. Fulfilled, compay. If the cutter's light finds you, tie yourself down flat or paddle for the dark side’."
+
+[sub_resource type="Resource" id="Resource_sign_e"]
+script = ExtResource("4_sign")
+glyph = "e"
+look = &"slogan"
+text_es = "«PESCADOR: TU CAPTURA ES DE LA PATRIA» — y debajo, en carbón: «Y la patria nunca vino a buscarla. Se la comió el inspector»."
+text_en = "‘FISHERMAN: YOUR CATCH BELONGS TO THE HOMELAND’, and under it, in charcoal: ‘And the homeland never came for it. The inspector ate it’."
+
+[sub_resource type="Resource" id="Resource_sign_x"]
+script = ExtResource("4_sign")
+glyph = "x"
+look = &"sticks"
+text_es = "Dos palos en cruz, clavados en la arena. Alguien quiere que alguien cave aquí."
+text_en = "Two crossed sticks in the sand. Someone wants someone to dig here."
+
+[sub_resource type="Resource" id="Resource_parajes"]
+script = ExtResource("9_parajes")
+zones = Vector2i(3, 4)
+empty_tiles = 10
+apart_tiles = 12
+keep_tiles = 5
+site_tiles = 6
+
+[sub_resource type="Resource" id="Resource_ramon_cove"]
+script = ExtResource("10_route")
+route_id = &"esperanza_ii"
+chance = 0.4
+starter_npc_id = &"ramon"
+hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
+hint_en = "Some runs Ramón moors La Esperanza II in the cove of the bay, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
+
+[sub_resource type="Resource" id="Resource_almendron"]
+script = ExtResource("10_route")
+route_id = &"almendron"
+chance = 0.6
+hint_es = "Los pescadores desarmaron un almendrón y dejaron las piezas detrás de las casas, en la orilla de la punta, y el carro está varao ahí mismo. Con los tanques, la soga, los palos, los clavos, la propela y el bidón del muelle, pa'l Norte."
+hint_en = "The fishermen stripped an almendrón and left its parts behind the houses, on the point's shore, and the car itself lies aground right there. With the drums, the rope, the sticks, the nails, the propeller and the fuel jug from the dock, north you go."
+
+[resource]
+script = ExtResource("1_layout")
+description_es = "Una costa de playa y dunas con una laguna salobre al oeste y, en la punta de piedra, tres casas de pescadores con las puertas abiertas, un pozo oxidado y un muelle de palos. Los que vivían aquí se fueron; dejaron las consignas en las paredes y lo que no les cupo en la balsa."
+description_en = "A coast of beach and dunes with a brackish lagoon in the west and, on the rocky point, three fishermen's houses with their doors open, a rusted well and a dock of sticks. The people who lived here left; they left the slogans on the walls and whatever didn't fit on the raft."
+rows = PackedStringArray("~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~------------------~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~--------------------~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-----------::::::--::::::---~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~------------::::::::::::::::---~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~-----::::::::::::::::::::::::----~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~----::::::::g:g::::::::::g:::::-----~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---:::::::::ggg::::::::::ggg::::-----~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~---------~~~~~~~~~--------~~~~~~~~~~~~~~~~~~~~---::::::::::ggg::::::::::ggg::::::----~~~~~~~~~~~~~~", "~~~~~~~~~~~~-----------~~~-----------------------~~~~~~~~~~---:::::::::::g::::::::::::gg:::::::----~~~~~~~~~~~~~", "~~~~~~~~~~~---.......-----------......------------~~~~~~~~---.:::::::::::g:......:::::ggg:::::::----~~~~~~~~~~~~", "~~~~~~~~~~---..:::::.------.....................-------~~~---.::::::...:::..----....:::::::::::::----~~~~~~~~~~~", "~~~~~~~~~---..::::::.............................-----------..::::.........------......:::::::::::----~~~~~~~~~~", "~~~~~~~~---..........::::::::::::::::::::::::::l::::..------..:::...------------------..:::::::::::---~~~~~~~~~~", "~~~~~~~---...-------..::::::::::y:::::::::::::q::::::..----..:::...----------~~--------..:::::::::::--~~~~~~~~~~", "~~~~~~~--...--bbbbb--..:::::::y::::y::::::::x:::::::::......:::...----~~~~~~~~~~~~~~---..:::::::::::--~~~~~~~~~~", "~~~~~~~--..--bbbbbbb--.:::::P::::y::::::gg:::::::::::::....:::...----~~~~~~~~~~~~~~~~---...:::::::::--~~~~~~~~~~", "~~~~~~---..-bbbbbbbbb-.::gg:::::::::::::ggg:::::::::::::........----~~~~~~~~~~~~~~~~~----...:ggg::::--~~~~~~~~~~", "~~~~~~--...-bbbbbbbbb-D::ggg::gg:::::::::::::::gg::P::::..RRRRRR----~~~~~~~~~~~~~~~~~~---...:ggg::::---~~~~~~~~~", "~~~~~~--...--bbbbbbb--..::::::ggg::::::::::::::gg::::::...RRRRRRR---~~~~~~~~~~~~~~~~~~~--...ggggg:::---~~~~~~~~~", "~~~~~~--....--bbbbb--...::::::::..........::::::::::::gg::RKaKRRRR---~~~~~~~~~~~~~~~~~~---..:::::::::--~~~~~~~~~", "~~~~~~--.....-------....:::......w.w..P.........::::::ggg:RtKkRRRRR---~~~~~~~~~~~~~~~~~---..:::::::::---~~~~~~~~", "~~~~~~--................w.......----------...w.....w......RmKKRRRRRR---~~~~~~~~~~~--------..:::::::::---~~~~~~~~", "~~~~~~---................w.---------------------..........RRRRRRRRpvR--~~~~~~~~~~----------.::::::::::--~~~~~~~~", "~~~~~~~--..::::::::.....------------------------------.....RRRRRRRndR--~~~~---------...----.::::::::::--~~~~~~~~", "~~~~~~~--..::::gg::...-----------------------------------..RRRRRRRoRR--~~~---------:g...--..:::::::::---~~~~~~~~", "~~~~~~~--..::::gg::.j------------------------------------..RRRRRRRRR---~~~---::---:gg......::::::::::---~~~~~~~~", "~~~~~~~--.w::::::::..------------------------------------..KcKRRRRRR---~~~--::::::ggg.:...::::::::::---~~~~~~~~~", "~~~~~~~---.::::::::...-----------------------------------..tKkRRRRRR---~~~--::::::gg...:::::::::::::---~~~~~~~~~", "~~~~~~~~--.::::::::..u-----------------------------------.RKKKRRRRRR---~~~--::::::g......::::g:::::---~~~~~~~~~~", "~~~~~~~~--.::::::::...------------------------------------RRRRRRORRR---~~~---::::::---....:::ggg:::---~~~~~~~~~~", "~~~~~~~~--.::::::::..j------------------------------------RRRRRRDRRRR--~~~---:::::-------..::::gg::--~~~~~~~~~~~", "~~~~~~~---.P:::::::...------------------------------------RRRRRRRRRRR--~~~~---:::---------..:::ggg:--~~~~~~~~~~~", "~~~~~~~--..:gg:::::.u------------------------------------.RRRRRRRRRRR--~~~~---------------..::gggg:--~~~~~~~~~~~", "~~~~~~~--..:gggh:h:..------------------------------------..RKeKRRRRRR--~~~~~-------------..::::::::--~~~~~~~~~~~", "~~~~~~~--.w::::::::..------------------------------------MzRtKTRRRRRR--~~~~~~~~~~~~~----..:::::::::--~~~~~~~~~~~", "~~~~~~~--.......W....------------------------------------..RKKKRRRRRR--~~~~~~~~~~~~~---..::::::::::--~~~~~~~~~~~", "~~~~~~~--.........P..------------------------------------..RRRRRRRRRR--~~~~~~~~~~~~---..:::g::::::---~~~~~~~~~~~", "~~~~~~~--............------------------------------------..RRRRRRRRRR--~~~~~~~~~~~~---..:ggg::::::---~~~~~~~~~~~", "~~~~~~~--.1.2........---------------------------------------RRRRRRRRR--~~~~~~~~~~~---..::gggg:::::--~~~~~~~~~~~~", "~~~~~~~--............----------------------------------------RRRRRRR---~~~~~~~~~~----..:::g:::::::--~~~~~~~~~~~~", "~~~~~~~---3.4........-----------------------------------------RRRRR----~~~~~~~~~~---..:::::::::::---~~~~~~~~~~~~", "~~~~~~~~---........B.------------------------------------------RRRR---~~~~~~~~~~~--..::::::::::::---~~~~~~~~~~~~", "~~~~~~~~~---.......--------------------------------------------RRR---~~~~~~~~~~~~--..:::::::::::---~~~~~~~~~~~~~", "~~~~~~~~~~---......-------------------------------------------------~~~~~~~~~~~~~--...:::.:::::----~~~~~~~~~~~~~", "~~~~~~~~~~~---.....--------------------------------------~~~~~-----~~~~~~~~~~~~~~--.........:::---~~~~~~~~~~~~~~", "~~~~~~~~~~~~---....--------------------------------------~~~~~~~~~~~~~~~~~~~~~~~~--...........---~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~--....--~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---.....--------~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~--------~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---------------~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~------~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~---------~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~", "~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~")
+terrain_glyphs = Dictionary[String, int]({"~": 0, "-": 1, "b": 2, ".": 3, ":": 4, "g": 7, "R": 6, "P": 3, "D": 3, "B": 3, "1": 3, "2": 3, "3": 3, "4": 3, "u": 3, "j": 3, "w": 3, "y": 4, "q": 4, "l": 4, "x": 4, "W": 3, "h": 4, "K": 6, "a": 6, "c": 6, "e": 6, "t": 6, "k": 6, "m": 6, "T": 6, "O": 6, "M": 3, "z": 3, "p": 6, "v": 6, "n": 6, "d": 6, "o": 6})
+shade_glyphs = "KacetkmT"
+palm_glyph = "P"
+coconut_total = 10
+climb_hold_s = 2.0
+climb_effects = Array[ExtResource("3_effect")]([SubResource("Resource_climb")])
+workbench_glyph = "W"
+solo_spawn_glyph = "1"
+coop_spawn_glyphs = "1234"
+raft_site_glyph = "B"
+route_ids = Array[StringName]([&"raft"])
+route_rows = Array[ExtResource("10_route")]([SubResource("Resource_ramon_cove"), SubResource("Resource_almendron")])
+route_starts = Dictionary[StringName, Vector2i]({
+&"almendron": Vector2i(68, 27),
+&"esperanza_ii": Vector2i(57, 28)
+})
+chain_family = 1
+drink_glyph = "D"
+drink_effects = Array[ExtResource("3_effect")]([SubResource("Resource_drink"), SubResource("Resource_salt")])
+signs = Array[ExtResource("4_sign")]([SubResource("Resource_sign_a"), SubResource("Resource_sign_c"), SubResource("Resource_sign_e"), SubResource("Resource_sign_x")])
+pickups = Array[ExtResource("2_glyph")]([SubResource("Resource_t_house"), SubResource("Resource_k_house"), SubResource("Resource_m_house"), SubResource("Resource_T_house"), SubResource("Resource_z_dock"), SubResource("Resource_p_parts"), SubResource("Resource_v_parts"), SubResource("Resource_n_parts"), SubResource("Resource_d_parts"), SubResource("Resource_o_parts"), SubResource("Resource_y_dune"), SubResource("Resource_q_cache"), SubResource("Resource_l_cache"), SubResource("Resource_u_flotsam"), SubResource("Resource_j_flotsam"), SubResource("Resource_w_beach"), SubResource("Resource_h_bench")])
+decor_glyphs = Dictionary[String, StringName]({
+"M": &"muelle",
+"O": &"pozo_oxidado"
+})
+parajes = SubResource("Resource_parajes")
+id = &"coast_cay_caserio"
+name_es = "El caserío"
+name_en = "The fishing village"

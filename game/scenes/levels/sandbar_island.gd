@@ -102,17 +102,53 @@ func _place_shelter() -> void:
 	var cells: Array[Vector2i] = shelter_block(built)
 	if scene == null or cells.is_empty():
 		return
-	var west: int = cells[0].x
-	var east: int = west
-	var back: int = cells[0].y
+	# el-caserio (island-generation "A building over each roof"): one building over each block of
+	# roofed cells (the fishing village's three houses), centred on its block with its origin on the
+	# block's back edge; the first keeps the name every island's one building has always had.
+	var blocks: Array[Array] = roof_blocks(cells)
+	for k: int in blocks.size():
+		var block: Array = blocks[k]
+		var first: Vector2i = block[0]
+		var west: int = first.x
+		var east: int = west
+		var back: int = first.y
+		for cell: Vector2i in block:
+			west = mini(west, cell.x)
+			east = maxi(east, cell.x)
+			back = mini(back, cell.y)
+		var shelter := scene.instantiate() as Node2D
+		shelter.name = SHELTER_NAME if k == 0 else StringName("%s%d" % [SHELTER_NAME, k + 1])
+		shelter.position = Vector2((west + east + 1) * IslandLayout.TILE / 2.0, back * IslandLayout.TILE)
+		add_child(shelter)
+
+
+## el-caserio: `cells` split into blocks of cells joined side to side or corner to corner, each block's
+## cells and the blocks themselves in reading order (the first cell of each block decides its place).
+static func roof_blocks(cells: Array[Vector2i]) -> Array[Array]:
+	var left: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in cells:
-		west = mini(west, cell.x)
-		east = maxi(east, cell.x)
-		back = mini(back, cell.y)
-	var shelter := scene.instantiate() as Node2D
-	shelter.name = SHELTER_NAME
-	shelter.position = Vector2((west + east + 1) * IslandLayout.TILE / 2.0, back * IslandLayout.TILE)
-	add_child(shelter)
+		left[cell] = true
+	var ordered: Array[Vector2i] = cells.duplicate()
+	ordered.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or a.y == b.y and a.x < b.x)
+	var blocks: Array[Array] = []
+	for start: Vector2i in ordered:
+		if not left.has(start):
+			continue
+		left.erase(start)
+		var block: Array[Vector2i] = [start]
+		var next: int = 0
+		while next < block.size():
+			var at: Vector2i = block[next]
+			next += 1
+			for dy: int in range(-1, 2):
+				for dx: int in range(-1, 2):
+					var near: Vector2i = at + Vector2i(dx, dy)
+					if left.has(near):
+						left.erase(near)
+						block.append(near)
+		block.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or a.y == b.y and a.x < b.x)
+		blocks.append(block)
+	return blocks
 
 
 ## el-hotel: the roofed cells the island's shelter building is drawn over: the shade block of its
