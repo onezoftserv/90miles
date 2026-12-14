@@ -8,10 +8,10 @@
 script = ExtResource("3_line")
 id = &"tomas_greet_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cuatro me tiré en una cámara de tractor y me devolvieron. En el dos mil cinco, en una balsa de poliespuma, y me devolvieron. Esta es la tercera, coño."
-text_en = "In ninety-four I went out on a tractor inner tube and they sent me back. In two thousand five, on a styrofoam raft, and they sent me back. This is the third, coño."
-text_es_soft = "En el noventa y cuatro me tiré en una cámara de tractor y me devolvieron. En el dos mil cinco, en una balsa de poliespuma, y me devolvieron. Esta es la tercera."
-text_en_soft = "In ninety-four I went out on a tractor inner tube and they sent me back. In two thousand five, on a styrofoam raft, and they sent me back. This is the third."
+text_es = "En el noventa y cuatro me tiré en una cámara y desde la base viré por mi vieja. En el dos mil cinco, en poliespuma, y me devolvieron. Esta es la tercera, coño."
+text_en = "In ninety-four I went out on a tube and turned back from the base for my old lady. In two thousand five, on styrofoam, and they sent me back. This is the third, coño."
+text_es_soft = "En el noventa y cuatro me tiré en una cámara y desde la base viré por mi vieja. En el dos mil cinco, en poliespuma, y me devolvieron. Esta es la tercera."
+text_en_soft = "In ninety-four I went out on a tube and turned back from the base for my old lady. In two thousand five, on styrofoam, and they sent me back. This is the third."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tomas_greet_2"]

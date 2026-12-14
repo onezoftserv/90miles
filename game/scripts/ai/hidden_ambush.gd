@@ -7,6 +7,13 @@ extends CreatureBrain
 ## player is still in reach it BITEs once (the data's damage and bleeding), else it bites the air.
 ## Either way it SINKs back into the hole for `retreat_time_s` and will not rise again until that
 ## is over. Struck in its hole, it rises at once at whoever struck it. It never leaves its hole.
+## la-boa: a creature whose data has a `grab` (the boa) holds the one it bit in place of sinking: HOLD,
+## the player pinned where they stand for up to `max_duration_s`. Each second it rolls the escape
+## first (`solo_escape_chance_per_s`, only if the held player pressed interact since the last roll:
+## the mash, solo too), then squeezes for `damage_per_s`. `release_hits` blows from anyone else
+## within `release_window_s` free them. Then it sinks for its retreat time as after any bite.
+## la-serpiente: a creature whose data has `contact_effects` (the sea snake's venom) gives those on
+## the bite in place of the bleeding.
 ##
 ## Borrowed (la-morena design.md): Don't Starve Together's tentacle (hidden, rises when you come
 ## near, strikes, goes back down) and Brogue CE's submerged eels (they only bite from the water).
@@ -15,6 +22,7 @@ enum State {
 	HIDDEN,
 	RISE,
 	SINK,
+	HOLD,
 }
 
 ## Seconds of the bite drawn before it sinks (drawing only reads the state; this is the minimum).
@@ -27,12 +35,23 @@ var bites: int = 0
 ## Who it rises at (the nearest player in reach when it began to rise).
 var quarry: PlayerBody = null
 
+## la-boa: how many held players got free by mashing, and by teammates' blows (tests read them).
+var mashed_free: int = 0
+var struck_free: int = 0
+## Tests: a roll in [0, 1) in place of randf().
+var roll: Callable = Callable()
+
 var _rise_s: float = 0.0
 var _sink_left_s: float = 0.0
+var _hold_s: float = 0.0
+var _tick_s: float = 0.0
+var _mashed: bool = false
+var _mash_was: bool = false
+var _hits: Array[float] = []
 
 
 func names() -> Array[StringName]:
-	return [&"HIDDEN", &"RISE", &"SINK"]
+	return [&"HIDDEN", &"RISE", &"SINK", &"HOLD"]
 
 
 ## It stays in its hole: no step anywhere is allowed.
@@ -59,6 +78,8 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			if _sink_left_s <= 0.0:
 				quarry = null
 				enter(State.HIDDEN)
+		State.HOLD:
+			_hold(creature, world, delta)
 
 
 ## la-pelea: struck in its hole it rises at once at whoever struck it (unless it is already rising
@@ -66,6 +87,19 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 func on_struck(creature: Creature, _world: CreatureWorld, by: PlayerBody) -> void:
 	if state == State.HIDDEN:
 		_begin_rise(creature, by)
+	elif state == State.HOLD and by != quarry:
+		var grab: GrabData = creature.data.grab
+		_hits.append(_hold_s)
+		if grab.release_window_s > 0.0:
+			_hits = _hits.filter(func(at: float) -> bool: return _hold_s - at <= grab.release_window_s)
+		if grab.release_hits > 0 and _hits.size() >= grab.release_hits:
+			struck_free += 1
+			_let_go(creature)
+
+
+## la-boa: the player it holds now, or null.
+func held() -> PlayerBody:
+	return quarry if state == State.HOLD else null
 
 
 ## Seconds left before it can rise again (0 while hidden or rising).
@@ -83,10 +117,62 @@ func _begin_rise(creature: Creature, at: PlayerBody) -> void:
 func _bite(creature: Creature, world: CreatureWorld) -> void:
 	creature.windup = 0.0
 	if quarry != null and is_instance_valid(quarry) and _in_reach(creature, quarry) and world.players().has(quarry):
-		world.strike(quarry, creature.data)
 		bites += 1
+		if creature.data.grab != null:
+			if creature.data.damage > 0.0:
+				quarry.meters.harm(creature.data.damage, creature.data.id)
+			_hold_s = 0.0
+			_tick_s = 0.0
+			_mashed = false
+			_mash_was = _mashing(quarry)
+			_hits.clear()
+			quarry.pinned = true
+			enter(State.HOLD)
+			return
+		world.bite(quarry, creature.data)
 	_sink_left_s = maxf(creature.data.retreat_time_s, BITE_SHOW_S)
 	enter(State.SINK)
+
+
+# la-boa: one frame of the hold: the mash is read, and each whole second the escape is rolled before
+# the squeeze.
+func _hold(creature: Creature, world: CreatureWorld, delta: float) -> void:
+	var grab: GrabData = creature.data.grab
+	if quarry == null or not is_instance_valid(quarry) or quarry.meters.dead or not world.players().has(quarry):
+		_let_go(creature)
+		return
+	quarry.pinned = true
+	var mashing: bool = _mashing(quarry)
+	if mashing and not _mash_was:
+		_mashed = true
+	_mash_was = mashing
+	_hold_s += delta
+	_tick_s += delta
+	while _tick_s >= 1.0 - 0.0001:
+		_tick_s -= 1.0
+		var dice: float = float(roll.call()) if roll.is_valid() else randf()
+		if _mashed and dice < grab.solo_escape_chance_per_s:
+			mashed_free += 1
+			_let_go(creature)
+			return
+		_mashed = false
+		quarry.meters.harm(grab.damage_per_s, creature.data.id)
+		if quarry.meters.dead:
+			_let_go(creature)
+			return
+	if grab.max_duration_s > 0.0 and _hold_s >= grab.max_duration_s - 0.0001:
+		_let_go(creature)
+
+
+func _let_go(creature: Creature) -> void:
+	if quarry != null and is_instance_valid(quarry):
+		quarry.pinned = false
+	_sink_left_s = maxf(creature.data.retreat_time_s, BITE_SHOW_S)
+	enter(State.SINK)
+
+
+static func _mashing(body: PlayerBody) -> bool:
+	return body.intent != null and body.intent.interact_held
 
 
 func _windup_s(creature: Creature) -> float:

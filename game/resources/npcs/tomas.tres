@@ -76,8 +76,8 @@ dialogue_state = &"ending_wave"
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Ochenta años, pescador de Cojímar. Se tiró en el noventa y cuatro y en el dos mil cinco, y las dos veces lo devolvieron. Esta es la tercera. Lo encontraron en la balsa vacía del arrecife, contándole a nadie un cuento que empieza con un año."
-description_en = "Eighty, a fisherman from Cojímar. He went out in ninety-four and in two thousand five, and both times they sent him back. This is the third. Found at the empty raft on the reef, telling nobody a story that starts with a year."
+description_es = "Ochenta años, pescador de Cojímar. Se tiró en el noventa y cuatro y desde la base de Guantánamo viró por su madre; en el dos mil cinco lo devolvieron. Esta es la tercera. Lo encontraron en la balsa vacía del arrecife, contándole a nadie un cuento que empieza con un año."
+description_en = "Eighty, a fisherman from Cojímar. He went out in ninety-four and turned back from the Guantánamo base for his mother; in two thousand five they sent him back. This is the third. Found at the empty raft on the reef, telling nobody a story that starts with a year."
 category = 1
 age = 80
 dialogue_mode = 1

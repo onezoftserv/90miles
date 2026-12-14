@@ -446,7 +446,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"weight_readout": PackedStringArray("%s %s/%s", "%s %s/%s"),
 &"worn_blow_warn": PackedStringArray("Viene el turbión: o me quito el %s o se lo lleva el viento.", "Squall coming: take off the %s or the wind takes it."),
 &"worn_blown_off": PackedStringArray("¡Mi %s! Se lo llevó el turbión pa'l mar.", "My %s! The squall took it out to sea."),
-&"marea_roja_smell": PackedStringArray("Esto huele a pescao muerto... marea roja. Hoy ni pescao ni ostiones.", "This smells of dead fish... red tide. No fish or oysters today.")
+&"marea_roja_smell": PackedStringArray("Esto huele a pescao muerto... marea roja. Hoy ni pescao ni ostiones.", "This smells of dead fish... red tide. No fish or oysters today."),
+&"marea_viva_coming": PackedStringArray("Luna llena y el agua subiendo... ¡marea viva! Lo que esté en la arena se lo lleva: to' pa' las matas.", "Full moon and the water rising... king tide! It takes whatever's on the sand: everything up by the palms.")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),
