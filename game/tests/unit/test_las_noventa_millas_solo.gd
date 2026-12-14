@@ -82,15 +82,15 @@ static func routes_of(shell: GameShell) -> IslandRoutes:
 
 # A sand cell of ring `ring` on the bar.
 static func ring_cell(keeper: TideKeeper, ring: int) -> Vector2i:
-	for cell: Vector2i in keeper.bar_rings:
-		if keeper.bar_rings[cell] == ring:
+	for cell: Vector2i in keeper.rings:
+		if keeper.rings[cell] == ring:
 			return cell
 	return Vector2i(-1, -1)
 
 
 # The deepest sand: a cell of the bar's last ring.
 static func middle_of(keeper: TideKeeper) -> Vector2i:
-	return ring_cell(keeper, keeper.bar_deepest)
+	return ring_cell(keeper, keeper.deepest_ring)
 
 
 func test_a_lone_player_lands_on_the_sand_and_finds_someone_elses_raft() -> void:
@@ -130,7 +130,7 @@ func test_the_steps_take_the_rings_at_their_times() -> void:
 	var keeper := tide_of(shell)
 	var edge: Vector2i = ring_cell(keeper, 1)
 	var middle: Vector2i = middle_of(keeper)
-	assert_gte(keeper.bar_deepest, 2, "a ridge to keep")
+	assert_gte(keeper.deepest_ring, 2, "a ridge to keep")
 	assert_eq(shell.session.terrain.terrain_at(edge), T.BEACH)
 	var revision: int = keeper.live.revision
 	keeper.advance_bar(179.0 - keeper.bar_clock_s)
@@ -147,7 +147,7 @@ func test_the_steps_take_the_rings_at_their_times() -> void:
 	var routes := routes_of(shell)
 	keeper.advance_bar(360.0 - keeper.bar_clock_s)
 	assert_eq(keeper.bar_step, 3, "the last step at six minutes")
-	for cell: Vector2i in keeper.bar_rings:
+	for cell: Vector2i in keeper.rings:
 		if shell.session.terrain.terrain_at(cell) != T.SHALLOWS:
 			fail_test("%s is still sand after the last step" % cell)
 			break
@@ -269,7 +269,7 @@ func test_at_the_last_step_a_loose_raft_leaves_with_the_player_wherever_they_are
 	# Far from the raft, swimming on the flats past the sand.
 	var raft_cell: Vector2i = shell.island.built.raft_site
 	var far := Vector2i(-1, -1)
-	for cell: Vector2i in keeper.bar_rings:
+	for cell: Vector2i in keeper.rings:
 		if far.x < 0 or maxi(absi(cell.x - raft_cell.x), absi(cell.y - raft_cell.y)) > maxi(absi(far.x - raft_cell.x), absi(far.y - raft_cell.y)):
 			far = cell
 	body.global_position = IslandLayout.cell_center(far)

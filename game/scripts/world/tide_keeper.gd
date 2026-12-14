@@ -97,8 +97,8 @@ var bar_floods: bool = false
 ## Seconds from the island's furnishing to the flood's last step (the chain's time limit).
 var bar_limit_s: float = 0.0
 ## Each sand cell's ring: its Chebyshev distance to the built terrain's water, 1 at the edge.
-var bar_rings: Dictionary[Vector2i, int] = {}
-var bar_deepest: int = 0
+var rings: Dictionary[Vector2i, int] = {}
+var deepest_ring: int = 0
 ## The steps the flood has taken on this peer (0 before the first).
 var bar_step: int = 0
 ## The flood's clock: the host's own; a client's copy is set again at each step (drawing only).
@@ -155,9 +155,9 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	live.current = built.terrain.current
 	live.shaded = built.terrain.shaded
 	if bar_floods:
-		bar_rings = rings_of(built)
-		for cell: Vector2i in bar_rings:
-			bar_deepest = maxi(bar_deepest, bar_rings[cell])
+		rings = rings_of(built)
+		for cell: Vector2i in rings:
+			deepest_ring = maxi(deepest_ring, rings[cell])
 	else:
 		band = TideBand.cells(built, tuning.band_tiles)
 		chamber = TideBand.chamber(built, tuning, chamber_seed)
@@ -416,10 +416,10 @@ func _bar_to(step: int) -> void:
 	if to <= bar_step:
 		return
 	bar_step = to
-	var cut: int = ring_cut(to, steps, bar_deepest)
+	var cut: int = ring_cut(to, steps, deepest_ring)
 	var taken: Array[Vector2i] = []
-	for cell: Vector2i in bar_rings:
-		if bar_rings[cell] <= cut and not bar_drowned.has(cell):
+	for cell: Vector2i in rings:
+		if rings[cell] <= cut and not bar_drowned.has(cell):
 			bar_drowned[cell] = true
 			live.cells[cell] = DataEnums.Terrain.SHALLOWS
 			taken.append(cell)

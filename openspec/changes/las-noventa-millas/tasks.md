@@ -9,7 +9,7 @@
 
 ## 2. The last tide
 
-- [x] 2.1 `TideTuning.flood_at`, flood lines and hints; `TideKeeper` flood mode: rings, host clock, steps on the live ground, `receive_flood` and the join state, fires out, the creatures' grids, a `flooded` signal
+- [x] 2.1 `TideTuning.flood_at`, flood lines and hints; `TideKeeper` flood mode: rings, host clock, steps on the live ground, `receive_bar_step` and the join state, fires out, the creatures' grids, a `bar_flooded` signal (the `bar_` names sit beside the king tide's)
 - [x] 2.2 `IslandRoutes.force_out` (D7); `SandbarIsland` calls it at the last step on the host
 - [x] 2.3 `ChainData.raftless_kit` and the landing with no raft (D8)
 

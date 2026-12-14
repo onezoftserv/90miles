@@ -73,7 +73,7 @@ func test_both_peers_build_the_same_bar_and_board() -> void:
 	assert_eq(differ, 0, "the same sand and flats on every cell")
 	assert_eq(papo.island.built.poi_cells, built.poi_cells, "the same wrack line and piling")
 	assert_eq(papo.island.built.signs.size(), built.signs.size(), "the same board")
-	assert_eq(SOLO.tide_of(papo).bar_rings, SOLO.tide_of(host).bar_rings, "the same rings for the tide to climb")
+	assert_eq(SOLO.tide_of(papo).rings, SOLO.tide_of(host).rings, "the same rings for the tide to climb")
 
 
 func test_the_clients_ground_floods_with_the_hosts_steps() -> void:
@@ -144,7 +144,7 @@ func test_a_client_back_after_a_step_finds_the_bar_as_far_under() -> void:
 	if not back.call():
 		return
 	var differ: int = 0
-	for cell: Vector2i in tide.bar_rings:
+	for cell: Vector2i in tide.rings:
 		if papo.session.terrain.terrain_at(cell) != host.session.terrain.terrain_at(cell):
 			differ += 1
 	assert_eq(differ, 0, "his ground as far under as the host's")
