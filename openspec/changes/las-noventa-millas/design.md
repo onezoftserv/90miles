@@ -90,7 +90,17 @@ The run bot plays the bar with its usual rules (mend, launch when ready); the fo
 
 ### D12. Bands
 
-To measure: G = this change (island 6 the final bar) and M = the same tree with island 6 back to the reef (`--set=res://resources/journey.tres:islands=...` on M), seeds 1–40 solo (careful, no-still, veteran, novice) and 1–20 four (careful, veteran), paired by seed. Tune if a lane leaves its band.
+Measured on a frozen copy of this change's tree on the el-recado bot: G = island 6 the final bar, M = the same tree with island 6 back to the reef (`--set=res://resources/journey.tres:islands=...` and `stops/5/options` on M), both `--heading=main`, paired by seed (two-sided sign test on the seeds only one lane won):
+
+| Lane | G | M | Only G won / only M won |
+|---|---|---|---|
+| Careful solo (`attentive --sight=11`), seeds 1–40 | 25/40 (63%) | 26/40 (65%) | 4 / 5 (p 1.00) |
+| No still (`--water=0`), seeds 1–40 | 20/40 | 21/40 | 6 / 7 (p 1.00) |
+| Veteran solo (`--meta=0`), seeds 1–40 | 26/40 (65%) | 22/40 (55%) | 6 / 2 (p 0.29) |
+| Careful four, seeds 1–20 | 9/20 | 7/20 | 4 / 2 (p 0.69) |
+| Novice solo, seeds 1–20 | 0/20 | | |
+
+Thirst takes 14 of G's 15 careful solo losses, as on M. The bar moves no lane by more than chance: the veteran lane's four seeds come from the forced departure, which ends the last stay at 360 s while the party still has water. Careful solo stands over its 35–55% band on M as much as on G: main's careful solo has been about 62% since the el-recado bot, and that is for the difficulty tuning (the Duet chat's), not this change. The veteran lane is at its 65% cap, not over it, and the novice at 0% (cap 15%). Nothing tuned here.
 
 ### D13. The people of the old last reef
 
