@@ -27,7 +27,7 @@ Built 2026-12-14 on `claude/bot-fishes-cooks`, after `a-la-brasa` (follow-up 4.3
 ## 4. Tests
 
 - [x] 4.1 `test_la_pesca_del_bot.gd` (1 player, offline): a hungry careful bot catches a fish with a line where deep water is in reach and eats it; roasts its raw fish on a burning fire and eats it roasted; with `fish` 0 eats it raw; a fed bot short of spares does not go fishing for them away from its raft.
-- [x] 4.2 `test_run_bot.gd` passes on its pinned seed 39 (still a win, inside every band).
+- [x] 4.2 `test_run_bot.gd` passes on its pinned seed (39 when built; 7 on main since la-piedra, the same run with fishing on), still a win inside every band.
 - [x] 4.3 Smoke and `test_suite_integrity.gd`.
 
 ## 5. Follow-ups
