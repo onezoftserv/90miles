@@ -19,6 +19,9 @@ signal loop_pan_set(id: StringName, pan: float)
 ## danger-music: a music stem was asked for a new level (0 to 1), whether or not the bank has it.
 signal music_level_set(id: StringName, level: float)
 
+## Milliseconds the quit waits for the audio thread to release stopped loops (a few mix steps).
+const EXIT_DRAIN_MS: int = 100
+
 ## The sound bank; loaded from SoundBank.STANDARD_PATH at start unless set first (tests).
 var bank: SoundBank = null
 ## Seconds, for the repeat guard; tests replace it.
@@ -189,9 +192,14 @@ func has_loop(id: StringName) -> bool:
 
 
 ## la-musica: the title's loop plays from the first frame, so at quit a loop can still hold its
-## stream; every loop is stopped and freed as the autoload leaves the tree.
+## stream; every loop is stopped and freed as the autoload leaves the tree. The audio thread lets go
+## of a stopped stream only on its next mix steps, and the engine checks for resources still in use
+## right after the tree is torn down, so the autoload waits those few steps when a loop was playing.
 func _exit_tree() -> void:
+	var playing: bool = not _loops.is_empty()
 	stop_loops()
+	if playing and get_parent() == get_tree().root:
+		OS.delay_msec(EXIT_DRAIN_MS)
 
 
 ## Stops every loop at once, with no fade (a run ending).
