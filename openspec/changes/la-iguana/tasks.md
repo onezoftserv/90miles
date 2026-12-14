@@ -29,6 +29,6 @@
 
 ## 5. Bands and docs
 
-- [ ] 5.1 Bands on the rocky key and the storm key, with against without iguanas (careful, veteran, four, novice); record in design.md
+- [x] 5.1 Bands on the rocky key and the storm key, with against without iguanas (careful, veteran, four, novice); record in design.md
 - [x] 5.2 Docs: BESTIARY row 27 as built, ISLANDS (rocky key, storm key), ITEMS (raw iguana), CONTENT_MANIFEST, TASKS
-- [ ] 5.3 Final checks: import twice, smoke, the affected tests, the art tests, `openspec validate la-iguana`
+- [x] 5.3 Final checks: import twice, smoke, the affected tests, the art tests, `openspec validate la-iguana`

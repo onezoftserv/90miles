@@ -80,9 +80,20 @@ The sight line is under 70 characters with no swear words (the album tests). The
 
 - **The noon band is narrow (6 px).** A walker reaches it in 0.09 s, so the natural approach is a crouch-walk. If playtests find it fiddly, raise `midday_factor`'s effect (say 0.4) in data.
 - **An iguana cornered by someone walking past** bites them once or twice (8 each). That is the bestiary's danger. The bot steps away from one at bay.
-- **The storm key's creatures.** `docs/ISLANDS.md` gets the iguanas and loses its "no creatures". During the hurricane an iguana keeps to its rock, and the wind pushes only players.
+- **The storm key's creatures.** `docs/ISLANDS.md` said "no creatures", but every cay's posts already stood a crab nest, gulls and a stray dog there; it now names them and the iguanas, the key's first creatures of its own. During the hurricane an iguana keeps to its rock, and the wind pushes only players.
 - **Bands** move only through bites and the bot's detours. Measured below.
 
 ## Bands
 
-(Filled when measured.)
+Measured 2026-12-14 in a frozen worktree at 06b62999 (logs `/tmp/iguana_bands`), the run bot table with `--policies=attentive --sight=11` (careful: nothing carried), one lane heading for each key (`--heading=rock_colony+main`, `--heading=storm_family+main`). Rock seeds are the first 40 that offer the rocky key at island 4 (1, 2, 4–7, 9–17, 19, 20, 22–24, 26, 28–35, 38, 39, 42, 45, 46, 48–50, 52, 55, 58); storm seeds 1–40. I = with iguanas, O = the same seeds with `--posts-off=iguana`.
+
+| Lane | Rocky key | Storm key | Target |
+|---|---|---|---|
+| Careful, 1 player, I | 23/40 (58%) | 16/40 (40%) | 35–55% |
+| Careful, 1 player, O | 23/40 | 16/40 | |
+| Careful, 4 players, I (10 seeds) | 6/10 | 4/10 | 35–55% |
+| Veteran (`--meta=0`), 1 player, I | 20/40 (50%) | 23/40 (58%) | at most 65% |
+| Novice, 1 player, I (20 seeds) | 0/20 | 0/20 | at most 15% |
+
+- **With against without:** every one of the 80 paired careful seeds ended the same way, win or loss and cause (rock: 10 thirst, 5 drowning, 1 the rock, 1 hunger in both; storm: 17 thirst, 6 drowning, 1 boa in both), on the same path. The careful bot reached the rocky key on 35 seeds and the storm key on 29. No death and no loss cause names the iguana in any lane, novice included.
+- **No tune.** The iguana changes no outcome. The rocky path's careful lane is one seed over 55% with and without iguanas, as its standard was in `la-cantera`'s round 1 (S 24/40): a note for the next rebalance, not this change's. The four-player rock lane (6/10) is ten seeds.
