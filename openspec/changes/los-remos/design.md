@@ -35,7 +35,7 @@ The rowboat is a SIGHTING route whose carrier needs care (bail, then two oars), 
 
 ### D2. The dock is the rowboat's starter, reused, not copied
 
-The chain row names `starter_poi_id = lighthouse_dock`, guaranteed and `starter_required`. `PoiPlacer.place_starters` first looks for a POI the island has already placed with that id. If there is one, it records that POI's anchor and centre as the route's start: no `_find_spot`, no cells taken, no loot laid again. The writer writes its `start` line as for any starter. The parser draws a standing POI once when a start already drew it at the same cell (`_read_pois` skips a decor entry already listed), and `CreatureSpawner.island_pois` skips a generated POI already listed by a start with the same id and anchor.
+The chain row names `starter_poi_id = lighthouse_dock`, guaranteed and `starter_required`. `PoiPlacer.place_starters` first looks for a POI the island has already placed with that id. If there is one, it records that POI's anchor and centre as the route's start: no `_find_spot`, no cells taken, no loot laid again, and no draw from the starters' dice. The writer writes its `start` line as for any starter. The parser draws a standing POI once when a start already drew it at the same cell (`_read_pois` skips a decor entry already listed), and `CreatureSpawner.island_pois` skips a generated POI already listed by a start with the same id and anchor.
 
 `route_starts[&"bote_remos"]` is then the dock's anchor, so the carrier floats on the shore water nearest the pier, and readers of the start find it as they find the skiff's.
 
@@ -58,7 +58,7 @@ Why not the alternatives:
 
 ### D5. The hardwood is laid by the route
 
-`island_finds = {hardwood: 2}`: one stack of 2, on walkable land at least 10 steps from the landing, with the route finds' own dice after everything else. Nothing else on the island moves.
+`island_finds = {hardwood: 2}`: one stack of 2, on walkable land at least 10 steps from the landing, with the route finds' own dice after everything else, so nothing the generator placed moves. The finds are laid in offer order and the rowboat is always second, so on a lighthouse that also offers the Gulf Stream its compass and charts are drawn after the hardwood and lie on other cells than before (one stack each, by the same rules).
 
 A party carrying hardwood (the mangrove's hammock, flotsam) or an ex-soldier's shovel oar needs no find. The 2 hardwood can instead strengthen a raft, which keeps the choice real.
 
@@ -84,19 +84,19 @@ Everyone within 5 tiles boards (capacity ALL; the wreck and the skiff take 6). T
 
 The rowboat row is guaranteed and `route_count` goes from 2–3 to 3–4. The raft and the rowboat are always offered, and the other four keep their one or two picks.
 
-`_roll_routes` takes the guaranteed rows first and draws the rest with the same dice, so the same seeds pick the same extras. The island text gains the route and its start, so its hash and everything seeded from the hash move. That is why the bands are measured again (D11). Both variants share the chain's rows, so the dark lighthouse offers the rowboat too.
+`_roll_routes` takes the guaranteed rows first and draws the rest with the same dice, so the same seeds pick the same extras. Measured over run seeds 1–200 at index 4, before and after: 331 attempts and no fallback both times, and the same extras on every seed (the Gulf Stream on 117, the fishing boat on 73, the dolphins on 61, the sail on 53); 104 islands offer four routes and 96 three. The rowboat starts on the dock's cell on all 200, each with one dock drawn and its 2 inner tubes laid once. The island text gains the route and its start, so its hash moves; that hash is the art key only (buried caches, trails and the ánimo places are seeded from the rows, which do not change). The bands are still run again (D11). Both variants share the chain's rows, so the dark lighthouse offers the rowboat too.
 
-The row's hint (shown when the tower finds the route): "Al bote del muelle le faltan los remos. Achícalo y tállale dos de madera dura; alguna anda tirá por el cayo." Its English: "The rowboat at the dock has no oars. Bail it and shape two from hardwood; some lies about the key."
+The row's hint (paged on the notice row when the route is found): "Al bote del muelle le faltan los remos. Achícalo y tállale dos de madera dura, o ponle un remo pala; la madera anda tirá por el cayo." Its English: "The rowboat at the dock has no oars. Bail it and shape two from hardwood, or give it a shovel oar; the hardwood lies about the key."
 
 ### D9. Art (own work, hand-drawn, one master palette)
 
-- `creatures/bote_remos.png`: six 48×32 frames side-on, two per look, matching the skiff's layout so the boat's sighting offset fits:
-  - swamped: low in the water, rainwater to the thwarts, the painter to the pier;
+- `creatures/bote_remos.png`: six 48×32 frames side-on, two per look (a bob), in the skiff's layout so the boat's sighting offset fits: a white hull with a blue strake and a red bottom, the painter rope off the bow:
+  - swamped: low in the water, rainwater up to the thwarts;
   - bailed: riding high, no oars;
-  - mended: two oars shipped in the tholes.
+  - mended: two oars laid along the thwarts, their blades over the transom.
   It goes in `sighting_art.tres` `route_frames`.
-- `structures/bote_remos_deck.png`: three 64×32 frames from above (whole, worn, breaking): three thwarts, two oars along the gunwales, a white hull with a blue sheer stripe. It goes in `structure_art.tres` `route_decks`.
-- `structures/muelle_faro.png` redrawn: the pier alone, with a cleat and the painter's end. The boat is the carrier beside it now, so once it leaves the pier stands empty.
+- `structures/bote_remos_deck.png`: three 64×32 frames from above on the skiff deck's footprint (whole, worn, breaking): three thwarts, two oars, a wooden rail, the white hull and red bottom. It goes in `structure_art.tres` `route_decks`.
+- `structures/muelle_faro.png` redrawn: the pier alone, centred, the painter hanging off its end post and a coil of rope on the planks. The boat is the carrier beside it now, so once it leaves the pier stands empty.
 
 Licence blocks go in both `License.txt` files, and rows in `docs/ASSETS.md`.
 
@@ -108,8 +108,8 @@ Licence blocks go in both `License.txt` files, and rows in `docs/ASSETS.md`.
 | Bailing | "Achicar" + "el bote" | "Bail out" + "the rowboat" |
 | Oar step | "Tallarle un remo" + "al bote" | "Shape an oar for" + "the rowboat" |
 
-- The care line reads "madera dura o remo pala 0/2", from `care_lines`.
-- The dock's description loses "and the oars nowhere": "…y un bote de remos amarrao, con agua de lluvia hasta los bancos."
+- The care line reads "Madera dura o remo pala: 0/2" for a player carrying either, "Te falta madera dura o remo pala: 0/2" for one carrying neither, from `care_lines`.
+- The dock's description says the rowboat is tied there full of rainwater, and keeps that its oars are nowhere: "…y un bote de remos amarrao, con agua de lluvia hasta los bancos. Los remos no aparecen por ningún lao."
 - Two arrival lines go in `survivor_one_liners.tres` (la-cuenta: every route has its own).
 
 ### D11. The run bot does not row; bands re-measured

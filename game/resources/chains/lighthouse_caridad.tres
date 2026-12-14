@@ -16,8 +16,8 @@ route_id = &"bote_remos"
 guaranteed = true
 starter_poi_id = &"lighthouse_dock"
 starter_required = true
-hint_es = "Al bote del muelle le faltan los remos. Achícalo y tállale dos de madera dura; alguna anda tirá por el cayo."
-hint_en = "The rowboat at the dock has no oars. Bail it and shape two from hardwood; some lies about the key."
+hint_es = "Al bote del muelle le faltan los remos. Achícalo y tállale dos de madera dura, o ponle un remo pala; la madera anda tirá por el cayo."
+hint_en = "The rowboat at the dock has no oars. Bail it and shape two from hardwood, or give it a shovel oar; the hardwood lies about the key."
 
 [sub_resource type="Resource" id="Resource_gulf_stream"]
 script = ExtResource("2_route")
