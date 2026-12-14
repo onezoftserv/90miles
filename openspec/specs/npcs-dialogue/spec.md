@@ -195,17 +195,22 @@ When the panel of a player's first talk with a standing NPC closes, that player'
 - THEN the client's libreta has the line and the host's does not
 
 ### Requirement: The companion state contract
-An NPC travelling with the party SHALL be a node in the group `party_companions`, inside the run's session, that answers `companion_state()` with a `CompanionState` or its dictionary form: `npc_id`, `health`, `max_health`, `thirst` (0 to 100), `has_meters`, `alive`, `statuses` (the ids of its active `CompanionStatusData`) and `flask` (0 to 1, or none for a companion with no flask; an answer without it has none). The host owns these values and a client holds what it was sent. An answer of the wrong shape (no id, a wrong type, a number that is not finite) SHALL count as no companion; numbers out of range SHALL be clamped. A node outside the session SHALL NOT count for that session's HUD. The starting state of an NPC SHALL come from its companion block (health at its cap, its initial statuses, a full flask if it has one), and an NPC without a companion block has none.
+An NPC travelling with the party SHALL be a node in the group `party_companions`, inside the run's session, that answers `companion_state()` with a `CompanionState` or its dictionary form: `npc_id`, `health`, `max_health`, `thirst` (0 to 100), `hunger` (0 to 100; an answer without it reads full), `has_meters`, `alive`, `statuses` (the ids of its active `CompanionStatusData`) and `flask` (0 to 1, or none for a companion with no flask; an answer without it has none). The host owns these values and a client holds what it was sent. An answer of the wrong shape (no id, a wrong type, a number that is not finite) SHALL count as no companion; numbers out of range SHALL be clamped. A node outside the session SHALL NOT count for that session's HUD. The starting state of an NPC SHALL come from its companion block (health at its cap, hunger at its `start_hunger`, its initial statuses, a full flask if it has one), and an NPC without a companion block has none.
 
 #### Scenario: The dictionary form
 - **GIVEN** a node in the group that answers `{npc_id: dayana, health: 20, max_health: 80, thirst: 90}`
 - **WHEN** it is read
-- **THEN** it is a companion at 25 % health and 90 thirst, alive, with meters and no statuses
+- **THEN** it is a companion at 25 % health, 90 thirst and full hunger, alive, with meters and no statuses
 
 #### Scenario: A bad answer
 - **GIVEN** a node in the group that answers a dictionary with no `npc_id`
 - **WHEN** it is read
 - **THEN** it is not a companion
+
+#### Scenario: The hunger key
+- **GIVEN** a node in the group that answers `{npc_id: papo, hunger: 140}`
+- **WHEN** it is read
+- **THEN** its hunger reads 100
 
 ### Requirement: What a companion needs
 Each peer SHALL work out a companion's need from its state and the NPC's companion data, taking the first that holds:
@@ -213,16 +218,22 @@ Each peer SHALL work out a companion's need from its state and the NPC's compani
 - must be carried (an active status with `carried_on_crossings`);
 - a cure (an active status with cure items, named by the items' own names);
 - water (it has meters and its thirst is at or under the tuning's line);
+- food (it has meters and its hunger is at or under the tuning's hunger line);
 - hurt (it has meters and its health is at or under the tuning's percentage of its cap);
 - a dry flask (it carries a flask and the flask is empty);
 - else nothing.
 
-The lines and both thresholds SHALL be data in `companion_badge_tuning.tres`, in Spanish and English.
+The lines and the thresholds SHALL be data in `companion_badge_tuning.tres`, in Spanish and English.
 
 #### Scenario: Thirst before wounds
 - **GIVEN** a companion both thirsty and hurt, with no status
 - **WHEN** the need is worked out
 - **THEN** it is water
+
+#### Scenario: Hunger between thirst and wounds
+- **GIVEN** a companion hungry and hurt, with full thirst and no status
+- **WHEN** the need is worked out
+- **THEN** it is food, and the line reads "Tiene hambre"
 
 #### Scenario: A status an item cures
 - **GIVEN** a companion with an active status cured by aloe
@@ -231,7 +242,7 @@ The lines and both thresholds SHALL be data in `companion_badge_tuning.tres`, in
 
 #### Scenario: No meters
 - **GIVEN** a companion whose data says it has no meters
-- **WHEN** its thirst and health read 0
+- **WHEN** its thirst, hunger and health read 0
 - **THEN** it needs nothing
 
 ### Requirement: The informer
@@ -518,7 +529,7 @@ A raft built, fitted or mended by a player within 4 tiles of a living Papo SHALL
 - **THEN** it takes half the time it takes without him
 
 ### Requirement: The companion lot
-Which companions stand in a run SHALL be planned once from the run seed (sha256 of the seed and the NPC id, never the engine's random numbers), the same on every peer and after a restart. A companion takes part through its first ON_GENERATE spawn rule when that rule names no route. Each one SHALL roll its rule's chance and stand on one island of its rule's range. When none rolls, the one whose draw came nearest its chance SHALL stand anyway, and at most 3 SHALL stand. A companion whose rule names a route (Papo) is not in the lot. It works the same for one offline player.
+Which companions stand in a run SHALL be planned once from the run seed (sha256 of the seed and the NPC id, never the engine's random numbers), the same on every peer and after a restart. A companion takes part through its first ON_GENERATE spawn rule when that rule names no route. Each one SHALL roll its rule's chance and stand on one island of its rule's range. When none rolls, the one whose draw came nearest its chance SHALL stand anyway, and at most 3 SHALL stand. A companion whose rule names a route (Papo) is not in the lot. A companion whose rule has its own roll (`own_roll`: Yunior) is not in the lot either and does not count toward its 3: it SHALL roll its own chance from the run seed with the lot's draws and stand on one island of its range, or on none. It works the same for one offline player.
 
 #### Scenario: Every run meets someone
 - **GIVEN** any run seed
@@ -529,6 +540,11 @@ Which companions stand in a run SHALL be planned once from the run seed (sha256 
 - **GIVEN** two plans of the same run seed
 - **WHEN** they are compared
 - **THEN** they are equal
+
+#### Scenario: Yunior rolls apart
+- **GIVEN** any run seed
+- **WHEN** the lot is planned
+- **THEN** Yunior is not in it, and his own roll stands him on one island of 2 to 5 or on none, the same for the same seed
 
 ### Requirement: Dayana on a reef cay
 Dayana SHALL stand on the reef cay of islands 3 to 5 that the lot picks for her (chance 0.6), a few tiles from the landing, at most once a run. The first talk SHALL play her greeting and joining lines and she SHALL join the party with her broken ankle. Her lines, spawn rule, status, skill and ending roles SHALL be data (`resources/npcs/dayana.tres`, `dialogue/dayana_*.tres`).
@@ -619,3 +635,254 @@ A companion's meters SHALL wait while it is aboard a crossing: its thirst, flask
 - **GIVEN** one offline player who sailed the launch with Papo at thirst 70
 - **WHEN** ten seconds of the crossing pass
 - **THEN** Papo's thirst is still 70
+
+### Requirement: A companion's hunger
+The host SHALL drain the hunger of a companion with meters, while it stands on an island with the party, at the players' base hunger rate times its block's share of a ration (`consumption_mult`: Marisol ×1.25, Tomás ×0.75, the others ×1); aboard a crossing it waits, as its thirst does. It starts at its block's `start_hunger` (100). Solo: the same with one offline player.
+
+#### Scenario: Half an hour with no food
+- **GIVEN** one offline player and Papo at full hunger on an island
+- **WHEN** 2,000 s pass and nobody feeds him
+- **THEN** his hunger is 0 and he starts to lose health
+
+#### Scenario: Marisol eats for two
+- **GIVEN** Marisol and Papo at full hunger
+- **WHEN** 400 s pass on the island
+- **THEN** Marisol's hunger is 75 and Papo's 80
+
+### Requirement: Starving costs health
+At 0 hunger a companion SHALL lose its block's `starved_health_per_s` (0.1) each second and heal nothing; with hunger and thirst above 0 it heals as before, and at 0 health it dies as before. Solo: the same.
+
+#### Scenario: Starving heals nothing
+- **GIVEN** a companion at 0 hunger and full thirst, at 50 health
+- **WHEN** 10 s pass
+- **THEN** its health is 49
+
+### Requirement: Feeding a companion
+A player holding food at a living companion's talk point SHALL get the prompt "Darle de comer a <name>" ("Feed <name>"), unless a cure or its pill is in hand; what its flask takes (a coconut) is drink, never food. The hold SHALL, on the host, take one unit from the held slot and raise the companion's hunger by the hunger it gives a player, capped at 100; the companion says a `fed` line and nothing else of the food applies to it. Solo: a lone player feeds from their own bag.
+
+#### Scenario: A cooked fish for Papo
+- **GIVEN** one offline player holding a cooked fish beside Papo at hunger 20
+- **WHEN** they hold interact on him
+- **THEN** the fish is gone, his hunger is 55 and he says a fed line
+
+#### Scenario: The prompt
+- **GIVEN** a player holding a cooked fish beside El Chino
+- **WHEN** the prompt shows
+- **THEN** it reads "Darle de comer a El Chino"
+
+#### Scenario: A coconut is drink
+- **GIVEN** Papo at hunger 20 with a full flask
+- **WHEN** one offline player holds a coconut out to him
+- **THEN** the coconut stays in the bag, his hunger stays 20 and he says his flask is full
+
+### Requirement: What a companion will not eat
+A companion SHALL take nothing and say a line when it is fed: at or over its block's `fed_full_at` (90) hunger, a `food_full` line; food that is spoiled (podrido), an unknown plant the party has not named, or food whose use can poison or hurt (an `APPLY_STATUS` effect, or a `METER_ADD` that lowers health: raw fish, raw crab), a `food_refused` line. Solo: the same.
+
+#### Scenario: Full
+- **GIVEN** Dayana at hunger 95
+- **WHEN** one offline player holds a cooked fish out to her
+- **THEN** the fish stays in the bag and she says she is full
+
+#### Scenario: Raw fish
+- **GIVEN** Papo at hunger 10
+- **WHEN** a player holds a raw fish out to him
+- **THEN** the fish stays in the bag and he turns it down
+
+#### Scenario: An unknown plant
+- **GIVEN** a hungry companion and a player holding a noni the party has not named
+- **WHEN** they hold it out
+- **THEN** it stays in the bag and the companion turns it down
+
+### Requirement: A hungry companion says so
+At hunger at or under the badge tuning's `hunger_need_at` (30), a companion's need SHALL be food ("Tiene hambre"), and the host SHALL have it call out one of its `hungry` lines over its head, on every peer, once each time its hunger falls through that line; a talk while it is hungry plays its `hungry` lines. Each of the eight companions SHALL have its own `hungry` (2 lines), `fed` (2), `food_full` (1) and `food_refused` (1) lines in Spanish and English. Solo: the same.
+
+#### Scenario: The call
+- **GIVEN** one offline player and Tomás at hunger 30.5
+- **WHEN** his hunger falls under 30
+- **THEN** he calls out a hungry line over his head once, and his badge reads "Tiene hambre"
+
+#### Scenario: Every companion has its lines
+- **GIVEN** the eight companions' talk files
+- **WHEN** their states are read
+- **THEN** each has hungry, fed, food_full and food_refused lines in both languages
+
+### Requirement: Yunior hides on a cay
+Yunior (`resources/npcs/yunior.tres`, age 12) SHALL stand alone on the island of 2 to 5 that his own roll picks (chance 0.4), on a scrub or dune cell a player can walk to from the landing, at most once a run. His lines, rule, needs, fear and ending roles SHALL be data (`resources/npcs/yunior.tres`, `dialogue/yunior_*.tres`), and his NPC SHALL name *El Niño* as its arrival ending.
+
+#### Scenario: Found hiding
+- **GIVEN** one offline player on the island Yunior's roll picked
+- **WHEN** the island loads
+- **THEN** Yunior stands on a scrub or dune cell of it, and on no other island of the run
+
+### Requirement: Yunior joins when fed
+A talk with Yunior's standing figure SHALL play his greeting on a player's first talk and then: with nothing to eat in hand, his ask for food, and he stays; with food he will not eat in hand (raw or poisonous, rotten, an unknown plant), his refusal, and he stays, the food kept. While a player holds food at his figure, the prompt SHALL read "Darle de comer a Yunior" ("Feed Yunior"). With food he eats in hand, the host SHALL take one from the held slot and he SHALL join the party with his hunger raised by the food's gain, saying his joining line. Solo: a lone player feeds him from their own bag.
+
+#### Scenario: Hungry, he asks
+- **GIVEN** one offline player with nothing in hand beside Yunior
+- **WHEN** they talk to him
+- **THEN** he greets them, asks for food and does not join
+
+#### Scenario: A cooked fish
+- **GIVEN** one offline player holding a cooked fish beside Yunior, who starts at hunger 15
+- **WHEN** they hold interact on him
+- **THEN** the fish is gone, he joins at hunger 50 and says his joining line
+
+#### Scenario: A raw fish
+- **GIVEN** one offline player holding a raw fish beside Yunior
+- **WHEN** they hold interact on him
+- **THEN** the fish stays in the bag, he says he will not eat it and does not join
+
+### Requirement: Yunior follows his first feeder
+A companion whose follow mode is FIRST_FEEDER SHALL walk after the player who fed it first while that player is alive and on the island, and after the nearest player otherwise. When its feeder is dead or off the island, the next player to feed it SHALL become its feeder. Solo: the lone player is his feeder.
+
+#### Scenario: Two players
+- **GIVEN** a host and a client, and the client's player fed Yunior first
+- **WHEN** the host's player stands nearer him than the client's
+- **THEN** he walks after the client's player
+
+### Requirement: Yunior's needs
+Yunior SHALL eat half rations (hunger at the players' rate ×0.5) and start at hunger 15, with 60 health and a flask of 40. He SHALL take no seat on any vessel, so he rides any vessel the riders fit on, a full turtle included. A swimmers' route longer than 12 tiles SHALL leave him behind, and he says so as it leaves. Left behind, every living player SHALL lose 20 morale.
+
+#### Scenario: He fits anywhere
+- **GIVEN** the turtle (two seats) with two players riding it
+- **WHEN** the boarding rule is asked about Yunior
+- **THEN** he may ride, and a companion who takes a seat may not
+
+#### Scenario: Too far to swim
+- **GIVEN** the binoculars-and-swim route, longer than 12 tiles of swimming
+- **WHEN** the boarding rule is asked about Yunior
+- **THEN** he may not ride it and refuses it
+
+### Requirement: Sharks scare Yunior
+A companion with panic creatures SHALL, on the host, when a living creature of its list comes within its panic range while it stands ashore, cost every living player its panic morale and call out its `shark_panic` line, once per creature per landing. Yunior: reef sharks and El Tigre within 6 tiles, −10 morale. Solo: the lone player loses the morale.
+
+#### Scenario: A reef shark in the shallows
+- **GIVEN** one offline player with Yunior on a reef cay
+- **WHEN** a reef shark comes within 6 tiles of him, and stays
+- **THEN** the player's morale falls by 10 once and he shouts
+
+### Requirement: Yunior in the endings
+When Yunior arrives, *El Niño* SHALL be the ending (los-finales' order). Lost, his phone SHALL lie on the empty chair in *Los que llegamos*, and *Solo* SHALL show the last trace he left (its `last_wall` slot: the scene's own `loss` slot reads only the scene's lines).
+
+#### Scenario: He made it
+- **GIVEN** a run whose fates say Yunior arrived
+- **WHEN** the ending is picked
+- **THEN** it is *El Niño*
+
+#### Scenario: Lost on the way
+- **GIVEN** a run whose fates say Yunior died and another companion arrived
+- **WHEN** *Los que llegamos* is read
+- **THEN** its empty chair holds his phone, set in the sun to charge
+
+### Requirement: A joined companion's favours
+A companion travelling with the party SHALL take its NPC's favours through the hold on its talk point, as a standing NPC does: while an open favour's step conditions hold for the player, the prompt reads `<quest>_prompt`; the completed hold makes the host apply its effects and rewards to that player, mark it done for the party, set `<quest id>_done`, tell every peer and play `<quest>_done`. Food, drink, a cure or a dose in hand come first. Solo: one player pays alone.
+
+#### Scenario: Solo, a favour at the talk point
+- **GIVEN** one offline player with Yunior in the party, carrying the solar charger and holding nothing he eats or drinks
+- **WHEN** they look at his talk point and complete the hold
+- **THEN** the prompt read "Darle el cargador a Yunior", the charger is gone from their inventory, the favour is done, the flag `yunior_el_telefono_done` is set and he says his `yunior_el_telefono_done` lines
+
+#### Scenario: Food in hand comes first
+- **GIVEN** the same player carrying the charger and holding cooked fish, with Yunior hungry
+- **WHEN** they complete the hold
+- **THEN** he eats the fish, the charger is still theirs and the favour is still open
+
+#### Scenario: Done once
+- **GIVEN** the favour done in a 1-player offline run
+- **WHEN** the player carries a second charger (a restarted island laid it again) and talks to him
+- **THEN** the prompt is his plain talk, nothing is taken and he chats
+
+#### Scenario: A client pays through the host
+- **GIVEN** a host and a client whose player carries the charger, with Yunior in the party (with 1 player the favour is that player's)
+- **WHEN** the client's player completes the hold
+- **THEN** the host took the charger from its own copy of that inventory, both peers know the favour is done, the client heard the done lines and neither peer's prompt offers the favour again
+
+### Requirement: Yunior's charger
+Yunior's first favour, *El teléfono* (`yunior_el_telefono`), SHALL ask for the solar charger (`cargador_solar`) carried anywhere in the talking player's inventory, take it, and pay nothing else. His done lines say the battery now moves and only the signal is missing; afterwards his chat says the phone charges. Solo: one player finds the charger and hands it over alone.
+
+#### Scenario: Solo hands over the charger
+- **GIVEN** one offline player with Yunior in the party and the charger in a slot they are not holding
+- **WHEN** they complete the hold on his talk point
+- **THEN** the charger is taken, nothing is given, and his next chat lines come from his after-charger chat
+
+#### Scenario: Without it he chats
+- **GIVEN** one offline player with Yunior in the party and no charger
+- **WHEN** they complete the hold holding nothing
+- **THEN** the prompt read "Hablar con Yunior", nothing is taken and he chats, his phone "charging" in the sun
+
+### Requirement: Telling Yunior about his uncle
+Yunior's second favour, *Tío* (`yunior_tio`), SHALL be the truth: it holds while the talking player holds his uncle's watch (`reloj_del_tio`) in hand, its prompt reads "Darle el reloj del tío a Yunior", and the completed hold takes the watch, costs that player 15 morale and sets `yunior_tio_done`. Afterwards his chat speaks of the watch. Told once, it is never offered again. Solo: the one player tells him and bears the cost.
+
+#### Scenario: Solo tells him
+- **GIVEN** one offline player with Yunior in the party, morale 60, holding the watch in hand
+- **WHEN** they complete the hold on his talk point
+- **THEN** the prompt read "Darle el reloj del tío a Yunior", the watch is gone, their morale is 45, `yunior_tio_done` is set and he says his `yunior_tio_done` lines
+
+#### Scenario: Only the teller pays
+- **GIVEN** a host and a client, Yunior in the party, the client's player holding the watch (with 1 player the teller is that player)
+- **WHEN** the client's player tells him
+- **THEN** the client's player loses 15 morale and the host's player loses none
+
+### Requirement: Lying to Yunior about his uncle
+Yunior's third favour (`yunior_tio_callado`) SHALL be the lie: it holds while the talking player carries the watch but does not hold it in hand, and he has not been told; its prompt reads "Decirle a Yunior que no lo has visto", and the completed hold takes nothing and sets `yunior_tio_callado_done`. Afterwards his chat waits for his uncle. The truth can still be told later; once told, the lie is never offered. Solo: the one player chooses alone.
+
+#### Scenario: Solo lies and keeps the watch
+- **GIVEN** one offline player with Yunior in the party, the watch in their inventory and driftwood in hand
+- **WHEN** they complete the hold on his talk point
+- **THEN** the prompt read "Decirle a Yunior que no lo has visto", the watch is still theirs, `yunior_tio_callado_done` is set, their morale is unchanged and his next chat lines come from his after-lie chat
+
+#### Scenario: The truth after the lie
+- **GIVEN** that lie told
+- **WHEN** the player holds the watch in hand at his talk point and completes the hold
+- **THEN** he is told: the watch is taken, the player loses 15 morale and `yunior_tio_done` is set
+
+#### Scenario: No lie after the truth
+- **GIVEN** a 1-player offline run where Yunior was told, and a second watch (a restarted island laid it again) in the player's inventory, not in hand
+- **WHEN** they look at his talk point
+- **THEN** the prompt is his plain talk and the hold sets no flag
+
+### Requirement: A companion's call on the last island
+A companion whose data names a last-island call SHALL call out that line to every peer once a run, on the journey's last island, while its flag (if it names one) is set: as it lands or joins there, or as the favour setting the flag is done there. Never on another island, never twice, never once it is dead or left behind. Yunior's call (`phone_call`, his missed call home) waits for `yunior_el_telefono_done`. Solo: the one player hears it.
+
+#### Scenario: Solo lands on the last island
+- **GIVEN** a 1-player offline run, Yunior in the party with the charger handed over
+- **WHEN** they land on the journey's last island
+- **THEN** he calls out his `phone_call` line once, and landing there again after a restart does not repeat it
+
+#### Scenario: The charger handed over on the last island
+- **GIVEN** a 1-player offline run on the last island with Yunior and the charger carried
+- **WHEN** the player hands it over
+- **THEN** he says his done lines and calls out `phone_call` once
+
+#### Scenario: Not before
+- **GIVEN** a 1-player offline run with the charger handed over on island 3
+- **WHEN** the party lands on islands 4 and 5 of a 6-island journey
+- **THEN** he does not call
+
+#### Scenario: A client hears the call
+- **GIVEN** a host and a client landing on the last island with Yunior and his charger handed over (with 1 player the host hears it)
+- **WHEN** he calls
+- **THEN** both peers show his `phone_call` line over him
+
+### Requirement: Yunior's errands in the endings
+Yunior's ending roles SHALL read his errands from the run's flags. *El Niño* (arrived): with the charger, his phone finds signal and a message from his mother; told, his uncle's watch is on his wrist; lied to and never told, he looks out to sea for a blue cap. *Devuelto*, alive with the charger: his mother's call reaches the cutter's deck. *Los que llegamos*, lost: the empty chair's phone has the charger plugged in, in place of the plain line. Solo: the same with one player.
+
+#### Scenario: El Niño, both errands
+- **GIVEN** a 1-player run ending in El Niño with `yunior_el_telefono_done` and `yunior_tio_done` set
+- **WHEN** the ending's pages are built
+- **THEN** the beach holds his phone line and then his watch line, and not his blue-cap line
+
+#### Scenario: El Niño, the lie
+- **GIVEN** El Niño with only `yunior_tio_callado_done` set
+- **WHEN** the pages are built
+- **THEN** the beach holds his blue-cap line and neither his phone nor his watch line
+
+#### Scenario: Devuelto with the phone
+- **GIVEN** a run ending Devuelto with `companion_yunior_alive` and `yunior_el_telefono_done` set
+- **WHEN** the pages are built
+- **THEN** the deck holds his call line; without the charger, or with Yunior dead, it does not
+
+#### Scenario: The empty chair, charged
+- **GIVEN** Los que llegamos with Yunior lost and `yunior_el_telefono_done` set
+- **WHEN** the pages are built
+- **THEN** the empty chair holds the charged-phone line and not the plain one; without the flag it holds the plain one
