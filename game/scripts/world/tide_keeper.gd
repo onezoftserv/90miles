@@ -90,6 +90,9 @@ var viva: MareaViva = null
 var flood: Array[Vector2i] = []
 ## la-marea-viva: whether the king tide is in on this peer.
 var king: bool = false
+## la-marea-baja: whether this island's layout is one the king tide covers (set by `furnish`; true
+## for a keeper set up by hand, as the tests do).
+var king_ground: bool = true
 ## Host: the pick-ups and pit stashes the king tide has washed away (tests read it).
 var washed_count: int = 0
 ## las-noventa-millas: whether this island floods instead of turning the day's tide.
@@ -115,6 +118,8 @@ var _read: bool = false
 var _warn: int = 0
 var _was_king: bool = false
 var _nav: CreatureNav = null
+var _flood_set: Dictionary[Vector2i, bool] = {}
+var _flood_marked: bool = false
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
@@ -129,6 +134,10 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	if chain != null and chain.submerged_at_high_tide and chain.time_limit_s > 0.0:
 		keeper.bar_floods = true
 		keeper.bar_limit_s = chain.time_limit_s
+	# la-marea-baja: only an island the king tide covers has its ground (the run flag is the run's,
+	# and the one the sandbar set stands until the host clears it later in the next island's set-up).
+	var viva_numbers: MareaViva = MareaViva.standard()
+	keeper.king_ground = layout != null and not layout.off_graph and viva_numbers.layout_ids.has(layout.id)
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -162,10 +171,15 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 		band = TideBand.cells(built, tuning.band_tiles)
 		chamber = TideBand.chamber(built, tuning, chamber_seed)
 		mark = TideBand.mark_cell(built, chamber)
+		# la-marea-baja: the band is the sea's at high tide, so nothing is built on it.
+		for cell: Vector2i in band:
+			live.tidal[cell] = true
 	# la-marea-viva: the king tide never paints the final bar, which has its own last tide.
 	viva = MareaViva.standard()
-	if not bar_floods:
+	if not bar_floods and king_ground:
 		flood = viva.flood_cells(built)
+		for cell: Vector2i in flood:
+			_flood_set[cell] = true
 	if not chamber.is_empty():
 		cache = CaveCache.new()
 		cache.name = CACHE_NAME
@@ -211,7 +225,18 @@ func step() -> void:
 		return
 	var now: float = time_s()
 	var now_low: bool = Tide.is_low(tuning, now)
-	var now_king: bool = king_flag() and viva.is_in(now)
+	var flagged: bool = king_flag()
+	var now_king: bool = flagged and viva.is_in(now)
+	# la-marea-baja: on a king-tide run its ground is the sea's for a while, so nothing is built on it.
+	# The run flag is read here, and followed both ways: the host sets or clears it for each island
+	# after its keeper is made, so a flag left from the sandbar can stand for a frame on the next.
+	if flagged != _flood_marked:
+		_flood_marked = flagged
+		for cell: Vector2i in flood:
+			if flagged:
+				live.tidal[cell] = true
+			else:
+				live.tidal.erase(cell)
 	if not _read or now_low != low or now_king != king:
 		var first: bool = not _read
 		var came_in: bool = now_king and not king
@@ -521,6 +546,9 @@ func _push_nav() -> void:
 		_nav.set_tide_cell(cell, live.cells[cell])
 	for cell: Vector2i in bar_drowned:
 		_nav.set_tide_cell(cell, live.cells[cell])
+	# la-marea-baja: the king tide's ground too, in and out (it was left to the drawn grid).
+	for cell: Vector2i in flood:
+		_nav.set_tide_cell(cell, live.cells[cell])
 
 
 # Host: a creature standing on a cell the tide changed into one it cannot use (a crab in the
@@ -539,7 +567,7 @@ func _unstick() -> void:
 		if data == null:
 			continue
 		var cell: Vector2i = CreatureNav.cell_of(creature.position)
-		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell):
+		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell) and not _flood_set.has(cell):
 			continue
 		if suits(data.domains, live.terrain_at(cell)):
 			continue
