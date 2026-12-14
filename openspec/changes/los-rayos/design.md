@@ -81,7 +81,7 @@ Two RPCs on the keeper, from the host to every client, reliable: `receive_mark(p
 
 - *Marks and bolts* on a CanvasLayer at layer 2 (above `NightDarkness`, below the HUD, like `KeyWestGlow`) that follows the viewport, so they are drawn in world space and never darkened by the storm or the night.
 - *The crackle:* eight 1 px sparks on a ring of half a tile round the spot, white and pale yellow in turn, switching every `crackle_step_s`, for the whole tell.
-- *The bolt:* a jagged line from the view's top edge down to the spot, in steps of 6 to 10 px with sideways offsets of 1 to 3 px drawn from a generator seeded by the island and the serial (the same jags on every peer), a 1 px white core with a pale yellow pixel either side; a burst of 3×3 then 5×5 pixels at the foot. For `bolt_s`.
+- *The bolt:* a jagged line from the view's top edge down to the spot, in steps of 6 to 10 px with sideways offsets of 1 to 3 px drawn from a generator seeded by the island and the serial (the same jags on every peer), a 1 px white core with a pale yellow pixel either side; a burst of 3×3 then 5×5 pixels at the foot. For `bolt_s`. Jags are built from the foot up, so a bolt that falls above the view's top (somewhere off the top of this peer's screen) has no jags on the view and only its burst, off the view too, is drawn (the co-op test found the one-point line Godot refuses).
 - *The flash:* a full-screen white `ColorRect` on a second layer 2 that does not follow the view, at `flash_alpha` fading to 0 over `flash_s`. With `HurtCues.reduce_flashes` it is not drawn.
 
 Procedural pixel drawing, like `PatrolCone` and `LeakMarks`: a hand-drawn sheet was rejected because the bolt's length is the view's.

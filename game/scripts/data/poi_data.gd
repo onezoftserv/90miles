@@ -80,6 +80,11 @@ enum Vantage {
 ## placer keeps those cells, as wide as the base and at least 3 wide, clear of pick-ups so that
 ## nothing lies hidden behind the art.
 @export var rows_behind: int = 0
+## los-rayos (weather-daynight "A strike seeks the tallest point near a player out in the storm"):
+## the standing structure is the tallest thing round it, so a lightning strike aimed at a player
+## near its anchor goes to it instead (the casuarina grove), and the strikes nobody stands under fall
+## on it. Read only for a standing POI.
+@export var draws_lightning: bool = false
 ## las-noventa-millas (island-generation "Offshore POIs"): with the OFFSHORE placement, the
 ## Chebyshev distance in tiles from the anchor (a shallows cell) to the nearest land.
 @export var offshore_tiles: int = 6

@@ -41,4 +41,5 @@ anchor_terrain = Array[int]([7])
 anchor_min_water_tiles = 3
 stands = true
 rows_behind = 2
+draws_lightning = true
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_hardwood"), SubResource("Resource_grass")])

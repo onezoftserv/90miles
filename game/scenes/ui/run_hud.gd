@@ -98,6 +98,8 @@ var hurricane_watch: HurricaneWatch
 var storm_bar: StormBar
 ## el-faro-apagado: the local player tells a chain variant's island on landing (the dark lighthouse).
 var variant_watch: VariantWatch
+## los-rayos: the local player tells the first lightning bolt that falls close, once an island.
+var lightning_watch: LightningWatch
 ## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 var route_words: RouteWords = null
 ## los-rumbos: the forks of the journey on the notice row.
@@ -299,6 +301,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	variant_watch = VariantWatch.new()
 	add_child(variant_watch)
 	variant_watch.bind(session, local_peer_id, notice)
+	# los-rayos: the local player tells the first bolt that falls close on an island.
+	lightning_watch = LightningWatch.new()
+	add_child(lightning_watch)
+	lightning_watch.bind(session, local_peer_id, notice)
 	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 	route_words = RouteWords.new()
 	add_child(route_words)
