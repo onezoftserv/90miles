@@ -106,6 +106,17 @@ The bot's grid already makes brackish water solid, so it walks round the river's
 
 In a frozen copy: `--heading=mangrove_maze+main` (the mangrove always taken at island 3) with `--variant=mangrove_maze:rio` against `--variant=mangrove_maze:`, the same seeds both ways: careful solo 1–40, veteran (`--meta=0`) solo 1–40, careful four 1–20, novice 1–20. Tune the river mouth only if a lane leaves its band (careful 35–55%, veteran at most 65%, novice at most 15%, four 35–55%).
 
+**Bands (measured).** Frozen copy of the branch at the tests' commit (2d642512), `run_bot_table`, paired by seed, the river mouth (R) against the maze (M):
+
+| Lane | River mouth | Maze | Sign test |
+|---|---|---|---|
+| careful (`attentive --sight=11`), 1 player | 24/40 (60%) | 23/40 (58%) | p 1.00 |
+| veteran (`--meta=0`) | 23/40 (58%) | 22/40 (55%) | p 1.00 |
+| careful, 4 players | 8/20 (40%) | 9/20 (45%) | p 1.00 |
+| novice | 0/20 | 0/20 | |
+
+Every lane reached the mangrove on 36 of 40 runs or more. The careful and veteran bots met no circle (they walk round the river); the four-player party was circled once and got out; the novice was circled 6 times and struck 6 times, and one novice run ended in a bull shark's jaws. The careful lane is a run over 55% on both islands: the mangrove heading's own number, well inside the noise of 40 runs, and the river does not move it, so nothing was tuned.
+
 ## Risks / Trade-offs
 
 - [A river that rerolls too often] → the checks fail only on a short river or one too big for the budget; the 200-seed test counts fallbacks (none allowed) and the attempts are logged.
