@@ -129,6 +129,18 @@ func start_weather(id: StringName) -> void:
 		_start(_states[id])
 
 
+## el-ciclon, host: takes `id` off the sky (its island went while it was warned or blowing): a
+## warned `id` is dropped, so what was running blows on; a running one gives way at once to what
+## follows it.
+func call_off(id: StringName) -> void:
+	if pending != null and pending.id == id:
+		pending = null
+		pending_in_s = -1.0
+	elif current != null and current.id == id:
+		var next_id: StringName = current.followed_by_weather_id if not current.followed_by_weather_id.is_empty() else DEFAULT_ID
+		_start(_states[next_id] if _states.has(next_id) else _states[DEFAULT_ID])
+
+
 func advance(delta: float) -> void:
 	if pending != null:
 		pending_in_s -= delta
@@ -218,7 +230,8 @@ func _advance_pressure(delta: float) -> void:
 	if not rolls_enabled or pressure == null or pending != null:
 		return
 	var id: StringName = pressure.tuning.weather_id
-	if not _states.has(id) or current.id == id:
+	# el-ciclon: no pressure builds while any storm falls (the squall, or the storm key's hurricane).
+	if not _states.has(id) or current.id == id or current.is_storm:
 		return
 	var islands: int = islands_reached()
 	if pressure.advance(delta, islands):
@@ -251,8 +264,9 @@ func _start(state: WeatherData) -> void:
 	var changed: bool = current.id != state.id
 	current = state
 	current_left_s = state.duration_s
-	if pressure != null and state.id == pressure.tuning.weather_id:
+	if pressure != null and (state.id == pressure.tuning.weather_id or state.is_storm):
 		# Any squall, rolled, scripted or broken, sets the pressure back: never two in a row.
+		# el-ciclon: so does any other storm (the hurricane), so no squall follows on its heels.
 		pressure.rest()
 		forecast = false
 	if changed:

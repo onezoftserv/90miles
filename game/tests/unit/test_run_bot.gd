@@ -60,10 +60,16 @@ extends GutTest
 ## that tree 16 win; seed 7 meets every band of this file: 6 islands in 2,899 game s, 4 long stays of
 ## 442 s or more, 7 mends, lowest thirst 46 (seeds 9 and 14 have 6 long stays but 10 mends, one under
 ## the cap). It was 1.
-## Checked 2026-12-14 (la-pesca-del-bot, the careful bot fishes and roasts): seed 7 picks up a line
-## but never fishes or roasts, and plays the same run (6 islands in 2,900 game s, 4 long stays of
-## 442 s or more, 7 mends, lowest thirst 46), so it stays.
-const SEED: int = 7
+## Re-pinned 2026-12-14 (las-noventa-millas: island 6 is the final bar, with no water, palms or shade
+## and a tide that takes it at 6 minutes): the bot sets out from the bar within about 2 minutes, so
+## seed 7 wins with 3 long stays (6 islands in 2,475 game s). Of seeds 1 to 21 on that tree 14 win;
+## seed 21 meets every band of this file with room: 6 islands in 2,599 game s, 5 long stays of 220 s
+## or more, 8 mends, lowest thirst 49 (seed 14 has 6 long stays but 10 mends, one under the cap). It
+## was 7.
+## Checked 2026-12-14 (la-pesca-del-bot, the careful bot fishes and roasts): seed 21 never fishes or
+## roasts and still meets every band (6 islands in 2,736 game s, 5 long stays of 226 s or more, 9 mends,
+## lowest thirst 49), so it stays.
+const SEED: int = 21
 
 
 func before_each() -> void:

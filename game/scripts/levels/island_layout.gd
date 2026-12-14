@@ -268,7 +268,8 @@ func _read(layout: IslandLayoutData) -> void:
 
 
 # el-faro: each standing POI, by POI id as text: its anchor in `poi_cells` and standing in `decor`
-# under its POI id. A cell off the map is a problem.
+# under its POI id, once (los-remos: a route's start at the same POI and cell already put it there).
+# A cell off the map is a problem.
 func _read_pois() -> void:
 	if _layout.poi_cells.is_empty():
 		return
@@ -283,7 +284,10 @@ func _read_pois() -> void:
 			_problems.append("standing POI %s at %s is off the map" % [poi_id, cell])
 			continue
 		poi_cells[poi_id] = cell
-		decor.append({"cell": cell, "decor_id": poi_id})
+		# los-remos: a route that starts at a standing POI (the rowboat at the dock) drew it already.
+		var look: Dictionary = {"cell": cell, "decor_id": poi_id}
+		if not decor.has(look):
+			decor.append(look)
 	decor.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return _reading_order(a["cell"], b["cell"]) or a["cell"] == b["cell"] and String(a["decor_id"]) < String(b["decor_id"]))
 

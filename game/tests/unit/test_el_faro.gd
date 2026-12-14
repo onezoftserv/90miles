@@ -69,7 +69,8 @@ func test_every_seed_holds_the_five_pois_standing() -> void:
 		for cell: Vector2i in built.shelter_cells:
 			assert_lte(maxi(absi(cell.x - house.x), absi(cell.y - house.y)), 1, "seed %d: the porch is round the house's cell" % seed_value)
 		assert_true(layout.route_ids.has(&"raft"), "seed %d: the raft always leaves" % seed_value)
-		assert_between(layout.route_ids.size(), 2, 3, "seed %d: the raft and one or two more" % seed_value)
+		assert_true(layout.route_ids.has(&"bote_remos"), "seed %d: the keeper's rowboat is always at the dock (los-remos)" % seed_value)
+		assert_between(layout.route_ids.size(), 3, 4, "seed %d: the raft, the rowboat and one or two more" % seed_value)
 
 
 func test_a_lone_player_finds_a_whole_raft_on_it() -> void:
@@ -173,7 +174,8 @@ func test_island_four_offers_the_reef_and_the_lighthouse() -> void:
 			lighthouse_first += 1
 	assert_gte(lighthouse_offered, 150, "the lighthouse is dealt often")
 	assert_gte(lighthouse_first, 70, "and comes first often")
-	for index: int in [1, 2, 5, 6]:
+	# el-ciclon: island 5 forks too (the reef or the storm key).
+	for index: int in [1, 2, 6]:
 		assert_false(Journey.is_fork(index, 1), "island %d is a fixed stop" % index)
 
 

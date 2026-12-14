@@ -13,7 +13,7 @@ chain_ids = Array[StringName]([&"reef_traps"])
 stand_terrains = Array[int]([6])
 chance = 0.2
 min_island = 5
-max_island = 6
+max_island = 5
 
 [sub_resource type="Resource" id="Rule_lighthouse"]
 script = ExtResource("2_rule")

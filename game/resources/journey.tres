@@ -27,20 +27,21 @@ offered = 2
 
 [sub_resource type="Resource" id="Stop_5"]
 script = ExtResource("2_stop")
-options = Array[StringName]([&"reef_traps"])
-offered = 1
+options = Array[StringName]([&"reef_traps", &"storm_family"])
+weights = PackedFloat32Array(1, 1)
+offered = 2
 
 [sub_resource type="Resource" id="Stop_6"]
 script = ExtResource("2_stop")
-options = Array[StringName]([&"reef_traps"])
+options = Array[StringName]([&"final_sandbar"])
 offered = 1
 
 [resource]
 script = ExtResource("1_journey")
 total_miles = 90
-islands = Array[StringName]([&"sandbar", &"coast_cay", &"reef_traps", &"reef_traps", &"reef_traps", &"reef_traps"])
+islands = Array[StringName]([&"sandbar", &"coast_cay", &"reef_traps", &"reef_traps", &"reef_traps", &"final_sandbar"])
 stops = Array[ExtResource("2_stop")]([SubResource("Stop_1"), SubResource("Stop_2"), SubResource("Stop_3"), SubResource("Stop_4"), SubResource("Stop_5"), SubResource("Stop_6")])
-island_miles = PackedInt32Array(0, 6, 20, 35, 50, 66)
+island_miles = PackedInt32Array(0, 6, 20, 35, 52, 70)
 act_starts = PackedInt32Array(1, 3, 6)
 act_names_es = PackedStringArray("La costa", "Los cayos", "La corriente")
 act_names_en = PackedStringArray("The coast", "The keys", "The current")

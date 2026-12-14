@@ -36,6 +36,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (six 48x32 frames of the skiff, drawn by hand with its black edge and the water strip under it: two capsized and bobbing, two bailed with holes in the side, two mended with plank patches, an outboard and an oar), in master palette colours; creatures.py rims each cell
 
+Work: 90 Millas rowboat hand work (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos.png (six 48x32 frames of the lighthouse keeper's rowboat, drawn with its black edge and the water strip under it: two swamped low in the water with rainwater inside, two bailed and riding high with no oars, two with a pair of oars laid along the thwarts and their blades out over the transom; the painter running up toward the dock in every frame), in master palette colours; creatures.py rims each cell
+
 Work: 90 Millas sea snake hand work (la-serpiente)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

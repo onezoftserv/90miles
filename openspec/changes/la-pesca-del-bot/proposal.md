@@ -21,5 +21,5 @@ The run bot measures difficulty, but it never fishes and never cooks. Since `la-
 ## Impact
 
 - Test tooling only: `tests/helpers/run_bot.gd` (`fish`, `knows_fish`, `_fish`, `_fish_spot`, `_fish_here`, `_fishing_tool`, `_craft_here`, `_roast`, `_roast_fire`, `_roast_here`, `_fuel_to_spare`, the sticks stepped in `_step`, the `food` report), `tests/manual/run_bot_table.gd` (`--fish`, the `RUNBOT food` line).
-- Tests: `test_la_pesca_del_bot.gd` (1 player, offline). `test_run_bot.gd` passes on its pinned seed 7.
+- Tests: `test_la_pesca_del_bot.gd` (1 player, offline). `test_run_bot.gd` passes on its pinned seed (7, then 21 after `las-noventa-millas`).
 - No game rule, data or balance number changes. No new autoload, item or art.

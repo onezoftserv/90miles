@@ -902,6 +902,10 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# the site, its cajón's load round it, and every peer told.
 			fresh.salvage_raft(salvage, cargo)
 			session.tell_raft_salvaged()
+		else:
+			# las-noventa-millas: a landing with no raft at all (a swim, a carrier, a release) finds the
+			# chain's raftless kit on the site: on the final bar, someone else's raft.
+			fresh.lay_raftless_kit()
 		fresh.place_pickups(session)
 	landed_results = _results.duplicate()
 	_results.clear()

@@ -16,8 +16,16 @@ var thirst_factor: float = 1.0
 var weather_id: StringName = &""
 ## empapao: the weather now falling is rain (WeatherData.rain). WorldSky writes it with the rest.
 var rain: bool = false
+## el-ciclon: the WeatherData id warned to come next, or empty. WorldSky writes it with the rest;
+## a recipe offered only in some weather reads it (`RecipeData.offered_in`).
+var pending_weather_id: StringName = &""
 ## Seconds since dawn on the one clock (hud-clarity's clock row: the strip, the time left and the
 ## morning and afternoon words). WorldSky writes it with the rest.
 var time_of_day_s: float = 0.0
 ## The run's day count, from 1 at the run's start, never reset by travel (the clock row's "Día 2").
 var day: int = 1
+## el-ciclon: the weather's push on a body out in the open, in tiles a second (the hurricane's
+## (-1, 0)), and the health a second it costs one (the hurricane's 0.5); zero for every other
+## weather. WorldSky writes both with the rest; StormExposure reads them.
+var wind_push: Vector2 = Vector2.ZERO
+var exposed_damage_per_s: float = 0.0

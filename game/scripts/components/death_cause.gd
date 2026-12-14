@@ -24,7 +24,9 @@ const ROTTEN: StringName = &"rotten"
 const POISON: StringName = &"poison"
 ## la-piedra: a step off a cliff into the sea (survival-meters "The fall").
 const FALL: StringName = &"fall"
-const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER, ROCK, DEBRIS, ROTTEN, POISON, FALL]
+## el-ciclon: health the hurricane took from a player out in it (survival-meters "The hurricane's harm").
+const HURRICANE: StringName = &"hurricane"
+const FIXED: Array[StringName] = [THIRST, HUNGER, DROWNING, REMOVED, OTHER, ROCK, DEBRIS, ROTTEN, POISON, FALL, HURRICANE]
 const LABELS: Dictionary[StringName, String] = {
 	THIRST: "sed",
 	HUNGER: "hambre",
@@ -36,6 +38,7 @@ const LABELS: Dictionary[StringName, String] = {
 	ROTTEN: "comida podrida",
 	POISON: "veneno",
 	FALL: "la caída",
+	HURRICANE: "el ciclón",
 }
 
 

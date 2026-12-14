@@ -3,7 +3,7 @@ extends Node
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
 ##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--fish=0|1] [--verbose] [--events] [--trace]
-##       [--set=<res path>:<property path>=<value> ...]
+##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain id>:<variant id> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
 ## property; a path steps through arrays, dictionaries and sub-resources with "/":
@@ -18,9 +18,15 @@ extends Node
 ## default the careful player and the rusher do it); each run also prints a "RUNBOT food ..." line:
 ## spears made, fish caught on the line and with the spear, seconds fished, pieces roasted, fires lit
 ## to roast, and raw and roasted pieces eaten.
+## el-faro-apagado: --variant=<chain id>:<variant id> pins that chain to one of its variants for the
+## whole batch (ChainVariants.pin; an empty id pins the standard), so a band can measure the dark
+## lighthouse against the lit one; the water line also counts the broken wells fixed (wells_fixed).
+## --seed-list=3,6,8 plays those seeds instead of --seeds/--from (the seeds whose fork offers an island).
 
 var seeds: int = 5
 var from: int = 1
+## el-faro-apagado: the seeds to play when given (--seed-list), instead of `seeds` from `from`.
+var seed_list: PackedInt32Array = []
 var policies: PackedStringArray = ["attentive", "rusher", "idle"]
 var parties: PackedInt32Array = [1, 4]
 var verbose: bool = false
@@ -57,6 +63,9 @@ func _ready() -> void:
 			seeds = int(arg.trim_prefix("--seeds="))
 		elif arg.begins_with("--from="):
 			from = int(arg.trim_prefix("--from="))
+		elif arg.begins_with("--seed-list="):
+			for part: String in arg.trim_prefix("--seed-list=").split(",", false):
+				seed_list.append(int(part))
 		elif arg.begins_with("--policies="):
 			policies = arg.trim_prefix("--policies=").split(",")
 		elif arg.begins_with("--party="):
@@ -65,6 +74,12 @@ func _ready() -> void:
 				parties.append(int(part))
 		elif arg.begins_with("--set="):
 			_override(arg.trim_prefix("--set="))
+		elif arg.begins_with("--variant="):
+			var pinned: PackedStringArray = arg.trim_prefix("--variant=").split(":")
+			if pinned.size() != 2 or pinned[0].is_empty():
+				push_error("--variant wants <chain id>:<variant id>: %s" % arg)
+			else:
+				ChainVariants.pin(StringName(pinned[0]), StringName(pinned[1]))
 		elif arg == "--meta":
 			meta = true
 		elif arg.begins_with("--meta="):
@@ -144,7 +159,8 @@ func _main() -> void:
 	for party: int in parties:
 		for policy_name: String in policies:
 			var runs: Array[Dictionary] = []
-			for run_seed: int in range(from, from + seeds):
+			var played: Array = Array(seed_list) if not seed_list.is_empty() else range(from, from + seeds)
+			for run_seed: int in played:
 				var bot := RunBot.new()
 				bot.log_events = events
 				bot.trace = trace
@@ -169,7 +185,7 @@ func _main() -> void:
 				drank_ids.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
 				for id: Variant in drank_ids:
 					sips.append("%s:%d" % [id, roundi(float(drank[id]))])
-				print("RUNBOT water seed=%d players=%d stills=%d still_cups=%d distilled=%d fires=%d well_cups=%d drank=%s" % [run_seed, party, int(made.get("stills", 0)), int(made.get("still_cups", 0)), int(made.get("distilled", 0)), int(made.get("fires", 0)), int(made.get("well_cups", 0)), ",".join(sips)])
+				print("RUNBOT water seed=%d players=%d stills=%d still_cups=%d distilled=%d fires=%d well_cups=%d wells_fixed=%d drank=%s" % [run_seed, party, int(made.get("stills", 0)), int(made.get("still_cups", 0)), int(made.get("distilled", 0)), int(made.get("fires", 0)), int(made.get("well_cups", 0)), int(made.get("wells_fixed", 0)), ",".join(sips)])
 				var food: Dictionary = report.get("food", {})
 				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
 				if verbose:
@@ -180,6 +196,7 @@ func _main() -> void:
 			print(RunBotTable.row_line(policy_name, party, runs))
 	# The sea loop is still playing after the last run: stop it and give its player two frames to
 	# go, or the engine reports the stream "still in use at exit".
+	ChainVariants.unpin_all()
 	AudioManager.stop_loops()
 	await get_tree().process_frame
 	await get_tree().process_frame
