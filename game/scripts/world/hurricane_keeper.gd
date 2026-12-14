@@ -31,6 +31,8 @@ const PASSED_FLAG: StringName = &"huracan_paso"
 
 ## The weather this island's boss is.
 var weather: WeatherData = null
+## The creature the chain names as its boss (`el_ciclon`): the kind the album and the notes keep.
+var boss_id: StringName = &""
 var tuning: HurricaneTuning = null
 ## Whether the storm has come in on this island, on this peer (it stays true once it has).
 var came: bool = false
@@ -49,6 +51,7 @@ static func furnish(session: CoopSession, chain: ChainData, sky: WorldSky = null
 		return null
 	var keeper := HurricaneKeeper.new()
 	keeper.name = NAME
+	keeper.boss_id = chain.boss_id
 	session.add_child(keeper)
 	keeper.setup(session, data, sky)
 	return keeper

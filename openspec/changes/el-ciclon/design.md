@@ -132,6 +132,10 @@ Everything a peer needs comes from state it already gets: the weather (sky state
 
 The lone player is warned at the landing, hears Rosita, ties the raft alone (the job), walks to the house or digs a pit alone, and waits the storm out; the harm and the wind are the same; nothing needs a teammate. The solo test walks it through the shell.
 
+### D21. The album and the libreta
+
+Every creature kind has a sight line (the album) and a handwritten apunte (the libreta), and the hurricane is a creature kind (`el_ciclon`, a weather boss) with no body, so the album's "within sight" and the apuntes' "watched unseen" cannot reach it. Calls: the album sees it the first time ever it blows on the player's island (from shelter too: nobody misses a hurricane), with its own sight line; the libreta writes it after the table's 10 s of watching it, still or crouched, from a sheltered cell (a roof or a dry pit), never from the open (out there the player is fighting the wind, not taking notes). The keeper carries the chain's `boss_id` so both read the kind without naming the storm key. The album's own sources (el-album: SPD `journal/Bestiary.java` `setSeen`, Brogue CE `Monsters.c` `monsterDetails`, DCSS `describe.cc` `get_monster_db_desc`, DST wiki "Scrapbook") all keep monsters met in person; none keeps a weather, so seeing it when it blows and writing it from shelter are ours.
+
 ## Numbers
 
 | What | Value | Why |

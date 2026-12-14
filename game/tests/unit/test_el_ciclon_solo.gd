@@ -10,7 +10,8 @@ extends GutTest
 ## the surge takes three rings and gives them back, putting out a fire and taking a pick-up; an untied
 ## raft is smashed and a still taken, a tied one holds and loses a quarter; no launch until it passes,
 ## and the raft's prompt says why; after it the wreck field holds three times its pickings; the storm
-## bar shows the time left.
+## bar shows the time left; the hurricane goes in the album when it blows and in the libreta when it
+## is watched from shelter.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const T := DataEnums.Terrain
@@ -328,6 +329,64 @@ func test_out_in_the_storm_the_wind_pushes_and_harms_and_the_house_shelters() ->
 	assert_false(body.storm_out_in_it())
 	assert_eq(body._meter_context().storm_harm_per_s, 0.0, "nothing more from the storm while down")
 	body.downed = false
+
+
+# A roofed cell beside the family's house, or (-1, -1).
+static func _roofed_cell(shell: GameShell) -> Vector2i:
+	var house: Vector2i = shell.island.built.poi_cells.get(HOUSE, Vector2i(-1, -1))
+	if house.x < 0:
+		return house
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var cell: Vector2i = house + Vector2i(dx, dy)
+			if cell != house and shell.session.terrain.is_sheltered(cell):
+				return cell
+	return Vector2i(-1, -1)
+
+
+func test_the_hurricane_goes_in_the_album_when_it_blows_and_in_the_libreta_from_shelter() -> void:
+	var shell: GameShell = await _on_the_key()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	var album := AlbumKeeper.of(shell.session)
+	var notes := ApuntesKeeper.of(shell.session)
+	assert_not_null(album, "the album keeper")
+	assert_not_null(notes, "the notes keeper")
+	if album == null or notes == null:
+		return
+	album.said.clear()
+	album.perfil.album_seen = PackedStringArray()
+	var boss := GameState.content.get_entry(&"creatures", &"el_ciclon") as CreatureData
+	var body := shell.session.body(1)
+	body.velocity = Vector2.ZERO
+	# Warned, not come in: nothing is seen and nothing is written.
+	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
+	assert_false(album.perfil.has_seen(&"el_ciclon"), "a warning is not the hurricane")
+	_turn(shell, WARNING_S + 1.0)
+	assert_true(HurricaneKeeper.of(shell.session).is_blowing())
+	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
+	assert_true(album.perfil.has_seen(&"el_ciclon"), "it is seen once it blows")
+	assert_eq(album.said, [boss.sight_line_es] as Array[String], "and its line is said, once")
+	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
+	assert_eq(album.said.size(), 1, "never twice")
+	# Out in the open the storm is no thing to watch: the note waits for shelter.
+	var open: Vector2i = _open_scrub(shell)
+	assert_gte(open.x, 0, "open scrub")
+	body.global_position = IslandLayout.cell_center(open)
+	for i: int in 12:
+		notes.step(1.0)
+	assert_false(notes.apuntes.has(&"el_ciclon"), "not written from the open")
+	# Under the family's roof, still: the table's seconds write it.
+	var roof: Vector2i = _roofed_cell(shell)
+	assert_gte(roof.x, 0, "a roofed cell")
+	body.global_position = IslandLayout.cell_center(roof)
+	for i: int in ceili(notes.table.watch_s) - 1:
+		notes.step(1.0)
+	assert_false(notes.apuntes.has(&"el_ciclon"), "not before the table's seconds")
+	notes.step(1.5)
+	assert_true(notes.apuntes.has(&"el_ciclon"), "written from shelter")
+	assert_eq(multiplayer.get_peers(), PackedInt32Array(), "no second peer")
 
 
 func test_the_surge_takes_three_rings_and_gives_them_back() -> void:

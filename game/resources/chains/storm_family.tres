@@ -8,8 +8,6 @@
 script = ExtResource("2_route")
 route_id = &"raft"
 guaranteed = true
-hint_es = "La balsa se arma en la playa de sotavento. Antes del ciclón amárrala; después, la brisa la saca."
-hint_en = "The raft is built on the lee beach. Tie it down before the hurricane; afterwards, the trade wind takes it out."
 
 [sub_resource type="Resource" id="Resource_tarp_sail"]
 script = ExtResource("2_route")

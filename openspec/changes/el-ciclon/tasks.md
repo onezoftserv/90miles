@@ -38,6 +38,7 @@
 - [x] 5.3 Bands: seeds 1–40 solo (careful, no-still, veteran, novice) and 1–20 four with `--heading=storm_family+main` and `--heading=main`; record in design.md, tune the harm or the warning if out of band
 - [x] 5.4 Docs: `docs/ISLANDS.md` §7 "Built as", `docs/BESTIARY.md` hurricane row, `docs/GAME_DESIGN.md` hurricane row, `TASKS.md`; verify: they name what shipped
 - [x] 5.5 Import twice, smoke run, the affected unit tests and `openspec validate el-ciclon`; verify: all clean
+- [x] 5.6 The hurricane in the album and the libreta (D21): a sight line, an apunte, seen when it blows, written from shelter; the raft's hint dropped (the raft needs none); the solo recipe check re-pinned for the hand pit and the tie; verify: `test_apuntes`, `test_el_album`, `test_crafting_solo`, `test_rutas_claras` and `test_el_ciclon_solo` pass
 
 ## Workflow follow-up
 

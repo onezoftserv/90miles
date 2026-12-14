@@ -12,3 +12,11 @@ On the storm key each peer's HUD SHALL tell the hurricane from the synced weathe
 - **GIVEN** one offline player 60 s into the hurricane
 - **WHEN** the HUD is drawn
 - **THEN** a boss bar named "El ciclón" stands three quarters full
+
+### Requirement: The hurricane in the album and the libreta
+The hurricane (`el_ciclon`) SHALL be a kind of the album and of the apuntes like every creature, though it has no body to stand within sight: this peer's player sees it the first time ever it blows on the island they stand on (the album keeps it and the player says its sight line once, as for any kind), and watches it, for the apuntes table's seconds unbroken, standing still or crouched on a sheltered cell (a roofed cell or a pit not under water) while it blows; its entry is then written in the libreta. A warning is not the hurricane, and out in the open it is not watched. Local only, as the album and the apuntes are: nothing is sent. With exactly 1 player, offline, the lone player sees it and writes it the same way.
+
+#### Scenario: Solo sees it blow and writes it from the roof
+- **GIVEN** one offline player on the storm key who has never seen the hurricane
+- **WHEN** the hurricane is warned, then comes in, and the player stands in the open for 12 s, then still under the family's roof for 10 s
+- **THEN** the album keeps it only once it blows, the sight line is said once, nothing is written from the open and its libreta entry is written from the roof
