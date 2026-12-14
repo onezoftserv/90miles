@@ -18,7 +18,7 @@
 
 ## 3. Bands and docs
 
-- [ ] 3.1 Bands: the careful lane on the first 40 lighthouse seeds (heading `lighthouse_caridad+main`) on this tree against the dark change's standard 25/40, paired; record in design.md; no tune unless a lane leaves its band because of this change; verify: the numbers are in design.md "Bands"
+- [x] 3.1 Bands: the careful lane on the first 40 lighthouse seeds (heading `lighthouse_caridad+main`) on this tree against the dark change's standard 25/40, paired; record in design.md; no tune unless a lane leaves its band because of this change; verify: the numbers are in design.md "Bands"
 - [x] 3.2 Docs: `docs/ISLANDS.md` (the lighthouse's "Built as": the rowboat, Papo's oars; "Not yet" loses the rowboat), `TASKS.md`; verify: they name what shipped
 - [x] 3.3 `test_run_bot.gd`, art tests, `openspec validate los-remos`; verify: pass
 

@@ -139,4 +139,10 @@ None. New data, two optional fields with defaults that keep every other carrier 
 
 ## Bands
 
-To be filled from the careful lane (D11).
+The careful lane (attentive, sight 11, solo) on the first 40 run seeds whose island 4 offers the lighthouse (3, 6, 8, 9, 10, 12, 15 to 56 as listed in el-faro-apagado), heading `lighthouse_caridad+main`, the standard lighthouse pinned (`--variant=lighthouse_caridad:`), on a tree frozen at 079fb08b, paired against el-faro-apagado's standard lane (S, frozen at bd2a8755):
+
+| Lane | With the rowboat | Without (S) |
+|---|---|---|
+| careful | 25/40 | 25/40 |
+
+The same seeds win and lose on both (no seed changes side; 29 of the 40 runs are the same to the second), and the losses are the same: 9 to thirst, 3 drowned, 2 to the boa, 1 sent back. As expected: the bot does not row, and the 2 hardwood laid and the Gulf Stream's finds moving cells change no outcome. Over the 35-55% band on both, as main is since the difficulty tuning in the owner's other chat (el-faro-apagado records the same); this change moves nothing, so no tune here.
