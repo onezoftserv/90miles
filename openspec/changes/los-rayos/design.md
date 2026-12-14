@@ -110,7 +110,21 @@ Every policy but the novice crouches while a strike is marked within 2 tiles of 
 
 ### D13. Bands
 
-Frozen worktree, the first 40 run seeds, heading `storm_family+main` (both island 5 chains are offered on every run). Lanes: careful with lightning (L) against careful without (N), veteran L (`--meta=0`), no-still L (`--water=0`), four players L and N, novice L. Targets: careful 35 to 55%, veteran at most 65%, novice at most 15%. If L is out of band and N is not, tune only lightning's numbers (the interval, then the damage). The table and verdict are recorded here when measured.
+Frozen worktree, the first 40 run seeds, heading `storm_family+main` (both island 5 chains are offered on every run). Lanes: careful with lightning (L) against careful without (N), veteran L (`--meta=0`), no-still L (`--water=0`), four players L and N, novice L. Targets: careful 35 to 55%, veteran at most 65%, novice at most 15%. If L is out of band and N is not, tune only lightning's numbers (the interval, then the damage).
+
+Measured 2026-12-14 (frozen tree at 57fbd1cc, seeds 1–40, four players on 1–20), wins:
+
+| Lane | L (lightning) | N (`--lightning=0`) | Strikes marked | Bots struck |
+|---|---|---|---|---|
+| Careful (nothing carried) | 16/40 | 16/40 | 761 | 0 |
+| Four players | 9/20 | 9/20 | 304 | 0 |
+| Veteran (`--meta=0`) | 23/40 | | 952 | 0 |
+| No still (`--water=0`) | 18/40 | | 771 | 0 |
+| Novice | 0/20 | | 27 | 7 |
+
+- The careful bot reached the storm key on 29 of the 40 seeds. With and without lightning every seed ended the same way (careful and four), and its losses are the storm key's old ones (careful: thirst 17, drowning 6, the boa 1). The careful bots crouched for 73 marked strikes within 2 tiles and were never struck.
+- The novice, which never crouches, was struck 7 times and died to lightning on 2 seeds.
+- Against the bands: careful 40% (35 to 55%), veteran 58% (at most 65%), novice 0% (at most 15%). Lightning costs an attentive player only pace and punishes one who stands in the open. No tune.
 
 ## Risks / Trade-offs
 
