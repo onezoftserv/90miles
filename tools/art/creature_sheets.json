@@ -334,6 +334,16 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "iguana",
+      "size": [112, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "iguana.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

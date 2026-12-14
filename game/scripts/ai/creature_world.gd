@@ -228,6 +228,11 @@ func in_water(position: Vector2) -> bool:
 	return TerrainQuery.is_water(terrain.terrain_at(CreatureNav.cell_of(position)))
 
 
+## la-iguana: whether it is noon now (10:00-16:00 on the sky's clock, the window sunburn reads).
+func is_midday() -> bool:
+	return WeatherManager.sky != null and WeatherManager.is_midday()
+
+
 ## island-threats "Raid counters": a player standing in water, on a beached raft or in a lit fire's
 ## light is out of a land raider's reach.
 func is_sheltered(body: PlayerBody) -> bool:

@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain id>:<variant id> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
@@ -21,6 +21,9 @@ extends Node
 ## los-rayos: --lightning=0 keeps the storm key's lightning from striking for the whole batch
 ## (LightningKeeper.enabled, reset at the end), so a band compares the same seeds with and without it;
 ## each run also prints a "RUNBOT lightning ..." line: strikes marked, bodies struck and the bots' drops.
+## la-iguana: --posts-off=<creature id>[,<another>...] rolls those kinds' creature posts as ever but
+## stands none of them (CreaturePosts.left_out, reset at the end), so a band compares the rocky key
+## and the storm key with and without their iguanas and every other post stays put.
 
 var seeds: int = 5
 var from: int = 1
@@ -90,6 +93,9 @@ func _ready() -> void:
 			water = int(arg.trim_prefix("--water="))
 		elif arg.begins_with("--lightning="):
 			LightningKeeper.enabled = int(arg.trim_prefix("--lightning=")) != 0
+		elif arg.begins_with("--posts-off="):
+			for part: String in arg.trim_prefix("--posts-off=").split(",", false):
+				CreaturePosts.left_out.append(StringName(part))
 		elif arg.begins_with("--heading="):
 			heading = arg.trim_prefix("--heading=")
 		elif arg.begins_with("--norte-read="):
@@ -194,6 +200,7 @@ func _main() -> void:
 	# go, or the engine reports the stream "still in use at exit".
 	ChainVariants.unpin_all()
 	LightningKeeper.enabled = true
+	CreaturePosts.left_out.clear()
 	AudioManager.stop_loops()
 	await get_tree().process_frame
 	await get_tree().process_frame

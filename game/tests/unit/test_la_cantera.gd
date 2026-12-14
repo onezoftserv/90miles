@@ -426,9 +426,15 @@ func test_the_other_creatures_still_show_and_the_urchins_shrug_off_a_blow() -> v
 
 func test_the_scorpions_stand_round_the_quarry_and_move_no_other_post() -> void:
 	var table: CreaturePostTable = CreaturePostTable.standard()
-	assert_eq(table.rules[-1].creature_id, SCORPION, "the last rule, so no other rule's roll moves")
+	var at: int = -1
+	for k: int in table.rules.size():
+		if table.rules[k].creature_id == SCORPION:
+			at = k
+	assert_gt(at, -1, "the scorpions' rule")
+	for later: CreaturePostRule in table.rules.slice(at + 1):
+		assert_eq(later.creature_id, &"iguana", "only the iguanas' rule (la-iguana) comes after it, so no older rule's roll moves")
 	var before := CreaturePostTable.new()
-	before.rules = table.rules.slice(0, table.rules.size() - 1)
+	before.rules = table.rules.slice(0, at)
 	for seed_value: int in SEEDS:
 		var island: GeneratedIsland = _quarry(seed_value)
 		var built: IslandLayout = island.built

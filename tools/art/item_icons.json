@@ -121,6 +121,7 @@
     {"id": "cargador_solar", "hand": "cargador_solar.png"},
     {"id": "reloj_del_tio", "hand": "reloj_del_tio.png"},
     {"id": "carta_de_caridad", "hand": "carta_de_caridad.png"},
-    {"id": "cartas_de_caridad", "hand": "cartas_de_caridad.png"}
+    {"id": "cartas_de_caridad", "hand": "cartas_de_caridad.png"},
+    {"id": "iguana_raw", "hand": "iguana_raw.png"}
   ]
 }

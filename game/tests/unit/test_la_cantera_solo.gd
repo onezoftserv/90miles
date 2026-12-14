@@ -185,7 +185,8 @@ func test_a_hidden_scorpion_stings_through_sandals_and_is_seen_once_out() -> voi
 	var notes := ApuntesKeeper.of(shell.session)
 	album.set_process(false)
 	notes.set_process(false)
-	album.perfil.album_seen = PackedStringArray()
+	# la-iguana: the key's iguanas are no news here, so the scorpion is the only kind to see.
+	album.perfil.album_seen = PackedStringArray(["iguana"])
 	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
 	album.said.clear()
 	var scorpion: Creature = stones[0]

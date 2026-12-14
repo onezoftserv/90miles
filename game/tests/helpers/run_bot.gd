@@ -1245,10 +1245,16 @@ func _evade(agent: Agent) -> bool:
 			# unless the agent walks it in sandals.
 			elif found != null and found.brain is StaticHazard and found.data.damage > 0.0:
 				_pinchers.append(found)
+			# la-iguana: shy prey that bites when cornered (the iguana) is stepped away from while it
+			# is at bay, as an attentive player backs off from the open jaws.
+			elif found != null and found.brain is PassiveFlee and found.data.damage > 0.0:
+				_pinchers.append(found)
 	for creature: Creature in _pinchers:
 		if not is_instance_valid(creature) or creature.is_queued_for_deletion():
 			continue
 		var reach_tiles: float = EVADE_TILES
+		if creature.brain is PassiveFlee and (creature.brain as PassiveFlee).state != PassiveFlee.State.BAY:
+			continue
 		if creature.brain is StaticHazard:
 			if CreatureWorld.wears_negator(creature.data, body):
 				continue
