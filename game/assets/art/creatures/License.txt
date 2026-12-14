@@ -58,6 +58,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: remora.png (the remora, a grey sucker fish with the striped disc on its head, drawn by script in four 16x8 frames: two swimming with the tail flicking and two pressed up against a hull); medusas.png (a bloom of three pale moon jellies with pink centres and their threads, drawn by script in two 24x16 frames bobbing); agujon.png (the needlefish, a long blue-and-white fish with a dark needle beak, drawn by script in four 20x8 frames: two swimming and two leaping up at a slant); cornuda.png (the hammerhead seen from above, its wide flat head and grey back, drawn by script in four 32x16 frames: two swimming with the tail sweeping and two turning its pale belly up as it strikes); cachalote.png (the sperm whale, its square head and dark back, drawn by script in six 48x24 frames: two at the surface, two blowing a spout and two lifting its flukes to dive); remora_frames.tres, medusas_frames.tres, agujon_frames.tres, cornuda_frames.tres, cachalote_frames.tres
 
+Work: 90 Millas rowboat (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos.png (the lighthouse keeper's rowboat at its sighting by the dock, six 48x32 frames side-on: swamped with rainwater to the thwarts, bailed and riding high with no oars, and with a pair of oars laid along the thwarts and their blades out over the transom; a white hull with a blue strake and a red bottom, the painter running up to the pier; no name, mark or flag); bote_remos_frames.tres
+
 Work: 90 Millas sea snake (la-serpiente)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

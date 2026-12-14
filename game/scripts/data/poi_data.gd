@@ -80,6 +80,18 @@ enum Vantage {
 ## placer keeps those cells, as wide as the base and at least 3 wide, clear of pick-ups so that
 ## nothing lies hidden behind the art.
 @export var rows_behind: int = 0
+## las-noventa-millas (island-generation "Offshore POIs"): with the OFFSHORE placement, the
+## Chebyshev distance in tiles from the anchor (a shallows cell) to the nearest land.
+@export var offshore_tiles: int = 6
+
+@export_group("Sign")
+## las-noventa-millas (island-generation "A POI's sign"): a sign stands on the anchor with these
+## lines (no sign when the Spanish line is empty): E opens the note on the reader's HUD, like every
+## flavour sign, and reading changes nothing.
+@export_multiline var sign_es: String = ""
+@export_multiline var sign_en: String = ""
+## How the sign is drawn: a key of StructureArtData.sign_looks, or empty for the sign board.
+@export var sign_look: StringName = &""
 
 @export_group("Palms")
 ## Min/max palms in the POI.
@@ -132,6 +144,11 @@ enum Vantage {
 @export var seconds_per_cup: float = 0.0
 ## The water must be boiled before drinking.
 @export var water_needs_boiling: bool = false
+## el-faro-apagado (island-generation "Fixing the broken well"): what a broken fitting of this POI takes
+## to fix (one of it, spent by the fix: the well's rope); empty means it cannot be fixed.
+@export var fix_item_id: StringName = &""
+## Seconds of holding interact to fix it, before a companion who mends faster shortens it.
+@export var fix_hold_s: float = 0.0
 
 @export_group("Services")
 ## Services offered; STORM_SHELTER is the only home of hurricane shelter.
@@ -149,4 +166,5 @@ enum Vantage {
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"water_item_id": &"items",
+		&"fix_item_id": &"items",
 	}

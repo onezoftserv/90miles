@@ -126,6 +126,16 @@
       "outline": "#000000"
     },
     {
+      "id": "bote_remos",
+      "size": [288, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "bote_remos.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "turtle",
       "size": [224, 24],
       "cell": [32, 24],

@@ -29,6 +29,12 @@ func is_roofed(_cell: Vector2i) -> bool:
 	return false
 
 
+## el-ciclon: true where the hurricane cannot reach a player: under a roof, or down in a dug pit
+## whose ground the sea has not taken.
+func is_sheltered(_cell: Vector2i) -> bool:
+	return false
+
+
 static func is_water(terrain: DataEnums.Terrain) -> bool:
 	return terrain == DataEnums.Terrain.DEEP or terrain == DataEnums.Terrain.SHALLOWS or terrain == DataEnums.Terrain.BRACKISH
 

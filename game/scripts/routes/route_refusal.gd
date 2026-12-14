@@ -33,6 +33,8 @@ const TOOL: StringName = &"route_tool"
 const GLARE: StringName = &"route_glare"
 ## An item that starts a route this island does not offer (the binoculars where no cay is in sight).
 const NOT_HERE: StringName = &"route_not_here"
+## el-ciclon: the storm key's hurricane is warned or blowing: no route starts until it passes.
+const SEA_CLOSED: StringName = &"route_sea_closed"
 const NOT_NOW: StringName = &"not_now"
 ## DAY_PHASE_IS: one key per phase (DataEnums.DayPhase order), so each reads naturally.
 const PHASES: Array[StringName] = [&"route_dawn", &"route_day", &"route_dusk", &"route_night"]

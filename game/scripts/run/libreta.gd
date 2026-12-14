@@ -39,6 +39,9 @@ var slot: int = 0
 var entries: Array[Dictionary] = []
 ## The line written on land; empty until `write_landing`.
 var landing: Dictionary = {}
+## la-ruta-marcada: the farthest stop the top of a lookout has shown this player this run (0: none);
+## the route lists the forks up to it.
+var seen_to: int = 0
 # How many lines of each reacting kind are written, so the next one of a kind is another line.
 var _used: Dictionary[StringName, int] = {}
 # The deaths already mourned: a later arrival mourns only a new one.
@@ -53,6 +56,11 @@ static func open(seed_value: int, player_slot: int, from: DeathLines = null) -> 
 	made.slot = player_slot
 	made.lines = from if from != null else DeathLines.from_catalog(GameState.content, CONTENT_ID)
 	return made
+
+
+## la-ruta-marcada: a lookout's top showed this player the stops up to `index`; only raises.
+func see_ahead(index: int) -> void:
+	seen_to = maxi(seen_to, index)
 
 
 ## Seconds `text` stays on a card: 1 s plus 1 s per 15 characters.

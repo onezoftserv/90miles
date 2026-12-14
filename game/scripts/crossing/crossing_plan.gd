@@ -390,6 +390,17 @@ func _roll_extras(route: RouteData, rng: RandomNumberGenerator, tuning: Crossing
 		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
 		var sign_value: int = 1 if extra.randf() < 0.5 else -1
 		_add(at, CrossingBeat.Kind.FLOTSAM, sign_value * extra.randi_range(tuning.flotsam_lanes.x, tuning.flotsam_lanes.y), adrift)
+	# la-tromba: a waterspout only comes with a squall, rolled last so every draw above stays as it was.
+	var squally: bool = false
+	for item: RefCounted in events:
+		squally = squally or (item as CrossingBeat).kind == CrossingBeat.Kind.SQUALL
+	if squally and not slots.is_empty() and extra.randf() < clampf(tuning.waterspout_chance + tuning.waterspout_stage_chance * steps, 0.0, 1.0):
+		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
+		_add(at, CrossingBeat.Kind.ROCK, extra.randi_range(-2, 2), CrossingBeat.WATERSPOUT)
+	# el-sargazo: a sargassum mat, rolled after the waterspout for the same reason.
+	if not slots.is_empty() and extra.randf() < tuning.sargassum_chance:
+		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
+		_add(at, CrossingBeat.Kind.DEBRIS, extra.randi_range(-3, 3), CrossingBeat.SARGASSUM)
 
 
 # The middles of the gaps a beat may still take: between two neighbours at least twice the minimum

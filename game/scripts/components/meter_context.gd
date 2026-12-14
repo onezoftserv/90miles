@@ -55,6 +55,9 @@ var drying_fire: bool = false
 var still: bool = false
 ## la-orilla: the body ran out of energy in the water and floats until it has its breath back.
 var winded: bool = false
+## el-ciclon D7: health a second the weather takes from this body out in it (the hurricane's 0.5);
+## 0 under a roof, in a dry pit, down, a captive, at sea, and in every other weather.
+var storm_harm_per_s: float = 0.0
 
 
 ## Day phase, on land, not in shade.

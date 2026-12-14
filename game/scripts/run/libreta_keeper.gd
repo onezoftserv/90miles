@@ -9,6 +9,8 @@ extends Node
 ## player offline: it reads only what this peer's game already holds.
 ## Tests call `arrive`, `land` and `close_run` directly; the game reaches them through
 ## IslandTravel's `island_loaded` and `journey_landed` and the shell's run end.
+## la-ruta-marcada: it follows the island's lookouts and keeps in the libreta the farthest stop a
+## top has shown this peer's player (`Libreta.seen_to`), for the libreta page's route.
 
 signal line_written(entry: Dictionary)
 
@@ -192,6 +194,39 @@ func left_note() -> IslandSign:
 func _on_island_loaded(_loaded: SandbarIsland) -> void:
 	_place_note()
 	arrive()
+	_follow_lookouts()
+
+
+## la-ruta-marcada: the last stop the top of a lookout of `vantage` shows from island `index`: every
+## stop left from the lighthouse's, the next from a lesser one; `index` itself (nothing new) from none.
+static func seen_from(vantage: PoiData.Vantage, index: int) -> int:
+	match vantage:
+		PoiData.Vantage.ALL_CHAIN_ISLANDS:
+			return maxi(Journey.island_count(), index)
+		PoiData.Vantage.NEXT_ISLAND:
+			return mini(index + 1, maxi(Journey.island_count(), index))
+	return index
+
+
+# la-ruta-marcada: follows every lookout the island stands (it stands them before it is loaded), as the
+# HUD's journey words do, so what a top shows this peer's player is kept in the libreta.
+func _follow_lookouts() -> void:
+	if session == null or not is_instance_valid(session):
+		return
+	for child: Node in session.get_children():
+		var lookout := child as Lookout
+		if lookout != null and not lookout.looked_out.is_connected(_on_looked_out):
+			lookout.looked_out.connect(_on_looked_out.bind(lookout))
+
+
+# la-ruta-marcada: a player reached the top of `lookout`: this peer's player, standing on the island
+# (the players the HUD tells what the top shows), now knows the stops it shows, for the run.
+func _on_looked_out(_by_peer: int, _found: PackedStringArray, lookout: Lookout) -> void:
+	if not is_instance_valid(lookout) or session == null or not is_instance_valid(session) or not session.is_inside_tree():
+		return
+	if session.off_island(session.multiplayer.get_unique_id()):
+		return
+	book().see_ahead(seen_from(lookout.vantage, travel.history.current_index()))
 
 
 func _on_landed() -> void:

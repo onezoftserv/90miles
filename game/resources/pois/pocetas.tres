@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_rain"]
+script = ExtResource("2_spawn")
+ref_id = &"rain_cup"
+count = Vector2i(9, 9)
+per_cell = 3
+on_terrain = Array[int]([6])
+within_tiles = 3
+apart_tiles = 2
+group = &"pocetas"
+respawn = 1
+party_scaling_per_extra_player = 0.5
+
+[resource]
+script = ExtResource("1_poi")
+id = &"pocetas"
+name_es = "Las pocetas"
+name_en = "The rock pools"
+description_es = "Huecos en la piedra que guardan el agua del último aguacero. Caliente y con sabor a piedra, pero dulce. Después de cada turbonada se llenan otra vez."
+description_en = "Hollows in the rock that keep the water of the last downpour. Warm and tasting of stone, but fresh. After every squall they fill again."
+category = 1
+placement = 3
+min_distance_tiles = 10
+object_count = 3
+anchor_terrain = Array[int]([6])
+anchor_min_water_tiles = 2
+stands = true
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rain")])

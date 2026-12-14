@@ -50,6 +50,12 @@ func is_roofed(cell: Vector2i) -> bool:
 	return shaded.has(cell)
 
 
+## el-ciclon (weather-daynight "Hurricane boss"): a roofed cell, or a cell a pit shades whose ground
+## is not water now (the surge takes a pit on the beach and shelters no one in it).
+func is_sheltered(cell: Vector2i) -> bool:
+	return shaded.has(cell) or (structure_shade.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
+
+
 ## la-pala: a structure on `cell` starts (`on`) or stops shading it.
 func shade_by_structure(cell: Vector2i, on: bool) -> void:
 	var count: int = structure_shade.get(cell, 0) + (1 if on else -1)
