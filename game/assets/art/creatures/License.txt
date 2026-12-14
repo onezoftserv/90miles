@@ -51,3 +51,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: jet_ski.png (la moto, the border guard jet-ski, drawn by hand in four 32x16 frames side-on with the bow toward +x: a white and grey hull with a red stripe, two young riders in olive with caps and dark glasses, the front one on the handlebar; two idle frames bobbing 1 px and two running frames with stern spray and a bow wave; no mark, flag or lettering); jet_ski_frames.tres
+
+Work: 90 Millas sea snake (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the sea snake, the moray's seven 16x24 frames recoloured by hand into grey-blue and indigo bands: four of bubbles over its hole in the coral, then the banded head coming out in three steps to the open jaws); serpiente_frames.tres
+
+Work: 90 Millas boa (la-boa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boa.png (the majá, the moray's seven 16x24 frames recoloured by hand: four of leaves stirring in the scrub where it hides, then its tan head with brown blotches coming out in three steps to the open jaws); boa_frames.tres

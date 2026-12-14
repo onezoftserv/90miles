@@ -1,0 +1,54 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/serpiente_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_far_coral"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([3])
+island_indices = Array[int]([4, 5])
+terrain = Array[int]([12])
+count = Vector2i(1, 2)
+
+[sub_resource type="Resource" id="Resource_venom"]
+script = ExtResource("4_effect")
+kind = 4
+meter = 6
+amount = -25.0
+status = 3
+duration_s = 60.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"serpiente"
+name_es = "Serpiente de mar"
+name_en = "Sea snake (serpiente de mar)"
+sight_line_es = "Rayas negras en el coral... esa no es una morena. Ni la toques."
+sight_line_en = "Black bands in the coral... that's no moray. Don't even touch it."
+description_es = "Vive metía en el coral de los arrecifes lejanos, rayá como un aviso. Y es un aviso: la mordida casi ni se siente, pero el veneno te va comiendo la salud un minuto entero."
+description_en = "It lives tucked into the coral of the far reefs, banded like a warning. And it is one: the bite barely stings, but the venom eats at your health for a whole minute."
+hint_es = "Dale la vuelta al coral rayao o pasa agachao. Si te muerde, el noni le quita el veneno; la sábila no alcanza."
+hint_en = "Go around the banded coral or pass crouched. If it bites, noni clears the venom; aloe won't do it."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 12
+damage = 3.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 1.25
+domains = Array[int]([1])
+behavior = 2
+disposition = 0
+visibility = 1
+retreat_time_s = 30.0
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_far_coral")])
+windup_s = 0.8
+contact_effects = Array[ExtResource("4_effect")]([SubResource("Resource_venom")])
+drawn_shape = &"morena"
+hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"RISE": &"moray_rise",
+&"SINK": &"moray_bite"
+})
