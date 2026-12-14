@@ -21,13 +21,13 @@
 
 - [x] 3.1 The hand source `tools/art/fixes/creatures/perro_jibaro.png` (D15): recoloured from the stray dog, then the growl, crouch and den frames fixed by hand. Build it with a temporary recipe and append the recipe row. Verify: the builder accepts it (palette, alpha, outline) and `python -I tools/art/test_creatures.py` passes.
 - [x] 3.2 `perro_jibaro_frames.tres` (idle, move, growl, set, den; feast, calm and cowed on the den cells), the creature file's frames, and the `creature_art.tres` entry plus the art tests' lists and counts. Verify: the art GUT tests and `tools/art/check.py` pass.
-- [ ] 3.3 The libreta note row in `apuntes.tres` (D16: aware GROWL, STALK, SET, DART, BACK; mark SET) and the feat line in `feat_lines.tres`. Verify: the album and apuntes tests pass, a `test_la_jauria.gd` case reads the note's row and the feat, and a `test_la_jauria_solo.gd` case (the keeper needs the shell) shows the mark over a crouching dog only.
+- [x] 3.3 The libreta note row in `apuntes.tres` (D16: aware GROWL, STALK, SET, DART, BACK; mark SET) and the feat line in `feat_lines.tres`. Verify: the album and apuntes tests pass, a `test_la_jauria.gd` case reads the note's row and the feat, and a `test_la_jauria_solo.gd` case (the keeper needs the shell) shows the mark over a crouching dog only.
 - [ ] 3.4 Group checks: import twice, smoke, and the art and album GUT tests pass.
 
 ## 4. Solo and co-op
 
-- [ ] 4.1 `test_la_jauria_solo.gd`: on a real resort through the session, with one offline player. The dogs stand by the shed, growl and drive the player off by day, hunt and bite by night, the shallows end the hunt, a fish in hand is taken, and two kills break the pack and write the feat. Verify: it passes.
-- [ ] 4.2 `test_la_jauria_net.gd`: host and client. A client draws the host's DEN, GROWL, SET and FEAST, a client's player is bitten on the host (the meters sync), and a client hands meat over (gone from the client's player's bag, the dog in FEAST on every peer). Verify: it passes.
+- [x] 4.1 `test_la_jauria_solo.gd`: on a real resort through the session, with one offline player. The dogs stand by the shed, growl and drive the player off by day, hunt and bite by night, the shallows end the hunt, a fish in hand is taken, and two kills break the pack and write the feat. Verify: it passes.
+- [x] 4.2 `test_la_jauria_net.gd`: host and client. A client draws the host's DEN, GROWL, SET and FEAST, a client's player is bitten on the host (the meters sync), and a client hands meat over (gone from the client's player's bag, the dog in FEAST on every peer). Verify: it passes.
 - [ ] 4.3 Group checks: import twice, smoke, and the three `test_la_jauria*` scripts with `test_el_hotel*` pass. The storm tests that pin the standard key still pass.
 
 ## 5. Run bot, bands and docs
