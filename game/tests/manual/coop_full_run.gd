@@ -116,6 +116,8 @@ var done: bool = false
 var settings_path: String = ""
 var _keep_up: bool = false
 var _hooks_held: bool = false
+# Host: the creatures held still while the views are taken, with the process mode each had.
+var _held_creatures: Dictionary[Creature, Node.ProcessMode] = {}
 var _last_frame_ms: int = 0
 # Host: the serial of the last task handed out; the routes already taken.
 var _ask_serial: int = 0
@@ -516,6 +518,7 @@ func _compare(label: String) -> void:
 	# No hook writes while the views are taken, and the last hook's effect has had a resync (the
 	# crossing's is every second) to reach the clients.
 	_hooks_held = true
+	_hold_creatures(true)
 	# Each peer runs its clock on its own frames, and Godot caps a long frame's step at 8 physics
 	# ticks, so a client that spends seconds making an island falls behind the host until the next
 	# resync (every 10 s ashore): a CI run's late joiner was 5.1 s behind at island 5's arrival. The
@@ -531,6 +534,7 @@ func _compare(label: String) -> void:
 		var got: Variant = await _wait_flag("snap_c%d_%s" % [each, label], 20.0)
 		if got != null:
 			theirs[each] = got
+	_hold_creatures(false)
 	_hooks_held = false
 	_flag("snap_host_" + label, mine)
 	# A view taken in a client's long frame (an island being made) can miss the last unreliable
@@ -549,6 +553,23 @@ func _compare(label: String) -> void:
 	for each: int in theirs:
 		var diffs: PackedStringArray = _diff(mine, theirs[each] as Dictionary)
 		_check("host and client %d agree at %s" % [each, label], diffs.is_empty(), "; ".join(diffs.slice(0, 12)) + (" (+%d more)" % (diffs.size() - 12) if diffs.size() > 12 else ""))
+
+
+## Host: while the views are taken no creature acts. A bite between the host's view and a client's is
+## a race of the two views, not a replication fault: a night landing on the island 4 reef among land
+## crabs (5 a bite, every second) bit a player standing still through both takes. A creature's last
+## move has the views' wait to reach the clients; released, each goes on as it was.
+func _hold_creatures(on: bool) -> void:
+	if on:
+		for creature: Creature in _creatures():
+			if not _held_creatures.has(creature):
+				_held_creatures[creature] = creature.process_mode
+				creature.process_mode = Node.PROCESS_MODE_DISABLED
+		return
+	for creature: Creature in _held_creatures:
+		if is_instance_valid(creature):
+			creature.process_mode = _held_creatures[creature]
+	_held_creatures.clear()
 
 
 ## Client: answers every snapshot request that names it and that it has not answered, at once.
