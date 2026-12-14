@@ -44,9 +44,14 @@ The picture SHALL draw the living players, in the summary's order, each in their
 ## MODIFIED Requirements
 
 ### Requirement: The ending scene
-A run that lands or ends as `devuelto` SHALL get its ending by the design's order (devuelto, then solo for one survivor, then los que llegamos). Its handwritten scene, an ENDING dialogue file whose first line is the title, SHALL open the landing card before the libreta, written over the ending's picture when it has one ("The ending's picture"). For `devuelto` the scene SHALL be the whole card, under the heading "Devuelto". A player dead at a landing SHALL see no card.
+A run that lands or ends as `devuelto` SHALL get its ending by the design's order (devuelto, el niño, solo for one survivor, todos, los que llegamos). Its handwritten scene, an ENDING dialogue file whose first line is the title, SHALL open the landing card before the libreta, written over the ending's picture when it has one ("The ending's picture"). For `devuelto` the scene SHALL be the whole card, under the heading "Devuelto". A player dead at a landing SHALL see no card. A scene line that names conditions SHALL show only when they hold against the run's flags at its end (a flag set, a quest done, all of, any of, each one negated or not); a line with none always shows.
 
 #### Scenario: A lone balsero lands
 - **GIVEN** one offline player whose final crossing ends with them alive
 - **WHEN** the summary shows
 - **THEN** the card opens on "Solo." before the libreta is read back
+
+#### Scenario: A line that waits for a flag
+- **GIVEN** a scene line that shows only while `almendron_a_bordo` is set
+- **WHEN** one offline player lands after crossing in the almendrón, and another lands having never used it
+- **THEN** the first card shows the line and the second does not

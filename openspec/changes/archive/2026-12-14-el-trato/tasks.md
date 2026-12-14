@@ -29,5 +29,5 @@
 
 ## 6. Checks
 
-- [ ] 6.1 Import twice clean; smoke; the four headless launches with no ERROR lines
-- [ ] 6.2 The capture, ending, Marisol, el-acta and la-farera test files, and `test_run_bot`
+- [x] 6.1 Import twice clean; smoke; the four headless launches with no ERROR lines (here and in #242's CI, 2026-12-14)
+- [x] 6.2 The capture, ending, Marisol, el-acta and la-farera test files, and `test_run_bot` (75 related files, 605 tests, after main's #233 merged in; the full suite green in #242's CI)
