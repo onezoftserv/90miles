@@ -73,8 +73,11 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	var glyph_terrain: Dictionary[String, DataEnums.Terrain] = {}
 	for terrain_id: int in TERRAIN_GLYPHS:
 		glyph_terrain[TERRAIN_GLYPHS[terrain_id]] = terrain_id as DataEnums.Terrain
-	for glyph: String in LANDING_GLYPHS + RAFT_GLYPH + PALM_GLYPH:
-		glyph_terrain[glyph] = T.BEACH
+	# la-boya: the landing and the raft's site stand on the chain's landing ground (beach on every island
+	# but the buoy, whose text alone changes); palms stand on sand everywhere.
+	for glyph: String in LANDING_GLYPHS + RAFT_GLYPH:
+		glyph_terrain[glyph] = chain.landing_terrain
+	glyph_terrain[PALM_GLYPH] = T.BEACH
 	# The bench glyph stands for its one cell, so it carries that cell's ground.
 	if bench.x >= 0:
 		glyph_terrain[BENCH_GLYPH] = placer.terrain[grid.index_of(bench)] as DataEnums.Terrain

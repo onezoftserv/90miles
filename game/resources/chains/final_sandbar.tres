@@ -50,7 +50,8 @@ generation_overrides = Dictionary[StringName, Variant]({
 &"landing_terrain": 15,
 &"layout_rule": 16,
 &"poi_count": Vector2i(2, 2),
-&"raft_site_walk_s": Vector2(0.25, 0.6),
+&"raft_site_beside_water": true,
+&"raft_site_walk_s": Vector2(0.25, 1),
 &"rolled_poi_count": Vector2i(0, 0),
 &"shallows_width_tiles": Vector2i(1, 1)
 })

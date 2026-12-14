@@ -159,6 +159,10 @@ enum ShapeTurns { ARC, HOOK, ESE }
 @export var landing_spread_tiles: int = 5
 ## Seconds a lone arrival walks to the raft site (min, max).
 @export var raft_site_walk_s: Vector2 = Vector2(0.5, 3.0)
+## la-boya: the raft site stands on a cell beside the shallows (the raft tied alongside the buoy), so
+## the raft's work point, on its landward side, never falls on the deck's middle where the mast stands.
+## Off on every other island, whose raft sites are drawn as before.
+@export var raft_site_beside_water: bool = false
 ## Seconds a lone arrival walks to the farthest land (min, max).
 @export var far_end_walk_s: Vector2 = Vector2(0.0, 60.0)
 ## POI id -> seconds a lone arrival walks to its anchor (min, max).
