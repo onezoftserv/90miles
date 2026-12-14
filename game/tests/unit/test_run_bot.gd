@@ -60,6 +60,7 @@ extends GutTest
 ## that tree 16 win; seed 7 meets every band of this file: 6 islands in 2,899 game s, 4 long stays of
 ## 442 s or more, 7 mends, lowest thirst 46 (seeds 9 and 14 have 6 long stays but 10 mends, one under
 ## the cap). It was 1.
+## Checked 2026-12-14 (la-pesca-del-bot, the careful bot fishes and roasts): CHECK_PENDING
 const SEED: int = 7
 
 

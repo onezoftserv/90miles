@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--fish=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
@@ -14,6 +14,10 @@ extends Node
 ## agua-dulce: --water=0|1 turns the water techniques off or on for every policy (RunBot.water); each
 ## run also prints a "RUNBOT water ..." line: stills set, still cups taken, cups distilled, fires lit and
 ## the thirst each kind of item gave (`drank=coco:120,rain_cup:50,...`).
+## la-pesca-del-bot: --fish=0|1 turns fishing and roasting off or on for every policy (RunBot.fish; by
+## default the careful player and the rusher do it); each run also prints a "RUNBOT food ..." line:
+## spears made, fish caught on the line and with the spear, seconds fished, pieces roasted, fires lit
+## to roast, and raw and roasted pieces eaten.
 
 var seeds: int = 5
 var from: int = 1
@@ -41,6 +45,8 @@ var norte_hurry: bool = false
 ## el-recado: the careful bot sets and waits for a still only for cups due before the grey sky
 ## (RunBot.norte_read, on by default); --norte-read=0 is el-norte's old bot.
 var norte_read: bool = true
+## la-pesca-del-bot: -1 the policy's own fishing and roasting, 0 none, 1 always (RunBot.fish).
+var fish: int = -1
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
 var _kept: Array[Resource] = []
 
@@ -74,6 +80,8 @@ func _ready() -> void:
 			heading = arg.trim_prefix("--heading=")
 		elif arg.begins_with("--norte-read="):
 			norte_read = int(arg.trim_prefix("--norte-read=")) != 0
+		elif arg.begins_with("--fish="):
+			fish = int(arg.trim_prefix("--fish="))
 		elif arg.begins_with("--norte-hurry="):
 			norte_hurry = int(arg.trim_prefix("--norte-hurry=")) != 0
 		elif arg == "--verbose":
@@ -148,6 +156,7 @@ func _main() -> void:
 				bot.heading = heading
 				bot.norte_hurry = norte_hurry
 				bot.norte_read = norte_read
+				bot.fish = fish
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
 				report["wall_ms"] = Time.get_ticks_msec() - started
@@ -161,6 +170,8 @@ func _main() -> void:
 				for id: Variant in drank_ids:
 					sips.append("%s:%d" % [id, roundi(float(drank[id]))])
 				print("RUNBOT water seed=%d players=%d stills=%d still_cups=%d distilled=%d fires=%d well_cups=%d drank=%s" % [run_seed, party, int(made.get("stills", 0)), int(made.get("still_cups", 0)), int(made.get("distilled", 0)), int(made.get("fires", 0)), int(made.get("well_cups", 0)), ",".join(sips)])
+				var food: Dictionary = report.get("food", {})
+				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))

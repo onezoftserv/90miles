@@ -26,11 +26,23 @@ extends RefCounted
 ## drink, distils seawater with the jug over the pot on a fire, lighting a fogatica for it when it
 ## has to. The novice does not know any of it.
 ##
+## la-pesca-del-bot (2026-12-14): a player who `knows_fish` (the careful one and the rusher by default;
+## `--fish=`) fishes from the shore when it wants food and nothing else is in reach: with a line in its
+## bags it stands where deep water lies within the line's reach and holds the work, with a spear it
+## stands in the wading water and strikes. A need ends at the first fish; the careful player also
+## fishes for its spare food, but only while its raft is ready and the launch has to wait (a lookout
+## sees it, a squall is about) and never once the norte has spoken, and each island gives it a few
+## minutes of fishing at most. The careful player picks up a line or a spear lying where it knows, or
+## makes a spear at the island's bench with its knife and a driftwood the raft does not need. Raw fish
+## and crab go on the sticks of a burning fire (a-la-brasa) before they are eaten, roasted ones before
+## raw ones; the careful player lights a fogatica just for them only with wood to spare and no patrol's
+## light near, and roasts spares only on a fire already burning (smoke draws the boats).
+##
 ## Not modelled (see openspec/changes/archive/2026-12-10-run-bot/design.md): exploring an island the player has not
 ## seen (the bot knows where everything lies), reading time, menus, human aim and reaction beyond
 ## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire
-## (other than lighting one to distil), rain catchers, fittings, the secret cay, trading and talking
-## to NPCs.
+## (other than lighting one to distil or to roast), rain catchers, fittings, the secret cay, trading
+## and talking to NPCs.
 
 enum Policy { ATTENTIVE, RUSHER, IDLE, NOVICE }
 
@@ -80,7 +92,7 @@ const STILL_CLEAR_PX: float = 3.5 * TILE
 const STILL_PRESS_CLEAR_PX: float = 2.0 * InteractionPicker.REACH_PX + 4.0
 ## The tasks that go to a ground cell to make something there: a cell one of them is headed for is
 ## taken for the others, so two never plan the same cell.
-const GROUND_TASKS: Array[StringName] = [&"still", &"fire"]
+const GROUND_TASKS: Array[StringName] = [&"still", &"fire", &"fish"]
 ## A run that is still going after this much game time is reported as stalled.
 const DEADLINE_S: float = 7200.0
 ## A task that takes longer than this is dropped and its target is not tried again on this island.
@@ -98,7 +110,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"heading"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"heading", &"roast", &"craft"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -125,6 +137,17 @@ const BLOCK_TILES: int = 10
 ## la-medida: the two keepsakes a max-meta run carries (the ones that save a run most: a
 ## stand-up once a crossing, and 25% less raft damage).
 const META_KEEPSAKES: Array[StringName] = [&"medalla_caridad", &"nudo_pescador"]
+## la-pesca-del-bot: the spear the careful player makes at a bench to fish with.
+const SPEAR_RECIPE: StringName = &"spear"
+## Seconds of fishing an island gives at most, and seconds without a fish that end it there.
+const FISH_BUDGET_S: float = 150.0
+const FISH_DRY_S: float = 60.0
+## Energy a spear strike wants in hand (the strike's own and a margin); the line costs none.
+const SPEAR_ENERGY_AT: float = 10.0
+## A fishing spot keeps this far from a creature that stings or pinches (an urchin field, a man o' war).
+const FISH_HAZARD_TILES: float = 2.5
+## A burning fire farther than this is not walked to just to roast.
+const ROAST_FIRE_TILES: float = 20.0
 
 
 class Agent extends RefCounted:
@@ -156,6 +179,8 @@ class Agent extends RefCounted:
 	var sneaking: bool = false
 	## los-cuatro: the game second its hiding place is checked again.
 	var check_at_s: float = 0.0
+	## la-pesca-del-bot: what a task is for (a fire lit to roast, fishing for spares rather than a need).
+	var purpose: StringName = &""
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -174,6 +199,11 @@ var norte_hurry: bool = false
 ## (NorteTuning.seconds_to_clouds), as a person who reads that line would. false (`--norte-read=0`,
 ## el-norte's old bot) waits for any cup due before nightfall.
 var norte_read: bool = true
+## la-pesca-del-bot: -1 plays the policy's own knowledge of fishing and roasting (the careful player
+## and the rusher), 0 never fishes or roasts, 1 always does (`--fish=0|1`).
+var fish: int = -1
+## Whether this run fishes and roasts (set from `fish` and the policy).
+var knows_fish: bool = false
 var players: int = 1
 var run_seed: int = 1
 ## el-faro: the heading at a fork (the table's --heading): "first" keeps the deal's first offer and
@@ -298,6 +328,17 @@ var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "dis
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
+# la-pesca-del-bot: what fishing and roasting gave this run; the seconds fished on this island, the
+# seconds since its last fish, the game second before which it is not tried again, the cells where
+# the hand did nothing, and the ids that came off the sticks roasted.
+var _food_counts: Dictionary[String, int] = {"spears": 0, "fish_line": 0, "fish_spear": 0, "fish_s": 0, "roasted": 0, "roast_fires": 0, "ate_raw": 0, "ate_roasted": 0}
+var _fish_s: float = 0.0
+var _fished_s: float = 0.0
+var _fish_dry_s: float = 0.0
+var _fish_after_s: float = 0.0
+var _bad_cells: Dictionary[Vector2i, bool] = {}
+var _roasted_ids: Dictionary[StringName, bool] = {}
+var _roast_after_s: float = 0.0
 
 
 static func policy_of(name: String) -> Policy:
@@ -317,6 +358,7 @@ func play(host: Node, with_seed: int, with_policy: Policy, with_players: int = 1
 	if sight >= 0.0:
 		sight_tiles = sight
 	knows_water = policy == Policy.ATTENTIVE if water < 0 else water == 1
+	knows_fish = (policy == Policy.ATTENTIVE or policy == Policy.RUSHER) if fish < 0 else fish == 1
 	await _start()
 	while not _over:
 		await _ashore()
@@ -499,6 +541,7 @@ func _finish() -> void:
 		cause = "stalled: " + _stalled
 	elif _stopped:
 		cause = "stopped"
+	_food_counts["fish_s"] = roundi(_fished_s)
 	var mends: int = 0
 	var builds: int = 0
 	for stop: Dictionary in _stops:
@@ -509,6 +552,7 @@ func _finish() -> void:
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
+		"food": _food_counts.duplicate(),
 	}
 
 
@@ -583,6 +627,11 @@ func _step() -> void:
 		fire.advance(delta)
 		if is_instance_valid(fire) and not fire.is_queued_for_deletion() and fire.pot != null:
 			fire.pot.hot = fire.pot.is_hot()
+	# a-la-brasa: the sticks over every burning fire roast (their own frame is paused with the tree).
+	for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var burning := node as Fire
+		if burning != null and not burning.is_queued_for_deletion() and burning.roast != null:
+			burning.roast.advance(delta)
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
 	for node: Node in shell.crossings.duplicate():
@@ -744,6 +793,11 @@ func _enter_island() -> void:
 	_still_after_s = 0.0
 	_still_of.clear()
 	_launch_wanted_s = -100.0
+	_fish_s = 0.0
+	_fish_dry_s = 0.0
+	_fish_after_s = 0.0
+	_roast_after_s = 0.0
+	_bad_cells.clear()
 	var raft := _raft()
 	_stop = {
 		"index": shell.travel.history.current_index(), "id": String(shell.travel.history.current_id()),
@@ -1250,6 +1304,7 @@ func _clear(agent: Agent) -> void:
 	agent.running = false
 	agent.sneaking = false
 	agent.check_at_s = 0.0
+	agent.purpose = &""
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
 		# agua-dulce: nothing stays in hand between tasks (a jug in hand would offer a still).
@@ -1282,6 +1337,9 @@ func _choose(agent: Agent) -> void:
 		# Nothing to drink can be had now: no task is dropped for it again for a while.
 		agent.dry_until_s = game_s + 20.0
 	if meters.hunger < eat_at and _feed(agent, DataEnums.Meter.HUNGER):
+		return
+	# la-pesca-del-bot: nothing to eat in reach: a fish from the water, with what is carried.
+	if meters.hunger < eat_at and _fish(agent, false):
 		return
 	# Energy comes back only with a meal (10 each); with none a body crawls and cannot swim.
 	# A meal that is also the island's water (a coconut) is not spent on energy alone while neither
@@ -1346,6 +1404,15 @@ func _knife_wanted(agent: Agent) -> bool:
 func _feed(agent: Agent, meter: DataEnums.Meter) -> bool:
 	var slot: int = _carried_source(agent.body, meter)
 	var use: int = _source_use
+	# la-pesca-del-bot: raw fish or crab goes on a burning fire first; the careful player lights one
+	# for it (with wood to spare) only when hungry or spent, not to top up. A top-up never eats raw
+	# what a fire could roast later; a need eats it raw when there is no fire to roast it on.
+	if slot >= 0 and meter == DataEnums.Meter.HUNGER and _roasts(ItemUser.item_at(agent.body, slot)):
+		var need: bool = agent.body.meters.hunger < eat_at or agent.body.meters.energy < energy_at
+		if _roast(agent, policy == Policy.ATTENTIVE and need):
+			return true
+		if knows_fish and not need:
+			return false
 	if slot >= 0 and use == _use_index(ItemUser.item_at(agent.body, slot), meter):
 		_begin_use(agent, slot, use)
 		return true
@@ -1574,6 +1641,14 @@ func _stock(agent: Agent) -> bool:
 			if item != null:
 				_begin_pickup(agent, item)
 				return true
+	# la-pesca-del-bot: raw food carried goes on a fire already burning (roasted, it keeps twice as
+	# long); a line or a spear comes along; spare food from the water while the launch must wait.
+	if knows_fish and _roast(agent, false):
+		return true
+	if knows_fish and _fishing_tool(agent):
+		return true
+	if _spares_short(agent) and not _launch_ready() and _fish(agent, true):
+		return true
 	return false
 
 
@@ -1979,6 +2054,12 @@ func _run_task(agent: Agent) -> void:
 			_take_still_down_here(agent)
 		&"fire":
 			_light_here(agent)
+		&"fish":
+			_fish_here(agent)
+		&"roast":
+			_roast_here(agent)
+		&"craft":
+			_craft_here(agent)
 		&"distil":
 			_distil_here(agent)
 		&"wait":
@@ -2011,6 +2092,9 @@ func _launch(agent: Agent) -> void:
 	if agent.wait_s >= 3.0:
 		agent.wait_s = 0.0
 		var needy: bool = (body.meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)) or ((body.meters.hunger < eat_at or body.meters.energy < energy_at) and _has_source(agent, DataEnums.Meter.HUNGER))
+		# la-pesca-del-bot: hungry with a line or a spear, or (careful) short of spare food while the
+		# launch must wait anyway: off to the water.
+		needy = needy or (body.meters.hunger < eat_at and _can_fish(agent)) or (policy == Policy.ATTENTIVE and _spares_short(agent) and not _launch_ready() and _can_fish(agent))
 		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
 			_clear(agent)
 			return
@@ -2556,8 +2640,12 @@ func _light_here(agent: Agent) -> void:
 		_note("peer %d: no fire at %s" % [agent.peer, _cell(body.global_position)])
 	else:
 		_bot_fires.append(made)
-		_water_counts["fires"] += 1
-		_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
+		if agent.purpose == &"roast":
+			_food_counts["roast_fires"] += 1
+			_note("peer %d: fogatica lit to roast at %s" % [agent.peer, _cell(body.global_position)])
+		else:
+			_water_counts["fires"] += 1
+			_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
 	_clear(agent)
 
 
@@ -2687,6 +2775,380 @@ func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
 			seen[next] = true
 			queue.append(next)
 	return Vector2.INF
+
+
+# --- la-pesca-del-bot: fishing and roasting -----------------------------------------------------
+
+# Whether `item` is raw food that roasts on a fire's sticks (a-la-brasa: it names a cooked form).
+func _roasts(item: ItemData) -> bool:
+	return item != null and not item.cooks_into.is_empty() and item.tags.has(DataEnums.ItemTag.FOOD)
+
+
+# The slot of a raw piece `body` carries that roasts (not rotten, not a kind it leaves alone), or -1;
+# with `id`, only that kind.
+func _raw_slot(body: PlayerBody, id: StringName = &"") -> int:
+	for index: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, index)
+		if item == null or not _roasts(item) or _shunned(item) or _spoil_state(body, index) == Spoilage.State.PODRIDO:
+			continue
+		if id.is_empty() or item.id == id:
+			return index
+	return -1
+
+
+# The burning fire nearest `agent` whose sticks it can use now: pieces on them (to wait out and take
+# off), or bare sticks for the raw food it carries. A pot standing empty on it comes
+# off first. Null for none within ROAST_FIRE_TILES.
+func _roast_fire(agent: Agent) -> Fire:
+	var body := agent.body
+	var best: Fire = null
+	var best_d: float = ROAST_FIRE_TILES * TILE
+	for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var fire := node as Fire
+		# A burning fire is seen from afar: no sight check, only a fire that failed and another's claim.
+		if fire == null or fire.is_queued_for_deletion() or not fire.lit or fire.roast == null or _bad.has(fire.get_instance_id()):
+			continue
+		if int(_claims.get(fire.get_instance_id(), agent.peer)) != agent.peer:
+			continue
+		if fire.pot != null and fire.pot.mounted and not fire.pot.ids().is_empty():
+			continue
+		# Pieces on the sticks are seen to (waited out, taken off); bare sticks take what is carried.
+		var sticks: Asador = fire.roast
+		var usable: bool = sticks.count > 0 or _raw_slot(body) >= 0
+		var d: float = body.global_position.distance_to(fire.global_position)
+		if usable and d < best_d:
+			best = fire
+			best_d = d
+	return best
+
+
+# Roast what is carried: walk to a burning fire's sticks; with `light` (the careful player, hungry)
+# and none near, light a fogatica for it when the island has fuel to spare (driftwood beyond what the
+# raft wants, carried or lying where it knows), gathering two sticks and tinder first, and no patrol's
+# light is near (the smoke draws the boats).
+func _roast(agent: Agent, light: bool) -> bool:
+	if not knows_fish:
+		return false
+	var body := agent.body
+	var fire: Fire = _roast_fire(agent)
+	if fire != null:
+		_begin(agent, &"roast", fire, fire.global_position)
+		if agent.task == &"roast":
+			_claims[fire.get_instance_id()] = agent.peer
+		return agent.task == &"roast"
+	if not light or _raw_slot(body) < 0 or game_s < _roast_after_s or _boat_near(body):
+		return false
+	var recipe := GameState.content.get_entry(&"recipes", FIRE_RECIPE) as RecipeData
+	var sticks: int = int(recipe.inputs.get(DRIFTWOOD, 2))
+	if not _fuel_to_spare(agent, sticks):
+		return false
+	if body.inventory.count_id(DRIFTWOOD) < sticks:
+		var wood := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == DRIFTWOOD)
+		if wood == null:
+			return false
+		_begin_pickup(agent, wood)
+		return agent.task == &"pickup"
+	if body.inventory.count_tag(DataEnums.ItemTag.TINDER) <= 0:
+		var tinder := _nearest_pickup(agent, func(found: WorldItem) -> bool:
+			var item: ItemData = body.inventory.item_for(found.item_id)
+			return item != null and item.tags.has(DataEnums.ItemTag.TINDER))
+		if tinder == null:
+			return false
+		_begin_pickup(agent, tinder)
+		return agent.task == &"pickup"
+	# Friction costs energy; with none to spare the raw piece is eaten raw.
+	if body.inventory.capability_slot(recipe.fast_tool) < 0 and body.meters.energy < recipe.ground_energy + 1.0:
+		return false
+	var at: Vector2 = _ground_spot(body.global_position, recipe, false)
+	if at == Vector2.INF:
+		_roast_after_s = game_s + 30.0
+		return false
+	_begin(agent, &"fire", null, at)
+	if agent.task == &"fire":
+		agent.purpose = &"roast"
+		return true
+	_roast_after_s = game_s + 30.0
+	return false
+
+
+# Whether the island has `sticks` driftwood beyond what the raft wants (a mend kit's two, or what its
+# site still needs): carried by the party or lying where `agent` knows and nobody else is going.
+func _fuel_to_spare(agent: Agent, sticks: int) -> bool:
+	var wood: int = 0
+	for other: Agent in agents:
+		if _acting(other):
+			wood += other.body.inventory.count_id(DRIFTWOOD)
+	for node: Node in session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and item.item_id == DRIFTWOOD and _free_for(agent, item):
+			wood += item.count
+	var wanted: int = 2
+	var site := _site()
+	if site != null:
+		wanted = int(site.stage_missing_items().get(DRIFTWOOD, 0))
+	return wood - wanted >= sticks
+
+
+# At the sticks: what is done (or left on a dead fire) comes off; the raw piece in hand goes on; the
+# roast is waited out, a stick on the fire when it burns low and there is wood to spare. A thirst that
+# has a drink in reach ends the wait (the pieces stay on the sticks for later).
+func _roast_here(agent: Agent) -> void:
+	var body := agent.body
+	var fire := agent.target as Fire
+	if not is_instance_valid(fire) or fire.is_queued_for_deletion() or fire.roast == null:
+		_clear(agent)
+		return
+	var sticks: Asador = fire.roast
+	body.intent = MoveIntent.new()
+	if sticks.count > 0 and (sticks.cooked or not fire.lit):
+		body.held_slot = -1
+		var id: StringName = sticks.yield_id()
+		var before: int = body.inventory.count_id(id)
+		var done: bool = sticks.cooked
+		sticks.take(body)
+		var took: int = body.inventory.count_id(id) - before
+		if done and took > 0:
+			_food_counts["roasted"] += took
+			_roasted_ids[id] = true
+			_note("peer %d: %d %s off the fire" % [agent.peer, took, id])
+		if not fire.lit or took <= 0:
+			_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	if not fire.lit:
+		_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	# The pot and the sticks never share a fire: an empty pot comes back to the bag.
+	if fire.pot != null and fire.pot.mounted:
+		if not fire.pot.ids().is_empty() or not fire.pot.take_back(body):
+			_bad[fire.get_instance_id()] = true
+			_clear(agent)
+			return
+	var raw: int = _raw_slot(body, sticks.item_id if sticks.count > 0 else &"")
+	if raw >= 0 and not sticks.cooked and sticks.count < sticks.slots():
+		body.held_slot = raw
+		var id: StringName = body.inventory.slots[raw].item_id
+		if sticks.point_prompt(body) == Asador.PROMPT_PUT and sticks.put_from(body):
+			_note("peer %d: %s %s on the sticks" % [agent.peer, sticks.count, id])
+		body.held_slot = -1
+	if sticks.count <= 0:
+		_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	if body.meters.thirst < drink_at and game_s >= agent.dry_until_s and _has_source(agent, DataEnums.Meter.THIRST):
+		_clear(agent)
+		return
+	if fire.low and body.inventory.count_id(DRIFTWOOD) > 0 and _wood_to_spare(agent):
+		fire.feed(body)
+
+
+# Whether `agent` could fish now: a run that fishes, this island's fishing not spent, a line or a
+# spear in the bags, and room in them for a fish (one that does not fit is lost, the use with it).
+func _can_fish(agent: Agent) -> bool:
+	if not knows_fish or game_s < _fish_after_s:
+		return false
+	var body := agent.body
+	if body.inventory.room_for(Spoilage.tuning().cast_item_id) != Inventory.Room.ROOM_OK:
+		return false
+	return body.inventory.capability_slot(DataEnums.Capability.LINE_FISH) >= 0 or body.inventory.capability_slot(DataEnums.Capability.SPEAR_FISH) >= 0
+
+
+# The careful player's spares: a ready raft, no norte heard, and less spare food than it likes (a
+# coconut counts once, as in `_stock`).
+func _spares_short(agent: Agent) -> bool:
+	if not knows_fish or policy != Policy.ATTENTIVE or _raft() == null or sky.norte >= 1:
+		return false
+	var body := agent.body
+	return _carried_units(body, DataEnums.Meter.HUNGER) < spare_food + _carried_units(body, DataEnums.Meter.THIRST)
+
+
+# Goes fishing with what is carried: the line where deep water is in its reach, else the spear in the
+# wading water. `for_spares` fishing goes on until the spares are in the bag or the launch can go; a
+# need ends at the first fish. False with no tool, no spot, or this island's fishing spent.
+func _fish(agent: Agent, for_spares: bool) -> bool:
+	if not _can_fish(agent):
+		return false
+	var body := agent.body
+	for capability: DataEnums.Capability in [DataEnums.Capability.LINE_FISH, DataEnums.Capability.SPEAR_FISH]:
+		var slot: int = body.inventory.capability_slot(capability)
+		if slot < 0:
+			continue
+		if capability == DataEnums.Capability.SPEAR_FISH and body.meters.energy < SPEAR_ENERGY_AT:
+			continue
+		var at: Vector2 = _fish_spot(agent, capability)
+		if at == Vector2.INF:
+			continue
+		_begin(agent, &"fish", null, at)
+		if agent.task != &"fish":
+			# No way there: that cell is not tried again on this island.
+			_bad_cells[_cell(at)] = true
+			return false
+		agent.slot_id = body.inventory.slots[slot].item_id
+		agent.purpose = &"spares" if for_spares else &"need"
+		if trace:
+			_note("peer %d: fish (%s) with %s at %s" % [agent.peer, agent.purpose, agent.slot_id, _cell(at)])
+		return true
+	# Nowhere to fish with what is carried (or no strength for the spear): not tried again for a while.
+	_fish_after_s = game_s + 30.0
+	return false
+
+
+# The nearest cell `agent` can fish from with `capability`: for the line, dry ground with deep water
+# within the line's reach; for the spear, the spear's wading water. Never a cell the hand did nothing
+# on, one another agent is headed for, or one near a creature that stings or pinches. INF for none.
+func _fish_spot(agent: Agent, capability: DataEnums.Capability) -> Vector2:
+	var tuning: FoodTuning = Spoilage.tuning()
+	var hazards: Array[Vector2] = []
+	for node: Node in session.entities.get_children():
+		var creature := node as Creature
+		if creature != null and not creature.is_queued_for_deletion() and creature.data.damage > 0.0 and (creature.brain is StaticHazard or creature.brain is DriftTrap or creature.brain is NightThief):
+			hazards.append(creature.position)
+	for other: Agent in agents:
+		if other != agent and other.task == &"fish":
+			hazards.append(other.goal)
+	var reach: int = maxi(tuning.line_reach_tiles, 0)
+	return _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
+		if _bad_cells.has(cell):
+			return false
+		var ground: DataEnums.Terrain = session.terrain.terrain_at(cell)
+		if capability == DataEnums.Capability.SPEAR_FISH:
+			if not tuning.spear_terrain.has(ground):
+				return false
+		else:
+			if TerrainQuery.is_water(ground):
+				return false
+			var deep: bool = false
+			for dy: int in range(-reach, reach + 1):
+				for dx: int in range(-reach, reach + 1):
+					if session.terrain.terrain_at(cell + Vector2i(dx, dy)) == DataEnums.Terrain.DEEP:
+						deep = true
+			if not deep:
+				return false
+		for spot: Vector2 in hazards:
+			if spot.distance_to(_center(cell)) <= FISH_HAZARD_TILES * TILE:
+				return false
+		return true)
+
+
+# At the fishing spot: the tool in hand, the hand's hold (HandWork.hold_time_for), then its work.
+# A need ends at the first fish; spares end once in the bag, once the launch can go or the norte
+# speaks. A thirst with a drink in reach ends it too, and the island's budget ends it for good.
+func _fish_here(agent: Agent) -> void:
+	var body := agent.body
+	var hand: HandWork = body.crafter.hand_work if body.crafter != null else null
+	var slot: int = _slot_of(body, agent.slot_id)
+	if hand == null or slot < 0 or body.inventory.room_for(hand.tuning.cast_item_id) != Inventory.Room.ROOM_OK:
+		_clear(agent)
+		return
+	if body.meters.thirst < drink_at and game_s >= agent.dry_until_s and _has_source(agent, DataEnums.Meter.THIRST):
+		_clear(agent)
+		return
+	if agent.purpose == &"spares" and (not _spares_short(agent) or _launch_ready()):
+		_clear(agent)
+		return
+	body.intent = MoveIntent.new()
+	body.held_slot = slot
+	var verb: HandWork.Verb = hand.verb_for(body)
+	if verb != HandWork.Verb.LINE and verb != HandWork.Verb.SPEAR:
+		# The tide moved the water, or the hand reaches nothing here: another cell.
+		_bad_cells[body.cell()] = true
+		_clear(agent)
+		return
+	if verb == HandWork.Verb.SPEAR and body.meters.energy < hand.tuning.spear_energy + 1.0:
+		_clear(agent)
+		return
+	agent.hold_s += dt
+	_fish_s += dt
+	_fish_dry_s += dt
+	_fished_s += dt
+	if agent.hold_s + 0.000001 >= hand.hold_time_for(body):
+		agent.hold_s = 0.0
+		var fish_id: StringName = hand.tuning.cast_item_id
+		var before: int = body.inventory.count_id(fish_id)
+		hand.work(body)
+		var caught: int = body.inventory.count_id(fish_id) - before
+		if trace:
+			_note("peer %d: %s hold at %s, %d caught, %d uses left" % [agent.peer, "line" if verb == HandWork.Verb.LINE else "spear", body.cell(), caught, body.inventory.slots[slot].uses_left])
+		if caught > 0:
+			_food_counts["fish_line" if verb == HandWork.Verb.LINE else "fish_spear"] += caught
+			_fish_dry_s = 0.0
+			_note("peer %d: a fish on the %s (%s, hunger %.0f)" % [agent.peer, "line" if verb == HandWork.Verb.LINE else "spear", agent.purpose, body.meters.hunger])
+			if agent.purpose != &"spares":
+				_clear(agent)
+				return
+	if _fish_s >= FISH_BUDGET_S or _fish_dry_s >= FISH_DRY_S:
+		_fish_after_s = INF
+		_note("peer %d: done fishing this island (%.0f s fished, %.0f s since a fish)" % [agent.peer, _fish_s, _fish_dry_s])
+		_clear(agent)
+
+
+# The careful player's fishing tool: a line or a spear lying where it knows, else a spear made at the
+# island's bench with the knife and a driftwood beyond what the raft wants (a mend kit's two, or what
+# the site still needs). Not once the norte has spoken. False when it carries one or none can be had.
+func _fishing_tool(agent: Agent) -> bool:
+	var body := agent.body
+	if policy != Policy.ATTENTIVE or sky.norte >= 1:
+		return false
+	if body.inventory.capability_slot(DataEnums.Capability.LINE_FISH) >= 0 or body.inventory.capability_slot(DataEnums.Capability.SPEAR_FISH) >= 0:
+		return false
+	var lying := _nearest_pickup(agent, func(found: WorldItem) -> bool:
+		var item: ItemData = body.inventory.item_for(found.item_id)
+		return item != null and (item.capabilities.has(DataEnums.Capability.LINE_FISH) or item.capabilities.has(DataEnums.Capability.SPEAR_FISH)))
+	if lying != null:
+		_begin_pickup(agent, lying)
+		return agent.task == &"pickup"
+	var bench := session.get_node_or_null(NodePath(String(SandbarIsland.BENCH_NAME))) as Workbench
+	var recipe: RecipeData = body.crafter.recipe_for(SPEAR_RECIPE) if body.crafter != null else null
+	if bench == null or recipe == null or not _free_for(agent, bench):
+		return false
+	for capability: DataEnums.Capability in recipe.tools:
+		if body.inventory.capability_slot(capability) < 0:
+			return false
+	var wood: int = int(recipe.inputs.get(DRIFTWOOD, 1))
+	var keep: int = 2
+	var site := _site()
+	if site != null:
+		keep = int(site.stage_missing_items().get(DRIFTWOOD, 0))
+	var party: int = 0
+	for other: Agent in agents:
+		if _acting(other):
+			party += other.body.inventory.count_id(DRIFTWOOD)
+	if party + _claimed_units(DRIFTWOOD) < keep + wood or body.inventory.count_id(DRIFTWOOD) < wood:
+		var stick := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == DRIFTWOOD)
+		if stick == null:
+			return false
+		_begin_pickup(agent, stick)
+		return agent.task == &"pickup"
+	_begin(agent, &"craft", bench, bench.global_position)
+	if agent.task == &"craft":
+		agent.slot_id = recipe.output_item_id
+	return agent.task == &"craft"
+
+
+# At the bench: the craft started once, then waited out (the crafter works it while the body stays in
+# reach); the bench is not tried again on this island when it gives nothing.
+func _craft_here(agent: Agent) -> void:
+	var body := agent.body
+	var bench := agent.target as Workbench
+	body.intent = MoveIntent.new()
+	body.held_slot = -1
+	if agent.hold_s <= 0.0:
+		agent.count_before = body.inventory.count_id(agent.slot_id)
+		if not session.craft_for(agent.peer, SPEAR_RECIPE, session.get_path_to(bench)):
+			_bad[bench.get_instance_id()] = true
+			_note("peer %d: no spear at the bench" % agent.peer)
+			_clear(agent)
+			return
+	agent.hold_s += dt
+	if body.crafter.is_crafting():
+		return
+	if body.inventory.count_id(agent.slot_id) > agent.count_before:
+		_food_counts["spears"] += 1
+		_note("peer %d: made a %s at the bench" % [agent.peer, agent.slot_id])
+	else:
+		_bad[bench.get_instance_id()] = true
+	_clear(agent)
 
 
 # --- reading the game ---------------------------------------------------------------------------
@@ -2884,6 +3346,9 @@ func _carried_source(body: PlayerBody, meter: DataEnums.Meter) -> int:
 			var gain: float = _use_gain(Spoilage.action_for(item.uses[use], state), meter)
 			if gain <= 0.0 or ItemUser.check(body, index, use) != ItemUser.Reason.OK:
 				continue
+			# la-pesca-del-bot: a player who roasts eats its raw fish and crab after any other food.
+			if knows_fish and meter == DataEnums.Meter.HUNGER and _roasts(item):
+				gain *= 0.5
 			var rank: float = gain + (PASADO_FIRST if state == Spoilage.State.PASADO and policy == Policy.ATTENTIVE else 0.0)
 			if rank > best_rank:
 				best = index
@@ -2924,6 +3389,12 @@ func _use(agent: Agent, slot: int, use_index: int, target_peer: int) -> bool:
 	var gained: float = agent.body.meters.thirst - before
 	if used and gained > 0.0 and not item_id.is_empty():
 		_drank[item_id] = _drank.get(item_id, 0.0) + gained
+	# la-pesca-del-bot: raw food eaten raw, and food that came off the sticks.
+	var item: ItemData = agent.body.inventory.item_for(item_id) if used and not item_id.is_empty() else null
+	if item != null and _roasts(item):
+		_food_counts["ate_raw"] += 1
+	elif item != null and _roasted_ids.has(item_id):
+		_food_counts["ate_roasted"] += 1
 	return used
 
 
