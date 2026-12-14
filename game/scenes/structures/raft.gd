@@ -177,7 +177,8 @@ func finish_job(recipe: RecipeData) -> void:
 	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR:
 		integrity = minf(integrity + recipe.integrity_delta, max_integrity)
 	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE:
-		tied = true
+		# A tie finished after the ties closed (the storm all but in) holds nothing.
+		tied = tied or _ties_open()
 	_close_job()
 	_fit_base()
 	_push_state()

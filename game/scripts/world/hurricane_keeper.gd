@@ -23,6 +23,9 @@ signal came_in
 signal passed
 
 const NAME: StringName = &"Hurricane"
+## The raft's tie closes this many seconds before the storm comes in, so the tied state has reached
+## every client before its own sky brings the storm (each client counts the warning down itself).
+const TIE_CLOSE_S: float = 2.0
 const WARNED_FLAG: StringName = &"huracan_avisado"
 const PASSED_FLAG: StringName = &"huracan_paso"
 
@@ -115,9 +118,10 @@ func sea_closed() -> bool:
 	return is_warned() or is_blowing()
 
 
-## The raft can still be tied down: the storm is warned and has not come in.
+## The raft can still be tied down: the storm is warned, has not come in and is more than
+## TIE_CLOSE_S away.
 func ties_open() -> bool:
-	return is_warned() and not came
+	return is_warned() and not came and warned_left_s() > TIE_CLOSE_S
 
 
 ## Seconds until the storm comes in while it is warned, else -1.
