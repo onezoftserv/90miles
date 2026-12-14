@@ -129,6 +129,18 @@ func start_weather(id: StringName) -> void:
 		_start(_states[id])
 
 
+## el-ciclon, host: takes `id` off the sky (its island went while it was warned or blowing): a
+## warned `id` is dropped, so what was running blows on; a running one gives way at once to what
+## follows it.
+func call_off(id: StringName) -> void:
+	if pending != null and pending.id == id:
+		pending = null
+		pending_in_s = -1.0
+	elif current != null and current.id == id:
+		var next_id: StringName = current.followed_by_weather_id if not current.followed_by_weather_id.is_empty() else DEFAULT_ID
+		_start(_states[next_id] if _states.has(next_id) else _states[DEFAULT_ID])
+
+
 func advance(delta: float) -> void:
 	if pending != null:
 		pending_in_s -= delta

@@ -521,6 +521,12 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null:
 		return false
+	# el-ciclon (escape-routes "The sea closed by the hurricane"): nothing leaves the storm key while
+	# its hurricane is warned or blowing, and nothing is spent.
+	var hurricane := HurricaneKeeper.of(_session)
+	if hurricane != null and hurricane.sea_closed():
+		_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEA_CLOSED))
+		return false
 	# rutas-claras: a requirement that does not hold says which (the clear day, the fire, the item).
 	if not RouteLauncher.can_start(route, sender):
 		_refuse(peer, route_id, RouteRefusal.of_conditions(route.requirements, sender))

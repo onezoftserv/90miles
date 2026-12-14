@@ -256,7 +256,7 @@ func _on_crafted(recipe: RecipeData) -> void:
 	var event: StringName = PracticaTuning.CRAFT
 	if recipe.output_kind == RecipeData.OutputKind.VESSEL:
 		event = PracticaTuning.VESSEL_BUILT
-	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR or recipe.output_kind == RecipeData.OutputKind.VESSEL_UPGRADE:
+	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR or recipe.output_kind == RecipeData.OutputKind.VESSEL_UPGRADE or recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE:
 		event = PracticaTuning.MEND
 	Practica.award(body, DataEnums.Skill.BUILDING, event)
 

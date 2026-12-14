@@ -46,9 +46,6 @@ const PATH: String = "res://resources/hurricane_tuning.tres"
 ## The storm bar's name.
 @export var bar_es: String
 @export var bar_en: String
-## The route refusal while the sea is closed.
-@export var sea_closed_es: String
-@export var sea_closed_en: String
 
 static var _standard: HurricaneTuning = null
 
@@ -115,7 +112,3 @@ func window(left_s: float, locale: String) -> String:
 func bar_name(locale: String) -> String:
 	return bar_en if locale.begins_with("en") else bar_es
 
-
-## The route refusal while the sea is closed, in `locale`.
-func sea_closed(locale: String) -> String:
-	return sea_closed_en if locale.begins_with("en") else sea_closed_es

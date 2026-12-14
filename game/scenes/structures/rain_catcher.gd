@@ -10,6 +10,8 @@ extends Node2D
 
 ## Its synchronizer's node name.
 const SYNC_NAME: StringName = &"StateSync"
+## el-ciclon: every catcher, so the storm key's hurricane can take them all.
+const GROUP: StringName = &"rain_catchers"
 
 var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 var climate: ClimateState = null
@@ -23,6 +25,7 @@ var _rain_s: float = 0.0
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if recipe == null:
 		recipe = GameState.content.get_entry(&"recipes", &"rain_catcher") as RecipeData
 	interactable.hold_time_s = 0.0

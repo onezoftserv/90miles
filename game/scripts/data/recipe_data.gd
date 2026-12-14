@@ -19,6 +19,9 @@ enum OutputKind {
 	VESSEL,
 	VESSEL_UPGRADE,
 	VESSEL_REPAIR,
+	## el-ciclon: a raft job that ties the raft down against the storm key's hurricane (appended, so
+	## every saved kind keeps its number).
+	VESSEL_TIE,
 }
 
 ## Who can craft it.
@@ -101,7 +104,7 @@ enum Availability {
 @export var dismantle_returns: Dictionary[StringName, int] = {}
 
 @export_group("Output")
-## ITEM, STRUCTURE, VESSEL, VESSEL_UPGRADE or VESSEL_REPAIR.
+## ITEM, STRUCTURE, VESSEL, VESSEL_UPGRADE, VESSEL_REPAIR or VESSEL_TIE.
 @export var output_kind: OutputKind = OutputKind.ITEM
 ## Item id produced; ITEM outputs only.
 @export var output_item_id: StringName = &""

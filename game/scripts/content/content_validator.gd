@@ -131,7 +131,7 @@ static func _check_vessel_recipe(where: String, data: ContentData) -> PackedStri
 	if recipe == null:
 		return errors
 	var kind := recipe.output_kind
-	if kind != RecipeData.OutputKind.VESSEL_REPAIR and kind != RecipeData.OutputKind.VESSEL_UPGRADE:
+	if kind != RecipeData.OutputKind.VESSEL_REPAIR and kind != RecipeData.OutputKind.VESSEL_UPGRADE and kind != RecipeData.OutputKind.VESSEL_TIE:
 		return errors
 	if recipe.station != RecipeData.Station.NONE or recipe.build_site:
 		errors.append("%s: a vessel recipe is worked on the raft: station NONE and no build site" % where)
