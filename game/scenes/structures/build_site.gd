@@ -47,6 +47,8 @@ var _progress: float = 0.0
 ## el-polvo: this peer saw the build under way (some progress before it was built).
 var _saw_work: bool = false
 var _pushed_progress: float = 0.0
+## obra-vieja: a synced client's copy has had the host's state at least once.
+var _state_received: bool = false
 
 @onready var interactable: Interactable = $Interactable
 
@@ -311,12 +313,20 @@ func receive_state(deposits: Dictionary, tag_deposits: Dictionary, progress: flo
 	# build does not.
 	_saw_work = _saw_work or _progress > 0.0 or (not is_built and progress > 0.0)
 	_progress = clampf(progress, 0.0, 1.0)
+	_state_received = true
 	if is_built:
 		if spawned:
 			_mark_built()
 			_puff(null)
 		else:
 			_complete()
+
+
+## obra-vieja: whether this peer's progress is the host's: always where the site is not synced or
+## this peer is the host (solo included), and on a synced client once the host's first state has
+## come. Until then a client's copy shows the spawn's progress, which may be behind the host's.
+func holds_state() -> bool:
+	return not synced or _state_received or not is_inside_tree() or multiplayer.is_server()
 
 
 ## Client: asks the host for this synced site's live state, once connected (the session asks again
