@@ -65,3 +65,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: iguana_raw.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas pool water icons (el-hotel)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: agua_de_piscina.png, agua_hervida.png (drawn by hand, pixel by pixel, with a black outline)

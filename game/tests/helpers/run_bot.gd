@@ -26,10 +26,14 @@ extends RefCounted
 ## drink, distils seawater with the jug over the pot on a fire, lighting a fogatica for it when it
 ## has to. The novice does not know any of it.
 ##
+## el-hotel (2026-12-14): pool water (a drink that names a boiled form) is raw to every player but the
+## novice: it goes on a burning fire's sticks, a fogatica lit for it when there is none, and comes off
+## boiled before it is drunk; only a thirst in the red drinks it raw. The novice drinks it as drawn.
+##
 ## Not modelled (see openspec/changes/archive/2026-12-10-run-bot/design.md): exploring an island the player has not
 ## seen (the bot knows where everything lies), reading time, menus, human aim and reaction beyond
 ## the `skill` roll and the fixed answer delays, crouching and hiding from a patrol's cone, fire
-## (other than lighting one to distil), rain catchers, fittings, the secret cay, trading and talking
+## (other than lighting one to distil or to boil water), rain catchers, fittings, the secret cay, trading and talking
 ## to NPCs.
 
 enum Policy { ATTENTIVE, RUSHER, IDLE, NOVICE }
@@ -98,7 +102,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie", &"boil"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -137,6 +141,8 @@ const PIT_DRY_TILES: int = 3
 ## los-rayos: a strike marked this near sends every bot but the novice down in place until it falls
 ## (the bolt's splash is a tile; one more for the steps taken before it sees the mark).
 const STRIKE_DUCK_TILES: float = 2.0
+## el-hotel: a burning fire farther than this is not walked to just to boil water.
+const BOIL_FIRE_TILES: float = 20.0
 
 
 class Agent extends RefCounted:
@@ -173,6 +179,8 @@ class Agent extends RefCounted:
 	var storm_check_s: float = -100.0
 	## los-rayos: down in place for a strike marked near.
 	var ducking: bool = false
+	## el-hotel: what a task is for (a fire lit to boil water rather than to distil).
+	var purpose: StringName = &""
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -313,7 +321,7 @@ var _still_at: Dictionary[int, Vector2] = {}
 var _launch_wanted_s: float = -100.0
 # agua-dulce: thirst points restored by item id over the run.
 var _drank: Dictionary[StringName, float] = {}
-var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0, "wells_fixed": 0}
+var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0, "wells_fixed": 0, "boil_fires": 0, "boiled": 0, "raw_cups": 0, "sick": 0}
 # los-rayos: each island's lightning as last read (keeper instance id -> strikes, hits), and how many
 # times a bot went down for a strike marked near.
 var _lightning: Dictionary[int, Vector2i] = {}
@@ -612,6 +620,12 @@ func _step() -> void:
 		fire.advance(delta)
 		if is_instance_valid(fire) and not fire.is_queued_for_deletion() and fire.pot != null:
 			fire.pot.hot = fire.pot.is_hot()
+	# a-la-brasa: the sticks over every burning fire roast (their own frame is paused with the tree).
+	# el-hotel: and boil the pool water put on them.
+	for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var burning := node as Fire
+		if burning != null and not burning.is_queued_for_deletion() and burning.roast != null:
+			burning.roast.advance(delta)
 	if session.capture != null:
 		session.capture.call(&"_physics_process", delta)
 	for node: Node in shell.crossings.duplicate():
@@ -1338,6 +1352,7 @@ func _clear(agent: Agent) -> void:
 	agent.running = false
 	agent.sneaking = false
 	agent.check_at_s = 0.0
+	agent.purpose = &""
 	if is_instance_valid(agent.body):
 		agent.body.intent = MoveIntent.new()
 		# agua-dulce: nothing stays in hand between tasks (a jug in hand would offer a still).
@@ -1439,6 +1454,10 @@ func _feed(agent: Agent, meter: DataEnums.Meter) -> bool:
 	var use: int = _source_use
 	if slot >= 0 and use == _use_index(ItemUser.item_at(agent.body, slot), meter):
 		_begin_use(agent, slot, use)
+		return true
+	# el-hotel: only raw water in the bags (pool water): it is boiled first, on a burning fire's sticks
+	# or a fogatica lit for it, while thirsty or with wood to spare.
+	if slot < 0 and meter == DataEnums.Meter.THIRST and _boil(agent, agent.body.meters.thirst < drink_at or _wood_to_spare(agent)):
 		return true
 	# The item's first use lacks a tool a teammate holds (the knife for a coconut): fetch it when
 	# they are near, else take the slow way that needs none (cracked on a rock) when there is one.
@@ -2099,6 +2118,8 @@ func _run_task(agent: Agent) -> void:
 			_light_here(agent)
 		&"distil":
 			_distil_here(agent)
+		&"boil":
+			_boil_here(agent)
 		&"wait":
 			agent.wait_s -= dt
 			if agent.wait_s <= 0.0:
@@ -2333,6 +2354,9 @@ func _well_up(agent: Agent) -> Well:
 	for node: Node in session.get_children():
 		var well := node as Well
 		if well == null or not well.bucket_up or _bad.has(well.get_instance_id()) or not _knows(well) or not _free_for(agent, well):
+			continue
+		# el-hotel: raw water (the pool) is drawn no faster than the sticks can boil it.
+		if _boils(agent.body.inventory.item_for(well.item_id)) and _raw_water_count(agent.body) >= maxi(STILL_TUNING.roast_slots, 1):
 			continue
 		if best == null or agent.body.global_position.distance_to(well.global_position) < agent.body.global_position.distance_to(best.global_position):
 			best = well
@@ -2704,8 +2728,12 @@ func _light_here(agent: Agent) -> void:
 		_note("peer %d: no fire at %s" % [agent.peer, _cell(body.global_position)])
 	else:
 		_bot_fires.append(made)
-		_water_counts["fires"] += 1
-		_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
+		if agent.purpose == &"boil":
+			_water_counts["boil_fires"] += 1
+			_note("peer %d: fogatica lit to boil water at %s" % [agent.peer, _cell(body.global_position)])
+		else:
+			_water_counts["fires"] += 1
+			_note("peer %d: fogatica lit to distil at %s" % [agent.peer, _cell(body.global_position)])
 	_clear(agent)
 
 
@@ -2773,6 +2801,162 @@ func _wood_to_spare(agent: Agent) -> bool:
 	elif _raft() != null:
 		wanted += 2
 	return party > wanted
+
+
+# --- el-hotel: boiling pool water ----------------------------------------------------------------
+
+# Whether `item` is raw water: a drink (WATER) that names a boiled form (the pool's).
+func _raw_water(item: ItemData) -> bool:
+	return item != null and not item.cooks_into.is_empty() and item.tags.has(DataEnums.ItemTag.WATER)
+
+
+# Whether this run boils `item` before drinking it: raw water, to every player but the novice.
+func _boils(item: ItemData) -> bool:
+	return policy != Policy.NOVICE and _raw_water(item)
+
+
+# The slot of the raw water `body` carries (with `id`, only that kind), or -1.
+func _raw_water_slot(body: PlayerBody, id: StringName = &"") -> int:
+	for index: int in body.inventory.slots.size():
+		var item := ItemUser.item_at(body, index)
+		if _boils(item) and (id.is_empty() or item.id == id):
+			return index
+	return -1
+
+
+func _raw_water_count(body: PlayerBody) -> int:
+	var cups: int = 0
+	for index: int in body.inventory.slots.size():
+		if _boils(ItemUser.item_at(body, index)):
+			cups += body.inventory.slots[index].count
+	return cups
+
+
+# The burning fire nearest `agent`, within BOIL_FIRE_TILES, whose sticks it can use now: water on them
+# (to wait out and take off) or bare sticks for the raw water it carries, nobody else at them and no
+# pot with something in it on the fire. Null for none.
+func _boil_fire(agent: Agent) -> Fire:
+	var body := agent.body
+	var best: Fire = null
+	var best_d: float = BOIL_FIRE_TILES * TILE
+	for node: Node in session.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
+		var fire := node as Fire
+		# A burning fire is seen from afar: no sight check, only a fire that failed and another's claim.
+		if fire == null or fire.is_queued_for_deletion() or not fire.lit or fire.roast == null or _bad.has(fire.get_instance_id()):
+			continue
+		if int(_claims.get(fire.get_instance_id(), agent.peer)) != agent.peer:
+			continue
+		if fire.pot != null and fire.pot.mounted and not fire.pot.ids().is_empty():
+			continue
+		var sticks: Asador = fire.roast
+		var usable: bool = (sticks.count > 0 and _raw_water(body.inventory.item_for(sticks.item_id))) or (sticks.count == 0 and _raw_water_slot(body) >= 0)
+		var d: float = body.global_position.distance_to(fire.global_position)
+		if usable and d < best_d:
+			best = fire
+			best_d = d
+	return best
+
+
+# Boil the raw water carried: walk to a burning fire's sticks; with `light` and none near, light a
+# fogatica for it (two sticks and tinder fetched first, energy for friction), unless a patrol's light
+# is near (the smoke draws the boats). False when nothing is carried to boil or nothing can be done.
+func _boil(agent: Agent, light: bool) -> bool:
+	var body := agent.body
+	if _raw_water_slot(body) < 0:
+		return false
+	var fire: Fire = _boil_fire(agent)
+	# The sticks hold three cups: with room left and the well's raw water up, more is drawn first
+	# (water already on a fire is seen to before that).
+	if (fire == null or fire.roast.count == 0) and _raw_water_count(body) < maxi(STILL_TUNING.roast_slots, 1):
+		var well: Well = _well_up(agent)
+		if well != null and _boils(body.inventory.item_for(well.item_id)):
+			_begin_draw(agent, well)
+			if agent.task == &"well":
+				return true
+	if fire != null:
+		_begin(agent, &"boil", fire, fire.global_position)
+		if agent.task == &"boil":
+			_claims[fire.get_instance_id()] = agent.peer
+		return agent.task == &"boil"
+	if not light or game_s < agent.dry_until_s or _boat_near(body):
+		return false
+	var recipe := GameState.content.get_entry(&"recipes", FIRE_RECIPE) as RecipeData
+	if body.inventory.count_id(DRIFTWOOD) < int(recipe.inputs.get(DRIFTWOOD, 2)):
+		var wood := _nearest_pickup(agent, func(found: WorldItem) -> bool: return found.item_id == DRIFTWOOD)
+		if wood == null:
+			return false
+		_begin_pickup(agent, wood)
+		return agent.task == &"pickup"
+	if body.inventory.count_tag(DataEnums.ItemTag.TINDER) <= 0:
+		var tinder := _nearest_pickup(agent, func(found: WorldItem) -> bool:
+			var item: ItemData = body.inventory.item_for(found.item_id)
+			return item != null and item.tags.has(DataEnums.ItemTag.TINDER))
+		if tinder == null:
+			return false
+		_begin_pickup(agent, tinder)
+		return agent.task == &"pickup"
+	# Friction costs energy; with none to spare the fire waits for a breather.
+	if body.inventory.capability_slot(recipe.fast_tool) < 0 and body.meters.energy < recipe.ground_energy + 1.0:
+		return false
+	var at: Vector2 = _ground_spot(body.global_position, recipe, false)
+	if at == Vector2.INF:
+		agent.dry_until_s = game_s + 30.0
+		return false
+	_begin(agent, &"fire", null, at)
+	if agent.task == &"fire":
+		agent.purpose = &"boil"
+		return true
+	return false
+
+
+# At the sticks: boiled water (or raw water left on a dead fire) comes off; the raw water in hand goes
+# on, as many cups as fit; the boil is waited out beside the fire, a stick on it when it burns low and
+# there is wood to spare. An empty pot on the fire comes back to the bag first.
+func _boil_here(agent: Agent) -> void:
+	var body := agent.body
+	var fire := agent.target as Fire
+	if not is_instance_valid(fire) or fire.is_queued_for_deletion() or fire.roast == null:
+		_clear(agent)
+		return
+	var sticks: Asador = fire.roast
+	body.intent = MoveIntent.new()
+	if sticks.count > 0 and (sticks.cooked or not fire.lit):
+		body.held_slot = -1
+		var id: StringName = sticks.yield_id()
+		var before: int = body.inventory.count_id(id)
+		var done: bool = sticks.cooked
+		sticks.take(body)
+		var took: int = body.inventory.count_id(id) - before
+		if done and took > 0:
+			_water_counts["boiled"] += took
+			_note("peer %d: %d %s off the fire" % [agent.peer, took, id])
+		if not fire.lit or took <= 0:
+			_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	if not fire.lit:
+		_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	# The pot and the sticks never share a fire: an empty pot comes back to the bag.
+	if fire.pot != null and fire.pot.mounted:
+		if not fire.pot.ids().is_empty() or not fire.pot.take_back(body):
+			_bad[fire.get_instance_id()] = true
+			_clear(agent)
+			return
+	var raw: int = _raw_water_slot(body, sticks.item_id if sticks.count > 0 else &"")
+	if raw >= 0 and not sticks.cooked and sticks.count < sticks.slots():
+		body.held_slot = raw
+		var held: ItemData = ItemUser.item_at(body, raw)
+		if sticks.point_prompt(body) == Asador.put_prompt_of(held) and sticks.put_from(body):
+			_note("peer %d: %d %s on the sticks" % [agent.peer, sticks.count, held.id])
+		body.held_slot = -1
+	if sticks.count <= 0 or not _raw_water(body.inventory.item_for(sticks.item_id)):
+		_bad[fire.get_instance_id()] = true
+		_clear(agent)
+		return
+	if fire.low and body.inventory.count_id(DRIFTWOOD) > 0 and _wood_to_spare(agent):
+		fire.feed(body)
 
 
 # The centre of the walkable cell nearest `from` (by steps) where `recipe` may be made on the ground:
@@ -3274,6 +3458,9 @@ func _carried_source(body: PlayerBody, meter: DataEnums.Meter) -> int:
 		var item := ItemUser.item_at(body, index)
 		if item == null or _shunned(item):
 			continue
+		# el-hotel: raw water is boiled before it is drunk, unless the thirst is in the red.
+		if _boils(item) and body.meters.thirst >= RED_THIRST:
+			continue
 		var state: Spoilage.State = _spoil_state(body, index)
 		if state == Spoilage.State.PODRIDO:
 			continue
@@ -3318,11 +3505,17 @@ func _slot_of(body: PlayerBody, id: StringName) -> int:
 func _use(agent: Agent, slot: int, use_index: int, target_peer: int) -> bool:
 	var item_id: StringName = agent.body.inventory.slots[slot].item_id if slot < agent.body.inventory.slots.size() else &""
 	var before: float = agent.body.meters.thirst
+	var sick_before: bool = agent.body.meters.has_status(DataEnums.Status.POISON)
 	var used: bool = session.use_for(agent.peer, slot, use_index, target_peer)
 	# agua-dulce: the thirst each kind of item gave this run (the water budget).
 	var gained: float = agent.body.meters.thirst - before
 	if used and gained > 0.0 and not item_id.is_empty():
 		_drank[item_id] = _drank.get(item_id, 0.0) + gained
+	# el-hotel: raw water drunk, and the times it made the drinker sick.
+	if used and _raw_water(agent.body.inventory.item_for(item_id)):
+		_water_counts["raw_cups"] += 1
+		if not sick_before and agent.body.meters.has_status(DataEnums.Status.POISON):
+			_water_counts["sick"] += 1
 	return used
 
 

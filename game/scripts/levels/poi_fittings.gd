@@ -4,7 +4,8 @@ extends RefCounted
 ## their cells when the island is furnished, on every peer, in the order of the POI ids and under the
 ## same names, so a host's message finds the same node on a client. What a POI gets is read from its
 ## data, never its id: a POI whose water is drawn (PoiData.is_drawn_water: seconds per cup, or la-cantera
-## a capacity on a standing POI) gets a Well; a POI with a vantage gets a Lookout. A standing POI that
+## a capacity on a standing POI, or el-hotel any standing POI with water: the resort's pool) gets a Well;
+## a POI with a vantage gets a Lookout. A standing POI that
 ## names neither stands only as scenery (its decor look). Adding a well or a lookout to another chain is
 ## a data change.
 
