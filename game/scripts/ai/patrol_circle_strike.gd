@@ -278,30 +278,41 @@ func _pick_target(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	return best
 
 
-# In the water, outside the margin, and not too far from the shark.
+# In the water, outside the margin, and not too far from the shark. la-desembocadura: with a home
+# range, also one it can swim to (a pond's wader, or a swimmer across the bank, is out of its reach).
 func _reachable(creature: Creature, world: CreatureWorld, body: PlayerBody, limit_px: float = LOSE_TILES * CreatureNav.TILE) -> bool:
 	if not is_instance_valid(body) or not CoopSession.is_alive(body):
 		return false
 	var cell := CreatureNav.cell_of(body.global_position)
-	if not CreatureNav.is_open(world.nav.water(creature.data.keep_off_shore_tiles), cell):
+	var grid := world.nav.water(creature.data.keep_off_shore_tiles)
+	if not CreatureNav.is_open(grid, cell):
 		return false
-	return creature.position.distance_to(body.global_position) <= limit_px
+	if creature.position.distance_to(body.global_position) > limit_px:
+		return false
+	return creature.data.prowl_tiles <= 0.0 or _swims_to(creature, world, cell)
 
 
 # la-desembocadura: with a home range (`prowl_tiles`), the goals are drawn round its post (`nest`)
-# within that range, so it keeps to its river; otherwise round where it swims, as ever.
+# within that range, and only where it can swim, so it keeps to its river; otherwise round where it
+# swims, as ever.
 func _choose_goal(creature: Creature, world: CreatureWorld, grid: AStarGrid2D) -> bool:
 	var here := CreatureNav.cell_of(creature.position)
 	var reach: int = PATROL_RANGE_TILES
-	if creature.data.prowl_tiles > 0.0:
+	var home: bool = creature.data.prowl_tiles > 0.0
+	if home:
 		here = CreatureNav.cell_of(creature.nest)
 		reach = floori(creature.data.prowl_tiles)
 	for i: int in PATROL_TRIES:
 		var offset := Vector2i(world.rng.randi_range(-reach, reach), world.rng.randi_range(-reach, reach))
-		if CreatureNav.is_open(grid, here + offset):
+		if CreatureNav.is_open(grid, here + offset) and (not home or _swims_to(creature, world, here + offset)):
 			_patrol_goal = CreatureNav.center_of(here + offset)
 			return true
 	return false
+
+
+# la-desembocadura: whether the water the creature keeps to joins its cell to `cell`.
+func _swims_to(creature: Creature, world: CreatureWorld, cell: Vector2i) -> bool:
+	return world.nav.joined(creature.data.keep_off_shore_tiles, CreatureNav.cell_of(creature.position), cell)
 
 
 # la-desembocadura: once, a creature whose data has a NOISE → FLEE counter starts hearing the world's

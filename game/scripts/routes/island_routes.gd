@@ -401,9 +401,9 @@ func _set_spurned(route_id: StringName) -> void:
 		sighting.set_spurned(true)
 
 
-## The water cell (of `kinds`: deep or shallows unless told) of a `size` grid nearest to `near` with
-## a cell of another kind beside it (4-neighbours: land), at least SIGHTING_APART_TILES from every cell of
-## `taken`; (-1, -1) when none.
+## The water cell (of `kinds`: deep or shallows unless told) of a `size` grid nearest to `near` with a
+## cell of no such kind beside it (4-neighbours: its shore), at least SIGHTING_APART_TILES from every
+## cell of `taken`; (-1, -1) when none.
 static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_d: int = -1

@@ -26,6 +26,9 @@ var _distance: Dictionary[Vector2i, int] = {}
 var _water: Dictionary[int, AStarGrid2D] = {}
 # mareas: the cells the tide has changed, and what each is now. Everything else reads `_terrain`.
 var _tide: Dictionary[Vector2i, DataEnums.Terrain] = {}
+# la-desembocadura: per water grid (by margin), the body of water each cell belongs to (y * size.x +
+# x; -1 for a solid cell), built on first ask and dropped whenever the tide changes a cell.
+var _bodies: Dictionary[int, PackedInt32Array] = {}
 
 
 static func build(terrain: GridTerrain, grid_size: Vector2i) -> CreatureNav:
@@ -72,6 +75,7 @@ func set_tide_cell(cell: Vector2i, kind: DataEnums.Terrain) -> void:
 		_dry.set_point_weight_scale(cell, LAND_COSTS.get(kind, 1.0))
 	for margin: int in _water:
 		_water[margin].set_point_solid(cell, not _water_open(cell, kind, margin))
+	_bodies.clear()
 
 
 ## What `cell` is now: what the tide made it, else the island's terrain.
@@ -95,6 +99,52 @@ func water(margin: int) -> AStarGrid2D:
 			grid.set_point_solid(cell, not _water_open(cell, kind_at(cell), margin))
 	_water[margin] = grid
 	return grid
+
+
+## la-desembocadura: whether one body of water of the `margin` water grid joins `from` to `to` (both
+## open): a creature that keeps that margin can swim from one to the other. A flood fill of the grid
+## answers every ask until the tide changes a cell, so a cell it cannot reach (a pond, the sea
+## across a bank) costs no failed path search.
+func joined(margin: int, from: Vector2i, to: Vector2i) -> bool:
+	var grid := water(margin)
+	if not is_open(grid, from) or not is_open(grid, to):
+		return false
+	if from == to:
+		return true
+	var bodies := _bodies_of(margin)
+	return bodies[from.y * size.x + from.x] == bodies[to.y * size.x + to.x]
+
+
+func _bodies_of(margin: int) -> PackedInt32Array:
+	if _bodies.has(margin):
+		return _bodies[margin]
+	var grid := water(margin)
+	var bodies := PackedInt32Array()
+	bodies.resize(size.x * size.y)
+	bodies.fill(-1)
+	var count: int = 0
+	var queue: Array[Vector2i] = []
+	for y: int in size.y:
+		for x: int in size.x:
+			var start := Vector2i(x, y)
+			if bodies[y * size.x + x] >= 0 or grid.is_point_solid(start):
+				continue
+			bodies[y * size.x + x] = count
+			queue.clear()
+			queue.append(start)
+			var head: int = 0
+			while head < queue.size():
+				var cell: Vector2i = queue[head]
+				head += 1
+				for step: Vector2i in STEPS_4:
+					var next := cell + step
+					if not grid.region.has_point(next) or bodies[next.y * size.x + next.x] >= 0 or grid.is_point_solid(next):
+						continue
+					bodies[next.y * size.x + next.x] = count
+					queue.append(next)
+			count += 1
+	_bodies[margin] = bodies
+	return bodies
 
 
 ## The land grid without any water (island-threats: raid crabs never enter the shallows), built on
