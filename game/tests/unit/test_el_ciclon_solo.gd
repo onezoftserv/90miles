@@ -116,6 +116,18 @@ static func _find(shell: GameShell, fits: Callable) -> Vector2i:
 	return Vector2i(-1, -1)
 
 
+# Open scrub with open scrub west of it, the wind's way: three cells west and one either side.
+static func _open_scrub(shell: GameShell) -> Vector2i:
+	var terrain := shell.session.terrain
+	return _find(shell, func(cell: Vector2i) -> bool:
+		for dx: int in range(-3, 2):
+			for dy: int in range(-1, 2):
+				var near: Vector2i = cell + Vector2i(dx, dy)
+				if terrain.terrain_at(near) != T.SCRUB or terrain.is_sheltered(near):
+					return false
+		return true)
+
+
 # A cell of the surge's ring `ring` that the day tide's band never covers.
 static func _ring_cell(tide: TideKeeper, ring: int, skip: Array[Vector2i] = []) -> Vector2i:
 	for cell: Vector2i in tide.rings:
@@ -124,7 +136,7 @@ static func _ring_cell(tide: TideKeeper, ring: int, skip: Array[Vector2i] = []) 
 	return Vector2i(-1, -1)
 
 
-func _build_raft(shell: GameShell) -> Raft:
+static func _build_raft(shell: GameShell) -> Raft:
 	var body := shell.session.body(1)
 	var site := shell.session.get_node(NodePath(SandbarIsland.RAFT_SITE_NAME)) as BuildSite
 	body.global_position = site.global_position
@@ -135,9 +147,9 @@ func _build_raft(shell: GameShell) -> Raft:
 	return shell.session.get_node_or_null(NodePath(SandbarIsland.RAFT_NAME)) as Raft
 
 
-# Ties `raft` down through its job, as a player does at its work point.
-func _tie(shell: GameShell, raft: Raft) -> bool:
-	var body := shell.session.body(1)
+# Ties `raft` down through its job, as player `peer` does at its work point.
+static func _tie(shell: GameShell, raft: Raft, peer: int = CoopSession.HOST_ID) -> bool:
+	var body := shell.session.body(peer)
 	var tie := GameState.content.get_entry(&"recipes", &"raft_amarrar") as RecipeData
 	body.global_position = raft.work_point.global_position
 	body.inventory.add(&"rope", tie.inputs[&"rope"])
@@ -274,14 +286,7 @@ func test_out_in_the_storm_the_wind_pushes_and_harms_and_the_house_shelters() ->
 	assert_true(HurricaneKeeper.of(shell.session).is_blowing())
 	var body := shell.session.body(1)
 	var terrain := shell.session.terrain
-	# Open scrub with scrub west of it: the wind's way.
-	var open: Vector2i = _find(shell, func(cell: Vector2i) -> bool:
-		for dx: int in range(-3, 2):
-			for dy: int in range(-1, 2):
-				var near: Vector2i = cell + Vector2i(dx, dy)
-				if terrain.terrain_at(near) != T.SCRUB or terrain.is_sheltered(near):
-					return false
-		return true)
+	var open: Vector2i = _open_scrub(shell)
 	assert_gte(open.x, 0, "open scrub")
 	body.global_position = IslandLayout.cell_center(open)
 	var from: Vector2 = body.global_position
