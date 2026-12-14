@@ -42,6 +42,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nasa.png, tendedero.png, jaba_abierta.png, caldero.png, animo_places.png, chest.png, domino_box.png, comite_post.png, bottle_wreck.png, buried_cache.png, manual_stand.png, manual_page.png, cave_cache.png, rite_flowers.png and promise_candle.png (the fifteen world objects that drew themselves from rectangles, one frame per look), in master palette colours; the builder rims each frame
 
+Work: 90 Millas tide chamber and tide mark hand work (art-lo-que-falta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cave_chamber.png (the low-tide cave chamber's cell, two 16x16 frames: the dry stone floor with cracks, pebbles, weed, a puddle and a shell, and the same cell under deep water with ripples); tide_post.png (the tide mark on the rocks, two 16x16 frames: the notched stone post dry and soaked). All drawn in master palette colours, without outlines: the builder rims each frame
+
 Work: 90 Millas camp lean-to hand work (los-parajes)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

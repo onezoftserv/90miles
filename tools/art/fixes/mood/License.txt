@@ -5,3 +5,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: rain.png and splash.png, copied unchanged to game/assets/art/fx/; crests.png, wake_bow.png, wake_stern.png, flotsam_ring.png and plank.png (art-mood-pass D6-D8), and rock.png, rock_surf.png, debris.png and debris_surf.png (art-crossing-hazards D2, D3), copied unchanged to game/assets/art/sea/; leak_spurt.png (art-crossing-hazards D4), copied unchanged to game/assets/art/fx/ (see the licences there) naufrago.png (la-balsa-en-apuros) tortuga_enredada.png and cardumen.png (crossing-encounters) are drawn here too, copied by tools/art/mood.py to ../sea/.
+
+Work: 90 Millas tracks, lights, glint and compass hand work (art-lo-que-falta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: trail_marks.png, secret_glint.png, flare_burn.png, hand_flame.png, tide_ticks.png, compass_dial.png and compass_needle.png, copied unchanged to game/assets/art/fx/ (see the licence there)

@@ -27,3 +27,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: leak_spurt.png (art-crossing-hazards D4: 3 frames of a 9x12 jet of #cbdbfc water with a #639bff core rising from a black and #222034 crack, 1 px higher each frame; drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py)
+
+Work: 90 Millas tracks, lights, glint and compass (art-lo-que-falta)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: trail_marks.png (24 frames of 16x16 in #8f563b and #663931: paired paw prints, two rows of pinpricks, and a dragged furrow with a boot print, each facing 8 ways); secret_glint.png (2 frames of a 9x9 four-point star, small and full); flare_burn.png (2 frames of 12x12: a flare lying on the sand, its burning end sputtering); hand_flame.png (2 frames of a 5x7 pale flame, tinted by the light's own glow); tide_ticks.png (3 frames of 3x12: one to three red scratches beside the tide mark); compass_dial.png (the broken compass's 24x24 face, a brass ring and cracked glass) and compass_needle.png (16 frames of 24x24: its red point and pale tail every 22.5 degrees); and their _frames.tres (compass_frames.tres holds the dial and the needle). Drawn by hand in tools/art/fixes/mood/ and copied by tools/art/mood.py

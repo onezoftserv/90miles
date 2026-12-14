@@ -8,6 +8,12 @@ extends Node2D
 
 const GROUP: StringName = &"light_spots"
 const TILE: float = 16.0
+const FLARE_ART: SpriteFrames = preload("res://assets/art/fx/flare_burn_frames.tres")
+const FLAME_ART: SpriteFrames = preload("res://assets/art/fx/hand_flame_frames.tres")
+## The flare's frame stands with its foot this far below the light's position.
+const FLARE_FOOT_PX: float = 4.0
+## Where a carried flame's frame is drawn: at the carrier's hand, as the old 2x3 flame stood.
+const FLAME_AT: Vector2 = Vector2(4.0, -15.0)
 
 enum Source {
 	CARRIED,
@@ -40,15 +46,17 @@ func _process(delta: float) -> void:
 		queue_redraw()
 
 
-# Drawing only: a flare's spark on the ground (seen by day too), a flame at a carrier's hand.
+# Drawing only: a flare's spark on the ground (seen by day too), a flame at a carrier's hand
+# (art-lo-que-falta: frames of fx/flare_burn.png and fx/hand_flame.png, the hand's flame tinted by
+# the light's glow).
 func _draw() -> void:
 	var beat: bool = fposmod(_clock_s, 0.2) < 0.1
 	if source == Source.FLARE:
-		draw_rect(Rect2(-3.0, -3.0, 6.0, 6.0), Color(1.0, 0.25, 0.2, 1.0))
-		draw_rect(Rect2(-1.0, -5.0 if beat else -4.0, 2.0, 4.0), Color(1.0, 0.95, 0.85, 1.0))
-		draw_rect(Rect2(-5.0 if beat else 3.0, -1.0, 2.0, 2.0), Color(1.0, 0.6, 0.3, 1.0))
+		PropLook.draw(self, FLARE_ART, &"burn_a" if beat else &"burn_b", FLARE_FOOT_PX)
 	elif source == Source.CARRIED:
-		draw_rect(Rect2(5.0, -13.0 if beat else -12.0, 2.0, 3.0), glow)
+		var flame: Texture2D = PropLook.frame_of(FLAME_ART, &"flame_a" if beat else &"flame_b")
+		if flame != null:
+			draw_texture(flame, FLAME_AT, glow)
 
 
 ## Takes `kind`'s numbers.

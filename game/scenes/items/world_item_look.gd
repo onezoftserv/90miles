@@ -4,16 +4,19 @@ extends Node2D
 ## its item's 16x16 icon centred on the pick-up and raised 3 px (5 px for an icon under 8 px
 ## tall), over the 8x4 shadow. Drawing only (`art_view`, set in world_item.tscn): every frame it
 ## reads the pick-up's item id and writes nothing back. While `concealed` neither icon nor shadow
-## shows, and while `shimmer` is also set it draws the glint instead (secret-cay "Shimmer"; a
-## placeholder until its art). WorldItem sets both for a concealed item; this is separate from
+## shows, and while `shimmer` is also set it draws the glint instead (secret-cay "Shimmer"; drawn
+## from fx/secret_glint.png since art-lo-que-falta: small as it opens, then full). WorldItem sets
+## both for a concealed item; this is separate from
 ## Interactable.hides_contents, which only words the prompt.
 
 ## SPD's perspective raise, scaled to 16 px icons.
 const RAISE_PX: float = 3.0
-## The shimmer's glint: a small four-point star, white round a pale yellow heart.
-const GLINT_ARMS: Array[Vector2] = [Vector2(0, -3), Vector2(0, 3), Vector2(-3, 0), Vector2(3, 0)]
-const GLINT_EDGE: Color = Color("#ffffff")
-const GLINT_HEART: Color = Color("#fbf236")
+## The shimmer's glint: a four-point star, white round a pale yellow heart, centred over the spot.
+const GLINT_ART: SpriteFrames = preload("res://assets/art/fx/secret_glint_frames.tres")
+## Seconds the glint shows small before it opens full.
+const GLINT_SMALL_S: float = 0.15
+## Its frame's foot below the pick-up, so the star's heart stands RAISE_PX above it.
+const GLINT_FOOT_PX: float = 2.0
 ## Raise of a flat icon, one under SHORT_ICON_PX tall.
 const SHORT_RAISE_PX: float = 5.0
 const SHORT_ICON_PX: int = 8
@@ -29,12 +32,15 @@ var shimmer: bool = false:
 	set(value):
 		if shimmer != value:
 			shimmer = value
+			_glint_s = 0.0
 			queue_redraw()
 
 var _item_id: StringName = &""
 var _item: ItemData = null
 var _texture: Texture2D = null
 var _raise: float = RAISE_PX
+## Seconds the glint has shown (drawing only).
+var _glint_s: float = 0.0
 
 @onready var icon: Sprite2D = $Icon
 @onready var shadow: Sprite2D = $Shadow
@@ -54,17 +60,25 @@ func _ready() -> void:
 	_show()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_show()
+	if concealed and shimmer:
+		var was: StringName = glint_look()
+		_glint_s += delta
+		if glint_look() != was:
+			queue_redraw()
 
 
 func _draw() -> void:
 	if not concealed or not shimmer:
 		return
-	var heart := Vector2(0.0, -RAISE_PX)
-	for arm: Vector2 in GLINT_ARMS:
-		draw_line(heart, heart + arm, GLINT_EDGE, 1.0)
-	draw_rect(Rect2(heart - Vector2(0.5, 0.5), Vector2.ONE), GLINT_HEART)
+	PropLook.draw(self, GLINT_ART, glint_look(), GLINT_FOOT_PX)
+
+
+## The glint's frame now: small as it opens, then full (drawing only; when it shows stays
+## WorldItem's).
+func glint_look() -> StringName:
+	return &"small" if _glint_s < GLINT_SMALL_S else &"full"
 
 
 func _show() -> void:

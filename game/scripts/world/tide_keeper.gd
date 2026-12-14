@@ -45,13 +45,15 @@ const STEPS_8: Array[Vector2i] = [
 const DROP_STEPS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
 ## Simple drawn shapes in the master palette until the tide has art.
 const WET_SPECK: Color = Color("#8f563b")
-const WATER: Color = Color("#5b6ee1")
-const DEEP_WATER: Color = Color("#3f3f74")
-const FLOOR: Color = Color("#595652")
-const FLOOR_EDGE: Color = Color("#222034")
-const POST: Color = Color("#9badb7")
-const POST_DARK: Color = Color("#696a6a")
-const NOTCH: Color = Color("#ac3232")
+## art-lo-que-falta: the chamber's cell (dry floor, deep water), the tide mark's post (dry, soaked)
+## and its warning scratches.
+const CHAMBER_ART: SpriteFrames = preload("res://assets/art/structures/cave_chamber_frames.tres")
+const POST_ART: SpriteFrames = preload("res://assets/art/structures/tide_post_frames.tres")
+const TICK_ART: SpriteFrames = preload("res://assets/art/fx/tide_ticks_frames.tres")
+## The row under the post's foot in its frame: the soaked part rises from here.
+const POST_FOOT_PX: int = 14
+## Where the scratches stand in the mark's cell.
+const TICKS_AT: Vector2 = Vector2(11.0, 2.0)
 
 var tuning: TideTuning = null
 ## The ground the players read: the island's terrain with the tide on it.
@@ -398,31 +400,43 @@ func _draw() -> void:
 		for cell: Vector2i in band:
 			var origin: Vector2 = Vector2(cell) * TILE
 			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
+	var dry: Texture2D = PropLook.frame_of(CHAMBER_ART, &"low")
+	var wet: Texture2D = PropLook.frame_of(CHAMBER_ART, &"high")
 	for cell: Vector2i in chamber:
-		var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
-		draw_rect(at, FLOOR_EDGE)
-		draw_rect(at.grow(-1.0), FLOOR if low else DEEP_WATER)
-		if low and coming > 0.0:
-			draw_rect(Rect2(at.position + Vector2(1.0, TILE - 1.0 - floorf((TILE - 2.0) * coming * 0.75)), Vector2(TILE - 2.0, floorf((TILE - 2.0) * coming * 0.75))), Color(WATER, 0.7))
-		elif not low:
-			draw_rect(Rect2(at.position + Vector2(3.0, 5.0), Vector2(5.0, 1.0)), WATER)
-			draw_rect(Rect2(at.position + Vector2(8.0, 10.0), Vector2(4.0, 1.0)), WATER)
+		var origin: Vector2 = Vector2(cell) * TILE
+		if not low:
+			draw_texture(wet, origin)
+			continue
+		draw_texture(dry, origin)
+		# The water creeping back in from the bottom of the cell as the turn comes.
+		var rows: float = floorf((TILE - 2.0) * coming * 0.75)
+		if coming > 0.0 and rows > 0.0:
+			_draw_rows(wet, origin, TILE - 1.0 - rows, rows)
 	_draw_mark()
 
 
-# The tide mark on the rocks: a notched stone with the waterline on it. Wet up to the line; one red
-# tick per warning step as the turn comes.
+# Draws the rows from `from_row` down, `rows` tall, of the frame `texture` at `origin`.
+func _draw_rows(texture: Texture2D, origin: Vector2, from_row: float, rows: float) -> void:
+	var atlas := texture as AtlasTexture
+	if atlas == null:
+		return
+	var region := Rect2(atlas.region.position + Vector2(0.0, from_row), Vector2(atlas.region.size.x, rows))
+	draw_texture_rect_region(atlas.atlas, Rect2(origin + Vector2(0.0, from_row), region.size), region)
+
+
+# The tide mark on the rocks: a notched stone post with the waterline on it. Soaked up to the line;
+# one red scratch beside it per warning step as the turn comes.
 func _draw_mark() -> void:
 	if mark == TideBand.NO_CELL:
 		return
-	var foot: Vector2 = Vector2(mark) * TILE + Vector2(5.0, 2.0)
-	draw_rect(Rect2(foot, Vector2(6.0, 12.0)), POST_DARK)
-	draw_rect(Rect2(foot + Vector2(1.0, 0.0), Vector2(4.0, 11.0)), POST)
+	var origin: Vector2 = Vector2(mark) * TILE
+	draw_texture(PropLook.frame_of(POST_ART, &"dry"), origin)
 	var wet: float = floorf(mark_level() * 10.0)
-	draw_rect(Rect2(foot + Vector2(1.0, 11.0 - wet), Vector2(4.0, wet)), WATER)
-	draw_rect(Rect2(foot + Vector2(0.0, 5.0), Vector2(6.0, 1.0)), FLOOR_EDGE)
-	for i: int in _warn:
-		draw_rect(Rect2(foot + Vector2(7.0, 9.0 - float(i) * 3.0), Vector2(2.0, 2.0)), NOTCH)
+	if wet > 0.0:
+		_draw_rows(PropLook.frame_of(POST_ART, &"wet"), origin, float(POST_FOOT_PX) - wet, wet)
+	var ticks: Texture2D = PropLook.frame_of(TICK_ART, StringName("warn_%d" % mini(_warn, 3)))
+	if _warn > 0 and ticks != null:
+		draw_texture(ticks, origin + TICKS_AT)
 
 
 ## The waterline on the mark, 0 (lowest) to 1 (highest): under the notch at low tide, over it at
