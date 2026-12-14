@@ -106,6 +106,8 @@ var king_ground: bool = true
 ## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
 ## the low tides have left in them and how many the high tides took back (tests read them).
 var pools: Array[Vector2i] = []
+## los-mangles: the mangrove cells the high tide floods on this island.
+var rim: Array[Vector2i] = []
 var pool_laid_count: int = 0
 var pool_taken_back_count: int = 0
 ## Host: the pick-ups and pit stashes the king tide has washed away (tests read it).
@@ -139,6 +141,7 @@ var _warn: int = 0
 var _was_king: bool = false
 var _nav: CreatureNav = null
 var _flood_set: Dictionary[Vector2i, bool] = {}
+var _rim_set: Dictionary[Vector2i, bool] = {}
 var _pool_catch: Dictionary[Vector2i, Node] = {}
 var _flood_marked: bool = false
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
@@ -196,6 +199,10 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 		chamber = TideBand.chamber(built, tuning, chamber_seed)
 		mark = TideBand.mark_cell(built, chamber)
 		pools = built.tide_pools.duplicate()
+		rim = TideBand.mangrove_rim(built, tuning.mangrove_flood_tiles)
+		for cell: Vector2i in rim:
+			_rim_set[cell] = true
+			live.tidal[cell] = true
 		# la-marea-baja: the band is the sea's at high tide, so nothing is built on it.
 		for cell: Vector2i in band:
 			live.tidal[cell] = true
@@ -602,6 +609,11 @@ func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 		live.cells[cell] = DataEnums.Terrain.SHALLOWS if king or is_surged(cell) else _built.terrain.cells[cell]
 	for cell: Vector2i in chamber:
 		live.cells[cell] = chamber_kind
+	# los-mangles: the high tide (and the king tide) floods the mangrove's rim; the low tide gives the
+	# roots back.
+	var rim_kind_wet: bool = not low or king
+	for cell: Vector2i in rim:
+		live.cells[cell] = DataEnums.Terrain.SHALLOWS if rim_kind_wet else DataEnums.Terrain.MANGROVE
 	# The ground's art follows the tide: the island's TerrainView draws this grid again, so the
 	# uncovered band is real beach with its shore foam, not squares laid over the water.
 	live.revision += 1
@@ -684,6 +696,8 @@ func _push_nav() -> void:
 		_nav.set_tide_cell(cell, live.cells[cell])
 	for cell: Vector2i in bar_drowned:
 		_nav.set_tide_cell(cell, live.cells[cell])
+	for cell: Vector2i in rim:
+		_nav.set_tide_cell(cell, live.cells[cell])
 	# la-marea-baja: the king tide's ground too, in and out (it was left to the drawn grid).
 	for cell: Vector2i in flood:
 		_nav.set_tide_cell(cell, live.cells[cell])
@@ -709,7 +723,7 @@ func _unstick() -> void:
 		if data == null:
 			continue
 		var cell: Vector2i = CreatureNav.cell_of(creature.position)
-		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell) and not _flood_set.has(cell) and not (surge != null and rings.has(cell)):
+		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell) and not _flood_set.has(cell) and not _rim_set.has(cell) and not (surge != null and rings.has(cell)):
 			continue
 		if suits(data.domains, live.terrain_at(cell)):
 			continue
