@@ -81,3 +81,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: iguana_raw.png (the whole iguana side-on, its crest up and its tail to the ground, green and raw, where the cooked one is roasted and seen from above). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/iguana_raw.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas pool water icons (el-hotel)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: agua_de_piscina.png (a tin can cup of the hotel pool's green water with a leaf standing out of it); agua_hervida.png (the same tin can cup of clear water with two wisps of steam off it). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

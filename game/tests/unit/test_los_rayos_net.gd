@@ -35,6 +35,8 @@ func before_each() -> void:
 	WeatherManager.sky.weather.rolls_enabled = false
 	WeatherManager.sky.start_at(0.0)
 	Journey.use(SOLO.storm_journey())
+	# el-hotel: the family's storm key, whatever the run seed draws (one in three is the resort).
+	ChainVariants.pin(&"storm_family", &"")
 	LightningKeeper.enabled = true
 	shells = ShellHarness.new(self)
 	host_marks.clear()
@@ -44,6 +46,7 @@ func before_each() -> void:
 
 func after_each() -> void:
 	shells.teardown()
+	ChainVariants.unpin_all()
 	Journey.use(null)
 	WeatherManager.sky.weather.rolls_enabled = true
 	WeatherManager.stop()

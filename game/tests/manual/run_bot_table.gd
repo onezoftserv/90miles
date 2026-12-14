@@ -17,6 +17,8 @@ extends Node
 ## el-faro-apagado: --variant=<chain id>:<variant id> pins that chain to one of its variants for the
 ## whole batch (ChainVariants.pin; an empty id pins the standard), so a band can measure the dark
 ## lighthouse against the lit one; the water line also counts the broken wells fixed (wells_fixed).
+## el-hotel: and the fires lit to boil water (boil_fires), the cups that came off the sticks boiled
+## (boiled), the raw cups drunk (raw_cups) and the drinks that made the drinker sick (sick).
 ## --seed-list=3,6,8 plays those seeds instead of --seeds/--from (the seeds whose fork offers an island).
 ## los-rayos: --lightning=0 keeps the storm key's lightning from striking for the whole batch
 ## (LightningKeeper.enabled, reset at the end), so a band compares the same seeds with and without it;
@@ -187,7 +189,7 @@ func _main() -> void:
 				drank_ids.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
 				for id: Variant in drank_ids:
 					sips.append("%s:%d" % [id, roundi(float(drank[id]))])
-				print("RUNBOT water seed=%d players=%d stills=%d still_cups=%d distilled=%d fires=%d well_cups=%d wells_fixed=%d drank=%s" % [run_seed, party, int(made.get("stills", 0)), int(made.get("still_cups", 0)), int(made.get("distilled", 0)), int(made.get("fires", 0)), int(made.get("well_cups", 0)), int(made.get("wells_fixed", 0)), ",".join(sips)])
+				print("RUNBOT water seed=%d players=%d stills=%d still_cups=%d distilled=%d fires=%d well_cups=%d wells_fixed=%d boil_fires=%d boiled=%d raw_cups=%d sick=%d drank=%s" % [run_seed, party, int(made.get("stills", 0)), int(made.get("still_cups", 0)), int(made.get("distilled", 0)), int(made.get("fires", 0)), int(made.get("well_cups", 0)), int(made.get("wells_fixed", 0)), int(made.get("boil_fires", 0)), int(made.get("boiled", 0)), int(made.get("raw_cups", 0)), int(made.get("sick", 0)), ",".join(sips)])
 				var bolts: Dictionary = report.get("lightning", {})
 				print("RUNBOT lightning seed=%d players=%d strikes=%d hits=%d ducks=%d" % [run_seed, party, int(bolts.get("strikes", 0)), int(bolts.get("hits", 0)), int(bolts.get("ducks", 0))])
 				if verbose:

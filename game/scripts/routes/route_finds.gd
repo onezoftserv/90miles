@@ -47,7 +47,8 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 
 
 ## la-piedra: the routes whose finds the chain `layout` was generated from lays in its own POIs (a
-## chain row's `island_lays_finds`); none for a handmade island.
+## chain row's `island_lays_finds`); none for a handmade island. el-hotel: the rows its chain variant
+## adds count too.
 static func laid_by_island(layout: IslandLayoutData, catalog: ContentCatalog = null) -> Dictionary[StringName, bool]:
 	var own: Dictionary[StringName, bool] = {}
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
@@ -56,7 +57,9 @@ static func laid_by_island(layout: IslandLayoutData, catalog: ContentCatalog = n
 	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData
 	if chain == null:
 		return own
-	for row: ChainRouteEntryData in chain.routes:
+	var rows: Array[ChainRouteEntryData] = ChainVariants.route_rows(layout, content)
+	rows.append_array(chain.routes)
+	for row: ChainRouteEntryData in rows:
 		if row != null and row.island_lays_finds:
 			own[row.route_id] = true
 	return own

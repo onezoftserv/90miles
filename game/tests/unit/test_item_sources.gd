@@ -241,6 +241,20 @@ func _from_chains(found: Dictionary[StringName, String]) -> void:
 				# (la-red-fantasma's starter stage), loot and all.
 				if not entry.starter_poi_id.is_empty():
 					_placed_pois[entry.starter_poi_id] = true
+		# la-cantera, el-hotel: a variant that can be drawn places its own signature POI, its own POIs
+		# and its own route rows (and their starters) on its islands.
+		for variant: ChainVariantData in chain.variants:
+			if variant == null or variant.weight <= 0.0:
+				continue
+			if not variant.signature_poi_id.is_empty():
+				_placed_pois[variant.signature_poi_id] = true
+			for poi_id: StringName in variant.poi_ids:
+				_placed_pois[poi_id] = true
+			for entry: ChainRouteEntryData in variant.routes:
+				if entry != null and (entry.guaranteed or (entry.chance > 0.0 and entry.weight > 0.0)):
+					_offered_routes[entry.route_id] = true
+					if not entry.starter_poi_id.is_empty():
+						_placed_pois[entry.starter_poi_id] = true
 	var growth := load("res://resources/island_growth.tres") as IslandGrowthData
 	if growth == null:
 		return
@@ -264,8 +278,9 @@ func _from_pois(found: Dictionary[StringName, String]) -> void:
 		var where: String = "POI %s" % poi_id
 		for entry: SpawnEntryData in poi.loot:
 			_add_spawn(found, entry, where)
-		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too.
-		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.seconds_per_cup > 0.0):
+		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too; el-hotel: so does
+		# any drawn water (the pool: water that stands, endless).
+		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.is_drawn_water()):
 			_add(found, poi.water_item_id, where + " water")
 		if poi.palm_count.y > 0 and poi.palm_coconuts.y > 0:
 			_add(found, Palm.COCONUT_ID, where + " palms")

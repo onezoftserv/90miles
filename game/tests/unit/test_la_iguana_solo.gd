@@ -30,6 +30,8 @@ func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
+	# el-hotel: the family's storm key, whatever the run seed draws (one in three is the resort).
+	ChainVariants.pin(&"storm_family", &"")
 
 
 func after_each() -> void:

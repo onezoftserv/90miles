@@ -99,12 +99,13 @@ func _ready() -> void:
 func _place_shelter() -> void:
 	# el-faro: by the layout's id, else its chain's (the lighthouse's keeper's house).
 	var scene: PackedScene = ShelterArtData.standard().shelter_of(layout)
-	if scene == null or built.shelter_cells.is_empty():
+	var cells: Array[Vector2i] = shelter_block(built)
+	if scene == null or cells.is_empty():
 		return
-	var west: int = built.shelter_cells[0].x
+	var west: int = cells[0].x
 	var east: int = west
-	var back: int = built.shelter_cells[0].y
-	for cell: Vector2i in built.shelter_cells:
+	var back: int = cells[0].y
+	for cell: Vector2i in cells:
 		west = mini(west, cell.x)
 		east = maxi(east, cell.x)
 		back = mini(back, cell.y)
@@ -112,6 +113,30 @@ func _place_shelter() -> void:
 	shelter.name = SHELTER_NAME
 	shelter.position = Vector2((west + east + 1) * IslandLayout.TILE / 2.0, back * IslandLayout.TILE)
 	add_child(shelter)
+
+
+## el-hotel: the roofed cells the island's shelter building is drawn over: the shade block of its
+## standing POI that has one (the family's house, the hotel's shell, the keeper's house), so the
+## shade of a beached car or a rental shack elsewhere on the island does not move it; else every
+## shelter cell, as on a handmade island.
+static func shelter_block(island: IslandLayout, catalog: ContentCatalog = null) -> Array[Vector2i]:
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	var ids: Array[String] = []
+	for poi_id: StringName in island.poi_cells:
+		ids.append(String(poi_id))
+	ids.sort()
+	for id: String in ids:
+		var poi := content.get_entry(&"pois", StringName(id)) as PoiData if content != null else null
+		if poi == null or poi.shade_tiles < 0:
+			continue
+		var anchor: Vector2i = island.poi_cells[StringName(id)]
+		var block: Array[Vector2i] = []
+		for cell: Vector2i in island.shelter_cells:
+			if maxi(absi(cell.x - anchor.x), absi(cell.y - anchor.y)) <= poi.shade_tiles:
+				block.append(cell)
+		if not block.is_empty():
+			return block
+	return island.shelter_cells
 
 
 func _exit_tree() -> void:

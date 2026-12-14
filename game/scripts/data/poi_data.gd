@@ -182,8 +182,10 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 ## la-cantera (island-generation "The quarry's flooded pit"): whether this POI's water is drawn at a
 ## fitting that stands on it (a Well) rather than laid as a pick-up: a time per cup (the lighthouse
 ## well, endless), or a capacity on a standing POI (the quarry's pit, 20 cups). A capacity on a POI that
-## does not stand (the limestone cave's 2 cups) is a stack laid at its anchor.
+## does not stand (the limestone cave's 2 cups) is a stack laid at its anchor. el-hotel (island-
+## generation "The resort's pool"): any standing POI with water is drawn at its fitting; with neither a
+## time nor a capacity it is endless and gives the next cup at once (the resort's pool).
 func is_drawn_water() -> bool:
 	if water_item_id.is_empty():
 		return false
-	return seconds_per_cup > 0.0 or (stands and water_capacity_cups > 0)
+	return seconds_per_cup > 0.0 or stands
