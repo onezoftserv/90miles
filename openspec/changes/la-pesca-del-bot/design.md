@@ -14,7 +14,10 @@
 Fishing is a food source behind every other: in `_choose` the hunger branch fishes only after `_feed` found nothing carried, lying or on a palm. A need ends at the first fish (one fish lifts a careful bot from under 40 to about 70), so the bot eats and goes back to its errands. Rejected: fishing to top up hunger, which made the bot stand at the water while the raft waited.
 
 ### D2. Spares only while the launch waits
-The careful bot carries spare food for the crossing. Fishing for spares happens only when the raft is ready and the launch cannot go now (`_launch_ready` false: a lookout sees the raft, a squall is about), checked from `_stock` and from the launch's own 3-second needs check, and it ends the moment the launch can go. It never starts once the norte's first line has come (`sky.norte` ≥ 1), when the careful player is in a hurry. This keeps the stay as long as it was: fishing fills a wait that was already there.
+The careful bot carries spare food for the crossing. Fishing for spares happens only when the raft is ready and a squall holds the careful launch (`_squall_wait`: felt coming, warned or falling), checked from `_stock` and from the launch's own 3-second needs check, and it ends when that wait ends. It happens only while the bot stands within 4 tiles of its raft and from a cell as close to it (`SPARES_NEAR_RAFT_TILES`), so the launch is a step away (D2a). It never starts once the norte's first line has come (`sky.norte` ≥ 1), when the careful player is in a hurry. This keeps the stay as long as it was: fishing fills a wait that was already there.
+
+### D2a. Not during a lookout's wait, and only beside the raft
+The first build fished for spares whenever the launch could not go, a lookout's wait included, from the nearest fishing cell anywhere on the island. On the careful veteran (`--meta=0`, which starts with a line from its kit and so fishes from the sandbar on) that cost 13 wins in 40 against the same bot with `--fish=0` (12/40 against 25/40): spares fished across the island cost the walk back, and the night's raid or the norte met the bot on the way. Fishing only within 4 tiles of the raft still cost 5 (20/40): a lookout's wait ends in seconds, and a bot that had to stop its hold and step back to the raft put to sea a few seconds late, in sight of the patrol boat that came next (seed 20). A squall's wait is long enough to fish through. Measured results are in tasks.md 3.3.
 
 ### D3. A budget per island
 150 s of fishing at most on an island, and none after 60 s without a fish (seven line holds; under 1 % of line waits go that long). Thirst with a drink in reach ends any fishing first; raids, patrol lights and soldiers clear every task as before. A cell where the hand does nothing (the tide moved the water) is not tried again on that island. A full bag does not fish, because the game loses a fish that does not fit together with the line's use.
@@ -39,7 +42,7 @@ The bot steps `Asador.advance` on every burning fire each step (an empty sticks 
 
 ## Reference games
 
-`reference/` was not cloned in this checkout; the file and function names are the ones `a-la-brasa` (SPD) and `el-recado` (DCSS) recorded, and Brogue CE's `explore` in `Movement.c`. Ideas only.
+The SPD and Brogue CE names below were checked in fresh clones of their repositories on 2026-12-14; the DCSS name is the one `el-recado` recorded. Ideas only.
 
 - **Shattered Pixel Dungeon** (`items/food/MysteryMeat.java` `MysteryMeat.effect`, `items/food/ChargrilledMeat.java`): raw meat rolls a bad effect, and fire makes it safe. Borrowed for the bot: raw food goes to the fire before it is eaten when a fire is at hand. The hero does not fish; nothing else borrowed.
 - **Brogue CE** (`Movement.c` `explore`, `travel`): autoexplore heads for items it has seen. Borrowed: the bot picks up a fishing tool only where it knows one lies (its sight rule). Brogue has no fishing or cooking.
@@ -48,6 +51,6 @@ The bot steps `Asador.advance` on every burning fire each step (an empty sticks 
 
 ## Risks / Trade-offs
 
-- Fishing for spares can walk the bot away from its raft while it waits; the walk back costs seconds when the window opens.
+- Fishing for spares by the raft only means a raft beached far from deep water gets no spares fished. A careful player would rather be at the raft when the window opens.
 - A fire lit to roast is smoke for a patrol; the rule keeps it to needs with no light near, but a boat out of sight can still see the smoke.
 - The bot has a line only where one lies (the stranded boat's 40 %, the pescador's kit, the trader) or a spear from a bench (islands 1 and 2), so most of its fishing happens with a line found on the first islands.

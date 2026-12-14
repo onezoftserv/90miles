@@ -30,8 +30,8 @@ extends RefCounted
 ## `--fish=`) fishes from the shore when it wants food and nothing else is in reach: with a line in its
 ## bags it stands where deep water lies within the line's reach and holds the work, with a spear it
 ## stands in the wading water and strikes. A need ends at the first fish; the careful player also
-## fishes for its spare food, but only while its raft is ready and the launch has to wait (a lookout
-## sees it, a squall is about) and never once the norte has spoken, and each island gives it a few
+## fishes for its spare food, but only beside its ready raft while the launch waits out a squall, and
+## never once the norte has spoken, and each island gives it a few
 ## minutes of fishing at most. The careful player picks up a line or a spear lying where it knows, or
 ## makes a spear at the island's bench with its knife and a driftwood the raft does not need. Raw fish
 ## and crab go on the sticks of a burning fire (a-la-brasa) before they are eaten, roasted ones before
@@ -146,6 +146,12 @@ const FISH_DRY_S: float = 60.0
 const SPEAR_ENERGY_AT: float = 10.0
 ## A fishing spot keeps this far from a creature that stings or pinches (an urchin field, a man o' war).
 const FISH_HAZARD_TILES: float = 2.5
+# Fishing for spares happens only by the raft: the bot stands within this many tiles of it and fishes
+# from a cell as close, so it puts to sea the moment the wait ends. Measured on the careful veteran
+# (`--meta=0`, seeds 1-40): spares fished across the island cost the walk back (12/40, against 25/40
+# without fishing), and even 10 tiles away the launch came seconds late, after a patrol boat's sight
+# or the night's raid (19/40).
+const SPARES_NEAR_RAFT_TILES: float = 4.0
 ## A burning fire farther than this is not walked to just to roast.
 const ROAST_FIRE_TILES: float = 20.0
 
@@ -1642,12 +1648,12 @@ func _stock(agent: Agent) -> bool:
 				_begin_pickup(agent, item)
 				return true
 	# la-pesca-del-bot: raw food carried goes on a fire already burning (roasted, it keeps twice as
-	# long); a line or a spear comes along; spare food from the water while the launch must wait.
+	# long); a line or a spear comes along; spare food from the water beside the raft while a squall holds the launch.
 	if knows_fish and _roast(agent, false):
 		return true
 	if knows_fish and _fishing_tool(agent):
 		return true
-	if _spares_short(agent) and not _launch_ready() and _fish(agent, true):
+	if _spares_short(agent) and _squall_wait() and _by_raft(agent) and _fish(agent, true):
 		return true
 	return false
 
@@ -2092,9 +2098,9 @@ func _launch(agent: Agent) -> void:
 	if agent.wait_s >= 3.0:
 		agent.wait_s = 0.0
 		var needy: bool = (body.meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)) or ((body.meters.hunger < eat_at or body.meters.energy < energy_at) and _has_source(agent, DataEnums.Meter.HUNGER))
-		# la-pesca-del-bot: hungry with a line or a spear, or (careful) short of spare food while the
-		# launch must wait anyway: off to the water.
-		needy = needy or (body.meters.hunger < eat_at and _can_fish(agent)) or (policy == Policy.ATTENTIVE and _spares_short(agent) and not _launch_ready() and _can_fish(agent))
+		# la-pesca-del-bot: hungry with a line or a spear, or (careful) short of spare food beside the
+		# raft while a squall holds the launch: off to the water.
+		needy = needy or (body.meters.hunger < eat_at and _can_fish(agent)) or (policy == Policy.ATTENTIVE and _spares_short(agent) and _squall_wait() and _can_fish(agent) and _by_raft(agent))
 		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
 			_clear(agent)
 			return
@@ -2954,6 +2960,19 @@ func _can_fish(agent: Agent) -> bool:
 	return body.inventory.capability_slot(DataEnums.Capability.LINE_FISH) >= 0 or body.inventory.capability_slot(DataEnums.Capability.SPEAR_FISH) >= 0
 
 
+# Whether the careful launch waits for a squall felt coming, warned or falling, the one wait long
+# enough to fish through. A lookout's wait is not: it ends in seconds and the launch must go at once
+# (measured, a fishing bot that waited on a lookout put to sea seconds late and was seen).
+func _squall_wait() -> bool:
+	return policy == Policy.ATTENTIVE and _raft() != null and _squall_about()
+
+
+# Whether `agent` stands by the raft (SPARES_NEAR_RAFT_TILES), where fishing for spares may happen.
+func _by_raft(agent: Agent) -> bool:
+	var raft := _raft()
+	return raft != null and agent.body.global_position.distance_to(raft.global_position) <= SPARES_NEAR_RAFT_TILES * TILE
+
+
 # The careful player's spares: a ready raft, no norte heard, and less spare food than it likes (a
 # coconut counts once, as in `_stock`).
 func _spares_short(agent: Agent) -> bool:
@@ -2964,7 +2983,7 @@ func _spares_short(agent: Agent) -> bool:
 
 
 # Goes fishing with what is carried: the line where deep water is in its reach, else the spear in the
-# wading water. `for_spares` fishing goes on until the spares are in the bag or the launch can go; a
+# wading water. `for_spares` fishing goes on until the spares are in the bag or the squall's wait ends; a
 # need ends at the first fish. False with no tool, no spot, or this island's fishing spent.
 func _fish(agent: Agent, for_spares: bool) -> bool:
 	if not _can_fish(agent):
@@ -2976,7 +2995,10 @@ func _fish(agent: Agent, for_spares: bool) -> bool:
 			continue
 		if capability == DataEnums.Capability.SPEAR_FISH and body.meters.energy < SPEAR_ENERGY_AT:
 			continue
-		var at: Vector2 = _fish_spot(agent, capability)
+		var raft := _raft() if for_spares else null
+		if raft != null and body.global_position.distance_to(raft.global_position) > SPARES_NEAR_RAFT_TILES * TILE:
+			return false
+		var at: Vector2 = _fish_spot(agent, capability, raft.global_position if raft != null else Vector2.INF)
 		if at == Vector2.INF:
 			continue
 		_begin(agent, &"fish", null, at)
@@ -2995,9 +3017,10 @@ func _fish(agent: Agent, for_spares: bool) -> bool:
 
 
 # The nearest cell `agent` can fish from with `capability`: for the line, dry ground with deep water
-# within the line's reach; for the spear, the spear's wading water. Never a cell the hand did nothing
+# within the line's reach; for the spear, the spear's wading water (for spares, within
+# SPARES_NEAR_RAFT_TILES of the raft at `near_raft`). Never a cell the hand did nothing
 # on, one another agent is headed for, or one near a creature that stings or pinches. INF for none.
-func _fish_spot(agent: Agent, capability: DataEnums.Capability) -> Vector2:
+func _fish_spot(agent: Agent, capability: DataEnums.Capability, near_raft: Vector2 = Vector2.INF) -> Vector2:
 	var tuning: FoodTuning = Spoilage.tuning()
 	var hazards: Array[Vector2] = []
 	for node: Node in session.entities.get_children():
@@ -3010,6 +3033,8 @@ func _fish_spot(agent: Agent, capability: DataEnums.Capability) -> Vector2:
 	var reach: int = maxi(tuning.line_reach_tiles, 0)
 	return _nearest_cell(agent.body, func(cell: Vector2i) -> bool:
 		if _bad_cells.has(cell):
+			return false
+		if near_raft != Vector2.INF and _center(cell).distance_to(near_raft) > SPARES_NEAR_RAFT_TILES * TILE:
 			return false
 		var ground: DataEnums.Terrain = session.terrain.terrain_at(cell)
 		if capability == DataEnums.Capability.SPEAR_FISH:
@@ -3032,7 +3057,7 @@ func _fish_spot(agent: Agent, capability: DataEnums.Capability) -> Vector2:
 
 
 # At the fishing spot: the tool in hand, the hand's hold (HandWork.hold_time_for), then its work.
-# A need ends at the first fish; spares end once in the bag, once the launch can go or the norte
+# A need ends at the first fish; spares end once in the bag, once the squall's wait ends or the norte
 # speaks. A thirst with a drink in reach ends it too, and the island's budget ends it for good.
 func _fish_here(agent: Agent) -> void:
 	var body := agent.body
@@ -3044,7 +3069,7 @@ func _fish_here(agent: Agent) -> void:
 	if body.meters.thirst < drink_at and game_s >= agent.dry_until_s and _has_source(agent, DataEnums.Meter.THIRST):
 		_clear(agent)
 		return
-	if agent.purpose == &"spares" and (not _spares_short(agent) or _launch_ready()):
+	if agent.purpose == &"spares" and (not _spares_short(agent) or not _squall_wait()):
 		_clear(agent)
 		return
 	body.intent = MoveIntent.new()

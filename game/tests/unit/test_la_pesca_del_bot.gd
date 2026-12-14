@@ -7,13 +7,16 @@ extends GutTest
 ##   holds the work and brings up a fish (the hand's dice are pinned to a bite), and eats it;
 ## - hungry with a raw fish and a fire burning near, it puts the fish on the sticks, waits out the
 ##   cook time, takes it off roasted and eats it roasted;
-## - with fishing off (`--fish=0`) the same bot eats the raw fish raw.
+## - with fishing off (`--fish=0`) the same bot eats the raw fish raw;
+## - fed, short of spare food and with a line, it fishes for spares only while it stands by its raft
+##   (RunBot.SPARES_NEAR_RAFT_TILES), never across the island, so the launch is a few steps away.
 
 const SEED: int = 39
 const FISH: StringName = &"fish_raw"
 const COOKED: StringName = &"fish_cooked"
 const LINE: StringName = &"fishing_line"
 const FIRE: StringName = &"fire"
+const RAFT_SCENE: PackedScene = preload("res://scenes/structures/raft.tscn")
 
 
 func before_each() -> void:
@@ -129,4 +132,24 @@ func test_with_fishing_off_the_bot_eats_its_raw_fish_raw() -> void:
 	assert_eq(_food(bot, "roasted"), 0, "nothing was roasted")
 	assert_eq(_food(bot, "ate_raw"), 1, "it was eaten raw")
 	assert_eq(fire.roast.count, 0, "nothing went on the sticks")
+	await bot.call(&"_end")
+
+
+func test_fishing_for_spares_happens_only_by_the_raft() -> void:
+	var bot: RunBot = await _hungry_bot(true)
+	var agent: RunBot.Agent = bot.agents[0]
+	var body: PlayerBody = agent.body
+	body.meters.set_value(DataEnums.Meter.HUNGER, 100.0)
+	body.inventory.add(LINE, 1)
+	var raft := RAFT_SCENE.instantiate() as Raft
+	raft.name = "Raft"
+	raft.position = bot.session.to_local(body.global_position + Vector2(RunBot.SPARES_NEAR_RAFT_TILES * RunBot.TILE * 4.0, 0.0))
+	bot.session.add_child(raft)
+	raft.on_built(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
+	assert_true(bot.call(&"_spares_short", agent), "fed, but short of spare food")
+	assert_false(bot.call(&"_by_raft", agent), "it stands far from its raft")
+	assert_false(bot.call(&"_fish", agent, true), "so it does not go fishing for spares")
+	assert_ne(agent.task, &"fish", "no fishing task")
+	body.global_position = raft.global_position
+	assert_true(bot.call(&"_by_raft", agent), "on the raft it stands by it")
 	await bot.call(&"_end")
