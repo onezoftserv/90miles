@@ -60,6 +60,9 @@ enum CrossingEvent {
 @export_multiline var description_es: String = ""
 ## English lore for the arrival card.
 @export_multiline var description_en: String = ""
+## la-ruta-marcada: the short name the libreta's route lists at a fork ("Faro"); empty: the name.
+@export var short_name_es: String = ""
+@export var short_name_en: String = ""
 
 @export_group("Run")
 ## Chain family; used by the run graph, filters and carry-over.
@@ -225,6 +228,16 @@ enum ShapeTurns { ARC, HOOK, ESE }
 ## el-faro-apagado (island-generation "Chain variants"): the variants drawn per visit against the
 ## standard (`variant_weight`); the lighthouse key's dark lighthouse.
 @export var variants: Array[ChainVariantData] = []
+
+
+## la-ruta-marcada: the short name in `locale` (the Spanish short name when the English one is
+## empty), else the display name.
+func short_name(locale: String = Habla.locale) -> String:
+	if locale.begins_with("en") and not short_name_en.is_empty():
+		return short_name_en
+	if not short_name_es.is_empty():
+		return short_name_es
+	return get_display_name(locale)
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
