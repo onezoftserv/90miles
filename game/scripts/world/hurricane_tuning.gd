@@ -46,6 +46,11 @@ const PATH: String = "res://resources/hurricane_tuning.tres"
 ## The storm bar's name.
 @export var bar_es: String
 @export var bar_en: String
+## The storm bar's line while the sea rises, and once it is going down.
+@export var bar_rising_es: String
+@export var bar_rising_en: String
+@export var bar_falling_es: String
+@export var bar_falling_en: String
 
 static var _standard: HurricaneTuning = null
 
@@ -111,4 +116,12 @@ func window(left_s: float, locale: String) -> String:
 ## The storm bar's name in `locale`.
 func bar_name(locale: String) -> String:
 	return bar_en if locale.begins_with("en") else bar_es
+
+
+## The storm bar's line in `locale`: the sea rising, or going down.
+func bar_line(rising: bool, locale: String) -> String:
+	var english: bool = locale.begins_with("en")
+	if rising:
+		return bar_rising_en if english else bar_rising_es
+	return bar_falling_en if english else bar_falling_es
 

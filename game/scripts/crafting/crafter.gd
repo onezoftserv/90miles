@@ -186,10 +186,11 @@ func ground_recipe(spot: Vector2) -> RecipeData:
 		for recipe: RecipeData in known_recipes():
 			if SitePlacer.grounds(recipe):
 				found.append(recipe)
-		# la-nasa, salpreso: the recipes that ask for an item in hand go first, then by id.
+		# la-nasa, salpreso: the recipes that ask for an item in hand go first, then by id (el-ciclon:
+		# with those, the ones that ask for nothing in hand).
 		found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool:
-			if a.ground_in_hand_ids.is_empty() != b.ground_in_hand_ids.is_empty():
-				return not a.ground_in_hand_ids.is_empty()
+			if _asks_hand(a) != _asks_hand(b):
+				return _asks_hand(a)
 			return String(a.id) < String(b.id))
 		_ground = found
 	var ground: Array[RecipeData] = _ground
@@ -199,6 +200,10 @@ func ground_recipe(spot: Vector2) -> RecipeData:
 	for recipe: RecipeData in ground:
 		if not recipe.ground_in_hand_ids.is_empty() and (in_hand == null or not recipe.ground_in_hand_ids.has(in_hand.id)):
 			continue
+		if recipe.ground_bare_hands and in_hand != null:
+			continue
+		if not recipe.offered_in(body.climate):
+			continue
 		if not can_craft(recipe):
 			continue
 		if not counted:
@@ -207,6 +212,11 @@ func ground_recipe(spot: Vector2) -> RecipeData:
 		if SitePlacer.ground_fits(SitePlacer.cell_at(spot), recipe, body.terrain, taken):
 			return recipe
 	return null
+
+
+# Whether a ground recipe asks something of the player's hand: an item in it, or nothing at all.
+static func _asks_hand(recipe: RecipeData) -> bool:
+	return not recipe.ground_in_hand_ids.is_empty() or recipe.ground_bare_hands
 
 
 ## Host: makes the ground recipe for `spot` there, on its cell's centre: the inputs go, the fast tool

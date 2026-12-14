@@ -159,6 +159,7 @@ func _write_climate() -> void:
 	climate.heat_factor = weather.current.heat_gain_mult
 	climate.thirst_factor = weather.current.thirst_drain_mult
 	climate.weather_id = weather.current.id
+	climate.pending_weather_id = weather.pending.id if weather.pending != null else &""
 	climate.rain = weather.current.rain
 	climate.wind_push = weather.current.wind_push
 	climate.exposed_damage_per_s = weather.current.exposed_damage_per_s
@@ -176,6 +177,7 @@ func _on_weather_changed(_weather_id: StringName) -> void:
 
 
 func _on_weather_warned(_weather_id: StringName, _starts_in_s: float) -> void:
+	_write_climate()
 	changed.emit()
 
 

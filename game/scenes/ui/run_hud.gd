@@ -92,6 +92,10 @@ var squall_forecast: SquallForecast
 var norte_watch: NorteWatch
 ## las-noventa-millas: the local player tells the final bar going under; the weather window reads it.
 var flood_watch: FloodWatch
+## el-ciclon: the local player tells the storm key's hurricane; the weather window counts it down,
+## and its bar stands under the top rows while it blows.
+var hurricane_watch: HurricaneWatch
+var storm_bar: StormBar
 ## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 var route_words: RouteWords = null
 ## los-rumbos: the forks of the journey on the notice row.
@@ -282,6 +286,13 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	flood_watch = FloodWatch.new()
 	add_child(flood_watch)
 	flood_watch.bind(session, local_peer_id, notice)
+	# el-ciclon: the local player tells the hurricane; its bar while it blows.
+	hurricane_watch = HurricaneWatch.new()
+	add_child(hurricane_watch)
+	hurricane_watch.bind(session, local_peer_id, notice)
+	storm_bar = StormBar.new()
+	add_child(storm_bar)
+	storm_bar.bind(session)
 	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 	route_words = RouteWords.new()
 	add_child(route_words)
@@ -420,6 +431,8 @@ func set_screen_shown(value: bool) -> void:
 		norte_watch.screen_shown = value
 	if flood_watch != null:
 		flood_watch.screen_shown = value
+	if hurricane_watch != null:
+		hurricane_watch.screen_shown = value
 	if worn_watch != null:
 		worn_watch.screen_shown = value
 	if marea_watch != null:
@@ -724,14 +737,17 @@ func objective_layout() -> IslandLayoutData:
 
 ## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
 ## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
-## squall forecast's hint, then (las-noventa-millas) the last tide's step on the final bar ("Sube la
-## marea"), then (el-norte) the island's norte level ("Mar picado", "Norte nublado", "Norte duro"),
-## and last (el-alisio) the name of a wind that fills a sail ("Brisa").
+## squall forecast's hint, then (el-ciclon) the hurricane's countdown while it is warned ("Ciclón
+## 2:00"), then (las-noventa-millas) the last tide's step on the final bar ("Sube la marea"), then
+## (el-norte) the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last
+## (el-alisio) the name of a wind that fills a sail ("Brisa").
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var shown: String = weather_name(session.climate.weather_id, locale)
 	if shown.is_empty() and squall_forecast != null:
 		shown = squall_forecast.hint(locale)
+	if shown.is_empty() and hurricane_watch != null:
+		shown = hurricane_watch.hint(locale)
 	if shown.is_empty() and flood_watch != null:
 		shown = flood_watch.hint(locale)
 	if shown.is_empty() and norte_watch != null:

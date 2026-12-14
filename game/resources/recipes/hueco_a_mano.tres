@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Sin pala, con las uñas: un hueco en la arena pa' meterse cuando viene el ciclón. Abajo el viento no te coge. Eso sí, si el mar llega hasta ahí, se llena."
+description_en = "No shovel, just your nails: a hole in the sand to get into when the hurricane comes. Down there the wind can't get you. But if the sea reaches it, it fills up."
+station = 0
+time_s = 12.0
+placement_terrain = Array[int]([3, 4])
+only_in_weather = Array[StringName]([&"huracan"])
+ground_craft = true
+ground_energy = 10.0
+ground_bare_hands = true
+ground_prompt_id = &"dig_pit"
+output_kind = 1
+id = &"hueco_a_mano"
+name_es = "Hueco con las manos"
+name_en = "Pit by hand"

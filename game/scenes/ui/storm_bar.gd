@@ -1,0 +1,75 @@
+class_name StormBar
+extends Control
+## el-ciclon (ui-shell "Telling the hurricane"): the hurricane's bar while it blows, drawn as the
+## tiger's boss bar is (its name, a bar, one line) under the top rows: "EL CICLÓN", the share of its
+## time still to blow, and whether the sea is rising or going down. It reads the island's keeper on
+## this peer and changes nothing.
+
+const NODE_NAME: StringName = &"StormBar"
+const BAR_SIZE: Vector2 = Vector2(180.0, 6.0)
+## Where the tiger's bar stands (BossBar.TOP_PX): under the clock, journey and objective rows and
+## the libreta's card.
+const TOP_PX: float = 94.0
+const FONT_PX: int = 8
+
+var session: CoopSession = null
+## What is drawn now (tests read these).
+var shown: bool = false
+var share: float = 0.0
+var line: String = ""
+var title: String = ""
+
+
+func _init() -> void:
+	name = NODE_NAME
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+func _ready() -> void:
+	set_anchors_preset(Control.PRESET_FULL_RECT)
+
+
+func _process(_delta: float) -> void:
+	step()
+
+
+func bind(run_session: CoopSession) -> void:
+	session = run_session
+	step()
+
+
+## Reads the keeper and redraws.
+func step() -> void:
+	var keeper: HurricaneKeeper = HurricaneKeeper.of(session) if is_instance_valid(session) else null
+	var blowing: bool = keeper != null and keeper.tuning != null and keeper.is_blowing()
+	shown = blowing
+	visible = blowing
+	if not blowing:
+		share = 0.0
+		return
+	var locale: String = CoopSession.locale_of(session)
+	share = keeper.left_share()
+	title = keeper.tuning.bar_name(locale).to_upper()
+	line = keeper.tuning.bar_line(keeper.elapsed_s() < keeper.weather.water_rise_s, locale)
+	queue_redraw()
+
+
+func _draw() -> void:
+	if not shown:
+		return
+	var width: float = get_viewport_rect().size.x
+	var left: float = (width - BAR_SIZE.x) / 2.0
+	var font: Font = get_theme_default_font()
+	if font != null:
+		_outlined(font, Vector2(left, TOP_PX - 2.0), title, HudStyle.CREAM)
+	var bar := Rect2(Vector2(left, TOP_PX), BAR_SIZE)
+	draw_rect(bar.grow(1.0), HudStyle.OUTLINE)
+	draw_rect(bar, HudStyle.TRACK)
+	draw_rect(Rect2(bar.position, Vector2(BAR_SIZE.x * share, BAR_SIZE.y)), HudStyle.ALERT)
+	if font != null:
+		_outlined(font, Vector2(left, TOP_PX + BAR_SIZE.y + FONT_PX + 2.0), line, HudStyle.CREAM)
+
+
+func _outlined(font: Font, at: Vector2, text: String, colour: Color) -> void:
+	draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_PX, 2, HudStyle.OUTLINE)
+	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_PX, colour)
