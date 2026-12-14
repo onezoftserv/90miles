@@ -18,6 +18,7 @@ const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.MANGROVE_MAZE: preload("res://scripts/levels/generation/mangrove_maze_painter.gd"),
 	ChainData.LayoutRule.BIRD_CLIFFS: preload("res://scripts/levels/generation/rock_colony_painter.gd"),
 	ChainData.LayoutRule.TIDAL_SANDBAR: preload("res://scripts/levels/generation/final_bar_painter.gd"),
+	ChainData.LayoutRule.DUNE_KEY: preload("res://scripts/levels/generation/dune_key_painter.gd"),
 }
 ## la-red-fantasma: `starters` last, so the starter POIs' draws are their own and move no other stage.
 const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes", &"starters"]

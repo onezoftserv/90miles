@@ -171,7 +171,8 @@ func test_the_run_can_teach_a_locked_recipe_two_ways() -> void:
 	for page: FoundPage in table.pages:
 		if page.item_id == &"receta_calafateo":
 			found = true
-			assert_eq(page.poi_id, &"balsa_vacia", "the page lies beside the empty raft")
+			# el-ciclon: the storm key has no empty raft, and lays the page at its wreck field.
+			assert_true(page.poi_id in [&"balsa_vacia", &"campo_de_restos"], "the page lies beside the empty raft, or the storm key's wreck field: %s" % page.poi_id)
 			assert_true(GameState.content.has_entry(&"pois", page.poi_id))
 			assert_eq(page.islands_per_run, 1, "once a run")
 	assert_true(found, "the run lays the mechanic's page out")

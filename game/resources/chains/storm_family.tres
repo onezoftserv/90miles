@@ -1,0 +1,100 @@
+[gd_resource type="Resource" script_class="ChainData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
+[ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+
+[sub_resource type="Resource" id="Resource_raft"]
+script = ExtResource("2_route")
+route_id = &"raft"
+guaranteed = true
+
+[sub_resource type="Resource" id="Resource_tarp_sail"]
+script = ExtResource("2_route")
+route_id = &"tarp_sail"
+guaranteed = true
+hint_es = "Después del ciclón sopla una brisa que es una bendición. Con una vela, esa brisa te lleva."
+hint_en = "After the hurricane a trade wind blows that is a blessing. With a sail, that wind carries you."
+
+[sub_resource type="Resource" id="Resource_wreck"]
+script = ExtResource("2_route")
+route_id = &"wreck_repair"
+chance = 0.5
+starter_poi_id = &"varadero"
+hint_es = "Hay una lancha varada en el varadero. Los clavos, la resina y el bidón andan regaos por el cayo."
+hint_en = "A launch lies aground at the haul-out. The nails, the resin and the fuel drum are scattered round the key."
+
+[sub_resource type="Resource" id="Resource_driftwood"]
+script = ExtResource("3_spawn")
+ref_id = &"driftwood"
+count = Vector2i(6, 6)
+per_cell = 1
+on_terrain = Array[int]([3])
+apart_tiles = 5
+group = &"beach"
+respawn = 1
+party_scaling_per_extra_player = 0.8
+
+[resource]
+script = ExtResource("1_chain")
+id = &"storm_family"
+name_es = "El cayo de la tormenta"
+name_en = "The storm key"
+description_es = "El último cayo de las Bahamas antes del mar abierto: largo y bajito, con una duna que lo recorre de punta a punta, casuarinas que chillan con el viento y una familia cubana que se quedó aquí. Ellos saben cuándo viene el ciclón."
+description_en = "The last Bahamian key before open water: long and low, with a dune that runs it end to end, casuarinas that scream in the wind and a Cuban family who stayed here. They know when the hurricane comes."
+family = 6
+distance_band = 2
+fixed_slot = 0
+layout_rule = 11
+terrain_features = Array[int]([11])
+land_fraction = Vector2(0.22, 0.29)
+landmass_count = 1
+max_inland_distance_tiles = 14
+shallows_width_tiles = Vector2i(2, 3)
+beach_width_tiles = Vector2i(1, 2)
+biome_weights = Dictionary[int, float]({
+3: 0.3,
+4: 0.15,
+7: 0.55
+})
+grid_size = Vector2i(64, 104)
+edge_margin_tiles = 8
+land_cells = Vector2i(1500, 1900)
+shore_terrain = 3
+lee_terrain = 3
+lee_facing = Vector2i(-1, 0)
+beach_look = 3
+shape_length_tiles = Vector2i(56, 72)
+shape_bend_degrees = Vector2i(0, 45)
+shape_half_width_tiles = Vector2i(6, 8)
+shape_min_spine_tiles = 45
+landing_cell_count = 4
+landing_spread_tiles = 5
+raft_site_walk_s = Vector2(3, 8)
+far_end_walk_s = Vector2(10, 28)
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"campo_de_restos": Vector2(4, 30),
+&"casa_de_la_familia": Vector2(4, 28),
+&"casuarinas": Vector2(4, 30),
+&"flotsam_line": Vector2(3, 24),
+&"uvero": Vector2(6, 30),
+&"varadero": Vector2(4, 30)
+})
+max_attempts = 50
+relaxed_attempts = 5
+fallback_seed = 2015
+poi_count = Vector2i(4, 5)
+poi_chances = Dictionary[StringName, float]({
+&"uvero": 0.5
+})
+guaranteed_poi_ids = Array[StringName]([&"casuarinas", &"campo_de_restos", &"flotsam_line"])
+signature_poi_id = &"casa_de_la_familia"
+route_count = Vector2i(2, 3)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck")])
+set_piece_chance = 0.0
+creature_types_per_island = Vector2i(0, 0)
+boss_id = &"el_ciclon"
+boss_stage = 1
+ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood")])
+bottle_note_count = Vector2i(0, 0)
+important_text_count = 0

@@ -33,6 +33,14 @@ extends Node2D
 ##   host sends each step to the clients (`receive_bar_step`) and to a joiner after its join state; a
 ##   lit fire on the flooded sand goes out; `bar_flooded` tells the island, which sends the raft off at
 ##   the last step.
+## - el-ciclon (weather-daynight "Hurricane boss"): on the storm key the hurricane's surge rides on the
+##   day tide (`set_surge`). Its level, 0 to the weather's `water_rise_tiles` rings, is a pure reading
+##   of the storm's time on this peer's synced sky (HurricaneTuning.surge_level), so every peer and a
+##   joiner put the same cells under water and nothing is sent. A land cell whose ring is at or under
+##   the level reads as shallows and goes back to its built ground when the sea falls below it; while
+##   the level is above 0 the band and the surged sand stay under water whatever the day's tide or the
+##   king tide does (`is_surged`). On the host each rise puts out a fire, takes every pick-up lying
+##   there (the spawner removes it on every client) and moves a creature off a cell it cannot use.
 ## The same with exactly one player offline: the peer is the host and nothing is sent.
 
 ## The tide turned on this peer (also the first reading after the island loads).
@@ -46,6 +54,8 @@ signal cache_opened
 signal flooded(on: bool)
 ## las-noventa-millas: the last tide took a step on this peer (1-based; `step == steps` is the last).
 signal bar_flooded(step: int, steps: int)
+## el-ciclon: the hurricane's surge stands at `level` rings on this peer now.
+signal surged(level: int)
 
 const NAME: StringName = &"Tide"
 const CACHE_NAME: StringName = &"Cache"
@@ -107,6 +117,11 @@ var bar_clock_s: float = 0.0
 var bar_drowned: Dictionary[Vector2i, bool] = {}
 ## Host: the fires the flood put out.
 var bar_doused_count: int = 0
+## el-ciclon: the hurricane whose surge this island takes, or null; the rings of its land, how many of
+## them the surge covers now on this peer, and (host) the pick-ups it took.
+var surge: HurricaneKeeper = null
+var surge_level: int = 0
+var swept_count: int = 0
 
 var _session: CoopSession = null
 var _built: IslandLayout = null
@@ -225,6 +240,11 @@ func step() -> void:
 		if came_in or (not now_king and not first and _was_king):
 			flooded.emit(now_king)
 		_was_king = now_king
+	# el-ciclon: the surge climbs and falls with the hurricane's time on this peer's sky.
+	if surge != null:
+		var level: int = surge_level_now()
+		if level != surge_level:
+			_surge_to(level)
 	if is_host():
 		_bind_nav()
 	var warn: int = Tide.warn_step(tuning, now)
@@ -407,6 +427,82 @@ static func rings_of(built: IslandLayout) -> Dictionary[Vector2i, int]:
 	return found
 
 
+## el-ciclon: this island takes `keeper`'s surge from now on (the island calls it once the hurricane's
+## keeper is furnished). The rings are read once from the built terrain.
+func set_surge(keeper: HurricaneKeeper) -> void:
+	surge = keeper
+	if rings.is_empty() and _built != null:
+		rings = rings_of(_built)
+		for cell: Vector2i in rings:
+			deepest_ring = maxi(deepest_ring, rings[cell])
+	step()
+
+
+## el-ciclon: whether the hurricane's surge covers `cell` now on this peer.
+func is_surged(cell: Vector2i) -> bool:
+	return surge_level > 0 and rings.has(cell) and rings[cell] <= surge_level
+
+
+## el-ciclon: the rings the surge covers now on this peer's sky (0 with no surge or no storm blowing).
+func surge_level_now() -> int:
+	if surge == null or not is_instance_valid(surge) or surge.tuning == null:
+		return 0
+	return surge.tuning.surge_level(surge.weather, surge.elapsed_s())
+
+
+# Every peer: the surge stands at `level` rings from now on. Land at or under it reads as shallows,
+# land above it its built ground; the band is under water while it stands. On the host a rise puts
+# out the fires, takes the pick-ups and moves the creatures on the cells it reached.
+func _surge_to(level: int) -> void:
+	var rose: bool = level > surge_level
+	surge_level = level
+	var reached: Array[Vector2i] = []
+	var changed: Array[Vector2i] = []
+	for cell: Vector2i in rings:
+		var under: bool = rings[cell] <= level
+		var kind: DataEnums.Terrain = DataEnums.Terrain.SHALLOWS if under or is_flooded(cell) else _built.terrain.terrain_at(cell)
+		if live.terrain_at(cell) != kind:
+			live.cells[cell] = kind
+			changed.append(cell)
+			if under:
+				reached.append(cell)
+	var band_kind: DataEnums.Terrain = DataEnums.Terrain.BEACH if low and not king and level <= 0 else DataEnums.Terrain.SHALLOWS
+	for cell: Vector2i in band:
+		if live.terrain_at(cell) != band_kind:
+			live.cells[cell] = band_kind
+			changed.append(cell)
+			if band_kind == DataEnums.Terrain.SHALLOWS:
+				reached.append(cell)
+	live.revision += 1
+	if is_host():
+		if _nav != null:
+			for cell: Vector2i in changed:
+				_nav.set_tide_cell(cell, live.cells[cell])
+			_unstick()
+		if rose:
+			_douse(reached)
+			_sweep_pickups(reached)
+	queue_redraw()
+	surged.emit(level)
+
+
+# Host (el-ciclon): the surge takes every pick-up lying on `cells`; the spawner removes it on every
+# client.
+func _sweep_pickups(cells: Array[Vector2i]) -> void:
+	if cells.is_empty() or _session == null or not is_instance_valid(_session) or _session.pickups == null:
+		return
+	var reached: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in cells:
+		reached[cell] = true
+	for node: Node in _session.pickups.get_children():
+		var item := node as Node2D
+		if item == null or item.is_queued_for_deletion():
+			continue
+		if reached.has(CreatureNav.cell_of(_session.to_local(item.global_position))):
+			item.queue_free()
+			swept_count += 1
+
+
 # Every peer: the flood stands at `step` from now on. The rings it reaches turn to shallows on the
 # live ground (the art, the bodies and, on the host, the creatures' grids follow); on the host a fire
 # on them goes out.
@@ -460,13 +556,15 @@ func _send_bar(peer: int) -> void:
 
 func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 	low = now_low
-	# la-marea-viva: while the king tide is in, the low tide never uncovers the band.
-	var band_kind: DataEnums.Terrain = DataEnums.Terrain.BEACH if low and not king else DataEnums.Terrain.SHALLOWS
+	# la-marea-viva: while the king tide is in, the low tide never uncovers the band; el-ciclon: nor
+	# while the hurricane's surge stands.
+	var band_kind: DataEnums.Terrain = DataEnums.Terrain.BEACH if low and not king and surge_level <= 0 else DataEnums.Terrain.SHALLOWS
 	var chamber_kind: DataEnums.Terrain = DataEnums.Terrain.ROCK if low else DataEnums.Terrain.DEEP
 	for cell: Vector2i in band:
 		live.cells[cell] = band_kind
+	# el-ciclon: sand under the hurricane's surge stays under it when the day's tide turns.
 	for cell: Vector2i in flood:
-		live.cells[cell] = DataEnums.Terrain.SHALLOWS if king else _built.terrain.cells[cell]
+		live.cells[cell] = DataEnums.Terrain.SHALLOWS if king or is_surged(cell) else _built.terrain.cells[cell]
 	for cell: Vector2i in chamber:
 		live.cells[cell] = chamber_kind
 	# The ground's art follows the tide: the island's TerrainView draws this grid again, so the
@@ -521,6 +619,10 @@ func _push_nav() -> void:
 		_nav.set_tide_cell(cell, live.cells[cell])
 	for cell: Vector2i in bar_drowned:
 		_nav.set_tide_cell(cell, live.cells[cell])
+	if surge != null and surge_level > 0:
+		for cell: Vector2i in rings:
+			if rings[cell] <= surge_level:
+				_nav.set_tide_cell(cell, live.cells[cell])
 
 
 # Host: a creature standing on a cell the tide changed into one it cannot use (a crab in the
@@ -539,7 +641,7 @@ func _unstick() -> void:
 		if data == null:
 			continue
 		var cell: Vector2i = CreatureNav.cell_of(creature.position)
-		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell):
+		if not band.has(cell) and not chamber.has(cell) and not bar_drowned.has(cell) and not (surge != null and rings.has(cell)):
 			continue
 		if suits(data.domains, live.terrain_at(cell)):
 			continue
