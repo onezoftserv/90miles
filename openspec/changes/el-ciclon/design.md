@@ -158,4 +158,16 @@ The lone player is warned at the landing, hears Rosita, ties the raft alone (the
 
 ## Bands
 
-To measure with the run bot on main plus this change: seeds 1–40 solo (careful, no-still, veteran, novice) and 1–20 four, with `--heading=storm_family+main` and `--heading=main`.
+Measured 2026-12-14 in a frozen tree of this change with the run bot's storm rules (049d801a, on the rocky key, the final bar and main 0018651c). G = `--heading=storm_family+main` (island 5 is the storm key), M = `--heading=main` (island 5 is the reef); the same seeds on both, compared seed by seed with a sign test on the seeds whose result differs. Careful = attentive with `--sight=11`.
+
+| Lane | Storm key (G) | Reef (M) | Only G / only M | p | Band |
+|---|---|---|---|---|---|
+| Careful, solo, seeds 1–40 | 20/40 (50%) | 26/40 (65%) | 2 / 8 | 0.11 | 35–55% |
+| No still (`--water=0`), solo, seeds 1–40 | 20/40 | 19/40 | 5 / 4 | 1.00 | — |
+| Veteran (`--meta=0`), solo, seeds 1–40 | 23/40 (58%) | 26/40 (65%) | 3 / 6 | 0.51 | ≤ 65% |
+| Careful, four, seeds 1–20 | 9/20 | 9/20 | 2 / 2 | 1.00 | — |
+| Novice, solo, seeds 1–20 | 0/20 | — | — | — | ≤ 15% |
+
+- The storm key's path is inside every band. The careful lane's gap to the reef (six seeds) is not beyond chance (p 0.11) and does not show in the no-still, veteran or four-player lanes, so neither the harm nor the warning is tuned.
+- Where G's careful runs end: 14 of its 20 losses are thirst (2 on the storm key itself, after stays of 815 and 830 s through the hurricane; 6 on the bar; the rest on islands 1 to 4), 5 are drownings on the last crossing from the bar, 1 a raid crab. No careful run died to the hurricane (before the bot's storm rules, 3 of seeds 1–4 did).
+- The reef path's careful lane (65%) is over its band as much as before this change: main's own level since the el-recado bot (#238), left for the next difficulty pass.

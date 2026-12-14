@@ -39,8 +39,8 @@ extends Node2D
 ##   joiner put the same cells under water and nothing is sent. A land cell whose ring is at or under
 ##   the level reads as shallows and goes back to its built ground when the sea falls below it; while
 ##   the level is above 0 the band and the surged sand stay under water whatever the day's tide or the
-##   king tide does (`is_surged`). On the host each rise puts out a fire, takes every pick-up lying there (the spawner removes it on every client) and moves a
-##   creature off a cell it cannot use.
+##   king tide does (`is_surged`). On the host each rise puts out a fire, takes every pick-up lying
+##   there (the spawner removes it on every client) and moves a creature off a cell it cannot use.
 ## The same with exactly one player offline: the peer is the host and nothing is sent.
 
 ## The tide turned on this peer (also the first reading after the island loads).
