@@ -1023,7 +1023,8 @@ func _host_pickup_and_eat(island_number: int) -> void:
 	var item := session.spawn_pickup(&"rope", 1, player.global_position)
 	_hooked("island %d: a rope at client 1's player's feet" % island_number)
 	var answer: Dictionary = await _ask(1, "take", {"name": String(item.name), "id": "rope"}, 30.0)
-	_check("island %d: client 1's player picked up the rope" % island_number, player.inventory.count_id(&"rope") > ropes_before, str(answer))
+	if not _check("island %d: client 1's player picked up the rope" % island_number, player.inventory.count_id(&"rope") > ropes_before, str(answer)):
+		_why_not_taken(island_number, player, item)
 	player.meters.hunger = 40.0
 	var mangos_before: int = player.inventory.count_id(&"mango")
 	player.inventory.add(&"mango", 1)
@@ -1031,6 +1032,36 @@ func _host_pickup_and_eat(island_number: int) -> void:
 	answer = await _ask(1, "eat", {"id": "mango"}, 30.0)
 	var ate := func() -> bool: return player.inventory.count_id(&"mango") == mangos_before and player.meters.hunger > 41.0
 	_check("island %d: client 1's player ate the mango" % island_number, await _wait_for("the mango eaten", ate, 10.0), "hunger %.1f, %s" % [player.meters.hunger, answer])
+
+
+## Host: why client 1's player did not take `item` (twice on island 6, 2026-12-14, cause unknown):
+## the room in their bag, what lies within a hand's reach, what a fresh press would take there, and
+## where they stand.
+func _why_not_taken(island_number: int, player: PlayerBody, item: WorldItem) -> void:
+	var room: Inventory.Room = player.inventory.room_for(&"rope")
+	var bag: PackedStringArray = PackedStringArray()
+	for bag_slot: InventorySlot in player.inventory.slots:
+		if not bag_slot.is_empty():
+			bag.append("%s×%d" % [bag_slot.item_id, bag_slot.count])
+	var nearby: Array[Interactable] = []
+	var within: PackedStringArray = PackedStringArray()
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var point := node as Interactable
+		if point == null:
+			continue
+		nearby.append(point)
+		var gap: float = point.global_position.distance_to(player.global_position)
+		if gap <= InteractionPicker.REACH_PX * 2.0:
+			within.append("%s/%s %.1f px p%d%s" % [point.get_parent().name, point.name, gap, point.priority, "" if point.enabled else " off"])
+	var picked: Interactable = InteractionPicker.pick(player.global_position, nearby, player)
+	var rope_at: String = ("%.1f px away" % item.global_position.distance_to(player.global_position)) if is_instance_valid(item) else "gone"
+	var tide := TideKeeper.of(session)
+	var tide_text: String = ("bar step %d of %d at %.0f s" % [tide.bar_step, tide.bar_steps(), tide.bar_clock_s]) if tide != null and tide.bar_floods else "no bar tide"
+	_note("island %d: not taken: room %s, weight %.1f of %.1f, bag [%s]; the rope %s; a press takes %s; within 2 tiles [%s]; client 1's player at %s on terrain %s (move %d, downed %s, held %s); %s" % [
+		island_number, Inventory.Room.keys()[room], player.inventory.weight(), player.inventory.tuning.weight_limit, ", ".join(bag),
+		rope_at, ("%s/%s" % [picked.get_parent().name, picked.name]) if picked != null else "nothing", ", ".join(within),
+		player.global_position, str(session.terrain.terrain_at(player.cell())) if session.terrain != null else "?",
+		player.movement_state, player.meters.downed, player.intent.interact_held, tide_text])
 
 
 ## Host: the host's player goes down; client 1's player stands them up with a suero, then hands
