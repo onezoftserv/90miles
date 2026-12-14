@@ -14,8 +14,8 @@
 
 - [x] 3.1 `test_los_gemelos.gd`: the layout loads (counts, land cells, brush patches, shade, signs, tide pools, raft site, stingray posts), reach from every spawn, the starts (solo by the hut, co-op split and spaced), the ford in the tide band (a dry way at low tide, none at high), the stingrays' cells, the draw over 400 seeds, a standard sandbar unchanged over 40 seeds, a client builds the host's twin bars from its text.
 - [x] 3.4 `test_los_gemelos_bajo.gd`: real steps through the movement model on the creature rig: a swimmer in the shallows is pricked by urchins, a swimmer in deep water passes over, a plain walk into the shallows is stung by the stingray, crouch held through the shallows (a dive) shuffles past it, and so does a swim with crouch held after the dive ran out; a diver is pricked by urchins; worn sandals keep a wader safe.
-- [ ] 3.2 `test_los_gemelos_solo.gd` (1 player, offline, through the shell): the start, the line and the map name, the ford's sign, the ford dry at low tide, a stingray stings a swimmer and not a crouching one, the raft built from both bars.
-- [ ] 3.3 `test_los_gemelos_net.gd` (host and client): the same twin bars, the two start on different bars, a client's take on the other bar goes through the host.
+- [x] 3.2 `test_los_gemelos_solo.gd` (1 player, offline, through the shell): the start, the line and the map name, the ford's sign, the ford dry at low tide, a stingray stings a swimmer and not a crouching one, the raft built from both bars.
+- [x] 3.3 `test_los_gemelos_net.gd` (host and client): the same twin bars, the two start on different bars, a client's take on the other bar goes through the host.
 
 ## 4. Run bot, bands, docs
 

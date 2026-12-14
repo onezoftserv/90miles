@@ -26,7 +26,7 @@
 
 **D1. Drawn whole, el-caserio's way.** `resources/islands/variants/sandbar_gemelos.tres` (id `sandbar_gemelos`, outside the catalog), listed on `sandbar.tres` as variant `gemelos`. No new variant code: the draw, the copy under the island's id, the dressing, the text line and the readers are el-caserio's.
 
-**D2. Weight 0.5** against the standard's 1.0, as every variant so far: about one run in three starts on the twin bars (measured on 400 seeds at island 0 in the tests).
+**D2. Weight 0.5** against the standard's 1.0, as every variant so far: about one run in three starts on the twin bars (measured: 137 of 400 seeds at island 0, the first at seed 2; seed 1 keeps the crescent).
 
 **D3. The two bars hold the crescent's counts** ("Sandbar contents"), split between them, and its size ("Bigger handmade first islands": 1,650–1,800 land cells, tide pools included, at least four brush patches of 8–15 cells, every land cell reachable on foot or wading).
 - North bar: the ruined hut as on the crescent (its 4×3 block of shade glyphs: the bench `W`, the tarp, the knife, 2 rope and 2 driftwood), the hut note `n` just south of it, 3 palms, the solo start `S` and co-op starts `1` and `3`.

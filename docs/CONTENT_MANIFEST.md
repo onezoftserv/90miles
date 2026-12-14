@@ -46,7 +46,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 ## game/resources/chains/ (9 chains × 2 variants = 18) — `docs/ISLANDS.md`
 
-- [ ] sandbar_crescent · sandbar_twin · coast_bunker · coast_village · mangrove_maze · mangrove_river · reef_traps (done: the first generated chain, `island-generator`) · reef_bluehole · rock_colony · rock_quarry · lighthouse_caridad · lighthouse_dark · storm_family · storm_resort · wreck_freighter · wreck_yachts · final_sandbar · final_buoy
+- [ ] sandbar_crescent · sandbar_twin (done: the sandbar's variant `gemelos`, drawn whole, `los-gemelos`) · coast_bunker · coast_village · mangrove_maze · mangrove_river · reef_traps (done: the first generated chain, `island-generator`) · reef_bluehole · rock_colony · rock_quarry · lighthouse_caridad · lighthouse_dark · storm_family · storm_resort · wreck_freighter · wreck_yachts · final_sandbar · final_buoy
 
 ## game/resources/pois/ (~50)
 

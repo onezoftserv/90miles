@@ -256,6 +256,10 @@ static func layout_on(session: Node) -> IslandLayoutData:
 ## variant `id` from now on (&"" the standard), whatever the seed; the island cache is cleared so no
 ## island drawn before is read again.
 static func pin(chain_id: StringName, id: StringName) -> void:
+	# los-gemelos: the test hook pins the crescent after every test; a pin that changes nothing keeps
+	# the island cache (what was drawn under it is still what the pin gives).
+	if _pins.has(chain_id) and _pins[chain_id] == id:
+		return
 	_pins[chain_id] = id
 	IslandSource.clear_cache()
 
