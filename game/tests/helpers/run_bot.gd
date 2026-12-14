@@ -134,6 +134,9 @@ const PIT_RECIPE: StringName = &"hueco_a_mano"
 ## el-ciclon: a pit by hand is dug only where no water lies within this many tiles: the surge climbs
 ## three rings and fills a pit it reaches.
 const PIT_DRY_TILES: int = 3
+## los-rayos: a strike marked this near sends every bot but the novice down in place until it falls
+## (the bolt's splash is a tile; one more for the steps taken before it sees the mark).
+const STRIKE_DUCK_TILES: float = 2.0
 
 
 class Agent extends RefCounted:
@@ -168,6 +171,8 @@ class Agent extends RefCounted:
 	## el-ciclon: the walk to the nearest roof in seconds, looked at again at `storm_check_s`.
 	var storm_walk_s: float = INF
 	var storm_check_s: float = -100.0
+	## los-rayos: down in place for a strike marked near.
+	var ducking: bool = false
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -309,6 +314,10 @@ var _launch_wanted_s: float = -100.0
 # agua-dulce: thirst points restored by item id over the run.
 var _drank: Dictionary[StringName, float] = {}
 var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0, "wells_fixed": 0}
+# los-rayos: each island's lightning as last read (keeper instance id -> strikes, hits), and how many
+# times a bot went down for a strike marked near.
+var _lightning: Dictionary[int, Vector2i] = {}
+var _ducks: int = 0
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -523,6 +532,7 @@ func _finish() -> void:
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
+		"lightning": _lightning_counts(),
 	}
 
 
@@ -583,6 +593,11 @@ func _step() -> void:
 		var well := node as Well
 		if well != null and not well.is_queued_for_deletion():
 			well.advance(delta)
+	# los-rayos: the storm key's lightning, stepped the same way (its marks fall, then a new one).
+	var lightning := LightningKeeper.of(session)
+	if lightning != null and not lightning.is_queued_for_deletion():
+		lightning.step(delta)
+		_lightning[lightning.get_instance_id()] = Vector2i(lightning.strikes, lightning.hits)
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
 	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
@@ -878,6 +893,9 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if body.downed or body.captive or body.taken:
 		_clear(agent)
 		body.intent = MoveIntent.new()
+		return
+	# los-rayos: a strike marked near sends the bot down in place until it falls, whatever it was doing.
+	if _duck(agent):
 		return
 	if policy != Policy.IDLE and _evade(agent):
 		return
@@ -2797,6 +2815,45 @@ func _ground_spot(from: Vector2, recipe: RecipeData, sunny: bool) -> Vector2:
 			seen[next] = true
 			queue.append(next)
 	return Vector2.INF
+
+
+# --- los-rayos: the storm key's lightning --------------------------------------------------------
+
+# A strike marked within STRIKE_DUCK_TILES of the agent's body sends every policy but the novice (and
+# the idle bot) down in place until it falls: crouched and still, whatever it was doing, then back to
+# it. True while this drives the body.
+func _duck(agent: Agent) -> bool:
+	if policy == Policy.IDLE or policy == Policy.NOVICE or not _strike_near(agent.body):
+		agent.ducking = false
+		return false
+	if not agent.ducking:
+		agent.ducking = true
+		_ducks += 1
+		_note("peer %d: down for a strike marked near" % agent.peer)
+	agent.body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+	return true
+
+
+# Whether a strike still to fall is marked within STRIKE_DUCK_TILES of `body` (session space, as the
+# keeper reads bodies).
+func _strike_near(body: PlayerBody) -> bool:
+	var keeper := LightningKeeper.of(session)
+	if keeper == null:
+		return false
+	for strike: Dictionary in keeper.falling:
+		if body.position.distance_to(strike["point"]) <= STRIKE_DUCK_TILES * TILE:
+			return true
+	return false
+
+
+# The run's lightning: strikes marked and bodies struck on every island, and the bots' drops.
+func _lightning_counts() -> Dictionary:
+	var strikes: int = 0
+	var hits: int = 0
+	for counts: Vector2i in _lightning.values():
+		strikes += counts.x
+		hits += counts.y
+	return {"strikes": strikes, "hits": hits, "ducks": _ducks}
 
 
 # --- el-ciclon: the storm key's hurricane --------------------------------------------------------
