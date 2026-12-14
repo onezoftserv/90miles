@@ -19,18 +19,24 @@
 [ext_resource type="Texture2D" path="res://assets/art/structures/palm_upright.png" id="17_palm_upright"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_radio.png" id="18_sign_radio"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_sticks.png" id="19_sign_sticks"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/sign_pilote.png" id="28_sign_pilote"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/sign_slogan.png" id="20_sign_slogan"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/boat_deck_frames.tres" id="21_boat"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/launch_deck_frames.tres" id="25_launch"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/esquife_deck_frames.tres" id="27_skiff_deck"]
+[ext_resource type="SpriteFrames" path="res://assets/art/structures/bote_remos_deck_frames.tres" id="29_rowboat_deck"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/turtle_back_frames.tres" id="22_turtle"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_locker_frames.tres" id="23_locker"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/turtle_nest.png" id="26_turtle_nest"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/tide_mark.png" id="40_tide_mark"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/tide_chamber.png" id="41_tide_chamber"]
 
 [resource]
 script = ExtResource("1_data")
 palm = ExtResource("2_palm")
+tide_mark = ExtResource("40_tide_mark")
+tide_chamber = ExtResource("41_tide_chamber")
 palm_looks = Array[Texture2D]([ExtResource("16_palm_bowed"), ExtResource("17_palm_upright")])
 coconut_overlays = Array[Texture2D]([ExtResource("3_coco1"), ExtResource("4_coco2"), ExtResource("5_coco3")])
 nest = ExtResource("6_nest")
@@ -43,7 +49,8 @@ board = ExtResource("15_board")
 boat = ExtResource("21_boat")
 route_decks = Dictionary[StringName, SpriteFrames]({
 &"wreck_repair": ExtResource("25_launch"),
-&"esquife": ExtResource("27_skiff_deck")
+&"esquife": ExtResource("27_skiff_deck"),
+&"bote_remos": ExtResource("29_rowboat_deck")
 })
 turtle = ExtResource("22_turtle")
 raft_locker = ExtResource("23_locker")
@@ -55,6 +62,7 @@ stills = Dictionary[StringName, Texture2D]({
 &"workbench": ExtResource("10_bench")
 })
 sign_looks = Dictionary[StringName, Texture2D]({
+&"pilote": ExtResource("28_sign_pilote"),
 &"radio": ExtResource("18_sign_radio"),
 &"slogan": ExtResource("20_sign_slogan"),
 &"sticks": ExtResource("19_sign_sticks")

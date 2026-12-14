@@ -126,6 +126,16 @@
       "outline": "#000000"
     },
     {
+      "id": "bote_remos",
+      "size": [288, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "bote_remos.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "turtle",
       "size": [224, 24],
       "cell": [32, 24],
@@ -291,6 +301,56 @@
       "cell": [48, 24],
       "layers": [
         {"hand": "el_viejo.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "serpiente",
+      "size": [112, 24],
+      "cell": [16, 24],
+      "layers": [
+        {"hand": "serpiente.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "boa",
+      "size": [112, 24],
+      "cell": [16, 24],
+      "layers": [
+        {"hand": "boa.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "alacran",
+      "size": [64, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "alacran.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "iguana",
+      "size": [112, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "iguana.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "perro_jibaro",
+      "size": [312, 16],
+      "cell": [24, 16],
+      "layers": [
+        {"hand": "perro_jibaro.png"}
       ],
       "rim": true,
       "outline": "#000000"

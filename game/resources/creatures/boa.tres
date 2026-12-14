@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/grab_data.gd" id="3_grab"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/boa_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_garden"]
+script = ExtResource("2_rule")
+context = 0
+chain_ids = Array[StringName]([&"lighthouse_caridad"])
+poi_ids = Array[StringName]([&"old_garden"])
+terrain = Array[int]([7])
+count = Vector2i(1, 1)
+
+[sub_resource type="Resource" id="Resource_squeeze"]
+script = ExtResource("3_grab")
+damage_per_s = 10.0
+max_duration_s = 5.0
+release_hits = 2
+release_window_s = 4.0
+solo_escape_chance_per_s = 0.5
+spare_health = 15.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"boa"
+name_es = "Majá de Santa María"
+name_en = "Cuban boa (majá)"
+sight_line_es = "Algo se movió en la maleza del jardín... y no fue el viento."
+sight_line_en = "Something moved in the garden's scrub... and it wasn't the wind."
+description_es = "El majá es la única culebra grande de Cuba. Dicen que no le hace na' a nadie, pero si pasas pegao a la maleza donde duerme te agarra y te aprieta hasta que te sueltes o te suelten."
+description_en = "The majá is Cuba's only big snake. They say it's harmless, but walk right past the scrub where it sleeps and it grabs you and squeezes until you get loose or somebody gets you loose."
+hint_es = "Ve por el trillo, o agachao. Si te agarra, dale al botón como loco pa' zafarte; un socio le puede dar dos golpes pa' que te suelte."
+hint_en = "Keep to the path, or go crouched. If it grabs you, mash the button to wriggle free; a partner can hit it twice to make it let go."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 30
+damage = 0.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 1.25
+domains = Array[int]([0])
+behavior = 2
+disposition = 0
+visibility = 1
+retreat_time_s = 30.0
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_garden")])
+windup_s = 0.8
+grab = SubResource("Resource_squeeze")
+hurt_sound_id = &"hit_flesh"

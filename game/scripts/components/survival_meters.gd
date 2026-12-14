@@ -384,6 +384,12 @@ func tick(delta: float, context: MeterContext) -> void:
 	if thirst <= 0.0:
 		_last_harm = DeathCause.THIRST
 		health -= tuning.dry_health_per_s * delta
+	# el-ciclon D7: out in the hurricane, health goes (the body's context gives no rate to one that is
+	# sheltered, down, a captive or at sea). After thirst, so the storm is what a player out in it
+	# with an empty flask is recorded as dying of.
+	if context.storm_harm_per_s > 0.0 and not downed and not last_stand:
+		_last_harm = DeathCause.HURRICANE
+		health -= context.storm_harm_per_s * delta
 	_bleed(delta)
 	_drain_statuses(delta)
 	_advance_vision(delta)

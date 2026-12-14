@@ -31,16 +31,21 @@ func _journey(options: Array[StringName], weights: PackedFloat32Array = PackedFl
 	return journey
 
 
-# el-faro (2026-12-13): the shipped journey's first fork is island 4 (the reef or the lighthouse
-# key); every other stop is its main line alone.
-func test_the_shipped_journey_forks_at_islands_3_and_4() -> void:
+# el-faro (2026-12-13): the shipped journey forks at island 3 (the reef or the mangrove) and island
+# 4 (la-piedra: two of the reef, the lighthouse key and the rocky key); el-ciclon makes island 5 a
+# fork of the reef and the storm key; every other stop is its main line alone. Island 5's pool is
+# read by what it holds, not as an exact list: the shipwreck reef joins it from its own change.
+func test_the_shipped_journey_forks_at_islands_3_4_and_5() -> void:
 	assert_eq(Journey.data().stops.size(), Journey.island_count(), "one stop per island")
 	var forks: Dictionary[int, Array] = {
 		3: [&"reef_traps", &"mangrove_maze"] as Array[StringName],
-		4: [&"reef_traps", &"lighthouse_caridad"] as Array[StringName],
+		4: [&"reef_traps", &"lighthouse_caridad", &"rock_colony"] as Array[StringName],
+	}
+	var open_pools: Dictionary[int, Array] = {
+		5: [&"reef_traps", &"storm_family"] as Array[StringName],
 	}
 	for index: int in range(1, Journey.island_count() + 1):
-		if forks.has(index):
+		if forks.has(index) or open_pools.has(index):
 			continue
 		for run_seed: int in [0, 1, 7, 90]:
 			assert_eq(Journey.offers(index, run_seed), [Journey.island_id(index)] as Array[StringName], "island %d, seed %d" % [index, run_seed])
@@ -48,16 +53,29 @@ func test_the_shipped_journey_forks_at_islands_3_and_4() -> void:
 		assert_eq(Journey.pool(index), [Journey.island_id(index)] as Array[StringName])
 	for index: int in forks:
 		assert_eq(Journey.pool(index), forks[index])
-		assert_eq(Journey.offers(index, 0), forks[index], "island %d, seed 0: the main line first" % index)
+		assert_eq(Journey.offers(index, 0), forks[index].slice(0, 2), "island %d, seed 0: the main line first" % index)
 		for run_seed: int in [1, 7, 90]:
 			assert_true(Journey.is_fork(index, run_seed), "island %d is a fork, seed %d" % [index, run_seed])
 			assert_eq(Journey.offers(index, run_seed).size(), 2)
 	assert_true(Journey.holds(3, &"reef_traps"))
 	assert_true(Journey.holds(3, &"mangrove_maze"))
 	assert_true(Journey.holds(4, &"lighthouse_caridad"))
+	assert_true(Journey.holds(4, &"rock_colony"))
 	assert_false(Journey.holds(3, &"lighthouse_caridad"))
+	assert_false(Journey.holds(3, &"rock_colony"))
 	assert_false(Journey.holds(4, &"mangrove_maze"))
 	assert_false(Journey.holds(3, &"coast_cay"))
+	for index: int in open_pools:
+		for chain_id: StringName in open_pools[index]:
+			assert_true(Journey.holds(index, chain_id), "island %d holds %s" % [index, chain_id])
+		assert_eq(Journey.pool(index)[0], Journey.island_id(index), "island %d lists the main line first" % index)
+		assert_eq(Journey.offers(index, 0)[0], Journey.island_id(index), "island %d, seed 0: the main line first" % index)
+		for run_seed: int in [1, 7, 90]:
+			assert_true(Journey.is_fork(index, run_seed), "island %d is a fork, seed %d" % [index, run_seed])
+			assert_eq(Journey.offers(index, run_seed).size(), 2)
+	assert_false(Journey.holds(4, &"storm_family"), "the storm key is island 5's only")
+	assert_false(Journey.holds(6, &"storm_family"))
+	assert_false(Journey.holds(5, &"rock_colony"))
 	assert_eq(Journey.offers(7, 1), [] as Array[StringName], "past the journey there is nothing")
 
 

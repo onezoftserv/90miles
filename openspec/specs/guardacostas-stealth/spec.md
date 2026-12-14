@@ -625,7 +625,7 @@ The host SHALL decide `la_captura` by one check: it passes when a captured, stan
 - **THEN** the car variant's lines play and `almendron_hundido` is set
 
 ### Requirement: Release at the next island
-When the check passes, the party SHALL land on the next island its current island's layout names, on the landing cells within 5 tiles of each other, keeping every item and meter, with no vessel beached. Downed players taken along stand at 30 health. That island counts as reached. When the current island names no next island, the run ends as leaving that island does. With 1 player, they land alone on the first landing cell.
+When the check passes, the party SHALL land on the next island its current island leads to, on the landing cells within 5 tiles of each other, keeping every item and meter, with no vessel beached. Downed players taken along stand at 30 health. That island counts as reached. When no island follows the current one (the journey's last island), the party SHALL instead be set down on the current island's landing cells, keeping every item and meter, with the island's patrol standing off as after any capture, and the run goes on; a second capture on that visit is el-acta's. The same holds for every outcome that releases the party (Marisol's, the letter's). With 1 player, they land alone on the first landing cell.
 
 #### Scenario: A solo player released from the sandbar
 - **GIVEN** a solo Médico with morale 65 captured on the sandbar, holding a lighter and 3 rope
@@ -633,9 +633,14 @@ When the check passes, the party SHALL land on the next island its current islan
 - **THEN** they stand on the coast cay's first landing cell holding the lighter and the 3 rope, and the raft build site is empty
 
 #### Scenario: Released from the last island
-- **GIVEN** a solo Médico with morale 65 captured on the coast cay, which names no next island
+- **GIVEN** a solo Médico with morale 65 captured on the coast cay, the last island of a two-island journey, holding a lighter
 - **WHEN** the check passes
-- **THEN** the run ends and the run summary shows
+- **THEN** they stand on the coast cay's first landing cell still holding the lighter, the run goes on with no run summary, and the coast cay's patrol is in port
+
+#### Scenario: The letter on the last island
+- **GIVEN** a solo player with no background carrying Caridad's letter, captured on the last island of the journey
+- **WHEN** Rodríguez lets the party go
+- **THEN** the player stands on that island's first landing cell with the letter, and the run goes on
 
 ### Requirement: Island history
 The host SHALL keep the run's island history: each island the party has stood on, in order, with its index. The previous island is the last on-graph island before the current one: on island 1 it is island 1, and the secret cay is never it. Islands reached is the highest index reached, so a restart or a second arrival never counts an island twice (Experiencia points included). Every peer counts the same islands reached. The same holds with 1 player.

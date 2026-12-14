@@ -5,10 +5,10 @@ extends GutTest
 ## islands, the generated chains and their POIs, the shore's salt and net, buried caches, tide-cave
 ## chambers, heavy finds, found pages, squall coconuts, the secret cay, the puntos start items, the
 ## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, the identify game's
-## plants (fruta-roja), creature loot,
+## plants (fruta-roja), creature loot (spawn rules and the creature posts),
 ## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
-## spawn rule lays once his favour is asked (las-nasas), and every GIVE_ITEM effect an NPC, a dialogue
-## or a trade carries. The set is then closed under what a
+## spawn rule lays once his favour is asked (las-nasas), Caridad's charts at her lesson's first find
+## (la-leccion), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
 ## its uses, the drying rack, the nasa, the net, the jaba, the troll line, the caldero, and roasting
@@ -22,8 +22,6 @@ extends GutTest
 ## Items with no source yet, each with the change it waits on. An entry that has a source now, or
 ## names no item, fails test_waits_on_is_current, so this list only ever shrinks.
 const WAITS_ON: Dictionary[StringName, String] = {
-	# No iguana and no raw iguana exist yet; once one does, the fire roasts it (a-la-brasa).
-	&"iguana_cooked": "content-batch-2 (the iguana and its loot)",
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
@@ -243,6 +241,20 @@ func _from_chains(found: Dictionary[StringName, String]) -> void:
 				# (la-red-fantasma's starter stage), loot and all.
 				if not entry.starter_poi_id.is_empty():
 					_placed_pois[entry.starter_poi_id] = true
+		# la-cantera, el-hotel: a variant that can be drawn places its own signature POI, its own POIs
+		# and its own route rows (and their starters) on its islands.
+		for variant: ChainVariantData in chain.variants:
+			if variant == null or variant.weight <= 0.0:
+				continue
+			if not variant.signature_poi_id.is_empty():
+				_placed_pois[variant.signature_poi_id] = true
+			for poi_id: StringName in variant.poi_ids:
+				_placed_pois[poi_id] = true
+			for entry: ChainRouteEntryData in variant.routes:
+				if entry != null and (entry.guaranteed or (entry.chance > 0.0 and entry.weight > 0.0)):
+					_offered_routes[entry.route_id] = true
+					if not entry.starter_poi_id.is_empty():
+						_placed_pois[entry.starter_poi_id] = true
 	var growth := load("res://resources/island_growth.tres") as IslandGrowthData
 	if growth == null:
 		return
@@ -266,8 +278,9 @@ func _from_pois(found: Dictionary[StringName, String]) -> void:
 		var where: String = "POI %s" % poi_id
 		for entry: SpawnEntryData in poi.loot:
 			_add_spawn(found, entry, where)
-		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too.
-		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.seconds_per_cup > 0.0):
+		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too; el-hotel: so does
+		# any drawn water (the pool: water that stands, endless).
+		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.is_drawn_water()):
 			_add(found, poi.water_item_id, where + " water")
 		if poi.palm_count.y > 0 and poi.palm_coconuts.y > 0:
 			_add(found, Palm.COCONUT_ID, where + " palms")
@@ -368,6 +381,10 @@ func _from_creatures(found: Dictionary[StringName, String], early: bool) -> void
 		var trail := load(TrailTuning.PATH) as TrailTuning
 		if trail.island_chance > 0.0 and trail.catch_weight > 0.0:
 			appears[trail.catch_creature_id] = true
+		# la-iguana: what the creature posts stand (the keys' iguanas) is met in a run too.
+		for post: CreaturePostRule in CreaturePostTable.standard().rules:
+			if post != null and post.chance > 0.0:
+				appears[post.creature_id] = true
 	for creature_id: StringName in _content.list_ids(&"creatures"):
 		var creature := _content.get_entry(&"creatures", creature_id) as CreatureData
 		if creature == null:
@@ -414,6 +431,11 @@ func _from_people(found: Dictionary[StringName, String]) -> void:
 				_add(found, boatman.consolation_item, "%s's consolation" % npc_id)
 	for dialogue_id: StringName in _content.list_ids(&"dialogue"):
 		_walk(found, _content.get_entry(&"dialogue", dialogue_id), "dialogue %s" % dialogue_id, {})
+	# la-leccion: Caridad gives her charts at the run's first find of Polaris in front of her.
+	var leccion := load(LeccionTuning.PATH) as LeccionTuning
+	if leccion != null and _content.has_entry(&"npcs", leccion.teacher):
+		_add(found, leccion.charts_item, "%s's lesson" % leccion.teacher)
+		_add_effects(found, leccion.rewards, "%s's lesson" % leccion.teacher)
 	var boxes := load(DominoBoxTable.PATH) as DominoBoxTable
 	if not boxes.islands.is_empty() and boxes.loot_picks > 0:
 		for k: int in boxes.loot_ids.size():

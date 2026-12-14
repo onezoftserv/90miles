@@ -47,6 +47,22 @@ func _raft() -> Raft:
 	return raft
 
 
+# el-ciclon: a raft worn to 50 in a solo session whose storm key has warned its hurricane (the raft
+# offers its tie only then).
+func _raft_before_the_storm() -> Raft:
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	add_child_autofree(session)
+	session.start()
+	var raft := (load("res://scenes/structures/raft.tscn") as PackedScene).instantiate() as Raft
+	raft.position = Vector2(64, 64)
+	session.add_child(raft)
+	raft.on_built(GameState.content.get_entry(&"recipes", &"raft") as RecipeData)
+	raft.integrity = 50.0
+	var chain := GameState.content.get_entry(&"chains", &"storm_family") as ChainData
+	assert_not_null(HurricaneKeeper.furnish(session, chain), "the storm key warns its hurricane")
+	return raft
+
+
 func test_a_solo_player_completes_every_recipe_alone() -> void:
 	var body := _body()
 	var bench := Workbench.new()
@@ -66,7 +82,9 @@ func test_a_solo_player_completes_every_recipe_alone() -> void:
 		var placed: BuildSite = null
 		if Raft.is_job_recipe(recipe):
 			# island-stop: a mend or a fitting is worked on a raft, here one worn to 50.
-			var raft := _raft()
+			# Re-pinned 2026-12-14 (el-ciclon): the raft offers its tie only while an island's hurricane
+			# is warned, so the tie is worked on a raft in a solo session whose storm key warned it.
+			var raft := _raft_before_the_storm() if recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE else _raft()
 			body.global_position = raft.work_point.global_position
 			if raft.open_job_for(body, recipe):
 				raft.job.deposit(body)
@@ -88,7 +106,11 @@ func test_a_solo_player_completes_every_recipe_alone() -> void:
 				for index: int in body.inventory.slots.size():
 					if body.inventory.slots[index].item_id == in_hand:
 						body.held_slot = index
+			# Re-pinned 2026-12-14 (el-ciclon): a recipe made only in a weather (the pit by hand, in the
+			# hurricane) is made while that weather is warned.
+			body.climate.pending_weather_id = recipe.only_in_weather[0] if not recipe.only_in_weather.is_empty() else &""
 			var made: Node2D = body.crafter.make_on_ground(body.position)
+			body.climate.pending_weather_id = &""
 			done = made != null
 			if made != null:
 				made.queue_free()

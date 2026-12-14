@@ -102,7 +102,8 @@ func test_the_host_hides_the_clients_player_in_the_roots() -> void:
 	var roots := Vector2i(-1, -1)
 	for y: int in range(1, built.size.y - 1):
 		for x: int in range(1, built.size.x - 1):
-			if roots.x < 0 and built.terrain.terrain_at(Vector2i(x, y)) == T.MANGROVE and built.terrain.terrain_at(Vector2i(x + 1, y)) == T.MANGROVE:
+			# The live ground: the high tide floods the mangrove's rim to shallows (los-mangles).
+			if roots.x < 0 and host.session.terrain.terrain_at(Vector2i(x, y)) == T.MANGROVE and host.session.terrain.terrain_at(Vector2i(x + 1, y)) == T.MANGROVE:
 				roots = Vector2i(x, y)
 	var papo_body := host.session.body(shells.peer_id(papo))
 	papo_body.global_position = IslandLayout.cell_center(roots)

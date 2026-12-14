@@ -68,6 +68,10 @@ var confiscated: PackedStringArray = []
 var last_report: Dictionary[int, PackedStringArray] = {}
 ## Host: the final-crossing seam, `func() -> bool` (el-estrecho: IslandTravel.caught_on_final).
 var in_final_crossing: Callable = Callable()
+## Host (el-trato D8): whether an island follows the one the party is on, `func() -> bool` (IslandTravel:
+## it names a next island). Unset reads true. An outcome that sends the party on with no island ahead
+## sets it down where it was caught instead.
+var has_next_island: Callable = Callable()
 ## Every peer (el-estrecho): the run ended as `devuelto`; nothing more is checked or held.
 var returned: bool = false
 
@@ -205,6 +209,20 @@ static func travels(outcome: DialogueStateData) -> bool:
 	return false
 
 
+## el-trato D8: whether `outcome` sends the party on to the next island (a release).
+static func goes_on(outcome: DialogueStateData) -> bool:
+	for effect: EffectData in outcome.on_enter_effects:
+		if effect.kind == EffectData.Kind.TRAVEL_NEXT_ISLAND:
+			return true
+	return false
+
+
+## Host (el-trato D8): whether `outcome` would send the party on although no island follows this one (the
+## journey's last island): then the party is set down where it was caught.
+func stays_for_want_of_an_island(outcome: DialogueStateData) -> bool:
+	return outcome != null and goes_on(outcome) and has_next_island.is_valid() and not has_next_island.call()
+
+
 ## Seconds a line of `text` stays (art-guardacostas D12): 1 s plus 1 s per 15 characters, never less than
 ## its reveal at 40 chars/s plus 2 s.
 static func hold_s(text: String) -> float:
@@ -234,11 +252,16 @@ static func losses(before: Dictionary[StringName, int], after: Dictionary[String
 # The scene ends: the party is free and in play again, a downed player stands at 30 health, and the
 # outcome's effects run (the flags, the fire sources, then the release or the restart). el-acta: an
 # outcome that sends the party nowhere sets it down on this island's landing cells before the scene
-# ends, so no check ever sees everyone held and nobody playing in between.
+# ends, so no check ever sees everyone held and nobody playing in between. el-trato D8: so does a
+# release with no island ahead, which then runs every effect but the travel and gives the visit its acta,
+# as a capture's travel does.
 func _finish() -> void:
 	var outcome := _outcome
 	var party := _party.duplicate()
-	var here: bool = outcome == null or not travels(outcome)
+	var stays: bool = stays_for_want_of_an_island(outcome)
+	var here: bool = outcome == null or not travels(outcome) or stays
+	if stays:
+		_session.run_record.set_flag(ACTA_FLAG)
 	if not here:
 		end_scene.rpc()
 	for body: PlayerBody in party:
@@ -260,6 +283,8 @@ func _finish() -> void:
 			before[body] = item_counts(body.inventory)
 	var actor: PlayerBody = party[0] if not party.is_empty() else null
 	for effect: EffectData in outcome.on_enter_effects:
+		if stays and effect.kind == EffectData.Kind.TRAVEL_NEXT_ISLAND:
+			continue
 		if actor != null:
 			EffectApplier.apply(effect, actor, actor)
 	_report(before)

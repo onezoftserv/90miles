@@ -228,11 +228,27 @@ func in_water(position: Vector2) -> bool:
 	return TerrainQuery.is_water(terrain.terrain_at(CreatureNav.cell_of(position)))
 
 
+## la-iguana: whether it is noon now (10:00-16:00 on the sky's clock, the window sunburn reads).
+func is_midday() -> bool:
+	return WeatherManager.sky != null and WeatherManager.is_midday()
+
+
 ## island-threats "Raid counters": a player standing in water, on a beached raft or in a lit fire's
 ## light is out of a land raider's reach.
 func is_sheltered(body: PlayerBody) -> bool:
 	var at: Vector2 = body.global_position
 	return in_water(at) or is_swimming(body) or on_raft(at) or fire_covering(at) != null or RaidLights.covering(self, at) != null
+
+
+## la-jauria: a player whose Músico song is playing now and reaches `position` (the song's own
+## radius), or null. A creature with a SONG counter reads it (game/scripts/sabor/sabor.gd).
+func singer_near(position: Vector2) -> PlayerBody:
+	for body: PlayerBody in players():
+		var sabor := Sabor.of(body)
+		var song: SaborSong = sabor.song() if sabor != null else null
+		if song != null and body.global_position.distance_to(position) <= song.radius_tiles * CreatureNav.TILE:
+			return body
+	return null
 
 
 ## Food lying on the ground, in a stable order.
@@ -266,6 +282,18 @@ static func is_swimming(body: PlayerBody) -> bool:
 func strike(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.harm(data.damage, data.id)
 	body.meters.set_status(DataEnums.Status.BLEEDING, true)
+
+
+## A bite from a hole (HiddenAmbush): a shark's strike, or (la-serpiente) the data's damage and its
+## `contact_effects` in place of the bleeding when it has any (the sea snake's venom).
+func bite(body: PlayerBody, data: CreatureData) -> void:
+	if data.contact_effects.is_empty():
+		strike(body, data)
+		return
+	body.meters.harm(data.damage, data.id)
+	for effect: EffectData in data.contact_effects:
+		if effect != null:
+			EffectApplier.apply(effect, body, body)
 
 
 ## la-aguaviva: a man o' war's sting: health and the STUNG status (thirst drains faster a while).

@@ -152,6 +152,8 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 	var keeper := CaptureScene.of(session)
 	if keeper != null:
 		keeper.in_final_crossing = caught_on_final
+		# el-trato D8: a release with no island ahead sets the party down where it was caught.
+		keeper.has_next_island = func() -> bool: return not next_id().is_empty()
 		keeper.run_devuelto.connect(_on_run_devuelto.bind(keeper))
 		keeper.devuelto_reached.connect(end_devuelto)
 		# el-acta: an outcome that sends the party nowhere sets it down here.
@@ -900,6 +902,10 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# the site, its cajón's load round it, and every peer told.
 			fresh.salvage_raft(salvage, cargo)
 			session.tell_raft_salvaged()
+		else:
+			# las-noventa-millas: a landing with no raft at all (a swim, a carrier, a release) finds the
+			# chain's raftless kit on the site: on the final bar, someone else's raft.
+			fresh.lay_raftless_kit()
 		fresh.place_pickups(session)
 	landed_results = _results.duplicate()
 	_results.clear()
