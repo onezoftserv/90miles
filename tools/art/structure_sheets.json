@@ -2490,6 +2490,49 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/bote_remos_deck.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              64,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              128,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/colonia_de_aves.png",
       "frame": [
         48,

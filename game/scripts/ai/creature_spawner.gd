@@ -227,7 +227,8 @@ func chain_id() -> StringName:
 
 ## el-viejo: the island's POIs, {id, anchor}: the layout's route starts that name a POI (the
 ## mangrove's stranded skiff, `esquife_varado`), then the standing POIs a chain's generated island
-## keeps (a handmade layout has none). Read once; a test may set `pois` first.
+## keeps (a handmade layout has none), each once (los-remos: the dock the rowboat starts at). Read
+## once; a test may set `pois` first.
 func island_pois() -> Array[Dictionary]:
 	if _pois_read:
 		return pois
@@ -240,8 +241,19 @@ func island_pois() -> Array[Dictionary]:
 	var chain := _catalog.get_entry(&"chains", id) as ChainData if _catalog != null else null
 	if chain == null or _catalog.get_entry(&"islands", id) != null:
 		return pois
-	pois.append_array(IslandSource.generated_island(chain, _island_index(), world.island_run_seed, _catalog).pois)
+	# los-remos: a standing POI a route starts at (the lighthouse's dock) is listed once.
+	for placed: Dictionary in IslandSource.generated_island(chain, _island_index(), world.island_run_seed, _catalog).pois:
+		if not _listed(placed["id"], placed["anchor"]):
+			pois.append(placed)
 	return pois
+
+
+# los-remos: whether `pois` already holds POI `poi_id` at `anchor`.
+func _listed(poi_id: StringName, anchor: Vector2i) -> bool:
+	for known: Dictionary in pois:
+		if known["id"] == poi_id and known["anchor"] == anchor:
+			return true
+	return false
 
 
 ## el-viejo: up to `count` spots per POI the rule names, on the rule's terrain nearest each POI's
