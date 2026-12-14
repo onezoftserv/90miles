@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+
+[resource]
+script = ExtResource("1_creature")
+id = &"el_ciclon"
+name_es = "El ciclón"
+name_en = "The hurricane"
+description_es = "No tiene cuerpo ni ojo que pegarle. Viene del este cuando la familia lo dice, apaga los fuegos, se lleva lo que no 'tá amarrao, sube el mar tres pasos y te empuja pa'l agua. Cuatro minutos de noche. Después, la brisa."
+description_en = "It has no body and no eye to hit. It comes from the east when the family says so, puts out the fires, takes whatever isn't tied down, lifts the sea three steps and pushes you toward the water. Four minutes of night. Afterwards, the trade wind."
+hint_es = "Amarra la balsa, métete en la casa de la familia o cava un hueco en la duna, y espera."
+hint_en = "Tie the raft down, get into the family's house or dig a pit in the dune, and wait."
+category = 0
+health = 1
+speed_tiles_s = 0.0
+boss_kind = 2
+boss_weather_id = &"huracan"

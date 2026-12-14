@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="WeatherData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather_data.gd" id="1_weather"]
+[ext_resource type="PackedScene" path="res://scenes/art/weather/rain_overlay.tscn" id="2_rain"]
+
+[resource]
+script = ExtResource("1_weather")
+id = &"huracan"
+name_es = "Ciclón"
+name_en = "Hurricane"
+description_es = "En el cayo de la tormenta la familia lo sabe desde que llegas: el cielo se pone verde, el mar se aplasta y después se viene arriba. Cuatro minutos de noche, viento que te arrastra pa'l agua y el mar subiendo tres pasos. Después, la brisa."
+description_en = "On the storm key the family knows from the moment you land: the sky turns green, the sea goes flat and then it rises up. Four minutes of night, wind that drags you to the water and the sea climbing three steps. Afterwards, the trade wind."
+hint_es = "Amarra la balsa y métete bajo techo o en un hueco en la duna."
+hint_en = "Tie the raft down and get under a roof or into a pit in the dune."
+kind = 0
+context = 0
+is_storm = true
+trigger = 1
+duration_s = 240.0
+followed_by_weather_id = &"brisa"
+tell = 3
+warning_lead_s = 150.0
+canvas_tint = Color(0.34, 0.38, 0.5, 1)
+vfx_scene = ExtResource("2_rain")
+sea_pace = 2.6
+foam_pace = 2.4
+heat_gain_mult = 1.0
+direct_sun = false
+morale_on_start = -15.0
+wind_push = Vector2(-1, 0)
+fire_extinguish_s = 0.0
+patrols_in_port = true
+rain = true
+respawn_trigger = 5
+water_rise_tiles = 3
+water_rise_s = 120.0
+exposed_damage_per_s = 0.5

@@ -21,3 +21,8 @@ var rain: bool = false
 var time_of_day_s: float = 0.0
 ## The run's day count, from 1 at the run's start, never reset by travel (the clock row's "Día 2").
 var day: int = 1
+## el-ciclon: the weather's push on a body out in the open, in tiles a second (the hurricane's
+## (-1, 0)), and the health a second it costs one (the hurricane's 0.5); zero for every other
+## weather. WorldSky writes both with the rest; StormExposure reads them.
+var wind_push: Vector2 = Vector2.ZERO
+var exposed_damage_per_s: float = 0.0

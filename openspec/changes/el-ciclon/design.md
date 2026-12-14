@@ -26,7 +26,7 @@ What the game already does that this change leans on:
 - Lightning, flying debris that strikes, a storm that follows the party to sea (`docs/ISLANDS.md` lists them as ideas; each is a change of its own).
 - A hurricane anywhere but the storm key, or rolled by chance.
 - Wind on items lying on the ground beyond what the surge takes (things blown across the island would need a sim of their own).
-- The shipwreck reef (the next change offers it at island 5 as well).
+- The shipwreck reef (built elsewhere; it joins island 5's pool with one line).
 - A quest for the family (no thread has one planned; Rosita is a voice of the island).
 
 ## Reference games
@@ -44,7 +44,7 @@ What the game already does that this change leans on:
 
 ### D1. The hurricane is a weather, the island's boss is its proxy
 
-`weather/huracan.tres` is a `WeatherData` state like the squall: trigger `SCRIPTED` (never in the phase roll, never from the pressure), `is_storm`, warning 150 s, duration 240 s, followed by the trade wind (`brisa`, 180 s, which fills a sail), a dark tint, rain, fires out at once (`fire_extinguish_s` 0), patrols in port, no direct sun, morale −15 at the start, and the fields made for it: `wind_push` (−1, 0) tiles a second, `exposed_damage_per_s` 0.5, `water_rise_tiles` 3, `water_rise_s` 120, `floods_island`, `respawn_trigger` HURRICANE. The storm key's chain names `el_ciclon` as its boss; `creatures/el_ciclon.tres` is a `BossKind.WEATHER` creature with `boss_weather_id = huracan` and no body (never spawned: the spawner skips a weather boss). Why a weather and not a creature: the sky already syncs a warned and a running weather to every peer and to a joiner, counts it down on clients and stops the phase rolls while one is warned or running; a hurricane built on it needs no new message. The numbers the weather fields do not hold (the surge's fall, the refill's factor, the tie, the smash, the hand pit) live in `hurricane_tuning.tres` (`HurricaneTuning`).
+`weather/huracan.tres` is a `WeatherData` state like the squall: trigger `SCRIPTED` (never in the phase roll, never from the pressure), `is_storm`, warning 150 s, duration 240 s, followed by the trade wind (`brisa`, 180 s, which fills a sail), a dark tint, rain, fires out at once (`fire_extinguish_s` 0), patrols in port, no direct sun, morale −15 at the start, and the fields made for it: `wind_push` (−1, 0) tiles a second, `exposed_damage_per_s` 0.5, `water_rise_tiles` 3, `water_rise_s` 120, `respawn_trigger` HURRICANE (`floods_island`, "all land becomes shallows", stays off: the surge takes three rings, D4). The storm key's chain names `el_ciclon` as its boss; `creatures/el_ciclon.tres` is a `BossKind.WEATHER` creature with `boss_weather_id = huracan` and no body (never spawned: the spawner skips a weather boss). Why a weather and not a creature: the sky already syncs a warned and a running weather to every peer and to a joiner, counts it down on clients and stops the phase rolls while one is warned or running; a hurricane built on it needs no new message. The numbers the weather fields do not hold (the surge's fall, the refill's factor, the tie, the smash, the hand pit) live in `hurricane_tuning.tres` (`HurricaneTuning`).
 
 ### D2. Who warns it
 
@@ -60,7 +60,7 @@ What the game already does that this change leans on:
 
 ### D5. The wind
 
-`HurricaneWind.push(weather, terrain, cell, body)` (pure, static) is the hurricane's `wind_push` in tiles a second when the weather now is the hurricane and the body is exposed, else zero. A body is exposed unless it stands on a sheltered cell (D6) or is downed, a captive, dragged, dead, aboard a vessel or riding a crossing. `PlayerBody.advance` adds it to the movement step's velocity before it moves, on whichever peer simulates the body: the host for every body, and a client for its own predicted player. The client reads the same synced weather, the same layout roofs and the same synced pits, so its prediction stays with the host's. The push goes through the body's own collision (`_move`), so a wall stops it; water does not (a player's own walk can wade in too), so a player out in the open drifts west and, given time, into the lee water, where the push goes on and a swimmer (3 tiles a second) still makes headway east at 2. The push is not scaled by the player's speed (the wind does not tire). At 1 tile a second against a walk of 4: east 3, west 5, standing 1 west.
+`StormExposure.push(climate, terrain, cell, out_in_it)` (pure, static) is the weather's `wind_push` in tiles a second when the body is exposed, else zero; WorldSky writes the push and the harm rate into the `ClimateState` with the rest of the weather, so only the hurricane pushes. A body is out in it (`PlayerBody.storm_out_in_it`) unless it is downed (and so dragged), a captive, taken, dead, gone or riding a crossing; it is exposed when it is out in it and its cell shelters nobody (D6). `PlayerBody.advance` adds it to the movement step's velocity before it moves, on whichever peer simulates the body: the host for every body, and a client for its own predicted player. The client reads the same synced weather, the same layout roofs and the same synced pits, so its prediction stays with the host's. The push goes through the body's own collision (`_move`), so a wall stops it; water does not (a player's own walk can wade in too), so a player out in the open drifts west and, given time, into the lee water, where the push goes on and a swimmer (3 tiles a second) still makes headway east at 2. The push is not scaled by the player's speed (the wind does not tire). At 1 tile a second against a walk of 4: east 3, west 5, standing 1 west.
 
 ### D6. Shelter: a roof or a dry pit
 
@@ -68,7 +68,7 @@ What the game already does that this change leans on:
 
 ### D7. The harm
 
-The host gives each living body's meters a context flag `storm_exposed` (the same rule as the wind) and the hurricane's damage rate; `SurvivalMeters` takes `exposed_damage_per_s` × delta from health while it is set, with the cause `hurricane` (`DeathCause` gains it, label "el ciclón"), and the death lines, one-liners and notice name it. At 0.5 a second: 30 s in the open cost 15, a whole storm in the open from full health kills (120). Rosita takes no harm (NPCs have no health from the weather).
+The host gives each body's meters the weather's harm rate when the body is exposed (`MeterContext.storm_harm_per_s` from `StormExposure.harm_per_s`, the same rule as the wind), else 0; `SurvivalMeters` takes `exposed_damage_per_s` × delta from health while it is set, with the cause `hurricane` (`DeathCause` gains it, label "el ciclón"), and the death lines, one-liners and notice name it. At 0.5 a second: 30 s in the open cost 15, a whole storm in the open from full health kills (120). Rosita takes no harm (NPCs have no health from the weather).
 
 ### D8. What breaks when it comes in
 
@@ -88,7 +88,7 @@ At the hurricane's start the host:
 
 ### D11. The painter
 
-`DuneKeyPainter` (`LayoutRule.DUNE_KEY` in `IslandGenerator.PAINTERS`): the reef's land (`ReefRingPainter.land_of` with the chain's numbers, no extra) on a tall grid (64×104) makes a long, low key; the windward coast is the east one (the lee is west, as the wind blows west). Bands by integer distance from the water, as la-piedra paints its cliffs: the east coast's land within 3–4 cells of the water is beach, the next 2–3 cells dune (a ridge along the key), the west coast's land within 1–2 cells beach, the rest scrub. Shallows 2–3 wide, then deep. A dune cell is never within 4 tiles of the water (the windward beach is at least 3 deep and the dune starts behind it; a cell that would break the rule turns to scrub). Accepted like every island (walk times, attempts, the fallback); 200 seeds are measured by hand and recorded here.
+`DuneKeyPainter` (`LayoutRule.DUNE_KEY` in `IslandGenerator.PAINTERS`): the reef's land (`ReefRingPainter.land_of` with the chain's numbers, no extra) on a tall grid (64×104) makes a long, low key; the windward coast is the east one (the lee is west, as the wind blows west). Bands by integer distance from the water, as la-piedra paints its cliffs: the east coast's land within 3–4 cells of the water is beach, the next 2–3 cells dune (a ridge along the key), a beach rim 1–2 cells deep everywhere else round the coast (the lee shore and the key's ends), the rest scrub. Shallows 2–3 wide, then deep. A dune cell is never within 4 tiles of the water (the windward beach is at least 3 deep and the dune starts behind it; a cell that would break the rule turns to scrub). Accepted like every island (walk times, attempts, the fallback); 200 seeds are measured by hand and recorded here.
 
 ### D12. The chain and its POIs
 
@@ -96,7 +96,7 @@ At the hurricane's start the host:
 - `casa_de_la_familia` (signature, stands, `shade_tiles` 1, `rows_behind` 3, `anchor_min_water_tiles` 5, on scrub on the lee side, features STORM_SHELTER, SHADE, BED): 2 rain cups and 2 coconuts the family shares, laid again each dawn; Rosita stands at its door.
 - `casuarinas` (on scrub): 2 hardwood and 3 dry grass, laid again after a squall.
 - `campo_de_restos` (on the windward beach, the wreck field): 3 driftwood, 1 rope, 1 inner tube, respawn HURRICANE (laid again when it passes, at three times their count).
-- The reef's `flotsam_line` and `balsa_vacia` on the beach: the companions thread's found pages (the solar charger, the uncle's watch) need them from islands 3 and 4 on and take the first island reached with them, so every island 5 option keeps both.
+- The reef's `flotsam_line` on the beach (the solar charger's page, from island 3, while Yunior travels). The reef's empty raft (`balsa_vacia`) cannot stand here: its anchor is rock, which the key has none of, and giving it beach would move every reef's layout. The pages that lie beside it on a reef (the caulking recipe, Ramón's son's photo from island 4, Yunior's uncle's watch from island 4 while he travels) get a second row each in `found_pages.tres` on `campo_de_restos`; rows of one item share its islands and one load lays an item once (`FoundPages.due`), so nothing doubles and a path of mangrove, lighthouse or rock, and the storm key still finds all three by island 5.
 - 6 driftwood on the windward beach, back after a squall.
 - Routes: the raft and the sail always; the wreck route (Papo's boat) rolled at half. No palm grove, no fresh water other than the house's cups and the rain.
 
@@ -114,7 +114,7 @@ Rosita (`npcs/rosita.tres`, a spawn rule naming `storm_family` and `casa_de_la_f
 
 ### D16. The fork
 
-`journey.tres` stop 5 holds `reef_traps` and `storm_family`, weights 1 and 1, both offered (`offers` deals both at any seed; seed 0 keeps the reef first). The tiger's spawn rule names the reef family at island 5, so it never comes to the storm key; the storm key's boss is the hurricane. Island 6 stays the final bar. `IslandShapes` deals the reef's shape card at island 5 as before (the storm key takes none).
+`journey.tres` stop 5 holds `reef_traps` and `storm_family`, weights 1 and 1, two offered (with two in the pool `offers` deals both at any seed; seed 0 keeps the reef first). The shipwreck reef is built elsewhere (the owner moved it out of this thread on 2026-12-14) and joins the same stop with one more option and the same `offered`; the tests here read island 5's pool for the storm key, never an exact list, so a third chain breaks nothing. The tiger's spawn rule names the reef family at island 5, so it never comes to the storm key; the storm key's boss is the hurricane. Island 6 stays the final bar. `IslandShapes` deals the reef's shape card at island 5 as before (the storm key takes none).
 
 ### D17. The run bot
 

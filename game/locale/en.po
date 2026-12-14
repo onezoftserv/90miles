@@ -493,6 +493,9 @@ msgstr "disconnection"
 msgid "dos"
 msgstr "two"
 
+msgid "el ciclón"
+msgstr "the hurricane"
+
 msgid "hambre"
 msgstr "hunger"
 

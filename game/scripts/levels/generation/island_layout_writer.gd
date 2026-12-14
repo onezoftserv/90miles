@@ -15,8 +15,9 @@ const TERRAIN_GLYPHS: Dictionary[int, String] = {
 	T.DEEP: "~", T.SHALLOWS: "-", T.BEACH: ".", T.ROCK: "^", T.SCRUB: ",",
 }
 ## el-manglar: ground only some chains paint, listed in an island's text only when the island has it,
-## so every reef keeps its text and hash. la-piedra: the cliff tops.
-const EXTRA_TERRAIN_GLYPHS: Dictionary[int, String] = {T.MANGROVE: ";", T.HAMMOCK: ":", T.CLIFF: "|"}
+## so every reef keeps its text and hash. la-piedra: the cliff tops. el-ciclon: the storm key's dune
+## (a reef's dressing paints dune with a glyph of its own, DRESSED_TERRAIN).
+const EXTRA_TERRAIN_GLYPHS: Dictionary[int, String] = {T.MANGROVE: ";", T.HAMMOCK: ":", T.CLIFF: "|", T.DUNE: ")"}
 const LANDING_GLYPHS: String = "1234"
 const RAFT_GLYPH: String = "B"
 const PALM_GLYPH: String = "P"

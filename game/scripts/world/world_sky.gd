@@ -160,6 +160,8 @@ func _write_climate() -> void:
 	climate.thirst_factor = weather.current.thirst_drain_mult
 	climate.weather_id = weather.current.id
 	climate.rain = weather.current.rain
+	climate.wind_push = weather.current.wind_push
+	climate.exposed_damage_per_s = weather.current.exposed_damage_per_s
 
 
 func _on_phase_changed(phase: DataEnums.DayPhase) -> void:
