@@ -54,7 +54,12 @@ func test_perch_ride_is_appended_after_trade_or_rob_and_both_new_machines_load()
 	assert_eq(CreatureData.Behavior.TIGER_HUNT, CreatureData.Behavior.STRAY_FOLLOW + 1)
 	# el-viejo re-pin (2026-12-13): NEST_GUARD is appended after TIGER_HUNT for the mangrove boss.
 	assert_eq(CreatureData.Behavior.NEST_GUARD, CreatureData.Behavior.TIGER_HUNT + 1)
-	assert_eq(CreatureData.Behavior.size(), CreatureData.Behavior.NEST_GUARD + 1, "the last one")
+	# ladrones-de-pesca re-pin (2026-12-14): CATCH_THIEF is appended after NEST_GUARD for the pelican
+	# and the frigatebird.
+	assert_eq(CreatureData.Behavior.NEST_GUARD, 19)
+	assert_eq(CreatureData.Behavior.CATCH_THIEF, CreatureData.Behavior.NEST_GUARD + 1)
+	assert_eq(CreatureData.Behavior.size(), CreatureData.Behavior.CATCH_THIEF + 1, "the last one")
+	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.CATCH_THIEF) is CatchThief)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.NIGHT_RAID) is NightRaid)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.NEST) is Nest)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.PERCH_RIDE) is PerchRide)

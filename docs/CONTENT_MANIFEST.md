@@ -8,9 +8,9 @@ Tick when the file exists and loads in Godot.
 
 - [ ] reef_shark · moray_eel · barracuda_school · man_o_war · land_crab · seagull · mosquito_cloud · crocodile · fire_ants · manchineel_tree
 - [ ] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale
-- [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion
+- [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (pelican: `ladrones-de-pesca`)
 - [ ] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture)
-- [ ] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado
+- [ ] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado (rabihorcado: `ladrones-de-pesca`)
 - [ ] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script)
 
 ## game/resources/items/ (117) — `docs/ITEMS.md`

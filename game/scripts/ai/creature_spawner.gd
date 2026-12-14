@@ -60,6 +60,10 @@ var _in_port_boats: Dictionary[String, int] = {}
 var _in_port_sweepers: Dictionary[String, int] = {}
 var _fire_seen: bool = false
 var _patrol_stream: RandomNumberGenerator = null
+## ladrones-de-pesca: creature ids another creature on this island replaced, and the rules' own dice.
+var _replaced: Dictionary[StringName, bool] = {}
+var _own_streams: Dictionary[StringName, RandomNumberGenerator] = {}
+var _own_missed: Dictionary[String, bool] = {}
 
 
 ## Reads the island. Nothing spawns until `spawn_permanent` or `start`.
@@ -270,6 +274,9 @@ func poi_spots(rule: CreatureSpawnRuleData, count: int) -> Array[Vector2]:
 func _spawn_rules(phase: Variant) -> void:
 	for id: StringName in _ids():
 		var data := _data(id)
+		# ladrones-de-pesca: a creature another one on this island replaced does not spawn.
+		if _replaced.has(id):
+			continue
 		for index: int in data.spawn_rules.size():
 			var rule := data.spawn_rules[index]
 			var key := "%s:%d" % [id, index]
@@ -280,17 +287,59 @@ func _spawn_rules(phase: Variant) -> void:
 				continue
 			# guardacostas-capture "Fade with distance": a patrol's chance is rolled from its own stream
 			# (the run seed and the island), so a restarted island rolls the same.
-			var dice: RandomNumberGenerator = _patrol_dice() if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
+			var dice: RandomNumberGenerator = _dice_for(data, rule)
+			# ladrones-de-pesca: a rule with its own dice rolls its chance once per island; a miss holds
+			# until the island is left, so a later phase does not roll it again.
+			if rule.own_dice and _own_missed.has(key):
+				continue
 			if rule.chance < 1.0 and dice.randf() > rule.chance:
+				if rule.own_dice:
+					_own_missed[key] = true
 				continue
 			_live[key] = _spawn_rule(data, rule)
+			if not (_live[key] as Array).is_empty():
+				_replace(data)
+
+
+# ladrones-de-pesca: `data` spawned here, so the creatures it replaces (the frigatebird the pelican)
+# leave this island and do not spawn on it again.
+func _replace(data: CreatureData) -> void:
+	for replaced_id: StringName in data.replaces_creature_ids:
+		_replaced[replaced_id] = true
+		for key: String in _live.keys():
+			if not key.begins_with(String(replaced_id) + ":"):
+				continue
+			for node: Variant in _live[key]:
+				if is_instance_valid(node) and not (node as Node).is_queued_for_deletion():
+					_remove(node as Creature)
+			_live[key] = []
+
+
+# The dice a rule rolls from: a patrol's stream, a rule's own stream, or the island's shared one.
+func _dice_for(data: CreatureData, rule: CreatureSpawnRuleData) -> RandomNumberGenerator:
+	if data.creature_tags.has(DataEnums.CreatureTag.PATROL):
+		return _patrol_dice()
+	if rule.own_dice:
+		if not _own_streams.has(data.id):
+			var run_seed: Variant = session.world_state.get("run_seed", 0)
+			_own_streams[data.id] = own_stream(run_seed if run_seed is int else 0, layout.id, data.id)
+		return _own_streams[data.id]
+	return world.rng
+
+
+## ladrones-de-pesca: a rule's own dice for `run_seed` on the island `layout_id` for the creature
+## `creature_id`: seeded with the first 15 hex digits of sha256("<run seed>|<layout id>|<creature id>").
+static func own_stream(run_seed: int, layout_id: StringName, creature_id: StringName) -> RandomNumberGenerator:
+	var stream := RandomNumberGenerator.new()
+	stream.seed = ("%d|%s|%s" % [run_seed, layout_id, creature_id]).sha256_text().substr(0, 15).hex_to_int()
+	return stream
 
 
 func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData, boats: int = -1, sweepers: int = -1) -> Array:
 	var spawned: Array = []
 	# A patrol's counts and spots come from its own stream (run seed and island), not the constant
 	# one every other creature uses, so the coast cay's second boat varies by run.
-	var dice: RandomNumberGenerator = _patrol_dice() if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
+	var dice: RandomNumberGenerator = _dice_for(data, rule)
 	var rolled: int = 0
 	var each: int = 0
 	if boats >= 0:

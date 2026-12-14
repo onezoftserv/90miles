@@ -50,6 +50,9 @@ enum Behavior {
 	## at dusk, is driven off by six hits and sleeps a night on five cooked crabs
 	## (game/scripts/ai/nest_guard.gd).
 	NEST_GUARD,
+	## ladrones-de-pesca: the pelican and the frigatebird, which hover over a player waiting at a line
+	## and take the fish that bites (game/scripts/ai/catch_thief.gd).
+	CATCH_THIEF,
 }
 
 ## How it treats players.

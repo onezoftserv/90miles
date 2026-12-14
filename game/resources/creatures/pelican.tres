@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/pelican_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_rule"]
+script = ExtResource("2_rule")
+context = 0
+terrain = Array[int]([3])
+count = Vector2i(1, 1)
+chance = 1.0
+own_dice = true
+
+[resource]
+script = ExtResource("1_creature")
+id = &"pelican"
+name_es = "Pelícano"
+name_en = "Pelican"
+sight_line_es = "Ese pelícano pesca mejor que tú. Nadie discute."
+sight_line_en = "That pelican fishes better than you. Nobody argues."
+description_es = "Se para en la orilla de cualquier caleta. Si te ve tirando el cordel cerca, se viene, se queda encima y espera; cuando pica el pez y tú demoras en sacarlo, se tira y se lo lleva. Se queda al lado, a ver si picas otro."
+description_en = "It stands on the shore of any cove. If it sees you casting a line nearby it comes over, hovers above and waits; when a fish bites and you are slow to land it, it dives and takes it. Then it stays beside you for the next one."
+hint_es = "Saca el pez rápido: con carnada o con práctica no le da tiempo. O pesca lejos de donde se para, o de noche."
+hint_en = "Reel fast: with a lure or practice it has no time. Or fish far from where it stands, or at night."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 0
+speed_tiles_s = 4.0
+damage = 0.0
+domains = Array[int]([3])
+behavior = 20
+disposition = 2
+senses = Array[int]([0])
+sight_radius_tiles = 10.0
+steal_from = Array[int]([3])
+steal_item_ids = Array[StringName]([&"fish_raw"])
+steal_count = 1
+steal_chance = 0.3
+flees_after_steal = false
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule")])
+party_rate_mult_per_extra_player = 1.0
+windup_s = 5.0
+state_sound_ids = Dictionary[StringName, StringName]({
+&"DIVE": &"hit_fish"
+})
