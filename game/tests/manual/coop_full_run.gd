@@ -1066,8 +1066,10 @@ func _clear_reach(player: PlayerBody) -> int:
 ## Host: client 1's player as the host steps it while a client's press is out, a line every
 ## WATCH_EVERY_MS when its state changed and every WATCH_FULL_MS anyway, at most WATCH_LINES (the
 ## island 6 rope, 2026-12-14: held 20 s and never taken, though the note after it says a press
-## takes it). Runs beside the ask until `stop` holds anything.
-func _watch_press(player: PlayerBody, item: Object, lines: Array[String], stop: Array[bool]) -> void:
+## takes it). Runs beside the ask until `stop` holds anything. `item` is a Variant, not an Object:
+## the rope is freed once taken, often before `stop` is set, and a freed object passed on to a typed
+## parameter is a script error (the co-op run on #275, 2026-12-14).
+func _watch_press(player: PlayerBody, item: Variant, lines: Array[String], stop: Array[bool]) -> void:
 	var start: int = Time.get_ticks_msec()
 	var next_at: int = start
 	var full_at: int = start
@@ -1086,8 +1088,8 @@ func _watch_press(player: PlayerBody, item: Object, lines: Array[String], stop: 
 
 
 ## Host: what `player`'s press is doing now, and what a fresh press would take. `item` may have been
-## freed meanwhile (taken, stolen or washed away): it then reads "gone".
-func _press_state(player: PlayerBody, item: Object) -> String:
+## freed meanwhile (taken, stolen or washed away): it then reads "gone" (a Variant for that).
+func _press_state(player: PlayerBody, item: Variant) -> String:
 	var hold: InteractionHold = player.interaction_hold
 	var nearby: Array[Interactable] = []
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
@@ -1106,7 +1108,7 @@ func _press_state(player: PlayerBody, item: Object) -> String:
 ## Host: why client 1's player did not take `item` (twice on island 6, 2026-12-14, cause unknown):
 ## the room in their bag, what lies within a hand's reach, what a fresh press would take there, and
 ## where they stand.
-func _why_not_taken(island_number: int, player: PlayerBody, item: Object) -> void:
+func _why_not_taken(island_number: int, player: PlayerBody, item: Variant) -> void:
 	var room: Inventory.Room = player.inventory.room_for(&"rope")
 	var bag: PackedStringArray = PackedStringArray()
 	for bag_slot: InventorySlot in player.inventory.slots:
