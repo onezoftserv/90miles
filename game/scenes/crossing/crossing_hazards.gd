@@ -11,6 +11,11 @@ extends Node2D
 ## Open leaks are drawn by a child at z −19, just over the deck, as jets of water rising from a crack
 ## (crossing "Leaks"; art-crossing-hazards D4).
 
+## la-tromba: the waterspout's drawn colours (master palette).
+const WATERSPOUT_DARK: Color = Color("#696a6a")
+const WATERSPOUT_LIGHT: Color = Color("#9badb7")
+const WATERSPOUT_FOAM: Color = Color("#cbdbfc")
+
 ## Leak spurts sit just over the deck and under the riders.
 const SPURT_Z: int = -19
 ## coop-hands "Vigía": the lookout's early mark sits this far inside the sea's north edge.
@@ -156,9 +161,30 @@ func _draw() -> void:
 		var beat := pair[0] as CrossingBeat
 		match beat.kind:
 			CrossingBeat.Kind.ROCK, CrossingBeat.Kind.DEBRIS:
-				_draw_hazard(crossing, beat)
+				if beat.is_waterspout():
+					_draw_waterspout(crossing, beat)
+				else:
+					_draw_hazard(crossing, beat)
 			CrossingBeat.Kind.FLOTSAM:
 				_draw_piece(beat)
+
+
+# la-tromba: a waterspout drawn from simple shapes in the master palette: a grey column narrowing to
+# the sky, its spray ring at the base turning with the crossing clock. Drawing only.
+func _draw_waterspout(crossing: Crossing, beat: CrossingBeat) -> void:
+	var base: Vector2 = to_local(crossing.to_global(crossing.beat_center(beat)))
+	var width: float = crossing.beat_width_tiles(beat) * Crossing.TILE_PX
+	var rows: int = 10
+	for row: int in rows:
+		var half: float = lerpf(width * 0.18, width * 0.5, float(row) / float(rows - 1))
+		var wobble: float = sin(crossing.elapsed_s * 3.0 + row * 0.7) * 2.0
+		var y: float = base.y - (rows - row) * 6.0
+		draw_rect(Rect2(base.x - half * 0.35 + wobble, y, half * 0.7, 6.0), WATERSPOUT_DARK)
+		draw_rect(Rect2(base.x - half * 0.2 + wobble, y, half * 0.25, 6.0), WATERSPOUT_LIGHT)
+	var spin: int = int(crossing.elapsed_s * 8.0) % 4
+	for i: int in 6:
+		var angle: float = TAU * float(i) / 6.0 + spin * 0.4
+		draw_rect(Rect2(base + Vector2(cos(angle) * width * 0.5, sin(angle) * width * 0.18) - Vector2(2, 2), Vector2(4, 3)), WATERSPOUT_FOAM)
 
 
 # art-crossing-hazards D1-D3: a rock or debris body, then its collar over its base.

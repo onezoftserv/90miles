@@ -568,6 +568,11 @@ func bow_spots() -> Array[Vector2]:
 	return spots
 
 
+## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
+const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout to the right! Paddle left, now!"]
+const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout to the left! Paddle right, now!"]
+
+
 ## Seconds earlier than usual a beat is warned now: the vigía's lead while a rider is on watch.
 func early_lead_s() -> float:
 	return tuning.vigia_lead_s if lookout != 0 else 0.0
@@ -618,10 +623,38 @@ func beat_center(beat: CrossingBeat) -> Vector2:
 func beat_width_tiles(beat: CrossingBeat) -> float:
 	match beat.kind:
 		CrossingBeat.Kind.ROCK:
-			return tuning.rock_width_tiles
+			return tuning.waterspout_width_tiles if beat.is_waterspout() else tuning.rock_width_tiles
 		CrossingBeat.Kind.DEBRIS:
 			return tuning.debris_width_tiles
 	return 1.0
+
+
+## la-tromba: the integrity a rock beat takes when it hits: a waterspout's or a rock's.
+func rock_hit_for(beat: CrossingBeat) -> float:
+	return tuning.waterspout_hit if beat != null and beat.is_waterspout() else tuning.rock_hit
+
+
+## la-tromba: the waterspout called now (within `waterspout_warn_s` of its time, not yet passed), or
+## null.
+func waterspout_coming() -> CrossingBeat:
+	if plan == null:
+		return null
+	for item: RefCounted in plan.events:
+		var beat := item as CrossingBeat
+		if beat.is_waterspout() and elapsed_s >= beat.time_s - tuning.waterspout_warn_s - EPSILON_S and elapsed_s < beat.time_s - EPSILON_S:
+			return beat
+	return null
+
+
+## la-tromba: the riders' line while a waterspout is coming: which side it bears down on, so they
+## paddle the other way; empty with none.
+func waterspout_line(locale: String) -> String:
+	var beat := waterspout_coming()
+	if beat == null:
+		return ""
+	var east: bool = beat.lane > steer.position
+	var lines: PackedStringArray = WATERSPOUT_EAST if east else WATERSPOUT_WEST
+	return lines[0] if locale.begins_with("es") else lines[1]
 
 
 ## Whether a lane beat is still to be drawn: every rock and debris, and each flotsam piece nobody

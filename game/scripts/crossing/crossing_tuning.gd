@@ -74,6 +74,13 @@ const PLANK_ID: StringName = &"plank"
 @export_group("Hazards")
 ## Widths in tiles: a rock, debris, and a shared vessel (raft, car).
 @export var rock_width_tiles: float
+## la-tromba: a waterspout's width in tiles, the integrity it takes when it hits, how long before it
+## comes it is called, and its chance on a crossing with a squall (plus per stage).
+@export var waterspout_width_tiles: float = 3.0
+@export var waterspout_hit: float = 60.0
+@export var waterspout_warn_s: float = 20.0
+@export_range(0.0, 1.0) var waterspout_chance: float = 0.0
+@export var waterspout_stage_chance: float = 0.0
 @export var debris_width_tiles: float
 @export var vessel_width_tiles: float
 ## Integrity lost to debris, and what each open leak drains a second.
