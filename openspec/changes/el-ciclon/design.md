@@ -122,7 +122,7 @@ On an island whose hurricane is warned, the bot (every policy but idle) gets 2 r
 
 ### D18. The hand-dug pit
 
-`hueco_a_mano.tres`: a ground recipe with no tool and nothing in hand, on beach or dune, 12 s, 10 energy, prompt "Cavar con las manos", making the same pit as the shovel's (the same structure: the recipe names it through a new `RecipeData.structure_id`, empty meaning its own id). A new `RecipeData.only_in_weather` (ids) offers a recipe only while one of those weathers is warned or blowing; the hand pit lists `huracan`. Data, not code: a later storm that wants pits lists itself.
+`hueco_a_mano.tres` ("Hueco a mano"): a ground recipe with no tool and nothing in hand (a new `RecipeData.ground_bare_hands`: offered only to an empty hand, and sorted with the recipes that ask something of the hand), on beach or dune, 12 s, 10 energy, prompt "[E] Cavar Hueco a mano", making the same pit as the shovel's: its scene `structures/hueco_a_mano.tscn` is a pit node with the shovel pit's own script (`hueco.gd`), so the shade, the hiding, the stash and the shelter are the same code. (A `RecipeData.structure_id` field was planned; a scene of its own needs no new field.) A new `RecipeData.only_in_weather` (ids) offers a recipe only while one of those weathers is warned or blowing; the hand pit lists `huracan`. Data, not code: a later storm that wants pits lists itself.
 
 ### D19. Co-op and the joiner
 

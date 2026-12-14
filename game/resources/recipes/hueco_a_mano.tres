@@ -16,5 +16,5 @@ ground_bare_hands = true
 ground_prompt_id = &"dig_pit"
 output_kind = 1
 id = &"hueco_a_mano"
-name_es = "Hueco con las manos"
+name_es = "Hueco a mano"
 name_en = "Pit by hand"

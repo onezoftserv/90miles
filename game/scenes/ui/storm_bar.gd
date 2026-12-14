@@ -50,7 +50,7 @@ func step() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	share = keeper.left_share()
 	title = keeper.tuning.bar_name(locale).to_upper()
-	line = keeper.tuning.bar_line(keeper.elapsed_s() < keeper.weather.water_rise_s, locale)
+	line = keeper.tuning.bar_line(keeper.tuning.sea_rising(keeper.weather, keeper.elapsed_s()), locale)
 	queue_redraw()
 
 

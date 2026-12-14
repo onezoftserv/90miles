@@ -81,6 +81,13 @@ func surge_level(weather: WeatherData, elapsed_s: float) -> int:
 	return maxi(level, 0)
 
 
+## Whether the surge is still rising or standing at its height `elapsed_s` seconds into the storm of
+## `weather`: until its first fall (`surge_fall_s`), else until its rise time. The storm bar's line.
+func sea_rising(weather: WeatherData, elapsed_s: float) -> bool:
+	var falls_at: float = surge_fall_s[0] if not surge_fall_s.is_empty() else (weather.water_rise_s if weather != null else 0.0)
+	return elapsed_s < falls_at
+
+
 ## The line said for `moment` (&"warned", &"started" or &"passed") in `locale`.
 func line(moment: StringName, locale: String) -> String:
 	var english: bool = locale.begins_with("en")

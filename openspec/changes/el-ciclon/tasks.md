@@ -23,7 +23,7 @@
 - [ ] 3.6 The tie: `RecipeData.OutputKind.VESSEL_TIE` (appended), `raft_amarrar.tres` (2 rope, 3 s), offered only before the storm comes in and while untied, `Raft.tied` in the raft's state for clients and joiners; verify: solo ties through the job; a client sees the tie; the job is not offered on a reef
 - [ ] 3.7 The sea closed: `IslandRoutes` refuses launch, hail and boarding while the hurricane is warned or blowing (reason `sea_closed`), every peer's prompt says so; verify: solo launch refused at 30 s, raft unchanged, sails after the storm
 - [ ] 3.8 After it: `SandbarIsland` refills SQUALL pick-ups at the end of any storm and HURRICANE pick-ups at three times their count (top-up or new); verify: the wreck field holds 9 driftwood, 3 rope, 3 tubes after the storm
-- [ ] 3.9 The hand-dug pit: `RecipeData.structure_id` and `only_in_weather`, `hueco_a_mano.tres` (beach or dune, no tool, nothing in hand, 12 s, 10 energy, "Cavar con las manos"); verify: solo digs one while warned; none offered on the sandbar or after the storm
+- [ ] 3.9 The hand-dug pit: `RecipeData.only_in_weather` and `ground_bare_hands`, `hueco_a_mano.tres` and its scene `hueco_a_mano.tscn` (the shovel pit's script; beach or dune, no tool, nothing in hand, 12 s, 10 energy, "[E] Cavar Hueco a mano"); verify: solo digs one while warned; none offered on the sandbar or after the storm
 
 ## 4. The family and the telling
 
