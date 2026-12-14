@@ -63,3 +63,27 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cargador_solar.png (a small solar panel in a grey frame, one cell cracked, its cable ending in a plug), reloj_del_tio.png (a wind-up wristwatch: steel case, cream face, black hands, a red seconds hand, brown leather strap). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas letter icon (la-farera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: carta_de_caridad.png (an old sealed envelope, its flap folded down, two lines of ink handwriting and a stamp in the corner). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/carta_de_caridad.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas charts icon (la-leccion)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cartas_de_caridad.png (Caridad's academy charts: the charts' rolled map with a yellow star drawn on its sea and a brass clip on top). Drawn by hand, pixel by pixel, in master palette colours with a black outline, from tools/art/fixes/items/charts.png, as tools/art/fixes/items/cartas_de_caridad.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas raw iguana icon (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana_raw.png (the whole iguana side-on, its crest up and its tail to the ground, green and raw, where the cooked one is roasted and seen from above). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/iguana_raw.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas pool water icons (el-hotel)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: agua_de_piscina.png (a tin can cup of the hotel pool's green water with a leaf standing out of it); agua_hervida.png (the same tin can cup of clear water with two wisps of steam off it). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

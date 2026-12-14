@@ -119,8 +119,10 @@ func test_his_first_reef_lays_four_traps_by_the_reef_and_two_morays_at_the_ask()
 	var morays: SpawnEntryData = rule.lays[1]
 	assert_eq([morays.kind, morays.ref_id, morays.count, morays.within_tiles], [SpawnEntryData.Kind.CREATURE, &"morena", Vector2i(2, 2), 2])
 	assert_not_null(GameState.content.get_entry(&"creatures", &"morena"))
+	# ramon-manglar: the mangrove's island-3 rule lays the same favour by the roots
+	# (test_ramon_manglar.gd); his cove and last-island rules lay nothing.
 	for other: NpcSpawnRuleData in _npc().spawn_rules:
-		if other != rule:
+		if other != rule and not other.chain_ids.has(&"mangrove_maze"):
 			assert_true(other.lays.is_empty(), "his other rules lay nothing")
 
 

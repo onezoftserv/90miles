@@ -17,6 +17,10 @@ const STANDARD_PATH: String = "res://assets/art/terrain/terrain_art.tres"
 @export var layer_of: Dictionary[DataEnums.Terrain, StringName]
 ## The row of `plain.png` of each kind on the plain layer.
 @export var plain_row: Dictionary[DataEnums.Terrain, int]
+## la-piedra: kin of the plain terrains (a group number above 0). Two plain terrains of the same kin
+## meet with a hard edge, each counting the other's corners as its own (the rocky key's bedrock, cliff
+## tops and drawn shingle); any other two keep the sand between them (the mangrove's hammock).
+@export var plain_kin: Dictionary[DataEnums.Terrain, int] = {}
 ## The atlas source of each layer's own sheet, and of the sheet a layer uses where its cell has a
 ## shore (the sand layer has none: its sheet already holds the shore shapes).
 @export var source_of: Dictionary[StringName, int]

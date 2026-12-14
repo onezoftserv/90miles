@@ -13,6 +13,16 @@ const LAND_S: float = 20.0
 var settings_path: String = UserTmp.path("test_el_faro_solo_settings.cfg")
 
 
+# el-faro-apagado: these cases need Caridad's lighthouse, so the lighthouse key is pinned to its
+# standard variant for the whole file (a run seed's own draw may give the dark lighthouse, which has no Caridad).
+func before_all() -> void:
+	ChainVariants.pin(&"lighthouse_caridad", &"")
+
+
+func after_all() -> void:
+	ChainVariants.unpin_all()
+
+
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()

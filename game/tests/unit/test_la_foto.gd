@@ -104,10 +104,11 @@ func test_the_photo_waits_for_island_four_and_lies_on_one_island() -> void:
 	for page: FoundPage in table.pages:
 		if page.item_id == PHOTO:
 			rows.append(page)
-	assert_eq(rows.size(), 2)
-	if rows.size() != 2:
+	assert_eq(rows.size(), 3)
+	if rows.size() != 3:
 		return
-	assert_eq([rows[0].poi_id, rows[1].poi_id], [&"balsa_del_hijo", &"balsa_vacia"], "beside the son's raft first, else an empty one")
+	# el-ciclon: the storm key has no empty raft and lays the photo at its wreck field.
+	assert_eq([rows[0].poi_id, rows[1].poi_id, rows[2].poi_id], [&"balsa_del_hijo", &"balsa_vacia", &"campo_de_restos"], "beside the son's raft first, else an empty one, else the storm key's wreck field")
 	for row: FoundPage in rows:
 		assert_eq([row.from_island, row.islands_per_run, row.scaled_by_finds], [4, 1, false])
 		assert_false(FoundPages.due(row, 3, [], 1.0), "never before island 4")

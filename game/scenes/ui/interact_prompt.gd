@@ -350,6 +350,10 @@ static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStri
 	var fitted: String = raft_fittings_line(raft, words, locale)
 	if not fitted.is_empty():
 		shown.append(fitted)
+	# el-ciclon: while the storm key's hurricane is warned or blowing the launch is refused.
+	var hurricane := HurricaneKeeper.of(CoopSession.of(raft))
+	if hurricane != null and hurricane.sea_closed():
+		shown.append(words.refusal(RouteRefusal.SEA_CLOSED, locale))
 	if IslandRoutes.too_loose(raft.integrity):
 		shown.append(CrossingText.pick(CrossingText.standard().raft_refused, locale))
 	elif IslandRoutes.loose(raft.integrity):

@@ -1,0 +1,41 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([6])
+within_tiles = 2
+group = &"cueva"
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([6])
+within_tiles = 2
+group = &"cueva"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"cueva_de_la_radio"
+name_es = "La cueva de la radio"
+name_en = "The radio cave"
+description_es = "Una cueva bajita con un alambre de antena amarrao a un palo. La única sombra del cayo. Adentro, un radio de pilas sin pilas, y un loco que jura que sí tiene."
+description_en = "A low cave with a wire antenna tied to a pole. The key's only shade. Inside, a battery radio with no batteries, and a madman who swears it has some."
+category = 2
+placement = 3
+min_distance_tiles = 10
+anchor_terrain = Array[int]([6])
+anchor_min_water_tiles = 3
+shade_tiles = 1
+stands = true
+rows_behind = 1
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_rope"), SubResource("Resource_cloth")])
+features = Array[int]([1])
+noise_multiplier = 2.0

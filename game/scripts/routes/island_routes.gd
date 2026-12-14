@@ -521,6 +521,12 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null:
 		return false
+	# el-ciclon (escape-routes "The sea closed by the hurricane"): nothing leaves the storm key while
+	# its hurricane is warned or blowing, and nothing is spent.
+	var hurricane := HurricaneKeeper.of(_session)
+	if hurricane != null and hurricane.sea_closed():
+		_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEA_CLOSED))
+		return false
 	# rutas-claras: a requirement that does not hold says which (the clear day, the fire, the item).
 	if not RouteLauncher.can_start(route, sender):
 		_refuse(peer, route_id, RouteRefusal.of_conditions(route.requirements, sender))
@@ -563,9 +569,6 @@ func start_for(peer: int, route_id: StringName) -> bool:
 			carrier_passed.emit(route_id, peer)
 			_refuse(peer, route_id, passed_reason(route_id, asked_before))
 			return false
-	var peers: Array[int] = []
-	for rider: PlayerBody in riders:
-		peers.append(peer_of(rider))
 	RouteLauncher.spend(route, sender, riders)
 	# el-almendron: what starting the route does at the sender (the car's engine heard 25 tiles off,
 	# the run's almendron_a_bordo flag), on the host, once the route is sure to leave.
@@ -575,6 +578,45 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	# la-esperanza: a carrier with a name remembers who rode with him.
 	if carriers.has(route_id):
 		_session.run_record.set_flag(rode_flag(carriers[route_id]))
+	_send_off(route, anchor, riders)
+	return true
+
+
+## las-noventa-millas (escape-routes "The tide takes the bar"), host: the last tide takes the island.
+## Every player still on it who could board (not dead, downed or in a last stand) leaves on the raft
+## as it stands, wherever they are: no requirement, no refusal line, no patrol sight, nothing spent.
+## The raft's variant (the sail in the trade wind, the Gulf Stream) sails when it holds for the first
+## of them, as a launch from the raft picks; companions beside the raft board as on any launch. With
+## no raft standing (the site never finished) nothing leaves. Returns the route that left, or empty.
+func force_out() -> StringName:
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return &""
+	var riders: Array[PlayerBody] = []
+	for player: PlayerBody in _on_island():
+		if player != null and not player.meters.dead and not player.meters.downed and not player.meters.last_stand:
+			riders.append(player)
+	if riders.is_empty():
+		return &""
+	for route: RouteData in offered:
+		if route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.id != route.starter_id or route.vessel != DataEnums.Vessel.RAFT:
+			continue
+		var anchor: Variant = _structure_at(route)
+		if anchor == null:
+			continue
+		discover_check()
+		var sails: RouteData = launch_route(route, riders[0])
+		_send_off(sails, anchor, riders)
+		return sails.id
+	return &""
+
+
+# Host: `route` leaves from `anchor` with `riders`, everything checked and spent: the vessel's state
+# as it stands goes with it, a hunting tiger may follow, companions board, the clients hear first.
+func _send_off(route: RouteData, anchor: Variant, riders: Array[PlayerBody]) -> void:
+	var route_id: StringName = route.id
+	var peers: Array[int] = []
+	for rider: PlayerBody in riders:
+		peers.append(peer_of(rider))
 	departure_integrity[route_id] = _structure_integrity(route)
 	# el-tigre, la-jefa-avisa: a hunting tiger that hears a raft leave its island follows it out once.
 	# The raft sets out whole (the lashings floor reads what it launched with); her pass comes at sea,
@@ -596,7 +638,6 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
-	return true
 
 
 # primera-hora, host: true when `peer` was warned of the boat's sight within SEEN_CONFIRM_S, so this
@@ -719,9 +760,10 @@ func discover_check() -> void:
 
 ## rutas-claras: the hint of `route_id` in `locale`: the island's chain row for it, else the first
 ## chain row (by chain id) that names the route with a hint (a handmade island offering a reef route);
-## "" when no row has one.
+## "" when no row has one. el-hotel: a row the island's chain variant adds comes first (the resort's
+## almendrón behind the hotel).
 func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
-	var rows: Array[ChainRouteEntryData] = []
+	var rows: Array[ChainRouteEntryData] = ChainVariants.route_rows(ChainVariants.layout_on(_session))
 	var own := GameState.content.get_entry(&"chains", chain_id) as ChainData if not chain_id.is_empty() else null
 	if own != null:
 		rows.append_array(own.routes)
@@ -909,6 +951,16 @@ func _anchor(route: RouteData, sender: PlayerBody) -> Variant:
 		if structure != null and structure.get_meta(&"recipe_id", &"") == route.starter_id:
 			var reach_px: float = PlayerBody.HOLD_REACH_PX
 			return structure.global_position if sender.global_position.distance_to(structure.global_position) <= reach_px else null
+	return null
+
+
+# las-noventa-millas: where the built structure of a BUILD_SITE route stands, wherever its riders are;
+# null when it is not built.
+func _structure_at(route: RouteData) -> Variant:
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+		var structure := node as Node2D
+		if structure != null and structure.get_meta(&"recipe_id", &"") == route.starter_id and CoopSession.of(structure) == _session:
+			return structure.global_position
 	return null
 
 

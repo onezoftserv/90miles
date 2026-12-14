@@ -1110,6 +1110,20 @@
       ]
     },
     {
+      "out": "structures/sign_pilote.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_pilote.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_slogan.png",
       "frame": [
         16,
@@ -2249,6 +2263,17 @@
               24
             ]
           }
+        ],
+        [
+          {
+            "hand": "pozo_faro.png",
+            "rect": [
+              48,
+              0,
+              24,
+              24
+            ]
+          }
         ]
       ],
       "outline": "#222034"
@@ -2465,6 +2490,133 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/bote_remos_deck.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              64,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              128,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/colonia_de_aves.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "colonia_de_aves.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cueva_radio.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cueva_radio.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/mojon.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "mojon.png",
+            "rect": [
+              0,
+              0,
+              16,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/pocetas.png",
+      "frame": [
+        32,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "pocetas.png",
+            "rect": [
+              0,
+              0,
+              32,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "endings/silla.png",
       "frame": [
         16,
@@ -2609,6 +2761,221 @@
         ]
       ],
       "outline": "#000000"
+    },
+    {
+      "out": "structures/casa_familia.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_familia.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casuarinas.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casuarinas.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/campo_de_restos.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "campo_de_restos.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cantera.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              32,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              64,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/hotel_shell.png",
+      "frame": [
+        48,
+        64
+      ],
+      "frames": [
+        [
+          {
+            "hand": "hotel_shell.png",
+            "rect": [
+              0,
+              0,
+              48,
+              64
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/piscina.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "piscina.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/planta_electrica.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "planta_electrica.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/tide_mark.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_mark.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/tide_chamber.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

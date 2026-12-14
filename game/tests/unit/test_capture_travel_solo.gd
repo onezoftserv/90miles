@@ -136,9 +136,11 @@ func test_a_release_from_the_sandbar_lands_on_the_coast_cay_with_no_raft() -> vo
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 
 
-# Spec "Released from the last island": the coast cay names no next island, so the run ends as
-# leaving it does, and the summary shows.
-func test_a_release_from_the_coast_cay_ends_the_run() -> void:
+# IslandTravel.release() called with no island ahead ends the run off the chain, with no landing, and the
+# summary shows. Re-described 2026-12-14 (el-trato D8): the capture scene no longer calls it there (a
+# release on the last island sets the party down on it, test_capture_scene.gd), so this is only the
+# fallback for a direct call.
+func test_a_direct_release_with_no_island_ahead_ends_the_run_off_the_chain() -> void:
 	# Re-pinned 2026-12-08 (la-travesia): the shipped journey has six islands, so the coast cay is no
 	# longer the last one. This test is about a journey's last island, so it runs on a two-island one.
 	ShortJourney.use()

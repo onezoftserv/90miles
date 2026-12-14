@@ -12,6 +12,10 @@ extends Control
 ## nothing; with exactly 1 player, offline, it is the same page. It follows the run while open (a
 ## co-op run goes on under the menu). Esc, the gamepad back button and "Volver" close it. The
 ## secret cay is never a mark.
+## la-ruta-marcada: under each fork this peer knows (every stop up to the next, and the stops a
+## lookout's top showed this player, kept in the libreta), the islands the stop offers, one a line by
+## their short names; the island stood on and the next stop's heading in ink, the rest faded. The
+## path and the heading come from the island keeper, read by name.
 
 signal back_requested
 
@@ -24,6 +28,10 @@ const KEEPER_PATH: NodePath = ^"Travel/Libreta"
 const APUNTES_PATH: NodePath = ^"Travel/Apuntes"
 ## el-album-page: the album keeper beside it, by name for the same reason.
 const ALBUM_PATH: NodePath = ^"Travel/Album"
+## la-ruta-marcada: the island keeper itself, by name for the same reason (its history and heading).
+const TRAVEL_PATH: NodePath = ^"Travel"
+## la-ruta-marcada: the fork's names, one a line under the stop's label, indented.
+const FORK_INDENT_X: float = 4.0
 const APUNTE_IN_USE: String = "✓ %s"
 const APUNTE_KEPT: String = "· %s"
 const APUNTE_WITH_PERK: String = "%s: %s"
@@ -71,6 +79,16 @@ var _album_version: Array = []
 var _written_locale: String = ""
 ## The album's heading as shown (empty: no album on the page).
 var album_heading: String = ""
+## la-ruta-marcada: what the route knows of the forks: the island the party stood on at each stop
+## (stop index to island id), the next stop's heading (empty: its first offer), the run seed the
+## stops are dealt from and the farthest stop a lookout showed this peer's player.
+var path: Dictionary[int, StringName] = {}
+var heading: StringName = &""
+var run_seed: int = 0
+var seen_to: int = 0
+# One column of name labels per fork marked (deal order, top to bottom), and each column's stop.
+var _fork_rows: Array[Array] = []
+var _fork_stops: PackedInt32Array = []
 
 @onready var page: PanelContainer = %Page
 @onready var title_label: Label = %Title
@@ -114,23 +132,44 @@ func follow() -> void:
 	apuntes = apuntes_of(session)
 	var keeper: Node = session.get_node_or_null(ALBUM_PATH)
 	album = keeper.get(&"perfil") as Perfil if keeper != null else null
-	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session))
+	# la-ruta-marcada: the island stood on at each stop and the next stop's heading, from the keeper.
+	var stop_path: Dictionary = {}
+	var next_heading: StringName = &""
+	var travel: Node = session.get_node_or_null(TRAVEL_PATH)
+	if travel != null:
+		var history := travel.get(&"history") as IslandHistory
+		if history != null:
+			for entry: IslandHistory.Entry in history.entries:
+				if not entry.off_graph:
+					stop_path[entry.index] = entry.layout_id
+		if travel.has_method(&"next_heading"):
+			next_heading = travel.call(&"next_heading")
+	show_state(book_of(session), at_index, at_progress, CoopSession.locale_of(session), stop_path, next_heading)
 
 
 ## Shows `libreta` (null: no line), the party on island `island_index` and `sea_progress` (0 to 1)
 ## of the way through the crossing that leaves it, or ashore (negative), in `in_locale`.
-func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_locale: String = Habla.locale) -> void:
+## la-ruta-marcada: `stop_path` maps a stop's index to the island the party stood on there and
+## `next_heading` is the next stop's heading (empty: its first offer); the libreta gives the run seed
+## and how far a lookout showed this player.
+func show_state(libreta: Libreta, island_index: int, sea_progress: float, in_locale: String = Habla.locale, stop_path: Dictionary = {}, next_heading: StringName = &"") -> void:
 	var pages: Array[Dictionary] = pages_of(libreta, in_locale)
 	var mile_now: int = Journey.mile_between(island_index, sea_progress) if sea_progress >= 0.0 else Journey.mile_at(island_index)
 	var notes_version: int = apuntes.version if apuntes != null else -1
 	var album_version: Array = [album.album_seen.size(), album.album_killed.size()] if album != null else []
-	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version]
+	var book_seed: int = libreta.run_seed if libreta != null else 0
+	var book_seen: int = libreta.seen_to if libreta != null else 0
+	var signature: Array = [island_index, sea_progress >= 0.0, mile_now, pages.size(), in_locale, Journey.data(), notes_version, album_version, book_seed, book_seen, stop_path, next_heading]
 	if signature == _signature:
 		return
 	_signature = signature
 	index = island_index
 	progress = sea_progress
 	locale = in_locale
+	run_seed = book_seed
+	seen_to = book_seen
+	path.assign(stop_path)
+	heading = next_heading
 	title_label.text = text.line(&"libreta_title", locale)
 	route_title.text = text.line(&"libreta_route", locale)
 	where_label.text = text.line(&"journey_mile", locale) % [mile(), Journey.total_miles()]
@@ -232,6 +271,65 @@ func stop_marks() -> Array[Dictionary]:
 		var at: int = Journey.mile_at(i + 1)
 		marks.append({"mile": at, "label": text.line(&"route_mile", locale) % at, "state": states[i], "y": mile_y(float(at))})
 	return marks
+
+
+## la-ruta-marcada: one entry per fork the route marks, nearest Cuba first: its stop `index`, its `y`
+## on the track and its `options` in deal order, each with its island `id`, its short `name` and
+## whether it is in ink (`inked`: the island stood on at a stop passed or now, the next stop's
+## heading). Known: every stop up to the next, and up to the farthest a lookout showed this player.
+func fork_marks() -> Array[Dictionary]:
+	var marks: Array[Dictionary] = []
+	var known: int = mini(maxi(index + 1, seen_to), Journey.island_count())
+	for stop: int in range(1, known + 1):
+		var offered: Array[StringName] = Journey.offers(stop, run_seed)
+		if offered.size() < 2:
+			continue
+		var inked: StringName = &""
+		if stop <= index:
+			inked = path.get(stop, &"")
+		elif stop == index + 1:
+			inked = heading if offered.has(heading) else offered[0]
+		var options: Array[Dictionary] = []
+		for id: StringName in offered:
+			options.append({"id": id, "name": short_name_of(id, locale), "inked": id == inked})
+		marks.append({"index": stop, "y": mile_y(float(Journey.mile_at(stop))), "options": options})
+	return marks
+
+
+## la-ruta-marcada: island `id`'s short name in `in_locale` (a chain's short name, else its name).
+static func short_name_of(id: StringName, in_locale: String) -> String:
+	var chain: ChainData = GameState.content.get_entry(&"chains", id) as ChainData if GameState.content != null else null
+	return chain.short_name(in_locale) if chain != null else Journey.island_name(id, in_locale)
+
+
+## la-ruta-marcada: every label of the forks' names, for the tests.
+func fork_labels() -> Array[Label]:
+	var labels: Array[Label] = []
+	for row: Array in _fork_rows:
+		for label: Label in row:
+			labels.append(label)
+	return labels
+
+
+## la-ruta-marcada: the name labels under stop `stop`'s fork, top to bottom (empty: no fork marked).
+func fork_labels_at(stop: int) -> Array[Label]:
+	var labels: Array[Label] = []
+	var row_at: int = _fork_stops.find(stop)
+	if row_at >= 0:
+		labels.assign(_fork_rows[row_at])
+	return labels
+
+
+## la-ruta-marcada: the names under stop `stop`'s fork, top to bottom, and their tones (`inked`:
+## true for ink); empty when the route marks no fork there.
+func fork_names(stop: int) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var row_at: int = _fork_stops.find(stop)
+	if row_at < 0:
+		return found
+	for label: Label in _fork_rows[row_at]:
+		found.append({"name": label.text, "inked": label.modulate.a >= 1.0})
+	return found
 
 
 ## The acts' names as the route shows them, the first act first.
@@ -404,12 +502,15 @@ func _label(shown: String, wrapped: bool = false) -> Label:
 
 
 # One label per stop and one for the land, right of the track; one per act, left of it.
+# la-ruta-marcada: and a line of names under each fork marked.
 func _build_labels() -> void:
-	for label: Label in route_labels():
+	for label: Label in route_labels() + fork_labels():
 		_track.remove_child(label)
 		label.queue_free()
 	_stop_labels.clear()
 	_act_labels.clear()
+	_fork_rows.clear()
+	_fork_stops.clear()
 	var marks: Array[Dictionary] = stop_marks()
 	for i: int in marks.size():
 		var label := _label(marks[i]["label"])
@@ -430,6 +531,16 @@ func _build_labels() -> void:
 		label.modulate.a = 1.0 if act <= Journey.act(index) else AHEAD_ALPHA
 		_track.add_child(label)
 		_act_labels.append(label)
+	for fork: Dictionary in fork_marks():
+		var row: Array[Label] = []
+		for option: Dictionary in fork["options"]:
+			var name_label := _label(option["name"])
+			name_label.add_theme_color_override(&"font_color", INK)
+			name_label.modulate.a = 1.0 if option["inked"] else AHEAD_ALPHA
+			_track.add_child(name_label)
+			row.append(name_label)
+		_fork_rows.append(row)
+		_fork_stops.append(fork["index"])
 	_place_labels()
 
 
@@ -445,6 +556,13 @@ func _place_labels() -> void:
 		var span: Vector2 = _act_span(act)
 		_act_labels[act].position = Vector2(0.0, (span.x + span.y) / 2.0 - LINE_HEIGHT / 2.0).round()
 		_act_labels[act].size = Vector2(ACT_RIGHT_X, LINE_HEIGHT)
+	# la-ruta-marcada: each fork's names under its stop's label, one a line, indented.
+	for row_at: int in _fork_rows.size():
+		var y: float = mile_y(float(Journey.mile_at(_fork_stops[row_at]))) + LINE_HEIGHT / 2.0
+		for label: Label in _fork_rows[row_at]:
+			label.position = Vector2(LABEL_X + FORK_INDENT_X, y).round()
+			label.size = Vector2(_track.size.x - LABEL_X - FORK_INDENT_X, LINE_HEIGHT)
+			y += LINE_HEIGHT
 	_track.queue_redraw()
 
 

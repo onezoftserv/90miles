@@ -13,7 +13,7 @@ const LOWER_BAND_RAISE: float = 1.07
 ## Anchors tried per POI before it fits nowhere.
 const ANCHOR_TRIES: int = 20
 ## el-manglar: mangrove and the hardwood hammock are land too.
-const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK]
+const LAND_TERRAIN: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK, T.CLIFF]
 ## el-manglar: water this far (Chebyshev tiles) or nearer to deep water is the sea's, not a channel's.
 const CHANNEL_FROM_SEA: int = 3
 
@@ -27,6 +27,8 @@ var shore_width: int = 0
 var walkable: PackedInt32Array
 ## el-manglar: Chebyshev tiles to deep water, made the first time a CHANNEL placement asks.
 var _to_deep := PackedInt32Array()
+## las-noventa-millas: Chebyshev tiles to land, made the first time an OFFSHORE placement asks.
+var _to_land := PackedInt32Array()
 
 var failures := PackedStringArray()
 var landing: Array[Vector2i] = []
@@ -355,7 +357,7 @@ func _anchor_fits(poi: PoiData, cell: Vector2i, band: Vector2i) -> bool:
 		return false
 	if not poi.anchor_terrain.is_empty() and not poi.anchor_terrain.has(terrain[i]):
 		return false
-	if not _placement_fits(poi.placement, cell):
+	if not _placement_fits(poi.placement, cell, poi.offshore_tiles):
 		return false
 	if to_water[i] < poi.anchor_min_water_tiles:
 		return false
@@ -371,7 +373,7 @@ func _anchor_fits(poi: PoiData, cell: Vector2i, band: Vector2i) -> bool:
 	return true
 
 
-func _placement_fits(placement: DataEnums.Placement, cell: Vector2i) -> bool:
+func _placement_fits(placement: DataEnums.Placement, cell: Vector2i, offshore_tiles: int = 0) -> bool:
 	var i: int = grid.index_of(cell)
 	match placement:
 		DataEnums.Placement.ANY_LAND:
@@ -390,7 +392,24 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i) -> bool:
 			return terrain[i] == T.MANGROVE and _beside(cell, [T.SHALLOWS])
 		DataEnums.Placement.CHANNEL:
 			return is_land(cell) and _beside_inner_water(cell)
+		# la-piedra: on the cliff tops (the cairn, the bird colony).
+		DataEnums.Placement.CLIFF_TOP:
+			return terrain[i] == T.CLIFF
+
+		# las-noventa-millas: in the shallows, a set distance from the nearest land (the piling).
+		DataEnums.Placement.OFFSHORE:
+			return terrain[i] == T.SHALLOWS and _to_land_at(i) == offshore_tiles
 	return false
+
+
+# las-noventa-millas: the Chebyshev distance in tiles from cell index `i` to the nearest land cell.
+func _to_land_at(i: int) -> int:
+	if _to_land.is_empty():
+		var land := grid.filled(0)
+		for k: int in terrain.size():
+			land[k] = 1 if is_land(grid.cell_of(k)) else 0
+		_to_land = grid.chebyshev_from(land)
+	return _to_land[i]
 
 
 # el-manglar: whether a shallows cell orthogonally beside `cell` lies more than CHANNEL_FROM_SEA
@@ -469,7 +488,8 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 			return {}
 		taken[grid.index_of(cell)] = true
 	var found: Array[Dictionary] = []
-	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0:
+	# la-cantera: water drawn at a fitting (the quarry's pit) is the Well's to give, not a stack here.
+	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0 and not poi.is_drawn_water():
 		found.append({
 			"cell": anchor, "item_id": poi.water_item_id, "count": poi.water_capacity_cups,
 			"respawn": _water_respawn(poi.water_refill), "group": poi.id, "scaling": 1.0,
@@ -511,8 +531,9 @@ static func _water_respawn(refill: PoiData.WaterRefill) -> DataEnums.RespawnTrig
 	match refill:
 		PoiData.WaterRefill.DAILY:
 			return DataEnums.RespawnTrigger.DAILY
+		# la-piedra: rain only falls in a squall, so a source that fills with rain fills when one ends.
 		PoiData.WaterRefill.RAIN:
-			return DataEnums.RespawnTrigger.RAIN
+			return DataEnums.RespawnTrigger.SQUALL
 	return DataEnums.RespawnTrigger.NEVER
 
 
@@ -659,10 +680,17 @@ static func carrier_here(row: ChainRouteEntryData, routes_seed: int) -> bool:
 ## the carrier) is taken off the island's routes instead, since that route cannot start without it.
 ## el-manglar: a row both guaranteed and `starter_required` (the mangrove's skiff, whose channel the
 ## crocodiles' nest is laid beside) fails the attempt instead, so every island of the chain has it.
+## los-remos: a starter the island has already placed (the lighthouse's dock, one of its guaranteed
+## standing POIs) is that POI: the route starts at its anchor, with no second copy, no cells taken and
+## nothing laid again, and no draw from `rng`.
 func place_starters(rng: RandomNumberGenerator) -> void:
 	for route_id: StringName in routes.duplicate():
 		var row: ChainRouteEntryData = _row_of(route_id)
 		if row == null or row.starter_poi_id.is_empty() or starters.has(route_id) or starters_missed.has(route_id):
+			continue
+		var standing: Dictionary = placed_poi(row.starter_poi_id)
+		if not standing.is_empty():
+			starters[route_id] = {"id": row.starter_poi_id, "anchor": standing["anchor"], "centre": standing.get("centre", standing["anchor"])}
 			continue
 		var poi := catalog.get_entry(&"pois", row.starter_poi_id) as PoiData
 		var spot: Dictionary = _find_spot(poi, rng) if poi != null else {}
@@ -677,6 +705,14 @@ func place_starters(rng: RandomNumberGenerator) -> void:
 		_take(poi, spot["pieces"])
 		# Its look stands on the anchor: nothing else goes there.
 		_taken[grid.index_of(spot["anchor"])] = true
+
+
+## los-remos: the island's own placed POI `poi_id` ({id, anchor, centre}), or {} when it placed none.
+func placed_poi(poi_id: StringName) -> Dictionary:
+	for placed: Dictionary in pois:
+		if placed["id"] == poi_id:
+			return placed
+	return {}
 
 
 ## la-tabla: the island's workbench, the anchor of the first placed starter POI (in route order)

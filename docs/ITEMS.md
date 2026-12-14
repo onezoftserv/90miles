@@ -4,7 +4,7 @@ Every item, with tags, effect and where it comes from. Items are `.tres` resourc
 
 Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attracts barracuda), `keepsake`, `text`, `container`, `fuel`, `medicine`, `unknown` (needs identification), `secret` (never shown by charts, binoculars, map knowledge, route discovery, HUD markers or AI context, and never picked by item-tag spawns or found-text placement, so its spawn weight is 0; see "Secret items" below).
 
-## Water (7)
+## Water (9)
 
 | Item | Thirst | Source | Notes |
 | --- | --- | --- | --- |
@@ -12,6 +12,8 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Rain cup | +25 | Rain catcher: 1 per 30 s of squall rain, up to 3 waiting in it (`agua-dulce`: a whole squall fills it) | 1 use; jug stores 4 |
 | Still cup | +40 | Solar still (destilador: plastic jug + nailon, on the ground): 1 per 150 s of sun from dawn to dusk, no rain, no shade, up to 2 waiting; or the pot distils one from seawater: a plastic jug in hand at the empty pot on a fire with more than 60 s of burn left, 10 s, the fire burns 60 s faster (`agua-dulce`) | Stands up a downed teammate |
 | Well cup | +30 | Lighthouse well only | |
+| Pool water cup | +25; half the time the raw-water sickness (20 health over 30 s) | The resort's pool on the storm key (`el-hotel`): a 1 s hold, never runs dry | Raw: never revives. On a fire's sticks ("Hervir:", 20 s) it becomes a boiled water cup |
+| Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
 | Seawater cup | +10, then −30 over 120 s | Anywhere | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
 | Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
@@ -31,7 +33,8 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Sea grapes | +5 | Dunes | — |
 | Mango | +20, thirst +10 | Fefa sells it (`todo-aparece`); the lighthouse garden once built | — |
 | Hutía (cooked) | +40 | Snare, far cays | — |
-| Iguana (cooked) | +35 | Rock, storm key | — |
+| Iguana (raw) | +20 | The iguanas of the rocky key and the storm key (`la-iguana`): caught from behind at noon by hand, or at once with the net or the snare in hand | 30% poison, as raw hutía; roasts into the cooked one at a fire in 25 s (`cooks_into`, no recipe); the pot takes it as meat |
+| Iguana (cooked) | +35 | Roast the raw iguana (rock, storm key) | — |
 | Canned food (1990s) | +30 | Wreck galley | 20% poison; needs a knife to open |
 | Toronja (grapefruit) | +5, thirst −2 | Fishermen's houses (1–3, respawns daily), lighthouse old garden | "Amarga." Cooks into the steak at a fire in 20 s (`cooks_into`, no recipe) |
 | Bistec de toronja | +8, morale +5 to the eater once a day | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
@@ -254,4 +257,4 @@ The hat is a plain Cuban yarey hat with a red band. No name, emblem or line from
 
 ## Counts
 
-7 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 15 oddities, 9 keepsakes, 16 texts = **117 item definitions** (the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).
+9 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 15 oddities, 9 keepsakes, 16 texts = **119 item definitions** (`el-hotel` added the cups of pool water and boiled water; the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).

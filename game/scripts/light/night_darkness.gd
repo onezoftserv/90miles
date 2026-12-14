@@ -130,7 +130,7 @@ static func screen_lights(lights: Array[Vector3], to_screen: Transform2D, view: 
 
 ## mar-de-luna: what glints on `crossing`'s sea, in world pixels (x, y, radius): each rock, debris and
 ## floating piece on the sea, its half width plus `glint_tiles`, then the cutter's hull and beam and
-## the last crossing's shore lights this peer sees.
+## the last crossing's shore lights this peer sees (la-farera: and Caridad's beam on a lit Strait).
 static func sea_glints(crossing: Crossing, light_tuning: LightTuning) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	if crossing == null or crossing.plan == null or crossing.finished:
@@ -147,6 +147,8 @@ static func sea_glints(crossing: Crossing, light_tuning: LightTuning) -> Array[V
 			found.append_array((child as CrossingCutterLook).glints(light_tuning.beam_glint_step_tiles))
 		elif child is FalseShoreView:
 			found.append_array((child as FalseShoreView).glints(light_tuning.glint_tiles * TILE))
+		elif child is FaroBeamView:
+			found.append_array((child as FaroBeamView).glints(light_tuning.beam_glint_step_tiles))
 	return found
 
 

@@ -8,11 +8,11 @@ extends GutTest
 ## built again on the third reef) → 55 → the landing.
 ## Re-pinned 2026-12-10 (tuning-pass-1): a mend gives +35, so a raft refused at 5 takes one mend to
 ## 40, not two of 20 to 45, and 40 less the next wear of 40 loses it one reef sooner.
-## el-faro (2026-12-13): island 4 is now a fork; unturned, run seed 1 sails its first offer, the
-## lighthouse key, so the lone balsero crosses the lighthouse on the way. The raft's numbers are the same.
+## el-faro (2026-12-13): island 4 is now a fork; unturned, run seed 1 sails its first offer. The raft's
+## numbers are the same. la-piedra (2026-12-13): island 4's pool holds the rocky key too, and run seed 1
+## now deals the reef first there.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
-const REEF: StringName = &"reef_traps"
 const RUN_SEED: int = 1
 const MEND: StringName = &"raft_mend"
 
@@ -102,12 +102,12 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 	var integrity: float = 0.0
 	for index: int in range(1, 7):
 		assert_eq(travel.history.current_index(), index, "island %d" % index)
-		# el-faro: island 4 is a fork (the reef or the lighthouse key); unturned, the party sails the
-		# seed's first offer, which for run seed 1 is the lighthouse.
+		# el-faro: islands 3 and 4 are forks; unturned, the party sails each seed's first offer
+		# (la-piedra: whichever two of the reef, the lighthouse and the rocky key the seed deals).
 		var island_id: StringName = travel.heading_for(index)
 		assert_eq(travel.history.current_id(), island_id, "island %d is the journey's" % index)
-		if index == 4:
-			assert_eq(island_id, &"lighthouse_caridad", "run seed 1 deals the lighthouse first at the fork")
+		if Journey.is_fork(index, RUN_SEED):
+			assert_eq(island_id, Journey.offers(index, RUN_SEED)[0], "run seed 1 sails its first offer at the fork of island %d" % index)
 		assert_eq(travel.islands_reached, index)
 		assert_eq(shell.island.journey_index, index, "the island knows its number")
 		assert_false(travel.landed, "not landed on island %d" % index)
@@ -170,7 +170,9 @@ func test_one_balsero_crosses_all_six_islands_and_lands() -> void:
 ## A death on the way is not a landing.
 func test_a_solo_death_on_the_last_island_does_not_land() -> void:
 	var shell := _shell()
-	shell.session.travel_to(String(REEF), 6, IslandSource.resolve(REEF, 6, RUN_SEED)["island_hash"], {1: {"health": 100.0, "energy": 100.0}}, 0.0)
+	# las-noventa-millas: island 6 is the final bar.
+	var last: StringName = Journey.island_id(6)
+	shell.session.travel_to(String(last), 6, IslandSource.resolve(last, 6, RUN_SEED)["island_hash"], {1: {"health": 100.0, "energy": 100.0}}, 0.0)
 	await wait_process_frames(2)
 	assert_eq(shell.travel.history.current_index(), 6)
 	assert_true(shell.travel.on_last_island())
