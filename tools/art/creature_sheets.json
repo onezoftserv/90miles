@@ -294,6 +294,26 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "serpiente",
+      "size": [112, 24],
+      "cell": [16, 24],
+      "layers": [
+        {"hand": "serpiente.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "boa",
+      "size": [112, 24],
+      "cell": [16, 24],
+      "layers": [
+        {"hand": "boa.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

@@ -1,7 +1,7 @@
 class_name ConditionCheck
 extends RefCounted
-## Tests a ConditionData against one player. Only the kinds crafting-inventory and the capture
-## scene need are interpreted; any other kind is false with one warning, so future data cannot crash
+## Tests a ConditionData against one player. Only the kinds crafting-inventory, the capture scene and
+## the NPCs' talks need are interpreted (la-farera: NPC_IN_PARTY); any other kind is false with one warning, so future data cannot crash
 ## a use. Item scopes are read as the player themself: pooled party inventories are not built yet.
 ##
 ## `party` (guardacostas-capture design.md §9) is the group a scene speaks to: PLAYERS_AT_LEAST counts
@@ -73,6 +73,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		K.FLAG_SET:
 			var session := CoopSession.of(actor)
 			return session != null and not condition.ref_id.is_empty() and session.run_record.has_flag(condition.ref_id)
+		K.NPC_IN_PARTY:
+			return _companion_with(actor, condition.ref_id)
 		K.HAS_ITEM:
 			return inventory.count_id(condition.ref_id) >= maxi(roundi(condition.amount), 1)
 		K.HAS_ITEM_TAG:
@@ -198,6 +200,23 @@ static func _fire_within(actor: PlayerBody, within_px: float) -> bool:
 	for node: Node in actor.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
 		var fire := node as Node2D
 		if fire != null and actor.global_position.distance_to(fire.global_position) <= within_px:
+			return true
+	return false
+
+
+# la-farera (npcs-dialogue "A companion with the party"): whether companion `id` travels with the
+# party on `actor`'s island: a node of the companions' group inside the actor's session reports it,
+# alive (the companion badges' contract, CompanionState). A companion left behind or gone with its
+# island is in no group here; one not yet joined stands as a plain NPC.
+static func _companion_with(actor: PlayerBody, id: StringName) -> bool:
+	var session := CoopSession.of(actor)
+	if session == null or id.is_empty() or not actor.is_inside_tree():
+		return false
+	for node: Node in actor.get_tree().get_nodes_in_group(CompanionState.GROUP):
+		if not session.is_ancestor_of(node):
+			continue
+		var state := CompanionState.of_node(node)
+		if state != null and state.npc_id == id and state.alive:
 			return true
 	return false
 
