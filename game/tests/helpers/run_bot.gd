@@ -98,7 +98,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"heading", &"tie"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -306,7 +306,7 @@ var _still_at: Dictionary[int, Vector2] = {}
 var _launch_wanted_s: float = -100.0
 # agua-dulce: thirst points restored by item id over the run.
 var _drank: Dictionary[StringName, float] = {}
-var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0}
+var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "distilled": 0, "fires": 0, "well_cups": 0, "wells_fixed": 0}
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -1480,10 +1480,17 @@ func _fetch(agent: Agent, meter: DataEnums.Meter) -> bool:
 		var well: Well = _well_up(agent)
 		if well != null and body.global_position.distance_to(well.global_position) < best_d:
 			best = well
+			best_d = body.global_position.distance_to(well.global_position)
+		# el-faro-apagado: a broken well, fixed with the rope this agent carries, then drawn.
+		var broken: Well = _well_to_fix(agent)
+		if broken != null and body.global_position.distance_to(broken.global_position) < best_d:
+			best = broken
 	if best == null:
 		return false
 	if best is SolarStill:
 		_begin_take(agent, best as SolarStill)
+	elif best is Well and (best as Well).broken:
+		_begin_fix(agent, best as Well)
 	elif best is Well:
 		_begin_draw(agent, best as Well)
 	elif best is WorldItem:
@@ -1608,6 +1615,11 @@ func _gather_source(agent: Agent, meter: DataEnums.Meter) -> bool:
 		var well: Well = _well_up(agent)
 		if well != null:
 			_begin_draw(agent, well)
+			return true
+		# el-faro-apagado: a broken well is fixed first, with the rope this agent carries.
+		var broken: Well = _well_to_fix(agent)
+		if broken != null:
+			_begin_fix(agent, broken)
 			return true
 	var item := _nearest_pickup(agent, func(found: WorldItem) -> bool:
 		return _party_can_use(body.inventory.item_for(found.item_id), meter))
@@ -1975,6 +1987,21 @@ func _run_task(agent: Agent) -> void:
 				well.use(body)
 				_water_counts["well_cups"] += body.inventory.count_id(well.item_id) - before
 				_clear(agent)
+		&"well_fix":
+			# el-faro-apagado: the fix is a hold at the broken well (halved with Papo beside it); the
+			# rope goes in and the bucket comes up full.
+			var well := agent.target as Well
+			if not is_instance_valid(well) or not well.broken or not well.carries_fix(body):
+				_clear(agent)
+				return
+			body.intent = MoveIntent.new()
+			agent.hold_s += dt
+			if agent.hold_s >= well.hold_time_for(body):
+				well.use(body)
+				if not well.broken:
+					_water_counts["wells_fixed"] += 1
+					_note("peer %d: fixed the well at %s" % [agent.peer, _cell(well.global_position)])
+				_clear(agent)
 		&"heading":
 			var post := agent.target as RumboPost
 			if not is_instance_valid(post) or not post.enabled:
@@ -2242,6 +2269,27 @@ func _well_up(agent: Agent) -> Well:
 func _begin_draw(agent: Agent, well: Well) -> void:
 	_begin(agent, &"well", well, well.global_position)
 	if agent.task == &"well":
+		_claims[well.get_instance_id()] = agent.peer
+
+
+# el-faro-apagado: the nearest broken well this agent knows, while it carries the fix (a rope) and
+# nobody else is going to it, or null. The novice never fixes one.
+func _well_to_fix(agent: Agent) -> Well:
+	if policy == Policy.NOVICE:
+		return null
+	var best: Well = null
+	for node: Node in session.get_children():
+		var well := node as Well
+		if well == null or not well.broken or not well.carries_fix(agent.body) or _bad.has(well.get_instance_id()) or not _knows(well) or not _free_for(agent, well):
+			continue
+		if best == null or agent.body.global_position.distance_to(well.global_position) < agent.body.global_position.distance_to(best.global_position):
+			best = well
+	return best
+
+
+func _begin_fix(agent: Agent, well: Well) -> void:
+	_begin(agent, &"well_fix", well, well.global_position)
+	if agent.task == &"well_fix":
 		_claims[well.get_instance_id()] = agent.peer
 
 

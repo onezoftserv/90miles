@@ -35,6 +35,16 @@ var net: NetHarness
 var rng := RandomNumberGenerator.new()
 
 
+# el-faro-apagado: these cases need Caridad's lighthouse, so the lighthouse key is pinned to its
+# standard variant for the whole file (run seed 3 draws the dark lighthouse on island 2).
+func before_all() -> void:
+	ChainVariants.pin(&"lighthouse_caridad", &"")
+
+
+func after_all() -> void:
+	ChainVariants.unpin_all()
+
+
 func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()

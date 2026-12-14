@@ -8,7 +8,7 @@ When this peer's island is a chain variant with a landing line, this peer's own 
 #### Scenario: Solo lands in the dark
 - **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, variant `apagado`
 - **WHEN** the island has loaded and the HUD steps
-- **THEN** the player says "Esa casa 'tá a oscuras... Aquí no queda nadie." once, and the map page's title reads "El faro a oscuras"
+- **THEN** the player says "Esa casa 'tá a oscuras... Aquí no queda nadie." once, and the map page names the island "El faro a oscuras"
 
 #### Scenario: The standard lighthouse says nothing
 - **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, the standard variant
@@ -16,7 +16,7 @@ When this peer's island is a chain variant with a landing line, this peer's own 
 - **THEN** no variant line is said
 
 #### Scenario: Nobody standing to say it
-- **GIVEN** a peer whose own player is dead when its island turns out to be the dark lighthouse
+- **GIVEN** a peer whose own player cannot speak (dead, downed or lying at 0 health) when its island turns out to be the dark lighthouse
 - **WHEN** the HUD steps
 - **THEN** the notice row shows the line and no bubble is drawn
 

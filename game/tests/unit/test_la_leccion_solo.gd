@@ -23,6 +23,16 @@ var rig: PeopleRig = PeopleRig.new(self, "test_la_leccion_solo")
 var tuning: LeccionTuning = LeccionTuning.standard()
 
 
+# el-faro-apagado: these cases need Caridad's lighthouse, so the lighthouse key is pinned to its
+# standard variant for the whole file (run seed 3 draws the dark lighthouse on island 2).
+func before_all() -> void:
+	ChainVariants.pin(&"lighthouse_caridad", &"")
+
+
+func after_all() -> void:
+	ChainVariants.unpin_all()
+
+
 func before_each() -> void:
 	rig.before()
 	Journey.use(_faro_journey())

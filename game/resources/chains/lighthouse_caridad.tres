@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="4_variant"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -66,6 +67,19 @@ on_terrain = Array[int]([7])
 apart_tiles = 10
 group = &"scrub"
 
+[sub_resource type="Resource" id="Resource_apagado"]
+script = ExtResource("4_variant")
+id = &"apagado"
+weight = 0.35
+name_es = "El faro a oscuras"
+name_en = "The dark lighthouse"
+description_es = "El mismo faro de 1859, apagao desde el 91, pero esta vez la casa del farero 'tá a oscuras y nadie sale al portal. La soga del pozo se pudrió y el cubo se quedó en el fondo."
+description_en = "The same lighthouse from 1859, dark since '91, but this time the keeper's house is dark and nobody comes out onto the porch. The well's rope has rotted and the bucket stayed at the bottom."
+landing_line_es = "Esa casa 'tá a oscuras... Aquí no queda nadie."
+landing_line_en = "That house is dark... Nobody's left here."
+absent_npc_ids = Array[StringName]([&"caridad"])
+broken_poi_ids = Array[StringName]([&"lighthouse_well"])
+
 [resource]
 script = ExtResource("1_chain")
 id = &"lighthouse_caridad"
@@ -119,3 +133,4 @@ creature_types_per_island = Vector2i(1, 2)
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_rocks"), SubResource("Resource_dry_grass")])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
+variants = Array[ExtResource("4_variant")]([SubResource("Resource_apagado")])

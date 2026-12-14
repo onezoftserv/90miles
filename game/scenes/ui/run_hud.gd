@@ -96,6 +96,8 @@ var flood_watch: FloodWatch
 ## and its bar stands under the top rows while it blows.
 var hurricane_watch: HurricaneWatch
 var storm_bar: StormBar
+## el-faro-apagado: the local player tells a chain variant's island on landing (the dark lighthouse).
+var variant_watch: VariantWatch
 ## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 var route_words: RouteWords = null
 ## los-rumbos: the forks of the journey on the notice row.
@@ -293,6 +295,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	storm_bar = StormBar.new()
 	add_child(storm_bar)
 	storm_bar.bind(session)
+	# el-faro-apagado: the local player tells a chain variant's island once it has landed.
+	variant_watch = VariantWatch.new()
+	add_child(variant_watch)
+	variant_watch.bind(session, local_peer_id, notice)
 	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 	route_words = RouteWords.new()
 	add_child(route_words)
@@ -433,6 +439,8 @@ func set_screen_shown(value: bool) -> void:
 		flood_watch.screen_shown = value
 	if hurricane_watch != null:
 		hurricane_watch.screen_shown = value
+	if variant_watch != null:
+		variant_watch.screen_shown = value
 	if worn_watch != null:
 		worn_watch.screen_shown = value
 	if marea_watch != null:

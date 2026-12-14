@@ -151,7 +151,8 @@ func furnish(session: CoopSession) -> void:
 		session.add_child(bench)
 	_place_water_and_signs()
 	# el-faro (island-generation "POI fittings"): the wells and lookouts of the standing POIs.
-	PoiFittings.furnish(session, built)
+	# el-faro-apagado: those the island's chain variant lists stand broken (the dark lighthouse's well).
+	PoiFittings.furnish(session, built, null, ChainVariants.broken_poi_ids(layout))
 	_place_palm_sync()
 	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
 	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)

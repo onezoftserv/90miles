@@ -1,0 +1,148 @@
+class_name ChainVariants
+extends RefCounted
+## el-faro-apagado (island-generation "Chain variants", "Every peer reads the same variant"): which
+## variant of its chain a generated island is. The draw is made once the island is generated and
+## dressed (IslandSource.reef_island), from the run seed, the island's index and the chain id, on dice
+## of its own (stage `variant`): a raffle that weighs the chain's `variant_weight` (the standard)
+## against each variant's weight, walked in list order (Brogue's machine raffle). Run seed 0 always
+## gives the standard. The variant goes on the layout's `variant_id` meta and in the island text's
+## `variant` line (IslandLayoutWriter), so every peer reads the same one; the island keeps its chain
+## id, so everything that reads the chain (the journey, the history, creature posts, spawn rules,
+## the shelter art, found pages, route finds) sees the same island. Only these read the variant: the
+## island's names (IslandLayoutWriter.dress), the NPCs who stay away (NpcKeeper), the fittings that
+## start broken (PoiFittings), the landing line (VariantWatch) and the run bot.
+
+## The layout meta holding the variant's id; absent on a standard island.
+const META: StringName = &"variant_id"
+## The dice stage of the draw (IslandSeeds.rng_for).
+const STAGE: StringName = &"variant"
+## Where the session keeps its island keeper, and what the keeper and its island call the island and
+## its layout (read by name, so the HUD that asks loads none of the run's scripts).
+const TRAVEL_PATH: NodePath = ^"Travel"
+const ISLAND_PROPERTY: StringName = &"island"
+const LAYOUT_PROPERTY: StringName = &"layout"
+
+## Tests: chain id -> the variant id every draw of that chain gives (&"" the standard).
+static var _pins: Dictionary[StringName, StringName] = {}
+
+
+## The variant `chain`'s island draws at `index` for `run_seed`, or null for the standard. A weight
+## of 0 or less is never drawn; with no weight at all the island is the standard.
+static func pick(chain: ChainData, index: int, run_seed: int) -> ChainVariantData:
+	if chain == null or chain.variants.is_empty():
+		return null
+	if _pins.has(chain.id):
+		return chain.variant(_pins[chain.id])
+	if run_seed == 0:
+		return null
+	var standard: float = maxf(chain.variant_weight, 0.0)
+	var total: float = standard
+	for listed: ChainVariantData in chain.variants:
+		if _drawable(listed):
+			total += listed.weight
+	if total <= 0.0:
+		return null
+	var roll: float = IslandSeeds.rng_for(run_seed, index, chain.id, 0, STAGE).randf() * total
+	if roll < standard:
+		return null
+	roll -= standard
+	var last: ChainVariantData = null
+	for listed: ChainVariantData in chain.variants:
+		if not _drawable(listed):
+			continue
+		last = listed
+		if roll < listed.weight:
+			return listed
+		roll -= listed.weight
+	return last
+
+
+## `island`, as `chain`'s island `index` of `run_seed`, made the variant the draw gives: its layout
+## takes the variant's meta and names, and its hash (also its art key) is taken again from its text.
+## A standard island comes back untouched, its text and hash as they were.
+static func apply(island: GeneratedIsland, chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
+	if island == null or island.layout == null:
+		return island
+	var chosen: ChainVariantData = pick(chain, index, run_seed)
+	if chosen == null:
+		return island
+	island.layout.set_meta(META, chosen.id)
+	IslandLayoutWriter.dress(island.layout, catalog)
+	island.island_hash = IslandLayoutWriter.digest(island.layout)
+	island.layout.set_meta(IslandSource.ART_KEY_META, StringName(island.island_hash))
+	island.report["variant"] = chosen.id
+	return island
+
+
+## The id of `layout`'s variant, or &"" on a standard island (and a handmade one).
+static func variant_id(layout: IslandLayoutData) -> StringName:
+	if layout == null:
+		return &""
+	return StringName(layout.get_meta(META, &""))
+
+
+## The variant `layout` is, from its chain in `catalog` (the game's by default), or null.
+static func variant_of(layout: IslandLayoutData, catalog: ContentCatalog = null) -> ChainVariantData:
+	var id: StringName = variant_id(layout)
+	if id.is_empty():
+		return null
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	if content == null:
+		return null
+	var chain := content.get_entry(&"chains", IslandSource.source_id(layout)) as ChainData
+	return chain.variant(id) if chain != null else null
+
+
+## The NPC ids that do not stand on `layout`'s island (none on a standard island).
+static func absent_npc_ids(layout: IslandLayoutData, catalog: ContentCatalog = null) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	var chosen: ChainVariantData = variant_of(layout, catalog)
+	if chosen != null:
+		ids.assign(chosen.absent_npc_ids)
+	return ids
+
+
+## The standing POI ids whose fitting starts broken on `layout`'s island (none on a standard island).
+static func broken_poi_ids(layout: IslandLayoutData, catalog: ContentCatalog = null) -> Array[StringName]:
+	var ids: Array[StringName] = []
+	var chosen: ChainVariantData = variant_of(layout, catalog)
+	if chosen != null:
+		ids.assign(chosen.broken_poi_ids)
+	return ids
+
+
+## The layout of the island `session` stands on, or null (read by name, as the map does).
+static func layout_on(session: Node) -> IslandLayoutData:
+	if session == null or not is_instance_valid(session):
+		return null
+	var travel: Node = session.get_node_or_null(TRAVEL_PATH)
+	if travel == null:
+		return null
+	var island: Variant = travel.get(ISLAND_PROPERTY)
+	if not is_instance_valid(island):
+		return null
+	return (island as Object).get(LAYOUT_PROPERTY) as IslandLayoutData
+
+
+## Tests: every draw of chain `chain_id` gives variant `id` from now on (&"" the standard), whatever
+## the seed; the island cache is cleared so no island drawn before is read again.
+static func pin(chain_id: StringName, id: StringName) -> void:
+	_pins[chain_id] = id
+	IslandSource.clear_cache()
+
+
+## Tests: the draws are the run seed's again, and the island cache is cleared.
+static func unpin_all() -> void:
+	if _pins.is_empty():
+		return
+	_pins.clear()
+	IslandSource.clear_cache()
+
+
+## Tests: whether any chain is pinned.
+static func pinned() -> bool:
+	return not _pins.is_empty()
+
+
+static func _drawable(listed: ChainVariantData) -> bool:
+	return listed != null and not listed.id.is_empty() and listed.weight > 0.0
