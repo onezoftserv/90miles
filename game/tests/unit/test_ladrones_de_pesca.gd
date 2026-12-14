@@ -43,7 +43,11 @@ func test_the_two_birds_are_data_on_one_machine() -> void:
 	assert_almost_eq(pelican.windup_s, 5.0, 0.001)
 	assert_false(pelican.flees_after_steal)
 	assert_almost_eq(pelican.sight_radius_tiles, 10.0, 0.001)
-	assert_true(pelican.spawn_rules[0].chain_families.is_empty(), "on every island")
+	# Every chain but the sandbar and the coast cays: the first two islands teach the line unrobbed.
+	assert_false(pelican.spawn_rules[0].chain_families.has(DataEnums.ChainFamily.SANDBAR), "not on the sandbar")
+	assert_false(pelican.spawn_rules[0].chain_families.has(DataEnums.ChainFamily.COAST), "nor on the coast cays")
+	for family: DataEnums.ChainFamily in [DataEnums.ChainFamily.MANGROVE, DataEnums.ChainFamily.REEF, DataEnums.ChainFamily.ROCK, DataEnums.ChainFamily.LIGHTHOUSE, DataEnums.ChainFamily.STORM, DataEnums.ChainFamily.SHIPWRECK, DataEnums.ChainFamily.FINAL]:
+		assert_true(pelican.spawn_rules[0].chain_families.has(family), "on every later chain (%d)" % family)
 	assert_almost_eq(pelican.spawn_rules[0].chance, 1.0, 0.001)
 	# BESTIARY #39: reef and rock cays 40%, 20% then flees, replaces the pelican.
 	assert_almost_eq(frigate.steal_chance, 0.2, 0.001)
@@ -120,7 +124,7 @@ func test_a_reef_whose_roll_misses_keeps_its_pelican_all_day() -> void:
 	assert_eq(spawner.creatures(&"pelican").size(), 1)
 
 
-func test_the_sandbar_has_its_pelican_and_no_frigatebird() -> void:
+func test_the_sandbar_has_no_catch_thief() -> void:
 	island = ISLAND_SCENE.instantiate() as SandbarIsland
 	add_child_autofree(island)
 	session = SESSION_SCENE.instantiate() as CoopSession
@@ -132,7 +136,5 @@ func test_the_sandbar_has_its_pelican_and_no_frigatebird() -> void:
 	session.start()
 	await get_tree().process_frame
 	var spawner := session.get_node_or_null(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
-	assert_eq(spawner.creatures(&"pelican").size(), 1)
+	assert_eq(spawner.creatures(&"pelican").size(), 0, "the first island teaches the line unrobbed")
 	assert_eq(spawner.creatures(&"rabihorcado").size(), 0, "the sandbar is no reef or rock cay")
-	var pelican: Creature = spawner.creatures(&"pelican")[0]
-	assert_eq(island.built.terrain.terrain_at(CreatureNav.cell_of(pelican.position)), DataEnums.Terrain.BEACH, "its station is on the beach")

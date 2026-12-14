@@ -53,6 +53,9 @@ func _edge_cell() -> Vector2i:
 	var walk: Dictionary[Vector2i, int] = reef.built().walk_distances_from(reef.built().landing_cells()[0])
 	var best := Vector2i(-1, -1)
 	for cell: Vector2i in walk:
+		# Dry ground: a player in the shallows swims, and a catch thief leaves a swimmer alone.
+		if TerrainQuery.is_water(reef.built().terrain.terrain_at(cell)):
+			continue
 		if _near_deep(cell) and (best.x < 0 or walk[cell] < walk[best]):
 			best = cell
 	return best
@@ -70,9 +73,10 @@ func _fisher_and(id: StringName) -> Creature:
 			creature.queue_free()
 	slot = reef.in_hand(LINE)
 	var edge: Vector2i = _edge_cell()
-	assert_gte(edge.x, 0, "the reef has a cell at deep water's edge")
+	assert_gte(edge.x, 0, "the reef has dry ground within the line's reach of deep water")
 	reef.stand_on(edge)
 	assert_eq(reef.body.crafter.hand_work.verb_for(reef.body), HandWork.Verb.LINE)
+	assert_false(CreatureWorld.is_swimming(reef.body), "the fisher stands on the shore")
 	var at: Vector2 = reef.session.to_local(reef.body.global_position) + Vector2.UP * CatchThief.HOVER_OFFSET_TILES * CreatureNav.TILE
 	var bird := reef.session.spawn_creature(_data(id), at)
 	assert_not_null(bird)
