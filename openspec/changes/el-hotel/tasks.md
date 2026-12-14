@@ -27,9 +27,9 @@
 
 ## 5. Bands and docs
 
-- [ ] 5.1 Bands (D11): resort against standard; record in design.md "Bands"; verify: the table is filled and each lane is checked against its target
+- [x] 5.1 Bands (D11): resort against standard; record in design.md "Bands"; verify: the table is filled and each lane is checked against its target
 - [x] 5.2 Docs: `docs/ISLANDS.md` (storm key, Chain variants "Built as"), `docs/ITEMS.md` (both cups), `docs/CONTENT_MANIFEST.md`, `TASKS.md` (the resort follow-up, the almendrón's storm-resort line); verify: each names what was built and what is left (the dogs, the botija, the apagón)
-- [ ] 5.3 Final checks: import twice, smoke, the affected unit tests, the art tests, `openspec validate el-hotel`; verify: all clean
+- [x] 5.3 Final checks: import twice, smoke, the affected unit tests, the art tests, `openspec validate el-hotel`; verify: all clean
 
 ## Workflow follow-up
 

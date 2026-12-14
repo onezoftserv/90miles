@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Telling the half-built hotel
-On a storm key that drew the hotel, this peer's own player SHALL say "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro." ("A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside.") once, as any chain variant's landing line is told, and the map page names the island "El hotel a medio hacer" ("The half-built hotel") with the variant's description. A standard storm key says no variant line. With exactly 1 player, offline, the lone player says it.
+On a storm key that drew the hotel, this peer's own player SHALL say "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro." ("A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside.") once, as any chain variant's landing line is told, and the map page names the island "El hotel a medio hacer" ("The half-built hotel"). A standard storm key says no variant line. Solo: the lone player says it.
 
 #### Scenario: Solo lands at the hotel
 - **GIVEN** a 1-player run, offline, landing on island 5 `storm_family`, variant `hotel`

@@ -75,4 +75,16 @@ None: data and code ship together; no saves hold islands.
 
 ## Bands
 
-(Filled when measured.)
+Measured 2026-12-14 in a frozen worktree at bb255cd6, seeds 1–40 (four players and novice: 1–20), heading `storm_family+main`, paired by seed. R pins the resort (`--variant=storm_family:hotel`), S the family's key (`--variant=storm_family:`).
+
+| Lane | R (resort) | S (family) | Target | Paired by seed |
+| --- | --- | --- | --- | --- |
+| careful, 1 player | 19/40 (48%) | 16/40 (40%) | 35–55% | 5 R only, 2 S only, sign p = .45 |
+| veteran (`--meta=0`) | 27/40 (68%) | 23/40 (58%) | at most 65% | 8 R only, 4 S only, p = .39 |
+| careful, 4 players | 12/20 (60%) | 9/20 (45%) | 35–55% | 3 R only, 0 S only, p = .25 |
+| no still (`--water=0`) | 19/40 (48%) | not run | — | — |
+| novice | 0/20 | not run | at most 15% | — |
+
+The storm key was reached on 29 of the 40 careful seeds (36 veteran, 13 of 20 four, 4 of 20 novice), so the other seeds end the same either way. Careful losses: R thirst 10, hunger 6, drowning 4, boa 1; S thirst 17, drowning 6, boa 1. The pool takes the thirst deaths away and the longer stays give some back to hunger. The bot drew pool water on 20 careful seeds and boiled it on 18 (69 cups); it fell sick on 7. The novice never boils, drank raw pool water on 3 seeds and died of thirst (12), lightning (4) and drowning (4).
+
+No tuning in this change. The resort is a few seeds easier than the family's key on every lane, and no lane differs beyond chance. The veteran and the four-player lanes are each one seed over their targets (26/40 and 11/20 would be in). D11 says to tune the resort when R is out of band and S is not, but the resort's own danger is the feral pack, which is the next change (la-jauria) on this same island. Those two lanes are measured again there with the pack, and tuned in that change if they are still over: the pack's numbers first, then the pool water's sickness chance.

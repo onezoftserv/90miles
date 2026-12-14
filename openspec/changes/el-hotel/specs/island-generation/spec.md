@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: A chain variant's own POIs and routes
-Besides its own signature POI, a chain variant MAY list POIs and route rows of its own and the number of routes its islands offer. On an island that draws such a variant, the generator SHALL place the variant's POIs as well as the chain's, each required as a guaranteed POI is and checked against its walk band, and the island's POI count rises by their number. The variant's route rows join the chain's table, and the island offers the variant's number of routes in place of the chain's. Everything else is the chain's: its ground rule, its size at its ramp stage, its shape, its other POIs and routes, its creatures' spawn rules, and its id. The draw is the one the chain variants already make, so which variant an island gets does not change. A standard island, and a variant that lists none of these, are generated exactly as before: same text, same island hash. With exactly 1 player, offline, the same island is generated.
+A chain variant MAY list POIs and route rows of its own and the number of routes its islands offer. On an island that draws it, the generator SHALL place the variant's POIs as well as the chain's, each required and checked against its walk band as a guaranteed POI is; its route rows join the chain's table and its route count replaces the chain's. Everything else is the chain's, and the variant draw is unchanged. A standard island is generated exactly as before. Solo: the same island.
 
 #### Scenario: The resort's own POIs and routes are generated
 - **GIVEN** the shipped `storm_family` chain and a run seed whose island 5 draws the hotel
@@ -16,12 +16,7 @@ Besides its own signature POI, a chain variant MAY list POIs and route rows of i
 - **THEN** each has the family's house, no `variant` line, and the same text and island hash as before a variant could add POIs or routes
 
 ### Requirement: The half-built hotel
-The storm key (`storm_family`) SHALL list the variant `hotel` with weight 0.5 against the standard's 1.0, so about one storm key in three is the half-built hotel (`docs/ISLANDS.md` "Chain variants", storm key Variant B). The island is named "El hotel a medio hacer" ("The half-built hotel") with its own description, and each player says one line on landing. Its signature POI is the hotel's concrete shell in place of the family's house: a 3×3 roofed floor on the lee side at least 4 tiles from the water, which shelters whoever stands under it from the hurricane, the wind and lightning as the house does. It has no bed and lays no cups or coconuts. Rosita and her family do not stand on it, so nobody calls the party in: the weather window's countdown and each player's own warning line tell the storm. Its own POIs are the old swimming pool (a fresh-water source to boil) and the generator shed (2 to 4 55-gallon drums and 1 or 2 fuel jugs). It offers 3 to 4 routes (the standard 2 to 3): the raft and the tarp sail always, Papo's launch rolled at half as on the standard, and the almendrón (weight 0.8, its beached car) and the board (weight 1.0, the rental shack) rolled (`docs/ISLANDS.md` storm key "Escape routes"). The casuarina grove, the wreck field, the flotsam line, the driftwood, the hurricane and the creatures' posts are the standard's. Exactly 1 player can still build a raft from what it holds after the hurricane.
-
-#### Scenario: Solo, landing at the hotel
-- **GIVEN** exactly one offline player whose run's storm key draws the hotel
-- **WHEN** they land on it
-- **THEN** the map page names it "El hotel a medio hacer", their player says the hotel's line once, the hotel's shell, the pool and the generator shed stand, and Rosita is not on the island
+The storm key (`storm_family`) SHALL list the variant `hotel` with weight 0.5 against the standard's 1.0, so about one storm key in three is the half-built hotel, "El hotel a medio hacer" ("The half-built hotel"). Its signature POI is the hotel's concrete shell in place of the family's house: a 3×3 roofed floor on the lee side at least 4 tiles from the water that shelters from the hurricane, the wind and lightning as the house does, with no bed, cups or coconuts. Solo: the same.
 
 #### Scenario: Solo, the hurricane under the hotel's roof
 - **GIVEN** exactly one offline player standing under the hotel's roof when the hurricane comes in
@@ -32,6 +27,14 @@ The storm key (`storm_family`) SHALL list the variant `hotel` with weight 0.5 ag
 - **GIVEN** the shipped `storm_family` chain (standard 1.0, the hotel 0.5)
 - **WHEN** the variant is drawn at island index 5 for run seeds 1 to 400
 - **THEN** the hotel comes on 25% to 42% of them and the standard on the rest
+
+### Requirement: What the hotel holds instead of the family
+On the hotel Rosita and her family SHALL NOT stand, so the weather window's countdown and each player's own warning line tell the storm. Its own POIs are the old swimming pool and the generator shed (2 to 4 55-gallon drums and 1 or 2 fuel jugs). It offers 3 to 4 routes: the raft and the tarp sail always, Papo's launch at half as on the standard, and the almendrón (weight 0.8) and the board (1.0) rolled. The rest is the standard's. Exactly 1 player can still build a raft.
+
+#### Scenario: Solo, landing at the hotel
+- **GIVEN** exactly one offline player whose run's storm key draws the hotel
+- **WHEN** they land on it
+- **THEN** the map page names it "El hotel a medio hacer", their player says the hotel's line once, the hotel's shell, the pool and the generator shed stand, and Rosita is not on the island
 
 #### Scenario: The hotel generates without the fallback
 - **GIVEN** the shipped `storm_family` chain with the hotel pinned

@@ -3,7 +3,7 @@
 ## ADDED Requirements
 
 ### Requirement: Pool water and boiled water
-A cup of pool water (`agua_de_piscina`) SHALL give 25 thirst when drunk (1 s) and, with a 50% chance, make the drinker sick: 20 health lost over 30 s, the status raw meat gives. It never revives a downed player. Set on a lit fire's sticks it becomes a cup of boiled water (`agua_hervida`) in 20 s, as raw food roasts. A cup of boiled water gives 25 thirst and carries no risk, and it revives like the rain cup ("Fresh-water revives"): on a downed teammate within 1 tile, or by a solo player on themselves in a last stand, it stands the player up at 30 health and then applies the drink. Both stack 4 to a slot and weigh 0.5 each. A solo player draws, boils and drinks alone. (`docs/ITEMS.md` gains both rows.)
+A cup of pool water (`agua_de_piscina`) SHALL give 25 thirst and, with a 50% chance, the sickness raw meat gives (20 health over 30 s); it never revives. On a lit fire's sticks it becomes boiled water (`agua_hervida`) in 20 s, as raw food roasts. Boiled water gives 25 thirst with no risk and revives like the rain cup ("Fresh-water revives"), a solo player's last stand included. Both stack 4 to a slot and weigh 0.5. A solo player draws, boils and drinks alone.
 
 #### Scenario: Solo, boiling pool water
 - **GIVEN** exactly one offline player holding 2 cups of pool water beside a lit fire with empty sticks
