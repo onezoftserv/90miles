@@ -26,6 +26,7 @@
 
 - [ ] 5.1 `journey.tres` island 6 `final_sandbar`, stop 6, mile 70; island 5 at mile 52 (the last leg stays the longest)
 - [ ] 5.2 Update the tests that read island 6 or pin a run through it
+- [ ] 5.3 Fefa, Tito and Alfredo stand on island 5, the last reef (D13); their tests and the traders spec follow
 
 ## 6. Tests
 

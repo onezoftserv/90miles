@@ -92,6 +92,10 @@ The run bot plays the bar with its usual rules (mend, launch when ready); the fo
 
 To measure: G = this change (island 6 the final bar) and M = the same tree with island 6 back to the reef (`--set=res://resources/journey.tres:islands=...` on M), seeds 1–40 solo (careful, no-still, veteran, novice) and 1–20 four (careful, veteran), paired by seed. Tune if a lane leaves its band.
 
+### D13. The people of the old last reef
+
+Three people stood on the reef at island 6, which no run reaches now: Fefa's Comité post (`palm_grove`) and Tito's stall (`flotsam_line`) were pinned to island 6, and Alfredo's lot drew island 5 or 6. They move to island 5, the last reef: Fefa and Tito exactly, and Alfredo's range becomes 5 to 5 (his lot roll, his chance and whom he is drawn with are unchanged; only a draw of 6 becomes 5, so a run that draws him always meets him, where half of those runs would now have lost him). Island 5 already holds Eusebio, Yoyo and the companions whose range reaches it; people of one island never share a cell (`NpcPlacement.cell_for` with `occupied`), so Tito and Yoyo share the flotsam line on two cells. Their texts call it "the last reef", which island 5 now is. Ramón's last-island rule (the endings' own) stands him on the bar; the bar is that rule's to read.
+
 ## Risks / Trade-offs
 
 - The bar has no water and no food: the sixth island stops being a place to restock, so the last crossing starts with what the party brought. That is the design (`ISLANDS.md` §9); the bands decide whether it needs softening (D12).
