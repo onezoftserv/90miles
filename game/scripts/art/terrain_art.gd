@@ -113,7 +113,8 @@ static func layer_cells(layer: StringName, terrain: GridTerrain, pools: Array[Ve
 
 
 ## The corner mask of `cell` on `layer` (NW 1, NE 2, SW 4, SE 8). On the plain layer a corner
-## counts when the four cells are all the cell's own terrain, not merely plain (design.md K39).
+## counts when the four cells are all the cell's own terrain, not merely plain (design.md K39), or
+## of its kin (la-piedra: TerrainArtData.plain_kin).
 static func corner_mask(layer: StringName, cell: Vector2i, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i] = []) -> int:
 	var own: DataEnums.Terrain = terrain.terrain_at(cell)
 	var mask: int = 0
@@ -208,7 +209,11 @@ static func _counts(layer: StringName, at: Vector2i, own: DataEnums.Terrain, ter
 		return false
 	var art: TerrainArtData = data()
 	if layer == PLAIN:
-		return kind == own and art.layer_of.get(kind, SAND) == PLAIN
+		if art.layer_of.get(kind, SAND) != PLAIN:
+			return false
+		# la-piedra: a plain terrain of the cell's own kin counts as its own (no sand seam between them).
+		var kin: int = art.plain_kin.get(own, 0)
+		return kind == own or kin > 0 and art.plain_kin.get(kind, 0) == kin
 	var rank: int = art.set_layers.find(art.layer_of.get(kind, SAND))
 	if rank >= 0 and rank >= art.set_layers.find(layer):
 		return true

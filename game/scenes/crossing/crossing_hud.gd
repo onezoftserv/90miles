@@ -273,6 +273,14 @@ func current_line(locale: String = Habla.locale) -> String:
 	var swell_line: String = crossing.swell.line_for(crossing, _viewer(), locale)
 	if not swell_line.is_empty():
 		return swell_line
+	# la-tromba: a waterspout bearing down, from its call until it passes.
+	var spout_line: String = crossing.waterspout_line(locale)
+	if not spout_line.is_empty():
+		return spout_line
+	# el-sargazo: a mat on the sea ahead, until it has let go.
+	var mat_line: String = crossing.sargassum_line(locale)
+	if not mat_line.is_empty():
+		return mat_line
 	# coop-hands "Vigía": with a rider on watch the squall's lines come the vigía's lead earlier, a
 	# fin's line shows from when it was seen, and a rock or debris still beyond the north edge is
 	# called.

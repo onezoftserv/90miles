@@ -1,6 +1,7 @@
 extends GutTest
 ## tomas (npcs-dialogue "Companions", endings-progression "Ending selection") with exactly 1 player,
-## offline (no hosting, no port, no second peer), through the real shell on real reef cays: the
+## offline (no hosting, no port, no second peer), through the real shell on real reef cays and the
+## journey's last island (the final bar since las-noventa-millas): the
 ## run's companion lot stands the old man at the empty raft; one talk and he joins and names every
 ## way off the cay; he walks at half speed; he refuses the raft ("Ni muerto.") and rides the boat;
 ## landed, he names the next cay's routes; on the last island he asks to stay, and the player either
@@ -65,9 +66,13 @@ func _run() -> PlayerBody:
 	return body
 
 
+# Island `index` of the journey's main line: a reef cay as ReefSamples dresses it, the last island (the
+# final bar, las-noventa-millas) as IslandSource resolves it. Re-pinned 2026-12-14: island 6 was a reef.
 func _travel(index: int) -> void:
-	var island: GeneratedIsland = ReefSamples.dressed(shell.travel.run_seed(), index)
-	shell.session.travel_to(String(REEF), index, island.island_hash, {1: ARRIVAL}, 0.0)
+	var chain_id: StringName = Journey.island_id(index)
+	var island_hash: String = ReefSamples.dressed(shell.travel.run_seed(), index).island_hash if chain_id == REEF \
+		else String(IslandSource.resolve(chain_id, index, shell.travel.run_seed())["island_hash"])
+	shell.session.travel_to(String(chain_id), index, island_hash, {1: ARRIVAL}, 0.0)
 
 
 func _keeper() -> CompanionKeeper:

@@ -158,7 +158,8 @@ func test_the_clients_lobster_is_taken_from_the_hosts_copy() -> void:
 
 
 func test_the_client_in_the_porch_light_is_seen_on_the_host() -> void:
-	var pair: Array[GameShell] = await _pair_on(6)
+	# las-noventa-millas: Fefa's porch is on the last reef, island 5 (island 6 is the final bar).
+	var pair: Array[GameShell] = await _pair_on(5)
 	if pair.is_empty():
 		return
 	var host: GameShell = pair[0]

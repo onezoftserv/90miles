@@ -52,6 +52,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pelican.png (the brown pelican, drawn by script in eight 24x16 frames: standing on the shore, a blink, four wingbeats, the plunge and the plunge with a splash); rabihorcado.png (the frigatebird, drawn by script in eight 24x16 frames: two soaring with the forked tail, four wingbeats and two of the drop with its red throat); pelican_frames.tres, rabihorcado_frames.tres
 
+Work: 90 Millas rowboat (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos.png (the lighthouse keeper's rowboat at its sighting by the dock, six 48x32 frames side-on: swamped with rainwater to the thwarts, bailed and riding high with no oars, and with a pair of oars laid along the thwarts and their blades out over the transom; a white hull with a blue strake and a red bottom, the painter running up to the pier; no name, mark or flag); bote_remos_frames.tres
+
 Work: 90 Millas sea snake (la-serpiente)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

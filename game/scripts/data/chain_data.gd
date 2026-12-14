@@ -1,7 +1,9 @@
 class_name ChainData
 extends ContentData
-## One playable island layout (a chain variant): family, band, run slot, landmass and layout
-## rule, POI and route tables, boss, hazards, ambient items, texts and the crossing out.
+## One playable island layout: family, band, run slot, landmass and layout rule, POI and route
+## tables, boss, hazards, ambient items, texts and the crossing out. el-faro-apagado: its `variants`
+## (ChainVariantData) are drawn per visit against the standard's `variant_weight`; a variant changes
+## only what it lists, and the island keeps this chain's id (ChainVariants).
 ## Files live in game/resources/chains/. Sources: ISLANDS, island-generation and crossing specs.
 ## Creature lists, weather weights and NPC exclusions live on the spawn rules and WeatherData.
 
@@ -58,11 +60,15 @@ enum CrossingEvent {
 @export_multiline var description_es: String = ""
 ## English lore for the arrival card.
 @export_multiline var description_en: String = ""
+## la-ruta-marcada: the short name the libreta's route lists at a fork ("Faro"); empty: the name.
+@export var short_name_es: String = ""
+@export var short_name_en: String = ""
 
 @export_group("Run")
-## Chain family shared by both variants; used by the run graph, filters and carry-over.
+## Chain family; used by the run graph, filters and carry-over.
 @export var family: DataEnums.ChainFamily = DataEnums.ChainFamily.SANDBAR
-## Weight when picking a variant of the family.
+## el-faro-apagado: the standard's weight in the draw against this chain's `variants` (each variant
+## its own weight); with no variants the island is always the standard.
 @export var variant_weight: float = 1.0
 ## Distance band of the chain.
 @export var distance_band: DataEnums.DistanceBand = DataEnums.DistanceBand.MID
@@ -88,10 +94,16 @@ enum CrossingEvent {
 @export var biome_weights: Dictionary[DataEnums.Terrain, float] = {}
 ## Terrain features the layout must carve.
 @export var terrain_features: Array[DataEnums.TerrainFeature] = []
-## Land exists only at low tide.
+## Land exists only at low tide. las-noventa-millas: with `time_limit_s`, the island floods instead
+## of turning the day's tide (TideKeeper: the last tide takes the sand by rings).
 @export var submerged_at_high_tide: bool = false
-## Forced departure after this many seconds; 0 means none (final 360 = one tide).
+## Forced departure after this many seconds; 0 means none (final 360 = one tide). las-noventa-millas:
+## the last tide's last step, when the raft leaves with everyone still on the island.
 @export var time_limit_s: float = 0.0
+## las-noventa-millas: what the raft's build site holds when the party lands with no raft and no
+## salvage (a swim, a carrier, a release): the site takes each item up to what the party's raft needs.
+## Empty for every chain but the final bar.
+@export var raftless_kit: Dictionary[StringName, int] = {}
 ## Min/max arrival spacing between players, in tiles (replaces the 'Scattered landing' POI).
 @export var spawn_scatter_tiles: Vector2i = Vector2i(0, 5)
 ## Players may start on different landmasses.
@@ -110,6 +122,10 @@ enum CrossingEvent {
 @export var lee_terrain: DataEnums.Terrain = DataEnums.Terrain.BEACH
 ## Outward direction of the lee coast (west is (-1, 0)).
 @export var lee_facing: Vector2i = Vector2i(-1, 0)
+## la-piedra (art-pass "A chain's beach look"): the terrain the island's beach is drawn as (the rocky
+## key's stony beach: SHINGLE). Only the terrain view reads it; the simulation, the island text and
+## its hash see a beach.
+@export var beach_look: DataEnums.Terrain = DataEnums.Terrain.BEACH
 ## Painter parameters: spine length in tiles (min, max).
 @export var shape_length_tiles: Vector2i = Vector2i(40, 60)
 ## Painter parameters: total bend of the spine in degrees (min, max).
@@ -164,7 +180,7 @@ enum ShapeTurns { ARC, HOOK, ESE }
 @export var rolled_poi_count: Vector2i = Vector2i(-1, -1)
 ## POI ids always placed.
 @export var guaranteed_poi_ids: Array[StringName] = []
-## POI id of the variant's signature; also guaranteed.
+## POI id of the chain's signature; also guaranteed.
 @export var signature_poi_id: StringName = &""
 
 @export_group("Routes")
@@ -208,6 +224,21 @@ enum ShapeTurns { ARC, HOOK, ESE }
 ## Run flags set on arrival (flag names, not content ids).
 @export var flags_on_enter: Array[StringName] = []
 
+@export_group("Variants")
+## el-faro-apagado (island-generation "Chain variants"): the variants drawn per visit against the
+## standard (`variant_weight`); the lighthouse key's dark lighthouse.
+@export var variants: Array[ChainVariantData] = []
+
+
+## la-ruta-marcada: the short name in `locale` (the Spanish short name when the English one is
+## empty), else the display name.
+func short_name(locale: String = Habla.locale) -> String:
+	if locale.begins_with("en") and not short_name_en.is_empty():
+		return short_name_en
+	if not short_name_es.is_empty():
+		return short_name_es
+	return get_display_name(locale)
+
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
@@ -217,3 +248,13 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"boss_id": &"creatures",
 		&"poi_walk_s": &"pois",
 	}
+
+
+## el-faro-apagado: the variant of this chain with `variant_id`, or null (the standard, or none listed).
+func variant(variant_id: StringName) -> ChainVariantData:
+	if variant_id.is_empty():
+		return null
+	for listed: ChainVariantData in variants:
+		if listed != null and listed.id == variant_id:
+			return listed
+	return null

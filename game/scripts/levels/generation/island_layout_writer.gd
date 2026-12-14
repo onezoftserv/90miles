@@ -8,6 +8,8 @@ extends RefCounted
 ## lines of its own after the rest; an island as generated has none, so its text stays as it was.
 ## el-faro: a placed POI whose data says it stands keeps its anchor in a `poi` line (none on an island
 ## without one, so every reef keeps its hash).
+## el-faro-apagado: a chain variant's island names it in a `variant` line after `chain` (ChainVariants);
+## a standard island has none, so its text and hash stay as they were.
 
 const T := DataEnums.Terrain
 const LEGEND: String = "legend"
@@ -15,8 +17,9 @@ const TERRAIN_GLYPHS: Dictionary[int, String] = {
 	T.DEEP: "~", T.SHALLOWS: "-", T.BEACH: ".", T.ROCK: "^", T.SCRUB: ",",
 }
 ## el-manglar: ground only some chains paint, listed in an island's text only when the island has it,
-## so every reef keeps its text and hash.
-const EXTRA_TERRAIN_GLYPHS: Dictionary[int, String] = {T.MANGROVE: ";", T.HAMMOCK: ":"}
+## so every reef keeps its text and hash. la-piedra: the cliff tops. el-ciclon: the storm key's dune
+## (a reef's dressing paints dune with a glyph of its own, DRESSED_TERRAIN).
+const EXTRA_TERRAIN_GLYPHS: Dictionary[int, String] = {T.MANGROVE: ";", T.HAMMOCK: ":", T.CLIFF: "|", T.DUNE: ")"}
 const LANDING_GLYPHS: String = "1234"
 const RAFT_GLYPH: String = "B"
 const PALM_GLYPH: String = "P"
@@ -75,6 +78,25 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 	# The bench glyph stands for its one cell, so it carries that cell's ground.
 	if bench.x >= 0:
 		glyph_terrain[BENCH_GLYPH] = placer.terrain[grid.index_of(bench)] as DataEnums.Terrain
+	# las-noventa-millas: a placed POI with a sign (the piling's board) puts it on its anchor: a glyph
+	# of its own from the pool, taken before the rows so no other glyph moves, standing for the
+	# anchor's ground. None on an island without one, whose text (and hash) stays as it was.
+	var signs: Array[IslandSignData] = []
+	for placed: Dictionary in placer.pois:
+		var signed := catalog.get_entry(&"pois", placed["id"]) as PoiData
+		var at: int = grid.index_of(placed["anchor"])
+		if signed == null or signed.sign_es.is_empty() or marks.has(at):
+			continue
+		var sign_glyph: String = POOL[glyph_of.size()]
+		glyph_of["sign|%s" % placed["id"]] = sign_glyph
+		glyph_terrain[sign_glyph] = placer.terrain[at] as DataEnums.Terrain
+		marks[at] = sign_glyph
+		var sign_data := IslandSignData.new()
+		sign_data.glyph = sign_glyph
+		sign_data.text_es = signed.sign_es
+		sign_data.text_en = signed.sign_en
+		sign_data.look = signed.sign_look
+		signs.append(sign_data)
 	var shade_glyphs: String = ""
 	var pickups: Array[IslandGlyphData] = []
 	var rows := PackedStringArray()
@@ -138,15 +160,18 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 		if poi != null and poi.stands:
 			layout.poi_cells[placed["id"]] = placed["anchor"]
 	layout.pickups = pickups
+	layout.signs = signs
 	layout.chain_family = chain.family
 	layout.set_meta(CHAIN_META, chain.id)
 	layout.set_meta(CLIMB_META, placer.climb_poi)
-	_dress(layout, catalog)
+	dress(layout, catalog)
 	return layout
 
 
-# Names, lore and the climb, all read from the chain and the palms' POI.
-static func _dress(layout: IslandLayoutData, catalog: ContentCatalog) -> bool:
+## Names, lore and the climb, all read from the chain and the palms' POI; el-faro-apagado: a variant's
+## own names and lore where it has them. False when the chain, the variant or the climb's POI is not
+## in `catalog` (a text naming them does not read).
+static func dress(layout: IslandLayoutData, catalog: ContentCatalog) -> bool:
 	var chain := catalog.get_entry(&"chains", layout.get_meta(CHAIN_META, &"")) as ChainData
 	if chain == null:
 		return false
@@ -154,6 +179,19 @@ static func _dress(layout: IslandLayoutData, catalog: ContentCatalog) -> bool:
 	layout.name_en = chain.name_en
 	layout.description_es = chain.description_es
 	layout.description_en = chain.description_en
+	var variant_id: StringName = ChainVariants.variant_id(layout)
+	if not variant_id.is_empty():
+		var chosen: ChainVariantData = chain.variant(variant_id)
+		if chosen == null:
+			return false
+		if not chosen.name_es.is_empty():
+			layout.name_es = chosen.name_es
+		if not chosen.name_en.is_empty():
+			layout.name_en = chosen.name_en
+		if not chosen.description_es.is_empty():
+			layout.description_es = chosen.description_es
+		if not chosen.description_en.is_empty():
+			layout.description_en = chosen.description_en
 	layout.next_island = &""
 	layout.climb_hold_s = CLIMB_HOLD_S
 	var climb_id: StringName = layout.get_meta(CLIMB_META, &"")
@@ -193,6 +231,10 @@ static func write(layout: IslandLayoutData) -> String:
 	lines.append_array(_poi_lines(layout))
 	lines.append("family %d" % layout.chain_family)
 	lines.append("chain %s" % layout.get_meta(CHAIN_META, &""))
+	# el-faro-apagado: only a variant's island has the line, so every standard island keeps its hash.
+	var variant_id: StringName = ChainVariants.variant_id(layout)
+	if not variant_id.is_empty():
+		lines.append("variant %s" % variant_id)
 	lines.append("id %s" % layout.id)
 	lines.append_array(_dressing_lines(layout))
 	return "\n".join(lines)
@@ -355,6 +397,11 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				layout.chain_family = value.to_int() as DataEnums.ChainFamily
 			"chain":
 				layout.set_meta(CHAIN_META, StringName(value))
+			"variant":
+				# el-faro-apagado: one word, a variant the chain lists (dress refuses any other).
+				if value.is_empty() or value.contains(" "):
+					return null
+				layout.set_meta(ChainVariants.META, StringName(value))
 			"id":
 				layout.id = StringName(value)
 			"tidepool":
@@ -404,7 +451,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	layout.route_starts = starts
 	layout.route_start_pois = start_pois
 	layout.poi_cells = poi_cells
-	if not _dress(layout, catalog):
+	if not dress(layout, catalog):
 		return null
 	if not IslandLayout.build(layout).problems().is_empty():
 		return null

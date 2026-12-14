@@ -99,3 +99,6 @@ extends Resource
 ## quemao: while burnt, a rise in Calor is this many times what it would have been; a fall is
 ## unchanged (heat never costs health).
 @export var sunburn_heat_rise_factor: float = 1.5
+## la-piedra (player-movement "Falling off a cliff"): health a step off a cliff into the sea takes,
+## once a fall (the rocks under the surface).
+@export var cliff_fall_health: float = 10.0

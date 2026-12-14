@@ -104,10 +104,34 @@ Work: 90 Millas lighthouse key (el-faro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casa_farero.png (the keeper's house over its porch, 48x48: whitewashed walls with flaking patches, an orange tile roof, blue window frames and a wooden door); faro.png (the lighthouse tower on the rock shore, 32x80: a white tower with flaking patches, slit windows and a wooden door, its gallery rail and lantern room with one pane cracked, on a stone footing); pozo_faro.png (the keeper's well, two 24x24 frames: a stone ring under a wooden crossbar and pulley, the bucket resting up on the rim and its rope run down the shaft); muelle_faro.png (the old dock, 32x24: a plank pier with a rowboat tied by the bow, no oars in it); mata_mango.png (the old garden's mango tree, 32x32: a round dark canopy on a short trunk with a few ripe mangoes); and well_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: casa_farero.png (the keeper's house over its porch, 48x48: whitewashed walls with flaking patches, an orange tile roof, blue window frames and a wooden door); faro.png (the lighthouse tower on the rock shore, 32x80: a white tower with flaking patches, slit windows and a wooden door, its gallery rail and lantern room with one pane cracked, on a stone footing); pozo_faro.png (the keeper's well, three 24x24 frames: a stone ring under a wooden crossbar and pulley, the bucket resting up on the rim, its rope run down the shaft, and (el-faro-apagado) the rope rotted to a frayed end on the pulley with no bucket); muelle_faro.png (the old dock, 32x24: a plank pier, its painter running off the right post and a coil of line on the planks; since los-remos the rowboat is drawn as its route's carrier beside it); mata_mango.png (the old garden's mango tree, 32x32: a round dark canopy on a short trunk with a few ripe mangoes); and well_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
 Work: 90 Millas mangrove key (el-manglar)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_turistica.png (the eco-tour launch sunk by the stern among the roots, 48x32: a white hull with a faded blue stripe, a torn blue canopy on four poles, the menu board still up by the bow and a red mangrove grown over the stern); hamaca_dura.png (the hardwood hammock, 48x32: two almácigos with red peeling bark and round dark canopies, an old net hammock slung between them with one end frayed, dry leaves under it); cangrejal.png (the crab mounds, 32x16, flat: three mud chimneys round their holes, pellets of dug mud and a blue land crab with one pale claw raised); esquife_varado.png (where the skiff lies, 32x16, flat: its mooring stake, the frayed painter running to the channel, a plank stove out of its bottom and the keel's drag mark); esquife_deck.png (the mended skiff from above during its crossing, three 64x32 frames, whole, worn and breaking: floorboards, two thwarts and a bow seat inside a teal gunwale, its little outboard on the transom, the hull's side in the sea); and esquife_deck_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas rowboat (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos_deck.png (the lighthouse keeper's rowboat from above during its crossing, three 64x32 frames, whole, worn and breaking: floorboards, three thwarts and a pair of oars inside a wooden rail, the white hull's side and red bottom in the sea; scuffs and a cracked thwart, then water over the boards and a plank stove in); and bote_remos_deck_frames.tres. Drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas rocky key (la-piedra)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: colonia_de_aves.png (the bird colony on the cliff top, 48x32: a low grey ridge spattered white with droppings, three twig nests with eggs on top and two boobies sitting, brown backs and white bellies, one with its head up); cueva_radio.png (the radio cave, 48x32: a lumpy rock hump with a low dark mouth, a battery radio with a dead red lamp on a crate at the mouth, a wire running up to a dipole antenna on a pole stuck in the rock); mojon.png (the cairn on the cliff top, 16x32: flat stones stacked on a boulder under a flat cap stone, a red rag knotted round the middle); pocetas.png (the rock pools, 32x16, flat: three hollows in the bare rock holding rain water, their rims lit on the north). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas final bar (las-noventa-millas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: sign_pilote.png (the piling off the final bar, 16x32: a concrete piling from a bridge that is gone, broken off at the top with two rusted rebars sticking out, standing in the flats, a small official board bolted across it with a red header and lines of text faded by salt and streaked with rust, green algae and the dark wet concrete at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas storm key (el-ciclon)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_familia.png (the family's house on the storm key, 48x48: walls of wreck planks of every colour, one painted teal, a faded blue door with a cord latch, a window with its board shutter swung open, a corrugated zinc shed roof with rust at the seams, two ropes over it to stakes in the sand and two rocks weighing it, a lower zinc porch roof on one post over a stool and a pail on the west, sandbags along the front); casuarinas.png (the casuarina grove, 48x48: three wispy dark green casuarinas in drooping tiers, lit on their west side and leaning west, grey-brown trunks, a mat of brown needles at their feet); campo_de_restos.png (the wreck field on the windward beach, 48x32: the planked bow of a broken boat with a teal stripe under its gunwale and its ribs showing at the break, an inner tube against it, planks thrown across each other, a rusted drum on its side, a bent zinc sheet and a coil of rope, sand drifted against them). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
