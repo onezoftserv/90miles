@@ -1025,6 +1025,10 @@ func _host_tiger(island_number: int, tiger: Creature) -> void:
 func _host_pickup_and_eat(island_number: int) -> void:
 	var player := _body(_peer_of(1))
 	var ropes_before: int = player.inventory.count_id(&"rope")
+	var cleared: int = _clear_reach(player)
+	if cleared > 0:
+		_note("island %d: %d other pick-up(s) cleared from client 1's player's reach" % [island_number, cleared])
+		await _seconds(0.5)
 	var item := session.spawn_pickup(&"rope", 1, player.global_position)
 	_hooked("island %d: a rope at client 1's player's feet" % island_number)
 	var watch: Array[String] = []
@@ -1044,11 +1048,26 @@ func _host_pickup_and_eat(island_number: int) -> void:
 	_check("island %d: client 1's player ate the mango" % island_number, await _wait_for("the mango eaten", ate, 10.0), "hunger %.1f, %s" % [player.meters.hunger, answer])
 
 
+## Host: frees every other pick-up within two reaches of `player`, so that a press there can only take
+## what the step lays next. On island 6 (four times, 2026-12-14) a salt crust under client 1's player,
+## which takes a hold, drew the press; the press took the salt and stayed held, and the rope laid beside
+## it waited for a fresh press that never came. Returns how many were freed (the spawner frees them on
+## every peer).
+func _clear_reach(player: PlayerBody) -> int:
+	var cleared: int = 0
+	for node: Node in session.pickups.get_children():
+		var other := node as WorldItem
+		if other != null and not other.is_queued_for_deletion() and other.global_position.distance_to(player.global_position) <= InteractionPicker.REACH_PX * 2.0:
+			other.queue_free()
+			cleared += 1
+	return cleared
+
+
 ## Host: client 1's player as the host steps it while a client's press is out, a line every
 ## WATCH_EVERY_MS when its state changed and every WATCH_FULL_MS anyway, at most WATCH_LINES (the
 ## island 6 rope, 2026-12-14: held 20 s and never taken, though the note after it says a press
 ## takes it). Runs beside the ask until `stop` holds anything.
-func _watch_press(player: PlayerBody, item: WorldItem, lines: Array[String], stop: Array[bool]) -> void:
+func _watch_press(player: PlayerBody, item: Object, lines: Array[String], stop: Array[bool]) -> void:
 	var start: int = Time.get_ticks_msec()
 	var next_at: int = start
 	var full_at: int = start
@@ -1066,8 +1085,9 @@ func _watch_press(player: PlayerBody, item: WorldItem, lines: Array[String], sto
 		await get_tree().physics_frame
 
 
-## Host: what `player`'s press is doing now, and what a fresh press would take.
-func _press_state(player: PlayerBody, item: WorldItem) -> String:
+## Host: what `player`'s press is doing now, and what a fresh press would take. `item` may have been
+## freed meanwhile (taken, stolen or washed away): it then reads "gone".
+func _press_state(player: PlayerBody, item: Object) -> String:
 	var hold: InteractionHold = player.interaction_hold
 	var nearby: Array[Interactable] = []
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
@@ -1086,7 +1106,7 @@ func _press_state(player: PlayerBody, item: WorldItem) -> String:
 ## Host: why client 1's player did not take `item` (twice on island 6, 2026-12-14, cause unknown):
 ## the room in their bag, what lies within a hand's reach, what a fresh press would take there, and
 ## where they stand.
-func _why_not_taken(island_number: int, player: PlayerBody, item: WorldItem) -> void:
+func _why_not_taken(island_number: int, player: PlayerBody, item: Object) -> void:
 	var room: Inventory.Room = player.inventory.room_for(&"rope")
 	var bag: PackedStringArray = PackedStringArray()
 	for bag_slot: InventorySlot in player.inventory.slots:
