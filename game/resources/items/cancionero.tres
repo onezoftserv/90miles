@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cancionero.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_teach"]
+script = ExtResource("1_effect")
+kind = 20
+ref_id = &"maracas"
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_teach")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Una hoja de cancionero con los acordes a lápiz y, debajo, un dibujito: dos cocos secos con piedrecitas adentro y un palo. 'Pa' cuando se partan las cuerdas.' Quien la lea aprende las maracas de coco; después pásasela a otro."
+description_en = "A songbook page with the chords in pencil and, below, a little drawing: two dry coconuts with pebbles inside and a stick. 'For when the strings break.' Whoever reads it learns the coconut maracas; then pass it on."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"cancionero"
+name_es = "El cancionero"
+name_en = "The songbook"

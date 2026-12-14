@@ -1,0 +1,22 @@
+# Design: cabos-sueltos
+
+## Decisions
+
+- **Pages, not NPCs.** The mechanic's page already shows the shape: an ordinary item with a READ use whose TEACH_RECIPE effect teaches the reader, `spends_use = false` so the party passes it round, laid by `FoundPages` from `found_pages.tres`. Four more rows and four item files teach the rest with no script change. NPC teachers would need new quests and dialogue on islands not every run visits.
+- **Where they lie.** Each page lies beside one of the reef's guaranteed points (`guaranteed_poi_ids`: flotsam line, palm grove, limestone cave, empty raft), never a rolled one, so a run cannot miss one by the dice. `from_island` spreads them out (3, 4, 4, 5) so the first reef is not a pile of paper; a run that goes to the lighthouse on island 4 gets those two on island 5, and island 5 is always a reef. The songbook also lies by the mangrove's palm grove when island 3 is the mangrove.
+- **Who writes them.** Each page is in its background's voice: a polyclinic prescription with the pharmacy's shortage scrawled under it (Médico), a sixth-grade geography notebook (Maestro), a songbook page drawn for when the strings break (Músico), and a page from a combat-readiness manual in formal official Spanish with a pencilled note under it (Ex-militar; the formal register is the joke, per CLAUDE.md). Satire targets daily life and the system, never a real person.
+- **Icons.** Hand drawn, 16×16, master palette, black outline, through `tools/art/items.py`'s rules (box, palette, closed outline, no shared silhouette with any of the 116 icons already there). Four different shapes: a small slip, a spiral notebook, a landscape sheet with a turned corner, a thick booklet.
+- **The fittings rule.** `vela-de-lona` asked for "short names or a count". Short names would be a second name for each fitting to keep in step; a wrap plus a count keeps the names players already know. Two lines at most, because the prompt floats over the beach and the list's head takes rows from the panel: with two lines, three or four whole names show and "+N" says what is left. The order is the order they were fitted, as before. The count is a HUD text line (`raft_fitting_more`, "+%d").
+- **The rows' room.** `CraftList._show` sized the row window from the highlighted recipe's lines, so a highlight on a recipe with more lines shrank the window and scrolled it, and the row under a still pointer changed. The window now leaves room for the most lines any listed recipe has (counted when the list opens: lines depend on the recipe's inputs, tags and tools, not on what is carried). The cost: on a list with one long recipe, fewer rows show at once (the sandbar's bench shows nine rows, was ten; the raft's list fewer with its head lines). The list already scrolls, and a steady list under the pointer is worth a row.
+
+## Reference games
+
+- **Shattered Pixel Dungeon**: `items/journal/DocumentPage.java` and `AlchemyPage.java`, placed by `levels/rooms/special/LaboratoryRoom.java`: found pages that add recipes to a guide, laid by a room the level is sure to have. Borrowed: each page lies beside a point the island always has. Rejected: collecting pages into a book; ours are separate texts a teammate can be handed.
+- **DCSS**: books teach spells by reading (`crawl-ref/source/spl-book.cc`, `learn_spell`), and the menu code keeps a fixed line per entry with the description shown apart from the list (`menu.cc`, `last_hovered` and the hover handling under `MF_ARROWS_SELECT`). Borrowed: read to learn; a hovered entry never moves the list. Rejected: spell levels and failure rates.
+- **Brogue CE**: `IO.c` `wrapText` breaks a message at word boundaries to the panel width, and `refreshSideBar` keeps the sidebar's rows in a fixed order as the focus changes. Borrowed: wrap at name boundaries, never mid-name. Rejected: unlimited lines; ours stop at two and count the rest.
+- **Don't Starve Together** (wiki pages *Crafting/DST* and *Blueprint*): a found blueprint teaches its recipe; the crafting menu's hovered recipe opens its details beside the grid so the grid never shifts. Borrowed: a found paper teaches (as the mechanic's page already does) and a hovered row never moves the others. Rejected: blueprints used up on reading.
+
+## Left out
+
+- English and Spanish text review by the owner; the lines are first drafts in the house voice.
+- A pickup sound or a map mark for found pages (none have one today).

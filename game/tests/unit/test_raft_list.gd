@@ -204,8 +204,13 @@ func test_walking_away_closes_the_rafts_list() -> void:
 # Re-pinned 2026-12-10 (vela-de-lona, lo-pesao): the raft's list is every mend and fitting in the
 # content, by id, and it grew (the tarp sail, the float drum, and other changes' own fittings). The
 # rows are found by name, so one more fitting file never moves these tests again.
+# 2026-12-14 (cabos-sueltos): the rows leave room for the longest job's lines, so a row may be
+# scrolled below the panel; a row is found among every listed recipe, by its index in the list.
 func _row(row_name: String) -> int:
-	return hud.craft_list.row_texts().find(row_name)
+	for i: int in hud.craft_list.recipe_count():
+		if hud.craft_list._recipes[i].get_display_name("es") == row_name:
+			return i
+	return -1
 
 
 # The mend and the three first fittings are listed, in that order among the rows.
@@ -217,3 +222,32 @@ func _assert_the_four_rows(why: String) -> void:
 	var sorted: Array[int] = at.duplicate()
 	sorted.sort()
 	assert_eq(at, sorted, "%s: in id order" % why)
+
+
+# cabos-sueltos "A long fittings line wraps", 1 player, offline: four fittings no longer cut the
+# fourth name off; they go onto a second line, whole. Nine (every fitting there is) take two lines and
+# end on how many are left unnamed, in the prompt and the list's head alike.
+func test_cabos_sueltos_four_or_more_fittings_wrap_whole_onto_two_lines() -> void:
+	raft.integrity = 90.0
+	raft.max_integrity = 120.0
+	raft.fittings = [&"raft_clavazon", &"raft_defensas", &"raft_toldo", &"raft_vela"] as Array[StringName]
+	body.global_position = raft.global_position
+	_frame()
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Balsa 90/120", "Clavazón · Defensas · Toldo", "Vela de lona"]), "the fourth goes onto a line of its own")
+	raft.fittings = [&"raft_cajon", &"raft_clavazon", &"raft_defensas", &"raft_farol", &"raft_fogon", &"raft_relleno", &"raft_tanque", &"raft_toldo", &"raft_vela"] as Array[StringName]
+	_frame()
+	var nine := PackedStringArray(["Cajón · Clavazón · Defensas", "Farol · Fogón de lata · +4"])
+	assert_eq(hud.prompt.lines(), PackedStringArray(["[E] Zarpar en la balsa", "Balsa 90/120"]) + nine, "two lines, then the count of the rest")
+	var text := HudText.load_default()
+	for line: String in InteractPrompt.raft_fittings_lines(raft, text, "en", CraftList.ROW_MAX_CHARS):
+		assert_lte(line.length(), CraftList.ROW_MAX_CHARS, "%s fits a list row" % line)
+		assert_false(line.ends_with("…"), "%s names its fittings whole" % line)
+	_open_list()
+	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 90/120"]) + nine, "the list's head too")
+	assert_gte(_row("Remiendo"), 0, "the rows still show below the three head lines")
+	for child: Node in hud.craft_list.get_children():
+		var label := child as Label
+		if label != null and label.visible:
+			assert_true(CraftList.RECT.encloses(label.get_global_rect()), "%s inside the panel" % label.text)
+	raft.fittings = [] as Array[StringName]
+	assert_eq(InteractPrompt.raft_fittings_lines(raft, text, "es"), PackedStringArray(), "no fittings, no line")

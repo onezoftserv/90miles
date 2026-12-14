@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cuaderno_maestra.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_teach"]
+script = ExtResource("1_effect")
+kind = 20
+ref_id = &"agua_de_sereno"
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_teach")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Una libreta de Geografía de sexto grado, hinchada de humedad. En una hoja, con letra redondita: 'El sereno es agua. Un trapo por la hierba antes de que salga el sol, y se exprime en el vaso.' Al margen: 'Repasar pa' la prueba.' Quien la lea aprende el agua de sereno; después pásasela a otro."
+description_en = "A sixth-grade geography notebook, swollen with damp. On one page, in neat round letters: 'Dew is water. A rag through the grass before sunrise, then wring it into the cup.' In the margin: 'Revise for the test.' Whoever reads it learns dew water; then pass it on."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"cuaderno_maestra"
+name_es = "Cuaderno de la maestra"
+name_en = "The teacher's notebook"

@@ -84,6 +84,10 @@ const NO_BAR: float = -1.0
 const NO_BLOCKER: int = -1
 ## a-bordo: the glyphs a launch prompt's stay line may take (a prompt line clips past about 29).
 const STAY_LINE_CHARS: int = 29
+## cabos-sueltos: a raft's fittings take at most this many lines of a prompt or the raft's list.
+const FITTING_LINES: int = 2
+## Glyphs of a prompt line with no ring or bar beside it: 30.
+const FITTING_LINE_CHARS: int = floori(MAX_WIDTH / GLYPH_PX)
 
 ## The local player, or null.
 var body: PlayerBody = null
@@ -331,12 +335,46 @@ static func raft_state_line(raft: Raft, words: HudText, locale: String) -> Strin
 ## The raft's fittings' Spanish names on a line of their own, "Clavazón · Toldo" (all three fit the
 ## 30-glyph line), or "" with none.
 static func raft_fittings_line(raft: Raft, words: HudText, locale: String) -> String:
+	return words.line(&"raft_fitting_sep", locale).join(_fitting_names(raft, locale))
+
+
+## cabos-sueltos "A long fittings line wraps": the raft's fittings as whole names on at most
+## FITTING_LINES lines of `max_chars` glyphs, in the order they were fitted; the names that do not
+## fit become a count at the end of the last line ("Farol · Fogón de lata · +4"). None: no line.
+static func raft_fittings_lines(raft: Raft, words: HudText, locale: String, max_chars: int = FITTING_LINE_CHARS) -> PackedStringArray:
+	var names := _fitting_names(raft, locale)
+	var sep: String = words.line(&"raft_fitting_sep", locale)
+	var lines: Array[PackedStringArray] = []
+	var at: int = 0
+	while at < names.size() and lines.size() < FITTING_LINES:
+		var line := PackedStringArray([names[at]])
+		at += 1
+		while at < names.size() and (sep.join(line) + sep + names[at]).length() <= max_chars:
+			line.append(names[at])
+			at += 1
+		lines.append(line)
+	var left: int = names.size() - at
+	if left > 0:
+		var last: PackedStringArray = lines[lines.size() - 1]
+		var more: String = words.line(&"raft_fitting_more", locale)
+		while last.size() > 1 and (sep.join(last) + sep + more % left).length() > max_chars:
+			last.remove_at(last.size() - 1)
+			left += 1
+		last.append(more % left)
+		lines[lines.size() - 1] = last
+	var shown := PackedStringArray()
+	for line: PackedStringArray in lines:
+		shown.append(sep.join(line))
+	return shown
+
+
+static func _fitting_names(raft: Raft, locale: String) -> PackedStringArray:
 	var names: PackedStringArray = []
 	for id: StringName in raft.fittings:
 		var fitting := GameState.content.get_entry(&"recipes", id) as RecipeData
 		if fitting != null:
 			names.append(fitting.get_display_name(locale))
-	return words.line(&"raft_fitting_sep", locale).join(names)
+	return names
 
 
 ## The lines a raft's launch prompt adds: its state, its fittings when it has any, then (la-travesia
@@ -347,9 +385,7 @@ static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStri
 	if raft.max_integrity <= 0.0:
 		return PackedStringArray()
 	var shown := PackedStringArray([raft_state_line(raft, words, locale)])
-	var fitted: String = raft_fittings_line(raft, words, locale)
-	if not fitted.is_empty():
-		shown.append(fitted)
+	shown.append_array(raft_fittings_lines(raft, words, locale))
 	if IslandRoutes.too_loose(raft.integrity):
 		shown.append(CrossingText.pick(CrossingText.standard().raft_refused, locale))
 	elif IslandRoutes.loose(raft.integrity):
