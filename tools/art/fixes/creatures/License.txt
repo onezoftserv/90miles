@@ -35,3 +35,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (six 48x32 frames of the skiff, drawn by hand with its black edge and the water strip under it: two capsized and bobbing, two bailed with holes in the side, two mended with plank patches, an outboard and an oar), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas sea snake hand work (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the moray's seven 16x24 frames with the body recoloured into grey-blue and indigo bands two pixels wide, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell

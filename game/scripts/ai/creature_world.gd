@@ -268,6 +268,18 @@ func strike(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.set_status(DataEnums.Status.BLEEDING, true)
 
 
+## A bite from a hole (HiddenAmbush): a shark's strike, or (la-serpiente) the data's damage and its
+## `contact_effects` in place of the bleeding when it has any (the sea snake's venom).
+func bite(body: PlayerBody, data: CreatureData) -> void:
+	if data.contact_effects.is_empty():
+		strike(body, data)
+		return
+	body.meters.harm(data.damage, data.id)
+	for effect: EffectData in data.contact_effects:
+		if effect != null:
+			EffectApplier.apply(effect, body, body)
+
+
 ## la-aguaviva: a man o' war's sting: health and the STUNG status (thirst drains faster a while).
 func sting(body: PlayerBody, data: CreatureData) -> void:
 	body.meters.harm(data.damage, data.id)

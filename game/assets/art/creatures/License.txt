@@ -45,3 +45,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (the esquife at its sighting in a mangrove channel, six 48x32 frames side-on: capsized on its side with its bottom stove in, bailed and upright with holes in the planks, mended with planks nailed over the holes, a little outboard on the transom and an oar laid along the thwarts; no name, mark or flag); esquife_frames.tres
+
+Work: 90 Millas sea snake (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the sea snake, the moray's seven 16x24 frames recoloured by hand into grey-blue and indigo bands: four of bubbles over its hole in the coral, then the banded head coming out in three steps to the open jaws); serpiente_frames.tres

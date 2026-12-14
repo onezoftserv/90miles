@@ -7,6 +7,8 @@ extends CreatureBrain
 ## player is still in reach it BITEs once (the data's damage and bleeding), else it bites the air.
 ## Either way it SINKs back into the hole for `retreat_time_s` and will not rise again until that
 ## is over. Struck in its hole, it rises at once at whoever struck it. It never leaves its hole.
+## la-serpiente: a creature whose data has `contact_effects` (the sea snake's venom) gives those on
+## the bite in place of the bleeding.
 ##
 ## Borrowed (la-morena design.md): Don't Starve Together's tentacle (hidden, rises when you come
 ## near, strikes, goes back down) and Brogue CE's submerged eels (they only bite from the water).
@@ -83,7 +85,7 @@ func _begin_rise(creature: Creature, at: PlayerBody) -> void:
 func _bite(creature: Creature, world: CreatureWorld) -> void:
 	creature.windup = 0.0
 	if quarry != null and is_instance_valid(quarry) and _in_reach(creature, quarry) and world.players().has(quarry):
-		world.strike(quarry, creature.data)
+		world.bite(quarry, creature.data)
 		bites += 1
 	_sink_left_s = maxf(creature.data.retreat_time_s, BITE_SHOW_S)
 	enter(State.SINK)
