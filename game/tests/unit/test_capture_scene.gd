@@ -193,19 +193,32 @@ func test_a_maestro_below_60_fails_and_one_at_60_passes() -> void:
 	assert_eq(shell.island.layout.id, COAST)
 
 
-# Spec "Released from the last island": the coast cay names no next island, so the run ends.
-func test_a_release_from_the_coast_cay_ends_the_run() -> void:
+# Spec "Released from the last island": no island follows the coast cay, so the party is set down there.
+func test_a_release_from_the_last_island_sets_the_party_down_there() -> void:
 	# Re-pinned 2026-12-08 (la-travesia): the shipped journey has six islands, so the coast cay is no
 	# longer the last one. This test is about a journey's last island, so it runs on a two-island one.
+	# Re-pinned 2026-12-14 (el-trato D8): the release used to end the run off the chain, with no landing
+	# and so no ending card; now the party stands on the island's landing cells with everything it
+	# carries, the patrol in port and the visit's acta set.
 	ShortJourney.use()
 	_start()
 	await _go(COAST)
 	FixtureBackgrounds.give(body, &"medico")
 	body.meters.morale = 65.0
+	body.inventory.add(&"lighter", 1)
 	await _capture()
 	await _play_out()
 	assert_true(lines.has(&"captura_release_singular_acta"))
-	assert_eq(shell.flow, GameShell.Flow.SUMMARY, "the run summary shows")
+	assert_eq(shell.flow, GameShell.Flow.RUN, "the run goes on: no summary")
+	assert_eq(shell.island.layout.id, COAST, "still on the last island")
+	assert_eq(CreatureNav.cell_of(body.global_position), shell.island.built.landing_cells()[0], "on its first landing cell")
+	assert_eq(body.inventory.count_id(&"lighter"), 1, "a release takes nothing")
+	assert_false(body.captive)
+	assert_true(session.run_record.has_flag(CaptureScene.ACTA_FLAG), "the visit has its acta")
+	var spawner := session.get_node_or_null(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner
+	assert_not_null(spawner)
+	if spawner != null:
+		assert_gt(spawner.patrol_in_port_s(), 0.0, "the patrol stands off")
 
 
 # Spec "The car went down".

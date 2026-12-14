@@ -111,10 +111,24 @@ id = &"ending_devuelto_credits"
 speaker_id = &"narrator"
 slot = &"credits"
 
+[sub_resource type="Resource" id="Cond_trato"]
+script = ExtResource("4_cd")
+kind = 5
+ref_id = &"captura_trato"
+
+[sub_resource type="Resource" id="Line_epilogue_trato"]
+script = ExtResource("3_dl")
+id = &"ending_devuelto_epilogue_trato"
+speaker_id = &"narrator"
+text_es = "Esta vez no hay letra que valga: en este barco nadie estudió con la maestra Caridad."
+text_en = "No handwriting helps this time: nobody on this boat ever studied with Caridad."
+emotion = 2
+conditions = Array[ExtResource("4_cd")]([SubResource("Cond_trato")])
+
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_deck_slot"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_hundido"), SubResource("Line_credits"), SubResource("Line_next")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_deck"), SubResource("Line_deck_slot"), SubResource("Line_notice"), SubResource("Line_lights"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_hundido"), SubResource("Line_epilogue_trato"), SubResource("Line_credits"), SubResource("Line_next")])
 
 [resource]
 script = ExtResource("1_dd")

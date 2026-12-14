@@ -31,6 +31,9 @@ enum UseAction {
 	RIG,
 	## los-prismaticos: the binoculars are held to the eyes to look out over the sea.
 	LOOK_OUT,
+	## la-leccion: something is held up to the night sky to find Polaris (Caridad's charts): on the
+	## host the use opens her lesson's sky for its user (LeccionRole) and does nothing else.
+	LOOK_UP,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.

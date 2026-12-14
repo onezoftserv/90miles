@@ -80,7 +80,8 @@ func test_the_three_traders_are_data_with_their_lines() -> void:
 		# la-caleta: Ramón also stands at his cove on the coast cay when it is rolled (a second rule,
 		# after the trading one, which stays first).
 		# Re-pinned 2026-12-13 (la-foto): Ramón's third rule waits on the last island.
-		assert_eq(npc.spawn_rules.size(), 3 if id == &"ramon" else 1, "%s's spawn rules" % id)
+		# Re-pinned 2026-12-13 (ramon-manglar): his fourth stands him on the mangrove as island 3.
+		assert_eq(npc.spawn_rules.size(), 4 if id == &"ramon" else 1, "%s's spawn rules" % id)
 		islands[npc.spawn_rules[0].min_island] = true
 		assert_gt(trader.offers.size(), 0)
 		var sells_rope_or_line: bool = false

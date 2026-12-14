@@ -1,0 +1,66 @@
+[gd_resource type="Resource" script_class="LeccionTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/leccion_tuning.gd" id="1_tuning"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_navegacion"]
+script = ExtResource("2_effect")
+kind = 16
+param = &"own"
+skill = 4
+amount = 2.0
+
+[resource]
+script = ExtResource("1_tuning")
+rewards = Array[ExtResource("2_effect")]([SubResource("Effect_navegacion")])
+teacher_lines = Dictionary[StringName, PackedStringArray]({
+&"again": PackedStringArray("caridad_leccion_again_1"),
+&"ask": PackedStringArray("caridad_leccion_ask_1", "caridad_leccion_ask_2"),
+&"cloudy": PackedStringArray("caridad_leccion_cloudy_1"),
+&"found_1": PackedStringArray("caridad_leccion_found_1", "caridad_leccion_found_1_charts"),
+&"found_1_shared": PackedStringArray("caridad_leccion_found_1_shared"),
+&"found_2": PackedStringArray("caridad_leccion_found_2"),
+&"found_3": PackedStringArray("caridad_leccion_found_3"),
+&"tonight": PackedStringArray("caridad_leccion_tonight_1"),
+&"wait": PackedStringArray("caridad_leccion_wait_1"),
+&"wrong": PackedStringArray("caridad_leccion_wrong"),
+&"wrong_bright": PackedStringArray("caridad_leccion_wrong_bright"),
+&"wrong_guard": PackedStringArray("caridad_leccion_wrong_guard")
+})
+player_lines = Dictionary[StringName, PackedStringArray]({
+&"cloudy": PackedStringArray("Se nubló. Así no se ve na'.", "It's clouded over. Can't see a thing like this."),
+&"found_1": PackedStringArray("¡Ahí 'tá! La que no se mueve.", "There it is! The one that doesn't move."),
+&"found_2": PackedStringArray("Dos veces ya. La vieja me daría un cien.", "Twice now. The old lady would give me full marks."),
+&"found_3": PackedStringArray("Tres. To' da vueltas menos ella, y yo ya sé dónde 'tá.", "Three. Everything turns but her, and now I know where she is."),
+&"found_known": PackedStringArray("Ahí 'tá, donde siempre.", "There she is, same as always."),
+&"wait": PackedStringArray("Todavía no. Hay que dejar que el cielo dé la vuelta un rato.", "Not yet. Got to let the sky turn a while."),
+&"wrong": PackedStringArray("Esa no es... Dos del cazo, cinco veces. O la W.", "Not that one... Two of the pan, five times. Or the W.")
+})
+stars = Dictionary[StringName, Vector3]({
+&"polaris": Vector3(2.53, 0, 1.98),
+&"yildun": Vector3(17.537, 3.413, 4.36),
+&"epsilon_umi": Vector3(16.766, 7.963, 4.21),
+&"zeta_umi": Vector3(15.734, 12.206, 4.32),
+&"eta_umi": Vector3(16.292, 14.245, 4.95),
+&"kochab": Vector3(14.845, 15.844, 2.08),
+&"pherkad": Vector3(15.346, 18.166, 3.05),
+&"dubhe": Vector3(11.062, 28.249, 1.79),
+&"merak": Vector3(11.031, 33.618, 2.37),
+&"phecda": Vector3(11.897, 36.305, 2.44),
+&"megrez": Vector3(12.257, 32.966, 3.31),
+&"alioth": Vector3(12.9, 34.04, 1.77),
+&"mizar": Vector3(13.399, 35.075, 2.23),
+&"alkaid": Vector3(13.792, 40.687, 1.86),
+&"caph": Vector3(0.153, 30.85, 2.28),
+&"schedar": Vector3(0.675, 33.463, 2.24),
+&"navi": Vector3(0.945, 29.283, 2.47),
+&"ruchbah": Vector3(1.43, 29.765, 2.68),
+&"segin": Vector3(1.907, 26.33, 3.37),
+&"capella": Vector3(5.278, 44.002, 0.08),
+&"vega": Vector3(18.616, 51.213, 0.03),
+&"deneb": Vector3(20.69, 44.72, 1.25)
+})
+shapes = PackedStringArray("dubhe:merak", "merak:phecda", "phecda:megrez", "megrez:dubhe", "megrez:alioth", "alioth:mizar", "mizar:alkaid", "caph:schedar", "schedar:navi", "navi:ruchbah", "ruchbah:segin")
+guardians = PackedStringArray("kochab", "pherkad")
+bright_stars = PackedStringArray("capella", "vega", "deneb", "dubhe", "alioth", "alkaid")
+warm_stars = PackedStringArray("kochab", "dubhe", "schedar", "capella")
