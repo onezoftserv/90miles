@@ -23,4 +23,4 @@
 - [x] 4.2 Bands (design D14) in a frozen copy; tune the twin bars only if out of band.
 - [x] 4.2b The shallows fix on its own (D15): careful and veteran lanes, crescent pinned, without the fix against with it; the numbers go in the PR.
 - [x] 4.3 Docs: `docs/ISLANDS.md` (sandbar, Chain variants "Built as"), `TASKS.md`; design.md "Bands".
-- [ ] 4.4 Final checks: import twice, smoke, the affected GUT batch (every test that starts a shell, run with the hook), `openspec validate los-gemelos`.
+- [x] 4.4 Final checks: import twice, smoke, the affected GUT batch (every test that starts a shell, run with the hook), `openspec validate los-gemelos`.
