@@ -1,0 +1,108 @@
+# Design: el-hoyo-azul
+
+## Context
+
+See proposal.md for why. The pieces this change stands on:
+
+- The reef chain (`reef_traps`, painter `ReefRingPainter`, layout rule `REEF_RING`) is one long landmass round a bent spine, its sea level set by a rank cut at a drawn land target (`land_of`, which already takes an `extra_percent` for painters that carve water back), ringed by two cells of shallows, with a rock shore, a lee beach and rock patches inland. Its signature POI is the lobster traps, where Ramón (island 3, with his `las-nasas` lays), Garrido (island 3) and Eusebio (island 5) stand. Its guaranteed POIs are the flotsam line, the palm grove, the limestone cave and the empty raft. The tide's low-tide chamber is cut beside the cave's shaded rock (`TideBand.chamber`), and an island with no cave has none.
+- `la-boya` added `ChainVariantData.generation_overrides` (fields of the generator's copy of the chain, set last, so they win over the variant's `poi_ids` and the stage's growth). `ChainData.LayoutRule.BLUE_HOLE` (7) and `DataEnums.TerrainFeature.DEEP_HOLE` have been listed since the generator was written; nothing paints them. `PoiData.dive_count` ("dives needed to recover the loot") is in the data and read by nothing.
+- `la-desembocadura` (stacked under this change) made brackish water a POI's edge (`Placement.LAGOON_EDGE`), let posts stand on water round a POI (`CreaturePostRule.near_poi_id`), and keeps a shark's goals to the water joined to it (`CreatureNav.joined`).
+- `lo-pesao` made the outboard (`wreck_motor`) a heavy find with no use of its own: Yoyo takes it as two parts, and the raft carries it as cargo. A heavy find carried within reach of a build site or raft job that still needs it goes in by itself, and `HeavyLoads.lay` lays one at runtime on every peer. The drum's fitting (`raft_tanque`) is the model: a `VESSEL_UPGRADE` recipe with the heavy find among its inputs.
+- `StaticHazard` (urchins, stingray, fire ants, scorpion) touches players on foot or wading; since `los-gemelos` a swimmer on a shallows cell wades, and a swimmer in deeper water passes over. The STUNG status is a man o' war's (its own drift brain); `EffectData` `DRAIN_MULTIPLIER` is a timed drain (the manchineel's thirst ×2 for 60 s).
+- The boatman's tow (`LancheroTow.towed`) cuts a crossing's plan by a share: the cut stretch never comes, later beats come sooner, a squall keeps its time, and a crossing too short to cut loses its worst beat. `Crossing.launch` applies it on the host before the plan is sent.
+- Movement: a dive is a crouch in water (`MovementStep.Move.DIVE`, 10 energy, at most 5 s, crouch released before the next). The host simulates every player, so the host's body knows a client's dive.
+
+## Goals / Non-Goals
+
+**Goals:**
+- A blue hole drawn from the reef chain by its overrides, valid for any run seed, with every place reached without swimming, and the standard reef's text and hash unchanged.
+- The outboard raised by a timed dive count that works the same for one player or four, and given a use that any outboard can have.
+- The lionfish as plain data on the STATIC_HAZARD brain, with the one switch it needs (touching swimmers) read from data the brain already has.
+
+**Non-Goals:**
+- Cold water (the "Deep, cold" of the set-piece row): no warmth meter exists; the dive's 10 energy and the lionfish are the cost.
+- Sharks in the hole: an inland hole joins no sea, so none can swim in; the reef's sharks stay offshore.
+- Water from the hole (a blue hole's fresh lens): the island loses the cave's two cups on purpose ("shade is the problem"); the coast cay's brackish drink stays the village's.
+- A run-bot dive rule: the bot walks round the hole and swims round lionfish it sees; the bands measure the hole without its prize.
+- The motor drawn on the raft: it is spent as the crossing starts, so the crossing never draws it, and a beached raft's fitting with no look draws nothing (`RaftFittingsLook`).
+- Lionfish on other reefs or in the wreck's holds (BESTIARY's "Reef, wreck holds"): the shipwreck is another thread's; the posts row is the hole's only.
+
+## Reference games
+
+- **Shattered Pixel Dungeon**, `levels/rooms/special/PoolRoom.java` `paint()`: a prize on a pedestal across a pool, three piranhas in the water, and `level.addItemToSpawn(new PotionOfInvisibility())` so the level holds a way past them. **Borrowed:** a prize guarded by what lives in the water round it, and the island holding the answer (the spear, the gaps between lionfish, rope for the fitting is common). **Rejected:** a prize reached by one swim: here it takes three timed dives, so co-op shares the work and solo spends the energy. `actors/mobs/Piranha.java` (a hunter bound to water) is **rejected** for the lionfish, which never moves: a hazard to go round, not a chaser.
+- **Brogue CE**, `Items.c` `updateFloorItems` (`T_MOVES_ITEMS`: deep water carries an item to a neighbouring cell each turn) is **rejected**: the outboard stays at the bottom until raised, so nothing is lost to the hole. `Time.c` `updatePlayerUnderwaterness` (only a body in deep water is submerged) is **borrowed** as the dive rule: only a diver on the hole's deep water reaches the bottom; a swimmer on top does nothing. The deadly lichen (`Globals.c` tile `LICHEN`, `T_CAUSES_POISON`; its monster row in `variants/GlobalsBrogue.c`) is **borrowed** for the lionfish: a thing that never moves, hurts whoever touches it with an effect that lingers, and is best killed from a step away.
+- **DCSS**, `terrain.cc` `feat_eliminates_items()`: an item in deep water is out of reach for good unless the species likes water. **Inverted:** the hole keeps its prize for anyone who dives; breath is the limit, not the species.
+- **Don't Starve Together** (wiki pages "Pinchin' Winch", "Sunken Chest", "Heavy Objects"): a sunken thing raised from the sea floor with effort comes up as a heavy object carried in both hands. **Borrowed:** the raised prize as a heavy find (already `lo-pesao`'s). **Rejected:** the boat-mounted winch: the party dives. "Overheating" (summer shade from trees and umbrellas) is the shade problem the missing cave leaves. The Shipwrecked "Jellyfish" page (a sea creature that stings whoever strikes it in melee) is **borrowed** loosely: the lionfish is answered from reach, the spear's two tiles.
+
+## Decisions
+
+### D1. The variant is data on the reef chain
+
+`reef_traps.tres` lists `hoyo` (weight 0.5), named "El hoyo azul", with its description and landing line, `poi_walk_s` {`hoyo_azul`: 8–60 s} and `generation_overrides` {`layout_rule`: `BLUE_HOLE`, `guaranteed_poi_ids`: [`hoyo_azul`, `flotsam_line`, `palm_grove`, `balsa_vacia`]}.
+
+- **The guaranteed list is overridden, not added to.** The variant's `poi_ids` (el-hotel) add a POI and raise the POI count; they cannot take the cave away. One override replaces the cave with the hole, and the chain's POI count (5–6) fits as it is.
+- **The traps stay the signature.** The table's line says a variant swaps the signature POI, but Ramón's first meeting and his `las-nasas` lays, Garrido and Eusebio all stand at the traps (their NPC spawn rules name `lobster_traps`). Swapping it would take Ramón's quest off a third of runs. The hole takes the cave's slot instead.
+- **Alternative rejected:** a new chain `reef_blue_hole`. The fork graph, the growth table and every reader of the reef's id would need it.
+
+### D2. The hole painter cuts after the reef's painting
+
+`BlueHolePainter.paint` calls `ReefRingPainter.paint(chain, land_rng, bands_rng, HOLE_CELLS)`: the reef's own steps with the rank cut taking `HOLE_CELLS` more land (a new last parameter, default 0, so the standard reef draws and cuts exactly as before). Then:
+
+1. **The middle:** the land cells whose Chebyshev distance to water is largest; with that distance under `HOLE_FROM_SEA` (7) the attempt fails ("hole: no land 7 cells from the sea") and the generator draws again. Ties are broken by one draw of the land dice, after every draw the reef made.
+2. **The cut:** every cell within squared distance 12 of the middle is deep water (a disc of 37 cells, radius 3); every other cell beside one of those, 8 ways, is brackish water (the ring, one cell wide, 32 cells); every land cell beside the ring, 8 ways, is limestone rock (the rim). `HOLE_CELLS` is the disc and the ring (69 cells), counted from the same rule, so the land count after the cut is what the rank cut was aiming at.
+3. **The rest is recomputed:** the land mask, the land count and `to_water`, so the POI placer's distances see the hole.
+
+With the middle 7 cells from the sea, the ring 4 cells round it and the rim 5, at least one more land cell stands between the rim and the shore on every side: the hole never cuts the island in two, and it joins no other water. **Alternative rejected:** a hole in the reef flat off the beach (Dean's Blue Hole's look). The reef's shallows are 2 cells wide, so a hole there would be a bite out of the ocean, with sharks in it and nothing to tell it from the sea.
+
+### D3. The ring is brackish
+
+The ring is the rain lying on top of the hole, and on the reef only the hole has brackish water. That makes the hole findable from data alone: the POI anchors `LAGOON_EDGE` (land beside brackish, `la-desembocadura`) and the lionfish's posts take brackish cells round the POI, with no new placement and no painter output read outside the painter. Brackish water is swum, as deep water is, so nothing about moving changes.
+
+### D4. The hole's POI asks for dives
+
+`pois/hoyo_azul.tres`: `LAGOON_EDGE`, anchor on rock, standing with a sign (las-noventa-millas' POI sign), no shade, no loot, and three new dive fields beside the old `dive_count` (3): `dive_s` (3.0, the seconds of one dive spent near the middle), `dive_reach_tiles` (1.5) and `dive_prize_id` (`wreck_motor`). `dive_count`'s comment changes from "to recover the loot" to "to raise the prize". A prize is raised at the hole's middle, not laid by the placer: a heavy find is never a pick-up.
+
+### D5. `HoleDive` counts the dives on the host
+
+A keeper furnished on every peer for an island whose layout places a POI with `dive_count` above 0. From the POI's anchor it fills the brackish and deep water it touches; the middle is the deep cell farthest from anything that is not deep (one cell for the disc). Each physics tick the host looks at each player in the run: diving (`Move.DIVE`) on a deep cell within `dive_reach_tiles` of the middle adds the tick to that player's dive; when it reaches `dive_s`, the dive counts once; leaving the dive clears it. Each counted dive goes to every peer as one RPC with the count, shown on the notice row ("Le diste un tirón al motor (1/3)"). At the last, the host lays the prize with `HeavyLoads.lay` on the rim cell nearest the middle that is not the sign's cell, and every peer is told ("¡Salió el motor! Quedó en el borde del hoyo."). The count lives with the keeper, so it is the island's and goes with it.
+
+- **Why time in reach, not a press:** a dive already holds crouch, and the interaction picker does not run under water. Three seconds of a five-second dive need the diver to go down at the middle and stay there.
+- **Why the party's count:** a lone player makes all three dives (30 energy and the swim); two players share it. Nothing needs a teammate.
+
+### D6. The outboard fitting is spent as the crossing starts
+
+`recipes/raft_fuera_borda.tres`: 1 outboard and 2 rope, 20 s, no station, Construcción's speed-up as the drum's, `VESSEL_UPGRADE` with no integrity and one modifier: `SET VESSEL_MOTOR_SHARE 0.35` (the stat appended to `ModifierData.Stat`). `MotorPush` (new, pure) reads the largest share the fittings set, cuts the plan with `LancheroTow.towed` (`CrossingTuning.motor_min_left_s`, 60 s, as the boatman's), and gives the fittings without the motor. `Crossing.launch` cuts the host's plan after the tow, and every peer hands `setup` the spent fittings, so the crossing, its snapshot, its result and the next island's raft have no motor.
+
+- **Why one crossing:** a jug's worth of fuel. A motor that pushed every crossing for the rest of the run would outweigh every other fitting; one push equals Yoyo's tow, which is the motor's other use.
+- **Why a new stat and not the sail's pace:** every fitting that multiplies `VESSEL_CROSSING_PACE` is treated as the sail (`CrossingSail`: furled, ripped by a squall).
+- **Any outboard counts:** lo-pesao's motor rolled on any reef can be fitted too. That is the "favour" lo-pesao left open; the bands of this change measure the hole, and the standard reef's paired runs use the same build.
+
+### D7. Lionfish: data on the static hazard
+
+`creatures/pez_leon.tres`: `STATIC_HAZARD`, domains `SHALLOW` and `DEEP`, visible, 6 health, 15 damage, reach 0.55 tiles, bristle 4 s (`retreat_time_s`), `contact_effects` [`DRAIN_MULTIPLIER` thirst ×1.5 for 60 s], loot one raw fish, codex texts, sheet. The bestiary's "heat ×1.5 for 60 s" is that drain; the STUNG status stays the man o' war's (its time is a global tuning, and `APPLY_STATUS` does not start it).
+
+`StaticHazard.touching` skips a swimmer who does not wade only when the hazard's domains do not name `DEEP`. No shipped static hazard names `DEEP`, so they keep the shallows' rule.
+
+### D8. Posts round the hole
+
+A row appended to `creature_posts.tres`: `pez_leon`, chance 1, from island 2, on brackish water within 12 tiles of `hoyo_azul`, 5–7, `clear_tiles` 2 (each at least 2 cells from the others and from the sign), at least 8 tiles from the landing, chain `reef_traps`. Appended last, so every earlier row draws as before; the standard reef has no hole POI and gets none.
+
+### D9. Album, libreta, sign and art
+
+The lionfish's sight line, codex text and hint; a libreta row (`mark_states` SET and BRISTLE, as the urchins'). The sign's two lines. The sheet is drawn by hand by a script in `tools/art` (red and cream stripes, fanned pectoral fins, a 16×16 frame for SET and one with the spines raised for BRISTLE), credited as own work.
+
+## Risks / Trade-offs
+
+- [A narrow spine has no land 7 cells from the sea] → the attempt is drawn again; the wide probe counts fallbacks over 200 seeds at each reef index, and the growth table's half-widths (6–10) leave room on most spines.
+- [The motor fitting changes standard reefs where lo-pesao rolls a motor] → it only helps a party that carries it to the raft and spends 2 rope; the paired bands run on one build.
+- [The run bot never dives] → the bands measure the harder case; the prize is a one-crossing cut, so the gap is bounded.
+- [A client's dive is judged on the host's simulation] → the host owns movement; the net test drives a client's dive and checks the count on both peers.
+- [Lionfish within reach of the rim touch a player on land?] → `touching` reads distance only: a lionfish on the ring is at least 1 cell (16 px) from a rim cell's middle, past its 0.55-tile reach (8.8 px), so a player standing on the rim is safe unless they step into the water.
+
+## Migration Plan
+
+Data and code ship together. Saved runs are not kept between sessions, so nothing migrates. The standard reef's hash is unchanged (D2's extra is 0 for it), and the posts row is last.
+
+## Open Questions
+
+None.
