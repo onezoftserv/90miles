@@ -31,10 +31,10 @@ The `rabihorcado` SHALL use `catch_thief` on the shore line's catch: by day it c
 ## ADDED Requirements
 
 ### Requirement: Pelican
-The `pelican` SHALL use `catch_thief`: one on a beach cell of every island (its station). By day a player waiting at a shore line within 10 tiles of the station draws it to hover over them; while it hovers within 1.5 tiles of that spot it counts the current wait, shown as its drawn windup filling, and the count starts again when the player lets go. When a fish bites on the line after it has watched 5 s, it takes the fish at 30% (the bait is spent either way) and goes on watching the same player. At night it stays at its station and takes nothing. It takes only a fish off the line: never the spear's or the net's catch, nor food on the ground or in hand. More players bring no more pelicans.
+The `pelican` SHALL use `catch_thief`: one on a beach cell of every island past the sandbar and the coast cays (its station). By day a player waiting at a line (not diving) within 10 tiles of the station draws it to hover over them; while it hovers within 1.5 tiles of that spot it counts the current wait, shown as its drawn windup filling, and the count starts again when the player lets go. When a fish bites on the line after it has watched 5 s, it takes the fish at 30% (the bait is spent either way) and goes on watching the same player. At night it stays at its station and takes nothing. It takes only a fish off the line: never the spear's or the net's catch, nor food on the ground or in hand. More players bring no more pelicans.
 
 #### Scenario: A lone fisher waits too long
-- GIVEN one offline player with no lure and no Pesca practice fishing with a line by day under the pelican
+- GIVEN one offline player with no lure and no Pesca practice fishing with a line from the shore by day under the pelican
 - WHEN 10 fish bite with the dice set so the bird's roll succeeds on 3
 - THEN the player lands 7 fish and the pelican, still over them, has taken 3
 
@@ -60,3 +60,8 @@ A spawn rule with `own_dice` SHALL roll its chance, its count and its spots from
 - GIVEN the same run seed and island with and without the pelican and rabihorcado files
 - WHEN the island's creatures spawn
 - THEN every other creature spawns in the same place
+
+#### Scenario: The first islands have no catch thief
+- GIVEN the sandbar furnished with its creatures
+- WHEN it starts
+- THEN there is no pelican and no frigatebird on it

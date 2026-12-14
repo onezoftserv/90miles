@@ -412,6 +412,8 @@ func place_pickups(session: CoopSession) -> void:
 		Matas.furnish(session, built, layout, journey_index)
 		# la-marea-roja: a red-tide run's reefs poison their seafood; any other island clears it.
 		MareaRoja.mark(session, layout)
+		# la-marea-viva: a king-tide run's sandbar floods half of each day; any other island clears it.
+		MareaViva.mark(session, layout)
 		# el-cayo-real: the secret's piece this island holds on a run that has one.
 		_lay_secret_piece(session)
 	_grow_party(session.island_difficulty().players)

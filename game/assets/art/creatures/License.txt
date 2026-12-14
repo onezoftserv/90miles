@@ -57,3 +57,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: remora.png (the remora, a grey sucker fish with the striped disc on its head, drawn by script in four 16x8 frames: two swimming with the tail flicking and two pressed up against a hull); medusas.png (a bloom of three pale moon jellies with pink centres and their threads, drawn by script in two 24x16 frames bobbing); agujon.png (the needlefish, a long blue-and-white fish with a dark needle beak, drawn by script in four 20x8 frames: two swimming and two leaping up at a slant); cornuda.png (the hammerhead seen from above, its wide flat head and grey back, drawn by script in four 32x16 frames: two swimming with the tail sweeping and two turning its pale belly up as it strikes); cachalote.png (the sperm whale, its square head and dark back, drawn by script in six 48x24 frames: two at the surface, two blowing a spout and two lifting its flukes to dive); remora_frames.tres, medusas_frames.tres, agujon_frames.tres, cornuda_frames.tres, cachalote_frames.tres
+
+Work: 90 Millas sea snake (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the sea snake, the moray's seven 16x24 frames recoloured by hand into grey-blue and indigo bands: four of bubbles over its hole in the coral, then the banded head coming out in three steps to the open jaws); serpiente_frames.tres
+
+Work: 90 Millas boa (la-boa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boa.png (the majá, the moray's seven 16x24 frames recoloured by hand: four of leaves stirring in the scrub where it hides, then its tan head with brown blotches coming out in three steps to the open jaws); boa_frames.tres

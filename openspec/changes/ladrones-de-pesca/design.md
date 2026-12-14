@@ -18,7 +18,7 @@ The island's creature roll uses one shared stream (`world.rng`). A new creature 
 
 ## D5. Counts
 
-Its station is a random beach cell (rock as well for the frigatebird), one per island. Its sight of the station (10 tiles, 12 for the frigatebird) decides which fishers it notices, so fishing on the far side of the island is a counter too. `party_rate_mult_per_extra_player` is 1.0: more fishers do not bring more birds; a bird watches one fisher at a time (the nearest).
+Its station is a random beach cell (rock as well for the frigatebird), one per island, from the mangroves on: the sandbar and the coast cays have none, so the first two islands teach the line unrobbed and a run's opening lines (the meters' voice, the first island's card) are not cut by the album's first sight of a bird standing where the players land. The line reaches two tiles and the shallows ring is two wide, so a line fisher stands in the shallows, swimming at the surface; the bird watches them there. Only a player who dives is under the water and out of its reach. Its sight of the station (10 tiles, 12 for the frigatebird) decides which fishers it notices, so fishing on the far side of the island is a counter too. `party_rate_mult_per_extra_player` is 1.0: more fishers do not bring more birds; a bird watches one fisher at a time (the nearest).
 
 ## Reference games (ideas and structure only; nothing copied or translated)
 

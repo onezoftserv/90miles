@@ -59,6 +59,9 @@ signal off_the_chain_requested
 ## Host: an effect asks the island keeper to release the party at the next island (`onward`) or to
 ## restart the previous one (guardacostas-capture TRAVEL_NEXT_ISLAND and TRAVEL_PREVIOUS_ISLAND).
 signal party_travel_requested(onward: bool)
+## Host, la-leccion: `player` held Caridad's charts up to the night sky (a LOOK_UP use). Her lesson's
+## role opens the sky for them (ItemUser names no NPC role: the role listens here).
+signal looked_up(player: PlayerBody)
 ## Host: the capture keeper took captives or ended a scene; the island keeper checks the party again.
 signal capture_state_changed
 ## Host: a joiner or a rejoined player was sent the world state and its lobby reply; what it must

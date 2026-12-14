@@ -47,3 +47,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: remora.png, medusas.png, agujon.png, cornuda.png and cachalote.png (the remora, a bloom of moon jellies, the needlefish, the hammerhead and the sperm whale, drawn by script as fills in master palette colours with no outline of their own); creatures.py rims each cell black
+
+Work: 90 Millas sea snake hand work (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the moray's seven 16x24 frames with the body recoloured into grey-blue and indigo bands two pixels wide, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell
+
+Work: 90 Millas boa hand work (la-boa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boa.png (the moray's seven 16x24 frames recoloured: the bubbles as green leaf specks, the body tan with brown blotches, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell

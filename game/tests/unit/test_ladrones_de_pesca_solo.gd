@@ -70,7 +70,7 @@ func _fisher_and(id: StringName) -> Creature:
 			creature.queue_free()
 	slot = reef.in_hand(LINE)
 	var edge: Vector2i = _edge_cell()
-	assert_gte(edge.x, 0, "the reef has a cell at deep water's edge")
+	assert_gte(edge.x, 0, "the reef has a cell within the line's reach of deep water")
 	reef.stand_on(edge)
 	assert_eq(reef.body.crafter.hand_work.verb_for(reef.body), HandWork.Verb.LINE)
 	var at: Vector2 = reef.session.to_local(reef.body.global_position) + Vector2.UP * CatchThief.HOVER_OFFSET_TILES * CreatureNav.TILE

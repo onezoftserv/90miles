@@ -187,15 +187,21 @@ func _within_reach(creature: Creature, body: PlayerBody) -> bool:
 
 
 # Whether `body` is still a fisher this bird may watch: in play, within sight of the station, and on
-# the shore by the line (holding it or between two waits, but not swimming).
+# the shore by the line (holding it or between two waits, but not under water).
 func _still_fishing(creature: Creature, world: CreatureWorld, body: PlayerBody) -> bool:
 	if body == null or not is_instance_valid(body) or not world.players().has(body):
 		return false
-	if CreatureWorld.is_swimming(body) or CreatureWorld.carries_negator(creature.data, body):
+	if _under(body) or CreatureWorld.carries_negator(creature.data, body):
 		return false
 	if body.global_position.distance_to(creature.nest) > creature.data.sight_radius_tiles * CreatureNav.TILE:
 		return false
 	return at_line(body) or (body.crafter != null and body.crafter.hand_work != null and body.crafter.hand_work.verb_for(body) == HandWork.Verb.LINE)
+
+
+# Whether `body` has dived: under water, out of a bird's reach. A line fisher wades in the shallows
+# (the line reaches two tiles and the shallows ring is two wide), and that surface swimmer is fair game.
+static func _under(body: PlayerBody) -> bool:
+	return body.movement_state == MovementStep.Move.DIVE
 
 
 # The nearest player waiting at a line within sight of the station.
@@ -204,7 +210,7 @@ func _find_fisher(creature: Creature, world: CreatureWorld) -> PlayerBody:
 	var best: PlayerBody = null
 	var best_px: float = INF
 	for body: PlayerBody in world.players():
-		if not at_line(body) or CreatureWorld.is_swimming(body) or CreatureWorld.carries_negator(creature.data, body):
+		if not at_line(body) or _under(body) or CreatureWorld.carries_negator(creature.data, body):
 			continue
 		if body.global_position.distance_to(creature.nest) > sight_px:
 			continue
