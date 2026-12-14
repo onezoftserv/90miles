@@ -10,8 +10,17 @@ extends GutHookScript
 ## seed_source. So every script and every test starts with the global generator in the same state:
 ## a test that does not choose a seed lands on the same dressed sandbar on every run, on every
 ## machine, instead of a new one each time.
+##
+## los-gemelos (2026-12-14): island 1 may be the sandbar's twin bars (a variant drawn on about one run
+## seed in three), and every shell test starts on island 1. So every test starts on the crescent: the
+## sandbar's standard is pinned when each script starts and again after each test ends (after its
+## after_each, so a test that unpins everything still leaves the next one on the crescent). GUT runs
+## before_each before start_test, so a test that wants the twin bars pins them in its before_each
+## (ChainVariants.pin(&"sandbar", &"gemelos")). ChainVariants.pick_layout honours the pin too: a test
+## that searches the natural draw unpins the sandbar first.
 
 const DICE_SEED: int = 90
+const CRESCENT_OWNER: StringName = &"sandbar"
 
 
 func run() -> void:
@@ -19,6 +28,8 @@ func run() -> void:
 	gut.start_script.connect(_fix_dice)
 	gut.start_test.connect(_fix_dice)
 	gut.end_test.connect(_fix_dice)
+	gut.start_script.connect(_hold_crescent)
+	gut.end_test.connect(_hold_crescent)
 
 
 func _forget_profile(_test_name: Variant = null) -> void:
@@ -29,3 +40,7 @@ func _forget_profile(_test_name: Variant = null) -> void:
 
 func _fix_dice(_what: Variant = null) -> void:
 	seed(DICE_SEED)
+
+
+func _hold_crescent(_what: Variant = null) -> void:
+	ChainVariants.pin(CRESCENT_OWNER, &"")
