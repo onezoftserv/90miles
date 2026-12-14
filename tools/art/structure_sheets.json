@@ -2579,6 +2579,36 @@
         ]
       ],
       "outline": "#000000"
+    },
+    {
+      "out": "endings/celular.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_celular.png"
+          }
+        ]
+      ],
+      "outline": "#000000"
+    },
+    {
+      "out": "endings/celular_cargado.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "estampa_celular_cargado.png"
+          }
+        ]
+      ],
+      "outline": "#000000"
     }
   ]
 }

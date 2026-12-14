@@ -10,3 +10,4 @@ name_es = "Pañuelo naranja anudado"
 name_en = "Knotted orange headwrap"
 layer = 2
 sheet = ExtResource("2_sheet")
+figure = &"panza"

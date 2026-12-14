@@ -19,6 +19,11 @@ enum Layer {
 }
 
 const SHEET_SIZE: Vector2i = Vector2i(320, 128)
+## el-chama: the boy's figure (Yunior's); empty is the grown figure.
+const BOY: StringName = &"boy"
+## la-panza: the figure of a woman seven months pregnant (Marisol's).
+const PANZA: StringName = &"panza"
+const FIGURES: Array[StringName] = [&"", BOY, PANZA]
 const CELL: Vector2i = Vector2i(32, 32)
 ## The pose families of the frame layout, each a set of cells.
 const POSES: Array[StringName] = [&"walk", &"crouch", &"swim", &"downed", &"dead"]
@@ -30,6 +35,13 @@ const WALK_FRAMES: int = 6
 @export var sheet: Texture2D
 ## Pose families this part is not drawn in; their cells must be empty. None ships this pass.
 @export var hidden_in: Array[StringName] = []
+## el-chama: the figure the part is drawn on. Empty is the grown MetroCity figure every player,
+## soldier and grown companion shares (body_man, body_woman and what goes over them); BOY is the
+## boy's, three torso rows shorter with his head 3 px lower over the same feet (body_boy, its outfit
+## and Yunior's head). la-panza: PANZA is a woman's seven months pregnant, a belly out in front of
+## the torso and a crouch that keeps it on her lap (body_woman_panza, its outfit and Marisol's head).
+## A look's outfit, hair and item must be drawn on its body's figure.
+@export var figure: StringName = &""
 
 
 ## The cells (column, row) of a pose family on the frame layout.
@@ -58,6 +70,8 @@ static func pose_cells(pose: StringName) -> Array[Vector2i]:
 ## Empty when the part is whole.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
+	if not FIGURES.has(figure):
+		found.append("%s is drawn on figure %s, which is not one of %s" % [id, figure, FIGURES])
 	if sheet == null:
 		found.append("%s has no sheet" % id)
 		return found

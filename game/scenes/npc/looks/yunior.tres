@@ -6,9 +6,9 @@
 [sub_resource type="Resource" id="Look_yunior"]
 script = ExtResource("2_player_look")
 id = &"yunior"
-body_id = &"body_man"
+body_id = &"body_boy"
 skin_row = 1
-outfit_id = &"outfit_tee_shorts"
+outfit_id = &"outfit_tee_shorts_boy"
 hair_id = &"hair_yunior"
 
 [resource]

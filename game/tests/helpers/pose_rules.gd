@@ -30,8 +30,30 @@ const CHEST_LAST: int = 11
 const NEIGHBOURS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 ## Pose family -> its cells (column, row) on the layout.
 const FAMILIES: Array[StringName] = [&"walk", &"crouch", &"swim", &"downed", &"dead"]
+## el-chama: the boy's figure (Yunior's), copied from tools/art/poses.py. His walk frames are a grown
+## part's with three torso rows taken out (BOY_SHRINK_ROWS on a frame at rest, one row higher on a
+## raised one, WALK_BOBS), everything above them down; his pose rules are the grown ones moved to his
+## rows: the crouch deletes rows 23 and 27-29, rows above 23 down 4 px and rows 24-26 down 3 px; lying,
+## his head block (rows 0-20) moves by (5, 10) unturned, his neck row 21 is left out, and the rows
+## below turn to (33 - y, x + 8); the breath frame lifts columns 9-11.
+const BOY: StringName = &"boy"
+const WALK_BOBS: Array[int] = [0, -1, -1, 0, -1, -1]
+const BOY_SHRINK_ROWS: Array[int] = [19, 21, 23]
+const BOY_CROUCH_DELETED_ROWS: Array[int] = [23, 27, 28, 29]
+const BOY_NECK_ROW: int = 21
+const BOY_LIE_DELETED_ROWS: Array[int] = [21]
+const BOY_HEAD_SHIFT: Vector2i = Vector2i(5, 10)
+const BOY_TURN_END: int = 33
+const BOY_CHEST_FIRST: int = 9
+const BOY_CHEST_LAST: int = 11
+## la-panza: the figure of a woman seven months pregnant (Marisol's), copied from tools/art/poses.py.
+## Her walk frames are a grown part's with the recipe's belly laid on (moved by each frame's bob); her
+## rules are the grown ones but for the crouch, which deletes the chest rows 19-21 and 27-29, moves
+## rows above 19 down 6 px and rows 22-26 down 3 px, so she sits with her belly on her lap.
+const PANZA: StringName = &"panza"
+const PANZA_CROUCH_DELETED_ROWS: Array[int] = [19, 20, 21, 27, 28, 29]
 
-enum Rule { CROUCH, TURN_DOWN, CHEST_LIFT, LIE }
+enum Rule { CROUCH, TURN_DOWN, CHEST_LIFT, LIE, CROUCH_BOY, LIE_BOY, CHEST_LIFT_BOY, SHRINK_REST, SHRINK_RAISED, CROUCH_PANZA }
 
 
 ## The cells of a pose family on the frame layout.
@@ -63,17 +85,21 @@ static func used_cells() -> Array[Vector2i]:
 	return found
 
 
-## Each rule-made cell: {cell, source (the walk cell), rules}.
-static func made_cells() -> Array[Dictionary]:
+## Each rule-made cell of a figure: {cell, source (the walk cell), rules}. Empty `figure` is the
+## grown one; BOY is the boy's (el-chama); PANZA keeps the grown rules but its own crouch (la-panza).
+static func made_cells(figure: StringName = &"") -> Array[Dictionary]:
+	var crouch: Rule = Rule.CROUCH_BOY if figure == BOY else (Rule.CROUCH_PANZA if figure == PANZA else Rule.CROUCH)
+	var lie: Rule = Rule.LIE_BOY if figure == BOY else Rule.LIE
+	var lift: Rule = Rule.CHEST_LIFT_BOY if figure == BOY else Rule.CHEST_LIFT
 	var made: Array[Dictionary] = []
 	for row: int in FACING_ROWS:
-		made.append({"cell": Vector2i(6, row), "source": Vector2i(0, row), "rules": [Rule.CROUCH]})
-		made.append({"cell": Vector2i(7, row), "source": Vector2i(1, row), "rules": [Rule.CROUCH]})
+		made.append({"cell": Vector2i(6, row), "source": Vector2i(0, row), "rules": [crouch]})
+		made.append({"cell": Vector2i(7, row), "source": Vector2i(1, row), "rules": [crouch]})
 		made.append({"cell": Vector2i(8, row), "source": Vector2i(1, row), "rules": []})
 		made.append({"cell": Vector2i(9, row), "source": Vector2i(3, row), "rules": []})
-	made.append({"cell": Vector2i(0, 3), "source": Vector2i(0, 0), "rules": [Rule.LIE]})
-	made.append({"cell": Vector2i(1, 3), "source": Vector2i(0, 0), "rules": [Rule.LIE, Rule.CHEST_LIFT]})
-	made.append({"cell": Vector2i(2, 3), "source": Vector2i(0, 0), "rules": [Rule.LIE]})
+	made.append({"cell": Vector2i(0, 3), "source": Vector2i(0, 0), "rules": [lie]})
+	made.append({"cell": Vector2i(1, 3), "source": Vector2i(0, 0), "rules": [lie, lift]})
+	made.append({"cell": Vector2i(2, 3), "source": Vector2i(0, 0), "rules": [lie]})
 	return made
 
 
@@ -100,6 +126,41 @@ static func map_pixel(rule: Rule, at: Vector2i) -> Vector2i:
 			if at.y < NECK_ROW:
 				return at + HEAD_SHIFT
 			return Vector2i(CELL - 1 - at.y, at.x + DOWNED_DROP)
+		Rule.CROUCH_BOY:
+			if BOY_CROUCH_DELETED_ROWS.has(at.y):
+				return Vector2i(-1, -1)
+			if at.y < 23:
+				return at + Vector2i(0, 4)
+			if at.y < 27:
+				return at + Vector2i(0, 3)
+			return at
+		Rule.LIE_BOY:
+			if BOY_LIE_DELETED_ROWS.has(at.y):
+				return Vector2i(-1, -1)
+			if at.y < BOY_NECK_ROW:
+				return at + BOY_HEAD_SHIFT
+			return Vector2i(BOY_TURN_END - at.y, at.x + DOWNED_DROP)
+		Rule.CHEST_LIFT_BOY:
+			if at.x >= BOY_CHEST_FIRST and at.x <= BOY_CHEST_LAST:
+				return at + Vector2i(0, -1)
+			return at
+		Rule.CROUCH_PANZA:
+			if PANZA_CROUCH_DELETED_ROWS.has(at.y):
+				return Vector2i(-1, -1)
+			if at.y < 19:
+				return at + Vector2i(0, 6)
+			if at.y < 27:
+				return at + Vector2i(0, 3)
+			return at
+		Rule.SHRINK_REST, Rule.SHRINK_RAISED:
+			var bob: int = 0 if rule == Rule.SHRINK_REST else -1
+			var below: int = 0
+			for row: int in BOY_SHRINK_ROWS:
+				if at.y == row + bob:
+					return Vector2i(-1, -1)
+				if row + bob > at.y:
+					below += 1
+			return at + Vector2i(0, below)
 	return at
 
 
@@ -164,9 +225,9 @@ static func is_covered(frame: Image, body: Image, at: Vector2i) -> bool:
 ## edge pixel is an outline colour (`outline`, RGB keys), where, with `body`, an overlay's edge
 ## pixel whose open sides the body covers is not exposed. `exempt` holds the hand-fix pixels as
 ## Vector4i(column, row, x, y), skipped by every test.
-static func invariant_problems(sheet: Image, part: String, outline: Dictionary, body: Image = null, exempt: Dictionary = {}) -> PackedStringArray:
+static func invariant_problems(sheet: Image, part: String, outline: Dictionary, body: Image = null, exempt: Dictionary = {}, figure: StringName = &"") -> PackedStringArray:
 	var problems: PackedStringArray = []
-	for made: Dictionary in made_cells():
+	for made: Dictionary in made_cells(figure):
 		var at: Vector2i = made["cell"]
 		var walk: Image = cell_image(sheet, made["source"])
 		var expected: Image = apply(made["rules"], walk)
@@ -192,6 +253,43 @@ static func invariant_problems(sheet: Image, part: String, outline: Dictionary, 
 						problems.append("%s: cell %s edge pixel %s %s is not an outline colour" % [part, at, here, ArtChecks.hex(pixel)])
 				elif interior.has(here) and pixel.to_rgba32() != ruled.to_rgba32():
 					problems.append("%s: cell %s pixel %s is not the rule's colour" % [part, at, here])
+	return problems
+
+
+## el-chama: a boy part's walk cells against the grown part they are shrunk from, one line per
+## problem naming the part and the cell: each walk cell's mask equals the grown cell with its frame's
+## shrink applied (three torso rows out, one higher on a raised frame); a pixel interior in the grown
+## cell and in the boy's keeps the grown colour; every exposed edge pixel is an outline colour, where,
+## with `body` (the boy's body), an overlay's edge pixel whose open sides the body covers is not
+## exposed.
+static func shrink_problems(boy_sheet: Image, grown_sheet: Image, part: String, outline: Dictionary, body: Image = null) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for row: int in FACING_ROWS:
+		for column: int in WALK_FRAMES:
+			var at: Vector2i = Vector2i(column, row)
+			var rules: Array = [Rule.SHRINK_REST if WALK_BOBS[column] == 0 else Rule.SHRINK_RAISED]
+			var grown: Image = cell_image(grown_sheet, at)
+			var expected: Image = apply(rules, grown)
+			var interior: Dictionary = _interior_map(grown, rules)
+			var actual: Image = cell_image(boy_sheet, at)
+			var under: Image = cell_image(body, at) if body != null else null
+			var made_edges: Dictionary = edges(actual)
+			for y: int in CELL:
+				for x: int in CELL:
+					var here: Vector2i = Vector2i(x, y)
+					var pixel: Color = actual.get_pixelv(here)
+					var shrunk: Color = expected.get_pixelv(here)
+					if (pixel.a8 > 0) != (shrunk.a8 > 0):
+						problems.append("%s: walk cell %s pixel %s differs from the shrunk grown mask" % [part, at, here])
+						continue
+					if pixel.a8 == 0:
+						continue
+					var exposed: bool = made_edges.has(here) and not (under != null and is_covered(actual, under, here))
+					if exposed:
+						if not outline.has(ArtChecks.rgb_key(pixel)):
+							problems.append("%s: walk cell %s edge pixel %s %s is not an outline colour" % [part, at, here, ArtChecks.hex(pixel)])
+					elif interior.has(here) and pixel.to_rgba32() != shrunk.to_rgba32():
+						problems.append("%s: walk cell %s pixel %s is not the grown part's colour" % [part, at, here])
 	return problems
 
 
@@ -229,3 +327,83 @@ static func fix_pixels(part: String) -> Dictionary:
 			if fix.get_pixel(x, y).a8 > 0:
 				found[Vector4i(x / CELL, y / CELL, x % CELL, y % CELL)] = true
 	return found
+
+
+## la-panza: the belly the art recipe (tools/art/companions.json, beside the game folder) lays on the
+## figure part `part`: {facing row: {"mode": "around" or "over", "pixels": {Vector2i: Color}}}, frame
+## 0's pixels; empty when the recipe gives the part none.
+static func bump_of(part: String) -> Dictionary:
+	var found: Dictionary = {}
+	var path: String = ProjectSettings.globalize_path("res://").path_join("../tools/art/companions.json").simplify_path()
+	if not FileAccess.file_exists(path):
+		return found
+	var recipe: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if not recipe is Dictionary:
+		return found
+	for entry: Variant in (recipe as Dictionary).get("figures", []):
+		if not entry is Dictionary or String((entry as Dictionary).get("id", "")) != part:
+			continue
+		var bump: Dictionary = (entry as Dictionary).get("bump", {})
+		for row: int in FACING_ROWS:
+			var facing: String = ["down", "side", "up"][row]
+			if not bump.has(facing):
+				continue
+			var drawing: Dictionary = bump[facing]
+			var legend: Dictionary = drawing.get("legend", {})
+			var pixels: Dictionary = {}
+			var rows: Array = drawing.get("rows", [])
+			for y: int in rows.size():
+				var line: String = rows[y]
+				for x: int in line.length():
+					var key: String = line[x]
+					if key != "." and legend.has(key):
+						pixels[Vector2i(x, y)] = Color.html(String(legend[key]))
+			found[row] = {"mode": String(drawing.get("mode", "")), "pixels": pixels}
+	return found
+
+
+## la-panza: a panza part's walk cells against the grown part they come from, one line per problem
+## naming the part and the cell. A pixel that differs is a pixel of its facing's `bump` (bump_of)
+## moved by the frame's bob, in the bump's colour or an outline colour; an "around" bump pixel lies
+## only where the grown body `grown_body` and the grown part leave room (transparent or an outline
+## colour of `outline`), so an arm swung forward stays in front of the belly; every other pixel is
+## the grown part's.
+static func bump_problems(panza_sheet: Image, grown_sheet: Image, grown_body: Image, part: String, outline: Dictionary, bump: Dictionary) -> PackedStringArray:
+	var problems: PackedStringArray = []
+	for row: int in FACING_ROWS:
+		var drawing: Dictionary = bump.get(row, {})
+		var pixels: Dictionary = drawing.get("pixels", {})
+		var around: bool = drawing.get("mode", "") == "around"
+		for column: int in WALK_FRAMES:
+			var at: Vector2i = Vector2i(column, row)
+			var grown: Image = cell_image(grown_sheet, at)
+			var body: Image = cell_image(grown_body, at)
+			var made: Image = cell_image(panza_sheet, at)
+			for y: int in CELL:
+				for x: int in CELL:
+					var here: Vector2i = Vector2i(x, y)
+					var was: Color = grown.get_pixelv(here)
+					var now: Color = made.get_pixelv(here)
+					var drawn: Vector2i = Vector2i(x, y - WALK_BOBS[column])
+					var lays: bool = pixels.has(drawn)
+					if lays and around:
+						lays = _has_room(body, here, outline) and _has_room(grown, here, outline)
+					if not lays:
+						if not same_pixel(now, was):
+							problems.append("%s: walk cell %s pixel %s is not the grown part's" % [part, at, here])
+						continue
+					var colour: Color = pixels[drawn]
+					if now.a8 == 0 or (ArtChecks.rgb_key(now) != ArtChecks.rgb_key(colour) and not outline.has(ArtChecks.rgb_key(now))):
+						problems.append("%s: walk cell %s pixel %s is not the belly's colour" % [part, at, here])
+	return problems
+
+
+## Two pixels of imported sheets that draw the same: both transparent (the import's alpha-border fix
+## colours transparent pixels after their neighbours, so their colour says nothing), or one colour.
+static func same_pixel(a: Color, b: Color) -> bool:
+	return (a.a8 == 0 and b.a8 == 0) or a.to_rgba32() == b.to_rgba32()
+
+
+static func _has_room(frame: Image, at: Vector2i, outline: Dictionary) -> bool:
+	var pixel: Color = frame.get_pixelv(at)
+	return pixel.a8 == 0 or outline.has(ArtChecks.rgb_key(pixel))

@@ -130,6 +130,17 @@ perk_en = "Marks El Tigre when it starts to circle."
 aware_states = Array[StringName]([&"CIRCLE", &"STRIKE"])
 mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 
+[sub_resource type="Resource" id="Apunte_el_viejo"]
+script = ExtResource("2_row")
+creature_id = &"el_viejo"
+text_es = "El Viejo no se mueve del bote, pero cuando cae la tarde se va a cazar canal abajo. Ese ratico es el tuyo: no lo desperdicies mirándolo."
+text_en = "El Viejo never leaves the boat, but when evening falls it goes hunting down the channel. That little while is yours: don't waste it watching."
+perk = 1
+perk_es = "Marca al Viejo mientras guarda el nido."
+perk_en = "Marks El Viejo while it guards the nest."
+aware_states = Array[StringName]([&"RISE"])
+mark_states = Array[StringName]([&"GUARD"])
+
 [sub_resource type="Resource" id="Apunte_aguaviva"]
 script = ExtResource("2_row")
 creature_id = &"aguaviva"
@@ -217,7 +228,7 @@ watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
-rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo")])
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo")])
 bar_size = Vector2(12, 2)
 bar_lift_px = 20.0
 bar_back = Color(0.133, 0.125, 0.204, 1)

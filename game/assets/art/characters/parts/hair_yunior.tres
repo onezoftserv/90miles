@@ -10,3 +10,4 @@ name_es = "Pelado corto con pinchos y las puntas teñidas"
 name_en = "Short spiky crop with bleached tips"
 layer = 2
 sheet = ExtResource("2_sheet")
+figure = &"boy"
