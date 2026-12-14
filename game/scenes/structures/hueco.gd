@@ -168,6 +168,20 @@ func dig_out(player: PlayerBody) -> int:
 	return whole
 
 
+## Host (la-marea-viva): the king tide floods the pit and takes every buried stack. Returns how many
+## stacks it took.
+func wash_away() -> int:
+	var taken: int = 0
+	for slot: InventorySlot in contents.slots:
+		if not slot.is_empty():
+			slot.clear()
+			taken += 1
+	if taken > 0:
+		contents.changed.emit()
+		_publish()
+	return taken
+
+
 ## Host: `delta` seconds pass: buried food turns at the pace it turns carried.
 func advance(delta: float) -> void:
 	contents.spoil(delta)

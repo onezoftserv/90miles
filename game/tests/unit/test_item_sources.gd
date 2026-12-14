@@ -7,8 +7,8 @@ extends GutTest
 ## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, the identify game's
 ## plants (fruta-roja), creature loot,
 ## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
-## spawn rule lays once his favour is asked (las-nasas), and every GIVE_ITEM effect an NPC, a dialogue
-## or a trade carries. The set is then closed under what a
+## spawn rule lays once his favour is asked (las-nasas), Caridad's charts at her lesson's first find
+## (la-leccion), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
 ## its uses, the drying rack, the nasa, the net, the jaba, the troll line, the caldero, and roasting
@@ -414,6 +414,11 @@ func _from_people(found: Dictionary[StringName, String]) -> void:
 				_add(found, boatman.consolation_item, "%s's consolation" % npc_id)
 	for dialogue_id: StringName in _content.list_ids(&"dialogue"):
 		_walk(found, _content.get_entry(&"dialogue", dialogue_id), "dialogue %s" % dialogue_id, {})
+	# la-leccion: Caridad gives her charts at the run's first find of Polaris in front of her.
+	var leccion := load(LeccionTuning.PATH) as LeccionTuning
+	if leccion != null and _content.has_entry(&"npcs", leccion.teacher):
+		_add(found, leccion.charts_item, "%s's lesson" % leccion.teacher)
+		_add_effects(found, leccion.rewards, "%s's lesson" % leccion.teacher)
 	var boxes := load(DominoBoxTable.PATH) as DominoBoxTable
 	if not boxes.islands.is_empty() and boxes.loot_picks > 0:
 		for k: int in boxes.loot_ids.size():

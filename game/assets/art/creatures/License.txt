@@ -51,3 +51,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pelican.png (the brown pelican, drawn by script in eight 24x16 frames: standing on the shore, a blink, four wingbeats, the plunge and the plunge with a splash); rabihorcado.png (the frigatebird, drawn by script in eight 24x16 frames: two soaring with the forked tail, four wingbeats and two of the drop with its red throat); pelican_frames.tres, rabihorcado_frames.tres
+
+Work: 90 Millas sea snake (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the sea snake, the moray's seven 16x24 frames recoloured by hand into grey-blue and indigo bands: four of bubbles over its hole in the coral, then the banded head coming out in three steps to the open jaws); serpiente_frames.tres
+
+Work: 90 Millas boa (la-boa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boa.png (the majá, the moray's seven 16x24 frames recoloured by hand: four of leaves stirring in the scrub where it hides, then its tan head with brown blotches coming out in three steps to the open jaws); boa_frames.tres

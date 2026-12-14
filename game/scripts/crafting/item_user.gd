@@ -42,6 +42,13 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 	# equipment: putting an item on or taking it off spends nothing and has no effects of its own.
 	if Equipo.wears(action):
 		return Equipo.toggle(actor.inventory, slot_index)
+	# la-leccion: holding Caridad's charts up to the night sky spends nothing and has no effects of its
+	# own; her lesson's role, listening to the session, opens the sky for the user (or says why not).
+	if looks_up(action):
+		var session := CoopSession.of(actor)
+		if session != null:
+			session.looked_up.emit(actor)
+		return true
 	_spend_consumed_tools(action, actor)
 	# la-practica: a medicine gives more health in practised hands, a medicine used is Medicina
 	# practice, and so is standing someone up.
@@ -63,6 +70,11 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 	if PlantLooks.is_plant(item):
 		IdentifyKeeper.name_for(actor, item.id)
 	return true
+
+
+## la-leccion: whether `action` is held up to the night sky (LOOK_UP: Caridad's charts).
+static func looks_up(action: ItemUseData) -> bool:
+	return action != null and action.action == ItemUseData.UseAction.LOOK_UP
 
 
 ## Why `use` would refuse this use, or OK: `use`'s own checks, in its order (the slot and its

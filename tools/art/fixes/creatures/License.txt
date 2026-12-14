@@ -41,3 +41,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pelican.png (eight 24x16 frames of the brown pelican, drawn by script: standing, blinking, four wingbeats, the plunge and the plunge with its splash), rabihorcado.png (eight 24x16 frames of the frigatebird, drawn by script: two soaring, four wingbeats and two of the drop), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas sea snake hand work (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the moray's seven 16x24 frames with the body recoloured into grey-blue and indigo bands two pixels wide, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell
+
+Work: 90 Millas boa hand work (la-boa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boa.png (the moray's seven 16x24 frames recoloured: the bubbles as green leaf specks, the body tan with brown blotches, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell
