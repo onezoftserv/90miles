@@ -90,6 +90,7 @@ enum DumpTrigger {
 @export var care_steps: Array[CareStepData] = []
 ## papo: the freeing hold is a repair (the wreck's bailing), so a companion whose skill speeds
 ## repairs (REPAIR_SPEED) shortens it while near; false for a carrier freed by other means (the net).
+## los-remos: and so does every care step's own hold (`CareStepData.hold_s`: the rowboat's oars).
 @export var care_is_repair: bool = false
 
 @export_group("Nest")
@@ -208,6 +209,23 @@ func care_step_progress(given: int) -> Vector2i:
 			return Vector2i(left, step.count)
 		left -= step.count
 	return Vector2i.ZERO
+
+
+## los-remos: the seconds the next unit is held for once `given` are in: the step's own `hold_s`, or 0
+## for the feeding, a step that names none, or a complete care (the carrier's usual short hold then).
+func care_hold_at(given: int) -> float:
+	var left: int = maxi(given, 0)
+	if not feed_item_id.is_empty() and feed_count > 0:
+		if left < feed_count:
+			return 0.0
+		left -= feed_count
+	for step: CareStepData in care_steps:
+		if step == null or step.item_ids.is_empty() or step.count <= 0:
+			continue
+		if left < step.count:
+			return maxf(step.hold_s, 0.0)
+		left -= step.count
+	return 0.0
 
 
 ## wreck-repair: the HUD prompt for the next unit once `given` are in: "feed_" and the route id while
