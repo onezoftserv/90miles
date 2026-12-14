@@ -256,7 +256,8 @@ func test_every_epilogue_line_is_written_in_both_languages() -> void:
 			epilogue += 1
 			assert_false(line.text_es.is_empty() or line.text_en.is_empty(), "%s in both languages" % line.id)
 			assert_true(line.slot.is_empty(), "%s is a page, not a slot" % line.id)
-		assert_eq(epilogue, 3, "%s: three epilogue lines" % EndingScene.IDS[ending])
+		# Re-pinned 2026-12-14 (el-trato): Rodríguez's favour (`captura_trato`) adds a fourth.
+		assert_eq(epilogue, 4, "%s: four epilogue lines" % EndingScene.IDS[ending])
 	var english := _pages(DataEnums.Ending.SOLO, {}, [GULL, CAR], DataEnums.Vessel.RAFT, 0, "en")
 	assert_true(english.has("We're on the sand. Now the other queue starts: the one for papers."), "the piling in English")
 	assert_true(english.has("The gull gets off first and walks up the beach, as if the beach were his."))

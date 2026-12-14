@@ -152,6 +152,8 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 	var keeper := CaptureScene.of(session)
 	if keeper != null:
 		keeper.in_final_crossing = caught_on_final
+		# el-trato D8: a release with no island ahead sets the party down where it was caught.
+		keeper.has_next_island = func() -> bool: return not next_id().is_empty()
 		keeper.run_devuelto.connect(_on_run_devuelto.bind(keeper))
 		keeper.devuelto_reached.connect(end_devuelto)
 		# el-acta: an outcome that sends the party nowhere sets it down here.
