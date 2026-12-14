@@ -23,4 +23,4 @@
 - [x] 4.1 Run bot on a pinned buoy (seeds 1–3): lands, works the raft, boards at 360 s; a rule only if needed. (No bot rule: the generator ties the raft on the rim, design D6 "As built".)
 - [x] 4.2 Bands (D11) in a frozen copy; tune the buoy only if out of band. (All in band, no tuning: design.md "Bands (4.2)".)
 - [x] 4.3 Docs: `docs/ISLANDS.md` (final approach, Chain variants "Built as"), `TASKS.md`, `docs/CONTENT_MANIFEST.md` (final_buoy, the_buoy); design.md "Bands".
-- [ ] 4.4 Final checks: import twice, smoke, art checks, the affected GUT batch, `openspec validate la-boya`.
+- [x] 4.4 Final checks: import twice, smoke, art checks, the affected GUT batch, `openspec validate la-boya`.
