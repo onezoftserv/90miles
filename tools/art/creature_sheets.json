@@ -324,6 +324,16 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "alacran",
+      "size": [64, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "alacran.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

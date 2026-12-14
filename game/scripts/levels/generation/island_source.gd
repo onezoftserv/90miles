@@ -126,9 +126,12 @@ static func generated_island(chain: ChainData, index: int, run_seed: int, catalo
 ## dressed with the chain's parajes rules (ParajeDresser.generated); as generated when the seed is 0
 ## or the chain has no rules. el-faro-apagado: then made the chain variant the run seed draws for it
 ## (ChainVariants.apply; seed 0 the standard), on dice of its own, so the ground is the same whichever
-## comes. Never cached here; safe on a worker thread with the thread's own catalog.
+## comes. la-cantera: the draw comes first, so a variant with its own signature POI (the quarry) is
+## generated with it; the draw reads nothing generated, so it is the same draw. Never cached here; safe
+## on a worker thread with the thread's own catalog.
 static func reef_island(chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
-	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog)
+	var drawn: ChainVariantData = ChainVariants.pick(chain, index, run_seed)
+	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog, Callable(), drawn)
 	var dressed: GeneratedIsland = ParajeDresser.generated(generated, chain.parajes, run_seed, index, catalog)
 	return ChainVariants.apply(dressed, chain, index, run_seed, catalog)
 

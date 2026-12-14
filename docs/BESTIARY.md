@@ -275,7 +275,7 @@ Added to reach reference-game density (~35 creature types). Each follows the sam
 | 30 | **Boa** (*majá de Santa María*) | Lighthouse garden, hardwood hammock | `hidden_ambush` in trees; constrict | 10 dmg/s grab for 5 s; teammates hit twice to free; the grabbed player mashes to escape, 50% per second rolled before the damage, solo too | Caridad warns you; walk the path | Cuba's only big snake. Harmless, she says. It does not feel harmless. |
 | 31 | **Rats** (*ratones del barco*) | Shipwreck holds | `night_thief` indoors, day and night | Steal food; 3 health | Seal food; the galley pot is a rat trap | Three generations born in the hull. They own it. |
 | 32 | **Pelican** (*pelícano*) | Any cove | Passive; dives on fish you are reeling in | Steals the catch 30% | Reel fast; it is a tell that fish are there | He fishes better than you. Nobody argues. |
-| 33 | **Scorpion** (*alacrán*) | Rock cave, bunker | `static_hazard` under rocks and in boots left out | 15 dmg + energy −30 | Shake out boots; a stick under rocks | Check your shoes. Check them again. |
+| 33 | **Scorpion** (*alacrán*; built in `la-cantera`, 2026-12-14, 4–6 under loose stones round the rocky key's quarry: drawn as a stone until it stings, sandals or not; out with its tail up for 15 s when it stings or is struck; a fist brings it out and the second breaks it, a blade at once; the album and the libreta count it once it is out; the boots are not built) | Rock cave, bunker | `static_hazard` under rocks and in boots left out | 15 dmg + energy −30 | Shake out boots; a stick under rocks | Check your shoes. Check them again. |
 
 ## Human (added)
 

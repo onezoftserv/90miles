@@ -267,6 +267,8 @@ var _raid_was: bool = false
 var _had_raft: bool = false
 var _pinchers: Array[Creature] = []
 var _pinchers_at: int = -100
+# la-cantera: the hidden hazards that have come out on this island (instance id), kept clear of after.
+var _shown_hazards: Dictionary[int, bool] = {}
 var _over: bool = false
 var _stalled: String = ""
 var _launch_tries_s: float = 0.0
@@ -751,6 +753,7 @@ func _enter_island() -> void:
 	_looked_at_s = -100.0
 	_pinchers.clear()
 	_pinchers_at = -100
+	_shown_hazards.clear()
 	_launch_tries_s = 0.0
 	_bot_fires.clear()
 	_still_after_s = 0.0
@@ -1231,6 +1234,11 @@ func _evade(agent: Agent) -> bool:
 		if creature.brain is StaticHazard:
 			if CreatureWorld.wears_negator(creature.data, body):
 				continue
+			# la-cantera: a hidden one (a scorpion under a loose stone) is not seen until it comes out
+			# (stepping away from one nobody can see kept the bot from the quarry's pit for good); once
+			# it has, the bot remembers where it lies.
+			if not _seen_hazard(creature):
+				continue
 			reach_tiles = URCHIN_EVADE_TILES
 		if creature.position.distance_to(body.global_position) <= reach_tiles * TILE and (threat == null or creature.position.distance_to(body.global_position) < threat.position.distance_to(body.global_position)):
 			threat = creature
@@ -1247,6 +1255,33 @@ func _evade(agent: Agent) -> bool:
 			agent.repath = true
 			return true
 	return false
+
+
+# la-cantera: whether the bot knows where `hazard` lies: a static hazard that never hides (an urchin
+# field), or a hidden one that has come out on this island. The first time one does (it stung someone,
+# or was struck), its cell and the ring round it go off the walking grids for good (it never moves), as
+# an attentive player keeps clear of the stone a scorpion came out from, and every agent finds a new way.
+func _seen_hazard(hazard: Creature) -> bool:
+	var brain := hazard.brain as StaticHazard
+	if not brain.hides(hazard.data):
+		return true
+	var id: int = hazard.get_instance_id()
+	if _shown_hazards.has(id):
+		return true
+	if not brain.shows(hazard):
+		return false
+	_shown_hazards[id] = true
+	var at: Vector2i = _cell(hazard.position)
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var cell: Vector2i = at + Vector2i(dx, dy)
+			if _land.is_in_boundsv(cell):
+				_land.set_point_solid(cell, true)
+				_dry.set_point_solid(cell, true)
+	for agent: Agent in agents:
+		agent.repath = true
+	_note("a %s came out at %s: kept clear of it" % [hazard.data.id, at])
+	return true
 
 
 func _clear(agent: Agent) -> void:

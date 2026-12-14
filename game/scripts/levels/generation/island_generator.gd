@@ -26,10 +26,14 @@ const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pic
 
 ## The island for (`run_seed`, `index`) of `chain`. `extra_check`, for tests only, takes the
 ## candidate GeneratedIsland and returns failure messages, run after the built-in checks.
-static func generate(run_seed: int, index: int, template: ChainData, catalog: ContentCatalog = null, extra_check: Callable = Callable()) -> GeneratedIsland:
+## la-cantera: `variant`, the chain variant the island drew (IslandSource.reef_island), places its own
+## signature POI in place of the chain's (ChainVariants.generating); null, the standard, as before.
+static func generate(run_seed: int, index: int, template: ChainData, catalog: ContentCatalog = null, extra_check: Callable = Callable(), variant: ChainVariantData = null) -> GeneratedIsland:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	# reef-shapes: the stage's size first, then the shape family the run deals this island.
-	var chain: ChainData = IslandShapes.at_index(IslandGrowth.at_index(template, index), run_seed, index)
+	# la-cantera: the variant's signature after the stage (a growth row cannot drop it) and before the
+	# shape, so the family scales its walk band as it scales the chain's.
+	var chain: ChainData = IslandShapes.at_index(ChainVariants.generating(IslandGrowth.at_index(template, index), variant), run_seed, index)
 	var started: int = Time.get_ticks_usec()
 	var result: GeneratedIsland = _search(run_seed, index, chain, content, extra_check)
 	if result.fallback:

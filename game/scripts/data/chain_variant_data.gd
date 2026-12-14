@@ -5,7 +5,9 @@ extends DataPart
 ## drawn by weight against the chain's own `variant_weight` (the standard), on dice of its own, so the
 ## ground is the same whichever comes (ChainVariants). A variant changes only what it lists here: the
 ## island's names, the NPCs who do not stand on it, the standing fittings that start broken and the
-## line each player says on landing. Sources: ISLANDS "Chain variants", island-generation spec.
+## line each player says on landing. la-cantera: and its own signature POI, which the generator places
+## in place of the chain's (ChainVariants.generating); a variant with none leaves the ground as it is.
+## Sources: ISLANDS "Chain variants", island-generation spec.
 
 ## Id within its chain, written in the island text's `variant` line (the dark lighthouse: apagado).
 @export var id: StringName = &""
@@ -32,12 +34,28 @@ extends DataPart
 ## Standing POI ids whose fitting starts broken on this variant (the well: lighthouse_well).
 @export var broken_poi_ids: Array[StringName] = []
 
+@export_group("Generation")
+## la-cantera (island-generation "A chain variant's own generation"): the POI that stands in place of
+## the chain's signature POI on this variant's island, placed first and required as the chain's would
+## be (the quarry: cantera in place of the bird colony). Empty keeps the chain's and changes nothing
+## about the generation.
+@export var signature_poi_id: StringName = &""
+## la-cantera: walk bands in seconds from the landing for this variant's own POIs, over the chain's.
+@export var poi_walk_s: Dictionary[StringName, Vector2] = {}
+
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"absent_npc_ids": &"npcs",
 		&"broken_poi_ids": &"pois",
+		&"signature_poi_id": &"pois",
+		&"poi_walk_s": &"pois",
 	}
+
+
+## la-cantera: whether this variant changes what the generator places (its own signature POI).
+func changes_generation() -> bool:
+	return not signature_poi_id.is_empty()
 
 
 ## The landing line in `locale` (the Spanish one where the English is empty), "" for none.

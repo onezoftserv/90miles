@@ -488,7 +488,8 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 			return {}
 		taken[grid.index_of(cell)] = true
 	var found: Array[Dictionary] = []
-	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0:
+	# la-cantera: water drawn at a fitting (the quarry's pit) is the Well's to give, not a stack here.
+	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0 and not poi.is_drawn_water():
 		found.append({
 			"cell": anchor, "item_id": poi.water_item_id, "count": poi.water_capacity_cups,
 			"respawn": _water_respawn(poi.water_refill), "group": poi.id, "scaling": 1.0,

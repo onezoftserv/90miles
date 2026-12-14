@@ -63,3 +63,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: boa.png (the majá, the moray's seven 16x24 frames recoloured by hand: four of leaves stirring in the scrub where it hides, then its tan head with brown blotches coming out in three steps to the open jaws); boa_frames.tres
+
+Work: 90 Millas scorpion (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: alacran.png (the alacrán under its stone, four 16x16 cells drawn by hand: a flat grey loose stone with a dark gap under one edge, the same stone with the tip of a tail showing at the gap, then two of the scorpion out beside its tipped stone, a brown banded body, the tail curled up over its back to the sting, the pincers open); alacran_frames.tres
