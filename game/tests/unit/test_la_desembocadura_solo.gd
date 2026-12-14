@@ -115,18 +115,25 @@ static func _beside(built: IslandLayout, cell: Vector2i, kind: int) -> bool:
 	return false
 
 
-# A dry cell on one of `cell`'s four sides that the lone player can stand on; (-1, -1) if none.
+# A dry cell within two cells of `cell` that the lone player can stand on, the nearest first (ties in
+# reading order); (-1, -1) if none. The ground is read as it is now: at high water the tide has the
+# river's edge under a cell of shallows.
 static func _bank_beside(shell: GameShell, cell: Vector2i) -> Vector2i:
-	var built: IslandLayout = shell.island.built
-	for step: Vector2i in CreatureNav.STEPS_4:
-		var kind: int = built.terrain.terrain_at(cell + step)
-		if IslandLayout.WALKABLE.has(kind) and not TerrainQuery.is_water(kind):
-			return cell + step
-	return Vector2i(-1, -1)
+	var best := Vector2i(-1, -1)
+	var best_d: int = 1 << 30
+	for dy: int in range(-2, 3):
+		for dx: int in range(-2, 3):
+			var kind: int = shell.session.terrain.terrain_at(cell + Vector2i(dx, dy))
+			if not IslandLayout.WALKABLE.has(kind) or TerrainQuery.is_water(kind):
+				continue
+			if dx * dx + dy * dy < best_d:
+				best_d = dx * dx + dy * dy
+				best = cell + Vector2i(dx, dy)
+	return best
 
 
-# A river cell 3 to 5 tiles from `shark`, in water it swims to, with the bank on one of its four
-# sides (a swimmer one stroke from land); the nearest such to 4 tiles, or (-1, -1).
+# A river cell 3 to 5 tiles from `shark`, in water it swims to, with the bank within two cells (a
+# swimmer a stroke or two from land); the nearest such to 4 tiles, or (-1, -1).
 static func _swim_spot(shell: GameShell, shark: Creature) -> Vector2i:
 	var world := _world(shell)
 	var from := CreatureNav.cell_of(shark.position)
@@ -195,7 +202,7 @@ func _until(shark: Creature, body: PlayerBody, seconds: float, done: Callable) -
 	return false
 
 
-# The lone player swimming clean at energy 80 a stroke from the bank, 3 to 5 tiles from the first
+# The lone player swimming clean at energy 80 a stroke or two from the bank, 3 to 5 tiles from the first
 # bull shark, until it circles them; that shark, or null (the test has failed).
 func _circled(shell: GameShell) -> Creature:
 	var sharks := _sharks(shell)
@@ -360,7 +367,7 @@ func test_the_album_says_its_line_once_and_with_its_note_in_use_a_circling_bull_
 	if spot.x < 0:
 		fail_test("no stretch of river by the bull shark")
 		return
-	# On the bank by that stretch, standing still, 3 to 6 tiles from the bull shark at its post.
+	# On the bank by that stretch, standing still, 3 to 7 tiles from the bull shark at its post.
 	var bank := _bank_beside(shell, spot)
 	body.global_position = IslandLayout.cell_center(bank)
 	body.velocity = Vector2.ZERO
