@@ -30,6 +30,7 @@ What a chain variant can change today (`ChainVariantData`, `ChainVariants.genera
 - **The check:** `ContentValidator` reports, for each chain's variants, a key that is not a stored property of `ChainData`, or a value whose type (`typeof`) differs from the chain's own value. `generating` also reads each value back after setting it and reports one that did not take (a typed array or dictionary of other element types).
 
 **D2. `ChainData.landing_terrain`** (default `BEACH`). `PoiPlacer._place_landing` takes the landing from cells of this terrain beside shallows on the lee coast; `_place_raft_site` takes the raft site from cells of it; `IslandValidator._check_landing` checks the landing against it. Every shipped chain keeps beach, so no island changes (seeds 1 to 40 keep their text and hash). The buoy overrides it with `STEEL_DECK`.
+- **As built:** the island's text gave the landing and raft glyphs beach in its legend whatever stood there, so the buoy's landing cells read back as sand and failed the landing check. `IslandLayoutWriter.emit` now gives them the chain's landing ground (palms keep beach); every other island writes beach as before. `ArrivalScatter.beach_cells`, where riders of a wide route spread out, counts the deck as the buoy's beach. Measured: every generated chain at each index it is dealt, seeds 1 to 40 (320 islands), keeps its island hash; the only full-path change is the 11 final bars that now draw the buoy.
 
 **D3. The steel deck terrain.** `DataEnums.Terrain.STEEL_DECK` is appended (15), so every saved number stays.
 - It joins the lists of dry, walkable ground: `IslandLayout.WALKABLE`, `PoiPlacer.LAND_TERRAIN`, `IslandValidator.LAND` and `NpcPlacement.DRY`. Its glyph in the island text is `_` (`IslandLayoutWriter.EXTRA_TERRAIN_GLYPHS`).
@@ -51,20 +52,22 @@ What a chain variant can change today (`ChainVariantData`, `ChainVariants.genera
 - Its overrides (D1):
   - `layout_rule` BUOY, `landing_terrain` STEEL_DECK;
   - `land_cells` (29, 45), `land_fraction` (0.005, 0.05), `shallows_width_tiles` (1, 1);
-  - `far_end_walk_s` (0.5, 4), `raft_site_walk_s` (0.25, 0.6), so the raft site lies a step or two from the landing, on the rim, never in the middle the mast needs;
+  - `far_end_walk_s` (0.5, 4), `raft_site_walk_s` (0.25, 1) and `raft_site_beside_water` true, so the raft lies tied alongside, on the rim a few steps from the landing;
   - `rolled_poi_count` (0, 0), so no rolled POI (the piling) is drawn, and `poi_count` (2, 2).
 - Its signature POI is the mast `mastil_de_la_boya`:
-  - `ANY_LAND` on the deck, `anchor_min_water_tiles` 3 (the middle), a sign with `sign_look` `boya`;
+  - `ANY_LAND` on the deck, `anchor_min_water_tiles` 3 (the middle cell; on the widest disc one of the five middle cells), a sign with `sign_look` `boya`;
   - walk band (0.5, 4);
   - it takes the place of the chain's signature, the wrack line.
-- Its own POI is the wrack `resaca_de_la_boya`: 6 driftwood on steel deck, within 3 tiles, 1 tile apart; walk band (0, 4).
+- Its own POI is the wrack `resaca_de_la_boya`: 6 driftwood on steel deck, within 4 tiles of its anchor, one a cell; walk band (0, 4).
 - **Why keep the six sticks:** the bar's economy is the final island's whole balance. The kit for a party with no raft counts on the bar's six sticks for four players to finish it ("A kit for a landing with no raft"), and the buoy keeps them.
 - **Why no rolled POIs:** the piling is a landmark in the bar's flats; there are no flats here.
+- **As built, the raft on the rim.** The run-bot probe found the raft site a step from the landing could stand beside the mast on the smallest disc. The raft's work point, on its landward side, then fell on the mast's cell, where the sign answered E first: the bot mended for the whole tide and died of thirst (seed 2: a loss on the buoy, a win on the bar). `ChainData.raft_site_beside_water` (off on every other chain, so no raft site moves) keeps the buoy's raft site beside the shallows; its work point is then at most two cells in, never the middle. 200 pinned seeds: none closer than 2 tiles to the mast, every one on the first attempt. With it seed 2 wins on the buoy (84 s there, 103 s on the bar).
+- **As built, a sign's anchor is taken.** A stick of the wrack could be laid on the mast's anchor, where the text puts the sign's glyph, and was lost from the text (five sticks on about one seed in six). `PoiPlacer._pieces` now takes a signed POI's anchor as it takes a standing one's. The only other sign, the piling's, stands in water where no stick can lie, so no island changes (the hashes above).
 - **The painted channel:** "PESCADOR. CANAL 68. SI TE VES BOTA'O, LLAMA". Channel 68 is one of the channels US recreational boaters use, and no person is named.
 
 **D7. The last tide on the deck.** Nothing changes in how the sea comes up: `TideKeeper.rings_of` gives each deck cell its distance to the water. A disc of R² 9 to 13 has rings 1 to 3, so `ring_cut` takes the rim at 180 s, rings 1 and 2 at 270 s, and the rest at 360 s, when the raft leaves. A fire on a flooded cell goes out (`_douse`).
 
-**D8. The variant's flood lines.** `ChainVariantData` gains `flood_lines_es/en` and `flood_hints_es/en` (empty keeps the tuning's). `TideKeeper.furnish` keeps the island's variant (`ChainVariants.variant_of(layout)`). The keeper's `flood_line(step, locale)` and `flood_hint(step, locale)` read the variant's first. `FloodWatch` asks the keeper instead of the tuning. The pick is the tuning's (`TideTuning._flood_pick`, made static as `pick_flood_line`), so both read the same way.
+**D8. The variant's flood lines.** `ChainVariantData` gains `flood_lines_es/en` and `flood_hints_es/en` (empty keeps the tuning's). `TideKeeper.furnish` keeps the island's variant (`ChainVariants.variant_of(layout)`). The keeper's `flood_line(step, locale)` and `flood_hint(step, locale)` read the variant's first. `FloodWatch` asks the keeper instead of the tuning. The pick is the tuning's (`TideTuning._flood_pick`, made static as `pick_flood_text`), so both read the same way.
 - **Rejected: lines keyed by variant id inside `TideTuning`.** The variant is where "what this variant changes" is listed.
 
 **D9. Text.**
