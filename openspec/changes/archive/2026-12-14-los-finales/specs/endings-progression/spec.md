@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Ending selection
-When a run ends on land or by `devuelto`, the game SHALL select an ending from flags in priority order: `devuelto` (whole party captured on the final crossing) → `el_nino` (a companion whose NPC names El Niño as its arrival ending, Yunior, arrived) → `solo` (exactly one survivor, any party size) → `todos` (at least one companion met; all met companions and NPC allies alive) → `los_que_llegamos` (any other outcome). Survivors are the players and companions who reach land. Each ending has a handwritten scene with slots filled by who is present.
+When a run ends on land or by `devuelto`, the game SHALL select an ending from flags in priority order: `devuelto` (whole party captured on the final crossing) → `el_nino` (a companion whose NPC names El Niño as its arrival ending, Yunior, arrived) → `solo` (exactly one survivor, any party size) → `todos` (at least one companion met; all met companions and NPC allies alive; no player dead or gone) → `los_que_llegamos` (any other outcome). Survivors are the players and companions who reach land. A player who died or left the party is a loss. Each ending has a handwritten scene with slots filled by who is present, by the vessel the party landed in, and by whether anyone was lost.
 
 #### Scenario: Todos
 - GIVEN Ramón came along, Caridad's lamp was lit, Dayana and Papo are alive, Yunior was never met
@@ -29,6 +29,11 @@ When a run ends on land or by `devuelto`, the game SHALL select an ending from f
 - GIVEN a 4-player run in which 3 players died and no companion is with the last player
 - WHEN that player reaches land
 - THEN there is 1 survivor and the `solo` ending plays
+
+#### Scenario: Drowned teammates are not "Todos"
+- GIVEN a 4-player run in which 3 players drowned and Papo arrived with the last player
+- WHEN they reach land
+- THEN there are 2 survivors and the `los_que_llegamos` ending plays, with the empty chair
 
 #### Scenario: The kid comes first
 - **GIVEN** a 1-player run that lands with Yunior and Papo, after Dayana died
@@ -72,7 +77,7 @@ Each ending card SHALL carry flag-gated one-liners as data without changing Endi
 - **THEN** the piling line comes before his two lines, and "Fin del noveno, compadre. Ganamos. Ganamos por una." is the last page
 
 ### Requirement: Companions in the ending
-At the run's end every peer SHALL know each companion met as arrived, died, left behind, or still with a party that never landed. A companion who reached land counts as a survivor beside the living players. *Todos* SHALL play when there are two or more survivors, at least one companion was met and none was lost. *Solo* still comes first for one survivor. The summary SHALL count arrived companions as saved and every other met companion as lost. A slot line in an ending scene SHALL become the lines of each companion whose ending role fills that slot in that ending for its fate, and nothing when none does: Papo arrived is last off the boat in *Todos*, and Papo lost puts his flask on the empty chair in *Los que llegamos*. A role that names conditions SHALL fill only while they hold against the run's flags. An NPC that never joined the party SHALL fill a role only when the role is for any end state and names conditions that hold (Caridad's lamp); NPCs fill a slot in id order.
+At the run's end every peer SHALL know each companion met as arrived, died, left behind, or still with a party that never landed. A companion who reached land counts as a survivor beside the living players. *Todos* SHALL play when there are two or more survivors, at least one companion was met, none was lost and no player died or left. *Solo* still comes first for one survivor. The summary SHALL count arrived companions as saved and every other met companion as lost. A slot line in an ending scene SHALL become the lines of each companion whose ending role fills that slot in that ending for its fate, and nothing when none does: Papo arrived is last off the boat in *Todos*, and Papo lost puts his flask on the empty chair in *Los que llegamos*. A role that names conditions SHALL fill only while they hold against the run's flags. An NPC that never joined the party SHALL fill a role only when the role is for any end state and names conditions that hold (Caridad's lamp); NPCs fill a slot in id order.
 
 #### Scenario: A lone balsero brings Papo ashore
 - **GIVEN** one offline player who lands with Papo

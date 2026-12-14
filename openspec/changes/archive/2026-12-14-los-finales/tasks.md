@@ -24,8 +24,8 @@
 ## 4. Checks
 
 - [x] 4.1 `openspec validate los-finales`; import twice with no ERROR; smoke run (10 frames, 0 problems).
-- [ ] 4.2 The test files that touch endings, the summary, companions, run flags and the session, one at a time; then the full suite in CI.
-- [ ] 4.3 Tell the companions thread `arrival_ending` is on main; el-estrecho 5.1 points here.
+- [x] 4.2 The test files that touch endings, the summary, companions, run flags and the session, one at a time; then the full suite in CI (green on #223, merged 2026-12-13).
+- [x] 4.3 Tell the companions thread `arrival_ending` is on main; el-estrecho 5.1 points here (their `yunior`, #241, names El Niño as his arrival ending).
 
 ## Workflow follow-up
 
