@@ -49,6 +49,20 @@ See proposal.md for why. What the code holds today:
 
 **D11. Bands.** Careful lane (`--policies=attentive --sight=11`), heading `rock_colony+main`, 40 rocky-key seeds, `--variant=rock_colony:` against `--variant=rock_colony:cantera`, in a frozen worktree with the paired compare. Expectation: the quarry wins at least as often (water is the rocky key's killer), the stings show up as health and energy losses, not deaths. Tune only the scorpion's numbers if a lane leaves its band.
 
+Measured 2026-12-14 on the first 40 seeds whose island 4 offers the rocky key (1, 2, 4–7, 9–17, 19, 20, 22–24, 26, 28–35, 38, 39, 42, 45, 46, 48–50, 52, 55, 58; four players on the first 20), Q = quarry pinned, S = standard pinned, wins (paired sign test):
+
+| Lane | Round 1: Q | Round 2: Q | S |
+|---|---|---|---|
+| Careful (nothing carried) | 18/40 | 22/40 | 24/40 |
+| Veteran (`--meta=0`) | 18/40 | 22/40 | 21/40 |
+| No still (`--water=0`) | 21/40 | 24/40 | 20/40 |
+| Four players | 10/20 | 13/20 | 14/20 |
+| Novice | 0/20 | 0/20 | |
+
+- **Round 1** (the first bot, which stepped away from every scorpion close up, seen or not): careful Q 18 against S 24 (p .11). Q died on the rock on 6 seeds: 3 of thirst with no cup drawn from the pit, 3 of hunger after hour-long stays. The bot stepped away from the hidden stones round the pit, so its walk to the pit gave up after 240 s at the pit's edge. Seeing only the scorpions that had come out made it walk into stings instead (5 of the 6 seeds then died to the scorpion). The bot now keeps clear of a stone once its scorpion has come out (D9), and the 6 stuck seeds give 3 wins.
+- **Round 2** (D9's bot): careful Q 22 against S 24 (p .73), veteran 22 against 21, no still 24 against 20, four 13 against 14. The careful bot drew from the pit on 11 of the 40 seeds. No run died to a scorpion. Losses, careful: Q thirst 9, drowning 6, the coast guard 1, hunger 1, a reef shark 1; S thirst 10, drowning 4, a rock in a crossing 1, hunger 1.
+- Against the bands: careful 55% (in band, at its top; the standard's 60% is main's level), veteran 55% (at most 65%), novice 0% (at most 15%). The quarry is no harder than the standard rocky key: no tune.
+
 **References (ideas only).**
 - DCSS `maps.cc` `random_map_for_place`: several vault definitions share a place and one is chosen by weight. Borrowed: one place, one of several builds, chosen by weight from the level's seed. Rejected: whole-map alternatives; ours keeps the chain's ground and swaps one landmark.
 - Brogue CE `Architect.c` `buildAMachine` with the blueprint catalog: a machine's features vary while its room comes from the level. Borrowed: the landmark is the variable part laid into an unchanged level.

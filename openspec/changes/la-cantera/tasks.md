@@ -28,7 +28,7 @@
 - [x] 4.1 `test_la_cantera_solo.gd` (1 player, offline, through the shell, the quarry pinned: the name, the landing line once, the pit's 20 cups and dry, a sting with sandals on, the album line once it is out, the note after 10 s watched, two fists break one, no error over a minute on the island; the standard pinned: the colony stands, no scorpion)
 - [x] 4.2 `test_la_cantera_net.gd` (host and client: the same quarry text; the client's draw taken by the host and the pit's cups seen by both; a scorpion out on both after a sting on the client's player; a joiner reads a dry pit)
 - [ ] 4.3 Run bot: draws from the pit and stops when dry, steps away from the stones (D9); verify: a careful lane on a quarry seed draws pit cups (the water line counts them) and `test_run_bot.gd` passes
-- [ ] 4.4 Bands: the careful lane on the first 40 rocky-key seeds, heading `rock_colony+main`, the quarry pinned against the standard pinned, frozen worktree and paired compare (D11); record in design.md; tune only the scorpion's numbers if out of band
+- [x] 4.4 Bands: the careful lane on the first 40 rocky-key seeds, heading `rock_colony+main`, the quarry pinned against the standard pinned, frozen worktree and paired compare (D11); record in design.md; tune only the scorpion's numbers if out of band
 - [x] 4.5 Docs: `docs/ISLANDS.md` "Chain variants" (the quarry built as, a variant's own signature), `docs/BESTIARY.md` row 33 (as built), `TASKS.md` (the follow-up struck, the entry); verify: they name what shipped
 - [ ] 4.6 Import twice, smoke run, the affected unit tests, the art tests and `openspec validate la-cantera`; verify: all clean
 
