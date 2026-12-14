@@ -155,10 +155,24 @@ id = &"ending_los_que_llegamos_credits"
 speaker_id = &"narrator"
 slot = &"credits"
 
+[sub_resource type="Resource" id="Cond_trato"]
+script = ExtResource("4_cd")
+kind = 5
+ref_id = &"captura_trato"
+
+[sub_resource type="Resource" id="Line_epilogue_trato"]
+script = ExtResource("3_dl")
+id = &"ending_los_que_llegamos_epilogue_trato"
+speaker_id = &"narrator"
+text_es = "Esa noche, en su puente, Rodríguez abre el libro viejo de la maestra y dibuja una estrellita en el margen, como las que ella les ponía a los que aprendían."
+text_en = "That night on his bridge, Rodríguez opens his teacher's old book and draws a little star in the margin, like the ones she gave the students who learned."
+emotion = 7
+conditions = Array[ExtResource("4_cd")]([SubResource("Cond_trato")])
+
 [sub_resource type="Resource" id="State_scene"]
 script = ExtResource("2_ds")
 state = &"scene"
-lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_vessel"), SubResource("Line_pier"), SubResource("Line_pier_speech"), SubResource("Line_loss"), SubResource("Line_empty_chair"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_pilote"), SubResource("Line_credits"), SubResource("Line_last_wall")])
+lines = Array[ExtResource("3_dl")]([SubResource("Line_title"), SubResource("Line_wave"), SubResource("Line_vessel"), SubResource("Line_pier"), SubResource("Line_pier_speech"), SubResource("Line_loss"), SubResource("Line_empty_chair"), SubResource("Line_epilogue_galleguito"), SubResource("Line_epilogue_almendron"), SubResource("Line_epilogue_pilote"), SubResource("Line_epilogue_trato"), SubResource("Line_credits"), SubResource("Line_last_wall")])
 
 [sub_resource type="Resource" id="State_vessel_raft"]
 script = ExtResource("2_ds")

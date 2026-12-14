@@ -390,6 +390,13 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		return wasted_line(item.uses[use_index], body, target, target_name, text, locale)
 	if reason == ItemUser.Reason.CONDITION:
 		var missing := ItemUser.failed_condition(body, slot, use_index)
+		# la-leccion: Caridad's charts read the sky only at night, and only a clear one.
+		var looked := ItemUser.item_at(body, slot)
+		if missing != null and looked != null and ItemUser.looks_up(looked.uses[use_index]):
+			if missing.kind == ConditionData.Kind.DAY_PHASE_IS:
+				return text.refusal(&"sky_day", locale)
+			if missing.kind == ConditionData.Kind.WEATHER_IS_CLEAR:
+				return text.refusal(&"sky_cloudy", locale)
 		# efecto-entero: a use that wants a lit fire near (wild tobacco) says so.
 		if missing != null and missing.kind == ConditionData.Kind.LIT_FIRE_NEARBY and not missing.negate:
 			return text.refusal(&"need_fire", locale)

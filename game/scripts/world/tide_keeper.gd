@@ -20,6 +20,11 @@ extends Node2D
 ## - Drawing (every peer, changes nothing): wet specks on the uncovered band (the band's ground is
 ##   the island's own terrain art, drawn again at each turn), the chamber's floor or water, and a
 ##   tide mark on the rocks beside the chamber.
+## - la-marea-viva: on a king-tide run's island (the run flag MareaViva.FLAG, which the host sets
+##   and every client holds) the flood comes in each day from MareaViva.from_s to until_s: the cells
+##   of MareaViva.flood_cells read as shallows on every peer, and as it comes in the host washes away
+##   what lies on them (pick-ups, a pit's stash). Every peer reads the same flag and clock, so nothing
+##   of its own is sent.
 ## The same with exactly one player offline: the peer is the host and nothing is sent.
 
 ## The tide turned on this peer (also the first reading after the island loads).
@@ -29,6 +34,8 @@ signal turned(low: bool)
 signal caught(player: PlayerBody, swept: StringName)
 ## The chamber's cache was searched on this peer.
 signal cache_opened
+## la-marea-viva: the king tide came in (`on`) or went out on this peer.
+signal flooded(on: bool)
 
 const NAME: StringName = &"Tide"
 const CACHE_NAME: StringName = &"Cache"
@@ -68,12 +75,20 @@ var sent_count: int = 0
 var unstuck_count: int = 0
 ## Tests: a roll in [0, 1) in place of the keeper's own dice.
 var roll: Callable = Callable()
+## la-marea-viva: the king tide's numbers and the cells it covers on this island.
+var viva: MareaViva = null
+var flood: Array[Vector2i] = []
+## la-marea-viva: whether the king tide is in on this peer.
+var king: bool = false
+## Host: the pick-ups and pit stashes the king tide has washed away (tests read it).
+var washed_count: int = 0
 
 var _session: CoopSession = null
 var _built: IslandLayout = null
 var _seed: int = 0
 var _read: bool = false
 var _warn: int = 0
+var _was_king: bool = false
 var _nav: CreatureNav = null
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 
@@ -113,6 +128,8 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	band = TideBand.cells(built, tuning.band_tiles)
 	chamber = TideBand.chamber(built, tuning, chamber_seed)
 	mark = TideBand.mark_cell(built, chamber)
+	viva = MareaViva.standard()
+	flood = viva.flood_cells(built)
 	if not chamber.is_empty():
 		cache = CaveCache.new()
 		cache.name = CACHE_NAME
@@ -143,10 +160,20 @@ func step() -> void:
 		return
 	var now: float = time_s()
 	var now_low: bool = Tide.is_low(tuning, now)
-	if not _read or now_low != low:
+	var now_king: bool = king_flag() and viva.is_in(now)
+	if not _read or now_low != low or now_king != king:
 		var first: bool = not _read
+		var came_in: bool = now_king and not king
+		var turned_now: bool = first or now_low != low
 		_read = true
-		_apply(now_low, first)
+		king = now_king
+		_apply(now_low, first, turned_now)
+		if came_in or (first and now_king):
+			if is_host():
+				_wash()
+		if came_in or (not now_king and not first and _was_king):
+			flooded.emit(now_king)
+		_was_king = now_king
 	if is_host():
 		_bind_nav()
 	var warn: int = Tide.warn_step(tuning, now)
@@ -170,6 +197,46 @@ func next_turn_in_s() -> float:
 ## Whether `cell` is uncovered sand of the band now.
 func is_exposed(cell: Vector2i) -> bool:
 	return low and band.has(cell)
+
+
+## la-marea-viva: whether this island is under the king tide on this run (the host's run flag).
+func king_flag() -> bool:
+	return viva != null and not flood.is_empty() and _session != null and is_instance_valid(_session) \
+			and _session.run_record != null and _session.run_record.has_flag(MareaViva.FLAG)
+
+
+## la-marea-viva: whether the king tide comes in within its warning on this peer.
+func king_coming() -> bool:
+	return king_flag() and viva.is_coming(time_s())
+
+
+## la-marea-viva: whether `cell` is under the king tide now.
+func is_flooded(cell: Vector2i) -> bool:
+	return king and flood.has(cell)
+
+
+# Host: as the king tide comes in it takes what lies on the flooded ground: the pick-ups go out with
+# the water and a pit's stash is lost. (Pits are asked by method: naming their class here would load
+# the crafting scenes with the HUD.)
+func _wash() -> void:
+	if _session == null or not is_instance_valid(_session):
+		return
+	var under: Dictionary[Vector2i, bool] = {}
+	for cell: Vector2i in flood:
+		under[cell] = true
+	for node: Node in _session.pickups.get_children():
+		var item := node as Node2D
+		if item == null or item.is_queued_for_deletion() or not ("item_id" in item):
+			continue
+		if under.has(SitePlacer.cell_at(item.position)):
+			washed_count += 1
+			item.queue_free()
+	for node: Node in _session.entities.get_children():
+		var pit := node as Node2D
+		if pit == null or not pit.has_method("wash_away"):
+			continue
+		if under.has(SitePlacer.cell_at(_session.to_local(pit.global_position))):
+			washed_count += int(pit.call("wash_away"))
 
 
 func is_host() -> bool:
@@ -197,12 +264,15 @@ func receive_cache_open() -> void:
 		_open_cache()
 
 
-func _apply(now_low: bool, first: bool) -> void:
+func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 	low = now_low
-	var band_kind: DataEnums.Terrain = DataEnums.Terrain.BEACH if low else DataEnums.Terrain.SHALLOWS
+	# la-marea-viva: while the king tide is in, the low tide never uncovers the band.
+	var band_kind: DataEnums.Terrain = DataEnums.Terrain.BEACH if low and not king else DataEnums.Terrain.SHALLOWS
 	var chamber_kind: DataEnums.Terrain = DataEnums.Terrain.ROCK if low else DataEnums.Terrain.DEEP
 	for cell: Vector2i in band:
 		live.cells[cell] = band_kind
+	for cell: Vector2i in flood:
+		live.cells[cell] = DataEnums.Terrain.SHALLOWS if king else _built.terrain.cells[cell]
 	for cell: Vector2i in chamber:
 		live.cells[cell] = chamber_kind
 	# The ground's art follows the tide: the island's TerrainView draws this grid again, so the
@@ -214,10 +284,11 @@ func _apply(now_low: bool, first: bool) -> void:
 		if _nav != null:
 			_push_nav()
 			_unstick()
-		if not first and not low:
+		if turned_now and not first and not low:
 			_catch_players()
 	queue_redraw()
-	turned.emit(low)
+	if turned_now:
+		turned.emit(low)
 
 
 # Host: the island's creature spawner is made after this keeper; once it is there its grids take

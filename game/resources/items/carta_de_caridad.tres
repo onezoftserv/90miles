@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/carta_de_caridad.png" id="icon_carta_de_caridad"]
+
+[resource]
+script = ExtResource("1_item")
+sprite = ExtResource("icon_carta_de_caridad")
+description_es = "Un sobre amarillento, cerrado con goma, en letra de maestra: «Sr. Octavio Valdés. Hialeah, Florida». Caridad lo escribió hace años y nunca encontró quién se lo llevara."
+description_en = "A yellowed envelope, sealed with glue, in a teacher's hand: 'Sr. Octavio Valdés. Hialeah, Florida.' Caridad wrote it years ago and never found anyone to carry it."
+category = 6
+short_name_es = "carta"
+short_name_en = "letter"
+weight = 0.05
+spawn_weight = 0.0
+trade_value = -1
+kept_overboard = true
+id = &"carta_de_caridad"
+name_es = "Carta de Caridad"
+name_en = "Caridad's letter"
