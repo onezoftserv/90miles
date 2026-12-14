@@ -39,6 +39,10 @@ On 2c8a937 the same step took careful from 20 to 14 and the player without the s
 
 `test_run_bot.gd`'s seed 7 at 0.115/s (attentive, default sight): won in 1,712 game s with 2 stays over 180 s, under the test's 1,800 s and 4-stay bands, so shipping the step would also mean re-picking the pinned seed.
 
+### On the shipwreck reef's branch (PR #258, el-carguero 3afc827)
+
+Main's own bot, careful solo heading for the wreck at the island 5 fork (`--heading=wreck_freighter`), seeds 1–40: 24/40 (60%) at 0.1/s and 22/40 at 0.115/s. Both over the band. That branch predates #246, so the row is not directly comparable with ca888c6, but it agrees with #258's own measure: the wreck is the easier side of the fork, and once it merges the wreck's loot (or a growth row there) is the lever, not thirst.
+
 ## Decision
 
 Hold. The careful row the owner asked about already went from 20–22/40 to 15/40 this week through the new islands and hazards, the lower part of its band. A further step that leaves it in band would have to hit careful harder than the others, and thirst does the opposite on today's main.
