@@ -71,3 +71,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: agua_de_piscina.png, agua_hervida.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas fishing village icons (el-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: toronja.png, bistec_toronja.png, camara_bici.png (drawn by hand, pixel by pixel, with a black outline)

@@ -147,3 +147,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: hotel_shell.png (the hotel left half-built on the storm key, 48x64: a ground floor of three concrete columns over two dark bays with a block back wall, a stepped unfinished front wall in one bay and a heap of sand in the other, rust streaks off the slab; a second floor walled in cinder block on its west two thirds with two window holes and open on its east third to a far column, rebar sticking up out of the columns and the slab's end, and a pink sign on two legs reading HOTEL with its E faded into the board); piscina.png (the hotel's pool, 48x32: a tiled rim with cracks and a lost tile, the far wall's pale tiles down to a dark waterline, still green water with leaves, a bug and the sky's glint, and a steel ladder at the east end); planta_electrica.png (the generator shed, 32x32: a lean-to of corrugated zinc rusting at the seams on two wooden posts, a faded green generator with a dial and an exhaust under it, and a dented rust drum beside it); piscina_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas fishing village (el-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador.png (a fisherman's house in the coast cay's village, 48x48: the family's house of planks under its lashed zinc roof, its walls a faded sea-green, rust streaks down the roof's grooves, the door left open on a dark doorway, a rope net with orange floats hung on the side shed); pozo_oxidado.png (the village's rusted well, 24x24: the lighthouse well's empty frame with its beam and pulley gone rust-red, dark grey stones and murky green water in the shaft). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

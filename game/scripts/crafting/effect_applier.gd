@@ -81,10 +81,33 @@ static func _dice() -> float:
 
 static func apply(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> void:
 	var subject: PlayerBody = _subject(effect, actor, target)
+	# el-caserio (crafting-inventory "An effect's limit"): a limited effect lands only when its claim
+	# holds (the grapefruit steak's morale, once a day); a refused claim skips only this effect.
+	if not claimed(effect, subject):
+		return
 	if effect.delay_s > 0.0:
 		subject.meters.delay_effect(effect, effect.delay_s)
 		return
 	apply_now(effect, actor, target)
+
+
+## el-caserio: whether `effect` may land on `subject` now under its `limit`, claimed in the session's
+## run record with the sky's day (the host's record: effects land on the host). An effect with no limit,
+## or a body under no session (a bare test body), always may.
+static func claimed(effect: EffectData, subject: PlayerBody) -> bool:
+	if effect == null or effect.limit == EffectData.Limit.NONE or subject == null:
+		return true
+	var session := CoopSession.of(subject)
+	if session == null:
+		return true
+	return session.run_record.claim(limit_key(effect, subject), effect.limit, WeatherManager.sky.clock.day)
+
+
+## el-caserio: the run record's key of `effect` landing on `subject`: the effect by its resource path
+## (its instance for an unsaved one) and the body, as a sighting's claim names the body.
+static func limit_key(effect: EffectData, subject: PlayerBody) -> String:
+	var named: String = effect.resource_path if not effect.resource_path.is_empty() else "effect#%d" % effect.get_instance_id()
+	return "%s@%d" % [named, subject.get_instance_id()]
 
 
 ## Applies `effect` at once, whatever its delay (the meters call it when the delay is up).

@@ -129,7 +129,8 @@ enum TimeCost {
 @export var roll_group: int = 0
 
 @export_group("Gates")
-## Repeat cap per reader, per day or per run.
+## Repeat cap per reader, per day or per run (el-caserio: EffectApplier.apply claims it through the
+## session's RunRecord, keyed by the effect and the body it lands on).
 @export var limit: Limit = Limit.NONE
 ## All must hold for the affected entity when it fires (Pescador exemption, red tide, gloves).
 @export var conditions: Array[ConditionData] = []

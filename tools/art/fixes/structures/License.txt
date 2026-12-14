@@ -137,3 +137,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: hotel_shell.png (48x64: the half-built hotel's two bare concrete floors, block walls, window holes, rebar and a faded HOTEL sign missing most of its E); piscina.png (48x32: a tiled pool rim round green water with leaves, its far wall's tiles and a steel ladder); planta_electrica.png (32x32: a rusted generator and a drum under a lean-to of corrugated zinc on two posts), in master palette colours; the builder rims each frame
+
+Work: 90 Millas fishing village hand work (el-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador.png (48x48: casa_familia.png repainted by hand: its plank walls faded sea-green, rust streaks down the zinc roof's grooves, the door an open dark doorway in a wooden frame, a rope net with orange floats hung on the side shed); pozo_oxidado.png (24x24: the empty frame of pozo_faro.png repainted by hand: the frame rust-red, the stones dark grey, murky green water in the shaft), in master palette colours; the builder rims each frame
