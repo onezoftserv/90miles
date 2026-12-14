@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/mosquitos_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_dusk"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([0, 1, 3])
+phases = Array[int]([2])
+terrain = Array[int]([7])
+count = Vector2i(1, 2)
+chance = 1.0
+hostile = false
+
+[sub_resource type="Resource" id="Resource_fire"]
+script = ExtResource("3_counter")
+trigger = 9
+response = 2
+
+[sub_resource type="Resource" id="Resource_smoke"]
+script = ExtResource("3_counter")
+trigger = 10
+response = 2
+
+[sub_resource type="Resource" id="Resource_aura0"]
+script = ExtResource("4_effect")
+meter = 4
+amount = -0.5
+
+[sub_resource type="Resource" id="Resource_aura1"]
+script = ExtResource("4_effect")
+meter = 5
+amount = -0.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"mosquitos"
+name_es = "Mosquitos"
+name_en = "Mosquitoes (mosquitos)"
+sight_line_es = "Una nube que zumba en el monte: mosquitos. Ya empezó el baile."
+sight_line_en = "A buzzing cloud over the brush: mosquitoes. The dance has started."
+description_es = "Al caer la tarde sale la plaga del monte. No matan a nadie, pero te chupan las ganas y las fuerzas. Con la noche se aplacan."
+description_en = "At dusk the plague rises from the brush. They kill nobody, but they suck out your will and your strength. With the night they calm down."
+hint_es = "Aléjate del monte al atardecer, métete al agua, o prende un fuego: el humo los espanta."
+hint_en = "Keep away from the brush at dusk, get in the water, or light a fire: the smoke drives them off."
+category = 1
+sprite_frames = ExtResource("9_frames")
+domains = Array[int]([0])
+behavior = 7
+disposition = 3
+visibility = 0
+despawn_phases = Array[int]([3])
+area_radius_tiles = 3.0
+aura_effects = Array[ExtResource("4_effect")]([SubResource("Resource_aura0"), SubResource("Resource_aura1")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_fire"), SubResource("Resource_smoke")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_dusk")])

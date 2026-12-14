@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/raya_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_shallows"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([3])
+terrain = Array[int]([1])
+count = Vector2i(1, 2)
+min_shore_distance_tiles = 1
+
+[sub_resource type="Resource" id="Resource_shuffle"]
+script = ExtResource("3_counter")
+trigger = 13
+response = 5
+duration_s = -1.0
+
+[sub_resource type="Resource" id="Resource_sandals"]
+script = ExtResource("3_counter")
+trigger = 4
+item_ids = Array[StringName]([&"sandals"])
+response = 5
+duration_s = -1.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"raya"
+name_es = "Raya"
+name_en = "Stingray (raya)"
+sight_line_es = "Una sombra plana enterrá en el bajo: una raya. Arrastra los pies."
+sight_line_en = "A flat shadow buried in the shallows: a stingray. Shuffle your feet."
+description_es = "La raya se entierra en la arena del bajo y no se ve hasta que la pisas. Ahí te mete la cola y te deja sangrando."
+description_en = "The stingray buries itself in the sand of the shallows and you don't see it until you step on it. Then it whips its tail into you and leaves you bleeding."
+hint_es = "Agáchate y arrastra los pies por el bajo, que la raya se espanta sola. Con chancletas tampoco te pica."
+hint_en = "Crouch and shuffle your feet through the shallows, and the ray scares off on its own. Sandals stop it too."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 6
+damage = 10.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 0.55
+domains = Array[int]([1])
+behavior = 8
+disposition = 3
+visibility = 0
+retreat_time_s = 5.0
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_shuffle"), SubResource("Resource_sandals")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_shallows")])
+hurt_sound_id = &"hit_flesh"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"BRISTLE": &"big_splash"
+})

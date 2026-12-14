@@ -302,6 +302,7 @@ func _meter_context() -> MeterContext:
 	context.phase = climate.phase
 	context.midday = climate.midday
 	context.heat_factor = climate.heat_factor
+	context.thirst_factor = climate.thirst_factor
 	context.shaded = terrain.is_shaded(here)
 	context.open_to_rain = context.shaded and not terrain.is_roofed(here)
 	context.in_water = TerrainQuery.is_water(terrain.terrain_at(here))

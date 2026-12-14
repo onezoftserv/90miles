@@ -23,6 +23,7 @@ const HANDLED: Array[EffectData.Kind] = [
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
 	EffectData.Kind.GRANT_ROUTE, EffectData.Kind.ADD_SKILL_LEVEL,
+	EffectData.Kind.DRAIN_MULTIPLIER,
 ]
 
 
@@ -91,6 +92,9 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 				var route := GameState.content.get_entry(&"routes", effect.ref_id)
 				if route != null:
 					parts.append(words.line(&"effect_route", locale) % route.get_display_name(locale))
+			EffectData.Kind.DRAIN_MULTIPLIER:
+				# efecto-entero: "Sed ×2".
+				parts.append(words.line(&"effect_drain", locale) % [words.meter_word(effect.meter, locale), _times(effect.multiplier)])
 			EffectData.Kind.APPLY_STATUS:
 				# cae-mal: the harm a draining status does is said: "veneno", or "A veces veneno" when
 				# it is a chance (raw fish). Visions keep their own words elsewhere.
@@ -100,6 +104,11 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 	if cure_at >= 0:
 		parts[cure_at] = words.line(&"effect_cure", locale) % _list(cures, words, locale)
 	return parts
+
+
+# "2" for 2.0, "1.5" for 1.5.
+static func _times(multiplier: float) -> String:
+	return str(int(multiplier)) if is_equal_approx(multiplier, roundf(multiplier)) else str(snappedf(multiplier, 0.1))
 
 
 ## `line` cut to MAX_CHARS, ending in "…" when cut.

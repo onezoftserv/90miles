@@ -53,19 +53,31 @@ static func food_gain(item: ItemData) -> float:
 
 
 ## la-jama: whether `item`'s food can poison or hurt whoever eats it: its food use applies a status
-## (raw fish, raw crab) or lowers health.
-static func harmful_food(item: ItemData) -> bool:
+## (raw fish, raw crab) or lowers health. la-marea-roja: an effect gated on a run flag (the red
+## tide's poison) counts only while `record` holds that flag; with no record it never counts.
+static func harmful_food(item: ItemData, record: RunRecord = null) -> bool:
 	var use: ItemUseData = _food_use(item)
 	if use == null:
 		return false
 	for effect: EffectData in use.effects:
-		if effect == null:
+		if effect == null or not _flags_hold(effect, record):
 			continue
 		if effect.kind == EffectData.Kind.APPLY_STATUS:
 			return true
 		if effect.kind == EffectData.Kind.METER_ADD and effect.meter == DataEnums.Meter.HEALTH and effect.amount < 0.0:
 			return true
 	return false
+
+
+# Whether every FLAG_SET condition of `effect` holds in `record` (none: true).
+static func _flags_hold(effect: EffectData, record: RunRecord) -> bool:
+	for condition: ConditionData in effect.conditions:
+		if condition == null or condition.kind != ConditionData.Kind.FLAG_SET:
+			continue
+		var set_now: bool = record != null and record.has_flag(condition.ref_id)
+		if set_now == condition.negate:
+			return false
+	return true
 
 
 # The first use of `item` that raises hunger, or null.

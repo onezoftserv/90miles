@@ -68,6 +68,25 @@ func _plants(of_session: CoopSession) -> int:
 	return found
 
 
+# How many pick-ups lying in the session are `id`.
+func _count_id(of_session: CoopSession, id: StringName) -> int:
+	var found: int = 0
+	for node: Node in of_session.pickups.get_children():
+		var item := node as WorldItem
+		if item != null and not item.is_queued_for_deletion() and item.item_id == id:
+			found += 1
+	return found
+
+
+# How many of a built layout's pick-ups are `id`.
+func _count_in(built: IslandLayout, id: StringName) -> int:
+	var found: int = 0
+	for pickup: Dictionary in built.pickups:
+		if pickup["item_id"] == id:
+			found += 1
+	return found
+
+
 # How many of a built layout's pick-ups are the identify game's plants (what a paraje lays).
 func _plants_in(built: IslandLayout) -> int:
 	var found: int = 0
@@ -242,7 +261,13 @@ func test_a_solo_run_starts_on_the_sandbar() -> void:
 	# own, already in `laid`).
 	var grown: int = _plants(shell.session) - _plants_in(shell.island.built)
 	assert_between(grown, 3, 4)
-	assert_eq(shell.session.pickups.get_child_count(), 23 + laid + grown)
+	# enredado: the old net washes up on some runs (FoodSpots' net_chance), so it is counted as found.
+	var nets: int = _count_id(shell.session, &"net") - _count_in(shell.island.built, &"net")
+	assert_between(nets, 0, 1)
+	# salpreso: the host's crusts, one fewer when a paraje's salt already lies on a crust's cell.
+	var crusts: int = _count_id(shell.session, &"salt") - _count_in(shell.island.built, &"salt")
+	assert_between(crusts, 1, 2)
+	assert_eq(shell.session.pickups.get_child_count(), 21 + crusts + laid + grown + nets)
 	assert_eq(shell.island.get_node("Palms").get_child_count(), 6)
 	# Re-pinned 2026-12-11 (islas-grandes): the sandbar's grid is 112×92 (was 80×72).
 	assert_eq(body.camera.limit_right, 112 * 16)

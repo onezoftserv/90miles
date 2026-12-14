@@ -106,6 +106,9 @@ var swell: CrossingSwell = CrossingSwell.new()
 var troll: CrossingTroll = CrossingTroll.new()
 ## botella-al-mar (crossing "Bottle with a note"): who fished the bottle out.
 var bottle: CrossingBottle = CrossingBottle.new()
+## crossing-encounters (la-balsa-en-apuros, la-tortuga-enredada): what is met on the water, one
+## for each of the tuning's encounters, taken or left behind.
+var encounters: Array[CrossingEncounter] = CrossingEncounter.all_for(CrossingTuning.standard())
 ## fogon-a-bordo (crossing "The fogón at sea"): a raft's tin stove and the pot on it, kept at sea.
 var stove: CrossingStove = CrossingStove.new()
 ## fe-en-la-orilla (crossing "False lights"): the last crossing's lights and what following the
@@ -192,6 +195,9 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
 		rolled = EstrechoPass.applied(rolled, final, crossing.tuning)
 		# la-jefa-avisa: a tiger that heard the raft leave follows it out once (IslandRoutes.departure_ram).
+		# los-delfines-del-musico: a route no shark follows (the dolphins' pod) keeps her off too.
+		if started != null and started.shark_multiplier <= 0.0:
+			tiger_hit = 0.0
 		rolled = TigerPass.applied(rolled, tiger_hit, crossing.tuning)
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
 	if rolled != null and rolled.boss_beat != null:
@@ -463,6 +469,8 @@ func advance(delta: float) -> void:
 		_tick_rider(peer, delta)
 	_cut_swimmers()
 	_touch_flotsam()
+	for encounter: CrossingEncounter in encounters:
+		encounter.step(self)
 	overboard.step(self)
 	_refresh_points()
 	if elapsed_s >= plan.length_s - EPSILON_S:
@@ -702,6 +710,9 @@ func take_flotsam(index: int, peer: int) -> bool:
 	if piece == BottleTuning.PIECE_ID:
 		# botella-al-mar: the bottle is no item: it is read, and the run's keeper owes a wreck.
 		bottle.fished(self, peer)
+	elif encounter_of(piece) != null:
+		# crossing-encounters: a castaway or a turtle is no item: it is helped.
+		encounter_of(piece).take(self, peer)
 	elif piece == CrossingTuning.PLANK_ID:
 		var vessel := vessel_of(peer)
 		if not vessel.intact():
@@ -712,6 +723,23 @@ func take_flotsam(index: int, peer: int) -> bool:
 	taken[index] = peer
 	_dirty = true
 	return true
+
+
+## crossing-encounters: the encounter whose flotsam piece is `piece`, or null.
+func encounter_of(piece: StringName) -> CrossingEncounter:
+	for encounter: CrossingEncounter in encounters:
+		if encounter.tuning.piece_id == piece:
+			return encounter
+	return null
+
+
+## Every encounter's line now in `locale`, the first that has one, or "".
+func encounter_line(locale: String) -> String:
+	for encounter: CrossingEncounter in encounters:
+		var line: String = encounter.line_for(self, locale)
+		if not line.is_empty():
+			return line
+	return ""
 
 
 ## Whether the shark pass `beat` was shooed before its strike.
@@ -801,6 +829,8 @@ func flotsam_name(index: int, locale: String) -> String:
 	var piece: StringName = tuning.flotsam_piece(beat.extra)
 	if piece == BottleTuning.PIECE_ID:
 		return CrossingText.pick(bottle.tuning.piece_name, locale)
+	if encounter_of(piece) != null:
+		return CrossingText.pick(encounter_of(piece).tuning.piece_name, locale)
 	var item := GameState.content.get_entry(&"items", piece) as ItemData
 	return item.get_display_name(locale) if item != null else ""
 
@@ -909,6 +939,7 @@ func play_state() -> Dictionary:
 	play["troll"] = troll.to_array()
 	play["late"] = plan.late_array() if plan != null else []
 	play["bottle"] = bottle.taker
+	play["encounters"] = encounters.map(func(encounter: CrossingEncounter) -> int: return encounter.state)
 	play["drift"] = drift.offset_tiles
 	play["drift_mode"] = int(drift.mode)
 	play["stove"] = stove.to_array()
@@ -927,6 +958,10 @@ func apply_play(play: Dictionary) -> void:
 	swell.read(play.get("swell"), self)
 	troll.read(play.get("troll"), self)
 	bottle.read(play.get("bottle"), self)
+	var met: Variant = play.get("encounters")
+	if met is Array:
+		for index: int in mini((met as Array).size(), encounters.size()):
+			encounters[index].read((met as Array)[index], self)
 	stove.read(play.get("stove"), self)
 	cutter.read(play.get("cutter"))
 	_read_boss(play.get("boss"))
@@ -1431,6 +1466,8 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	troll.rebind(old_peer, new_peer)
 	stove.rebind(old_peer, new_peer)
 	bottle.rebind(old_peer, new_peer)
+	for encounter: CrossingEncounter in encounters:
+		encounter.rebind(old_peer, new_peer)
 	if _bow_s.has(old_peer):
 		_bow_s[new_peer] = _bow_s[old_peer]
 		_bow_s.erase(old_peer)

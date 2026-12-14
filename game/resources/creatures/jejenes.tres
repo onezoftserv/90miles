@@ -1,0 +1,55 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/jejenes_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_dusk"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([0, 1, 3])
+phases = Array[int]([2])
+terrain = Array[int]([3])
+count = Vector2i(1, 1)
+chance = 0.6
+hostile = false
+
+[sub_resource type="Resource" id="Resource_fire"]
+script = ExtResource("3_counter")
+trigger = 9
+response = 2
+
+[sub_resource type="Resource" id="Resource_smoke"]
+script = ExtResource("3_counter")
+trigger = 10
+response = 2
+
+[sub_resource type="Resource" id="Resource_aura0"]
+script = ExtResource("4_effect")
+meter = 5
+amount = -0.3
+
+[resource]
+script = ExtResource("1_creature")
+id = &"jejenes"
+name_es = "Jejenes"
+name_en = "Sand flies (jejenes)"
+sight_line_es = "Pica y no se ve na': jejenes en la arena. Qué castigo."
+sight_line_en = "It bites and you can't see a thing: jejenes on the sand. What a punishment."
+description_es = "Los jejenes salen de la arena de la playa al atardecer. Son tan chiquitos que no se ven, pero la picazón te tumba el ánimo."
+description_en = "Jejenes rise from the beach sand at dusk. They're so small you can't see them, but the itch knocks your spirits down."
+hint_es = "Sube a la piedra o al monte, o párate al lado del fuego hasta que se haga de noche."
+hint_en = "Get up on the rock or into the brush, or stand by the fire until night falls."
+category = 1
+sprite_frames = ExtResource("9_frames")
+domains = Array[int]([0])
+behavior = 7
+disposition = 3
+visibility = 0
+despawn_phases = Array[int]([3])
+area_radius_tiles = 2.5
+aura_effects = Array[ExtResource("4_effect")]([SubResource("Resource_aura0")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_fire"), SubResource("Resource_smoke")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_dusk")])

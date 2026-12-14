@@ -225,6 +225,10 @@ func _cut(id: StringName, texture: Texture2D) -> Rect2i:
 
 
 func _texture(id: StringName) -> Texture2D:
+	var encounter := EncounterTuning.of(CrossingTuning.standard(), id) if not _items.has(id) else null
+	if encounter != null:
+		# crossing-encounters: a castaway or a turtle is no item; it floats as its tuning draws it.
+		_items[id] = encounter.float_sprite
 	if not _items.has(id):
 		# botella-al-mar: the bottle is no item; it floats with the icon its tuning names.
 		var item_id: StringName = BottleTuning.standard().icon_item if id == BottleTuning.PIECE_ID else id

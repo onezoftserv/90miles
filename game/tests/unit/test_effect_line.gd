@@ -56,7 +56,7 @@ func test_sabila_reads_its_cures_in_order() -> void:
 
 
 func test_a_drain_over_time() -> void:
-	assert_eq(EffectLine.text(_use(&"manzanillo"), user, null, words), "Salud -50 en 60 s", "the thirst multiplier the host skips is left out")
+	assert_eq(EffectLine.text(_use(&"manzanillo"), user, null, words), "Salud -50 en 60 s · Sed ×2", "efecto-entero: the thirst multiplier the host now runs is said")
 
 
 func test_a_revive_on_a_downed_teammate() -> void:

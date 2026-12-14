@@ -60,12 +60,17 @@ Recipes SHALL be `.tres` with inputs, output, station (none, workbench, fire), t
 - THEN every recipe completes with that one player
 
 ### Requirement: Identification
-Unknown fruit SHALL appear as a generic name per identify group until eaten or named by an NPC/Médico; identification is party-wide and run-scoped.
+An unknown plant (an item with an identify group, which carries the unknown tag) SHALL show its run's look until its party identifies it. Identification is party-wide: once one player learns a plant, every player of the session knows it at once, and it stays known for the rest of the run and, through the profile, for every later run (endings-progression "Identified plants are kept"). Everything here works the same with exactly 1 player, offline.
 
 #### Scenario: Manchineel
-- GIVEN an unidentified "fruta verde" that is manchineel
-- WHEN a non-Médico eats it
-- THEN the item is identified for the party and the eater takes 50 damage over 60 s
+- **GIVEN** an unidentified "Fruta verde" that is manchineel, in the bag of a player who is not a Médico
+- **WHEN** they eat it
+- **THEN** the manchineel is identified for the party and the eater loses 50 health over 60 s
+
+#### Scenario: Solo, one bite names it
+- **GIVEN** one offline player holding an unidentified fruit whose look is "Fruta roja" and which is noni
+- **WHEN** they eat it
+- **THEN** noni is identified and a second noni in their bag shows "Noni" with its own icon
 
 ### Requirement: Durability
 Tools SHALL lose durability per use; at 0 they break. Rafts lose 25% integrity per crossing. Repair recipes restore.
@@ -1039,3 +1044,227 @@ At a pot that stands empty on a lit fire (a ground fire, a bench fire or the raf
 - **GIVEN** a pot with 1 fish in it on a lit fire and a player with a plastic jug in hand
 - **WHEN** they look at the fire
 - **THEN** the pot offers nothing
+
+### Requirement: The run's looks
+The host SHALL give every unknown plant a look at the start of each run: a look is an id, a name in Spanish and English and an icon, kept in a data table in looks of the plant's group (fruit, mushroom, herb). A plant with a fixed look always takes it (the manchineel is "Fruta verde"); every other plant of the group takes one of the group's remaining looks, drawn from the run seed with SHA-256 dice, never the engine's hash. No two plants of a group share a look in one run, and the same seed always draws the same looks.
+
+#### Scenario: Same seed, same looks
+- **WHEN** the looks are drawn twice from run seed 7
+- **THEN** both draws give every plant the same look, and no two fruits share one
+
+#### Scenario: The manchineel's look
+- **WHEN** the looks are drawn from any seed
+- **THEN** the manchineel's look is "Fruta verde" and no other plant's is
+
+### Requirement: An unknown plant hides what it is
+While its party does not know it, an unknown plant SHALL show only its look: the look's name and icon wherever a player sees the item (on the ground, in the bag, on its card, on the item line, flying into a player's hands, in a bundle's, locker's or pit's list). Its card SHALL show its name, weight, each use's verb with "¿?" for what it does, and the unknown note, and nothing else: no effect, capability, tool verb, fuel, keeping time, touch, recipe or note. Its use SHALL never be refused for changing nothing. A trader's list and a recipe still name it.
+
+#### Scenario: A fruit at full meters
+- **GIVEN** one player at full hunger, thirst and health holding an unidentified jagüey fig
+- **WHEN** they use it
+- **THEN** the use goes ahead and the jagüey is identified
+
+#### Scenario: The card tells nothing
+- **GIVEN** one player holding an unidentified manchineel
+- **WHEN** its card is built
+- **THEN** its title is "Fruta verde" and no row names health, thirst, poison or its notes
+
+### Requirement: What names a plant
+The host SHALL identify a plant for the party when: a player finishes a use of it; a player picks it up and one of its pick-up effects lands on them (its conditions hold); a player whose background carries the identify-plants perk, or is listed in the plant's `identified_on_sight_by`, has it in their bag, sees it on the ground within 3 tiles or in another player's bag within 2 tiles; a player stands within the reach of a companion who identifies plants and whose skill works now (the same sight, for every plant); a trader sells it; or an `IDENTIFY_ITEM` effect names it. The Médico carries the perk, and the ex-militar is listed on the wild tobacco. Every peer SHALL say each plant so named once, on the notice row ("Fruta roja: ¡era noni!"). A plant known from the profile at the start is not said.
+
+#### Scenario: The guao names itself
+- **GIVEN** one player with bare hands beside an unidentified guao on the ground
+- **WHEN** they pick it up
+- **THEN** it burns them and the guao is identified
+
+#### Scenario: Solo Médico
+- **GIVEN** one offline Médico
+- **WHEN** an unidentified plant lies 2 tiles from them
+- **THEN** it is identified within a second without being touched
+
+#### Scenario: A trader names his goods
+- **GIVEN** the beach mushroom unidentified
+- **WHEN** a player buys one from Ramón
+- **THEN** the beach mushroom is identified
+
+### Requirement: Every peer knows what the party knows
+The party's identified plants SHALL live on the host in one keeper of the session. Every peer SHALL draw the run's looks itself from the run seed. Every client receives the identified plants whenever they change, and a player who joins receives them on arrival; a client never changes them and ignores a message that is not the host's or that names an item that is not an unknown plant.
+
+#### Scenario: A client sees what the host learned
+- **GIVEN** a host and a client, a fruit unidentified
+- **WHEN** the host's player eats one
+- **THEN** the client's copy of that fruit shows its real name and icon
+
+#### Scenario: A joiner learns on arrival
+- **GIVEN** a run whose party has identified noni
+- **WHEN** a second player joins
+- **THEN** their copy shows the run's looks and noni known
+
+### Requirement: The spear in hand
+While an item that spear-fishes is the item in a player's hand and they stand in shallows, brackish water or on a reef flat, interact SHALL offer a strike: a 3 s hold after which the host takes 2 energy and one use of it and, on 35% of strikes, adds one raw fish. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit is lost. Solo: one offline player fishes alone.
+
+#### Scenario: Solo spears a fish
+- **GIVEN** one offline player standing in the shallows with a spear (30 uses) in hand
+- **WHEN** they hold interact 3 s and the dice bring a fish
+- **THEN** they carry one raw fish, the spear has 29 uses and they have 2 less energy
+
+#### Scenario: A missed strike still dulls the spear
+- **GIVEN** the same player
+- **WHEN** they hold interact 3 s and the dice bring nothing
+- **THEN** they carry no fish and the spear has 29 uses
+
+#### Scenario: The spear does nothing on dry sand
+- **GIVEN** one offline player on the beach with a spear in hand
+- **WHEN** they press interact
+- **THEN** no strike is offered
+
+### Requirement: The line in hand
+While an item that line-fishes is the item in a player's hand and deep water lies within 2 tiles of where they stand, interact SHALL offer a cast of the line: an 8 s hold after which, on half the holds, the host adds one raw fish and takes one use of it; a hold with no fish costs nothing. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit is lost. Solo: one offline player fishes alone.
+
+#### Scenario: Solo fishes from the shore
+- **GIVEN** one offline player on a cell with deep water within 2 tiles and a fishing line (25 uses) in hand
+- **WHEN** they hold interact 8 s and the dice bring a fish
+- **THEN** they carry one raw fish and the line has 24 uses
+
+#### Scenario: No bite costs nothing
+- **GIVEN** the same player
+- **WHEN** they hold interact 8 s and the dice bring nothing
+- **THEN** the line keeps its uses and they carry no fish
+
+#### Scenario: Far from deep water the line does nothing
+- **GIVEN** one offline player inland, with no deep water within 2 tiles, and a line in hand
+- **WHEN** they press interact
+- **THEN** no cast is offered
+
+### Requirement: The lure and Pesca shorten the wait
+The line's hold SHALL be divided by the line-fishing rate of what the player carries (the lure: ×2) and both holds by the player's Pesca level, as the net's cast is. A catch SHALL count as Pesca practice.
+
+#### Scenario: The lure halves the wait
+- **GIVEN** one offline player at the water's edge with a line in hand and a lure in the bag, at Pesca level 0
+- **WHEN** they hold interact
+- **THEN** the cast takes 4 s
+
+#### Scenario: A client's catch reaches the client
+- **GIVEN** a host and a client whose player stands in the shallows with a spear in hand
+- **WHEN** the host completes the client's strike and the dice bring a fish
+- **THEN** the client's own copy of their bag holds the raw fish
+
+### Requirement: Setting a trap
+While an item that traps (the `TRAP` capability and at least one creature in its `trap_catches`) is the item in a player's hand and they stand on beach, dune or scrub, interact SHALL offer to set it: a 1.5 s hold after which the host takes the item out of that slot and lays it where the player stands. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. Solo: one offline player sets a trap alone.
+
+#### Scenario: Solo sets the snare on the beach
+- **GIVEN** one offline player on a reef's beach with a snare of 7 uses in hand and nothing else in reach
+- **WHEN** they hold interact for 1.5 s
+- **THEN** the snare is no longer in their bag and a snare lies where they stood
+
+#### Scenario: Not in the water, not with any tool
+- **GIVEN** one offline player with a snare in hand standing in the shallows, then with a knife in hand on the beach
+- **WHEN** interact is offered
+- **THEN** neither offers to set a trap
+
+### Requirement: The net is set only on the sand
+An item that both net-fishes and traps (the cast net) SHALL keep its net verbs first: thrown at a thief in range, cast in the shallows, and set only on beach, dune or scrub with no thief in range. Solo: the same with one player.
+
+#### Scenario: The net is set only on the sand
+- **GIVEN** one offline player with the net in hand
+- **WHEN** they stand in the shallows, then on the beach, with no thief in range
+- **THEN** the shallows offer the cast and the beach offers to set it
+
+### Requirement: A set trap is a pick-up
+A set trap SHALL lie as an ordinary pick-up of its item carrying the uses it had, shown to every client. Anyone SHALL take it back with a press and get those uses; a trap taken back stops counting its night. Solo: the one player takes it back alone.
+
+#### Scenario: Taking it back keeps its uses
+- **GIVEN** a set snare of 7 uses lying on the beach
+- **WHEN** the player presses interact on it
+- **THEN** a snare of 7 uses is back in their bag
+
+### Requirement: The night a trap counts
+The host SHALL count the seconds of night each set trap lies on the ground, and note every creature of its `trap_catches` that comes within 8 tiles of it during that night, looking once a second. Only a noted creature can be caught. Solo: the same with one player.
+
+#### Scenario: No crab came near
+- **GIVEN** a snare set through a whole night with no creature of its list within 8 tiles
+- **WHEN** dawn comes
+- **THEN** nothing lies beside it and it keeps its uses
+
+### Requirement: The dawn's catch
+At the step from night to dawn, a trap that lay through at least 60 s of night and noted a creature SHALL catch one of the noted creatures on the tuning's half of dawns times the Pesca luck of whoever set it: that creature's loot lies beside the trap as a pick-up taken with a 1 s hold, shown to every client. A trap that lay through less night catches nothing. Every trap's night and visits then start again. Solo: one offline player empties the trap alone.
+
+#### Scenario: A crab by the snare at night is a crab at dawn
+- **GIVEN** a snare of 7 uses set on the beach, and a land crab within 8 tiles of it during 60 s of night
+- **WHEN** dawn comes and the dice fall under the chance
+- **THEN** one raw crab lies beside the snare, taken with a 1 s hold, and the snare has 6 uses
+
+#### Scenario: A short night catches nothing
+- **GIVEN** a snare set 30 s before dawn with a land crab beside it
+- **WHEN** dawn comes
+- **THEN** nothing lies beside it
+
+### Requirement: A catch wears the trap
+Each catch SHALL take one use off the trap that made it; a trap with no use left is gone and its catch stays. Waiting wears nothing. Solo: the same with one player.
+
+#### Scenario: The last use
+- **GIVEN** a snare with 1 use left that catches a crab at dawn
+- **WHEN** the dawn's catch is laid
+- **THEN** the snare is gone and the raw crab lies where it was
+
+### Requirement: A trap's catch is practice
+Taking a raw crab out of a trap (a pick-up with a take hold) SHALL be Pesca practice for a trap's catch, like a lobster's. A crab killed with a weapon drops its loot with no hold and is no practice. Solo: the one player practises alone.
+
+#### Scenario: The catch is practice
+- **GIVEN** a raw crab beside a snare after a dawn
+- **WHEN** the player takes it
+- **THEN** they gain Pesca practice for a trap's catch
+
+### Requirement: A found page that waits for a run flag
+A found page with a `while_flag` SHALL be laid only on islands that load while that run flag is set, by the rules of a found page otherwise (beside its point of interest, on the first islands from its `from_island` that have it, as many as it says, again when such an island loads anew while the flag holds). An island that loads without the flag neither gets the page nor counts toward its islands. A page with no `while_flag` is laid as before. Solo and co-op are the same.
+
+#### Scenario: Solo, no flag, no page
+- **GIVEN** one offline player whose run never set the page's flag
+- **WHEN** they reach every island that has the page's point of interest
+- **THEN** the page lies on none of them
+
+#### Scenario: Solo, the flag set on the way
+- **GIVEN** one offline player whose run sets the flag on island 3, a page of one island from island 3 whose point stands on islands 3 and 4
+- **WHEN** they reach island 4
+- **THEN** the page lies beside island 4's point, island 3 having loaded before the flag was set
+
+### Requirement: Yunior's errands lie where he travels
+While Yunior travels with the party (`companion_yunior_alive`), the run SHALL lay the solar charger (`cargador_solar`) beside the flotsam line from island 3 on and his uncle's watch (`reloj_del_tio`) beside an empty raft from island 4 on, each on one island of the run, by "A found page that waits for a run flag". Both are oddities that never appear as random loot, worth 3 and 4 in trade, and kept when their carrier goes overboard. Solo: the one player finds both.
+
+#### Scenario: Solo, not before he joins
+- **GIVEN** one offline player who never meets Yunior
+- **WHEN** they reach islands 3 to 6
+- **THEN** no charger and no watch lie on any of them
+
+#### Scenario: Solo, after he joins on the coast cay
+- **GIVEN** one offline player whom Yunior joined on island 2
+- **WHEN** they reach island 3, a reef, and then the next reef from island 4
+- **THEN** island 3 has the charger within 6 tiles of its flotsam line and no watch, and that next reef has the watch within 6 tiles of its empty raft and no charger
+
+#### Scenario: Not once he is gone
+- **GIVEN** one offline player whose Yunior joined on island 2 and was left behind there
+- **WHEN** they reach island 3 and then island 4
+- **THEN** no charger lies on island 3 and no watch on island 4 (his flag went as the island he stayed on was left, before the pages were laid)
+
+#### Scenario: Again on a restart while he lives
+- **GIVEN** the charger laid on island 3 and the watch on island 4, with Yunior in the party
+- **WHEN** a restart sends the party back to island 3
+- **THEN** the charger lies beside its flotsam line again, and no watch
+
+### Requirement: A snare catches a hutía
+The snare SHALL list the hutía after the land crab among the creatures it catches, so a hutía that came within reach of a set snare during the night can be the dawn's catch on the same odds, hold and wear as a crab. A snare that noted both catches one of them. The net SHALL keep catching crabs only. Taking raw hutía out of a trap SHALL be Pesca practice for a trap's catch. Solo: one offline player sets, waits and takes it alone.
+
+#### Scenario: A hutía by the snare at night is meat at dawn
+- **GIVEN** one offline player's snare of 7 uses set in the scrub, and a hutía within 8 tiles of it during 60 s of night
+- **WHEN** dawn comes and the dice fall under the chance
+- **THEN** one raw hutía lies beside the snare, taken with a 1 s hold, the snare has 6 uses, and taking it is Pesca practice
+
+#### Scenario: The net does not take a hutía
+- **GIVEN** a net set on the beach with a hutía beside it through the night and no crab near
+- **WHEN** dawn comes, whatever the dice
+- **THEN** nothing lies beside the net and it keeps its uses
+
+#### Scenario: A crab and a hutía came by
+- **GIVEN** a snare that noted a land crab and a hutía in the night
+- **WHEN** dawn comes and the dice fall under the chance
+- **THEN** exactly one of them is caught: a raw crab or a raw hutía, as the second roll picks

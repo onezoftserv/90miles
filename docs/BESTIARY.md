@@ -161,6 +161,8 @@ The same species, the laughing gull Cubans call *galleguito*, and the same attit
 
 **Behavior.** Static mounds on dunes; stepping on one gives **burning** 10 s (3 damage/s, speed −30%). Aloe cures.
 
+*Built in `lo-que-se-pisa` (2026-12-13) as venom instead: 2 damage and poison draining 10 health over 20 s; tire sandals negate it.*
+
 **Reference.** Floor traps.
 
 ---
@@ -172,6 +174,8 @@ The same species, the laughing gull Cubans call *galleguito*, and the same attit
 **Behavior.** A tree. Standing under it in rain: burning 10 s. Eating its fruit (unidentified "fruta verde"): 50 damage over 60 s and thirst ×2. A *Médico* identifies it on sight; anyone else learns the hard way, once per run.
 
 **Reference.** Unidentified potions in SPD/Brogue.
+
+**Built** (`el-manzanillo`, 2026-12-13): `manzanillo_arbol` on the brush of half the coast cays and reefs; in a squall its sap gives Quemao (the guao's burn: 5 health over 10 s from the last second under it), which aloe cures.
 
 ---
 
@@ -298,7 +302,7 @@ The `ambient` machine is shared with the sperm whale and the pelican. A forecast
 | Event | Where | Effect | Counter |
 | --- | --- | --- | --- |
 | **Waterspout** (*tromba*) | Mid crossings, squalls | A moving column; raft −60 if touched; 20 s warning | Steer perpendicular |
-| **Red tide** (*marea roja*) | Reef, 1 in 5 runs | Fish and oysters are 60% poison for two days; the water smells | Eat coconuts, crabs, eggs; wait |
+| **Red tide** (*marea roja*) | Reef, 1 in 5 runs | Fish and oysters are 60% poison for two days; the water smells | Eat coconuts, crabs, eggs; wait (built: `la-marea-roja`, every reef of the run, cooked fish too) |
 | **King tide** (*marea viva*) | Sandbar, full moon | The whole cay floods for a half day; stashes wash away | Hang everything in the palms; climb |
 | **Heat dome** (*el calorón*) | Any, far chains | Three days of scorching calm; thirst ×2.5 | Still + rain catcher; dig a shade pit |
 | **Sargassum raft** (*sargazo*) | Crossings | A floating mat; slows the raft to half; hides remoras and a small fish bounty | Pole through; fish it |

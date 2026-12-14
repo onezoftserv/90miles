@@ -44,6 +44,15 @@ const HOP_S: float = 0.2
 ## equipment: a worn item's mark, a green square with its outline in the slot's bottom-left corner.
 const WORN_RECT: Rect2 = Rect2(2.0, 19.0, 5.0, 5.0)
 const WORN_COLOR: Color = HudStyle.GREEN
+## la-cura: a slot whose item cures a status the player has now wears a green frame that breathes
+## once every CURE_PERIOD_S, between CURE_ALPHA_LOW and CURE_ALPHA_HIGH ("Reducir destellos" holds
+## it at CURE_ALPHA_STEADY).
+const CURE_COLOR: Color = HudStyle.GREEN
+const CURE_PERIOD_S: float = 1.0
+const CURE_ALPHA_LOW: float = 0.25
+const CURE_ALPHA_HIGH: float = 1.0
+const CURE_ALPHA_STEADY: float = 0.8
+const CURE_WIDTH: float = 1.0
 
 var selected: bool = false
 ## The use button would refuse this slot's use now.
@@ -52,6 +61,8 @@ var dimmed: bool = false
 var ring: float = 0.0
 ## equipment: the item shown is worn (its mark is drawn).
 var worn: bool = false
+## la-cura: whether the item cures a status the player has now (the strip sets it).
+var cure: bool = false
 ## The key's text shows here only while the slot is selected; the count's always.
 var key_label: Label = _label(KEY_RECT, HORIZONTAL_ALIGNMENT_LEFT)
 var name_label: Label = _label(NAME_RECT, HORIZONTAL_ALIGNMENT_CENTER)
@@ -68,6 +79,7 @@ var _shown_id: StringName = &""
 var _shown_count: int = 0
 var _has_shown: bool = false
 var _hop_left_s: float = 0.0
+var _cure_s: float = 0.0
 
 
 ## What the slot shows for `count` of an item with `durability` and `uses_left`: the stack's
@@ -106,7 +118,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	# Godot turns processing on at ready for a node with _process; it runs only while a hop does.
-	set_process(_hop_left_s > 0.0)
+	set_process(_needs_process())
 
 
 ## salpreso: the icon's tint by Spoilage.State (fresh, pasado, podrido).
@@ -172,8 +184,34 @@ func forget_shown() -> void:
 func _process(delta: float) -> void:
 	_hop_left_s = maxf(_hop_left_s - delta, 0.0)
 	_place_icon()
-	if _hop_left_s <= 0.0:
+	if cure:
+		_cure_s = fmod(_cure_s + delta, CURE_PERIOD_S)
+		queue_redraw()
+	if not _needs_process():
 		set_process(false)
+
+
+# Processing runs only while a hop or a cure pulse does.
+func _needs_process() -> bool:
+	return _hop_left_s > 0.0 or cure
+
+
+## la-cura: marks the slot as holding a cure the player needs now, or clears the mark.
+func set_cure(value: bool) -> void:
+	if value == cure:
+		return
+	cure = value
+	_cure_s = 0.0
+	set_process(_needs_process())
+	queue_redraw()
+
+
+## la-cura: the frame's alpha `t` seconds into a pulse: dimmest at 0, brightest half a period in.
+func cure_alpha_at(t: float) -> float:
+	if HurtCues.reduce_flashes:
+		return CURE_ALPHA_STEADY
+	var wave: float = 0.5 - 0.5 * cos(TAU * t / CURE_PERIOD_S)
+	return lerpf(CURE_ALPHA_LOW, CURE_ALPHA_HIGH, wave)
 
 
 func _place_icon() -> void:
@@ -217,6 +255,10 @@ func set_ring(value: float) -> void:
 
 
 func _draw() -> void:
+	if cure:
+		var tint := CURE_COLOR
+		tint.a = cure_alpha_at(_cure_s)
+		draw_rect(Rect2(Vector2.ZERO, SIZE).grow(-CURE_WIDTH / 2.0), tint, false, CURE_WIDTH)
 	if worn:
 		draw_rect(WORN_RECT.grow(1.0), HudStyle.OUTLINE)
 		draw_rect(WORN_RECT, WORN_COLOR)

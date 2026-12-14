@@ -24,6 +24,8 @@ var near_fire: bool = false
 ## Weather multiplier on heat gain: 2 in scorching calm. equipment: times what the player wears
 ## (the yarey hat's 0.7).
 var heat_factor: float = 1.0
+## el-caloron: the weather's thirst factor out of the water by day (1 in most weathers).
+var thirst_factor: float = 1.0
 ## equipment: what swimming multiplies thirst by when something worn sets it (the wetsuit's 2), or
 ## below 0 for the tuning's `thirst_swim_factor`.
 var swim_thirst_factor: float = -1.0

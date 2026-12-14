@@ -122,6 +122,11 @@ func test_what_can_poison_or_hurt_is_turned_down() -> void:
 	for id: StringName in [&"fish_cooked", &"crab_cooked", &"turtle_eggs_cooked", &"mango", &"guanabana", &"sea_grapes", &"compota"]:
 		assert_false(CompanionVitals.harmful_food(_item(id)), "%s is safe" % id)
 	assert_false(CompanionVitals.harmful_food(null))
+	# la-marea-roja: on a red-tide run the sea's food can poison a companion too.
+	var record := RunRecord.new()
+	record.set_flag(MareaRoja.FLAG)
+	assert_true(CompanionVitals.harmful_food(_item(&"fish_cooked"), record), "red-tide fish is turned down")
+	assert_false(CompanionVitals.harmful_food(_item(&"crab_cooked"), record), "crab stays safe in the red tide")
 
 
 func test_the_numbers_are_data() -> void:

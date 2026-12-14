@@ -81,7 +81,9 @@ func test_with_pieces_gives_the_first_player_both() -> void:
 	assert_eq(body.inventory.count_id(&"mapa_sin_norte"), 1)
 
 
-func test_real_runs_are_unchanged() -> void:
+# el-cayo-real: a real run now holds a hunt on every journey island, but the sandbar (island 1) never
+# holds a piece.
+func test_real_runs_lay_nothing_on_the_sandbar() -> void:
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child_autofree(shell)
@@ -90,4 +92,6 @@ func test_real_runs_are_unchanged() -> void:
 	assert_eq(shell.island.layout.id, &"sandbar", "on the sandbar")
 	assert_eq(_secret_items_lying(shell.session), [] as Array[StringName], "no secret item placed")
 	assert_null(shell.session.get_node_or_null(NodePath(Chest.NAME)), "no chest")
-	assert_null(shell.session.get_node_or_null(NodePath(SecretHunt.NAME)), "no hunt")
+	var hunt := shell.session.get_node_or_null(NodePath(SecretHunt.NAME)) as SecretHunt
+	assert_not_null(hunt, "every journey island has its hunt")
+	assert_true(hunt.pieces.is_empty(), "no piece on the sandbar")

@@ -356,7 +356,8 @@ func _sort() -> void:
 
 
 # golpe-de-mar and botella-al-mar: the beats added once the paced ones stand. A vessel's crossing
-# may meet swells (the swell tuning's chance, more with the ramp) and, rarely, a bottle. Each takes
+# may meet swells (the swell tuning's chance, more with the ramp), rarely a bottle, and from the
+# coast cay on the encounters (crossing-encounters), each by its own chance. Each takes
 # the middle of a gap between two beats that leaves the pacing's minimum on both sides, outside the
 # calm start, a squall's blow and the reef line, so the pacing's limits still hold. Rolled with a
 # generator of its own, seeded from the crossing's state: the crossing's generator takes no draw.
@@ -381,6 +382,14 @@ func _roll_extras(route: RouteData, rng: RandomNumberGenerator, tuning: Crossing
 		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
 		var sign_value: int = 1 if extra.randf() < 0.5 else -1
 		_add(at, CrossingBeat.Kind.FLOTSAM, sign_value * extra.randi_range(tuning.flotsam_lanes.x, tuning.flotsam_lanes.y), piece)
+	# crossing-encounters: rolled after the bottle, so the bottle's draws stay as they were.
+	for encounter: EncounterTuning in tuning.encounters:
+		var adrift: int = tuning.flotsam_items.find(encounter.piece_id) if encounter != null else -1
+		if adrift < 0 or slots.is_empty() or extra.randf() >= encounter.chance_at(steps):
+			continue
+		var at: float = slots.pop_at(extra.randi_range(0, slots.size() - 1))
+		var sign_value: int = 1 if extra.randf() < 0.5 else -1
+		_add(at, CrossingBeat.Kind.FLOTSAM, sign_value * extra.randi_range(tuning.flotsam_lanes.x, tuning.flotsam_lanes.y), adrift)
 
 
 # The middles of the gaps a beat may still take: between two neighbours at least twice the minimum

@@ -172,7 +172,8 @@ func test_the_shipped_trade_wind_rolls_on_reef_and_coast_mornings() -> void:
 	assert_eq(squall.followed_by_weather_id, &"brisa", "the squall still leaves it behind")
 	assert_eq(squall.trigger, WeatherData.Trigger.PRESSURE, "and still breaks from the pressure, never the roll")
 	var rolled := _shipped(true)
-	assert_almost_eq(WeatherCycle.chance_of(rolled, &"brisa", P.DAY, F.REEF), 0.25, 0.0001, "the reef: 1 morning in 4")
+	# Re-pinned 2026-12-13 (el-caloron): the heat dome's 0.4 shares the reef mornings with calm's 3.
+	assert_almost_eq(WeatherCycle.chance_of(rolled, &"brisa", P.DAY, F.REEF), 1.0 / 4.4, 0.0001, "the reef: about 1 morning in 4")
 	assert_almost_eq(WeatherCycle.chance_of(rolled, &"brisa", P.DAY, F.COAST), 0.25 / 3.25, 0.0001, "the coast cay: 1 in 13")
 	for family: int in [F.SANDBAR, F.MANGROVE, WeatherCycle.NO_FAMILY]:
 		assert_eq(WeatherCycle.chance_of(rolled, &"brisa", P.DAY, family), 0.0, "never on chain %d" % family)

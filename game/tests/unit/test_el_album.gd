@@ -74,6 +74,9 @@ func test_the_first_sight_is_said_once_ever() -> void:
 	for creature: Creature in (session.get_node(NodePath(SandbarIsland.CREATURES_NAME)) as CreatureSpawner).creatures():
 		creature.queue_free()
 	await wait_process_frames(1)
+	# A kind the landing already showed (a stingray in the shallows) leaves the album its quiet gap.
+	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
+	album.said.clear()
 	var data := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
 	var crab := session.spawn_creature(data, session.to_local(reef.body.global_position) + Vector2(40, 0))
 	crab.set_physics_process(false)
