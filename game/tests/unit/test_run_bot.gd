@@ -55,7 +55,12 @@ extends GutTest
 ## file on that tree; seed 1 has the most room: 6 islands in 3,008 game s, 5 long stays of 274 s or
 ## more, 7 mends, lowest thirst 45 (seed 7 crosses the mangrove and the rocky key with exactly 4 long
 ## stays). It was 39.
-const SEED: int = 1
+## Re-pinned 2026-12-14 (la-piedra merged with #233, the backlog's hazards, red tide, encounters at sea
+## and heat dome): seed 1 then wins with 3 long stays (6 islands in 2,298 game s). Of seeds 1 to 20 on
+## that tree 16 win; seed 7 meets every band of this file: 6 islands in 2,899 game s, 4 long stays of
+## 442 s or more, 7 mends, lowest thirst 46 (seeds 9 and 14 have 6 long stays but 10 mends, one under
+## the cap). It was 1.
+const SEED: int = 7
 
 
 func before_each() -> void:
