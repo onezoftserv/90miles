@@ -146,10 +146,12 @@ class TrackedTests(unittest.TestCase):
     def test_the_tracked_sources_build_and_match_the_tracked_art(self):
         images = mood.build(mood.load_recipe(), mood.DEFAULT_FIXES, palette.load_palette())
         # art-mood-pass group 5 adds the crossing's crests, wake, flotsam ring and plank;
-        # art-crossing-hazards its rock, debris, their collars and the leak's jet.
-        self.assertEqual(sorted(images), ["fx/leak_spurt.png", "fx/rain.png", "fx/splash.png", "sea/crests.png",
-                                          "sea/debris.png", "sea/debris_surf.png", "sea/flotsam_ring.png",
-                                          "sea/plank.png", "sea/rock.png", "sea/rock_surf.png",
+        # art-crossing-hazards its rock, debris, their collars and the leak's jet; crossing-encounters
+        # the castaway, the tangled turtle and the dolphin pod.
+        self.assertEqual(sorted(images), ["fx/leak_spurt.png", "fx/rain.png", "fx/splash.png", "sea/cardumen.png",
+                                          "sea/crests.png", "sea/debris.png", "sea/debris_surf.png",
+                                          "sea/flotsam_ring.png", "sea/naufrago.png", "sea/plank.png",
+                                          "sea/rock.png", "sea/rock_surf.png", "sea/tortuga_enredada.png",
                                           "sea/wake_bow.png", "sea/wake_stern.png"])
         for target, image in images.items():
             self.assertEqual(png.read_png(palette.ART / target), image, f"{target} is the recipe's")

@@ -390,6 +390,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		return wasted_line(item.uses[use_index], body, target, target_name, text, locale)
 	if reason == ItemUser.Reason.CONDITION:
 		var missing := ItemUser.failed_condition(body, slot, use_index)
+		# efecto-entero: a use that wants a lit fire near (wild tobacco) says so.
+		if missing != null and missing.kind == ConditionData.Kind.LIT_FIRE_NEARBY and not missing.negate:
+			return text.refusal(&"need_fire", locale)
 		var is_tool: bool = missing != null and missing.kind == ConditionData.Kind.HAS_CAPABILITY and not missing.negate
 		var phrase: String = text.tool_phrase(missing.capability, locale) if is_tool else ""
 		if not phrase.is_empty():
@@ -844,6 +847,22 @@ func _show_dimming(force: bool) -> void:
 	dimming_passes += 1
 	for i: int in _views.size():
 		(_views[i] as StripSlot).set_dimmed(refused_now(i))
+		(_views[i] as StripSlot).set_cure(cures_now(i))
+
+
+## la-cura: whether slot `index` holds an item one of whose uses cures a status the player has now
+## (the sábila while they bleed or are burnt). It reads the statuses every peer has synced.
+func cures_now(index: int) -> bool:
+	if not _has_body():
+		return false
+	var item: ItemData = ItemUser.item_at(body, index)
+	if item == null:
+		return false
+	for use: ItemUseData in item.uses:
+		for effect: EffectData in use.effects:
+			if effect != null and effect.kind == EffectData.Kind.CURE_STATUS and body.meters.has_status(effect.status):
+				return true
+	return false
 
 
 # What the refusal check reads besides the inventory: being at sea, being down, the meters (whole

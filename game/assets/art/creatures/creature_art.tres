@@ -81,6 +81,32 @@ script = ExtResource("2_entry")
 foot_px = 3.0
 has_shadow = false
 
+[sub_resource type="Resource" id="Resource_hormigas"]
+script = ExtResource("2_entry")
+foot_px = 3.0
+has_shadow = false
+
+[sub_resource type="Resource" id="Resource_raya"]
+script = ExtResource("2_entry")
+foot_px = 3.0
+has_shadow = false
+water_line = true
+water_line_px = 9.0
+
+[sub_resource type="Resource" id="Resource_mosquitos"]
+script = ExtResource("2_entry")
+foot_px = 8.0
+has_shadow = false
+
+[sub_resource type="Resource" id="Resource_manzanillo"]
+script = ExtResource("2_entry")
+foot_px = 3.0
+
+[sub_resource type="Resource" id="Resource_jejenes"]
+script = ExtResource("2_entry")
+foot_px = 6.0
+has_shadow = false
+
 [sub_resource type="Resource" id="Resource_viejo"]
 script = ExtResource("2_entry")
 foot_px = 11.0
@@ -101,9 +127,14 @@ entries = Dictionary[StringName, Resource]({
 &"el_viejo": SubResource("Resource_viejo"),
 &"fisherman_dog": SubResource("Resource_dog"),
 &"gull_colony": SubResource("Resource_colony"),
+&"hormigas": SubResource("Resource_hormigas"),
 &"hutia": SubResource("Resource_hutia"),
+&"jejenes": SubResource("Resource_jejenes"),
+&"manzanillo_arbol": SubResource("Resource_manzanillo"),
 &"morena": SubResource("Resource_morena"),
+&"mosquitos": SubResource("Resource_mosquitos"),
 &"picua": SubResource("Resource_picua"),
+&"raya": SubResource("Resource_raya"),
 &"seagull": SubResource("Resource_gull"),
 &"stray_dog": SubResource("Resource_dog")
 })

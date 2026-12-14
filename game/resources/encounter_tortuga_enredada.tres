@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EncounterTuning" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/encounter_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/tortuga_enredada.png" id="2_float"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"tortuga_enredada"
+chance = 0.1
+stage_chance = 0.02
+min_stage = 1
+float_sprite = ExtResource("2_float")
+cheer = 10.0
+sorrow = 8.0
+gifts = Array[StringName]([&"net_tangled"])
+line_s = 3.5
+piece_name = PackedStringArray("la tortuga enredá", "the tangled turtle")
+taken_line = PackedStringArray("¡Libre! Se fue nadando y nos dejó la atarraya.", "Free! She swam off and left us the net.")
+lost_line = PackedStringArray("La tortuga se quedó enredá allá atrás...", "The turtle stayed tangled back there...")

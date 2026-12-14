@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="EncounterTuning" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/encounter_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/sea/naufrago.png" id="2_float"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"naufrago"
+chance = 0.12
+stage_chance = 0.02
+min_stage = 1
+float_sprite = ExtResource("2_float")
+cheer = 15.0
+sorrow = 20.0
+gifts = Array[StringName]([&"plastic_jug", &"rope", &"canned_food", &"cloth"])
+line_s = 3.5
+piece_name = PackedStringArray("el náufrago", "the castaway")
+taken_line = PackedStringArray("¡Súbelo, súbelo! Su balsa se fue a pique, pero él no.", "Pull him up, pull him up! His raft went down, but he didn't.")
+lost_line = PackedStringArray("Se quedó atrás... Que la Virgen lo acompañe.", "He fell behind... May the Virgin go with him.")

@@ -11,11 +11,9 @@ const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const VELA: StringName = &"raft_vela"
 const F := DataEnums.ChainFamily
 ## Found with the deterministic seeding (WeatherCycle.roll_seed, 2026-12-12): run seed 2's reef
-## (island 3) rolls the tarp sail; there its day-6 morning is calm and its day-7 morning brings the
-## trade wind.
+## (island 3) rolls the tarp sail. Re-pinned 2026-12-13 (el-caloron): the heat dome joined the reef
+## roll, so the test finds that reef's first calm morning and first trade-wind morning itself.
 const RUN_SEED: int = 2
-const CALM_DAY: int = 6
-const WIND_DAY: int = 7
 const DAYS: int = 30
 
 var settings_path: String = UserTmp.path("test_el_alisio_solo_settings.cfg")
@@ -56,6 +54,14 @@ func _morning(sky: WorldSky, day: int) -> StringName:
 	sky.clock.set_time(DayClock.DAY_START_S - 1.0, day)
 	sky.advance(2.0)
 	return sky.weather.current.id
+
+
+# The first day from 1 to DAYS whose morning roll on `sky` is `weather_id`, or 0.
+func _first_morning(sky: WorldSky, weather_id: StringName) -> int:
+	for day: int in range(1, DAYS + 1):
+		if _morning(sky, day) == weather_id:
+			return day
+	return 0
 
 
 func _fit(ids: Array) -> Array[StringName]:
@@ -108,12 +114,16 @@ func test_solo_reef_morning_brings_the_trade_wind_and_the_sail() -> void:
 	assert_eq(raft.fittings, _fit([VELA]), "the vela de lona fitted")
 	body.global_position = raft.global_position
 	var routes := shell.session.get_node("Routes") as IslandRoutes
-	assert_eq(_morning(WeatherManager.sky, CALM_DAY), &"calm", "day %d: a calm morning" % CALM_DAY)
+	var calm_day: int = _first_morning(WeatherManager.sky, &"calm")
+	var wind_day: int = _first_morning(WeatherManager.sky, &"brisa")
+	assert_gt(calm_day, 0, "the reef has a calm morning")
+	assert_gt(wind_day, 0, "and a trade-wind morning")
+	assert_eq(_morning(WeatherManager.sky, calm_day), &"calm", "day %d: a calm morning" % calm_day)
 	routes.discover_check()
 	assert_eq(routes.launch_route(_route(&"raft"), body).id, &"raft", "calm: the raft, sail or no sail")
 	shell.hud.refresh()
 	assert_false(shell.hud.weather_panel.visible, "calm: nothing named")
-	assert_eq(_morning(WeatherManager.sky, WIND_DAY), &"brisa", "day %d: the reef's morning brings the trade wind" % WIND_DAY)
+	assert_eq(_morning(WeatherManager.sky, wind_day), &"brisa", "day %d: the reef's morning brings the trade wind" % wind_day)
 	shell.hud.refresh()
 	assert_true(shell.hud.weather_panel.visible, "the weather window opens")
 	assert_eq(shell.hud.weather_label.text, "Brisa", "and names it")

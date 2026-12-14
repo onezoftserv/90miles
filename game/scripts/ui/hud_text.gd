@@ -14,7 +14,7 @@ const PATH: String = "res://resources/hud_text.tres"
 ## damage-feedback adds a use that would do nothing (inventory-hud "Uses that would do nothing"):
 ## several statuses to cure and none present, and a teammate who does not need it ("%s" is the
 ## name). One meter or one status has its own line (wasted_meters, wasted_statuses).
-const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other"]
+const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire"]
 ## The fixed lines: a required tool ("%s" is its phrase), the speed-up tool (the same), the
 ## head of a build site's missing inputs, the weight readout's label, a missing input with its
 ## count ("%s x%d"), a build's progress ("%d %%"), what the list says is carried of an input
@@ -36,7 +36,7 @@ const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"
 ## a-bordo adds the launch prompt's warning of who stays ashore: one companion named, two, or a count.
 ## primera-vez adds the first runs' "how to play" page: its header and its line, which takes the
 ## bound keys for walking, running, crouching, interacting and using the held item.
-const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count"]
+const LINES: Array[StringName] = [&"needs_tool", &"faster", &"missing", &"weight", &"count", &"percent", &"carried", &"weight_readout", &"decimal_point", &"close_note", &"watching", &"watching_dropped", &"watch_keys", &"cured", &"effect_cure", &"effect_and", &"effect_revive", &"effect_over", &"effect_delay", &"effect_useful", &"effect_give", &"effect_take", &"effect_route", &"effect_noise", &"effect_smoke", &"effect_drain", &"stage", &"no_strength", &"launch_day", &"launch_day_hint", &"launch_night", &"journey_mile", &"libreta_title", &"libreta_route", &"route_mile", &"route_land", &"route_at_sea", &"controls_header", &"controls_page", &"companion_stays", &"companions_stay", &"companions_stay_count"]
 ## The clock row's words (hud-clarity, ui-shell "Clock strip" and "Phase words"): the phase words
 ## ("Amanecer", "Mañana" 08-10, "Mediodía" 10-16, "Tarde" 16-18, "Atardecer", "Noche"), the day
 ## count ("Día %d") and the time left in in-game hours and minutes ("%dh", "%dm").

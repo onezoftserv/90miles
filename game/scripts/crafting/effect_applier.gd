@@ -27,15 +27,55 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
 	EffectData.Kind.GRANT_ROUTE,
+	EffectData.Kind.DRAIN_MULTIPLIER,
 ]
 
-## animo-tiers: the dice of a chance-gated APPLY_STATUS, 0 to 1; a test replaces it.
+## animo-tiers: the dice of a chance-gated APPLY_STATUS (and efecto-entero's roll groups), 0 to 1;
+## a test replaces it.
 static var roll: Callable = Callable()
 
 static var _warned: Dictionary[int, bool] = {}
 
 
 ## `target` is who a USE_TARGET effect hits (the actor when there is none).
+## efecto-entero "Rolled outcomes": `effects` with each roll group rolled once. The effects of one
+## positive `roll_group` are exclusive outcomes weighted by their `chance`: one roll picks at most
+## one of them (the weights' rest picks none). Effects with group 0 pass through in order; the kept
+## outcome stands where the group's first effect stood.
+static func rolled(effects: Array[EffectData]) -> Array[EffectData]:
+	var picked: Dictionary[int, EffectData] = {}
+	var rolled_groups: Dictionary[int, bool] = {}
+	for effect: EffectData in effects:
+		if effect == null or effect.roll_group <= 0 or rolled_groups.has(effect.roll_group):
+			continue
+		rolled_groups[effect.roll_group] = true
+		var dice: float = _dice()
+		var reach: float = 0.0
+		for other: EffectData in effects:
+			if other == null or other.roll_group != effect.roll_group:
+				continue
+			reach += other.chance
+			if dice < reach:
+				picked[effect.roll_group] = other
+				break
+	var out: Array[EffectData] = []
+	var placed: Dictionary[int, bool] = {}
+	for effect: EffectData in effects:
+		if effect == null:
+			continue
+		if effect.roll_group <= 0:
+			out.append(effect)
+		elif not placed.has(effect.roll_group):
+			placed[effect.roll_group] = true
+			if picked.has(effect.roll_group):
+				out.append(picked[effect.roll_group])
+	return out
+
+
+static func _dice() -> float:
+	return float(roll.call()) if roll.is_valid() else randf()
+
+
 static func apply(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> void:
 	var subject: PlayerBody = _subject(effect, actor, target)
 	if effect.delay_s > 0.0:
@@ -50,6 +90,9 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 	match effect.kind:
 		EffectData.Kind.METER_ADD:
 			_add_meter(effect, subject)
+		EffectData.Kind.DRAIN_MULTIPLIER:
+			# efecto-entero "Drain multipliers": the manchineel's thirst ×2 for 60 s.
+			EffectApplier.subject_of(effect, actor, target).meters.boost_drain(effect.meter, effect.multiplier, effect.duration_s)
 		EffectData.Kind.CURE_STATUS:
 			subject.meters.set_status(effect.status, false)
 		EffectData.Kind.APPLY_STATUS:
@@ -134,7 +177,8 @@ static func _apply_status(effect: EffectData, subject: PlayerBody) -> void:
 		return
 	if not effect.conditions.is_empty() and not ConditionCheck.all_hold(effect.conditions, subject):
 		return
-	if effect.chance < 1.0 and (float(roll.call()) if roll.is_valid() else randf()) >= effect.chance:
+	# A grouped outcome was rolled already, by `rolled`; its chance is its weight there.
+	if effect.roll_group <= 0 and effect.chance < 1.0 and _dice() >= effect.chance:
 		return
 	if effect.status == DataEnums.Status.HALLUCINATING:
 		subject.meters.take_vision_dose(effect.count, effect.duration_s)

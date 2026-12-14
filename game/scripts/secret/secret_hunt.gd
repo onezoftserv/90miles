@@ -83,6 +83,16 @@ func place_pieces(map_cell: Vector2i, compass_cell: Vector2i) -> bool:
 	return true
 
 
+## Host, el-cayo-real: lays the one piece a real run's island holds, `item_id` on `cell`; the map's
+## text, once it is taken, names `hint_kind` (where the compass lies, on a later island).
+func place_one(item_id: StringName, cell: Vector2i, hint_kind: StringName) -> void:
+	if session == null or not session.multiplayer.is_server():
+		return
+	if item_id == tuning.map_item_id:
+		compass_kind = hint_kind
+	_place(item_id, cell)
+
+
 ## Every peer: the host says the map was taken; show its text with the hint for `kind`.
 @rpc("authority", "call_local", "reliable")
 func show_map_text(kind: StringName) -> void:

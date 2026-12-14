@@ -253,6 +253,9 @@ var _last_harm: StringName = &""
 var _down_cause: StringName = &""
 ## Changes spread over time (seawater, poison), advanced by tick.
 var _timed: Array[MeterOverTime] = []
+## efecto-entero "Drain multipliers": per meter, the multiplier on its drain (x) and the seconds it
+## has left (y). Host only; advanced by tick. Thirst and hunger read it.
+var _drain_boosts: Dictionary[DataEnums.Meter, Vector2] = {}
 ## Effects waiting out their delay, and the seconds each has left (parallel arrays), advanced by tick.
 var _delayed_effects: Array[EffectData] = []
 var _delayed_left_s: Array[float] = []
@@ -361,8 +364,9 @@ func tick(delta: float, context: MeterContext) -> void:
 	_advance_timed(delta)
 	_advance_delayed(delta)
 	var stung: float = tuning.stung_thirst_factor if has_status(DataEnums.Status.STUNG) else 1.0
-	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * thirst_boost_factor * delta
-	hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * delta
+	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * thirst_boost_factor * drain_boost(DataEnums.Meter.THIRST) * delta
+	hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * drain_boost(DataEnums.Meter.HUNGER) * delta
+	_advance_drain_boosts(delta)
 	_soak(delta, context)
 	heat = _burnt_heat(_soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta)))
 	var morale_per_s: float = SurvivalRules.morale_rate(context, tuning)
@@ -406,6 +410,32 @@ func add(meter: DataEnums.Meter, amount: float, cause: StringName = &"") -> void
 		return
 	_add_raw(meter, amount, cause)
 	_update_states()
+
+
+## efecto-entero "Drain multipliers": `meter` drains `multiplier` times as fast for `duration_s`
+## seconds of ticks. A second one on the same meter keeps the stronger multiplier and the longer
+## time (two manchineels are not ×4). Thirst and hunger read it; other meters keep their drains.
+func boost_drain(meter: DataEnums.Meter, multiplier: float, duration_s: float) -> void:
+	if dead or multiplier <= 0.0 or duration_s <= 0.0:
+		return
+	var held: Vector2 = _drain_boosts.get(meter, Vector2(1.0, 0.0))
+	_drain_boosts[meter] = Vector2(maxf(held.x, multiplier), maxf(held.y, duration_s))
+
+
+## The multiplier on `meter`'s drain now (1 with none running).
+func drain_boost(meter: DataEnums.Meter) -> float:
+	var held: Vector2 = _drain_boosts.get(meter, Vector2(1.0, 0.0))
+	return held.x if held.y > 0.0 else 1.0
+
+
+func _advance_drain_boosts(delta: float) -> void:
+	for meter: DataEnums.Meter in _drain_boosts.keys():
+		var held: Vector2 = _drain_boosts[meter]
+		held.y -= delta
+		if held.y <= 0.0:
+			_drain_boosts.erase(meter)
+		else:
+			_drain_boosts[meter] = held
 
 
 ## Spreads `total` over `duration_s` seconds of ticks; instant when the duration is 0. A loss of

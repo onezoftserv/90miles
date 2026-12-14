@@ -9,11 +9,21 @@ static func can_start(route: RouteData, starter: PlayerBody) -> bool:
 	return ConditionCheck.all_hold(route.requirements, starter)
 
 
+## los-delfines-del-musico: `route`'s boarding radius in pixels for `party` (a living Músico draws
+## the dolphins closer: RouteData.board_radius_bonus).
+static func board_radius_px(route: RouteData, party: Array[PlayerBody]) -> float:
+	var backgrounds: Array[StringName] = []
+	for player: PlayerBody in party:
+		if is_instance_valid(player) and not player.meters.dead:
+			backgrounds.append(player.background_id)
+	return float(route.board_radius_for(backgrounds)) * PlayerBody.TILE_SIZE
+
+
 ## The riders among `candidates`, the sender first. Only living, standing players within the
 ## route's boarding radius of `anchor` can ride. An empty list when the sender cannot ride.
 static func riders(route: RouteData, sender: PlayerBody, candidates: Array[PlayerBody], anchor: Vector2) -> Array[PlayerBody]:
 	var none: Array[PlayerBody] = []
-	var radius_px: float = route.board_radius_tiles * PlayerBody.TILE_SIZE
+	var radius_px: float = board_radius_px(route, candidates)
 	if not _can_board(sender, anchor, radius_px):
 		return none
 	var nearby: Array[PlayerBody] = []

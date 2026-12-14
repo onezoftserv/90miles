@@ -68,6 +68,8 @@ enum Hazard {
 @export var hint_es: String = ""
 ## English counter hint, e.g. 'Tie down (rope), beach the raft'.
 @export var hint_en: String = ""
+## el-caloron: what each player says once when it starts, Spanish then English (empty: nothing).
+@export var start_line: PackedStringArray = PackedStringArray()
 
 @export_group("Kind")
 ## STATE (the one sky state), MODIFIER (overlay) or HAZARD (spawned).

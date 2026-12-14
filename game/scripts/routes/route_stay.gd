@@ -29,7 +29,7 @@ static func names(route: RouteData, sender: PlayerBody, run_session: CoopSession
 			candidates.append(other)
 	var anchor: Vector2 = sender.global_position
 	var riders: Array[PlayerBody] = RouteLauncher.riders(route, sender, candidates, anchor)
-	var radius_px: float = route.board_radius_tiles * PlayerBody.TILE_SIZE
+	var radius_px: float = RouteLauncher.board_radius_px(route, candidates)
 	for other: PlayerBody in candidates:
 		if other == sender or riders.has(other) or other.meters.dead:
 			continue

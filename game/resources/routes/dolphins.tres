@@ -36,6 +36,9 @@ requirements = Array[ExtResource("2_condition")]([SubResource("Resource_dawn"), 
 rider_requirements = Array[ExtResource("2_condition")]([SubResource("Resource_energy")])
 capacity_mode = 2
 board_radius_tiles = 6
+board_radius_bonus = Dictionary[StringName, int]({
+&"musico": 4
+})
 starter_kind = 4
 starter_id = &"dolphin_pod"
 discover_conditions = Array[ExtResource("2_condition")]([SubResource("Resource_seen_dawn"), SubResource("Resource_seen_clear")])

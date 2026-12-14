@@ -1,0 +1,124 @@
+extends GutTest
+## la-marea-roja with exactly 1 player, offline: one run in five has a red tide on its reefs; there
+## the seafood (cooked fish here) can poison, the player says the water smells of it, and any other
+## island clears it.
+
+const SESSION_SCENE: PackedScene = preload("res://scenes/net/coop_session.tscn")
+
+
+func after_each() -> void:
+	EffectApplier.roll = Callable()
+	NetManager.leave()
+
+
+func _layout(family: DataEnums.ChainFamily) -> IslandLayoutData:
+	var layout := IslandLayoutData.new()
+	layout.chain_family = family
+	return layout
+
+
+## The first run seed from 1 on that the tide strikes (or spares, with `strikes` false).
+func _seed(strikes: bool) -> int:
+	var tuning := MareaRoja.standard()
+	for run_seed: int in range(1, 500):
+		if tuning.strikes(run_seed) == strikes:
+			return run_seed
+	return 0
+
+
+func _solo(run_seed: int) -> Array:
+	NetManager.start_solo()
+	WeatherManager.stop()
+	var session := SESSION_SCENE.instantiate() as CoopSession
+	session.terrain = GridTerrain.new()
+	session.climate = ClimateState.new()
+	add_child_autofree(session)
+	session.start()
+	await wait_process_frames(2)
+	session.world_state["run_seed"] = run_seed
+	var body := session.body(CoopSession.HOST_ID)
+	body.player_input.enabled = false
+	body.set_physics_process(false)
+	for slot: InventorySlot in body.inventory.slots:
+		slot.clear()
+	body.meters.hunger = 40.0
+	return [session, body]
+
+
+func _eat(body: PlayerBody, id: StringName) -> void:
+	body.inventory.add(id, 1)
+	for i: int in body.inventory.slots.size():
+		if body.inventory.slots[i].item_id == id:
+			assert_true(ItemUser.use(body, i, 0), "eats the %s" % id)
+			return
+	fail_test("no %s in the strip" % id)
+
+
+func test_about_one_run_in_five_and_never_seed_zero() -> void:
+	var tuning := MareaRoja.standard()
+	assert_false(tuning.strikes(0), "an island as drawn has no red tide")
+	var hit: int = 0
+	for run_seed: int in range(1, 1001):
+		if tuning.strikes(run_seed):
+			hit += 1
+	assert_between(hit, 150, 250, "about a fifth of runs")
+
+
+func test_only_the_reefs_carry_it() -> void:
+	var tuning := MareaRoja.standard()
+	var red: int = _seed(true)
+	assert_true(tuning.covers(_layout(DataEnums.ChainFamily.REEF), red), "a reef on a red-tide run")
+	assert_false(tuning.covers(_layout(DataEnums.ChainFamily.COAST), red), "not the coast cay")
+	assert_false(tuning.covers(_layout(DataEnums.ChainFamily.REEF), _seed(false)), "not on a clean run")
+	var secret := _layout(DataEnums.ChainFamily.REEF)
+	secret.off_graph = true
+	assert_false(tuning.covers(secret, red), "never an off-graph island")
+
+
+func test_solo_on_a_red_reef_cooked_fish_can_poison() -> void:
+	var parts: Array = await _solo(_seed(true))
+	var session: CoopSession = parts[0]
+	var body: PlayerBody = parts[1]
+	MareaRoja.mark(session, _layout(DataEnums.ChainFamily.REEF))
+	assert_true(session.run_record.has_flag(MareaRoja.FLAG), "the reef is under the red tide")
+	EffectApplier.roll = func() -> float: return 0.5
+	_eat(body, &"fish_cooked")
+	assert_true(body.meters.has_status(DataEnums.Status.POISON), "red-tide fish poisons, cooked or not")
+	assert_gt(body.meters.hunger, 40.0, "and still feeds")
+
+
+func test_solo_off_the_red_reef_the_fish_is_clean() -> void:
+	var parts: Array = await _solo(_seed(true))
+	var session: CoopSession = parts[0]
+	var body: PlayerBody = parts[1]
+	MareaRoja.mark(session, _layout(DataEnums.ChainFamily.REEF))
+	MareaRoja.mark(session, _layout(DataEnums.ChainFamily.COAST))
+	assert_false(session.run_record.has_flag(MareaRoja.FLAG), "the next island clears it")
+	EffectApplier.roll = func() -> float: return 0.0
+	_eat(body, &"fish_cooked")
+	assert_false(body.meters.has_status(DataEnums.Status.POISON))
+
+
+func test_solo_crabs_stay_safe_in_the_red_tide() -> void:
+	var parts: Array = await _solo(_seed(true))
+	var session: CoopSession = parts[0]
+	var body: PlayerBody = parts[1]
+	MareaRoja.mark(session, _layout(DataEnums.ChainFamily.REEF))
+	EffectApplier.roll = func() -> float: return 0.0
+	_eat(body, &"crab_cooked")
+	assert_false(body.meters.has_status(DataEnums.Status.POISON), "crab is not touched by the tide")
+
+
+func test_solo_the_player_smells_it_once() -> void:
+	var parts: Array = await _solo(_seed(true))
+	var session: CoopSession = parts[0]
+	var watch := MareaWatch.new()
+	add_child_autofree(watch)
+	watch.bind(session, CoopSession.HOST_ID, null)
+	assert_eq(watch.last_line, "", "nothing before the tide")
+	MareaRoja.mark(session, _layout(DataEnums.ChainFamily.REEF))
+	watch.step()
+	assert_string_contains(watch.last_line, "marea roja")
+	watch.last_line = ""
+	watch.step()
+	assert_eq(watch.last_line, "", "said once")

@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="MareaRoja" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/marea_roja.gd" id="1_marea"]
+
+[resource]
+script = ExtResource("1_marea")
+chance = 0.2
+families = Array[int]([3])

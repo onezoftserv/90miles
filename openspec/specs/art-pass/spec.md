@@ -1208,3 +1208,75 @@ The solar still SHALL be drawn from a sheet of its own, built from a hand source
 - **GIVEN** a single offline player's still that has counted 160 s of sun
 - **WHEN** it is drawn
 - **THEN** it draws `one_drip` from its sheet, and its cups and its count of sun are what they were
+
+### Requirement: Every companion reads as themselves
+Each of the nine companions SHALL wear a head part of their own, worn by no other look and not offered in the lobby, shown in every frame drawn of them (standing, portrait, seated, swimming, downed, dead). Each companion's clothing SHALL read apart from the four player slots, the soldiers' uniform and every other companion. No head carries an ethnic marker or an emblem. Drawing only: no rule changes.
+
+#### Scenario: Yunior on his cay, solo
+- **GIVEN** one offline player on the coast cay where Yunior hides
+- **WHEN** his figure is drawn and the player talks to him
+- **THEN** the figure shows every pixel of his own head part, and the talk panel's portrait is the same frame
+
+#### Scenario: No companion wears the soldiers' cap
+- **WHEN** Yusnavy and Tomás are drawn in any pose
+- **THEN** each shows his own head part, and at least half of the pixels it draws differ from every soldier's and every player slot's frame in that pose
+
+#### Scenario: Six heads apart from the other companions
+- **WHEN** any of Yusnavy, Tania, Marisol, Alfredo, Tomás or Yunior is drawn in a pose
+- **THEN** at least half of the pixels of their head part differ from each other companion's frame in that pose
+
+#### Scenario: Nine companions apart from the slots
+- **WHEN** a companion's clothing ramp is compared with the four slot ramps, the soldiers' uniform and the other eight companions' ramps
+- **THEN** its highlight and base are no slot or uniform colour, and its base differs from every slot's mid tone and every other companion's base by at least 30° of hue or a contrast ratio of at least 1.3:1
+
+#### Scenario: The recipe rebuilds the six heads
+- **WHEN** the companions tool runs from its recipe with no pack present
+- **THEN** it writes the six tracked head parts byte for byte
+
+### Requirement: Yunior is drawn as a boy
+Yunior SHALL be drawn on a boy's figure: his head 3 px lower than a grown figure's in the walk and swim frames, over the same feet and footprint, shorter in every pose, with every made cell following the boy's pose rules. Each look part SHALL name the figure it is drawn for, and a part drawn for another figure than its body's SHALL be reported. No other look and no lobby choice wears the boy's parts. Drawing only.
+
+#### Scenario: Yunior on his cay, solo
+- **GIVEN** one offline player on the coast cay where Yunior hides
+- **WHEN** his figure is drawn and the player talks to him
+- **THEN** his frame is drawn on the boy's body, its head 3 px lower than the grown body's over the same feet, and the talk panel's portrait is the same frame
+
+#### Scenario: Every pose by the boy's rules
+- **WHEN** a part drawn for the boy's figure is built or checked
+- **THEN** each crouch, swim, downed and dead cell equals its walk cell under the boy's rules, and the grown rules give a different sheet
+
+#### Scenario: The boy is the grown figure shrunk
+- **WHEN** a boy part is compared with the grown part it comes from
+- **THEN** each walk frame is the grown frame with three torso rows taken out, one row higher on a raised frame, and its feet rows are unchanged
+
+#### Scenario: A part on the wrong figure
+- **WHEN** a look puts a grown part on the boy's body, or a boy part on a grown body
+- **THEN** the composed look lists the mismatch among its fallbacks
+
+#### Scenario: The recipe rebuilds the boy
+- **WHEN** the companions tool runs from its recipe with no pack present
+- **THEN** it writes the boy's body, his outfit and his head byte for byte
+
+### Requirement: Marisol is drawn seven months pregnant
+Marisol SHALL be drawn on a panza figure: the grown woman with a belly laid on every walk frame. In profile it SHALL stand 2 px in front of her waist at rest, never behind a grown woman's front, behind an arm swung in front, and on her lap when seated. From the front her shirt's hem SHALL dip over it, and from behind she is the grown woman. Her parts SHALL name that figure, and no other look or lobby choice wears them. Drawing only.
+
+#### Scenario: Marisol on the sandbar, solo
+- **GIVEN** one offline player, and a run whose companion lot stands Marisol under her palm on the sandbar
+- **WHEN** her figure is drawn
+- **THEN** it is her own look on the panza figure, her shirt's hem dips over the belly from the front, and in profile the belly stands 2 px in front of a grown woman's front
+
+#### Scenario: Only the belly changes
+- **WHEN** a panza part is compared with the grown part it comes from
+- **THEN** every changed walk pixel is a pixel of the recipe's belly moved by its frame's bob, no pixel of a swung arm changes, and the frames from behind are the grown ones
+
+#### Scenario: Seated
+- **WHEN** her crouch cells are drawn
+- **THEN** the belly rests on her lap at least 2 px in front of a seated grown woman, and her knees and feet are the grown ones
+
+#### Scenario: A part on the wrong figure
+- **WHEN** a look mixes a panza part with a grown part
+- **THEN** the composed look lists the mismatch among its fallbacks
+
+#### Scenario: The recipe rebuilds her
+- **WHEN** the companions tool runs from its recipe with no pack present
+- **THEN** it writes her body, her outfit and her headwrap byte for byte
