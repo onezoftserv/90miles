@@ -22,14 +22,15 @@ const SHEETS: Dictionary = {
 	SHORE_TILES: ["res://assets/art/sea/foam.png", "res://assets/art/sea/foam_still.png"],
 	DECAL_TILES: ["res://assets/art/terrain/tide_pool.png", "res://assets/art/decals/shade.png", "res://assets/art/decals/pebbles.png"],
 }
-## Tiles per sheet: a corner set has 16 masks and 4 variants; plain.png 16 shapes of
+## Tiles per sheet: a corner set has 16 masks and 4 variants, and the sand and the dune 8 slope
+## pieces after them (art-rampas); plain.png 16 shapes of
 ## 9 terrains and the rock's 3 full-tile variants; a shore sheet the 65 pairs of an own mask inside a sand mask that has a shore;
-## foam.png 8 frames of the 15 masks that have a shore, and foam_still.png the same 8 alike
-## (art-terrain-polish D2); shade.png 16 masks and 3 spots, then the hut shade's 3 depth bands of
+## foam.png 8 frames of the 15 masks that have a shore and of the 8 slope pieces, and foam_still.png
+## the same 8 alike (art-terrain-polish D2); shade.png 16 masks and 3 spots, then the hut shade's 3 depth bands of
 ## 15 masks each (mask 0 covers nothing; art-prop-polish D5).
 const TILE_COUNTS: Dictionary = {
-	TERRAIN_TILES: [20, 20, 24, 147, 65, 195, 585],
-	SHORE_TILES: [120, 120],
+	TERRAIN_TILES: [28, 28, 24, 147, 65, 195, 585],
+	SHORE_TILES: [184, 184],
 	DECAL_TILES: [1, 64, 4],
 }
 
