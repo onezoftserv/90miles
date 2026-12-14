@@ -69,3 +69,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: alacran.png (the alacrán under its stone, four 16x16 cells drawn by hand: a flat grey loose stone with a dark gap under one edge, the same stone with the tip of a tail showing at the gap, then two of the scorpion out beside its tipped stone, a brown banded body, the tail curled up over its back to the sting, the pincers open); alacran_frames.tres
+
+Work: 90 Millas iguana (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana.png (the Bahamas iguana, seven 16x16 cells drawn by hand side-on: a grey-green lizard with an olive back, brown bands, a spiked crest, a pale jowl and its tail to the ground; two standing with the head bobbing, two walking, flat basking with the eye shut, at bay with the head up, the jaws open on red and the dewlap out, and pressed flat with the eye wide); iguana_frames.tres

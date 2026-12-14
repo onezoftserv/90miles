@@ -5,7 +5,7 @@ extends GutTest
 ## islands, the generated chains and their POIs, the shore's salt and net, buried caches, tide-cave
 ## chambers, heavy finds, found pages, squall coconuts, the secret cay, the puntos start items, the
 ## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, the identify game's
-## plants (fruta-roja), creature loot,
+## plants (fruta-roja), creature loot (spawn rules and the creature posts),
 ## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
 ## spawn rule lays once his favour is asked (las-nasas), Caridad's charts at her lesson's first find
 ## (la-leccion), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
@@ -22,8 +22,6 @@ extends GutTest
 ## Items with no source yet, each with the change it waits on. An entry that has a source now, or
 ## names no item, fails test_waits_on_is_current, so this list only ever shrinks.
 const WAITS_ON: Dictionary[StringName, String] = {
-	# No iguana and no raw iguana exist yet; once one does, the fire roasts it (a-la-brasa).
-	&"iguana_cooked": "content-batch-2 (the iguana and its loot)",
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
@@ -368,6 +366,10 @@ func _from_creatures(found: Dictionary[StringName, String], early: bool) -> void
 		var trail := load(TrailTuning.PATH) as TrailTuning
 		if trail.island_chance > 0.0 and trail.catch_weight > 0.0:
 			appears[trail.catch_creature_id] = true
+		# la-iguana: what the creature posts stand (the keys' iguanas) is met in a run too.
+		for post: CreaturePostRule in CreaturePostTable.standard().rules:
+			if post != null and post.chance > 0.0:
+				appears[post.creature_id] = true
 	for creature_id: StringName in _content.list_ids(&"creatures"):
 		var creature := _content.get_entry(&"creatures", creature_id) as CreatureData
 		if creature == null:

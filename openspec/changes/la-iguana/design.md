@@ -50,7 +50,7 @@ A blow it survives (`on_struck`) makes it notice the striker for its `retreat_ti
 
 ### D9. Posts, last in the table
 
-There is one creature post row: `iguana`, chance 1, chains `rock_colony` and `storm_family`, terrain ROCK, DUNE and SCRUB, 2–3 posts, at least 6 tiles walked from the landing, clear by 3 tiles. It is appended after the quarry's scorpions, because rules roll in table order and every rule draws its dice on every island, so no other post moves (la-piedra "Posts round a POI"). The storm key's "no creatures" (el-ciclon) ends here: the iguana is in the bestiary for it, and it never chases anyone through the hurricane. The quarry keeps its scorpions, and its iguanas stand on the rest of the rock.
+There is one creature post row: `iguana`, chance 1, chains `rock_colony` and `storm_family`, terrain ROCK, DUNE and SCRUB, 2–3 posts, at least 6 tiles walked from the landing, clear by 3 tiles. It is appended after the quarry's scorpions, because rules roll in table order and every rule draws its dice on every island, so no other post moves (la-piedra "Posts round a POI"). `docs/ISLANDS.md` says the storm key has no creatures (el-ciclon), but the posts every cay gets (a crab nest, gulls, a stray dog) stand there too; the line is corrected. The iguana is its first creature of its own: the bestiary puts it there, and it never chases anyone through the hurricane. The quarry keeps its scorpions, and its iguanas stand on the rest of the rock.
 
 ### D10. Art
 
@@ -62,7 +62,7 @@ The sight line is under 70 characters with no swear words (the album tests). The
 
 ### D12. Food
 
-`iguana_raw` copies raw hutía's rule: 20 hunger, a 30% chance of a 30 s sick spell, 2 s to eat. It cooks into the existing `iguana_cooked` (35) in 25 s, and the pot reads it as `carne`. The bestiary's "food 30" and the item list's cooked 35 are read as the review did: one is raw, one cooked. The snare does not catch it overnight: it sleeps in the rock and does not wander onto traps.
+`iguana_raw` copies raw hutía's rule: 20 hunger, a 30% chance of poison that takes 20 health over 30 s, 2 s to eat. It cooks into the existing `iguana_cooked` (35) in 25 s, and the pot reads it as `carne`. The bestiary's "food 30" and the item list's cooked 35 are read as the review did: one is raw, one cooked. The snare does not catch it overnight: it sleeps in the rock and does not wander onto traps.
 
 ### D13. Run bot
 
@@ -80,7 +80,7 @@ The sight line is under 70 characters with no swear words (the album tests). The
 
 - **The noon band is narrow (6 px).** A walker reaches it in 0.09 s, so the natural approach is a crouch-walk. If playtests find it fiddly, raise `midday_factor`'s effect (say 0.4) in data.
 - **An iguana cornered by someone walking past** bites them once or twice (8 each). That is the bestiary's danger. The bot steps away from one at bay.
-- **Storm key "no creatures" ends.** It is recorded in `docs/ISLANDS.md`. During the hurricane an iguana keeps to its rock, and the wind pushes only players.
+- **The storm key's creatures.** `docs/ISLANDS.md` gets the iguanas and loses its "no creatures". During the hurricane an iguana keeps to its rock, and the wind pushes only players.
 - **Bands** move only through bites and the bot's detours. Measured below.
 
 ## Bands

@@ -2,7 +2,7 @@
 
 ## Why
 
-`docs/BESTIARY.md` row 27 lists the iguana on the rocky key and the storm key: passive by day, it bites if cornered, it is food, and the counter is to come up from behind at noon, when it is sluggish. `TASKS.md` still lists it among the creatures to build, and `iguana_cooked` has sat in the item list since content-batch-3 with no raw iguana and no way to get one. The rocky key has no game to hunt, and the storm key has no creatures at all. Today the only shy prey is the hutía, and its brain (`PassiveFlee`) has no blind side, takes no notice of the hour and never fights back.
+`docs/BESTIARY.md` row 27 lists the iguana on the rocky key and the storm key: passive by day, it bites if cornered, it is food, and the counter is to come up from behind at noon, when it is sluggish. `TASKS.md` still lists it among the creatures to build, and `iguana_cooked` has sat in the item list since content-batch-3 with no raw iguana and no way to get one. The rocky key has no game to hunt, and the storm key has only what every cay gets from the posts (a crab nest, gulls, a stray dog). Today the only shy prey is the hutía, and its brain (`PassiveFlee`) has no blind side, takes no notice of the hour and never fights back.
 
 ## What Changes
 
@@ -13,8 +13,8 @@
   - `midday_factor`: from 10:00 to 16:00 its sight, its speed and how often it looks round shrink to this share (half for the iguana), and it rests in a new state, BASK. At noon, from behind, a walker can get within reach of the catch unnoticed, and at no other hour or side can they.
   - `notices_crouching`: crouching, crawling or diving hides a player from the hutía, but not from the iguana. Its counter is the side and the hour, not the crouch.
   - A creature of this brain that has damage turns at bay when cornered (no step left to take), a new state BAY. It does not cower. It faces the nearest player it notices, winds up for 0.5 s while they are within its reach, and bites (8 health, the cause `iguana`). It then rests 1.5 s, and flees again as soon as a way opens. Tired at its leash, it still cowers and does not bite. A blow from someone it had not noticed makes it notice them.
-- **Where it lives.** A creature post rule, appended last so no other island's posts move, stands 2–3 iguanas on rock, dune or scrub on every rocky key (standard or quarry) and every storm key, at least 6 tiles walked from the landing. They are the storm key's first creatures.
-- **Food.** A new item `iguana_raw`: 20 hunger raw, with the same 30% chance of a 30 s sick spell as raw hutía. It cooks into the existing `iguana_cooked` (35 hunger) in 25 s at a fire, and the pot takes it as meat.
+- **Where it lives.** A creature post rule, appended last so no other island's posts move, stands 2–3 iguanas on rock, dune or scrub on every rocky key (standard or quarry) and every storm key, at least 6 tiles walked from the landing. They are the storm key's first creatures of its own.
+- **Food.** A new item `iguana_raw`: 20 hunger raw, with the same 30% chance as raw hutía of poison (20 health over 30 s). It cooks into the existing `iguana_cooked` (35 hunger) in 25 s at a fire, and the pot takes it as meat.
 - **Seen and noted.** Its album sight line ("It has seen more rafts than you have"), codex text and hint, and its libreta note. The note's perk marks an iguana while it basks.
 - **Drawn.** A side-on hand-drawn sheet: idle, move, bask (flat, eyes shut), bay (head up, jaws open) and cower, mirrored by its synced facing, so every peer sees which way it looks. A hand-drawn raw iguana icon.
 - **The run bot** steps away from an iguana at bay, as from a pinching crab, and does not hunt iguanas (it does not hunt hutías either). The rocky key's and the storm key's bands are measured with iguanas against without (a table switch that leaves out a post rule's creature).
@@ -29,7 +29,6 @@ None.
 
 - `creatures-ai`: the iguana; the shy-prey brain's blind side, noon, crouch rule and cornered bite as data; the iguana's posts.
 - `crafting-inventory`: raw iguana (food, its cooked form, the pot).
-- `island-generation`: the storm key and the rocky key now hold iguanas.
 - `art-pass`: the iguana's frames and the raw iguana icon.
 - `ui-shell`: the iguana's album line and libreta note.
 

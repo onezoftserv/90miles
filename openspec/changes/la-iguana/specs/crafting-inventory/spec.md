@@ -3,12 +3,12 @@
 ## ADDED Requirements
 
 ### Requirement: Raw iguana
-Raw iguana (`iguana_raw`, the iguana's loot) SHALL be a food eaten in 2 s for 20 hunger (and the meal's energy), with the same 30% chance as raw hutía of a sick spell of 30 s. It weighs 1, stacks by 2, and becomes cooked iguana (35 hunger, `docs/ITEMS.md`) after 25 s at a fire, so cooking it needs no recipe. The pot takes it as meat, as it takes raw hutía. A solo player catches, cooks and eats it alone.
+Raw iguana (`iguana_raw`, the iguana's loot) SHALL be a food eaten in 2 s for 20 hunger (and the meal's energy), with the same 30% chance as raw hutía of poison that takes 20 health over 30 s. It weighs 1, stacks by 2, and cooks into cooked iguana (35 hunger, `docs/ITEMS.md`) in 25 s at a fire, so cooking it needs no recipe. The pot takes it as meat, as it takes raw hutía. A solo player catches, cooks and eats it alone.
 
 #### Scenario: Solo, raw or roasted
-- **GIVEN** one offline player with hunger 40 holding 2 raw iguanas, beside a lit fire
-- **WHEN** they eat one raw and leave the other at the fire for 25 s
-- **THEN** hunger is 60 after the first, and the second has become cooked iguana, which gives 35 hunger with no sick spell
+- **GIVEN** one offline player holding 2 raw iguanas
+- **WHEN** they eat one raw, and the other's cooking is read
+- **THEN** the first gives 20 hunger with a 30% chance of the poison, and the other cooks into cooked iguana in 25 s at a fire, which gives 35 hunger and never poisons
 
 #### Scenario: Into the pot
 - **GIVEN** a pot on a lit fire and one offline player with a raw iguana in hand

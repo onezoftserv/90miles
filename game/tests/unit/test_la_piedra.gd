@@ -275,7 +275,10 @@ func test_the_gulls_roost_round_the_colony() -> void:
 		var mine: Array[Dictionary] = CreaturePosts.pick(built, table, INDEX, CreaturePosts.stream(seed_value, island.layout.id), [], CHAIN)
 		var other: Array[Dictionary] = CreaturePosts.pick(built, table, INDEX, CreaturePosts.stream(seed_value, island.layout.id), [], &"reef_traps")
 		assert_eq(mine.slice(0, other.size()), other, "seed %d: the other rules roll the same" % seed_value)
-		var roost: Array[Dictionary] = mine.slice(other.size())
+		var roost: Array[Dictionary] = []
+		for post: Dictionary in mine.slice(other.size()):
+			if post["id"] != &"iguana":
+				roost.append(post)
 		assert_between(roost.size(), 3, 4, "seed %d: three or four colonies on the rocky key alone" % seed_value)
 		for k: int in roost.size():
 			var cell: Vector2i = roost[k]["cell"]
