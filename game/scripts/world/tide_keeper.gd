@@ -93,6 +93,11 @@ var king: bool = false
 ## la-marea-baja: whether this island's layout is one the king tide covers (set by `furnish`; true
 ## for a keeper set up by hand, as the tests do).
 var king_ground: bool = true
+## los-charcos: the tide pools of this island (the layout's own), and on the host how many catches
+## the low tides have left in them and how many the high tides took back (tests read them).
+var pools: Array[Vector2i] = []
+var pool_laid_count: int = 0
+var pool_taken_back_count: int = 0
 ## Host: the pick-ups and pit stashes the king tide has washed away (tests read it).
 var washed_count: int = 0
 ## las-noventa-millas: whether this island floods instead of turning the day's tide.
@@ -119,8 +124,11 @@ var _warn: int = 0
 var _was_king: bool = false
 var _nav: CreatureNav = null
 var _flood_set: Dictionary[Vector2i, bool] = {}
+var _pool_catch: Dictionary[Vector2i, Node] = {}
 var _flood_marked: bool = false
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
+## los-charcos: the pools' own dice, so the cache's rolls stay as they were.
+var _pool_dice: RandomNumberGenerator = RandomNumberGenerator.new()
 
 
 ## Every peer: the tide of the island `built` from `layout`, the journey's island number
@@ -157,6 +165,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 	_built = built
 	_seed = chamber_seed
 	_dice.seed = chamber_seed
+	_pool_dice.seed = chamber_seed + 1
 	z_index = -1
 	live = GridTerrain.new()
 	live.cells = built.terrain.cells.duplicate()
@@ -171,6 +180,7 @@ func setup(session: CoopSession, built: IslandLayout, chamber_seed: int, with_tu
 		band = TideBand.cells(built, tuning.band_tiles)
 		chamber = TideBand.chamber(built, tuning, chamber_seed)
 		mark = TideBand.mark_cell(built, chamber)
+		pools = built.tide_pools.duplicate()
 		# la-marea-baja: the band is the sea's at high tide, so nothing is built on it.
 		for cell: Vector2i in band:
 			live.tidal[cell] = true
@@ -505,9 +515,39 @@ func _apply(now_low: bool, first: bool, turned_now: bool = true) -> void:
 			_unstick()
 		if turned_now and not first and not low:
 			_catch_players()
+		if turned_now and not first:
+			_turn_pools()
 	queue_redraw()
 	if turned_now:
 		turned.emit(low)
+
+
+# los-charcos, host: a low tide (that the king tide does not hold back) may leave a catch in each
+# empty tide pool; the high tide takes back every catch nobody picked up.
+func _turn_pools() -> void:
+	if pools.is_empty() or _session == null or not is_instance_valid(_session) or not _session.has_method(&"spawn_pickup"):
+		return
+	if not low:
+		for cell: Vector2i in _pool_catch.keys():
+			var left: Node = _pool_catch[cell]
+			if is_instance_valid(left) and not left.is_queued_for_deletion():
+				left.queue_free()
+				pool_taken_back_count += 1
+		_pool_catch.clear()
+		return
+	if king or tuning.pool_catch_chance <= 0.0 or tuning.pool_catch_id.is_empty():
+		return
+	for cell: Vector2i in pools:
+		var held: Node = _pool_catch.get(cell, null)
+		if held != null and is_instance_valid(held) and not held.is_queued_for_deletion():
+			continue
+		var chance: float = float(roll.call()) if roll.is_valid() else _pool_dice.randf()
+		if chance >= tuning.pool_catch_chance:
+			continue
+		var item: Node = _session.call(&"spawn_pickup", tuning.pool_catch_id, maxi(tuning.pool_catch_count, 1), IslandLayout.cell_center(cell))
+		if item != null:
+			_pool_catch[cell] = item
+			pool_laid_count += 1
 
 
 # Host: the island's creature spawner is made after this keeper; once it is there its grids take
