@@ -64,7 +64,9 @@ static func drawn_layout(layout: IslandLayoutData, index: int, run_seed: int) ->
 ## el-caserio: the variant `variant`'s layout standing as the handmade island `layout`: a copy of it
 ## with the island's id and the variant on its meta, made once per island and variant and kept (the
 ## dressing cache keys a layout by instance, and a worker thread dresses the copy it is handed), or
-## `layout` itself when the variant is not drawn whole. Main thread only.
+## `layout` itself when the variant is not drawn whole. The copy takes the island's place in the run
+## as well as its id: its next island, family, off-graph and secret flags are the island's, and it
+## lists no variants of its own. Main thread only.
 static func layout_as(layout: IslandLayoutData, variant: ChainVariantData) -> IslandLayoutData:
 	if layout == null or variant == null or variant.layout == null:
 		return layout
@@ -73,6 +75,11 @@ static func layout_as(layout: IslandLayoutData, variant: ChainVariantData) -> Is
 	if made == null:
 		made = variant.layout.duplicate(false) as IslandLayoutData
 		made.id = layout.id
+		made.next_island = layout.next_island
+		made.chain_family = layout.chain_family
+		made.off_graph = layout.off_graph
+		made.secret = layout.secret
+		made.variants = [] as Array[ChainVariantData]
 		made.set_meta(META, variant.id)
 		_drawn[key] = made
 	return made
