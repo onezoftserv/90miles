@@ -60,7 +60,7 @@ See proposal.md for why. What the code holds today:
 
 **D14. Limits on any effect.** `EffectApplier.apply` claims a limited effect through the session's `RunRecord` before applying it, keyed by the effect (its resource path, or its instance for an unsaved one) and the player it lands on, with the sky's day; a refused claim skips only that effect. No session (a unit test's bare body): it applies. No shipped effect sets a limit, so only the steak is limited.
 
-**D15. Weight.** 0.5 against the standard's 1.0, as the quarry and the resort: about one coast cay in three.
+**D15. Weight.** 0.5 against the standard's 1.0, as the quarry and the resort: measured, 110 of 400 seeds at island 2 draw the village (about one coast cay in four).
 
 **D16. Art.** `casa_pescador.png` (48×48) from the family's house: walls repainted faded sea-green, the zinc roof rustier, the door an open dark doorway, a net on the side shed; `casa_pescador.tscn` as `casa_familia.tscn`. `pozo_oxidado.png` (24×24) from the lighthouse well's empty frame: the frame rust-red, the water murky. The dock is the decor `muelle`, a look on the lighthouse dock's texture. Icons for the three items. All through `tools/art` with hand sources in the fixes folder.
 
@@ -74,3 +74,18 @@ See proposal.md for why. What the code holds today:
 - [Tests that ran on a real seed's coast cay] → with one coast cay in three now the village, a test that needs the bunker on a real seed pins the standard; the run bot's tests are checked seed by seed.
 - [Parts always lying there] → the village holds more nails, drums and rope than the bunker even without the car; the bands measure it.
 - [A client with another version] → it builds the host's village from the text, as it does any dressed island.
+
+## Run bot and bands
+
+**Run bot (5.1).** Careful bot (`attentive --sight=11`), party 1, the village pinned, seeds 1–3: lost to thirst, won, lost to a crab raid. Its coast cay stays ran 455, 403 and 557 s, about the bunker's; no agent stuck in a house or at the well, so no rule was added (D17 as planned).
+
+**Bands (5.2).** Frozen copy at 98b1901a, paired by seed, the village pinned (V) against the bunker pinned (S, `--variant=coast_cay:`); 40 seeds a lane, 20 for four players and the novice.
+
+| Lane | Village | Bunker | Sign test |
+|---|---|---|---|
+| careful (`attentive --sight=11`), 1 player | 22/40 (55%) | 19/40 (48%) | p 0.38 |
+| veteran (`--meta=0`) | 18/40 (45%) | 24/40 (60%) | p 0.07 |
+| careful, 4 players | 8/20 (40%) | 10/20 (50%) | p 0.73 |
+| novice | 0/20 | | |
+
+All in band (careful 35–55%, veteran at most 65%, novice at most 15%), so nothing is tuned (D18). Thirst stays the main loss on both. The village's coast cay stays ran about the bunker's (careful 427 s vs 414 s, veteran 164 vs 146 s) with the same lowest thirst there (29, 78). The veteran's gap is not significant and the careful lane leans the other way. One four-player village run stalled at the deadline after 13 captures: the known four-player capture loop, not the village.

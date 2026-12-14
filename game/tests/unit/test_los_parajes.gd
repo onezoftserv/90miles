@@ -36,6 +36,7 @@ func after_each() -> void:
 	WeatherManager.stop()
 	get_tree().paused = false
 	NetManager.leave()
+	ChainVariants.unpin_all()
 	_forget()
 
 
@@ -162,6 +163,8 @@ func test_seed_zero_keeps_the_islands_as_drawn() -> void:
 
 
 func test_resolve_dresses_a_handmade_island_from_the_run_seed() -> void:
+	# el-caserio: the coast cay's standard, whatever a run seed's variant draw (this reads the dressing).
+	ChainVariants.pin(COAST, &"")
 	var resolved: Dictionary = IslandSource.resolve(COAST, 2, 7)
 	assert_true(resolved["dressed"])
 	assert_false(resolved["chain"])
