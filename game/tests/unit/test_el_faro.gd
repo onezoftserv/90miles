@@ -173,7 +173,7 @@ func test_island_four_offers_the_reef_and_the_lighthouse() -> void:
 			lighthouse_first += 1
 	assert_gte(lighthouse_offered, 150, "the lighthouse is dealt often")
 	assert_gte(lighthouse_first, 70, "and comes first often")
-	# el-ciclon: island 5 forks too (the reef or the storm key).
+	# el-ciclon and el-carguero: island 5 forks too (two of the reef, the storm key and the shipwreck reef).
 	for index: int in [1, 2, 6]:
 		assert_false(Journey.is_fork(index, 1), "island %d is a fixed stop" % index)
 
