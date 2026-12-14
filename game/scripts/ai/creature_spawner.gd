@@ -60,6 +60,8 @@ var _in_port_boats: Dictionary[String, int] = {}
 var _in_port_sweepers: Dictionary[String, int] = {}
 var _fire_seen: bool = false
 var _patrol_stream: RandomNumberGenerator = null
+# la-moto: the dice of the patrols that name their own stream, by that name.
+var _own_streams: Dictionary[StringName, RandomNumberGenerator] = {}
 
 
 ## Reads the island. Nothing spawns until `spawn_permanent` or `start`.
@@ -280,7 +282,7 @@ func _spawn_rules(phase: Variant) -> void:
 				continue
 			# guardacostas-capture "Fade with distance": a patrol's chance is rolled from its own stream
 			# (the run seed and the island), so a restarted island rolls the same.
-			var dice: RandomNumberGenerator = _patrol_dice() if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
+			var dice: RandomNumberGenerator = _patrol_dice(data) if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
 			if rule.chance < 1.0 and dice.randf() > rule.chance:
 				continue
 			_live[key] = _spawn_rule(data, rule)
@@ -290,7 +292,7 @@ func _spawn_rule(data: CreatureData, rule: CreatureSpawnRuleData, boats: int = -
 	var spawned: Array = []
 	# A patrol's counts and spots come from its own stream (run seed and island), not the constant
 	# one every other creature uses, so the coast cay's second boat varies by run.
-	var dice: RandomNumberGenerator = _patrol_dice() if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
+	var dice: RandomNumberGenerator = _patrol_dice(data) if data.creature_tags.has(DataEnums.CreatureTag.PATROL) else world.rng
 	var rolled: int = 0
 	var each: int = 0
 	if boats >= 0:
@@ -404,12 +406,25 @@ func _school_spots(cells: Array[Vector2i], count: int, radius_tiles: float, dice
 
 
 # The patrol boats' dice: seeded from the run seed and the island id, so one run always gets the same
-# boats on an island and different runs differ. Host only, so no peer needs to agree.
-func _patrol_dice() -> RandomNumberGenerator:
+# boats on an island and different runs differ. Host only, so no peer needs to agree. la-moto: a
+# patrol that names its own `dice_stream` draws from that stream instead (run seed, island and name),
+# so it never shifts the shared stream's draws.
+func _patrol_dice(data: CreatureData = null) -> RandomNumberGenerator:
+	var run_seed: Variant = session.world_state.get("run_seed", 0)
+	var own: StringName = data.patrol.dice_stream if data != null and data.patrol != null else &""
+	if not own.is_empty():
+		if not _own_streams.has(own):
+			_own_streams[own] = own_patrol_stream(run_seed if run_seed is int else 0, layout.id, own)
+		return _own_streams[own]
 	if _patrol_stream == null:
-		var run_seed: Variant = session.world_state.get("run_seed", 0)
 		_patrol_stream = patrol_stream(run_seed if run_seed is int else 0, layout.id)
 	return _patrol_stream
+
+
+## la-moto: the dice of a patrol with its own `dice_stream` named `stream`, for `run_seed` on the island
+## `layout_id`: seeded with the first 15 hex digits of sha256("<run seed>|<layout id>|<stream>").
+static func own_patrol_stream(run_seed: int, layout_id: StringName, stream: StringName) -> RandomNumberGenerator:
+	return patrol_stream(run_seed, StringName("%s|%s" % [layout_id, stream]))
 
 
 ## The patrol boats' dice for `run_seed` on the island `layout_id`: seeded with the first 15 hex digits
@@ -578,7 +593,7 @@ func _back_from_port(key: String, boats: int, sweepers: int = -1) -> void:
 		return
 	if not _matches(rule, null):
 		return
-	if rule.chance < 1.0 and _patrol_dice().randf() > rule.chance:
+	if rule.chance < 1.0 and _patrol_dice(data).randf() > rule.chance:
 		return
 	_live[key] = _spawn_rule(data, rule)
 

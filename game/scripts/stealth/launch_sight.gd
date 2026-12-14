@@ -70,6 +70,9 @@ static func _sees(boat: Creature, phase: DataEnums.DayPhase, point_px: Vector2) 
 	if boat == null or not is_instance_valid(boat) or boat.is_queued_for_deletion() or not boat.is_patrol():
 		return false
 	var patrol: PatrolData = boat.data.patrol
+	# la-moto: a patrol off duty in this phase (the jet-ski at night) is in port and sees nothing.
+	if not PatrolRoute.on_duty(boat.data, phase):
+		return false
 	if not patrol.searchlight_phases.has(phase):
 		return true
 	if not boat.light_on or not PatrolRoute.is_in_sight_state(boat.state_id):

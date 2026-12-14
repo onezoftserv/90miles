@@ -37,6 +37,9 @@ var light: PointLight2D = null
 var last_line: String = ""
 var lines_shown: int = 0
 
+## la-moto: true while the hull is drawn from the patrol's own frames (centred), not the launch's.
+var own_hull: bool = false
+
 var _serial: int = -1
 # la-vigilancia: the level whose line was called last (-1 before the first step learns it).
 var _vigil_called: int = -1
@@ -63,7 +66,7 @@ func step(_delta: float) -> void:
 	var in_sight: bool = PatrolRoute.is_in_sight_state(state)
 	hull_visible = in_sight
 	if hull == null:
-		_make_hull()
+		_make_hull(creature.data.patrol)
 	_draw_hull(creature)
 	if light == null:
 		_make_light(creature.data.patrol)
@@ -81,11 +84,15 @@ static func top_y() -> float:
 	return art.hull_top_y() if art != null else -16.0
 
 
-func _make_hull() -> void:
+func _make_hull(patrol: PatrolData) -> void:
 	hull = AnimatedSprite2D.new()
 	hull.name = &"Hull"
 	hull.centered = false
 	hull.sprite_frames = _art.hull_frames if _art != null else null
+	# la-moto: a patrol with hull frames of its own (the jet-ski) is drawn from them, centred.
+	if patrol != null and patrol.hull_frames != null:
+		hull.sprite_frames = patrol.hull_frames
+		own_hull = true
 	hull.visible = false
 	# Under the searchlight's own child, which lights the sand and not the hull.
 	add_child(hull)
@@ -102,10 +109,19 @@ func _draw_hull(creature: Creature) -> void:
 	if not hull_visible or hull.sprite_frames == null:
 		return
 	hull.flip_h = mirrored
-	hull.offset = _art.hull_offset(mirrored)
+	hull.offset = _own_offset() if own_hull else _art.hull_offset(mirrored)
 	var animation: StringName = MOVE if moved else IDLE
 	if hull.sprite_frames.has_animation(animation) and (not hull.is_playing() or hull.animation != animation):
 		hull.play(animation)
+
+
+# la-moto: the patrol's own hull drawn centred on its position (the frames' first cell sets the size).
+func _own_offset() -> Vector2:
+	var frames: SpriteFrames = hull.sprite_frames
+	var animation: StringName = IDLE if frames.has_animation(IDLE) else MOVE
+	if not frames.has_animation(animation) or frames.get_frame_count(animation) == 0:
+		return Vector2.ZERO
+	return -frames.get_frame_texture(animation, 0).get_size() / 2.0
 
 
 func _make_light(patrol: PatrolData) -> void:
