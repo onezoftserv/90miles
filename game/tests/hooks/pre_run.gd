@@ -17,7 +17,8 @@ extends GutHookScript
 ## after_each, so a test that unpins everything still leaves the next one on the crescent). GUT runs
 ## before_each before start_test, so a test that wants the twin bars pins them in its before_each
 ## (ChainVariants.pin(&"sandbar", &"gemelos")). ChainVariants.pick_layout honours the pin too: a test
-## that searches the natural draw unpins the sandbar first.
+## that searches the natural draw unpins the sandbar first. The pin holds a copy of the sandbar made
+## under another id as well (IslandLayoutData.variant_owner): many suites build one to offer a route.
 
 const DICE_SEED: int = 90
 const CRESCENT_OWNER: StringName = &"sandbar"

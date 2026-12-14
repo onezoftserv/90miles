@@ -153,6 +153,23 @@ func test_run_seed_0_and_the_hooks_pin_are_the_crescent() -> void:
 	assert_eq(ChainVariants.pick_layout(sandbar, INDEX, crescent_seed), twins, "a test pins the twin bars")
 
 
+## A copy of the sandbar under another id (the 39 suites that offer a route on island 3 build one)
+## draws as the sandbar on every seed, and the hook's pin of the sandbar holds the copy too.
+func test_a_copy_of_the_sandbar_draws_and_is_pinned_as_the_sandbar() -> void:
+	var copy := sandbar.duplicate() as IslandLayoutData
+	copy.id = &"test_sandbar_copy"
+	assert_eq(copy.variants_owner(), SANDBAR)
+	for seed_value: int in range(1, 41):
+		assert_eq(ChainVariants.pick_layout(copy, INDEX, seed_value), ChainVariants.pick_layout(sandbar, INDEX, seed_value), "seed %d" % seed_value)
+	ChainVariants.pin(SANDBAR, &"")
+	assert_null(ChainVariants.pick_layout(copy, INDEX, twins_seed), "the crescent's pin holds the copy")
+	assert_eq(ChainVariants.drawn_layout(copy, INDEX, twins_seed), copy, "the copy stands as itself")
+	ChainVariants.pin(SANDBAR, TWINS)
+	assert_eq(ChainVariants.pick_layout(copy, INDEX, crescent_seed), twins)
+	var island := (catalog.get_entry(&"islands", &"coast_cay") as IslandLayoutData)
+	assert_eq(island.variants_owner(), island.id, "an island that names no owner keys its draw by its own id")
+
+
 func test_the_drawn_layout_is_one_kept_copy_under_the_islands_id() -> void:
 	var drawn: IslandLayoutData = ChainVariants.drawn_layout(sandbar, INDEX, twins_seed)
 	assert_eq(drawn, ChainVariants.drawn_layout(sandbar, INDEX, twins_seed), "the same object every time")

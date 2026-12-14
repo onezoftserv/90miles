@@ -54,6 +54,11 @@ The island is named "Los bancos gemelos" ("The twin bars") with its own descript
 - **WHEN** each is resolved with the shipped sandbar and with a copy that lists no variant
 - **THEN** both give the same text and the same island hash
 
+#### Scenario: A copy of the sandbar draws as the sandbar
+- **GIVEN** a copy of the shipped sandbar made under another id
+- **WHEN** its variant is drawn for run seeds 1 to 40, and again with the sandbar pinned to the crescent
+- **THEN** it draws what the sandbar draws on every seed, and the crescent under the pin
+
 ## MODIFIED Requirements
 
 ### Requirement: Handmade sandbar

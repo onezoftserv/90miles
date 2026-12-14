@@ -136,3 +136,4 @@ id = &"sandbar"
 name_es = "El banco de arena"
 name_en = "The sandbar"
 variants = Array[ExtResource("11_variant")]([SubResource("Resource_gemelos")])
+variant_owner = &"sandbar"

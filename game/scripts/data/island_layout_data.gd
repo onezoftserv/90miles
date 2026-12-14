@@ -113,6 +113,10 @@ const LAUNCH_LINE_MAX: int = 27
 ## with a `layout` is drawn whole, that layout standing in this island's place under this island's id
 ## (the coast cay's fishing village).
 @export var variants: Array[ChainVariantData] = []
+## los-gemelos: the island whose variants these are: the draw's dice and a test's pin are keyed by it.
+## Empty: this island's own id. The sandbar names itself, so a copy of it made under another id (39
+## test suites build one to offer a route on island 3) draws, and is pinned, as the sandbar is.
+@export var variant_owner: StringName = &""
 
 
 ## The launch line in `locale` (English, else Spanish); "" when the island has none.
@@ -127,6 +131,11 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 	if not chest_item_id.is_empty():
 		fields[&"chest_item_id"] = &"items"
 	return fields
+
+
+## los-gemelos: the id the draw of this island's variants is keyed by (`variant_owner`, else its id).
+func variants_owner() -> StringName:
+	return variant_owner if not variant_owner.is_empty() else id
 
 
 ## el-caserio: this island's variant with `variant_id`, or null (the standard, or none listed).
