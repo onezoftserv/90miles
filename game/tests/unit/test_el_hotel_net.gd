@@ -148,7 +148,9 @@ func test_the_client_boils_pool_water_on_the_hosts_fire() -> void:
 	assert_true(await shells.wait(func() -> bool: return mine.inventory.count_id(POOL_WATER) == 2 and mine.inventory.slots[0].item_id == POOL_WATER, SYNC_S), "the cups reach Papo's bags")
 	on_host.global_position = spot
 	mine.global_position = spot
-	# Papo takes the cups in hand, and the host is told.
+	# Papo takes the cups in hand, and the host is told. His strip selects the slot too: while it
+	# shows, it puts its selected slot back in hand every frame.
+	papo.hud.strip.select(0)
 	mine.held_slot = 0
 	papo.session.hold_slot(0)
 	assert_true(await shells.wait(func() -> bool: return on_host.held_slot == 0, SYNC_S), "the host knows what is in Papo's hand")
@@ -161,9 +163,10 @@ func test_the_client_boils_pool_water_on_the_hosts_fire() -> void:
 	fire.roast.advance(20.1)
 	assert_true(fire.roast.cooked, "boiled on the host")
 	assert_true(await shells.wait(func() -> bool: return theirs.roast.cooked, SYNC_S), "and shown boiled on Papo's screen")
-	mine.held_slot = -1
-	papo.session.hold_slot(-1)
-	assert_true(await shells.wait(func() -> bool: return on_host.held_slot == -1, SYNC_S))
+	# Both cups are on the sticks, so the slot in his hand is empty and his hand holds nothing. (An
+	# empty hand set as slot -1 here raced his strip, which put slot 0 back in hand: CI, 2026-12-14.)
+	var empty_handed := func() -> bool: return ToolVerbs.held_item(on_host) == null and ToolVerbs.held_item(mine) == null
+	assert_true(await shells.wait(empty_handed, SYNC_S), "the host and Papo both see his hand empty")
 	assert_eq(theirs.roast.yield_id(), BOILED, "his prompt names the boiled water")
 	await _press(mine)
 	assert_true(await shells.wait(func() -> bool: return mine.inventory.count_id(BOILED) == 2, SYNC_S), "Papo's press took both cups into his bags")
