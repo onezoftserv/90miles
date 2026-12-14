@@ -240,6 +240,17 @@ func is_sheltered(body: PlayerBody) -> bool:
 	return in_water(at) or is_swimming(body) or on_raft(at) or fire_covering(at) != null or RaidLights.covering(self, at) != null
 
 
+## la-jauria: a player whose Músico song is playing now and reaches `position` (the song's own
+## radius), or null. A creature with a SONG counter reads it (game/scripts/sabor/sabor.gd).
+func singer_near(position: Vector2) -> PlayerBody:
+	for body: PlayerBody in players():
+		var sabor := Sabor.of(body)
+		var song: SaborSong = sabor.song() if sabor != null else null
+		if song != null and body.global_position.distance_to(position) <= song.radius_tiles * CreatureNav.TILE:
+			return body
+	return null
+
+
 ## Food lying on the ground, in a stable order.
 func food_pickups() -> Array[WorldItem]:
 	var found: Array[WorldItem] = []

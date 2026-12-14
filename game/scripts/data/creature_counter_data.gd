@@ -23,6 +23,9 @@ enum Trigger {
 	APPROACH_FROM_BEHIND,
 	REACH_REEF_LINE,
 	GO_DARK,
+	## la-jauria: a Músico's song is heard where the creature stands (within the song's radius of the
+	## Músico who plays it); the response lasts while it is heard and `duration_s` after.
+	SONG,
 }
 
 ## What the creature does when the counter fires. Saved as ints: append only.

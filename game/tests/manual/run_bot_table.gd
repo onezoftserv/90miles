@@ -26,6 +26,8 @@ extends Node
 ## la-iguana: --posts-off=<creature id>[,<another>...] rolls those kinds' creature posts as ever but
 ## stands none of them (CreaturePosts.left_out, reset at the end), so a band compares the rocky key
 ## and the storm key with and without their iguanas and every other post stays put.
+## la-jauria: each run also prints a "RUNBOT dogs ..." line: the feral dogs that stood, their darts,
+## bites and meals, the hunts on a bot and the bots' waits in the shallows for them.
 
 var seeds: int = 5
 var from: int = 1
@@ -192,6 +194,8 @@ func _main() -> void:
 				print("RUNBOT water seed=%d players=%d stills=%d still_cups=%d distilled=%d fires=%d well_cups=%d wells_fixed=%d boil_fires=%d boiled=%d raw_cups=%d sick=%d drank=%s" % [run_seed, party, int(made.get("stills", 0)), int(made.get("still_cups", 0)), int(made.get("distilled", 0)), int(made.get("fires", 0)), int(made.get("well_cups", 0)), int(made.get("wells_fixed", 0)), int(made.get("boil_fires", 0)), int(made.get("boiled", 0)), int(made.get("raw_cups", 0)), int(made.get("sick", 0)), ",".join(sips)])
 				var bolts: Dictionary = report.get("lightning", {})
 				print("RUNBOT lightning seed=%d players=%d strikes=%d hits=%d ducks=%d" % [run_seed, party, int(bolts.get("strikes", 0)), int(bolts.get("hits", 0)), int(bolts.get("ducks", 0))])
+				var dogs: Dictionary = report.get("dogs", {})
+				print("RUNBOT dogs seed=%d players=%d dogs=%d hunts=%d darts=%d bites=%d meals=%d waits=%d" % [run_seed, party, int(dogs.get("dogs", 0)), int(dogs.get("hunts", 0)), int(dogs.get("darts", 0)), int(dogs.get("bites", 0)), int(dogs.get("meals", 0)), int(dogs.get("waits", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))
