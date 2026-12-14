@@ -70,14 +70,9 @@ const STEPS_8: Array[Vector2i] = [
 ]
 ## Where the cache's things land round it, in order.
 const DROP_STEPS: Array[Vector2i] = [Vector2i.DOWN, Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP]
-## Simple drawn shapes in the master palette until the tide has art.
+## Simple drawn shapes in the master palette for what has no art (the wet specks, the waterline).
 const WET_SPECK: Color = Color("#8f563b")
 const WATER: Color = Color("#5b6ee1")
-const DEEP_WATER: Color = Color("#3f3f74")
-const FLOOR: Color = Color("#595652")
-const FLOOR_EDGE: Color = Color("#222034")
-const POST: Color = Color("#9badb7")
-const POST_DARK: Color = Color("#696a6a")
 const NOTCH: Color = Color("#ac3232")
 
 var tuning: TideTuning = null
@@ -147,6 +142,8 @@ var _flood_marked: bool = false
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 ## los-charcos: the pools' own dice, so the cache's rolls stay as they were.
 var _pool_dice: RandomNumberGenerator = RandomNumberGenerator.new()
+## la-marca: the tide's own art (StructureArtData.tide_mark and tide_chamber), read on the first draw.
+var _art: StructureArtData = null
 
 
 ## Every peer: the tide of the island `built` from `layout`, the journey's island number
@@ -851,13 +848,9 @@ func _draw() -> void:
 			draw_rect(Rect2(origin + Vector2(float(posmod(cell.x * 7 + cell.y * 3, 11)) + 2.0, float(posmod(cell.x * 5 + cell.y * 11, 9)) + 3.0), Vector2(2.0, 1.0)), WET_SPECK)
 	for cell: Vector2i in chamber:
 		var at := Rect2(Vector2(cell) * TILE, Vector2(TILE, TILE))
-		draw_rect(at, FLOOR_EDGE)
-		draw_rect(at.grow(-1.0), FLOOR if low else DEEP_WATER)
+		draw_texture_rect_region(_tide_art().tide_chamber, at, Rect2(Vector2(0.0 if low else TILE, 0.0), Vector2(TILE, TILE)))
 		if low and coming > 0.0:
 			draw_rect(Rect2(at.position + Vector2(1.0, TILE - 1.0 - floorf((TILE - 2.0) * coming * 0.75)), Vector2(TILE - 2.0, floorf((TILE - 2.0) * coming * 0.75))), Color(WATER, 0.7))
-		elif not low:
-			draw_rect(Rect2(at.position + Vector2(3.0, 5.0), Vector2(5.0, 1.0)), WATER)
-			draw_rect(Rect2(at.position + Vector2(8.0, 10.0), Vector2(4.0, 1.0)), WATER)
 	_draw_mark()
 
 
@@ -867,13 +860,17 @@ func _draw_mark() -> void:
 	if mark == TideBand.NO_CELL:
 		return
 	var foot: Vector2 = Vector2(mark) * TILE + Vector2(5.0, 2.0)
-	draw_rect(Rect2(foot, Vector2(6.0, 12.0)), POST_DARK)
-	draw_rect(Rect2(foot + Vector2(1.0, 0.0), Vector2(4.0, 11.0)), POST)
+	draw_texture(_tide_art().tide_mark, Vector2(mark) * TILE)
 	var wet: float = floorf(mark_level() * 10.0)
-	draw_rect(Rect2(foot + Vector2(1.0, 11.0 - wet), Vector2(4.0, wet)), WATER)
-	draw_rect(Rect2(foot + Vector2(0.0, 5.0), Vector2(6.0, 1.0)), FLOOR_EDGE)
+	draw_rect(Rect2(foot + Vector2(1.0, 11.0 - wet), Vector2(4.0, wet)), Color(WATER, 0.8))
 	for i: int in _warn:
 		draw_rect(Rect2(foot + Vector2(7.0, 9.0 - float(i) * 3.0), Vector2(2.0, 2.0)), NOTCH)
+
+
+func _tide_art() -> StructureArtData:
+	if _art == null:
+		_art = StructureArtData.standard()
+	return _art
 
 
 ## The waterline on the mark, 0 (lowest) to 1 (highest): under the notch at low tide, over it at

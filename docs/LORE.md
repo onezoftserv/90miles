@@ -78,17 +78,19 @@ Rules for using it:
 
 ## Where the lore shows up
 
-| Lore | In the game | Kind |
-| --- | --- | --- |
-| 1.1 ninety miles, the current | Bottle notes *nos_pasamos* and *noventa*; shortwave *pesca* | Found text |
-| 2 Camarioca, Mariel, actos, gusano | *El sobre de tres generaciones* entries 1–2; wall slogans | Found text |
-| 3 Special Period | Diary pages, `toronja`, `bistec_toronja`, `azucar`, `milordo`, `camara_bici` | Items, diary |
-| 4 August 1994 | Shortwave *rumor*; *Se vende balsa*; envelope entry 3 (the base) | Found text, POI |
-| 5 floating truck and car | *El almendrón flotante* (merged and invented; nothing retold) | Route |
-| 5 living-room raft | *La balsa en la sala* (no names, date or place) | Set piece |
-| 5 windsurf boards | *La tabla* (no times, places or numbers) | Route |
-| 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI |
-| 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece |
-| 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item |
+The status column was checked against `game/resources` on 2026-12-14 (lore review, `la-memoria`). A row marked "not built" is still a plan, not something a player can find.
+
+| Lore | In the game | Kind | Status (2026-12-14) |
+| --- | --- | --- | --- |
+| 1.1 ninety miles, the current | Bottle notes *nos_pasamos* and *noventa*; shortwave *pesca* | Found text | Not built. In game: the libreta's "Son noventa millas" and the current lines |
+| 2 Camarioca, Mariel, actos, gusano | *El sobre de tres generaciones* entries 1–2; wall slogans | Found text | Envelope not built. Mariel in Tomás's and Caridad's memories |
+| 3 Special Period | Diary pages, `toronja`, `bistec_toronja`, `azucar`, `milordo`, `camara_bici` | Items, diary | Not built. Asides in meter voices, one-liners, item cards and Tomás's lines |
+| 4 August 1994 | Shortwave *rumor*; *Se vende balsa*; envelope entry 3 (the base) | Found text, POI | *Se vende balsa* built (paraje). Guantánamo in Tomás's story |
+| 5 floating truck and car | *El almendrón flotante* (merged and invented; nothing retold) | Route | Built (`almendron`) |
+| 5 living-room raft | *La balsa en la sala* (no names, date or place) | Set piece | Not built |
+| 5 windsurf boards | *La tabla* (no times, places or numbers) | Route | Built (`tabla`) |
+| 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI | Built (`balsa_vacia`) |
+| 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); wet foot, dry foot in Tomás's lines |
+| 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item | *El galleguito* built. The others are not |
 
 The change `openspec/changes/archive/2026-12-10-balsero-lore/` holds the per-addition source table in its `design.md`.

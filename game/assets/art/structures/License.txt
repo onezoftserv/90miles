@@ -153,3 +153,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_pescador.png (a fisherman's house in the coast cay's village, 48x48: the family's house of planks under its lashed zinc roof, its walls a faded sea-green, rust streaks down the roof's grooves, the door left open on a dark doorway, a rope net with orange floats hung on the side shed); pozo_oxidado.png (the village's rusted well, 24x24: the lighthouse well's empty frame with its beam and pulley gone rust-red, dark grey stones and murky green water in the shaft). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas tides (la-marca)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot); tide_chamber.png (the cave's low-tide chamber, two 16x16 frames: the dry rock floor with cracks and a small pool left by the sea, and the same floor under dark water with ripples). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

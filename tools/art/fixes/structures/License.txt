@@ -143,3 +143,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_pescador.png (48x48: casa_familia.png repainted by hand: its plank walls faded sea-green, rust streaks down the zinc roof's grooves, the door an open dark doorway in a wooden frame, a rope net with orange floats hung on the side shed); pozo_oxidado.png (24x24: the empty frame of pozo_faro.png repainted by hand: the frame rust-red, the stones dark grey, murky green water in the shaft), in master palette colours; the builder rims each frame
+
+Work: 90 Millas tide hand work (la-marca)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tide_mark.png (16x16: a grey stone post on a rock foot with a notch, white ticks and weed at its foot); tide_chamber.png (32x16, two 16x16 frames: the cave chamber's dry rock floor with cracks and a pool, and the same floor under dark rippled water), in master palette colours; the builder rims each frame

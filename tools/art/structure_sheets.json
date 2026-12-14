@@ -2972,6 +2972,52 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/tide_mark.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_mark.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/tide_chamber.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }
