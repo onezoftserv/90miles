@@ -110,7 +110,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tabla (surfboard) | Base for the sail; no use alone | — | The rental shack (1–2), tourist wreck (30%), a yacht vault. "Era de alquiler. El recibo dice 'devolver antes de las 5'. No dice de qué día." |
 | Tabla con vela | Activate with trade wind to cross on the board route; one per rider; used up | — | Craft at a workbench: board + tarp + hardwood + 2 rope, 60 s (Mecánico ×2) |
 | Guamo (conch horn) | Blow it ("Tocar"): noise radius 15; never used up | — | The conch's shell, left in the eater's inventory with the last bite (`content-batch-4`) |
-| Chismosa (blackout lamp) | In hand or set down ("Poner") at night: light for 3.5 tiles, raid crabs keep 3 tiles off, a patrol in sight makes you out from 11 tiles without its beam. Burnt dry it is a *chismosa seca* (`la-chismosa`) | 6 units of 45 s | A buried cache (dry); craft dry at a workbench: broken bottle + rag, 15 s; filled from the bidón |
+| Chismosa (blackout lamp) | In hand or set down ("Poner") at night: light for 3.5 tiles, raid crabs keep 3 tiles off, a patrol in sight makes you out from 11 tiles without its beam. Burnt dry it is a *chismosa seca* (`la-chismosa`) | 6 units of 45 s | A buried cache (dry), the empty raft on the reef (dry), the crossing's flotsam (dry, `lo-que-flota`); craft dry at a workbench: broken bottle + rag, 15 s; filled from the bidón |
 | Mechón (torch) | The same, brighter and shorter: 4.5 tiles, crabs at 3.5, seen from 16; a squall burns it three times as fast | 4 units of 30 s | Craft at a workbench: driftwood + rag + dry grass, 10 s; or soaked from the bidón anywhere: driftwood + rag |
 
 ## Materials (17)
@@ -132,7 +132,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tire | Sandals (craft); a raft fender later (today's defensas take an inner tube) | Flotsam |
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
-| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench | Village dock (1), resort generator (1–2); today a buried cache |
+| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench | Village dock (1), resort generator (1–2); today a buried cache, a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) |
 | Azúcar (sugar) | Milordo; ingredient only, no use, stacks to 5 | Freighter galley (1–2), balseros' camps (trade) |
 | Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Flotsam line (30%, 1–2, respawns after a squall), fishermen's houses (1–2). "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
@@ -165,7 +165,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 
 | Item | Effect | Lore |
 | --- | --- | --- |
-| Flare (×2) | Signal-boat route at night, 100% boats notice, 100% patrols notice. Built by `bengala` as a thrown decoy ("Tirar", one use): it lands 7 tiles the way you face and burns 40 s; a patrol boat in sight within 18 tiles goes to look at it and spots nobody while it burns. Today from a buried cache | Pick who sees it |
+| Flare (×2) | Signal-boat route at night, 100% boats notice, 100% patrols notice. Built by `bengala` as a thrown decoy ("Tirar", one use): it lands 7 tiles the way you face and burns 40 s; a patrol boat in sight within 18 tiles goes to look at it and spots nobody while it burns. Today from a buried cache, the mangrove's tour boat (1), a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) | Pick who sees it |
 | Radio (dead) | Nothing until a battery; then the radio fragments | |
 | Car battery | Powers the radio or charges Yunior's phone | Heavy (10) |
 | Solar charger | Charges the phone over a full day | Captain's chest |
