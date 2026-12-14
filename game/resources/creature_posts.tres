@@ -80,6 +80,19 @@ count = Vector2i(3, 5)
 near_poi_id = &"planta_electrica"
 near_tiles = 4
 
+[sub_resource type="Resource" id="Resource_river_sharks"]
+script = ExtResource("1_rule")
+creature_id = &"tiburon_toro"
+chance = 1.0
+first_island_index = 2
+terrain = Array[int]([2])
+min_landing_tiles = 8
+clear_tiles = 1
+chain_ids = Array[StringName]([&"mangrove_maze"])
+count = Vector2i(2, 2)
+near_poi_id = &"lancha_de_pasaje"
+near_tiles = 12
+
 [resource]
 script = ExtResource("2_table")
-rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray"), SubResource("Resource_cliff_colonies"), SubResource("Resource_quarry_scorpions"), SubResource("Resource_key_iguanas"), SubResource("Resource_resort_dogs")])
+rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray"), SubResource("Resource_cliff_colonies"), SubResource("Resource_quarry_scorpions"), SubResource("Resource_key_iguanas"), SubResource("Resource_resort_dogs"), SubResource("Resource_river_sharks")])

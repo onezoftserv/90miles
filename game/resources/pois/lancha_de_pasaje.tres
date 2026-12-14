@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_vests"]
+script = ExtResource("2_spawn")
+ref_id = &"life_vest"
+count = Vector2i(3, 3)
+per_cell = 1
+within_tiles = 3
+group = &"pasaje"
+
+[sub_resource type="Resource" id="Resource_rings"]
+script = ExtResource("2_spawn")
+ref_id = &"inner_tube"
+count = Vector2i(2, 2)
+per_cell = 1
+within_tiles = 3
+group = &"pasaje"
+
+[sub_resource type="Resource" id="Resource_lines"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(2, 2)
+per_cell = 1
+within_tiles = 3
+group = &"pasaje"
+
+[sub_resource type="Resource" id="Resource_tarp"]
+script = ExtResource("2_spawn")
+ref_id = &"tarp"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 3
+group = &"pasaje"
+
+[sub_resource type="Resource" id="Resource_planks"]
+script = ExtResource("2_spawn")
+ref_id = &"driftwood"
+count = Vector2i(2, 2)
+per_cell = 1
+within_tiles = 3
+group = &"pasaje"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"lancha_de_pasaje"
+name_es = "La lancha de pasaje"
+name_en = "The passenger launch"
+description_es = "Una lancha de pasaje vieja, de las que cruzaban la bahía por un peso, varada de popa en el fango de la boca del río con la proa metida en el agua carmelita. Cómo llegó hasta aquí, nadie sabe; los salvavidas siguen a bordo."
+description_en = "An old passenger launch, the kind that crossed the bay for a peso, run aground stern first in the mud of the river mouth with its bow in the brown water. How it got here, nobody knows; the life vests are still aboard."
+category = 4
+placement = 10
+min_distance_tiles = 12
+anchor_terrain = Array[int]([5])
+stands = true
+rows_behind = 1
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_vests"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_tarp"), SubResource("Resource_planks")])

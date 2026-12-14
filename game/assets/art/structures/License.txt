@@ -165,3 +165,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot); tide_chamber.png (the cave's low-tide chamber, two 16x16 frames: the dry rock floor with cracks and a small pool left by the sea, and the same floor under dark water with ripples). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas passenger launch (la-desembocadura)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: lancha_de_pasaje.png (the river mouth's passenger launch run aground by the stern, 48x32: a white hull with a blue stripe, a closed cabin under a blue roof with three dark windows and its door at the bow end, an orange life ring with white bands on the cabin wall, a steel rail round the bow deck, mud up the stern half's side and on the bank under it, and the bow's foot in brown river water). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
