@@ -36,6 +36,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (six 48x32 frames of the skiff, drawn by hand with its black edge and the water strip under it: two capsized and bobbing, two bailed with holes in the side, two mended with plank patches, an outboard and an oar), in master palette colours; creatures.py rims each cell
 
+Work: 90 Millas rowboat hand work (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos.png (six 48x32 frames of the lighthouse keeper's rowboat, drawn with its black edge and the water strip under it: two swamped low in the water with rainwater inside, two bailed and riding high with no oars, two with a pair of oars laid along the thwarts and their blades out over the transom; the painter running up toward the dock in every frame), in master palette colours; creatures.py rims each cell
+
 Work: 90 Millas sea snake hand work (la-serpiente)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -47,3 +53,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: boa.png (the moray's seven 16x24 frames recoloured: the bubbles as green leaf specks, the body tan with brown blotches, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell
+
+Work: 90 Millas scorpion hand work (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: alacran.png (four 16x16 cells: a flat loose stone, the stone with a tail tip at its lifted edge, and two of the scorpion out beside the tipped stone, tail curled over its back, pincers open), drawn thick enough to keep its colours inside the rim, in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas iguana hand work (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana.png (seven 16x16 cells, side-on and facing right: two standing with the head bobbing, two walking, flat basking with the eye shut, at bay with the head up, the jaws open and the dewlap out, and pressed flat with the eye wide), drawn thick enough to keep its colours inside the rim, in master palette colours; creatures.py rims each cell

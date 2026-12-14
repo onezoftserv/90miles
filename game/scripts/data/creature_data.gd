@@ -301,6 +301,20 @@ enum BossKind {
 ## or sinks the morale of players near it; empty carries none.
 @export var animo_aura_id: StringName = &""
 
+@export_group("Shy prey")
+## la-iguana (PASSIVE_FLEE): while it rests it faces left or right and turns to the other side after
+## a time drawn between x and y seconds; zero never turns (the hutía).
+@export var look_round_s: Vector2 = Vector2.ZERO
+## la-iguana (PASSIVE_FLEE): while it rests, a player behind it (on the far side of the way it
+## faces) is noticed only within this share of its sight radius; 1 sees all round (the hutía).
+@export_range(0.0, 1.0) var rear_sight_factor: float = 1.0
+## la-iguana (PASSIVE_FLEE): from 10:00 to 16:00 its sight, its speed and how often it looks round
+## are this share of the rest of the day's, and it rests basking; 1 means noon changes nothing.
+@export_range(0.05, 1.0) var midday_factor: float = 1.0
+## la-iguana (PASSIVE_FLEE): it notices a crouching, crawling or diving player as it does a walker;
+## false never notices one (the hutía).
+@export var notices_crouching: bool = false
+
 @export_group("Boss")
 ## CREATURE is a bodied boss; WEATHER and CROSSING are proxies. The chain's boss is ChainData.boss_id.
 @export var boss_kind: BossKind = BossKind.NONE

@@ -488,7 +488,8 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 			return {}
 		taken[grid.index_of(cell)] = true
 	var found: Array[Dictionary] = []
-	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0:
+	# la-cantera: water drawn at a fitting (the quarry's pit) is the Well's to give, not a stack here.
+	if not poi.water_item_id.is_empty() and poi.water_capacity_cups > 0 and not poi.is_drawn_water():
 		found.append({
 			"cell": anchor, "item_id": poi.water_item_id, "count": poi.water_capacity_cups,
 			"respawn": _water_respawn(poi.water_refill), "group": poi.id, "scaling": 1.0,
@@ -679,10 +680,17 @@ static func carrier_here(row: ChainRouteEntryData, routes_seed: int) -> bool:
 ## the carrier) is taken off the island's routes instead, since that route cannot start without it.
 ## el-manglar: a row both guaranteed and `starter_required` (the mangrove's skiff, whose channel the
 ## crocodiles' nest is laid beside) fails the attempt instead, so every island of the chain has it.
+## los-remos: a starter the island has already placed (the lighthouse's dock, one of its guaranteed
+## standing POIs) is that POI: the route starts at its anchor, with no second copy, no cells taken and
+## nothing laid again, and no draw from `rng`.
 func place_starters(rng: RandomNumberGenerator) -> void:
 	for route_id: StringName in routes.duplicate():
 		var row: ChainRouteEntryData = _row_of(route_id)
 		if row == null or row.starter_poi_id.is_empty() or starters.has(route_id) or starters_missed.has(route_id):
+			continue
+		var standing: Dictionary = placed_poi(row.starter_poi_id)
+		if not standing.is_empty():
+			starters[route_id] = {"id": row.starter_poi_id, "anchor": standing["anchor"], "centre": standing.get("centre", standing["anchor"])}
 			continue
 		var poi := catalog.get_entry(&"pois", row.starter_poi_id) as PoiData
 		var spot: Dictionary = _find_spot(poi, rng) if poi != null else {}
@@ -697,6 +705,14 @@ func place_starters(rng: RandomNumberGenerator) -> void:
 		_take(poi, spot["pieces"])
 		# Its look stands on the anchor: nothing else goes there.
 		_taken[grid.index_of(spot["anchor"])] = true
+
+
+## los-remos: the island's own placed POI `poi_id` ({id, anchor, centre}), or {} when it placed none.
+func placed_poi(poi_id: StringName) -> Dictionary:
+	for placed: Dictionary in pois:
+		if placed["id"] == poi_id:
+			return placed
+	return {}
 
 
 ## la-tabla: the island's workbench, the anchor of the first placed starter POI (in route order)

@@ -2263,6 +2263,17 @@
               24
             ]
           }
+        ],
+        [
+          {
+            "hand": "pozo_faro.png",
+            "rect": [
+              48,
+              0,
+              24,
+              24
+            ]
+          }
         ]
       ],
       "outline": "#222034"
@@ -2467,6 +2478,49 @@
         [
           {
             "hand": "esquife_deck.png",
+            "rect": [
+              128,
+              0,
+              64,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/bote_remos_deck.png",
+      "frame": [
+        64,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              0,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_remos_deck.png",
+            "rect": [
+              64,
+              0,
+              64,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "bote_remos_deck.png",
             "rect": [
               128,
               0,
@@ -2707,6 +2761,112 @@
         ]
       ],
       "outline": "#000000"
+    },
+    {
+      "out": "structures/casa_familia.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_familia.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casuarinas.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casuarinas.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/campo_de_restos.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "campo_de_restos.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cantera.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              32,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              64,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

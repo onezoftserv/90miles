@@ -24,6 +24,7 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/boat_deck_frames.tres" id="21_boat"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/launch_deck_frames.tres" id="25_launch"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/esquife_deck_frames.tres" id="27_skiff_deck"]
+[ext_resource type="SpriteFrames" path="res://assets/art/structures/bote_remos_deck_frames.tres" id="29_rowboat_deck"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/turtle_back_frames.tres" id="22_turtle"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_locker_frames.tres" id="23_locker"]
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
@@ -44,7 +45,8 @@ board = ExtResource("15_board")
 boat = ExtResource("21_boat")
 route_decks = Dictionary[StringName, SpriteFrames]({
 &"wreck_repair": ExtResource("25_launch"),
-&"esquife": ExtResource("27_skiff_deck")
+&"esquife": ExtResource("27_skiff_deck"),
+&"bote_remos": ExtResource("29_rowboat_deck")
 })
 turtle = ExtResource("22_turtle")
 raft_locker = ExtResource("23_locker")

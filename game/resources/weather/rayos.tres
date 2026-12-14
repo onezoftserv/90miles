@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="WeatherData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/weather_data.gd" id="1_weather"]
+
+[resource]
+script = ExtResource("1_weather")
+id = &"rayos"
+name_es = "Rayos"
+name_en = "Lightning"
+description_es = "En el cayo de la tormenta el cielo se raja: medio minuto antes de que entre el temporal empiezan los rayos, y no paran hasta que pasa. Buscan lo más alto: las casuarinas, o el que esté parado en el medio del arenal. Primero chisporrotea el suelo, después cae."
+description_en = "On the storm key the sky splits open: half a minute before the storm comes in the lightning starts, and it does not stop until the storm has passed. It looks for the tallest thing: the casuarinas, or whoever is standing in the open sand. First the ground crackles, then it strikes."
+hint_es = "Agáchate y aléjate de las casuarinas."
+hint_en = "Get down and keep away from the casuarinas."
+kind = 2
+context = 0
+trigger = 3
+requires_weather_ids = Array[StringName]([&"huracan", &"squall"])
+chain_families = Array[int]([6])
+chance = 1.0
+chance_scope = 4
+tell = 6
+warning_lead_s = 1.5
+hazard = 3
+hazard_damage = 20
+hazard_interval_s = 12.0

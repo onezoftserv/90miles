@@ -75,3 +75,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cartas_de_caridad.png (Caridad's academy charts: the charts' rolled map with a yellow star drawn on its sea and a brass clip on top). Drawn by hand, pixel by pixel, in master palette colours with a black outline, from tools/art/fixes/items/charts.png, as tools/art/fixes/items/cartas_de_caridad.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas raw iguana icon (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana_raw.png (the whole iguana side-on, its crest up and its tail to the ground, green and raw, where the cooked one is roasted and seen from above). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/iguana_raw.png; made by tools/art/items.py from tools/art/item_icons.json.

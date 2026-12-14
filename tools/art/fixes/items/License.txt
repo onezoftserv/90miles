@@ -59,3 +59,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cartas_de_caridad.png (charts.png with a star drawn on the sea and a brass clip on top, by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas raw iguana icon (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana_raw.png (drawn by hand, pixel by pixel, with a black outline)

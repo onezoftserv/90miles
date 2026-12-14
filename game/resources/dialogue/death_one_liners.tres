@@ -344,9 +344,53 @@ state = &"poison"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_death_poison_1"), SubResource("Line_death_poison_2")])
 
+[sub_resource type="Resource" id="Line_death_hurricane_1"]
+script = ExtResource("3_dl")
+id = &"death_hurricane_1"
+speaker_id = &"narrator"
+text_es = "Le avisó la vieja, le avisó el cielo verde. Faltaba el aviso oficial, y ese nunca llegó."
+text_en = "Warned by the old woman, warned by the green sky. Still waiting on the official notice, which never came."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_hurricane_2"]
+script = ExtResource("3_dl")
+id = &"death_hurricane_2"
+speaker_id = &"narrator"
+text_es = "Se quedó afuera mirando el ciclón. Costumbre de allá: ver cómo se lo lleva to' y no hacer na'."
+text_en = "Stayed out watching the hurricane. A habit from back home: watch everything get carried off and do nothing."
+emotion = 2
+
+[sub_resource type="Resource" id="State_hurricane"]
+script = ExtResource("2_ds")
+state = &"hurricane"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_hurricane_1"), SubResource("Line_death_hurricane_2")])
+
+[sub_resource type="Resource" id="Line_death_lightning_1"]
+script = ExtResource("3_dl")
+id = &"death_lightning_1"
+speaker_id = &"narrator"
+text_es = "Se quedó paradito en el medio, como poste de la Empresa Eléctrica. Y le cayó lo que nunca llega: la corriente."
+text_en = "Stood there in the open like a pole of the Empresa Eléctrica. And got what never arrives: the current."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_death_lightning_2"]
+script = ExtResource("3_dl")
+id = &"death_lightning_2"
+speaker_id = &"narrator"
+text_es = "Toda una vida de apagones, y la primera corriente que le llegó completa fue un rayo."
+text_en = "A whole life of blackouts, and the first full current that ever reached them was a bolt of lightning."
+emotion = 2
+
+[sub_resource type="Resource" id="State_lightning"]
+script = ExtResource("2_ds")
+state = &"lightning"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_death_lightning_1"), SubResource("Line_death_lightning_2")])
+
 [resource]
 script = ExtResource("1_dd")
 name_es = "Frases de muerte (borrador)"
 kind = 4
-states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall")])
+states = Array[ExtResource("2_ds")]([SubResource("State_thirst"), SubResource("State_hunger"), SubResource("State_drowning"), SubResource("State_reef_shark"), SubResource("State_land_crab"), SubResource("State_removed"), SubResource("State_other"), SubResource("State_rock"), SubResource("State_debris"), SubResource("State_rotten"), SubResource("State_poison"), SubResource("State_fall"), SubResource("State_hurricane"), SubResource("State_lightning")])
 id = &"death_one_liners"

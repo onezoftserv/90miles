@@ -88,13 +88,19 @@ Work: 90 Millas lighthouse key hand work (el-faro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casa_farero.png (48x48: the keeper's house, white walls, orange tile roof, blue window frames, a wooden door); faro.png (32x80: the lighthouse tower with slit windows, gallery and lantern on a stone footing); pozo_faro.png (two 24x24 frames: the well with its bucket up and down); muelle_faro.png (32x24: a plank pier with a rowboat tied at the bow, no oars); mata_mango.png (32x32: a mango tree with ripe fruit), in master palette colours; the builder rims each frame
+Files: casa_farero.png (48x48: the keeper's house, white walls, orange tile roof, blue window frames, a wooden door); faro.png (32x80: the lighthouse tower with slit windows, gallery and lantern on a stone footing); pozo_faro.png (three 24x24 frames: the well with its bucket up and down, and broken: a frayed rope end on the pulley and no bucket, added for el-faro-apagado); muelle_faro.png (32x24: a plank pier, its painter running off the right post and a coil of line on the planks; redrawn for los-remos without the rowboat, which is drawn as its route's carrier); mata_mango.png (32x32: a mango tree with ripe fruit), in master palette colours; the builder rims each frame
 
 Work: 90 Millas mangrove key hand work (el-manglar)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_turistica.png (48x32: the sunk eco-tour launch with its torn canopy and menu board, a mangrove over its stern); hamaca_dura.png (48x32: two red-barked hardwoods with a net hammock between them); cangrejal.png (32x16: mud chimneys, pellets and a blue land crab); esquife_varado.png (32x16: a mooring stake, its painter, a stove-in plank and a drag mark); esquife_deck.png (three 64x32 frames: the skiff from above, whole, worn and breaking), in master palette colours; the builder rims each frame
+
+Work: 90 Millas rowboat hand work (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos_deck.png (three 64x32 frames: the rowboat from above on the skiff deck's footprint, whole, worn and breaking: floorboards, three thwarts and a pair of oars inside a wooden rail, a white hull with a red bottom; worn with scuffs and a cracked thwart, breaking with water over the boards and a plank stove in), in master palette colours; the builder rims each frame
 
 Work: 90 Millas ending pictures hand work (las-estampas)
 Author: 90 Millas
@@ -113,3 +119,15 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: sign_pilote.png (16x32: a broken concrete piling with rusted rebar at its top and an official board bolted on, its red header and text worn by salt, algae at the waterline), in master palette colours; the builder rims the frame
+
+Work: 90 Millas storm key hand work (el-ciclon)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_familia.png (48x48: the family's house of wreck planks under a lashed zinc roof, its roofed porch on the west); casuarinas.png (48x48: three casuarinas leaning west over a mat of needles); campo_de_restos.png (48x32: a broken bow, planks, a rusted drum, an inner tube, a bent zinc sheet and a coil of rope half in the sand), in master palette colours; the builder rims each frame
+
+Work: 90 Millas quarry hand work (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cantera.png (96x32, three 32x32 frames: a stepped face of cut limestone blocks over a square pit of rain water, the water still, rippled, and gone to cracked mud), in master palette colours; the builder rims each frame

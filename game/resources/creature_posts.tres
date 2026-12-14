@@ -43,6 +43,30 @@ count = Vector2i(3, 4)
 near_poi_id = &"colonia_de_aves"
 near_tiles = 6
 
+[sub_resource type="Resource" id="Resource_quarry_scorpions"]
+script = ExtResource("1_rule")
+creature_id = &"alacran"
+chance = 1.0
+first_island_index = 1
+terrain = Array[int]([6])
+min_landing_tiles = 4
+clear_tiles = 1
+chain_ids = Array[StringName]([&"rock_colony"])
+count = Vector2i(4, 6)
+near_poi_id = &"cantera"
+near_tiles = 5
+
+[sub_resource type="Resource" id="Resource_key_iguanas"]
+script = ExtResource("1_rule")
+creature_id = &"iguana"
+chance = 1.0
+first_island_index = 1
+terrain = Array[int]([6, 4, 7])
+min_landing_tiles = 6
+clear_tiles = 3
+chain_ids = Array[StringName]([&"rock_colony", &"storm_family"])
+count = Vector2i(2, 3)
+
 [resource]
 script = ExtResource("2_table")
-rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray"), SubResource("Resource_cliff_colonies")])
+rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray"), SubResource("Resource_cliff_colonies"), SubResource("Resource_quarry_scorpions"), SubResource("Resource_key_iguanas")])

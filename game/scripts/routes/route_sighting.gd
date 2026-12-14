@@ -170,7 +170,9 @@ func _apply_stage() -> void:
 			tool_kind = route.free_tool_kind
 			prompt_id = StringName("free_%s" % route.id)
 		Stage.FEED:
-			hold_time_s = HOLD_S
+			# los-remos: a step may take each unit in a hold of its own (the rowboat's oars).
+			var step_s: float = route.care_hold_at(fed)
+			hold_time_s = step_s if step_s > 0.0 else HOLD_S
 			tool_kind = &""
 			prompt_id = route.care_prompt_at(fed)
 		_:
@@ -180,10 +182,14 @@ func _apply_stage() -> void:
 
 
 ## papo: a repair's freeing hold (the wreck's bailing) is shorter while a companion who mends faster
-## stands near the carrier; every other hold is the stage's own.
+## stands near the carrier; los-remos: so is a care step's own hold on such a carrier (the rowboat's
+## oars). Every other hold is the stage's own (the wreck's nails keep their short hold).
 func hold_time_for(by: Node) -> float:
 	var seconds: float = super(by)
-	if route != null and route.care_is_repair and stage() == Stage.FREE and not spurned:
+	if route == null or not route.care_is_repair or spurned:
+		return seconds
+	var stage_now: Stage = stage()
+	if stage_now == Stage.FREE or (stage_now == Stage.FEED and route.care_hold_at(fed) > 0.0):
 		return seconds / CompanionSkill.repair_factor_at(self)
 	return seconds
 

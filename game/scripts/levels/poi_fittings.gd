@@ -3,13 +3,16 @@ extends RefCounted
 ## el-faro (island-generation "POI fittings"): the services an island's standing POIs offer, stood on
 ## their cells when the island is furnished, on every peer, in the order of the POI ids and under the
 ## same names, so a host's message finds the same node on a client. What a POI gets is read from its
-## data, never its id: a POI with a water item, no capacity (unlimited) and seconds per cup gets a
-## Well; a POI with a vantage gets a Lookout. A standing POI that names neither stands only as
-## scenery (its decor look). Adding a well or a lookout to another chain is a data change.
+## data, never its id: a POI whose water is drawn (PoiData.is_drawn_water: seconds per cup, or la-cantera
+## a capacity on a standing POI) gets a Well; a POI with a vantage gets a Lookout. A standing POI that
+## names neither stands only as scenery (its decor look). Adding a well or a lookout to another chain is
+## a data change.
 
 
 ## Stands the fittings of `built`'s standing POIs in `session`; the nodes added, in order.
-static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null) -> Array[Node]:
+## el-faro-apagado: a well whose POI id is in `broken_ids` (the island's chain variant lists it:
+## ChainVariants.broken_poi_ids) starts broken.
+static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = []) -> Array[Node]:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var placed: Array[Node] = []
 	var ids: Array[String] = []
@@ -26,7 +29,7 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			well.name = Well.NAME_PREFIX + id
 			well.position = at
 			session.add_child(well)
-			well.setup(session, poi)
+			well.setup(session, poi, broken_ids.has(StringName(id)))
 			placed.append(well)
 		if poi.vantage != PoiData.Vantage.NONE:
 			var lookout := Lookout.new()
@@ -38,6 +41,7 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 	return placed
 
 
-## Whether `poi` is a well: a water item, no capacity (it never runs dry) and a time per cup.
+## Whether `poi` stands a well: its water is drawn at it (the lighthouse well, endless; la-cantera: the
+## quarry's pit, its capacity), not laid as a pick-up.
 static func is_well(poi: PoiData) -> bool:
-	return poi != null and not poi.water_item_id.is_empty() and poi.water_capacity_cups <= 0 and poi.seconds_per_cup > 0.0
+	return poi != null and poi.is_drawn_water()
