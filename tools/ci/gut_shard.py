@@ -2,9 +2,11 @@
 
 Reads game/.gutconfig.json and lists the test scripts GUT would collect from its "dirs" (file
 names that start with "prefix" and end with "suffix", in subfolders too when "include_subdirs"
-is set). It sorts them and keeps every Nth one for shard K, so each shard gets a fair mix of quick
-and slow scripts and the shards together run every script exactly once. It writes the config GUT
-runs with: the same settings and hooks, no "dirs", and the shard's scripts as "tests".
+is set). Each script runs in the shard a CRC-32 of its res:// path picks, so the shards together
+run every script exactly once, and adding or removing a script never moves another one to a
+different shard (a script's neighbours, and so any test that leans on the one before it, stay
+put). A shard runs its scripts in name order. It writes the config GUT runs with: the same
+settings and hooks, no "dirs", and the shard's scripts as "tests".
 
 Standard library only. Usage, from the repository root:
     python3 -I tools/ci/gut_shard.py --shard 1 --of 3 --out /tmp/gut_shard.json
@@ -14,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import zlib
 from pathlib import Path
 
 RES = "res://"
@@ -41,11 +44,16 @@ def collect(game: Path, config: dict) -> list[str]:
     return sorted(found)
 
 
+def shard_of(path: str, count: int) -> int:
+    """The shard (1 to `count`) that runs the script at res:// path `path`: it depends on nothing else."""
+    return zlib.crc32(path.encode("utf-8")) % count + 1
+
+
 def shard(paths: list[str], index: int, count: int) -> list[str]:
-    """Shard `index` (1 to `count`) of the sorted paths: every count-th path from the index-th."""
+    """Shard `index` (1 to `count`) of the sorted paths: the ones whose path picks it, in order."""
     if count < 1 or not 1 <= index <= count:
         raise ValueError(f"there is no shard {index} of {count}")
-    return paths[index - 1::count]
+    return [path for path in paths if shard_of(path, count) == index]
 
 
 def shard_config(config: dict, tests: list[str]) -> dict:

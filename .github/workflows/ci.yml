@@ -120,15 +120,17 @@ jobs:
             echo "::error::errors while running the game"; exit 1
           fi
 
-  # The unit tests, split into shards that run side by side: tools/ci/gut_shard.py sorts the test
-  # scripts .gutconfig.json collects and gives each shard every Nth one, with the same settings and
-  # hooks, so together they run every script once. The suite took about 16 minutes at 4,100 tests
-  # (2026-12-10) and 30 to 35 at 4,900 (2026-12-12). On 2026-12-14 at 6,220 tests in 794 scripts it
-  # took 43 minutes on a fast runner, about 73 on most and over 90 on a slow one, so the single run
-  # passed its 4,200 s limit on main (94746303, 399483fe). Split in three, those logs give the
-  # longest shard about 18 minutes on a fast runner, 30 on most and 37 on a slow one. Add a number
-  # to `shard` when the slowest shard passes 35 minutes on most runs: the splitter reads the count
-  # from the matrix.
+  # The unit tests, split into shards that run side by side: tools/ci/gut_shard.py puts each test
+  # script .gutconfig.json collects in the shard a hash of its path picks (so a new test file moves
+  # no other file to another shard), in name order, with the same settings and hooks; together they
+  # run every script once. The suite took about 16 minutes at 4,100 tests (2026-12-10) and 30 to 35
+  # at 4,900 (2026-12-12). On 2026-12-14 at 6,220 tests in 794 scripts it took 43 minutes on a fast
+  # runner, about 73 on most and over 90 on a slow one, so the single run passed its 4,200 s limit
+  # on main (94746303, 399483fe). Split in three, those logs give the longest shard about 16 minutes
+  # on a fast runner, 27 on most and 33 on a slow one. Add a number to `shard` when the slowest shard
+  # passes 35 minutes on most runs: the splitter reads the count from the matrix. A test that fails
+  # only in its shard leans on the script before it: make it stand alone (the overlay test after
+  # test_status_net, 2026-12-14).
   gut:
     name: Unit tests (GUT ${{ matrix.shard }} of ${{ strategy.job-total }})
     runs-on: ubuntu-24.04

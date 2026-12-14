@@ -47,14 +47,24 @@ class ScratchProject(unittest.TestCase):
         flat = dict(self.config, include_subdirs=False)
         self.assertNotIn("res://tests/unit/deep/test_d.gd", gut_shard.collect(self.game, flat))
 
-    def test_the_shards_cover_every_script_once_and_differ_by_one_at_most(self) -> None:
-        paths = [f"res://tests/unit/test_{n:03d}.gd" for n in range(23)]
+    def test_the_shards_cover_every_script_once_in_name_order(self) -> None:
+        paths = [f"res://tests/unit/test_{n:03d}.gd" for n in range(60)]
         for count in range(1, 6):
             shards = [gut_shard.shard(paths, index, count) for index in range(1, count + 1)]
             joined = [path for part in shards for path in part]
             self.assertEqual(sorted(joined), paths, f"{count} shards")
-            sizes = [len(part) for part in shards]
-            self.assertLessEqual(max(sizes) - min(sizes), 1, f"{count} shards: {sizes}")
+            for part in shards:
+                self.assertEqual(part, sorted(part), f"{count} shards: in name order")
+            if count > 1:
+                self.assertTrue(all(shards), f"{count} shards: none of 60 scripts' shards is empty")
+
+    def test_a_new_script_moves_no_other_script_to_another_shard(self) -> None:
+        paths = [f"res://tests/unit/test_{n:03d}.gd" for n in range(60)]
+        before = {index: gut_shard.shard(paths, index, 3) for index in (1, 2, 3)}
+        grown = sorted(paths + ["res://tests/unit/test_0005_new.gd", "res://tests/unit/test_aaa.gd"])
+        for index in (1, 2, 3):
+            after = [path for path in gut_shard.shard(grown, index, 3) if path in paths]
+            self.assertEqual(after, before[index], f"shard {index}")
 
     def test_a_shard_that_does_not_exist_is_refused(self) -> None:
         for index, count in [(0, 3), (4, 3), (1, 0)]:
@@ -75,7 +85,8 @@ class ScratchProject(unittest.TestCase):
         code = gut_shard.main(["--game", str(self.game), "--shard", "2", "--of", "3", "--out", str(out)])
         self.assertEqual(code, 0)
         written = json.loads(out.read_text(encoding="utf-8"))
-        self.assertEqual(written["tests"], ["res://tests/unit/test_a.gd"])
+        everything = gut_shard.collect(self.game, self.config)
+        self.assertEqual(written["tests"], [path for path in everything if gut_shard.shard_of(path, 3) == 2])
         self.assertEqual(written["dirs"], [])
 
     def test_main_fails_when_it_finds_no_scripts_or_no_such_shard(self) -> None:
