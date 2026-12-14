@@ -7,6 +7,8 @@ extends DataPart
 ## island's names, the NPCs who do not stand on it, the standing fittings that start broken and the
 ## line each player says on landing. la-cantera: and its own signature POI, which the generator places
 ## in place of the chain's (ChainVariants.generating); a variant with none leaves the ground as it is.
+## el-hotel: and POIs and route rows of its own, added to the chain's (never taking any away), with the
+## number of routes its islands offer.
 ## Sources: ISLANDS "Chain variants", island-generation spec.
 
 ## Id within its chain, written in the island text's `variant` line (the dark lighthouse: apagado).
@@ -42,6 +44,16 @@ extends DataPart
 @export var signature_poi_id: StringName = &""
 ## la-cantera: walk bands in seconds from the landing for this variant's own POIs, over the chain's.
 @export var poi_walk_s: Dictionary[StringName, Vector2] = {}
+## el-hotel (island-generation "A chain variant's own POIs and routes"): POIs every island of this
+## variant places besides the chain's, each required as a guaranteed one is (the resort's pool and its
+## generator shed); the island's POI count rises by their number. Their walk bands go in `poi_walk_s`.
+@export var poi_ids: Array[StringName] = []
+## el-hotel: route rows added to the chain's table on this variant's islands (the resort's almendrón
+## and board), rolled with the chain's own.
+@export var routes: Array[ChainRouteEntryData] = []
+## el-hotel: the routes this variant's islands offer (min, max), in place of the chain's; (0, 0) keeps
+## the chain's.
+@export var route_count: Vector2i = Vector2i.ZERO
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
@@ -50,12 +62,14 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"broken_poi_ids": &"pois",
 		&"signature_poi_id": &"pois",
 		&"poi_walk_s": &"pois",
+		&"poi_ids": &"pois",
 	}
 
 
-## la-cantera: whether this variant changes what the generator places (its own signature POI).
+## la-cantera: whether this variant changes what the generator places (its own signature POI); el-hotel:
+## or POIs, route rows or a route count of its own.
 func changes_generation() -> bool:
-	return not signature_poi_id.is_empty()
+	return not signature_poi_id.is_empty() or not poi_ids.is_empty() or not routes.is_empty() or route_count.y > 0
 
 
 ## The landing line in `locale` (the Spanish one where the English is empty), "" for none.

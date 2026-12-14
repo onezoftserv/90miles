@@ -131,3 +131,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cantera.png (96x32, three 32x32 frames: a stepped face of cut limestone blocks over a square pit of rain water, the water still, rippled, and gone to cracked mud), in master palette colours; the builder rims each frame
+
+Work: 90 Millas abandoned resort hand work (el-hotel)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hotel_shell.png (48x64: the half-built hotel's two bare concrete floors, block walls, window holes, rebar and a faded HOTEL sign missing most of its E); piscina.png (48x32: a tiled pool rim round green water with leaves, its far wall's tiles and a steel ladder); planta_electrica.png (32x32: a rusted generator and a drum under a lean-to of corrugated zinc on two posts), in master palette colours; the builder rims each frame
