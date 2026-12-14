@@ -2465,6 +2465,90 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/colonia_de_aves.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "colonia_de_aves.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cueva_radio.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cueva_radio.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/mojon.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "mojon.png",
+            "rect": [
+              0,
+              0,
+              16,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/pocetas.png",
+      "frame": [
+        32,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "pocetas.png",
+            "rect": [
+              0,
+              0,
+              32,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "endings/silla.png",
       "frame": [
         16,

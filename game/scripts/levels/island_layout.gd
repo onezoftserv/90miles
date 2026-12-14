@@ -6,10 +6,11 @@ extends RefCounted
 ## los-parajes: the layout meta naming the shade glyphs the shelter art stands over (shelter_cells).
 const SHELTER_META: StringName = &"shelter_glyphs"
 const TILE: int = DevIslandTerrain.TILE
-## el-manglar: mangrove (slow, shaded) and the hardwood hammock are walked too.
+## el-manglar: mangrove (slow, shaded) and the hardwood hammock are walked too. la-piedra: and the
+## cliff tops.
 const WALKABLE: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
-	DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK,
+	DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF,
 ]
 ## Land a secret piece may hide on: walkable ground that is not shallows or rock (secret-cay
 ## "Hiding spots").

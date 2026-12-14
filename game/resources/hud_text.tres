@@ -327,6 +327,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"cajon_title": PackedStringArray("El cajón %d/%d", "The locker %d/%d"),
 &"cajon_warning": PackedStringArray("Si se pierde la balsa, se pierde el cajón.", "Lose the raft, lose the locker."),
 &"carried": PackedStringArray("%d/%d %s", "%d/%d %s"),
+&"cliff_fall": PackedStringArray("¡Te fuiste del risco! Al agua, y con golpe.", "Off the cliff! Into the sea, and it hurt."),
 &"close_note": PackedStringArray("[%s] Cerrar", "[%s] Close"),
 &"domino_foot": PackedStringArray("[%s] Fijar  [%s] Salir", "[%s] Set  [%s] Leave"),
 &"domino_forced": PackedStringArray("El candado saltó. Lo oyó medio cayo.", "The padlock snapped. Half the cayo heard it."),

@@ -110,6 +110,10 @@ enum CrossingEvent {
 @export var lee_terrain: DataEnums.Terrain = DataEnums.Terrain.BEACH
 ## Outward direction of the lee coast (west is (-1, 0)).
 @export var lee_facing: Vector2i = Vector2i(-1, 0)
+## la-piedra (art-pass "A chain's beach look"): the terrain the island's beach is drawn as (the rocky
+## key's stony beach: SHINGLE). Only the terrain view reads it; the simulation, the island text and
+## its hash see a beach.
+@export var beach_look: DataEnums.Terrain = DataEnums.Terrain.BEACH
 ## Painter parameters: spine length in tiles (min, max).
 @export var shape_length_tiles: Vector2i = Vector2i(40, 60)
 ## Painter parameters: total bend of the spine in degrees (min, max).

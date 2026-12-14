@@ -155,6 +155,8 @@ var companion_badges: CompanionBadges = null
 ## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
 ## the leak drops by the raft chip, one layer under the windows.
 var body_tells: BodyTells = null
+# la-piedra: the local body's falls already told.
+var _falls_seen: int = 0
 ## The island the objective row's launch line comes from; null reads the session's IslandTravel.
 var island_layout: IslandLayoutData = null
 @onready var weather_panel: PanelContainer = $WeatherPanel
@@ -556,6 +558,7 @@ func refresh() -> void:
 		meter_voices.held = screen_shown
 	refresh_weather()
 	refresh_watching()
+	_refresh_fall(locale)
 	if solo:
 		return
 	var others: Array[int] = []
@@ -577,6 +580,20 @@ func refresh() -> void:
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
 		block.show_thirst(player.meters.thirst, not player.meters.dead)
+
+
+# la-piedra (player-movement "Falling off a cliff"): the local player fell off a cliff since the last
+# refresh: one line on the notice row and a splash (the hit sound comes with the health). The host
+# counts every fall and tells the other peers, so a client hears of its own from the host.
+func _refresh_fall(locale: String) -> void:
+	var body := session.body(local_peer) if session != null else null
+	if body == null:
+		_falls_seen = 0
+		return
+	if body.falls > _falls_seen:
+		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		AudioManager.play_sfx(&"big_splash")
+	_falls_seen = body.falls
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,

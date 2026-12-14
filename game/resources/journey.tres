@@ -21,8 +21,8 @@ offered = 2
 
 [sub_resource type="Resource" id="Stop_4"]
 script = ExtResource("2_stop")
-options = Array[StringName]([&"reef_traps", &"lighthouse_caridad"])
-weights = PackedFloat32Array(1, 1)
+options = Array[StringName]([&"reef_traps", &"lighthouse_caridad", &"rock_colony"])
+weights = PackedFloat32Array(1, 1, 1)
 offered = 2
 
 [sub_resource type="Resource" id="Stop_5"]

@@ -4,8 +4,8 @@ extends RefCounted
 ## naming the check. Reads the built island (so a test can edit its grid) and its POI anchors.
 
 const T := DataEnums.Terrain
-## el-manglar: mangrove and the hardwood hammock are land too.
-const LAND: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK]
+## el-manglar: mangrove and the hardwood hammock are land too. la-piedra: so are the cliff tops.
+const LAND: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK, T.CLIFF]
 
 
 ## Failure messages; empty when the island passes.

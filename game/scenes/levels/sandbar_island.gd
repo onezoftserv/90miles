@@ -552,15 +552,19 @@ func _on_party_check() -> void:
 
 
 # Puts back every taken pick-up whose respawn is `trigger`. One still lying on its cell is never
-# doubled.
+# doubled; la-piedra: after a squall one taken in part is topped up to its laid count (a rain pool
+# half drunk is full again), the count syncing to every peer.
 func _refill(session: CoopSession, trigger: int) -> void:
 	for entry: Dictionary in _placed:
 		var spec: Dictionary = entry["spec"]
+		if trigger >= 0 and spec["respawn"] != trigger:
+			continue
 		var node: Variant = entry["node"]
 		var lying: bool = is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
-		if lying or trigger >= 0 and spec["respawn"] != trigger:
-			continue
-		entry["node"] = session.spawn_pickup(spec["item_id"], spec["count"], IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
+		if not lying:
+			entry["node"] = session.spawn_pickup(spec["item_id"], spec["count"], IslandLayout.cell_center(spec["cell"]), _harvest_hold(spec))
+		elif trigger == DataEnums.RespawnTrigger.SQUALL and node is WorldItem and (node as WorldItem).count < spec["count"]:
+			(node as WorldItem).count = spec["count"]
 
 
 # island-generator design §7: when dawn begins, the host puts back every taken DAILY pick-up (the
