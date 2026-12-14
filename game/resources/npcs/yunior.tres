@@ -8,6 +8,8 @@
 [ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="7_step"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="8_condition"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="9_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/celular.png" id="10_celular"]
+[ext_resource type="Texture2D" path="res://assets/art/endings/celular_cargado.png" id="11_celular_cargado"]
 
 [sub_resource type="Resource" id="Rule_hiding"]
 script = ExtResource("2_rule")
@@ -172,6 +174,7 @@ npc_state = 2
 conditions = Array[ExtResource("8_condition")]([SubResource("Condition_phone_not_done")])
 slot = &"empty_chair"
 dialogue_state = &"ending_chair"
+chair_icon = ExtResource("10_celular")
 
 [sub_resource type="Resource" id="Role_chair_charged"]
 script = ExtResource("5_role")
@@ -180,6 +183,7 @@ npc_state = 2
 conditions = Array[ExtResource("8_condition")]([SubResource("Condition_phone_done")])
 slot = &"empty_chair"
 dialogue_state = &"ending_chair_charged"
+chair_icon = ExtResource("11_celular_cargado")
 
 [sub_resource type="Resource" id="Role_last_wall"]
 script = ExtResource("5_role")

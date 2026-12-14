@@ -24,5 +24,5 @@ Built 2026-12-13 after `los-encargos`. The calls are recorded in design.md.
 
 ## 5. Follow-ups (not built)
 
-- [ ] 5.1 Yunior's smaller body: a body part of his own with pose rules per body (design.md D11)
-- [ ] 5.2 Marisol drawn seven months pregnant (a body shape)
+- [x] 5.1 Yunior's smaller body: a body part of his own with pose rules per body (design.md D11); built by `el-chama` (2026-12-13)
+- [x] 5.2 Marisol drawn seven months pregnant (a body shape); built by `la-panza` (2026-12-13)

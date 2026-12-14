@@ -31,16 +31,34 @@ alpha mask, the poses and the rim are the source's (El Chino's tracksuit is the 
 in the clothing key ramp, with white trim and sneakers). A map key must be a colour of the source
 and a value a master palette colour, and the result must keep the pose invariant over its body.
 
+el-chama: the recipe's "figures" are parts of another figure than the MetroCity one (poses.py's
+boy, Yunior's): a tracked sheet ("from") with three torso rows taken out of each walk frame
+(poses.shrink_walk), every pose made by that figure's rules, the hand fix tools/art/fixes/<id>.png
+laid on as compose.py lays one, and the rim, over the figure's body for an overlay; it must keep
+the pose invariant by its figure's rules. A part whose "over" is a body of another figure (hair_yunior
+over body_boy) is drawn on that figure's rows and made by its rules.
+
+la-panza: a "figures" entry of the panza figure (Marisol's, seven months pregnant) has a "bump" in
+place of the shrink: per facing, a "mode" (poses.BUMP_MODES) and frame 0's belly drawn like a facing
+of a part ("legend", "rows"), laid on each walk frame raised by the bob (poses.bump_walk). "around"
+lays a pixel only where the grown body the figure comes from and the part's own frame have room, so
+an arm swung forward stays in front of the belly; "over" lays it on the shirt. The grown body is the
+entry's "from" for a body and its body's "from" for an outfit.
+
 Recipe: {"parts": [{"id": "hair_papo", "over": "body_man", "outline": "#000000",
 "legend": {"K": "#000000", ...}, "down": [rows], "side": [rows], "up": [rows]}],
 "recolours": [{"id": "outfit_tracksuit", "from": "outfit_uniform", "over": "body_man",
 "map": {"#8f974a": "#ffffff", ...}}],
-"overlays": [{"id": "splint_dayana", "legend": {...}, "rows": [rows]}]}. Each facing
+"overlays": [{"id": "splint_dayana", "legend": {...}, "rows": [rows]}],
+"figures": [{"id": "body_boy", "from": "body_man", "figure": "boy", "outline": "#000000"},
+{"id": "outfit_tee_shorts_boy", "from": "outfit_tee_shorts", "figure": "boy", "over": "body_boy",
+"outline": "#000000"}, {"id": "body_woman_panza", "from": "body_woman", "figure": "panza",
+"outline": "#000000", "bump": {"side": {"mode": "around", "legend": {...}, "rows": [rows]}}}]}. Each facing
 holds 1 to 32 rows of exactly 32 characters, top row first; missing rows are empty. Row 0 stays
 empty (the bob would raise it out of the cell), and every legend key is drawn somewhere.
 
-Usage: python -I tools/art/companions.py [part, recolour or overlay ids] [--recipe tools/art/companions.json]
-       [--parts game/assets/art/characters/parts] [--out game/assets/art/characters/parts]
+Usage: python -I tools/art/companions.py [part, recolour, overlay or figure ids] [--recipe tools/art/companions.json]
+       [--parts game/assets/art/characters/parts] [--out game/assets/art/characters/parts] [--fixes tools/art/fixes]
        [--status-out game/assets/art/characters/status]
        [--palette game/assets/art/palette/master_palette.png] [--tuning game/resources/art_tuning.tres]
 """
@@ -52,6 +70,7 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
+import compose  # noqa: E402
 import palette  # noqa: E402
 import png  # noqa: E402
 import poses  # noqa: E402
@@ -61,12 +80,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 DEFAULT_RECIPE = HERE / "companions.json"
 DEFAULT_PARTS = palette.ART / "characters" / "parts"
 DEFAULT_STATUS = palette.ART / "characters" / "status"
+DEFAULT_FIXES = HERE / "fixes"
 ## How far each of the six walk frames is raised against frame 0 (a hair rises with the body's
 ## step on frames 1, 2, 4 and 5).
 BOB = (0, -1, -1, 0, -1, -1)
 PART_ID = re.compile(r"^(hair|item)_[a-z0-9_]+$")
 RECOLOUR_ID = re.compile(r"^outfit_[a-z0-9_]+$")
 BODY_ID = re.compile(r"^body_[a-z0-9_]+$")
+FIGURE_PART_ID = re.compile(r"^(body|outfit)_[a-z0-9_]+$")
 OVERLAY_ID = re.compile(r"^[a-z][a-z0-9_]*$")
 LEGEND_KEY = re.compile(r"^[A-Za-z0-9]$")
 EMPTY = "."
@@ -103,12 +124,13 @@ def walk_of(frames):
     return {facing: [bobbed(frames[facing], dy) for dy in BOB] for facing in poses.FACINGS}
 
 
-def sheet_of(frames, part_id, body, outline_colours, outline):
-    """The part's sheet from its frame 0 per facing: walk by the bob, the made cells by the pose
-    rules, then the rim over `body`; raises CompanionError when it breaks the invariant."""
-    sheet = poses.build_sheet(walk_of(frames), part_id)
+def sheet_of(frames, part_id, body, outline_colours, outline, figure=""):
+    """The part's sheet from its frame 0 per facing: walk by the bob, the made cells by its
+    figure's pose rules, then the rim over `body`; raises CompanionError when it breaks the
+    invariant."""
+    sheet = poses.build_sheet(walk_of(frames), part_id, figure)
     sheet = rim.rim(sheet, outline_colours, cell=poses.CELL, over=body, outline=outline)
-    problems = poses.invariant_problems(sheet, part_id, outline_colours, over=body)
+    problems = poses.invariant_problems(sheet, part_id, outline_colours, over=body, figure=figure)
     if problems:
         raise CompanionError("\n".join(problems))
     return sheet
@@ -168,8 +190,16 @@ def _body(entry, entry_id, parts_dir):
     return png.read_png(body_path)
 
 
-def build_part(part, parts_dir, palette_colours, outline_colours):
-    """One part's sheet from its recipe entry."""
+def _figure(entry, entry_id):
+    """The figure the body an entry's "over" names is drawn on (el-chama)."""
+    over = str(entry["over"])
+    if over not in poses.BODY_FIGURES:
+        raise CompanionError(f"{entry_id}: its body {over} has no figure in poses.BODY_FIGURES")
+    return poses.BODY_FIGURES[over]
+
+
+def build_part(part, parts_dir, palette_colours, outline_colours, built=None):
+    """One part's sheet from its recipe entry (over a body from `built` when it was just made)."""
     for key in ("id", "over", "outline", "legend", *poses.FACINGS):
         if key not in part:
             raise CompanionError(f"part {part.get('id', '?')} has no \"{key}\"")
@@ -179,7 +209,7 @@ def build_part(part, parts_dir, palette_colours, outline_colours):
     outline = png.parse_colour(part["outline"])
     if outline not in [tuple(c[:3]) for c in outline_colours]:
         raise CompanionError(f"{part_id}: outline {part['outline']} is not in the outline set")
-    body = _body(part, part_id, parts_dir)
+    body = (built or {}).get(str(part["over"])) or _body(part, part_id, parts_dir)
     colours = _legend(part, palette_colours)
     frames = {facing: frame_of(part, facing, colours) for facing in poses.FACINGS}
     drawn = {key for facing in poses.FACINGS for row in part[facing] for key in row}
@@ -187,7 +217,7 @@ def build_part(part, parts_dir, palette_colours, outline_colours):
     if unused:
         raise CompanionError(f"{part_id}: legend {', '.join(unused)} is never drawn")
     try:
-        return sheet_of(frames, part_id, body, outline_colours, outline)
+        return sheet_of(frames, part_id, body, outline_colours, outline, _figure(part, part_id))
     except poses.PoseError as error:
         raise CompanionError(str(error)) from error
 
@@ -236,7 +266,92 @@ def build_recolour(entry, parts_dir, palette_colours, outline_colours):
             pixel = source.get(x, y)
             if pixel[3] and pixel[:3] in mapping:
                 sheet.set(x, y, mapping[pixel[:3]] + (pixel[3],))
-    problems = poses.invariant_problems(sheet, recolour_id, outline_colours, over=body)
+    problems = poses.invariant_problems(sheet, recolour_id, outline_colours, over=body, figure=_figure(entry, recolour_id))
+    if problems:
+        raise CompanionError("\n".join(problems))
+    return sheet
+
+
+def _bumps(entry_id, bump, palette_colours):
+    """la-panza: an entry's "bump" as poses.bump_walk takes it, {facing: (mode, pixels)}."""
+    if not isinstance(bump, dict) or not bump:
+        raise CompanionError(f"{entry_id}: the panza figure needs a \"bump\" of one facing or more")
+    found = {}
+    for facing, drawing in bump.items():
+        if facing not in poses.FACINGS:
+            raise CompanionError(f"{entry_id}: bump facing {facing!r} is not one of {', '.join(poses.FACINGS)}")
+        if not isinstance(drawing, dict) or drawing.get("mode") not in poses.BUMP_MODES:
+            raise CompanionError(f"{entry_id}: the {facing} bump's \"mode\" must be one of {', '.join(poses.BUMP_MODES)}")
+        piece = {"id": f"{entry_id} bump", "legend": drawing.get("legend"), facing: drawing.get("rows")}
+        colours = _legend(piece, palette_colours)
+        frame = frame_of(piece, facing, colours)
+        drawn = {key for row in drawing["rows"] for key in row}
+        unused = sorted(set(colours) - drawn)
+        if unused:
+            raise CompanionError(f"{entry_id}: the {facing} bump's legend {', '.join(unused)} is never drawn")
+        pixels = [(x, y, frame.get(x, y)) for y in range(poses.CELL) for x in range(poses.CELL) if frame.get(x, y)[3]]
+        found[facing] = (drawing["mode"], pixels)
+    return found
+
+
+def build_figure(entry, parts_dir, outline_colours, built=None, fixes=DEFAULT_FIXES, palette_colours=None, sources=None):
+    """One part of another figure (el-chama): the tracked sheet "from" names, its walk frames
+    shrunk to the figure (the boy) or with its belly laid on (la-panza: `sources` maps each figure
+    body of the recipe to its grown "from"), every pose made by the figure's rules, the hand fix laid
+    on, then the rim, over the figure's body for an overlay (from `built` when it was just made);
+    raises CompanionError when it breaks the invariant by its figure's rules."""
+    for key in ("id", "from", "figure", "outline"):
+        if key not in entry:
+            raise CompanionError(f"figure part {entry.get('id', '?')} has no \"{key}\"")
+    entry_id, source_id, figure = str(entry["id"]), str(entry["from"]), str(entry["figure"])
+    if not FIGURE_PART_ID.match(entry_id) or not FIGURE_PART_ID.match(source_id) or source_id == entry_id:
+        raise CompanionError(f"figure part {entry_id!r} and its \"from\" must be two body_ or outfit_ parts")
+    if figure not in poses.FIGURES or figure == "":
+        raise CompanionError(f"{entry_id}: figure {figure!r} is not one of poses.FIGURES' other figures")
+    outline = png.parse_colour(entry["outline"])
+    if outline not in [tuple(c[:3]) for c in outline_colours]:
+        raise CompanionError(f"{entry_id}: outline {entry['outline']} is not in the outline set")
+    body = None
+    if BODY_ID.match(entry_id):
+        if poses.BODY_FIGURES.get(entry_id) != figure:
+            raise CompanionError(f"{entry_id}: poses.BODY_FIGURES does not give it the {figure} figure")
+        if "over" in entry:
+            raise CompanionError(f"{entry_id}: a body is drawn over nothing")
+    else:
+        if "over" not in entry or _figure(entry, entry_id) != figure:
+            raise CompanionError(f"{entry_id}: \"over\" must name a body of the {figure} figure")
+        over_id = str(entry["over"])
+        body = (built or {}).get(over_id) or _body(entry, entry_id, parts_dir)
+    source_path = pathlib.Path(parts_dir) / f"{source_id}.png"
+    if not source_path.is_file():
+        raise CompanionError(f"{entry_id}: its source {source_path} is not built")
+    try:
+        source = poses.walk_cells(png.read_png(source_path))
+        if figure == poses.PANZA:
+            bumps = _bumps(entry_id, entry.get("bump"), palette.load_palette() if palette_colours is None else palette_colours)
+            grown_id = source_id if body is None else (sources or {}).get(str(entry["over"]))
+            grown_path = pathlib.Path(parts_dir) / f"{grown_id}.png"
+            if grown_id is None or not BODY_ID.match(grown_id) or not grown_path.is_file():
+                raise CompanionError(f"{entry_id}: the grown body of {entry.get('over', entry_id)} is no built body of the recipe's figures")
+            walk = poses.bump_walk(source, entry_id, bumps, poses.walk_cells(png.read_png(grown_path)), outline_colours)
+        else:
+            if "bump" in entry:
+                raise CompanionError(f"{entry_id}: only a panza figure part takes a \"bump\"")
+            walk = poses.shrink_walk(source, entry_id)
+        sheet = poses.build_sheet(walk, entry_id, figure)
+    except poses.PoseError as error:
+        raise CompanionError(str(error)) from error
+    exempt = frozenset()
+    fix_path = pathlib.Path(fixes) / f"{entry_id}.png"
+    if fix_path.is_file():
+        fix = png.read_png(fix_path)
+        try:
+            sheet = compose.apply_fix(sheet, fix)
+        except compose.PartError as error:
+            raise CompanionError(f"{entry_id}: {error}") from error
+        exempt = compose.fix_pixels(fix)
+    sheet = rim.rim(sheet, outline_colours, cell=poses.CELL, over=body, outline=outline)
+    problems = poses.invariant_problems(sheet, entry_id, outline_colours, over=body, exempt=exempt, figure=figure)
     if problems:
         raise CompanionError("\n".join(problems))
     return sheet
@@ -289,7 +404,7 @@ def build_parts(parts, parts_dir, out, palette_colours, outline_colours, log=pri
     """Builds every part first, then writes them all, so a refused part leaves none behind."""
     built = {}
     for part in parts:
-        built[str(part.get("id"))] = build_part(part, parts_dir, palette_colours, outline_colours)
+        built[str(part.get("id"))] = build_part(part, parts_dir, palette_colours, outline_colours, built)
     _write(built, out, log)
     return built
 
@@ -301,6 +416,7 @@ def main(argv=None):
     parser.add_argument("--parts", default=str(DEFAULT_PARTS), help="the folder holding the body sheets")
     parser.add_argument("--out", default=str(DEFAULT_PARTS))
     parser.add_argument("--status-out", default=str(DEFAULT_STATUS), help="where status overlays are written")
+    parser.add_argument("--fixes", default=str(DEFAULT_FIXES), help="the hand fixes of the figure parts")
     parser.add_argument("--palette", default=str(palette.MASTER_PALETTE))
     parser.add_argument("--tuning", default=str(palette.TUNING))
     args = parser.parse_args(argv)
@@ -309,21 +425,28 @@ def main(argv=None):
         parts = recipe["parts"]
         overlays = recipe.get("overlays", [])
         recolours = recipe.get("recolours", [])
-        for name, entries in (("overlays", overlays), ("recolours", recolours)):
+        figures = recipe.get("figures", [])
+        for name, entries in (("overlays", overlays), ("recolours", recolours), ("figures", figures)):
             if not isinstance(entries, list):
                 raise CompanionError(f"{args.recipe}: \"{name}\" is not a list")
+        sources = {str(f.get("id")): str(f.get("from")) for f in figures if isinstance(f, dict)}
         if args.ids:
-            known = {e.get("id") for e in (*parts, *recolours, *overlays)}
+            known = {e.get("id") for e in (*parts, *recolours, *overlays, *figures)}
             unknown = set(args.ids) - known
             if unknown:
-                raise CompanionError(f"no such part, recolour or overlay: {', '.join(sorted(unknown))}")
+                raise CompanionError(f"no such part, recolour, overlay or figure part: {', '.join(sorted(unknown))}")
             parts = [p for p in parts if p.get("id") in args.ids]
             recolours = [r for r in recolours if r.get("id") in args.ids]
             overlays = [o for o in overlays if o.get("id") in args.ids]
+            figures = [f for f in figures if f.get("id") in args.ids]
         colours = palette.load_palette(args.palette)
         outline = palette.outline_set(args.tuning)
         # Every entry is built before anything is written, so a refused one leaves no file behind.
-        built_parts = {str(p.get("id")): build_part(p, args.parts, colours, outline) for p in parts}
+        # The figure parts come first: a part drawn over one of their bodies reads it from them.
+        built_parts = {}
+        for entry in figures:
+            built_parts[str(entry.get("id"))] = build_figure(entry, args.parts, outline, built_parts, args.fixes, colours, sources)
+        built_parts.update({str(p.get("id")): build_part(p, args.parts, colours, outline, built_parts) for p in parts})
         built_parts.update({str(r.get("id")): build_recolour(r, args.parts, colours, outline) for r in recolours})
         built_overlays = {str(o.get("id")): build_overlay(o, colours) for o in overlays}
         if built_parts:

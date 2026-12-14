@@ -79,6 +79,88 @@ def _lie(x, y):
 LIE = Rule("lying", _lie, LIE_DELETED_ROWS)
 CHEST_LIFT = Rule("chest lift", lambda x, y: (x, y - 1) if x in CHEST_COLUMNS else (x, y))
 
+## el-chama (caras-propias 5.1): the boy's figure, Yunior's. It is the MetroCity figure with three
+## torso rows taken out of every walk frame (BOY_SHRINK_ROWS of a frame at rest; on a raised walk
+## frame the same body rows sit one higher, WALK_BOBS), so his head sits BOY_DROP px lower over the
+## same feet and the same footprint. His pose rules are the MetroCity rules moved to his rows: the
+## crouch takes out his lower torso row and the same shorts and leg rows, the lying head block is
+## his head with its neck row, and his shorter body turns to lie the same way, its feet 2 px nearer
+## the head. A part drawn for him names the figure (`over` body_boy, LookPart.figure "boy").
+WALK_BOBS = (0, -1, -1, 0, -1, -1)
+BOY_SHRINK_ROWS = frozenset({19, 21, 23})
+BOY_DROP = len(BOY_SHRINK_ROWS)
+BOY_CROUCH_DELETED_ROWS = frozenset({23, 27, 28, 29})
+BOY_NECK_ROW = NECK_ROW + BOY_DROP
+BOY_LIE_DELETED_ROWS = frozenset({BOY_NECK_ROW})
+BOY_HEAD_SHIFT = (HEAD_SHIFT[0], HEAD_SHIFT[1] - BOY_DROP)
+## A boy row y below his neck row lies at column BOY_TURN_END - y (the MetroCity 31 - y, 2 columns
+## on, so his shoulders meet the head block where a grown body's do).
+BOY_TURN_END = CELL + 1
+BOY_CHEST_COLUMNS = range(9, 12)
+
+
+def _shrink_rule(bob):
+    rows = frozenset(r + bob for r in BOY_SHRINK_ROWS)
+
+    def mapping(x, y):
+        if y in rows:
+            return None
+        return (x, y + sum(1 for r in rows if r > y))
+
+    return Rule("boy shrink", mapping, rows)
+
+
+## The shrink of a walk frame at rest and of a raised one.
+SHRINKS = {bob: _shrink_rule(bob) for bob in sorted(set(WALK_BOBS))}
+
+
+def _crouch_boy(x, y):
+    if y in BOY_CROUCH_DELETED_ROWS:
+        return None
+    if y < 23:
+        return (x, y + 4)
+    if y < 27:
+        return (x, y + 3)
+    return (x, y)
+
+
+def _lie_boy(x, y):
+    if y in BOY_LIE_DELETED_ROWS:
+        return None
+    if y < BOY_NECK_ROW:
+        return (x + BOY_HEAD_SHIFT[0], y + BOY_HEAD_SHIFT[1])
+    return (BOY_TURN_END - y, x + DOWNED_DROP)
+
+
+CROUCH_BOY = Rule("boy crouch", _crouch_boy, BOY_CROUCH_DELETED_ROWS)
+LIE_BOY = Rule("boy lying", _lie_boy, BOY_LIE_DELETED_ROWS)
+CHEST_LIFT_BOY = Rule("boy chest lift", lambda x, y: (x, y - 1) if x in BOY_CHEST_COLUMNS else (x, y))
+
+## la-panza (caras-propias 5.2): the figure of a woman seven months pregnant, Marisol's. It is the
+## MetroCity figure with a belly laid on every walk frame (the recipe's `bump` drawing of frame 0,
+## moved by the frame's bob): in profile it stands out in front of the torso, laid only where the
+## grown body and the part leave room, so an arm swung forward stays in front of it; from the front
+## it is drawn on the shirt. Its rules are the MetroCity rules but for the crouch, which takes out
+## the chest rows above the belly instead of the waist rows, so she sits with her belly on her lap.
+PANZA = "panza"
+PANZA_CROUCH_DELETED_ROWS = frozenset({19, 20, 21, 27, 28, 29})
+## How a bump pixel lies: "around" only where the grown body's frame and the part's own frame are
+## transparent or outline (in front of the torso, behind a swung arm), "over" anywhere (on the shirt).
+BUMP_MODES = ("around", "over")
+
+
+def _crouch_panza(x, y):
+    if y in PANZA_CROUCH_DELETED_ROWS:
+        return None
+    if y < 19:
+        return (x, y + 6)
+    if y < 27:
+        return (x, y + 3)
+    return (x, y)
+
+
+CROUCH_PANZA = Rule("panza crouch", _crouch_panza, PANZA_CROUCH_DELETED_ROWS)
+
 
 @dataclass(frozen=True)
 class MadeCell:
@@ -91,20 +173,30 @@ class MadeCell:
     rules: tuple
 
 
-def _made_cells():
+def _made_cells(crouch=CROUCH, lie=LIE, chest_lift=CHEST_LIFT):
     cells = []
     for row in range(len(FACINGS)):
         for column, source in zip(CROUCH_COLUMNS, CROUCH_FROM):
-            cells.append(MadeCell(column, row, source, row, (CROUCH,)))
+            cells.append(MadeCell(column, row, source, row, (crouch,)))
         for column, source in zip(SWIM_COLUMNS, SWIM_FROM):
             cells.append(MadeCell(column, row, source, row, ()))
-    cells.append(MadeCell(DOWNED_COLUMNS[0], DOWNED_ROW, 0, 0, (LIE,)))
-    cells.append(MadeCell(DOWNED_COLUMNS[1], DOWNED_ROW, 0, 0, (LIE, CHEST_LIFT)))
-    cells.append(MadeCell(DEAD_COLUMN, DOWNED_ROW, 0, 0, (LIE,)))
+    cells.append(MadeCell(DOWNED_COLUMNS[0], DOWNED_ROW, 0, 0, (lie,)))
+    cells.append(MadeCell(DOWNED_COLUMNS[1], DOWNED_ROW, 0, 0, (lie, chest_lift)))
+    cells.append(MadeCell(DEAD_COLUMN, DOWNED_ROW, 0, 0, (lie,)))
     return tuple(cells)
 
 
 MADE_CELLS = _made_cells()
+## el-chama: each figure's made cells. "" is the MetroCity figure every grown body shares.
+FIGURES = {"": MADE_CELLS, "boy": _made_cells(CROUCH_BOY, LIE_BOY, CHEST_LIFT_BOY), PANZA: _made_cells(CROUCH_PANZA, LIE, CHEST_LIFT)}
+## The figure each body sheet is drawn on; an overlay takes its body's.
+BODY_FIGURES = {"body_man": "", "body_woman": "", "body_boy": "boy", "body_woman_panza": PANZA}
+
+
+def made_cells(figure=""):
+    if figure not in FIGURES:
+        raise PoseError(f"no such figure: {figure!r}")
+    return FIGURES[figure]
 
 
 def cell_rect(column, row):
@@ -152,16 +244,60 @@ def cut_walk_frames(source, band, part):
     return {facing: [source.crop((SOURCE_COLUMNS[facing] + i) * CELL, band * CELL, CELL, CELL) for i in range(WALK_FRAMES)] for facing in FACINGS}
 
 
-def build_sheet(walk, part):
-    """The frame layout from six walk frames per facing, every pose made by its rule."""
+def build_sheet(walk, part, figure=""):
+    """The frame layout from six walk frames per facing, every pose made by its figure's rule."""
     sheet = png.blank(SHEET_WIDTH, SHEET_HEIGHT)
     for row, facing in enumerate(FACINGS):
         for index in range(WALK_FRAMES):
             sheet.paste(walk[facing][index], index * CELL, row * CELL)
-    for made in MADE_CELLS:
+    for made in made_cells(figure):
         source = walk[FACINGS[made.source_row]][made.source_column]
         sheet.paste(apply_rules(made.rules, source, part, (made.column, made.row)), made.column * CELL, made.row * CELL)
     return sheet
+
+
+def walk_cells(sheet):
+    """A built sheet's six walk frames per facing."""
+    return {facing: [cell(sheet, index, row) for index in range(WALK_FRAMES)] for row, facing in enumerate(FACINGS)}
+
+
+def shrink_walk(walk, part):
+    """el-chama: the boy's walk frames from a MetroCity part's, three torso rows out of each (one
+    row higher on a raised frame), everything above them moved down."""
+    return {facing: [apply_rule(SHRINKS[WALK_BOBS[index]], frame, part, (index, row)) for index, frame in enumerate(walk[facing])]
+            for row, facing in enumerate(FACINGS)}
+
+
+def _room(frame, x, y, outline):
+    pixel = frame.get(x, y)
+    return pixel[3] == 0 or tuple(pixel[:3]) in outline
+
+
+def bump_walk(walk, part, bumps, body_walk, outline_set):
+    """la-panza: the walk frames of a MetroCity part with a belly laid on. `bumps` maps a facing to
+    (mode, pixels): frame 0's pixels as (x, y, rgba), moved by each frame's bob; "around" lays one
+    only where `body_walk` (the grown body's walk frames) and the part's own frame have room
+    (transparent or an outline colour of `outline_set`), "over" lays it anywhere."""
+    outline = {tuple(c[:3]) for c in outline_set}
+    made = {}
+    for row, facing in enumerate(FACINGS):
+        frames = []
+        mode, pixels = bumps.get(facing, ("over", ()))
+        if mode not in BUMP_MODES:
+            raise PoseError(f"{part}: bump mode {mode!r} for {facing} is not one of {', '.join(BUMP_MODES)}")
+        for index, source in enumerate(walk[facing]):
+            frame = source.crop(0, 0, CELL, CELL)
+            bob = WALK_BOBS[index]
+            for x, y, rgba in pixels:
+                ty = y + bob
+                if not (0 <= x < CELL and 0 <= ty < CELL):
+                    raise PoseError(f"{part}: a bump pixel ({x}, {y}) leaves walk frame {index} of {facing}")
+                if mode == "around" and not (_room(body_walk[facing][index], x, ty, outline) and _room(source, x, ty, outline)):
+                    continue
+                frame.set(x, ty, rgba)
+            frames.append(frame)
+        made[facing] = frames
+    return made
 
 
 def edge_pixels(frame):
@@ -184,8 +320,9 @@ def is_covered(frame, body, x, y):
     return bool(sides) and all(0 <= nx < body.width and 0 <= ny < body.height and body.alpha(nx, ny) for nx, ny in sides)
 
 
-def invariant_problems(sheet, part, outline_set, over=None, exempt=frozenset()):
-    """design.md C1's invariant on a finished (ruled, remapped, rimmed) part sheet.
+def invariant_problems(sheet, part, outline_set, over=None, exempt=frozenset(), figure=""):
+    """design.md C1's invariant on a finished (ruled, remapped, rimmed) part sheet, by the rules of
+    its `figure` (el-chama).
 
     Each made cell's alpha mask equals its rules applied to its walk cell's mask; a pixel interior
     both in its walk source and in the made cell keeps the rule's colour; every edge pixel is an
@@ -194,7 +331,7 @@ def invariant_problems(sheet, part, outline_set, over=None, exempt=frozenset()):
     """
     outline = {tuple(c[:3]) for c in outline_set}
     problems = []
-    for made in MADE_CELLS:
+    for made in made_cells(figure):
         at = (made.column, made.row)
         walk = cell(sheet, made.source_column, made.source_row)
         expected = apply_rules(made.rules, walk, part, at)

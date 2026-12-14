@@ -315,8 +315,9 @@ func test_the_broken_bottle_makes_the_target_bleed() -> void:
 
 func test_fishing_and_traps_catch_only_what_exists() -> void:
 	assert_eq(_item(&"net").catch_per_use, 3, "three fish per cast")
-	for id: StringName in [&"net", &"snare"]:
-		assert_eq(_item(id).trap_catches, [&"land_crab"] as Array[StringName], "%s traps crabs; hutía later" % id)
+	assert_eq(_item(&"net").trap_catches, [&"land_crab"] as Array[StringName], "the net traps crabs")
+	## Changed 2026-12-13 (la-jutia): the snare takes a hutía too; it took crabs only ("hutía later").
+	assert_eq(_item(&"snare").trap_catches, [&"land_crab", &"hutia"] as Array[StringName], "the snare traps crabs and hutías")
 	for item: ItemData in _loaded(_batch()):
 		if item.id != &"net":
 			assert_eq(item.catch_per_use, 1, "%s's catch" % item.id)
