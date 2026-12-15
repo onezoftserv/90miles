@@ -1,13 +1,13 @@
 extends GutTest
 ## el-hoyo-azul over the network (island-generation "The blue hole"; creatures-ai "Lionfish in the
-## water column"): real shells for a host and a client over ENet on localhost (ShellHarness), on a line
-## of the sandbar and the reef, on a run seed that draws the blue hole there (nothing pinned). Both
-## peers build the same blue hole (variant, text hash, every cell, the hole's middle and rim) and every
-## lionfish stands on the client's screen. The host steps the client's player by hand (its intents
-## off): its three dives at the middle are counted on the host, the client hears each on its notice row
-## and finds the outboard laid on the rim. A lionfish the host steps stings the client's player
-## swimming beside it, 15 on the host, and the client sees its health go. The 1-player cases are in
-## test_el_hoyo_azul_solo.gd.
+## water column"): real shells for a host and a client over ENet on localhost (ShellHarness), on a
+## line of the sandbar and the reef, on a run seed that draws the blue hole there (the reef left to
+## its draw). Both peers build the same blue hole (variant, text hash, every cell, the hole's middle
+## and rim) and every lionfish stands on the client's screen. The host steps the client's player by
+## hand (its intents off): its three dives at the middle are counted on the host, the client hears
+## each on its notice row and finds the outboard laid on the rim. A lionfish the host steps stings
+## the client's player swimming beside it, 15 on the host, and the client sees its health go. The
+## 1-player cases are in test_el_hoyo_azul_solo.gd.
 
 const SYNC_S: float = 6.0
 const LAND_S: float = 30.0
@@ -24,6 +24,8 @@ var run_seed: int = -1
 
 
 func before_all() -> void:
+	# The test hook holds the standard reef; this suite plays the run seed's own draw.
+	ChainVariants.unpin(CHAIN)
 	var chain := GameState.content.get_entry(&"chains", CHAIN) as ChainData
 	for seed_value: int in range(1, 200):
 		var drawn: ChainVariantData = ChainVariants.pick(chain, 2, seed_value)
@@ -33,6 +35,7 @@ func before_all() -> void:
 
 
 func before_each() -> void:
+	ChainVariants.unpin(CHAIN)
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.weather.rolls_enabled = false

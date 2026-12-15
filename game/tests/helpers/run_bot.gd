@@ -3583,9 +3583,26 @@ func _free_for(agent: Agent, node: Node2D) -> bool:
 	# la-jauria: nothing is fetched from within a ringed den.
 	if _den_cells.has(_cell(node.global_position)):
 		return false
+	# el-hoyo-azul: nor from beside a seen hazard the agent steps away from (a palm on the shore with
+	# an urchin field in the shallows a tile off): it stepped away and back until the task gave up.
+	if _by_a_hazard(agent.body, node.global_position):
+		return false
 	if not _knows(node):
 		return false
 	return int(_claims.get(node.get_instance_id(), agent.peer)) == agent.peer
+
+
+# el-hoyo-azul: whether `at` lies within the step-away distance of a static hazard `body` has seen
+# and does not wear the counter to (as `_evade` reads them).
+func _by_a_hazard(body: PlayerBody, at: Vector2) -> bool:
+	for creature: Creature in _pinchers:
+		if not is_instance_valid(creature) or creature.is_queued_for_deletion() or not (creature.brain is StaticHazard):
+			continue
+		if CreatureWorld.wears_negator(creature.data, body) or not _seen_hazard(creature):
+			continue
+		if creature.position.distance_to(at) <= URCHIN_EVADE_TILES * TILE:
+			return true
+	return false
 
 
 func _nearest_pickup(agent: Agent, fits: Callable) -> WorldItem:

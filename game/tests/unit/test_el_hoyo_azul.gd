@@ -38,13 +38,14 @@ func after_each() -> void:
 	ChainVariants.unpin_all()
 
 
-# Island INDEX for `seed_value` with the blue hole pinned (kept for the file's cases).
+# Island INDEX for `seed_value` with the blue hole pinned (kept for the file's cases); the reef's
+# standard is held again after (the test hook's pin).
 func _hole(seed_value: int, index: int = INDEX) -> GeneratedIsland:
 	var key: int = seed_value * 10 + index
 	if not _holes.has(key):
 		ChainVariants.pin(CHAIN, HOLE)
 		_holes[key] = IslandSource.reef_island(chain, index, seed_value, catalog)
-		ChainVariants.unpin_all()
+		ChainVariants.pin(CHAIN, &"")
 	return _holes[key]
 
 
@@ -218,6 +219,7 @@ func test_the_copy_is_painted_as_a_hole_with_the_traps_and_no_cave() -> void:
 
 
 func test_the_blue_hole_draws_about_one_reef_in_three() -> void:
+	ChainVariants.unpin(CHAIN)
 	var drawn: int = 0
 	for seed_value: int in range(1, 401):
 		var picked: ChainVariantData = ChainVariants.pick(chain, INDEX, seed_value)
@@ -310,6 +312,14 @@ func test_the_open_sea_is_the_water_joined_to_the_edge() -> void:
 	assert_eq(sea[3 * 7 + 3], 0, "a pool inside the land is shut in")
 	assert_eq(sea[1 * 7 + 2], 1, "a shallow bite of the coast is the sea's")
 	assert_eq(sea[2 * 7 + 2], 0, "land is not sea")
+	# The tide runs through mangrove roots: a pond behind them is the sea's (the maze's skiff floats on
+	# one beside its starter), and the pool in the scrub is still shut in.
+	terrain.set_cell(Vector2i(5, 2), T.MANGROVE)
+	terrain.set_cell(Vector2i(4, 2), T.SHALLOWS)
+	sea = TerrainQuery.open_sea(terrain, Vector2i(7, 7))
+	assert_eq(sea[2 * 7 + 4], 1, "a pond behind mangrove roots is the sea's")
+	assert_eq(sea[2 * 7 + 5], 0, "the roots themselves are not water")
+	assert_eq(sea[3 * 7 + 3], 0, "the pool in the scrub is still shut in")
 
 
 func test_nothing_from_the_sea_spawns_in_the_hole() -> void:

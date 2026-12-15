@@ -41,17 +41,23 @@ static func is_water(terrain: DataEnums.Terrain) -> bool:
 
 ## el-hoyo-azul (creatures-ai "Open-sea creatures keep to the open sea"): 1 for each cell (y * size.x
 ## + x) of `terrain`'s `size` grid that is water joined to the grid's edge through water, 4 ways: the
-## sea round the island and every inlet, channel and river open to it. Water shut in by land (a blue
-## hole inside its rim, a pond) is 0, and so is land.
+## sea round the island and every inlet, channel and river open to it. The tide also runs through
+## mangrove roots, so water behind them (the maze's ponds and channels) is the sea's too. Water shut in
+## by dry land (a blue hole inside its rim, a pool in the scrub) is 0, and so is every land cell.
 static func open_sea(terrain: TerrainQuery, size: Vector2i) -> PackedByteArray:
 	var sea := PackedByteArray()
 	sea.resize(maxi(size.x * size.y, 0))
 	sea.fill(0)
+	var reached := PackedByteArray()
+	reached.resize(sea.size())
+	reached.fill(0)
 	var queue: Array[Vector2i] = []
 	for y: int in size.y:
 		for x: int in size.x:
-			if (x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1) and is_water(terrain.terrain_at(Vector2i(x, y))):
-				sea[y * size.x + x] = 1
+			var kind: DataEnums.Terrain = terrain.terrain_at(Vector2i(x, y))
+			if (x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1) and _tide_reaches(kind):
+				reached[y * size.x + x] = 1
+				sea[y * size.x + x] = 1 if is_water(kind) else 0
 				queue.append(Vector2i(x, y))
 	var head: int = 0
 	while head < queue.size():
@@ -59,12 +65,19 @@ static func open_sea(terrain: TerrainQuery, size: Vector2i) -> PackedByteArray:
 		head += 1
 		for step: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
 			var next: Vector2i = cell + step
-			if next.x < 0 or next.y < 0 or next.x >= size.x or next.y >= size.y or sea[next.y * size.x + next.x] == 1:
+			if next.x < 0 or next.y < 0 or next.x >= size.x or next.y >= size.y or reached[next.y * size.x + next.x] == 1:
 				continue
-			if is_water(terrain.terrain_at(next)):
-				sea[next.y * size.x + next.x] = 1
+			var kind: DataEnums.Terrain = terrain.terrain_at(next)
+			if _tide_reaches(kind):
+				reached[next.y * size.x + next.x] = 1
+				sea[next.y * size.x + next.x] = 1 if is_water(kind) else 0
 				queue.append(next)
 	return sea
+
+
+# el-hoyo-azul: what the sea's flood in `open_sea` runs through: water, and mangrove roots.
+static func _tide_reaches(kind: DataEnums.Terrain) -> bool:
+	return is_water(kind) or kind == DataEnums.Terrain.MANGROVE
 
 
 ## Brush hides a crouching player.
