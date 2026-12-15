@@ -147,6 +147,52 @@ func test_solo_by_day_nobody_stands_there_and_hidden_they_never_see_you() -> voi
 	assert_eq(smugglers.robbed_units, 0)
 
 
+# art-pass "The smugglers' boat beached beside them": one offline player sees their boat beached
+# beside them by night, on the side of the water, not by day, and it goes when they do.
+func test_solo_their_boat_lies_beached_beside_them_and_goes_with_them() -> void:
+	SmugglersData.of(LANCHEROS).deal_chance = 0.0
+	var shell: GameShell = await _night_with_them()
+	assert_not_null(shell)
+	if shell == null:
+		return
+	assert_eq(shell.session.peer_ids().size(), 1, "exactly one player")
+	var keeper := NpcKeeper.of(shell.session)
+	var smugglers := keeper.smugglers
+	var crew := keeper.body_of(LANCHEROS)
+	var look := crew.get_node_or_null(NodePath(String(LanchaLook.NODE_NAME))) as LanchaLook
+	assert_not_null(look, "their boat lies beside them")
+	if look == null:
+		return
+	var island: SandbarIsland = keeper.travel.island
+	var reach: int = LanchaArt.standard().reach_tiles
+	assert_eq(look.side, LanchaLook.water_side(island.built, CreatureNav.cell_of(crew.position), reach), "on the side of the water")
+	for id: StringName in keeper.cells_placed():
+		if id != LANCHEROS:
+			assert_null(keeper.body_of(id).get_node_or_null(NodePath(String(LanchaLook.NODE_NAME))), "%s has no boat" % id)
+	var clock: DayClock = WeatherManager.sky.clock
+	# Hidden, so they see nobody and the boat stays through the day.
+	var body := shell.session.body(1)
+	body.stealth_state = MovementStep.Stealth.HIDDEN
+	smugglers.step(0.1)
+	assert_true(look.is_visible_in_tree(), "by night it is there")
+	clock.set_time(DayClock.MIDDAY_START_S + 10.0, clock.day)
+	smugglers.step(0.1)
+	assert_false(look.is_visible_in_tree(), "by day it is out at sea with them")
+	clock.set_time(DayClock.NIGHT_START_S + 10.0, clock.day)
+	smugglers.step(0.1)
+	assert_true(look.is_visible_in_tree(), "back by night")
+	assert_same(crew.get_node_or_null(NodePath(String(LanchaLook.NODE_NAME))), look, "still the one boat")
+	# Robbed and gone: the boat goes with them.
+	_carry(body)
+	body.stealth_state = MovementStep.Stealth.VISIBLE
+	body.global_position = crew.global_position + Vector2(3.0 * IslandLayout.TILE, 0.0)
+	smugglers.step(0.1)
+	smugglers.step(SmugglersData.of(LANCHEROS).rob_s)
+	await wait_process_frames(2)
+	assert_null(keeper.body_of(LANCHEROS), "they shove off")
+	assert_false(is_instance_valid(look), "and their boat with them")
+
+
 func test_solo_the_robbery_takes_all_but_keepsakes_and_they_leave() -> void:
 	SmugglersData.of(LANCHEROS).deal_chance = 0.0
 	var shell: GameShell = await _night_with_them()
