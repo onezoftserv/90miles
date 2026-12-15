@@ -2377,6 +2377,27 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/casco_carguero.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_carguero.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/lancha_turistica.png",
       "frame": [
         48,
