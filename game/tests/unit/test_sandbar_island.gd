@@ -126,10 +126,12 @@ func test_the_host_places_every_pickup_once() -> void:
 	# salpreso (2026-12-10): the host also lays the island's salt crusts as ordinary pick-ups
 	# (island-generation "Salt crusts and the old net"): 2 crusts of 2 salt on the sandbar.
 	# los-prismaticos (2026-12-12): and the binoculars the swim asks for (escape-routes "Route finds").
-	assert_eq(_counts(), {&"tarp": 1, &"driftwood": 8, &"knife": 1, &"inner_tube": 2, &"plastic_jug": 3, &"rope": 3, &"dry_grass": 3, &"salt": 4, &"binoculars": 1})
+	# dunas-largas (2026-12-15): the island's rows changed, so its own dice (FoodSpots, seeded from
+	# the rows) now roll the old cast net (0.35 odds) on the sandbar: one more pick-up.
+	assert_eq(_counts(), {&"tarp": 1, &"driftwood": 8, &"knife": 1, &"inner_tube": 2, &"plastic_jug": 3, &"rope": 3, &"dry_grass": 3, &"salt": 4, &"binoculars": 1, &"net": 1})
 	# fruta-roja (2026-12-13): plus the island's 3 or 4 unknown plants.
 	assert_between(_plants(session), 3, 4)
-	assert_eq(session.pickups.get_child_count(), 23 + _plants(session))
+	assert_eq(session.pickups.get_child_count(), 24 + _plants(session))
 
 
 func test_a_solo_player_climbs_and_opens_the_coconut_with_the_hut_knife() -> void:
@@ -196,16 +198,18 @@ func test_an_entry_with_a_count_is_one_pickup_carrying_it() -> void:
 	assert_eq(entry_nodes, 1, "one node, not three on one cell")
 	assert_eq(on_the_cell, 1, "and nothing else laid on its cell")
 	# fruta-roja (2026-12-13): and the island's unknown plants.
-	assert_eq(session.pickups.get_child_count(), 4 + _plants(session), "the entry, the two salt crusts, the binoculars and the plants")
-	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4, &"binoculars": 1})
+	# dunas-largas (2026-12-15): the island's rows changed, so its own dice (FoodSpots, seeded from
+	# the rows) now roll the old cast net (0.35 odds) on the sandbar: one more pick-up.
+	assert_eq(session.pickups.get_child_count(), 5 + _plants(session), "the entry, the two salt crusts, the binoculars, the net and the plants")
+	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4, &"binoculars": 1, &"net": 1})
 	var body := session.body(1)
 	body.player_input.enabled = false
 	await _take(body, &"driftwood")
 	assert_eq(body.inventory.count_id(&"driftwood"), 3)
-	assert_eq(_counts(), {&"salt": 4, &"binoculars": 1})
+	assert_eq(_counts(), {&"salt": 4, &"binoculars": 1, &"net": 1})
 	WeatherManager.sky.weather.start_weather(&"squall")
 	WeatherManager.sky.weather.start_weather(&"calm")
-	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4, &"binoculars": 1}, "the refresh puts the whole entry back once")
+	assert_eq(_counts(), {&"driftwood": 3, &"salt": 4, &"binoculars": 1, &"net": 1}, "the refresh puts the whole entry back once")
 
 
 func test_flotsam_refreshes_after_a_squall_ends() -> void:

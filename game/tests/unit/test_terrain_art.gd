@@ -956,7 +956,9 @@ func test_layer_cell_counts_of_the_two_islands() -> void:
 	var expected: Dictionary[StringName, Array] = {
 		# Re-pinned 2026-12-11 (islas-grandes): the east arm and the south-east lobe with seven brush
 		# patches (was 998, 422 and 84).
-		&"sandbar": [1750, 1143, 156, 0],
+		# Re-pinned 2026-12-15 (dunas-largas): the bay's dune edge runs in long straight lines and 45°
+		# diagonals, so 45 dune cells of the old jogs turn to beach and 14 beach cells to dune (was 1,143).
+		&"sandbar": [1750, 1112, 156, 0],
 		# coast-cay-reshape: the bight moves dune to the bay, scrub grows in 7 clumps and the rock tapers
 		# (was 1,021, 393, 29 and 256).
 		# Re-pinned 2026-12-11 (islas-grandes): the north-east hook and its spit with six brush patches;
@@ -978,7 +980,8 @@ func test_layer_cell_counts_of_the_two_islands() -> void:
 		assert_eq(dune, int(expected[id][1]) + joined, "%s: the dune with its palms" % id)
 		if id == &"sandbar":
 			# Re-pinned 2026-12-11 (islas-grandes): 1,143 dune cells plus the same three palms (was 425).
-			assert_eq(dune, 1146, "the sandbar's dune with its three palms")
+			# Re-pinned 2026-12-15 (dunas-largas): 1,112 dune cells plus the same three palms (was 1,146).
+			assert_eq(dune, 1115, "the sandbar's dune with its three palms")
 		assert_eq(TerrainArt.layer_cells(TerrainArt.BRUSH, built.terrain, built.tide_pools, built.palms).size(), expected[id][2], "%s: no palm on the brush" % id)
 
 
@@ -1030,7 +1033,9 @@ func test_a_solo_sandbars_palms_stand_in_their_dune() -> void:
 		assert_true(built.palms.has(palm), "%s is a palm" % palm)
 		assert_true(TerrainArt.is_member(TerrainArt.DUNE, palm, built.terrain, built.tide_pools, built.palms), "palm %s is on the dune" % palm)
 		assert_false(TerrainArt.is_member(TerrainArt.BRUSH, palm, built.terrain, built.tide_pools, built.palms), "palm %s is not on the brush" % palm)
-	assert_eq(TerrainArt.corner_mask(TerrainArt.DUNE, Vector2i(23, 31), built.terrain, built.tide_pools, built.palms), 7, "(23, 31): beach at its south-east diagonal")
+	# Re-pinned 2026-12-15 (dunas-largas): the bay's west edge now runs straight down column 25, so
+	# (24, 32) is dune and the palm stands whole in it (was 7, beach at its south-east diagonal).
+	assert_eq(TerrainArt.corner_mask(TerrainArt.DUNE, Vector2i(23, 31), built.terrain, built.tide_pools, built.palms), TerrainArt.FULL, "(23, 31): dune all round")
 	var cay: IslandLayout = IslandLayout.build(COAST_CAY)
 	for palm: Vector2i in cay.palms:
 		var around: int = 0

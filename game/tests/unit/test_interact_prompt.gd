@@ -238,6 +238,12 @@ func test_the_sandbars_prompts() -> void:
 # prompt and on the press; with the gull gone the palm is climbed. One player, offline.
 func test_solo_shoos_the_gull_perched_over_its_palm_then_climbs() -> void:
 	var body := _run(true)
+	# dunas-largas: the island's own dice may lay a plant within a gull's sight of its nest, and a gull
+	# swoops on food lying there; this test is about the perched gull, so no food lies on the ground.
+	for node: Node in session.pickups.get_children():
+		var item := GameState.content.get_entry(&"items", (node as WorldItem).item_id) as ItemData
+		if item != null and item.tags.has(CreatureWorld.FOOD_TAG):
+			node.queue_free()
 	# The creature spawner starts on the next frame.
 	await wait_process_frames(2)
 	# A nest palm holds two gulls (creatures-ai "Seagull swoop and steal").

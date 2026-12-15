@@ -83,7 +83,9 @@ func test_spawns_are_20_to_30_tiles_from_the_next_and_the_client_sees_the_pickup
 		if lying != null and PlantLooks.is_plant(GameState.content.get_entry(&"items", lying.item_id) as ItemData):
 			plants += 1
 	assert_between(plants, 3, 4, "the client sees the island's plants")
-	assert_eq(a.pickups.get_child_count(), 23 + plants)
+	# dunas-largas (2026-12-15): the island's rows changed, so its own dice (FoodSpots, seeded from
+	# the rows) now roll the old cast net (0.35 odds) on the sandbar: one more pick-up.
+	assert_eq(a.pickups.get_child_count(), 24 + plants)
 
 
 func test_a_clients_pickup_is_applied_by_the_host() -> void:

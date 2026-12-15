@@ -95,7 +95,13 @@ func test_solo_a_plant_shows_its_look_until_a_bite_names_it_and_the_next_run_kno
 	assert_eq(names.looks, PlantLooks.draw(7), "the looks are the run seed's")
 	# The sandbar grows its plants; each shows only its look, on the ground and in its prompt.
 	var lying := _lying(shell)
-	assert_between(lying.size(), 3, 4, "the sandbar grows 3 or 4 unknown plants")
+	# dunas-largas: a paraje may hold an unknown plant of its own (the monte's wild tobacco), laid as
+	# one of the dressed layout's pick-ups; the island grows 3 or 4 more on cells no pick-up takes.
+	var taken: Dictionary[Vector2i, bool] = {}
+	for pickup: Dictionary in shell.island.built.pickups:
+		taken[pickup["cell"]] = true
+	var grown: Array[WorldItem] = lying.filter(func(plant: WorldItem) -> bool: return not taken.has(Vector2i(floori(plant.position.x / TILE), floori(plant.position.y / TILE))))
+	assert_between(grown.size(), 3, 4, "the sandbar grows 3 or 4 unknown plants")
 	for plant: WorldItem in lying:
 		var look: PlantLook = names.look_of(plant.item_id)
 		assert_not_null(look, "%s has a look" % plant.item_id)
