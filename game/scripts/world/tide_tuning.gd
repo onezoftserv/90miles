@@ -101,15 +101,18 @@ func problems() -> PackedStringArray:
 ## las-noventa-millas: what this peer's player says as flood step `step` (1-based) comes, in `locale`;
 ## "" before the first.
 func flood_line(step: int, locale: String = Habla.locale) -> String:
-	return _flood_pick(flood_lines_es, flood_lines_en, step, locale)
+	return pick_flood_text(flood_lines_es, flood_lines_en, step, locale)
 
 
 ## The weather window's text once flood step `step` has come, in `locale`; "" before the first.
 func flood_hint(step: int, locale: String = Habla.locale) -> String:
-	return _flood_pick(flood_hints_es, flood_hints_en, step, locale)
+	return pick_flood_text(flood_hints_es, flood_hints_en, step, locale)
 
 
-func _flood_pick(es: PackedStringArray, en: PackedStringArray, step: int, locale: String) -> String:
+## Step `step`'s text (1-based; a step past the list says the last) from `es` and `en`, in `locale`
+## (English falls back to Spanish); "" before the first step or with no lines. la-boya: a chain
+## variant's own lines are picked the same way (ChainVariantData.flood_text).
+static func pick_flood_text(es: PackedStringArray, en: PackedStringArray, step: int, locale: String) -> String:
 	if step <= 0 or es.is_empty():
 		return ""
 	var at: int = mini(step, es.size()) - 1
