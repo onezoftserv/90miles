@@ -35,7 +35,9 @@ const SURGE_RINGS: int = 3
 const WARN_LINES: Array[StringName] = [&"rosita_warn_1", &"rosita_warn_2", &"rosita_warn_3", &"rosita_warn_4", &"rosita_warn_5"]
 const AFTER_LINES: Array[StringName] = [&"rosita_after_1", &"rosita_after_2", &"rosita_after_3", &"rosita_after_4", &"rosita_after_5"]
 ## Talks after the storm in which she says each line of her after-talk once (the boat's and five).
-const AFTER_TALKS: int = 6
+## Re-pinned 2026-12-15 (la-cama): 7, with her offer of the bed, the last of each after-storm talk.
+const AFTER_TALKS: int = 7
+const BED_OFFER: StringName = &"rosita_after_cama"
 var settings_path: String = UserTmp.path("test_el_bote_amarrado_solo_settings.cfg")
 
 
@@ -253,7 +255,7 @@ func test_an_untied_boat_is_lost_when_the_storm_comes_in() -> void:
 	assert_has(after, &"rosita_after_perdido", "one of her lines: the storm took the boat")
 	assert_does_not_have(after, &"rosita_after_bote", "and none offers the ride")
 	for id: StringName in after:
-		assert_true(id == &"rosita_after_perdido" or AFTER_LINES.has(id), "%s: her talk after the storm" % id)
+		assert_true(id == &"rosita_after_perdido" or id == BED_OFFER or AFTER_LINES.has(id), "%s: her talk after the storm" % id)
 
 
 func test_no_tie_once_the_storm_is_on_it() -> void:
@@ -313,7 +315,7 @@ func test_rosita_asks_for_the_boat_drops_it_once_tied_and_offers_the_ride_after(
 	assert_has(after, &"rosita_after_bote", "one of her lines after it: the ride to the last bar")
 	assert_does_not_have(after, &"rosita_after_perdido")
 	for id: StringName in after:
-		assert_true(id == &"rosita_after_bote" or AFTER_LINES.has(id), "%s: her talk after the storm" % id)
+		assert_true(id == &"rosita_after_bote" or id == BED_OFFER or AFTER_LINES.has(id), "%s: her talk after the storm" % id)
 
 
 func test_tied_before_meeting_her_she_does_not_ask() -> void:

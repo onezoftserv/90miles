@@ -386,7 +386,8 @@ func test_two_bull_sharks_stand_in_the_river_by_the_launch_and_none_on_a_maze() 
 	var later_ids: Array[StringName] = []
 	for later: CreaturePostRule in standard.rules.slice(at + 1):
 		later_ids.append(later.creature_id)
-	assert_eq(later_ids, [&"pez_leon"] as Array[StringName], "only the lionfish's rule (el-hoyo-azul) comes after it")
+	# las-gaviotas re-pin (2026-12-15): the lighthouse garden's gulls are appended after the lionfish.
+	assert_eq(later_ids, [&"pez_leon", &"seagull"] as Array[StringName], "only the lionfish's rule (el-hoyo-azul) and the garden gulls' (las-gaviotas) come after it")
 	var table := CreaturePostTable.new()
 	table.rules = standard.rules.slice(0, at + 1)
 	var rule: CreaturePostRule = table.rules[-1]

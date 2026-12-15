@@ -89,6 +89,15 @@ NW, NE, SW, SE = 1, 2, 4, 8
 ## corner damping leaves them as they are (a wavy pack edge is not a corner).
 STRAIGHT = (NW | NE, SW | SE, NW | SW, NE | SE)
 CLEAR = (0, 0, 0, 0)
+## art-rampas (C5 of the 2026-11-14 design pass): eight slope pieces, on rows SLOPE_ROW and
+## SLOPE_ROW + 1 of a set with "slopes": piece k cuts a straight 45-degree line where the corner
+## SLOPE_CORNERS[k % 4] turns, outer (k 0 to 3: that corner alone is land) or inner (k 4 to 7: that
+## corner alone is water). Its two ends are the points where the set's own tile of SLOPE_MASKS[k]
+## crosses the cell's edges, so a slope piece meets every neighbour as that tile does.
+SLOPE_ROW = VARIANT_ROW + 1
+SLOPES = 8
+SLOPE_CORNERS = (NW, NE, SW, SE)
+SLOPE_MASKS = SLOPE_CORNERS + tuple(FULL ^ corner for corner in SLOPE_CORNERS)
 
 
 class TerrainError(ValueError):
@@ -613,6 +622,129 @@ def _set_tiles(entry, made, name):
     return tiles
 
 
+def slope_cell(k):
+    """The (column, row) of slope piece k on a set's sheet."""
+    return (k % SET_COLUMNS, SLOPE_ROW + k // SET_COLUMNS)
+
+
+def slope_tile(sheet, k):
+    column, row = slope_cell(k)
+    return sheet.crop(column * TILE, row * TILE, TILE, TILE)
+
+
+def _corner_axes(corner):
+    """The corner's pixel (x, y) and the steps (dx, dy) away from it along its two edges."""
+    x = 0 if corner in (NW, SW) else TILE - 1
+    y = 0 if corner in (NW, NE) else TILE - 1
+    return x, y, (1 if x == 0 else -1), (1 if y == 0 else -1)
+
+
+def _run(tile, corner, land):
+    """How far the pixels from the corner along its row and along its column stay land (or water,
+    with land False): the two crossing points of the tile's shore on the corner's edges."""
+    x0, y0, dx, dy = _corner_axes(corner)
+    along_row = next((n for n in range(TILE) if bool(tile.alpha(x0 + n * dx, y0)) != land), TILE)
+    along_column = next((n for n in range(TILE) if bool(tile.alpha(x0, y0 + n * dy)) != land), TILE)
+    return along_row, along_column
+
+
+def slope_shape(sheet, k):
+    """The drawn pixels of slope piece k, from the crossing points of the sheet's own tile of
+    SLOPE_MASKS[k]: in the corner's own axes, a pixel (u, v) whose near corner lies inside the
+    triangle u / a + v / b < 1 is land for an outer piece and water for an inner one, so each edge
+    keeps the tile's run exactly and the line between is one pixel per row and column at 45 degrees."""
+    corner = SLOPE_CORNERS[k % SET_COLUMNS]
+    outer = k < SET_COLUMNS
+    a, b = _run(sheet_tile(sheet, SLOPE_MASKS[k]), corner, outer)
+    if not 0 < a < TILE or not 0 < b < TILE:
+        raise TerrainError(f"slope {k}: the tile of mask {SLOPE_MASKS[k]} crosses its edges at {a} and {b}, not inside the cell")
+    x0, y0, dx, dy = _corner_axes(corner)
+    shape = set()
+    for v in range(TILE):
+        for u in range(TILE):
+            inside = u * b + v * a < a * b
+            if inside == outer:
+                shape.add((x0 + u * dx, y0 + v * dy))
+    return shape
+
+
+# How many pixels in from each cell edge a fringed slope piece keeps its square tile's own pixels,
+# so the seams with its neighbours stay as they are.
+FRINGE_BORDER = 2
+
+
+def _median_run(tile, from_top):
+    """The median, over the tile's columns, of how many pixels from its top (or bottom) are land."""
+    runs = []
+    for x in range(TILE):
+        ys = range(TILE) if from_top else range(TILE - 1, -1, -1)
+        runs.append(next((n for n, y in enumerate(ys) if not tile.alpha(x, y)), TILE))
+    return sorted(runs)[TILE // 2]
+
+
+def fringed(sheet, k):
+    """Slope piece k drawn with the set's own ragged edge (art-rampas D2): each pixel takes the pixel
+    of the straight edge tile that faces the same way (mask 3 for a shore to the south, 12 for one to
+    the north) at the same height above or below its edge, so the lip, the speckles and the ragged
+    rim follow the 45 degree line; deep land is the full tile and the outer FRINGE_BORDER pixels are
+    the square tile's own, so every seam with a neighbour is unchanged."""
+    corner = SLOPE_CORNERS[k % SET_COLUMNS]
+    outer = k < SET_COLUMNS
+    square = sheet_tile(sheet, SLOPE_MASKS[k])
+    a, b = _run(square, corner, outer)
+    slope_shape(sheet, k)  # refuses a tile that crosses no edge
+    south = (corner in (NW, NE)) == outer
+    straight = sheet_tile(sheet, NW | NE if south else SW | SE)
+    edge = _median_run(straight, from_top=south)
+    full = sheet_tile(sheet, FULL)
+    x0, y0, dx, dy = _corner_axes(corner)
+    piece = png.blank(TILE, TILE)
+    for v in range(TILE):
+        for u in range(TILE):
+            x, y = x0 + u * dx, y0 + v * dy
+            if min(x, y, TILE - 1 - x, TILE - 1 - y) < FRINGE_BORDER:
+                piece.set(x, y, square.get(x, y))
+                continue
+            above = (a * b - u * b - v * a) / max(a, b)
+            depth = math.ceil(above if outer else -above) - 1  # 0 on the land's last pixel
+            row = edge - 1 - depth if south else TILE - edge + depth
+            if row < 0 or row >= TILE:
+                if depth >= 0:
+                    piece.set(x, y, full.get(x, y))
+                continue
+            piece.set(x, y, straight.get(x, row))
+    return piece
+
+
+def with_slopes(sheet, spec, name):
+    """The set's sheet with its eight slope pieces on rows SLOPE_ROW and SLOPE_ROW + 1: the full
+    tile kept on the slope's shape, with the "lip" colour, when given, on its pixels 4-adjacent to
+    the cut (art-rampas D1). Built from the fixed sheet, so the pieces follow the hand fixes."""
+    if not isinstance(spec, dict):
+        raise TerrainError(f"{name}: \"slopes\" is a table, not {spec!r}")
+    lip = colour(spec["lip"], f"{name} slopes") if "lip" in spec else None
+    if sheet.height > SLOPE_ROW * TILE:
+        raise TerrainError(f"{name}: row {SLOPE_ROW} already holds tiles, so it has no room for slopes")
+    out = png.blank(sheet.width, (SLOPE_ROW + SLOPES // SET_COLUMNS) * TILE)
+    out.paste(sheet, 0, 0)
+    fringe = spec.get("fringe", False)
+    if not isinstance(fringe, bool):
+        raise TerrainError(f"{name} slopes: \"fringe\" is true or false, not {fringe!r}")
+    full = sheet_tile(sheet, FULL)
+    for k in range(SLOPES):
+        if fringe:
+            piece = fringed(sheet, k)
+        else:
+            piece = png.blank(TILE, TILE)
+            for x, y in slope_shape(sheet, k):
+                piece.set(x, y, full.get(x, y))
+        if lip:
+            piece = rimmed(piece, piece, lip)
+        column, row = slope_cell(k)
+        out.paste(piece, column * TILE, row * TILE)
+    return out
+
+
 def build_set(entry, sources):
     """The sheet of one corner set, before its fix overlay."""
     name = str(need(entry, "id", "a set"))
@@ -789,11 +921,13 @@ def build_foam(spec, sources, sets):
     for index in member(spec, "bare", list, "foam"):
         bare.add(whole(index, "foam", "bare", low=0, high=count - 1))
     shape = _shape(spec, sets, "foam")
-    sheet = png.blank(count * TILE, MASKS * TILE)
-    for mask in range(MASKS):
-        edge = sheet_tile(shape, mask)
+    edges = [(sheet_tile(shape, mask), corners and mask not in STRAIGHT) for mask in range(MASKS)]
+    # art-rampas D3: a slope is a straight run of shore, so its foam keeps the full wash
+    edges += [(slope_tile(shape, k), False) for k in range(SLOPES)] if has_slopes(shape) else []
+    sheet = png.blank(count * TILE, len(edges) * TILE)
+    for row, (edge, bends_here) in enumerate(edges):
         field = shore_field(edge)
-        bends = (turning(edge),) + corners if corners and mask not in STRAIGHT else None
+        bends = (turning(edge),) + corners if bends_here else None
         for index, frame in enumerate(frames):
             piece = foam_piece(field, frame, land_rows, white, tint, fade, bends)
             if index in bare:
@@ -801,8 +935,13 @@ def build_foam(spec, sources, sets):
                 for x, y, steps, _along in field:
                     if steps <= 0:
                         piece.set(x, y, CLEAR)
-            sheet.paste(piece, index * TILE, mask * TILE)
+            sheet.paste(piece, index * TILE, row * TILE)
     return sheet
+
+
+def has_slopes(sheet):
+    """True when a set's sheet holds the slope rows (art-rampas)."""
+    return sheet.height >= (SLOPE_ROW + SLOPES // SET_COLUMNS) * TILE and sheet.width == SET_COLUMNS * TILE
 
 
 def build_foam_still(spec, sets, frames):
@@ -812,15 +951,16 @@ def build_foam_still(spec, sets, frames):
     if not isinstance(spec, dict):
         raise TerrainError(f"foam: \"still\" is a table, not {spec!r}")
     line = colour(need(spec, "colour", "foam still"), "foam still")
-    sheet = png.blank(frames * TILE, MASKS * TILE)
-    for mask in range(MASKS):
-        edge = sheet_tile(sets, mask)
+    edges = [sheet_tile(sets, mask) for mask in range(MASKS)]
+    edges += [slope_tile(sets, k) for k in range(SLOPES)] if has_slopes(sets) else []
+    sheet = png.blank(frames * TILE, len(edges) * TILE)
+    for row, edge in enumerate(edges):
         piece = png.blank(TILE, TILE)
         for x, y, steps, _along in shore_field(edge):
             if steps == 1:
                 piece.set(x, y, line + (255,))
         for index in range(frames):
-            sheet.paste(piece, index * TILE, mask * TILE)
+            sheet.paste(piece, index * TILE, row * TILE)
     return sheet
 
 
@@ -997,6 +1137,8 @@ def build(recipe, packs, fixes, out, palette_colours, log=print):
     for entry in entries:
         sheet = build_set(entry, sources)
         sets[entry["id"]] = fixed(sheet, fixes, f"{entry['id']}.png", hand_cells(entry))
+        if "slopes" in entry:
+            sets[entry["id"]] = with_slopes(sets[entry["id"]], entry["slopes"], entry["id"])
         add(f"terrain/{entry['id']}.png", sets[entry["id"]])
     for entry in entries:
         if "shore" in entry:
@@ -1031,7 +1173,9 @@ def build(recipe, packs, fixes, out, palette_colours, log=print):
         if "ramps" in recipe["water"]:
             add("sea/water_ramps.png", build_ramps(recipe["water"]["ramps"]))
     if "foam" in recipe:
-        foam = fixed(build_foam(recipe["foam"], sources, sets), fixes, "foam.png")
+        foam = build_foam(recipe["foam"], sources, sets)
+        # the hand overlay covers the sixteen masks; the slope rows after them follow the slopes
+        foam.paste(fixed(foam.crop(0, 0, foam.width, MASKS * TILE), fixes, "foam.png"), 0, 0)
         if foam.is_empty():
             raise TerrainError("foam: no pixel at all (is \"white\" a colour of the strip?)")
         add("sea/foam.png", foam)

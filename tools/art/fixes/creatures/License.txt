@@ -36,6 +36,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (six 48x32 frames of the skiff, drawn by hand with its black edge and the water strip under it: two capsized and bobbing, two bailed with holes in the side, two mended with plank patches, an outboard and an oar), in master palette colours; creatures.py rims each cell
 
+Work: 90 Millas catch thief hand work (ladrones-de-pesca)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pelican.png (eight 24x16 frames of the brown pelican, drawn by script: standing, blinking, four wingbeats, the plunge and the plunge with its splash), rabihorcado.png (eight 24x16 frames of the frigatebird, drawn by script: two soaring, four wingbeats and two of the drop), in master palette colours; creatures.py rims each cell
+
 Work: 90 Millas rowboat hand work (los-remos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
