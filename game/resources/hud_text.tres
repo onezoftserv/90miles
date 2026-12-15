@@ -144,6 +144,8 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"generator_no_fuel": PackedStringArray("Falta combustible", "Needs fuel"),
 &"stop_generator": PackedStringArray("Apagar", "Stop"),
 &"fix_generator": PackedStringArray("Arreglar", "Fix"),
+&"start_farol": PackedStringArray("Prender", "Light"),
+&"farol_no_fuel": PackedStringArray("Falta combustible", "Needs fuel"),
 &"climb_lookout": PackedStringArray("Subir", "Climb"),
 &"unfurl_sail": PackedStringArray("Soltar", "Set"),
 &"untie": PackedStringArray("Soltarse", "Untie"),
@@ -245,6 +247,8 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"generator_no_fuel": PackedStringArray("para la planta", "for the generator"),
 &"stop_generator": PackedStringArray("la planta", "the generator"),
 &"fix_generator": PackedStringArray("la planta", "the generator"),
+&"start_farol": PackedStringArray("el farol", "the lamp"),
+&"farol_no_fuel": PackedStringArray("para el farol", "for the lamp"),
 &"climb_lookout": PackedStringArray("a mirar", "up to look"),
 &"unfurl_sail": PackedStringArray("la vela", "the sail"),
 &"untie": PackedStringArray("de la balsa", "from the raft"),
@@ -342,7 +346,8 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_tool": PackedStringArray("Te falta con qué %s.", "You need something to %s."),
 &"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s."),
 &"sky_day": PackedStringArray("Las estrellas salen de noche.", "Stars come out at night."),
-&"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered.")
+&"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered."),
+&"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
 &"care_need": PackedStringArray("%s: %d/%d", "%s: %d/%d"),
@@ -449,6 +454,9 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"generator_empty": PackedStringArray("Se acabó el combustible y la planta se apagó.", "The fuel ran out and the generator died."),
 &"generator_cut": PackedStringArray("¡Se fue la luz! La planta tosió y se apagó. Ni en un cayo perdío se escapa uno del apagón.", "The power's gone! The generator coughed and died. Not even on a lost cay do you escape the apagón."),
 &"generator_fixed": PackedStringArray("¡Llegó la luz! La planta arrancó otra vez.", "The power's back! The generator's running again."),
+&"farol_fuel_left": PackedStringArray("el farol (combustible para %d h)", "the lamp (fuel for %d h)"),
+&"farol_started": PackedStringArray("Prendió el farol. Allá arriba en el mástil se ve de lejos.", "The lamp's lit. Up on the mast it shows from far off."),
+&"farol_empty": PackedStringArray("Se acabó el combustible y el farol se apagó.", "The fuel ran out and the lamp went dark."),
 &"animo_mark": PackedStringArray("Ánimo: %s", "Ánimo: %s"),
 &"raft_state": PackedStringArray("Balsa %d/%d", "Raft %d/%d"),
 &"raft_warning": PackedStringArray("Así no llegas ni a la esquina.", "Won't even reach the corner."),
@@ -593,4 +601,8 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 &"wait_dark": PackedStringArray("Espera la noche pa' zarpar", "Wait for dark to set off"),
 &"launch_default": PackedStringArray("Zarpa pa'l norte", "Set off north"),
 &"at_sea": PackedStringArray("Aguanta hasta tierra", "Hold on till land")
+})
+flag_lines = Dictionary[StringName, PackedStringArray]({
+&"pescador_radio": PackedStringArray("La radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
+&"pescador_farol": PackedStringArray("A lo lejos, una lancha prendió y apagó las luces tres veces. ¡Alguien vio el farol!", "Far off, a boat flashed its lights three times. Someone saw the lamp!")
 })

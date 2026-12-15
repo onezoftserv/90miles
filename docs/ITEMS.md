@@ -172,7 +172,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Radio (dead) | Nothing until a battery; then the radio fragments | |
 | Car battery | Powers the radio or charges Yunior's phone | Heavy (10) |
 | Solar charger | Charges the phone over a full day | Captain's chest |
-| VHF handset | Call the Miami fisherman once, far chains only | |
+| VHF handset | Call the Miami fisherman once, far chains only. Built by `el-canal-68` (2026-12-15) as `vhf`: CALL ("Llamar") 3 s, held only on a far or final island (the condition `DISTANCE_BAND_IS` far or final: the storm key, the shipwreck, the last bar, the buoy); its one charge spent, it sets the run flag `pescador_radio` and every player reads his answer ("Aquí el 68, te copio. Antes del arrecife salgo a buscarlos."), and he comes on the Strait in the last patrol's place. Nearer in the call is refused with "Pura estática. Desde aquí no se oye a nadie." and the handset kept. Weight 1 | Contraband in Cuba, wrapped in nylon, a «68» taped on its back. Built: one under the roof of the fishing village's middle house (the village comes on about one coast cay in three) |
 | GPS (dead battery) | With the car battery: shows your real position once | Overshoot insurance |
 | Expired medicine | 50% heals 30, 50% nothing, 10% poison | A Médico reads the label |
 | Cigars (box) | Morale +15 per cigar, 5; needs fire; smoke draws patrols | Cohibas, obviously fake |

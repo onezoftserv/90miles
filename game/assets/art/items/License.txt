@@ -93,3 +93,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: toronja.png (a round yellow grapefruit with an orange blush, a pale highlight and a leaf on its stem); bistec_toronja.png (a flat cutlet of grapefruit pith roasted golden, a pale rim and dark grill marks across it); camara_bici.png (a thin black bicycle inner tube coiled in a ring, a red patch on its side and a brass valve at the bottom). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas VHF handset icon (el-canal-68)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: vhf.png (a dark grey handheld radio with a stubby antenna, a red knob, a green screen, a strip of masking tape across it and a speaker grille). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/vhf.png; made by tools/art/items.py from tools/art/item_icons.json.

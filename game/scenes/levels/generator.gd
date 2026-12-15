@@ -20,21 +20,28 @@ extends Interactable
 ## The host decides everything: every client in the run hears each state with the fuel left (and the
 ## news, for the line) and counts the fuel down itself, a joiner after its join state. One player
 ## offline: nothing is sent.
+## el-canal-68 (content-data "A generator's words and switches"; island-generation "The buoy's lamp"): its
+## prompts and lines are the HUD keys its data's `words` make; one that cannot be stopped burns till its
+## fuel is gone and offers nothing while it burns; one that wants the fuel in hand offers a start with a
+## dry tank only to a player holding it (whatever shares its cell, the buoy mast's sign, takes the button
+## otherwise); its `night_flag` is set by the host the first moment it runs in a lit phase; its look
+## (exhaust, where its lamp glows) is its data's.
 
 ## Its node name is this and the POI's id.
 const NAME_PREFIX: String = "Generator_"
 const HOST_ID: int = CoopSession.HOST_ID
 const SET_PIECES: StringName = &"set_pieces"
-const PROMPT_START: StringName = &"start_generator"
-const PROMPT_NO_FUEL: StringName = &"generator_no_fuel"
-const PROMPT_STOP: StringName = &"stop_generator"
-const PROMPT_FIX: StringName = &"fix_generator"
-## HUD text: the running prompt's target with the hours of fuel left, and the lines everyone reads.
-const FUEL_LEFT_LINE: StringName = &"generator_fuel_left"
-const STARTED_LINE: StringName = &"generator_started"
-const EMPTY_LINE: StringName = &"generator_empty"
-const CUT_LINE: StringName = &"generator_cut"
-const FIXED_LINE: StringName = &"generator_fixed"
+## el-canal-68: the kinds of its prompts and lines; their HUD keys are made from its data's `words`
+## (GeneratorData.prompt_key, line_key): `start_generator`, `generator_started`... for the resort's.
+const PROMPT_START: String = "start"
+const PROMPT_NO_FUEL: String = "no_fuel"
+const PROMPT_STOP: String = "stop"
+const PROMPT_FIX: String = "fix"
+const FUEL_LEFT_LINE: String = "fuel_left"
+const STARTED_LINE: String = "started"
+const EMPTY_LINE: String = "empty"
+const CUT_LINE: String = "cut"
+const FIXED_LINE: String = "fixed"
 ## A sanity bound on a client's fuel from a message: this many uses of the fuel item.
 const MAX_USES: int = 64
 
@@ -74,6 +81,8 @@ var starts: int = 0
 var cuts: int = 0
 var fixes: int = 0
 var sent_count: int = 0
+## Host (tests), el-canal-68: its night flag was set this stay.
+var night_flag_set: bool = false
 
 var _session: CoopSession = null
 var _light_local: Vector2 = Vector2.ZERO
@@ -89,8 +98,11 @@ func setup(session: CoopSession, of_poi: PoiData, built: IslandLayout = null, jo
 	_session = session
 	poi = of_poi
 	data = of_poi.generator if of_poi != null else null
-	prompt_id = PROMPT_START
+	prompt_id = data.prompt_key(PROMPT_START) if data != null else &""
 	hold_time_s = data.start_hold_s if data != null else 0.0
+	# el-canal-68: a lamp that wants the fuel in hand shares its cell with its mast's sign; offered only
+	# to a player holding the jug, it then outranks the sign (a tie goes to the first listed).
+	priority = 1 if data != null and data.fuel_in_hand else 0
 	z_index = 1
 	_light_local = position
 	if data != null and built != null and built.poi_cells.has(data.light_poi_id):
@@ -135,7 +147,11 @@ func advance(delta: float) -> void:
 		return
 	if fuel_s <= 0.0:
 		_set_state(State.OFF, News.EMPTY)
-	elif outage != null and not cut_done and is_dark() and outage_due():
+		return
+	# el-canal-68: burning in a lit phase sets its night flag (the fisherman sees the buoy's lamp).
+	if data != null and not data.night_flag.is_empty() and not night_flag_set and is_dark():
+		_set_night_flag()
+	if outage != null and not cut_done and is_dark() and outage_due():
 		_cut()
 
 
@@ -200,13 +216,40 @@ func needs_fuel() -> bool:
 	return fuel_s <= 0.0
 
 
-func prompt_id_for(by: Node) -> StringName:
+## el-canal-68: whether `by` is offered it now (the picker asks): not while it burns when it cannot be
+## stopped, and, with a dry tank, only with the fuel item in hand when its data wants it there; else
+## always (a dry one tells a player with no jug that it needs fuel).
+func usable_by(by: Node) -> bool:
+	if data == null:
+		return false
 	match state:
 		State.RUNNING:
-			return PROMPT_STOP
+			return data.stoppable
 		State.CUT:
-			return PROMPT_FIX
-	return PROMPT_START if not needs_fuel() or carries_fuel(by) else PROMPT_NO_FUEL
+			return true
+	if data.fuel_in_hand and needs_fuel():
+		return holds_fuel(by)
+	return true
+
+
+## Whether `by` holds the fuel item in hand.
+func holds_fuel(by: Node) -> bool:
+	var player := by as PlayerBody
+	if player == null or player.inventory == null or data == null or data.fuel_item_id.is_empty():
+		return false
+	var index: int = ToolVerbs.held_slot(player)
+	return index != ToolVerbs.NO_SLOT and index < player.inventory.slots.size() and player.inventory.slots[index].item_id == data.fuel_item_id and player.inventory.slots[index].count > 0
+
+
+func prompt_id_for(by: Node) -> StringName:
+	if data == null:
+		return &""
+	match state:
+		State.RUNNING:
+			return data.prompt_key(PROMPT_STOP)
+		State.CUT:
+			return data.prompt_key(PROMPT_FIX)
+	return data.prompt_key(PROMPT_START) if not needs_fuel() or carries_fuel(by) else data.prompt_key(PROMPT_NO_FUEL)
 
 
 ## The stop's short hold while it runs; cut, the fix's (divided by the best REPAIR_SPEED of a companion
@@ -217,17 +260,21 @@ func hold_time_for(by: Node) -> float:
 		return 0.0
 	match state:
 		State.RUNNING:
-			return maxf(data.stop_hold_s, 0.0)
+			return maxf(data.stop_hold_s, 0.0) if data.stoppable else 0.0
 		State.CUT:
 			return maxf(data.fix_hold_s, 0.0) / CompanionSkill.repair_factor_at(self)
+	if data.fuel_in_hand and needs_fuel() and not holds_fuel(by):
+		return 0.0
 	return maxf(data.start_hold_s, 0.0) if not needs_fuel() or carries_fuel(by) else 0.0
 
 
 ## Running, the prompt names the hours of fuel left ("la planta (combustible para 3 h)"); else the
-## prompt's own label.
+## prompt's own label. el-canal-68: words with no such line (or one with no hours in it) keep the label.
 func prompt_target(_by: Node, locale: String) -> String:
-	if state == State.RUNNING:
-		return words.line(FUEL_LEFT_LINE, locale) % maxi(1, ceili(fuel_s / DayClock.HOUR_S))
+	if state == State.RUNNING and data != null:
+		var left: String = words.line(data.line_key(FUEL_LEFT_LINE), locale)
+		if left.contains("%d"):
+			return left % maxi(1, ceili(fuel_s / DayClock.HOUR_S))
 	return ""
 
 
@@ -238,12 +285,16 @@ func _on_interacted(by: Node) -> void:
 		return
 	match state:
 		State.RUNNING:
-			_set_state(State.OFF, News.STOPPED)
+			if data.stoppable:
+				_set_state(State.OFF, News.STOPPED)
 		State.CUT:
 			fixes += 1
 			_set_state(State.RUNNING, News.FIXED)
 		_:
 			if needs_fuel():
+				# el-canal-68: a lamp that wants the jug in hand takes only that one.
+				if data.fuel_in_hand and not holds_fuel(player):
+					return
 				var uses: int = _pour(player)
 				if uses <= 0:
 					return
@@ -290,6 +341,14 @@ func _cut() -> void:
 			_set_state(State.CUT, News.CUT)
 
 
+# Host, el-canal-68: the first moment it runs in a lit phase sets its night flag in the run's flags
+# (mirrored to every client, which reads the flag's line).
+func _set_night_flag() -> void:
+	night_flag_set = true
+	if _session != null:
+		_session.run_record.set_flag(data.night_flag)
+
+
 # Host: the state is `now`, told with `news` here and to every client in the run.
 func _set_state(now: int, news: int) -> void:
 	state = now
@@ -314,18 +373,19 @@ func receive_state(now: int, fuel: float, news: int) -> void:
 
 ## The line every player on the island reads for `news` (Spanish, English), or empty words for none.
 func line_for(news: int) -> Array[String]:
-	var key: StringName = &""
+	var kind: String = ""
 	match news:
 		News.STARTED:
-			key = STARTED_LINE
+			kind = STARTED_LINE
 		News.EMPTY:
-			key = EMPTY_LINE
+			kind = EMPTY_LINE
 		News.CUT:
-			key = CUT_LINE
+			kind = CUT_LINE
 		News.FIXED:
-			key = FIXED_LINE
+			kind = FIXED_LINE
 	var out: Array[String] = ["", ""]
-	if not key.is_empty():
+	if not kind.is_empty() and data != null:
+		var key: StringName = data.line_key(kind)
 		out = [words.line(key, "es"), words.line(key, "en")]
 	return out
 
@@ -348,15 +408,22 @@ func _is_host() -> bool:
 
 
 # Drawing only, over the shed: running, a lit bulb by the door and exhaust puffs; cut, a wisp of black
-# smoke.
+# smoke. el-canal-68: the bulb (a lamp's flame) glows at the data's `lamp_offset`; a lamp has no exhaust
+# and its flame flickers taller.
 func _draw() -> void:
+	var exhaust: bool = data == null or data.exhaust
+	var lamp: Vector2 = data.lamp_offset if data != null else Vector2(0.0, -14.0)
 	if state == State.RUNNING:
 		var beat: bool = fposmod(_clock_s, 0.5) < 0.25
-		draw_rect(Rect2(-1.0, -15.0, 2.0, 2.0), Color(1.0, 0.95, 0.7, 1.0) if beat else Color(1.0, 0.85, 0.5, 1.0))
-		for k: int in 3:
-			var rise: float = fposmod(_clock_s * 6.0 + float(k) * 4.0, 12.0)
-			draw_rect(Rect2(5.0 + float(k % 2), -16.0 - rise, 2.0, 2.0), Color(0.55, 0.55, 0.55, 1.0 - rise / 12.0))
-	elif state == State.CUT:
+		if exhaust:
+			draw_rect(Rect2(lamp.x - 1.0, lamp.y - 1.0, 2.0, 2.0), Color(1.0, 0.95, 0.7, 1.0) if beat else Color(1.0, 0.85, 0.5, 1.0))
+			for k: int in 3:
+				var rise: float = fposmod(_clock_s * 6.0 + float(k) * 4.0, 12.0)
+				draw_rect(Rect2(5.0 + float(k % 2), -16.0 - rise, 2.0, 2.0), Color(0.55, 0.55, 0.55, 1.0 - rise / 12.0))
+		else:
+			draw_rect(Rect2(lamp.x - 2.0, lamp.y - 2.0, 4.0, 4.0), Color(1.0, 0.8, 0.4, 0.35))
+			draw_rect(Rect2(lamp.x - 1.0, lamp.y - (2.0 if beat else 1.0), 2.0, 3.0 if beat else 2.0), Color(1.0, 0.9, 0.55, 1.0))
+	elif state == State.CUT and exhaust:
 		for k: int in 3:
 			var rise: float = fposmod(_clock_s * 3.0 + float(k) * 5.0, 15.0)
 			draw_rect(Rect2(4.0 + float(k % 2) * 2.0, -14.0 - rise, 2.0, 2.0), Color(0.13, 0.13, 0.2, 1.0 - rise / 15.0))

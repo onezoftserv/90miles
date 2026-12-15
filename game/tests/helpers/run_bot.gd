@@ -210,6 +210,9 @@ var run_seed: int = 1
 ## joined by "+" are tried in order at each fork ("mangrove_maze+main": the mangrove at island 3,
 ## the main line at island 4); a fork none of them answers keeps the deal's first offer.
 var heading: String = "first"
+## el-canal-68: run flags the host sets as the run starts (the table's --flags), so a band measures
+## what they change (pescador_radio: the Miami fisherman on the Strait).
+var run_flags: PackedStringArray = []
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
 ## piece of flotsam): the attentive and the rusher 0.85, the idle 0.
 var skill: float = 0.85
@@ -353,6 +356,8 @@ var _bull_circled: Dictionary[int, bool] = {}
 # set-piece panels the host's HUD opened (no bot rule uses one: a press there is a stray).
 var _set_pieces: Dictionary[int, bool] = {}
 var _set_piece_panels: int = 0
+## el-canal-68: the crossings whose plan held the Miami fisherman.
+var _fisherman_crossings: int = 0
 ## el-apagon: the generators that stood this run (instance id -> [starts, cuts, fixes], the host's
 ## counters); no bot rule starts one, so a start is news.
 var _generators: Dictionary[int, Array] = {}
@@ -460,6 +465,8 @@ func _start() -> void:
 	shell.set(&"_crossing_rng", _seeded("crossing"))
 	session = shell.session
 	session.clock = func() -> float: return game_s
+	for flag: String in run_flags:
+		session.run_record.set_flag(StringName(flag))
 	for peer: int in range(2, players + 1):
 		session.call(&"_add_player", peer)
 	for peer: int in session.peer_ids():
@@ -573,6 +580,7 @@ func _finish() -> void:
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
 		"set_pieces": _set_piece_report(), "generators": _generator_report(),
+		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
 
@@ -3835,6 +3843,8 @@ func _at_sea() -> void:
 		agent.swim_since_s = -1.0
 		agent.body.intent = MoveIntent.new()
 	_note("crossing %.0f s, %d beats" % [crossing.plan.length_s, crossing.plan.events.size()])
+	if EstrechoPass.fisherman_of(crossing.plan) != null:
+		_fisherman_crossings += 1
 	_stop["raft_out"] = crossing.integrity.value
 	dt = SEA_STEP_S
 	var was: float = crossing.integrity.value
