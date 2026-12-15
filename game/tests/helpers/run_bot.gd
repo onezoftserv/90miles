@@ -293,6 +293,11 @@ var _raid_was: bool = false
 var _had_raft: bool = false
 var _pinchers: Array[Creature] = []
 var _pinchers_at: int = -100
+# las-gaviotas: the posted gulls' nests (the lighthouse garden's pair), the step and island they were
+# looked up on.
+var _gull_nests: Array[Vector2] = []
+var _gull_nests_at: int = -100
+var _gull_nests_island: int = 0
 # la-cantera: the hidden hazards that have come out on this island (instance id), kept clear of after.
 var _shown_hazards: Dictionary[int, bool] = {}
 # los-gemelos: the hazards standing in the water that the swimming grid already goes round (instance id).
@@ -1892,7 +1897,32 @@ func _gull_safe(at: Vector2) -> bool:
 	for palm: Palm in _nest_palms():
 		if at.distance_to(palm.global_position) <= GULL_SAFE_TILES * TILE:
 			return false
+	for nest: Vector2 in _posted_gull_nests():
+		if at.distance_to(nest) <= GULL_SAFE_TILES * TILE:
+			return false
 	return true
+
+
+# las-gaviotas: the nests of the island's gulls that stand at posts rather than at a nest palm (the
+# lighthouse garden's pair), looked up again every 10 steps as the pinchers are. A gull nesting at a
+# nest palm is left to the palm's own rule above, so a sandbar's gulls count as before.
+func _posted_gull_nests() -> Array[Vector2]:
+	if _steps - _gull_nests_at < 10 and _gull_nests_island == _entered_id:
+		return _gull_nests
+	_gull_nests_at = _steps
+	_gull_nests_island = _entered_id
+	_gull_nests.clear()
+	var palm_centers: Array[Vector2] = []
+	for index: int in shell.island.layout.nest_palms:
+		if index >= 0 and index < _built.palms.size():
+			palm_centers.append(IslandLayout.cell_center(_built.palms[index]))
+	for node: Node in session.entities.get_children():
+		var gull := node as Creature
+		if gull == null or gull.slain or gull.is_queued_for_deletion() or not gull.brain is SwoopSteal:
+			continue
+		if not palm_centers.has(gull.nest):
+			_gull_nests.append(gull.nest)
+	return _gull_nests
 
 
 func _self_revive(agent: Agent) -> void:
@@ -2013,6 +2043,7 @@ func _begin_use(agent: Agent, slot: int, use: int) -> void:
 			agent.goal = safe
 			agent.arrived = false
 			agent.path = _path(agent.body.global_position, safe)
+			_note("peer %d: %s eaten out of the gulls' sight, %.1f tiles off" % [agent.peer, item.id, safe.distance_to(agent.body.global_position) / TILE])
 
 
 # A patrol boat with its light on within the light's reach plus a margin.
