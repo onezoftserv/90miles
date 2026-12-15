@@ -33,4 +33,4 @@
 - [x] 5.1 Run bot (D12): the circle escape to land, the `RUNBOT bull` line; probe on pinned river seeds 1–3.
 - [x] 5.2 Bands (D13) in a frozen copy; tune the river mouth only if out of band.
 - [x] 5.3 Docs: `docs/ISLANDS.md` (mangrove, Chain variants "Built as"), `docs/BESTIARY.md` (row 16 as built), `TASKS.md`, `docs/CONTENT_MANIFEST.md`; design.md "Bands".
-- [ ] 5.4 Final checks: import twice, smoke, art checks, the affected GUT batch, `openspec validate la-desembocadura`.
+- [x] 5.4 Final checks: import twice, smoke, art checks, the affected GUT batch, `openspec validate la-desembocadura`.
