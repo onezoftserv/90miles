@@ -70,6 +70,9 @@ extends GutTest
 ## and a shared chain comes at one stop a run, so seed 21's island 4 is the reef instead of the
 ## lighthouse. It still meets every band of this file (6 islands in 3,011 game s, 5 long stays of
 ## 250 s or more, 9 mends, lowest thirst 44), so it stays.
+## Checked 2026-12-15 (la-pesca-del-bot): the careful bot fishes and roasts now, and seed 21 plays the
+## same run with it as without (it never fishes or roasts: no spot in reach while a squall holds the
+## launch), so it stays.
 const SEED: int = 21
 
 

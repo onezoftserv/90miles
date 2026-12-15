@@ -2355,7 +2355,7 @@ func _launch(agent: Agent) -> void:
 		var needy: bool = (body.meters.thirst < drink_at and _has_source(agent, DataEnums.Meter.THIRST)) or ((body.meters.hunger < eat_at or body.meters.energy < energy_at) and _has_source(agent, DataEnums.Meter.HUNGER))
 		# la-pesca-del-bot: hungry with a line or a spear, or (careful) short of spare food beside the
 		# raft while a squall holds the launch: off to the water.
-		needy = needy or (body.meters.hunger < eat_at and _can_fish(agent)) or (policy == Policy.ATTENTIVE and _spares_short(agent) and _squall_wait() and _can_fish(agent) and _by_raft(agent))
+		needy = needy or (body.meters.hunger < eat_at and _can_fish(agent)) or (policy == Policy.ATTENTIVE and _spares_short(agent) and _squall_wait() and _by_raft(agent) and not _fish_target(agent, true).is_empty())
 		if needy or (policy == Policy.ATTENTIVE and body.meters.thirst < top_thirst - 15.0 and _has_source(agent, DataEnums.Meter.THIRST)) or IslandRoutes.too_loose(raft.integrity):
 			_clear(agent)
 			return
@@ -3432,8 +3432,28 @@ func _spares_short(agent: Agent) -> bool:
 # wading water. `for_spares` fishing goes on until the spares are in the bag or the squall's wait ends; a
 # need ends at the first fish. False with no tool, no spot, or this island's fishing spent.
 func _fish(agent: Agent, for_spares: bool) -> bool:
-	if not _can_fish(agent):
+	var spot: Dictionary = _fish_target(agent, for_spares)
+	if spot.is_empty():
 		return false
+	var body := agent.body
+	_begin(agent, &"fish", null, spot["at"])
+	if agent.task != &"fish":
+		# No way there after all: that cell is not tried again on this island.
+		_bad_cells[_cell(spot["at"])] = true
+		return false
+	agent.slot_id = body.inventory.slots[int(spot["slot"])].item_id
+	agent.purpose = &"spares" if for_spares else &"need"
+	if trace:
+		_note("peer %d: fish (%s) with %s at %s" % [agent.peer, agent.purpose, agent.slot_id, _cell(spot["at"])])
+	return true
+
+
+# Where `agent` would fish now and with which slot ({"at", "slot"}), or empty: a spot with a way there
+# that the body has the strength for, so a launch the squall holds is never given up for a spot it
+# cannot reach. With none, fishing is not tried again for a while.
+func _fish_target(agent: Agent, for_spares: bool) -> Dictionary:
+	if not _can_fish(agent):
+		return {}
 	var body := agent.body
 	for capability: DataEnums.Capability in [DataEnums.Capability.LINE_FISH, DataEnums.Capability.SPEAR_FISH]:
 		var slot: int = body.inventory.capability_slot(capability)
@@ -3443,23 +3463,18 @@ func _fish(agent: Agent, for_spares: bool) -> bool:
 			continue
 		var raft := _raft() if for_spares else null
 		if raft != null and body.global_position.distance_to(raft.global_position) > SPARES_NEAR_RAFT_TILES * TILE:
-			return false
+			return {}
 		var at: Vector2 = _fish_spot(agent, capability, raft.global_position if raft != null else Vector2.INF)
 		if at == Vector2.INF:
 			continue
-		_begin(agent, &"fish", null, at)
-		if agent.task != &"fish":
-			# No way there: that cell is not tried again on this island.
+		var way: Array[Vector2] = _path(body.global_position, at, body.meters.energy)
+		if (way.is_empty() and body.global_position.distance_to(at) > PlayerBody.HOLD_REACH_PX) or _swim_need(way) > body.meters.energy:
 			_bad_cells[_cell(at)] = true
-			return false
-		agent.slot_id = body.inventory.slots[slot].item_id
-		agent.purpose = &"spares" if for_spares else &"need"
-		if trace:
-			_note("peer %d: fish (%s) with %s at %s" % [agent.peer, agent.purpose, agent.slot_id, _cell(at)])
-		return true
+			continue
+		return {"at": at, "slot": slot}
 	# Nowhere to fish with what is carried (or no strength for the spear): not tried again for a while.
 	_fish_after_s = game_s + 30.0
-	return false
+	return {}
 
 
 # The nearest cell `agent` can fish from with `capability`: for the line, dry ground with deep water
