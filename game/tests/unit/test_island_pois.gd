@@ -107,6 +107,8 @@ func test_four_zones_on_every_first_reef_and_a_fifth_on_some() -> void:
 
 
 func test_a_solo_reefs_contents() -> void:
+	var drums: int = 0
+	var flares: int = 0
 	for k: int in islands.size():
 		var island: GeneratedIsland = islands[k]
 		var what: String = "run seed %d" % (k + 1)
@@ -130,11 +132,17 @@ func test_a_solo_reefs_contents() -> void:
 		assert_eq(_units(flotsam, &"inner_tube"), 2, "%s inner tubes" % what)
 		assert_between(_units(flotsam, &"plastic_jug"), 2, 3, "%s plastic jugs" % what)
 		assert_eq(_units(flotsam, &"rope"), 2, "%s flotsam rope" % what)
+		# lo-que-flota: the tide sometimes leaves a fuel drum or a flare, one at most of each.
+		assert_between(_units(flotsam, &"bidon"), 0, 1, "%s: a drum on the flotsam line at most" % what)
+		assert_between(_units(flotsam, &"flare"), 0, 1, "%s: a flare on the flotsam line at most" % what)
+		drums += _units(flotsam, &"bidon")
+		flares += _units(flotsam, &"flare")
 		assert_eq(_units(beach, &"driftwood"), 3, "%s beach driftwood" % what)
 		assert_eq(_units(rocks, &"driftwood"), 2, "%s rock-shore driftwood" % what)
 		assert_eq(_units(wreck, &"driftwood"), 3, "%s: the empty raft's planks" % what)
 		assert_eq(_units(wreck, &"rope"), 1, "%s: the empty raft's rope" % what)
-		assert_eq(wreck.size(), 4, "%s: nothing else at the empty raft" % what)
+		assert_eq(_units(wreck, &"chismosa_seca"), 1, "%s: the empty raft's dry lamp (lo-que-flota)" % what)
+		assert_eq(wreck.size(), 5, "%s: nothing else at the empty raft" % what)
 		assert_eq(_units(island.built.pickups, &"driftwood"), 8, "%s driftwood in all" % what)
 		assert_eq(_units(island.built.pickups, &"rope"), 9 + _units(shack, &"rope") + _units(car, &"rope"), "%s rope in all" % what)
 		if _anchor(island, &"uvero").x >= 0:
@@ -147,6 +155,10 @@ func test_a_solo_reefs_contents() -> void:
 			assert_eq(seep[0]["respawn"], R.DAILY)
 			assert_eq(seep[0]["cell"], _anchor(island, &"limestone_cave"), "%s: on the cave's anchor" % what)
 		assert_eq(island.built.pickups.size(), traps.size() + flotsam.size() + beach.size() + rocks.size() + wreck.size() + thicket.size() + seep.size() + scrub.size() + shack.size() + car.size(), "%s: nothing else lies there" % what)
+
+	gut.p("first reefs with a drum on the flotsam line: %d of %d; with a flare: %d" % [drums, islands.size(), flares])
+	assert_between(drums, 1, islands.size() - 1, "some first reefs, not all, have a drum on the flotsam line")
+	assert_between(flares, 1, islands.size() - 1, "some first reefs, not all, have a flare on the flotsam line")
 
 
 func test_where_a_solo_reefs_pieces_lie() -> void:
@@ -188,7 +200,9 @@ func test_where_a_solo_reefs_pieces_lie() -> void:
 		for pickup: Dictionary in _pieces(island, &"flotsam"):
 			assert_eq(built.terrain.terrain_at(pickup["cell"]), T.BEACH, "%s flotsam on beach" % what)
 			assert_lte(Vector2(pickup["cell"]).distance_to(Vector2(flotsam)), 6.0, "%s flotsam near its line" % what)
-			assert_eq(pickup["respawn"], R.SQUALL)
+			# lo-que-flota: a drum or a flare is laid once; the rest comes back after a squall.
+			var once: bool = [&"bidon", &"flare"].has(pickup["item_id"])
+			assert_eq(pickup["respawn"], R.NEVER if once else R.SQUALL, "%s flotsam %s's respawn" % [what, pickup["item_id"]])
 		for item_id: StringName in [&"inner_tube", &"plastic_jug", &"rope"]:
 			_apart(_of(_pieces(island, &"flotsam"), item_id), 2, "%s flotsam %s (apart within one entry)" % [what, item_id])
 		for pickup: Dictionary in _pieces(island, &"beach"):

@@ -106,7 +106,7 @@ func test_a_solo_reef_keeps_every_driftwood() -> void:
 	assert_eq(_units(scene, &"driftwood"), 8)
 	assert_eq(_units(scene, &"lobster"), 2, "two traps hold a lobster")
 	var lying: int = 0
-	for item_id: StringName in [&"driftwood", &"rope", &"inner_tube", &"plastic_jug", &"rain_cup", &"lobster", &"sea_grapes", &"dry_grass"]:
+	for item_id: StringName in [&"driftwood", &"rope", &"inner_tube", &"plastic_jug", &"rain_cup", &"lobster", &"sea_grapes", &"dry_grass", &"chismosa_seca", &"bidon", &"flare"]:
 		lying += _lying(scene, item_id).size()
 	assert_eq(lying, island.built.pickups.size(), "every pick-up lies there")
 

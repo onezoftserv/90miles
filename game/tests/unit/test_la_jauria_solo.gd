@@ -524,6 +524,12 @@ func test_the_album_says_its_line_once_and_with_its_note_in_use_a_crouching_dog_
 	album.set_process(false)
 	notes.set_process(false)
 	album.perfil.album_seen = PackedStringArray()
+	# The resort's other creatures (a gull colony may stand in sight of the dens on some layouts)
+	# count as seen already, so the look below is the dog's alone: the album says one kind a look.
+	for node: Node in shell.get_tree().get_nodes_in_group(Creature.GROUP):
+		var other := node as Creature
+		if other != null and other.data != null and other.data.id != DOG:
+			album.perfil.keep_seen(other.data.id)
 	album.step(AlbumKeeper.GAP_S + AlbumKeeper.LOOK_S)
 	album.said.clear()
 	_to_phase(shell, DayClock.DAY_START_S)

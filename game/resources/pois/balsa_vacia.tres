@@ -23,6 +23,16 @@ within_tiles = 4
 apart_tiles = 2
 group = &"wreck"
 
+[sub_resource type="Resource" id="Resource_lamp"]
+script = ExtResource("2_spawn")
+ref_id = &"chismosa_seca"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([6])
+within_tiles = 4
+apart_tiles = 2
+group = &"wreck"
+
 [resource]
 script = ExtResource("1_poi")
 id = &"balsa_vacia"
@@ -35,4 +45,4 @@ placement = 5
 needs_shoreline_access = true
 min_distance_tiles = 16
 anchor_terrain = Array[int]([6])
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_planks"), SubResource("Resource_rope"), SubResource("Resource_lamp")])
