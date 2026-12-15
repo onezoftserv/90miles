@@ -124,6 +124,9 @@ SPEC_IDS = {
     "birds_day", "rain", "music_night", "music_boss", "landing_tune", "lost_tune", "rooster", "refuse", "ui_tick", "build_done",
     # 2026-12-12, change el-megafono: the coast guard cutter's siren when it spots the vessel.
     "cutter_siren",
+    # 2026-12-14, change el-griterio: the swell's call and crash, a person's call, the boatman's motor,
+    # the dog's bark, the gull colony's scream, the rite's bell, the smouldering scrub and a trade.
+    "swell_call", "swell_crash", "voice_call", "motor_catch", "dog_bark", "gull_scream", "rite_bell", "smoke_crackle", "trade_done",
     # 2026-12-15, change la-botija: the botija's note, blown at a fire.
     "botija_note",
     # 2026-12-15, change el-dron: the drone's rotors overhead.

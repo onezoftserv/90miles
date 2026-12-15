@@ -3,8 +3,10 @@ extends Resource
 ## la-bulla: the numbers and ids of the world's placed cues (CreatureSounds), saved as
 ## res://resources/creature_sounds.tres. What each creature says is on its own CreatureData
 ## ("Sounds" group); this file holds what is not a creature's: the swing, the death puff, the boss
-## bar, the sightings, the turtle's care, the raft stove and the noises with a sound (la-botija). Sound
-## only: the simulation never reads it.
+## bar, the sightings, the turtle's care, the raft stove and the noises with a sound (la-botija); and
+## (el-griterio, read by WorldSounds) the swell, the boatman's motor, the rite, the smouldering scrub
+## and a trade. What a person says when they call out is on their own NpcData ("Sounds" group).
+## Sound only: the simulation never reads it.
 
 const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 
@@ -56,6 +58,27 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var stove_lit_id: StringName = &"fire_light"
 ## Seconds between two looks for raft stoves.
 @export var stove_scan_s: float = 0.5
+
+@export_group("Crossing")
+## el-griterio: a swell called (CrossingSwell.coming turning to a beat), and landing on the vessel.
+## Both are heard from the side the swell comes from, at `swell_pan`.
+@export var swell_call_id: StringName = &"swell_call"
+@export var swell_crash_id: StringName = &"swell_crash"
+@export_range(0.0, 1.0, 0.01) var swell_pan: float = 0.6
+## This peer's own player swept off the deck by the swell.
+@export var swell_swept_id: StringName = &"big_splash"
+
+@export_group("People")
+## el-griterio: a boatman's motor fixed (BoatmanKeeper.fixed_of turning true): it catches.
+@export var motor_catch_id: StringName = &"motor_catch"
+## A rite held at a rite point (a flower cast or a cross planted).
+@export var rite_id: StringName = &"rite_bell"
+## The midday smouldering scrub as it starts, and again, louder by `smoke_flare_db`, as it flares.
+@export var smoke_id: StringName = &"smoke_crackle"
+@export var smoke_flare_db: float = 3.0
+## This peer's own trade taken (a deal or a gift), and refused. Its panel, so not placed.
+@export var trade_done_id: StringName = &"trade_done"
+@export var trade_refused_id: StringName = &"refuse"
 
 
 static func standard() -> CreatureSoundTuning:

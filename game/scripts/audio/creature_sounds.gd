@@ -6,7 +6,8 @@ extends Node
 ## - A creature's own voice, from its CreatureData "Sounds" group and its synced fields: a hit as its
 ##   `hit_serial` grows (its hurt sound, else the tuning's default), a tell as its `windup` starts, a
 ##   cry as its state turns to one its `state_sound_ids` names (the moray rising, the shark's
-##   strike, the jellyfish's sting, the picúas darting, the tiger driven off).
+##   strike, the jellyfish's sting, the picúas darting, the tiger driven off); el-griterio: a bark as
+##   its `voice_serial` grows (the stray dog).
 ## - el-ambiente: two knocks as every BuildPuff appears (a build finished).
 ## - A swing as every SwingArc appears, and a puff as every DeathPuff appears; a creature that
 ##   vanished beside a puff is the one that died there and its death sound plays too.
@@ -104,6 +105,7 @@ func _step_creatures() -> void:
 			"state": state_of(creature),
 			"windup": creature.windup > 0.0,
 			"hits": creature.hit_serial,
+			"voice": creature.voice_serial,
 			"at": creature.global_position,
 			"data": creature.data,
 			"boss": bar != null and bar.shown,
@@ -121,6 +123,8 @@ func _step_creatures() -> void:
 			_place(data.windup_sound_id, at)
 		if int(now["hits"]) > int(was["hits"]):
 			_place(data.hurt_sound_id if not data.hurt_sound_id.is_empty() else tuning.default_hurt_id, at)
+		if int(now["voice"]) > int(was["voice"]):
+			_place(data.voice_sound_id, at)
 		if now["boss"] and not was["boss"]:
 			_play(tuning.boss_sting_id)
 		if now["rage"] and not was["rage"]:
