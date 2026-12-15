@@ -15,6 +15,6 @@
 
 ## 3. Bands, docs and checks
 
-- [ ] 3.1 Bands: the shipped journey before and after, `--heading=first` and `--heading=random`, careful, veteran, novice and four players; record them in the design (D10)
-- [ ] 3.2 Docs: `docs/ISLANDS.md` (the journey's forks), `TASKS.md` (the two follow-ups, and this change)
+- [x] 3.1 Bands: the shipped journey before and after, `--heading=first` and `--heading=random`, careful, veteran, novice and four players; record them in the design (D10)
+- [x] 3.2 Docs: `docs/ISLANDS.md` (the journey's forks), `TASKS.md` (the two follow-ups, and this change)
 - [ ] 3.3 Final checks: import twice clean, smoke 0 problems, `openspec validate el-reparto`, the affected suites; the full suite in CI's three shards

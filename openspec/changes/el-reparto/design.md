@@ -106,6 +106,19 @@ What exists:
 
 **D9. The run bot.** No new rule. `--heading=<chain>` already takes a chain wherever it is offered, so the guests are measured as they come. `--heading=first` takes each stop's first offer.
 
-**D10. Bands.** The shipped journey before and after this change, with the party taking the first offer and with a random heading, the careful, veteran, novice and four-player lanes. Paths move, so runs are compared by win rate, not as pairs. Results are written here when measured.
+**D10. Bands.** The shipped journey before (main with the radio contest, 545d6bdb) and after this change, the same seeds on both. Paths move, so runs are compared by win rate; a seed whose path stays the same is compared as a pair.
+
+| Lane | Seeds | Before | After |
+| --- | --- | --- | --- |
+| Careful, first offer | 1-20 | 11/20 | 12/20 |
+| Careful, random heading | 1-20 | 10/20 | 12/20 |
+| Careful, heading the rocky key (the seeds that deal it at island 3) | 20 | 14/20 | 12/20 |
+| Careful, heading the mangrove (the seeds that deal it at island 4) | 20 | 9/20 | 8/20 |
+| Veteran, first offer | 1-10 | 6/10 | 7/10 |
+| Four players, first offer | 1-10 | 4/10 | 6/10 |
+| Four players, random heading | 1-10 | 4/10 | 4/10 |
+| Novice, first offer | 1-10 | 0/10 | 0/10 |
+
+Careful in all: 44/80 before and 44/80 after (55%). Each lane moved by one or two wins at most, inside the noise of twenty runs, and the rocky key at island 3 and the mangrove at island 4 lose as often as they did at their old stops. All 36 seeds whose path did not change played the same run on both sides. Losses are still mostly thirst (39 before, 37 after) and drowning (14, 17). The veteran lane (7/10) and the four-player first-offer lane (6/10) end one run above their targets (65%, 55%). With ten runs a lane one run is ten points, and these lanes ran above their targets before this change on other measures (`el-concurso`: the veteran 8/10 on both sides; `el-faro`: the veteran four-player lane on the reef path). Nothing was tuned; the next rebalance should measure those two lanes on more seeds.
 
 **D11. Solo.** Nothing needs a teammate. The lone player turns the post as before. `test_el_reparto_solo.gd` sails the lone player to the rocky key as island 3, where Ramón and El Loco stand and island 4 no longer offers the rocky key. It also sails them to the mangrove as island 4, at mile 35 and stage 2, where Ramón does not stand.
