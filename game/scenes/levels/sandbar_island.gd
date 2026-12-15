@@ -769,6 +769,8 @@ func _on_weather_changed(weather_id: StringName) -> void:
 # A tied raft loses the tuning's damage down to its floor (the host's, sent with its state). An untied
 # one is smashed on every peer as a launch takes it (its job ends, a fresh build site takes its
 # place), and on the host its locker's stacks and the tuning's leftovers lie on the land round the site.
+# el-bote-amarrado: on the host, a carrier tied against the storm (the family's boat) that was not
+# tied is lost, on every peer through the island's routes.
 func _on_hurricane_came_in() -> void:
 	if not is_instance_valid(_session):
 		return
@@ -780,6 +782,9 @@ func _on_hurricane_came_in() -> void:
 				if node is Node2D and not node.is_queued_for_deletion() and CoopSession.of(node) == _session:
 					_session.show_kill((node as Node2D).global_position)
 					node.queue_free()
+		var routes := _session.get_node_or_null(NodePath(ROUTES_NAME)) as IslandRoutes
+		if routes != null:
+			routes.storm_came_in()
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME)) as Raft
 	if raft == null:
 		return

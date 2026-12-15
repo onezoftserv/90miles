@@ -25,6 +25,15 @@ starter_poi_id = &"varadero"
 hint_es = "Hay una lancha varada en el varadero. Los clavos, la resina y el bidón andan regaos por el cayo."
 hint_en = "A launch lies aground at the haul-out. The nails, the resin and the fuel drum are scattered round the key."
 
+[sub_resource type="Resource" id="Resource_bote"]
+script = ExtResource("2_route")
+route_id = &"bote_familia"
+guaranteed = true
+starter_poi_id = &"casa_de_la_familia"
+starter_required = true
+hint_es = "El bote de la familia 'tá fondeado frente a la casa. Si ayudas a amarrarlo antes del ciclón, después el marido de Rosita te saca de aquí."
+hint_en = "The family's boat is moored off the house. Help tie it down before the hurricane, and afterwards Rosita's husband will take you off the key."
+
 [sub_resource type="Resource" id="Resource_hotel_almendron"]
 script = ExtResource("2_route")
 route_id = &"almendron"
@@ -64,6 +73,7 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 poi_ids = Array[StringName]([&"piscina", &"planta_electrica"])
 routes = Array[ExtResource("2_route")]([SubResource("Resource_hotel_almendron"), SubResource("Resource_hotel_tabla")])
 route_count = Vector2i(3, 4)
+absent_route_ids = Array[StringName]([&"bote_familia"])
 
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
@@ -132,8 +142,8 @@ poi_chances = Dictionary[StringName, float]({
 })
 guaranteed_poi_ids = Array[StringName]([&"casuarinas", &"campo_de_restos", &"flotsam_line"])
 signature_poi_id = &"casa_de_la_familia"
-route_count = Vector2i(2, 3)
-routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck")])
+route_count = Vector2i(3, 4)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck"), SubResource("Resource_bote")])
 set_piece_chance = 0.0
 creature_types_per_island = Vector2i(0, 0)
 boss_id = &"el_ciclon"

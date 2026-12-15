@@ -49,6 +49,8 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"route_bote_remos": PackedStringArray("Zarpar en", "Sail"),
 &"free_bote_remos": PackedStringArray("Achicar", "Bail out"),
 &"oar_bote_remos": PackedStringArray("Tallarle un remo", "Shape an oar for"),
+&"route_bote_familia": PackedStringArray("Zarpar en", "Sail"),
+&"free_bote_familia": PackedStringArray("Amarrar", "Tie down"),
 &"route_almendron": PackedStringArray("Arrancar", "Start"),
 &"free_almendron": PackedStringArray("Destrabarle el eje", "Free the drive shaft of"),
 &"loosen_shaft": PackedStringArray("Aflojarle el eje con el alicate", "Loosen with the pliers the shaft of"),
@@ -177,6 +179,8 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"route_bote_remos": PackedStringArray("el bote", "the rowboat"),
 &"free_bote_remos": PackedStringArray("el bote", "the rowboat"),
 &"oar_bote_remos": PackedStringArray("al bote", "the rowboat"),
+&"route_bote_familia": PackedStringArray("el bote", "the boat"),
+&"free_bote_familia": PackedStringArray("el bote", "the boat"),
 &"route_almendron": PackedStringArray("el almendrón", "the almendrón"),
 &"free_almendron": PackedStringArray("al almendrón", "the almendrón"),
 &"loosen_shaft": PackedStringArray("al almendrón", "the almendrón"),
@@ -614,5 +618,7 @@ flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_radio": PackedStringArray("La radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
 &"pescador_farol": PackedStringArray("A lo lejos, una lancha prendió y apagó las luces tres veces. ¡Alguien vio el farol!", "Far off, a boat flashed its lights three times. Someone saw the lamp!"),
 &"pescador_dron": PackedStringArray("El dron les dio una vuelta encima y se fue pa'l norte. Esa noticia llega a Miami antes que ustedes.", "The drone circled over you and went north. That news will reach Miami before you do."),
-&"pescador_concurso": PackedStringArray("«¡Ganó el balsero del cayo! ¡Se lleva un colchón ortopédico!» Y al aire le pidieron a los del canal 68 que los esperen en el Estrecho.", "\"The balsero on the key wins! An orthopedic mattress!\" And on the air they asked the channel 68 boats to look out for you on the Strait.")
+&"pescador_concurso": PackedStringArray("«¡Ganó el balsero del cayo! ¡Se lleva un colchón ortopédico!» Y al aire le pidieron a los del canal 68 que los esperen en el Estrecho.", "\"The balsero on the key wins! An orthopedic mattress!\" And on the air they asked the channel 68 boats to look out for you on the Strait."),
+&"bote_familia_amarrado": PackedStringArray("Amarraron el bote de la familia. Cuando pase el ciclón, el marido de Rosita los saca de aquí.", "The family's boat is tied down. Once the hurricane passes, Rosita's husband will take you off the key."),
+&"bote_familia_perdido": PackedStringArray("El ciclón se llevó el bote de la familia.", "The hurricane took the family's boat.")
 })

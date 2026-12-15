@@ -712,6 +712,51 @@ func _set_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
 		sighting.set_care(freed, fed, gone)
 
 
+## el-bote-amarrado (escape-routes "Tying the family's boat down"): whether a carrier tied against the
+## hurricane (RouteData.storm_tie) can be tied now on this peer: the island's hurricane is warned and
+## its ties are open (HurricaneKeeper.ties_open, the raft's own window). False with no hurricane.
+func storm_tie_open() -> bool:
+	var hurricane := HurricaneKeeper.of(_session)
+	return hurricane != null and hurricane.ties_open()
+
+
+## el-bote-amarrado, host: ties `route_id`'s storm-tie carrier when its window is still open on the
+## host: it is freed on every peer and the route's tied flag is set (its line on every peer). False,
+## changing nothing, for a carrier that is not a storm tie, already tied or gone, or once the window
+## has closed (a client's hold that ended inside the last seconds).
+func tie_against_storm(route_id: StringName) -> bool:
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return false
+	var sighting := sightings.get(route_id) as RouteSighting
+	if not is_instance_valid(sighting) or sighting.route == null or not sighting.route.storm_tie:
+		return false
+	if sighting.freed or sighting.gone or not storm_tie_open():
+		return false
+	share_care(route_id, true, sighting.fed, false)
+	_session.run_record.set_flag(sighting.route.storm_tied_flag())
+	return true
+
+
+## el-bote-amarrado, host: the island's hurricane came in. Every offered carrier tied against it that
+## was not tied is lost: gone on every peer (a joiner hears it with the care), carrying nobody, and
+## its route's lost flag is set (its line on every peer). A tied one holds. Returns the routes lost,
+## in offer order.
+func storm_came_in() -> Array[StringName]:
+	var lost: Array[StringName] = []
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return lost
+	for route: RouteData in offered:
+		if route == null or not route.storm_tie:
+			continue
+		var sighting := sightings.get(route.id) as RouteSighting
+		if not is_instance_valid(sighting) or sighting.freed or sighting.gone:
+			continue
+		share_care(route.id, false, sighting.fed, true)
+		_session.run_record.set_flag(route.storm_lost_flag())
+		lost.append(route.id)
+	return lost
+
+
 ## Whether `route_id`'s carrier leaves the island with its riders, on every peer: a tended carrier
 ## (turtle-route) or, la-caleta, a boat a named skipper carries here (`carriers`: Ramón's boat takes
 ## one boatload, off the sandbar or out of the coast cay's cove).

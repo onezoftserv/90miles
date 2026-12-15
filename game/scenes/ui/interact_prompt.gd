@@ -244,6 +244,17 @@ static func route_launch_lines(route: RouteData, player: PlayerBody, run_session
 	return shown
 
 
+## el-bote-amarrado (escape-routes "The family's boat's crossing"): the rough-sea refusal line a
+## carrier's launch prompt adds while the session's hurricane is warned or blowing (the launch is
+## refused then, as the raft's is); none on any other island or once it has passed.
+static func sea_closed_lines(run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	var hurricane := HurricaneKeeper.of(run_session)
+	if hurricane != null and hurricane.sea_closed():
+		shown.append(words.refusal(RouteRefusal.SEA_CLOSED, locale))
+	return shown
+
+
 ## la-jefa-avisa: the line a raft's launch prompt adds while el tigre hunts within earshot of the
 ## raft, so a launch now would carry her pass at sea (TigerHunt.rammer). It never refuses the launch.
 static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -451,6 +462,8 @@ func tick(delta: float) -> void:
 	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting
 	if sighting != null and sighting.ready_to_ride() and sighting.route != null:
+		# el-bote-amarrado: on the storm key a carrier waits out the hurricane as the raft does, and says so.
+		shown.append_array(sea_closed_lines(session, text, _locale()))
 		shown.append_array(route_launch_lines(sighting.route, body, session, text, _locale()))
 		shown.append_array(companion_lines(sighting.route, sighting.global_position, body, session, text, _locale()))
 	# rutas-claras: a carrier being tended says what the step under way still takes.

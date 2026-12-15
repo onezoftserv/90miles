@@ -185,8 +185,11 @@ func test_generating_adds_the_variants_pois_and_routes_to_a_copy() -> void:
 	assert_eq(chain.signature_poi_id, HOUSE)
 	assert_eq(chain.guaranteed_poi_ids, [&"casuarinas", &"campo_de_restos", &"flotsam_line"] as Array[StringName])
 	assert_eq(chain.poi_count, Vector2i(4, 5))
-	assert_eq(chain.routes.size(), 3)
-	assert_eq(chain.route_count, Vector2i(2, 3))
+	# el-bote-amarrado (2026-12-15): the chain's table holds the family's boat too, and its count rose by
+	# that guaranteed row; the hotel's copy leaves the boat out (its list above is the one it had).
+	assert_eq(_ids(chain.routes), [&"raft", &"tarp_sail", &"wreck_repair", &"bote_familia"] as Array[StringName])
+	assert_eq(chain.route_count, Vector2i(3, 4))
+	assert_eq(hotel.absent_route_ids, [&"bote_familia"] as Array[StringName], "the family is not there")
 	assert_eq(ChainVariants.generating(chain, null), chain, "the standard: the chain itself")
 	# A variant that adds nothing keeps the chain's tables as they were: the quarry.
 	var rock := catalog.get_entry(&"chains", &"rock_colony") as ChainData
