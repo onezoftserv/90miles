@@ -23,6 +23,10 @@ enum Kind {
 	## from the side in `extra` (0 west, 1 east); `extra` 2 is a cutter that stayed in port (a squall),
 	## which only carries the riders' line. Not a lane beat.
 	CUTTER,
+	## el-canal-68 (crossing "The Miami fisherman on the Strait"): the fisherman's boat comes alongside
+	## where the Strait's last stretch starts, in the last patrol's place; it carries his lines only (the
+	## tow is already in the plan). Not a lane beat; `extra` 0.
+	FISHERMAN,
 }
 
 ## el-guardacostas: a cutter beat's `extra` when the cutter stayed in port.

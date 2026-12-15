@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="LightningTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/lightning_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+lead_s = 30.0
+interval_spread = 0.25
+rod_reach_tiles = 3.0
+splash_tiles = 1.0
+show_clear_tiles = 6.0
+near_line_tiles = 6.0
+line_s = 4.0
+near_line_es = "¡Ñó, cayó cerquita! Pa'l piso, pa'l piso."
+near_line_en = "Ñó, that one landed close! Get down, get down."
+bolt_s = 0.2
+flash_s = 0.1
+flash_alpha = 0.6
+crackle_step_s = 0.1
+thunder_near_tiles = 20.0

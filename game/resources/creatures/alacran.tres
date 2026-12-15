@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/alacran_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_sting"]
+script = ExtResource("4_effect")
+meter = 4
+amount = -30.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"alacran"
+name_es = "Alacrán"
+name_en = "Scorpion (alacrán)"
+sight_line_es = "¡Un alacrán! Y yo que pensaba que era una piedra na' más."
+sight_line_en = "A scorpion! And I thought it was just a stone."
+description_es = "Vive debajo de las piedras sueltas de la cantera y sale cuando le pisan la casa. La picada no mata, pero arde y te deja sin fuerza pa' na'."
+description_en = "It lives under the quarry's loose stones and comes out when someone steps on its house. The sting won't kill you, but it burns and leaves you with no strength for anything."
+hint_es = "Una piedra suelta cerca de la cantera puede ser casa de alacrán. Dale un golpe antes de pisarla, o pasa por el lao."
+hint_en = "A loose stone near the quarry may be a scorpion's house. Strike it before you step on it, or walk round it."
+category = 1
+sprite_frames = ExtResource("9_frames")
+health = 10
+damage = 15.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 0.55
+domains = Array[int]([0])
+behavior = 8
+disposition = 1
+visibility = 1
+retreat_time_s = 15.0
+contact_effects = Array[ExtResource("4_effect")]([SubResource("Resource_sting")])
+hurt_sound_id = &"crab_click"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"BRISTLE": &"crab_click"
+})

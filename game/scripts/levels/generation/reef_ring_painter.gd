@@ -39,9 +39,11 @@ const ROCK_TOLERANCE: float = 0.05
 ## distance of each cell to water), lee_coast: PackedInt32Array (1 on lee coast cells),
 ## failures: PackedStringArray}. With a failure (a spine cut too short) nothing is painted and the
 ## arrays are empty.
-static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: RandomNumberGenerator) -> Dictionary:
+## el-hoyo-azul: the rank cut takes `extra_cells` more land (the blue hole's water, cut after the
+## painting); 0 for the reef, so its draws and its land are what they were.
+static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: RandomNumberGenerator, extra_cells: int = 0) -> Dictionary:
 	var grid := IslandGrid.new(chain.grid_size.x, chain.grid_size.y)
-	var shaped: Dictionary = land_of(chain, grid, land_rng)
+	var shaped: Dictionary = land_of(chain, grid, land_rng, 0, BUMPS, extra_cells)
 	var failures: PackedStringArray = shaped["failures"]
 	if not failures.is_empty():
 		return failed(grid, shaped)
@@ -79,7 +81,8 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 ## las-noventa-millas: `bumps` is how many coast bumps roughen the heights. A thin bar's few hundred
 ## cells would all be bump tops (scattered blobs the clean-up drops), so the final bar takes none
 ## and its rank cut is a band of even width along the spine.
-static func land_of(chain: ChainData, grid: IslandGrid, land_rng: RandomNumberGenerator, extra_percent: int = 0, bumps: int = BUMPS) -> Dictionary:
+## el-hoyo-azul: `extra_cells` more land on top of the percent (a painter that carves a known count).
+static func land_of(chain: ChainData, grid: IslandGrid, land_rng: RandomNumberGenerator, extra_percent: int = 0, bumps: int = BUMPS, extra_cells: int = 0) -> Dictionary:
 	var failures := PackedStringArray()
 	var spine: Dictionary = _heights(chain, grid, land_rng, bumps)
 	# reef-growth: a spine cut under the chain's shortest is rerolled before anything is painted.
@@ -90,7 +93,7 @@ static func land_of(chain: ChainData, grid: IslandGrid, land_rng: RandomNumberGe
 			"rolled_tiles": spine["rolled_tiles"], "failures": failures,
 		}
 	var target: int = _land_target(chain, grid, land_rng)
-	var land: PackedInt32Array = _land_by_rank(chain, grid, spine["heights"], target + target * extra_percent / 100)
+	var land: PackedInt32Array = _land_by_rank(chain, grid, spine["heights"], target + target * extra_percent / 100 + extra_cells)
 	_clean_up(grid, land)
 	var land_count: int = 0
 	for value: int in land:

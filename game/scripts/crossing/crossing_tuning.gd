@@ -145,6 +145,9 @@ const PLANK_ID: StringName = &"plank"
 @export var max_gap_s: float
 @export var min_gap_s: float
 @export var rider_gap_factor: float
+## el-hoyo-azul (crossing "The outboard on the raft"): a crossing a fitted outboard's push would leave
+## shorter than this keeps its length and loses its worst beat instead (the boatman's tow's floor).
+@export var motor_min_left_s: float = 60.0
 ## The reef line comes this long before the end: two rocks this many tiles either side of its
 ## gap, the gap's lane within ±`reef_gap_lane_max`.
 @export var reef_before_end_s: float

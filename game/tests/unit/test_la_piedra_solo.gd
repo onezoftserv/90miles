@@ -24,9 +24,12 @@ func before_each() -> void:
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
 	Journey.use(_piedra_journey())
+	# la-cantera: the standard rocky key (its bird colony), whatever variant the run seed draws.
+	ChainVariants.pin(CHAIN, &"")
 
 
 func after_each() -> void:
+	ChainVariants.unpin_all()
 	Journey.use(null)
 	WeatherManager.stop()
 	NetManager.leave()

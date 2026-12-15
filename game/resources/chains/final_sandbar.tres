@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
+[ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="3_variant"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -21,6 +22,39 @@ route_id = &"gulf_stream"
 guaranteed = true
 hint_es = "Si trajiste la brújula y las cartas, y alguien sabe leerlas, la corriente te lleva el último pedazo. Si no, que te lleve la balsa."
 hint_en = "If you brought the compass and the charts, and someone can read them, the current carries you the last stretch. If not, let the raft carry you."
+
+[sub_resource type="Resource" id="Resource_boya"]
+script = ExtResource("3_variant")
+id = &"boya"
+weight = 0.5
+name_es = "La boya"
+name_en = "The buoy"
+description_es = "Ni un grano de arena: una boya del tiempo, grande como un cuarto, en el medio del Estrecho. Al norte, de noche, se ve el resplandor de Cayo Hueso. Una marea agarra'os a un hierro, y después a cruzar."
+description_en = "Not a grain of sand: a weather buoy the size of a room, out in the middle of the Straits. To the north, at night, you can see the glow of Key West. One tide hanging on to a piece of iron, and then across."
+landing_line_es = "Ni un grano de arena... Una boya en el medio del Estrecho. Agárrense, que esto es lo último antes de Cayo Hueso."
+landing_line_en = "Not one grain of sand... A buoy in the middle of the Straits. Hold on, this is the last stop before Key West."
+flood_lines_es = PackedStringArray("La marejada 'tá tapando la orilla de la boya.", "Ya na' más queda seco al la'o del mástil. Esto se pone feo.", "El mar se tragó la boya. O balsa, o agua.")
+flood_lines_en = PackedStringArray("The swell's washing over the buoy's rim.", "Only the bit by the mast is dry now. This is getting ugly.", "The sea swallowed the buoy. It's the raft or the water.")
+flood_hints_es = PackedStringArray("Marejada en la orilla", "Queda el mástil", "Boya tapada")
+flood_hints_en = PackedStringArray("Swell over the rim", "Only the mast left", "Buoy awash")
+signature_poi_id = &"mastil_de_la_boya"
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"mastil_de_la_boya": Vector2(0.5, 4),
+&"resaca_de_la_boya": Vector2(0, 4)
+})
+poi_ids = Array[StringName]([&"resaca_de_la_boya"])
+generation_overrides = Dictionary[StringName, Variant]({
+&"far_end_walk_s": Vector2(0.5, 4),
+&"land_cells": Vector2i(29, 45),
+&"land_fraction": Vector2(0.005, 0.05),
+&"landing_terrain": 15,
+&"layout_rule": 16,
+&"poi_count": Vector2i(2, 2),
+&"raft_site_beside_water": true,
+&"raft_site_walk_s": Vector2(0.25, 1),
+&"rolled_poi_count": Vector2i(0, 0),
+&"shallows_width_tiles": Vector2i(1, 1)
+})
 
 [resource]
 script = ExtResource("1_chain")
@@ -78,3 +112,4 @@ creature_types_per_island = Vector2i(0, 0)
 hazards = Array[int]([0])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
+variants = Array[ExtResource("3_variant")]([SubResource("Resource_boya")])

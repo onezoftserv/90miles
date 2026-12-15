@@ -7,6 +7,11 @@ extends RefCounted
 ## a free land cell of the rule's terrain, walked far enough from the landing and clear of
 ## everything that stands on the island, the crab nest and the earlier posts included.
 
+## la-iguana: kinds whose posts are rolled as ever but not stood (the run-bot table's `--posts-off=`),
+## so a band can measure an island with and without them while every other post stays where it was.
+## Empty in the game.
+static var left_out: Array[StringName] = []
+
 
 ## The posts' dice for `run_seed` on the island `layout_id`: seeded with the first 15 hex digits of
 ## sha256("<run seed>|<layout id>|posts").
@@ -49,7 +54,7 @@ static func pick(built: IslandLayout, table: CreaturePostTable, index: int, dice
 				continue
 			near = built.poi_cells[rule.near_poi_id]
 		for k: int in posts:
-			var free: Array[Vector2i] = _free(built, rule, walked, taken, near)
+			var free: Array[Vector2i] = _free(built, rule, walked, taken, near, origin)
 			if free.is_empty():
 				break
 			var cell: Vector2i = free[spots[k] % free.size()]
@@ -60,7 +65,9 @@ static func pick(built: IslandLayout, table: CreaturePostTable, index: int, dice
 
 # The cells `rule` may stand a post on, in reading order: its terrain, walked far enough from the
 # landing, clear of everything taken and, for a rule round a POI, near enough to `near`.
-static func _free(built: IslandLayout, rule: CreaturePostRule, walked: Dictionary[Vector2i, int], taken: Array[Vector2i], near: Vector2i) -> Array[Vector2i]:
+# la-desembocadura: a rule round a POI whose terrains include water nobody walks (brackish, deep)
+# also takes those cells near the POI, at least `min_landing_tiles` (Chebyshev) from `origin`.
+static func _free(built: IslandLayout, rule: CreaturePostRule, walked: Dictionary[Vector2i, int], taken: Array[Vector2i], near: Vector2i, origin: Vector2i) -> Array[Vector2i]:
 	var free: Array[Vector2i] = []
 	for cell: Vector2i in walked:
 		if walked[cell] < rule.min_landing_tiles or not rule.terrain.has(built.terrain.terrain_at(cell)):
@@ -69,6 +76,20 @@ static func _free(built: IslandLayout, rule: CreaturePostRule, walked: Dictionar
 			continue
 		if _clear(cell, taken, rule.clear_tiles):
 			free.append(cell)
+	var swum: Array[DataEnums.Terrain] = []
+	for kind: DataEnums.Terrain in rule.terrain:
+		if TerrainQuery.is_water(kind) and not IslandLayout.WALKABLE.has(kind):
+			swum.append(kind)
+	if not swum.is_empty() and near.x >= 0 and origin.x >= 0:
+		for y: int in range(maxi(0, near.y - rule.near_tiles), mini(built.size.y, near.y + rule.near_tiles + 1)):
+			for x: int in range(maxi(0, near.x - rule.near_tiles), mini(built.size.x, near.x + rule.near_tiles + 1)):
+				var cell := Vector2i(x, y)
+				if walked.has(cell) or not swum.has(built.terrain.terrain_at(cell)):
+					continue
+				if maxi(absi(cell.x - origin.x), absi(cell.y - origin.y)) < rule.min_landing_tiles:
+					continue
+				if _clear(cell, taken, rule.clear_tiles):
+					free.append(cell)
 	free.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	return free
 
@@ -88,6 +109,8 @@ static func place(spawner: CreatureSpawner, table: CreaturePostTable = null) -> 
 			made.append(standing)
 	var dice := stream(spawner.world.island_run_seed, spawner.layout.id)
 	for post: Dictionary in pick(spawner.built, rules, spawner.island_index(), dice, also, IslandSource.source_id(spawner.layout)):
+		if left_out.has(post["id"]):
+			continue
 		var creature: Creature = _stand(spawner, post["id"], post["cell"])
 		if creature != null:
 			made.append(creature)

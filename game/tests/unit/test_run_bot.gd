@@ -66,9 +66,10 @@ extends GutTest
 ## seed 21 meets every band of this file with room: 6 islands in 2,599 game s, 5 long stays of 220 s
 ## or more, 8 mends, lowest thirst 49 (seed 14 has 6 long stays but 10 mends, one under the cap). It
 ## was 7.
-## Checked 2026-12-14 (la-pesca-del-bot, the careful bot fishes and roasts): seed 21 never fishes or
-## roasts and still meets every band (6 islands in 2,736 game s, 5 long stays of 226 s or more, 9 mends,
-## lowest thirst 49), so it stays.
+## Checked 2026-12-15 (el-reparto): island 3 now deals two of the reef, the mangrove and the rocky key,
+## and a shared chain comes at one stop a run, so seed 21's island 4 is the reef instead of the
+## lighthouse. It still meets every band of this file (6 islands in 3,011 game s, 5 long stays of
+## 250 s or more, 9 mends, lowest thirst 44), so it stays.
 const SEED: int = 21
 
 

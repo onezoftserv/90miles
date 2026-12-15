@@ -18,3 +18,16 @@ extends DataPart
 @export var next_state: StringName = &""
 ## Resolves the set piece or step.
 @export var ends_interaction: bool = true
+
+@export_group("Set piece")
+## la-balsa-en-la-sala (content-data "Set-piece choices as data"): read when the choice is asked at
+## a set piece, with the players within the piece's `party_radius_tiles` of the one asking as the
+## party: while one fails the row shows dimmed and is refused with `refusal_*`. (`conditions` still
+## hide a row, as in a talk.)
+@export var needs: Array[ConditionData] = []
+## The line the one asking reads when `needs` refuse the choice.
+@export_multiline var refusal_es: String = ""
+@export_multiline var refusal_en: String = ""
+## The line every player on the island reads when the choice is taken at a set piece.
+@export_multiline var outcome_es: String = ""
+@export_multiline var outcome_en: String = ""

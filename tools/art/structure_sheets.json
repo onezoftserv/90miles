@@ -1124,6 +1124,20 @@
       ]
     },
     {
+      "out": "structures/sign_boya.png",
+      "frame": [
+        16,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "sign_boya.png"
+          }
+        ]
+      ]
+    },
+    {
       "out": "structures/sign_slogan.png",
       "frame": [
         16,
@@ -2819,6 +2833,295 @@
               0,
               48,
               32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/cantera.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              32,
+              0,
+              32,
+              32
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cantera.png",
+            "rect": [
+              64,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/hotel_shell.png",
+      "frame": [
+        48,
+        64
+      ],
+      "frames": [
+        [
+          {
+            "hand": "hotel_shell.png",
+            "rect": [
+              0,
+              0,
+              48,
+              64
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/piscina.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "piscina.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/planta_electrica.png",
+      "frame": [
+        32,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "planta_electrica.png",
+            "rect": [
+              0,
+              0,
+              32,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador_balsa.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_balsa.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador_tumbada.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_tumbada.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/pozo_oxidado.png",
+      "frame": [
+        24,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "pozo_oxidado.png",
+            "rect": [
+              0,
+              0,
+              24,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/tide_mark.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_mark.png"
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/tide_chamber.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "tide_chamber.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/lancha_de_pasaje.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "lancha_de_pasaje.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/dron.png",
+      "frame": [
+        24,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "dron.png",
+            "rect": [
+              0,
+              0,
+              24,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "dron.png",
+            "rect": [
+              24,
+              0,
+              24,
+              16
             ]
           }
         ]

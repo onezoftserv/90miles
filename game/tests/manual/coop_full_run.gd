@@ -66,6 +66,11 @@ const SIGHTED_ROUTES: Array[StringName] = [&"fishing_boat", &"dolphins", &"turtl
 ## is near; a press this short builds the same and can never launch it, whatever the lag between the
 ## host finishing the raft and a client seeing it (a stalled frame steps at most a few physics ticks).
 const BUILD_PRESS_S: float = Raft.LAUNCH_HOLD_S * 0.5
+## The press watch (_watch_press): how often it looks, how often it writes a line anyway, and the
+## most lines it keeps.
+const WATCH_EVERY_MS: int = 250
+const WATCH_FULL_MS: int = 2000
+const WATCH_LINES: int = 40
 
 
 class Collector extends Logger:
@@ -883,6 +888,11 @@ func _host_island(island_number: int) -> bool:
 	if island_number == LATE_JOIN_ISLAND and party >= 4:
 		await _host_take_from_locker(island_number)
 	var route: StringName = _pick_route()
+	if route != &"" and island_number == LATE_JOIN_ISLAND - 1 and party >= 4:
+		## los-gemelos: the locker stocked here crosses on the raft to the late joiner, and a boat
+		## leaves the raft behind. Seed 1's island 1 is the twin bars, which offer Ramón's night boat.
+		_hooked("island %d: the raft goes, not the %s: its locker crosses to the late joiner" % [island_number, route])
+		route = &""
 	match route:
 		&"fishing_boat":
 			return await _host_fishing_boat(island_number)
@@ -1020,11 +1030,20 @@ func _host_tiger(island_number: int, tiger: Creature) -> void:
 func _host_pickup_and_eat(island_number: int) -> void:
 	var player := _body(_peer_of(1))
 	var ropes_before: int = player.inventory.count_id(&"rope")
+	var cleared: int = _clear_reach(player)
+	if cleared > 0:
+		_note("island %d: %d other pick-up(s) cleared from client 1's player's reach" % [island_number, cleared])
+		await _seconds(0.5)
 	var item := session.spawn_pickup(&"rope", 1, player.global_position)
 	_hooked("island %d: a rope at client 1's player's feet" % island_number)
+	var watch: Array[String] = []
+	var stop: Array[bool] = []
+	_watch_press(player, item, watch, stop)
 	var answer: Dictionary = await _ask(1, "take", {"name": String(item.name), "id": "rope"}, 30.0)
+	stop.append(true)
 	if not _check("island %d: client 1's player picked up the rope" % island_number, player.inventory.count_id(&"rope") > ropes_before, str(answer)):
 		_why_not_taken(island_number, player, item)
+		_note("island %d: while the press was out: %s" % [island_number, " | ".join(PackedStringArray(watch))])
 	player.meters.hunger = 40.0
 	var mangos_before: int = player.inventory.count_id(&"mango")
 	player.inventory.add(&"mango", 1)
@@ -1034,10 +1053,67 @@ func _host_pickup_and_eat(island_number: int) -> void:
 	_check("island %d: client 1's player ate the mango" % island_number, await _wait_for("the mango eaten", ate, 10.0), "hunger %.1f, %s" % [player.meters.hunger, answer])
 
 
+## Host: frees every other pick-up within two reaches of `player`, so that a press there can only take
+## what the step lays next. On island 6 (four times, 2026-12-14) a salt crust under client 1's player,
+## which takes a hold, drew the press; the press took the salt and stayed held, and the rope laid beside
+## it waited for a fresh press that never came. Returns how many were freed (the spawner frees them on
+## every peer).
+func _clear_reach(player: PlayerBody) -> int:
+	var cleared: int = 0
+	for node: Node in session.pickups.get_children():
+		var other := node as WorldItem
+		if other != null and not other.is_queued_for_deletion() and other.global_position.distance_to(player.global_position) <= InteractionPicker.REACH_PX * 2.0:
+			other.queue_free()
+			cleared += 1
+	return cleared
+
+
+## Host: client 1's player as the host steps it while a client's press is out, a line every
+## WATCH_EVERY_MS when its state changed and every WATCH_FULL_MS anyway, at most WATCH_LINES (the
+## island 6 rope, 2026-12-14: held 20 s and never taken, though the note after it says a press
+## takes it). Runs beside the ask until `stop` holds anything. `item` is a Variant, not an Object:
+## the rope is freed once taken, often before `stop` is set, and a freed object passed on to a typed
+## parameter is a script error (the co-op run on #275, 2026-12-14).
+func _watch_press(player: PlayerBody, item: Variant, lines: Array[String], stop: Array[bool]) -> void:
+	var start: int = Time.get_ticks_msec()
+	var next_at: int = start
+	var full_at: int = start
+	var last_state: String = ""
+	lines.append("owner peer %d, role %d" % [player.net.owner_peer, player.net.role])
+	while stop.is_empty() and is_instance_valid(player) and is_instance_valid(item) and lines.size() < WATCH_LINES:
+		var now: int = Time.get_ticks_msec()
+		if now >= next_at:
+			next_at = now + WATCH_EVERY_MS
+			var state: String = _press_state(player, item)
+			if state != last_state or now >= full_at:
+				full_at = now + WATCH_FULL_MS
+				last_state = state
+				lines.append("%.2f s: %s; queued %d, ack %d, last queued %d, at %s" % [(now - start) / 1000.0, state, player.net._queue.size(), player.net.net_ack_seq, player.net.last_queued_seq(), player.global_position])
+		await get_tree().physics_frame
+
+
+## Host: what `player`'s press is doing now, and what a fresh press would take. `item` may have been
+## freed meanwhile (taken, stolen or washed away): it then reads "gone" (a Variant for that).
+func _press_state(player: PlayerBody, item: Variant) -> String:
+	var hold: InteractionHold = player.interaction_hold
+	var nearby: Array[Interactable] = []
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var point := node as Interactable
+		if point != null:
+			nearby.append(point)
+	var picked: Interactable = InteractionPicker.pick(player.global_position, nearby, player)
+	return "held %s, was held %s, target %s%s, a press takes %s, the rope %s, left %s, captive %s, downed %s, pinned %s, taken %s" % [
+		player.intent.interact_held, player._interact_was_held,
+		String(hold.target.get_parent().name) if is_instance_valid(hold.target) else "none", " (used)" if hold.completed else "",
+		String(picked.get_parent().name) if picked != null else "nothing",
+		("on" if item.interactable.enabled else "off") if is_instance_valid(item) else "gone",
+		player.left_island, player.captive, player.downed, player.pinned, player.taken]
+
+
 ## Host: why client 1's player did not take `item` (twice on island 6, 2026-12-14, cause unknown):
 ## the room in their bag, what lies within a hand's reach, what a fresh press would take there, and
 ## where they stand.
-func _why_not_taken(island_number: int, player: PlayerBody, item: WorldItem) -> void:
+func _why_not_taken(island_number: int, player: PlayerBody, item: Variant) -> void:
 	var room: Inventory.Room = player.inventory.room_for(&"rope")
 	var bag: PackedStringArray = PackedStringArray()
 	for bag_slot: InventorySlot in player.inventory.slots:
@@ -1778,6 +1854,9 @@ func _do_take(item_name: String, id: StringName) -> Dictionary:
 	_intent(Vector2.ZERO, true)
 	var took := func() -> bool: return _body(_me()).inventory.count_id(id) > before
 	var ok: bool = _check("the %s in this player's hands" % id, await _wait_for("the %s in hand here" % id, took, 20.0))
+	if not ok:
+		var me := _body(_me())
+		_note("the %s not taken: intent held %s, sent up to %d, %d unacknowledged, the host acknowledged %d, the %s here %s" % [id, me.intent.interact_held, me.net.buffer.last_seq, me.net.buffer.size(), me.net.net_ack_seq, id, here.call()])
 	_intent()
 	return {"took": ok}
 

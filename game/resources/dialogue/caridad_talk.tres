@@ -113,8 +113,8 @@ emotion = 1
 script = ExtResource("3_line")
 id = &"caridad_greet_maestro_2"
 speaker_id = &"caridad"
-text_es = "Enseñé navegación veinte años en la academia naval del Mariel, hasta que me botaron. El faro no prende desde el noventa y uno. Yo sí."
-text_en = "I taught navigation for twenty years at the naval academy in Mariel, until they threw me out. The lighthouse has not burned since ninety-one. I still do."
+text_es = "Enseñé navegación doce años en la academia naval del Mariel, hasta que me botaron. El faro no prende desde el noventa y uno. Yo sí."
+text_en = "I taught navigation for twelve years at the naval academy in Mariel, until they threw me out. The lighthouse has not burned since ninety-one. I still do."
 
 [sub_resource type="Resource" id="State_02_greet"]
 script = ExtResource("2_state")

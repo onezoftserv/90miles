@@ -3,15 +3,19 @@ extends RefCounted
 ## el-faro (island-generation "POI fittings"): the services an island's standing POIs offer, stood on
 ## their cells when the island is furnished, on every peer, in the order of the POI ids and under the
 ## same names, so a host's message finds the same node on a client. What a POI gets is read from its
-## data, never its id: a POI with a water item, no capacity (unlimited) and seconds per cup gets a
-## Well; a POI with a vantage gets a Lookout. A standing POI that names neither stands only as
-## scenery (its decor look). Adding a well or a lookout to another chain is a data change.
+## data, never its id: a POI whose water is drawn (PoiData.is_drawn_water: seconds per cup, or la-cantera
+## a capacity on a standing POI, or el-hotel any standing POI with water: the resort's pool) gets a Well;
+## a POI with a vantage gets a Lookout; el-hoyo-azul: a POI that asks for dives with a prize (the blue
+## hole) gets a HoleDive; el-apagon: a POI that names a generator (the resort's generator shed) gets a
+## Generator. A standing POI that names none of these stands only as scenery (its decor look). Adding a
+## well, a lookout, a dive or a generator to another chain is a data change.
 
 
 ## Stands the fittings of `built`'s standing POIs in `session`; the nodes added, in order.
 ## el-faro-apagado: a well whose POI id is in `broken_ids` (the island's chain variant lists it:
-## ChainVariants.broken_poi_ids) starts broken.
-static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = []) -> Array[Node]:
+## ChainVariants.broken_poi_ids) starts broken. el-apagon: a generator rolls its apagón for the island
+## number `journey_index` (1-based, SandbarIsland's) of the run.
+static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = [], journey_index: int = 1) -> Array[Node]:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var placed: Array[Node] = []
 	var ids: Array[String] = []
@@ -37,9 +41,24 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			session.add_child(lookout)
 			lookout.setup(session, poi)
 			placed.append(lookout)
+		if HoleDive.is_dive(poi):
+			var dive := HoleDive.new()
+			dive.name = HoleDive.NAME_PREFIX + id
+			dive.position = at
+			session.add_child(dive)
+			dive.setup(session, poi, built, built.poi_cells[StringName(id)])
+			placed.append(dive)
+		if poi.generator != null:
+			var generator := Generator.new()
+			generator.name = Generator.NAME_PREFIX + id
+			generator.position = at
+			session.add_child(generator)
+			generator.setup(session, poi, built, journey_index)
+			placed.append(generator)
 	return placed
 
 
-## Whether `poi` is a well: a water item, no capacity (it never runs dry) and a time per cup.
+## Whether `poi` stands a well: its water is drawn at it (the lighthouse well, endless; la-cantera: the
+## quarry's pit, its capacity), not laid as a pick-up.
 static func is_well(poi: PoiData) -> bool:
-	return poi != null and not poi.water_item_id.is_empty() and poi.water_capacity_cups <= 0 and poi.seconds_per_cup > 0.0
+	return poi != null and poi.is_drawn_water()

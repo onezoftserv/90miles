@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+
+[resource]
+script = ExtResource("1_poi")
+id = &"hoyo_azul"
+name_es = "El hoyo azul"
+name_en = "The blue hole"
+description_es = "Un hueco redondo en la caliza, azul oscuro, con una capa de agua de lluvia arriba y el mar abajo. El borde es piedra pela'. Desde arriba se ve algo brillando en el fondo."
+description_en = "A round hole in the limestone, dark blue, with a layer of rainwater on top and the sea below. The rim is bare rock. From above you can see something shining at the bottom."
+category = 5
+placement = 10
+min_distance_tiles = 16
+anchor_terrain = Array[int]([6])
+stands = true
+sign_es = "Escrito con carbón en una tabla: «CUIDAO: HOYO AZUL. EL FONDO NO SE VE.» Debajo, con otra letra: «Ahí abajo 'tá el motor de Chicho. El que lo saque, que lo use... si los peces león lo dejan»."
+sign_en = "Written in charcoal on a board: \"CAREFUL: BLUE HOLE. YOU CAN'T SEE THE BOTTOM.\" Underneath, in another hand: \"Chicho's motor is down there. Whoever gets it out can use it... if the lionfish let them.\""
+dive_count = 3
+dive_s = 3.0
+dive_reach_tiles = 1.5
+dive_prize_id = &"wreck_motor"
