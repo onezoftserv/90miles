@@ -11,13 +11,20 @@ extends RefCounted
 ## Layout rule -> painter (a class with a static `paint`). A new chain with an existing painter is
 ## data only. el-faro: the lighthouse key is the reef's painter with its own numbers (a short, wide
 ## spine: a compact oval), so its rule names the same painter. el-manglar: the mangrove maze has its own.
-## la-piedra: so do the rocky key's bird cliffs. las-noventa-millas: and the final bar its own.
+## la-piedra: so do the rocky key's bird cliffs. las-noventa-millas: and the final bar its own. la-boya:
+## and the buoy (a chain variant's override of the final bar's rule). la-desembocadura: and the river
+## mouth (the mangrove's variant). el-hoyo-azul: and the blue hole (the reef's variant: the reef's
+## painting with a hole cut where the land is widest).
 const PAINTERS: Dictionary[ChainData.LayoutRule, GDScript] = {
 	ChainData.LayoutRule.REEF_RING: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
 	ChainData.LayoutRule.LIGHTHOUSE_ISLAND: preload("res://scripts/levels/generation/reef_ring_painter.gd"),
 	ChainData.LayoutRule.MANGROVE_MAZE: preload("res://scripts/levels/generation/mangrove_maze_painter.gd"),
 	ChainData.LayoutRule.BIRD_CLIFFS: preload("res://scripts/levels/generation/rock_colony_painter.gd"),
 	ChainData.LayoutRule.TIDAL_SANDBAR: preload("res://scripts/levels/generation/final_bar_painter.gd"),
+	ChainData.LayoutRule.DUNE_KEY: preload("res://scripts/levels/generation/dune_key_painter.gd"),
+	ChainData.LayoutRule.BUOY: preload("res://scripts/levels/generation/buoy_painter.gd"),
+	ChainData.LayoutRule.RIVER_MOUTH: preload("res://scripts/levels/generation/river_mouth_painter.gd"),
+	ChainData.LayoutRule.BLUE_HOLE: preload("res://scripts/levels/generation/blue_hole_painter.gd"),
 }
 ## la-red-fantasma: `starters` last, so the starter POIs' draws are their own and move no other stage.
 const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pickups", &"routes", &"starters"]
@@ -25,10 +32,14 @@ const STAGES: Array[StringName] = [&"land", &"bands", &"landing", &"pois", &"pic
 
 ## The island for (`run_seed`, `index`) of `chain`. `extra_check`, for tests only, takes the
 ## candidate GeneratedIsland and returns failure messages, run after the built-in checks.
-static func generate(run_seed: int, index: int, template: ChainData, catalog: ContentCatalog = null, extra_check: Callable = Callable()) -> GeneratedIsland:
+## la-cantera: `variant`, the chain variant the island drew (IslandSource.reef_island), places its own
+## signature POI in place of the chain's (ChainVariants.generating); null, the standard, as before.
+static func generate(run_seed: int, index: int, template: ChainData, catalog: ContentCatalog = null, extra_check: Callable = Callable(), variant: ChainVariantData = null) -> GeneratedIsland:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	# reef-shapes: the stage's size first, then the shape family the run deals this island.
-	var chain: ChainData = IslandShapes.at_index(IslandGrowth.at_index(template, index), run_seed, index)
+	# la-cantera: the variant's signature after the stage (a growth row cannot drop it) and before the
+	# shape, so the family scales its walk band as it scales the chain's.
+	var chain: ChainData = IslandShapes.at_index(ChainVariants.generating(IslandGrowth.at_index(template, index), variant), run_seed, index)
 	var started: int = Time.get_ticks_usec()
 	var result: GeneratedIsland = _search(run_seed, index, chain, content, extra_check)
 	if result.fallback:

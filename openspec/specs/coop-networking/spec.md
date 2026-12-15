@@ -6,7 +6,7 @@ Host-and-join co-op for 1–4 players using Godot high-level multiplayer through
 ## Requirements
 
 ### Requirement: Host and join
-A player SHALL host a session through the active platform backend (net-platform) and up to three others SHALL join it; with the default ENet backend the host listens on a port (default 7777) and others join by IP. A fifth connected player is refused. Solo play runs the same code path with the host as the only peer and opens no network port: a run that neither hosts nor joins is solo, and nothing waits for a second peer. A co-op session first gathers in a lobby: each client sends its player name once when it joins, and players spawn when the host starts the run; a client that joins once the run has started spawns at once. A joining client receives the host's world state (island seed, current weather, time of day) and every spawned entity, and its player spawns at one of the island's beach spawn points.
+A player SHALL host a session through the active platform backend (net-platform) and up to three others SHALL join it; with the default ENet backend the host listens on a port (default 7777) and others join by IP. A fifth player is turned away with a "full" answer, which their join screen shows; the network takes one connection more than a full party so that a player whose game crashed can come back before the host notices (see Reclaiming a player). Solo play runs the same code path with the host as the only peer and opens no network port: a run that neither hosts nor joins is solo, and nothing waits for a second peer. A co-op session first gathers in a lobby: each client sends its player name once when it joins, and players spawn when the host starts the run; a client that joins once the run has started spawns at once. A joining client receives the host's world state (island seed, current weather, time of day) and every spawned entity, and its player spawns at one of the island's beach spawn points.
 
 #### Scenario: Second player joins mid-island
 - GIVEN a host on island 2
@@ -20,8 +20,8 @@ A player SHALL host a session through the active platform backend (net-platform)
 
 #### Scenario: Fifth player refused
 - **GIVEN** a session with four players
-- **WHEN** a fifth client tries to connect
-- **THEN** its connection is refused and the four players stay in the session
+- **WHEN** a fifth client tries to join
+- **THEN** it is told the party is full and let go, its join screen says so, and the four players stay in the session
 
 #### Scenario: Players spawn when the run starts
 - **GIVEN** a host and two clients in the lobby
@@ -652,3 +652,134 @@ Each run flag the host sets or clears SHALL reach every client in the run, and a
 - **GIVEN** a host and a client who land together with `almendron_a_bordo` set on the host
 - **WHEN** each shows its summary
 - **THEN** both cards show the almendrón line
+
+### Requirement: Set pieces on every peer
+The host SHALL decide every set piece: a client's pick is an ask the host checks (the player can act, stands within 3 tiles of the site, the piece is open, the choice's needs hold for them with the players within the piece's party radius of them who could lend a hand, alive, standing and not captive, as the party) and applies once; anything else changes nothing and is not answered. Once a choice is taken, every peer SHALL show the piece closed and drawn as that choice left it, with its line, and a client that joins or rejoins while the island stands SHALL get the piece's state once the world state that loads its island has gone to it, drawn the same, with no line. Run flags carry the taken choice to later visits. One player offline: nothing is sent.
+
+#### Scenario: A client's pick
+- **GIVEN** a host and a client at the living-room raft, the client's player at the door
+- **WHEN** the client picks *Desarmarla*
+- **THEN** the host lays the parts once, and both peers show the piece closed and read its line
+
+#### Scenario: Two asks at once
+- **GIVEN** a host and a client at the door
+- **WHEN** both pick a choice in the same frame
+- **THEN** only the first the host takes applies, and the second changes nothing
+
+#### Scenario: A joiner sees the fallen wall
+- **GIVEN** a host whose party knocked the living-room raft's wall down
+- **WHEN** a client joins the run on the village
+- **THEN** its house is drawn with the wall down, the piece is closed there, and it read no line
+
+#### Scenario: Out of reach
+- **GIVEN** a client's player 4 tiles from the door
+- **WHEN** it asks for a choice
+- **THEN** the host applies nothing and the piece stays open
+
+### Requirement: The generator on every peer
+The host SHALL decide the generator: a start, a stop, a fix, the fuel and the apagón. Every client in the run hears each change of its state (off, running, cut, with its fuel), counts the fuel down itself while it runs, and draws the light from it; a client that joins or rejoins while the island stands hears the state once the world state that loads its island has gone to it. A client's hold is an interaction the host checks as any other (the player can act, stands within reach, carries the jug when one is needed). One player offline: nothing is sent.
+
+#### Scenario: A client starts it and both see the light
+- **GIVEN** a host and a client on the resort at night, the client carrying a fuel jug at the generator
+- **WHEN** the client holds interact 6 s
+- **THEN** the jug leaves the client's bag on the host, and both peers show the generator running and the hotel's light
+
+#### Scenario: A joiner after the apagón
+- **GIVEN** a host whose generator was cut by the apagón
+- **WHEN** a client joins the run on the resort
+- **THEN** its generator is cut and no light stands on its hotel
+
+### Requirement: A flag's line on every peer
+When the host sets a run flag that has a line (content-data "Flag lines"), the host's player SHALL read it, and so SHALL every client that receives the flag as it is set (the run flag's own message; nothing more is sent). A joiner or a player back in the run who receives the run's whole set of flags SHALL read none of their lines. Solo: the one player reads it; nothing is sent.
+
+#### Scenario: The client hears the radio
+- **GIVEN** a host and a client, the client holding the VHF handset on island 5
+- **WHEN** the client calls
+- **THEN** both read the fisherman's answer once
+
+#### Scenario: A joiner reads no old line
+- **GIVEN** a run in which `pescador_radio` was set
+- **WHEN** a client joins and receives the run's flags
+- **THEN** it holds the flag and reads no line
+
+### Requirement: The buoy's lamp and the fisherman on every peer
+The buoy's lamp SHALL be the generator's fitting on every peer (coop-networking "The generator on every peer"): the host decides, every client in the run hears its state with the fuel left, and a joiner after its join state, with no line. The fisherman's beat SHALL reach every peer in the final crossing's plan, as every beat does, and each peer SHALL show his pages and the opening from the plan it holds. Solo: nothing is sent.
+
+#### Scenario: A client lights the lamp
+- **GIVEN** a host and a client on the buoy at night, the client holding a fuel jug in hand
+- **WHEN** the client holds interact at the mast for 6 s
+- **THEN** both see the lamp burning and its light, and the host has set `pescador_farol`
+
+#### Scenario: The client's Strait has him
+- **GIVEN** a host and a client on the final crossing of a run that met the fisherman
+- **WHEN** the client receives the plan
+- **THEN** the client's plan holds the fisherman's beat and no cutter beat
+
+### Requirement: A spoken line points at its speaker
+A speech bubble SHALL have a tail under its plate pointing down at its speaker, SHALL rise into its place over its first 0.1 s from 3 px below, and SHALL fade out over its last 0.25 s.
+
+#### Scenario: Solo quick chat
+- **WHEN** one player offline says a quick-chat phrase
+- **THEN** the plate shows over the head with its tail pointing down, and fades as it ends
+
+### Requirement: A frozen peer is not a lost peer
+A connection SHALL be dropped only after at least 15 seconds without an answer, on both the host's end and the client's.
+
+#### Scenario: A few seconds' freeze
+- **WHEN** the host's game freezes for 7 seconds and then runs again
+- **THEN** the client is still in the run and nobody sees the host-lost screen
+
+#### Scenario: Solo
+- **WHEN** one player plays offline
+- **THEN** there is no connection and nothing changes
+
+### Requirement: A crash in a full party
+A player whose game crashed SHALL be able to take their player back while the host still holds their old connection, also when the party has four players.
+
+#### Scenario: Back before the host noticed, four players
+- **GIVEN** four players, and Cuca's game crashed while the host still holds her old connection
+- **WHEN** Cuca starts the game again and joins
+- **THEN** the host closes the old connection, Cuca takes back the same player with everything it carried, and the party is still four
+
+#### Scenario: Solo
+- **WHEN** one player plays offline
+- **THEN** there is no connection to lose and nothing changes
+
+### Requirement: Island messages reach players in the run
+The host SHALL send a node's own messages for the island (a raft, its locker and stove, a synced build site) only to clients that have a player in the run. A client still joining gets that node's state once it has built the host's island and asks for it. Exactly 1 player, offline, sends nothing.
+
+#### Scenario: A joiner without the raft yet
+- **GIVEN** a host whose beached raft has a locker and a stove, and a client connecting that has no raft yet
+- **WHEN** the host's locker and stove send their state as the client connects
+- **THEN** nothing reaches the client for the raft, no error is logged there, and the client joins the run
+
+#### Scenario: A raft launched with its locker
+- **GIVEN** a host and a client, and a built raft with el cajón holding 2 cocos
+- **WHEN** the raft launches and the client frees its raft as it hears the departure
+- **THEN** no message for that raft reaches the client afterwards and no error is logged there
+
+### Requirement: The drone on every peer
+The drone's keeper SHALL stand on every peer of the run, at the same path in the session, from the same roll. The host SHALL start the pass and send every client in the run the point it comes for, its heading and its turn; each peer flies the same path from that, draws the drone and hears it. A client's wave is its own body's interaction, held on the host, and the host decides it with the drone where the host has it; the host then tells every client that the wave was seen, and every peer's drone blinks. The flag reaches every peer as a run flag, with its line. A player who joins or comes back during a pass SHALL receive it with the seconds already flown and whether a wave was seen, after the world state that loads its island, and read no line. Solo: nothing is sent.
+
+#### Scenario: A client waves
+- **GIVEN** a host and a client on a far island during the drone's pass, the client standing in the open under it
+- **WHEN** the client holds interact 1.5 s
+- **THEN** the host sets `pescador_dron`, both drones blink, and both players read the flag's line
+
+#### Scenario: A joiner during a pass
+- **GIVEN** a pass 10 s along on the host's island
+- **WHEN** a client joins
+- **THEN** its drone flies on from 10 s along the same path, and it reads no line
+
+### Requirement: The radio contest on every peer
+The contest's keeper SHALL stand on every peer of the run, at the same path in the session, from the same roll. The host SHALL start the show and send every client in the run that it is on the air with the seconds it has left; each peer counts them down, draws the radio's glow and notes and plays its music. A client's call is its own body's interaction, held on the host, and the host decides it with the client's inventory as the host holds it; the host then tells every client that the show was won, and every peer's radio goes quiet. The flag reaches every peer as a run flag, with its line, and the Ánimo through each player's meters as the host keeps them. When the show runs out with no call, the host tells every client so, and each player on the island reads the closing line. A player who joins or comes back during the show SHALL receive the seconds it has left after the world state that loads its island, and read no line; one who joins after it is over hears nothing of it. Solo: nothing is sent.
+
+#### Scenario: A client calls
+- **GIVEN** a host and a client on the rocky key while the show is on the air, the client carrying the VHF at the radio
+- **WHEN** the client holds interact 3 s
+- **THEN** the host sets `pescador_concurso` and takes the VHF from the client's inventory, the client's Ánimo is 15 higher, both radios go quiet, and both players read the flag's line
+
+#### Scenario: A joiner during the show
+- **GIVEN** a show 40 s on the air on the host's island
+- **WHEN** a client joins
+- **THEN** its radio is on the air with 110 s left, and it reads no line

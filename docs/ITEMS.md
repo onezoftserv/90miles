@@ -4,7 +4,7 @@ Every item, with tags, effect and where it comes from. Items are `.tres` resourc
 
 Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attracts barracuda), `keepsake`, `text`, `container`, `fuel`, `medicine`, `unknown` (needs identification), `secret` (never shown by charts, binoculars, map knowledge, route discovery, HUD markers or AI context, and never picked by item-tag spawns or found-text placement, so its spawn weight is 0; see "Secret items" below).
 
-## Water (7)
+## Water (9)
 
 | Item | Thirst | Source | Notes |
 | --- | --- | --- | --- |
@@ -12,6 +12,8 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Rain cup | +25 | Rain catcher: 1 per 30 s of squall rain, up to 3 waiting in it (`agua-dulce`: a whole squall fills it) | 1 use; jug stores 4 |
 | Still cup | +40 | Solar still (destilador: plastic jug + nailon, on the ground): 1 per 150 s of sun from dawn to dusk, no rain, no shade, up to 2 waiting; or the pot distils one from seawater: a plastic jug in hand at the empty pot on a fire with more than 60 s of burn left, 10 s, the fire burns 60 s faster (`agua-dulce`) | Stands up a downed teammate |
 | Well cup | +30 | Lighthouse well only | |
+| Pool water cup | +25; half the time the raw-water sickness (20 health over 30 s) | The resort's pool on the storm key (`el-hotel`): a 1 s hold, never runs dry | Raw: never revives. On a fire's sticks ("Hervir:", 20 s) it becomes a boiled water cup |
+| Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
 | Seawater cup | +10, then −30 over 120 s | Anywhere | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
 | Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
@@ -31,10 +33,11 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Sea grapes | +5 | Dunes | — |
 | Mango | +20, thirst +10 | Fefa sells it (`todo-aparece`); the lighthouse garden once built | — |
 | Hutía (cooked) | +40 | Snare, far cays | — |
-| Iguana (cooked) | +35 | Rock, storm key | — |
+| Iguana (raw) | +20 | The iguanas of the rocky key and the storm key (`la-iguana`): caught from behind at noon by hand, or at once with the net or the snare in hand | 30% poison, as raw hutía; roasts into the cooked one at a fire in 25 s (`cooks_into`, no recipe); the pot takes it as meat |
+| Iguana (cooked) | +35 | Roast the raw iguana (rock, storm key) | — |
 | Canned food (1990s) | +30 | Wreck galley | 20% poison; needs a knife to open |
-| Toronja (grapefruit) | +5, thirst −2 | Fishermen's houses (1–3, respawns daily), lighthouse old garden | "Amarga." Cooks into the steak at a fire in 20 s (`cooks_into`, no recipe) |
-| Bistec de toronja | +8, morale +5 to the eater once a day | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
+| Toronja (grapefruit) | +5, thirst −2 | Fishermen's houses (1 in each of the village's 3, back every dawn; `el-caserio`); the lighthouse's old garden not yet | "Amarga." Cooks into the steak at a fire in 20 s (`cooks_into`, no recipe) |
+| Bistec de toronja | +8, morale +5 to the eater once a day (`EffectData.limit` ONCE_PER_DAY, per player) | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
 
 Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where the tables give none:
 
@@ -132,9 +135,9 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tire | Sandals (craft); a raft fender later (today's defensas take an inner tube) | Flotsam |
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
-| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench | Village dock (1), resort generator (1–2); today a buried cache, a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) |
+| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench. Since `el-apagon` (2026-12-15) poured whole into the resort's generator: 75 s of running a use left, the hotel lit at night while it runs | Village dock (1), resort generator (1–2); today a buried cache, a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) |
 | Azúcar (sugar) | Milordo; ingredient only, no use, stacks to 5 | Freighter galley (1–2), balseros' camps (trade) |
-| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Flotsam line (30%, 1–2, respawns after a squall), fishermen's houses (1–2). "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
+| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall) not yet. "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
 ## Wearables (9)
 
@@ -169,7 +172,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Radio (dead) | Nothing until a battery; then the radio fragments | |
 | Car battery | Powers the radio or charges Yunior's phone | Heavy (10) |
 | Solar charger | Charges the phone over a full day | Captain's chest |
-| VHF handset | Call the Miami fisherman once, far chains only | |
+| VHF handset | Call the Miami fisherman once, far chains only. Built by `el-canal-68` (2026-12-15) as `vhf`: CALL ("Llamar") 3 s, held only on a far or final island (the condition `DISTANCE_BAND_IS` far or final: the storm key, the shipwreck, the last bar, the buoy); its one charge spent, it sets the run flag `pescador_radio` and every player reads his answer ("Aquí el 68, te copio. Antes del arrecife salgo a buscarlos."), and he comes on the Strait in the last patrol's place. Nearer in the call is refused with "Pura estática. Desde aquí no se oye a nadie." and the handset kept. Weight 1 | Contraband in Cuba, wrapped in nylon, a «68» taped on its back. Built: one under the roof of the fishing village's middle house (the village comes on about one coast cay in three) |
 | GPS (dead battery) | With the car battery: shows your real position once | Overshoot insurance |
 | Expired medicine | 50% heals 30, 50% nothing, 10% poison | A Médico reads the label |
 | Cigars (box) | Morale +15 per cigar, 5; needs fire; smoke draws patrols | Cohibas, obviously fake |
@@ -177,7 +180,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Baseball | Thrown weapon 8 dmg, returns if you fetch it; morale +5 to play catch | Every raft had one |
 | Dominoes (set) | At a fire with 2+ players: morale +20 for all, costs 1 night phase | Nobody leaves mid-game |
 | Hand pump + bilge bucket | Repaired boat sinks 50% slower; raft sheds squall water | |
-| Botija | Blow into the emptied fuel jug at a lit fire (20 s): a bass note, morale +5 to players within 5 tiles once a day, +5 more with a Músico or the cassette present; plays no real song | Given to whoever starts the almendrón; also loot in the fishermen's houses (30%) and resort generator (50%). "En Cuba nada se bota: se reasigna." |
+| Botija | Blow into the emptied fuel jug at a lit fire (20 s): a bass note, morale +5 to players within 5 tiles once a day, +5 more with a Músico or the cassette present; plays no real song. Built by `la-botija` (2026-12-15) as `botija`: PLAY ("Tocar") 20 s within 2 tiles of a lit fire, never spent, weight 1; +5 morale to every living player within 5 tiles of the player, once a day each, and +5 more to each of them when a Músico is among them; the note is an 8-tile noise (source `botija`) and every peer within hearing plays `botija_note`, placed. The cassette is not built, so its half of the bonus waits | Given to whoever starts the almendrón; also loot in the fishermen's houses (30%) and resort generator (50%). "En Cuba nada se bota: se reasigna." Built: the starter of the almendrón gets one (none with a full bag), the village's third house always holds one (the village comes on about one coast cay in three), the resort's generator shed half the time |
 | Brújula rota (`brujula_rota`, secret) | Points to secrets: a HUD needle, shown only to its carrier, aims at the nearest concealed item on the island or at the secret cay's unopened chest and steadies as you close in. Never steers and never cancels drift | Concealed (reveal radius 3 tiles, 1.5 s hold to dig it out) on a mid-run island in 1 run in 3. "La única brújula que nunca te manda pa'l Norte." |
 | Mapa sin norte (`mapa_sin_norte`, secret) | Does nothing alone; its text names the kind of spot where this run's compass hides. Never counts as charts | Concealed like the compass, on a different mid-run island. "Una X, {pista} y una rosa de los vientos torcida. Se nota que lo dibujaron con una brújula que no sirve." (`{pista}` is the hint phrase, see "Secret items") |
 
@@ -254,4 +257,4 @@ The hat is a plain Cuban yarey hat with a red band. No name, emblem or line from
 
 ## Counts
 
-7 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 15 oddities, 9 keepsakes, 16 texts = **117 item definitions** (the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).
+9 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 15 oddities, 9 keepsakes, 16 texts = **119 item definitions** (`el-hotel` added the cups of pool water and boiled water; the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).

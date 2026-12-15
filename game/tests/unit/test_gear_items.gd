@@ -28,10 +28,12 @@ const SHIPPED: Array[StringName] = [
 	# 2026-12-12: la-tabla shipped the surfboard and the rigged board, el-almendron the drum and the
 	# propeller, ahead of content-batch-11.
 	&"tabla_surf", &"tabla_vela", &"tanque_55", &"propela",
+	# 2026-12-14: el-caserio shipped the bicycle tube with the fishing village.
+	&"camara_bici",
 ]
 ## content-batch-11 builds these (balsero-lore 8.1).
 const BATCH_11: Array[StringName] = [
-	&"bidon_combustible", &"azucar", &"camara_bici",
+	&"bidon_combustible", &"azucar",
 ]
 ## Spoken Cuban contractions and words (CLAUDE.md "Writing and dialogue"); every Spanish
 ## description of the batch has at least one.

@@ -709,17 +709,22 @@ The clock row SHALL read the session's sky: the host's clock, which every client
 - **THEN** both read "Día 2", "6h" and "Mediodía", with the marker at the same place
 
 ### Requirement: Time left before dark
-The clock row SHALL show the time left before night begins (20:00) beside a moon mark, or at night the time left before dawn (06:00) beside a sun mark: in in-game hours rounded up ("3h"), or in in-game minutes rounded up under one hour ("40m"). It is cream, and orange from dusk (18:00) until night. With exactly 1 player, offline, it reads the same.
+The clock row SHALL show the time left before night begins (20:00) beside a moon mark, or at night the time left before dawn (06:00) beside a sun mark, as a time left and never as a time of day: "en" and in-game hours rounded up ("en 3h"; "in 3h"), or "en" and in-game minutes rounded up under one hour ("en 40m"). It is cream, and orange from dusk (18:00) until night. The row keeps its width. With exactly 1 player, offline, it reads the same.
+
+#### Scenario: Dawn is not two in the afternoon
+- **GIVEN** a solo run, offline, with exactly 1 player, at 06:00 on day 1
+- **WHEN** the clock row is drawn
+- **THEN** it reads the moon mark with "en 14h" and "Amanecer"
 
 #### Scenario: Late afternoon turns orange
 - **GIVEN** a solo run, offline, with exactly 1 player, on day 2 at 18:30
 - **WHEN** the clock row is drawn
-- **THEN** it reads "Día 2", the moon mark with "2h" in orange and "Atardecer"
+- **THEN** it reads "Día 2", the moon mark with "en 2h" in orange and "Atardecer"
 
 #### Scenario: Night counts to dawn
 - **GIVEN** a solo run, offline, with exactly 1 player, at 05:40 on day 1
 - **WHEN** the clock row is drawn
-- **THEN** it reads the sun mark with "20m" in cream and "Noche"
+- **THEN** it reads the sun mark with "en 20m" in cream and "Noche"
 
 ### Requirement: Phase words
 The clock row's phase word SHALL be "Amanecer" at dawn, "Mañana" from 08:00 to 10:00, "Mediodía" from 10:00 to 16:00, "Tarde" from 16:00 to 18:00, "Atardecer" at dusk and "Noche" at night ("Dawn", "Morning", "Midday", "Afternoon", "Dusk", "Night" in English), so the day phase is never read as the day count's "Día". With exactly 1 player, offline, the words are the same.
@@ -758,12 +763,22 @@ The objective row SHALL name the local player's current goal in the session's la
 - **THEN** the objective row reads "Build the raft: 0/6 wood"
 
 ### Requirement: Objective while building the raft
-While the raft is not built, the objective row SHALL read the level's raft site and the local player's synced inventory. For the first input, in recipe order, whose count in the site plus the inventory is below the need: "Arma la balsa: N/M <noun>" (N that sum, M the need, the noun the item's short name). Once all are covered: "Lleva to' pa' la balsa" until the site holds them all, then "Dale a la balsa: P%", the build's progress. Solo, the counts are the player's own.
+While the raft is not built, the objective row SHALL read the level's raft site and the local player's synced inventory. On a site with build stages it reads only what the stage being worked still needs (with every earlier stage's), the same items the site's prompt names; on a site without stages, the whole recipe. For the first such input, in recipe order, whose count in the site plus the inventory is below the need: "Arma la balsa: N/M <noun>" (N that sum, M the need, the noun the item's short name). Once all are covered: "Lleva to' pa' la balsa" until the site holds them, then "Dale a la balsa: P%", the build's progress. Solo, the counts are the player's own.
+
+#### Scenario: The first stage first
+- **GIVEN** a solo player, offline, on the sandbar with an empty raft site, carrying nothing
+- **WHEN** the HUD is drawn
+- **THEN** the objective row reads "Arma la balsa: 0/2 cámaras", the tubes the first stage lashes
 
 #### Scenario: Counting what is carried and what is in
 - **GIVEN** a solo player, offline, carrying 4 driftwood, with 2 driftwood, 0 inner tubes and 0 rope in the raft site
 - **WHEN** the HUD is drawn
 - **THEN** the objective row reads "Arma la balsa: 0/2 cámaras"
+
+#### Scenario: The next stage
+- **GIVEN** a solo player, offline, carrying 6 driftwood, whose raft site holds 2 tubes and 1 rope and is worked to the end of its first stage
+- **WHEN** the HUD is drawn
+- **THEN** the objective row reads "Arma la balsa: 1/2 sogas"
 
 #### Scenario: Everything in hand
 - **GIVEN** a solo player, offline, carrying 6 driftwood, 2 inner tubes and 3 rope, with an empty raft site
@@ -861,7 +876,7 @@ The HUD SHALL show the run's progress in one thin dark row at (152,20) to (380,3
 #### Scenario: The last island
 - **GIVEN** a solo run, offline, with exactly 1 player who has reached island 6
 - **WHEN** the HUD is drawn
-- **THEN** the row reads "Milla 66 de 90", pips 1 to 5 are reached and pip 6 is the current one
+- **THEN** the row reads "Milla 70 de 90", pips 1 to 5 are reached and pip 6 is the current one
 
 #### Scenario: Halfway through a crossing
 - **GIVEN** a solo player, offline, with exactly 1 player, halfway through the crossing that leaves island 3
@@ -1044,7 +1059,7 @@ The run menu's "Libreta" SHALL open a paper page inside the 640×360 view with t
 #### Scenario: The route names the acts and land
 - **GIVEN** the shipped journey
 - **WHEN** the page opens
-- **THEN** the route labels six stops "Milla 0", "Milla 6", "Milla 20", "Milla 35", "Milla 50" and "Milla 66", names "La costa", "El arrecife" and "La corriente" beside their stretches, and ends on "Milla 90 · Tierra"
+- **THEN** the route labels six stops "Milla 0", "Milla 6", "Milla 20", "Milla 35", "Milla 52" and "Milla 70", names "La costa", "Los cayos" and "La corriente" beside their stretches, and ends on "Milla 90 · Tierra"
 
 #### Scenario: At sea
 - **GIVEN** a player halfway through the crossing that leaves island 3
@@ -1067,17 +1082,22 @@ The run menu's "Libreta" SHALL open a paper page inside the 640×360 view with t
 - **THEN** each page showed its own player's promise and the same route, nothing paused, and the client's open page now reads "Milla 20 de 90"
 
 ### Requirement: Ánimo mark
-The meters window's Ánimo row SHALL name the shown player's state in its own label, adding no row: the tier's word below the resting tier ("Bajón", "Hundío"; "Low", "Sunk" in English), "Visiones" ("Visions") while visions are forced at a tier that has none of its own, and "Ánimo" otherwise. The row SHALL show while that player is hallucinating even when morale is at rest. The words come from `animo_tuning.tres`. A solo player's HUD shows the same.
+The meters window's Ánimo row SHALL keep the label "Ánimo" whatever the shown player's state, adding no row. The shown player's mark is the tier's word below the resting tier ("Bajón", "Hundío"; "Low", "Sunk" in English), "Visiones" ("Visions") while visions are forced at a tier that has none of its own, or the mourning word while a death holds Ánimo under its ceiling, and none otherwise; the words come from `animo_tuning.tres` and `duelo_tuning.tres`. When the local player's own mark comes or changes to another word, the notice row SHALL say it once as news ("Ánimo: Bajón"); a mark that lifts says nothing, and a watched teammate's mark is not said. The row SHALL show while that player is hallucinating even when morale is at rest. A solo player's HUD shows the same.
 
 #### Scenario: Solo label
 - **GIVEN** one offline player's HUD
 - **WHEN** morale is 40, then 10, then 100
-- **THEN** the Ánimo row's label reads "Bajón", "Hundío" and "Ánimo"
+- **THEN** the Ánimo row's label reads "Ánimo" each time, and the mark is "Bajón", "Hundío" and none
+
+#### Scenario: Solo mark on the notice row
+- **GIVEN** one offline player's run HUD, the notice row empty
+- **WHEN** morale drops to 40
+- **THEN** the notice row reads "Ánimo: Bajón" as news, and the Ánimo row still reads "Ánimo"
 
 #### Scenario: Forced visions at rest
 - **GIVEN** one offline player at morale 100 whose Ánimo row is hidden
 - **WHEN** visions are forced
-- **THEN** the row shows and its label reads "Visiones"; the window has gained that row and no other
+- **THEN** the row shows reading "Ánimo", the notice row reads "Ánimo: Visiones", and the window has gained that row and no other
 
 ### Requirement: Ánimo veil
 Each client SHALL draw the shown player's tier over the world, under the HUD's windows: the screen loses the share of colour and gains the dark edge the tier's data names (Bajón 35 % and 15 %, Hundío 70 % and 40 %), moving there at the data's rate per second so that no tier change is a single-frame jump, and clearing the same way. It is drawn from values that peer already has and changes nothing in the run. A dead player has none.
@@ -1360,12 +1380,27 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 - **THEN** the row shows, its bar reads 85 or less and its label reads "De luto"; after the rite the label reads "Ánimo" again
 
 ### Requirement: Choosing a background
-Ajustes SHALL have a row "Oficio: <name>" that opens a window listing every background file by its Spanish name, the saved one marked and focused. The focused background shows its description, its skill line, the recipes only it knows ("Sabe hacer: …") and its manía. Choosing one saves it with the install at once and closes the window; Esc or "Volver" closes it keeping the one it had. A fresh install plays the Pescador; a malformed saved value falls back to it. When a run starts, each peer's own player takes the background its install saved: the host checks that the sender owns the player and that the id names a background, keeps the first choice of the run and tells that peer. Inside a run the row is hidden, as the name is. A solo player chooses and plays the same way, offline, with nothing sent.
+"Jugar solo" SHALL first open a window headed "¿Qué oficio llevas?" listing every background file by its Spanish name, the saved one marked and focused; choosing one there saves it with the install, closes the window and starts the solo run, and Esc or "Volver" closes it, starts nothing and gives "Jugar solo" the focus back. The lobby SHALL have a row "Tu oficio: <name>", for the host and for every client, that opens the same window over the lobby; choosing there saves it and the row shows it. Ajustes SHALL keep a row "Oficio: <name>" that opens the same window. In every window the focused background shows its description, its skill line, the recipes only it knows ("Sabe hacer: …"), what it starts the run with ("Lleva: …", each item by its Spanish name with its count past one; "Lleva: lo que tiene puesto" for none) and its manía. Choosing one saves it with the install at once and closes the window; Esc or "Volver" closes it keeping the one it had. A fresh install plays the Pescador; a malformed saved value falls back to it. When a run starts, each peer's own player takes the background its install saved: the host checks that the sender owns the player and that the id names a background, keeps the first choice of the run and tells that peer. Inside a run the Ajustes row is hidden, as the name is. Each skill line SHALL name only what the game does for that background. A solo player chooses and plays the same way, offline, with nothing sent.
 
 #### Scenario: Picking the Médico
 - **GIVEN** a fresh install with Ajustes open
 - **WHEN** the player presses "Oficio: Pescador", focuses "Médico" and presses it
-- **THEN** the window showed "Sabe hacer: Suero casero" and the Médico's manía, the row now reads "Oficio: Médico", and the next solo run's player is a Médico
+- **THEN** the window showed "Sabe hacer: Suero casero", "Lleva: Sábila ×2, Trapo ×2" and the Médico's manía, the row now reads "Oficio: Médico", and the next solo run's player is a Médico
+
+#### Scenario: Jugar solo asks the oficio first
+- **GIVEN** an install that saved the Pescador, at the title
+- **WHEN** the player presses "Jugar solo", focuses "Mecánico" and presses it
+- **THEN** the window read "¿Qué oficio llevas?" with the Pescador focused and "Lleva: Alicate, Clavos ×4" on the Mecánico, no run had started before the pick, and the run that starts is a Mecánico's, saved with the install
+
+#### Scenario: Volver keeps the title
+- **GIVEN** an install that saved the Médico, at the title
+- **WHEN** the player presses "Jugar solo", then "Volver"
+- **THEN** no run starts, "Jugar solo" has the focus and the Médico is still saved
+
+#### Scenario: A client picks in the lobby
+- **GIVEN** a client in the lobby whose install saved the Pescador
+- **WHEN** they press "Tu oficio: Pescador" and pick "Médico"
+- **THEN** the row reads "Tu oficio: Médico", and when the host starts the run the client's player is a Médico
 
 #### Scenario: One background a run
 - **GIVEN** a client whose player is a Médico in a run
@@ -1592,3 +1627,339 @@ On a secret island (the hidden cay) the charts SHALL chart nothing: its map fill
 - **GIVEN** one offline player carrying the map with no north and no charts
 - **WHEN** the map looks on a reef
 - **THEN** only the cells round the player are known
+
+### Requirement: Telling the last tide
+On an island that floods (weather-daynight "The last tide") the HUD SHALL tell the tide: the tide mark beside the clock shows the water rising, one pip lit for each step still to come and the arrow and pips orange once the last step is next; when a step comes, this peer's own player says the step's line in a bubble only this peer sees (or, with no standing player of its own, the notice row shows the step's hint), once per step; while a step holds the weather window shows its hint. On such an island the norte's lines are not said (the norte's effects still apply). Every peer reads its own keeper; nothing is sent for it. With exactly 1 player offline the same.
+
+#### Scenario: Solo hears the tide rise
+- **GIVEN** a solo player on a final bar
+- **WHEN** the first step floods ring 1
+- **THEN** the player's bubble says the first step's line once, the weather window shows the first step's hint and the tide mark lights two pips
+
+#### Scenario: The norte keeps quiet on the bar
+- **GIVEN** a solo player on a final bar whose norte level rises to 1
+- **WHEN** the HUD reads it
+- **THEN** no norte line is said
+
+### Requirement: Telling the hurricane
+On the storm key each peer's HUD SHALL tell the hurricane from the synced weather: while it is warned the weather window reads "Ciclón" with the time left before it comes in (minutes and seconds), and while it blows "Ciclón" with a boss bar of the time it has left; this peer's own player says a line in a bubble only this peer sees when the hurricane is warned (on landing), when it comes in and when it passes (or, with no standing player of its own, the notice row shows the line's short hint). A refused launch shows the rough-sea line. Drawing only: nothing is sent for it. With exactly 1 player, offline, the lone player's HUD tells the same.
+
+#### Scenario: Solo reads the countdown
+- **GIVEN** one offline player 30 s after landing on the storm key
+- **WHEN** the HUD is drawn
+- **THEN** the weather window reads "Ciclón 2:00" and the player said the warning line once
+
+#### Scenario: The storm's bar
+- **GIVEN** one offline player 60 s into the hurricane
+- **WHEN** the HUD is drawn
+- **THEN** a boss bar named "El ciclón" stands three quarters full
+
+### Requirement: The hurricane in the album and the libreta
+The hurricane (`el_ciclon`) SHALL be a kind of the album and of the apuntes like every creature, though it has no body to stand within sight: this peer's player sees it the first time ever it blows on the island they stand on (the album keeps it and the player says its sight line once, as for any kind), and watches it, for the apuntes table's seconds unbroken, standing still or crouched on a sheltered cell (a roofed cell or a pit not under water) while it blows; its entry is then written in the libreta. A warning is not the hurricane, and out in the open it is not watched. Local only, as the album and the apuntes are: nothing is sent. With exactly 1 player, offline, the lone player sees it and writes it the same way.
+
+#### Scenario: Solo sees it blow and writes it from the roof
+- **GIVEN** one offline player on the storm key who has never seen the hurricane
+- **WHEN** the hurricane is warned, then comes in, and the player stands in the open for 12 s, then still under the family's roof for 10 s
+- **THEN** the album keeps it only once it blows, the sight line is said once, nothing is written from the open and its libreta entry is written from the roof
+
+### Requirement: Telling a chain variant
+When this peer's island is a chain variant with a landing line, this peer's own player SHALL say that line once in a bubble only this peer sees (or, with no standing player of its own, the notice row shows it). A standard island says nothing. A peer that joins on a variant island hears it on joining. The map page names the island by the variant's name. Drawing only: nothing is sent for it. With exactly 1 player, offline, the lone player says it.
+
+#### Scenario: Solo lands in the dark
+- **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, variant `apagado`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says "Esa casa 'tá a oscuras... Aquí no queda nadie." once, and the map page names the island "El faro a oscuras"
+
+#### Scenario: The standard lighthouse says nothing
+- **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, the standard variant
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** no variant line is said
+
+#### Scenario: Nobody standing to say it
+- **GIVEN** a peer whose own player cannot speak (dead, downed or lying at 0 health) when its island turns out to be the dark lighthouse
+- **WHEN** the HUD steps
+- **THEN** the notice row shows the line and no bubble is drawn
+
+### Requirement: The broken well's prompt
+At a broken well the interact prompt SHALL say what it needs: with a rope in the player's inventory "Amarrar soga nueva al cubo" ("Tie a new rope to the bucket") with the hold's ring, and without one "Falta una soga para el pozo" ("Needs a rope for the well"), on which a press does nothing. Once the well is fixed the prompt is the lighthouse well's own. With exactly 1 player, offline, the lone player reads the same.
+
+#### Scenario: Solo reads what the well needs
+- **GIVEN** a 1-player run, offline, at the broken well of the dark lighthouse with no rope
+- **WHEN** the prompt is drawn, then the player picks up a rope and it is drawn again
+- **THEN** it reads "Falta una soga para el pozo" first and "Amarrar soga nueva al cubo" with the hold's ring after
+
+#### Scenario: Fixed, it draws
+- **GIVEN** the dark lighthouse's well fixed
+- **WHEN** a player stands at it with the bucket up
+- **THEN** the prompt is the lighthouse well's draw
+
+### Requirement: The route's forks
+The libreta page's route SHALL mark every fork this peer's player knows. Under a fork stop's miles it lists the short name of every island that stop offers this run (its content file's short name, or its name when it has none), one a line, in the order the stop deals them. The island the party stood on at a stop passed or stands on now, and the heading of the next stop (the stop's first offer while nobody has turned it), are in ink; every other island listed is faded. This peer knows the fork of every stop passed and of the next stop (each is told on landing), and every stop that the top of a lookout showed this peer's player while they stood on the lookout's island (the lighthouse's top shows every stop left); its libreta keeps what a lookout showed for the rest of the run. A stop that is not a fork shows its miles alone. The marks fit the route's column in both languages. Local and read-only: nothing is sent and the run does not change. With exactly 1 player, offline, the page is the same.
+
+#### Scenario: Solo reads the next fork
+- **GIVEN** one offline player on island 3 of a run whose island 4 offers two islands
+- **WHEN** they open the libreta
+- **THEN** under stop 4's miles both islands are listed by their short names, the heading in ink and the other faded, and stop 5 shows its miles alone
+
+#### Scenario: Solo climbs the lighthouse
+- **GIVEN** one offline player on the lighthouse key at island 4
+- **WHEN** they climb its lookout, cross to island 5 and open the libreta
+- **THEN** stop 5's fork was marked from the climb on, and on island 5 stop 4 lists the lighthouse in ink and the island not taken faded
+
+#### Scenario: A turned heading
+- **GIVEN** a libreta page open on an island with a fork ahead
+- **WHEN** a player turns the heading to the other island
+- **THEN** the ink moves to the new heading
+
+#### Scenario: Only the players on the island see from the top
+- **GIVEN** a host and two clients, one client's player away from the lighthouse key
+- **WHEN** the host's player climbs the lookout
+- **THEN** the host's and the other client's libretas mark every fork left, and the away client's does not
+
+### Requirement: A hidden creature is seen once it shows
+A creature that hides (the scorpion under its stone) SHALL count as seen by the album only once it has shown itself within the album's sight of this peer's player: while it is hidden it is a stone, and the album neither keeps it nor says its line. Once it comes out (it stung someone, or a blow brought it out) within sight, the album keeps it and says its sight line over this peer's player, as for any first sighting. The libreta's note on it counts the watch only while it is out (its note's away state is the hidden one), so its entry is written after 10 unbroken seconds of watching it out, as for any creature (its 15 s out leave room for that). Each peer judges this for its own player from the creature's synced state. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Solo, a stone is not a scorpion yet
+- **GIVEN** exactly one offline player who has never seen a scorpion, standing 3 tiles from a hidden one for 20 s
+- **WHEN** the album and the libreta look round
+- **THEN** the album has not kept the scorpion, no line is said, and the libreta has no scorpion entry
+
+#### Scenario: Solo, it comes out
+- **GIVEN** the same player
+- **WHEN** they punch the stone and it comes out
+- **THEN** the album keeps the scorpion and its sight line is said once
+- **WHEN** they stand still 3 tiles from it for 10 s while it is out
+- **THEN** the libreta holds the scorpion's entry
+
+### Requirement: The iguana in the album and the libreta
+The iguana SHALL have an album sight line said the first time a player ever sees one (the bestiary's note that it has seen more rafts than you have), a codex description and a codex hint that names the counter (from behind, at noon; never cornered against the water), in Spanish and English. It has a libreta note written after 10 s of watching it unseen, which does not count while it flees, cowers or is at bay. The note's perk marks an iguana on the watcher's screen while it basks. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Solo, the note marks the noon
+- **GIVEN** exactly one offline player who has watched an iguana unseen for 10 s, so its note is in use
+- **WHEN** an iguana basks at noon within their sight
+- **THEN** a mark shows over it, and none shows while it rests outside noon
+
+### Requirement: Telling the half-built hotel
+On a storm key that drew the hotel, this peer's own player SHALL say "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro." ("A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside.") once, as any chain variant's landing line is told, and the map page names the island "El hotel a medio hacer" ("The half-built hotel"). A standard storm key says no variant line. Solo: the lone player says it.
+
+#### Scenario: Solo lands at the hotel
+- **GIVEN** a 1-player run, offline, landing on island 5 `storm_family`, variant `hotel`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says the hotel's line once, and the map page names the island "El hotel a medio hacer"
+
+### Requirement: The pool's prompt
+At the hotel's pool the interact prompt SHALL read "Sacar agua de la piscina" ("Draw water from the pool") with the hold's ring; a press with no room in the bag takes nothing. With exactly 1 player, offline, the lone player reads the same.
+
+#### Scenario: Solo reads the pool
+- **GIVEN** a 1-player run, offline, standing at the hotel's pool
+- **WHEN** the prompt is drawn
+- **THEN** it reads "Sacar agua de la piscina" in Spanish and "Draw water from the pool" in English
+
+### Requirement: The feral dog in the album and the libreta
+The feral dog SHALL have, in Spanish and English, an album sight line said the first time a player ever sees one, a codex description and a codex hint naming its counters (fire, water or the raft at night, meat in hand, the crouching dog, two kills, a Músico's song). Its libreta note is written after 10 s of watching it unseen, which does not count while it growls, circles, crouches, darts or backs off. The same holds for one offline player.
+
+#### Scenario: Solo, the note's mark
+- **GIVEN** one offline player whose feral dog note is in use, hunted at night by three feral dogs within their sight
+- **WHEN** a dog crouches to spring
+- **THEN** a mark shows over that dog while it crouches, and over no dog that circles
+
+### Requirement: Telling the fishing village
+On a coast cay that drew the village, this peer's own player SHALL say "Casas de pescadores y ni un alma. Aquí se fue hasta el perro." ("Fishermen's houses and not a soul. Even the dog left from here.") once, as any variant's landing line is told, and the map page names the island "El caserío" ("The fishing village") with the village's description. A standard coast cay says no variant line. With exactly 1 player, offline, the lone player says it.
+
+#### Scenario: Solo lands in the village
+- **GIVEN** a 1-player run, offline, landing on island 2 `coast_cay`, variant `caserio`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says the village's line once, and the map page names the island "El caserío"
+
+#### Scenario: The bunker says nothing new
+- **GIVEN** a 1-player run, offline, landing on the standard coast cay
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** no variant line is said and the map page names the island "El cayo de la costa"
+
+### Requirement: Telling the twin bars
+On a run whose island 1 drew the twin bars, this peer's own player SHALL say "Dos bancos y un canal por el medio... Aquí alguien se va a mojar." ("Two bars and a channel down the middle... Somebody's getting wet here.") once, as any variant's line is told, and the map page names the island "Los bancos gemelos" ("The twin bars") with the twin bars' description. A run that starts on the crescent says no variant line. The sign on the ford's north bank reads "Por aquí se cruza seco cuando la marea 'tá baja. Si 'tá alta, arrastra los pies, que el canal 'tá lleno de rayas." ("You cross here dry when the tide's out. When it's in, shuffle your feet: the channel's full of stingrays."). With exactly 1 player, offline, the lone player says the line and reads the sign.
+
+#### Scenario: Solo starts on the twin bars
+- **GIVEN** a 1-player run, offline, whose island 1 `sandbar` drew the variant `gemelos`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says the twin bars' line once, and the map page names the island "Los bancos gemelos"
+
+#### Scenario: The crescent says nothing new
+- **GIVEN** a 1-player run, offline, starting on the standard sandbar
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** no variant line is said and the map page names the island "El banco de arena"
+
+#### Scenario: Solo reads the ford's sign
+- **GIVEN** a 1-player run, offline, on the twin bars, standing at the sign on the ford's north bank
+- **WHEN** they press interact
+- **THEN** the note shows the ford's words in full
+
+### Requirement: Telling the buoy
+On a final island that drew the buoy, the map page and the libreta SHALL name it "La boya" ("The buoy") with its own description, each player says the buoy's landing line once (on the notice row when they cannot speak), and the last tide's three steps are told with the buoy's lines and hints. The mast's sign reads like any sign. In English the lines are the English ones, which keep their Cuban words.
+
+#### Scenario: Solo, the buoy's text
+- **GIVEN** exactly one offline player landing on a pinned buoy in Spanish
+- **WHEN** they open the map page, then read the mast
+- **THEN** the page names "La boya" and the mast shows the painted channel, in Cuban speech
+
+### Requirement: The bull shark in the album and the libreta
+The bull shark SHALL have, in Spanish and English, an album sight line said the first time a player ever sees one, a codex description and a codex hint naming its counters (company within 5 tiles, the bank before the circle ends, any noise that reaches it). Its libreta note is written after 10 s of watching it unseen, which does not count while it circles or strikes; with the note in use, a mark shows over a bull shark while it circles. The same holds for one offline player.
+
+#### Scenario: Solo, the line and the note
+- **GIVEN** exactly one offline player who has never seen a bull shark, standing still on the river's bank 3 to 6 tiles from one that patrols
+- **WHEN** they watch it for 10 s
+- **THEN** the album says its line once and the libreta writes its note and puts it in use
+
+#### Scenario: Solo, the note's mark
+- **GIVEN** the same player with the bull shark's note in use, swimming alone in the river
+- **WHEN** the bull shark comes and circles them
+- **THEN** a mark shows over it while it circles, and none while it patrols or comes on
+
+### Requirement: The lionfish and the hole in the album and the libreta
+The lionfish SHALL have, in Spanish and English, an album sight line said the first time a player ever sees one, a codex description and a codex hint naming its counters (go round it, the spear from two tiles). Its libreta note is written after 10 s of watching it; with the note in use, a mark shows over every lionfish, set or bristling, as over the urchins. The hole's sign opens its note like every flavour sign. The same holds for one offline player.
+
+#### Scenario: Solo, the line and the note
+- **GIVEN** exactly one offline player who has never seen a lionfish, standing on the hole's rim 2 to 4 tiles from one
+- **WHEN** they watch it for 10 s
+- **THEN** the album says its line once and the libreta writes its note and puts it in use
+
+#### Scenario: Solo, the note's mark
+- **GIVEN** the same player with the lionfish's note in use
+- **WHEN** they look at the hole's ring
+- **THEN** a mark shows over each lionfish on it
+
+#### Scenario: Solo, reading the sign
+- **GIVEN** the same player beside the hole's sign
+- **WHEN** they press interact on it
+- **THEN** its two lines open on their screen, and nothing else changes
+
+### Requirement: The set-piece panel
+A press at a set piece's site (it has a thing's priority: within reach the nearest thing is offered, so a player on the site's cell gets the site and one on a pick-up or sign beside it gets that) SHALL open the set-piece panel on that player's HUD: the piece's name, its words, then one row per choice, each saying what it does in at most two rows, a row whose needs do not hold for that player now dimmed. The prompt names what a player would look at with the HUD's own words for the piece when it has them (the living-room raft: "adentro de la casa"), else the piece's name. Up and down move the highlight; interact asks the host for the highlighted choice and closes the panel; a dimmed row asked shows its refusal line and asks nothing; pause closes it and picks nothing. It also closes when the player is more than 3 tiles from the site, goes down or leaves, when a screen takes the HUD, or when the piece closes. Nothing in it changes the game. One player offline: the same, the ask a local call.
+
+#### Scenario: Solo opens the living-room raft
+- **GIVEN** one offline player who is no Mecánico, at the house's door with the piece open
+- **WHEN** they press interact
+- **THEN** the panel shows "La balsa en la sala", its words and three rows, the window's dimmed
+
+#### Scenario: A dimmed row
+- **GIVEN** that panel open
+- **WHEN** the player highlights the window's row and presses interact
+- **THEN** its refusal line shows, the panel stays open and nothing was asked
+
+#### Scenario: Pause picks nothing
+- **GIVEN** that panel open
+- **WHEN** the player presses pause
+- **THEN** the panel closes and the piece is still open
+
+#### Scenario: Walking away
+- **GIVEN** that panel open
+- **WHEN** the player walks 4 tiles from the door
+- **THEN** the panel closes
+
+### Requirement: A new day stands out in the clock row
+When the day count goes up, the clock row's "Día N" SHALL show in the sun yellow for 3 s and then return to the row's colour. The first day a peer shows SHALL not be marked.
+
+#### Scenario: Solo, first dawn
+- **WHEN** one player offline sees the night end and the count go from 1 to 2
+- **THEN** "Día 2" shows in the sun yellow for 3 s
+
+### Requirement: The raft chip's words are never cut
+The raft chip SHALL show its words ("Balsa 120/120") on a row of their own, with the integrity bar and the fitting pips on the row under them, so the longest words fit however many fittings the catalog has.
+
+#### Scenario: Eight fittings
+- **WHEN** the catalog has eight fitting recipes and the raft reads 120/120
+- **THEN** "Balsa 120/120" shows whole
+
+### Requirement: HUD windows never stack
+The rest hint's line SHALL sit under any HUD window of its session that lies on its strip (the libreta's card, the note label) and return to its strip when that window leaves.
+
+#### Scenario: The run's first card
+- **WHEN** one player offline stands where a rest is possible while the libreta's first card shows
+- **THEN** "Echar una siesta" shows under the card, not behind it
+
+### Requirement: At sea the paper leaves the water ahead clear
+While the viewer rides a crossing, the libreta's card SHALL sit with its bottom at y 300, clear of the top of the view where hazards come in, and the clock and journey rows SHALL stay shown.
+
+#### Scenario: The first card on the water
+- **WHEN** a solo player launches while a libreta page shows
+- **THEN** the card sits low and the rock coming down from ahead stays in view
+
+### Requirement: The island's warnings stay on the island
+A player away from the island (launched by a route, at sea or waiting on the next shore, or held off it as a taken captive) SHALL NOT be shown the island's raid warning or raid line, a patrol or squad call window, or the patrol's horizon chip, and SHALL NOT hear its landing steps. A warning or call on show as they leave SHALL go. Teammates still on the island see and hear them as before.
+
+#### Scenario: Solo, launched while a raid gathers
+- **GIVEN** a 1-player run with a raid gathered at its nest and the warning on the notice row, offline
+- **WHEN** the player launches the raft
+- **THEN** the warning leaves the row and does not come back while they are at sea
+
+#### Scenario: Solo, launched while the patrol boat is on the horizon
+- **GIVEN** a 1-player run at night with the patrol boat's horizon light on the band and its call in a window, offline
+- **WHEN** the player launches the raft
+- **THEN** the chip and the window go, and a new call from the boat opens no window
+
+### Requirement: Sin malas palabras
+Ajustes SHALL offer a "Sin malas palabras" check box, off on a fresh install, saved at once and kept across launches, in the title's Ajustes and in the run menu's Ajustes. While it is on, every handwritten line and found text that has a clean variant SHALL show that variant on this install's screen; while it is off, the lines show as written. The setting is never synced and never changes the simulation. It works the same with exactly 1 player, offline.
+
+#### Scenario: Off by default
+- **GIVEN** a fresh install
+- **WHEN** Ajustes opens
+- **THEN** "Sin malas palabras" is not ticked and lines show as written
+
+#### Scenario: Turned on in a solo run
+- **GIVEN** one offline player in a solo run with "Sin malas palabras" ticked
+- **WHEN** a line with a clean variant is shown
+- **THEN** the clean variant is shown
+
+#### Scenario: Switched from the run menu
+- **GIVEN** a solo run with "Sin malas palabras" ticked
+- **WHEN** the player unticks it in the run menu's Ajustes
+- **THEN** the next line shows as written, and the choice is saved
+
+### Requirement: Idioma
+Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in its own language, Spanish on a fresh install, saved at once and kept across launches, in the title's Ajustes and in the run menu's Ajustes. With English chosen, the menus, the HUD, and the data's names and lines SHALL show in English where English exists, and in Spanish otherwise. The game starts in Spanish whatever the system's language is. The choice is never synced. It works the same with exactly 1 player, offline.
+
+#### Scenario: Spanish by default
+- **GIVEN** a fresh install on a system set to English
+- **WHEN** the title shows
+- **THEN** its buttons read in Spanish
+
+#### Scenario: A solo run in English
+- **GIVEN** an install with "Language: English" chosen
+- **WHEN** one offline player starts a solo run
+- **THEN** the title, the HUD's words and the run's lines read in English
+
+#### Scenario: Switched back mid-run
+- **GIVEN** a solo run in English
+- **WHEN** the player picks "Idioma: Español" in the run menu's Ajustes
+- **THEN** the HUD reads in Spanish from its next refresh, and the choice is saved
+
+#### Scenario: Every menu line has English
+- **GIVEN** the shell's scenes
+- **WHEN** each Spanish text is looked up in English
+- **THEN** each has an entry that keeps its placeholders
+
+### Requirement: Tu pinta
+Ajustes (on the title) and the lobby SHALL offer "Tu pinta", a window where a player picks their body (man or woman), skin (light, olive or dark) and hair (one of eight), sees their figure as it changes, and can go back to their seat's usual look. Each change SHALL be saved at once and kept across launches. A fresh install uses the seat's usual look. Inside a run the row is hidden. It works the same with exactly 1 player, offline.
+
+#### Scenario: Picking a look for a solo run
+- **GIVEN** one offline player in the title's Ajustes
+- **WHEN** they open "Tu pinta", step the body and the hair, and start a solo run
+- **THEN** their player is drawn with that body and hair
+
+#### Scenario: Back to the usual look
+- **GIVEN** a picked look
+- **WHEN** the player presses "La de siempre"
+- **THEN** the setting is empty and the seat's look is drawn
+
+#### Scenario: Picking in the lobby
+- **GIVEN** a client in a host's lobby
+- **WHEN** it changes its look
+- **THEN** the host keeps the new look for when the run starts
+
+### Requirement: Spoken water lines
+A player SHALL say, in the meter lines' bubble, a "swimming tires" line the first time they swim in a run, and a "winded" line when they become winded in the water, again only after they had their breath back. The lines are handwritten data in the meter voices' dialogue (states `swim_first` and `winded`) and are said like the meter lines: not while down, hidden or already speaking. With exactly 1 player, offline, the player says them over themself.
+
+#### Scenario: Solo, the first swim
+- **GIVEN** a solo run, offline, with exactly 1 player who has not swum yet
+- **WHEN** they start swimming
+- **THEN** a "swimming tires" line shows over them, and swimming again later says nothing more

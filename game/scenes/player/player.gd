@@ -168,6 +168,8 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 	var result: MovementStep
 	# la-piedra: the cell a step of its own starts from; none while down, captive or dragged.
 	var stepped_from := NO_STEP
+	# el-ciclon D5: the weather's push on a body standing out in it, in tiles a second.
+	var wind := Vector2.ZERO
 	if captive:
 		free_handle.refresh()
 	if downed or captive:
@@ -187,9 +189,10 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell) * _worn_speed_factor(cell), terrain.is_shaded(cell))
 		var swimming: bool = result.movement == MovementStep.Move.SWIM or result.movement == MovementStep.Move.DIVE
 		meters.spend_energy(result.energy_spent * (swim_energy_factor if swimming else 1.0))
+		wind = StormExposure.push(climate, terrain, cell, storm_out_in_it())
 	movement_state = result.movement
 	stealth_state = result.stealth
-	velocity = result.velocity * TILE_SIZE
+	velocity = (result.velocity + wind) * TILE_SIZE
 	_move(velocity * delta)
 	if stepped_from != NO_STEP:
 		_check_fall(stepped_from)
@@ -341,7 +344,15 @@ func _meter_context() -> MeterContext:
 	context.winded = winded
 	context.still = (intent.direction == Vector2.ZERO or winded) and not intent.interact_held and not downed and not captive and rest_state == 0 and movement_state != MovementStep.Move.DIVE
 	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s
+	# el-ciclon D7: out in the hurricane, under no roof and in no dry pit.
+	context.storm_harm_per_s = StormExposure.harm_per_s(climate, terrain, here, storm_out_in_it())
 	return context
+
+
+## el-ciclon D5-D7: whether this body stands out in the weather: on the island, on its feet, nobody's
+## captive and not taken (the shelter of its cell is StormExposure's to read).
+func storm_out_in_it() -> bool:
+	return not (downed or captive or taken or left_island or meters.dead or _departed())
 
 
 ## coop-hands "The downed cost": how many of this player's teammates lie downed (not dead, not out

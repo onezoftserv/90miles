@@ -47,8 +47,11 @@ const SIZES: Dictionary[int, Vector2i] = {3: Vector2i(112, 84), 6: Vector2i(128,
 ## Re-recorded 2026-12-14 (lo-que-flota: the empty raft's dry lamp and the flotsam line's chance of a
 ## drum or a flare move the pick-ups); it was a453bbbe…6379.
 const FALLBACK_HASH: String = "91d61d6600e03a36bfd2f8af27512b82d1de57579517f7512e1e225e89842de8"
-## Mean milliseconds per island the generator may take here; measured about 350 ms.
-const MEAN_MS_CAP: float = 2000.0
+## Mean milliseconds per island the generator may take here; measured about 350 ms at first. On
+## 2026-12-14 the same islands took 1,000 to 1,500 ms on most CI runners and 1,900 to 2,560 ms on
+## slow ones (always 1.95 attempts an island: the runner's speed, not the generator), so the cap
+## leaves the slowest runner room and still fails a generator three times slower on a typical one.
+const MEAN_MS_CAP: float = 4000.0
 
 var settings_path: String = UserTmp.path("test_island_zones_settings.cfg")
 var chain: ChainData

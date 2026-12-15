@@ -102,7 +102,10 @@ func test_the_car_loads_from_data() -> void:
 			assert_eq(effect.radius_tiles, 25.0, "heard 25 tiles off")
 		if effect.kind == EffectData.Kind.SET_FLAG:
 			assert_eq(effect.ref_id, &"almendron_a_bordo")
-	assert_eq(kinds, [EffectData.Kind.NOISE, EffectData.Kind.SET_FLAG] as Array[EffectData.Kind])
+		if effect.kind == EffectData.Kind.GIVE_ITEM:
+			assert_eq(effect.ref_id, &"botija", "la-botija: the emptied fuel jug, to the starter")
+	# Re-pinned 2026-12-15 (la-botija): the start also hands the starter a botija.
+	assert_eq(kinds, [EffectData.Kind.NOISE, EffectData.Kind.SET_FLAG, EffectData.Kind.GIVE_ITEM] as Array[EffectData.Kind])
 	# Everything the car takes is on its island: under the chassis or among the route's finds.
 	var car := GameState.content.get_entry(&"pois", &"almendron_varado") as PoiData
 	assert_not_null(car)
@@ -276,6 +279,7 @@ func test_solo_finds_frees_fits_and_fuels_the_car_then_lands() -> void:
 	assert_eq(bus.noise_count, heard + 1, "the engine is heard")
 	assert_eq(bus.last_noise.source, &"almendron", "its own noise, 25 tiles before the ground scales it")
 	assert_true(trip_session.run_record.has_flag(&"almendron_a_bordo"), "the run remembers the car")
+	assert_eq(body.inventory.count_id(&"botija"), 1, "la-botija: the starter holds the emptied jug")
 	# Cross and land.
 	assert_eq(shell.crossings.size(), 1)
 	var crossing := shell.crossings[0] as Crossing
@@ -286,4 +290,5 @@ func test_solo_finds_frees_fits_and_fuels_the_car_then_lands() -> void:
 	assert_true(await wait_until(func() -> bool: return shell.island != null and shell.island.layout.id != generated.layout.id and not trip_session.body(1).left_island, 30.0), "the lone driver lands on the next island")
 	assert_eq(shell.flow, GameShell.Flow.RUN)
 	assert_null(trip_session.get_node_or_null("Raft"), "the car never comes back as a raft")
+	assert_eq(trip_session.body(1).inventory.count_id(&"botija"), 1, "and lands with the botija")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")

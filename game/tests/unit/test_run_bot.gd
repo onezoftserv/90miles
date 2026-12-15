@@ -70,7 +70,8 @@ extends GutTest
 ## raft and the flotsam line, whose rolls move where the other finds lie): seed 21 then meets El Viejo on
 ## the mangrove (3 islands, 1,450 game s). Of seeds 1 to 30 on that tree 16 win (20 on main); seed 16
 ## meets every band of this file: 6 islands in 3,204 game s, 5 long stays of 270 s or more, 8 mends,
-## lowest thirst 42. It was 21.
+## lowest thirst 42. It was 21. Checked again 2026-12-15 after main's el-reparto (which kept 21 on
+## main): seed 16 still passes every band of this file with lo-que-flota.
 const SEED: int = 16
 
 

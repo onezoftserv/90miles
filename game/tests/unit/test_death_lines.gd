@@ -1,15 +1,17 @@
 extends GutTest
-## endings-progression "Death one-liners" and "One-liner picked by the run seed": the 33 draft
+## endings-progression "Death one-liners" and "One-liner picked by the run seed": the 37 draft
 ## lines are content (game/resources/dialogue/death_one_liners.tres), and DeathLines picks one by
 ## (run seed + n) modulo the cause's line count. Solo and co-op read the same lines.
 
 const PATH: String = "res://resources/dialogue/death_one_liners.tres"
 # Re-pinned 2026-12-08 (la-travesia "Hunger costs"): hunger is a cause now, with 2 lines, so the
 # file holds 22 lines, not 20. Re-pinned 2026-12-12 (de-que-fue): rock 3, debris 2, rotten 2 and
-# poison 2 make 31. Re-pinned 2026-12-13 (la-piedra): the cliff's fall 2 make 33.
+# poison 2 make 31. Re-pinned 2026-12-13 (la-piedra): the cliff's fall 2 make 33. Re-pinned
+# 2026-12-14 (el-ciclon): the hurricane's 2 make 35. Re-pinned 2026-12-14 (los-rayos): the
+# lightning's 2 make 37.
 const EXPECTED_COUNTS: Dictionary = {
 	&"thirst": 4, &"hunger": 2, &"drowning": 4, &"reef_shark": 4, &"land_crab": 2, &"removed": 3, &"other": 3,
-	&"rock": 3, &"debris": 2, &"rotten": 2, &"poison": 2, &"fall": 2,
+	&"rock": 3, &"debris": 2, &"rotten": 2, &"poison": 2, &"fall": 2, &"hurricane": 2, &"lightning": 2,
 }
 const MAX_CHARACTERS: int = 120
 ## Words a soft variant must not contain; a line that has one needs a soft text.
@@ -50,7 +52,7 @@ func test_thirty_three_lines_split_by_cause() -> void:
 	for state: DialogueStateData in _data().states:
 		counts[state.state] = state.lines.size()
 	assert_eq(counts, EXPECTED_COUNTS)
-	assert_eq(_all_lines().size(), 33)
+	assert_eq(_all_lines().size(), 37)
 
 
 func test_every_line_is_spanish_and_english_within_120_characters() -> void:

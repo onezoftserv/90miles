@@ -138,6 +138,31 @@ func players() -> Array[PlayerBody]:
 	return found
 
 
+## la-desembocadura (creatures-ai "Shark targeting"): how many others keep `body` company: the other
+## living players in play and the party's living companion bodies (CompanionState.GROUP, `alive`) of
+## `body`'s session within `radius_tiles` of it. Host only, as the brains that ask are.
+func company_near(body: PlayerBody, radius_tiles: float) -> int:
+	if body == null or not is_instance_valid(body):
+		return 0
+	var reach: float = radius_tiles * CreatureNav.TILE
+	var count: int = 0
+	for other: PlayerBody in players():
+		if other != body and other.global_position.distance_to(body.global_position) <= reach:
+			count += 1
+	if not body.is_inside_tree():
+		return count
+	var session := CoopSession.of(body)
+	for node: Node in body.get_tree().get_nodes_in_group(CompanionState.GROUP):
+		var companion := node as Node2D
+		if companion == null or companion.is_queued_for_deletion() or not companion.get(&"alive"):
+			continue
+		if session != null and not session.is_ancestor_of(companion):
+			continue
+		if companion.global_position.distance_to(body.global_position) <= reach:
+			count += 1
+	return count
+
+
 ## tuning-pass-1: the players a land or raid crab may go for, pinch or rob: `players()` without the
 ## ones a squad holds (a captive led to the dinghy or sitting in it, one aboard the boat) or took.
 ## They cannot walk away, so a crab leaves them alone.
@@ -192,7 +217,8 @@ func threats(but: Creature = null) -> Array[Creature]:
 func lit_fires() -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	for node: Node in _tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
-		if node is Node2D:
+		# los-gemelos: none of the island just left (WorldEvents.is_leaving).
+		if node is Node2D and not WorldEvents.is_leaving(node):
 			found.append(node as Node2D)
 	return found
 
@@ -228,11 +254,27 @@ func in_water(position: Vector2) -> bool:
 	return TerrainQuery.is_water(terrain.terrain_at(CreatureNav.cell_of(position)))
 
 
+## la-iguana: whether it is noon now (10:00-16:00 on the sky's clock, the window sunburn reads).
+func is_midday() -> bool:
+	return WeatherManager.sky != null and WeatherManager.is_midday()
+
+
 ## island-threats "Raid counters": a player standing in water, on a beached raft or in a lit fire's
 ## light is out of a land raider's reach.
 func is_sheltered(body: PlayerBody) -> bool:
 	var at: Vector2 = body.global_position
 	return in_water(at) or is_swimming(body) or on_raft(at) or fire_covering(at) != null or RaidLights.covering(self, at) != null
+
+
+## la-jauria: a player whose Músico song is playing now and reaches `position` (the song's own
+## radius), or null. A creature with a SONG counter reads it (game/scripts/sabor/sabor.gd).
+func singer_near(position: Vector2) -> PlayerBody:
+	for body: PlayerBody in players():
+		var sabor := Sabor.of(body)
+		var song: SaborSong = sabor.song() if sabor != null else null
+		if song != null and body.global_position.distance_to(position) <= song.radius_tiles * CreatureNav.TILE:
+			return body
+	return null
 
 
 ## Food lying on the ground, in a stable order.

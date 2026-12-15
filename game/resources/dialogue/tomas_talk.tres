@@ -176,8 +176,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_tabla_1"), 
 script = ExtResource("3_line")
 id = &"tomas_ask_stay_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cuatro bastaba con tocar tierra: pies secos. En el diecisiete se acabó eso. Hasta aquí llego yo, muchachos. Déjenme en este cayo, que aquí no me devuelve nadie."
-text_en = "In ninety-four touching land was enough: dry feet. In seventeen that ended. This is as far as I go, kids. Leave me on this cay, nobody sends me back from here."
+text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, muchachos. Déjenme en este cayo, que aquí no me devuelve nadie."
+text_en = "In ninety-five came dry feet; in seventeen they ended. This is as far as I go, kids. Leave me on this cay, nobody sends me back from here."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ask_stay"]

@@ -19,6 +19,9 @@ enum OutputKind {
 	VESSEL,
 	VESSEL_UPGRADE,
 	VESSEL_REPAIR,
+	## el-ciclon: a raft job that ties the raft down against the storm key's hurricane (appended, so
+	## every saved kind keeps its number).
+	VESSEL_TIE,
 }
 
 ## Who can craft it.
@@ -75,6 +78,10 @@ enum Availability {
 ## 0.25, a quarter speed), paying `work_thirst_per_s` per second held and no energy. 0 stops the work.
 @export var exhausted_work_factor: float = 0.0
 
+## el-ciclon: the weathers (ids) during which the recipe is offered at all, while one of them is
+## warned or falling (`offered_in`); empty: in any weather. The hand-dug pit lists the hurricane.
+@export var only_in_weather: Array[StringName] = []
+
 @export_group("Ground craft")
 ## Made without a workbench (crafting-inventory "Ground craft", fire-anywhere): a STRUCTURE the
 ## player makes on the cell they stand on by holding interact for `time_s` (or the carried fast
@@ -89,6 +96,10 @@ enum Availability {
 ## la-pala: the verb the ground craft prompt says for this recipe (a HUD prompt verb id, "dig_pit":
 ## "Cavar"); empty says the ground craft's own ("Armar").
 @export var ground_prompt_id: StringName = &""
+## el-ciclon (crafting-inventory "Digging in by hand"): the ground recipe is offered only while the
+## player has nothing in hand, and it is tried with the recipes that ask for an item in hand, before
+## the rest (the hand-dug pit).
+@export var ground_bare_hands: bool = false
 ## A fire's burn time in seconds when it is built from this recipe; 0 uses CraftingTuning.fire_burn_s.
 @export var burn_s: float = 0.0
 
@@ -101,7 +112,7 @@ enum Availability {
 @export var dismantle_returns: Dictionary[StringName, int] = {}
 
 @export_group("Output")
-## ITEM, STRUCTURE, VESSEL, VESSEL_UPGRADE or VESSEL_REPAIR.
+## ITEM, STRUCTURE, VESSEL, VESSEL_UPGRADE, VESSEL_REPAIR or VESSEL_TIE.
 @export var output_kind: OutputKind = OutputKind.ITEM
 ## Item id produced; ITEM outputs only.
 @export var output_item_id: StringName = &""
@@ -176,6 +187,16 @@ func has_work_cost() -> bool:
 	return work_energy_per_s > 0.0 or work_thirst_per_s > 0.0
 
 
+## el-ciclon: whether the recipe is offered under `climate`: always when it names no weather, else
+## only while one of its weathers falls or is warned (null climate: not offered).
+func offered_in(climate: ClimateState) -> bool:
+	if only_in_weather.is_empty():
+		return true
+	if climate == null:
+		return false
+	return only_in_weather.has(climate.weather_id) or (not climate.pending_weather_id.is_empty() and only_in_weather.has(climate.pending_weather_id))
+
+
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"inputs": &"items",
@@ -185,6 +206,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"output_item_id": &"items",
 		&"produces_item_id": &"items",
 		&"produce_on_weather_id": &"weather",
+		&"only_in_weather": &"weather",
 		&"npc_id": &"npcs",
 		&"backgrounds": &"backgrounds",
 	}
