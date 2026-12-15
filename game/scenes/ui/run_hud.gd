@@ -92,6 +92,8 @@ var squall_forecast: SquallForecast
 var norte_watch: NorteWatch
 ## las-noventa-millas: the local player tells the final bar going under; the weather window reads it.
 var flood_watch: FloodWatch
+## el-hoyo-azul: the party's dives into a hole and the prize they raise, on the notice row.
+var dive_watch: DiveWatch
 ## el-ciclon: the local player tells the storm key's hurricane; the weather window counts it down,
 ## and its bar stands under the top rows while it blows.
 var hurricane_watch: HurricaneWatch
@@ -290,6 +292,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	flood_watch = FloodWatch.new()
 	add_child(flood_watch)
 	flood_watch.bind(session, local_peer_id, notice)
+	# el-hoyo-azul: the party's dives into a hole and the prize they raise.
+	dive_watch = DiveWatch.new()
+	add_child(dive_watch)
+	dive_watch.bind(session, notice)
 	# el-ciclon: the local player tells the hurricane; its bar while it blows.
 	hurricane_watch = HurricaneWatch.new()
 	add_child(hurricane_watch)

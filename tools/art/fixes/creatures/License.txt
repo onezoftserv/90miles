@@ -77,3 +77,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: tiburon_toro.png (fifteen 32x16 cells: the reef shark's own frames (reef_shark.png, above) with its blue-grey fin recoloured to a dull grey-brown and its dark green body to a purple-brown, the spray left white), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas lionfish hand work (el-hoyo-azul)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pez_leon.png (four 16x16 cells drawn by hand, side-on and facing right: a lionfish banded red and cream with a crest of dorsal spines and a fanned fin below; two hanging in the water with the fin swaying, two with the spines raised high), in master palette colours; creatures.py rims each cell

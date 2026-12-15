@@ -278,6 +278,15 @@ static func pin(chain_id: StringName, id: StringName) -> void:
 	IslandSource.clear_cache()
 
 
+## Tests (el-hoyo-azul): `chain_id`'s draws are the run seed's again, every other pin held (a test of
+## the reef's natural draws keeps the test hook's crescent on the sandbar).
+static func unpin(chain_id: StringName) -> void:
+	if not _pins.has(chain_id):
+		return
+	_pins.erase(chain_id)
+	IslandSource.clear_cache()
+
+
 ## Tests: the draws are the run seed's again, and the island cache is cleared.
 static func unpin_all() -> void:
 	if _pins.is_empty():

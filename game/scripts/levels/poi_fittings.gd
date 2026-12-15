@@ -5,9 +5,9 @@ extends RefCounted
 ## same names, so a host's message finds the same node on a client. What a POI gets is read from its
 ## data, never its id: a POI whose water is drawn (PoiData.is_drawn_water: seconds per cup, or la-cantera
 ## a capacity on a standing POI, or el-hotel any standing POI with water: the resort's pool) gets a Well;
-## a POI with a vantage gets a Lookout. A standing POI that
-## names neither stands only as scenery (its decor look). Adding a well or a lookout to another chain is
-## a data change.
+## a POI with a vantage gets a Lookout; el-hoyo-azul: a POI that asks for dives with a prize (the blue
+## hole) gets a HoleDive. A standing POI that names none of these stands only as scenery (its decor
+## look). Adding a well, a lookout or a dive to another chain is a data change.
 
 
 ## Stands the fittings of `built`'s standing POIs in `session`; the nodes added, in order.
@@ -39,6 +39,13 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			session.add_child(lookout)
 			lookout.setup(session, poi)
 			placed.append(lookout)
+		if HoleDive.is_dive(poi):
+			var dive := HoleDive.new()
+			dive.name = HoleDive.NAME_PREFIX + id
+			dive.position = at
+			session.add_child(dive)
+			dive.setup(session, poi, built, built.poi_cells[StringName(id)])
+			placed.append(dive)
 	return placed
 
 

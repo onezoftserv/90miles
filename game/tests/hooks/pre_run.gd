@@ -19,9 +19,17 @@ extends GutHookScript
 ## (ChainVariants.pin(&"sandbar", &"gemelos")). ChainVariants.pick_layout honours the pin too: a test
 ## that searches the natural draw unpins the sandbar first. The pin holds a copy of the sandbar made
 ## under another id as well (IslandLayoutData.variant_owner): many suites build one to offer a route.
+##
+## el-hoyo-azul (2026-12-15): the reef (islands 3 to 5 of the main path) may be the blue hole, drawn on
+## about one reef in three, with no cave and a hole cut in the land; run seed 1 draws it at island 4.
+## Suites pick their reefs by run seed and read the standard reef's text, cave and shape, so the reef's
+## standard is held the same way as the crescent. A test that wants the hole pins it in its
+## before_each (ChainVariants.pin(&"reef_traps", &"hoyo")); a test of the natural draw unpins the reef
+## alone (ChainVariants.unpin(&"reef_traps")), so the sandbar stays the crescent.
 
 const DICE_SEED: int = 90
 const CRESCENT_OWNER: StringName = &"sandbar"
+const REEF: StringName = &"reef_traps"
 
 
 func run() -> void:
@@ -45,3 +53,4 @@ func _fix_dice(_what: Variant = null) -> void:
 
 func _hold_crescent(_what: Variant = null) -> void:
 	ChainVariants.pin(CRESCENT_OWNER, &"")
+	ChainVariants.pin(REEF, &"")

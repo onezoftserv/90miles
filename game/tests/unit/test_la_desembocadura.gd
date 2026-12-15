@@ -376,9 +376,21 @@ func test_a_client_builds_the_hosts_river_mouth_from_its_text() -> void:
 # --- the bull sharks' posts ------------------------------------------------------------------------
 
 func test_two_bull_sharks_stand_in_the_river_by_the_launch_and_none_on_a_maze() -> void:
-	var table: CreaturePostTable = CreaturePostTable.standard()
+	var standard: CreaturePostTable = CreaturePostTable.standard()
+	# el-hoyo-azul re-pin (2026-12-15): the blue hole's lionfish are appended after the bull sharks, so
+	# their row is no longer the last one. The table here ends at the bull sharks' row.
+	var at: int = -1
+	for k: int in standard.rules.size():
+		if standard.rules[k].creature_id == SHARK:
+			at = k
+	var later_ids: Array[StringName] = []
+	for later: CreaturePostRule in standard.rules.slice(at + 1):
+		later_ids.append(later.creature_id)
+	assert_eq(later_ids, [&"pez_leon"] as Array[StringName], "only the lionfish's rule (el-hoyo-azul) comes after it")
+	var table := CreaturePostTable.new()
+	table.rules = standard.rules.slice(0, at + 1)
 	var rule: CreaturePostRule = table.rules[-1]
-	assert_eq(rule.creature_id, SHARK, "the last rule, so no other rule's roll moves")
+	assert_eq(rule.creature_id, SHARK, "after every older rule, so no other rule's roll moves")
 	assert_eq(rule.terrain, [T.BRACKISH] as Array[DataEnums.Terrain], "in the river")
 	assert_eq(rule.near_poi_id, LAUNCH)
 	var before := CreaturePostTable.new()

@@ -403,14 +403,17 @@ func _set_spurned(route_id: StringName) -> void:
 
 ## The water cell (of `kinds`: deep or shallows unless told) of a `size` grid nearest to `near` with a
 ## cell of no such kind beside it (4-neighbours: its shore), at least SIGHTING_APART_TILES from every
-## cell of `taken`; (-1, -1) when none.
+## cell of `taken`; (-1, -1) when none. el-hoyo-azul: only water joined to the open sea
+## (TerrainQuery.open_sea).
 static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_d: int = -1
+	# el-hoyo-azul: a carrier floats only on water joined to the open sea, never in a blue hole.
+	var sea: PackedByteArray = TerrainQuery.open_sea(terrain, size)
 	for y: int in size.y:
 		for x: int in size.x:
 			var cell := Vector2i(x, y)
-			if not kinds.has(terrain.terrain_at(cell)):
+			if not kinds.has(terrain.terrain_at(cell)) or sea[y * size.x + x] == 0:
 				continue
 			var shore: bool = false
 			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:

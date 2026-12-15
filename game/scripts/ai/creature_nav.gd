@@ -29,6 +29,8 @@ var _tide: Dictionary[Vector2i, DataEnums.Terrain] = {}
 # la-desembocadura: per water grid (by margin), the body of water each cell belongs to (y * size.x +
 # x; -1 for a solid cell), built on first ask and dropped whenever the tide changes a cell.
 var _bodies: Dictionary[int, PackedInt32Array] = {}
+# el-hoyo-azul: TerrainQuery.open_sea of the island as drawn, measured on first ask.
+var _sea: PackedByteArray = PackedByteArray()
 
 
 static func build(terrain: GridTerrain, grid_size: Vector2i) -> CreatureNav:
@@ -58,6 +60,16 @@ static func is_open(grid: AStarGrid2D, cell: Vector2i) -> bool:
 ## Chebyshev distance in tiles from `cell` to the nearest land cell (0 on land, FAR when none).
 func land_distance(cell: Vector2i) -> int:
 	return _distance.get(cell, FAR)
+
+
+## el-hoyo-azul (creatures-ai "Open-sea creatures keep to the open sea"): whether `cell` is water
+## joined to the grid's edge on the island as drawn (TerrainQuery.open_sea). A blue hole's water is not.
+func open_sea(cell: Vector2i) -> bool:
+	if _sea.is_empty():
+		_sea = TerrainQuery.open_sea(_terrain, size)
+	if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+		return false
+	return _sea[cell.y * size.x + cell.x] == 1
 
 
 ## mareas (creatures-ai "Navigation follows the tide"): the tide made `cell` a cell of `kind`. The

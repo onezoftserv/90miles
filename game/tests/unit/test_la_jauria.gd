@@ -643,7 +643,8 @@ func test_three_to_five_dogs_stand_by_the_resort_shed_and_none_on_the_family_key
 	var chain := catalog.get_entry(&"chains", CHAIN) as ChainData
 	var standard: CreaturePostTable = CreaturePostTable.standard()
 	# la-desembocadura re-pin (2026-12-14): the river mouth's bull sharks are appended after the dogs,
-	# so their row is no longer the last one. The table here ends at the dogs' row.
+	# so their row is no longer the last one (el-hoyo-azul, 2026-12-15: nor are the lionfish's). The
+	# table here ends at the dogs' row.
 	var at: int = -1
 	for k: int in standard.rules.size():
 		if standard.rules[k].creature_id == DOG:
@@ -651,7 +652,7 @@ func test_three_to_five_dogs_stand_by_the_resort_shed_and_none_on_the_family_key
 	var later_ids: Array[StringName] = []
 	for later: CreaturePostRule in standard.rules.slice(at + 1):
 		later_ids.append(later.creature_id)
-	assert_eq(later_ids, [&"tiburon_toro"] as Array[StringName], "only the bull sharks' rule (la-desembocadura) comes after it")
+	assert_eq(later_ids, [&"tiburon_toro", &"pez_leon"] as Array[StringName], "only the bull sharks' rule (la-desembocadura) and the lionfish's (el-hoyo-azul) come after it")
 	var table := CreaturePostTable.new()
 	table.rules = standard.rules.slice(0, at + 1)
 	var rule: CreaturePostRule = table.rules[-1]
