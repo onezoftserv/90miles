@@ -17,4 +17,4 @@
 - [x] 3.1 `test_el_dron.gd`, `test_el_dron_solo.gd` (1 player, offline, through the shell on the storm key: the pass, a wave in the open, no wave under a roof, the Strait with him), `test_el_dron_net.gd` (a client's wave, a joiner during a pass); verify: all pass
 - [x] 3.2 The run bot reports the drone's passes; paired runs with the drone pinned on and off (D11); record the numbers in the design
 - [x] 3.3 Docs: `docs/ISLANDS.md` (set piece 9), `docs/CHARACTERS.md` (the fisherman), `docs/CONTENT_MANIFEST.md`, `TASKS.md`
-- [ ] 3.4 Final checks: import twice clean, smoke 0 problems, the art and audio tool tests, `openspec validate el-dron`, the affected suites; the full suite in CI's three shards
+- [x] 3.4 Final checks: import twice clean, smoke 0 problems, the art and audio tool tests, `openspec validate el-dron`, the affected suites; the full suite in CI's three shards
