@@ -53,6 +53,9 @@ enum Behavior {
 	## la-jauria: the resort's feral dogs, a pack that guards its den by day, hunts by night and darts
 	## in one dog at a time (game/scripts/ai/pack_hunt.gd).
 	PACK_HUNT,
+	## ladrones-de-pesca: the pelican and the frigatebird, which hover over a player waiting at a line
+	## and take the fish that bites (game/scripts/ai/catch_thief.gd).
+	CATCH_THIEF,
 }
 
 ## How it treats players.

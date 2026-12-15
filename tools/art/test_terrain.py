@@ -327,6 +327,89 @@ class ShoreCutTests(unittest.TestCase):
                     self.assertEqual((first.colours(), second.colours()), ({ROCK}, {GRASS}))
 
 
+def corner_sheet(colour=SAND):
+    """A corner set's sheet whose tile of mask m has land on the 8 x 8 quarter of each land corner."""
+    sheet = png.blank(64, 80)
+    for mask in range(16):
+        for y in range(16):
+            for x in range(16):
+                if mask & ((terrain.NW if x < 8 else terrain.NE) if y < 8 else (terrain.SW if x < 8 else terrain.SE)):
+                    sheet.set((mask % 4) * 16 + x, (mask // 4) * 16 + y, colour + (255,))
+    return sheet
+
+
+class SlopeTests(unittest.TestCase):
+    def test_slope_pieces_sit_on_rows_5_and_6_outer_corners_first(self):
+        self.assertEqual([terrain.slope_cell(k) for k in range(8)], [(0, 5), (1, 5), (2, 5), (3, 5), (0, 6), (1, 6), (2, 6), (3, 6)])
+        self.assertEqual(terrain.SLOPE_MASKS, (1, 2, 4, 8, 14, 13, 11, 7))
+
+    def test_an_outer_slope_keeps_its_corner_and_cuts_at_45_degrees_between_the_tiles_crossings(self):
+        sheet = terrain.with_slopes(corner_sheet(), {}, "sand")
+        self.assertEqual((sheet.width, sheet.height), (64, 112))
+        nw = terrain.slope_tile(sheet, 0)
+        self.assertEqual([x for x in range(16) if nw.alpha(x, 0)], list(range(8)), "the top edge keeps mask 1's run")
+        self.assertEqual([y for y in range(16) if nw.alpha(0, y)], list(range(8)), "the left edge keeps mask 1's run")
+        self.assertEqual([x for x in range(16) if nw.alpha(x, 4)], list(range(4)), "one pixel less per row")
+        self.assertFalse(nw.alpha(7, 7))
+        se = terrain.slope_tile(sheet, 3)
+        self.assertEqual([x for x in range(16) if se.alpha(x, 15)], list(range(8, 16)))
+        self.assertFalse(se.alpha(8, 8))
+
+    def test_an_inner_slope_fills_the_notch_and_keeps_the_runs_of_its_tile(self):
+        sheet = terrain.with_slopes(corner_sheet(), {}, "sand")
+        ne_water = terrain.slope_tile(sheet, 5)
+        self.assertEqual([x for x in range(16) if not ne_water.alpha(x, 0)], list(range(8, 16)))
+        self.assertEqual([y for y in range(16) if not ne_water.alpha(15, y)], list(range(8)))
+        self.assertTrue(ne_water.alpha(8, 7), "the notch's own corner is land now")
+        self.assertTrue(ne_water.alpha(0, 15))
+        for k in range(8):
+            piece = terrain.slope_tile(sheet, k)
+            self.assertEqual(piece.colours(), {SAND}, f"slope {k} is cut from the full tile")
+
+    def test_the_lip_rims_only_the_cut(self):
+        lip = (0xD9, 0xA0, 0x66)
+        piece = terrain.slope_tile(terrain.with_slopes(corner_sheet(), {"lip": png.colour_hex(lip)}, "sand"), 0)
+        self.assertEqual(piece.get(3, 4), lip + (255,))
+        self.assertEqual(piece.get(0, 0), SAND + (255,))
+        self.assertFalse(piece.alpha(4, 4))
+
+    def test_a_fringed_slope_carries_the_straight_edges_lip_along_the_cut_and_keeps_its_border(self):
+        dark = (0xD9, 0xA0, 0x66)
+        sheet = corner_sheet()
+        for x in range(16):
+            sheet.set(3 % 4 * 16 + x, 0 * 16 + 7, dark + (255,))  # mask 3's last land row is its lip
+        piece = terrain.slope_tile(terrain.with_slopes(sheet, {"fringe": True}, "dune"), 0)
+        square = terrain.sheet_tile(sheet, 1)
+        for x in range(16):
+            for y in range(16):
+                if min(x, y, 15 - x, 15 - y) < terrain.FRINGE_BORDER:
+                    self.assertEqual(piece.get(x, y), square.get(x, y), f"{x},{y} keeps the square tile")
+        self.assertEqual(piece.get(4, 3), dark + (255,), "the lip runs on the land's last pixel of the cut")
+        self.assertEqual(piece.get(3, 3), SAND + (255,), "deeper in is plain land")
+        self.assertFalse(piece.alpha(5, 3), "past the cut is water")
+        north_facing = terrain.slope_tile(terrain.with_slopes(sheet, {"fringe": True}, "dune"), 3)
+        self.assertNotIn(dark, {colour[:3] for colour in [north_facing.get(x, y) for x in range(16) for y in range(16)] if colour[3]},
+                         "a shore to the north borrows mask 12's edge, which has no lip")
+        with self.assertRaises(terrain.TerrainError):
+            terrain.with_slopes(sheet, {"fringe": "yes"}, "dune")
+
+    def test_with_slopes_refuses_a_sheet_whose_row_5_is_taken_or_a_tile_that_crosses_no_edge(self):
+        tall = png.blank(64, 96)
+        tall.paste(corner_sheet(), 0, 0)
+        with self.assertRaises(terrain.TerrainError):
+            terrain.with_slopes(tall, {}, "brush")
+        with self.assertRaises(terrain.TerrainError):
+            terrain.with_slopes(corner_sheet(), "yes", "sand")
+        blank = corner_sheet()
+        blank.paste(png.blank(16, 16), 16, 0)  # mask 1 drawn empty
+        with self.assertRaises(terrain.TerrainError):
+            terrain.with_slopes(blank, {}, "sand")
+
+    def test_foam_sheets_add_a_row_per_slope_piece_only_when_the_shape_has_them(self):
+        self.assertFalse(terrain.has_slopes(corner_sheet()))
+        self.assertTrue(terrain.has_slopes(terrain.with_slopes(corner_sheet(), {}, "sand")))
+
+
 def block(colour, x0, y0, width, height):
     """A blank tile with a block of one colour."""
     return filled(colour, rows=range(y0, y0 + height), columns=range(x0, x0 + width))
@@ -458,6 +541,25 @@ class BuildTests(unittest.TestCase):
             "decals/shade.png": (64, 272), "sea/foam.png": (32, 256), "sea/water.png": (32, 32), "sea/water_ramps.png": (1, 2),
             "terrain/brush.png": (64, 80), "terrain/plain.png": (256, 16), "terrain/pool.png": (16, 16), "terrain/sand.png": (64, 80),
         })
+
+    def test_a_slopes_entry_adds_the_slope_rows_and_their_foam(self):
+        png.write_png(self.packs / "oga" / "corners.png", corner_sheet(GRASS))
+        recipe = self.recipe()
+        recipe["sources"]["corners"] = "oga/corners.png"
+        recipe["sets"][0] = {"id": "sand", "source": "corners", "map": {png.colour_hex(GRASS): png.colour_hex(SAND)},
+                             "tiles": {str(mask): [mask % 4, mask // 4] for mask in range(16)}, "variants": ["15"], "slopes": {}}
+        self.build(recipe)
+        sand = png.read_png(self.out / "terrain" / "sand.png")
+        self.assertEqual((sand.width, sand.height), (64, 112))
+        self.assertEqual(terrain.slope_tile(sand, 0).colours(), {SAND})
+        foam = png.read_png(self.out / "sea" / "foam.png")
+        self.assertEqual((foam.width, foam.height), (32, 384))
+        for k in range(8):
+            row = terrain.MASKS + k
+            self.assertFalse(foam.crop(0, row * 16, 16, 16).is_empty(), f"slope {k} has foam")
+        diagonal = foam.crop(0, 16 * 16, 16, 16)
+        self.assertTrue(diagonal.alpha(8, 0) or diagonal.alpha(9, 0) or diagonal.alpha(7, 1), "the foam follows the cut")
+        self.assertEqual(png.read_png(self.out / "decals" / "shade.png").height, 272, "the shade keeps its 16 masks")
 
     def test_the_edge_tile_keeps_no_water_or_foam_and_the_foam_meets_it(self):
         self.build()
