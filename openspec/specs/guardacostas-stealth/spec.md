@@ -47,7 +47,7 @@ At night each patrol boat in sight SHALL project a light cone 60° wide and 10 t
 - **THEN** the beam's centre stayed within 60° of the direction from the boat to the island's centre, reversed at each end of that arc, and came back to where it started
 
 ### Requirement: Hidden states
-A player SHALL be hidden from a patrol's sight while crouching on brush, while on mangrove in any posture, while on a roofed cell (a hut or post the island marks) in any posture, or while diving (at most 5 s). A hidden player's spot meter never fills. In weather that disables sight (fog) no player can be spotted by sight. Each Stealth level adds 1 s to the player's spot time, up to +3.
+A player SHALL be hidden from a patrol's sight while crouching on brush, while on mangrove in any posture, while on a roofed cell (a hut or post the island marks) in any posture, while standing in a dug pit (crafting-inventory "The shovel-oar's pit") in any posture, or while diving (at most 5 s). A hidden player's spot meter never fills. In weather that disables sight (fog) no player can be spotted by sight. Each Stealth level adds 1 s to the player's spot time, up to +3.
 
 #### Scenario: Crouching in mangrove
 - **GIVEN** a player crouching on a mangrove tile
@@ -63,6 +63,11 @@ A player SHALL be hidden from a patrol's sight while crouching on brush, while o
 - **GIVEN** a solo player standing upright inside the sandbar's hut at night
 - **WHEN** a searchlight cone covers them for 5 s
 - **THEN** their spot meter stays at 0 and the hidden mark shows over them
+
+#### Scenario: Standing in a pit
+- **GIVEN** a solo player standing upright in a pit they dug on open sand
+- **WHEN** their movement is stepped on land
+- **THEN** they are hidden, and one step out of the pit they are not
 
 #### Scenario: Crouch-walking through scrub
 - **GIVEN** a solo player crouch-walking across scrub at night
@@ -179,7 +184,7 @@ A free player who holds interact for 1 s on a captive while no soldier is within
 - **THEN** the hold is cancelled and the captive stays a captive
 
 ### Requirement: Capture outcome
-On a whole-party capture on an island (solo: the only player), `la_captura` SHALL play with Rodríguez. If the persuasion check passes, the party is released at the next island. Otherwise the party restarts the previous island, each player keeping their items except fire sources (items that can light a fire); keepsakes are always kept. A whole-party capture during the final crossing follows Capture on the final crossing instead. A captive taken while a player is still free follows Taken captives. (Changes docs/GAME_DESIGN.md §9.)
+On a whole-party capture on an island (solo: the only player), `la_captura` SHALL play with Rodríguez. If the persuasion check passes, the party is released at the next island. Otherwise the party restarts the previous island, each player keeping their items except fire sources (items that can light a fire); keepsakes are always kept. On an island visit that a whole-party capture began (a restart or a release) and that no crossing has left since, a capture whose check fails does not send the party back again: it follows A second capture on one visit. A whole-party capture during the final crossing follows Capture on the final crossing instead. A captive taken while a player is still free follows Taken captives. Every outcome ends with Rodríguez saying he is off to port, and The patrol stands off after a capture follows. (Changes docs/GAME_DESIGN.md §9.)
 
 #### Scenario: Persuasion succeeds
 - **GIVEN** every player is captured, and a captured Médico has morale 65
@@ -200,6 +205,11 @@ On a whole-party capture on an island (solo: the only player), `la_captura` SHAL
 - **GIVEN** a 1-player run whose only player is captured during the final crossing
 - **WHEN** the capture is resolved
 - **THEN** `la_captura` does not play and no persuasion check is rolled
+
+#### Scenario: A good plea outranks staying
+- **GIVEN** a 1-player run restarted on the sandbar by a capture, whose player is now a Médico with morale 65
+- **WHEN** a soldier captures the player again on that visit
+- **THEN** the check passes and the player is released on the coast cay
 
 ### Requirement: Fade with distance
 A mid-chain island (the mangrove, reef, rocky key and lighthouse families) SHALL get its patrol boats with a 30% chance, rolled once per island from the run seed, and then as many as a coast-chain island gets. A far-chain island (storm key, shipwreck reef) SHALL get none. The final crossing has exactly one patrol, which comes with the final crossing. Chain-specific limits (the mangrove's spit, the lighthouse's dawn pass) come with those chains. One player gets the base count. (Changes docs/ISLANDS.md "Chains and distance": "fewer patrols" is a 30% chance.)
@@ -251,7 +261,7 @@ If every living player is captured during the final crossing, the run SHALL end 
 - THEN no persuasion check is rolled, the run ends and the `devuelto` ending plays
 
 ### Requirement: Spot meter
-The host SHALL keep a spot meter in seconds for each living player in the run. It fills 1 s per second while the player is inside any lit cone and not hidden, and drains 0.5 s per second otherwise, never below 0. When it reaches the player's spot time (2 s plus their Stealth bonus), the player is spotted by the boat whose cone lit them and the meter goes back to 0. Dead and dropped players have no meter.
+The host SHALL keep a spot meter in seconds for each living player in the run. It fills 1 s per second while the player is inside any lit cone and not hidden, and drains 0.5 s per second otherwise, never below 0. When it reaches the player's spot time (2 s plus their Stealth bonus), the player is spotted by the boat whose cone lit them and the meter goes back to 0. A player whose background has the Stealth skill (the Ex-militar) stands at the practice tuning's start level for an own skill, 1 level, so their Stealth bonus is 1 s and their spot time 3 s; Stealth does not grow with use. Dead and dropped players have no meter.
 
 #### Scenario: Out of the light in time
 - **GIVEN** a solo player lit and not hidden at night
@@ -267,6 +277,11 @@ The host SHALL keep a spot meter in seconds for each living player in the run. I
 - **GIVEN** a host and a client, each with a player standing on open sand at night
 - **WHEN** only the client's player is lit for 1 s
 - **THEN** the client's player's meter reads 1 s and the host's player's meter reads 0
+
+#### Scenario: A solo Ex-militar takes longer to spot
+- **GIVEN** one offline Ex-militar lit and not hidden at night
+- **WHEN** 2.5 s pass in the light
+- **THEN** he is not spotted and his meter stands at five sixths of his 3 s
 
 ### Requirement: Patrol count
 Each island SHALL get its patrol boats when it is set up: one on the sandbar, one on a coast-chain island plus a 50% chance of a second, and one more per 2 living, connected players, rounded down. The boats on one island share its loop, their loops offset evenly in time. An off-graph island (the secret cay) gets none. One player gets the base count.
@@ -412,16 +427,26 @@ A route marked as seen at launch (the raft) SHALL be seen when it starts while o
 - **THEN** the route starts, since a swim is not marked as seen at launch and the water rule still applies to the swimmer
 
 ### Requirement: A seen launch is a spot
-A launch that is seen SHALL NOT start: nothing is spent, the vessel stays on the beach and no rider leaves. The boat that saw it raises an alert on land on the starter, cause `launch`, as for any spot of a player on land: it lands its squad when it has one and none is ashore, otherwise it locks on or searches. When several boats see it, the first by member index raises it. With exactly 1 player, the shore squad hunts that player, and a capture follows "Capture outcome".
+A launch that would be seen SHALL first be a warning: the first press refuses with the line for its case ("Si zarpas ahora, te ve la lancha y viene." by day, "Con la luz encima te ven y vienen. Espera." in a searchlight), spends nothing and raises no alert. A second press by the same player within 6 s of the island's time is the seen launch. A seen launch SHALL NOT start: nothing is spent, the vessel stays on the beach and no rider leaves. The boat that saw it raises an alert on land on the starter, cause `launch`, as for any spot of a player on land: it lands its squad when it has one and none is ashore, otherwise it locks on or searches. When several boats see it, the first by member index raises it. With exactly 1 player, the shore squad hunts that player, and a capture follows "Capture outcome".
+
+#### Scenario: Solo warned first
+- **GIVEN** a 1-player run, offline, on the sandbar at 14:00 in calm weather with a built raft at 100
+- **WHEN** the player asks to launch once
+- **THEN** nothing is seen, no alert is raised, the raft stays at 100 and the notice reads "Si zarpas ahora, te ve la lancha y viene."
 
 #### Scenario: Solo spotted at launch
 - **GIVEN** a 1-player run, offline, on the sandbar at 14:00 in calm weather with a built raft at 100 and no squad ashore
-- **WHEN** the player asks to launch
+- **WHEN** the player asks to launch twice within 6 s
 - **THEN** the raft stays at 100 on the beach, the player stays on the island, and the patrol boat docks and lands its squad, whose search starts at the player's cell
+
+#### Scenario: A press long after the warning
+- **GIVEN** the same run, the player warned once
+- **WHEN** they ask to launch again 6.5 s later
+- **THEN** it is a new warning and nothing is seen
 
 #### Scenario: Co-op party spotted
 - **GIVEN** a 2-player run on the sandbar by day with a built raft and both players beside it
-- **WHEN** the client asks to launch
+- **WHEN** the client asks to launch twice
 - **THEN** neither player leaves, the alert names the client's player, and both peers see the boat dock
 
 ### Requirement: Boat chase at sea
@@ -949,7 +974,7 @@ At midday, under a weather at least as hot as `min_heat_mult` that does not put 
 - **THEN** nothing starts
 
 ### Requirement: Vigilance rises with the stay
-Each island SHALL have a vigilance level that rises with the party's stay there while a raft is on its beach (`CreatureWorld.stay_s`, every island, the first included): level 1 at the patrol data's first `vigil_after_s`, level 2 at the second. No level rises inside the landing grace. The host decides it; each patrol boat carries it as its synced `vigilance`. With exactly 1 player the same holds.
+Each island SHALL have a vigilance level that rises with the party's stay there while a raft is on its beach (`CreatureWorld.stay_s`, every island, the first included): level 1 at the patrol data's first `vigil_after_s`, level 2 at the second. The stay holds while a launch from the raft would wait for the dark (a boat would see it and its searchlight is off in this phase, the rule the objective row reads), so waiting as the row says is not counted; at night and in a squall it runs. No level rises inside the landing grace. The host decides it; each patrol boat carries it as its synced `vigilance`. With exactly 1 player the same holds.
 
 #### Scenario: Solo, a long stay
 - **GIVEN** a run with exactly 1 player, offline, on an island with one patrol boat and a raft on the beach
@@ -959,7 +984,12 @@ Each island SHALL have a vigilance level that rises with the party's stay there 
 #### Scenario: Building is not waiting
 - **GIVEN** a solo player on the first island with no raft built
 - **WHEN** time passes
-- **THEN** the stay does not grow; once a raft is on the beach it grows with time
+- **THEN** the stay does not grow; once a raft is on the beach it grows with time at night
+
+#### Scenario: Waiting for the dark is not waiting
+- **GIVEN** a solo player on the sandbar at 14:00 in calm weather with the raft built and the row reading "Espera la noche pa' zarpar"
+- **WHEN** 5 s pass, then 5 s at night, then 5 s at 14:00 in a squall
+- **THEN** the stay does not grow by day, and grows 5 s at night and 5 s in the squall
 
 #### Scenario: Just landed
 - **GIVEN** an island reached by a crossing, with a stay past both thresholds
@@ -980,20 +1010,35 @@ At each level the boat SHALL use its patrol data's per-level numbers: a shorter 
 - **THEN** the boat is on the horizon with its warning starting, not in its lap
 
 ### Requirement: The sweep
-At `vigil_sweep_level` each boat SHALL, once, the first time it is on its lap and no squad is ashore on the island, land its squad with no alert (cause `sweep`, no last known position). That squad first searches up to `vigil_sweep_points` hiding places (scrub, mangrove), nearest its landing first and spaced twice `point_search_tiles` apart, then walks. With exactly 1 player the same holds.
+At `vigil_sweep_level` each of the island's own boats SHALL, once, the first time it is on its lap and no squad is ashore on the island, land its squad with no alert (cause `sweep`, no last known position). The island's own boats are the ones its roll gave (one on the sandbar, one or two on a coast-chain island). The extra boats a bigger party brings (Patrol count: one more per 2 players) SHALL patrol, watch and raise alerts as the others do but SHALL NOT sweep, so a party meets the same sweeps on an island as one player would. A sweep's squad first searches up to `vigil_sweep_points` hiding places (scrub, mangrove), nearest its landing first and spaced twice `point_search_tiles` apart, then walks. With exactly 1 player there are no extra boats, so every boat sweeps once, as before.
 
 #### Scenario: Solo, the sweep comes
 - **GIVEN** a run with exactly 1 player, offline, a boat out of sight and a stay past the second threshold
 - **WHEN** the boat comes onto its lap
 - **THEN** it docks once with cause `sweep`, its squad of 3 steps ashore and its plan holds at most 6 hiding places to comb, all scrub or mangrove
 
+#### Scenario: Solo on a coast cay with two boats
+- **GIVEN** a run with exactly 1 player, offline, on a coast cay whose roll gave two boats
+- **WHEN** the island is set up
+- **THEN** both boats are the island's own and each will sweep once
+
+#### Scenario: Four players on the sandbar
+- **GIVEN** four living, connected players on the sandbar, which therefore has three boats, and a stay past the second threshold
+- **WHEN** the vigilance has reached the sweep level and every boat has come round its lap
+- **THEN** only the first boat, the sandbar's own, has swept; the two extra boats patrolled the whole time and never landed a squad with cause `sweep`
+
 ### Requirement: Telling the player the watch has tightened
-The first time a boat is in sight at a higher level, its loudhailer SHALL call that level's line from `vigil_lines_es` or `vigil_lines_en` (formal Spanish, an official notice). The horizon chip SHALL show one lit pip per level under it, as the landing warning's pips. Both read only synced state and never change the simulation.
+The first time a boat is in sight at a higher level, its loudhailer SHALL call that level's line from `vigil_lines_es` or `vigil_lines_en` (formal Spanish, an official notice). The line says what the level brings: the second level's line announces the search of the coast its sweep makes, and no line claims that every departure will be stopped. The horizon chip SHALL show one lit pip per level under it, as the landing warning's pips. Both read only synced state and never change the simulation.
 
 #### Scenario: The line and the pips
 - **GIVEN** a solo player and a boat out of sight when the vigilance reaches 1
 - **WHEN** the boat comes into sight, and later is on the horizon at level 2
 - **THEN** the level 1 line is shown once when it comes into sight, and the horizon chip shows two lit pips
+
+#### Scenario: The second level says the search
+- **GIVEN** the shipped patrol boat
+- **WHEN** its second level's line is read
+- **THEN** it says "Se procederá a registrar la costa." and nothing about departures
 
 ### Requirement: Vigilance on every peer
 A client SHALL derive a boat's period and searchlight reach from its synced `vigilance` and its PatrolData, so its launch warning, its drawn cone and its loop clock agree with the host's. A client never decides the level.
@@ -1036,3 +1081,47 @@ A set piece's `ALERT_PATROL` effect SHALL bring the patrol sooner by the informe
 - **GIVEN** a boat in sight 15 tiles from the house
 - **WHEN** the wall comes down
 - **THEN** the boat raises a noise alert at the house
+
+### Requirement: The patrol stands off after a capture
+After a whole-party capture's outcome, the patrol boats SHALL stay in port for their patrol's `capture_standoff_s` (the patrol boat: 300 s): on the island a restart or a release lands the party on, from its landing; on the island A second capture on one visit sets the party down on, from the scene's end. While a patrol is in port none of its boats is on the island, so nothing laps, shines a light, lands a squad or sees a launch, by day or night. When the time is up each boat comes onto the island as on a fresh island, its horizon warning first: boats held from the island's start roll their chance and count from the patrol's own stream then, so the same boats come as would have; boats that left come back as many as they were. A patrol with no stand-off (0) is never held. The same holds with 1 player.
+
+#### Scenario: Solo restart with the boat in port
+- **GIVEN** a 1-player run on the sandbar, captured with the check failing
+- **WHEN** the player lands on the sandbar again
+- **THEN** no patrol boat is on the island and a launch by day is not seen; 300 s later the boat comes onto the island with its horizon warning, and by day it sees a launch again
+
+#### Scenario: Released onward, the next cay's boats are in port
+- **GIVEN** a 1-player run captured on the sandbar with the check passing
+- **WHEN** the player lands on the coast cay
+- **THEN** none of the coast cay's patrol boats is there until its stand-off ends
+
+### Requirement: A second capture on one visit
+On an island visit that a whole-party capture began and no crossing has left since (the host's run flag `ya_hay_acta`, set when a capture moves the party and cleared when a crossing ends or lands it), a whole-party capture whose check fails SHALL set the party down where it was caught: `la_captura` plays its staying outcome (Rodríguez won't sign two actas so close together), the fire sources are taken as on a return, and every living player stands on the island's landing cells, held no longer, with the island as it is (no island is loaded: its raft site, fires and pick-ups stay). It counts no island and sets `captura_previa`. The scene's end leaves nobody held at any moment, so no travel and no landing follows it. Every peer sets the same players down on the same cells. The same holds with 1 player.
+
+#### Scenario: Solo, caught twice on the sandbar
+- **GIVEN** a 1-player run restarted on the sandbar by a capture, with driftwood put into the raft site, the boat back from port, and the player carrying a lighter and 3 rope with morale 40
+- **WHEN** a soldier captures the player on that visit
+- **THEN** the staying outcome plays, the player stands on the sandbar's first landing cell holding the 3 rope without the lighter, the raft site still holds the driftwood, the island is the same one, and the boat is in port for 300 s
+
+#### Scenario: A crossing closes the acta
+- **GIVEN** a 1-player run restarted on the sandbar by a capture, which then crosses to the coast cay
+- **WHEN** a soldier captures the player there with the check failing
+- **THEN** the player restarts the sandbar as before
+
+#### Scenario: Both peers set down
+- **GIVEN** a host and a client restarted on the sandbar by a capture
+- **WHEN** both are captured again on that visit and the check fails
+- **THEN** on both peers both players stand on their landing cells in play, the scene has ended, and neither peer loads an island
+
+### Requirement: The guard's lessons tell the real rules
+The patrol boat's first-sighting line SHALL teach what the boat watches by day: the water and smoke ("La lancha. De día vigila el agua: ni nades ni hagas humo."), never to crouch. The shore soldier's hint SHALL say that he outruns a run and follows tracks, and how to lose him: out of sight, into the water or far away before hiding. Both stay true to the data: a test holds the soldier's chase speed above the player's run. Solo and co-op read the same lines.
+
+#### Scenario: The boat's first lesson
+- **GIVEN** a solo player, offline, who has never seen the patrol boat
+- **WHEN** it first comes within sight
+- **THEN** the bubble reads "La lancha. De día vigila el agua: ni nades ni hagas humo."
+
+#### Scenario: The soldier's hint
+- **GIVEN** the shipped shore soldier and patrol boat
+- **WHEN** the soldier's hint is read
+- **THEN** it begins "No le ganas corriendo" and names the tracks, and the soldier's chase speed (6.5 tiles/s) is above the run (6)

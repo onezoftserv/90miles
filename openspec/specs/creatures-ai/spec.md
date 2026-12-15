@@ -1365,3 +1365,279 @@ Water that is not joined to the grid's edge through water or mangrove roots (4 w
 - **GIVEN** exactly one offline player on a blue hole island whose fishing boat is asked for from the hole's rim
 - **WHEN** the boat's cell is chosen
 - **THEN** it is shore water joined to the open sea, not the hole
+
+### Requirement: A shore soldier reads a lost player's tracks
+A shore soldier whose chase by sight broke SHALL search the place it lost the player as before. When that search ends with nobody found, and the player it lost is still a target, stands on land and is within `track_tiles` (10) of the searched place, hidden or not, the soldier SHALL take the cell the player stands on as its new lost position and search it, spending one of `track_reads` (1) reads. A player in the water SHALL NOT be tracked. With no reads left, or when the player is out of reach, it SHALL give up the tracks. The numbers are in `patrol_boat.tres`; 0 turns tracking off. With exactly 1 player the same holds.
+
+#### Scenario: Solo, hides a few tiles on
+- **GIVEN** a run with exactly 1 player, offline, chased by a soldier 3 tiles behind on the sandbar
+- **WHEN** the player crouches in scrub, then runs on to other scrub 4 to 9 tiles from there and crouches again before the soldier has searched the first place
+- **THEN** the soldier searches the first place for 3 s and finds nobody, walks to where the player hides, searches there and captures them
+
+#### Scenario: Moves on far
+- **GIVEN** a lone player who hid from a chasing soldier
+- **WHEN** they are hidden on land 11 tiles from where it lost them as its search there ends
+- **THEN** they are not found, not tracked, and left alone
+
+#### Scenario: Water keeps no tracks
+- **GIVEN** a lone player who hid from a chasing soldier
+- **WHEN** they are in deep water 4.5 tiles from where it lost them as its search there ends
+- **THEN** they are not found and not tracked
+
+#### Scenario: One read
+- **GIVEN** a soldier that read a lost player's tracks once
+- **WHEN** the player moves 4 tiles on again before its second search ends
+- **THEN** that search finds nobody and the soldier reads no more tracks
+
+### Requirement: The reef boss
+The reef chain's boss, el tigre, SHALL appear on the run's island 5 only. It SHALL circle any swimmer in deep water within its hearing and strike them for its damage with bleeding, with no blood needed. A hit landed while its tell shows SHALL drive it out to sea, where it hunts nobody for its drive-off time and then returns. Any other hit SHALL only hurt it. Under half its health its circles SHALL last half as long. Every peer near it SHALL see a bar with its name, its health and what it does now. Solo: a lone player can drive it off, kill it slowly, or avoid it.
+
+#### Scenario: Hit it in its opening
+- **GIVEN** el tigre circling a lone swimmer with its fin up
+- **WHEN** the swimmer lands a spear hit
+- **THEN** it leaves and strikes nobody for its drive-off time, then hunts again
+
+### Requirement: Hidden ambush
+A creature with the hidden ambush behavior SHALL wait hidden in its hole and never leave it. A player who comes within its attack range and is not creeping SHALL make it rise over its windup, drawn on every peer. If that player is still in reach when the windup ends, it SHALL bite once for its damage and make them bleed. Then it SHALL go back into its hole and not rise again for its retreat time. Struck while hidden, it SHALL rise at once at whoever struck it. Solo: a lone player who creeps past, steps back during the tell, or kills it first is never bitten.
+
+#### Scenario: Step back during the tell
+- **GIVEN** a moray in its hole and a player who walks next to it
+- **WHEN** the player steps two tiles away before its windup ends
+- **THEN** it bites the air, takes nothing from the player, and goes back in
+
+#### Scenario: Creep past
+- **GIVEN** a moray in its hole
+- **WHEN** a crouched player stands next to it
+- **THEN** it stays hidden
+
+#### Scenario: Jab it first
+- **GIVEN** a hidden moray and a lone player with a spear two tiles off
+- **WHEN** the player strikes
+- **THEN** the sneak hit kills it and its raw fish lies in its hole
+
+### Requirement: Struck
+A creature whose data has health SHALL lose health when the host lands a player's hit on it, and every peer SHALL see it flash white. A struck creature that lives SHALL react through its brain: one that chases turns on its attacker and calls its kind, a gull flies off, a sleeper wakes. At no health left it SHALL die: its loot and anything it stole land where it stood, the run counts the kill, every peer sees a puff, and it is removed on every peer. It never dies twice. People and creatures with no health SHALL never be struck. Solo: one offline player's hit follows the same rules.
+
+#### Scenario: A struck crab calls its kind
+- **GIVEN** two land crabs near a lone player
+- **WHEN** the player strikes one and it lives
+- **THEN** both crabs chase that player
+
+#### Scenario: A kill drops the meat
+- **GIVEN** a lone player with a knife next to a land crab that has not seen them
+- **WHEN** the player swings
+- **THEN** the crab dies, one raw crab lies where it stood, and the run's record counts one land crab killed
+
+#### Scenario: The guard is not fought
+- **GIVEN** a soldier of the shore squad next to a player with a machete
+- **WHEN** the player swings
+- **THEN** nothing is struck
+
+### Requirement: A hit in the shark's tell
+A patrol-circle-strike creature struck during its tell with a weapon one of its WEAPON_HIT → FLEE counters names SHALL leave for that counter's duration and ignore the striker that long.
+
+#### Scenario: A spear on the nose
+- **WHEN** a bleeding swimmer with a spear strikes a reef shark whose fin is up
+- **THEN** it leaves, its fin goes down, and it does not strike that swimmer for 15 s
+
+#### Scenario: The wrong weapon or too early
+- **WHEN** the hit is with a knife, or before its fin rises
+- **THEN** it does not leave
+
+#### Scenario: Solo
+- **WHEN** one player offline does this
+- **THEN** the same happens
+
+### Requirement: Drift trap
+A drift-trap creature SHALL drift through water only, within its leash of where it spawned, sting a player in the water who touches it, then rest for its retreat time; a strike SHALL push it away and a bare-handed strike SHALL sting the striker.
+
+#### Scenario: A touch in the water
+- **WHEN** a player standing in the shallows comes within 0.6 tiles of a man o' war
+- **THEN** the player takes its damage and is stung, and it rests 6 s without stinging again
+
+#### Scenario: From the sand
+- **WHEN** a player stands on the beach beside it
+- **THEN** it does not sting
+
+#### Scenario: A bare hand
+- **WHEN** a player with nothing in hand strikes it
+- **THEN** it is pushed away and the striker is stung
+
+#### Scenario: Solo
+- **WHEN** one player offline lands on reef island 3 of run seed 1
+- **THEN** men o' war drift in its shallows
+
+### Requirement: Pack swarm
+A pack-swarm creature SHALL spawn with its school, dart at and bite a player in the water within its sight who carries a SHINY item, prefer a SHINY item lying in the water as a decoy, turn on whoever strikes it, and scatter for good once its data's number of its kind have died on the island.
+
+#### Scenario: Something shiny
+- **WHEN** a player wades within 5 tiles of a barracuda school carrying a mirror
+- **THEN** the fish dart in and bite, backing off between bites
+
+#### Scenario: Nothing shiny, or on the sand
+- **WHEN** the player carries nothing shiny, or stands on the sand
+- **THEN** the school keeps milling
+
+#### Scenario: A decoy
+- **WHEN** a coin lies in the water within the school's sight
+- **THEN** the school mills round it and bites nobody
+
+#### Scenario: The school breaks
+- **WHEN** three barracudas have died on the island
+- **THEN** the rest scatter and bite no more
+
+#### Scenario: Solo
+- **WHEN** one player offline lands on reef island 3 of run seed 1
+- **THEN** a school mills together in its water
+
+### Requirement: Loot flies out of a kill
+A killed creature's drops SHALL land a short way round its body, apart from each other, and every peer SHALL draw each drop flying there from the body.
+
+#### Scenario: A crab killed
+- **WHEN** a crab with one raw crab as loot is killed
+- **THEN** the raw crab lies 10 px from where the crab died and every peer draws it flying there in 0.35 s
+
+#### Scenario: Taken at once
+- **WHEN** a thrown item is still in flight
+- **THEN** it can already be taken
+
+#### Scenario: Solo
+- **WHEN** one player offline kills a crab
+- **THEN** its meat flies out and lands the same way
+
+### Requirement: The boss bar sits under the HUD's rows
+The bar a bodied boss shows near it SHALL be drawn below the clock, journey and objective rows and below the libreta's card under them, so it never covers them. Its line SHALL fit one line at 8 px glyphs.
+
+#### Scenario: Solo, near el tigre
+- **GIVEN** a 1-player run on island 5 within 18 tiles of el tigre, offline
+- **WHEN** the boss bar shows
+- **THEN** its title starts below the objective row and the libreta card, and "Milla 50 de 90" and the objective stay readable
+
+### Requirement: Behaviour never reads an object id
+A creature's behaviour SHALL depend only on the run's seed, its data and the game state, never on an engine object id, which shifts with anything created before it. An object id MAY be used only as an identity key (in a set or a map). The man o' war's wander pace SHALL come from its spawn name (the session's creature serial). So a seed plays the same run whatever else the process made first. With exactly 1 player the same holds.
+
+#### Scenario: Two jellies, one wander
+- **GIVEN** two man o' war spawned one after the other at the same cell with the same name, so with different object ids
+- **WHEN** each drifts for 20 s with nothing near
+- **THEN** both take the same path
+
+#### Scenario: A seed replays
+- **GIVEN** the run bot's careful solo player on seed 20
+- **WHEN** the run is played by `test_run_bot.gd` and by a traced replay in another test file
+- **THEN** both play the same run, island by island
+
+### Requirement: Static hazard: the urchin field
+Fields of sea urchins SHALL lie in the reef islands' shallows. A field SHALL never move. A player who stands or wades within its reach SHALL take its damage and bleed, once per bristle (its retreat time); a player swimming over it SHALL NOT. A field SHALL be visible and named on first sight, and SHALL break when struck down to 0 health. Solo alternative: none needed; one player walks round, swims over or wears sandals.
+
+#### Scenario: Solo, barefoot and with sandals
+- **GIVEN** exactly one offline player on a reef island with an urchin field in the shallows
+- **WHEN** they step on it barefoot
+- **THEN** they lose health and bleed
+- **WHEN** they put on tire sandals and step on it again after its bristle
+- **THEN** nothing happens
+
+#### Scenario: Standing in it
+- **WHEN** a barefoot player stays on a field
+- **THEN** they are pricked once, then again only after its bristle ends
+
+### Requirement: Worn gear negates a creature
+A creature's ITEM_WORN → NEGATE counter SHALL stop its harm to a player who wears a named item (or an item with a named tag). Carried and not worn, the item SHALL NOT.
+
+#### Scenario: Sandals in the bag
+- **GIVEN** a player carrying tire sandals without wearing them
+- **WHEN** they step on an urchin field
+- **THEN** they are pricked
+
+### Requirement: The old crocodile guards its nest
+El Viejo SHALL spawn once a run on the mangrove chain beside the stranded skiff, on water within 6 tiles of it. While it guards, a player within its attack range SHALL make it rise; after its tell it SHALL deal its damage and bleeding to that player if they are still in reach, then sink for its retreat time. Six hits landed while it is up SHALL drive it off the nest for a while, after which it returns. Once each dusk it SHALL leave the nest to hunt for 90 s, harming nobody there, then return. Five cooked crabs handed to it SHALL put it to sleep for a full night. The numbers SHALL be the same for any party size, and every rule SHALL be reachable by one player, offline.
+
+#### Scenario: Stepping back from the tell, solo
+- **GIVEN** one offline player who walks within reach of the nest
+- **WHEN** they step out of reach before the tell ends
+- **THEN** the lunge misses and they lose no health
+
+#### Scenario: The dusk window
+- **GIVEN** El Viejo guarding its nest
+- **WHEN** dusk begins
+- **THEN** it leaves for 90 s, a player at the nest is not attacked, and it returns to guard
+
+#### Scenario: Five crabs
+- **GIVEN** a player with five cooked crabs beside it
+- **WHEN** they hand it the fifth
+- **THEN** it sleeps for a full night and rises at nobody
+
+#### Scenario: Six hits
+- **GIVEN** El Viejo risen at a player
+- **WHEN** six hits land while it is up
+- **THEN** it is driven off the nest, not killed, and later returns
+
+### Requirement: A tree whose sap burns in the rain
+A manchineel tree SHALL grow on the brush of some coast cays and reefs and stay there. While a squall falls, a player standing within its canopy SHALL get Quemao, lasting 10 s after they step out and costing health, which aloe cures. While dry, the tree SHALL do nothing. It cannot be struck.
+
+#### Scenario: A lone player shelters from the squall under the wrong tree
+- **GIVEN** one offline player under a manchineel tree on the coast cay
+- **WHEN** a squall falls
+- **THEN** they are burnt (Quemao) and lose health, and the burn runs 10 s after they step out
+
+#### Scenario: Dry, it is only a tree
+- **GIVEN** a lone player under a manchineel tree in calm weather
+- **WHEN** time passes
+- **THEN** nothing happens to them
+
+### Requirement: Clouds of biting things at dusk
+At dusk a cloud of mosquitoes SHALL hang over the brush and a cloud of jejenes may hang over the beach. A player standing inside a cloud SHALL lose its meters a second (mosquitoes: energy and Ánimo; jejenes: Ánimo) and never health. A player in the water, or covered by a lit fire's light, SHALL be left alone. The clouds SHALL go when night falls, and cannot be struck.
+
+#### Scenario: A lone player waits for night in the brush
+- **GIVEN** one offline player on the coast cay at dusk
+- **WHEN** they stand ten seconds in a mosquito cloud
+- **THEN** they lose about 5 energy and 5 Ánimo, and no health
+
+#### Scenario: A fire keeps them off
+- **GIVEN** a lone player in a mosquito cloud beside a lit fire
+- **WHEN** time passes
+- **THEN** their meters do not drop from the cloud
+
+### Requirement: Hazards you step on
+A hazard that never moves SHALL hurt a player who walks onto it barefoot: its damage, then its contact effects when it has any (the fire ants' venom) or bleeding when it has none (urchins, the stingray). A player wearing an item its worn-item counter names (tire sandals) SHALL be spared, and so SHALL a player who crouches or crawls onto a hazard with a crouching counter (the stingray). A spared player stays spared only while they stay on it.
+
+#### Scenario: A lone player steps on fire ants
+- **GIVEN** one offline player, barefoot, on the coast cay
+- **WHEN** they walk onto an ant mound on the dune
+- **THEN** they lose a little health and are poisoned for a while, and do not bleed
+
+#### Scenario: A lone player shuffles past a stingray
+- **GIVEN** one offline player, barefoot, in a reef's shallows
+- **WHEN** they crouch onto the buried stingray
+- **THEN** nothing happens
+- **AND** when they step off and walk back onto it, they are hurt and bleed
+
+### Requirement: The boa
+The lighthouse cay SHALL hide one boa in the scrub by its old garden. It SHALL behave like the moray until it bites, then hold the bitten player in place for up to 5 s, squeezing 10 health each second. Each second, if the held player pressed interact since the last roll, a 50% escape SHALL be rolled before the squeeze; holding still SHALL never free them. Two blows on the boa from anyone else within 4 s SHALL free them. The boa SHALL let go in place of a squeeze that would leave the held player at 15 health or below, so it never kills on its own. After letting go it SHALL sink like the moray.
+
+#### Scenario: A lone player mashes free
+- **GIVEN** one offline player grabbed by the boa
+- **WHEN** they mash interact and the second roll lands
+- **THEN** they took one squeeze, are free and can move
+
+#### Scenario: A partner knocks it off
+- **GIVEN** a player held by the boa
+- **WHEN** a teammate hits the boa twice
+- **THEN** the held player is free
+
+#### Scenario: A lone player held low is let go
+- **GIVEN** one offline player at 42 health grabbed by the boa, not mashing
+- **WHEN** the hold runs on
+- **THEN** it squeezes twice to 22, lets go before a third squeeze and sinks
+
+### Requirement: The sea snake
+The far reefs (islands 4 and 5 of a run, on reef islands) SHALL hide one or two sea snakes in their coral. A sea snake SHALL behave like the moray (hidden until a player walks upright into reach, a tell, one bite, back into its hole), but its bite SHALL poison (25 health over 60 s) instead of bleeding. Noni SHALL clear the venom; aloe SHALL not.
+
+#### Scenario: A lone player is bitten and cures it
+- **GIVEN** one offline player wading past a sea snake's coral upright
+- **WHEN** it rises and bites
+- **THEN** they lose a little health and are poisoned, not bleeding; eating aloe leaves the poison, eating noni clears it
+
+#### Scenario: The moray is unchanged
+- **GIVEN** one offline player beside a moray's hole
+- **WHEN** it bites
+- **THEN** they bleed and are not poisoned

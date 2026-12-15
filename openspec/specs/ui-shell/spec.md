@@ -709,17 +709,22 @@ The clock row SHALL read the session's sky: the host's clock, which every client
 - **THEN** both read "Día 2", "6h" and "Mediodía", with the marker at the same place
 
 ### Requirement: Time left before dark
-The clock row SHALL show the time left before night begins (20:00) beside a moon mark, or at night the time left before dawn (06:00) beside a sun mark: in in-game hours rounded up ("3h"), or in in-game minutes rounded up under one hour ("40m"). It is cream, and orange from dusk (18:00) until night. With exactly 1 player, offline, it reads the same.
+The clock row SHALL show the time left before night begins (20:00) beside a moon mark, or at night the time left before dawn (06:00) beside a sun mark, as a time left and never as a time of day: "en" and in-game hours rounded up ("en 3h"; "in 3h"), or "en" and in-game minutes rounded up under one hour ("en 40m"). It is cream, and orange from dusk (18:00) until night. The row keeps its width. With exactly 1 player, offline, it reads the same.
+
+#### Scenario: Dawn is not two in the afternoon
+- **GIVEN** a solo run, offline, with exactly 1 player, at 06:00 on day 1
+- **WHEN** the clock row is drawn
+- **THEN** it reads the moon mark with "en 14h" and "Amanecer"
 
 #### Scenario: Late afternoon turns orange
 - **GIVEN** a solo run, offline, with exactly 1 player, on day 2 at 18:30
 - **WHEN** the clock row is drawn
-- **THEN** it reads "Día 2", the moon mark with "2h" in orange and "Atardecer"
+- **THEN** it reads "Día 2", the moon mark with "en 2h" in orange and "Atardecer"
 
 #### Scenario: Night counts to dawn
 - **GIVEN** a solo run, offline, with exactly 1 player, at 05:40 on day 1
 - **WHEN** the clock row is drawn
-- **THEN** it reads the sun mark with "20m" in cream and "Noche"
+- **THEN** it reads the sun mark with "en 20m" in cream and "Noche"
 
 ### Requirement: Phase words
 The clock row's phase word SHALL be "Amanecer" at dawn, "Mañana" from 08:00 to 10:00, "Mediodía" from 10:00 to 16:00, "Tarde" from 16:00 to 18:00, "Atardecer" at dusk and "Noche" at night ("Dawn", "Morning", "Midday", "Afternoon", "Dusk", "Night" in English), so the day phase is never read as the day count's "Día". With exactly 1 player, offline, the words are the same.
@@ -758,12 +763,22 @@ The objective row SHALL name the local player's current goal in the session's la
 - **THEN** the objective row reads "Build the raft: 0/6 wood"
 
 ### Requirement: Objective while building the raft
-While the raft is not built, the objective row SHALL read the level's raft site and the local player's synced inventory. For the first input, in recipe order, whose count in the site plus the inventory is below the need: "Arma la balsa: N/M <noun>" (N that sum, M the need, the noun the item's short name). Once all are covered: "Lleva to' pa' la balsa" until the site holds them all, then "Dale a la balsa: P%", the build's progress. Solo, the counts are the player's own.
+While the raft is not built, the objective row SHALL read the level's raft site and the local player's synced inventory. On a site with build stages it reads only what the stage being worked still needs (with every earlier stage's), the same items the site's prompt names; on a site without stages, the whole recipe. For the first such input, in recipe order, whose count in the site plus the inventory is below the need: "Arma la balsa: N/M <noun>" (N that sum, M the need, the noun the item's short name). Once all are covered: "Lleva to' pa' la balsa" until the site holds them, then "Dale a la balsa: P%", the build's progress. Solo, the counts are the player's own.
+
+#### Scenario: The first stage first
+- **GIVEN** a solo player, offline, on the sandbar with an empty raft site, carrying nothing
+- **WHEN** the HUD is drawn
+- **THEN** the objective row reads "Arma la balsa: 0/2 cámaras", the tubes the first stage lashes
 
 #### Scenario: Counting what is carried and what is in
 - **GIVEN** a solo player, offline, carrying 4 driftwood, with 2 driftwood, 0 inner tubes and 0 rope in the raft site
 - **WHEN** the HUD is drawn
 - **THEN** the objective row reads "Arma la balsa: 0/2 cámaras"
+
+#### Scenario: The next stage
+- **GIVEN** a solo player, offline, carrying 6 driftwood, whose raft site holds 2 tubes and 1 rope and is worked to the end of its first stage
+- **WHEN** the HUD is drawn
+- **THEN** the objective row reads "Arma la balsa: 1/2 sogas"
 
 #### Scenario: Everything in hand
 - **GIVEN** a solo player, offline, carrying 6 driftwood, 2 inner tubes and 3 rope, with an empty raft site
@@ -1067,17 +1082,22 @@ The run menu's "Libreta" SHALL open a paper page inside the 640×360 view with t
 - **THEN** each page showed its own player's promise and the same route, nothing paused, and the client's open page now reads "Milla 20 de 90"
 
 ### Requirement: Ánimo mark
-The meters window's Ánimo row SHALL name the shown player's state in its own label, adding no row: the tier's word below the resting tier ("Bajón", "Hundío"; "Low", "Sunk" in English), "Visiones" ("Visions") while visions are forced at a tier that has none of its own, and "Ánimo" otherwise. The row SHALL show while that player is hallucinating even when morale is at rest. The words come from `animo_tuning.tres`. A solo player's HUD shows the same.
+The meters window's Ánimo row SHALL keep the label "Ánimo" whatever the shown player's state, adding no row. The shown player's mark is the tier's word below the resting tier ("Bajón", "Hundío"; "Low", "Sunk" in English), "Visiones" ("Visions") while visions are forced at a tier that has none of its own, or the mourning word while a death holds Ánimo under its ceiling, and none otherwise; the words come from `animo_tuning.tres` and `duelo_tuning.tres`. When the local player's own mark comes or changes to another word, the notice row SHALL say it once as news ("Ánimo: Bajón"); a mark that lifts says nothing, and a watched teammate's mark is not said. The row SHALL show while that player is hallucinating even when morale is at rest. A solo player's HUD shows the same.
 
 #### Scenario: Solo label
 - **GIVEN** one offline player's HUD
 - **WHEN** morale is 40, then 10, then 100
-- **THEN** the Ánimo row's label reads "Bajón", "Hundío" and "Ánimo"
+- **THEN** the Ánimo row's label reads "Ánimo" each time, and the mark is "Bajón", "Hundío" and none
+
+#### Scenario: Solo mark on the notice row
+- **GIVEN** one offline player's run HUD, the notice row empty
+- **WHEN** morale drops to 40
+- **THEN** the notice row reads "Ánimo: Bajón" as news, and the Ánimo row still reads "Ánimo"
 
 #### Scenario: Forced visions at rest
 - **GIVEN** one offline player at morale 100 whose Ánimo row is hidden
 - **WHEN** visions are forced
-- **THEN** the row shows and its label reads "Visiones"; the window has gained that row and no other
+- **THEN** the row shows reading "Ánimo", the notice row reads "Ánimo: Visiones", and the window has gained that row and no other
 
 ### Requirement: Ánimo veil
 Each client SHALL draw the shown player's tier over the world, under the HUD's windows: the screen loses the share of colour and gains the dark edge the tier's data names (Bajón 35 % and 15 %, Hundío 70 % and 40 %), moving there at the data's rate per second so that no tier change is a single-frame jump, and clearing the same way. It is drawn from values that peer already has and changes nothing in the run. A dead player has none.
@@ -1360,12 +1380,27 @@ While the shown player's morale ceiling is under 100, the Ánimo row SHALL stay 
 - **THEN** the row shows, its bar reads 85 or less and its label reads "De luto"; after the rite the label reads "Ánimo" again
 
 ### Requirement: Choosing a background
-Ajustes SHALL have a row "Oficio: <name>" that opens a window listing every background file by its Spanish name, the saved one marked and focused. The focused background shows its description, its skill line, the recipes only it knows ("Sabe hacer: …") and its manía. Choosing one saves it with the install at once and closes the window; Esc or "Volver" closes it keeping the one it had. A fresh install plays the Pescador; a malformed saved value falls back to it. When a run starts, each peer's own player takes the background its install saved: the host checks that the sender owns the player and that the id names a background, keeps the first choice of the run and tells that peer. Inside a run the row is hidden, as the name is. A solo player chooses and plays the same way, offline, with nothing sent.
+"Jugar solo" SHALL first open a window headed "¿Qué oficio llevas?" listing every background file by its Spanish name, the saved one marked and focused; choosing one there saves it with the install, closes the window and starts the solo run, and Esc or "Volver" closes it, starts nothing and gives "Jugar solo" the focus back. The lobby SHALL have a row "Tu oficio: <name>", for the host and for every client, that opens the same window over the lobby; choosing there saves it and the row shows it. Ajustes SHALL keep a row "Oficio: <name>" that opens the same window. In every window the focused background shows its description, its skill line, the recipes only it knows ("Sabe hacer: …"), what it starts the run with ("Lleva: …", each item by its Spanish name with its count past one; "Lleva: lo que tiene puesto" for none) and its manía. Choosing one saves it with the install at once and closes the window; Esc or "Volver" closes it keeping the one it had. A fresh install plays the Pescador; a malformed saved value falls back to it. When a run starts, each peer's own player takes the background its install saved: the host checks that the sender owns the player and that the id names a background, keeps the first choice of the run and tells that peer. Inside a run the Ajustes row is hidden, as the name is. Each skill line SHALL name only what the game does for that background. A solo player chooses and plays the same way, offline, with nothing sent.
 
 #### Scenario: Picking the Médico
 - **GIVEN** a fresh install with Ajustes open
 - **WHEN** the player presses "Oficio: Pescador", focuses "Médico" and presses it
-- **THEN** the window showed "Sabe hacer: Suero casero" and the Médico's manía, the row now reads "Oficio: Médico", and the next solo run's player is a Médico
+- **THEN** the window showed "Sabe hacer: Suero casero", "Lleva: Sábila ×2, Trapo ×2" and the Médico's manía, the row now reads "Oficio: Médico", and the next solo run's player is a Médico
+
+#### Scenario: Jugar solo asks the oficio first
+- **GIVEN** an install that saved the Pescador, at the title
+- **WHEN** the player presses "Jugar solo", focuses "Mecánico" and presses it
+- **THEN** the window read "¿Qué oficio llevas?" with the Pescador focused and "Lleva: Alicate, Clavos ×4" on the Mecánico, no run had started before the pick, and the run that starts is a Mecánico's, saved with the install
+
+#### Scenario: Volver keeps the title
+- **GIVEN** an install that saved the Médico, at the title
+- **WHEN** the player presses "Jugar solo", then "Volver"
+- **THEN** no run starts, "Jugar solo" has the focus and the Médico is still saved
+
+#### Scenario: A client picks in the lobby
+- **GIVEN** a client in the lobby whose install saved the Pescador
+- **WHEN** they press "Tu oficio: Pescador" and pick "Médico"
+- **THEN** the row reads "Tu oficio: Médico", and when the host starts the run the client's player is a Médico
 
 #### Scenario: One background a run
 - **GIVEN** a client whose player is a Médico in a run
@@ -1820,3 +1855,111 @@ A press at a set piece's site (it has a thing's priority: within reach the neare
 - **GIVEN** that panel open
 - **WHEN** the player walks 4 tiles from the door
 - **THEN** the panel closes
+
+### Requirement: A new day stands out in the clock row
+When the day count goes up, the clock row's "Día N" SHALL show in the sun yellow for 3 s and then return to the row's colour. The first day a peer shows SHALL not be marked.
+
+#### Scenario: Solo, first dawn
+- **WHEN** one player offline sees the night end and the count go from 1 to 2
+- **THEN** "Día 2" shows in the sun yellow for 3 s
+
+### Requirement: The raft chip's words are never cut
+The raft chip SHALL show its words ("Balsa 120/120") on a row of their own, with the integrity bar and the fitting pips on the row under them, so the longest words fit however many fittings the catalog has.
+
+#### Scenario: Eight fittings
+- **WHEN** the catalog has eight fitting recipes and the raft reads 120/120
+- **THEN** "Balsa 120/120" shows whole
+
+### Requirement: HUD windows never stack
+The rest hint's line SHALL sit under any HUD window of its session that lies on its strip (the libreta's card, the note label) and return to its strip when that window leaves.
+
+#### Scenario: The run's first card
+- **WHEN** one player offline stands where a rest is possible while the libreta's first card shows
+- **THEN** "Echar una siesta" shows under the card, not behind it
+
+### Requirement: At sea the paper leaves the water ahead clear
+While the viewer rides a crossing, the libreta's card SHALL sit with its bottom at y 300, clear of the top of the view where hazards come in, and the clock and journey rows SHALL stay shown.
+
+#### Scenario: The first card on the water
+- **WHEN** a solo player launches while a libreta page shows
+- **THEN** the card sits low and the rock coming down from ahead stays in view
+
+### Requirement: The island's warnings stay on the island
+A player away from the island (launched by a route, at sea or waiting on the next shore, or held off it as a taken captive) SHALL NOT be shown the island's raid warning or raid line, a patrol or squad call window, or the patrol's horizon chip, and SHALL NOT hear its landing steps. A warning or call on show as they leave SHALL go. Teammates still on the island see and hear them as before.
+
+#### Scenario: Solo, launched while a raid gathers
+- **GIVEN** a 1-player run with a raid gathered at its nest and the warning on the notice row, offline
+- **WHEN** the player launches the raft
+- **THEN** the warning leaves the row and does not come back while they are at sea
+
+#### Scenario: Solo, launched while the patrol boat is on the horizon
+- **GIVEN** a 1-player run at night with the patrol boat's horizon light on the band and its call in a window, offline
+- **WHEN** the player launches the raft
+- **THEN** the chip and the window go, and a new call from the boat opens no window
+
+### Requirement: Sin malas palabras
+Ajustes SHALL offer a "Sin malas palabras" check box, off on a fresh install, saved at once and kept across launches, in the title's Ajustes and in the run menu's Ajustes. While it is on, every handwritten line and found text that has a clean variant SHALL show that variant on this install's screen; while it is off, the lines show as written. The setting is never synced and never changes the simulation. It works the same with exactly 1 player, offline.
+
+#### Scenario: Off by default
+- **GIVEN** a fresh install
+- **WHEN** Ajustes opens
+- **THEN** "Sin malas palabras" is not ticked and lines show as written
+
+#### Scenario: Turned on in a solo run
+- **GIVEN** one offline player in a solo run with "Sin malas palabras" ticked
+- **WHEN** a line with a clean variant is shown
+- **THEN** the clean variant is shown
+
+#### Scenario: Switched from the run menu
+- **GIVEN** a solo run with "Sin malas palabras" ticked
+- **WHEN** the player unticks it in the run menu's Ajustes
+- **THEN** the next line shows as written, and the choice is saved
+
+### Requirement: Idioma
+Ajustes SHALL offer an "Idioma" picker with Spanish and English, each named in its own language, Spanish on a fresh install, saved at once and kept across launches, in the title's Ajustes and in the run menu's Ajustes. With English chosen, the menus, the HUD, and the data's names and lines SHALL show in English where English exists, and in Spanish otherwise. The game starts in Spanish whatever the system's language is. The choice is never synced. It works the same with exactly 1 player, offline.
+
+#### Scenario: Spanish by default
+- **GIVEN** a fresh install on a system set to English
+- **WHEN** the title shows
+- **THEN** its buttons read in Spanish
+
+#### Scenario: A solo run in English
+- **GIVEN** an install with "Language: English" chosen
+- **WHEN** one offline player starts a solo run
+- **THEN** the title, the HUD's words and the run's lines read in English
+
+#### Scenario: Switched back mid-run
+- **GIVEN** a solo run in English
+- **WHEN** the player picks "Idioma: Español" in the run menu's Ajustes
+- **THEN** the HUD reads in Spanish from its next refresh, and the choice is saved
+
+#### Scenario: Every menu line has English
+- **GIVEN** the shell's scenes
+- **WHEN** each Spanish text is looked up in English
+- **THEN** each has an entry that keeps its placeholders
+
+### Requirement: Tu pinta
+Ajustes (on the title) and the lobby SHALL offer "Tu pinta", a window where a player picks their body (man or woman), skin (light, olive or dark) and hair (one of eight), sees their figure as it changes, and can go back to their seat's usual look. Each change SHALL be saved at once and kept across launches. A fresh install uses the seat's usual look. Inside a run the row is hidden. It works the same with exactly 1 player, offline.
+
+#### Scenario: Picking a look for a solo run
+- **GIVEN** one offline player in the title's Ajustes
+- **WHEN** they open "Tu pinta", step the body and the hair, and start a solo run
+- **THEN** their player is drawn with that body and hair
+
+#### Scenario: Back to the usual look
+- **GIVEN** a picked look
+- **WHEN** the player presses "La de siempre"
+- **THEN** the setting is empty and the seat's look is drawn
+
+#### Scenario: Picking in the lobby
+- **GIVEN** a client in a host's lobby
+- **WHEN** it changes its look
+- **THEN** the host keeps the new look for when the run starts
+
+### Requirement: Spoken water lines
+A player SHALL say, in the meter lines' bubble, a "swimming tires" line the first time they swim in a run, and a "winded" line when they become winded in the water, again only after they had their breath back. The lines are handwritten data in the meter voices' dialogue (states `swim_first` and `winded`) and are said like the meter lines: not while down, hidden or already speaking. With exactly 1 player, offline, the player says them over themself.
+
+#### Scenario: Solo, the first swim
+- **GIVEN** a solo run, offline, with exactly 1 player who has not swum yet
+- **WHEN** they start swimming
+- **THEN** a "swimming tires" line shows over them, and swimming again later says nothing more

@@ -833,7 +833,7 @@ With exactly 1 player the line never shows and the effect line reads as before.
 - **THEN** it is the cup's effect line
 
 ### Requirement: Ground craft and feed prompts
-The interact prompt SHALL show a ground craft like any other interactable: "[E] Armar Fogatica" (verb `ground_craft` from `hud_text.tres`, the recipe's name as the target), with the hold ring filling over the recipe's time for that player, only while the local player could make it where they stand and nothing else is in reach. Over a fire burning low, a player carrying the feed item is shown "[E] Echarle leña a la candela" (verb and label `feed_fire`) in place of the put-out prompt. Both are computed on the local peer from the inventory the host synced, so a client shows them without a message of their own. A solo player's own HUD shows both.
+The interact prompt SHALL show a ground craft like any other interactable: "[E] Armar Fogatica" (verb `ground_craft` from `hud_text.tres`, the recipe's name as the target), with the hold ring filling over the recipe's time for that player, only while the local player could make it where they stand and nothing else is in reach. A ground recipe that names its own verb (`ground_prompt_id`) SHALL show that verb instead: the shovel-oar's pit reads "[E] Cavar Hueco". Over a fire burning low, a player carrying the feed item is shown "[E] Echarle leña a la candela" (verb and label `feed_fire`) in place of the put-out prompt. Both are computed on the local peer from the inventory the host synced, so a client shows them without a message of their own. A solo player's own HUD shows both.
 
 #### Scenario: Solo sees the ground prompt
 - **GIVEN** one offline player carrying 2 driftwood and 1 dry grass on open beach
@@ -844,6 +844,11 @@ The interact prompt SHALL show a ground craft like any other interactable: "[E] 
 - **GIVEN** a client whose player was given the fogatica's inputs by the host
 - **WHEN** the inventory reaches the client
 - **THEN** the client's ground craft is offered to its own player
+
+#### Scenario: A recipe's own verb
+- **GIVEN** one offline player on open sand with the shovel-oar in hand
+- **WHEN** nothing else is within 1 tile
+- **THEN** the prompt reads "[E] Cavar Hueco" and its hold is 8 s
 
 ### Requirement: The effect line names the cooling
 The selected item's effect line SHALL name a use's lowering of Calor with the meter's word and the signed amount, after the use's other effects ("Calor -20", English "Heat -20"), cut at the row's 50 glyphs like any line. Solo the same.
@@ -890,7 +895,7 @@ While the card button (`item_card`) is held and the selected slot holds an item,
 - **THEN** that use is not listed, and every other row is as in co-op
 
 ### Requirement: The card says only what the run does
-The card SHALL show a row only for item data the simulation acts on. Fields the simulation does not read (worn slots, passive modifiers, cooking results at the time of this change) SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
+The card SHALL show a row only for item data the simulation acts on. What gear changes is shown in one row: led by "Puesto:" for an item with an equip slot (dim until it is worn) or "Encima:" for an item that works carried, it lists each holder-scoped modifier the tuning has a word for ("calor -30%", "nadar +30%", "calor +20% en tierra"), a SET told against the stat's usual value where the card knows it ("sed al nadar -33%"), and "el turbión se lo lleva" for an item a weather knocks off. A stat that only happens in one place does not repeat the place. Fields the simulation does not read (cooking results at the time of this change) SHALL NOT appear. Spoilage SHALL be read by field name from data (`spoil_fields`, `spoil_left_fields`), so an item or a slot without the field shows no spoilage row and causes no error.
 
 #### Scenario: An item that never spoils
 - **GIVEN** an item whose spoilage field is 0 or missing
@@ -901,6 +906,11 @@ The card SHALL show a row only for item data the simulation acts on. Fields the 
 - **GIVEN** an item that keeps 240 s in a slot with 90 s left
 - **WHEN** its card shows
 - **THEN** an orange row says 90 s are left of 4 min
+
+#### Scenario: The hat in the bag and on the head
+- **GIVEN** a yarey hat in a slot, not worn
+- **WHEN** its card shows
+- **THEN** a dim row reads "Puesto: calor -30%, el turbión se lo lleva", and once the hat is worn the same row is plain
 
 ### Requirement: The card fits the HUD
 The card SHALL be a HUD window of the window kit, centred above the notice row, inside the 640×360 view at any number of rows up to its limit, and SHALL NOT overlap the meters window, the clock, the notice row, the item line or the slots. The interact prompt SHALL keep clear of it as of any HUD window. While the selected slot holds an item, a hint beside the strip SHALL name the card button for the last device used. The card SHALL NOT change the inventory, the meters or anything the host owns.
@@ -991,3 +1001,143 @@ For an unknown plant its party does not know, the selected item's line SHALL sho
 - **GIVEN** one offline player with an unidentified noni selected
 - **WHEN** the HUD shows its line
 - **THEN** the line holds the look's name and "Comer" and no meter change
+
+### Requirement: A refusal line pops in and fades out
+A refusal line in the notice row SHALL rise into the row from a couple of pixels lower in whole-pixel steps within about a tenth of a second, and SHALL fade out over its last 0.3 s instead of vanishing. The resting line SHALL neither rise nor fade. The text and how long it shows SHALL not change.
+
+#### Scenario: Solo, nothing to use
+- **WHEN** one player offline presses use with nothing in hand
+- **THEN** "No tienes nada ahí." rises into its row, holds, and fades out by the end of its 2 s
+
+### Requirement: A slot that gains hops
+A strip slot that gains an item, or more of the item it holds, SHALL hop its icon (or its letters) 3 px up and back down over 0.2 s in whole pixels. A slot that loses, or that is shown for the first time after the strip is bound to a body, SHALL NOT hop.
+
+#### Scenario: Solo pick-up
+- **WHEN** one player offline takes a second coconut
+- **THEN** the coconut's slot hops
+
+#### Scenario: Eating
+- **WHEN** the player eats one of two coconuts
+- **THEN** the slot does not hop
+
+### Requirement: A chosen slot hops
+A strip slot that becomes the selected one and holds an item SHALL hop its icon once, the same hop as a gain. Choosing an empty slot SHALL not hop, and the slot left behind SHALL stay down.
+
+#### Scenario: Solo, picking the knife
+- **WHEN** one player offline moves the selection from the coconut to the knife
+- **THEN** the knife's icon hops once and the coconut's stays still
+
+### Requirement: The crafting list answers where you look
+The highlighted row of the crafting list (bench or raft) SHALL stand a couple of pixels right of the other rows. A choice the list refuses SHALL shake its row sideways in whole pixels for about a quarter of a second and then settle, besides showing the refusal line.
+
+#### Scenario: Solo, short of wood
+- **WHEN** one player offline chooses a dimmed recipe at the bench
+- **THEN** its row shakes, "Te faltan materiales." shows, and the list stays open
+
+### Requirement: The prompt never covers a player
+An interact prompt SHALL NOT be drawn over the drawn body of any player of the run (from the top of the head to the feet line). A prompt whose place over its target would cover a body SHALL go over that body's head, above its name tag and hidden mark, or, for a crossing's rescue point, under the rider; and a small sun-yellow chevron SHALL then mark the target. A prompt shown while the local player works keeps its place under its target.
+
+#### Scenario: Wood at the feet
+- **WHEN** the local player stands by a piece of wood and its prompt shows
+- **THEN** the prompt is above the player's head and a chevron marks the wood
+
+#### Scenario: At sea
+- **WHEN** a lone rider on the raft is offered "Amarrarse a la balsa"
+- **THEN** the prompt is under the rider, clear of the body and the sea ahead
+
+#### Scenario: Solo
+- **WHEN** one player offline reaches anything that shows a prompt
+- **THEN** the prompt does not cover that player's body
+
+### Requirement: A long notice shows in two rows
+A line on the notice row longer than its 50 glyphs SHALL show whole, broken at its spaces into two rows, the row growing up one row so its bottom stays where one row's is. The row SHALL still report the whole line as shown. A short line keeps the one row.
+
+#### Scenario: Solo, the raid leaves its nest
+- **GIVEN** a 1-player run on an island with a raid, offline
+- **WHEN** the raid line ("¡Los cangrejos, caballero! Pa'l agua o pa' la candela.") shows
+- **THEN** it shows whole in two rows above the selected item's line
+
+### Requirement: Poison and burn rows
+The meters panel SHALL show a row "Envenenao" while its player is poisoned and a row "Quemao" while they are burnt, under the other status rows, each with a full bar, and drop it when the status ends. Every peer shows them from the synced status flags. A lone player's panel the same.
+
+#### Scenario: Solo poisoned
+- **GIVEN** a solo player's meters panel
+- **WHEN** they are poisoned, then cured
+- **THEN** "Envenenao" shows, then goes
+
+### Requirement: The card says a status's risk
+A use whose effect poisons, burns or cuts SHALL say it on its card's use line: the status's word ("veneno"), or "A veces veneno" when it is a chance. What picking an item up does reads once on its warning row ("Ojo al cogerlo: quemadura").
+
+#### Scenario: Raw fish
+- **GIVEN** a raw fish's card
+- **WHEN** it shows
+- **THEN** its use line says "A veces veneno"
+
+### Requirement: The strip marks worn gear
+A strip slot holding a worn item SHALL show a small green mark, and the selected item's use verb SHALL read "Quitarse" for a worn item's Ponerse use. Both follow the host's state on a client. Solo alternative: none needed.
+
+#### Scenario: Solo puts the fins on
+- **GIVEN** 1 player, offline, with fins selected
+- **WHEN** they use them
+- **THEN** their slot shows the worn mark and the verb reads "Quitarse"
+
+### Requirement: The player minds what the weather takes
+When a weather is warned that would knock off something the local player wears, the player SHALL say so once ("Viene el turbión: o me quito el sombrero de yarey o se lo lleva el viento."); when the weather takes it they SHALL say that too ("¡Mi sombrero de yarey! Se lo llevó el turbión pa'l mar."). The lines go in a bubble only that player's peer sees, or on the notice row when the player cannot speak, never while a screen is over the run, and write nothing to the run. Solo alternative: none needed; the watch reads the local player.
+
+#### Scenario: Solo warned and robbed by a squall
+- **GIVEN** 1 player, offline, wearing the yarey hat
+- **WHEN** a squall is warned, then falls
+- **THEN** they say the warning once, and after the squall takes the hat they say it was taken
+
+#### Scenario: A client hears it from its own player
+- **GIVEN** a client whose player wears the yarey hat
+- **WHEN** the host's sky warns a squall and it falls
+- **THEN** the client's player says the warning and then the loss, and the hat is gone from the client's inventory
+
+### Requirement: A tended carrier says what it lacks
+While a tended carrier is being fed or mended, its prompt SHALL add a line naming what the step under way takes (its items joined by "o") and how many of that step are in: "Pescado crudo: 1/3" for a player carrying one of them, "Te falta pescado crudo: 1/3" for a player carrying none, broken into two lines when one is wider than the prompt. At any other stage, or once the carrier is spurned, it SHALL add none.
+
+#### Scenario: Out of fish
+- **GIVEN** exactly one offline player with no fish beside a freed Vieja who has eaten two fish
+- **WHEN** the prompt shows
+- **THEN** its need line reads "Te falta pescado crudo: 2/3"
+
+### Requirement: The notice row ranks its lines
+Every line the notice row shows SHALL have a rank: a refusal (the answer to the player's own press) above an alert (the raid's warning and its wave, the squall forecast, a found route's hint, the capture's confiscation, a raft the landing took apart, the boatman leaving, a worn hat a squall is about to take or took) above news (a práctica level-up, a recipe learned, the promise, the domino, Ánimo's mark). A line ranked below the one on show SHALL wait in one slot and show, for its own time, when the row comes free; a line ranked at or above it SHALL show at once, and a lower line it covers that is still up SHALL wait in the slot instead. A line of equal rank replaces the one on show, which is dropped. The slot holds one line, the newer of two of the same rank, and a lower line never pushes a higher one out of it. A line that has waited 8 s is dropped. The resting line (the selected item's effect line) shows only when no line is on show. Solo the same.
+
+#### Scenario: News waits behind an alert
+- **GIVEN** a solo player's notice row showing the squall forecast
+- **WHEN** a práctica level-up arrives
+- **THEN** the forecast stays on show, and the level-up shows after it ends, for its own time
+
+#### Scenario: A refusal over an alert
+- **GIVEN** a solo player's notice row showing an alert with 3 s left
+- **WHEN** a press is refused
+- **THEN** the refusal shows at once, and the alert comes back after it for the 3 s it had left
+
+#### Scenario: The raid warning keeps news back
+- **GIVEN** a solo player on an island whose raid stands gathered at its nest, the warning on the row
+- **WHEN** a level-up arrives and 3 s pass
+- **THEN** the warning stays on the row the whole time
+
+### Requirement: Launch warning from a carried item
+While the selected item's use starts a route, its line SHALL name who that launch would leave ashore: each teammate on the island within the route's boarding radius who could not ride, then each companion the launch would leave, in the a-bordo stay line ("Papo se queda"). It never refuses the use. Solo, only companions can be named.
+
+#### Scenario: A teammate without a board
+- **GIVEN** a host holding a rigged board and a client beside them with none
+- **WHEN** the host's item line is worked out
+- **THEN** it names the client as staying
+
+### Requirement: A cure shows while it is needed
+A strip slot SHALL wear a green frame that breathes once a second while its item has a use that cures a status the player has now (an effect that cures that status), and SHALL drop it the moment the status ends. With "Reducir destellos" on, the frame SHALL hold steady instead. It is drawing only: it reads the statuses every peer already has, so a solo player, the host and every client see it alike.
+
+#### Scenario: A lone player bleeding with a sábila
+- **GIVEN** one offline player carrying a sábila and a coconut, not bleeding
+- **WHEN** they start to bleed
+- **THEN** the sábila's slot wears the breathing frame and the coconut's does not
+- **AND** when the bleeding ends the frame is gone
+
+#### Scenario: Reduced flashes
+- **GIVEN** "Reducir destellos" is on
+- **WHEN** a slot shows a cure
+- **THEN** its frame holds one alpha instead of breathing
