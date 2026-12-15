@@ -36,6 +36,7 @@ func after_each() -> void:
 	WeatherManager.stop()
 	get_tree().paused = false
 	NetManager.leave()
+	ChainVariants.unpin_all()
 	_forget()
 
 
@@ -162,6 +163,8 @@ func test_seed_zero_keeps_the_islands_as_drawn() -> void:
 
 
 func test_resolve_dresses_a_handmade_island_from_the_run_seed() -> void:
+	# el-caserio: the coast cay's standard, whatever a run seed's variant draw (this reads the dressing).
+	ChainVariants.pin(COAST, &"")
 	var resolved: Dictionary = IslandSource.resolve(COAST, 2, 7)
 	assert_true(resolved["dressed"])
 	assert_false(resolved["chain"])
@@ -333,7 +336,10 @@ func test_the_coast_cay_is_dressed_on_a_thread_before_the_party_sails() -> void:
 	IslandSource.prepare(COAST, 2, 91)
 	IslandSource.settle()
 	var resolved: Dictionary = IslandSource.resolve(COAST, 2, 91)
-	assert_eq(resolved["island_hash"], _dressed(COAST, 91).island_hash, "the thread's island is the main thread's")
+	# el-caserio: whichever coast cay the run seed draws there (the bunker or the fishing village), the
+	# main thread dresses that same drawn layout.
+	var drawn: IslandLayoutData = ChainVariants.drawn_layout(_base(COAST), 2, 91)
+	assert_eq(resolved["island_hash"], ParajeDresser.island(drawn, 91, 2, GameState.content).island_hash, "the thread's island is the main thread's")
 	assert_false(IslandSource.is_preparing(COAST, 2, 91))
 	IslandSource.clear_cache()
 

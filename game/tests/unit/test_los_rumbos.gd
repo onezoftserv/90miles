@@ -37,9 +37,11 @@ func _journey(options: Array[StringName], weights: PackedFloat32Array = PackedFl
 # read by what it holds, not as an exact list: the shipwreck reef joins it from its own change.
 func test_the_shipped_journey_forks_at_islands_3_4_and_5() -> void:
 	assert_eq(Journey.data().stops.size(), Journey.island_count(), "one stop per island")
+	# Re-pinned 2026-12-15 (el-reparto): the rocky key may come at island 3 and the mangrove at
+	# island 4 (each pool lists its guest last), and a shared chain is offered at one stop a run.
 	var forks: Dictionary[int, Array] = {
-		3: [&"reef_traps", &"mangrove_maze"] as Array[StringName],
-		4: [&"reef_traps", &"lighthouse_caridad", &"rock_colony"] as Array[StringName],
+		3: [&"reef_traps", &"mangrove_maze", &"rock_colony"] as Array[StringName],
+		4: [&"reef_traps", &"lighthouse_caridad", &"rock_colony", &"mangrove_maze"] as Array[StringName],
 	}
 	var open_pools: Dictionary[int, Array] = {
 		5: [&"reef_traps", &"storm_family"] as Array[StringName],
@@ -62,8 +64,8 @@ func test_the_shipped_journey_forks_at_islands_3_4_and_5() -> void:
 	assert_true(Journey.holds(4, &"lighthouse_caridad"))
 	assert_true(Journey.holds(4, &"rock_colony"))
 	assert_false(Journey.holds(3, &"lighthouse_caridad"))
-	assert_false(Journey.holds(3, &"rock_colony"))
-	assert_false(Journey.holds(4, &"mangrove_maze"))
+	assert_true(Journey.holds(3, &"rock_colony"), "el-reparto: the rocky key may come at island 3")
+	assert_true(Journey.holds(4, &"mangrove_maze"), "el-reparto: the mangrove may come at island 4")
 	assert_false(Journey.holds(3, &"coast_cay"))
 	for index: int in open_pools:
 		for chain_id: StringName in open_pools[index]:

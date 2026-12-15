@@ -12,7 +12,9 @@ const SELF: Script = CreaturePostRule
 @export_range(0.0, 1.0) var chance: float = 0.0
 ## The first island of the run (1-based) it may stand on.
 @export var first_island_index: int = 2
-## The terrains its cell may be.
+## The terrains its cell may be. la-desembocadura: water nobody walks (brackish, deep) is offered only
+## round a POI (`near_poi_id`): the cells of those kinds within `near_tiles`, at least
+## `min_landing_tiles` (Chebyshev) from the landing.
 @export var terrain: Array[DataEnums.Terrain] = []
 ## Least walked distance in tiles from the landing.
 @export var min_landing_tiles: int = 6

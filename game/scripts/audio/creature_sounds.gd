@@ -14,6 +14,8 @@ extends Node
 ## - A boss's sting as its bar first shows for this player, and a roar as it turns enraged.
 ## - A sighting's call as its carrier shows off the beach, and the turtle's care (the net cut, each
 ##   fish fed); a raft stove catching.
+## - la-botija: a noise the host told every peer of (CoopSession.noise_heard), as the sound the
+##   tuning's `noise_sound_ids` names for its source (the botija's note).
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and draws no random number, so it never changes the
 ## simulation, and it works the same solo and offline.
@@ -55,6 +57,8 @@ func _process(delta: float) -> void:
 func _exit_tree() -> void:
 	if is_instance_valid(session) and session.is_inside_tree() and session.get_tree().node_added.is_connected(_on_node_added):
 		session.get_tree().node_added.disconnect(_on_node_added)
+	if is_instance_valid(session) and session.noise_heard.is_connected(_on_noise_heard):
+		session.noise_heard.disconnect(_on_noise_heard)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -65,6 +69,8 @@ func bind(run_session: CoopSession, peer_id: int) -> void:
 		tuning = CreatureSoundTuning.standard()
 	if session.is_inside_tree() and not session.get_tree().node_added.is_connected(_on_node_added):
 		session.get_tree().node_added.connect(_on_node_added)
+	if not session.noise_heard.is_connected(_on_noise_heard):
+		session.noise_heard.connect(_on_noise_heard)
 	_bound = true
 	step(0.0)
 
@@ -184,6 +190,12 @@ func _prune() -> void:
 	var fresh := func(entry: Dictionary) -> bool: return float(entry["t"]) >= keep_after
 	_vanished.assign(_vanished.filter(fresh))
 	_puffs.assign(_puffs.filter(fresh))
+
+
+# la-botija: a noise the host told of, as its mapped sound, placed (nothing for a source with none).
+func _on_noise_heard(at: Vector2, source: StringName) -> void:
+	if tuning != null:
+		_place(tuning.noise_sound_ids.get(source, &""), at)
 
 
 # --- sightings and the raft ------------------------------------------------------------------------

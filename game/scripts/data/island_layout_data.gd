@@ -55,6 +55,10 @@ const LAUNCH_LINE_MAX: int = 27
 ## says it stands (the keeper's house, the lighthouse, the well), drawn at its cell as decor under its
 ## id and fitted there (PoiFittings). Written to the island text as `poi` lines.
 @export var poi_cells: Dictionary[StringName, Vector2i] = {}
+## la-balsa-en-la-sala (island-generation "Set pieces on a drawn island"): set piece id (a SetPieceData
+## id) -> the cell its site stands on, on a hand-drawn layout. Each is placed when its roll holds
+## (SetPieceSites.rolled), on every peer from the same data.
+@export var set_piece_cells: Dictionary[StringName, Vector2i] = {}
 ## The island riders reach when a crossing from this one ends (an id in game/resources/islands/);
 ## empty when none is built yet, and the run ends with the summary instead.
 @export var next_island: StringName = &""
@@ -105,6 +109,18 @@ const LAUNCH_LINE_MAX: int = 27
 ## los-parajes: glyphs whose cells hold a creature the host stands there (a hutía in the thicket):
 ## glyph to creature id (an id in game/resources/creatures/).
 @export var creature_glyphs: Dictionary[String, StringName] = {}
+@export_group("Variants")
+## el-caserio (island-generation "A handmade island's variants"): the standard's weight in the draw
+## against this island's `variants`, as a chain's (`ChainData.variant_weight`).
+@export var variant_weight: float = 1.0
+## el-caserio: the variants drawn per visit against the standard, as a chain's are (ChainVariants); one
+## with a `layout` is drawn whole, that layout standing in this island's place under this island's id
+## (the coast cay's fishing village).
+@export var variants: Array[ChainVariantData] = []
+## los-gemelos: the island whose variants these are: the draw's dice and a test's pin are keyed by it.
+## Empty: this island's own id. The sandbar names itself, so a copy of it made under another id (39
+## test suites build one to offer a route on island 3) draws, and is pinned, as the sandbar is.
+@export var variant_owner: StringName = &""
 
 
 ## The launch line in `locale` (English, else Spanish); "" when the island has none.
@@ -119,3 +135,18 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 	if not chest_item_id.is_empty():
 		fields[&"chest_item_id"] = &"items"
 	return fields
+
+
+## los-gemelos: the id the draw of this island's variants is keyed by (`variant_owner`, else its id).
+func variants_owner() -> StringName:
+	return variant_owner if not variant_owner.is_empty() else id
+
+
+## el-caserio: this island's variant with `variant_id`, or null (the standard, or none listed).
+func variant(variant_id: StringName) -> ChainVariantData:
+	if variant_id.is_empty():
+		return null
+	for listed: ChainVariantData in variants:
+		if listed != null and listed.id == variant_id:
+			return listed
+	return null

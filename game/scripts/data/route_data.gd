@@ -92,6 +92,11 @@ enum DumpTrigger {
 ## repairs (REPAIR_SPEED) shortens it while near; false for a carrier freed by other means (the net).
 ## los-remos: and so does every care step's own hold (`CareStepData.hold_s`: the rowboat's oars).
 @export var care_is_repair: bool = false
+## el-bote-amarrado (escape-routes "Tying the family's boat down"): the freeing hold is a tie against
+## the island's hurricane (the family's boat). It is offered only while the hurricane's ties are open
+## (warned, and more than HurricaneKeeper.TIE_CLOSE_S away), and a carrier not tied when the storm
+## comes in is lost. The host sets the route's run flags (`storm_tied_flag`, `storm_lost_flag`).
+@export var storm_tie: bool = false
 
 @export_group("Nest")
 ## el-nido: what the carrier's nest in the sand gives when dug up (turtle_eggs); empty for no nest.
@@ -158,6 +163,18 @@ enum DumpTrigger {
 ## el-nido: whether the route's carrier has a nest to dig up on its island.
 func has_nest() -> bool:
 	return not nest_item_id.is_empty() and nest_count > 0
+
+
+## el-bote-amarrado: the run flag set when this route's carrier is tied against the hurricane
+## (`bote_familia_amarrado`).
+func storm_tied_flag() -> StringName:
+	return StringName("%s_amarrado" % id)
+
+
+## el-bote-amarrado: the run flag set when the hurricane takes this route's untied carrier
+## (`bote_familia_perdido`).
+func storm_lost_flag() -> StringName:
+	return StringName("%s_perdido" % id)
 
 
 ## turtle-route: whether the carrier must be freed or fed before it carries anyone.

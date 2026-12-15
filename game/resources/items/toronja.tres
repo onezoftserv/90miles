@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/toronja.png" id="4_icon"]
+
+[sub_resource type="Resource" id="Resource_hunger"]
+script = ExtResource("1_effect")
+meter = 2
+amount = 5.0
+
+[sub_resource type="Resource" id="Resource_dry"]
+script = ExtResource("1_effect")
+meter = 1
+amount = -2.0
+
+[sub_resource type="Resource" id="Resource_eat"]
+script = ExtResource("3_use")
+time_s = 1.0
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_hunger"), SubResource("Resource_dry")])
+
+[resource]
+script = ExtResource("2_item")
+description_es = "Una toronja de la mata del patio. Amarga, amarga, y te deja la boca seca. Pero en el Período Especial con esto se hacía bistec: a la candela con ella."
+description_en = "A grapefruit from the yard tree. Bitter, bitter, and it leaves your mouth dry. But in the Special Period people made steak out of this: into the candela with it."
+sprite = ExtResource("4_icon")
+category = 1
+tags = Array[int]([0])
+stack_size = 4
+weight = 0.3
+uses = Array[ExtResource("3_use")]([SubResource("Resource_eat")])
+cooks_into = &"bistec_toronja"
+cook_time_s = 20.0
+spoil_s = 2400.0
+id = &"toronja"
+name_es = "Toronja"
+name_en = "Grapefruit"

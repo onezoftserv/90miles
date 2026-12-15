@@ -36,8 +36,8 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Iguana (raw) | +20 | The iguanas of the rocky key and the storm key (`la-iguana`): caught from behind at noon by hand, or at once with the net or the snare in hand | 30% poison, as raw hutía; roasts into the cooked one at a fire in 25 s (`cooks_into`, no recipe); the pot takes it as meat |
 | Iguana (cooked) | +35 | Roast the raw iguana (rock, storm key) | — |
 | Canned food (1990s) | +30 | Wreck galley | 20% poison; needs a knife to open |
-| Toronja (grapefruit) | +5, thirst −2 | Fishermen's houses (1–3, respawns daily), lighthouse old garden | "Amarga." Cooks into the steak at a fire in 20 s (`cooks_into`, no recipe) |
-| Bistec de toronja | +8, morale +5 to the eater once a day | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
+| Toronja (grapefruit) | +5, thirst −2 | Fishermen's houses (1 in each of the village's 3, back every dawn; `el-caserio`); the lighthouse's old garden not yet | "Amarga." Cooks into the steak at a fire in 20 s (`cooks_into`, no recipe) |
+| Bistec de toronja | +8, morale +5 to the eater once a day (`EffectData.limit` ONCE_PER_DAY, per player) | Fire + toronja | A joke dish, not a food source (cooked fish is +35). Grapefruit pith, breaded and fried (`docs/LORE.md` §3) |
 
 Built by `content-batch-3` (owner, 2026-11-14), with first-pass numbers where the tables give none:
 
@@ -135,9 +135,9 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tire | Sandals (craft); a raft fender later (today's defensas take an inner tube) | Flotsam |
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
-| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench | Village dock (1), resort generator (1–2); today a buried cache |
+| Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench. Since `el-apagon` (2026-12-15) poured whole into the resort's generator: 75 s of running a use left, the hotel lit at night while it runs | Village dock (1), resort generator (1–2); today a buried cache |
 | Azúcar (sugar) | Milordo; ingredient only, no use, stacks to 5 | Freighter galley (1–2), balseros' camps (trade) |
-| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Flotsam line (30%, 1–2, respawns after a squall), fishermen's houses (1–2). "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
+| Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall) not yet. "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
 ## Wearables (9)
 
@@ -172,7 +172,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Radio (dead) | Nothing until a battery; then the radio fragments | |
 | Car battery | Powers the radio or charges Yunior's phone | Heavy (10) |
 | Solar charger | Charges the phone over a full day | Captain's chest |
-| VHF handset | Call the Miami fisherman once, far chains only | |
+| VHF handset | Call the Miami fisherman once, far chains only. Built by `el-canal-68` (2026-12-15) as `vhf`: CALL ("Llamar") 3 s, held only on a far or final island (the condition `DISTANCE_BAND_IS` far or final: the storm key, the shipwreck, the last bar, the buoy); its one charge spent, it sets the run flag `pescador_radio` and every player reads his answer ("Aquí el 68, te copio. Antes del arrecife salgo a buscarlos."), and he comes on the Strait in the last patrol's place. Nearer in the call is refused with "Pura estática. Desde aquí no se oye a nadie." and the handset kept. Weight 1 | Contraband in Cuba, wrapped in nylon, a «68» taped on its back. Built: one under the roof of the fishing village's middle house (the village comes on about one coast cay in three) |
 | GPS (dead battery) | With the car battery: shows your real position once | Overshoot insurance |
 | Expired medicine | 50% heals 30, 50% nothing, 10% poison | A Médico reads the label |
 | Cigars (box) | Morale +15 per cigar, 5; needs fire; smoke draws patrols | Cohibas, obviously fake |
@@ -180,7 +180,7 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Baseball | Thrown weapon 8 dmg, returns if you fetch it; morale +5 to play catch | Every raft had one |
 | Dominoes (set) | At a fire with 2+ players: morale +20 for all, costs 1 night phase | Nobody leaves mid-game |
 | Hand pump + bilge bucket | Repaired boat sinks 50% slower; raft sheds squall water | |
-| Botija | Blow into the emptied fuel jug at a lit fire (20 s): a bass note, morale +5 to players within 5 tiles once a day, +5 more with a Músico or the cassette present; plays no real song | Given to whoever starts the almendrón; also loot in the fishermen's houses (30%) and resort generator (50%). "En Cuba nada se bota: se reasigna." |
+| Botija | Blow into the emptied fuel jug at a lit fire (20 s): a bass note, morale +5 to players within 5 tiles once a day, +5 more with a Músico or the cassette present; plays no real song. Built by `la-botija` (2026-12-15) as `botija`: PLAY ("Tocar") 20 s within 2 tiles of a lit fire, never spent, weight 1; +5 morale to every living player within 5 tiles of the player, once a day each, and +5 more to each of them when a Músico is among them; the note is an 8-tile noise (source `botija`) and every peer within hearing plays `botija_note`, placed. The cassette is not built, so its half of the bonus waits | Given to whoever starts the almendrón; also loot in the fishermen's houses (30%) and resort generator (50%). "En Cuba nada se bota: se reasigna." Built: the starter of the almendrón gets one (none with a full bag), the village's third house always holds one (the village comes on about one coast cay in three), the resort's generator shed half the time |
 | Brújula rota (`brujula_rota`, secret) | Points to secrets: a HUD needle, shown only to its carrier, aims at the nearest concealed item on the island or at the secret cay's unopened chest and steadies as you close in. Never steers and never cancels drift | Concealed (reveal radius 3 tiles, 1.5 s hold to dig it out) on a mid-run island in 1 run in 3. "La única brújula que nunca te manda pa'l Norte." |
 | Mapa sin norte (`mapa_sin_norte`, secret) | Does nothing alone; its text names the kind of spot where this run's compass hides. Never counts as charts | Concealed like the compass, on a different mid-run island. "Una X, {pista} y una rosa de los vientos torcida. Se nota que lo dibujaron con una brújula que no sirve." (`{pista}` is the hint phrase, see "Secret items") |
 

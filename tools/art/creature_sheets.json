@@ -136,6 +136,16 @@
       "outline": "#000000"
     },
     {
+      "id": "bote_familia",
+      "size": [288, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "bote_familia.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "turtle",
       "size": [224, 24],
       "cell": [32, 24],
@@ -351,6 +361,26 @@
       "cell": [24, 16],
       "layers": [
         {"hand": "perro_jibaro.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "tiburon_toro",
+      "size": [160, 48],
+      "cell": [32, 16],
+      "layers": [
+        {"hand": "tiburon_toro.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "pez_leon",
+      "size": [64, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "pez_leon.png"}
       ],
       "rim": true,
       "outline": "#000000"

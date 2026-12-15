@@ -58,6 +58,9 @@ const SWIM_MARGIN: float = 1.3
 const EVADE_TILES: float = 2.2
 ## los-erizos: how close an urchin field turns the agent away (it pricks within 0.55 tiles).
 const URCHIN_EVADE_TILES: float = 1.2
+## los-gemelos: what a hazard in the water multiplies the swimming grid's cost by, on its cell and the
+## ring round it.
+const SWIM_ROUND_FACTOR: float = 4.0
 ## Tiles past its searchlight's reach at which a lit patrol boat sends the bot to cover.
 const COVER_MARGIN_TILES: float = 4.0
 const RAFT: StringName = &"raft"
@@ -207,6 +210,9 @@ var run_seed: int = 1
 ## joined by "+" are tried in order at each fork ("mangrove_maze+main": the mangrove at island 3,
 ## the main line at island 4); a fork none of them answers keeps the deal's first offer.
 var heading: String = "first"
+## el-canal-68: run flags the host sets as the run starts (the table's --flags), so a band measures
+## what they change (pescador_radio: the Miami fisherman on the Strait).
+var run_flags: PackedStringArray = []
 ## The odds that the rider answers one event at sea (a rock or debris, a leak, a fin, a squall, a
 ## piece of flotsam): the attentive and the rusher 0.85, the idle 0.
 var skill: float = 0.85
@@ -282,6 +288,8 @@ var _pinchers: Array[Creature] = []
 var _pinchers_at: int = -100
 # la-cantera: the hidden hazards that have come out on this island (instance id), kept clear of after.
 var _shown_hazards: Dictionary[int, bool] = {}
+# los-gemelos: the hazards standing in the water that the swimming grid already goes round (instance id).
+var _swum_round: Dictionary[int, bool] = {}
 var _over: bool = false
 var _stalled: String = ""
 var _launch_tries_s: float = 0.0
@@ -326,6 +334,12 @@ var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "dis
 # times a bot went down for a strike marked near.
 var _lightning: Dictionary[int, Vector2i] = {}
 var _ducks: int = 0
+# el-dron: each far island's drone as last read (keeper instance id -> passes, waves seen). No bot rule
+# waves (design D11): the counts show it flew.
+var _drones: Dictionary[int, Vector2i] = {}
+# el-concurso: each rocky key's radio contest as last read (keeper instance id -> shows aired, calls
+# won). No bot rule calls (design D11): the counts show it aired.
+var _contests: Dictionary[int, Vector2i] = {}
 # la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
 # unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals in the stay
 # (dog instance id -> counts; a dog counts its bites afresh each dawn, so the bot adds them up from
@@ -338,6 +352,21 @@ var _dog_bites_read: Dictionary[int, int] = {}
 var _dog_hunts: int = 0
 var _dog_waits: int = 0
 var _was_hunted: Dictionary[int, bool] = {}
+# la-desembocadura: the run's bull sharks (shark instance id -> its strikes), the circles they began
+# on a bot, the bots' runs for land from them, and who was circled last step (peer).
+var _bull_strikes: Dictionary[int, int] = {}
+var _bull_circles: int = 0
+var _bull_escapes: int = 0
+var _bull_circled: Dictionary[int, bool] = {}
+# la-balsa-en-la-sala: the run's set-piece sites that stood (site instance id -> closed), and the
+# set-piece panels the host's HUD opened (no bot rule uses one: a press there is a stray).
+var _set_pieces: Dictionary[int, bool] = {}
+var _set_piece_panels: int = 0
+## el-canal-68: the crossings whose plan held the Miami fisherman.
+var _fisherman_crossings: int = 0
+## el-apagon: the generators that stood this run (instance id -> [starts, cuts, fixes], the host's
+## counters); no bot rule starts one, so a start is news.
+var _generators: Dictionary[int, Array] = {}
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -442,6 +471,8 @@ func _start() -> void:
 	shell.set(&"_crossing_rng", _seeded("crossing"))
 	session = shell.session
 	session.clock = func() -> float: return game_s
+	for flag: String in run_flags:
+		session.run_record.set_flag(StringName(flag))
 	for peer: int in range(2, players + 1):
 		session.call(&"_add_player", peer)
 	for peer: int in session.peer_ids():
@@ -456,6 +487,7 @@ func _start() -> void:
 			Herencia.apply(agent.body, perfil.carried_row(), perfil.taught_recipes)
 			Puntos.apply(agent.body, Puntos.checked(Puntos.to_list(perfil)))
 	shell.island.call(&"_on_party_check")
+	shell.hud.set_piece_panel.opened.connect(func() -> void: _set_piece_panels += 1)
 	await _pump(2)
 	_enter_island()
 
@@ -552,7 +584,9 @@ func _finish() -> void:
 		"cause": cause, "game_s": game_s, "islands": _stops.size(), "stops": _stops, "mends": mends,
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
-		"lightning": _lightning_counts(), "dogs": _dog_report(),
+		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(),
+		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
 
@@ -618,6 +652,22 @@ func _step() -> void:
 	if lightning != null and not lightning.is_queued_for_deletion():
 		lightning.step(delta)
 		_lightning[lightning.get_instance_id()] = Vector2i(lightning.strikes, lightning.hits)
+	# el-dron: the drone over a far island, stepped the same way; the bot never waves at it.
+	var drone := DroneKeeper.of(session)
+	if drone != null and not drone.is_queued_for_deletion():
+		drone.step(delta)
+		var drone_counts := Vector2i(drone.passes, drone.waves_seen)
+		if _drones.get(drone.get_instance_id(), Vector2i.ZERO) != drone_counts:
+			_note("drone passes %d seen %d" % [drone_counts.x, drone_counts.y])
+		_drones[drone.get_instance_id()] = drone_counts
+	# el-concurso: the radio contest at El Loco's cave, stepped the same way; the bot never calls.
+	var contest := ConcursoKeeper.of(session)
+	if contest != null and not contest.is_queued_for_deletion():
+		contest.step(delta)
+		var contest_counts := Vector2i(contest.shows, contest.calls_won)
+		if _contests.get(contest.get_instance_id(), Vector2i.ZERO) != contest_counts:
+			_note("contest aired %d won %d" % [contest_counts.x, contest_counts.y])
+		_contests[contest.get_instance_id()] = contest_counts
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
 	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
@@ -795,6 +845,7 @@ func _enter_island() -> void:
 	_pinchers.clear()
 	_pinchers_at = -100
 	_shown_hazards.clear()
+	_swum_round.clear()
 	_den_cells.clear()
 	_dens_ringed.clear()
 	_dog_bites_read.clear()
@@ -863,6 +914,9 @@ func _ashore() -> void:
 			_note("norte %d" % sky.norte)
 		_look()
 		_watch_dogs()
+		_watch_bulls()
+		_watch_set_pieces()
+		_watch_generators()
 		for agent: Agent in agents:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
@@ -937,6 +991,10 @@ func _drive(agent: Agent, raid: bool) -> void:
 	if policy != Policy.IDLE and _evade(agent):
 		return
 	if policy != Policy.IDLE and _slip(agent):
+		return
+	# la-desembocadura: circled by a bull shark in the water, every policy but the novice (and the idle
+	# bot) makes for land.
+	if policy != Policy.IDLE and policy != Policy.NOVICE and _bank(agent):
 		return
 	# el-ciclon: the storm key's hurricane sends the bot into shelter.
 	if policy != Policy.IDLE and _weather_storm(agent):
@@ -1290,6 +1348,8 @@ func _evade(agent: Agent) -> bool:
 			# unless the agent walks it in sandals.
 			elif found != null and found.brain is StaticHazard and found.data.damage > 0.0:
 				_pinchers.append(found)
+				# los-gemelos: one standing in the water (a stingray, an urchin field) is swum round.
+				_swim_round(found)
 			# la-boa-suelta: a boa is stepped away from once it has shown itself (rising out of the
 			# scrub, or after it has held someone): it cannot be seen before.
 			elif found != null and found.brain is HiddenAmbush and found.data.grab != null:
@@ -1331,7 +1391,38 @@ func _evade(agent: Agent) -> bool:
 			body.intent = MoveIntent.create(way, false, false, false)
 			agent.repath = true
 			return true
+	# los-gemelos: out in a channel a step from a hazard in the water (a stingray), with no land a step
+	# away, the agent swims off from it instead of staying on it.
+	if threat.brain is StaticHazard:
+		for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
+			var way: Vector2 = away.rotated(turn)
+			var ahead: Vector2i = _cell(body.global_position + way * TILE * 1.5)
+			if _land.is_in_boundsv(ahead) and not _land.is_point_solid(ahead):
+				body.intent = MoveIntent.create(way, false, false, false)
+				agent.repath = true
+				return true
 	return false
+
+
+# los-gemelos: a seen static hazard standing in the water (a stingray, an urchin field) makes its cell
+# and the ring round it cost SWIM_ROUND_FACTOR times on the swimming grid, once, so a path through the
+# water keeps a cell clear of it, as an attentive swimmer goes round the ray they can see (in a
+# channel's middle there is no land to step away to).
+func _swim_round(hazard: Creature) -> void:
+	var id: int = hazard.get_instance_id()
+	if _swum_round.has(id) or not _seen_hazard(hazard):
+		return
+	var at: Vector2i = _cell(hazard.position)
+	if not _land.is_in_boundsv(at) or not TerrainQuery.is_water(_built.terrain.terrain_at(at)):
+		return
+	_swum_round[id] = true
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var cell: Vector2i = at + Vector2i(dx, dy)
+			if _land.is_in_boundsv(cell) and not _land.is_point_solid(cell):
+				_land.set_point_weight_scale(cell, _land.get_point_weight_scale(cell) * SWIM_ROUND_FACTOR)
+	for agent: Agent in agents:
+		agent.repath = true
 
 
 # la-cantera: whether the bot knows where `hazard` lies: a static hazard that never hides (an urchin
@@ -2153,6 +2244,8 @@ func _run_task(agent: Agent) -> void:
 			pass
 		&"cover", &"slip":
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
+		&"bank":
+			_clear(agent)
 		&"hide":
 			body.intent = MoveIntent.create(Vector2.ZERO, false, true, false)
 			agent.wait_s -= dt
@@ -3085,6 +3178,25 @@ func _lightning_counts() -> Dictionary:
 	return {"strikes": strikes, "hits": hits, "ducks": _ducks}
 
 
+# el-dron: the run's drones: how many far stays had one, its passes and the waves it saw.
+func _drone_report() -> Dictionary:
+	var out: Dictionary = {"stood": _drones.size(), "passes": 0, "seen": 0}
+	for counts: Vector2i in _drones.values():
+		out["passes"] += counts.x
+		out["seen"] += counts.y
+	return out
+
+
+# el-concurso: the run's radio contests: how many rocky key stays stood one, the shows that aired and
+# the calls that won.
+func _contest_report() -> Dictionary:
+	var out: Dictionary = {"stood": _contests.size(), "aired": 0, "won": 0}
+	for counts: Vector2i in _contests.values():
+		out["aired"] += counts.x
+		out["won"] += counts.y
+	return out
+
+
 # --- la-jauria: the resort's feral dogs -----------------------------------------------------------
 
 # Every bot but the novice (and the idle bot) keeps clear of each pack's dens: the cells within
@@ -3159,6 +3271,112 @@ func _dog_report() -> Dictionary:
 		bites += counts.y
 		meals += counts.z
 	return {"dogs": _dog_counts.size(), "hunts": _dog_hunts, "darts": darts, "bites": bites, "meals": meals, "waits": _dog_waits}
+
+
+# --- la-desembocadura: the river mouth's bull sharks ----------------------------------------------
+
+# Every bot keeps the run's bull shark counts: how many stood, their strikes and the circles they
+# began on a bot.
+func _watch_bulls() -> void:
+	for node: Node in session.entities.get_children():
+		var shark := node as Creature
+		if shark != null and not shark.is_queued_for_deletion() and _is_bull(shark):
+			_bull_strikes[shark.get_instance_id()] = (shark.brain as PatrolCircleStrike).strikes
+	for agent: Agent in agents:
+		var circled: bool = not agent.body.meters.dead and not session.has_left(agent.peer) and _bull_circling(agent.body) != null
+		if circled and not _bull_circled.get(agent.peer, false):
+			_bull_circles += 1
+			_note("peer %d: circled by a bull shark" % agent.peer)
+		_bull_circled[agent.peer] = circled
+
+
+# A bull shark (a shark whose data strikes a lone swimmer) circling `body` now, or null.
+func _bull_circling(body: PlayerBody) -> Creature:
+	for node: Node in session.entities.get_children():
+		var shark := node as Creature
+		if shark != null and not shark.slain and _is_bull(shark) and (shark.brain as PatrolCircleStrike).circles(body):
+			return shark
+	return null
+
+
+static func _is_bull(creature: Creature) -> bool:
+	return creature.brain is PatrolCircleStrike and creature.data != null and creature.data.strike_conditions.has(CreatureData.TargetCondition.ALONE)
+
+
+# Circled by a bull shark in the water, the agent runs for the nearest dry cell, as an attentive
+# player gets out before the circle ends (D12); on the sand the errand is dropped and chosen anew.
+func _bank(agent: Agent) -> bool:
+	var body := agent.body
+	var wet: bool = TerrainQuery.is_water(_built.terrain.terrain_at(_cell(body.global_position)))
+	if wet and agent.task != &"bank" and _bull_circling(body) != null:
+		_clear(agent)
+		var at: Vector2 = _nearest_cell(body, func(cell: Vector2i) -> bool: return not _dry.is_point_solid(cell))
+		_begin_run_to(agent, &"bank", at if at != Vector2.INF else body.global_position)
+		_bull_escapes += 1
+		_note("peer %d: out of the water from a bull shark" % agent.peer)
+	if agent.task != &"bank":
+		return false
+	if not wet:
+		_clear(agent)
+		return false
+	_run_task(agent)
+	return true
+
+
+# The run's bull sharks: how many stood, their strikes, the circles on a bot and the bots' runs for
+# land.
+func _bull_report() -> Dictionary:
+	var strikes: int = 0
+	for count: int in _bull_strikes.values():
+		strikes += count
+	return {"sharks": _bull_strikes.size(), "circles": _bull_circles, "strikes": strikes, "escapes": _bull_escapes}
+
+
+# --- la-balsa-en-la-sala: the village's living-room raft ------------------------------------------
+
+# Every bot keeps the run's set-piece sites: which stood, and whether any closed (no bot rule picks a
+# choice, so one closed is news).
+func _watch_set_pieces() -> void:
+	for node: Node in session.get_children():
+		var site := node as SetPieceSite
+		if site != null and not site.is_queued_for_deletion():
+			var was: bool = _set_pieces.get(site.get_instance_id(), false)
+			_set_pieces[site.get_instance_id()] = not site.is_open()
+			if not was and not site.is_open():
+				_note("set piece %s closed by %s" % [site.piece.id if site.piece != null else &"", site.choice_id])
+
+
+# The run's set pieces: how many stood, how many closed, and the panels the host's HUD opened.
+func _set_piece_report() -> Dictionary:
+	var closed: int = 0
+	for shut: bool in _set_pieces.values():
+		closed += 1 if shut else 0
+	return {"stood": _set_pieces.size(), "closed": closed, "panels": _set_piece_panels}
+
+
+# --- el-apagon: the resort's generator -----------------------------------------------------------
+
+# Every bot keeps the run's generators' counters (no bot rule starts one, so a start is news).
+func _watch_generators() -> void:
+	for node: Node in session.get_children():
+		var generator := node as Generator
+		if generator == null or generator.is_queued_for_deletion():
+			continue
+		var was: Array = _generators.get(generator.get_instance_id(), [0, 0, 0])
+		var now: Array = [generator.starts, generator.cuts, generator.fixes]
+		if now != was:
+			_note("generator %s starts %d cuts %d fixes %d" % [generator.name, now[0], now[1], now[2]])
+		_generators[generator.get_instance_id()] = now
+
+
+# The run's generators: how many stood, and their starts, cuts and fixes.
+func _generator_report() -> Dictionary:
+	var out: Dictionary = {"stood": _generators.size(), "starts": 0, "cuts": 0, "fixes": 0}
+	for counts: Array in _generators.values():
+		out["starts"] += int(counts[0])
+		out["cuts"] += int(counts[1])
+		out["fixes"] += int(counts[2])
+	return out
 
 
 # --- el-ciclon: the storm key's hurricane --------------------------------------------------------
@@ -3472,9 +3690,26 @@ func _free_for(agent: Agent, node: Node2D) -> bool:
 	# la-jauria: nothing is fetched from within a ringed den.
 	if _den_cells.has(_cell(node.global_position)):
 		return false
+	# el-hoyo-azul: nor from beside a seen hazard the agent steps away from (a palm on the shore with
+	# an urchin field in the shallows a tile off): it stepped away and back until the task gave up.
+	if _by_a_hazard(agent.body, node.global_position):
+		return false
 	if not _knows(node):
 		return false
 	return int(_claims.get(node.get_instance_id(), agent.peer)) == agent.peer
+
+
+# el-hoyo-azul: whether `at` lies within the step-away distance of a static hazard `body` has seen
+# and does not wear the counter to (as `_evade` reads them).
+func _by_a_hazard(body: PlayerBody, at: Vector2) -> bool:
+	for creature: Creature in _pinchers:
+		if not is_instance_valid(creature) or creature.is_queued_for_deletion() or not (creature.brain is StaticHazard):
+			continue
+		if CreatureWorld.wears_negator(creature.data, body) or not _seen_hazard(creature):
+			continue
+		if creature.position.distance_to(at) <= URCHIN_EVADE_TILES * TILE:
+			return true
+	return false
 
 
 func _nearest_pickup(agent: Agent, fits: Callable) -> WorldItem:
@@ -3649,6 +3884,8 @@ func _at_sea() -> void:
 		agent.swim_since_s = -1.0
 		agent.body.intent = MoveIntent.new()
 	_note("crossing %.0f s, %d beats" % [crossing.plan.length_s, crossing.plan.events.size()])
+	if EstrechoPass.fisherman_of(crossing.plan) != null:
+		_fisherman_crossings += 1
 	_stop["raft_out"] = crossing.integrity.value
 	dt = SEA_STEP_S
 	var was: float = crossing.integrity.value

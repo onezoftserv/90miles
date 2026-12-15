@@ -3,10 +3,10 @@ extends Resource
 ## la-bulla: the numbers and ids of the world's placed cues (CreatureSounds), saved as
 ## res://resources/creature_sounds.tres. What each creature says is on its own CreatureData
 ## ("Sounds" group); this file holds what is not a creature's: the swing, the death puff, the boss
-## bar, the sightings, the turtle's care and the raft stove; and (el-griterio, read by WorldSounds)
-## the swell, the boatman's motor, the rite, the smouldering scrub and a trade. What a person says
-## when they call out is on their own NpcData ("Sounds" group). Sound only: the simulation never
-## reads it.
+## bar, the sightings, the turtle's care, the raft stove and the noises with a sound (la-botija); and
+## (el-griterio, read by WorldSounds) the swell, the boatman's motor, the rite, the smouldering scrub
+## and a trade. What a person says when they call out is on their own NpcData ("Sounds" group).
+## Sound only: the simulation never reads it.
 
 const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 
@@ -46,6 +46,12 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## A tended carrier cut free of its net, and fed one item.
 @export var carrier_freed_id: StringName = &"net_cut"
 @export var carrier_fed_id: StringName = &"munch"
+
+@export_group("Noises")
+## la-botija: a noise source on the host's bus -> the one-shot every peer near it hears (the session
+## tells each peer of a noise this map names, CoopSession.noise_heard; any other noise is told to
+## nobody).
+@export var noise_sound_ids: Dictionary[StringName, StringName] = {}
 
 @export_group("Raft")
 ## A raft stove lit (RaftStove.lit turning true).

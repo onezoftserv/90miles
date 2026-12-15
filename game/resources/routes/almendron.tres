@@ -46,6 +46,11 @@ kind = 39
 ref_id = &"almendron"
 radius_tiles = 25.0
 
+[sub_resource type="Resource" id="Resource_botija"]
+script = ExtResource("3_effect")
+kind = 8
+ref_id = &"botija"
+
 [sub_resource type="Resource" id="Resource_flag"]
 script = ExtResource("3_effect")
 kind = 13
@@ -60,7 +65,7 @@ board_radius_tiles = 6
 starter_kind = 4
 starter_id = &"almendron_varado"
 reveal_radius_tiles = 12
-on_start_effects = Array[ExtResource("3_effect")]([SubResource("Resource_noise"), SubResource("Resource_flag")])
+on_start_effects = Array[ExtResource("3_effect")]([SubResource("Resource_noise"), SubResource("Resource_flag"), SubResource("Resource_botija")])
 seen_at_launch = true
 free_hold_s = 12.0
 free_tool_kind = &"car_shaft"
