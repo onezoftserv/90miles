@@ -350,11 +350,16 @@ func test_island_four_deals_two_of_the_reef_the_lighthouse_and_the_rocky_key() -
 	assert_eq(Journey.island_count(), 6, "the run stays six islands")
 	assert_eq(Journey.island_id(INDEX), &"reef_traps", "the reef is still the main line")
 	assert_true(Journey.holds(INDEX, CHAIN))
-	for index: int in [1, 2, 3, 5, 6]:
-		assert_false(Journey.holds(index, CHAIN), "the rocky key is island 4's alone (%d)" % index)
+	# Re-pinned 2026-12-15 (el-reparto): the rocky key may come at island 3 too, at a quarter weight,
+	# and a run offers it at one stop at most (test_el_reparto.gd). Island 4 then deals it on about
+	# half the runs, and a run meets it at island 3 or 4 on about three in four.
+	for index: int in [1, 2, 5, 6]:
+		assert_false(Journey.holds(index, CHAIN), "the rocky key is islands 3 and 4's alone (%d)" % index)
+	assert_true(Journey.holds(3, CHAIN), "el-reparto: island 3 may deal the rocky key")
 	assert_eq(Journey.offers(INDEX, 0).slice(0, 1), [&"reef_traps"] as Array[StringName], "seed 0 deals the main line first")
 	var offered: int = 0
 	var first: int = 0
+	var on_the_run: int = 0
 	for seed_value: int in range(1, 301):
 		var offers: Array[StringName] = Journey.offers(INDEX, seed_value)
 		assert_eq(offers.size(), 2, "seed %d: two offered" % seed_value)
@@ -363,8 +368,11 @@ func test_island_four_deals_two_of_the_reef_the_lighthouse_and_the_rocky_key() -
 			offered += 1
 		if offers[0] == CHAIN:
 			first += 1
-	assert_gte(offered, 150, "the rocky key is dealt often")
-	assert_gte(first, 70, "and comes first often")
+		if offers.has(CHAIN) or Journey.offers(3, seed_value).has(CHAIN):
+			on_the_run += 1
+	assert_gte(offered, 120, "the rocky key is dealt often at island 4")
+	assert_gte(first, 50, "and comes first often")
+	assert_gte(on_the_run, 200, "a run meets it at island 3 or 4 on most seeds")
 
 
 func test_the_stony_beach_is_drawn_as_shingle() -> void:
