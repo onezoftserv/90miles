@@ -11,7 +11,9 @@ extends Node
 ## - Every peer: flies the pass from the host's word and counts its seconds itself, keeps one wave point
 ##   per player on that player's body while it flies (DroneWave), reads that it came when the pass starts
 ##   (a joiner during a pass reads nothing) and, when it has flown off with no wave seen, that it went
-##   north. Its view draws it and plays its buzz.
+##   north; a player at sea or gone by a route reads neither. Its view draws it and plays its buzz.
+## - Host: the moment waits while nobody is on the island, so a party that put to sea first never
+##   sees it.
 ## - Host: a wave held to its end by a player out in the open within sight of the point under the drone
 ##   is seen: the run flag (`DroneTuning.flag`, one of the Strait's fisherman flags), the pass answered
 ##   (nothing more is offered), every client told; every peer's drone blinks green and dips.
@@ -112,6 +114,12 @@ static func of(session: CoopSession) -> DroneKeeper:
 	return session.get_node_or_null(NodePath(NAME)) as DroneKeeper
 
 
+## Whether `body` is still on the island in any state (down, a captive or taken count): not gone by a
+## route, not dead and not put to sea.
+static func on_the_island(body: PlayerBody) -> bool:
+	return body != null and body.meters != null and not (body.left_island or body.meters.dead or body._departed())
+
+
 ## Whether `body` stands out in the open, where the drone can see a wave: out on the island (on its
 ## feet, nobody's captive, not taken, not at sea), on a cell no roof or dry pit shelters, not swimming
 ## or diving.
@@ -156,7 +164,8 @@ func step(delta: float) -> void:
 	if flight == null:
 		if is_host():
 			come_in_s -= delta
-			if come_in_s <= 0.0:
+			# Its moment waits while nobody is on the island (the party put to sea before it came).
+			if come_in_s <= 0.0 and _anyone_on_the_island():
 				start_pass()
 		return
 	flown_s += delta
@@ -281,7 +290,10 @@ func _end() -> void:
 	pass_over.emit()
 
 
+# This peer's player reads `key` while on the island: at sea, or gone by a route, it reads nothing.
 func _say(key: StringName) -> void:
+	if not _own_on_the_island():
+		return
 	said.append(key)
 	if _session != null and is_instance_valid(_session) and _session.is_inside_tree():
 		NoteLabel.show_in(_session, words.line(key, "es"), words.line(key, "en"))
@@ -359,6 +371,23 @@ func _bodies() -> Array[PlayerBody]:
 		if body != null:
 			found.append(body)
 	return found
+
+
+# Whether any player of the session is on the island (with no session, a test's host: yes).
+func _anyone_on_the_island() -> bool:
+	if _session == null:
+		return true
+	for body: PlayerBody in _bodies():
+		if on_the_island(body):
+			return true
+	return false
+
+
+# Whether this peer's own player is on the island (with no session or out of the tree, a test's: yes).
+func _own_on_the_island() -> bool:
+	if _session == null or not is_instance_valid(_session) or not _session.is_inside_tree():
+		return true
+	return on_the_island(_session.body(_session.multiplayer.get_unique_id()))
 
 
 # Host: the clients with a player in this run.

@@ -424,6 +424,22 @@ func test_hiding_changes_nothing_and_it_goes_north() -> void:
 	assert_eq(keeper.passes, 1, "once in the stay")
 
 
+func test_it_waits_for_a_party_gone_to_sea_and_a_player_away_reads_no_line() -> void:
+	var keeper := _keeper()
+	me.left_island = true
+	_fly(keeper, DroneKeeper.come_after_s(tuning, RUN_SEED, INDEX) + 5.0)
+	assert_false(keeper.flying(), "nobody on the island: its moment waits")
+	assert_true(keeper.said.is_empty(), "and nothing is read")
+	me.left_island = false
+	keeper.step(STEP_S)
+	assert_true(keeper.flying(), "it comes once somebody is there")
+	assert_eq(keeper.said, [DroneKeeper.CAME_LINE] as Array[StringName])
+	me.left_island = true
+	_fly(keeper, keeper.flight.duration_s() + 1.0)
+	assert_true(keeper.over, "it flew off")
+	assert_eq(keeper.said, [DroneKeeper.CAME_LINE] as Array[StringName], "away from the island, no line that it went north")
+
+
 # --- its look and its buzz -----------------------------------------------------------------------
 
 func test_its_view_draws_it_high_blinks_and_dips_when_seen() -> void:
