@@ -246,8 +246,10 @@ func test_the_sandbars_list_carrying_3_driftwood() -> void:
 	# (Chancletas de goma) sort in after Carnada: the rows end at Rajar madera dura, thirteen in all.
 	# 2026-12-14 (el-caserio): the bicycle tubes (Empatar cámaras de bici) sort in after Chismosa: the
 	# rows end at Mechón, fourteen in all, and the grass row this test dims moves to 12.
-	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza", "Lazo", "Mechón"]), "the two structures first, then by Spanish name")
-	assert_eq(list.recipe_count(), 14, "Rajar madera dura, Tabla con vela, Torcer soga and Trenzar trapos are below the fold")
+	# 2026-12-14 (cabos-sueltos): the rows leave room for the longest recipe's four lines, not the
+	# fire's three, so the panel shows nine rows and Mechón goes below the fold too.
+	assert_eq(list.row_texts(), PackedStringArray(["Fogata", "Recogedor de lluvia", "Carnada dormilona", "Chancletas de goma", "Chismosa", "Empatar cámaras de bici", "Guantes de trapo", "Lanza", "Lazo"]), "the two structures first, then by Spanish name")
+	assert_eq(list.recipe_count(), 14, "Mechón, Rajar madera dura, Tabla con vela, Torcer soga and Trenzar trapos are below the fold")
 	assert_eq(list.highlighted, 0)
 	assert_eq(list.detail_texts(), PackedStringArray(["3/3 Madera de la costa", "0/1 Yesca", "Más rápido: prender candela"]))
 	assert_false(list.detail_dimmed(0), "3/3 is carried")
@@ -529,3 +531,51 @@ func test_la_lista_the_highlight_stands_out_and_a_solo_refusal_shakes_its_row() 
 		assert_eq(nudge, roundf(nudge), "whole pixels only")
 	assert_eq(list.row_label(2).position.x, left + CraftList.NUDGE_PX, "then it settles")
 	assert_eq(list.row_label(1).position.x, left, "no other row moved")
+
+
+# cabos-sueltos "Rows stay put under the pointer": a recipe with more detail lines than the one
+# before it never moves the rows. "Prueba 00" sorts right after Mechón with five detail lines; the
+# others have one. Pointing at each row on show, bottom first, leaves every row where it was, so the
+# row under the pointer is the one it highlighted.
+func test_cabos_sueltos_the_rows_stay_put_as_the_pointer_moves_the_highlight() -> void:
+	_run()
+	for i: int in 6:
+		var recipe := RecipeData.new()
+		recipe.id = StringName("test_short_%02d" % i)
+		recipe.name_es = "Prueba %02d" % i
+		recipe.station = RecipeData.Station.WORKBENCH
+		recipe.output_kind = RecipeData.OutputKind.ITEM
+		recipe.output_item_id = &"rope"
+		recipe.inputs = {&"driftwood": 1}
+		if i == 0:
+			recipe.inputs = {&"driftwood": 1, &"tarp": 1, &"rope": 1}
+			recipe.tools = [DataEnums.Capability.OPEN_COCONUT]
+			recipe.fast_tool = DataEnums.Capability.PRY_NAILS
+		recipe.time_s = 5.0
+		body.crafter.register(recipe)
+	_open()
+	var list := hud.craft_list
+	var rows: PackedStringArray = list.row_texts()
+	var long_row: int = -1
+	for i: int in list.recipe_count():
+		if list._recipes[i].name_es == "Prueba 00":
+			long_row = i
+	assert_eq(rows.size(), CraftList.PANEL_LINES - 5, "the rows leave room for the long recipe's five lines")
+	for slot: int in range(rows.size() - 1, -1, -1):
+		var index: int = list._first_row + slot
+		var at: Vector2 = _row_center(index)
+		_point(at)
+		_frame()
+		assert_eq(list.highlighted, index, "the pointer highlights row %d" % index)
+		assert_eq(list.row_texts(), rows, "pointing at %s moves no row" % rows[slot])
+		var label := list.row_label(index)
+		assert_not_null(label, "row %d is still on show" % index)
+		if label != null:
+			assert_eq(label.text, rows[slot], "%s is still under the pointer" % rows[slot])
+			assert_eq(label.get_global_rect().get_center().y, at.y, "on the same line")
+		_assert_inside("with %s pointed at" % rows[slot])
+	list.highlight(long_row)
+	assert_eq(list.detail_texts().size(), 5, "every one of the long recipe's lines shows")
+	assert_eq(list.row_texts()[list.row_texts().size() - 1], "Prueba 00", "scrolled to it by the keyboard's way")
+	_assert_inside("with the long recipe highlighted")
+	_point(Vector2(600.0, 100.0))

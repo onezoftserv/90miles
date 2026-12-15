@@ -83,3 +83,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: vhf.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas oficio page icons (cabos-sueltos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: receta_suero.png, cuaderno_maestra.png, cancionero.png, manual_reservista.png (drawn by hand, pixel by pixel, with a black outline)

@@ -31,5 +31,5 @@ Built on 2026-12-10 in the shared wave checkout. Calls made without the owner ar
 - [ ] 5.1 A background row in the lobby, and the background on the HUD or the summary.
 - [ ] 5.2 Read Shattered Pixel Dungeon, Brogue CE and DCSS in `reference/` and name files and functions in design.md.
 - [ ] 5.3 Starting items and skill levels for the four new backgrounds (`docs/GAME_DESIGN.md` §10).
-- [ ] 5.4 An NPC or text that teaches the other four recipes (the study asks for every one; two ship).
+- [x] 5.4 An NPC or text that teaches the other four recipes (the study asks for every one; two ship). Done by `cabos-sueltos`: four found pages.
 - [ ] 5.5 `docs/GAME_DESIGN.md` §10 and `docs/CHARACTERS.md`: the recipes and manías.

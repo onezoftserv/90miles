@@ -10,7 +10,8 @@ extends Control
 ## "Más rápido: <tool phrase>". What is carried short is dimmed, the speed-up tool never; a
 ## workbench row missing anything is dimmed, a build-site row never. Rows and the highlighted
 ## recipe's lines stay inside the panel: a list too long for it scrolls, keeping the highlighted
-## row on show. The arrows, D-pad up and
+## row on show. The rows leave room for the longest recipe's lines (cabos-sueltos), so moving the
+## highlight never moves a row. The arrows, D-pad up and
 ## down, the wheel (routed from RunHud) and the pointer move the highlight; interact (E, A) or a
 ## click chooses. A choice this peer can see is refused (a dimmed row, or a site of that recipe
 ## still unfinished) shows its line and keeps the list open; otherwise the craft request goes to
@@ -76,12 +77,15 @@ var _open: bool = false
 var _shaking: int = -1
 var _shake_s: float = 0.0
 var _recipes: Array[RecipeData] = []
-# The raft's state line and its fittings' line, over the rows in the raft's list.
+# The raft's state line and its fittings' lines (two at most), over the rows in the raft's list.
 var _heads: Array[Label] = []
 # One label per row on show: row label k shows recipe _first_row + k.
 var _rows: Array[Label] = []
 var _first_row: int = 0
 var _details: Array[Label] = []
+# cabos-sueltos "Rows stay put under the pointer": the most detail lines any listed recipe has, set
+# when the list opens; the rows leave that many lines free whichever recipe is highlighted.
+var _detail_room: int = 0
 # The body whose interact press this list holds, until interact is let go.
 var _held_body: PlayerBody = null
 # recetas-de-oficio: the oficio of the bound player this list listens to, or null.
@@ -176,6 +180,9 @@ func open_raft(at: Raft) -> void:
 func _start() -> void:
 	highlighted = 0
 	_first_row = 0
+	_detail_room = 0
+	for recipe: RecipeData in _recipes:
+		_detail_room = maxi(_detail_room, _detail_lines(recipe).size())
 	_hold()
 	_open = true
 	visible = true
@@ -194,7 +201,8 @@ func close() -> void:
 	closed.emit()
 
 
-## The raft's list's head lines (its state, then its fittings when it has any); none outside it.
+## The raft's list's head lines (its state, then its fittings on up to two lines when it has any);
+## none outside it.
 func head_texts() -> PackedStringArray:
 	var texts: PackedStringArray = []
 	for label: Label in _heads:
@@ -414,10 +422,13 @@ func _show() -> void:
 	var locale := _locale()
 	var head_lines: int = _show_head(locale)
 	var lines: Array[Array] = []
+	# cabos-sueltos: the room below the rows is the longest recipe's, not the highlighted one's, so
+	# moving the highlight (the pointer above all) never moves a row out from under the pointer.
+	var room: int = mini(_detail_room, PANEL_LINES - 1 - head_lines)
 	if not _recipes.is_empty():
 		lines = _detail_lines(_recipes[highlighted])
-		lines.resize(mini(lines.size(), PANEL_LINES - 1 - head_lines))
-	var shown: int = mini(_recipes.size(), PANEL_LINES - lines.size() - head_lines)
+		lines.resize(mini(lines.size(), room))
+	var shown: int = mini(_recipes.size(), PANEL_LINES - room - head_lines)
 	_first_row = clampi(_first_row, highlighted - shown + 1, highlighted)
 	_first_row = clampi(_first_row, 0, _recipes.size() - shown)
 	_rows = _pool(_rows, shown, true)
@@ -448,9 +459,8 @@ func _show_head(locale: String) -> int:
 	var texts: PackedStringArray = []
 	if is_instance_valid(raft):
 		texts.append(InteractPrompt.raft_state_line(raft, text, locale))
-		var fitted: String = InteractPrompt.raft_fittings_line(raft, text, locale)
-		if not fitted.is_empty():
-			texts.append(fitted)
+		# cabos-sueltos: four or more fittings wrap onto a second head line, whole.
+		texts.append_array(InteractPrompt.raft_fittings_lines(raft, text, locale, ROW_MAX_CHARS))
 	while _heads.size() < texts.size():
 		var label := Label.new()
 		label.size = Vector2(RECT.size.x - 2.0 * PADDING.x, LINE_HEIGHT)

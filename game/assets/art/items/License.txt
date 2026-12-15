@@ -99,3 +99,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: vhf.png (a dark grey handheld radio with a stubby antenna, a red knob, a green screen, a strip of masking tape across it and a speaker grille). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/vhf.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas oficio page icons (cabos-sueltos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: receta_suero.png (a white prescription slip with a red cross, ruled lines and a red stamp), cuaderno_maestra.png (a cream school notebook with a red margin, blue lines and spiral rings down its left side), cancionero.png (a landscape songbook page with a turned-down corner, staff lines and a note), manual_reservista.png (an olive-green booklet with a dark spine, a red star and a yellow band). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
