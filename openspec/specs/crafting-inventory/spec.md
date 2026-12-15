@@ -1317,3 +1317,107 @@ An effect of kind ADD_SKILL_LEVEL SHALL raise its subject's skill (`skill`) by `
 - **GIVEN** an item use whose one effect is ADD_SKILL_LEVEL of Navegación, amount 2
 - **WHEN** its effect line is read
 - **THEN** it reads "Navegación +2"
+
+### Requirement: What is left of a pick-up reaches every peer
+A pick-up the host lays SHALL carry its count to every client: with its spawn, so a player who joins or rejoins sees what is left rather than what was laid, and on every change the host makes, so a take that leaves some behind (a bag with room for part of it), a creature's theft from the ground and a piece burnt where it lies reach every peer. Clients never change the count themselves; the host stays the authority. With exactly 1 player the pick-up behaves as before: what fits goes in the bag and the rest stays on the ground.
+
+#### Scenario: Solo take that leaves some behind
+- **GIVEN** one offline player with room in their bag for one piece of driftwood, beside a pile of 3
+- **WHEN** they take from it
+- **THEN** they hold the piece and 2 stay on the ground
+
+#### Scenario: A client sees what is left
+- **GIVEN** a host and a client, and a pile of 3 driftwood the host laid
+- **WHEN** the client's player takes 1 with room for only that one
+- **THEN** the client's copy of the pile shows 2 within a few frames
+
+#### Scenario: A joiner sees what is left
+- **GIVEN** a host whose pile of 3 cocos is down to 1
+- **WHEN** a client joins
+- **THEN** the client's copy of the pile shows 1
+
+### Requirement: Digging in by hand
+While the hurricane is warned or blowing on the island, a player with nothing in hand SHALL be able to dig a pit with bare hands on beach or dune ground: a ground recipe that needs no capability and no tool, with the prompt "[E] Cavar Hueco a mano", a 12 s hold and 10 energy. It makes the same pit as the shovel-oar's (`hueco`): shade, hiding, a stash, and shelter from the hurricane. Before the hurricane is warned and after it has passed the recipe is not offered, so no other island and no other time gets pits without a shovel. The pit is host state that every client and a late joiner see, as the shovel's is. With exactly 1 player, offline, the lone player digs by the same rule.
+
+#### Scenario: Solo digs in with bare hands
+- **GIVEN** one offline player on the storm key's dune with nothing in hand, the hurricane warned
+- **WHEN** they hold interact 12 s
+- **THEN** the prompt read "[E] Cavar Hueco a mano", a pit stands on their cell and their energy is 10 lower
+
+#### Scenario: Not without a hurricane
+- **GIVEN** one offline player with nothing in hand on the sandbar's dune, and the same player on the storm key after the hurricane has passed
+- **WHEN** they look at the ground
+- **THEN** no hand-dug pit is offered
+
+### Requirement: Raw iguana
+Raw iguana (`iguana_raw`, the iguana's loot) SHALL be a food eaten in 2 s for 20 hunger (and the meal's energy), with the same 30% chance as raw hutía of poison that takes 20 health over 30 s. It weighs 1, stacks by 2, and cooks into cooked iguana (35 hunger, `docs/ITEMS.md`) in 25 s at a fire, so cooking it needs no recipe. The pot takes it as meat, as it takes raw hutía. A solo player catches, cooks and eats it alone.
+
+#### Scenario: Solo, raw or roasted
+- **GIVEN** one offline player holding 2 raw iguanas
+- **WHEN** they eat one raw, and the other's cooking is read
+- **THEN** the first gives 20 hunger with a 30% chance of the poison, and the other cooks into cooked iguana in 25 s at a fire, which gives 35 hunger and never poisons
+
+#### Scenario: Into the pot
+- **GIVEN** a pot on a lit fire and one offline player with a raw iguana in hand
+- **WHEN** they press
+- **THEN** the iguana goes in with the cook tag meat, as raw hutía does
+
+### Requirement: Pool water and boiled water
+A cup of pool water (`agua_de_piscina`) SHALL give 25 thirst and, with a 50% chance, the sickness raw meat gives (20 health over 30 s); it never revives. On a lit fire's sticks it becomes boiled water (`agua_hervida`) in 20 s, as raw food roasts. Boiled water gives 25 thirst with no risk and revives like the rain cup ("Fresh-water revives"), a solo player's last stand included. Both stack 4 to a slot and weigh 0.5. A solo player draws, boils and drinks alone.
+
+#### Scenario: Solo, boiling pool water
+- **GIVEN** exactly one offline player holding 2 cups of pool water beside a lit fire with empty sticks
+- **WHEN** they put the cups on the sticks and take them off 20 s later
+- **THEN** they hold 2 cups of boiled water and no pool water
+
+#### Scenario: Raw pool water can make the drinker sick
+- **GIVEN** a player at 50 thirst drinking a cup of pool water with the sick roll forced to come up
+- **WHEN** the drink is applied
+- **THEN** their thirst is 75 and they are sick, losing 20 health over the next 30 s
+
+#### Scenario: A solo last stand on boiled water, not on pool water
+- **GIVEN** one offline player in a last stand holding a cup of pool water and a cup of boiled water
+- **WHEN** they try the pool water on themselves, then the boiled water
+- **THEN** the pool water does nothing and stays in their bag, and the boiled water stands them up at 30 health
+
+### Requirement: An item names the word its sticks prompt says
+The sticks' prompt SHALL use the word the held item names for it; an item that names none reads "Asar:" ("Roast:") as before. Pool water names "Hervir:" ("Boil:"). Taking anything off the sticks still says "Quitar del fuego:" ("Take off the fire:"). The word follows the item in the player's hand, on every peer, and is the same for a lone player.
+
+#### Scenario: Boil, not roast
+- **GIVEN** a player holding a cup of pool water beside a lit fire with empty sticks
+- **WHEN** the sticks' prompt is read
+- **THEN** it reads "Hervir: Vaso de agua de piscina" in Spanish and "Boil: Pool water cup" in English, and with raw fish in hand it still reads "Asar:"
+
+### Requirement: The grapefruit and its steak
+The grapefruit (`toronja`, `docs/ITEMS.md` Food) SHALL be a food: eaten, it gives 5 hunger and takes 2 thirst ("Amarga"). Set on a lit fire's sticks it roasts in 20 s into the grapefruit steak (`bistec_toronja`), with no recipe, as raw fish does. The steak gives 8 hunger and 5 morale; the morale comes once a day for each player who eats one (a second steak the same day feeds and cheers nobody further). Neither carries a risk. A lone player eats and roasts them as a party does.
+
+#### Scenario: Solo, a grapefruit eaten
+- **GIVEN** one offline player at hunger 50 and thirst 50, drains stopped, with a grapefruit
+- **WHEN** they eat it
+- **THEN** their hunger is 55 and their thirst 48
+
+#### Scenario: Solo, the steak cheers once a day
+- **GIVEN** one offline player with two grapefruit steaks, morale 40, drains stopped
+- **WHEN** they eat both on the same day, and a third on the next day
+- **THEN** the first raises their morale to 45, the second leaves it at 45, and the third raises it to 50; each raises their hunger by 8
+
+#### Scenario: Solo, roasting a grapefruit
+- **GIVEN** one offline player at a lit fire with a grapefruit
+- **WHEN** they set it on the sticks and wait 20 s
+- **THEN** a grapefruit steak comes off the sticks
+
+### Requirement: The bicycle tube
+The bicycle tube (`camara_bici`, `docs/ITEMS.md` Materials) SHALL be a material (weight 1, stacks to 4) that does nothing on its own. At a workbench, any player SHALL make one inner tube from 2 bicycle tubes and 1 resin in 30 s ("Empatar cámaras de bici", `camaras_de_bici`). A lone player makes it as a party does.
+
+#### Scenario: Solo, two bicycle tubes make an inner tube
+- **GIVEN** one offline player at a workbench with 2 bicycle tubes and 1 resin
+- **WHEN** they make the recipe and the 30 s pass
+- **THEN** they hold 1 inner tube and no bicycle tube or resin
+
+### Requirement: An effect's limit
+An effect that names a limit SHALL fire at most once a day, once a run, or once per reader, as its limit says, for each player it lands on: the host keeps the claims in the run's record and skips the effect for a player who already claimed it within the limit, while the effects beside it still apply. An effect with no limit always fires. A lone player's effects are limited the same way.
+
+#### Scenario: Solo, a limited effect waits for the next day
+- **GIVEN** one offline player and an item whose use gives 5 morale limited to once a day
+- **WHEN** they use two of it on day 1 and one on day 2
+- **THEN** they gain 5 morale on day 1 and 5 on day 2

@@ -170,3 +170,47 @@ A carried heavy find that comes within reach of an unfinished build site or raft
 - **GIVEN** a battery within 2 tiles of the built raft, a motor beside it and a drum far away, on island 3
 - **WHEN** the route starts and the party lands on island 4
 - **THEN** the battery alone is gone from island 3 and lies within a tile and a half of island 4's raft site
+
+### Requirement: Walking through mangrove
+On a mangrove cell the player SHALL move at half their land speed in every posture (walking 2 tiles/s, running 3, crouching 1, crawling 0.5), with the same energy per second as on sand, and stay hidden in any posture. A sunstroke's speed factor applies on top. The host and every client compute it from the same terrain, so a client's prediction agrees with the host. Hardwood hammock is walked at full speed. With exactly 1 player, offline, nothing differs.
+
+#### Scenario: Solo walks the roots
+- **GIVEN** a 1-player run, offline, a player with energy 50 walking upright on mangrove
+- **WHEN** they walk for 4 s
+- **THEN** they moved 8 tiles, their stealth state is hidden and energy is still 50
+
+#### Scenario: Running in the roots
+- **GIVEN** a player with energy 50 on mangrove
+- **WHEN** they hold run for 10 s
+- **THEN** energy is 45 and they moved 30 tiles
+
+### Requirement: Falling off a cliff
+A player whose step takes them from a cliff cell onto a water cell SHALL fall: the host takes `cliff_fall_health` (10) of their health once, with the cause `fall`, and the player is in the water, swimming. Every peer moves the body the same way; only the host harms it and counts the fall, and it tells every other peer, so the falling player's screen shows one line on the notice row and a splash, once a fall, however often a client replays its own steps; every peer sees the health it shows. A body that is down, captive, dragged or riding takes no step and never falls. With exactly 1 player, offline, nothing differs.
+
+#### Scenario: Solo walks off a cliff
+- **GIVEN** a 1-player run, offline, a player with health 100 on a cliff cell beside deep water
+- **WHEN** they walk off the cliff into the water
+- **THEN** their health is 90, the cause recorded is `fall`, they are swimming, and walking along the cliff top harmed them nothing
+
+#### Scenario: A client falls
+- **GIVEN** a host and a client on the rocky key, the client's player on a cliff cell beside deep water
+- **WHEN** the client's player walks off the cliff
+- **THEN** the host takes 10 health from that player once, the client's screen shows the same health, and the client's notice row shows the fall line once
+
+### Requirement: The hurricane's wind
+While the hurricane blows (weather-daynight "Hurricane boss"), every player who is exposed SHALL be pushed downwind by the hurricane's wind (1 tile a second, from the east toward the west), added to the velocity of their own movement on land and in the water, in every posture and whether or not they move; a player is exposed unless they stand on a roofed cell or in a pit that is not under water, or are downed, a captive, dead, aboard a vessel or riding a crossing. The push does not move a player into anything their own movement could not step into. The host applies it in its simulation of every player, and each client applies the same push to its own predicted player from the synced weather, the island's ground and the synced pits, so the owner's prediction agrees with the host. With exactly 1 player, offline, the lone player is pushed by the same rule.
+
+#### Scenario: Solo leans into the wind
+- **GIVEN** one offline player standing still on open scrub when the hurricane is blowing
+- **WHEN** a second passes
+- **THEN** they have moved about one tile west; walking east they make about three tiles in a second, walking west about five
+
+#### Scenario: A pit holds them
+- **GIVEN** one offline player standing in a pit on dry dune while the hurricane blows
+- **WHEN** a second passes
+- **THEN** they have not moved
+
+#### Scenario: The client's prediction agrees
+- **GIVEN** a host and a client on the storm key while the hurricane blows, the client standing still on open sand
+- **WHEN** two seconds pass
+- **THEN** the client's predicted position and the host's position for that player differ by no more than the movement sync's usual tolerance

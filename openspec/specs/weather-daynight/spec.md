@@ -41,9 +41,9 @@ A day SHALL last 12 real minutes: dawn 1, day 5, dusk 1, night 5. One in-game ho
 - **THEN** the time of day does not change until they resume, and then it runs again from where it stopped
 
 ### Requirement: Weather states
-The manager SHALL hold one of: calm (scorching), trade-wind, squall, fog, hurricane. Transitions other than the squall are rolled per phase with chain-based weights; the squall comes from the squall pressure (see "Squall pressure"); a squall is announced 60 s early by a dark horizon line; a hurricane is announced one day early by an NPC.
+The manager SHALL hold one of: calm (scorching), trade-wind, squall, fog, hurricane. Transitions other than the squall are rolled per phase with chain-based weights; the squall comes from the squall pressure (see "Squall pressure"); a squall is announced 60 s early by a dark horizon line; the hurricane is never rolled and comes only on the storm key, warned from the party's landing (see "Hurricane boss").
 
-Until chains exist calm is the only weather in the phase roll. When a phase begins and the weather is calm with nothing warned, the host picks the next weather among the `WeatherData` states whose trigger is the phase roll and that are allowed in that phase, by their roll weight; a state whose trigger is the pressure is never picked. A squall, however it began, is warned at once (`weather_warned`, the horizon line shows), starts 60 s later, lasts 2 real minutes and is followed by the trade wind for 180 s and then calm (tarp-sail); no roll happens while a squall is warned or running. `weather_changed` is emitted on every change; what a squall does to fires, rafts, patrols and morale belongs to the capabilities that listen for it. Weather works the same with exactly 1 player.
+When a phase begins and no weather is warned or still running its duration, the host picks the next weather among the `WeatherData` states whose trigger is the phase roll and that are allowed in that phase, by their weight for the chain family of the island the run is on (el-alisio): a state that lists chain families rolls only on those, and its family weight, where its data names the family, replaces its roll weight. With no island known (no run, or a client) every state rolls at its roll weight and a state limited to chain families does not roll. A state whose trigger is the pressure is never picked. Calm and the trade wind are in the phase roll. A squall, however it began, is warned at once (`weather_warned`, the horizon line shows), starts 60 s later, lasts 2 real minutes and is followed by the trade wind for 180 s and then calm (tarp-sail); no roll happens while a weather is warned or running, a squall or the hurricane included. `weather_changed` is emitted on every change; what a squall does to fires, rafts, patrols and morale belongs to the capabilities that listen for it. Weather works the same with exactly 1 player.
 
 #### Scenario: Squall warning
 - **GIVEN** the squall pressure breaks
@@ -64,6 +64,16 @@ Until chains exist calm is the only weather in the phase roll. When a phase begi
 - **GIVEN** the shipped calm and squall
 - **WHEN** 40 phases begin in calm weather with the pressure standing still
 - **THEN** no squall is warned
+
+#### Scenario: The roll leans by chain
+- **GIVEN** the shipped weather
+- **WHEN** the day phase's roll is weighed on a reef, on the coast cay, on the first sandbar and with no island known
+- **THEN** the trade wind's chance is 1 in 4 on the reef, 0.25 in 3.25 on the coast cay, and none on the sandbar or with no island; on the dawn, dusk and night rolls it is none everywhere
+
+#### Scenario: No roll during the hurricane
+- **GIVEN** the hurricane warned on the storm key, and later blowing
+- **WHEN** a new phase begins in each case
+- **THEN** no weather is rolled and no squall is warned
 
 ### Requirement: Effects
 Each state SHALL apply the effects in `docs/GAME_DESIGN.md` §5 (heat multipliers, sail availability, fire extinguish, visibility, patrol behavior).
@@ -97,12 +107,47 @@ The tide SHALL be low or high as a pure reading of the day clock: it turns at th
 - **THEN** one problem is listed
 
 ### Requirement: Hurricane boss
-On the storm key, the hurricane SHALL run a scripted night: wind pushes entities 1 tile/s, water rises 3 tiles over 2 minutes, unsecured structures and items are destroyed, players behind the dune or inside the family house take no damage. After it, the wreck field respawns resources ×3.
+On the storm key (`storm_family`) the hurricane SHALL be the island's boss, a scripted storm run by the host on the one sky, the same for 1 to 4 players. When the party lands, the host warns the hurricane (`huracan`): it comes in after its warning (150 s), blows for its duration (240 s) and is followed by the trade wind (180 s), then calm. Every peer reads the warning and the storm from the synced weather (the weather sync carries the warning and the time left), so a client and a joiner, even one who joins mid-storm, see the same storm. The hurricane is never rolled and never comes on another island. While it is warned or blowing no other weather starts.
+
+While it blows:
+- **The dark.** The island is as dark as night under the storm's tint, whatever the clock says; the fire's pool and a player's own sight still light it.
+- **The wind** pushes every exposed player downwind (player-movement "The hurricane's wind").
+- **The harm.** Every exposed player loses health (survival-meters "The hurricane's harm").
+- **The surge.** The sea climbs the island's land by rings, a ring being the land cells at the same Chebyshev distance from the island's built water: ring 1 at 40 s, ring 2 at 80 s and ring 3 at 120 s into the storm ("water rises 3 tiles over 2 minutes"), and goes back down, ring 3 at 180 s, ring 2 at 210 s and ring 1 at 240 s, when the storm ends. A flooded cell is shallows on every peer for movement and drawing while it is under; a player on it wades or swims, a pit on it shelters no one, a lit fire on it goes out and a pick-up lying on it is swept away (gone, on every peer). When the water goes down the cell is the ground it was (the tide band follows the tide again).
+- **What breaks.** When it comes in, every lit fire goes out (roofed or not), the host tears away every solar still and rain catcher (gone, on every peer, what they held with them), and smashes a raft that is not tied down (escape-routes "Tying the raft down"); a tied raft loses the hurricane's damage to a tied raft. Things lying on the ground stay unless the surge reaches them.
+- **Shelter.** A player standing on a roofed cell (the family's house) or in a pit that is not under water is sheltered: no wind, no harm.
+
+When it passes (the trade wind comes in), the host lays again every pick-up of the island that refills after a squall, as a squall's end does, and lays every pick-up that refills after the hurricane (the wreck field's) at three times its laid count. The sea is closed to launches from the landing until the hurricane has passed (escape-routes "The sea closed by the hurricane"). A run that reaches the storm key again by a restart of the island gets its hurricane again. With exactly 1 player, offline, the lone player is warned, shelters, and waits it out the same way; nothing needs a teammate.
 
 #### Scenario: Sheltered behind the dune
-- GIVEN the hurricane night has started with players behind the dune
-- WHEN 2 minutes pass
-- THEN the water has risen 3 tiles and those players have taken no damage
+- **GIVEN** the hurricane night has started with players standing in pits dug in the dune
+- **WHEN** 2 minutes pass
+- **THEN** the water has risen 3 tiles and those players have taken no damage
+
+#### Scenario: Solo waits the hurricane out in a pit
+- **GIVEN** one offline player who has just landed on the storm key
+- **WHEN** they dig a pit in the dune and stand in it from 140 s after the landing until the hurricane has passed
+- **THEN** the hurricane came in 150 s after the landing and blew 240 s; their health never fell from the storm; the trade wind followed; and the wreck field lies laid at three times its count
+
+#### Scenario: Out in the open
+- **GIVEN** one offline player standing on open scrub when the hurricane comes in
+- **WHEN** the storm blows
+- **THEN** they are pushed downwind and lose health every second they stay exposed, and a player who stays out the whole storm from full health dies of *el ciclón*
+
+#### Scenario: The surge climbs and falls
+- **GIVEN** the hurricane blowing on the storm key
+- **WHEN** 120 s have passed, and later when the storm ends
+- **THEN** at 120 s every land cell within 3 tiles of the built water is shallows and a fire lit on one of them is out; at the end every one of them is its own ground again
+
+#### Scenario: A joiner during the storm
+- **GIVEN** a host and a client on the storm key, 100 s into the hurricane, and a second client joining
+- **WHEN** the joiner's island loads
+- **THEN** it reads the hurricane blowing with the host's time left, its ground floods the rings the host's has, and it is pushed and sheltered by the same rules
+
+#### Scenario: Never on another island
+- **GIVEN** a run on a reef, a lighthouse key or the final bar
+- **WHEN** the party lands and stays there
+- **THEN** no hurricane is warned or blows
 
 ### Requirement: Weather sync
 Weather state and phase SHALL be host-authoritative and synced to clients on change and on join.
@@ -156,7 +201,7 @@ A run started from the game shell (solo, host or joined client) SHALL run on the
 - **THEN** the host's clock starts, and the client's session holds the same sky with weather rolls off, its clock runs between the host's resyncs (which only correct drift) and a client joining mid-run keeps the host's time of day
 
 ### Requirement: Weather label
-While the weather is not a clear one, each peer's HUD SHALL show that weather's name from its data, in the session's language, in a small window of its own inside the day phase's band, overlapping no other HUD element: meters, day phase, teammates, compass needle, sign note, note label or crossing HUD. Clear weather shows none, and a new weather needs no script. The label only reads the sky. A solo player sees the same label.
+While the weather is not a clear one, each peer's HUD SHALL show that weather's name from its data, in the session's language, in a small window of its own inside the day phase's band, overlapping no other HUD element: meters, day phase, teammates, compass needle, sign note, note label or crossing HUD. A clear weather in which sails work (the trade wind) names itself in the same window while no squall forecast is shown (el-alisio); any other clear weather shows none, and a new weather needs no script. The label only reads the sky. A solo player sees the same label.
 
 #### Scenario: A solo player sees the squall named
 - **GIVEN** one offline player on the sandbar, language Spanish, in calm weather
@@ -178,6 +223,16 @@ While the weather is not a clear one, each peer's HUD SHALL show that weather's 
 - **WHEN** its Spanish and English names are measured in the HUD's glyphs
 - **THEN** each fits inside the weather window
 
+#### Scenario: The trade wind names itself
+- **GIVEN** one offline player, language Spanish, in calm weather
+- **WHEN** the trade wind starts with no squall forecast, and later gives way to calm
+- **THEN** while it blows the weather window shows "Brisa" ("Trade wind" in English, inside the day phase's band), and once calm returns the window is hidden
+
+#### Scenario: The forecast outranks the wind
+- **GIVEN** the trade wind blowing
+- **WHEN** a squall is forecast
+- **THEN** the weather window reads the forecast's hint, and the squall's name once it falls
+
 ### Requirement: A readable night and dusk
 The day-cycle tints SHALL keep the world readable: at night the scene is dark, under half the day's brightness, but bright enough that the sand and the sea keep their value steps under the fire's pool; at dusk the tinted deep and shallow water stay blue, with blue their strongest channel, rather than teal. The tints stay provisional data (`docs/GAME_DESIGN.md` §5), and no rule reads them but the drawing. With exactly 1 player, offline, the night and dusk look the same.
 
@@ -197,7 +252,7 @@ The day-cycle tints SHALL keep the world readable: at night the scene is dark, u
 - **THEN** it is the night colour from the day-cycle data times calm's tint
 
 ### Requirement: Squall pressure
-The host SHALL keep a hidden squall pressure for the run. It starts at 0 when a run starts and does not rise for the data's grace time (240 s). After that it rises every second in which no weather is warned and no squall is falling, by the data's rise for the number of islands reached (0.14 a second on the first island up to 0.24 on the sixth and after). When it reaches its goal, a value between the data's two bounds (80 and 120) picked from the run seed and the squall's number, the squall is warned exactly as a rolled weather would be. When a squall starts, whatever began it, the pressure returns to 0 and does not rise for the data's rest time (180 s) of open sky after the squall. So a run always gets a squall, never one at its start and never two in a row, and two runs with the same seed and the same journey get their squalls at the same times. A new run resets it. While weather rolls are off (`rolls_enabled` false: a client, or a test that freezes the weather) the pressure does not move. With exactly 1 player, offline, the pressure runs the same on the one sky; no rule here needs a teammate.
+The host SHALL keep a hidden squall pressure for the run. It starts at 0 when a run starts and does not rise for the data's grace time (240 s). After that it rises every second in which no weather is warned and no storm is falling (a squall, or the hurricane on the storm key), by the data's rise for the number of islands reached (0.14 a second on the first island up to 0.24 on the sixth and after). When it reaches its goal, a value between the data's two bounds (80 and 120) picked from the run seed and the squall's number, the squall is warned exactly as a rolled weather would be. When a storm starts (a squall, whatever began it, or the hurricane), the pressure returns to 0 and does not rise for the data's rest time (180 s) of open sky after the storm. So a run always gets a squall, never one at its start and never two in a row, and two runs with the same seed and the same journey get their squalls at the same times. A new run resets it. While weather rolls are off (`rolls_enabled` false: a client, or a test that freezes the weather) the pressure does not move. With exactly 1 player, offline, the pressure runs the same on the one sky; no rule here needs a teammate.
 
 #### Scenario: Solo always gets a squall, never at the start
 - **GIVEN** one offline player starting a run on the first island, for each of several run seeds
@@ -228,6 +283,11 @@ The host SHALL keep a hidden squall pressure for the run. It starts at 0 when a 
 - **GIVEN** a sky with weather rolls off
 - **WHEN** over an hour passes
 - **THEN** the pressure is still 0, nothing was forecast or warned and the weather is calm
+
+#### Scenario: The hurricane rests the pressure
+- **GIVEN** a pressure near its goal when the hurricane is warned on the storm key
+- **WHEN** the hurricane is warned, blows and passes
+- **THEN** no squall is warned before the hurricane has passed and the rest time after it has gone by, and the pressure is 0 when the hurricane starts
 
 ### Requirement: Squall forecast
 A squall SHALL be forecast before its horizon line. When the pressure is within the data's forecast lead (90 s) of breaking at its current pace, the sky's forecast flag goes up and `weather_forecast` is emitted once; the flag stays up through the warning and goes down when the squall starts. On every peer, when the flag goes up, that peer's own player, if standing, says one of the data's handwritten lines (4 to 6, Spanish with English beside, in Cuban voice) in a bubble only that peer sees, in the session's language and never the same line twice running; a peer whose player cannot speak (downed, in a last stand, dead) reads the short hint on the notice row instead. A quiet rumble plays once. While the flag is up and the weather is clear, the HUD's weather window reads the hint ("Viene agua" / "Rain coming"); once the squall falls it reads the squall's name. Nothing is said while a screen covers the run. The forecast is drawing and sound only: it changes no meter and nothing in the simulation. With exactly 1 player, offline, the one player says the line; nothing here needs a teammate.
@@ -316,14 +376,166 @@ The cells the tide uncovers SHALL be drawn by the island's own terrain art: as b
 - **THEN** the band is drawn as it was before the ebb
 
 ### Requirement: Trade wind after the squall
-The trade wind (`brisa`) SHALL be a `WeatherData` state that is never picked by the phase roll: every squall SHALL be followed by it for 180 s, and it by calm. In the trade wind sails work, heat rises at ×1 and the sky is clear. The same holds with exactly 1 player.
+The trade wind (`brisa`) SHALL be a `WeatherData` state that follows every squall for 180 s, and that the phase roll may also pick at the start of the day phase (08:00) on the chains whose families its data weighs: the reef at 1 and the coast cay at 0.25, against calm's 3; the first sandbar never rolls it (el-alisio). However it begins, it blows 180 s and is followed by calm. In the trade wind sails work, heat rises at ×1 and the sky is clear. The same holds with exactly 1 player.
 
 #### Scenario: The wind the squall leaves
 - **GIVEN** a squall running
 - **WHEN** it ends
 - **THEN** the weather is the trade wind, and 180 s later calm
 
-#### Scenario: Never rolled
-- **GIVEN** the shipped weather
-- **WHEN** a phase begins in calm weather
+#### Scenario: A reef morning
+- **GIVEN** one offline player's run on a reef whose seed's dice for that morning fall in the trade wind's share, in calm with nothing warned
+- **WHEN** the day phase begins at 08:00
+- **THEN** the weather is the trade wind, and 180 s later calm
+
+#### Scenario: Never on the sandbar's roll
+- **GIVEN** a run on the first sandbar in calm weather
+- **WHEN** any phase begins, on any day
 - **THEN** the trade wind is never the roll
+
+### Requirement: Phase rolls repeat with the run seed
+Once a run has started, each phase roll on the host SHALL draw from dice of its own, seeded by the SHA-256 of the run seed, the day, the phase and the islands reached, so two runs with the same seed and the same journey get the same weather at the same times and no other system's draws move it. A weather cycle that was never given a run seed draws from its own generator. Clients never roll. With exactly 1 player, offline, the one player's run rolls the same way; no rule here needs a teammate.
+
+#### Scenario: Same seed, same mornings
+- **GIVEN** two runs with the same seed on the same reef
+- **WHEN** the day phase begins on each of their first ten days
+- **THEN** each morning brings the same weather in both runs
+
+#### Scenario: The roll's own dice
+- **GIVEN** a run seed, a day, the day phase and an island
+- **WHEN** that roll is made after different numbers of draws by the cycle's own generator
+- **THEN** it brings the same weather each time
+
+### Requirement: The last tide
+On an island whose chain's land is submerged at high tide (`ChainData.submerged_at_high_tide`), the island's tide keeper SHALL flood the land instead of turning the day's tide: the island has no tide band and no chamber; each land cell's ring is its Chebyshev distance to the nearest water of the built terrain; at the steps `TideTuning.flood_at` lists, as fractions of the chain's `time_limit_s` counted from the island's furnishing on the host's own clock (which stops while the tree is paused), step k of n turns every land cell of ring k or less into shallows on the live ground, and the last step turns every land cell. The built layout's terrain never changes. The host sends each step to every client and to a joiner with its join state, and every peer applies it to its own live ground, so bodies, the terrain art and the creatures' grids follow. On the host a lit fire on a flooded cell goes out. Pick-ups stay where they lie. A player on a flooded cell swims. With exactly 1 player offline the steps come by the same clock and nothing is sent.
+
+#### Scenario: The bar floods ring by ring
+- **GIVEN** a final bar, 1 player offline, the shipped steps (0.5, 0.75, 1.0) of 360 s
+- **WHEN** 179 s, then 181 s, then 271 s, then 361 s have passed since the island was furnished
+- **THEN** no sand is under water at 179 s; at 181 s every ring 1 cell is shallows and every other sand cell is beach; at 271 s rings 1 and 2 are shallows; at 361 s no beach is left on the live ground, and the built terrain still has all its sand
+
+#### Scenario: A paused tree holds the tide
+- **GIVEN** a solo player on a final bar, 100 s after landing
+- **WHEN** the run menu pauses the tree for 300 s of wall time
+- **THEN** the tide's clock still reads 100 s and no ring has flooded
+
+#### Scenario: A fire goes out under the tide
+- **GIVEN** a lit fire on a ring 1 cell of a final bar, on the host
+- **WHEN** the first step floods ring 1
+- **THEN** the fire is out
+
+#### Scenario: A client reads the host's flood
+- **GIVEN** a host and a client on a final bar
+- **WHEN** the host's tide reaches its second step
+- **THEN** the client's live ground has rings 1 and 2 under water and the same cells as the host's
+
+#### Scenario: Other islands keep the day's tide
+- **GIVEN** a reef island and a rocky key
+- **WHEN** their tide keepers are made
+- **THEN** each has its tide band and turns with the day clock, and neither floods
+
+### Requirement: Lightning comes with the storm key's storms
+Lightning SHALL be a weather hazard (`rayos`) that comes with the storms its data lists (the hurricane and the squall), only on islands of the chain families it lists (the storm key). From 30 s before such a storm comes in until it passes, the host strikes once every 9 to 15 s (12 s, a quarter either way), on dice of its own seeded by the run seed and the island, so the same run strikes at the same seconds. No other island ever gets it. With exactly 1 player, offline, the same rule holds.
+
+#### Scenario: The hurricane brings lightning
+- **GIVEN** one offline player landing on the storm key
+- **WHEN** the hurricane is warned and comes in 150 s later
+- **THEN** no strike falls in the first 120 s of the warning, the first strike is marked between 9 and 15 s after the strikes begin, and strikes keep falling 9 to 15 s apart until the hurricane passes, then stop
+
+#### Scenario: A squall elsewhere is only a squall
+- **GIVEN** a squall that comes in on a reef island
+- **WHEN** it runs its course
+- **THEN** no strike is marked or falls
+
+#### Scenario: Same run, same strikes
+- **GIVEN** two runs on the same seed and a third on another, each on the storm key with one player sheltered
+- **WHEN** each hurricane runs its course
+- **THEN** the first two strike at the same seconds and the third at others
+
+### Requirement: A strike seeks the tallest point near a player out in the storm
+Each strike SHALL pick, by the host's dice, one exposed player: on the island, on their feet, under no roof and in no dry pit, not crouched and not diving. If a standing POI that draws lightning (the casuarina grove) stands within 3 tiles of them, the bolt goes to that POI; otherwise it goes to where the player stands. With nobody exposed, the bolt goes to such a POI if the island has one, else to open land at least 6 tiles from every player.
+
+#### Scenario: The player is the tallest point
+- **GIVEN** one offline player standing on open sand during the hurricane, 10 tiles from the grove
+- **WHEN** a strike is marked
+- **THEN** it is marked where the player stands
+
+#### Scenario: The grove draws the bolt
+- **GIVEN** one offline player standing 2 tiles from the casuarina grove during the hurricane
+- **WHEN** a strike is marked
+- **THEN** it is marked on the grove, not on the player
+
+#### Scenario: Nobody out
+- **GIVEN** every player in the family's house during the hurricane
+- **WHEN** a strike is marked
+- **THEN** it is marked on the grove, and no player loses health when it falls
+
+#### Scenario: A crouched player is not picked
+- **GIVEN** two players out in the hurricane, one crouched and one standing
+- **WHEN** a strike is marked
+- **THEN** it is marked where the standing player is
+
+### Requirement: A strike is marked before it falls
+Every strike SHALL be marked on the ground at its spot, on every peer, for the hazard's tell (1.5 s) before the bolt falls there. The bolt falls on the marked spot whoever has moved since. A player who steps more than a tile away, crouches or reaches shelter in that time is not struck.
+
+#### Scenario: Stepping away
+- **GIVEN** one offline player out in the hurricane, with a strike marked at their feet
+- **WHEN** they walk 2 tiles away before the tell ends
+- **THEN** the bolt falls on the marked spot and they keep their health
+
+#### Scenario: The mark is the warning
+- **GIVEN** a strike marked during the hurricane
+- **WHEN** 1.4 s pass
+- **THEN** the bolt has not fallen, and it falls by 1.5 s
+
+### Requirement: Stay low
+When a bolt falls, every exposed player standing within a tile of its spot SHALL be struck (survival-meters "The lightning's harm"). A player who is crouched or diving, or who is sheltered, SHALL NOT be struck, however close. A downed player is never struck.
+
+#### Scenario: Crouching under the mark
+- **GIVEN** one offline player with a strike marked at their feet
+- **WHEN** they crouch before the tell ends and stay crouched while it falls
+- **THEN** they keep their health
+
+#### Scenario: Standing under the mark
+- **GIVEN** one offline player with 100 health and a strike marked at their feet
+- **WHEN** they stand still until it falls
+- **THEN** they have 80 health and the cause of the loss is `lightning`
+
+#### Scenario: Under the trees
+- **GIVEN** one offline player standing beside the casuarina grove when a strike marked on the grove falls
+- **WHEN** the bolt falls
+- **THEN** they lose 20 health
+
+### Requirement: Lightning on every peer
+The host SHALL decide every strike and tell every client when it is marked and when it falls, so each peer marks and draws the same spot at the same moment. A client's crouch counts as the host reads it from the client's movement. A peer that joins mid-storm sees the strikes from then on and none from before. With exactly 1 player, offline, nothing is sent.
+
+#### Scenario: A client sees the host's strike
+- **GIVEN** a host and a client on the storm key during the hurricane, the client's player out on the sand
+- **WHEN** a strike is marked at the client's player and falls
+- **THEN** the client marks and draws it at the same spot, and the client's player loses 20 health on both peers
+
+#### Scenario: A crouched client
+- **GIVEN** the same, with the client's player crouched when the bolt falls
+- **WHEN** the bolt falls
+- **THEN** the client's player keeps their health on both peers
+
+### Requirement: A strike that falls close is said once
+The first bolt that falls within 6 tiles of a player on an island SHALL make that player say, once on that island, a line that teaches the counter ("¡Ñó, cayó cerquita! Pa'l piso, pa'l piso." / "Ñó, that one landed close! Get down, get down."), over their head on their own peer only, or on the notice row when they cannot speak.
+
+#### Scenario: Once on the island
+- **GIVEN** one offline player out in the hurricane
+- **WHEN** three bolts fall within 6 tiles of them
+- **THEN** they say the line once
+
+### Requirement: The last tide on a variant
+An island whose chain is submerged at high tide SHALL flood by rings whatever its ground: on the buoy the sea climbs the deck from its rim as it climbs the bar from its edge, so the rim goes under at the first step (180 s), all but the middle at the second (270 s), and the whole deck at the last (360 s), when the raft leaves. A variant MAY carry its own lines and weather-window hints for the steps. Where it carries them, each player says the variant's line and the weather window shows the variant's hint at each step, and otherwise the tuning's. With exactly 1 player, offline, the same steps come at the same times and are said by that player.
+
+#### Scenario: Solo, the deck floods
+- **GIVEN** exactly one offline player on a pinned buoy
+- **WHEN** 180 s, then 270 s, then 360 s pass on the host's clock from the landing
+- **THEN** the deck's rim reads as shallows after the first step, every deck cell but the middle after the second, and at the last the raft leaves with the player on board
+
+#### Scenario: The buoy's own lines
+- **GIVEN** a buoy's first flood step
+- **WHEN** it comes
+- **THEN** the player's line and the weather window's hint are the buoy's (about the swell over the deck), not the bar's

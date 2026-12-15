@@ -861,7 +861,7 @@ The HUD SHALL show the run's progress in one thin dark row at (152,20) to (380,3
 #### Scenario: The last island
 - **GIVEN** a solo run, offline, with exactly 1 player who has reached island 6
 - **WHEN** the HUD is drawn
-- **THEN** the row reads "Milla 66 de 90", pips 1 to 5 are reached and pip 6 is the current one
+- **THEN** the row reads "Milla 70 de 90", pips 1 to 5 are reached and pip 6 is the current one
 
 #### Scenario: Halfway through a crossing
 - **GIVEN** a solo player, offline, with exactly 1 player, halfway through the crossing that leaves island 3
@@ -1044,7 +1044,7 @@ The run menu's "Libreta" SHALL open a paper page inside the 640×360 view with t
 #### Scenario: The route names the acts and land
 - **GIVEN** the shipped journey
 - **WHEN** the page opens
-- **THEN** the route labels six stops "Milla 0", "Milla 6", "Milla 20", "Milla 35", "Milla 50" and "Milla 66", names "La costa", "El arrecife" and "La corriente" beside their stretches, and ends on "Milla 90 · Tierra"
+- **THEN** the route labels six stops "Milla 0", "Milla 6", "Milla 20", "Milla 35", "Milla 52" and "Milla 70", names "La costa", "Los cayos" and "La corriente" beside their stretches, and ends on "Milla 90 · Tierra"
 
 #### Scenario: At sea
 - **GIVEN** a player halfway through the crossing that leaves island 3
@@ -1592,3 +1592,208 @@ On a secret island (the hidden cay) the charts SHALL chart nothing: its map fill
 - **GIVEN** one offline player carrying the map with no north and no charts
 - **WHEN** the map looks on a reef
 - **THEN** only the cells round the player are known
+
+### Requirement: Telling the last tide
+On an island that floods (weather-daynight "The last tide") the HUD SHALL tell the tide: the tide mark beside the clock shows the water rising, one pip lit for each step still to come and the arrow and pips orange once the last step is next; when a step comes, this peer's own player says the step's line in a bubble only this peer sees (or, with no standing player of its own, the notice row shows the step's hint), once per step; while a step holds the weather window shows its hint. On such an island the norte's lines are not said (the norte's effects still apply). Every peer reads its own keeper; nothing is sent for it. With exactly 1 player offline the same.
+
+#### Scenario: Solo hears the tide rise
+- **GIVEN** a solo player on a final bar
+- **WHEN** the first step floods ring 1
+- **THEN** the player's bubble says the first step's line once, the weather window shows the first step's hint and the tide mark lights two pips
+
+#### Scenario: The norte keeps quiet on the bar
+- **GIVEN** a solo player on a final bar whose norte level rises to 1
+- **WHEN** the HUD reads it
+- **THEN** no norte line is said
+
+### Requirement: Telling the hurricane
+On the storm key each peer's HUD SHALL tell the hurricane from the synced weather: while it is warned the weather window reads "Ciclón" with the time left before it comes in (minutes and seconds), and while it blows "Ciclón" with a boss bar of the time it has left; this peer's own player says a line in a bubble only this peer sees when the hurricane is warned (on landing), when it comes in and when it passes (or, with no standing player of its own, the notice row shows the line's short hint). A refused launch shows the rough-sea line. Drawing only: nothing is sent for it. With exactly 1 player, offline, the lone player's HUD tells the same.
+
+#### Scenario: Solo reads the countdown
+- **GIVEN** one offline player 30 s after landing on the storm key
+- **WHEN** the HUD is drawn
+- **THEN** the weather window reads "Ciclón 2:00" and the player said the warning line once
+
+#### Scenario: The storm's bar
+- **GIVEN** one offline player 60 s into the hurricane
+- **WHEN** the HUD is drawn
+- **THEN** a boss bar named "El ciclón" stands three quarters full
+
+### Requirement: The hurricane in the album and the libreta
+The hurricane (`el_ciclon`) SHALL be a kind of the album and of the apuntes like every creature, though it has no body to stand within sight: this peer's player sees it the first time ever it blows on the island they stand on (the album keeps it and the player says its sight line once, as for any kind), and watches it, for the apuntes table's seconds unbroken, standing still or crouched on a sheltered cell (a roofed cell or a pit not under water) while it blows; its entry is then written in the libreta. A warning is not the hurricane, and out in the open it is not watched. Local only, as the album and the apuntes are: nothing is sent. With exactly 1 player, offline, the lone player sees it and writes it the same way.
+
+#### Scenario: Solo sees it blow and writes it from the roof
+- **GIVEN** one offline player on the storm key who has never seen the hurricane
+- **WHEN** the hurricane is warned, then comes in, and the player stands in the open for 12 s, then still under the family's roof for 10 s
+- **THEN** the album keeps it only once it blows, the sight line is said once, nothing is written from the open and its libreta entry is written from the roof
+
+### Requirement: Telling a chain variant
+When this peer's island is a chain variant with a landing line, this peer's own player SHALL say that line once in a bubble only this peer sees (or, with no standing player of its own, the notice row shows it). A standard island says nothing. A peer that joins on a variant island hears it on joining. The map page names the island by the variant's name. Drawing only: nothing is sent for it. With exactly 1 player, offline, the lone player says it.
+
+#### Scenario: Solo lands in the dark
+- **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, variant `apagado`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says "Esa casa 'tá a oscuras... Aquí no queda nadie." once, and the map page names the island "El faro a oscuras"
+
+#### Scenario: The standard lighthouse says nothing
+- **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, the standard variant
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** no variant line is said
+
+#### Scenario: Nobody standing to say it
+- **GIVEN** a peer whose own player cannot speak (dead, downed or lying at 0 health) when its island turns out to be the dark lighthouse
+- **WHEN** the HUD steps
+- **THEN** the notice row shows the line and no bubble is drawn
+
+### Requirement: The broken well's prompt
+At a broken well the interact prompt SHALL say what it needs: with a rope in the player's inventory "Amarrar soga nueva al cubo" ("Tie a new rope to the bucket") with the hold's ring, and without one "Falta una soga para el pozo" ("Needs a rope for the well"), on which a press does nothing. Once the well is fixed the prompt is the lighthouse well's own. With exactly 1 player, offline, the lone player reads the same.
+
+#### Scenario: Solo reads what the well needs
+- **GIVEN** a 1-player run, offline, at the broken well of the dark lighthouse with no rope
+- **WHEN** the prompt is drawn, then the player picks up a rope and it is drawn again
+- **THEN** it reads "Falta una soga para el pozo" first and "Amarrar soga nueva al cubo" with the hold's ring after
+
+#### Scenario: Fixed, it draws
+- **GIVEN** the dark lighthouse's well fixed
+- **WHEN** a player stands at it with the bucket up
+- **THEN** the prompt is the lighthouse well's draw
+
+### Requirement: The route's forks
+The libreta page's route SHALL mark every fork this peer's player knows. Under a fork stop's miles it lists the short name of every island that stop offers this run (its content file's short name, or its name when it has none), one a line, in the order the stop deals them. The island the party stood on at a stop passed or stands on now, and the heading of the next stop (the stop's first offer while nobody has turned it), are in ink; every other island listed is faded. This peer knows the fork of every stop passed and of the next stop (each is told on landing), and every stop that the top of a lookout showed this peer's player while they stood on the lookout's island (the lighthouse's top shows every stop left); its libreta keeps what a lookout showed for the rest of the run. A stop that is not a fork shows its miles alone. The marks fit the route's column in both languages. Local and read-only: nothing is sent and the run does not change. With exactly 1 player, offline, the page is the same.
+
+#### Scenario: Solo reads the next fork
+- **GIVEN** one offline player on island 3 of a run whose island 4 offers two islands
+- **WHEN** they open the libreta
+- **THEN** under stop 4's miles both islands are listed by their short names, the heading in ink and the other faded, and stop 5 shows its miles alone
+
+#### Scenario: Solo climbs the lighthouse
+- **GIVEN** one offline player on the lighthouse key at island 4
+- **WHEN** they climb its lookout, cross to island 5 and open the libreta
+- **THEN** stop 5's fork was marked from the climb on, and on island 5 stop 4 lists the lighthouse in ink and the island not taken faded
+
+#### Scenario: A turned heading
+- **GIVEN** a libreta page open on an island with a fork ahead
+- **WHEN** a player turns the heading to the other island
+- **THEN** the ink moves to the new heading
+
+#### Scenario: Only the players on the island see from the top
+- **GIVEN** a host and two clients, one client's player away from the lighthouse key
+- **WHEN** the host's player climbs the lookout
+- **THEN** the host's and the other client's libretas mark every fork left, and the away client's does not
+
+### Requirement: A hidden creature is seen once it shows
+A creature that hides (the scorpion under its stone) SHALL count as seen by the album only once it has shown itself within the album's sight of this peer's player: while it is hidden it is a stone, and the album neither keeps it nor says its line. Once it comes out (it stung someone, or a blow brought it out) within sight, the album keeps it and says its sight line over this peer's player, as for any first sighting. The libreta's note on it counts the watch only while it is out (its note's away state is the hidden one), so its entry is written after 10 unbroken seconds of watching it out, as for any creature (its 15 s out leave room for that). Each peer judges this for its own player from the creature's synced state. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Solo, a stone is not a scorpion yet
+- **GIVEN** exactly one offline player who has never seen a scorpion, standing 3 tiles from a hidden one for 20 s
+- **WHEN** the album and the libreta look round
+- **THEN** the album has not kept the scorpion, no line is said, and the libreta has no scorpion entry
+
+#### Scenario: Solo, it comes out
+- **GIVEN** the same player
+- **WHEN** they punch the stone and it comes out
+- **THEN** the album keeps the scorpion and its sight line is said once
+- **WHEN** they stand still 3 tiles from it for 10 s while it is out
+- **THEN** the libreta holds the scorpion's entry
+
+### Requirement: The iguana in the album and the libreta
+The iguana SHALL have an album sight line said the first time a player ever sees one (the bestiary's note that it has seen more rafts than you have), a codex description and a codex hint that names the counter (from behind, at noon; never cornered against the water), in Spanish and English. It has a libreta note written after 10 s of watching it unseen, which does not count while it flees, cowers or is at bay. The note's perk marks an iguana on the watcher's screen while it basks. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Solo, the note marks the noon
+- **GIVEN** exactly one offline player who has watched an iguana unseen for 10 s, so its note is in use
+- **WHEN** an iguana basks at noon within their sight
+- **THEN** a mark shows over it, and none shows while it rests outside noon
+
+### Requirement: Telling the half-built hotel
+On a storm key that drew the hotel, this peer's own player SHALL say "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro." ("A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside.") once, as any chain variant's landing line is told, and the map page names the island "El hotel a medio hacer" ("The half-built hotel"). A standard storm key says no variant line. Solo: the lone player says it.
+
+#### Scenario: Solo lands at the hotel
+- **GIVEN** a 1-player run, offline, landing on island 5 `storm_family`, variant `hotel`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says the hotel's line once, and the map page names the island "El hotel a medio hacer"
+
+### Requirement: The pool's prompt
+At the hotel's pool the interact prompt SHALL read "Sacar agua de la piscina" ("Draw water from the pool") with the hold's ring; a press with no room in the bag takes nothing. With exactly 1 player, offline, the lone player reads the same.
+
+#### Scenario: Solo reads the pool
+- **GIVEN** a 1-player run, offline, standing at the hotel's pool
+- **WHEN** the prompt is drawn
+- **THEN** it reads "Sacar agua de la piscina" in Spanish and "Draw water from the pool" in English
+
+### Requirement: The feral dog in the album and the libreta
+The feral dog SHALL have, in Spanish and English, an album sight line said the first time a player ever sees one, a codex description and a codex hint naming its counters (fire, water or the raft at night, meat in hand, the crouching dog, two kills, a Músico's song). Its libreta note is written after 10 s of watching it unseen, which does not count while it growls, circles, crouches, darts or backs off. The same holds for one offline player.
+
+#### Scenario: Solo, the note's mark
+- **GIVEN** one offline player whose feral dog note is in use, hunted at night by three feral dogs within their sight
+- **WHEN** a dog crouches to spring
+- **THEN** a mark shows over that dog while it crouches, and over no dog that circles
+
+### Requirement: Telling the fishing village
+On a coast cay that drew the village, this peer's own player SHALL say "Casas de pescadores y ni un alma. Aquí se fue hasta el perro." ("Fishermen's houses and not a soul. Even the dog left from here.") once, as any variant's landing line is told, and the map page names the island "El caserío" ("The fishing village") with the village's description. A standard coast cay says no variant line. With exactly 1 player, offline, the lone player says it.
+
+#### Scenario: Solo lands in the village
+- **GIVEN** a 1-player run, offline, landing on island 2 `coast_cay`, variant `caserio`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says the village's line once, and the map page names the island "El caserío"
+
+#### Scenario: The bunker says nothing new
+- **GIVEN** a 1-player run, offline, landing on the standard coast cay
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** no variant line is said and the map page names the island "El cayo de la costa"
+
+### Requirement: Telling the twin bars
+On a run whose island 1 drew the twin bars, this peer's own player SHALL say "Dos bancos y un canal por el medio... Aquí alguien se va a mojar." ("Two bars and a channel down the middle... Somebody's getting wet here.") once, as any variant's line is told, and the map page names the island "Los bancos gemelos" ("The twin bars") with the twin bars' description. A run that starts on the crescent says no variant line. The sign on the ford's north bank reads "Por aquí se cruza seco cuando la marea 'tá baja. Si 'tá alta, arrastra los pies, que el canal 'tá lleno de rayas." ("You cross here dry when the tide's out. When it's in, shuffle your feet: the channel's full of stingrays."). With exactly 1 player, offline, the lone player says the line and reads the sign.
+
+#### Scenario: Solo starts on the twin bars
+- **GIVEN** a 1-player run, offline, whose island 1 `sandbar` drew the variant `gemelos`
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** the player says the twin bars' line once, and the map page names the island "Los bancos gemelos"
+
+#### Scenario: The crescent says nothing new
+- **GIVEN** a 1-player run, offline, starting on the standard sandbar
+- **WHEN** the island has loaded and the HUD steps
+- **THEN** no variant line is said and the map page names the island "El banco de arena"
+
+#### Scenario: Solo reads the ford's sign
+- **GIVEN** a 1-player run, offline, on the twin bars, standing at the sign on the ford's north bank
+- **WHEN** they press interact
+- **THEN** the note shows the ford's words in full
+
+### Requirement: Telling the buoy
+On a final island that drew the buoy, the map page and the libreta SHALL name it "La boya" ("The buoy") with its own description, each player says the buoy's landing line once (on the notice row when they cannot speak), and the last tide's three steps are told with the buoy's lines and hints. The mast's sign reads like any sign. In English the lines are the English ones, which keep their Cuban words.
+
+#### Scenario: Solo, the buoy's text
+- **GIVEN** exactly one offline player landing on a pinned buoy in Spanish
+- **WHEN** they open the map page, then read the mast
+- **THEN** the page names "La boya" and the mast shows the painted channel, in Cuban speech
+
+### Requirement: The bull shark in the album and the libreta
+The bull shark SHALL have, in Spanish and English, an album sight line said the first time a player ever sees one, a codex description and a codex hint naming its counters (company within 5 tiles, the bank before the circle ends, any noise that reaches it). Its libreta note is written after 10 s of watching it unseen, which does not count while it circles or strikes; with the note in use, a mark shows over a bull shark while it circles. The same holds for one offline player.
+
+#### Scenario: Solo, the line and the note
+- **GIVEN** exactly one offline player who has never seen a bull shark, standing still on the river's bank 3 to 6 tiles from one that patrols
+- **WHEN** they watch it for 10 s
+- **THEN** the album says its line once and the libreta writes its note and puts it in use
+
+#### Scenario: Solo, the note's mark
+- **GIVEN** the same player with the bull shark's note in use, swimming alone in the river
+- **WHEN** the bull shark comes and circles them
+- **THEN** a mark shows over it while it circles, and none while it patrols or comes on
+
+### Requirement: The lionfish and the hole in the album and the libreta
+The lionfish SHALL have, in Spanish and English, an album sight line said the first time a player ever sees one, a codex description and a codex hint naming its counters (go round it, the spear from two tiles). Its libreta note is written after 10 s of watching it; with the note in use, a mark shows over every lionfish, set or bristling, as over the urchins. The hole's sign opens its note like every flavour sign. The same holds for one offline player.
+
+#### Scenario: Solo, the line and the note
+- **GIVEN** exactly one offline player who has never seen a lionfish, standing on the hole's rim 2 to 4 tiles from one
+- **WHEN** they watch it for 10 s
+- **THEN** the album says its line once and the libreta writes its note and puts it in use
+
+#### Scenario: Solo, the note's mark
+- **GIVEN** the same player with the lionfish's note in use
+- **WHEN** they look at the hole's ring
+- **THEN** a mark shows over each lionfish on it
+
+#### Scenario: Solo, reading the sign
+- **GIVEN** the same player beside the hole's sign
+- **WHEN** they press interact on it
+- **THEN** its two lines open on their screen, and nothing else changes
