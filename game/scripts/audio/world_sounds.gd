@@ -13,6 +13,11 @@ extends Node
 ## - The midday smouldering scrub as it starts and as it flares (LightKeeper.smoke).
 ## - This peer's own trade: coins for a deal or a gift taken, the refusal for anything else
 ##   (TradeKeeper.answered, which only the asking peer hears). Its panel, so not placed.
+## - el-repunte: the island's tide (TideKeeper.of the session, which every peer runs from the same
+##   clock): coming in or going out as it turns, from the tidal ground nearest this peer's player,
+##   and a splash if this peer's player stands in the cave's chamber as it floods; the king tide
+##   coming in (a surge from its nearest flooded cell) and going out; each step of the last tide on
+##   the final bar (the last louder); each rise of the hurricane's surge and its ebb once it is gone.
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and draws no random number, so it never changes the
 ## simulation, and it works the same solo and offline.
@@ -42,6 +47,13 @@ var _smoke_flared: bool = false
 var _smoke_seeded: bool = false
 # The trade keeper whose answers are heard (held weakly: the run frees it).
 var _trade: WeakRef = null
+# The island's tide last read (its instance id, 0 for none) and what it showed: low, the king tide
+# in, the last tide's step and the hurricane's surge level.
+var _tide_key: int = 0
+var _tide_low: bool = false
+var _tide_king: bool = false
+var _tide_bar: int = 0
+var _tide_surge: int = 0
 
 
 func _init() -> void:
@@ -80,6 +92,7 @@ func step() -> void:
 	_step_motors()
 	_step_rites()
 	_step_smoke()
+	_step_tide()
 	_watch_trade()
 
 
@@ -229,6 +242,75 @@ func _on_answered(_npc_id: StringName, answer: int) -> void:
 	_play(tuning.trade_done_id if taken else tuning.trade_refused_id)
 
 
+# --- the tide -------------------------------------------------------------------------------------
+
+func _step_tide() -> void:
+	var keeper: TideKeeper = TideKeeper.of(session)
+	if keeper != null and (keeper.is_queued_for_deletion() or keeper.tuning == null or keeper.live == null):
+		keeper = null
+	var key: int = keeper.get_instance_id() if keeper != null else 0
+	if key != _tide_key:
+		_tide_key = key
+		if keeper != null:
+			_tide_low = keeper.low
+			_tide_king = keeper.king
+			_tide_bar = keeper.bar_step
+			_tide_surge = keeper.surge_level
+		return
+	if keeper == null:
+		return
+	if keeper.low != _tide_low:
+		_tide_low = keeper.low
+		_place_nearest(tuning.tide_ebb_id if keeper.low else tuning.tide_flood_id, tidal_cells(keeper))
+		if not keeper.low and _in_chamber(keeper):
+			_play(tuning.tide_caught_id)
+	if keeper.king != _tide_king:
+		_tide_king = keeper.king
+		_place_nearest(tuning.tide_surge_id if keeper.king else tuning.tide_ebb_id, keeper.flood)
+	if keeper.bar_step > _tide_bar:
+		_tide_bar = keeper.bar_step
+		_play(tuning.tide_surge_id, tuning.tide_last_db if keeper.bar_step >= keeper.bar_steps() else 0.0)
+	if keeper.surge_level != _tide_surge:
+		var rose: bool = keeper.surge_level > _tide_surge
+		_tide_surge = keeper.surge_level
+		if rose:
+			_play(tuning.tide_surge_id)
+		elif keeper.surge_level <= 0:
+			_play(tuning.tide_ebb_id)
+
+
+## The cells of `keeper`'s island that the day's tide covers and uncovers: the band, the cave's
+## chamber, the mangrove's rim and the tide pools.
+static func tidal_cells(keeper: TideKeeper) -> Array[Vector2i]:
+	var cells: Array[Vector2i] = []
+	cells.append_array(keeper.band)
+	cells.append_array(keeper.chamber)
+	cells.append_array(keeper.rim)
+	cells.append_array(keeper.pools)
+	return cells
+
+
+func _in_chamber(keeper: TideKeeper) -> bool:
+	var body: PlayerBody = session.body(local_peer)
+	return is_instance_valid(body) and not body.meters.dead and keeper.chamber.has(body.cell())
+
+
+# `id` from whichever of `cells` is nearest this peer's player (nothing with no cells or no player).
+func _place_nearest(id: StringName, cells: Array[Vector2i]) -> void:
+	var from: Variant = ear()
+	if from == null or cells.is_empty():
+		return
+	var best: Vector2 = Vector2.ZERO
+	var best_d: float = INF
+	for cell: Vector2i in cells:
+		var at: Vector2 = IslandLayout.cell_center(cell)
+		var d: float = at.distance_squared_to(from)
+		if d < best_d:
+			best_d = d
+			best = at
+	_place(id, best)
+
+
 # --- out ------------------------------------------------------------------------------------------
 
 ## Where this peer listens from: its player, else nowhere (null).
@@ -250,11 +332,11 @@ func _place(id: StringName, at: Vector2, db_offset: float = 0.0, pitch: float = 
 	_out().play_sfx_at(id, heard.x + db_offset, heard.y, pitch)
 
 
-func _play(id: StringName) -> void:
+func _play(id: StringName, db_offset: float = 0.0) -> void:
 	if id.is_empty():
 		return
 	played.append(id)
-	_out().play_sfx(id)
+	_out().play_sfx(id, db_offset)
 
 
 func _out() -> Node:
