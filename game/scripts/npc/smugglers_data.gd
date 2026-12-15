@@ -1,0 +1,62 @@
+class_name SmugglersData
+extends Resource
+## los-lancheros (npcs-dialogue "The smugglers"): what makes a standing NPC the smugglers of a
+## go-fast boat. One file per NPC, game/resources/npc_smugglers_<npc id>.tres, beside its NpcData.
+## Every number of their landing, their sight, the deal and the robbery is here.
+
+const PATH: String = "res://resources/npc_smugglers_%s.tres"
+
+## They turn up on this share of runs (rolled once from the run seed).
+@export_range(0.0, 1.0) var chance: float = 0.3
+## The day phases their boat is beached; at any other time it is out at sea and they are not there.
+@export var ashore_phases: Array[DataEnums.DayPhase] = [DataEnums.DayPhase.NIGHT]
+## They see a visible player within this many tiles.
+@export var sight_tiles: float = 5.0
+## Whether the first player they see is offered the deal (else robbed): this share of runs, rolled
+## from the run seed and the island, unless the party holds someone they deal with.
+@export_range(0.0, 1.0) var deal_chance: float = 0.5
+## A living player of one of these backgrounds in the party means the deal, always (a Músico).
+@export var deal_backgrounds: Array[StringName] = []
+## A companion of one of these NPC ids with the party means the deal, always (El Chino).
+@export var deal_companions: Array[StringName] = []
+## A robbery: the players they saw are robbed this many seconds after the call.
+@export var rob_s: float = 4.0
+## A player this many tiles from them when the robbery falls has got away.
+@export var run_tiles: float = 8.0
+## The run flag the deal sets: the next crossing is towed, and the flag is spent (LancheroTow).
+@export var tow_flag: StringName = &"lancheros_tow"
+## The share of the next crossing's length the tow covers (its start is skipped).
+@export_range(0.0, 0.9) var tow_cut: float = 0.6
+## A crossing is never towed shorter than this many seconds; one that would be loses its worst
+## beat instead.
+@export var tow_min_left_s: float = 60.0
+
+static var _cache: Dictionary[StringName, SmugglersData] = {}
+
+
+## The smugglers file of NPC `id`, or null: that NPC is no smuggler.
+static func of(id: StringName) -> SmugglersData:
+	if not _cache.has(id):
+		var path: String = PATH % id
+		_cache[id] = load(path) as SmugglersData if ResourceLoader.exists(path) else null
+	return _cache[id]
+
+
+## Whether they turn up in the run of `run_seed`: one roll, the same on every ask.
+func turns_up(run_seed: int, id: StringName) -> bool:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([run_seed, String(id), "lancheros"])
+	return dice.randf() < chance
+
+
+## Whether the roll of the run of `run_seed` on island number `index` is the deal (else the
+## robbery), before the party's own people are counted.
+func rolls_deal(run_seed: int, id: StringName, index: int) -> bool:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = hash([run_seed, String(id), index, "trato"])
+	return dice.randf() < deal_chance
+
+
+## Whether they are ashore in `phase`.
+func ashore(phase: DataEnums.DayPhase) -> bool:
+	return ashore_phases.has(phase)

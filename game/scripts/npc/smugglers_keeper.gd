@@ -1,0 +1,344 @@
+class_name SmugglersKeeper
+extends NpcRole
+## los-lancheros (npcs-dialogue "The smugglers", "The deal", "The robbery"): a standing NPC with a
+## SmugglersData file is the crew of a go-fast boat. They turn up on some runs (one roll from the
+## run seed), stand on a far island's beach and are there only while their boat is beached (by
+## night); by day nobody stands there.
+## - Host, each physics tick while they are ashore: the first time they see a visible player, the
+##   island's roll says what they are tonight. The deal when the party holds someone they deal with
+##   (a Músico, or El Chino with the party), else the run's roll: half the runs the deal, half the
+##   robbery.
+## - The deal: they call it, and a player who talks to them and then pays (a second talk) hands over
+##   everything they carry but keepsakes and secret things. The run's tow flag is set (LancheroTow
+##   tows the next crossing a long way) and they shove off.
+## - The robbery: they call it; some seconds later each player they saw who is still within reach
+##   is robbed of everything but keepsakes and secret things, and they shove off. A player who has
+##   got far enough away keeps it all. Once nobody is left to rob they go.
+## - Hiding is the way round both: they see nobody hidden or under water, and at dawn they go.
+## - Every peer: the host tells whether they are ashore (the figure and its talk point show), and
+##   when they have gone.
+## Solo is the same: one player can hide, run, or pay, and a Músico always gets the deal.
+
+## Every peer: smugglers `npc_id` came ashore or put out again.
+signal ashore_changed(npc_id: StringName, ashore: bool)
+## Host: smugglers `npc_id` robbed a player of `units` things.
+signal robbed(npc_id: StringName, units: int)
+## Every peer: smugglers `npc_id` have gone from the island; `dealt` when they took a party's pay.
+signal left(npc_id: StringName, dealt: bool)
+
+const NODE_NAME: StringName = &"Lancheros"
+## Their dialogue states.
+const OFFER: StringName = &"offer"
+const OFFER_EMPTY: StringName = &"offer_empty"
+const DEAL_DONE: StringName = &"deal_done"
+const ROB_TALK: StringName = &"rob_talk"
+const CALL_DEAL: StringName = &"call_deal"
+const CALL_ROB: StringName = &"call_rob"
+const CALL_ROBBED: StringName = &"call_robbed"
+const CALL_GOT_AWAY: StringName = &"call_got_away"
+const PAY_PROMPT: StringName = &"pay_prompt"
+const LEFT_NOTICE: StringName = &"left_notice"
+const LEFT_DEALT_NOTICE: StringName = &"left_dealt_notice"
+## What they are tonight.
+enum Mood { UNSEEN, DEAL, ROB }
+## Run flags: they robbed somebody; somebody paid them.
+const ROBBED_FLAG: StringName = &"lancheros_robbed"
+const DEALT_FLAG: StringName = &"lancheros_dealt"
+
+## Host: totals of the run (a test reads them).
+var robbed_units: int = 0
+var paid_units: int = 0
+## This peer: the notice said when they went.
+var last_notice: String = ""
+# Host: NPC id -> their book.
+var _books: Dictionary[StringName, Book] = {}
+# Host: NPC id -> the island number they left for good.
+var _gone: Dictionary[StringName, int] = {}
+# Every peer: NPC id -> ashore, as the host said.
+var _ashore: Dictionary[StringName, bool] = {}
+var _hud: RunHud = null
+
+
+## Host: one crew's night.
+class Book extends RefCounted:
+	var mood: Mood = Mood.UNSEEN
+	var ashore: bool = false
+	## Peer id -> seconds until that player is robbed.
+	var marks: Dictionary[int, float] = {}
+	## Peer ids who have talked to them since they offered (a second talk pays).
+	var heard: Dictionary[int, bool] = {}
+	## Paid: they shove off on the next step, once the talk that paid them has been said.
+	var paid: bool = false
+
+
+func node_name() -> StringName:
+	return NODE_NAME
+
+
+func _ready() -> void:
+	# A crew stood (on the host or from the host's word) shows only while it is ashore; nobody else is touched.
+	keeper.placed.connect(_show)
+
+
+func smugglers_of(id: StringName) -> SmugglersData:
+	return SmugglersData.of(id)
+
+
+## Host: the book of crew `id` (made on first use).
+func book_of(id: StringName) -> Book:
+	if not _books.has(id):
+		_books[id] = Book.new()
+	return _books[id]
+
+
+## Whether crew `id` is ashore now, as this peer knows it.
+func is_ashore(id: StringName) -> bool:
+	return _ashore.get(id, false)
+
+
+## Host: what crew `id` is tonight.
+func mood_of(id: StringName) -> Mood:
+	return book_of(id).mood
+
+
+## Host: whether the player of `peer_id` is marked to be robbed by crew `id` now.
+func marked(id: StringName, peer_id: int) -> bool:
+	return _books.has(id) and _books[id].marks.has(peer_id)
+
+
+## Host: whether the party holds someone crew `id` deals with: a living player of one of their deal
+## backgrounds, or one of their deal companions with the party.
+func party_deals(id: StringName) -> bool:
+	var data := smugglers_of(id)
+	if data == null:
+		return false
+	for peer_id: int in session().peer_ids():
+		var player := session().body(peer_id)
+		if is_instance_valid(player) and CoopSession.is_alive(player) and data.deal_backgrounds.has(player.background_id):
+			return true
+	var companions := keeper.companions
+	if companions != null:
+		for npc_id: StringName in data.deal_companions:
+			if companions.has_joined(npc_id):
+				return true
+	return false
+
+
+## How many things `player` would hand over or lose to them: every unit but keepsakes and secret
+## things.
+static func takings(player: PlayerBody) -> int:
+	var units: int = 0
+	for slot: InventorySlot in player.inventory.slots:
+		if not slot.is_empty() and _taken(player.inventory, slot.item_id):
+			units += slot.count
+	return units
+
+
+func is_gone(id: StringName, index: int) -> bool:
+	var data := smugglers_of(id)
+	if data == null:
+		return false
+	return not data.turns_up(keeper.travel.run_seed(), id) or _gone.get(id, -1) == index
+
+
+func island_ready() -> void:
+	_books.clear()
+
+
+func npc_placed(id: StringName, _index: int, _cell: Vector2i) -> void:
+	var data := smugglers_of(id)
+	if data == null:
+		return
+	var book := book_of(id)
+	book.ashore = data.ashore(sky().clock.phase())
+	_tell(id, book.ashore)
+
+
+func tell_joiner(peer_id: int) -> void:
+	for id: StringName in _books:
+		set_ashore.rpc_id(peer_id, String(id), _books[id].ashore)
+
+
+func open(hud: RunHud) -> void:
+	_hud = hud
+
+
+func _physics_process(delta: float) -> void:
+	if is_host():
+		step(delta)
+
+
+## Host: one step of every crew placed on the island the party is on.
+func step(delta: float) -> void:
+	var phase: DataEnums.DayPhase = sky().clock.phase()
+	for id: StringName in keeper.cells_placed():
+		var data := smugglers_of(id)
+		var body := keeper.body_of(id)
+		if data == null or body == null:
+			continue
+		var book := book_of(id)
+		if book.paid:
+			_leave(id, true)
+			continue
+		var now: bool = data.ashore(phase)
+		if now != book.ashore:
+			if book.ashore and book.mood != Mood.UNSEEN:
+				# Dawn after a night they were seen: they have gone for good.
+				_leave(id, false)
+				continue
+			book.ashore = now
+			_tell(id, now)
+		if not book.ashore:
+			continue
+		if book.mood == Mood.UNSEEN:
+			var seen: Array[PlayerBody] = NpcSight.seen(session(), body.global_position, data.sight_tiles)
+			if seen.is_empty():
+				continue
+			var index: int = keeper.travel.history.current_index()
+			var deal: bool = party_deals(id) or data.rolls_deal(keeper.travel.run_seed(), id, index)
+			book.mood = Mood.DEAL if deal else Mood.ROB
+			if deal:
+				_call(id, CALL_DEAL)
+				continue
+			for player: PlayerBody in seen:
+				book.marks[session().peer_of(player)] = data.rob_s
+			_call(id, CALL_ROB)
+		if book.mood == Mood.ROB:
+			_step_robbery(id, data, book, body, delta)
+
+
+func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
+	var data := smugglers_of(id)
+	if data == null:
+		return {}
+	var key: int = player.get_instance_id()
+	var first: bool = npc_talk.mark_met(key)
+	var book := book_of(id)
+	if book.mood == Mood.UNSEEN:
+		# Talked to before they saw anyone (in the dark at arm's length): the roll falls now.
+		var index: int = keeper.travel.history.current_index()
+		book.mood = Mood.DEAL if party_deals(id) or data.rolls_deal(keeper.travel.run_seed(), id, index) else Mood.ROB
+		if book.mood == Mood.ROB:
+			book.marks[session().peer_of(player)] = data.rob_s
+			_call(id, CALL_ROB)
+	if book.mood == Mood.ROB:
+		return {"lines": npc_talk.state_lines(ROB_TALK, key), "first": first, "paid": false}
+	var peer_id: int = session().peer_of(player)
+	if takings(player) <= 0:
+		return {"lines": npc_talk.state_lines(OFFER_EMPTY, key), "first": first, "paid": false}
+	if not book.heard.has(peer_id):
+		book.heard[peer_id] = true
+		return {"lines": npc_talk.state_lines(OFFER, key), "first": first, "paid": false}
+	paid_units += _strip(player)
+	session().run_record.set_flag(data.tow_flag)
+	session().run_record.set_flag(DEALT_FLAG)
+	book.paid = true
+	return {"lines": npc_talk.state_lines(DEAL_DONE, key), "first": first, "paid": false}
+
+
+func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, _met: bool) -> String:
+	if smugglers_of(id) == null or not is_instance_valid(by) or not is_host() or not _books.has(id):
+		return ""
+	var book := _books[id]
+	if book.mood != Mood.DEAL or not book.heard.has(session().peer_of(by)) or takings(by) <= 0:
+		return ""
+	return npc_talk.form_text(PAY_PROMPT, locale)
+
+
+## Every peer, from the host: crew `npc_id` is ashore (their figure and talk point show) or not.
+@rpc("authority", "call_local", "reliable")
+func set_ashore(npc_id: String, ashore: bool) -> void:
+	var id := StringName(npc_id)
+	if not _is_from_host() or smugglers_of(id) == null:
+		return
+	_ashore[id] = ashore
+	_show(id)
+	ashore_changed.emit(id, ashore)
+
+
+## Every peer, from the host: crew `npc_id` shoved off and will not come back to this island;
+## `dealt` when they took the party's pay.
+@rpc("authority", "call_local", "reliable")
+func leave(npc_id: String, dealt: bool) -> void:
+	var id := StringName(npc_id)
+	if not _is_from_host() or smugglers_of(id) == null:
+		return
+	var npc_talk := keeper.talk_of(id)
+	keeper.withdraw(id)
+	_ashore.erase(id)
+	last_notice = npc_talk.form_text(LEFT_DEALT_NOTICE if dealt else LEFT_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
+	if not last_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
+		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+	left.emit(id, dealt)
+
+
+# Host: the robbery's clock for each marked player; the robbery falls on those still within reach.
+func _step_robbery(id: StringName, data: SmugglersData, book: Book, body: NpcBody, delta: float) -> void:
+	var took: bool = false
+	for peer_id: int in book.marks.keys():
+		var player := session().body(peer_id)
+		if not NpcRole.can_act(player) or session().is_dropped(peer_id):
+			book.marks.erase(peer_id)
+			continue
+		if player.global_position.distance_to(body.global_position) > data.run_tiles * IslandLayout.TILE:
+			book.marks.erase(peer_id)
+			_call(id, CALL_GOT_AWAY)
+			continue
+		book.marks[peer_id] -= delta
+		if book.marks[peer_id] > 0.0:
+			continue
+		book.marks.erase(peer_id)
+		var units: int = _strip(player)
+		robbed_units += units
+		robbed.emit(id, units)
+		took = true
+	if took:
+		session().run_record.set_flag(ROBBED_FLAG)
+		_call(id, CALL_ROBBED)
+	if book.marks.is_empty():
+		_leave(id, false)
+
+
+# Host: everything `player` carries but keepsakes and secret things goes; how many units went.
+func _strip(player: PlayerBody) -> int:
+	var units: int = 0
+	for slot: InventorySlot in player.inventory.slots:
+		if not slot.is_empty() and _taken(player.inventory, slot.item_id):
+			units += slot.count
+			slot.clear()
+	player.inventory.changed.emit()
+	return units
+
+
+static func _taken(inventory: Inventory, item_id: StringName) -> bool:
+	var item := inventory.item_for(item_id)
+	return item != null and not item.tags.has(DataEnums.ItemTag.KEEPSAKE) and not item.tags.has(DataEnums.ItemTag.SECRET)
+
+
+# Host: they go, and the island number is remembered so a reload does not stand them again.
+func _leave(id: StringName, dealt: bool) -> void:
+	_gone[id] = keeper.travel.history.current_index()
+	_books.erase(id)
+	leave.rpc(String(id), dealt)
+
+
+func _tell(id: StringName, ashore: bool) -> void:
+	if is_host():
+		set_ashore.rpc(String(id), ashore)
+
+
+# This peer: crew `id`'s figure and talk point show only while they are ashore.
+func _show(id: StringName) -> void:
+	if smugglers_of(id) == null:
+		return
+	var body := keeper.body_of(id)
+	if body == null:
+		return
+	var shown: bool = is_ashore(id)
+	body.visible = shown
+	if body.interactable != null:
+		body.interactable.enabled = shown
+
+
+func _call(id: StringName, state_name: StringName) -> void:
+	keeper.call_out.rpc(String(id), String(state_name), 0)

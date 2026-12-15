@@ -46,7 +46,9 @@ const TOUR_S: Dictionary[int, Vector2] = {3: Vector2(95.0, 175.0), 4: Vector2(12
 ## the reef's route table change the rolled routes line); it was b04503ef…95ab.
 ## Re-recorded 2026-12-12 (la-tabla, el-almendron: two more rows in the reef's route table change
 ## the rolled routes and what they bring); it was ebf6bda7…1866.
-const LAST_REEF_HASH: String = "dd3c34c9c5b612670f64a284f81dcfa761fff2e29f44aded746cb6193cdffe28"
+## Re-recorded 2026-12-14 (lo-que-flota: the empty raft's dry lamp and the flotsam line's chance of a
+## drum or a flare move the pick-ups); it was dd3c34c9…fe28.
+const LAST_REEF_HASH: String = "91cede0e780ddb11647b17c594f519fcb7f8150db994f6a090b8a2af90fab1d7"
 
 var settings_path: String = UserTmp.path("test_reef_growth_settings.cfg")
 var chain: ChainData

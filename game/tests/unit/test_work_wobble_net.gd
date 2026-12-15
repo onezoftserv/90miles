@@ -4,8 +4,9 @@ extends GutTest
 ## lands ticks in wood (chips fly, the tick is heard, the worker's body takes the beat) while the
 ## host's player works a fire site, and stops once the work stops; a second client sees the first
 ## client's build, worked through its intents on the host, as that client does; and a late joiner
-## sees no old work land from the progress it is sent on joining. Short holds that are not builds
-## (task 4.1) are not shown to a client and are not tested here. Each WorkFx runs on its own frames,
+## sees no old work land from the progress it is sent on joining, even when its view runs before
+## that progress arrives (obra-vieja). Short holds that are not builds (task 4.1) are not shown to a
+## client and are not tested here. Each WorkFx runs on its own frames,
 ## as the shell's does, with an AudioManager of the test's own per peer, never an audio device.
 
 const MANAGER_SCRIPT: Script = preload("res://scripts/autoload/audio_manager.gd")
@@ -218,9 +219,37 @@ func test_a_late_joiner_sees_new_work_land_and_none_while_idle() -> void:
 	assert_eq(log.ticks[0], &"wood")
 
 
-# The design's "a site's first sight only seeds" does not hold for a joiner whose view runs before a
-# synced site's progress reaches it: the site spawns at progress 0, the view seeds 0, and the host's
-# reply to the site's state ask then reads as a rise, landing one tick (chips and sound) for work
-# done before the joiner came. Left pending (see the report); game code is not changed here.
+# A joiner's view that runs before a synced site's state reaches it (the shell builds its WorkFx when
+# the lobby message lands, a round trip before the site's reply) sees the site spawn at progress 0.
+# It must not seed that: the host's reply would read as a rise and land a tick for work done before
+# the joiner came (obra-vieja). The site's first state seeds, and only new work lands.
 func test_a_late_joiners_view_lands_no_old_work() -> void:
-	pending("work-wobble bug: a view bound before a synced site's state arrives lands a tick for the old progress")
+	var host := net.add_host(_setup)
+	var site := _host_places_fire(host)
+	if site == null:
+		return
+	site.work(0.5)
+	site.sync_now()
+	var early: Array[ViewLog] = []
+	var watched := func(session: CoopSession) -> void:
+		_setup(session)
+		early.append(_view(session, 0))
+	var late := await net.join(watched)
+	assert_not_null(late)
+	if late == null:
+		return
+	assert_eq(early.size(), 1)
+	var log: ViewLog = early[0]
+	var arrived := func() -> bool: return _site(late) != null and _site(late).progress() >= 0.5 - 0.0001
+	assert_true(await wait_until(arrived, TIMEOUT_S), "the joiner holds the site's progress")
+	assert_true(_site(late).holds_state(), "and knows it is the host's")
+	await wait_physics_frames(30)
+	assert_eq(log.ticks.size(), 0, "the old progress lands no tick")
+	assert_eq(log.sounds.size(), 0, "and is not heard")
+	# New work on the host still lands on the joiner's view.
+	var builder := host.body(CoopSession.HOST_ID)
+	builder.global_position = site.global_position
+	assert_true(builder.crafter.start_work(site))
+	var ticked := func() -> bool: return log.ticks.size() >= 1
+	assert_true(await wait_until(ticked, TIMEOUT_S), "new work does")
+	assert_eq(log.ticks[0], &"wood")
