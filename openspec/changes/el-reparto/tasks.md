@@ -11,7 +11,7 @@
 - [x] 2.1 `test_el_reparto.gd`: the rule, a stop left short, seed 0, the deal reading the seed and the index alone, both shipped stops, the shares over 2,000 seeds, every run's forks, both guests generated at their guest index (D1-D4, D7)
 - [x] 2.2 `test_ramon_piedra.gd`: his rocky key rule and lays, sampled rocky keys, one offline player who mends his trap, hauls the four and is paid La Esperanza II on the rocky key (D5)
 - [x] 2.3 `test_el_reparto_solo.gd`: one offline player sails to the rocky key as island 3 (Ramón and El Loco there, no rocky key offered at island 4) and to the mangrove as island 4 (mile 35, stage 2, no Ramón) (D11)
-- [ ] 2.4 The tests pinned to a shipped-journey seed whose deal moved: new seeds with dated comments (D8); verify: the fork, journey, libreta, lighthouse, rocky key, mangrove, run-bot and travesía suites pass
+- [x] 2.4 The tests that read the shipped deal: updated with dated comments (D8); verify: the fork, journey, libreta, lighthouse, rocky key, mangrove, run-bot and travesía suites pass
 
 ## 3. Bands, docs and checks
 

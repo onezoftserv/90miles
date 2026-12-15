@@ -52,12 +52,15 @@ func test_ramon_is_data() -> void:
 	# on three islands of a run, and a second favour (his son's photo) follows the first.
 	# Re-pinned 2026-12-13 (ramon-manglar): a fourth rule stands him on the mangrove when island 3 is
 	# the mangrove key instead of the reef; island 3 is one or the other, so still three islands a run.
+	# Re-pinned 2026-12-15 (el-reparto): a fifth rule stands him on the rocky key when island 3 is the
+	# rocky key; island 3 is one of three, so still three islands a run.
 	assert_eq(npc.max_per_run, 3)
-	assert_eq(npc.spawn_rules.size(), 4)
+	assert_eq(npc.spawn_rules.size(), 5)
 	assert_eq(npc.spawn_rules[0].poi_id, TRAPS)
 	assert_eq(npc.spawn_rules[1].route_id, &"esperanza_ii", "the cove's rule stands him by his boat")
 	assert_true(npc.spawn_rules[2].last_island, "the last island's rule")
 	assert_eq(npc.spawn_rules[3].chain_ids, [&"mangrove_maze"] as Array[StringName], "the mangrove's island 3")
+	assert_eq(npc.spawn_rules[4].chain_ids, [&"rock_colony"] as Array[StringName], "the rocky key's island 3")
 	# Re-pinned 2026-12-13 (las-nasas): his four traps come between the nasa and the photo.
 	assert_eq(npc.quests.size(), 3, "the nasa, the traps, then the photo")
 	assert_eq(npc.quests[0].id, QUEST)
