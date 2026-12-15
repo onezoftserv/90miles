@@ -356,14 +356,18 @@ func test_rosita_stands_at_the_house_and_her_lines_read_right() -> void:
 	if talk == null:
 		return
 	var digits := RegEx.create_from_string("[0-9]")
-	var seen: Dictionary[StringName, bool] = {}
+	# el-bote-amarrado (2026-12-15): her talk's variants by the family's boat (loose, tied, lost) share
+	# her other lines, as Ramón's and Yunior's variants share theirs; a line id still has one text.
+	var seen: Dictionary[StringName, DialogueLineData] = {}
 	var gated: Dictionary[StringName, int] = {}
 	for state: DialogueStateData in talk.states:
 		if not state.conditions.is_empty():
 			gated[state.state] = gated.get(state.state, 0) + 1
 		for line: DialogueLineData in state.lines:
-			assert_false(seen.has(line.id), "%s is one line" % line.id)
-			seen[line.id] = true
+			if seen.has(line.id):
+				assert_eq(seen[line.id], line, "%s is one line, wherever it stands" % line.id)
+				continue
+			seen[line.id] = line
 			assert_false(line.text_es.strip_edges().is_empty(), "%s has Spanish" % line.id)
 			assert_false(line.text_en.strip_edges().is_empty(), "%s has English" % line.id)
 			for text: String in [line.text_es, line.text_en]:
@@ -372,8 +376,9 @@ func test_rosita_stands_at_the_house_and_her_lines_read_right() -> void:
 			var spoken: String = " %s " % line.text_es.to_lower()
 			for word: String in TEXTBOOK:
 				assert_false(spoken.contains(word), "%s speaks Cuban, not textbook: '%s'" % [line.id, word.strip_edges()])
-	assert_eq(gated.get(&"greet", 0), 2, "her greeting during and after the storm")
-	assert_eq(gated.get(&"chat", 0), 2, "and her talk")
+	# el-bote-amarrado: and with the family's boat tied (greet), loose, tied or lost (chat).
+	assert_eq(gated.get(&"greet", 0), 3, "her greeting during and after the storm, and once the boat is tied")
+	assert_eq(gated.get(&"chat", 0), 5, "and her talk, by the storm and the boat")
 	var warned: String = ""
 	for state: DialogueStateData in talk.states:
 		if state.state == &"greet" and state.conditions.is_empty():

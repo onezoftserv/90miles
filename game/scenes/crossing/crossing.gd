@@ -192,18 +192,25 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
 		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
 		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
+		# el-hoyo-azul (crossing "The outboard on the raft"): a fitted outboard pushes the raft over the
+		# first stretch too, on its one jug of fuel.
+		rolled = MotorPush.applied(rolled, fitted, crossing.tuning)
 		# botella-al-mar: a run that already found its bottle meets no other.
 		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
 		# el-guardacostas: the crossing that closes the coast meets the cutter (its window clears the rest).
 		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning)
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
-		rolled = EstrechoPass.applied(rolled, final, crossing.tuning)
+		# el-canal-68: a run that called the fisherman (the VHF, the buoy's lamp) meets him in the last
+		# cutter's place, and his tow takes part of the last stretch.
+		rolled = EstrechoPass.applied(rolled, final, crossing.tuning, null, null, EstrechoTuning.standard().met_by(session.run_record))
 		# la-jefa-avisa: a tiger that heard the raft leave follows it out once (IslandRoutes.departure_ram).
 		# los-delfines-del-musico: a route no shark follows (the dolphins' pod) keeps her off too.
 		if started != null and started.shark_multiplier <= 0.0:
 			tiger_hit = 0.0
 		rolled = TigerPass.applied(rolled, tiger_hit, crossing.tuning)
-	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
+	# el-hoyo-azul: the outboard's fuel is spent as the crossing starts, on every peer, so the crossing,
+	# its snapshot, its result and the next island's raft have no motor.
+	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, MotorPush.spent(fitted))
 	if rolled != null and rolled.boss_beat != null:
 		crossing.boss_pass = rolled.index_of(rolled.boss_beat as CrossingBeat)
 		crossing.boss_hit = tiger_hit
@@ -1163,6 +1170,9 @@ func _fire(event: CrossingBeat) -> void:
 			swell.land(self, event)
 		CrossingBeat.Kind.CUTTER:
 			# el-guardacostas: the cutter's pass runs every step (`cutter.step`), not at its time.
+			pass
+		CrossingBeat.Kind.FISHERMAN:
+			# el-canal-68: his tow is in the plan already; his beat only carries his lines (CrossingHud).
 			pass
 		_:
 			threats.resolve(event, self)

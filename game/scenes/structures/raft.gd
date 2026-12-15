@@ -199,6 +199,20 @@ func refit(left_fittings: Array[StringName]) -> void:
 	_push_state()
 
 
+## la-balsa-en-la-sala (escape-routes "A vessel laid whole by a set piece"), host: a raft a set piece
+## laid whole comes with `fitted` and its integrity at the maximum they give it; every client hears it.
+func fit_whole(fitted: Array[StringName]) -> void:
+	if not multiplayer.is_server():
+		return
+	fittings = VesselFittings.checked(fitted, MAX_FITTINGS)
+	var recipe := GameState.content.get_entry(&"recipes", recipe_id) as RecipeData
+	var base: float = recipe.vessel_integrity if recipe != null else max_integrity
+	max_integrity = base + VesselFittings.bonus(fittings)
+	integrity = max_integrity
+	_fit_base()
+	_push_state()
+
+
 ## el-ciclon, host: the storm key's hurricane came in on this tied raft: it loses `damage`, never below
 ## `floor_integrity` (nor below what it had), and every client hears it.
 func storm_damage(damage: float, floor_integrity: float) -> void:

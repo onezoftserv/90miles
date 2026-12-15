@@ -92,6 +92,8 @@ var squall_forecast: SquallForecast
 var norte_watch: NorteWatch
 ## las-noventa-millas: the local player tells the final bar going under; the weather window reads it.
 var flood_watch: FloodWatch
+## el-hoyo-azul: the party's dives into a hole and the prize they raise, on the notice row.
+var dive_watch: DiveWatch
 ## el-ciclon: the local player tells the storm key's hurricane; the weather window counts it down,
 ## and its bar stands under the top rows while it blows.
 var hurricane_watch: HurricaneWatch
@@ -133,6 +135,8 @@ var _text: HudText = HudText.load_default()
 @onready var sign_note: SignNote = %SignNote
 ## el-cajon: the raft locker's panel, opened by a press on a locker.
 var cajon_panel: CajonPanel = CajonPanel.new()
+## la-balsa-en-la-sala: the set-piece panel, opened by a press on a set piece's site.
+var set_piece_panel: SetPiecePanel = SetPiecePanel.new()
 @onready var needle: CompassNeedle = %Needle
 @onready var note_label: NoteLabel = %NoteLabel
 @onready var marks: BodyMarks = %Marks
@@ -215,6 +219,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session = run_session
 	local_peer = local_peer_id
 	cajon_panel.bind(session, self)
+	set_piece_panel.bind(session, self)
 	solo = is_solo
 	spectate.bind(session, local_peer, solo)
 	teammates_panel.visible = not solo
@@ -290,6 +295,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	flood_watch = FloodWatch.new()
 	add_child(flood_watch)
 	flood_watch.bind(session, local_peer_id, notice)
+	# el-hoyo-azul: the party's dives into a hole and the prize they raise.
+	dive_watch = DiveWatch.new()
+	add_child(dive_watch)
+	dive_watch.bind(session, notice)
 	# el-ciclon: the local player tells the hurricane; its bar while it blows.
 	hurricane_watch = HurricaneWatch.new()
 	add_child(hurricane_watch)
@@ -368,6 +377,10 @@ func _ready() -> void:
 	cajon_panel.opened.connect(func() -> void: list_open = true)
 	cajon_panel.closed.connect(func() -> void: list_open = false)
 	prompt.cajon_pressed.connect(cajon_panel.show_for)
+	add_child(set_piece_panel)
+	set_piece_panel.opened.connect(func() -> void: list_open = true)
+	set_piece_panel.closed.connect(func() -> void: list_open = false)
+	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = panel_rects

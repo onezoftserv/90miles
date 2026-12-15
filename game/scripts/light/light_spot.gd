@@ -1,7 +1,8 @@
 class_name LightSpot
 extends Node2D
 ## A light that is lit now (la-chismosa, bengala): a lamp or torch in a player's hand, one set
-## down, a beached raft's lamp, a burning flare. The session's LightKeeper keeps one node per lit
+## down, a beached raft's lamp, a burning flare; el-apagon: a fitting's fixed light (the resort's
+## generator lighting the hotel). The session's LightKeeper keeps one node per lit
 ## light on every peer (the host from its simulation, a client from what the host sent), so the
 ## host's rules (the raid, the patrol's sight) and every peer's drawing read the same thing. A
 ## test may add one by hand.
@@ -14,6 +15,8 @@ enum Source {
 	GROUND,
 	RAFT,
 	FLARE,
+	## el-apagon: a fitting's light where the fitting says (the generator's on the hotel's floor).
+	FIXED,
 }
 
 var source: Source = Source.GROUND

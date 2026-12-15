@@ -111,6 +111,9 @@ var washed_count: int = 0
 var bar_floods: bool = false
 ## Seconds from the island's furnishing to the flood's last step (the chain's time limit).
 var bar_limit_s: float = 0.0
+## la-boya: the chain variant this island drew (the buoy), whose own lines tell the flood's steps;
+## null for a standard island.
+var variant: ChainVariantData = null
 ## Each sand cell's ring: its Chebyshev distance to the built terrain's water, 1 at the edge.
 var rings: Dictionary[Vector2i, int] = {}
 var deepest_ring: int = 0
@@ -150,7 +153,8 @@ var _art: StructureArtData = null
 ## `journey_index`, in `session`. The caller hands `live` on as its own ground. (The island's scene
 ## is never named here: this script is read by the HUD, and the island preloads scenes that read
 ## the HUD.) An off-graph layout (the secret cay) has a band and, with no cave, no chamber.
-## las-noventa-millas: a `chain` submerged at high tide with a time limit floods instead.
+## las-noventa-millas: a `chain` submerged at high tide with a time limit floods instead. la-boya: the
+## keeper keeps the island's chain variant for its flood lines.
 static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int, chain: ChainData = null) -> TideKeeper:
 	var keeper := TideKeeper.new()
 	keeper.name = NAME
@@ -161,6 +165,7 @@ static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLay
 	# and the one the sandbar set stands until the host clears it later in the next island's set-up).
 	var viva_numbers: MareaViva = MareaViva.standard()
 	keeper.king_ground = layout != null and not layout.off_graph and viva_numbers.layout_ids.has(layout.id)
+	keeper.variant = ChainVariants.variant_of(layout)
 	session.add_child(keeper)
 	keeper.setup(session, built, TideBand.layout_seed(layout, journey_index))
 	return keeper
@@ -438,6 +443,23 @@ static func ring_cut(step: int, steps: int, deepest: int) -> int:
 	if step >= steps:
 		return deepest
 	return mini(deepest - 1, maxi(1, step * deepest / steps))
+
+
+## la-boya (weather-daynight "The last tide on a variant"): what this peer's player says as flood step
+## `step` comes, in `locale`: the island's variant's own line when it carries one, else the tuning's.
+func flood_line(step: int, locale: String = Habla.locale) -> String:
+	var own: String = variant.flood_text(step, locale) if variant != null else ""
+	if not own.is_empty() or tuning == null:
+		return own
+	return tuning.flood_line(step, locale)
+
+
+## la-boya: the weather window's text once flood step `step` has come, the variant's first.
+func flood_hint(step: int, locale: String = Habla.locale) -> String:
+	var own: String = variant.flood_text(step, locale, true) if variant != null else ""
+	if not own.is_empty() or tuning == null:
+		return own
+	return tuning.flood_hint(step, locale)
 
 
 ## Each land cell of `built` and its ring: its Chebyshev distance to the nearest water (1 beside it).

@@ -283,13 +283,34 @@ perk_en = "Marks the dog that crouches to spring."
 aware_states = Array[StringName]([&"GROWL", &"STALK", &"SET", &"DART", &"BACK"])
 mark_states = Array[StringName]([&"SET"])
 
+[sub_resource type="Resource" id="Apunte_tiburon_toro"]
+script = ExtResource("2_row")
+creature_id = &"tiburon_toro"
+text_es = "El toro sube por el río aunque el agua 'té carmelita. Al que nada solo le da la vuelta y le entra sin que sangre; si vas con alguien al la'o, se va. Un ruido lo espanta: pa' eso es el guamo."
+text_en = "The bull shark comes up the river even when the water is brown. Whoever swims alone, it circles and strikes without needing blood; with someone beside you, it goes. A noise scares it off: that's what the guamo is for."
+perk = 1
+perk_es = "Marca al toro que te está dando vueltas."
+perk_en = "Marks the bull shark that is circling you."
+aware_states = Array[StringName]([&"CIRCLE", &"STRIKE"])
+mark_states = Array[StringName]([&"CIRCLE"])
+
+[sub_resource type="Resource" id="Apunte_pez_leon"]
+script = ExtResource("2_row")
+creature_id = &"pez_leon"
+text_es = "El pez león no se mueve ni te persigue: se queda quieto en el agua con las espinas paradas. El que lo roza se lleva el veneno y una sed tremenda. Dale la vuelta, o una lanza desde lejos."
+text_en = "The lionfish doesn't move or chase you: it hangs still in the water with its spines up. Whoever brushes it takes the venom and a fierce thirst. Swim round it, or a spear from a distance."
+perk = 1
+perk_es = "Marca los peces león en el agua."
+perk_en = "Marks the lionfish in the water."
+mark_states = Array[StringName]([&"SET", &"BRISTLE"])
+
 [resource]
 script = ExtResource("1_table")
 watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
-rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro")])
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro"), SubResource("Apunte_tiburon_toro"), SubResource("Apunte_pez_leon")])
 bar_size = Vector2(12, 2)
 bar_lift_px = 20.0
 bar_back = Color(0.133, 0.125, 0.204, 1)
