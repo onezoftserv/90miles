@@ -147,8 +147,12 @@ class TrackedTests(unittest.TestCase):
         images = mood.build(mood.load_recipe(), mood.DEFAULT_FIXES, palette.load_palette())
         # art-mood-pass group 5 adds the crossing's crests, wake, flotsam ring and plank;
         # art-crossing-hazards its rock, debris, their collars and the leak's jet; crossing-encounters
-        # the castaway, the tangled turtle and the dolphin pod.
-        self.assertEqual(sorted(images), ["fx/leak_spurt.png", "fx/rain.png", "fx/splash.png", "sea/cardumen.png",
+        # the castaway, the tangled turtle and the dolphin pod; art-lo-que-falta the tracks, the
+        # glint, the flare, the carried flame and the compass.
+        self.assertEqual(sorted(images), ["fx/compass_dial.png", "fx/compass_needle.png", "fx/flare_burn.png",
+                                          "fx/hand_flame.png", "fx/leak_spurt.png", "fx/rain.png",
+                                          "fx/secret_glint.png", "fx/splash.png",
+                                          "fx/trail_marks.png", "sea/cardumen.png",
                                           "sea/crests.png", "sea/debris.png", "sea/debris_surf.png",
                                           "sea/flotsam_ring.png", "sea/naufrago.png", "sea/plank.png",
                                           "sea/rock.png", "sea/rock_surf.png", "sea/tortuga_enredada.png",
