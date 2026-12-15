@@ -56,6 +56,21 @@ enum Behavior {
 	## ladrones-de-pesca: the pelican and the frigatebird, which hover over a player waiting at a line
 	## and take the fish that bites (game/scripts/ai/catch_thief.gd).
 	CATCH_THIEF,
+	## la-fauna-del-cruce: the remora, which clings to the vessel's side and eats a rider's fish until
+	## knocked off (game/scripts/ai/cling_thief.gd).
+	CLING_THIEF,
+	## la-fauna-del-cruce: the jellyfish bloom, a field that drifts down a lane of the crossing and
+	## stings whoever it covers (game/scripts/ai/drift_field.gd).
+	DRIFT_FIELD,
+	## la-fauna-del-cruce: the needlefish, which leaps at the raft's lit fire at night
+	## (game/scripts/ai/light_leap.gd).
+	LIGHT_LEAP,
+	## la-fauna-del-cruce: the hammerhead, which escorts the vessel and strikes only a rider in the
+	## water (game/scripts/ai/escort_strike.gd).
+	ESCORT_STRIKE,
+	## la-fauna-del-cruce: the sperm whale, which surfaces, breathes and dives, its wake rocking the
+	## vessel (game/scripts/ai/surface_dive.gd).
+	SURFACE_DIVE,
 }
 
 ## How it treats players.

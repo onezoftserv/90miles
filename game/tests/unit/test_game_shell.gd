@@ -260,7 +260,8 @@ func test_a_solo_crossing_rolls_its_creatures_from_the_departing_island() -> voi
 	var riders := shell.crossings[0].get_node_or_null(NodePath(CrossingCreatures.NODE_NAME)) as CrossingCreatures
 	assert_not_null(riders, "the crossing rolled its creatures")
 	if riders != null:
-		assert_true(riders.creatures().is_empty(), "no creature in today's content has a crossing rule")
+		# la-fauna-del-cruce: the sea creatures ride along from the third island on, never off the sandbar.
+		assert_true(riders.creatures().is_empty(), "no crossing creature rides along off the sandbar")
 
 
 func test_solo_progress_with_nothing_changes_nothing() -> void:

@@ -29,6 +29,10 @@ const MAX_LOADS: int = 16
 const SNAP_PX: float = 48.0
 const EASE_PX_PER_S: float = 160.0
 const TILE: float = float(IslandLayout.TILE)
+## la-onda-corta: no cell for a POI's own find.
+const NO_CELL: Vector2i = Vector2i(-1, -1)
+## la-onda-corta: how many distances past a POI radio's battery distance its cell may go out to.
+const BATTERY_WIDEN: int = 3
 
 var table: HeavyTable = HeavyTable.standard()
 ## The finds, the rolled ones first in cell order, the same on every peer.
@@ -43,16 +47,69 @@ var _send_left_s: float = 0.0
 
 ## Every peer: puts the heavy finds of the island `built` from `layout`, the journey's island
 ## number `journey_index`, in `session`. Only the table's families get any; the host also lays
-## what rode with the raft.
+## what rode with the raft. la-onda-corta: and every island the finds its POIs lay by their own rule
+## (the radio cave's battery), the same on every peer.
 static func furnish(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int) -> HeavyLoads:
 	var keeper := HeavyLoads.new()
 	keeper.name = NAME
 	keeper.y_sort_enabled = true
 	session.add_child(keeper)
 	var avoid: Array[Vector2i] = BuriedCaches.pick_cells(built, BuriedCacheTable.standard(), BuriedCaches.layout_seed(layout, journey_index))
+	var fixed: Array[Dictionary] = poi_finds(built)
+	for entry: Dictionary in fixed:
+		avoid.append(entry["cell"])
 	var rolled: bool = layout != null and not layout.off_graph and keeper.table.families.has(layout.chain_family)
-	keeper.setup(session, built, layout_seed(layout, journey_index), journey_index, rolled, avoid)
+	keeper.setup(session, built, layout_seed(layout, journey_index), journey_index, rolled, avoid, fixed)
 	return keeper
+
+
+## la-onda-corta (island-generation "The radio cave's battery"): the finds `built`'s POIs lay by their own
+## rule, as {"cell": Vector2i, "item_id": StringName} in POI-id order: a POI whose radio names a battery
+## and a distance gets one battery on `battery_cell` (none when it has no cell). Worked out from the
+## layout and the content alone, so every peer has the same.
+static func poi_finds(built: IslandLayout, catalog: ContentCatalog = null) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	var content: ContentCatalog = catalog if catalog != null else GameState.content
+	if built == null or content == null:
+		return found
+	var ids: Array[String] = []
+	for poi_id: StringName in built.poi_cells:
+		ids.append(String(poi_id))
+	ids.sort()
+	for id: String in ids:
+		if not content.has_entry(&"pois", StringName(id)):
+			continue
+		var poi := content.get_entry(&"pois", StringName(id)) as PoiData
+		if poi == null or poi.radio == null or poi.radio.battery_id.is_empty() or poi.radio.battery_tiles <= 0:
+			continue
+		var cell: Vector2i = battery_cell(built, built.poi_cells[StringName(id)], poi.radio.battery_tiles)
+		if cell != NO_CELL:
+			found.append({"cell": cell, "item_id": poi.radio.battery_id})
+	return found
+
+
+## la-onda-corta: the cell a POI radio's battery lies on: `tiles` from `at` (the larger of the two axes),
+## else the next distance out, up to BATTERY_WIDEN more; a land cell reachable on foot from the first
+## landing cell that holds nothing standing; the nearest to `at` in a straight line, then the first in
+## reading order. NO_CELL when there is none.
+static func battery_cell(built: IslandLayout, at: Vector2i, tiles: int) -> Vector2i:
+	if built == null or tiles <= 0:
+		return NO_CELL
+	var landing: Array[Vector2i] = built.landing_cells()
+	if landing.is_empty():
+		return NO_CELL
+	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(landing[0])
+	var taken: Array[Vector2i] = _standing_cells(built)
+	for ring: int in range(tiles, tiles + BATTERY_WIDEN + 1):
+		var best: Vector2i = NO_CELL
+		for cell: Vector2i in walk:
+			if _apart(cell, at) != ring or taken.has(cell) or TerrainQuery.is_water(built.terrain.terrain_at(cell)):
+				continue
+			if best == NO_CELL or _nearer(cell, best, at):
+				best = cell
+		if best != NO_CELL:
+			return best
+	return NO_CELL
 
 
 ## The keeper of `session`'s island, or null.
@@ -120,14 +177,19 @@ static func free_cells(built: IslandLayout, rows: HeavyTable, avoid: Array[Vecto
 	return free
 
 
-## Every peer: builds the finds of `built` for `find_seed` (none unless `rolled`). The host then lays
-## the raft's cargo beside the raft site. Call once, with this node in `session`.
-func setup(session: CoopSession, built: IslandLayout, find_seed: int, journey_index: int = 0, rolled: bool = true, avoid: Array[Vector2i] = []) -> void:
+## Every peer: builds the finds of `built` for `find_seed` (none unless `rolled`), then `fixed` (each
+## {"cell", "item_id"}: la-onda-corta, the POIs' own). The host then lays the raft's cargo beside the
+## raft site. Call once, with this node in `session`.
+func setup(session: CoopSession, built: IslandLayout, find_seed: int, journey_index: int = 0, rolled: bool = true, avoid: Array[Vector2i] = [], fixed: Array[Dictionary] = []) -> void:
 	_session = session
 	_journey_index = journey_index
 	if rolled:
 		for entry: Dictionary in pick(built, table, find_seed, avoid):
 			_add(entry["item_id"], IslandLayout.cell_center(entry["cell"]))
+	# la-onda-corta: the POIs' own finds (`poi_finds`: the radio cave's battery), after the rolled ones and
+	# before the cargo, so they sit at the same index on every peer with nothing sent.
+	for entry: Dictionary in fixed:
+		_add(entry["item_id"], IslandLayout.cell_center(entry["cell"]))
 	if session == null:
 		return
 	session.join_state_sent.connect(_send_all)
@@ -497,6 +559,13 @@ static func _standing_cells(built: IslandLayout) -> Array[Vector2i]:
 # Chebyshev distance in tiles.
 static func _apart(a: Vector2i, b: Vector2i) -> int:
 	return maxi(absi(a.x - b.x), absi(a.y - b.y))
+
+
+# la-onda-corta: whether `a` is nearer `at` than `b` in a straight line, ties to the first in reading order.
+static func _nearer(a: Vector2i, b: Vector2i, at: Vector2i) -> bool:
+	var to_a: int = (a - at).length_squared()
+	var to_b: int = (b - at).length_squared()
+	return to_a < to_b or (to_a == to_b and _reading_order(a, b))
 
 
 static func _reading_order(a: Vector2i, b: Vector2i) -> bool:

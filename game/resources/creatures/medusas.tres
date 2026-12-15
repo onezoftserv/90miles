@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/medusas_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_crossing"]
+script = ExtResource("2_rule")
+context = 1
+distance_bands = Array[int]([1, 2, 3])
+weather_ids = Array[StringName]([&"calm"])
+count = Vector2i(1, 1)
+chance = 0.3
+
+[resource]
+script = ExtResource("1_creature")
+id = &"medusas"
+name_es = "Medusas"
+name_en = "Jellyfish bloom"
+sight_line_es = "Medusas por delante, un mar de ellas. ¡Vira el timón!"
+sight_line_en = "Jellyfish ahead, a whole sea of them. Steer around!"
+description_es = "Cuando el mar está en calma sube una mancha de medusas que va a la deriva. Si la balsa pasa por encima, todo el que va a bordo sale picado y sigue ardiendo mientras siga dentro."
+description_en = "When the sea is calm a patch of jellyfish rises and drifts. If the raft goes through it, everyone aboard gets stung and keeps burning while it stays inside."
+hint_es = "Se ve venir: tuerce el rumbo a un lado y pasa de largo."
+hint_en = "You can see it coming: steer to one side and let it pass."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 0
+speed_tiles_s = 0.0
+damage = 3.0
+domains = Array[int]([1, 2])
+behavior = 23
+disposition = 3
+area_radius_tiles = 2.0
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
+hurt_sound_id = &"hit_fish"
