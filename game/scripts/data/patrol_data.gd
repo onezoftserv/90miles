@@ -25,6 +25,10 @@ const VIGIL_EPSILON: float = 0.000001
 @export_group("Route")
 ## Loop period in seconds before Experiencia (code adds +10 s per level); 0 means no loop.
 @export var route_period_s: float = 0.0
+## la-moto: the name of this patrol's own dice stream on an island (its chance, count and spots),
+## seeded from the run seed, the island and this name. Empty shares the island's patrol stream (the
+## coast guard launch's), so a patrol added later never shifts the launch's rolls.
+@export var dice_stream: StringName = &""
 ## Seconds it is visible on the horizon before passing.
 @export var horizon_warning_s: float = 0.0
 
@@ -85,6 +89,9 @@ const VIGIL_EPSILON: float = 0.000001
 @export var route_lap_s: float = 0.0
 ## Tiles the loop keeps from the island's convex hull.
 @export var route_offshore_tiles: float = 4.0
+## la-moto: the hull the patrol look draws (`move` and `idle`, centred on the creature's position);
+## null draws the coast guard launch of GuardacostasArt. Art only: it never changes the simulation.
+@export var hull_frames: SpriteFrames = null
 ## Range in degrees over which the beam's centre swings (+/- half of it) round the island.
 @export var searchlight_arc_deg: float = 0.0
 ## Spot meter seconds gained per second while lit and not hidden.

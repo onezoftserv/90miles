@@ -5,8 +5,15 @@ extends Node2D
 ## an ambush two rows of pinpricks (many small legs), a cache a dragged furrow with a boot print.
 ## `toward` is the way to the next mark, so the prints point along the trail.
 
+## art-lo-que-falta: each kind is drawn from a frame of fx/trail_marks.png facing the nearest of 8
+## ways along `toward`, centred on the mark.
+
+## The prints' colours (also read by the ending picture's footprints).
 const PRINT: Color = Color(0.56, 0.34, 0.23, 0.9)
 const PRINT_DARK: Color = Color(0.4, 0.22, 0.19, 0.9)
+const ART: SpriteFrames = preload("res://assets/art/fx/trail_marks_frames.tres")
+## The 8 facings in the sheet's order, clockwise on screen from east.
+const FACINGS: Array[StringName] = [&"e", &"se", &"s", &"sw", &"w", &"nw", &"n", &"ne"]
 
 var kind: int = 0
 var toward: Vector2 = Vector2.RIGHT
@@ -18,21 +25,22 @@ func _init() -> void:
 
 
 func _draw() -> void:
-	var along: Vector2 = toward.normalized() if toward.length() > 0.001 else Vector2.RIGHT
-	var across := Vector2(-along.y, along.x)
+	PropLook.draw(self, ART, look(), 8.0)
+
+
+## The frame this mark shows: its kind and the nearest of the 8 facings along `toward`.
+func look() -> StringName:
+	var prefix: String = "cache"
 	match kind:
 		TrailKeeper.End.CATCH:
-			for step: float in [-4.0, 1.0]:
-				for side: float in [-2.0, 2.0]:
-					var at: Vector2 = along * (step + (1.0 if side > 0.0 else 0.0)) + across * side
-					draw_rect(Rect2(at - Vector2(1.0, 1.0), Vector2(2.0, 2.0)), PRINT)
-					draw_rect(Rect2(at + along * 2.0 - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), PRINT_DARK)
+			prefix = "catch"
 		TrailKeeper.End.AMBUSH:
-			for index: int in 6:
-				for side: float in [-3.0, 3.0]:
-					var at: Vector2 = along * (index * 2.0 - 5.0) + across * (side + (0.5 if index % 2 == 0 else -0.5))
-					draw_rect(Rect2(at - Vector2(0.5, 0.5), Vector2(1.0, 1.0)), PRINT_DARK)
-		_:
-			draw_line(along * -6.0 + across * 1.5, along * 6.0 + across * 1.5, PRINT, 1.0)
-			draw_line(along * -6.0 - across * 1.5, along * 6.0 - across * 1.5, PRINT, 1.0)
-			draw_rect(Rect2(across * 5.0 - Vector2(1.5, 2.5), Vector2(3.0, 5.0)), PRINT_DARK)
+			prefix = "ambush"
+	return StringName("%s_%s" % [prefix, facing(toward)])
+
+
+## The nearest of the 8 facings to `way` (east when it has no length).
+static func facing(way: Vector2) -> StringName:
+	if way.length() <= 0.001:
+		return FACINGS[0]
+	return FACINGS[posmod(roundi(way.angle() / (PI / 4.0)), FACINGS.size())]

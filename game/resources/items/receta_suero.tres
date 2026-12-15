@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/receta_suero.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_teach"]
+script = ExtResource("1_effect")
+kind = 20
+ref_id = &"suero_casero"
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_teach")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Un papelito del recetario del policlínico, envuelto en un nylon que trajo el mar, con cuño y to': 'Agua de coco y una pizca de sal. Tomar a buchitos.' Abajo, en letra de médico: 'En la farmacia no hay suero.' Quien lo lea aprende el suero casero; después pásaselo a otro."
+description_en = "A slip from the polyclinic's prescription pad, wrapped in a plastic bag the sea brought in, stamp and all: 'Coconut water and a pinch of salt. Take in small sips.' Below, in a doctor's scrawl: 'The pharmacy has no suero.' Whoever reads it learns the homemade suero; then pass it on."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"receta_suero"
+name_es = "Receta del consultorio"
+name_en = "The clinic's prescription"

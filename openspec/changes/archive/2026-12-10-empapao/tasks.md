@@ -23,7 +23,7 @@ Built on 2026-12-10 in the wave-3 shared checkout. The calls are in proposal.md 
 - [x] 4.1 Exactly 1 player, offline, on the real sandbar: `test_solo_a_swim_soaks_and_the_noon_sun_dries`.
 - [x] 4.2 The existing survival, status, meters HUD and fire tests.
 - [ ] 4.3 The run bot's pinned seed (see the build report for the result on the shared checkout).
-- [ ] 4.4 A host-and-client test that the client's "Mojao" bar follows the host's (the status bit and the float use the synchronizer the bleeding time uses, pinned by `test_player_state_sync.gd`; no own net test was written).
+- [x] 4.4 A host-and-client test that the client's "Mojao" bar follows the host's (the status bit and the float use the synchronizer the bleeding time uses, pinned by `test_player_state_sync.gd`; no own net test was written). Done: `test_empapao_net.gd` over ENet (2026-12-15).
 - [ ] 4.5 The full suite on the merged branch (run by the session that merges the parallel slices).
 
 ## 5. After playing (owner)

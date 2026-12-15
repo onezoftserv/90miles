@@ -72,6 +72,8 @@ extends GutTest
 ## meets every band of this file: 6 islands in 3,204 game s, 5 long stays of 270 s or more, 8 mends,
 ## lowest thirst 42. It was 21. Checked again 2026-12-15 after main's el-reparto (which kept 21 on
 ## main): seed 16 still passes every band of this file with lo-que-flota.
+## la-pesca-del-bot (2026-12-15): the careful bot fishes and roasts now; merged onto main's seed 16,
+## which CI checks against every band of this file.
 const SEED: int = 16
 
 

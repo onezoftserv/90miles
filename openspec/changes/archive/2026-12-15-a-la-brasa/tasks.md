@@ -22,4 +22,4 @@ Built on 2026-12-12 in its own checkout on top of `equipment`, after `todo-apare
 ## 4. Follow-ups
 - [ ] 4.1 Roasting on the raft's fogón on the beach (it has the pot only)
 - [ ] 4.2 Pick-ups that keep their freshness (a fogatica's spill, the pot's spill)
-- [ ] 4.3 The run bot roasts what it catches once it lights fires
+- [x] 4.3 The run bot roasts what it catches once it lights fires (done by `la-pesca-del-bot`, 2026-12-14)

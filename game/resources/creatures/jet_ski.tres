@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/patrol_data.gd" id="3_patrol"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/jet_ski_frames.tres" id="4_hull"]
+
+[sub_resource type="Resource" id="Resource_coast"]
+script = ExtResource("2_rule")
+chain_families = Array[int]([1])
+terrain = Array[int]([0])
+chance = 0.6
+
+[sub_resource type="Resource" id="Resource_patrol"]
+script = ExtResource("3_patrol")
+route_period_s = 90.0
+dice_stream = &"jet_ski"
+horizon_warning_s = 10.0
+spot_time_s = 2.0
+water_spot_radius_tiles = 10.0
+smoke_shore_tiles_night = 0.0
+smoke_shore_tiles_day = 0.0
+noise_alert_min_radius_tiles = 8.0
+chase_speed_mult = 1.0
+chase_speed_ref = 0
+capture_dialogue_id = &"beat_la_captura"
+commander_npc_id = &"rodriguez"
+route_lap_s = 40.0
+route_offshore_tiles = 3.0
+hull_frames = ExtResource("4_hull")
+alert_s = 15.0
+alert_lines_es = PackedStringArray("¡Eh, tú! ¡Pa' fuera del agua, que te vimos!", "¡Quieto ahí, asere! Esto es zona de vigilancia, ¿oíste?")
+alert_lines_en = PackedStringArray("Hey, you! Out of the water, we saw you!", "Stay right there, asere! This is a surveillance zone, you hear?")
+give_up_lines_es = PackedStringArray("Na', se nos fue. Dale pa'l otro la'o.")
+give_up_lines_en = PackedStringArray("Nothing, we lost them. Go round the other side.")
+haul_tiles = 1.0
+haul_s = 2.0
+chase_break_tiles = 10.0
+capture_standoff_s = 300.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"jet_ski"
+name_es = "La moto"
+name_en = "The jet-ski patrol"
+sight_line_es = "La moto. De día peina el agua: si la oyes, sal del agua."
+sight_line_en = "The jet-ski. By day it combs the water: if you hear it, get out of the water."
+description_es = "Dos muchachos del servicio en una moto de agua, con gafas oscuras y un radio. Le dan la vuelta al cayo rapidísimo, y nada más que de día. Están aburridos, y por eso miran más."
+description_en = "Two kids doing their service on a jet-ski, in dark glasses, with a radio. They lap the cay fast, and only by day. They are bored, and that makes them look harder."
+hint_es = "A mediodía no nades en mar abierto. La moto se oye antes de verse: cuando suene, pa' la orilla o pa'l fondo."
+hint_en = "Don't swim in open water at midday. You hear the jet-ski before you see it: when it sounds, make for the shore or dive."
+category = 2
+creature_tags = Array[int]([1])
+speed_tiles_s = 8.0
+domains = Array[int]([2])
+behavior = 10
+active_phases = Array[int]([1])
+senses = Array[int]([0, 1, 4])
+patrol = SubResource("Resource_patrol")
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_coast")])
+party_rate_mult_per_extra_player = 1.0
+scare_radius_tiles = 12.0

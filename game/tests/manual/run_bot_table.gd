@@ -2,7 +2,7 @@ extends Node
 ## run-bot: the measured table. Plays whole runs with RunBot (tests/helpers/run_bot.gd) over a range
 ## of seeds, policies and party sizes and prints one line per run and one row per (policy, party):
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
-##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
+##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--fish=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain or island id>:<variant id> ...]
 ##       [--set-piece=<set piece id>:0|1 ...] [--flags=<run flag>,<run flag>...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
@@ -15,6 +15,10 @@ extends Node
 ## agua-dulce: --water=0|1 turns the water techniques off or on for every policy (RunBot.water); each
 ## run also prints a "RUNBOT water ..." line: stills set, still cups taken, cups distilled, fires lit and
 ## the thirst each kind of item gave (`drank=coco:120,rain_cup:50,...`).
+## la-pesca-del-bot: --fish=0|1 turns fishing and roasting off or on for every policy (RunBot.fish; by
+## default the careful player and the rusher do it); each run also prints a "RUNBOT food ..." line:
+## spears made, fish caught on the line and with the spear, seconds fished, pieces roasted, fires lit
+## to roast, and raw and roasted pieces eaten.
 ## el-faro-apagado: --variant=<chain id>:<variant id> pins that chain to one of its variants for the
 ## whole batch (ChainVariants.pin; an empty id pins the standard), so a band can measure the dark
 ## lighthouse against the lit one; the water line also counts the broken wells fixed (wells_fixed).
@@ -90,6 +94,8 @@ var norte_hurry: bool = false
 ## el-recado: the careful bot sets and waits for a still only for cups due before the grey sky
 ## (RunBot.norte_read, on by default); --norte-read=0 is el-norte's old bot.
 var norte_read: bool = true
+## la-pesca-del-bot: -1 the policy's own fishing and roasting, 0 none, 1 always (RunBot.fish).
+var fish: int = -1
 # The resources `--set` wrote to: held so every run of the batch reads the same objects.
 var _kept: Array[Resource] = []
 
@@ -145,6 +151,8 @@ func _ready() -> void:
 			heading = arg.trim_prefix("--heading=")
 		elif arg.begins_with("--norte-read="):
 			norte_read = int(arg.trim_prefix("--norte-read=")) != 0
+		elif arg.begins_with("--fish="):
+			fish = int(arg.trim_prefix("--fish="))
 		elif arg.begins_with("--norte-hurry="):
 			norte_hurry = int(arg.trim_prefix("--norte-hurry=")) != 0
 		elif arg == "--verbose":
@@ -222,6 +230,7 @@ func _main() -> void:
 				bot.heading = heading
 				bot.norte_hurry = norte_hurry
 				bot.norte_read = norte_read
+				bot.fish = fish
 				bot.run_flags = run_flags
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
@@ -256,6 +265,8 @@ func _main() -> void:
 				print("RUNBOT lancha seed=%d players=%d stood=%d passes=%d reports=%d radioed=%d caught=%d" % [run_seed, party, int(lancha.get("stood", 0)), int(lancha.get("passes", 0)), int(lancha.get("reports", 0)), int(lancha.get("radioed", 0)), int(lancha.get("caught", 0))])
 				var fisherman: Dictionary = report.get("fisherman", {})
 				print("RUNBOT fisherman seed=%d players=%d flags=%s crossings=%d" % [run_seed, party, String(fisherman.get("flags", "")), int(fisherman.get("crossings", 0))])
+				var food: Dictionary = report.get("food", {})
+				print("RUNBOT food seed=%d players=%d spears=%d fish_line=%d fish_spear=%d fish_s=%d roasted=%d roast_fires=%d ate_raw=%d ate_roasted=%d" % [run_seed, party, int(food.get("spears", 0)), int(food.get("fish_line", 0)), int(food.get("fish_spear", 0)), int(food.get("fish_s", 0)), int(food.get("roasted", 0)), int(food.get("roast_fires", 0)), int(food.get("ate_raw", 0)), int(food.get("ate_roasted", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))

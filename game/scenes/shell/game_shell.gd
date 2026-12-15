@@ -656,6 +656,11 @@ func _enter_run() -> void:
 	var creature_sounds := CreatureSounds.new()
 	hud.add_child(creature_sounds)
 	creature_sounds.bind(session, session.multiplayer.get_unique_id())
+	# el-griterio: this peer's swell, people's calls, boatman's motor, rites, smoke and trades; freed with
+	# the HUD.
+	var world_sounds := WorldSounds.new()
+	hud.add_child(world_sounds)
+	world_sounds.bind(session, session.multiplayer.get_unique_id())
 	# danger-music: this peer's danger stem and patrol layer; freed with the HUD.
 	var danger_music := DangerMusic.new()
 	hud.add_child(danger_music)

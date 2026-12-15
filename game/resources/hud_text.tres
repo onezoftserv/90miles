@@ -454,6 +454,7 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"needs_tool": PackedStringArray("Con qué %s", "Something to %s"),
 &"percent": PackedStringArray("%d %%", "%d%%"),
 &"raft_fitting_sep": PackedStringArray(" · ", " · "),
+&"raft_fitting_more": PackedStringArray("+%d", "+%d"),
 &"raft_salvaged": PackedStringArray("La balsa se desarmó al llegar. Lo que quedó 'tá ahí pa' armarla otra vez.", "The raft came apart as it landed. What's left is there to build it again."),
 &"hole_dive": PackedStringArray("Un tirón más a lo que hay en el fondo (%d/%d).", "One more pull at what's down there (%d/%d)."),
 &"hole_dive.hoyo_azul": PackedStringArray("Un tirón más al motor de Chicho (%d/%d).", "One more pull at Chicho's motor (%d/%d)."),

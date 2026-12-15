@@ -126,8 +126,12 @@ func test_a_client_starts_a_mend_from_its_list() -> void:
 	assert_eq(hud.craft_list.head_texts(), PackedStringArray(["Balsa 50/100"]))
 	# Re-pinned 2026-12-10 (la-chismosa adds the fitting "Farol"; other changes of the same wave add
 	# theirs): the list is checked for the four rows it always had, in name order, and the mend is
-	# chosen by its name, so one more fitting no longer breaks this test.
-	var rows: PackedStringArray = hud.craft_list.row_texts()
+	# chosen by its name, so one more fitting no longer breaks this test. Re-pinned 2026-12-15
+	# (cabos-sueltos): the rows leave room for the longest job's lines, so the Toldo can sit below the
+	# panel; the names are read from every listed recipe, by its index in the list.
+	var rows := PackedStringArray()
+	for index: int in hud.craft_list.recipe_count():
+		rows.append(hud.craft_list._recipes[index].get_display_name("es"))
 	var kept := PackedStringArray()
 	for row: String in rows:
 		if row in ["Clavazón", "Defensas", "Remiendo", "Toldo"]:

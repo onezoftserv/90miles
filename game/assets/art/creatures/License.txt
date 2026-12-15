@@ -46,6 +46,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (the esquife at its sighting in a mangrove channel, six 48x32 frames side-on: capsized on its side with its bottom stove in, bailed and upright with holes in the planks, mended with planks nailed over the holes, a little outboard on the transom and an oar laid along the thwarts; no name, mark or flag); esquife_frames.tres
 
+Work: 90 Millas jet-ski patrol (la-moto)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: jet_ski.png (la moto, the border guard jet-ski, drawn by hand in four 32x16 frames side-on with the bow toward +x: a white and grey hull with a red stripe, two young riders in olive with caps and dark glasses, the front one on the handlebar; two idle frames bobbing 1 px and two running frames with stern spray and a bow wave; no mark, flag or lettering); jet_ski_frames.tres
+
 Work: 90 Millas catch thieves (ladrones-de-pesca)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

@@ -157,6 +157,13 @@ func set_clock(seconds: float) -> void:
 	clock_s = seconds
 
 
+## la-moto: whether a patrol of `data` is on duty in `phase`: always when its data names no active
+## phases, otherwise in those phases only (the jet-ski by day). Off duty it stays in port, as in a
+## squall: out of sight, and no launch is seen.
+static func on_duty(data: CreatureData, phase: DataEnums.DayPhase) -> bool:
+	return data == null or data.active_phases.is_empty() or data.active_phases.has(phase)
+
+
 ## True while the boat is in sight: its lap or an alert.
 func in_sight() -> bool:
 	return is_in_sight_state(state)
@@ -217,6 +224,9 @@ func spot(body: PlayerBody, cause: StringName) -> void:
 func launch_seen(body: PlayerBody) -> void:
 	if _creature == null or _loop == null or _patrol == null or body == null or not is_instance_valid(body):
 		return
+	# la-moto: off duty, the patrol is in port and sees nothing.
+	if _world != null and not on_duty(_creature.data, _world.phase):
+		return
 	# la-lancha-de-las-seis: a boat that passes by is not about when away; it never comes to look.
 	if _patrol.passes_by and not in_sight():
 		return
@@ -261,12 +271,14 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		return
 	_watch_vigilance()
 	var weather: WeatherData = world.weather()
-	if weather.patrols_in_port and squad_ashore():
+	# la-moto: a patrol off duty in this phase (its data's active phases) stays in port as in a squall.
+	var in_port: bool = weather.patrols_in_port or not on_duty(creature.data, world.phase)
+	if in_port and squad_ashore():
 		# A squall recalls the squad: the boat waits for it before it leaves sight.
 		_tick_docked(delta, weather, true)
 		_publish(weather)
 		return
-	if weather.patrols_in_port:
+	if in_port:
 		if not _in_port:
 			_in_port = true
 			locked = null

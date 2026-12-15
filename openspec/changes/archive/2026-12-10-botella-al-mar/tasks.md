@@ -16,7 +16,7 @@ Built on 2026-12-10 in the shared checkout (wave 3), without waiting for owner a
 
 - [x] 3.1 `BotellaKeeper` attached in `game_shell.gd`; the note in the sign-note card; the libreta's line on closing it. Verified by `test_botella_al_mar.gd` (through the shell, 1 player, offline).
 - [x] 3.2 The wreck on the next island: cell, pole, heavy find, pick-ups, the libreta's compass line, once a run, `receive_wreck` checks. Verified by the same file.
-- [ ] 3.3 A host-and-client test of `receive_wreck` over ENet (the message is checked through `apply_wreck` only).
+- [x] 3.3 A host-and-client test of `receive_wreck` over ENet (the message is checked through `apply_wreck` only). Done: `test_botella_al_mar_net.gd` over ENet (2026-12-15).
 
 ## 4. Checks
 

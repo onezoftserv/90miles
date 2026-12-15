@@ -316,6 +316,16 @@
       "outline": "#000000"
     },
     {
+      "id": "jet_ski",
+      "size": [128, 16],
+      "cell": [32, 16],
+      "layers": [
+        {"hand": "jet_ski.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "serpiente",
       "size": [112, 24],
       "cell": [16, 24],

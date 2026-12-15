@@ -23,6 +23,9 @@ const SPEC_IDS: PackedStringArray = [
 	# siren (cutter_siren, a one-shot), played when the cutter spots the vessel on a crossing.
 	# 2026-12-13, change la-musica: re-pinned on purpose, the bank gains seven music loops from
 	# tools/audio/music.py: the three Músico songs, the three ending themes and the title's.
+	# 2026-12-14, change el-griterio: re-pinned on purpose, the bank gains nine generated one-shots: the
+	# swell's call and crash, a person's call, the boatman's motor, the dog's bark, the gull colony's
+	# scream, the rite's bell, the smouldering scrub's crackle and a trade's coins.
 	# 2026-12-15, change la-botija: re-pinned on purpose, the bank gains the botija's note
 	# (botija_note, a one-shot), played on every peer near a botija blown at a fire.
 	# 2026-12-15, change el-dron: re-pinned on purpose, the bank gains the drone's buzz (drone_buzz,
@@ -30,13 +33,13 @@ const SPEC_IDS: PackedStringArray = [
 	# 2026-12-15, change el-concurso: re-pinned on purpose, the bank gains El Loco's radio
 	# (radio_concurso, a loop on the ambience bus like the Músico's songs), heard while the show is on.
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
-	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light", "footstep",
+	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dog_bark", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light", "footstep", "gull_scream",
 	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
 	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",
-	"moray_bite", "moray_rise", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
+	"moray_bite", "moray_rise", "motor_catch", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
 	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_concurso", "radio_faena", "raft_hit", "rain",
-	"refuse", "rooster", "sea", "shark_lunge", "song_bolero", "song_guaguanco", "song_son", "surf", "swim_stroke", "swing", "thirst_low", "thunder",
-	"ui_tick", "use_done", "wind", "work_leaf", "work_sand", "work_wood",
+	"refuse", "rite_bell", "rooster", "sea", "shark_lunge", "smoke_crackle", "song_bolero", "song_guaguanco", "song_son", "surf", "swell_call", "swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "trade_done",
+	"ui_tick", "use_done", "voice_call", "wind", "work_leaf", "work_sand", "work_wood",
 ]
 const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "radio_concurso", "radio_faena", "rain", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.

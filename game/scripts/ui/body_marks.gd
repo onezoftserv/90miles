@@ -13,6 +13,10 @@ extends Control
 ## iris on a dark plate) and under it a bar sharing the plate's bottom row, 11×9 in all. The bar's 9 inner
 ## cells fill from the left with the fraction (`bar_cells`), cream below half, orange from half and the
 ## alert red from three quarters (`bar_color`), on the empty track's blue.
+## faena-ajena "A teammate's hold ring": the prompt's 10×10 hold ring (HudRing) over every teammate whose
+## timed hold is under way (`PlayerBody.work_fraction`: the hold itself on the host, the host's net_work on
+## a client), filled as far as the hold has gone, placed the same way. Never over this peer's own player,
+## whose ring is its prompt's; the rope, the closed eye and the open eye win over it.
 ## guardacostas-capture "Capture cues": a 7×5 px rope mark over every captive (`PlayerBody.captive`, the
 ## host's net_capture), the local player included, placed the same way; it wins over both eyes. A taken
 ## captive is out of play and gets none.
@@ -53,11 +57,15 @@ const TAG_NAME: StringName = &"NameTag"
 const SHOULDER_SHARE: float = 0.65
 ## A drip: 1 px wide, 2 px tall.
 const DRIP_SIZE: Vector2 = Vector2(1.0, 2.0)
+## faena-ajena: a teammate's hold ring, the prompt's own.
+const RING_SIZE: Vector2 = HudRing.SIZE
 ## Every mark layer, so a speech bubble over a player can sit above its mark (design.md P11).
 const GROUP: StringName = &"body_marks"
 
 ## The run's session (its players), or null.
 var session: CoopSession = null
+## The peer whose player this is: it gets no teammate's ring (its own ring is its prompt's).
+var local_peer: int = CoopSession.HOST_ID
 ## Maps a point of the world's canvas (the world view's own pixels, camera applied) into the HUD.
 var to_hud: Callable = func(point: Vector2) -> Vector2: return point
 ## Nothing is drawn while a screen is shown over the run.
@@ -71,6 +79,10 @@ var _eye_rects: Array[Rect2] = []
 # The same for the rope marks.
 var _roped: Array[Node] = []
 var _rope_rects: Array[Rect2] = []
+# The same for the teammates' hold rings, with how full each is.
+var _ringed: Array[Node] = []
+var _ring_rects: Array[Rect2] = []
+var _ring_fills: Array[float] = []
 ## empapao "Drips on the figure": the numbers of the drips, and the drips' own clock.
 var soak_tuning: SoakTuning = SoakTuning.standard()
 var soak_clock_s: float = 0.0
@@ -90,9 +102,10 @@ func _process(_delta: float) -> void:
 	tick()
 
 
-## Follows the players of `run_session` from now on.
-func bind(run_session: CoopSession) -> void:
+## Follows the players of `run_session` from now on, as `peer_id`'s peer.
+func bind(run_session: CoopSession, peer_id: int = CoopSession.HOST_ID) -> void:
 	session = run_session
+	local_peer = peer_id
 	tick()
 
 
@@ -104,6 +117,9 @@ func tick() -> void:
 	_eye_rects.clear()
 	_roped.clear()
 	_rope_rects.clear()
+	_ringed.clear()
+	_ring_rects.clear()
+	_ring_fills.clear()
 	_soaked.clear()
 	_soak_points.clear()
 	if not screen_shown and is_instance_valid(session):
@@ -121,6 +137,10 @@ func tick() -> void:
 			elif _spotted(player):
 				_eyed.append(player)
 				_eye_rects.append(_place(player, EYE_SIZE))
+			elif peer_id != local_peer and _working(player):
+				_ringed.append(player)
+				_ring_rects.append(_place(player, RING_SIZE))
+				_ring_fills.append(player.work_fraction())
 	queue_redraw()
 
 
@@ -175,16 +195,35 @@ func plate_texture() -> Texture2D:
 	return get_theme_icon(PLATE_ICON, ICON_TYPE)
 
 
-## True when anything is marked over `player`: the closed eye or the open one (what a speech bubble or
-## the interact prompt stacks over).
+## faena-ajena: true when a teammate's hold ring shows over `player`.
+func has_ring(player: PlayerBody) -> bool:
+	return _ringed.has(player)
+
+
+## The hold ring's rect over `player` in HUD pixels, or an empty rect without one.
+func ring_rect(player: PlayerBody) -> Rect2:
+	var index: int = _ringed.find(player)
+	return _ring_rects[index] if index >= 0 else Rect2()
+
+
+## How full the hold ring over `player` is, 0 to 1 (0 without one).
+func ring_fill(player: PlayerBody) -> float:
+	var index: int = _ringed.find(player)
+	return _ring_fills[index] if index >= 0 else 0.0
+
+
+## True when anything is marked over `player`: the closed eye, the open one, the rope or a teammate's
+## hold ring (what a speech bubble or the interact prompt stacks over).
 func has_marker(player: PlayerBody) -> bool:
-	return has_mark(player) or has_open_eye(player) or has_rope(player)
+	return has_mark(player) or has_open_eye(player) or has_rope(player) or has_ring(player)
 
 
 ## The rect of whichever mark shows over `player` (an empty rect without one).
 func marker_rect(player: PlayerBody) -> Rect2:
 	if has_rope(player):
 		return rope_rect(player)
+	if has_ring(player):
+		return ring_rect(player)
 	return mark_rect(player) if has_mark(player) else eye_rect(player)
 
 
@@ -225,6 +264,13 @@ func _spotted(player: PlayerBody) -> bool:
 	if not is_instance_valid(player) or not player.is_inside_tree() or player.left_island:
 		return false
 	return player.spot_shown > 0.0 and player.stealth_state != MovementStep.Stealth.HIDDEN
+
+
+# faena-ajena: a teammate on the island, on their feet, with a timed hold under way.
+func _working(player: PlayerBody) -> bool:
+	if not is_instance_valid(player) or not player.is_inside_tree() or player.left_island or player.downed:
+		return false
+	return player.work_fraction() >= 0.0
 
 
 # A captive still on the island (led, in the dinghy or aboard the boat).
@@ -290,6 +336,8 @@ func _draw() -> void:
 			draw_rect(Rect2(inside + Vector2(pixel), Vector2.ONE), EYE_COLOR)
 	for i: int in _eye_rects.size():
 		_draw_open_eye(_eye_rects[i], clampf((_eyed[i] as PlayerBody).spot_shown, 0.0, 1.0))
+	for i: int in _ring_rects.size():
+		HudRing.draw_on(self, _ring_rects[i].position, _ring_fills[i])
 	for rect: Rect2 in _rope_rects:
 		draw_rect(rect, OUTLINE_COLOR)
 		var inside: Vector2 = rect.position + Vector2.ONE
