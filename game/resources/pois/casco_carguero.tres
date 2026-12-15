@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_nails"]
+script = ExtResource("2_spawn")
+ref_id = &"nails"
+count = Vector2i(8, 8)
+per_cell = 8
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 4
+apart_tiles = 2
+group = &"cocina"
+
+[sub_resource type="Resource" id="Resource_cans"]
+script = ExtResource("2_spawn")
+ref_id = &"canned_food"
+count = Vector2i(3, 3)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 4
+apart_tiles = 2
+group = &"cocina"
+
+[sub_resource type="Resource" id="Resource_pot"]
+script = ExtResource("2_spawn")
+ref_id = &"caldero"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 4
+apart_tiles = 2
+group = &"cocina"
+
+[sub_resource type="Resource" id="Resource_cloth"]
+script = ExtResource("2_spawn")
+ref_id = &"cloth"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 4
+apart_tiles = 2
+group = &"campamento"
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 4
+apart_tiles = 2
+group = &"campamento"
+
+[sub_resource type="Resource" id="Resource_binoculars"]
+script = ExtResource("2_spawn")
+ref_id = &"binoculars"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([3, 6, 7])
+within_tiles = 4
+apart_tiles = 2
+group = &"camarote"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"casco_carguero"
+name_es = "El casco del carguero"
+name_en = "The freighter's hull"
+description_es = "Medio carguero de los sesenta partío en el arrecife, oxidao hasta los remaches. Treinta años de balseros han dormío en su barriga: catres de cartón, latas, una lona azul. En el costado alguien pintó «¡Patria y Vida!», otro lo tapó con pintura y otro lo volvió a pintar."
+description_en = "Half a sixties freighter broken on the reef, rusted to the rivets. Thirty years of balseros have slept in its belly: cardboard cots, cans, a blue tarp. On its side someone painted '¡Patria y Vida!', someone painted over it, and someone painted it again."
+category = 4
+placement = 0
+min_distance_tiles = 10
+anchor_terrain = Array[int]([6])
+anchor_min_water_tiles = 5
+shade_tiles = 1
+stands = true
+rows_behind = 3
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_cans"), SubResource("Resource_pot"), SubResource("Resource_cloth"), SubResource("Resource_rope"), SubResource("Resource_binoculars")])
+features = Array[int]([1, 2, 3])
+hazards = Array[int]([2])

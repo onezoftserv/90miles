@@ -11,6 +11,10 @@ const REEF: StringName = &"reef_traps"
 const COAST: StringName = &"coast_cay"
 const RUN_SEED: int = 7
 const STEP_S: float = 1.0 / 60.0
+## Where the player stands to talk to him: half a tile south of him. Re-pinned 2026-12-14
+## (lo-que-flota): the reef's new finds moved its pickups, and on run seed 7 a trap's rope now lies
+## one tile east of him, nearer than he is from half a tile east.
+const BESIDE: Vector2 = Vector2(0.0, 8.0)
 
 var settings_path: String = UserTmp.path("test_first_voices_solo_settings.cfg")
 
@@ -69,7 +73,7 @@ func _ramon(shell: GameShell) -> NpcBody:
 func _talk(shell: GameShell) -> Array[StringName]:
 	var keeper := NpcKeeper.of(shell.session)
 	var body := shell.session.body(1)
-	body.global_position = _ramon(shell).global_position + Vector2(8.0, 0.0)
+	body.global_position = _ramon(shell).global_position + BESIDE
 	_ramon(shell).interactable.use(body)
 	var heard: Array[StringName] = keeper.last_heard.duplicate()
 	keeper.panel.close()
@@ -130,7 +134,7 @@ func test_the_prompt_names_him_in_reach_and_a_hold_talks() -> void:
 	body.global_position = ramon.global_position + Vector2(3.0 * IslandLayout.TILE, 0.0)
 	shell.hud.prompt.tick(STEP_S)
 	assert_ne(shell.hud.prompt.target, ramon.interactable, "out of reach: no prompt on him")
-	body.global_position = ramon.global_position + Vector2(8.0, 0.0)
+	body.global_position = ramon.global_position + BESIDE
 	shell.hud.prompt.tick(STEP_S)
 	assert_same(shell.hud.prompt.target, ramon.interactable)
 	assert_eq(shell.hud.prompt.lines(), PackedStringArray(["[E] Hablar con Ramón"]))
@@ -157,7 +161,7 @@ func test_the_first_talk_plays_the_intro_then_later_talks_rotate() -> void:
 	var keeper := NpcKeeper.of(shell.session)
 	var body := shell.session.body(1)
 	watch_signals(keeper)
-	body.global_position = _ramon(shell).global_position + Vector2(8.0, 0.0)
+	body.global_position = _ramon(shell).global_position + BESIDE
 	_ramon(shell).interactable.use(body)
 	var intro: Array[StringName] = keeper.last_heard.duplicate()
 	assert_between(intro.size(), 5, 7, "5 to 7 lines")
@@ -200,7 +204,7 @@ func test_walking_away_ends_the_talk() -> void:
 	var shell := await _on_the_reef()
 	var keeper := NpcKeeper.of(shell.session)
 	var body := shell.session.body(1)
-	body.global_position = _ramon(shell).global_position + Vector2(8.0, 0.0)
+	body.global_position = _ramon(shell).global_position + BESIDE
 	_ramon(shell).interactable.use(body)
 	keeper.panel.step(0.1)
 	assert_true(keeper.panel.is_open())
@@ -237,7 +241,7 @@ func test_the_favour_takes_the_wood_and_pays_once() -> void:
 	var intro: Array[StringName] = _talk(shell)
 	assert_eq(intro[0], &"ramon_greet_1", "he introduces himself first")
 	assert_eq(body.inventory.count_id(&"driftwood"), 3, "and takes nothing before he has asked")
-	body.global_position = _ramon(shell).global_position + Vector2(8.0, 0.0)
+	body.global_position = _ramon(shell).global_position + BESIDE
 	shell.hud.prompt.tick(STEP_S)
 	assert_eq(shell.hud.prompt.lines(), PackedStringArray(["[E] Darle la madera a Ramón"]), "the prompt says what the hold will do")
 	var rope: int = body.inventory.count_id(&"rope")
@@ -307,7 +311,7 @@ func test_the_libreta_gains_his_line_once() -> void:
 	var body := shell.session.body(1)
 	var before: int = libreta.book().entries.size()
 	watch_signals(libreta)
-	body.global_position = _ramon(shell).global_position + Vector2(8.0, 0.0)
+	body.global_position = _ramon(shell).global_position + BESIDE
 	_ramon(shell).interactable.use(body)
 	assert_eq(libreta.book().entries.size(), before, "nothing while he is still talking")
 	keeper.panel.close()
