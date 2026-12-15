@@ -157,7 +157,8 @@ func test_its_prompt_and_lines_are_hud_text() -> void:
 
 func test_the_straits_fisherman_names_the_three_flags_and_the_drone_brings_him() -> void:
 	var strait := EstrechoTuning.standard()
-	assert_eq(strait.fisherman_flags, [RADIO_FLAG, LAMP_FLAG, FLAG] as Array[StringName], "the radio, the lamp or the drone")
+	# 2026-12-15, change el-concurso: re-pinned on purpose, the radio contest won is the fourth way.
+	assert_eq(strait.fisherman_flags, [RADIO_FLAG, LAMP_FLAG, FLAG, &"pescador_concurso"] as Array[StringName], "the radio, the lamp, the drone or the contest")
 	var record := RunRecord.new()
 	assert_false(strait.met_by(record))
 	record.set_flag(FLAG)

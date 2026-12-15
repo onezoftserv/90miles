@@ -45,6 +45,9 @@ extends Node
 ## el-dron: each run also prints a "RUNBOT drone ..." line: the far stays the drone stood over, its
 ## passes and the waves it saw (no bot rule waves). --set-piece=the_drone:1 stands it over every far and
 ## final island, :0 never, so a band compares the far islands with and without it.
+## el-concurso: each run also prints a "RUNBOT concurso ..." line: the rocky key stays the radio contest
+## stood on, the shows that aired and the calls that won (no bot rule calls). --set-piece=radio_contest:1
+## stands it on every rocky key, :0 never.
 ## el-canal-68: --flags=<flag>,<flag> sets those run flags on the host as each run starts
 ## (--flags=pescador_radio: the Miami fisherman takes the last patrol's place on the Strait); each run
 ## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
@@ -237,6 +240,8 @@ func _main() -> void:
 				print("RUNBOT generators seed=%d players=%d stood=%d starts=%d cuts=%d fixes=%d" % [run_seed, party, int(plants.get("stood", 0)), int(plants.get("starts", 0)), int(plants.get("cuts", 0)), int(plants.get("fixes", 0))])
 				var drones: Dictionary = report.get("drones", {})
 				print("RUNBOT drone seed=%d players=%d stood=%d passes=%d seen=%d" % [run_seed, party, int(drones.get("stood", 0)), int(drones.get("passes", 0)), int(drones.get("seen", 0))])
+				var contests: Dictionary = report.get("contests", {})
+				print("RUNBOT concurso seed=%d players=%d stood=%d aired=%d won=%d" % [run_seed, party, int(contests.get("stood", 0)), int(contests.get("aired", 0)), int(contests.get("won", 0))])
 				var fisherman: Dictionary = report.get("fisherman", {})
 				print("RUNBOT fisherman seed=%d players=%d flags=%s crossings=%d" % [run_seed, party, String(fisherman.get("flags", "")), int(fisherman.get("crossings", 0))])
 				if verbose:
