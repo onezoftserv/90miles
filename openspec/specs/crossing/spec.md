@@ -1543,7 +1543,7 @@ A raft fitting that sets `VESSEL_MOTOR_SHARE` (the *Fuera de borda*: 1 outboard 
 - **THEN** the plan is 200 × 0.65 × 0.65 = 84.5 s long and the tow flag is spent
 
 ### Requirement: The Miami fisherman on the Strait
-When the run has met the Miami fisherman (any of the Strait's fisherman flags is set: `pescador_radio`, his answer on the VHF, `pescador_farol`, the buoy's lamp seen at night, or `pescador_dron`, a wave the drone saw), the host SHALL build the final crossing's Strait with him in the last patrol's place (`docs/ISLANDS.md`, the final approach's threats: "one last patrol (or the Miami fisherman, if you met him)"):
+When the run has met the Miami fisherman (any of the Strait's fisherman flags is set: `pescador_radio`, his answer on the VHF, `pescador_farol`, the buoy's lamp seen at night, `pescador_dron`, a wave the drone saw, or `pescador_concurso`, the radio contest won at El Loco's cave), the host SHALL build the final crossing's Strait with him in the last patrol's place (`docs/ISLANDS.md`, the final approach's threats: "one last patrol (or the Miami fisherman, if you met him)"):
 - the cutter's last pass is not in the plan;
 - a fisherman beat stands at the start of the last stretch, where the last pass would have been called;
 - he tows the vessel over the first 20 s (data) of the 30 s last stretch: the reef line and the end come 20 s sooner, so the plan is 20 s shorter than the same Strait without him;
@@ -1563,6 +1563,11 @@ From the fisherman beat every peer's HUD SHALL show his pages in turn (his boat 
 
 #### Scenario: The drone's wave brings him
 - **GIVEN** one offline player whose run set only `pescador_dron`, and a rolled final crossing of 120 s
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 130 s and holds the fisherman's beat and no cutter beat
+
+#### Scenario: The contest brings him
+- **GIVEN** one offline player whose run set only `pescador_concurso`, and a rolled final crossing of 120 s
 - **WHEN** the host builds the Strait
 - **THEN** it lasts 130 s and holds the fisherman's beat and no cutter beat
 
