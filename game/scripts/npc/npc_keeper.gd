@@ -70,6 +70,8 @@ var boatmen: BoatmanKeeper
 var locks: DominoKeeper
 var comite: ComiteKeeper
 var inspectors: InspectorKeeper
+## los-lancheros: the smugglers of the go-fast boat.
+var smugglers: SmugglersKeeper
 var consignas: ConsignaKeeper
 var companions: CompanionKeeper
 ## la-caleta: a skipper who stands by his own boat talks about it, and sails with it.
@@ -227,6 +229,9 @@ func _add_roles() -> void:
 	inspectors = InspectorKeeper.new()
 	consignas = ConsignaKeeper.new()
 	roles.append_array([comite, inspectors, consignas] as Array[NpcRole])
+	# los-lancheros: the smugglers' crew answers its own talks (the deal, the robbery).
+	smugglers = SmugglersKeeper.new()
+	roles.append(smugglers)
 	# papo: the companions who join the party (asked last: it answers only for NPCs with a companion block).
 	companions = CompanionKeeper.new()
 	roles.append(companions)

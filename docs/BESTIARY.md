@@ -282,7 +282,7 @@ Added to reach reference-game density (~35 creature types). Each follows the sam
 | # | Threat | Chain | Behavior | Counter | Lore line |
 | --- | --- | --- | --- | --- | --- |
 | 34 | **Jet-ski patrol** (*la moto*) | Coast, day | Fast (speed 8), loud (heard 20 tiles), short loop (90 s), no searchlight; spots swimmers in open water by day. Built in `la-moto` (2026-12-14): 60 % of coast islands, in port from dusk to dawn, spots a swimmer within 10 tiles, chases at 8 tiles/s and hauls them into La captura; a dive breaks the chase; nobody on land is spotted | Stay out of open water at midday; the noise is the warning | Two kids with sunglasses and a radio. They are bored. That makes them look harder. |
-| 35 | **Smugglers** (*los lancheros*) | Far chains, night, rare | A go-fast boat; will carry you for everything you own, or rob you; 50/50 | Negotiate with a Músico or El Chino present; or hide | Nine thousand dollars a head in Havana. Here the price is whatever you are holding. |
+| 35 | **Smugglers** (*los lancheros*) | Far chains, night, rare | A go-fast boat; will carry you for everything you own, or rob you; 50/50. Built in `los-lancheros` (2026-12-14) as a standing NPC: 30 % of runs, on a far beach by night only; seen (5 tiles), the deal (two talks: all but keepsakes for a tow that cuts the next crossing by 60 %) or the robbery (4 s, all but keepsakes, unless you get 8 tiles away); they shove off after. The boat itself is not drawn yet | Negotiate with a Músico or El Chino present; or hide | Nine thousand dollars a head in Havana. Here the price is whatever you are holding. |
 
 ## Birds (added)
 

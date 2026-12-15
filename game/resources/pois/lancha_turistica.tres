@@ -43,6 +43,14 @@ per_cell = 1
 within_tiles = 3
 group = &"lancha"
 
+[sub_resource type="Resource" id="Resource_flare"]
+script = ExtResource("2_spawn")
+ref_id = &"flare"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 3
+group = &"lancha"
+
 [resource]
 script = ExtResource("1_poi")
 id = &"lancha_turistica"
@@ -56,4 +64,4 @@ min_distance_tiles = 12
 anchor_terrain = Array[int]([5])
 stands = true
 rows_behind = 1
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_flare")])

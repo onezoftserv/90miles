@@ -1,0 +1,171 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_lancheros_offer_1"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_1"
+speaker_id = &"lancheros"
+text_es = "Tranquilo, asere, que aquí nadie es guardia. Tenemos una lancha rápida y el canal limpio."
+text_en = "Easy, asere, nobody here is a guard. We've got a fast boat and a clear channel."
+
+[sub_resource type="Resource" id="Line_lancheros_offer_2"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_2"
+speaker_id = &"lancheros"
+text_es = "Te sacamos de aquí de un tirón. El precio es lo que tengas encima, completico."
+text_en = "We'll get you out of here in one go. The price is whatever you're carrying, every last bit."
+
+[sub_resource type="Resource" id="Line_lancheros_offer_3"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_3"
+speaker_id = &"lancheros"
+text_es = "La foto de tu gente te la quedas, que no somos animales. Lo demás, pa' nosotros."
+text_en = "You keep the photo of your people, we're not animals. The rest is ours."
+
+[sub_resource type="Resource" id="Line_lancheros_offer_4"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_4"
+speaker_id = &"lancheros"
+text_es = "Si te cuadra, me lo dices otra vez y salimos antes de que aclare."
+text_en = "If it suits you, tell me again and we leave before it gets light."
+
+[sub_resource type="Resource" id="State_offer"]
+script = ExtResource("2_state")
+state = &"offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_offer_1"), SubResource("Line_lancheros_offer_2"), SubResource("Line_lancheros_offer_3"), SubResource("Line_lancheros_offer_4")])
+
+[sub_resource type="Resource" id="Line_lancheros_offer_empty_1"]
+script = ExtResource("3_line")
+id = &"lancheros_offer_empty_1"
+speaker_id = &"lancheros"
+text_es = "¿Y con qué tú piensas pagar, mi hermano? Con los bolsillos vacíos no se monta nadie."
+text_en = "And what are you going to pay with, brother? Nobody gets on with empty pockets."
+
+[sub_resource type="Resource" id="State_offer_empty"]
+script = ExtResource("2_state")
+state = &"offer_empty"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_offer_empty_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_deal_done_1"]
+script = ExtResource("3_line")
+id = &"lancheros_deal_done_1"
+speaker_id = &"lancheros"
+text_es = "Eso es. Ahora pa' tu balsa, que te remolcamos un buen tramo. Ni una luz, ¿oíste?"
+text_en = "That's it. Now get to your raft, we'll tow you a good way. Not one light, you hear?"
+
+[sub_resource type="Resource" id="Line_lancheros_deal_done_2"]
+script = ExtResource("3_line")
+id = &"lancheros_deal_done_2"
+speaker_id = &"lancheros"
+text_es = "Cuando suelte el cabo, tú sigues solo. Y a nosotros tú no nos viste nunca."
+text_en = "When I let go of the line, you're on your own. And you never saw us."
+
+[sub_resource type="Resource" id="State_deal_done"]
+script = ExtResource("2_state")
+state = &"deal_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_deal_done_1"), SubResource("Line_lancheros_deal_done_2")])
+
+[sub_resource type="Resource" id="Line_lancheros_rob_talk_1"]
+script = ExtResource("3_line")
+id = &"lancheros_rob_talk_1"
+speaker_id = &"lancheros"
+text_es = "¿Qué tú miras? Vacía los bolsillos y no te hagas el bravo, que esto es rapidito."
+text_en = "What are you looking at? Empty your pockets and don't play the tough guy, this is quick."
+
+[sub_resource type="Resource" id="State_rob_talk"]
+script = ExtResource("2_state")
+state = &"rob_talk"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_rob_talk_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_call_deal_1"]
+script = ExtResource("3_line")
+id = &"lancheros_call_deal_1"
+speaker_id = &"lancheros"
+text_es = "¡Eh, tú! Ven acá, que hay negocio. Pa'l Norte, rapidito."
+text_en = "Hey, you! Come here, there's business. North, nice and quick."
+
+[sub_resource type="Resource" id="State_call_deal"]
+script = ExtResource("2_state")
+state = &"call_deal"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_deal_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_call_rob_1"]
+script = ExtResource("3_line")
+id = &"lancheros_call_rob_1"
+speaker_id = &"lancheros"
+text_es = "¡Quieto ahí! Suelta lo que tengas y no te pasa na'."
+text_en = "Hold it! Drop what you've got and nothing happens to you."
+
+[sub_resource type="Resource" id="State_call_rob"]
+script = ExtResource("2_state")
+state = &"call_rob"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_rob_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_call_robbed_1"]
+script = ExtResource("3_line")
+id = &"lancheros_call_robbed_1"
+speaker_id = &"lancheros"
+text_es = "Gracias por la contribución. ¡Arranca, que nos vamos!"
+text_en = "Thanks for the contribution. Start her up, we're off!"
+
+[sub_resource type="Resource" id="State_call_robbed"]
+script = ExtResource("2_state")
+state = &"call_robbed"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_robbed_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_call_got_away_1"]
+script = ExtResource("3_line")
+id = &"lancheros_call_got_away_1"
+speaker_id = &"lancheros"
+text_es = "¡Déjalo, que no vale la pena! ¡Pa' la lancha!"
+text_en = "Leave it, it's not worth it! To the boat!"
+
+[sub_resource type="Resource" id="State_call_got_away"]
+script = ExtResource("2_state")
+state = &"call_got_away"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_call_got_away_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_pay_prompt_1"]
+script = ExtResource("3_line")
+id = &"lancheros_pay_prompt_1"
+speaker_id = &"lancheros"
+text_es = "Pagar el viaje"
+text_en = "Pay for the ride"
+
+[sub_resource type="Resource" id="State_pay_prompt"]
+script = ExtResource("2_state")
+state = &"pay_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_pay_prompt_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_left_notice_1"]
+script = ExtResource("3_line")
+id = &"lancheros_left_notice_1"
+speaker_id = &"lancheros"
+text_es = "Se oye un motor que arranca en la orilla y se aleja sin luces."
+text_en = "An engine starts on the shore and goes off without lights."
+
+[sub_resource type="Resource" id="State_left_notice"]
+script = ExtResource("2_state")
+state = &"left_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_left_notice_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_left_dealt_notice_1"]
+script = ExtResource("3_line")
+id = &"lancheros_left_dealt_notice_1"
+speaker_id = &"lancheros"
+text_es = "Los lancheros te esperan afuera: la próxima travesía empieza a remolque."
+text_en = "The smugglers wait offshore: the next crossing starts under tow."
+
+[sub_resource type="Resource" id="State_left_dealt_notice"]
+script = ExtResource("2_state")
+state = &"left_dealt_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_left_dealt_notice_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"lancheros"
+states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice")])
+id = &"lancheros_talk"

@@ -18,11 +18,17 @@ static func applied(plan: CrossingPlan, session: CoopSession, tuning: CrossingTu
 	if plan == null or session == null or tuning == null or GameState.content == null:
 		return plan
 	for id: StringName in GameState.content.list_ids(NPCS):
-		var data := BoatmanData.of(id)
-		if data == null or data.tow_flag.is_empty() or not session.run_record.has_flag(data.tow_flag):
+		# los-lancheros: the smugglers' deal tows as the boatman's fixed motor does, further.
+		var data: Resource = BoatmanData.of(id)
+		if data == null:
+			data = SmugglersData.of(id)
+		if data == null:
 			continue
-		session.run_record.clear_flag(data.tow_flag)
-		return towed(plan, data.tow_cut, data.tow_min_left_s, tuning.min_gap_s, tuning.squall_blow_s)
+		var flag: StringName = data.get(&"tow_flag")
+		if flag.is_empty() or not session.run_record.has_flag(flag):
+			continue
+		session.run_record.clear_flag(flag)
+		return towed(plan, data.get(&"tow_cut"), data.get(&"tow_min_left_s"), tuning.min_gap_s, tuning.squall_blow_s)
 	return plan
 
 

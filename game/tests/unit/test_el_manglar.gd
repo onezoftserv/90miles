@@ -267,7 +267,7 @@ func test_island_three_offers_the_reef_and_the_mangrove() -> void:
 	assert_lte(mangrove_first, 130, "and so does the reef")
 	assert_true(Journey.holds(4, &"lighthouse_caridad"), "island 4 still forks to the lighthouse")
 	assert_true(Journey.holds(INDEX, &"rock_colony"), "el-reparto: island 3 may deal the rocky key")
-	# el-ciclon: island 5 forks too (the reef or the storm key).
+	# el-ciclon and el-carguero: island 5 forks too (two of the reef, the storm key and the shipwreck reef).
 	for index: int in [1, 2, 6]:
 		assert_false(Journey.is_fork(index, 1), "island %d is a fixed stop" % index)
 

@@ -31,10 +31,10 @@ func _journey(options: Array[StringName], weights: PackedFloat32Array = PackedFl
 	return journey
 
 
-# el-faro (2026-12-13): the shipped journey forks at island 3 (the reef or the mangrove) and island
-# 4 (la-piedra: two of the reef, the lighthouse key and the rocky key); el-ciclon makes island 5 a
-# fork of the reef and the storm key; every other stop is its main line alone. Island 5's pool is
-# read by what it holds, not as an exact list: the shipwreck reef joins it from its own change.
+# el-faro (2026-12-13): the shipped journey forks at island 3 (the reef or the mangrove), island 4
+# (la-piedra: two of the reef, the lighthouse key and the rocky key) and island 5 (el-ciclon and
+# el-carguero: two of the reef, the storm key and the shipwreck reef); every other stop is its main
+# line alone.
 func test_the_shipped_journey_forks_at_islands_3_4_and_5() -> void:
 	assert_eq(Journey.data().stops.size(), Journey.island_count(), "one stop per island")
 	# Re-pinned 2026-12-15 (el-reparto): the rocky key may come at island 3 and the mangrove at
@@ -42,10 +42,10 @@ func test_the_shipped_journey_forks_at_islands_3_4_and_5() -> void:
 	var forks: Dictionary[int, Array] = {
 		3: [&"reef_traps", &"mangrove_maze", &"rock_colony"] as Array[StringName],
 		4: [&"reef_traps", &"lighthouse_caridad", &"rock_colony", &"mangrove_maze"] as Array[StringName],
+		5: [&"reef_traps", &"storm_family", &"wreck_freighter"] as Array[StringName],
 	}
-	var open_pools: Dictionary[int, Array] = {
-		5: [&"reef_traps", &"storm_family"] as Array[StringName],
-	}
+	# el-carguero: island 5's pool is now exact, so no pool is read by what it holds alone.
+	var open_pools: Dictionary[int, Array] = {}
 	for index: int in range(1, Journey.island_count() + 1):
 		if forks.has(index) or open_pools.has(index):
 			continue
@@ -78,6 +78,8 @@ func test_the_shipped_journey_forks_at_islands_3_4_and_5() -> void:
 	assert_false(Journey.holds(4, &"storm_family"), "the storm key is island 5's only")
 	assert_false(Journey.holds(6, &"storm_family"))
 	assert_false(Journey.holds(5, &"rock_colony"))
+	assert_false(Journey.holds(4, &"wreck_freighter"), "the shipwreck reef is island 5's only")
+	assert_false(Journey.holds(6, &"wreck_freighter"))
 	assert_eq(Journey.offers(7, 1), [] as Array[StringName], "past the journey there is nothing")
 
 
