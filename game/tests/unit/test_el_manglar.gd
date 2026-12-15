@@ -251,19 +251,24 @@ func test_island_three_offers_the_reef_and_the_mangrove() -> void:
 	assert_eq(Journey.island_count(), 6, "the run stays six islands")
 	assert_eq(Journey.island_id(INDEX), &"reef_traps", "the reef is still the main line")
 	assert_true(Journey.holds(INDEX, CHAIN))
-	for index: int in [1, 2, 4, 5, 6]:
-		assert_false(Journey.holds(index, CHAIN), "the mangrove is island 3's alone (%d)" % index)
+	# Re-pinned 2026-12-15 (el-reparto): the mangrove may come at island 4 too, on a run whose island 3
+	# did not offer it (test_el_reparto.gd).
+	for index: int in [1, 2, 5, 6]:
+		assert_false(Journey.holds(index, CHAIN), "the mangrove is islands 3 and 4's alone (%d)" % index)
+	assert_true(Journey.holds(4, CHAIN), "el-reparto: island 4 may deal the mangrove")
 	assert_eq(Journey.offers(INDEX, 0), [&"reef_traps", CHAIN] as Array[StringName], "seed 0 deals the main line first")
 	var mangrove_first: int = 0
 	for seed_value: int in range(1, 201):
 		var offers: Array[StringName] = Journey.offers(INDEX, seed_value)
-		assert_eq(offers.size(), 2, "seed %d: both offered" % seed_value)
+		assert_eq(offers.size(), 2, "seed %d: two offered" % seed_value)
 		if offers[0] == CHAIN:
 			mangrove_first += 1
 	assert_gte(mangrove_first, 70, "the mangrove comes first often")
 	assert_lte(mangrove_first, 130, "and so does the reef")
 	assert_true(Journey.holds(4, &"lighthouse_caridad"), "island 4 still forks to the lighthouse")
-	for index: int in [1, 2, 5, 6]:
+	assert_true(Journey.holds(INDEX, &"rock_colony"), "el-reparto: island 3 may deal the rocky key")
+	# el-ciclon: island 5 forks too (the reef or the storm key).
+	for index: int in [1, 2, 6]:
 		assert_false(Journey.is_fork(index, 1), "island %d is a fixed stop" % index)
 
 

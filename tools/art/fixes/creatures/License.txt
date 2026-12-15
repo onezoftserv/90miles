@@ -35,3 +35,57 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (six 48x32 frames of the skiff, drawn by hand with its black edge and the water strip under it: two capsized and bobbing, two bailed with holes in the side, two mended with plank patches, an outboard and an oar), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas rowboat hand work (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos.png (six 48x32 frames of the lighthouse keeper's rowboat, drawn with its black edge and the water strip under it: two swamped low in the water with rainwater inside, two bailed and riding high with no oars, two with a pair of oars laid along the thwarts and their blades out over the transom; the painter running up toward the dock in every frame), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas sea snake hand work (la-serpiente)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: serpiente.png (the moray's seven 16x24 frames with the body recoloured into grey-blue and indigo bands two pixels wide, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell
+
+Work: 90 Millas boa hand work (la-boa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boa.png (the moray's seven 16x24 frames recoloured: the bubbles as green leaf specks, the body tan with brown blotches, in master palette colours; the eye, jaws and teeth kept); creatures.py rims each cell
+
+Work: 90 Millas scorpion hand work (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: alacran.png (four 16x16 cells: a flat loose stone, the stone with a tail tip at its lifted edge, and two of the scorpion out beside the tipped stone, tail curled over its back, pincers open), drawn thick enough to keep its colours inside the rim, in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas iguana hand work (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana.png (seven 16x16 cells, side-on and facing right: two standing with the head bobbing, two walking, flat basking with the eye shut, at bay with the head up, the jaws open and the dewlap out, and pressed flat with the eye wide), drawn thick enough to keep its colours inside the rim, in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas feral dog hand work (la-jauria)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: perro_jibaro.png (thirteen 24x16 cells, side-on and facing right: the stray dog's own frames (stray_dog.png, above) recoloured to a dark brown coat with a grey patch and yellow eyes; three idle, a four-beat trot, two growling with the teeth bared and the hackles up, two crouched low on short legs before the spring, and two lying at the den with the eye open), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas bull shark hand work (la-desembocadura)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tiburon_toro.png (fifteen 32x16 cells: the reef shark's own frames (reef_shark.png, above) with its blue-grey fin recoloured to a dull grey-brown and its dark green body to a purple-brown, the spray left white), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas lionfish hand work (el-hoyo-azul)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pez_leon.png (four 16x16 cells drawn by hand, side-on and facing right: a lionfish banded red and cream with a crest of dorsal spines and a fanned fin below; two hanging in the water with the fin swaying, two with the spines raised high), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas family's boat hand work (el-bote-amarrado)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_familia.png (six 48x32 frames of the storm key family's fishing boat, drawn with its black edge and the water strip under it: a wooden hull of mismatched wreck planks, one teal and one faded red, a light grey outboard on the transom with its tiller; four moored loose on one slack bow line, bobbing a pixel, and two tied down fore and aft under a blue tarp lashed with three ropes), in master palette colours; creatures.py rims each cell

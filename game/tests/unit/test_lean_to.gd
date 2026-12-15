@@ -21,9 +21,12 @@ func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
+	# el-caserio: the coast cay's post and its garita stand on the bunker, whatever the run seed.
+	ChainVariants.pin(COAST, &"")
 
 
 func after_each() -> void:
+	ChainVariants.unpin_all()
 	WeatherManager.stop()
 	NetManager.leave()
 	if FileAccess.file_exists(settings_path):

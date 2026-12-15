@@ -20,6 +20,8 @@ signal changed
 signal leveled(skill: DataEnums.Skill, level: int)
 
 const NODE_NAME: StringName = &"Practica"
+## la-leccion: an ADD_SKILL_LEVEL effect with this param makes the skill one of the player's own.
+const OWN_PARAM: StringName = &"own"
 const BACKGROUNDS: StringName = &"backgrounds"
 ## A host message carries one XP count per DataEnums.Skill value.
 const SKILL_COUNT: int = 8
@@ -164,6 +166,31 @@ func practise(skill: DataEnums.Skill, event: StringName, length_s: float = 0.0) 
 	var before: int = level(skill)
 	var now: int = mini(xp(skill) + gain, tuning.xp_for(cap(skill)))
 	if gain <= 0 or now == xp(skill):
+		return 0
+	_xp[skill] = now
+	changed.emit()
+	var after: int = level(skill)
+	if after > before:
+		leveled.emit(skill, after)
+	_tell(false)
+	return after - before
+
+
+## la-leccion, host: a teacher lifts `skill` by `levels` (an ADD_SKILL_LEVEL effect). With `own` the
+## skill becomes one of this player's own for the rest of the run (the own cap). The XP becomes the
+## start of the level reached, never past the cap and never lowering what practice gave; the level
+## notice fires and every other peer hears it as news, as with practice. Returns the levels gained.
+## Nothing, and 0, on a peer that is not the host, for no levels, for a skill that does not grow or
+## for a player who is dead.
+func teach(skill: DataEnums.Skill, levels: int, own: bool = false) -> int:
+	if not _is_host() or tuning == null or body == null or levels <= 0 or not tuning.skills.has(skill) or body.meters.dead:
+		return 0
+	var before: int = level(skill)
+	var made_own: bool = own and not is_own(skill)
+	if made_own:
+		_own[skill] = true
+	var now: int = maxi(xp(skill), tuning.xp_for(mini(before + levels, cap(skill))))
+	if now == xp(skill) and not made_own:
 		return 0
 	_xp[skill] = now
 	changed.emit()

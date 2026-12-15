@@ -164,7 +164,9 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 	# closes the scene by itself (it is its own outcome: the release, once a run).
 	assert_eq(by_state[&"open"].size(), 5, "marisol, again + plural, again, plural, singular")
 	assert_eq(by_state[&"act"].size(), 1)
-	assert_eq(by_state[&"plea"].size(), 3, "Médico, Maestro, nobody")
+	# el-trato (2026-12-14): two more plea entries, Rodríguez's favour for Caridad's letter (it closes the
+	# scene itself: its own release, once a run) and his line once it is spent.
+	assert_eq(by_state[&"plea"].size(), 5, "Médico, Maestro, nobody, the letter, the letter spent")
 	assert_eq(by_state[&"outcome"].size(), 4, "release, staying (el-acta), car return, return")
 	for entry: DialogueStateData in by_state[&"open"]:
 		if entry.priority == 10:
@@ -174,6 +176,10 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 		assert_eq(entry.next_state, &"act")
 	assert_eq((by_state[&"act"][0] as DialogueStateData).next_state, &"plea")
 	for entry: DialogueStateData in by_state[&"plea"]:
+		if not entry.on_enter_effects.is_empty():
+			assert_eq(entry.next_state, &"", "the letter's favour closes the scene")
+			assert_true(CaptureScene.goes_on(entry), "as a release")
+			continue
 		assert_eq(entry.next_state, &"outcome")
 	for entry: DialogueStateData in by_state[&"outcome"]:
 		assert_eq(entry.next_state, &"", "the outcome closes the scene")

@@ -20,3 +20,6 @@ extends DataPart
 @export_range(0.0, 1.0) var solo_escape_chance_per_s: float = 0.0
 ## Health cost per second of mashing to escape alone.
 @export var solo_escape_health_cost_per_s: float = 0.0
+## la-boa-suelta: the hold lets go in place of a squeeze that would leave the holder at or below this
+## health (the boa never squeezes anyone to death); 0 squeezes to the end.
+@export var spare_health: float = 0.0

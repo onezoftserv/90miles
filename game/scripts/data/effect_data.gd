@@ -53,9 +53,17 @@ enum Kind {
 	START_FIGHT,
 	MULTIPLY_MODIFIER,
 	RESPAWN_RESOURCES,
+	## el-apagon (island-generation "El apagón"): the lights of the place a set piece anchors at go out
+	## until fixed: a set piece anchored at a POI with a generator (the resort's generator shed) cuts that
+	## generator. Interpreted by the generator (Generator), not by EffectApplier.
 	LIGHTS_OUT,
 	NPC_DIVE_DROP_RIDERS,
 	NPC_FLEE_TO_WATER,
+	## la-balsa-en-la-sala (escape-routes "A vessel laid whole by a set piece"): a set piece lays the
+	## vessel of recipe `ref_id` whole at the island's build site for it, with the fitting `param`;
+	## with that vessel already on the island, or no site, its inputs and the fitting's lie at the
+	## set piece. Interpreted by the set piece's site (SetPieceSite), not by EffectApplier.
+	LAY_VESSEL,
 }
 
 enum Target {
@@ -129,7 +137,8 @@ enum TimeCost {
 @export var roll_group: int = 0
 
 @export_group("Gates")
-## Repeat cap per reader, per day or per run.
+## Repeat cap per reader, per day or per run (el-caserio: EffectApplier.apply claims it through the
+## session's RunRecord, keyed by the effect and the body it lands on).
 @export var limit: Limit = Limit.NONE
 ## All must hold for the affected entity when it fires (Pescador exemption, red tide, gloves).
 @export var conditions: Array[ConditionData] = []
@@ -149,7 +158,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 			folder = &"creatures"
 		Kind.SPAWN_NPC, Kind.JOIN_PARTY, Kind.CHANGE_TRUST:
 			folder = &"npcs"
-		Kind.TEACH_RECIPE:
+		Kind.TEACH_RECIPE, Kind.LAY_VESSEL:
 			folder = &"recipes"
 		Kind.WEATHER_WARNING:
 			folder = &"weather"

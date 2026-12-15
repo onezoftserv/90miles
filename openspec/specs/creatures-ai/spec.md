@@ -225,12 +225,17 @@ Seagulls SHALL nest in two palms, 2 per palm, from dawn to dusk and perch at nig
 - THEN it flees for 30 s and nothing is taken
 
 ### Requirement: Creature navigation
-Each island SHALL build two `AStarGrid2D`s from its terrain: a land grid (beach 1, dune 1.5, mangrove 3, shallows 2, deep water solid) and a water grid (deep and shallow water only, cells closer to land than the creature's shore margin solid). A creature moves only on the grid of its domain, air creatures ignore terrain, and each creature recomputes its path at most every 0.5 s. The same holds with exactly 1 player.
+Each island SHALL build two `AStarGrid2D`s from its terrain: a land grid (beach 1, dune 1.5, mangrove 3, shallows 2, deep water solid) and a water grid (deep, shallow and brackish water only, cells closer to land than the creature's shore margin solid). A creature moves only on the grid of its domain, air creatures ignore terrain, and each creature recomputes its path at most every 0.5 s. The same holds with exactly 1 player.
 
 #### Scenario: Shark stays in the water
 - GIVEN a 1-player sandbar whose player stands on the beach and a reef shark that saw them swim
 - WHEN 60 s pass
 - THEN every cell the shark occupied was deep or shallow water at least 2 tiles from land
+
+#### Scenario: A river is water
+- **GIVEN** an island with a river of brackish water joined to the sea
+- **WHEN** a creature with no shore margin paths from the sea up the river
+- **THEN** its path runs on the river's brackish cells and never on land
 
 ### Requirement: Offshore reef shark
 The sandbar SHALL have one reef shark offshore at the start (docs/ISLANDS.md §1 "Threats"), in deep or shallow water at least 2 tiles from land. Setting that rule's spawn chance to 0 SHALL turn it off with no script change. With exactly 1 player the shark is the same single shark.
@@ -1005,3 +1010,634 @@ Every peer SHALL draw a bleeding creature dripping red from the synced bleeding 
 - **GIVEN** a host and a client, and a moray the client's player cuts with a bottle
 - **WHEN** the cut lands
 - **THEN** the client's moray is drawn bleeding until the cut's time is up, then not
+
+### Requirement: Posts round a POI
+A creature post rule SHALL be able to name the chains it stands on (none: any), roll a count of posts per island (default 1) and stand its posts within some tiles of a named POI's cell; an island without that POI gets none of its posts. Rules roll in table order, every rule on every island, and a rule of several posts draws its count and all its spots every time, so a new rule at the end moves no other island's posts. The rocky key stands 3–4 gull colonies on rock or cliff within 6 tiles of its bird colony. With exactly 1 player nothing differs.
+
+#### Scenario: The colony is guarded
+- **GIVEN** island 4 of `rock_colony` built for a 1-player run, offline, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its creature posts are placed
+- **THEN** 3 or 4 gull colonies stand on rock or cliff within 6 tiles of the bird colony, at least 2 tiles from each other and off the colony's cell, and every other rule's posts on that island are the ones it stands when the rocky key's rule does not apply
+
+### Requirement: The scorpion under the stone
+The scorpion (`alacran`, `docs/BESTIARY.md` row 33) SHALL be a static hazard that hides: it never moves, and while hidden it is drawn as a loose stone (the tip of its tail shows at the stone's edge for a moment every few seconds). A player on foot (not swimming, not dead) who steps within its reach is stung: 15 damage and 30 energy lost at once (the bestiary's "15 dmg + energy −30"). Tire sandals do not stop it, and neither does crouching. On a sting the scorpion comes out, drawn with its tail up, for 15 s, during which it does not sting the same player again; then it hides under its stone again and may sting anyone who steps on it. A blow that leaves it alive also brings it out for 15 s: a fist, which strikes a creature that is after nobody three times as hard (9 of its 10 health); at no health left it breaks like any creature, so the second fist breaks it and any blade breaks it at once. The host runs it and every peer draws it hidden or out from its synced state. It stands only round the quarry (island-generation "The quarry"): four to six on rock within 5 tiles of the quarry, at least 4 tiles walked from the landing and clear of one another; the posts are rolled after every other post rule, so no other island's posts move. Its sting is the bestiary's; its "in boots left out" is not built (the game has no boots taken off). Solo alternative: none needed; a lone player strikes the stones before stepping among them, or walks round them.
+
+#### Scenario: Solo, a sting from a stone
+- **GIVEN** exactly one offline player on the quarry, barefoot, beside a hidden scorpion
+- **WHEN** they step on it
+- **THEN** they lose 15 health and 30 energy, and the scorpion is drawn out with its tail up
+- **WHEN** they stay on it for 10 s
+- **THEN** they are not stung again; 15 s after the sting it is drawn as a stone again
+
+#### Scenario: Sandals do not help
+- **GIVEN** a player wearing tire sandals
+- **WHEN** they step on a hidden scorpion
+- **THEN** they are stung as a barefoot player is
+
+#### Scenario: Solo, two fists
+- **GIVEN** exactly one offline player standing a tile from a hidden scorpion
+- **WHEN** they punch it once
+- **THEN** it is drawn out and has 1 health left
+- **WHEN** they punch it again
+- **THEN** it breaks and is gone
+
+#### Scenario: Only round the quarry
+- **GIVEN** the shipped posts table
+- **WHEN** posts are rolled for a standard rocky key and for any other island
+- **THEN** no scorpion stands on them, and the other rules' posts are where they were before the scorpion's rule was added
+
+### Requirement: Shy prey with a blind side, a noon and a bite
+A creature with the PASSIVE_FLEE behaviour SHALL read four more things from its file, each of which defaults to the hutía's ways:
+- **It looks round.** With a look-round time, it faces left or right while it rests (idle or basking), and turns to face the other way after a time drawn between the two bounds. Its facing reaches every peer, so each sees which way it looks.
+- **It has a blind side.** While it rests, a player behind it (on the far side of the way it faces) is noticed only within its rear share of its sight radius (one and a half times that for a running player). Once it flees or is at bay, it notices all round.
+- **It has a noon.** With a midday share below 1, from 10:00 to 16:00 on the island's clock its sight radius, its speed and how often it looks round are scaled by that share, and it rests in the state BASK instead of IDLE.
+- **It may see crouchers.** A creature that notices crouching notices a crouching, crawling or diving player as it does a walker. One that does not (the hutía) never notices them.
+- **It may bite when cornered.** A creature of this behaviour with damage, once it has had no step left to take for its cornered time, turns at bay (state BAY) instead of cowering. At bay, it faces the nearest player it notices. While that player is within its attack reach and on their feet, it winds up for its windup time, drawn as the creature tell, and bites for its damage, health only, with its id as the cause. It then rests its attack cooldown before it can wind up again. A player who steps out of reach drops the windup. When it is not winding up and a step away from the player it flees opens, it flees again. When it notices nobody, it rests again. Tired at its leash, it cowers and does not bite, as before.
+- **A blow makes it look.** A blow that leaves it alive makes it notice the player who struck it, whatever the side or the hour, for its retreat time.
+
+A creature with none of these set behaves exactly as the hutía did before.
+
+#### Scenario: The hutía keeps its ways
+- **GIVEN** the shipped hutía, one offline player crouching 3 tiles behind it at noon, and later the same hutía cornered against the water by a walker
+- **WHEN** the creatures run
+- **THEN** it does not notice the croucher, never enters BASK or BAY, cowers in the corner and never harms anyone
+
+### Requirement: The iguana
+The iguana (`iguana`, `docs/BESTIARY.md` row 27) SHALL be a land creature of the PASSIVE_FLEE behaviour and passive disposition: 10 health, 8 damage, a reach of 1 tile, a 0.5 s windup and a 1.5 s cooldown. Its sight is 5 tiles in front and a quarter of that behind it, it looks round every 4–8 s, and at noon it has half its sight, half its speed and half as many glances. It notices crouching players. Its speed is 5 tiles a second, faster than a walk and slower than a run, with a leash of 9 tiles and 3 s of cowering when tired. Its catch is a 1 s hold in reach, or a press with the cast net or the snare in hand. Caught or killed, it gives 1 raw iguana. A walking player can get within reach of the catch unnoticed only from behind it at noon: from behind at any other hour, or from in front or the side at noon, it notices them first. The bestiary's "passive by day" is its disposition: it never attacks a player who has not cornered it, by day or by night. Solo: one offline player catches it from behind at noon, or runs it to its leash at noon and catches it while it cowers, or takes the bite and catches it at bay. None needs a second player.
+
+#### Scenario: Solo, from behind at noon
+- **GIVEN** an iguana resting at noon and facing east, and one offline player walking up to it from the west
+- **WHEN** the player stands 0.8 tiles behind it and holds the catch for 1 s
+- **THEN** it has not moved, the player holds 1 raw iguana and it is gone
+
+#### Scenario: Solo, from behind before noon
+- **GIVEN** the same iguana and player at 08:00
+- **WHEN** the player walks up behind it
+- **THEN** it bolts while they are still more than 1.2 tiles away, beyond their reach
+
+#### Scenario: Solo, from in front at noon
+- **GIVEN** an iguana basking at noon and facing east, and one offline player walking at it from the east
+- **WHEN** the player comes within 2.5 tiles
+- **THEN** it bolts at half its speed, slower than a walk
+
+#### Scenario: Solo, crouching does not fool it
+- **GIVEN** an iguana resting at 08:00 and facing east, and one offline player crouching 4 tiles east of it
+- **WHEN** the creatures run for 1 s
+- **THEN** it bolts away from them
+
+#### Scenario: Solo, cornered, it bites
+- **GIVEN** an iguana in a corner of land with water on two sides, and one offline player walking at it until they stand within a tile of it
+- **WHEN** the creatures run for 3 s
+- **THEN** it is at bay facing the player, it has bitten them twice for 8 health each (16 in all) with the cause `iguana`, and it never entered the water
+
+#### Scenario: Solo, tired, it does not bite
+- **GIVEN** one offline player running two tiles behind an iguana at noon on open ground
+- **WHEN** it has run its leash and the player steps beside it
+- **THEN** it cowers, does not bite, and a completed hold catches it
+
+#### Scenario: A blow from behind
+- **GIVEN** an iguana basking at noon, and one offline player 0.8 tiles behind it with a fist that leaves it alive
+- **WHEN** they strike it
+- **THEN** it flees away from them
+
+### Requirement: Iguanas on the rocky key and the storm key
+A creature post rule SHALL stand 2 or 3 iguanas on every island generated from `rock_colony` (standard or quarry) or `storm_family`. Each stands on rock, dune or scrub, at least 6 tiles walked from the landing and more than 3 tiles from anything else that stands there and from each other. The rule comes after every other post rule, so no other island's posts move. With exactly 1 player nothing differs.
+
+#### Scenario: Two keys, iguanas on both
+- **GIVEN** island 4 of `rock_colony` and island 5 of `storm_family`, each built for a 1-player run, offline, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** their creature posts are placed
+- **THEN** each island stands 2 or 3 iguanas on rock, dune or scrub, at least 6 tiles walked from the landing, and every other post on those islands is the one it stands when the iguana rule is left out; no reef, lighthouse or mangrove island stands an iguana
+
+### Requirement: The feral dog
+The feral dog (`perro_jibaro`, `docs/BESTIARY.md` row 28) SHALL be a land creature of a pack machine: 15 health, a 6-health bite (cause `perro_jibaro`, health only) within 0.8 tiles, 5 tiles a second (a dart runs 1.6 times that), a sight of 8 tiles, a 0.6 s crouch before each dart, 1.5 s backing off after a bite, 2–3.5 s between the pack's darts and a leash of 20 tiles. It drops nothing of its own; meat it holds falls where it dies.
+
+#### Scenario: Solo, a dog is killed
+- **GIVEN** one offline player with a knife beside a feral dog holding a raw fish it took
+- **WHEN** the player strikes it twice
+- **THEN** it is dead, the run counts one `perro_jibaro` kill, and the raw fish lies where it died with nothing else
+
+#### Scenario: Faster than a walk, slower than a run
+- **GIVEN** the shipped feral dog
+- **WHEN** its speed is compared with a player's walk and run
+- **THEN** it is faster than the walk (4 tiles a second) and slower than the run (6), and its dart is faster than the run
+
+### Requirement: The den by day
+By day, and at dusk and dawn, each feral dog SHALL lie at its den, the cell it was posted on. A player within 5 tiles of its den is growled at: the dog stands, faces them and growls while they stay. A player within 2.5 tiles of its den is driven off: that dog and the dogs it calls hunt them as at night until the player is more than 5 tiles from the den, then go back to it. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Solo, growled at
+- **GIVEN** a feral dog at its den at 09:00 and one offline player 4 tiles from the den
+- **WHEN** 1 s passes
+- **THEN** the dog stands facing the player in the state GROWL and has not bitten them
+
+#### Scenario: Solo, pressing the den
+- **GIVEN** three feral dogs at their dens at 09:00 and one offline player who walks to within 2 tiles of one den and stands there
+- **WHEN** 15 s pass
+- **THEN** the player has been bitten at least once, never by two dogs within the same 0.6 s; once they walk 6 tiles from the den the dogs go back and lie down
+
+#### Scenario: Solo, passing at a distance
+- **GIVEN** a feral dog at its den at 09:00
+- **WHEN** one offline player walks past 7 tiles from the den
+- **THEN** the dog stays lying in the state DEN
+
+### Requirement: The night hunt
+From nightfall until dawn the feral dogs SHALL prowl within 16 tiles of their dens. A dog that sees an unsheltered player on their feet within 8 tiles hunts them and calls up to 4 dogs within 12 tiles. The hunters circle the player 3.5 tiles out; one at a time a dog crouches (the drawn tell), darts and bites, then backs off. After each dart no hunter crouches for 2–3.5 s. Of several players they hunt the one with the fewest teammates within 5 tiles. Solo: the lone player.
+
+#### Scenario: Solo, one at a time
+- **GIVEN** a night, four feral dogs at their dens and one offline player standing still 10 tiles from them on open ground
+- **WHEN** 40 s pass
+- **THEN** the dogs have found and circled the player, the player was bitten for 6 health each time, no two dogs were crouching or darting at once, and between two bites at least 2 s passed
+
+#### Scenario: Solo, a walk does not outpace a dart
+- **GIVEN** a night and one offline player walking across open ground while three feral dogs hunt them
+- **WHEN** 20 s pass
+- **THEN** at least one dart has bitten them
+
+#### Scenario: Solo, a run does
+- **GIVEN** the same hunt with the player running in a straight line on open ground with energy to spare
+- **WHEN** 6 s pass
+- **THEN** no dart has reached them
+
+#### Scenario: The straggler
+- **GIVEN** a night, three players standing together and a fourth 12 tiles away, all within 8 tiles of a prowling feral dog
+- **WHEN** the dog finds them
+- **THEN** it and the dogs it calls hunt the fourth
+
+### Requirement: The pack's bite cap
+A feral dog SHALL land at most 3 bites between one dawn and the next. After its third it goes back to its den and lies there until dawn, growling as it does by day but never biting. A meal or a hand-over is no bite. With exactly 1 player, offline, a full-health player who stands still in the open through a whole night among 5 dogs is not killed by them.
+
+#### Scenario: Solo, a night among five
+- **GIVEN** a night, five feral dogs and one offline player at full health standing still on open ground with no food
+- **WHEN** the whole night passes
+- **THEN** the player is alive, was bitten at most 15 times (at most 90 health), and every dog ends the night at its den
+
+### Requirement: Shelter from the pack
+A feral dog SHALL never step into water, into a lit fire's or a holding lamp's light, or within the raft-safe distance of a beached raft, and leaves a light lit round it. A hunted player who stands in one of these ends the hunt: the dogs show the give-up tell, go to their dens and rest 30 s before they hunt again. A downed, captive or taken player is never hunted or bitten. Solo: a player in their last stand is left alone the same way.
+
+#### Scenario: Solo, into the shallows
+- **GIVEN** a night, one offline player hunted by three feral dogs 3 tiles from the shallows
+- **WHEN** the player walks into the shallows and stays
+- **THEN** within 2 s every hunter is in GIVE_UP or walking home, none entered the water, and the player is not bitten while they stay
+
+#### Scenario: Solo, by a fire
+- **GIVEN** a night and one offline player 2 tiles from a lit fire, with three feral dogs prowling 8 tiles away
+- **WHEN** 60 s pass
+- **THEN** no dog came within the fire's light and the player was not bitten
+
+#### Scenario: Solo, downed
+- **GIVEN** a night and one offline player who goes down while three feral dogs hunt them
+- **WHEN** 20 s pass
+- **THEN** no dog bites them again
+
+### Requirement: Meat draws the pack
+A feral dog SHALL take meat (the MEAT tag) instead of a bite: a darting dog takes one unit of meat the player has in hand, a player within 1.5 tiles can hand it one, and a prowling dog fetches meat lying within its sight (by day within 5 tiles of its den). It eats where it took it for 45 s; uncowed dogs within 12 tiles drop their hunt and lie round it. Solo: a lone player's meat works alike.
+
+#### Scenario: Solo, the fish in hand
+- **GIVEN** a night, one offline player with a raw fish in hand hunted by three feral dogs
+- **WHEN** the next dog darts in
+- **THEN** the player loses one raw fish and no health, that dog lies down eating, the other hunters walk over and lie round it, and none bites anyone for 45 s
+
+#### Scenario: Solo, a stash in the dark
+- **GIVEN** a night, a pick-up of 2 raw fish on the ground 6 tiles from a prowling feral dog and no fire
+- **WHEN** 20 s pass
+- **THEN** the pick-up holds 1 raw fish and the dog lies by it in FEAST
+
+#### Scenario: Not meat
+- **GIVEN** a night, one offline player with a coconut in hand hunted by a feral dog
+- **WHEN** the dog darts in
+- **THEN** it bites them and the coconut stays
+
+### Requirement: A song calms a creature
+A creature whose file has a SONG counter SHALL give that counter's response while it stands within a playing song's radius of the Músico who plays it, and for the counter's time after the song ends. A feral dog's response is CALM: it lies down facing the Músico, and does not hunt, crouch, bite or fetch meat. A lone Músico, offline, calms them with their own song.
+
+#### Scenario: Solo, the Músico plays
+- **GIVEN** a night and one offline Músico hunted by three feral dogs, with a song's threshold filled
+- **WHEN** they play and the song starts
+- **THEN** every dog within the song's 8 tiles lies down in CALM, none bites while the song lasts, and they stay calm 30 s after it ends
+
+#### Scenario: Out of earshot
+- **GIVEN** the same song and a fourth feral dog 12 tiles from the Músico
+- **WHEN** the song plays
+- **THEN** that dog is not calmed
+
+### Requirement: A struck dog backs off
+A feral dog that is struck and lives SHALL back off from its striker for 4 s without biting, and the dogs it calls turn on the striker unless they are sheltered. A blow while it crouches or darts cancels the dart. With exactly 1 player, offline, a player who strikes each dog as it crouches takes no bite from that dart.
+
+#### Scenario: Solo, struck as it crouches
+- **GIVEN** a night and one offline player with a knife and a feral dog crouching 1 tile from them
+- **WHEN** the player strikes it
+- **THEN** the dog lives, backs off without biting, and does not crouch again for 4 s
+
+### Requirement: A broken pack keeps to its den
+Once 2 feral dogs have died on an island, the living ones there SHALL go to their dens and keep to them, cowed, for the rest of the stay: they growl at a player within 5 tiles and never hunt, bite or fetch, though one still takes meat handed to it. Solo: one offline player breaks a pack by killing two.
+
+#### Scenario: Solo, two kills
+- **GIVEN** a night, one offline player with a knife and four feral dogs hunting them
+- **WHEN** the player kills two
+- **THEN** the other two go to their dens and lie COWED, and over the next 60 s neither bites, even when the player stands within 2 tiles of a den
+
+### Requirement: The pack keeps to its den in the hurricane
+While a weather the feral dog's file names as a den weather blows (the storm key's hurricane), every feral dog SHALL keep to its den as it does by day, at any hour: it lies there, growls at a player within 5 tiles and drives off one within 2.5 tiles, and never prowls. Solo: the same.
+
+#### Scenario: Solo, a night in the hurricane
+- **GIVEN** a night with the hurricane blowing and one offline player 10 tiles from three feral dogs' dens
+- **WHEN** 60 s pass
+- **THEN** every dog is at its den in DEN and the player was not bitten
+
+### Requirement: Feral dogs at the resort
+A creature post rule SHALL stand 3 to 5 feral dogs within 4 tiles of the storm key resort's generator shed, on scrub, dune or beach, each more than 1 tile from anything else that stands there. Its dice come after every other post rule, so no other island's posts move. An island without the shed (the family's storm key, every other chain) gets none. With exactly 1 player nothing differs.
+
+#### Scenario: Resort keys
+- **GIVEN** 40 run seeds of the storm key pinned to the resort
+- **WHEN** their posts are rolled
+- **THEN** each has 3 to 5 feral dogs, every one within 4 tiles of the shed's anchor, and every other post stands where it stood without the rule
+
+#### Scenario: The family's key
+- **GIVEN** 40 run seeds of the storm key pinned to the family's
+- **WHEN** their posts are rolled
+- **THEN** none has a feral dog
+
+### Requirement: Hazards in the shallows
+A hazard that never moves and stands in the shallows (the urchins, the stingray) SHALL treat a player swimming or diving on a shallows cell as wading onto it, since the feet reach the bottom there; only a swimmer in deeper water SHALL pass over a hazard. In the water a crouch is a dive, so a player who dives, or swims with crouch still held after the dive ran out, SHALL count as crouching for a hazard's crouching counter (the stingray's shuffle). A hazard with no crouching counter (the urchins) SHALL prick a diver in the shallows as it pricks a wader. With exactly 1 player, offline, a lone player wading into a stingray is stung and one holding crouch is spared.
+
+#### Scenario: A lone wader is stung
+- **GIVEN** one offline player, barefoot, on the beach beside shallows where a stingray is buried
+- **WHEN** they walk into the shallows and onto it
+- **THEN** they are stung once: they lose the stingray's damage and bleed
+
+#### Scenario: A lone player holding crouch shuffles past
+- **GIVEN** one offline player, barefoot, on the same beach
+- **WHEN** they hold crouch and move into the shallows and onto the stingray
+- **THEN** they are not stung, and the stingray counts one shuffle
+
+#### Scenario: Crouch held after the dive ran out
+- **GIVEN** one offline player in the shallows who has held crouch longer than a dive lasts
+- **WHEN** they move onto a stingray with crouch still held
+- **THEN** they are not stung
+
+#### Scenario: Deep water passes over
+- **GIVEN** one offline player swimming in deep water
+- **WHEN** they swim over a hazard standing there
+- **THEN** nothing happens
+
+#### Scenario: The urchins care for no shuffle
+- **GIVEN** one offline player, barefoot, diving in the shallows
+- **WHEN** they dive onto an urchin field
+- **THEN** they are pricked and bleed
+
+### Requirement: Bull shark in the river
+A bull shark (`tiburon_toro`, `docs/BESTIARY.md` #16) SHALL patrol deep, shallow and brackish water within 14 tiles of where it was posted, with no shore margin, so it comes right up to the bank. It investigates a swimmer within 8 tiles, circles them for 4–7 s with its fin rising through the last second, then strikes only a swimmer who qualifies under "Shark targeting" (bleeding, below 20 energy, or alone: no other player and no living companion within 5 tiles): 30 damage and bleeding, a 4 s retreat, then it circles again. A swimmer who does not qualify is circled and left alone for 20 s. A swimmer who climbs onto land is out of reach and given up with its tell. Any noise that reaches it (the noise's position within the noise's radius of the shark) sends it away from everyone for 20 s, and it strikes no one meanwhile. A spear hit in its tell sends it off for 15 s as the reef shark's nose does. It has 70 health and swims at 4 tiles a second. The reef shark keeps its own rules: it never strikes on ALONE, a noise does not send it off, and its patrol is not tied to its post. Only the host runs it; one offline player is the host.
+
+#### Scenario: Solo, alone in the river
+- **GIVEN** exactly one offline player swimming clean at energy 80 in a river's brackish water, with no companion, and a bull shark 4 tiles away
+- **WHEN** its circle ends
+- **THEN** the player is struck once for 30 damage and bleeds, and the shark retreats
+
+#### Scenario: Solo, a companion swims beside them
+- **GIVEN** the same player with a living companion 3 tiles from them
+- **WHEN** the bull shark's circle ends
+- **THEN** the player is not struck, and the shark leaves them alone for 20 s
+
+#### Scenario: Two players swim together
+- **GIVEN** a host and a client swimming clean 2 tiles apart in the river
+- **WHEN** a bull shark circles one of them to the end
+- **THEN** neither is struck
+
+#### Scenario: Solo, the conch horn sends it off
+- **GIVEN** exactly one offline player swimming alone while a bull shark circles them
+- **WHEN** the player blows the conch horn (a noise of 15 tiles)
+- **THEN** the shark leaves at once, strikes nobody for 20 s, and then patrols again
+
+#### Scenario: Out on the bank
+- **GIVEN** a bull shark circling a lone swimmer one tile from the river's bank
+- **WHEN** the swimmer climbs onto the bank before the circle ends
+- **THEN** they are not struck and the shark gives them up with its tell
+
+#### Scenario: It keeps to its river
+- **GIVEN** a bull shark posted in a river with nobody in the water
+- **WHEN** 120 s pass
+- **THEN** every cell it occupied was water within 14 tiles of its post
+
+#### Scenario: The reef shark is unchanged
+- **GIVEN** a reef shark and a clean swimmer alone at energy 80 in deep water
+- **WHEN** its circle ends, and when a noise of 15 tiles is made beside it
+- **THEN** it strikes nobody and the noise does not send it off
+
+### Requirement: The lionfish
+A lionfish (`pez_leon`, `docs/BESTIARY.md` #19) SHALL be a static hazard in the water: it never moves, it is always visible, and a player within 0.55 tiles of it, wading or swimming (see "Hazards in the water column"), takes 15 damage and thirst drains ×1.5 for 60 s; then it bristles for 4 s, during which that player is not touched again. It has 6 health, so one spear blow (12 damage, 2 tiles' reach) kills it from outside its touch, and it drops one raw fish when it dies. Only the host runs it; one offline player is the host.
+
+#### Scenario: Solo, swimming into a lionfish
+- **GIVEN** exactly one offline player swimming in a hole's brackish ring, with a lionfish 0.4 tiles away
+- **WHEN** the next tick runs
+- **THEN** the player loses 15 health and their thirst drains ×1.5 for the next 60 s, and the lionfish bristles
+
+#### Scenario: Solo, the spear from the rim
+- **GIVEN** exactly one offline player on the rim holding the spear, with a lionfish 1.5 tiles away on the ring
+- **WHEN** they strike it once
+- **THEN** it dies, one raw fish lies where it was, and the player was never touched
+
+### Requirement: Hazards in the water column
+A static hazard whose data lives in deep water too (its domains name `DEEP`: the lionfish) SHALL touch a player swimming or diving on any water cell within its reach, as it touches a wader. A static hazard whose domains do not name `DEEP` (the urchins, the stingray, the fire ants, the scorpion) keeps the rule of the shallows: a swimmer in deeper water passes over it. The same holds for exactly 1 player.
+
+#### Scenario: A lionfish in deep water touches a swimmer
+- **GIVEN** a lionfish on a deep-water cell and one offline player swimming 0.3 tiles from it
+- **WHEN** the next tick runs
+- **THEN** the player is touched
+
+#### Scenario: Urchins still pass under a swimmer in deep water
+- **GIVEN** a field of urchins and one offline player swimming 0.3 tiles from it on a deep-water cell
+- **WHEN** the next tick runs
+- **THEN** the player is not touched
+
+### Requirement: Water shut in by land is no one's sea
+Water that is not joined to the grid's edge through water or mangrove roots (4 ways; the tide runs through the roots, so a pond behind them is the sea's, while a blue hole inside its rim or a pool in dry land is not) SHALL get nothing from the sea: a creature spawn rule that places its creatures by terrain away from any POI (the reef shark, the tiger shark, the barracudas, the patrol boats) takes no water cell there, and a route's carrier (the fishing boat, the dolphins, a granted boat) never floats there. The sea round the island and every inlet, channel and river open to it are unchanged, so an island with no shut-in water spawns and floats everything where it did. The same holds for exactly 1 player.
+
+#### Scenario: No shark in the blue hole
+- **GIVEN** a blue hole island and the reef shark's, the tiger shark's, the barracudas' and the patrol boats' spawn rules
+- **WHEN** each rule's spawn cells are listed
+- **THEN** none lies in the hole's deep disc or on its brackish ring
+
+#### Scenario: A pond behind mangrove roots is the sea's
+- **GIVEN** a pond of shallows joined to the sea only through a cell of mangrove roots
+- **WHEN** the open sea is marked
+- **THEN** the pond is open sea, and water shut in by dry land is not
+
+#### Scenario: Solo, the fishing boat stays at sea
+- **GIVEN** exactly one offline player on a blue hole island whose fishing boat is asked for from the hole's rim
+- **WHEN** the boat's cell is chosen
+- **THEN** it is shore water joined to the open sea, not the hole
+
+### Requirement: A shore soldier reads a lost player's tracks
+A shore soldier whose chase by sight broke SHALL search the place it lost the player as before. When that search ends with nobody found, and the player it lost is still a target, stands on land and is within `track_tiles` (10) of the searched place, hidden or not, the soldier SHALL take the cell the player stands on as its new lost position and search it, spending one of `track_reads` (1) reads. A player in the water SHALL NOT be tracked. With no reads left, or when the player is out of reach, it SHALL give up the tracks. The numbers are in `patrol_boat.tres`; 0 turns tracking off. With exactly 1 player the same holds.
+
+#### Scenario: Solo, hides a few tiles on
+- **GIVEN** a run with exactly 1 player, offline, chased by a soldier 3 tiles behind on the sandbar
+- **WHEN** the player crouches in scrub, then runs on to other scrub 4 to 9 tiles from there and crouches again before the soldier has searched the first place
+- **THEN** the soldier searches the first place for 3 s and finds nobody, walks to where the player hides, searches there and captures them
+
+#### Scenario: Moves on far
+- **GIVEN** a lone player who hid from a chasing soldier
+- **WHEN** they are hidden on land 11 tiles from where it lost them as its search there ends
+- **THEN** they are not found, not tracked, and left alone
+
+#### Scenario: Water keeps no tracks
+- **GIVEN** a lone player who hid from a chasing soldier
+- **WHEN** they are in deep water 4.5 tiles from where it lost them as its search there ends
+- **THEN** they are not found and not tracked
+
+#### Scenario: One read
+- **GIVEN** a soldier that read a lost player's tracks once
+- **WHEN** the player moves 4 tiles on again before its second search ends
+- **THEN** that search finds nobody and the soldier reads no more tracks
+
+### Requirement: The reef boss
+The reef chain's boss, el tigre, SHALL appear on the run's island 5 only. It SHALL circle any swimmer in deep water within its hearing and strike them for its damage with bleeding, with no blood needed. A hit landed while its tell shows SHALL drive it out to sea, where it hunts nobody for its drive-off time and then returns. Any other hit SHALL only hurt it. Under half its health its circles SHALL last half as long. Every peer near it SHALL see a bar with its name, its health and what it does now. Solo: a lone player can drive it off, kill it slowly, or avoid it.
+
+#### Scenario: Hit it in its opening
+- **GIVEN** el tigre circling a lone swimmer with its fin up
+- **WHEN** the swimmer lands a spear hit
+- **THEN** it leaves and strikes nobody for its drive-off time, then hunts again
+
+### Requirement: Hidden ambush
+A creature with the hidden ambush behavior SHALL wait hidden in its hole and never leave it. A player who comes within its attack range and is not creeping SHALL make it rise over its windup, drawn on every peer. If that player is still in reach when the windup ends, it SHALL bite once for its damage and make them bleed. Then it SHALL go back into its hole and not rise again for its retreat time. Struck while hidden, it SHALL rise at once at whoever struck it. Solo: a lone player who creeps past, steps back during the tell, or kills it first is never bitten.
+
+#### Scenario: Step back during the tell
+- **GIVEN** a moray in its hole and a player who walks next to it
+- **WHEN** the player steps two tiles away before its windup ends
+- **THEN** it bites the air, takes nothing from the player, and goes back in
+
+#### Scenario: Creep past
+- **GIVEN** a moray in its hole
+- **WHEN** a crouched player stands next to it
+- **THEN** it stays hidden
+
+#### Scenario: Jab it first
+- **GIVEN** a hidden moray and a lone player with a spear two tiles off
+- **WHEN** the player strikes
+- **THEN** the sneak hit kills it and its raw fish lies in its hole
+
+### Requirement: Struck
+A creature whose data has health SHALL lose health when the host lands a player's hit on it, and every peer SHALL see it flash white. A struck creature that lives SHALL react through its brain: one that chases turns on its attacker and calls its kind, a gull flies off, a sleeper wakes. At no health left it SHALL die: its loot and anything it stole land where it stood, the run counts the kill, every peer sees a puff, and it is removed on every peer. It never dies twice. People and creatures with no health SHALL never be struck. Solo: one offline player's hit follows the same rules.
+
+#### Scenario: A struck crab calls its kind
+- **GIVEN** two land crabs near a lone player
+- **WHEN** the player strikes one and it lives
+- **THEN** both crabs chase that player
+
+#### Scenario: A kill drops the meat
+- **GIVEN** a lone player with a knife next to a land crab that has not seen them
+- **WHEN** the player swings
+- **THEN** the crab dies, one raw crab lies where it stood, and the run's record counts one land crab killed
+
+#### Scenario: The guard is not fought
+- **GIVEN** a soldier of the shore squad next to a player with a machete
+- **WHEN** the player swings
+- **THEN** nothing is struck
+
+### Requirement: A hit in the shark's tell
+A patrol-circle-strike creature struck during its tell with a weapon one of its WEAPON_HIT → FLEE counters names SHALL leave for that counter's duration and ignore the striker that long.
+
+#### Scenario: A spear on the nose
+- **WHEN** a bleeding swimmer with a spear strikes a reef shark whose fin is up
+- **THEN** it leaves, its fin goes down, and it does not strike that swimmer for 15 s
+
+#### Scenario: The wrong weapon or too early
+- **WHEN** the hit is with a knife, or before its fin rises
+- **THEN** it does not leave
+
+#### Scenario: Solo
+- **WHEN** one player offline does this
+- **THEN** the same happens
+
+### Requirement: Drift trap
+A drift-trap creature SHALL drift through water only, within its leash of where it spawned, sting a player in the water who touches it, then rest for its retreat time; a strike SHALL push it away and a bare-handed strike SHALL sting the striker.
+
+#### Scenario: A touch in the water
+- **WHEN** a player standing in the shallows comes within 0.6 tiles of a man o' war
+- **THEN** the player takes its damage and is stung, and it rests 6 s without stinging again
+
+#### Scenario: From the sand
+- **WHEN** a player stands on the beach beside it
+- **THEN** it does not sting
+
+#### Scenario: A bare hand
+- **WHEN** a player with nothing in hand strikes it
+- **THEN** it is pushed away and the striker is stung
+
+#### Scenario: Solo
+- **WHEN** one player offline lands on reef island 3 of run seed 1
+- **THEN** men o' war drift in its shallows
+
+### Requirement: Pack swarm
+A pack-swarm creature SHALL spawn with its school, dart at and bite a player in the water within its sight who carries a SHINY item, prefer a SHINY item lying in the water as a decoy, turn on whoever strikes it, and scatter for good once its data's number of its kind have died on the island.
+
+#### Scenario: Something shiny
+- **WHEN** a player wades within 5 tiles of a barracuda school carrying a mirror
+- **THEN** the fish dart in and bite, backing off between bites
+
+#### Scenario: Nothing shiny, or on the sand
+- **WHEN** the player carries nothing shiny, or stands on the sand
+- **THEN** the school keeps milling
+
+#### Scenario: A decoy
+- **WHEN** a coin lies in the water within the school's sight
+- **THEN** the school mills round it and bites nobody
+
+#### Scenario: The school breaks
+- **WHEN** three barracudas have died on the island
+- **THEN** the rest scatter and bite no more
+
+#### Scenario: Solo
+- **WHEN** one player offline lands on reef island 3 of run seed 1
+- **THEN** a school mills together in its water
+
+### Requirement: Loot flies out of a kill
+A killed creature's drops SHALL land a short way round its body, apart from each other, and every peer SHALL draw each drop flying there from the body.
+
+#### Scenario: A crab killed
+- **WHEN** a crab with one raw crab as loot is killed
+- **THEN** the raw crab lies 10 px from where the crab died and every peer draws it flying there in 0.35 s
+
+#### Scenario: Taken at once
+- **WHEN** a thrown item is still in flight
+- **THEN** it can already be taken
+
+#### Scenario: Solo
+- **WHEN** one player offline kills a crab
+- **THEN** its meat flies out and lands the same way
+
+### Requirement: The boss bar sits under the HUD's rows
+The bar a bodied boss shows near it SHALL be drawn below the clock, journey and objective rows and below the libreta's card under them, so it never covers them. Its line SHALL fit one line at 8 px glyphs.
+
+#### Scenario: Solo, near el tigre
+- **GIVEN** a 1-player run on island 5 within 18 tiles of el tigre, offline
+- **WHEN** the boss bar shows
+- **THEN** its title starts below the objective row and the libreta card, and "Milla 50 de 90" and the objective stay readable
+
+### Requirement: Behaviour never reads an object id
+A creature's behaviour SHALL depend only on the run's seed, its data and the game state, never on an engine object id, which shifts with anything created before it. An object id MAY be used only as an identity key (in a set or a map). The man o' war's wander pace SHALL come from its spawn name (the session's creature serial). So a seed plays the same run whatever else the process made first. With exactly 1 player the same holds.
+
+#### Scenario: Two jellies, one wander
+- **GIVEN** two man o' war spawned one after the other at the same cell with the same name, so with different object ids
+- **WHEN** each drifts for 20 s with nothing near
+- **THEN** both take the same path
+
+#### Scenario: A seed replays
+- **GIVEN** the run bot's careful solo player on seed 20
+- **WHEN** the run is played by `test_run_bot.gd` and by a traced replay in another test file
+- **THEN** both play the same run, island by island
+
+### Requirement: Static hazard: the urchin field
+Fields of sea urchins SHALL lie in the reef islands' shallows. A field SHALL never move. A player who stands or wades within its reach SHALL take its damage and bleed, once per bristle (its retreat time); a player swimming over it SHALL NOT. A field SHALL be visible and named on first sight, and SHALL break when struck down to 0 health. Solo alternative: none needed; one player walks round, swims over or wears sandals.
+
+#### Scenario: Solo, barefoot and with sandals
+- **GIVEN** exactly one offline player on a reef island with an urchin field in the shallows
+- **WHEN** they step on it barefoot
+- **THEN** they lose health and bleed
+- **WHEN** they put on tire sandals and step on it again after its bristle
+- **THEN** nothing happens
+
+#### Scenario: Standing in it
+- **WHEN** a barefoot player stays on a field
+- **THEN** they are pricked once, then again only after its bristle ends
+
+### Requirement: Worn gear negates a creature
+A creature's ITEM_WORN → NEGATE counter SHALL stop its harm to a player who wears a named item (or an item with a named tag). Carried and not worn, the item SHALL NOT.
+
+#### Scenario: Sandals in the bag
+- **GIVEN** a player carrying tire sandals without wearing them
+- **WHEN** they step on an urchin field
+- **THEN** they are pricked
+
+### Requirement: The old crocodile guards its nest
+El Viejo SHALL spawn once a run on the mangrove chain beside the stranded skiff, on water within 6 tiles of it. While it guards, a player within its attack range SHALL make it rise; after its tell it SHALL deal its damage and bleeding to that player if they are still in reach, then sink for its retreat time. Six hits landed while it is up SHALL drive it off the nest for a while, after which it returns. Once each dusk it SHALL leave the nest to hunt for 90 s, harming nobody there, then return. Five cooked crabs handed to it SHALL put it to sleep for a full night. The numbers SHALL be the same for any party size, and every rule SHALL be reachable by one player, offline.
+
+#### Scenario: Stepping back from the tell, solo
+- **GIVEN** one offline player who walks within reach of the nest
+- **WHEN** they step out of reach before the tell ends
+- **THEN** the lunge misses and they lose no health
+
+#### Scenario: The dusk window
+- **GIVEN** El Viejo guarding its nest
+- **WHEN** dusk begins
+- **THEN** it leaves for 90 s, a player at the nest is not attacked, and it returns to guard
+
+#### Scenario: Five crabs
+- **GIVEN** a player with five cooked crabs beside it
+- **WHEN** they hand it the fifth
+- **THEN** it sleeps for a full night and rises at nobody
+
+#### Scenario: Six hits
+- **GIVEN** El Viejo risen at a player
+- **WHEN** six hits land while it is up
+- **THEN** it is driven off the nest, not killed, and later returns
+
+### Requirement: A tree whose sap burns in the rain
+A manchineel tree SHALL grow on the brush of some coast cays and reefs and stay there. While a squall falls, a player standing within its canopy SHALL get Quemao, lasting 10 s after they step out and costing health, which aloe cures. While dry, the tree SHALL do nothing. It cannot be struck.
+
+#### Scenario: A lone player shelters from the squall under the wrong tree
+- **GIVEN** one offline player under a manchineel tree on the coast cay
+- **WHEN** a squall falls
+- **THEN** they are burnt (Quemao) and lose health, and the burn runs 10 s after they step out
+
+#### Scenario: Dry, it is only a tree
+- **GIVEN** a lone player under a manchineel tree in calm weather
+- **WHEN** time passes
+- **THEN** nothing happens to them
+
+### Requirement: Clouds of biting things at dusk
+At dusk a cloud of mosquitoes SHALL hang over the brush and a cloud of jejenes may hang over the beach. A player standing inside a cloud SHALL lose its meters a second (mosquitoes: energy and Ánimo; jejenes: Ánimo) and never health. A player in the water, or covered by a lit fire's light, SHALL be left alone. The clouds SHALL go when night falls, and cannot be struck.
+
+#### Scenario: A lone player waits for night in the brush
+- **GIVEN** one offline player on the coast cay at dusk
+- **WHEN** they stand ten seconds in a mosquito cloud
+- **THEN** they lose about 5 energy and 5 Ánimo, and no health
+
+#### Scenario: A fire keeps them off
+- **GIVEN** a lone player in a mosquito cloud beside a lit fire
+- **WHEN** time passes
+- **THEN** their meters do not drop from the cloud
+
+### Requirement: Hazards you step on
+A hazard that never moves SHALL hurt a player who walks onto it barefoot: its damage, then its contact effects when it has any (the fire ants' venom) or bleeding when it has none (urchins, the stingray). A player wearing an item its worn-item counter names (tire sandals) SHALL be spared, and so SHALL a player who crouches or crawls onto a hazard with a crouching counter (the stingray). A spared player stays spared only while they stay on it.
+
+#### Scenario: A lone player steps on fire ants
+- **GIVEN** one offline player, barefoot, on the coast cay
+- **WHEN** they walk onto an ant mound on the dune
+- **THEN** they lose a little health and are poisoned for a while, and do not bleed
+
+#### Scenario: A lone player shuffles past a stingray
+- **GIVEN** one offline player, barefoot, in a reef's shallows
+- **WHEN** they crouch onto the buried stingray
+- **THEN** nothing happens
+- **AND** when they step off and walk back onto it, they are hurt and bleed
+
+### Requirement: The boa
+The lighthouse cay SHALL hide one boa in the scrub by its old garden. It SHALL behave like the moray until it bites, then hold the bitten player in place for up to 5 s, squeezing 10 health each second. Each second, if the held player pressed interact since the last roll, a 50% escape SHALL be rolled before the squeeze; holding still SHALL never free them. Two blows on the boa from anyone else within 4 s SHALL free them. The boa SHALL let go in place of a squeeze that would leave the held player at 15 health or below, so it never kills on its own. After letting go it SHALL sink like the moray.
+
+#### Scenario: A lone player mashes free
+- **GIVEN** one offline player grabbed by the boa
+- **WHEN** they mash interact and the second roll lands
+- **THEN** they took one squeeze, are free and can move
+
+#### Scenario: A partner knocks it off
+- **GIVEN** a player held by the boa
+- **WHEN** a teammate hits the boa twice
+- **THEN** the held player is free
+
+#### Scenario: A lone player held low is let go
+- **GIVEN** one offline player at 42 health grabbed by the boa, not mashing
+- **WHEN** the hold runs on
+- **THEN** it squeezes twice to 22, lets go before a third squeeze and sinks
+
+### Requirement: The sea snake
+The far reefs (islands 4 and 5 of a run, on reef islands) SHALL hide one or two sea snakes in their coral. A sea snake SHALL behave like the moray (hidden until a player walks upright into reach, a tell, one bite, back into its hole), but its bite SHALL poison (25 health over 60 s) instead of bleeding. Noni SHALL clear the venom; aloe SHALL not.
+
+#### Scenario: A lone player is bitten and cures it
+- **GIVEN** one offline player wading past a sea snake's coral upright
+- **WHEN** it rises and bites
+- **THEN** they lose a little health and are poisoned, not bleeding; eating aloe leaves the poison, eating noni clears it
+
+#### Scenario: The moray is unchanged
+- **GIVEN** one offline player beside a moray's hole
+- **WHEN** it bites
+- **THEN** they bleed and are not poisoned

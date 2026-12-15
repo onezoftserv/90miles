@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_driftwood"]
+script = ExtResource("2_spawn")
+ref_id = &"driftwood"
+count = Vector2i(6, 6)
+per_cell = 1
+on_terrain = Array[int]([3])
+within_tiles = 14
+apart_tiles = 3
+group = &"resaca"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"resaca_del_banco"
+name_es = "La resaca del banco"
+name_en = "The bar's wrack line"
+description_es = "Seis palos que la marea dejó en la arena. Más na'. Lo que no trajiste, aquí no lo vas a encontrar."
+description_en = "Six pieces of driftwood the tide left on the sand. Nothing more. Whatever you didn't bring, you won't find here."
+category = 0
+placement = 1
+min_distance_tiles = 4
+anchor_terrain = Array[int]([3])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_driftwood")])

@@ -198,16 +198,24 @@ func _inform(id: StringName) -> void:
 ## the patrol itself: from there its own loop, light, triggers and squad do the rest. Returns how
 ## many boats were hurried. Nothing on an island with no creatures at all.
 func hurry_patrol() -> int:
+	return hurry(session())
+
+
+## la-balsa-en-la-sala (guardacostas-stealth "A set piece that reports the party"): the same call for
+## any `run_session`, with or without an informer standing on it (a set piece's ALERT_PATROL).
+static func hurry(run_session: Node) -> int:
 	var count: int = 0
-	for child: Node in session().get_children():
+	if run_session == null:
+		return count
+	for child: Node in run_session.get_children():
 		var spawner := child as CreatureSpawner
-		if spawner != null and _boats().is_empty():
+		if spawner != null and boats_of(run_session).is_empty():
 			for boat: Creature in spawner.call_patrol():
 				var called := boat.brain as PatrolRoute
 				if called != null:
 					called.set_clock(0.0)
 					count += 1
-	for boat: Creature in _boats():
+	for boat: Creature in boats_of(run_session):
 		var route := boat.brain as PatrolRoute
 		if route != null and route.state == PatrolRoute.State.AWAY:
 			route.set_clock(0.0)
@@ -217,8 +225,15 @@ func hurry_patrol() -> int:
 
 # Host: the island's patrol boats (the creature spawner's watch), none in a bare rig.
 func _boats() -> Array[Creature]:
+	return boats_of(session())
+
+
+## Host: the patrol boats of `run_session`'s island (its creature spawner's watch), none in a bare rig.
+static func boats_of(run_session: Node) -> Array[Creature]:
 	var boats: Array[Creature] = []
-	for child: Node in session().get_children():
+	if run_session == null:
+		return boats
+	for child: Node in run_session.get_children():
 		var spawner := child as CreatureSpawner
 		if spawner == null or spawner.watch == null:
 			continue

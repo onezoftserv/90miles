@@ -4,7 +4,8 @@ extends RefCounted
 ## built from that use's own effects by the rules the host applies, so the text never drifts from
 ## them: "Sed +15 · Hambre +5 · Energía +10" (a hunger gain at once is a meal), "Sed +15 (+6 útil)"
 ## when only part fits (Brogue's food check), "Salud -50 en 60 s", "Cura quemadura y sangrado",
-## "Levanta", "Hace ruido". It knows exactly the kinds EffectApplier interprets (HANDLED, kept equal by a test);
+## "Levanta", "Hace ruido", "Navegación +2" (la-leccion). It knows exactly the kinds EffectApplier
+## interprets (HANDLED, kept equal by a test);
 ## flags, keepsakes opened by a favour, a route granted by one (las-nasas) and the capture scene's kinds
 ## (taking fire sources, the two travels: no item uses them) say nothing, and kinds the host skips are left out. Words come from hud_text.tres.
 
@@ -21,7 +22,7 @@ const HANDLED: Array[EffectData.Kind] = [
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
-	EffectData.Kind.GRANT_ROUTE,
+	EffectData.Kind.GRANT_ROUTE, EffectData.Kind.ADD_SKILL_LEVEL,
 	EffectData.Kind.DRAIN_MULTIPLIER,
 ]
 
@@ -41,6 +42,9 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 	var parts := PackedStringArray()
 	var cures: Array[DataEnums.Status] = []
 	var cure_at: int = -1
+	# la-botija: the part of each meter's gain at once, and its (amount, useful) so far.
+	var gain_at: Dictionary[int, int] = {}
+	var gain_sum: Dictionary[int, Vector2] = {}
 	for index: int in action.effects.size():
 		var effect: EffectData = action.effects[index]
 		if not HANDLED.has(effect.kind):
@@ -48,7 +52,23 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 		match effect.kind:
 			EffectData.Kind.METER_ADD:
 				var gain: Vector2 = gains[index] if index < gains.size() else Vector2.ZERO
-				parts.append(_meter_part(effect, effect.amount if plain else gain.x, words, locale))
+				var shown: float = effect.amount if plain else gain.x
+				# la-botija: a gain for the players nearby that lands only under a condition (the
+				# Músico's +5) is said only while it holds now, read as the host reads it; gains of one
+				# meter at once are said together ("Ánimo +10"). A meal keeps its own energy part.
+				if actor != null and EffectApplier.reaches_players_nearby(effect) and not effect.conditions.is_empty() \
+						and not EffectApplier.holds_for(effect, actor, EffectApplier.players_nearby(actor, effect.radius_tiles)):
+					continue
+				var at_once: bool = UseOutcome.tried(effect) and effect.meter != DataEnums.Meter.HUNGER
+				if at_once and gain_at.has(effect.meter):
+					var sum: Vector2 = gain_sum[effect.meter] + Vector2(effect.amount, shown)
+					gain_sum[effect.meter] = sum
+					parts[gain_at[effect.meter]] = _change(effect.meter, sum.x, sum.y, words, locale)
+					continue
+				if at_once:
+					gain_at[effect.meter] = parts.size()
+					gain_sum[effect.meter] = Vector2(effect.amount, shown)
+				parts.append(_meter_part(effect, shown, words, locale))
 				if UseOutcome.tried(effect) and effect.meter == DataEnums.Meter.HUNGER:
 					var subject := EffectApplier.subject_of(effect, actor, target)
 					var meal: float = subject.meters.tuning.meal_energy if subject != null else 0.0
@@ -82,6 +102,11 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 					parts.append(words.line(&"effect_lend", locale) % [taught.get_display_name(locale), effect.count])
 				elif taught != null:
 					parts.append(words.line(&"effect_teach", locale) % taught.get_display_name(locale))
+			EffectData.Kind.ADD_SKILL_LEVEL:
+				# la-leccion: "Navegación +2".
+				var skill: String = PracticaTuning.standard().skill_name(effect.skill, locale)
+				if not skill.is_empty() and roundi(effect.amount) > 0:
+					parts.append(words.line(&"effect_skill", locale) % [skill, roundi(effect.amount)])
 			EffectData.Kind.START_ROUTE:
 				var route := GameState.content.get_entry(&"routes", effect.ref_id)
 				if route != null:

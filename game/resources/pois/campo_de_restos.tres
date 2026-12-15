@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_driftwood"]
+script = ExtResource("2_spawn")
+ref_id = &"driftwood"
+count = Vector2i(3, 3)
+per_cell = 1
+on_terrain = Array[int]([3])
+within_tiles = 3
+apart_tiles = 1
+group = &"campo_de_restos"
+respawn = 5
+respawn_multiplier = 3.0
+party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_rope"]
+script = ExtResource("2_spawn")
+ref_id = &"rope"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([3])
+within_tiles = 3
+group = &"campo_de_restos"
+respawn = 5
+respawn_multiplier = 3.0
+party_scaling_per_extra_player = 0.5
+
+[sub_resource type="Resource" id="Resource_tube"]
+script = ExtResource("2_spawn")
+ref_id = &"inner_tube"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([3])
+within_tiles = 3
+group = &"campo_de_restos"
+respawn = 5
+respawn_multiplier = 3.0
+party_scaling_per_extra_player = 0.5
+
+[resource]
+script = ExtResource("1_poi")
+id = &"campo_de_restos"
+name_es = "El campo de restos"
+name_en = "The wreck field"
+description_es = "Tablas rotas, una costilla de casco, una boya y soga enredá en la arena de barlovento. Lo que el mar se lleva en un ciclón lo devuelve aquí, y después de cada uno hay más."
+description_en = "Broken planks, a hull rib, a buoy and rope tangled in the windward sand. What the sea takes in a hurricane it gives back here, and after each one there is more."
+category = 4
+placement = 1
+min_distance_tiles = 10
+anchor_terrain = Array[int]([3])
+stands = true
+rows_behind = 1
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_rope"), SubResource("Resource_tube")])

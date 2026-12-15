@@ -30,7 +30,7 @@ func test_miles_rise_and_the_last_leg_is_the_longest() -> void:
 
 func test_next_island_ends_after_the_last() -> void:
 	assert_eq(Journey.next_island(1), &"coast_cay")
-	assert_eq(Journey.next_island(5), &"reef_traps")
+	assert_eq(Journey.next_island(5), &"final_sandbar", "las-noventa-millas: the final bar")
 	assert_eq(Journey.next_island(6), &"")
 	assert_true(Journey.is_last(6))
 	assert_false(Journey.is_last(5))
@@ -39,7 +39,7 @@ func test_next_island_ends_after_the_last() -> void:
 func test_mile_between_interpolates_a_crossing() -> void:
 	assert_eq(Journey.mile_between(1, 0.0), 0)
 	assert_eq(Journey.mile_between(1, 1.0), 6)
-	assert_eq(Journey.mile_between(6, 0.5), 78)
+	assert_eq(Journey.mile_between(6, 0.5), 80)
 
 
 func test_stage_ramps_from_the_third_island() -> void:

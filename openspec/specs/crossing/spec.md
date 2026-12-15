@@ -19,7 +19,7 @@ A crossing SHALL be its own scene with a vertically scrolling sea, the vessel (r
 - THEN it shows one board with its rider, and no second vessel
 
 ### Requirement: Vessel integrity
-Rafts and boats SHALL have integrity (raft 100, repaired boat 200, almendrón 160, board 60 per rider). Squalls −30 (−45 for the almendrón), shark hit −20, rock −40. At 0, the vessel breaks: players fall in and must swim the remainder (energy permitting) or drown. A board that breaks drops only its own rider. (Changes docs/GAME_DESIGN.md §8.)
+Rafts and boats SHALL have integrity (raft 100, repaired boat 200, almendrón 160, board 60 per rider). Squalls −30 (−45 for the almendrón), shark hit −20, rock −40. At 0, the vessel breaks: players fall in and must swim the remainder (energy permitting) or drown, unless a raft is floated again once (crossing "A broken raft floats once more"). A board that breaks drops only its own rider. (Changes docs/GAME_DESIGN.md §8.)
 
 #### Scenario: Raft breaks
 - GIVEN a raft at integrity 100
@@ -35,6 +35,11 @@ Rafts and boats SHALL have integrity (raft 100, repaired boat 200, almendrón 16
 - GIVEN a 1-player run, a board at integrity 60 whose rider takes a rock (−40) and a shark hit (−20)
 - WHEN integrity reaches 0
 - THEN the board breaks and the rider swims the rest of the crossing
+
+#### Scenario: A broken raft floats again once
+- GIVEN a 1-player run whose raft at integrity 30 takes a rock (−40) and breaks
+- WHEN the rider in the water, carrying 2 driftwood, holds interact for 4 s at the sunk deck
+- THEN the raft floats at integrity 20, and a second break leaves it broken
 
 ### Requirement: Steering and current
 The Gulf Stream SHALL push the vessel east at 1 tile/s on mid and far crossings. Any player aboard steers against it with no held station, cutting drift to 0.25 tile/s; a Maestro, a player with Navigation ≥ 2 or anyone with compass+charts aboard cancels drift. With nobody aboard, drift stays 1 tile/s. Drift is a lateral offset capped at 40 tiles and never lengthens the crossing; a crossing whose offset reached the cap skips to a harder chain. The broken compass and the map without north (secret-cay) never count as the compass or the charts. Paddling (crossing "Paddling") moves the vessel within the sea to dodge and reach things; it never adds to, cuts or cancels the drift offset. (Changes docs/GAME_DESIGN.md §8.)
@@ -834,7 +839,7 @@ The crossing result SHALL record a raft's maximum and fittings with its integrit
 - **THEN** the third player's screen shows the raft at 90 of 120 with the toldo drawn
 
 ### Requirement: Lashing wear on arrival
-Every arrival SHALL loosen the beached raft: the raft that "Beaching by vessel" puts on the next island's site has the integrity its crossing left, less 30, less 5 more for each ramp stage of the island it left (`Journey.stage`: 30 from the sandbar and the coast cay, then 35, 40, 45), never below 0. A raft worn to 0 is lost: nothing is beached and the site is empty. Its maximum and its fittings are unchanged. The numbers are in `crossing_tuning.tres`. A capture's restart or release beaches nothing, as before. With exactly 1 player the same holds.
+Every arrival SHALL loosen the beached raft: the raft that "Beaching by vessel" puts on the next island's site has the integrity its crossing left, less 30, less 5 more for each ramp stage of the island it left (`Journey.stage`: 30 from the sandbar and the coast cay, then 35, 40, 45), never below 0. A raft worn to 0 is lost: no raft is beached, and the site holds what was left of it ("Salvage from a raft lost to the landing", los-restos). Its maximum and its fittings are unchanged. The numbers are in `crossing_tuning.tres`. A capture's restart or release beaches nothing and salvages nothing, as before. With exactly 1 player the same holds.
 
 #### Scenario: Solo arrives on the coast cay
 - **GIVEN** a 1-player run whose raft crossing from the sandbar ends with the raft at 70 of 100, with a toldo
@@ -847,12 +852,12 @@ Every arrival SHALL loosen the beached raft: the raft that "Beaching by vessel" 
 - **THEN** the beached raft is at 8
 
 #### Scenario: Worn through
-- **GIVEN** a 1-player run whose raft ends its crossing from island 5 (stage 3) at 45
+- **GIVEN** a 1-player run whose raft set out at 80 of 100 and ends its crossing from island 5 (stage 3) at 45
 - **WHEN** the player arrives on island 6
-- **THEN** no raft is beached and the raft site is empty
+- **THEN** no raft is beached and the raft site holds 2 inner tubes, 3 driftwood and 1 rope
 
 ### Requirement: Launch warning and refusal
-A raft's launch SHALL be refused while the raft stands under 30 integrity: the route does not start, nothing is spent, nobody leaves, and the launch prompt shows "La balsa no aguanta otro viaje." in place of the warning. From 30 up to but not including 50 the launch goes and the prompt shows the warning line. Both lines read the raft's integrity, not a share of its maximum (this replaces "below half its maximum": a fitted raft at 55 of 120 no longer warns). Only a raft launched from its build site is refused; boards, cars and swimmers never are. A refused raft is mended at its work point (1 driftwood and 1 rope for +35, escape-routes "Mending a built raft"; +20 until tuning-pass-1, 2026-12-10) until it reaches 30. With exactly 1 player the same holds, and a lone player is never stranded: every generated reef holds, within walking reach of the landing, the driftwood and rope for at least two mends, and a raft lost at 0 leaves an empty site with the materials for a new raft on the island.
+A raft's launch SHALL be refused while the raft stands under 30 integrity: the route does not start, nothing is spent, nobody leaves, and the launch prompt shows "La balsa no aguanta otro viaje." in place of the warning. From 30 up to but not including 50 the launch goes and the prompt shows the warning line. Both lines read the raft's integrity, not a share of its maximum (this replaces "below half its maximum": a fitted raft at 55 of 120 no longer warns). Only a raft launched from its build site is refused; boards, cars and swimmers never are. A refused raft is mended at its work point (1 driftwood and 1 rope for +35, escape-routes "Mending a built raft"; +20 until tuning-pass-1, 2026-12-10) until it reaches 30. With exactly 1 player the same holds, and a lone player is never stranded: every generated reef holds, within walking reach of the landing, the driftwood and rope for at least two mends, and a raft lost at 0 leaves a site (holding its salvage when the landing took it, "Salvage from a raft lost to the landing") with the materials for a new raft on the island.
 
 #### Scenario: Solo is refused at 29
 - **GIVEN** a 1-player run with a beached raft at 29
@@ -1275,7 +1280,7 @@ A raft that set out whole SHALL NOT be lost to the lashing wear alone (la-traves
 - **THEN** the first counts as whole and the second does not
 
 ### Requirement: The cajón crosses with the raft
-A launch SHALL take the locker's stacks off the raft. The host SHALL hold them at sea, where food keeps turning. On landing they SHALL be in the beached raft's locker. If no raft comes ashore (wrecked, or worn to nothing on arrival), they SHALL be lost.
+A launch SHALL take the locker's stacks off the raft. The host SHALL hold them at sea, where food keeps turning. On landing they SHALL be in the beached raft's locker. If the raft came ashore but the landing wore it to nothing, they SHALL lie on the land round the site ("Salvage from a raft lost to the landing"). If no raft comes ashore (wrecked at sea), they SHALL be lost.
 
 #### Scenario: A lone player's cocos reach the coast cay
 - **GIVEN** exactly one player, offline, launching the sandbar's raft with the cajón holding 3 cocos and a raw fish
@@ -1296,7 +1301,7 @@ The fishing boat's crossing SHALL be a shared vessel of integrity 200 that is no
 - **THEN** the prompt reads "[E] Amarrarse al barco"
 
 ### Requirement: Riding a current
-A route whose `current_tiles_per_s` is above 0 (the tarp sail's trade wind, the Gulf Stream) SHALL be pushed east by it times its drift factor, on any distance band: fully while no living rider is aboard, at 0.25 of it while any rider is aboard (steering), and not at all while a navigator is aboard (a Maestro, a rider with Navegación 2, or a rider carrying both the compass and the charts; the broken compass and the map without north never count). From a squall's warning to the end of its blow, a set sail SHALL be pushed at three times the push whatever is aboard. The host keeps the offset, sends it in the play state and records it in the result; it never passes the route's `overshoot_tiles`. A crossing whose offset reaches that line is carried past the island: every living rider loses 30 energy, the riders land on the next island, and the vessel is never beached. Drift never makes a crossing longer. The same holds with exactly 1 player.
+A route whose `current_tiles_per_s` is above 0 (the tarp sail's trade wind, the Gulf Stream) SHALL be pushed east by it times its drift factor, on any distance band: fully while no living rider is aboard, at 0.25 of it while any rider is aboard (steering), and not at all while a navigator is aboard (a Maestro, a rider with Navegación 2, or a rider carrying both the compass and the charts, read as something that steers (STEER) and something that reads the stream (NAVIGATE_STREAM), so any item with those capabilities counts; the broken compass and the map without north carry neither and never count). From a squall's warning to the end of its blow, a set sail SHALL be pushed at three times the push whatever is aboard. The host keeps the offset, sends it in the play state and records it in the result; it never passes the route's `overshoot_tiles`. A crossing whose offset reaches that line is carried past the island: every living rider loses 30 energy, the riders land on the next island, and the vessel is never beached. Drift never makes a crossing longer. The same holds with exactly 1 player.
 
 #### Scenario: Solo steers the tarp sail
 - **GIVEN** one rider aboard the tarp sail with no navigator
@@ -1486,3 +1491,277 @@ Each frame is picked from the cutter's phase and the crossing clock, so every pe
 - **GIVEN** one offline player on a crossing whose cutter comes from the east
 - **WHEN** its sweep begins
 - **THEN** the cutter's sprite shows mirrored at the east edge with its lamp lit, and the beam starts at its lens
+
+### Requirement: Caridad's beam on the final crossing
+While the run flag `caridad_lamp` is set, the final crossing SHALL carry the lighthouse's beam. Every peer SHALL work it out from the run flags it holds (the host's, mirrored to every client and to a joiner), with nothing more sent:
+- the Strait's current given to a vessel with less of its own is the Strait's push times the beam factor (data, 0.5): "The Gulf Stream on the final crossing" applies with that push, so riders aboard still cut it, a navigator still cancels it and a vessel with as much current of its own keeps its own; swimmers' routes keep their own;
+- the opening of the final crossing gets one more page, after the others and lasting as long as each of them, saying the light behind the vessel holds the course;
+- a beam sweeps the sea from beyond its south edge, on the line the vessel sails, back and forth about the north (data: period, sweep and width), pale at every hour, and through a night crossing it glints like the cutter's searchlight. The beam is drawing only.
+Without the flag the final crossing is as before, and no other crossing changes. Solo: the same with one player; the flag is the one peer's.
+
+#### Scenario: A lit raft in the Stream
+- **GIVEN** one offline player aboard a raft on the final crossing, with `caridad_lamp` set
+- **WHEN** 10 s pass
+- **THEN** the raft has drifted east by half the drift the same raft makes in 10 s without the flag
+
+#### Scenario: No lamp, no change
+- **GIVEN** the final crossing without `caridad_lamp`
+- **WHEN** it starts
+- **THEN** the vessel rides the Strait's full current, the opening has its usual pages and no beam shows
+
+#### Scenario: A client sees the same sea
+- **GIVEN** a host and a client on the final crossing, the lamp lit on the host earlier in the run
+- **WHEN** both work out the vessel's current
+- **THEN** both give it half the Strait's push, and both draw the beam
+
+#### Scenario: The opening says so
+- **GIVEN** the final crossing with `caridad_lamp` set and an opening of two pages
+- **WHEN** the crossing has run for the time of two and a half pages
+- **THEN** the opening shows its beam page
+
+#### Scenario: Only the last crossing
+- **GIVEN** `caridad_lamp` set and a crossing that is not the run's last
+- **WHEN** it runs
+- **THEN** its current is its route's own and no beam shows
+
+### Requirement: The outboard
+A raft fitting that sets `VESSEL_MOTOR_SHARE` (the *Fuera de borda*: 1 outboard and 2 rope, 20 s at the raft) SHALL push the raft over the first stretch of its crossing: when a crossing starts with it, the host cuts that crossing's plan by the fitting's share (0.35) by the rule of "The tow" (its stretch never comes, every later beat comes that much sooner, a squall keeps its time, and a crossing too short to cut loses its worst beat instead), before any peer receives it. Then the motor is spent: the fitting is not on the crossing's raft, its result or the next island's raft. A tow and a motor on the same crossing both cut it, the tow first. An outboard brought within reach of the raft's fitting job goes into it as a heavy find does (player-movement "Delivering a heavy find"). Clients never roll or change a plan. One offline player's crossing is pushed by the same rule.
+
+#### Scenario: Solo, the motor pushes the first stretch
+- **GIVEN** one offline player whose raft has the *Fuera de borda*, and a rolled plan 200 s long with beats at 40 s, 100 s and 160 s and no squall
+- **WHEN** the crossing starts
+- **THEN** the plan is 130 s long with beats at 30 s and 90 s, and the crossing's raft has no motor
+
+#### Scenario: The motor is spent
+- **GIVEN** a raft that crossed with the *Fuera de borda*
+- **WHEN** it is beached on the next island and launched again
+- **THEN** it has no motor and that crossing's plan is as rolled
+
+#### Scenario: The tow and the motor
+- **GIVEN** a run holding the boatman's tow flag and a raft with the *Fuera de borda*, and a rolled plan 200 s long
+- **WHEN** the crossing starts
+- **THEN** the plan is 200 × 0.65 × 0.65 = 84.5 s long and the tow flag is spent
+
+### Requirement: The Miami fisherman on the Strait
+When the run has met the Miami fisherman (any of the Strait's fisherman flags is set: `pescador_radio`, his answer on the VHF, `pescador_farol`, the buoy's lamp seen at night, `pescador_dron`, a wave the drone saw, or `pescador_concurso`, the radio contest won at El Loco's cave), the host SHALL build the final crossing's Strait with him in the last patrol's place (`docs/ISLANDS.md`, the final approach's threats: "one last patrol (or the Miami fisherman, if you met him)"):
+- the cutter's last pass is not in the plan;
+- a fisherman beat stands at the start of the last stretch, where the last pass would have been called;
+- he tows the vessel over the first 20 s (data) of the 30 s last stretch: the reef line and the end come 20 s sooner, so the plan is 20 s shorter than the same Strait without him;
+- the squall, the shark passes, the current and every other beat are those of the same Strait without him.
+
+From the fisherman beat every peer's HUD SHALL show his pages in turn (his boat with no lights alongside, the line he throws; then that he lets go short of the reef, where closer in they would catch him, and that he asks nothing because his father came in '94), and the final crossing's opening SHALL name him instead of the last patrol. Every peer SHALL know him from the plan it holds; nothing more is sent. Without any of the flags the final crossing is as before, and no other crossing changes. Solo: the same with one player, whose flags are the one peer's.
+
+#### Scenario: Solo, the fisherman takes the patrol's place
+- **GIVEN** one offline player whose run set `pescador_radio`, and a rolled final crossing of 120 s
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 130 s, holds a fisherman beat where the last stretch begins and no cutter beat, and its reef line comes last
+
+#### Scenario: Without him, the Strait as before
+- **GIVEN** the same rolled final crossing with none of the flags set
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 150 s and holds the cutter's last pass, and no fisherman beat
+
+#### Scenario: The drone's wave brings him
+- **GIVEN** one offline player whose run set only `pescador_dron`, and a rolled final crossing of 120 s
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 130 s and holds the fisherman's beat and no cutter beat
+
+#### Scenario: The contest brings him
+- **GIVEN** one offline player whose run set only `pescador_concurso`, and a rolled final crossing of 120 s
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 130 s and holds the fisherman's beat and no cutter beat
+
+#### Scenario: The rest of the Strait is the same
+- **GIVEN** a rolled final crossing built as the Strait once with `pescador_farol` and once without
+- **WHEN** the two plans are compared
+- **THEN** they hold the same squall and shark passes at the same times before the last stretch
+
+#### Scenario: His lines
+- **GIVEN** a Strait with the fisherman's beat at 100 s
+- **WHEN** the crossing has run 101 s, and then 105 s
+- **THEN** the HUD shows his first page, and then his second
+
+#### Scenario: The opening names him
+- **GIVEN** the final crossing with the fisherman in its plan
+- **WHEN** the crossing has run for the time of one and a half of its opening's pages
+- **THEN** the opening's last page names the fisherman, not the last patrol
+
+#### Scenario: Only the last crossing
+- **GIVEN** `pescador_radio` set and a crossing that is not the run's last
+- **WHEN** it is rolled
+- **THEN** its plan holds no fisherman beat
+
+### Requirement: A broken raft's tubes
+When a raft breaks during a crossing, the first `wreck_floats` (2) riders in the water who wear no float SHALL cling to its inner tubes until the crossing ends. A clinging rider SHALL swim with the `raft_wreck` float row: keeping up costs half the energy and, with no energy left, drowning takes half the health per second. A rider wearing a float SHALL keep their own and take no tube. Other vessels SHALL leave no tubes.
+
+#### Scenario: Solo, the lone rider clings
+- GIVEN a 1-player run on a raft, offline
+- WHEN a rock breaks the raft and the player is thrown in
+- THEN the player clings to a tube and keeping up costs half the energy it would without one
+
+#### Scenario: Solo, out of energy on the tube
+- GIVEN a 1-player run whose player clings to a broken raft's tube with 0 energy
+- WHEN 2 s pass
+- THEN the player loses half the health a swimmer without a tube loses
+
+#### Scenario: Four riders, two tubes
+- GIVEN a 4-player run on a raft
+- WHEN the raft breaks
+- THEN the first two riders in rider order cling and the other two swim plain
+
+### Requirement: The line row shows a long line whole
+The crossing HUD's line row SHALL show a line longer than its 40 glyphs whole, broken at its spaces into at most two rows, the row growing to two rows' height (under the drift gauge when one shows) and back to one row for a short line. Every line the row can show (the crossing text, the cutter's lines, the Strait's opening pages, the swell's, the stern line's, the overboard item's, the bottle's and the stove's sea lines, in both languages) SHALL fit two rows. The Strait's opening SHALL show page by page, the pages sharing its time in turn.
+
+#### Scenario: Solo, the cutter warns as the crossing starts
+- **GIVEN** a 1-player crossing that closes act 1, offline
+- **WHEN** the cutter's warning shows
+- **THEN** the whole line shows in two rows and nothing is cut from its ends
+
+#### Scenario: Solo, the Strait's opening
+- **GIVEN** a 1-player final crossing, offline
+- **WHEN** it starts
+- **THEN** the opening's first page shows in two rows, its second page halfway through the opening's time, and then the row is free
+
+#### Scenario: A short line
+- **GIVEN** a squall's first call on any crossing
+- **WHEN** it shows
+- **THEN** the row stays one row tall
+
+### Requirement: The lure brings more bites
+When the host rolls the stern line's bites at a crossing's setup, it SHALL multiply their count by the best line-fishing rate among the living riders (a lure carried: ×2), rounded, and place them apart from each other and the crossing's ends as before, as many as fit. With no lure aboard the roll is unchanged. Solo alternative: none needed; the lone rider's lure counts.
+
+#### Scenario: Solo with a lure
+- **GIVEN** 1 player, offline, on a raft crossing of 150 s, carrying a lure, with a stern line whose tuning rolls 1 bite
+- **WHEN** the host rolls the bites
+- **THEN** there are 2 bites, apart from each other and from the crossing's ends
+
+### Requirement: A worn life vest keeps a rider afloat
+A rider in the water at sea with no energy left SHALL take no drowning harm while wearing an item with FLOAT_AT_ZERO_ENERGY (the life vest). The vest is put on before the launch: item uses are refused at sea. Solo alternative: none needed.
+
+#### Scenario: Solo in the water with no energy
+- **GIVEN** 1 player, offline, in the water on a crossing with 0 energy, wearing the life vest
+- **WHEN** 10 s pass
+- **THEN** their health is unchanged, and without the vest it would fall
+
+### Requirement: A broken raft floats once more
+While a raft's shared deck lies broken (not a boat, a board or a swimmers' route), a rider in the water who is alive and carries `refloat_count` (2) of `refloat_item` (driftwood) SHALL be offered "Reflotar la balsa" at the sunk deck. Holding interact for `refloat_hold_s` (4 s) makes the host take the 2 pieces and float the raft again at `refloat_integrity` (20, never above its maximum): its deck is back under the riders with its toldo's shade and no leaks, nobody clings to its tubes any more, and riders climb aboard as usual. A raft floats again once a crossing; a second break is final. Driftwood a swimmer takes from the flotsam counts. When the raft breaks and can float again, the crossing's line says how ("¡Se desbarató la balsa! Con 2 maderas se reflota, una vez na' más.") for twice a warning line's time; when it floats, the line says so ("¡Flota otra vez! Súbanse, que no aguanta mucho."). Clients float the raft when the host's vessel value comes back above 0, and a joiner's snapshot carries whether the raft was floated already. Values live in `crossing_tuning.tres`. Solo: the lone rider floats the raft with their own wood and climbs back alone.
+
+#### Scenario: Solo rider floats the raft
+- GIVEN a 1-player run whose raft broke at sea, its rider in the water carrying 3 driftwood
+- WHEN the rider holds interact for 4 s at the sunk deck
+- THEN the raft floats at integrity 20, the rider carries 1 driftwood, the deck stands again, and a 3 s hold at its edge brings the rider aboard
+
+#### Scenario: Not enough wood
+- GIVEN a broken raft whose only rider in the water carries 1 driftwood
+- WHEN the rider holds interact at the sunk deck
+- THEN no re-float is offered, the raft stays broken and the rider keeps the piece
+
+#### Scenario: Wood from the sea
+- GIVEN a broken raft whose rider in the water carries 1 driftwood
+- WHEN a driftwood piece drifts by and the swimmer touches it, and then holds interact for 4 s at the deck
+- THEN the swimmer took the piece and the raft floats again
+
+#### Scenario: Only a raft
+- GIVEN a broken fishing boat, a swimmers' route and a sunk board, each with a rider carrying 2 driftwood
+- WHEN the crossing runs on
+- THEN none of them is offered a re-float
+
+#### Scenario: Both peers see it
+- GIVEN a host and a client whose raft broke at sea, the client in the water with 2 driftwood
+- WHEN the client holds interact for 4 s at the sunk deck
+- THEN the host floats the raft at 20 and takes the client's wood, and the client shows the deck back and the raft floated once
+
+#### Scenario: A joiner after a second break
+- GIVEN a raft floated once that broke again
+- WHEN a player joins mid-crossing
+- THEN the joiner's raft is broken, floated once already, and offers no re-float
+
+### Requirement: Salvage from a raft lost to the landing
+When the host lands the party by a crossing and the sturdiest intact raft ("Beaching by vessel": a raft route kept on arrival, not broken, not carried past the island) is worn to 0 by "Lashing wear on arrival", the raft SHALL leave its salvage (los-restos):
+- The next island's fresh raft site SHALL hold the tuning's salvage as inputs already in (`CrossingTuning.salvage`: 2 inner tubes, 3 driftwood, 1 rope), never more of an input than the site asks and never an input it does not ask for. The work of the build is still all to do.
+- What its cajón carried SHALL lie on the land round the site, one pick-up per stack on its own land cell a player walks to from the site, nearest first, each with the uses and freshness it had; a sealed bundle comes out opened, its stacks loose and its cloth beside them. Its fittings and stove are lost with it.
+- Every peer's notice row SHALL read "La balsa se desarmó al llegar. Lo que quedó 'tá ahí pa' armarla otra vez." ("The raft came apart as it landed. What's left is there to build it again.") for 6 s, once.
+
+Only the host decides and lays it; clients see the site's deposits through its sync (a joiner too) and the pick-ups through the spawner, and hear the notice from the host. A raft broken at sea, a raft that beaches with integrity left, a landing with no raft, and a capture's restart or release leave no salvage. With exactly 1 player the same holds.
+
+#### Scenario: A lone player's raft comes apart on the coast cay
+- **GIVEN** exactly one player, offline, whose raft set out at 50 of 100 and ends its crossing from the sandbar at 20
+- **WHEN** the player lands on the coast cay
+- **THEN** no raft is beached, the raft site holds 2 inner tubes, 3 driftwood and 1 rope with no work done, and the notice row reads "La balsa se desarmó al llegar. Lo que quedó 'tá ahí pa' armarla otra vez."
+
+#### Scenario: The cajón's load comes ashore
+- **GIVEN** that raft's cajón held a raw fish with 300 s of freshness, a knife with 25 uses and a sealed bundle of 2 cocos
+- **WHEN** the player lands
+- **THEN** the fish, the knife, the 2 cocos and the bundle's cloth each lie on their own land cell next to the site, and taken, the fish has 300 s of freshness and the knife 25 uses
+
+#### Scenario: A broken raft leaves nothing
+- **GIVEN** a raft whose crossing ends broken
+- **WHEN** the party lands
+- **THEN** the raft site is empty and nothing of its cajón lies on the island
+
+#### Scenario: A client sees the same
+- **GIVEN** a host and one client who both rode a raft that the landing wears to 0
+- **WHEN** they land
+- **THEN** the client's raft site holds the same salvage as the host's, the cajón's stacks lie on both peers, and each peer's notice shows once
+
+### Requirement: The norte at sea
+The host SHALL roll a crossing at the ramp stage of the island it leaves plus the stages of that island's norte level at the launch (`norte_tuning.tres` `crossing_stages`, one entry per level, never falling; 0 at level 0), so every per-stage step of "The ramp at sea" applies to the sum: the length (still never past the cap), the beat weights, the shark chance and the swell chance. The final crossing keeps its length rule and takes the rest. The level is read from the sky when the crossing is launched; a session without a sky rolls the island's own stage. A client never rolls. With exactly 1 player the same holds.
+
+#### Scenario: Leaving the first reef at level 1
+- **GIVEN** a solo raft crossing (60-90 s at stage 0) launched from island 3 (stage 1) at norte level 1, whose stages are 2
+- **WHEN** the host rolls the crossing
+- **THEN** it is rolled at stage 3: its length is within 84-114 s, the weights are flotsam 0.50, rock 0.21 and debris 0.29, and the shark chance is 0.8
+
+#### Scenario: A calm launch
+- **GIVEN** a raft launched at norte level 0
+- **WHEN** the host rolls the crossing
+- **THEN** it is rolled at the island's own stage, as before this change
+
+### Requirement: Encounters at sea
+On a raft crossing left from the coast cay or later, each encounter in the crossing tuning (a castaway on a wrecked raft, a turtle tangled in a net, a dolphin pod) SHALL rarely drift down a lane by its own chance. A rider who takes it SHALL help it: every rider's Ánimo SHALL rise and that rider SHALL receive its gift (a thing from the castaway's wreck, the turtle's tangled net). An encounter that drifts past the vessel untaken SHALL lower every rider's Ánimo. The crossing SHALL show a line for either outcome, and clients SHALL mirror the host's outcome.
+
+#### Scenario: A lone rider pulls the castaway aboard
+- **GIVEN** one offline player on a raft crossing whose plan holds a castaway
+- **WHEN** they take the castaway from the deck
+- **THEN** their Ánimo rises, they carry one more item, and the line says the castaway is aboard
+
+#### Scenario: A lone rider leaves the castaway behind
+- **GIVEN** the same crossing
+- **WHEN** the castaway drifts past the vessel untaken
+- **THEN** the rider's Ánimo falls and the line says the castaway fell behind
+
+#### Scenario: A lone rider frees a tangled turtle
+- **GIVEN** one offline player on a raft crossing whose plan holds a turtle in a net
+- **WHEN** they take her from the deck
+- **THEN** their Ánimo rises and they carry the tangled net
+
+#### Scenario: A lone rider reaches out to a passing pod
+- **GIVEN** one offline player on a raft crossing whose plan holds a dolphin pod
+- **WHEN** they take it from the deck
+- **THEN** their Ánimo rises and they carry nothing more
+
+#### Scenario: Never off the sandbar
+- **GIVEN** a crossing left from the sandbar
+- **WHEN** its plan is rolled
+- **THEN** it holds no castaway
+
+### Requirement: The sargassum mat
+A crossing MAY carry a sargassum mat down a lane, five tiles wide. Where it meets the vessel it SHALL open no leak and take no integrity; paddling SHALL be halved for 12 s, and the first rider aboard with room SHALL pull two raw fish from it. It SHALL cut no swimmer. The riders SHALL name it while it floats ahead.
+
+#### Scenario: A lone rider is caught and fed
+- **GIVEN** one offline player on a raft in a mat's lane
+- **WHEN** the mat arrives
+- **THEN** the raft is intact, paddling is half as fast for 12 s, and the player holds two more raw fish
+
+### Requirement: The waterspout
+On a crossing that has a squall, a waterspout MAY come down a lane: three tiles wide, called 20 s before it arrives with the side it bears down on. Where it meets the vessel it SHALL take 60 integrity (times the route's hazard factor); a vessel out of its lane SHALL take nothing.
+
+#### Scenario: A lone rider paddles clear
+- **GIVEN** one offline player on a raft, a waterspout called on the right
+- **WHEN** they paddle left out of its lane before it arrives
+- **THEN** the raft takes nothing
+
+#### Scenario: Caught in the column
+- **GIVEN** the same raft left in the waterspout's lane
+- **WHEN** it arrives
+- **THEN** the raft loses 60 integrity times the route's hazard factor

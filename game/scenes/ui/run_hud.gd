@@ -90,6 +90,18 @@ var raid_warning: RaidWarning
 var squall_forecast: SquallForecast
 ## el-norte: the local player tells the reef's sea building; the weather window reads its level.
 var norte_watch: NorteWatch
+## las-noventa-millas: the local player tells the final bar going under; the weather window reads it.
+var flood_watch: FloodWatch
+## el-hoyo-azul: the party's dives into a hole and the prize they raise, on the notice row.
+var dive_watch: DiveWatch
+## el-ciclon: the local player tells the storm key's hurricane; the weather window counts it down,
+## and its bar stands under the top rows while it blows.
+var hurricane_watch: HurricaneWatch
+var storm_bar: StormBar
+## el-faro-apagado: the local player tells a chain variant's island on landing (the dark lighthouse).
+var variant_watch: VariantWatch
+## los-rayos: the local player tells the first lightning bolt that falls close, once an island.
+var lightning_watch: LightningWatch
 ## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 var route_words: RouteWords = null
 ## los-rumbos: the forks of the journey on the notice row.
@@ -123,6 +135,8 @@ var _text: HudText = HudText.load_default()
 @onready var sign_note: SignNote = %SignNote
 ## el-cajon: the raft locker's panel, opened by a press on a locker.
 var cajon_panel: CajonPanel = CajonPanel.new()
+## la-balsa-en-la-sala: the set-piece panel, opened by a press on a set piece's site.
+var set_piece_panel: SetPiecePanel = SetPiecePanel.new()
 @onready var needle: CompassNeedle = %Needle
 @onready var note_label: NoteLabel = %NoteLabel
 @onready var marks: BodyMarks = %Marks
@@ -159,6 +173,8 @@ var companion_badges: CompanionBadges = null
 ## body-tells: the death moment (mix duck, "go get them" cue, the view's hold), the heat haze and
 ## the leak drops by the raft chip, one layer under the windows.
 var body_tells: BodyTells = null
+# la-piedra: the local body's falls already told.
+var _falls_seen: int = 0
 ## The island the objective row's launch line comes from; null reads the session's IslandTravel.
 var island_layout: IslandLayoutData = null
 @onready var weather_panel: PanelContainer = $WeatherPanel
@@ -203,6 +219,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session = run_session
 	local_peer = local_peer_id
 	cajon_panel.bind(session, self)
+	set_piece_panel.bind(session, self)
 	solo = is_solo
 	spectate.bind(session, local_peer, solo)
 	teammates_panel.visible = not solo
@@ -274,6 +291,29 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	norte_watch = NorteWatch.new()
 	add_child(norte_watch)
 	norte_watch.bind(session, local_peer_id, notice)
+	# las-noventa-millas: the local player tells the last tide taking the final bar.
+	flood_watch = FloodWatch.new()
+	add_child(flood_watch)
+	flood_watch.bind(session, local_peer_id, notice)
+	# el-hoyo-azul: the party's dives into a hole and the prize they raise.
+	dive_watch = DiveWatch.new()
+	add_child(dive_watch)
+	dive_watch.bind(session, notice)
+	# el-ciclon: the local player tells the hurricane; its bar while it blows.
+	hurricane_watch = HurricaneWatch.new()
+	add_child(hurricane_watch)
+	hurricane_watch.bind(session, local_peer_id, notice)
+	storm_bar = StormBar.new()
+	add_child(storm_bar)
+	storm_bar.bind(session)
+	# el-faro-apagado: the local player tells a chain variant's island once it has landed.
+	variant_watch = VariantWatch.new()
+	add_child(variant_watch)
+	variant_watch.bind(session, local_peer_id, notice)
+	# los-rayos: the local player tells the first bolt that falls close on an island.
+	lightning_watch = LightningWatch.new()
+	add_child(lightning_watch)
+	lightning_watch.bind(session, local_peer_id, notice)
 	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 	route_words = RouteWords.new()
 	add_child(route_words)
@@ -337,6 +377,10 @@ func _ready() -> void:
 	cajon_panel.opened.connect(func() -> void: list_open = true)
 	cajon_panel.closed.connect(func() -> void: list_open = false)
 	prompt.cajon_pressed.connect(cajon_panel.show_for)
+	add_child(set_piece_panel)
+	set_piece_panel.opened.connect(func() -> void: list_open = true)
+	set_piece_panel.closed.connect(func() -> void: list_open = false)
+	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
 	site_arrow.avoid = panel_rects
@@ -410,6 +454,12 @@ func set_screen_shown(value: bool) -> void:
 		squall_forecast.screen_shown = value
 	if norte_watch != null:
 		norte_watch.screen_shown = value
+	if flood_watch != null:
+		flood_watch.screen_shown = value
+	if hurricane_watch != null:
+		hurricane_watch.screen_shown = value
+	if variant_watch != null:
+		variant_watch.screen_shown = value
 	if worn_watch != null:
 		worn_watch.screen_shown = value
 	if marea_watch != null:
@@ -570,6 +620,7 @@ func refresh() -> void:
 		meter_voices.held = screen_shown
 	refresh_weather()
 	refresh_watching()
+	_refresh_fall(locale)
 	if solo:
 		return
 	var others: Array[int] = []
@@ -591,6 +642,20 @@ func refresh() -> void:
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.
 		block.show_thirst(player.meters.thirst, not player.meters.dead)
+
+
+# la-piedra (player-movement "Falling off a cliff"): the local player fell off a cliff since the last
+# refresh: one line on the notice row and a splash (the hit sound comes with the health). The host
+# counts every fall and tells the other peers, so a client hears of its own from the host.
+func _refresh_fall(locale: String) -> void:
+	var body := session.body(local_peer) if session != null else null
+	if body == null:
+		_falls_seen = 0
+		return
+	if body.falls > _falls_seen:
+		notice.show_line(_text.line(&"cliff_fall", locale), HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+		AudioManager.play_sfx(&"big_splash")
+	_falls_seen = body.falls
 
 
 ## hud-clarity, ui-shell "Objective row": the local player's goal under the clock and the journey row,
@@ -699,13 +764,19 @@ func objective_layout() -> IslandLayoutData:
 
 ## art-mood-pass D5: the current weather's own name in its window right of the phase, in the
 ## session's language, while that weather is not clear (a squall: "Turbonada" or "Squall"). Then the
-## squall forecast's hint, then (el-norte) the island's norte level ("Mar picado", "Norte nublado",
-## "Norte duro"), and last (el-alisio) the name of a wind that fills a sail ("Brisa").
+## squall forecast's hint, then (el-ciclon) the hurricane's countdown while it is warned ("Ciclón
+## 2:00"), then (las-noventa-millas) the last tide's step on the final bar ("Sube la marea"), then
+## (el-norte) the island's norte level ("Mar picado", "Norte nublado", "Norte duro"), and last
+## (el-alisio) the name of a wind that fills a sail ("Brisa").
 func refresh_weather() -> void:
 	var locale: String = CoopSession.locale_of(session)
 	var shown: String = weather_name(session.climate.weather_id, locale)
 	if shown.is_empty() and squall_forecast != null:
 		shown = squall_forecast.hint(locale)
+	if shown.is_empty() and hurricane_watch != null:
+		shown = hurricane_watch.hint(locale)
+	if shown.is_empty() and flood_watch != null:
+		shown = flood_watch.hint(locale)
 	if shown.is_empty() and norte_watch != null:
 		shown = norte_watch.hint(locale)
 	if shown.is_empty():
