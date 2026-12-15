@@ -60,6 +60,9 @@ extends ContentData
 @export var on_start_effects: Array[EffectData] = []
 ## Player options and their outcomes.
 @export var choices: Array[ChoiceData] = []
+## la-balsa-en-la-sala: the living players within this many tiles of the one choosing are the party
+## its choices' `needs` read (a Mecánico among them, two of them).
+@export var party_radius_tiles: float = 5.0
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:

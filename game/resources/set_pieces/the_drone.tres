@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Un dron de los guardacostas americanos viene zumbando bajito, da vueltas encima de alguien y se va. Si lo saludan, alguien en Miami se entera; si se esconden, no pasa na'."
+description_en = "A US Coast Guard drone comes buzzing in low, circles over someone and leaves. Wave, and someone in Miami hears of you; hide, and nothing happens."
+distance_bands = Array[int]([2, 3])
+chance = 0.1
+once_per_run = false
+id = &"the_drone"
+name_es = "El dron"
+name_en = "The drone"

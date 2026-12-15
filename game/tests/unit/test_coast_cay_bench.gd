@@ -36,6 +36,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	ChainVariants.unpin_all()
 	WeatherManager.stop()
 	NetManager.leave()
 	if FileAccess.file_exists(settings_path):
@@ -200,6 +201,9 @@ func _shell() -> GameShell:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
+	# el-caserio: the bunker, whatever the run seed (the fishing village's almendrón lays a stack of 4
+	# driftwood when offered, so the first three pick-ups taken can hold more than three).
+	ChainVariants.pin(COAST, &"")
 	var shell := SHELL_SCENE.instantiate() as GameShell
 	shell.settings_path = settings_path
 	add_child_autofree(shell)

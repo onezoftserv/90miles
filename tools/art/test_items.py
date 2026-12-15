@@ -165,10 +165,18 @@ class TrackedRecipeTests(unittest.TestCase):
         # 2026-12-13, los-encargos: Yunior's solar charger and his uncle's watch, hand drawn, 114 -> 116.
         # 2026-12-13, la-farera: Caridad's letter in its envelope, hand drawn, 116 -> 117.
         # 2026-12-13, la-leccion: Caridad's charts, the charts with her star, hand drawn, 117 -> 118.
+        # 2026-12-14, la-iguana: the raw iguana, hand drawn, 118 -> 119.
+        # 2026-12-14, el-hotel: the cup of pool water and the cup of boiled water, hand drawn,
+        # 119 -> 121.
+        # 2026-12-14, el-caserio: the grapefruit, its steak and the bicycle tube, hand drawn, 121 -> 124.
+        # 2026-12-15, la-botija: the botija (the emptied fuel jug, its cap set beside it), hand drawn,
+        # 124 -> 125.
+        # 2026-12-15, el-canal-68: the VHF handset (antenna, knob, green screen, the "68" tape), hand
+        # drawn, 125 -> 126.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 118)
-        self.assertEqual(len(set(ids)), 118)
+        self.assertEqual(len(ids), 126)
+        self.assertEqual(len(set(ids)), 126)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

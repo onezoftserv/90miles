@@ -86,17 +86,25 @@ func slots() -> int:
 ## what is on them, while the fire burns, there is room and nothing is roasted yet), else take what
 ## is on them with an empty hand or food that roasts in it, else nothing. With anything else in hand
 ## (wood, a tool) the sticks offer nothing, so the fire's own prompts answer: feed it, put it out.
-## Nothing while the pot is on the fire.
+## Nothing while the pot is on the fire. el-hotel: the put says the held item's own word when it
+## names one (pool water: "Hervir:").
 func point_prompt(by: Node) -> StringName:
 	var player := by as PlayerBody
 	if player == null or player.downed or player.captive or player.meters.dead or pot_on():
 		return &""
-	if _roastable(by) != null:
-		return PROMPT_PUT
+	var roastable: ItemData = _roastable(by)
+	if roastable != null:
+		return put_prompt_of(roastable)
 	if count <= 0:
 		return &""
 	var held: ItemData = ToolVerbs.held_item(by)
 	return PROMPT_TAKE if held == null or not held.cooks_into.is_empty() else &""
+
+
+## el-hotel: the prompt id for putting `item` on the sticks: its own word (`ItemData.cook_prompt_id`),
+## else "Asar:" (`roast_put`).
+static func put_prompt_of(item: ItemData) -> StringName:
+	return item.cook_prompt_id if item != null and not item.cook_prompt_id.is_empty() else PROMPT_PUT
 
 
 func point_hold(_by: Node) -> float:
@@ -243,8 +251,9 @@ func _on_interacted(by: Node) -> void:
 	var player := by as PlayerBody
 	if player == null or not is_inside_tree() or not multiplayer.is_server():
 		return
-	match point_prompt(player):
-		PROMPT_PUT:
-			put_from(player)
-		PROMPT_TAKE:
-			take(player)
+	# el-hotel: any put word (roast or boil) puts; the take is the take.
+	var prompt: StringName = point_prompt(player)
+	if prompt == PROMPT_TAKE:
+		take(player)
+	elif not prompt.is_empty():
+		put_from(player)
