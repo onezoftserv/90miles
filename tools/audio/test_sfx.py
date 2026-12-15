@@ -51,6 +51,8 @@ GENERATED_IDS = {
     "radio_concurso",
     # 2026-12-15, change el-repunte: the tide coming in and going out, and the sea rising over the land.
     "tide_flood", "tide_ebb", "tide_surge",
+    # 2026-12-15, change la-onda-corta: El Loco's radio tuning in a broadcast.
+    "radio_sintonia",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.

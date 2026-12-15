@@ -152,6 +152,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"call_station": PackedStringArray("Llamar", "Call"),
 &"climb_lookout": PackedStringArray("Subir", "Climb"),
 &"lie_in_bed": PackedStringArray("Acostarse", "Lie down"),
+&"tune_radio": PackedStringArray("Sintonizar", "Tune"),
 &"unfurl_sail": PackedStringArray("Soltar", "Set"),
 &"untie": PackedStringArray("Soltarse", "Untie"),
 &"workbench": PackedStringArray("Fabricar", "Craft")
@@ -260,6 +261,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"call_station": PackedStringArray("a la emisora", "the station"),
 &"climb_lookout": PackedStringArray("a mirar", "up to look"),
 &"lie_in_bed": PackedStringArray("en la cama de la familia", "in the family's bed"),
+&"tune_radio": PackedStringArray("el radio", "the radio"),
 &"unfurl_sail": PackedStringArray("la vela", "the sail"),
 &"untie": PackedStringArray("de la balsa", "from the raft"),
 &"untie.car": PackedStringArray("del almendrón", "from the car"),
@@ -530,7 +532,11 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"drone_came": PackedStringArray("¡Un dron de los guardacostas americanos! ¿Lo saludan o se esconden?", "A US Coast Guard drone! Wave at it, or hide?"),
 &"drone_gone": PackedStringArray("El dron se perdió pa'l norte.", "The drone faded away to the north."),
 &"concurso_on_air": PackedStringArray("¡El radio de El Loco, sin pilas y to', cogió una emisora de Miami! «¡Premio pa'l primer balsero que llame!» El que tenga un radio de mano, que corra pa' la cueva.", "El Loco's radio, no batteries and all, picked up a Miami station! \"A prize for the first balsero who calls in!\" Whoever has a handheld radio, run to the cave."),
-&"concurso_lost": PackedStringArray("«¡Ya tenemos ganador: una señora de Hialeah!» Ni balsera era. La señal se fue como vino.", "\"We have a winner: a lady from Hialeah!\" Not even a balsera. The signal went the way it came.")
+&"concurso_lost": PackedStringArray("«¡Ya tenemos ganador: una señora de Hialeah!» Ni balsera era. La señal se fue como vino.", "\"We have a winner: a lady from Hialeah!\" Not even a balsera. The signal went the way it came."),
+&"onda_corta_muerto": PackedStringArray("El radio 'tá muerto: no tiene corriente. Hay una batería de camión ahí mismo, en la cueva; arrímala.", "The radio is dead: no power. There's a truck battery right there in the cave; bring it over."),
+&"onda_corta_ruido": PackedStringArray("Na' más que ruido. Dale un rato, que cada hora coge algo.", "Nothing but static. Give it a while: it catches something about every hour."),
+&"onda_corta_nada": PackedStringArray("Ya no coge na' más. Puro ruido.", "It doesn't pick up anything else. Just static."),
+&"onda_corta_viva": PackedStringArray("El Loco, desde la cueva: «¡Corriente! ¿Ves? Loco no: sin batería.»", "El Loco, from the cave: \"Power! See? Not crazy: out of battery.\"")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),
