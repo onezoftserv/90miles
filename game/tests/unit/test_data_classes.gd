@@ -1,5 +1,5 @@
 extends GutTest
-## content-data: the data model's 42 classes in game/scripts/data. The 13 folders are
+## content-data: the data model's 44 classes in game/scripts/data. The 13 folders are
 ## registered, every class builds on the right base, every reference field is a stored id
 ## field pointing at a registered folder (for every kind), every typed container survives a
 ## .tres round trip, and ContentValidator checks real content down to ids inside parts.
@@ -29,10 +29,11 @@ const ITEM_SUBCLASSES: Array[StringName] = [&"KeepsakeData", &"TextData"]
 ## Classes embedded inside content files, never files of their own.
 ## Re-pinned 2026-12-12 (wreck-repair): CareStepData, a tended carrier's care step inside RouteData.
 ## Re-pinned 2026-12-12 (los-parajes): ParajeRulesData, a handmade island's dressing rules.
+## Re-pinned 2026-12-15 (el-apagon): GeneratorData, a POI's generator.
 const PART_CLASSES: Array[StringName] = [
 	&"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChainVariantData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
-	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
+	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GeneratorData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
 	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"QuestData",
 	&"QuestStepData", &"SpawnEntryData", &"StirData", &"TextEntryData",
 ]
@@ -92,7 +93,8 @@ func test_data_folder_declares_exactly_the_model_classes() -> void:
 	# Re-pinned 2026-12-12 (wreck-repair): 40 with CareStepData.
 	# Re-pinned 2026-12-12 (los-parajes): 42 with ParajeData and ParajeRulesData.
 	# Re-pinned 2026-12-14 (el-faro-apagado): 43 with ChainVariantData.
-	assert_eq(_model_classes().size(), 43, "the data model has 43 classes")
+	# Re-pinned 2026-12-15 (el-apagon): 44 with GeneratorData.
+	assert_eq(_model_classes().size(), 44, "the data model has 44 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)

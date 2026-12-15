@@ -165,6 +165,9 @@ enum Vantage {
 @export var fix_item_id: StringName = &""
 ## Seconds of holding interact to fix it, before a companion who mends faster shortens it.
 @export var fix_hold_s: float = 0.0
+## el-apagon (island-generation "The resort's generator"): the generator that stands on this POI (the
+## resort's generator shed), started with a fuel item and lighting a place while it runs; null, none.
+@export var generator: GeneratorData = null
 
 @export_group("Services")
 ## Services offered; STORM_SHELTER is the only home of hurricane shelter.

@@ -59,6 +59,45 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_hud_words(where, data))
 		errors.append_array(_check_variant_overrides(where, data))
 		errors.append_array(_check_set_pieces(catalog, where, data))
+		errors.append_array(_check_generator(catalog, where, data))
+	return errors
+
+
+# el-apagon (content-data "Generator data"): a POI's generator names an item for its fuel, gives a light
+# with a radius, runs some seconds on each use, names a POI to light and a set piece to cut it only when
+# they exist, and that set piece's start effects are LIGHTS_OUT alone (the only kind a generator reads).
+static func _check_generator(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null or poi.generator == null:
+		return errors
+	var generator: GeneratorData = poi.generator
+	if generator.fuel_item_id.is_empty() or not catalog.has_entry(&"items", generator.fuel_item_id):
+		errors.append("%s: its generator's fuel %s is not an item" % [where, generator.fuel_item_id])
+	if generator.seconds_per_use <= 0.0:
+		errors.append("%s: its generator runs no time on a use of its fuel (seconds_per_use)" % where)
+	if generator.start_hold_s < 0.0 or generator.stop_hold_s < 0.0 or generator.fix_hold_s < 0.0:
+		errors.append("%s: its generator has a negative hold" % where)
+	if generator.light == null or generator.light.light_radius_tiles <= 0.0:
+		errors.append("%s: its generator gives no light (a light kind with a radius)" % where)
+	if not generator.light_poi_id.is_empty() and not catalog.has_entry(&"pois", generator.light_poi_id):
+		errors.append("%s: its generator lights %s, which is not a POI" % [where, generator.light_poi_id])
+	if generator.outage_piece_id.is_empty():
+		return errors
+	var piece := catalog.get_entry(&"set_pieces", generator.outage_piece_id) as SetPieceData if catalog.has_entry(&"set_pieces", generator.outage_piece_id) else null
+	if piece == null:
+		errors.append("%s: its generator's apagón %s is not a set piece" % [where, generator.outage_piece_id])
+		return errors
+	var cuts: bool = false
+	for effect: EffectData in piece.on_start_effects:
+		if effect == null:
+			continue
+		if effect.kind == EffectData.Kind.LIGHTS_OUT:
+			cuts = true
+		else:
+			errors.append("%s: its generator's apagón %s starts with %s, which a generator does not read (only LIGHTS_OUT)" % [where, piece.id, EffectData.Kind.keys()[effect.kind]])
+	if not cuts:
+		errors.append("%s: its generator's apagón %s has no LIGHTS_OUT start effect, so it cuts nothing" % [where, piece.id])
 	return errors
 
 
