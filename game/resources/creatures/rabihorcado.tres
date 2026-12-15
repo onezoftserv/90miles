@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/rabihorcado_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_rule"]
+script = ExtResource("2_rule")
+context = 0
+chain_families = Array[int]([3, 4])
+terrain = Array[int]([3, 6])
+count = Vector2i(1, 1)
+chance = 0.4
+own_dice = true
+
+[resource]
+script = ExtResource("1_creature")
+id = &"rabihorcado"
+name_es = "Rabihorcado"
+name_en = "Frigatebird"
+sight_line_es = "Ni nada ni pesca: vive de lo que pescan otros. Un dirigente."
+sight_line_en = "Doesn't swim, doesn't fish. Lives off whoever works."
+description_es = "Planea alto sobre los cayos de arrecife y de roca, y donde está él no hay pelícano. Baja rápido sobre el que pesca con cordel y, si pica algo, se lo arranca y se va lejos un buen rato."
+description_en = "It glides high over the reef and rock cays, and where it is there is no pelican. It drops fast on whoever fishes with a line and, if something bites, snatches it and goes far off for a good while."
+hint_es = "Saca el pez más rápido que con el pelícano, o pesca lejos de su roca. Después de un robo te deja tranquilo un rato."
+hint_en = "Reel faster than for the pelican, or fish far from its rock. After a theft it leaves you alone for a while."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 0
+speed_tiles_s = 7.0
+damage = 0.0
+domains = Array[int]([3])
+behavior = 21
+disposition = 2
+senses = Array[int]([0])
+sight_radius_tiles = 12.0
+steal_from = Array[int]([3])
+steal_item_ids = Array[StringName]([&"fish_raw"])
+steal_count = 1
+steal_interval_s = 60.0
+steal_chance = 0.2
+flees_after_steal = true
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule")])
+party_rate_mult_per_extra_player = 1.0
+replaces_creature_ids = Array[StringName]([&"pelican"])
+windup_s = 3.0
+state_sound_ids = Dictionary[StringName, StringName]({
+&"DIVE": &"gull_squawk"
+})
