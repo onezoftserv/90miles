@@ -313,12 +313,17 @@ The boatman SHALL leave his island when dusk starts, or at once if it is already
 - **THEN** he is still there; one second later he leaves
 
 ### Requirement: Traders
-A standing NPC with a trader file SHALL trade. The file lists his offers (an item and count, or a favour applied as effects to the buyer), each offer's worth and stock, how wary he starts, and his reach. When a player's talk with a trader ends, that player's trade panel SHALL open and list the offers with their price in units of the item the player holds out. Ramón (rope, fishing line), Mirta (island 4) and Tito (island 6) are the first three; their lines are handwritten in Spanish and English. One offline player trades alone; no rule needs a teammate.
+A standing NPC with a trader file SHALL trade. The file lists his offers (an item and count, or a favour applied as effects to the buyer), each offer's worth and stock, how wary he starts, and his reach. When a player's talk with a trader ends, that player's trade panel SHALL open and list the offers with their price in units of the item the player holds out. Ramón (rope, fishing line), Mirta (island 4) and Tito (island 5, the last reef, since island 6 became the final bar) are the first three; their lines are handwritten in Spanish and English. One offline player trades alone; no rule needs a teammate.
 
 #### Scenario: Solo, the panel follows the talk
 - **GIVEN** one offline player who has done Ramón's favour and holds coconuts
 - **WHEN** they talk to him and the talk's last line is dismissed
 - **THEN** the trade panel opens with a row for rope, a row for fishing line and a gift row
+
+#### Scenario: The last reef's trader
+- **GIVEN** the shipped journey and NPCs
+- **WHEN** Tito's and Fefa's spawn rules are read
+- **THEN** both stand on island 5 only, on the reef, and no NPC's rule names island 6 with the reef's chain
 
 ### Requirement: Paying with what you hold out
 A trade SHALL be an intent: the player picks a row and the host decides. The host SHALL check that the asker is alive, standing, has met the trader and is within his reach, read the held item from its own copy of the inventory, and price the offer as its worth times (1 + markup x wariness), rounded up. The player pays in units of the one held item, rounded up, with no change given. On success the host takes the units, gives the goods (what does not fit lies at the trader's feet) or applies the favour, counts the stock, and answers the asker alone with the trader's own line. An item worth nothing, too few units, and an offer with no stock left SHALL each be refused with their own line and take nothing. A client SHALL never change an inventory itself.
@@ -508,7 +513,7 @@ The host SHALL walk a companion after the nearest living player on its island al
 - **THEN** Papo stays on the island
 
 ### Requirement: Papo's flask
-Papo's thirst SHALL drain at the players' base rate ×1.5. At or under thirst 60 he takes a swig from his flask, at 0 thirst he loses health, and at 0 health he dies and lies where he fell. A player holding something his flask takes (rain, still or well water, a coconut, suero, rum) SHALL get a prompt to fill it, and the hold pours one unit in. While the flask holds a drink he keeps players near him company. While it is dry he sinks the Ánimo of every player within 6 tiles by 0.1 a second.
+A companion MAY carry a flask (Papo 100 units, Dayana and El Chino 60), full when it joins. Papo's thirst SHALL drain at the players' base rate ×1.5, the others' at the base rate. At or under thirst 60 a companion takes a 20-unit swig from its flask, at 0 thirst it loses health, and at 0 health it dies and lies where it fell. A player holding something its flask takes (rain, still or well water, a coconut, suero; rum only for Papo) SHALL get a prompt to fill it, and the hold pours one unit in, never past the flask's size. A flask MAY carry a full and a dry aura: while Papo's flask holds a drink he keeps players near him company, and while it is dry he sinks the Ánimo of every player within 6 tiles by 0.1 a second. A flask with no aura of its own SHALL leave the companion's own aura on (Dayana's and El Chino's company), and a fear aura SHALL still come first. A dry flask SHALL make the badge say "El pomo vacío" unless thirst is at or under its line.
 
 #### Scenario: A dry flask
 - **GIVEN** one offline player beside Papo, whose flask is empty
@@ -519,6 +524,21 @@ Papo's thirst SHALL drain at the players' base rate ×1.5. At or under thirst 60
 - **GIVEN** one offline player holding a cup of rain beside Papo with a dry flask
 - **WHEN** they hold interact on him
 - **THEN** the cup is gone and his flask is half full
+
+#### Scenario: Dayana drinks the cup she is handed
+- **GIVEN** one offline player holding a cup of rain beside Dayana, whose flask is dry and whose thirst is 30
+- **WHEN** they hold interact on her
+- **THEN** the prompt read "Darle agua a Dayana", the cup is gone, she drinks from the flask until her thirst is over 60, and she still keeps the player company
+
+#### Scenario: A full flask outlasts the old clock
+- **GIVEN** Dayana or El Chino with a full flask and no water handed over
+- **WHEN** 1,250 seconds pass
+- **THEN** they are alive, where a dry flask would have killed them
+
+#### Scenario: A full flask takes no more
+- **GIVEN** one offline player holding a coconut beside Dayana, whose flask is full
+- **WHEN** they hold interact on her
+- **THEN** the prompt does not offer water, the coconut stays in hand and she says her flask is full
 
 ### Requirement: Papo's skill
 A raft built, fitted or mended by a player within 4 tiles of a living Papo SHALL take half its time, on the host and in every peer's progress ring. The wreck's bailing hold SHALL also take half its time while he stands within 4 tiles of the launch.
@@ -886,3 +906,806 @@ Yunior's ending roles SHALL read his errands from the run's flags. *El Niño* (a
 - **GIVEN** Los que llegamos with Yunior lost and `yunior_el_telefono_done` set
 - **WHEN** the pages are built
 - **THEN** the empty chair holds the charged-phone line and not the plain one; without the flag it holds the plain one
+
+### Requirement: Later favours
+A standing NPC's quests after its first SHALL be favours it takes by hand, each done once a run for the whole party. A player who has already met the NPC and for whom every step's conditions of an open favour hold SHALL see that favour's prompt line (`<quest>_prompt`); when several hold, the first open favour in the NPC's list is the one shown and the one paid. The hold SHALL make the host apply that favour's steps' `on_complete` effects to the player, pay its rewards to the player (an item that does not fit lies at the NPC's feet), mark it done, set the run flag `<quest id>_done`, tell every peer and every player who joins later, and play `<quest>_done` to the player. A first talk SHALL never take anything; but when the player holds, at that first talk, what a later favour asks for, the talk SHALL play that favour's `<quest>_offer` after the greeting in place of the first favour's offer. The first favour keeps the rules of "One favour". Solo: one player does any favour alone. Co-op: any one player does it, once, for the party.
+
+#### Scenario: Solo, the later favour is shown
+- **GIVEN** one offline player who has met Ramón, holds Ramón's photo and holds no driftwood
+- **WHEN** the prompt is worded
+- **THEN** it reads "Darle la foto a Ramón"
+
+#### Scenario: Solo, met with the photo in hand
+- **GIVEN** one offline player holding the photo who has not met Ramón
+- **WHEN** they talk to him
+- **THEN** the greeting is his photo greeting, the closing line comes from `ramon_la_foto_offer`, and the player still holds the photo
+
+#### Scenario: The first open favour comes first
+- **GIVEN** a player who has met Ramón and holds 2 driftwood and the photo, with neither favour done
+- **WHEN** they complete the hold twice
+- **THEN** the first hold pays the trap (`ramon_la_nasa_done`) and the second pays the photo (`ramon_la_foto_done`)
+
+#### Scenario: A client knows
+- **GIVEN** a host and a client (with 1 player the host's own record is the whole case)
+- **WHEN** the client's player hands Ramón the photo
+- **THEN** both peers hold the photo favour done and the flag `ramon_la_foto_done` is set on both
+
+### Requirement: Joining by a favour
+A favour's reward `JOIN_PARTY` SHALL make the NPC it names (its own NPC when it names none) join the party from where it stands once the talk's lines are said: its standing figure goes on every peer and its companion body appears beside the spot, as for a companion that joins by talking. An NPC whose own favour pays its joining SHALL never join on a talk, and SHALL stand by its own spawn rules: it takes no part in the companion lot and does not count toward the lot's three companions a run. The NPC needs a companion block; without one the reward does nothing. Solo: one player's hand-over is enough.
+
+#### Scenario: Solo, he joins
+- **GIVEN** one offline player on the last island who has met Ramón and holds the photo
+- **WHEN** they hand it over
+- **THEN** Ramón's standing figure is gone, his companion body stands beside his spot and follows the player, and the flag `companion_ramon_alive` is set
+
+#### Scenario: A talk does not take him
+- **GIVEN** one offline player on the first reef who meets Ramón with no photo
+- **WHEN** they talk to him twice
+- **THEN** he is still standing and has not joined
+
+#### Scenario: Outside the lot
+- **GIVEN** any run seed
+- **WHEN** the companion lot is planned and the NPC keeper counts the companions that stood
+- **THEN** Ramón is in neither
+
+### Requirement: Ramón on the last island
+A spawn rule SHALL be able to name the journey's last island (`last_island`); it holds only there, within its own island range. Ramón SHALL stand on the journey's last island from island 3 on, on any chain or handmade island, on the free dry cell 3 or more cells from the landing, besides his first reef and his cove; he stands on at most three islands of a run. Solo and co-op are the same.
+
+#### Scenario: Solo, he waits at the end
+- **GIVEN** one offline player on a journey of four islands
+- **WHEN** they reach island 4
+- **THEN** Ramón stands there, three or more cells from the landing
+
+#### Scenario: Not on a short journey's coast cay
+- **GIVEN** a journey of two islands whose last is the coast cay
+- **WHEN** the party reaches it with no cove boat offered
+- **THEN** Ramón does not stand there
+
+### Requirement: La foto
+Ramón's second favour, `ramon_la_foto` ("La foto"), SHALL ask for his son's photo (`foto_del_hijo`) held by the talking player, take it, and pay the player 1 bidón, set the flag `ramon_photo`, open the *Nudo del pescador* keepsake (`UNLOCK_KEEPSAKE`) and make Ramón join the party. The hand-over SHALL play `ramon_la_foto_done`, whose first line is "Rolandito. Mira cómo se ríe, el muy sinvergüenza. Nunca se quiso retratar serio." Joined, he SHALL be a companion with his own flask, one seat and no skill, and his talks SHALL play his companion lines (the `chat` entries for `companion_ramon_alive`). The photo SHALL stay with a rider who falls into the sea. Solo: one player finds the photo, hands it over and crosses with him.
+
+#### Scenario: Solo, the photo
+- **GIVEN** one offline player on the last island holding the photo, who has met Ramón
+- **WHEN** they complete the hold
+- **THEN** the photo is gone, they hold a bidón, `ramon_photo` and `keepsake_nudo_pescador` are set, the first line was "Rolandito. Mira cómo se ríe, el muy sinvergüenza. Nunca se quiso retratar serio." and Ramón joins
+
+#### Scenario: Solo, his companion talk
+- **GIVEN** Ramón joined in a 1-player offline run
+- **WHEN** the player talks to him
+- **THEN** the line comes from his companion chat, never his reef chat
+
+### Requirement: Favours asked in turn
+A favour after an NPC's first that has `<quest>_active` lines SHALL be asked in turn: the favour asked in turn is the first open favour after the first, in the NPC's list order, that has `<quest>_active` lines, and only once the first favour is done. The talk that pays a favour SHALL play its `<quest>_done` lines and then, when a favour is now asked in turn that this player has not heard, that favour's `<quest>_offer`. A later talk of a player who has not heard the offer of the favour asked in turn SHALL play that offer in place of a chat line and closing line. Once a player has heard it, their talks SHALL play a chat line and then one line of its `<quest>_active` while it is open. Once no favour is asked in turn and the first favour is done, the closing line SHALL come from the `<quest>_after` of the last done favour in list order that has `_after` lines, else from the first favour's. A favour with no `_active` lines SHALL never be asked in turn and keeps the rules of "Later favours". Each player hears an offer once; whether anyone in the party heard it is kept for the run on the host. Solo: one player hears every offer and pays every favour alone. Co-op: any player may pay it, once, for the party, and each player hears the offer themselves.
+
+#### Scenario: Solo, the traps are asked after the wood
+- **GIVEN** one offline player who has met Ramón and holds 2 driftwood
+- **WHEN** they hand him the wood
+- **THEN** the talk plays `ramon_la_nasa_done` and then `ramon_las_nasas_offer`
+
+#### Scenario: Solo, then the traps are open
+- **GIVEN** that player after that talk, holding no traps
+- **WHEN** they talk to him again
+- **THEN** the talk is one `chat` line and one `ramon_las_nasas_active` line
+
+#### Scenario: A teammate who was not there
+- **GIVEN** a party in which one player paid *La nasa* and another player has met Ramón but not heard the traps
+- **WHEN** the other player talks to him
+- **THEN** their talk is `ramon_las_nasas_offer`, and their next talk ends with a `ramon_las_nasas_active` line
+
+#### Scenario: Before the wood, nothing is asked
+- **GIVEN** a player who has met Ramón with *La nasa* open
+- **WHEN** they talk to him again
+- **THEN** the talk is one `chat` line and one `ramon_la_nasa_active` line, as before
+
+#### Scenario: A favour taken by hand is never asked
+- **GIVEN** a player after *La nasa* and *Las nasas* are done, with *La foto* open
+- **WHEN** they talk to Ramón on the first reef
+- **THEN** no line of `ramon_la_foto_offer` plays and the closing line comes from `ramon_las_nasas_after`
+
+### Requirement: What a favour lays
+A spawn rule MAY name one favour of its NPC (`lays_for`) and the things laid for it (`lays`: spawn entries). The host SHALL lay them the first time that favour is asked on an island where that rule stands the NPC, and again each time that island loads anew while the favour is open and was asked, never twice on one load. ITEM rows SHALL be laid as pick-ups that every peer and every player who joins later see, with the harvest hold of their set; their cells are cells of their terrain within their reach of the NPC's cell, beside one of their listed terrains when they list any, apart from each other, never on another NPC's cell or under an interactable; when fewer cells fit than a row needs, the cells are drawn again without the listed side terrain, then without the spacing. CREATURE rows SHALL be laid as the island's creatures, one beside each item laid before them in laying order, on a cell of their terrain at exactly their reach from that item, else nearer, never on the item. A row whose chance is under 1 is laid only when its draw comes up. The draw is seeded by the run seed, the island number, the NPC and the favour, so the same run lays the same cells. A favour that nobody has been asked lays nothing, and an island where nobody talks to the NPC keeps its loot and creatures. Solo: one player's ask lays everything.
+
+#### Scenario: Nothing before the ask
+- **GIVEN** one offline player on the first reef who has not paid *La nasa*
+- **WHEN** they meet Ramón
+- **THEN** no `nasa_de_ramon` lies on the island and the island has only its own morays
+
+#### Scenario: Solo, the ask lays the traps and the morays
+- **GIVEN** one offline player on the first reef
+- **WHEN** Ramón asks them for his traps
+- **THEN** four `nasa_de_ramon` pick-ups lie on shallows within 14 tiles of him, each at least 4 tiles from the others when the island allows it, each taking a 4 s hold, and two more morays lie each 2 tiles from one of the first two traps
+
+#### Scenario: The same run lays the same cells
+- **GIVEN** the same run seed, island and NPC
+- **WHEN** the lay cells are drawn twice
+- **THEN** both draws give the same cells
+
+#### Scenario: A restart lays them again
+- **GIVEN** a party that was asked for the traps on the first reef and has not paid them
+- **WHEN** the first reef loads anew
+- **THEN** the traps and the two morays are laid again
+
+#### Scenario: A client sees the traps
+- **GIVEN** a host and a client on the first reef (with 1 player the host's own pick-ups are the whole case)
+- **WHEN** the client's player is asked for the traps
+- **THEN** the client sees the four traps and can pull one, which goes to the client's player
+
+### Requirement: Las nasas
+On the first reef, once *La nasa* is paid, Ramón SHALL ask for *Las nasas* (`ramon_las_nasas`): his four `nasa_de_ramon` traps, laid at the reef's edge with a moray beside two of them. A player holding the four sees "Darle las nasas a Ramón"; the hand-over SHALL take the four traps from that player and pay rope ×3 and La Esperanza II for the next crossing (`GRANT_ROUTE esperanza_nasas`, carried by Ramón), and play his `ramon_las_nasas_done` lines. `nasa_de_ramon` SHALL weigh 2.5, stack four to a slot, never be island loot, and have no use and no trade value. Solo: one player pulls the four traps and rides with up to two companions.
+
+#### Scenario: Solo, the hand-over
+- **GIVEN** one offline player on the first reef who has heard *Las nasas* and holds four `nasa_de_ramon`
+- **WHEN** they complete the hold on Ramón
+- **THEN** they hold no trap and three more rope, the flag `ramon_las_nasas_done` is set, and La Esperanza II is moored by Ramón
+
+#### Scenario: Three traps are not enough
+- **GIVEN** a player who has heard *Las nasas* and holds three traps
+- **WHEN** they talk to Ramón
+- **THEN** the talk closes with a `ramon_las_nasas_active` line and they keep the three
+
+### Requirement: Caridad at the keeper's house
+Caridad (`npcs/caridad.tres`) SHALL stand at the keeper's house (POI `keepers_house`) of the lighthouse key (chain `lighthouse_caridad`) every time the party lands there, at most once a run, on whichever island of the journey the key is. She is an important NPC with handwritten lines (`dialogue/caridad_talk.tres`): she greets, chats one line a talk after the first, offers *El queroseno* at the first meeting, and greets a player who is a *Maestro* as a colleague. Her look is her own: an old woman in the naval academy's faded navy, grey-white hair in a bun. Her voice is formal and precise, never swears (so her lines need no clean variant), says "¡Mira que tú eres bruto!" with love, corrects how people speak, and quotes José Martí with his own words only, never invented ones. The first meeting writes one line about her in the player's libreta, picked from the run seed and the player's slot. Solo: one player meets her, hears every line and gets the libreta line.
+
+#### Scenario: Solo, she is home
+- **GIVEN** one offline player on a journey whose second island is the lighthouse key
+- **WHEN** the party lands on that island
+- **THEN** Caridad stands within 2 tiles of the keeper's house's cell, and talking to her plays her greeting and then `caridad_el_queroseno_offer`
+
+#### Scenario: Not on another island
+- **GIVEN** a journey with no lighthouse key
+- **WHEN** the party lands on each of its islands
+- **THEN** Caridad stands on none of them
+
+#### Scenario: A colleague
+- **GIVEN** one offline player whose background is *Maestro*
+- **WHEN** they meet her
+- **THEN** her greeting is the Maestro's own greeting
+
+### Requirement: Alfredo at the keeper's house
+Doctor Alfredo SHALL also stand at the keeper's house of the lighthouse key when the party lands there before he has stood anywhere else that run (his own once-a-run limit), so a party can take him along before the letter; where the companion lot places him is unchanged. He joins on a talk as he does elsewhere. Solo: one player meets him there and he joins them.
+
+#### Scenario: Solo, both at the house
+- **GIVEN** one offline player on a journey whose second island is the lighthouse key, Alfredo not met before
+- **WHEN** the party lands on that island
+- **THEN** Alfredo stands within 3 tiles of the keeper's house's cell beside Caridad, and a talk with him has him join
+
+### Requirement: El queroseno
+Caridad's first favour, *El queroseno* (`caridad_el_queroseno`), SHALL ask for two drums of kerosene (`bidon` ×2). When it is first asked on the key, the host SHALL lay two `bidon` pick-ups for it on shallows beside deep water within 18 tiles of her, at least 5 tiles apart when the island allows (the rules of "What a favour lays"). A player holding two drums sees "Darle los bidones a Caridad"; the hand-over SHALL take the two drums from that player (any two: one they carried before counts) and set the run flag `caridad_lamp`, and she plays her `caridad_el_queroseno_done` lines, which tell the party to look back at the light on the last crossing. When a player whose background is *Maestro* is standing in the session at the hand-over, she SHALL also give her medal: the keepsake *Medalla de la Caridad* opens in every player's profile when the run ends (the la-foto keepsake flag), and her done lines include the medal. The drums SHALL keep every other use: a party may keep them for the almendrón or the wreck's motor instead. Solo: one player fetches the two drums and hands them over; a solo *Maestro* earns the medal alone.
+
+#### Scenario: Solo, the ask lays two drums
+- **GIVEN** one offline player who has just met Caridad
+- **WHEN** her offer plays
+- **THEN** two `bidon` pick-ups lie on shallows within 18 tiles of her
+
+#### Scenario: Solo, the lamp is lit
+- **GIVEN** that player holding 2 drums
+- **WHEN** they hand them to her
+- **THEN** both drums are gone, the run flag `caridad_lamp` is set, her done lines play, and the keepsake flag of the medal is not set
+
+#### Scenario: A Maestro in the party
+- **GIVEN** a player holding 2 drums and another player, standing, whose background is *Maestro*
+- **WHEN** the first player hands the drums over
+- **THEN** `caridad_lamp` and the medal's keepsake flag are both set
+
+#### Scenario: A downed Maestro does not count
+- **GIVEN** the only *Maestro* of the party is downed
+- **WHEN** another player hands the drums over
+- **THEN** `caridad_lamp` is set and the medal's keepsake flag is not
+
+### Requirement: A reward with conditions
+A reward of a standing NPC's favour that names conditions SHALL be paid only when its conditions hold at the hand-over, tested against the player who hands it over (a condition scoped to any player tests every standing player of the session); a reward whose conditions fail is skipped and the rest of the favour is paid as usual. A reward with no conditions is always paid. Solo: the conditions are tested against the one player.
+
+#### Scenario: Skipped, the rest paid
+- **GIVEN** a favour whose rewards are a flag and a keepsake gated on a *Maestro*, and a party with no *Maestro*
+- **WHEN** a player pays it
+- **THEN** the flag is set, the keepsake flag is not, and the favour is done
+
+### Requirement: La carta
+Once *El queroseno* is paid, Caridad SHALL ask in turn for *La carta* (`caridad_la_carta`): to carry a letter to her brother Octavio in Hialeah. The favour asks for nothing and can never be asked before the lamp is lit. A player who has heard the offer sees "Llevar la carta de Caridad"; taking it SHALL give that player the letter `carta_de_caridad` and set the run flag `caridad_carta`, and she plays her `caridad_la_carta_done` lines. The letter SHALL weigh 0.05, never be island loot, be kept overboard, have no use and no trade value, and read as a sealed envelope in her hand. Her brother died in 2003; she does not know. Solo: one player takes the letter.
+
+#### Scenario: Solo, asked right after the lamp
+- **GIVEN** one offline player who hands Caridad the two drums
+- **WHEN** that talk plays
+- **THEN** it plays `caridad_el_queroseno_done` and then `caridad_la_carta_offer`
+
+#### Scenario: Solo, the letter is taken
+- **GIVEN** that player after that talk
+- **WHEN** they talk to her again
+- **THEN** they hold `carta_de_caridad`, `caridad_carta` is set and her `caridad_la_carta_done` lines play
+
+#### Scenario: Never before the lamp
+- **GIVEN** a player meeting Caridad for the first time with the lamp unlit
+- **WHEN** the talk plays
+- **THEN** no line of `caridad_la_carta_offer` plays
+
+### Requirement: Telling Caridad
+While Doctor Alfredo is with the party, the talk that gives the letter SHALL add Alfredo's whisper (he knew Octavio in Hialeah and buried him in 2003) and end with a choice: tell her (`caridad_verdad`) or keep quiet (`caridad_callado`). Telling SHALL set the run flag `caridad_verdad` and play her `caridad_la_carta_told` lines; keeping quiet SHALL set `caridad_callado` and play `caridad_la_carta_kept`. Either way the letter stays with the party. A player who closes the choice without picking SHALL be asked again at their next talk with her while Alfredo is with the party and neither flag is set; once one is set the choice is never offered again that run. Without Alfredo nobody in the game knows, and no choice is offered. Solo: the one player picks; Alfredo is a companion, so a solo player with him along gets the same choice.
+
+#### Scenario: Solo, with Alfredo along
+- **GIVEN** one offline player with Alfredo in the party who takes the letter
+- **WHEN** the talk runs to its last line
+- **THEN** one line was Alfredo's, under his name, and a choice of two opens
+
+#### Scenario: Telling her
+- **GIVEN** that choice open
+- **WHEN** the player picks telling her
+- **THEN** `caridad_verdad` is set, her `caridad_la_carta_told` lines play and the player still holds the letter
+
+#### Scenario: Asked again
+- **GIVEN** a player who closed that choice without picking
+- **WHEN** they talk to her again with Alfredo still along
+- **THEN** the talk ends with the same choice
+
+#### Scenario: No Alfredo, no choice
+- **GIVEN** a party without Alfredo
+- **WHEN** a player takes the letter
+- **THEN** no choice opens and neither flag is set
+
+### Requirement: Choices in a talk
+A dialogue state MAY end with one to three choices, each with words in Spanish and English, conditions, effects and the state whose lines follow. When a talk with a standing NPC runs to its last line on the peer of the player who talked, and the state that holds that line has choices whose conditions hold for that player, a choice panel SHALL open on that player's HUD at the NPC: the NPC's name, one row per choice, and the keys. Up and down move the highlight, interact asks the host for the highlighted choice, pause closes the panel and picks nothing; it also closes as the trade panel does (out of reach, downed, the HUD taken). The host SHALL accept the ask only from a player who can act, has met the NPC, stands within 3 tiles of it, and whose last talk with that NPC ended on that line, for a choice of that line's state whose conditions hold for them; then it applies the choice's effects to that player and the NPC says the choice's next lines to them alone, and that offer is spent (the last of those lines is what a later choice may answer). Any other ask changes nothing. An NPC that trades keeps its trade panel after a talk and opens no choices. Solo: the ask is a local call and the one player picks. Co-op: only the player who talked picks; run flags the choice sets reach every peer.
+
+#### Scenario: Solo, a pick
+- **GIVEN** one offline player whose talk ended on a line whose state has two choices that hold for them
+- **WHEN** they pick the second
+- **THEN** its effects apply to them and its next lines play in their talk panel
+
+#### Scenario: Closing picks nothing
+- **GIVEN** that panel open
+- **WHEN** the player presses pause
+- **THEN** the panel closes and no effect applied
+
+#### Scenario: A client's stale ask is refused
+- **GIVEN** a host and a client whose player's last talk with the NPC ended on a line with no choices
+- **WHEN** the client asks for a choice of an earlier talk's line
+- **THEN** the host applies nothing and says nothing
+
+#### Scenario: Out of reach, or a choice the line lacks
+- **GIVEN** a player whose talk ended on a line with choices
+- **WHEN** they ask from 4 tiles away, or ask for a choice that line does not have
+- **THEN** the host applies nothing and the offer stands
+
+#### Scenario: One pick per offer
+- **GIVEN** a player who has picked a choice
+- **WHEN** they ask for a choice of the same line again without a new talk
+- **THEN** the host applies nothing
+
+### Requirement: Another voice in a talk
+A line of a standing NPC's talk whose speaker is another NPC SHALL show under that NPC's name and with that NPC's portrait; every other line (the NPC's own, the narrator's, the player's) shows under the talk's NPC as before. Solo: the same.
+
+#### Scenario: Alfredo's whisper
+- **GIVEN** a talk with Caridad holding a line whose speaker is Alfredo
+- **WHEN** that line shows
+- **THEN** the panel names Alfredo and shows his portrait, and the next line of hers names Caridad again
+
+### Requirement: A companion with the party
+The condition "NPC in party" SHALL hold when the companion it names has joined the party this run, is alive, and stands with the party on the island the tested player is on; it fails before the companion joins and once it died, was left behind or stayed. A negated one holds in exactly the other cases. Solo: the companion is with the one player.
+
+#### Scenario: Alfredo along
+- **GIVEN** one offline player whom Alfredo has joined, on an island with him
+- **WHEN** "NPC in party: alfredo" is tested for them
+- **THEN** it holds, and it fails for "NPC in party: papo"
+
+#### Scenario: Left behind
+- **GIVEN** Alfredo was left behind on the island before
+- **WHEN** the condition is tested on the next island
+- **THEN** it fails
+
+### Requirement: Caridad asks at night
+After a player's first meeting with Caridad, a talk of theirs with her at night (20:00 to 06:00) under a clear sky SHALL end with her asking them to point at Polaris, and when that talk runs to its last line the sky panel SHALL open on that player's screen at her house. A clear sky is a clear weather with the norte not yet greyed (the norte's cloud level). She asks only when that player may count a find now (fewer than three, two in-game hours since their last, not held after a wrong pick), and never when the talk's last line opens a choice or the talk asks or pays one of her favours: the letter's choice, the kerosene's thanks and the letter's ask come first and she asks at the next talk. Her first ask (`caridad_leccion_ask_1`, `caridad_leccion_ask_2`) tells how: Polaris is not the brightest star but the one that does not move; the two stars at the lip of the Dipper point to it at five times their gap; with the Dipper under the sea, Cassiopeia's W. A later ask is one line (`caridad_leccion_again_1`). Otherwise her talk ends with one line of hers: by day, to a player with no find yet, that she will test them at night (once a player, `caridad_leccion_tonight_1`); at night under clouds, that there is no lesson under this sky (`caridad_leccion_cloudy_1`); at night too soon or while held, to let the sky turn (`caridad_leccion_wait_1`). A player with three finds hears none of these. Her lesson lines are hers: a teacher's standard Spanish, no digits, at most four rows. Solo: one player is asked, points, and hears every line alone.
+
+#### Scenario: Solo, asked at night
+- **GIVEN** one offline player who has met Caridad on the lighthouse key, at 22:00 under a clear sky, with no finds
+- **WHEN** they talk to her again and the talk runs to its end
+- **THEN** her talk ends with `caridad_leccion_ask_1` and `caridad_leccion_ask_2`, and the sky panel is open on their screen
+
+#### Scenario: Come back at night
+- **GIVEN** one offline player who has met Caridad, at 10:00, with no finds
+- **WHEN** they talk to her, and then talk to her again
+- **THEN** the first talk ends with `caridad_leccion_tonight_1`, the second does not, and no sky panel opens
+
+#### Scenario: Under the norte's clouds
+- **GIVEN** one offline player who has met Caridad, at 22:00, with the island's norte at its cloud level
+- **WHEN** they talk to her
+- **THEN** her talk ends with `caridad_leccion_cloudy_1` and no sky panel opens
+
+#### Scenario: The letter's choice comes first
+- **GIVEN** a player at night under a clear sky whose talk with Caridad ends on the letter's question with Alfredo along
+- **WHEN** the talk runs to its end
+- **THEN** none of her lesson lines plays and the choice panel opens, not the sky panel
+
+#### Scenario: A favour's talk is the favour's
+- **GIVEN** one offline player who has met Caridad, at 22:00 under a clear sky, carrying both drums
+- **WHEN** they talk to her, and then talk to her again
+- **THEN** the first talk holds her thanks and the letter's ask and no lesson line, and the second ends with her ask
+
+#### Scenario: Not at the first meeting
+- **GIVEN** one offline player meeting Caridad for the first time at 22:00 under a clear sky
+- **WHEN** the talk runs to its end
+- **THEN** it holds her greeting and *El queroseno*'s offer and no lesson line
+
+### Requirement: Three finds of Polaris
+Each player SHALL have their own count of finds, 0 to 3, kept for the run. A pick of Polaris in the sky panel SHALL count one find when that player's last find was at least two in-game hours (60 s) before (any first find counts), so the three may fall on one night or on several. The third find SHALL lift that player's Navegación two levels at once and make Navegación one of their own skills for the rest of the run (endings-progression "A skill taught by a lesson"). A pick of any other star SHALL count nothing and hold that player for one in-game hour (30 s): no ask from her and no sky from her charts opens for them until it passes. In front of her, her answer names the mistake: one of the pole's guardians (Kochab, Pherkad) `caridad_leccion_wrong_guard`, one of the brightest stars (Capella, Vega, Deneb, Dubhe, Alioth, Alkaid) `caridad_leccion_wrong_bright`, any other `caridad_leccion_wrong`; each find has her line: the first `caridad_leccion_found_1` (with or without her charts, see below), the second `caridad_leccion_found_2`, the third `caridad_leccion_found_3`. With her charts the player says the result in a bubble on their own screen: a find, a wrong pick, too soon, or clouds, in Cuban speech. A player with three finds may still look; Polaris then counts nothing and they say they know where it is. Solo: one player makes all three finds.
+
+#### Scenario: Solo, the whole lesson in one night
+- **GIVEN** one offline player with Navegación 0 and no finds, at Caridad's side at 21:00 under a clear sky
+- **WHEN** they point at Polaris there, again with her charts at 23:00, and again at 01:00
+- **THEN** after the first they hold `cartas_de_caridad`, after the second their count is 2, and after the third their Navegación is 2 and stops at 5
+
+#### Scenario: Too soon
+- **GIVEN** a player whose last find was at 21:00
+- **WHEN** they use her charts at 22:30, and again at 23:00
+- **THEN** at 22:30 no sky opens and they say the wait line; at 23:00 the sky opens
+
+#### Scenario: A guardian
+- **GIVEN** a player at Caridad's side with the sky panel open from her ask
+- **WHEN** they point at Kochab
+- **THEN** her answer is `caridad_leccion_wrong_guard`, their count is unchanged, and she does not ask them again until 30 s have passed
+
+#### Scenario: Polaris after the third
+- **GIVEN** a player with three finds
+- **WHEN** they look with her charts at night and point at Polaris
+- **THEN** their count and Navegación are unchanged and they say they know where it is
+
+### Requirement: Caridad's charts
+The first player of the run whose find is made in front of Caridad SHALL get her charts (`cartas_de_caridad`): into their inventory, or at her feet when it is full; her answer to that find is `caridad_leccion_found_1` with the charts. Any later first find in front of her gives none and her answer says one of their people already holds them. Her charts SHALL chart like the charts (the Gulf Stream route's charts, the map) and SHALL have one use, "Mirar el cielo", which at night under a clear sky opens the sky panel for whoever holds them, anywhere, with no shapes drawn; a pick there counts for that player as in front of her. By day or in rain the use is refused with its own words; under the norte's clouds the player says so and no sky opens. The plain charts (`charts`) are unchanged. Her charts are never island loot, have no trade value and are lost overboard like paper. Solo: the one player gets them at the first find and finishes with them.
+
+#### Scenario: Her charts teach a teammate
+- **GIVEN** a host whose player made the first find and a client whose player never talked to Caridad, holding her charts, at night under a clear sky
+- **WHEN** the client's player uses "Mirar el cielo" and points at Polaris
+- **THEN** the client's player has one find and the host's player still has one
+
+#### Scenario: One set of charts
+- **GIVEN** a party whose host player already got her charts
+- **WHEN** a second player makes their first find in front of her
+- **THEN** no second `cartas_de_caridad` appears and her answer says their people already hold them
+
+#### Scenario: A full pack
+- **GIVEN** one offline player whose inventory has no room, at their first find in front of her
+- **WHEN** the find counts
+- **THEN** `cartas_de_caridad` lies at her feet
+
+#### Scenario: By day
+- **GIVEN** one offline player holding her charts at 10:00
+- **WHEN** they try "Mirar el cielo"
+- **THEN** the use is refused with "Las estrellas salen de noche." and no sky opens
+
+### Requirement: The night sky panel
+The sky panel SHALL show the northern sky as seen from the Straits (24° N): Polaris at the pole; the Big Dipper, Cassiopeia, the Little Dipper, Capella, Vega and Deneb at their true places, each drawn by its brightness; faint stars from the run seed, never within six degrees of the pole; and the sea below the horizon, which hides every star under it. The sky SHALL turn 15° an in-game hour around Polaris, from an orientation set by the run seed, so the Dipper may be under the sea, and SHALL keep turning while the panel is open. Each opening SHALL aim the view a little differently, so Polaris is not at the same place on the panel twice. The arrows (the gamepad's pad) move a highlight to the nearest star in that direction (it starts on the brightest star in view that is not Polaris), interact points at the highlighted star and closes the panel, and pause closes it with nothing picked. Opened by her first ask to a player, the panel draws the Dipper's and Cassiopeia's shapes and a line from the pointers toward the pole (from Cassiopeia's middle star when the Dipper's pointer is under the sea); opened by a later ask, the shapes only; opened from her charts, neither; never the Little Dipper's shape. Nothing in the panel changes the game: the pick is an ask to the host. The panel never pauses the run and closes when its player goes down, leaves the island or walks out of her reach (from her ask). Solo: the same.
+
+#### Scenario: Polaris does not move
+- **GIVEN** the sky of one opening
+- **WHEN** it turns two in-game hours
+- **THEN** Polaris is where it was and every other named star has turned 30° around it
+
+#### Scenario: The Dipper under the sea
+- **GIVEN** a first ask at a turn of the sky where Dubhe is below the horizon
+- **WHEN** the panel draws
+- **THEN** Dubhe is not drawn and the guide runs from Cassiopeia's middle star toward Polaris
+
+#### Scenario: Never the same spot
+- **GIVEN** two openings on the same night a minute apart
+- **WHEN** both are drawn
+- **THEN** Polaris sits at a different place on the panel in each
+
+#### Scenario: Polaris is not the brightest
+- **GIVEN** the star catalogue
+- **WHEN** the named stars are compared
+- **THEN** Capella, Vega, Deneb, Dubhe, Alioth and Alkaid are brighter than Polaris and Kochab is nearly as bright
+
+#### Scenario: Pointing and closing
+- **GIVEN** the panel open with a highlight on a star
+- **WHEN** the player presses right, then interact
+- **THEN** the highlight moved to the nearest star to its right, the pick of that star went to the host and the panel closed; pressing pause instead sends nothing
+
+### Requirement: The lesson is the host's
+The count of finds, the hold after a wrong pick and her charts SHALL be decided on the host. An opening of the sky (her ask or her charts' use) gives the player's peer the sky it may answer; the pick of a star is an ask. The host SHALL take a pick only from a player who can act, for the sky last opened for them tonight, of a star that sky holds, and, for a sky from her ask, standing within 3 tiles of her; it spends that sky. Any other pick changes nothing and is not answered. Her answers go to that player alone; the bubble lines are shown on that player's own peer. No message lets a client report a find or a level; a level reaches every peer through the practice state. Solo: one offline peer is the host and nothing is sent.
+
+#### Scenario: A client points
+- **GIVEN** a host and a client, the client's player at Caridad's side at night with the sky open from her ask
+- **WHEN** the client points at Polaris
+- **THEN** the host counts their first find, the client's player gets her charts, her answer plays on the client alone
+
+#### Scenario: Picks that are not taken
+- **GIVEN** a client whose sky was opened by her ask
+- **WHEN** it sends a pick after walking out of her reach, a second pick after the first was taken, a pick of a star no sky holds, or a pick from the night before
+- **THEN** the host changes nothing for any of them
+
+#### Scenario: Solo, nothing sent
+- **GIVEN** one offline player
+- **WHEN** they are asked, point at Polaris and get her charts
+- **THEN** every step ran on their one peer with no network message
+
+### Requirement: Ramón on the mangrove key
+When island 3 of a run is the mangrove key (`mangrove_maze`) instead of the first reef, Ramón SHALL stand on it as he does on the first reef: on the free dry cell beside the hardwood hammock (`hamaca_dura`) that a player can walk to from the landing, never in the roots, and on no other mangrove island number. *Las nasas* SHALL work there exactly as on the first reef, with his four `nasa_de_ramon` laid in the shallows beside the mangrove within 14 tiles of him, 4 apart, and a moray 2 tiles from each of the first two, all only once the favour is asked; when too few such cells fit, the traps SHALL still go down, first without the roots beside them and then without the spacing. His first reef keeps its own placement and traps. His lines about the traps SHALL name no reef, so they fit either island. Solo: one player mends his trap, hauls the four and rides La Esperanza II from the mangrove.
+
+#### Scenario: Solo, the traps by the roots
+- **GIVEN** one offline player on a journey whose island 3 is the mangrove key, who has mended Ramón's trap there
+- **WHEN** his thanks end with the ask for *Las nasas*
+- **THEN** four traps lie in the shallows within 14 tiles of him, each one a player can wade to, and two morays lie 2 tiles from two of them
+
+#### Scenario: Solo, the hand-over on the mangrove
+- **GIVEN** that player holding the four traps
+- **WHEN** they complete the hold on Ramón
+- **THEN** the flag `ramon_las_nasas_done` is set and La Esperanza II is moored on the shore water nearest him, his to carry
+
+#### Scenario: Nobody asks
+- **GIVEN** a run whose island 3 is the mangrove key
+- **WHEN** nobody talks to Ramón there
+- **THEN** no trap and no moray of his is laid, and the island keeps its own loot and creatures
+
+#### Scenario: The first reef is unchanged
+- **GIVEN** a run whose island 3 is the first reef
+- **WHEN** Ramón is placed
+- **THEN** he stands beside the lobster traps as before, and his traps go down at the reef's edge
+
+### Requirement: El trato del capitán
+When a whole-party capture plays `la_captura` and a captured, standing player carries Caridad's letter, the host SHALL let the letter decide the plea: Rodríguez reads the envelope, knows Caridad's hand from the margins of the navigation textbook on his bridge, the letter's carrier answers him, and he hands the letter back and lets the party go on as a passed plea does, with everything it carries, closing with his off-to-port line and an acta line in formal Spanish. Lines address one player in the singular and two or more in the plural. Every peer sees the same lines, and one player plays it alone.
+
+#### Scenario: Solo with the letter
+- **GIVEN** a solo player with no background, carrying Caridad's letter and a lighter, captured on island 2 for the first time in the run
+- **WHEN** the scene plays
+- **THEN** Rodríguez reads the envelope and names the teacher at the lighthouse, the player answers in the singular, he hands the letter back with his acta line, and the player lands on island 3 still holding the letter and the lighter
+
+#### Scenario: The carrier answers
+- **GIVEN** a host and a client captured together, neither with a plea, the client's player carrying the letter
+- **WHEN** the scene plays
+- **THEN** both peers show the same lines in the plural, and the player's line is spoken by the client's player
+
+### Requirement: The captain's favour is once
+Rodríguez's favour SHALL happen once a run (run flag `captura_trato`, seen by every peer) and never in place of a better outcome: Marisol's release comes first, and a captured, standing Maestro or Médico with morale 60 or more pleads instead, keeping the favour for a later capture. A later capture of a party that still carries the letter, when nobody can plead, hears him say the favour is paid, and its outcome is decided as without the letter. The final crossing still ends in *Devuelto*. The same holds with 1 player.
+
+#### Scenario: Once a run
+- **GIVEN** a solo run whose player used the favour on island 2, was let go to island 3 and still carries the letter
+- **WHEN** the player is captured again on island 3, on that visit
+- **THEN** the scene opens with the second-capture line, Rodríguez says the favour is paid, and the player is set down on island 3 without their fire sources (a second capture on one visit), still holding the letter
+
+#### Scenario: A plea that passes goes first
+- **GIVEN** a solo Médico with morale 65 carrying the letter
+- **WHEN** they are captured
+- **THEN** the Médico's plea plays, the party is released at the next island, and `captura_trato` stays unset
+
+#### Scenario: Marisol goes first
+- **GIVEN** a solo run with Marisol in the party, the player carrying the letter, captured for the first time
+- **WHEN** the scene plays
+- **THEN** Rodríguez softens toward Marisol and releases the party, and `captura_trato` stays unset
+
+#### Scenario: The flag reaches every peer
+- **GIVEN** a host and a client, the client's player carrying the letter, both captured with no plea
+- **WHEN** the scene ends
+- **THEN** `captura_trato` is set on the host and on the client
+
+### Requirement: El loco de la radio
+El loco de la radio SHALL be a minor NPC (no quest, no trade) who stands at the radio cave of the rocky key on every run and talks: handwritten lines in Spanish first, in the Cuban voice, with an English translation that keeps the slang, of Radio Bemba gossip read out as news, satire of the radio on both sides of the Straits and of daily shortages, and the weather he swears is coming. No real people and no invented quotes. With exactly 1 player, offline, the lone player can talk to him.
+
+#### Scenario: Solo hears the news
+- **GIVEN** a 1-player run, offline, landed on island 4 `rock_colony`
+- **WHEN** the player talks to El loco de la radio at the cave
+- **THEN** he answers with one of his lines, in the player's language
+
+### Requirement: La familia de Bahamas
+Rosita (`npcs/rosita.tres`), the grandmother of a Cuban family that stayed on the storm key, SHALL stand at the door of the family's house on every storm key and talk with a handwritten talk (`dialogue/rosita_talk.tres`), Spanish first in the Cuban voice with the English kept for the slang: while the hurricane is warned she warns it is coming and says where to shelter (her house or a hole dug in the dune) and to tie the raft down; while it blows she calls the party in; after it, she talks of the family and of the key. No quest, no trade; no real people. She shelters in her house and takes no harm from the storm. With exactly 1 player, offline, the lone player hears her the same way.
+
+#### Scenario: Solo hears the warning
+- **GIVEN** one offline player who has just landed on the storm key
+- **WHEN** they talk to Rosita before the hurricane comes in
+- **THEN** her lines say the storm is coming, where to shelter and to tie the raft down
+
+#### Scenario: Her lines read right
+- **GIVEN** Rosita's talk
+- **WHEN** its lines are checked
+- **THEN** every line has Spanish and English text, holds no digits, fits four rows, and the Spanish uses the spoken contractions
+
+### Requirement: An NPC a chain variant leaves out
+An NPC that an island's chain variant lists as absent SHALL not stand on that island, whatever its spawn rules say: no peer places it, nobody can talk to it there, and nothing it gives on a talk (its quests, favours, lessons or gifts) starts there. On the chain's standard island it stands by its rules as before, and the variant changes nothing about it on any other island. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Caridad is not at the dark lighthouse
+- **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad`, variant `apagado`
+- **WHEN** the island's NPCs are placed
+- **THEN** Caridad is not placed and no peer shows her
+
+#### Scenario: Caridad keeps the standard lighthouse
+- **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad`, the standard variant
+- **WHEN** the island's NPCs are placed
+- **THEN** Caridad stands by the keeper's house as before
+
+#### Scenario: A client sees nobody in the house
+- **GIVEN** a host and a client on the dark lighthouse
+- **WHEN** the host places the island's NPCs
+- **THEN** neither peer shows Caridad
+
+### Requirement: Boarding lines
+A companion that boards a route SHALL call out the next line of its dialogue state `board_<route id>` when its dialogue has one, before its body leaves the island, so every peer sees it. Tomás has `board_almendron` ("¿En almendrón? Eso es otra cosa: los carros americanos no se hunden, los hunden."), and Marisol two lines of her own.
+
+#### Scenario: Solo with Tomás
+- **GIVEN** a 1-player run, offline, with Tomás joined on his reef cay, both beside the ready almendrón
+- **WHEN** the player starts it
+- **THEN** Tomás rides along and calls out his almendrón line
+
+### Requirement: A standing NPC never stands on scenery
+When the host chooses the cell of a standing NPC, and when a role chooses a free cell for a box, a sign or a pick-up, a cell that holds scenery (the island's decor, such as a starter POI's ghost net or haul-out) SHALL count as taken, like the palms, the pick-ups and the raft site. Solo alternative: none needed.
+
+#### Scenario: Papo beside the rollers
+- **GIVEN** a generated reef whose launch lies on the water beside the haul-out
+- **WHEN** the host stands Papo beside the launch
+- **THEN** Papo stands on a dry cell within 3 tiles of the haul-out that is not the haul-out's own cell
+
+### Requirement: Doctor Alfredo on the rocks
+Doctor Alfredo SHALL stand on island 5 or 6, a reef cay, when the companion lot picks him (chance 0.2), on the free rock cell nearest the landing that a player can walk to, at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. He SHALL not run. His lines, rule, skills, need and ending roles SHALL be data (`npcs/alfredo.tres`, `dialogue/alfredo_*.tres`).
+
+#### Scenario: A lone balsero meets him
+- **GIVEN** one offline player on his reef cay in a run whose lot picked him
+- **WHEN** they talk to the old man on the rocks
+- **THEN** they hear his greeting and his warning about his heart, and he walks after them
+
+### Requirement: The médico
+A night's rest beside Doctor Alfredo SHALL heal 60 health, twice Dayana's. While a living companion with IDENTIFY_PLANTS stands within its skill range of a player, that player's item card SHALL show an unknown plant's notes and drop its unknown note, on every peer, read from the synced bodies.
+
+#### Scenario: The manzanillo
+- **GIVEN** one offline player holding a manzanillo
+- **WHEN** they read its card beside the doctor, and then twenty tiles from him
+- **THEN** the first card says what it is and the second does not
+
+### Requirement: The daily pill
+A companion with a daily item SHALL carry a count of it (`doses` in the state contract: an int; absent means none), synced to every peer; Doctor Alfredo SHALL join with 3 `pastillas_vencidas` and hold at most 7. At each dawn ashore with the party the host SHALL take one, or with none take 20 health; while it has none it SHALL not heal by itself and its badge SHALL say "Sin pastillas". A player holding the item SHALL hand one over through its talk point. Mirta and Tito SHALL sell the pills.
+
+#### Scenario: Out of pills
+- **GIVEN** one offline player with the doctor and no pills left
+- **WHEN** dawn comes
+- **THEN** he loses 20 health, says so, and his badge asks for pills
+
+#### Scenario: The client hands them over
+- **GIVEN** a host and a client, and the client's player holding expired pills beside the doctor
+- **WHEN** they talk to him
+- **THEN** the host takes one and every peer sees his count rise
+
+### Requirement: No long swim
+A companion SHALL refuse a swimmers' route whose swim (its shortest length at the crossing's scroll) is longer than its longest swim; Doctor Alfredo's is 20 tiles, so he refuses the binoculars swim and the dolphins.
+
+#### Scenario: The binoculars swim
+- **GIVEN** one offline player with the doctor beside them
+- **WHEN** they launch the binoculars swim
+- **THEN** the launch prompt named him, he calls out his refusal and he stays
+
+### Requirement: Marisol under the palm
+Marisol SHALL stand on island 1, the sandbar, when the companion lot picks her (chance 0.25), on the free dry cell nearest the island's last palm that a player can walk to; an island with no palm SHALL use the landing rule. The first talk SHALL play her greeting and joining lines and she SHALL join the party. Her thirst SHALL drain at 1.5 times the players' rate. Her lines, rule, needs and ending roles SHALL be data (`npcs/marisol.tres`).
+
+#### Scenario: A lone balsera meets her
+- **GIVEN** one offline player on the sandbar in a run whose lot picked her
+- **WHEN** they talk to the woman under the palm
+- **THEN** they hear her greeting and her warning that she cannot swim, and she walks after them
+
+### Requirement: Marisol rides only what floats under her
+A companion SHALL refuse a route whose vessel is not on its list, or a swimmers' route when it cannot swim; Marisol's list SHALL be the raft, the boat and the car. When a launch leaves a companion that stands within the boarding radius because it refuses that vessel, every peer SHALL see it call out its `refuse_vessel` line, and the launch prompt SHALL name it as staying.
+
+#### Scenario: The dolphins
+- **GIVEN** one offline player with Marisol beside them
+- **WHEN** they launch on the dolphins
+- **THEN** she calls out that she will not ride them, and she stays
+
+### Requirement: A broken vessel and a companion who cannot swim
+When a companion that cannot swim, or must be carried, lands from a crossing whose vessel broke, the host SHALL count what could hold it up: a broken raft's inner tubes that no rider clung to, and each living rider wearing a float of their own. Companions of that crossing SHALL take them one each in the order they joined; one left with none SHALL drown at sea.
+
+#### Scenario: One tube to spare
+- **GIVEN** a lone player and Marisol on a raft that broke with one inner tube left over
+- **WHEN** the next island loads
+- **THEN** she lands beside the player
+
+#### Scenario: Nothing left
+- **GIVEN** a lone player and Marisol on a raft that broke with no tube left over and no float worn
+- **WHEN** the next island loads
+- **THEN** she is dead, and her ending role is the one for a lost companion
+
+### Requirement: The captain softens toward Marisol
+A whole-party capture scene SHALL open, once a run, with the captain softening when Marisol travels with the party (`companion_marisol_alive`): he sees she is pregnant, she speaks, and he releases the party at the next island with nothing taken, writing in formal Spanish that the boat was empty. It SHALL set `captura_previa` and `captura_marisol`, and a later capture SHALL play as before.
+
+#### Scenario: The first capture with her
+- **GIVEN** one offline player with Marisol caught by a squad
+- **WHEN** the scene plays
+- **THEN** the captain lets them go, the party lands on the next island and Marisol stands there with them
+
+#### Scenario: The second capture
+- **GIVEN** a party that was let go once for Marisol
+- **WHEN** it is caught again
+- **THEN** the scene opens with the captain remembering them and plays its check
+
+### Requirement: Companions go with a capture's outcome
+When a capture's outcome moves the whole party (a release at the next island or a restart on the previous one), every living companion on the island SHALL go with it and land beside the first living player, instead of being left behind.
+
+#### Scenario: Released together
+- **GIVEN** a host and a client whose party has a companion, caught by a squad and released
+- **WHEN** the next island loads on both peers
+- **THEN** the companion's body stands there on both peers
+
+### Requirement: Leaving Marisol behind
+When the party leaves behind a companion whose block has a `left_behind_morale`, every living player's morale SHALL change by it once; Marisol's is -15.
+
+#### Scenario: The lone player leaves her
+- **GIVEN** one offline player at 80 morale with Marisol
+- **WHEN** they launch on a route that leaves her
+- **THEN** their morale is 65
+
+### Requirement: Tania by the observation post
+Tania SHALL stand on island 2, the coast cay, when the companion lot picks her (chance 0.35), on the free dry cell nearest the island's hut (the observation post) that a player can walk to from the landing, at most once a run. A spawn rule MAY ask to stand by the hut; an island with no hut SHALL use the landing rule. The first talk SHALL play her greeting and joining lines and she SHALL join the party. Her lines, spawn rule, skills, need and ending roles SHALL be data (`resources/npcs/tania.tres`, `dialogue/tania_*.tres`).
+
+#### Scenario: A lone balsero meets her
+- **GIVEN** one offline player on the coast cay in a run whose lot picked her
+- **WHEN** they talk to the woman by the post
+- **THEN** they hear her greeting and her warning that she will not be captured, and she walks after them
+
+### Requirement: Tania reads the patrol's log
+A companion with PREDICT_PATROL_LOOP and no need SHALL show on its badge, on every peer, the seconds until the next patrol boat of its island is in sight ("Lancha en 1:20"), or that it is here ("La lancha 'tá aquí"), read from the boats' synced clock, state and vigilance; with no boat, nothing. A talk with it while a boat patrols SHALL play its `forecast_soon` lines when the boat is 45 s or less away, else its `forecast_later` lines.
+
+#### Scenario: The launch away for half a minute
+- **GIVEN** one offline player with Tania and a boat 30 s from its next pass
+- **WHEN** the badges refresh
+- **THEN** her badge says "Lancha en 0:30" and a talk warns that it comes soon
+
+### Requirement: Found texts at twice the rate
+While a living companion with a TEXT_FIND_RATE factor travels with the party, each found page SHALL be laid on its islands times that factor (rounded up; the best factor of the party).
+
+#### Scenario: A second page
+- **GIVEN** one offline player with Tania, and the caulking page already laid on one island
+- **WHEN** a reef island with the empty raft loads
+- **THEN** the page is laid there too
+
+### Requirement: Tania will not be captured
+While a patrol's squad rows in or stands ashore on its island, a companion that flees squads SHALL, decided by the host, run into the nearest water (shallows first) and stay there, losing 1 health a second, until a player talks it back; talked back, it SHALL stay out for the rest of that landing. The companion state contract SHALL carry `fled` (a bool; absent means not fled; any other type is no companion), synced to every peer. While fled its badge SHALL say "Se tiró al agua" before any other need but gone, and it SHALL board no route.
+
+#### Scenario: The squad lands
+- **GIVEN** one offline player with Tania when a squad rows in
+- **WHEN** the host steps
+- **THEN** she runs into the water, her health falls, her badge says "Se tiró al agua" and a raft now would leave her
+
+#### Scenario: Fetched
+- **GIVEN** Tania in the water while the squad is ashore
+- **WHEN** the lone player wades out and talks to her
+- **THEN** she comes out and does not run again until the next landing
+
+#### Scenario: The client sees her flee
+- **GIVEN** a host and a client, and a squad rowing in on the host
+- **WHEN** the host steps
+- **THEN** the client's badge shows her in the water without the client deciding it
+
+### Requirement: El Viejo Tomás at the empty raft
+El Viejo Tomás SHALL stand at the reef's empty raft on island 3, 4 or 5 when the companion lot picks him (chance 0.2), at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. He SHALL walk at half speed and drink 1.3 times a companion's thirst. His lines, rule, skill, need and ending roles SHALL be data (`npcs/tomas.tres`, `dialogue/tomas_*.tres`).
+
+#### Scenario: A lone balsero meets him
+- **GIVEN** one offline player on his reef cay in a run whose lot picked him
+- **WHEN** they talk to the old man at the empty raft
+- **THEN** they hear his greeting, which starts with a year, and he walks after them
+
+### Requirement: He knows every way off
+When a companion with REVEAL_ROUTES_ON_ARRIVAL joins on an island or lands with the party, the host SHALL mark every route the island offers as discovered, and the companion SHALL call out the routes it revealed by name on every peer, in that peer's locale. Nothing SHALL be called when no route was hidden.
+
+#### Scenario: The client hears the routes
+- **GIVEN** a host and a client on an island whose binoculars swim is hidden
+- **WHEN** the client's player talks Tomás into the party
+- **THEN** the host knows the swim and the client hears him name it
+
+### Requirement: Ni muerto
+Tomás SHALL ride only the boat, the turtle, the dolphins and the car; a raft, a board or a swim SHALL be refused with his refusal line, and a raft that leaves without him SHALL leave him behind.
+
+#### Scenario: The raft
+- **GIVEN** one offline player with Tomás beside them
+- **WHEN** they launch the raft
+- **THEN** the launch prompt named him, he says "Ni muerto." and he is left behind
+
+### Requirement: He asks to stay
+A companion with a stay status SHALL take it on reaching the journey's last island, once a run, and ask to stay; while it holds it, it SHALL not walk or board and its badge SHALL say "Se quiere quedar". A talk SHALL insist: the status goes and every living player loses the companion's insist morale (Tomás: 20). A route that takes the last living players off the island while it holds the status SHALL let it stay (STAYED, `companion_<id>_stayed`), with no morale cost.
+
+#### Scenario: Insisting
+- **GIVEN** one offline player with Tomás on the last island, asking to stay
+- **WHEN** they talk to him
+- **THEN** they lose 20 morale and he boards the boat with them
+
+#### Scenario: Letting him stay
+- **GIVEN** one offline player with Tomás on the last island, asking to stay
+- **WHEN** they leave by boat without insisting
+- **THEN** he waves them off and his fate is STAYED on every peer
+
+### Requirement: Yusnavy on the rocks of a reef cay
+Yusnavy SHALL stand on the reef cay of islands 4 to 5 that the companion lot picks for him (chance 0.35), on the nearest rock cell a player can walk to from the landing, at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. His lines, spawn rule, skill, status and ending roles SHALL be data (`resources/npcs/yusnavy.tres`, `dialogue/yusnavy_*.tres`).
+
+#### Scenario: A lone balsero meets him
+- **GIVEN** one offline player on the reef cay the lot picked for him
+- **WHEN** they talk to the man on the rocks
+- **THEN** they hear his greeting and his offer of stones and the rope, and he walks after them
+
+### Requirement: Yusnavy's arm
+A companion with a stone range SHALL, decided by the host each step, throw a stone at the nearest creature within that range that can be struck and is on to someone, at most once per its stone period, for its stone damage times its THROWN_DAMAGE factor (Yusnavy: 6 tiles, every 2.5 s, 1 x 3). A companion with ROPE_THROW SHALL haul the nearest living player in the water within its ability range (Yusnavy: 10 tiles) who is out of breath or chased by a creature onto the free dry cell nearest it, at most once per its rope cooldown (10 s). Each throw SHALL show one of its lines over it on every peer. Neither SHALL act while an active status turns its skills off, nor once it is dead.
+
+#### Scenario: A crab goes for the lone player
+- **GIVEN** one offline player with Yusnavy and a crab that goes for them within 6 tiles of him
+- **WHEN** the host steps
+- **THEN** the crab takes 3, and a second stone 2.5 s later kills it
+
+#### Scenario: Out of breath in the water
+- **GIVEN** one offline player out of breath in the water 6 tiles from Yusnavy
+- **WHEN** the host steps
+- **THEN** the player stands on dry ground beside him
+
+#### Scenario: The client is hauled by the host
+- **GIVEN** a host and a client, and the client's player out of breath in the water near Yusnavy
+- **WHEN** the host steps
+- **THEN** the host hauls it ashore and the client's own body follows
+
+### Requirement: A night's rest for a companion
+A crossing whose riders swim for more than a companion's swim line (Yusnavy: 20 tiles; the swim's length is the route's shortest duration times the crossing's scroll and the route's speed) SHALL give it its injury status on landing (Yusnavy: `brazo`, which turns his skills off). A status cured by a night's rest SHALL leave a companion at the first dawn after it was ashore with the party from nightfall; landing during the night SHALL NOT count. While such a status is active the companion's badge SHALL say it needs a night ("Necesita una noche") and a talk SHALL play its `rest_needed` lines.
+
+#### Scenario: A swim and a night ashore
+- **GIVEN** one offline player who swims a crossing with Yusnavy
+- **WHEN** they land
+- **THEN** his arm is sore, he throws nothing and his badge says "Necesita una noche", until the dawn after a night ashore
+
+### Requirement: At most three companions a run
+At most 3 companions SHALL stand in a run, Papo's wreck counted: a companion that has not stood yet this run SHALL stand only while fewer than 3 have.
+
+#### Scenario: The wreck after three
+- **GIVEN** a run in which three companions have already stood
+- **WHEN** an island with the wreck loads
+- **THEN** Papo does not stand
+
+### Requirement: A talk state's variants
+A dialogue MAY hold several entries of one state name, each with `conditions` and a `priority`. For the player who talks, the host SHALL play the highest-priority entry whose conditions hold for them; an entry with no conditions always holds, a tie goes to the first in the file, and with no player only the plain entries hold. A variant MAY reuse another entry's lines. The host SHALL send the chosen line ids to the talker's peer, as before. Solo alternative: none needed.
+
+#### Scenario: The highest variant that holds
+- **GIVEN** a state with a plain entry, a variant for Pescadores at priority 2, a variant for Médicos at priority 1 and another Pescador variant at priority 2 after the first
+- **WHEN** a Médico talks, then a Pescador talks, then a player of another background talks, then the state is read with no player
+- **THEN** the Médico hears the Médico variant, the Pescador the first Pescador variant, and the other player and the read with no player the plain entry
+
+#### Scenario: Ramón's greeting has one variant
+- **GIVEN** Ramón's dialogue
+- **WHEN** its `greet` entries are read
+- **THEN** there is the plain one and one variant gated by the run flag `rode_with_ramon` (escape-routes "Ramón remembers the trip"), which reuses his two lines about the blue raft
+
+#### Scenario: Every other talk is unchanged
+- **GIVEN** any NPC dialogue but Ramón's, none of which has conditions
+- **WHEN** its states are played
+- **THEN** each plays its only entry, as before
+
+### Requirement: Companions and the board
+No companion SHALL board a board route: a board carries only the player who rigged it. A companion standing by that refuses the vessel SHALL call out its refusal for that route (`refuse_<route id>`) when its dialogue has lines for it, else its general refusal; Tomás and Marisol have lines for the board. The same holds with exactly 1 player.
+
+#### Scenario: Marisol stays ashore
+- **GIVEN** a solo player with Marisol beside them on the sandbar and a rigged board in the trade wind
+- **WHEN** the player leaves on the board
+- **THEN** Marisol calls out her board refusal and is left behind
+
+#### Scenario: Tomás stays ashore
+- **GIVEN** a solo player with Tomás beside them on his reef cay and a rigged board in the trade wind
+- **WHEN** the player leaves on the board
+- **THEN** Tomás calls out his board refusal and is left behind
+
+### Requirement: A skipper talks at his moored boat
+An NPC standing beside the carrier of a route he carries on that island SHALL talk from states named after the route: `<route>_greet` on a player's first talk with him there, `<route>_ready` while the talker meets the route's requirements, `<route>_chat` otherwise. Who met him at the boat SHALL be kept apart from his ordinary talk. When his boat sails he SHALL leave the island with it, on every peer. Solo alternative: none needed.
+
+#### Scenario: Ramón at the cove, then on the reef
+- **GIVEN** exactly one offline player who talked to Ramón at his boat in the cove and then rode it
+- **WHEN** they talk to him by his traps on the first reef
+- **THEN** he greets them by the trip and offers the trap favour, as at a first meeting
+
+#### Scenario: He says when the price is in hand
+- **GIVEN** a player who met Ramón at his boat
+- **WHEN** they talk to him again carrying three nails
+- **THEN** he says his ready line instead of his chat: by day to wait for the dark, at night to climb aboard
+
+### Requirement: An NPC rule may name a handmade island
+An NPC's spawn rule SHALL be able to name handmade islands (`layout_ids`) beside chains (`chain_ids`); the rule holds on an island either list names, and on any island when both are empty. The content check SHALL refuse a name that is not an island.
+
+#### Scenario: Ramón's cove rule
+- **GIVEN** Ramón's rule that names the coast cay, island 2 and La Esperanza II
+- **WHEN** the coast cay is island 2 and offers the boat
+- **THEN** the rule holds there, and on no reef and no other island
+
+### Requirement: Clean variants of swearing lines
+Every shipped dialogue line and found text whose Spanish or English holds a swear word SHALL carry a hand-written clean variant in the same language that holds none. No other shipped text field (descriptions, tuning lines, signs) SHALL hold a swear word. A line with no clean variant shows its normal text in both settings.
+
+#### Scenario: A swearing line ships with its clean form
+- **GIVEN** the shipped content
+- **WHEN** every line and found text is scanned for the word list
+- **THEN** each one that swears has a clean variant that does not
+
+#### Scenario: A description never swears
+- **GIVEN** the shipped content
+- **WHEN** every field with no clean variant is scanned
+- **THEN** none holds a swear word

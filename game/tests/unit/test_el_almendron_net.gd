@@ -117,4 +117,8 @@ func test_a_client_starts_it_with_everyone_beside_and_it_is_gone_for_all() -> vo
 	assert_eq(started[0][0], &"almendron")
 	assert_eq((started[0][1] as Array).size(), 3, "the whole party")
 	assert_true(host.run_record.has_flag(&"almendron_a_bordo"), "the host's run remembers the car")
+	# la-botija: the client who started it holds the emptied jug, the others none.
+	assert_eq(host.body(client_id).inventory.count_id(&"botija"), 1, "the starter holds a botija")
+	assert_eq(host.body(1).inventory.count_id(&"botija"), 0, "the host none")
+	assert_eq(host.body(other_id).inventory.count_id(&"botija"), 0, "the other client none")
 	assert_true(await wait_until(func() -> bool: return _car(other).stage() == RouteSighting.Stage.GONE, TIMEOUT_S), "gone on every screen")

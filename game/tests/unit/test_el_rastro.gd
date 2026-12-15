@@ -71,8 +71,15 @@ func test_every_island_plans_the_same_trail_for_the_same_seed_on_ground_that_can
 	var kinds: Dictionary[int, int] = {}
 	var planned: int = 0
 	var rolled: int = 0
-	for id: StringName in GameState.content.list_ids(&"islands"):
-		var layout := GameState.content.get_entry(&"islands", id) as IslandLayoutData
+	var layouts: Array[IslandLayoutData] = []
+	for island_id: StringName in GameState.content.list_ids(&"islands"):
+		var island := GameState.content.get_entry(&"islands", island_id) as IslandLayoutData
+		layouts.append(island)
+		# el-caserio: a hand-drawn island's variant stands in its place on some seeds (the village).
+		for variant: ChainVariantData in island.variants:
+			layouts.append(ChainVariants.layout_as(island, variant))
+	for layout: IslandLayoutData in layouts:
+		var id: String = "%s %s" % [layout.id, ChainVariants.variant_id(layout)]
 		if layout.off_graph:
 			continue
 		var built := IslandLayout.build(layout)

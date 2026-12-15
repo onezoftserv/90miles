@@ -43,6 +43,29 @@ from_island = 4
 scaled_by_finds = false
 while_flag = &"companion_yunior_alive"
 
+[sub_resource type="Resource" id="Page_calafateo_campo"]
+script = ExtResource("1_page")
+item_id = &"receta_calafateo"
+poi_id = &"campo_de_restos"
+islands_per_run = 1
+
+[sub_resource type="Resource" id="Page_foto_campo"]
+script = ExtResource("1_page")
+item_id = &"foto_del_hijo"
+poi_id = &"campo_de_restos"
+islands_per_run = 1
+from_island = 4
+scaled_by_finds = false
+
+[sub_resource type="Resource" id="Page_reloj_campo"]
+script = ExtResource("1_page")
+item_id = &"reloj_del_tio"
+poi_id = &"campo_de_restos"
+islands_per_run = 1
+from_island = 4
+scaled_by_finds = false
+while_flag = &"companion_yunior_alive"
+
 [resource]
 script = ExtResource("2_table")
-pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_del_tio")])
+pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_del_tio"), SubResource("Page_calafateo_campo"), SubResource("Page_foto_campo"), SubResource("Page_reloj_campo")])

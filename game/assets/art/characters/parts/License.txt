@@ -39,3 +39,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: the belly laid on body_woman_panza.png and outfit_tee_shorts_panza.png (the "bump" drawings in tools/art/companions.json: the belly in profile, and the shirt's hem dipping over it from the front), the panza crouch rule in tools/art/poses.py (the crouch cells of body_woman_panza.png, outfit_tee_shorts_panza.png and hair_marisol.png), and the knees in the crouch cells and the shut eyes in the dead cell of body_woman_panza.png (tools/art/fixes/body_woman_panza.png, body_woman.png's fix, which fits the same rows)
+
+Work: 90 Millas Caridad's head (la-farera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hair_caridad.png (Caridad's grey bun: the rows of hair_dayana.png in a grey ramp with a navy band), drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block) and posed by tools/art/poses.py

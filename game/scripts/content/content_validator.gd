@@ -6,6 +6,17 @@ extends RefCounted
 
 ## Guards against runaway nesting (and cycles) in embedded parts.
 const MAX_PART_DEPTH := 16
+## la-balsa-en-la-sala: the ground a set piece's site may stand on: dry walkable land (IslandLayout's
+## WALKABLE without the shallows; a test holds them together). Listed here, since this script compiles
+## with the smoke run's own, before any autoload, and IslandLayout reads one.
+const SET_PIECE_GROUND: Array[DataEnums.Terrain] = [
+	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
+	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF, DataEnums.Terrain.STEEL_DECK,
+]
+## el-canal-68: the HUD text a generator's words are read from (HudText.PATH, not named: see
+## `_check_generator_words`); kept once loaded.
+const HUD_TEXT_PATH: String = "res://resources/hud_text.tres"
+static var _hud_words: Resource = null
 
 
 static func validate(catalog: ContentCatalog) -> PackedStringArray:
@@ -50,6 +61,170 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_vessel_recipe(where, data))
 		errors.append_array(_check_staged_recipe(where, data))
 		errors.append_array(_check_hud_words(where, data))
+		errors.append_array(_check_variant_overrides(where, data))
+		errors.append_array(_check_set_pieces(catalog, where, data))
+		errors.append_array(_check_generator(catalog, where, data))
+	return errors
+
+
+# el-apagon (content-data "Generator data"): a POI's generator names an item for its fuel, gives a light
+# with a radius, runs some seconds on each use, names a POI to light and a set piece to cut it only when
+# they exist, and that set piece's start effects are LIGHTS_OUT alone (the only kind a generator reads).
+static func _check_generator(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null or poi.generator == null:
+		return errors
+	var generator: GeneratorData = poi.generator
+	if generator.fuel_item_id.is_empty() or not catalog.has_entry(&"items", generator.fuel_item_id):
+		errors.append("%s: its generator's fuel %s is not an item" % [where, generator.fuel_item_id])
+	if generator.seconds_per_use <= 0.0:
+		errors.append("%s: its generator runs no time on a use of its fuel (seconds_per_use)" % where)
+	if generator.start_hold_s < 0.0 or generator.stop_hold_s < 0.0 or generator.fix_hold_s < 0.0:
+		errors.append("%s: its generator has a negative hold" % where)
+	if generator.light == null or generator.light.light_radius_tiles <= 0.0:
+		errors.append("%s: its generator gives no light (a light kind with a radius)" % where)
+	if not generator.light_poi_id.is_empty() and not catalog.has_entry(&"pois", generator.light_poi_id):
+		errors.append("%s: its generator lights %s, which is not a POI" % [where, generator.light_poi_id])
+	errors.append_array(_check_generator_words(where, generator))
+	if generator.outage_piece_id.is_empty():
+		return errors
+	var piece := catalog.get_entry(&"set_pieces", generator.outage_piece_id) as SetPieceData if catalog.has_entry(&"set_pieces", generator.outage_piece_id) else null
+	if piece == null:
+		errors.append("%s: its generator's apagón %s is not a set piece" % [where, generator.outage_piece_id])
+		return errors
+	var cuts: bool = false
+	for effect: EffectData in piece.on_start_effects:
+		if effect == null:
+			continue
+		if effect.kind == EffectData.Kind.LIGHTS_OUT:
+			cuts = true
+		else:
+			errors.append("%s: its generator's apagón %s starts with %s, which a generator does not read (only LIGHTS_OUT)" % [where, piece.id, EffectData.Kind.keys()[effect.kind]])
+	if not cuts:
+		errors.append("%s: its generator's apagón %s has no LIGHTS_OUT start effect, so it cuts nothing" % [where, piece.id])
+	return errors
+
+
+# el-canal-68 (content-data "A generator's words and switches"): the HUD text has the prompts and lines
+# its words make that it can show: the start, the stop and the fuel left (the running prompt's target)
+# when it can be stopped, "needs fuel" when its start is offered to a player with no jug, the empty
+# tank, and the cut and the fix when an apagón can cut it. The HUD text is read by its path, never by its class: this file compiles before the autoloads
+# exist (the smoke run), and the HUD text's class reaches one.
+static func _check_generator_words(where: String, generator: GeneratorData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if _hud_words == null:
+		_hud_words = ResourceLoader.load(HUD_TEXT_PATH)
+	if _hud_words == null:
+		errors.append("%s: the HUD text %s does not load, so its generator's words cannot be read" % [where, HUD_TEXT_PATH])
+		return errors
+	var verbs: Dictionary = _hud_words.get(&"prompt_verbs")
+	var lines: Dictionary = _hud_words.get(&"lines")
+	var wanted: Array[Array] = [[verbs, generator.prompt_key("start")], [lines, generator.line_key("empty")]]
+	if generator.stoppable:
+		wanted.append([verbs, generator.prompt_key("stop")])
+		wanted.append([lines, generator.line_key("fuel_left")])
+	if not generator.fuel_in_hand:
+		wanted.append([verbs, generator.prompt_key("no_fuel")])
+	if not generator.outage_piece_id.is_empty():
+		wanted.append([verbs, generator.prompt_key("fix")])
+		wanted.append([lines, generator.line_key("cut")])
+		wanted.append([lines, generator.line_key("fixed")])
+	for pair: Array in wanted:
+		var table: Dictionary = pair[0]
+		var key: StringName = pair[1]
+		var words: PackedStringArray = table.get(key, PackedStringArray())
+		if words.is_empty() or words[0].strip_edges().is_empty():
+			errors.append("%s: its generator's words (%s) have no HUD text %s" % [where, generator.words, key])
+	return errors
+
+
+# la-boya (island-generation "A chain variant's generation overrides"): every override of a chain's
+# variants names a stored field of the chain, not one the chain keeps, with a value of that field's type.
+static func _check_variant_overrides(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var chain := data as ChainData
+	if chain == null:
+		return errors
+	for variant: ChainVariantData in chain.variants:
+		if variant == null:
+			continue
+		for problem: String in variant.override_problems(chain):
+			errors.append("%s: %s" % [where, problem])
+	return errors
+
+
+# la-balsa-en-la-sala (content-data "Set-piece choices as data"): a set piece's choices each have an
+# id of their own and words, and a refusal when they have needs; a LAY_VESSEL names a vessel built at a
+# site and at most one fitting of it; the piece's name, words and choices fit its panel whole. A drawn
+# island's set-piece cells (its own and its drawn variants') name set pieces and stand on walkable
+# ground inside its rows. A missing recipe is the reference check's to report, not reported twice.
+static func _check_set_pieces(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var piece := data as SetPieceData
+	if piece != null:
+		var ids: Dictionary[StringName, bool] = {}
+		for i: int in piece.choices.size():
+			var choice: ChoiceData = piece.choices[i]
+			if choice == null:
+				errors.append("%s: choices[%d] is empty" % [where, i])
+				continue
+			if choice.id.is_empty() or ids.has(choice.id):
+				errors.append("%s: choices[%d] needs an id of its own" % [where, i])
+			ids[choice.id] = true
+			if choice.label_es.strip_edges().is_empty():
+				errors.append("%s: choice %s has no words (label_es)" % [where, choice.id])
+			if not choice.needs.is_empty() and choice.refusal_es.strip_edges().is_empty():
+				errors.append("%s: choice %s has needs but no refusal (refusal_es)" % [where, choice.id])
+			for effect: EffectData in choice.effects:
+				if effect != null and effect.kind == EffectData.Kind.LAY_VESSEL:
+					errors.append_array(_check_lay_vessel(catalog, "%s: choice %s" % [where, choice.id], effect))
+		if not piece.choices.is_empty():
+			for locale: String in ["es", "en"]:
+				if not SetPieceRows.fits(piece, locale):
+					errors.append("%s: its name, words and choices do not fit the set-piece panel (%s)" % [where, locale])
+	var layouts: Dictionary[String, IslandLayoutData] = {}
+	var variants: Array[ChainVariantData] = []
+	var layout := data as IslandLayoutData
+	if layout != null:
+		layouts[where] = layout
+		variants = layout.variants
+	var chain := data as ChainData
+	if chain != null:
+		variants = chain.variants
+	for variant: ChainVariantData in variants:
+		if variant != null and variant.layout != null:
+			layouts["%s variant %s" % [where, variant.id]] = variant.layout
+	for label: String in layouts:
+		errors.append_array(_check_set_piece_cells(catalog, label, layouts[label]))
+	return errors
+
+
+static func _check_lay_vessel(catalog: ContentCatalog, where: String, effect: EffectData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var vessel := catalog.get_entry(&"recipes", effect.ref_id) as RecipeData if catalog.has_entry(&"recipes", effect.ref_id) else null
+	if vessel != null and (vessel.output_kind != RecipeData.OutputKind.VESSEL or not vessel.build_site):
+		errors.append("%s: LAY_VESSEL lays %s, which is not a vessel built at a site" % [where, effect.ref_id])
+	if effect.param.is_empty():
+		return errors
+	var fitting := catalog.get_entry(&"recipes", effect.param) as RecipeData if catalog.has_entry(&"recipes", effect.param) else null
+	if fitting == null or fitting.output_kind != RecipeData.OutputKind.VESSEL_UPGRADE:
+		errors.append("%s: LAY_VESSEL's fitting %s is not a vessel fitting (a VESSEL_UPGRADE recipe)" % [where, effect.param])
+	return errors
+
+
+static func _check_set_piece_cells(catalog: ContentCatalog, where: String, layout: IslandLayoutData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	for id: StringName in layout.set_piece_cells:
+		var cell: Vector2i = layout.set_piece_cells[id]
+		if not catalog.has_entry(&"set_pieces", id):
+			errors.append("%s: set_piece_cells names %s, which is not a set piece" % [where, id])
+		if cell.y < 0 or cell.y >= layout.rows.size() or cell.x < 0 or cell.x >= layout.rows[cell.y].length():
+			errors.append("%s: set piece %s stands outside the rows at %s" % [where, id, cell])
+			continue
+		var glyph: String = layout.rows[cell.y][cell.x]
+		if not layout.terrain_glyphs.has(glyph) or not SET_PIECE_GROUND.has(layout.terrain_glyphs[glyph]):
+			errors.append("%s: set piece %s stands on %s, which is not dry walkable ground" % [where, id, cell])
 	return errors
 
 
@@ -131,7 +306,7 @@ static func _check_vessel_recipe(where: String, data: ContentData) -> PackedStri
 	if recipe == null:
 		return errors
 	var kind := recipe.output_kind
-	if kind != RecipeData.OutputKind.VESSEL_REPAIR and kind != RecipeData.OutputKind.VESSEL_UPGRADE:
+	if kind != RecipeData.OutputKind.VESSEL_REPAIR and kind != RecipeData.OutputKind.VESSEL_UPGRADE and kind != RecipeData.OutputKind.VESSEL_TIE:
 		return errors
 	if recipe.station != RecipeData.Station.NONE or recipe.build_site:
 		errors.append("%s: a vessel recipe is worked on the raft: station NONE and no build site" % where)
@@ -142,6 +317,9 @@ static func _check_vessel_recipe(where: String, data: ContentData) -> PackedStri
 	for modifier: ModifierData in recipe.vessel_modifiers:
 		if modifier == null or modifier.scope != ModifierData.Scope.VESSEL:
 			errors.append("%s: a fitting's modifiers apply to the vessel (scope VESSEL)" % where)
+		# el-hoyo-azul: an outboard SETs the share of the crossing it pushes, above 0 and at most 0.9.
+		elif modifier.stat == ModifierData.Stat.VESSEL_MOTOR_SHARE and (modifier.op != ModifierData.Op.SET or modifier.value <= 0.0 or modifier.value > 0.9):
+			errors.append("%s: a motor share is SET above 0 and at most 0.9" % where)
 	return errors
 
 

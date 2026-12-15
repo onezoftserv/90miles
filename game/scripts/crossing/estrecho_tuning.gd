@@ -21,6 +21,38 @@ const PATH: String = "res://resources/estrecho_tuning.tres"
 ## share `line_s` in turn.
 @export var opening: PackedStringArray = PackedStringArray()
 
+@export_group("Caridad's beam")
+## la-farera (crossing "Caridad's beam on the final crossing"): the run flag that lights the beam
+## (Caridad's lamp, El queroseno). Every peer reads its own copy of the run's flags.
+@export var beam_flag: StringName = &"caridad_lamp"
+## While the beam shows, the Strait's push is `current_tiles_per_s` times this.
+@export_range(0.0, 1.0) var beam_current_factor: float = 0.5
+## While the beam shows, one more page after the opening's (es, en), lasting as long as each of them.
+@export var beam_opening: PackedStringArray = PackedStringArray()
+## The beam's swing: seconds for one sweep there and back, and how far either side of north it goes.
+@export var beam_period_s: float = 9.0
+@export var beam_sweep_deg: float = 22.0
+## Half the wedge's width, in degrees, and how far below the sea's south edge its lamp stands (px).
+@export var beam_half_width_deg: float = 3.5
+@export var beam_lamp_below_px: float = 48.0
+## The wedge's opacity (by day it is all that shows; at night it glints, NightDarkness).
+@export_range(0.0, 1.0) var beam_alpha: float = 0.16
+
+@export_group("The Miami fisherman")
+## el-canal-68 (crossing "The Miami fisherman on the Strait"): any of these run flags brings him, in the
+## last patrol's place: `pescador_radio` (his answer on the VHF), `pescador_farol` (the buoy's lamp seen
+## at night). Every peer reads its own copy of the run's flags; the host decides the plan.
+@export var fisherman_flags: Array[StringName] = []
+## Seconds of the last stretch (`extra_s`) he tows the vessel over: they never come, so the reef line
+## and the end come that much sooner. No more than `extra_s`.
+@export var fisherman_tow_s: float = 20.0
+## When he comes, these pages stand in place of `opening`'s (es, en, es, en, ...), each fitting the line
+## row, sharing `line_s` in turn.
+@export var fisherman_opening: PackedStringArray = PackedStringArray()
+## His pages from his beat (es, en, ...), in turn, together lasting `fisherman_line_s`.
+@export var fisherman_pages: PackedStringArray = PackedStringArray()
+@export var fisherman_line_s: float = 8.0
+
 static var _standard: EstrechoTuning = null
 
 
@@ -33,16 +65,63 @@ static func standard() -> EstrechoTuning:
 	return _standard
 
 
-## letra-entera: the number of pages the opening has.
-func opening_pages() -> int:
-	return opening.size() / 2
+## letra-entera: the number of pages the opening has (la-farera: one more with the beam, `lit`, when
+## it has a page; el-canal-68: the fisherman's opening in place of the standard one when he comes, `met`).
+func opening_pages(lit: bool = false, met: bool = false) -> int:
+	return _pages_of(lit, met).size() / 2
 
 
 ## letra-entera: the opening's page showing `elapsed_s` into the final crossing, in `locale`, or "" once
-## `line_s` has passed (or with no opening).
-func opening_line(elapsed_s: float, locale: String = Habla.locale) -> String:
-	var pages: int = opening_pages()
-	if pages <= 0 or elapsed_s < 0.0 or elapsed_s >= line_s:
+## `line_s` has passed (or with no opening). la-farera: with the beam (`lit`) its page follows the
+## others and lasts as long as each, so the opening runs that much longer.
+func opening_line(elapsed_s: float, locale: String = Habla.locale, lit: bool = false, met: bool = false) -> String:
+	var own: int = opening_pages(false, met)
+	if own <= 0 or elapsed_s < 0.0:
 		return ""
-	var page: int = clampi(floori(elapsed_s / (line_s / float(pages))), 0, pages - 1)
-	return CrossingText.pick(opening.slice(page * 2, page * 2 + 2), locale)
+	var page_s: float = line_s / float(own)
+	var pages: PackedStringArray = _pages_of(lit, met)
+	var count: int = pages.size() / 2
+	if elapsed_s >= page_s * float(count):
+		return ""
+	var page: int = clampi(floori(elapsed_s / page_s), 0, count - 1)
+	return CrossingText.pick(pages.slice(page * 2, page * 2 + 2), locale)
+
+
+## la-farera: whether the run flags of `record` light the beam.
+func lit_by(record: RunRecord) -> bool:
+	return record != null and not beam_flag.is_empty() and record.has_flag(beam_flag)
+
+
+## el-canal-68: whether the run flags of `record` bring the fisherman: any of `fisherman_flags`.
+func met_by(record: RunRecord) -> bool:
+	if record == null:
+		return false
+	for flag: StringName in fisherman_flags:
+		if not flag.is_empty() and record.has_flag(flag):
+			return true
+	return false
+
+
+## el-canal-68: the seconds of the last stretch he tows over, within it.
+func tow_s() -> float:
+	return clampf(fisherman_tow_s, 0.0, maxf(extra_s, 0.0))
+
+
+## el-canal-68: his page showing `since_s` after his beat, in `locale`, or "" before it, once
+## `fisherman_line_s` has passed, or with no pages.
+func fisherman_line(since_s: float, locale: String = Habla.locale) -> String:
+	var count: int = fisherman_pages.size() / 2
+	if count <= 0 or since_s < 0.0 or since_s >= fisherman_line_s:
+		return ""
+	var page: int = clampi(floori(since_s / (fisherman_line_s / float(count))), 0, count - 1)
+	return CrossingText.pick(fisherman_pages.slice(page * 2, page * 2 + 2), locale)
+
+
+# The opening's pages, es then en (el-canal-68: the fisherman's when `met` and it has pages), with the
+# beam's page after them when `lit` (and it has one).
+func _pages_of(lit: bool, met: bool = false) -> PackedStringArray:
+	var source: PackedStringArray = fisherman_opening if met and fisherman_opening.size() >= 2 else opening
+	var pages: PackedStringArray = source.slice(0, source.size() - source.size() % 2)
+	if lit and beam_opening.size() >= 2 and not pages.is_empty():
+		pages.append_array(beam_opening.slice(0, 2))
+	return pages

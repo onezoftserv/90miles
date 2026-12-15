@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/art/set_piece_look.gd" id="1_look"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/casa_pescador_balsa.png" id="2_balsa"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/casa_pescador_tumbada.png" id="3_tumbada"]
+
+[node name="BalsaEnLaSalaLook" type="Node"]
+script = ExtResource("1_look")
+textures = Dictionary[StringName, Texture2D]({
+&"": ExtResource("2_balsa"),
+&"tumbar_la_pared": ExtResource("3_tumbada")
+})

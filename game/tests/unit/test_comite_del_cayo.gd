@@ -6,7 +6,8 @@ extends GutTest
 ## goes round is not, and one who steps out in time is let go. Dawn puts the lamp out.
 
 const FEFA: StringName = &"fefa"
-const ISLAND: int = 6
+## las-noventa-millas: island 6 is the final bar, so the last reef (and Fefa's porch) is island 5.
+const ISLAND: int = 5
 const STEP_S: float = 1.0 / 60.0
 
 var rig: PeopleRig

@@ -152,6 +152,8 @@ func setup(for_session: CoopSession, current: SandbarIsland) -> void:
 	var keeper := CaptureScene.of(session)
 	if keeper != null:
 		keeper.in_final_crossing = caught_on_final
+		# el-trato D8: a release with no island ahead sets the party down where it was caught.
+		keeper.has_next_island = func() -> bool: return not next_id().is_empty()
 		keeper.run_devuelto.connect(_on_run_devuelto.bind(keeper))
 		keeper.devuelto_reached.connect(end_devuelto)
 		# el-acta: an outcome that sends the party nowhere sets it down here.
@@ -379,6 +381,18 @@ func closes_act() -> int:
 	var here: int = history.current_index()
 	var act_here: int = Journey.act(here)
 	return act_here if Journey.act(_next_index(next)) > act_here else -1
+
+
+## el-canal-68 (content-data "The distance band condition"): the distance band of the island the
+## party is on, a DataEnums.DistanceBand: the band of the chain a generated island was made from, the
+## coast band for a drawn one (the first sandbar, the coast cay, the secret cay). ConditionCheck asks
+## for it by this method's name.
+func distance_band() -> int:
+	var id: StringName = history.current_id()
+	if id.is_empty() or GameState.content == null or not GameState.content.has_entry(&"chains", id):
+		return DataEnums.DistanceBand.COAST
+	var chain := GameState.content.get_entry(&"chains", id) as ChainData
+	return chain.distance_band if chain != null else DataEnums.DistanceBand.COAST
 
 
 ## The ramp stage of the island the party is on (Journey.stage of its index).
@@ -860,7 +874,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 		return
 	if resolved["island_hash"] != island_hash:
 		if island_hash.is_empty() and not resolved["chain"]:
-			next_layout = GameState.content.get_entry(&"islands", layout_id) as IslandLayoutData
+			# el-caserio: as drawn, but the variant the run draws for the visit (the host's own draw).
+			next_layout = ChainVariants.drawn_layout(GameState.content.get_entry(&"islands", layout_id) as IslandLayoutData, index, run_seed())
 		else:
 			next_layout = _received.get(island_hash)
 			if next_layout == null:
@@ -900,6 +915,10 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# the site, its cajón's load round it, and every peer told.
 			fresh.salvage_raft(salvage, cargo)
 			session.tell_raft_salvaged()
+		else:
+			# las-noventa-millas: a landing with no raft at all (a swim, a carrier, a release) finds the
+			# chain's raftless kit on the site: on the final bar, someone else's raft.
+			fresh.lay_raftless_kit()
 		fresh.place_pickups(session)
 	landed_results = _results.duplicate()
 	_results.clear()

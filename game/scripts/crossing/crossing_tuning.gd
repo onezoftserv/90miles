@@ -74,6 +74,19 @@ const PLANK_ID: StringName = &"plank"
 @export_group("Hazards")
 ## Widths in tiles: a rock, debris, and a shared vessel (raft, car).
 @export var rock_width_tiles: float
+## la-tromba: a waterspout's width in tiles, the integrity it takes when it hits, how long before it
+## comes it is called, and its chance on a crossing with a squall (plus per stage).
+@export var waterspout_width_tiles: float = 3.0
+@export var waterspout_hit: float = 60.0
+@export var waterspout_warn_s: float = 20.0
+@export_range(0.0, 1.0) var waterspout_chance: float = 0.0
+@export var waterspout_stage_chance: float = 0.0
+## el-sargazo: a sargassum mat's width in tiles, how long paddling stays halved after it catches the
+## vessel, the raw fish a rider aboard pulls from it, and its chance on a crossing.
+@export var sargassum_width_tiles: float = 5.0
+@export var sargassum_hold_s: float = 12.0
+@export var sargassum_fish: int = 2
+@export_range(0.0, 1.0) var sargassum_chance: float = 0.0
 @export var debris_width_tiles: float
 @export var vessel_width_tiles: float
 ## Integrity lost to debris, and what each open leak drains a second.
@@ -132,6 +145,9 @@ const PLANK_ID: StringName = &"plank"
 @export var max_gap_s: float
 @export var min_gap_s: float
 @export var rider_gap_factor: float
+## el-hoyo-azul (crossing "The outboard on the raft"): a crossing a fitted outboard's push would leave
+## shorter than this keeps its length and loses its worst beat instead (the boatman's tow's floor).
+@export var motor_min_left_s: float = 60.0
 ## The reef line comes this long before the end: two rocks this many tiles either side of its
 ## gap, the gap's lane within ±`reef_gap_lane_max`.
 @export var reef_before_end_s: float

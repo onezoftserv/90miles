@@ -1,7 +1,7 @@
 class_name ConditionCheck
 extends RefCounted
-## Tests a ConditionData against one player. Only the kinds crafting-inventory and the capture
-## scene need are interpreted; any other kind is false with one warning, so future data cannot crash
+## Tests a ConditionData against one player. Only the kinds crafting-inventory, the capture scene and
+## the NPCs' talks need are interpreted (la-farera: NPC_IN_PARTY; el-canal-68: DISTANCE_BAND_IS); any other kind is false with one warning, so future data cannot crash
 ## a use. Item scopes are read as the player themself: pooled party inventories are not built yet.
 ##
 ## `party` (guardacostas-capture design.md §9) is the group a scene speaks to: PLAYERS_AT_LEAST counts
@@ -44,6 +44,20 @@ static func passing_players(condition: ConditionData, party: Array[PlayerBody]) 
 	return passing
 
 
+## el-canal-68 (content-data "The distance band condition"): the distance band of the island `actor`'s
+## session is on, a DataEnums.DistanceBand, as its island keeper answers it (IslandTravel.distance_band,
+## found by that method: naming the keeper's class here would load in a cycle), or −1 with no session
+## or no keeper, so no band holds.
+static func distance_band_of(actor: Node) -> int:
+	var session := CoopSession.of(actor) if actor != null else null
+	if session == null:
+		return -1
+	for child: Node in session.get_children():
+		if child.has_method(&"distance_band"):
+			return child.call(&"distance_band")
+	return -1
+
+
 ## A player who can speak for the party: standing, so not downed, in a last stand or dead.
 static func can_speak(player: PlayerBody) -> bool:
 	return player.meters == null or not (player.meters.downed or player.meters.last_stand or player.meters.dead)
@@ -73,6 +87,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		K.FLAG_SET:
 			var session := CoopSession.of(actor)
 			return session != null and not condition.ref_id.is_empty() and session.run_record.has_flag(condition.ref_id)
+		K.NPC_IN_PARTY:
+			return _companion_with(actor, condition.ref_id)
 		K.HAS_ITEM:
 			return inventory.count_id(condition.ref_id) >= maxi(roundi(condition.amount), 1)
 		K.HAS_ITEM_TAG:
@@ -105,6 +121,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			if not party.is_empty():
 				return party.size() >= roundi(condition.amount)
 			return actor.get_tree().get_nodes_in_group(PlayerBody.GROUP).size() >= roundi(condition.amount)
+		K.DISTANCE_BAND_IS:
+			return distance_band_of(actor) == int(condition.band)
 	if not _warned.has(condition.kind):
 		_warned[condition.kind] = true
 		push_warning("ConditionCheck: kind %s is not built yet, treated as false" % ConditionData.Kind.keys()[condition.kind])
@@ -198,6 +216,23 @@ static func _fire_within(actor: PlayerBody, within_px: float) -> bool:
 	for node: Node in actor.get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
 		var fire := node as Node2D
 		if fire != null and actor.global_position.distance_to(fire.global_position) <= within_px:
+			return true
+	return false
+
+
+# la-farera (npcs-dialogue "A companion with the party"): whether companion `id` travels with the
+# party on `actor`'s island: a node of the companions' group inside the actor's session reports it,
+# alive (the companion badges' contract, CompanionState). A companion left behind or gone with its
+# island is in no group here; one not yet joined stands as a plain NPC.
+static func _companion_with(actor: PlayerBody, id: StringName) -> bool:
+	var session := CoopSession.of(actor)
+	if session == null or id.is_empty() or not actor.is_inside_tree():
+		return false
+	for node: Node in actor.get_tree().get_nodes_in_group(CompanionState.GROUP):
+		if not session.is_ancestor_of(node):
+			continue
+		var state := CompanionState.of_node(node)
+		if state != null and state.npc_id == id and state.alive:
 			return true
 	return false
 

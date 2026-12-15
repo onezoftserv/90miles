@@ -229,7 +229,8 @@ func chain_id() -> StringName:
 
 ## el-viejo: the island's POIs, {id, anchor}: the layout's route starts that name a POI (the
 ## mangrove's stranded skiff, `esquife_varado`), then the standing POIs a chain's generated island
-## keeps (a handmade layout has none). Read once; a test may set `pois` first.
+## keeps (a handmade layout has none), each once (los-remos: the dock the rowboat starts at). Read
+## once; a test may set `pois` first.
 func island_pois() -> Array[Dictionary]:
 	if _pois_read:
 		return pois
@@ -242,8 +243,19 @@ func island_pois() -> Array[Dictionary]:
 	var chain := _catalog.get_entry(&"chains", id) as ChainData if _catalog != null else null
 	if chain == null or _catalog.get_entry(&"islands", id) != null:
 		return pois
-	pois.append_array(IslandSource.generated_island(chain, _island_index(), world.island_run_seed, _catalog).pois)
+	# los-remos: a standing POI a route starts at (the lighthouse's dock) is listed once.
+	for placed: Dictionary in IslandSource.generated_island(chain, _island_index(), world.island_run_seed, _catalog).pois:
+		if not _listed(placed["id"], placed["anchor"]):
+			pois.append(placed)
 	return pois
+
+
+# los-remos: whether `pois` already holds POI `poi_id` at `anchor`.
+func _listed(poi_id: StringName, anchor: Vector2i) -> bool:
+	for known: Dictionary in pois:
+		if known["id"] == poi_id and known["anchor"] == anchor:
+			return true
+	return false
 
 
 ## el-viejo: up to `count` spots per POI the rule names, on the rule's terrain nearest each POI's
@@ -381,8 +393,13 @@ func _offshore_spots(data: CreatureData, rule: CreatureSpawnRuleData, count: int
 	var cells: Array[Vector2i] = []
 	for cell: Vector2i in built.terrain.cells:
 		var near: int = nav.land_distance(cell)
-		if rule.terrain.has(built.terrain.cells[cell]) and near >= margin and near <= OFFSHORE_MAX_TILES:
-			cells.append(cell)
+		var kind: DataEnums.Terrain = built.terrain.cells[cell]
+		if not rule.terrain.has(kind) or near < margin or near > OFFSHORE_MAX_TILES:
+			continue
+		# el-hoyo-azul: water shut in by land (the blue hole) is no one's sea: nothing is spawned there.
+		if TerrainQuery.is_water(kind) and not nav.open_sea(cell):
+			continue
+		cells.append(cell)
 	var picked: Array[Vector2] = []
 	if rule.group_radius_tiles > 0.0 and not cells.is_empty() and count > 0:
 		return _school_spots(cells, count, rule.group_radius_tiles, dice)

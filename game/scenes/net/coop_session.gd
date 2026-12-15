@@ -59,6 +59,9 @@ signal off_the_chain_requested
 ## Host: an effect asks the island keeper to release the party at the next island (`onward`) or to
 ## restart the previous one (guardacostas-capture TRAVEL_NEXT_ISLAND and TRAVEL_PREVIOUS_ISLAND).
 signal party_travel_requested(onward: bool)
+## Host, la-leccion: `player` held Caridad's charts up to the night sky (a LOOK_UP use). Her lesson's
+## role opens the sky for them (ItemUser names no NPC role: the role listens here).
+signal looked_up(player: PlayerBody)
 ## Host: the capture keeper took captives or ended a scene; the island keeper checks the party again.
 signal capture_state_changed
 ## Host: a joiner or a rejoined player was sent the world state and its lobby reply; what it must
@@ -80,6 +83,14 @@ signal raft_salvaged
 ## Every peer, anima: the dead player of `peer_id` did `act` (an Anima.Act) at `at`; `to` is where
 ## the threat warned of stands or where the nudged item lies now (session coordinates).
 signal anima_shown(peer_id: int, act: int, at: Vector2, to: Vector2)
+## Every peer, la-botija (audio "A noise with a sound is heard on every screen"): a noise was made on the
+## host's bus at `position` (session coordinates) whose `source` the creature cues map to a sound (the
+## botija's note). Sound only: nothing in the simulation reads it.
+signal noise_heard(position: Vector2, source: StringName)
+## el-canal-68 (coop-networking "A flag's line on every peer"): run flag `id` was set during play: on
+## the host as it sets it (offline too), on a client as the host's message about it arrives; never for
+## the whole set a joiner receives. The note label reads the line the flag carries (HudText.flag_lines).
+signal run_flag_set_live(id: StringName)
 
 ## LOBBY gathers names and spawns nobody; RUN spawns every player (and every joiner at once).
 enum Phase {
@@ -280,6 +291,7 @@ func _ready() -> void:
 	events = WorldEvents.new()
 	events.name = &"WorldEvents"
 	add_child(events)
+	events.noise_made.connect(_on_noise_made)
 	capture = CaptureScene.new()
 	capture.name = CaptureScene.NODE_NAME
 	add_child(capture)
@@ -982,6 +994,27 @@ func receive_sabor(peer_id: int, value: float, song: String, left_s: float) -> v
 	var sabor := Sabor.of(body(peer_id))
 	if sabor != null:
 		sabor.take_state(value, song, left_s)
+
+
+## la-botija, host: a noise on this session's bus whose source the creature cues' tuning maps to a
+## sound (CreatureSoundTuning.noise_sound_ids) is heard here and told to every other peer once, by its
+## place and source; a noise the map does not name is told to nobody (the bus only ever speaks on the
+## host). Solo, or a host alone, sends nothing.
+func _on_noise_made(position: Vector2, _radius_tiles: float, source: StringName) -> void:
+	var tuning: CreatureSoundTuning = CreatureSoundTuning.standard()
+	if tuning == null or not tuning.noise_sound_ids.has(source):
+		return
+	noise_heard.emit(position, source)
+	if multiplayer.get_peers().is_empty():
+		return
+	receive_noise.rpc(position, String(source))
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_noise(position: Vector2, source: String) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	noise_heard.emit(position, StringName(source))
 
 
 ## la-practica: host, to every other peer: the skill XP of `peer_id`'s player (Practica.to_net);
@@ -1789,6 +1822,9 @@ func receive_kills(kills: Dictionary) -> void:
 # Host, los-finales (coop-networking "Run flags on every peer"): a run flag set or cleared goes to
 # every client in the run; an offline player has nobody to send it to.
 func _on_run_flag_changed(id: StringName, now_set: bool) -> void:
+	# el-canal-68: the host's own player reads a flag's line, offline too.
+	if now_set and multiplayer.is_server():
+		run_flag_set_live.emit(id)
 	if not multiplayer.is_server() or multiplayer.multiplayer_peer is OfflineMultiplayerPeer or multiplayer.get_peers().is_empty():
 		return
 	run_flags_sent += 1
@@ -1802,7 +1838,11 @@ func receive_run_flag(id: String, now_set: bool) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or not is_flag_name(id):
 		return
 	if now_set:
+		# el-canal-68: a flag set just now on the host carries its line here too, once.
+		var fresh: bool = not run_record.has_flag(StringName(id))
 		run_record.set_flag(StringName(id))
+		if fresh:
+			run_flag_set_live.emit(StringName(id))
 	else:
 		run_record.clear_flag(StringName(id))
 
@@ -2025,6 +2065,7 @@ func _spawn_player(data: Variant) -> Node:
 	_spawn_peer[peer_id] = peer_id
 	new_body.tree_exiting.connect(_on_body_exiting.bind(new_body))
 	new_body.ready.connect(_on_body_ready.bind(peer_id, new_body), CONNECT_ONE_SHOT)
+	new_body.fell.connect(_on_body_fell.bind(new_body))
 	return new_body
 
 
@@ -2104,6 +2145,25 @@ func _on_body_ready(peer_id: int, spawned: PlayerBody) -> void:
 			practica.take_state(_practica_told[peer_id], true)
 		_practica_told.erase(peer_id)
 	player_spawned.emit(peer_id, spawned)
+
+
+# la-piedra: host, a body fell off a cliff: every other peer counts the fall on its copy of the body
+# (the notice and the splash on its owner's screen). A client's own step never counts one.
+func _on_body_fell(fallen: PlayerBody) -> void:
+	if not multiplayer.is_server() or multiplayer.get_peers().is_empty():
+		return
+	var peer_id: int = peer_of(fallen)
+	if peer_id != 0:
+		receive_fall.rpc(peer_id)
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_fall(peer_id: int) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	var fallen: PlayerBody = body(peer_id)
+	if fallen != null:
+		fallen.record_fall()
 
 
 # By the body, not its peer: a re-bound body is no longer under the peer it spawned for.

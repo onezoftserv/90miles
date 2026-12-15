@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_caridad_libreta_1"]
+script = ExtResource("3_line")
+id = &"caridad_libreta_1"
+speaker_id = &"player"
+text_es = "En la casa del farero vive una vieja que prende el faro a mano. Me corrigió dos palabras y un nudo antes de decirme su nombre."
+text_en = "In the keeper's house lives an old woman who lights the lighthouse by hand. She corrected two of my words and a knot before telling me her name."
+
+[sub_resource type="Resource" id="Line_caridad_libreta_2"]
+script = ExtResource("3_line")
+id = &"caridad_libreta_2"
+speaker_id = &"player"
+text_es = "Caridad, la del faro. Fue maestra de navegación hasta que la botaron por no denunciar a su hermano. Todavía mira el mar como si lo fuera a examinar."
+text_en = "Caridad, the lighthouse woman. She taught navigation until they threw her out for not denouncing her brother. She still looks at the sea like she's about to grade it."
+
+[sub_resource type="Resource" id="Line_caridad_libreta_3"]
+script = ExtResource("3_line")
+id = &"caridad_libreta_3"
+speaker_id = &"player"
+text_es = "La vieja del faro no se mete al agua desde el noventa y cuatro. No le pregunté por qué. Hay fechas que no se preguntan."
+text_en = "The old woman at the lighthouse hasn't set foot in the water since ninety-four. I didn't ask why. Some dates you don't ask about."
+
+[sub_resource type="Resource" id="State_00_met"]
+script = ExtResource("2_state")
+state = &"met"
+pick = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_libreta_1"), SubResource("Line_caridad_libreta_2"), SubResource("Line_caridad_libreta_3")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"caridad"
+states = Array[ExtResource("2_state")]([SubResource("State_00_met")])
+id = &"caridad_libreta"

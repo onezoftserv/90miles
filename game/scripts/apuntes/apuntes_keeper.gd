@@ -7,7 +7,8 @@ extends Node2D
 ## synced state is none of its row's `aware_states`; a stirring kind is calm; for the patrol, the
 ## player's own open eye is shut), is being watched. After the table's seconds of that, unbroken,
 ## its kind's entry is written in the libreta (and shown, as any line) and the note goes in use
-## while there is room. With exactly one player offline it is the same: it reads one player.
+## while there is room. el-ciclon: the hurricane, which has no body, is watched from shelter (a roof
+## or a dry pit) while it blows. With exactly one player offline it is the same: it reads one player.
 ## It also draws, in the world, on this screen only: the pencil line that fills over a creature
 ## being watched, and the marks of the notes in use (Apunte.Perk).
 ## Tests call `step` and read `watching`, `aware_marks` and `landing_marks`.
@@ -76,6 +77,13 @@ func step(delta: float) -> void:
 			watching.append(creature)
 			if not kinds.has(row.creature_id):
 				kinds.append(row.creature_id)
+	# el-ciclon: the hurricane has no body to watch: it is watched from shelter (a roof or a dry pit)
+	# while it blows, by a player standing still or crouched, for the table's seconds like any kind.
+	var storm := HurricaneKeeper.of(session)
+	if can_watch and storm != null and storm.is_blowing() and session.terrain != null and session.terrain.is_sheltered(watcher.cell()):
+		var row: Apunte = table.row_for(storm.boss_id)
+		if row != null and not apuntes.has(row.creature_id) and not kinds.has(row.creature_id):
+			kinds.append(row.creature_id)
 	for id: StringName in apuntes.observe(kinds, delta):
 		_write(id)
 	queue_redraw()

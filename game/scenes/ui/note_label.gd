@@ -46,9 +46,29 @@ func _ready() -> void:
 	visible = false
 
 
-## Follows `run_session` from now on.
+## Follows `run_session` from now on. el-canal-68: and reads the line of each run flag it sets during
+## play (HudText.flag_lines).
 func bind(run_session: CoopSession) -> void:
+	if session != null and session.run_flag_set_live.is_connected(_on_run_flag_set):
+		session.run_flag_set_live.disconnect(_on_run_flag_set)
 	session = run_session
+	if session != null and not session.run_flag_set_live.is_connected(_on_run_flag_set):
+		session.run_flag_set_live.connect(_on_run_flag_set)
+
+
+## el-canal-68 (coop-networking "A flag's line on every peer"): the line run flag `id` carries, in this
+## HUD's language, if it has one.
+func line_for_flag(id: StringName) -> String:
+	var words := HudText.load_default()
+	if words == null:
+		return ""
+	return words.flag_line(id, CoopSession.locale_of(session))
+
+
+func _on_run_flag_set(id: StringName) -> void:
+	var text: String = line_for_flag(id)
+	if not text.is_empty():
+		show_text(text)
 
 
 ## Shows `text` for note_base_s + note_per_char_s per character.

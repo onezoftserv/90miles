@@ -13,8 +13,24 @@ extends CreatureBrain
 ## of the urchins' bleeding, after the data's damage; a CROUCHING → NEGATE counter spares a player
 ## who crouches or crawls through it (shuffling the feet past a stingray).
 ##
+## los-gemelos (creatures-ai "Hazards in the shallows"): the shallows are swum (MovementModel), but
+## the feet reach the bottom there, so a player swimming or diving on a shallows cell wades onto a
+## hazard there; only a swimmer in deeper water passes over one. In the water a crouch is a dive, so
+## a dive, or a swim with crouch still held once the dive ran out, is the stingray's shuffle.
+##
+## la-cantera (creatures-ai "The scorpion under the stone"): a hazard whose data is HIDDEN (the
+## scorpion) hides while SET, drawn as a loose stone by its art, and shows only while it BRISTLEs
+## (`shows`, from the synced state, so every peer agrees). A blow that leaves it alive brings it out
+## for its retreat time (`on_struck`); the others still do nothing when struck.
+##
+## el-hoyo-azul (creatures-ai "Hazards in the water column"): a hazard whose data lives in deep water
+## too (its domains name DEEP: the lionfish hanging in the blue hole) touches whoever is in the water
+## within its reach, swimming, diving or wading, and nobody on land; the others keep the shallows' rule.
+##
 ## Borrowed (los-erizos design.md): Shattered Pixel Dungeon's floor traps that fire on whoever steps
 ## on them, here visible and lasting; Don't Starve Together's worn-item immunity (the beekeeper hat).
+## la-cantera: SPD's hidden traps found by probing (`Trap.reveal`), a blow being the probe, and Brogue
+## CE's monsters that submerge and surface (`monsterCanSubmergeNow`).
 
 enum State {
 	SET,
@@ -73,8 +89,34 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		pricks += 1
 		if body.global_position != creature.position:
 			creature.facing = (body.global_position - creature.position).normalized()
-		_bristle_left_s = maxf(creature.data.retreat_time_s, 0.5) if creature.data.retreat_time_s > 0.0 else DEFAULT_BRISTLE_S
+		_bristle_left_s = bristle_s(creature.data)
 		enter(State.BRISTLE)
+
+
+## How long `data`'s hazard bristles after a prick (or, hidden, stays out after a blow).
+static func bristle_s(data: CreatureData) -> float:
+	return maxf(data.retreat_time_s, 0.5) if data.retreat_time_s > 0.0 else DEFAULT_BRISTLE_S
+
+
+## la-cantera: whether `data` hides (CreatureData.Visibility.HIDDEN: the scorpion under its stone).
+static func hides(data: CreatureData) -> bool:
+	return data != null and data.visibility == CreatureData.Visibility.HIDDEN
+
+
+## la-cantera: a hidden one shows only while it is out (BRISTLE), read from the synced state on every
+## peer; the others always show.
+func shows(creature: Creature) -> bool:
+	return not hides(creature.data) or creature.state_id == State.BRISTLE
+
+
+## la-cantera: struck and still alive, a hidden one comes out for its retreat time from the blow (a
+## blow while it is out keeps it out at least that long); the others do nothing, as before.
+func on_struck(creature: Creature, world: CreatureWorld, by: PlayerBody) -> void:
+	if not hides(creature.data):
+		super(creature, world, by)
+		return
+	_bristle_left_s = maxf(bristle_left_s(), bristle_s(creature.data))
+	enter(State.BRISTLE)
 
 
 ## la-cuera: what a cut on `body` is multiplied by: the CORAL_DAMAGE of what it wears when it stands
@@ -88,8 +130,7 @@ static func coral_factor(body: PlayerBody, world: CreatureWorld) -> float:
 ## lo-que-se-pisa: whether `body` crouches or crawls and `data` has a CROUCHING → NEGATE counter (a
 ## stingray flees from feet that shuffle).
 static func shuffles_past(data: CreatureData, body: PlayerBody) -> bool:
-	var move: MovementStep.Move = body.movement_state
-	if move != MovementStep.Move.CROUCH and move != MovementStep.Move.CRAWL:
+	if not keeps_low(body):
 		return false
 	for counter: CreatureCounterData in data.counters:
 		if counter.trigger == CreatureCounterData.Trigger.CROUCHING and counter.response == CreatureCounterData.Response.NEGATE:
@@ -112,12 +153,45 @@ func _prick(body: PlayerBody, data: CreatureData, world: CreatureWorld) -> void:
 			EffectApplier.apply(effect, body, body)
 
 
-## The players standing or wading on it now: within its reach, alive, not swimming over it.
+## lo-que-se-pisa, los-gemelos: whether `body` keeps low enough to shuffle: crouching or crawling on
+## land, and in the water (where a crouch is a dive) diving, or swimming with crouch still held once
+## the dive ran out.
+static func keeps_low(body: PlayerBody) -> bool:
+	match body.movement_state:
+		MovementStep.Move.CROUCH, MovementStep.Move.CRAWL, MovementStep.Move.DIVE:
+			return true
+		MovementStep.Move.SWIM:
+			return body.intent != null and body.intent.crouch
+	return false
+
+
+## el-hoyo-azul: whether `data`'s hazard hangs in the water column (its domains name DEEP: the
+## lionfish), so a swimmer or a diver anywhere within its reach touches it.
+static func in_the_water_column(data: CreatureData) -> bool:
+	return data != null and data.domains.has(CreatureData.Domain.DEEP)
+
+
+## los-gemelos: whether `body` is in the shallows, where a swimmer's feet reach the bottom: the cell
+## under it on its own terrain (the one its movement swam, the tide's included), else the world's.
+static func wades(body: PlayerBody, world: CreatureWorld) -> bool:
+	var ground: TerrainQuery = body.terrain if body.terrain != null else (world.terrain if world != null else null)
+	return ground != null and ground.terrain_at(body.cell()) == DataEnums.Terrain.SHALLOWS
+
+
+## The players standing or wading on it now: within its reach, alive, not swimming over it (a swimmer
+## in the shallows wades: los-gemelos). el-hoyo-azul: a hazard in the water column reaches whoever is in
+## the water there, swimming or diving, and never someone on the bank beside it.
 func touching(creature: Creature, world: CreatureWorld) -> Array[PlayerBody]:
 	var reach_px: float = (creature.data.attack_range_tiles if creature.data.attack_range_tiles > 0.0 else DEFAULT_TOUCH_TILES) * CreatureNav.TILE
+	var column: bool = in_the_water_column(creature.data)
 	var found: Array[PlayerBody] = []
 	for body: PlayerBody in world.players():
-		if body.meters.dead or CreatureWorld.is_swimming(body):
+		if body.meters.dead:
+			continue
+		if column:
+			if not world.in_water(body.global_position):
+				continue
+		elif CreatureWorld.is_swimming(body) and not wades(body, world):
 			continue
 		if body.global_position.distance_to(creature.position) <= reach_px:
 			found.append(body)

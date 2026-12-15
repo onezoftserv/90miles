@@ -12,6 +12,7 @@ extends CreatureBrain
 ## first (`solo_escape_chance_per_s`, only if the held player pressed interact since the last roll:
 ## the mash, solo too), then squeezes for `damage_per_s`. `release_hits` blows from anyone else
 ## within `release_window_s` free them. Then it sinks for its retreat time as after any bite.
+## la-boa-suelta: a grab's `spare_health` lets go in place of a squeeze that would pass it.
 ## la-serpiente: a creature whose data has `contact_effects` (the sea snake's venom) gives those on
 ## the bite in place of the bleeding.
 ##
@@ -38,6 +39,9 @@ var quarry: PlayerBody = null
 ## la-boa: how many held players got free by mashing, and by teammates' blows (tests read them).
 var mashed_free: int = 0
 var struck_free: int = 0
+## la-boa-suelta: how many holds it let go of because the next squeeze would pass the grab's
+## `spare_health` (tests read it).
+var spared: int = 0
 ## Tests: a roll in [0, 1) in place of randf().
 var roll: Callable = Callable()
 
@@ -156,6 +160,10 @@ func _hold(creature: Creature, world: CreatureWorld, delta: float) -> void:
 			_let_go(creature)
 			return
 		_mashed = false
+		if grab.spare_health > 0.0 and quarry.meters.health - grab.damage_per_s <= grab.spare_health:
+			spared += 1
+			_let_go(creature)
+			return
 		quarry.meters.harm(grab.damage_per_s, creature.data.id)
 		if quarry.meters.dead:
 			_let_go(creature)

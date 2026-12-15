@@ -843,8 +843,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_ending_boat")])
 script = ExtResource("3_line")
 id = &"ramon_las_nasas_offer_1"
 speaker_id = &"ramon"
-text_es = "Ya que tienes manos, mijo: tengo cuatro nasas tendidas en el borde del arrecife. Las de boya roja, con mi nudo en la soga."
-text_en = "Since you've got hands, mijo: I've four traps set along the reef edge. The ones with the red buoy and my knot on the line."
+text_es = "Ya que tienes manos, mijo: tengo cuatro nasas tendidas en el bajo, aquí cerquita. Las de boya roja, con mi nudo en la soga."
+text_en = "Since you've got hands, mijo: I've four traps set in the shallows close by. The ones with the red buoy and my knot on the line."
 
 [sub_resource type="Resource" id="Line_ramon_las_nasas_offer_2"]
 script = ExtResource("3_line")
@@ -890,8 +890,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_offer_he
 script = ExtResource("3_line")
 id = &"ramon_las_nasas_active_1"
 speaker_id = &"ramon"
-text_es = "Cuatro nasas, mijo, boya roja. Están en el bajo, pegaditas al arrecife, donde el agua te da por la rodilla."
-text_en = "Four traps, mijo, red buoy. They're in the shallows right up against the reef, where the water comes to your knee."
+text_es = "Cuatro nasas, mijo, boya roja. Están en el bajo, aquí cerquita, donde el agua te da por la rodilla."
+text_en = "Four traps, mijo, red buoy. They're in the shallows close by, where the water comes to your knee."
 
 [sub_resource type="Resource" id="Line_ramon_las_nasas_active_2"]
 script = ExtResource("3_line")
@@ -980,8 +980,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ramon_las_nasas_prompt_g
 script = ExtResource("3_line")
 id = &"ramon_watched_ramon_las_nasas_offer_1"
 speaker_id = &"ramon"
-text_es = "(Bajito:) Cuatro nasas de boya roja en el borde del arrecife. Son mías, pero con ese mirando son del Estado."
-text_en = "(Quietly:) Four red-buoy traps at the reef's edge. They're mine, but with him watching they belong to the State."
+text_es = "(Bajito:) Cuatro nasas de boya roja en el bajo, aquí cerquita. Son mías, pero con ese mirando son del Estado."
+text_en = "(Quietly:) Four red-buoy traps in the shallows close by. They're mine, but with him watching they belong to the State."
 
 [sub_resource type="Resource" id="Line_ramon_watched_ramon_las_nasas_offer_2"]
 script = ExtResource("3_line")

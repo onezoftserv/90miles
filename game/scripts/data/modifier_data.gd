@@ -40,6 +40,10 @@ enum Stat {
 	VESSEL_LOCKER_SLOTS,
 	## A raft fitting (el-cajon): SET 1 gives the beached raft a tin stove the pot cooks on.
 	VESSEL_STOVE,
+	## A raft fitting (el-hoyo-azul): SET a share (0.35) of the next crossing's length that an outboard
+	## crosses under power on its one jug of fuel; the fitting is spent as that crossing starts
+	## (MotorPush).
+	VESSEL_MOTOR_SHARE,
 }
 
 enum Op {

@@ -202,8 +202,9 @@ func test_solo_who_used_neither_reads_only_the_piling() -> void:
 
 
 func test_solo_someone_never_met_is_remembered_by_a_flag() -> void:
-	# Rodríguez, never met, stands in for Caridad: a credits role in every ending, any fate, while
-	# the run flag `caridad_lamp` is set.
+	# Rodríguez, never met, stands in for anyone remembered by a flag: a credits role in every ending,
+	# any fate, while a run flag of this test is set (Caridad's own lamp fills her real roles, which
+	# test_la_farera.gd checks).
 	var npc := (GameState.content.get_entry(&"npcs", RODRIGUEZ) as NpcData).duplicate(true) as NpcData
 	npc.dialogue_id = CREDIT_DIALOGUE
 	var role := EndingRoleData.new()
@@ -211,7 +212,7 @@ func test_solo_someone_never_met_is_remembered_by_a_flag() -> void:
 	role.dialogue_state = &"ending_credits"
 	var lamp := ConditionData.new()
 	lamp.kind = ConditionData.Kind.FLAG_SET
-	lamp.ref_id = &"caridad_lamp"
+	lamp.ref_id = &"test_los_finales_solo_lamp"
 	role.conditions = [lamp] as Array[ConditionData]
 	npc.ending_roles = [role] as Array[EndingRoleData]
 	GameState.content._cache["npcs/%s" % RODRIGUEZ] = npc
@@ -228,7 +229,7 @@ func test_solo_someone_never_met_is_remembered_by_a_flag() -> void:
 	GameState.content._cache["dialogue/%s" % CREDIT_DIALOGUE] = dialogue
 	var shell := _shell()
 	await _to_the_coast(shell)
-	shell.session.run_record.set_flag(&"caridad_lamp")
+	shell.session.run_record.set_flag(&"test_los_finales_solo_lamp")
 	var crossing := await _launch(shell)
 	if crossing == null:
 		return
