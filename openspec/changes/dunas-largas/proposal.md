@@ -25,4 +25,5 @@ None.
 ## Impact
 
 - Content: `game/resources/islands/sandbar.tres` (its `rows`).
-- Tests: new `test_dunas_largas.gd` (with a 1-player offline test); the sandbar's dune count and one palm's dune mask in `test_terrain_art.gd`, each with its reason.
+- Play: the rows are the seed of the sandbar's own dice, so its rolled finds change (design D6): the old cast net now washes up there, and Matas' plants and the parajes fall elsewhere.
+- Tests: new `test_dunas_largas.gd` (with a 1-player offline test); the sandbar's dune count and one palm's dune mask in `test_terrain_art.gd`; four tests that pinned the old rolls (design D6), each with its reason.

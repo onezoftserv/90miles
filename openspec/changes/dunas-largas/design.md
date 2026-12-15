@@ -22,6 +22,13 @@
 
 **D5. The palms.** The three palms west of the bay, (23, 31), (23, 36) and (24, 42), still stand in the dune; with the straight run at column 25 the first is now dune all round (its mask 7 becomes 15). The other three palms were on the beach and stay there.
 
+**D6. The island's dice roll again.** Several things on the sandbar are rolled from a hash of its rows (FoodSpots' salt and net, Matas' plants, BuriedCaches) or from the run seed over its ground (the parajes' dressing). Any change to the rows rolls them again; that is how the game is built, so nothing is forced back to the old rolls. With the new rows:
+- the old cast net now washes up on the sandbar (the 0.35 roll), one more pick-up;
+- Matas lays a plant within sight of the gulls' nest palms, so the gulls swoop on it as soon as the island starts;
+- on the run seed the identify test uses (7), the dressing grows the monte paraje, whose wild tobacco is an unknown plant of its own on top of Matas' 3 or 4.
+
+Every rule still holds (the net's odds, 3 or 4 plants from Matas, gulls nest and swoop as designed). The tests that pinned the old rolls are re-pinned or made to test only what they are about, each with its reason: `test_sandbar_island.gd` and `test_sandbar_net.gd` count the net; `test_fruta_roja_solo.gd` counts the plants Matas grows (the ones not on a layout pick-up's cell); `test_interact_prompt.gd`'s perched-gull test clears food from the ground first.
+
 ## Reference games
 
 This is an edit of hand-made content, not a new mechanic, and `reference/` was not read for it. The level-generation ideas noted for the sandbar's sibling in `coast-cay-reshape`'s design (Brogue CE's smoothing rounds, SPD's and DCSS's clustered features, DST's handmade-versus-random note) are unchanged; nothing new is borrowed or rejected.
