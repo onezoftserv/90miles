@@ -297,8 +297,8 @@ mark_states = Array[StringName]([&"CIRCLE"])
 [sub_resource type="Resource" id="Apunte_pez_leon"]
 script = ExtResource("2_row")
 creature_id = &"pez_leon"
-text_es = "El pez león no se mueve ni te persigue: se queda quieto en el agua con las espinas paradas. El que lo roza se lleva el veneno y una sed del carajo. Dale la vuelta, o una lanza desde lejos."
-text_en = "The lionfish doesn't move or chase you: it hangs still in the water with its spines up. Whoever brushes it takes the venom and one hell of a thirst. Swim round it, or a spear from a distance."
+text_es = "El pez león no se mueve ni te persigue: se queda quieto en el agua con las espinas paradas. El que lo roza se lleva el veneno y una sed tremenda. Dale la vuelta, o una lanza desde lejos."
+text_en = "The lionfish doesn't move or chase you: it hangs still in the water with its spines up. Whoever brushes it takes the venom and a fierce thirst. Swim round it, or a spear from a distance."
 perk = 1
 perk_es = "Marca los peces león en el agua."
 perk_en = "Marks the lionfish in the water."
