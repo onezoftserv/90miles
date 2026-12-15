@@ -122,6 +122,16 @@ func _place_shelter() -> void:
 		add_child(shelter)
 
 
+## la-balsa-en-la-sala: the building drawn over the block of roofed cells that holds `cell` (the
+## village's middle house is `Shelter2`), or null for open ground or a layout with no building.
+func shelter_at(cell: Vector2i) -> Node2D:
+	var blocks: Array[Array] = roof_blocks(shelter_block(built))
+	for k: int in blocks.size():
+		if blocks[k].has(cell):
+			return get_node_or_null(NodePath(SHELTER_NAME if k == 0 else "%s%d" % [SHELTER_NAME, k + 1])) as Node2D
+	return null
+
+
 ## el-caserio: `cells` split into blocks of cells joined side to side or corner to corner, each block's
 ## cells and the blocks themselves in reading order (the first cell of each block decides its place).
 static func roof_blocks(cells: Array[Vector2i]) -> Array[Array]:
@@ -259,6 +269,9 @@ func furnish(session: CoopSession) -> void:
 	_place_raft_site()
 	# lo-pesao (island-generation "Heavy finds"): rolled after the island is built, by their keeper.
 	HeavyLoads.furnish(session, built, layout, journey_index)
+	# la-balsa-en-la-sala (island-generation "Set pieces on a drawn island"): the set pieces a drawn
+	# island names that stand this run (the village's living-room raft), each over its house.
+	SetPieceSites.furnish(session, self)
 	# An off-graph layout (the secret cay) never gets creatures (island-generation "Any handmade
 	# layout builds the island").
 	if with_creatures and not layout.off_graph:

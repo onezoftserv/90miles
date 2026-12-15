@@ -4,6 +4,7 @@ extends Node
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
 ##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain or island id>:<variant id> ...]
+##       [--set-piece=<set piece id>:0|1 ...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
 ## property; a path steps through arrays, dictionaries and sub-resources with "/":
@@ -32,6 +33,11 @@ extends Node
 ## bites and meals, the hunts on a bot and the bots' waits in the shallows for them.
 ## la-desembocadura: each run also prints a "RUNBOT bull ..." line: the bull sharks that stood, the
 ## circles they began on a bot, their strikes and the bots' runs for land from them.
+## la-balsa-en-la-sala: --set-piece=<set piece id>:1 stands that set piece wherever a drawn island
+## names it, :0 never (SetPieceSites.pin, reset at the end), so a band compares the village with and
+## without the living-room raft (--variant=coast_cay:caserio --set-piece=balsa_en_la_sala:1); each
+## run also prints a "RUNBOT set_pieces ..." line: the sites that stood, those closed and the set-piece
+## panels the host's HUD opened (no bot rule uses one).
 
 var seeds: int = 5
 var from: int = 1
@@ -88,6 +94,12 @@ func _ready() -> void:
 				push_error("--variant wants <chain id>:<variant id>: %s" % arg)
 			else:
 				ChainVariants.pin(StringName(pinned[0]), StringName(pinned[1]))
+		elif arg.begins_with("--set-piece="):
+			var piece: PackedStringArray = arg.trim_prefix("--set-piece=").split(":")
+			if piece.size() != 2 or piece[0].is_empty() or not (piece[1] == "0" or piece[1] == "1"):
+				push_error("--set-piece wants <set piece id>:0|1: %s" % arg)
+			else:
+				SetPieceSites.pin(StringName(piece[0]), piece[1] == "1")
 		elif arg == "--meta":
 			meta = true
 		elif arg.begins_with("--meta="):
@@ -202,6 +214,8 @@ func _main() -> void:
 				print("RUNBOT dogs seed=%d players=%d dogs=%d hunts=%d darts=%d bites=%d meals=%d waits=%d" % [run_seed, party, int(dogs.get("dogs", 0)), int(dogs.get("hunts", 0)), int(dogs.get("darts", 0)), int(dogs.get("bites", 0)), int(dogs.get("meals", 0)), int(dogs.get("waits", 0))])
 				var bull: Dictionary = report.get("bull", {})
 				print("RUNBOT bull seed=%d players=%d sharks=%d circles=%d strikes=%d escapes=%d" % [run_seed, party, int(bull.get("sharks", 0)), int(bull.get("circles", 0)), int(bull.get("strikes", 0)), int(bull.get("escapes", 0))])
+				var pieces: Dictionary = report.get("set_pieces", {})
+				print("RUNBOT set_pieces seed=%d players=%d stood=%d closed=%d panels=%d" % [run_seed, party, int(pieces.get("stood", 0)), int(pieces.get("closed", 0)), int(pieces.get("panels", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))
@@ -211,6 +225,7 @@ func _main() -> void:
 	# The sea loop is still playing after the last run: stop it and give its player two frames to
 	# go, or the engine reports the stream "still in use at exit".
 	ChainVariants.unpin_all()
+	SetPieceSites.unpin_all()
 	LightningKeeper.enabled = true
 	CreaturePosts.left_out.clear()
 	AudioManager.stop_loops()

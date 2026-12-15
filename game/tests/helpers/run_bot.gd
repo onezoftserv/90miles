@@ -349,6 +349,10 @@ var _bull_strikes: Dictionary[int, int] = {}
 var _bull_circles: int = 0
 var _bull_escapes: int = 0
 var _bull_circled: Dictionary[int, bool] = {}
+# la-balsa-en-la-sala: the run's set-piece sites that stood (site instance id -> closed), and the
+# set-piece panels the host's HUD opened (no bot rule uses one: a press there is a stray).
+var _set_pieces: Dictionary[int, bool] = {}
+var _set_piece_panels: int = 0
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -467,6 +471,7 @@ func _start() -> void:
 			Herencia.apply(agent.body, perfil.carried_row(), perfil.taught_recipes)
 			Puntos.apply(agent.body, Puntos.checked(Puntos.to_list(perfil)))
 	shell.island.call(&"_on_party_check")
+	shell.hud.set_piece_panel.opened.connect(func() -> void: _set_piece_panels += 1)
 	await _pump(2)
 	_enter_island()
 
@@ -564,6 +569,7 @@ func _finish() -> void:
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
+		"set_pieces": _set_piece_report(),
 	}
 
 
@@ -876,6 +882,7 @@ func _ashore() -> void:
 		_look()
 		_watch_dogs()
 		_watch_bulls()
+		_watch_set_pieces()
 		for agent: Agent in agents:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
@@ -3270,6 +3277,28 @@ func _bull_report() -> Dictionary:
 	for count: int in _bull_strikes.values():
 		strikes += count
 	return {"sharks": _bull_strikes.size(), "circles": _bull_circles, "strikes": strikes, "escapes": _bull_escapes}
+
+
+# --- la-balsa-en-la-sala: the village's living-room raft ------------------------------------------
+
+# Every bot keeps the run's set-piece sites: which stood, and whether any closed (no bot rule picks a
+# choice, so one closed is news).
+func _watch_set_pieces() -> void:
+	for node: Node in session.get_children():
+		var site := node as SetPieceSite
+		if site != null and not site.is_queued_for_deletion():
+			var was: bool = _set_pieces.get(site.get_instance_id(), false)
+			_set_pieces[site.get_instance_id()] = not site.is_open()
+			if not was and not site.is_open():
+				_note("set piece %s closed by %s" % [site.piece.id if site.piece != null else &"", site.choice_id])
+
+
+# The run's set pieces: how many stood, how many closed, and the panels the host's HUD opened.
+func _set_piece_report() -> Dictionary:
+	var closed: int = 0
+	for shut: bool in _set_pieces.values():
+		closed += 1 if shut else 0
+	return {"stood": _set_pieces.size(), "closed": closed, "panels": _set_piece_panels}
 
 
 # --- el-ciclon: the storm key's hurricane --------------------------------------------------------

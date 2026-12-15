@@ -55,6 +55,10 @@ const LAUNCH_LINE_MAX: int = 27
 ## says it stands (the keeper's house, the lighthouse, the well), drawn at its cell as decor under its
 ## id and fitted there (PoiFittings). Written to the island text as `poi` lines.
 @export var poi_cells: Dictionary[StringName, Vector2i] = {}
+## la-balsa-en-la-sala (island-generation "Set pieces on a drawn island"): set piece id (a SetPieceData
+## id) -> the cell its site stands on, on a hand-drawn layout. Each is placed when its roll holds
+## (SetPieceSites.rolled), on every peer from the same data.
+@export var set_piece_cells: Dictionary[StringName, Vector2i] = {}
 ## The island riders reach when a crossing from this one ends (an id in game/resources/islands/);
 ## empty when none is built yet, and the run ends with the summary instead.
 @export var next_island: StringName = &""

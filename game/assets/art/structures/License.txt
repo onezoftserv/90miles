@@ -160,6 +160,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_pescador.png (a fisherman's house in the coast cay's village, 48x48: the family's house of planks under its lashed zinc roof, its walls a faded sea-green, rust streaks down the roof's grooves, the door left open on a dark doorway, a rope net with orange floats hung on the side shed); pozo_oxidado.png (the village's rusted well, 24x24: the lighthouse well's empty frame with its beam and pulley gone rust-red, dark grey stones and murky green water in the shaft). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
+Work: 90 Millas living-room raft (la-balsa-en-la-sala)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador_balsa.png (the fisherman's house with a finished raft built inside it, 48x48: the raft's deck end jammed in the doorway, wider than the frame, its inner tube bulging against the jambs under one rope, and the tube's grey filling the room behind the window); casa_pescador_tumbada.png (the same house once its front wall is knocked down to get the raft out, 48x48: a ragged hole round the old doorway with broken board ends, the empty dark room behind it, two fallen boards across the porch). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
 Work: 90 Millas tides (la-marca)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
