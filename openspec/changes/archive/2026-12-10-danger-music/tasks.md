@@ -21,7 +21,7 @@ Built on 2026-12-10 in the wave-2 checkout without waiting for owner answers. Th
 
 ## 4. Left open
 
-- [ ] 4.1 A host-and-client test (`test_danger_music_net.gd`): each peer reads only synced state, as `test_sound_pass_net.gd` proves for `RunSounds`, but this change has no net test of its own.
+- [x] 4.1 A host-and-client test (`test_danger_music_net.gd`): each peer reads only synced state, as `test_sound_pass_net.gd` proves for `RunSounds`, but this change has no net test of its own. Done: `test_danger_music_net.gd` over ENet (2026-12-15).
 - [ ] 4.2 Should a dead player hear the danger of the teammate they watch.
 - [ ] 4.3 Read how SPD, Brogue CE and DCSS handle music or tension cues once `reference/` is cloned, and record it in design.md.
 - [ ] 4.4 Listen on real speakers: the stems' levels (-14 and -16 dB in the bank) were set by number, not by ear.

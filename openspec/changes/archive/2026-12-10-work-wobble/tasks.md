@@ -21,6 +21,6 @@ Built on 2026-12-10 in the wave-3 checkout without waiting for owner answers. Th
 ## 4. Left open
 
 - [ ] 4.1 A client does not see a teammate's short hold that is not a build. Needs a synced "working on" state on the player (a simulation change, its own change).
-- [ ] 4.2 A host-and-client test (`test_work_wobble_net.gd`) over ENet: the build case is tested from the shared progress alone, not across a real connection.
+- [x] 4.2 A host-and-client test (`test_work_wobble_net.gd`) over ENet: the build case is tested from the shared progress alone, not across a real connection. Done: `test_work_wobble_net.gd` over ENet (2026-12-15; its late-joiner case found a bug, fixed in `obra-vieja`).
 - [ ] 4.3 Read how SPD, Brogue CE and DCSS show work or digging once `reference/` is cloned, and record it in design.md.
 - [ ] 4.4 Look and listen in the running game: the beat, the chips' arc and the ticks' levels (-9 to -11 dB in the bank) were set by number.

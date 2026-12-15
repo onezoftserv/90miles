@@ -21,6 +21,6 @@ Built on 2026-12-10 in the wave-3 checkout without waiting for owner answers. Th
 
 ## 4. Left open
 
-- [ ] 4.1 A host-and-client test: each peer reads only its own terrain and player.
+- [x] 4.1 A host-and-client test: each peer reads only its own terrain and player. Done: `test_el_monte_suena_net.gd` over ENet (2026-12-15).
 - [ ] 4.2 Read how SPD, Brogue CE and DCSS use ambience once `reference/` is cloned, and record it in design.md.
 - [ ] 4.3 Listen on real speakers, at night, with the screen dark: can the shore be found. Levels (-9, -17, -15 dB in the bank) and the steady sea under the surf were set by number.
