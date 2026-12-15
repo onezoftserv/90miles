@@ -7,6 +7,8 @@ extends GutTest
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
 const TIMEOUT_S: float = 6.0
 const REEF: StringName = &"reef_traps"
+## The run seed of the two-player journey (its island 3 reef draws the cave: see that test).
+const RUN_SEED: int = 20
 
 var net: NetHarness
 var landings: Dictionary[int, int] = {}
@@ -114,8 +116,8 @@ func test_two_players_follow_the_journey_and_land_together() -> void:
 	# Re-pinned 2026-12-10 (reef-growth): run seed 10, not 1. Island 3 is now the journey's first,
 	# smallest reef and has the cave (the seep) only when it draws it; run seed 10's does.
 	# Re-pinned 2026-12-10 (reef-shapes): run seed 20 is the first whose island 3 draws the cave.
-	host.world_state["run_seed"] = 20
-	client.world_state["run_seed"] = 20
+	host.world_state["run_seed"] = RUN_SEED
+	client.world_state["run_seed"] = RUN_SEED
 	for session: CoopSession in pair:
 		var id: int = session.multiplayer.get_unique_id()
 		_travel(session).journey_landed.connect(func() -> void: landings[id] = landings.get(id, 0) + 1)
@@ -131,17 +133,27 @@ func test_two_players_follow_the_journey_and_land_together() -> void:
 		assert_not_null(raft)
 		if raft != null:
 			assert_eq(raft.integrity, 70.0, "the sturdier raft's 100 less 30, on both peers")
+	# 2026-12-15 (el-reparto): island 3 now deals two of the reef, the mangrove and the rocky key, and
+	# run seed 20 deals the mangrove first. The host turns the post to the reef, as a party would, and
+	# the client hears the new heading before the crossing.
+	assert_true(Journey.offers(3, RUN_SEED).has(REEF), "the fork offers the reef")
+	for _turn: int in Journey.offers(3, RUN_SEED).size():
+		if _travel(host).heading_for(3) != REEF:
+			assert_true(_travel(host).turn_heading(1), "the host turns the post")
+	assert_true(await wait_until(func() -> bool: return _travel(client).heading_for(3) == REEF, TIMEOUT_S), "both head for the reef")
 	_end_crossing(host, 1, 70.0)
 	_end_crossing(host, client_id, 70.0)
 	assert_true(await wait_until(on.call(3), TIMEOUT_S), "both on island 3")
-	var reef_hash: String = IslandSource.resolve(REEF, 3, 20)["island_hash"]
+	var reef_hash: String = IslandSource.resolve(REEF, 3, RUN_SEED)["island_hash"]
 	for session: CoopSession in pair:
 		assert_eq(IslandSource.hash_of(_travel(session).island.layout), reef_hash, "the same generated reef")
 		# 2026-12-12, la-sequia: the reefs thin from the first one, so island 3 (stage 1) keeps 0.8 of
 		# the seep's 3 cups for two: 2.4, 2 (it was 3).
 		assert_eq(_units(session, &"rain_cup"), 2, "the seep gives 2 cups for two on the first reef")
-	# Straight to the last island, as a later crossing would bring them.
-	host.travel_to.rpc(String(REEF), 6, IslandSource.resolve(REEF, 6, 20)["island_hash"], {1: {"health": 90.0, "energy": 50.0}, client_id: {"health": 90.0, "energy": 50.0}}, 0.0)
+	# Straight to the last island, as a later crossing would bring them. Re-pinned 2026-12-14
+	# (las-noventa-millas): island 6 is the final bar, no longer a reef.
+	var last: StringName = Journey.island_id(6)
+	host.travel_to.rpc(String(last), 6, IslandSource.resolve(last, 6, RUN_SEED)["island_hash"], {1: {"health": 90.0, "energy": 50.0}, client_id: {"health": 90.0, "energy": 50.0}}, 0.0)
 	assert_true(await wait_until(on.call(6), TIMEOUT_S), "both on island 6")
 	_end_crossing(host, 1, 60.0)
 	await wait_frames(5)

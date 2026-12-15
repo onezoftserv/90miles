@@ -14,6 +14,9 @@ extends Interactable
 ## she takes nobody for the rest of the island and her prompt says why; using her does nothing.
 ## rutas-claras: while she is being tended her prompt shows to everyone, with what she still wants
 ## (InteractPrompt.care_lines); a hold with nothing she takes in hand tells the player what it is.
+## el-bote-amarrado: a carrier whose freeing is a tie against the hurricane (RouteData.storm_tie: the
+## family's boat) offers it only while the island's hurricane's ties are open; the host ties it
+## through IslandRoutes.tie_against_storm, which reads the window again on the host's sky.
 
 const SIGHTING_GROUP: StringName = &"route_sightings"
 ## The node's name under the session: "Sighting_" and the route id.
@@ -170,7 +173,9 @@ func _apply_stage() -> void:
 			tool_kind = route.free_tool_kind
 			prompt_id = StringName("free_%s" % route.id)
 		Stage.FEED:
-			hold_time_s = HOLD_S
+			# los-remos: a step may take each unit in a hold of its own (the rowboat's oars).
+			var step_s: float = route.care_hold_at(fed)
+			hold_time_s = step_s if step_s > 0.0 else HOLD_S
 			tool_kind = &""
 			prompt_id = route.care_prompt_at(fed)
 		_:
@@ -180,10 +185,14 @@ func _apply_stage() -> void:
 
 
 ## papo: a repair's freeing hold (the wreck's bailing) is shorter while a companion who mends faster
-## stands near the carrier; every other hold is the stage's own.
+## stands near the carrier; los-remos: so is a care step's own hold on such a carrier (the rowboat's
+## oars). Every other hold is the stage's own (the wreck's nails keep their short hold).
 func hold_time_for(by: Node) -> float:
 	var seconds: float = super(by)
-	if route != null and route.care_is_repair and stage() == Stage.FREE and not spurned:
+	if route == null or not route.care_is_repair or spurned:
+		return seconds
+	var stage_now: Stage = stage()
+	if stage_now == Stage.FREE or (stage_now == Stage.FEED and route.care_hold_at(fed) > 0.0):
 		return seconds / CompanionSkill.repair_factor_at(self)
 	return seconds
 
@@ -200,10 +209,17 @@ func shown() -> bool:
 
 func _refresh() -> void:
 	var now: bool = showing(route, climate) and not gone
-	enabled = now
+	# el-bote-amarrado: a carrier tied against the hurricane offers its tie only while the hurricane's
+	# ties are open on this peer; it still shows (moored loose) before and after.
+	enabled = now and not (route != null and route.storm_tie and stage() == Stage.FREE and not _storm_tie_open())
 	if now != _shown:
 		_shown = now
 		queue_redraw()
+
+
+# el-bote-amarrado: the island's hurricane lets a storm tie be made now on this peer.
+func _storm_tie_open() -> bool:
+	return is_instance_valid(routes) and routes.storm_tie_open()
 
 
 # The look: the pod, the boat or the turtle by its stage (RouteSightingLook reads this node).
@@ -221,7 +237,11 @@ func _on_interacted(by: Node) -> void:
 		return
 	match stage():
 		Stage.FREE:
-			routes.share_care(route.id, true, fed, false)
+			# el-bote-amarrado: a tie against the hurricane holds only while its window is open on the host.
+			if route.storm_tie:
+				routes.tie_against_storm(route.id)
+			else:
+				routes.share_care(route.id, true, fed, false)
 		Stage.FEED:
 			var item_id: StringName = _care_item_of(player)
 			if not item_id.is_empty() and player.inventory.remove_id(item_id, 1):

@@ -270,6 +270,9 @@ func _place_all() -> void:
 		return
 	var index: int = travel.history.current_index()
 	var island_id: StringName = IslandSource.source_id(travel.island.layout)
+	# el-faro-apagado (npcs-dialogue "An NPC a chain variant leaves out"): whoever the island's chain
+	# variant leaves out stands nowhere on it, whatever their rules say (Caridad on the dark lighthouse).
+	var absent: Array[StringName] = ChainVariants.absent_npc_ids(travel.island.layout)
 	_cells.clear()
 	var routes := session.get_node_or_null(^"Routes") as IslandRoutes
 	var offered: Array[StringName] = []
@@ -279,6 +282,8 @@ func _place_all() -> void:
 	# dayana: the run's companion lot says which companions stand this run, and on which island.
 	var lot: Dictionary[StringName, int] = CompanionLot.plan_for(travel.run_seed(), GameState.content)
 	for id: StringName in GameState.content.list_ids(CONTENT_TYPE):
+		if absent.has(id):
+			continue
 		var npc := GameState.content.get_entry(CONTENT_TYPE, id) as NpcData
 		var rule := NpcPlacement.rule_for(npc, island_id, index, offered)
 		if rule == null or not _may_stand(npc, index) or _is_gone(id, index):

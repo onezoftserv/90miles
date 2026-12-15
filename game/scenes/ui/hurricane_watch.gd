@@ -1,0 +1,99 @@
+class_name HurricaneWatch
+extends Node
+## el-ciclon (ui-shell "Telling the hurricane"): how this peer learns of the storm key's hurricane.
+## This peer's own player says the tuning's line in a bubble only this peer sees when the hurricane
+## is warned (on landing), when it comes in and when it passes (or, with no standing player of its
+## own, the notice row shows that moment's hint). While it is warned, `hint()` gives the weather
+## window its countdown ("Ciclón 2:00"); while it blows the window shows the weather's own name. It
+## reads the island's keeper and the sky this peer already holds and writes nothing to the run, so it
+## is the same on the host, a client and a solo player, and never changes the simulation.
+
+const WARNED: StringName = &"warned"
+const STARTED: StringName = &"started"
+const PASSED: StringName = &"passed"
+
+var session: CoopSession = null
+var local_peer: int = CoopSession.HOST_ID
+var notice: HudNotice = null
+## Nothing is said while a screen is over the run.
+var screen_shown: bool = false
+## The moments told so far, in order, and the line said last ("" before the first), for tests.
+var told: Array[StringName] = []
+var last_line: String = ""
+
+var _moment: StringName = &""
+var _keeper_id: int = 0
+
+
+func _init() -> void:
+	name = "HurricaneWatch"
+
+
+func _process(_delta: float) -> void:
+	step()
+
+
+## Follows `run_session`'s island from now on as `peer_id`'s player, writing on `row` when that player
+## cannot speak. A moment already reached when it binds (a rejoin mid-storm) is not told again.
+func bind(run_session: CoopSession, peer_id: int, row: HudNotice) -> void:
+	session = run_session
+	local_peer = peer_id
+	notice = row
+	var keeper: HurricaneKeeper = _keeper()
+	_keeper_id = keeper.get_instance_id() if keeper != null else 0
+	_moment = moment()
+
+
+## The hurricane's moment on this peer's island: &"" where there is none, then WARNED, STARTED and
+## PASSED.
+func moment() -> StringName:
+	var keeper: HurricaneKeeper = _keeper()
+	if keeper == null:
+		return &""
+	if keeper.gone:
+		return PASSED
+	if keeper.came or keeper.is_blowing():
+		return STARTED
+	if keeper.is_warned():
+		return WARNED
+	return &""
+
+
+## The weather window's text in `locale` while the hurricane is warned ("Ciclón 2:00"), else "".
+func hint(locale: String = Habla.locale) -> String:
+	var keeper: HurricaneKeeper = _keeper()
+	if keeper == null or keeper.tuning == null or not keeper.is_warned():
+		return ""
+	return keeper.tuning.window(keeper.warned_left_s(), locale)
+
+
+## One frame of reading: each new moment is told once; a new island's hurricane is told from its
+## warning.
+func step() -> void:
+	var keeper: HurricaneKeeper = _keeper()
+	var id: int = keeper.get_instance_id() if keeper != null else 0
+	if id != _keeper_id:
+		_keeper_id = id
+		_moment = &""
+	var now: StringName = moment()
+	if now != _moment and not now.is_empty():
+		_announce(keeper, now)
+	_moment = now
+
+
+func _announce(keeper: HurricaneKeeper, now: StringName) -> void:
+	told.append(now)
+	if screen_shown or keeper.tuning == null:
+		return
+	var tuning: HurricaneTuning = keeper.tuning
+	var locale: String = CoopSession.locale_of(session)
+	var player: PlayerBody = session.body(local_peer)
+	if player != null and ConditionCheck.can_speak(player):
+		last_line = tuning.line(now, locale)
+		session.show_bubble(player, last_line, null, tuning.line_s)
+	elif is_instance_valid(notice):
+		notice.show_line(tuning.hint(now, locale), tuning.line_s, HudNotice.Priority.ALERT)
+
+
+func _keeper() -> HurricaneKeeper:
+	return HurricaneKeeper.of(session) if is_instance_valid(session) else null

@@ -63,6 +63,10 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 ## the structure, its interactable and its prompt stay on the origin, and the crossing deck never
 ## reads this.
 @export var look_offsets: Dictionary[StringName, Vector2] = {}
+## la-marca: the tide mark's notched stone, 16x16 (TideKeeper draws its waterline over it).
+@export var tide_mark: Texture2D
+## la-marca: the cave's low-tide chamber, two 16x16 frames side by side: dry floor, flooded.
+@export var tide_chamber: Texture2D
 
 
 static func standard() -> StructureArtData:

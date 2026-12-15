@@ -42,6 +42,10 @@ const DISCOVER_EVERY_S: float = 1.0
 const SEEN_CONFIRM_S: float = 6.0
 ## Cells (4-neighbour steps) apart two sightings keep.
 const SIGHTING_APART_TILES: int = 4
+## The sea's water, where a sighting's carrier floats.
+const SEA_WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS]
+## la-desembocadura: where a carrier placed from its starter POI may float (the skiff on the river).
+const STARTER_WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH]
 ## el-nido: mixed into the island's seed so the nest's roll follows no other system's.
 const NEST_SALT: int = 0x6e1d0
 ## el-nido: the nest lies on beach at least this many tiles (Chebyshev) from any water, above the
@@ -168,7 +172,10 @@ func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, star
 		if route.starter_kind != RouteData.StarterKind.SIGHTING or sightings.has(route.id):
 			continue
 		var from: Vector2i = starts.get(route.id, near)
-		var cell: Vector2i = shore_water_cell(terrain, size, from, taken)
+		# la-desembocadura: a carrier placed from its starter POI (the skiff beside the river) may float on
+		# brackish water; the others keep to the sea's.
+		var kinds: Array[DataEnums.Terrain] = STARTER_WATER if starts.has(route.id) else SEA_WATER
+		var cell: Vector2i = shore_water_cell(terrain, size, from, taken, kinds)
 		if cell.x < 0:
 			continue
 		taken.append(cell)
@@ -394,20 +401,24 @@ func _set_spurned(route_id: StringName) -> void:
 		sighting.set_spurned(true)
 
 
-## The water cell (deep or shallows) of a `size` grid nearest to `near` with a land cell beside it
-## (4-neighbours), at least SIGHTING_APART_TILES from every cell of `taken`; (-1, -1) when none.
-static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i]) -> Vector2i:
+## The water cell (of `kinds`: deep or shallows unless told) of a `size` grid nearest to `near` with a
+## cell of no such kind beside it (4-neighbours: its shore), at least SIGHTING_APART_TILES from every
+## cell of `taken`; (-1, -1) when none. el-hoyo-azul: only water joined to the open sea
+## (TerrainQuery.open_sea).
+static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_d: int = -1
+	# el-hoyo-azul: a carrier floats only on water joined to the open sea, never in a blue hole.
+	var sea: PackedByteArray = TerrainQuery.open_sea(terrain, size)
 	for y: int in size.y:
 		for x: int in size.x:
 			var cell := Vector2i(x, y)
-			if not _is_water(terrain.terrain_at(cell)):
+			if not kinds.has(terrain.terrain_at(cell)) or sea[y * size.x + x] == 0:
 				continue
 			var shore: bool = false
 			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				var side := cell + step
-				if side.x >= 0 and side.y >= 0 and side.x < size.x and side.y < size.y and not _is_water(terrain.terrain_at(side)):
+				if side.x >= 0 and side.y >= 0 and side.x < size.x and side.y < size.y and not kinds.has(terrain.terrain_at(side)):
 					shore = true
 					break
 			if not shore:
@@ -521,6 +532,12 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	var anchor: Variant = _anchor(route, sender)
 	if anchor == null:
 		return false
+	# el-ciclon (escape-routes "The sea closed by the hurricane"): nothing leaves the storm key while
+	# its hurricane is warned or blowing, and nothing is spent.
+	var hurricane := HurricaneKeeper.of(_session)
+	if hurricane != null and hurricane.sea_closed():
+		_refuse(peer, route_id, RouteRefusal.reason(RouteRefusal.SEA_CLOSED))
+		return false
 	# rutas-claras: a requirement that does not hold says which (the clear day, the fire, the item).
 	if not RouteLauncher.can_start(route, sender):
 		_refuse(peer, route_id, RouteRefusal.of_conditions(route.requirements, sender))
@@ -563,9 +580,6 @@ func start_for(peer: int, route_id: StringName) -> bool:
 			carrier_passed.emit(route_id, peer)
 			_refuse(peer, route_id, passed_reason(route_id, asked_before))
 			return false
-	var peers: Array[int] = []
-	for rider: PlayerBody in riders:
-		peers.append(peer_of(rider))
 	RouteLauncher.spend(route, sender, riders)
 	# el-almendron: what starting the route does at the sender (the car's engine heard 25 tiles off,
 	# the run's almendron_a_bordo flag), on the host, once the route is sure to leave.
@@ -575,6 +589,45 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	# la-esperanza: a carrier with a name remembers who rode with him.
 	if carriers.has(route_id):
 		_session.run_record.set_flag(rode_flag(carriers[route_id]))
+	_send_off(route, anchor, riders)
+	return true
+
+
+## las-noventa-millas (escape-routes "The tide takes the bar"), host: the last tide takes the island.
+## Every player still on it who could board (not dead, downed or in a last stand) leaves on the raft
+## as it stands, wherever they are: no requirement, no refusal line, no patrol sight, nothing spent.
+## The raft's variant (the sail in the trade wind, the Gulf Stream) sails when it holds for the first
+## of them, as a launch from the raft picks; companions beside the raft board as on any launch. With
+## no raft standing (the site never finished) nothing leaves. Returns the route that left, or empty.
+func force_out() -> StringName:
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return &""
+	var riders: Array[PlayerBody] = []
+	for player: PlayerBody in _on_island():
+		if player != null and not player.meters.dead and not player.meters.downed and not player.meters.last_stand:
+			riders.append(player)
+	if riders.is_empty():
+		return &""
+	for route: RouteData in offered:
+		if route.starter_kind != RouteData.StarterKind.BUILD_SITE or route.id != route.starter_id or route.vessel != DataEnums.Vessel.RAFT:
+			continue
+		var anchor: Variant = _structure_at(route)
+		if anchor == null:
+			continue
+		discover_check()
+		var sails: RouteData = launch_route(route, riders[0])
+		_send_off(sails, anchor, riders)
+		return sails.id
+	return &""
+
+
+# Host: `route` leaves from `anchor` with `riders`, everything checked and spent: the vessel's state
+# as it stands goes with it, a hunting tiger may follow, companions board, the clients hear first.
+func _send_off(route: RouteData, anchor: Variant, riders: Array[PlayerBody]) -> void:
+	var route_id: StringName = route.id
+	var peers: Array[int] = []
+	for rider: PlayerBody in riders:
+		peers.append(peer_of(rider))
 	departure_integrity[route_id] = _structure_integrity(route)
 	# el-tigre, la-jefa-avisa: a hunting tiger that hears a raft leave its island follows it out once.
 	# The raft sets out whole (the lashings floor reads what it launched with); her pass comes at sea,
@@ -596,7 +649,6 @@ func start_for(peer: int, route_id: StringName) -> bool:
 	if not _session.multiplayer.get_peers().is_empty():
 		receive_departure.rpc(route_id, peers)
 	_depart(route_id, peers)
-	return true
 
 
 # primera-hora, host: true when `peer` was warned of the boat's sight within SEEN_CONFIRM_S, so this
@@ -660,6 +712,51 @@ func _set_care(route_id: StringName, freed: bool, fed: int, gone: bool) -> void:
 		sighting.set_care(freed, fed, gone)
 
 
+## el-bote-amarrado (escape-routes "Tying the family's boat down"): whether a carrier tied against the
+## hurricane (RouteData.storm_tie) can be tied now on this peer: the island's hurricane is warned and
+## its ties are open (HurricaneKeeper.ties_open, the raft's own window). False with no hurricane.
+func storm_tie_open() -> bool:
+	var hurricane := HurricaneKeeper.of(_session)
+	return hurricane != null and hurricane.ties_open()
+
+
+## el-bote-amarrado, host: ties `route_id`'s storm-tie carrier when its window is still open on the
+## host: it is freed on every peer and the route's tied flag is set (its line on every peer). False,
+## changing nothing, for a carrier that is not a storm tie, already tied or gone, or once the window
+## has closed (a client's hold that ended inside the last seconds).
+func tie_against_storm(route_id: StringName) -> bool:
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return false
+	var sighting := sightings.get(route_id) as RouteSighting
+	if not is_instance_valid(sighting) or sighting.route == null or not sighting.route.storm_tie:
+		return false
+	if sighting.freed or sighting.gone or not storm_tie_open():
+		return false
+	share_care(route_id, true, sighting.fed, false)
+	_session.run_record.set_flag(sighting.route.storm_tied_flag())
+	return true
+
+
+## el-bote-amarrado, host: the island's hurricane came in. Every offered carrier tied against it that
+## was not tied is lost: gone on every peer (a joiner hears it with the care), carrying nobody, and
+## its route's lost flag is set (its line on every peer). A tied one holds. Returns the routes lost,
+## in offer order.
+func storm_came_in() -> Array[StringName]:
+	var lost: Array[StringName] = []
+	if not is_instance_valid(_session) or not _session.multiplayer.is_server():
+		return lost
+	for route: RouteData in offered:
+		if route == null or not route.storm_tie:
+			continue
+		var sighting := sightings.get(route.id) as RouteSighting
+		if not is_instance_valid(sighting) or sighting.freed or sighting.gone:
+			continue
+		share_care(route.id, false, sighting.fed, true)
+		_session.run_record.set_flag(route.storm_lost_flag())
+		lost.append(route.id)
+	return lost
+
+
 ## Whether `route_id`'s carrier leaves the island with its riders, on every peer: a tended carrier
 ## (turtle-route) or, la-caleta, a boat a named skipper carries here (`carriers`: Ramón's boat takes
 ## one boatload, off the sandbar or out of the coast cay's cove).
@@ -719,9 +816,15 @@ func discover_check() -> void:
 
 ## rutas-claras: the hint of `route_id` in `locale`: the island's chain row for it, else the first
 ## chain row (by chain id) that names the route with a hint (a handmade island offering a reef route);
-## "" when no row has one.
+## "" when no row has one. el-hotel: a row the island's chain variant adds comes first (the resort's
+## almendrón behind the hotel). el-caserio: before both, the island's own route rows (a hand-drawn
+## island's, such as Ramón's cove, or the fishing village's almendrón behind the houses).
 func hint_of(route_id: StringName, locale: String = Habla.locale) -> String:
+	var layout: IslandLayoutData = ChainVariants.layout_on(_session)
 	var rows: Array[ChainRouteEntryData] = []
+	if layout != null:
+		rows.append_array(layout.route_rows)
+	rows.append_array(ChainVariants.route_rows(layout))
 	var own := GameState.content.get_entry(&"chains", chain_id) as ChainData if not chain_id.is_empty() else null
 	if own != null:
 		rows.append_array(own.routes)
@@ -909,6 +1012,16 @@ func _anchor(route: RouteData, sender: PlayerBody) -> Variant:
 		if structure != null and structure.get_meta(&"recipe_id", &"") == route.starter_id:
 			var reach_px: float = PlayerBody.HOLD_REACH_PX
 			return structure.global_position if sender.global_position.distance_to(structure.global_position) <= reach_px else null
+	return null
+
+
+# las-noventa-millas: where the built structure of a BUILD_SITE route stands, wherever its riders are;
+# null when it is not built.
+func _structure_at(route: RouteData) -> Variant:
+	for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
+		var structure := node as Node2D
+		if structure != null and structure.get_meta(&"recipe_id", &"") == route.starter_id and CoopSession.of(structure) == _session:
+			return structure.global_position
 	return null
 
 
