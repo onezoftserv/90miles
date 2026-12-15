@@ -19,11 +19,12 @@ Every rule holds with one player, and the smugglers are winnable alone: one play
 
 ## Capabilities
 
-- Added: `npcs-dialogue` ("The smugglers", "The smugglers' deal", "The smugglers' robbery").
+- Added: `npcs-dialogue` ("The smugglers", "The smugglers' deal", "The smugglers' robbery"); `art-pass` ("The smugglers' boat beached beside them").
 
 ## Impact
 
 - Data: `game/resources/npcs/lancheros.tres`, `game/resources/npc_smugglers_lancheros.tres`, `game/resources/dialogue/lancheros_talk.tres`, `game/scenes/npc/looks/lancheros.tres`.
 - Code: `SmugglersData`, `SmugglersKeeper` (a new `NpcRole`), `NpcKeeper` (adds the role), `LancheroTow.applied` (reads a smugglers file too).
-- Not in this change: a go-fast boat sprite beached beside them (the crew stand alone on the beach for now), and the boat at sea during a crossing.
+- Art (task 7): their go-fast boat drawn beached beside them (`creatures/lancha_lancheros.png`, `LanchaArt`, `LanchaLook`), a child of their figure so it shows and goes with them; art-pass "The smugglers' boat beached beside them".
+- Not in this change: the boat at sea during a crossing.
 - Docs: `docs/BESTIARY.md`, `docs/CONTENT_MANIFEST.md`, `TASKS.md`.

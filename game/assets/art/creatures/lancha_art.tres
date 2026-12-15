@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="LanchaArt" format=3]
+
+[ext_resource type="Script" path="res://scripts/art/lancha_art.gd" id="1_art"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/lancha_lancheros_frames.tres" id="2_frames"]
+
+[resource]
+script = ExtResource("1_art")
+frames = ExtResource("2_frames")
+gap_px = 6.0
+top_px = -18.0
+reach_tiles = 6
