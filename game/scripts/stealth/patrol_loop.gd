@@ -100,8 +100,11 @@ func speed_tiles_s() -> float:
 
 
 ## The loop's period: `patrol.route_period_s` plus 10 s per Experiencia level
-## (experiencia_tuning.tres `patrol_s_per_level`).
+## (experiencia_tuning.tres `patrol_s_per_level`). la-lancha-de-las-seis: a boat that passes by loops
+## with the day, whatever the level.
 static func period_s(patrol: PatrolData, level: int = 0) -> float:
+	if patrol.passes_by:
+		return DayClock.DAY_S
 	return patrol.route_period_s + Experiencia.patrol_bonus_s(level)
 
 
