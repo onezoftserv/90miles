@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="3_condition"]
+
+[sub_resource type="Resource" id="Condition_midnight"]
+script = ExtResource("3_condition")
+kind = 26
+phase = 3
+window_s = Vector2(120, 300)
+
+[sub_resource type="Resource" id="Effect_lights_out"]
+script = ExtResource("2_effect")
+kind = 47
+
+[resource]
+script = ExtResource("1_piece")
+required_poi_ids = Array[StringName]([&"planta_electrica"])
+description_es = "La planta del hotel tose y se apaga en lo más negro de la noche, cuando más falta hace la luz."
+description_en = "The hotel's generator coughs and dies in the blackest part of the night, just when the light is needed most."
+chance = 0.5
+once_per_run = false
+trigger_conditions = Array[ExtResource("3_condition")]([SubResource("Condition_midnight")])
+on_start_effects = Array[ExtResource("2_effect")]([SubResource("Effect_lights_out")])
+id = &"el_apagon"
+name_es = "El apagón"
+name_en = "The blackout"

@@ -888,6 +888,11 @@ func _host_island(island_number: int) -> bool:
 	if island_number == LATE_JOIN_ISLAND and party >= 4:
 		await _host_take_from_locker(island_number)
 	var route: StringName = _pick_route()
+	if route != &"" and island_number == LATE_JOIN_ISLAND - 1 and party >= 4:
+		## los-gemelos: the locker stocked here crosses on the raft to the late joiner, and a boat
+		## leaves the raft behind. Seed 1's island 1 is the twin bars, which offer Ramón's night boat.
+		_hooked("island %d: the raft goes, not the %s: its locker crosses to the late joiner" % [island_number, route])
+		route = &""
 	match route:
 		&"fishing_boat":
 			return await _host_fishing_boat(island_number)

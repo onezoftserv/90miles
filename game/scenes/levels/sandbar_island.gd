@@ -102,17 +102,63 @@ func _place_shelter() -> void:
 	var cells: Array[Vector2i] = shelter_block(built)
 	if scene == null or cells.is_empty():
 		return
-	var west: int = cells[0].x
-	var east: int = west
-	var back: int = cells[0].y
+	# el-caserio (island-generation "A building over each roof"): one building over each block of
+	# roofed cells (the fishing village's three houses), centred on its block with its origin on the
+	# block's back edge; the first keeps the name every island's one building has always had.
+	var blocks: Array[Array] = roof_blocks(cells)
+	for k: int in blocks.size():
+		var block: Array = blocks[k]
+		var first: Vector2i = block[0]
+		var west: int = first.x
+		var east: int = west
+		var back: int = first.y
+		for cell: Vector2i in block:
+			west = mini(west, cell.x)
+			east = maxi(east, cell.x)
+			back = mini(back, cell.y)
+		var shelter := scene.instantiate() as Node2D
+		shelter.name = SHELTER_NAME if k == 0 else StringName("%s%d" % [SHELTER_NAME, k + 1])
+		shelter.position = Vector2((west + east + 1) * IslandLayout.TILE / 2.0, back * IslandLayout.TILE)
+		add_child(shelter)
+
+
+## la-balsa-en-la-sala: the building drawn over the block of roofed cells that holds `cell` (the
+## village's middle house is `Shelter2`), or null for open ground or a layout with no building.
+func shelter_at(cell: Vector2i) -> Node2D:
+	var blocks: Array[Array] = roof_blocks(shelter_block(built))
+	for k: int in blocks.size():
+		if blocks[k].has(cell):
+			return get_node_or_null(NodePath(SHELTER_NAME if k == 0 else "%s%d" % [SHELTER_NAME, k + 1])) as Node2D
+	return null
+
+
+## el-caserio: `cells` split into blocks of cells joined side to side or corner to corner, each block's
+## cells and the blocks themselves in reading order (the first cell of each block decides its place).
+static func roof_blocks(cells: Array[Vector2i]) -> Array[Array]:
+	var left: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in cells:
-		west = mini(west, cell.x)
-		east = maxi(east, cell.x)
-		back = mini(back, cell.y)
-	var shelter := scene.instantiate() as Node2D
-	shelter.name = SHELTER_NAME
-	shelter.position = Vector2((west + east + 1) * IslandLayout.TILE / 2.0, back * IslandLayout.TILE)
-	add_child(shelter)
+		left[cell] = true
+	var ordered: Array[Vector2i] = cells.duplicate()
+	ordered.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or a.y == b.y and a.x < b.x)
+	var blocks: Array[Array] = []
+	for start: Vector2i in ordered:
+		if not left.has(start):
+			continue
+		left.erase(start)
+		var block: Array[Vector2i] = [start]
+		var next: int = 0
+		while next < block.size():
+			var at: Vector2i = block[next]
+			next += 1
+			for dy: int in range(-1, 2):
+				for dx: int in range(-1, 2):
+					var near: Vector2i = at + Vector2i(dx, dy)
+					if left.has(near):
+						left.erase(near)
+						block.append(near)
+		block.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or a.y == b.y and a.x < b.x)
+		blocks.append(block)
+	return blocks
 
 
 ## el-hotel: the roofed cells the island's shelter building is drawn over: the shade block of its
@@ -175,9 +221,11 @@ func furnish(session: CoopSession) -> void:
 		bench.position = IslandLayout.cell_center(built.workbench)
 		session.add_child(bench)
 	_place_water_and_signs()
-	# el-faro (island-generation "POI fittings"): the wells and lookouts of the standing POIs.
+	# el-faro (island-generation "POI fittings"): the wells and lookouts of the standing POIs;
+	# el-hoyo-azul: a hole's dives.
 	# el-faro-apagado: those the island's chain variant lists stand broken (the dark lighthouse's well).
-	PoiFittings.furnish(session, built, null, ChainVariants.broken_poi_ids(layout))
+	# el-apagon: a generator (the resort's), its apagón rolled for this island of the run.
+	PoiFittings.furnish(session, built, null, ChainVariants.broken_poi_ids(layout), journey_index)
 	_place_palm_sync()
 	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
 	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)
@@ -206,6 +254,12 @@ func furnish(session: CoopSession) -> void:
 	# los-rayos (weather-daynight "Lightning comes with the storm key's storms"): a chain family that a
 	# lightning weather lists (the storm key) gets its keeper, which strikes on the host.
 	LightningKeeper.furnish(session, layout, built.size, journey_index, _chain_data())
+	# el-dron (island-generation "The drone over the far islands"): on a far or final island, when the
+	# drone's set piece rolls there (one stay in ten), its keeper, which flies it from the host.
+	DroneKeeper.furnish(session, built.size, journey_index, _chain_data())
+	# el-concurso (island-generation "The radio contest at El Loco's cave"): on the rocky key, when the
+	# contest's set piece rolls there (one stay in two), its keeper, which airs it from the host at night.
+	ConcursoKeeper.furnish(session, built, journey_index, _chain_data())
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
@@ -222,6 +276,9 @@ func furnish(session: CoopSession) -> void:
 	_place_raft_site()
 	# lo-pesao (island-generation "Heavy finds"): rolled after the island is built, by their keeper.
 	HeavyLoads.furnish(session, built, layout, journey_index)
+	# la-balsa-en-la-sala (island-generation "Set pieces on a drawn island"): the set pieces a drawn
+	# island names that stand this run (the village's living-room raft), each over its house.
+	SetPieceSites.furnish(session, self)
 	# An off-graph layout (the secret cay) never gets creatures (island-generation "Any handmade
 	# layout builds the island").
 	if with_creatures and not layout.off_graph:
@@ -712,6 +769,8 @@ func _on_weather_changed(weather_id: StringName) -> void:
 # A tied raft loses the tuning's damage down to its floor (the host's, sent with its state). An untied
 # one is smashed on every peer as a launch takes it (its job ends, a fresh build site takes its
 # place), and on the host its locker's stacks and the tuning's leftovers lie on the land round the site.
+# el-bote-amarrado: on the host, a carrier tied against the storm (the family's boat) that was not
+# tied is lost, on every peer through the island's routes.
 func _on_hurricane_came_in() -> void:
 	if not is_instance_valid(_session):
 		return
@@ -723,6 +782,9 @@ func _on_hurricane_came_in() -> void:
 				if node is Node2D and not node.is_queued_for_deletion() and CoopSession.of(node) == _session:
 					_session.show_kill((node as Node2D).global_position)
 					node.queue_free()
+		var routes := _session.get_node_or_null(NodePath(ROUTES_NAME)) as IslandRoutes
+		if routes != null:
+			routes.storm_came_in()
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME)) as Raft
 	if raft == null:
 		return

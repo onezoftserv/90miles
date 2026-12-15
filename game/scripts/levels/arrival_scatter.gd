@@ -83,7 +83,7 @@ static func is_wide(tiles: Vector2i) -> bool:
 
 ## The beach cells reachable on foot from `start` that hold nothing of the island's own (a palm,
 ## the raft site, a drinking spot, a sign, the hut, the workbench, a tide pool), by row and then
-## column.
+## column. la-boya: the buoy's steel deck is its beach (no other island has any).
 static func beach_cells(built: IslandLayout, start: Vector2i) -> Array[Vector2i]:
 	var furnished: Dictionary[Vector2i, bool] = {}
 	for list: Array[Vector2i] in [built.palms, built.drink_spots, built.hut_cells, built.tide_pools]:
@@ -95,7 +95,8 @@ static func beach_cells(built: IslandLayout, start: Vector2i) -> Array[Vector2i]
 		furnished[entry["cell"]] = true
 	var cells: Array[Vector2i] = []
 	for cell: Vector2i in built.reachable_from(start):
-		if built.terrain.cells.get(cell) == DataEnums.Terrain.BEACH and not furnished.has(cell):
+		var ground: Variant = built.terrain.cells.get(cell)
+		if (ground == DataEnums.Terrain.BEACH or ground == DataEnums.Terrain.STEEL_DECK) and not furnished.has(cell):
 			cells.append(cell)
 	cells.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.y < b.y or (a.y == b.y and a.x < b.x))
 	return cells

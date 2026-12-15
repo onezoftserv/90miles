@@ -150,12 +150,19 @@ enum ShapeTurns { ARC, HOOK, ESE }
 @export var shape_transpose: bool = false
 ## reef-shapes: the name of the shape family this chain copy was dealt (empty on a template).
 @export var shape_family_id: StringName = &""
+## la-boya (island-generation "The landing terrain"): the ground the party lands on and the raft site
+## stands on, beside shallows on the lee coast; beach on every island but the buoy (its steel deck).
+@export var landing_terrain: DataEnums.Terrain = DataEnums.Terrain.BEACH
 ## Beach cells where arrivals land.
 @export var landing_cell_count: int = 4
 ## Largest distance in tiles between any two landing cells.
 @export var landing_spread_tiles: int = 5
 ## Seconds a lone arrival walks to the raft site (min, max).
 @export var raft_site_walk_s: Vector2 = Vector2(0.5, 3.0)
+## la-boya: the raft site stands on a cell beside the shallows (the raft tied alongside the buoy), so
+## the raft's work point, on its landward side, never falls on the deck's middle where the mast stands.
+## Off on every other island, whose raft sites are drawn as before.
+@export var raft_site_beside_water: bool = false
 ## Seconds a lone arrival walks to the farthest land (min, max).
 @export var far_end_walk_s: Vector2 = Vector2(0.0, 60.0)
 ## POI id -> seconds a lone arrival walks to its anchor (min, max).

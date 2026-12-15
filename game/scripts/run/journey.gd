@@ -79,12 +79,32 @@ static func holds(index: int, id: StringName) -> bool:
 ## party chose before (Dungeon Crawl's `create_brentry`: the game's seed deals which branch pair a
 ## game sees). Run seed 0 (tests, dev scenes) is the island as drawn: the main line first, then the
 ## pool in order. A line's stop offers its main line alone; past the journey, nothing.
+## el-reparto: a chain two stops' pools hold is offered at one of them at most in a run. The stops are
+## dealt in order from the first, and a stop's deal leaves out every chain an earlier stop's deal
+## offered, unless it is the stop's own main line (Dungeon Crawl deals each branch one entry depth a
+## game). Still the seed and the index alone: a choice at one fork changes nothing a later one offers.
 static func offers(index: int, run_seed: int) -> Array[StringName]:
-	var main: StringName = island_id(index)
-	if main.is_empty():
+	if island_id(index).is_empty():
 		return []
+	var before: Array[StringName] = []
+	var dealt: Array[StringName] = []
+	for at: int in range(1, index + 1):
+		dealt = _deal(at, run_seed, before)
+		for option: StringName in dealt:
+			if not before.has(option):
+				before.append(option)
+	return dealt
+
+
+# The deal of the stop of `index` for `run_seed`, leaving out the chains in `before` (those earlier
+# stops' deals offered) but its own main line.
+static func _deal(index: int, run_seed: int, before: Array[StringName]) -> Array[StringName]:
+	var main: StringName = island_id(index)
 	var at := stop(index)
-	var choices: Array[StringName] = pool(index)
+	var choices: Array[StringName] = []
+	for option: StringName in pool(index):
+		if option == main or not before.has(option):
+			choices.append(option)
 	if at == null or choices.size() <= 1:
 		return [main]
 	var wanted: int = clampi(at.offered, 1, choices.size())

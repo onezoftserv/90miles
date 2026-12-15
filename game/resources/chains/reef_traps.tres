@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
 [ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="4_parajes"]
+[ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="5_variant"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -114,6 +115,29 @@ apart_tiles = 14
 keep_tiles = 5
 site_tiles = 6
 
+[sub_resource type="Resource" id="Resource_hoyo"]
+script = ExtResource("5_variant")
+id = &"hoyo"
+weight = 0.5
+name_es = "El hoyo azul"
+name_en = "The blue hole"
+description_es = "Un cayo de caliza con un hueco redondo en el medio, azul oscuro, que baja hasta el mar por debajo de la piedra. Ni una cueva pa' coger sombra. Los peces león se pasean por el borde y abajo, en el fondo, brilla un motor."
+description_en = "A limestone cay with a round hole in its middle, dark blue, going down to the sea under the rock. Not one cave to get out of the sun. Lionfish drift round its edge, and down at the bottom a motor shines."
+landing_line_es = "Mira eso: un hoyo azul en el medio del cayo. Ni una cueva pa' coger sombra... y allá abajo brilla algo."
+landing_line_en = "Look at that: a blue hole in the middle of the cay. Not one cave to get some shade... and something's shining down there."
+signature_poi_id = &"hoyo_azul"
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"hoyo_azul": Vector2(0, 60)
+})
+generation_overrides = Dictionary[StringName, Variant]({
+&"guaranteed_poi_ids": Array[StringName]([&"lobster_traps", &"flotsam_line", &"palm_grove", &"balsa_vacia"]),
+&"layout_rule": 7,
+&"poi_chances": Dictionary[StringName, float]({
+&"uvero": 0.5
+}),
+&"poi_count": Vector2i(5, 6)
+})
+
 [resource]
 script = ExtResource("1_chain")
 id = &"reef_traps"
@@ -179,3 +203,4 @@ ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwo
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
 parajes = SubResource("Resource_parajes")
+variants = Array[ExtResource("5_variant")]([SubResource("Resource_hoyo")])

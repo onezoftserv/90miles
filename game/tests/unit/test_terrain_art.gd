@@ -31,7 +31,8 @@ const LACE_LINES: int = 3
 const CORNER_SETS: Array[String] = ["sand", "dune", "brush"]
 const SHADE_SHEET: String = "res://assets/art/decals/shade.png"
 const PLAIN_SHEET: String = "res://assets/art/terrain/plain.png"
-const PLAIN_ROWS: int = 9
+## la-boya: the tenth row is the steel deck.
+const PLAIN_ROWS: int = 10
 ## The most full-tile variants a plain row has (the rock's), on columns 16 and after.
 const PLAIN_VARIANTS_MAX: int = 3
 const WATER_RAMPS: String = "res://assets/art/sea/water_ramps.png"
@@ -669,9 +670,10 @@ func test_the_tide_pool_is_irregular_with_a_few_stones_and_a_wet_sand_lip() -> v
 ## SEAM_REACH pixels on the opposite edge. The pack's own rock, shingle, cliff, reef flat and
 ## coral tiles hold a texel or two that meets its match two pixels along. The cliff (a ledge per
 ## cell: a lit lip on top, a dark foot) and the wreck interior (planks: a board's lit top under the
-## seam of the cell above) are bands across the tile, so only their east edge is checked.
-const SEAM_REACH: Dictionary[int, int] = {0: 2, 1: 2, 2: 2, 3: 1, 4: 1, 5: 2, 6: 2, 7: 1, 8: 1}
-const BANDED_ROWS: Array[int] = [2, 8]
+## seam of the cell above) are bands across the tile, so only their east edge is checked. la-boya:
+## the steel deck is the planks recoloured into plates (its rust on their knots), banded the same.
+const SEAM_REACH: Dictionary[int, int] = {0: 2, 1: 2, 2: 2, 3: 1, 4: 1, 5: 2, 6: 2, 7: 1, 8: 1, 9: 1}
+const BANDED_ROWS: Array[int] = [2, 8, 9]
 
 
 func test_each_plain_full_tile_is_seamless() -> void:
@@ -935,7 +937,7 @@ func test_each_land_terrain_has_a_tile_in_the_terrain_art_data() -> void:
 				assert_not_null(source, "%s on %s at %s has a source" % [label, layer, at])
 				if source != null:
 					assert_true(source.has_tile(tile[&"atlas"]), "%s on %s at %s: tile %s" % [label, layer, at, tile[&"atlas"]])
-	assert_eq(land, 12, "twelve land kinds")
+	assert_eq(land, 13, "thirteen land kinds (la-boya: the steel deck)")
 
 
 func test_the_three_water_kinds_have_their_own_depth_step() -> void:

@@ -1205,7 +1205,8 @@ class BuildTests(unittest.TestCase):
             self.assertIn(relative.split("/")[0], terrain.DOWNLOAD_FOLDERS)
         self.assertEqual([entry["id"] for entry in recipe["sets"]], ["sand", "dune", "brush"])
         self.assertEqual([row["id"] for row in recipe["plain"]["rows"]],
-                         ["rock", "shingle", "cliff", "hammock", "casuarina", "reef_flat", "coral", "mangrove", "wreck_interior"])
+                         ["rock", "shingle", "cliff", "hammock", "casuarina", "reef_flat", "coral", "mangrove", "wreck_interior",
+                          "steel_deck"])
         self.assertEqual(recipe["shade"]["shape"], "sand")
 
     def test_the_tracked_brush_has_four_hand_drawn_variants_not_mirrors(self):

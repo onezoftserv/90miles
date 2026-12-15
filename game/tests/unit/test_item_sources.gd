@@ -184,19 +184,33 @@ func test_the_sandbar_floor_is_found() -> void:
 func _from_islands(found: Dictionary[StringName, String], early: bool) -> void:
 	for island_id: StringName in _content.list_ids(&"islands"):
 		var island := _content.get_entry(&"islands", island_id) as IslandLayoutData
-		if island == null or (early and island.workbench_glyph.is_empty()):
+		if island == null:
 			continue
-		var where: String = "island %s" % island_id
-		for glyph: IslandGlyphData in island.pickups:
-			if glyph != null and glyph.count > 0:
-				_add(found, glyph.item_id, where + " pick-up")
-		_add(found, island.chest_item_id, where + " chest")
-		if island.coconut_total > 0:
-			_add(found, Palm.COCONUT_ID, where + " palms")
-		_add_effects(found, island.climb_effects, where + " palm climb")
-		_add_effects(found, island.drink_effects, where + " drink")
-		for route_id: StringName in island.route_ids:
-			_offered_routes[route_id] = true
+		_from_layout(found, island, "island %s" % island_id, early)
+		# el-caserio: a hand-drawn island's variant is drawn whole in its place (the coast cay's fishing
+		# village), with pick-ups, drink and route rows of its own.
+		for variant: ChainVariantData in island.variants:
+			if variant != null and variant.weight > 0.0 and variant.layout != null:
+				_from_layout(found, variant.layout, "island %s's %s" % [island_id, variant.id], early)
+
+
+func _from_layout(found: Dictionary[StringName, String], island: IslandLayoutData, where: String, early: bool) -> void:
+	if early and island.workbench_glyph.is_empty():
+		return
+	for glyph: IslandGlyphData in island.pickups:
+		if glyph != null and glyph.count > 0:
+			_add(found, glyph.item_id, where + " pick-up")
+	_add(found, island.chest_item_id, where + " chest")
+	if island.coconut_total > 0:
+		_add(found, Palm.COCONUT_ID, where + " palms")
+	_add_effects(found, island.climb_effects, where + " palm climb")
+	_add_effects(found, island.drink_effects, where + " drink")
+	for route_id: StringName in island.route_ids:
+		_offered_routes[route_id] = true
+	# The island's own route rows (Ramón's cove, el-caserio's almendrón), each offered on some seeds.
+	for entry: ChainRouteEntryData in island.route_rows:
+		if entry != null and (entry.guaranteed or (entry.chance > 0.0 and entry.weight > 0.0)):
+			_offered_routes[entry.route_id] = true
 
 
 ## las-prendas: the parajes that dress a run's islands (los-parajes, parajes-del-arrecife) lay their
