@@ -8,6 +8,10 @@ const PATH: String = "res://resources/cutter_tuning.tres"
 
 ## The acts (0-based, Journey.act) whose closing crossing meets the cutter.
 @export var acts: PackedInt32Array = PackedInt32Array([0])
+## la-lancha-de-las-seis (crossing "The radio brings the cutter"): run flags that radio the cutter (a
+## passing boat's report, PatrolData.report_flag). The next crossing launched while one is set meets
+## the cutter whatever act it closes, and that launch spends them all.
+@export var radio_flags: Array[StringName] = []
 ## Where in the crossing the sweep would rather start, as a share of its length; the nearest time
 ## whose window fits is taken.
 @export_range(0.0, 1.0) var at_share: float = 0.45
@@ -61,6 +65,24 @@ static func standard() -> CutterTuning:
 		if _standard == null:
 			_standard = CutterTuning.new()
 	return _standard
+
+
+## la-lancha-de-las-seis: whether `record` holds a report that radios the cutter.
+func radioed(record: RunRecord) -> bool:
+	if record == null:
+		return false
+	for id: StringName in radio_flags:
+		if record.has_flag(id):
+			return true
+	return false
+
+
+## Host, la-lancha-de-las-seis: a crossing launched, so every report is spent.
+func spend_radio(record: RunRecord) -> void:
+	if record == null:
+		return
+	for id: StringName in radio_flags:
+		record.clear_flag(id)
 
 
 ## Seconds the cutter's window spans: from its warning to after the chase.
