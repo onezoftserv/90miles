@@ -95,6 +95,9 @@ var boosts_applied: bool = false
 ## los-puntos: the downed seconds the boosts add (Experiencia.apply_to adds them to the level's).
 var boost_downed_s: float = 0.0
 var interaction_hold: InteractionHold = InteractionHold.new()
+## faena-ajena: this player's timed hold as the host last sent it (PlayerNet.net_work), on a client.
+## Drawing only; the host and a solo player read `interaction_hold` itself.
+var work_shown: WorkShown = WorkShown.new()
 ## tool-verbs (player-movement "The tool in hand"): the inventory slot whose item is in hand, the
 ## one selected on this player's strip; -1 for none (a body with no HUD). The host's copy comes from
 ## `CoopSession.request_hold`; it decides the verb, the hold and the wear of an interaction.
@@ -200,6 +203,15 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 	_move(velocity * delta)
 	if stepped_from != NO_STEP:
 		_check_fall(stepped_from)
+
+
+## faena-ajena: how far along this player's timed hold is, 0 to 1, or -1 when none is under way. Where
+## the world is authoritative (solo, the host) it is the hold itself; on a client, what the host sent.
+func work_fraction() -> float:
+	var live: float = WorkShown.hold_fraction(interaction_hold, self)
+	if live >= 0.0:
+		return live
+	return work_shown.fraction()
 
 
 ## The spot meter as a fraction of this player's spot time, 0 to 1 (the HUD's open eye).

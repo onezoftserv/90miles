@@ -16,6 +16,8 @@ const SHADOW_FIELDS: Array[String] = [
 	# guardacostas-stealth: the spot meter as a fraction, every peer shows the open eye.
 	"PlayerNet:net_spot",
 	"PlayerNet:net_stealth",
+	# faena-ajena (2026-12-14): the player's timed hold, so every peer sees a teammate's work.
+	"PlayerNet:net_work",
 	# survival-meters values the client only shows (energy travels as net_energy, because the
 	# client's prediction spends it).
 	# hud-clarity: the bleeding time, so a client's "Sangrando" bar drains with the host's.

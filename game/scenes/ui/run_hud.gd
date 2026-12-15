@@ -242,7 +242,7 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	session.player_spawned.connect(func(peer_id: int, _body: PlayerBody) -> void: _follow(peer_id))
 	session.roster_updated.connect(_rename_tags)
 	session.player_rebound.connect(_on_player_rebound)
-	marks.bind(session)
+	marks.bind(session, local_peer)
 	patrol_horizon.avoid = top_window_rects
 	patrol_horizon.bind(session, local_peer_id)
 	site_arrow.session = session
