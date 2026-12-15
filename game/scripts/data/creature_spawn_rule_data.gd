@@ -59,6 +59,9 @@ enum Anchor {
 @export var island_indices: Array[int] = []
 ## false means it spawns but ignores players (lighthouse dawn patrol).
 @export var hostile: bool = true
+## ladrones-de-pesca: true rolls its chance, count and spots from its own dice (the run seed, the
+## island and the creature id), so adding the creature moves no other creature's roll.
+@export var own_dice: bool = false
 
 
 func get_reference_fields() -> Dictionary[StringName, StringName]:
