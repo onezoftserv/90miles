@@ -394,6 +394,26 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "pelican",
+      "size": [192, 16],
+      "cell": [24, 16],
+      "layers": [
+        {"hand": "pelican.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "rabihorcado",
+      "size": [192, 16],
+      "cell": [24, 16],
+      "layers": [
+        {"hand": "rabihorcado.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

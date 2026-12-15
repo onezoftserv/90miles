@@ -17,6 +17,13 @@ extends Node
 ##
 ## Each peer draws its own player's closed eyes with the ScreenFade and the RestOverlay, and a mark
 ## over every resting body. Drawing never changes what the host does.
+##
+## la-cama (survival-meters "A day in the family's bed"): a bed (a POI's BedData, stood as a Bed) lies a
+## player down at any hour, in a fourth state, BED, once the host lets them (`lie_in_bed`): not while
+## the island's hurricane is warned or blowing, under a threat, or with an empty thirst. They sleep until
+## they have slept the bed's whole day (its `day_s` of the clock, added up over the stay), cared for
+## (their thirst and hunger hold: the body's MeterContext), and then the host restores everything on
+## their body (`SurvivalMeters.restore_all`) and gets them up. They count as asleep for the faster pace.
 
 ## Every peer: who rests changed (the party count with it).
 signal rest_changed
@@ -27,6 +34,8 @@ enum State {
 	AWAKE,
 	SIESTA,
 	SLEEP,
+	## la-cama: asleep in a bed, at any hour (PlayerBody.REST_BED by value).
+	BED,
 }
 
 ## Why a player could not lie down, or what woke them. Each has its line in hud_text.tres.
@@ -44,6 +53,10 @@ enum Note {
 	WOKE_SIESTA,
 	WOKE_DAWN,
 	WOKE_RESTED,
+	## la-cama: the bed refused while the island's hurricane is warned or blowing, and the waking after
+	## a whole day in it.
+	BED_STORM,
+	WOKE_BED,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -70,8 +83,10 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_SIESTA: &"rest_woke_siesta",
 	Note.WOKE_DAWN: &"rest_woke_dawn",
 	Note.WOKE_RESTED: &"rest_woke_rested",
+	Note.BED_STORM: &"rest_bed_storm",
+	Note.WOKE_BED: &"rest_woke_bed",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until"]
 
 var tuning: RestTuning = RestTuning.standard()
 ## This peer's screen fade (the shell's). Found by itself when not given; none in a bare test.
@@ -80,6 +95,12 @@ var overlay: RestOverlay = null
 ## Host: whether a threat that wakes the party is under way (a raid's warning or march, a squad
 ## landing). The default asks the island's creature spawner.
 var threat_source: Callable = Callable()
+## la-cama: Host: whether the island's hurricane is warned or blowing (the bed is closed then). The
+## default asks the island's HurricaneKeeper.
+var storm_source: Callable = Callable()
+## la-cama: this peer: the time of day (seconds since dawn) its own player gets up from a bed, as the
+## host last said; below 0, none.
+var bed_until_s: float = -1.0
 ## Host: how fast the simulation runs now (1 or `sleep_rate`). The default sets the engine's time
 ## scale, which every host timer, the clock and the physics steps follow.
 var rate_sink: Callable = _set_engine_rate
@@ -99,6 +120,10 @@ var _states: Dictionary[int, int] = {}
 ## Host: seconds of this night each peer has slept, and each resting peer's health a step ago.
 var _slept_s: Dictionary[int, float] = {}
 var _health: Dictionary[int, float] = {}
+## la-cama: Host: the seconds each peer has slept in a bed this stay (they add up; a whole day restores
+## and starts again from 0), and the bed each bed sleeper lies in.
+var _bed_s: Dictionary[int, float] = {}
+var _bed_of: Dictionary[int, BedData] = {}
 var _night: bool = false
 var _dirty: bool = false
 ## This peer: whether its player's eyes are closed by us, and the hint's clock.
@@ -226,6 +251,18 @@ func count_text() -> String:
 	return _texts().line(&"rest_count", CoopSession.locale_of(_session)) % [asleep, needed]
 
 
+## la-cama: the line under a bed sleeper's title: when they get up ("Te levantas a las 14:00"), with the
+## party's count after it in co-op; "" before the host has said.
+func bed_text(locale: String) -> String:
+	var parts: PackedStringArray = []
+	if bed_until_s >= 0.0:
+		parts.append(_texts().line(&"rest_bed_until", locale) % clock_text(bed_until_s))
+	var count: String = count_text()
+	if not count.is_empty():
+		parts.append(count)
+	return " · ".join(parts)
+
+
 # --- the host ---------------------------------------------------------------------------------------
 
 @rpc("any_peer", "call_local", "reliable")
@@ -271,11 +308,46 @@ func wake_for(peer: int, why: Note) -> void:
 		return
 	_states.erase(peer)
 	_health.erase(peer)
+	_bed_of.erase(peer)
 	_dirty = true
 	if why != Note.NONE:
 		_tell(peer, why)
 	woke.emit(peer, why)
 	_share()
+
+
+## la-cama: Host: `peer`'s player lies down in `bed` if they may, at any hour. Returns Note.NONE when
+## they did (or already lay in a bed), else why not, which they are told; nothing changes then. The
+## refusals in order: they cannot act at all (NOT_TIME, told nothing), the island's hurricane is warned
+## or blowing (BED_STORM), a threat is under way (THREAT), their thirst is empty (THIRST).
+func lie_in_bed(peer: int, bed: BedData) -> Note:
+	var body := _body(peer)
+	if body == null or bed == null or not _can_act(peer, body):
+		return Note.NOT_TIME
+	if _states.get(peer, State.AWAKE) == State.BED:
+		return Note.NONE
+	var why: Note = Note.NONE
+	if _storm():
+		why = Note.BED_STORM
+	elif _threat():
+		why = Note.THREAT
+	elif body.meters.thirst <= 0.0:
+		why = Note.THIRST
+	if why != Note.NONE:
+		_tell(peer, why)
+		return why
+	_states[peer] = State.BED
+	_bed_of[peer] = bed
+	_health[peer] = body.meters.health
+	_dirty = true
+	_tell_until(peer)
+	_share()
+	return Note.NONE
+
+
+## la-cama: Host: the seconds `peer` has slept in a bed this stay, toward its whole day.
+func slept_in_bed_s(peer: int) -> float:
+	return _bed_s.get(peer, 0.0)
 
 
 ## One host step: wakes whoever must wake, gives the siesta its energy and thirst, counts the
@@ -291,7 +363,7 @@ func step(delta: float) -> void:
 		_step_peer(peer, delta)
 	if _sleepers() > 0 and _threat():
 		for peer: int in _states.keys():
-			if _states[peer] == State.SLEEP:
+			if _states[peer] == State.SLEEP or _states[peer] == State.BED:
 				wake_for(peer, Note.WOKE_THREAT)
 	_share()
 	_set_rate(tuning.sleep_rate if _all_asleep() else 1.0)
@@ -320,6 +392,9 @@ func _step_peer(peer: int, delta: float) -> void:
 	if body.intent.direction != Vector2.ZERO or body.intent.interact_held or body.intent.run:
 		wake_for(peer, Note.NONE)
 		return
+	if _states[peer] == State.BED:
+		_step_bed(peer, body, delta)
+		return
 	if body.meters.thirst <= 0.0:
 		wake_for(peer, Note.THIRST)
 		return
@@ -339,6 +414,23 @@ func _step_peer(peer: int, delta: float) -> void:
 		return
 	_slept_s[peer] = _slept_s.get(peer, 0.0) + delta
 	_heal(body, delta)
+
+
+# la-cama: one host step of a day in a bed: neither the hour, nor a fire, nor an empty meter gets them
+# up. A whole day slept (added up over the stay) restores everything, sets the bed's flag and gets
+# them up; the count starts again from 0.
+func _step_bed(peer: int, body: PlayerBody, delta: float) -> void:
+	var slept: float = _bed_s.get(peer, 0.0) + delta
+	var bed: BedData = _bed_of.get(peer, null)
+	if bed == null or slept < bed.day_s - SLEPT_EPSILON_S:
+		_bed_s[peer] = slept
+		return
+	_bed_s[peer] = 0.0
+	body.meters.restore_all()
+	_health[peer] = body.meters.health
+	if not bed.slept_flag.is_empty() and _session != null and _session.run_record != null:
+		_session.run_record.set_flag(bed.slept_flag)
+	wake_for(peer, Note.WOKE_BED)
 
 
 # dayana: a companion who heals (Dayana, HEAL_PER_NIGHT) tends a resting player within her range:
@@ -402,7 +494,9 @@ func _party() -> Array[int]:
 func _sleepers() -> int:
 	var count: int = 0
 	for peer: int in _party():
-		if _states.get(peer, State.AWAKE) == State.SLEEP:
+		# la-cama: a player in a bed sleeps too, at any hour.
+		var state: int = _states.get(peer, State.AWAKE)
+		if state == State.SLEEP or state == State.BED:
 			count += 1
 	return count
 
@@ -416,6 +510,14 @@ func _threat() -> bool:
 	if threat_source.is_valid():
 		return bool(threat_source.call())
 	return island_threat(_session)
+
+
+# la-cama D5: whether the island's hurricane is warned or blowing.
+func _storm() -> bool:
+	if storm_source.is_valid():
+		return bool(storm_source.call())
+	var keeper := HurricaneKeeper.of(_session) if _session != null else null
+	return keeper != null and keeper.sea_closed()
 
 
 ## Whether `session`'s island has a raid warned or marching, or a patrol's squad out (rowing in,
@@ -500,6 +602,20 @@ func _tell(peer: int, note: Note) -> void:
 		receive_note.rpc_id(peer, note)
 
 
+# la-cama: Host: `peer`'s player hears when they will get up from the bed: the time of day the rest of
+# their day in it ends at (the clock runs the same at any pace, so the hour holds).
+func _tell_until(peer: int) -> void:
+	var bed: BedData = _bed_of.get(peer, null)
+	if bed == null or _session == null:
+		return
+	var left_s: float = maxf(bed.day_s - _bed_s.get(peer, 0.0), 0.0)
+	var until_s: float = fposmod(_session.climate.time_of_day_s + left_s, DayClock.DAY_S)
+	if peer == _local_id():
+		bed_until_s = until_s
+	elif multiplayer.get_peers().has(peer):
+		receive_bed_until.rpc_id(peer, until_s)
+
+
 func _sender() -> int:
 	var sender: int = multiplayer.get_remote_sender_id()
 	return HOST_ID if sender == 0 else sender
@@ -519,6 +635,21 @@ func receive_note(note: int) -> void:
 		show_note(note)
 
 
+## la-cama: this peer's player gets up from the bed at `until_s` (seconds since dawn), as the host says.
+@rpc("authority", "call_remote", "reliable")
+func receive_bed_until(until_s: float) -> void:
+	if multiplayer.get_remote_sender_id() == HOST_ID and until_s >= 0.0 and until_s < DayClock.DAY_S:
+		bed_until_s = until_s
+
+
+## la-cama: "14:00" for `time_of_day_s` seconds since dawn on the one clock (dawn is 06:00, 30 s an hour).
+static func clock_text(time_of_day_s: float) -> String:
+	var at: float = fposmod(time_of_day_s, DayClock.DAY_S)
+	var hour: int = (DayClock.DAWN_HOUR + int(at / DayClock.HOUR_S)) % 24
+	var minute: int = int(fmod(at, DayClock.HOUR_S) * 2.0)
+	return "%02d:%02d" % [hour, minute]
+
+
 ## Who rests, as the host says: `peers` and their `states` side by side, and the party count. A list
 ## that does not pair up, or a state that is none, is dropped.
 func apply_rest(peers: PackedInt32Array, states: PackedByteArray, sleeping: int, party: int) -> void:
@@ -526,9 +657,12 @@ func apply_rest(peers: PackedInt32Array, states: PackedByteArray, sleeping: int,
 		return
 	var next: Dictionary[int, int] = {}
 	for index: int in peers.size():
-		if states[index] == State.SIESTA or states[index] == State.SLEEP:
+		if states[index] == State.SIESTA or states[index] == State.SLEEP or states[index] == State.BED:
 			next[peers[index]] = states[index]
 	_states = next
+	# la-cama: up from the bed (or never in it), no hour to get up at.
+	if _states.get(_local_id(), State.AWAKE) != State.BED:
+		bed_until_s = -1.0
 	asleep = clampi(sleeping, 0, NetPeers.MAX_PLAYERS)
 	needed = clampi(party, 0, NetPeers.MAX_PLAYERS)
 	if _session != null:
@@ -574,11 +708,14 @@ func _draw_local(delta: float) -> void:
 		var screen := _fade()
 		if screen != null:
 			# Asked again every frame: the fade's safety time never opens a sleeper's eyes.
-			screen.fade_out(tuning.sleep_color if state == State.SLEEP else tuning.siesta_color, tuning.close_eyes_s)
+			screen.fade_out(tuning.siesta_color if state == State.SIESTA else tuning.sleep_color, tuning.close_eyes_s)
 			_holding_fade = true
 		if overlay != null:
-			var title: StringName = &"rest_sleep" if state == State.SLEEP else &"rest_siesta"
-			overlay.show_resting(_texts().line(title, locale), count_text() if state == State.SLEEP else "", _texts().line(&"rest_get_up", locale))
+			if state == State.BED:
+				overlay.show_resting(_texts().line(&"rest_bed", locale), bed_text(locale), _texts().line(&"rest_get_up", locale))
+			else:
+				var title: StringName = &"rest_sleep" if state == State.SLEEP else &"rest_siesta"
+				overlay.show_resting(_texts().line(title, locale), count_text() if state == State.SLEEP else "", _texts().line(&"rest_get_up", locale))
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:
 		_open_eyes()

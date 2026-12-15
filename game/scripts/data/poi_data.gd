@@ -168,6 +168,9 @@ enum Vantage {
 ## el-apagon (island-generation "The resort's generator"): the generator that stands on this POI (the
 ## resort's generator shed), started with a fuel item and lighting a place while it runs; null, none.
 @export var generator: GeneratorData = null
+## la-cama (island-generation "A bed in a house"): the bed that stands on this POI (the family's house),
+## where a player sleeps a whole day and gets up restored; null, none.
+@export var bed: BedData = null
 
 @export_group("Services")
 ## Services offered; STORM_SHELTER is the only home of hurricane shelter.

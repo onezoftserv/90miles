@@ -64,6 +64,21 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_variant_overrides(where, data))
 		errors.append_array(_check_set_pieces(catalog, where, data))
 		errors.append_array(_check_generator(catalog, where, data))
+		errors.append_array(_check_bed(where, data))
+	return errors
+
+
+# la-cama (content-data "Bed data"): a POI's bed takes some time to lie down in and a whole day of
+# some seconds to sleep.
+static func _check_bed(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null or poi.bed == null:
+		return errors
+	if poi.bed.day_s <= 0.0:
+		errors.append("%s: its bed's day is not positive (day_s)" % where)
+	if poi.bed.hold_s <= 0.0:
+		errors.append("%s: its bed's hold is not positive (hold_s)" % where)
 	return errors
 
 
