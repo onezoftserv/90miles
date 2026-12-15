@@ -146,6 +146,16 @@
       "outline": "#000000"
     },
     {
+      "id": "lancha_lancheros",
+      "size": [128, 24],
+      "cell": [64, 24],
+      "layers": [
+        {"hand": "lancha_lancheros.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "turtle",
       "size": [224, 24],
       "cell": [32, 24],
