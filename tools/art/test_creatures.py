@@ -174,7 +174,7 @@ class CreatureArtTest(unittest.TestCase):
             "fisherman_dog", "fishing_boat", "gull_colony", "hormigas", "hutia", "iguana", "jejenes", "land_crab",
             "manzanillo_arbol", "morena", "mosquitos", "patrol_boat", "perro_jibaro", "picua", "platino", "raya",
             "reef_shark", "seagull",
-            "seagull_flight", "serpiente", "stray_dog", "turtle", "wreck",
+            "seagull_flight", "serpiente", "stray_dog", "tiburon_toro", "turtle", "wreck",
         ])
 
 

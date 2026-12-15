@@ -138,6 +138,31 @@ func players() -> Array[PlayerBody]:
 	return found
 
 
+## la-desembocadura (creatures-ai "Shark targeting"): how many others keep `body` company: the other
+## living players in play and the party's living companion bodies (CompanionState.GROUP, `alive`) of
+## `body`'s session within `radius_tiles` of it. Host only, as the brains that ask are.
+func company_near(body: PlayerBody, radius_tiles: float) -> int:
+	if body == null or not is_instance_valid(body):
+		return 0
+	var reach: float = radius_tiles * CreatureNav.TILE
+	var count: int = 0
+	for other: PlayerBody in players():
+		if other != body and other.global_position.distance_to(body.global_position) <= reach:
+			count += 1
+	if not body.is_inside_tree():
+		return count
+	var session := CoopSession.of(body)
+	for node: Node in body.get_tree().get_nodes_in_group(CompanionState.GROUP):
+		var companion := node as Node2D
+		if companion == null or companion.is_queued_for_deletion() or not companion.get(&"alive"):
+			continue
+		if session != null and not session.is_ancestor_of(companion):
+			continue
+		if companion.global_position.distance_to(body.global_position) <= reach:
+			count += 1
+	return count
+
+
 ## tuning-pass-1: the players a land or raid crab may go for, pinch or rob: `players()` without the
 ## ones a squad holds (a captive led to the dinghy or sitting in it, one aboard the boat) or took.
 ## They cannot walk away, so a crab leaves them alone.

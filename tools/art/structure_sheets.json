@@ -3032,6 +3032,27 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/lancha_de_pasaje.png",
+      "frame": [
+        48,
+        32
+      ],
+      "frames": [
+        [
+          {
+            "hand": "lancha_de_pasaje.png",
+            "rect": [
+              0,
+              0,
+              48,
+              32
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

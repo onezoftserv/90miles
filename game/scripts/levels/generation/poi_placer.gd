@@ -397,6 +397,9 @@ func _placement_fits(placement: DataEnums.Placement, cell: Vector2i, offshore_ti
 			return terrain[i] == T.MANGROVE and _beside(cell, [T.SHALLOWS])
 		DataEnums.Placement.CHANNEL:
 			return is_land(cell) and _beside_inner_water(cell)
+		# la-desembocadura: on land beside brackish water (the river mouth's launch on the river's bank).
+		DataEnums.Placement.LAGOON_EDGE:
+			return is_land(cell) and _beside(cell, [T.BRACKISH])
 		# la-piedra: on the cliff tops (the cairn, the bird colony).
 		DataEnums.Placement.CLIFF_TOP:
 			return terrain[i] == T.CLIFF
@@ -418,13 +421,14 @@ func _to_land_at(i: int) -> int:
 
 
 # el-manglar: whether a shallows cell orthogonally beside `cell` lies more than CHANNEL_FROM_SEA
-# tiles (Chebyshev) from deep water.
+# tiles (Chebyshev) from deep water. la-desembocadura: a brackish cell (the river) counts as a
+# shallows cell does; an island with no brackish water places as before.
 func _beside_inner_water(cell: Vector2i) -> bool:
 	if _to_deep.is_empty():
 		_to_deep = grid.chebyshev_from(grid.mask_of(terrain, [T.DEEP]))
 	for step: Vector2i in IslandGrid.ORTHOGONAL:
 		var next: Vector2i = cell + step
-		if grid.has(next) and _at(next) == T.SHALLOWS and _to_deep[grid.index_of(next)] > CHANNEL_FROM_SEA:
+		if grid.has(next) and (_at(next) == T.SHALLOWS or _at(next) == T.BRACKISH) and _to_deep[grid.index_of(next)] > CHANNEL_FROM_SEA:
 			return true
 	return false
 

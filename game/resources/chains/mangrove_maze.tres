@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="4_variant"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -61,6 +62,24 @@ apart_tiles = 16
 group = &"raices"
 respawn = 1
 party_scaling_per_extra_player = 0.8
+
+[sub_resource type="Resource" id="Resource_rio"]
+script = ExtResource("4_variant")
+id = &"rio"
+weight = 0.5
+name_es = "La desembocadura"
+name_en = "The river mouth"
+description_es = "Un cayo de mangle con un río de verdad: agua carmelita que sale al mar por el la'o de afuera, y por ella suben y bajan los tiburones toro. En el fango de la boca quedó varada una lancha de pasaje con los salvavidas a bordo, y río arriba hay un esquife virao."
+description_en = "A mangrove key with a real river: brown water running out to sea on the far side, and bull sharks swim up and down it. A passenger launch ran aground in the mud at its mouth with its life vests still aboard, and upriver lies a skiff on its side."
+landing_line_es = "Huele a fango de río... Este cayo tiene río, y donde hay río hay toro. En esa agua nadie se mete solo."
+landing_line_en = "Smells like river mud... This key has a river, and where there's a river there's a bull shark. Nobody goes in that water alone."
+signature_poi_id = &"lancha_de_pasaje"
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"lancha_de_pasaje": Vector2(10, 45)
+})
+generation_overrides = Dictionary[StringName, Variant]({
+&"layout_rule": 5
+})
 
 [resource]
 script = ExtResource("1_chain")
@@ -121,3 +140,4 @@ creature_types_per_island = Vector2i(1, 2)
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood"), SubResource("Resource_driftwood_roots")])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
+variants = Array[ExtResource("4_variant")]([SubResource("Resource_rio")])

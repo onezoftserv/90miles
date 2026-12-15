@@ -42,6 +42,10 @@ const DISCOVER_EVERY_S: float = 1.0
 const SEEN_CONFIRM_S: float = 6.0
 ## Cells (4-neighbour steps) apart two sightings keep.
 const SIGHTING_APART_TILES: int = 4
+## The sea's water, where a sighting's carrier floats.
+const SEA_WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS]
+## la-desembocadura: where a carrier placed from its starter POI may float (the skiff on the river).
+const STARTER_WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH]
 ## el-nido: mixed into the island's seed so the nest's roll follows no other system's.
 const NEST_SALT: int = 0x6e1d0
 ## el-nido: the nest lies on beach at least this many tiles (Chebyshev) from any water, above the
@@ -168,7 +172,10 @@ func place_sightings(terrain: TerrainQuery, size: Vector2i, near: Vector2i, star
 		if route.starter_kind != RouteData.StarterKind.SIGHTING or sightings.has(route.id):
 			continue
 		var from: Vector2i = starts.get(route.id, near)
-		var cell: Vector2i = shore_water_cell(terrain, size, from, taken)
+		# la-desembocadura: a carrier placed from its starter POI (the skiff beside the river) may float on
+		# brackish water; the others keep to the sea's.
+		var kinds: Array[DataEnums.Terrain] = STARTER_WATER if starts.has(route.id) else SEA_WATER
+		var cell: Vector2i = shore_water_cell(terrain, size, from, taken, kinds)
 		if cell.x < 0:
 			continue
 		taken.append(cell)
@@ -394,20 +401,21 @@ func _set_spurned(route_id: StringName) -> void:
 		sighting.set_spurned(true)
 
 
-## The water cell (deep or shallows) of a `size` grid nearest to `near` with a land cell beside it
-## (4-neighbours), at least SIGHTING_APART_TILES from every cell of `taken`; (-1, -1) when none.
-static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i]) -> Vector2i:
+## The water cell (of `kinds`: deep or shallows unless told) of a `size` grid nearest to `near` with a
+## cell of no such kind beside it (4-neighbours: its shore), at least SIGHTING_APART_TILES from every
+## cell of `taken`; (-1, -1) when none.
+static func shore_water_cell(terrain: TerrainQuery, size: Vector2i, near: Vector2i, taken: Array[Vector2i], kinds: Array[DataEnums.Terrain] = SEA_WATER) -> Vector2i:
 	var best := Vector2i(-1, -1)
 	var best_d: int = -1
 	for y: int in size.y:
 		for x: int in size.x:
 			var cell := Vector2i(x, y)
-			if not _is_water(terrain.terrain_at(cell)):
+			if not kinds.has(terrain.terrain_at(cell)):
 				continue
 			var shore: bool = false
 			for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 				var side := cell + step
-				if side.x >= 0 and side.y >= 0 and side.x < size.x and side.y < size.y and not _is_water(terrain.terrain_at(side)):
+				if side.x >= 0 and side.y >= 0 and side.x < size.x and side.y < size.y and not kinds.has(terrain.terrain_at(side)):
 					shore = true
 					break
 			if not shore:
