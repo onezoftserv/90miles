@@ -1728,7 +1728,7 @@ The storm key (`storm_family`) SHALL list the variant `hotel` with weight 0.5 ag
 - **THEN** the hotel comes on 25% to 42% of them and the standard on the rest
 
 ### Requirement: What the hotel holds instead of the family
-On the hotel Rosita and her family SHALL NOT stand, so the weather window's countdown and each player's own warning line tell the storm. Its own POIs are the old swimming pool and the generator shed (2 to 4 55-gallon drums and 1 or 2 fuel jugs). It offers 3 to 4 routes: the raft and the tarp sail always, Papo's launch at half as on the standard, and the almendrón (weight 0.8) and the board (1.0) rolled. The rest is the standard's. Exactly 1 player can still build a raft.
+On the hotel Rosita and her family SHALL NOT stand, so the weather window's countdown and each player's own warning line tell the storm. Its own POIs are the old swimming pool and the generator shed (2 to 4 55-gallon drums, 1 or 2 fuel jugs and, half the time, a botija: la-botija, as `docs/ISLANDS.md` §7's escape routes give it). It offers 3 to 4 routes: the raft and the tarp sail always, Papo's launch at half as on the standard, and the almendrón (weight 0.8) and the board (1.0) rolled. The rest is the standard's. Exactly 1 player can still build a raft.
 
 #### Scenario: Solo, landing at the hotel
 - **GIVEN** exactly one offline player whose run's storm key draws the hotel
@@ -1739,6 +1739,11 @@ On the hotel Rosita and her family SHALL NOT stand, so the weather window's coun
 - **GIVEN** the shipped `storm_family` chain with the hotel pinned
 - **WHEN** island 5 is generated for run seeds 1 to 40
 - **THEN** none uses the chain's fallback island, every one holds the shell, the pool and the generator shed inside their walk bands, and each offers 3 or 4 routes with the raft and the tarp sail among them (2, only when a rolled route's starter finds no place)
+
+#### Scenario: The shed's botija comes half the time
+- **GIVEN** the shipped `storm_family` chain with the hotel pinned
+- **WHEN** island 5 is generated for run seeds 1 to 80
+- **THEN** the generator shed holds a botija on 30% to 70% of them, and never more than one
 
 ### Requirement: The resort's pool
 The hotel's swimming pool SHALL be a fresh-water source drawn at the pool itself, not lying as a pick-up. A player who holds interact at the pool for 1 s takes one cup of pool water into their inventory (a player with no room takes nothing), and can draw the next at once. It never runs dry, the island's ramp stage does not thin it, and a party draws at the same pace as a lone player. Every client in the run sees each draw. A lone player draws from it as a party does.
@@ -1790,7 +1795,7 @@ When the island's shelter art stands a building over its roofed cells, the islan
 - **THEN** it stands one watch post over the post's block, where it stood before
 
 ### Requirement: The fishing village
-The coast cay SHALL list the variant `caserio` with weight 0.5 against the standard's 1.0, so about one coast cay in three is the fishing village (`docs/ISLANDS.md` "Chain variants", coast cay Variant B). It is drawn whole: the coast cay's own coast, lagoon, dunes, landing, workbench, raft site, palms, aloe, rope cache, flotsam line, driftwood and dry grass, with the observation post gone from the rocky point and the village standing there instead. The village is three fishermen's houses down the point, each a 3×3 roof (the island's only shade, its shelter and its hiding places), each with a wall slogan that has a reply written under it and a grapefruit that comes back each dawn; between them they hold 2 bicycle tubes, 2 55-gallon drums and the signal mirror. The rusted well among the houses is a drinking spot with the lagoon's brackish water. The dock on the bay holds a fuel jug. Behind the houses, on the point's east shore, lie the almendrón's parts (pliers, the propeller, 6 nails, 2 drums and 2 rope). Its routes are the raft (guaranteed), Ramón's cove (rolled at 0.4, as on the standard) and the almendrón (rolled at 0.6; offered, its car waits on the water beside its parts). The island is named "El caserío" ("The fishing village") with its own description, and each player says one line on landing. Tania, whose story is the post, does not stand on it. Counts are fixed, not scaled by party size, and exactly 1 player can build the raft from what it holds.
+The coast cay SHALL list the variant `caserio` with weight 0.5 against the standard's 1.0, so about one coast cay in three is the fishing village (`docs/ISLANDS.md` "Chain variants", coast cay Variant B). It is drawn whole: the coast cay's own coast, lagoon, dunes, landing, workbench, raft site, palms, aloe, rope cache, flotsam line, driftwood and dry grass, with the observation post gone from the rocky point and the village standing there instead. The village is three fishermen's houses down the point, each a 3×3 roof (the island's only shade, its shelter and its hiding places), each with a wall slogan that has a reply written under it and a grapefruit that comes back each dawn; between them they hold 2 bicycle tubes, 2 55-gallon drums, the signal mirror and, in the third house with the drums, a botija (la-botija: always, since a drawn island lays what it draws; `docs/ISLANDS.md` §2's fishermen's houses gave it 30%, and the village itself comes on about one coast cay in three), and in the middle house the VHF handset (el-canal-68). The rusted well among the houses is a drinking spot with the lagoon's brackish water. The dock on the bay holds a fuel jug. Behind the houses, on the point's east shore, lie the almendrón's parts (pliers, the propeller, 6 nails, 2 drums and 2 rope). Its routes are the raft (guaranteed), Ramón's cove (rolled at 0.4, as on the standard) and the almendrón (rolled at 0.6; offered, its car waits on the water beside its parts). The island is named "El caserío" ("The fishing village") with its own description, and each player says one line on landing. Tania, whose story is the post, does not stand on it. Counts are fixed, not scaled by party size, and exactly 1 player can build the raft from what it holds.
 
 #### Scenario: Solo, landing in the village
 - **GIVEN** exactly one offline player whose run's coast cay draws the village
@@ -1800,7 +1805,7 @@ The coast cay SHALL list the variant `caserio` with weight 0.5 against the stand
 #### Scenario: The village loads
 - **GIVEN** the village's layout
 - **WHEN** the island is built
-- **THEN** it has 5 palms holding 10 coconuts, its pick-ups are 3 grapefruit, 2 bicycle tubes, 2 drums and 1 mirror in the houses, 1 fuel jug on the dock, the pliers, the propeller, 6 nails, 2 drums and 2 rope behind the houses, 4 aloe, 4 rope and 1 lighter in the cache, 2 inner tubes and 2 plastic jugs on the flotsam line, 8 driftwood and 2 dry grass by the workbench; it has 4 signs (three slogans in the houses and the crossed sticks), two drinking spots (the lagoon and the well), one raft build site, and the houses' cells are its only shaded cells
+- **THEN** it has 5 palms holding 10 coconuts, its pick-ups are 3 grapefruit, 2 bicycle tubes, 2 drums, 1 mirror, 1 botija and 1 VHF handset in the houses, 1 fuel jug on the dock, the pliers, the propeller, 6 nails, 2 drums and 2 rope behind the houses, 4 aloe, 4 rope and 1 lighter in the cache, 2 inner tubes and 2 plastic jugs on the flotsam line, 8 driftwood and 2 dry grass by the workbench; it has 4 signs (three slogans in the houses and the crossed sticks), two drinking spots (the lagoon and the well), one raft build site, and the houses' cells are its only shaded cells
 
 #### Scenario: Solo, drinking at the well
 - **GIVEN** one offline player at the village's well at thirst 50 with thirst drain stopped
@@ -2049,3 +2054,142 @@ On an island whose hole POI asks for dives (`PoiData.dive_count`, 3 for the hole
 - **GIVEN** a host and a client at the hole's middle
 - **WHEN** the host makes one counted dive and the client two
 - **THEN** the outboard comes up after the client's second dive, on both peers
+
+### Requirement: Set pieces on a drawn island
+A hand-drawn layout MAY name the cell of each set piece it may hold (`set_piece_cells`). Every peer SHALL place a set piece's site on its cell when the piece's roll holds: never at run seed 0, never on an island before the piece's `min_island`, else one draw against its `chance` from a generator seeded by the run seed, the island's number in the journey and the piece's id, so every peer places the same pieces with no message and no other roll of the island changes. When a choice of the piece was taken earlier in the run, the site SHALL stand as that choice left it, closed. One player offline: the same.
+
+#### Scenario: The same piece on every peer
+- **GIVEN** a host and a client on the village for a run seed whose roll places the living-room raft
+- **WHEN** the island loads on both
+- **THEN** both have its site on cell (61, 30), and no message about it was sent
+
+#### Scenario: Run seed 0 keeps the island as drawn
+- **GIVEN** a solo run at run seed 0 on the village
+- **WHEN** the island loads
+- **THEN** it has no set-piece site
+
+#### Scenario: The roll moves nothing else
+- **GIVEN** the coast cay for run seeds 1 to 40
+- **WHEN** the living-room raft is rolled for each seed
+- **THEN** each seed draws the same coast cay as before the roll, and the site is placed only after the island is built
+
+#### Scenario: Taken once a run
+- **GIVEN** a solo run that took the raft apart on the village and is sent back there after a capture
+- **WHEN** the village loads again
+- **THEN** its site stands closed, the house is drawn as after the choice, and the panel does not open
+
+### Requirement: The living-room raft
+The fishing village SHALL name the living-room raft (`balsa_en_la_sala`, chance 0.6, from island 2) at its middle house's door, so about 60% of runs that draw the village have it. It is a finished raft with the rubber padding, jammed in the house. Its three choices: *Desarmarla*, which lays 3 inner tubes, 2 rope and 2 driftwood at the door; *Tumbar la pared*, which lays the raft whole (escape-routes "A vessel laid whole by a set piece"), makes a noise of 20 tiles at the house and, 40% of the time, reports the party (guardacostas-stealth "A set piece that reports the party"); and *Por la ventana, de canto*, which lays the raft whole and gives +5 morale to each living player within 5 tiles of the one who chose it, and needs a Mecánico among the players within 5 tiles of them who could lend a hand (alive, standing, not captive), or two such players there. One player offline can take it apart, knock the wall down, or, as a Mecánico, take it out the window.
+
+#### Scenario: About 60% of villages
+- **GIVEN** run seeds 1 to 400 at island 2
+- **WHEN** the living-room raft is rolled for each
+- **THEN** it stands on 200 to 280 of them
+
+#### Scenario: Solo takes it apart
+- **GIVEN** one offline player at the house's door with the piece open
+- **WHEN** they pick *Desarmarla*
+- **THEN** 3 inner tubes, 2 rope and 2 driftwood lie by the door, no noise was made, and the piece is closed
+
+#### Scenario: Solo knocks the wall down
+- **GIVEN** one offline player who arrived without a raft, the dice set so the report does not fire
+- **WHEN** they pick *Tumbar la pared*
+- **THEN** a raft at 115 of 115 with the padding lies at the raft site, a noise of 20 tiles was made at the house, no boat was hurried, and the house is drawn with its wall down
+
+#### Scenario: Alone at the window
+- **GIVEN** one offline player who is no Mecánico, at the door
+- **WHEN** they pick *Por la ventana, de canto*
+- **THEN** nothing happens but its refusal line, and the piece stays open
+
+#### Scenario: Two at the window
+- **GIVEN** a host and a client 3 tiles apart at the house, neither a Mecánico, who arrived without a raft
+- **WHEN** the client picks *Por la ventana, de canto*
+- **THEN** the raft lies at the site, no noise was made, and both players gained 5 morale
+
+### Requirement: The resort's generator
+A POI that names a generator SHALL stand one on its cell on every peer: the resort's generator shed does. A player carrying the generator's fuel item (a fuel jug) holds interact 6 s to pour the whole jug in and start it, 75 s of running for each use left in the jug (the jug in hand first); with fuel left the same hold starts it with no jug, and while it runs a short hold (half a second) stops it, its fuel kept. With no fuel and no jug the prompt says it needs fuel and a press does nothing. It burns fuel while it runs, day or night, and stops when the fuel is gone. While it runs in a lit phase, a light stands on the floor of the POI the generator lights (the hotel), or on the generator when that POI is not on the island. One player offline: the same.
+
+#### Scenario: Solo starts the generator at nightfall
+- **GIVEN** one offline player on the resort at night, carrying a full fuel jug (4 uses), at the generator shed
+- **WHEN** they hold interact 6 s
+- **THEN** the jug is gone, the generator runs with 300 s of fuel, and a light stands in the middle of the hotel's floor
+
+#### Scenario: No jug, no start
+- **GIVEN** one offline player with no fuel jug at the generator, which has no fuel
+- **WHEN** they press interact
+- **THEN** the prompt says it needs fuel, and nothing starts
+
+#### Scenario: Stopped and started again
+- **GIVEN** a generator running with 200 s of fuel
+- **WHEN** a player holds interact half a second, then holds it 6 s
+- **THEN** it stops with 200 s of fuel, then runs again with no jug spent
+
+#### Scenario: The fuel runs out
+- **GIVEN** a generator running with 10 s of fuel at night
+- **WHEN** 11 s pass
+- **THEN** it has stopped, the hotel's light is gone, and every player on the island read that the fuel ran out
+
+#### Scenario: No light by day
+- **GIVEN** a generator running by day
+- **WHEN** the island is drawn
+- **THEN** no light stands on the hotel, and the fuel still burns
+
+### Requirement: El apagón
+The apagón (`el_apagon`) SHALL be a set piece anchored at the generator's POI that stands on a stay at the resort when its roll holds (its `chance` 0.5 on dice of its own from the run seed, the island's number and its id; never at run seed 0). On such a stay, the first moment the generator runs at night and either a creature of the island's pack hunts a player or the piece's trigger holds (the night from midnight), the host applies its start effect `LIGHTS_OUT`: the generator is cut, its light goes out on every peer, and every player on the island reads that the power went. A cut generator burns no fuel and starts with nothing but a fix: a player holds interact 10 s at it (divided by the best repair speed of a companion near it), and it runs again on the fuel it had. Once a stay. One player offline: the same.
+
+#### Scenario: The pack sets out and the light goes
+- **GIVEN** one offline player on the resort at night with the apagón standing, the generator running, the player 20 tiles from the hotel
+- **WHEN** a feral dog sets out after the player
+- **THEN** the generator is cut, the hotel's light is gone, and the player read "¡Se fue la luz!"
+
+#### Scenario: Midnight with no hunt
+- **GIVEN** the same with no dog hunting
+- **WHEN** the clock reaches midnight
+- **THEN** the generator is cut
+
+#### Scenario: Fixed in the dark
+- **GIVEN** a cut generator with 150 s of fuel
+- **WHEN** a player holds interact 10 s at it
+- **THEN** it runs with 150 s of fuel, the hotel's light is back, and it is not cut again that stay
+
+#### Scenario: A stay without it
+- **GIVEN** a stay whose roll leaves the apagón out, or run seed 0
+- **WHEN** the generator runs through the night with dogs hunting
+- **THEN** it is never cut
+
+### Requirement: The buoy's lamp
+On the buoy (the final approach's variant `boya`), the mast SHALL stand as a fitting whose lamp burns fuel, as the resort's generator does ("The resort's generator"), with these differences:
+- a start with a dry lamp is offered only to a player holding a fuel jug in hand: holding interact 6 s pours the whole jug in (75 s of burning for each use it had left: a full jug burns a whole night) and lights it; a player without a jug in hand reads the mast's sign as before;
+- once lit it burns until its fuel is gone and cannot be put out; while it burns the mast offers nothing but its sign, and when its fuel is gone everyone on the island reads so and it is dry again;
+- at night it is a fixed light on the mast's cell (4.5 tiles), drawn as a flame at the mast's top;
+- nothing cuts it (no apagón).
+
+The first moment it burns at night, the host SHALL set the run flag `pescador_farol` (the fisherman, out in the Strait, sees it), and every player reads that a boat far off flashed its lights three times (coop-networking "A flag's line on every peer"). The mast's description says its lamp still has its wick. Nothing the buoy draws or lays changes: its island text gains the mast's standing line. Solo: the same with one player.
+
+#### Scenario: Solo, the lamp at night
+- **GIVEN** one offline player on the buoy at night holding a full fuel jug
+- **WHEN** they hold interact at the mast for 6 s
+- **THEN** the jug is gone, the lamp burns with 300 s of fuel, a fixed light stands on the mast, `pescador_farol` is set and the player reads the boat's line
+
+#### Scenario: Lit by day
+- **GIVEN** the lamp lit by day with 300 s of fuel
+- **WHEN** 60 s pass, still by day
+- **THEN** no light stands and the flag is not set; it is set the first step it burns at night
+
+#### Scenario: No jug in hand, the sign
+- **GIVEN** one offline player at the mast carrying a fuel jug in their bag but holding nothing
+- **WHEN** they press interact
+- **THEN** the mast's sign opens and the lamp stays dry
+
+#### Scenario: Burnt out
+- **GIVEN** the lamp burning with 10 s of fuel left
+- **WHEN** 11 s pass
+- **THEN** it is dry, its light is gone and everyone on the island reads that the lamp went out
+
+### Requirement: The radio in the village
+The coast cay's fishing village (`el-caserio`) SHALL lay the VHF handset in its middle house, under the roof with the house's other finds, on every visit to that island as drawn; it is laid once and never grows back. No other island holds one. Solo: the same with one player.
+
+#### Scenario: The handset in the middle house
+- **GIVEN** the coast cay drawn as the village
+- **WHEN** the island is built
+- **THEN** one VHF handset lies on a roofed cell of the middle house

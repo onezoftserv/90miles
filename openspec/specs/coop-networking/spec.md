@@ -652,3 +652,65 @@ Each run flag the host sets or clears SHALL reach every client in the run, and a
 - **GIVEN** a host and a client who land together with `almendron_a_bordo` set on the host
 - **WHEN** each shows its summary
 - **THEN** both cards show the almendrón line
+
+### Requirement: Set pieces on every peer
+The host SHALL decide every set piece: a client's pick is an ask the host checks (the player can act, stands within 3 tiles of the site, the piece is open, the choice's needs hold for them with the players within the piece's party radius of them who could lend a hand, alive, standing and not captive, as the party) and applies once; anything else changes nothing and is not answered. Once a choice is taken, every peer SHALL show the piece closed and drawn as that choice left it, with its line, and a client that joins or rejoins while the island stands SHALL get the piece's state once the world state that loads its island has gone to it, drawn the same, with no line. Run flags carry the taken choice to later visits. One player offline: nothing is sent.
+
+#### Scenario: A client's pick
+- **GIVEN** a host and a client at the living-room raft, the client's player at the door
+- **WHEN** the client picks *Desarmarla*
+- **THEN** the host lays the parts once, and both peers show the piece closed and read its line
+
+#### Scenario: Two asks at once
+- **GIVEN** a host and a client at the door
+- **WHEN** both pick a choice in the same frame
+- **THEN** only the first the host takes applies, and the second changes nothing
+
+#### Scenario: A joiner sees the fallen wall
+- **GIVEN** a host whose party knocked the living-room raft's wall down
+- **WHEN** a client joins the run on the village
+- **THEN** its house is drawn with the wall down, the piece is closed there, and it read no line
+
+#### Scenario: Out of reach
+- **GIVEN** a client's player 4 tiles from the door
+- **WHEN** it asks for a choice
+- **THEN** the host applies nothing and the piece stays open
+
+### Requirement: The generator on every peer
+The host SHALL decide the generator: a start, a stop, a fix, the fuel and the apagón. Every client in the run hears each change of its state (off, running, cut, with its fuel), counts the fuel down itself while it runs, and draws the light from it; a client that joins or rejoins while the island stands hears the state once the world state that loads its island has gone to it. A client's hold is an interaction the host checks as any other (the player can act, stands within reach, carries the jug when one is needed). One player offline: nothing is sent.
+
+#### Scenario: A client starts it and both see the light
+- **GIVEN** a host and a client on the resort at night, the client carrying a fuel jug at the generator
+- **WHEN** the client holds interact 6 s
+- **THEN** the jug leaves the client's bag on the host, and both peers show the generator running and the hotel's light
+
+#### Scenario: A joiner after the apagón
+- **GIVEN** a host whose generator was cut by the apagón
+- **WHEN** a client joins the run on the resort
+- **THEN** its generator is cut and no light stands on its hotel
+
+### Requirement: A flag's line on every peer
+When the host sets a run flag that has a line (content-data "Flag lines"), the host's player SHALL read it, and so SHALL every client that receives the flag as it is set (the run flag's own message; nothing more is sent). A joiner or a player back in the run who receives the run's whole set of flags SHALL read none of their lines. Solo: the one player reads it; nothing is sent.
+
+#### Scenario: The client hears the radio
+- **GIVEN** a host and a client, the client holding the VHF handset on island 5
+- **WHEN** the client calls
+- **THEN** both read the fisherman's answer once
+
+#### Scenario: A joiner reads no old line
+- **GIVEN** a run in which `pescador_radio` was set
+- **WHEN** a client joins and receives the run's flags
+- **THEN** it holds the flag and reads no line
+
+### Requirement: The buoy's lamp and the fisherman on every peer
+The buoy's lamp SHALL be the generator's fitting on every peer (coop-networking "The generator on every peer"): the host decides, every client in the run hears its state with the fuel left, and a joiner after its join state, with no line. The fisherman's beat SHALL reach every peer in the final crossing's plan, as every beat does, and each peer SHALL show his pages and the opening from the plan it holds. Solo: nothing is sent.
+
+#### Scenario: A client lights the lamp
+- **GIVEN** a host and a client on the buoy at night, the client holding a fuel jug in hand
+- **WHEN** the client holds interact at the mast for 6 s
+- **THEN** both see the lamp burning and its light, and the host has set `pescador_farol`
+
+#### Scenario: The client's Strait has him
+- **GIVEN** a host and a client on the final crossing of a run that met the fisherman
+- **WHEN** the client receives the plan
+- **THEN** the client's plan holds the fisherman's beat and no cutter beat

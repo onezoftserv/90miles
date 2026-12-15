@@ -236,12 +236,12 @@ The raft recipe SHALL be built in four stages, in this order: "Amarrar las cáma
 - **THEN** the raft is built and their energy fell by 60
 
 ### Requirement: Almendrón route
-The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all) on a beached car at the waterline: its seized drive shaft is freed with a 12 s hold (6 s with pliers in hand), then it takes, one part a use, 4 drums (`tanque_55`), 4 rope, 4 driftwood, 6 nails, 1 propeller (`propela`) and 1 fuel drum (`bidon`), so each crossing spends one fuel jug. Ready, it carries everyone within 6 tiles: vessel CAR 160, not kept; 32–40 s; threat ×1.2, sharks ×0.6, squall ×1.5, and a squall throws the riders off; a patrol watching stops the start. Starting it SHALL make a 25-tile noise at the starter and set the run flag `almendron_a_bordo`. Everything it takes SHALL be on its island: under the car the pliers, the propeller, 6 nails, 2 drums and 2 rope; round the island 2 drums, 2 rope, 4 driftwood and the fuel drum.
+The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all) on a beached car at the waterline: its seized drive shaft is freed with a 12 s hold (6 s with pliers in hand), then it takes, one part a use, 4 drums (`tanque_55`), 4 rope, 4 driftwood, 6 nails, 1 propeller (`propela`) and 1 fuel drum (`bidon`), so each crossing spends one fuel jug. Ready, it carries everyone within 6 tiles: vessel CAR 160, not kept; 32–40 s; threat ×1.2, sharks ×0.6, squall ×1.5, and a squall throws the riders off; a patrol watching stops the start. Starting it SHALL make a 25-tile noise at the starter, set the run flag `almendron_a_bordo` and hand the starter the emptied fuel jug, a botija (la-botija; it goes into their bag when it has room for it, and a full bag gets none: the car leaves at once, so nothing is laid behind). Everything it takes SHALL be on its island: under the car the pliers, the propeller, 6 nails, 2 drums and 2 rope; round the island 2 drums, 2 rope, 4 driftwood and the fuel drum.
 
 #### Scenario: Solo builds and starts it
 - **GIVEN** a 1-player run, offline, on a reef that rolled the almendrón
 - **WHEN** the player picks up the parts under the car and round the cay, frees the shaft with the pliers in hand (6 s), fits the 20 parts and starts it
-- **THEN** the fuel drum is spent, a 25-tile noise is made, `almendron_a_bordo` is set, and the player crosses alone and lands on the next island
+- **THEN** the fuel drum is spent, a 25-tile noise is made, `almendron_a_bordo` is set, the player holds a botija, and the player crosses alone and lands on the next island with it
 
 #### Scenario: Not ready, not started
 - **GIVEN** the car with its shaft freed and every part but the fuel fitted
@@ -251,7 +251,7 @@ The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all
 #### Scenario: The whole party
 - **GIVEN** a host and two clients beside the ready car
 - **WHEN** a client starts it
-- **THEN** all three leave together, the host's run has `almendron_a_bordo`, and the car is gone on every screen
+- **THEN** all three leave together, the host's run has `almendron_a_bordo`, the client who started it holds the botija and the others none, and the car is gone on every screen
 
 #### Scenario: Fuel is contested
 - **GIVEN** a party whose only fuel drum is also what Caridad's lamp needs
@@ -822,3 +822,16 @@ The reef chain SHALL roll the almendrón (weight 0.6, never guaranteed) with the
 - **GIVEN** the reefs of the first 120 run seeds
 - **WHEN** one of them offers the almendrón
 - **THEN** it has the car's parts in the car's group, shade round them, water within 8 tiles, and the raft first
+
+### Requirement: A vessel laid whole by a set piece
+A set piece's `LAY_VESSEL` effect SHALL lay the vessel its recipe names at the island's build site for that recipe when that site is unbuilt: the deposits in it lie back on the sand on its land side, it completes as at the end of its work (it becomes the vessel on every peer, joiners included), and the vessel gets the fitting the effect names with its integrity at its new maximum. When the island already has that vessel built or beached, or has no such site, the recipe's own inputs and the fitting's SHALL lie at the set piece instead. Every player on the island reads which. The vessel is launched as any built raft. One player offline: the same.
+
+#### Scenario: A raftless arrival gets the raft
+- **GIVEN** a solo run that reached the village by Ramón's boat, its raft site holding 2 driftwood deposited
+- **WHEN** a set piece lays the raft with the padding
+- **THEN** a raft at 115 of 115 with the padding lies at the site, the 2 driftwood lie on the sand beside it, and the player can launch it
+
+#### Scenario: A raft already on the shore
+- **GIVEN** a solo run whose raft lies beached at the village at 60 of 100
+- **WHEN** a set piece lays the raft with the padding
+- **THEN** the beached raft is unchanged and 6 driftwood, 3 inner tubes and 4 rope lie at the set piece
