@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_el_chino_greet_1"]
 script = ExtResource("3_line")
@@ -32,6 +33,26 @@ emotion = 5
 script = ExtResource("2_state")
 state = &"greet"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_1"), SubResource("Line_el_chino_greet_2"), SubResource("Line_el_chino_greet_3")])
+
+[sub_resource type="Resource" id="Condition_mangrove"]
+script = ExtResource("4_condition")
+kind = 29
+chain_family = 2
+
+[sub_resource type="Resource" id="Line_el_chino_greet_roots_1"]
+script = ExtResource("3_line")
+id = &"el_chino_greet_roots_1"
+speaker_id = &"el_chino"
+text_es = "¡Shhh! Agáchate, socio, métete en el mangle. La lancha subió por el caño dos veces ya, y entre estas raíces no me ve ni el satélite. ¿Tú tienes cara de chivato? No, tú tienes cara de balsero. Bien."
+text_en = "Shhh! Get down, socio, get into the mangrove. The launch came up the channel twice already, and in these roots not even the satellite can see me. You got a snitch's face? No, you got a balsero's face. Good."
+emotion = 4
+
+[sub_resource type="Resource" id="State_greet_roots"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_mangrove")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_greet_roots_1"), SubResource("Line_el_chino_greet_2"), SubResource("Line_el_chino_greet_3")])
 
 [sub_resource type="Resource" id="Line_el_chino_join_1"]
 script = ExtResource("3_line")
@@ -298,5 +319,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_el_chino_food_refused")]
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_chino"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_roots"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_chat"), SubResource("State_fire_afraid"), SubResource("State_ending_credits"), SubResource("State_ending_chair"), SubResource("State_prompt_flask"), SubResource("State_flask_filled"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"el_chino_talk"

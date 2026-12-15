@@ -60,6 +60,9 @@ var _taken: Dictionary[int, bool] = {}
 # las-plumas: the loot rows marked `laid_last` of each placed POI, then of each starter, in placing
 # order: {entry, poi_id, anchor}. Laid by `place_last`.
 var _last_rows: Array[Dictionary] = []
+# el-escondite: the island's POIs marked `placed_last`, in the chain's order, waiting for
+# `place_last_pois`: {poi, required}.
+var _last_pois: Array[Dictionary] = []
 
 
 func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) -> void:
@@ -276,10 +279,19 @@ func _place_pois(rng: RandomNumberGenerator, relaxed: bool) -> void:
 		if poi == null:
 			failures.append("poi %s: no such POI" % entry["id"])
 			continue
+		# el-escondite: one placed last waits for the starters (`place_last_pois`), drawing nothing here.
+		if poi.placed_last:
+			_last_pois.append({"poi": poi, "required": entry["required"]})
+			continue
 		if not _place_poi(poi, rng) and entry["required"]:
 			failures.append("poi %s: fits nowhere" % poi.id)
-	if pois.size() < chain.poi_count.x or pois.size() > chain.poi_count.y:
-		failures.append("pois: %d placed, not %d-%d" % [pois.size(), chain.poi_count.x, chain.poi_count.y])
+	_check_count(pois.size() + _last_pois.size())
+
+
+# The island's POI count against the chain's.
+func _check_count(count: int) -> void:
+	if count < chain.poi_count.x or count > chain.poi_count.y:
+		failures.append("pois: %d placed, not %d-%d" % [count, chain.poi_count.x, chain.poi_count.y])
 
 
 # reef-growth: a drawn number of the rolled zones (ChainData.rolled_poi_count), picked one at a
@@ -727,6 +739,28 @@ func place_starters(rng: RandomNumberGenerator) -> void:
 		# Its look stands on the anchor: nothing else goes there.
 		_taken[grid.index_of(spot["anchor"])] = true
 		_keep_last_rows(poi, spot["anchor"])
+
+
+## el-escondite: the island's POIs marked `placed_last` (El Chino's hideout), in the chain's order,
+## after the starters and with the POI dice where `_place_pois` left them, so they move no POI,
+## starter, pick-up or route the island had. Each is placed by the usual rules and keeps at least its
+## own minimum distance from every POI and starter; a required one that fits nowhere fails the
+## attempt, and a rolled one that fits nowhere is counted out again.
+func place_last_pois(rng: RandomNumberGenerator) -> void:
+	if _last_pois.is_empty():
+		return
+	var missed: int = 0
+	for entry: Dictionary in _last_pois:
+		var poi: PoiData = entry["poi"]
+		if _place_poi(poi, rng):
+			continue
+		if entry["required"]:
+			failures.append("poi %s: fits nowhere" % poi.id)
+		else:
+			missed += 1
+	_last_pois.clear()
+	if missed > 0:
+		_check_count(pois.size())
 
 
 ## las-plumas: the loot rows marked `laid_last` of the placed POIs, then of the starters, in placing

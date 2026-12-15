@@ -58,6 +58,19 @@ static func distance_band_of(actor: Node) -> int:
 	return -1
 
 
+## el-escondite (content-data "The chain family condition"): the chain family (a
+## DataEnums.ChainFamily) of the island the party is on, asked of the session's island keeper by its
+## method's name (IslandTravel.chain_family, as distance_band is asked); -1 with no session or keeper.
+static func chain_family_of(actor: Node) -> int:
+	var session := CoopSession.of(actor) if actor != null else null
+	if session == null:
+		return -1
+	for child: Node in session.get_children():
+		if child.has_method(&"chain_family"):
+			return child.call(&"chain_family")
+	return -1
+
+
 ## A player who can speak for the party: standing, so not downed, in a last stand or dead.
 static func can_speak(player: PlayerBody) -> bool:
 	return player.meters == null or not (player.meters.downed or player.meters.last_stand or player.meters.dead)
@@ -123,6 +136,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			return actor.get_tree().get_nodes_in_group(PlayerBody.GROUP).size() >= roundi(condition.amount)
 		K.DISTANCE_BAND_IS:
 			return distance_band_of(actor) == int(condition.band)
+		K.CHAIN_FAMILY_IS:
+			return chain_family_of(actor) == int(condition.chain_family)
 		K.BEACON_LIT:
 			# la-candela-del-farallon (content-data "The beacon condition"): the island's cliff-fire keeper.
 			return CandelaKeeper.lit_on(CoopSession.of(actor))

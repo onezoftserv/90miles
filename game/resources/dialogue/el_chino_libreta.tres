@@ -15,8 +15,8 @@ text_en = "El Chino. Not Chinese. Sold internet cards and talks faster than the 
 script = ExtResource("3_line")
 id = &"el_chino_libreta_2"
 speaker_id = &"player"
-text_es = "Un tipo escondido en la manigua del cayo. Dice que candela de noche, ni pensarlo."
-text_en = "A guy hiding in the cay's brush. Says a fire at night is out of the question."
+text_es = "Un tipo escondido de la lancha, agachao. Dice que candela de noche, ni pensarlo."
+text_en = "A guy hiding from the launch, crouched down. Says a fire at night is out of the question."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")

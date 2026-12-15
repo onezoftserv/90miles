@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+
+[sub_resource type="Resource" id="Resource_can"]
+script = ExtResource("2_spawn")
+ref_id = &"canned_food"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([5])
+within_tiles = 1
+group = &"escondite"
+laid_last = true
+
+[sub_resource type="Resource" id="Resource_jug"]
+script = ExtResource("2_spawn")
+ref_id = &"plastic_jug"
+count = Vector2i(1, 1)
+per_cell = 1
+on_terrain = Array[int]([5])
+within_tiles = 1
+group = &"escondite"
+laid_last = true
+
+[resource]
+script = ExtResource("1_poi")
+id = &"escondite"
+name_es = "El escondite"
+name_en = "The hideout"
+description_es = "Una lona azul amarrá bajito entre las raíces del mangle, donde no se ve ni desde el caño ni desde la playa. Alguien se escondió aquí de la lancha: dejó una lata y un pomo."
+description_en = "A blue tarp tied low between the mangrove roots, where nobody sees it from the channel or the beach. Someone hid here from the launch: they left a can and a jug."
+category = 3
+placement = 3
+min_distance_tiles = 12
+anchor_terrain = Array[int]([5])
+stands = true
+placed_last = true
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_can"), SubResource("Resource_jug")])
+features = Array[int]([3, 4])

@@ -16,6 +16,10 @@ const STILL_ANIMATION: StringName = &"idle_down"
 @export var look: PlayerLookData
 ## The clothing ramp: highlight, base, shade and line, master palette colours. Empty keeps the key ramp.
 @export var clothing: PackedColorArray = PackedColorArray()
+## el-escondite: the animation whose first frame the NPC is drawn in while it stands waiting to be
+## met (El Chino crouched, `crouch_down`, hiding from the launch); empty, its standing frame. The talk
+## panel's figure and a joined companion stand whatever this says. Drawing only.
+@export var waits_in: StringName = &""
 
 # NPC id -> the standing frame (null for an NPC with no look file).
 static var _frames: Dictionary[StringName, Texture2D] = {}
@@ -35,6 +39,16 @@ static func frame_of(id: StringName) -> Texture2D:
 		var found := of(id)
 		_frames[id] = found.frame() if found != null else null
 	return _frames[id]
+
+
+## el-escondite: the frame NPC `id` is drawn in while it stands waiting to be met: frame 0 of its
+## look's `waits_in` (recoloured as every look frame), else its standing frame; null with no look.
+static func waiting_frame_of(id: StringName) -> Texture2D:
+	var found := of(id)
+	if found == null or found.waits_in.is_empty():
+		return frame_of(id)
+	var still: Texture2D = pose_frame_of(id, found.waits_in)
+	return still if still != null else frame_of(id)
 
 
 ## a-bordo: frame 0 of the composed look's `animation` for NPC `id` (a companion seated on the

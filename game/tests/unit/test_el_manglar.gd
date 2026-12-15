@@ -14,7 +14,8 @@ extends GutTest
 const T := DataEnums.Terrain
 const CHAIN: StringName = &"mangrove_maze"
 const INDEX: int = 3
-const STANDING: Array[StringName] = [&"cangrejal", &"hamaca_dura", &"lancha_turistica"]
+# el-escondite (2026-12-15): El Chino's hideout stands too, a tarp in the roots.
+const STANDING: Array[StringName] = [&"cangrejal", &"escondite", &"hamaca_dura", &"lancha_turistica"]
 const POIS: Array[StringName] = [&"cangrejal", &"esquife_varado", &"hamaca_dura", &"lancha_turistica", &"ostionera"]
 const SEEDS: Array[int] = [1, 2, 3, 7, 14, 40]
 ## Sea creatures that must not swim into the channels.
@@ -88,7 +89,7 @@ func test_every_seed_holds_its_pois_and_the_skiff() -> void:
 		assert_eq(layout.chain_family, DataEnums.ChainFamily.MANGROVE)
 		var ids: Array[StringName] = layout.poi_cells.keys()
 		ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-		assert_eq(ids, STANDING, "seed %d: the tour boat, the hammock and the crab mounds stand" % seed_value)
+		assert_eq(ids, STANDING, "seed %d: the tour boat, the hammock, the crab mounds and the hideout stand" % seed_value)
 		var decor: Dictionary[Vector2i, StringName] = {}
 		for entry: Dictionary in built.decor:
 			decor[entry["cell"]] = entry["decor_id"]

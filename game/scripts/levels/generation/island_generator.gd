@@ -121,6 +121,10 @@ static func attempt_island(run_seed: int, index: int, chain: ChainData, catalog:
 	# (el-manglar: unless its route is guaranteed and needs it: the mangrove's skiff).
 	if placer.failures.is_empty():
 		placer.place_starters(rngs[&"starters"])
+		# el-escondite: the POIs placed last (El Chino's hideout), after the starters, with the POI
+		# dice where they stopped (nothing draws from them after the POIs), so they move nothing the
+		# island already had.
+		placer.place_last_pois(rngs[&"pois"])
 		# las-plumas: the POI loot rows laid last, after every pick-up and starter, with the
 		# pick-ups' dice, so they move nothing the island already had.
 		placer.place_last(rngs[&"pickups"])

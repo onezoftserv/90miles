@@ -33,7 +33,8 @@ func setup(npc: NpcData, npc_keeper: NpcKeeper) -> void:
 func _ready() -> void:
 	add_to_group(GROUP)
 	if sprite != null and data != null:
-		sprite.texture = NpcLookData.frame_of(data.id)
+		# el-escondite: drawn as it waits to be met (El Chino crouched); its portrait stands.
+		sprite.texture = NpcLookData.waiting_frame_of(data.id)
 		# la-tablilla: a companion stands showing the statuses it joins with (Dayana, found
 		# splinting her own broken ankle).
 		if data.companion != null:

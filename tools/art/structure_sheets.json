@@ -3180,6 +3180,27 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/escondite.png",
+      "frame": [
+        32,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "escondite.png",
+            "rect": [
+              0,
+              0,
+              32,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

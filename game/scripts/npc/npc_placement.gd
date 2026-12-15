@@ -6,12 +6,16 @@ extends RefCounted
 ## ({id, anchor}), so moving a POI moves the NPC with it.
 
 ## Ground an NPC stands on: dry, and walkable.
-## el-manglar: the hardwood hammock is dry ground; nobody stands in the mangrove's roots. la-piedra:
-## the cliff tops are dry rock. la-boya: so is the buoy's steel deck (Ramón waits there).
+## el-manglar: the hardwood hammock is dry ground; nobody stands in the mangrove's roots unless a rule
+## names them (el-escondite, HIDING). la-piedra: the cliff tops are dry rock. la-boya: so is the
+## buoy's steel deck (Ramón waits there).
 const DRY: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
 	DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF, DataEnums.Terrain.STEEL_DECK,
 ]
+## el-escondite: ground an NPC stands on only when its rule names it (`stand_terrains`): the
+## mangrove's roots, where El Chino hides from the launch. A rule that names no terrain keeps to DRY.
+const HIDING: Array[DataEnums.Terrain] = [DataEnums.Terrain.MANGROVE]
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## Beside a POI: at least this many cells from its anchor.
 const POI_GAP: int = 1
@@ -59,7 +63,8 @@ static func anchor_of(pois: Array[Dictionary], poi_id: StringName) -> Vector2i:
 ## nearest `anchor` (beside it, never on it); with no anchor, the nearest one a few cells from the
 ## landing. Ties go to the upper, then the left cell. NO_CELL when the island has no such cell.
 ## `occupied`: cells other NPCs of the island already stand on, which are never chosen.
-## `terrains` (el-chino): when it names any, only cells of those terrains are chosen.
+## `terrains` (el-chino): when it names any, only cells of those terrains are chosen; el-escondite:
+## those may be the roots (HIDING), which no rule that names no terrain ever stands on.
 static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: Array[Vector2i] = [], terrains: Array[DataEnums.Terrain] = []) -> Vector2i:
 	var landings: Array[Vector2i] = built.landing_cells()
 	if landings.is_empty():
@@ -74,7 +79,7 @@ static func cell_for(built: IslandLayout, anchor: Vector2i = NO_CELL, occupied: 
 	var best_distance: int = -1
 	for cell: Vector2i in built.reachable_from(landings[0]):
 		var ground: DataEnums.Terrain = built.terrain.terrain_at(cell)
-		if taken.has(cell) or not DRY.has(ground) or (not terrains.is_empty() and not terrains.has(ground)):
+		if taken.has(cell) or not stands_on(ground, terrains):
 			continue
 		var offset: Vector2i = cell - goal
 		var distance: int = offset.x * offset.x + offset.y * offset.y
@@ -101,6 +106,14 @@ static func free_cells(built: IslandLayout, occupied: Array[Vector2i] = []) -> A
 			cells.append(cell)
 	cells.sort_custom(_before)
 	return cells
+
+
+## Whether an NPC whose rule names `terrains` may stand on `ground`: dry ground when it names none;
+## else one of them, dry or (el-escondite) the roots.
+static func stands_on(ground: DataEnums.Terrain, terrains: Array[DataEnums.Terrain] = []) -> bool:
+	if terrains.is_empty():
+		return DRY.has(ground)
+	return terrains.has(ground) and (DRY.has(ground) or HIDING.has(ground))
 
 
 static func _before(a: Vector2i, b: Vector2i) -> bool:

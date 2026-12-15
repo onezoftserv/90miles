@@ -88,6 +88,12 @@ enum Vantage {
 ## las-noventa-millas (island-generation "Offshore POIs"): with the OFFSHORE placement, the
 ## Chebyshev distance in tiles from the anchor (a shallows cell) to the nearest land.
 @export var offshore_tiles: int = 6
+## el-escondite (island-generation "A POI placed last"), a generated island's own POI only: placed
+## after every other POI and the starters, with the POI dice where the others left them, so it moves
+## no POI, starter, pick-up or route the island had without it. It is still one of the island's POIs
+## (counted, at least its own minimum distance from every POI and starter, in its walk band,
+## written); one the chain requires that fits nowhere fails the attempt. Ignored for a starter.
+@export var placed_last: bool = false
 
 @export_group("Sign")
 ## las-noventa-millas (island-generation "A POI's sign"): a sign stands on the anchor with these
