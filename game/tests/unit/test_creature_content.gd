@@ -54,10 +54,15 @@ func test_perch_ride_is_appended_after_trade_or_rob_and_both_new_machines_load()
 	assert_eq(CreatureData.Behavior.TIGER_HUNT, CreatureData.Behavior.STRAY_FOLLOW + 1)
 	# el-viejo re-pin (2026-12-13): NEST_GUARD is appended after TIGER_HUNT for the mangrove boss.
 	assert_eq(CreatureData.Behavior.NEST_GUARD, CreatureData.Behavior.TIGER_HUNT + 1)
-	# ladrones-de-pesca re-pin (2026-12-14): CATCH_THIEF is appended after NEST_GUARD for the pelican
-	# and the frigatebird.
+	# la-jauria re-pin (2026-12-14): PACK_HUNT is appended after NEST_GUARD for the resort's feral dogs,
+	# so NEST_GUARD is no longer the last one.
 	assert_eq(CreatureData.Behavior.NEST_GUARD, 19)
-	assert_eq(CreatureData.Behavior.CATCH_THIEF, CreatureData.Behavior.NEST_GUARD + 1)
+	assert_eq(CreatureData.Behavior.PACK_HUNT, CreatureData.Behavior.NEST_GUARD + 1)
+	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.PACK_HUNT) is PackHunt)
+	# ladrones-de-pesca re-pin (2026-12-15): CATCH_THIEF is appended after PACK_HUNT for the pelican
+	# and the frigatebird, so PACK_HUNT is no longer the last one.
+	assert_eq(CreatureData.Behavior.PACK_HUNT, 20)
+	assert_eq(CreatureData.Behavior.CATCH_THIEF, CreatureData.Behavior.PACK_HUNT + 1)
 	assert_true(CreatureBrain.for_behavior(CreatureData.Behavior.CATCH_THIEF) is CatchThief)
 	# la-fauna-del-cruce re-pin (2026-12-14): the five crossing creatures' machines are appended after
 	# CATCH_THIEF, in this order.

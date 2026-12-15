@@ -7,6 +7,7 @@ extends Node
 ## - The first time this install's player ever sees a kind within sight, they say its sight line
 ##   over their head (held long enough to read), and the kind is kept as seen. el-ciclon: the
 ##   hurricane, which has no body, is seen once it blows on the island the player stands on.
+##   la-cantera: a creature that hides (the scorpion under its stone) is seen once it shows.
 ## - A kind the run's apuntes write down is kept as noted; next run it takes half the watching.
 ## - At the run's end the kinds killed this run (this peer's record: the host's, or solo) are kept.
 ## Works the same with exactly one player offline. Tests call `step` and read `said`.
@@ -94,6 +95,9 @@ func step(delta: float) -> void:
 		if perfil.has_seen(creature.data.id):
 			continue
 		if creature.global_position.distance_to(watcher.global_position) > sight_px:
+			continue
+		# la-cantera: a creature that hides (the scorpion under its stone) is seen once it shows.
+		if creature.brain != null and not creature.brain.shows(creature):
 			continue
 		_see(creature.data, watcher)
 		return

@@ -75,3 +75,27 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cartas_de_caridad.png (Caridad's academy charts: the charts' rolled map with a yellow star drawn on its sea and a brass clip on top). Drawn by hand, pixel by pixel, in master palette colours with a black outline, from tools/art/fixes/items/charts.png, as tools/art/fixes/items/cartas_de_caridad.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas raw iguana icon (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana_raw.png (the whole iguana side-on, its crest up and its tail to the ground, green and raw, where the cooked one is roasted and seen from above). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/iguana_raw.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas pool water icons (el-hotel)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: agua_de_piscina.png (a tin can cup of the hotel pool's green water with a leaf standing out of it); agua_hervida.png (the same tin can cup of clear water with two wisps of steam off it). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas fishing village icons (el-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: toronja.png (a round yellow grapefruit with an orange blush, a pale highlight and a leaf on its stem); bistec_toronja.png (a flat cutlet of grapefruit pith roasted golden, a pale rim and dark grill marks across it); camara_bici.png (a thin black bicycle inner tube coiled in a ring, a red patch on its side and a brass valve at the bottom). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas VHF handset icon (el-canal-68)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: vhf.png (a dark grey handheld radio with a stubby antenna, a red knob, a green screen, a strip of masking tape across it and a speaker grille). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/vhf.png; made by tools/art/items.py from tools/art/item_icons.json.

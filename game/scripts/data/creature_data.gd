@@ -50,6 +50,9 @@ enum Behavior {
 	## at dusk, is driven off by six hits and sleeps a night on five cooked crabs
 	## (game/scripts/ai/nest_guard.gd).
 	NEST_GUARD,
+	## la-jauria: the resort's feral dogs, a pack that guards its den by day, hunts by night and darts
+	## in one dog at a time (game/scripts/ai/pack_hunt.gd).
+	PACK_HUNT,
 	## ladrones-de-pesca: the pelican and the frigatebird, which hover over a player waiting at a line
 	## and take the fish that bites (game/scripts/ai/catch_thief.gd).
 	CATCH_THIEF,
@@ -319,6 +322,38 @@ enum BossKind {
 ## or sinks the morale of players near it; empty carries none.
 @export var animo_aura_id: StringName = &""
 
+@export_group("Shy prey")
+## la-iguana (PASSIVE_FLEE): while it rests it faces left or right and turns to the other side after
+## a time drawn between x and y seconds; zero never turns (the hutía).
+@export var look_round_s: Vector2 = Vector2.ZERO
+## la-iguana (PASSIVE_FLEE): while it rests, a player behind it (on the far side of the way it
+## faces) is noticed only within this share of its sight radius; 1 sees all round (the hutía).
+@export_range(0.0, 1.0) var rear_sight_factor: float = 1.0
+## la-iguana (PASSIVE_FLEE): from 10:00 to 16:00 its sight, its speed and how often it looks round
+## are this share of the rest of the day's, and it rests basking; 1 means noon changes nothing.
+@export_range(0.05, 1.0) var midday_factor: float = 1.0
+## la-iguana (PASSIVE_FLEE): it notices a crouching, crawling or diving player as it does a walker;
+## false never notices one (the hutía).
+@export var notices_crouching: bool = false
+
+@export_group("Pack hunt")
+## la-jauria (PACK_HUNT): by day a player within this many tiles of its den (the cell it was posted
+## on) is growled at; 0 means it never growls.
+@export var den_warn_tiles: float = 0.0
+## la-jauria (PACK_HUNT): a player within this many tiles of its den presses it: it and the pack it
+## calls drive them off, until they are past `den_warn_tiles`; 0 means it never guards its den.
+@export var den_guard_tiles: float = 0.0
+## la-jauria (PACK_HUNT): while it hunts (its `lair_leave_phases`), it roams within this many tiles
+## of its den.
+@export var prowl_tiles: float = 0.0
+## la-jauria (PACK_HUNT): it circles the player it hunts this many tiles out between darts.
+@export var circle_tiles: float = 0.0
+## la-jauria (PACK_HUNT): bites one creature lands between one dawn and the next; after the last it
+## keeps to its den until dawn. 0 means no cap.
+@export var bite_cap: int = 0
+## la-jauria (PACK_HUNT): WeatherData ids it waits out at its den, at any hour (the hurricane).
+@export var den_weather_ids: Array[StringName] = []
+
 @export_group("Boss")
 ## CREATURE is a bodied boss; WEATHER and CROSSING are proxies. The chain's boss is ChainData.boss_id.
 @export var boss_kind: BossKind = BossKind.NONE
@@ -343,6 +378,7 @@ enum BossKind {
 func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"active_weather_ids": &"weather",
+		&"den_weather_ids": &"weather",
 		&"territory_poi_id": &"pois",
 		&"steal_item_ids": &"items",
 		&"offers_route_id": &"routes",

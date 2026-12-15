@@ -1,0 +1,49 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/iguana_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_catch"]
+script = ExtResource("3_counter")
+trigger = 6
+response = 8
+radius_tiles = 1.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"iguana"
+name_es = "Iguana"
+name_en = "Iguana"
+sight_line_es = "¡Una iguana! Esa ha visto más balsas que yo."
+sight_line_en = "An iguana! That one's seen more rafts than I have."
+description_es = "La de las Bahamas: grande, gris verdosa y con papada. Coge sol en la piedra mirando pa' un lao, y si te ve venir sale echando. Arrinconá contra el agua, muerde."
+description_en = "The Bahamas kind: big, grey-green, with a dewlap. It suns itself on the rock looking one way, and if it sees you coming it bolts. Cornered against the water, it bites."
+hint_es = "Llégale por detrás, por el lao de la cola, y mejor al mediodía, cuando 'tá tan llena de sol que ni se mueve. Agachao no te salva: te ve igual. Y no la arrincones, que muerde."
+hint_en = "Come up behind it, on its tail's side, and best at midday, when it's so full of sun it barely moves. Crouching won't save you: it sees you anyway. And don't corner it: it bites."
+category = 1
+sprite_frames = ExtResource("9_frames")
+health = 10
+speed_tiles_s = 5.0
+damage = 8.0
+attack_cooldown_s = 1.5
+attack_range_tiles = 1.0
+domains = Array[int]([0])
+behavior = 9
+disposition = 2
+retreat_time_s = 3.0
+sight_radius_tiles = 5.0
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_catch")])
+interact_hold_s = 1.0
+interact_prompt_id = &"catch_creature"
+loot = Dictionary[StringName, int]({
+&"iguana_raw": 1
+})
+leash_tiles = 9.0
+windup_s = 0.5
+interact_tool_kind = &"catch"
+look_round_s = Vector2(4, 8)
+rear_sight_factor = 0.25
+midday_factor = 0.5
+notices_crouching = true
+windup_sound_id = &"moray_rise"

@@ -75,3 +75,39 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: boa.png (the majá, the moray's seven 16x24 frames recoloured by hand: four of leaves stirring in the scrub where it hides, then its tan head with brown blotches coming out in three steps to the open jaws); boa_frames.tres
+
+Work: 90 Millas scorpion (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: alacran.png (the alacrán under its stone, four 16x16 cells drawn by hand: a flat grey loose stone with a dark gap under one edge, the same stone with the tip of a tail showing at the gap, then two of the scorpion out beside its tipped stone, a brown banded body, the tail curled up over its back to the sting, the pincers open); alacran_frames.tres
+
+Work: 90 Millas iguana (la-iguana)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: iguana.png (the Bahamas iguana, seven 16x16 cells drawn by hand side-on: a grey-green lizard with an olive back, brown bands, a spiked crest, a pale jowl and its tail to the ground; two standing with the head bobbing, two walking, flat basking with the eye shut, at bay with the head up, the jaws open on red and the dewlap out, and pressed flat with the eye wide); iguana_frames.tres
+
+Work: 90 Millas feral dog (la-jauria)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: perro_jibaro.png (the resort's feral dog, thirteen 24x16 cells recoloured by hand from the stray dog's: a dark brown coat with a grey patch and yellow eyes; three idle, a four-beat trot, two growling with the teeth bared and the hackles up, two crouched to spring and two lying at the den with the eye open); perro_jibaro_frames.tres (its den frames also play its meal, its calm and its cowed rest)
+
+Work: 90 Millas bull shark (la-desembocadura)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tiburon_toro.png (the river mouth's bull shark, the reef shark's fifteen 32x16 cells recoloured by hand: a dull grey-brown fin and a purple-brown body under the water line, the same white spray); tiburon_toro_frames.tres (the reef shark's frames and states over its sheet)
+
+Work: 90 Millas lionfish (el-hoyo-azul)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pez_leon.png (the blue hole's lionfish, four 16x16 cells drawn by hand side-on: red and cream bands, a crest of dorsal spines and a fanned fin below; two hanging in the water, two with the spines raised high); pez_leon_frames.tres (idle and bristle)
+
+Work: 90 Millas family's boat (el-bote-amarrado)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_familia.png (the storm key family's fishing boat at its sighting off their house, six 48x32 frames side-on: a hull of mismatched wreck planks with a little outboard, moored loose on a slack bow line, and tied down fore and aft under a lashed blue tarp; no name, mark or flag); bote_familia_frames.tres

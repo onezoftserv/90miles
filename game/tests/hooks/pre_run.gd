@@ -10,8 +10,33 @@ extends GutHookScript
 ## seed_source. So every script and every test starts with the global generator in the same state:
 ## a test that does not choose a seed lands on the same dressed sandbar on every run, on every
 ## machine, instead of a new one each time.
+##
+## los-gemelos (2026-12-14): island 1 may be the sandbar's twin bars (a variant drawn on about one run
+## seed in three), and every shell test starts on island 1. So every test starts on the crescent: the
+## sandbar's standard is pinned when each script starts and again after each test ends (after its
+## after_each, so a test that unpins everything still leaves the next one on the crescent). GUT runs
+## before_each before start_test, so a test that wants the twin bars pins them in its before_each
+## (ChainVariants.pin(&"sandbar", &"gemelos")). ChainVariants.pick_layout honours the pin too: a test
+## that searches the natural draw unpins the sandbar first. The pin holds a copy of the sandbar made
+## under another id as well (IslandLayoutData.variant_owner): many suites build one to offer a route.
+##
+## el-hoyo-azul (2026-12-15): the reef (islands 3 to 5 of the main path) may be the blue hole, drawn on
+## about one reef in three, with no cave and a hole cut in the land; run seed 1 draws it at island 4.
+## Suites pick their reefs by run seed and read the standard reef's text, cave and shape, so the reef's
+## standard is held the same way as the crescent. A test that wants the hole pins it in its
+## before_each (ChainVariants.pin(&"reef_traps", &"hoyo")); a test of the natural draw unpins the reef
+## alone (ChainVariants.unpin(&"reef_traps")), so the sandbar stays the crescent.
+##
+## la-balsa-en-la-sala (2026-12-15): the fishing village's middle house may hold the living-room raft,
+## a set piece rolled from the run seed on about three villages in five; a shell test's fixed run seed
+## can land on it, and suites count the village's houses and pick-ups as drawn. So no set piece stands
+## unless a test pins it: SetPieceSites.hold_off() when each script starts and after each test ends. A
+## test that wants the piece pins it in its before_each (SetPieceSites.pin(&"balsa_en_la_sala", true));
+## a test of the natural roll calls SetPieceSites.unpin_all().
 
 const DICE_SEED: int = 90
+const CRESCENT_OWNER: StringName = &"sandbar"
+const REEF: StringName = &"reef_traps"
 
 
 func run() -> void:
@@ -19,6 +44,8 @@ func run() -> void:
 	gut.start_script.connect(_fix_dice)
 	gut.start_test.connect(_fix_dice)
 	gut.end_test.connect(_fix_dice)
+	gut.start_script.connect(_hold_crescent)
+	gut.end_test.connect(_hold_crescent)
 
 
 func _forget_profile(_test_name: Variant = null) -> void:
@@ -29,3 +56,9 @@ func _forget_profile(_test_name: Variant = null) -> void:
 
 func _fix_dice(_what: Variant = null) -> void:
 	seed(DICE_SEED)
+
+
+func _hold_crescent(_what: Variant = null) -> void:
+	ChainVariants.pin(CRESCENT_OWNER, &"")
+	ChainVariants.pin(REEF, &"")
+	SetPieceSites.hold_off()

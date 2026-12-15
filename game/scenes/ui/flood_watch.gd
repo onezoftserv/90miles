@@ -48,7 +48,7 @@ func hint(locale: String = Habla.locale) -> String:
 	var keeper: TideKeeper = _keeper()
 	if keeper == null or not keeper.bar_floods:
 		return ""
-	return keeper.tuning.flood_hint(keeper.bar_step, locale)
+	return keeper.flood_hint(keeper.bar_step, locale)
 
 
 ## One frame of reading: a new step is told once; a fall (a new island) is quiet.
@@ -71,11 +71,12 @@ func _announce(now: int) -> void:
 		return
 	var locale: String = CoopSession.locale_of(session)
 	var player: PlayerBody = session.body(local_peer)
+	# la-boya: the keeper answers with the island's variant's own lines first (the buoy's swell).
 	if player != null and ConditionCheck.can_speak(player):
-		last_line = tuning.flood_line(now, locale)
+		last_line = keeper.flood_line(now, locale)
 		session.show_bubble(player, last_line, null, tuning.flood_line_s)
 	elif is_instance_valid(notice):
-		notice.show_line(tuning.flood_hint(now, locale), tuning.flood_line_s)
+		notice.show_line(keeper.flood_hint(now, locale), tuning.flood_line_s)
 
 
 func _keeper() -> TideKeeper:

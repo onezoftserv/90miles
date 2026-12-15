@@ -42,6 +42,9 @@ signal raft_pressed(raft: Raft)
 signal cajon_pressed(locker: RaftLocker)
 ## The local player's press landed on a flavour sign: the HUD opens the sign note on this peer only.
 signal sign_pressed(sign_node: IslandSign)
+## la-balsa-en-la-sala: the local player's press landed on a set piece's site: the HUD opens the
+## set-piece panel there, on this peer only.
+signal set_piece_pressed(site: SetPieceSite)
 
 const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
@@ -238,6 +241,17 @@ static func route_launch_lines(route: RouteData, player: PlayerBody, run_session
 	else:
 		shown.append(words.line(&"launch_day", locale))
 		shown.append(words.line(&"launch_day_hint", locale))
+	return shown
+
+
+## el-bote-amarrado (escape-routes "The family's boat's crossing"): the rough-sea refusal line a
+## carrier's launch prompt adds while the session's hurricane is warned or blowing (the launch is
+## refused then, as the raft's is); none on any other island or once it has passed.
+static func sea_closed_lines(run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	var hurricane := HurricaneKeeper.of(run_session)
+	if hurricane != null and hurricane.sea_closed():
+		shown.append(words.refusal(RouteRefusal.SEA_CLOSED, locale))
 	return shown
 
 
@@ -448,6 +462,8 @@ func tick(delta: float) -> void:
 	# la-caleta: and, when the patrol would see its launch, of that, as the raft does.
 	var sighting := target as RouteSighting
 	if sighting != null and sighting.ready_to_ride() and sighting.route != null:
+		# el-bote-amarrado: on the storm key a carrier waits out the hurricane as the raft does, and says so.
+		shown.append_array(sea_closed_lines(session, text, _locale()))
 		shown.append_array(route_launch_lines(sighting.route, body, session, text, _locale()))
 		shown.append_array(companion_lines(sighting.route, sighting.global_position, body, session, text, _locale()))
 	# rutas-claras: a carrier being tended says what the step under way still takes.
@@ -529,6 +545,9 @@ func _lock_pressed() -> void:
 		var sign_node := target as IslandSign
 		if sign_node != null:
 			sign_pressed.emit(sign_node)
+		var set_piece := target.get_parent() as SetPieceSite
+		if set_piece != null and target == set_piece.interactable:
+			set_piece_pressed.emit(set_piece)
 
 
 # What the host's press would reach now: the picker's choice among this peer's interactables.

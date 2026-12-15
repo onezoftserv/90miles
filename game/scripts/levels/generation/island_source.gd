@@ -29,16 +29,21 @@ static var _made_lock: Mutex = Mutex.new()
 ## {layout: IslandLayoutData, island_hash: String (empty for a handmade layout as drawn), chain:
 ## bool, dressed: bool}, or {} when the id names neither. A handmade layout with parajes rules is
 ## dressed for the run (los-parajes) unless `run_seed` is 0. `chains`, for tests only, replaces a
-## chain's template by id (a peer given a tampered copy builds another island).
+## chain's template by id (a peer given a tampered copy builds another island). el-caserio: a handmade
+## island with variants first draws one (ChainVariants.drawn_layout); a variant drawn whole stands in
+## the island's place and is dressed as the standard is.
 static func resolve(island_id: StringName, index: int, run_seed: int, catalog: ContentCatalog = null, chains: Dictionary[StringName, ChainData] = {}) -> Dictionary:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var handmade := content.get_entry(&"islands", island_id) as IslandLayoutData
 	if handmade != null:
-		if run_seed == 0 or not is_dressable(handmade):
-			return {"layout": handmade, "island_hash": "", "chain": false, "dressed": false}
-		var dressed: GeneratedIsland = dressed_island(handmade, index, run_seed, content)
+		# el-caserio: the variant the run draws for this visit, drawn whole in the island's place (the
+		# standard itself for seed 0 unless a test pins one).
+		var drawn: IslandLayoutData = ChainVariants.drawn_layout(handmade, index, run_seed)
+		if run_seed == 0 or not is_dressable(drawn):
+			return {"layout": drawn, "island_hash": "", "chain": false, "dressed": false}
+		var dressed: GeneratedIsland = dressed_island(drawn, index, run_seed, content)
 		if dressed.island_hash.is_empty():
-			return {"layout": handmade, "island_hash": "", "chain": false, "dressed": false}
+			return {"layout": drawn, "island_hash": "", "chain": false, "dressed": false}
 		return {"layout": dressed.layout, "island_hash": dressed.island_hash, "chain": false, "dressed": true}
 	var chain: ChainData = chains.get(island_id, content.get_entry(&"chains", island_id) as ChainData)
 	if chain == null:
@@ -126,9 +131,12 @@ static func generated_island(chain: ChainData, index: int, run_seed: int, catalo
 ## dressed with the chain's parajes rules (ParajeDresser.generated); as generated when the seed is 0
 ## or the chain has no rules. el-faro-apagado: then made the chain variant the run seed draws for it
 ## (ChainVariants.apply; seed 0 the standard), on dice of its own, so the ground is the same whichever
-## comes. Never cached here; safe on a worker thread with the thread's own catalog.
+## comes. la-cantera: the draw comes first, so a variant with its own signature POI (the quarry) is
+## generated with it; the draw reads nothing generated, so it is the same draw. Never cached here; safe
+## on a worker thread with the thread's own catalog.
 static func reef_island(chain: ChainData, index: int, run_seed: int, catalog: ContentCatalog) -> GeneratedIsland:
-	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog)
+	var drawn: ChainVariantData = ChainVariants.pick(chain, index, run_seed)
+	var generated: GeneratedIsland = IslandGenerator.generate(run_seed, index, chain, catalog, Callable(), drawn)
 	var dressed: GeneratedIsland = ParajeDresser.generated(generated, chain.parajes, run_seed, index, catalog)
 	return ChainVariants.apply(dressed, chain, index, run_seed, catalog)
 
@@ -152,6 +160,7 @@ static func dressed_island(layout: IslandLayoutData, index: int, run_seed: int, 
 ## worker thread, unless it is handmade, cached or already under way. The thread reads its own
 ## copy of the catalog; the growth and shape tables are loaded here first. Main thread only.
 ## los-parajes: a dressable handmade layout is dressed on a thread the same way (not for seed 0).
+## el-caserio: the variant drawn for the visit is what is dressed.
 static func prepare(island_id: StringName, index: int, run_seed: int, catalog: ContentCatalog = null) -> void:
 	_reap()
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
@@ -159,8 +168,9 @@ static func prepare(island_id: StringName, index: int, run_seed: int, catalog: C
 		return
 	var handmade := content.get_entry(&"islands", island_id) as IslandLayoutData
 	if handmade != null:
-		if run_seed != 0 and is_dressable(handmade):
-			_prepare_dressing(handmade, index, run_seed, content)
+		var drawn: IslandLayoutData = ChainVariants.drawn_layout(handmade, index, run_seed)
+		if run_seed != 0 and is_dressable(drawn):
+			_prepare_dressing(drawn, index, run_seed, content)
 		return
 	var chain := content.get_entry(&"chains", island_id) as ChainData
 	if chain == null:
@@ -185,7 +195,7 @@ static func is_preparing(island_id: StringName, index: int, run_seed: int, catal
 		return false
 	var handmade := content.get_entry(&"islands", island_id) as IslandLayoutData
 	if handmade != null:
-		return _tasks.has(_dress_key(handmade, index, run_seed, content))
+		return _tasks.has(_dress_key(ChainVariants.drawn_layout(handmade, index, run_seed), index, run_seed, content))
 	var chain := content.get_entry(&"chains", island_id) as ChainData
 	return chain != null and _tasks.has(_key(chain, index, run_seed))
 

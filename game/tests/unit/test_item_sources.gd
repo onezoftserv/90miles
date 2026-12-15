@@ -5,7 +5,7 @@ extends GutTest
 ## islands, the generated chains and their POIs, the shore's salt and net, buried caches, tide-cave
 ## chambers, heavy finds, found pages, squall coconuts, the secret cay, the puntos start items, the
 ## crossing's flotsam and the bottle's wreck, the nailon at a reef's landing, the identify game's
-## plants (fruta-roja), creature loot,
+## plants (fruta-roja), creature loot (spawn rules and the creature posts),
 ## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
 ## spawn rule lays once his favour is asked (las-nasas), Caridad's charts at her lesson's first find
 ## (la-leccion), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
@@ -22,8 +22,6 @@ extends GutTest
 ## Items with no source yet, each with the change it waits on. An entry that has a source now, or
 ## names no item, fails test_waits_on_is_current, so this list only ever shrinks.
 const WAITS_ON: Dictionary[StringName, String] = {
-	# No iguana and no raw iguana exist yet; once one does, the fire roasts it (a-la-brasa).
-	&"iguana_cooked": "content-batch-2 (the iguana and its loot)",
 	# Water with no system to give it.
 	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
@@ -186,19 +184,33 @@ func test_the_sandbar_floor_is_found() -> void:
 func _from_islands(found: Dictionary[StringName, String], early: bool) -> void:
 	for island_id: StringName in _content.list_ids(&"islands"):
 		var island := _content.get_entry(&"islands", island_id) as IslandLayoutData
-		if island == null or (early and island.workbench_glyph.is_empty()):
+		if island == null:
 			continue
-		var where: String = "island %s" % island_id
-		for glyph: IslandGlyphData in island.pickups:
-			if glyph != null and glyph.count > 0:
-				_add(found, glyph.item_id, where + " pick-up")
-		_add(found, island.chest_item_id, where + " chest")
-		if island.coconut_total > 0:
-			_add(found, Palm.COCONUT_ID, where + " palms")
-		_add_effects(found, island.climb_effects, where + " palm climb")
-		_add_effects(found, island.drink_effects, where + " drink")
-		for route_id: StringName in island.route_ids:
-			_offered_routes[route_id] = true
+		_from_layout(found, island, "island %s" % island_id, early)
+		# el-caserio: a hand-drawn island's variant is drawn whole in its place (the coast cay's fishing
+		# village), with pick-ups, drink and route rows of its own.
+		for variant: ChainVariantData in island.variants:
+			if variant != null and variant.weight > 0.0 and variant.layout != null:
+				_from_layout(found, variant.layout, "island %s's %s" % [island_id, variant.id], early)
+
+
+func _from_layout(found: Dictionary[StringName, String], island: IslandLayoutData, where: String, early: bool) -> void:
+	if early and island.workbench_glyph.is_empty():
+		return
+	for glyph: IslandGlyphData in island.pickups:
+		if glyph != null and glyph.count > 0:
+			_add(found, glyph.item_id, where + " pick-up")
+	_add(found, island.chest_item_id, where + " chest")
+	if island.coconut_total > 0:
+		_add(found, Palm.COCONUT_ID, where + " palms")
+	_add_effects(found, island.climb_effects, where + " palm climb")
+	_add_effects(found, island.drink_effects, where + " drink")
+	for route_id: StringName in island.route_ids:
+		_offered_routes[route_id] = true
+	# The island's own route rows (Ramón's cove, el-caserio's almendrón), each offered on some seeds.
+	for entry: ChainRouteEntryData in island.route_rows:
+		if entry != null and (entry.guaranteed or (entry.chance > 0.0 and entry.weight > 0.0)):
+			_offered_routes[entry.route_id] = true
 
 
 ## las-prendas: the parajes that dress a run's islands (los-parajes, parajes-del-arrecife) lay their
@@ -243,6 +255,20 @@ func _from_chains(found: Dictionary[StringName, String]) -> void:
 				# (la-red-fantasma's starter stage), loot and all.
 				if not entry.starter_poi_id.is_empty():
 					_placed_pois[entry.starter_poi_id] = true
+		# la-cantera, el-hotel: a variant that can be drawn places its own signature POI, its own POIs
+		# and its own route rows (and their starters) on its islands.
+		for variant: ChainVariantData in chain.variants:
+			if variant == null or variant.weight <= 0.0:
+				continue
+			if not variant.signature_poi_id.is_empty():
+				_placed_pois[variant.signature_poi_id] = true
+			for poi_id: StringName in variant.poi_ids:
+				_placed_pois[poi_id] = true
+			for entry: ChainRouteEntryData in variant.routes:
+				if entry != null and (entry.guaranteed or (entry.chance > 0.0 and entry.weight > 0.0)):
+					_offered_routes[entry.route_id] = true
+					if not entry.starter_poi_id.is_empty():
+						_placed_pois[entry.starter_poi_id] = true
 	var growth := load("res://resources/island_growth.tres") as IslandGrowthData
 	if growth == null:
 		return
@@ -266,8 +292,9 @@ func _from_pois(found: Dictionary[StringName, String]) -> void:
 		var where: String = "POI %s" % poi_id
 		for entry: SpawnEntryData in poi.loot:
 			_add_spawn(found, entry, where)
-		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too.
-		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.seconds_per_cup > 0.0):
+		# el-faro: a well (capacity 0, a cup every seconds_per_cup) gives its water too; el-hotel: so does
+		# any drawn water (the pool: water that stands, endless).
+		if not poi.water_item_id.is_empty() and (poi.water_capacity_cups > 0 or poi.is_drawn_water()):
 			_add(found, poi.water_item_id, where + " water")
 		if poi.palm_count.y > 0 and poi.palm_coconuts.y > 0:
 			_add(found, Palm.COCONUT_ID, where + " palms")
@@ -368,6 +395,10 @@ func _from_creatures(found: Dictionary[StringName, String], early: bool) -> void
 		var trail := load(TrailTuning.PATH) as TrailTuning
 		if trail.island_chance > 0.0 and trail.catch_weight > 0.0:
 			appears[trail.catch_creature_id] = true
+		# la-iguana: what the creature posts stand (the keys' iguanas) is met in a run too.
+		for post: CreaturePostRule in CreaturePostTable.standard().rules:
+			if post != null and post.chance > 0.0:
+				appears[post.creature_id] = true
 	for creature_id: StringName in _content.list_ids(&"creatures"):
 		var creature := _content.get_entry(&"creatures", creature_id) as CreatureData
 		if creature == null:
