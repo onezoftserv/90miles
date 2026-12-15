@@ -564,7 +564,7 @@ While the selected item has a use, the row above its line (the refusal row) SHAL
 - statuses cured ("Cura sangrado y quemadura");
 - a revive ("Levanta").
 
-Kinds the host does not apply are left out. A refusal replaces the row for 2 s. Solo the same.
+Gains of one meter at once (not a meal) are said together ("Ánimo +10"), and a gain for the players nearby that lands only under a condition (the botija's 5 more with a Músico among them) is said only while the condition holds now, read over the players near the one who would use it, as the host reads it (la-botija). Kinds the host does not apply are left out. A refusal replaces the row for 2 s. Solo the same.
 
 #### Scenario: A coconut's line, solo
 - **GIVEN** a solo player, offline, holding a knife and a coconut, the coconut selected
@@ -605,6 +605,11 @@ Kinds the host does not apply are left out. A refusal replaces the row for 2 s. 
 - **GIVEN** every item in the content catalog
 - **WHEN** its uses' lines are built
 - **THEN** each effect kind the host applies has its words in `hud_text.tres`, and no line names a kind the host skips
+
+#### Scenario: The botija's line names the Músico's five only beside him
+- **GIVEN** a player at morale 50 with a botija selected, with no Músico within 5 tiles
+- **WHEN** the strip is drawn, and again with a Músico 3 tiles away
+- **THEN** the row reads "Ánimo +5 · Hace ruido", then "Ánimo +10 · Hace ruido"; with the Músico 6 tiles away it reads "Ánimo +5 · Hace ruido" again
 
 ### Requirement: Uses that would do nothing
 Before sending, the HUD SHALL refuse a use that would change nothing for whoever it goes on: every meter it raises is already full or less than 1 point from it, every status it cures is absent, and it has no other effect. It shows a Cuban reason from `hud_text.tres` for 2 s, and nothing is sent or spent. Solo the same.
