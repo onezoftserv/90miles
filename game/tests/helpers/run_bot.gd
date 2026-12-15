@@ -64,6 +64,9 @@ const SWIM_ROUND_FACTOR: float = 4.0
 ## Tiles past its searchlight's reach at which a lit patrol boat sends the bot to cover.
 const COVER_MARGIN_TILES: float = 4.0
 const RAFT: StringName = &"raft"
+## la-lancha-de-las-seis: the passing launch's report flag (its data's `report_flag`), which radios the
+## cutter onto the next crossing.
+const LANCHA_FLAG: StringName = &"lancha_seis_aviso"
 const MEND: StringName = &"raft_mend"
 const DRIFTWOOD: StringName = &"driftwood"
 const ROPE: StringName = &"rope"
@@ -356,6 +359,16 @@ var _contests: Dictionary[int, Vector2i] = {}
 # times a bot lay down in it and the whole days slept (each a restore).
 var _beds: Dictionary[int, bool] = {}
 var _cama_counts: Dictionary[StringName, int] = {&"slept": 0, &"restored": 0}
+# la-lancha-de-las-seis: each lighthouse stay's passing launch as last read (creature instance id ->
+# laps it came into sight for, reports), whether it was on its lap at the last step, whether its report
+# stood at the last step on an island, the crossings launched on a standing report (radioed: they meet
+# the cutter) and those the cutter ended caught. No bot rule is new (design D9): the bot takes cover from
+# its lit beam as from any patrol's.
+var _lanchas: Dictionary[int, Vector2i] = {}
+var _lancha_lapping: Dictionary[int, bool] = {}
+var _aviso_stood: bool = false
+var _radioed_at_sea: bool = false
+var _lancha_counts: Dictionary[StringName, int] = {&"radioed": 0, &"caught": 0}
 # la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
 # unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals in the stay
 # (dog instance id -> counts; a dog counts its bites afresh each dawn, so the bot adds them up from
@@ -601,7 +614,7 @@ func _finish() -> void:
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(), "cama": _cama_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(), "cama": _cama_report(), "lancha": _lancha_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
@@ -652,6 +665,7 @@ func _step() -> void:
 			creature.advance(delta)
 	if spawner != null:
 		spawner.call(&"_physics_process", delta)
+	_read_lanchas()
 	# agua-dulce: the stills and the fires the bot lit, stepped like the creatures (the tree is
 	# paused); a pot's hot flag follows its fire, as the host's physics frame sets it.
 	for node: Node in session.entities.get_children():
@@ -3253,6 +3267,38 @@ func _contest_report() -> Dictionary:
 	return out
 
 
+# la-lancha-de-las-seis: the run's passing launches: how many lighthouse stays had one, the laps they
+# came into sight for, their reports, the crossings radioed and those that ended caught.
+func _lancha_report() -> Dictionary:
+	var out: Dictionary = {"stood": _lanchas.size(), "passes": 0, "reports": 0, "radioed": _lancha_counts[&"radioed"], "caught": _lancha_counts[&"caught"]}
+	for counts: Vector2i in _lanchas.values():
+		out["passes"] += counts.x
+		out["reports"] += counts.y
+	return out
+
+
+# la-lancha-de-las-seis: reads each passing launch on the island after a step (its laps by the state it
+# entered, its reports by its alert serial, which only a report moves) and whether its report stands.
+func _read_lanchas() -> void:
+	for node: Node in session.entities.get_children():
+		var boat := node as Creature
+		if boat == null or boat.is_queued_for_deletion() or not boat.is_patrol() or not boat.data.patrol.passes_by:
+			continue
+		var id: int = boat.get_instance_id()
+		var counts: Vector2i = _lanchas.get(id, Vector2i.ZERO)
+		var lapping: bool = boat.state_id == PatrolRoute.State.LAP
+		if lapping and not _lancha_lapping.get(id, false):
+			counts.x += 1
+			_note("launch passes (%d)" % counts.x)
+		_lancha_lapping[id] = lapping
+		if boat.alert_serial != counts.y:
+			_note("launch reports (%d)" % boat.alert_serial)
+			counts.y = boat.alert_serial
+		_lanchas[id] = counts
+	if shell.crossings.is_empty():
+		_aviso_stood = session.run_record.has_flag(LANCHA_FLAG)
+
+
 # --- la-cama: the family's bed ------------------------------------------------------------------
 
 # la-cama D9: the family's bed on this island, or null (the storm key with the family has one).
@@ -4039,6 +4085,12 @@ func _at_sea() -> void:
 	_note("crossing %.0f s, %d beats" % [crossing.plan.length_s, crossing.plan.events.size()])
 	if EstrechoPass.fisherman_of(crossing.plan) != null:
 		_fisherman_crossings += 1
+	# la-lancha-de-las-seis: the launch spent a report that stood on the island: this crossing is radioed.
+	_radioed_at_sea = _aviso_stood and not session.run_record.has_flag(LANCHA_FLAG)
+	_aviso_stood = false
+	if _radioed_at_sea:
+		_lancha_counts[&"radioed"] += 1
+		_note("crossing radioed: the cutter %s" % ("waits" if CutterPass.beat_of(crossing.plan) != null else "has no window"))
 	_stop["raft_out"] = crossing.integrity.value
 	dt = SEA_STEP_S
 	var was: float = crossing.integrity.value
@@ -4074,6 +4126,9 @@ func _settle() -> void:
 	# travel. Its lines hold on the game's clock, which only `_step` runs here, so the bot presses
 	# through them as a player does, a line every 2 s of game time, until the scene is over.
 	var caught: bool = is_instance_valid(shell) and not shell.crossing_results.is_empty() and (shell.crossing_results.back() as CrossingResult).caught
+	if caught and _radioed_at_sea:
+		_lancha_counts[&"caught"] += 1
+	_radioed_at_sea = false
 	if caught:
 		await _pump(2)
 	var guard: int = 0

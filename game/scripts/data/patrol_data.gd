@@ -108,7 +108,8 @@ const VIGIL_EPSILON: float = 0.000001
 @export var alert_lines_es: PackedStringArray = PackedStringArray()
 ## The same lines in English.
 @export var alert_lines_en: PackedStringArray = PackedStringArray()
-## Loudhailer lines when the boat gives up.
+## Loudhailer lines when the boat gives up. la-lancha-de-las-seis: for a boat that passes by (it never
+## alerts), the radio report it calls as it goes on after a sighting.
 @export var give_up_lines_es: PackedStringArray = PackedStringArray()
 ## The same lines in English.
 @export var give_up_lines_en: PackedStringArray = PackedStringArray()
@@ -176,6 +177,20 @@ const VIGIL_EPSILON: float = 0.000001
 ## A boat in sight goes to look at a burning flare within this many tiles, once per flare, and
 ## spots nobody while that flare burns; 0: it never falls for one.
 @export var decoy_sight_tiles: float = 0.0
+
+
+@export_group("Passing by (la-lancha-de-las-seis)")
+## The boat passes by once a day and never stops. Its loop is the day: the period is DayClock.DAY_S
+## whatever the Experiencia level (route_period_s must say 720), and its clock is the time since its
+## pass hour on the sky's clock. From that hour it is on the horizon for horizon_warning_s, then laps once
+## and is away until the same hour the next day; entered or back from port inside its lap, it misses that
+## pass. A spot, the water rule, smoke, a noise or a seen launch is a report, not an alert: at most once
+## a pass, its loudhailer calls a give-up line and report_flag is set. Away, it sees no launch.
+@export var passes_by: bool = false
+## Seconds after dawn at which its horizon warning starts (0: at 06:00).
+@export var pass_at_s: float = 0.0
+## The run flag a report sets on the host (the radio: CutterTuning.radio_flags brings the cutter).
+@export var report_flag: StringName = &""
 
 
 @export_group("Vigilancia (la-vigilancia)")

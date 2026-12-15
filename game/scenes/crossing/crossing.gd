@@ -198,7 +198,12 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# botella-al-mar: a run that already found its bottle meets no other.
 		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
 		# el-guardacostas: the crossing that closes the coast meets the cutter (its window clears the rest).
-		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning)
+		# la-lancha-de-las-seis: so does the first crossing after a passing boat's radio report, which
+		# this launch spends; the final crossing keeps the Strait's own last cutter.
+		var cutter_tuning: CutterTuning = CutterTuning.standard()
+		var radioed: bool = not final and cutter_tuning.radioed(session.run_record)
+		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning, cutter_tuning, radioed)
+		cutter_tuning.spend_radio(session.run_record)
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
 		# el-canal-68: a run that called the fisherman (the VHF, the buoy's lamp) meets him in the last
 		# cutter's place, and his tow takes part of the last stretch.

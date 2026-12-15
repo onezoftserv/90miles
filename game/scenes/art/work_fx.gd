@@ -197,7 +197,8 @@ func _add_hold(target: Interactable, by: PlayerBody, worked: Dictionary[int, Nod
 
 
 # Builds and raft jobs of this peer's world whose shared progress rose a moment ago. A site's first
-# sight only seeds, so a joiner sees no old work land.
+# sight only seeds, so a joiner sees no old work land; a synced client's copy is not seen until the
+# host's first state has reached it (obra-vieja), so its spawn's progress is never the seed.
 func _read_sites(worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
 	if not is_inside_tree():
 		return
@@ -205,6 +206,8 @@ func _read_sites(worked: Dictionary[int, Node2D], prompts: Dictionary[int, Strin
 	for node: Node in get_tree().get_nodes_in_group(BuildSite.GROUP):
 		var site := node as BuildSite
 		if site == null or site.is_queued_for_deletion() or site.built or site.multiplayer != session.multiplayer:
+			continue
+		if not site.holds_state():
 			continue
 		var key: int = site.get_instance_id()
 		seen[key] = true

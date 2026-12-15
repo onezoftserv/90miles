@@ -52,6 +52,10 @@ extends Node
 ## careful bot looked at after the hurricane, the times a bot lay down in it and the whole days slept
 ## (each a restore). Only the careful policy lies down (design D9). --set=res://resources/pois/
 ## casa_de_la_familia.tres:bed=null takes the bed away, so a band compares the key with and without it.
+## la-lancha-de-las-seis: each run also prints a "RUNBOT lancha ..." line: the lighthouse stays with the
+## six o'clock launch, the laps it came into sight for, its reports, the crossings launched on a report
+## (radioed: they meet the cutter) and those the cutter ended caught (no bot rule is new: the bot takes
+## cover from its lit beam as from any patrol's).
 ## el-canal-68: --flags=<flag>,<flag> sets those run flags on the host as each run starts
 ## (--flags=pescador_radio: the Miami fisherman takes the last patrol's place on the Strait); each run
 ## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
@@ -248,6 +252,8 @@ func _main() -> void:
 				print("RUNBOT concurso seed=%d players=%d stood=%d aired=%d won=%d" % [run_seed, party, int(contests.get("stood", 0)), int(contests.get("aired", 0)), int(contests.get("won", 0))])
 				var cama: Dictionary = report.get("cama", {})
 				print("RUNBOT cama seed=%d players=%d stood=%d slept=%d restored=%d" % [run_seed, party, int(cama.get("stood", 0)), int(cama.get("slept", 0)), int(cama.get("restored", 0))])
+				var lancha: Dictionary = report.get("lancha", {})
+				print("RUNBOT lancha seed=%d players=%d stood=%d passes=%d reports=%d radioed=%d caught=%d" % [run_seed, party, int(lancha.get("stood", 0)), int(lancha.get("passes", 0)), int(lancha.get("reports", 0)), int(lancha.get("radioed", 0)), int(lancha.get("caught", 0))])
 				var fisherman: Dictionary = report.get("fisherman", {})
 				print("RUNBOT fisherman seed=%d players=%d flags=%s crossings=%d" % [run_seed, party, String(fisherman.get("flags", "")), int(fisherman.get("crossings", 0))])
 				if verbose:

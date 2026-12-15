@@ -24,6 +24,11 @@ extends CreatureBrain
 ## follows a player it sees and otherwise sweeps round the squad's last known position, and a spot
 ## updates that position instead of starting a chase. The squad leaves when the plan says so: the
 ## soldiers walk back, the dinghy rows out with its captives, and the boat resumes its lap.
+##
+## la-lancha-de-las-seis (PatrolData.passes_by): a boat that passes by loops with the day. Its clock is
+## the time since its pass hour on the sky's clock, so it is on the horizon at that hour, laps once and
+## is away until the next day; entered or back from port inside its lap, it misses that pass. It never
+## alerts: whatever would raise an alert is a report instead (`_report`), and away it sees no launch.
 
 enum State {
 	AWAY,
@@ -55,6 +60,9 @@ signal captured(body: PlayerBody)
 ## Host: the squad rowed out (or the boat left sight) with `captives`, whose secret items go on
 ## `landing_px`; the session's capture keeper takes them, unless the whole party is caught.
 signal rowed_out(captives: Array[PlayerBody], landing_px: Vector2)
+## Host, la-lancha-de-las-seis: a boat that passes by reported a sighting (`cause` as an alert's, at
+## `at_px`): at most once a pass. Its report flag is already set.
+signal reported(cause: StringName, at_px: Vector2)
 
 const EPSILON: float = 0.000001
 const TILE: float = 16.0
@@ -113,6 +121,10 @@ var _sweep_due: bool = false
 var _swept: bool = false
 # Why the boat docked (its alert's cause): a sweep's squad combs the hiding places.
 var _dock_cause: StringName = &""
+# la-lancha-de-las-seis: a boat that passes by missed this pass (entered or back from port inside its
+# lap), and whether it already reported in this pass.
+var _pass_missed: bool = false
+var _reported: bool = false
 
 
 func names() -> Array[StringName]:
@@ -215,6 +227,9 @@ func launch_seen(body: PlayerBody) -> void:
 	# la-moto: off duty, the patrol is in port and sees nothing.
 	if _world != null and not on_duty(_creature.data, _world.phase):
 		return
+	# la-lancha-de-las-seis: a boat that passes by is not about when away; it never comes to look.
+	if _patrol.passes_by and not in_sight():
+		return
 	if not in_sight():
 		_restart_wait_s = 0.0
 		_in_port = false
@@ -276,11 +291,15 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		return
 	if _in_port:
 		_in_port = false
-		# Boat k stays out of sight for k * period / count, then starts at clock 0 with its own horizon
-		# warning: the boats stay evenly spaced and none comes into sight unannounced.
-		_restart_wait_s = _period_s * float(member_index) / float(member_count)
-		clock_s = 0.0
-		_phase = PatrolLoop.Phase.AWAY
+		if _patrol.passes_by:
+			# la-lancha-de-las-seis: back inside its lap, a boat that passes by misses this pass.
+			_pass_missed = _in_lap(_pass_clock())
+		else:
+			# Boat k stays out of sight for k * period / count, then starts at clock 0 with its own
+			# horizon warning: the boats stay evenly spaced and none comes into sight unannounced.
+			_restart_wait_s = _period_s * float(member_index) / float(member_count)
+			clock_s = 0.0
+			_phase = PatrolLoop.Phase.AWAY
 	if _restart_wait_s > 0.0:
 		_restart_wait_s -= delta
 		if _restart_wait_s > 0.0:
@@ -292,7 +311,10 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	if alerting():
 		_tick_alert(delta, weather)
 	else:
-		clock_s = fposmod(clock_s + delta, _period_s)
+		if _patrol.passes_by:
+			_tick_pass()
+		else:
+			clock_s = fposmod(clock_s + delta, _period_s)
 		_follow_loop()
 		_try_sweep()
 	if in_sight():
@@ -375,6 +397,42 @@ func _park() -> void:
 	_creature.position = _loop.pose_px(0.0)
 
 
+# --- passing by (la-lancha-de-las-seis) -------------------------------------------------------------
+
+# The clock of a boat that passes by: seconds since its pass hour on the sky's clock. A missed pass
+# keeps it away, its clock at the lap's end, until the lap's time is over; once it is away, the next
+# pass may report again.
+func _tick_pass() -> void:
+	clock_s = _pass_clock()
+	if PatrolLoop.phase_at(clock_s, _period_s, _patrol.horizon_warning_s, _patrol.route_lap_s) == PatrolLoop.Phase.AWAY:
+		_pass_missed = false
+		_reported = false
+	elif _pass_missed:
+		clock_s = _patrol.horizon_warning_s + _patrol.route_lap_s
+
+
+func _pass_clock() -> float:
+	return fposmod(_world.time_of_day_s() - _patrol.pass_at_s, DayClock.DAY_S)
+
+
+func _in_lap(at_clock_s: float) -> bool:
+	return PatrolLoop.phase_at(at_clock_s, _period_s, _patrol.horizon_warning_s, _patrol.route_lap_s) == PatrolLoop.Phase.LAP
+
+
+## Host (guardacostas-stealth "A boat that passes by never stops"): what would raise an alert on any
+## other boat. It stays on its lap and, at most once a pass, moves its alert serial (its loudhailer calls
+## a give-up line, its radio report), sets its data's report flag on the run's record and emits
+## `reported`.
+func _report(cause: StringName, at_px: Vector2) -> void:
+	if _reported or _creature == null:
+		return
+	_reported = true
+	_creature.alert_serial += 1
+	if not _patrol.report_flag.is_empty() and _world != null and _world.record != null:
+		_world.record.set_flag(_patrol.report_flag)
+	reported.emit(cause, at_px)
+
+
 # --- the alert ----------------------------------------------------------------------------------
 
 func _tick_alert(delta: float, weather: WeatherData) -> void:
@@ -410,6 +468,9 @@ func _lock_holds(weather: WeatherData) -> bool:
 # A spot of `body` (sight or water): a swimmer in deep water is chased by a boat that can chase;
 # anyone else is locked.
 func _respond(cause: StringName, body: PlayerBody) -> void:
+	if _patrol.passes_by:
+		_report(cause, body.global_position)
+		return
 	if _can_chase() and _in_deep_water(body):
 		_start_chase(cause, body)
 	else:
@@ -421,6 +482,9 @@ func _respond(cause: StringName, body: PlayerBody) -> void:
 # when this boat has one and none is ashore on the island; with another boat's squad ashore, a sighting
 # moves that squad's last known position.
 func _raise(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
+	if _patrol.passes_by:
+		_report(cause, at_px)
+		return
 	if _lands_squad(cause, at_px):
 		_dock(cause, at_px, target)
 		return
@@ -990,6 +1054,10 @@ func _build(creature: Creature, world: CreatureWorld) -> bool:
 	_search_light = Searchlight.from_patrol(_patrol)
 	_search_light.arc_deg = _patrol.alert_sweep_deg * 2.0
 	clock_s = fposmod(clock_s, _period_s)
+	if _patrol.passes_by:
+		# la-lancha-de-las-seis: on the day's clock; entered inside its lap, this pass is missed.
+		clock_s = _pass_clock()
+		_pass_missed = _in_lap(clock_s)
 	if world.events != null:
 		world.events.noise_made.connect(_on_noise)
 	creature.tree_exiting.connect(_release, CONNECT_ONE_SHOT)

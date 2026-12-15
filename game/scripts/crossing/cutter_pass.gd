@@ -16,13 +16,14 @@ const STEP_S: float = 0.25
 
 
 ## Host: `plan` with the cutter when the crossing closes an act `cutter` lists (`closes_act`, from
-## IslandTravel.closes_act; −1 for none); otherwise `plan` as it is.
-static func applied(plan: CrossingPlan, closes_act: int, tuning: CrossingTuning, cutter: CutterTuning = null) -> CrossingPlan:
+## IslandTravel.closes_act; −1 for none), or when a passing boat's report `radioed` it
+## (la-lancha-de-las-seis); otherwise `plan` as it is.
+static func applied(plan: CrossingPlan, closes_act: int, tuning: CrossingTuning, cutter: CutterTuning = null, radioed: bool = false) -> CrossingPlan:
 	if plan == null or tuning == null:
 		return plan
 	if cutter == null:
 		cutter = CutterTuning.standard()
-	if closes_act < 0 or not cutter.acts.has(closes_act):
+	if not radioed and (closes_act < 0 or not cutter.acts.has(closes_act)):
 		return plan
 	return placed(plan, tuning, cutter)
 
