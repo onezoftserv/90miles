@@ -1,0 +1,45 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/remora_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_crossing"]
+script = ExtResource("2_rule")
+context = 1
+distance_bands = Array[int]([1, 2, 3])
+count = Vector2i(1, 1)
+chance = 0.35
+
+[sub_resource type="Resource" id="Resource_shoo"]
+script = ExtResource("3_counter")
+trigger = 6
+response = 0
+radius_tiles = 2.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"remora"
+name_es = "Rémora"
+name_en = "Remora"
+sight_line_es = "Una rémora pegada al casco. Esa viene por el pescao."
+sight_line_en = "A remora stuck to the hull. That one's after the fish."
+description_es = "Un pez gris con una ventosa en la cabeza que se pega al casco y viaja de gratis. Cada rato se lleva un pescao del que más tenga a bordo."
+description_en = "A grey fish with a sucker on its head that sticks to the hull and rides for free. Every so often it takes a fish from whoever has the most aboard."
+hint_es = "Asómate por la borda y espántala. Si no llevas pescao, no tiene nada que robarte."
+hint_en = "Lean over the side and shoo it. Carry no fish and it has nothing to take."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 2
+speed_tiles_s = 2.0
+damage = 0.0
+domains = Array[int]([1])
+behavior = 22
+disposition = 2
+steal_item_ids = Array[StringName]([&"fish_raw", &"fish_cooked"])
+steal_count = 1
+steal_interval_s = 120.0
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_shoo")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
+hurt_sound_id = &"hit_fish"

@@ -414,6 +414,56 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "remora",
+      "size": [64, 8],
+      "cell": [16, 8],
+      "layers": [
+        {"hand": "remora.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "medusas",
+      "size": [48, 16],
+      "cell": [24, 16],
+      "layers": [
+        {"hand": "medusas.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "agujon",
+      "size": [80, 8],
+      "cell": [20, 8],
+      "layers": [
+        {"hand": "agujon.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "cornuda",
+      "size": [128, 16],
+      "cell": [32, 16],
+      "layers": [
+        {"hand": "cornuda.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "cachalote",
+      "size": [288, 24],
+      "cell": [48, 24],
+      "layers": [
+        {"hand": "cachalote.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/cachalote_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_crossing"]
+script = ExtResource("2_rule")
+context = 1
+distance_bands = Array[int]([2, 3])
+count = Vector2i(1, 1)
+chance = 0.05
+
+[sub_resource type="Resource" id="Resource_awe"]
+script = ExtResource("4_effect")
+meter = 5
+amount = 20.0
+limit = 3
+
+[resource]
+script = ExtResource("1_creature")
+id = &"cachalote"
+name_es = "Cachalote"
+name_en = "Sperm whale"
+sight_line_es = "¡Un cachalote! Mira eso, compadre. Mira eso."
+sight_line_en = "A sperm whale! Look at that, friend. Just look."
+description_es = "Una ballena enorme de cabeza cuadrada que sale a respirar al lado de la balsa. No le hace daño a nadie, pero verla levanta el ánimo, y cuando se sumerge la ola sacude la balsa."
+description_en = "A huge square-headed whale that comes up to breathe beside the raft. It harms nobody, but seeing it lifts your spirits, and when it dives its wake rocks the raft."
+hint_es = "Agárrate cuando levanta la cola."
+hint_en = "Hold on when it lifts its tail."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 0
+speed_tiles_s = 1.0
+damage = 0.0
+vessel_damage = 10.0
+domains = Array[int]([2])
+behavior = 26
+disposition = 3
+circle_time_s = Vector2(15, 15)
+sighting_effects = Array[ExtResource("4_effect")]([SubResource("Resource_awe")])
+max_per_run = 1
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
+hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"DIVE": &"big_splash"
+})

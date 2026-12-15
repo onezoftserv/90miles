@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/cornuda_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_crossing"]
+script = ExtResource("2_rule")
+context = 1
+distance_bands = Array[int]([2, 3])
+count = Vector2i(1, 1)
+chance = 0.25
+
+[resource]
+script = ExtResource("1_creature")
+id = &"cornuda"
+name_es = "Cornuda"
+name_en = "Hammerhead"
+sight_line_es = "Una cornuda escoltándonos. Nadie se tire al agua."
+sight_line_en = "A hammerhead escorting us. Nobody goes in the water."
+description_es = "Un tiburón de cabeza ancha que sigue la balsa dando vueltas. A los de a bordo no les hace nada; al que está en el agua lo ronda y, si no sube rápido, le tira la mordida."
+description_en = "A broad-headed shark that circles the raft. It leaves those aboard alone; whoever is in the water it circles, and if they don't climb back fast it bites."
+hint_es = "Si caes al agua, sube en seguida. Cuando la ves rondando, tienes unos segundos."
+hint_en = "If you fall in, climb back at once. Once it starts circling you have a few seconds."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 30
+speed_tiles_s = 2.5
+damage = 40.0
+domains = Array[int]([2])
+behavior = 25
+disposition = 0
+circle_time_s = Vector2(6, 6)
+retreat_time_s = 8.0
+windup_s = 2.0
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
+hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"STRIKE": &"shark_lunge"
+})

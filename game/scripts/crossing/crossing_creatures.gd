@@ -46,6 +46,20 @@ static func attach(on: Crossing, family: DataEnums.ChainFamily, band: DataEnums.
 	return node
 
 
+## la-fauna-del-cruce: the distance band a crossing's creature rules are rolled at, from the number
+## (1-based) of the island it leaves among `islands` on the journey: the first two islands are the
+## coast, the next ones mid, the one before the last far, and leaving the last island is the final
+## crossing. Only the creature roll reads it; the crossing's own plan keeps its band.
+static func band_for_island(index: int, islands: int) -> DataEnums.DistanceBand:
+	if islands <= 0 or index >= islands:
+		return DataEnums.DistanceBand.FINAL
+	if index >= islands - 1:
+		return DataEnums.DistanceBand.FAR
+	if index >= 3:
+		return DataEnums.DistanceBand.MID
+	return DataEnums.DistanceBand.COAST
+
+
 ## The creatures to place, in `creatures`' order: every matching chance-1.0 rule, then at most
 ## `cap` of the other matching rules whose dice come up (`rng.randf() < chance`). One rule places
 ## one creature. A creature the run has placed `max_per_run` times is skipped; each one placed is
