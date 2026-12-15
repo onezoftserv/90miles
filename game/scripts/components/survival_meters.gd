@@ -278,6 +278,16 @@ var bleeding_left_s: float = 0.0
 ## not burnt. The host writes it with the status's time; it is synced, so every peer's "Quemao" bar
 ## empties with the host's.
 var burn_left_s: float = 0.0
+## cuenta-regresiva (survival-meters "Sting and poison time on every peer"): seconds of the man o' war's sting
+## (STUNG) left, 0 while not stung. The host writes it with the status's time; it is synced, so every
+## peer's "Picao" bar empties with the host's over `tuning.stung_s`.
+var stung_left_s: float = 0.0
+## cuenta-regresiva: seconds of poison (POISON) left, 0 while not poisoned or poisoned until cured. Synced.
+var poison_left_s: float = 0.0
+## cuenta-regresiva: the poison's time when it last started (a new dose sets it to the time left after the
+## dose), the "Envenenao" bar's full length; 0 while not poisoned. Poison has no tuned time, so the
+## bar needs it. Synced.
+var poison_span_s: float = 0.0
 ## empapao (survival-meters "Mojao"): how wet the player is, 0 (dry) to `soak.wet_max`. The host
 ## raises it in the water and under open rain and lowers it as the player dries; while it is above
 ## 0 the SOAKED status is on. Synced, so every peer's "Mojao" bar drains with the host's.
@@ -626,6 +636,9 @@ func start_draining_status(status: DataEnums.Status, seconds: float, health_tota
 	elif not was_on:
 		_status_drain_per_s.erase(status)
 		_status_drain_left_s.erase(status)
+	# cuenta-regresiva: a dose fills the "Envenenao" bar to the time it leaves.
+	if status == DataEnums.Status.POISON:
+		poison_span_s = float(_status_left_s.get(status, 0.0))
 	_write_bleeding_left()
 
 
@@ -774,9 +787,15 @@ func _advance_statuses(delta: float) -> void:
 	_write_bleeding_left()
 
 
+# Writes the synced times left of the timed statuses the HUD draws bars for (hud-clarity, quemao,
+# cuenta-regresiva).
 func _write_bleeding_left() -> void:
 	bleeding_left_s = _status_left_s.get(DataEnums.Status.BLEEDING, 0.0)
 	burn_left_s = _status_left_s.get(DataEnums.Status.SUNBURN, 0.0)
+	stung_left_s = _status_left_s.get(DataEnums.Status.STUNG, 0.0)
+	poison_left_s = _status_left_s.get(DataEnums.Status.POISON, 0.0)
+	if not has_status(DataEnums.Status.POISON):
+		poison_span_s = 0.0
 
 
 ## Host, empapao: sets how wet the player is (held to 0..`soak.wet_max`) and the SOAKED status with
