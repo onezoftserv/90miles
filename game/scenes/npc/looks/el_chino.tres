@@ -15,3 +15,4 @@ hair_id = &"hair_el_chino"
 script = ExtResource("1_look")
 look = SubResource("Look_el_chino")
 clothing = PackedColorArray(0.84313725, 0.48235294, 0.72941176, 1, 0.4627451, 0.25882353, 0.54117647, 1, 0.27058824, 0.15686275, 0.23529412, 1, 0.13333333, 0.1254902, 0.20392157, 1)
+waits_in = &"crouch_down"

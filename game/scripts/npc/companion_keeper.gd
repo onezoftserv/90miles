@@ -314,7 +314,8 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	var first: bool = npc_talk.mark_met(key)
 	var lines: Array[StringName] = []
 	if first:
-		lines.append_array(npc_talk.state_lines(NpcTalk.GREET, key))
+		# el-escondite: the greeting's variants are read for the talker (El Chino's in the roots).
+		lines.append_array(npc_talk.state_lines(NpcTalk.GREET, key, player))
 	var standing := keeper.body_of(id)
 	var at: Vector2 = standing.position if standing != null else player.global_position
 	if npc_talk.npc.companion.follow_mode == CompanionData.FollowMode.FIRST_FEEDER:

@@ -2,7 +2,8 @@ extends GutTest
 ## mono-y-pomo with exactly 1 player, offline (no hosting, no port, no second peer), through the
 ## real shell: on a reef that offers the wreck (island 3), Papo stands by the launch with his flask
 ## at his hip, the talk panel shows the same figure, and once he joins he follows the player still
-## carrying it; on the coast cay El Chino stands in his tracksuit, and joins in it. Drawing only.
+## carrying it; on the coast cay El Chino waits crouched in his tracksuit (el-escondite), and joins
+## in it, standing. Drawing only.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const COPY_ID: StringName = &"test_sandbar_pomo"
@@ -46,11 +47,12 @@ func _image(texture: Texture2D) -> Image:
 	return image
 
 
-# The opaque pixels of `part` in the standing frame (cell 0, 0), as frame-local positions.
-func _standing_pixels(part: StringName) -> Dictionary[Vector2i, Color]:
+# The opaque pixels of `part` in the standing frame (cell 0, 0), or in frame 0 of `animation`, as
+# frame-local positions.
+func _standing_pixels(part: StringName, animation: StringName = NpcLookData.STILL_ANIMATION) -> Dictionary[Vector2i, Color]:
 	var catalog := ContentCatalog.new(ROOT, {&"parts": LookPart})
 	var sheet: Image = _image((catalog.get_entry(&"parts", part) as LookPart).sheet)
-	var region := Rect2i((BodyArt.standard().frames.get_frame_texture(NpcLookData.STILL_ANIMATION, 0) as AtlasTexture).region)
+	var region := Rect2i((BodyArt.standard().frames.get_frame_texture(animation, 0) as AtlasTexture).region)
 	var pixels: Dictionary[Vector2i, Color] = {}
 	for y: int in region.size.y:
 		for x: int in region.size.x:
@@ -71,10 +73,11 @@ func _flask_missing(texture: Texture2D) -> int:
 	return wrong
 
 
-# How many of the tracksuit's white pixels (trim and sneakers) `texture` shows white.
-func _white_suit(texture: Texture2D) -> int:
+# How many of the tracksuit's white pixels (trim and sneakers) `texture` shows white, standing or in
+# frame 0 of `animation`.
+func _white_suit(texture: Texture2D, animation: StringName = NpcLookData.STILL_ANIMATION) -> int:
 	var image: Image = _image(texture)
-	var pixels: Dictionary[Vector2i, Color] = _standing_pixels(TRACKSUIT)
+	var pixels: Dictionary[Vector2i, Color] = _standing_pixels(TRACKSUIT, animation)
 	var white: int = 0
 	for at: Vector2i in pixels:
 		if pixels[at] == Color.WHITE and image.get_pixelv(at) == Color.WHITE:
@@ -142,8 +145,11 @@ func test_a_solo_player_meets_el_chino_in_his_tracksuit() -> void:
 	assert_not_null(standing, "El Chino stands in his scrub on the coast cay")
 	if standing == null or standing.sprite == null:
 		return
-	assert_same(standing.sprite.texture, NpcLookData.frame_of(CHINO), "drawn in his own look")
-	assert_gt(_white_suit(standing.sprite.texture), 0, "in his tracksuit's white trim and sneakers")
+	# el-escondite (2026-12-15): he waits crouched, hiding from the launch (his look's `waits_in`),
+	# so the standing figure is his crouching frame; he stands once he joins.
+	assert_same(standing.sprite.texture, NpcLookData.waiting_frame_of(CHINO), "drawn in his own look, crouched")
+	assert_ne(NpcLookData.waiting_frame_of(CHINO), NpcLookData.frame_of(CHINO), "crouched, not standing")
+	assert_gt(_white_suit(standing.sprite.texture, &"crouch_down"), 0, "in his tracksuit's white trim and sneakers")
 	var chino: CompanionBody = await _join(body, CHINO)
 	assert_not_null(chino, "one talk and he joins")
 	if chino != null and chino.sprite != null:

@@ -121,6 +121,7 @@ far_end_walk_s = Vector2(18, 40)
 poi_walk_s = Dictionary[StringName, Vector2]({
 &"cangrejal": Vector2(4, 24),
 &"caseta_alquiler": Vector2(4, 30),
+&"escondite": Vector2(10, 40),
 &"esquife_varado": Vector2(8, 45),
 &"hamaca_dura": Vector2(4, 45),
 &"lancha_turistica": Vector2(10, 45),
@@ -130,8 +131,8 @@ poi_walk_s = Dictionary[StringName, Vector2]({
 max_attempts = 50
 relaxed_attempts = 5
 fallback_seed = 1717
-poi_count = Vector2i(5, 5)
-guaranteed_poi_ids = Array[StringName]([&"hamaca_dura", &"cangrejal", &"ostionera", &"palm_grove"])
+poi_count = Vector2i(6, 6)
+guaranteed_poi_ids = Array[StringName]([&"hamaca_dura", &"cangrejal", &"ostionera", &"palm_grove", &"escondite"])
 signature_poi_id = &"lancha_turistica"
 route_count = Vector2i(3, 4)
 routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_esquife"), SubResource("Resource_dolphins"), SubResource("Resource_boat"), SubResource("Resource_tabla")])

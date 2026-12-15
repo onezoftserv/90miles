@@ -115,7 +115,7 @@ Every companion is drawn with a head of their own and clothes no player slot or 
 
 #### El Chino — AI
 
-**Age:** 34. Not Chinese; from Chinatown in Havana, nickname since school. Sold black-market internet cards (*las tarjetas*) and knows every slogan ironically. Found on a mangrove island hiding from a patrol. **Skill:** stealth; patrols take longer to spot the party. **Need:** paranoid; refuses fire at night, which fights the party's heat and morale needs. **Ending:** if saved, he narrates the *Todos* ending credits. **Voice:** fastest talker in the game, ironic slogans, calls everyone *socio*.
+**Age:** 34. Not Chinese; from Chinatown in Havana, nickname since school. Sold black-market internet cards (*las tarjetas*) and knows every slogan ironically. Found on a mangrove island hiding from a patrol (built by `el-escondite`: crouched in the roots beside his tarp; a run whose companion lot meets him earlier finds him crouched in the coast cay's brush instead). **Skill:** stealth; patrols take longer to spot the party. **Need:** paranoid; refuses fire at night, which fights the party's heat and morale needs. **Ending:** if saved, he narrates the *Todos* ending credits. **Voice:** fastest talker in the game, ironic slogans, calls everyone *socio*.
 
 #### Marisol — AI
 

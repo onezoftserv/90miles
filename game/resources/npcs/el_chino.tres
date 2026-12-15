@@ -14,6 +14,12 @@ chance = 0.35
 min_island = 2
 max_island = 2
 
+[sub_resource type="Resource" id="Rule_hideout"]
+script = ExtResource("2_rule")
+chain_ids = Array[StringName]([&"mangrove_maze"])
+stand_terrains = Array[int]([5])
+poi_id = &"escondite"
+
 [sub_resource type="Resource" id="Modifier_stealth"]
 script = ExtResource("4_modifier")
 stat = 14
@@ -57,13 +63,13 @@ chair_icon = ExtResource("chair_icon")
 
 [resource]
 script = ExtResource("1_npc")
-description_es = "Treinta y cuatro años, del Barrio Chino de La Habana: chino no es, el apodo es de la primaria. Vendía tarjetas de internet por la izquierda y se sabe to' las consignas, en broma. Lo encontraron agachado en la manigua del cayo de la costa, escondido de la lancha."
-description_en = "Thirty-four, from Havana's Chinatown: he isn't Chinese, the nickname is from grade school. Sold black-market internet cards and knows every slogan, as a joke. Found crouched in the brush of the coast cay, hiding from the launch."
+description_es = "Treinta y cuatro años, del Barrio Chino de La Habana: chino no es, el apodo es de la primaria. Vendía tarjetas de internet por la izquierda y se sabe to' las consignas, en broma. Lo encuentran agachado, escondido de la lancha: en la manigua del cayo de la costa o entre las raíces del manglar."
+description_en = "Thirty-four, from Havana's Chinatown: he isn't Chinese, the nickname is from grade school. Sold black-market internet cards and knows every slogan, as a joke. Found crouched, hiding from the launch: in the brush of the coast cay or among the mangrove's roots."
 category = 1
 age = 34
 dialogue_mode = 1
 dialogue_id = &"el_chino_talk"
-spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_coast")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_coast"), SubResource("Rule_hideout")])
 companion = SubResource("Companion_el_chino")
 ending_flags = Array[StringName]([&"companion_el_chino_alive", &"companion_el_chino_left_behind"])
 ending_roles = Array[ExtResource("5_role")]([SubResource("Role_credits"), SubResource("Role_chair")])

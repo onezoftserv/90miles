@@ -20,6 +20,8 @@ const MANGROVE: StringName = &"mangrove_maze"
 const MANGROVE_INDEX: int = 3
 const SKIFF: StringName = &"esquife_varado"
 const SKIFF_ROUTE: StringName = &"esquife"
+## el-escondite: the mangrove hideout's stash, itself a row laid last.
+const HIDEOUT: StringName = &"escondite"
 
 var catalog: ContentCatalog
 var chain: ChainData
@@ -75,6 +77,16 @@ static func _others(island: GeneratedIsland, id: StringName) -> Array[Dictionary
 	for spec: Dictionary in island.built.pickups:
 		if spec["item_id"] != id:
 			found.append({"cell": spec["cell"], "item_id": spec["item_id"], "count": spec["count"], "respawn": spec["respawn"], "group": spec["group"]})
+	return found
+
+
+# The pick-ups laid with the island, before the rows laid last: all but the feathers and the
+# mangrove hideout's stash (el-escondite), which go down after the starters.
+static func _early(island: GeneratedIsland) -> Array[Dictionary]:
+	var found: Array[Dictionary] = []
+	for spec: Dictionary in _others(island, FEATHERS):
+		if spec["group"] != HIDEOUT:
+			found.append(spec)
 	return found
 
 
@@ -257,7 +269,9 @@ func test_rows_laid_last_move_no_starter() -> void:
 		assert_true(island.layout.route_starts.has(SKIFF_ROUTE), "seed %d: the skiff stands" % seed_value)
 		assert_eq(island.layout.route_starts, before.layout.route_starts, "seed %d: every starter where it was" % seed_value)
 		assert_eq(island.layout.route_start_pois, before.layout.route_start_pois, "seed %d" % seed_value)
-		assert_eq(_others(island, FEATHERS), _others(before, FEATHERS), "seed %d: every other pick-up where it was" % seed_value)
+		# el-escondite (2026-12-15): the hideout's stash is itself laid last, after these wide rows and
+		# with the same dice, so they may push it; every pick-up laid with the island stays.
+		assert_eq(_early(island), _early(before), "seed %d: every other pick-up where it was" % seed_value)
 		laid += _of(island, FEATHERS).size()
 	assert_gt(laid, 100, "the late rows were laid (%d pick-ups)" % laid)
 
