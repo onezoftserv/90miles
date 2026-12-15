@@ -410,6 +410,7 @@ func test_the_lionfish_is_data_on_the_static_hazard() -> void:
 	assert_eq(CreatureArt.frames_problems(data), PackedStringArray())
 	assert_true(data.sprite_frames.has_animation(&"bristle"), "spines up after a sting")
 	assert_string_contains(data.sight_line_es, "na'", "spoken contractions")
+	assert_lt(data.sight_line_es.length(), 70, "short enough for the album's bubble (test_el_album)")
 	for line: String in [data.name_es, data.name_en, data.description_es, data.description_en, data.hint_es, data.hint_en, data.sight_line_en]:
 		assert_false(line.is_empty())
 	var row: Apunte = ApuntesTable.standard().row_for(LIONFISH)
