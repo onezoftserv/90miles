@@ -183,9 +183,13 @@ func test_the_flotsam_line() -> void:
 		assert_eq(entry.on_terrain, [T.BEACH] as Array[DataEnums.Terrain])
 		assert_eq(entry.within_tiles, 6)
 		assert_eq(entry.apart_tiles, 2)
-		assert_eq(entry.respawn, DataEnums.RespawnTrigger.SQUALL)
+		# lo-que-flota: the drum and the flare are a chance each, laid once; the rest comes back after a
+		# squall.
+		var once: bool = [&"bidon", &"flare"].has(entry.ref_id)
+		assert_eq(entry.respawn, DataEnums.RespawnTrigger.NEVER if once else DataEnums.RespawnTrigger.SQUALL, "%s respawn" % entry.ref_id)
+		assert_almost_eq(entry.chance, 0.25 if once else 1.0, 0.0001, "%s chance" % entry.ref_id)
 		assert_eq(entry.group, &"flotsam")
-	assert_eq(counts, {&"inner_tube": Vector2i(2, 2), &"plastic_jug": Vector2i(2, 3), &"rope": Vector2i(2, 2)})
+	assert_eq(counts, {&"inner_tube": Vector2i(2, 2), &"plastic_jug": Vector2i(2, 3), &"rope": Vector2i(2, 2), &"bidon": Vector2i(1, 1), &"flare": Vector2i(1, 1)})
 
 
 func test_the_palm_grove() -> void:
@@ -223,7 +227,7 @@ func test_the_empty_raft() -> void:
 		assert_eq(entry.apart_tiles, 2)
 		assert_eq(entry.respawn, DataEnums.RespawnTrigger.NEVER)
 		assert_eq(entry.group, &"wreck")
-	assert_eq(counts, {&"driftwood": Vector2i(3, 3), &"rope": Vector2i(1, 1)})
+	assert_eq(counts, {&"driftwood": Vector2i(3, 3), &"rope": Vector2i(1, 1), &"chismosa_seca": Vector2i(1, 1)}, "planks, rope and the dry lamp (lo-que-flota)")
 
 
 func test_the_sea_grape_thicket() -> void:

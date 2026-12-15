@@ -46,6 +46,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: esquife.png (the esquife at its sighting in a mangrove channel, six 48x32 frames side-on: capsized on its side with its bottom stove in, bailed and upright with holes in the planks, mended with planks nailed over the holes, a little outboard on the transom and an oar laid along the thwarts; no name, mark or flag); esquife_frames.tres
 
+Work: 90 Millas catch thieves (ladrones-de-pesca)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pelican.png (the brown pelican, drawn by script in eight 24x16 frames: standing on the shore, a blink, four wingbeats, the plunge and the plunge with a splash); rabihorcado.png (the frigatebird, drawn by script in eight 24x16 frames: two soaring with the forked tail, four wingbeats and two of the drop with its red throat); pelican_frames.tres, rabihorcado_frames.tres
+
 Work: 90 Millas rowboat (los-remos)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
