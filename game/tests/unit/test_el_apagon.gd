@@ -164,7 +164,8 @@ func test_the_generator_and_the_apagon_are_data() -> void:
 	if piece.on_start_effects.size() == 1:
 		assert_eq(piece.on_start_effects[0].kind, EffectData.Kind.LIGHTS_OUT)
 	for id: StringName in catalog.list_ids(&"pois"):
-		if id != SHED:
+		# el-canal-68: the buoy's mast names its lamp (a generator with words of its own).
+		if id != SHED and id != &"mastil_de_la_boya":
 			assert_null((catalog.get_entry(&"pois", id) as PoiData).generator, "%s names no generator" % id)
 
 

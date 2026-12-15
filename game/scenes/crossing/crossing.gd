@@ -200,7 +200,9 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		# el-guardacostas: the crossing that closes the coast meets the cutter (its window clears the rest).
 		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning)
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
-		rolled = EstrechoPass.applied(rolled, final, crossing.tuning)
+		# el-canal-68: a run that called the fisherman (the VHF, the buoy's lamp) meets him in the last
+		# cutter's place, and his tow takes part of the last stretch.
+		rolled = EstrechoPass.applied(rolled, final, crossing.tuning, null, null, EstrechoTuning.standard().met_by(session.run_record))
 		# la-jefa-avisa: a tiger that heard the raft leave follows it out once (IslandRoutes.departure_ram).
 		# los-delfines-del-musico: a route no shark follows (the dolphins' pod) keeps her off too.
 		if started != null and started.shark_multiplier <= 0.0:
@@ -1168,6 +1170,9 @@ func _fire(event: CrossingBeat) -> void:
 			swell.land(self, event)
 		CrossingBeat.Kind.CUTTER:
 			# el-guardacostas: the cutter's pass runs every step (`cutter.step`), not at its time.
+			pass
+		CrossingBeat.Kind.FISHERMAN:
+			# el-canal-68: his tow is in the plan already; his beat only carries his lines (CrossingHud).
 			pass
 		_:
 			threats.resolve(event, self)

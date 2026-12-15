@@ -87,6 +87,10 @@ signal anima_shown(peer_id: int, act: int, at: Vector2, to: Vector2)
 ## host's bus at `position` (session coordinates) whose `source` the creature cues map to a sound (the
 ## botija's note). Sound only: nothing in the simulation reads it.
 signal noise_heard(position: Vector2, source: StringName)
+## el-canal-68 (coop-networking "A flag's line on every peer"): run flag `id` was set during play: on
+## the host as it sets it (offline too), on a client as the host's message about it arrives; never for
+## the whole set a joiner receives. The note label reads the line the flag carries (HudText.flag_lines).
+signal run_flag_set_live(id: StringName)
 
 ## LOBBY gathers names and spawns nobody; RUN spawns every player (and every joiner at once).
 enum Phase {
@@ -1818,6 +1822,9 @@ func receive_kills(kills: Dictionary) -> void:
 # Host, los-finales (coop-networking "Run flags on every peer"): a run flag set or cleared goes to
 # every client in the run; an offline player has nobody to send it to.
 func _on_run_flag_changed(id: StringName, now_set: bool) -> void:
+	# el-canal-68: the host's own player reads a flag's line, offline too.
+	if now_set and multiplayer.is_server():
+		run_flag_set_live.emit(id)
 	if not multiplayer.is_server() or multiplayer.multiplayer_peer is OfflineMultiplayerPeer or multiplayer.get_peers().is_empty():
 		return
 	run_flags_sent += 1
@@ -1831,7 +1838,11 @@ func receive_run_flag(id: String, now_set: bool) -> void:
 	if multiplayer.get_remote_sender_id() != HOST_ID or not is_flag_name(id):
 		return
 	if now_set:
+		# el-canal-68: a flag set just now on the host carries its line here too, once.
+		var fresh: bool = not run_record.has_flag(StringName(id))
 		run_record.set_flag(StringName(id))
+		if fresh:
+			run_flag_set_live.emit(StringName(id))
 	else:
 		run_record.clear_flag(StringName(id))
 

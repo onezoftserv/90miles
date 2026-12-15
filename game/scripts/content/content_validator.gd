@@ -13,6 +13,10 @@ const SET_PIECE_GROUND: Array[DataEnums.Terrain] = [
 	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
 	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF, DataEnums.Terrain.STEEL_DECK,
 ]
+## el-canal-68: the HUD text a generator's words are read from (HudText.PATH, not named: see
+## `_check_generator_words`); kept once loaded.
+const HUD_TEXT_PATH: String = "res://resources/hud_text.tres"
+static var _hud_words: Resource = null
 
 
 static func validate(catalog: ContentCatalog) -> PackedStringArray:
@@ -82,6 +86,7 @@ static func _check_generator(catalog: ContentCatalog, where: String, data: Conte
 		errors.append("%s: its generator gives no light (a light kind with a radius)" % where)
 	if not generator.light_poi_id.is_empty() and not catalog.has_entry(&"pois", generator.light_poi_id):
 		errors.append("%s: its generator lights %s, which is not a POI" % [where, generator.light_poi_id])
+	errors.append_array(_check_generator_words(where, generator))
 	if generator.outage_piece_id.is_empty():
 		return errors
 	var piece := catalog.get_entry(&"set_pieces", generator.outage_piece_id) as SetPieceData if catalog.has_entry(&"set_pieces", generator.outage_piece_id) else null
@@ -98,6 +103,39 @@ static func _check_generator(catalog: ContentCatalog, where: String, data: Conte
 			errors.append("%s: its generator's apagón %s starts with %s, which a generator does not read (only LIGHTS_OUT)" % [where, piece.id, EffectData.Kind.keys()[effect.kind]])
 	if not cuts:
 		errors.append("%s: its generator's apagón %s has no LIGHTS_OUT start effect, so it cuts nothing" % [where, piece.id])
+	return errors
+
+
+# el-canal-68 (content-data "A generator's words and switches"): the HUD text has the prompts and lines
+# its words make that it can show: the start, the stop and the fuel left (the running prompt's target)
+# when it can be stopped, "needs fuel" when its start is offered to a player with no jug, the empty
+# tank, and the cut and the fix when an apagón can cut it. The HUD text is read by its path, never by its class: this file compiles before the autoloads
+# exist (the smoke run), and the HUD text's class reaches one.
+static func _check_generator_words(where: String, generator: GeneratorData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	if _hud_words == null:
+		_hud_words = ResourceLoader.load(HUD_TEXT_PATH)
+	if _hud_words == null:
+		errors.append("%s: the HUD text %s does not load, so its generator's words cannot be read" % [where, HUD_TEXT_PATH])
+		return errors
+	var verbs: Dictionary = _hud_words.get(&"prompt_verbs")
+	var lines: Dictionary = _hud_words.get(&"lines")
+	var wanted: Array[Array] = [[verbs, generator.prompt_key("start")], [lines, generator.line_key("empty")]]
+	if generator.stoppable:
+		wanted.append([verbs, generator.prompt_key("stop")])
+		wanted.append([lines, generator.line_key("fuel_left")])
+	if not generator.fuel_in_hand:
+		wanted.append([verbs, generator.prompt_key("no_fuel")])
+	if not generator.outage_piece_id.is_empty():
+		wanted.append([verbs, generator.prompt_key("fix")])
+		wanted.append([lines, generator.line_key("cut")])
+		wanted.append([lines, generator.line_key("fixed")])
+	for pair: Array in wanted:
+		var table: Dictionary = pair[0]
+		var key: StringName = pair[1]
+		var words: PackedStringArray = table.get(key, PackedStringArray())
+		if words.is_empty() or words[0].strip_edges().is_empty():
+			errors.append("%s: its generator's words (%s) have no HUD text %s" % [where, generator.words, key])
 	return errors
 
 

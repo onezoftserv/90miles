@@ -4,7 +4,7 @@ extends Node
 ##   godot --headless --path game res://tests/manual/run_bot_table.tscn -- --seeds=20 --from=1 \
 ##       --policies=attentive,rusher,idle,novice --party=1,4 [--meta[=<level>]] [--meta-parts=keepsakes,carry,boosts] [--sight=<tiles>] [--water=0|1] [--lightning=0|1] [--posts-off=<creature id>,...] [--heading=first|main|random|<chain id>[+<another>...]] [--norte-hurry=0|1] [--norte-read=0|1] [--verbose] [--events] [--trace]
 ##       [--set=<res path>:<property path>=<value> ...] [--variant=<chain or island id>:<variant id> ...]
-##       [--set-piece=<set piece id>:0|1 ...]
+##       [--set-piece=<set piece id>:0|1 ...] [--flags=<run flag>,<run flag>...]
 ## `--set` tries a number without editing a file (tuning-pass-1): it loads the resource, keeps it
 ## for the whole batch and writes the value (GDScript literal syntax, read by `str_to_var`) to the
 ## property; a path steps through arrays, dictionaries and sub-resources with "/":
@@ -42,12 +42,17 @@ extends Node
 ## resort's) and their starts, cuts and fixes (no bot rule starts one). A --set value of null clears
 ## an object field, so a band compares the resort without its generator:
 ## --set=res://resources/pois/planta_electrica.tres:generator=null.
+## el-canal-68: --flags=<flag>,<flag> sets those run flags on the host as each run starts
+## (--flags=pescador_radio: the Miami fisherman takes the last patrol's place on the Strait); each run
+## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
 
 var seeds: int = 5
 var from: int = 1
 ## el-faro-apagado: the seeds to play when given (--seed-list), instead of `seeds` from `from`.
 var seed_list: PackedInt32Array = []
 var policies: PackedStringArray = ["attentive", "rusher", "idle"]
+## el-canal-68: run flags set on the host at each run's start (--flags).
+var run_flags: PackedStringArray = []
 var parties: PackedInt32Array = [1, 4]
 var verbose: bool = false
 var events: bool = false
@@ -104,6 +109,8 @@ func _ready() -> void:
 				push_error("--set-piece wants <set piece id>:0|1: %s" % arg)
 			else:
 				SetPieceSites.pin(StringName(piece[0]), piece[1] == "1")
+		elif arg.begins_with("--flags="):
+			run_flags = arg.trim_prefix("--flags=").split(",", false)
 		elif arg == "--meta":
 			meta = true
 		elif arg.begins_with("--meta="):
@@ -201,6 +208,7 @@ func _main() -> void:
 				bot.heading = heading
 				bot.norte_hurry = norte_hurry
 				bot.norte_read = norte_read
+				bot.run_flags = run_flags
 				var started: int = Time.get_ticks_msec()
 				var report: Dictionary = await bot.play(self, run_seed, RunBot.policy_of(policy_name), party)
 				report["wall_ms"] = Time.get_ticks_msec() - started
@@ -224,6 +232,8 @@ func _main() -> void:
 				print("RUNBOT set_pieces seed=%d players=%d stood=%d closed=%d panels=%d" % [run_seed, party, int(pieces.get("stood", 0)), int(pieces.get("closed", 0)), int(pieces.get("panels", 0))])
 				var plants: Dictionary = report.get("generators", {})
 				print("RUNBOT generators seed=%d players=%d stood=%d starts=%d cuts=%d fixes=%d" % [run_seed, party, int(plants.get("stood", 0)), int(plants.get("starts", 0)), int(plants.get("cuts", 0)), int(plants.get("fixes", 0))])
+				var fisherman: Dictionary = report.get("fisherman", {})
+				print("RUNBOT fisherman seed=%d players=%d flags=%s crossings=%d" % [run_seed, party, String(fisherman.get("flags", "")), int(fisherman.get("crossings", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))
