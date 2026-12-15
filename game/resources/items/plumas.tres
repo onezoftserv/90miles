@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/plumas.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+description_es = "Plumas de gaviota del farallón, secas y livianitas. Prenden como yesca, pero la peste a pluma quemá no te la quita nadie."
+description_en = "Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burnt-feather stink off you."
+sprite = ExtResource("2_icon")
+category = 4
+tags = Array[int]([4, 13])
+short_name_es = "plumas"
+short_name_en = "feathers"
+stack_size = 10
+weight = 0.1
+id = &"plumas"
+name_es = "Plumas de gaviota"
+name_en = "Gull feathers"

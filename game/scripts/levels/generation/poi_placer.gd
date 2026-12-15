@@ -57,6 +57,9 @@ var starters_missed: Array[StringName] = []
 
 # Cell index -> true for every marker and piece.
 var _taken: Dictionary[int, bool] = {}
+# las-plumas: the loot rows marked `laid_last` of each placed POI, then of each starter, in placing
+# order: {entry, poi_id, anchor}. Laid by `place_last`.
+var _last_rows: Array[Dictionary] = []
 
 
 func _init(template: ChainData, content: ContentCatalog, painted: Dictionary) -> void:
@@ -323,7 +326,9 @@ static func _reach(poi: PoiData) -> int:
 	if poi.palm_count.y > 0:
 		reach = maxi(reach, poi.palm_within_tiles)
 	for entry: SpawnEntryData in poi.loot:
-		reach = maxi(reach, entry.within_tiles)
+		# las-plumas: a row laid last never widens where the POI's anchor may stand.
+		if not entry.laid_last:
+			reach = maxi(reach, entry.within_tiles)
 	return reach
 
 
@@ -439,6 +444,7 @@ func _place_poi(poi: PoiData, rng: RandomNumberGenerator) -> bool:
 		return false
 	pois.append({"id": poi.id, "anchor": spot["anchor"], "centre": spot["centre"]})
 	_take(poi, spot["pieces"])
+	_keep_last_rows(poi, spot["anchor"])
 	return true
 
 
@@ -517,6 +523,9 @@ func _pieces(poi: PoiData, anchor: Vector2i, rng: RandomNumberGenerator) -> Dict
 		if grove.size() < count:
 			return {}
 	for entry: SpawnEntryData in poi.loot:
+		# las-plumas: kept for `place_last`; it draws no dice and takes no cell here.
+		if entry.laid_last:
+			continue
 		var laid: Dictionary = _lay_entry(entry, poi.id, anchor, false, taken, rng)
 		if not laid["ok"]:
 			return {}
@@ -578,7 +587,8 @@ func _lay_entry(entry: SpawnEntryData, poi_id: StringName, anchor: Vector2i, amb
 		return _squared(cell, anchor) <= entry.within_tiles * entry.within_tiles
 	var cells: Array[Vector2i] = _pick_cells(cells_needed, entry.apart_tiles, anchor, -1 if ambient else entry.within_tiles, fits, taken, rng)
 	# islas-grandes: a far-arm entry lays what fits; it never costs the island its attempt.
-	if cells.size() < cells_needed and not (ambient and entry.far_share > 0.0 and not cells.is_empty()):
+	# las-plumas: nor does a row laid last, even when nothing fits.
+	if cells.size() < cells_needed and not entry.laid_last and not (ambient and entry.far_share > 0.0 and not cells.is_empty()):
 		return {"ok": false, "pickups": laid}
 	if cells.size() < cells_needed:
 		units = per_cell * cells.size()
@@ -716,6 +726,25 @@ func place_starters(rng: RandomNumberGenerator) -> void:
 		_take(poi, spot["pieces"])
 		# Its look stands on the anchor: nothing else goes there.
 		_taken[grid.index_of(spot["anchor"])] = true
+		_keep_last_rows(poi, spot["anchor"])
+
+
+## las-plumas: the loot rows marked `laid_last` of the placed POIs, then of the starters, in placing
+## order. Each goes round its POI's anchor by its own rules, on cells nothing else holds; what fits is
+## laid, and a row never adds a failure. The generator calls it last, after the starters, with the
+## pick-ups' dice (which nothing draws from after the ambient rows), so these rows move no POI,
+## starter, pick-up or route an island already had.
+func place_last(rng: RandomNumberGenerator) -> void:
+	for row: Dictionary in _last_rows:
+		var laid: Dictionary = _lay_entry(row["entry"], row["poi_id"], row["anchor"], false, _taken, rng)
+		pickups.append_array(laid["pickups"])
+
+
+# las-plumas: keeps a POI's rows laid last, once it stands, for `place_last`.
+func _keep_last_rows(poi: PoiData, anchor: Vector2i) -> void:
+	for entry: SpawnEntryData in poi.loot:
+		if entry.laid_last:
+			_last_rows.append({"entry": entry, "poi_id": poi.id, "anchor": anchor})
 
 
 ## los-remos: the island's own placed POI `poi_id` ({id, anchor, centre}), or {} when it placed none.

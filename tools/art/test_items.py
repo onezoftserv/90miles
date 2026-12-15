@@ -174,10 +174,11 @@ class TrackedRecipeTests(unittest.TestCase):
         # 2026-12-15, el-canal-68: the VHF handset (antenna, knob, green screen, the "68" tape), hand
         # drawn, 125 -> 126.
         # 2026-12-15, cabos-sueltos: the four oficio pages, hand drawn, 126 -> 130.
+        # 2026-12-15, las-plumas: the gull feathers (two fanned, dark-tipped), hand drawn, 130 -> 131.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 130)
-        self.assertEqual(len(set(ids)), 130)
+        self.assertEqual(len(ids), 131)
+        self.assertEqual(len(set(ids)), 131)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])
