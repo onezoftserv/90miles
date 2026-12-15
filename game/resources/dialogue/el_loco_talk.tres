@@ -1,0 +1,111 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_el_loco_greet_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_1"
+speaker_id = &"el_loco"
+text_es = "¡Shh! 'Tán dando el parte. ...Na', era el viento. Siéntate, que aquí la sombra es gratis. Es lo único que es gratis."
+text_en = "Shh! They're reading the bulletin. ...Nothing, it was the wind. Sit down, the shade here is free. It's the only thing that is."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_greet_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_2"
+speaker_id = &"el_loco"
+text_es = "Me dicen el loco de la radio. Loco no: informa'o. El loco es el que se cree el noticiero."
+text_en = "They call me the radio madman. Not mad: informed. The madman is whoever believes the news."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_greet_3"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_3"
+speaker_id = &"el_loco"
+text_es = "Este radio no tiene pilas desde el noventa y pico. Pero oír, oye. Radio Bemba no necesita pilas, mi hermano: corre sola."
+text_en = "This radio hasn't had batteries since the nineties-something. But it hears all right. Radio Bemba needs no batteries, brother: it runs on its own."
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_1"), SubResource("Line_el_loco_greet_2"), SubResource("Line_el_loco_greet_3")])
+
+[sub_resource type="Resource" id="Line_el_loco_chat_1"]
+script = ExtResource("3_line")
+id = &"el_loco_chat_1"
+speaker_id = &"el_loco"
+text_es = "Noticias de Radio Bemba: en el cayo de al la'o hay un barco de pesca que para. En el otro hay uno que no para. Cuál es cuál, eso no lo dijeron."
+text_en = "News from Radio Bemba: on the next key there's a fishing boat that stops. On the other there's one that doesn't. Which is which, they didn't say."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_chat_2"]
+script = ExtResource("3_line")
+id = &"el_loco_chat_2"
+speaker_id = &"el_loco"
+text_es = "El parte del tiempo: mañana, sol. Pasao, sol. El jueves, turbonada. Lo dijo el radio, y el radio no se equivoca; el que se equivoca es el jueves."
+text_en = "The weather: tomorrow, sun. The day after, sun. Thursday, a squall. The radio said so, and the radio is never wrong; it's Thursday that gets it wrong."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_chat_3"]
+script = ExtResource("3_line")
+id = &"el_loco_chat_3"
+speaker_id = &"el_loco"
+text_es = "La emisora de aquí dice que la zafra va de maravilla. La de allá dice que aquí no hay ni azúcar pa'l café. Las dos tienen razón: zafra hay, café no."
+text_en = "The station here says the sugar harvest is going wonderfully. The one over there says we haven't even got sugar for our coffee. Both are right: harvest, yes; coffee, no."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_chat_4"]
+script = ExtResource("3_line")
+id = &"el_loco_chat_4"
+speaker_id = &"el_loco"
+text_es = "A la de allá la tapaban con un zumbido. Yo me acostumbré tanto al zumbido que ahora sin él no duermo."
+text_en = "The one from over there they used to drown out with a buzz. I got so used to the buzz that now I can't sleep without it."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_chat_5"]
+script = ExtResource("3_line")
+id = &"el_loco_chat_5"
+speaker_id = &"el_loco"
+text_es = "Cuando llueve, las pocetas se llenan. Eso no lo dice el radio, lo digo yo, que soy más confiable."
+text_en = "When it rains, the rock pools fill up. The radio doesn't say that, I do, and I'm more reliable."
+
+[sub_resource type="Resource" id="Line_el_loco_chat_6"]
+script = ExtResource("3_line")
+id = &"el_loco_chat_6"
+speaker_id = &"el_loco"
+text_es = "Cuida'o arriba en el risco, que el viento empuja y abajo no hay arena: hay agua honda. Las gaviotas, en cambio, van y vienen sin papeles."
+text_en = "Careful up on the cliff: the wind pushes, and down below there's no sand, there's deep water. The gulls, meanwhile, come and go without papers."
+
+[sub_resource type="Resource" id="Line_el_loco_chat_7"]
+script = ExtResource("3_line")
+id = &"el_loco_chat_7"
+speaker_id = &"el_loco"
+text_es = "¿La Florida? De noche se oye clarita. Se oye una música... y uno vendiendo colchones. Allá hasta los colchones tienen anuncio."
+text_en = "Florida? At night you can hear it clear. You hear music... and some guy selling mattresses. Over there even mattresses get commercials."
+emotion = 5
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_chat_1"), SubResource("Line_el_loco_chat_2"), SubResource("Line_el_loco_chat_3"), SubResource("Line_el_loco_chat_4"), SubResource("Line_el_loco_chat_5"), SubResource("Line_el_loco_chat_6"), SubResource("Line_el_loco_chat_7")])
+
+[sub_resource type="Resource" id="Line_el_loco_prompt_1"]
+script = ExtResource("3_line")
+id = &"el_loco_prompt_1"
+speaker_id = &"el_loco"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_prompt_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"el_loco"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt")])
+id = &"el_loco_talk"

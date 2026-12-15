@@ -316,6 +316,50 @@ state = &"esquife"
 pick = 1
 lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_esquife_1"), SubResource("Line_arrival_esquife_2")])
 
+[sub_resource type="Resource" id="Line_arrival_bote_remos_1"]
+script = ExtResource("3_dl")
+id = &"arrival_bote_remos_1"
+speaker_id = &"narrator"
+text_es = "Llegó remando en el bote del farero, con dos remos tallaos de un palo y las manos en carne viva."
+text_en = "Made it rowing the lighthouse keeper's boat, with two oars shaped from a plank and hands rubbed raw."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_bote_remos_2"]
+script = ExtResource("3_dl")
+id = &"arrival_bote_remos_2"
+speaker_id = &"narrator"
+text_es = "Cruzó remando como los de antes: sin motor, sin vela y sin dejar de rezar."
+text_en = "Crossed rowing like the old-timers: no motor, no sail, and never once stopped praying."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_bote_familia_1"]
+script = ExtResource("3_dl")
+id = &"arrival_bote_familia_1"
+speaker_id = &"narrator"
+text_es = "Salió del cayo de la tormenta en el bote de unos cubanos de Bahamas, que no cobraron ni un peso."
+text_en = "Left the storm key in the boat of some Bahamas Cubans, who didn't charge a cent."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_arrival_bote_familia_2"]
+script = ExtResource("3_dl")
+id = &"arrival_bote_familia_2"
+speaker_id = &"narrator"
+text_es = "El viejo los dejó en la barra, dio la vuelta y se fue pa' su cayo sin mirar pa'trás."
+text_en = "The old man left them at the bar, turned round and headed back to his key without looking back."
+emotion = 5
+
+[sub_resource type="Resource" id="State_bote_familia"]
+script = ExtResource("2_ds")
+state = &"bote_familia"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_bote_familia_1"), SubResource("Line_arrival_bote_familia_2")])
+
+[sub_resource type="Resource" id="State_bote_remos"]
+script = ExtResource("2_ds")
+state = &"bote_remos"
+pick = 1
+lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_bote_remos_1"), SubResource("Line_arrival_bote_remos_2")])
+
 [sub_resource type="Resource" id="State_tabla"]
 script = ExtResource("2_ds")
 state = &"tabla"
@@ -332,5 +376,5 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_arrival_almendron_1"), Sub
 script = ExtResource("1_dd")
 name_es = "Frases de llegada"
 kind = 6
-states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_tabla"), SubResource("State_almendron"), SubResource("State_esperanza_ii"), SubResource("State_esperanza_nasas"), SubResource("State_esquife"), SubResource("State_other")])
+states = Array[ExtResource("2_ds")]([SubResource("State_raft"), SubResource("State_binoculars_swim"), SubResource("State_tarp_sail"), SubResource("State_gulf_stream"), SubResource("State_fishing_boat"), SubResource("State_wreck_repair"), SubResource("State_dolphins"), SubResource("State_turtle"), SubResource("State_tabla"), SubResource("State_almendron"), SubResource("State_esperanza_ii"), SubResource("State_esperanza_nasas"), SubResource("State_esquife"), SubResource("State_bote_remos"), SubResource("State_bote_familia"), SubResource("State_other")])
 id = &"survivor_one_liners"

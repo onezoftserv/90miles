@@ -4,7 +4,8 @@ extends RefCounted
 ## by the host: who has met the NPC, whether its one favour is done for the party, and which line
 ## of each rotating state each player hears next. It reads the NPC's DialogueData by state name and
 ## the favour from the NPC's first quest (NpcData.quests), so lines, costs and rewards are content
-## edits. No quest log, no trust, no choices: a talk is a list of line ids.
+## edits. No quest log, no trust: a talk is a list of line ids (la-farera: a choice that a talk's last
+## line ends with is the NpcChoices role's, after the talk; `entry_of` finds the line's state).
 ##
 ## A talk plays, for the player who talks:
 ## - the first time: `greet`, then `<quest>_offer` (or `<quest>_met_after` when the party already
@@ -33,6 +34,9 @@ extends RefCounted
 ## open, and every talk once it is done closes with the `<quest>_after` of the last done favour that has
 ## one. A favour with no `_active` lines (Ramón's photo) is only taken by hand. A talk that asked a
 ## favour returns its id as `asked`; whether anyone in the party heard it is `was_asked`.
+## la-farera: a talk returns as `offered` the favour whose offer it played, the first favour's on a
+## first meeting included (`asked` stays the favour asked in turn), and that offer counts as heard, so
+## what a rule lays for the first favour (Caridad's drums) goes down at its offer too.
 
 const GREET: StringName = &"greet"
 const CHAT: StringName = &"chat"
@@ -171,14 +175,17 @@ func has_heard(quest_id: StringName, key: int) -> bool:
 ## The player `key` talks. `pays`: they hold what an open favour asks. `actor`: their body, which a
 ## state's variants and the favours' steps are tested against (null: the plain entries only, and a
 ## paying talk pays the first favour). Returns {lines: Array[StringName] (line ids in order), first:
-## bool, paid: bool, quest: StringName, asked: StringName}; `paid` marks the favour `quest` done here,
-## and the caller takes and gives; `asked` is the favour whose offer this talk played (empty: none).
+## bool, paid: bool, quest: StringName, asked: StringName, offered: StringName}; `paid` marks the
+## favour `quest` done here, and the caller takes and gives; `asked` is the later favour whose offer
+## this talk played (empty: none); la-farera: `offered` is the favour whose offer it played, the first
+## favour's included.
 func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 	var lines: Array[StringName] = []
 	var first: bool = not has_met(key)
 	var paid: bool = false
 	var paid_id: StringName = &""
 	var asked_id: StringName = &""
+	var offered_id: StringName = &""
 	var paying: QuestData = null
 	if not first and pays:
 		paying = payable(actor) if actor != null else (quest if quest_open() else null)
@@ -189,8 +196,11 @@ func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 		if asked != null:
 			lines.append_array(_offer_to(asked, key, actor))
 			asked_id = asked.id
+		elif quest != null and quest_done:
+			lines.append_array(_lines_of(_quest_state(MET_AFTER), key, actor))
 		elif quest != null:
-			lines.append_array(_lines_of(_quest_state(MET_AFTER if quest_done else OFFER), key, actor))
+			lines.append_array(_offer_to(quest, key, actor))
+			offered_id = quest.id
 	elif paying != null:
 		set_done(paying.id, true)
 		paid = true
@@ -212,7 +222,9 @@ func talk(key: int, pays: bool, actor: PlayerBody = null) -> Dictionary:
 				lines.append_array(_lines_of(_favour_state(next, ACTIVE), key, actor))
 			elif quest != null:
 				lines.append_array(_closing(key, actor))
-	return {"lines": lines, "first": first, "paid": paid, "quest": paid_id, "asked": asked_id}
+	if offered_id.is_empty():
+		offered_id = asked_id
+	return {"lines": lines, "first": first, "paid": paid, "quest": paid_id, "asked": asked_id, "offered": offered_id}
 
 
 ## The player `key` has now met the NPC; returns whether this was the first time. For a role that
@@ -247,6 +259,20 @@ func line(id: StringName) -> DialogueLineData:
 		for found: DialogueLineData in state.lines:
 			if found != null and found.id == id:
 				return found
+	return null
+
+
+## la-farera: the entry of this NPC's dialogue whose lines hold line `id` (a state's variant, with its
+## choices), or null.
+func entry_of(id: StringName) -> DialogueStateData:
+	if dialogue == null or id.is_empty():
+		return null
+	for state: DialogueStateData in dialogue.states:
+		if state == null:
+			continue
+		for found: DialogueLineData in state.lines:
+			if found != null and found.id == id:
+				return state
 	return null
 
 

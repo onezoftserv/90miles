@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="PoiData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/bed_data.gd" id="3_bed"]
+
+[sub_resource type="Resource" id="Resource_cups"]
+script = ExtResource("2_spawn")
+ref_id = &"rain_cup"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([7, 3])
+within_tiles = 3
+group = &"casa_de_la_familia"
+respawn = 3
+party_scaling_per_extra_player = 0.5
+
+[sub_resource type="Resource" id="Resource_cocos"]
+script = ExtResource("2_spawn")
+ref_id = &"coco"
+count = Vector2i(2, 2)
+per_cell = 1
+on_terrain = Array[int]([7, 3])
+within_tiles = 3
+group = &"casa_de_la_familia"
+respawn = 3
+party_scaling_per_extra_player = 0.5
+
+[sub_resource type="Resource" id="Resource_bed"]
+script = ExtResource("3_bed")
+day_s = 720.0
+hold_s = 1.0
+slept_flag = &"cama_familia_dormida"
+
+[resource]
+script = ExtResource("1_poi")
+id = &"casa_de_la_familia"
+name_es = "La casa de la familia"
+name_en = "The family's house"
+description_es = "Una casa hecha con tablas de naufragio y planchas de zinc amarradas con alambre, con un portal techao que mira pa'l oeste. Aquí vive una familia cubana que se quedó en el cayo y no se fue más. Ellos saben cuándo viene el ciclón."
+description_en = "A house built of wreck planks and sheets of zinc tied down with wire, with a roofed porch that looks west. A Cuban family lives here who stayed on the key and never left. They know when the hurricane comes."
+category = 2
+placement = 3
+min_distance_tiles = 10
+anchor_terrain = Array[int]([7])
+anchor_min_water_tiles = 5
+shade_tiles = 1
+stands = true
+rows_behind = 3
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cups"), SubResource("Resource_cocos")])
+bed = SubResource("Resource_bed")
+features = Array[int]([1, 6, 7])

@@ -54,11 +54,11 @@ func shell(run_seed: int = 7) -> GameShell:
 	return made
 
 
-## Travels `made` on to island number `index` of the journey (1 the sandbar, 2 the coast cay, 3 to
-## 6 the reefs), the libreta's arrival card put away.
+## Travels `made` on to island number `index` of the journey along its main line (1 the sandbar, 2
+## the coast cay, 3 to 5 the reefs, 6 the final bar), the libreta's arrival card put away.
 func go_to(made: GameShell, index: int) -> void:
 	while made.travel.history.current_index() < index:
-		made.travel.travel(COAST if made.travel.history.current_index() == 1 else REEF)
+		made.travel.travel(Journey.island_id(made.travel.history.current_index() + 1))
 		await test.wait_process_frames(2)
 	LibretaKeeper.of(made.session).card.clear()
 

@@ -1,6 +1,6 @@
 extends GutTest
 ## cae-mal, with exactly 1 player, offline: what the items say they do to you, they do. Raw fish,
-## crab, jutía, canned meat and turtle eggs sometimes poison (a drain of 20 health over 30 s, never
+## crab, jutía, iguana, canned meat and turtle eggs sometimes poison (a drain of 20 health over 30 s, never
 ## below the floor) and noni ends it; the guao's touch burns the skin (10 over 20 s) and sábila ends it;
 ## an oyster cuts a bare hand and not a gloved one. Each shows its row on the meters panel, and the card
 ## says the risk.
@@ -8,7 +8,7 @@ extends GutTest
 const METERS_SCENE: PackedScene = preload("res://scenes/ui/meters_hud.tscn")
 const WORLD_ITEM_SCENE: PackedScene = preload("res://scenes/items/world_item.tscn")
 const ST := DataEnums.Status
-const RAW: Array[StringName] = [&"fish_raw", &"crab_raw", &"hutia_raw", &"canned_food", &"turtle_eggs"]
+const RAW: Array[StringName] = [&"fish_raw", &"crab_raw", &"hutia_raw", &"iguana_raw", &"canned_food", &"turtle_eggs"]
 
 var words: HudText = HudText.load_default()
 

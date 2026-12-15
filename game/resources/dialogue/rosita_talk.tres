@@ -1,0 +1,298 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+
+[sub_resource type="Resource" id="Condition_storm"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"huracan"
+
+[sub_resource type="Resource" id="Condition_passed"]
+script = ExtResource("4_condition")
+ref_id = &"huracan_paso"
+
+[sub_resource type="Resource" id="Condition_tied"]
+script = ExtResource("4_condition")
+ref_id = &"bote_familia_amarrado"
+
+[sub_resource type="Resource" id="Condition_loose"]
+script = ExtResource("4_condition")
+ref_id = &"bote_familia_amarrado"
+negate = true
+
+[sub_resource type="Resource" id="Condition_lost"]
+script = ExtResource("4_condition")
+ref_id = &"bote_familia_perdido"
+
+[sub_resource type="Resource" id="Condition_slept"]
+script = ExtResource("4_condition")
+ref_id = &"cama_familia_dormida"
+
+[sub_resource type="Resource" id="Line_rosita_greet_1"]
+script = ExtResource("3_line")
+id = &"rosita_greet_1"
+speaker_id = &"rosita"
+text_es = "¡Ay, mijo, llegaste en mal día! Mira el cielo, verde como un aguacate, y el mar aplasta'o como un plato. Eso es ciclón."
+text_en = "Ay, mijo, you picked a bad day! Look at the sky, green as an avocado, and the sea flat as a plate. That's a hurricane."
+
+[sub_resource type="Resource" id="Line_rosita_greet_2"]
+script = ExtResource("3_line")
+id = &"rosita_greet_2"
+speaker_id = &"rosita"
+text_es = "Amarra la balsa a los palos gordos de la orilla, con dos sogas. Si no, mañana la buscas en Bimini."
+text_en = "Tie the raft to the thick posts on the shore, with two ropes. If not, tomorrow you'll be looking for it in Bimini."
+
+[sub_resource type="Resource" id="Line_rosita_greet_3"]
+script = ExtResource("3_line")
+id = &"rosita_greet_3"
+speaker_id = &"rosita"
+text_es = "Y cuando llegue, pa' dentro de mi casa. Si no te da tiempo, cava un hueco en la duna con las manos y métete ahí."
+text_en = "And when it hits, into my house. If there's no time, dig a hole in the dune with your hands and get in it."
+
+[sub_resource type="Resource" id="Line_rosita_storm_greet"]
+script = ExtResource("3_line")
+id = &"rosita_storm_greet"
+speaker_id = &"rosita"
+text_es = "¡Entra, entra, que te lleva! ¿Qué tú haces afuera con este tiempo? ¡Siéntate ahí en el piso!"
+text_en = "Get in, get in, it'll carry you off! What are you doing out in this weather? Sit down there on the floor!"
+
+[sub_resource type="Resource" id="Line_rosita_after_greet"]
+script = ExtResource("3_line")
+id = &"rosita_after_greet"
+speaker_id = &"rosita"
+text_es = "Pasó. Siempre pasa. Aquí llevamos desde el quince y la casa sigue en pie... casi to'a."
+text_en = "It passed. It always does. We've been here since 'fifteen and the house is still standing... most of it."
+
+[sub_resource type="Resource" id="Line_rosita_warn_1"]
+script = ExtResource("3_line")
+id = &"rosita_warn_1"
+speaker_id = &"rosita"
+text_es = "Las sogas, mijo. Dos, no una. Una sola el viento la corta como si fuera hilo de coser."
+text_en = "The ropes, mijo. Two, not one. The wind cuts a single one like sewing thread."
+
+[sub_resource type="Resource" id="Line_rosita_warn_2"]
+script = ExtResource("3_line")
+id = &"rosita_warn_2"
+speaker_id = &"rosita"
+text_es = "Mi casa es de tabla de naufragio y zinc amarra'o con alambre. No es el Capitolio, pero no se vuela."
+text_en = "My house is wreck planks and zinc tied down with wire. It's no Capitolio, but it doesn't blow away."
+
+[sub_resource type="Resource" id="Line_rosita_warn_3"]
+script = ExtResource("3_line")
+id = &"rosita_warn_3"
+speaker_id = &"rosita"
+text_es = "En la orilla no caves, que el mar sube tres pasos y te llena el hueco. Arriba, en la duna."
+text_en = "Don't dig on the shore: the sea climbs three steps and fills your hole. Up on the dune."
+
+[sub_resource type="Resource" id="Line_rosita_warn_4"]
+script = ExtResource("3_line")
+id = &"rosita_warn_4"
+speaker_id = &"rosita"
+text_es = "Los fogones, los alambiques, lo que tengas arma'o afuera... despídete. El ciclón no deja na' de pie."
+text_en = "Your fires, your stills, whatever you've got set up outside... say goodbye. The hurricane leaves nothing standing."
+
+[sub_resource type="Resource" id="Line_rosita_warn_5"]
+script = ExtResource("3_line")
+id = &"rosita_warn_5"
+speaker_id = &"rosita"
+text_es = "Mi abuela lo sabía sin radio y sin parte: cuando el mar se aplasta así, viene. Allá el parte llega cuando ya pasó."
+text_en = "My grandmother knew it without a radio or a bulletin: when the sea goes flat like this, it's coming. Back home the bulletin comes after it's gone."
+
+[sub_resource type="Resource" id="Line_rosita_storm_1"]
+script = ExtResource("3_line")
+id = &"rosita_storm_1"
+speaker_id = &"rosita"
+text_es = "¡No te quedes ahí para'o! ¡Pa' dentro, que el viento te tira pa'l agua!"
+text_en = "Don't just stand there! Inside, the wind'll throw you in the water!"
+
+[sub_resource type="Resource" id="Line_rosita_storm_2"]
+script = ExtResource("3_line")
+id = &"rosita_storm_2"
+speaker_id = &"rosita"
+text_es = "Lejos de la puerta, mijo. Esto dura un rato y después se va. Siempre se va."
+text_en = "Away from the door, mijo. This lasts a while and then it goes. It always goes."
+
+[sub_resource type="Resource" id="Line_rosita_storm_3"]
+script = ExtResource("3_line")
+id = &"rosita_storm_3"
+speaker_id = &"rosita"
+text_es = "Mi marido decía que el ciclón es como el jefe de sector: hace mucho ruido, pero si te quedas quieto, pasa."
+text_en = "My husband used to say the hurricane is like the jefe de sector: lots of noise, but if you keep still, it passes."
+
+[sub_resource type="Resource" id="Line_rosita_after_1"]
+script = ExtResource("3_line")
+id = &"rosita_after_1"
+speaker_id = &"rosita"
+text_es = "Íbamos pa' Miami en el quince. La balsa dijo hasta aquí, y mi marido dijo: pues aquí. Y aquí seguimos."
+text_en = "We were headed for Miami in 'fifteen. The raft said this far, and my husband said: here, then. And here we still are."
+
+[sub_resource type="Resource" id="Line_rosita_after_2"]
+script = ExtResource("3_line")
+id = &"rosita_after_2"
+speaker_id = &"rosita"
+text_es = "Mi nieto sí siguió. Llegó, dicen. Manda fotos de un carro. Dinero no manda, pero el carro es lindo."
+text_en = "My grandson did keep going. He made it, they say. He sends photos of a car. No money, but it's a pretty car."
+
+[sub_resource type="Resource" id="Line_rosita_after_3"]
+script = ExtResource("3_line")
+id = &"rosita_after_3"
+speaker_id = &"rosita"
+text_es = "Pescamos, remendamos redes y cada septiembre amarramos to' y esperamos. El ciclón viene to' los años, como el apagón allá."
+text_en = "We fish, we mend nets, and every September we tie everything down and wait. The hurricane comes every year, like the blackouts back home."
+
+[sub_resource type="Resource" id="Line_rosita_after_4"]
+script = ExtResource("3_line")
+id = &"rosita_after_4"
+speaker_id = &"rosita"
+text_es = "Lo que el ciclón tira a la playa es de quien lo recoge. Allá en los restos hay pa' una balsa nueva."
+text_en = "What the hurricane throws on the beach belongs to whoever picks it up. Over at the wreckage there's enough for a new raft."
+
+[sub_resource type="Resource" id="Line_rosita_after_5"]
+script = ExtResource("3_line")
+id = &"rosita_after_5"
+speaker_id = &"rosita"
+text_es = "Ahora sí, la brisa 'tá buena. Sal ya, mijo, antes de que el mar se ponga bravo otra vez."
+text_en = "Now's the time, the trade wind is good. Go now, mijo, before the sea turns rough again."
+
+[sub_resource type="Resource" id="Line_rosita_greet_bote"]
+script = ExtResource("3_line")
+id = &"rosita_greet_bote"
+speaker_id = &"rosita"
+text_es = "Y el bote de mi marido 'tá suelto en la orilla. Ayúdenlo a amarrarlo, que solo no puede, y cuando pase esto él los saca de aquí."
+text_en = "And my husband's boat is loose by the shore. Help him tie it down, he can't do it alone, and when this is over he'll take you off the key."
+
+[sub_resource type="Resource" id="Line_rosita_warn_bote"]
+script = ExtResource("3_line")
+id = &"rosita_warn_bote"
+speaker_id = &"rosita"
+text_es = "¿Y el bote? Si el ciclón lo coge suelto, mañana lo buscamos en Bimini junto con tu balsa."
+text_en = "And the boat? If the hurricane catches it loose, tomorrow we'll be looking for it in Bimini along with your raft."
+
+[sub_resource type="Resource" id="Line_rosita_after_bote"]
+script = ExtResource("3_line")
+id = &"rosita_after_bote"
+speaker_id = &"rosita"
+text_es = "El bote aguantó gracias a ustedes. Cuando digan, mi marido los lleva hasta la última barra. Más allá no se mete, que allá 'tán los americanos."
+text_en = "The boat held, thanks to you. Whenever you say, my husband will take you as far as the last bar. He won't go further: the Americans are out there."
+
+[sub_resource type="Resource" id="Line_rosita_after_perdido"]
+script = ExtResource("3_line")
+id = &"rosita_after_perdido"
+speaker_id = &"rosita"
+text_es = "Se llevó el bote. Bueno, un bote se hace otra vez. Lo que no se hace otra vez es la gente."
+text_en = "It took the boat. Well, a boat can be built again. What can't be built again is people."
+
+[sub_resource type="Resource" id="Line_rosita_after_cama"]
+script = ExtResource("3_line")
+id = &"rosita_after_cama"
+speaker_id = &"rosita"
+text_es = "Si 'tán molío', acuéstense en mi cama. Duerman un día entero, que aquí nadie los apura. Mañana salen como nuevos."
+text_en = "If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."
+
+[sub_resource type="Resource" id="Line_rosita_cama_quedense"]
+script = ExtResource("3_line")
+id = &"rosita_cama_quedense"
+speaker_id = &"rosita"
+text_es = "¿Ven? Un día en mi cama y parecen otros. Quédense, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
+text_en = "See? A day in my bed and you look like other people. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."
+
+[sub_resource type="Resource" id="Line_rosita_prompt_1"]
+script = ExtResource("3_line")
+id = &"rosita_prompt_1"
+speaker_id = &"rosita"
+text_es = "Hablar con %s"
+text_en = "Talk to %s"
+
+[sub_resource type="Resource" id="State_greet"]
+script = ExtResource("2_state")
+state = &"greet"
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_1"), SubResource("Line_rosita_greet_2"), SubResource("Line_rosita_greet_3"), SubResource("Line_rosita_greet_bote")])
+
+[sub_resource type="Resource" id="State_greet_storm"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_storm")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_storm_greet")])
+
+[sub_resource type="Resource" id="State_greet_after"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_greet")])
+
+[sub_resource type="Resource" id="State_chat"]
+script = ExtResource("2_state")
+state = &"chat"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_warn_1"), SubResource("Line_rosita_warn_2"), SubResource("Line_rosita_warn_3"), SubResource("Line_rosita_warn_4"), SubResource("Line_rosita_warn_5")])
+
+[sub_resource type="Resource" id="State_chat_storm"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_storm")])
+priority = 2
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_storm_1"), SubResource("Line_rosita_storm_2"), SubResource("Line_rosita_storm_3")])
+
+[sub_resource type="Resource" id="State_chat_after"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed")])
+priority = 1
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5"), SubResource("Line_rosita_after_cama")])
+
+[sub_resource type="Resource" id="State_greet_tied"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_tied")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_1"), SubResource("Line_rosita_greet_2"), SubResource("Line_rosita_greet_3")])
+
+[sub_resource type="Resource" id="State_chat_loose"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_loose")])
+priority = 1
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_warn_bote"), SubResource("Line_rosita_warn_1"), SubResource("Line_rosita_warn_2"), SubResource("Line_rosita_warn_3"), SubResource("Line_rosita_warn_4"), SubResource("Line_rosita_warn_5")])
+
+[sub_resource type="Resource" id="State_chat_after_tied"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_tied")])
+priority = 2
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_bote"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5"), SubResource("Line_rosita_after_cama")])
+
+[sub_resource type="Resource" id="State_chat_after_lost"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_lost")])
+priority = 2
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_perdido"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5"), SubResource("Line_rosita_after_cama")])
+
+[sub_resource type="Resource" id="State_chat_after_cama"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_slept")])
+priority = 3
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_cama_quedense")])
+
+[sub_resource type="Resource" id="State_prompt"]
+script = ExtResource("2_state")
+state = &"prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_prompt_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"rosita"
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt")])
+id = &"rosita_talk"

@@ -34,6 +34,8 @@ var layout_id: StringName = &""
 var layout_name: StringName = &""
 ## el-faro: the chain the layout was generated from (its own name for a handmade one), for the hut shade.
 var chain_name: StringName = &""
+## el-caserio: the variant the island drew (&"" the standard), for the hut shade.
+var variant_name: StringName = &""
 var grid_size: Vector2i = Vector2i.ZERO
 var depth_bytes: PackedByteArray = PackedByteArray()
 ## The sea mask's RG bytes the last build set, two per cell (SeaMask.soft_channels).
@@ -92,23 +94,45 @@ func _build(source: Node, grid: GridTerrain) -> void:
 	layout_id = IslandSource.art_key(layout) if layout != null else StringName(String(source.name).to_snake_case())
 	layout_name = layout.id if layout != null else layout_id
 	chain_name = IslandSource.source_id(layout) if layout != null else layout_name
+	variant_name = ChainVariants.variant_id(layout)
+	# la-piedra: what is drawn may name another terrain for the beach (the rocky key's shingle).
+	var drawn: GridTerrain = drawn_grid(grid, chain_name)
 	for layer: StringName in LAND_LAYERS:
 		var tiles := get_node(NodePath(layer)) as TileMapLayer
 		tiles.clear()
-		for cell: Vector2i in TerrainArt.layer_cells(layer, grid, pools, palms):
-			_put(tiles, cell, TerrainArt.tile(layer, cell, layout_id, grid, pools, palms))
+		for cell: Vector2i in TerrainArt.layer_cells(layer, drawn, pools, palms):
+			_put(tiles, cell, TerrainArt.tile(layer, cell, layout_id, drawn, pools, palms))
 	_shore.clear()
-	var shore_cells: Array[Vector2i] = ShoreRule.shore_cells(grid, pools)
-	var still: Dictionary[Vector2i, bool] = ShoreRule.still_water(grid, pools)
+	var shore_cells: Array[Vector2i] = ShoreRule.shore_cells(drawn, pools)
+	var still: Dictionary[Vector2i, bool] = ShoreRule.still_water(drawn, pools)
 	for cell: Vector2i in shore_cells:
-		_put(_shore, cell, ShoreRule.foam_tile(cell, grid, pools, still))
-	_build_decals(grid, pools, palms, spots)
-	depth_bytes = SeaMask.depth_bytes(grid_size, grid)
-	phase_bytes = SeaMask.phase_bytes(layout_id, grid_size, grid, pools, shore_cells)
+		_put(_shore, cell, ShoreRule.foam_tile(cell, drawn, pools, still))
+	_build_decals(drawn, pools, palms, spots)
+	depth_bytes = SeaMask.depth_bytes(grid_size, drawn)
+	phase_bytes = SeaMask.phase_bytes(layout_id, grid_size, drawn, pools, shore_cells)
 	_build_sea()
 	var phases: Image = SeaMask.to_image(phase_bytes, grid_size, ShoreRule.FRAMES - 1)
 	(_shore.material as ShaderMaterial).set_shader_parameter(&"phase_mask", ImageTexture.create_from_image(phases))
 	build_usec = maxi(Time.get_ticks_usec() - started, 1)
+
+
+## la-piedra (art-pass "A chain's beach look"): the grid as drawn for an island generated from
+## `chain_id`: `grid` itself, or for a chain whose beach looks like another terrain a copy with every
+## beach cell that terrain (the shade comes along). Drawing only: nothing else reads the copy.
+static func drawn_grid(grid: GridTerrain, chain_id: StringName) -> GridTerrain:
+	var content: ContentCatalog = GameState.content
+	var chain := content.get_entry(&"chains", chain_id) as ChainData if content != null else null
+	if chain == null or chain.beach_look == DataEnums.Terrain.BEACH:
+		return grid
+	var look: DataEnums.Terrain = chain.beach_look
+	var drawn := GridTerrain.new()
+	drawn.default_terrain = look if grid.default_terrain == DataEnums.Terrain.BEACH else grid.default_terrain
+	for cell: Vector2i in grid.cells:
+		var kind: DataEnums.Terrain = grid.cells[cell]
+		drawn.cells[cell] = look if kind == DataEnums.Terrain.BEACH else kind
+	drawn.shaded = grid.shaded
+	drawn.structure_shade = grid.structure_shade
+	return drawn
 
 
 func _put(tiles: TileMapLayer, cell: Vector2i, tile: Dictionary) -> void:
@@ -122,7 +146,7 @@ func _build_decals(grid: GridTerrain, pools: Array[Vector2i], palms: Array[Vecto
 	_decals.clear()
 	for pool: Vector2i in pools:
 		_decals.set_cell(pool, POOL_SOURCE, Vector2i.ZERO)
-	var sheltered: bool = ShelterArtData.standard().hut_shade_for(layout_name, chain_name)
+	var sheltered: bool = ShelterArtData.standard().hut_shade_for(layout_name, chain_name, variant_name)
 	for cell: Vector2i in grid.shaded:
 		if not pools.has(cell):
 			if sheltered:

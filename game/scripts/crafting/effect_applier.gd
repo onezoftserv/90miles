@@ -11,7 +11,12 @@ extends RefCounted
 ## UNLOCK_KEEPSAKE (la-foto: the run flag `keepsake_<id>`, which opens that keepsake in every
 ## peer's profile when the run ends), and GRANT_ROUTE (las-nasas: the island the actor is on offers the
 ## route from now on, its carrier nearest the actor, carried by nobody by name; an NPC's favour grants it
-## through the NPC keeper instead, which names him); any other kind is skipped with one warning.
+## through the NPC keeper instead, which names him), and ADD_SKILL_LEVEL (la-leccion: each player it
+## lands on, every player of the session for PARTY or ALL_PLAYERS, gains `amount` levels of `skill` at
+## once, and with param `own` the skill becomes one of theirs for the run: Practica.teach, on the
+## host); any other kind is skipped with one warning. A METER_ADD whose target is NEARBY_PLAYERS
+## (la-botija) lands on every living player within `radius_tiles` of the actor, each with its own limit
+## claim, its conditions read over those players.
 ## Anything that restores hunger is a meal
 ## (survival-meters). An effect with delay_s waits in the subject's meters for that many seconds of
 ## their own time (frozen while they are out of play), then applies to them.
@@ -26,7 +31,7 @@ const INTERPRETED: Array[EffectData.Kind] = [
 	EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY, EffectData.Kind.TRAVEL_NEXT_ISLAND,
 	EffectData.Kind.TRAVEL_PREVIOUS_ISLAND, EffectData.Kind.APPLY_STATUS, EffectData.Kind.TEACH_RECIPE,
 	EffectData.Kind.DECOY, EffectData.Kind.IDENTIFY_ITEM, EffectData.Kind.UNLOCK_KEEPSAKE,
-	EffectData.Kind.GRANT_ROUTE,
+	EffectData.Kind.GRANT_ROUTE, EffectData.Kind.ADD_SKILL_LEVEL,
 	EffectData.Kind.DRAIN_MULTIPLIER,
 ]
 
@@ -77,11 +82,89 @@ static func _dice() -> float:
 
 
 static func apply(effect: EffectData, actor: PlayerBody, target: PlayerBody) -> void:
+	if reaches_players_nearby(effect):
+		_apply_to_players_nearby(effect, actor)
+		return
 	var subject: PlayerBody = _subject(effect, actor, target)
+	# el-caserio (crafting-inventory "An effect's limit"): a limited effect lands only when its claim
+	# holds (the grapefruit steak's morale, once a day); a refused claim skips only this effect.
+	if not claimed(effect, subject):
+		return
 	if effect.delay_s > 0.0:
 		subject.meters.delay_effect(effect, effect.delay_s)
 		return
 	apply_now(effect, actor, target)
+
+
+## la-botija (crafting-inventory "A meter effect for the players nearby"): whether `effect` is a meter
+## effect for the players nearby, which `apply` lands on each of them on its own. Only METER_ADD is
+## expanded: no other kind names that target, and each keeps its own subject rule.
+static func reaches_players_nearby(effect: EffectData) -> bool:
+	return effect != null and effect.kind == EffectData.Kind.METER_ADD and effect.target == EffectData.Target.NEARBY_PLAYERS
+
+
+## la-botija: the living players of `actor`'s session within `radius_tiles` of it, the actor first and
+## the rest in peer order; a rider out of play on the next island is not near. A body in no session is
+## the only player nearby.
+static func players_nearby(actor: PlayerBody, radius_tiles: float) -> Array[PlayerBody]:
+	var near: Array[PlayerBody] = []
+	if actor == null:
+		return near
+	near.append(actor)
+	var session := CoopSession.of(actor)
+	if session == null:
+		return near
+	var reach_px: float = radius_tiles * PlayerBody.TILE_SIZE
+	for peer_id: int in session.peer_ids():
+		var player := session.body(peer_id)
+		if player == null or player == actor or not CoopSession.is_alive(player) or player.left_island:
+			continue
+		if actor.global_position.distance_to(player.global_position) <= reach_px:
+			near.append(player)
+	return near
+
+
+## la-botija: whether a meter effect for the players nearby would land on `player` now by its
+## conditions, read with `near` (the players nearby) as the party: a party-scoped background holds
+## when one of them has it. Any other effect, or one with no conditions, holds.
+static func holds_for(effect: EffectData, player: PlayerBody, near: Array[PlayerBody]) -> bool:
+	if not reaches_players_nearby(effect) or effect.conditions.is_empty() or player == null:
+		return true
+	return ConditionCheck.all_hold(effect.conditions, player, near)
+
+
+# la-botija: each living player within the effect's radius of the actor, the actor included, gains
+# it on their own: its conditions are read over those players first (one who fails claims nothing),
+# then their own claim of its limit, then its delay or the gain at once. On the host, where effects
+# apply.
+static func _apply_to_players_nearby(effect: EffectData, actor: PlayerBody) -> void:
+	var near: Array[PlayerBody] = players_nearby(actor, effect.radius_tiles)
+	for player: PlayerBody in near:
+		if not holds_for(effect, player, near) or not claimed(effect, player):
+			continue
+		if effect.delay_s > 0.0:
+			player.meters.delay_effect(effect, effect.delay_s)
+		else:
+			add_meter_to(effect, player.meters)
+
+
+## el-caserio: whether `effect` may land on `subject` now under its `limit`, claimed in the session's
+## run record with the sky's day (the host's record: effects land on the host). An effect with no limit,
+## or a body under no session (a bare test body), always may.
+static func claimed(effect: EffectData, subject: PlayerBody) -> bool:
+	if effect == null or effect.limit == EffectData.Limit.NONE or subject == null:
+		return true
+	var session := CoopSession.of(subject)
+	if session == null:
+		return true
+	return session.run_record.claim(limit_key(effect, subject), effect.limit, WeatherManager.sky.clock.day)
+
+
+## el-caserio: the run record's key of `effect` landing on `subject`: the effect by its resource path
+## (its instance for an unsaved one) and the body, as a sighting's claim names the body.
+static func limit_key(effect: EffectData, subject: PlayerBody) -> String:
+	var named: String = effect.resource_path if not effect.resource_path.is_empty() else "effect#%d" % effect.get_instance_id()
+	return "%s@%d" % [named, subject.get_instance_id()]
 
 
 ## Applies `effect` at once, whatever its delay (the meters call it when the delay is up).
@@ -141,6 +224,12 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 					oficio.lend(effect.ref_id, effect.count)
 				else:
 					oficio.learn(effect.ref_id)
+		EffectData.Kind.ADD_SKILL_LEVEL:
+			# la-leccion: a teacher lifts a skill at once (Caridad's Navegación +2, her own for the run).
+			for player: PlayerBody in _players_hit(effect, subject):
+				var practica := Practica.of(player)
+				if practica != null:
+					practica.teach(effect.skill, roundi(effect.amount), effect.param == Practica.OWN_PARAM)
 		_:
 			_warn(effect.kind)
 

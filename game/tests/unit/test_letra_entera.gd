@@ -65,7 +65,7 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 			lists["crossing_text.%s" % property.name] = text.get(property.name)
 	var cutter := load("res://resources/cutter_tuning.tres") as CutterTuning
 	_lines_of(cutter, ["warn_start", "called_west", "called_east", "loudhailer", "spotted", "chase_hail", "passed", "lost", "caught", "in_port"], "cutter", lists)
-	_lines_of(EstrechoTuning.standard(), ["opening"], "estrecho", lists)
+	_lines_of(EstrechoTuning.standard(), ["opening", "beam_opening", "fisherman_opening", "fisherman_pages"], "estrecho", lists)
 	_lines_of(SwellTuning.standard(), ["from_west", "from_east", "held", "swept"], "swell", lists)
 	_lines_of(TrollTuning.standard(), ["bite", "landed", "snapped", "got_away"], "troll", lists)
 	_lines_of(OverboardTuning.standard(), ["dropped", "sank"], "overboard", lists)

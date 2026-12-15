@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="HurricaneTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/hurricane_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+weather_id = &"huracan"
+surge_fall_s = PackedFloat32Array(180, 210, 240)
+tied_damage = 25.0
+tied_floor = 5.0
+smash_leftovers = Dictionary[StringName, int]({
+&"driftwood": 2,
+&"rope": 1
+})
+line_s = 4.0
+warned_es = "La mar se aplastó y el cielo 'tá verde. Viene un ciclón: amarra la balsa y busca techo."
+warned_en = "The sea's gone flat and the sky is green. A hurricane's coming: tie the raft and find a roof."
+started_es = "¡Ahí 'tá el ciclón! Pa' dentro, o pa'l hueco."
+started_en = "Here comes the hurricane! Inside, or into the pit."
+passed_es = "Pasó. Huele a sal y a palo roto. La brisa 'tá buena pa' salir."
+passed_en = "It's passed. It smells of salt and broken wood. The trade wind is good for leaving."
+warned_hint_es = "Viene un ciclón"
+warned_hint_en = "A hurricane is coming"
+started_hint_es = "El ciclón"
+started_hint_en = "The hurricane"
+passed_hint_es = "Pasó el ciclón"
+passed_hint_en = "The hurricane has passed"
+window_es = "Ciclón"
+window_en = "Hurricane"
+bar_es = "El ciclón"
+bar_en = "The hurricane"
+bar_rising_es = "Sube el mar: lejos de la orilla"
+bar_rising_en = "The sea is rising: keep off the shore"
+bar_falling_es = "Baja el mar... aguanta"
+bar_falling_en = "The sea is going down... hold on"

@@ -18,9 +18,10 @@ const FIXTURE_ROOT: String = "res://tests/fixtures/art/look"
 ## three torso rows, and hair_yunior is drawn on it. la-panza: body_woman_panza and
 ## outfit_tee_shorts_panza are the panza figure (Marisol's, seven months pregnant), body_woman and
 ## outfit_tee_shorts with the recipe's belly laid on, and hair_marisol is drawn on it.
+## la-farera: hair_caridad is Caridad's grey bun, Dayana's rows in a grey ramp.
 const SHIPPED: Array[String] = [
 	"body_boy", "body_man", "body_woman", "body_woman_panza", "hair_0", "hair_1", "hair_2", "hair_3",
-	"hair_4", "hair_5", "hair_6", "hair_7", "hair_alfredo", "hair_cap", "hair_dayana", "hair_el_chino",
+	"hair_4", "hair_5", "hair_6", "hair_7", "hair_alfredo", "hair_cap", "hair_caridad", "hair_dayana", "hair_el_chino",
 	"hair_marisol", "hair_papo", "hair_tania", "hair_tomas", "hair_yunior", "hair_yusnavy",
 	"item_flask_papo", "outfit_tee_shorts", "outfit_tee_shorts_boy", "outfit_tee_shorts_panza",
 	"outfit_tracksuit", "outfit_uniform",
@@ -88,7 +89,7 @@ func _colours(image: Image) -> Dictionary:
 	return keys
 
 
-func test_the_shipped_parts_are_four_bodies_eighteen_hairs_an_item_and_five_outfits() -> void:
+func test_the_shipped_parts_are_four_bodies_nineteen_hairs_an_item_and_five_outfits() -> void:
 	var ids: Array[String] = []
 	for id: StringName in _catalog().list_ids(&"parts"):
 		ids.append(String(id))

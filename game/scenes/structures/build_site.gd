@@ -288,6 +288,36 @@ func work(fraction: float) -> bool:
 	return true
 
 
+## la-balsa-en-la-sala (escape-routes "A vessel laid whole by a set piece"), host: empties the item
+## deposits and returns them, id -> units, so the caller lays them back on the ground; every client
+## hears the site emptied. Work done stays (a finished whole replaces it at once).
+func take_back_deposits() -> Dictionary[StringName, int]:
+	var back: Dictionary[StringName, int] = {}
+	if built or not multiplayer.is_server():
+		return back
+	for id: StringName in deposited:
+		if deposited[id] > 0:
+			back[id] = deposited[id]
+	deposited.clear()
+	tags_deposited.clear()
+	_push_state()
+	return back
+
+
+## la-balsa-en-la-sala, host: the build comes whole at once: every input is in and the last stage is
+## done, so it completes as at the end of its work (a level site becomes its structure on every peer,
+## joiners included). Nothing once built.
+func finish_whole() -> void:
+	if built or not multiplayer.is_server():
+		return
+	for id: StringName in recipe.inputs:
+		deposited[id] = recipe.inputs[id]
+	for tag: DataEnums.ItemTag in recipe.input_tags:
+		tags_deposited[tag] = recipe.input_tags[tag]
+	_progress = 1.0
+	_complete()
+
+
 ## Host: sends the state now (a held build's work just stopped), so every peer shows where it stopped.
 func sync_now() -> void:
 	if not built and _progress != _pushed_progress:

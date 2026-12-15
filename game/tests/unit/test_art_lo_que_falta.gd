@@ -1,8 +1,8 @@
 extends GutTest
-## art-lo-que-falta ("The last drawn shapes have frames"): the tracks, the tide's cave chamber and
-## mark, a burning flare and a carried flame, the secret cay's glint and the broken compass each draw
-## from frames of their own; every look they pick is a frame; and with exactly 1 player, offline,
-## drawing them changes none of their state.
+## art-lo-que-falta ("The last drawn shapes have frames"): the tracks, a burning flare and a carried
+## flame, the secret cay's glint and the broken compass each draw from frames of their own; every
+## look they pick is a frame; and with exactly 1 player, offline, drawing them changes none of their
+## state.
 
 
 func _sheets() -> Array[Dictionary]:
@@ -15,9 +15,6 @@ func _sheets() -> Array[Dictionary]:
 		compass.append(StringName("needle_%d" % i))
 	return [
 		{"name": "trail_marks", "art": TrailMark.ART, "looks": tracks, "cell": Vector2(16, 16)},
-		{"name": "cave_chamber", "art": TideKeeper.CHAMBER_ART, "looks": [&"low", &"high"], "cell": Vector2(16, 16)},
-		{"name": "tide_post", "art": TideKeeper.POST_ART, "looks": [&"dry", &"wet"], "cell": Vector2(16, 16)},
-		{"name": "tide_ticks", "art": TideKeeper.TICK_ART, "looks": [&"warn_1", &"warn_2", &"warn_3"], "cell": Vector2(3, 12)},
 		{"name": "flare_burn", "art": LightSpot.FLARE_ART, "looks": [&"burn_a", &"burn_b"], "cell": Vector2(12, 12)},
 		{"name": "hand_flame", "art": LightSpot.FLAME_ART, "looks": [&"flame_a", &"flame_b"], "cell": Vector2(5, 7)},
 		{"name": "secret_glint", "art": WorldItemLook.GLINT_ART, "looks": [&"small", &"full"], "cell": Vector2(9, 9)},
@@ -82,7 +79,7 @@ func test_the_glint_opens_small_then_full() -> void:
 	assert_eq(look.glint_look(), &"small", "each new shimmer opens small again")
 
 
-# A solo player's island: the tracks, the chamber, the mark, a flare and a lamp in hand are drawn on
+# A solo player's island: the tracks, a flare and a lamp in hand are drawn on
 # one peer with no network, and drawing changes none of what they show.
 func test_a_solo_player_sees_them_drawn_and_nothing_changes() -> void:
 	assert_eq(multiplayer.get_peers().size(), 0, "offline: no other peer")

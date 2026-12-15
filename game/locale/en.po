@@ -493,8 +493,14 @@ msgstr "disconnection"
 msgid "dos"
 msgstr "two"
 
+msgid "el ciclón"
+msgstr "the hurricane"
+
 msgid "hambre"
 msgstr "hunger"
+
+msgid "la caída"
+msgstr "the fall"
 
 msgid "las piedras"
 msgstr "the rocks"

@@ -8,10 +8,10 @@
 script = ExtResource("3_line")
 id = &"tomas_greet_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cuatro me tiré en una cámara de tractor y me devolvieron. En el dos mil cinco, en una balsa de poliespuma, y me devolvieron. Esta es la tercera, coño."
-text_en = "In ninety-four I went out on a tractor inner tube and they sent me back. In two thousand five, on a styrofoam raft, and they sent me back. This is the third, coño."
-text_es_soft = "En el noventa y cuatro me tiré en una cámara de tractor y me devolvieron. En el dos mil cinco, en una balsa de poliespuma, y me devolvieron. Esta es la tercera."
-text_en_soft = "In ninety-four I went out on a tractor inner tube and they sent me back. In two thousand five, on a styrofoam raft, and they sent me back. This is the third."
+text_es = "En el noventa y cuatro me tiré en una cámara y desde la base viré por mi vieja. En el dos mil cinco, en poliespuma, y me devolvieron. Esta es la tercera, coño."
+text_en = "In ninety-four I went out on a tube and turned back from the base for my old lady. In two thousand five, on styrofoam, and they sent me back. This is the third, coño."
+text_es_soft = "En el noventa y cuatro me tiré en una cámara y desde la base viré por mi vieja. En el dos mil cinco, en poliespuma, y me devolvieron. Esta es la tercera."
+text_en_soft = "In ninety-four I went out on a tube and turned back from the base for my old lady. In two thousand five, on styrofoam, and they sent me back. This is the third."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_tomas_greet_2"]
@@ -176,8 +176,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_tomas_refuse_tabla_1"), 
 script = ExtResource("3_line")
 id = &"tomas_ask_stay_1"
 speaker_id = &"tomas"
-text_es = "En el noventa y cuatro bastaba con tocar tierra: pies secos. En el diecisiete se acabó eso. Hasta aquí llego yo, muchachos. Déjenme en este cayo, que aquí no me devuelve nadie."
-text_en = "In ninety-four touching land was enough: dry feet. In seventeen that ended. This is as far as I go, kids. Leave me on this cay, nobody sends me back from here."
+text_es = "En el noventa y cinco llegaron los pies secos; en el diecisiete se acabaron. Hasta aquí llego yo, muchachos. Déjenme en este cayo, que aquí no me devuelve nadie."
+text_en = "In ninety-five came dry feet; in seventeen they ended. This is as far as I go, kids. Leave me on this cay, nobody sends me back from here."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ask_stay"]

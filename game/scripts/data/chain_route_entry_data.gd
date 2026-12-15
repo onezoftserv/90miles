@@ -26,6 +26,9 @@ extends DataPart
 @export var extra_requirements: Array[ConditionData] = []
 ## extra_requirements replace the route's requirements (rider requirements are unchanged).
 @export var replace_requirements: bool = false
+## la-piedra (escape-routes "Finds the island lays itself"): the chain lays this route's finds in its
+## own POIs (the rocky key's binoculars beside the cairn), so RouteFinds lays none of them here.
+@export var island_lays_finds: bool = false
 ## Map hint once the route is discovered.
 @export var hint_es: String = ""
 ## English map hint.
