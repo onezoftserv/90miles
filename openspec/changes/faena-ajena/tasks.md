@@ -5,7 +5,7 @@ Built on 2026-12-14 from the wave-3 leftovers (work-wobble tasks.md 4.1) without
 ## 1. The synced row
 
 - [x] 1.1 `WorkShown` (`game/scripts/net/work_shown.gd`): `to_net`, `hold_fraction`, `valid`, `take`, `fraction` with the local clock.
-- [x] 1.2 `PlayerNet.net_work`, written in `_write_shadow`, taken in `apply_host_state`; `StateSync` property 29 (always, at spawn). Re-pinned `test_player_state_sync.gd`'s field list on purpose, with a dated comment.
+- [x] 1.2 `PlayerNet.net_work`, written in `_write_shadow`, taken in `apply_host_state`; `StateSync` property 32 (always, at spawn; 29 until 2026-12-15, when `cuenta-regresiva` took 29 to 31). Re-pinned `test_player_state_sync.gd`'s field list on purpose, with a dated comment.
 - [x] 1.3 `PlayerBody.work_shown` and `work_fraction()`.
 
 ## 2. Showing it
