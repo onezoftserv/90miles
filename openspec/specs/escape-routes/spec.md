@@ -236,17 +236,27 @@ The raft recipe SHALL be built in four stages, in this order: "Amarrar las cáma
 - **THEN** the raft is built and their energy fell by 60
 
 ### Requirement: Almendrón route
-The almendrón SHALL be a build-site route (capacity all) on a car wreck: recipe `almendron_flotante` (4 drums, 4 rope, 6 nails, 4 driftwood, 1 propeller; pliers; 90 s base, 1 energy/s per worker). Each crossing SHALL spend one fuel jug. Starting it makes noise in 25 tiles with a 50% patrol alert, sets `almendron_a_bordo` and gives the starter a botija; the car stays beached with its integrity.
+The almendrón (`routes/almendron.tres`) SHALL be a tended carrier (capacity all) on a beached car at the waterline: its seized drive shaft is freed with a 12 s hold (6 s with pliers in hand), then it takes, one part a use, 4 drums (`tanque_55`), 4 rope, 4 driftwood, 6 nails, 1 propeller (`propela`) and 1 fuel drum (`bidon`), so each crossing spends one fuel jug. Ready, it carries everyone within 6 tiles: vessel CAR 160, not kept; 32–40 s; threat ×1.2, sharks ×0.6, squall ×1.5, and a squall throws the riders off; a patrol watching stops the start. Starting it SHALL make a 25-tile noise at the starter and set the run flag `almendron_a_bordo`. Everything it takes SHALL be on its island: under the car the pliers, the propeller, 6 nails, 2 drums and 2 rope; round the island 2 drums, 2 rope, 4 driftwood and the fuel drum.
 
 #### Scenario: Solo builds and starts it
-- GIVEN a 1-player run, a non-Mecánico at energy 100 on `coast_village` with the almendrón rolled, who takes the pliers, propeller, 6 nails, 2 rope and 2 drums at the car, 2 more rope and 4 driftwood found in flotsam and along the beach, 2 drums at the fishermen's houses and 1 fuel jug at the dock
-- WHEN the player works the build site alone, with the pliers' ×1.5, and then starts it
-- THEN it completes in 60 s using 60 energy, the jug is spent, a 25-tile noise is made, the flag `almendron_a_bordo` is set, and the player holds a botija
+- **GIVEN** a 1-player run, offline, on a reef that rolled the almendrón
+- **WHEN** the player picks up the parts under the car and round the cay, frees the shaft with the pliers in hand (6 s), fits the 20 parts and starts it
+- **THEN** the fuel drum is spent, a 25-tile noise is made, `almendron_a_bordo` is set, and the player crosses alone and lands on the next island
+
+#### Scenario: Not ready, not started
+- **GIVEN** the car with its shaft freed and every part but the fuel fitted
+- **WHEN** a player tries to start it
+- **THEN** nothing starts and nothing is spent
+
+#### Scenario: The whole party
+- **GIVEN** a host and two clients beside the ready car
+- **WHEN** a client starts it
+- **THEN** all three leave together, the host's run has `almendron_a_bordo`, and the car is gone on every screen
 
 #### Scenario: Fuel is contested
-- GIVEN a party whose only fuel jug is also one of the 2 jugs Caridad's lamp needs
-- WHEN the jug goes into the car
-- THEN the lamp quest still needs 2 jugs from elsewhere; no rule makes the jug free
+- **GIVEN** a party whose only fuel drum is also what Caridad's lamp needs
+- **WHEN** the drum goes into the car
+- **THEN** the lamp still needs fuel from elsewhere; no rule makes the drum free
 
 ### Requirement: Almendrón capture
 When a party that used the almendrón (`almendron_a_bordo` set) is captured and persuasion fails, `la_captura` SHALL play the car variant and set `almendron_hundido`, and the chain rows that offer the almendrón SHALL require `almendron_hundido` unset. The guardacostas-stealth Capture outcome is not changed: the previous island still regenerates from the run seed.
@@ -669,3 +679,146 @@ The effect `GRANT_ROUTE` SHALL make the island the party is on offer its route f
 - **GIVEN** the route `esperanza_nasas`
 - **WHEN** it is read
 - **THEN** it is a SIGHTING route drawn as La Esperanza II, with no requirement, FIXED capacity 3, seen at launch, and its own prompt words and arrival lines
+
+### Requirement: The skiff
+Route `esquife` SHALL be a fisherman's skiff on its side in a mangrove channel: a sighting carrier on the shallow water beside its starter POI `esquife_varado`. A player bails it with a 10 s hold, then any player gives it its care steps, one item per use: 6 nails, 2 resin, then an oar or a fuel drum; the island lays 6 nails, 2 resin and a fuel drum. Repaired, it takes everyone within 6 tiles: a boat of integrity 160, not beached, 60–75 s, threats, sharks and squall damage halved, nobody thrown off; gone after one trip. The mangrove maze offers it on every run. The host keeps its care; every peer and every joiner sees it. With exactly 1 player, offline, the lone player bails, mends and leaves in it.
+
+#### Scenario: Solo leaves the mangrove in the skiff
+- **GIVEN** a 1-player run, offline, landed on island 3 `mangrove_maze` with the skiff's parts in hand
+- **WHEN** the player bails the skiff, gives it 6 nails, 2 resin and the fuel drum, and launches
+- **THEN** the crossing starts on a boat of integrity 160 and the party lands on island 4
+
+#### Scenario: A client mends it through the host
+- **GIVEN** a host and a client on the mangrove key
+- **WHEN** the client's player bails the skiff and gives it 6 nails, 2 resin and an oar
+- **THEN** the client sees each unit given and the step its prompt names, the client's launch takes everyone within 6 tiles, and the skiff is gone on every screen
+
+#### Scenario: A peer back from a drop finds the care
+- **GIVEN** a host and a client on the mangrove key, the skiff bailed and given its 6 nails by the host's player
+- **WHEN** the client drops and joins again
+- **THEN** the client's skiff is bailed, holds its 6 nails and asks for the resin, on the same water
+
+### Requirement: Finds the island lays itself
+A chain's route entry SHALL be able to say that the island lays the route's finds in its own POIs; route finds are then not laid for that route on that chain. Off by default. The rocky key's binoculars-and-swim entry says so: its only binoculars lie beside the cairn. With exactly 1 player, offline, the lone player takes the binoculars from beside the cairn and can start the swim.
+
+#### Scenario: One pair of binoculars, at the cairn
+- **GIVEN** a 1-player run, offline, landed on island 4 `rock_colony`
+- **WHEN** the island is furnished
+- **THEN** exactly one binoculars lies on the island, one cell from the cairn, and the binoculars-and-swim route is offered
+
+### Requirement: The tide takes the bar
+When the last tide's last step comes, the host SHALL start the island's raft route for every player still on the island who could board (not dead, downed or in a last stand): no requirement is checked and nothing is spent, the refusal line under which a loose raft does not launch does not apply, no patrol's sight stops it and no boarding radius limits it; the raft's variant (under sail, in the Gulf Stream) leaves instead when one is discovered and holds for the first rider, as a launch from the raft picks; companions beside the raft board as on any launch. The raft's integrity, fittings and stove leave with it as on any launch, and every client hears the departure as on any launch. With no raft standing, nothing leaves, and the build site still takes work. With exactly 1 player, offline, the lone player leaves the same way.
+
+#### Scenario: Solo leaves with the tide on a loose raft
+- **GIVEN** a solo player on a final bar beside a raft at 10 integrity, which a launch would refuse
+- **WHEN** the last step comes
+- **THEN** the player has left by the raft route, the crossing that starts is the final crossing and the raft left at 10 integrity
+
+#### Scenario: Nobody on the bar can leave without a raft
+- **GIVEN** a solo player on a final bar whose build site was never finished
+- **WHEN** the last step comes
+- **THEN** nobody has left, the player swims on the flooded bar and the site still takes the raft's inputs
+
+#### Scenario: Every player who can board leaves
+- **GIVEN** a host and a client on a final bar, the client 20 tiles from the raft, the raft at 50 integrity
+- **WHEN** the last step comes
+- **THEN** both peers have left by the raft route on the host and on the client
+
+### Requirement: The sea closed by the hurricane
+On the storm key no route SHALL launch from the party's landing until the hurricane has passed: a launch, a hail or a boarding asked while the hurricane is warned or blowing is refused by the host with the reason that the sea is too rough ("La mar 'tá muy picá. Hasta que no pase el ciclón no sale na'."), spending nothing; once the trade wind comes in, routes launch as on any island. Every peer's prompt says so while it holds. With exactly 1 player, offline, the lone player's launch is refused and then allowed by the same rule.
+
+#### Scenario: Solo cannot leave before the storm
+- **GIVEN** one offline player on the storm key with a whole raft, 30 s after the landing
+- **WHEN** they launch it
+- **THEN** the launch is refused with the rough-sea line and the raft and its integrity are unchanged; after the hurricane has passed the same launch sails
+
+### Requirement: Tying the raft down
+On an island whose hurricane has not come in yet (the storm key, from the landing until the storm starts), a raft that is not tied down SHALL offer a job at its work point, "Amarrar la balsa": 2 rope and 3 s of work, fed and worked by anyone as a mend is. When the job is done the raft is tied, and it stays tied until it sails. When the hurricane comes in, a raft that is not tied down is smashed: it is gone with its fittings, and its locker's stacks, 2 driftwood and 1 rope lie where it stood; a tied raft loses the hurricane's damage to a tied raft (25) of its integrity, never below 5, and keeps everything else. The raft's site stays, so a raft can be built again there. The tie and the smash are host state that every client and a late joiner see. With exactly 1 player, offline, the lone player ties the raft down alone.
+
+#### Scenario: Solo ties the raft down
+- **GIVEN** one offline player on the storm key with 2 rope beside their raft at 70 integrity, the hurricane warned
+- **WHEN** they choose "Amarrar la balsa" at the raft's work point, feed it the 2 rope and work it 3 s, and later the hurricane comes in
+- **THEN** the raft is tied, the 2 rope are gone, and when the storm came in the raft lost 25 and stands at 45
+
+#### Scenario: An untied raft is smashed
+- **GIVEN** one offline player whose raft is not tied down when the hurricane comes in
+- **WHEN** the storm comes in
+- **THEN** the raft is gone, 2 driftwood and 1 rope lie where it stood, and the raft's site takes a new raft's parts
+
+#### Scenario: No tie where no hurricane is coming
+- **GIVEN** one offline player at a raft on a reef, and on the storm key after the hurricane has come in
+- **WHEN** they open the raft's jobs
+- **THEN** "Amarrar la balsa" is not among them
+
+### Requirement: The rowboat
+Route `bote_remos` SHALL be the lighthouse keeper's rowboat, tied at the dock: a sighting carrier on the shore water nearest the dock's cell, showing at any hour and found within 10 tiles. The lighthouse key SHALL offer it on every run, standard or dark variant, beside the raft, and still roll one or two of the Gulf Stream, the fishing boat, the dolphins and the sail (`docs/ISLANDS.md` "Lighthouse key", escape routes). With exactly 1 player nothing differs.
+
+#### Scenario: Every lighthouse offers the rowboat by its dock
+- **GIVEN** island 4 of `lighthouse_caridad` generated for a 1-player run, for each of 200 run seeds
+- **WHEN** its routes are rolled
+- **THEN** it offers the raft and the rowboat and one or two of the other four, and the rowboat starts at the dock's cell
+
+#### Scenario: The dark lighthouse keeps its rowboat
+- **GIVEN** a lighthouse island whose variant is `apagado`
+- **WHEN** it is furnished
+- **THEN** the rowboat floats on the water beside the dock as on the standard island
+
+### Requirement: Mending the rowboat
+The rowboat SHALL be bailed with an 8 s hold, then take two oars, one a use, each a hardwood or a shovel oar from the user's own hands, in a 12 s hold. An island offering it SHALL lay 2 hardwood as one stack (route finds). Its care is a repair: a companion near it who mends faster shortens both holds. The host keeps the care; every peer and joiner sees it. With exactly 1 player, offline, the lone player bails it and shapes both oars.
+
+#### Scenario: Solo rows away from the lighthouse
+- **GIVEN** a 1-player run, offline, landed on island 4 `lighthouse_caridad` with nobody else in the party
+- **WHEN** the player picks up the laid hardwood, bails the rowboat, gives it the two pieces and launches
+- **THEN** the bailing held 8 s and each oar 12 s, the crossing starts on a boat of integrity 120, and the player lands on island 5
+
+#### Scenario: Papo shapes the oars twice as fast
+- **GIVEN** a bailed rowboat and Papo, alive and following, within his skill range of it
+- **WHEN** a player with a hardwood in hand reads the oar's hold
+- **THEN** it is 6 s, and the bailing of another rowboat beside Papo is 4 s
+
+#### Scenario: A ready oar counts
+- **GIVEN** a bailed rowboat and a player carrying one shovel oar and one hardwood
+- **WHEN** the player gives it two oars
+- **THEN** the hardwood goes in first, then the shovel oar, and the rowboat takes riders
+
+#### Scenario: With no oars it carries nobody
+- **GIVEN** a bailed rowboat holding one oar
+- **WHEN** a player asks to start the route
+- **THEN** it is refused, and the prompt still asks for an oar (1/2)
+
+#### Scenario: A client mends it through the host
+- **GIVEN** a host and a client on the lighthouse key
+- **WHEN** the client's player bails the rowboat and gives it two hardwood
+- **THEN** the client sees each step, the host keeps the care, and a client that joins afterwards finds it bailed with both oars
+
+### Requirement: The rowboat's crossing
+Mended, the rowboat SHALL take everyone within 5 tiles: a boat of integrity 120, not beached, 75–90 s, threats ×1, sharks and squall damage ×0.75, nobody thrown off. Once its riders leave it is gone for every peer. A party that leaves in it leaves its raft behind. With exactly 1 player, offline, the lone rider is everyone and lands as on any crossing.
+
+#### Scenario: The boat is gone once it leaves
+- **GIVEN** a host and a client on the lighthouse key, the rowboat mended
+- **WHEN** the party launches it
+- **THEN** the crossing is a boat of integrity 120, and on the next island no rowboat or raft from the lighthouse is kept
+
+### Requirement: Care step holds
+A care step SHALL take each unit in its own hold when it names one (`hold_s` above 0), and in the carrier's usual 1 s hold otherwise. On a carrier whose care is a repair, a companion near it whose skill mends faster SHALL divide that hold by the skill's factor, as it divides the bailing. The rest of the care is unchanged. With exactly 1 player nothing differs.
+
+#### Scenario: The wreck's steps keep their short hold
+- **GIVEN** the wreck bailed and waiting for its nails, whose step names no hold
+- **WHEN** a player reads the hold
+- **THEN** it is 1 s, with or without Papo beside it
+
+### Requirement: Route start effects
+A route's `on_start_effects` SHALL apply at the starting player, on the host, once the route is sure to leave (after its items are spent, before the riders depart); a start that is refused applies none.
+
+#### Scenario: The car is heard
+- **GIVEN** a solo player starting the ready almendrón
+- **WHEN** the route starts
+- **THEN** the world event bus records one noise from `almendron` at the player and the run flag `almendron_a_bordo` is set
+
+### Requirement: The almendrón on the reef
+The reef chain SHALL roll the almendrón (weight 0.6, never guaranteed) with the beached car `almendron_varado` as its starter POI: on the beach, with 3×3 shade under the chassis and its parts. The raft stays the first route.
+
+#### Scenario: The car comes with its parts
+- **GIVEN** the reefs of the first 120 run seeds
+- **WHEN** one of them offers the almendrón
+- **THEN** it has the car's parts in the car's group, shade round them, water within 8 tiles, and the raft first

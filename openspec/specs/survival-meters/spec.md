@@ -1155,3 +1155,54 @@ When a player's burn starts, every peer SHALL put one of the `burnt` lines of th
 - **GIVEN** one offline player
 - **WHEN** the sun burns them and they stay burnt for a minute
 - **THEN** one `burnt` line was shown over them, once
+
+### Requirement: Mangrove canopy
+A mangrove cell SHALL be shade from the sun: heat falls there as in any shade and no sunstroke or sunburn builds. It is not a roof: rain, a squall and the soak reach a player in the roots as in the open. With exactly 1 player, offline, nothing differs.
+
+#### Scenario: Midday in the roots
+- **GIVEN** a 1-player run, offline, a player with heat 60 on mangrove at 12:00 in clear weather
+- **WHEN** 40 s pass
+- **THEN** heat is 30
+
+#### Scenario: Rain still falls in the roots
+- **GIVEN** a player on mangrove when a squall starts
+- **WHEN** the rain falls on them
+- **THEN** they are not under a roof, and they soak as in the open
+
+### Requirement: The fall
+`fall` SHALL be a cause of death ("la caída"), with its own death lines, recorded when a cliff fall's harm takes the last of a player's health. The fall's harm is data (`SurvivalTuning.cliff_fall_health`). With exactly 1 player nothing differs.
+
+#### Scenario: A fall that kills names the cliff
+- **GIVEN** a player with health 5 on a cliff cell beside deep water
+- **WHEN** they walk off the cliff and nobody stands them up before their time runs out
+- **THEN** they die, the cause is `fall`, and the death line is one of the fall's
+
+### Requirement: The hurricane's harm
+While the hurricane blows, the host SHALL take health from every exposed living player (player-movement "The hurricane's wind" says who is exposed) at the hurricane's harm rate (0.5 a second), with the cause `hurricane` ("el ciclón"), so a player who stays out the whole storm from full health dies of it. The harm stops the moment the player is sheltered and starts again when they leave shelter. A death from it has its own death lines, one-liners and notice. With exactly 1 player, offline, the lone player is harmed by the same rule.
+
+#### Scenario: Solo out in the storm
+- **GIVEN** one offline player on open sand with 100 health when the hurricane comes in
+- **WHEN** 60 s of storm pass with them in the open
+- **THEN** they have 70 health and the cause of the loss is `hurricane`
+
+#### Scenario: In and out of the house
+- **GIVEN** one offline player who spends the first 20 s of the storm in the open and the rest in the family's house
+- **WHEN** the storm passes
+- **THEN** they lost 10 health, all in the first 20 s
+
+### Requirement: The lightning's harm
+A bolt that strikes a player (weather-daynight "Stay low") SHALL take the hazard's damage from them at once (20 health), decided by the host, with the cause `lightning` ("el rayo"). A player struck while in a last stand dies of it. A death from it has its own death lines and its own label on the notice row and the summary. With exactly 1 player, offline, the lone player is struck by the same rule.
+
+#### Scenario: Solo struck
+- **GIVEN** one offline player with 100 health standing where a bolt falls
+- **WHEN** it falls
+- **THEN** they have 80 health and the cause of the loss is `lightning`
+
+#### Scenario: Killed by the bolt
+- **GIVEN** one offline player with 15 health standing where a bolt falls
+- **WHEN** it falls and their last stand ends
+- **THEN** they are dead and the cause is `lightning`, labelled "el rayo"
+
+#### Scenario: Lines of its own
+- **WHEN** the death one-liners are read
+- **THEN** the cause `lightning` has at least two lines of its own, in Spanish and English

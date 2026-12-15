@@ -3,7 +3,7 @@
 ### Requirement: Weather states
 The manager SHALL hold one of: calm (scorching), trade-wind, squall, fog, hurricane. Transitions other than the squall are rolled per phase with chain-based weights; the squall comes from the squall pressure (see "Squall pressure"); a squall is announced 60 s early by a dark horizon line; the hurricane is never rolled and comes only on the storm key, warned from the party's landing (see "Hurricane boss").
 
-Until chains exist calm is the only weather in the phase roll. When a phase begins and the weather is calm with nothing warned, the host picks the next weather among the `WeatherData` states whose trigger is the phase roll and that are allowed in that phase, by their roll weight; a state whose trigger is the pressure is never picked. A squall, however it began, is warned at once (`weather_warned`, the horizon line shows), starts 60 s later, lasts 2 real minutes and is followed by the trade wind for 180 s and then calm (tarp-sail); no roll happens while a squall or the hurricane is warned or running. `weather_changed` is emitted on every change; what a squall does to fires, rafts, patrols and morale belongs to the capabilities that listen for it. Weather works the same with exactly 1 player.
+When a phase begins and no weather is warned or still running its duration, the host picks the next weather among the `WeatherData` states whose trigger is the phase roll and that are allowed in that phase, by their weight for the chain family of the island the run is on (el-alisio): a state that lists chain families rolls only on those, and its family weight, where its data names the family, replaces its roll weight. With no island known (no run, or a client) every state rolls at its roll weight and a state limited to chain families does not roll. A state whose trigger is the pressure is never picked. Calm and the trade wind are in the phase roll. A squall, however it began, is warned at once (`weather_warned`, the horizon line shows), starts 60 s later, lasts 2 real minutes and is followed by the trade wind for 180 s and then calm (tarp-sail); no roll happens while a weather is warned or running, a squall or the hurricane included. `weather_changed` is emitted on every change; what a squall does to fires, rafts, patrols and morale belongs to the capabilities that listen for it. Weather works the same with exactly 1 player.
 
 #### Scenario: Squall warning
 - **GIVEN** the squall pressure breaks
@@ -24,6 +24,11 @@ Until chains exist calm is the only weather in the phase roll. When a phase begi
 - **GIVEN** the shipped calm and squall
 - **WHEN** 40 phases begin in calm weather with the pressure standing still
 - **THEN** no squall is warned
+
+#### Scenario: The roll leans by chain
+- **GIVEN** the shipped weather
+- **WHEN** the day phase's roll is weighed on a reef, on the coast cay, on the first sandbar and with no island known
+- **THEN** the trade wind's chance is 1 in 4 on the reef, 0.25 in 3.25 on the coast cay, and none on the sandbar or with no island; on the dawn, dusk and night rolls it is none everywhere
 
 #### Scenario: No roll during the hurricane
 - **GIVEN** the hurricane warned on the storm key, and later blowing

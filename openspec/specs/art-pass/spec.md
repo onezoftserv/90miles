@@ -1288,3 +1288,127 @@ The endings' pictures SHALL be drawn from the game's own art: the terrain art fo
 - **GIVEN** the five endings
 - **WHEN** their pictures load
 - **THEN** each has ground rows of one width whose glyphs all name a terrain, a tint, and a place for the party, and every prop names a texture
+
+### Requirement: A chain's beach look
+A chain SHALL be able to name the terrain its beach is drawn as (default: beach). The terrain view draws such a chain's beach cells with that terrain's tiles; the simulation, the island text and the hash keep beach. The rocky key's beach is drawn as shingle. With exactly 1 player nothing differs.
+
+#### Scenario: A stony beach that is still a beach
+- **GIVEN** island 4 of `rock_colony` shown for a 1-player run, offline
+- **WHEN** its landing cell is drawn and read
+- **THEN** the cell is drawn with the shingle tiles, and the terrain under it is beach
+
+### Requirement: Plain kin
+Plain terrains SHALL be able to share a kin: on the plain layer a corner counts as whole when its four cells are the cell's own terrain or of its kin, so kin meet without a sand seam. Rock, shingle and cliff are one kin; every other plain terrain (the mangrove, the hammock, the reef flat, coral) has none and keeps its edges. Drawing only: nothing in the simulation reads it. With exactly 1 player nothing differs.
+
+#### Scenario: Rock, stones and cliff meet clean
+- **GIVEN** a rock cell whose neighbours are cliff and shingle
+- **WHEN** its plain-layer corners are read
+- **THEN** all four corners are whole, and a hammock cell beside mangrove still has its two corners on the mangrove's side cut
+
+### Requirement: The piling
+The sign look `pilote` SHALL draw the piling: a 16×32 concrete column standing in the water with a rusted board bolted to it, in the master palette with the 1 px dark outline, anchored bottom-centre on its cell like every sign. Drawing only.
+
+#### Scenario: The piling has its look
+- **GIVEN** the structure art
+- **WHEN** the sign texture of look `pilote` is asked
+- **THEN** it is a 16×32 texture, not the plain sign board
+
+### Requirement: The glow of Key West
+On an island of the final family the screen SHALL show a warm glow along its north edge: none by day, faint at dawn and dusk, strongest at night, under the HUD and over the world, read by every peer from its own sky. Drawing only; it never changes the simulation.
+
+#### Scenario: The glow at night
+- **GIVEN** a solo player on a final bar
+- **WHEN** the phase is night, then day
+- **THEN** the glow shows at night and is hidden by day; on a reef island it never shows
+
+### Requirement: Storm key art
+The storm key's standing POIs SHALL be drawn by own-work art in the master palette, rimmed by the structure builder like every structure sheet: the family's house (48×48: a house of wreck planks and sheet metal with a porch, drawn over its roofed 3×3), the casuarina grove (48×48: three tall, wispy casuarinas leaning west) and the wreck field (48×32: broken planks, a hull rib, a buoy and rope on the sand). Their sources are hand-drawn files in the art fixes folder with licence blocks in both licence files; the art checks and the art unit tests pass. Drawing only: nothing in the simulation reads it. With exactly 1 player nothing differs.
+
+#### Scenario: The house stands over its room
+- **GIVEN** island 5 of `storm_family` for a 1-player run
+- **WHEN** it is drawn
+- **THEN** the family's house is drawn over its roofed cells, the grove and the wreck field at their cells, each in master palette colours
+
+### Requirement: Lightning on screen
+Each peer SHALL draw a marked strike as a crackle on the ground at its spot, flickering for the whole tell, and a fallen one as a jagged bolt from the top of the view down to the spot, with a burst where it lands, for a fifth of a second. The bolt's jags come from the strike, so every peer draws the same bolt. The mark and the bolt are seen through the dark of the storm and the night. Drawing only.
+
+#### Scenario: Marked and fallen
+- **GIVEN** one offline player out in the hurricane
+- **WHEN** a strike is marked at their feet and falls 1.5 s later
+- **THEN** the crackle is drawn at their feet until the bolt falls, the bolt is drawn for 0.2 s, and then nothing is left
+
+#### Scenario: The same bolt everywhere
+- **GIVEN** a host and a client watching the same strike fall
+- **WHEN** each draws the bolt
+- **THEN** both draw the same jags
+
+### Requirement: The flash and the thunder
+When a bolt falls, each peer SHALL flash its whole screen white for a tenth of a second, fading out, and play the thunder crack at once, loud within the view and softer away from it. With "Reducir destellos" on, no full-screen white is drawn: the bolt and the crackle still are. Sound and drawing only: neither changes the simulation.
+
+#### Scenario: Flash and crack
+- **GIVEN** one offline player watching a bolt fall on screen
+- **WHEN** it falls
+- **THEN** the screen flashes white and fades within 0.1 s, and the thunder plays
+
+#### Scenario: Reduced flashes
+- **GIVEN** "Reducir destellos" on
+- **WHEN** a bolt falls on screen
+- **THEN** no full-screen white is drawn, the bolt is drawn and the thunder plays
+
+### Requirement: The iguana drawn side-on
+The iguana SHALL be drawn from a hand-drawn side-on sheet of 16×16 frames in the master palette with the black creature outline: `idle` (two frames, the head bobbing), `move` (two), `bask` (flat on its belly, eyes shut), `bay` (head up, jaws open, the dewlap out) and `cower` (pressed flat, eyes open). The frames face right and are mirrored while its synced facing points left, so every peer sees which side its tail is on. Its windup is drawn as every creature's tell. The raw iguana has a hand-drawn icon that meets the item icon rules (parts at least 3 px thick, a black edge ring). A solo player sees the same.
+
+#### Scenario: Which way it looks
+- **GIVEN** a client drawing an iguana that rests facing left, then basks at noon, then is cornered
+- **WHEN** it draws each
+- **THEN** it plays `idle` mirrored, then `bask` mirrored, then `bay` facing the player it bites
+
+### Requirement: A shelter drawn per chain variant
+The building drawn over an island's roofed shelter cells SHALL be chosen first by the island's chain and variant together, then, if none is named for them, by the island's layout and its chain as before. A variant with no building of its own is drawn as its chain's standard island. A standard island draws exactly what it drew before. Drawing only: nothing in the simulation reads it. With exactly 1 player nothing differs.
+
+#### Scenario: The hotel's island draws the hotel
+- **GIVEN** a storm key that drew the hotel, and one that drew the standard
+- **WHEN** each is drawn
+- **THEN** the first draws the hotel's shell over its roofed cells, and the second draws the family's house
+
+#### Scenario: A variant with no building keeps its chain's
+- **GIVEN** a lighthouse key that drew the dark lighthouse
+- **WHEN** it is drawn
+- **THEN** the keeper's house is drawn over its roofed cells, as on the standard lighthouse
+
+### Requirement: The resort's art
+The hotel's shell (48×64, two bare concrete floors, the lower one roofed over its 3×3), the pool (48×32, green water in a cracked tiled rim) and the generator shed (32×32, a rusted generator under a sheet-metal lean-to) SHALL be own-work art in the master palette, rimmed by the structure builder, and the two cups get 16×16 icons. Their hand sources sit in the art fixes folder with licence blocks in both licence files. Drawing only: the simulation reads none of it. Solo: the same.
+
+#### Scenario: The resort stands drawn
+- **GIVEN** island 5 of `storm_family` drawing the hotel, for a 1-player run
+- **WHEN** it is drawn
+- **THEN** the hotel's shell is drawn over its roofed cells and the pool and the generator shed at their cells, each in master palette colours
+
+### Requirement: The feral dog drawn side-on
+The feral dog SHALL be drawn from a hand-drawn side-on sheet of 24×16 frames in the master palette with the black creature outline: the stray dog's body with a dark brindle coat and eyeshine, as `idle` (3 frames), `move` (4), `growl` (2), `set` (2, crouched to spring) and `den` (2, lying, head up). FEAST, CALM and COWED play the `den` frames. Frames are mirrored while its synced facing points left. A solo player sees the same.
+
+#### Scenario: A night on a client
+- **GIVEN** a client drawing a feral dog that lies at its den, growls at a player, then by night crouches and darts at them, then eats a fish
+- **WHEN** it draws each
+- **THEN** it plays `den`, then `growl` facing the player, then `set` with the creature tell, then `move`, then `den`, each mirrored when the dog faces left
+
+### Requirement: The village's art
+The fishing village's standing pieces SHALL be drawn by own-work art in the master palette, rimmed by the structure builder like every structure sheet: the fishermen's house (48×48: a plank house with faded sea-green walls, a patched zinc roof, an open dark doorway and a net hung on its side, drawn standing on its roofed 3×3 like the family's house, one over each of the village's three roofs; the island's shelter art for the coast cay's `caserio`, whose roofs take the hut shade) and the rusted well (24×24: the lighthouse well's stone ring with a rust-red frame, a broken crank and murky water, an upright decor). The dock on the bay is drawn with the lighthouse dock's look. The grapefruit, the grapefruit steak and the bicycle tube get their own icons (16×16). Their sources are hand-drawn files in the art fixes folder with licence blocks in both licence files; the art checks and the art unit tests pass. Drawing only: nothing in the simulation reads it. With exactly 1 player nothing differs.
+
+#### Scenario: The village stands drawn
+- **GIVEN** island 2 drawing the village, for a 1-player run
+- **WHEN** it is drawn
+- **THEN** a fishermen's house is drawn over each of its three roofs, the rusted well and the dock at their cells, and no watch post, each in master palette colours
+
+#### Scenario: The bunker keeps its post
+- **GIVEN** island 2 drawing the standard coast cay
+- **WHEN** it is drawn
+- **THEN** the watch post is drawn over its block and no fishermen's house stands
+
+### Requirement: The buoy's art
+The steel deck SHALL be drawn on the plain layer with tiles of its own: a row of `plain.png` and a block of `plain_shore.png`, recoloured from the wreck interior's planks into grey steel plates with rivets and rust in the master palette, so a deck cell beside water shows the deck's edge and a flooded deck cell is drawn as shallows. The mast is drawn by its own sign look (`boya`): a yellow-painted mast with its dark lamp and the painted channel, 16×32 like the piling. The art never changes the simulation.
+
+#### Scenario: Every terrain kind has its tiles
+- **GIVEN** the terrain art table
+- **WHEN** the steel deck is looked up
+- **THEN** it has a layer, a plain row and a shore block, and the art check reports no problem

@@ -313,12 +313,17 @@ The boatman SHALL leave his island when dusk starts, or at once if it is already
 - **THEN** he is still there; one second later he leaves
 
 ### Requirement: Traders
-A standing NPC with a trader file SHALL trade. The file lists his offers (an item and count, or a favour applied as effects to the buyer), each offer's worth and stock, how wary he starts, and his reach. When a player's talk with a trader ends, that player's trade panel SHALL open and list the offers with their price in units of the item the player holds out. Ramón (rope, fishing line), Mirta (island 4) and Tito (island 6) are the first three; their lines are handwritten in Spanish and English. One offline player trades alone; no rule needs a teammate.
+A standing NPC with a trader file SHALL trade. The file lists his offers (an item and count, or a favour applied as effects to the buyer), each offer's worth and stock, how wary he starts, and his reach. When a player's talk with a trader ends, that player's trade panel SHALL open and list the offers with their price in units of the item the player holds out. Ramón (rope, fishing line), Mirta (island 4) and Tito (island 5, the last reef, since island 6 became the final bar) are the first three; their lines are handwritten in Spanish and English. One offline player trades alone; no rule needs a teammate.
 
 #### Scenario: Solo, the panel follows the talk
 - **GIVEN** one offline player who has done Ramón's favour and holds coconuts
 - **WHEN** they talk to him and the talk's last line is dismissed
 - **THEN** the trade panel opens with a row for rope, a row for fishing line and a gift row
+
+#### Scenario: The last reef's trader
+- **GIVEN** the shipped journey and NPCs
+- **WHEN** Tito's and Fefa's spawn rules are read
+- **THEN** both stand on island 5 only, on the reef, and no NPC's rule names island 6 with the reef's chain
 
 ### Requirement: Paying with what you hold out
 A trade SHALL be an intent: the player picks a row and the host decides. The host SHALL check that the asker is alive, standing, has met the trader and is within his reach, read the held item from its own copy of the inventory, and price the offer as its worth times (1 + markup x wariness), rounded up. The player pays in units of the one held item, rounded up, with no change given. On success the host takes the units, gives the goods (what does not fit lies at the trader's feet) or applies the favour, counts the stock, and answers the asker alone with the trader's own line. An item worth nothing, too few units, and an offer with no stock left SHALL each be refused with their own line and take nothing. A client SHALL never change an inventory itself.
@@ -1353,3 +1358,50 @@ Rodríguez's favour SHALL happen once a run (run flag `captura_trato`, seen by e
 - **GIVEN** a host and a client, the client's player carrying the letter, both captured with no plea
 - **WHEN** the scene ends
 - **THEN** `captura_trato` is set on the host and on the client
+
+### Requirement: El loco de la radio
+El loco de la radio SHALL be a minor NPC (no quest, no trade) who stands at the radio cave of the rocky key on every run and talks: handwritten lines in Spanish first, in the Cuban voice, with an English translation that keeps the slang, of Radio Bemba gossip read out as news, satire of the radio on both sides of the Straits and of daily shortages, and the weather he swears is coming. No real people and no invented quotes. With exactly 1 player, offline, the lone player can talk to him.
+
+#### Scenario: Solo hears the news
+- **GIVEN** a 1-player run, offline, landed on island 4 `rock_colony`
+- **WHEN** the player talks to El loco de la radio at the cave
+- **THEN** he answers with one of his lines, in the player's language
+
+### Requirement: La familia de Bahamas
+Rosita (`npcs/rosita.tres`), the grandmother of a Cuban family that stayed on the storm key, SHALL stand at the door of the family's house on every storm key and talk with a handwritten talk (`dialogue/rosita_talk.tres`), Spanish first in the Cuban voice with the English kept for the slang: while the hurricane is warned she warns it is coming and says where to shelter (her house or a hole dug in the dune) and to tie the raft down; while it blows she calls the party in; after it, she talks of the family and of the key. No quest, no trade; no real people. She shelters in her house and takes no harm from the storm. With exactly 1 player, offline, the lone player hears her the same way.
+
+#### Scenario: Solo hears the warning
+- **GIVEN** one offline player who has just landed on the storm key
+- **WHEN** they talk to Rosita before the hurricane comes in
+- **THEN** her lines say the storm is coming, where to shelter and to tie the raft down
+
+#### Scenario: Her lines read right
+- **GIVEN** Rosita's talk
+- **WHEN** its lines are checked
+- **THEN** every line has Spanish and English text, holds no digits, fits four rows, and the Spanish uses the spoken contractions
+
+### Requirement: An NPC a chain variant leaves out
+An NPC that an island's chain variant lists as absent SHALL not stand on that island, whatever its spawn rules say: no peer places it, nobody can talk to it there, and nothing it gives on a talk (its quests, favours, lessons or gifts) starts there. On the chain's standard island it stands by its rules as before, and the variant changes nothing about it on any other island. With exactly 1 player, offline, the same holds.
+
+#### Scenario: Caridad is not at the dark lighthouse
+- **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad`, variant `apagado`
+- **WHEN** the island's NPCs are placed
+- **THEN** Caridad is not placed and no peer shows her
+
+#### Scenario: Caridad keeps the standard lighthouse
+- **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad`, the standard variant
+- **WHEN** the island's NPCs are placed
+- **THEN** Caridad stands by the keeper's house as before
+
+#### Scenario: A client sees nobody in the house
+- **GIVEN** a host and a client on the dark lighthouse
+- **WHEN** the host places the island's NPCs
+- **THEN** neither peer shows Caridad
+
+### Requirement: Boarding lines
+A companion that boards a route SHALL call out the next line of its dialogue state `board_<route id>` when its dialogue has one, before its body leaves the island, so every peer sees it. Tomás has `board_almendron` ("¿En almendrón? Eso es otra cosa: los carros americanos no se hunden, los hunden."), and Marisol two lines of her own.
+
+#### Scenario: Solo with Tomás
+- **GIVEN** a 1-player run, offline, with Tomás joined on his reef cay, both beside the ready almendrón
+- **WHEN** the player starts it
+- **THEN** Tomás rides along and calls out his almendrón line
