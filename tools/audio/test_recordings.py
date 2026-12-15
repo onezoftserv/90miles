@@ -126,6 +126,8 @@ SPEC_IDS = {
     "cutter_siren",
     # 2026-12-15, change la-botija: the botija's note, blown at a fire.
     "botija_note",
+    # 2026-12-15, change el-dron: the drone's rotors overhead.
+    "drone_buzz",
 }
 
 

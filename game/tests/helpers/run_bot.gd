@@ -334,6 +334,9 @@ var _water_counts: Dictionary[String, int] = {"stills": 0, "still_cups": 0, "dis
 # times a bot went down for a strike marked near.
 var _lightning: Dictionary[int, Vector2i] = {}
 var _ducks: int = 0
+# el-dron: each far island's drone as last read (keeper instance id -> passes, waves seen). No bot rule
+# waves (design D11): the counts show it flew.
+var _drones: Dictionary[int, Vector2i] = {}
 # la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
 # unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals in the stay
 # (dog instance id -> counts; a dog counts its bites afresh each dawn, so the bot adds them up from
@@ -579,7 +582,7 @@ func _finish() -> void:
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
@@ -646,6 +649,14 @@ func _step() -> void:
 	if lightning != null and not lightning.is_queued_for_deletion():
 		lightning.step(delta)
 		_lightning[lightning.get_instance_id()] = Vector2i(lightning.strikes, lightning.hits)
+	# el-dron: the drone over a far island, stepped the same way; the bot never waves at it.
+	var drone := DroneKeeper.of(session)
+	if drone != null and not drone.is_queued_for_deletion():
+		drone.step(delta)
+		var drone_counts := Vector2i(drone.passes, drone.waves_seen)
+		if _drones.get(drone.get_instance_id(), Vector2i.ZERO) != drone_counts:
+			_note("drone passes %d seen %d" % [drone_counts.x, drone_counts.y])
+		_drones[drone.get_instance_id()] = drone_counts
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
 	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
@@ -3154,6 +3165,15 @@ func _lightning_counts() -> Dictionary:
 		strikes += counts.x
 		hits += counts.y
 	return {"strikes": strikes, "hits": hits, "ducks": _ducks}
+
+
+# el-dron: the run's drones: how many far stays had one, its passes and the waves it saw.
+func _drone_report() -> Dictionary:
+	var out: Dictionary = {"stood": _drones.size(), "passes": 0, "seen": 0}
+	for counts: Vector2i in _drones.values():
+		out["passes"] += counts.x
+		out["seen"] += counts.y
+	return out
 
 
 # --- la-jauria: the resort's feral dogs -----------------------------------------------------------

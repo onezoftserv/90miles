@@ -42,12 +42,16 @@ GENERATED_IDS = {
     "cutter_siren",
     # 2026-12-15, change la-botija: the botija's note, blown at a fire.
     "botija_note",
+    # 2026-12-15, change el-dron: the drone's rotors overhead.
+    "drone_buzz",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
 LOOPS |= {"radio_faena", "surf", "monte", "laguna"}
 # 2026-12-12, change el-ambiente.
 LOOPS |= {"birds_day", "rain", "music_night", "music_boss"}
+# 2026-12-15, change el-dron.
+LOOPS |= {"drone_buzz"}
 
 
 def rms(samples):

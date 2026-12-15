@@ -256,7 +256,8 @@ func test_the_lamp_is_data() -> void:
 
 
 func test_the_straits_fisherman_is_data() -> void:
-	assert_eq(tuning.fisherman_flags, [RADIO_FLAG, LAMP_FLAG] as Array[StringName], "the radio or the lamp")
+	# 2026-12-15, change el-dron: re-pinned on purpose, a wave the drone saw is the third way.
+	assert_eq(tuning.fisherman_flags, [RADIO_FLAG, LAMP_FLAG, &"pescador_dron"] as Array[StringName], "the radio, the lamp or the drone")
 	assert_almost_eq(tuning.fisherman_tow_s, 20.0, 0.0001)
 	assert_lte(tuning.fisherman_tow_s, tuning.extra_s, "no longer than the last stretch")
 	assert_almost_eq(tuning.tow_s(), 20.0, 0.0001)
