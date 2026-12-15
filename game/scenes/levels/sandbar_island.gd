@@ -254,6 +254,9 @@ func furnish(session: CoopSession) -> void:
 	# los-rayos (weather-daynight "Lightning comes with the storm key's storms"): a chain family that a
 	# lightning weather lists (the storm key) gets its keeper, which strikes on the host.
 	LightningKeeper.furnish(session, layout, built.size, journey_index, _chain_data())
+	# el-dron (island-generation "The drone over the far islands"): on a far or final island, when the
+	# drone's set piece rolls there (one stay in ten), its keeper, which flies it from the host.
+	DroneKeeper.furnish(session, built.size, journey_index, _chain_data())
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()

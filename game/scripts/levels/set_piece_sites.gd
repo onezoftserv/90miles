@@ -33,6 +33,20 @@ static func rolled(piece: SetPieceData, run_seed: int, journey_index: int) -> bo
 	return dice.randf() < piece.chance
 
 
+## el-dron (content-data "A set piece's place filters"): whether `piece` may stand on an island of
+## `chain`: the chain's family among the piece's families or its id among its ids (both lists empty: any
+## chain), and the chain's band among its bands (empty: any band), as the creature spawn rules read
+## theirs. No chain (a drawn island) fits only a piece with no filter.
+static func fits(piece: SetPieceData, chain: ChainData) -> bool:
+	if piece == null:
+		return false
+	if chain == null:
+		return piece.chain_families.is_empty() and piece.chain_ids.is_empty() and piece.distance_bands.is_empty()
+	var placed: bool = (piece.chain_families.is_empty() and piece.chain_ids.is_empty()) \
+		or piece.chain_families.has(chain.family) or piece.chain_ids.has(chain.id)
+	return placed and (piece.distance_bands.is_empty() or piece.distance_bands.has(chain.distance_band))
+
+
 ## Tests: `id` stands (`stands` true) or not, whatever the dice, until `unpin_all` or `hold_off`.
 static func pin(id: StringName, stands: bool) -> void:
 	_pins[id] = stands

@@ -167,3 +167,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_de_pasaje.png (48x32: a white passenger launch with a blue stripe and roof, three windows, a life ring and a bow rail, run aground stern first on a mud bank with its bow's foot in brown river water), in master palette colours; the builder rims each frame
+
+Work: 90 Millas coast guard drone hand work (el-dron)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: dron.png (48x16, two 24x16 frames: a white quadcopter from above with a red lamp, a camera and four rotors whose blur turns pale then grey), in master palette colours; the builder rims each frame

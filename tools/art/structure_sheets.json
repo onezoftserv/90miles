@@ -3095,6 +3095,38 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/dron.png",
+      "frame": [
+        24,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "dron.png",
+            "rect": [
+              0,
+              0,
+              24,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "dron.png",
+            "rect": [
+              24,
+              0,
+              24,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }

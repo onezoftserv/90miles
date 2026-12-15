@@ -146,6 +146,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"fix_generator": PackedStringArray("Arreglar", "Fix"),
 &"start_farol": PackedStringArray("Prender", "Light"),
 &"farol_no_fuel": PackedStringArray("Falta combustible", "Needs fuel"),
+&"wave_drone": PackedStringArray("Saludar", "Wave at"),
 &"climb_lookout": PackedStringArray("Subir", "Climb"),
 &"unfurl_sail": PackedStringArray("Soltar", "Set"),
 &"untie": PackedStringArray("Soltarse", "Untie"),
@@ -249,6 +250,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"fix_generator": PackedStringArray("la planta", "the generator"),
 &"start_farol": PackedStringArray("el farol", "the lamp"),
 &"farol_no_fuel": PackedStringArray("para el farol", "for the lamp"),
+&"wave_drone": PackedStringArray("al dron", "the drone"),
 &"climb_lookout": PackedStringArray("a mirar", "up to look"),
 &"unfurl_sail": PackedStringArray("la vela", "the sail"),
 &"untie": PackedStringArray("de la balsa", "from the raft"),
@@ -511,7 +513,9 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"set_piece_foot": PackedStringArray("[%s] Escoger  [%s] Salir", "[%s] Choose  [%s] Leave"),
 &"set_piece_vessel_laid": PackedStringArray("La balsa ya 'tá en la orilla, lista pa' echarla al agua.", "The raft is down on the shore now, ready to go in the water."),
 &"set_piece_vessel_parts": PackedStringArray("Con una balsa ya en la orilla, esta se desarma pa' piezas.", "With a raft already on the shore, this one comes apart for parts."),
-&"set_piece_reported": PackedStringArray("Alguien vio el reguero y fue a dar parte. En este país hasta los cayos vacíos tienen chivato.", "Someone saw the mess and went to report it. In this country even an empty cay has its snitch.")
+&"set_piece_reported": PackedStringArray("Alguien vio el reguero y fue a dar parte. En este país hasta los cayos vacíos tienen chivato.", "Someone saw the mess and went to report it. In this country even an empty cay has its snitch."),
+&"drone_came": PackedStringArray("¡Un dron de los guardacostas americanos! ¿Lo saludan o se esconden?", "A US Coast Guard drone! Wave at it, or hide?"),
+&"drone_gone": PackedStringArray("El dron se perdió pa'l norte.", "The drone faded away to the north.")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),
@@ -604,5 +608,6 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 })
 flag_lines = Dictionary[StringName, PackedStringArray]({
 &"pescador_radio": PackedStringArray("La radio chisporrotea: «Aquí el 68, te copio. Antes del arrecife salgo a buscarlos.»", "The radio crackles: \"68 here, copy. Before the reef I'll come out for you.\""),
-&"pescador_farol": PackedStringArray("A lo lejos, una lancha prendió y apagó las luces tres veces. ¡Alguien vio el farol!", "Far off, a boat flashed its lights three times. Someone saw the lamp!")
+&"pescador_farol": PackedStringArray("A lo lejos, una lancha prendió y apagó las luces tres veces. ¡Alguien vio el farol!", "Far off, a boat flashed its lights three times. Someone saw the lamp!"),
+&"pescador_dron": PackedStringArray("El dron les dio una vuelta encima y se fue pa'l norte. Esa noticia llega a Miami antes que ustedes.", "The drone circled over you and went north. That news will reach Miami before you do.")
 })

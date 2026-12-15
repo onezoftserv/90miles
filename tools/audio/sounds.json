@@ -866,6 +866,21 @@
         {"wave": "triangle", "freq": 146.83, "length": 1.35, "volume": 0.35, "lowpass": 900, "vibrato": {"rate": 5, "depth": 0.01}, "env": {"attack": 0.15, "decay": 0.2, "sustain": 0.7, "release": 0.35}},
         {"wave": "brown", "seed": 467, "lowpass": 500, "length": 1.2, "volume": 0.18, "env": {"attack": 0.05, "decay": 0.3, "sustain": 0.4, "release": 0.3}}
       ]
+    },
+    {
+      "id": "drone_buzz",
+      "folder": "loops",
+      "length_s": 2.0,
+      "loop": true,
+      "crossfade_s": 0.25,
+      "crossfade": "linear",
+      "about": "el-dron: a small drone's rotors overhead: a thin whine of square and saw voices near 200 Hz a hair apart so they beat, their octave, a fast blade flutter and a breath of air.",
+      "parts": [
+        {"wave": "square", "freq": 196, "duty": 0.4, "lowpass": 2400, "volume": 0.5, "vibrato": {"rate": 2, "depth": 0.01}, "tremolo": {"rate": 31, "depth": 0.3}},
+        {"wave": "saw", "freq": 201, "lowpass": 2000, "volume": 0.35, "vibrato": {"rate": 2, "depth": 0.01}, "tremolo": {"rate": 29, "depth": 0.25}},
+        {"wave": "saw", "freq": 394, "lowpass": 3000, "volume": 0.18, "tremolo": {"rate": 31, "depth": 0.3}},
+        {"wave": "noise", "freq": 4000, "seed": 611, "highpass": 1200, "lowpass": 5000, "volume": 0.08, "tremolo": {"rate": 31, "depth": 0.5}}
+      ]
     }
   ]
 }
