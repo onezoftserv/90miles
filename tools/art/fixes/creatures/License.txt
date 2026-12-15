@@ -101,3 +101,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: bote_familia.png (six 48x32 frames of the storm key family's fishing boat, drawn with its black edge and the water strip under it: a wooden hull of mismatched wreck planks, one teal and one faded red, a light grey outboard on the transom with its tiller; four moored loose on one slack bow line, bobbing a pixel, and two tied down fore and aft under a blue tarp lashed with three ropes), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas smugglers' boat hand work (los-lancheros)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: lancha_lancheros.png (two 64x24 frames of the smugglers' go-fast boat beached, side-on with its bow toward +x: a long low grey hull with its deep-V forefoot, a pale rubbing strake, two black outboards tilted up with their legs swung clear of the sand, three blue fuel jugs, a red helm seat, a low console with a raked windscreen and a load under an olive tarp, on a strip of wet sand with the foam lapping at the stern, a little further in the first frame than the second), in master palette colours; creatures.py rims each cell

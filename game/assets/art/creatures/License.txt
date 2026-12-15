@@ -117,3 +117,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: bote_familia.png (the storm key family's fishing boat at its sighting off their house, six 48x32 frames side-on: a hull of mismatched wreck planks with a little outboard, moored loose on a slack bow line, and tied down fore and aft under a lashed blue tarp; no name, mark or flag); bote_familia_frames.tres
+
+Work: 90 Millas smugglers' boat (los-lancheros)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: lancha_lancheros.png (the smugglers' go-fast boat beached beside them on a far key at night, two 64x24 frames side-on: a long low grey hull with a pale rubbing strake, two black outboards tilted up out of the surf, blue fuel jugs, a red helm seat behind a raked windscreen and a load under an olive tarp, run up on wet sand with the foam lapping at the stern; no name, mark, flag or lights); lancha_lancheros_frames.tres; lancha_art.tres
