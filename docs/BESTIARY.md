@@ -212,6 +212,22 @@ Light night fires inland or in the hut, and put fires out while the horizon show
 
 ---
 
+### The six o'clock launch (*la lancha de las seis*)
+
+**Lore.** A border guard launch on its way somewhere else. It passes the lighthouse key at six every morning, its searchlight still on from the night, and its crew has no orders to land.
+
+**Behavior.** `horizon → one lap → away` (built by `la-lancha-de-las-seis`, 2026-12-15). One on every lighthouse key, standard or dark, whatever the party's size; no other island has it.
+- **The pass.** On the horizon at 06:00 for 15 s, then one 45 s lap on the patrol boat's loop (4 tiles off the island, 3.6–3.9 tiles a second) with its searchlight on, then away until 06:00 the next day. It never comes into sight unannounced: a party that lands, or a squall that lifts, in the middle of its lap sees no pass that day.
+- **What it sees.** In its lap, what the patrol boat sees: its lit cone (60°, 10 tiles, sweeping 30°/s over 120°) fills the spot meter, a swimmer within 6 tiles is seen at once, a fire within 6 tiles of the shore, a noise of 8 tiles; a launch only in its light. No flare turns it. Away, it sees nothing, launches included.
+- **It never stops.** A sighting is a report: once a pass the loudhailer calls it in by radio ("Lancha 26 a base: movimiento en el cayo del faro. Continuamos el recorrido."), the boat goes on round, and every player reads that the cutter will be waiting. No lock, no search, no chase, no squad.
+- **The radio.** The next crossing launched meets the cutter, as the crossing out of the coast does, whatever act it closes, and the report is spent. The final crossing keeps the Strait's own last cutter.
+
+**Counters.** At dawn get under the keeper's roof or crouch in the scrub, stay out of the water, put out a fire on the shore, and set off before six or after the pass. If it saw you, the cutter is the known one: tie down, or paddle to the dark side of its beam.
+
+**Reference.** DST hound waves (a threat on the clock, announced before it comes); SPD's alarm trap (seen in one place, paid for in another).
+
+---
+
 ### Shore squad (*los guardias*)
 
 **Behavior.** Three soldiers land by dinghy from the patrol boat and search for 3 minutes. They do not fight.
@@ -282,7 +298,7 @@ Added to reach reference-game density (~35 creature types). Each follows the sam
 | # | Threat | Chain | Behavior | Counter | Lore line |
 | --- | --- | --- | --- | --- | --- |
 | 34 | **Jet-ski patrol** (*la moto*) | Coast, day | Fast (speed 8), loud (heard 20 tiles), short loop (90 s), no searchlight; spots swimmers in open water by day | Stay out of open water at midday; the noise is the warning | Two kids with sunglasses and a radio. They are bored. That makes them look harder. |
-| 35 | **Smugglers** (*los lancheros*) | Far chains, night, rare | A go-fast boat; will carry you for everything you own, or rob you; 50/50 | Negotiate with a Músico or El Chino present; or hide | Nine thousand dollars a head in Havana. Here the price is whatever you are holding. |
+| 35 | **Smugglers** (*los lancheros*) | Far chains, night, rare | A go-fast boat; will carry you for everything you own, or rob you; 50/50. Built in `los-lancheros` (2026-12-14) as a standing NPC: 30 % of runs, on a far beach by night only; seen (5 tiles), the deal (two talks: all but keepsakes for a tow that cuts the next crossing by 60 %) or the robbery (4 s, all but keepsakes, unless you get 8 tiles away); they shove off after. The boat itself is not drawn yet | Negotiate with a Músico or El Chino present; or hide | Nine thousand dollars a head in Havana. Here the price is whatever you are holding. |
 
 ## Birds (added)
 

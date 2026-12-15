@@ -1,0 +1,60 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/patrol_data.gd" id="3_patrol"]
+
+[sub_resource type="Resource" id="Resource_lighthouse"]
+script = ExtResource("2_rule")
+chain_families = Array[int]([5])
+terrain = Array[int]([0])
+
+[sub_resource type="Resource" id="Resource_patrol"]
+script = ExtResource("3_patrol")
+route_period_s = 720.0
+horizon_warning_s = 15.0
+spot_time_s = 2.0
+searchlight_cone_deg = 60.0
+searchlight_range_tiles = 10.0
+searchlight_sweep_deg_s = 30.0
+searchlight_phases = Array[int]([0])
+water_spot_radius_tiles = 6.0
+smoke_shore_tiles_night = 2.0
+smoke_shore_tiles_day = 6.0
+noise_alert_min_radius_tiles = 8.0
+chase_speed_mult = 0.0
+route_lap_s = 45.0
+route_offshore_tiles = 4.0
+searchlight_arc_deg = 120.0
+spot_fill_per_s = 1.0
+spot_drain_per_s = 0.5
+give_up_lines_es = PackedStringArray("Lancha 26 a base: movimiento en el cayo del faro. Continuamos el recorrido.", "Base, aquí la 26: personas en el cayo del faro. Se informa al guardacostas.")
+give_up_lines_en = PackedStringArray("Launch 26 to base: movement on the lighthouse key. Continuing the patrol.", "Base, this is 26: people on the lighthouse key. Informing the cutter.")
+capture_standoff_s = 0.0
+light_sight_factor = 1.0
+decoy_sight_tiles = 0.0
+passes_by = true
+pass_at_s = 0.0
+report_flag = &"lancha_seis_aviso"
+
+[resource]
+script = ExtResource("1_creature")
+id = &"lancha_de_las_seis"
+name_es = "La lancha de las seis"
+name_en = "The six o'clock launch"
+sight_line_es = "La lancha de las seis: pasa y no para, pero tiene radio."
+sight_line_en = "The six o'clock launch: it never stops, but it has a radio."
+description_es = "Una lancha de los guardafronteras que pasa por el cayo del faro cada amanecer, a las seis en punto, con el reflector todavía prendido. Da una vuelta rápida a la isla y se va sin parar. Pero al que ve lo reporta por radio, y el guardacostas lo espera en la próxima travesía."
+description_en = "A border guard launch that passes the lighthouse key every dawn, at six on the dot, its searchlight still on. It makes one quick round of the island and goes without stopping. But whoever it sees, it reports by radio, and the cutter waits for them on the next crossing."
+hint_es = "Al amanecer métete bajo techo o agáchate en el monte, no nades, no hagas humo en la orilla y no zarpes mientras pasa."
+hint_en = "At dawn get under a roof or crouch in the brush, stay out of the water, make no smoke on the shore and don't set off while it passes."
+category = 2
+creature_tags = Array[int]([1])
+domains = Array[int]([2])
+behavior = 10
+senses = Array[int]([0, 1, 4])
+patrol = SubResource("Resource_patrol")
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_lighthouse")])
+party_rate_mult_per_extra_player = 1.0
+party_extra_count_every_n_players = 0
+scare_radius_tiles = 12.0

@@ -384,7 +384,8 @@ static func _check_secret(where: String, data: ContentData) -> PackedStringArray
 
 
 # guardacostas-stealth: a PATROL-tagged creature has a patrol part whose lap fits its period,
-# whose cone and range make a light, whose meter drains and which has loudhailer lines.
+# whose cone and range make a light, whose meter drains and which has loudhailer lines. A boat that
+# passes by (la-lancha-de-las-seis) loops with the day, names its report flag and needs no alert.
 static func _check_patrol(where: String, data: ContentData) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	var creature := data as CreatureData if data is CreatureData else null
@@ -400,7 +401,15 @@ static func _check_patrol(where: String, data: ContentData) -> PackedStringArray
 		errors.append("%s: route_lap_s must be above 0" % where)
 	if patrol.spot_time_s <= 0.0:
 		errors.append("%s: spot_time_s must be above 0" % where)
-	if patrol.alert_s <= 0.0:
+	# la-lancha-de-las-seis: a boat that passes by loops with the day, names its report and never alerts.
+	if patrol.passes_by:
+		if not is_equal_approx(patrol.route_period_s, DayClock.DAY_S):
+			errors.append("%s: a boat that passes by loops with the day: route_period_s must be %s, not %s" % [where, DayClock.DAY_S, patrol.route_period_s])
+		if patrol.pass_at_s < 0.0 or patrol.pass_at_s >= DayClock.DAY_S:
+			errors.append("%s: pass_at_s %s must be from 0 to under %s" % [where, patrol.pass_at_s, DayClock.DAY_S])
+		if patrol.report_flag.is_empty():
+			errors.append("%s: a boat that passes by needs a report_flag" % where)
+	elif patrol.alert_s <= 0.0:
 		errors.append("%s: alert_s must be above 0" % where)
 	if patrol.searchlight_cone_deg <= 0.0 or patrol.searchlight_cone_deg > 180.0:
 		errors.append("%s: searchlight_cone_deg %s must be above 0 and at most 180" % [where, patrol.searchlight_cone_deg])
@@ -408,10 +417,11 @@ static func _check_patrol(where: String, data: ContentData) -> PackedStringArray
 		errors.append("%s: searchlight_range_tiles must be above 0" % where)
 	if patrol.spot_drain_per_s <= 0.0:
 		errors.append("%s: spot_drain_per_s must be above 0" % where)
-	for lines: Array in [
-		["alert_lines_es", patrol.alert_lines_es], ["alert_lines_en", patrol.alert_lines_en],
-		["give_up_lines_es", patrol.give_up_lines_es], ["give_up_lines_en", patrol.give_up_lines_en],
-	]:
+	var needed: Array = []
+	if not patrol.passes_by:
+		needed.append_array([["alert_lines_es", patrol.alert_lines_es], ["alert_lines_en", patrol.alert_lines_en]])
+	needed.append_array([["give_up_lines_es", patrol.give_up_lines_es], ["give_up_lines_en", patrol.give_up_lines_en]])
+	for lines: Array in needed:
 		if (lines[1] as PackedStringArray).is_empty():
 			errors.append("%s: %s needs at least one line" % [where, lines[0]])
 	errors.append_array(_check_vigilance(where, patrol))

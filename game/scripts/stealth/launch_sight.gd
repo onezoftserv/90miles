@@ -2,7 +2,8 @@ class_name LaunchSight
 extends RefCounted
 ## island-pressure D4 (guardacostas-stealth "Launch in view"): whether a patrol boat sees a launch at a
 ## point. In a phase when a boat's searchlight is off (dawn, day, dusk) the boat sees every launch,
-## whatever its loop state: by day the guard watches the whole sea. In a searchlight phase (night) only
+## whatever its loop state: by day the guard watches the whole sea. la-lancha-de-las-seis: a boat that
+## passes by sees none while it is away. In a searchlight phase (night) only
 ## a boat whose lit cone covers the point sees it. A squall (patrols in port), a weather that blinds
 ## sight or an island with no boat hides it. Pure over the boats' synced fields (state, light, beam,
 ## position), so the host's launch check and every peer's prompt warning give the same answer.
@@ -70,6 +71,9 @@ static func _sees(boat: Creature, phase: DataEnums.DayPhase, point_px: Vector2) 
 	if boat == null or not is_instance_valid(boat) or boat.is_queued_for_deletion() or not boat.is_patrol():
 		return false
 	var patrol: PatrolData = boat.data.patrol
+	# la-lancha-de-las-seis: a boat that passes by sees nothing while it is away, at any hour.
+	if patrol.passes_by and not PatrolRoute.is_in_sight_state(boat.state_id):
+		return false
 	if not patrol.searchlight_phases.has(phase):
 		return true
 	if not boat.light_on or not PatrolRoute.is_in_sight_state(boat.state_id):

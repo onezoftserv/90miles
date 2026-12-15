@@ -34,9 +34,14 @@ const SHADOW_FIELDS: Array[String] = [
 	"SurvivalMeters:hunger",
 	"SurvivalMeters:last_stand",
 	"SurvivalMeters:morale",
+	# cuenta-regresiva (2026-12-14): the poison's time and its bar's length, so a client's "Envenenao" bar empties.
+	"SurvivalMeters:poison_left_s",
+	"SurvivalMeters:poison_span_s",
 	# la-promesa (2026-12-10): whether a promise is owed or kept, for the candle on the Salud row.
 	"SurvivalMeters:promise",
 	"SurvivalMeters:status_flags",
+	# cuenta-regresiva (2026-12-14): the sting's time, so a client's "Picao" bar empties with the host's.
+	"SurvivalMeters:stung_left_s",
 	"SurvivalMeters:sunstroke",
 	"SurvivalMeters:thirst",
 	# empapao (2026-12-10): how wet the player is, so a client's "Mojao" bar drains with the host's.

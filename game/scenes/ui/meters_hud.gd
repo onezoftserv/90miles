@@ -17,6 +17,8 @@ extends Control
 ## reads the bound body's recent rate from the same values and each bar shows its mark; the Calor
 ## row hides while heat is 0 and not rising, the Ánimo row while morale is `MORALE_REST` or more and
 ## not falling, and the window shrinks to the rows on show. Salud, Sed, Hambre and Energía always show.
+## cuenta-regresiva (ui-shell "Status rows count down"): "Picao" and "Envenenao" empty with their synced time
+## left too, so every timed status row counts down on every peer.
 
 ## A sound cue asked of AudioManager (hurt_hit, hurt_big, hurt_drain, use_done); tests listen here.
 signal hurt_cued(id: StringName)
@@ -283,6 +285,14 @@ func status_row(key: StringName) -> StatusRow:
 	return null
 
 
+## cuenta-regresiva: a status row's fill for `left_s` seconds left of `span_s`: full with no time to count
+## (none synced yet, or a status that lasts until cured), else the share left.
+static func time_fill(left_s: float, span_s: float) -> float:
+	if left_s <= 0.0 or span_s <= 0.0:
+		return 1.0
+	return clampf(left_s / span_s, 0.0, 1.0)
+
+
 ## Where the bars panel sits on screen, in HUD coordinates.
 func panel_rect() -> Rect2:
 	return _panel.get_rect()
@@ -436,9 +446,9 @@ func _fill_status_rows() -> void:
 	_sun_row.show_fill((_meters.heat - tuning.sunstroke_ends_below) / span if span > 0.0 else 0.0)
 	_bleeding_row.show_fill(_meters.bleeding_left_s / tuning.bleeding_s if tuning.bleeding_s > 0.0 else 0.0)
 	_soaked_row.show_fill(_meters.wetness_ratio())
-	# The sting's time left is the host's alone; the row stays full while it burns. So does poison's
-	# (cae-mal).
-	_stung_row.show_fill(1.0)
-	_poisoned_row.show_fill(1.0)
+	# cuenta-regresiva: the sting's synced time left over its tuned time, and the poison's over the time its
+	# last dose left. A status on with no time (until cured) keeps a full bar.
+	_stung_row.show_fill(time_fill(_meters.stung_left_s, tuning.stung_s))
+	_poisoned_row.show_fill(time_fill(_meters.poison_left_s, _meters.poison_span_s))
 	# quemao: the burn's synced time left over a day of sun burn (a guao burn shows its short time).
 	_burnt_row.show_fill(clampf(_meters.burn_left_s / tuning.sunburn_s, 0.0, 1.0) if tuning.sunburn_s > 0.0 else 1.0)
