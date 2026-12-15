@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/bed_data.gd" id="3_bed"]
 
 [sub_resource type="Resource" id="Resource_cups"]
 script = ExtResource("2_spawn")
@@ -25,6 +26,12 @@ group = &"casa_de_la_familia"
 respawn = 3
 party_scaling_per_extra_player = 0.5
 
+[sub_resource type="Resource" id="Resource_bed"]
+script = ExtResource("3_bed")
+day_s = 720.0
+hold_s = 1.0
+slept_flag = &"cama_familia_dormida"
+
 [resource]
 script = ExtResource("1_poi")
 id = &"casa_de_la_familia"
@@ -41,4 +48,5 @@ shade_tiles = 1
 stands = true
 rows_behind = 3
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_cups"), SubResource("Resource_cocos")])
+bed = SubResource("Resource_bed")
 features = Array[int]([1, 6, 7])

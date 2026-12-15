@@ -26,6 +26,24 @@ const PICK_ROW: int = 4
 ## (art-terrain-polish D1), so a palm in the dune keeps the dune whole round it and a palm out on
 ## the beach never becomes a lone dune blob.
 const PALM_DUNE_SIDES: int = 3
+## art-rampas: the corner of each slope piece. Piece k < 4 has land at SLOPE_CORNERS[k] alone; piece
+## k >= 4 has water at SLOPE_CORNERS[k - 4] alone.
+const SLOPE_CORNERS: Array[int] = [NW, NE, SW, SE]
+## The two diagonal neighbours a land corner's slope runs between: a cell with land at NW or SE
+## alone lies on a stair that runs NE to SW, one with land at NE or SW on a stair that runs NW to SE.
+const SLOPE_ENDS: Dictionary[int, Array] = {
+	NW: [Vector2i(1, -1), Vector2i(-1, 1)],
+	SE: [Vector2i(1, -1), Vector2i(-1, 1)],
+	NE: [Vector2i(-1, -1), Vector2i(1, 1)],
+	SW: [Vector2i(-1, -1), Vector2i(1, 1)],
+}
+## The two orthogonal neighbours toward each corner.
+const CORNER_SIDES: Dictionary[int, Array] = {
+	NW: [Vector2i(-1, 0), Vector2i(0, -1)],
+	NE: [Vector2i(1, 0), Vector2i(0, -1)],
+	SW: [Vector2i(-1, 0), Vector2i(0, 1)],
+	SE: [Vector2i(1, 0), Vector2i(0, 1)],
+}
 ## The four cells that share each corner, as offsets from the cell.
 const CORNER_CELLS: Dictionary[int, Array] = {
 	NW: [Vector2i(-1, -1), Vector2i(0, -1), Vector2i(-1, 0), Vector2i(0, 0)],
@@ -155,9 +173,55 @@ static func tile(layer: StringName, cell: Vector2i, layout_id: StringName, terra
 	elif layer == PLAIN:
 		atlas = Vector2i(own, row)
 	else:
+		var piece: int = slope(layer, cell, terrain, pools, palms)
 		@warning_ignore("integer_division")
-		atlas = Vector2i(own % COLUMNS, own / COLUMNS)
+		atlas = Vector2i(own % COLUMNS, own / COLUMNS) if piece < 0 else Vector2i(piece % COLUMNS, art.slope_row + piece / COLUMNS)
 	return {&"source": source, &"atlas": atlas, &"alternative": 0}
+
+
+## art-rampas: the 45° slope piece `cell` takes on `layer`, 0 to 7, or -1 for its square tile. A
+## cell with land at one corner alone (pieces 0 to 3) slopes when both diagonal neighbours its line
+## runs between are members, so it sits on a stair; a cell with water at one corner alone (pieces 4
+## to 7) slopes when a neighbour toward that corner is such a stair cell, so the line runs on through
+## it. Only the bare ground of a layer slopes (`_slope_ground`). Drawing only: the grid is unchanged.
+static func slope(layer: StringName, cell: Vector2i, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i] = []) -> int:
+	if not data().slope_layers.has(layer) or not _slope_ground(layer, cell, terrain, pools, palms):
+		return -1
+	var own: int = corner_mask(layer, cell, terrain, pools, palms)
+	var outer: int = SLOPE_CORNERS.find(own)
+	if outer >= 0:
+		return outer if _on_stair(layer, cell, own, terrain, pools, palms) else -1
+	var inner: int = SLOPE_CORNERS.find(FULL ^ own)
+	if inner < 0:
+		return -1
+	for step: Vector2i in CORNER_SIDES[FULL ^ own]:
+		var next: Vector2i = cell + step
+		if _slope_ground(layer, next, terrain, pools, palms):
+			var theirs: int = corner_mask(layer, next, terrain, pools, palms)
+			if SLOPE_CORNERS.has(theirs) and _on_stair(layer, next, theirs, terrain, pools, palms):
+				return SLOPE_CORNERS.size() + inner
+	return -1
+
+
+# True when both diagonal neighbours the slope of a cell with land at `corner` alone runs between
+# are members of `layer`.
+static func _on_stair(layer: StringName, cell: Vector2i, corner: int, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i]) -> bool:
+	for step: Vector2i in SLOPE_ENDS[corner]:
+		if not is_member(layer, cell + step, terrain, pools, palms):
+			return false
+	return true
+
+
+# Whether `cell` is bare ground of `layer`, where a slope may cut its corner: on the sand a cell of
+# the sand alone (no upper layer is drawn over it, a tide pool never slopes); on the dune a dune
+# cell on whole sand with no brush over it. A cut corner never shows under another layer's edge.
+static func _slope_ground(layer: StringName, cell: Vector2i, terrain: GridTerrain, pools: Array[Vector2i], palms: Array[Vector2i]) -> bool:
+	if layer == SAND:
+		return not pools.has(cell) and is_member(SAND, cell, terrain, pools) and layers_for(terrain.terrain_at(cell)).size() == 1
+	if layer == DUNE:
+		return is_member(DUNE, cell, terrain, pools, palms) and not is_member(BRUSH, cell, terrain, pools, palms) \
+			and corner_mask(SAND, cell, terrain, pools) == FULL
+	return false
 
 
 ## The block of 16 rows of `layer`'s shore sheet that `cell` takes: one block per whole shore piece

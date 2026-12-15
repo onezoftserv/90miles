@@ -373,9 +373,11 @@ func tick(delta: float, context: MeterContext) -> void:
 				return
 	_advance_timed(delta)
 	_advance_delayed(delta)
-	var stung: float = tuning.stung_thirst_factor if has_status(DataEnums.Status.STUNG) else 1.0
-	thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * thirst_boost_factor * drain_boost(DataEnums.Meter.THIRST) * delta
-	hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * drain_boost(DataEnums.Meter.HUNGER) * delta
+	# la-cama D3: a player cared for in a bed keeps their thirst and hunger.
+	if not context.cared_for:
+		var stung: float = tuning.stung_thirst_factor if has_status(DataEnums.Status.STUNG) else 1.0
+		thirst -= SurvivalRules.thirst_drain(context, tuning) * stung * world_drain_factor * thirst_boost_factor * drain_boost(DataEnums.Meter.THIRST) * delta
+		hunger -= SurvivalRules.hunger_drain(context, tuning) * world_drain_factor * drain_boost(DataEnums.Meter.HUNGER) * delta
 	_advance_drain_boosts(delta)
 	_soak(delta, context)
 	heat = _burnt_heat(_soaked_heat(SurvivalRules.next_heat(heat, context, tuning, delta)))
@@ -388,10 +390,10 @@ func tick(delta: float, context: MeterContext) -> void:
 	_snap_empty()
 	# la-travesia "Hunger costs": an empty stomach wears health slowly. Thirst, ten times faster, is
 	# checked after it, so a player who is both is recorded as dying of thirst.
-	if hunger <= 0.0 and tuning.starving_health_per_s > 0.0:
+	if hunger <= 0.0 and tuning.starving_health_per_s > 0.0 and not context.cared_for:
 		_last_harm = DeathCause.HUNGER
 		health -= tuning.starving_health_per_s * delta
-	if thirst <= 0.0:
+	if thirst <= 0.0 and not context.cared_for:
 		_last_harm = DeathCause.THIRST
 		health -= tuning.dry_health_per_s * delta
 	# el-ciclon D7: out in the hurricane, health goes (the body's context gives no rate to one that is
@@ -511,6 +513,37 @@ func breathing() -> bool:
 ## A full night in shelter.
 func sleep_night() -> void:
 	add(DataEnums.Meter.ENERGY, tuning.sleep_energy)
+
+
+## Host, la-cama (survival-meters "A day in the family's bed"): a whole day slept in a bed restores
+## everything on the body: health to its maximum; thirst, hunger and energy full; morale to its ceiling;
+## heat 0, no sunstroke and no visions; dry; every status ended with its time and drain; every course
+## over time, delayed effect and drain boost dropped. The maximum, the ceiling and the luto, a promise
+## and the cause of a death are not touched. Nothing happens once dead or while down.
+func restore_all() -> void:
+	if dead or downed or last_stand:
+		return
+	_timed.clear()
+	_delayed_effects.clear()
+	_delayed_left_s.clear()
+	_drain_boosts.clear()
+	_status_left_s.clear()
+	_status_drain_per_s.clear()
+	_status_drain_left_s.clear()
+	status_flags = 0
+	_write_bleeding_left()
+	wetness = 0.0
+	vision_left_s = 0.0
+	_vision_doses = 0
+	_dose_left_s = 0.0
+	thirst = MAX_VALUE
+	hunger = MAX_VALUE
+	energy = MAX_ENERGY
+	heat = 0.0
+	sunstroke = false
+	morale = morale_ceiling
+	health = health_max
+	_update_states()
 
 
 ## rest-and-sleep "La siesta": one host step of lying at rest. `energy_per_s` comes back (never past
