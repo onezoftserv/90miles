@@ -14,6 +14,7 @@ const SHORT: Dictionary = {
 	&"lighthouse_caridad": ["Faro", "Lighthouse"],
 	&"rock_colony": ["Piedra", "Rock"],
 	&"storm_family": ["Tormenta", "Storm"],
+	&"wreck_freighter": ["Naufragio", "Wreck"],
 	&"final_sandbar": ["Banco", "Sandbar"],
 }
 
