@@ -452,6 +452,14 @@ static func carrier_stops(route: RouteData, run_seed: int, ask_key: int) -> bool
 	return rng.randf() < route.success_chance
 
 
+## la-candela-del-farallon (escape-routes "The cliff fire calls the fishing boat"): whether `route`'s
+## carrier stops for `hailer` whatever its hourly answer: it lists `sure_when` and every one holds.
+static func stops_for_sure(route: RouteData, hailer: PlayerBody) -> bool:
+	if route == null or route.sure_when.is_empty() or hailer == null:
+		return false
+	return ConditionCheck.first_failing(route.sure_when, hailer) == null
+
+
 ## The in-game hour of `climate`'s clock, counted from the run's first dawn.
 static func ask_key(climate: ClimateState) -> int:
 	if climate == null:
@@ -572,7 +580,8 @@ func start_for(peer: int, route_id: StringName) -> bool:
 			_refuse(peer, route_id, RouteRefusal.of_conditions(route.rider_requirements, sender))
 		return false
 	# fishing-boat: the carrier may not stop; it is asked once an in-game hour, and a refusal spends nothing.
-	if route.success_chance < 1.0:
+	# la-candela-del-farallon: unless its sure conditions hold for the hailer (a beacon on the cliffs).
+	if route.success_chance < 1.0 and not stops_for_sure(route, sender):
 		var key: int = ask_key(_session.climate)
 		var asked_before: bool = _asked.get(route_id, -1) == key
 		_asked[route_id] = key

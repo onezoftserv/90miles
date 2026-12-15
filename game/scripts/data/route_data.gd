@@ -156,6 +156,11 @@ enum DumpTrigger {
 ## Chance (0..1) that the carrier actually takes the party. Below 1 (fishing-boat) the host rolls it
 ## once per in-game hour: a carrier that did not stop is not asked again until the next hour.
 @export var success_chance: float = 1.0
+## la-candela-del-farallon (escape-routes "The cliff fire calls the fishing boat"): for a carrier that
+## may not stop, conditions under which it always stops. When there are some and every one holds for
+## the hailer (the fishing boat: a beacon burns on the island), the hourly answer is not drawn and the
+## hour is not marked asked.
+@export var sure_when: Array[ConditionData] = []
 ## Chance (0..1) that starting the route alerts patrols.
 @export var patrol_alert_chance: float = 0.0
 

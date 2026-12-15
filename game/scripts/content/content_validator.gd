@@ -17,6 +17,16 @@ const SET_PIECE_GROUND: Array[DataEnums.Terrain] = [
 ## `_check_generator_words`); kept once loaded.
 const HUD_TEXT_PATH: String = "res://resources/hud_text.tres"
 static var _hud_words: Resource = null
+## la-candela-del-farallon (content-data "The cliff fire's data"): the cliff fire's tuning and the
+## cutter's, read by their paths (CandelaTuning.PATH, CutterTuning.PATH) as the HUD text is.
+const CANDELA_TUNING_PATH: String = "res://resources/candela_tuning.tres"
+const CUTTER_TUNING_PATH: String = "res://resources/cutter_tuning.tres"
+## la-candela-del-farallon: grounds no fire stands on, so none is a beacon ground: the water, and the
+## mangrove roots (SitePlacer: nothing stands on the roots unless its recipe names them; the fire names
+## none).
+const NO_FIRE_GROUND: Array[DataEnums.Terrain] = [
+	DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH, DataEnums.Terrain.MANGROVE,
+]
 
 
 static func validate(catalog: ContentCatalog) -> PackedStringArray:
@@ -25,7 +35,50 @@ static func validate(catalog: ContentCatalog) -> PackedStringArray:
 		errors.append("%s: folder is not a registered content type, so its files are never checked" % folder)
 	for type: StringName in catalog.types():
 		errors.append_array(_validate_type(catalog, type))
+	errors.append_array(check_cliff_fire(ResourceLoader.load(CANDELA_TUNING_PATH), ResourceLoader.load(CUTTER_TUNING_PATH), _hud_text()))
 	return errors
+
+
+## la-candela-del-farallon (content-data "The cliff fire's data"): the cliff fire's tuning has beacon
+## grounds a fire stands on, positive seconds, a phase that counts, and a run flag with a line in the
+## HUD text `hud` that is one of the radio flags of the cutter's tuning `cutter` (else its line would
+## promise a cutter that never comes). Resources are read by their fields, never their classes.
+static func check_cliff_fire(tuning: Resource, cutter: Resource, hud: Resource) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var where := "candela_tuning"
+	if tuning == null:
+		errors.append("%s: %s does not load" % [where, CANDELA_TUNING_PATH])
+		return errors
+	var grounds: Array = tuning.get(&"beacon_terrains")
+	if grounds.is_empty():
+		errors.append("%s: no beacon ground, so no fire is ever a beacon" % where)
+	for ground: Variant in grounds:
+		if NO_FIRE_GROUND.has(int(ground)):
+			errors.append("%s: beacon ground %s takes no fire" % [where, DataEnums.Terrain.keys()[int(ground)]])
+	if float(tuning.get(&"seen_after_s")) <= 0.0:
+		errors.append("%s: seen_after_s must be positive" % where)
+	var phases: Array = tuning.get(&"seen_phases")
+	if phases.is_empty():
+		errors.append("%s: no seen phase, so the guard never sees a beacon" % where)
+	var flag: StringName = tuning.get(&"seen_flag")
+	if flag.is_empty():
+		errors.append("%s: seen_flag is empty" % where)
+		return errors
+	var lines: Dictionary = hud.get(&"flag_lines") if hud != null else {}
+	var line: PackedStringArray = lines.get(flag, PackedStringArray())
+	if line.is_empty() or line[0].strip_edges().is_empty():
+		errors.append("%s: seen_flag %s has no flag line in the HUD text" % [where, flag])
+	var radio: Array = cutter.get(&"radio_flags") if cutter != null else []
+	if not radio.has(flag):
+		errors.append("%s: seen_flag %s is not among the cutter's radio flags, so no cutter comes" % [where, flag])
+	return errors
+
+
+# The game's HUD text, loaded once by its path (see `_check_generator_words`).
+static func _hud_text() -> Resource:
+	if _hud_words == null:
+		_hud_words = ResourceLoader.load(HUD_TEXT_PATH)
+	return _hud_words
 
 
 static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedStringArray:
@@ -128,9 +181,7 @@ static func _check_generator(catalog: ContentCatalog, where: String, data: Conte
 # exist (the smoke run), and the HUD text's class reaches one.
 static func _check_generator_words(where: String, generator: GeneratorData) -> PackedStringArray:
 	var errors: PackedStringArray = []
-	if _hud_words == null:
-		_hud_words = ResourceLoader.load(HUD_TEXT_PATH)
-	if _hud_words == null:
+	if _hud_text() == null:
 		errors.append("%s: the HUD text %s does not load, so its generator's words cannot be read" % [where, HUD_TEXT_PATH])
 		return errors
 	var verbs: Dictionary = _hud_words.get(&"prompt_verbs")

@@ -27,6 +27,15 @@ kind = 34
 scope = 0
 radius_tiles = 3.0
 
+[sub_resource type="Resource" id="Resource_beacon"]
+script = ExtResource("2_condition")
+kind = 40
+
+[sub_resource type="Resource" id="Resource_signal"]
+script = ExtResource("2_condition")
+kind = 1
+children = Array[ExtResource("3_part")]([SubResource("Resource_fire"), SubResource("Resource_beacon")])
+
 [sub_resource type="Resource" id="Resource_seen_after_dusk"]
 script = ExtResource("2_condition")
 kind = 26
@@ -48,7 +57,7 @@ children = Array[ExtResource("3_part")]([SubResource("Resource_seen_after_dusk")
 script = ExtResource("1_route")
 description_es = "El barco de pesca pasa en la primera hora de la noche y en la última antes del amanecer. Hay que tener la candela prendida al lado pa' que te vea, y aun así a lo mejor no para. La guardia también ve la candela."
 description_en = "The fishing boat passes in the first hour of the night and the last before dawn. You need a fire lit beside you for it to see you, and even then it may not stop. The coast guard sees the fire too."
-requirements = Array[ExtResource("2_condition")]([SubResource("Resource_hour"), SubResource("Resource_fire")])
+requirements = Array[ExtResource("2_condition")]([SubResource("Resource_hour"), SubResource("Resource_signal")])
 capacity_mode = 0
 board_radius_tiles = 6
 starter_kind = 4
@@ -63,6 +72,7 @@ duration_s = Vector2(60, 75)
 shark_multiplier = 0.5
 squall_damage_multiplier = 0.5
 success_chance = 0.6
+sure_when = Array[ExtResource("2_condition")]([SubResource("Resource_beacon")])
 id = &"fishing_boat"
 name_es = "Señas al barco de pesca"
 name_en = "Signal a fishing boat"

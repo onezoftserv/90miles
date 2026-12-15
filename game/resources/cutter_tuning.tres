@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_tuning")
 acts = PackedInt32Array(0)
-radio_flags = Array[StringName]([&"lancha_seis_aviso"])
+radio_flags = Array[StringName]([&"lancha_seis_aviso", &"candela_farallon_vista"])
 at_share = 0.45
 lead_s = 8.0
 sweep_s = 10.0
