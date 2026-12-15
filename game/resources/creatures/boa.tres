@@ -20,6 +20,7 @@ max_duration_s = 5.0
 release_hits = 2
 release_window_s = 4.0
 solo_escape_chance_per_s = 0.5
+spare_health = 15.0
 
 [resource]
 script = ExtResource("1_creature")

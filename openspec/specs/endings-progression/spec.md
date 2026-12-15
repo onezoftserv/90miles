@@ -6,7 +6,7 @@ Run structure, chain branching, endings and between-run keepsakes.
 ## Requirements
 
 ### Requirement: Run structure
-A run SHALL be 6–8 islands: sandbar, coast, then 3–5 from the mid/far chains with branching, then the final approach. The run seed determines the branch graph; players choose at branch points when two routes lead to different chains. The secret cay (secret-cay) is an optional off-graph detour, at most once per run: it is not one of the 6–8 islands, takes no island index and is no branch, and after it the party goes on to the island it was heading for. A 1-player run counts the same way. (Changes docs/GAME_DESIGN.md §2 "Run length" and the run length in docs/ISLANDS.md.)
+A run SHALL be 6–8 islands: sandbar, coast, then 3–5 from the mid/far chains with branching, then the final approach. The run seed determines the branch graph; players choose at branch points when two routes lead to different chains. los-rumbos: the graph is the journey's stops as pools (journey "The journey's data"): the run seed deals what each stop offers, a stop offered more than one island is a fork, and the party's heading there (journey "The heading at a fork"), set at the island's arrow post, picks the path; every path through one journey has the same number of islands, miles and stages, so the ramp is the island's index whichever island a fork takes. Shipped: 6 islands on every path (a fork changes which island a stop is, never how many). The secret cay (secret-cay) is an optional off-graph detour, at most once per run: it is not one of the 6–8 islands, takes no island index and is no branch, and after it the party goes on to the island it was heading for. A 1-player run counts the same way. (Changes docs/GAME_DESIGN.md §2 "Run length" and the run length in docs/ISLANDS.md.)
 
 #### Scenario: Run length
 - GIVEN a new run seed
@@ -18,8 +18,13 @@ A run SHALL be 6–8 islands: sandbar, coast, then 3–5 from the mid/far chains
 - WHEN the run's islands are counted
 - THEN the cay is not among them, the island after the cay is island 5, and the path is still 6–8 islands
 
+#### Scenario: The party picks the path
+- GIVEN a 1-player run, offline, on the island before a fork that offers two islands
+- WHEN the player sets the heading to the second offer at the arrow post and crosses
+- THEN the second offer loads at the fork's index, with that index's mile and ramp stage
+
 ### Requirement: Ending selection
-When a run ends on land or by `devuelto`, the game SHALL select an ending from flags in priority order: `devuelto` (whole party captured on the final crossing) → `el_nino` (Yunior alive) → `solo` (exactly one survivor, any party size) → `todos` (at least one companion met; all met companions and NPC allies alive) → `los_que_llegamos` (any other outcome). Survivors are the players and companions who reach land. Each ending has a handwritten scene with slots filled by who is present.
+When a run ends on land or by `devuelto`, the game SHALL select an ending from flags in priority order: `devuelto` (whole party captured on the final crossing) → `el_nino` (a companion whose NPC names El Niño as its arrival ending, Yunior, arrived) → `solo` (exactly one survivor, any party size) → `todos` (at least one companion met; all met companions and NPC allies alive; no player dead or gone) → `los_que_llegamos` (any other outcome). Survivors are the players and companions who reach land. A player who died or left the party is a loss. Each ending has a handwritten scene with slots filled by who is present, by the vessel the party landed in, and by whether anyone was lost.
 
 #### Scenario: Todos
 - GIVEN Ramón came along, Caridad's lamp was lit, Dayana and Papo are alive, Yunior was never met
@@ -46,13 +51,33 @@ When a run ends on land or by `devuelto`, the game SHALL select an ending from f
 - WHEN that player reaches land
 - THEN there is 1 survivor and the `solo` ending plays
 
+#### Scenario: Drowned teammates are not "Todos"
+- GIVEN a 4-player run in which 3 players drowned and Papo arrived with the last player
+- WHEN they reach land
+- THEN there are 2 survivors and the `los_que_llegamos` ending plays, with the empty chair
+
+#### Scenario: The kid comes first
+- **GIVEN** a 1-player run that lands with Yunior and Papo, after Dayana died
+- **WHEN** the ending is picked
+- **THEN** it is `el_nino`, not `todos` or `los_que_llegamos`
+
 ### Requirement: Keepsakes
-Keepsakes SHALL unlock per `docs/GAME_DESIGN.md` §14, persist in `user://profile.cfg`, and be chosen (max 2) at run start. In co-op each player brings their own.
+Keepsakes SHALL be KeepsakeData item files. They SHALL open on this install's lifetime record in `user://perfil.cfg` at a run's end (first run finished, a shark killed, three raft crossings finished alive, getting up after going down, a coast guard capture, a landing), be chosen on the Recuerdos page of the title screen (at most 2, opened ones only), and ride in the bag from the run's start. In co-op each player brings their own: the client sends its choice and the host keeps keepsake files only, at most 2, no repeats, once a run. Every unlock SHALL be earnable by exactly one player offline.
 
 #### Scenario: Choosing keepsakes
-- GIVEN a profile with three unlocked keepsakes in `user://profile.cfg`
-- WHEN a run starts
-- THEN the player can choose at most 2 of them
+- GIVEN a profile with three opened keepsakes
+- WHEN the player presses a third one on the Recuerdos page after choosing two
+- THEN it is not chosen and the page says to put one back first
+
+#### Scenario: First run opens the photo
+- GIVEN a new profile and exactly one player offline
+- WHEN the run ends
+- THEN Foto de la familia is opened and the summary names it
+
+#### Scenario: Solo keepsakes ride along
+- GIVEN exactly one player offline with Foto de la familia and Medalla de la Caridad chosen
+- WHEN the run starts
+- THEN both are in the bag, Ánimo falls 30% slower, and the first time health reaches 0 the player stands up instead
 
 ### Requirement: Difficulty baseline
 Run 1 SHALL use full difficulty: no drain reductions, full patrol rate, no tutorial beyond the intro.
@@ -63,25 +88,65 @@ Run 1 SHALL use full difficulty: no drain reductions, full patrol rate, no tutor
 - THEN meters drain at full rate, patrols run at full rate, and no tutorial plays after the intro
 
 ### Requirement: Experiencia levels (world easing)
-Each death SHALL add one Experiencia level (max 8), persisted in `user://profile.cfg`. Per level the world SHALL apply: thirst and hunger drain ×0.97 (compounding, min ×0.76), patrol period +10 s, +1 driftwood and +1 coconut per island, downed timer +5 s. A win SHALL subtract 2 levels (min 0). In co-op the host's level applies to the world; each player's own level applies to their downed timer. The secret cay is not an island for the per-island driftwood and coconut: its contents never grow with levels, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+Each lost run (every player dead, or returned) SHALL add one Experiencia level (max 8), persisted in the install's profile (`user://perfil.cfg`, section `experiencia`). Per level the world SHALL apply: thirst and hunger drain ×0.97 (compounding, min ×0.76), patrol period +10 s, downed timer and solo last stand +5 s, and on every island of the journey a quarter more of the island's own driftwood and coconuts. The share is of what the island lays of each for this party at its stage: its pick-ups by their own count, its palms by theirs, rounded to the nearest unit. An island that lays none of an item gets none of it, so the late islands stay thinner than the early ones at every level (sin-regalo; it was one driftwood and one coconut per island, flat). A landing SHALL subtract 2 levels (min 0). Abandoning a run from the menu changes nothing. In co-op the host's level applies to the world and to every player's downed timer, because a client's profile is its own file and the host never trusts a client-reported value; the host sends the level to joiners in the world state. The secret cay is not an island for the per-island driftwood and coconuts: its contents never grow with levels, solo or co-op. The summary SHALL show the new level, the old one and the level's line. The Recuerdos page SHALL show, under the level and its line, what the level eases in the tuning's numbers (the drains, the islands' share, the patrol's and the downed seconds) and how a run moves it (a loss adds one level, a landing takes two). Every number is data (`experiencia_tuning.tres`). (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
 #### Scenario: Fourth run
-- GIVEN three deaths and no wins
+- GIVEN three lost runs and no landing
 - WHEN a new run starts
-- THEN thirst drains at 0.913/min base, patrols loop every 3:30, and the sandbar spawns 11 driftwood and 13 coconuts
+- THEN thirst and hunger drain at ×0.913, patrols loop 30 s longer, the downed timer is 15 s longer, and each island of the journey holds 3/4 more of its own driftwood and coconuts, rounded: a lone player's sandbar holds 14 driftwood (8 at level 0) and 12 coconuts (7)
+
+#### Scenario: The late islands stay thin
+- GIVEN a 1-player run at Experiencia level 8
+- WHEN island 6 is laid with 1 coconut at level 0
+- THEN it holds 3 coconuts, three times its own, and fewer than island 3
+
+#### Scenario: A party grows by its own stock
+- GIVEN a 4-player run at Experiencia level 8 whose sandbar lays 28 coconuts at level 0
+- WHEN the sandbar is laid
+- THEN its palms hold 84 coconuts
+
+#### Scenario: The page says what the level does
+- GIVEN a profile at Experiencia level 3
+- WHEN the Recuerdos page opens
+- THEN under "Experiencia 3 de 8" and its line it reads "Sed y hambre −9%, coco y madera +75% por isla", the patrol's 30 s and the downed 15 s, and "Perder sube un nivel; llegar baja dos niveles."
+
+#### Scenario: A landing tightens the world
+- GIVEN a profile at level 5
+- WHEN the party lands
+- THEN the profile is at level 3 and the summary says "Nivel 3 (era 5)"
 
 #### Scenario: No bonus on the cay
-- GIVEN a 1-player run at Experiencia level 3
+- GIVEN a 1-player run at Experiencia level 8
 - WHEN the party lands on the secret cay
-- THEN it holds its 7 coconuts and its listed driftwood, with no extra driftwood or coconut
+- THEN it holds its listed coconuts and driftwood, with no extra driftwood or coconut
+
+#### Scenario: Solo
+- GIVEN exactly one player offline whose profile is at level 3
+- WHEN the run starts
+- THEN the run plays at level 3, and a lost run leaves the profile at level 4
 
 ### Requirement: Experiencia carry-over
-On death the game SHALL persist to `user://profile.cfg`: 50% of skill XP earned that run per skill (floor), all plant identifications, escape routes used (per chain), 50% of NPC trust earned, all NPC-taught recipes, and POI map knowledge for chains reached. On a win it SHALL persist 100% of skill XP and trust. Carried skill XP SHALL NOT raise a skill above level 3 unless a run earned it. No map knowledge, route or hiding spot from the secret cay or its pieces (secret-cay) is ever carried, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+At a run's end each peer SHALL keep in its profile (`user://perfil.cfg`): per skill that grows with use, 50% of the XP its player earned that run (rounded down) after a loss and 100% after a landing, added to what was carried, never past level 3; and every recipe a run taught (not a loan) that names no background. A background's own recipe a run taught (Ramón's salting, the page's caulking) SHALL last that run only, and the host SHALL pass over one that a profile still lists. The next run's player SHALL start with the carried XP (clamped by the host to level 3 and the skill's cap) and know the kept recipes. Plants identified, escape routes, NPC trust and map knowledge are not carried yet. No map knowledge, route or hiding spot from the secret cay or its pieces (secret-cay) is ever carried, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
-#### Scenario: Death on island 3
-- GIVEN a run that earned 40 fishing XP, identified manchineel and used the turtle route on the reef chain
-- WHEN the party dies on island 3
-- THEN the next run starts with 20 fishing XP, manchineel already identified, and the turtle route shown as discovered on the first reef-chain island
+#### Scenario: A lost run keeps half
+- GIVEN exactly one player offline, a Pescador, who earned 30 Construcción XP and 6 Pesca XP past his start
+- WHEN the run is lost
+- THEN the profile carries 15 Construcción XP and 3 Pesca XP, and the next run starts with Construcción 15 and Pesca 10 (his own start)
+
+#### Scenario: Carried XP stops at level 3
+- GIVEN a profile carrying 500 Pesca XP
+- WHEN the next run starts
+- THEN Pesca starts at 60 XP (level 3), and practice that run goes past it
+
+#### Scenario: A taught recipe stays
+- GIVEN a run that taught the player raft_amarre
+- WHEN the next run starts
+- THEN the player knows raft_amarre
+
+#### Scenario: An oficio's recipe stays with the oficio
+- GIVEN exactly one player offline, a Pescador, whom the run taught raft_calafateo (the Mecánico's)
+- WHEN the run is lost and the next run starts
+- THEN the profile does not list raft_calafateo and the Pescador cannot make it
 
 #### Scenario: The cay leaves no trace
 - GIVEN a 1-player run that found both pieces, visited the secret cay, left it by raft and died on island 5
@@ -89,17 +154,27 @@ On death the game SHALL persist to `user://profile.cfg`: 50% of skill XP earned 
 - THEN the profile holds no map knowledge, route or hiding spot from the cay or the pieces
 
 ### Requirement: Experiencia points
-Each island reached SHALL grant 1 Experiencia point (banked, max 12). At run start the player SHALL spend points on permanent boosts from a fixed list (+10 max thirst, +1 inventory slot, +10 s downed timer, start with a known plant, start with 1 rope); unspent points stay banked. In co-op each player spends their own. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
 #### Scenario: Bank cap
-- GIVEN a player with 11 banked Experiencia points
-- WHEN the party reaches two more islands
+- GIVEN a player with 9 banked points
+- WHEN a run that reached 6 islands ends
 - THEN the player has 12 banked points
 
+#### Scenario: Buying a boost
+- GIVEN 4 banked points
+- WHEN the player buys a rank of Soga on the Recuerdos page
+- THEN 2 points remain and the next run starts with 1 rope
+
+#### Scenario: Solo boosts
+- GIVEN exactly one player offline who bought 2 ranks of Aguante at Experiencia level 1
+- WHEN the run starts
+- THEN the downed timer and a solo last stand are 25 s longer
+
 #### Scenario: The detour pays nothing
-- GIVEN a 1-player run whose player has 3 banked Experiencia points
-- WHEN they reach the secret cay and then the island they were heading to
-- THEN they have 4 banked points
+- GIVEN a 1-player run that visited the secret cay between islands 3 and 4 and ended on island 4
+- WHEN the run ends
+- THEN it banks 4 points: the cay is not an island reached
 
 ### Requirement: NPC memory
 Important NPCs SHALL read carried trust and greet returning players differently (`returning: true` in the AI context; handwritten variants for minor NPCs).
@@ -183,17 +258,22 @@ The run summary SHALL show one row per player: the name and fate, then a Cuban o
 - **THEN** their row reads "Balsero: Sobrevivió (se fue en: Balsa)", their `cause` is empty and their one-liner is line `arrival_raft_1`
 
 ### Requirement: Death one-liners
-The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources/dialogue/death_one_liners.tres`, with one state per cause id and 20 lines (thirst 4, drowning 4, reef_shark 4, land_crab 2, removed 3, other 3), each in Spanish with an English translation that keeps the slang, and a soft variant where it swears. A cause with no lines uses the `other` lines. Changing a line is a content edit. Solo and co-op read the same lines.
+The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources/dialogue/death_one_liners.tres`, with one state per cause id and 31 lines (thirst 4, hunger 2, drowning 4, reef_shark 4, land_crab 2, removed 3, other 3, rock 3, debris 2, rotten 2, poison 2), each in Spanish with an English translation that keeps the slang, and a soft variant where it swears. Every fixed cause id has at least 2 lines of its own, so a named death never reads the `other` lines. A cause with no lines uses the `other` lines. Changing a line is a content edit. Solo and co-op read the same lines.
 
 #### Scenario: The content check
 - **GIVEN** the shipped content
 - **WHEN** the content is validated
-- **THEN** there are no problems, the 20 lines split by cause as listed, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
+- **THEN** there are no problems, the 31 lines split by cause as listed, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
 
 #### Scenario: A creature without lines
 - **GIVEN** a cause `barracuda` with no lines of its own and run seed 0
 - **WHEN** its one-liner is picked
 - **THEN** it is `death_other_1`
+
+#### Scenario: A rock has its own line
+- **GIVEN** a solo run with run seed 0 whose player died of `rock`
+- **WHEN** the summary is made
+- **THEN** the row reads "las piedras" and its one-liner is `death_rock_1`
 
 ### Requirement: One-liner picked by the run seed
 A cause SHALL pick its one-liner from the run seed: the n-th player (counting from 0) in the summary with that cause gets line number (run seed + n) modulo the cause's line count, so two players with one cause get different lines while there are enough. The host rolls a new run seed at every run start and sends it with the world state, so every peer, a late joiner included, shows the same line. With 1 player the first player of a cause is n = 0.
@@ -281,7 +361,7 @@ A co-op host's summary SHALL offer "Otra vez", with the focus, beside "Volver al
 - **THEN** the lobby shows with them alone and "Empezar viaje", on the port they already opened
 
 ### Requirement: Epilogue lines
-Each ending card SHALL carry flag-gated one-liners as data without changing Ending selection: the galleguito line (`galleguito_a_bordo`, all five endings, the *Devuelto* variant for a returned party), the piling line (every landing ending, no condition), the almendrón line (`almendron_a_bordo`) and, in *Devuelto* only, the sunk-car line (`almendron_hundido`).
+Each ending card SHALL carry flag-gated one-liners as data without changing Ending selection: the galleguito line (`galleguito_a_bordo`, all five endings, the *Devuelto* variant for a returned party), the piling line (every landing ending, no condition), the almendrón line (`almendron_a_bordo`; in *Devuelto* only while the car was not sunk) and, in *Devuelto* only, the sunk-car line (`almendron_hundido`). They SHALL come before the pages a companion owns at a scene's end: Yusnavy's inning, El Chino's credits and Marisol's baby in *Todos*, Tania's last wall, and Yunior's own last words in *El Niño*; in *Devuelto* before the last line. Every scene SHALL have a `credits` slot after its epilogue lines and before those pages.
 
 #### Scenario: Solo landing with the gull
 - GIVEN a 1-player run that lands with `galleguito_a_bordo` set and no almendrón flag
@@ -292,6 +372,16 @@ Each ending card SHALL carry flag-gated one-liners as data without changing Endi
 - GIVEN a 1-player run whose earlier capture sank the car (`almendron_a_bordo` and `almendron_hundido` set) and that ends in `devuelto`
 - WHEN the card shows
 - THEN it shows the galleguito Devuelto line (if `galleguito_a_bordo` is set) and the sunk-car line, and no piling line
+
+#### Scenario: El Chino keeps the last word
+- **GIVEN** one offline player who lands with El Chino, with `galleguito_a_bordo` set
+- **WHEN** *Todos* plays
+- **THEN** the piling and galleguito lines come before his narration, and his "Fin de la transmisión" is still the last page
+
+#### Scenario: Yusnavy's inning still ends the game
+- **GIVEN** one offline player who lands with Yusnavy and nobody to narrate the credits
+- **WHEN** *Todos* plays
+- **THEN** the piling line comes before his two lines, and "Fin del noveno, compadre. Ganamos. Ganamos por una." is the last page
 
 ### Requirement: Run summary heading
 The run summary's heading SHALL follow the local player's own fate: "Llegaste" when this player left by a route and is alive, "Fin del viaje" when they died or were removed. In co-op each peer reads its own player's fate, so a party where some made it shows "Llegaste" to them and "Fin del viaje" to the others. Solo reads its one player.
@@ -312,12 +402,12 @@ The run summary's heading SHALL follow the local player's own fate: "Llegaste" w
 - **THEN** the host's reads "Llegaste" and the client's "Fin del viaje", and both list the same rows
 
 ### Requirement: Survivor one-liners
-The survivor one-liners SHALL be content: one SURVIVOR_LINES dialogue (`survivor_one_liners.tres`) with one state per route id and an `other` state, each line in Spanish with an English translation that keeps the slang and a soft variant where it swears. A route with no lines uses `other`. Lines are picked as death one-liners are ("One-liner picked by the run seed"), counting survivors of the same route. Changing a line is a content edit.
+The survivor one-liners SHALL be content: one SURVIVOR_LINES dialogue (`survivor_one_liners.tres`) with one state per route id and an `other` state, each line in Spanish with an English translation that keeps the slang and a soft variant where it swears. Every shipped route SHALL have its own state; a route added without lines uses `other`. Lines are picked as death one-liners are ("One-liner picked by the run seed"), counting survivors of the same route. Changing a line is a content edit.
 
 #### Scenario: The content check
 - **GIVEN** the shipped content
 - **WHEN** the content is validated
-- **THEN** there are no problems, the survivor lines have states `raft`, `binoculars_swim` and `other`, each with at least 2 lines, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
+- **THEN** there are no problems, the survivor lines have a state for each shipped route and `other`, each with at least 2 lines, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
 
 #### Scenario: Two survivors on one raft
 - **GIVEN** run seed 0 and a host and a client who both left by raft
@@ -328,6 +418,11 @@ The survivor one-liners SHALL be content: one SURVIVOR_LINES dialogue (`survivor
 - **GIVEN** run seed 0 and a solo player who left by a route with no lines of its own
 - **WHEN** the summary shows
 - **THEN** their one-liner is `arrival_other_1`
+
+#### Scenario: In on the dolphins
+- **GIVEN** a solo player who left the last island with the dolphins
+- **WHEN** the summary shows
+- **THEN** their one-liner is one of the dolphins' own
 
 ### Requirement: No skipping the summary
 For 0.8 s after the run summary shows, its buttons SHALL take no press from the keyboard, the gamepad or the mouse. The focus already sits on the first button, and presses made meanwhile are dropped, not kept for later. After that the buttons work as "Restart from the summary" says. Solo and co-op are the same.
@@ -384,7 +479,7 @@ When a run of exactly one player ends with that player's death, the profile (`us
 - **THEN** a cross stands beside the shore's rite point
 
 ### Requirement: Practice in a run
-Each player SHALL have a level in Pesca, Construcción, Medicina and Navegación that grows with use during one run. Levels follow an XP table in `practica_tuning.tres` (10, 30, 60, 100, 150 XP for levels 1 to 5). A skill of the player's background SHALL start at level 1 and stop at 5; any other SHALL start at 0 and stop at 3, and XP SHALL NOT pass the cap's XP. Nothing is kept between runs. Solo: the same for one offline player.
+Each player SHALL have a level in Pesca, Construcción, Medicina and Navegación that grows with use during one run. Levels follow an XP table in `practica_tuning.tres` (10, 30, 60, 100, 150 XP for levels 1 to 5). A skill of the player's background SHALL start at level 1 and stop at 5; any other SHALL start at 0 and stop at 3, unless a lesson made it one of the player's own for the rest of the run ("A skill taught by a lesson"), and XP SHALL NOT pass the cap's XP. Nothing is kept between runs. Solo: the same for one offline player.
 
 #### Scenario: A Mecánico and his cap
 - **GIVEN** a player whose background is Mecánico at the start of a run
@@ -469,23 +564,38 @@ The player who gains a level SHALL read one line on the HUD's notice row for 4 s
 - **THEN** the client's notice row shows no line for it
 
 ### Requirement: The ending scene
-A run that lands or ends as `devuelto` SHALL get its ending by the design's order (devuelto, then solo for one survivor, then los que llegamos). Its handwritten scene, an ENDING dialogue file whose first line is the title, SHALL open the landing card before the libreta. For `devuelto` the scene SHALL be the whole card, under the heading "Devuelto". A player dead at a landing SHALL see no card.
+A run that lands or ends as `devuelto` SHALL get its ending by the design's order (devuelto, el niño, solo for one survivor, todos, los que llegamos). Its handwritten scene, an ENDING dialogue file whose first line is the title, SHALL open the landing card before the libreta, written over the ending's picture when it has one ("The ending's picture"). For `devuelto` the scene SHALL be the whole card, under the heading "Devuelto". A player dead at a landing SHALL see no card. A scene line that names conditions SHALL show only when they hold against the run's flags at its end (a flag set, a quest done, all of, any of, each one negated or not); a line with none always shows.
 
 #### Scenario: A lone balsero lands
 - **GIVEN** one offline player whose final crossing ends with them alive
 - **WHEN** the summary shows
 - **THEN** the card opens on "Solo." before the libreta is read back
 
+#### Scenario: A line that waits for a flag
+- **GIVEN** a scene line that shows only while `almendron_a_bordo` is set
+- **WHEN** one offline player lands after crossing in the almendrón, and another lands having never used it
+- **THEN** the first card shows the line and the second does not
+
 ### Requirement: Devuelto at sea
-When the cutter rams the whole party on the final crossing, the capture router SHALL end the run as `devuelto` on every peer through the session's CaptureScene. La captura SHALL not play, the run SHALL count as a loss, and it SHALL count as a capture toward the Pluma de galleguito. A capture on the last island SHALL still play La captura.
+When the cutter rams the whole party on the final crossing, the capture router SHALL end the run as `devuelto` on every peer through the session's CaptureScene. La captura SHALL not play, the run SHALL count as a loss, and it SHALL count as a capture toward the Pluma de galleguito. A capture on the last island SHALL still play La captura. No peer SHALL land the party while the router's word is on its way: every peer SHALL read a rammed final crossing from the crossing's result, where every living rider is a captive, and SHALL keep the run open for `devuelto` when that leaves nobody in the run free. A ram that leaves a teammate free (one who already crossed, or one still on the island) is no whole-party capture.
 
 #### Scenario: A lone balsero in the last beam
 - **GIVEN** one offline player standing aboard during the cutter's last pass
 - **WHEN** the cutter rams the raft
 - **THEN** the run ends as `devuelto`, with no scene of La captura, and the profile counts a capture
 
+#### Scenario: A client never lands a rammed party
+- **GIVEN** a host and a client riding the final crossing, the client not yet told of its capture
+- **WHEN** the cutter rams the raft and the crossing ends on both peers
+- **THEN** the client keeps the run open and never lands, and the run ends as `devuelto` on both peers
+
+#### Scenario: A teammate free on the far shore
+- **GIVEN** a client who crossed first and waits, free, on the far shore of the last island
+- **WHEN** the cutter rams the host's raft on the final crossing
+- **THEN** no `devuelto` comes, and both peers land
+
 ### Requirement: Companions in the ending
-At the run's end every peer SHALL know each companion met as arrived, died, left behind, or still with a party that never landed. A companion who reached land counts as a survivor beside the living players. *Todos* SHALL play when there are two or more survivors, at least one companion was met and none was lost. *Solo* still comes first for one survivor. The summary SHALL count arrived companions as saved and every other met companion as lost. A slot line in an ending scene SHALL become the lines of each companion whose ending role fills that slot in that ending for its fate, and nothing when none does: Papo arrived is last off the boat in *Todos*, and Papo lost puts his flask on the empty chair in *Los que llegamos*.
+At the run's end every peer SHALL know each companion met as arrived, died, left behind, or still with a party that never landed. A companion who reached land counts as a survivor beside the living players. *Todos* SHALL play when there are two or more survivors, at least one companion was met, none was lost and no player died or left. *Solo* still comes first for one survivor. The summary SHALL count arrived companions as saved and every other met companion as lost. A slot line in an ending scene SHALL become the lines of each companion whose ending role fills that slot in that ending for its fate, and nothing when none does: Papo arrived is last off the boat in *Todos*, and Papo lost puts his flask on the empty chair in *Los que llegamos*. A role that names conditions SHALL fill only while they hold against the run's flags. An NPC that never joined the party SHALL fill a role only when the role is for any end state and names conditions that hold (Caridad's lamp); NPCs fill a slot in id order.
 
 #### Scenario: A lone balsero brings Papo ashore
 - **GIVEN** one offline player who lands with Papo
@@ -501,6 +611,16 @@ At the run's end every peer SHALL know each companion met as arrived, died, left
 - **GIVEN** one offline player who lands after Papo died
 - **WHEN** the ending is picked
 - **THEN** it is *Solo*, and the summary counts one companion lost
+
+#### Scenario: Someone never met, remembered by a flag
+- **GIVEN** an NPC who never joined, with a role in the `credits` slot of every ending for any end state that needs the run flag `caridad_lamp`
+- **WHEN** one offline player lands with the flag set, and another lands without it
+- **THEN** the first card carries the NPC's credit line and the second does not
+
+#### Scenario: A met companion with no role for its fate
+- **GIVEN** one offline player who lands with Papo and an NPC role for any end state with no conditions
+- **WHEN** the ending is picked
+- **THEN** the NPC who never joined adds nothing, and Papo's own line still shows
 
 ### Requirement: Dayana in the ending
 *Todos* SHALL carry a `phone` slot after the head count. Dayana arrived SHALL fill it: on the pier she borrows a phone and calls everyone's family. Dayana lost SHALL fill the empty chair of *Los que llegamos* with her rag and aloe. With no companion filling it, the slot SHALL add no page.
@@ -552,3 +672,277 @@ When Yunior is lost in a run that ends in Los que llegamos, the ending picture S
 #### Scenario: A gated chair role
 - **WHEN** a lost companion's only chair role names an icon and a flag the run did not set
 - **THEN** its chair stands bare
+
+### Requirement: The ending names the vessel
+Each landing ending (*Todos*, *Los que llegamos*, *Solo*) SHALL say the vessel the party landed in: a `vessel` slot in its scene becomes the scene's line for that vessel kind (raft, boat, turtle, swimmers, the dolphin pod), or a line that names no vessel when the kind has no line or no vessel is known. The vessel is that of the route most living survivors left by, the first survivor's on a tie. The sail and the Gulf Stream land as a raft; the fishing boat and the wreck as a boat. Only the raft's lines speak of a raft.
+
+#### Scenario: Solo, in on the dolphins
+- **GIVEN** one offline player who left the last island with the dolphins and lands alive
+- **WHEN** the ending plays
+- **THEN** it is *Solo*, and its second page tells the dolphins letting them go, with no raft in it
+
+#### Scenario: Most of the party decides
+- **GIVEN** three survivors, two who came with the dolphins and one on the raft
+- **WHEN** the ending plays
+- **THEN** it tells the dolphins
+
+### Requirement: A loss line only after a loss
+A `loss` slot in an ending scene SHALL show the scene's loss lines only when someone was lost: a player dead or gone, or a companion met and not arrived. *Los que llegamos* sets its empty chair there; *Solo* counts heads there for the last of a party.
+
+#### Scenario: Two who both made it
+- **GIVEN** two players who land, no companion met and nobody dead
+- **WHEN** the ending plays
+- **THEN** it is *Los que llegamos*, with no empty chair
+
+#### Scenario: The last of a party
+- **GIVEN** a 4-player run whose last living player lands alone after 3 drowned
+- **WHEN** the ending plays
+- **THEN** it is *Solo*, and after the vessel's line they count heads and get one
+
+### Requirement: El Niño
+*El Niño* SHALL be a landing ending with its own handwritten scene in Yunior's voice, read back before the libreta like the other landings, under the landing heading. It SHALL be picked when a companion whose NPC names El Niño as its arrival ending arrives with the party, whoever else lived or died, unless the run ended `devuelto`. An NPC that names no arrival ending changes no pick. With exactly 1 player it plays the same as with four.
+
+#### Scenario: A lone balsero brings the kid ashore
+- **GIVEN** one offline player who lands with a companion whose NPC names El Niño as its arrival ending
+- **WHEN** the summary shows
+- **THEN** the card opens on "El Niño." before the libreta, and the summary counts one companion saved
+
+#### Scenario: The kid did not make it
+- **GIVEN** one offline player who lands after that companion died
+- **WHEN** the ending is picked
+- **THEN** it is *Solo*, not *El Niño*
+
+#### Scenario: Caught with the kid
+- **GIVEN** a party with that companion aboard, rammed on the final crossing
+- **WHEN** the ending is picked
+- **THEN** it is *Devuelto*
+
+### Requirement: Keepsakes opened by a favour
+An `UNLOCK_KEEPSAKE` effect SHALL set the run flag `keepsake_<keepsake id>`. When a run ends, every peer SHALL open in its own profile, for good, each keepsake that a run flag of that form names and that the profile does not hold yet, and name it on the summary like any keepsake opened at that run's end; an id that is no keepsake opens nothing. The keepsake's own unlock still opens it too. The *Nudo del pescador* SHALL open after three raft crossings or when the party hands Ramón his son's photo. Solo: the one player's profile opens it.
+
+#### Scenario: Solo, the photo opens the knot
+- **GIVEN** a 1-player offline run that handed Ramón the photo, on a profile without the knot
+- **WHEN** the run ends
+- **THEN** the profile holds `nudo_pescador` and the summary names "Nudo del pescador"
+
+#### Scenario: Every player of the party
+- **GIVEN** a host and a client whose party handed Ramón the photo (with 1 player it is that player's profile)
+- **WHEN** the run ends
+- **THEN** both profiles hold the knot
+
+### Requirement: Ramón in the endings
+Ramón's ending roles SHALL be data on his NPC: when he arrives with the party, a line on the beach of *Todos* and of *El Niño* (whose scene gains a `beach` slot after its first page) and at the pier of *Los que llegamos*; when he died, a line at the empty chair of *Los que llegamos*, and when he was left behind, another there; in *Devuelto*, while he is alive with the party (`companion_ramon_alive`), a line on the cutter's deck (a new `deck` slot after the deck page): "Al guardacostas Ramón no tiene que presentarse. «Otra vez tú, viejo». «Otra vez yo». Y le enseña la foto, por si acaso."; and in *Los que llegamos*, when the party rode his boat (`rode_with_ramon`) and he never came along (no `ramon_photo`), the mention at the pier. A slot nobody fills adds no page. Solo: a lone player who lands with him gets *Todos*.
+
+#### Scenario: Solo, Todos with him
+- **GIVEN** one offline player who lands with Ramón and lost nobody
+- **WHEN** the ending is picked
+- **THEN** it is *Todos* and its beach holds Ramón's line
+
+#### Scenario: Rode his boat, never came
+- **GIVEN** a run that rode La Esperanza and never handed over the photo, ending in *Los que llegamos*
+- **WHEN** its pages are made
+- **THEN** the pier holds the mention, and no other Ramón line shows
+
+#### Scenario: Left on the last cay
+- **GIVEN** a run whose party joined Ramón and landed without him, having lost him
+- **WHEN** its pages are made
+- **THEN** the ending is *Los que llegamos* and the empty chair holds his left-behind line
+
+### Requirement: The ending's picture
+A run whose ending has a picture SHALL show it behind that ending's scene: a drawn place seen from above in the game's own ground art, at the hour the ending names, with the props its data lists. *Todos* SHALL show the party walking up a beach at dawn from the vessel they landed in; *Los que llegamos* the survivors at the root of a pier in the morning beside a row of chairs; *Solo* the lone survivor at a pay phone at dusk with a trail of footprints from the waterline; *Devuelto* the party crouched on the cutter's deck at night, a coast guard standing over them and the coast's lights behind; *El Niño* the kid at the waterline at sunrise with the others behind him. A prop tied to a vessel SHALL show only when the party landed in that vessel, and a prop tied to a run flag only while that flag holds (the galleguito, `galleguito_a_bordo`). The scene's pages SHALL be written on a caption card low on the picture, like subtitles, its first page (the title) as the caption's heading and its last two lines on show, keeping to the lower half of the screen so the people stay in view; after a landing, once the scene's pages are written, the picture SHALL darken under the shade and the libreta SHALL be read back on the centred card as before. Reading times, presses and the end of the card SHALL be as before. The picture SHALL be drawing only, made on each peer from its own summary and never sent. An ending with no picture SHALL play the card as before. Solo: the picture works with one player and needs no teammate.
+
+#### Scenario: Solo, a lone balsero lands
+- **GIVEN** one offline player whose final crossing ends with them alive
+- **WHEN** the summary shows
+- **THEN** the *Solo* picture is behind the card with exactly one figure drawn in that player's look, at the pay phone, and the caption's heading is "Solo."
+
+#### Scenario: The libreta after the picture
+- **GIVEN** that landing card, with the scene's pages written
+- **WHEN** the first libreta entry is written
+- **THEN** the caption hides, the shade darkens over the picture and the centred card shows the libreta entry
+
+#### Scenario: Devuelto
+- **GIVEN** one offline player whose raft the cutter rams on the final crossing
+- **WHEN** the summary shows
+- **THEN** the *Devuelto* picture is behind the caption with that player crouched on the deck, and the card ends after the scene's pages
+
+#### Scenario: The galleguito rode the last crossing
+- **GIVEN** a landing in *Todos* with the flag `galleguito_a_bordo` set
+- **WHEN** the picture is drawn
+- **THEN** the gull stands on the sand ahead of the party; without the flag there is no gull
+
+### Requirement: Who stands in the picture
+The picture SHALL draw the living players, in the summary's order, each in their own look (their slot's clothing and their *pinta*), then the companions who arrived, in NPC id order, each in their NPC look; a companion with no look SHALL be left out rather than drawn as anyone else. The companion whose NPC names the ending as its arrival ending (Yunior in *El Niño*) SHALL stand at the picture's lead spot when it has one. In a picture with chairs (*Los que llegamos*), there SHALL be one empty chair for each loss: one for each lost companion (any fate but arrived or stayed), with what their empty-chair role leaves on it (Papo's dented flask, Dayana's aloe, Alfredo's pills, Marisol's coconut, Ramón's son's photo, El Chino's internet card, Tomás's cap, Yusnavy's baseball), then one plain chair for each dead player. Every peer SHALL draw the same people in the same places.
+
+#### Scenario: Two players, Papo lost
+- **GIVEN** two players who land after Papo died of thirst
+- **WHEN** the *Los que llegamos* picture is drawn
+- **THEN** two figures stand at the pier in their own looks and one empty chair carries the dented flask
+
+#### Scenario: The kid leads
+- **GIVEN** one offline player who lands with a companion whose NPC names *El Niño* as its arrival ending
+- **WHEN** the picture is drawn
+- **THEN** that companion stands at the lead spot at the waterline and the player stands behind
+
+#### Scenario: Both peers draw the same party
+- **GIVEN** a host and a client who land together
+- **WHEN** each summary shows
+- **THEN** both pictures draw the same two figures, in the same looks, at the same places
+
+### Requirement: Caridad in the ending
+Every ending scene SHALL give Caridad a line among its credits while the run flag `caridad_lamp` is set, whether or not anyone met her this run: in *Todos* she puts the lamp out at dawn because the whole raft passed; in *Los que llegamos* she leaves it burning in case someone is still out; in *Solo* she watches one light cross; in *Devuelto* she lights it again the next night; in *El Niño* she tells the lamp a child passed. Her credits line comes before El Chino's narration in *Todos* (NPCs fill a slot in id order). While `caridad_carta` is also set, the scenes of a landing SHALL add the letter's line after hers: read aloud at Octavio's grave when `caridad_verdad` is set, kept by a neighbour of the house where he lived otherwise; *Devuelto* says the letter came back dry in its plastic. Without `caridad_lamp` no line of hers shows. Solo: the same lines; *Solo* is the scene a lone survivor gets.
+
+#### Scenario: Todos with the lamp lit
+- **GIVEN** a run that ends in *Todos* with `caridad_lamp` set and El Chino arrived
+- **WHEN** the scene's pages are built
+- **THEN** Caridad's *Todos* line is a page of the credits, before El Chino's
+
+#### Scenario: Never met, still there
+- **GIVEN** one offline player whose run ends in *Solo* with `caridad_lamp` set and no companion
+- **WHEN** the scene's pages are built
+- **THEN** Caridad's *Solo* line is one of the pages
+
+#### Scenario: The letter, told or not
+- **GIVEN** a run that ends in *Los que llegamos* with `caridad_lamp` and `caridad_carta` set
+- **WHEN** the scene's pages are built, once with `caridad_verdad` set and once without
+- **THEN** the first has the grave's letter line after her line, and the second the neighbour's
+
+#### Scenario: No lamp, no Caridad
+- **GIVEN** a run that ends in *Devuelto* without `caridad_lamp`
+- **WHEN** the scene's pages are built
+- **THEN** no page is Caridad's
+
+### Requirement: A skill taught by a lesson
+A lesson (Caridad's, through the ADD_SKILL_LEVEL effect) SHALL raise a player's skill by a number of levels at once, on the host: the XP becomes the table's XP for the new level, never less than the player had and never past the cap. A lesson that makes the skill the player's own SHALL do so first, so the skill stops at 5 from then on, for the rest of the run, as a background's own; a background's own skill stays own. The player reads one level line on their notice row for the level reached ("Le vas cogiendo la vuelta: Navegación 3"), the run menu row shows the new level, and every peer holds it through the practice state it already receives (a joiner with no line). Practice afterwards adds XP as before. A lesson that changes nothing shows no line. Solo: the same for one offline player.
+
+#### Scenario: Solo, the lesson's two levels
+- **GIVEN** one offline player who is not a Maestro, with Navegación 1 (14 XP)
+- **WHEN** a lesson raises Navegación two levels and makes it their own
+- **THEN** they have 60 XP and Navegación 3, the notice row reads "Le vas cogiendo la vuelta: Navegación 3", and more crossings can take it to 5
+
+#### Scenario: A Maestro's own skill
+- **GIVEN** a Maestro with Navegación 4
+- **WHEN** a lesson raises Navegación two levels
+- **THEN** their Navegación is 5, the line reads "Ya eres un bárbaro: Navegación 5", and their XP is 150
+
+#### Scenario: A client hears it
+- **GIVEN** a host and a client, the client's player taught Navegación two levels from 0, made their own
+- **WHEN** the client reads its copy of its own player
+- **THEN** it holds Navegación 2 with a cap of 5, and its notice row shows the level line
+
+### Requirement: Rodríguez's favour in the ending
+When the run is marked by Rodríguez's favour (`captura_trato`), each of the five ending cards SHALL show one more line after its other epilogue lines and before its credits: in every landing ending, that night Rodríguez draws a little star in the margin of Caridad's old book; in *Devuelto*, no handwriting helps on the boat that takes the party back. Ending selection does not change, and a run without the favour shows neither line. Every peer shows the same card, and the same holds with 1 player.
+
+#### Scenario: Solo landing after the favour
+- **GIVEN** a 1-player run that used Rodríguez's favour and lands
+- **WHEN** `solo` plays
+- **THEN** its card shows the star line after the piling line and before the credits
+
+#### Scenario: Returned after the favour
+- **GIVEN** a 1-player run that used the favour and ends in `devuelto`
+- **WHEN** the card shows
+- **THEN** it shows the *Devuelto* line, not the star line, before the credits
+
+#### Scenario: No favour, no line
+- **GIVEN** a run that never used the favour
+- **WHEN** any of the five cards shows
+- **THEN** neither line is on it
+
+### Requirement: Run log
+Each install SHALL keep its last 8 runs, newest first, in its profile: run number, islands reached, days, whether the party landed, and how the run ended. The Recuerdos page SHALL show the last 4. A malformed entry in the file SHALL be dropped, not shown. Solo and co-op log the same way; nothing is synced between peers.
+
+#### Scenario: Solo run logged
+- GIVEN exactly one player offline
+- WHEN a run that reached island 3 on day 2 ends with the player drowned
+- THEN the Recuerdos page's Bitácora shows that run first, with island 3, day 2 and the cause
+
+#### Scenario: Log bound
+- GIVEN a profile with 8 logged runs
+- WHEN another run ends
+- THEN the profile still holds 8, and the oldest is gone
+
+### Requirement: The between-runs layer is held to a measured band
+The run bot's table SHALL measure difficulty with a careful player who knows only what it has seen (`--policies=attentive --sight=11`), over run seeds 1 to 20, solo and with four players. With nothing carried between runs that player SHALL win 35% to 55% of runs; at Experiencia level 0 with every keepsake opened (the Medalla and the Nudo chosen), every skill carried to its cap and every boost at its top rank (`--meta=0`) it SHALL win at most 65%. The novice SHALL win at most 15% with nothing carried. The permanent layer is held to that band by these numbers: carried skill XP never lifts a skill past level 2 (`experiencia_tuning.tres` `carry_cap_level`), the Nudo del pescador cuts rock and debris damage to the raft by 15%, and Pomo de agua, Soga and Cuero curtido have one rank each (Aguante two, Chispa one). Experiencia levels themselves are not held to a win rate: a level is gained per lost run and two are lost per landing, so a player settles where they land about one run in three. With exactly 1 player the same holds.
+
+#### Scenario: A veteran's solo run
+- **GIVEN** exactly one player offline at Experiencia level 0 whose profile owns every boost at its top rank
+- **WHEN** the run starts
+- **THEN** they carry 1 rope, 1 rain cup and 1 flint and steel, their thirst drains at ×0.95, and their downed timer is 20 s longer
+
+#### Scenario: Carried skills stop at level 2
+- **GIVEN** a profile that carries 500 Pesca XP
+- **WHEN** a run starts
+- **THEN** Pesca starts at 30 XP (level 2), and practice that run goes past it
+
+#### Scenario: The knot
+- **GIVEN** a raft whose living rider carries the Nudo del pescador
+- **WHEN** a rock hits it
+- **THEN** the raft takes 85% of the damage it would take without the knot
+
+### Requirement: Doctor Alfredo in the ending
+*Todos* and *Los que llegamos* SHALL hold a `pier` slot after the line that brings the party to the pier, which Doctor Alfredo arrived SHALL fill with his speech. Dead, he SHALL fill *Los que llegamos*' `empty_chair` with his open bag of expired pills; left behind, with the line about Hialeah. With nobody filling it, the slot SHALL add no page.
+
+#### Scenario: He made it, someone did not
+- **GIVEN** a party that lands with the doctor after losing Papo
+- **WHEN** *Los que llegamos* plays
+- **THEN** after the coffee on the pier the doctor speaks
+
+#### Scenario: His heart gave out
+- **GIVEN** a party that lands after the doctor died
+- **WHEN** *Los que llegamos* plays
+- **THEN** his bag of pills is on the empty chair
+
+### Requirement: Marisol in the ending
+*Todos* SHALL end with a `baby` slot after its credits, which Marisol arrived SHALL fill with the baby's name (Esteban, like his father) as the last line of the credits. Marisol lost SHALL fill *Los que llegamos*' `empty_chair` with her coconut. With nobody filling it, the slot SHALL add no page.
+
+#### Scenario: She arrives
+- **GIVEN** a lone balsera who lands with Marisol
+- **WHEN** *Todos* plays
+- **THEN** its last page names the baby
+
+#### Scenario: Everyone ashore
+- **GIVEN** a party that lands with El Chino, Tania and Marisol
+- **WHEN** *Todos* plays
+- **THEN** El Chino's and Tania's credits come first and the baby's name is last
+
+### Requirement: Tania in the ending
+Tania arrived SHALL fill *Todos*' `credits` slot after El Chino's lines, so both narrate and her sign-off is last. *Los que llegamos* and *Solo* SHALL end with a `last_wall` slot, which Tania lost SHALL fill with the last thing she wrote on the post's wall, the final screen. With no companion filling it, the slot SHALL add no page.
+
+#### Scenario: Both narrators ashore
+- **GIVEN** a party that lands with El Chino and Tania
+- **WHEN** *Todos* plays
+- **THEN** El Chino's credits come first and Tania's hashtags are last
+
+#### Scenario: A lone balsero who lost her
+- **GIVEN** one offline player who lands after Tania drowned
+- **WHEN** the ending is picked
+- **THEN** it is *Solo*, and its last page is her wall
+
+### Requirement: A companion who stayed
+A companion whose fate is STAYED SHALL count as neither saved nor lost on the run summary, so it never rules out *Todos*, and SHALL fill no LOST role.
+
+#### Scenario: He stayed, the rest arrived
+- **GIVEN** a party of two that lands with Papo after leaving Tomás on the last island of his own will
+- **WHEN** the ending is picked
+- **THEN** it is *Todos*
+
+### Requirement: El Viejo Tomás in the ending
+Every ending scene SHALL hold a `wave` slot right after its title, which Tomás stayed SHALL fill with his wave from the last cay. Arrived, he SHALL fill *Todos*' `beach` and *Los que llegamos*' `pier`; died or left behind, *Los que llegamos*' `empty_chair` with his cap. With nobody filling it, a slot SHALL add no page.
+
+#### Scenario: He waves in Solo
+- **GIVEN** one offline player who lands after letting Tomás stay
+- **WHEN** *Solo* plays
+- **THEN** his wave is the page after the title
+
+### Requirement: Yusnavy in the ending
+*Todos* SHALL have an `inning` slot after the party's last words and before the credits. Yusnavy arrived SHALL fill it: he throws a stone out to sea and calls the end of the ninth. Yusnavy lost SHALL fill the empty chair of *Los que llegamos* with his patched ball. With no companion filling it, the slot SHALL add no page.
+
+#### Scenario: A lone balsero brings Yusnavy ashore
+- **GIVEN** one offline player who lands with Yusnavy
+- **WHEN** the ending is picked
+- **THEN** it is *Todos*, and it has his "Fin del noveno"
+
+#### Scenario: With El Chino
+- **GIVEN** a party that lands with Yusnavy and El Chino
+- **WHEN** *Todos* plays
+- **THEN** Yusnavy's inning comes before El Chino's credits, and El Chino has the last word

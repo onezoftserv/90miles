@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="1_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="3_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="4_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/botija.png" id="icon"]
+
+[sub_resource type="Resource" id="Condition_fire"]
+script = ExtResource("1_condition")
+kind = 34
+scope = 0
+radius_tiles = 2.0
+
+[sub_resource type="Resource" id="Condition_musico"]
+script = ExtResource("1_condition")
+kind = 13
+ref_id = &"musico"
+scope = 1
+
+[sub_resource type="Resource" id="Effect_morale"]
+script = ExtResource("2_effect")
+target = 3
+meter = 5
+amount = 5.0
+radius_tiles = 5.0
+limit = 2
+
+[sub_resource type="Resource" id="Effect_musico"]
+script = ExtResource("2_effect")
+target = 3
+meter = 5
+amount = 5.0
+radius_tiles = 5.0
+limit = 2
+conditions = Array[ExtResource("1_condition")]([SubResource("Condition_musico")])
+
+[sub_resource type="Resource" id="Effect_noise"]
+script = ExtResource("2_effect")
+kind = 39
+ref_id = &"botija"
+radius_tiles = 8.0
+
+[sub_resource type="Resource" id="Use_play"]
+script = ExtResource("4_use")
+action = 5
+time_s = 20.0
+spends_use = false
+conditions = Array[ExtResource("1_condition")]([SubResource("Condition_fire")])
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_morale"), SubResource("Effect_musico"), SubResource("Effect_noise")])
+
+[resource]
+script = ExtResource("3_item")
+sprite = ExtResource("icon")
+description_es = "El bidón vacío, sin tapa. Soplao por la boca al lado de la candela da un bajo como el de los soneros de antes, que soplaban una botija de barro. No es una canción, pero levanta el ánimo. En Cuba nada se bota: se reasigna."
+description_en = "The empty fuel jug, cap off. Blown across the mouth beside the fire it gives a bass note like the old son players got from a clay botija. It's no song, but it lifts your spirits. In Cuba nothing gets thrown out: it gets reassigned."
+category = 6
+tags = Array[int]([9])
+weight = 1.0
+spawn_weight = 0.0
+uses = Array[ExtResource("4_use")]([SubResource("Use_play")])
+id = &"botija"
+name_es = "Botija"
+name_en = "Botija"

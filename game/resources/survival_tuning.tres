@@ -45,3 +45,4 @@ stung_s = 30.0
 stung_thirst_factor = 1.5
 sunburn_s = 720.0
 sunburn_heat_rise_factor = 1.5
+cliff_fall_health = 10.0

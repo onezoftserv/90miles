@@ -203,13 +203,14 @@ func test_walking_away_closes_the_rafts_list() -> void:
 
 # Re-pinned 2026-12-10 (vela-de-lona, lo-pesao): the raft's list is every mend and fitting in the
 # content, by id, and it grew (the tarp sail, the float drum, and other changes' own fittings). The
-# rows are found by name, so one more fitting file never moves these tests again.
-# 2026-12-14 (cabos-sueltos): the rows leave room for the longest job's lines, so a row may be
-# scrolled below the panel; a row is found among every listed recipe, by its index in the list.
+# rows are found by name, so one more fitting file never moves these tests again. Re-pinned
+# 2026-12-15 (el-hoyo-azul): found among all the list's rows, on show or scrolled out of the panel
+# (the outboard's "Motor en la popa" pushed the toldo below the rows that a fitted raft's two head
+# lines leave on show); the index is the recipe's, which `row_dimmed`, `choose` and `highlight` take.
 func _row(row_name: String) -> int:
-	for i: int in hud.craft_list.recipe_count():
-		if hud.craft_list._recipes[i].get_display_name("es") == row_name:
-			return i
+	for index: int in hud.craft_list.recipe_count():
+		if hud.craft_list._recipes[index].get_display_name("es") == row_name:
+			return index
 	return -1
 
 

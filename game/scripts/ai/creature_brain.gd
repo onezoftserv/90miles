@@ -98,6 +98,13 @@ func can_stir(_creature: Creature) -> bool:
 	return true
 
 
+## la-cantera (ui-shell "A hidden creature is seen once it shows"): whether `creature` shows itself
+## now, read on every peer from its synced state; the album keeps and names only a creature that
+## shows. Every brain's creatures do, but StaticHazard's hidden ones while they hide.
+func shows(_creature: Creature) -> bool:
+	return true
+
+
 ## Whether the creature may stand at `position`.
 func can_stand(_creature: Creature, _world: CreatureWorld, _position: Vector2) -> bool:
 	return true

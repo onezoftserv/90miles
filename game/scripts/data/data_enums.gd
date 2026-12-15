@@ -180,6 +180,9 @@ enum Terrain {
 	CORAL,
 	CLIFF,
 	WRECK_INTERIOR,
+	## la-boya: the buoy's steel deck, dry walkable ground in open water. Appended, so every saved
+	## terrain number stays.
+	STEEL_DECK,
 }
 
 enum TerrainFeature {

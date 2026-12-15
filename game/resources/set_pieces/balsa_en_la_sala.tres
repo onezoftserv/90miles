@@ -1,0 +1,117 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="PackedScene" path="res://scenes/art/balsa_en_la_sala_look.tscn" id="5_look"]
+[ext_resource type="Script" path="res://scripts/data/data_part.gd" id="6_part"]
+
+[sub_resource type="Resource" id="Effect_tubes"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"inner_tube"
+count = 3
+
+[sub_resource type="Resource" id="Effect_ropes"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"rope"
+count = 2
+
+[sub_resource type="Resource" id="Effect_wood"]
+script = ExtResource("3_effect")
+kind = 8
+target = 6
+ref_id = &"driftwood"
+count = 2
+
+[sub_resource type="Resource" id="Choice_desarmarla"]
+script = ExtResource("2_choice")
+id = &"desarmarla"
+label_es = "Desarmarla: 3 cámaras, 2 sogas y 2 maderas"
+label_en = "Take it apart: 3 tubes, 2 ropes and 2 driftwood"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_tubes"), SubResource("Effect_ropes"), SubResource("Effect_wood")])
+outcome_es = "Desarmá. Las cámaras salieron enteras; el piso, a pedazos."
+outcome_en = "Taken apart. The tubes came out whole; the deck, in pieces."
+
+[sub_resource type="Resource" id="Effect_wall_raft"]
+script = ExtResource("3_effect")
+kind = 50
+ref_id = &"raft"
+param = &"raft_relleno"
+
+[sub_resource type="Resource" id="Effect_wall_noise"]
+script = ExtResource("3_effect")
+kind = 39
+ref_id = &"pared"
+radius_tiles = 20.0
+
+[sub_resource type="Resource" id="Effect_wall_report"]
+script = ExtResource("3_effect")
+kind = 42
+chance = 0.4
+roll_group = 1
+
+[sub_resource type="Resource" id="Choice_pared"]
+script = ExtResource("2_choice")
+id = &"tumbar_la_pared"
+label_es = "Tumbar la pared: sale entera, pero suena"
+label_en = "Knock the wall down: it comes out whole, but loud"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_wall_raft"), SubResource("Effect_wall_noise"), SubResource("Effect_wall_report")])
+outcome_es = "¡Abajo la pared! La balsa salió entera... y el estruendo se oyó en to' el cayo."
+outcome_en = "Down comes the wall! The raft came out whole... and the crash was heard all over the cay."
+
+[sub_resource type="Resource" id="Condition_mecanico"]
+script = ExtResource("4_condition")
+kind = 13
+ref_id = &"mecanico"
+
+[sub_resource type="Resource" id="Condition_two"]
+script = ExtResource("4_condition")
+kind = 32
+amount = 2.0
+
+[sub_resource type="Resource" id="Condition_hands"]
+script = ExtResource("4_condition")
+kind = 1
+children = Array[ExtResource("6_part")]([SubResource("Condition_mecanico"), SubResource("Condition_two")])
+
+[sub_resource type="Resource" id="Effect_window_raft"]
+script = ExtResource("3_effect")
+kind = 50
+ref_id = &"raft"
+param = &"raft_relleno"
+
+[sub_resource type="Resource" id="Effect_window_morale"]
+script = ExtResource("3_effect")
+target = 3
+meter = 5
+amount = 5.0
+radius_tiles = 5.0
+
+[sub_resource type="Resource" id="Choice_ventana"]
+script = ExtResource("2_choice")
+id = &"por_la_ventana"
+label_es = "Por la ventana, de canto: entre dos o un mecánico"
+label_en = "Out the window on edge: two of you or a mechanic"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_window_raft"), SubResource("Effect_window_morale")])
+needs = Array[ExtResource("4_condition")]([SubResource("Condition_hands")])
+refusal_es = "Uno solo no la vira de canto: hace falta otra mano cerca, o un mecánico."
+refusal_en = "One alone can't turn it on edge: it takes another pair of hands close by, or a mechanic."
+outcome_es = "De canto, despacito, por la ventana... ¡y salió! Ni un rasguño, ni un ruido."
+outcome_en = "On its edge, slowly, out the window... and it's out! Not a scratch, not a sound."
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Una balsa terminá llena la sala de pared a pared. La armaron adentro... y no cabe por la puerta."
+description_en = "A finished raft fills the living room wall to wall. Built inside... and it won't fit the door."
+min_island = 2
+chance = 0.6
+scene = ExtResource("5_look")
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_desarmarla"), SubResource("Choice_pared"), SubResource("Choice_ventana")])
+id = &"balsa_en_la_sala"
+name_es = "La balsa en la sala"
+name_en = "The living-room raft"

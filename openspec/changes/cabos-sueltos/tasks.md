@@ -2,8 +2,8 @@
 
 ## 1. The other four recipes
 
-- [x] 1.1 Four page items (`receta_suero`, `cuaderno_maestra`, `cancionero`, `manual_reservista`) with READ uses that teach `suero_casero`, `agua_de_sereno`, `maracas`, `pala_de_campana`; hand-drawn icons in `tools/art/fixes/items/`, built to `game/assets/art/items/`, licence blocks, `item_icons.json` (118 -> 122).
-- [x] 1.2 Four rows in `found_pages.tres` beside the reef's guaranteed points, from islands 4, 4, 4 and 5.
+- [x] 1.1 Four page items (`receta_suero`, `cuaderno_maestra`, `cancionero`, `manual_reservista`) with READ uses that teach `suero_casero`, `agua_de_sereno`, `maracas`, `pala_de_campana`; hand-drawn icons in `tools/art/fixes/items/`, built to `game/assets/art/items/`, licence blocks, `item_icons.json` (126 -> 130).
+- [x] 1.2 Four rows in `found_pages.tres` beside the reef's guaranteed points, from islands 4, 4, 4 and 5; second rows by the storm key's points and the blue-hole reef's palm grove.
 - [x] 1.3 `test_cabos_sueltos_solo.gd` (1 player, offline): each page teaches a Pescador its recipe, says so and stays; a solo run lays each page once, beside its point, no earlier than its island.
 
 ## 2. The fittings lines

@@ -408,7 +408,8 @@ static func _listed_before(a: RecipeData, b: RecipeData) -> bool:
 func _offered_on_raft() -> Array[RecipeData]:
 	var found: Array[RecipeData] = []
 	for recipe: RecipeData in body.crafter.known_recipes():
-		if offers_on_raft(recipe):
+		# el-ciclon: the raft says which of them it takes at all now (the tie, only before the storm).
+		if offers_on_raft(recipe) and (not is_instance_valid(raft) or raft.offers(recipe)):
 			found.append(recipe)
 	found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return a.name_es < b.name_es)
 	return found

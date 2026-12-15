@@ -83,3 +83,96 @@ The run summary SHALL show, under the players' rows, this peer's libreta so far 
 - GIVEN a 1-player offline run that died on island 1
 - WHEN the summary shows
 - THEN it shows no libreta
+
+### Requirement: A broken pack in the libreta
+Breaking a feral dog pack (its second dog killed on an island) SHALL be a feat with a line: every peer writes it in its libreta once a run, as with a barracuda school broken. With exactly 1 player, offline, their own libreta gets it.
+
+#### Scenario: Solo, the second kill
+- **GIVEN** one offline player who has killed one feral dog on the resort
+- **WHEN** they kill a second
+- **THEN** their libreta gets the broken pack's line once, and a pack broken on a later island of the same run writes nothing more
+
+### Requirement: El álbum
+The game SHALL keep, per machine and across runs, the creature kinds its players have seen, noted and killed, and SHALL use it to say each kind's sight line once ever and to make a known kind quicker to note.
+
+#### Scenario: First sight
+- **WHEN** the local player first comes within 7 tiles of a creature kind never seen on this machine
+- **THEN** that player says the kind's sight line in a bubble held 1.5 s plus 1 s per 15 characters, and the kind is kept as seen
+
+#### Scenario: Seen before
+- **WHEN** a kind already in the album comes into sight in a later run
+- **THEN** no line is said
+
+#### Scenario: A known note
+- **WHEN** a kind noted in an earlier run is watched unseen
+- **THEN** its apunte is written in half the watch time
+
+#### Scenario: Run end
+- **WHEN** a run ends
+- **THEN** its kills are kept in the album and the summary screen shows how many kinds have been seen out of all kinds that have a line
+
+#### Scenario: Solo
+- **WHEN** one player plays offline
+- **THEN** the album fills, lines are said and the count shows exactly as with more players
+
+### Requirement: The album on the libreta page
+The libreta page SHALL list, after the notes, every creature kind that has a sight line: kinds this install has met with their name and line, killed kinds marked, and unmet kinds hidden.
+
+#### Scenario: A kind met
+- **WHEN** the libreta page opens and the album has seen the land crab
+- **THEN** the land crab's row shows its name and its sight line, and the heading counts 1 of all kinds
+
+#### Scenario: A kind never met
+- **WHEN** a kind has never been seen on this install
+- **THEN** its row shows neither its name nor its line
+
+#### Scenario: Solo
+- **WHEN** one player plays offline
+- **THEN** the album shows on the libreta page as above
+
+### Requirement: Feats in the libreta
+When the party does a feat that has a line (a boss killed or driven off, a moray killed, a barracuda school broken), every peer SHALL write that line in its libreta once a run.
+
+#### Scenario: The tiger driven off
+- **WHEN** El Tigre is driven off for the first time in a run
+- **THEN** every peer's libreta gets the drive-off line, and a second drive-off writes nothing
+
+#### Scenario: No line
+- **WHEN** a land crab is killed
+- **THEN** nothing is written
+
+#### Scenario: Solo
+- **WHEN** one player offline drives the tiger off
+- **THEN** their libreta gets the line
+
+### Requirement: Album kills in co-op
+In a co-op run every peer's album SHALL keep the run's kills when the run ends, whoever struck the blow, as the host's does.
+
+#### Scenario: A client's kill
+- **WHEN** a client's player kills a land crab in a co-op run and the run ends
+- **THEN** the client's album keeps the land crab as killed, as the host's does
+
+#### Scenario: Not counted twice
+- **WHEN** the host shows a client a kill
+- **THEN** the host's record counts it once and the client's counts it once
+
+#### Scenario: Back in the run
+- **WHEN** a client leaves mid-run after two crabs were killed, joins again, and the run ends
+- **THEN** its album keeps the land crab as killed
+
+#### Scenario: Solo
+- **WHEN** one player plays offline and kills a land crab
+- **THEN** the album keeps it as before (the solo player is the host)
+
+### Requirement: How to play on the first runs
+On a profile's first two runs, the libreta card SHALL show a "Cómo se juega" page ("How to play") right after the promise, naming the keys bound for walking, running, crouching to hide, picking up / opening / working and using the held item, and saying that swimming tires. Keys come from the input map, as the gamepad names them when a gamepad is plugged in. The page waits behind the promise, leaves after its reading time or on an interact press, never pauses, and shows on that peer only. From a profile's third run it no longer shows. With exactly 1 player, offline, it shows the same.
+
+#### Scenario: Solo first run
+- **GIVEN** a solo run, offline, with exactly 1 player, on a profile with no runs
+- **WHEN** the promise page is dismissed
+- **THEN** the card shows "Cómo se juega" with "WASD: caminar." and the run goes on under it
+
+#### Scenario: A third run
+- **GIVEN** a profile that has played two runs
+- **WHEN** a solo run starts and the promise page is dismissed
+- **THEN** no page follows

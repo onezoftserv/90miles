@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/camara_bici.png" id="2_icon"]
+
+[resource]
+script = ExtResource("1_item")
+description_es = "Esta cámara cruzó La Habana mil veces en una bicicleta china. Ahora le toca cruzar el mar. Sola no aguanta a nadie; dos empatás con resina en el banco, sí."
+description_en = "This tube crossed Havana a thousand times on a Chinese bicycle. Now it's the sea's turn. On its own it holds nobody up; two joined with resin at the workbench do."
+sprite = ExtResource("2_icon")
+category = 4
+tags = Array[int]([4])
+stack_size = 4
+weight = 1.0
+id = &"camara_bici"
+name_es = "Cámara de bici"
+name_en = "Bicycle tube"

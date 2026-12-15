@@ -49,6 +49,46 @@ static func cells(built: IslandLayout, tiles: int) -> Array[Vector2i]:
 	return band
 
 
+## los-mangles: the mangrove's rim, which the high tide floods: every mangrove cell within `tiles`
+## steps of the sea (shallows or deep), in reading order. Ground within a tile of anything that stands
+## on the island, of a route's start (the skiff) or of a POI keeps its roots dry. Empty on an island
+## with no mangrove.
+static func mangrove_rim(built: IslandLayout, tiles: int) -> Array[Vector2i]:
+	var rim: Array[Vector2i] = []
+	if built == null or tiles <= 0:
+		return rim
+	var kept: Dictionary[Vector2i, bool] = {}
+	var anchors: Array[Vector2i] = _standing(built)
+	anchors.append_array(built.route_starts.values())
+	anchors.append_array(built.poi_cells.values())
+	for cell: Vector2i in anchors:
+		for dy: int in range(-1, 2):
+			for dx: int in range(-1, 2):
+				kept[cell + Vector2i(dx, dy)] = true
+	var depth: Dictionary[Vector2i, int] = {}
+	var queue: Array[Vector2i] = []
+	for cell: Vector2i in built.terrain.cells:
+		if TerrainQuery.is_water(built.terrain.cells[cell]):
+			depth[cell] = 0
+			queue.append(cell)
+	var head: int = 0
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
+		if depth[cell] >= tiles:
+			continue
+		for step: Vector2i in STEPS:
+			var next: Vector2i = cell + step
+			if depth.has(next) or built.terrain.cells.get(next, DataEnums.Terrain.DEEP) != DataEnums.Terrain.MANGROVE:
+				continue
+			depth[next] = depth[cell] + 1
+			queue.append(next)
+			if not kept.has(next):
+				rim.append(next)
+	rim.sort_custom(_reading_order)
+	return rim
+
+
 ## The cave of a layout: its shaded cells that lie on rock (the reef's limestone cave). Empty on an
 ## island with no cave (the sandbar's shade is a hut on sand).
 static func cave_cells(built: IslandLayout) -> Array[Vector2i]:

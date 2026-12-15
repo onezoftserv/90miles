@@ -6,6 +6,8 @@
 [ext_resource type="Script" path="res://scripts/data/island_sign_data.gd" id="4_sign"]
 [ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="9_parajes"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="10_route"]
+[ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="11_variant"]
+[ext_resource type="Resource" path="res://resources/islands/variants/coast_cay_caserio.tres" id="12_caserio"]
 
 [sub_resource type="Resource" id="Resource_climb"]
 script = ExtResource("3_effect")
@@ -126,6 +128,19 @@ starter_npc_id = &"ramon"
 hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
 hint_en = "Some runs Ramón moors La Esperanza II in the cove of the bay, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
 
+[sub_resource type="Resource" id="Resource_caserio"]
+script = ExtResource("11_variant")
+id = &"caserio"
+weight = 0.5
+name_es = "El caserío"
+name_en = "The fishing village"
+description_es = "Una costa de playa y dunas con una laguna salobre al oeste y, en la punta de piedra, tres casas de pescadores con las puertas abiertas, un pozo oxidado y un muelle de palos. Los que vivían aquí se fueron; dejaron las consignas en las paredes y lo que no les cupo en la balsa."
+description_en = "A coast of beach and dunes with a brackish lagoon in the west and, on the rocky point, three fishermen's houses with their doors open, a rusted well and a dock of sticks. The people who lived here left; they left the slogans on the walls and whatever didn't fit on the raft."
+landing_line_es = "Casas de pescadores y ni un alma. Aquí se fue hasta el perro."
+landing_line_en = "Fishermen's houses and not a soul. Even the dog left from here."
+absent_npc_ids = Array[StringName]([&"tania"])
+layout = ExtResource("12_caserio")
+
 [resource]
 script = ExtResource("1_layout")
 description_es = "Una costa de playa y dunas con una laguna salobre al oeste y una punta de piedra al este, donde se pudre una garita de vigilancia con las consignas todavía pintadas. Desde aquí, en las noches claras, se ve el resplandor de La Habana."
@@ -155,3 +170,4 @@ parajes = SubResource("Resource_parajes")
 id = &"coast_cay"
 name_es = "El cayo de la costa"
 name_en = "The coast cay"
+variants = Array[ExtResource("11_variant")]([SubResource("Resource_caserio")])
