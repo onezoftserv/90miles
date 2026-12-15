@@ -383,6 +383,18 @@ func closes_act() -> int:
 	return act_here if Journey.act(_next_index(next)) > act_here else -1
 
 
+## el-canal-68 (content-data "The distance band condition"): the distance band of the island the
+## party is on, a DataEnums.DistanceBand: the band of the chain a generated island was made from, the
+## coast band for a drawn one (the first sandbar, the coast cay, the secret cay). ConditionCheck asks
+## for it by this method's name.
+func distance_band() -> int:
+	var id: StringName = history.current_id()
+	if id.is_empty() or GameState.content == null or not GameState.content.has_entry(&"chains", id):
+		return DataEnums.DistanceBand.COAST
+	var chain := GameState.content.get_entry(&"chains", id) as ChainData
+	return chain.distance_band if chain != null else DataEnums.DistanceBand.COAST
+
+
 ## The ramp stage of the island the party is on (Journey.stage of its index).
 func ramp_stage() -> int:
 	return Journey.stage(history.current_index())
@@ -862,7 +874,8 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 		return
 	if resolved["island_hash"] != island_hash:
 		if island_hash.is_empty() and not resolved["chain"]:
-			next_layout = GameState.content.get_entry(&"islands", layout_id) as IslandLayoutData
+			# el-caserio: as drawn, but the variant the run draws for the visit (the host's own draw).
+			next_layout = ChainVariants.drawn_layout(GameState.content.get_entry(&"islands", layout_id) as IslandLayoutData, index, run_seed())
 		else:
 			next_layout = _received.get(island_hash)
 			if next_layout == null:

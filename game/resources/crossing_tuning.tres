@@ -82,6 +82,7 @@ target_gap_s = 7.5
 gap_jitter_s = 1.5
 max_gap_s = 9.0
 min_gap_s = 3.0
+motor_min_left_s = 60.0
 rider_gap_factor = 0.9
 reef_before_end_s = 4.0
 reef_half_gap_tiles = 5

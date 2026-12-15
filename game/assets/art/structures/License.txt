@@ -104,13 +104,19 @@ Work: 90 Millas lighthouse key (el-faro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: casa_farero.png (the keeper's house over its porch, 48x48: whitewashed walls with flaking patches, an orange tile roof, blue window frames and a wooden door); faro.png (the lighthouse tower on the rock shore, 32x80: a white tower with flaking patches, slit windows and a wooden door, its gallery rail and lantern room with one pane cracked, on a stone footing); pozo_faro.png (the keeper's well, two 24x24 frames: a stone ring under a wooden crossbar and pulley, the bucket resting up on the rim and its rope run down the shaft); muelle_faro.png (the old dock, 32x24: a plank pier with a rowboat tied by the bow, no oars in it); mata_mango.png (the old garden's mango tree, 32x32: a round dark canopy on a short trunk with a few ripe mangoes); and well_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+Files: casa_farero.png (the keeper's house over its porch, 48x48: whitewashed walls with flaking patches, an orange tile roof, blue window frames and a wooden door); faro.png (the lighthouse tower on the rock shore, 32x80: a white tower with flaking patches, slit windows and a wooden door, its gallery rail and lantern room with one pane cracked, on a stone footing); pozo_faro.png (the keeper's well, three 24x24 frames: a stone ring under a wooden crossbar and pulley, the bucket resting up on the rim, its rope run down the shaft, and (el-faro-apagado) the rope rotted to a frayed end on the pulley with no bucket); muelle_faro.png (the old dock, 32x24: a plank pier, its painter running off the right post and a coil of line on the planks; since los-remos the rowboat is drawn as its route's carrier beside it); mata_mango.png (the old garden's mango tree, 32x32: a round dark canopy on a short trunk with a few ripe mangoes); and well_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
 Work: 90 Millas mangrove key (el-manglar)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_turistica.png (the eco-tour launch sunk by the stern among the roots, 48x32: a white hull with a faded blue stripe, a torn blue canopy on four poles, the menu board still up by the bow and a red mangrove grown over the stern); hamaca_dura.png (the hardwood hammock, 48x32: two almácigos with red peeling bark and round dark canopies, an old net hammock slung between them with one end frayed, dry leaves under it); cangrejal.png (the crab mounds, 32x16, flat: three mud chimneys round their holes, pellets of dug mud and a blue land crab with one pale claw raised); esquife_varado.png (where the skiff lies, 32x16, flat: its mooring stake, the frayed painter running to the channel, a plank stove out of its bottom and the keel's drag mark); esquife_deck.png (the mended skiff from above during its crossing, three 64x32 frames, whole, worn and breaking: floorboards, two thwarts and a bow seat inside a teal gunwale, its little outboard on the transom, the hull's side in the sea); and esquife_deck_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas rowboat (los-remos)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_remos_deck.png (the lighthouse keeper's rowboat from above during its crossing, three 64x32 frames, whole, worn and breaking: floorboards, three thwarts and a pair of oars inside a wooden rail, the white hull's side and red bottom in the sea; scuffs and a cracked thwart, then water over the boards and a plank stove in); and bote_remos_deck_frames.tres. Drawn in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
 Work: 90 Millas rocky key (la-piedra)
 Author: 90 Millas
@@ -124,6 +130,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: sign_pilote.png (the piling off the final bar, 16x32: a concrete piling from a bridge that is gone, broken off at the top with two rusted rebars sticking out, standing in the flats, a small official board bolted across it with a red header and lines of text faded by salt and streaked with rust, green algae and the dark wet concrete at its foot). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
 
+Work: 90 Millas final buoy (la-boya)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: sign_boya.png (the mast of the weather buoy on the final approach, 16x32: a yellow-painted mast with an orange shaded side and two rust streaks, a dark lamp on top with a short antenna, a white panel with the fisherman's channel 68 painted in red, and a grey steel foot plate wet at its base). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
 Work: 90 Millas storm key (el-ciclon)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
@@ -135,3 +147,45 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casco_carguero.png (the freighter's broken bow section aground on the reef, 48x48: a rust-streaked hull with its sheer line rising to the bow, a row of rivets and portholes, a red boot-top stripe at the waterline, the grey deckhouse and the stub of its funnel at the stern end, white graffiti painted over with a red smear and painted again, a torn hole in the plating at its foot with a blue tarp hung inside where the balseros camp, and foam where the reef breaks on it). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas quarry (la-cantera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cantera.png (the old quarry on the rocky key, three 32x32 frames: a stepped face of cut limestone blocks, some with drill marks, standing over a square pit with a pale stone lip and moss at its corners; the pit full of still rain water, the same water rippled where a bucket went in, and the pit dry, its floor gone to olive mud with cracks); cantera_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas abandoned resort (el-hotel)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hotel_shell.png (the hotel left half-built on the storm key, 48x64: a ground floor of three concrete columns over two dark bays with a block back wall, a stepped unfinished front wall in one bay and a heap of sand in the other, rust streaks off the slab; a second floor walled in cinder block on its west two thirds with two window holes and open on its east third to a far column, rebar sticking up out of the columns and the slab's end, and a pink sign on two legs reading HOTEL with its E faded into the board); piscina.png (the hotel's pool, 48x32: a tiled rim with cracks and a lost tile, the far wall's pale tiles down to a dark waterline, still green water with leaves, a bug and the sky's glint, and a steel ladder at the east end); planta_electrica.png (the generator shed, 32x32: a lean-to of corrugated zinc rusting at the seams on two wooden posts, a faded green generator with a dial and an exhaust under it, and a dented rust drum beside it); piscina_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas fishing village (el-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador.png (a fisherman's house in the coast cay's village, 48x48: the family's house of planks under its lashed zinc roof, its walls a faded sea-green, rust streaks down the roof's grooves, the door left open on a dark doorway, a rope net with orange floats hung on the side shed); pozo_oxidado.png (the village's rusted well, 24x24: the lighthouse well's empty frame with its beam and pulley gone rust-red, dark grey stones and murky green water in the shaft). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas living-room raft (la-balsa-en-la-sala)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador_balsa.png (the fisherman's house with a finished raft built inside it, 48x48: the raft's deck end jammed in the doorway, wider than the frame, its inner tube bulging against the jambs under one rope, and the tube's grey filling the room behind the window); casa_pescador_tumbada.png (the same house once its front wall is knocked down to get the raft out, 48x48: a ragged hole round the old doorway with broken board ends, the empty dark room behind it, two fallen boards across the porch). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas tides (la-marca)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: tide_mark.png (the tide mark, 16x16: a grey stone post standing on a rock foot, a notch cut across it at the waterline, white painted ticks up its face, green weed at its wet foot); tide_chamber.png (the cave's low-tide chamber, two 16x16 frames: the dry rock floor with cracks and a small pool left by the sea, and the same floor under dark water with ripples). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas passenger launch (la-desembocadura)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: lancha_de_pasaje.png (the river mouth's passenger launch run aground by the stern, 48x32: a white hull with a blue stripe, a closed cabin under a blue roof with three dark windows and its door at the bow end, an orange life ring with white bands on the cabin wall, a steel rail round the bow deck, mud up the stern half's side and on the bank under it, and the bow's foot in brown river water). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas coast guard drone (el-dron)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: dron.png (the drone that circles the far islands, two 24x16 frames: a white body seen from above with a grey belly line, a red lamp on its back and a dark camera under its nose, four short grey arms out to four rotors drawn as pale blurs in one frame and grey blurs in the other so they spin; no stripe, no lettering, no logo). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

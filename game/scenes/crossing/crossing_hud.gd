@@ -259,9 +259,11 @@ func current_line(locale: String = Habla.locale) -> String:
 	if now < _refloated_line_until_s:
 		return HudText.pick(text.refloated, locale)
 	# el-estrecho: the Strait's opening line, as the final crossing starts (letra-entera: page by page;
-	# la-farera: with the beam's page after the others when Caridad's lamp lights it).
+	# la-farera: with the beam's page after the others when Caridad's lamp lights it; el-canal-68: the
+	# fisherman's opening when he comes).
+	var fisherman: CrossingBeat = EstrechoPass.fisherman_of(crossing.plan) if crossing.in_strait else null
 	if crossing.in_strait:
-		var opening: String = EstrechoTuning.standard().opening_line(now, locale, crossing.lamp_lit)
+		var opening: String = EstrechoTuning.standard().opening_line(now, locale, crossing.lamp_lit, fisherman != null)
 		if not opening.is_empty():
 			return opening
 	# el-guardacostas: the cutter's warning, its loudhailer and how its pass ended (its window holds no
@@ -269,6 +271,11 @@ func current_line(locale: String = Habla.locale) -> String:
 	var cutter_line: String = crossing.cutter.line_for(crossing, locale)
 	if not cutter_line.is_empty():
 		return cutter_line
+	# el-canal-68: the fisherman's lines from his beat, where the last stretch starts.
+	if fisherman != null:
+		var his_line: String = EstrechoTuning.standard().fisherman_line(now - fisherman.time_s, locale)
+		if not his_line.is_empty():
+			return his_line
 	# golpe-de-mar: the swell's call, and whether the viewer held or was swept, before anything else.
 	var swell_line: String = crossing.swell.line_for(crossing, _viewer(), locale)
 	if not swell_line.is_empty():

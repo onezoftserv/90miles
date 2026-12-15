@@ -249,5 +249,7 @@ func test_solo_on_the_mangrove_mends_the_trap_hauls_the_four_and_is_paid_the_boa
 	assert_not_null(boat, "his boat off the mangrove's shore")
 	if boat != null:
 		var boat_cell: Vector2i = CreatureNav.cell_of(boat.position)
-		assert_eq(boat_cell, IslandRoutes.shore_water_cell(shell.session.terrain, built.size, spot, [] as Array[Vector2i]), "the shore water nearest him")
+		# los-mangles: placed on the drawn ground, as every sighting is (the live ground's high tide
+		# floods the mangrove's rim, which may lie nearer).
+		assert_eq(boat_cell, IslandRoutes.shore_water_cell(built.terrain, built.size, spot, [] as Array[Vector2i]), "the shore water nearest him")
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")

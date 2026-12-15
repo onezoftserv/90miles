@@ -8,6 +8,8 @@ extends Node2D
 ## smoke stamped out through the interact hold, both the host's); they receive the host's short
 ## list of marks (who carries a light, where a flare burns, where the smoke is) and build the same
 ## LightSpot and SmoulderPatch nodes from it, for drawing only. A test steps it by hand (`step`).
+## el-apagon: a fitting that lights a place while it runs (the resort's generator, in FIXED_GROUP)
+## needs no mark: every peer has its state and stands its spot from it.
 
 const NODE_NAME: StringName = &"LightKeeper"
 const HOST_ID: int = 1
@@ -25,6 +27,11 @@ const MAX_BURNED: int = 16
 ## The island's creature spawner under the session (SandbarIsland.CREATURES_NAME; named here, not
 ## read from that class, whose script loads the session's, which loads this one).
 const CREATURES_NAME: StringName = &"Creatures"
+## el-apagon (crafting-inventory "A fixed light"): fittings that light a place while they run (the
+## resort's generator) join this group and answer `light_kind_now()` (their LightKind while their light
+## stands, else null) and `light_point()` (where it stands, global pixels). Read by method, never by
+## class: their scripts load the session's, which loads this one.
+const FIXED_GROUP: StringName = &"fixed_lights"
 
 ## What a mark is about (the first entry of a mark). Append-only: marks are sent.
 enum Mark {
@@ -524,6 +531,14 @@ func refresh() -> void:
 			var kind := tuning.kind_of(item.item_id)
 			if kind != null and kind.burns_on_ground:
 				_spot("g%d" % item.get_instance_id(), LightSpot.Source.GROUND, kind, item.global_position, wanted)
+	if lit:
+		for node: Node in get_tree().get_nodes_in_group(FIXED_GROUP):
+			if not node is Node2D or node.is_queued_for_deletion() or not node.has_method(&"light_kind_now") or CoopSession.of(node) != session:
+				continue
+			var fixed: Variant = node.call(&"light_kind_now")
+			if fixed is LightKind:
+				var point: Variant = node.call(&"light_point") if node.has_method(&"light_point") else (node as Node2D).global_position
+				_spot("p%d" % node.get_instance_id(), LightSpot.Source.FIXED, fixed, point if point is Vector2 else (node as Node2D).global_position, wanted)
 	if lit and tuning.raft_kind != null:
 		for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
 			# A beached raft, read by what it carries and never by its class: the raft's script loads

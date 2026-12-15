@@ -156,6 +156,9 @@ enum IdentifyGroup {
 @export var cooks_into: StringName = &""
 ## Seconds at a fire.
 @export var cook_time_s: float = 0.0
+## el-hotel (crafting-inventory "An item names the word its sticks prompt says"): the prompt id the
+## fire's sticks say for putting this item on (pool water: `boil_put`, "Hervir:"); empty, "Asar:".
+@export var cook_prompt_id: StringName = &""
 
 @export_group("Spoilage and drying")
 ## salpreso (crafting-inventory "Spoilage"): seconds of play a stack of this item keeps before it is

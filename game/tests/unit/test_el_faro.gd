@@ -69,7 +69,8 @@ func test_every_seed_holds_the_five_pois_standing() -> void:
 		for cell: Vector2i in built.shelter_cells:
 			assert_lte(maxi(absi(cell.x - house.x), absi(cell.y - house.y)), 1, "seed %d: the porch is round the house's cell" % seed_value)
 		assert_true(layout.route_ids.has(&"raft"), "seed %d: the raft always leaves" % seed_value)
-		assert_between(layout.route_ids.size(), 2, 3, "seed %d: the raft and one or two more" % seed_value)
+		assert_true(layout.route_ids.has(&"bote_remos"), "seed %d: the keeper's rowboat is always at the dock (los-remos)" % seed_value)
+		assert_between(layout.route_ids.size(), 3, 4, "seed %d: the raft, the rowboat and one or two more" % seed_value)
 
 
 func test_a_lone_player_finds_a_whole_raft_on_it() -> void:

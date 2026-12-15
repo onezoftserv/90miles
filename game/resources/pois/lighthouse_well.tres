@@ -18,3 +18,5 @@ rows_behind = 1
 water_item_id = &"well_cup"
 water_refill = 1
 seconds_per_cup = 20.0
+fix_item_id = &"rope"
+fix_hold_s = 6.0

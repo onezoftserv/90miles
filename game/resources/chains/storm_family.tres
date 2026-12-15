@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_data.gd" id="1_chain"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
+[ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="4_variant"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -24,6 +25,56 @@ starter_poi_id = &"varadero"
 hint_es = "Hay una lancha varada en el varadero. Los clavos, la resina y el bidón andan regaos por el cayo."
 hint_en = "A launch lies aground at the haul-out. The nails, the resin and the fuel drum are scattered round the key."
 
+[sub_resource type="Resource" id="Resource_bote"]
+script = ExtResource("2_route")
+route_id = &"bote_familia"
+guaranteed = true
+starter_poi_id = &"casa_de_la_familia"
+starter_required = true
+hint_es = "El bote de la familia 'tá fondeado frente a la casa. Si ayudas a amarrarlo antes del ciclón, después el marido de Rosita te saca de aquí."
+hint_en = "The family's boat is moored off the house. Help tie it down before the hurricane, and afterwards Rosita's husband will take you off the key."
+
+[sub_resource type="Resource" id="Resource_hotel_almendron"]
+script = ExtResource("2_route")
+route_id = &"almendron"
+weight = 0.8
+starter_poi_id = &"almendron_varado"
+starter_required = true
+hint_es = "Detrás de la playa del hotel hay un almendrón varao. Flotar, no flota... todavía. En la planta eléctrica hay tanques."
+hint_en = "Behind the hotel's beach sits a beached almendrón. Float, it does not... yet. The generator shed has drums."
+
+[sub_resource type="Resource" id="Resource_hotel_tabla"]
+script = ExtResource("2_route")
+route_id = &"tabla"
+starter_poi_id = &"caseta_alquiler"
+starter_required = true
+hint_es = "En la caseta de alquiler del hotel hay tablas, lona, madera dura y soga, y un banco pa' armarles vela. Con la brisa de después del ciclón, cada uno en su tabla."
+hint_en = "The hotel's rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the wind after the hurricane, each on their own board."
+
+[sub_resource type="Resource" id="Resource_hotel"]
+script = ExtResource("4_variant")
+id = &"hotel"
+weight = 0.5
+name_es = "El hotel a medio hacer"
+name_en = "The half-built hotel"
+description_es = "El último cayo de las Bahamas antes del mar abierto, y en el medio el esqueleto de un hotel que empezaron en 2008 y nunca acabaron: una piscina verde, una planta eléctrica muerta y ni un alma. Aquí nadie te avisa cuando viene el ciclón."
+description_en = "The last Bahamian key before open water, and in the middle the skeleton of a hotel they started in 2008 and never finished: a green pool, a dead generator and not a soul. Here nobody warns you when the hurricane comes."
+landing_line_es = "¡Un hotel a medio hacer! Si aguantó tanto ciclón, aguanta otro con nosotros adentro."
+landing_line_en = "A half-built hotel! If it's stood this many hurricanes, it'll stand one more with us inside."
+absent_npc_ids = Array[StringName]([&"rosita"])
+signature_poi_id = &"hotel_a_medio_hacer"
+poi_walk_s = Dictionary[StringName, Vector2]({
+&"almendron_varado": Vector2(4, 30),
+&"caseta_alquiler": Vector2(4, 30),
+&"hotel_a_medio_hacer": Vector2(4, 28),
+&"piscina": Vector2(3, 24),
+&"planta_electrica": Vector2(6, 30)
+})
+poi_ids = Array[StringName]([&"piscina", &"planta_electrica"])
+routes = Array[ExtResource("2_route")]([SubResource("Resource_hotel_almendron"), SubResource("Resource_hotel_tabla")])
+route_count = Vector2i(3, 4)
+absent_route_ids = Array[StringName]([&"bote_familia"])
+
 [sub_resource type="Resource" id="Resource_driftwood"]
 script = ExtResource("3_spawn")
 ref_id = &"driftwood"
@@ -40,6 +91,8 @@ script = ExtResource("1_chain")
 id = &"storm_family"
 name_es = "El cayo de la tormenta"
 name_en = "The storm key"
+short_name_es = "Tormenta"
+short_name_en = "Storm"
 description_es = "El último cayo de las Bahamas antes del mar abierto: largo y bajito, con una duna que lo recorre de punta a punta, casuarinas que chillan con el viento y una familia cubana que se quedó aquí. Ellos saben cuándo viene el ciclón."
 description_en = "The last Bahamian key before open water: long and low, with a dune that runs it end to end, casuarinas that scream in the wind and a Cuban family who stayed here. They know when the hurricane comes."
 family = 6
@@ -89,8 +142,8 @@ poi_chances = Dictionary[StringName, float]({
 })
 guaranteed_poi_ids = Array[StringName]([&"casuarinas", &"campo_de_restos", &"flotsam_line"])
 signature_poi_id = &"casa_de_la_familia"
-route_count = Vector2i(2, 3)
-routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck")])
+route_count = Vector2i(3, 4)
+routes = Array[ExtResource("2_route")]([SubResource("Resource_raft"), SubResource("Resource_tarp_sail"), SubResource("Resource_wreck"), SubResource("Resource_bote")])
 set_piece_chance = 0.0
 creature_types_per_island = Vector2i(0, 0)
 boss_id = &"el_ciclon"
@@ -98,3 +151,4 @@ boss_stage = 1
 ambient_resources = Array[ExtResource("3_spawn")]([SubResource("Resource_driftwood")])
 bottle_note_count = Vector2i(0, 0)
 important_text_count = 0
+variants = Array[ExtResource("4_variant")]([SubResource("Resource_hotel")])

@@ -16,10 +16,14 @@ func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(0.0)
+	# el-caserio: the post stands on the bunker; a run seed may draw the fishing village, whose warning
+	# is under a house's slogan (test_el_caserio_solo.gd).
+	ChainVariants.pin(COAST, &"")
 
 
 func after_each() -> void:
 	_key(KEY_E, false)
+	ChainVariants.unpin_all()
 	WeatherManager.stop()
 	NetManager.leave()
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:

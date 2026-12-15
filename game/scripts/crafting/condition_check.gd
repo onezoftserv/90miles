@@ -1,7 +1,7 @@
 class_name ConditionCheck
 extends RefCounted
 ## Tests a ConditionData against one player. Only the kinds crafting-inventory, the capture scene and
-## the NPCs' talks need are interpreted (la-farera: NPC_IN_PARTY); any other kind is false with one warning, so future data cannot crash
+## the NPCs' talks need are interpreted (la-farera: NPC_IN_PARTY; el-canal-68: DISTANCE_BAND_IS); any other kind is false with one warning, so future data cannot crash
 ## a use. Item scopes are read as the player themself: pooled party inventories are not built yet.
 ##
 ## `party` (guardacostas-capture design.md §9) is the group a scene speaks to: PLAYERS_AT_LEAST counts
@@ -42,6 +42,20 @@ static func passing_players(condition: ConditionData, party: Array[PlayerBody]) 
 		if _evaluate(condition, player, party):
 			passing.append(player)
 	return passing
+
+
+## el-canal-68 (content-data "The distance band condition"): the distance band of the island `actor`'s
+## session is on, a DataEnums.DistanceBand, as its island keeper answers it (IslandTravel.distance_band,
+## found by that method: naming the keeper's class here would load in a cycle), or −1 with no session
+## or no keeper, so no band holds.
+static func distance_band_of(actor: Node) -> int:
+	var session := CoopSession.of(actor) if actor != null else null
+	if session == null:
+		return -1
+	for child: Node in session.get_children():
+		if child.has_method(&"distance_band"):
+			return child.call(&"distance_band")
+	return -1
 
 
 ## A player who can speak for the party: standing, so not downed, in a last stand or dead.
@@ -107,6 +121,8 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			if not party.is_empty():
 				return party.size() >= roundi(condition.amount)
 			return actor.get_tree().get_nodes_in_group(PlayerBody.GROUP).size() >= roundi(condition.amount)
+		K.DISTANCE_BAND_IS:
+			return distance_band_of(actor) == int(condition.band)
 	if not _warned.has(condition.kind):
 		_warned[condition.kind] = true
 		push_warning("ConditionCheck: kind %s is not built yet, treated as false" % ConditionData.Kind.keys()[condition.kind])
