@@ -87,3 +87,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: tiburon_toro.png (the river mouth's bull shark, the reef shark's fifteen 32x16 cells recoloured by hand: a dull grey-brown fin and a purple-brown body under the water line, the same white spray); tiburon_toro_frames.tres (the reef shark's frames and states over its sheet)
+
+Work: 90 Millas lionfish (el-hoyo-azul)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pez_leon.png (the blue hole's lionfish, four 16x16 cells drawn by hand side-on: red and cream bands, a crest of dorsal spines and a fanned fin below; two hanging in the water, two with the spines raised high); pez_leon_frames.tres (idle and bristle)
