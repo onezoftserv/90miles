@@ -153,6 +153,8 @@ The same species, the laughing gull Cubans call *galleguito*, and the same attit
 
 **Reference.** Brogue and DCSS gas clouds.
 
+*Built in `la-plaga` (2026-12-13) over the brush of the sandbar, the coast cay and the reef at dusk: one or two clouds of 3 tiles, 0.5 energy and 0.5 Ánimo a second, no damage, kept off by the water and a lit fire's light, halved while a fire burns, gone at night, and not drifting. `los-mosquitos-del-manglar` (2026-12-15) adds the mangrove: one cloud at dusk over the hardwood hammock, on the hammock POI's anchor.*
+
 ---
 
 ### Fire ants (*hormigas bravas*)
