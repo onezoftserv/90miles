@@ -27,6 +27,10 @@ negate = true
 script = ExtResource("4_condition")
 ref_id = &"bote_familia_perdido"
 
+[sub_resource type="Resource" id="Condition_slept"]
+script = ExtResource("4_condition")
+ref_id = &"cama_familia_dormida"
+
 [sub_resource type="Resource" id="Line_rosita_greet_1"]
 script = ExtResource("3_line")
 id = &"rosita_greet_1"
@@ -181,6 +185,20 @@ speaker_id = &"rosita"
 text_es = "Se llevó el bote. Bueno, un bote se hace otra vez. Lo que no se hace otra vez es la gente."
 text_en = "It took the boat. Well, a boat can be built again. What can't be built again is people."
 
+[sub_resource type="Resource" id="Line_rosita_after_cama"]
+script = ExtResource("3_line")
+id = &"rosita_after_cama"
+speaker_id = &"rosita"
+text_es = "Si 'tán molío', acuéstense en mi cama. Duerman un día entero, que aquí nadie los apura. Mañana salen como nuevos."
+text_en = "If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."
+
+[sub_resource type="Resource" id="Line_rosita_cama_quedense"]
+script = ExtResource("3_line")
+id = &"rosita_cama_quedense"
+speaker_id = &"rosita"
+text_es = "¿Ven? Un día en mi cama y parecen otros. Quédense, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa."
+text_en = "See? A day in my bed and you look like other people. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."
+
 [sub_resource type="Resource" id="Line_rosita_prompt_1"]
 script = ExtResource("3_line")
 id = &"rosita_prompt_1"
@@ -227,7 +245,7 @@ state = &"chat"
 conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed")])
 priority = 1
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5"), SubResource("Line_rosita_after_cama")])
 
 [sub_resource type="Resource" id="State_greet_tied"]
 script = ExtResource("2_state")
@@ -250,7 +268,7 @@ state = &"chat"
 conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_tied")])
 priority = 2
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_bote"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_bote"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5"), SubResource("Line_rosita_after_cama")])
 
 [sub_resource type="Resource" id="State_chat_after_lost"]
 script = ExtResource("2_state")
@@ -258,7 +276,15 @@ state = &"chat"
 conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_lost")])
 priority = 2
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_perdido"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_perdido"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5"), SubResource("Line_rosita_after_cama")])
+
+[sub_resource type="Resource" id="State_chat_after_cama"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_slept")])
+priority = 3
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_cama_quedense")])
 
 [sub_resource type="Resource" id="State_prompt"]
 script = ExtResource("2_state")
@@ -268,5 +294,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_prompt_1")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"rosita"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt")])
 id = &"rosita_talk"

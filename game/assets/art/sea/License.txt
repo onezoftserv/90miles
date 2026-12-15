@@ -8,7 +8,7 @@ Pack: 16x16 Shoreline Wave Animation Tiles
 Author: Eldiran
 Licence: CC0 1.0
 Source: https://opengameart.org/node/144858
-Files: foam.png (cc0waveanimtiles16x16.png: the 8 frames of the straight edge, read as a profile from the land outward and wrapped round each of the 16 sand shapes, so the foam starts on the pixel after the sand ends; only its white pixels are kept, tinted #cbdbfc from three pixels out, and the brown, the magenta and the label black are left out)
+Files: foam.png (cc0waveanimtiles16x16.png: the 8 frames of the straight edge, read as a profile from the land outward and wrapped round each of the 16 sand shapes and, on rows 16 to 23, the 8 slope pieces of ../terrain/sand.png (art-rampas), so the foam starts on the pixel after the sand ends; only its white pixels are kept, tinted #cbdbfc from three pixels out, and the brown, the magenta and the label black are left out)
 
 Pack: Zelda-like tilesets and sprites
 Author: ArMM1998
@@ -26,7 +26,7 @@ Work: 90 Millas still foam
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
-Files: foam_still.png (art-terrain-polish D2: a 1 px #8fe0f0 line on the first water pixel round each of the 16 sand shapes of ../terrain/sand.png, the same in all 8 frames, for the rim of still water such as the coast cay's lagoon)
+Files: foam_still.png (art-terrain-polish D2: a 1 px #8fe0f0 line on the first water pixel round each of the 16 sand shapes of ../terrain/sand.png and its 8 slope pieces (rows 16 to 23, art-rampas), the same in all 8 frames, for the rim of still water such as the coast cay's lagoon)
 
 Work: 90 Millas crossing sea
 Author: 90 Millas
