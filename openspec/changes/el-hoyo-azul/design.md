@@ -66,32 +66,37 @@ The ring is the rain lying on top of the hole, and on the reef only the hole has
 
 ### D5. `HoleDive` counts the dives on the host
 
-A keeper furnished on every peer for an island whose layout places a POI with `dive_count` above 0. From the POI's anchor it fills the brackish and deep water it touches; the middle is the deep cell farthest from anything that is not deep (one cell for the disc). Each physics tick the host looks at each player in the run: diving (`Move.DIVE`) on a deep cell within `dive_reach_tiles` of the middle adds the tick to that player's dive; when it reaches `dive_s`, the dive counts once; leaving the dive clears it. Each counted dive goes to every peer as one RPC with the count, shown on the notice row ("Le diste un tirón al motor (1/3)"). At the last, the host lays the prize with `HeavyLoads.lay` on the rim cell nearest the middle that is not the sign's cell, and every peer is told ("¡Salió el motor! Quedó en el borde del hoyo."). The count lives with the keeper, so it is the island's and goes with it.
+A keeper furnished on every peer for an island whose layout places a POI with `dive_count` above 0. From the POI's anchor it fills the brackish and deep water it touches; the middle is the deep cell farthest from anything that is not deep (one cell for the disc). Each physics tick the host looks at each player in the run: diving (`Move.DIVE`) on a deep cell within `dive_reach_tiles` of the middle adds the tick to that player's dive; when it reaches `dive_s`, the dive counts once; leaving the dive clears it. Each counted dive goes to every peer as one RPC with the count (a late joiner gets the count silently with the island's state). At the last, the host lays the prize with `HeavyLoads.lay` on the rim cell nearest the middle that is not the sign's cell. The count lives with the keeper, so it is the island's and goes with it.
+
+The lines go on the run HUD's notice row (`DiveWatch`, beside the flood watch, news priority, 3 s), from `hud_text.tres`: `hole_dive` "Un tirón más a lo que hay en el fondo (%d/%d)." and `hole_raised` "¡Salió del fondo! Quedó en el borde.", each with a POI's own line under `hole_dive.<poi id>` / `hole_raised.<poi id>` when it has one; the blue hole's are "Un tirón más al motor de Chicho (%d/%d)." and "¡Salió el motor! Quedó en el borde del hoyo." (the Chicho of the sign's second hand). A line per POI keeps the keeper free of words, so another hole can ask for dives with its own prize.
 
 - **Why time in reach, not a press:** a dive already holds crouch, and the interaction picker does not run under water. Three seconds of a five-second dive need the diver to go down at the middle and stay there.
 - **Why the party's count:** a lone player makes all three dives (30 energy and the swim); two players share it. Nothing needs a teammate.
 
 ### D6. The outboard fitting is spent as the crossing starts
 
-`recipes/raft_fuera_borda.tres`: 1 outboard and 2 rope, 20 s, no station, Construcción's speed-up as the drum's, `VESSEL_UPGRADE` with no integrity and one modifier: `SET VESSEL_MOTOR_SHARE 0.35` (the stat appended to `ModifierData.Stat`). `MotorPush` (new, pure) reads the largest share the fittings set, cuts the plan with `LancheroTow.towed` (`CrossingTuning.motor_min_left_s`, 60 s, as the boatman's), and gives the fittings without the motor. `Crossing.launch` cuts the host's plan after the tow, and every peer hands `setup` the spent fittings, so the crossing, its snapshot, its result and the next island's raft have no motor.
+`recipes/raft_fuera_borda.tres` ("Motor en la popa" / "Outboard on the stern"): 1 outboard and 2 rope, 20 s, no station, Construcción's speed-up as the drum's, `VESSEL_UPGRADE` with no integrity and one modifier: `SET VESSEL_MOTOR_SHARE 0.35` (the stat appended to `ModifierData.Stat`). `MotorPush` (new, pure) reads the largest share the fittings set, cuts the plan with `LancheroTow.towed` (`CrossingTuning.motor_min_left_s`, 60 s, as the boatman's), and gives the fittings without the motor. `Crossing.launch` cuts the host's plan after the tow, and every peer hands `setup` the spent fittings, so the crossing, its snapshot, its result and the next island's raft have no motor.
 
 - **Why one crossing:** a jug's worth of fuel. A motor that pushed every crossing for the rest of the run would outweigh every other fitting; one push equals Yoyo's tow, which is the motor's other use.
 - **Why a new stat and not the sail's pace:** every fitting that multiplies `VESSEL_CROSSING_PACE` is treated as the sail (`CrossingSail`: furled, ripped by a squall).
+- **No look on the raft:** the fitting lasts until the launch and `RaftFittingsLook.PIECES` lists no motor, so a beached raft shows nothing for it; a stern piece is left for the art pass.
 - **Any outboard counts:** lo-pesao's motor rolled on any reef can be fitted too. That is the "favour" lo-pesao left open; the bands of this change measure the hole, and the standard reef's paired runs use the same build.
 
 ### D7. Lionfish: data on the static hazard
 
 `creatures/pez_leon.tres`: `STATIC_HAZARD`, domains `SHALLOW` and `DEEP`, visible, 6 health, 15 damage, reach 0.55 tiles, bristle 4 s (`retreat_time_s`), `contact_effects` [`DRAIN_MULTIPLIER` thirst ×1.5 for 60 s], loot one raw fish, codex texts, sheet. The bestiary's "heat ×1.5 for 60 s" is that drain; the STUNG status stays the man o' war's (its time is a global tuning, and `APPLY_STATUS` does not start it).
 
-`StaticHazard.touching` skips a swimmer who does not wade only when the hazard's domains do not name `DEEP`. No shipped static hazard names `DEEP`, so they keep the shallows' rule.
+A hazard whose domains name `DEEP` hangs in the water column (`StaticHazard.in_the_water_column`): `touching` takes whoever is in the water within its reach (`CreatureWorld.in_water` at the body), swimming, diving or wading, and never a body on land beside it. Every other static hazard keeps the shallows' rule (a swimmer touches only where it wades). No shipped static hazard named `DEEP` before, so the urchins, the stingray, the ants and the scorpion are unchanged.
+
+- **Why the water and not the swim:** a lionfish on the hole's brackish ring would otherwise sting a player standing on the rim within its 0.55 tiles; on land the spines are out of reach whatever the distance says.
 
 ### D8. Posts round the hole
 
-A row appended to `creature_posts.tres`: `pez_leon`, chance 1, from island 2, on brackish water within 12 tiles of `hoyo_azul`, 5–7, `clear_tiles` 2 (each at least 2 cells from the others and from the sign), at least 8 tiles from the landing, chain `reef_traps`. Appended last, so every earlier row draws as before; the standard reef has no hole POI and gets none.
+A row appended to `creature_posts.tres`: `pez_leon`, chance 1, from island 2, on brackish water within 12 tiles of `hoyo_azul`, 5–7, `clear_tiles` 1 (no two in neighbouring cells: each at least 2 cells from the others and from the sign), at least 8 tiles from the landing, chain `reef_traps`. With `clear_tiles` 2 the 32-cell ring held only 4 on seeds 13, 17 and 18; with 1, every seed 1–20 stands 5–7. Appended last, so every earlier row draws as before; the standard reef has no hole POI and gets none.
 
 ### D9. Album, libreta, sign and art
 
-The lionfish's sight line, codex text and hint; a libreta row (`mark_states` SET and BRISTLE, as the urchins'). The sign's two lines. The sheet is drawn by hand by a script in `tools/art` (red and cream stripes, fanned pectoral fins, a 16×16 frame for SET and one with the spines raised for BRISTLE), credited as own work.
+The lionfish's sight line, codex text and hint; a libreta row (`mark_states` SET and BRISTLE, as the urchins'). The sign's two lines. The sheet's source is a hand-drawn 64×16 strip in `tools/art/fixes/creatures/pez_leon.png` (four 16×16 frames in the master palette's reds and creams, facing right as every side frame does: two of it hanging, fins fanned, then two with the spines raised), built into `game/assets/art/creatures/pez_leon.png` by `tools/art/creatures.py` from its `creature_sheets.json` entry (rim and outline as the other sea creatures), credited as own work. `pez_leon_frames.tres` names `idle` and `bristle`: `CreatureAnim.pick` plays the state's name, and BRISTLE is the state a hazard shows when it is out (la-cantera's scorpion's name).
 
 ### D10. Water shut in by land is no one's sea
 
@@ -103,7 +108,7 @@ The hole is the first deep water on any drawn island that does not reach the gri
 
 ## Risks / Trade-offs
 
-- [A narrow spine has no land 7 cells from the sea] → the attempt is drawn again; the wide probe counts fallbacks over 200 seeds at each reef index, and the growth table's half-widths (6–10) leave room on most spines.
+- [A narrow spine has no land 7 cells from the sea] → the attempt is drawn again. The probe (20 seeds at each reef index, the hole pinned against the standard): attempts an island and time, standard / hole, island 3 1.30 (438 ms) / 1.05 (448 ms), island 4 1.30 (689 ms) / 1.35 (694 ms), island 5 2.95 (4.5 s) / 3.85 (5.3 s), island 6 2.57 (3.1 s) / 4.55 (3.45 s); no fallback on either. The worker thread draws the next island during the crossing, so the extra attempts on the biggest reefs cost no frame.
 - [The motor fitting changes standard reefs where lo-pesao rolls a motor] → it only helps a party that carries it to the raft and spends 2 rope; the paired bands run on one build.
 - [The run bot never dives] → the bands measure the harder case; the prize is a one-crossing cut, so the gap is bounded.
 - [A client's dive is judged on the host's simulation] → the host owns movement; the net test drives a client's dive and checks the count on both peers.
