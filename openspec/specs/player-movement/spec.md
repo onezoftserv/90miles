@@ -214,3 +214,31 @@ While the hurricane blows (weather-daynight "Hurricane boss"), every player who 
 - **GIVEN** a host and a client on the storm key while the hurricane blows, the client standing still on open sand
 - **WHEN** two seconds pass
 - **THEN** the client's predicted position and the host's position for that player differ by no more than the movement sync's usual tolerance
+
+### Requirement: The attack button
+A press of `attack` (Space, the right trigger) SHALL ask the host to swing what the player holds. The host picks the nearest creature that can be struck within the weapon's reach, from where the player stands. The hit SHALL do the weapon's damage (a bare hand's without a weapon) times the background's melee factor, times the sneak multiplier when the creature is asleep, tangled or after nobody. A swing SHALL cost energy and make noise, a landed hit SHALL spend a use of the weapon, and no swing SHALL be possible again until the weapon's period has passed. A downed, captive, held or diving player SHALL not swing. Solo: works with exactly one offline player.
+
+#### Scenario: Too soon
+- **GIVEN** a player who just swung a spear
+- **WHEN** they press attack 0.3 s later
+- **THEN** nothing happens
+
+#### Scenario: A sneak hit
+- **GIVEN** a crab that is after nobody
+- **WHEN** a player hits it with a machete
+- **THEN** it takes three times the machete's damage
+
+### Requirement: The camera shakes on a big hit
+The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, settle within half a second at full shake, and stay still with "Reducir destellos" on.
+
+#### Scenario: A shark's strike
+- **WHEN** the local player loses 25 health at once
+- **THEN** the camera shakes and settles
+
+#### Scenario: A small hit
+- **WHEN** the local player loses 4 health
+- **THEN** the camera does not shake
+
+#### Scenario: Solo
+- **WHEN** one player offline is struck by a shark
+- **THEN** their camera shakes

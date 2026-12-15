@@ -1425,3 +1425,298 @@ The village house that holds the living-room raft SHALL be drawn with the raft's
 - **GIVEN** `casa_pescador_balsa.png` and `casa_pescador_tumbada.png`
 - **WHEN** `tools/art/check.py` runs
 - **THEN** it reports no problem for either
+
+### Requirement: Thrown loot bounces where it lands
+A world item drawn flying (loot-fling) SHALL hop once more as it lands, a few whole pixels, then lie still. A remainder with no room in the bag SHALL be drawn dropping from the player's hands to the feet. Neither SHALL change where the item lies or when it can be taken.
+
+#### Scenario: Solo crab kill
+- **WHEN** one player offline kills a crab
+- **THEN** its meat arcs out, bounces once where it lands and lies still, and can be taken the whole time
+
+#### Scenario: A full bag
+- **WHEN** the empty can from a meal has no room in the bag
+- **THEN** it drops from the player's hands and bounces at their feet
+
+### Requirement: A blow on a creature sparks
+Each new blow on a creature SHALL show a small star over its body on every peer, big then small, gone within about a seventh of a second, alternating sides for blows in a row. The count of blows a peer first reads SHALL show no spark. None of it changes the simulation.
+
+#### Scenario: Solo, knife on a crab
+- **WHEN** one player offline hits a land crab
+- **THEN** a small star shows over the crab and is gone at once
+
+### Requirement: The drawn body squashes and stretches
+A player's drawn body SHALL squash on a hit, dip when an item it took reaches its hands, stretch when it sets off, settle when it stops and nod when thirst or hunger jumps up, each settling in about a quarter of a second about its feet line; a body standing still SHALL breathe one pixel, stepped. A body that swims, dives, lies, falls or is dragged SHALL be drawn at its own size. None of it changes the simulation.
+
+#### Scenario: A crab's pinch
+- **WHEN** a standing player loses 5 health
+- **THEN** the drawn body is squashed with its feet on their line, and back to its size within half a second
+
+#### Scenario: Solo pick-up
+- **WHEN** one player offline takes a coconut from the ground
+- **THEN** the body dips as the coconut reaches the hands
+
+### Requirement: A creature anticipates and recoils
+A creature's drawn sprite SHALL crouch as its windup grows, stretch when a windup from halfway or more is released, and squash when it is struck, about its feet line, on every peer from the synced windup and hit count.
+
+#### Scenario: A crab's bite
+- **WHEN** a raid crab's windup reaches 0.9 and then the bite goes
+- **THEN** it is drawn crouched, then stretched, then at its own size
+
+### Requirement: A bush rustles when walked into
+When a player walks or runs into a bush cell, the bush's front rows drawn over the body SHALL shake sideways by one pixel either way for about a third of a second and settle at the cell. A crouched or crawling player entering a bush SHALL not rustle it. None of it changes the simulation.
+
+#### Scenario: Solo, into the scrub
+- **WHEN** one player offline walks into a bush
+- **THEN** the leaves in front of them shake briefly and settle
+
+#### Scenario: Creeping in
+- **WHEN** the player crouches into a bush
+- **THEN** the bush does not move
+
+### Requirement: A running body kicks up dust
+A player's drawn body SHALL leave small sand puffs at its heels while its pose is RUN and it moves: two as it sets off, then one every 0.15 s, each rising and fading within 0.5 s where it was kicked up. Any other pose SHALL kick up none. None of it changes the simulation.
+
+#### Scenario: Solo sprint
+- **WHEN** one player offline runs along the beach
+- **THEN** puffs trail behind the heels, and none remain 0.5 s after the body stops
+
+#### Scenario: A careful walk
+- **WHEN** the player walks or crouches
+- **THEN** no dust is drawn
+
+### Requirement: Speech bubbles keep clear of each other
+A speech bubble that would cover an older one on screen SHALL move straight up until it is 2 px clear of every older bubble it covered; the older bubble keeps its place over its speaker. Bubbles that do not touch do not move. This holds for players', signs' and the coast guard's lines alike. With exactly 1 player, offline, the player's own lines keep clear of the coast guard's.
+
+#### Scenario: The thought and the loudhailer
+- **GIVEN** a solo run, offline, with exactly 1 player, swimming beside the patrol boat while it calls out
+- **WHEN** the player's own line shows over them
+- **THEN** it sits above the loudhailer's line and both can be read
+
+### Requirement: The pod swims beside its riders on the crossing
+
+On a dolphin route's crossing the dolphin pod SHALL be drawn beside the swimmers, under the riders, from the same frames its sighting uses, the pods out of step; on any other route it SHALL draw nothing. Drawing only: nothing in the simulation reads it.
+
+#### Scenario: A lone swimmer with the dolphins
+- **WHEN** one offline player crosses on the dolphin route
+- **THEN** the pod is drawn on both sides of them, under them
+- **AND** a raft crossing draws no pod
+
+### Requirement: Every creature is drawn from frames
+Every shipped creature that is not a weather or crossing boss proxy, a patrol boat or a shore soldier SHALL be drawn from its own sprite frames by its look, with an art entry of its own: the hutía, the stray dog, the fisherman's tied dog, the gull colony, the moray, the man o' war and the picúas included. A creature whose file has only a `drawn_shape` is still drawn from that shape by the mood until it has frames. Water creatures are cut at the water line with no shadow; land creatures stand on a drop shadow. The same holds with exactly 1 player, offline.
+
+#### Scenario: A solo player on a beach with the hutía, the dogs and the colony
+- **GIVEN** a single offline player and a hutía, a stray dog, a gull colony and a tied dog on a beach
+- **WHEN** they are drawn
+- **THEN** each plays `idle` from its own frames and the mood draws no shape for any of them
+
+#### Scenario: The water creatures' states
+- **GIVEN** a moray and a man o' war in the shallows
+- **WHEN** the moray hides, rises and sinks, and the man o' war rests after a sting
+- **THEN** they play `hidden`, `rise`, `sink` and `rest`, cut at the water line, with no shadow
+
+#### Scenario: A creature with only a shape
+- **GIVEN** a creature file with a `drawn_shape` and no frames
+- **WHEN** it is drawn
+- **THEN** its look shows nothing and the mood draws its shape
+
+### Requirement: Sleep and stir drawn from frames
+A sleeping creature SHALL play `sleep`, and a creature without a brain SHALL play its stir step (`rustle`, `alert`, `swarm`), each when its frames have that animation; sleep wins over the stir step, and a creature with a brain plays its state whatever its stir. The mood's marks still draw over the sprite. Every peer draws it from the synced values; a solo player sees the same.
+
+#### Scenario: A sleeping hutía and a stirred colony
+- **GIVEN** a hutía and a gull colony on a beach
+- **WHEN** the hutía falls asleep and the colony's stir rises from calm to swarm
+- **THEN** the hutía plays `sleep`, and the colony plays `idle`, `rustle`, `alert` and `swarm` in turn
+
+#### Scenario: A hungry dog stirred
+- **GIVEN** a stray dog in its hungry state whose stir stands at alert
+- **WHEN** it is drawn
+- **THEN** it plays `hungry`
+
+### Requirement: El Tigre reads as the boss
+El Tigre SHALL be drawn from frames of its own, not the reef shark's: larger than the reef shark's, with `idle`, `idle_up`, `idle_down`, `move_side`, `move_up`, `move_down` and a `strike` that plays once as it turns away, cut at the water line with no shadow.
+
+#### Scenario: El Tigre against the reef shark
+- **GIVEN** El Tigre and a reef shark
+- **WHEN** their frames are compared
+- **THEN** El Tigre's come from a different file, its idle frame is wider, and its art entry plays `strike` once on entering `retreat`
+
+### Requirement: Companions read as themselves
+Each companion SHALL be composed with a head part of their own that no player, soldier or other NPC look wears, and with a clothing ramp of the master palette that reads apart from the four slots, the soldiers' uniform and the other companions. The head SHALL show in every frame drawn of them: standing on an island, as the talk panel's portrait, seated on a crossing's deck, swimming beside it, downed and dead. No head carries an ethnic marker. Drawing only: the looks change no rule.
+
+#### Scenario: Papo by the wreck, solo
+- **GIVEN** one offline player on the island where Papo stands by the wreck
+- **WHEN** his figure is drawn and the player talks to him
+- **THEN** the figure shows every pixel of his own head part, and the talk panel's portrait is the same frame
+
+#### Scenario: Three companions on one crossing
+- **GIVEN** Papo, Dayana and El Chino aboard a crossing
+- **WHEN** they are drawn seated on the deck or swimming beside it
+- **THEN** each frame shows that companion's own head, and at least half of the pixels each head part draws differ from the other two companions' frames and from every player slot's frame in that pose
+
+#### Scenario: Apart from the slots
+- **WHEN** a companion's clothing ramp is compared with the four slot ramps, the soldiers' uniform and the other companions' ramps
+- **THEN** its highlight and base are no slot or uniform colour, and its base differs from every slot's mid tone and every other companion's base by at least 30° of hue or a contrast ratio of at least 1.3:1
+
+### Requirement: Companion heads from a recipe
+The companions' head parts SHALL be built from a text recipe of master palette colours by a tool that needs no pack. The pose rules SHALL make the walk, crouch, swim and lying cells, and every run SHALL write the same bytes.
+
+#### Scenario: The recipe rebuilds the heads
+- **WHEN** the tool runs twice from the recipe with no pack present
+- **THEN** both runs write the tracked head parts byte for byte
+
+### Requirement: World objects are drawn from frames
+The world objects a player walks up to and uses SHALL each be drawn from a sheet of its own with one still frame per look, built from hand sources by the structure builder and rimmed in the structures' dark outline tones: the fish trap, the drying rack, the bundle, the pot, the Ánimo set pieces, the chest, the domino box, the comité's porch, the bottle's wreck, the buried cache, the manual's stand and pages, the cave's crevice, the rite's flowers and the promise candle. Each picks its look from the state it already shows; the rack and the bundle draw one piece per item up to four. The frame stands on the object's ground line on whole pixels. Drawing never changes the object's state, and the same holds with exactly 1 player, offline.
+
+#### Scenario: A fish trap through a night
+- **GIVEN** a fish trap
+- **WHEN** it is empty, baited, holds one catch, holds three, and is robbed
+- **THEN** it draws `empty`, `baited`, `full`, `full_2` and `robbed`, each a frame of its own sheet
+
+#### Scenario: A rack with fish hung on it
+- **GIVEN** a drying rack with four slots
+- **WHEN** six pieces of fish are hung on it
+- **THEN** it draws the rack and four raw pieces, and four dried pieces once they dry
+
+#### Scenario: A solo player's camp
+- **GIVEN** a single offline player, a full trap, a rack with three fish, a locked domino box, a buried cache, a manual page and the bottle's wreck
+- **WHEN** they are drawn
+- **THEN** each draws a frame of its own sheet and none of their state changes
+
+### Requirement: Raft fittings and the sail are drawn as themselves
+Each fitting shown on a raft, beached or at sea, SHALL be drawn from its own frame of the raft fittings sheet (the toldo's tarp, the defensas' fenders, the clavazón's planks, the float drum and the stuffed tube), never from the icon of the item it is made from; a fender on the deck's right half is drawn mirrored. The tarp sail SHALL be drawn from a frame of the sail sheet for its state: set, furled or ripped, and nothing when the vessel has no sail or has sunk. Drawing never changes the raft, the crossing or the sail, and the same holds with exactly 1 player, offline.
+
+#### Scenario: A raft fitted for the crossing
+- **GIVEN** a beached raft with the toldo, the defensas, the clavazón, the drum and the stuffed tube
+- **WHEN** it is drawn
+- **THEN** it shows seven frames of the fittings sheet, the right fender mirrored, and no item icon
+
+#### Scenario: The sail through a squall
+- **GIVEN** a raft at sea with the tarp sail
+- **WHEN** the sail is set, then furled, then ripped
+- **THEN** the mast draws `set`, `furled` and `ripped` in turn
+
+#### Scenario: A solo crossing under sail
+- **GIVEN** a single offline player on a raft with the toldo, the defensas and the tarp sail
+- **WHEN** the crossing is drawn and the sail is furled
+- **THEN** the deck shows the tarp and two fenders, the mast draws the furled sail, and the sail, the integrity and the fittings are unchanged by drawing
+
+### Requirement: The title screen shows a raft
+The title screen SHALL show a raft silhouette under its sail on the sea, clear of the menu and the description panel and never taking a click, swapping between two frames of the raft on the swell. Swapping frames on one title screen never changes another's.
+
+#### Scenario: The raft bobs
+- **GIVEN** the title screen
+- **WHEN** its raft shows frame 0 and then frame 1
+- **THEN** its texture window moves from the first frame to the second and the image changes, while a second title screen still shows frame 0
+
+### Requirement: A companion's status drawn on its figure
+A companion status MAY name an overlay frame. While the status holds, every peer SHALL draw that frame over the companion's standing figure, flipped and laid down with it, and SHALL stop drawing it when the status ends. A companion's standing figure before it joins SHALL show the overlays of its initial statuses. Dayana's broken ankle (`tobillo`) SHALL draw her splint. Drawing only: no rule changes. Solo alternative: none needed.
+
+#### Scenario: Solo, the splint comes off with the cure
+- **GIVEN** exactly one offline player who meets Dayana standing with her broken ankle
+- **WHEN** she joins, and later the player splints her ankle with aloe and a rag
+- **THEN** her standing figure and then her companion figure show the splint, and after the cure it is gone
+
+#### Scenario: A client sees the same
+- **GIVEN** a host and a client, and Dayana with her broken ankle in the party
+- **WHEN** the host cures her
+- **THEN** the client's figure of her shows the splint before and not after
+
+#### Scenario: The splint sits on her leg
+- **WHEN** the splint frame is laid over her standing frame
+- **THEN** every pixel it draws is in the bottom rows of her legs and touches her figure, every colour is in the master palette, and its edges are black
+
+### Requirement: Status overlays from a recipe
+Companion status overlays SHALL be built from a text recipe of master palette colours by the companions' art tool, which needs no pack, and every run SHALL write the same bytes.
+
+#### Scenario: The recipe rebuilds the splint
+- **WHEN** the tool runs twice from the recipe
+- **THEN** both runs write the tracked splint byte for byte, and a colour outside the master palette writes nothing
+
+### Requirement: A companion's own clothes and signature item
+A companion MAY wear an outfit part and carry an item part of their own, which no player or other NPC SHALL wear. El Chino SHALL wear his tracksuit in his own shades, and Papo SHALL carry his flask at his hip, in every pose they are drawn in. Drawing only: no rule changes. Solo alternative: none needed.
+
+#### Scenario: Solo, Papo has his flask from the first meeting
+- **GIVEN** exactly one offline player on a reef where Papo stands by the wreck
+- **WHEN** the player meets him, talks to him, and he joins
+- **THEN** his standing figure, the talk panel's figure and his companion figure all show his flask at his hip
+
+#### Scenario: Solo, El Chino joins in his tracksuit
+- **GIVEN** exactly one offline player on a coast cay where El Chino stands
+- **WHEN** the player meets him and he joins
+- **THEN** his standing figure and his companion figure show his tracksuit with its white trim and sneakers
+
+#### Scenario: The tracksuit is not the uniform
+- **WHEN** El Chino is drawn in any pose
+- **THEN** none of the uniform's olive greens appears, his white trim and sneakers show, and almost every coloured pixel of the tracksuit differs from a soldier's figure at the same place
+
+#### Scenario: Every pose
+- **WHEN** Papo or El Chino is drawn standing (also the portrait), seated on the deck, swimming, downed or dead
+- **THEN** the frame shows every pixel of his flask, or his tracksuit in his own shades wherever his cap leaves it
+
+### Requirement: Item parts and recoloured parts from a recipe
+The companions' art tool SHALL build an item part from rows of palette keys, as it builds a head, and a recoloured part from a tracked outfit sheet and a colour map that keeps every unmapped colour. It SHALL refuse a map it cannot apply, write nothing when any entry is refused, and write the same bytes on every run.
+
+#### Scenario: The recipe rebuilds the tracksuit and the flask
+- **WHEN** the tool runs twice from the recipe
+- **THEN** both runs write the tracked tracksuit and flask byte for byte
+
+#### Scenario: The recolour keeps the cut
+- **WHEN** the tracksuit is compared with the uniform it is made from
+- **THEN** every texel has the same alpha, and only the mapped colours differ
+
+#### Scenario: A map it cannot apply writes nothing
+- **WHEN** a recolour maps a colour the source lacks, maps to a colour off the master palette, maps a colour to itself, or maps the black rim to white
+- **THEN** the tool refuses it, naming the part, and no file is written
+
+### Requirement: Palms lean in the trade wind
+While the sky's current or warned weather tells `PALMS_LEAN`, every palm SHALL be drawn with its crown leaning downwind about its trunk base (the weather's `wind_push`, else its `unsteered_drift`, else east), easing in from the weather's start and out over its end and swaying a little around the lean. Its coconuts and nest SHALL lean with it, and a perched gull SHALL stay on its nest. In any other weather a palm stands upright. Drawing only; the same with exactly 1 player, offline.
+
+#### Scenario: The brisa leans the palms east
+- **GIVEN** one offline player on an island with palms, in calm weather
+- **WHEN** the trade wind starts and blows for a few seconds
+- **THEN** every palm's crown leans east by about the tuning's lean, its coconuts and nest with it, and its trunk base has not moved
+
+#### Scenario: Upright again in calm
+- **GIVEN** palms leaning in the trade wind
+- **WHEN** the trade wind ends and calm follows
+- **THEN** every palm stands upright
+
+#### Scenario: Still air
+- **GIVEN** an island in calm weather or in a squall
+- **WHEN** its palms are drawn
+- **THEN** no palm leans
+
+#### Scenario: A gull on a leaning palm
+- **GIVEN** a gull perched on a nest palm
+- **WHEN** the palm leans in the trade wind
+- **THEN** the gull's feet stay on the palm's nest point and its synced position does not move
+
+#### Scenario: No sway with reduced flashes
+- **GIVEN** "Reducir destellos" on and the trade wind blowing
+- **WHEN** a palm is drawn at different moments
+- **THEN** it leans by the same amount each time
+
+### Requirement: A picked look
+A player with a picked look SHALL be drawn on every peer with that body, skin and hair, keeping the seat's outfit and clothing colour; a player without one is drawn in the seat's look. The host SHALL refuse a look off the lists (a companion's head, the olive cap, a skin row that doesn't exist) and draw the seat's look instead. Drawing only.
+
+#### Scenario: Every peer draws the same look
+- **GIVEN** a host and a client who picked looks in the lobby
+- **WHEN** the run starts
+- **THEN** both peers draw each player in their picked look
+
+#### Scenario: A look off the lists
+- **GIVEN** a join request whose look names a companion's head
+- **WHEN** the host spawns the player
+- **THEN** the player is drawn in the seat's look
+
+### Requirement: A swing shows what is swung
+When a player swings, every peer SHALL draw the item that was in their hand as the swing began sweeping with the swing's arc; a bare-hand swing SHALL draw the arc alone. Drawing only. Solo alternative: none needed.
+
+#### Scenario: Solo, a spear swing
+- **GIVEN** exactly one offline player holding a spear
+- **WHEN** they swing
+- **THEN** the swing drawn on them carries the spear's icon, moving through the arc
+
+#### Scenario: A bare hand
+- **WHEN** a player with nothing in hand swings
+- **THEN** only the arc is drawn

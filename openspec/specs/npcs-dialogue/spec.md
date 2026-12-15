@@ -513,7 +513,7 @@ The host SHALL walk a companion after the nearest living player on its island al
 - **THEN** Papo stays on the island
 
 ### Requirement: Papo's flask
-Papo's thirst SHALL drain at the players' base rate ×1.5. At or under thirst 60 he takes a swig from his flask, at 0 thirst he loses health, and at 0 health he dies and lies where he fell. A player holding something his flask takes (rain, still or well water, a coconut, suero, rum) SHALL get a prompt to fill it, and the hold pours one unit in. While the flask holds a drink he keeps players near him company. While it is dry he sinks the Ánimo of every player within 6 tiles by 0.1 a second.
+A companion MAY carry a flask (Papo 100 units, Dayana and El Chino 60), full when it joins. Papo's thirst SHALL drain at the players' base rate ×1.5, the others' at the base rate. At or under thirst 60 a companion takes a 20-unit swig from its flask, at 0 thirst it loses health, and at 0 health it dies and lies where it fell. A player holding something its flask takes (rain, still or well water, a coconut, suero; rum only for Papo) SHALL get a prompt to fill it, and the hold pours one unit in, never past the flask's size. A flask MAY carry a full and a dry aura: while Papo's flask holds a drink he keeps players near him company, and while it is dry he sinks the Ánimo of every player within 6 tiles by 0.1 a second. A flask with no aura of its own SHALL leave the companion's own aura on (Dayana's and El Chino's company), and a fear aura SHALL still come first. A dry flask SHALL make the badge say "El pomo vacío" unless thirst is at or under its line.
 
 #### Scenario: A dry flask
 - **GIVEN** one offline player beside Papo, whose flask is empty
@@ -524,6 +524,21 @@ Papo's thirst SHALL drain at the players' base rate ×1.5. At or under thirst 60
 - **GIVEN** one offline player holding a cup of rain beside Papo with a dry flask
 - **WHEN** they hold interact on him
 - **THEN** the cup is gone and his flask is half full
+
+#### Scenario: Dayana drinks the cup she is handed
+- **GIVEN** one offline player holding a cup of rain beside Dayana, whose flask is dry and whose thirst is 30
+- **WHEN** they hold interact on her
+- **THEN** the prompt read "Darle agua a Dayana", the cup is gone, she drinks from the flask until her thirst is over 60, and she still keeps the player company
+
+#### Scenario: A full flask outlasts the old clock
+- **GIVEN** Dayana or El Chino with a full flask and no water handed over
+- **WHEN** 1,250 seconds pass
+- **THEN** they are alive, where a dry flask would have killed them
+
+#### Scenario: A full flask takes no more
+- **GIVEN** one offline player holding a coconut beside Dayana, whose flask is full
+- **WHEN** they hold interact on her
+- **THEN** the prompt does not offer water, the coconut stays in hand and she says her flask is full
 
 ### Requirement: Papo's skill
 A raft built, fitted or mended by a player within 4 tiles of a living Papo SHALL take half its time, on the host and in every peer's progress ring. The wreck's bailing hold SHALL also take half its time while he stands within 4 tiles of the launch.
@@ -1405,3 +1420,292 @@ A companion that boards a route SHALL call out the next line of its dialogue sta
 - **GIVEN** a 1-player run, offline, with Tomás joined on his reef cay, both beside the ready almendrón
 - **WHEN** the player starts it
 - **THEN** Tomás rides along and calls out his almendrón line
+
+### Requirement: A standing NPC never stands on scenery
+When the host chooses the cell of a standing NPC, and when a role chooses a free cell for a box, a sign or a pick-up, a cell that holds scenery (the island's decor, such as a starter POI's ghost net or haul-out) SHALL count as taken, like the palms, the pick-ups and the raft site. Solo alternative: none needed.
+
+#### Scenario: Papo beside the rollers
+- **GIVEN** a generated reef whose launch lies on the water beside the haul-out
+- **WHEN** the host stands Papo beside the launch
+- **THEN** Papo stands on a dry cell within 3 tiles of the haul-out that is not the haul-out's own cell
+
+### Requirement: Doctor Alfredo on the rocks
+Doctor Alfredo SHALL stand on island 5 or 6, a reef cay, when the companion lot picks him (chance 0.2), on the free rock cell nearest the landing that a player can walk to, at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. He SHALL not run. His lines, rule, skills, need and ending roles SHALL be data (`npcs/alfredo.tres`, `dialogue/alfredo_*.tres`).
+
+#### Scenario: A lone balsero meets him
+- **GIVEN** one offline player on his reef cay in a run whose lot picked him
+- **WHEN** they talk to the old man on the rocks
+- **THEN** they hear his greeting and his warning about his heart, and he walks after them
+
+### Requirement: The médico
+A night's rest beside Doctor Alfredo SHALL heal 60 health, twice Dayana's. While a living companion with IDENTIFY_PLANTS stands within its skill range of a player, that player's item card SHALL show an unknown plant's notes and drop its unknown note, on every peer, read from the synced bodies.
+
+#### Scenario: The manzanillo
+- **GIVEN** one offline player holding a manzanillo
+- **WHEN** they read its card beside the doctor, and then twenty tiles from him
+- **THEN** the first card says what it is and the second does not
+
+### Requirement: The daily pill
+A companion with a daily item SHALL carry a count of it (`doses` in the state contract: an int; absent means none), synced to every peer; Doctor Alfredo SHALL join with 3 `pastillas_vencidas` and hold at most 7. At each dawn ashore with the party the host SHALL take one, or with none take 20 health; while it has none it SHALL not heal by itself and its badge SHALL say "Sin pastillas". A player holding the item SHALL hand one over through its talk point. Mirta and Tito SHALL sell the pills.
+
+#### Scenario: Out of pills
+- **GIVEN** one offline player with the doctor and no pills left
+- **WHEN** dawn comes
+- **THEN** he loses 20 health, says so, and his badge asks for pills
+
+#### Scenario: The client hands them over
+- **GIVEN** a host and a client, and the client's player holding expired pills beside the doctor
+- **WHEN** they talk to him
+- **THEN** the host takes one and every peer sees his count rise
+
+### Requirement: No long swim
+A companion SHALL refuse a swimmers' route whose swim (its shortest length at the crossing's scroll) is longer than its longest swim; Doctor Alfredo's is 20 tiles, so he refuses the binoculars swim and the dolphins.
+
+#### Scenario: The binoculars swim
+- **GIVEN** one offline player with the doctor beside them
+- **WHEN** they launch the binoculars swim
+- **THEN** the launch prompt named him, he calls out his refusal and he stays
+
+### Requirement: Marisol under the palm
+Marisol SHALL stand on island 1, the sandbar, when the companion lot picks her (chance 0.25), on the free dry cell nearest the island's last palm that a player can walk to; an island with no palm SHALL use the landing rule. The first talk SHALL play her greeting and joining lines and she SHALL join the party. Her thirst SHALL drain at 1.5 times the players' rate. Her lines, rule, needs and ending roles SHALL be data (`npcs/marisol.tres`).
+
+#### Scenario: A lone balsera meets her
+- **GIVEN** one offline player on the sandbar in a run whose lot picked her
+- **WHEN** they talk to the woman under the palm
+- **THEN** they hear her greeting and her warning that she cannot swim, and she walks after them
+
+### Requirement: Marisol rides only what floats under her
+A companion SHALL refuse a route whose vessel is not on its list, or a swimmers' route when it cannot swim; Marisol's list SHALL be the raft, the boat and the car. When a launch leaves a companion that stands within the boarding radius because it refuses that vessel, every peer SHALL see it call out its `refuse_vessel` line, and the launch prompt SHALL name it as staying.
+
+#### Scenario: The dolphins
+- **GIVEN** one offline player with Marisol beside them
+- **WHEN** they launch on the dolphins
+- **THEN** she calls out that she will not ride them, and she stays
+
+### Requirement: A broken vessel and a companion who cannot swim
+When a companion that cannot swim, or must be carried, lands from a crossing whose vessel broke, the host SHALL count what could hold it up: a broken raft's inner tubes that no rider clung to, and each living rider wearing a float of their own. Companions of that crossing SHALL take them one each in the order they joined; one left with none SHALL drown at sea.
+
+#### Scenario: One tube to spare
+- **GIVEN** a lone player and Marisol on a raft that broke with one inner tube left over
+- **WHEN** the next island loads
+- **THEN** she lands beside the player
+
+#### Scenario: Nothing left
+- **GIVEN** a lone player and Marisol on a raft that broke with no tube left over and no float worn
+- **WHEN** the next island loads
+- **THEN** she is dead, and her ending role is the one for a lost companion
+
+### Requirement: The captain softens toward Marisol
+A whole-party capture scene SHALL open, once a run, with the captain softening when Marisol travels with the party (`companion_marisol_alive`): he sees she is pregnant, she speaks, and he releases the party at the next island with nothing taken, writing in formal Spanish that the boat was empty. It SHALL set `captura_previa` and `captura_marisol`, and a later capture SHALL play as before.
+
+#### Scenario: The first capture with her
+- **GIVEN** one offline player with Marisol caught by a squad
+- **WHEN** the scene plays
+- **THEN** the captain lets them go, the party lands on the next island and Marisol stands there with them
+
+#### Scenario: The second capture
+- **GIVEN** a party that was let go once for Marisol
+- **WHEN** it is caught again
+- **THEN** the scene opens with the captain remembering them and plays its check
+
+### Requirement: Companions go with a capture's outcome
+When a capture's outcome moves the whole party (a release at the next island or a restart on the previous one), every living companion on the island SHALL go with it and land beside the first living player, instead of being left behind.
+
+#### Scenario: Released together
+- **GIVEN** a host and a client whose party has a companion, caught by a squad and released
+- **WHEN** the next island loads on both peers
+- **THEN** the companion's body stands there on both peers
+
+### Requirement: Leaving Marisol behind
+When the party leaves behind a companion whose block has a `left_behind_morale`, every living player's morale SHALL change by it once; Marisol's is -15.
+
+#### Scenario: The lone player leaves her
+- **GIVEN** one offline player at 80 morale with Marisol
+- **WHEN** they launch on a route that leaves her
+- **THEN** their morale is 65
+
+### Requirement: Tania by the observation post
+Tania SHALL stand on island 2, the coast cay, when the companion lot picks her (chance 0.35), on the free dry cell nearest the island's hut (the observation post) that a player can walk to from the landing, at most once a run. A spawn rule MAY ask to stand by the hut; an island with no hut SHALL use the landing rule. The first talk SHALL play her greeting and joining lines and she SHALL join the party. Her lines, spawn rule, skills, need and ending roles SHALL be data (`resources/npcs/tania.tres`, `dialogue/tania_*.tres`).
+
+#### Scenario: A lone balsero meets her
+- **GIVEN** one offline player on the coast cay in a run whose lot picked her
+- **WHEN** they talk to the woman by the post
+- **THEN** they hear her greeting and her warning that she will not be captured, and she walks after them
+
+### Requirement: Tania reads the patrol's log
+A companion with PREDICT_PATROL_LOOP and no need SHALL show on its badge, on every peer, the seconds until the next patrol boat of its island is in sight ("Lancha en 1:20"), or that it is here ("La lancha 'tá aquí"), read from the boats' synced clock, state and vigilance; with no boat, nothing. A talk with it while a boat patrols SHALL play its `forecast_soon` lines when the boat is 45 s or less away, else its `forecast_later` lines.
+
+#### Scenario: The launch away for half a minute
+- **GIVEN** one offline player with Tania and a boat 30 s from its next pass
+- **WHEN** the badges refresh
+- **THEN** her badge says "Lancha en 0:30" and a talk warns that it comes soon
+
+### Requirement: Found texts at twice the rate
+While a living companion with a TEXT_FIND_RATE factor travels with the party, each found page SHALL be laid on its islands times that factor (rounded up; the best factor of the party).
+
+#### Scenario: A second page
+- **GIVEN** one offline player with Tania, and the caulking page already laid on one island
+- **WHEN** a reef island with the empty raft loads
+- **THEN** the page is laid there too
+
+### Requirement: Tania will not be captured
+While a patrol's squad rows in or stands ashore on its island, a companion that flees squads SHALL, decided by the host, run into the nearest water (shallows first) and stay there, losing 1 health a second, until a player talks it back; talked back, it SHALL stay out for the rest of that landing. The companion state contract SHALL carry `fled` (a bool; absent means not fled; any other type is no companion), synced to every peer. While fled its badge SHALL say "Se tiró al agua" before any other need but gone, and it SHALL board no route.
+
+#### Scenario: The squad lands
+- **GIVEN** one offline player with Tania when a squad rows in
+- **WHEN** the host steps
+- **THEN** she runs into the water, her health falls, her badge says "Se tiró al agua" and a raft now would leave her
+
+#### Scenario: Fetched
+- **GIVEN** Tania in the water while the squad is ashore
+- **WHEN** the lone player wades out and talks to her
+- **THEN** she comes out and does not run again until the next landing
+
+#### Scenario: The client sees her flee
+- **GIVEN** a host and a client, and a squad rowing in on the host
+- **WHEN** the host steps
+- **THEN** the client's badge shows her in the water without the client deciding it
+
+### Requirement: El Viejo Tomás at the empty raft
+El Viejo Tomás SHALL stand at the reef's empty raft on island 3, 4 or 5 when the companion lot picks him (chance 0.2), at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. He SHALL walk at half speed and drink 1.3 times a companion's thirst. His lines, rule, skill, need and ending roles SHALL be data (`npcs/tomas.tres`, `dialogue/tomas_*.tres`).
+
+#### Scenario: A lone balsero meets him
+- **GIVEN** one offline player on his reef cay in a run whose lot picked him
+- **WHEN** they talk to the old man at the empty raft
+- **THEN** they hear his greeting, which starts with a year, and he walks after them
+
+### Requirement: He knows every way off
+When a companion with REVEAL_ROUTES_ON_ARRIVAL joins on an island or lands with the party, the host SHALL mark every route the island offers as discovered, and the companion SHALL call out the routes it revealed by name on every peer, in that peer's locale. Nothing SHALL be called when no route was hidden.
+
+#### Scenario: The client hears the routes
+- **GIVEN** a host and a client on an island whose binoculars swim is hidden
+- **WHEN** the client's player talks Tomás into the party
+- **THEN** the host knows the swim and the client hears him name it
+
+### Requirement: Ni muerto
+Tomás SHALL ride only the boat, the turtle, the dolphins and the car; a raft, a board or a swim SHALL be refused with his refusal line, and a raft that leaves without him SHALL leave him behind.
+
+#### Scenario: The raft
+- **GIVEN** one offline player with Tomás beside them
+- **WHEN** they launch the raft
+- **THEN** the launch prompt named him, he says "Ni muerto." and he is left behind
+
+### Requirement: He asks to stay
+A companion with a stay status SHALL take it on reaching the journey's last island, once a run, and ask to stay; while it holds it, it SHALL not walk or board and its badge SHALL say "Se quiere quedar". A talk SHALL insist: the status goes and every living player loses the companion's insist morale (Tomás: 20). A route that takes the last living players off the island while it holds the status SHALL let it stay (STAYED, `companion_<id>_stayed`), with no morale cost.
+
+#### Scenario: Insisting
+- **GIVEN** one offline player with Tomás on the last island, asking to stay
+- **WHEN** they talk to him
+- **THEN** they lose 20 morale and he boards the boat with them
+
+#### Scenario: Letting him stay
+- **GIVEN** one offline player with Tomás on the last island, asking to stay
+- **WHEN** they leave by boat without insisting
+- **THEN** he waves them off and his fate is STAYED on every peer
+
+### Requirement: Yusnavy on the rocks of a reef cay
+Yusnavy SHALL stand on the reef cay of islands 4 to 5 that the companion lot picks for him (chance 0.35), on the nearest rock cell a player can walk to from the landing, at most once a run. The first talk SHALL play his greeting and joining lines and he SHALL join the party. His lines, spawn rule, skill, status and ending roles SHALL be data (`resources/npcs/yusnavy.tres`, `dialogue/yusnavy_*.tres`).
+
+#### Scenario: A lone balsero meets him
+- **GIVEN** one offline player on the reef cay the lot picked for him
+- **WHEN** they talk to the man on the rocks
+- **THEN** they hear his greeting and his offer of stones and the rope, and he walks after them
+
+### Requirement: Yusnavy's arm
+A companion with a stone range SHALL, decided by the host each step, throw a stone at the nearest creature within that range that can be struck and is on to someone, at most once per its stone period, for its stone damage times its THROWN_DAMAGE factor (Yusnavy: 6 tiles, every 2.5 s, 1 x 3). A companion with ROPE_THROW SHALL haul the nearest living player in the water within its ability range (Yusnavy: 10 tiles) who is out of breath or chased by a creature onto the free dry cell nearest it, at most once per its rope cooldown (10 s). Each throw SHALL show one of its lines over it on every peer. Neither SHALL act while an active status turns its skills off, nor once it is dead.
+
+#### Scenario: A crab goes for the lone player
+- **GIVEN** one offline player with Yusnavy and a crab that goes for them within 6 tiles of him
+- **WHEN** the host steps
+- **THEN** the crab takes 3, and a second stone 2.5 s later kills it
+
+#### Scenario: Out of breath in the water
+- **GIVEN** one offline player out of breath in the water 6 tiles from Yusnavy
+- **WHEN** the host steps
+- **THEN** the player stands on dry ground beside him
+
+#### Scenario: The client is hauled by the host
+- **GIVEN** a host and a client, and the client's player out of breath in the water near Yusnavy
+- **WHEN** the host steps
+- **THEN** the host hauls it ashore and the client's own body follows
+
+### Requirement: A night's rest for a companion
+A crossing whose riders swim for more than a companion's swim line (Yusnavy: 20 tiles; the swim's length is the route's shortest duration times the crossing's scroll and the route's speed) SHALL give it its injury status on landing (Yusnavy: `brazo`, which turns his skills off). A status cured by a night's rest SHALL leave a companion at the first dawn after it was ashore with the party from nightfall; landing during the night SHALL NOT count. While such a status is active the companion's badge SHALL say it needs a night ("Necesita una noche") and a talk SHALL play its `rest_needed` lines.
+
+#### Scenario: A swim and a night ashore
+- **GIVEN** one offline player who swims a crossing with Yusnavy
+- **WHEN** they land
+- **THEN** his arm is sore, he throws nothing and his badge says "Necesita una noche", until the dawn after a night ashore
+
+### Requirement: At most three companions a run
+At most 3 companions SHALL stand in a run, Papo's wreck counted: a companion that has not stood yet this run SHALL stand only while fewer than 3 have.
+
+#### Scenario: The wreck after three
+- **GIVEN** a run in which three companions have already stood
+- **WHEN** an island with the wreck loads
+- **THEN** Papo does not stand
+
+### Requirement: A talk state's variants
+A dialogue MAY hold several entries of one state name, each with `conditions` and a `priority`. For the player who talks, the host SHALL play the highest-priority entry whose conditions hold for them; an entry with no conditions always holds, a tie goes to the first in the file, and with no player only the plain entries hold. A variant MAY reuse another entry's lines. The host SHALL send the chosen line ids to the talker's peer, as before. Solo alternative: none needed.
+
+#### Scenario: The highest variant that holds
+- **GIVEN** a state with a plain entry, a variant for Pescadores at priority 2, a variant for Médicos at priority 1 and another Pescador variant at priority 2 after the first
+- **WHEN** a Médico talks, then a Pescador talks, then a player of another background talks, then the state is read with no player
+- **THEN** the Médico hears the Médico variant, the Pescador the first Pescador variant, and the other player and the read with no player the plain entry
+
+#### Scenario: Ramón's greeting has one variant
+- **GIVEN** Ramón's dialogue
+- **WHEN** its `greet` entries are read
+- **THEN** there is the plain one and one variant gated by the run flag `rode_with_ramon` (escape-routes "Ramón remembers the trip"), which reuses his two lines about the blue raft
+
+#### Scenario: Every other talk is unchanged
+- **GIVEN** any NPC dialogue but Ramón's, none of which has conditions
+- **WHEN** its states are played
+- **THEN** each plays its only entry, as before
+
+### Requirement: Companions and the board
+No companion SHALL board a board route: a board carries only the player who rigged it. A companion standing by that refuses the vessel SHALL call out its refusal for that route (`refuse_<route id>`) when its dialogue has lines for it, else its general refusal; Tomás and Marisol have lines for the board. The same holds with exactly 1 player.
+
+#### Scenario: Marisol stays ashore
+- **GIVEN** a solo player with Marisol beside them on the sandbar and a rigged board in the trade wind
+- **WHEN** the player leaves on the board
+- **THEN** Marisol calls out her board refusal and is left behind
+
+#### Scenario: Tomás stays ashore
+- **GIVEN** a solo player with Tomás beside them on his reef cay and a rigged board in the trade wind
+- **WHEN** the player leaves on the board
+- **THEN** Tomás calls out his board refusal and is left behind
+
+### Requirement: A skipper talks at his moored boat
+An NPC standing beside the carrier of a route he carries on that island SHALL talk from states named after the route: `<route>_greet` on a player's first talk with him there, `<route>_ready` while the talker meets the route's requirements, `<route>_chat` otherwise. Who met him at the boat SHALL be kept apart from his ordinary talk. When his boat sails he SHALL leave the island with it, on every peer. Solo alternative: none needed.
+
+#### Scenario: Ramón at the cove, then on the reef
+- **GIVEN** exactly one offline player who talked to Ramón at his boat in the cove and then rode it
+- **WHEN** they talk to him by his traps on the first reef
+- **THEN** he greets them by the trip and offers the trap favour, as at a first meeting
+
+#### Scenario: He says when the price is in hand
+- **GIVEN** a player who met Ramón at his boat
+- **WHEN** they talk to him again carrying three nails
+- **THEN** he says his ready line instead of his chat: by day to wait for the dark, at night to climb aboard
+
+### Requirement: An NPC rule may name a handmade island
+An NPC's spawn rule SHALL be able to name handmade islands (`layout_ids`) beside chains (`chain_ids`); the rule holds on an island either list names, and on any island when both are empty. The content check SHALL refuse a name that is not an island.
+
+#### Scenario: Ramón's cove rule
+- **GIVEN** Ramón's rule that names the coast cay, island 2 and La Esperanza II
+- **WHEN** the coast cay is island 2 and offers the boat
+- **THEN** the rule holds there, and on no reef and no other island
+
+### Requirement: Clean variants of swearing lines
+Every shipped dialogue line and found text whose Spanish or English holds a swear word SHALL carry a hand-written clean variant in the same language that holds none. No other shipped text field (descriptions, tuning lines, signs) SHALL hold a swear word. A line with no clean variant shows its normal text in both settings.
+
+#### Scenario: A swearing line ships with its clean form
+- **GIVEN** the shipped content
+- **WHEN** every line and found text is scanned for the word list
+- **THEN** each one that swears has a clean variant that does not
+
+#### Scenario: A description never swears
+- **GIVEN** the shipped content
+- **WHEN** every field with no clean variant is scanned
+- **THEN** none holds a swear word

@@ -1206,3 +1206,50 @@ A bolt that strikes a player (weather-daynight "Stay low") SHALL take the hazard
 #### Scenario: Lines of its own
 - **WHEN** the death one-liners are read
 - **THEN** the cause `lightning` has at least two lines of its own, in Spanish and English
+
+### Requirement: Stung
+The STUNG status SHALL last `stung_s` after the latest sting, drain thirst `stung_thirst_factor` times as fast while it lasts, and show "Picao" on the meters panel.
+
+#### Scenario: A sting
+- **WHEN** a player is stung
+- **THEN** "Picao" shows, thirst drains 1.5 times as fast, and both end 30 s later
+
+#### Scenario: Solo
+- **WHEN** one player offline is stung
+- **THEN** the same happens
+
+### Requirement: Floats can be read
+A change float SHALL show whole, outline included, for the first 60% of its 1.4 s, then fade out, and SHALL rise fastest at first and slow down (ease-out).
+
+#### Scenario: Halfway
+- **WHEN** a float is halfway through its time
+- **THEN** it is fully opaque and has made three quarters of its rise
+
+### Requirement: Poison and burns drain health
+While a player is poisoned or burnt by an item (crafting-inventory "Harm from items"), the host SHALL take the effect's health evenly over its time, every tick, so the loss is a drain and not a hit. Like bleeding, it never takes the last point: at 1 health or less it takes nothing, so it never downs or kills and names no cause of death. Starting it again while it is on starts its time again; a cure ends it and its drain at once; when its time is up it ends on its own. Solo the same, offline.
+
+#### Scenario: Poison at low health
+- **GIVEN** a solo player, offline, at 5 health
+- **WHEN** they are poisoned by canned meat and 40 s pass
+- **THEN** they have 1 health and are neither down nor dead
+
+#### Scenario: The guao's burn
+- **GIVEN** a solo player at 100 health
+- **WHEN** they pick up a guao and 10 s pass
+- **THEN** they are burnt and have 95 health; sábila ends the burn
+
+### Requirement: Speech stays sharp under the sunstroke blur
+While the sunstroke blur is on the local player's screen, every speech bubble on screen (a meter voice, a quick-chat phrase, a sign, a loudhailer line), up to eight at once, SHALL be drawn unblurred: the blur leaves the bubble's plate and tail, grown by 1 px, as it is. When the blur is off, or a bubble goes, nothing is cut out. Drawing only; with exactly 1 player, offline, the same.
+
+#### Scenario: A solo player reads the meter voice under sunstroke
+- **GIVEN** a solo player, offline, with sunstroke, and a meter voice's bubble over them
+- **WHEN** the screen is drawn
+- **THEN** the screen is blurred except the bubble's plate and tail, which stay sharp
+
+### Requirement: Every status row has an icon
+Each status row in the meters window SHALL show a 7×7 icon beside its word: Insolación's sun and Sangrando's drop from their art files, Mojao's drop, Picao's man o' war, Envenenao's skull and Quemao's flame drawn from pixels in the HUD's outline and the row's own colour. Drawing only; with exactly 1 player, offline, the same.
+
+#### Scenario: Stung, poisoned and burnt
+- **GIVEN** a solo player, offline, stung by a man o' war, poisoned by bad food and burnt by the guao
+- **WHEN** the meters window is drawn
+- **THEN** the Picao, Envenenao and Quemao rows each show their icon in the row's colour
