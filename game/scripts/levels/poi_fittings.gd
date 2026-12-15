@@ -6,14 +6,16 @@ extends RefCounted
 ## data, never its id: a POI whose water is drawn (PoiData.is_drawn_water: seconds per cup, or la-cantera
 ## a capacity on a standing POI, or el-hotel any standing POI with water: the resort's pool) gets a Well;
 ## a POI with a vantage gets a Lookout; el-hoyo-azul: a POI that asks for dives with a prize (the blue
-## hole) gets a HoleDive. A standing POI that names none of these stands only as scenery (its decor
-## look). Adding a well, a lookout or a dive to another chain is a data change.
+## hole) gets a HoleDive; el-apagon: a POI that names a generator (the resort's generator shed) gets a
+## Generator. A standing POI that names none of these stands only as scenery (its decor look). Adding a
+## well, a lookout, a dive or a generator to another chain is a data change.
 
 
 ## Stands the fittings of `built`'s standing POIs in `session`; the nodes added, in order.
 ## el-faro-apagado: a well whose POI id is in `broken_ids` (the island's chain variant lists it:
-## ChainVariants.broken_poi_ids) starts broken.
-static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = []) -> Array[Node]:
+## ChainVariants.broken_poi_ids) starts broken. el-apagon: a generator rolls its apagón for the island
+## number `journey_index` (1-based, SandbarIsland's) of the run.
+static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentCatalog = null, broken_ids: Array[StringName] = [], journey_index: int = 1) -> Array[Node]:
 	var content: ContentCatalog = catalog if catalog != null else GameState.content
 	var placed: Array[Node] = []
 	var ids: Array[String] = []
@@ -46,6 +48,13 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			session.add_child(dive)
 			dive.setup(session, poi, built, built.poi_cells[StringName(id)])
 			placed.append(dive)
+		if poi.generator != null:
+			var generator := Generator.new()
+			generator.name = Generator.NAME_PREFIX + id
+			generator.position = at
+			session.add_child(generator)
+			generator.setup(session, poi, built, journey_index)
+			placed.append(generator)
 	return placed
 
 

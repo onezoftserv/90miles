@@ -38,6 +38,10 @@ extends Node
 ## without the living-room raft (--variant=coast_cay:caserio --set-piece=balsa_en_la_sala:1); each
 ## run also prints a "RUNBOT set_pieces ..." line: the sites that stood, those closed and the set-piece
 ## panels the host's HUD opened (no bot rule uses one).
+## el-apagon: each run also prints a "RUNBOT generators ..." line: the generators that stood (the
+## resort's) and their starts, cuts and fixes (no bot rule starts one). A --set value of null clears
+## an object field, so a band compares the resort without its generator:
+## --set=res://resources/pois/planta_electrica.tres:generator=null.
 
 var seeds: int = 5
 var from: int = 1
@@ -141,8 +145,10 @@ func _override(spec: String) -> void:
 		return
 	var resource: Resource = load(spec.substr(0, colon))
 	var steps: PackedStringArray = spec.substr(colon + 1, eq - colon - 1).split("/")
-	var value: Variant = str_to_var(spec.substr(eq + 1))
-	if resource == null or value == null:
+	# el-apagon: the word null clears an object field (str_to_var reads anything it cannot as null).
+	var text: String = spec.substr(eq + 1)
+	var value: Variant = null if text == "null" else str_to_var(text)
+	if resource == null or (value == null and text != "null"):
 		push_error("--set: no such resource, or a value str_to_var cannot read: %s" % spec)
 		return
 	_kept.append(resource)
@@ -216,6 +222,8 @@ func _main() -> void:
 				print("RUNBOT bull seed=%d players=%d sharks=%d circles=%d strikes=%d escapes=%d" % [run_seed, party, int(bull.get("sharks", 0)), int(bull.get("circles", 0)), int(bull.get("strikes", 0)), int(bull.get("escapes", 0))])
 				var pieces: Dictionary = report.get("set_pieces", {})
 				print("RUNBOT set_pieces seed=%d players=%d stood=%d closed=%d panels=%d" % [run_seed, party, int(pieces.get("stood", 0)), int(pieces.get("closed", 0)), int(pieces.get("panels", 0))])
+				var plants: Dictionary = report.get("generators", {})
+				print("RUNBOT generators seed=%d players=%d stood=%d starts=%d cuts=%d fixes=%d" % [run_seed, party, int(plants.get("stood", 0)), int(plants.get("starts", 0)), int(plants.get("cuts", 0)), int(plants.get("fixes", 0))])
 				if verbose:
 					for stop: Dictionary in report["stops"]:
 						print(RunBotTable.stop_line(stop))

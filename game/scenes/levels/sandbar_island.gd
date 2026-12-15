@@ -224,7 +224,8 @@ func furnish(session: CoopSession) -> void:
 	# el-faro (island-generation "POI fittings"): the wells and lookouts of the standing POIs;
 	# el-hoyo-azul: a hole's dives.
 	# el-faro-apagado: those the island's chain variant lists stand broken (the dark lighthouse's well).
-	PoiFittings.furnish(session, built, null, ChainVariants.broken_poi_ids(layout))
+	# el-apagon: a generator (the resort's), its apagón rolled for this island of the run.
+	PoiFittings.furnish(session, built, null, ChainVariants.broken_poi_ids(layout), journey_index)
 	_place_palm_sync()
 	# cocos-al-viento: the keeper of the coconuts the squall's gusts shake down (it lays nothing here).
 	CocoDrops.furnish(session, palms, built.palms, built.terrain, journey_index)

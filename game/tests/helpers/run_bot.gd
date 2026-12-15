@@ -353,6 +353,9 @@ var _bull_circled: Dictionary[int, bool] = {}
 # set-piece panels the host's HUD opened (no bot rule uses one: a press there is a stray).
 var _set_pieces: Dictionary[int, bool] = {}
 var _set_piece_panels: int = 0
+## el-apagon: the generators that stood this run (instance id -> [starts, cuts, fixes], the host's
+## counters); no bot rule starts one, so a start is news.
+var _generators: Dictionary[int, Array] = {}
 # el-faro: the offer the "random" heading drew at each fork, by the stop's index.
 var _random_heading: Dictionary[int, StringName] = {}
 var _next_frame_s: float = 0.0
@@ -569,7 +572,7 @@ func _finish() -> void:
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(),
 	}
 
 
@@ -883,6 +886,7 @@ func _ashore() -> void:
 		_watch_dogs()
 		_watch_bulls()
 		_watch_set_pieces()
+		_watch_generators()
 		for agent: Agent in agents:
 			_drive(agent, raid)
 		# The capture scene's lines hold on real frames, which the bot's clock outruns: it presses
@@ -3299,6 +3303,31 @@ func _set_piece_report() -> Dictionary:
 	for shut: bool in _set_pieces.values():
 		closed += 1 if shut else 0
 	return {"stood": _set_pieces.size(), "closed": closed, "panels": _set_piece_panels}
+
+
+# --- el-apagon: the resort's generator -----------------------------------------------------------
+
+# Every bot keeps the run's generators' counters (no bot rule starts one, so a start is news).
+func _watch_generators() -> void:
+	for node: Node in session.get_children():
+		var generator := node as Generator
+		if generator == null or generator.is_queued_for_deletion():
+			continue
+		var was: Array = _generators.get(generator.get_instance_id(), [0, 0, 0])
+		var now: Array = [generator.starts, generator.cuts, generator.fixes]
+		if now != was:
+			_note("generator %s starts %d cuts %d fixes %d" % [generator.name, now[0], now[1], now[2]])
+		_generators[generator.get_instance_id()] = now
+
+
+# The run's generators: how many stood, and their starts, cuts and fixes.
+func _generator_report() -> Dictionary:
+	var out: Dictionary = {"stood": _generators.size(), "starts": 0, "cuts": 0, "fixes": 0}
+	for counts: Array in _generators.values():
+		out["starts"] += int(counts[0])
+		out["cuts"] += int(counts[1])
+		out["fixes"] += int(counts[2])
+	return out
 
 
 # --- el-ciclon: the storm key's hurricane --------------------------------------------------------

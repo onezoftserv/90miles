@@ -53,6 +53,9 @@ enum Kind {
 	START_FIGHT,
 	MULTIPLY_MODIFIER,
 	RESPAWN_RESOURCES,
+	## el-apagon (island-generation "El apagón"): the lights of the place a set piece anchors at go out
+	## until fixed: a set piece anchored at a POI with a generator (the resort's generator shed) cuts that
+	## generator. Interpreted by the generator (Generator), not by EffectApplier.
 	LIGHTS_OUT,
 	NPC_DIVE_DROP_RIDERS,
 	NPC_FLEE_TO_WATER,
