@@ -179,3 +179,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: dron.png (48x16, two 24x16 frames: a white quadcopter from above with a red lamp, a camera and four rotors whose blur turns pale then grey), in master palette colours; the builder rims each frame
+
+Work: 90 Millas storm family's bed hand work (la-cama)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cama_familia.png (48x24, two 24x24 frames: a wooden cot with a striped blue mattress and a white pillow under a mosquito net knotted up on its string, and the same cot with a sleeper's dark hair and a sheet mound under the net let down round it like a tent), in master palette colours; the builder rims each frame

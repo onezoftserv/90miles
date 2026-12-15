@@ -189,3 +189,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: dron.png (the drone that circles the far islands, two 24x16 frames: a white body seen from above with a grey belly line, a red lamp on its back and a dark camera under its nose, four short grey arms out to four rotors drawn as pale blurs in one frame and grey blurs in the other so they spin; no stripe, no lettering, no logo). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas storm family's bed (la-cama)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cama_familia.png (the bed in the storm key family's house, two 24x24 frames: a low wooden cot with four short legs, a blue-and-white striped mattress and a white pillow, its mosquito net gathered and knotted on a string above it; then the same cot slept in, a sheet over a body's mound and dark hair on the pillow, the net let down over it in a tent of pale mesh). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

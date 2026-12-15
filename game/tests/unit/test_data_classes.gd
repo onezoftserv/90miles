@@ -30,8 +30,9 @@ const ITEM_SUBCLASSES: Array[StringName] = [&"KeepsakeData", &"TextData"]
 ## Re-pinned 2026-12-12 (wreck-repair): CareStepData, a tended carrier's care step inside RouteData.
 ## Re-pinned 2026-12-12 (los-parajes): ParajeRulesData, a handmade island's dressing rules.
 ## Re-pinned 2026-12-15 (el-apagon): GeneratorData, a POI's generator.
+## Re-pinned 2026-12-15 (la-cama): BedData, a POI's bed.
 const PART_CLASSES: Array[StringName] = [
-	&"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChainVariantData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
+	&"BedData", &"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChainVariantData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
 	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GeneratorData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
 	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"QuestData",
@@ -94,7 +95,8 @@ func test_data_folder_declares_exactly_the_model_classes() -> void:
 	# Re-pinned 2026-12-12 (los-parajes): 42 with ParajeData and ParajeRulesData.
 	# Re-pinned 2026-12-14 (el-faro-apagado): 43 with ChainVariantData.
 	# Re-pinned 2026-12-15 (el-apagon): 44 with GeneratorData.
-	assert_eq(_model_classes().size(), 44, "the data model has 44 classes")
+	# Re-pinned 2026-12-15 (la-cama): 45 with BedData.
+	assert_eq(_model_classes().size(), 45, "the data model has 45 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)
