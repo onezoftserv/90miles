@@ -12,7 +12,8 @@ const START_S: float = 30.0
 const PRESS_FRAMES: int = 6
 const SANDBAR: StringName = &"sandbar"
 const TWINS: StringName = &"gemelos"
-const INDEX: int = 0
+## The journey index of a run's first island (1-based, as IslandHistory counts): the draw's dice.
+const INDEX: int = 1
 ## The channel's rows at the ford: north of them is the north bar, south of them the south bar.
 const FORD: Rect2i = Rect2i(73, 31, 5, 2)
 const KNIFE: StringName = &"knife"

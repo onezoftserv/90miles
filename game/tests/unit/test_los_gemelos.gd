@@ -13,7 +13,8 @@ const T := DataEnums.Terrain
 const SANDBAR: StringName = &"sandbar"
 const TWINS: StringName = &"gemelos"
 const TWINS_PATH: String = "res://resources/islands/variants/sandbar_gemelos.tres"
-const INDEX: int = 0
+## The journey index of a run's first island (1-based, as IslandHistory counts): the draw's dice.
+const INDEX: int = 1
 const LINE_ES: String = "Dos bancos y un canal por el medio... Aquí alguien se va a mojar."
 const LINE_EN: String = "Two bars and a channel down the middle... Somebody's getting wet here."
 const FORD_ES: String = "Por aquí se cruza seco cuando la marea 'tá baja. Si 'tá alta, arrastra los pies, que el canal 'tá lleno de rayas."

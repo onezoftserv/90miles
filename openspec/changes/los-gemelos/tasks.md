@@ -8,7 +8,8 @@
 ## 2. Tests start on the crescent
 
 - [x] 2.1 `tests/hooks/pre_run.gd` pins the sandbar's standard when each script starts and after each test ends; a note in the hook says a test that wants the twin bars pins them in `before_each`.
-- [x] 2.2 The co-op whole-run check (`tests/manual/coop_full_run.gd`): see which island 1 its seed draws; if the twin bars, make its steps work there. (Its `--seed=1` draws the crescent: unchanged.)
+- [x] 2.2 The co-op whole-run check (`tests/manual/coop_full_run.gd`): see which island 1 its seed draws; if the twin bars, make its steps work there. (Its `--seed=1` draws the twin bars at island 1's own index; the script's island 1 steps pass there unchanged. When four play, the island before the late joiner's sends the raft rather than a boat, so the locker reaches the late joiner: design D12.)
+- [x] 2.3 A fire of the island left behind is no smoke or firelight (design D16): `WorldEvents.smoke_sources` and `CreatureWorld.lit_fires` skip a node queued for deletion or hanging from one. Verified by `test_world_events.gd` and the four-player co-op check on seed 1.
 
 ## 3. Tests
 
