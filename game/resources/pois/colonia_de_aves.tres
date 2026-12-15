@@ -15,6 +15,18 @@ group = &"colonia"
 respawn = 3
 party_scaling_per_extra_player = 0.8
 
+[sub_resource type="Resource" id="Resource_plumas"]
+script = ExtResource("2_spawn")
+ref_id = &"plumas"
+count = Vector2i(4, 4)
+per_cell = 1
+on_terrain = Array[int]([13, 6])
+within_tiles = 4
+apart_tiles = 1
+group = &"plumas"
+laid_last = true
+respawn = 3
+
 [resource]
 script = ExtResource("1_poi")
 id = &"colonia_de_aves"
@@ -28,4 +40,4 @@ min_distance_tiles = 10
 anchor_terrain = Array[int]([13])
 stands = true
 rows_behind = 1
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_eggs")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_eggs"), SubResource("Resource_plumas")])

@@ -334,6 +334,10 @@ func _show(id: StringName) -> void:
 	var body := keeper.body_of(id)
 	if body == null:
 		return
+	# The boat they came in lies beached beside them, a child of their figure, so it shows and goes
+	# with them (drawing only).
+	var island: SandbarIsland = keeper.travel.island if keeper.travel != null else null
+	LanchaLook.beside(body, island.built if is_instance_valid(island) else null)
 	var shown: bool = is_ashore(id)
 	body.visible = shown
 	if body.interactable != null:

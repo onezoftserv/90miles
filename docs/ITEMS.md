@@ -131,6 +131,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Nails | Repair the wreck (6); reinforce the raft, the clavazón (4: +20 to its maximum) | Observation post, galley |
 | Resin | Seal the wreck (2), waterproof | Casuarina sap + fire |
 | Dry grass / needles | Fire starting | Dunes, casuarinas |
+| Plumas de gaviota (gull feathers) | Fire starting: one is the tinder of a fogata, a fogatica or the raft's stove, never fuel; stacks to 10, weight 0.1. "Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." (`las-plumas`, 2026-12-15) | The rocky key's bird colony: 4 among the nests, back each dawn; none on the quarry |
 | Cloth (shirt, towel) | Gloves for oysters, bandages, sail patch | Wrecks, your own shirt (heat +) |
 | Tire | Sandals (craft); a raft fender later (today's defensas take an inner tube) | Flotsam |
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
@@ -169,8 +170,8 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Item | Effect | Lore |
 | --- | --- | --- |
 | Flare (×2) | Signal-boat route at night, 100% boats notice, 100% patrols notice. Built by `bengala` as a thrown decoy ("Tirar", one use): it lands 7 tiles the way you face and burns 40 s; a patrol boat in sight within 18 tiles goes to look at it and spots nobody while it burns. Today from a buried cache, the mangrove's tour boat (1), a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) | Pick who sees it |
-| Radio (dead) | Nothing until a battery; then the radio fragments | |
-| Car battery | Powers the radio or charges Yunior's phone | Heavy (10) |
+| Radio (dead) | Nothing until a battery; then the radio fragments. Built by `la-onda-corta` (2026-12-15) as El Loco's radio in the rocky key's cave mouth, a fitting and not an item: a truck battery within a tile and a half powers it, and a 3 s hold (*Sintonizar el radio*) catches the next broadcast, an hour of clock (30 s) apart | |
+| Car battery | Powers the radio or charges Yunior's phone. Built as the truck battery (`wreck_battery`, a heavy find, `lo-pesao`): rolled on reefs, and since `la-onda-corta` (2026-12-15) one lies in El Loco's cave on every rocky key, 2 tiles from his radio; dragged beside it, set down or carried, it powers the radio. Yunior's phone charges by the solar charger instead | Heavy (10) |
 | Solar charger | Charges the phone over a full day | Captain's chest |
 | VHF handset | Call the Miami fisherman once, far chains only. Built by `el-canal-68` (2026-12-15) as `vhf`: CALL ("Llamar") 3 s, held only on a far or final island (the condition `DISTANCE_BAND_IS` far or final: the storm key, the shipwreck, the last bar, the buoy); its one charge spent, it sets the run flag `pescador_radio` and every player reads his answer ("Aquí el 68, te copio. Antes del arrecife salgo a buscarlos."), and he comes on the Strait in the last patrol's place. Nearer in the call is refused with "Pura estática. Desde aquí no se oye a nadie." and the handset kept. Weight 1 | Contraband in Cuba, wrapped in nylon, a «68» taped on its back. Built: one under the roof of the fishing village's middle house (the village comes on about one coast cay in three) |
 | GPS (dead battery) | With the car battery: shows your real position once | Overshoot insurance |
@@ -213,7 +214,7 @@ Readable items. Important ones (marked AI) are generated per run.
 | Bottle note | Any beach | AI |
 | Reply bottle (to your own note) | Later island | AI |
 | Wall slogan | Bunkers, wrecks | HW |
-| Radio fragment | Radio + battery | HW |
+| Radio fragment | Radio + battery. Built by `la-onda-corta` (2026-12-15): four broadcasts on the cave's radio data (`pois/cueva_de_la_radio.tres`), heard and never carried: each listener within 8 tiles reads it on the note label, 10 Ánimo the first hearing of a stay | HW |
 | Tourist menu board | Tourist wreck | HW |
 | Patrol logbook page | Patrol dinghy | HW |
 | Yunior's school notebook | Yunior | HW |

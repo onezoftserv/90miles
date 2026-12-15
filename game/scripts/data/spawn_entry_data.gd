@@ -44,6 +44,12 @@ enum Kind {
 @export_range(0.0, 1.0) var far_share: float = 0.0
 ## The pick-ups' set; empty means the POI id (required for ambient entries).
 @export var group: StringName = &""
+## las-plumas, a generated island's POI loot only: laid after every other pick-up and starter of the
+## island (the chain's ambient rows included), with the pick-ups' dice, round the POI's anchor and on
+## cells no other pick-up holds; as many units as fit, none at worst, and never a failed attempt. So a
+## row marked this way moves no POI, starter, pick-up or route an island already had. Ignored
+## elsewhere (a paraje's loot, a hand-drawn island's pick-ups).
+@export var laid_last: bool = false
 
 @export_group("Conditions")
 ## Whether or when it spawns (TIDE_IS low, CHAIN_IS storm_resort).
