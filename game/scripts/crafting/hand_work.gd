@@ -13,6 +13,7 @@ extends Interactable
 ##   energy, that brings up a fish on the tuning's share of strikes.
 ## - LINE: a line in hand, with deep water near: a timed wait that brings up a fish on the tuning's
 ##   share of holds, for one use of the line only when one bites. The lure carried shortens it.
+##   ladrones-de-pesca: a catch thief hovering over the fisher may take the bitten fish (CatchThief).
 ## el-lazo (crafting-inventory "Setting a trap", "The net is set only on the sand"), last:
 ## - SET: an item that traps in hand (the snare; the net when no thief is in range and it is not in
 ##   the shallows), standing on the tuning's sand: a timed hold that lays the item where the player
@@ -222,6 +223,10 @@ func _wait_line(body: PlayerBody, slot: int) -> void:
 	if _roll() >= tuning.line_chance:
 		return
 	body.inventory.spend_use(slot)
+	# ladrones-de-pesca: a pelican or frigatebird that watched the wait long enough may take the fish
+	# off the line before it is landed.
+	if CatchThief.snatch(body, tuning.cast_item_id):
+		return
 	if body.inventory.add(tuning.cast_item_id, 1) > 0:
 		# la-practica: a fish on the line, like the stern line's.
 		Practica.award(body, DataEnums.Skill.FISHING, PracticaTuning.LINE_CATCH)

@@ -106,6 +106,19 @@ count = Vector2i(5, 7)
 near_poi_id = &"hoyo_azul"
 near_tiles = 12
 
+[sub_resource type="Resource" id="Resource_garden_gulls"]
+script = ExtResource("1_rule")
+creature_id = &"seagull"
+chance = 1.0
+first_island_index = 1
+terrain = Array[int]([7, 3, 4, 6])
+min_landing_tiles = 4
+clear_tiles = 1
+chain_ids = Array[StringName]([&"lighthouse_caridad"])
+count = Vector2i(2, 2)
+near_poi_id = &"old_garden"
+near_tiles = 3
+
 [resource]
 script = ExtResource("2_table")
-rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray"), SubResource("Resource_cliff_colonies"), SubResource("Resource_quarry_scorpions"), SubResource("Resource_key_iguanas"), SubResource("Resource_resort_dogs"), SubResource("Resource_river_sharks"), SubResource("Resource_hole_lionfish")])
+rules = Array[ExtResource("1_rule")]([SubResource("Resource_colony"), SubResource("Resource_tied"), SubResource("Resource_stray"), SubResource("Resource_cliff_colonies"), SubResource("Resource_quarry_scorpions"), SubResource("Resource_key_iguanas"), SubResource("Resource_resort_dogs"), SubResource("Resource_river_sharks"), SubResource("Resource_hole_lionfish"), SubResource("Resource_garden_gulls")])

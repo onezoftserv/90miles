@@ -52,6 +52,10 @@ extends Node
 ## el-concurso: each run also prints a "RUNBOT concurso ..." line: the rocky key stays the radio contest
 ## stood on, the shows that aired and the calls that won (no bot rule calls). --set-piece=radio_contest:1
 ## stands it on every rocky key, :0 never.
+## la-cama: each run also prints a "RUNBOT cama ..." line: the storm key stays whose family's bed a
+## careful bot looked at after the hurricane, the times a bot lay down in it and the whole days slept
+## (each a restore). Only the careful policy lies down (design D9). --set=res://resources/pois/
+## casa_de_la_familia.tres:bed=null takes the bed away, so a band compares the key with and without it.
 ## el-canal-68: --flags=<flag>,<flag> sets those run flags on the host as each run starts
 ## (--flags=pescador_radio: the Miami fisherman takes the last patrol's place on the Strait); each run
 ## also prints a "RUNBOT fisherman ..." line: the flags set and the crossings that met him.
@@ -251,6 +255,8 @@ func _main() -> void:
 				print("RUNBOT drone seed=%d players=%d stood=%d passes=%d seen=%d" % [run_seed, party, int(drones.get("stood", 0)), int(drones.get("passes", 0)), int(drones.get("seen", 0))])
 				var contests: Dictionary = report.get("contests", {})
 				print("RUNBOT concurso seed=%d players=%d stood=%d aired=%d won=%d" % [run_seed, party, int(contests.get("stood", 0)), int(contests.get("aired", 0)), int(contests.get("won", 0))])
+				var cama: Dictionary = report.get("cama", {})
+				print("RUNBOT cama seed=%d players=%d stood=%d slept=%d restored=%d" % [run_seed, party, int(cama.get("stood", 0)), int(cama.get("slept", 0)), int(cama.get("restored", 0))])
 				var fisherman: Dictionary = report.get("fisherman", {})
 				print("RUNBOT fisherman seed=%d players=%d flags=%s crossings=%d" % [run_seed, party, String(fisherman.get("flags", "")), int(fisherman.get("crossings", 0))])
 				var food: Dictionary = report.get("food", {})

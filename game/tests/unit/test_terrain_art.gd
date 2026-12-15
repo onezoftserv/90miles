@@ -93,7 +93,7 @@ func test_the_sheets_hold_16_masks_and_8_foam_frames() -> void:
 		return
 	assert_eq(sand.get_width(), SET_COLUMNS * TILE)
 	assert_gte(sand.get_height(), 4 * TILE, "four rows of masks, then the variants")
-	assert_eq(foam.get_size(), Vector2i(FOAM_FRAMES * TILE, 16 * TILE), "a column per frame, a row per mask")
+	assert_eq(foam.get_size(), Vector2i(FOAM_FRAMES * TILE, (16 + 8) * TILE), "a column per frame, a row per mask, then one per slope piece (art-rampas)")
 
 
 func test_in_every_frame_the_foam_is_one_band_on_the_sands_edge() -> void:
@@ -260,7 +260,9 @@ func test_the_beach_has_the_same_lip_on_every_side() -> void:
 
 ## art-pass "A walkable cell's middle is drawn as land", one player, offline: on the solo sandbar
 ## every shore cell's sand tile draws, for each land corner of its mask, the centre pixel toward
-## that corner (a chamfered corner would leave a tip cell's middle in the sea).
+## that corner (a chamfered corner would leave a tip cell's middle in the sea). A stair step's slope
+## piece (art-rampas) is the one exception the owner took: its 45° line passes just past the middle,
+## so it draws the pixel two further toward its land corner.
 func test_a_solo_sandbar_shore_cell_keeps_its_middle_on_land() -> void:
 	var sand: Image = _sheet(SAND_SHEET)
 	if sand == null:
@@ -273,9 +275,12 @@ func test_a_solo_sandbar_shore_cell_keeps_its_middle_on_land() -> void:
 		if mask == 15:
 			continue
 		checked += 1
+		var atlas: Vector2i = TerrainArt.tile(TerrainArt.SAND, cell, &"sandbar", built.terrain, built.tide_pools).get(&"atlas")
+		var past: int = 2 if TerrainArt.slope(TerrainArt.SAND, cell, built.terrain, built.tide_pools) >= 0 else 0
 		for bit: int in toward:
 			if mask & bit:
-				assert_gt(sand.get_pixelv(_mask_atlas(mask) * TILE + toward[bit]).a, 0.0, "%s (mask %d): its middle toward corner %d" % [cell, mask, bit])
+				var at: Vector2i = toward[bit] + (toward[bit] * 2 - Vector2i(15, 15)) * past
+				assert_gt(sand.get_pixelv(atlas * TILE + at).a, 0.0, "%s (mask %d): its middle toward corner %d" % [cell, mask, bit])
 	assert_gt(checked, 200, "the sandbar has its shore cells")
 
 
