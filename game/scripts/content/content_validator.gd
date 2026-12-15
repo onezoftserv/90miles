@@ -6,6 +6,13 @@ extends RefCounted
 
 ## Guards against runaway nesting (and cycles) in embedded parts.
 const MAX_PART_DEPTH := 16
+## la-balsa-en-la-sala: the ground a set piece's site may stand on: dry walkable land (IslandLayout's
+## WALKABLE without the shallows; a test holds them together). Listed here, since this script compiles
+## with the smoke run's own, before any autoload, and IslandLayout reads one.
+const SET_PIECE_GROUND: Array[DataEnums.Terrain] = [
+	DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE, DataEnums.Terrain.SCRUB, DataEnums.Terrain.ROCK,
+	DataEnums.Terrain.MANGROVE, DataEnums.Terrain.HAMMOCK, DataEnums.Terrain.CLIFF, DataEnums.Terrain.STEEL_DECK,
+]
 
 
 static func validate(catalog: ContentCatalog) -> PackedStringArray:
@@ -51,6 +58,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_staged_recipe(where, data))
 		errors.append_array(_check_hud_words(where, data))
 		errors.append_array(_check_variant_overrides(where, data))
+		errors.append_array(_check_set_pieces(catalog, where, data))
 	return errors
 
 
@@ -66,6 +74,80 @@ static func _check_variant_overrides(where: String, data: ContentData) -> Packed
 			continue
 		for problem: String in variant.override_problems(chain):
 			errors.append("%s: %s" % [where, problem])
+	return errors
+
+
+# la-balsa-en-la-sala (content-data "Set-piece choices as data"): a set piece's choices each have an
+# id of their own and words, and a refusal when they have needs; a LAY_VESSEL names a vessel built at a
+# site and at most one fitting of it; the piece's name, words and choices fit its panel whole. A drawn
+# island's set-piece cells (its own and its drawn variants') name set pieces and stand on walkable
+# ground inside its rows. A missing recipe is the reference check's to report, not reported twice.
+static func _check_set_pieces(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var piece := data as SetPieceData
+	if piece != null:
+		var ids: Dictionary[StringName, bool] = {}
+		for i: int in piece.choices.size():
+			var choice: ChoiceData = piece.choices[i]
+			if choice == null:
+				errors.append("%s: choices[%d] is empty" % [where, i])
+				continue
+			if choice.id.is_empty() or ids.has(choice.id):
+				errors.append("%s: choices[%d] needs an id of its own" % [where, i])
+			ids[choice.id] = true
+			if choice.label_es.strip_edges().is_empty():
+				errors.append("%s: choice %s has no words (label_es)" % [where, choice.id])
+			if not choice.needs.is_empty() and choice.refusal_es.strip_edges().is_empty():
+				errors.append("%s: choice %s has needs but no refusal (refusal_es)" % [where, choice.id])
+			for effect: EffectData in choice.effects:
+				if effect != null and effect.kind == EffectData.Kind.LAY_VESSEL:
+					errors.append_array(_check_lay_vessel(catalog, "%s: choice %s" % [where, choice.id], effect))
+		if not piece.choices.is_empty():
+			for locale: String in ["es", "en"]:
+				if not SetPieceRows.fits(piece, locale):
+					errors.append("%s: its name, words and choices do not fit the set-piece panel (%s)" % [where, locale])
+	var layouts: Dictionary[String, IslandLayoutData] = {}
+	var variants: Array[ChainVariantData] = []
+	var layout := data as IslandLayoutData
+	if layout != null:
+		layouts[where] = layout
+		variants = layout.variants
+	var chain := data as ChainData
+	if chain != null:
+		variants = chain.variants
+	for variant: ChainVariantData in variants:
+		if variant != null and variant.layout != null:
+			layouts["%s variant %s" % [where, variant.id]] = variant.layout
+	for label: String in layouts:
+		errors.append_array(_check_set_piece_cells(catalog, label, layouts[label]))
+	return errors
+
+
+static func _check_lay_vessel(catalog: ContentCatalog, where: String, effect: EffectData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var vessel := catalog.get_entry(&"recipes", effect.ref_id) as RecipeData if catalog.has_entry(&"recipes", effect.ref_id) else null
+	if vessel != null and (vessel.output_kind != RecipeData.OutputKind.VESSEL or not vessel.build_site):
+		errors.append("%s: LAY_VESSEL lays %s, which is not a vessel built at a site" % [where, effect.ref_id])
+	if effect.param.is_empty():
+		return errors
+	var fitting := catalog.get_entry(&"recipes", effect.param) as RecipeData if catalog.has_entry(&"recipes", effect.param) else null
+	if fitting == null or fitting.output_kind != RecipeData.OutputKind.VESSEL_UPGRADE:
+		errors.append("%s: LAY_VESSEL's fitting %s is not a vessel fitting (a VESSEL_UPGRADE recipe)" % [where, effect.param])
+	return errors
+
+
+static func _check_set_piece_cells(catalog: ContentCatalog, where: String, layout: IslandLayoutData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	for id: StringName in layout.set_piece_cells:
+		var cell: Vector2i = layout.set_piece_cells[id]
+		if not catalog.has_entry(&"set_pieces", id):
+			errors.append("%s: set_piece_cells names %s, which is not a set piece" % [where, id])
+		if cell.y < 0 or cell.y >= layout.rows.size() or cell.x < 0 or cell.x >= layout.rows[cell.y].length():
+			errors.append("%s: set piece %s stands outside the rows at %s" % [where, id, cell])
+			continue
+		var glyph: String = layout.rows[cell.y][cell.x]
+		if not layout.terrain_glyphs.has(glyph) or not SET_PIECE_GROUND.has(layout.terrain_glyphs[glyph]):
+			errors.append("%s: set piece %s stands on %s, which is not dry walkable ground" % [where, id, cell])
 	return errors
 
 

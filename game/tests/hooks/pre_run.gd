@@ -26,6 +26,13 @@ extends GutHookScript
 ## standard is held the same way as the crescent. A test that wants the hole pins it in its
 ## before_each (ChainVariants.pin(&"reef_traps", &"hoyo")); a test of the natural draw unpins the reef
 ## alone (ChainVariants.unpin(&"reef_traps")), so the sandbar stays the crescent.
+##
+## la-balsa-en-la-sala (2026-12-15): the fishing village's middle house may hold the living-room raft,
+## a set piece rolled from the run seed on about three villages in five; a shell test's fixed run seed
+## can land on it, and suites count the village's houses and pick-ups as drawn. So no set piece stands
+## unless a test pins it: SetPieceSites.hold_off() when each script starts and after each test ends. A
+## test that wants the piece pins it in its before_each (SetPieceSites.pin(&"balsa_en_la_sala", true));
+## a test of the natural roll calls SetPieceSites.unpin_all().
 
 const DICE_SEED: int = 90
 const CRESCENT_OWNER: StringName = &"sandbar"
@@ -54,3 +61,4 @@ func _fix_dice(_what: Variant = null) -> void:
 func _hold_crescent(_what: Variant = null) -> void:
 	ChainVariants.pin(CRESCENT_OWNER, &"")
 	ChainVariants.pin(REEF, &"")
+	SetPieceSites.hold_off()

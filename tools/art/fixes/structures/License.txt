@@ -150,6 +150,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: casa_pescador.png (48x48: casa_familia.png repainted by hand: its plank walls faded sea-green, rust streaks down the zinc roof's grooves, the door an open dark doorway in a wooden frame, a rope net with orange floats hung on the side shed); pozo_oxidado.png (24x24: the empty frame of pozo_faro.png repainted by hand: the frame rust-red, the stones dark grey, murky green water in the shaft), in master palette colours; the builder rims each frame
 
+Work: 90 Millas living-room raft hand work (la-balsa-en-la-sala)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador_balsa.png (48x48: casa_pescador.png with a raft jammed in its doorway by hand: the deck's plank ends wider than the frame, the inner tube under them bulging against it, one rope round both, and more tube grey behind the window's lower panes); casa_pescador_tumbada.png (48x48: casa_pescador.png with its front wall knocked in round the doorway by hand: the boards broken off at ragged lengths with pale ends, the dark room behind with its back boards and floor, two fallen boards across the porch), in master palette colours; the builder rims each frame
+
 Work: 90 Millas tide hand work (la-marca)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

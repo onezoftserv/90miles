@@ -56,6 +56,11 @@ enum Kind {
 	LIGHTS_OUT,
 	NPC_DIVE_DROP_RIDERS,
 	NPC_FLEE_TO_WATER,
+	## la-balsa-en-la-sala (escape-routes "A vessel laid whole by a set piece"): a set piece lays the
+	## vessel of recipe `ref_id` whole at the island's build site for it, with the fitting `param`;
+	## with that vessel already on the island, or no site, its inputs and the fitting's lie at the
+	## set piece. Interpreted by the set piece's site (SetPieceSite), not by EffectApplier.
+	LAY_VESSEL,
 }
 
 enum Target {
@@ -150,7 +155,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 			folder = &"creatures"
 		Kind.SPAWN_NPC, Kind.JOIN_PARTY, Kind.CHANGE_TRUST:
 			folder = &"npcs"
-		Kind.TEACH_RECIPE:
+		Kind.TEACH_RECIPE, Kind.LAY_VESSEL:
 			folder = &"recipes"
 		Kind.WEATHER_WARNING:
 			folder = &"weather"

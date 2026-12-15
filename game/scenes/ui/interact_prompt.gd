@@ -42,6 +42,9 @@ signal raft_pressed(raft: Raft)
 signal cajon_pressed(locker: RaftLocker)
 ## The local player's press landed on a flavour sign: the HUD opens the sign note on this peer only.
 signal sign_pressed(sign_node: IslandSign)
+## la-balsa-en-la-sala: the local player's press landed on a set piece's site: the HUD opens the
+## set-piece panel there, on this peer only.
+signal set_piece_pressed(site: SetPieceSite)
 
 const INTERACT_ACTION: StringName = &"interact"
 const KEY_FORMAT: String = "[%s]"
@@ -529,6 +532,9 @@ func _lock_pressed() -> void:
 		var sign_node := target as IslandSign
 		if sign_node != null:
 			sign_pressed.emit(sign_node)
+		var set_piece := target.get_parent() as SetPieceSite
+		if set_piece != null and target == set_piece.interactable:
+			set_piece_pressed.emit(set_piece)
 
 
 # What the host's press would reach now: the picker's choice among this peer's interactables.

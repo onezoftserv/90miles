@@ -2967,6 +2967,48 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/casa_pescador_balsa.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_balsa.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
+      "out": "structures/casa_pescador_tumbada.png",
+      "frame": [
+        48,
+        48
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casa_pescador_tumbada.png",
+            "rect": [
+              0,
+              0,
+              48,
+              48
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/pozo_oxidado.png",
       "frame": [
         24,
