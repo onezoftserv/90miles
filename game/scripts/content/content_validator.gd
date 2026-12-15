@@ -17,6 +17,9 @@ const SET_PIECE_GROUND: Array[DataEnums.Terrain] = [
 ## `_check_generator_words`); kept once loaded.
 const HUD_TEXT_PATH: String = "res://resources/hud_text.tres"
 static var _hud_words: Resource = null
+## la-onda-corta: the sound bank, read by its path (a radio's sound is checked against it).
+const SOUND_BANK_PATH: String = "res://resources/sound_bank.tres"
+static var _sounds: Resource = null
 ## la-candela-del-farallon (content-data "The cliff fire's data"): the cliff fire's tuning and the
 ## cutter's, read by their paths (CandelaTuning.PATH, CutterTuning.PATH) as the HUD text is.
 const CANDELA_TUNING_PATH: String = "res://resources/candela_tuning.tres"
@@ -118,6 +121,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_set_pieces(catalog, where, data))
 		errors.append_array(_check_generator(catalog, where, data))
 		errors.append_array(_check_bed(where, data))
+		errors.append_array(_check_radio(where, data))
 	return errors
 
 
@@ -133,6 +137,54 @@ static func _check_bed(where: String, data: ContentData) -> PackedStringArray:
 	if poi.bed.hold_s <= 0.0:
 		errors.append("%s: its bed's hold is not positive (hold_s)" % where)
 	return errors
+
+
+# la-onda-corta (content-data "Radio data"): a POI's radio is powered by a heavy find; its power reach,
+# hold, hiss and hearing are positive; its sound is in the sound bank (read by its path, like the HUD
+# text); and it holds broadcasts, each with an id of its own, a station and words in both languages.
+static func _check_radio(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null or poi.radio == null:
+		return errors
+	var radio: RadioData = poi.radio
+	if radio.battery_id.is_empty() or HeavyTable.standard().row_for(radio.battery_id) == null:
+		errors.append("%s: its radio's battery %s is not a heavy find" % [where, radio.battery_id])
+	var numbers: Dictionary[String, float] = {
+		"power_tiles": radio.power_tiles, "hold_s": radio.hold_s, "between_s": radio.between_s, "hear_tiles": radio.hear_tiles,
+	}
+	for field: String in numbers:
+		if numbers[field] <= 0.0:
+			errors.append("%s: its radio's %s is not positive" % [where, field])
+	if not _sound_in_bank(radio.sound_id):
+		errors.append("%s: its radio's sound %s is not in the sound bank" % [where, radio.sound_id])
+	if radio.broadcasts.is_empty():
+		errors.append("%s: its radio has no broadcasts" % where)
+	var seen: Array[StringName] = []
+	for index: int in radio.broadcasts.size():
+		var entry: TextEntryData = radio.broadcasts[index]
+		if entry == null or entry.id.is_empty():
+			errors.append("%s: its radio's broadcast %d has no id" % [where, index])
+			if entry == null:
+				continue
+		elif seen.has(entry.id):
+			errors.append("%s: its radio has two broadcasts %s" % [where, entry.id])
+		seen.append(entry.id)
+		var named: String = String(entry.id) if not entry.id.is_empty() else str(index)
+		if entry.heading_es.strip_edges().is_empty() or entry.heading_en.strip_edges().is_empty():
+			errors.append("%s: its radio's broadcast %s has no station in Spanish and English" % [where, named])
+		if entry.body_es.strip_edges().is_empty() or entry.body_en.strip_edges().is_empty():
+			errors.append("%s: its radio's broadcast %s has no words in Spanish and English" % [where, named])
+	return errors
+
+
+# la-onda-corta: whether the sound bank holds `id` (read by its path, like the HUD text).
+static func _sound_in_bank(id: StringName) -> bool:
+	if id.is_empty():
+		return false
+	if _sounds == null:
+		_sounds = ResourceLoader.load(SOUND_BANK_PATH)
+	return _sounds != null and _sounds.has_method(&"entry") and _sounds.call(&"entry", id) != null
 
 
 # el-apagon (content-data "Generator data"): a POI's generator names an item for its fuel, gives a light
