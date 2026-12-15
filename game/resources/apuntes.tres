@@ -318,13 +318,22 @@ perk_es = "Marca los peces león en el agua."
 perk_en = "Marks the lionfish in the water."
 mark_states = Array[StringName]([&"SET", &"BRISTLE"])
 
+[sub_resource type="Resource" id="Apunte_lancha_de_las_seis"]
+script = ExtResource("2_row")
+creature_id = &"lancha_de_las_seis"
+text_es = "La lancha de las seis pasa a las seis en punto, da una vuelta rápida y se va: no para por na'. Pero el que ve, lo cuenta por el radio, y el guardacostas te espera a la salida. Al amanecer, bajo techo o agacha'o en el monte."
+text_en = "The six o'clock launch comes at six on the dot, makes one quick round and goes: it stops for nothing. But whoever it sees goes out over the radio, and the cutter waits for you when you leave. At dawn, under a roof or crouched in the brush."
+away_states = Array[StringName]([&"AWAY", &"HORIZON"])
+needs_unspotted = true
+sight_tiles = 18.0
+
 [resource]
 script = ExtResource("1_table")
 watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
-rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro"), SubResource("Apunte_tiburon_toro"), SubResource("Apunte_pez_leon"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado")])
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro"), SubResource("Apunte_tiburon_toro"), SubResource("Apunte_pez_leon"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado"), SubResource("Apunte_lancha_de_las_seis")])
 bar_size = Vector2(12, 2)
 bar_lift_px = 20.0
 bar_back = Color(0.133, 0.125, 0.204, 1)
