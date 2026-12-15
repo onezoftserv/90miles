@@ -19,7 +19,7 @@ Built on 2026-12-10 in the wave-3 checkout without waiting for owner answers. Th
 
 ## 4. Left open
 
-- [ ] 4.1 A host-and-client test: each peer reads only its own work tells and its own danger state.
+- [x] 4.1 A host-and-client test: each peer reads only its own work tells and its own danger state. Done: `test_radio_de_faena_net.gd` over ENet (2026-12-15).
 - [ ] 4.2 Read how SPD, Brogue CE and DCSS use music states once `reference/` is cloned, and record it in design.md.
 - [ ] 4.3 Listen on real speakers: the loop and its level (-17 dB in the bank) were set by number, not by ear.
 - [ ] 4.4 Should the radio be a noise the patrol hears (a stealth rule, its own change).

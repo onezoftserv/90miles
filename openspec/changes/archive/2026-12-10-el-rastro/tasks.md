@@ -22,7 +22,7 @@ Built on 2026-12-10 without waiting for owner answers. The calls are in proposal
 
 ## 4. Not done
 
-- [ ] 4.1 A host-and-client test of `receive_state` over a real connection (the client side is tested through `apply_state`).
+- [x] 4.1 A host-and-client test of `receive_state` over a real connection (the client side is tested through `apply_state`). Done: `test_el_rastro_net.gd` over ENet (2026-12-15).
 - [ ] 4.2 Boot prints to a guards' camp and slide marks to a crocodile (neither exists).
 - [ ] 4.3 Art for the hutía, the marks and the raw hutía's icon.
 - [ ] 4.4 `docs/BESTIARY.md`, `docs/ITEMS.md` and `TASKS.md` lines (left to the merging session).

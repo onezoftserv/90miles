@@ -15,7 +15,7 @@
 
 ## 4. Not done
 
-- [ ] 4.1 A host-and-client run of the last crossing by hand (the rule is the same code on both; there is no net test of its own because nothing is sent).
+- [ ] 4.1 A host-and-client run of the last crossing by hand (the rule is the same code on both; there is no net test of its own because nothing is sent). An automated host-and-client test now exists (`test_fe_en_la_orilla_net.gd`, 2026-12-15); the run by hand is still open.
 - [ ] 4.2 The full suite on the merged branch (run by the session that merges the parallel slices).
 
 ## 5. After playing (owner)

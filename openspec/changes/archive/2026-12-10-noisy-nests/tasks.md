@@ -22,5 +22,5 @@ Built on 2026-12-10 without waiting for owner answers. The calls are in proposal
 
 - [ ] 4.1 A bark and a gull scream cue: the bank has none, so they are drawn and silent.
 - [ ] 4.2 Art for the colony and the tied dog (simple shapes now).
-- [ ] 4.3 A host-and-client test of `stir_level` (it rides the same synchronizer `windup` does, which `test_creature_tells_net.gd` covers).
+- [x] 4.3 A host-and-client test of `stir_level` (it rides the same synchronizer `windup` does, which `test_creature_tells_net.gd` covers). Done: `test_noisy_nests_net.gd` over ENet (2026-12-15).
 - [ ] 4.4 `docs/BESTIARY.md` and `TASKS.md` lines (left to the session that merges the parallel slices).
