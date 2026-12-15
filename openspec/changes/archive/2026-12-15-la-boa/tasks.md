@@ -4,4 +4,4 @@
 - [x] 2 HOLD in `HiddenAmbush` (pin, mash, roll, squeeze, blows, let go)
 - [x] 3 The boa `.tres`, art (sheet, frames with `hold`, art entry, recipe, licences) and field note
 - [x] 4 Related suites locally (moray, sea snake, creature art and content, notes, bestiary art, swear check, content validator, Python art tests)
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

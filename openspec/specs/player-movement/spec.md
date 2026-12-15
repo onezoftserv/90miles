@@ -39,12 +39,18 @@ The player SHALL move on land with WASD/left stick at 4 tiles/s walking, 6 runni
 - **THEN** their stealth state is visible
 
 ### Requirement: Swimming
-The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float and drifts with current. Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
+The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float and drifts with current. On an island a player who runs out of energy in the water SHALL be winded: they float with their strokes ignored until they have their breath back ("A float keeps its breather"), then swim again; reaching land ends it at once. A rider on a crossing is never winded (the crossing runs its own swim). Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
 
 #### Scenario: Exhausted swimmer
 - GIVEN a player swimming with energy 3
 - WHEN 1 s passes
 - THEN the player is floating, speed 0, and drifts 1 tile/s in the current direction
+
+#### Scenario: Solo, holding the arrows while winded
+- GIVEN one offline player in deep water with energy 0, holding a move direction
+- WHEN 1 s passes
+- THEN they float and only the current moves them
+- AND about 22 s later they have 25 energy and swim the way they hold
 
 ### Requirement: Interaction
 The player SHALL interact with one interactable within 1 tile via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within 1 tile that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within 1 tile and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
@@ -216,7 +222,7 @@ While the hurricane blows (weather-daynight "Hurricane boss"), every player who 
 - **THEN** the client's predicted position and the host's position for that player differ by no more than the movement sync's usual tolerance
 
 ### Requirement: The attack button
-A press of `attack` (Space, the right trigger) SHALL ask the host to swing what the player holds. The host picks the nearest creature that can be struck within the weapon's reach, from where the player stands. The hit SHALL do the weapon's damage (a bare hand's without a weapon) times the background's melee factor, times the sneak multiplier when the creature is asleep, tangled or after nobody. A swing SHALL cost energy and make noise, a landed hit SHALL spend a use of the weapon, and no swing SHALL be possible again until the weapon's period has passed. A downed, captive, held or diving player SHALL not swing. Solo: works with exactly one offline player.
+A press of `attack` (Space, the right trigger) SHALL ask the host to swing what the player holds. The host picks the nearest creature that can be struck within the weapon's reach, from where the player stands. The hit SHALL do the weapon's damage (a bare hand's without a weapon) times the background's melee factor, times the sneak multiplier when the creature is asleep, tangled or after nobody. A swing SHALL cost energy and make noise, and the noise of a swing and of a landed hit SHALL carry its tuning radius times the background's noise factor (the Ex-militar's 0.5; 1 for anyone else). A landed hit SHALL spend a use of the weapon, and no swing SHALL be possible again until the weapon's period has passed. A downed, captive, held or diving player SHALL not swing. Solo: works with exactly one offline player.
 
 #### Scenario: Too soon
 - **GIVEN** a player who just swung a spear
@@ -227,6 +233,11 @@ A press of `attack` (Space, the right trigger) SHALL ask the host to swing what 
 - **GIVEN** a crab that is after nobody
 - **WHEN** a player hits it with a machete
 - **THEN** it takes three times the machete's damage
+
+#### Scenario: The Ex-militar fights quietly
+- **GIVEN** one offline Ex-militar who swings at nothing
+- **WHEN** the swing's noise is made
+- **THEN** it carries half the tuning's swing radius
 
 ### Requirement: The camera shakes on a big hit
 The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, settle within half a second at full shake, and stay still with "Reducir destellos" on.

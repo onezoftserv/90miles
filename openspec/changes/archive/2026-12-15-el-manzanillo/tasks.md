@@ -4,4 +4,4 @@
 - [x] 2 `GasCloud` starts APPLY_STATUS aura effects
 - [x] 3 `manzanillo_arbol.tres`, sheet, frames, art entry, album note
 - [x] 4 Related suites locally (run bot, spawner, content, coast cay, album, apuntes, art checks)
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

@@ -4,4 +4,4 @@
 - [x] 2 `GrabData.spare_health`, the check in `HiddenAmbush._hold`, `spare_health = 15.0` on the boa
 - [x] 3 Run bot: a pinned body mashes; the evade step backs away from a boa that has shown itself
 - [x] 4 Lighthouse lane, careful solo, 40 seeds: no boa deaths
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

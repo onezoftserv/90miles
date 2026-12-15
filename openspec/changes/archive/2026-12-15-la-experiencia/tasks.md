@@ -9,4 +9,4 @@
 - [x] Extra driftwood and coconuts on the journey's islands, none on the secret cay
 - [x] `LibretaKeeper.close_run` counts the run; the summary shows "La experiencia"
 - [x] `test_la_experiencia.gd` (solo shell and a one-player reef)
-- [ ] Full GUT, smoke and import clean
+- [x] Full GUT, smoke and import clean (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

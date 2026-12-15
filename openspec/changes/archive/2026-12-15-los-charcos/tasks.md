@@ -4,4 +4,4 @@
 - [x] 2 `TideTuning` "Tide pools" group and its check; `tide_tuning.tres`
 - [x] 3 `TideKeeper._turn_pools` with its own dice
 - [x] 4 Run-bot bands, careful and novice solo, seeds 1-20: unchanged
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

@@ -4,4 +4,4 @@
 - [x] 2 Hand art, recipe entries, built sheets, licence blocks in both `License.txt`
 - [x] 3 `StructureArtData.tide_mark`/`tide_chamber`, `structure_art.tres`, `TideKeeper` draws them
 - [x] 4 Tide and structure-art suites, art check, Python art tests, smoke run
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

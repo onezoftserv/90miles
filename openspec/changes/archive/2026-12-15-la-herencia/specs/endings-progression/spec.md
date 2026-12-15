@@ -17,3 +17,8 @@ At a run's end each peer SHALL keep in its profile (`user://perfil.cfg`): per sk
 - GIVEN a run that taught the player raft_calafateo
 - WHEN the next run starts
 - THEN the player knows raft_calafateo
+
+#### Scenario: The cay leaves no trace
+- GIVEN a 1-player run that found both pieces, visited the secret cay, left it by raft and died on island 5
+- WHEN the next run starts
+- THEN the profile holds no map knowledge, route or hiding spot from the cay or the pieces

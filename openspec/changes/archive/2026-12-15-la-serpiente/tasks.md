@@ -4,4 +4,4 @@
 - [x] 2 `CreatureWorld.bite` and `HiddenAmbush._bite` through it
 - [x] 3 The creature `.tres`, art (sheet, frames, art entry, recipe, licences) and field note
 - [x] 4 Related suites locally (moray, creature art and content, notes, album, bestiary art, content validator, swear check, Python art tests)
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

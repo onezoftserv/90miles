@@ -357,7 +357,7 @@ When a player dies the host SHALL record one cause id for the death: the cause o
 - **THEN** on the client, the cause reads `reef_shark` at the moment its copy of that player dies
 
 ### Requirement: Cause ids
-Every loss of health SHALL name one cause id: `thirst` (health lost while thirst is empty), `hunger` (health lost while hunger is empty), `drowning` (a swimmer with no energy left in a crossing), the attacking creature's id (`reef_shark` for a strike or a crossing bite, `land_crab` for a pinch), or `other` (poison, item effects, and a death with no recorded cause). A player whose thirst and hunger are both empty is recorded as dying of thirst. Heat, energy and morale never take health, so none of them is a cause. A creature added as data names its own cause with its id, with no script change. `hunger` has its own lines in `death_one_liners.tres` and the label "hambre".
+Every loss of health SHALL name one cause id: `thirst` (health lost while thirst is empty), `hunger` (health lost while hunger is empty), `drowning` (a swimmer with no energy left in a crossing), `rock` (a swimmer cut on a rock in a crossing), `debris` (a swimmer hit by floating wood in a crossing), `rotten` (the harm of food eaten podrido), `poison` (a poison eaten or drunk, such as the manzanillo), the attacking creature's id (`reef_shark` for a strike or a crossing bite, `land_crab` for a pinch), or `other` (a loss that names nothing, and a death with no recorded cause). An effect that takes health names its cause in its data (a fixed id or a creature id), and the content check refuses one that takes health with no cause or names something that is not a cause. A loss spread over time records its cause at every step. A player whose thirst and hunger are both empty is recorded as dying of thirst. Heat, energy and morale never take health, so none of them is a cause. A creature added as data names its own cause with its id, with no script change. Each fixed id has a Spanish label: "sed", "hambre", "ahogamiento", "desconexión", "causa desconocida", "las piedras", "palos en el agua", "comida podrida" and "veneno".
 
 #### Scenario: Drowning in a crossing
 - **GIVEN** a 1-player crossing with the rider in the water at 0 energy and 100 health
@@ -369,10 +369,35 @@ Every loss of health SHALL name one cause id: `thirst` (health lost while thirst
 - **WHEN** the shark pass bites them
 - **THEN** the rider is dead and the cause is `reef_shark`
 
-#### Scenario: Poison
+#### Scenario: A rock cuts a lone swimmer
+- **GIVEN** a 1-player swim crossing with the swimmer at 10 health in the line of a rock
+- **WHEN** the rock passes over them
+- **THEN** the swimmer is dead, the cause is `rock` and its label is "las piedras"
+
+#### Scenario: Floating wood hits a lone swimmer
+- **GIVEN** a 1-player swim crossing with the swimmer at 4 health in the line of floating wood
+- **WHEN** the wood passes over them
+- **THEN** the swimmer is dead and the cause is `debris`
+
+#### Scenario: Rotten food
+- **GIVEN** a solo player on land with health 5 and thirst and hunger kept full
+- **WHEN** they eat food podrido (12 health over 20 s) and 22 s pass
+- **THEN** after 9 s they were in a last stand, and now they are dead and the cause is `rotten`
+
+#### Scenario: The manzanillo
+- **GIVEN** a solo player on land with health 10 and thirst and hunger kept full
+- **WHEN** they eat a manzanillo (50 health over 60 s) and 30 s pass
+- **THEN** the player is dead and the cause is `poison`
+
+#### Scenario: Poison that names nothing
 - **GIVEN** a solo player on land with health 10
-- **WHEN** they are poisoned (20 health over 30 s) and 27 s pass
+- **WHEN** they are poisoned by a loss that names no cause (20 health over 30 s) and 27 s pass
 - **THEN** the player is dead and the cause is `other`, and after 16 s they were in a last stand
+
+#### Scenario: The content check asks for a cause
+- **GIVEN** an effect that adds -10 to health
+- **WHEN** it names no cause, or names `tiburon_volador`
+- **THEN** the content check reports one problem; naming `poison` or `reef_shark` reports none
 
 #### Scenario: Empty meters that do not kill
 - **GIVEN** a solo player with energy and morale at 0, heat 100, and thirst and hunger kept full
@@ -807,7 +832,7 @@ From island 2 on, an on-graph island with a sand cell beside water SHALL have a 
 - **THEN** morale is 50, the wreck no longer sinks morale, la libreta has one more line, and a second hold is not offered
 
 ### Requirement: A background's manía
-Each background SHALL have exactly one mild drawback in its data. A meter manía (`meter_drain_per_min`) takes that many extra points a real minute from the named meter while the player is on an island and standing (not down, captive, taken or dead); the host applies it. A work manía (a BUILD_SPEED or REPAIR_SPEED modifier below 1) makes that player's bench and building work, or their raft mends, take longer by that factor. A player with no background has none. The manía applies to a lone offline player as to anyone; it needs no teammate.
+Each background SHALL have exactly one mild drawback in its data. A meter manía (`meter_drain_per_min`) takes that many extra points a real minute from the named meter while the player is on an island and standing (not down, captive, taken or dead); the host applies it. A meter manía bound to dry land (`drain_away_from_water_tiles` above 0) takes nothing while a water cell (deep, shallows or brackish) lies within that many tiles of the player's cell, their own cell included; the host looks again every 0.5 s, so a tide that comes in or goes out counts. The Pescador's is bound to 3 tiles. A work manía (a BUILD_SPEED or REPAIR_SPEED modifier below 1) makes that player's bench and building work, or their raft mends, take longer by that factor. A player with no background has none. The manía applies to a lone offline player as to anyone; it needs no teammate.
 
 #### Scenario: A solo Mecánico sweats
 - **GIVEN** one offline Mecánico standing on an island
@@ -818,6 +843,11 @@ Each background SHALL have exactly one mild drawback in its data. A meter manía
 - **GIVEN** a Médico and the 10 s mend and the 20 s rope twist
 - **WHEN** their times are read
 - **THEN** the mend takes 13.3 s and the twist 20 s
+
+#### Scenario: The Pescador by the water
+- **GIVEN** one offline Pescador on an island
+- **WHEN** 60 s pass with water 2 tiles away, 60 s standing in the shallows, then 60 s with no water within 3 tiles
+- **THEN** his Ánimo is unchanged after the first two minutes and 0.5 lower after the third
 
 ### Requirement: La siesta
 A player SHALL be able to lie down for a siesta with the rest button, on the ground of any island, when the clock reads 12:00 to 15:00 (`rest_tuning.tres` `siesta_start_s`, `siesta_end_s`), they stand on land on a shaded cell, their thirst is not empty and they are alive, on their feet and not a captive. The host decides; a refusal changes nothing and tells that player why in one line. While the siesta lasts the body lies still and the host gives back `siesta_energy_per_s` (0.4) energy per second, never past the starving cap, and takes `siesta_thirst_per_s` (0.1) thirst per second on top of the ordinary drain. It ends at once when the player presses anything or their intent moves, runs or interacts; when they lose more than `hit_epsilon` (0.25) health in one host step; when thirst is empty; when the clock leaves the siesta hours; and when they are downed, captured or leave the island. Nothing about a siesta changes how fast time runs. It needs no teammate: one offline player takes a siesta alone.
@@ -1064,15 +1094,15 @@ A player who keeps their hands off the controls (no move direction, interact not
 - **THEN** energy is 25
 
 ### Requirement: A float keeps its breather
-A player in the water who gives no move direction and holds no interact SHALL be floating for the breather of "Catching your breath", whether the body has no energy or some: the breather SHALL start after its wait and SHALL go on as energy comes back, up to its cap. A move direction in the water (a stroke) SHALL end it, as any energy spent does. A dive SHALL NOT count as floating. Thirst and wetness in the water are unchanged. With exactly 1 player, offline, the rule is the same.
+A player in the water who gives no move direction and holds no interact SHALL be floating for the breather of "Catching your breath", whether the body has no energy or some: the breather SHALL start after its wait and SHALL go on as energy comes back, up to its cap. A move direction in the water (a stroke) SHALL end it, as any energy spent does, except while the player is winded (player-movement "Swimming"): a winded player's strokes are ignored, so they count as floating, and their breath comes back at `winded_energy_per_s` (1.5 a second) instead of the breather's rate until the cap. A dive SHALL NOT count as floating. Thirst and wetness in the water are unchanged. With exactly 1 player, offline, the rule is the same.
 
 #### Scenario: Solo, floating with no strength
 - **GIVEN** one offline player in deep water with energy 0 and hands off the controls
 - **WHEN** 15 s pass
-- **THEN** energy is 5
+- **THEN** energy is 15 (winded: 5 s of wait, 10 s at 1.5)
 
-#### Scenario: A stroke ends it
-- **GIVEN** a floating player whose breather is running
+#### Scenario: A stroke ends it once the breath is back
+- **GIVEN** a floating player whose breather is running and who is not winded
 - **WHEN** they swim for 1 s
 - **THEN** the breather has stopped and the swim cost energy
 

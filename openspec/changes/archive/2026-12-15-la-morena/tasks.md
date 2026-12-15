@@ -7,7 +7,7 @@ Third DST pass, built 2026-12-11 without owner answers (calls in proposal.md). D
 - [x] 1.1 `HiddenAmbush` brain. Verified by `test_la_morena.gd` (1 player, offline).
 - [x] 1.2 `morena.tres` and its reef spawn rule. Verified by `test_la_morena_solo.gd`, `test_creature_content.gd`, `test_creature_spawner.gd`, `test_content_validator.gd`.
 - [x] 1.3 Drawn shape (bubbles, head). Verified by `test_creature_art.gd`, `test_creature_anim.gd` (no art entries broken).
-- [ ] 1.4 The full suite and the run bot on the branch.
+- [x] 1.4 The full suite and the run bot on the branch. (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)
 
 ## 2. After playing
 

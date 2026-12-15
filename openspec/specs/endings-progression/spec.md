@@ -126,12 +126,27 @@ Each lost run (every player dead, or returned) SHALL add one Experiencia level (
 - THEN the run plays at level 3, and a lost run leaves the profile at level 4
 
 ### Requirement: Experiencia carry-over
-On death the game SHALL persist to `user://profile.cfg`: 50% of skill XP earned that run per skill (floor), all plant identifications, escape routes used (per chain), 50% of NPC trust earned, all NPC-taught recipes, and POI map knowledge for chains reached. On a win it SHALL persist 100% of skill XP and trust. Carried skill XP SHALL NOT raise a skill above level 3 unless a run earned it. No map knowledge, route or hiding spot from the secret cay or its pieces (secret-cay) is ever carried, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+At a run's end each peer SHALL keep in its profile (`user://perfil.cfg`): per skill that grows with use, 50% of the XP its player earned that run (rounded down) after a loss and 100% after a landing, added to what was carried, never past level 3; and every recipe a run taught (not a loan) that names no background. A background's own recipe a run taught (Ramón's salting, the page's caulking) SHALL last that run only, and the host SHALL pass over one that a profile still lists. The next run's player SHALL start with the carried XP (clamped by the host to level 3 and the skill's cap) and know the kept recipes. Plants identified, escape routes, NPC trust and map knowledge are not carried yet. No map knowledge, route or hiding spot from the secret cay or its pieces (secret-cay) is ever carried, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
-#### Scenario: Death on island 3
-- GIVEN a run that earned 40 fishing XP, identified manchineel and used the turtle route on the reef chain
-- WHEN the party dies on island 3
-- THEN the next run starts with 20 fishing XP, manchineel already identified, and the turtle route shown as discovered on the first reef-chain island
+#### Scenario: A lost run keeps half
+- GIVEN exactly one player offline, a Pescador, who earned 30 Construcción XP and 6 Pesca XP past his start
+- WHEN the run is lost
+- THEN the profile carries 15 Construcción XP and 3 Pesca XP, and the next run starts with Construcción 15 and Pesca 10 (his own start)
+
+#### Scenario: Carried XP stops at level 3
+- GIVEN a profile carrying 500 Pesca XP
+- WHEN the next run starts
+- THEN Pesca starts at 60 XP (level 3), and practice that run goes past it
+
+#### Scenario: A taught recipe stays
+- GIVEN a run that taught the player raft_amarre
+- WHEN the next run starts
+- THEN the player knows raft_amarre
+
+#### Scenario: An oficio's recipe stays with the oficio
+- GIVEN exactly one player offline, a Pescador, whom the run taught raft_calafateo (the Mecánico's)
+- WHEN the run is lost and the next run starts
+- THEN the profile does not list raft_calafateo and the Pescador cannot make it
 
 #### Scenario: The cay leaves no trace
 - GIVEN a 1-player run that found both pieces, visited the secret cay, left it by raft and died on island 5
@@ -139,17 +154,27 @@ On death the game SHALL persist to `user://profile.cfg`: 50% of skill XP earned 
 - THEN the profile holds no map knowledge, route or hiding spot from the cay or the pieces
 
 ### Requirement: Experiencia points
-Each island reached SHALL grant 1 Experiencia point (banked, max 12). At run start the player SHALL spend points on permanent boosts from a fixed list (+10 max thirst, +1 inventory slot, +10 s downed timer, start with a known plant, start with 1 rope); unspent points stay banked. In co-op each player spends their own. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
+Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in the install's profile (max 12 banked). On the Recuerdos page the player SHALL buy ranks of boosts from `puntos_tuning.tres` (downed seconds, a thirst factor, an item to start with), which stay until given back for their points. The host SHALL apply each player's ranks once a run, keeping known boosts at most their top rank. In co-op each player spends their own. The secret cay is not an island reached and grants no point, solo or co-op. (Changes docs/GAME_DESIGN.md §14 "Difficulty and carry-over".)
 
 #### Scenario: Bank cap
-- GIVEN a player with 11 banked Experiencia points
-- WHEN the party reaches two more islands
+- GIVEN a player with 9 banked points
+- WHEN a run that reached 6 islands ends
 - THEN the player has 12 banked points
 
+#### Scenario: Buying a boost
+- GIVEN 4 banked points
+- WHEN the player buys a rank of Soga on the Recuerdos page
+- THEN 2 points remain and the next run starts with 1 rope
+
+#### Scenario: Solo boosts
+- GIVEN exactly one player offline who bought 2 ranks of Aguante at Experiencia level 1
+- WHEN the run starts
+- THEN the downed timer and a solo last stand are 25 s longer
+
 #### Scenario: The detour pays nothing
-- GIVEN a 1-player run whose player has 3 banked Experiencia points
-- WHEN they reach the secret cay and then the island they were heading to
-- THEN they have 4 banked points
+- GIVEN a 1-player run that visited the secret cay between islands 3 and 4 and ended on island 4
+- WHEN the run ends
+- THEN it banks 4 points: the cay is not an island reached
 
 ### Requirement: NPC memory
 Important NPCs SHALL read carried trust and greet returning players differently (`returning: true` in the AI context; handwritten variants for minor NPCs).
@@ -233,17 +258,22 @@ The run summary SHALL show one row per player: the name and fate, then a Cuban o
 - **THEN** their row reads "Balsero: Sobrevivió (se fue en: Balsa)", their `cause` is empty and their one-liner is line `arrival_raft_1`
 
 ### Requirement: Death one-liners
-The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources/dialogue/death_one_liners.tres`, with one state per cause id and 20 lines (thirst 4, drowning 4, reef_shark 4, land_crab 2, removed 3, other 3), each in Spanish with an English translation that keeps the slang, and a soft variant where it swears. A cause with no lines uses the `other` lines. Changing a line is a content edit. Solo and co-op read the same lines.
+The death one-liners SHALL be content: one DEATH_LINES dialogue, `game/resources/dialogue/death_one_liners.tres`, with one state per cause id and 31 lines (thirst 4, hunger 2, drowning 4, reef_shark 4, land_crab 2, removed 3, other 3, rock 3, debris 2, rotten 2, poison 2), each in Spanish with an English translation that keeps the slang, and a soft variant where it swears. Every fixed cause id has at least 2 lines of its own, so a named death never reads the `other` lines. A cause with no lines uses the `other` lines. Changing a line is a content edit. Solo and co-op read the same lines.
 
 #### Scenario: The content check
 - **GIVEN** the shipped content
 - **WHEN** the content is validated
-- **THEN** there are no problems, the 20 lines split by cause as listed, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
+- **THEN** there are no problems, the 31 lines split by cause as listed, every line has Spanish and English of at most 120 characters, and every line that swears has a soft variant
 
 #### Scenario: A creature without lines
 - **GIVEN** a cause `barracuda` with no lines of its own and run seed 0
 - **WHEN** its one-liner is picked
 - **THEN** it is `death_other_1`
+
+#### Scenario: A rock has its own line
+- **GIVEN** a solo run with run seed 0 whose player died of `rock`
+- **WHEN** the summary is made
+- **THEN** the row reads "las piedras" and its one-liner is `death_rock_1`
 
 ### Requirement: One-liner picked by the run seed
 A cause SHALL pick its one-liner from the run seed: the n-th player (counting from 0) in the summary with that cause gets line number (run seed + n) modulo the cause's line count, so two players with one cause get different lines while there are enough. The host rolls a new run seed at every run start and sends it with the world state, so every peer, a late joiner included, shows the same line. With 1 player the first player of a cause is n = 0.

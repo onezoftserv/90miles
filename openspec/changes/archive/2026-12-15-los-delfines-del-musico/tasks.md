@@ -4,4 +4,4 @@
 - [x] 2 `board_radius_bonus`, `RouteLauncher.board_radius_px`, every boarding reader
 - [x] 3 No tiger pass on a sharkless route
 - [x] 4 Related suites locally (routes, companions, crossings, la-jefa-avisa, data classes)
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

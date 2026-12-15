@@ -16,7 +16,7 @@ Third DST pass, built 2026-12-11 without owner answers (calls in proposal.md).
 
 - [x] 3.1 `attack` action, `PlayerInput`, controls card row, `docs/CONTROLS.md`. Verified by `test_input_map_hud.gd`, `test_controls_card.gd`, `test_la_pelea_solo.gd`.
 - [x] 3.2 `CoopSession.attack`, `request_attack`, `attack_for`, `show_swing`, `show_kill`. Verified by `test_la_pelea_solo.gd` (1 player through the session), `test_la_pelea_net.gd` (host and client over ENet).
-- [ ] 3.3 The full suite on the branch.
+- [x] 3.3 The full suite on the branch. (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)
 
 ## 4. After playing
 

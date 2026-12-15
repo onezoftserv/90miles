@@ -17,3 +17,8 @@ Each island a run reached (the sandbar counts) SHALL bank 1 Experiencia point in
 - GIVEN exactly one player offline who bought 2 ranks of Aguante at Experiencia level 1
 - WHEN the run starts
 - THEN the downed timer and a solo last stand are 25 s longer
+
+#### Scenario: The detour pays nothing
+- GIVEN a 1-player run that visited the secret cay between islands 3 and 4 and ended on island 4
+- WHEN the run ends
+- THEN it banks 4 points: the cay is not an island reached

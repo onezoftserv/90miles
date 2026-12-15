@@ -4,4 +4,4 @@
 - [x] 2 `GridTerrain.tidal`, `SitePlacer.is_tidal` in `ground_fits` and `_fits`
 - [x] 3 `TideKeeper`: mark the band; mark or unmark the flood with the run flag; king-tide cells in `_push_nav` and `_unstick`; `king_ground` from `furnish`
 - [x] 4 Related suites locally (tides, king tide, final bar, fires, crafting, pit, raft site, sandbar, run bot)
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

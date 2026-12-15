@@ -22,3 +22,8 @@ At a run's end each peer SHALL keep in its profile (`user://perfil.cfg`): per sk
 - GIVEN exactly one player offline, a Pescador, whom the run taught raft_calafateo (the Mecánico's)
 - WHEN the run is lost and the next run starts
 - THEN the profile does not list raft_calafateo and the Pescador cannot make it
+
+#### Scenario: The cay leaves no trace
+- GIVEN a 1-player run that found both pieces, visited the secret cay, left it by raft and died on island 5
+- WHEN the next run starts
+- THEN the profile holds no map knowledge, route or hiding spot from the cay or the pieces

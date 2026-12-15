@@ -8,5 +8,5 @@
 - [x] 6 Boss bar under the rows and the libreta card (`TOP_PX` 94)
 - [x] 7 Tests: `test_la_jefa_avisa.gd` (12, solo); the tiger, crossing HUD, shark, shoo, snapshot and prompt suites re-run
 - [x] 8 Measure with the run bot (design.md)
-- [ ] 9 Archive after `el-tigre` (this change MODIFIES its requirement)
+- [x] 9 Archive after `el-tigre` (this change MODIFIES its requirement): done in that order on 2026-12-15
 - [ ] 10 Host and client by hand; a played run by the owner

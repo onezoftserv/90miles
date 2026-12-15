@@ -5,4 +5,4 @@
 - [x] 3 Gated poison on oysters, raw and cooked fish, lobster, conch
 - [x] 4 `MareaWatch` and its HUD line
 - [x] 5 Related suites locally (run bot, sandbar, reef, island travel, HUD, items, smoke)
-- [ ] 6 Full GUT in CI
+- [x] 6 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

@@ -261,7 +261,7 @@ If every living player is captured during the final crossing, the run SHALL end 
 - THEN no persuasion check is rolled, the run ends and the `devuelto` ending plays
 
 ### Requirement: Spot meter
-The host SHALL keep a spot meter in seconds for each living player in the run. It fills 1 s per second while the player is inside any lit cone and not hidden, and drains 0.5 s per second otherwise, never below 0. When it reaches the player's spot time (2 s plus their Stealth bonus), the player is spotted by the boat whose cone lit them and the meter goes back to 0. Dead and dropped players have no meter.
+The host SHALL keep a spot meter in seconds for each living player in the run. It fills 1 s per second while the player is inside any lit cone and not hidden, and drains 0.5 s per second otherwise, never below 0. When it reaches the player's spot time (2 s plus their Stealth bonus), the player is spotted by the boat whose cone lit them and the meter goes back to 0. A player whose background has the Stealth skill (the Ex-militar) stands at the practice tuning's start level for an own skill, 1 level, so their Stealth bonus is 1 s and their spot time 3 s; Stealth does not grow with use. Dead and dropped players have no meter.
 
 #### Scenario: Out of the light in time
 - **GIVEN** a solo player lit and not hidden at night
@@ -277,6 +277,11 @@ The host SHALL keep a spot meter in seconds for each living player in the run. I
 - **GIVEN** a host and a client, each with a player standing on open sand at night
 - **WHEN** only the client's player is lit for 1 s
 - **THEN** the client's player's meter reads 1 s and the host's player's meter reads 0
+
+#### Scenario: A solo Ex-militar takes longer to spot
+- **GIVEN** one offline Ex-militar lit and not hidden at night
+- **WHEN** 2.5 s pass in the light
+- **THEN** he is not spotted and his meter stands at five sixths of his 3 s
 
 ### Requirement: Patrol count
 Each island SHALL get its patrol boats when it is set up: one on the sandbar, one on a coast-chain island plus a 50% chance of a second, and one more per 2 living, connected players, rounded down. The boats on one island share its loop, their loops offset evenly in time. An off-graph island (the secret cay) gets none. One player gets the base count.

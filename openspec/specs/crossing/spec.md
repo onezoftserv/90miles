@@ -1543,13 +1543,13 @@ A raft fitting that sets `VESSEL_MOTOR_SHARE` (the *Fuera de borda*: 1 outboard 
 - **THEN** the plan is 200 × 0.65 × 0.65 = 84.5 s long and the tow flag is spent
 
 ### Requirement: The Miami fisherman on the Strait
-When the run has met the Miami fisherman (either of the Strait's fisherman flags is set: `pescador_radio`, his answer on the VHF, or `pescador_farol`, the buoy's lamp seen at night), the host SHALL build the final crossing's Strait with him in the last patrol's place (`docs/ISLANDS.md`, the final approach's threats: "one last patrol (or the Miami fisherman, if you met him)"):
+When the run has met the Miami fisherman (any of the Strait's fisherman flags is set: `pescador_radio`, his answer on the VHF, `pescador_farol`, the buoy's lamp seen at night, or `pescador_dron`, a wave the drone saw), the host SHALL build the final crossing's Strait with him in the last patrol's place (`docs/ISLANDS.md`, the final approach's threats: "one last patrol (or the Miami fisherman, if you met him)"):
 - the cutter's last pass is not in the plan;
 - a fisherman beat stands at the start of the last stretch, where the last pass would have been called;
 - he tows the vessel over the first 20 s (data) of the 30 s last stretch: the reef line and the end come 20 s sooner, so the plan is 20 s shorter than the same Strait without him;
 - the squall, the shark passes, the current and every other beat are those of the same Strait without him.
 
-From the fisherman beat every peer's HUD SHALL show his pages in turn (his boat with no lights alongside, the line he throws; then that he lets go short of the reef, where closer in they would catch him, and that he asks nothing because his father came in '94), and the final crossing's opening SHALL name him instead of the last patrol. Every peer SHALL know him from the plan it holds; nothing more is sent. Without either flag the final crossing is as before, and no other crossing changes. Solo: the same with one player, whose flags are the one peer's.
+From the fisherman beat every peer's HUD SHALL show his pages in turn (his boat with no lights alongside, the line he throws; then that he lets go short of the reef, where closer in they would catch him, and that he asks nothing because his father came in '94), and the final crossing's opening SHALL name him instead of the last patrol. Every peer SHALL know him from the plan it holds; nothing more is sent. Without any of the flags the final crossing is as before, and no other crossing changes. Solo: the same with one player, whose flags are the one peer's.
 
 #### Scenario: Solo, the fisherman takes the patrol's place
 - **GIVEN** one offline player whose run set `pescador_radio`, and a rolled final crossing of 120 s
@@ -1557,9 +1557,14 @@ From the fisherman beat every peer's HUD SHALL show his pages in turn (his boat 
 - **THEN** it lasts 130 s, holds a fisherman beat where the last stretch begins and no cutter beat, and its reef line comes last
 
 #### Scenario: Without him, the Strait as before
-- **GIVEN** the same rolled final crossing with neither flag set
+- **GIVEN** the same rolled final crossing with none of the flags set
 - **WHEN** the host builds the Strait
 - **THEN** it lasts 150 s and holds the cutter's last pass, and no fisherman beat
+
+#### Scenario: The drone's wave brings him
+- **GIVEN** one offline player whose run set only `pescador_dron`, and a rolled final crossing of 120 s
+- **WHEN** the host builds the Strait
+- **THEN** it lasts 130 s and holds the fisherman's beat and no cutter beat
 
 #### Scenario: The rest of the Strait is the same
 - **GIVEN** a rolled final crossing built as the Strait once with `pescador_farol` and once without

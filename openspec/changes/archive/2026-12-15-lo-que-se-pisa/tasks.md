@@ -4,4 +4,4 @@
 - [x] 2 `StaticHazard`: `contact_effects`, `shuffles_past`, a spare ends off the hazard
 - [x] 3 `hormigas.tres`, `raya.tres`, art (hand sheets, `creatures.py` with a temp recipe), `creature_art.tres`, album notes
 - [x] 4 Related suites locally (apuntes, album, content, spawner, art checks, run bot)
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

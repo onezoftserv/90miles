@@ -5,4 +5,4 @@
 - [x] 3 `TideKeeper` paints the flood, holds the band and washes the ground; `Hueco.wash_away`
 - [x] 4 `MareaWatch` warning and its HUD line
 - [x] 5 Related suites locally (tides, red tide, sandbar, pit, parajes, HUD text, run bot, content validator)
-- [ ] 6 Full GUT in CI
+- [x] 6 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)

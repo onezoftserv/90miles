@@ -7,7 +7,7 @@ Third DST pass, built 2026-12-11 without owner answers (calls in proposal.md). D
 - [x] 1.1 `TigerHunt`, behavior `TIGER_HUNT`, `el_tigre.tres`, the chain's `boss_id`, `island_indices`. Verified by `test_el_tigre.gd`, `test_creature_content.gd` (re-pinned), `test_creature_spawner.gd`.
 - [x] 1.2 The ram at launch. Verified by `test_el_tigre_solo.gd` (`ram_for` on island 5 and 3).
 - [x] 1.3 `BossBar`, boss health synced. Verified by `test_el_tigre_solo.gd`.
-- [ ] 1.4 The full suite and the run bot on the branch.
+- [x] 1.4 The full suite and the run bot on the branch. (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)
 
 ## 2. After playing
 

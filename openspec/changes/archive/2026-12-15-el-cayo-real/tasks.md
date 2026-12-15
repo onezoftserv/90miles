@@ -4,4 +4,4 @@
 - [x] 2 `SecretRun`, `SecretHunt.place_one`, tuning fields
 - [x] 3 The hunt in `furnish`, the piece in `place_pickups`, `secret_detour` in `next_id`
 - [x] 4 Related suites locally (secret, chest, history, run bot, people, sandbar, coast, reef)
-- [ ] 5 Full GUT in CI
+- [x] 5 Full GUT in CI (ticked at the archive, 2026-12-15: the change is on main, merged through its pull request's CI)
