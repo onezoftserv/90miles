@@ -248,6 +248,8 @@ func test_the_village_loads() -> void:
 		&"toronja": 3, &"camara_bici": 2, &"tanque_55": 4, &"mirror": 1, &"bidon": 1, &"pliers": 1,
 		&"propela": 1, &"nails": 6, &"rope": 6, &"aloe": 4, &"lighter": 1, &"inner_tube": 2,
 		&"plastic_jug": 2, &"driftwood": 8, &"dry_grass": 2,
+		# Re-pinned 2026-12-15 (la-botija): the third house's botija.
+		&"botija": 1,
 	}
 	assert_eq(_by_item(built), expected)
 	for pickup: Dictionary in built.pickups:
@@ -271,7 +273,7 @@ func test_the_village_loads() -> void:
 
 func test_the_houses_hold_their_things_and_the_parts_lie_behind_them() -> void:
 	var built := IslandLayout.build(_drawn())
-	for item_id: StringName in [&"toronja", &"camara_bici", &"mirror"]:
+	for item_id: StringName in [&"toronja", &"camara_bici", &"mirror", &"botija"]:
 		for cell: Vector2i in _cells_of(built, item_id):
 			assert_true(built.terrain.is_shaded(cell), "%s is in a house" % item_id)
 	var drums_inside: int = 0

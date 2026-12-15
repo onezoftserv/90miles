@@ -124,6 +124,8 @@ SPEC_IDS = {
     "birds_day", "rain", "music_night", "music_boss", "landing_tune", "lost_tune", "rooster", "refuse", "ui_tick", "build_done",
     # 2026-12-12, change el-megafono: the coast guard cutter's siren when it spots the vessel.
     "cutter_siren",
+    # 2026-12-15, change la-botija: the botija's note, blown at a fire.
+    "botija_note",
 }
 
 

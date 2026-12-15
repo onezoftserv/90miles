@@ -169,10 +169,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # 2026-12-14, el-hotel: the cup of pool water and the cup of boiled water, hand drawn,
         # 119 -> 121.
         # 2026-12-14, el-caserio: the grapefruit, its steak and the bicycle tube, hand drawn, 121 -> 124.
+        # 2026-12-15, la-botija: the botija (the emptied fuel jug, its cap set beside it), hand drawn,
+        # 124 -> 125.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 124)
-        self.assertEqual(len(set(ids)), 124)
+        self.assertEqual(len(ids), 125)
+        self.assertEqual(len(set(ids)), 125)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

@@ -42,6 +42,9 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 	var parts := PackedStringArray()
 	var cures: Array[DataEnums.Status] = []
 	var cure_at: int = -1
+	# la-botija: the part of each meter's gain at once, and its (amount, useful) so far.
+	var gain_at: Dictionary[int, int] = {}
+	var gain_sum: Dictionary[int, Vector2] = {}
 	for index: int in action.effects.size():
 		var effect: EffectData = action.effects[index]
 		if not HANDLED.has(effect.kind):
@@ -49,7 +52,23 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 		match effect.kind:
 			EffectData.Kind.METER_ADD:
 				var gain: Vector2 = gains[index] if index < gains.size() else Vector2.ZERO
-				parts.append(_meter_part(effect, effect.amount if plain else gain.x, words, locale))
+				var shown: float = effect.amount if plain else gain.x
+				# la-botija: a gain for the players nearby that lands only under a condition (the
+				# Músico's +5) is said only while it holds now, read as the host reads it; gains of one
+				# meter at once are said together ("Ánimo +10"). A meal keeps its own energy part.
+				if actor != null and EffectApplier.reaches_players_nearby(effect) and not effect.conditions.is_empty() \
+						and not EffectApplier.holds_for(effect, actor, EffectApplier.players_nearby(actor, effect.radius_tiles)):
+					continue
+				var at_once: bool = UseOutcome.tried(effect) and effect.meter != DataEnums.Meter.HUNGER
+				if at_once and gain_at.has(effect.meter):
+					var sum: Vector2 = gain_sum[effect.meter] + Vector2(effect.amount, shown)
+					gain_sum[effect.meter] = sum
+					parts[gain_at[effect.meter]] = _change(effect.meter, sum.x, sum.y, words, locale)
+					continue
+				if at_once:
+					gain_at[effect.meter] = parts.size()
+					gain_sum[effect.meter] = Vector2(effect.amount, shown)
+				parts.append(_meter_part(effect, shown, words, locale))
 				if UseOutcome.tried(effect) and effect.meter == DataEnums.Meter.HUNGER:
 					var subject := EffectApplier.subject_of(effect, actor, target)
 					var meal: float = subject.meters.tuning.meal_energy if subject != null else 0.0
