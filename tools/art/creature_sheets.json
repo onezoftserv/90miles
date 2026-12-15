@@ -364,6 +364,16 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "pez_leon",
+      "size": [64, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "pez_leon.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

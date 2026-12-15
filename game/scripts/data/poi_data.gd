@@ -134,8 +134,15 @@ enum Vantage {
 @export var vault_loot: Array[SpawnEntryData] = []
 ## How many vault entries may be taken.
 @export var vault_pick_count: int = 0
-## Dives needed to recover the loot; 0 means no diving.
+## Dives needed to raise the prize; 0 means no diving. el-hoyo-azul (island-generation "Diving for the
+## outboard"): counted by HoleDive for a standing POI over deep water, the party's dives together.
 @export var dive_count: int = 0
+## el-hoyo-azul: the seconds one dive must spend within `dive_reach_tiles` of the hole's middle to count.
+@export var dive_s: float = 3.0
+## el-hoyo-azul: how near (tiles, from the middle of the deep water the POI stands by) a dive counts.
+@export var dive_reach_tiles: float = 1.5
+## el-hoyo-azul: the heavy find (HeavyLoads) the last dive raises onto the rim; never a pick-up.
+@export var dive_prize_id: StringName = &""
 ## Costs that belong to the place (palm climbing energy); item harm stays on ItemData.
 @export var harvest_effects: Array[EffectData] = []
 

@@ -27,3 +27,17 @@ A static hazard whose data lives in deep water too (its domains name `DEEP`: the
 - **GIVEN** a field of urchins and one offline player swimming 0.3 tiles from it on a deep-water cell
 - **WHEN** the next tick runs
 - **THEN** the player is not touched
+
+### Requirement: Water shut in by land is no one's sea
+Water that is not joined to the grid's edge through water (4 ways: a blue hole inside its rim, a pond) SHALL get nothing from the sea: a creature spawn rule that places its creatures by terrain away from any POI (the reef shark, the tiger shark, the barracudas, the patrol boats) takes no water cell there, and a route's carrier (the fishing boat, the dolphins, a granted boat) never floats there. The sea round the island and every inlet, channel and river open to it are unchanged, so an island with no shut-in water spawns and floats everything where it did. The same holds for exactly 1 player.
+
+#### Scenario: No shark in the blue hole
+- **GIVEN** a blue hole island and the reef shark's, the tiger shark's, the barracudas' and the patrol boats' spawn rules
+- **WHEN** each rule's spawn cells are listed
+- **THEN** none lies in the hole's deep disc or on its brackish ring
+
+#### Scenario: Solo, the fishing boat stays at sea
+- **GIVEN** exactly one offline player on a blue hole island whose fishing boat is asked for from the hole's rim
+- **WHEN** the boat's cell is chosen
+- **THEN** it is shore water joined to the open sea, not the hole
+

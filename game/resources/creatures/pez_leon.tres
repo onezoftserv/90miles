@@ -1,0 +1,44 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/pez_leon_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_venom"]
+script = ExtResource("4_effect")
+kind = 3
+meter = 1
+multiplier = 1.5
+duration_s = 60.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"pez_leon"
+name_es = "Pez león"
+name_en = "Lionfish (pez león)"
+sight_line_es = "Un pez rayao, rojo y blanco, con las aletas abiertas como un abanico: pez león. Lindo de lejos na' más."
+sight_line_en = "A striped fish, red and white, its fins spread like a fan: a lionfish. Pretty from a distance, that's all."
+description_es = "El pez león no es de aquí: llegó quién sabe cómo y se comió el arrecife. Ni huye ni ataca; se queda quieto en el agua con las espinas abiertas, y el que lo roza se lleva el veneno: duele como candela y deja una sed que no se quita en un rato."
+description_en = "The lionfish isn't from here: it came who knows how and ate the reef. It neither flees nor attacks; it hangs still in the water with its spines spread, and whoever brushes it takes the venom: it burns like fire and leaves a thirst that won't go away for a while."
+hint_es = "Pasa nadando lejos de las espinas, que se ve clarito. Con la lanza lo matas desde dos pasos, y frito sabe bueno."
+hint_en = "Swim well clear of the spines; you can see it plainly. A spear kills it from two steps away, and fried it tastes good."
+category = 0
+codex_order = 19
+sprite_frames = ExtResource("9_frames")
+health = 6
+damage = 15.0
+attack_cooldown_s = 1.0
+attack_range_tiles = 0.55
+domains = Array[int]([1, 2])
+behavior = 8
+disposition = 3
+visibility = 0
+retreat_time_s = 4.0
+contact_effects = Array[ExtResource("4_effect")]([SubResource("Resource_venom")])
+loot = Dictionary[StringName, int]({
+&"fish_raw": 1
+})
+hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"BRISTLE": &"jelly_sting"
+})

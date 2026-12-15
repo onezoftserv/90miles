@@ -23,6 +23,10 @@ extends CreatureBrain
 ## (`shows`, from the synced state, so every peer agrees). A blow that leaves it alive brings it out
 ## for its retreat time (`on_struck`); the others still do nothing when struck.
 ##
+## el-hoyo-azul (creatures-ai "Hazards in the water column"): a hazard whose data lives in deep water
+## too (its domains name DEEP: the lionfish hanging in the blue hole) touches whoever is in the water
+## within its reach, swimming, diving or wading, and nobody on land; the others keep the shallows' rule.
+##
 ## Borrowed (los-erizos design.md): Shattered Pixel Dungeon's floor traps that fire on whoever steps
 ## on them, here visible and lasting; Don't Starve Together's worn-item immunity (the beekeeper hat).
 ## la-cantera: SPD's hidden traps found by probing (`Trap.reveal`), a blow being the probe, and Brogue
@@ -161,6 +165,12 @@ static func keeps_low(body: PlayerBody) -> bool:
 	return false
 
 
+## el-hoyo-azul: whether `data`'s hazard hangs in the water column (its domains name DEEP: the
+## lionfish), so a swimmer or a diver anywhere within its reach touches it.
+static func in_the_water_column(data: CreatureData) -> bool:
+	return data != null and data.domains.has(CreatureData.Domain.DEEP)
+
+
 ## los-gemelos: whether `body` is in the shallows, where a swimmer's feet reach the bottom: the cell
 ## under it on its own terrain (the one its movement swam, the tide's included), else the world's.
 static func wades(body: PlayerBody, world: CreatureWorld) -> bool:
@@ -169,12 +179,19 @@ static func wades(body: PlayerBody, world: CreatureWorld) -> bool:
 
 
 ## The players standing or wading on it now: within its reach, alive, not swimming over it (a swimmer
-## in the shallows wades: los-gemelos).
+## in the shallows wades: los-gemelos). el-hoyo-azul: a hazard in the water column reaches whoever is in
+## the water there, swimming or diving, and never someone on the bank beside it.
 func touching(creature: Creature, world: CreatureWorld) -> Array[PlayerBody]:
 	var reach_px: float = (creature.data.attack_range_tiles if creature.data.attack_range_tiles > 0.0 else DEFAULT_TOUCH_TILES) * CreatureNav.TILE
+	var column: bool = in_the_water_column(creature.data)
 	var found: Array[PlayerBody] = []
 	for body: PlayerBody in world.players():
-		if body.meters.dead or (CreatureWorld.is_swimming(body) and not wades(body, world)):
+		if body.meters.dead:
+			continue
+		if column:
+			if not world.in_water(body.global_position):
+				continue
+		elif CreatureWorld.is_swimming(body) and not wades(body, world):
 			continue
 		if body.global_position.distance_to(creature.position) <= reach_px:
 			found.append(body)

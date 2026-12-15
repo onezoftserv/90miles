@@ -158,6 +158,9 @@ static func _check_vessel_recipe(where: String, data: ContentData) -> PackedStri
 	for modifier: ModifierData in recipe.vessel_modifiers:
 		if modifier == null or modifier.scope != ModifierData.Scope.VESSEL:
 			errors.append("%s: a fitting's modifiers apply to the vessel (scope VESSEL)" % where)
+		# el-hoyo-azul: an outboard SETs the share of the crossing it pushes, above 0 and at most 0.9.
+		elif modifier.stat == ModifierData.Stat.VESSEL_MOTOR_SHARE and (modifier.op != ModifierData.Op.SET or modifier.value <= 0.0 or modifier.value > 0.9):
+			errors.append("%s: a motor share is SET above 0 and at most 0.9" % where)
 	return errors
 
 

@@ -39,6 +39,34 @@ static func is_water(terrain: DataEnums.Terrain) -> bool:
 	return terrain == DataEnums.Terrain.DEEP or terrain == DataEnums.Terrain.SHALLOWS or terrain == DataEnums.Terrain.BRACKISH
 
 
+## el-hoyo-azul (creatures-ai "Open-sea creatures keep to the open sea"): 1 for each cell (y * size.x
+## + x) of `terrain`'s `size` grid that is water joined to the grid's edge through water, 4 ways: the
+## sea round the island and every inlet, channel and river open to it. Water shut in by land (a blue
+## hole inside its rim, a pond) is 0, and so is land.
+static func open_sea(terrain: TerrainQuery, size: Vector2i) -> PackedByteArray:
+	var sea := PackedByteArray()
+	sea.resize(maxi(size.x * size.y, 0))
+	sea.fill(0)
+	var queue: Array[Vector2i] = []
+	for y: int in size.y:
+		for x: int in size.x:
+			if (x == 0 or y == 0 or x == size.x - 1 or y == size.y - 1) and is_water(terrain.terrain_at(Vector2i(x, y))):
+				sea[y * size.x + x] = 1
+				queue.append(Vector2i(x, y))
+	var head: int = 0
+	while head < queue.size():
+		var cell: Vector2i = queue[head]
+		head += 1
+		for step: Vector2i in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
+			var next: Vector2i = cell + step
+			if next.x < 0 or next.y < 0 or next.x >= size.x or next.y >= size.y or sea[next.y * size.x + next.x] == 1:
+				continue
+			if is_water(terrain.terrain_at(next)):
+				sea[next.y * size.x + next.x] = 1
+				queue.append(next)
+	return sea
+
+
 ## Brush hides a crouching player.
 static func is_brush(terrain: DataEnums.Terrain) -> bool:
 	return terrain == DataEnums.Terrain.SCRUB or terrain == DataEnums.Terrain.MANGROVE

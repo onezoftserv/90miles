@@ -38,10 +38,12 @@ See proposal.md for why. The pieces this change stands on:
 
 ### D1. The variant is data on the reef chain
 
-`reef_traps.tres` lists `hoyo` (weight 0.5), named "El hoyo azul", with its description and landing line, `poi_walk_s` {`hoyo_azul`: 8–60 s} and `generation_overrides` {`layout_rule`: `BLUE_HOLE`, `guaranteed_poi_ids`: [`hoyo_azul`, `flotsam_line`, `palm_grove`, `balsa_vacia`]}.
+`reef_traps.tres` lists `hoyo` (weight 0.5), named "El hoyo azul", with its description and landing line, the hole (`hoyo_azul`) as its signature POI, `poi_walk_s` {`hoyo_azul`: 0–60 s} and `generation_overrides` {`layout_rule`: `BLUE_HOLE`, `guaranteed_poi_ids`: [`lobster_traps`, `flotsam_line`, `palm_grove`, `balsa_vacia`], `poi_chances`: {`uvero`: 0.5}, `poi_count`: 5–6}.
 
-- **The guaranteed list is overridden, not added to.** The variant's `poi_ids` (el-hotel) add a POI and raise the POI count; they cannot take the cave away. One override replaces the cave with the hole, and the chain's POI count (5–6) fits as it is.
-- **The traps stay the signature.** The table's line says a variant swaps the signature POI, but Ramón's first meeting and his `las-nasas` lays, Garrido and Eusebio all stand at the traps (their NPC spawn rules name `lobster_traps`). Swapping it would take Ramón's quest off a third of runs. The hole takes the cave's slot instead.
+- **The hole is the signature, and the traps stay as a guaranteed POI.** The placer puts the signature first, and the hole has the fewest places to go (the 40 rim cells) while the traps can stand on most of the rocky shore. Placed after the traps, the hole lost its rim to their 16 tiles' spacing on about half the attempts (probe at the smallest reef, island 3: 2.97 attempts an island against the standard's 1.30). The traps are still placed on every blue hole, so Ramón's first meeting and his `las-nasas` lays, Garrido and Eusebio (their NPC spawn rules name `lobster_traps`) are where they always were, and the docs' table line ("a variant swaps the signature POI") holds.
+- **No lower walk bound for the hole.** The painter puts the hole where the land is widest, and that is often right behind the lee beach where the party lands: a probe at islands 3 and 6 found the rim 1–8 s from the landing on about a third of the attempts, and a lower bound of 8 s threw each of those islands away. A hole by the landing is the first thing a party sees, which suits the island's signature.
+- **The guaranteed list is overridden, not added to.** The variant's `poi_ids` (el-hotel) add a POI and raise the POI count; they cannot take the cave away. One override puts the traps in the cave's slot.
+- **The rolled zones and the count too, because of the growth table.** On the reef's first two stages (`island_growth.tres`) the cave is not guaranteed but rolled among the zones (`poi_chances` {cave 1.0, sea grape}, one drawn), and the POI count is 4–5. The overrides are set after the stage, so `poi_chances` {`uvero`: 0.5} keeps the cave off every stage, and `poi_count` 5–6 makes room for the hole's five required POIs and the sea grape on every stage.
 - **Alternative rejected:** a new chain `reef_blue_hole`. The fork graph, the growth table and every reader of the reef's id would need it.
 
 ### D2. The hole painter cuts after the reef's painting
@@ -91,13 +93,22 @@ A row appended to `creature_posts.tres`: `pez_leon`, chance 1, from island 2, on
 
 The lionfish's sight line, codex text and hint; a libreta row (`mark_states` SET and BRISTLE, as the urchins'). The sign's two lines. The sheet is drawn by hand by a script in `tools/art` (red and cream stripes, fanned pectoral fins, a 16×16 frame for SET and one with the spines raised for BRISTLE), credited as own work.
 
+### D10. Water shut in by land is no one's sea
+
+The hole is the first deep water on any drawn island that does not reach the grid's edge, and two readers took any water cell of the right kind: `CreatureSpawner._offshore_spots` (the reef shark and the tiger shark on deep water 2 to 10 cells from land, the barracudas' school, the patrol boats) and `IslandRoutes.shore_water_cell` (where a carrier floats: deep or shallow water beside something else, and the hole's disc is beside its brackish ring). Either could have put a shark or the fishing boat in the hole. `TerrainQuery.open_sea(terrain, size)` marks the water joined to the grid's edge through water (4 ways, over the island as drawn); `CreatureNav.open_sea(cell)` keeps it for the spawner; a water cell outside it is skipped by both. Land cells are untouched (the crabs' beach rule reads the same list).
+
+- **Why every water cell and not only deep:** a boat in a pond is as wrong as one in the hole. No shipped rule spawns in shut-in water (the old crocodile stands by its skiff through `poi_ids`, which this does not touch), and a sighting is the nearest open cell, so a standard island's cells are the same.
+- **Alternative rejected:** a brackish disc (no deep water at all) keeps every reader as it is, but the hole would neither look nor read deep, and a dive is made in deep water.
+- **Borrowed:** Brogue CE's `Architect.c`: `designLakes` keeps a lake only where `lakeDisruptsPassability` finds the level still connected (the hole's rim and the land beyond it, D2), and `fillLakes` fills each lake by its own rule, apart from the rest of the level; here the sea's rules keep to the sea and the hole's posts (D8) are its own.
+
 ## Risks / Trade-offs
 
 - [A narrow spine has no land 7 cells from the sea] → the attempt is drawn again; the wide probe counts fallbacks over 200 seeds at each reef index, and the growth table's half-widths (6–10) leave room on most spines.
 - [The motor fitting changes standard reefs where lo-pesao rolls a motor] → it only helps a party that carries it to the raft and spends 2 rope; the paired bands run on one build.
 - [The run bot never dives] → the bands measure the harder case; the prize is a one-crossing cut, so the gap is bounded.
 - [A client's dive is judged on the host's simulation] → the host owns movement; the net test drives a client's dive and checks the count on both peers.
-- [Lionfish within reach of the rim touch a player on land?] → `touching` reads distance only: a lionfish on the ring is at least 1 cell (16 px) from a rim cell's middle, past its 0.55-tile reach (8.8 px), so a player standing on the rim is safe unless they step into the water.
+- [Lionfish within reach of the rim touch a player on land?] → `touching` reads distance only: a lionfish on the ring is 1 cell (16 px) from a rim cell's middle, past its 0.55-tile reach (8.8 px), so a player standing on the rim is safe unless they step to the water's very edge beside one.
+- [Shut-in deep water is new] → before it, every drawn island's water reached the grid's edge, so the offshore spawns and the carriers' sightings could take any water cell. D10 keeps both to the open sea; on an island with no shut-in water the lists of cells are the same, so nothing else moves.
 
 ## Migration Plan
 
