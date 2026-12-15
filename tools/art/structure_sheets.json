@@ -3127,6 +3127,38 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/cama_familia.png",
+      "frame": [
+        24,
+        24
+      ],
+      "frames": [
+        [
+          {
+            "hand": "cama_familia.png",
+            "rect": [
+              0,
+              0,
+              24,
+              24
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "cama_familia.png",
+            "rect": [
+              24,
+              0,
+              24,
+              24
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
     }
   ]
 }
