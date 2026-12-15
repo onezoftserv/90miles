@@ -23,7 +23,7 @@ See proposal.md for why. The pieces this change stands on:
 - Cold water (the "Deep, cold" of the set-piece row): no warmth meter exists; the dive's 10 energy and the lionfish are the cost.
 - Sharks in the hole: an inland hole joins no sea, so none can swim in; the reef's sharks stay offshore.
 - Water from the hole (a blue hole's fresh lens): the island loses the cave's two cups on purpose ("shade is the problem"); the coast cay's brackish drink stays the village's.
-- A run-bot dive rule: the bot walks round the hole and swims round lionfish it sees; the bands measure the hole without its prize.
+- A run-bot dive rule: the bot walks round the hole and swims round lionfish it sees; the bands measure the hole without its prize. (The bot did need one fix the hole's shapes showed, D11.)
 - The motor drawn on the raft: it is spent as the crossing starts, so the crossing never draws it, and a beached raft's fitting with no look draws nothing (`RaftFittingsLook`).
 - Lionfish on other reefs or in the wreck's holds (BESTIARY's "Reef, wreck holds"): the shipwreck is another thread's; the posts row is the hole's only.
 
@@ -100,11 +100,38 @@ The lionfish's sight line, codex text and hint; a libreta row (`mark_states` SET
 
 ### D10. Water shut in by land is no one's sea
 
-The hole is the first deep water on any drawn island that does not reach the grid's edge, and two readers took any water cell of the right kind: `CreatureSpawner._offshore_spots` (the reef shark and the tiger shark on deep water 2 to 10 cells from land, the barracudas' school, the patrol boats) and `IslandRoutes.shore_water_cell` (where a carrier floats: deep or shallow water beside something else, and the hole's disc is beside its brackish ring). Either could have put a shark or the fishing boat in the hole. `TerrainQuery.open_sea(terrain, size)` marks the water joined to the grid's edge through water (4 ways, over the island as drawn); `CreatureNav.open_sea(cell)` keeps it for the spawner; a water cell outside it is skipped by both. Land cells are untouched (the crabs' beach rule reads the same list).
+The hole is the first deep water on any drawn island that does not reach the grid's edge, and two readers took any water cell of the right kind: `CreatureSpawner._offshore_spots` (the reef shark and the tiger shark on deep water 2 to 10 cells from land, the barracudas' school, the patrol boats) and `IslandRoutes.shore_water_cell` (where a carrier floats: deep or shallow water beside something else, and the hole's disc is beside its brackish ring). Either could have put a shark or the fishing boat in the hole. `TerrainQuery.open_sea(terrain, size)` marks the water joined to the grid's edge through water (4 ways, over the island as drawn); `CreatureNav.open_sea(cell)` keeps it for the spawner; a water cell outside it is skipped by both. Land cells are untouched (the crabs' beach rule reads the same list). The tide runs through mangrove roots: the flood crosses MANGROVE cells as well as water, so the maze's ponds behind the roots are the sea's. With water alone the first build read them as shut in, and the skiff's carrier was moved off its pond to the coast (`test_la_desembocadura`).
 
-- **Why every water cell and not only deep:** a boat in a pond is as wrong as one in the hole. No shipped rule spawns in shut-in water (the old crocodile stands by its skiff through `poi_ids`, which this does not touch), and a sighting is the nearest open cell, so a standard island's cells are the same.
+- **Why every water cell and not only deep:** a boat in a pond is as wrong as one in the hole. No shipped rule spawns in shut-in water (the old crocodile stands by its skiff through `poi_ids`, which this does not touch), and a sighting is the nearest open cell, so a standard island's cells are the same. Probe, every shipped island and variant (seeds 1–5 at two indices): water shut in by land lies only in the blue hole (69 cells), the coast cay's closed lagoon (76, on both its faces) and the crescent's and twin bars' tide pools (3). On the coast cay and the sandbar, over seeds 0–7, no spawn rule that applies there and no carrier's cell changes (the rules that list shallows are the reef's).
 - **Alternative rejected:** a brackish disc (no deep water at all) keeps every reader as it is, but the hole would neither look nor read deep, and a dive is made in deep water.
 - **Borrowed:** Brogue CE's `Architect.c`: `designLakes` keeps a lake only where `lakeDisruptsPassability` finds the level still connected (the hole's rim and the land beyond it, D2), and `fillLakes` fills each lake by its own rule, apart from the rest of the level; here the sea's rules keep to the sea and the hole's posts (D8) are its own.
+
+### D11. The run bot keeps off targets beside a seen hazard
+
+The hole itself needs no run-bot rule: the bot walks round it and swims round the lionfish it sees. The first probe (careful, seeds 1 to 3, the hole pinned on every reef) showed a stall that the hole's island shapes happened to make. On seed 2's island 3 a palm stands at the shore with an urchin field one tile off in the shallows. The bot steps away from a seen static hazard within 1.2 tiles (`_evade`, `los-erizos`), walked back to the palm on its next step, and kept that up for 450 s until a raid came; it died of thirst there, where the standard reef's seed 2 left in 24 s. `_free_for` now also skips a palm or pick-up within that distance of a seen static hazard the agent does not wear the counter to (`_by_a_hazard`), as `la-jauria`'s ringed dens are skipped, and the agent picks another. A standard reef can draw the same conflict, so both arms of the bands run on the fixed bot. With it, seed 2 wins on the hole (island 3 left after 71 s).
+
+- **Alternative rejected:** a shorter step-away distance for static hazards. Every reef's bands would move, and a bot at a field's edge would wade in on a misstep.
+
+### D12. Tests start on the standard reef
+
+Run seed 1 draws the hole at island 4, and suites pick their reefs by run seed and read the standard reef's text, cave and shape (`test_reef_growth` lands on island 4 and compares its hash). As `los-gemelos` did for the crescent, the GUT pre-run hook pins `reef_traps` to its standard when each script starts and after each test ends. The hole's tests pin the hole; the draw test and the co-op test unpin the reef alone with the new `ChainVariants.unpin(chain_id)`, so the sandbar stays the crescent.
+
+- **Alternative rejected:** re-pinning each suite that lands on a reef. Every later suite would have to know about the hole, and one that did not would pass or fail by its run seed's draw.
+
+### D13. Bands
+
+In a frozen copy: `--heading=main` with `--variant=reef_traps:hoyo` (the hole on every reef stop, islands 3 to 5, the harsh case) against `--variant=reef_traps:` (the standard reef on every stop), the same seeds both ways: careful solo 1–40, veteran (`--meta=0`) solo 1–40, careful four 1–20, novice 1–20. The bot never dives, so the hole is measured without its prize. Tune the hole only if a lane leaves its band (careful 35–55%, veteran at most 65%, novice at most 15%, four 35–55%) because of the hole.
+
+**Bands (measured).** Frozen copy of the branch at the tests' commit (bf5990b0) with the fire fix and the run bot's D11 fix in both arms, `run_bot_table`, paired by seed, the blue hole (H) against the standard reef (S):
+
+| Lane | Blue hole | Standard reef | Sign test |
+|---|---|---|---|
+| careful (`attentive --sight=11`), 1 player | 26/40 (65%) | 23/40 (58%) | p 0.51 |
+| veteran (`--meta=0`) | 22/40 (55%) | 23/40 (58%) | p 1.00 |
+| careful, 4 players | 9/20 (45%) | 10/20 (50%) | p 1.00 |
+| novice | 0/20 | 0/20 | |
+
+No run in any lane ended to a lionfish: the bot swims round the ones it sees. Runs that ended on a reef, hole against standard: careful 6 and 4, veteran 8 and 7, four players 7 and 5, novice 14 and 14, nearly all of thirst. With no cave to wait at, the bot leaves a hole sooner (careful: 462 s on the reefs of a run against 554 s). The careful lane runs over 55% on both arms: 23 of 40 is the standard reef's own number on this heading with the fixed bot, and the hole's three more wins are inside the noise of 40 runs. The hole moves no lane, so nothing was tuned.
 
 ## Risks / Trade-offs
 
@@ -113,7 +140,7 @@ The hole is the first deep water on any drawn island that does not reach the gri
 - [The run bot never dives] → the bands measure the harder case; the prize is a one-crossing cut, so the gap is bounded.
 - [A client's dive is judged on the host's simulation] → the host owns movement; the net test drives a client's dive and checks the count on both peers.
 - [Lionfish within reach of the rim touch a player on land?] → `touching` reads distance only: a lionfish on the ring is 1 cell (16 px) from a rim cell's middle, past its 0.55-tile reach (8.8 px), so a player standing on the rim is safe unless they step to the water's very edge beside one.
-- [Shut-in deep water is new] → before it, every drawn island's water reached the grid's edge, so the offshore spawns and the carriers' sightings could take any water cell. D10 keeps both to the open sea; on an island with no shut-in water the lists of cells are the same, so nothing else moves.
+- [Shut-in deep water is new] → before it, every generated island's water reached the grid's edge through water or mangrove roots, so the offshore spawns and the carriers' sightings could take any water cell. D10 keeps both to the open sea; on an island with no shut-in water the lists of cells are the same, and on the two hand-drawn islands with some (the coast cay's lagoon, the sandbar's pools) the probe in D10 found nothing moved.
 
 ## Migration Plan
 
