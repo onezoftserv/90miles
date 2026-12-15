@@ -29,12 +29,17 @@ A static hazard whose data lives in deep water too (its domains name `DEEP`: the
 - **THEN** the player is not touched
 
 ### Requirement: Water shut in by land is no one's sea
-Water that is not joined to the grid's edge through water (4 ways: a blue hole inside its rim, a pond) SHALL get nothing from the sea: a creature spawn rule that places its creatures by terrain away from any POI (the reef shark, the tiger shark, the barracudas, the patrol boats) takes no water cell there, and a route's carrier (the fishing boat, the dolphins, a granted boat) never floats there. The sea round the island and every inlet, channel and river open to it are unchanged, so an island with no shut-in water spawns and floats everything where it did. The same holds for exactly 1 player.
+Water that is not joined to the grid's edge through water or mangrove roots (4 ways; the tide runs through the roots, so a pond behind them is the sea's, while a blue hole inside its rim or a pool in dry land is not) SHALL get nothing from the sea: a creature spawn rule that places its creatures by terrain away from any POI (the reef shark, the tiger shark, the barracudas, the patrol boats) takes no water cell there, and a route's carrier (the fishing boat, the dolphins, a granted boat) never floats there. The sea round the island and every inlet, channel and river open to it are unchanged, so an island with no shut-in water spawns and floats everything where it did. The same holds for exactly 1 player.
 
 #### Scenario: No shark in the blue hole
 - **GIVEN** a blue hole island and the reef shark's, the tiger shark's, the barracudas' and the patrol boats' spawn rules
 - **WHEN** each rule's spawn cells are listed
 - **THEN** none lies in the hole's deep disc or on its brackish ring
+
+#### Scenario: A pond behind mangrove roots is the sea's
+- **GIVEN** a pond of shallows joined to the sea only through a cell of mangrove roots
+- **WHEN** the open sea is marked
+- **THEN** the pond is open sea, and water shut in by dry land is not
 
 #### Scenario: Solo, the fishing boat stays at sea
 - **GIVEN** exactly one offline player on a blue hole island whose fishing boat is asked for from the hole's rim
