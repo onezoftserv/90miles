@@ -7,8 +7,8 @@ extends DataPart
 ## island's names, the NPCs who do not stand on it, the standing fittings that start broken and the
 ## line each player says on landing. la-cantera: and its own signature POI, which the generator places
 ## in place of the chain's (ChainVariants.generating); a variant with none leaves the ground as it is.
-## el-hotel: and POIs and route rows of its own, added to the chain's (never taking any away), with the
-## number of routes its islands offer. el-caserio: a handmade island (IslandLayoutData.variants) lists
+## el-hotel: and POIs and route rows of its own, added to the chain's, with the number of routes its
+## islands offer; el-bote-amarrado: and chain route rows its islands leave out (`absent_route_ids`). el-caserio: a handmade island (IslandLayoutData.variants) lists
 ## variants too; one may be drawn whole, its own `layout` standing in the island's place. la-boya: a
 ## chain's variant may set the generator's numbers by name (`generation_overrides`: the buoy's painter,
 ## size, land, landing and walk bands) and tell the last tide with lines of its own.
@@ -64,6 +64,10 @@ extends DataPart
 ## el-hotel: the routes this variant's islands offer (min, max), in place of the chain's; (0, 0) keeps
 ## the chain's.
 @export var route_count: Vector2i = Vector2i.ZERO
+## el-bote-amarrado (island-generation "A chain variant's own POIs and routes"): route rows of the
+## chain that this variant's islands leave out of their table, before its own rows join (the family's
+## boat on the hotel: the family is not there, as `absent_npc_ids` says of Rosita).
+@export var absent_route_ids: Array[StringName] = []
 ## la-boya (island-generation "A chain variant's generation overrides"): fields of the generator's copy
 ## of the chain, set by name after the variant's own signature, POIs and routes, so an override has
 ## the last word (the buoy: its layout rule, size, land, landing terrain and walk bands). The game
@@ -94,13 +98,15 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"signature_poi_id": &"pois",
 		&"poi_walk_s": &"pois",
 		&"poi_ids": &"pois",
+		&"absent_route_ids": &"routes",
 	}
 
 
 ## la-cantera: whether this variant changes what the generator places (its own signature POI); el-hotel:
-## or POIs, route rows or a route count of its own; la-boya: or any of the generator's numbers.
+## or POIs, route rows or a route count of its own; la-boya: or any of the generator's numbers;
+## el-bote-amarrado: or chain route rows it leaves out.
 func changes_generation() -> bool:
-	return not signature_poi_id.is_empty() or not poi_ids.is_empty() or not routes.is_empty() or route_count.y > 0 or not generation_overrides.is_empty()
+	return not signature_poi_id.is_empty() or not poi_ids.is_empty() or not routes.is_empty() or route_count.y > 0 or not generation_overrides.is_empty() or not absent_route_ids.is_empty()
 
 
 ## la-boya: what is wrong with `generation_overrides` against `chain` (the chain that lists this

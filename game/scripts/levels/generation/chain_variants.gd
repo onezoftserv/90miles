@@ -137,7 +137,8 @@ static func tickets(weight: float) -> int:
 ## variant's own POIs join the guaranteed ones (once each, never the signature again), placed right
 ## after the signature and before the chain's, and raise both ends of the POI count by their number;
 ## its route rows follow the chain's in the table; its route count, when it names one, replaces the
-## chain's. Nothing is taken away. (The generator keeps each POI its own distance from the ones placed
+## chain's. el-bote-amarrado: the chain's rows the variant names as absent are left out of the table
+## (the family's boat on the hotel); nothing else is taken away. (The generator keeps each POI its own distance from the ones placed
 ## before it, and the check after keeps each the distance of the one placed first, so a variant's POI
 ## spaced no wider than the chain's first POIs goes before them and the two agree.) la-boya: the
 ## variant's generation overrides are set on the copy last, field by field (the buoy's painter, size,
@@ -162,7 +163,11 @@ static func generating(chain: ChainData, variant: ChainVariantData) -> ChainData
 	guaranteed.append_array(chain.guaranteed_poi_ids)
 	made.guaranteed_poi_ids = guaranteed
 	made.poi_count = chain.poi_count + Vector2i(added, added)
-	var rows: Array[ChainRouteEntryData] = chain.routes.duplicate()
+	# el-bote-amarrado: the chain's rows the variant leaves out go first (the family's boat on the hotel).
+	var rows: Array[ChainRouteEntryData] = []
+	for row: ChainRouteEntryData in chain.routes:
+		if row == null or not variant.absent_route_ids.has(row.route_id):
+			rows.append(row)
 	for row: ChainRouteEntryData in variant.routes:
 		if row != null:
 			rows.append(row)

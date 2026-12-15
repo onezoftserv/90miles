@@ -83,3 +83,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pez_leon.png (four 16x16 cells drawn by hand, side-on and facing right: a lionfish banded red and cream with a crest of dorsal spines and a fanned fin below; two hanging in the water with the fin swaying, two with the spines raised high), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas family's boat hand work (el-bote-amarrado)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bote_familia.png (six 48x32 frames of the storm key family's fishing boat, drawn with its black edge and the water strip under it: a wooden hull of mismatched wreck planks, one teal and one faded red, a light grey outboard on the transom with its tiller; four moored loose on one slack bow line, bobbing a pixel, and two tied down fore and aft under a blue tarp lashed with three ropes), in master palette colours; creatures.py rims each cell

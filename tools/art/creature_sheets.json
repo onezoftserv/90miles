@@ -136,6 +136,16 @@
       "outline": "#000000"
     },
     {
+      "id": "bote_familia",
+      "size": [288, 32],
+      "cell": [48, 32],
+      "layers": [
+        {"hand": "bote_familia.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
       "id": "turtle",
       "size": [224, 24],
       "cell": [32, 24],
