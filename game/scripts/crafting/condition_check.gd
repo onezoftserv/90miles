@@ -123,6 +123,9 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 			return actor.get_tree().get_nodes_in_group(PlayerBody.GROUP).size() >= roundi(condition.amount)
 		K.DISTANCE_BAND_IS:
 			return distance_band_of(actor) == int(condition.band)
+		K.BEACON_LIT:
+			# la-candela-del-farallon (content-data "The beacon condition"): the island's cliff-fire keeper.
+			return CandelaKeeper.lit_on(CoopSession.of(actor))
 	if not _warned.has(condition.kind):
 		_warned[condition.kind] = true
 		push_warning("ConditionCheck: kind %s is not built yet, treated as false" % ConditionData.Kind.keys()[condition.kind])

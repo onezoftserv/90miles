@@ -51,6 +51,9 @@ enum Kind {
 	## of it (1 when 0); the same item packed in another slot does not count (Yunior's uncle's watch
 	## held out is the truth, carried it is the lie).
 	ITEM_IN_HAND,
+	## la-candela-del-farallon: a beacon burns on the actor's island: a lit fire on a beacon ground
+	## (CandelaTuning.beacon_terrains, the rocky key's cliff tops). False with no session or island.
+	BEACON_LIT,
 }
 
 enum Scope {

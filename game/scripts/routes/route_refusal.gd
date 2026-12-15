@@ -57,7 +57,13 @@ static func of_condition(condition: ConditionData) -> Dictionary:
 		K.TIME_IN_PHASE:
 			return reason(HOUR)
 		K.ANY_OF:
-			return reason(HOUR) if RouteSighting.is_window(condition) else reason(NOT_NOW)
+			if RouteSighting.is_window(condition):
+				return reason(HOUR)
+			# la-candela-del-farallon: an either-or rule reads its first part's reason (the fishing boat's
+			# signal: a fire beside you, or a beacon on the cliffs, reads "Sin candela al lado no te ven.").
+			if condition.negate or condition.children.is_empty():
+				return reason(NOT_NOW)
+			return of_condition(condition.children[0] as ConditionData)
 		K.HAS_ITEM:
 			return reason(ITEM, condition.ref_id) if not condition.negate else reason(NOT_NOW)
 		K.HAS_CAPABILITY:

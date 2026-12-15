@@ -260,6 +260,10 @@ func furnish(session: CoopSession) -> void:
 	# el-concurso (island-generation "The radio contest at El Loco's cave"): on the rocky key, when the
 	# contest's set piece rolls there (one stay in two), its keeper, which airs it from the host at night.
 	ConcursoKeeper.furnish(session, built, journey_index, _chain_data())
+	# la-candela-del-farallon (escape-routes "The cliff fire calls the fishing boat"): where the ground
+	# has a beacon ground (the rocky key's cliff tops), the cliff fire's keeper: it tells a beacon on
+	# every peer and counts the guard's notice on the host.
+	CandelaKeeper.furnish(session, terrain)
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
