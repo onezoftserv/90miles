@@ -121,6 +121,9 @@ static func attempt_island(run_seed: int, index: int, chain: ChainData, catalog:
 	# (el-manglar: unless its route is guaranteed and needs it: the mangrove's skiff).
 	if placer.failures.is_empty():
 		placer.place_starters(rngs[&"starters"])
+		# las-plumas: the POI loot rows laid last, after every pick-up and starter, with the
+		# pick-ups' dice, so they move nothing the island already had.
+		placer.place_last(rngs[&"pickups"])
 	var failures := PackedStringArray(painted["failures"])
 	failures.append_array(placer.failures)
 	island.pois = placer.pois

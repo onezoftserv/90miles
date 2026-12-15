@@ -960,6 +960,42 @@
       ]
     },
     {
+      "id": "tide_flood",
+      "folder": "sfx",
+      "length_s": 2.2,
+      "about": "el-repunte, mareas: the tide turns and comes in: water creeping up the sand in slow laps, a soft rising wash over a low swell.",
+      "parts": [
+        {"wave": "brown", "seed": 551, "lowpass": 320, "length": 2.15, "volume": 0.7, "env": {"attack": 1.2, "decay": 0.1, "sustain": 0.85, "release": 0.8}},
+        {"wave": "noise", "freq": 14000, "seed": 552, "highpass": 700, "lowpass": 3600, "length": 2.15, "volume": 0.4, "tremolo": {"rate": 1.6, "depth": 0.75}, "env": {"attack": 0.9, "decay": 0.2, "sustain": 0.8, "release": 0.7}},
+        {"wave": "noise", "freq": 9000, "seed": 553, "highpass": 2200, "lowpass": 6000, "start": 0.5, "length": 0.35, "volume": 0.22, "env": {"attack": 0.12, "decay": 0.1, "sustain": 0.5, "release": 0.15}, "repeat": {"count": 3, "every_s": 0.6, "decay": 1.15}},
+        {"wave": "sine", "freq": 55, "to": 70, "length": 2.1, "volume": 0.25, "env": {"attack": 1.3, "decay": 0.1, "sustain": 0.8, "release": 0.6}}
+      ]
+    },
+    {
+      "id": "tide_ebb",
+      "folder": "sfx",
+      "length_s": 2.2,
+      "about": "el-repunte, mareas: the tide turns and goes out: a long hiss draining off the sand, falling away, with a few gurgles and drips left behind.",
+      "parts": [
+        {"wave": "noise", "freq": 16000, "seed": 561, "highpass": 600, "lowpass": 4200, "length": 2.0, "volume": 0.5, "env": {"attack": 0.15, "decay": 0.4, "sustain": 0.55, "release": 1.3}},
+        {"wave": "brown", "seed": 562, "lowpass": 240, "length": 1.4, "volume": 0.6, "env": {"attack": 0.2, "decay": 0.3, "sustain": 0.5, "release": 0.8}},
+        {"wave": "sine", "freq": 520, "to": 300, "start": 0.7, "length": 0.07, "volume": 0.3, "env": {"attack": 0.005, "decay": 0.03, "sustain": 0.4, "release": 0.03}, "repeat": {"count": 4, "every_s": 0.27, "decay": 0.8}},
+        {"wave": "sine", "freq": 1400, "to": 900, "start": 0.95, "length": 0.04, "volume": 0.18, "env": {"attack": 0.002, "decay": 0.015, "sustain": 0.3, "release": 0.02}, "repeat": {"count": 3, "every_s": 0.33, "decay": 0.75}}
+      ]
+    },
+    {
+      "id": "tide_surge",
+      "folder": "sfx",
+      "length_s": 2.0,
+      "about": "el-repunte, la-marea-viva, las-noventa-millas, el-ciclon: the sea rises over the land: a heavy rush of water building and spilling across the sand, then a long wash.",
+      "parts": [
+        {"wave": "brown", "seed": 571, "lowpass": 220, "length": 1.95, "volume": 1.0, "env": {"attack": 0.6, "decay": 0.3, "sustain": 0.7, "release": 0.9}},
+        {"wave": "noise", "freq": 20000, "seed": 572, "highpass": 400, "lowpass": 5200, "length": 1.95, "volume": 0.6, "env": {"attack": 0.7, "decay": 0.25, "sustain": 0.6, "release": 0.9}},
+        {"wave": "sine", "freq": 40, "to": 75, "length": 1.1, "volume": 0.4, "env": {"attack": 0.6, "decay": 0.2, "sustain": 0.6, "release": 0.3}},
+        {"wave": "noise", "freq": 10000, "seed": 573, "highpass": 2000, "start": 0.75, "length": 1.15, "volume": 0.3, "tremolo": {"rate": 2.2, "depth": 0.6}, "env": {"attack": 0.1, "decay": 0.3, "sustain": 0.5, "release": 0.7}}
+      ]
+    },
+    {
       "id": "botija_note",
       "folder": "sfx",
       "length_s": 1.4,

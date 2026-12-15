@@ -133,6 +133,7 @@
     {"id": "bistec_toronja", "hand": "bistec_toronja.png"},
     {"id": "camara_bici", "hand": "camara_bici.png"},
     {"id": "botija", "hand": "botija.png"},
-    {"id": "vhf", "hand": "vhf.png"}
+    {"id": "vhf", "hand": "vhf.png"},
+    {"id": "plumas", "hand": "plumas.png"}
   ]
 }

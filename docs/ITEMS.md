@@ -131,6 +131,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Nails | Repair the wreck (6); reinforce the raft, the clavazón (4: +20 to its maximum) | Observation post, galley |
 | Resin | Seal the wreck (2), waterproof | Casuarina sap + fire |
 | Dry grass / needles | Fire starting | Dunes, casuarinas |
+| Plumas de gaviota (gull feathers) | Fire starting: one is the tinder of a fogata, a fogatica or the raft's stove, never fuel; stacks to 10, weight 0.1. "Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." (`las-plumas`, 2026-12-15) | The rocky key's bird colony: 4 among the nests, back each dawn; none on the quarry |
 | Cloth (shirt, towel) | Gloves for oysters, bandages, sail patch | Wrecks, your own shirt (heat +) |
 | Tire | Sandals (craft); a raft fender later (today's defensas take an inner tube) | Flotsam |
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
