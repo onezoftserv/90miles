@@ -47,11 +47,12 @@ static func pick(chain: ChainData, index: int, run_seed: int) -> ChainVariantDat
 
 ## el-caserio (island-generation "A handmade island's variants"): the variant the handmade island
 ## `layout` draws at `index` for `run_seed`, or null for the standard: the chains' raffle on the same
-## dice, seeded by the island's id.
+## dice, seeded by the island's id (los-gemelos: by the island its variants belong to, so a copy of
+## the sandbar under another id draws, and is pinned, as the sandbar).
 static func pick_layout(layout: IslandLayoutData, index: int, run_seed: int) -> ChainVariantData:
 	if layout == null:
 		return null
-	return _raffle(layout.id, layout.variants, layout.variant_weight, index, run_seed)
+	return _raffle(layout.variants_owner(), layout.variants, layout.variant_weight, index, run_seed)
 
 
 ## el-caserio: the layout the handmade island `layout` stands as at `index` for `run_seed`: itself for
@@ -256,6 +257,10 @@ static func layout_on(session: Node) -> IslandLayoutData:
 ## variant `id` from now on (&"" the standard), whatever the seed; the island cache is cleared so no
 ## island drawn before is read again.
 static func pin(chain_id: StringName, id: StringName) -> void:
+	# los-gemelos: the test hook pins the crescent after every test; a pin that changes nothing keeps
+	# the island cache (what was drawn under it is still what the pin gives).
+	if _pins.has(chain_id) and _pins[chain_id] == id:
+		return
 	_pins[chain_id] = id
 	IslandSource.clear_cache()
 

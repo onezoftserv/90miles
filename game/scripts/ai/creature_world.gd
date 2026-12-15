@@ -192,7 +192,8 @@ func threats(but: Creature = null) -> Array[Creature]:
 func lit_fires() -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	for node: Node in _tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
-		if node is Node2D:
+		# los-gemelos: none of the island just left (WorldEvents.is_leaving).
+		if node is Node2D and not WorldEvents.is_leaving(node):
 			found.append(node as Node2D)
 	return found
 

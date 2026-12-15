@@ -58,6 +58,9 @@ const SWIM_MARGIN: float = 1.3
 const EVADE_TILES: float = 2.2
 ## los-erizos: how close an urchin field turns the agent away (it pricks within 0.55 tiles).
 const URCHIN_EVADE_TILES: float = 1.2
+## los-gemelos: what a hazard in the water multiplies the swimming grid's cost by, on its cell and the
+## ring round it.
+const SWIM_ROUND_FACTOR: float = 4.0
 ## Tiles past its searchlight's reach at which a lit patrol boat sends the bot to cover.
 const COVER_MARGIN_TILES: float = 4.0
 const RAFT: StringName = &"raft"
@@ -282,6 +285,8 @@ var _pinchers: Array[Creature] = []
 var _pinchers_at: int = -100
 # la-cantera: the hidden hazards that have come out on this island (instance id), kept clear of after.
 var _shown_hazards: Dictionary[int, bool] = {}
+# los-gemelos: the hazards standing in the water that the swimming grid already goes round (instance id).
+var _swum_round: Dictionary[int, bool] = {}
 var _over: bool = false
 var _stalled: String = ""
 var _launch_tries_s: float = 0.0
@@ -795,6 +800,7 @@ func _enter_island() -> void:
 	_pinchers.clear()
 	_pinchers_at = -100
 	_shown_hazards.clear()
+	_swum_round.clear()
 	_den_cells.clear()
 	_dens_ringed.clear()
 	_dog_bites_read.clear()
@@ -1290,6 +1296,8 @@ func _evade(agent: Agent) -> bool:
 			# unless the agent walks it in sandals.
 			elif found != null and found.brain is StaticHazard and found.data.damage > 0.0:
 				_pinchers.append(found)
+				# los-gemelos: one standing in the water (a stingray, an urchin field) is swum round.
+				_swim_round(found)
 			# la-boa-suelta: a boa is stepped away from once it has shown itself (rising out of the
 			# scrub, or after it has held someone): it cannot be seen before.
 			elif found != null and found.brain is HiddenAmbush and found.data.grab != null:
@@ -1331,7 +1339,38 @@ func _evade(agent: Agent) -> bool:
 			body.intent = MoveIntent.create(way, false, false, false)
 			agent.repath = true
 			return true
+	# los-gemelos: out in a channel a step from a hazard in the water (a stingray), with no land a step
+	# away, the agent swims off from it instead of staying on it.
+	if threat.brain is StaticHazard:
+		for turn: float in [0.0, 0.8, -0.8, 1.6, -1.6, 2.4, -2.4]:
+			var way: Vector2 = away.rotated(turn)
+			var ahead: Vector2i = _cell(body.global_position + way * TILE * 1.5)
+			if _land.is_in_boundsv(ahead) and not _land.is_point_solid(ahead):
+				body.intent = MoveIntent.create(way, false, false, false)
+				agent.repath = true
+				return true
 	return false
+
+
+# los-gemelos: a seen static hazard standing in the water (a stingray, an urchin field) makes its cell
+# and the ring round it cost SWIM_ROUND_FACTOR times on the swimming grid, once, so a path through the
+# water keeps a cell clear of it, as an attentive swimmer goes round the ray they can see (in a
+# channel's middle there is no land to step away to).
+func _swim_round(hazard: Creature) -> void:
+	var id: int = hazard.get_instance_id()
+	if _swum_round.has(id) or not _seen_hazard(hazard):
+		return
+	var at: Vector2i = _cell(hazard.position)
+	if not _land.is_in_boundsv(at) or not TerrainQuery.is_water(_built.terrain.terrain_at(at)):
+		return
+	_swum_round[id] = true
+	for dy: int in range(-1, 2):
+		for dx: int in range(-1, 2):
+			var cell: Vector2i = at + Vector2i(dx, dy)
+			if _land.is_in_boundsv(cell) and not _land.is_point_solid(cell):
+				_land.set_point_weight_scale(cell, _land.get_point_weight_scale(cell) * SWIM_ROUND_FACTOR)
+	for agent: Agent in agents:
+		agent.repath = true
 
 
 # la-cantera: whether the bot knows where `hazard` lies: a static hazard that never hides (an urchin
