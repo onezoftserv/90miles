@@ -400,11 +400,29 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 		# efecto-entero: a use that wants a lit fire near (wild tobacco) says so.
 		if missing != null and missing.kind == ConditionData.Kind.LIT_FIRE_NEARBY and not missing.negate:
 			return text.refusal(&"need_fire", locale)
+		# el-canal-68: a use that works only so far out (the VHF, near the Keys) hears nobody.
+		if reads_band(missing):
+			return text.refusal(&"no_signal", locale)
 		var is_tool: bool = missing != null and missing.kind == ConditionData.Kind.HAS_CAPABILITY and not missing.negate
 		var phrase: String = text.tool_phrase(missing.capability, locale) if is_tool else ""
 		if not phrase.is_empty():
 			return text.refusal(CONDITION_KEY, locale) % phrase
 	return text.refusal(REFUSAL_KEYS.get(reason, NOT_NOW_KEY), locale)
+
+
+## el-canal-68: whether `condition` reads the distance band (DISTANCE_BAND_IS), alone or among the
+## children of an ANY_OF or ALL_OF.
+static func reads_band(condition: ConditionData) -> bool:
+	if condition == null:
+		return false
+	if condition.kind == ConditionData.Kind.DISTANCE_BAND_IS:
+		return true
+	if condition.kind != ConditionData.Kind.ANY_OF and condition.kind != ConditionData.Kind.ALL_OF:
+		return false
+	for child: DataPart in condition.children:
+		if reads_band(child as ConditionData):
+			return true
+	return false
 
 
 ## Why `action` would do nothing (inventory-hud "Uses that would do nothing"): on a teammate, that

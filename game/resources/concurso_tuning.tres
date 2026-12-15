@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ConcursoTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/concurso_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"radio_contest"
+choice_id = &"llamar"
+call_hold_s = 3.0
+loop_id = &"radio_concurso"
+hear_near_tiles = 4.0
+hear_far_tiles = 20.0
+note_every_s = 0.7
+note_rise_px = 14.0
+note_life_s = 1.6

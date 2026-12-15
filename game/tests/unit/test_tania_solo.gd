@@ -25,10 +25,14 @@ func before_each() -> void:
 	NetManager.start_solo()
 	WeatherManager.stop()
 	WeatherManager.sky.start_at(DayClock.DAY_START_S + 30.0)
+	# el-caserio: Tania keeps the observation post, so her coast cay is the standard (the fishing
+	# village has no post and no Tania), whatever the run seed's variant draw.
+	ChainVariants.pin(COAST, &"")
 
 
 func after_each() -> void:
 	Engine.time_scale = 1.0
+	ChainVariants.unpin_all()
 	WeatherManager.stop()
 	NetManager.leave()
 	for path: String in [settings_path, Perfil.path_beside(settings_path)]:

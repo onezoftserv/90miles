@@ -4,8 +4,9 @@ extends RefCounted
 ## naming the check. Reads the built island (so a test can edit its grid) and its POI anchors.
 
 const T := DataEnums.Terrain
-## el-manglar: mangrove and the hardwood hammock are land too.
-const LAND: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK]
+## el-manglar: mangrove and the hardwood hammock are land too. la-piedra: so are the cliff tops.
+## la-boya: the buoy's steel deck is land too.
+const LAND: Array[DataEnums.Terrain] = [T.BEACH, T.DUNE, T.SCRUB, T.ROCK, T.MANGROVE, T.HAMMOCK, T.CLIFF, T.STEEL_DECK]
 
 
 ## Failure messages; empty when the island passes.
@@ -117,9 +118,10 @@ static func _check_landing(chain: ChainData, built: IslandLayout, failures: Pack
 	var cells: Array[Vector2i] = built.coop_spawns
 	if cells.size() != chain.landing_cell_count:
 		failures.append("landing: %d cells, not %d" % [cells.size(), chain.landing_cell_count])
+	# la-boya: the chain's landing terrain (beach, the buoy's steel deck).
 	for cell: Vector2i in cells:
-		if built.terrain.terrain_at(cell) != T.BEACH:
-			failures.append("landing: %s is not beach" % cell)
+		if built.terrain.terrain_at(cell) != chain.landing_terrain:
+			failures.append("landing: %s is not %s" % [cell, String(DataEnums.Terrain.find_key(chain.landing_terrain)).to_lower()])
 	var spread: int = chain.landing_spread_tiles
 	for a: int in cells.size():
 		for b: int in range(a + 1, cells.size()):

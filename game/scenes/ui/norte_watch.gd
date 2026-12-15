@@ -7,6 +7,8 @@ extends Node
 ## While a level holds, `hint()` gives the weather window its text ("Mar picado", "Norte nublado",
 ## "Norte duro"). It reads the sky and writes nothing to the run, so it is the same on the host, a
 ## client and a solo player, and never changes the simulation.
+## las-noventa-millas: on a flooding island (the final bar) it says nothing and gives no hint: the last
+## tide speaks there (FloodWatch), and two voices about the sea at once is one too many.
 
 var session: CoopSession = null
 var local_peer: int = CoopSession.HOST_ID
@@ -47,15 +49,21 @@ func level() -> int:
 
 ## The weather window's text in `locale` while a level holds, or "".
 func hint(locale: String = Habla.locale) -> String:
-	return tuning.hint(level(), locale)
+	return "" if floods() else tuning.hint(level(), locale)
 
 
 ## One frame of reading: a rise is told once; a fall (a new island) is quiet.
 func step() -> void:
 	var now: int = level()
-	if now > _was_level:
+	if now > _was_level and not floods():
 		_announce(now)
 	_was_level = now
+
+
+## las-noventa-millas: whether this peer's island floods (the final bar).
+func floods() -> bool:
+	var keeper := TideKeeper.of(session) if is_instance_valid(session) else null
+	return keeper != null and keeper.bar_floods
 
 
 func _announce(now: int) -> void:

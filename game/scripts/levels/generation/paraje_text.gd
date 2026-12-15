@@ -6,8 +6,12 @@ extends RefCounted
 ## host's island from it. The text names its base layout; everything the dressing may change (the
 ## rows, the legend, the shade, the tide pools, the pick-ups, the decor, the signs and the creatures)
 ## is written out in full, in a fixed order, so the text alone says what the island is.
+## el-caserio: a handmade island's variant drawn whole (the coast cay's fishing village) adds a
+## `variant <id>` line after `base`; the client builds it from that variant's layout.
 
 const LEGEND: String = "legend"
+## el-caserio: the line after `base` that names a handmade island's variant drawn whole.
+const VARIANT: String = "variant"
 const MAX_CELLS: int = IslandLayoutWriter.MAX_CELLS
 
 
@@ -22,6 +26,11 @@ static func write(layout: IslandLayoutData) -> String:
 	var lines := PackedStringArray(layout.rows)
 	lines.append(LEGEND)
 	lines.append("base %s" % layout.get_meta(ParajeDresser.BASE_META, layout.id))
+	# el-caserio: a variant drawn whole names itself after its base; the standard writes no line, so
+	# its text and hash are what they were.
+	var variant: StringName = ChainVariants.variant_id(layout)
+	if not variant.is_empty():
+		lines.append("%s %s" % [VARIANT, variant])
 	var glyphs: Array[String] = []
 	glyphs.assign(layout.terrain_glyphs.keys())
 	glyphs.sort()
@@ -74,7 +83,20 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	if not lines[legend + 1].begins_with("base "):
 		return null
 	var base := catalog.get_entry(&"islands", StringName(lines[legend + 1].substr(5))) as IslandLayoutData
-	if base == null or base.parajes == null:
+	if base == null:
+		return null
+	# el-caserio: a `variant` line builds the island from that variant's own layout, drawn whole in
+	# the base's place (ChainVariants.layout_as); a variant the base does not list, or one not drawn
+	# whole, does not read.
+	var first: int = legend + 2
+	var variant: ChainVariantData = null
+	if first < lines.size() and lines[first].begins_with(VARIANT + " "):
+		variant = base.variant(StringName(lines[first].substr(VARIANT.length() + 1)))
+		if variant == null or variant.layout == null:
+			return null
+		base = ChainVariants.layout_as(base, variant)
+		first += 1
+	if base.parajes == null:
 		return null
 	var terrain_glyphs: Dictionary[String, DataEnums.Terrain] = {}
 	var pickups: Array[IslandGlyphData] = []
@@ -83,7 +105,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	var creatures: Dictionary[String, StringName] = {}
 	var shade: String = ""
 	var tidepool: String = ""
-	for k: int in range(legend + 2, lines.size()):
+	for k: int in range(first, lines.size()):
 		var line: String = lines[k]
 		var key: String = line.get_slice(" ", 0)
 		var value: String = line.substr(key.length() + 1) if line.length() > key.length() else ""
@@ -146,6 +168,8 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	layout.creature_glyphs = creatures
 	layout.set_meta(ParajeDresser.BASE_META, base.id)
 	layout.set_meta(IslandLayout.SHELTER_META, base.get_meta(IslandLayout.SHELTER_META, base.shade_glyphs))
+	if variant != null:
+		layout.set_meta(ChainVariants.META, variant.id)
 	if not IslandLayout.build(layout).problems().is_empty():
 		return null
 	return layout

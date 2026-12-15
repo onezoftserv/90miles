@@ -14,7 +14,8 @@ const PATH: String = "res://resources/hud_text.tres"
 ## damage-feedback adds a use that would do nothing (inventory-hud "Uses that would do nothing"):
 ## several statuses to cure and none present, and a teammate who does not need it ("%s" is the
 ## name). One meter or one status has its own line (wasted_meters, wasted_statuses).
-const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire"]
+## el-canal-68 adds a use that works only so far out (the VHF) on an island nearer Cuba: no signal.
+const REFUSALS: Array[StringName] = [&"empty", &"no_use", &"down", &"at_sea", &"condition", &"not_now", &"missing_materials", &"in_progress", &"wasted_cures", &"wasted_other", &"need_fire", &"no_signal"]
 ## The fixed lines: a required tool ("%s" is its phrase), the speed-up tool (the same), the
 ## head of a build site's missing inputs, the weight readout's label, a missing input with its
 ## count ("%s x%d"), a build's progress ("%d %%"), what the list says is carried of an input
@@ -78,6 +79,9 @@ const OBJECTIVE_LINES: Array[StringName] = [&"gather", &"deliver", &"work", &"wa
 @export var clock_words: Dictionary[StringName, PackedStringArray] = {}
 ## The objective row's lines by key (OBJECTIVE_LINES).
 @export var objective_lines: Dictionary[StringName, PackedStringArray] = {}
+## el-canal-68 (content-data "Flag lines"): the line every player in the run reads once when the host
+## sets a run flag during play, by flag id (Spanish, English): the fisherman's answer on the radio.
+@export var flag_lines: Dictionary[StringName, PackedStringArray] = {}
 
 
 ## The project's HUD text file.
@@ -134,6 +138,11 @@ func refusal(key: StringName, locale: String = Habla.locale) -> String:
 
 func line(key: StringName, locale: String = Habla.locale) -> String:
 	return pick(lines.get(key, PackedStringArray()), locale)
+
+
+## el-canal-68: the line run flag `id` carries in `locale`, or "" when it has none.
+func flag_line(id: StringName, locale: String = Habla.locale) -> String:
+	return pick(flag_lines.get(id, PackedStringArray()), locale)
 
 
 func joy_button(index: int, locale: String = Habla.locale) -> String:

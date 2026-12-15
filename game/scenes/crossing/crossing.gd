@@ -71,6 +71,10 @@ var boards: Dictionary[int, VesselIntegrity] = {}
 ## Replaceable: the reef shark (creatures-ai) resolves the shark pass; ScriptedThreats stays as the fallback.
 var threats: CrossingThreats = CreatureThreats.new()
 var elapsed_s: float = 0.0
+## el-sargazo, host: the crossing time a sargassum mat lets go of the vessel (0 before any).
+var tangled_until_s: float = 0.0
+## el-sargazo, host: how many times a rider pulled fish from a mat (tests read it).
+var fished: int = 0
 var finished: bool = false
 var result: CrossingResult
 var sea: GridTerrain = GridTerrain.new()
@@ -188,18 +192,25 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
 		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
 		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
+		# el-hoyo-azul (crossing "The outboard on the raft"): a fitted outboard pushes the raft over the
+		# first stretch too, on its one jug of fuel.
+		rolled = MotorPush.applied(rolled, fitted, crossing.tuning)
 		# botella-al-mar: a run that already found its bottle meets no other.
 		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
 		# el-guardacostas: the crossing that closes the coast meets the cutter (its window clears the rest).
 		rolled = CutterPass.applied(rolled, closes_act, crossing.tuning)
 		# el-estrecho: the final crossing is the Strait (a last stretch, a squall, sharks, the last cutter).
-		rolled = EstrechoPass.applied(rolled, final, crossing.tuning)
+		# el-canal-68: a run that called the fisherman (the VHF, the buoy's lamp) meets him in the last
+		# cutter's place, and his tow takes part of the last stretch.
+		rolled = EstrechoPass.applied(rolled, final, crossing.tuning, null, null, EstrechoTuning.standard().met_by(session.run_record))
 		# la-jefa-avisa: a tiger that heard the raft leave follows it out once (IslandRoutes.departure_ram).
 		# los-delfines-del-musico: a route no shark follows (the dolphins' pod) keeps her off too.
 		if started != null and started.shark_multiplier <= 0.0:
 			tiger_hit = 0.0
 		rolled = TigerPass.applied(rolled, tiger_hit, crossing.tuning)
-	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, fitted)
+	# el-hoyo-azul: the outboard's fuel is spent as the crossing starts, on every peer, so the crossing,
+	# its snapshot, its result and the next island's raft have no motor.
+	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, MotorPush.spent(fitted))
 	if rolled != null and rolled.boss_beat != null:
 		crossing.boss_pass = rolled.index_of(rolled.boss_beat as CrossingBeat)
 		crossing.boss_hit = tiger_hit
@@ -442,7 +453,7 @@ func advance(delta: float) -> void:
 	# fe-en-la-orilla: a vessel following the false lights runs it slower.
 	elapsed_s += delta * sail.pace(self) * fe.pace(self)
 	fe.count(self, delta)
-	steer.step(delta, tuning, _active_paddlers(), in_blow())
+	steer.step(delta, tuning, _active_paddlers(), in_blow() or is_tangled())
 	# tarp-sail, gulf-stream: the wind or the current pushes the vessel east (never on the coast).
 	# deriva-a-la-vista: a new reason for the drift goes out at once, so every peer's rate is right.
 	var drift_was: CrossingDrift.Mode = drift.mode
@@ -568,6 +579,16 @@ func bow_spots() -> Array[Vector2]:
 	return spots
 
 
+## el-sargazo: what a mat holds, and what the riders say while one floats ahead.
+const SARGASSUM_FISH: StringName = &"fish_raw"
+const SARGASSUM_LINE: PackedStringArray = ["Sargazo. Si nos agarra hay que remar el doble... pero debajo hay pescao.", "Sargassum. If it grabs us we paddle twice as hard... but there's fish under it."]
+
+
+## la-tromba: what the riders say while a waterspout comes, by the side it bears down on.
+const WATERSPOUT_EAST: PackedStringArray = ["¡Una tromba por la derecha! Remen pa' la izquierda, ¡ya!", "A waterspout to the right! Paddle left, now!"]
+const WATERSPOUT_WEST: PackedStringArray = ["¡Una tromba por la izquierda! Remen pa' la derecha, ¡ya!", "A waterspout to the left! Paddle right, now!"]
+
+
 ## Seconds earlier than usual a beat is warned now: the vigía's lead while a rider is on watch.
 func early_lead_s() -> float:
 	return tuning.vigia_lead_s if lookout != 0 else 0.0
@@ -618,10 +639,69 @@ func beat_center(beat: CrossingBeat) -> Vector2:
 func beat_width_tiles(beat: CrossingBeat) -> float:
 	match beat.kind:
 		CrossingBeat.Kind.ROCK:
-			return tuning.rock_width_tiles
+			return tuning.waterspout_width_tiles if beat.is_waterspout() else tuning.rock_width_tiles
 		CrossingBeat.Kind.DEBRIS:
-			return tuning.debris_width_tiles
+			return tuning.sargassum_width_tiles if beat.is_sargassum() else tuning.debris_width_tiles
 	return 1.0
+
+
+## el-sargazo: whether a sargassum mat clings to the vessel now (host; paddling is halved).
+func is_tangled() -> bool:
+	return elapsed_s < tangled_until_s - EPSILON_S
+
+
+## el-sargazo, host: a sargassum mat caught the vessel (`beat_hits_vessel`): paddling is halved for
+## `sargassum_hold_s`, and the first rider aboard with room pulls `sargassum_fish` raw fish from it.
+func tangle_in(_beat: CrossingBeat) -> void:
+	tangled_until_s = maxf(tangled_until_s, elapsed_s + tuning.sargassum_hold_s)
+	for peer: int in _peers:
+		if rider_state(peer) != Rider.ABOARD:
+			continue
+		var body := body_of(peer)
+		if body != null and not body.meters.dead and body.inventory.add(SARGASSUM_FISH, tuning.sargassum_fish) > 0:
+			fished += 1
+			break
+	_dirty = true
+
+
+## el-sargazo: the riders' line while a mat floats on the sea ahead (it is drawn already); empty with
+## none.
+func sargassum_line(locale: String) -> String:
+	if plan == null:
+		return ""
+	for item: RefCounted in plan.events:
+		var beat := item as CrossingBeat
+		if beat.is_sargassum() and elapsed_s >= beat.time_s - tuning.hazard_lead_s - EPSILON_S and elapsed_s < beat.time_s + tuning.sargassum_hold_s - EPSILON_S:
+			return SARGASSUM_LINE[0] if locale.begins_with("es") else SARGASSUM_LINE[1]
+	return ""
+
+
+## la-tromba: the integrity a rock beat takes when it hits: a waterspout's or a rock's.
+func rock_hit_for(beat: CrossingBeat) -> float:
+	return tuning.waterspout_hit if beat != null and beat.is_waterspout() else tuning.rock_hit
+
+
+## la-tromba: the waterspout called now (within `waterspout_warn_s` of its time, not yet passed), or
+## null.
+func waterspout_coming() -> CrossingBeat:
+	if plan == null:
+		return null
+	for item: RefCounted in plan.events:
+		var beat := item as CrossingBeat
+		if beat.is_waterspout() and elapsed_s >= beat.time_s - tuning.waterspout_warn_s - EPSILON_S and elapsed_s < beat.time_s - EPSILON_S:
+			return beat
+	return null
+
+
+## la-tromba: the riders' line while a waterspout is coming: which side it bears down on, so they
+## paddle the other way; empty with none.
+func waterspout_line(locale: String) -> String:
+	var beat := waterspout_coming()
+	if beat == null:
+		return ""
+	var east: bool = beat.lane > steer.position
+	var lines: PackedStringArray = WATERSPOUT_EAST if east else WATERSPOUT_WEST
+	return lines[0] if locale.begins_with("es") else lines[1]
 
 
 ## Whether a lane beat is still to be drawn: every rock and debris, and each flotsam piece nobody
@@ -1090,6 +1170,9 @@ func _fire(event: CrossingBeat) -> void:
 			swell.land(self, event)
 		CrossingBeat.Kind.CUTTER:
 			# el-guardacostas: the cutter's pass runs every step (`cutter.step`), not at its time.
+			pass
+		CrossingBeat.Kind.FISHERMAN:
+			# el-canal-68: his tow is in the plan already; his beat only carries his lines (CrossingHud).
 			pass
 		_:
 			threats.resolve(event, self)
@@ -1782,7 +1865,7 @@ func _make_paddle(side: int, owner_peer: int) -> RescuePoint:
 func _cut_swimmers() -> void:
 	for index: int in plan.events.size():
 		var beat := plan.events[index] as CrossingBeat
-		if beat.kind != CrossingBeat.Kind.ROCK and beat.kind != CrossingBeat.Kind.DEBRIS:
+		if (beat.kind != CrossingBeat.Kind.ROCK and beat.kind != CrossingBeat.Kind.DEBRIS) or beat.is_sargassum():
 			continue
 		if absf(beat.time_s - elapsed_s) > tuning.hazard_lead_s + 1.0:
 			continue

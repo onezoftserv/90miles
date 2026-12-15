@@ -5,6 +5,10 @@ extends CharacterBody2D
 ## coop-networking (remote) sets `intent`. On the host it also ticks its SurvivalMeters and
 ## follows their downed state.
 
+## la-piedra: the body fell off a cliff (on the host as it steps the body; on every other peer when
+## the host tells it).
+signal fell
+
 ## Every player body, for teammate checks.
 const GROUP: StringName = &"players"
 ## Lit fires (Node2D) join this group; one within the company radius keeps a player company at
@@ -13,6 +17,8 @@ const FIRE_GROUP: StringName = &"lit_fires"
 ## Finished structures that routes and conditions look up by their `recipe_id` meta.
 const STRUCTURE_GROUP: StringName = &"built_structures"
 const TILE_SIZE: float = 16.0
+## la-piedra: no step of the body's own this frame (down, captive or dragged).
+const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
 const HANDS_PX: Vector2 = Vector2(0.0, -10.0)
 ## Leeway beyond the 1 tile reach before a timed press is dropped.
@@ -44,6 +50,10 @@ var spot_shown: float = 0.0
 var downed: bool = false
 ## The player left the island by a route (escape-routes): hidden, not simulated, not ticked.
 var left_island: bool = false
+## la-piedra (player-movement "Falling off a cliff"): the falls off a cliff this body has taken. The
+## host counts them as it steps the body; every other peer hears of each from the host (a client's
+## replayed steps never count one twice). The HUD's notice reads the local body's.
+var falls: int = 0
 ## A tied-down rider (crossing) cannot move but still interacts.
 var pinned: bool = false
 ## Host (guardacostas-capture "Captives"): a captured player cannot move, use, craft or pick up; they
@@ -159,6 +169,10 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 	if left_island:
 		return
 	var result: MovementStep
+	# la-piedra: the cell a step of its own starts from; none while down, captive or dragged.
+	var stepped_from := NO_STEP
+	# el-ciclon D5: the weather's push on a body standing out in it, in tiles a second.
+	var wind := Vector2.ZERO
 	if captive:
 		free_handle.refresh()
 	if downed or captive:
@@ -170,6 +184,7 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		if with_interaction:
 			_update_interaction(delta)
 		var cell := cell()
+		stepped_from = cell
 		_update_winded(cell)
 		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 or winded else intent
 		if heavy_hands:
@@ -177,10 +192,13 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell) * _worn_speed_factor(cell), terrain.is_shaded(cell))
 		var swimming: bool = result.movement == MovementStep.Move.SWIM or result.movement == MovementStep.Move.DIVE
 		meters.spend_energy(result.energy_spent * (swim_energy_factor if swimming else 1.0))
+		wind = StormExposure.push(climate, terrain, cell, storm_out_in_it())
 	movement_state = result.movement
 	stealth_state = result.stealth
-	velocity = result.velocity * TILE_SIZE
+	velocity = (result.velocity + wind) * TILE_SIZE
 	_move(velocity * delta)
+	if stepped_from != NO_STEP:
+		_check_fall(stepped_from)
 
 
 ## faena-ajena: how far along this player's timed hold is, 0 to 1, or -1 when none is under way. Where
@@ -338,7 +356,15 @@ func _meter_context() -> MeterContext:
 	context.winded = winded
 	context.still = (intent.direction == Vector2.ZERO or winded) and not intent.interact_held and not downed and not captive and rest_state == 0 and movement_state != MovementStep.Move.DIVE
 	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s
+	# el-ciclon D7: out in the hurricane, under no roof and in no dry pit.
+	context.storm_harm_per_s = StormExposure.harm_per_s(climate, terrain, here, storm_out_in_it())
 	return context
+
+
+## el-ciclon D5-D7: whether this body stands out in the weather: on the island, on its feet, nobody's
+## captive and not taken (the shelter of its cell is StormExposure's to read).
+func storm_out_in_it() -> bool:
+	return not (downed or captive or taken or left_island or meters.dead or _departed())
 
 
 ## coop-hands "The downed cost": how many of this player's teammates lie downed (not dead, not out
@@ -457,3 +483,24 @@ func _move(motion: Vector2) -> void:
 	var collision := move_and_collide(motion)
 	if collision != null:
 		move_and_collide(collision.get_remainder().slide(collision.get_normal()))
+
+
+## la-piedra: one more fall for this body, and `fell`. The host calls it from the body's step; the
+## session calls it on the other peers when the host tells them.
+func record_fall() -> void:
+	falls += 1
+	fell.emit()
+
+
+# la-piedra (player-movement "Falling off a cliff"): a step of the body's own from a cliff cell onto
+# water is a fall. Every peer moves the body the same way (nothing blocks the step); the host alone
+# decides the fall: it takes the health, once a fall, with the cause `fall`, and counts it.
+func _check_fall(from: Vector2i) -> void:
+	if not is_inside_tree() or not multiplayer.is_server():
+		return
+	var to: Vector2i = cell()
+	if to == from or terrain.terrain_at(from) != DataEnums.Terrain.CLIFF or not TerrainQuery.is_water(terrain.terrain_at(to)):
+		return
+	if meters.tuning != null:
+		meters.harm(meters.tuning.cliff_fall_health, DeathCause.FALL)
+	record_fall()

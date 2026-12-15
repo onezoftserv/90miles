@@ -40,6 +40,9 @@ var max_integrity: float = 0.0
 var fittings: Array[StringName] = []
 ## The mend or fitting being worked, or null.
 var job: RaftJob = null
+## el-ciclon: tied down against the storm key's hurricane (its tie job done); it stays tied until it
+## sails. The host decides it and it travels in the raft's state.
+var tied: bool = false
 ## el-cajon: the locker and the stove the fittings give, or null.
 var locker: RaftLocker = null
 # el-cajon: a locker's or stove's state that reached this client before its fitting did.
@@ -53,9 +56,25 @@ var _base_for: Array[StringName] = []
 @onready var work_point: Interactable = $WorkPoint
 
 
-## Whether `recipe` is worked on a raft: a mend or a fitting.
+## Whether `recipe` is worked on a raft: a mend, a fitting or (el-ciclon) the tie.
 static func is_job_recipe(recipe: RecipeData) -> bool:
-	return recipe != null and (recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR or recipe.output_kind == RecipeData.OutputKind.VESSEL_UPGRADE)
+	return recipe != null and (recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR or recipe.output_kind == RecipeData.OutputKind.VESSEL_UPGRADE or recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE)
+
+
+## Whether the raft's list offers `recipe` now: every mend and fitting; el-ciclon: the tie only while
+## the island's hurricane is warned and has not come in, and only to a raft not tied yet.
+func offers(recipe: RecipeData) -> bool:
+	if recipe == null:
+		return false
+	if recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE:
+		return not tied and _ties_open()
+	return true
+
+
+# el-ciclon: whether the island's hurricane still lets the raft be tied (warned, not come in yet).
+func _ties_open() -> bool:
+	var keeper := HurricaneKeeper.of(CoopSession.of(self))
+	return keeper != null and keeper.ties_open()
 
 
 func _ready() -> void:
@@ -119,6 +138,11 @@ func refusal(recipe: RecipeData) -> StringName:
 		return &"raft_whole"
 	if recipe.output_kind == RecipeData.OutputKind.VESSEL_UPGRADE and fittings.has(recipe.id):
 		return &"raft_has_it"
+	if recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE:
+		if tied:
+			return &"raft_tied"
+		if not _ties_open():
+			return &"not_now"
 	return &""
 
 
@@ -152,6 +176,9 @@ func finish_job(recipe: RecipeData) -> void:
 		integrity = minf(integrity + recipe.integrity_delta, max_integrity)
 	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR:
 		integrity = minf(integrity + recipe.integrity_delta, max_integrity)
+	elif recipe.output_kind == RecipeData.OutputKind.VESSEL_TIE:
+		# A tie finished after the ties closed (the storm all but in) holds nothing.
+		tied = tied or _ties_open()
 	_close_job()
 	_fit_base()
 	_push_state()
@@ -169,6 +196,29 @@ func refit(left_fittings: Array[StringName]) -> void:
 	max_integrity = base + VesselFittings.bonus(fittings)
 	integrity = minf(integrity, max_integrity)
 	_fit_base()
+	_push_state()
+
+
+## la-balsa-en-la-sala (escape-routes "A vessel laid whole by a set piece"), host: a raft a set piece
+## laid whole comes with `fitted` and its integrity at the maximum they give it; every client hears it.
+func fit_whole(fitted: Array[StringName]) -> void:
+	if not multiplayer.is_server():
+		return
+	fittings = VesselFittings.checked(fitted, MAX_FITTINGS)
+	var recipe := GameState.content.get_entry(&"recipes", recipe_id) as RecipeData
+	var base: float = recipe.vessel_integrity if recipe != null else max_integrity
+	max_integrity = base + VesselFittings.bonus(fittings)
+	integrity = max_integrity
+	_fit_base()
+	_push_state()
+
+
+## el-ciclon, host: the storm key's hurricane came in on this tied raft: it loses `damage`, never below
+## `floor_integrity` (nor below what it had), and every client hears it.
+func storm_damage(damage: float, floor_integrity: float) -> void:
+	if not multiplayer.is_server():
+		return
+	integrity = maxf(integrity - damage, minf(integrity, floor_integrity))
 	_push_state()
 
 
@@ -240,10 +290,11 @@ func base_offset(side: int) -> Vector2:
 ## Clients: the host's integrity, maximum, fittings and open job. Anything not from the host, or
 ## not shaped like a raft's state, is dropped.
 @rpc("authority", "call_remote", "reliable")
-func receive_state(new_integrity: float, new_max: float, new_fittings: Array, job_id: StringName) -> void:
+func receive_state(new_integrity: float, new_max: float, new_fittings: Array, job_id: StringName, new_tied: bool = false) -> void:
 	if not _from_host() or not is_finite(new_integrity) or not is_finite(new_max) or new_max <= 0.0:
 		return
 	max_integrity = new_max
+	tied = new_tied
 	integrity = clampf(new_integrity, 0.0, new_max)
 	fittings = VesselFittings.checked(new_fittings, MAX_FITTINGS)
 	_fit_base()
@@ -286,7 +337,7 @@ func receive_stove(is_lit: bool, mounted: bool, stew: String, spoiled: bool, is_
 ## Host: sends this raft's state to `peer` alone (the session checked the ask).
 func send_state_to(peer: int) -> void:
 	if multiplayer.is_server():
-		receive_state.rpc_id(peer, integrity, max_integrity, fittings, _job_id())
+		receive_state.rpc_id(peer, integrity, max_integrity, fittings, _job_id(), tied)
 		# el-cajon: after the fittings, so the client's locker and stove exist when these land.
 		if locker != null:
 			locker.send_to(peer)
@@ -315,7 +366,7 @@ func _connected() -> bool:
 func _push_state() -> void:
 	if is_inside_tree() and multiplayer.is_server():
 		for peer: int in run_peers():
-			receive_state.rpc_id(peer, integrity, max_integrity, fittings, _job_id())
+			receive_state.rpc_id(peer, integrity, max_integrity, fittings, _job_id(), tied)
 
 
 ## Host (coop-party-run): the clients this raft's messages go to (CoopSession.run_peers): one

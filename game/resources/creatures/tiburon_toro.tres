@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/stir_data.gd" id="4_stir"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/tiburon_toro_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_stir"]
+script = ExtResource("4_stir")
+radius_tiles = 5.0
+swim_gain_s = 0.6
+noise_gain = 1.0
+calm_per_s = 0.1
+only_asleep = true
+
+[sub_resource type="Resource" id="Resource_noise"]
+script = ExtResource("3_counter")
+trigger = 8
+response = 0
+duration_s = 20.0
+
+[sub_resource type="Resource" id="Resource_nose"]
+script = ExtResource("3_counter")
+trigger = 0
+item_ids = Array[StringName]([&"spear"])
+response = 0
+duration_s = 15.0
+
+[sub_resource type="Resource" id="Resource_bait"]
+script = ExtResource("3_counter")
+trigger = 3
+item_ids = Array[StringName]([&"carnada_dormida"])
+response = 3
+duration_s = 45.0
+radius_tiles = 4.0
+
+[resource]
+script = ExtResource("1_creature")
+id = &"tiburon_toro"
+name_es = "Tiburón toro"
+name_en = "Bull shark"
+sight_line_es = "¡Un toro! Esos suben por el río. Aquí no se nada solo."
+sight_line_en = "A bull shark! Those come up the river. Nobody swims alone here."
+description_es = "El único tiburón que se mete río arriba, y no le importa que el agua sea carmelita. Da vueltas como el de arrecife, pero al que nada solo lo ataca aunque no sangre; con alguien al la'o, da la vuelta y se va. Cualquier ruido que le llegue lo espanta un rato."
+description_en = "The only shark that goes up the rivers, and it does not care that the water is brown. It circles like the reef shark, but it strikes whoever swims alone, bleeding or not; with someone beside you, it circles and goes. Any noise that reaches it scares it off for a while."
+hint_es = "No nades solo en el río: acompaña'o (otro balsero o un compañero a cinco pasos), solo le entra al que sangra o ya no puede más, como el de arrecife. Si te da vueltas, sal a la orilla antes que termine. Un guamo, un golpe, cualquier ruido que le llegue, lo espanta veinte segundos."
+hint_en = "Do not swim the river alone: with company (another player or a companion within five steps) it only strikes the bleeding or the exhausted, as the reef shark does. If it circles you, get to the bank before it finishes. A guamo, a blow, any noise that reaches it scares it off for twenty seconds."
+category = 0
+codex_order = 16
+sprite_frames = ExtResource("9_frames")
+creature_tags = Array[int]([0])
+health = 70
+speed_tiles_s = 4.0
+damage = 30.0
+attack_cooldown_s = 1.0
+domains = Array[int]([2, 1])
+behavior = 1
+disposition = 0
+keep_off_shore_tiles = 0
+circle_time_s = Vector2(4, 7)
+retreat_time_s = 4.0
+strike_conditions = Array[int]([0, 1, 2])
+alone_radius_tiles = 5.0
+low_energy_threshold = 20.0
+senses = Array[int]([0, 1])
+hearing_radius_tiles = 8.0
+loot = Dictionary[StringName, int]({
+&"fish_raw": 3
+})
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_bait"), SubResource("Resource_nose"), SubResource("Resource_noise")])
+stir = SubResource("Resource_stir")
+sleep_repeat_factor = 0.6
+sleep_min_s = 10.0
+leash_tiles = 14.0
+give_up_s = 1.5
+windup_s = 1.0
+scare_radius_tiles = 6.0
+prowl_tiles = 14.0
+hurt_sound_id = &"hit_fish"
+death_sound_id = &"big_splash"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"STRIKE": &"shark_lunge"
+})

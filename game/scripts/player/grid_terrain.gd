@@ -16,6 +16,9 @@ var shaded: Dictionary[Vector2i, bool] = {}
 ## rain off and hide no fire's smoke (`is_roofed`), and the structure draws itself, so the terrain
 ## view leaves them alone.
 var structure_shade: Dictionary[Vector2i, int] = {}
+## la-marea-baja: land the sea takes back at times (the tide band, and a king tide's ground on a run
+## that has one). It is land to every rule while dry, but nothing is built on it.
+var tidal: Dictionary[Vector2i, bool] = {}
 
 func set_cell(cell: Vector2i, terrain: DataEnums.Terrain) -> void:
 	cells[cell] = terrain
@@ -48,6 +51,12 @@ func is_shaded(cell: Vector2i) -> bool:
 
 func is_roofed(cell: Vector2i) -> bool:
 	return shaded.has(cell)
+
+
+## el-ciclon (weather-daynight "Hurricane boss"): a roofed cell, or a cell a pit shades whose ground
+## is not water now (the surge takes a pit on the beach and shelters no one in it).
+func is_sheltered(cell: Vector2i) -> bool:
+	return shaded.has(cell) or (structure_shade.has(cell) and not TerrainQuery.is_water(terrain_at(cell)))
 
 
 ## la-pala: a structure on `cell` starts (`on`) or stops shading it.

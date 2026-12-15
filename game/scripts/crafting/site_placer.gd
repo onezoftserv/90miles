@@ -38,7 +38,7 @@ static func grounds(recipe: RecipeData) -> bool:
 ## when it lists none, never water), with nothing of `taken` within GROUND_CLEAR_PX of its centre.
 static func ground_fits(cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery, taken: Array[Vector2]) -> bool:
 	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
-	if TerrainQuery.is_water(ground):
+	if TerrainQuery.is_water(ground) or is_tidal(cell, terrain):
 		return false
 	if recipe.placement_terrain.is_empty() and ground == DataEnums.Terrain.MANGROVE:
 		# el-manglar: the roots are wet; nothing stands on mangrove unless its recipe names it.
@@ -50,6 +50,13 @@ static func ground_fits(cell: Vector2i, recipe: RecipeData, terrain: TerrainQuer
 		if spot.distance_to(centre) < GROUND_CLEAR_PX:
 			return false
 	return true
+
+
+## la-marea-baja: whether the sea takes `cell` back at times (sand the low tide or the king tide
+## uncovers): nothing is placed there, so no structure ends up standing in the shallows.
+static func is_tidal(cell: Vector2i, terrain: TerrainQuery) -> bool:
+	var grid := terrain as GridTerrain
+	return grid != null and grid.tidal.has(cell)
 
 
 ## The site (KIND_SITE) or finished structure (KIND_STRUCTURE) a spawn payload asks for, named
@@ -100,7 +107,7 @@ static func free_cell(at: Vector2, bench_cell: Vector2i, recipe: RecipeData, ter
 
 
 static func _fits(cell: Vector2i, bench_cell: Vector2i, recipe: RecipeData, terrain: TerrainQuery, taken: Array[Vector2]) -> bool:
-	if cell == bench_cell:
+	if cell == bench_cell or is_tidal(cell, terrain):
 		return false
 	var ground: DataEnums.Terrain = terrain.terrain_at(cell)
 	var allowed: bool = recipe.placement_terrain.has(ground)

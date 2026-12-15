@@ -214,7 +214,11 @@ func test_the_shelter_is_the_viewed_players_shaded_cell() -> void:
 	grid.fill_rect(Rect2i(0, 0, 4, 4), DataEnums.Terrain.BEACH)
 	body.terrain = grid
 	body.position = IslandLayout.cell_center(Vector2i(1, 1))
+	# A frame first: run straight after test_status_net (as CI's GUT shards order them), the
+	# camera's make_current() did not take until the test had yielded once (2026-12-14).
+	await get_tree().process_frame
 	body.camera.make_current()
+	assert_true(body.camera.is_current(), "the body's camera is the view")
 	assert_false(overlay.sheltered(), "open sand")
 	grid.shaded[Vector2i(1, 1)] = true
 	assert_true(overlay.sheltered(), "the same cell under a roof, a canopy or the toldo")

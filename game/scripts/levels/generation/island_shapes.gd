@@ -67,8 +67,10 @@ static func row(chain_id: StringName, run_seed: int, index: int) -> IslandShapeR
 	for at: int in range(1, index + 1):
 		# Only the journey's islands of this chain take a card (past the journey every index does).
 		# los-rumbos: a fork's stop takes one when its pool holds the chain, whichever way the party
-		# heads there, so the deal needs no heading and stays the same on every peer.
-		if at <= Journey.island_count() and not Journey.holds(at, chain_id):
+		# heads there, so the deal needs no heading and stays the same on every peer. The island
+		# painted always takes one, so the chain painted off its stop's pool (a fixture, a test, a
+		# reef at the final bar's index) still gets a family that holds at its stage.
+		if at < index and at <= Journey.island_count() and not Journey.holds(at, chain_id):
 			continue
 		last = _pick(cards, Journey.stage(at), used, last)
 		if last != null and not used.has(last):

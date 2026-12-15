@@ -45,10 +45,27 @@ const HAMMOCK_FROM_WATER: int = 3
 ## shore_width, spine_tiles, rolled_tiles, to_water, lee_coast, failures}), plus `hammock`, `spit`,
 ## `channels` and `ponds` (1 on their cells) for the tests. With a failure nothing is painted.
 static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: RandomNumberGenerator) -> Dictionary:
+	var ground: Dictionary = lay_ground(chain, land_rng, bands_rng, WATER_BUDGET_PERCENT)
+	if ground.has("failed"):
+		return ground["failed"]
+	var grid: IslandGrid = ground["grid"]
+	var seeds: Array[int] = ground["seeds"]
+	var channels := grid.filled(0)
+	if chain.terrain_features.has(DataEnums.TerrainFeature.CHANNELS) and not seeds.is_empty():
+		_cut_channels(grid, ground["land"], ground["carvable"], ground["to_water"], seeds, channels, land_rng)
+	return finish(chain, ground, channels, T.SHALLOWS, "channels")
+
+
+## la-desembocadura (design D2): the steps before the channels, shared with RiverMouthPainter: the
+## reef's land steps cut `budget_percent` past the land target, the spit, the lee shore, the patch
+## field, the hammock and the pond seeds, in the dice's order. Returns {grid, shaped, target, land,
+## shore_width, spit, dry, to_water, field, hammock, carvable, ponds_may, seeds}; when a step fails,
+## {"failed": the painter's failed attempt} instead.
+static func lay_ground(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: RandomNumberGenerator, budget_percent: int) -> Dictionary:
 	var grid := IslandGrid.new(chain.grid_size.x, chain.grid_size.y)
-	var shaped: Dictionary = ReefRingPainter.land_of(chain, grid, land_rng, WATER_BUDGET_PERCENT)
+	var shaped: Dictionary = ReefRingPainter.land_of(chain, grid, land_rng, budget_percent)
 	if not (shaped["failures"] as PackedStringArray).is_empty():
-		return ReefRingPainter.failed(grid, shaped)
+		return {"failed": ReefRingPainter.failed(grid, shaped)}
 	var failures := PackedStringArray()
 	var target: int = shaped["target"]
 	var land: PackedInt32Array = shaped["land"]
@@ -72,7 +89,7 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 	var hammock_cells: int = _count(hammock)
 	if hammock_cells < HAMMOCK_CELLS.x:
 		failures.append("hammock: %d cells, under %d" % [hammock_cells, HAMMOCK_CELLS.x])
-		return _failed(grid, shaped, failures)
+		return {"failed": _failed(grid, shaped, failures)}
 	var near_hammock: PackedInt32Array = grid.chebyshev_from(hammock)
 	var carvable := grid.filled(0)
 	for i: int in land.size():
@@ -83,18 +100,33 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 		if inland[i] != 0 and carvable[i] != 0 and to_water[i] >= shore_width + POND_PAST_SHORE:
 			ponds_may[i] = 1
 	var seeds: Array[int] = _pond_seeds(grid, ponds_may, field)
-	var channels := grid.filled(0)
-	if chain.terrain_features.has(DataEnums.TerrainFeature.CHANNELS) and not seeds.is_empty():
-		_cut_channels(grid, land, carvable, to_water, seeds, channels, land_rng)
+	return {
+		"grid": grid, "shaped": shaped, "target": target, "land": land, "shore_width": shore_width,
+		"spit": spit, "dry": dry, "to_water": to_water, "field": field, "hammock": hammock,
+		"carvable": carvable, "ponds_may": ponds_may, "seeds": seeds,
+	}
+
+
+## la-desembocadura (design D2): the steps after the channels, shared with RiverMouthPainter: the ponds
+## dig what the budget leaves, then the terrain is laid; the cells of `cut` (the channels, or the
+## river) are painted `cut_terrain` and returned under `cut_key`.
+static func finish(chain: ChainData, ground: Dictionary, cut: PackedInt32Array, cut_terrain: DataEnums.Terrain, cut_key: String) -> Dictionary:
+	var grid: IslandGrid = ground["grid"]
+	var shaped: Dictionary = ground["shaped"]
+	var land: PackedInt32Array = ground["land"]
+	var target: int = ground["target"]
+	var failures := PackedStringArray()
 	var budget: int = _count(land) - target
 	if budget < POND_MIN_CELLS:
 		failures.append("ponds: %d cells left to carve, under %d" % [budget, POND_MIN_CELLS])
 		return _failed(grid, shaped, failures)
 	var ponds := grid.filled(0)
-	var dug: int = _dig_ponds(grid, land, carvable, ponds_may, field, seeds, budget, ponds)
+	var dug: int = _dig_ponds(grid, land, ground["carvable"], ground["ponds_may"], ground["field"], ground["seeds"], budget, ponds)
 	if dug < budget:
 		failures.append("ponds: dug %d of %d cells" % [dug, budget])
 		return _failed(grid, shaped, failures)
+	var hammock: PackedInt32Array = ground["hammock"]
+	var dry: PackedInt32Array = ground["dry"]
 	var terrain := grid.filled(T.DEEP)
 	var to_land: PackedInt32Array = grid.chebyshev_from(land)
 	var shallows: int = chain.shallows_width_tiles.y
@@ -106,15 +138,19 @@ static func paint(chain: ChainData, land_rng: RandomNumberGenerator, bands_rng: 
 				terrain[i] = chain.lee_terrain
 			else:
 				terrain[i] = chain.shore_terrain
-		elif channels[i] != 0 or ponds[i] != 0 or to_land[i] <= shallows:
+		elif cut[i] != 0:
+			terrain[i] = cut_terrain
+		elif ponds[i] != 0 or to_land[i] <= shallows:
 			terrain[i] = T.SHALLOWS
-	to_water = _to_water(grid, land)
-	return {
+	var to_water: PackedInt32Array = _to_water(grid, land)
+	var out: Dictionary = {
 		"terrain": terrain, "grid": grid, "land_target": target, "land_count": _count(land),
-		"shore_width": shore_width, "spine_tiles": shaped["spine_tiles"], "rolled_tiles": shaped["rolled_tiles"],
+		"shore_width": ground["shore_width"], "spine_tiles": shaped["spine_tiles"], "rolled_tiles": shaped["rolled_tiles"],
 		"to_water": to_water, "lee_coast": ReefRingPainter.lee_coast_cells(chain, grid, land, to_water),
-		"failures": failures, "hammock": hammock, "spit": spit, "channels": channels, "ponds": ponds,
+		"failures": failures, "hammock": hammock, "spit": ground["spit"], "ponds": ponds,
 	}
+	out[cut_key] = cut
+	return out
 
 
 static func _failed(grid: IslandGrid, shaped: Dictionary, failures: PackedStringArray) -> Dictionary:
