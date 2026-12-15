@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_far"]
+script = ExtResource("2_rule")
+chain_families = Array[int]([3, 4, 5, 6, 7])
+stand_terrains = Array[int]([3])
+min_island = 3
+max_island = 6
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "La tripulación de una lancha rápida sin luces. De noche varan en una playa de los cayos de afuera. Te llevan por to' lo que tengas encima, o te lo quitan."
+description_en = "The crew of a fast boat with no lights. By night they beach on a far key. They will carry you for everything you hold, or take it from you."
+category = 2
+age = 35
+dialogue_mode = 1
+dialogue_id = &"lancheros_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_far")])
+max_per_run = 1
+id = &"lancheros"
+name_es = "Los lancheros"
+name_en = "The smugglers"

@@ -21,7 +21,9 @@ extends GutTest
 ## it was 6b288995…c7a9.
 ## Re-recorded 2026-12-12 (turtle-route: a fifth row in the reef's route table changes the rolled
 ## routes line); it was f4c1db49…0050.
-const RECORDED_HASH: String = "c2e27864fea69ad5bc2142ea34870d538b1b40b5d68c8fc4ddf862ff09ea6f1c"
+## Re-recorded 2026-12-14 (lo-que-flota: the empty raft's dry lamp and the flotsam line's chance of a
+## drum or a flare move the pick-ups); it was c2e27864…6f1c.
+const RECORDED_HASH: String = "8af1d45a798f1c7650cf0bd3af9ec41ddedd72a47e846767b328eb24113b1d0b"
 
 var island: GeneratedIsland
 
