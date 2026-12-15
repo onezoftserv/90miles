@@ -105,7 +105,7 @@ const SAFE_TILES: float = 0.3
 const LAUNCH_WANTED_S: float = 10.0
 ## la-sequia: what a pasado stack weighs over a fresh one when the careful player picks what to use.
 const PASADO_FIRST: float = 1000.0
-const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie", &"boil"]
+const TARGET_TASKS: Array[StringName] = [&"pickup", &"palm", &"spot", &"blade", &"revive", &"work", &"mend", &"launch", &"still_take", &"still_down", &"distil", &"well", &"well_fix", &"heading", &"tie", &"boil", &"bed"]
 const POLICY_NAMES: PackedStringArray = ["attentive", "rusher", "idle", "novice"]
 ## la-huida (2026-12-12): a body a shore soldier chases runs to the nearest scrub or mangrove and
 ## crouches. Once the chase breaks the careful bot gets up and runs on to cover past the soldier's
@@ -136,6 +136,11 @@ const META_KEEPSAKES: Array[StringName] = [&"medalla_caridad", &"nudo_pescador"]
 ## top of the walk there, and sets out no later than SHELTER_LEAD_S before it whatever the walk.
 const SHELTER_MARGIN_S: float = 20.0
 const SHELTER_LEAD_S: float = 40.0
+## la-cama D9: a careful bot lies in the family's bed below this share of its maximum health, or with
+## thirst, hunger or energy below this; after a no (a raid on), it tries again this much later.
+const BED_HEALTH_SHARE: float = 0.6
+const BED_METER_BELOW: float = 50.0
+const BED_AGAIN_S: float = 30.0
 const TIE_RECIPE: StringName = &"raft_amarrar"
 const PIT_RECIPE: StringName = &"hueco_a_mano"
 ## el-ciclon: a pit by hand is dug only where no water lies within this many tiles: the surge climbs
@@ -184,6 +189,8 @@ class Agent extends RefCounted:
 	var ducking: bool = false
 	## el-hotel: what a task is for (a fire lit to boil water rather than to distil).
 	var purpose: StringName = &""
+	## la-cama: the game second the family's bed may be tried again after the keeper said no.
+	var bed_again_s: float = -100.0
 
 
 var policy: Policy = Policy.ATTENTIVE
@@ -286,6 +293,11 @@ var _raid_was: bool = false
 var _had_raft: bool = false
 var _pinchers: Array[Creature] = []
 var _pinchers_at: int = -100
+# las-gaviotas: the posted gulls' nests (the lighthouse garden's pair), the step and island they were
+# looked up on.
+var _gull_nests: Array[Vector2] = []
+var _gull_nests_at: int = -100
+var _gull_nests_island: int = 0
 # la-cantera: the hidden hazards that have come out on this island (instance id), kept clear of after.
 var _shown_hazards: Dictionary[int, bool] = {}
 # los-gemelos: the hazards standing in the water that the swimming grid already goes round (instance id).
@@ -340,6 +352,10 @@ var _drones: Dictionary[int, Vector2i] = {}
 # el-concurso: each rocky key's radio contest as last read (keeper instance id -> shows aired, calls
 # won). No bot rule calls (design D11): the counts show it aired.
 var _contests: Dictionary[int, Vector2i] = {}
+# la-cama: the stays whose family's bed a careful bot looked at after the storm (bed instance ids), the
+# times a bot lay down in it and the whole days slept (each a restore).
+var _beds: Dictionary[int, bool] = {}
+var _cama_counts: Dictionary[StringName, int] = {&"slept": 0, &"restored": 0}
 # la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
 # unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals in the stay
 # (dog instance id -> counts; a dog counts its bites afresh each dawn, so the bot adds them up from
@@ -585,7 +601,7 @@ func _finish() -> void:
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(), "cama": _cama_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
@@ -668,6 +684,9 @@ func _step() -> void:
 		if _contests.get(contest.get_instance_id(), Vector2i.ZERO) != contest_counts:
 			_note("contest aired %d won %d" % [contest_counts.x, contest_counts.y])
 		_contests[contest.get_instance_id()] = contest_counts
+	# la-cama: the rest keeper, stepped the same way while a bot lies in the family's bed (no other rule
+	# rests, so every other stay steps as before).
+	_step_bed_rest(delta)
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
 	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
@@ -976,6 +995,12 @@ func _drive(agent: Agent, raid: bool) -> void:
 		_self_revive(agent)
 		return
 	if body.downed or body.captive or body.taken:
+		_clear(agent)
+		body.intent = MoveIntent.new()
+		return
+	# la-cama: asleep in the family's bed, the bot lies still until the keeper gets it up (a whole day,
+	# a hit or a raid).
+	if body.rest_state == PlayerBody.REST_BED:
 		_clear(agent)
 		body.intent = MoveIntent.new()
 		return
@@ -1519,6 +1544,9 @@ func _choose(agent: Agent) -> void:
 	# el-ciclon: while the hurricane is warned the careful bot ties the raft down.
 	if _storm_errands(agent):
 		return
+	# la-cama: after it, a worn careful bot sleeps a day in the family's bed before the raft leaves.
+	if _bed_errand(agent):
+		return
 	var raft := _raft()
 	# agua-dulce: with a nailon and a jug, every island starts with a still in the sun: nobody knows
 	# how long the stay will be, and the jug comes back before the launch.
@@ -1869,7 +1897,32 @@ func _gull_safe(at: Vector2) -> bool:
 	for palm: Palm in _nest_palms():
 		if at.distance_to(palm.global_position) <= GULL_SAFE_TILES * TILE:
 			return false
+	for nest: Vector2 in _posted_gull_nests():
+		if at.distance_to(nest) <= GULL_SAFE_TILES * TILE:
+			return false
 	return true
+
+
+# las-gaviotas: the nests of the island's gulls that stand at posts rather than at a nest palm (the
+# lighthouse garden's pair), looked up again every 10 steps as the pinchers are. A gull nesting at a
+# nest palm is left to the palm's own rule above, so a sandbar's gulls count as before.
+func _posted_gull_nests() -> Array[Vector2]:
+	if _steps - _gull_nests_at < 10 and _gull_nests_island == _entered_id:
+		return _gull_nests
+	_gull_nests_at = _steps
+	_gull_nests_island = _entered_id
+	_gull_nests.clear()
+	var palm_centers: Array[Vector2] = []
+	for index: int in shell.island.layout.nest_palms:
+		if index >= 0 and index < _built.palms.size():
+			palm_centers.append(IslandLayout.cell_center(_built.palms[index]))
+	for node: Node in session.entities.get_children():
+		var gull := node as Creature
+		if gull == null or gull.slain or gull.is_queued_for_deletion() or not gull.brain is SwoopSteal:
+			continue
+		if not palm_centers.has(gull.nest):
+			_gull_nests.append(gull.nest)
+	return _gull_nests
 
 
 func _self_revive(agent: Agent) -> void:
@@ -1990,6 +2043,7 @@ func _begin_use(agent: Agent, slot: int, use: int) -> void:
 			agent.goal = safe
 			agent.arrived = false
 			agent.path = _path(agent.body.global_position, safe)
+			_note("peer %d: %s eaten out of the gulls' sight, %.1f tiles off" % [agent.peer, item.id, safe.distance_to(agent.body.global_position) / TILE])
 
 
 # A patrol boat with its light on within the light's reach plus a margin.
@@ -2236,6 +2290,8 @@ func _run_task(agent: Agent) -> void:
 			_distil_here(agent)
 		&"boil":
 			_boil_here(agent)
+		&"bed":
+			_bed_here(agent)
 		&"wait":
 			agent.wait_s -= dt
 			if agent.wait_s <= 0.0:
@@ -3195,6 +3251,103 @@ func _contest_report() -> Dictionary:
 		out["aired"] += counts.x
 		out["won"] += counts.y
 	return out
+
+
+# --- la-cama: the family's bed ------------------------------------------------------------------
+
+# la-cama D9: the family's bed on this island, or null (the storm key with the family has one).
+func _family_bed() -> Bed:
+	for node: Node in session.get_children():
+		var bed := node as Bed
+		if bed != null and not bed.is_queued_for_deletion():
+			return bed
+	return null
+
+
+# la-cama D9: after the storm key's hurricane has passed and before the raft puts to sea, a careful (or
+# veteran) bot lies in the family's bed when its health is under 60% of its maximum or its thirst,
+# hunger or energy is under 50, and sleeps until the keeper gets it up. The novice and the rusher never
+# do: they do not know the family's offer. Each bot of a party decides for itself. True when it set out.
+func _bed_errand(agent: Agent) -> bool:
+	if policy != Policy.ATTENTIVE or game_s < agent.bed_again_s:
+		return false
+	var hurricane := HurricaneKeeper.of(session)
+	if hurricane == null or not hurricane.gone:
+		return false
+	var bed := _family_bed()
+	if bed == null or not bed.usable_by(agent.body):
+		return false
+	_beds[bed.get_instance_id()] = true
+	var meters := agent.body.meters
+	var worn: bool = meters.health < BED_HEALTH_SHARE * meters.health_max or meters.thirst < BED_METER_BELOW or meters.hunger < BED_METER_BELOW or meters.energy < BED_METER_BELOW
+	if not worn:
+		return false
+	_begin(agent, &"bed", bed, bed.global_position)
+	return true
+
+
+# la-cama: at the bed, the hold, then the keeper lies the bot down or says why not (a raid on: tried
+# again later).
+func _bed_here(agent: Agent) -> void:
+	var bed := agent.target as Bed
+	var body := agent.body
+	if not is_instance_valid(bed) or not bed.usable_by(body):
+		_clear(agent)
+		return
+	body.intent = MoveIntent.new()
+	agent.hold_s += dt
+	if agent.hold_s < bed.hold_time_s:
+		return
+	bed.use(body)
+	if body.rest_state == PlayerBody.REST_BED:
+		_cama_counts[&"slept"] += 1
+		_note("peer %d: lies in the family's bed (health %.0f thirst %.0f hunger %.0f energy %.0f)" % [agent.peer, body.meters.health, body.meters.thirst, body.meters.hunger, body.meters.energy])
+	else:
+		agent.bed_again_s = game_s + BED_AGAIN_S
+		_note("peer %d: the family's bed says no (%s), again in %.0f s" % [agent.peer, _bed_refusal(body), BED_AGAIN_S])
+	_clear(agent)
+
+
+# la-cama: why the keeper said no, for the event log (the errand starts only once the hurricane is gone,
+# so the storm is never the reason here).
+func _bed_refusal(body: PlayerBody) -> String:
+	if RestKeeper.island_threat(session):
+		return "a threat"
+	if body.meters.thirst <= 0.0:
+		return "thirst empty"
+	return "cannot act"
+
+
+# la-cama: the island's rest keeper, stepped while a bot lies in a bed (what gets the bot up is the
+# keeper's to say: a whole day, a hit or a raid). Its pace goes to nothing: the bot's clock runs by its
+# own steps.
+func _step_bed_rest(delta: float) -> void:
+	var resting: bool = false
+	for agent: Agent in agents:
+		if is_instance_valid(agent.body) and agent.body.rest_state == PlayerBody.REST_BED:
+			resting = true
+	if not resting:
+		return
+	var keeper := session.get_node_or_null(NodePath(RestKeeper.NODE_NAME)) as RestKeeper
+	if keeper == null or keeper.is_queued_for_deletion():
+		return
+	if not keeper.woke.is_connected(_on_rest_woke):
+		keeper.rate_sink = func(_rate: float) -> void: pass
+		keeper.woke.connect(_on_rest_woke)
+	keeper.step(delta)
+
+
+# la-cama: a bot got up from the bed; a whole day slept is a restore.
+func _on_rest_woke(peer: int, why: int) -> void:
+	if why == RestKeeper.Note.WOKE_BED:
+		_cama_counts[&"restored"] += 1
+	_note("peer %d: up from the family's bed (%s)" % [peer, RestKeeper.NOTE_KEYS.get(why, &"own move")])
+
+
+# la-cama: the run's days in the family's bed: the stays whose bed a careful bot looked at, the times
+# a bot lay down and the whole days slept.
+func _cama_report() -> Dictionary:
+	return {"stood": _beds.size(), "slept": _cama_counts[&"slept"], "restored": _cama_counts[&"restored"]}
 
 
 # --- la-jauria: the resort's feral dogs -----------------------------------------------------------

@@ -17,6 +17,9 @@ const FIRE_GROUP: StringName = &"lit_fires"
 ## Finished structures that routes and conditions look up by their `recipe_id` meta.
 const STRUCTURE_GROUP: StringName = &"built_structures"
 const TILE_SIZE: float = 16.0
+## la-cama: `rest_state` of a player asleep in a bed (RestKeeper.State.BED, named here by value so the
+## player's script never loads the world's keeper; a test holds the two equal).
+const REST_BED: int = 3
 ## la-piedra: no step of the body's own this frame (down, captive or dragged).
 const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
@@ -104,8 +107,9 @@ var heavy_factor: float = 1.0
 ## False once coop-networking drives the body: PlayerNet then steps it per intent (host),
 ## predicts it (owning client) or draws it from host states (other clients).
 var auto_advance: bool = true
-## rest-and-sleep: 0 on their feet, 1 in a siesta, 2 asleep at night (RestKeeper's states). The
-## island's RestKeeper writes it on every peer; a resting body lies still like a tied-down rider.
+## rest-and-sleep: 0 on their feet, 1 in a siesta, 2 asleep at night (RestKeeper's states); la-cama: 3
+## asleep in a bed (REST_BED). The island's RestKeeper writes it on every peer; a resting body lies
+## still like a tied-down rider.
 var rest_state: int = 0
 var _interact_was_held: bool = false
 ## la-orilla: out of energy in the water: floats, strokes ignored, until it has its breath back.
@@ -346,6 +350,8 @@ func _meter_context() -> MeterContext:
 	context.downed_morale_drain_per_s = _downed_teammates() * PartyTuning.standard().downed_teammate_morale_per_s
 	# el-ciclon D7: out in the hurricane, under no roof and in no dry pit.
 	context.storm_harm_per_s = StormExposure.harm_per_s(climate, terrain, here, storm_out_in_it())
+	# la-cama D3: asleep in a bed, the house looks after them: thirst and hunger hold.
+	context.cared_for = rest_state == REST_BED
 	return context
 
 

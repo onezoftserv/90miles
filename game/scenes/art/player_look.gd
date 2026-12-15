@@ -115,6 +115,10 @@ func step(delta: float) -> void:
 	_step_fall(delta)
 	_step_need(body, meters, delta)
 	_draw_pose()
+	# la-cama D7: asleep in a bed, the body is the sleeper the bed draws under its net.
+	if body.rest_state == PlayerBody.REST_BED:
+		sprite.visible = false
+		shadow.visible = false
 	z_index = UNDER_DECK_Z if _north_of_a_deck(body) else 0
 	_draw_bush_front(body)
 	_rustle(delta)
