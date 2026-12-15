@@ -14,6 +14,12 @@
     {"source": "rock_surf.png", "to": "sea/rock_surf.png", "frame": [36, 6], "frames": 3, "colours": ["#cbdbfc", "#9badb7"]},
     {"source": "debris.png", "to": "sea/debris.png", "frame": [16, 10], "frames": 1, "outline": "#000000", "colours": ["#000000", "#222034", "#663931", "#847e87", "#8f563b", "#9badb7", "#c08a5a"]},
     {"source": "debris_surf.png", "to": "sea/debris_surf.png", "frame": [18, 4], "frames": 2, "colours": ["#cbdbfc", "#9badb7"]},
-    {"source": "leak_spurt.png", "to": "fx/leak_spurt.png", "frame": [9, 12], "frames": 3, "colours": ["#000000", "#222034", "#cbdbfc", "#639bff"]}
+    {"source": "leak_spurt.png", "to": "fx/leak_spurt.png", "frame": [9, 12], "frames": 3, "colours": ["#000000", "#222034", "#cbdbfc", "#639bff"]},
+    {"source": "trail_marks.png", "to": "fx/trail_marks.png", "frame": [16, 16], "frames": 24, "colours": ["#8f563b", "#663931"]},
+    {"source": "secret_glint.png", "to": "fx/secret_glint.png", "frame": [9, 9], "frames": 2, "colours": ["#ffffff", "#fbf236", "#cbdbfc"]},
+    {"source": "flare_burn.png", "to": "fx/flare_burn.png", "frame": [12, 12], "frames": 2},
+    {"source": "hand_flame.png", "to": "fx/hand_flame.png", "frame": [5, 7], "frames": 2, "colours": ["#ffffff", "#ffedde", "#eec39a"]},
+    {"source": "compass_dial.png", "to": "fx/compass_dial.png", "frame": [24, 24], "frames": 1, "outline": "#45283c"},
+    {"source": "compass_needle.png", "to": "fx/compass_needle.png", "frame": [24, 24], "frames": 16}
   ]
 }

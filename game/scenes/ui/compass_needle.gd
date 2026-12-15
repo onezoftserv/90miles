@@ -17,12 +17,10 @@ signal rattled
 const SIZE: Vector2 = Vector2(24.0, 24.0)
 const TILE_PX: float = 16.0
 const CHEST_NAME: StringName = &"Chest"
-## Placeholder dial until the needle's art: a dark face in a brass ring, a red point, a pale tail.
-const FACE: Color = Color("#222034")
-const RING: Color = Color("#d9a066")
-const POINT: Color = Color("#d95763")
-const TAIL: Color = Color("#cbdbfc")
-const NEEDLE_PX: float = 9.0
+## art-lo-que-falta: the dial (a dark cracked face in a brass ring) and the needle (a red point and
+## a pale tail), drawn every 22.5 degrees; the needle shows the frame nearest its angle.
+const ART: SpriteFrames = preload("res://assets/art/fx/compass_frames.tres")
+const NEEDLE_FRAMES: int = 16
 
 var tuning: SecretTuning = SecretTuning.standard()
 ## The local player, or null.
@@ -96,12 +94,22 @@ func step(delta: float) -> void:
 
 
 func _draw() -> void:
-	var centre: Vector2 = SIZE / 2.0
-	draw_circle(centre, SIZE.x / 2.0, RING)
-	draw_circle(centre, SIZE.x / 2.0 - 2.0, FACE)
-	var tip: Vector2 = Vector2.from_angle(angle_rad) * NEEDLE_PX
-	draw_line(centre, centre + tip, POINT, 2.0)
-	draw_line(centre, centre - tip * 0.6, TAIL, 2.0)
+	var dial: Texture2D = PropLook.frame_of(ART, &"dial")
+	if dial != null:
+		draw_texture(dial, Vector2.ZERO)
+	var needle: Texture2D = PropLook.frame_of(ART, needle_look())
+	if needle != null:
+		draw_texture(needle, Vector2.ZERO)
+
+
+## The needle's frame for where it points now: the nearest of NEEDLE_FRAMES, clockwise from east.
+func needle_look() -> StringName:
+	return StringName("needle_%d" % needle_frame(angle_rad))
+
+
+## The frame nearest `angle` (radians, 0 east, clockwise on screen).
+static func needle_frame(angle: float) -> int:
+	return posmod(roundi(angle / (TAU / float(NEEDLE_FRAMES))), NEEDLE_FRAMES)
 
 
 # The half-width of the band `tiles` falls in: the wobble of the innermost edge it is within, 0
