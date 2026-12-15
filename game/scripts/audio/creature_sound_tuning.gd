@@ -5,7 +5,8 @@ extends Resource
 ## ("Sounds" group); this file holds what is not a creature's: the swing, the death puff, the boss
 ## bar, the sightings, the turtle's care, the raft stove and the noises with a sound (la-botija); and
 ## (el-griterio, read by WorldSounds) the swell, the boatman's motor, the rite, the smouldering scrub
-## and a trade. What a person says when they call out is on their own NpcData ("Sounds" group).
+## and a trade; and (el-repunte, read by WorldSounds) the tide. What a person says when they call out
+## is on their own NpcData ("Sounds" group).
 ## Sound only: the simulation never reads it.
 
 const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
@@ -79,6 +80,21 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## This peer's own trade taken (a deal or a gift), and refused. Its panel, so not placed.
 @export var trade_done_id: StringName = &"trade_done"
 @export var trade_refused_id: StringName = &"refuse"
+
+@export_group("Tide")
+## el-repunte: the island's tide turning on this peer (TideKeeper.low): coming in, and going out.
+## Placed at the tidal ground nearest the listener (the band, the cave's chamber, the mangrove's rim,
+## the tide pools), so an island with none, or a listener far inland, hears nothing.
+@export var tide_flood_id: StringName = &"tide_flood"
+@export var tide_ebb_id: StringName = &"tide_ebb"
+## The sea rising over the land: the king tide coming in (placed at its nearest flooded cell; going
+## out it ebbs), each step of the last tide on the final bar and each rise of the hurricane's surge
+## (not placed: the sea is all round; the surge ebbs when it is gone). The last tide's last step is
+## `tide_last_db` louder.
+@export var tide_surge_id: StringName = &"tide_surge"
+@export var tide_last_db: float = 3.0
+## This peer's own player standing in the cave's chamber as the tide floods it.
+@export var tide_caught_id: StringName = &"big_splash"
 
 
 static func standard() -> CreatureSoundTuning:

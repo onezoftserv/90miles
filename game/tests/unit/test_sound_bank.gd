@@ -32,13 +32,15 @@ const SPEC_IDS: PackedStringArray = [
 	# a loop on the effects bus like the patrol motor's), heard on every peer while the drone flies.
 	# 2026-12-15, change el-concurso: re-pinned on purpose, the bank gains El Loco's radio
 	# (radio_concurso, a loop on the ambience bus like the Músico's songs), heard while the show is on.
+	# 2026-12-15, change el-repunte: re-pinned on purpose, the bank gains three generated one-shots: the
+	# tide coming in (tide_flood), going out (tide_ebb) and the sea rising over the land (tide_surge).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
 	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dog_bark", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light", "footstep", "gull_scream",
 	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
 	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",
 	"moray_bite", "moray_rise", "motor_catch", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
 	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_concurso", "radio_faena", "raft_hit", "rain",
-	"refuse", "rite_bell", "rooster", "sea", "shark_lunge", "smoke_crackle", "song_bolero", "song_guaguanco", "song_son", "surf", "swell_call", "swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "trade_done",
+	"refuse", "rite_bell", "rooster", "sea", "shark_lunge", "smoke_crackle", "song_bolero", "song_guaguanco", "song_son", "surf", "swell_call", "swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "trade_done",
 	"ui_tick", "use_done", "voice_call", "wind", "work_leaf", "work_sand", "work_wood",
 ]
 const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "radio_concurso", "radio_faena", "rain", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
