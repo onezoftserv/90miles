@@ -15,4 +15,4 @@
 - [x] 3.1 `test_el_concurso.gd`, `test_el_concurso_solo.gd` (1 player, offline, through the shell on the rocky key: the show at 21:00, the call with the VHF, no call without it, the Strait with him), `test_el_concurso_net.gd` (a client's call, a joiner during the show); verify: all pass
 - [x] 3.2 The run bot reports the shows; paired runs with the contest pinned on and off on the rocky key's heading (D11); record the numbers in the design
 - [x] 3.3 Docs: `docs/ISLANDS.md` (set piece 11), `docs/CHARACTERS.md` (the fisherman, El Loco), `docs/CONTENT_MANIFEST.md`, `TASKS.md`
-- [ ] 3.4 Final checks: import twice clean, smoke 0 problems, the audio tool tests, `openspec validate el-concurso`, the affected suites; the full suite in CI's three shards
+- [x] 3.4 Final checks: import twice clean, smoke 0 problems, the audio tool tests, `openspec validate el-concurso`, the affected suites; the full suite in CI's three shards
