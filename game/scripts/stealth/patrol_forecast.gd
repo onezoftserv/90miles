@@ -22,6 +22,10 @@ static func seconds_to_pass(boat: Node) -> float:
 	var data := boat.get(&"data") as CreatureData
 	if data == null or data.patrol == null or data.patrol.route_period_s <= 0.0:
 		return NONE
+	# la-moto: Tania's log times the launch ("Lancha en 1:20"); a patrol that keeps hours (the jet-ski,
+	# by day only) is no launch and is left out.
+	if not data.active_phases.is_empty():
+		return NONE
 	var patrol: PatrolData = data.patrol
 	var vigilance: int = int(boat.get(&"vigilance"))
 	var period: float = patrol.vigil_period_s(vigilance, PatrolLoop.period_s(patrol, PatrolLoop.experiencia_level()))

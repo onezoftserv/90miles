@@ -411,10 +411,12 @@ static func _check_patrol(where: String, data: ContentData) -> PackedStringArray
 			errors.append("%s: a boat that passes by needs a report_flag" % where)
 	elif patrol.alert_s <= 0.0:
 		errors.append("%s: alert_s must be above 0" % where)
-	if patrol.searchlight_cone_deg <= 0.0 or patrol.searchlight_cone_deg > 180.0:
-		errors.append("%s: searchlight_cone_deg %s must be above 0 and at most 180" % [where, patrol.searchlight_cone_deg])
-	if patrol.searchlight_range_tiles <= 0.0:
-		errors.append("%s: searchlight_range_tiles must be above 0" % where)
+	# la-moto: a patrol that never lights a searchlight (no searchlight_phases) needs no cone.
+	if not patrol.searchlight_phases.is_empty():
+		if patrol.searchlight_cone_deg <= 0.0 or patrol.searchlight_cone_deg > 180.0:
+			errors.append("%s: searchlight_cone_deg %s must be above 0 and at most 180" % [where, patrol.searchlight_cone_deg])
+		if patrol.searchlight_range_tiles <= 0.0:
+			errors.append("%s: searchlight_range_tiles must be above 0" % where)
 	if patrol.spot_drain_per_s <= 0.0:
 		errors.append("%s: spot_drain_per_s must be above 0" % where)
 	var needed: Array = []

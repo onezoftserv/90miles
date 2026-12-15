@@ -64,6 +64,8 @@ var _patrol_stream: RandomNumberGenerator = null
 var _replaced: Dictionary[StringName, bool] = {}
 var _own_streams: Dictionary[StringName, RandomNumberGenerator] = {}
 var _own_missed: Dictionary[String, bool] = {}
+## la-moto: the dice of the patrols that name their own stream, by that name.
+var _patrol_streams: Dictionary[StringName, RandomNumberGenerator] = {}
 
 
 ## Reads the island. Nothing spawns until `spawn_permanent` or `start`.
@@ -330,7 +332,7 @@ func _replace(data: CreatureData) -> void:
 # The dice a rule rolls from: a patrol's stream, a rule's own stream, or the island's shared one.
 func _dice_for(data: CreatureData, rule: CreatureSpawnRuleData) -> RandomNumberGenerator:
 	if data.creature_tags.has(DataEnums.CreatureTag.PATROL):
-		return _patrol_dice()
+		return _patrol_dice(data)
 	if rule.own_dice:
 		if not _own_streams.has(data.id):
 			var run_seed: Variant = session.world_state.get("run_seed", 0)
@@ -470,12 +472,25 @@ func _school_spots(cells: Array[Vector2i], count: int, radius_tiles: float, dice
 
 
 # The patrol boats' dice: seeded from the run seed and the island id, so one run always gets the same
-# boats on an island and different runs differ. Host only, so no peer needs to agree.
-func _patrol_dice() -> RandomNumberGenerator:
+# boats on an island and different runs differ. Host only, so no peer needs to agree. la-moto: a
+# patrol that names its own `dice_stream` draws from that stream instead (run seed, island and name),
+# so it never shifts the shared stream's draws.
+func _patrol_dice(data: CreatureData = null) -> RandomNumberGenerator:
+	var run_seed: Variant = session.world_state.get("run_seed", 0)
+	var own: StringName = data.patrol.dice_stream if data != null and data.patrol != null else &""
+	if not own.is_empty():
+		if not _patrol_streams.has(own):
+			_patrol_streams[own] = own_patrol_stream(run_seed if run_seed is int else 0, layout.id, own)
+		return _patrol_streams[own]
 	if _patrol_stream == null:
-		var run_seed: Variant = session.world_state.get("run_seed", 0)
 		_patrol_stream = patrol_stream(run_seed if run_seed is int else 0, layout.id)
 	return _patrol_stream
+
+
+## la-moto: the dice of a patrol with its own `dice_stream` named `stream`, for `run_seed` on the island
+## `layout_id`: seeded with the first 15 hex digits of sha256("<run seed>|<layout id>|<stream>").
+static func own_patrol_stream(run_seed: int, layout_id: StringName, stream: StringName) -> RandomNumberGenerator:
+	return patrol_stream(run_seed, StringName("%s|%s" % [layout_id, stream]))
 
 
 ## The patrol boats' dice for `run_seed` on the island `layout_id`: seeded with the first 15 hex digits
@@ -644,7 +659,7 @@ func _back_from_port(key: String, boats: int, sweepers: int = -1) -> void:
 		return
 	if not _matches(rule, null):
 		return
-	if rule.chance < 1.0 and _patrol_dice().randf() > rule.chance:
+	if rule.chance < 1.0 and _patrol_dice(data).randf() > rule.chance:
 		return
 	_live[key] = _spawn_rule(data, rule)
 

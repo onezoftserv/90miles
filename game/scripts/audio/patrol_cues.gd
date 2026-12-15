@@ -187,6 +187,9 @@ func _boats() -> Array[Creature]:
 func _patrols() -> Array[PatrolData]:
 	var patrols: Array[PatrolData] = []
 	for boat: Creature in _boats():
+		# la-moto: a patrol off duty in this phase (the jet-ski at night) picks up nothing.
+		if session.climate != null and not PatrolRoute.on_duty(boat.data, session.climate.phase):
+			continue
 		patrols.append(boat.data.patrol)
 	return patrols
 
