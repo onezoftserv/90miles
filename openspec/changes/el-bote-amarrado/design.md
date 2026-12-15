@@ -76,7 +76,7 @@ Why that cost: the boat is the safest crossing of the leg, and it leaves the par
 
 **D11. Art.** `bote_familia.png`, six 48×32 frames drawn for this change (own work): a small wooden boat of mismatched wreck planks with an outboard. Two frames moored loose on one slack bow line (`sunk`, the FREE look). Two more the same for `bailed` (never shown: the route has no care steps). Two tied fore and aft with its tarp lashed over (`mended`, the RIDE look). The hand source goes in `tools/art/fixes/creatures/`, the recipe in `creature_sheets.json`, and the `SpriteFrames` in `sighting_art.tres` `route_frames`. The crossing uses the fishing boat's open deck (no `route_decks` entry): it is a fishing boat.
 
-**D12. Bands.** Heading `storm_family` on the shipped journey, this tree against main, the same seeds: careful 20, veteran 10, four players 10, novice 10. Expected identical runs (D4, D9); any pair that parts is read before anything is tuned.
+**D12. Bands.** Heading `storm_family` on the shipped journey, this tree against main, the same seeds: careful 20, veteran 10, four players 10, novice 10. Expected identical runs (D4, D9); any pair that parts is read before anything is tuned. Measured 2026-12-15 (seeds 1–20 careful, 1–10 the rest; the base was `el-reparto`'s tree, whose game is the one this change is built on): all 50 pairs played the same run on both sides, 41 of them through the storm key. Careful 12/20, veteran 7/10, four players 5/10, novice 0/10 on both sides; losses the same (thirst 13, crabs' raid 5, drowning 4, hunger 2, a rock 1, one four-player run stalled on island 5). Nothing tuned.
 
 ## Risks / Trade-offs
 
