@@ -83,6 +83,10 @@ signal raft_salvaged
 ## Every peer, anima: the dead player of `peer_id` did `act` (an Anima.Act) at `at`; `to` is where
 ## the threat warned of stands or where the nudged item lies now (session coordinates).
 signal anima_shown(peer_id: int, act: int, at: Vector2, to: Vector2)
+## Every peer, la-botija (audio "A noise with a sound is heard on every screen"): a noise was made on the
+## host's bus at `position` (session coordinates) whose `source` the creature cues map to a sound (the
+## botija's note). Sound only: nothing in the simulation reads it.
+signal noise_heard(position: Vector2, source: StringName)
 
 ## LOBBY gathers names and spawns nobody; RUN spawns every player (and every joiner at once).
 enum Phase {
@@ -283,6 +287,7 @@ func _ready() -> void:
 	events = WorldEvents.new()
 	events.name = &"WorldEvents"
 	add_child(events)
+	events.noise_made.connect(_on_noise_made)
 	capture = CaptureScene.new()
 	capture.name = CaptureScene.NODE_NAME
 	add_child(capture)
@@ -985,6 +990,27 @@ func receive_sabor(peer_id: int, value: float, song: String, left_s: float) -> v
 	var sabor := Sabor.of(body(peer_id))
 	if sabor != null:
 		sabor.take_state(value, song, left_s)
+
+
+## la-botija, host: a noise on this session's bus whose source the creature cues' tuning maps to a
+## sound (CreatureSoundTuning.noise_sound_ids) is heard here and told to every other peer once, by its
+## place and source; a noise the map does not name is told to nobody (the bus only ever speaks on the
+## host). Solo, or a host alone, sends nothing.
+func _on_noise_made(position: Vector2, _radius_tiles: float, source: StringName) -> void:
+	var tuning: CreatureSoundTuning = CreatureSoundTuning.standard()
+	if tuning == null or not tuning.noise_sound_ids.has(source):
+		return
+	noise_heard.emit(position, source)
+	if multiplayer.get_peers().is_empty():
+		return
+	receive_noise.rpc(position, String(source))
+
+
+@rpc("authority", "call_remote", "reliable")
+func receive_noise(position: Vector2, source: String) -> void:
+	if multiplayer.get_remote_sender_id() != HOST_ID:
+		return
+	noise_heard.emit(position, StringName(source))
 
 
 ## la-practica: host, to every other peer: the skill XP of `peer_id`'s player (Practica.to_net);

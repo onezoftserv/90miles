@@ -91,6 +91,6 @@ The status column was checked against `game/resources` on 2026-12-14 (lore revie
 | 5 windsurf boards | *La tabla* (no times, places or numbers) | Route | Built (`tabla`) |
 | 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI | Built (`balsa_vacia`) |
 | 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); wet foot, dry foot in Tomás's lines |
-| 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item | *El galleguito* built. The others are not |
+| 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item | *El galleguito* built, and *La botija* (`la-botija`, 2026-12-15: the emptied fuel jug blown at a fire, a fictional stand-in for the son groups' jar). The others are not |
 
 The change `openspec/changes/archive/2026-12-10-balsero-lore/` holds the per-addition source table in its `design.md`.

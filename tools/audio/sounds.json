@@ -855,6 +855,17 @@
         {"wave": "triangle", "freq": 625, "to": 350, "start": 0.5, "length": 0.42, "highpass": 300, "lowpass": 2400, "volume": 0.3, "env": {"attack": 0.0, "decay": 0.05, "sustain": 0.9, "release": 0.02}},
         {"wave": "triangle", "freq": 350, "to": 625, "start": 0.92, "length": 0.46, "highpass": 300, "lowpass": 2400, "volume": 0.3, "env": {"attack": 0.0, "decay": 0.05, "sustain": 0.9, "release": 0.18}}
       ]
+    },
+    {
+      "id": "botija_note",
+      "folder": "sfx",
+      "length_s": 1.4,
+      "about": "la-botija: a player blows across the emptied fuel jug's mouth at a fire: one low hoot with a breath under it, no tune.",
+      "parts": [
+        {"wave": "sine", "freq": 73.42, "length": 1.35, "volume": 0.9, "vibrato": {"rate": 5, "depth": 0.01}, "env": {"attack": 0.12, "decay": 0.2, "sustain": 0.8, "release": 0.35}},
+        {"wave": "triangle", "freq": 146.83, "length": 1.35, "volume": 0.35, "lowpass": 900, "vibrato": {"rate": 5, "depth": 0.01}, "env": {"attack": 0.15, "decay": 0.2, "sustain": 0.7, "release": 0.35}},
+        {"wave": "brown", "seed": 467, "lowpass": 500, "length": 1.2, "volume": 0.18, "env": {"attack": 0.05, "decay": 0.3, "sustain": 0.4, "release": 0.3}}
+      ]
     }
   ]
 }

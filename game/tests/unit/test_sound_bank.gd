@@ -23,7 +23,9 @@ const SPEC_IDS: PackedStringArray = [
 	# siren (cutter_siren, a one-shot), played when the cutter spots the vessel on a crossing.
 	# 2026-12-13, change la-musica: re-pinned on purpose, the bank gains seven music loops from
 	# tools/audio/music.py: the three Músico songs, the three ending themes and the title's.
-	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "build_done",
+	# 2026-12-15, change la-botija: re-pinned on purpose, the bank gains the botija's note
+	# (botija_note, a one-shot), played on every peer near a botija blown at a fire.
+	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
 	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dolphin_chatter", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light", "footstep",
 	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
 	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",

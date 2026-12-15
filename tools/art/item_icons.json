@@ -127,6 +127,7 @@
     {"id": "agua_hervida", "hand": "agua_hervida.png"},
     {"id": "toronja", "hand": "toronja.png"},
     {"id": "bistec_toronja", "hand": "bistec_toronja.png"},
-    {"id": "camara_bici", "hand": "camara_bici.png"}
+    {"id": "camara_bici", "hand": "camara_bici.png"},
+    {"id": "botija", "hand": "botija.png"}
   ]
 }
