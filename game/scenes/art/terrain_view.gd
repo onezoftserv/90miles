@@ -34,6 +34,8 @@ var layout_id: StringName = &""
 var layout_name: StringName = &""
 ## el-faro: the chain the layout was generated from (its own name for a handmade one), for the hut shade.
 var chain_name: StringName = &""
+## el-caserio: the variant the island drew (&"" the standard), for the hut shade.
+var variant_name: StringName = &""
 var grid_size: Vector2i = Vector2i.ZERO
 var depth_bytes: PackedByteArray = PackedByteArray()
 ## The sea mask's RG bytes the last build set, two per cell (SeaMask.soft_channels).
@@ -92,6 +94,7 @@ func _build(source: Node, grid: GridTerrain) -> void:
 	layout_id = IslandSource.art_key(layout) if layout != null else StringName(String(source.name).to_snake_case())
 	layout_name = layout.id if layout != null else layout_id
 	chain_name = IslandSource.source_id(layout) if layout != null else layout_name
+	variant_name = ChainVariants.variant_id(layout)
 	# la-piedra: what is drawn may name another terrain for the beach (the rocky key's shingle).
 	var drawn: GridTerrain = drawn_grid(grid, chain_name)
 	for layer: StringName in LAND_LAYERS:
@@ -143,7 +146,7 @@ func _build_decals(grid: GridTerrain, pools: Array[Vector2i], palms: Array[Vecto
 	_decals.clear()
 	for pool: Vector2i in pools:
 		_decals.set_cell(pool, POOL_SOURCE, Vector2i.ZERO)
-	var sheltered: bool = ShelterArtData.standard().hut_shade_for(layout_name, chain_name)
+	var sheltered: bool = ShelterArtData.standard().hut_shade_for(layout_name, chain_name, variant_name)
 	for cell: Vector2i in grid.shaded:
 		if not pools.has(cell):
 			if sheltered:

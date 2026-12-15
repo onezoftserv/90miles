@@ -14,6 +14,19 @@ ref_id = &"huracan"
 script = ExtResource("4_condition")
 ref_id = &"huracan_paso"
 
+[sub_resource type="Resource" id="Condition_tied"]
+script = ExtResource("4_condition")
+ref_id = &"bote_familia_amarrado"
+
+[sub_resource type="Resource" id="Condition_loose"]
+script = ExtResource("4_condition")
+ref_id = &"bote_familia_amarrado"
+negate = true
+
+[sub_resource type="Resource" id="Condition_lost"]
+script = ExtResource("4_condition")
+ref_id = &"bote_familia_perdido"
+
 [sub_resource type="Resource" id="Line_rosita_greet_1"]
 script = ExtResource("3_line")
 id = &"rosita_greet_1"
@@ -140,6 +153,34 @@ speaker_id = &"rosita"
 text_es = "Ahora sí, la brisa 'tá buena. Sal ya, mijo, antes de que el mar se ponga bravo otra vez."
 text_en = "Now's the time, the trade wind is good. Go now, mijo, before the sea turns rough again."
 
+[sub_resource type="Resource" id="Line_rosita_greet_bote"]
+script = ExtResource("3_line")
+id = &"rosita_greet_bote"
+speaker_id = &"rosita"
+text_es = "Y el bote de mi marido 'tá suelto en la orilla. Ayúdenlo a amarrarlo, que solo no puede, y cuando pase esto él los saca de aquí."
+text_en = "And my husband's boat is loose by the shore. Help him tie it down, he can't do it alone, and when this is over he'll take you off the key."
+
+[sub_resource type="Resource" id="Line_rosita_warn_bote"]
+script = ExtResource("3_line")
+id = &"rosita_warn_bote"
+speaker_id = &"rosita"
+text_es = "¿Y el bote? Si el ciclón lo coge suelto, mañana lo buscamos en Bimini junto con tu balsa."
+text_en = "And the boat? If the hurricane catches it loose, tomorrow we'll be looking for it in Bimini along with your raft."
+
+[sub_resource type="Resource" id="Line_rosita_after_bote"]
+script = ExtResource("3_line")
+id = &"rosita_after_bote"
+speaker_id = &"rosita"
+text_es = "El bote aguantó gracias a ustedes. Cuando digan, mi marido los lleva hasta la última barra. Más allá no se mete, que allá 'tán los americanos."
+text_en = "The boat held, thanks to you. Whenever you say, my husband will take you as far as the last bar. He won't go further: the Americans are out there."
+
+[sub_resource type="Resource" id="Line_rosita_after_perdido"]
+script = ExtResource("3_line")
+id = &"rosita_after_perdido"
+speaker_id = &"rosita"
+text_es = "Se llevó el bote. Bueno, un bote se hace otra vez. Lo que no se hace otra vez es la gente."
+text_en = "It took the boat. Well, a boat can be built again. What can't be built again is people."
+
 [sub_resource type="Resource" id="Line_rosita_prompt_1"]
 script = ExtResource("3_line")
 id = &"rosita_prompt_1"
@@ -150,7 +191,7 @@ text_en = "Talk to %s"
 [sub_resource type="Resource" id="State_greet"]
 script = ExtResource("2_state")
 state = &"greet"
-lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_1"), SubResource("Line_rosita_greet_2"), SubResource("Line_rosita_greet_3")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_1"), SubResource("Line_rosita_greet_2"), SubResource("Line_rosita_greet_3"), SubResource("Line_rosita_greet_bote")])
 
 [sub_resource type="Resource" id="State_greet_storm"]
 script = ExtResource("2_state")
@@ -188,6 +229,37 @@ priority = 1
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5")])
 
+[sub_resource type="Resource" id="State_greet_tied"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_tied")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_1"), SubResource("Line_rosita_greet_2"), SubResource("Line_rosita_greet_3")])
+
+[sub_resource type="Resource" id="State_chat_loose"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_loose")])
+priority = 1
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_warn_bote"), SubResource("Line_rosita_warn_1"), SubResource("Line_rosita_warn_2"), SubResource("Line_rosita_warn_3"), SubResource("Line_rosita_warn_4"), SubResource("Line_rosita_warn_5")])
+
+[sub_resource type="Resource" id="State_chat_after_tied"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_tied")])
+priority = 2
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_bote"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5")])
+
+[sub_resource type="Resource" id="State_chat_after_lost"]
+script = ExtResource("2_state")
+state = &"chat"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_passed"), SubResource("Condition_lost")])
+priority = 2
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_after_perdido"), SubResource("Line_rosita_after_1"), SubResource("Line_rosita_after_2"), SubResource("Line_rosita_after_3"), SubResource("Line_rosita_after_4"), SubResource("Line_rosita_after_5")])
+
 [sub_resource type="Resource" id="State_prompt"]
 script = ExtResource("2_state")
 state = &"prompt"
@@ -196,5 +268,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_prompt_1")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"rosita"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_prompt")])
 id = &"rosita_talk"

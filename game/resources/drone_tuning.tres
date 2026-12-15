@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="DroneTuning" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/drone_tuning.gd" id="1_tuning"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/dron.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/art/shadows/shadow_12x7.png" id="3_shadow"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"the_drone"
+flag = &"pescador_dron"
+after_landing_s = Vector2(40, 100)
+speed_tiles_s = 2.5
+leg_tiles = 28.0
+circle_tiles = 5.0
+circle_s = 18.0
+sight_tiles = 9.0
+wave_hold_s = 1.5
+sprite = ExtResource("2_sprite")
+shadow = ExtResource("3_shadow")
+altitude_px = 36.0
+blink_s = 0.5
+seen_dip_px = 12.0
+seen_dip_s = 1.5
+buzz_near_tiles = 6.0
+buzz_far_tiles = 30.0

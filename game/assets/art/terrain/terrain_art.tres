@@ -18,7 +18,8 @@ layer_of = Dictionary[int, StringName]({
 11: &"Plain",
 12: &"Plain",
 13: &"Plain",
-14: &"Plain"
+14: &"Plain",
+15: &"Plain"
 })
 plain_row = Dictionary[int, int]({
 6: 0,
@@ -29,7 +30,8 @@ plain_row = Dictionary[int, int]({
 11: 5,
 12: 6,
 5: 7,
-14: 8
+14: 8,
+15: 9
 })
 plain_kin = Dictionary[int, int]({
 6: 1,

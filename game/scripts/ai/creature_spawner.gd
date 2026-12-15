@@ -391,8 +391,13 @@ func _offshore_spots(data: CreatureData, rule: CreatureSpawnRuleData, count: int
 	var cells: Array[Vector2i] = []
 	for cell: Vector2i in built.terrain.cells:
 		var near: int = nav.land_distance(cell)
-		if rule.terrain.has(built.terrain.cells[cell]) and near >= margin and near <= OFFSHORE_MAX_TILES:
-			cells.append(cell)
+		var kind: DataEnums.Terrain = built.terrain.cells[cell]
+		if not rule.terrain.has(kind) or near < margin or near > OFFSHORE_MAX_TILES:
+			continue
+		# el-hoyo-azul: water shut in by land (the blue hole) is no one's sea: nothing is spawned there.
+		if TerrainQuery.is_water(kind) and not nav.open_sea(cell):
+			continue
+		cells.append(cell)
 	var picked: Array[Vector2] = []
 	if rule.group_radius_tiles > 0.0 and not cells.is_empty() and count > 0:
 		return _school_spots(cells, count, rule.group_radius_tiles, dice)

@@ -56,16 +56,31 @@ func raise_smoke(position: Vector2, fire: Node2D) -> void:
 	smoke_rose.emit(position, fire)
 
 
-## The lit fires: what a boat that watches for smoke looks at (the lit_fires group).
+## The lit fires: what a boat that watches for smoke looks at (the lit_fires group). A fire of the
+## island just left is none (`is_leaving`).
 func smoke_sources() -> Array[Node2D]:
 	var found: Array[Node2D] = []
 	if not is_inside_tree():
 		return found
 	var mine := CoopSession.of(self)
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
-		if node is Node2D and CoopSession.of(node) == mine:
+		if node is Node2D and not is_leaving(node) and CoopSession.of(node) == mine:
 			found.append(node as Node2D)
 	return found
+
+
+## los-gemelos: whether `node` (or a node it hangs from) is queued for deletion: the host's travel
+## frees the old island's structures at the end of the frame, and a slow frame steps the new island's
+## creatures before then. A fire lit on the island left behind was smoke to the next island's patrol
+## at its first look (the co-op check, 2026-12-14: Ramón's boat called with a fire on the sandbar, the
+## coast cay's launch landing its squad on the party in the first second).
+static func is_leaving(node: Node) -> bool:
+	var at: Node = node
+	while at != null:
+		if at.is_queued_for_deletion():
+			return true
+		at = at.get_parent()
+	return false
 
 
 ## The bus of the session `node` belongs to, or null outside a session.

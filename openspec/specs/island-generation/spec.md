@@ -150,7 +150,7 @@ A generated island SHALL be rejected and regenerated if any POI is unreachable f
 - **THEN** it is accepted without a fallback, passes every check of the new bands, and has the recorded hash
 
 ### Requirement: Handmade sandbar
-The first island of every run SHALL be the handmade sandbar (*el banco de arena*, `docs/ISLANDS.md` §1), read from an island layout data file, not generated: an open crescent of beach, dune and sea-grape brush opening east, in shallows and deep water, larger than the 640×360 view, with 940–1,100 land cells, land 10–20% of its cells and no land cell more than 6 tiles from water. Its arc is about 90 tiles along the middle, a walk of about 22–25 s for one player at the walking speed (4 tiles/s). Moving or adding a palm, a pick-up or a spawn point SHALL need only a data change.
+The first island of every run SHALL be the handmade sandbar (*el banco de arena*, `docs/ISLANDS.md` §1), read from an island layout data file, not generated: an open crescent of beach, dune and sea-grape brush opening east, in shallows and deep water, larger than the 640×360 view, with 940–1,100 land cells, land 10–20% of its cells and no land cell more than 6 tiles from water. Its arc is about 90 tiles along the middle, a walk of about 22–25 s for one player at the walking speed (4 tiles/s). Moving or adding a palm, a pick-up or a spawn point SHALL need only a data change. On about one run in three the sandbar draws its variant, the twin bars ("The twin bars"), in the crescent's place under the same id; the rules of this requirement and of the sandbar's other requirements describe the crescent.
 
 #### Scenario: The sandbar is data
 - GIVEN the sandbar layout file
@@ -254,12 +254,17 @@ The coast cay SHALL have a landing of 4 beach cells, every pair at most 5 tiles 
 - THEN there are 4, all beach, every pair at most 5 tiles apart, and the first is where a lone arrival stands
 
 ### Requirement: Coast cay contents
-The coast cay SHALL hold the observation post on the rocky point (4 nails, 1 mirror; a dead radio and two wall slogans as signs; the only shade), the lagoon, 4 aloe on a dune, a rope cache on the north dune (4 rope, 1 lighter, a crossed-stick sign), a flotsam line (2 inner tubes, 2 plastic jugs), 8 driftwood, 2 dry grass on the dune beside the workbench, 5 palms with 10 coconuts and the raft build site. This changes the counts in `docs/ISLANDS.md` §2, which listed no dry grass. Flotsam and driftwood return after a squall; the dry grass does not. Counts are fixed, not scaled by party size. Exactly 1 player finds the same counts.
+The coast cay's standard face (the bunker) SHALL hold the observation post on the rocky point (4 nails, 1 mirror; a dead radio and two wall slogans as signs; the only shade), the lagoon, 4 aloe on a dune, a rope cache on the north dune (4 rope, 1 lighter, a crossed-stick sign), a flotsam line (2 inner tubes, 2 plastic jugs), 8 driftwood, 2 dry grass on the dune beside the workbench, 5 palms with 10 coconuts and the raft build site. This changes the counts in `docs/ISLANDS.md` §2, which listed no dry grass. Flotsam and driftwood return after a squall; the dry grass does not. Counts are fixed, not scaled by party size. Under the post's second slogan a scratched note SHALL warn of the coast guard cutter that waits on the crossing out of the coast, and name a rider's two answers to its light: tie down flat on the raft, or paddle for the dark side (la-garita). The line fits the sign note in both languages. The fishing village (`caserio`) keeps all of these but the post and holds its own instead. Exactly 1 player finds the same counts.
 
 #### Scenario: The coast cay loads
 - GIVEN the coast cay layout file
 - WHEN the island is built
 - THEN it has 5 palms holding 10 coconuts, its pick-ups are 4 nails and 1 mirror at the post, 4 aloe on the dune, 4 rope and 1 lighter in the cache, 2 inner tubes and 2 plastic jugs on the flotsam line, 8 driftwood on the beach and 2 dry grass on the dune within 3 tiles of the workbench, it has 4 signs (the radio and two slogans at the post, and the crossed-stick sign), one lagoon drinking spot and one raft build site, and the post's cells are the only shaded cells
+
+#### Scenario: Solo reads the warning at the post
+- **GIVEN** one offline player on the coast cay, standing at the post's second slogan
+- **WHEN** they press E
+- **THEN** the sign note shows the slogan and, under it, the warning naming the guardacostas, tying down and the dark side, within the note's eight lines
 
 ### Requirement: Coast cay reach
 Every pick-up, palm, sign, the lagoon shore and the raft build site on the coast cay SHALL be reachable on foot or wading from every landing cell, and a lone arrival's walks SHALL fit the bands below, so exactly 1 player, offline, can reach and take all of it and build a raft alone.
@@ -362,12 +367,12 @@ A player within reach of the coast cay's workbench SHALL be able to place fire a
 - **THEN** the client's bench stands where the host's does, on the layout's bench cell, and the client's copy of the fire is lit where the host's is
 
 ### Requirement: Island seeds and hash
-Each stage of generation (landmass, bands, landing, POIs, pick-ups, routes) SHALL draw from its own random stream whose seed is derived from the run seed, island index, chain id, attempt and stage name through SHA-256, never the engine's `hash()`, and every choice the generator makes SHALL be integer arithmetic, so peers on Windows and Linux build the same cells. The island hash is the SHA-256 of the island's canonical text (its rows, legend and marker fields in a fixed order).
+Each stage of generation (landmass, bands, landing, POIs, pick-ups, routes, starter POIs) SHALL draw from its own random stream whose seed is derived from the run seed, island index, chain id, attempt and stage name through SHA-256, never the engine's `hash()`, and every choice the generator makes SHALL be integer arithmetic, so peers on Windows and Linux build the same cells. The island hash is the SHA-256 of the island's canonical text (its rows, legend and marker fields in a fixed order).
 
 #### Scenario: A POI roll never moves the land
-- GIVEN a 1-player run with run seed 1 and a copy of the `reef_traps` template whose palm grove chance is 1 instead of 0.5
-- WHEN island 3 is generated from each template
-- THEN the first attempt of each has the same terrain, cell for cell, though their POIs may differ
+- **GIVEN** a 1-player run with run seed 1 and a copy of the `reef_traps` template whose palm grove chance is 1 instead of 0.5
+- **WHEN** island 3 is generated from each template
+- **THEN** the first attempt of each has the same terrain, cell for cell, though their POIs may differ
 
 ### Requirement: Generated islands between peers
 The run seed SHALL be the one the host keeps in the world state, which every joiner receives. The host's travel message names the chain, the island index and the island's hash, and every peer, a late joiner included, regenerates the island from them before anyone lands. A client whose hash differs from the host's logs a warning and builds the host's layout instead, sent once by the host.
@@ -540,22 +545,22 @@ When dawn begins, the host SHALL put back every pick-up whose respawn is daily a
 - THEN a pick-up of 2 rain cups lies on the cave's anchor again, and the trap rope they took is not back
 
 ### Requirement: Travelling to a generated island
-A layout's next island SHALL be able to name a chain template; island travel then generates it from the run seed, the next island index and that chain on every peer and lands the riders as on a handmade island. The host's travel message carries the island id, its index (1–8) and, for a chain, the island hash; any other message is ignored. The world state tells joiners the same three. No shipped layout names a chain yet. With exactly 1 player, offline, the crossing's end loads it at once.
+A layout's next island SHALL be able to name a chain template; island travel then generates it from the run seed, the next island index and that chain on every peer and lands the riders as on a handmade island. The host's travel message carries the island id, its index (1–8) and, for a chain or a handmade island dressed from the run seed, the island hash; any other message is ignored. A handmade layout with `parajes` rules is accepted with an empty hash (seed 0, as drawn) or a well-formed one; any other handmade layout only with an empty hash. The world state tells joiners the same three. With exactly 1 player, offline, the crossing's end loads it at once.
 
 #### Scenario: A solo crossing lands on a generated reef
-- GIVEN a 1-player run, offline, on a test copy of the coast cay whose next island names `reef_traps`, with run seed 1
-- WHEN the player's raft crossing ends with the raft at integrity 70
-- THEN the island is island 3 of `reef_traps` for run seed 1, the player stands on its first landing cell, a raft with integrity 70 stands at its raft build site, and the run has not ended
+- **GIVEN** a 1-player run, offline, on a test copy of the coast cay whose next island names `reef_traps`, with run seed 1
+- **WHEN** the player's raft crossing ends with the raft at integrity 70
+- **THEN** the island is island 3 of `reef_traps` for run seed 1, the player stands on its first landing cell, a raft with integrity 70 stands at its raft build site, and the run has not ended
 
 #### Scenario: Host and client land on the same reef
-- GIVEN a host and a client on a test copy of the coast cay whose next island names `reef_traps`
-- WHEN the host travels
-- THEN both peers build island 3 of `reef_traps` with the same island hash, both players stand on its landing cells, and the client sees the host's pick-ups
+- **GIVEN** a host and a client on a test copy of the coast cay whose next island names `reef_traps`
+- **WHEN** the host travels
+- **THEN** both peers build island 3 of `reef_traps` with the same island hash, both players stand on its landing cells, and the client sees the host's pick-ups
 
 #### Scenario: A bad travel message is ignored
-- GIVEN a client in a hosted run
-- WHEN a travel message arrives from the client itself, or names an unknown id, or carries index 9 or a hash that is not 64 hex characters
-- THEN no island is loaded on any peer
+- **GIVEN** a client in a hosted run
+- **WHEN** a travel message arrives from the client itself, or names an unknown id, or carries index 9 or a hash that is not 64 hex characters, or carries a hash for a handmade layout with no `parajes` rules
+- **THEN** no island is loaded on any peer
 
 ### Requirement: Dev scene for generated islands
 A dev scene SHALL build a generated island from a chain, a run seed and an island index, let one offline player walk it from its first landing cell, step to the next or previous seed on a key, and show the template's numbers it measured (land cells, attempts, whether it is the fallback island, the walks to the raft site and the POIs, the generation time). It lives in `game/scenes/dev/`, outside the content folders, so no run offers it.
@@ -574,7 +579,7 @@ The coast cay's coast SHALL bend and step rather than run in ruler lines (this r
 - **THEN** no such run is longer than 10 cells
 
 ### Requirement: Coast cay rocky point
-The coast cay's rocky point SHALL narrow toward its southern tip: each of its southmost three rows is at most half as wide, in rock cells, as its widest row. The observation post keeps its cells and has rock on all four sides. Exactly 1 player, offline, finds the same point.
+The coast cay's rocky point SHALL narrow toward its southern tip: each of its southmost three rows is at most half as wide, in rock cells, as its widest row. On the standard face the observation post keeps its cells and has rock on all four sides; the fishing village's point is the same rock with the village on it. Exactly 1 player, offline, finds the same point.
 
 #### Scenario: The rocky point narrows round the post
 - **GIVEN** the built coast cay
@@ -672,22 +677,27 @@ The host SHALL lay an island's contents for the living, connected players it cou
 - **THEN** 2 more driftwood, 1 more rope and 1 more cup lie on the island, and nothing is laid twice
 
 ### Requirement: The ramp on islands
-An island's consumables and water SHALL thin with its ramp stage: 20% fewer for each stage from stage 1 (island 3), never under a fifth of what the island holds for the party: ×1 at stage 0, then ×0.8, ×0.6, ×0.4 and ×0.2 at stages 1 to 4 (islands 3 to 6), and ×0.2 at any later stage (`la-sequia`, 2026-12-12; it was 20% fewer for each stage past stage 1 with no share floor, and `run-bot`'s 10% before that), applied with the per-head factor and rounded half up, never below 1 unit of a kind the island holds. The fifth keeps any island past stage 4 at the same share for every party size: without it four players would be left the single unit a lone player keeps. The raft's materials (driftwood, rope, inner tubes) never thin, so every reef keeps the materials for a raft and for mends. A creature spawn rule may name a stage from which it spawns one more (`extra_from_stage`): the reef's sharks are 3, and 4 from stage 3 (island 5). With exactly 1 player the same holds. (Changes docs/GAME_DESIGN.md §10 "Co-op rules".)
+An island's consumables and water SHALL thin with its ramp stage: 30% fewer for each stage from stage 1 (island 3), never under a fifth of what the island holds for the party: ×1 at stage 0, then ×0.7 and ×0.4 at stages 1 and 2 (islands 3 and 4), and ×0.2 at stage 3 (island 5) and every later stage (`el-recorte`, 2026-12-13; it was 20% fewer for each stage from stage 1 from `la-sequia`, 20% fewer for each stage past stage 1 with no share floor before that, and `run-bot`'s 10% before that), applied with the per-head factor and rounded half up, never below 1 unit of a kind the island holds. The fifth keeps any island from stage 3 at the same share for every party size: without it four players would be left 2 coconuts of a grove of 5 on island 5 and the single unit a lone player keeps after that. The raft's materials (driftwood, rope, inner tubes) never thin, so every reef keeps the materials for a raft and for mends. On a reef these thinned counts replace the food and seep counts that "Per-head island contents" gives for island 3: a lone player's seep there gives 1 cup, not 2. A creature spawn rule may name a stage from which it spawns one more (`extra_from_stage`): the reef's sharks are 3, and 4 from stage 3 (island 5). With exactly 1 player the same holds. (Changes docs/GAME_DESIGN.md §10 "Co-op rules".)
 
 #### Scenario: Solo reefs thin out
 - **GIVEN** a 1-player run whose reef layouts hold a palm grove of 5 coconuts and a seep of 2 cups
 - **WHEN** the player reaches islands 3, 4, 5 and 6 (stages 1 to 4)
-- **THEN** the coconuts are 4, 3, 2 and 1, the cups 2, 1, 1 and 1, and the driftwood is 8 and the rope 9 on each
+- **THEN** the coconuts are 4, 2, 1 and 1, the cups 1, 1, 1 and 1, and the driftwood is 8 and the rope 9 on each
 
 #### Scenario: Four players on the last reef
 - **GIVEN** a 4-player run on island 6 (stage 4)
 - **WHEN** the island is laid
 - **THEN** a grove of 5 holds 4 coconuts (20 × 0.2) and the seep gives 1 cup (5 × 0.2)
 
+#### Scenario: Four players already at the fifth on island 5
+- **GIVEN** a 4-player run on island 5 (stage 3)
+- **WHEN** the island is laid
+- **THEN** a grove of 5 holds 4 coconuts and the seep gives 1 cup, the fifth of their share, not the 2 coconuts that 30% a stage alone would leave (20 × 0.1)
+
 #### Scenario: The fifth holds for a party
 - **GIVEN** a 4-player run on an island at ramp stage 5
 - **WHEN** the island is laid
-- **THEN** a grove of 5 holds 4 coconuts, not the single unit that 20% a stage alone would leave (20 × 0)
+- **THEN** a grove of 5 holds 4 coconuts, not the single unit that 30% a stage alone would leave
 
 #### Scenario: One more shark
 - **GIVEN** a 1-player run
@@ -1328,3 +1338,1197 @@ The host SHALL lay 3 to 4 unknown plants on every journey island once it is buil
 #### Scenario: Not on the secret cay
 - **WHEN** the party reaches the secret cay
 - **THEN** no unknown plant is laid there
+
+### Requirement: Standing POIs
+A POI whose data says it stands (`PoiData.stands`) SHALL keep its anchor in the island text: one `poi <id> <x> <y>` line per placed standing POI, sorted by id, after the route starts. An island with no standing POI writes no such line, so its text and hash are what they were. The parser reads the lines back and refuses a text with a malformed line or the same POI twice. The island reads them into `poi_cells` (POI id to cell) and stands each as scenery under its POI id: its look is drawn there when the art data has one, and every keeper that keeps off scenery keeps off it. A cell off the map is a problem. A standing POI's art rises some rows behind its base (its shade block, else its anchor); no pick-up SHALL lie on those cells, as wide as the base and at least 3 wide. With exactly 1 player nothing differs.
+
+#### Scenario: A reef keeps its hash
+- **GIVEN** a 1-player run with run seed 1, offline
+- **WHEN** island 3 of `reef_traps` is generated
+- **THEN** its text has no `poi` line and its hash is the one it had before standing POIs
+
+#### Scenario: The lighthouse's POIs stand where they were placed
+- **GIVEN** island 4 of `lighthouse_caridad` generated for a 1-player run, for each of 50 run seeds
+- **WHEN** its text is written and read back
+- **THEN** it has a `poi` line for each of `keepers_house`, `lighthouse_tower`, `lighthouse_well`, `lighthouse_dock` and `old_garden` at that POI's anchor, the read layout's `poi_cells` match them, each is a decor cell under its id, and the read layout's hash equals the generated one
+
+### Requirement: POI fittings
+When an island is furnished, every peer SHALL stand, in the order of the POI ids and at the same path, the service its standing POIs' data names: a well for a POI with a water item, no capacity (unlimited) and seconds per cup, named `Well_<poi id>`; a lookout for a POI with a vantage, named `Lookout_<poi id>`. A POI that names neither stands only as scenery. Adding a well or a lookout to another chain is a data change.
+
+#### Scenario: The lighthouse's fittings
+- **GIVEN** a 1-player run, offline, landed on island 4 `lighthouse_caridad`
+- **WHEN** the island is furnished
+- **THEN** the session holds `Well_lighthouse_well` on the well's cell and `Lookout_lighthouse_tower` on the tower's cell, and nothing for the house, the dock or the garden
+
+### Requirement: Lighthouse key contents
+Island `lighthouse_caridad` SHALL be a compact generated island (88×68 cells, 1,250–1,600 land cells, a rock shore with beach on the west lee, scrub with about a fifth of rock inside, the far end 8–24 s from the landing) holding five standing POIs: the keeper's house (the signature and the island's only shade, a 3×3 porch drawn as a house, with a coil of rope), the lighthouse tower on the rock shore, the well, the dock on the shore beside the shallows (2 driftwood, 2 rope and 2 inner tubes, and the rowboat with no oars drawn there) and the old garden (a mango tree whose 2 mangoes grow back each dawn, 2 sea grapes and an aloe). Driftwood lies on the beach (4) and on the rock shore (2), dry grass in the scrub (2). It offers the raft and rolls among the Gulf Stream, the fishing boat, the dolphins and the sail. It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds.
+
+#### Scenario: A solo lighthouse holds a raft
+- **GIVEN** island 4 of `lighthouse_caridad` generated for a 1-player run, for each of 200 run seeds
+- **WHEN** its pick-ups are counted
+- **THEN** every island was accepted within its attempts and holds at least 6 driftwood, 2 inner tubes and 3 rope, 2 mangoes, 2 sea grapes and an aloe, and its only shaded cells are the keeper's house's 9
+
+#### Scenario: A lone arrival reaches every place
+- **GIVEN** the same islands
+- **WHEN** paths over land and shallows are checked from the first landing cell
+- **THEN** every POI cell, pick-up and shaded cell can be reached, and every POI's centre is inside its walk band
+
+### Requirement: The lighthouse well
+A well SHALL hold one cup while its bucket is up. Holding interact for 1 s puts that cup (the POI's water item: a well cup, 30 thirst) in the player's hands; a player with no room takes nothing and the cup stays. The bucket is up again the POI's seconds per cup (20) after the last cup was drawn. It never runs dry, the island's stage never thins it, and a party of any size draws at the same pace. The host keeps the bucket; every client hears it go up or down on each change and with the join state, and the prompt shows the seconds left while it is down; a press then does nothing. With exactly 1 player, offline, the lone player draws every cup.
+
+#### Scenario: Solo draws at the bucket's pace
+- **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad` with room in the player's hands
+- **WHEN** the player draws from the well, draws again at once, waits 20 s and draws again
+- **THEN** the first draw gives 1 well cup, the second gives none and the prompt shows the wait, and the third gives a second well cup
+
+#### Scenario: A client sees the bucket
+- **GIVEN** a host and a client on island 4 `lighthouse_caridad`, the bucket up
+- **WHEN** the client draws a cup
+- **THEN** the host puts the cup in the client's player's hands and both peers show the bucket down until 20 s later
+
+### Requirement: The lighthouse lookout
+Holding interact for 3 s at a lookout SHALL climb it: the climber pays the POI's harvest effects (5 energy at the lighthouse), the host finds every escape route of the island not yet found, and every peer is told who climbed. Each peer writes what is seen from the top in its own language from the journey and the run seed: with a vantage over all chain islands, every stop left on the journey with every island it may offer; with a vantage over the next island, the next stop alone; on the last island, only water. The line shows on the notice row of every player on the island. A lookout may be climbed again; a route is found once.
+
+#### Scenario: Solo climbs the lighthouse
+- **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad` of the shipped journey
+- **WHEN** the player climbs the tower
+- **THEN** the player's energy drops by 5, every route the island offers is found, and the notice row names islands 5 and 6
+
+### Requirement: Lighthouse key threats
+The lighthouse key SHALL have few threats: land crabs on its beach at night (6 per beach, as on the sandbar), no coast guard patrol, no sharks and no boss. With exactly 1 player the same rules hold.
+
+#### Scenario: No patrol lands on the lighthouse
+- **GIVEN** the content catalog
+- **WHEN** the creatures whose island spawn rules match family lighthouse are listed
+- **THEN** the land crab is among them and the patrol boat, the sharks and El Tigre are not
+
+### Requirement: Mangrove ground
+Mangrove and hardwood hammock SHALL be walkable ground: every keeper that walks an island (reachability, spawns, places, POI placement) walks them, and the island text has a glyph for each, written only on an island that has the terrain, so every reef keeps its text and hash. The generator's walk times count a mangrove cell at half speed (a step onto it costs twice its half-tiles) and every other walkable cell at full speed. No structure stands on mangrove unless its recipe names mangrove (none does); the small fire, the still and the rain catcher may stand on the hammock. People stand on dry ground only (sand, rock, scrub, the hammock), never in the roots. With exactly 1 player nothing differs.
+
+#### Scenario: A reef keeps its hash
+- **GIVEN** a 1-player run with run seed 1, offline
+- **WHEN** island 3 of `reef_traps` is generated
+- **THEN** its text and hash are the ones it had before mangrove ground was walkable
+
+#### Scenario: The roots are slow to the walk
+- **GIVEN** a strip of 10 mangrove cells and a strip of 10 beach cells
+- **WHEN** the generator's walk is measured along each
+- **THEN** the mangrove strip takes twice the half-tiles of the beach strip
+
+#### Scenario: No fire in the roots
+- **GIVEN** a 1-player run, offline, a player on a mangrove cell holding a fire's materials
+- **WHEN** they place the fire there
+- **THEN** no site stands on the mangrove cell, and on the hammock and on the beach the same fire's site stands
+
+### Requirement: The mangrove painter
+The `MANGROVE_MAZE` layout rule SHALL be painted from seeded integer steps: the reef's land steps with the chain's numbers, a sand spit 3 cells wide from the lee coast cell farthest toward the lee (west on this chain), running 8–12 cells out to sea and stopping short of the edge margin, beach on the lee shore and mangrove on all other land, channels of shallow water from 2 or 3 mouths on the mangrove coast winding inland to ponds of shallow water where the ground lies lowest, and one 4-connected hardwood hammock of 30–45 cells where it lies highest, at least 3 cells from water. The island's land count after the channels and ponds are carved is its target, as a reef's is. No mangrove cell touches deep water. Every POI, pick-up and dry cell is reachable from the first landing cell on foot or wading.
+
+#### Scenario: Mangrove only touches shallow water
+- **GIVEN** island 3 of `mangrove_maze` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its terrain is read
+- **THEN** every island was accepted within its attempts with no failure, no mangrove cell has a deep-water neighbour, it has wading channels, ponds of at least 12 cells, one hammock of 30–45 cells at least 3 cells from water and a beach spit on the west
+
+#### Scenario: A lone arrival reaches every place
+- **GIVEN** the same islands
+- **WHEN** paths over land and shallows are checked from the first landing cell
+- **THEN** every pick-up, palm and the raft site can be reached, every POI's centre (the hammock's on the hammock) is inside its walk band counted at mangrove speed, and the far end is 18–40 s away
+
+### Requirement: Channel POIs
+A POI placed `CHANNEL` SHALL anchor on a land cell beside shallow water more than 3 cells from the outer sea (a channel or a pond), and a POI placed `MANGROVE_EDGE` on a mangrove cell beside shallow water. A route's starter POI placed `CHANNEL` puts its carrier on that channel's water. With exactly 1 player nothing differs.
+
+#### Scenario: The skiff lies in a channel
+- **GIVEN** island 3 of `mangrove_maze` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** the starter POI `esquife_varado` is placed
+- **THEN** its anchor is a mangrove cell beside shallow water more than 3 cells from the outer sea, and the skiff's carrier stands on shallow water beside the anchor
+
+### Requirement: Mangrove maze contents
+Island `mangrove_maze` SHALL be a generated island (104×84 cells, 1,900–2,400 land cells, the far end 18–40 s from the landing at mangrove speed) with five POIs: the sunk eco-tour boat on the roots at the water's edge (the signature: 2 tarps, 2 life vests, a rum, 2 inner tubes, 2 rope), the hardwood hammock on the hammock (2 hardwood, 2 dry grass, a rope), the crab mounds on the roots (2 raw crabs, back each night), the oyster roots (4 oysters on the mangrove's edge) and the spit's palm grove. Driftwood lies on the beach (4) and in the roots beside the water (3). It always offers the raft and the skiff, and rolls among the dolphins, the fishing boat and the board (with the rental shack). It has no growth row and no shape deal: the same size at any index. Exactly 1 player can build a raft from what it holds. Land crabs come to its beach at night; no shark, moray, barracuda or jellyfish rule names it.
+
+#### Scenario: A solo mangrove holds a raft and the skiff's parts
+- **GIVEN** island 3 of `mangrove_maze` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its pick-ups are counted
+- **THEN** it holds at least 6 driftwood, 2 inner tubes and 3 rope, at least 3 palms with coconuts, 4 oysters and 2 hardwood
+
+#### Scenario: The skiff's parts are laid for a lone player
+- **GIVEN** a 1-player run, offline, landed on the mangrove key
+- **WHEN** the lone player gathers what the island laid for the skiff
+- **THEN** they hold 6 nails, 2 resin and a fuel drum
+
+### Requirement: Cliff ground
+Cliff SHALL be walkable ground at full speed, in no shade: every keeper that walks an island (reachability, spawns, places, POI placement) walks it, and the island text has a glyph for it, written only on an island that has cliff, so every reef keeps its text and hash. People may stand on it. With exactly 1 player nothing differs.
+
+#### Scenario: A reef keeps its hash
+- **GIVEN** a 1-player run with run seed 1, offline
+- **WHEN** island 3 of `reef_traps` is generated
+- **THEN** its text and hash are the ones it had before cliff was walkable
+
+### Requirement: The rock colony painter
+The `BIRD_CLIFFS` layout rule SHALL be painted from seeded integer steps: the reef's land steps with the chain's numbers; cliff on the shore within 2 cells of the coast that faces away from the lee; beach within the shore width of the lee coast (beach where both apply); rock on all other land; shallows round the land except where the nearest land is cliff, which stays deep water. Cliff counts as land in every check.
+
+#### Scenario: Cliffs drop into deep water
+- **GIVEN** island 4 of `rock_colony` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its terrain is read
+- **THEN** every island was accepted within its attempts with no failure, it holds only deep water, shallows, beach, rock and cliff, most of its land is rock, its cliffs lie east of its beach and within 2 tiles of the water, water that touches only cliff is deep, and water that touches only beach is shallows
+
+### Requirement: Rocky key contents
+Island `rock_colony` SHALL be a generated island (72×96 cells, its spine running north and south, 1,300–1,700 land cells, the far end 8–24 s from the landing) with five POIs: the bird colony on a cliff top (the signature: 6 bird eggs within 4 tiles, laid again each dawn), the radio cave on rock (a 3×3 shade, the island's only shade; a rope and a cloth), the cairn on a cliff top (the binoculars one cell from it; climbed for 5 energy, it finds the island's routes and names the next cay), the rain pools on rock (three stacks of 3 rain cups, laid again after a squall) and the reef's flotsam on the beach. Driftwood lies on the beach (6, back after a squall) and on rock beside the beach (2). No palm, plant or fresh-water source other than the pools. It always offers the raft and the binoculars-and-swim route and may roll the fishing boat. It has no growth row and no shape deal. Exactly 1 player can build a raft from what it holds. Its beach is drawn as shingle.
+
+#### Scenario: A solo rocky key holds a raft, water and the binoculars
+- **GIVEN** island 4 of `rock_colony` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its pick-ups are counted
+- **THEN** it holds at least 6 driftwood, 2 inner tubes and 3 rope, 9 rain cups in three stacks, 6 bird eggs, one binoculars beside the cairn, and no palm
+
+#### Scenario: The only shade is the cave
+- **GIVEN** the same islands
+- **WHEN** their shaded cells are read
+- **THEN** they are the 9 cells within 1 tile of the radio cave's cell
+
+### Requirement: The final bar painter
+The `TIDAL_SANDBAR` layout rule SHALL be painted by `FinalBarPainter`: the reef's landmass steps (`ReefRingPainter.land_of`) with the chain's numbers make the land; every land cell is the chain's shore terrain (beach); water within the chain's shallows width of the land (rolled from `shallows_width_tiles` by the bands dice, Chebyshev) is shallows and the rest deep. It paints no interior, no rock, no plants and no lee. Integer maths only. An attempt whose spine is cut too short paints nothing and is rerolled, as for every painter.
+
+#### Scenario: A bar of sand in shallow flats
+- **GIVEN** `final_sandbar` and seeds 1 to 200
+- **WHEN** each island is generated
+- **THEN** every island generates within the attempts, its terrain holds only deep water, shallows and beach, every water cell within 6 tiles of the sand is shallows, and its land count is within the chain's `land_cells`
+
+### Requirement: Final approach contents
+The `final_sandbar` chain (family final, band final, the run's last slot) SHALL hold: the flotsam on the sand `resaca_del_banco` (always: six pieces of driftwood, nothing else, never refilled); the piling `el_pilote` (chance 0.5, an offshore POI carrying a sign); the raft as its only way off (the raft, the raft under sail and the raft on the Gulf Stream, all guaranteed); no palms, no drinking water, no shade and no creatures. Its land is submerged at high tide and its time limit is 360 s (weather-daynight "The last tide"). Its build site holds two inner tubes, six ropes and six pieces of driftwood, each up to what the party's raft needs, when the party lands with no raft ("A kit for a landing with no raft").
+
+#### Scenario: What the bar holds
+- **GIVEN** `final_sandbar` and seeds 1 to 40
+- **WHEN** each island is generated
+- **THEN** each has exactly six driftwood pick-ups on beach cells and no other pick-up, no palm, no shaded cell, no drinking spot, the raft, the sail and the Gulf Stream as its only routes, and about half carry the piling (between 10 and 30 of 40)
+
+### Requirement: Offshore POIs
+A POI with the `OFFSHORE` placement SHALL anchor on a shallows cell whose Chebyshev distance to the nearest land cell is the POI's `offshore_tiles` (6 by default), reachable by the generator's walk (which crosses shallows and never deep water).
+
+#### Scenario: The piling stands six tiles off
+- **GIVEN** a final bar that carries the piling
+- **WHEN** its POIs are placed
+- **THEN** the piling's anchor is a shallows cell exactly 6 tiles (Chebyshev) from the nearest sand
+
+### Requirement: A POI's sign
+A POI whose data has a sign (`sign_es`, with `sign_en` and `sign_look`) SHALL put an island sign on its anchor: the layout gives the anchor cell a glyph of its own, standing for the anchor's ground, and an `IslandSignData` with the POI's lines and look; the island's text writes it in a `sign` line and reads it back. An island with no such POI writes no sign line, so its text and hash are unchanged.
+
+#### Scenario: The piling's board is read
+- **GIVEN** a final bar with the piling
+- **WHEN** the layout is built and written to text and read back
+- **THEN** it has one sign on the piling's anchor with the board's lines and the look `pilote`, and the text round-trips with the same hash
+
+#### Scenario: Other chains keep their hash
+- **GIVEN** the reef, the lighthouse, the mangrove and the rocky key at their test seeds
+- **WHEN** they are generated
+- **THEN** none writes a sign line from a POI
+
+### Requirement: A kit for a landing with no raft
+A chain SHALL be able to name a kit (`ChainData.raftless_kit`) that its island's build site holds when the party lands there with no raft at all and no landing salvage (after a swim, a carrier's ride or a release). The host puts it in the site as deposits, never past what the site asks. Every chain's kit is empty but the final bar's.
+
+#### Scenario: Solo swims to the bar and still builds a raft
+- **GIVEN** a solo player, offline, landing on a final bar with no raft
+- **WHEN** the player brings the bar's six pieces of driftwood to the site
+- **THEN** the site is finished and a raft stands on it
+
+### Requirement: The dune key painter
+The `DUNE_KEY` layout rule SHALL be painted from seeded integer steps: the reef's land steps with the chain's numbers make a long, low key with its spine running north and south; the shore within the windward width (3–4 cells) of the coast that faces away from the lee is beach; behind that beach, within the dune width (2–3 cells), the land is dune; the land within the lee width (1–2 cells) of the water anywhere else round the coast is beach; every other land cell is scrub; shallows ring the land (2–3 wide), then deep water. The windward beach is at least 3 cells deep wherever the dune stands behind it, so the dune lies beyond the surge's three rings. Dune and scrub count as land in every check. With exactly 1 player nothing differs.
+
+#### Scenario: A beach, then the dune, then the scrub
+- **GIVEN** island 5 of `storm_family` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its terrain is read
+- **THEN** every island was accepted within its attempts with no failure; it holds only deep water, shallows, beach, dune and scrub; its dune lies east of its scrub and at least 4 tiles from the water; and every land cell within 3 tiles of the water is beach or scrub, never dune
+
+### Requirement: Storm key contents
+Island `storm_family` SHALL be a generated island (a long key: 64×104 cells, its spine running north and south, 1,500–1,900 land cells, the far end 10–28 s from the landing, the landing on the lee shore, out of the wind's way) with these POIs: the family's house on the lee side at least 4 tiles from the water (the signature: a 3×3 roofed room drawn as a house, Rosita standing at its door, 2 rain cups and 2 coconuts the family shares, laid again each dawn); the casuarina grove on scrub (2 hardwood and 3 dry grass, laid again after a squall); the wreck field on the windward beach (3 driftwood, 1 rope and 1 inner tube, laid again after the hurricane at three times their count); and the reef's flotsam line on the beach. The found pages a reef lays beside its empty raft (the caulking recipe, the son's photo, the uncle's watch) are laid at the wreck field instead, by the same rules, so no page is laid twice in a run. Driftwood lies on the windward beach (6, back after a squall). No palm grove, no fresh-water source other than the house's cups and the rain. It always offers the raft and the raft under sail, and rolls the wreck route at half. It has no growth row and no shape deal: the same island at any index. Exactly 1 player can build a raft from what it holds after the hurricane.
+
+#### Scenario: A solo storm key holds the family and a raft's parts
+- **GIVEN** island 5 of `storm_family` generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its POIs and pick-ups are read
+- **THEN** each holds the family's house (its 9 cells roofed, every one at least 4 tiles from the water), the casuarina grove, the wreck field and the flotsam line; at least 6 driftwood, 2 inner tubes and 3 rope; and the wreck field's pick-ups refill after the hurricane
+
+#### Scenario: The empty raft's pages on a path with no reef
+- **GIVEN** a solo run that takes the mangrove at island 3, the lighthouse at island 4 and the storm key at island 5, with Yunior travelling
+- **WHEN** the storm key loads
+- **THEN** the caulking recipe, the son's photo and the uncle's watch lie beside the wreck field, each once
+
+#### Scenario: Two hundred keys
+- **GIVEN** run seeds 1 to 200 at island 5
+- **WHEN** each storm key is generated
+- **THEN** none falls back to the fallback island (measured by hand and recorded in the change's design)
+
+### Requirement: Chain variants
+A chain MAY list variants. When a run generates a chain's island, its variant SHALL be drawn from the run seed, the island's index and the chain id, weighing the chain's own weight (the standard) against each variant's weight; a weight of 0 is never drawn. Run seed 0 always gives the standard. The draw has its own dice: the island's ground, places, pick-ups and landings are the same whichever variant comes. With exactly 1 player, offline, the same draw holds.
+
+#### Scenario: The same variant every time
+- **GIVEN** the shipped `lighthouse_caridad` chain, island index 4 and a run seed
+- **WHEN** its island is generated twice, and once more after the island cache is cleared
+- **THEN** all three islands have the same variant
+
+#### Scenario: Seed 0 is the standard
+- **GIVEN** the shipped `lighthouse_caridad` chain
+- **WHEN** its island is generated for run seed 0 at island index 4
+- **THEN** the island has no variant: it is the standard lighthouse key
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped `lighthouse_caridad` chain (standard 1.0, the dark lighthouse 0.35)
+- **WHEN** the variant is drawn at island index 4 for run seeds 1 to 400
+- **THEN** the dark lighthouse comes on 20% to 32% of them and the standard on the rest
+
+#### Scenario: The ground does not change with the variant
+- **GIVEN** a run seed whose lighthouse key draws the dark lighthouse
+- **WHEN** that island is compared with the same seed's island generated with the variant left out
+- **THEN** every row, pick-up, landing, standing POI and route is the same
+
+### Requirement: Every peer reads the same variant
+A variant island's canonical text SHALL name its variant in one `variant <id>` line, and parsing that text SHALL give back the same variant; a standard island's text, and so its island hash, stays exactly as it was before variants. A text naming a variant its chain does not list does not read. A client and a joiner build the variant from the run seed like the host, and when the host sends the island's text they read the variant from it.
+
+#### Scenario: The text round trip
+- **GIVEN** a generated dark lighthouse island
+- **WHEN** its text is written and parsed back
+- **THEN** the parsed island has the variant `apagado`, the same name and description, and the same island hash
+
+#### Scenario: A standard island keeps its hash
+- **GIVEN** run seeds whose lighthouse key draws the standard
+- **WHEN** their islands are generated
+- **THEN** their texts have no `variant` line and their hashes are the ones the island had without variants
+
+#### Scenario: A made-up variant is refused
+- **GIVEN** a dark lighthouse island's text with its variant line changed to `variant inventado`
+- **WHEN** a peer parses it
+- **THEN** the text does not read
+
+### Requirement: What a chain variant changes
+A chain variant SHALL change only what it lists: the island's name and description, the NPCs who do not stand on it, the standing fittings that start broken, and a line each player says on landing. Everything else the chain gives (its POIs, routes, creatures, weather, boss and pick-ups) is the same as on the standard island. With exactly 1 player the same holds.
+
+#### Scenario: The dark lighthouse keeps the chain's places
+- **GIVEN** a 1-player run, offline, on island 4 `lighthouse_caridad`, variant `apagado`
+- **WHEN** the island is built
+- **THEN** the keeper's house, the tower, the well, the dock and the old garden stand, the house's rope lies within 3 tiles of it, the island offers its chain's routes, and the map page names the island "El faro a oscuras"
+
+### Requirement: The dark lighthouse
+The lighthouse key `lighthouse_caridad` SHALL list the variant `apagado`, the dark lighthouse, at weight 0.35 against the standard's 1.0: about one lighthouse in four (docs/ISLANDS.md "Chain variants", the lighthouse's Variant B, which gave no weight). On it Caridad does not stand in the keeper's house, which is still the island's shelter with its rope, and the well starts broken: its bucket rope has rotted and the bucket lies at the bottom. With exactly 1 player the same holds.
+
+#### Scenario: Solo lands on the dark lighthouse
+- **GIVEN** a 1-player run, offline, landing on island 4 `lighthouse_caridad`, variant `apagado`
+- **WHEN** the island has loaded
+- **THEN** Caridad stands nowhere on the island, the keeper's house shelters the player, and the well gives no cup when used
+
+### Requirement: Fixing the broken well
+A broken well SHALL give no water. A player with a rope in their inventory holds interact at it for 6 s to fix it: the rope is spent and the well works as the lighthouse well from then on (one cup up every 20 s, never dry). A companion who mends faster standing within their skill range of the well (Papo, ×2) divides the hold by that factor. A player with no rope gets nothing and keeps nothing spent. The host keeps the well broken or fixed; every client in the run hears the fix, and a joiner reads it with the join state. This changes docs/ISLANDS.md "Chain variants" ("pump broken; Papo fixes it"): any player fixes it, and Papo only shortens the hold. With exactly 1 player, offline, the lone player fixes it the same way.
+
+#### Scenario: Solo fixes the well with the house's rope
+- **GIVEN** a 1-player run, offline, on the dark lighthouse, the player carrying the rope from the keeper's house
+- **WHEN** the player holds interact at the well for 6 s, then draws
+- **THEN** the rope is gone from the inventory, the well is fixed, and the draw gives 1 well cup
+
+#### Scenario: No rope, no fix
+- **GIVEN** a player on the dark lighthouse with no rope
+- **WHEN** the player holds interact at the broken well for 6 s
+- **THEN** the well stays broken and the player's inventory is unchanged
+
+#### Scenario: Papo shortens the hold
+- **GIVEN** a player with a rope at the broken well and Papo, a companion with REPAIR_SPEED ×2, standing within his skill range of it
+- **WHEN** the player holds interact
+- **THEN** the hold takes 3 s
+
+#### Scenario: A client fixes the well
+- **GIVEN** a host and a client on the dark lighthouse, the client carrying a rope
+- **WHEN** the client fixes the well
+- **THEN** the host spends the client's rope and both peers show the well fixed with its bucket up
+
+#### Scenario: A joiner finds it fixed
+- **GIVEN** a host who fixed the well on the dark lighthouse
+- **WHEN** a client joins the run on that island
+- **THEN** the joiner's well is fixed and shows the host's bucket
+
+### Requirement: A starter the island already stands
+When a route's starter POI is one the island has already placed (a guaranteed standing POI such as the lighthouse's dock), the generator SHALL start the route at that POI's cell and place no second copy: no cells are taken and nothing is laid again. The island text SHALL name the start, and the island SHALL draw the POI once and list it once for the creatures' posts. With exactly 1 player nothing differs.
+
+#### Scenario: The dock is the rowboat's start
+- **GIVEN** island 4 of `lighthouse_caridad` generated for a 1-player run, for each of 200 run seeds
+- **WHEN** the island is generated
+- **THEN** every island was accepted within its attempts, the rowboat's start is the dock's cell, the island holds one dock with its 2 driftwood, 2 rope and 2 inner tubes, and its decor draws the dock once
+
+#### Scenario: The text round trip keeps one dock
+- **GIVEN** a generated lighthouse island
+- **WHEN** its text is written and read back
+- **THEN** the start and the standing POI both name the dock's cell, and the read island draws one dock there
+
+#### Scenario: A starter the island has not placed is placed as before
+- **GIVEN** island 3 of `mangrove_maze` for the same seeds
+- **WHEN** the island is generated
+- **THEN** the skiff's starter `esquife_varado` is placed by the usual rules, as it was before this change
+
+### Requirement: A chain variant's own generation
+A chain variant MAY name its own signature POI and walk bands for its own POIs. On an island that draws such a variant, the generator SHALL place the variant's signature POI in place of the chain's (first, and required, as the chain's would be) and check it against the variant's walk band; every other POI, the ground rule, the island's size at its ramp stage, its shape, the landing, the routes and the creatures' spawn rules stay the chain's, and the island keeps its chain id. The variant applies after the ramp stage, so a chain's growth rows cannot drop it, and before the shape, so the shape family scales its walk band as it scales the chain's. The draw is the one the chain variants already make (its own dice), so which variant an island gets does not change. A standard island is generated exactly as before: its rows, places, text and island hash do not change. A variant that names no signature POI changes nothing about the generation. With exactly 1 player, offline, the same island is generated.
+
+#### Scenario: The quarry stands where the colony would
+- **GIVEN** the shipped `rock_colony` chain and a run seed whose island 4 draws the quarry
+- **WHEN** the island is generated
+- **THEN** it has the POI `cantera` and no `colonia_de_aves`, and its radio cave, cairn, rock pools and flotsam line stand as on a standard rocky key
+
+#### Scenario: A standard rocky key is unchanged
+- **GIVEN** run seeds whose island 4 draws the standard rocky key
+- **WHEN** their islands are generated
+- **THEN** each has the bird colony, no `variant` line, and the same text and island hash as before variants could change the generation
+
+#### Scenario: The quarry generates without the fallback
+- **GIVEN** the shipped `rock_colony` chain with the quarry pinned
+- **WHEN** island 4 is generated for 200 run seeds
+- **THEN** none uses the chain's fallback island and every one passes its checks, the quarry inside its walk band from the landing
+
+### Requirement: The quarry
+The rocky key (`rock_colony`) SHALL list the variant `cantera` (the quarry) with weight 0.5 against the standard's 1.0, so about one rocky key in three is the quarry (`docs/ISLANDS.md` "Chain variants", rocky key Variant B). The quarry island is named "La cantera" ("The quarry") with its own description, and each player says "Bloques corta'os... Esto fue una cantera. Por ahí tiene que haber agua." ("Cut blocks... This was a quarry. There's got to be water somewhere.") once on landing. Its signature POI is the old quarry with its flooded pit, in place of the bird colony: no gull colonies roost on the rock round it and no bird eggs are laid (a colony may still nest on the pebble beach, as on any island from the second on). Four to six scorpions stand among the loose stones within 5 tiles of the quarry (creatures-ai "The scorpion under the stone"). With exactly 1 player, offline, the island is the same.
+
+#### Scenario: Solo, landing on the quarry
+- **GIVEN** exactly one offline player whose run's rocky key draws the quarry
+- **WHEN** they land on it
+- **THEN** the map page names it "La cantera", their player says the quarry's line once, the quarry stands with its pit, and no gull colony roosts on the rock
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped `rock_colony` chain (standard 1.0, the quarry 0.5)
+- **WHEN** the variant is drawn at island index 4 for run seeds 1 to 400
+- **THEN** the quarry comes on 25% to 42% of them and the standard on the rest
+
+### Requirement: The quarry's flooded pit
+The quarry's pit SHALL hold 20 cups of fresh water (rain cups), drawn at the pit itself, not lying as a pick-up. A player who holds interact at the pit for 1 s takes one cup into their inventory (a player with no room takes nothing and the cup stays), and can draw the next at once. After the 20th cup the pit is dry for the rest of the stay: it looks dry, its prompt says no water is left, and a press takes nothing; no squall fills it again. The 20 cups are the party's, shared, whatever its size, and the island's ramp stage does not thin them. The host keeps the cups left; every client in the run sees each draw and the dry pit, and a joiner reads the cups left with the join state. A lone player draws the same 20 cups.
+
+#### Scenario: Solo, twenty cups and dry
+- **GIVEN** exactly one offline player at the quarry's pit with room for every cup
+- **WHEN** they draw 21 times
+- **THEN** they hold 20 rain cups, the 21st press takes nothing, the pit looks dry and its prompt says no water is left
+
+#### Scenario: A client sees the pit go dry
+- **GIVEN** a host and a client on the quarry, the pit with 1 cup left
+- **WHEN** the client's player draws it
+- **THEN** the host and the client both see the pit dry and the client's player holds the cup
+
+#### Scenario: A joiner reads a dry pit
+- **GIVEN** a quarry whose pit the party has drawn dry
+- **WHEN** a player joins the run on that island
+- **THEN** the joiner's pit is dry and a press there takes nothing
+
+### Requirement: A chain variant's own POIs and routes
+A chain variant MAY list POIs and route rows of its own and the number of routes its islands offer. On an island that draws it, the generator SHALL place the variant's POIs as well as the chain's, each required and checked against its walk band as a guaranteed POI is; its route rows join the chain's table and its route count replaces the chain's. Everything else is the chain's, and the variant draw is unchanged. A standard island is generated exactly as before. Solo: the same island.
+
+#### Scenario: The resort's own POIs and routes are generated
+- **GIVEN** the shipped `storm_family` chain and a run seed whose island 5 draws the hotel
+- **WHEN** the island is generated
+- **THEN** it holds the pool and the generator shed besides the chain's guaranteed POIs, and its route table holds the almendrón and the board besides the raft, the tarp sail and the wreck route
+
+#### Scenario: A standard storm key is unchanged
+- **GIVEN** run seeds whose island 5 draws the standard storm key
+- **WHEN** their islands are generated
+- **THEN** each has the family's house, no `variant` line, and the same text and island hash as before a variant could add POIs or routes
+
+### Requirement: The half-built hotel
+The storm key (`storm_family`) SHALL list the variant `hotel` with weight 0.5 against the standard's 1.0, so about one storm key in three is the half-built hotel, "El hotel a medio hacer" ("The half-built hotel"). Its signature POI is the hotel's concrete shell in place of the family's house: a 3×3 roofed floor on the lee side at least 4 tiles from the water that shelters from the hurricane, the wind and lightning as the house does, with no bed, cups or coconuts. Solo: the same.
+
+#### Scenario: Solo, the hurricane under the hotel's roof
+- **GIVEN** exactly one offline player standing under the hotel's roof when the hurricane comes in
+- **WHEN** it blows
+- **THEN** the wind neither pushes nor hurts them, and no lightning strikes them
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped `storm_family` chain (standard 1.0, the hotel 0.5)
+- **WHEN** the variant is drawn at island index 5 for run seeds 1 to 400
+- **THEN** the hotel comes on 25% to 42% of them and the standard on the rest
+
+### Requirement: What the hotel holds instead of the family
+On the hotel Rosita and her family SHALL NOT stand, so the weather window's countdown and each player's own warning line tell the storm. Its own POIs are the old swimming pool and the generator shed (2 to 4 55-gallon drums, 1 or 2 fuel jugs and, half the time, a botija: la-botija, as `docs/ISLANDS.md` §7's escape routes give it). It offers 3 to 4 routes: the raft and the tarp sail always, Papo's launch at half as on the standard, and the almendrón (weight 0.8) and the board (1.0) rolled. The rest is the standard's. Exactly 1 player can still build a raft.
+
+#### Scenario: Solo, landing at the hotel
+- **GIVEN** exactly one offline player whose run's storm key draws the hotel
+- **WHEN** they land on it
+- **THEN** the map page names it "El hotel a medio hacer", their player says the hotel's line once, the hotel's shell, the pool and the generator shed stand, and Rosita is not on the island
+
+#### Scenario: The hotel generates without the fallback
+- **GIVEN** the shipped `storm_family` chain with the hotel pinned
+- **WHEN** island 5 is generated for run seeds 1 to 40
+- **THEN** none uses the chain's fallback island, every one holds the shell, the pool and the generator shed inside their walk bands, and each offers 3 or 4 routes with the raft and the tarp sail among them (2, only when a rolled route's starter finds no place)
+
+#### Scenario: The shed's botija comes half the time
+- **GIVEN** the shipped `storm_family` chain with the hotel pinned
+- **WHEN** island 5 is generated for run seeds 1 to 80
+- **THEN** the generator shed holds a botija on 30% to 70% of them, and never more than one
+
+### Requirement: The resort's pool
+The hotel's swimming pool SHALL be a fresh-water source drawn at the pool itself, not lying as a pick-up. A player who holds interact at the pool for 1 s takes one cup of pool water into their inventory (a player with no room takes nothing), and can draw the next at once. It never runs dry, the island's ramp stage does not thin it, and a party draws at the same pace as a lone player. Every client in the run sees each draw. A lone player draws from it as a party does.
+
+#### Scenario: Solo, scooping the pool
+- **GIVEN** exactly one offline player at the pool with room in their bag for 3 cups
+- **WHEN** they hold interact for 1 s four times in a row
+- **THEN** they hold 3 cups of pool water, the fourth press took nothing, and the pool is as it was
+
+#### Scenario: A client scoops the pool
+- **GIVEN** a host and a client at the hotel
+- **WHEN** the client's player draws from the pool
+- **THEN** the cup of pool water is in the client's player's bag on the host and the client
+
+### Requirement: A handmade island's variants
+A handmade island MAY list variants as a chain does, each with a weight against the island's own (the standard's) weight, and a variant MAY be drawn whole: a second hand-drawn layout that stands in the island's place. The variant SHALL be drawn per visit by the same raffle as a chain's variants, on dice of its own seeded by the run seed, the island's index and the island's id, so every peer draws the same one; run seed 0 always gives the standard, and a test may pin an island's variant as it pins a chain's. The drawn layout keeps the island's id, so everything that reads the island by id (the journey, spawn rules, parajes, route starts, the history) reads it as the same island, and it is then dressed with the island's parajes as the standard is. A dressed island's text SHALL name its variant, so a client whose own island differs builds the host's island, variant included, from the text alone. A standard island, drawn or dressed, keeps exactly the text and island hash it had before any variant could be listed. An island's variant names it, keeps NPCs away and gives the landing line as a chain variant does. With exactly 1 player, offline, the same island is drawn.
+
+#### Scenario: The village is drawn on a run seed
+- **GIVEN** the shipped coast cay and a run seed whose island 2 draws the village
+- **WHEN** island 2 is resolved
+- **THEN** its layout is the village's under the id `coast_cay`, its variant is `caserio`, and its dressed text names the variant
+
+#### Scenario: A standard coast cay is unchanged
+- **GIVEN** run seeds 1 to 40 whose island 2 draws the standard coast cay
+- **WHEN** each is resolved with the shipped coast cay and with a copy that lists no variant
+- **THEN** both give the same text and the same island hash
+
+#### Scenario: A client builds the host's village from its text
+- **GIVEN** the dressed text of a village drawn for a run seed
+- **WHEN** a client builds the island from that text
+- **THEN** its layout's rows, pick-ups, signs and variant are the host's, and its hash is the host's
+
+#### Scenario: Run seed 0 is the standard
+- **GIVEN** the shipped coast cay and no pin
+- **WHEN** island 2 is resolved for run seed 0
+- **THEN** it is the coast cay as drawn, with no variant
+
+### Requirement: A building over each roof
+When the island's shelter art stands a building over its roofed cells, the island scene SHALL stand one building over each separate block of those cells (cells joined side to side or corner to corner), each centred on its own block with its origin on the block's back edge, so an island with several roofs shows several buildings. An island with one block shows one building, as before. Drawing only: what shelters a player does not change. With exactly 1 player nothing differs.
+
+#### Scenario: Three houses in the village
+- **GIVEN** the village's layout
+- **WHEN** the island scene is built
+- **THEN** it stands three fishermen's houses, one over each house's roof
+
+#### Scenario: One post on the bunker
+- **GIVEN** the standard coast cay's layout
+- **WHEN** the island scene is built
+- **THEN** it stands one watch post over the post's block, where it stood before
+
+### Requirement: The fishing village
+The coast cay SHALL list the variant `caserio` with weight 0.5 against the standard's 1.0, so about one coast cay in three is the fishing village (`docs/ISLANDS.md` "Chain variants", coast cay Variant B). It is drawn whole: the coast cay's own coast, lagoon, dunes, landing, workbench, raft site, palms, aloe, rope cache, flotsam line, driftwood and dry grass, with the observation post gone from the rocky point and the village standing there instead. The village is three fishermen's houses down the point, each a 3×3 roof (the island's only shade, its shelter and its hiding places), each with a wall slogan that has a reply written under it and a grapefruit that comes back each dawn; between them they hold 2 bicycle tubes, 2 55-gallon drums, the signal mirror and, in the third house with the drums, a botija (la-botija: always, since a drawn island lays what it draws; `docs/ISLANDS.md` §2's fishermen's houses gave it 30%, and the village itself comes on about one coast cay in three), and in the middle house the VHF handset (el-canal-68). The rusted well among the houses is a drinking spot with the lagoon's brackish water. The dock on the bay holds a fuel jug. Behind the houses, on the point's east shore, lie the almendrón's parts (pliers, the propeller, 6 nails, 2 drums and 2 rope). Its routes are the raft (guaranteed), Ramón's cove (rolled at 0.4, as on the standard) and the almendrón (rolled at 0.6; offered, its car waits on the water beside its parts). The island is named "El caserío" ("The fishing village") with its own description, and each player says one line on landing. Tania, whose story is the post, does not stand on it. Counts are fixed, not scaled by party size, and exactly 1 player can build the raft from what it holds.
+
+#### Scenario: Solo, landing in the village
+- **GIVEN** exactly one offline player whose run's coast cay draws the village
+- **WHEN** they land on it
+- **THEN** the map page names it "El caserío", their player says the village's line once, three houses stand on the rocky point, no observation post stands, and Tania is not on the island
+
+#### Scenario: The village loads
+- **GIVEN** the village's layout
+- **WHEN** the island is built
+- **THEN** it has 5 palms holding 10 coconuts, its pick-ups are 3 grapefruit, 2 bicycle tubes, 2 drums, 1 mirror, 1 botija and 1 VHF handset in the houses, 1 fuel jug on the dock, the pliers, the propeller, 6 nails, 2 drums and 2 rope behind the houses, 4 aloe, 4 rope and 1 lighter in the cache, 2 inner tubes and 2 plastic jugs on the flotsam line, 8 driftwood and 2 dry grass by the workbench; it has 4 signs (three slogans in the houses and the crossed sticks), two drinking spots (the lagoon and the well), one raft build site, and the houses' cells are its only shaded cells
+
+#### Scenario: Solo, drinking at the well
+- **GIVEN** one offline player at the village's well at thirst 50 with thirst drain stopped
+- **WHEN** they hold interact there for 2 s
+- **THEN** their thirst is 60 at once and 55 thirty seconds later, as at the lagoon
+
+#### Scenario: Solo, the grapefruit comes back
+- **GIVEN** one offline player who took the grapefruit from a house in the village
+- **WHEN** the next dawn comes
+- **THEN** a grapefruit lies in that house again
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped coast cay (standard 1.0, the village 0.5)
+- **WHEN** the variant is drawn at island index 2 for run seeds 1 to 400
+- **THEN** the village comes on 25% to 42% of them and the standard on the rest
+
+#### Scenario: The almendrón rolls in the village
+- **GIVEN** the village drawn for run seeds 1 to 200
+- **WHEN** each island's routes are rolled
+- **THEN** every one offers the raft, and the almendrón is offered on 45% to 75% of them
+
+### Requirement: The twin bars
+The sandbar SHALL list the variant `gemelos` with weight 0.5 against the standard's 1.0, so about one run in three starts on the twin bars (`docs/ISLANDS.md` "Chain variants", sandbar Variant B). It is drawn whole, as a handmade island's variant is ("A handmade island's variants"): two bars of beach, dune and brush with 1,650–1,800 land cells between them (tide pools included), at least four brush patches of 8–15 cells, and a channel of shallows 4 to 6 cells wide between them, open to deep water at both ends.
+- **The north bar** holds the ruined hut with its shade, workbench and loot (1 tarp, 2 driftwood, 1 knife, 2 rope), the hut note just south of it, 3 palms and the solo spawn point within 4 tiles of the hut.
+- **The south bar** holds the flotsam line on its beach facing the channel (2 inner tubes, 3 plastic jugs, 1 rope, refreshed after a squall), the raft build site on that beach, the 3 tide pools and 3 palms.
+- **Both bars** hold 6 driftwood on the beaches (refreshed after a squall) and 3 dry grass on the dunes. The 6 palms hold 7 coconuts for one player, scaled for a party by the per-head rule.
+- **The ford.** At one place the channel narrows to exactly 2 cells of shallows between beaches, so the low tide's band uncovers both and the bars join by dry ground while the tide is out. Elsewhere, and at the ford at high tide, crossing is a swim. A sign on the ford's north bank tells it.
+- **Stingrays.** Four stingrays (`raya`) stand on the layout's own cells in the channel's shallows, each at least 2 cells from any land cell and at least 4 cells from either ford cell, with the stingray's own sting and counters.
+- **Starts.** The co-op spawn points 1 and 3 are on the north bar and 2 and 4 on the south bar, each on sand, each 20–30 tiles from the next in join order, so a party of two starts one on each bar.
+- **Routes and dressing** are the crescent's: the raft and the binoculars swim, Ramón's boat rolled at 0.3, and the crescent's parajes rules.
+
+The island is named "Los bancos gemelos" ("The twin bars") with its own description, and each player says one line when the run starts there. Counts are fixed, not scaled by party size, apart from the coconuts. Every pick-up, palm, tide pool, the workbench and the raft build site can be reached on foot or wading from every spawn point, so exactly 1 player, offline, can build the raft alone.
+
+#### Scenario: Solo, starting on the twin bars
+- **GIVEN** exactly one offline player whose run's island 1 draws the twin bars
+- **WHEN** the run starts
+- **THEN** the map page names it "Los bancos gemelos", their player says the twin bars' line once, they stand within 4 tiles of the hut on the north bar, and the inner tubes and the raft build site are on the south bar
+
+#### Scenario: The twin bars load
+- **GIVEN** the twin bars' layout
+- **WHEN** the island is built
+- **THEN** it has 1,650–1,800 land cells, 6 palms holding 7 coconuts, one workbench, the hut's cells are the only shaded cells, its pick-ups are 1 tarp, 2 driftwood, 1 knife and 2 rope in the hut, 2 inner tubes, 3 plastic jugs and 1 rope on the flotsam line, 6 driftwood on the beaches and 3 dry grass on the dunes, it has 2 signs, 3 tide pools, one raft build site and 4 stingray posts, and every land cell, palm, pick-up, tide pool, the workbench and the raft build site is reachable over land and shallows from every spawn point
+
+#### Scenario: The ford dries at low tide
+- **GIVEN** the built twin bars
+- **WHEN** the tide's band is worked out
+- **THEN** both ford cells are in the band, so at low tide a walk from the solo spawn point to the raft build site over land alone exists, and with the band under water it does not
+
+#### Scenario: The stingrays keep their cells
+- **GIVEN** the built twin bars
+- **WHEN** the stingray posts are read
+- **THEN** there are 4, each on shallows, at least 2 cells from any land cell and at least 4 cells from either ford cell, so no low tide uncovers one
+
+#### Scenario: Solo, a stingray in the channel
+- **GIVEN** one offline player on the twin bars at high tide, not crouching and without sandals, at 100 health
+- **WHEN** they swim onto a stingray's cell
+- **THEN** the stingray stings them and their health drops, and a player who crosses the same cell crouching is not stung
+
+#### Scenario: A duo starts on different bars
+- **GIVEN** a host and a client whose run's island 1 draws the twin bars
+- **WHEN** the run starts
+- **THEN** one stands on the north bar and the other on the south bar, 20–30 tiles apart, and both see the same island
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped sandbar (standard 1.0, the twin bars 0.5)
+- **WHEN** the variant is drawn at island index 0 for run seeds 1 to 400
+- **THEN** the twin bars come on 25% to 42% of them and the standard on the rest
+
+#### Scenario: A standard sandbar is unchanged
+- **GIVEN** run seeds 1 to 40 whose island 1 draws the standard sandbar
+- **WHEN** each is resolved with the shipped sandbar and with a copy that lists no variant
+- **THEN** both give the same text and the same island hash
+
+#### Scenario: A copy of the sandbar draws as the sandbar
+- **GIVEN** a copy of the shipped sandbar made under another id
+- **WHEN** its variant is drawn for run seeds 1 to 40, and again with the sandbar pinned to the crescent
+- **THEN** it draws what the sandbar draws on every seed, and the crescent under the pin
+
+### Requirement: A chain variant's generation overrides
+A chain variant MAY set fields of the generator's copy of its chain by name (`generation_overrides`), after its own signature POI, POIs and routes are applied. Any field may be set: its layout rule (so another painter draws the island), its size, its land, its landing and its walk bands. The island keeps the chain's id, family, routes table (with the variant's rows), run fields and everything the variant does not list. A key that names no field of `ChainData`, or a value whose type differs from the field's, SHALL be reported by the content check. A standard island, and a variant with no overrides, are generated exactly as before: same text, same island hash. With exactly 1 player, offline, the same island is generated.
+
+#### Scenario: An override reaches the generator
+- **GIVEN** a chain variant whose overrides set `layout_rule` to `BUOY` and `land_cells` to (29, 45)
+- **WHEN** the generator's copy of the chain is made for an island that drew it
+- **THEN** the copy's layout rule is `BUOY`, its land cells are (29, 45), and its id is the chain's
+
+#### Scenario: A wrong override is reported
+- **GIVEN** a chain variant whose overrides name a key `land_cels`, or give `land_cells` a float
+- **WHEN** the content is checked
+- **THEN** each is reported as a problem of the chain
+
+#### Scenario: A standard final bar is unchanged
+- **GIVEN** run seeds whose island 6 draws the standard final bar
+- **WHEN** their islands are generated
+- **THEN** each has no `variant` line and the same text and island hash as before a variant could set overrides
+
+### Requirement: The landing terrain
+A chain SHALL name the terrain its party lands on and its raft site stands on (`landing_terrain`, beach unless a chain says otherwise). The generator places the landing on cells of that terrain beside shallows on the lee coast, and the raft site on a cell of it in the raft's walk band (beside the shallows when the chain says so, `raft_site_beside_water`). The island's text gives the landing and raft site that terrain. The validator checks the landing against it. Every shipped chain keeps beach and its raft site's rule, so its islands are generated exactly as before.
+
+#### Scenario: Every shipped chain still lands on beach
+- **GIVEN** every shipped chain
+- **WHEN** its `landing_terrain` is read
+- **THEN** it is beach, and the islands of run seeds 1 to 40 keep their text and island hash
+
+### Requirement: The steel deck
+`STEEL_DECK` SHALL be a terrain kind appended to the terrain list, so every saved terrain number stays the same. It is dry, walkable land and not water: a body walks on it and never swims there, a POI may stand on it, an NPC may stand on it, and a fire may be lit on it. Nothing grows on it and nothing is dug there. In an island's text it has a glyph of its own.
+
+#### Scenario: Solo, walking the deck
+- **GIVEN** exactly one offline player on a cell of steel deck
+- **WHEN** they walk across the deck
+- **THEN** they walk, never swim, and their meters run as on any dry land
+
+### Requirement: The buoy painter
+The layout rule `BUOY` SHALL be painted by a painter of its own: a disc of steel deck whose cell count lies in the chain's `land_cells`, centred within 3 tiles of the grid's middle, a skirt of shallows `shallows_width_tiles` wide round it, and deep water everywhere else. The coast facing the chain's lee is where the party lands. It uses integer maths only, from the island's own dice, so every peer paints the same buoy.
+
+#### Scenario: A buoy is a disc in deep water
+- **GIVEN** the buoy's overrides and run seeds 1 to 200
+- **WHEN** the BUOY painter paints island 6
+- **THEN** each island has between 29 and 45 deck cells in one body, every other cell within 1 tile of the deck is shallows, and every cell farther out is deep water
+
+### Requirement: The buoy
+The final approach (`final_sandbar`) SHALL list the variant `boya` with weight 0.5 against the standard's 1.0, so about one final island in three is the buoy (`docs/ISLANDS.md` "Chain variants", final approach Variant B). The island is named "La boya" ("The buoy") with its own description, and each player says one line on landing. It is painted by the BUOY painter: a deck of 29 to 45 cells in open water, with the landing on the deck's lee edge and the raft site on the deck's rim, a few steps from the landing, so the raft's work point is never the mast's cell. Its signature POI is the buoy's mast in the middle of the deck (at least 3 tiles from the water): a sign that shows the fisherman's VHF channel painted on it. Its own POI is the buoy's wrack: 6 driftwood caught on the deck, never refilled. No piling stands there. Its routes (the raft, the tarp sail and the Gulf Stream), its kit for a party with no raft, its time limit and its last tide are the chain's. It is the same at any index. Exactly 1 player can still leave it on the raft they brought, or on the kit's raft finished with the wrack's sticks.
+
+#### Scenario: Solo, landing on the buoy
+- **GIVEN** exactly one offline player whose run's final island draws the buoy
+- **WHEN** they land on it
+- **THEN** the map page names it "La boya", their player says the buoy's line once, they stand on the deck, the mast stands in the middle of the deck and reads the painted channel, and six driftwood lie on the deck
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped `final_sandbar` chain (standard 1.0, the buoy 0.5)
+- **WHEN** the variant is drawn at the final island's index for run seeds 1 to 400
+- **THEN** the buoy comes on 25% to 42% of them and the standard on the rest
+
+#### Scenario: The buoy generates without the fallback
+- **GIVEN** the shipped `final_sandbar` chain with the buoy pinned
+- **WHEN** the final island is generated for run seeds 1 to 200
+- **THEN** none uses the chain's fallback island, every one has the mast and the wrack inside their walk bands, no piling, and the raft, the tarp sail and the Gulf Stream as its routes
+
+#### Scenario: Ramón waits on the deck
+- **GIVEN** a run in which Ramón waits on the journey's last island and the final island draws the buoy
+- **WHEN** the island is built
+- **THEN** Ramón stands on a cell of the deck
+
+### Requirement: The river painter
+The `RIVER_MOUTH` layout rule SHALL be painted from seeded integer steps: the mangrove painter's land, spit, lee beach, mangrove and hardwood hammock; then one river of brackish water 2 to 4 cells wide (4 at its mouth), from a mouth on the far half of the mangrove coast down the ground to within 6 cells of the hammock; then shallow ponds with what is left, as on the maze. No mangrove cell touches deep water. Brackish water is swum, so every POI, pick-up and dry cell SHALL be reachable from the landing over land and shallows. Every peer paints the same island.
+
+#### Scenario: A river from the sea to the hammock
+- **GIVEN** the mangrove chain with its river mouth's overrides, for a 1-player run, for each of run seeds 1 to 200
+- **WHEN** island 3 is generated
+- **THEN** none uses the chain's fallback island, each has one body of brackish water that meets the sea at its mouth and comes within 6 cells of the hammock, no brackish cell lies within 2 cells of the hammock, the land count is inside the chain's land cells, no mangrove cell has a deep-water neighbour, and the spit lies on the west
+
+#### Scenario: A lone arrival never has to swim the river
+- **GIVEN** the same islands
+- **WHEN** paths over land and shallows only are checked from the first landing cell
+- **THEN** every pick-up, palm, POI anchor and the raft site can be reached, and every POI's centre is inside its walk band counted at mangrove speed
+
+### Requirement: Brackish water's edge
+A POI placed `LAGOON_EDGE` SHALL anchor on a land cell orthogonally beside brackish water. A POI placed `CHANNEL` anchors on a land cell beside shallow or brackish water more than 3 cells from the outer sea, and a route's starter POI placed there puts its carrier on that water. A POI placed `MANGROVE_EDGE` keeps to mangrove beside shallow water. An island with no brackish water places these POIs exactly as before, so the maze and every other island keep their text and hash. With exactly 1 player nothing differs.
+
+#### Scenario: The skiff lies by the river
+- **GIVEN** island 3 of the mangrove chain with the river mouth pinned, generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** the starter POI `esquife_varado` is placed
+- **THEN** its anchor is a land cell beside shallow or brackish water more than 3 cells from the outer sea, and the skiff's carrier stands on that water beside the anchor
+
+#### Scenario: A maze keeps its hash
+- **GIVEN** run seeds 1 to 40 whose island 3 is the mangrove maze
+- **WHEN** their islands are generated
+- **THEN** each has the same text and island hash as before brackish water could take a POI
+
+### Requirement: The river mouth
+The mangrove chain (`mangrove_maze`) SHALL list the variant `rio` with weight 0.5 against the standard's 1.0, so about one mangrove key in three is the river mouth (`docs/ISLANDS.md` "Chain variants", mangrove Variant B). The island is named "La desembocadura" ("The river mouth") with its own description, and each player says one line on landing. Its overrides set the layout rule to `RIVER_MOUTH`; its size, land, spit, beach, routes, guaranteed POIs, pick-ups and creature rules are the chain's. Its signature POI is the passenger launch, run aground on the river's bank (`LAGOON_EDGE`, 10–45 s from the landing at mangrove speed) in place of the eco-tour boat, holding 3 life vests, 2 inner tubes, 2 rope, a tarp and 2 driftwood. Two bull sharks lie in the river's brackish water within 12 tiles of the launch; their posts roll after every other post rule, so no other island's creatures move, and the maze (which has no launch) has none. Exactly 1 player can build a raft from what it holds and reach every POI without swimming.
+
+#### Scenario: Solo, landing at the river mouth
+- **GIVEN** exactly one offline player whose next island is the mangrove key and draws the river mouth
+- **WHEN** they land on it
+- **THEN** the map page names it "La desembocadura", their player says the river's line once, the launch stands on the river's bank with its 3 life vests, 2 inner tubes, 2 rope, a tarp and 2 driftwood, and two bull sharks lie in the river
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped `mangrove_maze` chain (standard 1.0, the river mouth 0.5)
+- **WHEN** the variant is drawn at island 3's index for run seeds 1 to 400
+- **THEN** the river mouth comes on 25% to 42% of them and the maze on the rest
+
+#### Scenario: A solo river mouth holds a raft and the skiff's parts
+- **GIVEN** island 3 of `mangrove_maze` with the river mouth pinned, generated for a 1-player run, for each of run seeds 1, 2, 3, 7, 14 and 40
+- **WHEN** its pick-ups are counted
+- **THEN** it holds at least 6 driftwood, 2 inner tubes and 3 rope, at least 3 palms with coconuts, 4 oysters and 2 hardwood, and the raft and the skiff are among its routes
+
+### Requirement: A carrier waits by its starter
+The almendrón's beached car SHALL be laid by the island generator's starter stage as the route's start, and its carrier SHALL wait on the shore water cell nearest that start (the beached car's anchor, with its parts under it), placed before the other sightings; any other SIGHTING carrier with no start stays by the raft site (the solo spawn without one). When the car fits nowhere the island SHALL NOT offer the almendrón (its row's starter is required). The same layout gives the same cell on every peer.
+
+#### Scenario: Solo finds the car by its parts
+- **GIVEN** a 1-player run on a reef that rolled the almendrón
+- **WHEN** the island is furnished
+- **THEN** the layout's start for the almendrón is the beached car, and the car waits on the water within 8 tiles of it, by the pliers, the propeller and the nails under its chassis
+
+### Requirement: The hole painter
+The `BLUE_HOLE` layout rule SHALL be painted from seeded integer steps: the reef painter's land, rock shore, lee beach and interior (`docs/ISLANDS.md` reef chain), with the rank cut taking the hole's cells more; then one round hole cut where the land is widest: a land cell at least 7 cells (Chebyshev) from the sea is its middle, every cell within 3 of the middle (squared distance at most 12) is deep water, every other cell beside one of those (8 ways) is brackish water, and every land cell beside the brackish ring is limestone rock. The hole joins no other water, and nothing from the sea is put in it (see creatures-ai "Water shut in by land is no one's sea"). An attempt with no land cell 7 cells from the sea paints nothing and is drawn again. Every POI, pick-up and dry cell SHALL be reachable from the landing over land and shallows. Every peer paints the same island.
+
+#### Scenario: A hole in the middle of the cay
+- **GIVEN** the reef chain with its blue hole's overrides, for a 1-player run, for each of run seeds 1 to 200
+- **WHEN** island 4 is generated
+- **THEN** none uses the chain's fallback island, each has exactly one body of water that does not reach the grid's edge, made of a deep disc of 37 cells ringed by brackish water one cell wide, with no deep cell beside a land cell, every land cell beside the ring is rock, and the land count is inside the chain's land cells
+
+#### Scenario: Nothing has to be swum
+- **GIVEN** the same islands
+- **WHEN** paths over land and shallows only are checked from the first landing cell
+- **THEN** every pick-up, palm, POI anchor and the raft site can be reached, and every POI's centre is inside its walk band
+
+### Requirement: The blue hole
+The reef chain (`reef_traps`) SHALL list the variant `hoyo` with weight 0.5 against the standard's 1.0, so about one reef cay in three is the blue hole (`docs/ISLANDS.md` "Chain variants", reef Variant B). The island is named "El hoyo azul" ("The blue hole") with its own description, and each player says one line on landing. Its signature POI is the hole (`hoyo_azul`), placed first, and its overrides set the layout rule to `BLUE_HOLE`, the guaranteed POIs to the lobster traps (with the NPCs who stand there), the flotsam line, the palm grove and the empty raft, the rolled zones to the sea grape alone and the POI count to 5–6: on no stage of the reef's growth is the limestone cave built, so the island has no cave shade, no seep and no low-tide chamber. Its size and growth, routes, pick-ups and creature rules are the chain's. The hole's POI anchors on its rim (`LAGOON_EDGE`, within 60 s of the landing) and stands a sign there: «CUIDAO: HOYO AZUL. EL FONDO NO SE VE.», and under it «Ahí abajo 'tá el motor de Chicho. El que lo saque, que lo use... si los peces león lo dejan». Five to seven lionfish hang on the hole's brackish ring, at least 2 cells apart; their posts roll after every other post rule, so no other island's creatures move, and the standard reef (which has no brackish water) has none. A standard reef's text and hash are unchanged. Exactly 1 player can build a raft from what the island holds and reach every POI without swimming.
+
+#### Scenario: Solo, landing at the blue hole
+- **GIVEN** exactly one offline player whose next island is a reef cay that draws the blue hole
+- **WHEN** they land on it
+- **THEN** the map page names it "El hoyo azul", their player says the hole's line once, the hole's sign stands on its rim, the lobster traps are placed and no cave is, and five to seven lionfish hang on the brackish ring
+
+#### Scenario: The weights hold over many runs
+- **GIVEN** the shipped `reef_traps` chain (standard 1.0, the blue hole 0.5)
+- **WHEN** the variant is drawn at island 4's index for run seeds 1 to 400
+- **THEN** the blue hole comes on 25% to 42% of them and the standard reef on the rest
+
+#### Scenario: A standard reef keeps its hash
+- **GIVEN** run seeds 1 to 40 whose reef cays draw the standard
+- **WHEN** their islands are generated
+- **THEN** each has the same text and island hash as before the blue hole existed
+
+### Requirement: Diving for the outboard
+On an island whose hole POI asks for dives (`PoiData.dive_count`, 3 for the hole), the host SHALL count a dive when a player diving in the hole's deep water spends 3 s of one dive within 1.5 tiles of the hole's middle; a dive counts once however long it lasts, and a dive that ends sooner counts nothing. Every counted dive is told to every player with the count so far ("Le diste un tirón al motor (1/3)"). When the count reaches the POI's dives, its outboard (`wreck_motor`, a heavy find) comes up onto the rim cell nearest the hole's middle, every player is told, and no further dive counts. The count is the party's: any players' dives add up, and a client's dive is counted by the host from that player's simulated movement. One offline player makes all three dives. The count is kept for the island's stay and starts again on another island.
+
+#### Scenario: Solo, three dives raise the outboard
+- **GIVEN** exactly one offline player swimming at the hole's middle with 100 energy
+- **WHEN** they dive three times, staying 3.5 s within 1.5 tiles of the middle each time
+- **THEN** each dive is told with its count, and after the third the outboard lies as a heavy find on the rim and the player is told
+
+#### Scenario: A short dive counts nothing
+- **GIVEN** the same player
+- **WHEN** they dive and come up after 2 s at the middle
+- **THEN** the count stays at 0
+
+#### Scenario: Diving at the edge counts nothing
+- **GIVEN** the same player diving 2.5 tiles from the hole's middle for 5 s
+- **WHEN** the dive ends
+- **THEN** the count stays at 0
+
+#### Scenario: Two divers share the count
+- **GIVEN** a host and a client at the hole's middle
+- **WHEN** the host makes one counted dive and the client two
+- **THEN** the outboard comes up after the client's second dive, on both peers
+
+### Requirement: Set pieces on a drawn island
+A hand-drawn layout MAY name the cell of each set piece it may hold (`set_piece_cells`). Every peer SHALL place a set piece's site on its cell when the piece's roll holds: never at run seed 0, never on an island before the piece's `min_island`, else one draw against its `chance` from a generator seeded by the run seed, the island's number in the journey and the piece's id, so every peer places the same pieces with no message and no other roll of the island changes. When a choice of the piece was taken earlier in the run, the site SHALL stand as that choice left it, closed. One player offline: the same.
+
+#### Scenario: The same piece on every peer
+- **GIVEN** a host and a client on the village for a run seed whose roll places the living-room raft
+- **WHEN** the island loads on both
+- **THEN** both have its site on cell (61, 30), and no message about it was sent
+
+#### Scenario: Run seed 0 keeps the island as drawn
+- **GIVEN** a solo run at run seed 0 on the village
+- **WHEN** the island loads
+- **THEN** it has no set-piece site
+
+#### Scenario: The roll moves nothing else
+- **GIVEN** the coast cay for run seeds 1 to 40
+- **WHEN** the living-room raft is rolled for each seed
+- **THEN** each seed draws the same coast cay as before the roll, and the site is placed only after the island is built
+
+#### Scenario: Taken once a run
+- **GIVEN** a solo run that took the raft apart on the village and is sent back there after a capture
+- **WHEN** the village loads again
+- **THEN** its site stands closed, the house is drawn as after the choice, and the panel does not open
+
+### Requirement: The living-room raft
+The fishing village SHALL name the living-room raft (`balsa_en_la_sala`, chance 0.6, from island 2) at its middle house's door, so about 60% of runs that draw the village have it. It is a finished raft with the rubber padding, jammed in the house. Its three choices: *Desarmarla*, which lays 3 inner tubes, 2 rope and 2 driftwood at the door; *Tumbar la pared*, which lays the raft whole (escape-routes "A vessel laid whole by a set piece"), makes a noise of 20 tiles at the house and, 40% of the time, reports the party (guardacostas-stealth "A set piece that reports the party"); and *Por la ventana, de canto*, which lays the raft whole and gives +5 morale to each living player within 5 tiles of the one who chose it, and needs a Mecánico among the players within 5 tiles of them who could lend a hand (alive, standing, not captive), or two such players there. One player offline can take it apart, knock the wall down, or, as a Mecánico, take it out the window.
+
+#### Scenario: About 60% of villages
+- **GIVEN** run seeds 1 to 400 at island 2
+- **WHEN** the living-room raft is rolled for each
+- **THEN** it stands on 200 to 280 of them
+
+#### Scenario: Solo takes it apart
+- **GIVEN** one offline player at the house's door with the piece open
+- **WHEN** they pick *Desarmarla*
+- **THEN** 3 inner tubes, 2 rope and 2 driftwood lie by the door, no noise was made, and the piece is closed
+
+#### Scenario: Solo knocks the wall down
+- **GIVEN** one offline player who arrived without a raft, the dice set so the report does not fire
+- **WHEN** they pick *Tumbar la pared*
+- **THEN** a raft at 115 of 115 with the padding lies at the raft site, a noise of 20 tiles was made at the house, no boat was hurried, and the house is drawn with its wall down
+
+#### Scenario: Alone at the window
+- **GIVEN** one offline player who is no Mecánico, at the door
+- **WHEN** they pick *Por la ventana, de canto*
+- **THEN** nothing happens but its refusal line, and the piece stays open
+
+#### Scenario: Two at the window
+- **GIVEN** a host and a client 3 tiles apart at the house, neither a Mecánico, who arrived without a raft
+- **WHEN** the client picks *Por la ventana, de canto*
+- **THEN** the raft lies at the site, no noise was made, and both players gained 5 morale
+
+### Requirement: The resort's generator
+A POI that names a generator SHALL stand one on its cell on every peer: the resort's generator shed does. A player carrying the generator's fuel item (a fuel jug) holds interact 6 s to pour the whole jug in and start it, 75 s of running for each use left in the jug (the jug in hand first); with fuel left the same hold starts it with no jug, and while it runs a short hold (half a second) stops it, its fuel kept. With no fuel and no jug the prompt says it needs fuel and a press does nothing. It burns fuel while it runs, day or night, and stops when the fuel is gone. While it runs in a lit phase, a light stands on the floor of the POI the generator lights (the hotel), or on the generator when that POI is not on the island. One player offline: the same.
+
+#### Scenario: Solo starts the generator at nightfall
+- **GIVEN** one offline player on the resort at night, carrying a full fuel jug (4 uses), at the generator shed
+- **WHEN** they hold interact 6 s
+- **THEN** the jug is gone, the generator runs with 300 s of fuel, and a light stands in the middle of the hotel's floor
+
+#### Scenario: No jug, no start
+- **GIVEN** one offline player with no fuel jug at the generator, which has no fuel
+- **WHEN** they press interact
+- **THEN** the prompt says it needs fuel, and nothing starts
+
+#### Scenario: Stopped and started again
+- **GIVEN** a generator running with 200 s of fuel
+- **WHEN** a player holds interact half a second, then holds it 6 s
+- **THEN** it stops with 200 s of fuel, then runs again with no jug spent
+
+#### Scenario: The fuel runs out
+- **GIVEN** a generator running with 10 s of fuel at night
+- **WHEN** 11 s pass
+- **THEN** it has stopped, the hotel's light is gone, and every player on the island read that the fuel ran out
+
+#### Scenario: No light by day
+- **GIVEN** a generator running by day
+- **WHEN** the island is drawn
+- **THEN** no light stands on the hotel, and the fuel still burns
+
+### Requirement: El apagón
+The apagón (`el_apagon`) SHALL be a set piece anchored at the generator's POI that stands on a stay at the resort when its roll holds (its `chance` 0.5 on dice of its own from the run seed, the island's number and its id; never at run seed 0). On such a stay, the first moment the generator runs at night and either a creature of the island's pack hunts a player or the piece's trigger holds (the night from midnight), the host applies its start effect `LIGHTS_OUT`: the generator is cut, its light goes out on every peer, and every player on the island reads that the power went. A cut generator burns no fuel and starts with nothing but a fix: a player holds interact 10 s at it (divided by the best repair speed of a companion near it), and it runs again on the fuel it had. Once a stay. One player offline: the same.
+
+#### Scenario: The pack sets out and the light goes
+- **GIVEN** one offline player on the resort at night with the apagón standing, the generator running, the player 20 tiles from the hotel
+- **WHEN** a feral dog sets out after the player
+- **THEN** the generator is cut, the hotel's light is gone, and the player read "¡Se fue la luz!"
+
+#### Scenario: Midnight with no hunt
+- **GIVEN** the same with no dog hunting
+- **WHEN** the clock reaches midnight
+- **THEN** the generator is cut
+
+#### Scenario: Fixed in the dark
+- **GIVEN** a cut generator with 150 s of fuel
+- **WHEN** a player holds interact 10 s at it
+- **THEN** it runs with 150 s of fuel, the hotel's light is back, and it is not cut again that stay
+
+#### Scenario: A stay without it
+- **GIVEN** a stay whose roll leaves the apagón out, or run seed 0
+- **WHEN** the generator runs through the night with dogs hunting
+- **THEN** it is never cut
+
+### Requirement: The buoy's lamp
+On the buoy (the final approach's variant `boya`), the mast SHALL stand as a fitting whose lamp burns fuel, as the resort's generator does ("The resort's generator"), with these differences:
+- a start with a dry lamp is offered only to a player holding a fuel jug in hand: holding interact 6 s pours the whole jug in (75 s of burning for each use it had left: a full jug burns a whole night) and lights it; a player without a jug in hand reads the mast's sign as before;
+- once lit it burns until its fuel is gone and cannot be put out; while it burns the mast offers nothing but its sign, and when its fuel is gone everyone on the island reads so and it is dry again;
+- at night it is a fixed light on the mast's cell (4.5 tiles), drawn as a flame at the mast's top;
+- nothing cuts it (no apagón).
+
+The first moment it burns at night, the host SHALL set the run flag `pescador_farol` (the fisherman, out in the Strait, sees it), and every player reads that a boat far off flashed its lights three times (coop-networking "A flag's line on every peer"). The mast's description says its lamp still has its wick. Nothing the buoy draws or lays changes: its island text gains the mast's standing line. Solo: the same with one player.
+
+#### Scenario: Solo, the lamp at night
+- **GIVEN** one offline player on the buoy at night holding a full fuel jug
+- **WHEN** they hold interact at the mast for 6 s
+- **THEN** the jug is gone, the lamp burns with 300 s of fuel, a fixed light stands on the mast, `pescador_farol` is set and the player reads the boat's line
+
+#### Scenario: Lit by day
+- **GIVEN** the lamp lit by day with 300 s of fuel
+- **WHEN** 60 s pass, still by day
+- **THEN** no light stands and the flag is not set; it is set the first step it burns at night
+
+#### Scenario: No jug in hand, the sign
+- **GIVEN** one offline player at the mast carrying a fuel jug in their bag but holding nothing
+- **WHEN** they press interact
+- **THEN** the mast's sign opens and the lamp stays dry
+
+#### Scenario: Burnt out
+- **GIVEN** the lamp burning with 10 s of fuel left
+- **WHEN** 11 s pass
+- **THEN** it is dry, its light is gone and everyone on the island reads that the lamp went out
+
+### Requirement: The radio in the village
+The coast cay's fishing village (`el-caserio`) SHALL lay the VHF handset in its middle house, under the roof with the house's other finds, on every visit to that island as drawn; it is laid once and never grows back. No other island holds one. Solo: the same with one player.
+
+#### Scenario: The handset in the middle house
+- **GIVEN** the coast cay drawn as the village
+- **WHEN** the island is built
+- **THEN** one VHF handset lies on a roofed cell of the middle house
+
+### Requirement: The next island is ready before the travel
+The game SHALL start generating the island the party will sail to next as soon as the party is on the island before it, away from the frame the players are in, and the island it makes SHALL be the same island, hash for hash, as one generated at the travel.
+
+#### Scenario: A late reef
+- **WHEN** the party lands on island 4 of a run
+- **THEN** island 5 starts generating at once, and the travel to it later does not freeze the game for its generation
+
+#### Scenario: Same island
+- **WHEN** an island is made ahead of time and the same island is generated at the travel with the same run seed and index
+- **THEN** both have the same hash and layout text
+
+#### Scenario: Solo
+- **WHEN** one player plays offline
+- **THEN** the next island is made ahead of time the same way
+
+### Requirement: The last reef's tour
+Island 6's far arms SHALL lay 6 hicaco and 12 dry grass (each as many as fit, at least one) at least 80% of the walk from the first landing cell to the island's farthest land, 12 and 11 tiles apart, as "monte" pieces: a hicaco there takes a 1 s hold and a dry grass a 1.5 s hold (`crafting_tuning.tres`), as island 5's far arms do. Over run seeds 1 to 10 the median collect-everything tour of island 6, walking plus holds, SHALL be 220 to 280 s. Islands 1 to 4 are unchanged. With exactly 1 player the same holds: the tour is a lone arrival's.
+
+#### Scenario: A lone player tours the last reef
+- **GIVEN** island 6 of run seeds 1 to 10, each with exactly 1 player, offline
+- **WHEN** the collect-everything tour is measured from the first landing cell, with every harvest hold
+- **THEN** the median is between 220 and 280 s
+
+#### Scenario: Pulling grass on the far arm
+- **GIVEN** a lone player beside a dry grass on island 6's far arm
+- **WHEN** they hold interact
+- **THEN** it comes up after 1.5 s, and a press alone does not take it
+
+### Requirement: Handmade islands dressed from the run seed
+A handmade layout with `parajes` rules (the sandbar and the coast cay) SHALL be dressed for each run from (run seed, island index, layout id): 3 or 4 parajes are laid on its emptiest ground, so every run starts on a different sandbar and reaches a different coast cay, and every peer dresses the same island. A zone's spot SHALL be land reached on foot from the solo spawn, at least `empty_tiles` (10) steps from anything standing, at least `apart_tiles` (12) tiles from the parajes already laid and 3 from the grid edge; the paraje for it is drawn by weight among those whose site, ground and distance to water suit. Every draw SHALL be an integer draw from SHA-256 seeded streams (`IslandSeeds`), never `hash()` or `randf`. The dressed layout is a new layout; the drawn one is never changed. With exactly 1 player, offline, dressing needs no teammate and no network.
+
+#### Scenario: Two runs, two sandbars
+- **GIVEN** two solo runs, offline, with run seeds 21 and 22
+- **WHEN** each run's first island is built
+- **THEN** both are the sandbar, their rows differ, and each holds 3 or 4 parajes
+
+#### Scenario: The same seed dresses the same island
+- **GIVEN** run seed 5
+- **WHEN** the sandbar is dressed twice offline, and once more on a worker thread
+- **THEN** the three have the same rows, the same legend and the same island hash
+
+#### Scenario: The empty ground is filled
+- **GIVEN** the sandbar and the coast cay dressed for 20 run seeds
+- **WHEN** the share of land reached on foot farther than 10 steps from anything standing is measured
+- **THEN** it is under 25% on every island and under 55% of the share on the island as drawn
+
+### Requirement: Parajes as data
+A paraje SHALL be a `ParajeData` file in `game/resources/parajes/`: the layouts it may dress, its weight, how far from the shore its site lies and on what ground, an optional coast change (a point grown into the sea or a cove bitten into the shore), a ground patch, a landmark look, marks, a trail to the water, a roof's shade, tide pools, a sign in Spanish first with its English, its loot (each with a chance, a count and how near the site) and its creatures. Adding a paraje SHALL need only a data file. Six ship: the raft for sale, the stranded boat, the camp of the ones who left, the dogtooth rock, the thicket and the rookery (coast cay only).
+
+#### Scenario: Each paraje lays what it names
+- **GIVEN** the sandbar and the coast cay dressed over 60 run seeds
+- **WHEN** the parajes laid are read
+- **THEN** every paraje kind is laid at least once, and each laid paraje stands its landmark look at its site
+
+#### Scenario: The thicket's hutía
+- **GIVEN** a dressed island holding the thicket with its hutía
+- **WHEN** the island is built
+- **THEN** the hutía's creature post is on scrub ground
+
+### Requirement: The island's own places stay as drawn
+Dressing SHALL keep every glyph of the drawn layout that is not bare ground on its cell, and SHALL never repaint, carve or build on the ground within `keep_tiles` (5) of one. Every piece a paraje lays, and every place drawn that was reached on foot, SHALL stay reachable on foot from the solo spawn; a paraje that would cut one off is put back whole and the next is tried. New land SHALL have a ring of shallows. A roof's shade is never laid on rock.
+
+#### Scenario: A lone player's sandbar keeps its places
+- **GIVEN** the sandbar dressed for a 1-player run, offline
+- **WHEN** it is compared with the sandbar as drawn
+- **THEN** every palm, pick-up, sign, spawn, tide pool, shaded hut cell, raft site and decor of the drawn sandbar is on the same cell, and everything on the dressed sandbar is reached on foot from the solo spawn
+
+### Requirement: Seed 0 keeps the island as drawn
+A run seed of 0 SHALL give the handmade island as drawn, with no island hash, for tests and the dev scenes. The shell SHALL never roll 0.
+
+#### Scenario: A solo run with seed 0
+- **GIVEN** a shell whose seed source returns 0
+- **WHEN** the one player starts a solo run
+- **THEN** the island is the sandbar as drawn and its island hash is empty
+
+### Requirement: The run's first island is dressed before it is built
+The shell SHALL roll the run seed before it builds the first island, and the host (or solo) builds island 1 dressed from it; island 2 is dressed on a worker thread while the party is on island 1, as the reefs are prepared. "Otra vez" rolls a new seed, so it starts on another sandbar.
+
+#### Scenario: Otra vez starts on another sandbar
+- **GIVEN** a solo run on run seed 21 that ends
+- **WHEN** the player picks "Otra vez" and the new run rolls seed 22
+- **THEN** the new run's sandbar has other rows than the first run's
+
+### Requirement: Creatures stood by a layout
+A layout MAY name glyphs that stand a creature at their cell (`creature_glyphs`); the host SHALL spawn them with the island's other creature posts, and rolled creatures and raids SHALL keep clear of their cells.
+
+#### Scenario: A solo player meets the thicket's hutía
+- **GIVEN** a 1-player run, offline, on a sandbar dressed with the thicket and its hutía
+- **WHEN** the island's creatures are placed
+- **THEN** a hutía stands on its post cell
+
+### Requirement: The shelter art stays on the hut
+A layout MAY name the shade glyphs its shelter art stands over (`IslandLayout.shelter_cells`); a dressed layout names its base's, so a paraje's roof never moves the hut's or the post's shelter art. A paraje's roof shade is still a roof to rest under.
+
+#### Scenario: The hut stays on the sandbar's hut
+- **GIVEN** a solo run on a sandbar dressed with the camp of the ones who left
+- **WHEN** the island is built
+- **THEN** its shelter cells are the drawn hut's 12 shaded cells and the lean-to stands on their back edge
+
+### Requirement: Dressed islands between peers
+A dressed island's hash SHALL be the SHA-256 of its canonical text (`ParajeText`), carried by the host's travel message and the world state as a reef's is. A client builds its first island before the world state names the run seed, so it builds the island as drawn and then rebuilds the host's dressed island as soon as the host's hash differs from its own island's; the host's pick-ups and creatures are untouched by the rebuild. A client whose own dressing differs from the host's asks the host once and builds the host's text, which SHALL fit the session's limit (64 KiB). The parser SHALL refuse a text whose base is not a dressable layout, whose rows are over 128 cells or uneven, that uses a space, quote or backslash as a glyph, that holds an unknown line, or whose island reads with problems. One player needs none of this: offline, the dressed island is built at once.
+
+#### Scenario: Host and client start on the same dressed sandbar
+- **GIVEN** a host with run seed 7 and a client in the lobby
+- **WHEN** the host begins the run, and later travels to the coast cay
+- **THEN** both peers end on the sandbar dressed for run seed 7 with the host's island hash, and then on the coast cay dressed for run seed 7 with the host's island hash
+
+#### Scenario: The dressed text travels
+- **GIVEN** the sandbar and the coast cay dressed for 20 run seeds
+- **WHEN** each is written as text and read back
+- **THEN** each text is under 65,536 bytes and reads back to an island with the same hash
+
+#### Scenario: A bad text is refused
+- **GIVEN** a dressed text whose base names the reef or a layout with no parajes rules, or whose rows are uneven, or that holds an unknown line
+- **WHEN** a client reads it
+- **THEN** no island is built from it
+
+### Requirement: Starter POIs
+After every other step, on its own random stream, each route an island offers whose chain row names a starter POI (`ChainRouteEntryData.starter_poi_id`) SHALL get that POI, placed by the rules every POI follows (anchor terrain and placement, the walk band in the chain's `poi_walk_s` measured to its centre, its pieces) and at least its minimum distance from every POI anchor. The step SHALL NOT move anything placed before it, add a route or remove one. Solo alternative: none needed.
+
+#### Scenario: A rolled turtle brings her ghost net
+- **GIVEN** a 1-player run, offline, and island 3 to 6 of `reef_traps` generated with the turtle among its offered routes
+- **WHEN** the island is generated
+- **THEN** its layout holds the turtle's start: the ghost net's anchor on shoreline rock beside the shallows, at least 12 tiles from every POI anchor, its walk from the first landing cell inside the net's band, and the net is not in the island's POI list
+
+#### Scenario: The starter moves nothing else
+- **GIVEN** two copies of `reef_traps` that both always offer the turtle, one naming the ghost net as her starter POI and one naming none
+- **WHEN** the same island of the same run seed is generated from each
+- **THEN** their island texts are the same line for line except the first's `start turtle red_fantasma <x> <y>` line
+
+### Requirement: A starter POI is an extra
+A starter POI SHALL NOT count as one of the island's POIs: the POI count, spacing, walk-band and zone-spread checks never see it, so it never costs an attempt. A starter POI that fits nowhere SHALL be skipped, and its route stays offered. Solo alternative: none needed; the raft stays guaranteed.
+
+#### Scenario: A starter that fits nowhere is skipped
+- **GIVEN** a reef copy whose ghost net walk band no cell can meet, offering the turtle
+- **WHEN** an island is generated
+- **THEN** it is generated as without the net, still offers the turtle, and its layout has no start
+
+#### Scenario: No start without its route
+- **GIVEN** a reef island whose routes do not include the turtle
+- **WHEN** its layout is written
+- **THEN** it has no `start` line and its text is what it was before starter POIs existed
+
+### Requirement: Starts in the island text
+A route's starter POI SHALL be written into the island's canonical text as one `start <route id> <POI id> <x> <y>` line after the routes line, sorted by route id; an island with no starter POI writes none. Parsing SHALL refuse a start line without four parts and integer cells, a second start for one route, a POI id the content does not have, a start for a route the island does not offer, and a cell off the map. Solo alternative: none needed.
+
+#### Scenario: A mismatched client gets the net
+- **GIVEN** a reef island whose layout holds the turtle's ghost net
+- **WHEN** its canonical text is parsed
+- **THEN** the parsed layout has the same start, writes the same text and has the same island hash
+
+#### Scenario: A bad start is refused
+- **GIVEN** the canonical text of a reef island with the turtle's start
+- **WHEN** its start line is given three parts, a cell that is not a number, a second line for the turtle, a POI that does not exist, a route the island does not offer, or a cell off the map
+- **THEN** parsing refuses the text
+
+### Requirement: A start stands as scenery
+A parsed start SHALL stand on the island as scenery under its POI id: drawn from that POI's look on every peer, and kept clear by everything laid after the island is built (buried caches, heavy finds, the tide band, the manual, nests, hidden pieces). Drawing only. Solo alternative: none needed.
+
+#### Scenario: The net is drawn and kept clear
+- **GIVEN** a 1-player reef island whose layout holds the turtle's ghost net
+- **WHEN** the island is built
+- **THEN** its decor holds the net's cell under `red_fantasma`, the island draws the net's look there, and the cells the buried caches keep clear of include it
+
+### Requirement: Generated reefs dressed from the run seed
+Each island a chain generates SHALL be dressed, once it is generated, from (run seed, island index, layout id) with the chain's `parajes` rules: parajes that name the chain (`chain_ids`) are laid on its emptiest ground as on a handmade island, so every peer dresses the same reef. Every cell the generator stood (landings, raft site, palms, pick-ups, shade), every POI anchor and centre, and the ground within `keep_tiles` (5) of each SHALL stay as generated; every piece laid and every kept cell reached on foot from the first landing cell SHALL stay reached. The reef's routes are unchanged. Seed 0 SHALL keep the reef as generated, and the generator's own island (`IslandGenerator.generate`) is never dressed. Every draw is an integer draw from SHA-256 seeded streams. With exactly 1 player, offline, the dressing needs no teammate and no network.
+
+#### Scenario: A solo run lands on a dressed reef
+- **GIVEN** a solo run, offline, with run seed 1
+- **WHEN** the crossing from the coast cay lands on island 3
+- **THEN** the island is the reef dressed for run seed 1: its hash is that dressed reef's, and the landmarks of the parajes laid stand on it
+
+#### Scenario: The same seed dresses the same reef
+- **GIVEN** run seed 5
+- **WHEN** island 3 of the reef is generated and dressed twice, and once more on a worker thread
+- **THEN** the three have the same rows and the same island hash
+
+#### Scenario: Seed 0 keeps the reef as generated
+- **GIVEN** run seed 0
+- **WHEN** island 3 of the reef is resolved for a run
+- **THEN** it is the generator's island, with its hash, and no paraje
+
+#### Scenario: What the generator stood stays
+- **GIVEN** islands 3 and 4 dressed for three run seeds
+- **WHEN** each is compared with the reef as generated
+- **THEN** the landings, the raft site, the palms, every pick-up the generator laid, the routes and the ground round every kept cell are the same
+
+### Requirement: A bigger reef gets more parajes
+When `land_per_zone` is above 0, the count of parajes an island gets SHALL be its land reached on foot over `land_per_zone`, or one more (drawn), kept within `zones`. The reef's rules lay 2 to 5 (900 cells a zone). With `land_per_zone` 0 the count is drawn within `zones` alone, as before.
+
+#### Scenario: Island 6 gets more than island 3
+- **GIVEN** islands 3 and 6 dressed for the same three run seeds
+- **WHEN** the parajes laid are counted
+- **THEN** each count is within 2 to 5 and island 6's mean is above island 3's
+
+#### Scenario: The empty ground is filled
+- **GIVEN** islands 3 and 6 dressed for three run seeds
+- **WHEN** the share of land reached on foot farther than 10 steps from anything standing is measured
+- **THEN** the mean is under 30%, and under 70% of the mean as generated
+
+### Requirement: Reef parajes
+Five parajes SHALL be able to stand on a reef: the camp of the ones who left, the dogtooth rock and the thicket (also on the handmade islands), and two reef-only ones: the dead light (`faro_muerto`: a light tower with its plate, gull eggs and a rope) and the pole of names (`palo_de_los_nombres`: names and rags, cloth and a rope). The raft for sale, the stranded boat and the rookery SHALL NOT stand on a reef. No paraje that names a reef SHALL lay driftwood or an inner tube, so a reef's raft and mend wood stays exact.
+
+#### Scenario: Each reef paraje is laid with its landmark
+- **GIVEN** islands 3, 4 and 6 dressed for three run seeds
+- **WHEN** the parajes laid are read
+- **THEN** each of the five is laid at least once, with its landmark look on its site, and none of the three kept off reefs is
+
+#### Scenario: No raft wood is laid on a reef
+- **GIVEN** a dressed reef
+- **WHEN** its driftwood and inner tubes are counted
+- **THEN** they are as many as on the reef as generated
+
+### Requirement: A dressed reef's text
+A dressed reef's canonical text SHALL be the generated island's (`IslandLayoutWriter`) with what the dressing stood written after it: its tide pool glyph, each decor, sign and creature glyph, and the shelter's shade. An island as generated SHALL write none of these lines, so its text and hash are unchanged. The text SHALL read back to the same island and hash; a dressing line with a malformed glyph, a glyph given twice, or an unknown creature SHALL be refused. A dressed reef's hash (the text's SHA-256) is its art key and the hash its peers compare; a client whose reef differs builds the host's from this text.
+
+#### Scenario: The text carries the dressing
+- **GIVEN** island 3 dressed for run seed 1
+- **WHEN** its text is written and read back
+- **THEN** the text names its decor and signs, the island read has the same rows, decor and hash, and the reef as generated writes no dressing line
+
+#### Scenario: A host and a client on the same dressed reef
+- **GIVEN** a host and a client, over ENet on localhost, with run seed 20
+- **WHEN** the host takes the party to island 3
+- **THEN** both build the reef dressed for run seed 20, with the same rows and hash
+
+### Requirement: A POI's workbench
+On a generated island the first starter POI placed (by the starter stage, in the order the routes are offered) whose features include WORKBENCH SHALL put the island's workbench on its anchor, which is also its route's start, and none of its loot on that cell. The layout writes it as the glyph `=` and a `bench` line, only when the island has one, so an island without a bench keeps its canonical text and hash; the text parses back to the same hash. The island scene places the workbench as on a handmade layout. The same holds with exactly 1 player.
+
+#### Scenario: The shack's bench round-trips
+- **GIVEN** a reef whose routes include the board
+- **WHEN** its layout is written and parsed back
+- **THEN** the text holds `bench =` and `start tabla caseta_alquiler <x> <y>`, the parsed layout names the same bench glyph, its bench stands on the board's start, and the hash is the same
+
+### Requirement: A required starter
+A chain route row MAY mark its starter POI as required (`starter_required`). When the starter stage finds no place for a required starter, the island SHALL NOT offer that route (an exception to "A starter POI is an extra"); nothing else moves and the attempt stands. The reef's board and almendrón rows are required; the turtle's is not. Solo alternative: none needed.
+
+#### Scenario: A board with no shack is not offered
+- **GIVEN** a 1-player run, offline, and a reef copy whose rental shack walk band no cell can meet, always offering the board
+- **WHEN** an island is generated
+- **THEN** its routes do not include the board, it has no `bench` line and no start for the board, and the raft is still offered first
+
+### Requirement: The drone over the far islands
+On an on-graph island whose chain fits the drone's set piece (`the_drone`: the far and final bands, so the storm key, the shipwreck, the last bar and the buoy; content-data "A set piece's place filters"), the drone SHALL come when the piece's roll holds for that island: `chance` 0.1 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. It comes once in the stay, at a moment on dice of its own between 40 and 100 s (data) after the island is furnished; while no player is on the island (every one put to sea, gone by a route or dead) the moment waits. The host starts its pass then: with those dice it picks the player it comes for among the players out on the island (on their feet, nobody's captive, not taken, not at sea), or the middle of the island when nobody is out, a heading and a turn. The drone flies in along the heading at 2.5 tiles a second (data) to a circle of 5 tiles round that point, circles it for 18 s and flies off along the heading, 28 tiles in and out; every player on the island reads that a US Coast Guard drone has come and the question: wave or hide.
+
+While it flies, a player out in the open (out on the island, on a cell that no roof or dry pit shelters, not swimming or diving) whose place is within 9 tiles (data) of the point under the drone MAY hold interact 1.5 s to wave at it; the prompt offers it only when nothing else is in reach. The first wave held to its end while that holds SHALL be seen: the drone blinks and dips, the host sets the run flag `pescador_dron` (its line: content-data "Flag lines"; what it brings: crossing "The Miami fisherman on the Strait"), and no later wave on that pass does anything. A player who hides or does not wave changes nothing. The drone calls no patrol, lays nothing and moves nothing of the island's. When it has flown off with no wave seen, every player on the island reads that it went north; a player off the island reads neither line. Solo: the one offline player is the one it comes for and waves alone.
+
+#### Scenario: Solo, the wave
+- **GIVEN** one offline player on the storm key (island 5), the drone's roll holding there
+- **WHEN** its pass starts and the player, standing in the open under it, holds interact 1.5 s
+- **THEN** the run flag `pescador_dron` is set and its line shows once
+
+#### Scenario: Under a roof
+- **GIVEN** the same player standing on a roofed cell while the drone circles over them
+- **WHEN** the prompt is read
+- **THEN** no wave is offered, and when the drone has flown off the flag is not set and the line that it went north shows
+
+#### Scenario: The party gone first
+- **GIVEN** one offline player on a far island the drone's roll holds for, who leaves the island (to sea, or by a route) before its moment
+- **WHEN** its moment comes
+- **THEN** it does not come and the player reads nothing of it
+
+#### Scenario: Only the far islands
+- **GIVEN** the drone's set piece pinned to stand
+- **WHEN** a reef (mid band) and the last bar (final band) are furnished as island 5 and island 6
+- **THEN** the reef has no drone and the last bar has one
+
+#### Scenario: One stay in ten
+- **GIVEN** 2,000 run seeds and island 5
+- **WHEN** the drone's roll is read for each
+- **THEN** it holds for 8 to 12% of them, and never at run seed 0
+
+#### Scenario: Its flight
+- **GIVEN** a pass started over a point with a heading
+- **WHEN** the point under the drone is read through its flight
+- **THEN** it starts and ends at least 28 tiles from the point, stays 5 tiles from it for the 18 s circle, and the pass is over after its last second
+
+#### Scenario: Nothing else moves
+- **GIVEN** one run seed with the drone pinned to stand and pinned not to stand on island 5
+- **WHEN** the island is built and furnished
+- **THEN** its rows, POIs, pick-ups and creatures are the same
+
+### Requirement: The radio contest at El Loco's cave
+On an on-graph island whose chain fits the radio contest's set piece (`radio_contest`: the rocky key by its chain id, in both its looks, the colony and the quarry; content-data "A set piece's place filters") and that holds the piece's POI (the radio cave), the contest SHALL stand when the piece's roll holds for that island: `chance` 0.5 on dice of its own (the run seed, the island's number in the run and the piece's id), never at run seed 0 and never before its `min_island`, so every peer knows it with no message and no other roll of the island moves. A run in which the contest was won (its choice's run flag) never stands it again.
+
+The show SHALL air once in the stay, at the first moment its clock trigger holds (data: at night, from 30 s into the night to 150 s into it, 21:00 to 01:00) while a player is on the island (not every one put to sea, gone by a route or dead), and stay on the air for 150 s (data). A stay that lands too late in the night waits for the next night's window; a party that put to sea first never hears it. As it starts, every player on the island reads that El Loco's radio, batteries or none, has picked up a Miami station giving a prize to the first balsero who calls, and that whoever has a handheld radio should run to the cave.
+
+While it is on the air, a player who can act (alive, on their feet, nobody's captive, on the island) and carries the VHF (`docs/ITEMS.md`, anywhere in the inventory) MAY hold interact 3 s (data) at the radio in the cave mouth (the cave's anchor, within interact reach) to call the station; the call comes before El Loco's talk beside it. The first call held to its end while that holds SHALL win: the VHF leaves the caller's inventory (its one call), every living player within 6 tiles of the caller gains 15 Ánimo, the host sets the run flag `pescador_concurso` (its line: content-data "Flag lines"; what it brings: crossing "The Miami fisherman on the Strait") and the contest's choice flag, and the show is over. When the show runs out with no call, every player on the island reads that a lady from Hialeah won it and the signal went the way it came; nothing else changes. A player off the island reads neither the opening line nor the closing one. The contest lays nothing, calls no patrol and moves nothing of the island's. Solo: the one offline player hears it, calls and gains the Ánimo alone.
+
+#### Scenario: Solo, the call
+- **GIVEN** one offline player on the rocky key (island 4) carrying the VHF, the contest's roll holding there
+- **WHEN** the show is on the air and the player, at the radio, holds interact 3 s
+- **THEN** the VHF is gone, the player's Ánimo is 15 higher, `pescador_concurso` is set and its line shows once, and the show is over
+
+#### Scenario: No radio, no call
+- **GIVEN** the same player carrying no VHF, at the radio while the show is on the air
+- **WHEN** the prompt is read
+- **THEN** no call is offered, and when the show runs out the flag is not set and the closing line shows
+
+#### Scenario: Only at night
+- **GIVEN** the contest's roll holding on the rocky key and one player on it
+- **WHEN** the clock runs from the landing at noon to 20:59, and then to 21:00
+- **THEN** the show is not on the air before 21:00, it is from 21:00, and it goes off the air 150 s later
+
+#### Scenario: Too late in the night
+- **GIVEN** the contest's roll holding and the party landing at 02:00
+- **WHEN** the rest of that night passes
+- **THEN** the show does not air that night, and airs at the next 21:00 if a player is still on the island
+
+#### Scenario: Once a stay
+- **GIVEN** a show that ran out with no call
+- **WHEN** the next night's 21:00 comes on the same stay
+- **THEN** it does not air again
+
+#### Scenario: The party gone first
+- **GIVEN** one offline player on the rocky key the contest's roll holds for, who puts to sea before 21:00
+- **WHEN** the night's window comes
+- **THEN** the show does not air and the player reads nothing of it
+
+#### Scenario: Only the rocky key
+- **GIVEN** the contest's set piece pinned to stand
+- **WHEN** a reef and a rocky key are furnished as island 4
+- **THEN** the rocky key has the contest and the reef has none
+
+#### Scenario: One stay in two
+- **GIVEN** 2,000 run seeds and island 4
+- **WHEN** the contest's roll is read for each
+- **THEN** it holds for 45 to 55% of them, and never at run seed 0
+
+#### Scenario: Nothing else moves
+- **GIVEN** one run seed with the contest pinned to stand and pinned not to stand on the rocky key
+- **WHEN** the island is built and furnished
+- **THEN** its rows, POIs, pick-ups, creatures and NPCs are the same

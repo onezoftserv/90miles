@@ -39,12 +39,18 @@ The player SHALL move on land with WASD/left stick at 4 tiles/s walking, 6 runni
 - **THEN** their stealth state is visible
 
 ### Requirement: Swimming
-The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float and drifts with current. Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
+The player SHALL swim in shallow and deep water at 3 tiles/s, draining 3 energy/s. At energy 0 the player can only float and drifts with current. On an island a player who runs out of energy in the water SHALL be winded: they float with their strokes ignored until they have their breath back ("A float keeps its breather"), then swim again; reaching land ends it at once. A rider on a crossing is never winded (the crossing runs its own swim). Diving (hold crouch in water) hides the player from searchlights for 5 s and costs 10 energy.
 
 #### Scenario: Exhausted swimmer
 - GIVEN a player swimming with energy 3
 - WHEN 1 s passes
 - THEN the player is floating, speed 0, and drifts 1 tile/s in the current direction
+
+#### Scenario: Solo, holding the arrows while winded
+- GIVEN one offline player in deep water with energy 0, holding a move direction
+- WHEN 1 s passes
+- THEN they float and only the current moves them
+- AND about 22 s later they have 25 energy and swim the way they hold
 
 ### Requirement: Interaction
 The player SHALL interact with one interactable within 1 tile via a single button: pick up, talk, use, climb, shoo. Among the enabled interactables within 1 tile that the player may use, the one with the highest interact priority wins, and among equal priorities the nearest. Things (pick-ups, palms, structures, signs) have the base priority; a creature that can be shooed has a higher one, so a perched gull is shooed before its palm is climbed. Dragging a downed player starts on press and lasts while the button is held. Timed interactions (pull a trap, cut a net) SHALL complete only while the player stays within 1 tile and while the button is held for that interactable's hold time, 2 s unless the interactable sets another. Exactly 1 player, offline, chooses the same way.
@@ -170,3 +176,80 @@ A carried heavy find that comes within reach of an unfinished build site or raft
 - **GIVEN** a battery within 2 tiles of the built raft, a motor beside it and a drum far away, on island 3
 - **WHEN** the route starts and the party lands on island 4
 - **THEN** the battery alone is gone from island 3 and lies within a tile and a half of island 4's raft site
+
+### Requirement: Walking through mangrove
+On a mangrove cell the player SHALL move at half their land speed in every posture (walking 2 tiles/s, running 3, crouching 1, crawling 0.5), with the same energy per second as on sand, and stay hidden in any posture. A sunstroke's speed factor applies on top. The host and every client compute it from the same terrain, so a client's prediction agrees with the host. Hardwood hammock is walked at full speed. With exactly 1 player, offline, nothing differs.
+
+#### Scenario: Solo walks the roots
+- **GIVEN** a 1-player run, offline, a player with energy 50 walking upright on mangrove
+- **WHEN** they walk for 4 s
+- **THEN** they moved 8 tiles, their stealth state is hidden and energy is still 50
+
+#### Scenario: Running in the roots
+- **GIVEN** a player with energy 50 on mangrove
+- **WHEN** they hold run for 10 s
+- **THEN** energy is 45 and they moved 30 tiles
+
+### Requirement: Falling off a cliff
+A player whose step takes them from a cliff cell onto a water cell SHALL fall: the host takes `cliff_fall_health` (10) of their health once, with the cause `fall`, and the player is in the water, swimming. Every peer moves the body the same way; only the host harms it and counts the fall, and it tells every other peer, so the falling player's screen shows one line on the notice row and a splash, once a fall, however often a client replays its own steps; every peer sees the health it shows. A body that is down, captive, dragged or riding takes no step and never falls. With exactly 1 player, offline, nothing differs.
+
+#### Scenario: Solo walks off a cliff
+- **GIVEN** a 1-player run, offline, a player with health 100 on a cliff cell beside deep water
+- **WHEN** they walk off the cliff into the water
+- **THEN** their health is 90, the cause recorded is `fall`, they are swimming, and walking along the cliff top harmed them nothing
+
+#### Scenario: A client falls
+- **GIVEN** a host and a client on the rocky key, the client's player on a cliff cell beside deep water
+- **WHEN** the client's player walks off the cliff
+- **THEN** the host takes 10 health from that player once, the client's screen shows the same health, and the client's notice row shows the fall line once
+
+### Requirement: The hurricane's wind
+While the hurricane blows (weather-daynight "Hurricane boss"), every player who is exposed SHALL be pushed downwind by the hurricane's wind (1 tile a second, from the east toward the west), added to the velocity of their own movement on land and in the water, in every posture and whether or not they move; a player is exposed unless they stand on a roofed cell or in a pit that is not under water, or are downed, a captive, dead, aboard a vessel or riding a crossing. The push does not move a player into anything their own movement could not step into. The host applies it in its simulation of every player, and each client applies the same push to its own predicted player from the synced weather, the island's ground and the synced pits, so the owner's prediction agrees with the host. With exactly 1 player, offline, the lone player is pushed by the same rule.
+
+#### Scenario: Solo leans into the wind
+- **GIVEN** one offline player standing still on open scrub when the hurricane is blowing
+- **WHEN** a second passes
+- **THEN** they have moved about one tile west; walking east they make about three tiles in a second, walking west about five
+
+#### Scenario: A pit holds them
+- **GIVEN** one offline player standing in a pit on dry dune while the hurricane blows
+- **WHEN** a second passes
+- **THEN** they have not moved
+
+#### Scenario: The client's prediction agrees
+- **GIVEN** a host and a client on the storm key while the hurricane blows, the client standing still on open sand
+- **WHEN** two seconds pass
+- **THEN** the client's predicted position and the host's position for that player differ by no more than the movement sync's usual tolerance
+
+### Requirement: The attack button
+A press of `attack` (Space, the right trigger) SHALL ask the host to swing what the player holds. The host picks the nearest creature that can be struck within the weapon's reach, from where the player stands. The hit SHALL do the weapon's damage (a bare hand's without a weapon) times the background's melee factor, times the sneak multiplier when the creature is asleep, tangled or after nobody. A swing SHALL cost energy and make noise, and the noise of a swing and of a landed hit SHALL carry its tuning radius times the background's noise factor (the Ex-militar's 0.5; 1 for anyone else). A landed hit SHALL spend a use of the weapon, and no swing SHALL be possible again until the weapon's period has passed. A downed, captive, held or diving player SHALL not swing. Solo: works with exactly one offline player.
+
+#### Scenario: Too soon
+- **GIVEN** a player who just swung a spear
+- **WHEN** they press attack 0.3 s later
+- **THEN** nothing happens
+
+#### Scenario: A sneak hit
+- **GIVEN** a crab that is after nobody
+- **WHEN** a player hits it with a machete
+- **THEN** it takes three times the machete's damage
+
+#### Scenario: The Ex-militar fights quietly
+- **GIVEN** one offline Ex-militar who swings at nothing
+- **WHEN** the swing's noise is made
+- **THEN** it carries half the tuning's swing radius
+
+### Requirement: The camera shakes on a big hit
+The local player's camera SHALL shake when their health drops by 12 or more at once, harder the bigger the hit, settle within half a second at full shake, and stay still with "Reducir destellos" on.
+
+#### Scenario: A shark's strike
+- **WHEN** the local player loses 25 health at once
+- **THEN** the camera shakes and settles
+
+#### Scenario: A small hit
+- **WHEN** the local player loses 4 health
+- **THEN** the camera does not shake
+
+#### Scenario: Solo
+- **WHEN** one player offline is struck by a shark
+- **THEN** their camera shakes

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RecipeData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+
+[resource]
+script = ExtResource("1_recipe")
+description_es = "Dos cámaras de bicicleta china, picás y empatás con resina caliente: una cámara gorda que aguanta a un cristiano. En el Período Especial esto era ingeniería."
+description_en = "Two Chinese-bicycle tubes, cut open and joined with hot resin: one fat tube that holds up a grown man. In the Special Period this was engineering."
+inputs = Dictionary[StringName, int]({
+&"camara_bici": 2,
+&"resin": 1
+})
+time_s = 30.0
+work_energy_per_s = 0.5
+exhausted_work_factor = 0.25
+output_item_id = &"inner_tube"
+id = &"camaras_de_bici"
+name_es = "Empatar cámaras de bici"
+name_en = "Join bicycle tubes"

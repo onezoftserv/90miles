@@ -94,6 +94,29 @@ func test_lighting_a_fire_raises_one_smoke_event_and_lists_it_until_it_goes_out(
 	assert_eq(smoke.size(), 1, "putting it out raises nothing")
 
 
+# los-gemelos: the host's travel queues the old island's structures for deletion and steps the next
+# island's creatures before the frame ends; a fire lit there is smoke to nobody from then on.
+func test_a_fire_of_the_island_left_behind_is_no_smoke() -> void:
+	var fire := _fire(Vector2(160.0, 80.0))
+	fire.light()
+	var world := CreatureWorld.new()
+	assert_eq(_bus().smoke_sources(), [fire] as Array[Node2D])
+	assert_true(world.lit_fires().has(fire), "the creatures see it lit")
+	fire.queue_free()
+	assert_true(WorldEvents.is_leaving(fire), "queued with its island")
+	assert_eq(_bus().smoke_sources().size(), 0, "no smoke for the next island's patrol")
+	assert_false(world.lit_fires().has(fire), "and no light for its creatures")
+	var held := Node2D.new()
+	session.add_child(held)
+	var under := _fire(Vector2(40.0, 40.0))
+	session.remove_child(under)
+	held.add_child(under)
+	under.light()
+	assert_eq(_bus().smoke_sources(), [under] as Array[Node2D], "a fire on something standing")
+	held.queue_free()
+	assert_eq(_bus().smoke_sources().size(), 0, "and none once what it stands on goes")
+
+
 func test_a_fire_outside_a_session_lights_without_an_event() -> void:
 	var loose := FIRE_SCENE.instantiate() as Fire
 	add_child_autofree(loose)
