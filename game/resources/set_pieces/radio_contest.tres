@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+
+[sub_resource type="Resource" id="Condition_night"]
+script = ExtResource("4_condition")
+kind = 26
+phase = 3
+window_s = Vector2(30, 150)
+
+[sub_resource type="Resource" id="Condition_radio"]
+script = ExtResource("4_condition")
+kind = 2
+ref_id = &"vhf"
+scope = 0
+
+[sub_resource type="Resource" id="Effect_radio_spent"]
+script = ExtResource("3_effect")
+kind = 9
+ref_id = &"vhf"
+
+[sub_resource type="Resource" id="Effect_fisherman"]
+script = ExtResource("3_effect")
+kind = 13
+ref_id = &"pescador_concurso"
+
+[sub_resource type="Resource" id="Effect_names_on_air"]
+script = ExtResource("3_effect")
+target = 3
+meter = 5
+amount = 15.0
+radius_tiles = 6.0
+
+[sub_resource type="Resource" id="Choice_llamar"]
+script = ExtResource("2_choice")
+id = &"llamar"
+label_es = "Llamar a la emisora"
+label_en = "Call the station"
+effects = Array[ExtResource("3_effect")]([SubResource("Effect_radio_spent"), SubResource("Effect_fisherman"), SubResource("Effect_names_on_air")])
+needs = Array[ExtResource("4_condition")]([SubResource("Condition_radio")])
+refusal_es = "Sin un radio de mano no hay con qué llamar."
+refusal_en = "Without a handheld radio there's nothing to call with."
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "De noche, el radio de El Loco, sin pilas y to', coge una emisora de Miami que regala un premio al primer balsero que llame. Con el alambre de la antena, un radio de mano llega."
+description_en = "At night El Loco's radio, no batteries and all, picks up a Miami station giving a prize to the first balsero who calls in. With the antenna wire, a handheld radio reaches it."
+chain_ids = Array[StringName]([&"rock_colony"])
+required_poi_ids = Array[StringName]([&"cueva_de_la_radio"])
+trigger_conditions = Array[ExtResource("4_condition")]([SubResource("Condition_night")])
+chance = 0.5
+duration_s = 150.0
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_llamar")])
+id = &"radio_contest"
+name_es = "El concurso de la radio"
+name_en = "The radio contest"

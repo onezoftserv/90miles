@@ -337,6 +337,9 @@ var _ducks: int = 0
 # el-dron: each far island's drone as last read (keeper instance id -> passes, waves seen). No bot rule
 # waves (design D11): the counts show it flew.
 var _drones: Dictionary[int, Vector2i] = {}
+# el-concurso: each rocky key's radio contest as last read (keeper instance id -> shows aired, calls
+# won). No bot rule calls (design D11): the counts show it aired.
+var _contests: Dictionary[int, Vector2i] = {}
 # la-jauria: the cells round the feral dogs' dens kept off the walking grids while their pack is
 # unbroken, the dens already ringed (dog instance id), each dog's darts, bites and meals in the stay
 # (dog instance id -> counts; a dog counts its bites afresh each dawn, so the bot adds them up from
@@ -582,7 +585,7 @@ func _finish() -> void:
 		"builds": builds, "captures": _captures, "left": left, "alive": alive,
 		"stalled": not _stalled.is_empty(), "events": _events, "water": _water_counts.duplicate(), "drank": _drank.duplicate(),
 		"lightning": _lightning_counts(), "dogs": _dog_report(), "bull": _bull_report(),
-		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(),
+		"set_pieces": _set_piece_report(), "generators": _generator_report(), "drones": _drone_report(), "contests": _contest_report(),
 		"fisherman": {"flags": ",".join(run_flags), "crossings": _fisherman_crossings},
 	}
 
@@ -657,6 +660,14 @@ func _step() -> void:
 		if _drones.get(drone.get_instance_id(), Vector2i.ZERO) != drone_counts:
 			_note("drone passes %d seen %d" % [drone_counts.x, drone_counts.y])
 		_drones[drone.get_instance_id()] = drone_counts
+	# el-concurso: the radio contest at El Loco's cave, stepped the same way; the bot never calls.
+	var contest := ConcursoKeeper.of(session)
+	if contest != null and not contest.is_queued_for_deletion():
+		contest.step(delta)
+		var contest_counts := Vector2i(contest.shows, contest.calls_won)
+		if _contests.get(contest.get_instance_id(), Vector2i.ZERO) != contest_counts:
+			_note("contest aired %d won %d" % [contest_counts.x, contest_counts.y])
+		_contests[contest.get_instance_id()] = contest_counts
 	# el-norte: the list is pruned through an untyped loop first. A fire freed with the island
 	# (a crossing under way) cannot be assigned to a typed loop variable, and the script error
 	# repeated every frame without ever reaching the crossing's own step (seed 11, at sea).
@@ -3173,6 +3184,16 @@ func _drone_report() -> Dictionary:
 	for counts: Vector2i in _drones.values():
 		out["passes"] += counts.x
 		out["seen"] += counts.y
+	return out
+
+
+# el-concurso: the run's radio contests: how many rocky key stays stood one, the shows that aired and
+# the calls that won.
+func _contest_report() -> Dictionary:
+	var out: Dictionary = {"stood": _contests.size(), "aired": 0, "won": 0}
+	for counts: Vector2i in _contests.values():
+		out["aired"] += counts.x
+		out["won"] += counts.y
 	return out
 
 
