@@ -48,3 +48,6 @@ spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_garden")])
 windup_s = 0.8
 grab = SubResource("Resource_squeeze")
 hurt_sound_id = &"hit_flesh"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"RISE": &"snake_hiss"
+})

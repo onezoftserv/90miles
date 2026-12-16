@@ -44,5 +44,6 @@ max_per_run = 1
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
 hurt_sound_id = &"hit_fish"
 state_sound_ids = Dictionary[StringName, StringName]({
+&"BREATHE": &"whale_blow",
 &"DIVE": &"big_splash"
 })

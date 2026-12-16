@@ -96,6 +96,16 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## This peer's own player standing in the cave's chamber as the tide floods it.
 @export var tide_caught_id: StringName = &"big_splash"
 
+@export_group("Boats and lines")
+## lo-que-no-suena: the smugglers' go-fast boat coming ashore or putting out again
+## (SmugglersKeeper.is_ashore turning), from where their crew stands.
+@export var gofast_id: StringName = &"gofast_motor"
+## The stern line of the crossing this peer's player rides (Crossing.troll): a fish taking it, the
+## line parting, and a fish landed.
+@export var line_bite_id: StringName = &"line_bite"
+@export var line_snap_id: StringName = &"line_snap"
+@export var line_landed_id: StringName = &"hit_fish"
+
 
 static func standard() -> CreatureSoundTuning:
 	return load(STANDARD_PATH) as CreatureSoundTuning
