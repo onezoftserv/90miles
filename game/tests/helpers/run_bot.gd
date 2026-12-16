@@ -4661,7 +4661,10 @@ func _at_sea() -> void:
 		var drifted: String = ""
 		if CrossingDrift.cap_of(crossing.route) > 0.0:
 			drifted = ", drift %.1f%s%s" % [crossing.drift.offset_tiles, " in the Stream" if crossing.in_stream else "", ", carried past" if crossing.drift.overshot(crossing.route) else ""]
-		_note("crossing ended at %.0f%s%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else "", drifted])
+		# el-fardo: a bale drifted past (the bot leaves it).
+		var bale_piece: int = CrossingFardo.piece(crossing.tuning)
+		var bale: String = ", bale adrift" if bale_piece >= 0 and crossing.plan != null and crossing.plan.find_piece(bale_piece) >= 0 else ""
+		_note("crossing ended at %.0f%s%s%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else "", drifted, bale])
 
 
 # After a crossing: the island keeper travels on a deferred call.
@@ -4801,6 +4804,9 @@ func _ride(crossing: Crossing) -> void:
 		for index: int in crossing.plan.events.size():
 			var beat := crossing.plan.events[index] as CrossingBeat
 			if beat.kind != CrossingBeat.Kind.FLOTSAM or crossing.taken.has(index) or not crossing.beat_on_sea(beat) or free.is_empty():
+				continue
+			# el-fardo: the bale is a choice the bot leaves; it is not taught the smugglers who come for it.
+			if crossing.tuning.flotsam_piece(beat.extra) == crossing.fardo.tuning.item_id:
 				continue
 			var at: Vector2 = crossing.beat_center(beat)
 			var deck: Rect2 = crossing.deck_rect()

@@ -144,6 +144,7 @@
     {"id": "milordo", "hand": "milordo.png"},
     {"id": "cerveza", "hand": "cerveza.png"},
     {"id": "bitacora_guardia", "hand": "bitacora_guardia.png"},
-    {"id": "dominoes", "hand": "dominoes.png"}
+    {"id": "dominoes", "hand": "dominoes.png"},
+    {"id": "fardo", "hand": "fardo.png"}
   ]
 }

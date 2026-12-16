@@ -189,10 +189,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # printed header, its bottom corner folded), hand drawn, 139 -> 140.
         # 2026-12-16, el-domino: the dominoes (an open wooden box with two ivory tiles standing in
         # it), hand drawn, 140 -> 141.
+        # 2026-12-16, el-fardo: the bale (a squat bundle in black plastic bound with tan tape),
+        # hand drawn, 141 -> 142.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 141)
-        self.assertEqual(len(set(ids)), 141)
+        self.assertEqual(len(ids), 142)
+        self.assertEqual(len(set(ids)), 142)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

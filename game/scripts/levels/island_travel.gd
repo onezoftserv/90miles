@@ -465,6 +465,12 @@ func ramp_stage() -> int:
 	return Journey.stage(history.current_index())
 
 
+## el-fardo: the journey index (1-based) of the island the party is on, the one a crossing leaves.
+## The crossing asks it by method (it cannot name this class).
+func journey_index() -> int:
+	return history.current_index()
+
+
 ## Host: loads island `to_id` for everyone, landing every player in the session on the cell
 ## the host picks for them on the next island's layout (crossing "Arrival scatter"). The beached
 ## raft arrives with its lashings loosened (la-travesia "Las amarras").

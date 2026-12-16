@@ -501,6 +501,11 @@ func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
 	if stops != null:
 		for entry: SpawnEntryData in stops.contents:
 			_add_spawn(found, entry, "set piece %s" % stops.id)
+	# el-fardo: the bale floats past on its piece's crossings (weight 0 in the flotsam table, so only
+	# the set piece's own dice put it in a plan), any crossing but the last.
+	var bale_tuning: FardoTuning = FardoTuning.standard()
+	if bale_tuning != null and CrossingFardo.set_piece_of(bale_tuning, _content) != null and CrossingFardo.piece(CrossingTuning.standard(), bale_tuning) >= 0:
+		_add(found, bale_tuning.item_id, "set piece %s" % bale_tuning.piece_id)
 
 
 func _from_keepsakes(found: Dictionary[StringName, String]) -> void:

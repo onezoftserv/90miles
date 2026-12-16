@@ -153,3 +153,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: dominoes.png (a small open wooden box seen from the front, its rim lit, two grain streaks on its front and a dark inside, with two ivory tiles standing up in it, each with dark pips and a grey line across its middle; no lettering). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas bale icon (el-fardo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: fardo.png (a squat bundle wrapped in black plastic seen from the front, its top face lit with two grey shines, a few lighter wrinkles on its dark front and a darker bottom row, bound by tan packing tape: one band down its middle over the top and front, one round its front; nothing that says what is inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

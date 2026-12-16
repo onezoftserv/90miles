@@ -1,0 +1,183 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_offer_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_offer_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Ese fardo es nuestro, asere. Se nos cayó en el canal cuando apareció la patrulla."
+text_en = "That bale is ours, asere. It went over in the channel when the patrol showed up."
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_offer_2"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_offer_2"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Tú nos lo das y te remolcamos un buen tramo pa'l Norte. Y aquí no pasó na'."
+text_en = "You hand it over and we tow you a good stretch north. And nothing happened here."
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_offer_3"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_offer_3"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Me lo dices otra vez y salimos antes de que aclare."
+text_en = "Tell me again and we leave before it gets light."
+
+[sub_resource type="Resource" id="State_offer"]
+script = ExtResource("2_state")
+state = &"offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_offer_1"), SubResource("Line_lancheros_del_fardo_offer_2"), SubResource("Line_lancheros_del_fardo_offer_3")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_offer_empty_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_offer_empty_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¿Y el fardo? Sin el fardo no hay trato, mi hermano."
+text_en = "And the bale? No bale, no deal, brother."
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_offer_empty_2"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_offer_empty_2"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Nosotros no cruzamos el canal pa' conversar. Cuando aparezca, hablamos."
+text_en = "We didn't cross the channel to chat. When it turns up, we'll talk."
+
+[sub_resource type="Resource" id="State_offer_empty"]
+script = ExtResource("2_state")
+state = &"offer_empty"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_offer_empty_1"), SubResource("Line_lancheros_del_fardo_offer_empty_2")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_deal_done_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_deal_done_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Eso mismo. Ahora pa' tu balsa, que te remolcamos un buen tramo. Ni una luz, ¿oíste?"
+text_en = "That's it. Now get to your raft, we'll tow you a good stretch. Not one light, you hear?"
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_deal_done_2"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_deal_done_2"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Y del fardo tú no sabes na'. Tú ni lo viste flotar."
+text_en = "And you know nothing about the bale. You never even saw it float."
+
+[sub_resource type="Resource" id="State_deal_done"]
+script = ExtResource("2_state")
+state = &"deal_done"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_deal_done_1"), SubResource("Line_lancheros_del_fardo_deal_done_2")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_rob_talk_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_rob_talk_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¿Tú creías que eso se quedaba así? Vacía los bolsillos, fardo y to'."
+text_en = "Did you think that was the end of it? Empty your pockets, bale and all."
+
+[sub_resource type="Resource" id="State_rob_talk"]
+script = ExtResource("2_state")
+state = &"rob_talk"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_rob_talk_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_deal_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_deal_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Eh, tú! Tú tienes algo que es nuestro. Ven acá, que hay negocio."
+text_en = "Hey, you! You've got something of ours. Come here, there's business."
+
+[sub_resource type="Resource" id="State_call_deal"]
+script = ExtResource("2_state")
+state = &"call_deal"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_deal_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_rob_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_rob_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Quieto ahí! ¿Dónde 'tá el fardo? Suelta to' lo que tengas."
+text_en = "Hold it! Where's the bale? Drop everything you've got."
+
+[sub_resource type="Resource" id="State_call_rob"]
+script = ExtResource("2_state")
+state = &"call_rob"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_rob_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_robbed_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_robbed_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Lo nuestro, y un poquito más por la molestia. ¡Arranca!"
+text_en = "What's ours, and a little extra for the trouble. Start her up!"
+
+[sub_resource type="Resource" id="State_call_robbed"]
+script = ExtResource("2_state")
+state = &"call_robbed"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_robbed_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_call_got_away_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_call_got_away_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "¡Déjalo, que ya aparecerá! ¡Pa' la lancha!"
+text_en = "Leave it, it'll turn up! To the boat!"
+
+[sub_resource type="Resource" id="State_call_got_away"]
+script = ExtResource("2_state")
+state = &"call_got_away"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_call_got_away_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_pay_prompt_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_pay_prompt_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Dar el fardo"
+text_en = "Hand over the bale"
+
+[sub_resource type="Resource" id="State_pay_prompt"]
+script = ExtResource("2_state")
+state = &"pay_prompt"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_pay_prompt_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_left_notice_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_left_notice_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "La lancha sin luces arranca y se pierde en lo oscuro. Esos no vuelven."
+text_en = "The boat with no lights starts up and is lost in the dark. They won't be back."
+
+[sub_resource type="Resource" id="State_left_notice"]
+script = ExtResource("2_state")
+state = &"left_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_left_notice_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_left_dealt_notice_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_left_dealt_notice_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Los del fardo te esperan afuera: la próxima travesía empieza a remolque."
+text_en = "The bale's owners wait offshore: the next crossing starts under tow."
+
+[sub_resource type="Resource" id="State_left_dealt_notice"]
+script = ExtResource("2_state")
+state = &"left_dealt_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_left_dealt_notice_1")])
+
+[sub_resource type="Resource" id="Line_lancheros_del_fardo_arrive_notice_1"]
+script = ExtResource("3_line")
+id = &"lancheros_del_fardo_arrive_notice_1"
+speaker_id = &"lancheros_del_fardo"
+text_es = "Una lancha sin luces varó en la playa. Vienen por su fardo."
+text_en = "A boat with no lights ran up on the beach. They've come for their bale."
+
+[sub_resource type="Resource" id="State_arrive_notice"]
+script = ExtResource("2_state")
+state = &"arrive_notice"
+lines = Array[ExtResource("3_line")]([SubResource("Line_lancheros_del_fardo_arrive_notice_1")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"lancheros_del_fardo"
+states = Array[ExtResource("2_state")]([SubResource("State_offer"), SubResource("State_offer_empty"), SubResource("State_deal_done"), SubResource("State_rob_talk"), SubResource("State_call_deal"), SubResource("State_call_rob"), SubResource("State_call_robbed"), SubResource("State_call_got_away"), SubResource("State_pay_prompt"), SubResource("State_left_notice"), SubResource("State_left_dealt_notice"), SubResource("State_arrive_notice")])
+id = &"lancheros_del_fardo_talk"

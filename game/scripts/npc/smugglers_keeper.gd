@@ -18,6 +18,11 @@ extends NpcRole
 ## - Every peer: the host tells whether they are ashore (the figure and its talk point show), and
 ##   when they have gone.
 ## Solo is the same: one player can hide, run, or pay, and a Músico always gets the deal.
+## el-fardo (npcs-dialogue "The bale's owners come looking", "The bale's owners: rob or trade"): a
+## crew whose file names a `comes_for_flag` turns up only once that run flag is set (the bale taken)
+## and until its `met_flag` is (set as they leave after meeting the party), on every island it may
+## stand on; a `price_item` makes the deal's price one of that item; a talk with `arrive_notice` lines
+## tells every player on the island when their boat comes ashore, once a night.
 
 ## Every peer: smugglers `npc_id` came ashore or put out again.
 signal ashore_changed(npc_id: StringName, ashore: bool)
@@ -39,6 +44,8 @@ const CALL_GOT_AWAY: StringName = &"call_got_away"
 const PAY_PROMPT: StringName = &"pay_prompt"
 const LEFT_NOTICE: StringName = &"left_notice"
 const LEFT_DEALT_NOTICE: StringName = &"left_dealt_notice"
+## el-fardo: the notice of their boat coming ashore (a crew whose talk has none comes ashore silent).
+const ARRIVE_NOTICE: StringName = &"arrive_notice"
 ## What they are tonight.
 enum Mood { UNSEEN, DEAL, ROB }
 ## Run flags: they robbed somebody; somebody paid them.
@@ -50,6 +57,8 @@ var robbed_units: int = 0
 var paid_units: int = 0
 ## This peer: the notice said when they went.
 var last_notice: String = ""
+## This peer (el-fardo): the notice said when a crew last came ashore.
+var arrival_notice: String = ""
 # Host: NPC id -> their book.
 var _books: Dictionary[StringName, Book] = {}
 # Host: NPC id -> the island number they left for good.
@@ -69,6 +78,8 @@ class Book extends RefCounted:
 	var heard: Dictionary[int, bool] = {}
 	## Paid: they shove off on the next step, once the talk that paid them has been said.
 	var paid: bool = false
+	## el-fardo: their coming ashore was told tonight (told again after they put out to sea).
+	var told: bool = false
 
 
 func node_name() -> StringName:
@@ -124,6 +135,14 @@ func party_deals(id: StringName) -> bool:
 	return false
 
 
+## el-fardo: how many things `player` would hand over on crew `data`'s deal: one of its price item
+## when it names one (the bale's owners), else every unit but keepsakes and secret things.
+static func payable(data: SmugglersData, player: PlayerBody) -> int:
+	if data.price_item.is_empty():
+		return takings(player)
+	return mini(player.inventory.count_id(data.price_item), 1)
+
+
 ## How many things `player` would hand over or lose to them: every unit but keepsakes and secret
 ## things.
 static func takings(player: PlayerBody) -> int:
@@ -138,7 +157,13 @@ func is_gone(id: StringName, index: int) -> bool:
 	var data := smugglers_of(id)
 	if data == null:
 		return false
-	return not data.turns_up(keeper.travel.run_seed(), id) or _gone.get(id, -1) == index
+	if _gone.get(id, -1) == index:
+		return true
+	if not data.comes_for_flag.is_empty():
+		# el-fardo: they come for what the party took, and only until they have met the party.
+		var record := session().run_record
+		return not record.has_flag(data.comes_for_flag) or (not data.met_flag.is_empty() and record.has_flag(data.met_flag))
+	return not data.turns_up(keeper.travel.run_seed(), id)
 
 
 func island_ready() -> void:
@@ -187,9 +212,13 @@ func step(delta: float) -> void:
 				_leave(id, false)
 				continue
 			book.ashore = now
+			book.told = book.told and now
 			_tell(id, now)
 		if not book.ashore:
 			continue
+		if not book.told:
+			book.told = true
+			_arrive(id)
 		if book.mood == Mood.UNSEEN:
 			var seen: Array[PlayerBody] = NpcSight.seen(session(), body.global_position, data.sight_tiles)
 			if seen.is_empty():
@@ -224,12 +253,12 @@ func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
 	if book.mood == Mood.ROB:
 		return {"lines": npc_talk.state_lines(ROB_TALK, key), "first": first, "paid": false}
 	var peer_id: int = session().peer_of(player)
-	if takings(player) <= 0:
+	if payable(data, player) <= 0:
 		return {"lines": npc_talk.state_lines(OFFER_EMPTY, key), "first": first, "paid": false}
 	if not book.heard.has(peer_id):
 		book.heard[peer_id] = true
 		return {"lines": npc_talk.state_lines(OFFER, key), "first": first, "paid": false}
-	paid_units += _strip(player)
+	paid_units += _pay(data, player)
 	session().run_record.set_flag(data.tow_flag)
 	session().run_record.set_flag(DEALT_FLAG)
 	book.paid = true
@@ -240,7 +269,7 @@ func prompt(id: StringName, by: PlayerBody, npc_talk: NpcTalk, locale: String, _
 	if smugglers_of(id) == null or not is_instance_valid(by) or not is_host() or not _books.has(id):
 		return ""
 	var book := _books[id]
-	if book.mood != Mood.DEAL or not book.heard.has(session().peer_of(by)) or takings(by) <= 0:
+	if book.mood != Mood.DEAL or not book.heard.has(session().peer_of(by)) or payable(smugglers_of(id), by) <= 0:
 		return ""
 	return npc_talk.form_text(PAY_PROMPT, locale)
 
@@ -270,6 +299,19 @@ func leave(npc_id: String, dealt: bool) -> void:
 	if not last_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
 		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
 	left.emit(id, dealt)
+
+
+## Every peer, from the host (el-fardo): crew `npc_id`'s boat came ashore; their talk's arrival
+## notice shows on the HUD.
+@rpc("authority", "call_local", "reliable")
+func arrived(npc_id: String) -> void:
+	var id := StringName(npc_id)
+	if not _is_from_host() or smugglers_of(id) == null:
+		return
+	var npc_talk := keeper.talk_of(id)
+	arrival_notice = npc_talk.form_text(ARRIVE_NOTICE, CoopSession.locale_of(session())) if npc_talk != null else ""
+	if not arrival_notice.is_empty() and _hud != null and is_instance_valid(_hud) and _hud.notice != null:
+		_hud.notice.show_line(arrival_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
 
 
 # Host: the robbery's clock for each marked player; the robbery falls on those still within reach.
@@ -310,6 +352,14 @@ func _strip(player: PlayerBody) -> int:
 	return units
 
 
+# Host: the deal's price leaves `player`: one of crew `data`'s price item when it names one, else
+# everything but keepsakes and secret things; how many units went.
+func _pay(data: SmugglersData, player: PlayerBody) -> int:
+	if data.price_item.is_empty():
+		return _strip(player)
+	return 1 if player.inventory.remove_id(data.price_item, 1) else 0
+
+
 static func _taken(inventory: Inventory, item_id: StringName) -> bool:
 	var item := inventory.item_for(item_id)
 	return item != null and not item.tags.has(DataEnums.ItemTag.KEEPSAKE) and not item.tags.has(DataEnums.ItemTag.SECRET)
@@ -319,7 +369,19 @@ static func _taken(inventory: Inventory, item_id: StringName) -> bool:
 func _leave(id: StringName, dealt: bool) -> void:
 	_gone[id] = keeper.travel.history.current_index()
 	_books.erase(id)
+	# el-fardo: a crew that came for something has met the party and comes no more.
+	var data := smugglers_of(id)
+	if data != null and not data.met_flag.is_empty():
+		session().run_record.set_flag(data.met_flag)
 	leave.rpc(String(id), dealt)
+
+
+# Host (el-fardo): crew `id`'s boat came ashore; every peer is told when their talk has the words.
+func _arrive(id: StringName) -> void:
+	var npc_talk := keeper.talk_of(id)
+	if npc_talk == null or npc_talk.form_text(ARRIVE_NOTICE, "es").is_empty():
+		return
+	arrived.rpc(String(id))
 
 
 func _tell(id: StringName, ashore: bool) -> void:

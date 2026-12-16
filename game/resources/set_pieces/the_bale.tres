@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Un fardo envuelto en nailon negro viene flotando en la corriente. Súbanlo, y los dueños lo van a venir a buscar: a quitárselo to', o a cambiarlo por un remolque. Déjenlo, y no pasa na'."
+description_en = "A bale wrapped in black plastic comes floating down the current. Haul it aboard, and its owners will come looking for it: to take everything, or to trade it for a tow. Leave it, and nothing happens."
+context = 1
+min_island = 1
+chance = 0.05
+id = &"the_bale"
+name_es = "El fardo"
+name_en = "The bale"
