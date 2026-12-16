@@ -40,6 +40,8 @@ const PATH: String = "res://resources/rest_tuning.tres"
 ## The mark over a resting player's head on every peer.
 @export var mark_text: String
 @export var mark_color: Color
+## el-domino: the mark over a player at the dominoes table instead (same colour).
+@export var table_mark_text: String
 
 
 ## The project's rest tuning. Loaded when asked for, never preloaded by a default.

@@ -20,6 +20,8 @@ const TILE_SIZE: float = 16.0
 ## la-cama: `rest_state` of a player asleep in a bed (RestKeeper.State.BED, named here by value so the
 ## player's script never loads the world's keeper; a test holds the two equal).
 const REST_BED: int = 3
+## el-domino: `rest_state` of a player at the dominoes table (RestKeeper.State.DOMINO, by value too).
+const REST_TABLE: int = 4
 ## la-piedra: no step of the body's own this frame (down, captive or dragged).
 const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.
@@ -111,8 +113,8 @@ var heavy_factor: float = 1.0
 ## predicts it (owning client) or draws it from host states (other clients).
 var auto_advance: bool = true
 ## rest-and-sleep: 0 on their feet, 1 in a siesta, 2 asleep at night (RestKeeper's states); la-cama: 3
-## asleep in a bed (REST_BED). The island's RestKeeper writes it on every peer; a resting body lies
-## still like a tied-down rider.
+## asleep in a bed (REST_BED); el-domino: 4 at the dominoes table (REST_TABLE). The island's RestKeeper
+## writes it on every peer; a resting body lies still like a tied-down rider.
 var rest_state: int = 0
 var _interact_was_held: bool = false
 ## la-orilla: out of energy in the water: floats, strokes ignored, until it has its breath back.

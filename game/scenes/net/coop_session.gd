@@ -65,6 +65,9 @@ signal looked_up(player: PlayerBody)
 ## Host, el-diario-y-el-sobre: `player` read the found text `text_id` from their inventory (a READ use
 ## of a TextData). The run's reading (Lectura) shows them its pages; ItemUser names no run node.
 signal text_read(player: PlayerBody, text_id: StringName)
+## Host, el-domino: `player` dealt the dominoes (a DEAL use). The island's game (DominoNight) seats a
+## table round them or tells them why not; ItemUser names no island node.
+signal dealt(player: PlayerBody)
 ## Host: the capture keeper took captives or ended a scene; the island keeper checks the party again.
 signal capture_state_changed
 ## Host: a joiner or a rejoined player was sent the world state and its lobby reply; what it must

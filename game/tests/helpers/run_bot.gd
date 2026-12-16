@@ -399,6 +399,8 @@ var _cama_counts: Dictionary[StringName, int] = {&"slept": 0, &"restored": 0}
 # the cutter) and those the cutter ended caught. No bot rule is new (design D9): the bot takes cover from
 # its lit beam as from any patrol's.
 var _lanchas: Dictionary[int, Vector2i] = {}
+# el-domino: whether the note of the run's box of dominoes was written.
+var _domino_noted: bool = false
 var _lancha_lapping: Dictionary[int, bool] = {}
 var _aviso_stood: bool = false
 var _radioed_at_sea: bool = false
@@ -766,6 +768,11 @@ func _step() -> void:
 		var dinghy_now := Vector3i(int(chalupa.was_left()), int(chalupa.back), int(chalupa.stolen))
 		if dinghy_now != dinghy_before:
 			_note("chalupa left %d back %d stolen %d at %s" % [dinghy_now.x, dinghy_now.y, dinghy_now.z, Vector2i(chalupa.dinghy_px / 16.0)])
+	# el-domino: the bot never deals (it picks up only what serves its meters and its raft), so the box
+	# of dominoes only lies at camp; its note says which runs had one, and on which island.
+	if not _domino_noted and session.run_record != null and session.run_record.has_flag(DominoTuning.standard().flag):
+		_domino_noted = true
+		_note("dominoes box laid on island %d" % (shell.travel.history.current_index() if is_instance_valid(shell) and shell.travel != null else -1))
 	# la-cama: the rest keeper, stepped the same way while a bot lies in the family's bed (no other rule
 	# rests, so every other stay steps as before).
 	_step_bed_rest(delta)

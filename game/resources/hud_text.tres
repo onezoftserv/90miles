@@ -24,7 +24,8 @@ use_verbs = Dictionary[int, PackedStringArray]({
 16: PackedStringArray("Armar", "Rig"),
 17: PackedStringArray("Otear", "Look out"),
 18: PackedStringArray("Mirar el cielo", "Read the sky"),
-19: PackedStringArray("Batir", "Stir")
+19: PackedStringArray("Batir", "Stir"),
+20: PackedStringArray("Jugar", "Play")
 })
 prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"route_esperanza_ii": PackedStringArray("Subir a", "Board"),
@@ -381,7 +382,8 @@ refusals = Dictionary[StringName, PackedStringArray]({
 &"route_weather": PackedStringArray("Hace falta que haya %s.", "It needs %s."),
 &"sky_day": PackedStringArray("Las estrellas salen de noche.", "Stars come out at night."),
 &"sky_cloudy": PackedStringArray("Con el cielo tapado no se ve na'.", "Can't see a thing with the sky covered."),
-&"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here.")
+&"no_signal": PackedStringArray("Pura estática. Desde aquí no se oye a nadie.", "Just static. Nobody can hear you from here."),
+&"dominoes_day": PackedStringArray("El dominó es pa' la noche, al lado de la candela.", "Dominoes are for the night, by the fire.")
 })
 lines = Dictionary[StringName, PackedStringArray]({
 &"care_need": PackedStringArray("%s: %d/%d", "%s: %d/%d"),
@@ -409,6 +411,8 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"domino_title": PackedStringArray("Candado de dominó", "Domino padlock"),
 &"domino_tried": PackedStringArray("Probaste: %s", "You tried: %s"),
 &"domino_turn": PackedStringArray("[%s][%s] Girar la ficha", "[%s][%s] Turn the tile"),
+&"dominoes_feast": PackedStringArray("Mientras ustedes jugaban, los cangrejos se dieron banquete con to' lo que quedó destapa'o.", "While you were playing, the crabs feasted on everything left uncovered."),
+&"dominoes_no_feast": PackedStringArray("Los cangrejos rondaron la mesa to' la noche, pero no encontraron na' destapa'o.", "The crabs prowled round the table all night, but found nothing left uncovered."),
 &"choice_foot": PackedStringArray("[%s] Decir  [%s] Salir", "[%s] Say it  [%s] Leave"),
 &"choice_head": PackedStringArray("%s espera tu respuesta", "%s waits for your answer"),
 &"sky_head_teacher": PackedStringArray("%s espera: ¿dónde está la Polar?", "%s waits: where is Polaris?"),
@@ -509,6 +513,19 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"rest_not_time": PackedStringArray("No es hora de siesta ni de dormir.", "No time for a siesta or for sleep."),
 &"rest_siesta": PackedStringArray("Echando una siesta…", "Taking a siesta…"),
 &"rest_sleep": PackedStringArray("Durmiendo…", "Sleeping…"),
+&"rest_table": PackedStringArray("Jugando dominó…", "Playing dominoes…"),
+&"rest_table_broken": PackedStringArray("Alguien se paró de la mesa. Se acabó la partida.", "Someone got up from the table. The game's over."),
+&"rest_table_busy": PackedStringArray("Ya hay una partida en la mesa.", "There's already a game at the table."),
+&"rest_table_count": PackedStringArray("%d de %d jugando o durmiendo", "%d of %d playing or asleep"),
+&"rest_table_dark": PackedStringArray("Se apagó la candela y ya no se ven las fichas. Se acabó la partida.", "The fire went out and nobody can see the tiles. The game's over."),
+&"rest_table_get_up": PackedStringArray("Cualquier tecla para levantarte (se acaba la partida)", "Any key to get up (the game ends)"),
+&"rest_table_nobody": PackedStringArray("Pa' jugar dominó hace falta con quién. Solo no se juega.", "Dominoes needs someone to play with. You can't play alone."),
+&"rest_table_played": PackedStringArray("¡Amaneció jugando dominó! El ánimo por las nubes... y los ojos, por el piso.", "Dawn at the dominoes table! Spirits sky-high... and eyes on the floor."),
+&"rest_table_sat": PackedStringArray("¡A lavar las fichas! La noche es de dominó.", "Shuffle the tiles! Tonight is dominoes night."),
+&"rest_table_short": PackedStringArray("Amaneció con la partida a medias.", "Dawn came with the game half played."),
+&"rest_table_thirst": PackedStringArray("Con esta sed no hay quien juegue.", "Nobody plays this thirsty."),
+&"rest_table_threat": PackedStringArray("Con eso encima nadie se sienta a jugar.", "Nobody sits down to play with that around."),
+&"rest_table_wet": PackedStringArray("En el agua no se juega dominó.", "No dominoes in the water."),
 &"rest_thirst": PackedStringArray("Con esta sed no hay quien duerma.", "Nobody sleeps this thirsty."),
 &"rest_threat": PackedStringArray("Con eso encima no hay quien pegue un ojo.", "Nobody sleeps with that around."),
 &"rest_wet": PackedStringArray("En el agua no se duerme.", "No sleeping in the water."),
