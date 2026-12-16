@@ -1728,3 +1728,71 @@ When a player swings, every peer SHALL draw the item that was in their hand as t
 #### Scenario: A bare hand
 - **WHEN** a player with nothing in hand swings
 - **THEN** only the arc is drawn
+
+### Requirement: The galleguito's frames
+The galleguito SHALL be drawn from the island gull's sheets, with no picture of its own: standing frames while it stands on a head, whether or not its rider walks, and the spread-wing flight frames while it circles, hops and hovers, lifted 14–16 px above a shadow that stays on the deck. No shadow is drawn under it on a head. Every animation keeps the creature frame budget. A solo player sees the same.
+
+#### Scenario: Standing on a walking rider
+- **GIVEN** a 1-player final crossing with the galleguito perched on the player
+- **WHEN** the player walks across the deck
+- **THEN** the gull plays a standing perch animation for its facing, never a flight or walk one, and shows no shadow
+
+#### Scenario: Circling the deck
+- **GIVEN** a 1-player final crossing as the galleguito arrives
+- **WHEN** it circles the deck before landing
+- **THEN** it plays a flight animation for its facing, its feet 14–16 px above its shadow, which stays on the deck
+
+### Requirement: The floating cooler's look and the can's icon
+The floating cooler SHALL be drawn on every peer with the closed cooler's own 16×16 icon, on its cell over the water, bobbing 1 px up and down on a slow loop, with a thin ring of foam at the waterline and no ground shadow; it is drawn over the sea and under a swimmer, and it is gone the moment the cooler is taken. No new picture is made for it. The can of beer SHALL have its own hand-drawn 16×16 icon in the master palette: a plain can with a pull tab and a coloured band, no brand, no logo and no lettering, with a silhouette no other item's icon shares. Drawing them never changes the simulation. A solo player sees the same.
+
+#### Scenario: Solo, it bobs
+- **GIVEN** one offline player on an island where the cooler floats
+- **WHEN** its drawing is read over two seconds
+- **THEN** it is the closed cooler's icon on the cooler's cell, rising and falling by 1 px, and it draws no shadow
+
+#### Scenario: The can's icon
+- **GIVEN** the item icons
+- **WHEN** the can of beer's icon is read
+- **THEN** it is 16×16 in the master palette inside the 14×14 box, and no other item's icon has its silhouette
+
+### Requirement: The patrol logbook page's icon
+The patrol's logbook page SHALL have its own hand-drawn 16×16 icon in the master palette: a torn-out ruled page with a printed form's header band and lines of handwriting, a corner folded, no lettering that reads, no emblem and no real insignia, with a silhouette no other item's icon shares. The guard's dinghy offered as a route draws no carrier of its own (its route is listed in the sighting art as drawn by another look): the squad's beached dinghy is what the players see, and it is no longer drawn on any peer once stolen. Drawing them never changes the simulation. A solo player sees the same.
+
+#### Scenario: The page's icon
+- **GIVEN** the item icons
+- **WHEN** the logbook page's icon is read
+- **THEN** it is 16×16 in the master palette inside the 14×14 box, and no other item's icon has its silhouette
+
+#### Scenario: Solo, one dinghy on the beach
+- **GIVEN** one offline player on an island where the guard's dinghy is offered
+- **WHEN** the beach is drawn
+- **THEN** the squad's beached dinghy is drawn on its landing cell and nothing is drawn at its carrier's cell
+
+### Requirement: The dominoes' icon
+The dominoes SHALL have their own hand-drawn 16×16 icon in the master palette: a small open wooden box with two ivory tiles standing up in it, their pips dark and a grey line across each tile's middle, no lettering, no logo and no brand, with a silhouette no other item's icon shares. A seated player is marked on every peer by the rest's mark in the table's own text. Drawing them never changes the simulation. A solo player sees the same.
+
+#### Scenario: The box's icon
+- **GIVEN** the item icons
+- **WHEN** the dominoes' icon is read
+- **THEN** it is 16×16 in the master palette inside the 14×14 box, and no other item's icon has its silhouette
+
+#### Scenario: Solo, the table's mark
+- **GIVEN** one offline player at the dominoes table with a companion
+- **WHEN** their body is drawn
+- **THEN** the mark over it reads the table's text, not the sleeper's
+
+### Requirement: The grave's look
+A companion's open grave over a washed-up body SHALL draw the companion's own figure lying on its side, greyed, as a dead companion is drawn; over a body ashore the body itself is the figure. Once dug into, the open pit's look is drawn beside the body, fuller as the work grows. While the gulls have come, three gulls of the gull's flight frames circle over it. A closed grave SHALL draw the buried cache's mound under its cross. Drawing is client-side and never changes the simulation; no new art is added.
+
+#### Scenario: The gulls drawn
+- **GIVEN** an open grave whose gulls have come
+- **WHEN** it is drawn
+- **THEN** three gull frames circle over the body, and none once the grave is closed
+
+### Requirement: The crew in the water's look
+Each swimmer of an anchored boat's crew SHALL be drawn on every peer as one of the squad's soldier looks (`GuardacostasArt.soldier_looks`, dealt by the swimmer's number) composed as a player's and shown in the player's SWIM pose, lowered as a swimmer is, with the swimmer's ripple ring at the waterline, facing along its circle and animated while it swims. No new art is drawn: the boat is its own hull, still. The drawing reads the keeper and the clock and changes nothing.
+
+#### Scenario: Three in the water
+- **GIVEN** an anchored boat with a crew of three
+- **WHEN** a peer draws the island
+- **THEN** three soldier figures swim round the boat in the swim pose with their ripple rings, each with its own look
