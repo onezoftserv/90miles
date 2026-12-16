@@ -43,3 +43,6 @@ steal_interval_s = 120.0
 counters = Array[ExtResource("3_counter")]([SubResource("Resource_shoo")])
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
 hurt_sound_id = &"hit_fish"
+state_sound_ids = Dictionary[StringName, StringName]({
+&"CLING": &"remora_suck"
+})

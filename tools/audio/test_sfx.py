@@ -55,6 +55,9 @@ GENERATED_IDS = {
     "radio_sintonia",
     # 2026-12-16, change el-generador-suena: the resort generator's hum and its cough.
     "generator_hum", "generator_cough",
+    # 2026-12-16, change lo-que-no-suena: creatures, boats and the stern line that were silent.
+    "whale_blow", "remora_suck", "snake_hiss", "dog_growl", "mosquito_whine", "gofast_motor",
+    "line_bite", "line_snap", "jetski_motor",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.
@@ -67,6 +70,8 @@ LOOPS |= {"drone_buzz"}
 LOOPS |= {"radio_concurso"}
 # 2026-12-16, change el-generador-suena.
 LOOPS |= {"generator_hum"}
+# 2026-12-16, change lo-que-no-suena.
+LOOPS |= {"jetski_motor"}
 
 
 def rms(samples):

@@ -22,6 +22,10 @@ extends Node
 ##   louder the nearer this peer's player stands and from its side (the loudest running one when two
 ##   share a hum), and its cough each time it starts running or stops (by hand, dry or cut), from
 ##   the state every peer hears from the host.
+## - lo-que-no-suena: the smugglers' go-fast boat coming ashore by night and putting out again
+##   (SmugglersKeeper.is_ashore, as the host told every peer), from where their crew stands; and the
+##   stern line of the crossing this peer's player rides (Crossing.troll, in the play state every
+##   peer holds): a fish taking it, and the line parting or the fish landed as the fight ends.
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and draws no random number, so it never changes the
 ## simulation, and it works the same solo and offline.
@@ -62,6 +66,12 @@ var _tide_surge: int = 0
 var _generators: Dictionary[int, bool] = {}
 ## The level each generator hum was last asked for (tests read it; 0 once silenced).
 var hum_levels: Dictionary[StringName, float] = {}
+# lo-que-no-suena: each known smugglers' figure (instance id -> [ashore, where it stands]), and the stern line last
+# read on the crossing ridden (its crossing's instance id, its state and when its last fight ended).
+var _gofast: Dictionary[int, Array] = {}
+var _line_key: int = 0
+var _line_state: int = 0
+var _line_end_s: float = -1.0
 
 
 func _init() -> void:
@@ -104,6 +114,8 @@ func step() -> void:
 	_step_smoke()
 	_step_tide()
 	_step_generators()
+	_step_gofast()
+	_step_line()
 	_watch_trade()
 
 
@@ -251,6 +263,59 @@ func _watch_trade() -> void:
 func _on_answered(_npc_id: StringName, answer: int) -> void:
 	var taken: bool = answer == TradeRules.Answer.OK or answer == TradeRules.Answer.GIFT
 	_play(tuning.trade_done_id if taken else tuning.trade_refused_id)
+
+
+# --- boats and lines ------------------------------------------------------------------------------
+
+func _step_gofast() -> void:
+	var keeper := NpcKeeper.of(session)
+	var crews: SmugglersKeeper = keeper.smugglers if keeper != null else null
+	var seen: Dictionary[int, bool] = {}
+	if crews != null:
+		for node: Node in session.get_children():
+			var npc := node as NpcBody
+			if npc == null or npc.data == null or npc.is_queued_for_deletion() or crews.smugglers_of(npc.data.id) == null:
+				continue
+			var key: int = npc.get_instance_id()
+			seen[key] = true
+			var ashore: bool = crews.is_ashore(npc.data.id)
+			var was: Array = _gofast.get(key, [])
+			_gofast[key] = [ashore, npc.global_position]
+			if not was.is_empty() and ashore != bool(was[0]):
+				_place(tuning.gofast_id, npc.global_position)
+	for key: int in _gofast.keys():
+		if not seen.has(key):
+			# A crew that goes for good while ashore (paid, or done robbing) shoves off in its boat.
+			var last: Array = _gofast[key]
+			_gofast.erase(key)
+			if bool(last[0]):
+				_place(tuning.gofast_id, last[1])
+
+
+func _step_line() -> void:
+	var crossing := riding()
+	var troll: CrossingTroll = crossing.troll if crossing != null else null
+	var key: int = crossing.get_instance_id() if troll != null else 0
+	if key != _line_key:
+		_line_key = key
+		if troll != null:
+			_line_state = int(troll.state)
+			_line_end_s = troll.outcome_at_s
+		return
+	if troll == null:
+		return
+	var state: int = int(troll.state)
+	if state != _line_state:
+		if state == CrossingTroll.State.BITE:
+			_play(tuning.line_bite_id)
+		_line_state = state
+	if not is_equal_approx(troll.outcome_at_s, _line_end_s):
+		_line_end_s = troll.outcome_at_s
+		match troll.outcome:
+			CrossingTroll.Outcome.SNAPPED:
+				_play(tuning.line_snap_id)
+			CrossingTroll.Outcome.LANDED:
+				_play(tuning.line_landed_id)
 
 
 # --- the tide -------------------------------------------------------------------------------------

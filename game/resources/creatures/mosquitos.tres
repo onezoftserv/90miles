@@ -63,6 +63,9 @@ category = 1
 sprite_frames = ExtResource("9_frames")
 domains = Array[int]([0])
 behavior = 7
+state_sound_ids = Dictionary[StringName, StringName]({
+&"BITE": &"mosquito_whine"
+})
 disposition = 3
 visibility = 0
 despawn_phases = Array[int]([3])

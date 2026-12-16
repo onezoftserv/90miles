@@ -25,6 +25,8 @@ const TILE_PX: float = 16.0
 const HIT_EPSILON: float = 0.01
 ## Seconds a client lets a new body, vessel or boat settle before it trusts a change in it.
 const CLIENT_SETTLE_S: float = 1.5
+## The patrol boats' motor loop, which the cutter shares.
+const PATROL_MOTOR: StringName = &"patrol_motor"
 
 var session: CoopSession = null
 ## The peer whose player this is.
@@ -60,6 +62,8 @@ var _thunder_in_s: float = INF
 var _bound: bool = false
 var _now_s: float = 0.0
 var _body_since_s: float = 0.0
+# lo-que-no-suena: the patrols' own motor loops heard this run (not patrol_motor).
+var _motor_loops: Array[StringName] = []
 
 
 func _init() -> void:
@@ -195,6 +199,11 @@ func _step_thunder(delta: float) -> void:
 func _step_patrol() -> void:
 	var eye: Vector2 = _body.global_position if is_instance_valid(_body) else Vector2.ZERO
 	var loudest: float = 0.0
+	# lo-que-no-suena: a patrol whose motor is another loop (the jet-ski) is heard on that loop,
+	# the loudest of its kind; every other loop heard before falls silent when none is near.
+	var others: Dictionary[StringName, float] = {}
+	for id: StringName in _motor_loops:
+		others[id] = 0.0
 	var seen: Array[int] = []
 	for node: Node in session.entities.get_children():
 		var boat := node as Creature
@@ -206,8 +215,17 @@ func _step_patrol() -> void:
 			_out().play_sfx(&"loudhailer")
 		var warning_s: float = boat.data.patrol.horizon_warning_s
 		var distance_tiles: float = boat.global_position.distance_to(eye) / TILE_PX
-		loudest = maxf(loudest, PatrolSwell.level(boat.state_id, boat.route_t, warning_s, distance_tiles, bank))
+		var level: float = PatrolSwell.level(boat.state_id, boat.route_t, warning_s, distance_tiles, bank)
+		var motor: StringName = boat.data.patrol.motor_sound_id
+		if motor.is_empty() or motor == PATROL_MOTOR:
+			loudest = maxf(loudest, level)
+		else:
+			others[motor] = maxf(others.get(motor, 0.0), level)
 	_serials.keep_only(seen)
+	for id: StringName in others:
+		if not _motor_loops.has(id):
+			_motor_loops.append(id)
+		_out().set_loop_level(id, others[id])
 	# el-megafono: the cutter of the crossing this player rides runs the same motor; while it is the
 	# louder, the loop is heard from its side.
 	var ride: Crossing = riding()
