@@ -85,6 +85,10 @@ var devuelto: bool = false
 ## host's; every peer keeps the host's copy). A fork with none, or with one the run is not offered,
 ## heads for its first offer (`heading_for`).
 var headings: Dictionary[int, StringName] = {}
+## seguir-la-aguja: the stops whose departure the party turned away from the needle, by the index of
+## the island it leaves (the host's; every peer keeps the host's copy). With both pieces carried the
+## crossing follows the needle to the cay unless the stop it leaves is here.
+var needle_declined: Dictionary[int, bool] = {}
 
 # The results of the crossings that ended since the island loaded.
 var _results: Array[CrossingResult] = []
@@ -256,13 +260,48 @@ func next_id() -> StringName:
 
 
 ## el-cayo-real: whether the crossing out of here lands on the secret cay instead of the journey's next
-## island: the party carries both pieces, it stands on a journey island that is not the last, and it
-## has not been to the cay this run.
+## island: the needle is offered (`needle_offered`) and the party has not turned this departure away
+## from it (seguir-la-aguja: the arrow post's choice; the needle is followed by default).
 func secret_detour() -> bool:
+	return needle_offered() and not needle_declined.get(history.current_index(), false)
+
+
+## seguir-la-aguja: whether the party may choose *Seguir la aguja* on leaving this island: it carries
+## both pieces (between its players), it stands on a journey island that is not the last, and it has
+## not been to the cay this run.
+func needle_offered() -> bool:
 	if not on_journey() or Journey.is_last(history.current_index()):
 		return false
 	var tuning: SecretTuning = SecretTuning.standard()
 	return not SecretRun.cay_visited(history, tuning) and SecretRun.party_carries_both(session, tuning)
+
+
+## seguir-la-aguja: what the arrow post can turn the departure to, in its order: the needle (the cay's
+## id) when it is offered, then the islands the stop ahead offers (only the next island when it holds
+## a single one). More than one is a choice ahead.
+func departure_choices() -> Array[StringName]:
+	var choices: Array[StringName] = []
+	if needle_offered():
+		choices.append(SecretTuning.standard().cay_layout_id)
+	var offered: Array[StringName] = next_offers()
+	if offered.is_empty() and not choices.is_empty():
+		var onward: StringName = heading_for(history.current_index() + 1)
+		if not onward.is_empty():
+			offered.append(onward)
+	choices.append_array(offered)
+	return choices
+
+
+## seguir-la-aguja: whether the arrow post has a choice to turn (a fork ahead, or the needle offered).
+func choice_ahead() -> bool:
+	return departure_choices().size() > 1
+
+
+## seguir-la-aguja: where the departure goes now: the cay while the detour holds, else the heading.
+func departure_choice() -> StringName:
+	if secret_detour():
+		return SecretTuning.standard().cay_layout_id
+	return next_heading()
 
 
 ## Whether the island the party is on is the journey's island at its index (los-rumbos: one its stop
@@ -340,6 +379,8 @@ func lock_heading() -> void:
 func turn_heading(by_peer: int) -> bool:
 	if session == null or not session.multiplayer.is_server():
 		return false
+	if needle_offered():
+		return _turn_choice(by_peer)
 	var offered: Array[StringName] = next_offers()
 	if offered.size() < 2 or _heading_locked:
 		return false
@@ -358,6 +399,30 @@ func _heading_set(index: int, island_id: String, by_peer: int) -> void:
 		return
 	headings[index] = StringName(island_id)
 	heading_changed.emit(index, StringName(island_id), by_peer)
+	prepare_next()
+
+
+# seguir-la-aguja, host: the turn when the needle is offered: the next of `departure_choices` (the
+# needle first, then the stop's islands, wrapping). Every peer hears it.
+func _turn_choice(by_peer: int) -> bool:
+	var choices: Array[StringName] = departure_choices()
+	if choices.size() < 2 or _heading_locked:
+		return false
+	var to: StringName = choices[(choices.find(departure_choice()) + 1) % choices.size()]
+	var cay: StringName = SecretTuning.standard().cay_layout_id
+	_choice_set.rpc(history.current_index(), to != cay, String(to) if to != cay else "", by_peer)
+	return true
+
+
+# seguir-la-aguja, every peer, from the host: the departure from the island of `from_index` follows
+# the needle (`declined` false) or not, and heads for `island_id` when it names one the stop after it
+# holds. The island it now leads to starts generating.
+@rpc("authority", "call_local", "reliable")
+func _choice_set(from_index: int, declined: bool, island_id: String, by_peer: int) -> void:
+	needle_declined[from_index] = declined
+	if not island_id.is_empty() and Journey.holds(from_index + 1, StringName(island_id)):
+		headings[from_index + 1] = StringName(island_id)
+	heading_changed.emit(from_index + 1, departure_choice(), by_peer)
 	prepare_next()
 
 
@@ -693,11 +758,16 @@ func _follow_headings(state: Dictionary) -> void:
 			var id := StringName(ids[k])
 			if Journey.holds(k + 1, id):
 				headings[k + 1] = id
+	var declined: Variant = state.get("needle_declined")
+	if declined is PackedInt32Array:
+		needle_declined.clear()
+		for from_index: int in declined:
+			needle_declined[from_index] = true
 	var locked: Variant = state.get("heading_locked")
 	if locked is int:
 		_heading_locked = locked != 0
 	var index: int = history.current_index() + 1
-	heading_changed.emit(index, heading_for(index), 0)
+	heading_changed.emit(index, departure_choice(), 0)
 
 
 # What a joiner is told beyond the sky: the island, the riders waiting and the raft lying there.
@@ -715,7 +785,19 @@ func _join_extras() -> Dictionary:
 		"island": history.current_id(), "island_index": history.current_index(),
 		"island_hash": StringName(IslandSource.hash_of(island.layout)), "waiting": waiting, "raft": integrity,
 		"islands": islands_reached, "headings": headings_text(), "heading_locked": 1 if _heading_locked else 0,
+		"needle_declined": declined_text(),
 	}
+
+
+## seguir-la-aguja: the departures turned away from the needle as the world state carries them: the
+## indexes of the islands they leave, lowest first.
+func declined_text() -> PackedInt32Array:
+	var indexes := PackedInt32Array()
+	for from_index: int in needle_declined:
+		if needle_declined[from_index]:
+			indexes.append(from_index)
+	indexes.sort()
+	return indexes
 
 
 ## los-rumbos: the party's headings as the world state carries them: one island id per stop, stop 1
