@@ -122,6 +122,11 @@ enum DumpTrigger {
 @export var vessel_integrity: int = 100
 ## The vessel is beached with its integrity; false for borrowed vessels and swimmers.
 @export var vessel_kept_on_arrival: bool = true
+## el-almendron-flotante: a tended carrier (a SIGHTING with care steps) that ends its crossing whole is
+## not lost: it lies off the next island's landing, offered there, freed and with every care step but
+## its last already in (the car's fittings stay; it wants a fresh fuel jug), and one unit of each item
+## that last step takes is laid on the island. Off on every route but the almendrón.
+@export var beached_on_arrival: bool = false
 ## Landing spread in tiles, minimum and maximum (crossing "Arrival scatter"). The default (0, 5)
 ## lands riders on the landing cells; a wider one, such as the board's (10, 20), puts each rider
 ## on a beach cell within that range of every rider already placed.

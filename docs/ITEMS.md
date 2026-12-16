@@ -14,7 +14,7 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Well cup | +30 | Lighthouse well only | |
 | Pool water cup | +25; half the time the raw-water sickness (20 health over 30 s) | The resort's pool on the storm key (`el-hotel`): a 1 s hold, never runs dry | Raw: never revives. On a fire's sticks ("Hervir:", 20 s) it becomes a boiled water cup |
 | Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
-| Seawater cup | +10, then −30 over 120 s | Anywhere | The desperate option |
+| Seawater cup | +10, then −30 over 120 s | A plastic jug in hand, standing in the shallows or on a reef flat: a 2 s hold fills one, the jug stays in hand (`agua-de-mar`) | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
 | Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
 
@@ -124,7 +124,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Driftwood | Raft, fire, spear, shelter | Beaches; storms pile it on shingle |
 | Hardwood | Mast, oars, stronger raft (+50 integrity) | Floats by on crossings (`todo-aparece`); mangrove hammock and casuarinas once built |
 | Inner tube | Raft flotation (2 per raft); the raft's defensas (1, with a rope) | Flotsam, other balseros |
-| Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, sealed stash | Flotsam |
+| Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, filling a cup of seawater in the shallows, sealed stash | Flotsam |
 | Nailon (plastic sheet) | The solar still (with a plastic jug); tears when the still is taken down | One near the landing of every reef (islands 3 to 6), one more per extra player (`agua-dulce`) |
 | Rope | Raft, snare, turtle harness, tie-down | Wrecks, traps, cache, Ramón |
 | Fishing line (spool) | A hand line: with a stick from the shore it rigs a fishing line (Armar, 5 s, `equipment`) | Mirta sells two on island 4 |

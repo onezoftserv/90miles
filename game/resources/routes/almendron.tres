@@ -80,6 +80,7 @@ island_finds = Dictionary[StringName, int]({
 vessel = 5
 vessel_integrity = 160
 vessel_kept_on_arrival = false
+beached_on_arrival = true
 duration_s = Vector2(32, 40)
 threat_multiplier = 1.2
 shark_multiplier = 0.6
