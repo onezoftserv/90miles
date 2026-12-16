@@ -71,17 +71,13 @@ static func built(plan: CrossingPlan, tuning: CrossingTuning, estrecho: Estrecho
 
 
 ## A copy of `route` riding the Strait's current, for a vessel with less of its own; swimmers' routes
-## and routes with as much or more come back as they are. la-farera: under Caridad's beam (`lit`) the
-## Strait's push is `beam_current_factor` of it.
+## and routes with as much or more come back as they are (CrossingDrift.with_current, which the Gulf
+## Stream on mid and far crossings shares). la-farera: under Caridad's beam (`lit`) the Strait's push
+## is `beam_current_factor` of it.
 static func strait_route(route: RouteData, estrecho: EstrechoTuning = null, lit: bool = false) -> RouteData:
 	if estrecho == null:
 		estrecho = EstrechoTuning.standard()
-	var push: float = strait_push(estrecho, lit)
-	if route == null or route.riders_swim or route.current_tiles_per_s >= push:
-		return route
-	var copy := route.duplicate() as RouteData
-	copy.current_tiles_per_s = push
-	return copy
+	return CrossingDrift.with_current(route, strait_push(estrecho, lit))
 
 
 ## la-farera: the Strait's push, tiles a second east: `current_tiles_per_s`, times `beam_current_factor`

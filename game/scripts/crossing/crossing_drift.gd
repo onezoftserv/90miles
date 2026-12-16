@@ -127,10 +127,29 @@ func overshot(route: RouteData) -> bool:
 	return cap > 0.0 and offset_tiles >= cap - Crossing.EPSILON_S
 
 
-## Whether the crossing that left `result` on `route` was carried past the next island.
+## Whether the crossing that left `result` on `route` was carried past the next island: its offset
+## reached the route's overshoot line. la-corriente: read from the line and the offset alone, not the
+## route's own current, because the landing asks it of the route as the content holds it (a raft's has
+## none) while the crossing rode the Stream's or the Strait's (`with_current`); a crossing that never
+## drifted has an offset of 0.
 static func result_overshot(result: CrossingResult, route: RouteData) -> bool:
-	var cap: float = cap_of(route)
-	return result != null and cap > 0.0 and result.drift_offset_tiles >= cap - Crossing.EPSILON_S
+	if result == null or route == null:
+		return false
+	var line: float = maxf(float(route.overshoot_tiles), 0.0)
+	return line > 0.0 and result.drift_offset_tiles >= line - Crossing.EPSILON_S
+
+
+## A copy of `route` riding `push` tiles a second east, for a vessel with less current of its own;
+## swimmers' routes, routes with as much current of their own or more, and a push of 0 come back as
+## they are (the same object). The Strait (EstrechoPass.strait_route) and the Gulf Stream on mid and
+## far crossings (la-corriente) give their current through it, so the route's drift factor scales it
+## and its overshoot line holds.
+static func with_current(route: RouteData, push: float) -> RouteData:
+	if route == null or push <= 0.0 or route.riders_swim or route.current_tiles_per_s >= push:
+		return route
+	var copy := route.duplicate() as RouteData
+	copy.current_tiles_per_s = push
+	return copy
 
 
 ## The living riders aboard (aboard or tied), in rider order.

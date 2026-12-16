@@ -4657,7 +4657,11 @@ func _at_sea() -> void:
 		_note("sea: leaks took %.0f in all" % leaking_s)
 	dt = LAND_STEP_S
 	if is_instance_valid(crossing):
-		_note("crossing ended at %.0f%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else ""])
+		# la-corriente: the drift it ended with, and whether the Stream or a current carried it past.
+		var drifted: String = ""
+		if CrossingDrift.cap_of(crossing.route) > 0.0:
+			drifted = ", drift %.1f%s%s" % [crossing.drift.offset_tiles, " in the Stream" if crossing.in_stream else "", ", carried past" if crossing.drift.overshot(crossing.route) else ""]
+		_note("crossing ended at %.0f%s%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else "", drifted])
 
 
 # After a crossing: the island keeper travels on a deferred call.
