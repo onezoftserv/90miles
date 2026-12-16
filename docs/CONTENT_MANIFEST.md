@@ -23,7 +23,7 @@ Tick when the file exists and loads in Godot.
 - [x] wearables (9): straw_hat · life_vest · wetsuit_top · fins · sandals · gloves · sunglasses · military_belt · sombrero_cinta_roja (secret)
 - [ ] oddities (16; `brujula_rota`, `mapa_sin_norte`, `botija` (`la-botija`, 2026-12-15), `vhf` (`el-canal-68`, 2026-12-15), `dominoes` (`el-domino`, 2026-12-16) and `fardo` (`el-fardo`, 2026-12-16) exist): flare · radio · car_battery · solar_charger · vhf · gps · expired_medicine · cigars · fire_pages · baseball · dominoes · bilge_pump · botija · brujula_rota (secret) · mapa_sin_norte (secret) · fardo
 - [ ] keepsakes (9): foto_familia · cuchillo_abuelo · medalla_caridad · nudo_pescador · pedazo_mapa · cassette_van_van · pelota_firmada · llave_almendron · pluma_galleguito
-- [ ] texts (16; `nota_llegaste_tarde`, `diario_periodo_especial`, `sobre_tres_generaciones` and `bottle_note` exist, the middle two from `el-diario-y-el-sobre`, 2026-12-15, the last from `las-botellas`, 2026-12-16; the patrol logbook page ships as `bitacora_guardia`, `la-chalupa`, 2026-12-16): libreta_ramon · diario_periodo_especial · cartas_yuma · la_lista · bottle_note · reply_bottle · wall_slogan · radio_fragment · menu_board · bitacora_guardia · yunior_notebook · captain_log · nota_se_vende · fallo_del_pilote · sobre_tres_generaciones · nota_llegaste_tarde (secret)
+- [ ] texts (16; `nota_llegaste_tarde`, `diario_periodo_especial`, `sobre_tres_generaciones` and `bottle_note` exist, the middle two from `el-diario-y-el-sobre`, 2026-12-15, the last from `las-botellas`, 2026-12-16; the patrol logbook page ships as `bitacora_guardia`, `la-chalupa`, 2026-12-16; `fallo_del_pilote` ships as the piling board's own line, `las-noventa-millas`, read for Ánimo since `el-fallo`, 2026-12-16): libreta_ramon · diario_periodo_especial · cartas_yuma · la_lista · bottle_note · reply_bottle · wall_slogan · radio_fragment · menu_board · bitacora_guardia · yunior_notebook · captain_log · nota_se_vende · fallo_del_pilote · sobre_tres_generaciones · nota_llegaste_tarde (secret)
 
 ## game/resources/recipes/ (22)
 
@@ -56,7 +56,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 ## game/resources/set_pieces/ (17)
 
-- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`) · others_fire (`la-humareda`) · patrol_dinghy (`la-chalupa`) · dominoes_night (`el-domino`) · the_funeral (`el-entierro`) · patrol_stops (`el-chapuzon`) · the_bale (`el-fardo`)
+- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`) · others_fire (`la-humareda`) · patrol_dinghy (`la-chalupa`) · dominoes_night (`el-domino`) · the_funeral (`el-entierro`) · patrol_stops (`el-chapuzon`) · the_bale (`el-fardo`) · el_pilote (a POI, `las-noventa-millas`; its board's Ánimo, `el-fallo`)
 
 ## game/resources/routes/ (10)
 

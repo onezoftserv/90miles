@@ -11,6 +11,9 @@ extends DataPart
 ## How the sign is drawn (art-prop-polish D7): a key of StructureArtData.sign_looks (radio, sticks,
 ## slogan), or empty for the sign board. Drawing only.
 @export var look: StringName = &""
+## el-fallo (island-generation "A POI's sign"): the POI whose sign this is (the piling's board), set by the
+## layout writer and kept in the island's text; empty for a layout's own sign or a dressing's.
+@export var poi_id: StringName = &""
 
 
 ## The line in `locale` (Spanish unless it starts with "en" and an English line exists).
