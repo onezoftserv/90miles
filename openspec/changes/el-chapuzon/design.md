@@ -62,7 +62,14 @@ Spanish first, Cuban narrator, the soldier's shout in formal Spanish. HUD lines 
 - The keeper on a client whose link is gone asks nothing of it (the host check reads the connection first, as the dominoes' keeper learned).
 
 ### D10. The run bot and the bands
-The bot steps the keeper (`run_bot.gd` `_step`, as the fire's and the drone's) and notes an anchor in its event log. It is not taught to steal. A bot walking the beach near the anchor or swimming near it can be seen like a player. Measured on the shipped journey in frozen worktrees against this change's base: BANDS_TBD
+The bot steps the keeper (`run_bot.gd` `_step`, as the fire's and the drone's) and notes an anchor in its event log. It is not taught to steal. A bot walking the beach near the anchor or swimming near it can be seen like a player. Measured on the shipped journey in frozen worktrees against this change's base: frozen `/tmp/entierro_E` (the funeral, a36951b0: this branch's base) against frozen `/tmp/chapuzon_P` (3d47f577), the same seeds and lanes.
+
+| Lane | Before | After | Identical runs |
+|---|---|---|---|
+| careful (attentive, sight 11), seeds 1–20 | 10/20 | 10/20 | 20 of 20 |
+| four players, seeds 1–10 | 4/10 | 4/10 | 10 of 10 |
+
+Every field of the bot's run line is the same but its wall time; losses by cause are unchanged (shark 2, sent back 2, drowning 3, hunger 3, thirst 6). The boat anchored on 9 of the 30 runs (careful seeds 4, 8, 10, 12, 14, 18; four-player seeds 4, 8, 10), each time on the coast cay: 4 anchors lasted to dusk and 5 ended earlier on another cause (a seen launch, smoke, noise or a squall). The crew saw no bot: the bot works the beach and lies low inland, and its swims are short. The risk noted below (the crew's sight reaching the beach) did not show. Nothing tuned.
 
 ## References
 
