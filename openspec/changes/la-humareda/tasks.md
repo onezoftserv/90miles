@@ -36,3 +36,4 @@
 - [ ] 7.1 `docs/ISLANDS.md` (row 4 and §"Set pieces": built as), `docs/CONTENT_MANIFEST.md` (`others_fire`), `TASKS.md`.
 - [ ] 7.2 Import twice, smoke, the touched tests, then the whole GUT suite and the four Python tool suites.
 - [ ] 7.3 Bands: shipped journey, main against the change on the same seeds (careful 1 to 20, four players 1 to 10), with the runs that met the fire listed; record them in D6.
+- [x] 7.4 The run bot steps the keeper and burns its fire down with its own (its tree is paused, as for the drone and the contest), noting each change with `--events`; it never puts the fire out.

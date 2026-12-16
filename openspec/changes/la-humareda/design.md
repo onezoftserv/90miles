@@ -30,7 +30,7 @@
 ### D1. Where and how often
 - **Families, not chains.** The piece lists the families whose patrol lands squads: sandbar, coast, mangrove, reef, rocky key ([0, 1, 2, 3, 4]). It is read against the island's own family (`IslandLayoutData.chain_family`) through a new `SetPieceSites.fits_family`, so the drawn coast cay, the most patrolled island of every run, holds it. Its ids and bands are not read. `SetPieceSites.fits` is unchanged, so the drone and the cooler keep their reading. Set pieces 3 and 14 ("Coast") will want the same reading.
 - **From island 2** (`min_island` 2): the first island stays as it is for a newcomer. In practice it stands on island 2 (the coast cay), 3 (reef or mangrove) and 4 (reef or rocky key); the lighthouse, the storm key, the shipwreck and the last bar have no squad to draw.
-- **20% a stay, once a run.** One draw on the piece's own dice (`SetPieceSites.rolled`), never at run seed 0. A run in which the fire was lit (`set_piece:others_fire:lit`) never lights it again: about four runs in ten meet it once. Its keeper's existence is read on every peer from the seed, the island's number and its family alone, so every peer's keeper stands at the same path; the flag is read by the host alone, at the moment, and a run that lit it on an earlier island lights nothing more. Rejected: reading the flag at the furnish on every peer. A joiner's flags come in the join state, which may arrive before or after its island is built, so a joiner on the island where it was lit could be left without the keeper that the host's catch-up message is for.
+- **20% a stay, once a run.** One draw on the piece's own dice (`SetPieceSites.rolled`), never at run seed 0. A run in which the fire was lit (`set_piece:others_fire:lit`) never lights it again: about half the runs meet it (36% from islands 2 and 3 alone, which always fit; up to 59% on a path whose islands 4 and 5 fit too). Its keeper's existence is read on every peer from the seed, the island's number and its family alone, so every peer's keeper stands at the same path; the flag is read by the host alone, at the moment, and a run that lit it on an earlier island lights nothing more. Rejected: reading the flag at the furnish on every peer. A joiner's flags come in the join state, which may arrive before or after its island is built, so a joiner on the island where it was lit could be left without the keeper that the host's catch-up message is for.
 
 ### D2. When and where it is lit
 - **A moment, not the landing.** The host lights it at a moment on its own dice, 30 to 90 s after the furnish, counted only while a player is on the island (the drone's rule). Lit at the landing, a boat already in sight would land its squad in the first second, on a party that has not seen the smoke yet.
@@ -57,7 +57,7 @@
 - **Solo:** nothing is sent.
 
 ### D6. The run bot and the bands
-The bot is not taught the piece. It launches when `LaunchSight` lets it, so it takes a window when its raft is ready and it is beside it, and the squads that come may catch it. The bands are measured on the shipped journey, main against the change, on the same seeds, with the runs that met the fire listed.
+The bot is not taught the piece. It launches when `LaunchSight` lets it, so it takes a window when its raft is ready and it is beside it, and the squads that come may catch it. Its tree is paused and it steps each island system by hand, so it steps the keeper as it steps the drone and the contest, and burns the keeper's fire down with its own fires (a first measure without that step stood the keeper on the bot's islands but never lit it: every run the same as main's). The bands are measured on the shipped journey, main against the change, on the same seeds, with the runs that met the fire listed.
 
 ## References
 
@@ -68,8 +68,8 @@ The bot is not taught the piece. It launches when `LaunchSight` lets it, so it t
 
 ## Risks / Trade-offs
 
-- **A day launch in the window** weakens the rule that by day the guard sees every launch. It is bounded: once a run at most, about four runs in ten, only while a squad that came for this fire is out (about four minutes), only more than 12 tiles from it, and only with a raft ready. The bands are measured.
-- **The squad itself is a danger** the party did not ask for on about four runs in ten, unless it puts the fire out. That is the choice.
+- **A day launch in the window** weakens the rule that by day the guard sees every launch. It is bounded: once a run at most, about half the runs, only while a squad that came for this fire is out (about four minutes), only more than 12 tiles from it, and only with a raft ready. The bands are measured.
+- **The squad itself is a danger** the party did not ask for on about half the runs, unless it puts the fire out. That is the choice.
 - **Called boats stay** on a mid island that had none: the stay gets harder for the rest of the visit, as the informer's call does.
 - **Two set pieces on one island** (the fire and the cooler on a reef) can happen, as the drone and the apagón already can on the resort.
 - **`LaunchSight` reads the keeper by node name**, the way it reads the creature world, to keep the load cycle closed. A test pins both the hidden and the seen case.
