@@ -45,7 +45,7 @@ The bale's beat is part of the plan the host sends, so every peer and a joiner d
 The attentive bot takes every piece within reach; it skips the bale, and the swimmer's touch rule keeps a bot in the water from taking it. It is not taught the smugglers, and a choice whose cost is everything carried would only measure the bot's ignorance. Its crossing note says "bale adrift" when the plan carried one. So the bands measure the crossing with the bale's beat in it.
 
 ### D11. Bands
-BANDS_TBD
+Measured with `run_bot_table` on the shipped journey in frozen worktrees, this change (36eababf) against its base (the Gulf Stream, `la-corriente`), the same seeds: careful (attentive, sight 11) seeds 1–20 10 → 10/20, four players seeds 1–10 4 → 4/10; all 30 runs identical to the base (path, end, cause and game seconds). The bale floated past on 4 of the 168 crossings sailed (3 careful, 1 four-player; never a final crossing or a swim), the bot left each one (D10), and the runs that met it came out as on the base, so the extra beat changed nothing the bot met after it (the risk named below). So the bands measure only that the bale costs nothing when left; what it costs when taken is a choice the bot is not taught. Nothing tuned.
 
 ## References
 
