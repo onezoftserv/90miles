@@ -359,3 +359,11 @@ The radio contest SHALL be data. Its set piece (`set_pieces/radio_contest.tres`)
 - **GIVEN** the game's content
 - **WHEN** the contest's set piece and tuning are loaded
 - **THEN** the piece fits the rocky key at night with a chance of 0.5, its choice takes the VHF and sets `pescador_concurso`, the tuning names the piece and its choice, and the prompt and both lines have Spanish and English
+
+### Requirement: A generator's sounds
+A generator's data SHALL name its hum (a loop) and its cough (a one-shot) by sound id, each empty for silence; the content check SHALL report a named sound the sound bank does not hold.
+
+#### Scenario: A sound not in the bank
+- **GIVEN** the resort's generator with its hum renamed to an id the bank does not hold
+- **WHEN** the content check reads it
+- **THEN** it reports that sound

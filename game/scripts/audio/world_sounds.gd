@@ -18,6 +18,10 @@ extends Node
 ##   and a splash if this peer's player stands in the cave's chamber as it floods; the king tide
 ##   coming in (a surge from its nearest flooded cell) and going out; each step of the last tide on
 ##   the final bar (the last louder); each rise of the hurricane's surge and its ebb once it is gone.
+## - el-generador-suena: a generator whose data names sounds (the resort's): its hum while it runs,
+##   louder the nearer this peer's player stands and from its side (the loudest running one when two
+##   share a hum), and its cough each time it starts running or stops (by hand, dry or cut), from
+##   the state every peer hears from the host.
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and draws no random number, so it never changes the
 ## simulation, and it works the same solo and offline.
@@ -54,6 +58,10 @@ var _tide_low: bool = false
 var _tide_king: bool = false
 var _tide_bar: int = 0
 var _tide_surge: int = 0
+# Each known generator (instance id -> it ran when last read).
+var _generators: Dictionary[int, bool] = {}
+## The level each generator hum was last asked for (tests read it; 0 once silenced).
+var hum_levels: Dictionary[StringName, float] = {}
 
 
 func _init() -> void:
@@ -65,6 +73,8 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	for hum: StringName in hum_levels.keys():
+		_ask_hum(hum, 0.0, 0.0)
 	if is_instance_valid(session) and session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.disconnect(_on_call_shown)
 	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
@@ -93,6 +103,7 @@ func step() -> void:
 	_step_rites()
 	_step_smoke()
 	_step_tide()
+	_step_generators()
 	_watch_trade()
 
 
@@ -309,6 +320,54 @@ func _place_nearest(id: StringName, cells: Array[Vector2i]) -> void:
 			best_d = d
 			best = at
 	_place(id, best)
+
+
+# --- the generators -------------------------------------------------------------------------------
+
+func _step_generators() -> void:
+	var seen: Dictionary[int, bool] = {}
+	var loudest: Dictionary[StringName, Vector2] = {}
+	var from: Variant = ear()
+	for node: Node in session.get_children():
+		var generator := node as Generator
+		if generator == null or generator.data == null or generator.is_queued_for_deletion():
+			continue
+		var key: int = generator.get_instance_id()
+		seen[key] = true
+		var runs: bool = generator.state == Generator.State.RUNNING
+		var was: Variant = _generators.get(key)
+		_generators[key] = runs
+		if was != null and runs != bool(was):
+			_place(generator.data.cough_id, generator.global_position)
+		var hum: StringName = generator.data.hum_id
+		if hum.is_empty():
+			continue
+		if not loudest.has(hum):
+			loudest[hum] = Vector2(0.0, 0.0)
+		var heard: Variant = tuning.placement(generator.global_position, from) if runs and from != null else null
+		if heard != null:
+			var level: float = db_to_linear(heard.x)
+			if level > loudest[hum].x:
+				loudest[hum] = Vector2(level, heard.y)
+	for key: int in _generators.keys():
+		if not seen.has(key):
+			_generators.erase(key)
+	for hum: StringName in hum_levels.keys():
+		if not loudest.has(hum):
+			loudest[hum] = Vector2(0.0, 0.0)
+	for hum: StringName in loudest.keys():
+		_ask_hum(hum, loudest[hum].x, loudest[hum].y)
+
+
+func _ask_hum(hum: StringName, level: float, side: float) -> void:
+	var out: Node = _out()
+	if level > 0.0 and out.has_method(&"set_loop_pan"):
+		out.call(&"set_loop_pan", hum, side)
+	if is_equal_approx(level, hum_levels.get(hum, 0.0)) and hum_levels.has(hum):
+		return
+	hum_levels[hum] = level
+	if out.has_method(&"set_loop_level"):
+		out.call(&"set_loop_level", hum, level)
 
 
 # --- out ------------------------------------------------------------------------------------------

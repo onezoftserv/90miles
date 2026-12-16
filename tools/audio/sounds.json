@@ -1085,6 +1085,33 @@
         {"wave": "noise", "seed": 727, "start": 4.6915, "length": 0.05, "volume": 0.06, "highpass": 2500, "lowpass": 6000, "env": {"attack": 0.0, "decay": 0.015, "sustain": 0.2, "release": 0.02}},
         {"wave": "noise", "seed": 743, "highpass": 1800, "lowpass": 5000, "volume": 0.05}
       ]
+    },
+    {
+      "id": "generator_hum",
+      "folder": "loops",
+      "length_s": 2.0,
+      "loop": true,
+      "crossfade_s": 0.25,
+      "crossfade": "linear",
+      "about": "el-generador-suena: the resort's petrol generator running: a low square chug at 50 Hz and its octave, thumping 25 times a second, a little uneven, over a rattle of loose sheet metal and a breath of exhaust.",
+      "parts": [
+        {"wave": "square", "freq": 50, "duty": 0.35, "lowpass": 700, "volume": 0.6, "vibrato": {"rate": 0.5, "depth": 0.01}, "tremolo": {"rate": 25, "depth": 0.5}},
+        {"wave": "saw", "freq": 100, "lowpass": 900, "volume": 0.3, "vibrato": {"rate": 0.5, "depth": 0.01}, "tremolo": {"rate": 25, "depth": 0.4}},
+        {"wave": "noise", "freq": 3000, "seed": 811, "highpass": 1500, "lowpass": 4000, "volume": 0.07, "tremolo": {"rate": 12.5, "depth": 0.7}},
+        {"wave": "brown", "seed": 812, "lowpass": 300, "volume": 0.18, "tremolo": {"rate": 25, "depth": 0.3}}
+      ]
+    },
+    {
+      "id": "generator_cough",
+      "folder": "sfx",
+      "length_s": 1.4,
+      "about": "el-generador-suena: the generator catching or dying: three hoarse coughs of the engine, each a thud of low noise with a short square bark, the last one longer and falling away.",
+      "parts": [
+        {"wave": "brown", "seed": 813, "lowpass": 450, "length": 0.12, "volume": 0.9, "env": {"attack": 0.003, "decay": 0.04, "sustain": 0.35, "release": 0.06}, "repeat": {"count": 3, "every_s": 0.3, "decay": 0.95}},
+        {"wave": "square", "freq": 62, "to": 48, "duty": 0.3, "length": 0.12, "lowpass": 800, "volume": 0.6, "tremolo": {"rate": 20, "depth": 0.5}, "env": {"attack": 0.005, "decay": 0.04, "sustain": 0.5, "release": 0.05}, "repeat": {"count": 3, "every_s": 0.3, "decay": 0.95}},
+        {"wave": "square", "freq": 55, "to": 35, "duty": 0.3, "start": 0.9, "length": 0.45, "lowpass": 700, "volume": 0.5, "tremolo": {"rate": 14, "depth": 0.6}, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.6, "release": 0.25}},
+        {"wave": "noise", "freq": 6000, "seed": 814, "highpass": 1200, "lowpass": 4000, "start": 0.9, "length": 0.4, "volume": 0.12, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.4, "release": 0.2}}
+      ]
     }
   ]
 }
