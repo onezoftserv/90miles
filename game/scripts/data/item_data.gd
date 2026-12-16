@@ -95,7 +95,7 @@ enum IdentifyGroup {
 @export var trade_value: int = 0
 
 @export_group("Uses and Effects")
-## Player actions; the first is primary. Empty for texts (reading is built into TextData).
+## Player actions; the first is primary. A found text (TextData) is read through a READ use.
 @export var uses: Array[ItemUseData] = []
 ## Applied when taken from the world (guao touch, oyster cuts); item harm lives here, not on POIs.
 @export var pickup_effects: Array[EffectData] = []

@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="TextData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/text_data.gd" id="1_text"]
+[ext_resource type="Script" path="res://scripts/data/text_entry_data.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/sobre_tres_generaciones.png" id="icon"]
+
+[sub_resource type="Resource" id="Entry_carta_1965"]
+script = ExtResource("2_entry")
+id = &"carta_1965"
+heading_es = "Miami, noviembre de 1965"
+heading_en = "Miami, November 1965"
+body_es = "Carmen: llegué tarde, ya cerraron Camarioca. Dicen que en diciembre salen aviones de Varadero. Apunta a los muchachos. Si Mamá no se va, ya sé que tú tampoco. Rafael."
+body_en = "Carmen: I came too late, they've closed Camarioca. They say planes leave Varadero in December. Put the boys' names down. If Mamá won't go, I know you won't either. Rafael."
+
+[sub_resource type="Resource" id="Entry_carta_1980"]
+script = ExtResource("2_entry")
+id = &"carta_1980"
+heading_es = "Cayo Hueso, mayo de 1980"
+heading_en = "Key West, May 1980"
+body_es = "Mamá: llegamos. Tío Rafael nos sacó del Mariel en un camaronero. En el acto de repudio nos tiraron huevos. ¡Huevos, Mamá, con las colas que hiciste por uno! Julio."
+body_en = "Mamá: we made it. Uncle Rafael got us out of Mariel on a shrimp boat. At the acto de repudio they threw eggs at us. Eggs, Mamá, after the lines you stood in for one! Julio."
+
+[sub_resource type="Resource" id="Entry_carta_1994"]
+script = ExtResource("2_entry")
+id = &"carta_1994"
+heading_es = "La Base, octubre de 1994"
+heading_en = "The Base, October 1994"
+body_es = "Abuela: nos recogieron en el mar y estamos en la Base, en unas carpas. Pinto en lona con pintura de casa, hay clases y hasta un periódico. Dicen que un día nos dejan pasar. Alexis."
+body_en = "Abuela: they picked us up at sea and we're at the Base, in tents. I paint on canvas with house paint, there are classes, even a newspaper. They say one day they'll let us through. Alexis."
+
+[sub_resource type="Resource" id="Entry_nota_2017"]
+script = ExtResource("2_entry")
+id = &"nota_2017"
+heading_es = "Hialeah, enero de 2017"
+heading_en = "Hialeah, January 2017"
+body_es = "Daylin: se acabó lo de pies secos, pies mojados. No te tires al mar, mi niña. Ahí te va la planilla del bombo: llénala, que a alguien le tiene que tocar. Tío Alexis."
+body_en = "Daylin: wet foot, dry foot is over. Don't take to the sea, my girl. Here's the form for el bombo: fill it in, somebody has to win. Uncle Alexis."
+
+[sub_resource type="Resource" id="Entry_planilla"]
+script = ExtResource("2_entry")
+id = &"planilla"
+heading_es = "La planilla del bombo"
+heading_en = "The lottery form"
+body_es = "SOLICITUD DE VISA POR SORTEO. Nombre: Daylin. Motivo: tachado. Firma: ninguna. Al dorso, a lápiz: 'Tío, no la mandé. El bombo es pa'l que tiene paciencia. El sobre va conmigo.'"
+body_en = "VISA LOTTERY APPLICATION. Name: Daylin. Reason: crossed out. Signed: no. On the back, in pencil: 'Uncle, I never sent it. El bombo is for the patient. The envelope comes with me.'"
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+
+[resource]
+script = ExtResource("1_text")
+presentation = 2
+pick_mode = 2
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_carta_1965"), SubResource("Entry_carta_1980"), SubResource("Entry_carta_1994"), SubResource("Entry_nota_2017"), SubResource("Entry_planilla")])
+generation = 0
+sprite = ExtResource("icon")
+description_es = "Un sobre de manila amarrao con un cordón, gordo de papeles doblaos. En el frente, nombres con letras distintas, uno debajo del otro, to's tachaos menos el último. Se lee entero, en orden."
+description_en = "A manila envelope tied with string, fat with folded papers. On the front, names in different hands, one under the other, all crossed out but the last. It reads whole, in order."
+category = 8
+tags = Array[int]([8])
+weight = 0.1
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"sobre_tres_generaciones"
+name_es = "El sobre de tres generaciones"
+name_en = "The envelope of three generations"

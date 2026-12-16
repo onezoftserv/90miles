@@ -585,6 +585,8 @@ func _build_run(as_client: bool = false) -> void:
 	NpcKeeper.attach(travel)
 	# recetas-de-oficio: the run's found pages (the mechanic's page beside the first empty raft).
 	FoundPages.attach(travel)
+	# el-diario-y-el-sobre: reading a found text from the inventory (its pages on the reader's card).
+	Lectura.attach(travel)
 	# botella-al-mar: the run's bottle and the wreck it points to on the next island.
 	BotellaKeeper.attach(travel)
 	# los-rumbos: the arrow post where the party sets its heading at a fork ahead.

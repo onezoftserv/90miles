@@ -49,6 +49,14 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		if session != null:
 			session.looked_up.emit(actor)
 		return true
+	# el-diario-y-el-sobre: reading a found text spends nothing and has no effects of its own; the
+	# run's reading (Lectura), listening to the session, picks its pages, gives the first read's Ánimo
+	# and shows the pages to the reader alone.
+	if reads_text(action, item):
+		var reading_session := CoopSession.of(actor)
+		if reading_session != null:
+			reading_session.text_read.emit(actor, item.id)
+		return true
 	_spend_consumed_tools(action, actor)
 	# la-practica: a medicine gives more health in practised hands, a medicine used is Medicina
 	# practice, and so is standing someone up.
@@ -75,6 +83,11 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 ## la-leccion: whether `action` is held up to the night sky (LOOK_UP: Caridad's charts).
 static func looks_up(action: ItemUseData) -> bool:
 	return action != null and action.action == ItemUseData.UseAction.LOOK_UP
+
+
+## el-diario-y-el-sobre: whether `action` of `item` reads a found text (a READ use of a TextData).
+static func reads_text(action: ItemUseData, item: ItemData) -> bool:
+	return action != null and item is TextData and action.action == ItemUseData.UseAction.READ
 
 
 ## Why `use` would refuse this use, or OK: `use`'s own checks, in its order (the slot and its
@@ -105,6 +118,9 @@ static func check(actor: PlayerBody, slot_index: int, use_index: int, target: Pl
 		if actor.inventory.pockets_full(slot_index):
 			return Reason.NOTHING_TO_DO
 		return Reason.OK if item.equip_slot != ItemData.EquipSlot.NONE else Reason.NOTHING_TO_DO
+	# el-diario-y-el-sobre: a found text with pages can always be read again; one with none shows nothing.
+	if reads_text(action, item):
+		return Reason.OK if not (item as TextData).entries.is_empty() else Reason.NOTHING_TO_DO
 	# An item that leaves a remainder (a conch's horn) always gives something. fruta-roja: an unknown
 	# plant the party does not know is never "nothing to do": eating it is the test, and a refusal
 	# at full meters would tell a safe fruit from the manchineel.

@@ -22,3 +22,8 @@ const SELF: Script = FoundPage
 ## (Yunior's charger and his uncle's watch, while he travels with the party); an island that loads
 ## without it neither gets the page nor counts. Empty: no flag asked.
 @export var while_flag: StringName = &""
+## el-diario-y-el-sobre: the odds (0 to 1) that the page lies on an island it is due on. Below 1 each
+## island rolls once, from the run seed, the page's item and point of interest and the island
+## (FoundPages.comes_up), so a reload rolls the same and no other dice move; an island whose roll
+## fails gets no page and does not count. 1: always (the envelope: 0.4 beside each of its places).
+@export_range(0.0, 1.0) var chance: float = 1.0

@@ -62,6 +62,9 @@ signal party_travel_requested(onward: bool)
 ## Host, la-leccion: `player` held Caridad's charts up to the night sky (a LOOK_UP use). Her lesson's
 ## role opens the sky for them (ItemUser names no NPC role: the role listens here).
 signal looked_up(player: PlayerBody)
+## Host, el-diario-y-el-sobre: `player` read the found text `text_id` from their inventory (a READ use
+## of a TextData). The run's reading (Lectura) shows them its pages; ItemUser names no run node.
+signal text_read(player: PlayerBody, text_id: StringName)
 ## Host: the capture keeper took captives or ended a scene; the island keeper checks the party again.
 signal capture_state_changed
 ## Host: a joiner or a rejoined player was sent the world state and its lobby reply; what it must

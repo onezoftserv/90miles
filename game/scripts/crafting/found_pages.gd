@@ -17,6 +17,9 @@ extends Node
 ## while he travels with the party); an island that loads without it neither gets it nor counts. The
 ## NPC keeper attaches first, so a companion left behind or lost at this load has already cleared its
 ## flag.
+## el-diario-y-el-sobre: a page with a chance below 1 is laid on an island only when that island's
+## roll comes up (`comes_up`: the run seed, the item, the point of interest and the island), so the
+## envelope lies beside the keeper's house or the mangrove's old camp 40% each, once a run at most.
 
 const NODE_NAME: StringName = &"FoundPages"
 
@@ -71,6 +74,9 @@ func lay() -> Array[WorldItem]:
 		var islands: Array = _laid_on.get(page.item_id, [])
 		if not due(page, index, islands, rate):
 			continue
+		# el-diario-y-el-sobre: a page with odds lies only where the island's roll comes up.
+		if not comes_up(page, travel.run_seed(), index):
+			continue
 		var anchor: Vector2i = NpcPlacement.anchor_of(pois, page.poi_id)
 		if anchor == NpcPlacement.NO_CELL:
 			continue
@@ -99,6 +105,19 @@ static func due(page: FoundPage, index: int, laid_islands: Array, rate: float) -
 	if laid_islands.has(index):
 		return true
 	return laid_islands.size() < islands_for(page, rate if page.scaled_by_finds else 1.0)
+
+
+## el-diario-y-el-sobre: whether `page` comes up on island `index` of the run with seed `run_seed`:
+## always at chance 1, never at 0; else one roll of the run seed, the page's item and point of
+## interest and the island, the same on every load and apart from every other dice stream.
+static func comes_up(page: FoundPage, run_seed: int, index: int) -> bool:
+	if page == null or page.chance <= 0.0:
+		return false
+	if page.chance >= 1.0:
+		return true
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash([run_seed, String(page.item_id), String(page.poi_id), index])
+	return rng.randf() < page.chance
 
 
 ## los-encargos: whether `page` may be laid now: it waits for no flag, or the host's run has it.

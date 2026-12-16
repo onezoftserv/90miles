@@ -95,3 +95,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: plumas.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas Special Period diary and three-generation envelope icons (el-diario-y-el-sobre)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: diario_periodo_especial.png, sobre_tres_generaciones.png (drawn by hand, pixel by pixel, with a black outline)
