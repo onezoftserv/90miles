@@ -18,6 +18,9 @@ extends Interactable
 ## - SET: an item that traps in hand (the snare; the net when no thief is in range and it is not in
 ##   the shallows), standing on the tuning's sand: a timed hold that lays the item where the player
 ##   stands, with its uses, as a pick-up whose nights the session's TrapKeeper counts.
+## agua-de-mar (crafting-inventory "Seawater in a cup"), after the trap:
+## - SCOOP: a container in hand (the plastic jug), standing in the wading water: a short hold that
+##   brings up one seawater cup; the container is not spent.
 ## It only reports the hold; the host does the work when the hold completes.
 
 enum Verb {
@@ -28,6 +31,7 @@ enum Verb {
 	SPEAR,
 	LINE,
 	SET,
+	SCOOP,
 }
 
 const NODE_NAME: StringName = &"HandWork"
@@ -38,6 +42,7 @@ const PROMPTS: Dictionary[int, StringName] = {
 	Verb.SPEAR: &"spear_fish",
 	Verb.LINE: &"line_fish",
 	Verb.SET: &"trap_set",
+	Verb.SCOOP: &"sea_scoop",
 }
 ## A throw is urgent: it goes before anything else in reach. The others wait behind everything.
 const THROW_PRIORITY: int = 2
@@ -92,6 +97,8 @@ func hold_time_for(by: Node) -> float:
 			return tuning.line_hold_s / (Practica.fishing_factor(by as PlayerBody) * rate)
 		Verb.SET:
 			return tuning.trap_set_hold_s
+		Verb.SCOOP:
+			return tuning.scoop_hold_s
 	return hold_time_s
 
 
@@ -134,7 +141,19 @@ func verb_for(by: Node) -> Verb:
 		return Verb.LINE
 	if can_set(body, item):
 		return Verb.SET
+	if can_scoop(body, item):
+		return Verb.SCOOP
 	return Verb.NONE
+
+
+## agua-de-mar: whether `item` holds seawater (the tuning's containers) and `body` stands in the
+## water it is filled from.
+func can_scoop(body: PlayerBody, item: ItemData) -> bool:
+	if body == null or item == null or body.terrain == null:
+		return false
+	if not tuning.scoop_container_ids.has(item.id) or tuning.scoop_item_id.is_empty():
+		return false
+	return tuning.scoop_terrain.has(body.terrain.terrain_at(body.cell()))
 
 
 ## el-lazo: whether `item` traps (the TRAP capability and a creature to catch) and `body` stands on
@@ -191,6 +210,9 @@ func work(body: PlayerBody) -> Verb:
 			_wait_line(body, slot)
 		Verb.SET:
 			_set_trap(body, slot)
+		Verb.SCOOP:
+			# agua-de-mar: one seawater cup, if it fits; the container stays in hand.
+			body.inventory.add(tuning.scoop_item_id, 1)
 	return verb
 
 
