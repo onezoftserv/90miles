@@ -9,6 +9,12 @@ extends CreatureBrain
 ## creature-tells "Se cansan y se van": a pinch that lands is a fight picked: the crab and the crabs
 ## its pack call brings CHASE that player to the edge of their leash or to the water, then GIVE_UP
 ## (the tell) and walk HOME to where the chase began. During a pinch's cooldown `windup` fills.
+## los-ratones: the freighter's rats run the same machine, day and night (their data names no
+## phases), with three rules of their own data. A thief with `prowl_tiles` keeps to its nest: it
+## wanders and seeks food only within that many tiles of the cell it was posted on. Food named in
+## `spared_item_ids` (the sealed tins) is never taken. An INTERACT counter whose response is REMOVE
+## catches it: a player holding one of the counter's items (the galley's caldero) within its radius
+## claps it over the thief, which is gone, and what it carried goes to that player.
 
 enum State {
 	WANDER,
@@ -36,6 +42,8 @@ var _wander_left_s: float = 0.0
 var _wander_goal: Vector2 = Vector2.ZERO
 ## Host: pinches so far; at ThreatTuning.thief_bites it has had enough of players.
 var bites: int = 0
+## Host (los-ratones): caught under the pot; it does nothing more.
+var caught: bool = false
 
 
 func names() -> Array[StringName]:
@@ -166,12 +174,45 @@ func _steal(creature: Creature, world: CreatureWorld, stash: WorldItem) -> void:
 	enter(State.FLEE)
 
 
-# The nearest food a crab can reach without stepping into a fire's light.
+## los-ratones: true while the player `by` may clap it under what they hold (Creature.shoo checks the
+## counter's radius and items first): it is caught, what it carried goes to them (the rest falls
+## where it was) and it is gone.
+func shoo(creature: Creature, by: Node2D) -> bool:
+	var body := by as PlayerBody
+	var counter := counter_for(creature.data, CreatureCounterData.Trigger.INTERACT)
+	if body == null or caught or counter == null or counter.response != CreatureCounterData.Response.REMOVE:
+		return false
+	caught = true
+	end_chase()
+	forget_path()
+	var session := CoopSession.of(creature)
+	for id: StringName in creature.carried:
+		var count: int = creature.carried[id]
+		var left: int = count - body.inventory.add(id, count)
+		if left > 0 and session != null:
+			session.spawn_pickup(id, left, creature.position)
+	creature.carried.clear()
+	creature.interactable.enabled = false
+	creature.queue_free()
+	return true
+
+
+func can_interact(_creature: Creature) -> bool:
+	return not caught
+
+
+# The nearest food a crab can reach without stepping into a fire's light. los-ratones: none it
+# spares, and with `prowl_tiles` only food within that many tiles of its nest.
 func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 	var best: WorldItem = null
 	var best_dist: float = INF
 	var reach_px: float = world.light_radius_px() + ADJACENT_TILES * CreatureNav.TILE
+	var prowl_px: float = creature.data.prowl_tiles * CreatureNav.TILE
 	for item: WorldItem in world.food_pickups():
+		if creature.data.spared_item_ids.has(item.item_id):
+			continue
+		if prowl_px > 0.0 and item.position.distance_to(creature.nest) > prowl_px:
+			continue
 		var lit := false
 		for fire: Node2D in world.lit_fires():
 			lit = lit or fire.global_position.distance_to(item.position) < reach_px
@@ -182,12 +223,18 @@ func _nearest_stash(creature: Creature, world: CreatureWorld) -> WorldItem:
 	return best
 
 
+# los-ratones: a thief with `prowl_tiles` wanders round its nest, never farther than that.
 func _wander(creature: Creature, world: CreatureWorld, delta: float) -> void:
 	enter(State.WANDER)
 	_wander_left_s -= delta
 	if _wander_left_s <= 0.0:
-		var offset := Vector2i(world.rng.randi_range(-WANDER_RANGE_TILES, WANDER_RANGE_TILES), world.rng.randi_range(-WANDER_RANGE_TILES, WANDER_RANGE_TILES))
-		_wander_goal = CreatureNav.center_of(CreatureNav.cell_of(creature.position) + offset)
+		var around: Vector2 = creature.position
+		var range_tiles: int = WANDER_RANGE_TILES
+		if creature.data.prowl_tiles > 0.0:
+			around = creature.nest
+			range_tiles = mini(WANDER_RANGE_TILES, maxi(int(creature.data.prowl_tiles), 1))
+		var offset := Vector2i(world.rng.randi_range(-range_tiles, range_tiles), world.rng.randi_range(-range_tiles, range_tiles))
+		_wander_goal = CreatureNav.center_of(CreatureNav.cell_of(around) + offset)
 		_wander_left_s = WANDER_S
 	follow_path(creature, world, world.nav.land, _wander_goal, creature.data.speed_tiles_s * 0.5, delta)
 

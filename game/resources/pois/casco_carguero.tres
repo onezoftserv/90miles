@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_spawn"]
+[ext_resource type="Script" path="res://scripts/data/pry_data.gd" id="3_pry"]
 
 [sub_resource type="Resource" id="Resource_nails"]
 script = ExtResource("2_spawn")
@@ -63,6 +64,13 @@ within_tiles = 4
 apart_tiles = 2
 group = &"camarote"
 
+[sub_resource type="Resource" id="Resource_pry"]
+script = ExtResource("3_pry")
+item_id = &"nails"
+per_pull = 2
+pulls = 4
+tool_kind = &"nail_plate"
+
 [resource]
 script = ExtResource("1_poi")
 id = &"casco_carguero"
@@ -81,3 +89,4 @@ rows_behind = 3
 loot = Array[ExtResource("2_spawn")]([SubResource("Resource_nails"), SubResource("Resource_cans"), SubResource("Resource_pot"), SubResource("Resource_cloth"), SubResource("Resource_rope"), SubResource("Resource_binoculars")])
 features = Array[int]([1, 2, 3])
 hazards = Array[int]([2])
+pry = SubResource("Resource_pry")

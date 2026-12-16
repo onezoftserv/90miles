@@ -173,7 +173,7 @@ class CreatureArtTest(unittest.TestCase):
             "aguaviva", "agujon", "alacran", "boa", "bote_familia", "bote_remos", "cachalote", "cornuda", "cutter", "dinghy",
             "dolphin_pod", "el_tigre", "el_viejo", "erizos", "esquife", "fisherman_dog", "fishing_boat", "gull_colony", "hormigas", "hutia",
             "iguana", "jejenes", "jet_ski", "lancha_lancheros", "land_crab", "manzanillo_arbol", "medusas", "morena", "mosquitos", "pajarito", "pajaro_bobo", "patrol_boat", "pelican",
-            "perro_jibaro", "pez_leon", "picua", "platino", "rabihorcado", "raya", "reef_shark", "remora", "seagull", "seagull_flight",
+            "perro_jibaro", "pez_leon", "picua", "platino", "rabihorcado", "rata", "raya", "reef_shark", "remora", "seagull", "seagull_flight",
             "serpiente", "stray_dog", "tiburon_toro", "turtle", "wreck",
         ])
 

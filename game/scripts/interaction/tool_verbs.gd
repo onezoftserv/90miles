@@ -9,6 +9,10 @@ extends RefCounted
 const NO_SLOT: int = -1
 const HELD_SLOT: StringName = &"held_slot"
 const INVENTORY: StringName = &"inventory"
+## la-trocha-y-el-alicate (escape-routes "Pliers make repairs quicker"): the kind no target stands for,
+## asked by every repair hold (a route's repair, a well's or a generator's fix). Its row (the pliers'
+## REPAIR) leaves a share of the hold and never wears the tool.
+const REPAIR_KIND: StringName = &"repair"
 
 
 ## The inventory slot of the item `by` has in hand, or NO_SLOT (nothing, an empty slot, not a player).
@@ -53,6 +57,15 @@ static func hold_time(verb: ToolVerb, own_hold_s: float) -> float:
 	if verb.hold_time_s >= 0.0:
 		return verb.hold_time_s
 	return own_hold_s * maxf(verb.hold_factor, 0.0)
+
+
+## la-trocha-y-el-alicate: the share of a repair hold `by` still holds with the tool in their hand (the
+## pliers: half), or 1.0 with no tool for it. Every peer asks it, so the ring shows the host's hold.
+static func repair_share(by: Node, table: ToolVerbTable = null) -> float:
+	var verb := verb_for(REPAIR_KIND, 1.0, by, table)
+	if verb == null or verb.hold_time_s >= 0.0:
+		return 1.0
+	return clampf(verb.hold_factor, 0.0, 1.0)
 
 
 ## Host: the tool in `by`'s hand loses `verb`'s wear.

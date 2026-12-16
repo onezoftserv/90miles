@@ -187,13 +187,16 @@ func _apply_stage() -> void:
 ## papo: a repair's freeing hold (the wreck's bailing) is shorter while a companion who mends faster
 ## stands near the carrier; los-remos: so is a care step's own hold on such a carrier (the rowboat's
 ## oars). Every other hold is the stage's own (the wreck's nails keep their short hold).
+## la-trocha-y-el-alicate: such a hold is also shorter with pliers in the carrier's hand (ToolVerbs'
+## repair share), unless the stage's own tool verb already set it (the almendrón's shaft).
 func hold_time_for(by: Node) -> float:
 	var seconds: float = super(by)
 	if route == null or not route.care_is_repair or spurned:
 		return seconds
 	var stage_now: Stage = stage()
 	if stage_now == Stage.FREE or (stage_now == Stage.FEED and route.care_hold_at(fed) > 0.0):
-		return seconds / CompanionSkill.repair_factor_at(self)
+		var share: float = 1.0 if tool_verb_for(by) != null else ToolVerbs.repair_share(by)
+		return seconds * share / CompanionSkill.repair_factor_at(self)
 	return seconds
 
 

@@ -113,3 +113,8 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: pajarito.png (six 16x16 cells drawn by hand, side-on and facing right: a small songbird with a dark olive back, lighter olive wings, a yellow breast, a white brow and a dark bill; two perched with its legs under it, the second with the tail flicked up, and four flying with the wings up, level, down and level); pajaro_bobo.png (six 24x16 cells drawn by hand, side-on and facing right: a brown booby with a chocolate-brown head, neck, back and wings, a white belly, a long pale bill and yellow feet; two standing with the head raised and then lowered, and four flying on long narrow wings, up, level, down and level), in master palette colours; creatures.py rims each cell
+
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rata.png (eight 16x16 cells, side-on and facing right, drawn pixel by pixel: a grey rat with a darker back, a pale belly, pink ears, nose and a long pink tail; two idle, a two-beat scurry, two carrying a tan chunk of food in its teeth, and two lunging with a white tooth bared), in master palette colours; creatures.py rims each cell

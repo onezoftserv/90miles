@@ -8,7 +8,8 @@ extends RefCounted
 ## a POI with a vantage gets a Lookout; el-hoyo-azul: a POI that asks for dives with a prize (the blue
 ## hole) gets a HoleDive; el-apagon: a POI that names a generator (the resort's generator shed) gets a
 ## Generator; la-cama: a POI that names a bed (the family's house) gets a Bed; la-onda-corta: a POI that
-## names a radio (the radio cave) gets a RadioSet. A standing POI that names none of these stands only as
+## names a radio (the radio cave) gets a RadioSet; la-trocha-y-el-alicate: a POI that names what a tool pries
+## out of it (the freighter's hull) gets a PrySpot. A standing POI that names none of these stands only as
 ## scenery (its decor look). Adding a well, a lookout, a dive, a generator, a bed or a radio to another
 ## chain is a data change.
 
@@ -73,6 +74,15 @@ static func furnish(session: CoopSession, built: IslandLayout, catalog: ContentC
 			session.add_child(radio)
 			radio.setup(session, poi)
 			placed.append(radio)
+		# la-trocha-y-el-alicate (island-generation "Nails pried from the freighter"): a POI that names
+		# what a tool pries out of it (the freighter hull's nailed plates).
+		if poi.pry != null:
+			var pry := PrySpot.new()
+			pry.name = PrySpot.NAME_PREFIX + id
+			pry.position = at
+			session.add_child(pry)
+			pry.setup(session, poi)
+			placed.append(pry)
 	return placed
 
 

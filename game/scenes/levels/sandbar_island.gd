@@ -264,6 +264,9 @@ func furnish(session: CoopSession) -> void:
 	# has a beacon ground (the rocky key's cliff tops), the cliff fire's keeper: it tells a beacon on
 	# every peer and counts the guard's notice on the host.
 	CandelaKeeper.furnish(session, terrain)
+	# la-trocha-y-el-alicate (player-movement "A trail cut through the mangrove"): where the ground has
+	# mangrove, the machete's trail: cut on the host as players wade through with it, kept on every peer.
+	TrochaKeeper.furnish(session, terrain)
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()

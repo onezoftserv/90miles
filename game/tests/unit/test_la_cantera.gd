@@ -439,7 +439,7 @@ func test_the_scorpions_stand_round_the_quarry_and_move_no_other_post() -> void:
 	# la-desembocadura re-pin (2026-12-14): the river mouth's bull sharks are appended after the dogs,
 	# and el-hoyo-azul's lionfish (2026-12-15) after them, and las-gaviotas' garden gulls (2026-12-15)
 	# after those.
-	assert_eq(later_ids, [&"iguana", &"perro_jibaro", &"tiburon_toro", &"pez_leon", &"seagull"] as Array[StringName], "only rules appended after it (la-iguana, la-jauria, la-desembocadura, el-hoyo-azul, las-gaviotas), so no older rule's roll moves")
+	assert_eq(later_ids, [&"iguana", &"perro_jibaro", &"tiburon_toro", &"pez_leon", &"seagull", &"rata"] as Array[StringName], "only rules appended after it (la-iguana, la-jauria, la-desembocadura, el-hoyo-azul, las-gaviotas, los-ratones), so no older rule's roll moves")
 	var before := CreaturePostTable.new()
 	before.rules = table.rules.slice(0, at)
 	for seed_value: int in SEEDS:
