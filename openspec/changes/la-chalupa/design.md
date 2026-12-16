@@ -68,7 +68,7 @@ The capture scene gains two states and two small edits, all data:
 - **Solo:** nothing is sent; the one player reads, takes and is remembered alone.
 
 ### D8. The run bot and the bands
-The bot is not taught to steal it (it launches only its raft). Its tree is paused and it steps each island system by hand (la-humareda D6), so it steps the keeper and notes each change of its state (`chalupa left 1 back 0 stolen 0 at <cell>`, then `back 1` when the squad comes back for it): how often a run meets the dinghy left alone. With no theft the keeper changes nothing a run reads but an offered route and a carrier nobody uses, so the bands are expected unchanged; they are measured, main against this, on the shipped journey.
+The bot is not taught to steal it (it launches only its raft). Its tree is paused and it steps each island system by hand (la-humareda D6), so it steps the keeper and notes each change of its state (`chalupa left 1 back 0 stolen 0 at <cell>`, then `back 1` when the squad comes back for it): how often a run meets the dinghy left alone. With no theft the keeper changes nothing a run reads but an offered route and a carrier nobody uses, so the bands are expected unchanged; they are measured, main against this, on the shipped journey. Measured (main dc99cd31 against this, the same seeds, careful = attentive with sight 11): careful 10 → 10/20 and four players 4 → 4/10, all 30 runs identical line for line; the dinghy was left alone on 4 runs (careful seed 10; four-player seeds 7, 9 and 10) and offered for 49 to 208 s before its squad came back for it. Nothing tuned.
 
 ## References
 

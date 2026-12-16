@@ -32,6 +32,6 @@
 
 ## 6. Docs, bot and checks
 
-- [ ] 6.1 `docs/ISLANDS.md` (row 3 and §"Set pieces"), `docs/ITEMS.md` (the logbook row), `docs/CONTENT_MANIFEST.md`, `TASKS.md`
-- [ ] 6.2 `tests/helpers/run_bot.gd` steps the keeper and logs its events; bands measured, main against this
+- [x] 6.1 `docs/ISLANDS.md` (row 3 and §"Set pieces"), `docs/ITEMS.md` (the logbook row), `docs/CONTENT_MANIFEST.md`, `TASKS.md`
+- [x] 6.2 `tests/helpers/run_bot.gd` steps the keeper and logs its events; bands measured, main against this
 - [ ] 6.3 Import twice, smoke, the full GUT suite, the Python tool suites, `openspec validate la-chalupa`
