@@ -86,7 +86,12 @@ func test_he_stands_on_island_three_only_beside_the_traps() -> void:
 	assert_not_null(keeper, "the run has its NPC keeper")
 	assert_null(_ramon(shell), "not on the sandbar")
 	await _go(shell, COAST)
-	assert_null(_ramon(shell), "not on the coast cay")
+	# las-botellas, 2026-12-16: the coast cay's new wall slogan changed its island hash, so seed 7
+	# now rolls his cove (la-caleta, 40%): there he stands by La Esperanza II, nowhere else on it.
+	if IslandRoutes.offered_ids(ChainVariants.layout_on(shell.session)).has(&"esperanza_ii"):
+		assert_not_null(_ramon(shell), "on the coast cay only by his rolled cove")
+	else:
+		assert_null(_ramon(shell), "not on the coast cay")
 	await _go(shell, REEF)
 	assert_eq(shell.travel.history.current_index(), 3)
 	var ramon := _ramon(shell)

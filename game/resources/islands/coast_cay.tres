@@ -95,8 +95,8 @@ text_en = "A dead Russian radio, still tuned to the official station: the one th
 script = ExtResource("4_sign")
 glyph = "a"
 look = &"slogan"
-text_es = "«AQUÍ NO SE RINDE NADIE» — y debajo, en carbón: «ni se queda nadie tampoco»."
-text_en = "‘NOBODY SURRENDERS HERE’, and under it, in charcoal: ‘nobody stays either’."
+text_es = "«EL GUSANO SE VA, LA PATRIA SE QUEDA» — y debajo, en carbón: «Y al año vuelve de mariposa, cargao de regalos pa' los mismos que le gritaban gusano»."
+text_en = "‘THE WORM LEAVES, THE HOMELAND STAYS’, and under it, in charcoal: ‘And a year later he’s back as a butterfly, loaded with presents for the same people who called him a worm’."
 
 [sub_resource type="Resource" id="Resource_sign_c"]
 script = ExtResource("4_sign")

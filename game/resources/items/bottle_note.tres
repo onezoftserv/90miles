@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="TextData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/text_data.gd" id="1_text"]
+[ext_resource type="Script" path="res://scripts/data/text_entry_data.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/bottle_note.png" id="icon"]
+
+[sub_resource type="Resource" id="Entry_noventa"]
+script = ExtResource("2_entry")
+id = &"noventa"
+heading_es = "En papel de cartucho"
+heading_en = "On a brown paper bag"
+body_es = "El cartel de Cayo Hueso dice noventa millas. Mi abuelo, que pescó toa' su vida, decía que son más, y que el mar no las cuenta derecho: la corriente se lleva su parte."
+body_en = "The sign in Key West says ninety miles. My grandfather, who fished all his life, said it's more, and the sea doesn't count them straight: the current takes its cut."
+tone = &"joke"
+
+[sub_resource type="Resource" id="Entry_nos_pasamos"]
+script = ExtResource("2_entry")
+id = &"nos_pasamos"
+heading_es = "En una hoja de cuaderno"
+heading_en = "On a page from a schoolbook"
+body_es = "Mi primo vio las luces de la Florida y la corriente no lo dejó llegar: lo subió días y días hasta Carolina. Lo sacaron unos pescadores americanos, flaco pero vivo. Tú, cuando veas tierra, rema."
+body_en = "My cousin saw Florida's lights and the current wouldn't let him land: it took him north for days, to Carolina. Fishermen there pulled him out, thin but alive. See land? Paddle."
+tone = &"warning"
+
+[sub_resource type="Resource" id="Entry_la_lista"]
+script = ExtResource("2_entry")
+id = &"la_lista"
+heading_es = "Una lista, a lápiz"
+heading_en = "A list, in pencil"
+body_es = "Agua: más de la que creas. Gofio. Limones. Gorra y manga larga. Un nailon pa' la lluvia. Soga de sobra. Los papeles en una bolsa amarrada. La foto de mami. Y no le cuentes a nadie."
+body_en = "Water: more than you think. Gofio. Limes. A cap and long sleeves. A plastic sheet for the rain. Spare rope. The papers in a tied bag. Mami's photo. And tell nobody."
+tone = &"shopping_list"
+
+[sub_resource type="Resource" id="Entry_la_corriente"]
+script = ExtResource("2_entry")
+id = &"la_corriente"
+heading_es = "Con carbón, letra brava"
+heading_en = "In charcoal, an angry hand"
+body_es = "Corriente del carajo: tres días remando pa'l norte y tú llevándome pa' donde te da la gana. Ojalá te seques. Mañana remo más duro, a ver quién se cansa primero."
+body_en = "Damn current: three days paddling north and you dragging me wherever you please. I hope you dry up. Tomorrow I paddle harder, and we'll see who tires first."
+body_es_soft = "Corriente del diablo: tres días remando pa'l norte y tú llevándome pa' donde te da la gana. Ojalá te seques. Mañana remo más duro, a ver quién se cansa primero."
+body_en_soft = "Wretched current: three days paddling north and you dragging me wherever you please. I hope you dry up. Tomorrow I paddle harder, and we'll see who tires first."
+tone = &"curse"
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+
+[resource]
+script = ExtResource("1_text")
+presentation = 4
+pick_mode = 1
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_noventa"), SubResource("Entry_nos_pasamos"), SubResource("Entry_la_lista"), SubResource("Entry_la_corriente")])
+generation = 0
+sprite = ExtResource("icon")
+description_es = "Una botella verde con el corcho bien metido y varios papeles enrollaos adentro, cada uno con su letra: la fueron llenando de mano en mano. Se saca un papel a la vez."
+description_en = "A green bottle with its cork pushed well in and several rolled papers inside, each in a different hand: it was filled hand to hand. You pull out one paper at a time."
+category = 8
+tags = Array[int]([8])
+weight = 0.3
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"bottle_note"
+name_es = "Una botella con papeles"
+name_en = "A bottle of notes"
