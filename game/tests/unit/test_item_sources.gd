@@ -9,7 +9,8 @@ extends GutTest
 ## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
 ## spawn rule lays once his favour is asked (las-nasas), Caridad's charts at her lesson's first find
 ## (la-leccion), the floating cooler's contents (la-nevera-a-la-deriva: what its keeper hands over in
-## the closed cooler), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is
+## the closed cooler), the patrol dinghy's route as it starts (la-chalupa: the logbook page), and
+## every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is
 ## then closed under what a reachable item leads to: recipes whose inputs, tags and tools are all
 ## reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
@@ -483,6 +484,12 @@ func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
 		return
 	for entry: SpawnEntryData in cooler.contents:
 		_add_spawn(found, entry, "set piece %s" % cooler.id)
+	# la-chalupa: the patrol dinghy's keeper grants its route mid-stay (no island offers it); starting
+	# it gives the thief what its start effects give (the patrol's logbook page).
+	var dinghy_tuning: ChalupaTuning = ChalupaTuning.standard()
+	if dinghy_tuning != null and Chalupa.piece_of(dinghy_tuning, _content) != null and _content.has_entry(&"routes", dinghy_tuning.route_id):
+		var dinghy := _content.get_entry(&"routes", dinghy_tuning.route_id) as RouteData
+		_add_effects(found, dinghy.on_start_effects, "set piece %s's route" % dinghy_tuning.piece_id)
 
 
 func _from_keepsakes(found: Dictionary[StringName, String]) -> void:

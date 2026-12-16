@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="ChalupaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chalupa_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"patrol_dinghy"
+route_id = &"chalupa"
+flag = &"set_piece:patrol_dinghy:robada"
+alone_tiles = 10.0

@@ -54,6 +54,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"free_bote_familia": PackedStringArray("Amarrar", "Tie down"),
 &"route_almendron": PackedStringArray("Arrancar", "Start"),
 &"free_almendron": PackedStringArray("Destrabarle el eje", "Free the drive shaft of"),
+&"route_chalupa": PackedStringArray("Robar", "Steal"),
 &"loosen_shaft": PackedStringArray("Aflojarle el eje con el alicate", "Loosen with the pliers the shaft of"),
 &"pry_nails": PackedStringArray("Sacarle clavos con el alicate", "Pry nails with the pliers from"),
 &"pry_no_tool": PackedStringArray("Hace falta un alicate pa' despegar", "It takes pliers to pry"),
@@ -195,6 +196,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"free_bote_familia": PackedStringArray("el bote", "the boat"),
 &"route_almendron": PackedStringArray("el almendrón", "the almendrón"),
 &"free_almendron": PackedStringArray("al almendrón", "the almendrón"),
+&"route_chalupa": PackedStringArray("la chalupa de la guardia", "the guard's dinghy"),
 &"loosen_shaft": PackedStringArray("al almendrón", "the almendrón"),
 &"pry_nails": PackedStringArray("las planchas", "the plates"),
 &"pry_no_tool": PackedStringArray("las planchas", "the plates"),
@@ -566,7 +568,12 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"humareda_lit_w": PackedStringArray("¡Humo pa'l oeste! Alguien prendió una candela en la punta y eso trae a la guardia.", "Smoke to the west! Someone lit a fire out on the point, and that will bring the guard."),
 &"humareda_busy": PackedStringArray("La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar.", "The guard is coming to search the fire. While they look over there, nobody's watching the sea."),
 &"humareda_watching": PackedStringArray("La guardia volvió a la lancha: ya miran el mar otra vez.", "The guard is back on the launch, watching the sea again."),
-&"humareda_unseen": PackedStringArray("La candela de la punta se apagó antes de que la vieran.", "The fire on the point went out before anyone saw it.")
+&"humareda_unseen": PackedStringArray("La candela de la punta se apagó antes de que la vieran.", "The fire on the point went out before anyone saw it."),
+&"chalupa_sola_n": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l norte. Con los remos puestos.", "The guard left their dinghy alone on the shore to the north. Oars and all."),
+&"chalupa_sola_s": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l sur. Con los remos puestos.", "The guard left their dinghy alone on the shore to the south. Oars and all."),
+&"chalupa_sola_e": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l este. Con los remos puestos.", "The guard left their dinghy alone on the shore to the east. Oars and all."),
+&"chalupa_sola_w": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l oeste. Con los remos puestos.", "The guard left their dinghy alone on the shore to the west. Oars and all."),
+&"chalupa_vuelve": PackedStringArray("La guardia vuelve a su chalupa. Se acabó la oportunidad.", "The guard is heading back to their dinghy. The chance is gone.")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),
@@ -665,5 +672,6 @@ flag_lines = Dictionary[StringName, PackedStringArray]({
 &"candela_farallon_vista": PackedStringArray("Esa candela en el farallón se ve desde Cayo Hueso. Ya la guardia la vio: el guardacostas los va a estar esperando a la salida.", "That fire on the cliff can be seen from Key West. The guard has seen it: the cutter will be waiting when you leave."),
 &"pescador_concurso": PackedStringArray("«¡Ganó el balsero del cayo! ¡Se lleva un colchón ortopédico!» Y al aire le pidieron a los del canal 68 que los esperen en el Estrecho.", "\"The balsero on the key wins! An orthopedic mattress!\" And on the air they asked the channel 68 boats to look out for you on the Strait."),
 &"bote_familia_amarrado": PackedStringArray("Amarraron el bote de la familia. Cuando pase el ciclón, el marido de Rosita los saca de aquí.", "The family's boat is tied down. Once the hurricane passes, Rosita's husband will take you off the key."),
-&"bote_familia_perdido": PackedStringArray("El ciclón se llevó el bote de la familia.", "The hurricane took the family's boat.")
+&"bote_familia_perdido": PackedStringArray("El ciclón se llevó el bote de la familia.", "The hurricane took the family's boat."),
+&"set_piece:patrol_dinghy:robada": PackedStringArray("Se llevaron la chalupa de la guardia. Rodríguez no se va a olvidar de esto.", "The guard's dinghy was taken. Rodríguez won't forget this.")
 })

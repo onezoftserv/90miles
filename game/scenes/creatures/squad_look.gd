@@ -10,7 +10,8 @@ extends Node2D
 ##   (Facing) as a player does. At night a flashlight's glint shows on the side it faces.
 ## - A patrol boat whose squad is out draws its dinghy (art-guardacostas D3): a DinghyLook child of the
 ##   boat's creature node at `dinghy_px`, on the line from the boat to the landing, `dinghy_t` of the way
-##   (synced at the creatures' 10 Hz), rowing on the way and beached on the landing with the squad ashore.
+##   (synced at the creatures' 10 Hz), rowing on the way and beached on the landing with the squad ashore;
+##   la-chalupa: not once players stole it (`Creature.dinghy_stolen`).
 ## - A patrol boat speaks its squad's calls: when its `squad_serial` changes, a call window
 ##   (art-guardacostas D6, the session's `show_call`) shows over one of its soldiers a line of
 ##   `squad_<call>_lines_<locale>` (formal Spanish in Spanish), picked by `squad_serial` mod the line
@@ -67,7 +68,8 @@ func step(delta: float) -> void:
 	if _soldier:
 		_draw_soldier(creature, delta)
 	if creature.is_patrol():
-		var out: bool = creature.squad_state != PatrolRoute.Squad.NONE and creature.landing.x >= 0
+		# la-chalupa: a dinghy players stole is drawn nowhere.
+		var out: bool = creature.squad_state != PatrolRoute.Squad.NONE and creature.landing.x >= 0 and not creature.dinghy_stolen
 		dinghy_visible = out
 		if out:
 			var landing: Vector2 = IslandLayout.cell_center(creature.landing)

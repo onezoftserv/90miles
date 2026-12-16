@@ -35,6 +35,9 @@ const WRECK_MENDED: StringName = &"mended"
 ## deriva-a-la-vista: a route's own frames, by route id, over its vessel's (the lancha varada of
 ## wreck_repair over the fishing boat), each with WRECK_SUNK, WRECK_BAILED and WRECK_MENDED.
 @export var route_frames: Dictionary[StringName, SpriteFrames] = {}
+## la-chalupa: routes whose carrier another look draws (the guard's dinghy, drawn beached on its landing
+## cell by the squad's own look): their sighting shows nothing of its own.
+@export var drawn_elsewhere: Array[StringName] = []
 ## Where each vessel's centred frame stands from the sighting's origin (DataEnums.Vessel -> px), so its
 ## water line sits a little under the origin. A vessel this does not name stands on the origin.
 @export var offsets: Dictionary[int, Vector2] = {}
@@ -70,9 +73,10 @@ func frames_for_route(route: RouteData) -> SpriteFrames:
 
 
 ## The animation `route`'s sighting plays at care stage `stage`: a route with its own frames one per
-## stage (sunk, bailed, mended), any other `animation_for` its vessel.
+## stage (sunk, bailed, mended), any other `animation_for` its vessel; la-chalupa: none for a route
+## another look draws (`drawn_elsewhere`).
 func animation_for_route(route: RouteData, stage: int) -> StringName:
-	if route == null or stage == RouteSighting.Stage.GONE:
+	if route == null or stage == RouteSighting.Stage.GONE or drawn_elsewhere.has(route.id):
 		return NO_ANIMATION
 	if not route_frames.has(route.id):
 		return animation_for(route.vessel, stage)

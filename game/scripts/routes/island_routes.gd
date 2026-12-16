@@ -719,11 +719,15 @@ func launch_route(route: RouteData, sender: PlayerBody) -> RouteData:
 
 ## Whether `route`'s carrier takes riders: always, except a tended carrier (turtle-route) that is not
 ## yet freed and fed, or already left. la-caleta: a named skipper's boat (`carriers`) that already
-## sailed with its boatload takes nobody more.
+## sailed with its boatload takes nobody more. la-chalupa: nor a guarded carrier while a shore soldier
+## stands by it (RouteSighting.guarded), so a start request names the route and the host's own check
+## still reads the guard, as the hold on the carrier does.
 func carrier_ready(route: RouteData) -> bool:
 	if route == null or route.starter_kind != RouteData.StarterKind.SIGHTING:
 		return true
 	var sighting := sightings.get(route.id) as RouteSighting
+	if is_instance_valid(sighting) and sighting.guarded():
+		return false
 	if not route.needs_care():
 		return not (is_instance_valid(sighting) and sighting.gone)
 	return is_instance_valid(sighting) and sighting.ready_to_ride()
@@ -799,12 +803,13 @@ func storm_came_in() -> Array[StringName]:
 
 ## Whether `route_id`'s carrier leaves the island with its riders, on every peer: a tended carrier
 ## (turtle-route) or, la-caleta, a boat a named skipper carries here (`carriers`: Ramón's boat takes
-## one boatload, off the sandbar or out of the coast cay's cove).
+## one boatload, off the sandbar or out of the coast cay's cove), or, la-chalupa, a carrier marked so
+## (`RouteData.carrier_leaves`: the guard's dinghy, which the host also takes away mid-stay).
 func leaves_with_riders(route_id: StringName) -> bool:
 	if carriers.has(route_id):
 		return true
 	var sighting := sightings.get(route_id) as RouteSighting
-	return is_instance_valid(sighting) and sighting.route != null and sighting.route.needs_care()
+	return is_instance_valid(sighting) and sighting.route != null and (sighting.route.needs_care() or sighting.route.carrier_leaves)
 
 
 ## Whether `route` starts from a built raft too loose to launch (la-travesia "Las amarras"): a raft

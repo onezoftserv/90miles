@@ -162,12 +162,14 @@ func test_la_captura_is_the_state_table_of_section_9() -> void:
 		assert_true(by_state.has(state), "state %s" % state)
 	# marisol (2026-12-12): a fifth open entry, the captain softening toward a party with Marisol,
 	# closes the scene by itself (it is its own outcome: the release, once a run).
-	assert_eq(by_state[&"open"].size(), 5, "marisol, again + plural, again, plural, singular")
+	# la-chalupa (2026-12-16): a sixth, Rodríguez remembering the dinghy a run stole (priority 5).
+	assert_eq(by_state[&"open"].size(), 6, "marisol, the dinghy, again + plural, again, plural, singular")
 	assert_eq(by_state[&"act"].size(), 1)
 	# el-trato (2026-12-14): two more plea entries, Rodríguez's favour for Caridad's letter (it closes the
 	# scene itself: its own release, once a run) and his line once it is spent.
 	assert_eq(by_state[&"plea"].size(), 5, "Médico, Maestro, nobody, the letter, the letter spent")
-	assert_eq(by_state[&"outcome"].size(), 4, "release, staying (el-acta), car return, return")
+	# la-chalupa (2026-12-16): and the return a passing plea gets in a run that stole the dinghy.
+	assert_eq(by_state[&"outcome"].size(), 5, "the dinghy's refusal, release, staying (el-acta), car return, return")
 	for entry: DialogueStateData in by_state[&"open"]:
 		if entry.priority == 10:
 			assert_eq(entry.next_state, &"", "Marisol's entry closes the scene")

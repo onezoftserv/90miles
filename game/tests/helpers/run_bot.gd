@@ -757,6 +757,15 @@ func _step() -> void:
 			_bot_fires.append(humareda.fire)
 		if humo_now != humo_before:
 			_note("humareda lit %d busy %d unseen %d hurried %d at %s" % [humo_now.x, humo_now.y, humo_now.z, humo_now.w, Vector2i(humareda.fire_px / 16.0)])
+	# la-chalupa: the patrol dinghy left alone while its squad searches, stepped the same way; the bot
+	# never steals it (it launches only its raft), so its notes count how often the chance comes.
+	var chalupa := Chalupa.of(session)
+	if chalupa != null and not chalupa.is_queued_for_deletion():
+		var dinghy_before := Vector3i(int(chalupa.was_left()), int(chalupa.back), int(chalupa.stolen))
+		chalupa.step(delta)
+		var dinghy_now := Vector3i(int(chalupa.was_left()), int(chalupa.back), int(chalupa.stolen))
+		if dinghy_now != dinghy_before:
+			_note("chalupa left %d back %d stolen %d at %s" % [dinghy_now.x, dinghy_now.y, dinghy_now.z, Vector2i(chalupa.dinghy_px / 16.0)])
 	# la-cama: the rest keeper, stepped the same way while a bot lies in the family's bed (no other rule
 	# rests, so every other stay steps as before).
 	_step_bed_rest(delta)

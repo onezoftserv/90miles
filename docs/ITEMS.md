@@ -218,7 +218,7 @@ Readable items. Important ones (marked AI) are generated per run.
 | Wall slogan | Bunkers, wrecks. Built as island signs (the coast cay's post, the fishing village) and the consignas walls; none quotes a real person (`las-botellas`, 2026-12-16, swapped the post's one that did for the gusano slogan and its reply) | HW |
 | Radio fragment | Radio + battery. Built by `la-onda-corta` (2026-12-15): four broadcasts on the cave's radio data (`pois/cueva_de_la_radio.tres`), heard and never carried: each listener within 8 tiles reads it on the note label, 10 Ánimo the first hearing of a stay | HW |
 | Tourist menu board | Tourist wreck | HW |
-| Patrol logbook page | Patrol dinghy | HW |
+| Patrol logbook page | Patrol dinghy. Built by `la-chalupa` (2026-12-16): `bitacora_guardia`, *Hoja de la bitácora de la guardia*, given to the player who steals the guard's dinghy (nothing when it does not fit their bag); four watches of the patrol boat's log in formal Spanish, the next unread one a read | HW |
 | Yunior's school notebook | Yunior | HW |
 | Captain's log (the freighter) | Captain's cabin | HW |
 | Se vende (note) | The raft-for-sale POI on sandbar and coast cays | HW |

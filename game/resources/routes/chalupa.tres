@@ -1,0 +1,35 @@
+[gd_resource type="Resource" script_class="RouteData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Resource_flag"]
+script = ExtResource("2_effect")
+kind = 13
+ref_id = &"set_piece:patrol_dinghy:robada"
+
+[sub_resource type="Resource" id="Resource_page"]
+script = ExtResource("2_effect")
+kind = 8
+ref_id = &"bitacora_guardia"
+
+[resource]
+script = ExtResource("1_route")
+description_es = "La chalupa de la guardia, varada en la orilla mientras la escuadra registra el cayo. Con los remos puestos. Nadie la cuida, mientras ningún guardia esté al la'o. Caben cuatro, y la balsa se queda aquí. Rodríguez se va a acordar."
+description_en = "The guard's dinghy, beached on the shore while the squad searches the cay. Oars and all. Nobody watches it, as long as no soldier is beside it. It takes four, and the raft stays here. Rodríguez will remember."
+capacity_mode = 1
+capacity = 4
+starter_kind = 4
+starter_id = &"chalupa"
+reveal_radius_tiles = 12
+on_start_effects = Array[ExtResource("2_effect")]([SubResource("Resource_flag"), SubResource("Resource_page")])
+carrier_leaves = true
+guard_radius_tiles = 4.0
+vessel = 1
+vessel_integrity = 120
+vessel_kept_on_arrival = false
+duration_s = Vector2(75, 90)
+shark_multiplier = 0.75
+id = &"chalupa"
+name_es = "La chalupa de la guardia"
+name_en = "The guard's dinghy"
