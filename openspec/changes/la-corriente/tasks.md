@@ -19,13 +19,13 @@
 
 - [x] 4.1 `test_la_corriente_solo.gd`, 1 player offline through the game shell: on a mid chain island a launched raft rides the Stream (2.5 tiles in 10 s aboard, the line, the gauge); a raft from the sandbar does not; carried past the island (in the water 40 s, back aboard), the lone player lands on the island they chose 30 energy down with no raft beached; verify the file passes.
 - [x] 4.2 `test_la_corriente_net.gd`, a host and a client aboard a raft leaving a mid chain island: both peers' crossings are `in_stream`, the client's offset follows the host's within its extrapolation, and both HUDs open with the line; verify the file passes.
-- [ ] 4.3 The neighbouring suites (crossing, drift and `deriva-a-la-vista`, Strait and lighthouse, Gulf Stream and tarp sail routes, `letra-entera`, the crossing HUD, `test_suite_integrity.gd`) pass; a test that meets the Stream by its fixture without being about it keeps its crossing off it by its fixture; verify by running them.
+- [x] 4.3 The neighbouring suites (crossing, drift and `deriva-a-la-vista`, Strait and lighthouse, Gulf Stream and tarp sail routes, `letra-entera`, the crossing HUD, `test_suite_integrity.gd`) pass; a test that meets the Stream by its fixture without being about it keeps its crossing off it by its fixture; verify by running them.
 
 ## 5. Docs, balance and checks
 
 - [x] 5.1 `docs/GAME_DESIGN.md` §8 says the overshoot carries the party past the island (30 energy, the raft lost) instead of a harder chain; `TASKS.md` ticks "Drift: the Stream on mid and far crossings" with this change's name; verify by reading both.
-- [ ] 5.2 Bands on the shipped journey (careful 1–20, four players 1–10) in frozen worktrees against this change's base, written into design D6; verify the numbers sit in the targets or say why not.
-- [ ] 5.3 Import twice, smoke, the full GUT suite in its three shards, the four Python tool suites and `openspec validate la-corriente`; verify all pass.
+- [x] 5.2 Bands on the shipped journey (careful 1–20, four players 1–10) in frozen worktrees against this change's base, written into design D6; verify the numbers sit in the targets or say why not.
+- [x] 5.3 Import twice, smoke, the full GUT suite in its three shards, the four Python tool suites and `openspec validate la-corriente`; verify all pass.
 
 ## Workflow follow-up
 
