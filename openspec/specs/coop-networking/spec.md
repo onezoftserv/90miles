@@ -929,3 +929,29 @@ The anchored boat's keeper SHALL stand at the same path in every peer's session 
 - **GIVEN** a host whose boat is anchored and was robbed
 - **WHEN** a client joins and its island loads
 - **THEN** the client draws the crew in the water and offers no theft
+
+### Requirement: The bale on every peer
+The bale's beat SHALL travel to every peer in the crossing's plan, so every rider and a joiner see it float; a client's grab hold on it SHALL be completed on the host, which alone takes it, sets the run flag and names the taker in the crossing's play state, from which every peer shows the taken line and hides the piece. A joiner during the crossing gets the plan and the taken map, and no line for a take that came before it joined. The bale's owners show, call and leave on every peer through the smugglers' messages, and their arrival notice SHALL be sent by the host to every peer when their boat comes ashore; a joiner after it gets them ashore with no notice. Solo: nothing is sent.
+
+#### Scenario: A client takes the bale
+- **GIVEN** a host and a client aboard one raft with the bale passing within the client's reach
+- **WHEN** the client holds interact on it
+- **THEN** the host puts the bale in the client's bag and sets the run flag, and both peers show the taken line and no longer draw the piece
+
+#### Scenario: Their arrival on every peer
+- **GIVEN** a host and a client on an island where the bale's owners stand, at dusk
+- **WHEN** night falls and their boat comes ashore
+- **THEN** both peers show the arrival notice once
+
+### Requirement: A sign's reading on every peer
+A sign whose POI names read effects SHALL tell the host when a peer's sign note opens at it, by an RPC on the sign node, which stands at the same path on every peer; the host checks the sender's own player on its own copy (never a position or a meter the client reports) and lands the effects there. The Ánimo reaches the reader's screen through the meters' sync and the flag through the run record's mirror; nothing else is sent. A teammate's reading stays on the reader's screen. A joiner reads the board like anyone.
+
+#### Scenario: A client reads the board
+- **GIVEN** a host and a client with the piling's board standing at the same path on both, the client within reach of it
+- **WHEN** the client presses E at it
+- **THEN** the host's copy of the client gains 5 Ánimo and the client's own meter shows it, the host's run record has `pilote_leido` and the client's mirror has it too, and the host's HUD shows no note
+
+#### Scenario: A client far from the board claims a read
+- **GIVEN** a host and a client whose player stands at the board on its own screen and 3 tiles from it on the host's
+- **WHEN** the client's note opens at the board
+- **THEN** nothing lands, and the host's own player reading it after gains 5 Ánimo on the host at once while the client's player gains nothing from it
