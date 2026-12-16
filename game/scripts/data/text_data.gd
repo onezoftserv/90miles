@@ -1,9 +1,12 @@
 class_name TextData
 extends ItemData
-## A found text ("found texts SHALL be items"), saved flat in game/resources/items/. Opens a
-## reading panel with handwritten pages (HW content or AI fallbacks); reading is built in, so uses
-## stays empty and content sets category and tags TEXT. The id is the text_id for POST /dialogue.
-## Sources: npcs-dialogue spec, CHARACTERS.md found texts.
+## A found text ("found texts SHALL be items"), saved flat in game/resources/items/, with handwritten
+## pages (HW content or AI fallbacks); content sets category and tags TEXT. el-diario-y-el-sobre: a
+## player reads it through its READ use (ItemUser, then the run's Lectura): the host picks pages by
+## `pick_mode` and the reader's sign-note card opens them one at a time; the first read of a player
+## gives `morale_on_first_read` and `read_effects`. A text with no READ use (the secret cay's note,
+## shown when its chest opens) is not read from the inventory. The id is the text_id for
+## POST /dialogue. Sources: npcs-dialogue spec, CHARACTERS.md found texts.
 
 ## Reading-panel style.
 enum Presentation {
@@ -47,9 +50,10 @@ enum PickMode {
 @export var pick_mode: PickMode = PickMode.RANDOM_ONE
 ## Handwritten pages: the HW content or the AI fallbacks.
 @export var entries: Array[TextEntryData] = []
-## Morale on the first read; later reads give nothing.
+## Morale on a player's first read of the text in a run; their later reads give nothing.
 @export var morale_on_first_read: int = 10
-## Extra effects on reading, each gated by its own conditions (patrol logbook hint with Tania).
+## Extra effects on a player's first read, each gated by its own conditions (patrol logbook hint with
+## Tania).
 @export var read_effects: Array[EffectData] = []
 
 @export_group("AI")

@@ -82,15 +82,15 @@ The status column was checked against `game/resources` on 2026-12-14 (lore revie
 
 | Lore | In the game | Kind | Status (2026-12-14) |
 | --- | --- | --- | --- |
-| 1.1 ninety miles, the current | Bottle notes *nos_pasamos* and *noventa*; shortwave *pesca* | Found text | Not built. In game: the libreta's "Son noventa millas" and the current lines |
-| 2 Camarioca, Mariel, actos, gusano | *El sobre de tres generaciones* entries 1–2; wall slogans | Found text | Envelope not built. Mariel in Tomás's and Caridad's memories |
-| 3 Special Period | Diary pages, `toronja`, `bistec_toronja`, `azucar`, `milordo`, `camara_bici` | Items, diary | Not built. Asides in meter voices, one-liners, item cards and Tomás's lines |
-| 4 August 1994 | Shortwave *rumor*; *Se vende balsa*; envelope entry 3 (the base) | Found text, POI | *Se vende balsa* built (paraje). Guantánamo in Tomás's story |
+| 1.1 ninety miles, the current | Bottle notes *nos_pasamos* and *noventa*; shortwave *pesca* | Found text | Shortwave *pesca* built (`la-onda-corta`, `el_parte_de_pesca`); the bottle notes not. In game: the libreta's "Son noventa millas" and the current lines |
+| 2 Camarioca, Mariel, actos, gusano | *El sobre de tres generaciones* entries 1–2; wall slogans | Found text | Envelope built (`el-diario-y-el-sobre`, 2026-12-15: 1965 too late for Camarioca, the flights in December; 1980 from Mariel on a shrimp boat, the eggs of an *acto*, first names only). Wall slogans not built. Mariel in Tomás's and Caridad's memories |
+| 3 Special Period | Diary pages, `toronja`, `bistec_toronja`, `azucar`, `milordo`, `camara_bici` | Items, diary | Diary built (`el-diario-y-el-sobre`, 2026-12-15: a teacher's 1993, four days: the blackout, milordo, the grapefruit steak, the Chinese bicycle). `toronja`, `bistec_toronja` and `camara_bici` built (`el-caserio`); `azucar` and the `milordo` recipe not. Asides in meter voices, one-liners, item cards and Tomás's lines |
+| 4 August 1994 | Shortwave *rumor*; *Se vende balsa*; envelope entry 3 (the base) | Found text, POI | *Se vende balsa* built (paraje); the shortwave rumor built (`la-onda-corta`, `la_bola`); envelope entry 3 built (`el-diario-y-el-sobre`: picked up at sea, the tents, the classes). Guantánamo in Tomás's story |
 | 5 floating truck and car | *El almendrón flotante* (merged and invented; nothing retold) | Route | Built (`almendron`) |
 | 5 living-room raft | *La balsa en la sala* (no names, date or place) | Set piece | Built (`la-balsa-en-la-sala`, 2026-12-15: in the fishing village's middle house; nobody named, no year, no town) |
 | 5 windsurf boards | *La tabla* (no times, places or numbers) | Route | Built (`tabla`) |
 | 5 sprayed rafts | *Las balsas vacías*, marked and unmarked | POI | Built (`balsa_vacia`) |
-| 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); wet foot, dry foot in Tomás's lines |
+| 6 the accords, el bombo, wet foot | Envelope entries 4–5; *El pilote* | Found text, set piece | *El pilote* built (final bar); envelope entries 4–5 built (`el-diario-y-el-sobre`: the January 2017 note, the bombo form never sent); wet foot, dry foot in Tomás's lines |
 | 8 laughing gull, frigatebird, boobies, botija | *El galleguito*, *Pasajeros de pluma*, *La botija* | Creatures, item | *El galleguito* built, and *La botija* (`la-botija`, 2026-12-15: the emptied fuel jug blown at a fire, a fictional stand-in for the son groups' jar). The others are not |
 
 The change `openspec/changes/archive/2026-12-10-balsero-lore/` holds the per-addition source table in its `design.md`.

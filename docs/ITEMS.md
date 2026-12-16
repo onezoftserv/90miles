@@ -208,7 +208,7 @@ Readable items. Important ones (marked AI) are generated per run.
 | Text | Where | AI |
 | --- | --- | --- |
 | La libreta de Ramón | Ramón's boat | AI |
-| El diario del Período Especial | Camp ruins | AI |
+| El diario del Período Especial | Camp ruins. Built by `el-diario-y-el-sobre` (2026-12-15): `diario_periodo_especial`, beside the mangrove's old camp on its hardwood hammock, once a run; four handwritten days, one a read, in order | AI (v2); HW now |
 | Las cartas de la Yuma | El ahogado, wreck hull | AI |
 | La lista | Lighthouse wall | AI |
 | Bottle note | Any beach | AI |
@@ -221,10 +221,10 @@ Readable items. Important ones (marked AI) are generated per run.
 | Captain's log (the freighter) | Captain's cabin | HW |
 | Se vende (note) | The raft-for-sale POI on sandbar and coast cays | HW |
 | El fallo del pilote (the board) | The piling off the final sandbar | HW |
-| El sobre de tres generaciones | Keeper's house, camp ruin (40% each) | HW |
+| El sobre de tres generaciones | Keeper's house, camp ruin (40% each). Built by `el-diario-y-el-sobre` (2026-12-15): `sobre_tres_generaciones`, rolled once per island beside the lighthouse keeper's house and the mangrove's old camp, lying at the first that comes up, once a run; five pages read whole, in order | HW |
 | Llegaste tarde (`nota_llegaste_tarde`, secret) | The chest on the secret cay | HW |
 
-The lore additions also give four existing texts new handwritten entries, no new files: bottle note (four entries that become its offline fallbacks), wall slogan (four slogans, each with a reply written under it), radio fragment (three broadcasts from generic stations) and the Special Period diary (four fallback pages). Every text is original, uses real places and years but only invented people with first names, and keeps its sources in `docs/LORE.md`. Each gives +10 morale on first read, as every found text does.
+The lore additions also give four existing texts new handwritten entries, no new files: bottle note (four entries that become its offline fallbacks), wall slogan (four slogans, each with a reply written under it), radio fragment (three broadcasts from generic stations) and the Special Period diary (four fallback pages). Every text is original, uses real places and years but only invented people with first names, and keeps its sources in `docs/LORE.md`. Each gives +10 morale on first read, as every found text does. Since `el-diario-y-el-sobre` (2026-12-15) a found text is read from the inventory (its Leer use): it spends nothing and can be read again; its pages open one at a time on the reader's own sign-note card, by the text's pick mode (one at random, the next unread, or all in order), and the +10 Ánimo comes the first time each player reads it in a run.
 
 ## Secret items (change `secret-cay`)
 
