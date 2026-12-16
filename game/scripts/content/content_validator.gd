@@ -125,6 +125,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_bundle_kind(catalog, where, data))
 		errors.append_array(_check_take_down_word(where, data))
 		errors.append_array(_check_own_dice(where, data))
+		errors.append_array(_check_pry(where, data))
 	return errors
 
 
@@ -190,6 +191,31 @@ static func _check_take_down_word(where: String, data: ContentData) -> PackedStr
 	var words: PackedStringArray = verbs.get(recipe.dismantle_prompt_id, PackedStringArray())
 	if words.is_empty() or words[0].strip_edges().is_empty():
 		errors.append("%s: its take-down verb %s is not in the HUD text" % [where, recipe.dismantle_prompt_id])
+	return errors
+
+
+# la-trocha-y-el-alicate (content-data "Pry data"): a POI's pry spot gives a positive count a pull, a
+# positive number of pulls a stay, and names a kind of target some tool verb works on (else nothing
+# could ever pry it). Its item is checked as a reference.
+static func _check_pry(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null or poi.pry == null:
+		return errors
+	if poi.pry.item_id.is_empty():
+		errors.append("%s: its pry spot gives no item (item_id)" % where)
+	if poi.pry.per_pull <= 0:
+		errors.append("%s: its pry spot's per_pull is not positive" % where)
+	if poi.pry.pulls <= 0:
+		errors.append("%s: its pry spot's pulls is not positive" % where)
+	var table := ToolVerbTable.standard()
+	var worked: bool = false
+	if table != null:
+		for verb: ToolVerb in table.verbs:
+			if verb != null and verb.target_kind == poi.pry.tool_kind:
+				worked = true
+	if not worked:
+		errors.append("%s: no tool verb works its pry spot's kind %s" % [where, poi.pry.tool_kind])
 	return errors
 
 

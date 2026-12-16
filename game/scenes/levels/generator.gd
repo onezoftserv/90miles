@@ -253,7 +253,7 @@ func prompt_id_for(by: Node) -> StringName:
 
 
 ## The stop's short hold while it runs; cut, the fix's (divided by the best REPAIR_SPEED of a companion
-## near it); off, the start's when it has fuel or `by` carries a jug, and none otherwise (a press does
+## near it; la-trocha-y-el-alicate: halved with pliers in `by`'s hand); off, the start's when it has fuel or `by` carries a jug, and none otherwise (a press does
 ## nothing).
 func hold_time_for(by: Node) -> float:
 	if data == null:
@@ -262,7 +262,7 @@ func hold_time_for(by: Node) -> float:
 		State.RUNNING:
 			return maxf(data.stop_hold_s, 0.0) if data.stoppable else 0.0
 		State.CUT:
-			return maxf(data.fix_hold_s, 0.0) / CompanionSkill.repair_factor_at(self)
+			return maxf(data.fix_hold_s, 0.0) * ToolVerbs.repair_share(by) / CompanionSkill.repair_factor_at(self)
 	if data.fuel_in_hand and needs_fuel() and not holds_fuel(by):
 		return 0.0
 	return maxf(data.start_hold_s, 0.0) if not needs_fuel() or carries_fuel(by) else 0.0

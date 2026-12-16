@@ -22,7 +22,9 @@ tool_kind_words = Dictionary[StringName, PackedStringArray]({
 &"buried_cache": PackedStringArray("cavar lo enterrao", "dig up what is buried"),
 &"car_shaft": PackedStringArray("destrabar el eje del almendrón", "free the almendrón's drive shaft"),
 &"harvest": PackedStringArray("cosechar más rápido", "harvest faster"),
-&"palm": PackedStringArray("tumbar cocos", "knock coconuts down")
+&"nail_plate": PackedStringArray("sacarle clavos al carguero", "pry nails out of the freighter"),
+&"palm": PackedStringArray("tumbar cocos", "knock coconuts down"),
+&"repair": PackedStringArray("remendar más rápido", "mend things faster")
 })
 words = Dictionary[StringName, PackedStringArray]({
 &"fuel": PackedStringArray("Leña: +%s de candela", "Fuel: +%s of fire"),

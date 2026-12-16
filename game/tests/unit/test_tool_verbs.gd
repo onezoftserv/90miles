@@ -91,8 +91,8 @@ func test_the_table_ships_and_every_row_can_be_shown_and_done() -> void:
 		assert_false(verb.target_kind.is_empty())
 		assert_true(verb.hold_time_s >= 0.0 or (verb.hold_factor > 0.0 and verb.hold_factor < 1.0), "a tool is quicker than hands")
 		# A row that does another job (dig, knock down) wears; one that only makes the same job
-		# quicker (prying a pick-up out) never does.
-		assert_eq(verb.wear, 0 if verb.target_kind == &"harvest" else 1, String(verb.target_kind))
+		# quicker (prying a pick-up out; la-trocha-y-el-alicate: the pliers' repairs) never does.
+		assert_eq(verb.wear, 0 if verb.target_kind in [&"harvest", &"repair"] else 1, String(verb.target_kind))
 		if not verb.prompt_id.is_empty():
 			assert_false(words.prompt_verb(verb.prompt_id, "es").is_empty(), "%s in Spanish" % verb.prompt_id)
 			assert_false(words.prompt_verb(verb.prompt_id, "en").is_empty(), "%s in English" % verb.prompt_id)
@@ -104,7 +104,7 @@ func test_the_table_ships_and_every_row_can_be_shown_and_done() -> void:
 			if item != null and item.capabilities.has(verb.capability):
 				carried = true
 		assert_true(carried, "some shipped item gives %s" % C.keys()[verb.capability])
-	for kind: StringName in [&"buried_cache", &"palm", &"harvest"]:
+	for kind: StringName in [&"buried_cache", &"palm", &"harvest", &"nail_plate", &"repair"]:
 		assert_true(kinds.has(kind), String(kind))
 
 
