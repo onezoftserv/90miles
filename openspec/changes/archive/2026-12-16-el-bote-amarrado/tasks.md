@@ -22,4 +22,4 @@
 
 - [x] 3.1 Bands: heading `storm_family`, this tree against main, the same seeds (careful 20, veteran 10, four players 10, novice 10); record in the design (D12)
 - [x] 3.2 Docs: `docs/ISLANDS.md` (the storm key's "Built as", "Not yet"), `docs/CHARACTERS.md` if Rosita is listed, `TASKS.md` (the follow-up struck for the boat and the oar, this change)
-- [ ] 3.3 Final checks: import twice clean, smoke 0 problems, `openspec validate el-bote-amarrado`, the affected suites; the full suite in CI's three shards
+- [x] 3.3 Final checks: import twice clean, smoke 0 problems, `openspec validate el-bote-amarrado`, the affected suites; the full suite in CI's three shards (ticked at the archive, 2026-12-16: the change is on main, merged through its pull request's CI, #294)

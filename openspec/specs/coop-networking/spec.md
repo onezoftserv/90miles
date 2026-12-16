@@ -531,7 +531,7 @@ With exactly 1 player there is no teammate: a request can only name the player t
 - **THEN** the host refuses, the player still has 2 coconuts and no hand-over is announced
 
 ### Requirement: Rest on every peer
-Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); the host decides and tells every peer in the run who rests and how (siesta or sleep), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo". Solo has no client: nothing is sent, and no count is shown for a party of one.
+Resting SHALL be host state. A peer asks to lie down or to get up for its own player only (`RestKeeper.request_rest`, `request_wake`); a completed hold on a bed is the host's interaction, and the host lies that player down in the bed or tells them why not. The host decides and tells every peer in the run who rests and how (siesta, sleep or a bed), with how many of the party sleep and how many must, whenever that changes, and tells a joiner once its island has loaded. The host tells one peer alone why its player was refused or what woke it, and a player who slept a whole day in a bed reads its waking line. A client applies only what the host sends (lists that pair up, real states), sets each body's rest state from it so its own player lies still in its prediction, and never changes the host by changing its own copy. While some but not all of the party sleep, each sleeper's screen reads "X de N durmiendo"; a player in a bed counts as asleep. Solo has no client: nothing is sent, and no count is shown for a party of one.
 
 #### Scenario: A client lies down
 - **GIVEN** a host and a client at night by a lit fire
@@ -552,6 +552,16 @@ Resting SHALL be host state. A peer asks to lie down or to get up for its own pl
 - **GIVEN** one offline player
 - **WHEN** they sleep and wake
 - **THEN** the rules run on their own peer with no message and no count
+
+#### Scenario: A client sleeps a day in the bed
+- **GIVEN** a host and a client on the storm key after the hurricane, both in the family's house
+- **WHEN** the client holds interact on the bed, then the host's player does too
+- **THEN** both are in the bed on both peers, the client read "1 de 2 durmiendo" until the host lay down, the pace is 6, and after a whole day both get up restored, each reading the waking line
+
+#### Scenario: A joiner sees the bed
+- **GIVEN** a host asleep in the family's bed
+- **WHEN** a client joins and its island loads
+- **THEN** the client's copy has the host's player in the bed and draws the mark over that body
 
 ### Requirement: Ánima
 A dead player in a run with at least one other player alive and in play MAY ask the host to do one of three things at a spot: point, warn, or nudge. The host SHALL answer only when the asker's player is dead, the spot is within 9 tiles of a living player in play, that act's cooldown (6 s, 20 s, 30 s) has run out for that player, and 2 s have passed since that player's last answered ask; the limits are data. An answered ask is shown on every peer; an unanswered one changes nothing and costs nothing.
@@ -783,3 +793,139 @@ The contest's keeper SHALL stand on every peer of the run, at the same path in t
 - **GIVEN** a show 40 s on the air on the host's island
 - **WHEN** a client joins
 - **THEN** its radio is on the air with 110 s left, and it reads no line
+
+### Requirement: El Loco's radio on every peer
+El Loco's radio SHALL stand on every peer of the run at the same path in the session (`Radio_<poi id>`), and the cave's battery at the same index of every peer's heavy finds. A client's tune is its own body's interaction, held on the host, and the host decides it with the battery where the host has it. The host SHALL send a broadcast only to the clients whose players are listeners (on the island, within 8 tiles of the radio), and each of them shows it on its own note label and plays the tuning sound; the Ánimo reaches each listener through the meters the host keeps. A refusal line goes only to the tuner's peer, and El Loco's quip only to the listeners' peers. Each peer draws the radio's dial light from its own copy of the battery's place. A player who joins or comes back during a stay SHALL be sent nothing of the radio: they hear the next broadcast if they are a listener then. Solo: nothing is sent.
+
+#### Scenario: A client tunes
+- **GIVEN** a host and a client on the rocky key with the battery at the radio, the client at the radio and the host's player 12 tiles away
+- **WHEN** the client holds interact 3 s
+- **THEN** the client reads the broadcast and its Ánimo rises by 10, and the host's player reads nothing and gains nothing
+
+#### Scenario: A refusal is the tuner's
+- **GIVEN** the same peers, both at the radio, with the battery where it lies
+- **WHEN** the client holds interact 3 s
+- **THEN** only the client reads that the radio has no power
+
+#### Scenario: Solo sends nothing
+- **GIVEN** one offline player who brings the battery and tunes in a broadcast
+- **WHEN** the radio plays
+- **THEN** no message was sent
+
+### Requirement: The floating cooler on every peer
+The floating cooler's keeper SHALL stand on every peer of the run, at the same path in the session, from the same roll, and every peer SHALL find the same cell for it from the built island with nothing sent. Its two reef sharks are the host's creatures and reach the clients as every island creature does. A client's grab is its own body's interaction, held on the host; the host decides it with the client's body and inventory as the host has them, hands the closed cooler to the client's inventory (which reaches the client as its inventory does), sets the run flag and tells every client that the cooler was taken, and every peer stops drawing it and offering it. A refusal is read by the player who held. The first-sight line is each peer's own player's, with nothing sent. A player who joins or comes back to the island SHALL receive whether the cooler still floats after the world state that loads its island, and read no line for it until they come within sight. Solo: nothing is sent.
+
+#### Scenario: A client grabs it
+- **GIVEN** a host on land and a client swimming beside the floating cooler, the client with free strip slots
+- **WHEN** the client holds interact 1 s on it
+- **THEN** the client's strip holds the closed cooler with its contents, the run flag is set on the host, and the cooler no longer floats on either peer
+
+#### Scenario: The same cell on both
+- **GIVEN** a host and a client on an island where the cooler's roll holds
+- **WHEN** both have furnished the island
+- **THEN** both draw it on the same cell
+
+#### Scenario: A joiner after the grab
+- **GIVEN** a host who took the cooler on their island
+- **WHEN** a client joins
+- **THEN** no cooler floats on the client's island and nothing offers its grab
+
+### Requirement: Someone else's fire on every peer
+The signal fire's keeper SHALL stand on every peer of the run, at the same path in the session, from the same roll. The host SHALL light the fire and send every client in the run the point where it stands; the fire itself is a structure the session spawns on every peer, lit, and its burning reaches each peer as any fire's does. The host SHALL tell every client when the guard starts and stops being busy with it, and when it went out before any boat docked for it. Each peer reads the launch rule ("The guard busy at someone else's fire") from that point and that state, so a client's launch prompt and the host's launch check give the same answer. A client puts the fire out with its own body's hold, decided on the host as for any fire. Each player on the island reads each line on their own screen, the compass point from their own place. A player who joins or comes back during the stay SHALL receive the point, whether the guard is busy and whether it went out unseen, after the world state that loads its island, and read no line. Solo: nothing is sent.
+
+#### Scenario: A client in the window
+- **GIVEN** a host and a client on the coast cay by day, the signal fire lit and a boat docked for it with its squad ashore
+- **WHEN** the client's launch prompt is read beside the raft, more than 12 tiles from the fire, and the client asks to launch
+- **THEN** the prompt shows no warning, and the host starts the client's launch
+
+#### Scenario: A client puts it out
+- **GIVEN** a host and a client on an island where the fire was lit and no boat has docked for it
+- **WHEN** the client holds the fire's put-out
+- **THEN** the fire is out on both peers and both players read that it went out before it was seen
+
+#### Scenario: A joiner while the guard is busy
+- **GIVEN** a squad out for the fire on the host's island
+- **WHEN** a client joins
+- **THEN** its keeper has the fire's point and the guard busy, its launch prompt agrees with the host, and it reads no line
+
+### Requirement: The guard's dinghy on every peer
+The patrol dinghy's keeper SHALL stand on every peer at the same path from the same roll (the run seed, the island's number and its family), with nothing sent. The host alone decides when the dinghy is left alone, when it is no longer offered and when it is stolen. The route's grant reaches each client with its carrier's cell, and a joiner before it hears who left by which route (escape-routes "A route granted by an effect"); the carrier's going reaches each client and each joiner as a tended carrier's does; the dinghy left alone reaches each client in the run by the keeper's own message, with where it lies, and each reads its own line; a joiner, or a player back after its join state, gets the keeper's state with no line. Every peer reads whether a soldier stands within the guard radius of the carrier from the soldiers' synced places, so the prompt and the host's check agree. A client's theft is its own hold on the carrier, sent as any interaction and decided on the host. The boat's `dinghy_stolen` is synced with its other squad fields, so every peer, a joiner too, stops drawing that dinghy. Anything about the keeper not from the host is ignored. Solo: nothing is sent.
+
+#### Scenario: A client takes it
+- **GIVEN** a host and a client on an island where the dinghy was left alone, the client's player beside its carrier and no soldier within 4 tiles
+- **WHEN** the client's player holds on it
+- **THEN** the host starts the route for the client's player, the client is in the crossing, and on both peers the carrier is gone and the boat's dinghy is no longer drawn
+
+#### Scenario: Both read where it lies
+- **GIVEN** a host and a client on the island, the client's player east of the dinghy and the host's player north of it
+- **WHEN** the dinghy is left alone
+- **THEN** the client's player reads that it lies to the west and the host's player that it lies to the south
+
+#### Scenario: A joiner while it waits
+- **GIVEN** a host whose dinghy was left alone and not yet taken
+- **WHEN** a player joins
+- **THEN** the joiner offers the route with its carrier at the same cell, reads no line, and can take it
+
+#### Scenario: A soldier on the client's screen
+- **GIVEN** a host and a client, the dinghy offered, a soldier walking to within 3 tiles of its carrier
+- **WHEN** both peers read the carrier
+- **THEN** neither offers its prompt until the soldier is more than 4 tiles off
+
+### Requirement: The dominoes table on every peer
+The table SHALL be host state carried by the rest's own messages (coop-networking "Rest on every peer"): a player's `DOMINO` state reaches every peer in the run with the other rest states, and a joiner or a player back in the run receives them once its island has loaded. A client's dealt use is a use request like any other: the host checks it and seats the table. Each peer draws a mark over every seated body; a seated player's own screen reads «Jugando dominó…», with «X de N jugando o durmiendo» in co-op (a party of more than one), and «Cualquier tecla para levantarte (se acaba la partida)», over the island, which is not darkened, and the table's short lines (why they sat, why the game ended) show with them. A press on a seated client asks the host to get it up, and the host ends the game for the whole table. The lines of the table reach only the player each is for; the crabs' line reaches every player on the island. A client applies only what the host sends. Solo has no client: nothing is sent.
+
+#### Scenario: A client deals
+- **GIVEN** a host and a client by a lit fire at night, 2 tiles apart, both standing still, the client holding the dominoes
+- **WHEN** the client uses *Jugar*
+- **THEN** both are at the table on both peers, both peers draw the mark over both bodies, the client's screen reads «Jugando dominó…» and the pace is 6
+
+#### Scenario: A client gets up
+- **GIVEN** a host and a client at the table
+- **WHEN** the client presses a key
+- **THEN** both are on their feet on both peers and both read «Alguien se paró de la mesa. Se acabó la partida.»
+
+#### Scenario: A joiner sees the table
+- **GIVEN** a host and a client at the table at night
+- **WHEN** a second client joins and its island loads
+- **THEN** the joiner has both at the table, draws the mark over both bodies, is on its own feet and reads «2 de 3 durmiendo»
+
+#### Scenario: The feast on every screen
+- **GIVEN** a host and a client at the table the whole night, a raw fish lying by the fire
+- **WHEN** dawn begins
+- **THEN** the fish is gone on both peers and both read the crabs' line
+
+### Requirement: The funeral on every peer
+A companion's grave SHALL be an entity the host spawns through the session's entity spawner, so every peer has it at the same path and a joiner gets it, with the work dug, the gulls and whether it is closed, with its first sync; the host frees it with the island when the party travels. Only the host digs: a client's hold is the host's to complete, and its spadeful, energy and the tool's use are the host's. The cross on a closed grave is the luto's (`AnimoPlaces.raise_cross`), which a joiner receives with the island's other crosses. The burial, gulls and departure lines reach every player on the island, each with the companion's name in that peer's own locale; the first sight of a washed-up body is each peer's own, with no message. Solo has no client: nothing is sent.
+
+#### Scenario: A client digs
+- **GIVEN** a host and a client at Marisol's open grave, the client holding interact
+- **WHEN** the client's hold completes
+- **THEN** the grave holds one spadeful more on both peers and the client's energy is 1.5 lower on both
+
+#### Scenario: Both read the burial
+- **GIVEN** a host and a client, the grave one spadeful from closed
+- **WHEN** the host digs it
+- **THEN** both peers have it closed with a cross on it and both read «Marisol ya descansa bajo la arena.»
+
+#### Scenario: A joiner finds the gulls
+- **GIVEN** a host whose open grave has the gulls over it and 4 spadefuls dug
+- **WHEN** a client joins and its island loads
+- **THEN** the client has the grave with the figure, 4 spadefuls and the gulls
+
+### Requirement: The patrol that stops on every peer
+The anchored boat's keeper SHALL stand at the same path in every peer's session on an island where the piece stands. When the boat anchors, the host SHALL send every client in the run the anchor point, the stern point, the crew's circles (radius, start angle and direction each) and the island-clock second the swim began; each peer SHALL place the swimmers from that and the shared island clock, with nothing more sent while they swim, and SHALL draw them only while the boat's synced state is `ANCHORED`. A joiner SHALL receive the anchor while the boat still holds it, and whether it was robbed, with its join state and no line. Only the host sees, takes and decides: a client's hold at the stern is completed on the host, which gives the items into that player's bag (synced as every bag) and tells every peer the stern is robbed; a refusal is told to the holder only. The lines reach every player on the island. Solo has no client: nothing is sent.
+
+#### Scenario: Both see the crew
+- **GIVEN** a host and a client on an island where the boat anchors
+- **WHEN** it anchors
+- **THEN** both peers place each swimmer at the same point at the same clock second and both read the anchor line
+
+#### Scenario: A client robs it
+- **GIVEN** a host and a client, the client's player at the surface by the stern, unseen
+- **WHEN** the client's hold completes
+- **THEN** the flare and the life vest are in the client's bag on both peers and neither peer offers the stern again
+
+#### Scenario: A joiner finds it anchored
+- **GIVEN** a host whose boat is anchored and was robbed
+- **WHEN** a client joins and its island loads
+- **THEN** the client draws the crew in the water and offers no theft

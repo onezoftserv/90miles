@@ -1641,3 +1641,140 @@ The far reefs (islands 4 and 5 of a run, on reef islands) SHALL hide one or two 
 - **GIVEN** one offline player beside a moray's hole
 - **WHEN** it bites
 - **THEN** they bleed and are not poisoned
+
+### Requirement: Gulls in the lighthouse garden
+Every lighthouse key, standard or dark, SHALL stand two seagulls by its old garden. They are a creature posts rule appended after every other: on chain `lighthouse_caridad` only, each within 3 tiles (Chebyshev) of the garden's cell, on scrub, beach, dune or rock, at least 4 tiles walked from the landing, and more than 1 tile from anything else that stands on the island and from each other. Each nests where it stands. They keep the seagull's own ways ("Seagull swoop and steal"), so the garden's fallen fruit is theirs unless the party gets to it first, shoos them or keeps watch at first light:
+- By day each swoops on the nearest food lying within 8 tiles of its nest, or held in hand by a player on land, takes one item and eats it, and comes home 30 s later.
+- They never take packed food, nor anything that is not food, such as the garden's aloe.
+- They only perch at night, and they never hurt anyone.
+- A player within 2 tiles who interacts shoos one for 30 s.
+
+No other island stands them, and every other rule's posts are where they were before this rule was added. With exactly 1 player nothing differs.
+
+#### Scenario: The pair by the garden
+- **GIVEN** island 4 of `lighthouse_caridad` built for a 1-player run, offline, for each of run seeds 1 to 40, standard and dark
+- **WHEN** its creature posts are placed
+- **THEN** two seagulls stand within 3 tiles of the old garden, on scrub, beach, dune or rock, more than a tile from each other and from the garden's fruit, and every other rule's posts are the ones the island stands without this rule
+
+#### Scenario: Only on the lighthouse
+- **GIVEN** the shipped posts table
+- **WHEN** posts are rolled for a reef, a rocky key, a mangrove or a storm key
+- **THEN** no seagull stands on them from this rule, and their posts are where they were before it
+
+#### Scenario: Solo, the morning's mango
+- **GIVEN** exactly one offline player on a lighthouse key by day, 10 tiles from the garden, and a mango lying in the garden
+- **WHEN** 10 s pass
+- **THEN** the mango is gone and a gull flies off with it, and 30 s after the theft it is perched at its nest again
+
+#### Scenario: Solo, nothing at night
+- **GIVEN** exactly one offline player on a lighthouse key at night, and a mango lying in the garden
+- **WHEN** 30 s pass
+- **THEN** the mango still lies there and both gulls are perched
+
+#### Scenario: Solo, a shoo keeps the fruit
+- **GIVEN** exactly one offline player by day standing a tile from a perched garden gull, and a mango lying in the garden
+- **WHEN** they shoo it
+- **THEN** it flees for 30 s, and that gull takes nothing in that time
+
+#### Scenario: Every peer sees the theft
+- **GIVEN** a host and a client on a lighthouse key by day, and a mango lying in the garden
+- **WHEN** a garden gull takes it
+- **THEN** the mango is gone on the client's screen too, and the client sees both gulls where the host's are
+
+### Requirement: Mosquitoes over the mangrove's hammock
+On the mangrove key, in both its looks, one mosquito cloud SHALL rise at dusk at the hardwood hammock POI's anchor, rolled from the mosquitoes' own dice, and night SHALL send it away. It SHALL be the existing cloud, with its radius, bites and counters. No cloud SHALL rise over the roots, and the other islands' dusk clouds SHALL be unchanged.
+
+Solo alternative: none needed; the cloud bites each player alone.
+
+#### Scenario: Dusk at the hammock
+- **GIVEN** one offline player on the mangrove key with no fire lit
+- **WHEN** dusk begins
+- **THEN** one mosquito cloud stands over the hammock, at its anchor
+- **AND** standing ten seconds in it costs about 5 energy and 5 Ánimo, and no health
+
+#### Scenario: A fire at the camp
+- **GIVEN** one offline player on the mangrove's hammock beside a lit fire
+- **WHEN** dusk begins
+- **THEN** no mosquito cloud rises
+- **AND** at the next dusk with no fire burning, the cloud rises again
+
+#### Scenario: Night
+- **GIVEN** the hammock's cloud at dusk
+- **WHEN** night falls
+- **THEN** the cloud is gone
+
+#### Scenario: Other islands
+- **GIVEN** the sandbar, the coast cay, the reef and every other island
+- **WHEN** dusk begins
+- **THEN** their mosquito clouds are as before, and none rises over the mangrove roots
+
+### Requirement: The final gull's lines
+A perch rider's lines SHALL be said in bubbles over the players' heads. Every peer shows every player's lines over that player, from the creature's state that every peer already has, with no message sent, as the spoken meter lines are:
+- the player it lands on, the first time it lands on them, says its rider line;
+- the first other living rider in peer order within 7 tiles of the gull says its seen line, 2 s after its first landing, once a gull; alone, nobody says it;
+- the player it robs says its theft line, at each theft;
+- its rider says its dropping line once it has sat on their head for its dropping time, once a gull; with clean speech on, its clean variant.
+
+A line waits while a screen is over the run or a bubble is already over its speaker, and goes with its gull; a player who cannot speak says nothing. A peer says nothing for what it did not see happen: a peer that first sees the gull already perched, a joiner among them, says no rider, seen or dropping line for that ride, only the thefts that follow. Lines never change the simulation. The shipped galleguito's lines are:
+- rider: "Se me sentó en la cabeza como si tuviera visa.";
+- seen: "No lo espantes. Si un pájaro de costa se monta aquí, es que la costa 'tá cerca.";
+- theft: "¡Oye, que eso era mío! ...Bueno. Peaje es peaje.";
+- dropping: "¡Me cagó el galleguito! ...Bueno, dicen que es buena suerte.", clean "¡Me ensució el galleguito! ...", after 40 s.
+
+With exactly 1 player, offline, the lone rider says the rider, theft and dropping lines.
+
+#### Scenario: Solo rider, theft and dropping
+- **GIVEN** a 1-player final crossing whose player carries 3 coconuts, with the galleguito's dice always taking
+- **WHEN** it lands, then 60 s pass
+- **THEN** the player said the rider line as it landed, the dropping line 40 s after it landed, and the theft line at 60 s, each once
+
+#### Scenario: Clean speech
+- **GIVEN** the same crossing with clean speech on
+- **WHEN** the galleguito has sat 40 s on the player's head
+- **THEN** the player says the dropping line's clean variant
+
+#### Scenario: Co-op, who says which line
+- **GIVEN** a host and a client on a final crossing, side by side, the client carrying the most food
+- **WHEN** the galleguito lands on the client's player
+- **THEN** on both peers the client's player says the rider line, and 2 s later the host's player says the seen line, each once
+
+#### Scenario: A gull already perched is not told
+- **GIVEN** a peer whose watch first sees the galleguito already perched on a player
+- **WHEN** the crossing runs on with the gull staying on that player, and it robs them
+- **THEN** that peer shows no rider, seen or dropping line for it, and shows the theft line
+
+#### Scenario: The feather holder pays no toll
+- **GIVEN** a 1-player final crossing whose player carries the *Pluma de galleguito* and 2 coconuts, with the dice always taking
+- **WHEN** 120 s pass with the galleguito perched
+- **THEN** nothing was taken and the theft line was never said
+
+### Requirement: A perch rider's theft reaches every peer
+Each theft by a perch rider SHALL be counted on the creature together with the player it robbed, and both reach every peer, a late joiner included, with the creature's other synced state. Only perch riders send them. A shoo right after a theft never moves the theft to another player. The host's theft roll and dice are unchanged.
+
+#### Scenario: A client is robbed
+- **GIVEN** a host and a client on a final crossing, the galleguito perched on the client's player, who carries 3 coconuts, with the dice always taking
+- **WHEN** 60 s pass after it landed
+- **THEN** the client's player carries 2 coconuts, the creature's theft count reads 1 and names the client on both peers, and both peers show the theft line over the client's player
+
+### Requirement: A home range given by a set piece
+A creature a set piece spawns MAY be given a post and a home range of its own, in tiles, by that set piece; a range of its own SHALL take the place of its data's (`prowl_tiles`) wherever its machine reads a home range. A reef shark given one (the floating cooler's two sharks: the cooler's cell as post, 4 tiles; island-generation "The floating cooler") draws its patrol goals within that range of its post, only where the water it keeps to joins its own, as the bull shark keeps to its river; everything else of its machine is the reef shark's as it is: it still investigates a swimmer within 8 tiles, may follow a swimmer out of the range while it circles them, strikes only a swimmer who is bleeding or below 20 energy, and comes back to patrol round its post when it gives a swimmer up. A reef shark with no range of its own keeps its patrol untied to its post (creatures-ai "Bull shark in the river"), and no creature's data changes. Only the host runs it; one offline player is the host.
+
+#### Scenario: Solo, the sharks round the cooler
+- **GIVEN** one offline player on land, a reef shark posted on a deep-water cell with a home range of 4 tiles, nobody swimming
+- **WHEN** 60 s pass
+- **THEN** every patrol goal it drew was within 4 tiles of its post
+
+#### Scenario: A clean swimmer at the cooler
+- **GIVEN** one offline player swimming clean at energy 100 beside the post of a reef shark with a home range of 4 tiles
+- **WHEN** the shark's circle ends
+- **THEN** the player is not struck and the shark goes back to patrolling round its post
+
+#### Scenario: A tired swimmer at the cooler
+- **GIVEN** the same player at energy 19, beside the post, the shark circling them for 6 s
+- **WHEN** 6.1 s pass
+- **THEN** the player is struck once for 25 damage and bleeds
+
+#### Scenario: The data is untouched
+- **GIVEN** a reef shark spawned by the island's own spawn rule
+- **WHEN** its patrol goals are drawn
+- **THEN** they are drawn round where it swims, as before, and the reef shark's data names no home range

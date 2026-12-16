@@ -59,12 +59,32 @@ Rescued balseros SHALL follow the nearest player, have their own meters (simplif
 - THEN the companion stays on the island and the left-behind flag is set
 
 ### Requirement: Found texts
-Found texts SHALL be items that open a reading panel; important ones call `DialogueService` with mode `text`. Reading restores +10 morale once.
+Found texts SHALL be items a player reads from their inventory through the text's READ use, which spends nothing and may be repeated. The host picks pages whose conditions hold for the reader (one by weight, the next unread one, or all in order, as the text says); only the reader's peer opens them, one at a time in its sign-note card. Reading restores +10 morale once a player and text in a run. A text heard at a fitting rather than read (the radio fragments on El Loco's radio, island-generation "El Loco's radio") SHALL be no item and open no panel: its entries live in the fitting's data and show on the note label, and a player's first hearing of the fitting in a stay restores the same +10 morale once. Its entries are handwritten, Spanish first in the Cuban voice with formal Spanish for official speech, name generic stations only ("la emisora oficial", "una emisora de Miami"), name no real person and quote nobody real. A lone player offline reads and hears them alike. In v2, important ones call `DialogueService` with mode `text`.
 
 #### Scenario: Reading twice
 - GIVEN a player with morale 50 and an unread found text
 - WHEN they read it twice
 - THEN their morale is 60
+
+#### Scenario: Hearing the radio twice
+- **GIVEN** one offline player with morale 50 at El Loco's powered radio
+- **WHEN** they hear two broadcasts an hour apart
+- **THEN** their morale is 60
+
+#### Scenario: The broadcasts read right
+- **GIVEN** the radio cave's broadcasts
+- **WHEN** they are checked
+- **THEN** each has Spanish and English words and a station, every station is "La emisora oficial" or "Una emisora de Miami", and no broadcast names a real station
+
+#### Scenario: Pages in order
+- **GIVEN** one offline player carrying a text of five pages read all in order
+- **WHEN** they read it and put each page away
+- **THEN** the five pages open one after another in the sign-note card and the card closes after the fifth
+
+#### Scenario: Only the reader sees it
+- **GIVEN** a host and a client whose player carries a found text
+- **WHEN** the client's player reads it
+- **THEN** the client is told its pages, the host is not, and the client's player gains the morale on the host
 
 ### Requirement: Ending flags
 NPCs, companions, routes and creatures SHALL set flags consumed by `endings-progression` (`ramon_photo`, `caridad_lamp`, `yunior_alive`, `companion_<id>_alive`, `rodriguez_deal`, `others_helped|robbed`, `almendron_a_bordo`, `almendron_hundido`, `galleguito_a_bordo`).
@@ -1383,7 +1403,7 @@ El loco de la radio SHALL be a minor NPC (no quest, no trade) who stands at the 
 - **THEN** he answers with one of his lines, in the player's language
 
 ### Requirement: La familia de Bahamas
-Rosita (`npcs/rosita.tres`), the grandmother of a Cuban family that stayed on the storm key, SHALL stand at the door of the family's house on every storm key and talk with a handwritten talk (`dialogue/rosita_talk.tres`), Spanish first in the Cuban voice with the English kept for the slang: while the hurricane is warned she warns it is coming and says where to shelter (her house or a hole dug in the dune) and to tie the raft down; while it blows she calls the party in; after it, she talks of the family and of the key. No quest, no trade; no real people. She shelters in her house and takes no harm from the storm. With exactly 1 player, offline, the lone player hears her the same way.
+Rosita (`npcs/rosita.tres`), the grandmother of a Cuban family that stayed on the storm key, SHALL stand at the door of the family's house on every storm key and talk with a handwritten talk (`dialogue/rosita_talk.tres`), Spanish first in the Cuban voice with the English kept for the slang: while the hurricane is warned she warns it is coming, says where to shelter (her house or a hole dug in the dune) and to tie the raft down, and asks for a hand tying the family's boat down, since her husband will take the party off the key in it once the storm has passed; while it blows she calls the party in; after it, she talks of the family and of the key, and of the boat: ready for them when it was tied, gone with the storm when it was not. No trade; no real people. She shelters in her house and takes no harm from the storm. With exactly 1 player, offline, the lone player hears her the same way.
 
 #### Scenario: Solo hears the warning
 - **GIVEN** one offline player who has just landed on the storm key
@@ -1394,6 +1414,11 @@ Rosita (`npcs/rosita.tres`), the grandmother of a Cuban family that stayed on th
 - **GIVEN** Rosita's talk
 - **WHEN** its lines are checked
 - **THEN** every line has Spanish and English text, holds no digits, fits four rows, and the Spanish uses the spoken contractions
+
+#### Scenario: Solo hears of the boat after the storm
+- **GIVEN** one offline player on the storm key who tied the family's boat down before the hurricane
+- **WHEN** they talk to Rosita after the hurricane has passed, until she has said each of her lines once
+- **THEN** one of her lines says her husband will take them to the last bar in the boat; had the boat been lost, one would say the storm took it
 
 ### Requirement: An NPC a chain variant leaves out
 An NPC that an island's chain variant lists as absent SHALL not stand on that island, whatever its spawn rules say: no peer places it, nobody can talk to it there, and nothing it gives on a talk (its quests, favours, lessons or gifts) starts there. On the chain's standard island it stands by its rules as before, and the variant changes nothing about it on any other island. With exactly 1 player, offline, the same holds.
@@ -1709,3 +1734,120 @@ Every shipped dialogue line and found text whose Spanish or English holds a swea
 - **GIVEN** the shipped content
 - **WHEN** every field with no clean variant is scanned
 - **THEN** none holds a swear word
+
+### Requirement: Ramón on the rocky key
+When island 3 of a run is the rocky key (`rock_colony`) instead of the first reef, Ramón SHALL stand on it as he does on the first reef: on the free dry cell beside the flotsam line (`flotsam_line`) that a player can walk to from the landing, and on no other rocky key island number. *Las nasas* SHALL work there exactly as on the first reef, with his four `nasa_de_ramon` laid in the shallows beside deep water, the reef flat or coral within 14 tiles of him, 4 apart, and a moray 2 tiles from each of the first two, all only once the favour is asked; when too few such cells fit, the traps SHALL still go down, first without the water beside them and then without the spacing. His first reef and his mangrove key keep their own placement and traps. A rocky key at island 4 and a mangrove key at island 4 have no Ramón. Solo: one player mends his trap, hauls the four and rides La Esperanza II from the rocky key.
+
+#### Scenario: Solo, the traps off the stony beach
+- **GIVEN** one offline player on a journey whose island 3 is the rocky key, who has mended Ramón's trap there
+- **WHEN** his thanks end with the ask for *Las nasas*
+- **THEN** four traps lie in the shallows within 14 tiles of him, each one a player can wade to, and two morays lie 2 tiles from two of them
+
+#### Scenario: Nobody asks on the rocky key
+- **GIVEN** a run whose island 3 is the rocky key
+- **WHEN** nobody talks to Ramón there
+- **THEN** no trap and no moray of his is laid, and the island keeps its own loot, creatures and El Loco
+
+#### Scenario: Not on island 4
+- **GIVEN** a run whose island 4 is the rocky key or the mangrove key
+- **WHEN** the island's people are placed
+- **THEN** Ramón is not among them
+
+### Requirement: Rosita and the bed
+Once the hurricane has passed, one of Rosita's chat lines SHALL offer her bed: "Si 'tán molío', acuéstense en mi cama. Duerman un día entero, que aquí nadie los apura. Mañana salen como nuevos." ("If you're worn out, lie down in my bed. Sleep a whole day, nobody's rushing you here. Tomorrow you'll leave good as new."). Once any player of the run has slept a whole day in the family's bed (the run flag `cama_familia_dormida`, set by the host and told to every peer), her talk SHALL end with "¿Ven? Un día en mi cama y parecen otros. Quédense, mijo. Aquí no hay cola, ni libreta, ni CDR. Na' más el ciclón, y ese avisa." ("See? A day in my bed and you look like other people. Stay, mijo. No lines here, no ration book, no CDR. Just the hurricane, and that one warns you first."). The invitation SHALL change nothing in the run: staying is not an ending. Solo: the one player hears the offer and, after their day in the bed, the invitation.
+
+#### Scenario: Solo, the offer and the invitation
+- **GIVEN** one offline player on the storm key after the hurricane, who has met Rosita
+- **WHEN** they talk to her until she has said each of her lines, then sleep a whole day in the bed and talk to her again
+- **THEN** her lines before included the offer, and her talk after ends with the invitation
+
+#### Scenario: Before the storm passes
+- **GIVEN** one offline player on the storm key while the hurricane is warned
+- **WHEN** they talk to Rosita
+- **THEN** none of her lines offers the bed
+
+### Requirement: El Chino hides in the mangrove's roots
+El Chino SHALL also stand on a mangrove key, either look, when the party lands there before he has stood anywhere else that run and while fewer than three companions have stood. He stands in the roots, on the free root cell nearest the hideout's anchor that a player can walk to. Where the companion lot places him is unchanged (the coast cay, island 2), so a run that met him there finds the hideout empty. He joins on a talk. Solo: one player meets him and he joins them.
+
+#### Scenario: Solo, hiding in the roots
+- **GIVEN** one offline player in a run whose companion lot did not pick El Chino
+- **WHEN** the party lands on the mangrove key as island 3
+- **THEN** El Chino stands on a root cell one cell from the hideout's anchor, and a talk with him has him join
+
+#### Scenario: Solo, met on the coast cay first
+- **GIVEN** one offline player in a run whose companion lot stood El Chino on the coast cay
+- **WHEN** the party lands on the mangrove key as island 3
+- **THEN** nobody stands at the hideout, and its stash lies there
+
+#### Scenario: Three companions already
+- **GIVEN** a run in which three companions have stood before the party reaches the mangrove key
+- **WHEN** the party lands there
+- **THEN** El Chino does not stand at the hideout
+
+#### Scenario: A client sees him
+- **GIVEN** a host and a client (with 1 player the host's own placement is the whole case)
+- **WHEN** the party lands on the mangrove key with El Chino at the hideout
+- **THEN** the client shows him at the host's position under the same node name
+
+### Requirement: A rule that stands its NPC in the roots
+A spawn rule MAY name the mangrove roots among the terrains its NPC stands on, and the host SHALL then stand the NPC on the nearest free cell of those terrains, roots included. A rule that names no terrain SHALL still stand its NPC on dry ground only, never in the roots, and a rule that names only dry terrains stands it where it stood before. Solo: the same with one player.
+
+#### Scenario: Roots named
+- **GIVEN** a generated mangrove key and a rule naming the roots beside a POI anchored in the roots
+- **WHEN** the host picks the NPC's cell
+- **THEN** it is a root cell one cell from the anchor
+
+#### Scenario: No terrain named
+- **GIVEN** the same key and a rule naming no terrain beside the same POI
+- **WHEN** the host picks the NPC's cell
+- **THEN** it is dry ground, never a root cell
+
+### Requirement: El Chino's greeting in the roots
+On the mangrove key El Chino's greeting SHALL open with a line of its own about hiding in the roots from the launch, the rest of his greeting unchanged. Anywhere else his greeting plays as before. Solo: the one player hears it.
+
+#### Scenario: Solo, the roots
+- **GIVEN** one offline player on the mangrove key with El Chino at the hideout
+- **WHEN** they talk to him for the first time
+- **THEN** his first line speaks of the roots, and his other greeting lines follow
+
+#### Scenario: Solo, the scrub
+- **GIVEN** one offline player on the coast cay with El Chino in the scrub
+- **WHEN** they talk to him for the first time
+- **THEN** his greeting opens as before
+
+### Requirement: El Chino waits crouched
+While El Chino stands waiting to be met, on the coast cay or in the roots, every peer SHALL draw him crouched, in his own look's crouch frame. His figure in the talk panel SHALL stand. Once he joins, the companion who walks with the party SHALL be drawn standing, as every companion is. This is drawing only: where he stands and what he does are unchanged. Solo: the one player sees him crouched.
+
+#### Scenario: Solo, crouched in the scrub
+- **GIVEN** one offline player on the coast cay with El Chino standing there
+- **WHEN** his figure is drawn
+- **THEN** it is his look's crouch frame, and the talk panel shows his standing frame
+
+#### Scenario: He stands up to walk
+- **GIVEN** the same player after El Chino joined them
+- **WHEN** the companion walking with the party is drawn
+- **THEN** it is drawn in his standing look
+
+### Requirement: The Special Period diary
+*El diario del Período Especial* SHALL be a handwritten found text of four pages: a teacher's diary of what her family ate in 1993 (a sixteen-hour blackout, milordo, grapefruit steak, the Chinese bicycle). A read shows the next page, and the first again after the last. One lies beside the hardwood hammock, the mangrove key's old camp, on every mangrove key the party reaches. The same with one player offline.
+
+#### Scenario: A day at a time
+- **GIVEN** one offline player at morale 40 on a mangrove key
+- **WHEN** they pick up the diary beside the hammock and read it twice
+- **THEN** the first read opens the blackout page, the second the milordo page, and their morale is 50
+
+### Requirement: The envelope of three generations
+*El sobre de tres generaciones* SHALL be a handwritten found text of five pages read all in order: letters from 1965 (Camarioca), 1980 (Mariel) and 1994 (the base), a 2017 note (wet foot, dry foot ended) and an unsent visa-lottery form, with first names only. It lies beside the keeper's house or the mangrove's hardwood hammock, each with a 40% chance on the island that reaches it, on at most one island a run. The same with one player offline.
+
+#### Scenario: Once a run
+- **GIVEN** a run whose roll comes up beside the hammock of the mangrove key on island 3
+- **WHEN** the party reaches a lighthouse key on island 4 whose roll also comes up
+- **THEN** the envelope lies only beside the hammock
+
+### Requirement: A buried companion's body
+A companion who dies ashore SHALL still lie where it fell, offering nothing, until its grave is closed; then the host SHALL take its body away, so it is gone from every peer and its badge with it. Its record keeps its fate (`DIED`) for the endings. A companion lost at sea keeps its record as it is: the washed-up body is the grave's own figure, never a companion body. Solo: the same with one player.
+
+#### Scenario: Solo, Alfredo buried
+- **GIVEN** one offline player and Alfredo dead on the sand, his body lying there
+- **WHEN** his grave closes
+- **THEN** no companion body of his stands, and his fate is still `DIED`
