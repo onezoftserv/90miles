@@ -193,7 +193,7 @@ func advance(delta: float, with_interaction: bool = true) -> void:
 		var step_intent: MoveIntent = MoveIntent.create(Vector2.ZERO, false, false, intent.interact_held) if pinned or rest_state != 0 or winded else intent
 		if heavy_hands:
 			step_intent = MoveIntent.create(step_intent.direction, false, step_intent.crouch, step_intent.interact_held)
-		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell) * _worn_speed_factor(cell), terrain.is_shaded(cell))
+		result = model.step(terrain.terrain_at(cell), terrain.current_at(cell), meters.energy, step_intent, delta, meters.speed_factor() * (heavy_factor if heavy_hands else 1.0) * _float_factor(cell) * _worn_speed_factor(cell) * _trail_factor(cell), terrain.is_shaded(cell))
 		var swimming: bool = result.movement == MovementStep.Move.SWIM or result.movement == MovementStep.Move.DIVE
 		meters.spend_energy(result.energy_spent * (swim_energy_factor if swimming else 1.0))
 		wind = StormExposure.push(climate, terrain, cell, storm_out_in_it())
@@ -307,6 +307,12 @@ func _float_factor(at: Vector2i) -> float:
 # in the water (Equipo.speed_factor; a client predicts with the worn flags the host sent).
 func _worn_speed_factor(at: Vector2i) -> float:
 	return Equipo.speed_factor(self, TerrainQuery.is_water(terrain.terrain_at(at)))
+
+
+# la-trocha-y-el-alicate: the machete's trail through the mangrove (TrochaKeeper.speed_factor; a client
+# predicts with its copy of the trail and the tool in its own hand).
+func _trail_factor(at: Vector2i) -> float:
+	return TrochaKeeper.speed_factor(self, at, terrain.terrain_at(at))
 
 
 # la-orilla (first-time player review, 2026-12-12): a swimmer who ran dry floated with the arrows held

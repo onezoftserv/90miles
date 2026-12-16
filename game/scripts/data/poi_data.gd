@@ -180,6 +180,9 @@ enum Vantage {
 ## la-onda-corta (island-generation "El Loco's radio"): the radio that stands on this POI (the radio
 ## cave's), powered by a battery the island lays near it and tuned with a hold; null, none.
 @export var radio: RadioData = null
+## la-trocha-y-el-alicate (island-generation "Nails pried from the freighter"): what a tool pries out of
+## this POI (the freighter hull's nailed deck plates: the pliers' nails); null, nothing.
+@export var pry: PryData = null
 
 @export_group("Services")
 ## Services offered; STORM_SHELTER is the only home of hurricane shelter.
