@@ -89,7 +89,7 @@ func viewer() -> int:
 func fork_line(offered: Array[StringName], locale: String) -> String:
 	var names := PackedStringArray()
 	for id: StringName in offered:
-		names.append(Journey.island_name(id, locale))
+		names.append(RumboPost.heading_name(id, locale))
 	var joined: String = names[-1] if names.size() > 0 else ""
 	if names.size() > 1:
 		joined = "%s%s%s" % [", ".join(names.slice(0, names.size() - 1)), text.line(&"rumbo_or", locale), names[-1]]
@@ -118,9 +118,10 @@ func pages_left() -> int:
 	return _pages.size()
 
 
-## Whether a fork lies ahead of the island the party is on, as the keeper has it.
+## Whether a fork lies ahead of the island the party is on, or the needle is offered (seguir-la-aguja),
+## as the keeper has it.
 func fork_ahead() -> bool:
-	return is_instance_valid(_travel) and _travel.call(&"fork_ahead")
+	return is_instance_valid(_travel) and _travel.call(&"choice_ahead")
 
 
 func _on_island_loaded(_loaded: Node) -> void:
@@ -164,7 +165,7 @@ func _tell_fork() -> void:
 	if session.off_island(viewer()):
 		return
 	var offered: Array[StringName] = []
-	offered.assign(_travel.call(&"next_offers"))
+	offered.assign(_travel.call(&"departure_choices"))
 	last_line = fork_line(offered, CoopSession.locale_of(session))
 	_pages = RouteWords.pages_of(last_line)
 	_show_page()
@@ -175,7 +176,7 @@ func _on_heading_changed(_index: int, island_id: StringName, by_peer: int) -> vo
 	if notice == null or by_peer == 0 or not is_instance_valid(session) or island_id.is_empty():
 		return
 	var locale: String = CoopSession.locale_of(session)
-	var name_of: String = Journey.island_name(island_id, locale)
+	var name_of: String = RumboPost.heading_name(island_id, locale)
 	if by_peer == viewer():
 		last_line = text.line(&"rumbo_turned_self", locale) % name_of
 	else:
@@ -190,7 +191,11 @@ func _on_heading_held() -> void:
 	if session.off_island(viewer()):
 		return
 	var locale: String = CoopSession.locale_of(session)
-	last_line = text.line(&"rumbo_held", locale) % Journey.island_name(_travel.call(&"next_heading"), locale)
+	var heading: StringName = _travel.call(&"departure_choice")
+	if heading == SecretTuning.standard().cay_layout_id:
+		last_line = text.line(&"rumbo_held_needle", locale)
+	else:
+		last_line = text.line(&"rumbo_held", locale) % Journey.island_name(heading, locale)
 	_pages.clear()
 	notice.show_line(last_line, LINE_S, HudNotice.Priority.ALERT)
 
