@@ -103,6 +103,10 @@ enum Vantage {
 @export_multiline var sign_en: String = ""
 ## How the sign is drawn: a key of StructureArtData.sign_looks, or empty for the sign board.
 @export var sign_look: StringName = &""
+## el-fallo (island-generation "A POI's sign rewards its reading"): what the host lands on a player who
+## reads the sign (IslandSign.read), each effect under its own limit (the piling's board: +5 Ánimo once a
+## run to each reader, and the run flag `pilote_leido`); empty, reading changes nothing.
+@export var sign_read_effects: Array[EffectData] = []
 
 @export_group("Palms")
 ## Min/max palms in the POI.

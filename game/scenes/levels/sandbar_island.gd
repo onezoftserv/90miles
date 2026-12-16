@@ -361,6 +361,8 @@ func _place_water_and_signs() -> void:
 		marker.line_es = data.text_es
 		marker.line_en = data.text_en
 		marker.look = data.look
+		# el-fallo: a POI's sign knows its POI, whose read effects the host lands on its reader.
+		marker.poi_id = data.poi_id
 		_session.add_child(marker)
 
 

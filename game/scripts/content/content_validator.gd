@@ -126,7 +126,23 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_take_down_word(where, data))
 		errors.append_array(_check_own_dice(where, data))
 		errors.append_array(_check_pry(where, data))
+		errors.append_array(check_sign_reads(where, data))
 		errors.append_array(check_perch_lines(where, data))
+	return errors
+
+
+# el-fallo (content-data "A POI's sign read effects"): a POI whose sign rewards its reading has a sign,
+# and no empty slot among its read effects.
+static func check_sign_reads(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData if data is PoiData else null
+	if poi == null or poi.sign_read_effects.is_empty():
+		return errors
+	if poi.sign_es.is_empty():
+		errors.append("%s: it has sign read effects but no sign (sign_es)" % where)
+	for index: int in poi.sign_read_effects.size():
+		if poi.sign_read_effects[index] == null:
+			errors.append("%s: sign_read_effects[%d] is empty" % [where, index])
 	return errors
 
 

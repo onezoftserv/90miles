@@ -101,6 +101,8 @@ static func emit(chain: ChainData, index: int, placer: PoiPlacer, catalog: Conte
 		sign_data.text_es = signed.sign_es
 		sign_data.text_en = signed.sign_en
 		sign_data.look = signed.sign_look
+		# el-fallo: the sign knows its POI, so the host can land the POI's read effects on its reader.
+		sign_data.poi_id = signed.id
 		signs.append(sign_data)
 	var shade_glyphs: String = ""
 	var pickups: Array[IslandGlyphData] = []
@@ -246,8 +248,9 @@ static func write(layout: IslandLayoutData) -> String:
 
 
 # parajes-del-arrecife: what a dressing stood, sorted by glyph: `tidepool <glyph>`, one `decor <glyph>
-# <look>`, `sign <glyph> <look> <es> <en>` (ParajeText's words) and `creature <glyph> <id>` each, and
-# `shelter <glyphs>`. None for an island as generated, whose text (and hash) stays as it was.
+# <look>`, `sign <glyph> <look> <es> <en>` (ParajeText's words; el-fallo: a POI's sign adds its POI id as a
+# fifth word) and `creature <glyph> <id>` each, and `shelter <glyphs>`. None for an island as generated,
+# whose text (and hash) stays as it was.
 static func _dressing_lines(layout: IslandLayoutData) -> PackedStringArray:
 	var lines := PackedStringArray()
 	if not layout.tide_pool_glyph.is_empty():
@@ -260,7 +263,11 @@ static func _dressing_lines(layout: IslandLayoutData) -> PackedStringArray:
 	var signs: Array[IslandSignData] = layout.signs.duplicate()
 	signs.sort_custom(func(a: IslandSignData, b: IslandSignData) -> bool: return a.glyph < b.glyph)
 	for sign_data: IslandSignData in signs:
-		lines.append("sign %s %s %s %s" % [sign_data.glyph, ParajeText.word(String(sign_data.look)), ParajeText.word(sign_data.text_es), ParajeText.word(sign_data.text_en)])
+		var sign_line: String = "sign %s %s %s %s" % [sign_data.glyph, ParajeText.word(String(sign_data.look)), ParajeText.word(sign_data.text_es), ParajeText.word(sign_data.text_en)]
+		# el-fallo: a POI's sign names its POI as a fifth word; a layout's own and a dressing's keep four.
+		if not sign_data.poi_id.is_empty():
+			sign_line += " %s" % sign_data.poi_id
+		lines.append(sign_line)
 	var creatures: Array[String] = []
 	creatures.assign(layout.creature_glyphs.keys())
 	creatures.sort()
@@ -420,13 +427,18 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 				decor[parts[0]] = StringName(parts[1])
 				continue
 			"sign":
-				if parts.size() != 4 or parts[0].length() != 1 or not allowed.contains(parts[0]):
+				if (parts.size() != 4 and parts.size() != 5) or parts[0].length() != 1 or not allowed.contains(parts[0]):
 					return null
 				var sign_data := IslandSignData.new()
 				sign_data.glyph = parts[0]
 				sign_data.look = StringName(ParajeText.unword(parts[1]))
 				sign_data.text_es = ParajeText.unword(parts[2])
 				sign_data.text_en = ParajeText.unword(parts[3])
+				# el-fallo: a fifth word names the sign's POI, which the catalog must have.
+				if parts.size() == 5:
+					if catalog.get_entry(&"pois", StringName(parts[4])) == null:
+						return null
+					sign_data.poi_id = StringName(parts[4])
 				signs.append(sign_data)
 				continue
 			"creature":
