@@ -768,6 +768,15 @@ func _step() -> void:
 		var dinghy_now := Vector3i(int(chalupa.was_left()), int(chalupa.back), int(chalupa.stolen))
 		if dinghy_now != dinghy_before:
 			_note("chalupa left %d back %d stolen %d at %s" % [dinghy_now.x, dinghy_now.y, dinghy_now.z, Vector2i(chalupa.dinghy_px / 16.0)])
+	# el-chapuzon: the patrol that stops, stepped the same way; the bot is not taught to rob the boat, so
+	# its notes count how often the boat anchors, how it ends and whether the crew saw a bot.
+	var chapuzon := Chapuzon.of(session)
+	if chapuzon != null and not chapuzon.is_queued_for_deletion():
+		var anchor_before := Vector3i(int(chapuzon.was_anchored()), int(chapuzon.over), int(chapuzon.robbed))
+		chapuzon.step(delta)
+		var anchor_now := Vector3i(int(chapuzon.was_anchored()), int(chapuzon.over), int(chapuzon.robbed))
+		if anchor_now != anchor_before:
+			_note("chapuzon anchored %d over %d robbed %d ended %s at %s" % [anchor_now.x, anchor_now.y, anchor_now.z, String(chapuzon.ending), Vector2i(chapuzon.anchor_px / 16.0) if chapuzon.was_anchored() else Vector2i(-1, -1)])
 	# el-domino: the bot never deals (it picks up only what serves its meters and its raft), so the box
 	# of dominoes only lies at camp; its note says which runs had one, and on which island.
 	if not _domino_noted and session.run_record != null and session.run_record.has_flag(DominoTuning.standard().flag):

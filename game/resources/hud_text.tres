@@ -93,6 +93,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"furl_sail": PackedStringArray("Recoger", "Furl"),
 &"grab": PackedStringArray("Agarrar", "Grab"),
 &"grab_cooler": PackedStringArray("Agarrar", "Grab"),
+&"rob_boat": PackedStringArray("Registrar", "Search"),
 &"brace": PackedStringArray("Agarrarse", "Hold on"),
 &"cast_line": PackedStringArray("Echar", "Pay out"),
 &"reel_line": PackedStringArray("Recoger", "Reel in"),
@@ -240,6 +241,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"furl_sail": PackedStringArray("la vela", "the sail"),
 &"grab": PackedStringArray("el tablón", "the plank"),
 &"grab_cooler": PackedStringArray("la nevera", "the cooler"),
+&"rob_boat": PackedStringArray("la lancha de la guardia", "the guard's boat"),
 &"brace": PackedStringArray("a las amarras", "to the lashings"),
 &"cast_line": PackedStringArray("el cordel por la popa", "the line astern"),
 &"reel_line": PackedStringArray("el cordel", "the line"),
@@ -597,7 +599,13 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"chalupa_sola_s": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l sur. Con los remos puestos.", "The guard left their dinghy alone on the shore to the south. Oars and all."),
 &"chalupa_sola_e": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l este. Con los remos puestos.", "The guard left their dinghy alone on the shore to the east. Oars and all."),
 &"chalupa_sola_w": PackedStringArray("La guardia dejó su chalupa sola en la orilla, pa'l oeste. Con los remos puestos.", "The guard left their dinghy alone on the shore to the west. Oars and all."),
-&"chalupa_vuelve": PackedStringArray("La guardia vuelve a su chalupa. Se acabó la oportunidad.", "The guard is heading back to their dinghy. The chance is gone.")
+&"chalupa_vuelve": PackedStringArray("La guardia vuelve a su chalupa. Se acabó la oportunidad.", "The guard is heading back to their dinghy. The chance is gone."),
+&"chapuzon_anchor": PackedStringArray("¡La lancha de la guardia echó el ancla! La tripulación se tiró al agua y Rodríguez se acostó en la proa a coger sol.", "The guard's boat dropped anchor! The crew jumped in the water and Rodríguez lay down on the bow to catch some sun."),
+&"chapuzon_seen": PackedStringArray("¡Capitán, hay un individuo en el agua!", "Captain, there is an individual in the water!"),
+&"chapuzon_taken": PackedStringArray("Te llevaste de la lancha una bengala y un chaleco salvavidas.", "You took a flare and a life vest off the boat."),
+&"chapuzon_full": PackedStringArray("No tienes dónde cargar lo de la lancha.", "You've got nowhere to carry the boat's things."),
+&"chapuzon_over": PackedStringArray("La tripulación subió a la lancha y levó el ancla. Se acabó el chapuzón.", "The crew climbed back aboard and weighed anchor. Swim time is over."),
+&"chapuzon_missing": PackedStringArray("Rodríguez cuenta los chalecos... y le falta uno.", "Rodríguez counts the life vests... and one is missing.")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),
