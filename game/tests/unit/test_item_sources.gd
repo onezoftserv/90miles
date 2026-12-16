@@ -476,8 +476,8 @@ func _from_routes(found: Dictionary[StringName, String]) -> void:
 
 
 # la-nevera-a-la-deriva: the floating cooler's keeper hands its set piece's `contents` over sealed in
-# the closed cooler (no other keeper reads a set piece's contents); it floats on islands 3 to 5, past
-# the bench islands.
+# the closed cooler; it floats on islands 3 to 5, past the bench islands. el-chapuzon's keeper reads its
+# piece's `contents` too (below).
 func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
 	var cooler: SetPieceData = NeveraDeriva.piece_of(_content)
 	if cooler == null:
@@ -494,6 +494,13 @@ func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
 	var domino_tuning: DominoTuning = DominoTuning.standard()
 	if domino_tuning != null and _content.has_entry(SetPieceSites.SET_PIECES, domino_tuning.piece_id):
 		_add(found, domino_tuning.item_id, "set piece %s" % domino_tuning.piece_id)
+	# el-chapuzon: the anchored boat's stern holds its piece's contents (a flare, a life vest), the
+	# swimmer's theft, islands 2 to 5.
+	var stops_tuning: ChapuzonTuning = ChapuzonTuning.standard()
+	var stops: SetPieceData = Chapuzon.piece_of(stops_tuning, _content) if stops_tuning != null else null
+	if stops != null:
+		for entry: SpawnEntryData in stops.contents:
+			_add_spawn(found, entry, "set piece %s" % stops.id)
 
 
 func _from_keepsakes(found: Dictionary[StringName, String]) -> void:

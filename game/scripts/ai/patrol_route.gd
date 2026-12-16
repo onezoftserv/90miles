@@ -32,6 +32,13 @@ extends CreatureBrain
 ##
 ## la-chalupa: players may steal a searching squad's beached dinghy (`lose_dinghy`). The squad heads back,
 ## goes aboard with no row, and the boat lands no squad again on that island (no dock, no sweep).
+##
+## el-chapuzon (guardacostas-stealth "A boat at anchor"): the patrol that stops. The island's keeper
+## (Chapuzon) may anchor a boat on its LAP (`anchor`): ANCHORED is in sight and no alert; the boat holds
+## its place, its clock stands, it sweeps nothing and keeps no water watch (its crew swims, and the keeper
+## sees for it). Smoke, noise, a flare, a seen launch or the crew's alarm (`crew_alarm`) weigh the anchor
+## first (`weigh_anchor`, back to the LAP where it stopped) and are then answered as on the lap; a squall
+## sends it to port as from any state.
 
 enum State {
 	AWAY,
@@ -41,6 +48,7 @@ enum State {
 	ALERT_SEARCH,
 	CHASE,
 	DOCKED,
+	ANCHORED,
 }
 
 ## The squad's dinghy (Creature.squad_state, synced). Append-only.
@@ -133,7 +141,7 @@ var _reported: bool = false
 
 
 func names() -> Array[StringName]:
-	return [&"AWAY", &"HORIZON", &"LAP", &"ALERT_LOCK", &"ALERT_SEARCH", &"CHASE", &"DOCKED"]
+	return [&"AWAY", &"HORIZON", &"LAP", &"ALERT_LOCK", &"ALERT_SEARCH", &"CHASE", &"DOCKED", &"ANCHORED"]
 
 
 ## True for a state in which the boat is alerting (its clock paused). Every peer reads the synced
@@ -142,9 +150,9 @@ static func is_alert_state(value: int) -> bool:
 	return value == State.ALERT_LOCK or value == State.ALERT_SEARCH or value == State.CHASE or value == State.DOCKED
 
 
-## True for a state in which the boat is in sight: its lap or an alert.
+## True for a state in which the boat is in sight: its lap, at anchor (el-chapuzon) or an alert.
 static func is_in_sight_state(value: int) -> bool:
-	return value == State.LAP or is_alert_state(value)
+	return value == State.LAP or value == State.ANCHORED or is_alert_state(value)
 
 
 ## Boat `index` of `count` on its island's loop: its clock starts that far behind boat 0's, so the
@@ -315,6 +323,9 @@ func tick(creature: Creature, world: CreatureWorld, delta: float) -> void:
 		_restart_wait_s = 0.0
 	if alerting():
 		_tick_alert(delta, weather)
+	elif state == State.ANCHORED:
+		# el-chapuzon: at anchor the boat holds its place and facing, and its clock stands.
+		pass
 	else:
 		if _patrol.passes_by:
 			_tick_pass()
@@ -473,6 +484,8 @@ func _lock_holds(weather: WeatherData) -> bool:
 # A spot of `body` (sight or water): a swimmer in deep water is chased by a boat that can chase;
 # anyone else is locked.
 func _respond(cause: StringName, body: PlayerBody) -> void:
+	# el-chapuzon: a boat at anchor weighs it first, then answers as on its lap.
+	weigh_anchor()
 	if _patrol.passes_by:
 		_report(cause, body.global_position)
 		return
@@ -487,6 +500,7 @@ func _respond(cause: StringName, body: PlayerBody) -> void:
 # when this boat has one and none is ashore on the island; with another boat's squad ashore, a sighting
 # moves that squad's last known position.
 func _raise(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
+	weigh_anchor()
 	if _patrol.passes_by:
 		_report(cause, at_px)
 		return
@@ -508,6 +522,9 @@ func _raise(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
 
 
 func _watch_water(weather: WeatherData) -> void:
+	# el-chapuzon: at anchor the crew in the water watches it, not the boat.
+	if state == State.ANCHORED:
+		return
 	for body: PlayerBody in _world.players():
 		if state == State.ALERT_LOCK or state == State.CHASE:
 			return
@@ -571,6 +588,44 @@ func _on_noise(position_px: Vector2, radius_tiles: float, _source: StringName) -
 		return
 	if _triggers.noise_heard(_creature.position / TILE, position_px / TILE, radius_tiles, true):
 		_raise(&"noise", position_px, null)
+
+
+# --- at anchor (el-chapuzon) -----------------------------------------------------------------------
+
+## Host (el-chapuzon, guardacostas-stealth "A boat at anchor"): the boat drops anchor where it stands on
+## its lap. It holds its place and facing, its clock stands (it resumes its lap where it stopped), it
+## sweeps nothing and keeps no water watch. Only from its LAP, never a boat that passes by. Returns
+## whether it anchored.
+func anchor() -> bool:
+	if _creature == null or _patrol == null or _patrol.passes_by or state != State.LAP:
+		return false
+	enter(State.ANCHORED)
+	_creature.state_id = state
+	return true
+
+
+## Host: the boat weighs anchor: back on its lap where it stopped, its crew aboard at once. Nothing when
+## it is not at anchor.
+func weigh_anchor() -> void:
+	if state != State.ANCHORED:
+		return
+	enter(State.LAP)
+	if _creature != null:
+		_creature.state_id = state
+
+
+## True while the boat is at anchor.
+func anchored() -> bool:
+	return state == State.ANCHORED
+
+
+## Host: a swimmer of the crew saw `body`: the anchor is over, and the boat answers as to any spot
+## (cause `crew`): a swimmer in deep water is chased, a player ashore brings the squad when it can.
+func crew_alarm(body: PlayerBody) -> void:
+	if state != State.ANCHORED or body == null or not is_instance_valid(body):
+		return
+	weigh_anchor()
+	spot(body, &"crew")
 
 
 # --- the chase at sea (guardacostas-capture) ------------------------------------------------------

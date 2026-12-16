@@ -309,6 +309,11 @@ func furnish(session: CoopSession) -> void:
 	# offers the squad's dinghy as a route when the squad leaves it alone. Never off the graph.
 	if not layout.off_graph:
 		Chalupa.furnish(session, layout.chain_family, journey_index)
+	# el-chapuzon (island-generation "The patrol that stops"): on an island whose patrol lands squads,
+	# from island 2, when its set piece rolls there (one stay in four; anchored once a run), its keeper,
+	# which anchors the boat on a morning lap while its crew swims round it. Never off the graph.
+	if not layout.off_graph:
+		Chapuzon.furnish(session, built, layout.chain_family, journey_index)
 	# el-domino (survival-meters "A night at the dominoes table"): the dominoes' game on every island, on
 	# every peer, whatever island the box was carried to (its box is laid by the host in place_pickups).
 	DominoNight.furnish(session)

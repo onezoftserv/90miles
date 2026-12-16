@@ -87,7 +87,8 @@ func test_the_states_are_in_order_and_named() -> void:
 	assert_eq(PatrolRoute.State.ALERT_SEARCH, 4)
 	assert_eq(PatrolRoute.State.CHASE, 5, "guardacostas-capture appends its states")
 	assert_eq(PatrolRoute.State.DOCKED, 6)
-	assert_eq(brain.names(), [&"AWAY", &"HORIZON", &"LAP", &"ALERT_LOCK", &"ALERT_SEARCH", &"CHASE", &"DOCKED"] as Array[StringName])
+	assert_eq(PatrolRoute.State.ANCHORED, 7, "el-chapuzon appends its state")
+	assert_eq(brain.names(), [&"AWAY", &"HORIZON", &"LAP", &"ALERT_LOCK", &"ALERT_SEARCH", &"CHASE", &"DOCKED", &"ANCHORED"] as Array[StringName])
 
 
 func test_the_clock_gives_horizon_lap_and_away_and_the_boat_is_dark_off_its_lap() -> void:

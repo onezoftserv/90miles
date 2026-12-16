@@ -8,7 +8,7 @@ extends RefCounted
 ## - In sight (LAP, ALERT_LOCK, ALERT_SEARCH, CHASE): motor_high_db within motor_near_tiles of the
 ##   view, falling steadily in dB to motor_far_db at motor_far_tiles, then fading to silence at
 ##   twice that.
-## - AWAY and DOCKED: silent.
+## - AWAY and DOCKED: silent; el-chapuzon: ANCHORED too (the engine is off while the crew swims).
 
 
 static func level(state: int, clock_s: float, warning_s: float, distance_tiles: float, bank: SoundBank) -> float:

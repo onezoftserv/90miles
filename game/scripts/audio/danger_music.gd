@@ -171,7 +171,7 @@ static func boat_level(boat_state: int, squad_state: int, clock_s: float, warnin
 	match boat_state:
 		PatrolRoute.State.HORIZON:
 			return numbers.patrol_horizon_level * clampf(clock_s / warning_s, 0.0, 1.0) if warning_s > 0.0 else 0.0
-		PatrolRoute.State.LAP, PatrolRoute.State.ALERT_LOCK, PatrolRoute.State.ALERT_SEARCH, PatrolRoute.State.CHASE, PatrolRoute.State.DOCKED:
+		PatrolRoute.State.LAP, PatrolRoute.State.ANCHORED, PatrolRoute.State.ALERT_LOCK, PatrolRoute.State.ALERT_SEARCH, PatrolRoute.State.CHASE, PatrolRoute.State.DOCKED:
 			return clampf(inverse_lerp(numbers.patrol_far_tiles, numbers.patrol_near_tiles, distance_tiles), 0.0, 1.0)
 	return 0.0
 
