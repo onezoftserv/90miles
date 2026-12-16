@@ -22,8 +22,6 @@ extends GutTest
 ## Items with no source yet, each with the change it waits on. An entry that has a source now, or
 ## names no item, fails test_waits_on_is_current, so this list only ever shrinks.
 const WAITS_ON: Dictionary[StringName, String] = {
-	# Water with no system to give it.
-	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
 	# worn item with nothing to do would be a promise the game does not keep.
 }
@@ -94,6 +92,9 @@ func test_every_item_has_a_source_or_waits_on_a_change() -> void:
 
 
 func test_waits_on_is_current() -> void:
+	if WAITS_ON.is_empty():
+		pass_test("no item waits on a change (agua-de-mar gave the last, the seawater cup, a source)")
+		return
 	for item_id: StringName in WAITS_ON:
 		assert_true(_content.has_entry(ITEMS, item_id), "WAITS_ON names %s, which is no item" % item_id)
 		assert_false(_source.has(item_id), "%s has a source now (%s): take it off WAITS_ON" % [item_id, _source.get(item_id, "")])
@@ -509,6 +510,9 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 				_add(found, food.tangled_id, "the %s thrown" % item_id)
 			if item.capabilities.has(DataEnums.Capability.LINE_FISH):
 				_add(found, troll.landed_item, "trolled with the %s" % item_id)
+			# agua-de-mar: a container in hand in the wading water fills a seawater cup.
+			if food.scoop_container_ids.has(item_id):
+				_add(found, food.scoop_item_id, "the sea, into the %s" % item_id)
 			if item_id == food.tangled_id:
 				_add(found, food.untangled_id, "untangled")
 			if item_id == jaba.bundle_item_id:
