@@ -11,3 +11,5 @@ navigator_capabilities = Array[int]([14, 15])
 wrong_wind_factor = 3.0
 warn_share = 0.6
 overshoot_energy = 30.0
+stream_tiles_per_s = 1.0
+stream_bands = Array[int]([1, 2])

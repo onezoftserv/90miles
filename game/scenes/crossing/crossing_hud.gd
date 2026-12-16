@@ -266,6 +266,9 @@ func current_line(locale: String = Habla.locale) -> String:
 		var opening: String = EstrechoTuning.standard().opening_line(now, locale, crossing.lamp_lit, fisherman != null)
 		if not opening.is_empty():
 			return opening
+	# la-corriente: the Gulf Stream's line as a mid or far crossing in it starts.
+	if crossing.in_stream and now < text.stream_line_s:
+		return HudText.pick(text.stream_opening, locale)
 	# el-guardacostas: the cutter's warning, its loudhailer and how its pass ended (its window holds no
 	# other beat).
 	var cutter_line: String = crossing.cutter.line_for(crossing, locale)

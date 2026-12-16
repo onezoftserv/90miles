@@ -122,6 +122,9 @@ var fe: FalseShore = FalseShore.new()
 var cutter: CrossingCutter = CrossingCutter.new()
 ## el-estrecho: true once this crossing rides the Strait's current (the final crossing, plan known).
 var in_strait: bool = false
+## la-corriente: true once this crossing rides the Gulf Stream (one that leaves a mid or far island,
+## plan known, its vessel given the push).
+var in_stream: bool = false
 ## la-farera: true once this crossing rides a Strait lit by Caridad's lamp (the run flag
 ## EstrechoTuning.beam_flag, read from this peer's copy of the run's flags as the Strait starts).
 var lamp_lit: bool = false
@@ -355,17 +358,25 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 		var fitted_look := RaftFittingsLook.create()
 		fitted_look.z_index = -19
 		add_child(fitted_look)
-	# el-estrecho: the host and a joiner know the plan now; a client when it arrives (receive_plan).
+	# el-estrecho, la-corriente: the host and a joiner know the plan now; a client when it arrives
+	# (receive_plan).
 	enter_strait()
 
 
+## Where a crossing enters its current, once the plan is known. Every peer works it out; nothing is
+## sent. Once.
 ## el-estrecho (crossing "The Strait"): on the final crossing (the session's island keeper says so, as
-## it does for the false lights), once the plan is known, the vessel rides the Strait's current: its
-## route becomes a copy with the Gulf Stream's push. Every peer works it out; nothing is sent. Once.
-## la-farera: with Caridad's lamp lit this run (the host's run flags, mirrored to every client and a
-## joiner), the push is eased (EstrechoPass.strait_route) and the beam is drawn (FaroBeamView).
+## it does for the false lights), the vessel rides the Strait's current: its route becomes a copy with
+## the Gulf Stream's push. la-farera: with Caridad's lamp lit this run (the host's run flags, mirrored
+## to every client and a joiner), the push is eased (EstrechoPass.strait_route) and the beam is drawn
+## (FaroBeamView).
+## la-corriente (crossing "The Gulf Stream on mid and far crossings"): any other crossing enters the
+## Stream (`_enter_stream`).
 func enter_strait() -> void:
-	if in_strait or plan == null or route == null or not fe.is_final(self):
+	if in_strait or in_stream or plan == null or route == null:
+		return
+	if not fe.is_final(self):
+		_enter_stream()
 		return
 	in_strait = true
 	var estrecho := EstrechoTuning.standard()
@@ -374,6 +385,20 @@ func enter_strait() -> void:
 	route = EstrechoPass.strait_route(route, estrecho, lamp_lit)
 	if lamp_lit and get_node_or_null(NodePath(String(FaroBeamView.NODE_NAME))) == null:
 		add_child(FaroBeamView.create(estrecho))
+
+
+## la-corriente: a crossing that leaves an island of one of DriftTuning.stream_bands (the band the
+## session's island keeper answers by method, as conditions ask it: ConditionCheck.distance_band_of,
+## so a crossing never names the keeper's class; none with no keeper) gives its vessel the Stream's
+## push when it has less current of its own (CrossingDrift.with_current). Swimmers' routes and routes
+## with as much current or more keep their own and are never `in_stream`.
+func _enter_stream() -> void:
+	var push: float = drift.tuning.stream_push(ConditionCheck.distance_band_of(self))
+	var given: RouteData = CrossingDrift.with_current(route, push)
+	if given == route:
+		return
+	route = given
+	in_stream = true
 
 
 func peers() -> Array[int]:

@@ -24,8 +24,23 @@ const PATH: String = "res://resources/drift_tuning.tres"
 @export var warn_share: float = 0.6
 ## Energy every living rider loses when the vessel is carried past the next island (overshoot).
 @export var overshoot_energy: float = 30.0
+## la-corriente (crossing "The Gulf Stream on mid and far crossings"): the Gulf Stream's push, tiles a
+## second east, given to a vessel with less current of its own on a crossing that leaves an island of
+## one of `stream_bands` (the island's chain's distance band; a drawn island is the coast). The final
+## crossing rides the Strait's own (EstrechoTuning).
+@export var stream_tiles_per_s: float = 1.0
+@export var stream_bands: Array[DataEnums.DistanceBand] = [DataEnums.DistanceBand.MID, DataEnums.DistanceBand.FAR]
 
 static var _standard: DriftTuning = null
+
+
+## la-corriente: the Stream's push on a crossing that leaves an island of `band` (a
+## DataEnums.DistanceBand, or -1 for none): `stream_tiles_per_s` for one of `stream_bands`, else 0.
+func stream_push(band: int) -> float:
+	for listed: DataEnums.DistanceBand in stream_bands:
+		if int(listed) == band:
+			return maxf(stream_tiles_per_s, 0.0)
+	return 0.0
 
 
 ## The game's tuning, loaded once.
