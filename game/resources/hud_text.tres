@@ -66,6 +66,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"fogon_eat": PackedStringArray("Comer del caldero:", "Eat from the pot:"),
 &"catch_creature": PackedStringArray("Atrapar", "Catch"),
 &"catch_creature_tool": PackedStringArray("Enredar", "Snare"),
+&"trap_rat": PackedStringArray("Tapar con el caldero", "Trap under the pot"),
 &"climb_aboard": PackedStringArray("Subir", "Climb"),
 &"climb_palm": PackedStringArray("Trepar", "Climb"),
 &"carry_heavy": PackedStringArray("Cargar", "Haul"),
