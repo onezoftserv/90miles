@@ -47,6 +47,16 @@ static func fits(piece: SetPieceData, chain: ChainData) -> bool:
 	return placed and (piece.distance_bands.is_empty() or piece.distance_bands.has(chain.distance_band))
 
 
+## la-humareda (content-data "A set piece's place filters"): whether `piece`, read by the island's own
+## family instead of its chain, may stand on an island of `family` (a layout's `chain_family`, which a
+## drawn island has too): the family among the piece's families (an empty list, any family). Its chain
+## ids and bands are not read.
+static func fits_family(piece: SetPieceData, family: DataEnums.ChainFamily) -> bool:
+	if piece == null:
+		return false
+	return piece.chain_families.is_empty() or piece.chain_families.has(family)
+
+
 ## Tests: `id` stands (`stands` true) or not, whatever the dice, until `unpin_all` or `hold_off`.
 static func pin(id: StringName, stands: bool) -> void:
 	_pins[id] = stands

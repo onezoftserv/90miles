@@ -746,6 +746,17 @@ func _step() -> void:
 		if _contests.get(contest.get_instance_id(), Vector2i.ZERO) != contest_counts:
 			_note("contest aired %d won %d" % [contest_counts.x, contest_counts.y])
 		_contests[contest.get_instance_id()] = contest_counts
+	# la-humareda: someone else's signal fire, stepped the same way, its fire burning down with the bot's
+	# own; the bot never puts it out, and launches whenever no boat sees it (a squad out for the fire).
+	var humareda := Humareda.of(session)
+	if humareda != null and not humareda.is_queued_for_deletion():
+		var humo_before := Vector4i(int(humareda.was_lit()), int(humareda.busy), int(humareda.went_unseen), humareda.hurried)
+		humareda.step(delta)
+		var humo_now := Vector4i(int(humareda.was_lit()), int(humareda.busy), int(humareda.went_unseen), humareda.hurried)
+		if humo_before.x == 0 and humo_now.x == 1 and humareda.fire != null:
+			_bot_fires.append(humareda.fire)
+		if humo_now != humo_before:
+			_note("humareda lit %d busy %d unseen %d hurried %d at %s" % [humo_now.x, humo_now.y, humo_now.z, humo_now.w, Vector2i(humareda.fire_px / 16.0)])
 	# la-cama: the rest keeper, stepped the same way while a bot lies in the family's bed (no other rule
 	# rests, so every other stay steps as before).
 	_step_bed_rest(delta)

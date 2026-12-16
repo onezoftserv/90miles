@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HumaredaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/humareda_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"others_fire"
+flag = &"set_piece:others_fire:lit"
+light_after_s = Vector2(30, 90)
+draw_after_s = 45.0
+burn_s = 420.0
+sea_tiles = 2.0
+unseen_beyond_tiles = 12.0

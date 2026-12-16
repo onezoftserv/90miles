@@ -121,6 +121,8 @@ var _sweep_due: bool = false
 var _swept: bool = false
 # Why the boat docked (its alert's cause): a sweep's squad combs the hiding places.
 var _dock_cause: StringName = &""
+# la-humareda: where the alert it docked for was raised (a smoke alert's fire), in pixels.
+var _dock_px: Vector2 = Vector2.INF
 # la-lancha-de-las-seis: a boat that passes by missed this pass (entered or back from port inside its
 # lap), and whether it already reported in this pass.
 var _pass_missed: bool = false
@@ -668,6 +670,18 @@ func squad_leaving() -> bool:
 	return _leaving
 
 
+## la-humareda (guardacostas-stealth "The guard busy at someone else's fire"): the cause of the alert
+## this boat last docked for (`smoke`, `launch`, `sweep`...), empty before its first dock.
+func dock_cause() -> StringName:
+	return _dock_cause
+
+
+## la-humareda: where the alert this boat last docked for was raised, in pixels (a smoke alert's fire);
+## Vector2.INF before its first dock.
+func dock_point_px() -> Vector2:
+	return _dock_px
+
+
 ## The landing cell of the squad's dinghy.
 func landing_cell() -> Vector2i:
 	return _creature.landing if _creature != null else SquadPlan.NO_CELL
@@ -746,6 +760,7 @@ func _dock(cause: StringName, at_px: Vector2, target: PlayerBody) -> void:
 	soldiers.clear()
 	seated.clear()
 	_dock_cause = cause
+	_dock_px = at_px
 	_pending_last_known = SquadPlan.NO_CELL if cause == &"smoke" or cause == &"sweep" else CreatureNav.cell_of(at_px)
 	var boat: Vector2 = _creature.position / TILE
 	_creature.landing = SquadPlan.landing_cell(boat, _world.terrain.cells)

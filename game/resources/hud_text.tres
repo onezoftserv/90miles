@@ -559,7 +559,14 @@ lines = Dictionary[StringName, PackedStringArray]({
 &"onda_corta_muerto": PackedStringArray("El radio 'tá muerto: no tiene corriente. Hay una batería de camión ahí mismo, en la cueva; arrímala.", "The radio is dead: no power. There's a truck battery right there in the cave; bring it over."),
 &"onda_corta_ruido": PackedStringArray("Na' más que ruido. Dale un rato, que cada hora coge algo.", "Nothing but static. Give it a while: it catches something about every hour."),
 &"onda_corta_nada": PackedStringArray("Ya no coge na' más. Puro ruido.", "It doesn't pick up anything else. Just static."),
-&"onda_corta_viva": PackedStringArray("El Loco, desde la cueva: «¡Corriente! ¿Ves? Loco no: sin batería.»", "El Loco, from the cave: \"Power! See? Not crazy: out of battery.\"")
+&"onda_corta_viva": PackedStringArray("El Loco, desde la cueva: «¡Corriente! ¿Ves? Loco no: sin batería.»", "El Loco, from the cave: \"Power! See? Not crazy: out of battery.\""),
+&"humareda_lit_n": PackedStringArray("¡Humo pa'l norte! Alguien prendió una candela en la punta y eso trae a la guardia.", "Smoke to the north! Someone lit a fire out on the point, and that will bring the guard."),
+&"humareda_lit_s": PackedStringArray("¡Humo pa'l sur! Alguien prendió una candela en la punta y eso trae a la guardia.", "Smoke to the south! Someone lit a fire out on the point, and that will bring the guard."),
+&"humareda_lit_e": PackedStringArray("¡Humo pa'l este! Alguien prendió una candela en la punta y eso trae a la guardia.", "Smoke to the east! Someone lit a fire out on the point, and that will bring the guard."),
+&"humareda_lit_w": PackedStringArray("¡Humo pa'l oeste! Alguien prendió una candela en la punta y eso trae a la guardia.", "Smoke to the west! Someone lit a fire out on the point, and that will bring the guard."),
+&"humareda_busy": PackedStringArray("La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar.", "The guard is coming to search the fire. While they look over there, nobody's watching the sea."),
+&"humareda_watching": PackedStringArray("La guardia volvió a la lancha: ya miran el mar otra vez.", "The guard is back on the launch, watching the sea again."),
+&"humareda_unseen": PackedStringArray("La candela de la punta se apagó antes de que la vieran.", "The fire on the point went out before anyone saw it.")
 })
 joy_buttons = Dictionary[int, PackedStringArray]({
 0: PackedStringArray("A", "A"),

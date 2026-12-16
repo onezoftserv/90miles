@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Alguien prendió una candela en la punta y se fue. La humareda trae a la guardia: o la apagan a tiempo, o aprovechan que miran pa'llá."
+description_en = "Someone lit a fire out on the point and left. Its smoke brings the guard: put it out in time, or make use of them looking that way."
+chain_families = Array[int]([0, 1, 2, 3, 4])
+min_island = 2
+chance = 0.2
+placement = 4
+id = &"others_fire"
+name_es = "La humareda"
+name_en = "Someone else's fire"

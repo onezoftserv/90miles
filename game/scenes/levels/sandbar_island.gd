@@ -298,6 +298,12 @@ func furnish(session: CoopSession) -> void:
 	# Never off the graph (the secret cay).
 	if not layout.off_graph:
 		NeveraDeriva.furnish(session, built, journey_index, _chain_data(), spawner)
+	# la-humareda (island-generation "Someone else's signal fire"): on an island whose patrol lands
+	# squads, from island 2, when its set piece rolls there (one stay in five; lit once a run), its
+	# keeper, which lights it on the far point from the host. After the creatures, so the host can
+	# bring the patrol sooner. Never off the graph (the secret cay).
+	if not layout.off_graph:
+		Humareda.furnish(session, layout.chain_family, built.size, built.raft_site, journey_index)
 	_weather_id = WeatherManager.weather_id()
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	WeatherManager.phase_changed.connect(_on_phase_changed)
