@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/nevera.png" id="icon"]
+
+[resource]
+script = ExtResource("1_item")
+description_es = "Una nevera de playa de los turistas, con su tapa y su asa. Vacía: alguien cargó hasta con el hielo. Ponla en el suelo y ábrela, échale hasta cuatro cosas de las que llevas y ciérrala: ni la gaviota ni el cangrejo te la abren, flota si se va al agua y lo de comer aguanta el doble."
+description_en = "The tourists' beach cooler, lid and handle and all. Empty: somebody even took the ice. Set it down and open it, put up to four of the things you carry inside and close it: no gull or crab can open it, it floats if it goes in the water, and food keeps twice as long."
+sprite = ExtResource("icon")
+category = 4
+tags = Array[int]([9])
+short_name_es = "nevera"
+short_name_en = "cooler"
+weight = 2.0
+spawn_weight = 0.0
+kept_overboard = true
+id = &"nevera"
+name_es = "Nevera vacía"
+name_en = "Empty cooler"

@@ -58,7 +58,7 @@ var starters_missed: Array[StringName] = []
 # Cell index -> true for every marker and piece.
 var _taken: Dictionary[int, bool] = {}
 # las-plumas: the loot rows marked `laid_last` of each placed POI, then of each starter, in placing
-# order: {entry, poi_id, anchor}. Laid by `place_last`.
+# order: {entry, poi_id, anchor, index (its place in the POI's loot)}. Laid by `place_last`.
 var _last_rows: Array[Dictionary] = []
 # el-escondite: the island's POIs marked `placed_last`, in the chain's order, waiting for
 # `place_last_pois`: {poi, required}.
@@ -767,18 +767,38 @@ func place_last_pois(rng: RandomNumberGenerator) -> void:
 ## order. Each goes round its POI's anchor by its own rules, on cells nothing else holds; what fits is
 ## laid, and a row never adds a failure. The generator calls it last, after the starters, with the
 ## pick-ups' dice (which nothing draws from after the ambient rows), so these rows move no POI,
-## starter, pick-up or route an island already had.
+## starter, pick-up or route an island already had. la-nevera: a row with dice of its own
+## (`own_dice`, the tour boat's cooler) goes down after all of them, from its own seed, so it moves
+## no other row laid last either.
 func place_last(rng: RandomNumberGenerator) -> void:
+	var own: Array[Dictionary] = []
 	for row: Dictionary in _last_rows:
-		var laid: Dictionary = _lay_entry(row["entry"], row["poi_id"], row["anchor"], false, _taken, rng)
+		var entry: SpawnEntryData = row["entry"]
+		if entry.own_dice:
+			own.append(row)
+			continue
+		var laid: Dictionary = _lay_entry(entry, row["poi_id"], row["anchor"], false, _taken, rng)
 		pickups.append_array(laid["pickups"])
+	for row: Dictionary in own:
+		var laid: Dictionary = _lay_entry(row["entry"], row["poi_id"], row["anchor"], false, _taken, own_dice(rng.seed, row["poi_id"], row["index"]))
+		pickups.append_array(laid["pickups"])
+
+
+## la-nevera: the dice of a row laid last on its own (`SpawnEntryData.own_dice`): from the island's
+## pick-up seed, its POI and its place among that POI's rows (`IslandSeeds.row_seed`), so no other
+## row's draw moves it.
+static func own_dice(pickups_seed: int, poi_id: StringName, index: int) -> RandomNumberGenerator:
+	var dice := RandomNumberGenerator.new()
+	dice.seed = IslandSeeds.row_seed(pickups_seed, poi_id, index)
+	return dice
 
 
 # las-plumas: keeps a POI's rows laid last, once it stands, for `place_last`.
 func _keep_last_rows(poi: PoiData, anchor: Vector2i) -> void:
-	for entry: SpawnEntryData in poi.loot:
-		if entry.laid_last:
-			_last_rows.append({"entry": entry, "poi_id": poi.id, "anchor": anchor})
+	for index: int in poi.loot.size():
+		var entry: SpawnEntryData = poi.loot[index]
+		if entry != null and entry.laid_last:
+			_last_rows.append({"entry": entry, "poi_id": poi.id, "anchor": anchor, "index": index})
 
 
 ## los-remos: the island's own placed POI `poi_id` ({id, anchor, centre}), or {} when it placed none.
