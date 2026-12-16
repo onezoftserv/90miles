@@ -312,7 +312,7 @@ Off-graph handmade layouts (today only the secret cay) skip this table: they pla
 
 Scripted mini-situations the generator can drop onto any island, max one per island:
 
-- **The floating cooler:** a sealed cooler drifting 6 tiles out, full of food and one beer. Sharks are circling it.
+- **The floating cooler:** a sealed cooler drifting 6 tiles out, full of food and one beer. Sharks are circling it. Built by `la-nevera-a-la-deriva` (2026-12-16): set piece 1 below.
 - **The other raft:** a raft of 3 NPC balseros beached and arguing. They need a mechanic; you need their tubes.
 - **The patrol dinghy:** a guardacostas dinghy left unattended on the beach while the squad searches. Steal it (escape route, but Rodríguez remembers).
 - **The signal fire someone else lit:** a fire on the far point is already drawing a patrol. Put it out or use the distraction.
@@ -365,7 +365,7 @@ The first variant shipped is the lighthouse's **dark lighthouse** (`apagado`, we
 
 | # | Set piece | Where | What happens |
 | --- | --- | --- | --- |
-| 1 | The floating cooler | Any | A sealed cooler 6 tiles out, sharks circling |
+| 1 | The floating cooler | Mid and far islands, 20% | A sealed cooler 6 tiles out, sharks circling. Built by `la-nevera-a-la-deriva` (2026-12-16) on the generated islands of the mid and far bands (the reef, the mangrove, the rocky key, the lighthouse key, the storm key and the shipwreck reef; never the drawn islands, the final bar or the secret cay), on one stay in five (its own dice; never at run seed 0), until a run takes it: about half the runs meet it. The closed tourists' cooler floats on a deep cell 6 tiles (Chebyshev) from the nearest land, chosen on its own dice from the island as built (7, 5 then 8 tiles when no cell lies at 6; all 600 islands probed, 100 of each chain as drawn, had one at 6), the same on every peer with nothing sent, bobbing with a ring of foam. The host spawns two reef sharks 2–3 tiles from it and off the shore, after the island's own creatures, each posted at the cooler with a home range of 4 tiles of its own (`Creature.home_range_tiles`); they are reef sharks otherwise, striking a swimmer who bleeds or tires, and they stay after it is gone. A player within 10 tiles reads «Allá afuera flota una nevera cerrada... y hay aletas dándole la vuelta.» once a stay. A swimmer beside it holds *Agarrar la nevera* 1 s: the closed cooler (`nevera_cerrada`, `la-nevera`) goes into their strip sealed with 2 cans of carne rusa, 2 salted fish, a compota and a can of beer (4.4 in all), the run flag `set_piece:floating_cooler:agarrar` is set and it is gone on every peer; with no free slot or over the carry limit nothing is taken and they read «No tienes dónde cargar la nevera.». The beer (`cerveza`, ITEMS) is drunk in 1.5 s: thirst +5 that goes again a minute later, and +10 Ánimo to every player within 3 tiles. The run bot never swims out for it |
 | 2 | The other raft | Any beach | 3 NPC balseros need a mechanic; you need their tubes |
 | 3 | The patrol dinghy | Coast | Unattended during a squad search; steal it, Rodríguez remembers |
 | 4 | Someone else's signal fire | Any | A fire on the far point already drawing a patrol |

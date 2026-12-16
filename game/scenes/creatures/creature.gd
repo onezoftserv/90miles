@@ -28,6 +28,10 @@ var world: CreatureWorld = null
 var carried: Dictionary[StringName, int] = {}
 ## Where it lives (a gull's palm).
 var nest: Vector2 = Vector2.ZERO
+## la-nevera-a-la-deriva (creatures-ai "A home range given by a set piece"), host: a home range of its
+## own round `nest`, in tiles, given by the set piece that spawned it (the floating cooler's sharks);
+## 0 keeps its data's (`prowl_tiles`). Read through `prowl_range`.
+var home_range_tiles: float = 0.0
 ## Synced: where it faces, and the brain's state.
 var facing: Vector2 = Vector2.DOWN
 var state_id: int = 0
@@ -198,6 +202,14 @@ func view() -> PatrolView:
 
 func cell() -> Vector2i:
 	return CreatureNav.cell_of(position)
+
+
+## la-nevera-a-la-deriva: the home range its machine keeps round `nest`, in tiles: its own when a set
+## piece gave it one, else its data's `prowl_tiles` (0: none).
+func prowl_range() -> float:
+	if home_range_tiles > 0.0:
+		return home_range_tiles
+	return data.prowl_tiles if data != null else 0.0
 
 
 ## True for a creature that leaves by itself after its lifetime (the crossing's shark) or rides

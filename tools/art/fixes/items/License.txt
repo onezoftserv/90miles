@@ -119,3 +119,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: azucar.png (a brown paper cartucho, its cone rolled tight, with a white heap of sugar showing at its open top), milordo.png (a white teacup with a blue band and a handle, the pale gold sugar water in it, on a pale blue saucer). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas beer can icon (la-nevera-a-la-deriva)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cerveza.png (a tall gold can with no lettering: a silver lid with a grey pull tab standing on it, grey rims, a red band round its middle and its right side in shadow). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

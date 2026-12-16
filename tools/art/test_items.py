@@ -183,10 +183,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # in red inside), hand drawn, 135 -> 136.
         # 2026-12-16, el-milordo: the sugar (a brown paper cartucho heaped white) and the milordo (a
         # white teacup with a blue band on its saucer), hand drawn, 136 -> 138.
+        # 2026-12-16, la-nevera-a-la-deriva: the can of beer (a tall gold can, a red band, the
+        # pull tab), hand drawn, 138 -> 139.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 138)
-        self.assertEqual(len(set(ids)), 138)
+        self.assertEqual(len(ids), 139)
+        self.assertEqual(len(set(ids)), 139)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

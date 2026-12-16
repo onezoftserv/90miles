@@ -11,6 +11,8 @@ extends CreatureBrain
 ## reef shark names: ALONE among its strike conditions (no company within `alone_radius_tiles`), a
 ## NOISE → FLEE counter (a noise that reaches it sends it off for the counter's duration, from everyone)
 ## and a home range (`prowl_tiles`: its patrol goals are drawn round its post).
+## la-nevera-a-la-deriva: a home range of the creature's own, given by the set piece that spawned it
+## (the floating cooler's sharks), takes the data's place (`Creature.prowl_range`).
 
 enum State {
 	PATROL,
@@ -297,19 +299,19 @@ func _reachable(creature: Creature, world: CreatureWorld, body: PlayerBody, limi
 		return false
 	if creature.position.distance_to(body.global_position) > limit_px:
 		return false
-	return creature.data.prowl_tiles <= 0.0 or _swims_to(creature, world, cell)
+	return creature.prowl_range() <= 0.0 or _swims_to(creature, world, cell)
 
 
-# la-desembocadura: with a home range (`prowl_tiles`), the goals are drawn round its post (`nest`)
+# la-desembocadura: with a home range (`prowl_range`), the goals are drawn round its post (`nest`)
 # within that range, and only where it can swim, so it keeps to its river; otherwise round where it
 # swims, as ever.
 func _choose_goal(creature: Creature, world: CreatureWorld, grid: AStarGrid2D) -> bool:
 	var here := CreatureNav.cell_of(creature.position)
 	var reach: int = PATROL_RANGE_TILES
-	var home: bool = creature.data.prowl_tiles > 0.0
+	var home: bool = creature.prowl_range() > 0.0
 	if home:
 		here = CreatureNav.cell_of(creature.nest)
-		reach = floori(creature.data.prowl_tiles)
+		reach = floori(creature.prowl_range())
 	for i: int in PATROL_TRIES:
 		var offset := Vector2i(world.rng.randi_range(-reach, reach), world.rng.randi_range(-reach, reach))
 		if CreatureNav.is_open(grid, here + offset) and (not home or _swims_to(creature, world, here + offset)):
