@@ -10,6 +10,8 @@ extends RefCounted
 const SEED_SALT: int = 0x7f1d5
 const MIN_WALK_TILES: int = 10
 const APART_TILES: int = 8
+## el-almendron-flotante: the salt of a beached carrier's find.
+const BEACHED_SALT: int = 0x2a1d0
 const WATER: Array[DataEnums.Terrain] = [DataEnums.Terrain.DEEP, DataEnums.Terrain.SHALLOWS, DataEnums.Terrain.BRACKISH]
 
 
@@ -67,6 +69,21 @@ static func laid_by_island(layout: IslandLayoutData, catalog: ContentCatalog = n
 
 ## The land cells a player can walk to from the landing, at least MIN_WALK_TILES steps from it, in
 ## reading order; cells where the layout lays a pick-up are left out.
+## el-almendron-flotante, host: lays `units` of `item_id` on a free cell of `built` as a route's find
+## (the same cells `furnish` uses), drawn on a stream of its own so it never lands on the cell the
+## island's first find took. Null when the island has no free cell or the item is unknown.
+static func lay_one(session: CoopSession, built: IslandLayout, layout: IslandLayoutData, journey_index: int, item_id: StringName, units: int) -> WorldItem:
+	if session == null or built == null or layout == null or not session.multiplayer.is_server() or units <= 0:
+		return null
+	var free: Array[Vector2i] = cells(built)
+	if free.is_empty():
+		return null
+	var rng := RandomNumberGenerator.new()
+	rng.seed = BuriedCaches.layout_seed(layout, journey_index) ^ SEED_SALT ^ BEACHED_SALT
+	var cell: Vector2i = free[rng.randi_range(0, free.size() - 1)]
+	return session.spawn_pickup(item_id, units, IslandLayout.cell_center(cell))
+
+
 static func cells(built: IslandLayout) -> Array[Vector2i]:
 	var found: Array[Vector2i] = []
 	var landing: Array[Vector2i] = built.landing_cells()

@@ -755,6 +755,34 @@ func _beached_stove() -> Dictionary:
 	return best.stove if best != null else {}
 
 
+# el-almendron-flotante, host: every tended carrier that ended its crossing whole and beaches on
+# arrival (RouteData.beached_on_arrival) is offered on `fresh` (IslandRoutes.grant, which every peer
+# and a joiner hear), floating on the shore water nearest the raft site (the solo spawn on an island
+# with none), freed and with every care step but its last in; one unit of each item of that last step
+# is laid on the island. Nothing when the island already offers the route (its own car stands) or
+# refuses it (the journey's last island), or when the carrier sank, was carried past the island, or
+# the landing is a capture's.
+func _beach_carriers(fresh: SandbarIsland) -> void:
+	var routes := session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	if routes == null or fresh.built == null:
+		return
+	var done: Dictionary[StringName, bool] = {}
+	for result: CrossingResult in _results:
+		var route := GameState.content.get_entry(&"routes", result.route_id) as RouteData
+		if route == null or not route.beached_on_arrival or done.has(route.id) or route.care_steps.is_empty():
+			continue
+		if result.broken or result.integrity <= 0.0 or result.caught or CrossingDrift.result_overshot(result, route):
+			continue
+		var near: Vector2i = fresh.built.raft_site if fresh.built.raft_site.x >= 0 else fresh.built.solo_spawn
+		if not routes.grant(route.id, &"", near):
+			continue
+		done[route.id] = true
+		var last: CareStepData = route.care_steps.back()
+		routes.share_care(route.id, true, route.care_units() - maxi(last.count, 0), false)
+		for item_id: StringName in last.item_ids.slice(0, 1):
+			RouteFinds.lay_one(session, fresh.built, fresh.layout, fresh.journey_index, item_id, maxi(last.count, 1))
+
+
 # The sturdiest intact raft's result, or null.
 func _beached_result() -> CrossingResult:
 	var best: CrossingResult = null
@@ -920,6 +948,9 @@ func _load(layout_id: StringName, arrivals: Dictionary, raft_integrity: float, i
 			# chain's raftless kit on the site: on the final bar, someone else's raft.
 			fresh.lay_raftless_kit()
 		fresh.place_pickups(session)
+		if not _capture_landing:
+			# el-almendron-flotante: the car that brought the party lies off the landing.
+			_beach_carriers(fresh)
 	landed_results = _results.duplicate()
 	_results.clear()
 	# The host's message names the island's index (0 from an older caller: the next index). An
