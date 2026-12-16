@@ -139,6 +139,8 @@
     {"id": "sobre_tres_generaciones", "hand": "sobre_tres_generaciones.png"},
     {"id": "nevera", "hand": "nevera.png"},
     {"id": "nevera_cerrada", "hand": "nevera_cerrada.png"},
-    {"id": "bottle_note", "hand": "bottle_note.png"}
+    {"id": "bottle_note", "hand": "bottle_note.png"},
+    {"id": "azucar", "hand": "azucar.png"},
+    {"id": "milordo", "hand": "milordo.png"}
   ]
 }

@@ -15,11 +15,11 @@ Tick when the file exists and loads in Godot.
 
 ## game/resources/items/ (119) — `docs/ITEMS.md`
 
-- [ ] water (9; all but `milordo` exist, `milordo` waits for content-batch-11; the pool's cups are `el-hotel`'s): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida
+- [ ] water (9, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida
 - [x] food (16; `toronja` and `bistec_toronja` ship with the fishing village, `el-caserio`; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
 - [x] plants (10; sábila ships as `aloe` and is always known): manzanillo · guao · jaguey · uva_caleta_unripe · hicaco · guanabana · noni · aloe · hongo_playa · tabaco_silvestre
 - [ ] tools (19; all but `tabla_surf` and `tabla_vela` exist, which wait for content-batch-11; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
-- [ ] materials (17; all but `tanque_55`, `propela`, `bidon_combustible` and `azucar` exist, which wait for content-batch-11; `camara_bici` ships with the fishing village, `el-caserio`): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
+- [ ] materials (17; all but `tanque_55`, `propela` and `bidon_combustible` exist, which wait for content-batch-11; `azucar` ships with `el-milordo`; `camara_bici` ships with the fishing village, `el-caserio`): driftwood · hardwood · inner_tube · plastic_jug · rope · line_spool · tarp · nails · resin · dry_grass · cloth · tire · tanque_55 · propela · bidon_combustible · azucar · camara_bici
 - [x] wearables (9): straw_hat · life_vest · wetsuit_top · fins · sandals · gloves · sunglasses · military_belt · sombrero_cinta_roja (secret)
 - [ ] oddities (15; `brujula_rota`, `mapa_sin_norte`, `botija` (`la-botija`, 2026-12-15) and `vhf` (`el-canal-68`, 2026-12-15) exist): flare · radio · car_battery · solar_charger · vhf · gps · expired_medicine · cigars · fire_pages · baseball · dominoes · bilge_pump · botija · brujula_rota (secret) · mapa_sin_norte (secret)
 - [ ] keepsakes (9): foto_familia · cuchillo_abuelo · medalla_caridad · nudo_pescador · pedazo_mapa · cassette_van_van · pelota_firmada · llave_almendron · pluma_galleguito
@@ -29,7 +29,7 @@ Tick when the file exists and loads in Godot.
 
 - [ ] raft · raft_hardwood · raft_repair · solar_still · rain_catcher · spear · sail · mast · oars · snare · sandals · gloves · fire · flint_steel · signal_fire · resin · bandage · shade_pit · almendron_flotante · vela_tabla · milordo · parche_bici
 
-The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships as `camaras_de_bici` (`el-caserio`: 2 bicycle tubes and a resin make an inner tube at the bench).
+The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships as `camaras_de_bici` (`el-caserio`: 2 bicycle tubes and a resin make an inner tube at the bench). `milordo` is no recipe file either: it is the sugar's *Batir* use (`el-milordo`: with a rain cup in the bag it takes the cup and gives a milordo, anywhere, as the beach mushroom makes the sleepy bait), since a hand craft with no station has no place in the crafter.
 
 ## game/resources/npcs/ (24) — `docs/CHARACTERS.md`
 
@@ -94,7 +94,7 @@ Batch 12 also edits existing entries (no new files; do these in the batch that c
 - `la_captura`: the `almendron_a_bordo` variant state that sets `almendron_hundido` (done in guardacostas-capture: the car return).
 - Ending dialogue (`ending_todos`, `ending_los_que_llegamos`, `ending_solo`, `ending_el_nino`, `ending_devuelto`): the galleguito, piling and almendrón lines, gated by flags.
 - Chains: the `almendron` and `tabla` route rows on `coast_village`, `storm_resort`, `mangrove_maze` and `wreck_yachts`, the empty-raft and raft-for-sale `poi_chances`.
-- POI loot: `fishermen_houses` (toronja, camara_bici, tanque_55, botija), `village_dock` (bidon_combustible), `resort_generator` (tanque_55, bidon_combustible, botija), the galley (azucar).
+- POI loot: `fishermen_houses` (toronja, camara_bici, tanque_55, botija), `village_dock` (bidon_combustible), `resort_generator` (tanque_55, bidon_combustible, botija), the galley (azucar: done in `el-milordo`, 1 to 2 in the freighter hull's `cocina` group).
 
 Not built: the patrol plane (`cutter_us`, `beat_captura_us`, the reworked `the_drone`) waits for the guardacostas-stealth work. The drone itself is built as `docs/ISLANDS.md` set piece 9 has it (`el-dron`, 2026-12-15): 10%, far chains, a wave sets a Miami fisherman flag.
 

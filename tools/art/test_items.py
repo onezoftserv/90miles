@@ -181,10 +181,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # drawn, 133 -> 135.
         # 2026-12-16, las-botellas: the bottle of notes (green glass, a corked neck, a paper roll tied
         # in red inside), hand drawn, 135 -> 136.
+        # 2026-12-16, el-milordo: the sugar (a brown paper cartucho heaped white) and the milordo (a
+        # white teacup with a blue band on its saucer), hand drawn, 136 -> 138.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 136)
-        self.assertEqual(len(set(ids)), 136)
+        self.assertEqual(len(ids), 138)
+        self.assertEqual(len(set(ids)), 138)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

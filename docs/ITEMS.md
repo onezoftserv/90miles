@@ -16,7 +16,7 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
 | Seawater cup | +10, then −30 over 120 s | A plastic jug in hand, standing in the shallows or on a reef flat: a 2 s hold fills one, the jug stays in hand (`agua-de-mar`) | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
-| Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
+| Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station (the sugar's *Batir* use, `el-milordo`) | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
 
 ## Food (15)
 
@@ -138,7 +138,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
 | Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench. Since `el-apagon` (2026-12-15) poured whole into the resort's generator: 75 s of running a use left, the hotel lit at night while it runs | Village dock (1), resort generator (1–2); today a buried cache, a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) |
-| Azúcar (sugar) | Milordo; ingredient only, no use, stacks to 5 | Freighter galley (1–2), balseros' camps (trade) |
+| Azúcar (sugar) | Milordo; ingredient only, its one use (*Batir*) stirs a rain cup into a milordo, stacks to 5 | Freighter galley (1–2), balseros' camps (trade, not built) |
 | Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall) not yet. "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
 ## Wearables (9)
@@ -155,7 +155,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Military belt | +2 inventory slots | Ex-militar start |
 | Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Only one, hanging on the lean-to of the secret cay |
 
-Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
+Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube; all but the fuel jug have shipped since, sugar with `el-milordo`). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
 
 - Tools whose durability is "—" (lure, compass, charts, flint and steel, the horn) and every wearable never wear out.
 - Every capability is the "Use" column's, no more: the machete opens coconuts and cuts paths, the shovel-oar digs and buries, the net fishes and traps, the charts navigate the stream and reveal layouts (the run menu's map, `el-mapa`), the compass steers. Only the broken bottle, the lure and the sunglasses are shiny.

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/milordo.png" id="4_icon"]
+
+[sub_resource type="Resource" id="Resource_thirst"]
+script = ExtResource("1_effect")
+meter = 1
+amount = 20.0
+
+[sub_resource type="Resource" id="Resource_morale"]
+script = ExtResource("1_effect")
+meter = 5
+amount = 3.0
+limit = 2
+
+[sub_resource type="Resource" id="Resource_drink"]
+script = ExtResource("3_use")
+action = 1
+time_s = 1.0
+effects = Array[ExtResource("1_effect")]([SubResource("Resource_thirst"), SubResource("Resource_morale")])
+
+[resource]
+script = ExtResource("2_item")
+description_es = "Agua de lluvia con azúcar, batida en la taza: el milordo, lo que se le brindaba a la visita cuando no había café. Quita la sed y alegra un poquitico, una vez al día. No llena la barriga y no levanta a un caído."
+description_en = "Rain water with sugar, stirred in the cup: milordo, what you offered a visitor when there was no coffee. It quenches your thirst and cheers you a little, once a day. It won't fill your belly and won't stand a downed teammate up."
+sprite = ExtResource("4_icon")
+category = 0
+stack_size = 4
+weight = 0.5
+spawn_weight = 0.0
+durability = 1
+uses = Array[ExtResource("3_use")]([SubResource("Resource_drink")])
+id = &"milordo"
+name_es = "Milordo"
+name_en = "Milordo"

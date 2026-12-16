@@ -113,3 +113,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: bottle_note.png (a green glass bottle lying on its side, a brown cork in its neck and a cream paper roll tied in red inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas sugar and milordo icons (el-milordo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: azucar.png (a brown paper cartucho, its cone rolled tight, with a white heap of sugar showing at its open top), milordo.png (a white teacup with a blue band and a handle, the pale gold sugar water in it, on a pale blue saucer). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

@@ -34,6 +34,9 @@ enum UseAction {
 	## la-leccion: something is held up to the night sky to find Polaris (Caridad's charts): on the
 	## host the use opens her lesson's sky for its user (LeccionRole) and does nothing else.
 	LOOK_UP,
+	## el-milordo: the item is stirred into something its conditions ask for and its effects make the
+	## result (the sugar stirred into a rain cup is a milordo). Runs through the effects like any use.
+	MIX,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.
