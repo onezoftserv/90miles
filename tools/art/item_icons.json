@@ -142,6 +142,7 @@
     {"id": "bottle_note", "hand": "bottle_note.png"},
     {"id": "azucar", "hand": "azucar.png"},
     {"id": "milordo", "hand": "milordo.png"},
-    {"id": "cerveza", "hand": "cerveza.png"}
+    {"id": "cerveza", "hand": "cerveza.png"},
+    {"id": "bitacora_guardia", "hand": "bitacora_guardia.png"}
   ]
 }

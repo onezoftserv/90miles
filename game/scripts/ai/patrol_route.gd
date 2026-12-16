@@ -29,6 +29,9 @@ extends CreatureBrain
 ## the time since its pass hour on the sky's clock, so it is on the horizon at that hour, laps once and
 ## is away until the next day; entered or back from port inside its lap, it misses that pass. It never
 ## alerts: whatever would raise an alert is a report instead (`_report`), and away it sees no launch.
+##
+## la-chalupa: players may steal a searching squad's beached dinghy (`lose_dinghy`). The squad heads back,
+## goes aboard with no row, and the boat lands no squad again on that island (no dock, no sweep).
 
 enum State {
 	AWAY,
@@ -362,7 +365,7 @@ func sweep_due() -> bool:
 func _try_sweep() -> void:
 	if not _sweep_due or state != State.LAP:
 		return
-	if not _patrol.has_squad() or not _world.can_spawn() or _docked_boat() != null:
+	if not _patrol.has_squad() or not _world.can_spawn() or _docked_boat() != null or _creature.dinghy_stolen:
 		return
 	_sweep_due = false
 	_swept = true
@@ -727,9 +730,10 @@ func seat(body: PlayerBody) -> void:
 
 # The alert's cause is on land and this boat lands squads: smoke always, a sight, water or noise cause
 # when its cell is not water, and not in the island's first landing_squad_grace_s. A boat lands no
-# squad while one is ashore on the island, or where no creature can be spawned.
+# squad while one is ashore on the island, or where no creature can be spawned; la-chalupa: nor once
+# players stole its dinghy this stay.
 func _lands_squad(cause: StringName, at_px: Vector2) -> bool:
-	if _patrol == null or not _patrol.has_squad() or not _world.can_spawn() or _docked_boat() != null:
+	if _patrol == null or not _patrol.has_squad() or not _world.can_spawn() or _docked_boat() != null or _creature.dinghy_stolen:
 		return false
 	if cause == &"smoke":
 		return true
@@ -800,6 +804,9 @@ func _tick_docked(delta: float, weather: WeatherData, squall: bool) -> void:
 				_call(Call.LEAVE)
 			if _leaving and _squad_back():
 				_row_out()
+				# la-chalupa: with its dinghy stolen the squad goes aboard with no row.
+				if _creature.dinghy_stolen:
+					_squad_gone()
 		Squad.ROWING_OUT:
 			_row_s -= delta
 			_creature.dinghy_t = clampf(_row_s / _row_total_s, 0.0, 1.0) if _row_total_s > 0.0 else 0.0
@@ -871,6 +878,21 @@ func to_port() -> void:
 	if _creature != null:
 		_creature.squad_state = Squad.NONE
 		_creature.dinghy_t = 0.0
+
+
+## Host (la-chalupa, guardacostas-stealth "A boat whose dinghy was stolen"): players stole this boat's
+## dinghy. No peer draws it again (`Creature.dinghy_stolen`, synced), its squad heads back to the landing
+## now if it was still searching (the leaving call), goes aboard there with no row, and the boat lands no
+## squad again this stay. Nothing when its squad is not ashore or it was already stolen.
+func lose_dinghy() -> void:
+	if _creature == null or _creature.dinghy_stolen:
+		return
+	_creature.dinghy_stolen = true
+	if state != State.DOCKED or _creature.squad_state != Squad.ASHORE:
+		return
+	if not _leaving:
+		_leaving = true
+		_call(Call.LEAVE)
 
 
 # The squad rows out: its soldiers go aboard, and its captives with them.

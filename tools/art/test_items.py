@@ -185,10 +185,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # white teacup with a blue band on its saucer), hand drawn, 136 -> 138.
         # 2026-12-16, la-nevera-a-la-deriva: the can of beer (a tall gold can, a red band, the
         # pull tab), hand drawn, 138 -> 139.
+        # 2026-12-16, la-chalupa: the patrol's logbook page (a torn-out ruled page under a green
+        # printed header, its bottom corner folded), hand drawn, 139 -> 140.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 139)
-        self.assertEqual(len(set(ids)), 139)
+        self.assertEqual(len(ids), 140)
+        self.assertEqual(len(set(ids)), 140)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

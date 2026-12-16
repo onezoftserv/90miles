@@ -69,6 +69,9 @@ var landing: Vector2i = Vector2i(-1, -1)
 var dinghy_t: float = 0.0
 var squad_serial: int = 0
 var squad_call: int = 0
+## Synced, patrol boats (la-chalupa): players stole this boat's dinghy this stay; no peer draws it, and the
+## boat lands no squad again (PatrolRoute.lose_dinghy).
+var dinghy_stolen: bool = false
 
 ## Synced (noisy-nests): the step its stir meter stands at (Stir.Level: 0 calm, 1 rustle, 2 alert,
 ## 3 swarm). The host's Stir writes it; every peer draws it (CreatureMood).
@@ -177,6 +180,8 @@ func attach_sync() -> void:
 		properties.append(".:vigilance")
 		# guardacostas-capture design.md §13: the squad's dinghy and its calls.
 		properties.append_array([".:squad_state", ".:landing", ".:dinghy_t", ".:squad_serial", ".:squad_call"])
+		# la-chalupa: a stolen dinghy is drawn on no peer.
+		properties.append(".:dinghy_stolen")
 	for property: String in properties:
 		config.add_property(NodePath(property))
 		config.property_set_spawn(NodePath(property), true)

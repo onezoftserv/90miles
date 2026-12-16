@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "La guardia desembarcó a registrar el cayo y dejó la chalupa sola en la orilla, con los remos puestos. Flota, se rema, y nadie la 'tá mirando."
+description_en = "The guard came ashore to search the cay and left their dinghy alone on the beach, oars and all. It's a boat, it floats, and nobody is watching it."
+chain_families = Array[int]([0, 1, 2, 3, 4])
+min_island = 2
+chance = 0.5
+placement = 4
+id = &"patrol_dinghy"
+name_es = "La chalupa"
+name_en = "The patrol dinghy"

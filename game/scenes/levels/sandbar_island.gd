@@ -304,6 +304,11 @@ func furnish(session: CoopSession) -> void:
 	# bring the patrol sooner. Never off the graph (the secret cay).
 	if not layout.off_graph:
 		Humareda.furnish(session, layout.chain_family, built.size, built.raft_site, journey_index)
+	# la-chalupa (island-generation "The patrol dinghy"): on an island whose patrol lands squads, from
+	# island 2, when its set piece rolls there (one stay in two; stolen once a run), its keeper, which
+	# offers the squad's dinghy as a route when the squad leaves it alone. Never off the graph.
+	if not layout.off_graph:
+		Chalupa.furnish(session, layout.chain_family, journey_index)
 	_weather_id = WeatherManager.weather_id()
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	WeatherManager.phase_changed.connect(_on_phase_changed)

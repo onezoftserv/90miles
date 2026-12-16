@@ -125,3 +125,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cerveza.png (a tall gold can with no lettering: a silver lid with a grey pull tab standing on it, grey rims, a red band round its middle and its right side in shadow). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas patrol logbook page icon (la-chalupa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bitacora_guardia.png (a page torn out along its left edge: a green printed header band with two pale boxes and nothing that reads, faint blue ruled lines under rows of blue handwriting strokes, its bottom right corner folded over). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
