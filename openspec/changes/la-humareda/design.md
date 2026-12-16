@@ -57,7 +57,16 @@
 - **Solo:** nothing is sent.
 
 ### D6. The run bot and the bands
-The bot is not taught the piece. It launches when `LaunchSight` lets it, so it takes a window when its raft is ready and it is beside it, and the squads that come may catch it. Its tree is paused and it steps each island system by hand, so it steps the keeper as it steps the drone and the contest, and burns the keeper's fire down with its own fires (a first measure without that step stood the keeper on the bot's islands but never lit it: every run the same as main's). The bands are measured on the shipped journey, main against the change, on the same seeds, with the runs that met the fire listed.
+The bot is not taught the piece. It launches when `LaunchSight` lets it, so it takes a window when its raft is ready and it is beside it, and the squads that come may catch it. Its tree is paused and it steps each island system by hand, so it steps the keeper as it steps the drone and the contest, and burns the keeper's fire down with its own fires (a first measure without that step stood the keeper on the bot's islands but never lit it: every run the same as main's).
+
+Measured (shipped journey, main 840aa7ca against this change on the same seeds, `--events` for the fire):
+
+| Lane | Main | This change | Band |
+|---|---|---|---|
+| Careful, 1 player, seeds 1–20 | 10/20 (50%) | 10/20 (50%) | 35–55% |
+| Four players, seeds 1–10 | 5/10 (50%) | 4/10 (40%) | 35–55% |
+
+The fire was lit on 9 of the 30 runs (four on the coast cay, three on the mangrove, two on the reef): careful seeds 6, 9, 11, 15, 16 and 19 and four-player seeds 5, 6 and 9. The 21 runs that never met it are identical, and so are 2 of the 9 (careful 15, four 6). In 5 of the 9 the party left the island while a squad searched the fire. Boats came three ways: already on their lap (docked within a second of the lighting), brought to the horizon by the draw at 45 s (docked 20 s later), or called by it to an island with none. Every careful run ends the same way. One four-player win became a loss: on seed 5 the party left the reef 8 s later than on main, in the window, and the run that followed was seen launching from the last bar 2,000 s on and sent back. Nothing tuned. A first rerun with the bot stepping the keeper also lit two fires in a squall that rained them out 5 s later; the moment now waits out a squall (D2). The bands are measured on the shipped journey, main against the change, on the same seeds, with the runs that met the fire listed.
 
 ## References
 
