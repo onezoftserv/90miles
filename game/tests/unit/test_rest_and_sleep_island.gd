@@ -121,3 +121,43 @@ func test_leaving_the_run_restores_the_pace() -> void:
 	assert_eq(Engine.time_scale, keeper.tuning.sleep_rate)
 	shell.free()
 	assert_eq(Engine.time_scale, 1.0, "the keeper going with the run puts time back")
+
+
+# el-sueno-claro: the island lives in the shell's world SubViewport; the lines over closed eyes must
+# be drawn on the window's viewport, above the fade, or the sleeper sees only the cover.
+func test_the_lines_over_closed_eyes_are_drawn_over_the_shells_fade() -> void:
+	assert_not_null(keeper)
+	if keeper == null:
+		return
+	var hut: Array[Vector2i] = shell.travel.island.built.shelter_cells
+	_night()
+	body.global_position = session.to_global(IslandLayout.cell_center(hut[0]))
+	assert_ne(keeper.get_viewport(), shell.fade.get_viewport(), "the island is drawn in the world's own viewport")
+	assert_eq(keeper.rest_for(1), N.NONE)
+	await wait_process_frames(2)
+	assert_true(shell.fade.is_busy(), "the eyes close")
+	assert_eq(keeper.overlay.get_viewport(), shell.fade.get_viewport(), "the lines are drawn where the fade is")
+	assert_gt(keeper.overlay.layer, shell.fade.layer, "and over it")
+	assert_true(keeper.overlay.visible)
+	assert_eq(keeper.overlay.title_shown(), "Durmiendo…")
+	assert_ne(keeper.overlay.clock_shown(), "", "the hour shows")
+	keeper.ask_wake()
+	await wait_process_frames(2)
+	assert_false(keeper.overlay.resting_shown(), "up: the lines go")
+	for i: int in 30:
+		shell.fade.advance(0.1)
+	assert_false(shell.fade.is_busy(), "and the cover clears")
+
+
+func test_the_hint_never_shows_through_a_cover_that_is_not_the_rest() -> void:
+	assert_not_null(keeper)
+	if keeper == null:
+		return
+	shell.fade.fade_out(Color.BLACK, 0.1)
+	shell.fade.advance(0.2)
+	keeper._process(0.016)
+	assert_false(keeper.overlay.visible, "travel's cover: no hint over it")
+	shell.fade.fade_in(0.1)
+	shell.fade.advance(0.2)
+	keeper._process(0.016)
+	assert_true(keeper.overlay.visible)

@@ -7,8 +7,11 @@ extends CanvasLayer
 ## what woke them) or the standing hint that a rest is possible here. Drawing only: the RestKeeper
 ## tells it what to show and nothing reads it back.
 
-## ScreenFade's layer: under the pause menu (9).
-const LAYER: int = 8
+## el-sueno-claro: one above ScreenFade's layer (8), so the lines are drawn over the closed eyes
+## whatever the order of the two in the tree (two CanvasLayers on one layer stack by their index
+## among their own siblings, which put these lines under the fade: a black screen), and under the
+## pause menu (10).
+const LAYER: int = 9
 const VIEW: Vector2 = Vector2(640.0, 360.0)
 ## The strip under the HUD's objective row, where the hint and the short lines go.
 const LINE_RECT: Rect2 = Rect2(170.0, 45.0, 300.0, 12.0)
@@ -18,10 +21,25 @@ const HUD_ROWS_END_Y: float = 42.0
 const LINE_GAP_PX: float = 2.0
 const TEXT_COLOR: Color = Color(1.0, 0.93, 0.87)
 const DIM_COLOR: Color = Color(0.72, 0.66, 0.58)
+## el-sueno-claro: the "z" that rise beside the title while the eyes are closed: how many, how long one
+## takes to rise, where they start (right of the screen's middle, level with the title) and how far
+## they go (up and a little right), in whole pixels.
+const Z_COUNT: int = 3
+const Z_RISE_S: float = 2.4
+const Z_FROM: Vector2 = Vector2(372.0, 148.0)
+const Z_RISE: Vector2 = Vector2(14.0, -40.0)
+const Z_COLOR: Color = Color(0.86, 0.92, 1.0)
 
+## el-sueno-claro: the session whose HUD the line steps under; found up the tree when not given (the
+## keeper gives it when it moves this overlay beside the shell's fade, out of the session).
+var session: CoopSession = null
 var _note_left_s: float = 0.0
 var _hint: String = ""
 var _title: Label
+## el-sueno-claro: the hour while the eyes are closed (it runs six times faster while the party sleeps).
+var _clock: Label
+var _zs: Array[Label] = []
+var _z_s: float = 0.0
 var _count: Label
 var _wake: Label
 var _line: Label
@@ -30,6 +48,7 @@ var _line_panel: PanelContainer
 
 func _init() -> void:
 	layer = LAYER
+	_clock = _centred(Rect2(0.0, 128.0, VIEW.x, 14.0), DIM_COLOR)
 	_title = _centred(Rect2(0.0, 150.0, VIEW.x, 16.0), TEXT_COLOR)
 	_count = _centred(Rect2(0.0, 170.0, VIEW.x, 14.0), TEXT_COLOR)
 	_wake = _centred(Rect2(0.0, 196.0, VIEW.x, 14.0), DIM_COLOR)
@@ -42,6 +61,13 @@ func _init() -> void:
 	_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_line_panel.add_child(_line)
+	for i: int in Z_COUNT:
+		var z := Label.new()
+		z.text = "z"
+		z.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		z.add_theme_color_override(&"font_color", Z_COLOR)
+		add_child(z)
+		_zs.append(z)
 	show_awake()
 	_draw_line()
 
@@ -52,6 +78,20 @@ func _process(delta: float) -> void:
 		if _note_left_s <= 0.0:
 			_draw_line()
 	_place_line()
+	if _title.visible:
+		_z_s = fmod(_z_s + delta, Z_RISE_S)
+		_draw_zs()
+
+
+## el-sueno-claro: each "z" rises from Z_FROM along Z_RISE in Z_RISE_S, a third of the way behind the
+## one before, in whole-pixel steps, fading in at the bottom and out at the top.
+func _draw_zs() -> void:
+	for i: int in _zs.size():
+		var z: Label = _zs[i]
+		z.visible = _title.visible
+		var t: float = fmod(_z_s / Z_RISE_S + float(i) / float(_zs.size()), 1.0)
+		z.position = (Z_FROM + Z_RISE * t).floor()
+		z.modulate.a = clampf(minf(t * 4.0, (1.0 - t) * 3.0), 0.0, 1.0)
 
 
 ## letra-clara: the line steps down under every window of this session's HUD that lies on its strip
@@ -59,11 +99,11 @@ func _process(delta: float) -> void:
 ## when they leave.
 func _place_line() -> void:
 	var rect := LINE_RECT
-	var session := CoopSession.of(self)
-	if session != null and is_inside_tree():
+	var own: CoopSession = session if is_instance_valid(session) else CoopSession.of(self)
+	if own != null and is_inside_tree():
 		for node: Node in get_tree().get_nodes_in_group(RunHud.GROUP):
 			var hud := node as RunHud
-			if hud == null or hud.session != session:
+			if hud == null or hud.session != own:
 				continue
 			for i: int in 4:
 				var moved: bool = false
@@ -81,22 +121,30 @@ func line_rect() -> Rect2:
 	return Rect2(_line_panel.position, LINE_RECT.size)
 
 
-## Eyes closed: `title`, the party count (may be empty) and how to get up.
-func show_resting(title: String, count: String, wake: String) -> void:
+## Eyes closed: `title`, the party count (may be empty), how to get up, and the hour now (may be
+## empty; el-sueno-claro).
+func show_resting(title: String, count: String, wake: String, clock: String = "") -> void:
+	_clock.text = clock
+	_clock.visible = not clock.is_empty()
+	if not _title.visible:
+		_z_s = 0.0
 	_title.text = title
 	_count.text = count
 	_wake.text = wake
 	_title.visible = true
 	_count.visible = not count.is_empty()
 	_wake.visible = true
+	_draw_zs()
 	_draw_line()
 
 
-## Eyes open: the three lines go.
+## Eyes open: the lines, the hour and the "z" go.
 func show_awake() -> void:
+	_clock.visible = false
 	_title.visible = false
 	_count.visible = false
 	_wake.visible = false
+	_draw_zs()
 	_draw_line()
 
 
@@ -123,6 +171,20 @@ func resting_shown() -> bool:
 ## The eyes-closed title and count on show, or "".
 func title_shown() -> String:
 	return _title.text if _title.visible else ""
+
+
+## el-sueno-claro: the hour on show while the eyes are closed, or "".
+func clock_shown() -> String:
+	return _clock.text if _clock.visible else ""
+
+
+## el-sueno-claro: how many "z" rise now.
+func zs_shown() -> int:
+	var shown: int = 0
+	for z: Label in _zs:
+		if z.visible:
+			shown += 1
+	return shown
 
 
 func count_shown() -> String:

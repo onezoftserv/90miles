@@ -159,6 +159,9 @@ func _exit_tree() -> void:
 	_states.clear()
 	_set_rate(1.0, false)
 	_open_eyes()
+	# el-sueno-claro: a lifted overlay lives beside the shell's fade; it goes with the island.
+	if is_instance_valid(overlay) and overlay.get_parent() != self:
+		overlay.queue_free()
 
 
 func _physics_process(delta: float) -> void:
@@ -702,6 +705,7 @@ func _mark(body: PlayerBody, on: bool) -> void:
 
 # This peer's own player: closed eyes while it rests, the lines over them, and the hint.
 func _draw_local(delta: float) -> void:
+	_lift_overlay()
 	var state: State = local_state()
 	var locale: String = CoopSession.locale_of(_session)
 	if state != State.AWAKE:
@@ -711,11 +715,12 @@ func _draw_local(delta: float) -> void:
 			screen.fade_out(tuning.siesta_color if state == State.SIESTA else tuning.sleep_color, tuning.close_eyes_s)
 			_holding_fade = true
 		if overlay != null:
+			var clock: String = _clock_now()
 			if state == State.BED:
-				overlay.show_resting(_texts().line(&"rest_bed", locale), bed_text(locale), _texts().line(&"rest_get_up", locale))
+				overlay.show_resting(_texts().line(&"rest_bed", locale), bed_text(locale), _texts().line(&"rest_get_up", locale), clock)
 			else:
 				var title: StringName = &"rest_sleep" if state == State.SLEEP else &"rest_siesta"
-				overlay.show_resting(_texts().line(title, locale), count_text() if state == State.SLEEP else "", _texts().line(&"rest_get_up", locale))
+				overlay.show_resting(_texts().line(title, locale), count_text() if state == State.SLEEP else "", _texts().line(&"rest_get_up", locale), clock)
 			overlay.hint("")
 	elif _shown_state != State.AWAKE:
 		_open_eyes()
@@ -727,6 +732,15 @@ func _draw_local(delta: float) -> void:
 		return
 	_hint_left_s = HINT_EVERY_S
 	overlay.hint(hint_text())
+
+
+## el-sueno-claro: the hour on this peer's clock ("02:40"), shown over closed eyes so the night is seen
+## going by; "" with no body to read it from.
+func _clock_now() -> String:
+	var body := _local_body()
+	if body == null or body.climate == null:
+		return ""
+	return clock_text(body.climate.time_of_day_s)
 
 
 ## The standing hint for this peer's player ("[R] Echar una siesta"), or "" when they cannot rest
@@ -748,6 +762,26 @@ func _open_eyes() -> void:
 	_holding_fade = false
 	if is_instance_valid(overlay):
 		overlay.show_awake()
+
+
+# el-sueno-claro: the island (and this keeper with it) lives in the shell's world SubViewport, and a
+# CanvasLayer draws into the viewport it sits in: the overlay's lines were painted into the world's
+# picture, which the fade covers whole, so a sleeper saw a blank screen. The overlay moves beside the
+# fade (the window's viewport), on the layer above it, and goes when this keeper goes. (A
+# `custom_viewport` across the two trees trips engine errors when the island is freed.)
+func _lift_overlay() -> void:
+	if not is_instance_valid(overlay):
+		return
+	var screen := _fade()
+	if screen == null or not screen.is_inside_tree():
+		return
+	var beside: Node = screen.get_parent()
+	if overlay.get_parent() != beside and beside != null:
+		overlay.session = _session
+		overlay.reparent(beside, false)
+	# Above the fade, the hint and the short lines would show through a cover that is not ours (travel,
+	# the run's end): only our own closed eyes have lines over them.
+	overlay.visible = _holding_fade or local_state() != State.AWAKE or not screen.is_busy()
 
 
 # The shell's fade: the first ScreenFade that is a child of one of our ancestors.
