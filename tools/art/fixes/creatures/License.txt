@@ -107,3 +107,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_lancheros.png (two 64x24 frames of the smugglers' go-fast boat beached, side-on with its bow toward +x: a long low grey hull with its deep-V forefoot, a pale rubbing strake, two black outboards tilted up with their legs swung clear of the sand, three blue fuel jugs, a red helm seat, a low console with a raked windscreen and a load under an olive tarp, on a strip of wet sand with the foam lapping at the stern, a little further in the first frame than the second), in master palette colours; creatures.py rims each cell
+
+Work: 90 Millas songbird and booby hand work (el-pajarito-y-el-bobo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pajarito.png (six 16x16 cells drawn by hand, side-on and facing right: a small songbird with a dark olive back, lighter olive wings, a yellow breast, a white brow and a dark bill; two perched with its legs under it, the second with the tail flicked up, and four flying with the wings up, level, down and level); pajaro_bobo.png (six 24x16 cells drawn by hand, side-on and facing right: a brown booby with a chocolate-brown head, neck, back and wings, a white belly, a long pale bill and yellow feet; two standing with the head raised and then lowered, and four flying on long narrow wings, up, level, down and level), in master palette colours; creatures.py rims each cell

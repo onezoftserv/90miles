@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="5_effect"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/pajaro_bobo_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_crossing"]
+script = ExtResource("2_rule")
+context = 1
+distance_bands = Array[int]([1, 2, 3])
+count = Vector2i(1, 1)
+chance = 0.15
+hostile = false
+
+[sub_resource type="Resource" id="Resource_squall"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Resource_flee"]
+script = ExtResource("3_counter")
+trigger = 12
+conditions = Array[ExtResource("4_condition")]([SubResource("Resource_squall")])
+
+[sub_resource type="Resource" id="Resource_cheer"]
+script = ExtResource("5_effect")
+meter = 5
+amount = 5.0
+limit = 2
+
+[resource]
+script = ExtResource("1_creature")
+id = &"pajaro_bobo"
+name_es = "Pájaro bobo"
+name_en = "Brown booby"
+sight_line_es = "Se subió un pájaro bobo. No paga, no rema, pero por lo menos no se queja."
+sight_line_en = "A booby climbed aboard. Doesn't pay, doesn't row, but at least he doesn't complain."
+description_es = "Un pájaro pardo de barriga blanca y pico largo que se posa en las boyas y, de vez en cuando, en una balsa. Se queda a coger fresco sin miedo a nadie, y verlo sube el ánimo. Cuando entra la turbonada, se va."
+description_en = "A brown bird with a white belly and a long bill that rests on buoys and, now and then, on a raft. It stays to catch the breeze, afraid of nobody, and seeing it lifts your spirits. When a squall comes in, it leaves."
+hint_es = "Si el bobo se va de pronto, es que entró la turbonada: agárrate y amarra lo suelto."
+hint_en = "If the booby suddenly leaves, the squall is in: hold on and tie down what's loose."
+category = 0
+sprite_frames = ExtResource("9_frames")
+health = 0
+speed_tiles_s = 5.0
+damage = 0.0
+domains = Array[int]([3])
+behavior = 12
+disposition = 2
+follows_vessel = true
+sighting_effects = Array[ExtResource("5_effect")]([SubResource("Resource_cheer")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_flee")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_crossing")])
