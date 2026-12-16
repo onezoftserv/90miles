@@ -6,8 +6,13 @@ extends Node2D
 ## a hold and carries it off as one sealed slot. While it is empty it is picked up again for its
 ## cloth and rope (desbaratar). Host state; `count` reaches every client (`attach_sync`). What lies
 ## on it is left behind when the party sails, like fish on a rack. It draws itself.
+## la-nevera: the open cooler is this same structure with the cooler's kind and look
+## (`nevera_abierta.tscn` sets `tuning` and `art`): the empty cooler set down with its lid up, closed
+## with a short hold. On either, what lies on it turns at the carried pace on the host (crafting-
+## inventory "Food on an open bundle"); tied or closed, it turns at its kind's.
 
 const SYNC_NAME: StringName = &"StateSync"
+## The jaba's prompt ids; a kind names its own (`JabaTuning.put_prompt_id`, `tie_prompt_id`).
 const PROMPT_PUT: StringName = &"jaba_put"
 const PROMPT_TIE: StringName = &"jaba_tie"
 ## Above the take-down point (1), which is offered once nothing is in hand to put in.
@@ -17,8 +22,13 @@ const POINT_PRIORITY: int = 2
 const ART: SpriteFrames = preload("res://assets/art/structures/jaba_abierta_frames.tres")
 const ART_FOOT_PX: float = 5.0
 const ART_SLOT_PX: float = 3.0
+## How fast what lies on it turns, against food carried loose: the same pace, whatever the kind
+## (a lid that is up keeps nothing cool).
+const OPEN_SPOIL_FACTOR: float = 1.0
 
-var tuning: JabaTuning = null
+## la-nevera: its kind (null: the jaba's, set in `_ready`) and its look (frames `open` and `load`).
+@export var tuning: JabaTuning = null
+@export var art: SpriteFrames = ART
 var climate: ClimateState = null
 ## How many stacks lie on it.
 var count: int = 0
@@ -30,7 +40,8 @@ var _drawn: int = -1
 
 
 func _ready() -> void:
-	tuning = Jaba.tuning()
+	if tuning == null:
+		tuning = Jaba.tuning()
 	interactable = FoodPoint.new()
 	interactable.priority = POINT_PRIORITY
 	add_child(interactable)
@@ -51,12 +62,12 @@ func can_dismantle() -> bool:
 ## (once something lies on it), else nothing.
 func point_prompt(by: Node) -> StringName:
 	if _puttable(by):
-		return PROMPT_PUT
-	return PROMPT_TIE if count > 0 else &""
+		return tuning.put_prompt_id
+	return tuning.tie_prompt_id if count > 0 else &""
 
 
 func point_hold(by: Node) -> float:
-	return tuning.tie_hold_s if point_prompt(by) == PROMPT_TIE else 0.0
+	return tuning.tie_hold_s if count > 0 and not _puttable(by) else 0.0
 
 
 func prompt_target(by: Node, locale: String) -> String:
@@ -93,16 +104,29 @@ func tie(player: PlayerBody) -> bool:
 	return true
 
 
-func _physics_process(_delta: float) -> void:
+## la-nevera, host: `delta` seconds pass for what lies on it, at the carried pace. Returns whether a
+## stack changed state.
+func advance(delta: float) -> bool:
+	var turned: bool = false
+	for stack: InventorySlot in contents:
+		var item := GameState.content.get_entry(&"items", stack.item_id) as ItemData if stack != null and not stack.is_empty() else null
+		turned = Spoilage.advance(item, stack, delta * OPEN_SPOIL_FACTOR) or turned
+	return turned
+
+
+func _physics_process(delta: float) -> void:
+	if not contents.is_empty() and is_inside_tree() and multiplayer.is_server():
+		advance(delta)
 	if count != _drawn:
 		_drawn = count
 		queue_redraw()
 
 
 func _draw() -> void:
-	PropLook.draw(self, ART, &"open", ART_FOOT_PX)
+	var look: SpriteFrames = art if art != null else ART
+	PropLook.draw(self, look, &"open", ART_FOOT_PX)
 	for index: int in mini(count, 4):
-		PropLook.draw(self, ART, &"load", ART_FOOT_PX, Vector2(index * ART_SLOT_PX, 0.0))
+		PropLook.draw(self, look, &"load", ART_FOOT_PX, Vector2(index * ART_SLOT_PX, 0.0))
 
 
 func _puttable(by: Node) -> bool:

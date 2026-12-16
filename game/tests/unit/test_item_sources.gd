@@ -11,9 +11,9 @@ extends GutTest
 ## (la-leccion), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
-## its uses, the drying rack, the nasa, the net, the jaba, the troll line, the caldero, and roasting
-## at a lit fire (ItemData.cooks_into, a-la-brasa: the sticks over every fire, once a fire can be
-## built).
+## its uses, the drying rack, the nasa, the net, the jaba and the cooler, the troll line, the
+## caldero, and roasting at a lit fire (ItemData.cooks_into, a-la-brasa: the sticks over every fire,
+## once a fire can be built).
 ## A workbench recipe is made only at a bench, and only the hand-drawn islands with a workbench glyph
 ## have one (the sandbar and the coast cay; reefs have none), so its inputs must be found by then:
 ## `_early` is what those islands, the run's start and the first crossing give, closed with every
@@ -486,7 +486,12 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 		if recipe != null:
 			recipes.append(recipe)
 	var food := load(FoodTuning.PATH) as FoodTuning
-	var jaba := load(JabaTuning.PATH) as JabaTuning
+	# la-nevera: every kind of sealed bundle, the jaba's and each one an item names (the cooler's).
+	var kinds: Array[JabaTuning] = [load(JabaTuning.PATH) as JabaTuning]
+	for item_id: StringName in _content.list_ids(ITEMS):
+		var bundle := _content.get_entry(ITEMS, item_id) as ItemData
+		if bundle != null and bundle.bundle_kind != null and not kinds.has(bundle.bundle_kind):
+			kinds.append(bundle.bundle_kind)
 	var troll := load(TrollTuning.PATH) as TrollTuning
 	var pot: CalderoTable = CalderoTable.standard()
 	var size: int = -1
@@ -511,8 +516,9 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 				_add(found, troll.landed_item, "trolled with the %s" % item_id)
 			if item_id == food.tangled_id:
 				_add(found, food.untangled_id, "untangled")
-			if item_id == jaba.bundle_item_id:
-				_add(found, jaba.leaves_item_id, "the jaba opened")
+			for kind: JabaTuning in kinds:
+				if item_id == kind.bundle_item_id:
+					_add(found, kind.leaves_item_id, "the %s opened" % item_id)
 		for recipe: RecipeData in recipes:
 			if (_at_bench(recipe) and not early and not _poi_bench()) or not _missing_for(found, recipe).is_empty() or not _available(recipe):
 				continue
@@ -528,8 +534,9 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 			for row: NasaRow in food.nasa_rows:
 				if row != null and row.count_max > 0 and row.chance > 0.0 and (row.bait_id == &"none" or row.bait_id.is_empty() or found.has(row.bait_id)):
 					_add(found, row.catch_id, "the nasa (bait %s)" % row.bait_id)
-		if _built.has(jaba.open_recipe_id):
-			_add(found, jaba.bundle_item_id, "the jaba tied")
+		for kind: JabaTuning in kinds:
+			if _built.has(kind.open_recipe_id):
+				_add(found, kind.bundle_item_id, "the %s tied" % kind.open_recipe_id)
 		if found.has(pot.pot_item_id):
 			_cook(found, pot)
 

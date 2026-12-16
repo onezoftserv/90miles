@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="2_route"]
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
 [ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="4_variant"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="90_condition"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -34,9 +35,15 @@ starter_required = true
 hint_es = "El bote de la familia 'tá fondeado frente a la casa. Si ayudas a amarrarlo antes del ciclón, después el marido de Rosita te saca de aquí."
 hint_en = "The family's boat is moored off the house. Help tie it down before the hurricane, and afterwards Rosita's husband will take you off the key."
 
+[sub_resource type="Resource" id="Resource_not_sunk"]
+script = ExtResource("90_condition")
+ref_id = &"almendron_hundido"
+negate = true
+
 [sub_resource type="Resource" id="Resource_hotel_almendron"]
 script = ExtResource("2_route")
 route_id = &"almendron"
+extra_requirements = Array[ExtResource("90_condition")]([SubResource("Resource_not_sunk")])
 weight = 0.8
 starter_poi_id = &"almendron_varado"
 starter_required = true
