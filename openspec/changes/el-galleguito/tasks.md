@@ -22,10 +22,10 @@
 - [x] 4.1 `test_el_galleguito.gd`: the shipped data (rule, numbers, counters, lines, frames, art entry, note, sight line), the validator's three reports, the theft count and peer on the host, the watch's moments with a crossing rig (silent first look, rider once, seen within sight, theft by peer, dropping clock, clean variant, waits for a bubble and a screen)
 - [x] 4.2 `test_el_galleguito_solo.gd` (1 player, offline): through the game shell, the last crossing out of the final bar carries the shipped gull, which lands on the lone player (+10 Ánimo, the flag, the rider line said); on a crossing, the theft and dropping lines, and the feather holder never robbed
 - [x] 4.3 `test_el_galleguito_net.gd` (host and client, ENet): on both peers the client's player says the rider line and the host's the seen line; a theft on the client's head reaches the client (count, peer, the line on both peers)
-- [ ] 4.4 Run the touched and neighbouring tests (perch ride, sightings, crossing creatures, apuntes, album, creature art and sounds, art tracked, endings), then import twice, smoke and the full GUT suite in its 3 shards; the four Python tool suites
+- [x] 4.4 Run the touched and neighbouring tests (perch ride, sightings, crossing creatures, apuntes, album, creature art and sounds, art tracked, endings), then import twice, smoke and the full GUT suite in its 3 shards; the four Python tool suites
 
 ## 5. Docs and balance
 
-- [ ] 5.1 `docs/BESTIARY.md` "The final passenger": "Built as (`el-galleguito`)" with the lines, who says them and the calls of D6–D7
-- [ ] 5.2 `docs/ISLANDS.md` §6, `docs/CONTENT_MANIFEST.md` (birds, the lore beat), `docs/LORE.md` §8 row, `TASKS.md` (the follow-up struck, the entry)
-- [ ] 5.3 Bands on the shipped journey, main against this change, careful 1–20 and four players 1–10, paired; the table in design D10
+- [x] 5.1 `docs/BESTIARY.md` "The final passenger": "Built as (`el-galleguito`)" with the lines, who says them and the calls of D6–D7
+- [x] 5.2 `docs/ISLANDS.md` §6, `docs/CONTENT_MANIFEST.md` (birds, the lore beat), `docs/LORE.md` §8 row, `TASKS.md` (the follow-up struck, the entry)
+- [x] 5.3 Bands on the shipped journey, main against this change, careful 1–20 and four players 1–10, paired; the table in design D10

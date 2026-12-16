@@ -141,7 +141,14 @@ The gull never changes the crossing's speed, drift, threats or outcome. The bot 
 
 ### D10. Bands
 
-Every run's last crossing now carries the gull: +10 Ánimo for each rider, and up to two food items gone. The shipped bands are measured on the same seeds, main against this change: careful 1–20 and four players 1–10, compared run by run. The table goes here once measured.
+Every run's last crossing now carries the gull: +10 Ánimo for each rider, and up to two food items gone. The shipped bands were measured on the same seeds, main (7545d17b) against this change: careful (`--policies=attentive --sight=11`) 1–20 and four players 1–10, compared run by run.
+
+| Lane | Main | This change | Band |
+|---|---|---|---|
+| Careful, 1 player, seeds 1–20 | 9/20 (45%) | 9/20 (45%) | 35–55% |
+| Four players, seeds 1–10 | 4/10 (40%) | 4/10 (40%) | 35–55% |
+
+All 30 runs end the same way, on the same path, at the same second, with the same losses by cause (thirst 8, hunger 4, drowning 3, the hammerhead 2). The gull rides every last crossing the bot takes: a probe of careful seed 4 with `steal_chance` set to 1.0 lands without the two grapefruits the shipped run carries. At 0.5 it took food on 7 of the 13 winning runs' last crossings (careful 3 of 9: two raw fish, one raw fish, one sea grape bunch; four players 4 of 4: two conchs, a lobster and an egg, a conch, a raw fish). A run ends at the landing, so what it takes there decides nothing. One careful run (seed 8) landed with one raw fish more than on main: the gull's rolls share the crossing's dice with the other passing creatures, so another roll there came out differently. Nothing tuned.
 
 ## References
 
@@ -155,5 +162,5 @@ Every run's last crossing now carries the gull: +10 Ánimo for each rider, and u
 
 - **[A busy last crossing]** Meter voices or the album's first-sight line may be over the player as the gull lands. → The line waits for the bubble to go, and is dropped only if its gull is gone (the crossing ended).
 - **[The theft line on a client comes a sync after the strip changes]** → Up to 0.1 s. Both reach the client on the creature's synchronizer, and the line is flavour.
-- **[Bands]** Every run's last crossing changes. → Measured (D10). The gull only adds Ánimo and takes at most two food items, so a shift should be small. A careful lane out of its band would be tuned before the PR.
+- **[Bands]** Every run's last crossing changes. → Measured (D10): no lane moved, and every run ends as on main. The gull only adds Ánimo and takes at most two food items on a crossing that ends the run.
 - **[Tests that run a last crossing through the shell]** They now meet the gull, and an ending reached in them may now carry its epilogue line. → The full suite runs before the PR, and any test that pins an ending's exact lines is re-pinned with the flag in mind.
