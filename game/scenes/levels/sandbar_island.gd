@@ -414,8 +414,8 @@ func lay_raftless_kit() -> int:
 ## landing wore it to nothing. The fresh site holds what was left of it (`kit`, never past what the
 ## site asks), and what its cajón carried (`cargo`) lies on the land round the site, one pick-up per
 ## stack with the uses and freshness it had; a sealed bundle comes out opened, its stacks loose and
-## its cloth beside them, as opening it gives. Returns the pick-ups laid. Nothing on a client or
-## without a site.
+## its cloth (a cooler's: the empty cooler) beside them, as opening it gives. Returns the pick-ups
+## laid. Nothing on a client or without a site.
 func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot]) -> Array[WorldItem]:
 	var laid: Array[WorldItem] = []
 	if built.raft_site.x < 0 or _session == null or not _session.multiplayer.is_server():
@@ -424,15 +424,16 @@ func salvage_raft(kit: Dictionary[StringName, int], cargo: Array[InventorySlot])
 	if site != null:
 		site.put_in(kit)
 	var stacks: Array[InventorySlot] = []
-	var cloth: StringName = Jaba.tuning().leaves_item_id
 	for stack: InventorySlot in cargo:
 		if stack.bundle.is_empty():
 			stacks.append(stack)
 			continue
 		stacks.append_array(stack.bundle)
-		if not cloth.is_empty():
+		# la-nevera: beside them what opening the bundle leaves, by its kind (the cloth, the cooler).
+		var leaves: StringName = Jaba.kind_for(stack.item_id).leaves_item_id
+		if not leaves.is_empty():
 			var rag := InventorySlot.new()
-			rag.item_id = cloth
+			rag.item_id = leaves
 			rag.count = 1
 			stacks.append(rag)
 	stacks = stacks.filter(func(stack: InventorySlot) -> bool: return not stack.is_empty() and stack.count > 0)

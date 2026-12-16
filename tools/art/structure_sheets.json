@@ -1544,6 +1544,38 @@
       "outline": "#45283c"
     },
     {
+      "out": "structures/nevera_abierta.png",
+      "frame": [
+        16,
+        16
+      ],
+      "frames": [
+        [
+          {
+            "hand": "nevera_abierta.png",
+            "rect": [
+              0,
+              0,
+              16,
+              16
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "nevera_abierta.png",
+            "rect": [
+              16,
+              0,
+              16,
+              16
+            ]
+          }
+        ]
+      ],
+      "outline": "#45283c"
+    },
+    {
       "out": "structures/caldero.png",
       "frame": [
         16,

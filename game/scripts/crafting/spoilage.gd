@@ -42,6 +42,18 @@ static func state(item: ItemData, slot: InventorySlot, numbers: FoodTuning = nul
 	return State.PASADO if fraction(item, slot) < rules.pasado_below else State.FRESH
 
 
+## la-nevera: `delta` seconds of freshness pass for the stack `slot` of `item` (a stack of an item
+## that never spoils, an empty one or one already podrido does not change). Returns whether its
+## state changed (fresh, pasado, podrido). The clock of every stack: carried, in a cajón, in a pit,
+## tied in a bundle at its kind's pace, lying on an open bundle.
+static func advance(item: ItemData, slot: InventorySlot, delta: float) -> bool:
+	if item == null or slot == null or slot.is_empty() or item.spoil_s <= 0.0 or slot.spoil_left_s <= 0.0 or delta <= 0.0:
+		return false
+	var before: State = state(item, slot)
+	slot.spoil_left_s = maxf(slot.spoil_left_s - delta, 0.0)
+	return state(item, slot) != before
+
+
 ## The state of the stack in `actor`'s slot `slot_index`.
 static func state_at(actor: PlayerBody, slot_index: int) -> State:
 	if actor == null or slot_index < 0 or slot_index >= actor.inventory.slots.size():

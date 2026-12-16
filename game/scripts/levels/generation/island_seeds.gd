@@ -11,6 +11,14 @@ static func seed_for(run_seed: int, index: int, chain_id: StringName, attempt: i
 	return text.sha256_text().substr(0, 15).hex_to_int()
 
 
+## la-nevera: the seed of a POI's loot row laid last on dice of its own (`SpawnEntryData.own_dice`):
+## the integer of the first 15 hex digits of the SHA-256 of "pick-up seed|POI|row index", so it reads
+## nothing another row draws and is the same on every platform.
+static func row_seed(pickups_seed: int, poi_id: StringName, index: int) -> int:
+	var text: String = "%d|%s|%d" % [pickups_seed, poi_id, index]
+	return text.sha256_text().substr(0, 15).hex_to_int()
+
+
 ## A generator seeded for that stage.
 static func rng_for(run_seed: int, index: int, chain_id: StringName, attempt: int, stage: StringName) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()

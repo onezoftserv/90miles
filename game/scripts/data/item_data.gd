@@ -142,6 +142,10 @@ enum IdentifyGroup {
 @export var container_accepts_tags: Array[DataEnums.ItemTag] = []
 ## Contents are safe from theft.
 @export var container_sealed: bool = false
+## la-nevera (content-data "A bundle's kind"): the numbers of the sealed bundle this item is when it
+## holds stacks (its open structure, stacks, hold, what opening leaves, how fast food inside turns,
+## its words). Null: the jaba's (`JabaTuning.standard()`).
+@export var bundle_kind: JabaTuning = null
 
 @export_group("Identification")
 ## Look pool for the identify game; NONE means always known.

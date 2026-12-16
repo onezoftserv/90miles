@@ -64,6 +64,14 @@ func hold_time_for(_by: Node) -> float:
 	return built.dismantle_s if built != null else hold_time_s
 
 
+## la-nevera: the verb its recipe names for taking it down ("Recoger"), else "Desarmar".
+func prompt_id_for(by: Node) -> StringName:
+	var built := recipe()
+	if built != null and not built.dismantle_prompt_id.is_empty():
+		return built.dismantle_prompt_id
+	return super.prompt_id_for(by)
+
+
 ## The prompt names the structure by its recipe.
 func prompt_target(_by: Node, locale: String) -> String:
 	var built := recipe()
