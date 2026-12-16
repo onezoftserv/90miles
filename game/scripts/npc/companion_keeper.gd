@@ -1123,6 +1123,19 @@ func _died(member: Member) -> void:
 	_tell(member)
 
 
+## Host, el-entierro (npcs-dialogue "A buried companion's body"): companion `id`, dead, was laid in its
+## grave: the body that lay where it fell goes from every peer (and its badge with it). Its record keeps
+## its fate for the endings. Returns whether a body went.
+func lay_to_rest(id: StringName) -> bool:
+	var member: Member = members.get(id)
+	if member == null or not is_host() or member.fate != EndingRoleData.NpcEndState.DIED:
+		return false
+	if not is_instance_valid(member.body) or member.body.is_queued_for_deletion():
+		return false
+	_free_body(member)
+	return true
+
+
 func _free_body(member: Member) -> void:
 	if is_instance_valid(member.body):
 		member.body.queue_free()

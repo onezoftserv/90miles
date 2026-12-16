@@ -312,6 +312,10 @@ func furnish(session: CoopSession) -> void:
 	# el-domino (survival-meters "A night at the dominoes table"): the dominoes' game on every island, on
 	# every peer, whatever island the box was carried to (its box is laid by the host in place_pickups).
 	DominoNight.furnish(session)
+	# el-entierro (island-generation "The funeral"): the graves of the companions who die, on every island
+	# and every peer; the host lays a body lost at sea on the first shore it can lie on, and digs a grave
+	# beside one that fell ashore.
+	Entierro.furnish(session, built, journey_index)
 	_weather_id = WeatherManager.weather_id()
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	WeatherManager.phase_changed.connect(_on_phase_changed)

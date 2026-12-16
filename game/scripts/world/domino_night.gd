@@ -81,7 +81,7 @@ static func camp_cells(built: IslandLayout, site: Vector2i, steps: Vector2i, tak
 	var cells: Array[Vector2i] = []
 	if built == null or site.x < 0:
 		return cells
-	var busy: Dictionary[Vector2i, bool] = _cluttered(built)
+	var busy: Dictionary[Vector2i, bool] = cluttered(built)
 	var walk: Dictionary[Vector2i, int] = built.walk_distances_from(site)
 	for cell: Vector2i in walk:
 		if walk[cell] < steps.x or walk[cell] > steps.y or taken.has(cell) or busy.has(cell):
@@ -92,9 +92,9 @@ static func camp_cells(built: IslandLayout, site: Vector2i, steps: Vector2i, tak
 	return cells
 
 
-# The cells of `built` something already stands on: palms, the bench, the chest, signs, tide pools,
-# scenery (a route's starter POI and a standing POI among it).
-static func _cluttered(built: IslandLayout) -> Dictionary[Vector2i, bool]:
+## The cells of `built` something already stands on: palms, the bench, the chest, signs, tide pools,
+## scenery (a route's starter POI and a standing POI among it). el-entierro reads it too.
+static func cluttered(built: IslandLayout) -> Dictionary[Vector2i, bool]:
 	var busy: Dictionary[Vector2i, bool] = {}
 	for cell: Vector2i in built.palms:
 		busy[cell] = true
