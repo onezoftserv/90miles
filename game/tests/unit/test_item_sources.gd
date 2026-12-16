@@ -490,6 +490,10 @@ func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
 	if dinghy_tuning != null and Chalupa.piece_of(dinghy_tuning, _content) != null and _content.has_entry(&"routes", dinghy_tuning.route_id):
 		var dinghy := _content.get_entry(&"routes", dinghy_tuning.route_id) as RouteData
 		_add_effects(found, dinghy.on_start_effects, "set piece %s's route" % dinghy_tuning.piece_id)
+	# el-domino: the dominoes night's keeper lays its box (the tuning's item) at camp, islands 2 to 5.
+	var domino_tuning: DominoTuning = DominoTuning.standard()
+	if domino_tuning != null and _content.has_entry(SetPieceSites.SET_PIECES, domino_tuning.piece_id):
+		_add(found, domino_tuning.item_id, "set piece %s" % domino_tuning.piece_id)
 
 
 func _from_keepsakes(found: Dictionary[StringName, String]) -> void:

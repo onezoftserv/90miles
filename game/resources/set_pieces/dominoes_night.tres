@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Row_dominoes"]
+script = ExtResource("2_row")
+ref_id = &"dominoes"
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Al lado de donde se arma la balsa, alguien dejó una caja de dominó. Una noche entera jugando, al lado de la candela, sube el ánimo como na'... pero el que juega no duerme, y los cangrejos se comen lo que se quede destapa'o."
+description_en = "Beside where the raft gets built, someone left a box of dominoes. A whole night of play by the fire lifts spirits like nothing else... but whoever plays doesn't sleep, and the crabs eat whatever's left uncovered."
+min_island = 2
+chance = 0.2
+placement = 0
+contents = Array[ExtResource("2_row")]([SubResource("Row_dominoes")])
+id = &"dominoes_night"
+name_es = "La noche del dominó"
+name_en = "The dominoes night"

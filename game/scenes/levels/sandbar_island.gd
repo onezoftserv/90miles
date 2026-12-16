@@ -309,6 +309,9 @@ func furnish(session: CoopSession) -> void:
 	# offers the squad's dinghy as a route when the squad leaves it alone. Never off the graph.
 	if not layout.off_graph:
 		Chalupa.furnish(session, layout.chain_family, journey_index)
+	# el-domino (survival-meters "A night at the dominoes table"): the dominoes' game on every island, on
+	# every peer, whatever island the box was carried to (its box is laid by the host in place_pickups).
+	DominoNight.furnish(session)
 	_weather_id = WeatherManager.weather_id()
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	WeatherManager.phase_changed.connect(_on_phase_changed)
@@ -572,6 +575,9 @@ func place_pickups(session: CoopSession) -> void:
 		# el-cayo-real: the secret's piece this island holds on a run that has one.
 		_lay_secret_piece(session)
 	_grow_party(session.island_difficulty().players)
+	# el-domino (island-generation "The dominoes night"): the box at camp when its set piece stands here,
+	# after every other pick-up, on its own dice; once a run (its flag), so a later call lays nothing.
+	DominoNight.lay_box(session, built, journey_index, Journey.is_last(journey_index), layout.off_graph)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()
 		_party_clock.wait_time = PARTY_CHECK_S

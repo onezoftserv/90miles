@@ -37,13 +37,17 @@ enum UseAction {
 	## el-milordo: the item is stirred into something its conditions ask for and its effects make the
 	## result (the sugar stirred into a rain cup is a milordo). Runs through the effects like any use.
 	MIX,
+	## el-domino: the dominoes are washed by the fire at night and dealt round: on the host the use asks
+	## the island's game (DominoNight, through CoopSession.dealt) to seat a table round its user and does
+	## nothing else.
+	DEAL,
 }
 
 ## Verb and animation. EAT also triggers the global +10 energy meal rule.
 @export var action: UseAction = UseAction.EAT
 ## Seconds the action takes (solar charger: 720, a full day).
 @export var time_s: float = 0.0
-## Day phases the action uses up (dominoes: 1 night phase).
+## Day phases the action uses up. Nothing reads it yet (el-domino: the dominoes' game ends at dawn).
 @export var time_phases: int = 0
 ## Spends 1 durability; false for repeatable uses.
 @export var spends_use: bool = true

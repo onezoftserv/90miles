@@ -21,6 +21,9 @@ const DIM_COLOR: Color = Color(0.72, 0.66, 0.58)
 
 var _note_left_s: float = 0.0
 var _hint: String = ""
+## el-domino: the resting lines are on show over open eyes (the dominoes table), so the short line shows
+## under them too.
+var _eyes_open: bool = false
 var _title: Label
 var _count: Label
 var _wake: Label
@@ -81,14 +84,16 @@ func line_rect() -> Rect2:
 	return Rect2(_line_panel.position, LINE_RECT.size)
 
 
-## Eyes closed: `title`, the party count (may be empty) and how to get up.
-func show_resting(title: String, count: String, wake: String) -> void:
+## Eyes closed: `title`, the party count (may be empty) and how to get up. el-domino: `eyes_open` for a
+## player at the dominoes table, awake: the short line keeps showing under the three.
+func show_resting(title: String, count: String, wake: String, eyes_open: bool = false) -> void:
 	_title.text = title
 	_count.text = count
 	_wake.text = wake
 	_title.visible = true
 	_count.visible = not count.is_empty()
 	_wake.visible = true
+	_eyes_open = eyes_open
 	_draw_line()
 
 
@@ -97,6 +102,7 @@ func show_awake() -> void:
 	_title.visible = false
 	_count.visible = false
 	_wake.visible = false
+	_eyes_open = false
 	_draw_line()
 
 
@@ -137,8 +143,8 @@ func line_shown() -> String:
 func _draw_line() -> void:
 	if _note_left_s <= 0.0:
 		_line.text = _hint
-	# Eyes closed there is nothing to read but the three lines.
-	_line_panel.visible = not _line.text.is_empty() and not _title.visible
+	# Eyes closed there is nothing to read but the three lines (el-domino: at the table, the line too).
+	_line_panel.visible = not _line.text.is_empty() and (not _title.visible or _eyes_open)
 
 
 func _centred(rect: Rect2, colour: Color) -> Label:

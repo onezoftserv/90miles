@@ -24,11 +24,23 @@ extends Node
 ## they have slept the bed's whole day (its `day_s` of the clock, added up over the stay), cared for
 ## (their thirst and hunger hold: the body's MeterContext), and then the host restores everything on
 ## their body (`SurvivalMeters.restore_all`) and gets them up. They count as asleep for the faster pace.
+##
+## el-domino (survival-meters "A night at the dominoes table"): a fifth state, DOMINO, is a player at the
+## dominoes table, seated by the island's DominoNight (`sit_at_table`). They stand still, awake, and
+## count as asleep for the faster pace, but sleep none of the night: the host counts the seconds the table
+## plays apart (`played_s`). Nobody leaves mid-game: whatever would wake one of them (their own press or
+## move, a hit, an empty thirst, a threat) or no lit fire within reach ends the game for the whole table
+## at once (`break_table`), each told why. Dawn ends it too, before the sleepers are paid: a game of a
+## full night (`full_night_s`) is `full`, and nobody at the table gets the night's energy. Either way the
+## host emits `table_ended`; the keeper of the game pays for a full one. Their screen is not darkened.
 
 ## Every peer: who rests changed (the party count with it).
 signal rest_changed
 ## Host: `peer`'s player woke, and why (a Note).
 signal woke(peer: int, why: int)
+## el-domino, host: the game at the table ended for `peers` (everyone who sat at it), already on their
+## feet: `full` when dawn ended a game of at least a full night, false when it broke up or was short.
+signal table_ended(peers: Array[int], full: bool)
 
 enum State {
 	AWAKE,
@@ -36,6 +48,8 @@ enum State {
 	SLEEP,
 	## la-cama: asleep in a bed, at any hour (PlayerBody.REST_BED by value).
 	BED,
+	## el-domino: at the dominoes table, awake, at night (PlayerBody.REST_TABLE by value).
+	DOMINO,
 }
 
 ## Why a player could not lie down, or what woke them. Each has its line in hud_text.tres.
@@ -57,6 +71,19 @@ enum Note {
 	## a whole day in it.
 	BED_STORM,
 	WOKE_BED,
+	## el-domino: why the dealer could not deal (a game already at the table, in the water, a threat, an
+	## empty thirst, nobody to play with), the seat taken, and how the game ended (somebody got up or was
+	## woken, the fire went out, dawn after a full game, dawn after a short one).
+	TABLE_BUSY,
+	TABLE_WET,
+	TABLE_THREAT,
+	TABLE_THIRST,
+	TABLE_NOBODY,
+	TABLE_SAT,
+	TABLE_BROKEN,
+	TABLE_DARK,
+	TABLE_PLAYED,
+	TABLE_SHORT,
 }
 
 const NODE_NAME: StringName = &"Rest"
@@ -85,8 +112,18 @@ const NOTE_KEYS: Dictionary[int, StringName] = {
 	Note.WOKE_RESTED: &"rest_woke_rested",
 	Note.BED_STORM: &"rest_bed_storm",
 	Note.WOKE_BED: &"rest_woke_bed",
+	Note.TABLE_BUSY: &"rest_table_busy",
+	Note.TABLE_WET: &"rest_table_wet",
+	Note.TABLE_THREAT: &"rest_table_threat",
+	Note.TABLE_THIRST: &"rest_table_thirst",
+	Note.TABLE_NOBODY: &"rest_table_nobody",
+	Note.TABLE_SAT: &"rest_table_sat",
+	Note.TABLE_BROKEN: &"rest_table_broken",
+	Note.TABLE_DARK: &"rest_table_dark",
+	Note.TABLE_PLAYED: &"rest_table_played",
+	Note.TABLE_SHORT: &"rest_table_short",
 }
-const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until"]
+const LINE_KEYS: Array[StringName] = [&"rest_siesta", &"rest_sleep", &"rest_count", &"rest_get_up", &"rest_hint_siesta", &"rest_hint_sleep", &"rest_bed", &"rest_bed_until", &"rest_table", &"rest_table_count", &"rest_table_get_up"]
 
 var tuning: RestTuning = RestTuning.standard()
 ## This peer's screen fade (the shell's). Found by itself when not given; none in a bare test.
@@ -124,6 +161,10 @@ var _health: Dictionary[int, float] = {}
 ## and starts again from 0), and the bed each bed sleeper lies in.
 var _bed_s: Dictionary[int, float] = {}
 var _bed_of: Dictionary[int, BedData] = {}
+## el-domino: Host: the seconds of this night each player at the table has played; while the table is
+## being got up, so that one waking does not raise another (DCSS's interrupt_block).
+var _played_s: Dictionary[int, float] = {}
+var _breaking: bool = false
 var _night: bool = false
 var _dirty: bool = false
 ## This peer: whether its player's eyes are closed by us, and the hint's clock.
@@ -251,6 +292,13 @@ func count_text() -> String:
 	return _texts().line(&"rest_count", CoopSession.locale_of(_session)) % [asleep, needed]
 
 
+## el-domino: "2 de 3 jugando o durmiendo" for a player at the table, or "" for a party of one.
+func table_count_text() -> String:
+	if needed <= 1:
+		return ""
+	return _texts().line(&"rest_table_count", CoopSession.locale_of(_session)) % [asleep, needed]
+
+
 ## la-cama: the line under a bed sleeper's title: when they get up ("Te levantas a las 14:00"), with the
 ## party's count after it in co-op; "" before the host has said.
 func bed_text(locale: String) -> String:
@@ -302,9 +350,14 @@ func rest_for(peer: int) -> Note:
 	return Note.NONE
 
 
-## Host: `peer`'s player gets up, and is told `why` when it is not Note.NONE.
+## Host: `peer`'s player gets up, and is told `why` when it is not Note.NONE. el-domino: a player at the
+## table getting up ends the game for the whole table (`break_table`): their own press or move, a hit or
+## an empty thirst reads as somebody getting up; a threat or the fire keep their own lines.
 func wake_for(peer: int, why: Note) -> void:
 	if not _states.has(peer):
+		return
+	if _states[peer] == State.DOMINO and not _breaking:
+		break_table(why if why == Note.WOKE_THREAT or why == Note.TABLE_DARK else Note.TABLE_BROKEN)
 		return
 	_states.erase(peer)
 	_health.erase(peer)
@@ -350,6 +403,68 @@ func slept_in_bed_s(peer: int) -> float:
 	return _bed_s.get(peer, 0.0)
 
 
+## el-domino: Host: `peers` sit down at the dominoes table, each told so. Whoever cannot act or already
+## rests is left out; who may sit is the game's keeper's to say (DominoNight). Returns who sat.
+func sit_at_table(peers: Array[int]) -> Array[int]:
+	var seated: Array[int] = []
+	for peer: int in peers:
+		var body := _body(peer)
+		if body == null or not _can_act(peer, body) or _states.has(peer) or seated.has(peer):
+			continue
+		_states[peer] = State.DOMINO
+		_health[peer] = body.meters.health
+		_played_s[peer] = 0.0
+		seated.append(peer)
+	if seated.is_empty():
+		return seated
+	_dirty = true
+	_share()
+	for peer: int in seated:
+		_tell(peer, Note.TABLE_SAT)
+	return seated
+
+
+## el-domino: Host: the game at the table is over before dawn: everyone at it gets up at once and is
+## told `note` (none for Note.NONE), and `table_ended` says so, not full. Nothing when nobody sits.
+func break_table(note: Note) -> void:
+	if _breaking:
+		return
+	var table: Array[int] = table_peers()
+	if table.is_empty():
+		return
+	_breaking = true
+	for peer: int in table:
+		_played_s.erase(peer)
+		wake_for(peer, note)
+	_breaking = false
+	table_ended.emit(table, false)
+
+
+## el-domino: Every peer: the players at the table now, in peer order.
+func table_peers() -> Array[int]:
+	var table: Array[int] = []
+	for peer: int in _states:
+		if _states[peer] == State.DOMINO:
+			table.append(peer)
+	table.sort()
+	return table
+
+
+## el-domino: Host: the seconds of this night `peer` has played at the table.
+func played_s(peer: int) -> float:
+	return _played_s.get(peer, 0.0)
+
+
+## el-domino: Host: `peer`'s player is shown the line of `note` (the dealer's refusals).
+func tell(peer: int, note: Note) -> void:
+	_tell(peer, note)
+
+
+## el-domino: Host: whether a threat that wakes the party is under way now.
+func under_threat() -> bool:
+	return _threat()
+
+
 ## One host step: wakes whoever must wake, gives the siesta its energy and thirst, counts the
 ## night's sleep, ends the night at dawn and sets how fast time runs.
 func step(delta: float) -> void:
@@ -362,6 +477,8 @@ func step(delta: float) -> void:
 	for peer: int in _states.keys():
 		_step_peer(peer, delta)
 	if _sleepers() > 0 and _threat():
+		# el-domino: a threat ends the game at the table too.
+		break_table(Note.WOKE_THREAT)
 		for peer: int in _states.keys():
 			if _states[peer] == State.SLEEP or _states[peer] == State.BED:
 				wake_for(peer, Note.WOKE_THREAT)
@@ -380,6 +497,9 @@ func slept_s(peer: int) -> float:
 
 
 func _step_peer(peer: int, delta: float) -> void:
+	# el-domino: a table got up earlier in this step is gone from the states.
+	if not _states.has(peer):
+		return
 	var body := _body(peer)
 	if body == null or not _can_act(peer, body):
 		wake_for(peer, Note.NONE)
@@ -394,6 +514,9 @@ func _step_peer(peer: int, delta: float) -> void:
 		return
 	if _states[peer] == State.BED:
 		_step_bed(peer, body, delta)
+		return
+	if _states[peer] == State.DOMINO:
+		_step_table(peer, body, delta)
 		return
 	if body.meters.thirst <= 0.0:
 		wake_for(peer, Note.THIRST)
@@ -433,6 +556,22 @@ func _step_bed(peer: int, body: PlayerBody, delta: float) -> void:
 	wake_for(peer, Note.WOKE_BED)
 
 
+# el-domino: one host step at the table: an empty thirst gets them up (and the table with them), no lit
+# fire within reach ends the game (a roof gives no light to play by), the clock left behind ends it with
+# no line; else the table plays on.
+func _step_table(peer: int, body: PlayerBody, delta: float) -> void:
+	if body.meters.thirst <= 0.0:
+		wake_for(peer, Note.THIRST)
+		return
+	if body.climate.phase != DataEnums.DayPhase.NIGHT:
+		break_table(Note.NONE)
+		return
+	if not _has_fire(body):
+		break_table(Note.TABLE_DARK)
+		return
+	_played_s[peer] = _played_s.get(peer, 0.0) + delta
+
+
 # dayana: a companion who heals (Dayana, HEAL_PER_NIGHT) tends a resting player within her range:
 # a full night's sleep beside her gives her whole amount, a siesta its share of the same rate.
 func _heal(body: PlayerBody, delta: float) -> void:
@@ -446,6 +585,7 @@ func _heal(body: PlayerBody, delta: float) -> void:
 # The night is over: whoever slept enough of it gets the full night's energy, and every sleeper
 # gets up.
 func _dawn() -> void:
+	_end_table_at_dawn()
 	for peer: int in _slept_s.keys():
 		var body := _body(peer)
 		var rested: bool = body != null and not body.meters.dead and _slept_s[peer] >= tuning.full_night_s - SLEPT_EPSILON_S
@@ -461,6 +601,26 @@ func _dawn() -> void:
 			wake_for(peer, Note.WOKE_DAWN)
 
 
+# el-domino: dawn ends the game at the table, before the sleepers are paid: it is full when everyone at
+# it played a full night of it. Nobody at the table gets the night's energy, even one who slept a full
+# night before sitting down. Each is told how it ended.
+func _end_table_at_dawn() -> void:
+	var table: Array[int] = table_peers()
+	if table.is_empty():
+		return
+	var full: bool = true
+	for peer: int in table:
+		if _played_s.get(peer, 0.0) < tuning.full_night_s - SLEPT_EPSILON_S:
+			full = false
+	_breaking = true
+	for peer: int in table:
+		_slept_s.erase(peer)
+		_played_s.erase(peer)
+		wake_for(peer, Note.TABLE_PLAYED if full else Note.TABLE_SHORT)
+	_breaking = false
+	table_ended.emit(table, full)
+
+
 # Whether `body` may rest at all: alive, on its feet, free and on the island.
 func _can_act(peer: int, body: PlayerBody) -> bool:
 	if body.meters.dead or body.meters.downed or body.meters.last_stand or body.captive:
@@ -470,8 +630,11 @@ func _can_act(peer: int, body: PlayerBody) -> bool:
 
 # A lit fire near enough, or a roof overhead.
 func _has_bed(body: PlayerBody) -> bool:
-	if _roof.has(body.cell()):
-		return true
+	return _roof.has(body.cell()) or _has_fire(body)
+
+
+# A lit fire near enough (el-domino: the table plays by its light).
+func _has_fire(body: PlayerBody) -> bool:
 	var reach_px: float = tuning.sleep_fire_radius_tiles * PlayerBody.TILE_SIZE
 	for node: Node in get_tree().get_nodes_in_group(PlayerBody.FIRE_GROUP):
 		var fire := node as Node2D
@@ -494,9 +657,9 @@ func _party() -> Array[int]:
 func _sleepers() -> int:
 	var count: int = 0
 	for peer: int in _party():
-		# la-cama: a player in a bed sleeps too, at any hour.
+		# la-cama: a player in a bed sleeps too, at any hour. el-domino: and one at the table counts.
 		var state: int = _states.get(peer, State.AWAKE)
-		if state == State.SLEEP or state == State.BED:
+		if state == State.SLEEP or state == State.BED or state == State.DOMINO:
 			count += 1
 	return count
 
@@ -657,7 +820,7 @@ func apply_rest(peers: PackedInt32Array, states: PackedByteArray, sleeping: int,
 		return
 	var next: Dictionary[int, int] = {}
 	for index: int in peers.size():
-		if states[index] == State.SIESTA or states[index] == State.SLEEP or states[index] == State.BED:
+		if states[index] == State.SIESTA or states[index] == State.SLEEP or states[index] == State.BED or states[index] == State.DOMINO:
 			next[peers[index]] = states[index]
 	_states = next
 	# la-cama: up from the bed (or never in it), no hour to get up at.
@@ -684,17 +847,18 @@ func show_note(note: int) -> void:
 		overlay.note(note_text(note), tuning.note_s)
 
 
-# The mark over a resting body, on every peer.
+# The mark over a resting body, on every peer (el-domino: the table's own over a player at it).
 func _mark(body: PlayerBody, on: bool) -> void:
 	var mark := body.get_node_or_null(NodePath(MARK_NAME)) as Label
 	if on and mark == null:
 		mark = Label.new()
 		mark.name = MARK_NAME
-		mark.text = tuning.mark_text
 		mark.position = MARK_OFFSET
 		mark.z_index = 20
 		mark.add_theme_color_override(&"font_color", tuning.mark_color)
 		body.add_child(mark)
+	if on:
+		mark.text = tuning.table_mark_text if body.rest_state == State.DOMINO else tuning.mark_text
 	elif not on and mark != null:
 		body.remove_child(mark)
 		mark.free()
@@ -704,7 +868,12 @@ func _mark(body: PlayerBody, on: bool) -> void:
 func _draw_local(delta: float) -> void:
 	var state: State = local_state()
 	var locale: String = CoopSession.locale_of(_session)
-	if state != State.AWAKE:
+	if state == State.DOMINO:
+		# el-domino: awake at the table, the island not darkened: what they do, the count and how to get up.
+		if overlay != null:
+			overlay.show_resting(_texts().line(&"rest_table", locale), table_count_text(), _texts().line(&"rest_table_get_up", locale), true)
+			overlay.hint("")
+	elif state != State.AWAKE:
 		var screen := _fade()
 		if screen != null:
 			# Asked again every frame: the fade's safety time never opens a sleeper's eyes.

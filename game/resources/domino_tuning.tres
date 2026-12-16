@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="DominoTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/domino_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"dominoes_night"
+item_id = &"dominoes"
+flag = &"set_piece:dominoes_night:laid"
+camp_steps = Vector2i(2, 4)
+table_tiles = 3.0
+seats = 4
+companion_stray_tiles = 5.0
+feast_tiles = 12.0
