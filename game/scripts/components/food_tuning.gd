@@ -50,6 +50,16 @@ const PATH: String = "res://resources/food_tuning.tres"
 ## Share of the line's holds a fish bites on (one fish, one use of the line).
 @export_range(0.0, 1.0) var line_chance: float = 0.5
 
+@export_group("Seawater")
+## agua-de-mar: terrains a container in hand is filled with seawater from (the wading water).
+@export var scoop_terrain: Array[DataEnums.Terrain] = []
+## Items that hold seawater when they are in hand there (the plastic jug); never spent.
+@export var scoop_container_ids: Array[StringName] = []
+## Seconds interact is held for one cup.
+@export var scoop_hold_s: float = 2.0
+## The item one hold brings up (the seawater cup).
+@export var scoop_item_id: StringName = &"seawater_cup"
+
 @export_group("Traps overnight")
 ## el-lazo: terrains a trap is set on (where a stake goes in).
 @export var trap_terrain: Array[DataEnums.Terrain] = []

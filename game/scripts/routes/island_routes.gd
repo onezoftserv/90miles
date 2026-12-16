@@ -117,9 +117,10 @@ func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName
 	_session = session
 	chain_id = chain
 	_last_island = last_island
+	var gated: Array[StringName] = closed_by_run(session.run_record if session != null else null, chain, rows)
 	for id: StringName in route_ids:
 		var route := GameState.content.get_entry(&"routes", id) as RouteData
-		if route != null and (route.offered_on_last_island or not last_island):
+		if route != null and (route.offered_on_last_island or not last_island) and not gated.has(id):
 			offered.append(route)
 			discovered[id] = route.starts_discovered
 	for row: ChainRouteEntryData in rows:
@@ -128,6 +129,36 @@ func setup(session: CoopSession, route_ids: Array[StringName], chain: StringName
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	session.player_spawned.connect(_on_player_spawned)
 	session.player_rebound.connect(_on_player_rebound)
+
+
+## el-almendron-hundido (escape-routes "Almendrón capture"): the route ids a row of this island shuts
+## for the run `record` is in. A row's `extra_requirements` of kind FLAG_SET are run conditions, read
+## here against the run's flags (with `negate`): one that fails keeps the row's route off the island
+## (the almendrón's rows need `almendron_hundido` unset, so a car sunk at sea is never offered again).
+## The rows read are `rows` (the island's own and its variant's), then chain `chain`'s and its
+## variants'. Every other kind is a starter's requirement and is left to the start. No record (a dev
+## scene) shuts nothing.
+static func closed_by_run(record: RunRecord, chain: StringName, rows: Array[ChainRouteEntryData] = []) -> Array[StringName]:
+	var closed: Array[StringName] = []
+	if record == null:
+		return closed
+	var all: Array[ChainRouteEntryData] = []
+	all.append_array(rows)
+	var chain_data := GameState.content.get_entry(&"chains", chain) as ChainData if not chain.is_empty() else null
+	if chain_data != null:
+		all.append_array(chain_data.routes)
+		for variant: ChainVariantData in chain_data.variants:
+			if variant != null:
+				all.append_array(variant.routes)
+	for row: ChainRouteEntryData in all:
+		if row == null or closed.has(row.route_id):
+			continue
+		for condition: ConditionData in row.extra_requirements:
+			if condition != null and condition.kind == ConditionData.Kind.FLAG_SET and not condition.ref_id.is_empty():
+				if record.has_flag(condition.ref_id) == condition.negate:
+					closed.append(row.route_id)
+					break
+	return closed
 
 
 ## la-esperanza: the routes island `layout` offers on this run: its `route_ids`, then each of its

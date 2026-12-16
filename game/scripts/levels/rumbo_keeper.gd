@@ -4,7 +4,9 @@ extends Node
 ## it is on. When a fork lies ahead (IslandTravel.fork_ahead) it puts the arrow post (RumboPost) in the
 ## session beside the raft site, at the same path and cell on every peer, and keeps the post's look:
 ## the heading, its place among the offers and whether it holds. On the host a hold at the post turns
-## the heading (IslandTravel.turn_heading). It reads the travel keeper's state, which every peer
+## the heading (IslandTravel.turn_heading). seguir-la-aguja: the post also stands while the party
+## carries both secret pieces, and its first choice is then the needle (IslandTravel.choice_ahead);
+## as that can start or stop mid-island, every peer looks again every CHECK_S seconds. It reads the travel keeper's state, which every peer
 ## keeps, so it sends nothing of its own; with exactly 1 player, offline, it is the same keeper.
 
 const NODE_NAME: StringName = &"Rumbos"
@@ -12,9 +14,15 @@ const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## The post stands at least this many cells from the raft site (clear of the raft's drawing) and as
 ## near as that allows.
 const SITE_GAP: int = 3
+## seguir-la-aguja: seconds between looks at whether the choices ahead changed (a piece picked up or
+## dropped changes them with no signal of the travel keeper).
+const CHECK_S: float = 0.5
 
 var travel: IslandTravel
 var session: CoopSession
+
+var _check_left_s: float = CHECK_S
+var _choices_seen: Array[StringName] = []
 
 
 ## Makes the keeper of `to`'s run and puts the post on the island it is on, when a fork lies ahead.
@@ -44,7 +52,7 @@ static func of(of_session: CoopSession) -> RumboKeeper:
 ## to the upper, then the left cell; NO_CELL with no fork ahead or no such cell. Pure: every peer
 ## (and the NPC keeper, which never stands anyone there) gets the same cell.
 static func cell_on(on: IslandTravel) -> Vector2i:
-	if on == null or on.island == null or on.island.built == null or not on.fork_ahead():
+	if on == null or on.island == null or on.island.built == null or not on.choice_ahead():
 		return NO_CELL
 	return cell_near_site(on.island.built)
 
@@ -98,9 +106,19 @@ func refresh() -> void:
 		if session.multiplayer.is_server():
 			standing.interacted.connect(_on_post_used)
 	standing.position = IslandLayout.cell_center(cell)
-	var index: int = travel.history.current_index() + 1
-	var heading: StringName = travel.heading_for(index)
-	standing.show_heading(heading, maxi(0, travel.next_offers().find(heading)), travel.heading_locked())
+	var heading: StringName = travel.departure_choice()
+	standing.show_heading(heading, maxi(0, travel.departure_choices().find(heading)), travel.heading_locked())
+
+
+func _process(delta: float) -> void:
+	_check_left_s -= delta
+	if _check_left_s > 0.0 or travel == null:
+		return
+	_check_left_s = CHECK_S
+	var choices: Array[StringName] = travel.departure_choices()
+	if choices != _choices_seen:
+		_choices_seen = choices
+		refresh()
 
 
 func _on_island_loaded(_loaded: SandbarIsland) -> void:
