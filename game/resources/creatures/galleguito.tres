@@ -1,0 +1,107 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="4_effect"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="5_line"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/galleguito_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_rule"]
+script = ExtResource("2_rule")
+context = 1
+chain_families = Array[int]([8])
+hostile = false
+
+[sub_resource type="Resource" id="Resource_shoo"]
+script = ExtResource("3_counter")
+trigger = 6
+duration_s = 5.0
+radius_tiles = 2.0
+
+[sub_resource type="Resource" id="Resource_pluma"]
+script = ExtResource("3_counter")
+trigger = 5
+response = 5
+item_ids = Array[StringName]([&"pluma_galleguito"])
+count = 1
+
+[sub_resource type="Resource" id="Resource_animo"]
+script = ExtResource("4_effect")
+meter = 5
+amount = 10.0
+limit = 3
+
+[sub_resource type="Resource" id="Resource_flag"]
+script = ExtResource("4_effect")
+kind = 13
+ref_id = &"galleguito_a_bordo"
+limit = 3
+
+[sub_resource type="Resource" id="Line_rider"]
+script = ExtResource("5_line")
+id = &"galleguito_rider"
+speaker_id = &"player"
+text_es = "Se me sentó en la cabeza como si tuviera visa."
+text_en = "He sat on my head like he had a visa."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_seen"]
+script = ExtResource("5_line")
+id = &"galleguito_seen"
+speaker_id = &"player"
+text_es = "No lo espantes. Si un pájaro de costa se monta aquí, es que la costa 'tá cerca."
+text_en = "Don't shoo him. If a shore bird climbs aboard out here, the coast is close."
+
+[sub_resource type="Resource" id="Line_theft"]
+script = ExtResource("5_line")
+id = &"galleguito_theft"
+speaker_id = &"player"
+text_es = "¡Oye, que eso era mío! ...Bueno. Peaje es peaje."
+text_en = "Hey, that was mine! ...Well. A toll's a toll."
+
+[sub_resource type="Resource" id="Line_dropping"]
+script = ExtResource("5_line")
+id = &"galleguito_dropping"
+speaker_id = &"player"
+text_es = "¡Me cagó el galleguito! ...Bueno, dicen que es buena suerte."
+text_en = "The gull crapped on me! ...Well, they say it's good luck."
+text_es_soft = "¡Me ensució el galleguito! ...Bueno, dicen que es buena suerte."
+text_en_soft = "The gull pooped on me! ...Well, they say it's good luck."
+
+[resource]
+script = ExtResource("1_creature")
+id = &"galleguito"
+name_es = "Galleguito"
+name_en = "Laughing gull"
+sight_line_es = "¿Un galleguito aquí afuera? Entonces la tierra 'tá cerca."
+sight_line_en = "A laughing gull out here? Then land's close."
+description_es = "El mismo que te robó el cangrejo en el primer cayo. Ahora quiere que lo lleves: en la última travesía se te sienta en la cabeza y cobra peaje de la comida que cargues."
+description_en = "The same one that stole your crab on the first cay. Now it wants a ride: on the last crossing it sits on your head and takes its toll from the food you carry."
+hint_es = "Espántalo y se va pa' otra cabeza. Lo que va amarrado en la jaba o en la nevera no lo toca, y al que carga la pluma de galleguito lo deja tranquilo."
+hint_en = "Shoo it and it hops to another head. It leaves alone what's tied up in a bundle or a cooler, and never bothers whoever carries a gull feather."
+category = 1
+codex_order = 36
+sprite_frames = ExtResource("9_frames")
+speed_tiles_s = 6.0
+domains = Array[int]([3])
+behavior = 14
+disposition = 3
+follows_vessel = true
+circle_time_s = Vector2(4, 4)
+steal_from = Array[int]([2])
+steal_item_tags = Array[int]([0])
+steal_interval_s = 60.0
+steal_chance = 0.5
+sighting_effects = Array[ExtResource("4_effect")]([SubResource("Resource_animo"), SubResource("Resource_flag")])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_shoo"), SubResource("Resource_pluma")])
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_rule")])
+max_per_run = 1
+perch_rider_line = SubResource("Line_rider")
+perch_seen_line = SubResource("Line_seen")
+perch_theft_line = SubResource("Line_theft")
+perch_dropping_line = SubResource("Line_dropping")
+perch_dropping_after_s = 40.0
+state_sound_ids = Dictionary[StringName, StringName]({
+&"PERCH": &"gull_squawk"
+})

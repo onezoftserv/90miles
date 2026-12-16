@@ -126,6 +126,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_take_down_word(where, data))
 		errors.append_array(_check_own_dice(where, data))
 		errors.append_array(_check_pry(where, data))
+		errors.append_array(check_perch_lines(where, data))
 	return errors
 
 
@@ -216,6 +217,42 @@ static func _check_pry(where: String, data: ContentData) -> PackedStringArray:
 				worked = true
 	if not worked:
 		errors.append("%s: no tool verb works its pry spot's kind %s" % [where, poi.pry.tool_kind])
+	return errors
+
+
+## el-galleguito (content-data "Perch lines on a creature"): a creature's perch lines belong to a
+## perch rider (anything else never says them), each has its Spanish and its English, and the
+## dropping line comes with its time (and the time with its line).
+static func check_perch_lines(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var creature := data as CreatureData if data is CreatureData else null
+	if creature == null:
+		return errors
+	var lines: Dictionary[String, DialogueLineData] = {
+		"rider": creature.perch_rider_line,
+		"seen": creature.perch_seen_line,
+		"theft": creature.perch_theft_line,
+		"dropping": creature.perch_dropping_line,
+	}
+	var named: PackedStringArray = []
+	for moment: String in lines:
+		if lines[moment] != null:
+			named.append(moment)
+	if named.is_empty():
+		if creature.perch_dropping_after_s > 0.0:
+			errors.append("%s: perch_dropping_after_s is set with no dropping line" % where)
+		return errors
+	if creature.behavior != CreatureData.Behavior.PERCH_RIDE:
+		errors.append("%s: perch lines (%s) on a creature that does not ride perched are never said" % [where, ", ".join(named)])
+		return errors
+	for moment: String in named:
+		var line: DialogueLineData = lines[moment]
+		if line.text_es.strip_edges().is_empty() or line.text_en.strip_edges().is_empty():
+			errors.append("%s: the %s line needs both its Spanish and its English text" % [where, moment])
+	if creature.perch_dropping_line != null and creature.perch_dropping_after_s <= 0.0:
+		errors.append("%s: the dropping line needs a positive perch_dropping_after_s" % where)
+	if creature.perch_dropping_line == null and creature.perch_dropping_after_s > 0.0:
+		errors.append("%s: perch_dropping_after_s is set with no dropping line" % where)
 	return errors
 
 

@@ -10,7 +10,7 @@ Tick when the file exists and loads in Godot.
 - [ ] bull_shark · stingray · urchin_field · lionfish · remora · jellyfish_bloom · needlefish · sea_snake · hammerhead · sperm_whale (the bull shark ships as `tiburon_toro`, `la-desembocadura`; the lionfish as `pez_leon`, `el-hoyo-azul`)
 - [ ] hutia · iguana · feral_dogs · sand_fleas · boa · rats · pelican · scorpion (the feral dogs ship as `perro_jibaro`, `la-jauria`; the pelican as `ladrones-de-pesca`; the rats as `rata`, `los-ratones`)
 - [ ] patrol_boat · shore_soldier · jet_ski · smugglers (patrol_boat: guardacostas-stealth, with its squad, chase and mid-chain rule from guardacostas-capture; shore_soldier: guardacostas-capture; smugglers: los-lancheros, as a standing NPC; jet_ski: la-moto)
-- [ ] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado (rabihorcado: `ladrones-de-pesca`; pajarito and pajaro_bobo: `el-pajarito-y-el-bobo`)
+- [x] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado (rabihorcado: `ladrones-de-pesca`; pajarito and pajaro_bobo: `el-pajarito-y-el-bobo`; galleguito: `el-galleguito`, 2026-12-16)
 - [ ] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script)
 
 ## game/resources/items/ (119) — `docs/ITEMS.md`
@@ -42,7 +42,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 ## game/resources/dialogue/ (handwritten, es + en)
 
 - [ ] minor NPC lines (8 files) · story beats (intro, la_captura (done: `beat_la_captura`, guardacostas-capture), each boss) · endings (5) · quick-chat (8 phrases) · death one-liners (20; `death_one_liners.tres`, draft, `run-end`)
-- [ ] balsero lore beats (2, content-batch-12): beat_galleguito · beat_pies_secos
+- [ ] balsero lore beats (2, content-batch-12): ~~beat_galleguito~~ (closed by `el-galleguito`: its four lines live on the creature and are said at their own moments, so no scene stops the last crossing) · beat_pies_secos
 
 ## game/resources/chains/ (9 chains × 2 variants = 18) — `docs/ISLANDS.md`
 

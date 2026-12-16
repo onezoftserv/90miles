@@ -102,6 +102,8 @@ var storm_bar: StormBar
 var variant_watch: VariantWatch
 ## los-rayos: the local player tells the first lightning bolt that falls close, once an island.
 var lightning_watch: LightningWatch
+## el-galleguito: what the players say about the gull that rides the last crossing, over their heads.
+var perch_watch: PerchWatch
 ## rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 var route_words: RouteWords = null
 ## los-rumbos: the forks of the journey on the notice row.
@@ -314,6 +316,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	lightning_watch = LightningWatch.new()
 	add_child(lightning_watch)
 	lightning_watch.bind(session, local_peer_id, notice)
+	# el-galleguito: the players' lines about the last crossing's gull.
+	perch_watch = PerchWatch.new()
+	add_child(perch_watch)
+	perch_watch.bind(session)
 	# rutas-claras: why a route was refused, and a found route's hint, on the notice row.
 	route_words = RouteWords.new()
 	add_child(route_words)
@@ -464,6 +470,8 @@ func set_screen_shown(value: bool) -> void:
 		worn_watch.screen_shown = value
 	if marea_watch != null:
 		marea_watch.screen_shown = value
+	if perch_watch != null:
+		perch_watch.screen_shown = value
 	if weather_watch != null:
 		weather_watch.screen_shown = value
 	if identify_watch != null:

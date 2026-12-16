@@ -8,7 +8,8 @@ extends CreatureBrain
 ## rider swims it HOVERs over them until they are aboard; if they die it picks again. From 60 s
 ## (`steal_interval_s`) after its first landing, at each multiple of that while PERCHed on a rider
 ## out of the water who carries no negating item, it rolls `steal_chance` to take one held food
-## item; a roll that falls in any other state is skipped. It never leaves after a theft, and it
+## item, counted with the robbed peer in the creature's synced `theft_serial` and `theft_peer`
+## (el-galleguito); a roll that falls in any other state is skipped. It never leaves after a theft, and it
 ## never touches the vessel, the plan, the speed or the drift. Off a crossing it does nothing.
 
 enum State {
@@ -207,6 +208,9 @@ func _roll_theft(creature: Creature, world: CreatureWorld) -> void:
 	var taken: StringName = world.take_held(rider)
 	if not taken.is_empty():
 		creature.carried[taken] = creature.carried.get(taken, 0) + 1
+		# el-galleguito: counted with the peer it robbed, for every peer's watch.
+		creature.theft_peer = world.peer_of(rider)
+		creature.theft_serial += 1
 
 
 # Flies round `center` at its speed, `radius_tiles` out.
