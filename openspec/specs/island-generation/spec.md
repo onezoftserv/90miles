@@ -293,7 +293,7 @@ A player SHALL drink from the coast cay's lagoon by holding interact on its shor
 - THEN their thirst is 60 at once and 55 after 30 more seconds, and a fifth drink works as the first did
 
 ### Requirement: Flavour signs
-A layout MAY list signs: a glyph with a Spanish and an English line. A player who interacts with a sign SHALL see its line in a sign note on their own HUD (inventory-hud "Sign note"), in the game's language; teammates see nothing, and reading changes nothing else. A sign's interact prompt reads "[E] Mirar" ("[E] Look" in English), because signs are looked at as much as read. The observation post's dead radio and wall slogans, and the cache's crossed sticks, are signs; their lines satirise the system and daily life and never quote a real person. Exactly 1 player, offline, reads them the same way.
+A layout MAY list signs: a glyph with a Spanish and an English line. A player who interacts with a sign SHALL see its line in a sign note on their own HUD (inventory-hud "Sign note"), in the game's language; teammates see nothing, and reading changes nothing else, but on a POI's sign whose POI names read effects ("A POI's sign rewards its reading"). A sign's interact prompt reads "[E] Mirar" ("[E] Look" in English), because signs are looked at as much as read. The observation post's dead radio and wall slogans, and the cache's crossed sticks, are signs; their lines satirise the system and daily life and never quote a real person. Exactly 1 player, offline, reads them the same way.
 
 #### Scenario: A solo player reads the wall
 - GIVEN one offline player beside a wall slogan on the coast cay, language Spanish
@@ -1508,17 +1508,22 @@ A POI with the `OFFSHORE` placement SHALL anchor on a shallows cell whose Chebys
 - **THEN** the piling's anchor is a shallows cell exactly 6 tiles (Chebyshev) from the nearest sand
 
 ### Requirement: A POI's sign
-A POI whose data has a sign (`sign_es`, with `sign_en` and `sign_look`) SHALL put an island sign on its anchor: the layout gives the anchor cell a glyph of its own, standing for the anchor's ground, and an `IslandSignData` with the POI's lines and look; the island's text writes it in a `sign` line and reads it back. An island with no such POI writes no sign line, so its text and hash are unchanged.
+A POI whose data has a sign (`sign_es`, with `sign_en` and `sign_look`) SHALL put an island sign on its anchor: the layout gives the anchor cell a glyph of its own, standing for the anchor's ground, and an `IslandSignData` with the POI's lines, look and id (`poi_id`); the island's text writes it in a `sign` line, the POI's id its fifth word, and reads it back, refusing a POI id the catalog does not have. A sign that is no POI's (a layout's own, a dressing's) has no id and its line has four words, as before. An island with no such POI writes no sign line from a POI, so its text and hash are unchanged. The island's sign node carries the POI's id.
 
 #### Scenario: The piling's board is read
 - **GIVEN** a final bar with the piling
 - **WHEN** the layout is built and written to text and read back
-- **THEN** it has one sign on the piling's anchor with the board's lines and the look `pilote`, and the text round-trips with the same hash
+- **THEN** it has one sign on the piling's anchor with the board's lines, the look `pilote` and the POI id `el_pilote`, and the text round-trips with the same hash
 
 #### Scenario: Other chains keep their hash
 - **GIVEN** the reef, the lighthouse, the mangrove and the rocky key at their test seeds
 - **WHEN** they are generated
 - **THEN** none writes a sign line from a POI
+
+#### Scenario: A dressing's sign names no POI
+- **GIVEN** an island text whose `sign` line has four words, and one whose fifth word names no POI
+- **WHEN** each is read back
+- **THEN** the first reads a sign with no POI id and the second is refused
 
 ### Requirement: A kit for a landing with no raft
 A chain SHALL be able to name a kit (`ChainData.raftless_kit`) that its island's build site holds when the party lands there with no raft at all and no landing salvage (after a swim, a carrier's ride or a release). The host puts it in the site as deposits, never past what the site asks. Every chain's kit is empty but the final bar's.
@@ -2926,3 +2931,21 @@ At dusk (18:00) the host SHALL weigh the anchor: the crew climbs aboard, the boa
 - **GIVEN** one offline player who robbed the anchored boat unseen
 - **WHEN** the clock reaches 18:00
 - **THEN** the crew is gone from the water, the boat is on its lap and the player reads «Rodríguez cuenta los chalecos... y le falta uno.»
+
+### Requirement: A POI's sign rewards its reading
+A POI MAY name read effects for its sign (`PoiData.sign_read_effects`). When a player's sign note opens at such a sign, the host SHALL land those effects on that player if the player is alive, standing and on the island, within the reach the host holds every interaction to (`PlayerBody.HOLD_REACH_PX`), each effect under its own limit, claimed in the run record as every limited effect is (`EffectApplier.apply`); a read that fails a check lands nothing. The piling's board (`el_pilote`) names two: +5 Ánimo to the reader once a run (`ONCE_PER_RUN`: each player's first read) and the run flag `pilote_leido`. A later read shows the ruling as ever and lands nothing more. With exactly 1 player, offline, the lone player swims out and reads it alone.
+
+#### Scenario: Solo reads the ruling once for 5 Ánimo
+- **GIVEN** one offline player on a final bar with the piling, Ánimo 50, in the flats within reach of the board
+- **WHEN** they press E at the board, close the note, and press E again
+- **THEN** the note shows the ruling both times, their Ánimo is 55 after the first read and still 55 after the second, and the run flag `pilote_leido` is set
+
+#### Scenario: Out of reach lands nothing
+- **GIVEN** the board's sign and a player 3 tiles from it
+- **WHEN** the host hears that player read it
+- **THEN** their Ánimo is unchanged and the flag is not set
+
+#### Scenario: Any other sign changes nothing
+- **GIVEN** a sign with no POI id, or a POI's sign whose POI names no read effects (the blue hole's, the buoy mast's)
+- **WHEN** a player reads it
+- **THEN** nothing is told to the host and nothing changes
