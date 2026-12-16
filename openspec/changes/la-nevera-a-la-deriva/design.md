@@ -99,7 +99,7 @@
 - **Drawn on every peer** (`NeveraDerivaView`, a child of the keeper): the closed cooler's own icon (`assets/art/items/nevera_cerrada.png`) on the cell's centre, bobbing 1 px on a 1.6 s sine loop. A thin foam ellipse is drawn at its waterline in the palette's foam white, with no shadow, at the z of things on the water (under a swimmer).
 - **Gone** the moment the run flag is set.
 - **No new picture:** the closed cooler is already drawn, and players will recognise it from `la-nevera`.
-- **The can's icon** is hand-drawn (`tools/art/fixes/items/cerveza.png`), built into `game/assets/art/items/` with its licence blocks. Item icons go from 135 to 136.
+- **The can's icon** is hand-drawn (`tools/art/fixes/items/cerveza.png`), built into `game/assets/art/items/` with its licence blocks. Item icons go from 136 to 137.
 
 ### D9. On every peer
 - **The keeper** stands at `NeveraDeriva` in the session on every peer, from the same roll and the same cell.
@@ -116,7 +116,18 @@
 ### D11. The run bot and the bands
 - **No rule:** the bot never swims out for it or drinks the beer.
 - **What can change a run:** the two sharks, for a bot that swims near them (to the reef's flats, the blue hole or a dive), on the islands where the piece stands.
-- **The bands** are measured with the piece rolling as shipped: careful 1–20 and four players 1–10, main against this change, paired by seed. The table goes here once measured.
+- **The bands** (main 622e198c against this change, the piece rolling as shipped, paired by seed):
+
+| Lane | Main | This change | Target |
+| --- | --- | --- | --- |
+| Careful solo, seeds 1–20 | 9/20 (45%) | 9/20 (45%) | 35–55% |
+| Four players, seeds 1–10 | 4/10 (40%) | 4/10 (40%) | 35–55% |
+
+- The cooler stood on an island of 10 of the 30 runs (careful seeds 1, 3, 5, 7, 14 and 20, four-player seeds 1, 3, 5 and 7). The 20 runs that never met it are identical.
+- Of the 10 that met it, 5 play the same, 4 end the same way a few seconds apart (careful seeds 1 and 7, four-player seeds 3 and 5), and 1 ends sooner.
+- That one is careful seed 20, with the cooler on its rocky key and its storm key. Islands 1 to 4 play the same (the bot spent 43 s on the rocky key). The first difference is on the storm key, where the resort's dogs hunt 11 s sooner, because the cooler's sharks draw on the creature world's shared dice (D10). The raft breaks at the same second of the crossing out of the storm key in both runs. On main the swimmer reaches the last bar and starves there; here the swimmer drowns on the way.
+- Losses by cause, main then this change: thirst 8 and 8, hunger 4 and 3, drowning 3 and 4, the hammerhead 2 and 2.
+- Nothing tuned.
 
 ## References
 
@@ -137,7 +148,7 @@
 ## Risks / Trade-offs
 
 - **[A cooler on an island with no deep cell 6–8 tiles out]** → The piece does not stand there. A probe of 100 seeds of each of the six mid and far chains found a cell on all 600 islands, every one exactly 6 tiles out. The test reads 30 seeds of each and expects a cell on every one, 6 tiles out on at least 95%.
-- **[Two more sharks on a reef that already has 3 or more]** → They keep within 4 tiles of the cooler, 2 to 10 tiles out. A clean swimmer is never struck, and the bands are measured (D11).
+- **[Two more sharks on a reef that already has 3 or more]** → They keep within 4 tiles of the cooler, 2 to 10 tiles out. A clean swimmer is never struck, and the bands did not move (D11).
 - **[The grab offered only to swimmers]** → A player standing on a reef flat beside deep water cannot reach it from there. That is the point of it being at sea.
 - **[The keeper made after the creatures]** → Every other keeper is made before them. Moving this one later changes no other keeper's order, and the island's furniture order matters only to tests that count session children by order. Those are checked by the full suite.
 - **[A beer that nets no thirst]** → The bot never holds it. Players read that it does not quench in its description.

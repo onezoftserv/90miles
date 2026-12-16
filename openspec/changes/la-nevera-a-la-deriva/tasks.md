@@ -38,7 +38,7 @@
 ## 4. Art
 
 - [x] 4.1 The can's 16×16 icon, hand-drawn in `tools/art/fixes/items/cerveza.png` in the master palette (pull tab, coloured band, no lettering).
-- [x] 4.2 Build the icon into `game/assets/art/items/` with its licence blocks in both `License.txt`, add it to `tools/art/item_icons.json` and re-pin the icon count (135 → 136).
+- [x] 4.2 Build the icon into `game/assets/art/items/` with its licence blocks in both `License.txt`, add it to `tools/art/item_icons.json` and re-pin the icon count (136 → 137).
 
 ## 5. Tests
 
@@ -64,4 +64,4 @@
 ## 6. Docs and bands
 
 - [x] 6.1 `docs/ISLANDS.md`: the set piece's row and the §"Set pieces" bullet say it is built by `la-nevera-a-la-deriva`. `docs/ITEMS.md`: the beer. `TASKS.md`: the entry under the islands' follow-ups.
-- [ ] 6.2 Bands on the shipped journey, main against this change, careful 1–20 and four players 1–10, paired. The table goes in design D11.
+- [x] 6.2 Bands on the shipped journey, main against this change, careful 1–20 and four players 1–10, paired. The table goes in design D11.
