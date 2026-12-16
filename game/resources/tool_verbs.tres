@@ -86,6 +86,7 @@ wear = 0
 script = ExtResource("1_verb")
 target_kind = &"grave"
 capability = 20
+hold_time_s = 2.5
 
 [resource]
 script = ExtResource("2_table")

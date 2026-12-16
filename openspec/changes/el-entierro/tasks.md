@@ -2,7 +2,7 @@
 
 - [x] 1.1 Add `scripts/world/entierro_tuning.gd` (no defaults) and `resources/entierro_tuning.tres` (piece `the_funeral`; washed-up band 6 to 14 tiles from the landing; grave within 6 tiles of a body ashore; grave ground beach, dune, scrub, hammock, casuarina; 12 spadefuls, one by hand, four with a digging tool; 2.5 s and 1.5 energy a spadeful; 5 tiles to stand by; +15 and −15; gulls after 180 s of the clock; first sight 8 tiles).
 - [x] 1.2 Add `resources/set_pieces/the_funeral.tres` ("El entierro": text in Spanish and English, no filters, `once_per_run` false, `chance` 1, placement SHORELINE).
-- [x] 1.3 Add the `grave` row to `resources/tool_verbs.tres` (capability DIG, the grave's own hold, one use) and the prompt `dig_grave` and the lines `entierro_seen`, `entierro_buried`, `entierro_gulls`, `entierro_left` to `resources/hud_text.tres`.
+- [x] 1.3 Add the `grave` row to `resources/tool_verbs.tres` (capability DIG, its own hold of 2.5 s, the hand's, one use) and the prompt `dig_grave` and the lines `entierro_seen`, `entierro_buried`, `entierro_gulls`, `entierro_left` to `resources/hud_text.tres`.
 
 ## 2. The grave
 
@@ -28,5 +28,5 @@
 ## 5. Docs and checks
 
 - [x] 5.1 `docs/ISLANDS.md` (row 13: built as), `docs/CONTENT_MANIFEST.md` (`the_funeral`), `TASKS.md`.
-- [ ] 5.2 Import twice, smoke, the touched tests, then the whole GUT suite and the four Python tool suites.
+- [x] 5.2 Import twice, smoke, the touched tests, then the whole GUT suite and the four Python tool suites.
 - [x] 5.3 Bands: shipped journey, base against the change on the same seeds (careful 1 to 20, four players 1 to 10); record them in D10.

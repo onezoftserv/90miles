@@ -152,6 +152,9 @@ func test_the_funeral_is_data() -> void:
 	if shovel_row != null:
 		assert_eq(shovel_row.capability, DataEnums.Capability.DIG)
 		assert_eq(shovel_row.wear, 1)
+		# Its own hold, the hand's: the shovel digs more a hold, not faster (test_tool_verbs asks every
+		# row for a hold of its own or a shorter share).
+		assert_eq(shovel_row.hold_time_s, tuning.dig_hold_s, "the shovel's hold is the hand's")
 	for key: StringName in Entierro.LINE_KEYS:
 		assert_true(words.line(key, "es").contains("%s"), "%s names the companion" % key)
 		assert_true(words.line(key, "en").contains("%s"), "%s in English" % key)
