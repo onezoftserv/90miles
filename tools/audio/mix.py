@@ -6,6 +6,12 @@ sound out of its tier's tolerance fails --check; --apply rewrites its volume_db 
 sits on the target (rounded to 0.5 dB). Every bank id must be in exactly one tier. Standard library
 only; reads WAVs as 16-bit PCM.
 
+el-volumen: the peak alone lets a long sound outshout a short one of the same tier (a two-second
+wash and a 0.2 s click can share a peak, but the ear hears the wash as far louder). So a sound's
+sustain is also measured: its loudest `sustain_window_s` window (RMS over the whole window, the
+file padded with silence when shorter) plus its volume_db. A tier with a `sustain_max_db` fails
+--check for a sound whose sustain is above it, and --apply lowers that sound until it is not.
+
 Usage: python -I tools/audio/mix.py [--report] [--check] [--apply]
 """
 import argparse
@@ -56,6 +62,25 @@ def loudest_window_db(path, window_s):
     return 20.0 * math.log10(max(math.sqrt(best) / 32768.0, 1e-9))
 
 
+def sustain_db(path, window_s):
+    """The loudest `window_s` window's RMS in dBFS, every window `window_s` long (silence past the
+    end), stepped a quarter window at a time."""
+    with wave.open(str(path)) as handle:
+        rate = handle.getframerate()
+        channels = handle.getnchannels()
+        samples = array.array("h", handle.readframes(handle.getnframes()))
+    size = max(int(rate * window_s) * channels, 1)
+    hop = max(size // 4, channels)
+    sums = [0]
+    for x in samples:
+        sums.append(sums[-1] + x * x)
+    best = 0
+    for start in range(0, max(len(samples) - size, 0) + 1, hop):
+        end = min(start + size, len(samples))
+        best = max(best, sums[end] - sums[start])
+    return 20.0 * math.log10(max(math.sqrt(best / size) / 32768.0, 1e-9))
+
+
 def tier_of(mix):
     owner = {}
     for name, tier in mix["tiers"].items():
@@ -67,7 +92,8 @@ def tier_of(mix):
 
 
 def measure(mix, text, game=GAME):
-    """[(id, tier, loudness, target, tolerance, file_db)] for every bank id, and the problems."""
+    """[(id, tier, loudness, target, tolerance, file_db, sustain, sustain_file_db, sustain_max)] for
+    every bank id (sustain_max None for a tier with no ceiling), and the problems."""
     owner = tier_of(mix)
     rows, problems = [], []
     for sid, entry in bank_entries(text).items():
@@ -76,23 +102,34 @@ def measure(mix, text, game=GAME):
             continue
         tier = mix["tiers"][owner[sid]]
         file_db = loudest_window_db(game / entry["path"], mix["window_s"])
-        rows.append((sid, owner[sid], file_db + entry["volume_db"], tier["target_db"], tier["tolerance_db"], file_db))
+        ceiling = tier.get("sustain_max_db")
+        held_db = sustain_db(game / entry["path"], mix.get("sustain_window_s", 0.4))
+        rows.append((sid, owner[sid], file_db + entry["volume_db"], tier["target_db"], tier["tolerance_db"], file_db,
+                     held_db + entry["volume_db"], held_db, ceiling))
     for sid in owner:
         if sid not in bank_entries(text):
             problems.append(f"{sid} is in a tier but not in the bank")
-    for sid, tier, loud, target, tol, _ in rows:
+    for sid, tier, loud, target, tol, _, held, _, ceiling in rows:
         if abs(loud - target) > tol + 1e-6:
             problems.append(f"{sid} ({tier}) plays at {loud:.1f} dB, target {target:.1f} +/- {tol:.1f}")
+        if ceiling is not None and held > ceiling + 1e-6:
+            problems.append(f"{sid} ({tier}) holds {held:.1f} dB over {mix.get('sustain_window_s', 0.4)} s, above the tier's {ceiling:.1f}")
     return rows, problems
 
 
 def apply(mix, text, game=GAME):
-    """The bank's text with every out-of-tolerance sound moved to its tier's target."""
+    """The bank's text with every out-of-tolerance sound moved to its tier's target, and every sound
+    held above its tier's sustain ceiling lowered to it (both to 0.5 dB steps)."""
     rows, _ = measure(mix, text, game)
-    for sid, _, loud, target, tol, file_db in rows:
-        if abs(loud - target) <= tol:
+    for sid, _, loud, target, tol, file_db, held, held_file_db, ceiling in rows:
+        level = loud - file_db
+        new_db = level
+        if abs(loud - target) > tol:
+            new_db = round((target - file_db) * 2.0) / 2.0
+        if ceiling is not None and held_file_db + new_db > ceiling + 1e-6:
+            new_db = math.floor((ceiling - held_file_db) * 2.0) / 2.0
+        if new_db == level:
             continue
-        new_db = round((target - file_db) * 2.0) / 2.0
         pattern = re.compile(r'(id = &"' + re.escape(sid) + r'"\n(?:[^\[]*?\n)?volume_db = )(-?[0-9.]+)')
         text, count = pattern.subn(lambda m: m.group(1) + f"{new_db:.1f}", text, count=1)
         if count != 1:
@@ -113,8 +150,9 @@ def main(argv=None):
         BANK.write_text(text, encoding="utf-8")
     rows, problems = measure(mix, text)
     if args.report or not (args.check or args.apply):
-        for sid, tier, loud, target, tol, _ in sorted(rows, key=lambda r: (r[1], r[0])):
-            print(f"{tier:10} {sid:16} {loud:6.1f} (target {target:.1f})")
+        for sid, tier, loud, target, tol, _, held, _, ceiling in sorted(rows, key=lambda r: (r[1], r[0])):
+            limit = f", held max {ceiling:.1f}" if ceiling is not None else ""
+            print(f"{tier:10} {sid:16} {loud:6.1f} held {held:6.1f} (target {target:.1f}{limit})")
     for line in problems:
         print(line, file=sys.stderr)
     return 1 if problems and (args.check or args.apply) else 0
