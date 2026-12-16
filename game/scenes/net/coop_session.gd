@@ -265,6 +265,8 @@ var _pickup_serial: int = 0
 ## Host: the same for creatures, build sites and structures.
 var _creature_serial: int = 0
 var _companion_serial: int = 0
+# el-entierro: the graves the host spawned this run, for their names.
+var _grave_serial: int = 0
 var _site_serial: int = 0
 var _structure_serial: int = 0
 ## Host: paths, in this session, of the level's synced sites built and gone. A joiner's own copy of
@@ -1427,6 +1429,16 @@ func spawn_companion(npc_id: StringName, at: Vector2) -> CompanionBody:
 	return entity_spawner.spawn({"kind": CompanionBody.KIND, "name": "Companion%d" % _companion_serial, "id": npc_id, "position": at}) as CompanionBody
 
 
+## el-entierro (coop-networking "The funeral on every peer"): the host spawns companion `npc_id`'s grave
+## at `at`, drawing the companion's figure when `with_figure` (a washed-up body); every peer and a joiner
+## get it, and the host frees it with the island. Null on a client.
+func spawn_grave(npc_id: StringName, at: Vector2, with_figure: bool) -> Sepultura:
+	if not multiplayer.is_server():
+		return null
+	_grave_serial += 1
+	return entity_spawner.spawn({"kind": Sepultura.KIND, "name": "Grave%d" % _grave_serial, "id": npc_id, "position": at, "figure": with_figure}) as Sepultura
+
+
 ## This peer's player shoos the creature named `creature_name`; the host checks the reach.
 func shoo(creature_name: String) -> void:
 	request_shoo.rpc_id(HOST_ID, creature_name)
@@ -2128,6 +2140,9 @@ func _spawn_entity(data: Variant) -> Node:
 		CompanionBody.KIND:
 			# papo: a companion travelling with the party; its id must name an NPC with a companion block.
 			return CompanionBody.make(info.get("id"), entity_name, spot, _catalog())
+		Sepultura.KIND:
+			# el-entierro: a dead companion's grave; its id must name a companion, its figure a bool.
+			return Sepultura.make(info.get("id"), entity_name, spot, info.get("figure"), _catalog())
 	return null
 
 

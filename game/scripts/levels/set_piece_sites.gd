@@ -74,6 +74,14 @@ static func hold_off() -> void:
 	_held_off = true
 
 
+## el-entierro: whether a piece that stands with no dice (the funeral, once a companion is dead) may
+## stand: a pin decides it, the GUT hook keeps it off, and otherwise it does.
+static func allows(id: StringName) -> bool:
+	if _pins.has(id):
+		return _pins[id]
+	return not _held_off
+
+
 ## The set pieces `layout` names that stand for `run_seed` at island `journey_index`: piece id -> cell,
 ## in id order. A cell naming no set piece stands nothing (the content check reports it).
 static func standing(layout: IslandLayoutData, run_seed: int, journey_index: int, catalog: ContentCatalog = null) -> Dictionary[StringName, Vector2i]:

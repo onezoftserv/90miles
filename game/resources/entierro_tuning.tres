@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EntierroTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/entierro_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"the_funeral"
+wash_tiles = Vector2i(6, 14)
+grave_reach_tiles = 6
+grave_terrains = Array[int]([3, 4, 7, 9, 10])
+water_terrains = Array[int]([0, 1, 2])
+depth = 12
+hand_depth = 1
+tool_depth = 4
+dig_hold_s = 2.5
+dig_energy = 1.5
+attend_tiles = 5.0
+bury_morale = 15.0
+leave_morale = -15.0
+gulls_after_s = 180.0
+sight_tiles = 8.0
