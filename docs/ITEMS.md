@@ -4,7 +4,7 @@ Every item, with tags, effect and where it comes from. Items are `.tres` resourc
 
 Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attracts barracuda), `keepsake`, `text`, `container`, `fuel`, `medicine`, `unknown` (needs identification), `secret` (never shown by charts, binoculars, map knowledge, route discovery, HUD markers or AI context, and never picked by item-tag spawns or found-text placement, so its spawn weight is 0; see "Secret items" below).
 
-## Water (9)
+## Water (10)
 
 | Item | Thirst | Source | Notes |
 | --- | --- | --- | --- |
@@ -16,6 +16,7 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
 | Seawater cup | +10, then −30 over 120 s | A plastic jug in hand, standing in the shallows or on a reef flat: a 2 s hold fills one, the jug stays in hand (`agua-de-mar`) | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
+| Lata de cerveza (`cerveza`) | +5, thirst −5 60 s later; Ánimo +10 to every player within 3 tiles, the drinker included | Only sealed in the floating cooler (set piece 1, `la-nevera-a-la-deriva`, 2026-12-16) | 1 use (1.5 s), stack 4, weight 0.4; a warm can with no brand on it; no `water` tag, never revives, never laid as a pick-up or traded |
 | Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station (the sugar's *Batir* use, `el-milordo`) | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
 
 ## Food (15)
@@ -259,4 +260,4 @@ The hat is a plain Cuban yarey hat with a red band. No name, emblem or line from
 
 ## Counts
 
-9 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 15 oddities, 9 keepsakes, 16 texts = **119 item definitions** (`el-hotel` added the cups of pool water and boiled water; the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).
+10 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 15 oddities, 9 keepsakes, 16 texts = **120 item definitions** (`la-nevera-a-la-deriva` added the can of beer; `el-hotel` added the cups of pool water and boiled water; the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).

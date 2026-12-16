@@ -13,9 +13,9 @@ Tick when the file exists and loads in Godot.
 - [x] birds (4, content-batch-12): galleguito · pajarito · pajaro_bobo · rabihorcado (rabihorcado: `ladrones-de-pesca`; pajarito and pajaro_bobo: `el-pajarito-y-el-bobo`; galleguito: `el-galleguito`, 2026-12-16)
 - [ ] boss_cutter · boss_old_crocodile · boss_tiger_shark · boss_hurricane (weather) · boss_straits (crossing script)
 
-## game/resources/items/ (119) — `docs/ITEMS.md`
+## game/resources/items/ (120) — `docs/ITEMS.md`
 
-- [ ] water (9, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida
+- [ ] water (10, all exist; `milordo` is `el-milordo`'s, the pool's cups are `el-hotel`'s, the can of beer is the floating cooler's, `la-nevera-a-la-deriva`): coco · rain_cup · still_cup · well_cup · seawater_cup · rum · milordo · agua_de_piscina · agua_hervida · cerveza
 - [x] food (16; `toronja` and `bistec_toronja` ship with the fishing village, `el-caserio`; the coco plum is the plant `hicaco`; `iguana_raw` is the iguana's catch, `la-iguana`): crab_raw · crab_cooked · fish_raw · fish_cooked · lobster · oysters · conch · bird_eggs · sea_grapes · mango · hutia_cooked · iguana_raw · iguana_cooked · canned_food · toronja · bistec_toronja
 - [x] plants (10; sábila ships as `aloe` and is always known): manzanillo · guao · jaguey · uva_caleta_unripe · hicaco · guanabana · noni · aloe · hongo_playa · tabaco_silvestre
 - [ ] tools (19; all but `tabla_surf` and `tabla_vela` exist, which wait for content-batch-11; `conch_horn` is the conch's shell, content-batch-4): knife · machete · broken_bottle · spear · fishing_line · lure · net · snare · pliers · binoculars · compass · charts · mirror · lighter · flint_steel · shovel_oar · conch_horn · tabla_surf · tabla_vela
@@ -56,7 +56,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 ## game/resources/set_pieces/ (17)
 
-- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`)
+- [ ] floating_cooler · other_raft · patrol_dinghy · others_fire · turtle_nest · reply_bottle · la_cola · el_apagon · the_drone · the_bale · radio_contest · dominoes_night · the_funeral · patrol_stops · the_wedding · balsa_en_la_sala · el_pilote. Done: el_apagon (`el-apagon`) · balsa_en_la_sala (`la-balsa-en-la-sala`) · the_drone (`el-dron`) · radio_contest (`el-concurso`) · floating_cooler (`la-nevera-a-la-deriva`)
 
 ## game/resources/routes/ (10)
 

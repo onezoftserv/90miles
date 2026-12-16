@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/choice_data.gd" id="2_choice"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_row"]
+
+[sub_resource type="Resource" id="Row_sharks"]
+script = ExtResource("3_row")
+kind = 2
+ref_id = &"reef_shark"
+count = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Row_carne_rusa"]
+script = ExtResource("3_row")
+ref_id = &"canned_food"
+count = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Row_pescado"]
+script = ExtResource("3_row")
+ref_id = &"pescado_salao"
+count = Vector2i(2, 2)
+
+[sub_resource type="Resource" id="Row_compota"]
+script = ExtResource("3_row")
+ref_id = &"compota"
+
+[sub_resource type="Resource" id="Row_cerveza"]
+script = ExtResource("3_row")
+ref_id = &"cerveza"
+
+[sub_resource type="Resource" id="Choice_agarrar"]
+script = ExtResource("2_choice")
+id = &"agarrar"
+label_es = "Agarrar la nevera"
+label_en = "Grab the cooler"
+refusal_es = "No tienes dónde cargar la nevera."
+refusal_en = "You've got nowhere to carry the cooler."
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Una nevera de playa, cerrada, flota allá afuera, a unas brazadas de la orilla. A alguien se le cayó de un barco. Alrededor, dos aletas dan vueltas despacio."
+description_en = "A beach cooler, closed, floating out there a few strokes off the shore. Somebody lost it off a boat. Around it, two fins circle slowly."
+distance_bands = Array[int]([1, 2])
+chance = 0.2
+placement = 12
+offshore_distance_tiles = 6
+spawns = Array[ExtResource("3_row")]([SubResource("Row_sharks")])
+contents = Array[ExtResource("3_row")]([SubResource("Row_carne_rusa"), SubResource("Row_pescado"), SubResource("Row_compota"), SubResource("Row_cerveza")])
+choices = Array[ExtResource("2_choice")]([SubResource("Choice_agarrar")])
+id = &"floating_cooler"
+name_es = "La nevera a la deriva"
+name_en = "The cooler adrift"
