@@ -357,6 +357,19 @@ enum BossKind {
 ## la-jauria (PACK_HUNT): WeatherData ids it waits out at its den, at any hour (the hurricane).
 @export var den_weather_ids: Array[StringName] = []
 
+@export_group("Perch ride")
+## el-galleguito (PERCH_RIDE): what the player it lands on says, the first time in a crossing it lands
+## on them (PerchWatch, each peer for its own player). Null says nothing.
+@export var perch_rider_line: DialogueLineData = null
+## el-galleguito: what each other rider who sees it land on someone else says, once a crossing.
+@export var perch_seen_line: DialogueLineData = null
+## el-galleguito: what the player it robbed says, at each theft.
+@export var perch_theft_line: DialogueLineData = null
+## el-galleguito: what its rider says once it has sat on their head `perch_dropping_after_s` seconds
+## in all over the crossing, once (its clean variant with clean speech on).
+@export var perch_dropping_line: DialogueLineData = null
+@export var perch_dropping_after_s: float = 0.0
+
 @export_group("Boss")
 ## CREATURE is a bodied boss; WEATHER and CROSSING are proxies. The chain's boss is ChainData.boss_id.
 @export var boss_kind: BossKind = BossKind.NONE

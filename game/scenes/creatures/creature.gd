@@ -80,6 +80,12 @@ var tangled_s: float = 0.0:
 var tangled: bool = false
 ## Synced (perro-flaco): how many times it has barked; every peer draws and plays a bark as it grows.
 var voice_serial: int = 0
+## Synced for perch riders only (el-galleguito): how many things it has taken from a player, and the
+## peer whose player it robbed last (0 before the first). The robbed player's own peer says the theft
+## line as the count grows (PerchWatch); the peer rides with it, so a shoo right after a theft never
+## gives the line to another head.
+var theft_serial: int = 0
+var theft_peer: int = 0
 ## Host (la-pelea): the health it has left; set from its data when it enters the tree. A creature
 ## whose data has no health cannot be struck.
 var health_left: float = 0.0
@@ -157,6 +163,9 @@ func attach_sync() -> void:
 	# el-tigre: a bodied boss's health reaches every peer for its bar.
 	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
 		properties.append(".:health_left")
+	# el-galleguito: a perch rider's thefts, so the robbed player's own peer says its line.
+	if data != null and data.behavior == CreatureData.Behavior.PERCH_RIDE:
+		properties.append_array([".:theft_serial", ".:theft_peer"])
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
 		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])
