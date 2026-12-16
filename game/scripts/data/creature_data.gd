@@ -248,6 +248,8 @@ enum BossKind {
 @export_range(0.0, 1.0) var steal_chance: float = 1.0
 ## Leaves after a successful theft.
 @export var flees_after_steal: bool = false
+## los-ratones (NIGHT_THIEF): food it never takes, whatever its tags (the rat: the sealed tins).
+@export var spared_item_ids: Array[StringName] = []
 
 @export_group("Effects")
 ## Applied to the victim (target ACTOR) on a hit, touch, step or area entry.
@@ -344,7 +346,8 @@ enum BossKind {
 ## calls drive them off, until they are past `den_warn_tiles`; 0 means it never guards its den.
 @export var den_guard_tiles: float = 0.0
 ## la-jauria (PACK_HUNT): while it hunts (its `lair_leave_phases`), it roams within this many tiles
-## of its den.
+## of its den. los-ratones (NIGHT_THIEF): it wanders and seeks food only within this many tiles of
+## its nest (the cell it was posted on); 0 means anywhere (the land crab).
 @export var prowl_tiles: float = 0.0
 ## la-jauria (PACK_HUNT): it circles the player it hunts this many tiles out between darts.
 @export var circle_tiles: float = 0.0
@@ -383,6 +386,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 		&"den_weather_ids": &"weather",
 		&"territory_poi_id": &"pois",
 		&"steal_item_ids": &"items",
+		&"spared_item_ids": &"items",
 		&"offers_route_id": &"routes",
 		&"replaces_creature_ids": &"creatures",
 		&"loot": &"items",

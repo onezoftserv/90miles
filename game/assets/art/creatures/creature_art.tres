@@ -223,5 +223,6 @@ entries = Dictionary[StringName, Resource]({
 &"stray_dog": SubResource("Resource_dog"),
 &"perro_jibaro": SubResource("Resource_dog"),
 &"tiburon_toro": SubResource("Resource_shark"),
-&"pez_leon": SubResource("Resource_pez_leon")
+&"pez_leon": SubResource("Resource_pez_leon"),
+&"rata": SubResource("Resource_crab")
 })

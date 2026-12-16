@@ -107,3 +107,8 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_lancheros.png (two 64x24 frames of the smugglers' go-fast boat beached, side-on with its bow toward +x: a long low grey hull with its deep-V forefoot, a pale rubbing strake, two black outboards tilted up with their legs swung clear of the sand, three blue fuel jugs, a red helm seat, a low console with a raked windscreen and a load under an olive tarp, on a strip of wet sand with the foam lapping at the stern, a little further in the first frame than the second), in master palette colours; creatures.py rims each cell
+
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rata.png (eight 16x16 cells, side-on and facing right, drawn pixel by pixel: a grey rat with a darker back, a pale belly, pink ears, nose and a long pink tail; two idle, a two-beat scurry, two carrying a tan chunk of food in its teeth, and two lunging with a white tooth bared), in master palette colours; creatures.py rims each cell

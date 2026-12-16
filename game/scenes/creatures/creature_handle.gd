@@ -3,7 +3,9 @@ extends Interactable
 ## A creature's interaction (the `Interactable` child of creature.tscn): its own verb (shoo a gull,
 ## kick a nest in, catch a hutía), or, for a player whose item in hand the creature takes
 ## (Feeding: laced bait, food for the stray dog), giving it that. The prompt and the hold follow the
-## player who asks, so each peer's prompt names what the host will do.
+## player who asks, so each peer's prompt names what the host will do. los-ratones: an INTERACT
+## counter that names items is offered only to a player holding one of them (the caldero clapped
+## over a rat).
 
 
 func _init() -> void:
@@ -18,7 +20,17 @@ func usable_by(by: Node) -> bool:
 		return true
 	if Feeding.held_counter(creature, by) != null:
 		return true
-	return creature.has_own_interaction()
+	return creature.has_own_interaction() and holds_for(creature.data, by)
+
+
+## los-ratones: whether `by` has in hand what `data`'s INTERACT counter needs (anything when it names
+## no items). The host's interaction asks it too (Creature.shoo).
+static func holds_for(data: CreatureData, by: Node) -> bool:
+	var counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
+	if counter == null or counter.item_ids.is_empty():
+		return true
+	var item := ToolVerbs.held_item(by)
+	return item != null and counter.item_ids.has(item.id)
 
 
 func prompt_id_for(by: Node) -> StringName:

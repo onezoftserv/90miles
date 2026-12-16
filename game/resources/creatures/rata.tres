@@ -1,0 +1,62 @@
+[gd_resource type="Resource" script_class="CreatureData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
+[ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
+[ext_resource type="SpriteFrames" path="res://assets/art/creatures/rata_frames.tres" id="9_frames"]
+
+[sub_resource type="Resource" id="Resource_flee"]
+script = ExtResource("3_counter")
+trigger = 9
+response = 0
+radius_tiles = 5.0
+
+[sub_resource type="Resource" id="Resource_pot"]
+script = ExtResource("3_counter")
+trigger = 6
+item_ids = Array[StringName]([&"caldero"])
+response = 8
+radius_tiles = 1.5
+
+[resource]
+script = ExtResource("1_creature")
+id = &"rata"
+name_es = "Ratón del barco"
+name_en = "Ship rat"
+sight_line_es = "Ratones en el barco. Aquí la comida no se deja tirá."
+sight_line_en = "Rats in the hull. Nobody leaves food lying here."
+description_es = "Tres generaciones nacidas en la barriga del carguero, y el barco es de ellos. De día y de noche se llevan la comida que dejas tirá cerca del casco, de una en una; la lata no la pueden abrir. Muerden al que se les pega, y la luz de una candela los espanta."
+description_en = "Three generations born in the freighter's belly, and the ship is theirs. Day and night they carry off food left lying near the hull, one piece at a time; a tin they cannot open. They bite whoever crowds them, and firelight scares them off."
+hint_es = "La comida, en lata o amarrá en la jaba. El caldero de la cocina es la mejor ratonera: con él en la mano, tápales arriba."
+hint_en = "Keep food in tins or tied up in the bundle. The galley's pot is the best rat trap: with it in hand, clap it over them."
+category = 1
+codex_order = 31
+sprite_frames = ExtResource("9_frames")
+health = 3
+speed_tiles_s = 5.0
+damage = 3.0
+attack_cooldown_s = 1.0
+domains = Array[int]([0])
+behavior = 5
+disposition = 1
+triggers = Array[int]([2])
+steal_from = Array[int]([1])
+steal_item_tags = Array[int]([0])
+steal_count = 1
+steal_interval_s = 30.0
+flees_after_steal = true
+spared_item_ids = Array[StringName]([&"canned_food"])
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_flee"), SubResource("Resource_pot")])
+interact_hold_s = 1.0
+interact_prompt_id = &"trap_rat"
+prowl_tiles = 6.0
+spawn_rules = Array[ExtResource("2_rule")]([])
+party_rate_mult_per_extra_player = 1.0
+leash_tiles = 4.0
+give_up_s = 0.5
+give_up_rest_s = 2.0
+pack_call_tiles = 3.0
+pack_call_max = 1
+windup_s = 0.4
+hurt_sound_id = &"hutia_squeak"
+windup_sound_id = &"hutia_squeak"

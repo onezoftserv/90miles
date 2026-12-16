@@ -21,16 +21,38 @@ func _cheb(a: Vector2i, b: Vector2i) -> int:
 	return maxi(absi(a.x - b.x), absi(a.y - b.y))
 
 
-# The shipped table and the same table without its last row (this change's).
+# Where this change's row stands in the shipped table.
+# los-ratones re-pin (2026-12-16): the freighter's hull rats are appended after the gulls, so their
+# row is no longer the last one. The tables here end at the gulls' row.
+func _garden_at() -> int:
+	var standard: CreaturePostTable = CreaturePostTable.standard()
+	var at: int = -1
+	for k: int in standard.rules.size():
+		if standard.rules[k].creature_id == GULL and standard.rules[k].near_poi_id == GARDEN:
+			at = k
+	return at
+
+
+# The shipped table up to this change's row, and the same table without it.
 func _tables() -> Array[CreaturePostTable]:
 	var standard: CreaturePostTable = CreaturePostTable.standard()
+	var at: int = _garden_at()
+	var upto := CreaturePostTable.new()
+	upto.rules = standard.rules.slice(0, at + 1)
 	var before := CreaturePostTable.new()
-	before.rules = standard.rules.slice(0, standard.rules.size() - 1)
-	return [standard, before]
+	before.rules = standard.rules.slice(0, at)
+	return [upto, before]
 
 
 func test_the_row_is_the_last_and_names_the_garden() -> void:
-	var rule: CreaturePostRule = CreaturePostTable.standard().rules[-1]
+	var standard: CreaturePostTable = CreaturePostTable.standard()
+	var at: int = _garden_at()
+	assert_gt(at, -1, "the garden gulls' rule")
+	var later_ids: Array[StringName] = []
+	for later: CreaturePostRule in standard.rules.slice(at + 1):
+		later_ids.append(later.creature_id)
+	assert_eq(later_ids, [&"rata"] as Array[StringName], "only the hull rats' rule (los-ratones) comes after it")
+	var rule: CreaturePostRule = standard.rules[at]
 	assert_eq(rule.creature_id, GULL, "after every older rule, so no other rule's roll moves")
 	assert_eq(rule.chance, 1.0, "on every lighthouse key")
 	assert_eq(rule.chain_ids, [CHAIN] as Array[StringName], "on the lighthouse only, either variant")

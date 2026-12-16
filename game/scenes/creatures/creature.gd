@@ -298,6 +298,9 @@ func shoo(by: Node2D) -> bool:
 	var counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
 	if counter == null or brain == null or by.global_position.distance_to(global_position) > counter.radius_tiles * CreatureNav.TILE:
 		return false
+	# los-ratones: a counter that names items needs one of them in hand.
+	if not CreatureHandle.holds_for(data, by):
+		return false
 	var fled: bool = brain.shoo(self, by)
 	state_id = brain.state
 	return fled
