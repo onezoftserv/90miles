@@ -92,16 +92,17 @@ func test_her_ankle_and_its_cure_reach_every_peer() -> void:
 	var block: CompanionData = host_keeper.members[DAYANA].npc.companion
 	assert_eq(CompanionState.of_node(on_client).statuses, [&"tobillo"] as Array[StringName], "the client sees the ankle")
 	assert_eq(CompanionNeed.of(CompanionState.of_node(on_client), block, CompanionBadgeTuning.new()), CompanionNeed.Kind.CARRY, "and its badge")
-	# The client's player holds out aloe and a rag: the client's prompt offers the splint.
+	# The client's player holds out aloe and a rag: the client's prompt offers the splint. The host
+	# keeps that player's inventory and sends it with every state, so the cure goes in there and the
+	# client waits to see it (items added on the client alone are wiped by the next state).
+	on_host.inventory.add(&"aloe", 1)
+	on_host.inventory.add(&"cloth", 1)
 	var own := client.body(client_id)
-	own.inventory.add(&"aloe", 1)
-	own.inventory.add(&"cloth", 1)
+	assert_true(await wait_until(func() -> bool: return own.inventory.count_id(&"aloe") == 1 and own.inventory.count_id(&"cloth") == 1, TIMEOUT_S), "the client sees the aloe and the rag")
 	_hold(own, &"aloe")
 	await wait_until(func() -> bool: return on_client.global_position.distance_to(host_keeper.body_of(DAYANA).global_position) < 2.0, TIMEOUT_S)
 	assert_eq(client_keeper.prompt_for(on_client, own, "es"), "Entablillarle el tobillo a Dayana", "the client's prompt")
 	# The host checks the inventory it keeps for that player and takes the cure.
-	on_host.inventory.add(&"aloe", 1)
-	on_host.inventory.add(&"cloth", 1)
 	_hold(on_host, &"aloe")
 	var dayana_host := host_keeper.body_of(DAYANA)
 	on_host.global_position = dayana_host.global_position + Vector2(8.0, 0.0)
