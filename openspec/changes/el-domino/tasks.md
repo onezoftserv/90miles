@@ -39,6 +39,6 @@
 
 ## 7. Docs and checks
 
-- [ ] 7.1 `docs/ISLANDS.md` (row 12 and its bullet: built as), `docs/ITEMS.md` (the dominoes' row), `docs/CONTENT_MANIFEST.md` (`dominoes`, `dominoes_night`), `TASKS.md`.
-- [ ] 7.2 Import twice, smoke, the touched tests, then the whole GUT suite and the four Python tool suites.
-- [ ] 7.3 Bands: shipped journey, main against the change on the same seeds (careful 1 to 20, four players 1 to 10), with the runs that met a box listed; record them in D10.
+- [x] 7.1 `docs/ISLANDS.md` (row 12 and its bullet: built as), `docs/ITEMS.md` (the dominoes' row), `docs/CONTENT_MANIFEST.md` (`dominoes`, `dominoes_night`), `TASKS.md`.
+- [x] 7.2 Import twice, smoke, the touched tests, then the whole GUT suite and the four Python tool suites.
+- [x] 7.3 Bands: shipped journey, main against the change on the same seeds (careful 1 to 20, four players 1 to 10), with the runs that met a box listed; record them in D10.

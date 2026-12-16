@@ -150,12 +150,17 @@ func setup(session: CoopSession) -> void:
 		session.dealt.connect(_on_dealt)
 
 
+## Whether this peer decides the table: the host (or a bare keeper in a test), never a client whose link to
+## the host is gone (asking a closed peer who it is only raises engine errors under the host-lost screen).
 func is_host() -> bool:
-	return _session == null or not is_inside_tree() or not _session.is_inside_tree() or _session.multiplayer.is_server()
+	if _session == null or not is_inside_tree() or not _session.is_inside_tree():
+		return true
+	var peer: MultiplayerPeer = _session.multiplayer.multiplayer_peer
+	return peer != null and peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED and _session.multiplayer.is_server()
 
 
 func _physics_process(_delta: float) -> void:
-	if _session != null and is_inside_tree() and _session.is_inside_tree() and _session.multiplayer.is_server():
+	if _session != null and is_inside_tree() and _session.is_inside_tree() and is_host():
 		step()
 
 
