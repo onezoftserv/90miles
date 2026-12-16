@@ -14,7 +14,7 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Well cup | +30 | Lighthouse well only | |
 | Pool water cup | +25; half the time the raw-water sickness (20 health over 30 s) | The resort's pool on the storm key (`el-hotel`): a 1 s hold, never runs dry | Raw: never revives. On a fire's sticks ("Hervir:", 20 s) it becomes a boiled water cup |
 | Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
-| Seawater cup | +10, then −30 over 120 s | Anywhere | The desperate option |
+| Seawater cup | +10, then −30 over 120 s | A plastic jug in hand, standing in the shallows or on a reef flat: a 2 s hold fills one, the jug stays in hand (`agua-de-mar`) | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
 | Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
 
@@ -70,7 +70,8 @@ All numbers live in `game/resources/food_tuning.tres` and the item files.
   - catch or meat → **sancocho**: Hambre +38, keeps 1800 s;
   - anything else, or a *podrío* piece in the pot → one **mazacote**: Hambre +12, Ánimo −3.
   Plants of the identify game never go in the pot. A lit fire adds 1 Calor per second within 2 tiles between 10:00 and 16:00.
-- **Jaba amarrá** (`jaba_amarrada`): with a cloth in hand and a rope, 3 s on the ground spread a *jaba abierta*; a press puts the stack in hand on it (up to 4 stacks; no keepsakes or secret items), a 2 s hold ties it into one slot. Sealed: no gull, crab or thief takes food from it, nothing counts what is inside, it weighs what it holds, and a fall overboard never takes it. Food inside spoils at the same pace as loose food. "Abrir" (1.5 s) brings out what fits and leaves the cloth; the rope is spent. Numbers in `game/resources/jaba_tuning.tres`.
+- **Jaba amarrá** (`jaba_amarrada`): with a cloth in hand and a rope, 3 s on the ground spread a *jaba abierta*; a press puts the stack in hand on it (up to 4 stacks; no keepsakes or secret items), a 2 s hold ties it into one slot. Sealed: no gull, crab or thief takes food from it, nothing counts what is inside, it weighs what it holds, and a fall overboard never takes it. Food inside spoils at the same pace as loose food. "Abrir" (1.5 s) brings out what fits and leaves the cloth; the rope is spent. Numbers in `game/resources/jaba_tuning.tres`. What lies on the spread jaba, before it is tied, spoils at the loose pace (`la-nevera`, 2026-12-16; it never spoiled before).
+- **Nevera** (`nevera`, `la-nevera`, 2026-12-16): the tourists' empty cooler (weight 2, it floats), found once by the sunk tour boat on a maze mangrove key. In hand, "Abrir Nevera" (1 s) sets it down open where the player stands; a press puts the stack in hand in it (up to 4 stacks; no keepsakes or secret items), and a 1 s hold with nothing in hand closes it into one slot, the **nevera cerrada** (`nevera_cerrada`). Sealed like the jaba, and food inside spoils at half the pace of loose food, in the bag and in the cajón. "Abrir" (1 s) brings out what fits and leaves the empty cooler; empty and open, "Recoger Nevera" (0.5 s) picks it up. Open, it keeps nothing cool: what lies in it spoils at the loose pace. A raft lost to the landing brings it ashore opened, beside what it held. Numbers in `game/resources/nevera_tuning.tres`.
 - **Cámara (inner tube), the spare one**: lashed to the raft as the **relleno de goma** (`raft_relleno`: 1 tube + 1 rope, 12 s, +15 to the raft's maximum) or as the defensas; or slung on the body (the tube in hand): a rider who falls in keeps it, pays half the energy in the water, drowns half as fast and climbs back in half the hold, but swims at ×0.75. One tube, one use. Numbers in `game/resources/floats.tres`.
 
 ## Plants (10) — the identify game
@@ -123,7 +124,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Driftwood | Raft, fire, spear, shelter | Beaches; storms pile it on shingle |
 | Hardwood | Mast, oars, stronger raft (+50 integrity) | Floats by on crossings (`todo-aparece`); mangrove hammock and casuarinas once built |
 | Inner tube | Raft flotation (2 per raft); the raft's defensas (1, with a rope) | Flotsam, other balseros |
-| Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, sealed stash | Flotsam |
+| Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, filling a cup of seawater in the shallows, sealed stash | Flotsam |
 | Nailon (plastic sheet) | The solar still (with a plastic jug); tears when the still is taken down | One near the landing of every reef (islands 3 to 6), one more per extra player (`agua-dulce`) |
 | Rope | Raft, snare, turtle harness, tie-down | Wrecks, traps, cache, Ramón |
 | Fishing line (spool) | A hand line: with a stick from the shore it rigs a fishing line (Armar, 5 s, `equipment`) | Mirta sells two on island 4 |

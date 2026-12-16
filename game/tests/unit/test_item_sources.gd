@@ -11,9 +11,9 @@ extends GutTest
 ## (la-leccion), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
 ## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
-## its uses, the drying rack, the nasa, the net, the jaba, the troll line, the caldero, and roasting
-## at a lit fire (ItemData.cooks_into, a-la-brasa: the sticks over every fire, once a fire can be
-## built).
+## its uses, the drying rack, the nasa, the net, the jaba and the cooler, the troll line, the
+## caldero, and roasting at a lit fire (ItemData.cooks_into, a-la-brasa: the sticks over every fire,
+## once a fire can be built).
 ## A workbench recipe is made only at a bench, and only the hand-drawn islands with a workbench glyph
 ## have one (the sandbar and the coast cay; reefs have none), so its inputs must be found by then:
 ## `_early` is what those islands, the run's start and the first crossing give, closed with every
@@ -22,8 +22,6 @@ extends GutTest
 ## Items with no source yet, each with the change it waits on. An entry that has a source now, or
 ## names no item, fails test_waits_on_is_current, so this list only ever shrinks.
 const WAITS_ON: Dictionary[StringName, String] = {
-	# Water with no system to give it.
-	&"seawater_cup": "agua-de-mar (new: fill a cup at the sea; its delayed thirst needs item-effects-runtime)",
 	# Worn items whose effect another system reads (equipment, 2026-12-12, runs wearing itself): a
 	# worn item with nothing to do would be a promise the game does not keep.
 }
@@ -94,6 +92,9 @@ func test_every_item_has_a_source_or_waits_on_a_change() -> void:
 
 
 func test_waits_on_is_current() -> void:
+	if WAITS_ON.is_empty():
+		pass_test("no item waits on a change (agua-de-mar gave the last, the seawater cup, a source)")
+		return
 	for item_id: StringName in WAITS_ON:
 		assert_true(_content.has_entry(ITEMS, item_id), "WAITS_ON names %s, which is no item" % item_id)
 		assert_false(_source.has(item_id), "%s has a source now (%s): take it off WAITS_ON" % [item_id, _source.get(item_id, "")])
@@ -486,7 +487,12 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 		if recipe != null:
 			recipes.append(recipe)
 	var food := load(FoodTuning.PATH) as FoodTuning
-	var jaba := load(JabaTuning.PATH) as JabaTuning
+	# la-nevera: every kind of sealed bundle, the jaba's and each one an item names (the cooler's).
+	var kinds: Array[JabaTuning] = [load(JabaTuning.PATH) as JabaTuning]
+	for item_id: StringName in _content.list_ids(ITEMS):
+		var bundle := _content.get_entry(ITEMS, item_id) as ItemData
+		if bundle != null and bundle.bundle_kind != null and not kinds.has(bundle.bundle_kind):
+			kinds.append(bundle.bundle_kind)
 	var troll := load(TrollTuning.PATH) as TrollTuning
 	var pot: CalderoTable = CalderoTable.standard()
 	var size: int = -1
@@ -509,10 +515,14 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 				_add(found, food.tangled_id, "the %s thrown" % item_id)
 			if item.capabilities.has(DataEnums.Capability.LINE_FISH):
 				_add(found, troll.landed_item, "trolled with the %s" % item_id)
+			# agua-de-mar: a container in hand in the wading water fills a seawater cup.
+			if food.scoop_container_ids.has(item_id):
+				_add(found, food.scoop_item_id, "the sea, into the %s" % item_id)
 			if item_id == food.tangled_id:
 				_add(found, food.untangled_id, "untangled")
-			if item_id == jaba.bundle_item_id:
-				_add(found, jaba.leaves_item_id, "the jaba opened")
+			for kind: JabaTuning in kinds:
+				if item_id == kind.bundle_item_id:
+					_add(found, kind.leaves_item_id, "the %s opened" % item_id)
 		for recipe: RecipeData in recipes:
 			if (_at_bench(recipe) and not early and not _poi_bench()) or not _missing_for(found, recipe).is_empty() or not _available(recipe):
 				continue
@@ -528,8 +538,9 @@ func _close(found: Dictionary[StringName, String], early: bool) -> void:
 			for row: NasaRow in food.nasa_rows:
 				if row != null and row.count_max > 0 and row.chance > 0.0 and (row.bait_id == &"none" or row.bait_id.is_empty() or found.has(row.bait_id)):
 					_add(found, row.catch_id, "the nasa (bait %s)" % row.bait_id)
-		if _built.has(jaba.open_recipe_id):
-			_add(found, jaba.bundle_item_id, "the jaba tied")
+		for kind: JabaTuning in kinds:
+			if _built.has(kind.open_recipe_id):
+				_add(found, kind.bundle_item_id, "the %s tied" % kind.open_recipe_id)
 		if found.has(pot.pot_item_id):
 			_cook(found, pot)
 

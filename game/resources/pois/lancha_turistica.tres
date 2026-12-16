@@ -51,17 +51,27 @@ per_cell = 1
 within_tiles = 3
 group = &"lancha"
 
+[sub_resource type="Resource" id="Resource_nevera"]
+script = ExtResource("2_spawn")
+ref_id = &"nevera"
+count = Vector2i(1, 1)
+per_cell = 1
+within_tiles = 3
+group = &"lancha"
+laid_last = true
+own_dice = true
+
 [resource]
 script = ExtResource("1_poi")
 id = &"lancha_turistica"
 name_es = "La lancha de la excursión"
 name_en = "The tour boat"
-description_es = "Una lancha de excursión ecológica hundida hasta la borda entre los mangles, con el letrero del menú todavía de pie: «LANGOSTA — SOLO TURISTAS». Los salvavidas y las lonas se quedaron; los turistas, no."
-description_en = "An eco-tour boat sunk to the gunwale among the mangroves, its menu board still standing: 'LOBSTER — TOURISTS ONLY'. The life vests and the tarps stayed behind; the tourists did not."
+description_es = "Una lancha de excursión ecológica hundida hasta la borda entre los mangles, con el letrero del menú todavía de pie: «LANGOSTA — SOLO TURISTAS». Los salvavidas, las lonas y hasta la nevera se quedaron; los turistas, no."
+description_en = "An eco-tour boat sunk to the gunwale among the mangroves, its menu board still standing: 'LOBSTER — TOURISTS ONLY'. The life vests, the tarps and even the cooler stayed behind; the tourists did not."
 category = 4
 placement = 7
 min_distance_tiles = 12
 anchor_terrain = Array[int]([5])
 stands = true
 rows_behind = 1
-loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_flare")])
+loot = Array[ExtResource("2_spawn")]([SubResource("Resource_tarp"), SubResource("Resource_vests"), SubResource("Resource_rum"), SubResource("Resource_rings"), SubResource("Resource_lines"), SubResource("Resource_flare"), SubResource("Resource_nevera")])

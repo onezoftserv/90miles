@@ -110,6 +110,9 @@ enum Availability {
 ## Item id -> count the player who takes it down gets back (what does not fit lies on its cell).
 ## A carried kit is an item here like any other (the rain catcher's `rain_catcher_kit`).
 @export var dismantle_returns: Dictionary[StringName, int] = {}
+## la-nevera (crafting-inventory "A structure names its take-down verb"): the HudText prompt id of
+## taking it down (`pick_up`: the open cooler is picked up, not taken apart); empty: "Desarmar".
+@export var dismantle_prompt_id: StringName = &""
 
 @export_group("Output")
 ## ITEM, STRUCTURE, VESSEL, VESSEL_UPGRADE, VESSEL_REPAIR or VESSEL_TIE.

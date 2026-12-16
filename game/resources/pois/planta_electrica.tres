@@ -52,6 +52,8 @@ fix_hold_s = 10.0
 light_poi_id = &"hotel_a_medio_hacer"
 light = SubResource("Resource_hotel_light")
 outage_piece_id = &"el_apagon"
+hum_id = &"generator_hum"
+cough_id = &"generator_cough"
 
 [resource]
 script = ExtResource("1_poi")

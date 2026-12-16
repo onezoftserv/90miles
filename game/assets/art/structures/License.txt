@@ -201,3 +201,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: escondite.png (the hideout in the mangrove's roots, 32x16: a blue tarp lit pale on its north half, tied with twine to two arching prop roots whose tops leaf out green, its front edge sagging in the middle over a dark hollow where a woven palm-leaf mat lies on the floor). Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py
+
+Work: 90 Millas open cooler (la-nevera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: nevera_abierta.png (the tourists' cooler set down open, two 16x16 frames: a white box with a blue band at its foot and its blue-rimmed lid swung up behind it, the grey inside showing; and one tan lump of load, drawn up to four times inside the box); nevera_abierta_frames.tres. Drawn by hand in tools/art/fixes/structures/ and rimmed in the dark tones by tools/art/structures.py

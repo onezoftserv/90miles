@@ -19,7 +19,8 @@ var tuning: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 var catalog: ContentCatalog = null
 var slots: Array[InventorySlot] = []
 ## jaba-amarra: how fast what is tied up in a sealed bundle turns, against food carried loose
-## (1: the same; the session's bodies take JabaTuning's).
+## (1: the same; the session's bodies take JabaTuning's). la-nevera: the pace of a bundle whose item
+## names no kind; one that names its kind (`ItemData.bundle_kind`, the cooler) turns at its kind's.
 var bundle_spoil_factor: float = 1.0
 
 # Items the catalog does not have (tests, later runtime items); consulted first.
@@ -200,23 +201,30 @@ func spoil(delta: float) -> void:
 	var turned: bool = false
 	for slot: InventorySlot in slots:
 		# jaba-amarra: what is tied up in a bundle keeps turning, at the bundle's own pace.
-		for inner: InventorySlot in slot.bundle:
-			turned = _spoil_stack(inner, delta * bundle_spoil_factor) or turned
+		if not slot.bundle.is_empty():
+			var pace: float = bundle_pace(slot.item_id)
+			for inner: InventorySlot in slot.bundle:
+				turned = _spoil_stack(inner, delta * pace) or turned
 		turned = _spoil_stack(slot, delta) or turned
 	if turned:
 		changed.emit()
+
+
+## la-nevera (crafting-inventory "Freshness inside a bundle"): how fast food tied up in a bundle of
+## item `id` turns against food carried loose: its kind's factor (the cooler's 0.5), or
+## `bundle_spoil_factor` for an item that names no kind (the jaba).
+func bundle_pace(id: StringName) -> float:
+	var item := item_for(id) if not id.is_empty() else null
+	if item != null and item.bundle_kind != null:
+		return maxf(item.bundle_kind.spoil_factor, 0.0)
+	return bundle_spoil_factor
 
 
 # `delta` seconds pass for one stack. Returns whether it changed state.
 func _spoil_stack(slot: InventorySlot, delta: float) -> bool:
 	if slot.is_empty() or slot.spoil_left_s <= 0.0 or delta <= 0.0:
 		return false
-	var item := item_for(slot.item_id)
-	if item == null or item.spoil_s <= 0.0:
-		return false
-	var before: Spoilage.State = Spoilage.state(item, slot)
-	slot.spoil_left_s = maxf(slot.spoil_left_s - delta, 0.0)
-	return Spoilage.state(item, slot) != before
+	return Spoilage.advance(item_for(slot.item_id), slot, delta)
 
 
 ## jaba-amarra (crafting-inventory "Sealed bundle"), host: puts a sealed bundle `id` holding
