@@ -58,7 +58,7 @@ Groups 1–5 are docs and specs, done in this change (no file under `game/` chan
 
 ## 9b. Capture at sea (with the shore squad and capture work, `TASKS.md` §6)
 
-- [ ] 9b.1 When capture at sea, chain route rows and `FLAG_SET` exist: a GUT test that a solo capture on the almendrón sets `almendron_hundido` and that it gates the chain rows (moved here from 6.4, owner 2026-11-14)
+- [x] 9b.1 When capture at sea, chain route rows and `FLAG_SET` exist: a GUT test that a solo capture on the almendrón sets `almendron_hundido` and that it gates the chain rows (moved here from 6.4, owner 2026-11-14). Done in `el-almendron-hundido` (2026-12-16): `test_almendron_hundido.gd`
 
 ## 10. Review
 

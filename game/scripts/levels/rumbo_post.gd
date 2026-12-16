@@ -46,7 +46,15 @@ func prompt_target(_by: Node, locale: String) -> String:
 	var words: HudText = HudText.load_default()
 	if heading.is_empty():
 		return words.prompt_label(PROMPT_ID, locale)
-	return words.line(&"rumbo_now", locale) % Journey.island_name(heading, locale)
+	return words.line(&"rumbo_now", locale) % heading_name(heading, locale)
+
+
+## seguir-la-aguja: what a heading is called in `locale`: the island's name, or "seguir la aguja" for
+## the secret cay, whose name is never shown before the party lands on it.
+static func heading_name(island_id: StringName, locale: String = Habla.locale) -> String:
+	if island_id == SecretTuning.standard().cay_layout_id:
+		return HudText.load_default().line(&"rumbo_needle", locale)
+	return Journey.island_name(island_id, locale)
 
 
 ## The board's look: left for the first offer, right for the second, alternating past that.
