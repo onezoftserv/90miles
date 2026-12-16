@@ -177,10 +177,12 @@ class TrackedRecipeTests(unittest.TestCase):
         # 2026-12-15, las-plumas: the gull feathers (two fanned, dark-tipped), hand drawn, 130 -> 131.
         # 2026-12-15, el-diario-y-el-sobre: the Special Period diary (a warped hardcover) and the
         # three-generation envelope (manila, tied with a cord), hand drawn, 131 -> 133.
+        # 2026-12-16, las-botellas: the bottle of notes (green glass, a corked neck, a paper roll tied
+        # in red inside), hand drawn, 133 -> 134.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 133)
-        self.assertEqual(len(set(ids)), 133)
+        self.assertEqual(len(ids), 134)
+        self.assertEqual(len(set(ids)), 134)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

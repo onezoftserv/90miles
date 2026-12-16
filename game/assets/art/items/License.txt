@@ -117,3 +117,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: diario_periodo_especial.png (a dark-brown hardback with a darker spine, a cream label with two written lines and wavy cream page edges along the right and the bottom), sobre_tres_generaciones.png (a fat manila envelope with the flap's V, a brown button with a white string hanging from it and two folded papers showing at its open top). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas bottle of notes icon (las-botellas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bottle_note.png (a green glass bottle lying on its side, a brown cork in its neck and a cream paper roll tied in red inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

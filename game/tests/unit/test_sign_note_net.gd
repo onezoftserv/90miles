@@ -88,7 +88,7 @@ func test_the_host_reads_a_slogan_and_the_client_sees_no_note() -> void:
 	net.silence_input()
 	var host_hud := _hud(host)
 	var client_hud := _hud(client)
-	var slogan := _sign(host, "«AQUÍ NO SE RINDE")
+	var slogan := _sign(host, "«EL GUSANO SE VA")
 	assert_not_null(slogan, "the wall is on the host's cay")
 	assert_false(host.has_method("show_sign"), "no sign message exists")
 	_read(host_hud, host.body(CoopSession.HOST_ID), slogan)

@@ -136,6 +136,7 @@
     {"id": "vhf", "hand": "vhf.png"},
     {"id": "plumas", "hand": "plumas.png"},
     {"id": "diario_periodo_especial", "hand": "diario_periodo_especial.png"},
-    {"id": "sobre_tres_generaciones", "hand": "sobre_tres_generaciones.png"}
+    {"id": "sobre_tres_generaciones", "hand": "sobre_tres_generaciones.png"},
+    {"id": "bottle_note", "hand": "bottle_note.png"}
   ]
 }
