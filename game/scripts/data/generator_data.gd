@@ -47,6 +47,14 @@ extends DataPart
 ## bulb over the shed door; the buoy's lamp at the mast's top).
 @export var lamp_offset: Vector2 = Vector2(0.0, -14.0)
 
+@export_group("Sounds")
+## el-generador-suena (audio "The generator's hum and cough"): the loop heard near it while it runs, every
+## peer, louder the nearer its own player stands (the resort's `generator_hum`). Empty: silent (a lamp).
+@export var hum_id: StringName = &""
+## el-generador-suena: the one-shot heard near it as it starts, runs dry or is cut (the resort's
+## `generator_cough`). Empty: silent.
+@export var cough_id: StringName = &""
+
 
 ## Seconds of running a fuel item with `uses` uses left gives.
 func run_s_for(uses: int) -> float:
