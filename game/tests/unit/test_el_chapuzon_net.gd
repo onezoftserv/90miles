@@ -152,10 +152,18 @@ func _far_land_px(host: GameShell, from_px: Vector2) -> Vector2:
 
 # `body` (the host's copy of a player) at the surface by `keeper`'s stern: placed there, then a few of
 # the host's frames to swim.
-func _swim_at_the_stern(host: GameShell, body: PlayerBody, keeper: Chapuzon) -> void:
-	body.global_position = host.session.to_global(keeper.stern_px)
-	await wait_physics_frames(3)
-	body.global_position = host.session.to_global(keeper.stern_px)
+# Host: `body` held at `at_px` (session space) until the host's simulation has it treading water
+# there. A remote player's body steps once per intent that reaches the host, and a loaded machine can
+# run several physics frames before the next one arrives, so a fixed count of frames is not enough
+# (the full suite in parallel shards showed it). True once it is at the surface, within SYNC_S.
+func _tread_water_at(host: GameShell, body: PlayerBody, at_px: Vector2) -> bool:
+	var at: Vector2 = host.session.to_global(at_px)
+	var surfaced := func() -> bool:
+		body.global_position = at
+		return body.movement_state == MovementStep.Move.SWIM or body.movement_state == MovementStep.Move.FLOAT
+	var ok: bool = await shells.wait(surfaced, SYNC_S)
+	body.global_position = at
+	return ok
 
 
 func test_papo_reads_the_anchor_and_places_the_crew_where_the_host_does() -> void:
@@ -218,8 +226,7 @@ func test_papos_theft_is_decided_on_the_host_and_both_read_the_missing_vest_at_d
 	var mine := papo.session.body(papo_peer)
 	var papo_on_host := host.session.body(papo_peer)
 	# Papo's hold completes at the host's stern, by his body there.
-	await _swim_at_the_stern(host, papo_on_host, hosts)
-	assert_true(papo_on_host.movement_state == MovementStep.Move.SWIM or papo_on_host.movement_state == MovementStep.Move.FLOAT, "at the surface")
+	assert_true(await _tread_water_at(host, papo_on_host, hosts.stern_px), "at the surface")
 	assert_true(hosts.can_rob(papo_on_host), "the host lets him take it")
 	hosts.point.use(papo_on_host)
 	assert_true(hosts.robbed, "taken")
@@ -273,10 +280,8 @@ func test_the_crew_sees_papo_at_the_surface_and_both_hear_the_shout() -> void:
 	var papo_on_host := host.session.body(papo_peer)
 	var swimmer: Vector2 = hosts.swimmer_px(0, hosts.island_clock_s())
 	var beside: Vector2 = swimmer + (swimmer - hosts.anchor_px).normalized() * TILE
-	papo_on_host.global_position = host.session.to_global(beside)
-	await wait_physics_frames(3)
-	papo_on_host.global_position = host.session.to_global(beside)
-	assert_eq(papo_on_host.stealth_state, MovementStep.Stealth.VISIBLE, "at the surface, in plain sight")
+	assert_true(await _tread_water_at(host, papo_on_host, beside), "at the surface")
+	assert_eq(papo_on_host.stealth_state, MovementStep.Stealth.VISIBLE, "in plain sight")
 	hosts.step(STEP_S)
 	assert_true(hosts.over, "seen")
 	assert_eq(hosts.ending, Chapuzon.ENDED_CREW)
@@ -307,7 +312,7 @@ func test_tito_joining_while_the_robbed_boat_holds_draws_the_crew_and_reads_no_l
 	if boat == null:
 		return
 	var yuni := host.session.body(CoopSession.HOST_ID)
-	await _swim_at_the_stern(host, yuni, hosts)
+	assert_true(await _tread_water_at(host, yuni, hosts.stern_px), "Yuni treads water at the stern")
 	assert_true(hosts.can_rob(yuni), "Yuni at the stern")
 	hosts.point.use(yuni)
 	assert_true(hosts.robbed, "Yuni robbed it")

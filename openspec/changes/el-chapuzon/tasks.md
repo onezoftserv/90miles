@@ -37,5 +37,5 @@
 ## 7. Docs and checks
 
 - [x] 7.1 `docs/ISLANDS.md` (row 14: built as), `docs/CONTENT_MANIFEST.md` (`patrol_stops`), `TASKS.md`.
-- [ ] 7.2 Import twice, smoke, the touched tests, then the whole GUT suite and the four Python tool suites.
+- [x] 7.2 Import twice, smoke, the touched tests, then the whole GUT suite and the four Python tool suites.
 - [x] 7.3 Bands: shipped journey, base against the change on the same seeds (careful 1 to 20, four players 1 to 10); record them in D10.
