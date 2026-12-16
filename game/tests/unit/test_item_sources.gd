@@ -8,8 +8,10 @@ extends GutTest
 ## plants (fruta-roja), creature loot (spawn rules and the creature posts),
 ## traders, the boatman, the domino boxes, route finds and the turtle's nest, keepsakes, what an NPC's
 ## spawn rule lays once his favour is asked (las-nasas), Caridad's charts at her lesson's first find
-## (la-leccion), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is then closed under what a
-## reachable item leads to: recipes whose inputs, tags and tools are all reachable (their output,
+## (la-leccion), the floating cooler's contents (la-nevera-a-la-deriva: what its keeper hands over in
+## the closed cooler), and every GIVE_ITEM effect an NPC, a dialogue or a trade carries. The set is
+## then closed under what a reachable item leads to: recipes whose inputs, tags and tools are all
+## reachable (their output,
 ## what the structure produces, what dismantling it returns), an item's remainder, the effects of
 ## its uses, the drying rack, the nasa, the net, the jaba and the cooler, the troll line, the
 ## caldero, and roasting at a lit fire (ItemData.cooks_into, a-la-brasa: the sticks over every fire,
@@ -74,6 +76,7 @@ func collect(early: bool) -> Dictionary[StringName, String]:
 		_from_chains(found)
 		_from_pois(found)
 		_from_people(found)
+		_from_set_pieces(found)
 	_from_tables(found, early)
 	_from_creatures(found, early)
 	_from_routes(found)
@@ -469,6 +472,17 @@ func _from_routes(found: Dictionary[StringName, String]) -> void:
 				_add(found, item_id, "route %s find" % route_id)
 		if not route.nest_item_id.is_empty() and route.nest_count > 0:
 			_add(found, route.nest_item_id, "route %s nest" % route_id)
+
+
+# la-nevera-a-la-deriva: the floating cooler's keeper hands its set piece's `contents` over sealed in
+# the closed cooler (no other keeper reads a set piece's contents); it floats on islands 3 to 5, past
+# the bench islands.
+func _from_set_pieces(found: Dictionary[StringName, String]) -> void:
+	var cooler: SetPieceData = NeveraDeriva.piece_of(_content)
+	if cooler == null:
+		return
+	for entry: SpawnEntryData in cooler.contents:
+		_add_spawn(found, entry, "set piece %s" % cooler.id)
 
 
 func _from_keepsakes(found: Dictionary[StringName, String]) -> void:

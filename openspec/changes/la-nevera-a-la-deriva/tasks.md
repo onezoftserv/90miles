@@ -56,7 +56,7 @@
   - the beer's effects, solo and near.
 - [x] 5.2 `test_la_nevera_a_la_deriva_solo.gd` (1 player, offline, through the shell): the piece pinned on island 3; the first-sight line; the lone player swims out and takes it; the closed cooler with its contents in the strip; opened ashore; the beer drunk alone; the sharks round it.
 - [x] 5.3 `test_la_nevera_a_la_deriva_net.gd` (host and client): the same cell on both; a client's grab gives the client the cooler, and it is gone on both; a joiner after the grab finds none.
-- [ ] 5.4 Run the touched and neighbouring tests:
+- [x] 5.4 Run the touched and neighbouring tests:
   - the reef shark, the bull shark, the drone, the contest, the cooler, the sala, creature spawns and the item and art counts;
   - then import twice, smoke and the full GUT suite in its 3 shards;
   - the four Python tool suites.
