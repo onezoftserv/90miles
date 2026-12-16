@@ -41,7 +41,7 @@ Four lines in `hud_text.tres`, each with the companion's name filled in on each 
 The piece has no dice, but a suite that kills a companion for its own reasons must not meet a grave. `SetPieceSites.allows(id)` answers for a piece with no dice: a pin decides, the GUT hook (`hold_off`) keeps it off, and otherwise it stands. The keeper asks it before placing a body, so every companion test keeps its numbers; this change's tests pin `the_funeral`.
 
 ### D10. The run bot and the bands
-The bot recruits no companion, so no body ever comes in its runs, and the keeper only reads the companions' records. Measured on the shipped journey in frozen worktrees against this change's base: BANDS_TBD
+The bot recruits no companion, so no body ever comes in its runs, and the keeper only reads the companions' records. Measured on the shipped journey in frozen worktrees against this change's base (the dominoes' head, 3954b122), the same seeds: careful (attentive, sight 11) 10 → 10/20 and four players 4 → 4/10, all 30 runs identical (every field of the bot's run line but its wall time); losses by cause unchanged (shark 2, sent back 2, drowning 3, hunger 3, thirst 6). No body came in any run. Nothing tuned.
 
 ## References
 

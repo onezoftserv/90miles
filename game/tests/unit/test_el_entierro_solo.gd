@@ -5,7 +5,8 @@ extends GutTest
 ## off elsewhere): Marisol, lost when the raft broke under her, washes up on the coast cay's shore; the
 ## lone player sees her, buries her by hand and is lifted, a cross stands, and the next island brings
 ## no second body. Dead ashore, she is buried beside where she fell, with the shovel, and her body goes
-## into the grave. Left unburied, sailing on weighs on the lone player once.
+## into the grave. Left unburied, sailing on weighs on the lone player once; a capture that moves them
+## costs nothing.
 
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 const MARISOL: StringName = &"marisol"
@@ -112,6 +113,20 @@ func _lose_her_at_sea(body: PlayerBody) -> bool:
 	await wait_process_frames(2)
 	await wait_physics_frames(2)
 	return true
+
+
+# A soldier's capture of the lone player, played to its end.
+func _capture(body: PlayerBody) -> void:
+	var patrol := (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol
+	var capture := CaptureScene.of(shell.session)
+	CaptureRules.capture(body, body, patrol)
+	capture.on_captured(body, null)
+	await wait_process_frames(2)
+	var guard: int = 0
+	while capture.playing and guard < 40:
+		capture.skip()
+		guard += 1
+	await wait_process_frames(3)
 
 
 func _cell_of(node: Node2D) -> Vector2i:
@@ -227,3 +242,18 @@ func test_solo_sailing_on_with_her_unburied_weighs_once() -> void:
 	assert_true(_funeral().paid(grave), "once")
 	_funeral()._on_route_started(&"raft", [1] as Array[int])
 	assert_almost_eq(player.meters.morale, 45.0, 0.01, "not twice")
+
+
+func test_solo_a_capture_that_moves_the_party_costs_nothing() -> void:
+	var body := await _run()
+	assert_true(await _lose_her_at_sea(body), "she joined on the sandbar")
+	var funeral := _funeral()
+	assert_not_null(funeral.grave_of(MARISOL), "she washed up on the coast cay")
+	var said: Array[Array] = funeral.said
+	var player := shell.session.body(1)
+	await _capture(player)
+	assert_ne(shell.island.layout.id, COAST, "the capture moved the lone player off the coast cay")
+	assert_false(said.has([L.LEFT, MARISOL]), "no line for leaving her: the capture took them")
+	assert_true(shell.session.run_record.has_flag(Entierro.flag_of(MARISOL)), "her body's place was settled")
+	await wait_physics_frames(2)
+	assert_eq(_funeral().graves().size(), 0, "and no second body comes")
