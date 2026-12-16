@@ -8,7 +8,7 @@ The owner asked (2026-12-16) for a sound pass: balance the new tide, sea creatur
 
 - **`tools/audio/mix.py` measures a held loudness** beside the peak: the sound's loudest 0.4 s window (`sustain_window_s` in `mix.json`), padded with silence when the file is shorter, plus its bank level. `--report` prints both.
 - **A ceiling on what a one-shot tier holds** (`sustain_max_db` in `mix.json`): alarm -16, cue -20, feedback -23, soft -26 (each 2 to 3 dB under the tier's peak target). `--check` fails a sound above it; `--apply` lowers it to the ceiling in 0.5 dB steps. Beds, music, songs and themes have none: they are meant to be held.
-- **The bank levels move** (`--apply`): `patrol_motor` -4 dB (it also carries the jet-ski and the cutter), `cutter_siren` and `boss_rage` -1.5, `voice_call`, `motor_catch` and `botija_note` -1.5, `swell_call`, `boat_horn`, `tide_flood` and `tide_ebb` -1, `tide_surge`, `moray_rise`, `drone_buzz` and `radio_sintonia` -0.5. Every one still sits within its tier's peak tolerance.
+- **The bank levels move** (`--apply`): `patrol_motor` -4 dB (it also carries the jet-ski and the cutter), `cutter_siren` and `boss_rage` -1.5, `voice_call`, `motor_catch` and `botija_note` -1.5, `swell_call`, `boat_horn`, `tide_flood` and `tide_ebb` -1, `tide_surge`, `moray_rise`, `drone_buzz`, `radio_sintonia` and (after merging main) `generator_hum` -0.5. Every one still sits within its tier's peak tolerance.
 
 No game script changes. No synced property, RPC, autoload or player-facing text.
 

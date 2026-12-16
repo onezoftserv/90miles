@@ -169,6 +169,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# where none was chosen) and 1 once a crossing has left the island, so its heading holds.
 	"headings": TYPE_PACKED_STRING_ARRAY,
 	"heading_locked": TYPE_INT,
+	# seguir-la-aguja: the indexes of the islands whose departure the party turned away from the needle.
+	"needle_declined": TYPE_PACKED_INT32_ARRAY,
 }
 ## The most players in a `waiting` list or an arrivals message: a sanity bound on a host message,
 ## not the player cap. Dropped bodies hold no place in the cap, so four connected players and dropped
@@ -1781,6 +1783,14 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
 				if value is PackedStringArray and (value as PackedStringArray).size() <= MAX_ISLAND_INDEX:
 					clean[key] = (value as PackedStringArray).duplicate()
+			TYPE_PACKED_INT32_ARRAY:
+				# seguir-la-aguja: island indexes, one per stop at most, each in the journey's range.
+				if value is PackedInt32Array and (value as PackedInt32Array).size() <= MAX_ISLAND_INDEX:
+					var indexes := PackedInt32Array()
+					for index: int in value:
+						if index >= 1 and index <= MAX_ISLAND_INDEX:
+							indexes.append(index)
+					clean[key] = indexes
 	return clean
 
 

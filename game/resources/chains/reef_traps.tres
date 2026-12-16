@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="3_spawn"]
 [ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="4_parajes"]
 [ext_resource type="Script" path="res://scripts/data/chain_variant_data.gd" id="5_variant"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="90_condition"]
 
 [sub_resource type="Resource" id="Resource_raft"]
 script = ExtResource("2_route")
@@ -65,9 +66,15 @@ starter_required = true
 hint_es = "En la caseta de alquiler hay tablas, lona, madera dura y soga, y un banco pa' armarles vela. Con la brisa, cada uno en su tabla."
 hint_en = "The rental shack holds boards, a tarp, hardwood and rope, and a workbench to rig a sail. In the trade wind, each on their own board."
 
+[sub_resource type="Resource" id="Resource_not_sunk"]
+script = ExtResource("90_condition")
+ref_id = &"almendron_hundido"
+negate = true
+
 [sub_resource type="Resource" id="Resource_almendron"]
 script = ExtResource("2_route")
 route_id = &"almendron"
+extra_requirements = Array[ExtResource("90_condition")]([SubResource("Resource_not_sunk")])
 weight = 0.6
 starter_poi_id = &"almendron_varado"
 starter_required = true

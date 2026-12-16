@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scripts/data/island_sign_data.gd" id="4_sign"]
 [ext_resource type="Script" path="res://scripts/data/paraje_rules_data.gd" id="9_parajes"]
 [ext_resource type="Script" path="res://scripts/data/chain_route_entry_data.gd" id="10_route"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="90_condition"]
 
 [sub_resource type="Resource" id="Resource_climb"]
 script = ExtResource("3_effect")
@@ -190,9 +191,15 @@ starter_npc_id = &"ramon"
 hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
 hint_en = "Some runs Ramón moors La Esperanza II in the cove of the bay, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
 
+[sub_resource type="Resource" id="Resource_not_sunk"]
+script = ExtResource("90_condition")
+ref_id = &"almendron_hundido"
+negate = true
+
 [sub_resource type="Resource" id="Resource_almendron"]
 script = ExtResource("10_route")
 route_id = &"almendron"
+extra_requirements = Array[ExtResource("90_condition")]([SubResource("Resource_not_sunk")])
 chance = 0.6
 hint_es = "Los pescadores desarmaron un almendrón y dejaron las piezas detrás de las casas, en la orilla de la punta, y el carro está varao ahí mismo. Con los tanques, la soga, los palos, los clavos, la propela y el bidón del muelle, pa'l Norte."
 hint_en = "The fishermen stripped an almendrón and left its parts behind the houses, on the point's shore, and the car itself lies aground right there. With the drums, the rope, the sticks, the nails, the propeller and the fuel jug from the dock, north you go."
