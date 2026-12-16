@@ -5,12 +5,16 @@ extends RefCounted
 ## whatever its loop state: by day the guard watches the whole sea. la-lancha-de-las-seis: a boat that
 ## passes by sees none while it is away. In a searchlight phase (night) only
 ## a boat whose lit cone covers the point sees it. A squall (patrols in port), a weather that blinds
-## sight or an island with no boat hides it. Pure over the boats' synced fields (state, light, beam,
-## position), so the host's launch check and every peer's prompt warning give the same answer.
+## sight or an island with no boat hides it. la-humareda: while a squad is out for someone else's
+## signal fire, a launch far from that fire is seen by no boat (its keeper's state, synced). Pure over
+## the boats' synced fields (state, light, beam, position) and that state, so the host's launch check
+## and every peer's prompt warning give the same answer.
 
 const TILE: float = 16.0
 ## The island's creature spawner in its session (SandbarIsland.CREATURES_NAME).
 const CREATURES_NAME: StringName = &"Creatures"
+## la-humareda: someone else's signal fire's keeper in its session (Humareda.NAME).
+const HUMAREDA_NAME: StringName = &"Humareda"
 
 
 ## The first boat (by member index) of `boats` that sees a launch at `point_px` in `phase` and
@@ -41,11 +45,25 @@ static func boats_of(session: CoopSession) -> Array[Creature]:
 
 ## The boat of `session`'s island that sees a launch at `point_px` now, or null: the phase from the
 ## session's climate, the weather from the island's creature world on the host (a test may pin it
-## there) and from the sky otherwise.
+## there) and from the sky otherwise. la-humareda: none while the guard is busy at someone else's fire
+## far from the point (`busy_elsewhere`).
 static func seen_in(session: CoopSession, point_px: Vector2) -> Creature:
 	if session == null or session.climate == null:
 		return null
+	if busy_elsewhere(session, point_px):
+		return null
 	return seen_by(boats_of(session), session.climate.phase, weather_of(session), point_px)
+
+
+## la-humareda (guardacostas-stealth "The guard busy at someone else's fire"): whether the island's
+## guard watches someone else's signal fire, not the sea, far from `point_px`: a squad is out for it
+## and the point lies beyond its window. Read by name and by duck typing, as the creature world is:
+## naming the keeper's class here would close a load cycle.
+static func busy_elsewhere(session: CoopSession, point_px: Vector2) -> bool:
+	var keeper: Node = session.get_node_or_null(NodePath(HUMAREDA_NAME))
+	if keeper == null or keeper.is_queued_for_deletion() or not keeper.has_method(&"hides_launch"):
+		return false
+	return keeper.call(&"hides_launch", point_px) == true
 
 
 ## Whether a launch at `point_px` must wait for the dark: a boat of `session`'s island sees it now
