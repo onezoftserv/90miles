@@ -7,7 +7,8 @@ extends Node
 ## its roll holds for the island (SetPieceSites.rolled): a session child at the same path on every
 ## peer, gone with the island's other furniture.
 ## - Host: the fire is lit at a moment on its own dice, within `light_after_s` of the furnish, once a
-##   player is on the island, unless the run lit it on an earlier island (its flag); on the far point
+##   player is on the island and no squall would put it out, unless the run lit it on an earlier island
+##   (its flag); on the far point
 ##   (`far_point`): an ordinary fire spawned lit on every peer, burning `burn_s`. The run flag is set and
 ##   every client in the run hears where it stands.
 ## - Host: when it still burns `draw_after_s` after the lighting and no boat has docked for it, the
@@ -33,6 +34,7 @@ const TILE: float = 16.0
 const HOST_ID: int = CoopSession.HOST_ID
 const SET_PIECES: StringName = &"set_pieces"
 const RECIPES: StringName = &"recipes"
+const WEATHER: StringName = &"weather"
 ## The fire it lights is the players' own fire.
 const FIRE_RECIPE_ID: StringName = &"fire"
 ## Mixed into the set piece's dice for the moment it is lit.
@@ -227,8 +229,9 @@ func step(delta: float) -> void:
 		return
 	if not done:
 		light_in_s -= delta
-		# Its moment waits while nobody is on the island (the party put to sea before it came).
-		if light_in_s <= 0.0 and _anyone_on_the_island():
+		# Its moment waits while nobody is on the island (the party put to sea before it came), and
+		# while the weather puts fires out (a squall): nobody lights a signal fire in it.
+		if light_in_s <= 0.0 and _anyone_on_the_island() and not weather_douses():
 			light_now()
 		return
 	if fire_px == NO_POINT:
@@ -270,6 +273,18 @@ func mark_unseen() -> void:
 		sent_count += 1
 	_say(UNSEEN_LINE)
 	unseen.emit()
+
+
+## Whether the weather over the island now puts fires out (a squall: its `fire_extinguish_s`), read
+## from the session's climate as a fire reads it; with no session or no weather, no.
+func weather_douses() -> bool:
+	if _session == null or not is_instance_valid(_session) or _session.climate == null:
+		return false
+	var id: StringName = _session.climate.weather_id
+	if id.is_empty() or not GameState.content.has_entry(WEATHER, id):
+		return false
+	var weather := GameState.content.get_entry(WEATHER, id) as WeatherData
+	return weather != null and weather.fire_extinguish_s >= 0.0
 
 
 ## Host: lights the fire now on the far point from the players on the island and the raft site, sets

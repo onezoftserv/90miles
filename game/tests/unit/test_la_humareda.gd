@@ -308,6 +308,20 @@ func test_solo_its_moment_waits_while_nobody_is_on_the_island() -> void:
 	assert_true(keeper.was_lit(), "lit once somebody is back on the island")
 
 
+func test_solo_its_moment_waits_out_a_squall() -> void:
+	await _on_the_sandbar()
+	var keeper := _keeper()
+	session.climate.weather_id = &"squall"
+	assert_true(keeper.weather_douses(), "a squall puts fires out")
+	keeper.step(1.0)
+	assert_false(keeper.was_lit(), "nobody lights it in the squall")
+	assert_false(keeper.done, "its moment waits")
+	session.climate.weather_id = &"calm"
+	assert_false(keeper.weather_douses())
+	keeper.step(0.1)
+	assert_true(keeper.was_lit(), "lit once the squall has passed")
+
+
 func test_solo_the_draw_brings_an_away_boat_to_its_horizon() -> void:
 	await _on_the_sandbar()
 	var keeper := _keeper()

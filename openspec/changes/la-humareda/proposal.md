@@ -6,7 +6,7 @@
 
 - **The set piece** (`set_pieces/others_fire.tres`, "La humareda"):
   - It stands on the islands whose family has a patrol that lands squads: the sandbar, the coast cay, the mangrove, the reef and the rocky key (`chain_families` [0, 1, 2, 3, 4]), from island 2. Read against the island's own family (`IslandLayoutData.chain_family`), so the drawn coast cay holds it too. Never off the graph.
-  - It stands on 20% of those stays, on dice of its own and never at run seed 0. Once its fire has been lit in a run, it stands on no later island.
+  - It stands on 20% of those stays, on dice of its own and never at run seed 0. Once its fire has been lit in a run, no later island lights it (the host reads the run flag at the moment).
 - **The fire** (keeper `Humareda`, a session child on every peer):
   - At a moment on its own dice, 30 to 90 s after the island is furnished, counted only while a player is on the island, the host lights it: an ordinary fire (the `fire` recipe's structure, spawned lit on every peer) that burns 420 s.
   - It stands on the far point: the land cell where a fire may stand (no water, no roots, no sand the tide takes, no structure on it) within 2 tiles of the open sea and under no roof, so its smoke draws a boat in sight at any hour, and farthest from every player on the island and from the raft site.
@@ -17,7 +17,7 @@
 - **Patrol:** `PatrolRoute` remembers the point it docked for (`dock_point_px`, beside the cause it already keeps), so the keeper can tell a squad out for this fire from one out for anything else.
 - **Every peer** knows where the fire stands, whether the guard is busy with it and whether it went out unseen: the host tells each client as it happens, and a joiner or a player back in the run after its join state, with no line.
 - **Solo:** the lone player meets it, puts it out alone or launches alone while the squad searches the point. Nothing needs a teammate.
-- **The run bot** does nothing new: it launches whenever `LaunchSight` lets it, so it takes the window when its raft is ready. The bands are measured with the piece rolling as shipped.
+- **The run bot** is not taught the piece: it launches whenever `LaunchSight` lets it, so it takes the window when its raft is ready. Its tree is paused, so it steps the keeper and burns the keeper's fire down by hand, as it does the drone and the contest. The bands are measured with the piece rolling as shipped.
 
 ## Capabilities
 
@@ -30,7 +30,7 @@ None.
 - `island-generation`: ADDED "Someone else's signal fire".
 - `guardacostas-stealth`: ADDED "The guard busy at someone else's fire".
 - `coop-networking`: ADDED "Someone else's fire on every peer".
-- `content-data`: ADDED "The signal fire's data".
+- `content-data`: ADDED "The signal fire's data"; MODIFIED "A set piece's place filters" (a piece may be read by the island's own family).
 
 ## Impact
 
@@ -38,7 +38,9 @@ None.
   - new `scripts/world/humareda.gd` (the keeper: the roll, the moment, the far point, the fire, the draw, the window, the lines, the joiner) and `scripts/world/humareda_tuning.gd`;
   - `scenes/levels/sandbar_island.gd` furnishes it after the creatures;
   - `scripts/stealth/launch_sight.gd` asks the keeper (by node name, no class named: the load cycle) before any boat;
-  - `scripts/ai/patrol_route.gd` keeps the point it docked for.
+  - `scripts/ai/patrol_route.gd` keeps the point it docked for;
+  - `scripts/levels/set_piece_sites.gd` gains `fits_family`;
+  - `tests/helpers/run_bot.gd` steps the keeper and its fire (the bot's tree is paused).
 - **Data:** `resources/set_pieces/others_fire.tres`, `resources/humareda_tuning.tres`, seven lines in `resources/hud_text.tres`.
 - **Docs:** `ISLANDS.md` (the set piece row and §"Set pieces"), `CONTENT_MANIFEST.md`, `TASKS.md`.
 - **Tests:**
