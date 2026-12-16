@@ -99,7 +99,7 @@
 - **Drawn on every peer** (`NeveraDerivaView`, a child of the keeper): the closed cooler's own icon (`assets/art/items/nevera_cerrada.png`) on the cell's centre, bobbing 1 px on a 1.6 s sine loop. A thin foam ellipse is drawn at its waterline in the palette's foam white, with no shadow, at the z of things on the water (under a swimmer).
 - **Gone** the moment the run flag is set.
 - **No new picture:** the closed cooler is already drawn, and players will recognise it from `la-nevera`.
-- **The can's icon** is hand-drawn (`tools/art/fixes/items/cerveza.png`), built into `game/assets/art/items/` with its licence blocks. Item icons go from 136 to 137.
+- **The can's icon** is hand-drawn (`tools/art/fixes/items/cerveza.png`), built into `game/assets/art/items/` with its licence blocks. Item icons go from 138 to 139.
 
 ### D9. On every peer
 - **The keeper** stands at `NeveraDeriva` in the session on every peer, from the same roll and the same cell.

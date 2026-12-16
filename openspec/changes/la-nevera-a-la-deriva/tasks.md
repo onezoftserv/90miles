@@ -38,7 +38,7 @@
 ## 4. Art
 
 - [x] 4.1 The can's 16×16 icon, hand-drawn in `tools/art/fixes/items/cerveza.png` in the master palette (pull tab, coloured band, no lettering).
-- [x] 4.2 Build the icon into `game/assets/art/items/` with its licence blocks in both `License.txt`, add it to `tools/art/item_icons.json` and re-pin the icon count (136 → 137).
+- [x] 4.2 Build the icon into `game/assets/art/items/` with its licence blocks in both `License.txt`, add it to `tools/art/item_icons.json` and re-pin the icon count (138 → 139).
 
 ## 5. Tests
 
