@@ -46,4 +46,4 @@ look_round_s = Vector2(4, 8)
 rear_sight_factor = 0.25
 midday_factor = 0.5
 notices_crouching = true
-windup_sound_id = &"moray_rise"
+windup_sound_id = &"snake_hiss"

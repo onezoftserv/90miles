@@ -22,6 +22,11 @@ enum SearchTarget {
 const VIGIL_MIN_AWAY_S: float = 10.0
 const VIGIL_EPSILON: float = 0.000001
 
+@export_group("Sound")
+## lo-que-no-suena: the sound bank loop this patrol's motor is heard on (RunSounds): the boats chug on
+## patrol_motor, the jet-ski whines on its own loop.
+@export var motor_sound_id: StringName = &"patrol_motor"
+
 @export_group("Route")
 ## Loop period in seconds before Experiencia (code adds +10 s per level); 0 means no loop.
 @export var route_period_s: float = 0.0

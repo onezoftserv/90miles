@@ -1112,6 +1112,105 @@
         {"wave": "square", "freq": 55, "to": 35, "duty": 0.3, "start": 0.9, "length": 0.45, "lowpass": 700, "volume": 0.5, "tremolo": {"rate": 14, "depth": 0.6}, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.6, "release": 0.25}},
         {"wave": "noise", "freq": 6000, "seed": 814, "highpass": 1200, "lowpass": 4000, "start": 0.9, "length": 0.4, "volume": 0.12, "env": {"attack": 0.01, "decay": 0.1, "sustain": 0.4, "release": 0.2}}
       ]
+    },
+    {
+      "id": "whale_blow",
+      "folder": "sfx",
+      "length_s": 1.6,
+      "about": "lo-que-no-suena, la-fauna-del-cruce: the sperm whale surfaces and blows: a deep breathy whoosh with a wet spray on top and a low groan of air.",
+      "parts": [
+        {"wave": "noise", "freq": 12000, "seed": 701, "highpass": 300, "lowpass": 2600, "length": 1.1, "volume": 0.75, "env": {"attack": 0.04, "decay": 0.3, "sustain": 0.5, "release": 0.6}},
+        {"wave": "brown", "seed": 702, "lowpass": 260, "length": 1.4, "volume": 0.8, "env": {"attack": 0.05, "decay": 0.3, "sustain": 0.55, "release": 0.8}},
+        {"wave": "noise", "freq": 18000, "seed": 703, "highpass": 3000, "lowpass": 8000, "start": 0.15, "length": 0.8, "volume": 0.25, "env": {"attack": 0.02, "decay": 0.2, "sustain": 0.4, "release": 0.5}},
+        {"wave": "sine", "freq": 70, "to": 52, "length": 1.2, "volume": 0.3, "env": {"attack": 0.1, "decay": 0.3, "sustain": 0.5, "release": 0.6}}
+      ]
+    },
+    {
+      "id": "remora_suck",
+      "folder": "sfx",
+      "length_s": 0.4,
+      "about": "lo-que-no-suena, la-fauna-del-cruce: the remora clamps onto the hull: a wet suction pop and a knock on wood.",
+      "parts": [
+        {"wave": "sine", "freq": 900, "to": 180, "length": 0.12, "volume": 0.6, "env": {"attack": 0.002, "decay": 0.04, "sustain": 0.3, "release": 0.05}},
+        {"wave": "noise", "freq": 6000, "seed": 711, "lowpass": 2200, "length": 0.08, "volume": 0.5, "env": {"attack": 0.002, "decay": 0.03, "sustain": 0.3, "release": 0.04}},
+        {"wave": "triangle", "freq": 210, "to": 160, "start": 0.12, "length": 0.12, "volume": 0.6, "lowpass": 1500, "env": {"attack": 0.001, "decay": 0.04, "sustain": 0.2, "release": 0.06}}
+      ]
+    },
+    {
+      "id": "snake_hiss",
+      "folder": "sfx",
+      "length_s": 0.8,
+      "about": "lo-que-no-suena: a snake or an iguana hisses as it rears: a sharp breath of high noise that swells and hangs.",
+      "parts": [
+        {"wave": "noise", "freq": 22050, "seed": 721, "highpass": 3200, "lowpass": 9000, "length": 0.75, "volume": 0.7, "tremolo": {"rate": 9, "depth": 0.2}, "env": {"attack": 0.06, "decay": 0.15, "sustain": 0.75, "release": 0.3}},
+        {"wave": "noise", "freq": 22050, "seed": 722, "highpass": 1500, "lowpass": 3500, "length": 0.6, "volume": 0.25, "env": {"attack": 0.05, "decay": 0.1, "sustain": 0.6, "release": 0.3}}
+      ]
+    },
+    {
+      "id": "dog_growl",
+      "folder": "sfx",
+      "length_s": 0.9,
+      "about": "lo-que-no-suena, la-jauria: a feral dog growls low at the den: a rough rumble that rises and catches.",
+      "parts": [
+        {"wave": "saw", "freq": 95, "to": 120, "lowpass": 700, "poles": 2, "length": 0.85, "volume": 0.8, "tremolo": {"rate": 24, "depth": 0.6}, "vibrato": {"rate": 5, "depth": 0.04}, "env": {"attack": 0.08, "decay": 0.2, "sustain": 0.8, "release": 0.25}},
+        {"wave": "noise", "freq": 4000, "seed": 731, "highpass": 200, "lowpass": 1400, "length": 0.85, "volume": 0.35, "tremolo": {"rate": 24, "depth": 0.7}, "env": {"attack": 0.08, "decay": 0.2, "sustain": 0.7, "release": 0.25}}
+      ]
+    },
+    {
+      "id": "mosquito_whine",
+      "folder": "sfx",
+      "length_s": 0.9,
+      "about": "lo-que-no-suena: the mosquitoes or the jejenes find you: a thin whine near the ear that wavers and passes.",
+      "parts": [
+        {"wave": "saw", "freq": 620, "lowpass": 4000, "length": 0.85, "volume": 0.45, "vibrato": {"rate": 7, "depth": 0.04}, "tremolo": {"rate": 3, "depth": 0.5}, "env": {"attack": 0.15, "decay": 0.1, "sustain": 0.8, "release": 0.3}},
+        {"wave": "square", "freq": 1250, "duty": 0.3, "lowpass": 5000, "length": 0.85, "volume": 0.18, "vibrato": {"rate": 6, "depth": 0.05}, "env": {"attack": 0.2, "decay": 0.1, "sustain": 0.7, "release": 0.3}}
+      ]
+    },
+    {
+      "id": "gofast_motor",
+      "folder": "sfx",
+      "length_s": 2.4,
+      "about": "lo-que-no-suena, los-lancheros: the smugglers' go-fast boat: two big outboards opening up and roaring off, or throttling down onto the beach.",
+      "parts": [
+        {"wave": "saw", "freq": 70, "to": 140, "lowpass": 1400, "poles": 2, "length": 2.3, "volume": 0.65, "tremolo": {"rate": 30, "depth": 0.3}, "env": {"attack": 0.25, "decay": 0.3, "sustain": 0.8, "release": 0.9}},
+        {"wave": "square", "freq": 73, "to": 146, "duty": 0.35, "lowpass": 1100, "length": 2.3, "volume": 0.45, "tremolo": {"rate": 28, "depth": 0.35}, "env": {"attack": 0.25, "decay": 0.3, "sustain": 0.8, "release": 0.9}},
+        {"wave": "noise", "freq": 9000, "seed": 741, "highpass": 600, "lowpass": 4500, "length": 2.3, "volume": 0.3, "env": {"attack": 0.3, "decay": 0.3, "sustain": 0.7, "release": 0.9}}
+      ]
+    },
+    {
+      "id": "line_bite",
+      "folder": "sfx",
+      "length_s": 0.7,
+      "about": "lo-que-no-suena, pesca-de-arrastre: a fish takes the stern line: the line zings out with a jerk and a splash behind.",
+      "parts": [
+        {"wave": "saw", "freq": 2400, "to": 1500, "lowpass": 6000, "length": 0.45, "volume": 0.45, "tremolo": {"rate": 55, "depth": 0.6}, "env": {"attack": 0.002, "decay": 0.08, "sustain": 0.6, "release": 0.15}},
+        {"wave": "noise", "freq": 16000, "seed": 751, "highpass": 500, "lowpass": 4000, "start": 0.05, "length": 0.4, "volume": 0.45, "env": {"attack": 0.005, "decay": 0.1, "sustain": 0.3, "release": 0.2}},
+        {"wave": "triangle", "freq": 160, "to": 90, "length": 0.12, "volume": 0.5, "env": {"attack": 0.001, "decay": 0.04, "sustain": 0.3, "release": 0.05}}
+      ]
+    },
+    {
+      "id": "line_snap",
+      "folder": "sfx",
+      "length_s": 0.35,
+      "about": "lo-que-no-suena, pesca-de-arrastre: the stern line parts: a sharp twang that drops away.",
+      "parts": [
+        {"wave": "triangle", "freq": 1300, "to": 300, "length": 0.3, "volume": 0.6, "vibrato": {"rate": 30, "depth": 0.06}, "env": {"attack": 0.001, "decay": 0.05, "sustain": 0.35, "release": 0.2}},
+        {"wave": "noise", "freq": 12000, "seed": 761, "highpass": 2500, "length": 0.05, "volume": 0.5, "env": {"attack": 0.001, "decay": 0.02, "sustain": 0.2, "release": 0.02}}
+      ]
+    },
+    {
+      "id": "jetski_motor",
+      "folder": "loops",
+      "length_s": 2.0,
+      "loop": true,
+      "crossfade_s": 0.25,
+      "crossfade": "linear",
+      "about": "lo-que-no-suena, la-moto: the coast guard jet-ski: a high nasal two-stroke whine, revving a little, thinner and faster than the patrol boat's chug.",
+      "parts": [
+        {"wave": "saw", "freq": 180, "lowpass": 2600, "volume": 0.6, "vibrato": {"rate": 1.5, "depth": 0.04}, "tremolo": {"rate": 45, "depth": 0.3}},
+        {"wave": "square", "freq": 362, "duty": 0.25, "lowpass": 3200, "volume": 0.25, "vibrato": {"rate": 1.5, "depth": 0.04}, "tremolo": {"rate": 45, "depth": 0.3}},
+        {"wave": "noise", "freq": 9000, "seed": 771, "highpass": 1500, "lowpass": 6000, "volume": 0.15, "tremolo": {"rate": 2, "depth": 0.5}}
+      ]
     }
   ]
 }
