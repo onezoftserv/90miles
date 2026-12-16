@@ -50,6 +50,10 @@ enum Kind {
 ## row marked this way moves no POI, starter, pick-up or route an island already had. Ignored
 ## elsewhere (a paraje's loot, a hand-drawn island's pick-ups).
 @export var laid_last: bool = false
+## la-nevera, with `laid_last` only: the row rolls from dice of its own (the island's pick-up seed,
+## its POI and its place among that POI's rows) and goes down after every row laid last on the shared
+## dice, so adding it moves nothing at all, not even another row laid last (the hideout's stash).
+@export var own_dice: bool = false
 
 @export_group("Conditions")
 ## Whether or when it spawns (TIDE_IS low, CHAIN_IS storm_resort).

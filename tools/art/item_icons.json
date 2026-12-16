@@ -136,6 +136,8 @@
     {"id": "vhf", "hand": "vhf.png"},
     {"id": "plumas", "hand": "plumas.png"},
     {"id": "diario_periodo_especial", "hand": "diario_periodo_especial.png"},
-    {"id": "sobre_tres_generaciones", "hand": "sobre_tres_generaciones.png"}
+    {"id": "sobre_tres_generaciones", "hand": "sobre_tres_generaciones.png"},
+    {"id": "nevera", "hand": "nevera.png"},
+    {"id": "nevera_cerrada", "hand": "nevera_cerrada.png"}
   ]
 }

@@ -101,3 +101,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: diario_periodo_especial.png, sobre_tres_generaciones.png (drawn by hand, pixel by pixel, with a black outline)
+
+Work: 90 Millas cooler icons (la-nevera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: nevera.png, nevera_cerrada.png (drawn by hand, pixel by pixel, with a black outline)

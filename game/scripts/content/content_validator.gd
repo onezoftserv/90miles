@@ -122,6 +122,74 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_generator(catalog, where, data))
 		errors.append_array(_check_bed(where, data))
 		errors.append_array(_check_radio(where, data))
+		errors.append_array(_check_bundle_kind(catalog, where, data))
+		errors.append_array(_check_take_down_word(where, data))
+		errors.append_array(_check_own_dice(where, data))
+	return errors
+
+
+# la-nevera (content-data "A row laid last on its own dice"): only a POI's row laid last rolls from
+# dice of its own.
+static func _check_own_dice(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData if data is PoiData else null
+	if poi == null:
+		return errors
+	for index: int in poi.loot.size():
+		var row: SpawnEntryData = poi.loot[index]
+		if row != null and row.own_dice and not row.laid_last:
+			errors.append("%s: loot[%d] %s has dice of its own but is not laid last" % [where, index, row.ref_id])
+	return errors
+
+
+# la-nevera (content-data "A bundle's kind"): an item that names a kind of sealed bundle is that
+# kind's bundle item; the kind's open structure's recipe and its left item exist; it holds 1 to the
+# wire's stacks; food inside does not turn backwards; and its put, tie and no-room words are in the
+# HUD text (the tie prompt with its label too).
+static func _check_bundle_kind(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var item := data as ItemData if data is ItemData else null
+	if item == null or item.bundle_kind == null:
+		return errors
+	var kind: JabaTuning = item.bundle_kind
+	if kind.bundle_item_id != item.id:
+		errors.append("%s: its bundle kind's bundle item is %s, not this item" % [where, kind.bundle_item_id])
+	if kind.open_recipe_id.is_empty() or not catalog.has_entry(&"recipes", kind.open_recipe_id):
+		errors.append("%s: its bundle kind's open recipe %s does not exist" % [where, kind.open_recipe_id])
+	if not kind.leaves_item_id.is_empty() and not catalog.has_entry(&"items", kind.leaves_item_id):
+		errors.append("%s: its bundle kind leaves %s, which does not exist" % [where, kind.leaves_item_id])
+	if kind.max_stacks < 1 or kind.max_stacks > JabaTuning.STACKS_MAX:
+		errors.append("%s: its bundle kind holds %d stacks, not 1 to %d" % [where, kind.max_stacks, JabaTuning.STACKS_MAX])
+	if kind.spoil_factor < 0.0:
+		errors.append("%s: its bundle kind's spoil factor %s is below 0" % [where, kind.spoil_factor])
+	if kind.tie_hold_s < 0.0:
+		errors.append("%s: its bundle kind's hold %s is below 0" % [where, kind.tie_hold_s])
+	if _hud_text() == null:
+		errors.append("%s: the HUD text %s does not load, so its bundle kind's words cannot be read" % [where, HUD_TEXT_PATH])
+		return errors
+	var wanted: Array[Array] = [
+		[&"prompt_verbs", kind.put_prompt_id], [&"prompt_verbs", kind.tie_prompt_id],
+		[&"prompt_labels", kind.tie_prompt_id], [&"refusals", kind.no_room_refusal_id],
+	]
+	for pair: Array in wanted:
+		var table: Dictionary = _hud_words.get(pair[0])
+		var words: PackedStringArray = table.get(pair[1], PackedStringArray()) if table != null else PackedStringArray()
+		if words.is_empty() or words[0].strip_edges().is_empty():
+			errors.append("%s: its bundle kind's word %s is not in the HUD text's %s" % [where, pair[1], pair[0]])
+	return errors
+
+
+# la-nevera (crafting-inventory "A structure names its take-down verb"): a recipe that names its
+# take-down verb names one the HUD text has.
+static func _check_take_down_word(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var recipe := data as RecipeData if data is RecipeData else null
+	if recipe == null or recipe.dismantle_prompt_id.is_empty():
+		return errors
+	var verbs: Dictionary = _hud_text().get(&"prompt_verbs") if _hud_text() != null else {}
+	var words: PackedStringArray = verbs.get(recipe.dismantle_prompt_id, PackedStringArray())
+	if words.is_empty() or words[0].strip_edges().is_empty():
+		errors.append("%s: its take-down verb %s is not in the HUD text" % [where, recipe.dismantle_prompt_id])
 	return errors
 
 

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="JabaTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crafting/jaba_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+bundle_item_id = &"nevera_cerrada"
+open_recipe_id = &"nevera_abierta"
+max_stacks = 4
+tie_hold_s = 1.0
+leaves_item_id = &"nevera"
+refused_tags = Array[int]([7, 15])
+spoil_factor = 0.5
+put_prompt_id = &"nevera_put"
+tie_prompt_id = &"nevera_close"
+no_room_refusal_id = &"nevera_no_room"

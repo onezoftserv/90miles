@@ -191,3 +191,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: escondite.png (32x16: a blue tarp tied low between two arching mangrove prop roots with leaves at their tops, sagging at its front edge, a dark hollow under it and a woven palm-leaf mat on the floor), in master palette colours; the builder rims each frame
+
+Work: 90 Millas open cooler hand work (la-nevera)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: nevera_abierta.png (32x16, two 16x16 frames: a white cooler with a blue foot band, its blue-rimmed lid swung up behind it and its grey inside showing; and one tan lump of load), in master palette colours; the builder rims each frame

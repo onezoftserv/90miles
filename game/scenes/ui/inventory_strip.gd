@@ -380,9 +380,10 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 	var locale := _locale()
 	if reason == ItemUser.Reason.NOTHING_TO_DO:
 		var item := ItemUser.item_at(body, slot)
-		# jaba-amarra: a bundle that cannot be opened has nowhere to put what is inside.
+		# jaba-amarra: a bundle that cannot be opened has nowhere to put what is inside (la-nevera: in
+		# its kind's words, the cooler's or the jaba's).
 		if Jaba.opens(item.uses[use_index]):
-			return text.refusal(&"jaba_no_room", locale)
+			return text.refusal(Jaba.kind_of(item).no_room_refusal_id, locale)
 		# el-cinto: gear whose pockets are full does not come off.
 		if Equipo.wears(item.uses[use_index]) and body.inventory.pockets_full(slot):
 			return text.refusal(&"pockets_full", locale)
