@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
+[ext_resource type="Texture2D" path="res://assets/art/items/azucar.png" id="5_icon"]
+
+[sub_resource type="Resource" id="Has_cup"]
+script = ExtResource("4_condition")
+kind = 2
+ref_id = &"rain_cup"
+scope = 0
+
+[sub_resource type="Resource" id="Take_cup"]
+script = ExtResource("1_effect")
+kind = 9
+ref_id = &"rain_cup"
+
+[sub_resource type="Resource" id="Give_milordo"]
+script = ExtResource("1_effect")
+kind = 8
+ref_id = &"milordo"
+
+[sub_resource type="Resource" id="Use_stir"]
+script = ExtResource("3_use")
+action = 19
+time_s = 5.0
+conditions = Array[ExtResource("4_condition")]([SubResource("Has_cup")])
+effects = Array[ExtResource("1_effect")]([SubResource("Take_cup"), SubResource("Give_milordo")])
+
+[resource]
+script = ExtResource("2_item")
+description_es = "Un cartucho de azúcar prieta de la cocina del carguero, medio húmeda. Sola no sirve pa' na', pero batida en un vaso de agua de lluvia es un milordo."
+description_en = "A paper cone of brown sugar from the freighter's galley, a little damp. On its own it's good for nothing, but stirred into a cup of rain water it's a milordo."
+sprite = ExtResource("5_icon")
+category = 4
+tags = Array[int]([4])
+stack_size = 5
+weight = 0.2
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_stir")])
+id = &"azucar"
+name_es = "Azúcar"
+name_en = "Sugar"
+short_name_es = "azúcar"
+short_name_en = "sugar"
