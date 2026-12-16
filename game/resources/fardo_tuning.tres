@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="FardoTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/crossing/fardo_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"the_bale"
+item_id = &"fardo"
+adrift_flag = &"set_piece:the_bale:adrift"
+taken_flag = &"set_piece:the_bale:agarrado"
+line_s = 3.5
+sight_line = PackedStringArray("Viene un fardo flotando, envuelto en nailon negro... Eso tiene dueño.", "A bale in black plastic floats this way... Somebody owns that.")
+taken_line = PackedStringArray("¡Subieron el fardo! El dueño lo va a venir a buscar.", "The bale is aboard! Its owner will come looking for it.")
