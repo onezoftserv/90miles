@@ -57,6 +57,13 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 		if reading_session != null:
 			reading_session.text_read.emit(actor, item.id)
 		return true
+	# el-domino: dealing the dominoes spends nothing and has no effects of its own; the island's game,
+	# listening to the session, seats the table round the dealer (or says why not).
+	if deals(action):
+		var dealing_session := CoopSession.of(actor)
+		if dealing_session != null:
+			dealing_session.dealt.emit(actor)
+		return true
 	_spend_consumed_tools(action, actor)
 	# la-practica: a medicine gives more health in practised hands, a medicine used is Medicina
 	# practice, and so is standing someone up.
@@ -83,6 +90,11 @@ static func use(actor: PlayerBody, slot_index: int, use_index: int, target: Play
 ## la-leccion: whether `action` is held up to the night sky (LOOK_UP: Caridad's charts).
 static func looks_up(action: ItemUseData) -> bool:
 	return action != null and action.action == ItemUseData.UseAction.LOOK_UP
+
+
+## el-domino: whether `action` deals the dominoes (DEAL).
+static func deals(action: ItemUseData) -> bool:
+	return action != null and action.action == ItemUseData.UseAction.DEAL
 
 
 ## el-diario-y-el-sobre: whether `action` of `item` reads a found text (a READ use of a TextData).

@@ -35,6 +35,9 @@ const Z_COLOR: Color = Color(0.86, 0.92, 1.0)
 var session: CoopSession = null
 var _note_left_s: float = 0.0
 var _hint: String = ""
+## el-domino: the resting lines are on show over open eyes (the dominoes table), so the short line shows
+## under them too.
+var _eyes_open: bool = false
 var _title: Label
 ## el-sueno-claro: the hour while the eyes are closed (it runs six times faster while the party sleeps).
 var _clock: Label
@@ -78,7 +81,7 @@ func _process(delta: float) -> void:
 		if _note_left_s <= 0.0:
 			_draw_line()
 	_place_line()
-	if _title.visible:
+	if _title.visible and not _eyes_open:
 		_z_s = fmod(_z_s + delta, Z_RISE_S)
 		_draw_zs()
 
@@ -88,7 +91,7 @@ func _process(delta: float) -> void:
 func _draw_zs() -> void:
 	for i: int in _zs.size():
 		var z: Label = _zs[i]
-		z.visible = _title.visible
+		z.visible = _title.visible and not _eyes_open
 		var t: float = fmod(_z_s / Z_RISE_S + float(i) / float(_zs.size()), 1.0)
 		z.position = (Z_FROM + Z_RISE * t).floor()
 		z.modulate.a = clampf(minf(t * 4.0, (1.0 - t) * 3.0), 0.0, 1.0)
@@ -122,8 +125,9 @@ func line_rect() -> Rect2:
 
 
 ## Eyes closed: `title`, the party count (may be empty), how to get up, and the hour now (may be
-## empty; el-sueno-claro).
-func show_resting(title: String, count: String, wake: String, clock: String = "") -> void:
+## empty; el-sueno-claro). el-domino: `eyes_open` for a player at the dominoes table, awake: the short
+## line keeps showing under the three, and no "z" rise.
+func show_resting(title: String, count: String, wake: String, clock: String = "", eyes_open: bool = false) -> void:
 	_clock.text = clock
 	_clock.visible = not clock.is_empty()
 	if not _title.visible:
@@ -134,6 +138,7 @@ func show_resting(title: String, count: String, wake: String, clock: String = ""
 	_title.visible = true
 	_count.visible = not count.is_empty()
 	_wake.visible = true
+	_eyes_open = eyes_open
 	_draw_zs()
 	_draw_line()
 
@@ -144,6 +149,7 @@ func show_awake() -> void:
 	_title.visible = false
 	_count.visible = false
 	_wake.visible = false
+	_eyes_open = false
 	_draw_zs()
 	_draw_line()
 
@@ -199,8 +205,8 @@ func line_shown() -> String:
 func _draw_line() -> void:
 	if _note_left_s <= 0.0:
 		_line.text = _hint
-	# Eyes closed there is nothing to read but the three lines.
-	_line_panel.visible = not _line.text.is_empty() and not _title.visible
+	# Eyes closed there is nothing to read but the three lines (el-domino: at the table, the line too).
+	_line_panel.visible = not _line.text.is_empty() and (not _title.visible or _eyes_open)
 
 
 func _centred(rect: Rect2, colour: Color) -> Label:

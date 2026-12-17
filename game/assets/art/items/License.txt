@@ -123,3 +123,39 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: nevera.png (the empty cooler: a white box, its lid swung up behind it with a pale inner face and a blue rim, the grey inside showing), nevera_cerrada.png (the closed cooler: a white box under a blue lid, a wire handle over it and a grey latch at its front). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas bottle of notes icon (las-botellas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bottle_note.png (a green glass bottle lying on its side, a brown cork in its neck and a cream paper roll tied in red inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas sugar and milordo icons (el-milordo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: azucar.png (a brown paper cartucho, its cone rolled tight, with a white heap of sugar showing at its open top), milordo.png (a white teacup with a blue band and a handle, the pale gold sugar water in it, on a pale blue saucer). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas beer can icon (la-nevera-a-la-deriva)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: cerveza.png (a tall gold can with no lettering: a silver lid with a grey pull tab standing on it, grey rims, a red band round its middle and its right side in shadow). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas patrol logbook page icon (la-chalupa)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: bitacora_guardia.png (a page torn out along its left edge: a green printed header band with two pale boxes and nothing that reads, faint blue ruled lines under rows of blue handwriting strokes, its bottom right corner folded over). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas dominoes icon (el-domino)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: dominoes.png (a small open wooden box seen from the front, its rim lit, two grain streaks on its front and a dark inside, with two ivory tiles standing up in it, each with dark pips and a grey line across its middle; no lettering). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.
+
+Work: 90 Millas bale icon (el-fardo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: fardo.png (a squat bundle wrapped in black plastic seen from the front, its top face lit with two grey shines, a few lighter wrinkles on its dark front and a darker bottom row, bound by tan packing tape: one band down its middle over the top and front, one round its front; nothing that says what is inside). Drawn by hand, pixel by pixel, in master palette colours with a black outline, as tools/art/fixes/items/<id>.png; made by tools/art/items.py from tools/art/item_icons.json.

@@ -8,7 +8,9 @@ extends Control
 ## chest, else spins. It ignores north: it is never a compass. Its swing narrows band by band with
 ## the straight-line distance in tiles (the same metric as the reveal radius): it spins beyond the
 ## first edge, wobbles inside it, and holds still inside the last. It rattles once on entering the
-## first edge and re-arms beyond it. Drawing only: it reads the session and writes nothing back.
+## first edge and re-arms beyond it. seguir-la-aguja: at sea it shows only while the carrier rides a
+## crossing that follows the needle to the cay, and there it holds still on the cay's bearing, dead
+## ahead (the vessel heads up the screen). Drawing only: it reads the session and writes nothing back.
 
 ## The carrier came within the first band edge of the target (a cue for AudioManager when its
 ## sound exists).
@@ -21,6 +23,13 @@ const CHEST_NAME: StringName = &"Chest"
 ## a pale tail), drawn every 22.5 degrees; the needle shows the frame nearest its angle.
 const ART: SpriteFrames = preload("res://assets/art/fx/compass_frames.tres")
 const NEEDLE_FRAMES: int = 16
+## seguir-la-aguja: the bearing of the cay at sea: dead ahead, up the screen, as every crossing's
+## vessel heads.
+const AHEAD_RAD: float = -PI / 2.0
+## The session's island keeper and its crossings, by name (GameShell names its IslandTravel so;
+## Crossing.node_name_for numbers each crossing after this).
+const TRAVEL_NAME: NodePath = ^"Travel"
+const CROSSING_PREFIX: String = "Crossing"
 
 var tuning: SecretTuning = SecretTuning.standard()
 ## The local player, or null.
@@ -36,6 +45,8 @@ var angle_rad: float = 0.0
 var spinning: bool = true
 ## The wobble's half-width now, degrees (0 while it holds still or spins).
 var wobble_deg: float = 0.0
+## seguir-la-aguja: true while the carrier is at sea on a crossing bound for the cay.
+var at_sea: bool = false
 
 var _clock_s: float = 0.0
 var _armed: bool = true
@@ -68,6 +79,15 @@ func step(delta: float) -> void:
 		visible = shown
 	if not shown:
 		_armed = true
+		return
+	if at_sea:
+		target = null
+		spinning = false
+		wobble_deg = 0.0
+		bearing_rad = AHEAD_RAD
+		angle_rad = AHEAD_RAD
+		_armed = true
+		queue_redraw()
 		return
 	target = _target()
 	var tiles: float = INF
@@ -124,9 +144,34 @@ func _wobble_for(tiles: float, edges: Array[float]) -> float:
 
 
 func _carried() -> bool:
-	if not is_instance_valid(body) or body.left_island or session == null:
+	at_sea = false
+	if not is_instance_valid(body) or session == null:
 		return false
-	return body.inventory.capability_slot(DataEnums.Capability.POINT_TO_SECRET) >= 0
+	if body.inventory.capability_slot(DataEnums.Capability.POINT_TO_SECRET) < 0:
+		return false
+	if not body.left_island:
+		return true
+	at_sea = _bound_for_cay()
+	return at_sea
+
+
+# seguir-la-aguja: whether the carrier rides a crossing under way whose island ahead is the cay. The
+# crossing and the travel keeper are read by name (as the run HUD reads them): their scripts preload
+# the island and crossing scenes, which name the HUD, so naming their classes here would load a cycle.
+func _bound_for_cay() -> bool:
+	var travel: Node = session.get_node_or_null(TRAVEL_NAME)
+	if travel == null or not travel.has_method(&"secret_detour") or not bool(travel.call(&"secret_detour")):
+		return false
+	var peer: int = session.peer_of(body)
+	for child: Node in session.get_children():
+		if not String(child.name).begins_with(CROSSING_PREFIX) or not child.has_method(&"peers") or child.is_queued_for_deletion():
+			continue
+		if bool(child.get(&"finished")) or child.get(&"plan") == null:
+			continue
+		var riders: Variant = child.call(&"peers")
+		if riders is Array and (riders as Array).has(peer):
+			return true
+	return false
 
 
 # The nearest concealed item lying in the session, else the unopened chest, else null.

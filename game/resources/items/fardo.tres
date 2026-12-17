@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
+[ext_resource type="Texture2D" path="res://assets/art/items/fardo.png" id="icon"]
+
+[resource]
+script = ExtResource("1_item")
+description_es = "Un fardo envuelto en nailon negro y cinta de embalar, amarra'o como pa' que no le entre ni el aire. Pesa como un saco de arroz. Lo que tenga adentro, mejor ni preguntarlo: eso tiene dueño, y el dueño lo anda buscando."
+description_en = "A bale wrapped in black plastic and packing tape, tied up so not even air gets in. It weighs like a sack of rice. Whatever is inside, better not to ask: it has an owner, and the owner is looking for it."
+sprite = ExtResource("icon")
+category = 6
+short_name_es = "fardo"
+short_name_en = "bale"
+stack_size = 1
+weight = 5.0
+spawn_weight = 0.0
+trade_value = -1
+id = &"fardo"
+name_es = "Fardo"
+name_en = "Bale"

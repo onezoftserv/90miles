@@ -154,6 +154,12 @@ islands_per_run = 1
 scaled_by_finds = false
 chance = 0.4
 
+[sub_resource type="Resource" id="Page_botella"]
+script = ExtResource("1_page")
+item_id = &"bottle_note"
+poi_id = &"flotsam_line"
+islands_per_run = 1
+
 [resource]
 script = ExtResource("2_table")
-pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_del_tio"), SubResource("Page_calafateo_campo"), SubResource("Page_foto_campo"), SubResource("Page_reloj_campo"), SubResource("Page_reloj_casco"), SubResource("Page_suero"), SubResource("Page_maestra"), SubResource("Page_maestra_hoyo"), SubResource("Page_maestra_casuarinas"), SubResource("Page_cancionero"), SubResource("Page_cancionero_casuarinas"), SubResource("Page_reservista"), SubResource("Page_reservista_orilla"), SubResource("Page_diario"), SubResource("Page_sobre_faro"), SubResource("Page_sobre_campamento")])
+pages = Array[ExtResource("1_page")]([SubResource("Page_calafateo"), SubResource("Page_foto_hijo"), SubResource("Page_foto_vacia"), SubResource("Page_cargador_solar"), SubResource("Page_reloj_del_tio"), SubResource("Page_calafateo_campo"), SubResource("Page_foto_campo"), SubResource("Page_reloj_campo"), SubResource("Page_reloj_casco"), SubResource("Page_suero"), SubResource("Page_maestra"), SubResource("Page_maestra_hoyo"), SubResource("Page_maestra_casuarinas"), SubResource("Page_cancionero"), SubResource("Page_cancionero_casuarinas"), SubResource("Page_reservista"), SubResource("Page_reservista_orilla"), SubResource("Page_diario"), SubResource("Page_sobre_faro"), SubResource("Page_sobre_campamento"), SubResource("Page_botella")])

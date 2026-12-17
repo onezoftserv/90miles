@@ -32,6 +32,10 @@ const STANDARD_PATH: String = "res://resources/crossing_text.tres"
 ## overshoot line, and the tell when a navigator aboard holds the course.
 @export var drift_warn: PackedStringArray
 @export var drift_held: PackedStringArray
+## la-corriente: the line a crossing in the Gulf Stream (one that leaves a mid or far island) opens
+## with, shown from its start for `stream_line_s`: two rows, so longer than a warning's `line_s`.
+@export var stream_opening: PackedStringArray
+@export var stream_line_s: float = 6.0
 ## The vessel's name before its integrity on the strip, by DataEnums.Vessel.
 @export var vessel_names: Dictionary[int, PackedStringArray]
 ## What the strip says for a rider with no vessel (swimming).

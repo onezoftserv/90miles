@@ -103,6 +103,10 @@ enum Vantage {
 @export_multiline var sign_en: String = ""
 ## How the sign is drawn: a key of StructureArtData.sign_looks, or empty for the sign board.
 @export var sign_look: StringName = &""
+## el-fallo (island-generation "A POI's sign rewards its reading"): what the host lands on a player who
+## reads the sign (IslandSign.read), each effect under its own limit (the piling's board: +5 Ánimo once a
+## run to each reader, and the run flag `pilote_leido`); empty, reading changes nothing.
+@export var sign_read_effects: Array[EffectData] = []
 
 @export_group("Palms")
 ## Min/max palms in the POI.
@@ -180,6 +184,9 @@ enum Vantage {
 ## la-onda-corta (island-generation "El Loco's radio"): the radio that stands on this POI (the radio
 ## cave's), powered by a battery the island lays near it and tuned with a hold; null, none.
 @export var radio: RadioData = null
+## la-trocha-y-el-alicate (island-generation "Nails pried from the freighter"): what a tool pries out of
+## this POI (the freighter hull's nailed deck plates: the pliers' nails); null, nothing.
+@export var pry: PryData = null
 
 @export_group("Services")
 ## Services offered; STORM_SHELTER is the only home of hurricane shelter.

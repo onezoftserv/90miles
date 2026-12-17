@@ -340,7 +340,7 @@ The drone SHALL be data. Its set piece (`set_pieces/the_drone.tres`): its name a
 - **THEN** the piece fits the far and final bands with a chance of 0.1, the tuning names it and `pescador_dron`, and the prompt and both lines have Spanish and English
 
 ### Requirement: A set piece's place filters
-A set piece's place filters SHALL be read where a set piece is stood on a generated island: it fits a chain when the chain's family is among its chain families or the chain's id among its chain ids (with both lists empty, any chain), and the chain's distance band is among its bands (an empty list, any band). An island with no chain (a drawn island) fits only a set piece with no filter. Solo: read the same.
+A set piece's place filters SHALL be read where a set piece is stood on a generated island: it fits a chain when the chain's family is among its chain families or the chain's id among its chain ids (with both lists empty, any chain), and the chain's distance band is among its bands (an empty list, any band). An island with no chain (a drawn island) fits only a set piece with no filter. A set piece whose keeper reads the island's own family instead (the layout's `chain_family`, which a drawn island has too: the signal fire) fits any island, drawn or generated, whose family is among its chain families (an empty list, any family); its chain ids and bands are then not read. Solo: read the same.
 
 #### Scenario: The drone fits the far islands
 - **GIVEN** the drone's set piece
@@ -352,6 +352,11 @@ A set piece's place filters SHALL be read where a set piece is stood on a genera
 - **WHEN** it is fitted to the reef, the lighthouse and the storm key
 - **THEN** it fits the reef and the lighthouse only
 
+#### Scenario: Read by the island's family
+- **GIVEN** the signal fire's set piece
+- **WHEN** it is read by the family of the drawn coast cay, the drawn sandbar, a reef, the lighthouse and the storm key
+- **THEN** it fits the coast cay, the sandbar and the reef only
+
 ### Requirement: The radio contest's data
 The radio contest SHALL be data. Its set piece (`set_pieces/radio_contest.tres`): its name and text in Spanish and English, the island context, the rocky key's chain id as its only place filter, the radio cave as its POI, a clock trigger (at night, 30 to 150 s into it), `chance` 0.5, once a run, 150 s on the air, and one choice, `llamar`, that needs the VHF carried and whose effects take the VHF from the caller, set the run flag `pescador_concurso` and add 15 Ánimo to every player within 6 tiles of the caller. Its tuning (`concurso_tuning.tres`): the set piece it airs (`radio_contest`), the choice its call takes (`llamar`), the call's hold (3 s), the music's loop and where it is heard (full within 4 tiles of the radio, nothing beyond 20). Its prompt (`call_station`: "Llamar" "a la emisora") and its two lines (on the air; won by somebody else) SHALL be HUD text. Solo: data only.
 
@@ -359,3 +364,262 @@ The radio contest SHALL be data. Its set piece (`set_pieces/radio_contest.tres`)
 - **GIVEN** the game's content
 - **WHEN** the contest's set piece and tuning are loaded
 - **THEN** the piece fits the rocky key at night with a chance of 0.5, its choice takes the VHF and sets `pescador_concurso`, the tuning names the piece and its choice, and the prompt and both lines have Spanish and English
+
+### Requirement: A generator's sounds
+A generator's data SHALL name its hum (a loop) and its cough (a one-shot) by sound id, each empty for silence; the content check SHALL report a named sound the sound bank does not hold.
+
+#### Scenario: A sound not in the bank
+- **GIVEN** the resort's generator with its hum renamed to an id the bank does not hold
+- **WHEN** the content check reads it
+- **THEN** it reports that sound
+
+### Requirement: Bed data
+A POI MAY name a bed (`PoiData.bed`, a `BedData`): the seconds of the island's clock a player must sleep in it to be restored (`day_s`), the seconds of holding interact to lie down (`hold_s`), and the run flag set the first time a player of the run has slept a whole day in it (`slept_flag`, empty for none). The content check SHALL report a bed whose day or hold is not positive. A bed changes nothing until its POI stands on an island, for 1 player or for several.
+
+#### Scenario: The family's bed is well formed
+- **GIVEN** the shipped content
+- **WHEN** the content check runs
+- **THEN** it reports nothing for `casa_de_la_familia`'s bed (a day of 720 s, a hold of 1 s, the flag `cama_familia_dormida`), and no other POI names a bed
+
+#### Scenario: A bed with no day
+- **GIVEN** a POI whose bed has a day of 0
+- **WHEN** the content check runs
+- **THEN** it reports that POI's bed
+
+### Requirement: The beacon condition
+Content SHALL be able to ask whether a beacon burns: the condition kind `BEACON_LIT` holds while a lit fire stands on a cell of a beacon ground (the cliff fire's data) on the island of the actor's session; with no session or island it does not hold, and `negate` turns it round. The kind goes after the existing ones, so content saved before keeps its meaning. Solo: read the same with one player.
+
+#### Scenario: Solo, a beacon burns
+- **GIVEN** one offline player on a rocky key with a lit fire on a cliff-top cell
+- **WHEN** `BEACON_LIT` is checked for them anywhere on the island
+- **THEN** it holds, and with `negate` it does not
+
+#### Scenario: A fire on the rock
+- **GIVEN** the same player with the only lit fire on plain rock
+- **WHEN** `BEACON_LIT` is checked
+- **THEN** it does not hold
+
+#### Scenario: Older content keeps its kinds
+- **GIVEN** the shipped content
+- **WHEN** it loads with the new kind added
+- **THEN** every condition saved before reads the same kind as before
+
+### Requirement: The cliff fire's data
+The cliff fire SHALL be data (`candela_tuning.tres`): the grounds that make a beacon, the night seconds before the guard sees it, the day phases that count, and the run flag it sets. A route MAY list `sure_when` conditions under which a carrier that may not stop always stops. The content check SHALL report no beacon ground, a ground that is not land, seconds that are not positive, no phase, and a flag that is empty, has no flag line or is not among the cutter's radio flags.
+
+#### Scenario: The cliff fire loads
+- **GIVEN** the content catalog
+- **WHEN** it loads `candela_tuning.tres` and `routes/fishing_boat.tres`
+- **THEN** the cliff tops make a beacon, 20 s of night count, the flag `candela_farallon_vista` has a line and is a radio flag, the boat is sure while a beacon burns, and the content check reports no errors
+
+#### Scenario: A flag the cutter does not hear
+- **GIVEN** a cliff fire whose flag is not among the cutter's radio flags
+- **WHEN** the content check runs
+- **THEN** it reports the flag
+
+### Requirement: Radio data
+A POI MAY name a radio (`radio` on its data): the battery item that powers it and how far from the radio the island lays one (0 lays none), how near a battery powers it, the seconds of holding to tune it, the seconds it only hisses after a broadcast, how near a player hears it, the Ánimo of the first hearing, the one-shot sound it plays, and its broadcasts, each a found text's entry (an id, the station in Spanish and English, the words in Spanish and English, a soft version where they swear). The content check SHALL report a radio whose battery is not a heavy find, a power reach, hold, hiss or hearing that is not positive, a sound the sound bank does not hold, no broadcasts, two broadcasts with one id, and a broadcast with no id, no station or no words in either language. Adding a radio to another POI is a data change.
+
+#### Scenario: The cave's radio loads
+- **GIVEN** the content catalog
+- **WHEN** it loads `pois/cueva_de_la_radio.tres`
+- **THEN** its radio is powered by `wreck_battery` laid 2 tiles away, reached within 1.5 tiles, tuned in 3 s, hisses 30 s, is heard within 8 tiles, gives 10 Ánimo, plays `radio_sintonia`, holds four broadcasts, and the content check reports no errors
+
+#### Scenario: A broadcast with no words
+- **GIVEN** a radio with a broadcast whose English words are empty
+- **WHEN** the content check runs
+- **THEN** it reports that broadcast
+
+### Requirement: A loot row laid last
+A spawn row in a POI's loot MAY be marked to be laid last (`laid_last`). On a generated island, such a row SHALL be laid:
+- after every placed POI's other loot, the chain's ambient rows and the island's starters;
+- with the dice the island's ambient pick-ups use;
+- around the anchor of the POI it belongs to, by the row's own terrain, distance and spacing rules, on cells no other pick-up holds.
+
+It SHALL lay as many of its units as fit, none when none do, and it SHALL never fail the island's attempt.
+
+A POI that is not placed on an island lays none of its rows, last or not.
+
+An unmarked row is laid as before, so adding a row laid last moves no POI, starter, pick-up or route of an island that was already generated.
+
+A hand-drawn island's own pick-ups and a paraje's loot are not touched by the mark.
+
+Data only: no script change is needed to mark another row. Solo alternative: none needed; generation does not read the party.
+
+#### Scenario: A late row moves nothing
+- **GIVEN** a chain whose signature POI gains a loot row marked to be laid last
+- **WHEN** islands are generated for the same run seeds before and after the row is added
+- **THEN** every POI, starter, earlier pick-up and route is the same, and only the new row's pick-ups are added
+
+#### Scenario: A late row with no room
+- **GIVEN** a POI loot row laid last whose terrain rule matches no free cell near its POI
+- **WHEN** the island is generated
+- **THEN** the row lays nothing, and the attempt is not rejected for it
+
+### Requirement: The chain family condition
+A condition of kind `CHAIN_FAMILY_IS` SHALL hold when the island the actor is on belongs to the condition's chain family. A generated island has its chain's family; a drawn island has the family it was drawn as (the first sandbar a sandbar, the coast cay a coast cay). With no island known (no session, or no island keeper) it SHALL not hold, and `negate` inverts it as for any condition. Solo: it reads the same with one player.
+
+#### Scenario: Solo on the mangrove key
+- **GIVEN** one offline player on the mangrove key
+- **WHEN** `CHAIN_FAMILY_IS` mangrove is checked for them
+- **THEN** it holds, and `CHAIN_FAMILY_IS` coast does not
+
+#### Scenario: Solo on the coast cay
+- **GIVEN** one offline player on the coast cay
+- **WHEN** `CHAIN_FAMILY_IS` coast is checked
+- **THEN** it holds, and with `negate` it does not
+
+#### Scenario: No island
+- **GIVEN** a player outside any session
+- **WHEN** `CHAIN_FAMILY_IS` is checked for any family
+- **THEN** it does not hold
+
+### Requirement: A POI placed last
+A POI MAY be marked to be placed last (`placed_last`). On a generated island such a POI SHALL be placed after every other POI and the starters, with the POI dice where the other POIs left them, by the usual POI rules and at least its own minimum distance from every POI and starter. It counts toward the chain's POI count, and a required one that fits nowhere fails the attempt. A starter ignores the mark. Solo alternative: none needed; generation does not read the party.
+
+#### Scenario: A POI placed last moves nothing
+- **GIVEN** a chain that gains a guaranteed POI marked to be placed last (the mangrove key's hideout)
+- **WHEN** islands are generated for the same run seeds with and without it, and both are accepted on the same attempt
+- **THEN** every other POI, starter, pick-up and route is the same, and only the new POI and its own rows are added
+
+#### Scenario: It waits for the starters
+- **GIVEN** a painted island whose chain holds only a POI placed last and offers a route with a starter POI
+- **WHEN** the island's POIs and then its starters are placed
+- **THEN** the POI placed last draws nothing with the other POIs and is counted among them, then stands after the starter, at least its minimum distance from the starter's anchor
+
+#### Scenario: One that fits nowhere
+- **GIVEN** a required POI placed last whose anchor terrain the island does not have
+- **WHEN** the island's POIs, starters and POIs placed last are placed
+- **THEN** the attempt fails for it, so the island is drawn again
+
+### Requirement: A bundle's kind
+An item that a sealed bundle is SHALL name its kind's numbers. An item that names no kind is the jaba's. A kind holds:
+
+- its bundle item;
+- the recipe of its open structure;
+- the stacks it holds, 1 to 8;
+- the hold that ties or closes it;
+- what opening it leaves;
+- the tags it refuses;
+- the pace food inside turns, 0 or above;
+- its put, tie and no-room words.
+
+The content check SHALL refuse a kind that does not fit its item:
+
+- its bundle item is not the item that names it;
+- its open recipe does not exist, or its left item is named and does not exist;
+- its stacks are out of range;
+- its pace is below 0;
+- one of its words is not in the HUD text.
+
+Solo alternative: none needed; data does not read the party.
+
+#### Scenario: The shipped kinds check clean
+- **WHEN** the content check runs over the shipped items
+- **THEN** it reports no error for `jaba_amarrada` or `nevera_cerrada`
+
+#### Scenario: A kind on the wrong item
+- **GIVEN** an item that names the cooler's kind but is not `nevera_cerrada`
+- **WHEN** the content check runs over it
+- **THEN** it reports that the kind's bundle item is another item
+
+#### Scenario: A kind with a word the HUD lacks
+- **GIVEN** a kind whose no-room word is not in the HUD text
+- **WHEN** the content check runs over the item that names it
+- **THEN** it reports the missing word
+
+### Requirement: A loot row laid last on its own dice
+A loot row laid last (content-data "A loot row laid last") MAY also be marked to roll dice of its own (`own_dice`). Such a row SHALL:
+
+- be laid after every row laid last on the shared dice, in the order its POIs were placed and its rows are listed;
+- roll from a seed of its own, made from the island's pick-up seed, its POI's id and its place in that POI's loot;
+- otherwise keep every rule of a row laid last: around its POI's anchor, on free cells, as many units as fit, never failing the island's attempt.
+
+So adding a row on its own dice moves nothing laid before it, not even a row laid last on the shared dice, whose draws it no longer takes. The content check SHALL refuse a row with dice of its own that is not laid last.
+
+Data only: no script change is needed to mark another row. Solo alternative: none needed; generation does not read the party.
+
+#### Scenario: Own dice move no other late row
+- **GIVEN** island 3 of `mangrove_maze` in its standard look, whose hideout lays its stash last on the shared dice
+- **WHEN** it is generated for the same run seed with and without the tour boat's cooler row, laid last on its own dice
+- **THEN** the stash and every other pick-up lie in the same cells, and only the cooler is added
+
+#### Scenario: Own dice on a row not laid last
+- **GIVEN** a POI loot row marked to roll dice of its own but not laid last
+- **WHEN** the content check runs over the POI
+- **THEN** it reports the row
+
+### Requirement: Perch lines on a creature
+A creature SHALL carry its perch ride lines as data: a rider line, a seen line, a theft line and a dropping line, each a handwritten line with Spanish, English and an optional clean variant, and the seconds its rider carries it before the dropping line. A line left empty is never said. The content check SHALL report, naming the creature:
+- perch lines on a creature that does not ride perched;
+- a perch line missing its Spanish or its English text;
+- a dropping line with no time, or a dropping time with no line.
+
+The shipped galleguito carries all four, and a solo player hears the three that are theirs.
+
+#### Scenario: Lines on a crab
+- **GIVEN** a land creature with a rider line
+- **WHEN** the content is checked
+- **THEN** one problem names the creature and its lines
+
+#### Scenario: A line in one language
+- **GIVEN** a perch rider whose theft line has Spanish text and no English
+- **WHEN** the content is checked
+- **THEN** one problem names the creature and the theft line
+
+#### Scenario: The shipped gull passes
+- **GIVEN** the shipped content
+- **WHEN** it is checked
+- **THEN** no problem names the galleguito, and its four lines and a 40 s dropping time are there
+
+### Requirement: The signal fire's data
+The signal fire SHALL be data. Its set piece (`set_pieces/others_fire.tres`): its name and text in Spanish and English, the island context, the sandbar, coast, mangrove, reef and rocky key families as its only place filter (read by the island's family), `min_island` 2, `chance` 0.2, once a run, `placement` POINT, no aura, nothing it lays, no spawns and no choices. Its tuning (`humareda_tuning.tres`): the set piece it lights (`others_fire`), the run flag it sets when lit (`set_piece:others_fire:lit`), the window after the island is furnished in which it is lit (30 to 90 s), the seconds it burns (420), the tiles from the open sea within which it stands (2), the seconds after the lighting at which the patrol is brought sooner (45) and the tiles from the fire beyond which a launch goes unseen while the guard is busy with it (12). Its seven lines (the smoke to the north, south, east and west; the guard busy; the guard watching the sea again; out before it was seen) SHALL be HUD text in Spanish and English. Solo: data only.
+
+#### Scenario: The signal fire's data loads
+- **GIVEN** the game's content
+- **WHEN** the signal fire's set piece and tuning are loaded
+- **THEN** the piece fits the five families from island 2 with a chance of 0.2 once a run, the tuning names it and its flag, and every line has Spanish and English
+
+### Requirement: The patrol dinghy's data
+The patrol dinghy SHALL be data. Its set piece (`set_pieces/patrol_dinghy.tres`): its name and text in Spanish and English, the island context, the sandbar, coast, mangrove, reef and rocky key families as its only place filter (read by the island's family), `min_island` 2, `chance` 0.5, once a run, `placement` POINT, no aura, nothing it lays, no spawns and no choices. Its tuning (`chalupa_tuning.tres`): the set piece (`patrol_dinghy`), the route it offers (`chalupa`), the run flag the theft sets (`set_piece:patrol_dinghy:robada`) and the tiles every soldier must be from the dinghy for it to be left alone (10). Its route (`routes/chalupa.tres`): a SIGHTING route with no requirement, FIXED capacity 4, boarding radius 5, not seen at launch, a BOAT of integrity 120 not beached on arrival, 75 to 90 s, sharks ×0.75, its start effects (the flag; the logbook page to the actor), and two fields any route may use, read for no other route today: `carrier_leaves` (its carrier's going is the host's and every peer's, as a tended carrier's) and `guard_radius_tiles` (it cannot be used while a shore soldier stands within that many tiles of its carrier; 0 never). The patrol's logbook page (`items/bitacora_guardia.tres`) SHALL be a handwritten found text: the logbook presentation, read one entry at a time in order, four entries in formal Spanish and English (official notices keep formal Spanish), +10 Ánimo on a player's first read as every found text, weight 0.1, laid by no island. The dinghy's prompt words, its three lines (where it lies, north, south, east and west, and the guard going back) and the theft's flag line SHALL be HUD text in Spanish and English; Rodríguez's lines are the capture scene's dialogue, and the route has two arrival lines as every route. Solo: data only.
+
+#### Scenario: The patrol dinghy's data loads
+- **GIVEN** the game's content
+- **WHEN** the dinghy's set piece, tuning, route and logbook page are loaded
+- **THEN** the piece fits the five families from island 2 with a chance of 0.5 once a run, the tuning names it, its route and its flag, the route's carrier leaves with its riders and is guarded within 4 tiles, the page has four entries in both languages, and every line has Spanish and English
+
+#### Scenario: Other routes are unchanged
+- **GIVEN** every other route
+- **WHEN** it is loaded
+- **THEN** its carrier is not marked as leaving by this field and it has no guard radius
+
+### Requirement: The bale's data
+The bale SHALL be data. Its set piece (`set_pieces/the_bale.tres`): its name and text in Spanish and English, the crossing context, `min_island` 1, `chance` 0.05 and once a run. Its tuning (`fardo_tuning.tres`): the set piece it rolls (`the_bale`), the flotsam piece it floats (`fardo`), the run flags it sets (`set_piece:the_bale:adrift`, `set_piece:the_bale:agarrado`), how long each line shows (3.5 s) and its two lines in Spanish and English. The crossing tuning's flotsam table lists `fardo` last with weight 0, and the table's weighted draw never deals a row of weight 0. A smugglers file MAY name `comes_for_flag` (the run flag its crew comes for), `met_flag` (the run flag set when they leave after meeting the party) and `price_item` (the item their deal takes, one, instead of everything carried); each is empty by default, and the run's own smugglers name none. The bale's owners are a standing NPC (`npcs/lancheros_del_fardo.tres`) with a smugglers file naming `set_piece:the_bale:agarrado`, `set_piece:the_bale:cerrado` and `fardo`, their own talk file (with an `arrive_notice`), and their own look. Adding them needs no script edit beyond the fields. Solo: read the same.
+
+#### Scenario: The bale's data loads
+- **GIVEN** the game's content
+- **WHEN** the bale's set piece, tuning, item and owners are loaded
+- **THEN** the set piece is a crossing's at 0.05 from island 1, the tuning names `the_bale`, `fardo` and both flags, and the owners' smugglers file names the flag they come for, their met flag and the bale as their price
+
+#### Scenario: A weight-0 row is never dealt
+- **GIVEN** the crossing tuning's flotsam table with the bale last at weight 0
+- **WHEN** ten thousand pieces are drawn by weight, the rounding fallback included
+- **THEN** none of them is the bale
+
+#### Scenario: The run's own smugglers are unchanged
+- **GIVEN** the smugglers' file (`npc_smugglers_lancheros.tres`)
+- **WHEN** it is loaded
+- **THEN** it names no flag to come for, no met flag and no price item
+
+### Requirement: A POI's sign read effects
+`PoiData` SHALL have `sign_read_effects`, an array of `EffectData` the host lands on a player who reads the POI's sign ("A POI's sign rewards its reading"), each under its own `limit`; empty by default, so every POI's sign changes nothing as before. The content check SHALL report a POI with read effects and no sign (an empty `sign_es`), and an empty slot among them. `el_pilote.tres` names +5 Ánimo to the reader (`METER_ADD`, `ACTOR`, `ONCE_PER_RUN`) and the run flag `pilote_leido` (`SET_FLAG`).
+
+#### Scenario: The piling's board in data
+- **GIVEN** the content catalog
+- **WHEN** `el_pilote` is read
+- **THEN** its sign read effects are +5 Ánimo to the reader once a run and the flag `pilote_leido`, and every other POI names none
+
+#### Scenario: Read effects need a sign
+- **GIVEN** a POI with read effects and no `sign_es`
+- **WHEN** the content check runs
+- **THEN** it reports that POI

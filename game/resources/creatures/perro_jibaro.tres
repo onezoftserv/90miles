@@ -39,6 +39,10 @@ attack_cooldown_s = 1.5
 attack_range_tiles = 0.8
 domains = Array[int]([0])
 behavior = 20
+state_sound_ids = Dictionary[StringName, StringName]({
+&"GROWL": &"dog_growl",
+&"DART": &"dog_bark"
+})
 triggers = Array[int]([0])
 lair_leave_phases = Array[int]([3])
 circle_time_s = Vector2(2, 3.5)

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+[ext_resource type="Script" path="res://scripts/data/spawn_entry_data.gd" id="2_row"]
+
+[sub_resource type="Resource" id="Row_flare"]
+script = ExtResource("2_row")
+ref_id = &"flare"
+
+[sub_resource type="Resource" id="Row_life_vest"]
+script = ExtResource("2_row")
+ref_id = &"life_vest"
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "La lancha de la guardia echó el ancla frente al cayo. La tripulación 'tá en el agua dándose un chapuzón y el capitán se tiró en la proa a coger sol. En la popa quedaron una bengala y un chaleco salvavidas."
+description_en = "The guard's boat dropped anchor off the cay. The crew is in the water for a swim, and the captain is stretched out on the bow catching some sun. At the stern lie a flare and a life vest."
+chain_families = Array[int]([0, 1, 2, 3, 4])
+min_island = 2
+chance = 0.25
+placement = 12
+contents = Array[ExtResource("2_row")]([SubResource("Row_flare"), SubResource("Row_life_vest")])
+id = &"patrol_stops"
+name_es = "La lancha anclada"
+name_en = "The anchored boat"

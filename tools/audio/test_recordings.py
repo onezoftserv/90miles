@@ -137,6 +137,11 @@ SPEC_IDS = {
     "tide_flood", "tide_ebb", "tide_surge",
     # 2026-12-15, change la-onda-corta: El Loco's radio tuning in a broadcast.
     "radio_sintonia",
+    # 2026-12-16, change el-generador-suena: the resort generator's hum and its cough.
+    "generator_hum", "generator_cough",
+    # 2026-12-16, change lo-que-no-suena: creatures, boats and the stern line that were silent.
+    "whale_blow", "remora_suck", "snake_hiss", "dog_growl", "mosquito_whine", "gofast_motor",
+    "line_bite", "line_snap", "jetski_motor",
 }
 
 

@@ -9,6 +9,8 @@ extends Control
 ## pause before the pause menu), leaves the sign's reach, goes down or leaves, or a screen shows.
 ## While it is open, and until interact is let go after it closes, the player's intent carries no
 ## interact press (`PlayerBody.hud_holds_interact`), so the host never sees a press meant for the note.
+## el-fallo: opening it tells its sign (`IslandSign.note_opened`), and a POI's sign whose reading lands
+## something (the piling's board) tells the host; every other sign does nothing.
 
 signal opened
 signal closed
@@ -105,6 +107,8 @@ func open(at: IslandSign) -> void:
 	_lay_out()
 	visible = true
 	opened.emit()
+	# el-fallo: a POI's sign whose reading lands something tells the host (any other sign does nothing).
+	at.note_opened()
 
 
 func close() -> void:

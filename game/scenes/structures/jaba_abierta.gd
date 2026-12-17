@@ -12,6 +12,8 @@ extends Node2D
 ## inventory "Food on an open bundle"); tied or closed, it turns at its kind's.
 
 const SYNC_NAME: StringName = &"StateSync"
+## el-domino: every open bundle on the island (the crabs' feast after a night of dominoes finds them).
+const GROUP: StringName = &"open_bundles"
 ## The jaba's prompt ids; a kind names its own (`JabaTuning.put_prompt_id`, `tie_prompt_id`).
 const PROMPT_PUT: StringName = &"jaba_put"
 const PROMPT_TIE: StringName = &"jaba_tie"
@@ -40,6 +42,7 @@ var _drawn: int = -1
 
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	if tuning == null:
 		tuning = Jaba.tuning()
 	interactable = FoodPoint.new()
@@ -102,6 +105,23 @@ func tie(player: PlayerBody) -> bool:
 	if is_inside_tree() and multiplayer.is_server():
 		queue_free()
 	return true
+
+
+## el-domino, host: the food on it goes (the crabs' feast): every stack whose item carries the food tag.
+## Returns how many stacks went; `count` follows.
+func lose_food() -> int:
+	var kept: Array[InventorySlot] = []
+	var lost: int = 0
+	for stack: InventorySlot in contents:
+		var item := GameState.content.get_entry(&"items", stack.item_id) as ItemData if stack != null and not stack.is_empty() else null
+		if item != null and item.tags.has(DataEnums.ItemTag.FOOD):
+			lost += 1
+		else:
+			kept.append(stack)
+	if lost > 0:
+		contents = kept
+		count = contents.size()
+	return lost
 
 
 ## la-nevera, host: `delta` seconds pass for what lies on it, at the carried pace. Returns whether a

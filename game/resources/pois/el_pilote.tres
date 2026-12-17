@@ -1,6 +1,18 @@
 [gd_resource type="Resource" script_class="PoiData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/poi_data.gd" id="1_poi"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_read_animo"]
+script = ExtResource("2_effect")
+meter = 5
+amount = 5.0
+limit = 3
+
+[sub_resource type="Resource" id="Effect_read_flag"]
+script = ExtResource("2_effect")
+kind = 13
+ref_id = &"pilote_leido"
 
 [resource]
 script = ExtResource("1_poi")
@@ -16,3 +28,4 @@ offshore_tiles = 6
 sign_es = "AVISO OFICIAL. Oficina de Asuntos de Orilla: un pilote no constituye tierra firme, ni territorio, ni pie seco. Tampoco constituye mar. Quien se agarre a él queda en trámite. Vuelva el lunes."
 sign_en = "OFFICIAL NOTICE. Office of Shore Affairs: a piling constitutes neither dry land, nor territory, nor a dry foot. Nor does it constitute sea. Whoever clings to it remains pending. Come back Monday."
 sign_look = &"pilote"
+sign_read_effects = Array[ExtResource("2_effect")]([SubResource("Effect_read_animo"), SubResource("Effect_read_flag")])

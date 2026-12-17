@@ -36,16 +36,27 @@ const SPEC_IDS: PackedStringArray = [
 	# tide coming in (tide_flood), going out (tide_ebb) and the sea rising over the land (tide_surge).
 	# 2026-12-15, change la-onda-corta: re-pinned on purpose, the bank gains El Loco's radio tuning in
 	# (radio_sintonia, a one-shot), played on every peer that hears a broadcast at the radio cave.
+	# 2026-12-16, change el-generador-suena: re-pinned on purpose, the bank gains the resort generator's
+	# hum (generator_hum, a loop on the ambience bus like the other loops) and its cough (generator_cough, a one-shot).
+	# 2026-12-16, change lo-que-no-suena: re-pinned on purpose, the bank gains eight generated one-shots
+	# (whale_blow, remora_suck, snake_hiss, dog_growl, mosquito_whine, gofast_motor, line_bite,
+	# line_snap) and the jet-ski's own motor (jetski_motor, a loop on the effects bus like the patrol's).
 	"arrival", "big_splash", "birds_day", "boat_horn", "boss_rage", "boss_sting", "botija_note", "build_done",
-	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dog_bark", "dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light", "footstep", "gull_scream",
-	"gull_squawk", "hit_fish", "hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak",
-	"jelly_sting", "keepsake_pick", "laguna", "landing_tune", "locker_open", "lost_tune", "loudhailer", "monte",
-	"moray_bite", "moray_rise", "motor_catch", "munch", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
-	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_concurso", "radio_faena", "radio_sintonia", "raft_hit", "rain",
-	"refuse", "rite_bell", "rooster", "sea", "shark_lunge", "smoke_crackle", "song_bolero", "song_guaguanco", "song_son", "surf", "swell_call", "swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge", "trade_done",
-	"ui_tick", "use_done", "voice_call", "wind", "work_leaf", "work_sand", "work_wood",
+	"compass_rattle", "crab_click", "creature_death", "cutter_siren", "dog_bark", "dog_growl",
+	"dolphin_chatter", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "fire_light",
+	"footstep", "generator_cough", "generator_hum", "gofast_motor", "gull_scream", "gull_squawk", "hit_fish",
+	"hit_flesh", "hit_shell", "hurt_big", "hurt_drain", "hurt_hit", "hutia_squeak", "jelly_sting",
+	"jetski_motor", "keepsake_pick", "laguna", "landing_tune", "line_bite", "line_snap", "locker_open",
+	"lost_tune", "loudhailer", "monte", "moray_bite", "moray_rise", "mosquito_whine", "motor_catch", "munch",
+	"music_boss", "music_danger", "music_night", "music_patrol", "music_title", "net_cut", "night",
+	"oar_stroke", "page_turn", "patrol_motor", "pickup", "picua_dart", "radio_concurso", "radio_faena",
+	"radio_sintonia", "raft_hit", "rain", "refuse", "remora_suck", "rite_bell", "rooster", "sea", "shark_lunge",
+	"smoke_crackle", "snake_hiss", "song_bolero", "song_guaguanco", "song_son", "surf", "swell_call",
+	"swell_crash", "swim_stroke", "swing", "thirst_low", "thunder", "tide_ebb", "tide_flood", "tide_surge",
+	"trade_done", "ui_tick", "use_done", "voice_call", "whale_blow", "wind", "work_leaf", "work_sand",
+	"work_wood",
 ]
-const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "radio_concurso", "radio_faena", "rain", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
+const LOOP_IDS: PackedStringArray = ["birds_day", "drone_buzz", "ending_devuelto", "ending_llegada", "ending_solo", "generator_hum", "jetski_motor", "laguna", "monte", "music_boss", "music_danger", "music_night", "music_patrol", "music_title", "night", "patrol_motor", "radio_concurso", "radio_faena", "rain", "sea", "song_bolero", "song_guaguanco", "song_son", "surf", "wind"]
 ## The owner's approved CC0 recordings (owner Q2 B); every other id comes from tools/audio/sfx.py.
 const RECORDING_IDS: PackedStringArray = ["sea", "thunder", "wind"]
 
@@ -94,7 +105,7 @@ func test_the_loops_loop_and_the_one_shots_do_not() -> void:
 
 ## The patrol motor warns, and the drone's buzz (el-dron D9) asks for an answer: both are loops on the
 ## effects bus, so turning the ambience down never hides them.
-const WARNING_LOOPS: Array[StringName] = [&"patrol_motor", &"drone_buzz"]
+const WARNING_LOOPS: Array[StringName] = [&"patrol_motor", &"drone_buzz", &"jetski_motor"]
 
 
 func test_loops_are_ambience_and_effects_are_effects_but_the_motor_warns() -> void:

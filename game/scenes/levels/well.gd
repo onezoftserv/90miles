@@ -146,13 +146,14 @@ func prompt_id_for(by: Node) -> StringName:
 
 
 ## el-faro-apagado: broken, the fix's hold for a player with the fix item (the POI's, divided by the
-## best REPAIR_SPEED of a companion near the well) and none without it (a press does nothing); else
+## best REPAIR_SPEED of a companion near the well; la-trocha-y-el-alicate: halved with pliers in hand)
+## and none without it (a press does nothing); else
 ## the draw's.
 func hold_time_for(by: Node) -> float:
 	if broken:
 		if not carries_fix(by):
 			return 0.0
-		return maxf(poi.fix_hold_s, 0.0) / CompanionSkill.repair_factor_at(self)
+		return maxf(poi.fix_hold_s, 0.0) * ToolVerbs.repair_share(by) / CompanionSkill.repair_factor_at(self)
 	if is_dry():
 		return 0.0
 	return super(by)

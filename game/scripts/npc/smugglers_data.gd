@@ -30,6 +30,15 @@ const PATH: String = "res://resources/npc_smugglers_%s.tres"
 ## A crossing is never towed shorter than this many seconds; one that would be loses its worst
 ## beat instead.
 @export var tow_min_left_s: float = 60.0
+## el-fardo (npcs-dialogue "The bale's owners come looking"): a crew with this run flag turns up only
+## in a run where the flag is set (the bale taken), instead of rolling `chance`. Empty: the roll.
+@export var comes_for_flag: StringName = &""
+## el-fardo: the run flag set when they leave after meeting the party (paid, robbed, nobody left to
+## rob, or dawn after being seen); with it set they never turn up again. Empty: none.
+@export var met_flag: StringName = &""
+## el-fardo ("The bale's owners: rob or trade"): the deal's price is one of this item instead of
+## everything carried. Empty: everything but keepsakes and secret things.
+@export var price_item: StringName = &""
 
 static var _cache: Dictionary[StringName, SmugglersData] = {}
 

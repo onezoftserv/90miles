@@ -125,6 +125,24 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_bundle_kind(catalog, where, data))
 		errors.append_array(_check_take_down_word(where, data))
 		errors.append_array(_check_own_dice(where, data))
+		errors.append_array(_check_pry(where, data))
+		errors.append_array(check_sign_reads(where, data))
+		errors.append_array(check_perch_lines(where, data))
+	return errors
+
+
+# el-fallo (content-data "A POI's sign read effects"): a POI whose sign rewards its reading has a sign,
+# and no empty slot among its read effects.
+static func check_sign_reads(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData if data is PoiData else null
+	if poi == null or poi.sign_read_effects.is_empty():
+		return errors
+	if poi.sign_es.is_empty():
+		errors.append("%s: it has sign read effects but no sign (sign_es)" % where)
+	for index: int in poi.sign_read_effects.size():
+		if poi.sign_read_effects[index] == null:
+			errors.append("%s: sign_read_effects[%d] is empty" % [where, index])
 	return errors
 
 
@@ -190,6 +208,67 @@ static func _check_take_down_word(where: String, data: ContentData) -> PackedStr
 	var words: PackedStringArray = verbs.get(recipe.dismantle_prompt_id, PackedStringArray())
 	if words.is_empty() or words[0].strip_edges().is_empty():
 		errors.append("%s: its take-down verb %s is not in the HUD text" % [where, recipe.dismantle_prompt_id])
+	return errors
+
+
+# la-trocha-y-el-alicate (content-data "Pry data"): a POI's pry spot gives a positive count a pull, a
+# positive number of pulls a stay, and names a kind of target some tool verb works on (else nothing
+# could ever pry it). Its item is checked as a reference.
+static func _check_pry(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null or poi.pry == null:
+		return errors
+	if poi.pry.item_id.is_empty():
+		errors.append("%s: its pry spot gives no item (item_id)" % where)
+	if poi.pry.per_pull <= 0:
+		errors.append("%s: its pry spot's per_pull is not positive" % where)
+	if poi.pry.pulls <= 0:
+		errors.append("%s: its pry spot's pulls is not positive" % where)
+	var table := ToolVerbTable.standard()
+	var worked: bool = false
+	if table != null:
+		for verb: ToolVerb in table.verbs:
+			if verb != null and verb.target_kind == poi.pry.tool_kind:
+				worked = true
+	if not worked:
+		errors.append("%s: no tool verb works its pry spot's kind %s" % [where, poi.pry.tool_kind])
+	return errors
+
+
+## el-galleguito (content-data "Perch lines on a creature"): a creature's perch lines belong to a
+## perch rider (anything else never says them), each has its Spanish and its English, and the
+## dropping line comes with its time (and the time with its line).
+static func check_perch_lines(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var creature := data as CreatureData if data is CreatureData else null
+	if creature == null:
+		return errors
+	var lines: Dictionary[String, DialogueLineData] = {
+		"rider": creature.perch_rider_line,
+		"seen": creature.perch_seen_line,
+		"theft": creature.perch_theft_line,
+		"dropping": creature.perch_dropping_line,
+	}
+	var named: PackedStringArray = []
+	for moment: String in lines:
+		if lines[moment] != null:
+			named.append(moment)
+	if named.is_empty():
+		if creature.perch_dropping_after_s > 0.0:
+			errors.append("%s: perch_dropping_after_s is set with no dropping line" % where)
+		return errors
+	if creature.behavior != CreatureData.Behavior.PERCH_RIDE:
+		errors.append("%s: perch lines (%s) on a creature that does not ride perched are never said" % [where, ", ".join(named)])
+		return errors
+	for moment: String in named:
+		var line: DialogueLineData = lines[moment]
+		if line.text_es.strip_edges().is_empty() or line.text_en.strip_edges().is_empty():
+			errors.append("%s: the %s line needs both its Spanish and its English text" % [where, moment])
+	if creature.perch_dropping_line != null and creature.perch_dropping_after_s <= 0.0:
+		errors.append("%s: the dropping line needs a positive perch_dropping_after_s" % where)
+	if creature.perch_dropping_line == null and creature.perch_dropping_after_s > 0.0:
+		errors.append("%s: perch_dropping_after_s is set with no dropping line" % where)
 	return errors
 
 
@@ -275,6 +354,10 @@ static func _check_generator(catalog: ContentCatalog, where: String, data: Conte
 	if not generator.light_poi_id.is_empty() and not catalog.has_entry(&"pois", generator.light_poi_id):
 		errors.append("%s: its generator lights %s, which is not a POI" % [where, generator.light_poi_id])
 	errors.append_array(_check_generator_words(where, generator))
+	# el-generador-suena: a sound it names is in the sound bank.
+	for sound: StringName in [generator.hum_id, generator.cough_id]:
+		if not sound.is_empty() and not _sound_in_bank(sound):
+			errors.append("%s: its generator's sound %s is not in the sound bank" % [where, sound])
 	if generator.outage_piece_id.is_empty():
 		return errors
 	var piece := catalog.get_entry(&"set_pieces", generator.outage_piece_id) as SetPieceData if catalog.has_entry(&"set_pieces", generator.outage_piece_id) else null

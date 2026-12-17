@@ -398,6 +398,9 @@ func refusal_line(reason: ItemUser.Reason, slot: int, use_index: int, target: Pl
 				return text.refusal(&"sky_day", locale)
 			if missing.kind == ConditionData.Kind.WEATHER_IS_CLEAR:
 				return text.refusal(&"sky_cloudy", locale)
+		# el-domino: the dominoes are for the night, by the fire.
+		if missing != null and looked != null and ItemUser.deals(looked.uses[use_index]) and missing.kind == ConditionData.Kind.DAY_PHASE_IS:
+			return text.refusal(&"dominoes_day", locale)
 		# efecto-entero: a use that wants a lit fire near (wild tobacco) says so.
 		if missing != null and missing.kind == ConditionData.Kind.LIT_FIRE_NEARBY and not missing.negate:
 			return text.refusal(&"need_fire", locale)

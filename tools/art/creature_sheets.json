@@ -474,6 +474,36 @@
       ],
       "rim": true,
       "outline": "#000000"
+    },
+    {
+      "id": "pajarito",
+      "size": [96, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "pajarito.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "pajaro_bobo",
+      "size": [144, 16],
+      "cell": [24, 16],
+      "layers": [
+        {"hand": "pajaro_bobo.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
+    },
+    {
+      "id": "rata",
+      "size": [128, 16],
+      "cell": [16, 16],
+      "layers": [
+        {"hand": "rata.png"}
+      ],
+      "rim": true,
+      "outline": "#000000"
     }
   ]
 }

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+
+[sub_resource type="Resource" id="Rule_beach"]
+script = ExtResource("2_rule")
+stand_terrains = Array[int]([3])
+min_island = 1
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "La gente de una lancha sin luces que perdió un fardo en el canal. Si tú lo subiste a tu balsa, te vienen a buscar de noche, isla por isla."
+description_en = "The crew of a boat with no lights that lost a bale in the channel. If you hauled it onto your raft, they come looking for you by night, island by island."
+category = 2
+age = 40
+dialogue_mode = 1
+dialogue_id = &"lancheros_del_fardo_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_beach")])
+max_per_run = 0
+id = &"lancheros_del_fardo"
+name_es = "Los del fardo"
+name_en = "The bale's owners"

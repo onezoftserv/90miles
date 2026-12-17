@@ -138,6 +138,13 @@
     {"id": "diario_periodo_especial", "hand": "diario_periodo_especial.png"},
     {"id": "sobre_tres_generaciones", "hand": "sobre_tres_generaciones.png"},
     {"id": "nevera", "hand": "nevera.png"},
-    {"id": "nevera_cerrada", "hand": "nevera_cerrada.png"}
+    {"id": "nevera_cerrada", "hand": "nevera_cerrada.png"},
+    {"id": "bottle_note", "hand": "bottle_note.png"},
+    {"id": "azucar", "hand": "azucar.png"},
+    {"id": "milordo", "hand": "milordo.png"},
+    {"id": "cerveza", "hand": "cerveza.png"},
+    {"id": "bitacora_guardia", "hand": "bitacora_guardia.png"},
+    {"id": "dominoes", "hand": "dominoes.png"},
+    {"id": "fardo", "hand": "fardo.png"}
   ]
 }

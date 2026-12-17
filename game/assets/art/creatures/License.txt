@@ -123,3 +123,14 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: lancha_lancheros.png (the smugglers' go-fast boat beached beside them on a far key at night, two 64x24 frames side-on: a long low grey hull with a pale rubbing strake, two black outboards tilted up out of the surf, blue fuel jugs, a red helm seat behind a raked windscreen and a load under an olive tarp, run up on wet sand with the foam lapping at the stern; no name, mark, flag or lights); lancha_lancheros_frames.tres; lancha_art.tres
+
+Work: 90 Millas songbird and booby (el-pajarito-y-el-bobo)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pajarito.png (the crossing's little songbird, six 16x16 frames side-on: an olive back and a yellow breast with a white brow; two perched on the deck with the tail flicked, four flying with the wings up, level, down and level); pajarito_frames.tres (idle and move); pajaro_bobo.png (the crossing's brown booby, six 24x16 frames side-on: a chocolate-brown head, back and wings, a white belly, a long pale bill and yellow feet; two standing on the deck with the head raised and lowered, four flying on long narrow wings); pajaro_bobo_frames.tres (idle and move)
+
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: rata.png (the freighter's ship rat, eight 16x16 cells side-on: a grey rat with a pale belly, pink ears, nose and tail; two idle, a two-beat scurry, two running off with a chunk of food in its teeth and two lunging with a tooth bared); rata_frames.tres

@@ -110,6 +110,8 @@ var swell: CrossingSwell = CrossingSwell.new()
 var troll: CrossingTroll = CrossingTroll.new()
 ## botella-al-mar (crossing "Bottle with a note"): who fished the bottle out.
 var bottle: CrossingBottle = CrossingBottle.new()
+## el-fardo (crossing "The bale adrift"): who took the bale, and when.
+var fardo: CrossingFardo = CrossingFardo.new()
 ## crossing-encounters (la-balsa-en-apuros, la-tortuga-enredada): what is met on the water, one
 ## for each of the tuning's encounters, taken or left behind.
 var encounters: Array[CrossingEncounter] = CrossingEncounter.all_for(CrossingTuning.standard())
@@ -122,6 +124,9 @@ var fe: FalseShore = FalseShore.new()
 var cutter: CrossingCutter = CrossingCutter.new()
 ## el-estrecho: true once this crossing rides the Strait's current (the final crossing, plan known).
 var in_strait: bool = false
+## la-corriente: true once this crossing rides the Gulf Stream (one that leaves a mid or far island,
+## plan known, its vessel given the push).
+var in_stream: bool = false
 ## la-farera: true once this crossing rides a Strait lit by Caridad's lamp (the run flag
 ## EstrechoTuning.beam_flag, read from this peer's copy of the run's flags as the Strait starts).
 var lamp_lit: bool = false
@@ -180,12 +185,16 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		var stage: int = 0
 		var final: bool = false
 		var closes_act: int = -1
+		# el-fardo: the island left (1-based) keys the bale's dice; no keeper, island 1.
+		var left_index: int = 1
 		for child: Node in session.get_children():
 			if child.has_method(&"ramp_stage") and child.has_method(&"is_final_crossing"):
 				stage = child.call(&"ramp_stage")
 				final = child.call(&"is_final_crossing")
 				if child.has_method(&"closes_act"):
 					closes_act = child.call(&"closes_act")
+				if child.has_method(&"journey_index"):
+					left_index = child.call(&"journey_index")
 				break
 		# el-norte: the sea the party waited into on the island it leaves rolls the crossing rougher.
 		stage += norte_stages(session)
@@ -197,6 +206,10 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		rolled = MotorPush.applied(rolled, fitted, crossing.tuning)
 		# botella-al-mar: a run that already found its bottle meets no other.
 		rolled = CrossingBottle.allowed(rolled, session, crossing.tuning)
+		# el-fardo: set piece 10, the bale adrift, on its own dice; before the cutter's, the Strait's and
+		# the tiger's passes, which may clear it from their windows.
+		var run_seed_value: Variant = session.world_state.get("run_seed", 0)
+		rolled = CrossingFardo.applied(rolled, session, crossing.tuning, started, final, run_seed_value if run_seed_value is int else 0, left_index)
 		# el-guardacostas: the crossing that closes the coast meets the cutter (its window clears the rest).
 		# la-lancha-de-las-seis: so does the first crossing after a passing boat's radio report, which
 		# this launch spends; the final crossing keeps the Strait's own last cutter.
@@ -213,6 +226,8 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		if started != null and started.shark_multiplier <= 0.0:
 			tiger_hit = 0.0
 		rolled = TigerPass.applied(rolled, tiger_hit, crossing.tuning)
+		# el-fardo: the run met the bale once the plan to be sent still carries it.
+		CrossingFardo.mark(rolled, session, crossing.tuning)
 	# el-hoyo-azul: the outboard's fuel is spent as the crossing starts, on every peer, so the crossing,
 	# its snapshot, its result and the next island's raft have no motor.
 	crossing.setup(session, started, peer_ids, starting_integrity, rolled, number, MotorPush.spent(fitted))
@@ -355,17 +370,25 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 		var fitted_look := RaftFittingsLook.create()
 		fitted_look.z_index = -19
 		add_child(fitted_look)
-	# el-estrecho: the host and a joiner know the plan now; a client when it arrives (receive_plan).
+	# el-estrecho, la-corriente: the host and a joiner know the plan now; a client when it arrives
+	# (receive_plan).
 	enter_strait()
 
 
+## Where a crossing enters its current, once the plan is known. Every peer works it out; nothing is
+## sent. Once.
 ## el-estrecho (crossing "The Strait"): on the final crossing (the session's island keeper says so, as
-## it does for the false lights), once the plan is known, the vessel rides the Strait's current: its
-## route becomes a copy with the Gulf Stream's push. Every peer works it out; nothing is sent. Once.
-## la-farera: with Caridad's lamp lit this run (the host's run flags, mirrored to every client and a
-## joiner), the push is eased (EstrechoPass.strait_route) and the beam is drawn (FaroBeamView).
+## it does for the false lights), the vessel rides the Strait's current: its route becomes a copy with
+## the Gulf Stream's push. la-farera: with Caridad's lamp lit this run (the host's run flags, mirrored
+## to every client and a joiner), the push is eased (EstrechoPass.strait_route) and the beam is drawn
+## (FaroBeamView).
+## la-corriente (crossing "The Gulf Stream on mid and far crossings"): any other crossing enters the
+## Stream (`_enter_stream`).
 func enter_strait() -> void:
-	if in_strait or plan == null or route == null or not fe.is_final(self):
+	if in_strait or in_stream or plan == null or route == null:
+		return
+	if not fe.is_final(self):
+		_enter_stream()
 		return
 	in_strait = true
 	var estrecho := EstrechoTuning.standard()
@@ -374,6 +397,20 @@ func enter_strait() -> void:
 	route = EstrechoPass.strait_route(route, estrecho, lamp_lit)
 	if lamp_lit and get_node_or_null(NodePath(String(FaroBeamView.NODE_NAME))) == null:
 		add_child(FaroBeamView.create(estrecho))
+
+
+## la-corriente: a crossing that leaves an island of one of DriftTuning.stream_bands (the band the
+## session's island keeper answers by method, as conditions ask it: ConditionCheck.distance_band_of,
+## so a crossing never names the keeper's class; none with no keeper) gives its vessel the Stream's
+## push when it has less current of its own (CrossingDrift.with_current). Swimmers' routes and routes
+## with as much current or more keep their own and are never `in_stream`.
+func _enter_stream() -> void:
+	var push: float = drift.tuning.stream_push(ConditionCheck.distance_band_of(self))
+	var given: RouteData = CrossingDrift.with_current(route, push)
+	if given == route:
+		return
+	route = given
+	in_stream = true
 
 
 func peers() -> Array[int]:
@@ -798,6 +835,10 @@ func take_flotsam(index: int, peer: int) -> bool:
 	elif encounter_of(piece) != null:
 		# crossing-encounters: a castaway or a turtle is no item: it is helped.
 		encounter_of(piece).take(self, peer)
+	elif piece == fardo.tuning.item_id:
+		# el-fardo: the bale goes into the bag with the run flag its owners come for.
+		if not fardo.take(self, peer):
+			return false
 	elif piece == CrossingTuning.PLANK_ID:
 		var vessel := vessel_of(peer)
 		if not vessel.intact():
@@ -1024,6 +1065,7 @@ func play_state() -> Dictionary:
 	play["troll"] = troll.to_array()
 	play["late"] = plan.late_array() if plan != null else []
 	play["bottle"] = bottle.taker
+	play["fardo"] = fardo.to_array()
 	play["encounters"] = encounters.map(func(encounter: CrossingEncounter) -> int: return encounter.state)
 	play["drift"] = drift.offset_tiles
 	play["drift_mode"] = int(drift.mode)
@@ -1043,6 +1085,7 @@ func apply_play(play: Dictionary) -> void:
 	swell.read(play.get("swell"), self)
 	troll.read(play.get("troll"), self)
 	bottle.read(play.get("bottle"), self)
+	fardo.read(play.get("fardo"), self)
 	var met: Variant = play.get("encounters")
 	if met is Array:
 		for index: int in mini((met as Array).size(), encounters.size()):
@@ -1554,6 +1597,7 @@ func _on_player_rebound(old_peer: int, new_peer: int, _body: PlayerBody) -> void
 	troll.rebind(old_peer, new_peer)
 	stove.rebind(old_peer, new_peer)
 	bottle.rebind(old_peer, new_peer)
+	fardo.rebind(old_peer, new_peer)
 	for encounter: CrossingEncounter in encounters:
 		encounter.rebind(old_peer, new_peer)
 	if _bow_s.has(old_peer):
@@ -1766,11 +1810,14 @@ func _refresh_grab_points() -> void:
 		point.enabled = not taken.has(index) and beat_on_sea(beat)
 
 
-# Host: a swimmer who touches a passing piece takes it.
+# Host: a swimmer who touches a passing piece takes it. el-fardo: not the bale, which is hauled
+# aboard with a hold from the deck.
 func _touch_flotsam() -> void:
 	for index: int in plan.events.size():
 		var beat := plan.events[index] as CrossingBeat
 		if beat.kind != CrossingBeat.Kind.FLOTSAM or taken.has(index) or not beat_on_sea(beat):
+			continue
+		if tuning.flotsam_piece(beat.extra) == fardo.tuning.item_id:
 			continue
 		var at: Vector2 = beat_center(beat)
 		for peer: int in _peers:

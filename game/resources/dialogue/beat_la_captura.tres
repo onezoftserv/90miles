@@ -310,11 +310,26 @@ scope = 0
 meter = 5
 amount = 60.0
 
-[sub_resource type="Resource" id="Resource_joa2g"]
+[sub_resource type="Resource" id="Cond_chalupa"]
+script = ExtResource("4_gvtwb")
+ref_id = &"set_piece:patrol_dinghy:robada"
+
+[sub_resource type="Resource" id="Cond_no_chalupa"]
+script = ExtResource("4_gvtwb")
+ref_id = &"set_piece:patrol_dinghy:robada"
+negate = true
+
+[sub_resource type="Resource" id="Cond_plea_passes"]
 script = ExtResource("4_gvtwb")
 kind = 0
 scope = 2
 children = Array[ExtResource("5_yf3cb")]([SubResource("Resource_08p6h"), SubResource("Resource_ybxt1")])
+
+[sub_resource type="Resource" id="Resource_joa2g"]
+script = ExtResource("4_gvtwb")
+kind = 0
+scope = 2
+children = Array[ExtResource("5_yf3cb")]([SubResource("Resource_08p6h"), SubResource("Resource_ybxt1"), SubResource("Cond_no_chalupa")])
 
 [sub_resource type="Resource" id="Resource_j1esc"]
 script = ExtResource("6_ofart")
@@ -592,7 +607,7 @@ script = ExtResource("4_gvtwb")
 kind = 0
 scope = 2
 negate = true
-children = Array[ExtResource("5_yf3cb")]([SubResource("Resource_08p6h"), SubResource("Resource_ybxt1")])
+children = Array[ExtResource("5_yf3cb")]([SubResource("Resource_08p6h"), SubResource("Resource_ybxt1"), SubResource("Cond_no_chalupa")])
 
 [sub_resource type="Resource" id="Line_trato_sobre"]
 script = ExtResource("6_ofart")
@@ -689,9 +704,78 @@ priority = 3
 lines = Array[ExtResource("6_ofart")]([SubResource("Line_trato_paid_one"), SubResource("Line_trato_paid_many")])
 next_state = &"outcome"
 
+[sub_resource type="Resource" id="Line_chalupa_open_one"]
+script = ExtResource("6_ofart")
+id = &"captura_chalupa_open_singular"
+speaker_id = &"rodriguez"
+text_es = "¿Tú no eres el de la chalupa? Esa chalupa 'taba a mi nombre. Todavía 'toy llenando el informe."
+text_en = "Aren't you the one who took the dinghy? That dinghy was signed out in my name. I'm still filling in the report."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
+
+[sub_resource type="Resource" id="Line_chalupa_open_many"]
+script = ExtResource("6_ofart")
+id = &"captura_chalupa_open_plural"
+speaker_id = &"rodriguez"
+text_es = "¿Ustedes no son los de la chalupa? Esa chalupa 'taba a mi nombre. Todavía 'toy llenando el informe."
+text_en = "Aren't you lot the ones who took the dinghy? That dinghy was signed out in my name. I'm still filling in the report."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
+
+[sub_resource type="Resource" id="Line_chalupa_open_acta"]
+script = ExtResource("6_ofart")
+id = &"captura_chalupa_open_acta"
+speaker_id = &"rodriguez"
+text_es = "Se hace constar la sustracción de una embarcación auxiliar propiedad del Estado."
+text_en = "Let it be recorded that an auxiliary vessel, property of the State, was stolen."
+
+[sub_resource type="Resource" id="State_chalupa_open"]
+script = ExtResource("2_tfpqk")
+state = &"open"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_chalupa")])
+priority = 5
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_chalupa_open_one"), SubResource("Line_chalupa_open_many"), SubResource("Line_chalupa_open_acta")])
+next_state = &"act"
+
+[sub_resource type="Resource" id="Cond_chalupa_no_acta"]
+script = ExtResource("4_gvtwb")
+ref_id = &"ya_hay_acta"
+negate = true
+
+[sub_resource type="Resource" id="Cond_chalupa_no_almendron"]
+script = ExtResource("4_gvtwb")
+ref_id = &"almendron_a_bordo"
+negate = true
+
+[sub_resource type="Resource" id="Line_chalupa_no_one"]
+script = ExtResource("6_ofart")
+id = &"captura_chalupa_no_singular"
+speaker_id = &"rodriguez"
+text_es = "Muy bonito to' lo que dices, pero la chalupa no me la devuelve nadie. Pa'trás, pa'l cayo de antes."
+text_en = "All very nice, what you're saying, but nobody's giving me back that dinghy. Back you go, to the cayo before."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
+
+[sub_resource type="Resource" id="Line_chalupa_no_many"]
+script = ExtResource("6_ofart")
+id = &"captura_chalupa_no_plural"
+speaker_id = &"rodriguez"
+text_es = "Muy bonito to' lo que dicen, pero la chalupa no me la devuelve nadie. Pa'trás, pa'l cayo de antes."
+text_en = "All very nice, what you're all saying, but nobody's giving me back that dinghy. Back you go, to the cayo before."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
+
+[sub_resource type="Resource" id="State_chalupa_no"]
+script = ExtResource("2_tfpqk")
+state = &"outcome"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_chalupa"), SubResource("Cond_plea_passes"), SubResource("Cond_chalupa_no_acta"), SubResource("Cond_chalupa_no_almendron")])
+priority = 4
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_chalupa_no_one"), SubResource("Line_chalupa_no_many"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
+on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
+
 [resource]
 script = ExtResource("1_flm6x")
 kind = 1
 npc_id = &"rodriguez"
-states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("State_trato"), SubResource("State_trato_paid"), SubResource("Resource_b4yn8"), SubResource("Resource_aqui"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
+states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("State_chalupa_open"), SubResource("State_chalupa_no"), SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("State_trato"), SubResource("State_trato_paid"), SubResource("Resource_b4yn8"), SubResource("Resource_aqui"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
 id = &"beat_la_captura"

@@ -571,9 +571,11 @@ func _hold_creatures(on: bool) -> void:
 				_held_creatures[creature] = creature.process_mode
 				creature.process_mode = Node.PROCESS_MODE_DISABLED
 		return
-	for creature: Creature in _held_creatures:
+	# Untyped, over a copy of the keys: a creature freed while it was held (one whose lifetime ran
+	# out) is an invalid key, and stepping a typed dictionary onto it is an engine error.
+	for creature: Variant in _held_creatures.keys():
 		if is_instance_valid(creature):
-			creature.process_mode = _held_creatures[creature]
+			(creature as Creature).process_mode = _held_creatures[creature]
 	_held_creatures.clear()
 
 

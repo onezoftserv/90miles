@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="1_effect"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/cerveza.png" id="icon"]
+
+[sub_resource type="Resource" id="Effect_wet"]
+script = ExtResource("1_effect")
+meter = 1
+amount = 5.0
+
+[sub_resource type="Resource" id="Effect_dry_after"]
+script = ExtResource("1_effect")
+meter = 1
+amount = -5.0
+delay_s = 60.0
+
+[sub_resource type="Resource" id="Effect_round"]
+script = ExtResource("1_effect")
+target = 3
+meter = 5
+amount = 10.0
+radius_tiles = 3.0
+
+[sub_resource type="Resource" id="Use_drink"]
+script = ExtResource("3_use")
+action = 1
+time_s = 1.5
+effects = Array[ExtResource("1_effect")]([SubResource("Effect_wet"), SubResource("Effect_dry_after"), SubResource("Effect_round")])
+
+[resource]
+script = ExtResource("2_item")
+description_es = "Una lata de cerveza caliente que venía en la nevera de alguien. No quita la sed, pero alegra a to' el que esté cerca: una lata sola da la vuelta entera."
+description_en = "A warm can of beer that came in somebody's cooler. It doesn't quench your thirst, but it cheers up everyone nearby: one can goes all the way round."
+sprite = ExtResource("icon")
+category = 0
+short_name_es = "cerveza"
+short_name_en = "beer"
+stack_size = 4
+weight = 0.4
+spawn_weight = 0.0
+trade_value = -1
+uses = Array[ExtResource("3_use")]([SubResource("Use_drink")])
+id = &"cerveza"
+name_es = "Lata de cerveza"
+name_en = "Can of beer"

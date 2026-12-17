@@ -18,6 +18,14 @@ extends Node
 ##   and a splash if this peer's player stands in the cave's chamber as it floods; the king tide
 ##   coming in (a surge from its nearest flooded cell) and going out; each step of the last tide on
 ##   the final bar (the last louder); each rise of the hurricane's surge and its ebb once it is gone.
+## - el-generador-suena: a generator whose data names sounds (the resort's): its hum while it runs,
+##   louder the nearer this peer's player stands and from its side (the loudest running one when two
+##   share a hum), and its cough each time it starts running or stops (by hand, dry or cut), from
+##   the state every peer hears from the host.
+## - lo-que-no-suena: the smugglers' go-fast boat coming ashore by night and putting out again
+##   (SmugglersKeeper.is_ashore, as the host told every peer), from where their crew stands; and the
+##   stern line of the crossing this peer's player rides (Crossing.troll, in the play state every
+##   peer holds): a fish taking it, and the line parting or the fish landed as the fight ends.
 ## The first sight of anything only seeds, so a joiner hears nothing old. It writes nothing to the
 ## session, adds no synced property or RPC and draws no random number, so it never changes the
 ## simulation, and it works the same solo and offline.
@@ -54,6 +62,16 @@ var _tide_low: bool = false
 var _tide_king: bool = false
 var _tide_bar: int = 0
 var _tide_surge: int = 0
+# Each known generator (instance id -> it ran when last read).
+var _generators: Dictionary[int, bool] = {}
+## The level each generator hum was last asked for (tests read it; 0 once silenced).
+var hum_levels: Dictionary[StringName, float] = {}
+# lo-que-no-suena: each known smugglers' figure (instance id -> [ashore, where it stands]), and the stern line last
+# read on the crossing ridden (its crossing's instance id, its state and when its last fight ended).
+var _gofast: Dictionary[int, Array] = {}
+var _line_key: int = 0
+var _line_state: int = 0
+var _line_end_s: float = -1.0
 
 
 func _init() -> void:
@@ -65,6 +83,8 @@ func _process(_delta: float) -> void:
 
 
 func _exit_tree() -> void:
+	for hum: StringName in hum_levels.keys():
+		_ask_hum(hum, 0.0, 0.0)
 	if is_instance_valid(session) and session.call_shown.is_connected(_on_call_shown):
 		session.call_shown.disconnect(_on_call_shown)
 	var trade := _trade.get_ref() as TradeKeeper if _trade != null else null
@@ -93,6 +113,9 @@ func step() -> void:
 	_step_rites()
 	_step_smoke()
 	_step_tide()
+	_step_generators()
+	_step_gofast()
+	_step_line()
 	_watch_trade()
 
 
@@ -242,6 +265,59 @@ func _on_answered(_npc_id: StringName, answer: int) -> void:
 	_play(tuning.trade_done_id if taken else tuning.trade_refused_id)
 
 
+# --- boats and lines ------------------------------------------------------------------------------
+
+func _step_gofast() -> void:
+	var keeper := NpcKeeper.of(session)
+	var crews: SmugglersKeeper = keeper.smugglers if keeper != null else null
+	var seen: Dictionary[int, bool] = {}
+	if crews != null:
+		for node: Node in session.get_children():
+			var npc := node as NpcBody
+			if npc == null or npc.data == null or npc.is_queued_for_deletion() or crews.smugglers_of(npc.data.id) == null:
+				continue
+			var key: int = npc.get_instance_id()
+			seen[key] = true
+			var ashore: bool = crews.is_ashore(npc.data.id)
+			var was: Array = _gofast.get(key, [])
+			_gofast[key] = [ashore, npc.global_position]
+			if not was.is_empty() and ashore != bool(was[0]):
+				_place(tuning.gofast_id, npc.global_position)
+	for key: int in _gofast.keys():
+		if not seen.has(key):
+			# A crew that goes for good while ashore (paid, or done robbing) shoves off in its boat.
+			var last: Array = _gofast[key]
+			_gofast.erase(key)
+			if bool(last[0]):
+				_place(tuning.gofast_id, last[1])
+
+
+func _step_line() -> void:
+	var crossing := riding()
+	var troll: CrossingTroll = crossing.troll if crossing != null else null
+	var key: int = crossing.get_instance_id() if troll != null else 0
+	if key != _line_key:
+		_line_key = key
+		if troll != null:
+			_line_state = int(troll.state)
+			_line_end_s = troll.outcome_at_s
+		return
+	if troll == null:
+		return
+	var state: int = int(troll.state)
+	if state != _line_state:
+		if state == CrossingTroll.State.BITE:
+			_play(tuning.line_bite_id)
+		_line_state = state
+	if not is_equal_approx(troll.outcome_at_s, _line_end_s):
+		_line_end_s = troll.outcome_at_s
+		match troll.outcome:
+			CrossingTroll.Outcome.SNAPPED:
+				_play(tuning.line_snap_id)
+			CrossingTroll.Outcome.LANDED:
+				_play(tuning.line_landed_id)
+
+
 # --- the tide -------------------------------------------------------------------------------------
 
 func _step_tide() -> void:
@@ -309,6 +385,54 @@ func _place_nearest(id: StringName, cells: Array[Vector2i]) -> void:
 			best_d = d
 			best = at
 	_place(id, best)
+
+
+# --- the generators -------------------------------------------------------------------------------
+
+func _step_generators() -> void:
+	var seen: Dictionary[int, bool] = {}
+	var loudest: Dictionary[StringName, Vector2] = {}
+	var from: Variant = ear()
+	for node: Node in session.get_children():
+		var generator := node as Generator
+		if generator == null or generator.data == null or generator.is_queued_for_deletion():
+			continue
+		var key: int = generator.get_instance_id()
+		seen[key] = true
+		var runs: bool = generator.state == Generator.State.RUNNING
+		var was: Variant = _generators.get(key)
+		_generators[key] = runs
+		if was != null and runs != bool(was):
+			_place(generator.data.cough_id, generator.global_position)
+		var hum: StringName = generator.data.hum_id
+		if hum.is_empty():
+			continue
+		if not loudest.has(hum):
+			loudest[hum] = Vector2(0.0, 0.0)
+		var heard: Variant = tuning.placement(generator.global_position, from) if runs and from != null else null
+		if heard != null:
+			var level: float = db_to_linear(heard.x)
+			if level > loudest[hum].x:
+				loudest[hum] = Vector2(level, heard.y)
+	for key: int in _generators.keys():
+		if not seen.has(key):
+			_generators.erase(key)
+	for hum: StringName in hum_levels.keys():
+		if not loudest.has(hum):
+			loudest[hum] = Vector2(0.0, 0.0)
+	for hum: StringName in loudest.keys():
+		_ask_hum(hum, loudest[hum].x, loudest[hum].y)
+
+
+func _ask_hum(hum: StringName, level: float, side: float) -> void:
+	var out: Node = _out()
+	if level > 0.0 and out.has_method(&"set_loop_pan"):
+		out.call(&"set_loop_pan", hum, side)
+	if is_equal_approx(level, hum_levels.get(hum, 0.0)) and hum_levels.has(hum):
+		return
+	hum_levels[hum] = level
+	if out.has_method(&"set_loop_level"):
+		out.call(&"set_loop_level", hum, level)
 
 
 # --- out ------------------------------------------------------------------------------------------

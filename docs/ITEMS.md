@@ -4,7 +4,7 @@ Every item, with tags, effect and where it comes from. Items are `.tres` resourc
 
 Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attracts barracuda), `keepsake`, `text`, `container`, `fuel`, `medicine`, `unknown` (needs identification), `secret` (never shown by charts, binoculars, map knowledge, route discovery, HUD markers or AI context, and never picked by item-tag spawns or found-text placement, so its spawn weight is 0; see "Secret items" below).
 
-## Water (9)
+## Water (10)
 
 | Item | Thirst | Source | Notes |
 | --- | --- | --- | --- |
@@ -14,9 +14,10 @@ Tags: `food`, `water`, `tool`, `weapon`, `material`, `wearable`, `shiny` (attrac
 | Well cup | +30 | Lighthouse well only | |
 | Pool water cup | +25; half the time the raw-water sickness (20 health over 30 s) | The resort's pool on the storm key (`el-hotel`): a 1 s hold, never runs dry | Raw: never revives. On a fire's sticks ("Hervir:", 20 s) it becomes a boiled water cup |
 | Boiled water cup | +25 | Pool water boiled on a fire's sticks (`el-hotel`) | Stands up a downed teammate, like a rain cup |
-| Seawater cup | +10, then −30 over 120 s | Anywhere | The desperate option |
+| Seawater cup | +10, then −30 over 120 s | A plastic jug in hand, standing in the shallows or on a reef flat: a 2 s hold fills one, the jug stays in hand (`agua-de-mar`) | The desperate option |
 | Rum (bottle) | +5, morale +15, energy −10, thirst −10 60 s later | Tourist wreck, Papo | 3 uses; Papo's need; no `water` tag, never revives |
-| Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
+| Lata de cerveza (`cerveza`) | +5, thirst −5 60 s later; Ánimo +10 to every player within 3 tiles, the drinker included | Only sealed in the floating cooler (set piece 1, `la-nevera-a-la-deriva`, 2026-12-16) | 1 use (1.5 s), stack 4, weight 0.4; a warm can with no brand on it; no `water` tag, never revives, never laid as a pick-up or traded |
+| Milordo | +20, hunger 0, morale +3 once a day | Craft: 1 sugar + 1 rain cup, 5 s, no station (the sugar's *Batir* use, `el-milordo`) | *Milordo*: sugar water served as "coffee". Not a meal (no energy), no `water` tag, never revives; seawater cups cannot make it |
 
 ## Food (15)
 
@@ -96,14 +97,14 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Item | Use | Durability | Source |
 | --- | --- | --- | --- |
 | Cuchillo (knife) | Open coconuts, cut nets, craft; weapon 10 dmg | 40 uses | Hut, grandfather keepsake |
-| Machete | Weapon 20 dmg, cut mangrove paths, open coconuts | 60 | The tide cave's chamber on the reefs (`todo-aparece`); ex-militar start and wrecks once built |
+| Machete | Weapon 20 dmg, cut mangrove paths (in hand, it cuts the roots it wades: a trail walked at 0.8 instead of half, a use every 10 new cells, `la-trocha-y-el-alicate`), open coconuts | 60 | The tide cave's chamber on the reefs (`todo-aparece`); ex-militar start and wrecks once built |
 | Botella rota (broken bottle) | Weapon 8 dmg; a cut that does not kill bleeds the creature 1 health a second for 10 s, under a net and asleep too, and that death is a kill (`la-herida`); shiny | 5 | Buried caches from the sandbar on (`todo-aparece`); wrecks once built; the desperate weapon |
 | Spear | Fish in shallows (`la-pesquera`: a 3 s strike in shallows, brackish water or on a reef flat, 2 energy and a use, a raw fish on 35%); weapon 12 dmg; shark nose hit | 30 | Craft at the bench: driftwood + a blade, 15 s (`todo-aparece`) |
 | Fishing line + hook | Fish from shore or raft (`la-pesquera`: from any cell with deep water within 2 tiles, an 8 s wait, a raw fish on half of them for a use; no bite costs nothing. At sea, the stern line of `pesca-de-arrastre`) | 25 | Pescador start, Ramón, traps |
 | Lure (shiny) | Fish ×2 rate (carried: the shore line waits half as long, the stern line gets more bites); attracts barracuda when swimming | — | Wrecks |
 | Net | In hand: cast in the shallows (5 s, 0–3 fish), or thrown over night crabs it tangles them 8 s, tears 3 uses and must be untangled (`enredado`); set on the sand (1.5 s) it is a trap overnight like the snare (`el-lazo`) | 15 | Washed up on about 1 island in 3; captain's chest, Ramón |
 | Snare | Pressed on a cornered hutía, catches it. Set on beach, dune or scrub (1.5 s hold; it lies as a pick-up with its uses): a land crab that came within 8 tiles during 60 s of night or more is a raw crab beside it at dawn on half the dawns (× the setter's Pesca luck), 1 s to take out, Pesca practice; 1 use a catch (`el-lazo`) | 10 | Craft at the bench: driftwood + rope, 10 s (`todo-aparece`) |
-| Pliers | Pull nails, open cans, repair; building ×1.5 | 50 | Buried caches, rare (`todo-aparece`); Mecánico start once built |
+| Pliers | Pull nails (in hand at the freighter's plates: 2 nails a 4 s pull, four pulls, a use each, `la-trocha-y-el-alicate`), open cans, repair (in hand: every repair hold halved, no wear); building ×1.5 | 50 | Buried caches, rare (`todo-aparece`); Mecánico start once built |
 | Binoculars | Spot islands at any time of day; reveals routes | — | Rock cairn, captain's chest |
 | Compass | Steer on crossings | — | Lighthouse, Caridad |
 | Charts | Gulf Stream route; island layouts for the chain (carried, they chart the whole island the party stands on in the run menu's map, never a secret one) | — | Caridad (quest) |
@@ -124,7 +125,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Driftwood | Raft, fire, spear, shelter | Beaches; storms pile it on shingle |
 | Hardwood | Mast, oars, stronger raft (+50 integrity) | Floats by on crossings (`todo-aparece`); mangrove hammock and casuarinas once built |
 | Inner tube | Raft flotation (2 per raft); the raft's defensas (1, with a rope) | Flotsam, other balseros |
-| Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, sealed stash | Flotsam |
+| Plastic jug | Water storage (4 cups), the solar still (with a nailon; comes back when an empty still is taken down), distilling seawater at the pot, filling a cup of seawater in the shallows, sealed stash | Flotsam |
 | Nailon (plastic sheet) | The solar still (with a plastic jug); tears when the still is taken down | One near the landing of every reef (islands 3 to 6), one more per extra player (`agua-dulce`) |
 | Rope | Raft, snare, turtle harness, tie-down | Wrecks, traps, cache, Ramón |
 | Fishing line (spool) | A hand line: with a stick from the shore it rigs a fishing line (Armar, 5 s, `equipment`) | Mirta sells two on island 4 |
@@ -138,7 +139,7 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Tanque de 55 (drum) | Float for the almendrón (4); weight 6; floats only, never fuel | Fishermen's houses (2), resort generator (2–4), the car (2) |
 | Propela | Welded to the car's drive shaft (1); shiny | The car |
 | Bidón de combustible (fuel jug) | Tags `fuel`, `container`; spent by each almendrón crossing, Caridad's lamp (2) and wreck repair; weight 4. Built by `la-chismosa` as `bidon`: 4 uses, each fills a dry chismosa or soaks a torch (driftwood + rag), with no bench. Since `el-apagon` (2026-12-15) poured whole into the resort's generator: 75 s of running a use left, the hotel lit at night while it runs | Village dock (1), resort generator (1–2); today a buried cache, a quarter of reef flotsam lines and the crossing's flotsam (`lo-que-flota`) |
-| Azúcar (sugar) | Milordo; ingredient only, no use, stacks to 5 | Freighter galley (1–2), balseros' camps (trade) |
+| Azúcar (sugar) | Milordo; ingredient only, its one use (*Batir*) stirs a rain cup into a milordo, stacks to 5 | Freighter galley (1–2), balseros' camps (trade, not built) |
 | Cámara de bicicleta (Chinese-bicycle tube) | 2 + 1 resin → 1 inner tube at a workbench, 30 s; weight 1, stacks to 4 | Fishermen's houses (1 each in houses 1 and 2; `el-caserio`, recipe `camaras_de_bici`); the flotsam line (30%, 1–2, respawns after a squall) not yet. "Esta cámara cruzó La Habana mil veces. Ahora le toca cruzar el mar." |
 
 ## Wearables (9)
@@ -155,18 +156,18 @@ Nine are unknown; sábila is always known (it ships as `aloe`, and the Médico s
 | Military belt | +2 inventory slots | Ex-militar start |
 | Sombrero de yarey con cinta roja (`sombrero_cinta_roja`, secret) | Heat −30%, like the yarey hat | Never blows off (it has a chin cord). Only one, hanging on the lean-to of the secret cay |
 
-Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
+Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearable above that had not shipped, except the seven of `content-batch-11` (both boards, the drum, the propeller, the fuel jug, sugar and the bicycle tube; all but the fuel jug have shipped since, sugar with `el-milordo`). Numbers the tables do not give are first-pass (weights, stacks, the broken bottle's 10 s of bleeding):
 
 - Tools whose durability is "—" (lure, compass, charts, flint and steel, the horn) and every wearable never wear out.
 - Every capability is the "Use" column's, no more: the machete opens coconuts and cuts paths, the shovel-oar digs and buries, the net fishes and traps, the charts navigate the stream and reveal layouts (the run menu's map, `el-mapa`), the compass steers. Only the broken bottle, the lure and the sunglasses are shiny.
 - Worn slots: hat on the head, sunglasses on the face, wetsuit on the body, life vest as a vest, gloves on the hands, belt at the waist. Fins and sandals share the feet: a player picks swim speed or safe feet.
 - The lure's ×2 is the line-fishing rate and the pliers' ×1.5 the build speed, both while carried; the wetsuit's "×2 instead of ×3" sets the swim thirst factor to 2. Life-vest "+buoyancy" is its float at 0 energy.
 - The sandals' immunity lives on the urchin, stingray and fire-ant files (their worn-item counters), not on the sandals. Overnight the net and the snare catch only the land crab (`trap_catches`, `el-lazo`); a hutía (the monte paraje's) is caught by pressing the snare or the net on it when it is cornered. Adding `hutia` to the snare's `trap_catches` would let a snare set near one catch it at night, with no script change.
-- What runs today: the pliers open cans, the machete opens coconuts, flint and steel are the fire's fast tool, and the conch leaves its horn. Weapons, line and net fishing beyond the stern line, traps, navigation and the horn's noise are data until their code changes (`TASKS.md`).
+- What runs today: the pliers open cans, pry the freighter's nails and halve repair holds, the machete opens coconuts and cuts a trail through the mangrove, flint and steel are the fire's fast tool, and the conch leaves its horn. Weapons, line and net fishing beyond the stern line, traps, navigation and the horn's noise are data until their code changes (`TASKS.md`).
 - The pit (`la-pala`, 2026-12-12): with the shovel-oar in hand, "Cavar Hueco" digs a pit where the player stands (a ground recipe: beach, dune, scrub, hammock or casuarina; 8 s, 5 energy, one shovel use). Its cell is shade from the sun on every peer (heat falls, no sun thirst, a siesta may be taken, a player in it is hidden in any posture), but no roof: the rain still soaks and a fire's smoke still shows. A press with a stack in hand buries it whole ("Enterrar:"), up to 4 stacks, a sealed bundle whole, never a keepsake or the secret's items; a press with nothing in hand digs out what fits ("Sacar del hueco:"). Buried food keeps turning; nothing steals from a pit; what is buried stays when the party sails.
 - Wearing (`equipment`, 2026-12-12): a wearable's one use, Ponerse, puts it on (donning: hat and sunglasses 0.5 s; gloves, belt and sandals 1 s; fins 1.5 s; life vest 2 s; wetsuit 3 s) and Quitarse takes it off; it stays in its strip slot with a green mark, one per place, and a stack that leaves its slot comes off. A wearable works only worn; the pliers, the lure and the keepsakes work carried; each item counts once, and modifiers multiply (a Mecánico with pliers builds three times as fast). Running: the hats' heat ×0.7 (at sea too), the fins' swim ×1.3 and walk ×0.7, the vest's float at 0 energy at sea and swim ×0.8, the wetsuit's swim thirst 2 and heat ×1.2 on land, the pliers' build ×1.5, the lure doubling the stern line's bites. A squall takes a worn yarey hat into the sea (one in the bag stays), and the player warns when the squall is called. Sources: Ramón sells the yarey hat, Mirta the wetsuit, Tito the life vest; the fins are in the tide cave. Gloves and sunglasses (`las-prendas`, 2026-12-13): the gloves are cut from one rag with a blade at the bench and, worn, stop the oyster cut; worn sunglasses let the binoculars see through the scorching calm's midday glare (10:00 to 16:00), which otherwise hides the next cay, and Fefa sells one pair. Sandals (`los-erizos`, 2026-12-13): made at the bench from a tire (Ramón sells one) and a rope; worn, the urchin field in the reef shallows cannot prick them (its counter). The belt (`el-cinto`, 2026-12-13): worn, two more slots on the strip; it comes off only when its pockets' contents fit in the bag, and the Ex-militar starts with it on. Still waiting: the stingray and fire ants, and coral cuts.
 
-## Wreck loot and oddities (15)
+## Wreck loot and oddities (16)
 
 | Item | Effect | Lore |
 | --- | --- | --- |
@@ -180,11 +181,12 @@ Built by `content-batch-4` (owner, 2026-11-14): every tool, material and wearabl
 | Cigars (box) | Morale +15 per cigar, 5; needs fire; smoke draws patrols | Cohibas, obviously fake |
 | A Bible / a Granma newspaper | Pages are fire starter (10 fires); reading = morale +5 | Players choose which they burn first |
 | Baseball | Thrown weapon 8 dmg, returns if you fetch it; morale +5 to play catch | Every raft had one |
-| Dominoes (set) | At a fire with 2+ players: morale +20 for all, costs 1 night phase | Nobody leaves mid-game |
+| Dominoes (set) | At a fire at night with another player or a companion: a night of play, Ánimo to its ceiling at dawn for everyone at the table, no night's sleep. Built by `el-domino` (2026-12-16) as `dominoes`: DEAL ("Jugar") 2 s, at night within 2 tiles of a lit fire, never spent, weight 1, never rolled as loot. The host seats the players within 3 tiles who are awake, still, on land and not out of thirst (four at most), or with none a companion; a game of at least half the night sets Ánimo to its ceiling and gives no night's energy, and the crabs eat the food left out within 12 tiles. Laid once a run by set piece 12 (ISLANDS) at camp | Nobody leaves mid-game: whatever gets one up ends it for the whole table |
 | Hand pump + bilge bucket | Repaired boat sinks 50% slower; raft sheds squall water | |
 | Botija | Blow into the emptied fuel jug at a lit fire (20 s): a bass note, morale +5 to players within 5 tiles once a day, +5 more with a Músico or the cassette present; plays no real song. Built by `la-botija` (2026-12-15) as `botija`: PLAY ("Tocar") 20 s within 2 tiles of a lit fire, never spent, weight 1; +5 morale to every living player within 5 tiles of the player, once a day each, and +5 more to each of them when a Músico is among them; the note is an 8-tile noise (source `botija`) and every peer within hearing plays `botija_note`, placed. The cassette is not built, so its half of the bonus waits | Given to whoever starts the almendrón; also loot in the fishermen's houses (30%) and resort generator (50%). "En Cuba nada se bota: se reasigna." Built: the starter of the almendrón gets one (none with a full bag), the village's third house always holds one (the village comes on about one coast cay in three), the resort's generator shed half the time |
 | Brújula rota (`brujula_rota`, secret) | Points to secrets: a HUD needle, shown only to its carrier, aims at the nearest concealed item on the island or at the secret cay's unopened chest and steadies as you close in. Never steers and never cancels drift | Concealed (reveal radius 3 tiles, 1.5 s hold to dig it out) on a mid-run island in 1 run in 3. "La única brújula que nunca te manda pa'l Norte." |
 | Mapa sin norte (`mapa_sin_norte`, secret) | Does nothing alone; its text names the kind of spot where this run's compass hides. Never counts as charts | Concealed like the compass, on a different mid-run island. "Una X, {pista} y una rosa de los vientos torcida. Se nota que lo dibujaron con una brújula que no sirve." (`{pista}` is the hint phrase, see "Secret items") |
+| Bale (`fardo`) | Nothing: heavy (5 of the bag's 30), never opened, never sold. Its owners come for it, and on their deal it buys their tow. Built by `el-fardo` (2026-12-16), set piece 10 (`ISLANDS.md`): it floats down a lane on one crossing in twenty, once a run, and a rider aboard hauls it in with the grab hold (a swimmer's touch does not take it; no free slot or over the weight limit, it keeps floating). Taken, it sets the run flag `set_piece:the_bale:agarrado`, and its owners (`BESTIARY.md` #35, the bale's owners) stand on the beach of every island after, by night, until they meet the party: their deal takes the bale and nothing else for the tow, their robbery takes it with everything but keepsakes. Stack 1, no use, never rolled as loot, laid by no chain, POI or layout | «Lo que tenga adentro, mejor ni preguntarlo: eso tiene dueño, y el dueño lo anda buscando.» What is inside is never named |
 
 ## Keepsakes (9)
 
@@ -212,12 +214,12 @@ Readable items. Important ones (marked AI) are generated per run.
 | El diario del Período Especial | Camp ruins. Built by `el-diario-y-el-sobre` (2026-12-15): `diario_periodo_especial`, beside the mangrove's old camp on its hardwood hammock, once a run; four handwritten days, one a read, in order | AI (v2); HW now |
 | Las cartas de la Yuma | El ahogado, wreck hull | AI |
 | La lista | Lighthouse wall | AI |
-| Bottle note | Any beach | AI |
+| Bottle note | Any beach. Built by `las-botellas` (2026-12-16): `bottle_note`, *Una botella con papeles*, beside the flotsam line of the first generated island, once a run; four handwritten papers in four hands, the next one a read (ninety miles, the cousin carried to Carolina, the packing list, the curse at the current) | AI (v2); HW now |
 | Reply bottle (to your own note) | Later island | AI |
-| Wall slogan | Bunkers, wrecks | HW |
+| Wall slogan | Bunkers, wrecks. Built as island signs (the coast cay's post, the fishing village) and the consignas walls; none quotes a real person (`las-botellas`, 2026-12-16, swapped the post's one that did for the gusano slogan and its reply) | HW |
 | Radio fragment | Radio + battery. Built by `la-onda-corta` (2026-12-15): four broadcasts on the cave's radio data (`pois/cueva_de_la_radio.tres`), heard and never carried: each listener within 8 tiles reads it on the note label, 10 Ánimo the first hearing of a stay | HW |
 | Tourist menu board | Tourist wreck | HW |
-| Patrol logbook page | Patrol dinghy | HW |
+| Patrol logbook page | Patrol dinghy. Built by `la-chalupa` (2026-12-16): `bitacora_guardia`, *Hoja de la bitácora de la guardia*, given to the player who steals the guard's dinghy (nothing when it does not fit their bag); four watches of the patrol boat's log in formal Spanish, the next unread one a read | HW |
 | Yunior's school notebook | Yunior | HW |
 | Captain's log (the freighter) | Captain's cabin | HW |
 | Se vende (note) | The raft-for-sale POI on sandbar and coast cays | HW |
@@ -259,4 +261,4 @@ The hat is a plain Cuban yarey hat with a red band. No name, emblem or line from
 
 ## Counts
 
-9 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 15 oddities, 9 keepsakes, 16 texts = **119 item definitions** (`el-hotel` added the cups of pool water and boiled water; the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).
+10 water, 15 food, 10 plants, 19 tools, 17 materials, 9 wearables, 16 oddities, 9 keepsakes, 16 texts = **121 item definitions** (`el-fardo` added the bale; `la-nevera-a-la-deriva` added the can of beer; `el-hotel` added the cups of pool water and boiled water; the 16 added by `balsero-lore`: 11 items, 2 keepsakes, 3 texts; the 4 added by `secret-cay`: 1 wearable, 2 oddities, 1 text; `content-batch-3` folded the coco plum into hicaco; `content-batch-4` added the conch horn).

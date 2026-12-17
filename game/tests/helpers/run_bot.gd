@@ -399,6 +399,8 @@ var _cama_counts: Dictionary[StringName, int] = {&"slept": 0, &"restored": 0}
 # the cutter) and those the cutter ended caught. No bot rule is new (design D9): the bot takes cover from
 # its lit beam as from any patrol's.
 var _lanchas: Dictionary[int, Vector2i] = {}
+# el-domino: whether the note of the run's box of dominoes was written.
+var _domino_noted: bool = false
 var _lancha_lapping: Dictionary[int, bool] = {}
 var _aviso_stood: bool = false
 var _radioed_at_sea: bool = false
@@ -746,6 +748,40 @@ func _step() -> void:
 		if _contests.get(contest.get_instance_id(), Vector2i.ZERO) != contest_counts:
 			_note("contest aired %d won %d" % [contest_counts.x, contest_counts.y])
 		_contests[contest.get_instance_id()] = contest_counts
+	# la-humareda: someone else's signal fire, stepped the same way, its fire burning down with the bot's
+	# own; the bot never puts it out, and launches whenever no boat sees it (a squad out for the fire).
+	var humareda := Humareda.of(session)
+	if humareda != null and not humareda.is_queued_for_deletion():
+		var humo_before := Vector4i(int(humareda.was_lit()), int(humareda.busy), int(humareda.went_unseen), humareda.hurried)
+		humareda.step(delta)
+		var humo_now := Vector4i(int(humareda.was_lit()), int(humareda.busy), int(humareda.went_unseen), humareda.hurried)
+		if humo_before.x == 0 and humo_now.x == 1 and humareda.fire != null:
+			_bot_fires.append(humareda.fire)
+		if humo_now != humo_before:
+			_note("humareda lit %d busy %d unseen %d hurried %d at %s" % [humo_now.x, humo_now.y, humo_now.z, humo_now.w, Vector2i(humareda.fire_px / 16.0)])
+	# la-chalupa: the patrol dinghy left alone while its squad searches, stepped the same way; the bot
+	# never steals it (it launches only its raft), so its notes count how often the chance comes.
+	var chalupa := Chalupa.of(session)
+	if chalupa != null and not chalupa.is_queued_for_deletion():
+		var dinghy_before := Vector3i(int(chalupa.was_left()), int(chalupa.back), int(chalupa.stolen))
+		chalupa.step(delta)
+		var dinghy_now := Vector3i(int(chalupa.was_left()), int(chalupa.back), int(chalupa.stolen))
+		if dinghy_now != dinghy_before:
+			_note("chalupa left %d back %d stolen %d at %s" % [dinghy_now.x, dinghy_now.y, dinghy_now.z, Vector2i(chalupa.dinghy_px / 16.0)])
+	# el-chapuzon: the patrol that stops, stepped the same way; the bot is not taught to rob the boat, so
+	# its notes count how often the boat anchors, how it ends and whether the crew saw a bot.
+	var chapuzon := Chapuzon.of(session)
+	if chapuzon != null and not chapuzon.is_queued_for_deletion():
+		var anchor_before := Vector3i(int(chapuzon.was_anchored()), int(chapuzon.over), int(chapuzon.robbed))
+		chapuzon.step(delta)
+		var anchor_now := Vector3i(int(chapuzon.was_anchored()), int(chapuzon.over), int(chapuzon.robbed))
+		if anchor_now != anchor_before:
+			_note("chapuzon anchored %d over %d robbed %d ended %s at %s" % [anchor_now.x, anchor_now.y, anchor_now.z, String(chapuzon.ending), Vector2i(chapuzon.anchor_px / 16.0) if chapuzon.was_anchored() else Vector2i(-1, -1)])
+	# el-domino: the bot never deals (it picks up only what serves its meters and its raft), so the box
+	# of dominoes only lies at camp; its note says which runs had one, and on which island.
+	if not _domino_noted and session.run_record != null and session.run_record.has_flag(DominoTuning.standard().flag):
+		_domino_noted = true
+		_note("dominoes box laid on island %d" % (shell.travel.history.current_index() if is_instance_valid(shell) and shell.travel != null else -1))
 	# la-cama: the rest keeper, stepped the same way while a bot lies in the family's bed (no other rule
 	# rests, so every other stay steps as before).
 	_step_bed_rest(delta)
@@ -4621,7 +4657,14 @@ func _at_sea() -> void:
 		_note("sea: leaks took %.0f in all" % leaking_s)
 	dt = LAND_STEP_S
 	if is_instance_valid(crossing):
-		_note("crossing ended at %.0f%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else ""])
+		# la-corriente: the drift it ended with, and whether the Stream or a current carried it past.
+		var drifted: String = ""
+		if CrossingDrift.cap_of(crossing.route) > 0.0:
+			drifted = ", drift %.1f%s%s" % [crossing.drift.offset_tiles, " in the Stream" if crossing.in_stream else "", ", carried past" if crossing.drift.overshot(crossing.route) else ""]
+		# el-fardo: a bale drifted past (the bot leaves it).
+		var bale_piece: int = CrossingFardo.piece(crossing.tuning)
+		var bale: String = ", bale adrift" if bale_piece >= 0 and crossing.plan != null and crossing.plan.find_piece(bale_piece) >= 0 else ""
+		_note("crossing ended at %.0f%s%s%s" % [crossing.integrity.value, " broken" if crossing.integrity.broken else "", drifted, bale])
 
 
 # After a crossing: the island keeper travels on a deferred call.
@@ -4761,6 +4804,9 @@ func _ride(crossing: Crossing) -> void:
 		for index: int in crossing.plan.events.size():
 			var beat := crossing.plan.events[index] as CrossingBeat
 			if beat.kind != CrossingBeat.Kind.FLOTSAM or crossing.taken.has(index) or not crossing.beat_on_sea(beat) or free.is_empty():
+				continue
+			# el-fardo: the bale is a choice the bot leaves; it is not taught the smugglers who come for it.
+			if crossing.tuning.flotsam_piece(beat.extra) == crossing.fardo.tuning.item_id:
 				continue
 			var at: Vector2 = crossing.beat_center(beat)
 			var deck: Rect2 = crossing.deck_rect()

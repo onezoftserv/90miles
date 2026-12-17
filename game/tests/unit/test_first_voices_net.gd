@@ -51,7 +51,12 @@ func test_the_client_sees_him_and_the_favour_is_shared() -> void:
 	host.island.with_creatures = false
 	host.travel.travel(COAST)
 	assert_true(await shells.wait(func() -> bool: return _on_island(papo, 2)), "both on the coast cay")
-	assert_null(_ramon(papo.session), "nobody on the coast cay")
+	# las-botellas, 2026-12-16: the coast cay's new wall slogan changed its island hash, so seed 7
+	# now rolls his cove (la-caleta, 40%): there he stands by La Esperanza II, nowhere else on it.
+	if IslandRoutes.offered_ids(ChainVariants.layout_on(papo.session)).has(&"esperanza_ii"):
+		assert_not_null(_ramon(papo.session), "on the coast cay only by his rolled cove")
+	else:
+		assert_null(_ramon(papo.session), "nobody on the coast cay")
 	host.travel.travel(REEF)
 	assert_true(await shells.wait(func() -> bool: return _on_island(papo, 3) and _ramon(papo.session) != null), "the client sees him on the first reef")
 	var on_host := _ramon(host.session)

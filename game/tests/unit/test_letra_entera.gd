@@ -70,6 +70,7 @@ func test_every_line_the_crossing_row_shows_fits_two_rows() -> void:
 	_lines_of(TrollTuning.standard(), ["bite", "landed", "snapped", "got_away"], "troll", lists)
 	_lines_of(OverboardTuning.standard(), ["dropped", "sank"], "overboard", lists)
 	_lines_of(BottleTuning.standard(), ["fished"], "bottle", lists)
+	_lines_of(FardoTuning.standard(), ["sight_line", "taken_line"], "fardo", lists)
 	_lines_of(RaftBaseTuning.standard(), ["sea_doused", "sea_eaten"], "stove", lists)
 	assert_gt(lists.size(), 20, "the lists were found")
 	for key: String in lists:

@@ -17,6 +17,8 @@ extends Interactable
 ## el-bote-amarrado: a carrier whose freeing is a tie against the hurricane (RouteData.storm_tie: the
 ## family's boat) offers it only while the island's hurricane's ties are open; the host ties it
 ## through IslandRoutes.tie_against_storm, which reads the window again on the host's sky.
+## la-chalupa: a carrier with a guard radius (RouteData.guard_radius_tiles: the guard's dinghy) is not
+## offered while a shore soldier stands within it (`guarded`), on every peer from the soldiers' places.
 
 const SIGHTING_GROUP: StringName = &"route_sightings"
 ## The node's name under the session: "Sighting_" and the route id.
@@ -187,13 +189,16 @@ func _apply_stage() -> void:
 ## papo: a repair's freeing hold (the wreck's bailing) is shorter while a companion who mends faster
 ## stands near the carrier; los-remos: so is a care step's own hold on such a carrier (the rowboat's
 ## oars). Every other hold is the stage's own (the wreck's nails keep their short hold).
+## la-trocha-y-el-alicate: such a hold is also shorter with pliers in the carrier's hand (ToolVerbs'
+## repair share), unless the stage's own tool verb already set it (the almendrón's shaft).
 func hold_time_for(by: Node) -> float:
 	var seconds: float = super(by)
 	if route == null or not route.care_is_repair or spurned:
 		return seconds
 	var stage_now: Stage = stage()
 	if stage_now == Stage.FREE or (stage_now == Stage.FEED and route.care_hold_at(fed) > 0.0):
-		return seconds / CompanionSkill.repair_factor_at(self)
+		var share: float = 1.0 if tool_verb_for(by) != null else ToolVerbs.repair_share(by)
+		return seconds * share / CompanionSkill.repair_factor_at(self)
 	return seconds
 
 
@@ -211,10 +216,29 @@ func _refresh() -> void:
 	var now: bool = showing(route, climate) and not gone
 	# el-bote-amarrado: a carrier tied against the hurricane offers its tie only while the hurricane's
 	# ties are open on this peer; it still shows (moored loose) before and after.
-	enabled = now and not (route != null and route.storm_tie and stage() == Stage.FREE and not _storm_tie_open())
+	# la-chalupa: a guarded carrier (the guard's dinghy) is not offered while a soldier stands by it.
+	enabled = now and not (route != null and route.storm_tie and stage() == Stage.FREE and not _storm_tie_open()) and not guarded()
 	if now != _shown:
 		_shown = now
 		queue_redraw()
+
+
+## la-chalupa (escape-routes "Steal the guard's dinghy"): whether a shore soldier of this carrier's session
+## stands within its route's guard radius (RouteData.guard_radius_tiles; never with none). Read from the
+## soldiers' synced places, as the captive's "Soltar" handle reads them, so every peer agrees; disabling
+## the carrier stops a hold under way.
+func guarded() -> bool:
+	if route == null or route.guard_radius_tiles <= 0.0 or not is_inside_tree():
+		return false
+	var session := CoopSession.of(self)
+	var reach_px: float = route.guard_radius_tiles * CreatureNav.TILE + 0.000001
+	for node: Node in get_tree().get_nodes_in_group(FreeHandle.SOLDIER_GROUP):
+		var soldier := node as Node2D
+		if soldier == null or soldier.is_queued_for_deletion() or CoopSession.of(soldier) != session:
+			continue
+		if soldier.global_position.distance_to(global_position) <= reach_px:
+			return true
+	return false
 
 
 # el-bote-amarrado: the island's hurricane lets a storm tie be made now on this peer.

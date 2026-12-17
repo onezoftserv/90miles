@@ -14,7 +14,8 @@ const MAX_CHARACTERS: int = 120
 ## el-manglar: and the mended skiff (`esquife`).
 ## los-remos: and the lighthouse keeper's rowboat (`bote_remos`). el-bote-amarrado: and the storm key
 ## family's boat (`bote_familia`).
-const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"tabla", &"almendron", &"esperanza_ii", &"esperanza_nasas", &"esquife", &"bote_remos", &"bote_familia", &"other"]
+## la-chalupa: and the guard's dinghy (`chalupa`).
+const STATES: Array[StringName] = [&"raft", &"binoculars_swim", &"tarp_sail", &"gulf_stream", &"fishing_boat", &"wreck_repair", &"dolphins", &"turtle", &"tabla", &"almendron", &"esperanza_ii", &"esperanza_nasas", &"esquife", &"bote_remos", &"bote_familia", &"chalupa", &"other"]
 const SWEARS: Array[String] = ["coño", "cojones", "carajo", "pinga", "mierda", "singao", "cabrón", "me cago"]
 
 var _lines: DeathLines

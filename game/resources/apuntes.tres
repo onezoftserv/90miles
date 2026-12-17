@@ -378,13 +378,42 @@ away_states = Array[StringName]([&"AWAY", &"HORIZON"])
 needs_unspotted = true
 sight_tiles = 18.0
 
+[sub_resource type="Resource" id="Apunte_pajarito"]
+script = ExtResource("2_row")
+creature_id = &"pajarito"
+text_es = "El pajarito llega de madrugada, lejos de la costa, y se duerme en el remo. Con cualquier ruido se va: si lo quieres ahí, la boca cerrada."
+text_en = "The little bird comes at dawn, far from the coast, and falls asleep on the oar. Any noise sends it off: if you want it there, keep your mouth shut."
+
+[sub_resource type="Resource" id="Apunte_pajaro_bobo"]
+script = ExtResource("2_row")
+creature_id = &"pajaro_bobo"
+text_es = "El pájaro bobo se sube sin pedir permiso y no le tiene miedo a nadie. Lo único que lo bota de la balsa es la turbonada."
+text_en = "The booby climbs aboard without asking and fears nobody. The only thing that gets it off the raft is the squall."
+
+[sub_resource type="Resource" id="Apunte_rata"]
+script = ExtResource("2_row")
+creature_id = &"rata"
+text_es = "El ratón del barco va derecho a la comida que dejaste tirá cerca del casco. Si lo veo arrimarse a algo de comer, le viro el caldero arriba."
+text_en = "The ship rat goes straight for food left lying near the hull. If I see one sidle up to something to eat, the pot goes over it."
+perk = 1
+perk_es = "Marca al ratón en cuanto va por la comida."
+perk_en = "Marks a rat the moment it goes for the food."
+aware_states = Array[StringName]([&"STEAL", &"PINCH", &"CHASE"])
+mark_states = Array[StringName]([&"SEEK", &"CHASE"])
+
+[sub_resource type="Resource" id="Apunte_galleguito"]
+script = ExtResource("2_row")
+creature_id = &"galleguito"
+text_es = "El galleguito escoge la cabeza del que más comida carga y le cobra de lo que lleve suelto. Lo que va amarrado en la jaba, ni lo mira."
+text_en = "The laughing gull picks the head of whoever carries the most food and takes its toll from what they carry loose. What's tied up in a bundle it won't even look at."
+
 [resource]
 script = ExtResource("1_table")
 watch_s = 10.0
 sight_tiles = 9.0
 max_in_use = 3
 still_px_per_s = 2.0
-rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro"), SubResource("Apunte_tiburon_toro"), SubResource("Apunte_pez_leon"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado"), SubResource("Apunte_lancha_de_las_seis"), SubResource("Apunte_jet_ski"), SubResource("Apunte_remora"), SubResource("Apunte_medusas"), SubResource("Apunte_agujon"), SubResource("Apunte_cornuda"), SubResource("Apunte_cachalote")])
+rows = Array[ExtResource("2_row")]([SubResource("Apunte_land_crab"), SubResource("Apunte_raid_crab"), SubResource("Apunte_crab_nest"), SubResource("Apunte_reef_shark"), SubResource("Apunte_seagull"), SubResource("Apunte_gull_colony"), SubResource("Apunte_hutia"), SubResource("Apunte_stray_dog"), SubResource("Apunte_fisherman_dog"), SubResource("Apunte_patrol_boat"), SubResource("Apunte_shore_soldier"), SubResource("Apunte_morena"), SubResource("Apunte_el_tigre"), SubResource("Apunte_el_viejo"), SubResource("Apunte_aguaviva"), SubResource("Apunte_picua"), SubResource("Apunte_erizos"), SubResource("Apunte_hormigas"), SubResource("Apunte_raya"), SubResource("Apunte_mosquitos"), SubResource("Apunte_jejenes"), SubResource("Apunte_manzanillo"), SubResource("Apunte_serpiente"), SubResource("Apunte_boa"), SubResource("Apunte_el_ciclon"), SubResource("Apunte_alacran"), SubResource("Apunte_iguana"), SubResource("Apunte_perro_jibaro"), SubResource("Apunte_tiburon_toro"), SubResource("Apunte_pez_leon"), SubResource("Apunte_pelican"), SubResource("Apunte_rabihorcado"), SubResource("Apunte_lancha_de_las_seis"), SubResource("Apunte_jet_ski"), SubResource("Apunte_remora"), SubResource("Apunte_medusas"), SubResource("Apunte_agujon"), SubResource("Apunte_cornuda"), SubResource("Apunte_cachalote"), SubResource("Apunte_rata"), SubResource("Apunte_pajarito"), SubResource("Apunte_pajaro_bobo"), SubResource("Apunte_galleguito")])
 bar_size = Vector2(12, 2)
 bar_lift_px = 20.0
 bar_back = Color(0.133, 0.125, 0.204, 1)

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="1_condition"]
+[ext_resource type="Script" path="res://scripts/data/item_data.gd" id="2_item"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/dominoes.png" id="icon"]
+
+[sub_resource type="Resource" id="Condition_night"]
+script = ExtResource("1_condition")
+kind = 25
+scope = 0
+phase = 3
+
+[sub_resource type="Resource" id="Condition_fire"]
+script = ExtResource("1_condition")
+kind = 34
+scope = 0
+radius_tiles = 2.0
+
+[sub_resource type="Resource" id="Use_deal"]
+script = ExtResource("3_use")
+action = 20
+time_s = 2.0
+spends_use = false
+conditions = Array[ExtResource("1_condition")]([SubResource("Condition_night"), SubResource("Condition_fire")])
+
+[resource]
+script = ExtResource("2_item")
+sprite = ExtResource("icon")
+description_es = "Una caja de madera con un dominó doble nueve adentro, como se juega en Cuba: diez fichas pa' cada uno, y el que se pegue primero, gana. De noche, al lado de la candela y con alguien con quién jugar, la noche se va volando y el ánimo se va pa' las nubes. Eso sí: el que juega no duerme, y lo que se quede destapa'o es de los cangrejos."
+description_en = "A wooden box with a double-nine set inside, the way dominoes are played in Cuba: ten tiles each, and whoever goes out first wins. At night, by the fire and with someone to play with, the night flies by and spirits soar. Just know: whoever plays doesn't sleep, and whatever's left uncovered belongs to the crabs."
+category = 6
+weight = 1.0
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_deal")])
+id = &"dominoes"
+name_es = "Dominó"
+name_en = "Dominoes"

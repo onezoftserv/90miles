@@ -632,7 +632,7 @@ Every whole-party capture on an island SHALL play `la_captura` on every peer. Ro
 - **THEN** the client sees the scene from its current line, stays out of play, and lands with the party
 
 ### Requirement: Persuasion check
-The host SHALL decide `la_captura` by one check: it passes when a captured, standing player has the Maestro or Médico background and morale 60 or more, and then that player's plea is shown. A player with no background never passes. A party that used the almendrón and fails gets the car variant (escape-routes "Almendrón capture"). With 1 player, only that player is checked.
+The host SHALL decide `la_captura` by one check: it passes when a captured, standing player has the Maestro or Médico background and morale 60 or more, and then that player's plea is shown. A player with no background never passes. A party that used the almendrón and fails gets the car variant (escape-routes "Almendrón capture"). In a run that stole a guard's dinghy a check that passes still shows the plea but releases nobody (guardacostas-stealth "Rodríguez remembers the dinghy"). With 1 player, only that player is checked.
 
 #### Scenario: No background, no way out
 - **GIVEN** a solo player with no background and morale 90
@@ -648,6 +648,11 @@ The host SHALL decide `la_captura` by one check: it passes when a captured, stan
 - **GIVEN** a solo run that crossed in the almendrón, whose player is captured with the check failing
 - **WHEN** the scene plays
 - **THEN** the car variant's lines play and `almendron_hundido` is set
+
+#### Scenario: The plea after the dinghy
+- **GIVEN** a solo Maestro with morale 80 in a run that stole a guard's dinghy
+- **WHEN** they are captured
+- **THEN** the check passes and the Maestro's plea is shown, but the party is sent back as when it fails
 
 ### Requirement: Release at the next island
 When the check passes, the party SHALL land on the next island its current island leads to, on the landing cells within 5 tiles of each other, keeping every item and meter, with no vessel beached. Downed players taken along stand at 30 health. That island counts as reached. When no island follows the current one (the journey's last island), the party SHALL instead be set down on the current island's landing cells, keeping every item and meter, with the island's patrol standing off as after any capture, and the run goes on; a second capture on that visit is el-acta's. The same holds for every outcome that releases the party (Marisol's, the letter's). With 1 player, they land alone on the first landing cell.
@@ -1125,3 +1130,180 @@ The patrol boat's first-sighting line SHALL teach what the boat watches by day: 
 - **GIVEN** the shipped shore soldier and patrol boat
 - **WHEN** the soldier's hint is read
 - **THEN** it begins "No le ganas corriendo" and names the tracks, and the soldier's chase speed (6.5 tiles/s) is above the run (6)
+
+### Requirement: A boat that passes by loops with the day
+A patrol whose data marks it as passing by (`passes_by`) SHALL loop with the day instead of its own period. Its loop lasts one day (720 s) whatever the Experiencia level, and its clock is the time since its pass hour (`pass_at_s` seconds after dawn). From that hour it is on the horizon for its warning, then makes one lap in sight, then stays out of sight until the same hour the next day. When the island is entered, or a squall that kept it in port lifts, during its lap, it stays out of sight until that lap would have ended, so it never comes into sight without its warning. While out of sight it SHALL see no launch at any hour. With exactly 1 player nothing differs.
+
+#### Scenario: Away all day, on the horizon at its hour
+- **GIVEN** a boat that passes by at dawn (`pass_at_s` 0) with a 15 s warning and a 45 s lap
+- **WHEN** the day's clock reads 14:00, then 06:00, then 06:00 and 20 s, then 07:00
+- **THEN** it is out of sight, then on the horizon, then on its lap, then out of sight again, and the next horizon warning comes at the next 06:00
+
+#### Scenario: Landing in the middle of a pass
+- **GIVEN** a party that lands while the boat's pass is under way
+- **WHEN** the rest of that pass's time runs
+- **THEN** the boat stays out of sight, and it comes onto the horizon at the next pass hour
+
+#### Scenario: Away, it sees no launch
+- **GIVEN** a solo run at 14:00 on an island whose only boat passes by and is out of sight
+- **WHEN** the player asks to launch the built raft
+- **THEN** the launch is not seen
+
+### Requirement: A boat that passes by never stops
+A boat that passes by SHALL never alert. A spot of a player, a swimmer seen in the water, smoke, a noise or a seen launch is a report: the boat stays on its lap, with no lock, search, chase, dock or squad. At most once a pass, a report moves the boat's alert serial (its loudhailer calls one of its give-up lines) and sets the run flag its data names (`report_flag`) on the host, so every peer reads the flag's line once. In sight it sees a launch as any patrol boat does, and its searchlight is on in the phases its data lists.
+
+#### Scenario: Seen, it goes on
+- **GIVEN** a boat on its lap and a player who is not hidden in its beam
+- **WHEN** the player's spot meter fills
+- **THEN** the boat is still on its lap with nobody locked, its alert serial moved by one, and the run flag of its report is set
+
+#### Scenario: One report a pass
+- **GIVEN** a boat that already reported a player in this pass
+- **WHEN** it sees a swimmer and then smoke during the same pass
+- **THEN** its alert serial does not move again, and on its next pass a new sighting is reported again
+
+### Requirement: The six o'clock launch
+Every lighthouse key, standard or dark, SHALL have one boat that passes by: `lancha_de_las_seis`, drawn and heard as the patrol boat, whatever the party's size. It passes at dawn (06:00) and is on the horizon for 15 s. It then makes a 45 s lap 4 tiles off the island, with its searchlight on at dawn (60° wide, 10 tiles long, sweeping over 120°). By day it sees a swimmer within 6 tiles and a fire within 6 tiles of the shore. Its report sets `lancha_seis_aviso`. It has no squad, no chase, no vigilance and no stand-off, and does not fall for flares. A player under a roof, or crouched in the scrub, is hidden from it as from any patrol. No other island has it, and every other island's patrol boats are as before.
+
+#### Scenario: Solo, the pass at dawn
+- **GIVEN** exactly one offline player on a lighthouse key at 05:50
+- **WHEN** the clock passes 06:00
+- **THEN** the six o'clock launch shows on the horizon, then laps the island with its light on, and is out of sight again by 07:00
+
+#### Scenario: Solo, seen on the beach
+- **GIVEN** exactly one offline player standing on the beach at dawn in the launch's beam, not hidden
+- **WHEN** the beam stays on them for 2 s
+- **THEN** the launch calls its report on the loudhailer and goes on round the island, and the player reads the line of `lancha_seis_aviso`
+
+#### Scenario: Solo, under the keeper's roof
+- **GIVEN** exactly one offline player under the keeper's house roof at dawn
+- **WHEN** the launch's beam passes over the house
+- **THEN** nothing is reported and the run flag stays unset
+
+#### Scenario: Every peer sees it pass
+- **GIVEN** a host and a client on a lighthouse key at dawn
+- **WHEN** the launch makes its pass and reports the host's player
+- **THEN** the client sees the boat on its lap where the host's is, and reads the report's line once
+
+### Requirement: The guard sees the cliff fire
+The coast guard SHALL see a beacon (escape-routes "The cliff fire calls the fishing boat") once beacons have burned 20 s of the night in all on an island. Night seconds count while at least one burns, and a beacon put out keeps its seconds. The host then sets the run flag `candela_farallon_vista`, once a stay; every player reads its line once. The party's next launch SHALL meet the cutter as after a passing boat's report, and spend the flag. Solo: the one player reads it and meets the cutter.
+
+#### Scenario: Solo, burned into the night
+- **GIVEN** exactly one offline player on a rocky key with a beacon lit at 19:50
+- **WHEN** the clock reaches 20:40, twenty seconds into the night
+- **THEN** the run flag `candela_farallon_vista` is set, the player reads "Esa candela en el farallón se ve desde Cayo Hueso…" once, and their next launch meets the cutter and clears the flag
+
+#### Scenario: Hailed before the guard sees it
+- **GIVEN** the same player with a beacon lit at 19:50
+- **WHEN** they hail the fishing boat at 20:15 and it carries them off
+- **THEN** no flag is set and the crossing has no cutter its act does not list
+
+#### Scenario: A beacon by day
+- **GIVEN** a beacon burning from 08:00 to 18:00
+- **WHEN** the day ends
+- **THEN** no flag is set
+
+#### Scenario: Put out and lit again
+- **GIVEN** a beacon that burned 15 s of the night and was put out
+- **WHEN** another beacon burns 5 s more of the same night
+- **THEN** the flag is set
+
+### Requirement: The guard busy at someone else's fire
+While the squad of a boat that docked for someone else's signal fire (island-generation "Someone else's signal fire": the boat raised its alert for that fire's smoke) is out, from the dock to the moment the dinghy is back aboard (rowing in, searching, rowing out), the guard SHALL watch the point and not the sea: no boat of the island sees a launch at a point more than 12 tiles (data) from the fire, by day or by night, whatever "Launch in view" says. A launch within 12 tiles of the fire is seen as that rule says. It holds whether the fire still burns or not once the boat has docked for it, and ends with the squad back aboard; a squad out for any other cause (another fire, a spot, a launch, a sweep, a flare) opens no such window. The launch prompt's warning, the objective row and the stay clock read the same rule. Every player on the island reads when it starts («La guardia viene a registrar la candela. Mientras buscan allá, nadie mira el mar.») and when it ends («La guardia volvió a la lancha: ya miran el mar otra vez.»). The soldiers ashore are not blinded: they see, chase and capture by their own rules, and the boat's own light and water rule are as they were. A fire still burning when the squad has gone is smoke again on the boat's next lap, as any fire is, and a new dock for it opens a new window. Solo: the lone player launches alone in the window by the same rule.
+
+#### Scenario: Solo launch while they search the point
+- **GIVEN** a 1-player run, offline, on the coast cay at 14:00 in calm weather, a built raft 40 tiles from the signal fire, and a patrol boat docked for the fire with its squad ashore
+- **WHEN** the player asks to launch the raft
+- **THEN** the launch is not seen and the raft route starts
+
+#### Scenario: Too near the fire
+- **GIVEN** the same run with the raft 8 tiles from the fire
+- **WHEN** the player asks to launch
+- **THEN** the launch is seen as "Launch in view" says
+
+#### Scenario: The squad back aboard
+- **GIVEN** the same run after the squad's dinghy is back aboard the boat
+- **WHEN** the player asks to launch at 14:00
+- **THEN** the launch is seen, and the player has read that the guard watches the sea again
+
+#### Scenario: Another cause opens nothing
+- **GIVEN** the same island with the signal fire burning and a boat docked for the player's own fire by the raft
+- **WHEN** the player asks to launch 40 tiles from the signal fire
+- **THEN** the launch is seen
+
+### Requirement: A boat whose dinghy was stolen
+When players steal a squad's dinghy (escape-routes "Steal the guard's dinghy"), the host SHALL leave its boat without it for the rest of the stay: the boat's synced `dinghy_stolen` is set, so no peer draws that dinghy again; its squad, if still searching, heads back to the landing at once with its leaving call; once every soldier is back there they go aboard with no row (the soldiers leave the island as at any row-out, and a captive still sitting on the landing is taken as at any row-out), and the boat resumes its lap where it stopped. Until the island is left, that boat SHALL land no squad again: an alert on land, smoke, a seen launch or the vigilance's sweep does not dock it (its light, its chase at sea and its other boats' squads are unchanged). Solo: the same with the one player gone in the dinghy, or still on the island.
+
+#### Scenario: The squad comes back to nothing
+- **GIVEN** a host and a client, the client's player gone in the stolen dinghy and the host's player still on the island, the squad searching inland
+- **WHEN** the dinghy leaves
+- **THEN** the squad heads back to the landing, no peer draws the dinghy, and once the soldiers are back they are gone and the boat is on its lap
+
+#### Scenario: No second landing
+- **GIVEN** a boat whose dinghy was stolen this stay, back on its lap, and a fire lit within its smoke distance
+- **WHEN** it sees the smoke
+- **THEN** it alerts but docks no squad
+
+#### Scenario: Solo, nobody left behind
+- **GIVEN** one offline player who stole the dinghy
+- **WHEN** the dinghy leaves
+- **THEN** the boat's dinghy is stolen and its squad heads back, and the island is left as after any route
+
+### Requirement: Rodríguez remembers the dinghy
+In every capture scene of a run that stole a dinghy (the run flag `set_piece:patrol_dinghy:robada`), Rodríguez SHALL open with the dinghy instead of the first or second-capture opening, in the singular or the plural as any line: «¿Tú no eres el de la chalupa? Esa chalupa 'taba a mi nombre. Todavía 'toy llenando el informe.», with the act's formal note «Se hace constar la sustracción de una embarcación auxiliar propiedad del Estado.» A persuasion check that passes SHALL then not release the party: the pleading player's plea is shown, and Rodríguez answers «Muy bonito to' lo que dices, pero la chalupa no me la devuelve nadie. Pa'trás, pa'l cayo de antes.» and the scene ends as a failed check does (the return to the previous island, the confiscation); a party that crossed in the almendrón gets the car variant instead, as a failed check does. The scene's other ways out are unchanged and still release the party: Marisol's opening, a second acta on one visit, and Caridad's letter (el-trato), which now also plays for a party whose plea the dinghy spoiled. Solo: one player hears it in the singular.
+
+#### Scenario: Solo, remembered
+- **GIVEN** a solo player with no background in a run that stole a dinghy
+- **WHEN** they are captured
+- **THEN** the scene opens with the dinghy line in the singular and ends with the return to the previous island
+
+#### Scenario: No plea after the dinghy
+- **GIVEN** a solo Médico with morale 70 in a run that stole a dinghy
+- **WHEN** they are captured
+- **THEN** the Médico's plea is shown, Rodríguez refuses it with the dinghy, and the player restarts the previous island
+
+#### Scenario: The letter still holds
+- **GIVEN** a solo Médico with morale 70 carrying Caridad's letter, in a run that stole a dinghy, the letter's deal unspent
+- **WHEN** they are captured
+- **THEN** Rodríguez lets them go for the letter
+
+#### Scenario: A second acta still holds
+- **GIVEN** a solo Médico with morale 70 in a run that stole a dinghy, restarted on an island by a capture with no crossing since
+- **WHEN** they are captured again there
+- **THEN** the staying outcome plays (Rodríguez will not sign two actas so close together) and the player stands on that island in play
+
+### Requirement: A boat at anchor
+A patrol boat SHALL have an `ANCHORED` state (appended to its states), in sight and not an alert. Anchored, the boat holds its place and facing, its loop clock does not run, it starts no sweep and it keeps no water watch; its light follows its phases as ever. Smoke, noise, a seen launch and its crew's alarm SHALL first weigh the anchor (the boat back on its lap at its stopped clock, its crew aboard at once) and then be answered exactly as on the lap. A squall sends it to port as from any state. When the anchor is weighed with no alert, the boat resumes its lap where it stopped. The danger music reads an anchored boat as one on its lap; its motor's swell is silent. Solo: the same.
+
+#### Scenario: The clock stands still
+- **GIVEN** a boat anchored at lap time 40 s
+- **WHEN** 60 s pass with nothing waking it
+- **THEN** it has not moved and, weighed at dusk, it resumes its lap at lap time 40 s
+
+#### Scenario: A launch wakes it
+- **GIVEN** an anchored boat and a player who launches a raft from its island by day
+- **WHEN** the launch is seen
+- **THEN** the boat is no longer anchored and answers the launch as a boat on its lap does
+
+#### Scenario: No water watch
+- **GIVEN** an anchored boat and a swimmer in deep water 3 tiles from it, more than 3.5 tiles from every swimmer of its crew
+- **WHEN** a step passes
+- **THEN** the boat does not spot them
+
+### Requirement: The crew in the water sees
+While the boat is anchored, its crew (its squad's size) SHALL swim in circles round it as the host laid them (island-generation "The patrol that stops"). Every step, the host SHALL treat as seen every living player on the island who is not a captive, not hidden (not crouched in cover, not under water) and within 3.5 tiles of a swimmer. The first player seen ends the anchor (the crew aboard at once) and is spotted by the boat with cause `crew`, answered as any spot: a swimmer in deep water is chased and hauled, a player ashore brings the squad or the lock. Every player on the island reads the swimmer's shout «¡Capitán, hay un individuo en el agua!». The crew sees nothing more once the anchor is over. Solo: the one player can be seen the same way.
+
+#### Scenario: Solo, seen at the stern
+- **GIVEN** one offline player swimming at the surface 1 tile from a swimmer of the anchored boat
+- **WHEN** a step passes
+- **THEN** the anchor is over, the boat chases them and they read the shout
+
+#### Scenario: Under water, unseen
+- **GIVEN** a player diving 1 tile from a swimmer
+- **WHEN** a step passes
+- **THEN** they are not seen and the boat stays anchored
+
+#### Scenario: Hidden ashore
+- **GIVEN** a player crouched in cover on the beach 2 tiles from a swimmer
+- **WHEN** a step passes
+- **THEN** they are not seen

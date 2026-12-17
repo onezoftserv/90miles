@@ -13,6 +13,7 @@ chance = 0.6
 
 [sub_resource type="Resource" id="Resource_patrol"]
 script = ExtResource("3_patrol")
+motor_sound_id = &"jetski_motor"
 route_period_s = 90.0
 dice_stream = &"jet_ski"
 horizon_warning_s = 10.0

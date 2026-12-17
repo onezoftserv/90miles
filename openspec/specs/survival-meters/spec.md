@@ -1283,3 +1283,138 @@ Each status row in the meters window SHALL show a 7×7 icon beside its word: Ins
 - **GIVEN** a solo player, offline, stung by a man o' war, poisoned by bad food and burnt by the guao
 - **WHEN** the meters window is drawn
 - **THEN** the Picao, Envenenao and Quemao rows each show their icon in the row's colour
+
+### Requirement: A day in the family's bed
+A player SHALL be able to lie down in a bed (`docs/ISLANDS.md` §7, the family house: "a bed (costs a day, restores everything)") by holding interact on it for 1 s, at any hour, while they are alive, on their feet, free and on the island. The host lies them down unless the island's hurricane is warned or blowing (they read "Con el ciclón encima no se acuesta nadie."; "Nobody lies down with the hurricane on top of us."), a raid is warned or marching or a patrol's squad is out (the night's line), or their thirst is empty (the night's line). Any number of players MAY lie in the same bed. A player in the bed sleeps until they have slept a whole day in it: `day_s` (720) seconds of the island's clock, the same hour the next day. The host counts those seconds, and they add up over the stay when the player gets up and lies down again. While a player lies in a bed, their thirst and hunger SHALL not fall and an empty thirst or hunger SHALL do them no harm; the other meters run as they would. A player in the bed wakes at once on their own press or intent, on a hit, and with every other sleeper when a raid is warned or a patrol's squad lands. Neither dawn, nor dusk, nor a fire going out, nor an empty meter gets them up. When a player has slept the whole day, the host SHALL get them up and restore them: health to their maximum health, thirst, hunger and energy to full, morale to its ceiling, heat to 0, no sunstroke, no wetness, and no status or course on their body (bleeding, burning, poison, paralysis, slowness, stings, sunburn, visions, soaking, the raw-water sickness and any harm still to come from what they ate or drank); they read "Dormiste un día entero en la cama de la familia. Te levantas nuevecito." ("You slept a whole day in the family's bed. You get up good as new."), and the count starts again from 0. The maximum health, the morale ceiling and its luto, keepsakes, promises and items are not changed. A player who gets up before the day is out gets nothing yet. A rule that speaks of the party holds for a party of one: a lone player sleeps the day in the bed alone.
+
+#### Scenario: Solo, a day in the bed
+- **GIVEN** one offline player on the storm key after the hurricane has passed, with health 40 of 100, thirst 30, hunger 20, energy 10, bleeding and sunburnt
+- **WHEN** they hold interact on the family's bed for 1 s and nothing wakes them
+- **THEN** they lie in it, and when 720 s of the island's clock have passed they get up with health 100, thirst, hunger and energy full, no bleeding and no sunburn, and read "Dormiste un día entero en la cama de la familia. Te levantas nuevecito."
+
+#### Scenario: Cared for through the day
+- **GIVEN** one offline player with thirst 5 and hunger 0 lying in the family's bed
+- **WHEN** 600 s of the clock pass
+- **THEN** their thirst is still 5, their hunger 0, their health has not fallen, and they are still asleep
+
+#### Scenario: Not with the hurricane on top of us
+- **GIVEN** one offline player in the family's house while the hurricane is warned
+- **WHEN** they hold interact on the bed for 1 s
+- **THEN** they stay up and read "Con el ciclón encima no se acuesta nadie."; the same holds while it blows, and after it has passed the same hold lies them down
+
+#### Scenario: Up before the day is out
+- **GIVEN** one offline player who has slept 300 s of the clock in the bed
+- **WHEN** they press a button
+- **THEN** they get up with nothing restored; lying down again, they get up restored when 420 s more have passed
+
+#### Scenario: Grief is not slept off
+- **GIVEN** one offline player whose morale ceiling luto has lowered to 70 and whose maximum health is 90
+- **WHEN** they have slept a whole day in the bed
+- **THEN** their morale is 70 and their health 90, and the luto and the lower maximum stay
+
+#### Scenario: A raid gets everyone up
+- **GIVEN** one offline player asleep in the bed
+- **WHEN** the island's raid is warned
+- **THEN** they wake at once, read the night's raid line, and cannot lie down again until the raid is over
+
+### Requirement: A night at the dominoes table
+When a player's *Jugar* use of the dominoes completes on the host (crafting-inventory "Dealing the dominoes"), the host SHALL seat a table round that player (the dealer) or tell the dealer why not, in this order: a game already at the table («Ya hay una partida en la mesa.»), the dealer in the water («En el agua no se juega dominó.»), a raid warned or marching or a patrol squad out («Con eso encima nadie se sienta a jugar.»), the dealer's thirst empty («Con esta sed no hay quien juegue.»), nobody to play with («Pa' jugar dominó hace falta con quién. Solo no se juega.»). A dealer who is not awake or cannot act is told nothing and nothing happens.
+
+Who sits: the dealer, then every other player within 3 tiles of the dealer who can act (alive, on their feet, free, on the island), is awake (not in a siesta, asleep or in a bed), stands still at that moment (no move, run or held interact), is on land and whose thirst is not empty, nearest first, up to four players at the table. When no other player sits, the nearest companion travelling with the party within 3 tiles that is alive, not frightened and not fled takes the seat (the solo alternative: a lone player plays with a companion); with neither, nobody to play with. Every player seated reads «¡A lavar las fichas! La noche es de dominó.»
+
+At the table a player's rest state is `DOMINO`: they stand still where they sat, and they count as asleep for the faster night (weather-daynight "The night goes faster while the party sleeps"). Nobody leaves mid-game: the game SHALL end for the whole table, everyone at it getting up at once, when anyone at it moves, runs, holds interact or presses a key («Alguien se paró de la mesa. Se acabó la partida.»), loses health by a hit (the same line), runs out of thirst (the same line), has no lit fire within `sleep_fire_radius_tiles` (5) («Se apagó la candela y ya no se ven las fichas. Se acabó la partida.»), or when a raid is warned or a patrol squad lands («¡Arriba to' el mundo, que viene algo!»). A companion who took the seat ends it the same way by dying, being frightened, fleeing, leaving the island or standing more than 5 tiles from where the game was dealt (the first line). The host counts the seconds of the night the table plays; a player at it gets none of the night's sleep counted.
+
+When the night phase ends the game ends. If it was played at least `full_night_s` (150 s) of the night, every player at the table gets Ánimo to its ceiling (100, or the luto's ceiling for a player who carries a death) and reads «¡Amaneció jugando dominó! El ánimo por las nubes... y los ojos, por el piso.»; no player at the table receives the full night's energy at that dawn, even one who slept `full_night_s` of the night before sitting down. A shorter game gives nothing: «Amaneció con la partida a medias.»
+
+At the dawn after a full game the host SHALL take, within 12 tiles of where the game was dealt, every loose food pick-up (an item with the food tag lying on the ground, all of its stack) and every food stack on an open bundle (a jaba spread open or a cooler with its lid up); a sealed bundle or closed cooler, lying or carried, the raft's locker, racks, pots and everything any player carries are left. Every player on the island reads «Mientras ustedes jugaban, los cangrejos se dieron banquete con to' lo que quedó destapa'o.» when anything was taken, else «Los cangrejos rondaron la mesa to' la noche, pero no encontraron na' destapa'o.» A game that broke up, or a shorter game, takes nothing. Every number is data (`domino_tuning.tres`, the rest's tuning).
+
+#### Scenario: Solo, a night with a companion
+- **GIVEN** one offline player at 22:00 by a lit fire with Ánimo 40 and energy 30, a companion 2 tiles away, a raw fish lying 6 tiles away and a sealed jaba with food in their bag
+- **WHEN** they use *Jugar* with the dominoes in hand and stay at the table until dawn
+- **THEN** they sat with the companion, the night ran 6 times faster, at dawn their Ánimo is 100, their energy got no night's sleep, the fish is gone, the jaba is untouched and they read the crabs' line
+
+#### Scenario: Solo, nobody to play with
+- **GIVEN** one offline player at night by a lit fire, with no companion
+- **WHEN** they use *Jugar*
+- **THEN** they stay on their feet and read «Pa' jugar dominó hace falta con quién. Solo no se juega.»
+
+#### Scenario: Nobody leaves mid-game
+- **GIVEN** two players at the table at night, the pace 6
+- **WHEN** one of them walks off
+- **THEN** both are on their feet, both read «Alguien se paró de la mesa. Se acabó la partida.», the pace is 1, and at dawn neither's Ánimo rises and nothing is taken
+
+#### Scenario: The fire dies
+- **GIVEN** one offline player at the table with a companion, the only lit fire 1 tile away
+- **WHEN** the fire goes out
+- **THEN** they are on their feet and read «Se apagó la candela y ya no se ven las fichas. Se acabó la partida.»
+
+#### Scenario: The companion leaves the table
+- **GIVEN** one offline player at the table with a companion
+- **WHEN** the companion stands 6 tiles from where the game was dealt
+- **THEN** the player is on their feet and reads «Alguien se paró de la mesa. Se acabó la partida.»
+
+#### Scenario: A short game
+- **GIVEN** one offline player who sat at the table with a companion at 03:00 (90 s of the night left)
+- **WHEN** dawn begins
+- **THEN** they are on their feet, read «Amaneció con la partida a medias.», their Ánimo has not risen and nothing is taken
+
+#### Scenario: Luto keeps its ceiling
+- **GIVEN** one offline player whose Ánimo ceiling is 70 for a death they carry, at the table with a companion for the whole night
+- **WHEN** dawn begins
+- **THEN** their Ánimo is 70
+
+#### Scenario: No sleep for the table
+- **GIVEN** one offline player who slept 150 s of the night by a fire, then got up and sat at the table with a companion for 150 s
+- **WHEN** dawn begins
+- **THEN** their Ánimo is at its ceiling and they receive no night's energy
+
+### Requirement: Burying a companion
+A living player who can act, on land and not captive, SHALL be able to hold interact at a companion's open grave for 2.5 s to dig a spadeful: one by hand, four with a tool that digs in hand (the shovel-oar), which loses one use. Each spadeful costs the digger 1.5 energy. The work SHALL stay in the ground between holds and add up whoever digs; at 12 the host SHALL lay the body in and close the grave: every living player within 5 tiles of it gains 15 Ánimo (never past their ceiling); a cross with an epitaph from the luto's epitaph pool stands on it with the cross aura, and reading it writes the cross's visit line as any cross does; the closed grave stays as a mound; a body that lay ashore is gone; the run gets the flag `set_piece:the_funeral:<companion id>_enterrado`; and every player on the island reads «<name> ya descansa bajo la arena.». Solo: a lone player digs it all and is the one within 5 tiles.
+
+#### Scenario: Solo, by hand
+- **GIVEN** one offline player with 60 energy and morale 40 at Marisol's open grave, nothing in hand
+- **WHEN** they hold interact twelve times
+- **THEN** the grave is closed, a cross stands on it, their energy is 42, their morale is 55 and they read «Marisol ya descansa bajo la arena.»
+
+#### Scenario: Solo, with the shovel
+- **GIVEN** the same player with the shovel-oar in hand
+- **WHEN** they hold interact three times
+- **THEN** the grave is closed, their energy is 55.5 and the shovel has three uses fewer
+
+#### Scenario: The work stays
+- **GIVEN** a grave with 5 spadefuls dug
+- **WHEN** the digger walks away and comes back an hour later
+- **THEN** it still holds 5, and seven more close it
+
+#### Scenario: Standing by
+- **GIVEN** two players 4 tiles from a grave as it closes and a third 7 tiles away
+- **WHEN** the twelfth spadeful goes in
+- **THEN** the two gain 15 Ánimo and the third does not
+
+#### Scenario: A body ashore goes into its grave
+- **GIVEN** Alfredo's body lying on the sand and his grave beside it
+- **WHEN** the grave closes
+- **THEN** his body is gone from the island
+
+### Requirement: Leaving a companion unburied
+An open grave SHALL cost the party 15 Ánimo once, whichever comes first. The gulls come 180 s of the island clock after the body came to the island, never at night (they wait for dawn): every living player on the island loses 15 and reads «Las gaviotas ya dan vueltas sobre <name>.», and they circle over the body until the grave is closed. A route that takes the last living players off the island while the grave is open and the gulls have not come costs every living player of the run 15, and each reads «<name> se quedó sin tumba allá atrás.». A capture that moves the party costs nothing. A grave closed after the gulls came still gives its 15. Solo: the one player carries it the same way.
+
+#### Scenario: Solo, the gulls
+- **GIVEN** one offline player with morale 50 and Marisol's body on the shore since 10:00, unburied
+- **WHEN** the clock reaches 16:00
+- **THEN** their morale is 35, the gulls circle over her and they read «Las gaviotas ya dan vueltas sobre Marisol.»
+
+#### Scenario: Not at night
+- **GIVEN** a body that came at 20:00 and is still unburied
+- **WHEN** the clock reaches 02:00
+- **THEN** no gulls came; at dawn they do
+
+#### Scenario: Solo, sailing away
+- **GIVEN** one offline player with morale 50 and an open grave whose gulls have not come
+- **WHEN** they launch the raft and leave the island
+- **THEN** their morale is 35 and they read «Marisol se quedó sin tumba allá atrás.»
+
+#### Scenario: Once
+- **GIVEN** a grave over which the gulls already circle
+- **WHEN** the party sails away from it
+- **THEN** nobody loses anything more

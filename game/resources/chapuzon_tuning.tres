@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ChapuzonTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/world/chapuzon_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+piece_id = &"patrol_stops"
+flag = &"set_piece:patrol_stops:anclada"
+robbed_flag = &"set_piece:patrol_stops:robada"
+latest_anchor_s = 240.0
+crew_radii_tiles = Array[float]([3.0, 2.5, 2.0])
+fallback_radius_tiles = 1.0
+crew_speed_tiles_s = 0.6
+crew_sight_tiles = 3.5
+stern_tiles = 2.5
+grab_tiles = 1.5
+hold_s = 2.0

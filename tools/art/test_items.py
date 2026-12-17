@@ -179,10 +179,22 @@ class TrackedRecipeTests(unittest.TestCase):
         # three-generation envelope (manila, tied with a cord), hand drawn, 131 -> 133.
         # 2026-12-16, la-nevera: the tourists' cooler, empty (lid up) and closed (latched), hand
         # drawn, 133 -> 135.
+        # 2026-12-16, las-botellas: the bottle of notes (green glass, a corked neck, a paper roll tied
+        # in red inside), hand drawn, 135 -> 136.
+        # 2026-12-16, el-milordo: the sugar (a brown paper cartucho heaped white) and the milordo (a
+        # white teacup with a blue band on its saucer), hand drawn, 136 -> 138.
+        # 2026-12-16, la-nevera-a-la-deriva: the can of beer (a tall gold can, a red band, the
+        # pull tab), hand drawn, 138 -> 139.
+        # 2026-12-16, la-chalupa: the patrol's logbook page (a torn-out ruled page under a green
+        # printed header, its bottom corner folded), hand drawn, 139 -> 140.
+        # 2026-12-16, el-domino: the dominoes (an open wooden box with two ivory tiles standing in
+        # it), hand drawn, 140 -> 141.
+        # 2026-12-16, el-fardo: the bale (a squat bundle in black plastic bound with tan tape),
+        # hand drawn, 141 -> 142.
         recipe = items.load_recipe()
         ids = [entry["id"] for entry in recipe["icons"]]
-        self.assertEqual(len(ids), 135)
-        self.assertEqual(len(set(ids)), 135)
+        self.assertEqual(len(ids), 142)
+        self.assertEqual(len(set(ids)), 142)
         for entry in recipe["icons"]:
             if "hand" in entry:
                 self.assertTrue((items.DEFAULT_FIXES / entry["hand"]).is_file(), entry["hand"])

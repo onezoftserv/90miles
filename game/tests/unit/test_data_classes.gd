@@ -36,7 +36,7 @@ const PART_CLASSES: Array[StringName] = [
 	&"BedData", &"BuildStageData", &"CareStepData", &"ChainRouteEntryData", &"ChainVariantData", &"ChoiceData", &"CompanionData", &"CompanionStatusData",
 	&"ConditionData", &"CreatureCounterData", &"CreatureSpawnRuleData", &"DialogueLineData",
 	&"DialogueStateData", &"EffectData", &"EndingRoleData", &"GeneratorData", &"GrabData", &"IslandGlyphData", &"IslandSignData", &"ItemUseData",
-	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"QuestData",
+	&"ModifierData", &"NpcHookData", &"NpcSpawnRuleData", &"ParajeRulesData", &"PatrolData", &"PryData", &"QuestData",
 	&"QuestStepData", &"RadioData", &"SpawnEntryData", &"StirData", &"TextEntryData",
 ]
 ## Scripts in DATA_DIR that are not data model classes: the two bases and the enum holder.
@@ -98,7 +98,8 @@ func test_data_folder_declares_exactly_the_model_classes() -> void:
 	# Re-pinned 2026-12-15 (el-apagon): 44 with GeneratorData.
 	# Re-pinned 2026-12-15 (la-cama): 45 with BedData.
 	# Re-pinned 2026-12-15 (la-onda-corta): 46 with RadioData.
-	assert_eq(_model_classes().size(), 46, "the data model has 46 classes")
+	# Re-pinned 2026-12-16 (la-trocha-y-el-alicate): 47 with PryData.
+	assert_eq(_model_classes().size(), 47, "the data model has 47 classes")
 	var expected: Array[StringName] = _model_classes()
 	expected.append_array(SUPPORT_CLASSES)
 	expected.sort_custom(_by_text)

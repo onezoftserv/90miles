@@ -979,12 +979,30 @@ A player SHALL be able to tie up to 4 whole inventory stacks into one inventory 
 - **THEN** the lighter is gone and the fish is still in the bundle
 
 ### Requirement: Freshness inside a bundle
-Food tied up in a sealed bundle SHALL keep spoiling per stack on the host's clock at `JabaTuning.spoil_factor` times the pace of food carried loose. The shipped factor is 1: a bundle keeps thieves out, not time.
+Food tied up in a sealed bundle SHALL keep spoiling per stack, on the host's clock, at its kind's pace: the kind's spoil factor times the pace of food carried loose.
+
+- The jaba's factor is 1: a bundle keeps thieves out, not time.
+- The cooler's factor is 0.5: food keeps twice as long in it ("The cooler").
+- A bundle keeps its kind's pace wherever it is: carried, in a raft's cajón, buried in a pit.
+- A bundle whose item names no kind turns at the jaba's pace.
+
+Solo: the same with one player.
 
 #### Scenario: Fish rots in the bundle
 - **GIVEN** a solo player with 1 fresh raw fish tied in a bundle
 - **WHEN** 100 s pass
 - **THEN** the fish has 100 s less freshness; after its whole `spoil_s` more it comes out podrío
+
+#### Scenario: Fish keeps in the cooler
+- **GIVEN** a solo player with 1 fresh raw fish (900 s) in a closed cooler
+- **WHEN** 100 s pass
+- **THEN** the fish has 50 s less freshness
+- **AND** it comes out podrío only after 1,800 s in the cooler
+
+#### Scenario: The cooler keeps its pace in the cajón
+- **GIVEN** a closed cooler holding 1 fresh raw fish, stowed in the raft's cajón
+- **WHEN** 100 s pass
+- **THEN** the fish has 50 s less freshness
 
 ### Requirement: Bundles on the wire
 In the inventory the host sends (one entry per slot, `[id, count, uses]`, with a fourth number for a stack that spoils), a slot that holds a sealed bundle SHALL carry instead a fourth element that is the list of the stacks inside it in that same form. A reader takes at most 8 stacks of a bundle, leaves out a malformed one, and never reads a bundle inside a bundle; a malformed slot stays empty.
@@ -1132,6 +1150,19 @@ While an item that spear-fishes is the item in a player's hand and they stand in
 - **GIVEN** one offline player on the beach with a spear in hand
 - **WHEN** they press interact
 - **THEN** no strike is offered
+
+### Requirement: Seawater in a cup
+While a container that scoops (the plastic jug) is the item in a player's hand and they stand in shallows or on a reef flat, interact SHALL offer to fill a cup of seawater: a 2 s hold after which the host adds one seawater cup to that player's bag. The container stays in hand and is not used up. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A cup that does not fit is lost. Solo: one offline player fills a cup alone.
+
+#### Scenario: Solo fills a cup of seawater
+- **GIVEN** one offline player standing in the shallows with a plastic jug in hand
+- **WHEN** they hold interact 2 s
+- **THEN** they carry one seawater cup and still hold the jug
+
+#### Scenario: Nothing on dry sand or with an empty hand
+- **GIVEN** one offline player on dry sand with a plastic jug in hand, or in the shallows with nothing in hand
+- **WHEN** they press interact
+- **THEN** no cup of seawater is offered
 
 ### Requirement: The line in hand
 While an item that line-fishes is the item in a player's hand and deep water lies within 2 tiles of where they stand, interact SHALL offer a cast of the line: an 8 s hold after which, on half the holds, the host adds one raw fish and takes one use of it; a hold with no fish costs nothing. It is offered only to that player, only while they can act, and only when nothing else is in reach; letting go early does nothing. A fish that does not fit is lost. Solo: one offline player fishes alone.
@@ -1836,3 +1867,160 @@ Each background MAY name a kit in its data (`starting_items`: item id and count)
 - **GIVEN** a client Ex-militar in a run who carries his machete
 - **WHEN** the client drops and comes back on a new connection
 - **THEN** it takes its body over and still carries exactly 1 machete
+
+### Requirement: Gull feathers
+Gull feathers (`plumas`, `docs/ITEMS.md` Materials: "Plumas de gaviota", "Gull feathers"; counted as "plumas" and "feathers") SHALL be a material with the tinder tag:
+- One feather SHALL stand for the one tinder that the fogata (3 driftwood + 1 tinder), the fogatica (2 driftwood + 1 tinder) and the raft's tin stove (1 driftwood + 1 tinder) ask for, exactly as one dry grass does.
+- A player carrying both feathers and dry grass spends whichever comes first in their strip.
+- A feather SHALL stack to 10 and weigh 0.1. It has no use of its own, no harvest hold and no risk.
+- Its text SHALL say, in the Cuban voice, that it lights but stinks: "Plumas de gaviota del farallón, secas y livianitas. Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." ("Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burnt-feather stink off you.")
+- It SHALL have its own 16×16 icon (art-pass "Item icons" and "Item icons read at a glance").
+
+A lone player lights fires with feathers as a party does.
+
+#### Scenario: Solo, a fogatica lit with a feather
+- **GIVEN** one offline player on rock with 2 driftwood and 1 gull feather, no dry grass and no lighter
+- **WHEN** they hold the fogatica's ground craft for its time
+- **THEN** a fogatica stands lit where they stood, and the driftwood and the feather are spent
+
+#### Scenario: A feather is tinder for the bench's fire
+- **GIVEN** a solo player at a workbench carrying 3 driftwood and 1 gull feather
+- **WHEN** the bench's recipe list is read
+- **THEN** the "Fogata" row's tinder line reads "1/1 Yesca" and is not dimmed
+
+#### Scenario: The feather's numbers
+- **WHEN** `items/plumas.tres` is read
+- **THEN** it is a material tagged as tinder, stacks to 10, weighs 0.1, has no use, and its icon is 16×16
+
+### Requirement: A found page's chance
+A found page with a chance below 1 SHALL be laid on an island it is due on only when that island's roll comes up: one roll of the run seed, the page's item, its point of interest and the island's place in the run, so the same island rolls the same on every load and no other dice move. An island whose roll fails does not count toward the page's islands. Chance 1 always lays it. Solo and co-op are the same.
+
+#### Scenario: The same island rolls the same
+- **GIVEN** one offline player and a page with chance 0.4 whose roll comes up on island 3
+- **WHEN** island 3 loads again after a capture
+- **THEN** the page lies there again
+
+#### Scenario: Forty in a hundred
+- **WHEN** a 0.4 page's roll is taken for run seeds 1 to 1000 on one island
+- **THEN** it comes up on 350 to 450 of them
+
+### Requirement: The cooler
+A cooler SHALL be a second kind of sealed bundle, with its own numbers. It works the way the jaba amarrá does ("Sealed bundle"); only the numbers, the words and what is left differ.
+
+- **Setting it down.** An empty cooler (`nevera`) in a player's hand is set down open on the ground by the ground recipe `nevera_abierta`. The prompt reads "Abrir Nevera", it takes a 1 s hold, and the empty cooler is spent. It needs no bench and no other material.
+- **Filling it.** A press on the open cooler with a stack in hand puts that whole stack inside, up to 4 stacks. The prompt reads "Meter en la nevera:" and the item's name. A keepsake, a secret item and a bundle never go in.
+- **Closing it.** A 1 s hold closes it, with the prompt "Cerrar la nevera". It is offered once something is inside and nothing in hand can go in, or once it holds 4.
+  - The closed cooler (`nevera_cerrada`) goes to that player's inventory as one slot.
+  - It is refused, changing nothing, when there is no free slot or it would pass the weight limit.
+- **Picking it up empty.** An empty open cooler is picked up again for the empty cooler, with the prompt "Recoger Nevera".
+- **Weight.** The empty cooler and the closed one each weigh 2; the closed one also weighs what it holds.
+- **Sealed.** While closed it is sealed as a bundle is:
+  - nothing counts, takes or uses what is inside;
+  - no gull, raid crab or night thief finds food in it;
+  - it changes hands whole;
+  - only a capture's confiscation reaches inside.
+- **Spoiling.** Food inside turns at half the carried pace ("Freshness inside a bundle").
+- **Floating.** A fall overboard never takes the empty cooler or the closed one.
+- **Opening it.** Opening the closed cooler is its use: "Abrir", a 1 s hold on the use button.
+  - Each stack that fits comes out as it went in (count, uses left, freshness). What does not fit stays inside.
+  - When the last stack is out, the empty cooler is left in the slot. No cloth and no rope come out or are spent.
+  - A use that would bring nothing out is refused with the line "No te cabe na' de lo que hay en la nevera.".
+- **Host.** The host owns the contents and sends them with the inventory to the player who carries it.
+- **Solo.** One offline player sets the cooler down, fills it, closes it, carries it and opens it alone.
+
+#### Scenario: Solo fills and closes the tour boat's cooler
+- **GIVEN** one offline player on the mangrove key with the tour boat's empty cooler, 2 raw fish and 1 coconut, and no bench
+- **WHEN** they:
+  - hold interact 1 s with the cooler in hand;
+  - press with the fish in hand;
+  - press with the coconut in hand;
+  - hold interact 1 s with nothing in hand
+- **THEN** nothing is closed at 0.7 s of the last hold
+- **AND** at 1 s they carry one closed cooler holding the 2 fish and the coconut
+- **AND** the empty cooler is gone from their bag and the open one has left the ground
+
+#### Scenario: Opening leaves the cooler
+- **GIVEN** a player carrying a closed cooler that holds 2 raw fish
+- **WHEN** they hold the use button 1 s on it
+- **THEN** the 2 fish are in their bag with the freshness they had
+- **AND** the empty cooler is in the slot the closed one held, and no cloth came out
+
+#### Scenario: Nothing robs the cooler
+- **GIVEN** a player whose only food is 2 raw fish in a closed cooler
+- **WHEN** a gull looks for food in their hand, or a thief takes up to 5 food
+- **THEN** neither finds any, and the fish are still in the cooler
+
+#### Scenario: The cooler floats
+- **GIVEN** a rider on a crossing with a closed cooler in hand
+- **WHEN** they fall into the sea
+- **THEN** the closed cooler and what is in it are still theirs
+
+#### Scenario: An empty open cooler is picked up again
+- **GIVEN** an open cooler on the ground with nothing in it
+- **WHEN** a player with nothing in hand holds its take-down point
+- **THEN** the open cooler leaves the ground and the empty cooler is back in their bag
+
+### Requirement: Food on an open bundle
+Stacks lying in an open bundle or an open cooler on the ground SHALL turn on the host's clock at the carried pace, the same as food carried loose. Once the bundle is tied or the cooler closed, they turn at the kind's pace instead. What lies in an open bundle still stays behind when the party sails. Solo: the same with one player.
+
+#### Scenario: Fish turns on the open bundle
+- **GIVEN** one offline player who puts 1 fresh raw fish (900 s) on an open bundle
+- **WHEN** 100 s pass before they tie it
+- **THEN** the fish has 100 s less freshness
+
+#### Scenario: Fish turns in the open cooler
+- **GIVEN** one offline player who puts 1 fresh raw fish (900 s) in an open cooler
+- **WHEN** 100 s pass before they close it
+- **THEN** the fish has 100 s less freshness, the carried pace and not the cooler's
+
+### Requirement: A structure names its take-down verb
+A recipe MAY name the prompt verb that takes its finished structure down. The take-down point SHALL then show that verb with the structure's name; a recipe that names none shows "Desarmar" as before. The take-down works the same either way: its hold, what it returns, and when it is offered. The open cooler is picked up with "Recoger". Solo: the same with one player.
+
+#### Scenario: Picked up, not taken apart
+- **GIVEN** an empty open cooler and an empty open bundle on the ground
+- **WHEN** a player with nothing in hand stands at each
+- **THEN** the cooler's point reads "Recoger Nevera" and the bundle's reads "Desarmar Jaba abierta"
+
+### Requirement: A can of beer
+The game SHALL have a can of beer (`cerveza`, "Lata de cerveza", no brand on it): a drink that stacks 4 and weighs 0.4, found only sealed in the floating cooler (island-generation "The floating cooler"), never laid as a pick-up, never in a trader's goods. Drinking it takes 1.5 s and uses up the can: the drinker's thirst rises by 5 at once and falls by 5 again 60 s later (it does not quench), and every living player within 3 tiles of the drinker, the drinker included, gains 10 Ánimo (crafting-inventory "A meter effect for the players nearby"): one can goes round. With exactly 1 player the drinker alone gains the 10 Ánimo.
+
+#### Scenario: Solo, the beer
+- **GIVEN** one offline player with thirst 50 and Ánimo 40 holding a can of beer
+- **WHEN** they drink it
+- **THEN** their thirst is 55 and their Ánimo 50 at once, the can is gone, and 60 s later thirst has lost 5 more than the normal drain alone would take
+
+#### Scenario: The can goes round
+- **GIVEN** a host who drinks a can of beer with a client 2 tiles away and another client 5 tiles away
+- **WHEN** the drink is done
+- **THEN** the host and the near client gain 10 Ánimo, and the far client gains nothing
+
+#### Scenario: Only in the cooler
+- **GIVEN** the game's content
+- **WHEN** every chain, POI, layout and trader is read for where a can of beer is laid or sold
+- **THEN** none lays or sells it, and the floating cooler's set piece holds one
+
+### Requirement: Dealing the dominoes
+The dominoes (`dominoes`, an oddity of weight 1, never spent, never rolled as loot) SHALL have one use, *Jugar* (action `DEAL`, 2 s), whose conditions are the night phase and a lit fire within 2 tiles of the user. When it completes on the host it asks the island's game to seat a table round its user (survival-meters "A night at the dominoes table"), and it spends nothing and applies no other effect: the box stays whole in the user's inventory whatever the answer. A refused *Jugar* use SHALL say why in its own words on the HUD: a failed night condition «El dominó es pa' la noche, al lado de la candela.», a failed fire condition the fire's usual words; any other refusal keeps its usual words. Solo: the same, on the one peer.
+
+#### Scenario: Solo, by day
+- **GIVEN** one offline player holding the dominoes at 14:00 by a lit fire
+- **WHEN** they try *Jugar*
+- **THEN** the use is refused with «El dominó es pa' la noche, al lado de la candela.»
+
+#### Scenario: Solo, at night
+- **GIVEN** one offline player holding the dominoes at 22:00 by a lit fire, a companion beside them
+- **WHEN** they use *Jugar*
+- **THEN** they sit at the table and the dominoes are still in their inventory, one box
+
+### Requirement: The bale
+The game SHALL have a bale (`fardo`, "Fardo"): a bundle wrapped in black plastic and tape whose contents are never named, that stacks 1, weighs 5 and has no use. It is found only adrift on a crossing (crossing "The bale adrift"), never laid as a pick-up by a chain, POI or layout, never in a trader's goods and never worth anything in a trade but to its owners (npcs-dialogue "The bale's owners: rob or trade"). It can be dropped and picked up again like any item. A solo player carries it alone.
+
+#### Scenario: Solo carries the bale
+- **GIVEN** one offline player with an empty bag who took the bale at sea
+- **WHEN** their bag is read
+- **THEN** it holds one bale and weighs 5
+
+#### Scenario: Only adrift
+- **GIVEN** the game's content
+- **WHEN** every chain, POI, layout and trader is read for where a bale is laid or sold
+- **THEN** none lays or sells it, and the bale's tuning floats it

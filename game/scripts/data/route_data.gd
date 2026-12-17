@@ -97,6 +97,14 @@ enum DumpTrigger {
 ## (warned, and more than HurricaneKeeper.TIE_CLOSE_S away), and a carrier not tied when the storm
 ## comes in is lost. The host sets the route's run flags (`storm_tied_flag`, `storm_lost_flag`).
 @export var storm_tie: bool = false
+## la-chalupa (escape-routes "Steal the guard's dinghy"): the carrier leaves the island with its riders
+## as a tended one does, so its going is the host's and every peer's (IslandRoutes.leaves_with_riders):
+## the host can take it away mid-stay (the squad's dinghy when the squad comes back for it), and it is
+## gone for everyone once its riders leave. False on every route but the guard's dinghy.
+@export var carrier_leaves: bool = false
+## la-chalupa: the carrier cannot be used while a shore soldier stands within this many tiles of it
+## (read on every peer from the soldiers' synced places, as the captive's "Soltar" handle is); 0 never.
+@export var guard_radius_tiles: float = 0.0
 
 @export_group("Nest")
 ## el-nido: what the carrier's nest in the sand gives when dug up (turtle_eggs); empty for no nest.
@@ -122,6 +130,11 @@ enum DumpTrigger {
 @export var vessel_integrity: int = 100
 ## The vessel is beached with its integrity; false for borrowed vessels and swimmers.
 @export var vessel_kept_on_arrival: bool = true
+## el-almendron-flotante: a tended carrier (a SIGHTING with care steps) that ends its crossing whole is
+## not lost: it lies off the next island's landing, offered there, freed and with every care step but
+## its last already in (the car's fittings stay; it wants a fresh fuel jug), and one unit of each item
+## that last step takes is laid on the island. Off on every route but the almendrón.
+@export var beached_on_arrival: bool = false
 ## Landing spread in tiles, minimum and maximum (crossing "Arrival scatter"). The default (0, 5)
 ## lands riders on the landing cells; a wider one, such as the board's (10, 20), puts each rider
 ## on a beach cell within that range of every rider already placed.

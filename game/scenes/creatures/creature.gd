@@ -28,6 +28,10 @@ var world: CreatureWorld = null
 var carried: Dictionary[StringName, int] = {}
 ## Where it lives (a gull's palm).
 var nest: Vector2 = Vector2.ZERO
+## la-nevera-a-la-deriva (creatures-ai "A home range given by a set piece"), host: a home range of its
+## own round `nest`, in tiles, given by the set piece that spawned it (the floating cooler's sharks);
+## 0 keeps its data's (`prowl_tiles`). Read through `prowl_range`.
+var home_range_tiles: float = 0.0
 ## Synced: where it faces, and the brain's state.
 var facing: Vector2 = Vector2.DOWN
 var state_id: int = 0
@@ -65,6 +69,9 @@ var landing: Vector2i = Vector2i(-1, -1)
 var dinghy_t: float = 0.0
 var squad_serial: int = 0
 var squad_call: int = 0
+## Synced, patrol boats (la-chalupa): players stole this boat's dinghy this stay; no peer draws it, and the
+## boat lands no squad again (PatrolRoute.lose_dinghy).
+var dinghy_stolen: bool = false
 
 ## Synced (noisy-nests): the step its stir meter stands at (Stir.Level: 0 calm, 1 rustle, 2 alert,
 ## 3 swarm). The host's Stir writes it; every peer draws it (CreatureMood).
@@ -80,6 +87,12 @@ var tangled_s: float = 0.0:
 var tangled: bool = false
 ## Synced (perro-flaco): how many times it has barked; every peer draws and plays a bark as it grows.
 var voice_serial: int = 0
+## Synced for perch riders only (el-galleguito): how many things it has taken from a player, and the
+## peer whose player it robbed last (0 before the first). The robbed player's own peer says the theft
+## line as the count grows (PerchWatch); the peer rides with it, so a shoo right after a theft never
+## gives the line to another head.
+var theft_serial: int = 0
+var theft_peer: int = 0
 ## Host (la-pelea): the health it has left; set from its data when it enters the tree. A creature
 ## whose data has no health cannot be struck.
 var health_left: float = 0.0
@@ -157,6 +170,9 @@ func attach_sync() -> void:
 	# el-tigre: a bodied boss's health reaches every peer for its bar.
 	if data != null and data.boss_kind == CreatureData.BossKind.CREATURE:
 		properties.append(".:health_left")
+	# el-galleguito: a perch rider's thefts, so the robbed player's own peer says its line.
+	if data != null and data.behavior == CreatureData.Behavior.PERCH_RIDE:
+		properties.append_array([".:theft_serial", ".:theft_peer"])
 	if is_patrol():
 		# guardacostas-stealth decision 10: the clock and the aim, from which a client derives the rest.
 		properties.append_array([".:route_t", ".:beam", ".:alert_serial", ".:light_on"])
@@ -164,6 +180,8 @@ func attach_sync() -> void:
 		properties.append(".:vigilance")
 		# guardacostas-capture design.md §13: the squad's dinghy and its calls.
 		properties.append_array([".:squad_state", ".:landing", ".:dinghy_t", ".:squad_serial", ".:squad_call"])
+		# la-chalupa: a stolen dinghy is drawn on no peer.
+		properties.append(".:dinghy_stolen")
 	for property: String in properties:
 		config.add_property(NodePath(property))
 		config.property_set_spawn(NodePath(property), true)
@@ -189,6 +207,14 @@ func view() -> PatrolView:
 
 func cell() -> Vector2i:
 	return CreatureNav.cell_of(position)
+
+
+## la-nevera-a-la-deriva: the home range its machine keeps round `nest`, in tiles: its own when a set
+## piece gave it one, else its data's `prowl_tiles` (0: none).
+func prowl_range() -> float:
+	if home_range_tiles > 0.0:
+		return home_range_tiles
+	return data.prowl_tiles if data != null else 0.0
 
 
 ## True for a creature that leaves by itself after its lifetime (the crossing's shark) or rides
@@ -297,6 +323,9 @@ func shoo(by: Node2D) -> bool:
 		return true
 	var counter := CreatureBrain.counter_for(data, CreatureCounterData.Trigger.INTERACT)
 	if counter == null or brain == null or by.global_position.distance_to(global_position) > counter.radius_tiles * CreatureNav.TILE:
+		return false
+	# los-ratones: a counter that names items needs one of them in hand.
+	if not CreatureHandle.holds_for(data, by):
 		return false
 	var fled: bool = brain.shoo(self, by)
 	state_id = brain.state

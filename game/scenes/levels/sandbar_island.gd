@@ -264,6 +264,9 @@ func furnish(session: CoopSession) -> void:
 	# has a beacon ground (the rocky key's cliff tops), the cliff fire's keeper: it tells a beacon on
 	# every peer and counts the guard's notice on the host.
 	CandelaKeeper.furnish(session, terrain)
+	# la-trocha-y-el-alicate (player-movement "A trail cut through the mangrove"): where the ground has
+	# mangrove, the machete's trail: cut on the host as players wade through with it, kept on every peer.
+	TrochaKeeper.furnish(session, terrain)
 	# el-manual: on one island of the run, the soaked manual's pages and stand, by their keeper.
 	ManualPuzzle.furnish(session, built, layout, journey_index)
 	var routes := IslandRoutes.new()
@@ -285,8 +288,39 @@ func furnish(session: CoopSession) -> void:
 	SetPieceSites.furnish(session, self)
 	# An off-graph layout (the secret cay) never gets creatures (island-generation "Any handmade
 	# layout builds the island").
+	var spawner: CreatureSpawner = null
 	if with_creatures and not layout.off_graph:
 		_place_creatures()
+		spawner = session.get_node_or_null(NodePath(CREATURES_NAME)) as CreatureSpawner
+	# la-nevera-a-la-deriva (island-generation "The floating cooler"): on a mid or far island, when its
+	# set piece rolls there (one stay in five, until the run takes it), the cooler afloat 6 tiles out.
+	# After the creatures, so the host spawns its two sharks after the island's own (none without them).
+	# Never off the graph (the secret cay).
+	if not layout.off_graph:
+		NeveraDeriva.furnish(session, built, journey_index, _chain_data(), spawner)
+	# la-humareda (island-generation "Someone else's signal fire"): on an island whose patrol lands
+	# squads, from island 2, when its set piece rolls there (one stay in five; lit once a run), its
+	# keeper, which lights it on the far point from the host. After the creatures, so the host can
+	# bring the patrol sooner. Never off the graph (the secret cay).
+	if not layout.off_graph:
+		Humareda.furnish(session, layout.chain_family, built.size, built.raft_site, journey_index)
+	# la-chalupa (island-generation "The patrol dinghy"): on an island whose patrol lands squads, from
+	# island 2, when its set piece rolls there (one stay in two; stolen once a run), its keeper, which
+	# offers the squad's dinghy as a route when the squad leaves it alone. Never off the graph.
+	if not layout.off_graph:
+		Chalupa.furnish(session, layout.chain_family, journey_index)
+	# el-chapuzon (island-generation "The patrol that stops"): on an island whose patrol lands squads,
+	# from island 2, when its set piece rolls there (one stay in four; anchored once a run), its keeper,
+	# which anchors the boat on a morning lap while its crew swims round it. Never off the graph.
+	if not layout.off_graph:
+		Chapuzon.furnish(session, built, layout.chain_family, journey_index)
+	# el-domino (survival-meters "A night at the dominoes table"): the dominoes' game on every island, on
+	# every peer, whatever island the box was carried to (its box is laid by the host in place_pickups).
+	DominoNight.furnish(session)
+	# el-entierro (island-generation "The funeral"): the graves of the companions who die, on every island
+	# and every peer; the host lays a body lost at sea on the first shore it can lie on, and digs a grave
+	# beside one that fell ashore.
+	Entierro.furnish(session, built, journey_index)
 	_weather_id = WeatherManager.weather_id()
 	WeatherManager.weather_changed.connect(_on_weather_changed)
 	WeatherManager.phase_changed.connect(_on_phase_changed)
@@ -327,6 +361,8 @@ func _place_water_and_signs() -> void:
 		marker.line_es = data.text_es
 		marker.line_en = data.text_en
 		marker.look = data.look
+		# el-fallo: a POI's sign knows its POI, whose read effects the host lands on its reader.
+		marker.poi_id = data.poi_id
 		_session.add_child(marker)
 
 
@@ -550,6 +586,9 @@ func place_pickups(session: CoopSession) -> void:
 		# el-cayo-real: the secret's piece this island holds on a run that has one.
 		_lay_secret_piece(session)
 	_grow_party(session.island_difficulty().players)
+	# el-domino (island-generation "The dominoes night"): the box at camp when its set piece stands here,
+	# after every other pick-up, on its own dice; once a run (its flag), so a later call lays nothing.
+	DominoNight.lay_box(session, built, journey_index, Journey.is_last(journey_index), layout.off_graph)
 	if _party_clock == null and is_inside_tree():
 		_party_clock = Timer.new()
 		_party_clock.wait_time = PARTY_CHECK_S

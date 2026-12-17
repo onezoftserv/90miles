@@ -69,8 +69,49 @@ class MixTest(unittest.TestCase):
             mix.tier_of(twice)
 
 
+class SustainTest(unittest.TestCase):
+    """el-volumen: the held loudness and the tier's ceiling on it."""
+
+    def setUp(self):
+        self.dir = tempfile.TemporaryDirectory()
+        self.game = pathlib.Path(self.dir.name)
+        _write_wav(self.game / "a.wav", 0.5, seconds=0.05)
+        _write_wav(self.game / "b.wav", 0.5, seconds=1.0)
+
+    def tearDown(self):
+        self.dir.cleanup()
+
+    def test_a_short_sound_is_held_quieter_than_a_long_one_of_the_same_peak(self):
+        self.assertAlmostEqual(mix.loudest_window_db(self.game / "a.wav", 0.05), mix.loudest_window_db(self.game / "b.wav", 0.05), delta=0.05)
+        self.assertAlmostEqual(mix.sustain_db(self.game / "b.wav", 0.4), -6.02, delta=0.05)
+        # 0.05 s of sound in a 0.4 s window: 1/8 of the energy, 9 dB down.
+        self.assertAlmostEqual(mix.sustain_db(self.game / "a.wav", 0.4), -6.02 - 9.03, delta=0.1)
+
+    def test_a_sound_held_above_the_ceiling_is_reported_and_lowered_to_it(self):
+        tiers = {"window_s": 0.05, "sustain_window_s": 0.4,
+                 "tiers": {"t": {"target_db": -16.0, "tolerance_db": 4.0, "sustain_max_db": -18.0, "ids": ["a", "b"]}}}
+        bank = BANK.replace("volume_db = -3.0", "volume_db = -10.0")
+        _, problems = mix.measure(tiers, bank, self.game)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("b (t) holds -16.0", problems[0])
+        fixed = mix.apply(tiers, bank, self.game)
+        self.assertIn("volume_db = -12.0\n", fixed.split('id = &"b"')[1], "b holds -6.02 in the file: lowered to -12, under -18 in 0.5 dB steps")
+        self.assertIn("volume_db = -10.0\n", fixed.split('id = &"b"')[0], "a, short, keeps its level")
+        self.assertEqual(mix.measure(tiers, fixed, self.game)[1], [])
+
+    def test_a_tier_with_no_ceiling_lets_a_held_sound_be(self):
+        tiers = {"window_s": 0.05, "tiers": {"t": {"target_db": -16.0, "tolerance_db": 4.0, "ids": ["a", "b"]}}}
+        bank = BANK.replace("volume_db = -3.0", "volume_db = -10.0")
+        self.assertEqual(mix.measure(tiers, bank, self.game)[1], [])
+
+
 class TrackedMixTest(unittest.TestCase):
     """The tracked bank and files."""
+
+    def test_the_one_shot_tiers_cap_what_a_sound_holds(self):
+        tiers = mix.load_mix()["tiers"]
+        for name in ("alarm", "cue", "feedback", "soft"):
+            self.assertLess(tiers[name]["sustain_max_db"], tiers[name]["target_db"], name)
 
     def test_every_bank_sound_plays_within_its_tier(self):
         _, problems = mix.measure(mix.load_mix(), mix.BANK.read_text(encoding="utf-8"))

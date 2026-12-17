@@ -55,6 +55,22 @@ static func roll(route: RouteData, band: DataEnums.DistanceBand, sky: WorldSky, 
 	return plan
 
 
+## Host, before the plan is sent (el-fardo): adds one flotsam beat of `piece` (an index of the
+## crossing tuning's table) in the middle of an open gap, the extras' rule (`_open_slots`: the pacing's
+## minimum gap on both sides, outside the calm start and `lead_s`, a squall's blow and the reef line),
+## on a flotsam lane either side, the gap and the lane both from `dice`. Returns the beat, or null and
+## nothing added when no gap is open, or once late beats were added (the plan was sent).
+func add_adrift(piece: int, tuning: CrossingTuning, lead_s: float, dice: RandomNumberGenerator) -> CrossingBeat:
+	var slots: Array[float] = _open_slots(tuning, lead_s)
+	if slots.is_empty() or appended > 0:
+		return null
+	var at: float = slots[dice.randi_range(0, slots.size() - 1)]
+	var sign_value: int = 1 if dice.randf() < 0.5 else -1
+	var beat: CrossingBeat = _add(at, CrossingBeat.Kind.FLOTSAM, sign_value * dice.randi_range(tuning.flotsam_lanes.x, tuning.flotsam_lanes.y), piece)
+	_sort()
+	return beat
+
+
 ## Host: adds `beat` after every other beat, whatever its time, and returns its index (a shark the
 ## blood of a landed fish drew). The sorted beats before it keep their indexes.
 func append_late(beat: CrossingBeat) -> int:
@@ -336,6 +352,17 @@ static func _rolled_piece(rng: RandomNumberGenerator, tuning: CrossingTuning) ->
 	for index: int in tuning.flotsam_weights.size():
 		pick -= tuning.flotsam_weights[index]
 		if pick < 0.0:
+			return index
+	# Reached only by rounding.
+	return last_dealt(tuning)
+
+
+## The paced roll's fallback (reached only by rounding): the last row of the flotsam table with a
+## weight above 0 (el-fardo: the table's last row, the bale, has weight 0 and is never dealt); the
+## last row when none has.
+static func last_dealt(tuning: CrossingTuning) -> int:
+	for index: int in range(tuning.flotsam_weights.size() - 1, -1, -1):
+		if tuning.flotsam_weights[index] > 0.0:
 			return index
 	return maxi(tuning.flotsam_weights.size() - 1, 0)
 

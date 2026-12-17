@@ -65,6 +65,9 @@ signal looked_up(player: PlayerBody)
 ## Host, el-diario-y-el-sobre: `player` read the found text `text_id` from their inventory (a READ use
 ## of a TextData). The run's reading (Lectura) shows them its pages; ItemUser names no run node.
 signal text_read(player: PlayerBody, text_id: StringName)
+## Host, el-domino: `player` dealt the dominoes (a DEAL use). The island's game (DominoNight) seats a
+## table round them or tells them why not; ItemUser names no island node.
+signal dealt(player: PlayerBody)
 ## Host: the capture keeper took captives or ended a scene; the island keeper checks the party again.
 signal capture_state_changed
 ## Host: a joiner or a rejoined player was sent the world state and its lobby reply; what it must
@@ -169,6 +172,8 @@ const WORLD_STATE_TYPES: Dictionary[String, int] = {
 	# where none was chosen) and 1 once a crossing has left the island, so its heading holds.
 	"headings": TYPE_PACKED_STRING_ARRAY,
 	"heading_locked": TYPE_INT,
+	# seguir-la-aguja: the indexes of the islands whose departure the party turned away from the needle.
+	"needle_declined": TYPE_PACKED_INT32_ARRAY,
 }
 ## The most players in a `waiting` list or an arrivals message: a sanity bound on a host message,
 ## not the player cap. Dropped bodies hold no place in the cap, so four connected players and dropped
@@ -260,6 +265,8 @@ var _pickup_serial: int = 0
 ## Host: the same for creatures, build sites and structures.
 var _creature_serial: int = 0
 var _companion_serial: int = 0
+# el-entierro: the graves the host spawned this run, for their names.
+var _grave_serial: int = 0
 var _site_serial: int = 0
 var _structure_serial: int = 0
 ## Host: paths, in this session, of the level's synced sites built and gone. A joiner's own copy of
@@ -1422,6 +1429,16 @@ func spawn_companion(npc_id: StringName, at: Vector2) -> CompanionBody:
 	return entity_spawner.spawn({"kind": CompanionBody.KIND, "name": "Companion%d" % _companion_serial, "id": npc_id, "position": at}) as CompanionBody
 
 
+## el-entierro (coop-networking "The funeral on every peer"): the host spawns companion `npc_id`'s grave
+## at `at`, drawing the companion's figure when `with_figure` (a washed-up body); every peer and a joiner
+## get it, and the host frees it with the island. Null on a client.
+func spawn_grave(npc_id: StringName, at: Vector2, with_figure: bool) -> Sepultura:
+	if not multiplayer.is_server():
+		return null
+	_grave_serial += 1
+	return entity_spawner.spawn({"kind": Sepultura.KIND, "name": "Grave%d" % _grave_serial, "id": npc_id, "position": at, "figure": with_figure}) as Sepultura
+
+
 ## This peer's player shoos the creature named `creature_name`; the host checks the reach.
 func shoo(creature_name: String) -> void:
 	request_shoo.rpc_id(HOST_ID, creature_name)
@@ -1781,6 +1798,14 @@ static func checked_world_state(state: Dictionary) -> Dictionary:
 				# los-rumbos: one entry per journey stop at most (an island index is never past MAX_ISLAND_INDEX).
 				if value is PackedStringArray and (value as PackedStringArray).size() <= MAX_ISLAND_INDEX:
 					clean[key] = (value as PackedStringArray).duplicate()
+			TYPE_PACKED_INT32_ARRAY:
+				# seguir-la-aguja: island indexes, one per stop at most, each in the journey's range.
+				if value is PackedInt32Array and (value as PackedInt32Array).size() <= MAX_ISLAND_INDEX:
+					var indexes := PackedInt32Array()
+					for index: int in value:
+						if index >= 1 and index <= MAX_ISLAND_INDEX:
+							indexes.append(index)
+					clean[key] = indexes
 	return clean
 
 
@@ -2115,6 +2140,9 @@ func _spawn_entity(data: Variant) -> Node:
 		CompanionBody.KIND:
 			# papo: a companion travelling with the party; its id must name an NPC with a companion block.
 			return CompanionBody.make(info.get("id"), entity_name, spot, _catalog())
+		Sepultura.KIND:
+			# el-entierro: a dead companion's grave; its id must name a companion, its figure a bool.
+			return Sepultura.make(info.get("id"), entity_name, spot, info.get("figure"), _catalog())
 	return null
 
 
