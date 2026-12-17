@@ -387,3 +387,53 @@ func test_the_default_switch_is_the_engines_time_scale_so_the_one_clock_runs_fas
 	keeper.ask_wake()
 	keeper.step(STEP_S)
 	assert_eq(Engine.time_scale, 1.0)
+
+
+# --- el-sueno-claro: what the closed eyes read --------------------------------------------------------
+
+func test_the_lines_are_drawn_over_the_closed_eyes_and_under_the_menus() -> void:
+	var pause := (load("res://scenes/ui/pause_menu.tscn") as PackedScene).instantiate() as CanvasLayer
+	var lost := (load("res://scenes/ui/host_lost_screen.tscn") as PackedScene).instantiate() as CanvasLayer
+	assert_gt(keeper.overlay.layer, fade.layer, "a layer of its own above the fade: never a black screen")
+	assert_lt(keeper.overlay.layer, pause.layer, "the run menu still opens over a sleeper")
+	assert_lt(pause.layer, lost.layer, "and the host-lost screen over everything")
+	pause.free()
+	lost.free()
+
+
+func test_solo_sleep_shows_the_hour_going_by_and_the_z() -> void:
+	_night_by_a_fire()
+	_clock(P.NIGHT, DayClock.NIGHT_START_S)
+	keeper.rest_for(1)
+	keeper._process(0.016)
+	assert_eq(keeper.overlay.clock_shown(), RestKeeper.clock_text(DayClock.NIGHT_START_S), "the hour over the title")
+	assert_eq(keeper.overlay.zs_shown(), RestOverlay.Z_COUNT, "the z rise")
+	_clock(P.NIGHT, DayClock.NIGHT_START_S + DayClock.HOUR_S)
+	keeper._process(0.016)
+	assert_eq(keeper.overlay.clock_shown(), RestKeeper.clock_text(DayClock.NIGHT_START_S + DayClock.HOUR_S), "an hour later, the hour moved")
+	keeper.ask_wake()
+	keeper._process(0.016)
+	assert_eq(keeper.overlay.clock_shown(), "", "eyes open: no hour")
+	assert_eq(keeper.overlay.zs_shown(), 0, "and no z")
+
+
+func test_the_z_rise_and_fade() -> void:
+	keeper.rest_for(1)
+	keeper._process(0.016)
+	var overlay := keeper.overlay
+	var first: Array[Vector2] = []
+	for z: Node in overlay.get_children():
+		if z is Label and (z as Label).text == "z":
+			first.append((z as Label).position)
+	assert_eq(first.size(), RestOverlay.Z_COUNT)
+	overlay._process(0.5)
+	var moved: int = 0
+	var i: int = 0
+	for z: Node in overlay.get_children():
+		if z is Label and (z as Label).text == "z":
+			var label := z as Label
+			assert_eq(label.position, label.position.floor(), "whole pixels")
+			if label.position.y < first[i].y:
+				moved += 1
+			i += 1
+	assert_gt(moved, 0, "they rise")

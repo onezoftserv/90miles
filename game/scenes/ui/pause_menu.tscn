@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://scenes/ui/pause_menu.gd" id="1_menu"]
 
 [node name="PauseMenu" type="CanvasLayer"]
-layer = 9
+layer = 10
 script = ExtResource("1_menu")
 
 [node name="Shade" type="ColorRect" parent="."]
