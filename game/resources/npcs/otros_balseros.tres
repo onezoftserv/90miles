@@ -1,0 +1,108 @@
+[gd_resource type="Resource" script_class="NpcData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/npc_data.gd" id="1_npc"]
+[ext_resource type="Script" path="res://scripts/data/npc_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/quest_data.gd" id="3_quest"]
+[ext_resource type="Script" path="res://scripts/data/quest_step_data.gd" id="4_step"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="5_condition"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="6_effect"]
+[ext_resource type="Script" path="res://scripts/data/ending_role_data.gd" id="7_role"]
+
+[sub_resource type="Resource" id="Rule_beach"]
+script = ExtResource("2_rule")
+stand_terrains = Array[int]([3, 4])
+stand_by_palm = true
+min_island = 2
+max_island = 5
+
+[sub_resource type="Resource" id="Condition_rope"]
+script = ExtResource("5_condition")
+kind = 2
+ref_id = &"rope"
+scope = 0
+amount = 2.0
+
+[sub_resource type="Resource" id="Effect_take_rope"]
+script = ExtResource("6_effect")
+kind = 9
+ref_id = &"rope"
+count = 2
+
+[sub_resource type="Resource" id="Step_bring_rope"]
+script = ExtResource("4_step")
+id = &"bring_rope"
+description_es = "Llévales dos sogas a los otros balseros pa' que amarren su balsa."
+description_en = "Bring the other balseros two ropes to lash their raft."
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_rope")])
+on_complete = Array[ExtResource("6_effect")]([SubResource("Effect_take_rope")])
+
+[sub_resource type="Resource" id="Effect_give_tube"]
+script = ExtResource("6_effect")
+kind = 8
+ref_id = &"inner_tube"
+
+[sub_resource type="Resource" id="Effect_morale"]
+script = ExtResource("6_effect")
+meter = 5
+amount = 10.0
+
+[sub_resource type="Resource" id="Effect_flag_helped"]
+script = ExtResource("6_effect")
+kind = 13
+ref_id = &"balseros_ayudados"
+
+[sub_resource type="Resource" id="Quest_la_soga"]
+script = ExtResource("3_quest")
+id = &"balseros_la_soga"
+name_es = "La soga"
+name_en = "The rope"
+description_es = "Los otros balseros están varados: el amarre de su balsa no aguanta. Con dos sogas se van, y a cambio sueltan una cámara."
+description_en = "The other balseros are stranded: their raft's lashing won't hold. With two ropes they can leave, and they'll part with an inner tube for them."
+steps = Array[ExtResource("4_step")]([SubResource("Step_bring_rope")])
+rewards = Array[ExtResource("6_effect")]([SubResource("Effect_give_tube"), SubResource("Effect_morale"), SubResource("Effect_flag_helped")])
+
+[sub_resource type="Resource" id="Condition_helped"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"balseros_ayudados"
+
+[sub_resource type="Resource" id="Condition_robbed"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"balseros_robados"
+
+[sub_resource type="Resource" id="Condition_not_robbed"]
+script = ExtResource("5_condition")
+kind = 5
+ref_id = &"balseros_robados"
+negate = true
+
+[sub_resource type="Resource" id="Role_helped"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_helped"), SubResource("Condition_not_robbed")])
+slot = &"credits"
+dialogue_state = &"ending_helped"
+
+[sub_resource type="Resource" id="Role_robbed"]
+script = ExtResource("7_role")
+endings = Array[int]([0, 1, 2, 3, 4])
+conditions = Array[ExtResource("5_condition")]([SubResource("Condition_robbed")])
+slot = &"credits"
+dialogue_state = &"ending_robbed"
+
+[resource]
+script = ExtResource("1_npc")
+description_es = "Otra gente que se fue en otra balsa: dos o tres, según el cayo. Quieren los mismos cocos que ustedes y los mismos palos. Se les puede cambiar, ayudar o robar, y se acuerdan."
+description_en = "Other people who left on another raft: two or three of them, depending on the cay. They want the same coconuts you do and the same driftwood. You can trade with them, help them or rob them, and they remember."
+category = 2
+dialogue_mode = 1
+dialogue_id = &"otros_balseros_talk"
+spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_beach")])
+max_per_run = 2
+quests = Array[ExtResource("3_quest")]([SubResource("Quest_la_soga")])
+ending_flags = Array[StringName]([&"balseros_ayudados", &"balseros_robados"])
+ending_roles = Array[ExtResource("7_role")]([SubResource("Role_helped"), SubResource("Role_robbed")])
+id = &"otros_balseros"
+name_es = "Los balseros"
+name_en = "The balseros"

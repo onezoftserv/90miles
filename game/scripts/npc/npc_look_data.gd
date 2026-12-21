@@ -25,6 +25,8 @@ const STILL_ANIMATION: StringName = &"idle_down"
 static var _frames: Dictionary[StringName, Texture2D] = {}
 # a-bordo: "<NPC id>/<animation>" -> frame 0 of that animation, recoloured (null when missing).
 static var _poses: Dictionary[String, Texture2D] = {}
+# los-otros-balseros: NPC id -> its standing and walking animations, recoloured.
+static var _walks: Dictionary[StringName, SpriteFrames] = {}
 
 
 ## The look file of NPC `id`, or null.
@@ -60,6 +62,38 @@ static func pose_frame_of(id: StringName, animation: StringName) -> Texture2D:
 		var found := of(id)
 		_poses[key] = found.frame(animation) if found != null else null
 	return _poses[key]
+
+
+## los-otros-balseros: the standing and walking animations (`idle_*`, `walk_*`) of NPC `id`'s look, the
+## clothing recoloured, for a figure that walks; null for an NPC with no look file.
+static func frames_of(id: StringName) -> SpriteFrames:
+	if not _walks.has(id):
+		var found := of(id)
+		_walks[id] = found.walking() if found != null else null
+	return _walks[id]
+
+
+## los-otros-balseros: this look's own `frames_of`.
+func walking() -> SpriteFrames:
+	if look == null:
+		return null
+	var source: SpriteFrames = LookComposer.compose(look).frames
+	var ramps: Image = _ramps() if clothing.size() >= PaletteSwap.SHADES else null
+	var made := SpriteFrames.new()
+	made.remove_animation(&"default")
+	for animation: StringName in source.get_animation_names():
+		var named: String = String(animation)
+		if not named.begins_with("idle_") and not named.begins_with("walk_"):
+			continue
+		made.add_animation(animation)
+		made.set_animation_loop(animation, true)
+		made.set_animation_speed(animation, source.get_animation_speed(animation))
+		for at: int in source.get_frame_count(animation):
+			var frame_texture: Texture2D = source.get_frame_texture(animation, at)
+			if ramps != null and frame_texture != null:
+				frame_texture = ImageTexture.create_from_image(PaletteSwap.swap_rows(frame_texture.get_image(), ramps, PaletteSwap.KEY_ROW, 1))
+			made.add_frame(animation, frame_texture, source.get_frame_duration(animation, at))
+	return made
 
 
 ## The standing frame: frame 0 of the composed look's `idle_down` (or of `animation`), the clothing
