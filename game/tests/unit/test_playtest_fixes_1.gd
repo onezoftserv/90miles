@@ -53,6 +53,13 @@ func _sand_tile(cell: Vector2i) -> bool:
 	return sand.get_cell_source_id(cell) != -1
 
 
+# The tide turned and its ground is drawn: a worker thread works it out (el-suelo-sin-tirones).
+func _ground_drawn() -> void:
+	await wait_process_frames(3)
+	var view := island.get_node("Terrain") as TerrainView
+	assert_true(await wait_until(func() -> bool: return not view.is_working(), 5.0), "the ground is drawn")
+
+
 func test_one_player_sees_the_uncovered_band_as_the_islands_own_sand() -> void:
 	_run()
 	var keeper := TideKeeper.of(session)
@@ -64,7 +71,7 @@ func test_one_player_sees_the_uncovered_band_as_the_islands_own_sand() -> void:
 		if _sand_tile(cell):
 			dry_at_high += 1
 	WeatherManager.sky.start_at(LOW_S)
-	await wait_process_frames(3)
+	await _ground_drawn()
 	assert_true(keeper.low, "the tide is out")
 	assert_gt(keeper.live.revision, before, "the turn says the ground was rewritten")
 	var dry_at_low: int = 0
@@ -74,7 +81,7 @@ func test_one_player_sees_the_uncovered_band_as_the_islands_own_sand() -> void:
 	assert_eq(dry_at_low, keeper.band.size(), "every band cell is drawn as sand by the terrain view at low tide")
 	assert_lt(dry_at_high, keeper.band.size(), "and was not all sand at high tide")
 	WeatherManager.sky.start_at(HIGH_S)
-	await wait_process_frames(3)
+	await _ground_drawn()
 	var again: int = 0
 	for cell: Vector2i in keeper.band:
 		if _sand_tile(cell):
