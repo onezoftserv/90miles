@@ -119,6 +119,8 @@ enum TimeCost {
 @export var multiplier: float = 1.0
 ## Units for GIVE_ITEM, TAKE_ITEM and SPAWN_*; number of routes for REVEAL_ROUTES.
 @export var count: int = 1
+## TAKE_ITEM: never takes food gone podrido (la-sal).
+@export var sound_only: bool = false
 
 @export_group("Timing")
 ## Seconds; 0 is instant. Spreads METER_ADD, sets status/drain/decoy length, CAP_STATUS max left.

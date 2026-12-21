@@ -207,6 +207,47 @@ func test_the_reef_has_salt_and_salting_keeps_the_catch() -> void:
 			assert_eq(Spoilage.state(body.inventory.item_for(SALAO), held), Spoilage.State.FRESH)
 
 
+# la-sal: salt keeps a sound catch, never a podrido one, and takes the sound stack when both are carried.
+func test_salt_and_the_fishermans_craft_refuse_a_rotten_catch() -> void:
+	await reef.land(self, settings_path)
+	var body := reef.body
+	for slot: InventorySlot in body.inventory.slots:
+		slot.clear()
+	var salt_slot: int = reef.in_hand(SALT, 3)
+	body.inventory.add(FISH, 1, -1, 0.0)
+	assert_eq(body.inventory.count_id(FISH), 1)
+	assert_eq(body.inventory.count_id(FISH, true), 0, "rotten")
+	var plan := UsePlan.choose(body, salt_slot, reef.session)
+	assert_eq(ItemUser.check(body, salt_slot, plan.use_index), ItemUser.Reason.CONDITION)
+	assert_false(ItemUser.use(body, salt_slot, plan.use_index))
+	var craft := GameState.content.get_entry(&"recipes", SALAO) as RecipeData
+	assert_false(body.crafter.can_craft(craft), "nor does the Pescador's craft take it")
+	# A sound lobster beside it is the one salted.
+	body.inventory.add(&"lobster", 1)
+	assert_true(body.crafter.can_craft(craft))
+	plan = UsePlan.choose(body, salt_slot, reef.session)
+	assert_true(ItemUser.use(body, salt_slot, plan.use_index))
+	assert_eq(body.inventory.count_id(&"lobster"), 0)
+	assert_eq(body.inventory.count_id(FISH), 1, "the rotten fish is still there")
+	assert_eq(body.inventory.count_id(SALAO), 1)
+
+
+func test_the_fishermans_craft_takes_only_a_raw_catch() -> void:
+	var inventory := _inventory()
+	var craft := GameState.content.get_entry(&"recipes", SALAO) as RecipeData
+	var catch_ids: Array[StringName] = []
+	for id: StringName in GameState.content.list_ids(&"items"):
+		if (GameState.content.get_entry(&"items", id) as ItemData).tags.has(DataEnums.ItemTag.CATCH):
+			catch_ids.append(id)
+	catch_ids.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
+	assert_eq(catch_ids, [&"crab_raw", &"fish_raw", &"lobster"] as Array[StringName], "what the salt and the rack take")
+	assert_eq(craft.input_tags, {DataEnums.ItemTag.CATCH: 1} as Dictionary[DataEnums.ItemTag, int])
+	inventory.add(&"sancocho", 1)
+	inventory.add(&"hutia_raw", 1)
+	inventory.add(FISH, 1)
+	assert_eq(inventory.take_tag(DataEnums.ItemTag.CATCH, 1, true), [FISH] as Array[StringName], "never the finished pot")
+
+
 func test_one_player_builds_a_rack_on_the_reef_and_dries_the_catch() -> void:
 	await reef.land(self, settings_path)
 	var body := reef.body

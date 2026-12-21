@@ -310,7 +310,8 @@ tag_names = Dictionary[int, PackedStringArray]({
 11: PackedStringArray("Medicina", "Medicine"),
 12: PackedStringArray("Algo raro", "Something odd"),
 13: PackedStringArray("Yesca", "Tinder"),
-14: PackedStringArray("Carne", "Meat")
+14: PackedStringArray("Carne", "Meat"),
+16: PackedStringArray("Pesca cruda", "Raw catch")
 })
 tool_phrases = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("abrir el coco", "open the coconut"),
@@ -344,6 +345,7 @@ tool_phrases = Dictionary[int, PackedStringArray]({
 refusals = Dictionary[StringName, PackedStringArray]({
 &"at_sea": PackedStringArray("En plena travesía no se puede.", "Not in the middle of the crossing."),
 &"condition": PackedStringArray("Te falta con qué %s.", "You need something to %s."),
+&"rotten_catch": PackedStringArray("Eso ya 'tá podrío. Ni la sal lo salva.", "That's gone rotten. Not even salt saves it."),
 &"need_fire": PackedStringArray("Hace falta un fuego al lado.", "You need a fire close by."),
 &"down": PackedStringArray("'Tás en el suelo.", "You're down."),
 &"empty": PackedStringArray("No tienes na' ahí.", "There's nothing there."),

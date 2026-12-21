@@ -49,11 +49,10 @@ func _item(id: StringName) -> ItemData:
 
 # --- Enums ---------------------------------------------------------------------------------
 
-func test_secret_is_the_last_item_tag() -> void:
-	var keys: Array = DataEnums.ItemTag.keys()
-	assert_eq(keys.back(), "SECRET")
-	assert_eq(DataEnums.ItemTag.SECRET, keys.size() - 1)
-	assert_eq(DataEnums.ItemTag.MEAT, keys.size() - 2, "appended after MEAT")
+func test_secret_keeps_its_place_among_the_item_tags() -> void:
+	assert_eq(DataEnums.ItemTag.MEAT, 14)
+	assert_eq(DataEnums.ItemTag.SECRET, 15, "appended after MEAT; every saved tag keeps its number")
+	assert_eq(DataEnums.ItemTag.CATCH, 16, "la-sal appends after it")
 
 
 func test_point_to_secret_is_the_last_capability() -> void:

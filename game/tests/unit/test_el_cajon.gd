@@ -438,3 +438,22 @@ func test_a_broken_raft_loses_the_cajon() -> void:
 	assert_eq(shell.island.layout.id, &"coast_cay")
 	assert_null(shell.session.get_node_or_null("Raft"), "nothing beached")
 	assert_true(travel.cargo_of(&"raft").is_empty(), "the cajón went down with the raft")
+
+
+# --- lo-tuyo: a heavy find beside the raft, through the island's own launch ----------------------
+
+func test_solo_a_battery_by_the_raft_sails_when_the_island_launches_it() -> void:
+	_island()
+	var keeper := HeavyLoads.of(session)
+	assert_not_null(keeper)
+	var battery := keeper.lay(&"wreck_battery", raft.position + Vector2(20.0, 0.0))
+	var far := keeper.lay(&"wreck_drum", raft.position + Vector2(200.0, 0.0))
+	var routes := session.get_node(^"Routes") as IslandRoutes
+	# A swim leaves the raft, and what lies by it, on the beach.
+	routes.route_started.emit(&"binoculars_swim", [1] as Array[int])
+	assert_false(battery.consumed, "nothing sails with a swimmer")
+	assert_false(session.has_meta(HeavyLoads.CARGO_META))
+	routes.route_started.emit(&"raft", [1] as Array[int])
+	assert_true(battery.consumed, "aboard, before the island takes the raft away")
+	assert_false(far.consumed)
+	assert_eq((session.get_meta(HeavyLoads.CARGO_META) as Dictionary)["items"], [&"wreck_battery"] as Array[StringName])

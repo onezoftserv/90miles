@@ -16,11 +16,13 @@ script = ExtResource("4_condition")
 kind = 2
 ref_id = &"fish_raw"
 scope = 0
+sound_only = true
 
 [sub_resource type="Resource" id="Take_fish"]
 script = ExtResource("1_effect")
 kind = 9
 ref_id = &"fish_raw"
+sound_only = true
 
 [sub_resource type="Resource" id="Use_fish"]
 script = ExtResource("3_use")
@@ -34,11 +36,13 @@ script = ExtResource("4_condition")
 kind = 2
 ref_id = &"lobster"
 scope = 0
+sound_only = true
 
 [sub_resource type="Resource" id="Take_lobster"]
 script = ExtResource("1_effect")
 kind = 9
 ref_id = &"lobster"
+sound_only = true
 
 [sub_resource type="Resource" id="Use_lobster"]
 script = ExtResource("3_use")
@@ -52,11 +56,13 @@ script = ExtResource("4_condition")
 kind = 2
 ref_id = &"crab_raw"
 scope = 0
+sound_only = true
 
 [sub_resource type="Resource" id="Take_crab"]
 script = ExtResource("1_effect")
 kind = 9
 ref_id = &"crab_raw"
+sound_only = true
 
 [sub_resource type="Resource" id="Use_crab"]
 script = ExtResource("3_use")

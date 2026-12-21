@@ -110,6 +110,28 @@ func test_solo_the_knife_and_an_empty_hand_drop_nothing() -> void:
 	assert_eq(crossing.overboard.line_for(crossing, 1, "es"), "")
 
 
+func test_solo_a_worn_life_vest_stays_on_with_its_slot_selected() -> void:
+	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
+	var body := crossing.body_of(1)
+	var vest: StringName = &""
+	for id: StringName in GameState.content.list_ids(&"items"):
+		var item := GameState.content.get_entry(&"items", id) as ItemData
+		if item != null and item.equip_slot != ItemData.EquipSlot.NONE and CrossingOverboard.drops(item):
+			vest = id
+			var slot: int = _in_hand(body, id)
+			assert_true(Equipo.toggle(body.inventory, slot), "%s goes on" % id)
+			crossing.throw_in(1)
+			assert_eq(body.inventory.count_id(id), 1, "%s stays on the body" % id)
+			assert_true(body.inventory.slots[slot].worn, "%s is still worn" % id)
+			assert_true(crossing.overboard.adrift.is_empty())
+			crossing.bring_aboard(1)
+	assert_ne(vest, &"", "some gear is worn")
+	# The same thing carried in the hand, not worn, still goes.
+	_in_hand(body, vest)
+	crossing.throw_in(1)
+	assert_eq(crossing.overboard.adrift.size(), 1, "in the hand it slips like anything")
+
+
 func test_solo_a_whole_stack_goes_and_comes_back() -> void:
 	var crossing := CrossingRig.make(self, &"raft", 1, 100.0, 60.0)
 	var body := crossing.body_of(1)

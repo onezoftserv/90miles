@@ -195,9 +195,6 @@ func setup(session: CoopSession, built: IslandLayout, find_seed: int, journey_in
 	session.join_state_sent.connect(_send_all)
 	if multiplayer.is_server():
 		_unload_cargo(built)
-		var routes := session.get_node_or_null(^"Routes")
-		if routes != null and routes.has_signal(&"route_started"):
-			routes.connect(&"route_started", _on_route_started)
 	elif _connected():
 		# A client whose island loaded after the host's: the finds as the host has them now.
 		request_state.rpc_id.call_deferred(HOST_ID)
@@ -414,22 +411,19 @@ func _deliver(find: HeavyLoad) -> void:
 			return
 
 
-# Host: a route starts. The finds left beside the built raft ride with it, up to the table's count.
-func _on_route_started(_route_id: StringName, _peer_ids: Array[int]) -> void:
-	if not _is_host() or _session == null:
+## Host: `raft` sails. The finds left beside it ride with it, up to the table's count. The island calls
+## it before it takes the launched raft away (lo-tuyo: listening to the route here heard it too late).
+func load_cargo(raft: Raft) -> void:
+	if raft == null or not _is_host() or _session == null:
 		return
 	var reach_px: float = table.cargo_reach_tiles * TILE
 	var items: Array[StringName] = []
-	for node: Node in get_tree().get_nodes_in_group(PlayerBody.STRUCTURE_GROUP):
-		var raft := node as Raft
-		if raft == null or raft.multiplayer != multiplayer:
-			continue
-		for find: HeavyLoad in loads:
-			if items.size() >= table.raft_cargo:
-				break
-			if not find.consumed and find.global_position.distance_to(raft.global_position) <= reach_px:
-				items.append(find.item_id)
-				consume(find)
+	for find: HeavyLoad in loads:
+		if items.size() >= table.raft_cargo:
+			break
+		if not find.consumed and find.global_position.distance_to(raft.global_position) <= reach_px:
+			items.append(find.item_id)
+			consume(find)
 	if not items.is_empty():
 		_session.set_meta(CARGO_META, {"from": _journey_index, "items": items})
 

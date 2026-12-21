@@ -4,8 +4,8 @@ extends RefCounted
 ## in their hand. It floats astern of the deck, in the lane they fell in, for the tuning's seconds
 ## and then sinks for good. A swimmer takes it back by touch (their own or a mate's); a rider aboard
 ## fishes it out with a short hold when it floats within reach; so the swimmer chooses: chase it, or
-## climb back aboard and let it go. Keepsakes and items flagged `kept_overboard` (the knife) never
-## leave the hand. The host owns the list and the inventories; clients hold what it sent in the
+## climb back aboard and let it go. Keepsakes, items flagged `kept_overboard` (the knife) and worn
+## gear never go. The host owns the list and the inventories; clients hold what it sent in the
 ## play state ("adrift") and draw it. Solo is the same rule with no mate to fish it out.
 
 ## One floating thing on the wire: [id, item id, count, lane, astern px, sinks at, owner, dropped at].
@@ -41,7 +41,8 @@ func fell_in(crossing: Crossing, peer: int) -> Dictionary:
 	if slot == ToolVerbs.NO_SLOT:
 		return {}
 	var held: InventorySlot = body.inventory.slots[slot]
-	if not drops(body.inventory.item_for(held.item_id)):
+	# lo-tuyo: what is worn is on the body, not in the hand, even with its slot selected (the life vest).
+	if held.worn or not drops(body.inventory.item_for(held.item_id)):
 		return {}
 	var deck: Rect2 = crossing.deck_rect_of(peer)
 	var thing: Dictionary = {
