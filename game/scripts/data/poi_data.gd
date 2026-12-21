@@ -107,6 +107,10 @@ enum Vantage {
 ## reads the sign (IslandSign.read), each effect under its own limit (the piling's board: +5 Ánimo once a
 ## run to each reader, and the run flag `pilote_leido`); empty, reading changes nothing.
 @export var sign_read_effects: Array[EffectData] = []
+## pies-secos (npcs-dialogue "Talk about a sign that was read"): who talks about the sign with a player
+## who read it, in order (the piling: Tomás, then Ramón): the first on the island says the lines of its
+## dialogue state `call_sign_<poi id>`, once a run. Needs read effects, or the host never hears of a read.
+@export var sign_talk_npcs: Array[StringName] = []
 
 @export_group("Palms")
 ## Min/max palms in the POI.
@@ -205,6 +209,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 	return {
 		&"water_item_id": &"items",
 		&"fix_item_id": &"items",
+		&"sign_talk_npcs": &"npcs",
 	}
 
 
