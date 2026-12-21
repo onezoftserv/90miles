@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: The other balseros' camp
-A standing NPC with a balseros file SHALL be a group: the one who talks, and one or two mates drawn from the file's looks, the number and the looks drawn from the run seed and the island. *Los otros balseros* (`otros_balseros`) SHALL camp from island 2 to island 5 on the islands where the set piece `balseros_camp` rolls (50%, its own dice, never at run seed 0), always on the coast cay's fishing village, on at most two islands a run and never on the last. They stand on the beach or the dune by a palm, the mates within 3 tiles, beside a pile of what they have: 2 inner tubes, 2 coconuts and 2 driftwood. The first time they see a visible player within 8 tiles they call out, once an island. The camp is the same for one offline player as for four.
+A standing NPC with a balseros file SHALL be a group: the one who talks, and one or two mates drawn from the file's looks, the number and the looks drawn from the run seed and the island. *Los otros balseros* (`otros_balseros`) SHALL camp from island 2 to island 5 on the islands where the set piece `balseros_camp` rolls (50%, its own dice, never at run seed 0), always on the coast cay's fishing village, on at most two islands a run and never on the last. They stand on the beach or the dune by a palm, the mates within 4 tiles, beside a pile of what they have: 2 inner tubes, 2 coconuts and 2 driftwood. The first time they see a visible player within 8 tiles they call out, once an island. The camp is the same for one offline player as for four.
 
 #### Scenario: Solo meets the camp
 - **GIVEN** one offline player landing on an island where the camp rolls

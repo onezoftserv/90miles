@@ -9,7 +9,7 @@ const SHADOW: PackedScene = preload("res://scenes/art/shadow.tscn")
 const NAME_FORMAT: String = "Mate%d"
 const TILE: float = 16.0
 ## What it brings back is drawn over its hands.
-const CARRY_OFFSET: Vector2 = Vector2(0.0, -12.0)
+const CARRY_OFFSET: Vector2 = Vector2(0.0, -6.0)
 const FIGURE_OFFSET: Vector2 = Vector2(-16.0, -27.0)
 
 ## Its look id.

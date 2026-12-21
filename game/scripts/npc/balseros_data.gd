@@ -16,7 +16,7 @@ const PATH: String = "res://resources/npc_balseros_%s.tres"
 ## The looks the mates are drawn from (res://scenes/npc/looks/<id>.tres), no two alike in a group.
 @export var mate_looks: Array[StringName] = []
 ## How far from the one who talks the mates and the pile may stand, in tiles.
-@export var camp_tiles: float = 3.0
+@export var camp_tiles: float = 4.0
 ## They call to a visible player within this many tiles, once an island.
 @export var sight_tiles: float = 8.0
 

@@ -88,6 +88,9 @@ func test_the_camp_stands_with_its_people_and_its_pile() -> void:
 		assert_true(shell.island.built.terrain.terrain_at(CreatureNav.cell_of(mate.global_position)) in NpcPlacement.DRY, "on dry ground")
 	assert_eq(_goods(), {TUBE: 2, COCO: 2, WOOD: 2} as Dictionary[StringName, int], "what they have")
 	assert_true(group.pile_of(GROUP).enabled)
+	var pile_px: Vector2 = group.pile_of(GROUP).global_position
+	for cell: Vector2i in [shell.island.built.workbench, shell.island.built.raft_site, RumboKeeper.cell_on(shell.travel)]:
+		assert_gte(IslandLayout.cell_center(cell).distance_to(pile_px), BalserosKeeper.PILE_CLEAR_TILES * TILE, "out of the way of what else stands there")
 	var ground: DataEnums.Terrain = shell.island.built.terrain.terrain_at(CreatureNav.cell_of(lead.global_position))
 	assert_true(ground in [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE], "on the sand")
 	await rig.go_to(shell, 3)

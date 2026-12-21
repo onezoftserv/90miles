@@ -32,6 +32,11 @@ const ROBBED_NOTICE: StringName = &"robbed_notice"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
 ## The mates and the pile stand at least this far from each other and from the talker, in tiles.
 const APART_TILES: float = 1.5
+## The pile keeps this far from what else a hand reaches for by the landing (the bench, the raft site,
+## the arrow post), in tiles, where the camp has room.
+const PILE_CLEAR_TILES: float = 2.5
+## The ground they camp on, where the camp has room.
+const SAND: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE]
 ## Sanity bounds on a host message.
 const MAX_MATES: int = 6
 const MAX_PATH: int = 512
@@ -171,27 +176,40 @@ func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
 	camp.wait_s = data.gather_every_s
 	var centre: Vector2 = keeper.body_of(id).position
 	camp.pile = centre
-	var cells: Array[Vector2i] = NpcPlacement.free_cells(keeper.travel.island.built, keeper.cells_taken())
+	var built: IslandLayout = keeper.travel.island.built
 	var spots: Array[Vector2] = []
-	for cell: Vector2i in cells:
+	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken()):
 		var spot: Vector2 = IslandLayout.cell_center(cell)
 		if spot.distance_to(centre) <= data.camp_tiles * IslandLayout.TILE:
 			spots.append(spot)
-	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.distance_squared_to(centre) < b.distance_squared_to(centre))
+	# The sand first, then the nearest.
+	var on_sand := func(spot: Vector2) -> bool: return SAND.has(built.terrain.terrain_at(CreatureNav.cell_of(spot)))
+	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		if on_sand.call(a) != on_sand.call(b):
+			return on_sand.call(a)
+		return a.distance_squared_to(centre) < b.distance_squared_to(centre))
 	var used: Array[Vector2] = [centre]
-	var looks: Array[StringName] = data.mates(keeper.travel.run_seed(), id)
-	for spot: Vector2 in spots:
-		if used.any(func(other: Vector2) -> bool: return other.distance_to(spot) < APART_TILES * IslandLayout.TILE):
-			continue
-		used.append(spot)
-		if used.size() == 2:
-			camp.pile = spot
-		elif camp.looks.size() < looks.size():
-			camp.looks.append(looks[camp.looks.size()])
-			camp.spots.append(spot)
-		if camp.looks.size() == looks.size():
+	var busy: Array[Vector2i] = [built.workbench, built.raft_site, RumboKeeper.cell_on(keeper.travel)]
+	var free_of_all := func(spot: Vector2) -> bool:
+		return not busy.any(func(cell: Vector2i) -> bool: return cell != NO_CELL and IslandLayout.cell_center(cell).distance_to(spot) < PILE_CLEAR_TILES * IslandLayout.TILE)
+	for clear: bool in [true, false]:
+		var at: int = spots.find_custom(func(spot: Vector2) -> bool: return _apart(spot, used) and (not clear or free_of_all.call(spot)))
+		if at >= 0:
+			camp.pile = spots[at]
+			used.append(camp.pile)
 			break
+	for look: StringName in data.mates(keeper.travel.run_seed(), id):
+		var at: int = spots.find_custom(func(spot: Vector2) -> bool: return _apart(spot, used))
+		if at < 0:
+			break
+		camp.looks.append(look)
+		camp.spots.append(spots[at])
+		used.append(spots[at])
 	return camp
+
+
+static func _apart(spot: Vector2, used: Array[Vector2]) -> bool:
+	return not used.any(func(other: Vector2) -> bool: return other.distance_to(spot) < APART_TILES * IslandLayout.TILE)
 
 
 ## Every peer, from the host: group `npc_id` on island `index`: its mates' looks and places and its
