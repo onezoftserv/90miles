@@ -35,7 +35,7 @@ The grapefruit steak is `toronja.cooks_into`, not a recipe. `parche_bici` ships 
 
 - [ ] important (4): ramon · caridad · yunior · rodriguez (rodriguez: guardacostas-capture, handwritten in v1)
 - [ ] companions (8): dayana · papo · el_chino · marisol · alfredo · yusnavy · tania · tomas
-- [ ] minor (8): otros_balseros · senora_del_cayo · pescador_miami · loco_radio · cubanos_bahamas · ahogado · jineteras · turista
+- [ ] minor (8): otros_balseros · senora_del_cayo · pescador_miami · loco_radio · cubanos_bahamas · ahogado · jineteras · turista. Done: otros_balseros (`los-otros-balseros`, with its set piece `balseros_camp` and five looks for its mates)
 - [ ] animals (2): vieja_turtle · dolphin_pod
 - [ ] profiles for AI NPCs → `backend/prompts/npcs/<id>.md` (12)
 
