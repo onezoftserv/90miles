@@ -1160,7 +1160,8 @@ func _draw_local(delta: float) -> void:
 	if _hint_left_s > 0.0:
 		return
 	_hint_left_s = HINT_EVERY_S
-	overlay.hint(hint_text())
+	var local := _local_body()
+	overlay.hint(hint_text(), local != null and _tip_due(local))
 
 
 ## el-sueno-claro: the hour on this peer's clock ("02:40"), shown over closed eyes so the night is seen

@@ -1,7 +1,8 @@
 class_name LibretaCard
 extends Control
 ## The libreta's card on the HUD (la-travesia "The story: la libreta"): the cream paper of the sign
-## note, as wide, with a header ("Día 2 · Milla 20") and a line of the libreta under it. Ashore it
+## note, as wide as its words, with a header ("Día 2 · Milla 20") over a rule and a line of the libreta
+## under it. Ashore it
 ## sits under the objective row at UNDER_ROWS, so the miles and the goal stay in view while it is
 ## read (libreta-page design D6), and under the secret's note label while that shows; while the
 ## viewer is at sea it sits low, its bottom at SEA_BOTTOM_Y, so the water ahead stays in view
@@ -28,17 +29,19 @@ const AVOID_GROUP: StringName = &"hud_avoid"
 const WIDTH: float = SignNote.WIDTH
 const PADDING: Vector2 = SignNote.PADDING
 const LINE_HEIGHT: float = SignNote.LINE_HEIGHT
-## The gap between the header and the line.
-const GAP: float = SignNote.GAP
+## The gap between the header and the line, with the rule in it (lo-justo).
+const GAP: float = 7.0
+const RULE_DROP_PX: float = 2.0
 const TEXT_WIDTH: float = SignNote.TEXT_WIDTH
-## The most lines a page's text may take (the sign note's cap); a data test holds every line to it.
-const MAX_LINES: int = SignNote.MAX_LINES
+## The most lines a page's text may take, so the card ends over the player's head; a data test holds every line to it.
+const MAX_LINES: int = 7
 const DISMISS_ACTION: StringName = &"interact"
 ## A press this soon after a page shows is the press that was already under way: it dismisses nothing.
 const DISMISS_AFTER_S: float = 0.4
 
 ## en-alta-mar: while a cutter bears down (its HUD, asked by name) no page shows: the one on show steps
 ## aside with the time it has left, and comes back after.
+## lo-justo: nor while a window the player opened lies where the page would be.
 var held: bool = false
 
 # Pages waiting: {header, body, hold_s}.
@@ -49,9 +52,12 @@ var _shown_s: float = 0.0
 # The page showing sits at the foot of the screen (`show_page`).
 var _low: bool = false
 var _origin: Vector2 = UNDER_ROWS
+# lo-justo: the card's left edge, which follows its width.
+var _left: float = UNDER_ROWS.x
 
 @onready var card: PanelContainer = $Card
 @onready var header_label: Label = $Header
+@onready var rule: ColorRect = $Rule
 @onready var text_label: Label = $Text
 
 
@@ -169,7 +175,11 @@ func _step_down() -> void:
 
 func _is_held() -> bool:
 	var hud: Node = get_parent()
-	return hud != null and hud.has_method(&"danger_called") and hud.call(&"danger_called") == true
+	if hud == null:
+		return false
+	if hud.has_method(&"danger_called") and hud.call(&"danger_called") == true:
+		return true
+	return hud.has_method(&"opened_over") and hud.call(&"opened_over", card_rect()) == true
 
 
 ## Where the card's top-left corner goes now: under the rows (and under the HUD's note label while
@@ -178,21 +188,26 @@ func _is_held() -> bool:
 func origin() -> Vector2:
 	var hud: Node = get_parent()
 	if hud == null:
-		return Vector2(SignNote.left(), UNDER_ROWS.y)
+		return Vector2(_left, UNDER_ROWS.y)
 	if _low or hud.has_method(&"viewer_crossing_hud") and hud.call(&"viewer_crossing_hud") != null:
 		# letra-clara: at sea what matters comes down from ahead, so the card sits low, its bottom
 		# at SEA_BOTTOM_Y over the strip's lines, never over the water the rocks come through.
-		return Vector2(SignNote.left(), SEA_BOTTOM_Y - card.size.y)
+		# lo-justo: and over a notice that takes two rows.
+		var bottom: float = SEA_BOTTOM_Y
+		if hud.has_method(&"foot_y"):
+			bottom = minf(bottom, float(hud.call(&"foot_y")) - NOTE_GAP_PX)
+		return Vector2(_left, bottom - card.size.y)
 	var label := hud.get(&"note_label") as Control
 	if label != null and label.visible:
-		return Vector2(SignNote.left(), maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
-	return Vector2(SignNote.left(), UNDER_ROWS.y)
+		return Vector2(_left, maxf(UNDER_ROWS.y, label.get_global_rect().end.y + NOTE_GAP_PX))
+	return Vector2(_left, UNDER_ROWS.y)
 
 
 # The header on one line, the text wrapped under it, the card as tall as both.
 func _lay_out(header: String, body: String) -> void:
 	var row: float = Letra.row_px()
-	var wide: float = SignNote.text_width()
+	var wide: float = SignNote.snug_width(body, header)
+	_left = SignNote.left_of(wide)
 	Letra.dress(header_label)
 	Letra.dress(text_label)
 	header_label.text = header
@@ -200,10 +215,12 @@ func _lay_out(header: String, body: String) -> void:
 	text_label.size = Vector2(wide, row)
 	text_label.text = body
 	var text_height: float = Letra.text_px(maxi(text_label.get_line_count(), 1))
-	card.size = Vector2(SignNote.width(), 2.0 * PADDING.y + row + GAP + text_height)
+	card.size = Vector2(wide + 2.0 * PADDING.x, 2.0 * PADDING.y + row + GAP + text_height)
 	# At sea the card stands on its bottom edge, so its place follows its height.
 	_origin = origin()
 	card.position = _origin
 	header_label.position = _origin + PADDING
+	rule.position = _origin + PADDING + Vector2(0.0, row + RULE_DROP_PX)
+	rule.size = Vector2(wide, 1.0)
 	text_label.size = Vector2(wide, text_height)
 	text_label.position = _origin + PADDING + Vector2(0.0, row + GAP)

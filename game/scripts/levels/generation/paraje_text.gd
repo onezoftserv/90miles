@@ -170,7 +170,7 @@ static func parse(text: String, catalog: ContentCatalog) -> IslandLayoutData:
 	layout.set_meta(IslandLayout.SHELTER_META, base.get_meta(IslandLayout.SHELTER_META, base.shade_glyphs))
 	if variant != null:
 		layout.set_meta(ChainVariants.META, variant.id)
-	if not IslandLayout.build(layout).problems().is_empty():
+	if not IslandLayout.build(layout, catalog).problems().is_empty():
 		return null
 	return layout
 

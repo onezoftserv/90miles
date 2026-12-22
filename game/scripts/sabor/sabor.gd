@@ -258,10 +258,7 @@ func _announce(started: SaborSong) -> void:
 		return
 	var bubble := session.show_bubble(body, started.call_for(CoopSession.locale_of(session)), null, tuning.call_show_s)
 	if bubble != null and bubble.label != null and tuning.call_wrap_px > 0.0:
-		bubble.label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		bubble.label.position.x = -tuning.call_wrap_px / 2.0
-		bubble.label.size.x = tuning.call_wrap_px
-		bubble.label.custom_minimum_size.x = tuning.call_wrap_px
+		bubble.fit(tuning.call_wrap_px)
 
 
 # Host: the other peers hear the meter when it moved enough, when the song changed, and now and

@@ -19,8 +19,8 @@ const PLATE_EDGE: Color = HudStyle.CREAM
 const PLATE_PAD: Vector2 = Vector2(3.0, 2.0)
 ## A line with no width of its own wraps at this many pixels.
 const WRAP_PX: float = 160.0
-## Room over the first row, for the accent on a capital.
-const TOP_ROOM_PX: float = 4.0
+## Room over the first row: a capital holds its accent inside its own row (letra-propia).
+const TOP_ROOM_PX: float = 1.0
 ## A line stays at least this long for each glyph, so a long one can be read.
 const READ_S_PER_GLYPH: float = 0.07
 const READ_BASE_S: float = 1.5
@@ -76,18 +76,23 @@ func _ready() -> void:
 	material = bright
 	label.use_parent_material = true
 	label.text = text
-	# As wide as its words, up to WRAP_PX, centred over the speaker.
-	var width: float = minf(label.get_minimum_size().x, WRAP_PX)
-	label.size.x = width
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.custom_minimum_size.x = width
-	label.size = Vector2(width, _height_for(width))
-	# Its last row stays where a short line's is: a long one grows upwards, off its speaker.
-	label.position = Vector2(-roundf(width / 2.0), -label.size.y)
+	fit(WRAP_PX)
 	if voice != null:
 		voice_player.stream = voice
 		voice_player.play()
 	refresh()
+
+
+## lo-justo: as wide as its words, in even rows at most `most_px` wide, centred over the speaker.
+func fit(most_px: float) -> void:
+	var width: float = Letra.label_px(text, most_px)
+	# The width first, so the label counts its rows at it before its height is set.
+	label.size.x = width
+	label.custom_minimum_size.x = width
+	label.size = Vector2(width, _height_for(width))
+	# Its last row stays where a short line's is: a long one grows upwards, off its speaker.
+	label.position = Vector2(-roundf(width / 2.0), -label.size.y)
 
 
 # la-mar-dibujada: as tall as its rows at `width` and no taller. The label itself only counts them a frame
@@ -120,8 +125,13 @@ func _draw() -> void:
 	if label == null or label.text.is_empty():
 		return
 	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y)
-	draw_rect(plate, PLATE)
-	draw_rect(plate, PLATE_EDGE, false, 1.0)
+	# lo-justo: its corners cut by a pixel, as the HUD's own windows are.
+	var inner: Rect2 = plate.grow(-1.0)
+	draw_rect(inner, PLATE)
+	for y: float in [plate.position.y, inner.end.y]:
+		draw_rect(Rect2(inner.position.x, y, inner.size.x, 1.0), PLATE_EDGE)
+	for x: float in [plate.position.x, inner.end.x]:
+		draw_rect(Rect2(x, inner.position.y, 1.0, inner.size.y), PLATE_EDGE)
 	# el-globo: a tail under the plate's middle points at the speaker (DST's speech sits over the
 	# head; the tail says whose line it is when two players stand close). que-se-lea: it stays over the
 	# speaker when the plate has moved aside.

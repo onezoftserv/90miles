@@ -1,7 +1,7 @@
 class_name HudNotice
 extends Control
 ## The refusal line above the selected item's line (inventory-hud "Refused uses", design D1): one
-## short Spanish reason on a HUD panel at 120,306 (400×10) for 2 s (longer for a long one), then nothing. No log: a new
+## short Spanish reason on a HUD panel 10 px tall at y 306, as wide as its words (lo-justo) and 400 at most, for 2 s (longer for a long one), then nothing. No log: a new
 ## line replaces the old one. Between refusals the row shows its resting line, the selected item's
 ## effect line (inventory-hud "Effect line"; damage-feedback design D11), when it has one.
 ## letra-entera: a line wider than the row's TEXT_PX shows in two rows, broken at its spaces, the
@@ -33,6 +33,7 @@ const LARGE_RISE_PX: float = 8.0
 ## letra-entera: the room one row's words have (400 px less an edge each side) and the most rows a line takes.
 const TEXT_PX: float = 392.0
 const ROWS_MAX: int = 2
+const VIEW_WIDTH: float = 640.0
 ## en-la-mala: what a line is, lowest first. NEWS: what went well or changed (a level-up, a recipe,
 ## the promise, Ánimo's word). ALERT: what threatens or must be read (a raid, a squall, a found
 ## route's hint, a capture, a broken raft). REFUSAL: the answer to the player's own press.
@@ -44,6 +45,8 @@ var _left_s: float = 0.0
 # letra-entera: the line on show as it was given (the label holds it broken into rows) and its rows.
 var _text: String = ""
 var _rows: int = 1
+# lo-justo: how wide the window round them is.
+var _wide: float = 0.0
 var _rest: String = ""
 # el-aviso: seconds the refusal on show has been up, and how long it shows.
 var _up_s: float = 0.0
@@ -146,9 +149,16 @@ func rows() -> int:
 	return _rows
 
 
-## letra-entera: `text` as the row shows it: broken at its spaces into rows of TEXT_PX, at most ROWS_MAX.
+## lo-justo: where the window on show stands once it has risen, or where one row would.
+func top_y() -> float:
+	return ROW_Y - _grow_px() if panel.visible else ROW_Y
+
+
+## letra-entera: `text` as the row shows it: broken at its spaces into rows of TEXT_PX, at most ROWS_MAX,
+## and evenly (lo-justo).
 static func rows_of(text: String) -> PackedStringArray:
-	return Letra.wrap(text, TEXT_PX).slice(0, ROWS_MAX)
+	var rows: PackedStringArray = Letra.wrap(text, TEXT_PX)
+	return rows.slice(0, ROWS_MAX) if rows.size() > ROWS_MAX else Letra.balance(text, TEXT_PX)
 
 
 ## Drops the line on show; a waiting line shows next, else the resting line comes back.
@@ -231,15 +241,22 @@ func fade() -> float:
 	return clampf(_left_s / FADE_S, 0.0, 1.0)
 
 
+func _grow_px() -> float:
+	return Letra.row_px() * _rows - HudStyle.ROW_PX + (LARGE_RISE_PX if Letra.is_large() else 0.0)
+
+
 func _place() -> void:
 	var dy: float = pop_px()
 	# letra-entera: a second row grows the window up, keeping its bottom where one row's is.
 	var tall: float = Letra.row_px() * _rows
-	var grow: float = tall - HudStyle.ROW_PX + (LARGE_RISE_PX if Letra.is_large() else 0.0)
+	var grow: float = _grow_px()
 	panel.position.y = ROW_Y - grow + dy
 	line.position.y = ROW_Y - grow + dy
-	panel.size.y = tall
-	line.size.y = tall
+	var left: float = floorf((VIEW_WIDTH - _wide) / 2.0)
+	panel.position.x = left
+	line.position.x = left
+	panel.size = Vector2(_wide, tall)
+	line.size = Vector2(_wide, tall)
 	var alpha: float = fade()
 	panel.modulate.a = alpha
 	line.modulate.a = alpha
@@ -251,6 +268,7 @@ func _set_text(text: String) -> void:
 	_rows = maxi(broken.size(), 1)
 	Letra.dress(line)
 	line.text = "\n".join(broken)
+	_wide = Letra.widest_px(broken) + 2.0 * HudStyle.WORDS_PAD
 
 
 func _set_shown(value: bool) -> void:
