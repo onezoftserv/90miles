@@ -18,7 +18,7 @@ When a joining player's cleaned name is one somebody aboard already has, the hos
 - **THEN** every peer lists them as Papo, with no number
 
 ### Requirement: Coming back to the party's run
-A run gone on with SHALL begin with whoever is in the lobby, the host alone included. A player who joins with the id and secret of one of its players, at the start or later, SHALL take back that player's part on the shore of the island the party is on. The dead SHALL come back dead. The part of somebody who has not come SHALL wait in the file, and they are not counted as dead. A host dead in the run SHALL not start it until somebody alive has joined.
+A run gone on with SHALL begin with whoever is in the lobby, the host alone included. A player who joins with the id and secret of one of its players, at the start or later, SHALL take back that player's part on the shore of the island the party is on. The dead SHALL come back dead, and whether they have already returned once in the run is kept. The part of somebody who has not come SHALL wait in the file, and they are not counted as dead. A host dead in the run SHALL not start it until somebody alive has joined.
 
 #### Scenario: One of two comes back
 - **GIVEN** a run kept with Papo and Yeny in it
