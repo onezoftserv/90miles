@@ -1,0 +1,24 @@
+## MODIFIED Requirements
+
+### Requirement: The HUD while watching
+While a player watches a teammate, the HUD's bottom band SHALL read "Mirando a: <name>" with the keys that switch. The meters panel shows the watched teammate's meters. The inventory strip and the interact prompt are hidden, and quick chat still works. When watching ends, the HUD shows the player's own meters again. The line's text is HUD text data. A dead player SHALL also read, above the ánima keys, whether they come back at the next landing or no more this run; 5 s after a teammate dies who can still come back, the living SHALL read that they do if the party reaches the next island; and at that landing everyone SHALL read who is back. Solo never shows any of these lines.
+
+#### Scenario: The line and the meters
+- **GIVEN** Yuni is dead and watches Papo, whose thirst is 30
+- **WHEN** Yuni looks at the HUD
+- **THEN** the bottom band reads "Mirando a: Papo" with the switch keys, the thirst bar reads 30, and Yuni's inventory strip is hidden
+
+#### Scenario: Quick chat from the dead
+- **GIVEN** Yuni is dead and watches Papo
+- **WHEN** Yuni picks a quick-chat phrase
+- **THEN** the phrase is said, as it is for a living player
+
+#### Scenario: Back to the own HUD
+- **GIVEN** a 2-player run where Yuni waits on the shore and watches Papo
+- **WHEN** the party lands on the next island
+- **THEN** Yuni's meters panel shows Yuni's meters, the strip shows again and the "Mirando a:" line hides
+
+#### Scenario: Whether you come back
+- **GIVEN** Yuni is dead, has not come back this run, and the island leads to another
+- **WHEN** Yuni looks at the HUD
+- **THEN** it reads "Vuelves en la próxima isla.", and after a second death or on the last island "Ya no vuelves en este viaje."

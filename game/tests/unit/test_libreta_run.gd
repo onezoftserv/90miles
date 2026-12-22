@@ -288,6 +288,8 @@ func test_a_teammates_death_is_the_next_line_and_a_lone_player_never_mourns() ->
 	assert_eq(keeper._facts()["deaths"], 0, "alone: nobody to mourn")
 	shell.session._add_player(7)
 	shell.session.body(7).player_input.enabled = false
+	# el-que-vuelve: dead for good, or the landing would bring them back and nobody would be mourned.
+	shell.session.body(7).meters.came_back = true
 	shell.session.body(7).meters.dead = true
 	assert_eq(keeper._facts()["deaths"], 1)
 	await _go(shell, COAST)
@@ -299,6 +301,7 @@ func test_a_dead_players_libreta_writes_no_more() -> void:
 	var keeper := LibretaKeeper.of(shell.session)
 	shell.session._add_player(7)
 	shell.session.body(7).player_input.enabled = false
+	shell.session.body(1).meters.came_back = true
 	shell.session.body(1).meters.dead = true
 	await _go(shell, COAST)
 	assert_true(keeper.book().entries.is_empty())

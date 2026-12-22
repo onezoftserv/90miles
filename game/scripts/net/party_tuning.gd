@@ -41,6 +41,12 @@ const STANDARD_PATH: String = "res://resources/party_tuning.tres"
 @export var nudge_own_above: float
 @export var nudge_radius_tiles: float
 
+@export_group("Back once")
+## el-que-vuelve: the health a dead player lands with when they come back, and what their thirst,
+## hunger, energy and morale are at.
+@export var return_health: float
+@export var return_meters: float
+
 
 static func standard() -> PartyTuning:
 	return load(STANDARD_PATH) as PartyTuning

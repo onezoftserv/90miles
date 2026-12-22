@@ -52,6 +52,10 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	# The next island may still be on its thread, which reads the journey (the shell, freed after
+	# this, waits for it only then). Taken away now, the thread loads journey.tres itself and one
+	# object leaks at exit.
+	IslandSource.settle()
 	Journey.use(null)
 	rig.after()
 
