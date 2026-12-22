@@ -968,6 +968,12 @@ func _enter_run() -> void:
 	var danger_music := DangerMusic.new()
 	hud.add_child(danger_music)
 	danger_music.bind(session, session.multiplayer.get_unique_id())
+	# la-vitrola: the calm music of the run, a tune at a time under every other; freed with the HUD.
+	var vitrola := Vitrola.new()
+	if travel != null:
+		vitrola.family_source = travel.chain_family
+	hud.add_child(vitrola)
+	vitrola.bind(session, session.multiplayer.get_unique_id())
 	# work-wobble: this peer's work tells (wobble, chips, tick), drawn in the world; freed with the tint.
 	var work_fx := WorkFx.new()
 	tint.add_child(work_fx)

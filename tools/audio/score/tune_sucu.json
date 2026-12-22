@@ -1,0 +1,114 @@
+{
+ "id": "tune_sucu",
+ "about": "Any island by day: a sucu-sucu, the dance of the Isle of Pines, in D. Two country flutes' worth of tune, a machete scraped with a knife, and a stop where only the machete goes on because nobody told it.",
+ "bpm": 124,
+ "clave": "2-3",
+ "seed": 102,
+ "room": "patio",
+ "wet": 0.7,
+ "form": ["intro", "A", "B", "stop", "M", "A2"],
+ "band": {
+  "flute": {
+   "db": -1
+  },
+  "clarinet": {
+   "db": -3
+  },
+  "mute": {
+   "voice": "trumpet_mute",
+   "db": -2
+  },
+  "tres": {
+   "play": "tres_changui",
+   "db": -5,
+   "center": 66
+  },
+  "marimbula": {
+   "play": "bass_marimbula",
+   "db": -3,
+   "low": 31
+  },
+  "machete": {
+   "voice": "guayo",
+   "play": "guayo_changui",
+   "db": -8
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -15
+  },
+  "bongo": {
+   "voice": "bongo_lo",
+   "play": "bongo_monte",
+   "db": -6
+  },
+  "claps": {
+   "voice": "clap",
+   "play": "claps_clave",
+   "db": -12
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "D | A7 | A7 | D",
+   "who": ["tres", "marimbula", "machete"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "D | A7 | A7 | D",
+    "D | A7 | A7 | D"],
+   "who": ["tres", "marimbula", "machete", "maracas", "bongo"],
+   "lines": {
+    "flute": [
+     "F#5e F#5e re F#5e A5q F#5q | E5e E5e re C#5e E5h | G5e G5e re E5e G5q E5q | F#5e D5e re A4e D5h",
+     "F#5e A5e re F#5e D5e F#5e A5q | G5e E5e re C#5e A4e C#5e E5q | C#5e E5e G5e E5e C#5e A4e B4e C#5e | D5q re D5e D5q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "G | D | A7 | D",
+    "G | D | E7 | A7"],
+   "who": ["tres", "marimbula", "machete", "maracas", "bongo"],
+   "lines": {
+    "clarinet": [
+     "B4e D5e re G5e D5e B4e G4q | A4e D5e re F#5e D5h | C#5e E5e re G5e E5e C#5e A4q | D5q. F#5e A5h",
+     "G5e F#5e G5e D5e re B4e D5q | F#5e E5e F#5e D5e re A4e D5q | E5e D5e E5e B4e re G#4e B4q | C#5e E5e A5e G5e E5q rq"]
+   }
+  },
+  "stop": {
+   "chords": "D | D",
+   "who": ["machete"],
+   "lines": {"mute": "D5e re rq rh | rh re A4e B4e C#5e"},
+   "fill": false
+  },
+  "M": {
+   "chords": [
+    "D | A7 | A7 | D",
+    "D | A7 | A7 | D"],
+   "who": ["tres", "marimbula", "machete", "maracas", "bongo", "claps"],
+   "lines": {
+    "mute": [
+     "re F#5+D5e F#5+D5q re A5+F#5e F#5+D5q | E5+C#5q. G5+E5e E5+C#5q rq | re E5+C#5e E5+C#5q re G5+E5e E5+C#5q | D5+A4q. F#5+D5e D5+A4q rq",
+     "re F#5+D5e F#5+D5q re A5+F#5e F#5+D5q | E5+C#5q. G5+E5e E5+C#5q rq | re E5+C#5e E5+C#5q re G5+E5e E5+C#5q | D5+A4q. F#5+D5e D5+A4q rq"],
+    "flute": [
+     "rw | rh rq A5e C#6e | rw | rh rq A5e D6e",
+     "rw | rh rq E6e C#6e | rw | rh rq D6e A5e"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "D | A7 | A7 | D",
+    "D | A7 | A7 | D"],
+   "who": ["tres", "marimbula", "machete", "maracas", "bongo", "claps"],
+   "lines": {
+    "flute": [
+     "F#5e F#5e re F#5e A5q F#5q | E5e E5e re C#5e E5h | G5e G5e re E5e G5q E5q | F#5e D5e re A4e D5h",
+     "F#5e A5e re F#5e D5e F#5e A5q | G5e E5e re C#5e A4e C#5e E5q | C#5e E5e G5e E5e C#5e A4e B4e C#5e | D5q re D5e D5q rq"],
+    "clarinet": [
+     "D5e D5e re D5e F#5q D5q | C#5e C#5e re A4e C#5h | E5e E5e re C#5e E5q C#5q | D5e A4e re F#4e A4h",
+     "D5e F#5e re D5e A4e D5e F#5q | E5e C#5e re A4e E4e A4e C#5q | A4e C#5e E5e C#5e A4e E4e G4e A4e | F#4q re F#4e F#4q rq"]
+   }
+  }
+ }
+}
