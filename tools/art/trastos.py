@@ -1857,6 +1857,9 @@ PICTURES = {
     "net_over": lambda: net_over(27, 20),
     "net_over_wide": lambda: net_over(41, 26),
 }
+# Open cord: a line round every mesh would make a black sheet of it. Their cord goes without one.
+NETS = ("net_over", "net_over_wide")
+CORD = "4t6bBsd"
 FLAT = ("pebbles", "decor_rope", "decor_drag", "hueco", "buried_cache", "stake")
 
 

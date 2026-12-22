@@ -1,5 +1,6 @@
 """Tests for trastos.py (los-trastos-de-la-playa): the painter gives the pictures the game holds, the same
 each run, closed by their outline, and at their size beside a person of 16x28."""
+import json
 import pathlib
 import unittest
 
@@ -14,7 +15,7 @@ PERSON = (16, 28)
 FRAMES = {
     "chest": 2, "rain_catcher": 2, "destilador": 5, "caldero": 4, "buried_cache": 2, "cave_cache": 2, "cofre_capitan": 4,
     "nevera_abierta": 2, "jaba_abierta": 2, "hueco": 2, "rumbo_post": 2, "manual_stand": 5, "board": 3, "domino_box": 2,
-    "tendedero": 3, "promise_candle": 2, "rite_flowers": 2, "cama_familia": 2, "nasa": 5,
+    "tendedero": 3, "promise_candle": 2, "rite_flowers": 2, "cama_familia": 2, "nasa": 5, "pry_plate": 5,
 }
 
 
@@ -49,7 +50,7 @@ class TrastosTest(unittest.TestCase):
     def test_a_standing_thing_is_closed_by_a_dark_line_and_a_flat_one_has_none(self):
         dark = set(palette.outline_set()) - {(0, 0, 0)}
         for name in trastos.PICTURES:
-            if name in trastos.FLAT:
+            if name in trastos.FLAT + trastos.NETS:
                 continue
             image = self.pictures[name]
             width = image.width // FRAMES.get(name, 1)
@@ -62,6 +63,17 @@ class TrastosTest(unittest.TestCase):
                         beside = ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
                         if any(0 <= a < frame.width and 0 <= b < frame.height and not frame.alpha(a, b) for a, b in beside):
                             self.assertIn(tuple(frame.get(x, y)[:3]), dark, f"{name} at {start + x},{y}")
+
+    def test_a_net_is_open_cord_and_its_recipe_says_so(self):
+        cord = {trastos.paint.RGBA[key][:3] for key in trastos.CORD + "n"}
+        sheets = {s.get("out"): s for s in json.loads((HERE / "structure_sheets.json").read_text(encoding="utf-8"))["sheets"]}
+        for name in trastos.NETS:
+            image = self.pictures[name]
+            solid = [image.get(x, y)[:3] for y in range(image.height) for x in range(image.width) if image.alpha(x, y)]
+            self.assertLessEqual(set(solid), cord, name)
+            wide, high = drawn(image)
+            self.assertLess(len(solid), wide * high * 0.5, f"{name}: what it caught shows through it")
+            self.assertEqual(sheets[f"structures/{name}.png"]["loose"], [{"rows": [0, image.height - 1], "colours": [trastos.paint.KEYS[k] for k in trastos.CORD]}])
 
     def test_a_hole_is_dark_and_flat_and_the_two_holes_differ(self):
         dark = {trastos.paint.RGBA[key][:3] for key in "np"}
