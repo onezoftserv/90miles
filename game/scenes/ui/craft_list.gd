@@ -35,8 +35,6 @@ const RECT: Rect2 = Rect2(4.0, 162.0, 240.0, 140.0)
 ## Lines start inside the panel's edge.
 const PADDING: Vector2 = Vector2(4.0, 3.0)
 const LINE_HEIGHT: float = 10.0
-## Glyphs of the HUD's font that fit a row inside the padding: 29.
-const ROW_MAX_CHARS: int = floori((RECT.size.x - 2.0 * PADDING.x) / HudStyle.GLYPH_PX)
 ## The highlighted recipe's lines start this far below the last row.
 const DETAIL_GAP: float = 4.0
 const DETAIL_INDENT: float = 8.0
@@ -59,8 +57,8 @@ const NUDGE_PX: float = 2.0
 ## SHAKE_STEPS.size() steps (DST's head shake when it can't be done).
 const SHAKE_STEP_S: float = 1.0 / 30.0
 const SHAKE_STEPS: PackedFloat32Array = [-2.0, 2.0, -2.0, 1.0, -1.0, 1.0, 0.0]
-## la-lista-entera: the glyphs a row gives up at its right end to say how many recipes lie past it.
-const MORE_CHARS: int = 5
+## la-lista-entera: the space between a row's words and what its right end says of the recipes past it.
+const MORE_GAP_PX: float = 6.0
 const MORE_ABOVE: String = "↑ %d"
 const MORE_BELOW: String = "↓ %d"
 const INTERACT_ACTION: StringName = &"interact"
@@ -474,6 +472,7 @@ func _show() -> void:
 	_first_row = clampi(_first_row, highlighted - shown + 1, highlighted)
 	_first_row = clampi(_first_row, 0, _recipes.size() - shown)
 	_rows = _pool(_rows, shown, true)
+	var row_width: float = rect.size.x - 2.0 * PADDING.x
 	var past: int = _recipes.size() - _first_row - shown
 	_above = _show_more(_above, MORE_ABOVE, _first_row, head_lines, rect, line_px)
 	_below = _show_more(_below, MORE_BELOW, past, head_lines + shown - 1, rect, line_px)
@@ -483,8 +482,11 @@ func _show() -> void:
 		var row := _rows[slot]
 		var marked: bool = (slot == 0 and _first_row > 0) or (slot == shown - 1 and past > 0)
 		# el-manual "Te tiro un cabo": a lent recipe shows the makes it has left, "Amarre marinero (2)".
-		row.text = InventoryStrip.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), ROW_MAX_CHARS - (MORE_CHARS if marked else 0))
-		_fit(row, rect.size.x - 2.0 * PADDING.x)
+		var mark_px: float = 0.0
+		if marked:
+			mark_px = Letra.width_px((_above if slot == 0 and _first_row > 0 else _below).text) + MORE_GAP_PX
+		row.text = Letra.cut(recipe.get_display_name(locale) + Oficio.uses_mark(_oficio, recipe.id), row_width - mark_px)
+		_fit(row, row_width)
 		row.position = rect.position + PADDING + Vector2(row_nudge_px(index), (slot + head_lines) * line_px)
 		row.modulate = DIM if _is_dimmed(recipe) else FULL
 		if index == highlighted:
@@ -497,8 +499,8 @@ func _show() -> void:
 	var top: float = rect.position.y + PADDING.y + (shown + head_lines) * line_px + DETAIL_GAP
 	for i: int in lines.size():
 		var label := _details[i]
-		label.text = InventoryStrip.cut(lines[i][0], ROW_MAX_CHARS - 1)
-		_fit(label, rect.size.x - 2.0 * PADDING.x - DETAIL_INDENT)
+		label.text = Letra.cut(lines[i][0], row_width - DETAIL_INDENT)
+		_fit(label, row_width - DETAIL_INDENT)
 		label.position = Vector2(rect.position.x + PADDING.x + DETAIL_INDENT, top + i * line_px)
 		label.modulate = DIM if lines[i][1] else FULL
 
@@ -544,7 +546,7 @@ func _show_foot(rect: Rect2, line_px: float) -> void:
 		_foot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_foot.modulate = FOOT
 		add_child(_foot)
-	_foot.text = InventoryStrip.cut(foot_text(), ROW_MAX_CHARS)
+	_foot.text = Letra.cut(foot_text(), rect.size.x - 2.0 * PADDING.x)
 	_fit(_foot, rect.size.x - 2.0 * PADDING.x)
 	_foot.position = Vector2(rect.position.x + PADDING.x, rect.end.y - PADDING.y - line_px)
 
@@ -553,10 +555,11 @@ func _show_foot(rect: Rect2, line_px: float) -> void:
 # only; returns the lines they take.
 func _show_head(locale: String) -> int:
 	var texts: PackedStringArray = []
+	var row_width: float = window().size.x - 2.0 * PADDING.x
 	if is_instance_valid(raft):
 		texts.append(InteractPrompt.raft_state_line(raft, text, locale))
 		# cabos-sueltos: four or more fittings wrap onto a second head line, whole.
-		texts.append_array(InteractPrompt.raft_fittings_lines(raft, text, locale, ROW_MAX_CHARS))
+		texts.append_array(InteractPrompt.raft_fittings_lines(raft, text, locale, row_width))
 	while _heads.size() < texts.size():
 		var label := Label.new()
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -568,8 +571,8 @@ func _show_head(locale: String) -> int:
 	for i: int in _heads.size():
 		_heads[i].visible = i < texts.size()
 		if _heads[i].visible:
-			_heads[i].text = InventoryStrip.cut(texts[i], ROW_MAX_CHARS)
-			_fit(_heads[i], window().size.x - 2.0 * PADDING.x)
+			_heads[i].text = Letra.cut(texts[i], row_width)
+			_fit(_heads[i], row_width)
 			_heads[i].position = window().position + PADDING + Vector2(0.0, i * Letra.list_row_px())
 	return texts.size()
 

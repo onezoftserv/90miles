@@ -202,7 +202,7 @@ static func name_place(rect: Rect2, direction: Vector2i, width: float, gap: floa
 func name_width(text: String) -> float:
 	var font: Font = get_theme_default_font()
 	if font == null:
-		return float(text.length()) * HudStyle.GLYPH_PX
+		return HudStyle.text_px(text)
 	return font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, FONT_SIZE).x
 
 

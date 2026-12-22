@@ -229,7 +229,10 @@ func test_the_whole_raft_s_parts_are_the_raft_and_its_padding() -> void:
 
 func test_the_panel_s_rows_name_it_then_its_words_then_each_choice() -> void:
 	assert_eq(SetPieceRows.ROWS, HudHoldPanel.PANEL_LINES, "the hold panel's rows")
-	assert_eq(SetPieceRows.ROW_CHARS, HudHoldPanel.ROW_MAX_CHARS, "and its glyphs")
+	assert_eq(SetPieceRows.ROW_WIDTH_PX, HudHoldPanel.row_width(), "and their room")
+	Letra.size = Letra.Size.LARGE
+	assert_eq(SetPieceRows.LARGE_ROW_WIDTH_PX, HudHoldPanel.row_width(), "with large letters too")
+	Letra.size = Letra.Size.NORMAL
 	var piece := _piece()
 	for locale: String in ["es", "en"]:
 		var entry_rows: Array[int] = []
@@ -239,7 +242,7 @@ func test_the_panel_s_rows_name_it_then_its_words_then_each_choice() -> void:
 		assert_eq(entry_rows.size(), 3)
 		assert_eq(rows[entry_rows[0] - 1], "", "a blank row before the choices")
 		for row: String in rows:
-			assert_lte(row.length(), SetPieceRows.ROW_CHARS)
+			assert_lte(Letra.width_px(row), SetPieceRows.row_width())
 			assert_false(row.ends_with(SetPieceRows.CUT), "nothing cut: %s" % row)
 		var words: PackedStringArray = []
 		for index: int in range(1, entry_rows[0] - 1):
@@ -258,7 +261,7 @@ func test_the_panel_s_rows_name_it_then_its_words_then_each_choice() -> void:
 
 func test_a_choice_too_long_for_two_rows_is_cut_and_reported() -> void:
 	var piece := _copy()
-	piece.choices[0].label_es = "Desarmarla toda con calma: tres cámaras, dos sogas, dos maderas y un montón de clavos"
+	piece.choices[0].label_es = "Desarmarla toda con calma: tres cámaras, dos sogas, dos maderas, un montón de clavos y lo que quede del sofá de la abuela"
 	assert_false(SetPieceRows.fits(piece, "es"))
 	assert_true(SetPieceRows.fits(piece, "en"), "the English is the same")
 	var entry_rows: Array[int] = []

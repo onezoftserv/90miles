@@ -63,7 +63,7 @@ func _every_line(patrol: PatrolData) -> PackedStringArray:
 
 # --- the budget -------------------------------------------------------------------------------------
 
-func test_every_shipped_call_fits_3_rows_of_30_glyphs_in_both_languages() -> void:
+func test_every_shipped_call_fits_3_rows_in_both_languages() -> void:
 	var patrols := _patrols()
 	assert_gt(patrols.size(), 0, "at least one patrol ships")
 	var checked: int = 0
@@ -72,7 +72,7 @@ func test_every_shipped_call_fits_3_rows_of_30_glyphs_in_both_languages() -> voi
 			var rows: PackedStringArray = CallWindows.rows(line)
 			assert_lte(rows.size(), CallWindows.MAX_ROWS, "%s: %s" % [line, rows])
 			for row: String in rows:
-				assert_lte(row.length(), CallWindows.MAX_GLYPHS, row)
+				assert_lte(HudStyle.text_px(row), CallWindows.TEXT_PX, row)
 			assert_eq(" ".join(rows), line, "wrapping keeps every word")
 			checked += 1
 	assert_gt(checked, 10, "the lines were found")
