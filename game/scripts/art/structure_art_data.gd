@@ -47,6 +47,11 @@ const STANDARD_PATH: String = "res://assets/art/structures/structure_art.tres"
 @export var raft_locker: SpriteFrames
 ## el-cajon: the fogón's FIRE_LIT (a 3-frame flicker) and FIRE_OUT, 16x16.
 @export var raft_stove: SpriteFrames
+## lo-que-se-prende: the spit over a fire with something on it, 38x23, and the net over a creature that is
+## caught, for a small one and for one a body long.
+@export var spit: Texture2D
+@export var net: Texture2D
+@export var net_wide: Texture2D
 ## One-frame structures by kind: the workbench, the stake marker and the sign post; el-nido adds the
 ## turtle nest, whose sheet holds its two frames (the mound, the dug pit) that TurtleNest cuts itself.
 @export var stills: Dictionary[StringName, Texture2D] = {}

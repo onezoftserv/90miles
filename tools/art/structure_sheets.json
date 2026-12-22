@@ -3782,6 +3782,166 @@
         ]
       ],
       "outline": "#222034"
+    },
+    {
+      "out": "structures/asador.png",
+      "frame": [
+        38,
+        23
+      ],
+      "frames": [
+        [
+          {
+            "hand": "asador.png",
+            "rect": [
+              0,
+              0,
+              38,
+              23
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/pry_plate.png",
+      "frame": [
+        24,
+        15
+      ],
+      "frames": [
+        [
+          {
+            "hand": "pry_plate.png",
+            "rect": [
+              0,
+              0,
+              24,
+              15
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pry_plate.png",
+            "rect": [
+              24,
+              0,
+              24,
+              15
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pry_plate.png",
+            "rect": [
+              48,
+              0,
+              24,
+              15
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pry_plate.png",
+            "rect": [
+              72,
+              0,
+              24,
+              15
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "pry_plate.png",
+            "rect": [
+              96,
+              0,
+              24,
+              15
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "out": "structures/net_over.png",
+      "frame": [
+        27,
+        20
+      ],
+      "frames": [
+        [
+          {
+            "hand": "net_over.png",
+            "rect": [
+              0,
+              0,
+              27,
+              20
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            0,
+            19
+          ],
+          "colours": [
+            "#f6dcb4",
+            "#d9a066",
+            "#c08a5a",
+            "#663931",
+            "#8f563b",
+            "#9badb7",
+            "#696a6a"
+          ]
+        }
+      ]
+    },
+    {
+      "out": "structures/net_over_wide.png",
+      "frame": [
+        41,
+        26
+      ],
+      "frames": [
+        [
+          {
+            "hand": "net_over_wide.png",
+            "rect": [
+              0,
+              0,
+              41,
+              26
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034",
+      "loose": [
+        {
+          "rows": [
+            0,
+            25
+          ],
+          "colours": [
+            "#f6dcb4",
+            "#d9a066",
+            "#c08a5a",
+            "#663931",
+            "#8f563b",
+            "#9badb7",
+            "#696a6a"
+          ]
+        }
+      ]
     }
   ]
 }

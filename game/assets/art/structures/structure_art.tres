@@ -36,6 +36,9 @@
 [ext_resource type="SpriteFrames" path="res://assets/art/structures/raft_stove_frames.tres" id="24_stove"]
 [ext_resource type="Texture2D" path="res://assets/art/terrain/turtle_nest.png" id="26_turtle_nest"]
 [ext_resource type="Texture2D" path="res://assets/art/structures/tide_mark.png" id="40_tide_mark"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/asador.png" id="95_spit"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/net_over.png" id="96_net"]
+[ext_resource type="Texture2D" path="res://assets/art/structures/net_over_wide.png" id="97_net_wide"]
 [ext_resource type="Texture2D" path="res://assets/art/terrain/tide_chamber.png" id="41_tide_chamber"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_consigna_gallo"]
@@ -116,6 +119,9 @@ route_decks = Dictionary[StringName, SpriteFrames]({
 turtle = ExtResource("22_turtle")
 raft_locker = ExtResource("23_locker")
 raft_stove = ExtResource("24_stove")
+spit = ExtResource("95_spit")
+net = ExtResource("96_net")
+net_wide = ExtResource("97_net_wide")
 stills = Dictionary[StringName, Texture2D]({
 &"island_sign": ExtResource("12_sign"),
 &"stake": ExtResource("11_stake"),

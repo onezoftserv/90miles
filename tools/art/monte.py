@@ -868,6 +868,9 @@ def planta_electrica():
     rect(image, 28, 0, 6, 1, "a")
     rect(image, 28, 9, 6, 2, "D")
     pipe(image, 30, 16, 13, 3, "Ddas", 0.5, 4)
+    # a bulb on its cord, unlit: the game lights it while the engine runs (planta_electrica's lamp_offset)
+    line(image, 48, 16, 48, 17, "n")
+    stamp(image, ("nDDn", "naan", "naan", ".nn."), 46, 18)
     for x in range(35, 41):
         for y in range(8, 12):
             if noise(x, y, 6) < 0.4:
@@ -2215,8 +2218,9 @@ def cueva_radio():
     rect(image, 45, 49, 7, 7, "p")
     for y in (50, 52, 54):
         rect(image, 46, y, 5, 1, "s")
-    rect(image, 53, 49, 5, 3, "4")
-    line(image, 55, 49, 55, 51, "r")
+    # its dial, unlit: the game lights it when there is power (RadioSet.DIAL_AT)
+    rect(image, 53, 49, 5, 3, "b")
+    line(image, 55, 49, 55, 51, "t")
     stamp(image, ("ss.ss", "aa.aa"), 53, 54)
     line(image, 57, 46, 60, 41, "s")
     # the wire's stick, stood behind the last boulder

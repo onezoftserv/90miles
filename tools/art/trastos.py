@@ -1742,6 +1742,74 @@ def decor_drag():
     return image
 
 
+def asador():
+    """The spit over a fire: two forked sticks driven in at its sides and a green one across them, its ends
+    pointed. What roasts on it is drawn by the game, over the bar."""
+    image = canvas(38, 23)
+    for x, lean in ((4, 1), (32, -1)):
+        for y in range(6, 22):
+            stamp(image, ("6B" if y % 5 else "Bb",), x + (lean if y < 13 else 0), y)
+        stamp(image, ("6...", "6..B", ".6B."), x + lean - 1, 3)
+    for x in range(1, 37):
+        dot(image, x, 5, "O" if x % 7 else "h")
+        if 2 < x < 35:
+            dot(image, x, 6, "h" if x % 7 else "V")
+    return outline(image, "n")
+
+
+def pry_plate(nails):
+    """A plate of the freighter's deck held by four nails: the ones still in it stand proud with a light on
+    their heads, the others left their hole, and with none it has slid off what it covered."""
+    image = canvas(24, 15)
+    left, top, wide = (2, 2, 20) if nails else (5, 4, 18)
+    if not nails:
+        rect(image, 1, 1, 18, 10, "n")
+        rect(image, 2, 2, 16, 1, "p")
+    rect(image, left, top, wide, 9, "B")
+    for x in range(left, left + wide):
+        for y in range(top + 1, top + 8):
+            if noise(x // 2, y // 2, 31) < 0.2:
+                dot(image, x, y, "b")
+            elif noise(x // 3, y // 2, 17) > 0.86:
+                dot(image, x, y, "o")
+    rect(image, left, top, wide, 1, "3")
+    rect(image, left, top + 8, wide, 2, "b")
+    for index in range(4):
+        x = left + 2 + index * (5 if nails else 4)
+        stamp(image, ("Cs", "sd", "bb") if index < nails else ("nn", "p3"), x, top + 3)
+    return outline(image, "n")
+
+
+def net_over(wide, high):
+    """The thrown net as it falls on something small: a dome of knotted cord open between its threads, a rope
+    round its mouth and the leads that hold it down."""
+    image = canvas(wide, high)
+    half, floor = wide / 2.0, high - 4
+
+    def inside(x, y):
+        # it hangs from the back of what it caught and flares out to its leads
+        down = (y + 1) / float(floor + 1)
+        return 0 < down <= 1.0 and abs(x + 0.5 - half) <= (half - 1.0) * (0.64 * math.sqrt(min(1.0, down * 2.6)) + 0.36 * down * down)
+    for y in range(high):
+        for x in range(wide):
+            if not inside(x, y):
+                continue
+            a, b = (x + y) % 6, (x - y) % 6
+            if not (inside(x - 1, y) and inside(x + 1, y) and inside(x, y - 1)):
+                dot(image, x, y, "B" if x < half else "b")
+            elif a == 0 and b == 0:
+                dot(image, x, y, "B")
+            elif a == 0 or b == 0:
+                dot(image, x, y, "4" if y < floor * 0.75 else "t")
+    for x in range(1, wide - 1):
+        y = floor + round(1.2 * math.sin(math.pi * (x - 1) / (wide - 3)))
+        dot(image, x, y, "t" if x % 3 else "6")
+        dot(image, x, y + 1, "b")
+        if x % 6 == 3:
+            stamp(image, ("sd", "dn"), x, y + 1)
+    return image
+
+
 PICTURES = {
     "workbench": lambda: sheet([workbench()]),
     "chest": lambda: sheet([chest(False), chest(True)]),
@@ -1784,6 +1852,10 @@ PICTURES = {
     "decor_rope": decor_rope,
     "decor_drag": decor_drag,
     "nasa": lambda: sheet([nasa(state) for state in ("empty", "baited", "full", "full_2", "robbed")]),
+    "asador": lambda: sheet([asador()]),
+    "pry_plate": lambda: sheet([pry_plate(nails) for nails in (4, 3, 2, 1, 0)]),
+    "net_over": lambda: net_over(27, 20),
+    "net_over_wide": lambda: net_over(41, 26),
 }
 FLAT = ("pebbles", "decor_rope", "decor_drag", "hueco", "buried_cache", "stake")
 
