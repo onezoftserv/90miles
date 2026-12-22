@@ -362,6 +362,7 @@ func _ready() -> void:
 	Cangrejos.of(self)
 	# a-quien-le-toca: rock, paper, scissors between two of them.
 	Suertes.of(self)
+	Llegadas.of(self)
 	if phrases == null:
 		phrases = QuickChatPhrases.from_catalog(GameState.content)
 
@@ -493,10 +494,14 @@ func _take_over(sender: int, player_name: String, outcome: IdentityRegistry.Outc
 func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Outcome) -> void:
 	var takes_back := outcome.kind == IdentityRegistry.Claim.RECLAIM or outcome.kind == IdentityRegistry.Claim.TAKEOVER
 	var reclaimed := takes_back and _started and phase == Phase.RUN and _reclaim(outcome.old_peer, sender)
+	var came: bool = false
 	if not reclaimed:
 		roster[sender] = free_name(player_name, roster)
 		if _started and phase == Phase.RUN and not run_over:
 			_admit(sender)
+			came = body(sender) != null
+	# el-polizon: before they hear of the crossings under way, so they find themselves in theirs.
+	var how: Llegadas.How = Llegadas.of(self).place(sender) if came else Llegadas.How.ASHORE
 	if phase == Phase.LOBBY and not kept_run.is_empty():
 		var landing: Dictionary = kept_run["arrival"]["landing"]
 		receive_kept_run.rpc_id(sender, kept_run["island"], kept_run["day"], kept_ids.has(player_id_of(sender)), kept_run["arrival"]["seed"], landing.get("to", &""))
@@ -505,6 +510,8 @@ func _answer_join(sender: int, player_name: String, outcome: IdentityRegistry.Ou
 	if _started and phase == Phase.RUN:
 		_catch_up(sender)
 	_share_roster(sender)
+	if came:
+		Llegadas.of(self).welcome(sender, how)
 
 
 # seguir-juntos, host: the run was already going, so everybody from the lobby hears of it what anybody who
@@ -550,6 +557,10 @@ func peer_playing(id: String) -> int:
 ## added to it.
 func note_returned(peer_id: int) -> void:
 	_returned[peer_id] = true
+
+
+func has_returned(peer_id: int) -> bool:
+	return _returned.has(peer_id)
 
 
 ## seguir-juntos, host: players of the kept run who are not in it any more (as `removed_names`).

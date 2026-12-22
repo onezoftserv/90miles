@@ -439,6 +439,20 @@ func peers() -> Array[int]:
 	return _peers
 
 
+## el-polizon: whether one more can turn up on the vessel: a shared one, afloat, with a place on its deck.
+func has_room() -> bool:
+	return not finished and integrity.intact() and not is_board_route() and _peers.size() < NetPeers.MAX_PLAYERS
+
+
+## Every peer (el-polizon): `peer` rides from here on.
+func take_on(peer: int) -> void:
+	if finished or _peers.has(peer):
+		return
+	_peers.append(peer)
+	_enter_rider(peer, _peers.size() - 1)
+	_dirty = true
+
+
 ## Host: the peers that have this crossing and get its plan, states and result.
 func recipients() -> Array[int]:
 	return _recipients
