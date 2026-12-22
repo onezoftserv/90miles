@@ -8,6 +8,8 @@ Every asset source is free for commercial use and for redistribution of the raw 
 
 Direction C, **"GBA tropic"**: a bright *A Link to the Past* / Pokémon look with saturated colours, 1 px dark outlines and 2–3 tone shading, in a 3/4 view. Tiles are 16×16. Players are about 14×29 figures (chibi, about 2 heads tall) in 32×32 frames, anchored bottom-centre on a one-tile (16 px) footprint, with the head about one tile into the row above; collision stays a small circle at the feet. This replaces the 2026-11-05 decision of 16×16 characters on Kenney bases. Pieces no pack has (the climbable palm with coconuts and gull nests, the raft and its damage states, coconut, inner tube, plastic jug, tarp and other island item icons, the Cuban cast's extra poses such as crouch, swim, downed, drag and carry, mangroves, sea grapes, a thatched bohío and palm-frond lean-to, portraits) are made by editing and kitbashing the CC0 and CC-BY pack pieces by hand to one shared master palette, rough first and refinable. The first pass is the OpenSpec change `art-pass`.
 
+**How a picture must look (sizes, light, outlines, colours) is in [ART_RULES.md](ART_RULES.md)** since the full pass of 2026-12-22. The ground and the sea are own work since then (`la-isla-de-nuevo`): `tools/art/ground.py` paints them and `tools/art/terrain.py` builds the sheets, with no pack.
+
 ## Downloaded art packs (2026-11-08, with the owner's permission)
 
 | Pack | Author | License | Folder | Used for | Measured |
@@ -27,9 +29,9 @@ The installed Kenney packs (all CC0) may fill gaps, but their flat or outline-fr
 **What `art-pass` uses (final, 2026-11-13).** Tracked copies, each listed in `game/assets/CREDITS.md` and its folder's `License.txt`:
 
 - MetroCity: the player body, hair and outfit parts (`characters/parts/`) and the 12×7 drop shadow (`shadows/`).
-- Zelda-like: the sand, dune, brush and plain ground tiles (`terrain/`), whose sand outline also shapes the foam (`sea/foam.png`) and the shade decal (`decals/`); the barrel, bench, sign board and log of the rain catcher, workbench, sign post, raft and raft site (`structures/`).
-- Scallywag – Water and Islands: the sea texture (`sea/water.png`) and one palm frond (`structures/palm.png`).
-- Eldiran's shoreline: the foam's 8 frames (`sea/foam.png`).
+- Zelda-like: the coast's outline (the sand and dune shapes in `terrain/`, the foam's in `sea/foam.png` and the shade decal's in `decals/`; the ground inside them is own work since 2026-12-22); the barrel, bench, sign board and log of the rain catcher, workbench, sign post, raft and raft site (`structures/`).
+- Scallywag – Water and Islands: one palm frond (`structures/palm.png`).
+- Eldiran's shoreline: the rhythm of the foam's 8 frames (`sea/foam.png`), redrawn on 2026-12-22 with none of its pixels.
 - Tiny, Tiny Heroes – Animals: the seagull (`creatures/seagull.png`).
 - Kyrise: the driftwood (redrawn over its log) and rain-cup icons (`items/`).
 - DawnLike: the knife icon, redrawn over its dagger (`items/`); its sharks are the shape and colour reference for the own-work shark, none of their pixels copied.
@@ -40,7 +42,7 @@ Everything else under `game/assets/art/` is own work (the crab, the shark, eleve
 
 ## Style guide
 
-- **Palette:** one master palette, at most 64 colours (52 today): DawnBringer's 32 plus the tropical, sea and skin ramps the packs need (`game/assets/art/palette/master_palette.png`). Every world image uses only its colours, fully opaque or fully transparent; only drop shadows and shade decals (`shadows/`, `decals/`) use partial alpha. Pack art, DawnLike included, is remapped to it (baked half-transparent shadows removed) and fixed by hand.
+- **Palette:** one master palette, at most 64 colours (all taken but one): DawnBringer's 32 plus the tropical, sea and skin ramps the packs need (`game/assets/art/palette/master_palette.png`). Every world image uses only its colours, fully opaque or fully transparent; only drop shadows and shade decals (`shadows/`, `decals/`) use partial alpha. Pack art, DawnLike included, is remapped to it (baked half-transparent shadows removed) and fixed by hand.
 - **Outlines:** a closed 1 px outline on every character, creature, item and structure frame, added by the pipeline's rim step (which recolours a piece's own edge ring, or grows one where there is none); none on terrain, water, foam, shadows or decals. The colour goes by family (art-prop-polish D1, owner Q15 (a) and QO1 (a)). Actors (characters, creatures, item icons and pick-ups) are outlined in black, #000000, the only outline colour that reaches 3:1 against deep water. A character is checked as composed, since a hair or outfit part alone has open edges over the body. Structures (palms, the lean-to, the fire, the catcher, the bench, signs, the raft) are outlined in the palette's dark tones, #222034, #45283c or #323c39, whichever the rim step finds nearest, which keeps them a step behind the actors. `check.py` and `test_art_tracked.gd` read the family from the folder (`creatures/` and `items/` black, `structures/` dark tones), and `test_look_composer.gd` checks the composed players.
 - **Characters:** figures about 14×29 in 32×32 frames on one fixed feet line (the bottom edge of the standing frame's lowest opaque row) 4 px below the body position, so the walk keeps its bob; down, up and side facings (side mirrored); a head anchor per pose for the name tag, speech bubble, HUD marks and, later, the gull perch. Clothing in a key ramp that a palette swap recolours per player; skin and hair in their own reserved ramps.
 - **Frame budget:** at most 6 unique frames per actor or structure animation and facing, at most 4 per creature animation, at most 48 per character, at most 12 fps; holds repeat frames. Terrain, sea and foam overlays (the 8-frame shoreline) are exempt.

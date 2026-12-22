@@ -12,6 +12,9 @@ import pathlib
 import tempfile
 import unittest
 
+import ground
+import paint
+import palette
 import png
 import terrain
 
@@ -1198,26 +1201,36 @@ class BuildTests(unittest.TestCase):
             with self.assertRaisesRegex(terrain.TerrainError, r'broken\.json has no "sources" table'):
                 terrain.load_recipe(broken)
 
-    def test_the_tracked_recipe_names_only_sources_under_the_download_folders(self):
+    def test_the_tracked_recipe_needs_no_pack(self):
+        """la-isla-de-nuevo: the ground is our own, so it builds anywhere."""
         recipe = terrain.load_recipe(terrain.DEFAULT_RECIPE)
-        self.assertEqual(sorted(recipe["sources"]), ["eldiran", "overworld", "scallywag"])
-        for relative in recipe["sources"].values():
-            self.assertIn(relative.split("/")[0], terrain.DOWNLOAD_FOLDERS)
+        self.assertEqual(recipe["sources"], {})
         self.assertEqual([entry["id"] for entry in recipe["sets"]], ["sand", "dune", "brush"])
         self.assertEqual([row["id"] for row in recipe["plain"]["rows"]],
                          ["rock", "shingle", "cliff", "hammock", "casuarina", "reef_flat", "coral", "mangrove", "wreck_interior",
                           "steel_deck"])
         self.assertEqual(recipe["shade"]["shape"], "sand")
+        for part in recipe["sets"] + [recipe["plain"], recipe["water"], recipe["foam"], recipe["sets"][2]["shore"]]:
+            self.assertRegex(part["own"], r"^own_[a-z_]+\.png$")
 
-    def test_the_tracked_brush_has_four_hand_drawn_variants_not_mirrors(self):
-        brush = terrain.load_recipe(terrain.DEFAULT_RECIPE)["sets"][2]
-        self.assertEqual(brush["variants"], ["0", "0", "0", "0"])
-        overlay = png.read_png(terrain.DEFAULT_FIXES / "brush.png")
-        for column in (1, 2, 3):
-            cell = overlay.crop(column * 16, terrain.VARIANT_ROW * 16, 16, 16)
-            self.assertGreater(sum(1 for alpha in cell.pixels[3::4] if alpha), 10, f"variant {column} is redrawn by hand")
-        self.assertTrue(overlay.crop(0, 0, 64, 64).is_empty(), "the masks keep the pack's bush")
-
+    def test_the_tracked_sheets_are_what_the_tools_make_today(self):
+        """The painter's sources, then the builder's sheets, pixel for pixel."""
+        for name, image in ground.pieces(terrain.DEFAULT_FIXES).items():
+            tracked = png.read_png(terrain.DEFAULT_FIXES / name)
+            self.assertEqual((tracked.width, tracked.height, tracked.pixels), (image.width, image.height, image.pixels), f"{name}: run tools/art/ground.py")
+        with tempfile.TemporaryDirectory() as folder:
+            made = terrain.build(terrain.load_recipe(terrain.DEFAULT_RECIPE), folder, terrain.DEFAULT_FIXES, pathlib.Path(folder) / "art", palette.load_palette(), log=lambda _line: None)
+        for name, image in made.items():
+            self.assertEqual(png.read_png(terrain.DEFAULT_OUT / name).pixels, image.pixels, f"{name}: run tools/art/terrain.py")
+    def test_the_tracked_brush_has_four_bushes_of_its_own_not_mirrors(self):
+        brush = png.read_png(terrain.DEFAULT_OUT / "terrain" / "brush.png")
+        self.assertEqual((brush.width, brush.height), (64, 96))
+        seen = []
+        for column in range(terrain.SET_COLUMNS):
+            cell = brush.crop(column * 16, terrain.VARIANT_ROW * 16, 16, 16)
+            self.assertNotIn(cell.pixels, seen, f"pick {column} repeats another")
+            self.assertNotIn(mirrored(cell).pixels, seen, f"pick {column} mirrors another")
+            seen.append(cell.pixels)
     def test_no_tracked_brush_pick_has_a_hole_inside_its_outline(self):
         """art-terrain-polish TR14: a lone bush is solid, so no sand shows through inside it."""
         brush = png.read_png(terrain.DEFAULT_OUT / "terrain" / "brush.png")
@@ -1244,16 +1257,13 @@ class BuildTests(unittest.TestCase):
             sheet = png.read_png(terrain.DEFAULT_OUT / "terrain" / f"{name}.png")
             self.assertEqual((sheet.width, sheet.height), (256, 96), f"{name}: 16 corner masks by 6 variants")
 
-    def test_the_tracked_brush_shore_fits_the_small_pick_or_the_tuft_whole(self):
-        brush = terrain.load_recipe(terrain.DEFAULT_RECIPE)["sets"][2]
-        self.assertEqual({key: value for key, value in brush["shore"]["fit"].items() if key != "variants"}, {"pick": 1, "fallback_inset": 0, "tuft": "shore_tuft.png"}, "the variants are art-terrain-polish C10b's, below")
-        tuft = png.read_png(terrain.DEFAULT_FIXES / "shore_tuft.png")
-        rows, columns = opaque_rows(tuft), opaque_columns(tuft)
-        self.assertLessEqual((len(columns), len(rows)), (8, 7), "an 8x7 sprig at most")
-        self.assertEqual(tuft.colours(), {png.parse_colour(c) for c in ("#4b692f", "#37946e", "#6abe30", "#99e550", "#323c39")}, "the brush greens and its outline")
+    def test_the_tracked_brush_shore_fits_a_small_pick_or_the_sprig_whole(self):
+        """art-coast-pass D1, art-terrain-polish D5: a bush by itself on a shore cell is never cut."""
         made = terrain.DEFAULT_OUT / "terrain"
-        pick = drawn(png.read_png(made / "brush.png").crop(16, 64, 16, 16))
-        shore = png.read_png(made / "brush_shore.png")
+        brush, shore = png.read_png(made / "brush.png"), png.read_png(made / "brush_shore.png")
+        self.assertEqual((shore.width, shore.height), (256, 3 * 256))
+        sprig = {(x, y): paint.RGBA[key] for y, row in enumerate(ground.SPRIG) for x, key in enumerate(row) if key != "."}
+        self.assertLessEqual((len(ground.SPRIG[0]), len(ground.SPRIG)), (8, 7), "an 8x7 sprig at most")
 
         def moved(tile, piece):
             if len(tile) != len(piece):
@@ -1262,21 +1272,26 @@ class BuildTests(unittest.TestCase):
             dy = min(y for _x, y in tile) - min(y for _x, y in piece)
             return all(tile.get((x + dx, y + dy)) == colour for (x, y), colour in piece.items())
 
-        for s in range(1, 15):
-            tile = drawn(shore.crop(s * 16, 0, 16, 16))
-            self.assertTrue(moved(tile, pick) or moved(tile, drawn(tuft)), f"sand mask {s}: the pick or the tuft, whole")
-
-    def test_the_tracked_overlays_hold_only_hand_pixels(self):
-        recipe = terrain.load_recipe(terrain.DEFAULT_RECIPE)
-        for entry in recipe["sets"][:2]:
-            overlay = png.read_png(terrain.DEFAULT_FIXES / f"{entry['id']}.png")
-            hand = terrain.hand_cells(entry)
-            for column in range(terrain.SET_COLUMNS):
-                cell = overlay.crop(column * 16, terrain.VARIANT_ROW * 16, 16, 16)
-                opaque = sum(1 for alpha in cell.pixels[3::4] if alpha)
-                self.assertLess(opaque, 40, f"{entry['id']} variant {column} is mask 15 plus a few hand pixels")
-            self.assertEqual(hand, {(0, 0)} if entry["id"] == "dune" else set(), entry["id"])
-            self.assertEqual(sum(1 for alpha in overlay.crop(0, 0, 16, 16).pixels[3::4] if alpha), 256 if hand else 0)
+        for look in range(3):
+            pick = drawn(brush.crop((look + 1) * 16, 64, 16, 16))
+            whole = 0
+            for s in range(1, 15):
+                tile = drawn(shore.crop(s * 16, look * 256, 16, 16))
+                whole += moved(tile, pick)
+                self.assertTrue(moved(tile, pick) or moved(tile, sprig), f"look {look}, sand mask {s}: the pick or the sprig, whole")
+            self.assertGreaterEqual(whole, 10, f"look {look}: a bush on most shores")
+    def test_an_own_sheet_of_another_size_or_off_the_sand_is_refused(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fixes = pathlib.Path(folder)
+            png.write_png(fixes / "own_small.png", png.blank(32, 80))
+            with self.assertRaisesRegex(terrain.TerrainError, "64 px wide"):
+                terrain.build_set({"id": "sand", "own": "own_small.png"}, None, fixes)
+            sand = png.read_png(terrain.DEFAULT_OUT / "terrain" / "sand.png")
+            wet = png.blank(256, 256)
+            wet.set(1 * 16 + 15, 1 * 16 + 15, BLACK + (255,))  # sand mask 1, own mask 1: the corner over the sea
+            png.write_png(fixes / "own_wet.png", wet)
+            with self.assertRaisesRegex(terrain.TerrainError, "off the sand"):
+                terrain.own_shore("own_wet.png", fixes, sand, "brush shore")
 
 
 class BareFoamTests(unittest.TestCase):
@@ -1423,56 +1438,14 @@ class CanopyTests(unittest.TestCase):
         with self.assertRaisesRegex(terrain.TerrainError, "full variants"):
             terrain.set_sheet(tiles, [], [filled(SAND)] * 5)
 
-    def test_the_tracked_brush_has_a_canopy_and_three_full_picks_that_keep_the_corner_quarters(self):
-        brush = terrain.load_recipe(terrain.DEFAULT_RECIPE)["sets"][2]
-        self.assertEqual(brush["canopy"], "#4b692f")
+    def test_the_tracked_thicket_is_whole_and_filled_by_its_key(self):
+        """la-isla-de-nuevo: inside a thicket there is one colour, the canopy's key, for ground.gdshader."""
         made = png.read_png(terrain.DEFAULT_OUT / "terrain" / "brush.png")
-        self.assertEqual((made.width, made.height), (64, 96))
+        key = paint.RGBA[ground.FILL_KEYS["canopy"]]
         full = terrain.sheet_tile(made, 15)
-        self.assertEqual(sum(1 for alpha in full.pixels[3::4] if not alpha), 0, "a whole scrub cell shows no ground")
-        picks = [made.crop(column * 16, 80, 16, 16) for column in range(4)]
-        self.assertEqual(picks[0].pixels, full.pixels, "pick 0 is the full tile")
-        seen = []
-        for column, pick in enumerate(picks):
-            self.assertNotIn(pick.pixels, seen, f"pick {column} repeats another")
-            self.assertNotIn(mirrored(pick).pixels, seen, f"pick {column} mirrors another")
-            seen.append(pick.pixels)
-            changed = [(x, y) for y in range(16) for x in range(16) if pick.get(x, y) != full.get(x, y)]
-            self.assertTrue(all(3 <= x <= 12 and 3 <= y <= 12 for x, y in changed), f"pick {column} changes only its centre lobe")
-            self.assertEqual(column > 0, bool(changed), f"pick {column}")
-            self.assertEqual(enclosed_clear(pick), [], f"pick {column} has no hole")
-
-
-class ShoreVariantTests(unittest.TestCase):
-    """art-terrain-polish D5: two or three whole shore bushes, picked by hash."""
-
-    def test_the_tracked_brush_shore_has_three_whole_bushes_each_placed_on_the_sand(self):
-        brush = terrain.load_recipe(terrain.DEFAULT_RECIPE)["sets"][2]
-        names = brush["shore"]["fit"]["variants"]
-        self.assertEqual(names, ["shore_bush_a.png", "shore_bush_b.png"])
-        made = terrain.DEFAULT_OUT / "terrain"
-        shore = png.read_png(made / "brush_shore.png")
-        self.assertEqual((shore.width, shore.height), (256, 3 * 256))
-        tuft = drawn(png.read_png(terrain.DEFAULT_FIXES / "shore_tuft.png"))
-        pieces = [drawn(png.read_png(made / "brush.png").crop(16, 64, 16, 16))]
-        for name in names:
-            bush = png.read_png(terrain.DEFAULT_FIXES / name)
-            rows, columns = opaque_rows(bush), opaque_columns(bush)
-            self.assertLessEqual((len(columns), len(rows)), (11, 10), f"{name}: at most 11x10")
-            self.assertTrue(bush.colours() <= {png.parse_colour(c) for c in ("#4b692f", "#37946e", "#6abe30", "#99e550", "#323c39", "#76428a", "#45283c")}, f"{name}: brush greens, its outline and berries")
-            pieces.append(drawn(bush))
-
-        def moved(tile, piece):
-            if len(tile) != len(piece):
-                return False
-            dx = min(x for x, _y in tile) - min(x for x, _y in piece)
-            dy = min(y for _x, y in tile) - min(y for _x, y in piece)
-            return all(tile.get((x + dx, y + dy)) == colour for (x, y), colour in piece.items())
-
-        for v, piece in enumerate(pieces):
-            for s in range(1, 15):
-                tile = drawn(shore.crop(s * 16, v * 256, 16, 16))
-                self.assertTrue(moved(tile, piece) or moved(tile, tuft), f"block {v}, sand mask {s}: its bush or the tuft, whole")
+        self.assertEqual(full.colours(), {key[:3]}, "a whole scrub cell is the key and shows no ground")
+        for column in range(4):
+            self.assertEqual(made.crop(column * 16, 80, 16, 16).pixels, full.pixels, f"full pick {column}")
 
 
 class RockEdgeTests(unittest.TestCase):
@@ -1504,17 +1477,17 @@ class RockEdgeTests(unittest.TestCase):
 
     def test_the_tracked_rock_has_a_dark_rim_a_lit_lip_and_a_low_face_on_the_water(self):
         rock = terrain.load_recipe(terrain.DEFAULT_RECIPE)["plain"]["rows"][0]
-        self.assertEqual((rock["rim"], rock["lip"], rock["face"]), ("#323c39", "#9badb7", ["#696a6a", "#595652"]))
+        self.assertEqual((rock["rim"], rock["lip"], rock["face"]), ("#323c39", "#cdc5b3", ["#696a6a", "#222034"]))
         made = terrain.DEFAULT_OUT / "terrain"
         plain = png.read_png(made / "plain.png")
         north = plain.crop(12 * 16, 0, 16, 16)  # mask 12: rock to the south, a north-facing edge
         rows = opaque_rows(north)
         self.assertEqual({north.get(x, rows[0])[:3] for x in range(16) if north.alpha(x, rows[0])}, {png.parse_colour("#323c39")}, "the rim is #323c39")
-        self.assertIn(png.parse_colour("#9badb7"), {north.get(x, rows[0] + 1)[:3] for x in range(16)}, "a lit lip under it")
+        self.assertIn(png.parse_colour("#cdc5b3"), {north.get(x, rows[0] + 1)[:3] for x in range(16)}, "a lit lip under it")
         shore = png.read_png(made / "plain_shore.png")
         faced = shore.crop(3 * 16, 3 * 16, 16, 16)  # sand mask 3 (the sea to the south), own mask 3
         bottom = opaque_rows(faced)[-1]
-        self.assertEqual(faced.get(8, bottom - 1)[:3], png.parse_colour("#595652"), "the face over the water")
+        self.assertEqual(faced.get(8, bottom - 1)[:3], png.parse_colour("#222034"), "the face over the water")
         cliff = terrain.load_recipe(terrain.DEFAULT_RECIPE)["plain"]["rows"][2]
         self.assertNotIn("face", cliff, "the cliff keeps its own deeper drop")
 

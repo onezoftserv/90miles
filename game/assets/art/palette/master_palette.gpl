@@ -45,22 +45,25 @@ Columns: 8
 246 220 180	added sand highlight #f6dcb4
 228 180 136	added sand ripple #e4b488
 192 138  90	added sand shade #c08a5a
- 42  85 120	added deep sea dark #2a5578
- 58 111 146	added deep sea light #3a6f92
- 74 133 168	added deep sea glint #4a85a8
- 84 195 220	added shallows dark #54c3dc
-112 213 233	added shallows light #70d5e9
+ 42  85 120	added night sea dark #2a5578
+ 58 111 146	added faded blue #3a6f92
+ 74 133 168	added faded blue light #4a85a8
 143 224 240	added shallows glint #8fe0f0
- 53 132 108	added brackish dark #35846c
- 61 143 119	added brackish base #3d8f77
- 75 156 132	added brackish light #4b9c84
- 98 174 150	added brackish glint #62ae96
- 53 103 138	added deep sea mid #35678a
- 51 134 166	added shallows dark (art-terrain-polish C7) #3386a6
- 58 148 181	added shallows base (art-terrain-polish C7) #3a94b5
- 67 160 192	added shallows light (art-terrain-polish C7) #43a0c0
- 85 174 205	added shallows glint (art-terrain-polish C7) #55aecd
  43 108  90	added brackish dark (art-terrain-polish C7) #2b6c5a
  48 118  99	added brackish base (art-terrain-polish C7) #307663
  55 128 108	added brackish light (art-terrain-polish C7) #37806c
  65 139 119	added brackish glint (art-terrain-polish C7) #418b77
+ 31 100 156	added deep sea dark (la-isla-de-nuevo) #1f649c
+ 38 112 168	added deep sea base #2670a8
+ 43 147 189	added deep sea light, shallows edge #2b93bd
+ 69 169 207	added deep sea glint, shallows edge light #45a9cf
+ 47 169 196	added shallows dark #2fa9c4
+ 59 184 207	added shallows base #3bb8cf
+ 79 199 209	added lagoon dark #4fc7d1
+ 98 213 216	added lagoon base #62d5d8
+139 232 224	added lagoon light #8be8e0
+239 207 156	added beach #efcf9c
+230 191 136	added beach, damp #e6bf88
+250 232 196	added dry sand #fae8c4
+168 160 145	added limestone (la-isla-de-nuevo) #a8a091
+205 197 179	added limestone light #cdc5b3

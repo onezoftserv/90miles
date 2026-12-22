@@ -56,6 +56,8 @@ var changed: Dictionary[StringName, Array] = {}
 var depth_bytes: PackedByteArray = PackedByteArray()
 ## The sea mask's RG bytes, two per cell (SeaMask.soft_channels).
 var sea_channels: PackedByteArray = PackedByteArray()
+## How far each cell is from the land and into the deep, two bytes per cell (SeaMask.shore_channels).
+var shore_channels: PackedByteArray = PackedByteArray()
 var phase_bytes: PackedByteArray = PackedByteArray()
 ## The instance id of the paint `changed` is counted from; 0 when it was worked out whole.
 var after_id: int = 0
@@ -237,6 +239,7 @@ func _take(before: TerrainPaint) -> void:
 	_still = before._still
 	depth_bytes = before.depth_bytes
 	sea_channels = before.sea_channels
+	shore_channels = before.shore_channels
 	phase_bytes = before.phase_bytes
 	for layer: StringName in tiles:
 		changed[layer] = []
@@ -360,6 +363,12 @@ func _work_sea(dirty: Dictionary[Vector2i, bool]) -> void:
 		for cell: Vector2i in dirty:
 			if cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y:
 				depth_bytes[cell.y * size.x + cell.x] = SeaMask.step_at(cell, grid)
+	var land: Array[Vector2i] = []
+	for cell: Vector2i in grid.cells:
+		if TerrainArt.depth_step(grid.cells[cell]) < 0:
+			land.append(cell)
+	shore_channels = SeaMask.shore_channels(depth_bytes, size, land)
+	if _after != null:
 		if depth_bytes == _after.depth_bytes:
 			sea_channels = _after.sea_channels
 			return

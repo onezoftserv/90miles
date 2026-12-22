@@ -19,6 +19,10 @@ const SOFT_MARGIN: float = 0.02
 const WARP_PX: float = 4.0
 const WARP_PERIOD_PX: float = 48.0
 const MASK_32: int = 0xffffffff
+## la-isla-de-nuevo: how far, in cells, `shore_channels` counts; world_sea.gdshader's `shore_reach`.
+const SHORE_REACH: float = 8.0
+## From a cell's centre to its diagonal neighbour's, in cells.
+const DIAGONAL: float = 1.41421356
 
 ## The depth step of every cell (deep, shallows or brackish from the art data). A land cell holds
 ## the commonest step among its water neighbours, the least step on a tie, so the sea that shows
@@ -113,6 +117,64 @@ static func soft_channels(depth_bytes: PackedByteArray, size: Vector2i, cell_px:
 				channels[index * 2 + 1] = roundi(wanted_g[index] * 255.0)
 				settled = false
 	return channels
+
+
+## la-isla-de-nuevo: what the lagoon at the shore and the drop before the deep are drawn by, as RG8 bytes:
+## r how far the nearest `land` cell is and g how far into the deep a cell lies (0 on shallows, brackish
+## water and land), in cells from centre to centre, at most SHORE_REACH, that being 255. Looks only: the
+## deep edge itself is `soft_channels`'. A grid with no land has r 255 all over.
+static func shore_channels(depth_bytes: PackedByteArray, size: Vector2i, land: Array[Vector2i] = []) -> PackedByteArray:
+	var deep: int = TerrainArt.data().depth_steps[DataEnums.Terrain.DEEP]
+	var to_land: PackedFloat32Array = PackedFloat32Array()
+	to_land.resize(size.x * size.y)
+	to_land.fill(SHORE_REACH)
+	var to_shallows: PackedFloat32Array = to_land.duplicate()
+	for index: int in depth_bytes.size():
+		if depth_bytes[index] != deep:
+			to_shallows[index] = 0.0
+	for cell: Vector2i in land:
+		if cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y:
+			to_land[cell.y * size.x + cell.x] = 0.0
+			to_shallows[cell.y * size.x + cell.x] = 0.0
+	_spread(to_land, size)
+	_spread(to_shallows, size)
+	var channels: PackedByteArray = PackedByteArray()
+	channels.resize(size.x * size.y * 2)
+	for index: int in size.x * size.y:
+		channels[index * 2] = roundi(to_land[index] / SHORE_REACH * 255.0)
+		channels[index * 2 + 1] = roundi(to_shallows[index] / SHORE_REACH * 255.0)
+	return channels
+
+
+# Each cell's least distance to a cell of 0, by one pass from each corner of the grid.
+static func _spread(field: PackedFloat32Array, size: Vector2i) -> void:
+	var wide: int = size.x
+	for y: int in size.y:
+		for x: int in wide:
+			var at: int = y * wide + x
+			var least: float = field[at]
+			if x > 0:
+				least = minf(least, field[at - 1] + 1.0)
+			if y > 0:
+				least = minf(least, field[at - wide] + 1.0)
+				if x > 0:
+					least = minf(least, field[at - wide - 1] + DIAGONAL)
+				if x < wide - 1:
+					least = minf(least, field[at - wide + 1] + DIAGONAL)
+			field[at] = least
+	for y: int in range(size.y - 1, -1, -1):
+		for x: int in range(wide - 1, -1, -1):
+			var at: int = y * wide + x
+			var least: float = field[at]
+			if x < wide - 1:
+				least = minf(least, field[at + 1] + 1.0)
+			if y < size.y - 1:
+				least = minf(least, field[at + wide] + 1.0)
+				if x > 0:
+					least = minf(least, field[at + wide - 1] + DIAGONAL)
+				if x < wide - 1:
+					least = minf(least, field[at + wide + 1] + DIAGONAL)
+			field[at] = least
 
 
 ## The mask's r and g at `px` (in the sea's own px) as the shader's linear filter reads it: texel

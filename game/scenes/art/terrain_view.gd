@@ -31,6 +31,10 @@ var depth_bytes: PackedByteArray:
 var sea_channels: PackedByteArray:
 	get:
 		return paint.sea_channels if paint != null else PackedByteArray()
+## The shore mask's RG bytes the last build set, two per cell (SeaMask.shore_channels).
+var shore_channels: PackedByteArray:
+	get:
+		return paint.shore_channels if paint != null else PackedByteArray()
 var phase_bytes: PackedByteArray:
 	get:
 		return paint.phase_bytes if paint != null else PackedByteArray()
@@ -47,6 +51,8 @@ var _next: TerrainPaint = null
 var _task: int = -1
 
 @onready var _sea: Polygon2D = $Sea
+## Its material fills the ground's keys (ground.gdshader); Dune, Plain and Brush share it.
+@onready var _sand: TileMapLayer = $Sand
 @onready var _shore: TileMapLayer = $Shore
 @onready var _decals: TileMapLayer = $Decals
 
@@ -93,6 +99,7 @@ func _follow() -> void:
 	if _task < 0 and grid != null and (grid != _grid or grid.cells.size() != _grid_cells or grid.revision != _grid_revision):
 		_build(source, grid)
 	(_shore.material as ShaderMaterial).set_shader_parameter(&"origin", _shore.global_position)
+	(_sand.material as ShaderMaterial).set_shader_parameter(&"origin", _sand.global_position)
 
 
 func _build(source: Node, grid: GridTerrain) -> void:
@@ -122,7 +129,7 @@ func _show(next: TerrainPaint, started: int = Time.get_ticks_usec()) -> void:
 	var whole: bool = paint == null or next.after_id != paint.get_instance_id()
 	for layer: StringName in next.tiles:
 		_set_tiles(get_node(NodePath(layer)) as TileMapLayer, next.tiles[layer], next.changed[layer], whole)
-	var sea_same: bool = not whole and next.sea_channels == paint.sea_channels
+	var sea_same: bool = not whole and next.sea_channels == paint.sea_channels and next.shore_channels == paint.shore_channels
 	var phases_same: bool = not whole and next.phase_bytes == paint.phase_bytes
 	paint = next
 	if not sea_same:
@@ -153,24 +160,29 @@ func _build_sea() -> void:
 	var tile: float = float(IslandLayout.TILE)
 	var area := Rect2(Vector2.ZERO, Vector2(grid_size) * tile).grow(SEA_MARGIN_PX)
 	_sea.polygon = PackedVector2Array([area.position, Vector2(area.end.x, area.position.y), area.end, Vector2(area.position.x, area.end.y)])
-	setup_sea(_sea.material as ShaderMaterial, depth_bytes, grid_size, tile, sea_channels)
+	setup_sea(_sea.material as ShaderMaterial, depth_bytes, grid_size, tile, sea_channels, shore_channels)
 
 
 ## Sets the sea shader's parameters on `material` for a grid of `cells` columns and rows of
 ## `cell_px` each, with `depth_bytes` as its depth steps: the one setup both the island's sea and the
 ## crossing's (CrossingSea) use, so they cannot drift apart. The mask is SeaMask.soft_channels'
 ## softened one and the shader warps where it samples it by SeaMask's numbers (art-coast-pass D6).
-## Returns the mask's bytes; a caller that has them passes them as `known`.
-static func setup_sea(material: ShaderMaterial, depth: PackedByteArray, cells: Vector2i, cell_px: float, known: PackedByteArray = PackedByteArray()) -> PackedByteArray:
+## Returns the mask's bytes; a caller that has them passes them as `known`, and SeaMask.shore_channels'
+## as `known_shore`: with none, the sea has no land in it (la-isla-de-nuevo).
+static func setup_sea(material: ShaderMaterial, depth: PackedByteArray, cells: Vector2i, cell_px: float, known: PackedByteArray = PackedByteArray(), known_shore: PackedByteArray = PackedByteArray()) -> PackedByteArray:
 	var art: TerrainArtData = TerrainArt.data()
 	var deep: int = art.depth_steps[DataEnums.Terrain.DEEP]
 	var brackish: int = art.depth_steps[DataEnums.Terrain.BRACKISH]
 	var channels: PackedByteArray = known if not known.is_empty() else SeaMask.soft_channels(depth, cells, cell_px)
 	var mask := Image.create_from_data(cells.x, cells.y, false, Image.FORMAT_RG8, channels)
+	var shore: PackedByteArray = known_shore if not known_shore.is_empty() else SeaMask.shore_channels(depth, cells)
+	var away := Image.create_from_data(cells.x, cells.y, false, Image.FORMAT_RG8, shore)
 	var tuning := load(ArtTuning.STANDARD_PATH) as ArtTuning
 	material.set_shader_parameter(&"water", tuning.sea_water)
 	material.set_shader_parameter(&"ramps", tuning.sea_ramps)
 	material.set_shader_parameter(&"depth_mask", ImageTexture.create_from_image(mask))
+	material.set_shader_parameter(&"shore_mask", ImageTexture.create_from_image(away))
+	material.set_shader_parameter(&"shore_reach", SeaMask.SHORE_REACH)
 	material.set_shader_parameter(&"grid_cells", Vector2(cells))
 	material.set_shader_parameter(&"cell_px", cell_px)
 	material.set_shader_parameter(&"deep_row", deep)

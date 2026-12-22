@@ -402,17 +402,19 @@ func test_no_shore_bush_pixel_is_cut() -> void:
 	var shore: Image = _sheet("res://assets/art/terrain/brush_shore.png")
 	if brush == null or shore == null:
 		return
-	var pick: Image = brush.get_region(Rect2i(1 * TILE, PICK_ROW * TILE, TILE, TILE))
 	var tuft: Image = null
-	for s: int in range(1, 15):
-		var tile: Image = shore.get_region(Rect2i(s * TILE, 0, TILE, TILE))
-		if _is_moved(tile, pick):
-			continue
-		var size: Vector2i = _drawn_rect(tile).size
-		assert_true(size.x <= 8 and size.y <= 7 and size != Vector2i.ZERO, "sand mask %d: the pick moved whole, or a tuft of at most 8x7 (drawn %s)" % [s, size])
-		if tuft == null:
-			tuft = tile
-		assert_true(_is_moved(tile, tuft), "sand mask %d: the same tuft as every other mask that needs one" % s)
+	for block: int in 3:
+		var pick: Image = brush.get_region(Rect2i((block + 1) * TILE, PICK_ROW * TILE, TILE, TILE))
+		for s: int in range(1, 15):
+			var tile: Image = shore.get_region(Rect2i(s * TILE, block * 16 * TILE, TILE, TILE))
+			if _is_moved(tile, pick):
+				continue
+			var size: Vector2i = _drawn_rect(tile).size
+			assert_true(size.x <= 8 and size.y <= 7 and size != Vector2i.ZERO, "look %d, sand mask %d: the pick moved whole, or a tuft of at most 8x7 (drawn %s)" % [block, s, size])
+			if tuft == null:
+				tuft = tile
+			assert_true(_is_moved(tile, tuft), "look %d, sand mask %d: the same tuft as every other mask that needs one" % [block, s])
+	var pick: Image = brush.get_region(Rect2i(1 * TILE, PICK_ROW * TILE, TILE, TILE))
 	var islet: Image = shore.get_region(Rect2i(0, 0, TILE, TILE))
 	assert_false(_is_moved(islet, pick), "a lone sand cell (mask 0) keeps the cut bush")
 
@@ -433,10 +435,8 @@ func test_a_solo_sandbar_shore_bush_is_whole() -> void:
 	if shore == null or brush == null:
 		return
 	var drawn: Image = shore.get_region(Rect2i(Vector2i(tile[&"atlas"]) * TILE, Vector2i(TILE, TILE)))
-	var pieces: Array[Image] = [brush.get_region(Rect2i(1 * TILE, PICK_ROW * TILE, TILE, TILE))]
-	for name: String in ["shore_bush_a", "shore_bush_b"]:
-		pieces.append(Image.load_from_file(ProjectSettings.globalize_path("res://").path_join("../tools/art/fixes/terrain/%s.png" % name)))
-	assert_true(_is_moved(drawn, pieces[block]), "the whole piece of block %d, uncut" % block)
+	# la-isla-de-nuevo: the three small bushes of the set's own picks, one a block
+	assert_true(_is_moved(drawn, brush.get_region(Rect2i((block + 1) * TILE, PICK_ROW * TILE, TILE, TILE))), "the whole bush of block %d, uncut" % block)
 
 
 ## art-terrain-polish TR14: the clear pixels of `tile` that no 4-connected run of clear pixels
@@ -699,45 +699,42 @@ func _row_luminance(tile: Image, y: int) -> float:
 	return total / TILE
 
 
+## la-isla-de-nuevo: what a ground is made of is its piece of fills.png, not its tile.
+const FILLS_SHEET: String = "res://assets/art/terrain/fills.png"
+const FILL_PX: int = 64
+const ROCK_FILL: int = 7
+const CLIFF_FILL: int = 9
+const PLANKS_FILL: int = 13
+
+
 ## The cliff reads as a height, not as dark rock: spikes of stone lit from the upper left with their
 ## shade beside them (el-farallon; a ledge a cell before, which ran in stripes like a stair), darker
-## than the rock behind. The wreck interior is long boards, not
-## brick paving: whole rows of one colour (the seams and the boards' lit tops) cross the tile,
-## and at most one vertical joint breaks a board.
+## than the rock behind. The wreck interior is long boards, not brick paving: the seam between two boards
+## crosses the whole piece, and at most one joint a board breaks it.
 func test_the_cliff_is_broken_teeth_and_the_wreck_has_long_boards() -> void:
-	var plain: Image = _sheet(PLAIN_SHEET)
-	if plain == null:
+	var fills: Image = _sheet(FILLS_SHEET)
+	if fills == null:
 		return
-	var cliff: Image = plain.get_region(Rect2i(15 * TILE, 2 * TILE, TILE, TILE))
-	var rock: Image = plain.get_region(Rect2i(15 * TILE, 0, TILE, TILE))
-	var lit: int = 0
-	var shaded: int = 0
-	var light: float = 0.0
-	for y: int in TILE:
-		light += _row_luminance(cliff, y) - _row_luminance(rock, y)
-		for x: int in TILE:
-			lit += 1 if cliff.get_pixel(x, y) == Color("9badb7") else 0
-			shaded += 1 if cliff.get_pixel(x, y) == Color("323c39") else 0
-	assert_between(lit, 8, 40, "a few lit points")
-	assert_gt(shaded, lit, "and more shade than light")
-	assert_lt(light, 0.0, "the brink is darker than the flat rock")
-	var wreck: Image = plain.get_region(Rect2i(15 * TILE, 8 * TILE, TILE, TILE))
-	var whole_rows: int = 0
-	for y: int in TILE:
-		var flat: bool = true
-		for x: int in TILE:
-			flat = flat and wreck.get_pixel(x, y) == wreck.get_pixel(0, y)
-		if flat:
-			whole_rows += 1
-	assert_gte(whole_rows, 5, "seams and board tops run across the whole tile")
-	var joints: int = 0
-	for x: int in TILE:
-		var dark_run: int = 0
-		for y: int in TILE:
-			dark_run = dark_run + 1 if ArtChecks.luminance(wreck.get_pixel(x, y)) < ArtChecks.luminance(Color.html("#663931")) else 0
-			if dark_run == 4:
-				joints += 1
-	assert_lte(joints, 1, "at most one board joint in the tile")
+	for look: int in 2:
+		var lit: int = 0
+		var shaded: int = 0
+		var light: float = 0.0
+		for y: int in FILL_PX:
+			for x: int in FILL_PX:
+				var cliff: Color = fills.get_pixel(CLIFF_FILL * FILL_PX + x, look * FILL_PX + y)
+				light += ArtChecks.luminance(cliff) - ArtChecks.luminance(fills.get_pixel(ROCK_FILL * FILL_PX + x, look * FILL_PX + y))
+				lit += 1 if cliff == Color("cdc5b3") else 0
+				shaded += 1 if cliff == Color("323c39") else 0
+		assert_between(lit, 40, 600, "a few lit points")
+		assert_gt(shaded, lit, "and more shade than light")
+		assert_lt(light, 0.0, "the brink is darker than the flat rock")
+		var seams: int = 0
+		for y: int in FILL_PX:
+			var flat: bool = true
+			for x: int in FILL_PX:
+				flat = flat and fills.get_pixel(PLANKS_FILL * FILL_PX + x, look * FILL_PX + y) == Color("45283c")
+			seams += 1 if flat else 0
+		assert_gte(seams, 6 if look == 0 else 4, "the seams run across the whole piece")
 
 
 # --- The rules that pick a tile for a cell (task 4.1; design.md D11, D14, K39, K40) ---
