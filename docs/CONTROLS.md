@@ -40,3 +40,5 @@ Slots 1 to 12 have no gamepad default: D-pad left and right cycle through every 
 
 - **"Un toque en vez de mantener la tecla"**: one press of `interact` goes on by itself while there is work (a hold that fills, a raft's stage, a paddle, the line, a drag, a heavy find) until the next press, a walk away or the end of the work; the prompt says "[E] Soltar" meanwhile. `use_item`, `give_item`, `item_card` and `quick_chat` take one press too.
 - **"Agacharse y correr con un toque"**: `crouch` and `run` turn on and off. A run also ends when the player stops, a dive when the air does.
+
+A text field (the name, the host's address) is written with a gamepad through letters on the screen (`letras-con-el-mando`): A on the field opens them, the D-pad and A write, X deletes, Y leaves a space, Start is done and B goes back.

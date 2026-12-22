@@ -60,6 +60,7 @@ func _ready() -> void:
 		filter_picker.add_item(label)
 	name_field.max_length = GameSettings.MAX_NAME_LENGTH
 	name_field.text_submitted.connect(_on_name)
+	PadKeyboard.serve(name_field, PadKeyboard.Kind.NAME, name_label.text)
 	name_field.focus_exited.connect(func() -> void: _on_name(name_field.text))
 	oficio_button.pressed.connect(open_oficio)
 	pinta_button.pressed.connect(open_pinta)

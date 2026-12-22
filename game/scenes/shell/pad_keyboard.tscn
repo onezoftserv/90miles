@@ -1,0 +1,87 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/shell/pad_keyboard.gd" id="1_letters"]
+
+[node name="PadKeyboard" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_letters")
+
+[node name="Shade" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Panel" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Rows" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Heading" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"PanelHeading"
+horizontal_alignment = 1
+
+[node name="Written" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+horizontal_alignment = 1
+clip_text = true
+
+[node name="Keys" type="VBoxContainer" parent="Panel/Rows"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 2
+
+[node name="Buttons" type="HBoxContainer" parent="Panel/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Shift" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Mayús"
+
+[node name="Space" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Espacio"
+
+[node name="Delete" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Borrar"
+
+[node name="Done" type="Button" parent="Panel/Rows/Buttons"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Listo"
+
+[node name="Hint" type="Label" parent="Panel/Rows"]
+unique_name_in_owner = true
+auto_translate_mode = 2
+layout_mode = 2
+theme_type_variation = &"PanelLabel"
+horizontal_alignment = 1

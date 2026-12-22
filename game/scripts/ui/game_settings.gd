@@ -70,6 +70,9 @@ var pads: Dictionary[StringName, String] = {}
 var pad_names: int = 0:
 	set(value):
 		pad_names = clampi(value, 0, InputLabels.Pad.size())
+## letras-con-el-mando: the address this install tried to join last, "" before the first; it never
+## leaves this computer.
+var last_address: String = ""
 ## The first-launch name window was shown on this install (run-menu design D7): it never opens
 ## again, whether a name was given or Esc skipped it. A file without it reads false.
 var name_asked: bool = false
@@ -148,6 +151,9 @@ static func load_from(file_path: String = DEFAULT_PATH) -> GameSettings:
 	var names_value: Variant = config.get_value("play", "pad_names", 0)
 	if names_value is int and names_value >= 0 and names_value <= InputLabels.Pad.size():
 		settings.pad_names = names_value
+	var address_value: Variant = config.get_value("play", "last_address", "")
+	if address_value is String and NetPeers.read_address(address_value)["slip"] == NetPeers.Slip.NONE:
+		settings.last_address = address_value
 	settings.keys = KeyBinds.checked(_section(config, "keys"), true)
 	settings.pads = KeyBinds.checked(_section(config, "pad"), false)
 	return settings
@@ -183,6 +189,7 @@ func save() -> Error:
 	config.set_value("play", "one_press", one_press)
 	config.set_value("play", "toggles_pace", toggles_pace)
 	config.set_value("play", "pad_names", pad_names)
+	config.set_value("play", "last_address", last_address)
 	config.set_value("audio", "volume", volume)
 	config.set_value("text", "soft_speech", soft_speech)
 	config.set_value("text", "language", language)
