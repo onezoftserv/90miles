@@ -88,7 +88,7 @@ func test_the_page_buys_and_gives_back() -> void:
 	page.boost_buttons()[at].pressed.emit()
 	assert_eq(page.boost_buttons()[at].text, "Soga 1/1")
 	assert_eq(page.points.text, "Puntos: 2")
-	assert_string_contains(page.hint.text, "Cuesta 2")
+	assert_eq(page.hint.text, "Ya es tuyo. Con − te devuelven 2 puntos.")
 	assert_true(page.refund_boost(&"soga"))
 	assert_eq(page.points.text, "Puntos: 4")
 

@@ -138,6 +138,8 @@ func _ready() -> void:
 ## run's summary ended on. Nothing before the first run.
 func show_goal(perfil: Perfil) -> void:
 	say_goal(Recuerdos.closest_text(perfil) if perfil != null and perfil.runs > 0 else "")
+	# las-paginas-claras: something won that has not been looked at waits in there.
+	NewBadge.show_on(_menu.get_node(^"Recuerdos") as Button, perfil != null and not perfil.unseen.is_empty())
 
 
 ## a-la-entrada: `words` on a dark plate with the objective's flag, as wide as they are and two rows at most, so

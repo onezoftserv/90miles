@@ -190,6 +190,7 @@ static func newly_unlocked(perfil: Perfil, catalog: ContentCatalog = null) -> Ar
 		if perfil.has_keepsake(keepsake.id) or not earned(keepsake, perfil, catalog):
 			continue
 		perfil.keepsakes.append(String(keepsake.id))
+		perfil.mark_unseen(String(keepsake.id))
 		opened.append(keepsake.id)
 	if not opened.is_empty():
 		perfil.save()
@@ -213,6 +214,7 @@ static func open_from_flags(perfil: Perfil, flags: Dictionary[StringName, bool],
 		if perfil.has_keepsake(keepsake.id) or not flags.get(unlock_flag(keepsake.id), false):
 			continue
 		perfil.keepsakes.append(String(keepsake.id))
+		perfil.mark_unseen(String(keepsake.id))
 		opened.append(keepsake.id)
 	if not opened.is_empty():
 		perfil.save()
