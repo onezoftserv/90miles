@@ -160,8 +160,7 @@ func _place(shout: Shout, blocked: Array[Rect2]) -> void:
 	shout.octant = -1
 	if SiteArrow.VIEW.has_point(shout.point):
 		if shout.marks_spot:
-			var over: Vector2 = shout.point - Vector2(size.x / 2.0, RISE_PX + size.y)
-			shout.plate = Rect2(over.clamp(SiteArrow.VIEW.position, SiteArrow.VIEW.end - size).floor(), size)
+			shout.plate = _beside(shout.point, size, blocked)
 		return
 	shout.octant = SiteArrow.octant_of(shout.point)
 	size.x += SiteArrow.ARROW_SIZE.x + PAD_PX
@@ -171,6 +170,19 @@ func _place(shout: Shout, blocked: Array[Rect2]) -> void:
 	shout.plate = TeammatePointers.clear_place(rect, blocked, SLIDE_STEP_PX, SLIDE_TRIES)
 	if shout.plate.has_area():
 		blocked.append(shout.plate)
+
+
+# la-cara-del-jefe: a spot's words go over it, or under it, or to one side, wherever nobody's bubble and no window
+# is in the way; over it when every side is taken.
+func _beside(point: Vector2, size: Vector2, blocked: Array[Rect2]) -> Rect2:
+	var over := Rect2()
+	for from: Vector2 in [Vector2(-size.x / 2.0, -RISE_PX - size.y), Vector2(-size.x / 2.0, RISE_PX), Vector2(RISE_PX, -size.y / 2.0), Vector2(-RISE_PX - size.x, -size.y / 2.0)] as Array[Vector2]:
+		var place := Rect2((point + from).clamp(SiteArrow.VIEW.position, SiteArrow.VIEW.end - size).floor(), size)
+		if not over.has_area():
+			over = place
+		if not blocked.any(func(taken: Rect2) -> bool: return taken.intersects(place)):
+			return place
+	return over
 
 
 func _width(words: String) -> float:

@@ -4,6 +4,7 @@
 [ext_resource type="FontFile" path="res://assets/fonts/NoventaChica.ttf" id="2_small"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_dark.png" id="k_window_dark"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_alert.png" id="k_window_alert"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/window_warned.png" id="k_window_warned"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_thin.png" id="k_window_thin"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/tab_dark.png" id="k_tab_dark"]
 [ext_resource type="Texture2D" path="res://assets/art/ui/window_paper.png" id="k_window_paper"]
@@ -39,6 +40,20 @@ content_margin_top = 3.0
 content_margin_right = 4.0
 content_margin_bottom = 3.0
 texture = ExtResource("k_window_dark")
+texture_margin_left = 3.0
+texture_margin_top = 3.0
+texture_margin_right = 3.0
+texture_margin_bottom = 3.0
+axis_stretch_horizontal = 1
+axis_stretch_vertical = 1
+modulate_color = Color(1, 1, 1, 0.94)
+
+[sub_resource type="StyleBoxTexture" id="hud_warned"]
+content_margin_left = 4.0
+content_margin_top = 3.0
+content_margin_right = 4.0
+content_margin_bottom = 3.0
+texture = ExtResource("k_window_warned")
 texture_margin_left = 3.0
 texture_margin_top = 3.0
 texture_margin_right = 3.0
@@ -549,6 +564,12 @@ HeadingLabel/font_sizes/font_size = 16
 HeadingLabel/fonts/font = ExtResource("1_menu")
 HudBands/base_type = &"GridContainer"
 HudBands/colors/band = Color(0.24705882, 0.24705882, 0.45490196, 0.4)
+HudBossBar/base_type = &"Control"
+HudBossBar/colors/edge = Color(0.24705882, 0.24705882, 0.45490196, 1)
+HudBossBar/colors/glint = Color(0.8627451, 0.65098039, 0.55294118, 1)
+HudBossBar/colors/lit = Color(0.85098039, 0.34117647, 0.38823529, 1)
+HudBossBar/colors/shade = Color(0.6745098, 0.19607843, 0.19607843, 1)
+HudBossBar/colors/unlit = Color(0.27058824, 0.15686275, 0.23529412, 1)
 HudCall/base_type = &"PanelContainer"
 HudCall/styles/panel = SubResource("hud_panel_thin")
 HudCheckBox/base_type = &"CheckBox"
@@ -587,6 +608,12 @@ HudPanelTight/base_type = &"PanelContainer"
 HudPanelTight/styles/panel = SubResource("hud_panel_tight")
 HudPanelThin/base_type = &"PanelContainer"
 HudPanelThin/styles/panel = SubResource("hud_panel_thin")
+HudStormBar/base_type = &"Control"
+HudStormBar/colors/edge = Color(0.24705882, 0.24705882, 0.45490196, 1)
+HudStormBar/colors/glint = Color(0.79607843, 0.85882353, 0.98823529, 1)
+HudStormBar/colors/lit = Color(0.38823529, 0.60784314, 1, 1)
+HudStormBar/colors/shade = Color(0.35686275, 0.43137255, 0.88235294, 1)
+HudStormBar/colors/unlit = Color(0.16470588, 0.33333333, 0.47058824, 1)
 HudStripBack/base_type = &"PanelContainer"
 HudStripBack/styles/panel = SubResource("hud_strip_back")
 HudSlot/base_type = &"Panel"
@@ -609,6 +636,8 @@ HudQuiet/base_type = &"Label"
 HudQuiet/colors/font_color = Color(0.60784314, 0.67843137, 0.71764706, 1)
 HudRule/base_type = &"HSeparator"
 HudRule/styles/separator = SubResource("hud_rule")
+HudWarned/base_type = &"PanelContainer"
+HudWarned/styles/panel = SubResource("hud_warned")
 HudWindow/base_type = &"PanelContainer"
 HudWindow/styles/panel = SubResource("hud_window")
 Label/colors/font_color = Color(1, 0.92941176, 0.87058824, 1)

@@ -71,6 +71,7 @@ func _ready() -> void:
 		await _npc()
 		await _windows()
 		await _signs()
+		await _bosses()
 		await _phantoms()
 		await _sky()
 	_shell.back_to_title()
@@ -314,12 +315,13 @@ func _signs() -> void:
 	session.party_pointed.emit(7, session.to_local(_body.global_position + Vector2(70.0, -30.0)))
 	(hud.party_marks._add(5, false, "¡Corre!" if not Habla.english() else "Run!", 20.0) as PartyMarks.Shout).follows = session.body(5)
 	hud.storm_bar.set_process(false)
-	hud.storm_bar.title = "EL CICLÓN"
+	hud.storm_bar.title = "El ciclón" if not Habla.english() else "The hurricane"
 	hud.storm_bar.line = "La mar sigue subiendo." if not Habla.english() else "The sea is still rising."
 	hud.storm_bar.share = 0.6
 	hud.storm_bar.shown = true
 	hud.storm_bar.visible = true
-	hud.storm_bar.queue_redraw()
+	hud.storm_bar.plate.face = (load("res://resources/hurricane_tuning.tres") as HurricaneTuning).bar_face
+	hud.storm_bar.draw_as(true)
 	await _frames(40)
 	AudioManager.play_sfx_at(&"thunder", 0.0, 0.7)
 	AudioManager.play_sfx_at(&"dog_bark", 0.0, -0.6)
@@ -330,6 +332,33 @@ func _signs() -> void:
 	await _frames(4)
 	await _save("signs")
 	WrittenSounds.on = false
+
+
+# la-cara-del-jefe: each boss's window: calm, about to hurt, and out of the fight.
+func _bosses() -> void:
+	if not _wanted("bosses"):
+		return
+	await _place(IslandLayout.cell_center(_shell.island.built.solo_spawn))
+	(_shell.hud.find_child("LibretaCard", true, false) as LibretaCard).clear()
+	_shell.hud.storm_bar.shown = false
+	_shell.hud.storm_bar.visible = false
+	for id: StringName in [&"el_tigre", &"el_viejo"]:
+		var boss := Creature.make(GameState.content.get_entry(&"creatures", id) as CreatureData)
+		_shell.session.entities.add_child(boss)
+		boss.global_position = _body.global_position + Vector2(-96.0, 24.0)
+		boss.process_mode = Node.PROCESS_MODE_DISABLED
+		var bar := boss.get_node(NodePath(String(BossBar.NODE_NAME))) as BossBar
+		for moment: Array in [["calm", 0.9, 0.0, false], ["strikes", 0.6, 0.5, false], ["furious", 0.3, 0.0, false], ["out", 0.2, 0.0, true]]:
+			boss.health_left = float(boss.data.health) * moment[1]
+			boss.windup = moment[2]
+			boss.asleep = moment[3]
+			_body.player_input.enabled = true
+			bar.step()
+			_body.player_input.enabled = false
+			await _frames(4)
+			await _save("boss_%s_%s" % [id, moment[0]])
+		boss.queue_free()
+		await _frames(2)
 
 
 func _phantoms() -> void:

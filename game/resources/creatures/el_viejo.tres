@@ -4,6 +4,7 @@
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
 [ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/el_viejo_frames.tres" id="4_frames"]
+[ext_resource type="Texture2D" path="res://assets/art/ui/boss_el_viejo.png" id="bar_face"]
 
 [sub_resource type="Resource" id="Resource_nest"]
 script = ExtResource("2_rule")
@@ -63,6 +64,7 @@ bar_lines = Dictionary[StringName, PackedStringArray]({
 &"driven_off": PackedStringArray("Lo espantaste del bote... por ahora", "You drove it off the boat... for now"),
 &"asleep": PackedStringArray("Se durmió con la barriga llena", "Asleep on a full belly")
 })
+bar_face = ExtResource("bar_face")
 hurt_sound_id = &"hit_flesh"
 death_sound_id = &"big_splash"
 state_sound_ids = Dictionary[StringName, StringName]({

@@ -69,6 +69,7 @@
    {"colour": "#000000", "rows": ["..#####..", "..#...#..", "#########", "#.......#", "#.......#", ".#.....#.", "..#####.."]}]},
   {"name": "title_raft", "kind": "painted", "size": [352, 108], "source": "title_raft.png"},
   {"name": "app_icon", "kind": "painted", "size": [64, 64], "source": "app_icon.png"},
+  {"name": "window_warned", "kind": "window", "size": [10, 10], "margin": 3, "outline": "#222034", "light": "#d95763", "dark": "#ac3232", "fill": "#222034"},
   {"name": "window_alert", "kind": "window", "size": [10, 10], "margin": 3, "outline": "#222034", "light": "#d95763", "dark": "#663931", "fill": "#ac3232"},
   {"name": "menu_go", "kind": "picture", "size": [11, 11], "keys": {"C": "#5fcde4", "P": "#fae8c4", "T": "#8f563b", "W": "#ffedde", "k": "#222034", "p": "#e6bf88", "y": "#d9a066"}, "rows": [
     "...kk......",

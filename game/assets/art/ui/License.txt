@@ -1,3 +1,9 @@
+Work: 90 Millas bosses' faces (la-cara-del-jefe)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: boss_el_tigre.png, boss_el_viejo.png and boss_huracan.png (cells of 34x26: calm, about to hurt, out of the fight), drawn by tools/art/bosses.py in the master palette
+
 Work: 90 Millas run's end (en-que-paro)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

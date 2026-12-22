@@ -44,7 +44,7 @@ class RealKit(UiBase):
 
     def test_sizes(self):
         sizes = {
-            "window_dark": (10, 10), "window_thin": (6, 6), "tab_dark": (10, 10), "window_paper": (10, 10),
+            "window_dark": (10, 10), "window_warned": (10, 10), "window_thin": (6, 6), "tab_dark": (10, 10), "window_paper": (10, 10),
             "panel_paper": (10, 10), "slot_well": (8, 8), "slot_selected": (8, 8),
             "slot_empty": (8, 8), "slot_selected_empty": (8, 8), "button": (10, 10),
             "button_hover": (10, 10), "button_pressed": (10, 10), "focus_ring": (6, 6), "line_edit": (8, 8),
@@ -112,6 +112,7 @@ class RealKit(UiBase):
 
     def test_windows(self):
         self.check_window("window_dark", "#222034", "#d9a066", "#8f563b", "#222034")
+        self.check_window("window_warned", "#222034", "#d95763", "#ac3232", "#222034")
         self.check_window("window_paper", "#222034", "#ffffff", "#e4b488", "#ffedde")
         self.check_window("panel_paper", "#663931", "#f6dcb4", "#c08a5a", "#eec39a")
         self.check_window("window_alert", "#222034", "#d95763", "#663931", "#ac3232")

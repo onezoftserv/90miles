@@ -1,0 +1,14 @@
+## MODIFIED Requirements
+
+### Requirement: The boss bar sits under the HUD's rows
+The bar a bodied boss shows near it SHALL be drawn right below the clock, journey and objective rows, so it never covers them; while a card of the libreta or a note under those rows is up, it SHALL stand under that one. Its line SHALL fit one line at 8 px glyphs. Speech bubbles, the interact prompt and the other marks over the world SHALL keep clear of it, and of the hurricane's bar, as they do of the HUD's windows.
+
+#### Scenario: Solo, near el tigre
+- **GIVEN** a 1-player run on island 5 within 18 tiles of el tigre, offline
+- **WHEN** the boss bar shows
+- **THEN** its window starts below the objective row, and "Milla 50 de 90" and the objective stay readable
+
+#### Scenario: A tall card
+- **GIVEN** a 1-player run in the hurricane, offline, and a libreta card of four lines on show
+- **WHEN** the storm's bar is drawn
+- **THEN** its window is under the card, and goes back up under the rows when the card leaves
