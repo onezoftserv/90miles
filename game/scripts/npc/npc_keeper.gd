@@ -73,6 +73,8 @@ var inspectors: InspectorKeeper
 ## los-lancheros: the smugglers of the go-fast boat.
 var smugglers: SmugglersKeeper
 var consignas: ConsignaKeeper
+## los-otros-balseros: the groups of other balseros, their mates and their pile.
+var balseros: BalserosKeeper
 var companions: CompanionKeeper
 ## la-caleta: a skipper who stands by his own boat talks about it, and sails with it.
 var skippers: CarrierTalkKeeper
@@ -234,6 +236,9 @@ func _add_roles() -> void:
 	# los-lancheros: the smugglers' crew answers its own talks (the deal, the robbery).
 	smugglers = SmugglersKeeper.new()
 	roles.append(smugglers)
+	# los-otros-balseros: a group answers its own talks once the party robbed it.
+	balseros = BalserosKeeper.new()
+	roles.append(balseros)
 	# papo: the companions who join the party (asked last: it answers only for NPCs with a companion block).
 	companions = CompanionKeeper.new()
 	roles.append(companions)

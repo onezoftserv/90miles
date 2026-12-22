@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="DialogueData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
+[ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+
+[sub_resource type="Resource" id="Line_otros_balseros_libreta_1"]
+script = ExtResource("3_line")
+id = &"otros_balseros_libreta_1"
+speaker_id = &"player"
+text_es = "Había otra gente en el cayo. Otra balsa, otro invento, la misma cara de no haber dormido. Nos miramos como quien se mira en un espejo mojado."
+text_en = "There were other people on the cay. Another raft, another contraption, the same faces that haven't slept. We looked at each other like into a wet mirror."
+
+[sub_resource type="Resource" id="Line_otros_balseros_libreta_2"]
+script = ExtResource("3_line")
+id = &"otros_balseros_libreta_2"
+speaker_id = &"player"
+text_es = "Los otros balseros tienen de capitán a un peluquero. Nosotros no tenemos ni eso."
+text_en = "The other balseros have a hairdresser for a captain. We don't even have that."
+emotion = 5
+
+[sub_resource type="Resource" id="State_met"]
+script = ExtResource("2_state")
+state = &"met"
+lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_libreta_1"), SubResource("Line_otros_balseros_libreta_2")])
+
+[resource]
+script = ExtResource("1_dialogue")
+npc_id = &"otros_balseros"
+states = Array[ExtResource("2_state")]([SubResource("State_met")])
+id = &"otros_balseros_libreta"

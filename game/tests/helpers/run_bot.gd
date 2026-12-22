@@ -399,6 +399,8 @@ var _cama_counts: Dictionary[StringName, int] = {&"slept": 0, &"restored": 0}
 # the cutter) and those the cutter ended caught. No bot rule is new (design D9): the bot takes cover from
 # its lit beam as from any patrol's.
 var _lanchas: Dictionary[int, Vector2i] = {}
+# los-otros-balseros: each camp as last noted (camp instance id -> item id -> units its mates took).
+var _camps_noted: Dictionary[int, Dictionary] = {}
 # el-domino: whether the note of the run's box of dominoes was written.
 var _domino_noted: bool = false
 var _lancha_lapping: Dictionary[int, bool] = {}
@@ -777,6 +779,16 @@ func _step() -> void:
 		var anchor_now := Vector3i(int(chapuzon.was_anchored()), int(chapuzon.over), int(chapuzon.robbed))
 		if anchor_now != anchor_before:
 			_note("chapuzon anchored %d over %d robbed %d ended %s at %s" % [anchor_now.x, anchor_now.y, anchor_now.z, String(chapuzon.ending), Vector2i(chapuzon.anchor_px / 16.0) if chapuzon.was_anchored() else Vector2i(-1, -1)])
+	# los-otros-balseros: the camp's mates, stepped the same way (its role steps in _physics_process); the
+	# bot neither trades, helps nor robs, so its notes count the camps and what they took from the island.
+	var keeper := NpcKeeper.of(session)
+	if keeper != null and not keeper.is_queued_for_deletion() and keeper.balseros != null:
+		keeper.balseros.step(delta)
+		for id: StringName in keeper.cells_placed():
+			var camp := keeper.balseros.camp_of(id)
+			if camp != null and (not _camps_noted.has(camp.get_instance_id()) or _camps_noted[camp.get_instance_id()] != camp.taken):
+				_camps_noted[camp.get_instance_id()] = camp.taken.duplicate()
+				_note("balseros camp on island %d of %d took %s" % [camp.index, camp.looks.size() + 1, camp.taken])
 	# el-domino: the bot never deals (it picks up only what serves its meters and its raft), so the box
 	# of dominoes only lies at camp; its note says which runs had one, and on which island.
 	if not _domino_noted and session.run_record != null and session.run_record.has_flag(DominoTuning.standard().flag):

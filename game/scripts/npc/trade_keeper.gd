@@ -74,6 +74,52 @@ func price_of(id: StringName, index: int) -> int:
 	return TradeRules.price(trader.offers[index].value, wariness_of(id), trader.wary_markup)
 
 
+## los-otros-balseros: the goods trader `id` still holds, item id -> units, from its limited offers.
+func goods_of(id: StringName) -> Dictionary[StringName, int]:
+	var goods: Dictionary[StringName, int] = {}
+	var trader := trader_of(id)
+	if trader == null:
+		return goods
+	for index: int in trader.offers.size():
+		var offer := trader.offers[index]
+		var left: int = 0 if offer.is_favour() else TradeRules.left(offer, sold_of(id, index))
+		if left > 0:
+			goods[offer.item_id] = goods.get(offer.item_id, 0) + left * offer.count
+	return goods
+
+
+## Host, los-otros-balseros: one more of trader `id`'s offer of `item_id` (a mate brought it in). False
+## when it sells no such thing one by one.
+func restock(id: StringName, item_id: StringName) -> bool:
+	var trader := trader_of(id)
+	if trader == null or not is_host():
+		return false
+	for index: int in trader.offers.size():
+		var offer := trader.offers[index]
+		if offer.item_id == item_id and offer.count == 1 and offer.stock > 0:
+			var sold: PackedInt32Array = _sold.get(id, PackedInt32Array())
+			sold.resize(trader.offers.size())
+			sold[index] -= 1
+			_sold[id] = sold
+			_tell(id)
+			return true
+	return false
+
+
+## Host, los-otros-balseros: every limited good of trader `id` is gone (robbed).
+func sell_out(id: StringName) -> void:
+	var trader := trader_of(id)
+	if trader == null or not is_host():
+		return
+	var sold: PackedInt32Array = _sold.get(id, PackedInt32Array())
+	sold.resize(trader.offers.size())
+	for index: int in trader.offers.size():
+		if not trader.offers[index].is_favour():
+			sold[index] = maxi(sold[index], trader.offers[index].stock)
+	_sold[id] = sold
+	_tell(id)
+
+
 func open(hud: RunHud) -> void:
 	panel = TradePanel.new()
 	panel.trades = self

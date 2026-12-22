@@ -748,6 +748,17 @@ static func _harvest_hold(spec: Dictionary) -> float:
 	return HARVEST_TUNING.harvest_hold(spec.get("group", &""), spec["item_id"])
 
 
+## Host, los-otros-balseros: the pick-ups the island itself laid that still lie there (what a player put
+## down, a kill's loot and a rule's finds are not among them).
+func laid_pickups() -> Array[WorldItem]:
+	var lying: Array[WorldItem] = []
+	for entry: Dictionary in _placed:
+		var node: Variant = entry["node"]
+		if is_instance_valid(node) and node is WorldItem and not (node as WorldItem).is_queued_for_deletion():
+			lying.append(node as WorldItem)
+	return lying
+
+
 func _on_party_check() -> void:
 	if is_instance_valid(_session) and _session.is_inside_tree() and _session.multiplayer.is_server():
 		_grow_party(_session.island_difficulty().players)
