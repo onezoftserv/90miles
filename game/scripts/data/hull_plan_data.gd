@@ -1,5 +1,5 @@
 class_name HullPlanData
-extends Resource
+extends DataPart
 ## el-casco-por-dentro (island-generation "The freighter's hull"): the deck plan of a ship run aground,
 ## drawn cell by cell, which a painter stamps onto the island it has painted (FreighterPainter). Its
 ## `rows` are read with these glyphs:
