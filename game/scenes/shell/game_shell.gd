@@ -322,7 +322,8 @@ func show_lobby(is_host: bool) -> void:
 	if is_host:
 		# How others join comes from the backend: the port opened and, on ENet, the LAN addresses.
 		var info := NetManager.host_info()
-		lobby.set_addresses(info.addresses if info != null else PackedStringArray())
+		if info != null:
+			lobby.set_addresses(info.addresses, info.port)
 		var note: String = NetManager.lobby_note()
 		if not note.is_empty():
 			lobby.note.text = note
@@ -469,6 +470,15 @@ func _refresh_lobby() -> void:
 
 
 func _on_host_lost() -> void:
+	if _joining:
+		# Lost before the lobby or the run showed: a join that failed, said where it was asked.
+		_joining = false
+		_request = null
+		_end_run.call_deferred()
+		if not screen is JoinScreen:
+			show_join()
+		(screen as JoinScreen).show_failed(NetManager.failure_text(NetFailure.Reason.JOIN_DROPPED))
+		return
 	if flow == Flow.SUMMARY:
 		# A client that finished its run keeps the summary; the run behind it goes.
 		(screen as SummaryScreen).show_host_left()

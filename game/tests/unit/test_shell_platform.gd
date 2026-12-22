@@ -8,7 +8,7 @@ extends GutTest
 const SHELL_SCENE: PackedScene = preload("res://scenes/shell/game_shell.tscn")
 var settings_path: String = UserTmp.path("test_shell_platform_settings.cfg")
 const NOBODY_PORT: int = 7999
-const ENET_NOTE: String = "Los demás se unen por IP en el puerto UDP %d. Por internet, abre ese puerto en tu router."
+const ENET_NOTE: String = "Eso vale en la misma red. Por internet, abre el puerto UDP %d en tu router y da tu IP pública."
 
 var _shells: Array[GameShell] = []
 var _held: Array[MultiplayerPeer] = []
@@ -140,7 +140,7 @@ func test_hosting_alone_on_a_slower_backend() -> void:
 	assert_eq(opening.waiting.text, LobbyScreen.OPENING)
 	assert_false(opening.start_button.visible, "no Empezar viaje yet")
 	assert_false(opening.note.visible)
-	assert_false(opening.addresses.visible)
+	assert_false(opening.address_row.visible)
 	assert_true(opening.leave_button.visible, "only Salir")
 	assert_true(opening.rows().is_empty(), "nobody aboard yet")
 	assert_null(shell.session, "no run while hosting opens")
@@ -264,7 +264,7 @@ func test_the_lobby_names_the_port_opened() -> void:
 	if info != null:
 		assert_eq(info.port, port)
 		assert_eq(lobby.note.text, ENET_NOTE % port, "the port actually opened")
-		var listed := "Tu IP: %s" % ", ".join(info.addresses) if not info.addresses.is_empty() else ""
+		var listed := LobbyScreen.ADDRESS_TEXT % NetPeers.spoken_address(info.addresses[0], port) if not info.addresses.is_empty() else LobbyScreen.NO_NETWORK
 		assert_eq(lobby.addresses.text, listed, "the addresses come from the backend")
 	assert_eq(lobby.rows(), ["Balsero (anfitrión)"] as Array[String])
 	shell.back_to_title()
@@ -284,7 +284,7 @@ func test_enet_wording_is_kept_on_a_taken_port() -> void:
 	# ui-shell "Menu windows", scenario "Hosting fails" (menu-clarity design D6): the reason shows on
 	# the title's red band and stays while the focus and the pointer move over the buttons.
 	var title := shell.screen as TitleScreen
-	var reason: String = "No se pudo abrir el puerto %d." % port
+	var reason: String = "No se pudo abrir el puerto %d. Si hay otra partida abierta en esta computadora, ciérrala y prueba otra vez." % port
 	assert_eq(title.status.text, reason)
 	assert_true(title.status.visible)
 	assert_eq(title.status.theme_type_variation, &"ErrorLabel", "a red band")
