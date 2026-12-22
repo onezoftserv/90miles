@@ -21,7 +21,7 @@ Another pair of eyes went over every picture beside a person and in the game. Wh
 
 ## Seen in the whole island, with everything joined
 
-Two faults only a picture of a whole island showed. A trail cut two cells wide kept a dark square in the middle of every four, since its shapes go by a cell's sides alone: a third row of `trocha.png` holds one knot, which `TrochaKeeper` lays wherever four cut cells meet. And the coast cay's lagoon was murky water with four clear blue triangles, one a corner, because the drawn rows had a clear cell too many there: those eight cells a map are brackish now, as the rest of the pond is. Nobody stands or lands on them, and the water one drinks is the same.
+Two faults only a picture of a whole island showed. A trail cut two cells wide kept a dark square in the middle of every four, since its shapes go by a cell's sides alone: a third row of `trocha.png` holds one knot, which `TrochaKeeper` lays wherever four cut cells meet. And the coast cay's lagoon was murky water with four clear blue triangles, one a corner, because a ring of shallows goes round it and the shore's art covers all of that ring but its corners. `SeaMask.pond_cells` finds the shallows that ring a brackish pond and never reach the deep or the grid's edge, and they are drawn as the pond's water. Rejected: writing those cells as brackish in the drawn rows, which fixed the picture and moved the run bot's stay on that key by two seconds: a drawing does not change a run.
 
 ## Reference games
 

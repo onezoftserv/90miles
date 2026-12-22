@@ -56,6 +56,8 @@ var tiles: Dictionary[StringName, Dictionary] = {}
 ## Layer name -> the cells whose tile is not the one `after` had there (all of them without one).
 var changed: Dictionary[StringName, Array] = {}
 var depth_bytes: PackedByteArray = PackedByteArray()
+## The shallows drawn as the brackish pond they ring (SeaMask.pond_cells).
+var pond_cells: Dictionary[Vector2i, bool] = {}
 ## The sea mask's RG bytes, two per cell (SeaMask.soft_channels).
 var sea_channels: PackedByteArray = PackedByteArray()
 ## How far each cell is from the land and into the deep, two bytes per cell (SeaMask.shore_channels).
@@ -240,6 +242,7 @@ func _take(before: TerrainPaint) -> void:
 	tiles = before.tiles
 	_still = before._still
 	depth_bytes = before.depth_bytes
+	pond_cells = before.pond_cells
 	sea_channels = before.sea_channels
 	shore_channels = before.shore_channels
 	phase_bytes = before.phase_bytes
@@ -359,13 +362,14 @@ func _work_decals(dirty: Dictionary[Vector2i, bool]) -> void:
 
 
 func _work_sea(dirty: Dictionary[Vector2i, bool]) -> void:
-	if _after == null:
-		depth_bytes = SeaMask.depth_bytes(size, grid)
+	pond_cells = SeaMask.pond_cells(grid)
+	if _after == null or pond_cells != _after.pond_cells:
+		depth_bytes = SeaMask.depth_bytes(size, grid, pond_cells)
 	else:
 		depth_bytes = _after.depth_bytes.duplicate()
 		for cell: Vector2i in dirty:
 			if cell.x >= 0 and cell.y >= 0 and cell.x < size.x and cell.y < size.y:
-				depth_bytes[cell.y * size.x + cell.x] = SeaMask.step_at(cell, grid)
+				depth_bytes[cell.y * size.x + cell.x] = SeaMask.step_at(cell, grid, pond_cells)
 	var land: Array[Vector2i] = []
 	for cell: Vector2i in grid.cells:
 		if TerrainArt.depth_step(grid.cells[cell]) < 0:

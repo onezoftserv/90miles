@@ -242,7 +242,7 @@ func test_the_soft_deep_edge_keeps_every_water_cells_centre_on_its_step() -> voi
 					continue
 				var centre: Vector2 = (Vector2(cell) + Vector2(0.5, 0.5)) * TILE
 				var seen: Color = SeaShaderChecks.sample(soft, size, TILE, centre + SeaMask.warp_offset(centre))
-				if SeaShaderChecks.row_for(seen, deep, shallows, brackish) != TerrainArt.depth_step(kind):
+				if SeaShaderChecks.row_for(seen, deep, shallows, brackish) != bytes[index]:
 					wrong += 1
 					if wrong < 5:
 						fail_test("%s %s (terrain %d): its centre shows another step, r %.3f g %.3f" % [layout.id, cell, kind, seen.r, seen.g])
@@ -645,3 +645,24 @@ func test_a_solo_sandbar_sea_draws_the_darker_shallows() -> void:
 		assert_true(palette.has(ArtChecks.rgb_key(ramps.get_pixel(shade, shallows_row))), "shallows shade %d is on the palette" % shade)
 	var base: Color = ramps.get_pixel(1, shallows_row)
 	assert_gte(ArtChecks.contrast_ratio(tuning.land_grounds[&"sand"], base), 1.45, "the shallows' base stands apart from the sand")
+
+
+## los-trastos-del-monte: a brackish pond closed by land is one water: the shallows that ring it are drawn
+## brackish, and the sea's shallows, brackish ones that open on the deep included, keep their own look.
+func test_a_closed_pond_is_one_water() -> void:
+	var art: TerrainArtData = TerrainArt.data()
+	var pond := GridTerrain.new()
+	var rows: PackedStringArray = [".......~~", ".-----.~~", ".-bbb-.-~", ".-----.b~", ".......~~"]
+	var kinds: Dictionary[String, DataEnums.Terrain] = {".": DataEnums.Terrain.BEACH, "-": DataEnums.Terrain.SHALLOWS, "b": DataEnums.Terrain.BRACKISH, "~": DataEnums.Terrain.DEEP}
+	for y: int in rows.size():
+		for x: int in rows[y].length():
+			pond.set_cell(Vector2i(x, y), kinds[rows[y][x]])
+	var ring: Dictionary[Vector2i, bool] = SeaMask.pond_cells(pond)
+	assert_eq(ring.size(), 12, "the whole ring, and only it")
+	assert_false(ring.has(Vector2i(7, 2)), "the river mouth's shallows are the sea's")
+	var bytes: PackedByteArray = SeaMask.depth_bytes(Vector2i(9, 5), pond)
+	assert_eq(bytes[1 * 9 + 1], art.depth_steps[DataEnums.Terrain.BRACKISH], "its corner is the pond's water")
+	assert_eq(bytes[2 * 9 + 7], art.depth_steps[DataEnums.Terrain.SHALLOWS])
+	assert_eq(pond.terrain_at(Vector2i(1, 1)), DataEnums.Terrain.SHALLOWS, "the ground itself is what it was")
+	var built: IslandLayout = IslandLayout.build(COAST_CAY)
+	assert_eq(SeaMask.pond_cells(built.terrain).size(), 34, "the lagoon's ring")
