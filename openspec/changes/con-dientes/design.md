@@ -18,4 +18,6 @@
 - **D6. Ashore a pelican does not bury its head.** Its third picture is a head under water; over sand or a deck the plunge is held for that moment.
 - **D7. The scorpion, the fish and the crab keep a death turned over**: at their size it is what the picture would be.
 - **D8. A dog that runs in bites once, where the run ends.** Its warning ends as it lets go, a second before it is on anybody, so the bite waits for the state that follows the run (`bite_states`), and the run is one held leap with the jaws open. A dog a blow sends back bites nobody. The barracuda, which goes through its prey the same way, follows the same rule.
+- **D9. A shark's jaws are on the one it struck.** The host lands the strike and turns the shark away in one moment, so its open jaws were drawn over the empty sea. While that picture lasts the shark is drawn turned to the swimmer with its mouth on them (`mouth_px`), wherever its body has got to, and then goes back to its body in three steps.
+- **D10. The tiger is drawn at its own size.** The boss's bar stretched it 1.6 times, from when it wore the reef shark's sheet. Its own sheet is 72 px, four metres beside a 28 px person, and stretching it made pixels of two sizes on one screen (`docs/ART_RULES.md`).
 - **Solo.** Everything is drawing on each peer: one offline player sees all of it.

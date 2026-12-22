@@ -1,7 +1,7 @@
 extends GutTest
 ## con-dientes (art-pass "Animals have a picture for their moments", "A dive has its four pictures") with
 ## exactly 1 player, offline: the animals named have their own warning, bite and death, a few pictures each; a rat
-## shows its own to the player it bites; a feral dog springs once and bites once; a killed dog is thrown and then lies; a pelican's head goes under in water
+## shows its own to the player it bites; a feral dog springs once and bites once; a shark's jaws are on the swimmer; a killed dog is thrown and then lies; a pelican's head goes under in water
 ## and never into the sand; a hidden crocodile blinks; and nobody is hurt or moved by a picture.
 
 const ISLAND_SCENE: PackedScene = preload("res://scenes/levels/sandbar_island.tscn")
@@ -150,6 +150,50 @@ func test_solo_a_feral_dog_springs_once_and_bites_where_its_run_ends() -> void:
 		look.step(FRAME)
 		assert_ne(look.sprite.animation, &"bite", "a blow is no bite")
 	assert_signal_emit_count(look, "snapped", 1)
+
+
+func test_solo_a_shark_bites_the_one_it_strikes_and_not_the_open_sea() -> void:
+	var gap: float = CreatureMotionTuning.standard().strike_gap_px
+	for id: StringName in [&"reef_shark", &"tiburon_toro", &"el_tigre"]:
+		rig = CreatureRig.make(self)
+		var body := rig.player(Vector2i(6, 10))
+		var shark := rig.creature(id, Vector2i(8, 10))
+		var look := _look(shark)
+		var mouth: float = look.art.entry(id).mouth_px
+		_state(shark, &"CIRCLE")
+		shark.facing = Vector2.UP
+		look.step(FRAME)
+		watch_signals(look)
+		# As the host does it: the lunge, the bite and the turn away, all in one moment.
+		shark.position = body.position + Vector2(16.0, 0.0)
+		shark.facing = Vector2.RIGHT
+		_state(shark, &"RETREAT")
+		var struck: int = 0
+		for frame: int in 40:
+			shark.position.x += 0.8
+			look.step(FRAME)
+			if look.sprite.animation != &"strike":
+				break
+			struck += 1
+			assert_true(look.sprite.flip_h, "%s: its jaws are turned to the one it bites" % id)
+			assert_almost_eq(shark.position.x + look.position.x - mouth - gap, body.position.x, 1.0, "%s: and beside their head, though its body leaves" % id)
+		assert_between(struck, 4, 32, "%s: for as long as the picture lasts" % id)
+		assert_signal_emit_count(look, "snapped", 1)
+		for frame: int in 20:
+			look.step(FRAME)
+		assert_eq(look.position.x, 0.0, "%s: then it is drawn where it is" % id)
+		assert_false(look.sprite.flip_h, "%s: swimming off" % id)
+		assert_eq(body.meters.health, 100.0, "a picture hurts nobody")
+
+
+func test_solo_a_boss_is_drawn_at_its_own_size() -> void:
+	var session := await _session()
+	for id: StringName in [&"el_tigre", &"el_viejo"]:
+		var boss := _put(session, id, session.body(CoopSession.HOST_ID).position + Vector2(40.0, 0.0))
+		assert_not_null(boss.get_node_or_null(NodePath(BossBar.NODE_NAME)) if id == &"el_tigre" else boss, "%s has its bar" % id)
+		await wait_process_frames(1)
+		assert_eq(_look(boss).get_global_transform().get_scale(), Vector2.ONE, "%s: one pixel of its sheet is one of the screen's" % id)
+		boss.queue_free()
 
 
 func test_solo_a_killed_dog_is_thrown_and_then_lies() -> void:
