@@ -130,4 +130,4 @@ creature_glyphs = Dictionary[String, StringName]({
 })
 id = &"sandbar_gemelos"
 name_es = "Los bancos gemelos"
-name_en = "The twin bars"
+name_en = "The twin sandbars"

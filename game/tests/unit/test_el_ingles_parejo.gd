@@ -24,7 +24,10 @@ const NEVER: Dictionary[String, String] = {
 	"(?i)\\bqueues?\\b": "people stand in line",
 	"(?i)\\b(nailon|jejen(es)?|erizos?|mangle|candelas?|apag[oó]n(es)?|carn[eé](?![a-zé])|actas?|planillas?|noticieros?|reguero|boh[ií]os?|per[ií]odo especial|carne rusa)\\b": "a word no player was taught: plastic sheet, sand flies, sea urchins, mangrove, fire, blackout, ID, report, form, news, mess, hut, the Special Period, Russian meat",
 	"(?i)\\b(fuel jug|jug of fuel)\\b": "bidón is the Fuel drum (a jug is for water)",
-	"(?i)\\b(at the|the last) bar\\b": "a sandbar (a bar serves drinks)",
+	"(?i)\\b(at the|the last|the twin|off the|only the) bars?\\b": "a sandbar (a bar serves drinks)",
+	"(?i)\\bbar's (shrinking|wrack|ridge)": "a sandbar (a bar serves drinks)",
+	"(?i)\\blanchas?\\b": "the patrol boat, or a launch",
+	"^—": "speech goes in double quotes, not after a dash",
 	"(?i)\\b(go|goes|way|all|look) round\\b": "US: around",
 	"(?i)\\bthe guard's boat\\b": "la lancha is the patrol boat (the dinghy is the guard's)",
 	"(?i)\\b(abandon|start|end of) the trip\\b": "a whole game is a run",
@@ -56,6 +59,8 @@ func _english() -> Dictionary[String, String]:
 	var field := RegEx.create_from_string("(?ms)^[a-z_0-9]+_en(?:_soft)? = ((?:\"(?:[^\"\\\\]|\\\\.)*\"|[A-Za-z]+(?:\\[[^\\]]*\\])?\\(.*?\\)$|\\{.*?^\\}))")
 	var pair := RegEx.create_from_string("PackedStringArray\\(\"(?:[^\"\\\\]|\\\\.)*\", (\"(?:[^\"\\\\]|\\\\.)*\")\\)")
 	var quoted := RegEx.create_from_string("\"((?:[^\"\\\\]|\\\\.)*)\"")
+	# A crossing's calls keep several pairs in one array: Spanish, English, Spanish, English.
+	var pairs := RegEx.create_from_string("PackedStringArray\\(((?:\"(?:[^\"\\\\]|\\\\.)*\"(?:, )?){4,})\\)")
 	var paths := _files(RESOURCE_ROOT, PackedStringArray([CREDITS]))
 	for path: String in paths:
 		var source: String = FileAccess.get_file_as_string(path)
@@ -67,6 +72,12 @@ func _english() -> Dictionary[String, String]:
 				continue
 			for hit: RegExMatch in pair.search_all(line):
 				found[hit.get_string(1).trim_prefix("\"").trim_suffix("\"").c_unescape()] = path
+			if line.contains("_en = ") or line.contains("_en_soft = "):
+				continue
+			for hit: RegExMatch in pairs.search_all(line):
+				var both: Array[RegExMatch] = quoted.search_all(hit.get_string(1))
+				for i: int in range(1, both.size(), 2):
+					found[both[i].get_string(1).c_unescape()] = path
 	var catalog := load(CATALOG_PATH) as Translation
 	for spanish: String in catalog.get_message_list():
 		if not spanish.is_empty():
@@ -77,7 +88,8 @@ func _english() -> Dictionary[String, String]:
 func test_the_english_is_one_english() -> void:
 	var texts := _english()
 	assert_gt(texts.size(), 3000, "the data's English was read")
-	for words: String in ["The cays", "The libreta", "Can of Russian meat", "WOOF!"]:
+	for words: String in ["The cays", "The libreta", "Can of Russian meat", "WOOF!",
+			"Before the reef the last patrol passes. Florida is on the other side."]:
 		assert_true(texts.has(words), "the reading finds \"%s\"" % words)
 	for pattern: String in NEVER:
 		var rule := RegEx.create_from_string(pattern)

@@ -39,7 +39,8 @@ static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wor
 ## with no action. The item card wraps them over its own rows. `plain` leaves out how much of a
 ## gain would land now ("(+6 útil)"): the card says what the item is worth, whoever holds it.
 ## `brief` (detalles-de-la-fauna: a line too long for the notice row) names one cured status, the
-## first the taker has or else the first of all, and "y más" for the rest.
+## first the taker has or else the first of all, and "y más" for the rest; and it says the harm first
+## (el-ingles-al-dia), so what a raw fish may do to you is never the part the row cuts.
 static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale, plain: bool = false, brief: bool = false) -> PackedStringArray:
 	if action == null:
 		return PackedStringArray()
@@ -47,6 +48,7 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 	var parts := PackedStringArray()
 	var cures: Array[DataEnums.Status] = []
 	var cure_at: int = -1
+	var harms := PackedStringArray()
 	# la-botija: the part of each meter's gain at once, and its (amount, useful) so far.
 	var gain_at: Dictionary[int, int] = {}
 	var gain_sum: Dictionary[int, Vector2] = {}
@@ -124,13 +126,13 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 				# it is a chance (raw fish). Visions keep their own words elsewhere.
 				if EffectApplier.DRAINING.has(effect.status):
 					var status: String = words.status_word(effect.status, locale)
-					parts.append(words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status)
+					(harms if brief else parts).append(words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status)
 	if cure_at >= 0:
 		var cured: String = _list(cures, words, locale)
 		if brief and cures.size() > 1:
 			cured = words.status_word(_first_borne(cures, target if target != null else actor), locale) + words.line(&"effect_more", locale)
 		parts[cure_at] = words.line(&"effect_cure", locale) % cured
-	return parts
+	return harms + parts
 
 
 static func _first_borne(cures: Array[DataEnums.Status], taker: PlayerBody) -> DataEnums.Status:

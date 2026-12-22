@@ -75,6 +75,24 @@ func test_every_raw_food_can_poison_and_says_so() -> void:
 	assert_string_contains(fish.text(), "A veces veneno", "the card says the risk")
 
 
+# el-ingles-al-dia: the notice row holds 50 glyphs, and "Hunger +35 (+10 useful) · Energy +10 ·
+# Sometimes p…" hid the one thing to know before eating it.
+func test_solo_the_row_over_a_raw_food_says_its_risk_whole() -> void:
+	var body := _body()
+	for hunger: float in [20.0, 90.0]:
+		body.meters.hunger = hunger
+		body.meters.energy = 95.0
+		for id: StringName in RAW:
+			for action: ItemUseData in _item(id).uses:
+				if not action.effects.any(func(effect: EffectData) -> bool: return effect.kind == EffectData.Kind.APPLY_STATUS):
+					continue
+				var risk: Dictionary[String, String] = {"es": "A veces veneno", "en": "Sometimes poison"}
+				for locale: String in risk:
+					var row: String = EffectLine.text(action, body, null, words, locale)
+					assert_string_contains(row, risk[locale], "%s at hunger %d" % [id, hunger])
+					assert_lte(row.length(), EffectLine.MAX_CHARS)
+
+
 func test_solo_bad_fish_poisons_drains_20_over_30_s_then_wears_off() -> void:
 	var body := _body()
 	body.meters.health = 100.0

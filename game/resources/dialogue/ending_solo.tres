@@ -46,7 +46,7 @@ script = ExtResource("3_dl")
 id = &"ending_solo_words"
 speaker_id = &"player"
 text_es = "—Mami, llegué."
-text_en = "—Mami, I made it."
+text_en = "\"Mami, I made it.\""
 emotion = 7
 
 [sub_resource type="Resource" id="Line_shore_raft"]

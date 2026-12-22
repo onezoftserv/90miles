@@ -68,24 +68,34 @@ func _cuts(label: Label, text: String, in_world: bool) -> PackedStringArray:
 	var found := PackedStringArray()
 	if label.visible_characters < 0 and label.get_line_count() > label.get_visible_line_count():
 		found.append("%d rows of %d" % [label.get_visible_line_count(), label.get_line_count()])
-	if label.autowrap_mode == TextServer.AUTOWRAP_OFF and (label.clip_text or label.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING):
-		var settings: LabelSettings = label.label_settings
-		var font: Font = settings.font if settings != null else label.get_theme_font(&"font")
-		var font_size: int = settings.font_size if settings != null else label.get_theme_font_size(&"font_size")
-		if font != null and font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x > label.size.x + SLACK_PX:
-			found.append("trimmed")
+	var drawn := Rect2(Vector2.ZERO, label.size)
+	if label.autowrap_mode == TextServer.AUTOWRAP_OFF:
+		var wide: float = _text_width(label, text)
+		if wide > label.size.x + SLACK_PX:
+			if label.clip_text or label.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING:
+				found.append("trimmed")
+		elif label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER:
+			# A title's box is wider than its words: only the words have to be on the view.
+			drawn = Rect2((label.size.x - wide) / 2.0, 0.0, wide, label.size.y)
 	if in_world:
 		return found
 	var box: Control = _clip_of(label)
 	if box is ScrollContainer:
 		return found
-	var rect: Rect2 = label.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, label.size)
+	var rect: Rect2 = label.get_global_transform_with_canvas() * drawn
 	var view: Rect2 = label.get_viewport_rect()
 	if view.intersects(rect) and not view.grow(SLACK_PX).encloses(rect):
 		found.append("off the view: %s" % rect)
 	if box != null and not box.get_global_rect().grow(SLACK_PX).encloses(label.get_global_rect()):
 		found.append("hidden by %s" % box.name)
 	return found
+
+
+static func _text_width(label: Label, text: String) -> float:
+	var settings: LabelSettings = label.label_settings
+	var font: Font = settings.font if settings != null and settings.font != null else label.get_theme_font(&"font")
+	var font_size: int = settings.font_size if settings != null else label.get_theme_font_size(&"font_size")
+	return font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x if font != null else 0.0
 
 
 # The nearest box over `label` that clips what it holds, or null.

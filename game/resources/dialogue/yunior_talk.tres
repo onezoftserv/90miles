@@ -596,7 +596,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_deck_call_2"
 speaker_id = &"yunior"
 text_es = "—Mami, nos viraron. Pero 'toy vivo, mami. 'Toy vivo."
-text_en = "—Mami, they turned us back. But I'm alive, mami. I'm alive."
+text_en = "\"Mami, they turned us back. But I'm alive, mami. I'm alive.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_deck_call"]

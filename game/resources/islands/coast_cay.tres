@@ -126,7 +126,7 @@ route_id = &"esperanza_ii"
 chance = 0.4
 starter_npc_id = &"ramon"
 hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
-hint_en = "Some runs Ramón moors La Esperanza II in the cove of the bay, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
+hint_en = "Sometimes Ramón moors La Esperanza II in the bay's cove, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
 
 [sub_resource type="Resource" id="Resource_caserio"]
 script = ExtResource("11_variant")
