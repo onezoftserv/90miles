@@ -239,7 +239,8 @@ func test_gear_says_what_it_gives_and_cooking_stays_off_the_card() -> void:
 	assert_string_contains(hat.text(), "Puesto: calor -30%")
 	assert_string_contains(hat.text(), "la turbonada se lo lleva")
 	var raw := _card(&"fish_raw").text()
-	assert_false(raw.contains(_item(&"fish_cooked").name_es), "no cooking promise:\n%s" % raw)
+	# Re-pinned (la-candela-dice): fires roast since a-la-brasa, so the card says it.
+	assert_string_contains(raw, "Candela 20 s: %s" % _item(&"fish_cooked").name_es)
 
 
 func test_the_card_is_english_in_english_and_keeps_the_weight_point() -> void:

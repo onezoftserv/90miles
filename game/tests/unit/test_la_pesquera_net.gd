@@ -52,3 +52,8 @@ func test_a_clients_catch_reaches_the_client() -> void:
 	assert_eq(on_host.inventory.count_id(tuning.cast_item_id), 1, "a fish in their bag on the host")
 	assert_true(await wait_until(func() -> bool: return mine.inventory.count_id(tuning.cast_item_id) == 1, TIMEOUT_S), "and in the client's own copy")
 	assert_true(await wait_until(func() -> bool: return mine.inventory.slots[0].uses_left == on_host.inventory.slots[0].uses_left, TIMEOUT_S), "the spear's worn use too")
+	# lo-que-pico: a strike that misses is said on the client's own screen, not on the host's.
+	watch_signals(mine)
+	HandWork.roll = func() -> float: return 0.99
+	assert_eq(on_host.crafter.hand_work.work(on_host), HandWork.Verb.SPEAR)
+	assert_true(await wait_until(func() -> bool: return get_signal_emit_count(mine, "fished") == 1, TIMEOUT_S), "the client hears that it got away")

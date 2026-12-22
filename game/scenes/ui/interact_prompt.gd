@@ -302,6 +302,19 @@ static func bag_lines(on: Interactable, player: PlayerBody, words: HudText, loca
 	return shown
 
 
+## lo-que-espera (crafting-inventory "What a food or water structure waits for"): the row of a trap, a
+## drying line, a rain catcher or a still that has nothing to give yet: what it waits for.
+static func waiting_lines(on: Interactable, player: PlayerBody, words: HudText, locale: String) -> PackedStringArray:
+	var shown: PackedStringArray = []
+	var owner_node: Node = on.get_parent() if on != null else null
+	if owner_node == null or not owner_node.has_method(&"wait_key"):
+		return shown
+	var key: StringName = owner_node.call(&"wait_key", player)
+	if not key.is_empty():
+		shown.append(words.line(key, locale))
+	return shown
+
+
 ## la-jefa-avisa: the line a raft's launch prompt adds while el tigre hunts within earshot of the
 ## raft, so a launch now would carry her pass at sea (TigerHunt.rammer). It never refuses the launch.
 static func tiger_lines(raft: Raft, run_session: CoopSession, words: HudText, locale: String) -> PackedStringArray:
@@ -535,7 +548,12 @@ func tick(delta: float) -> void:
 	elif not _press.keeps(body, LOCK_REACH_PX):
 		target = null
 	if target == null:
-		_hide()
+		# lo-que-espera: nothing to do here, but the thing beside them may say what it waits for.
+		var mute: Interactable = _pick_mute() if not held else null
+		if mute != null:
+			_show_waiting(mute)
+		else:
+			_hide()
 		return
 	if held:
 		_press.advance(delta)
@@ -544,6 +562,9 @@ func tick(delta: float) -> void:
 		body.hud_press_lasts = body.hud_keeps_press and not _press.running
 	var shown := _lines_for(target)
 	shown.append_array(bag_lines(target, body, text, _locale(), InputLabels.label_for(InventoryStrip.GIVE_ACTION, device, text, _locale())))
+	# la-candela-dice: a lit fire says what has to be in hand, and what is not done yet.
+	shown.append_array(Candela.lines(target, body, text, _locale()))
+	shown.append_array(waiting_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:
@@ -691,6 +712,21 @@ func _pick() -> Interactable:
 	return InteractionPicker.pick(body.global_position, nearby, body)
 
 
+# lo-que-espera: the nearest food point in reach that offers this player nothing but waits for something.
+func _pick_mute() -> Interactable:
+	var best: Interactable = null
+	var best_px: float = InteractionPicker.REACH_PX
+	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
+		var point := node as FoodPoint
+		if point == null or not point.enabled or point.multiplayer != body.multiplayer or point.usable_by(body):
+			continue
+		var distance: float = point.distance_from(body.global_position)
+		if distance <= best_px and not waiting_lines(point, body, text, _locale()).is_empty():
+			best = point
+			best_px = distance
+	return best
+
+
 # The head line, or the key with the verb and then the target when one line is too wide for both.
 func _lines_for(on: Interactable) -> PackedStringArray:
 	var key: String = InputLabels.label_for(INTERACT_ACTION, device, text, _locale())
@@ -807,6 +843,34 @@ func _show_grip() -> void:
 	ring.visible = false
 	_show_bar(0)
 	_set_lines(shown, [0.0] as Array[float])
+	visible = true
+	queue_redraw()
+
+
+# lo-que-espera: what `point` waits for, over it, with no key: a press here goes nowhere.
+func _show_waiting(point: Interactable) -> void:
+	_hide()
+	var shown := PackedStringArray()
+	for line: String in waiting_lines(point, body, text, _locale()):
+		shown.append_array(HudStyle.wrap(line, FITTING_LINE_CHARS))
+	var width: float = 0.0
+	var indents: Array[float] = []
+	for row: String in shown:
+		width = maxf(width, Letra.width_px(row))
+		indents.append(0.0)
+	var box := Vector2(width, shown.size() * Letra.row_px())
+	var anchor: Vector2 = (to_hud.call(point.get_global_transform_with_canvas().origin) as Vector2).round()
+	var rect: Rect2 = place(anchor, box, RISE_PX, avoid.call())
+	var covered: PlayerBody = _covered_body(rect)
+	if covered != null:
+		rect = place(_over_head(covered), box, 0.0, avoid.call())
+	position = rect.position
+	size = rect.size
+	panel.position = Vector2.ZERO
+	panel.size = rect.size
+	ring.visible = false
+	bar.visible = false
+	_set_lines(shown, indents)
 	visible = true
 	queue_redraw()
 

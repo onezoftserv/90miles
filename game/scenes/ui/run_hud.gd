@@ -1121,6 +1121,8 @@ func _bind_local(player: PlayerBody) -> void:
 	_local_body = player
 	if not player.robbed.is_connected(_on_robbed):
 		player.robbed.connect(_on_robbed)
+	if not player.fished.is_connected(_on_fished):
+		player.fished.connect(_on_fished)
 	spectate.set_own(player)
 	meters.bind(player.meters)
 	# la-promesa: the local player's own promise lines on the notice row.
@@ -1148,6 +1150,12 @@ func _on_robbed(item_id: StringName, thief: StringName) -> void:
 		_thieves_told[thief] = true
 		told += " " + tip
 	notice.show_line(told, HudNotice.AUTO_S, HudNotice.Priority.ALERT)
+
+
+# lo-que-pico: the local player's try at fishing brought nothing up, or more than their bag holds.
+func _on_fished(line_key: StringName) -> void:
+	if is_instance_valid(session):
+		notice.show_line(_text.line(line_key, CoopSession.locale_of(session)))
 
 
 # la-practica: the notice row says when the local player's practice gains a level ("Le vas cogiendo
