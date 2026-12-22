@@ -66,12 +66,25 @@ Her own rule spawns her; once the spawner has begun, the keeper gives her the si
 
 ## Risks / Trade-offs
 
-- [An island with no sure shade and no galley] → the blue hole's precedent; measured below without the yachts' goods, since the bot does not dive.
+- [An island with no sure shade and no galley] → the blue hole's precedent; measured below without the yachts' goods, since the bot does not dive: no lane loses to it.
 - [One board for a party of four] → the design's own number; the board route takes one rider a board, so a party that wants it splits, or adds boards kept from other shacks.
 
 ## Measured
 
-To fill in: attempts over the seeds, and the bands with the yachts pinned against the freighter.
+**Attempts.** Run seeds 1–100 at island 5: none is the fallback, median 1 attempt, 95th percentile and most 3, about 0.4 s an island. Ten of the hundred offer the board.
+
+**Bands** (2026-12-22, a frozen copy of the branch with main at #492, `run_bot_table`, `--heading=wreck_freighter`, the yachts pinned against the freighter pinned, the same seeds). A run that never reaches the shipwreck reef is the same run in both, so the freighter was played only on the seeds that reach it.
+
+| Lane | Yachts | Freighter | Of the runs that reach it | Target |
+| --- | --- | --- | --- | --- |
+| careful (`attentive --sight=11`), 1 player, seeds 1–40 | 21/40 (53%) | 20/40 (50%) | 14/20 against 13/20 | 35–55% |
+| careful, 4 players, seeds 1–20 | 10/20 (50%) | 7/20 (35%) | 6/8 against 3/8 | 35–55% |
+| veteran (`--meta=0`), 1 player, seeds 1–40 | 30/40 (75%) | 30/40 (75%) | 18/20 against 18/20 | at most 65% |
+| novice, 1 player, seeds 1–20 | 0/20 | 0/20 | 0/3 against 0/3 | at most 15% |
+
+Paired by seed: careful, two runs won only with the yachts and one only with the freighter; four players, three only with the yachts and none only with the freighter (exact sign test p 0.25). The bot never dives, so this is the island without the yachts' goods and without the risk of fetching them. The veteran is over its target on both faces alike, so it is not this island's; it goes to the difficulty thread with the rest, and nothing is tuned here. No script error in any log.
+
+**Looked at** in the running game (`capture_islands --chain=wreck_freighter --island=5 --variant=yates`, seed 7): the six hulls read apart on the flat, the landing line names the way, and a note tells what the nearest holds.
 
 ## Since the freighter's rooms (merged 2026-12-22)
 
