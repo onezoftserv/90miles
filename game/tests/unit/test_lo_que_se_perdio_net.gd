@@ -157,3 +157,26 @@ func test_a_joiner_sees_no_sunk_car() -> void:
 
 func test_a_rejoined_player_sees_no_sunk_car() -> void:
 	await _sunk_car(true)
+
+
+func _chest(rejoin: bool) -> void:
+	var host := net.add_host(_setup)
+	var friend := await _aboard(host, rejoin)
+	await _leave(host, friend)
+	_travel(host).travel(CAY)
+	await wait_process_frames(3)
+	var chest := host.get_node(NodePath(Chest.NAME)) as Chest
+	chest._on_interacted(host.body(1))
+	assert_true(chest.opened, "open on the host")
+	var late := await _come(host)
+	var theirs := late.get_node(NodePath(Chest.NAME)) as Chest
+	assert_true(await wait_until(func() -> bool: return theirs.opened, TIMEOUT_S), "the joiner's chest is open")
+	assert_eq(theirs.entry_id, chest.entry_id, "with the same note")
+
+
+func test_a_joiner_sees_the_chest_open() -> void:
+	await _chest(false)
+
+
+func test_a_rejoined_player_sees_the_chest_open() -> void:
+	await _chest(true)
