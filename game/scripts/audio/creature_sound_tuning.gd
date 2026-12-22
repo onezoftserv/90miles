@@ -91,6 +91,9 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var trade_done_id: StringName = &"trade_done"
 @export var trade_refused_id: StringName = &"refuse"
 
+## la-candela-y-el-ciclon: a generator's cough as it stops, runs dry or is cut, against its cough as it catches.
+@export var cough_stop_pitch: float = 0.72
+
 @export_group("Tide")
 ## el-repunte: the island's tide turning on this peer (TideKeeper.low): coming in, and going out.
 ## Placed at the tidal ground nearest the listener (the band, the cave's chamber, the mangrove's rim,

@@ -13,7 +13,7 @@ sound_id = &"work_wood"
 [sub_resource type="Resource" id="Row_sand"]
 script = ExtResource("2_row")
 id = &"sand"
-prompt_ids = Array[StringName]([&"dig_cache", &"dig_cache_tool", &"stamp_out"])
+prompt_ids = Array[StringName]([&"dig_cache", &"dig_cache_tool", &"stamp_out", &"put_out"])
 colours = PackedColorArray(0.964706, 0.862745, 0.705882, 1, 0.894118, 0.705882, 0.533333, 1, 0.752941, 0.541176, 0.352941, 1)
 sound_id = &"work_sand"
 
@@ -31,9 +31,23 @@ prompt_ids = Array[StringName]([&"plug"])
 colours = PackedColorArray(0.372549, 0.803922, 0.894118, 1, 0.796078, 0.858824, 0.988235, 1, 1, 1, 1, 1)
 sound_id = &"work_rag"
 
+[sub_resource type="Resource" id="Row_pot"]
+script = ExtResource("2_row")
+id = &"pot"
+prompt_ids = Array[StringName]([&"caldero_cook"])
+colours = PackedColorArray(0.796078, 0.858824, 0.988235, 1, 1, 1, 1, 1, 0.85098, 0.627451, 0.4, 1)
+sound_id = &"pot_stir"
+
+[sub_resource type="Resource" id="Row_boil"]
+script = ExtResource("2_row")
+id = &"boil"
+prompt_ids = Array[StringName]([&"caldero_distil"])
+colours = PackedColorArray(0.796078, 0.858824, 0.988235, 1, 1, 1, 1, 1, 0.607843, 0.678431, 0.717647, 1)
+sound_id = &"pot_bubble"
+
 [resource]
 script = ExtResource("1_tuning")
-rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_sand"), SubResource("Row_leaf"), SubResource("Row_rag")])
+rows = Array[ExtResource("2_row")]([SubResource("Row_wood"), SubResource("Row_sand"), SubResource("Row_leaf"), SubResource("Row_rag"), SubResource("Row_pot"), SubResource("Row_boil")])
 first_tick_s = 0.12
 tick_every_s = 0.45
 site_linger_s = 0.3

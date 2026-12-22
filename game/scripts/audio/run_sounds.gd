@@ -49,6 +49,8 @@ var weather_source: Callable = func() -> StringName: return WeatherManager.weath
 var pending_source: Callable = func() -> StringName:
 	var pending: WeatherData = WeatherManager.sky.weather.pending
 	return pending.id if pending != null else &""
+## la-candela-y-el-ciclon: how far the norte has built on this island (WorldSky.norte).
+var norte_source: Callable = func() -> int: return WeatherManager.sky.norte
 
 var _rng := RandomNumberGenerator.new()
 var _thirst: ThresholdCue = null
@@ -182,7 +184,7 @@ func _step_ambience() -> void:
 	var squall: bool = RunAmbience.is_squall(weather_id, bank)
 	var breeze: bool = RunAmbience.is_breeze(weather_id, bank)
 	var fog: bool = bank.fog_weathers.has(weather_id)
-	var levels: Dictionary[StringName, float] = RunAmbience.levels(riding() != null, phase_source.call(), squall, bank, breeze, fog)
+	var levels: Dictionary[StringName, float] = RunAmbience.levels(riding() != null, phase_source.call(), squall, bank, breeze, fog, norte_source.call())
 	for id: StringName in levels:
 		_out().set_loop_level(id, levels[id])
 

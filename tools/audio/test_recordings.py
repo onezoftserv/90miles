@@ -161,6 +161,11 @@ SPEC_IDS = {
     "current_pull", "line_throw", "line_run", "line_creak", "line_away", "drop_plop", "sink_glug",
     "balsa_saluda", "silbido", "cork_pop", "stove_hiss", "neon_buzz", "florida_lejos", "gringo_siren",
     "gringo_motor",
+    # 2026-12-22, change la-candela-y-el-ciclon: fires that crackle, catch, take wood, ask for it and are stamped out, food on the sticks and in the pot, a well's bucket, the hurricane coming, howling and letting go, gusts, the ground before a bolt and the grass after it, palms and coconuts, nightfall, the casuarinas, the cave and the great lamp.
+    "cyclone_howl", "cyclone_warn", "cyclone_gone", "gust", "ground_crackle", "scorch", "palm_shake",
+    "coco_thud", "night_falls", "casuarinas", "cave_drip", "great_lamp", "fire_crackle", "fire_catch",
+    "fire_feed", "fire_stamp", "fire_low", "roast_ready", "sizzle_on", "pot_stir", "pot_bubble",
+    "well_down", "well_up",
 }
 
 

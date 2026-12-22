@@ -506,7 +506,7 @@ static func _check_generator(catalog: ContentCatalog, where: String, data: Conte
 		errors.append("%s: its generator lights %s, which is not a POI" % [where, generator.light_poi_id])
 	errors.append_array(_check_generator_words(where, generator))
 	# el-generador-suena: a sound it names is in the sound bank.
-	for sound: StringName in [generator.hum_id, generator.cough_id]:
+	for sound: StringName in [generator.hum_id, generator.cough_id, generator.started_id]:
 		if not sound.is_empty() and not _sound_in_bank(sound):
 			errors.append("%s: its generator's sound %s is not in the sound bank" % [where, sound])
 	if generator.outage_piece_id.is_empty():

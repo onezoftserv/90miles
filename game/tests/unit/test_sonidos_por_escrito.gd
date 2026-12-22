@@ -36,6 +36,9 @@ const UNWRITTEN: Array[StringName] = [
 	# lo-que-trae-la-mar: what answers the riders' own hands, and what is only the sea or the shore.
 	&"shark_off", &"fog_horn", &"sea_laps", &"line_throw", &"line_creak", &"line_away", &"drop_plop", &"sink_glug",
 	&"cork_pop", &"stove_hiss", &"neon_buzz", &"florida_lejos",
+	# la-candela-y-el-ciclon: what answers the player's own hands, and what is only the island's air.
+	&"scorch", &"night_falls", &"casuarinas", &"cave_drip", &"fire_crackle", &"fire_catch", &"fire_feed",
+	&"fire_stamp", &"sizzle_on", &"pot_stir", &"pot_bubble", &"well_down", &"well_up",
 ]
 
 var settings_path: String = UserTmp.path("test_sonidos_por_escrito.cfg")

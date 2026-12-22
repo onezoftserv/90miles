@@ -43,7 +43,8 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 ## A warned squall's thunder, in dB under the bank level: it is still far off.
 @export var thunder_far_db: float = -12.0
 ## Weathers that blow: thunder, and the wind at its squall level.
-@export var squall_weathers: Array[StringName] = [&"squall"]
+## la-candela-y-el-ciclon: the hurricane is one, and the loudest.
+@export var squall_weathers: Array[StringName] = [&"squall", &"huracan"]
 ## palmas-al-viento D7: weathers that bring a breeze ashore: the wind at `wind_breeze` on an island.
 @export var breeze_weathers: Array[StringName] = [&"brisa"]
 
@@ -80,6 +81,8 @@ const TALK_FOLDER: String = "res://assets/audio/habla/"
 @export var wind_squall: float = 1.0
 ## palmas-al-viento D7: the wind on an island while a breeze weather blows (under the crossing's).
 @export var wind_breeze: float = 0.35
+## la-candela-y-el-ciclon: the wind on an island at each level of the norte, from the first on.
+@export var wind_norte: PackedFloat32Array = [0.2, 0.45, 0.75]
 @export var night_level: float = 1.0
 ## el-ambiente: the day birds by day, and at dawn and dusk; the rain in a squall.
 @export var birds_day_level: float = 1.0
