@@ -69,6 +69,18 @@ func test_solo_left_behind_it_is_not_asked_any_more() -> void:
 	assert_true(keeper.errand_lines().is_empty(), "nobody here to bring it to")
 
 
+func test_solo_a_run_left_for_later_goes_on_with_what_was_asked() -> void:
+	var shell := rig.shell(7)
+	await rig.go_to(shell, 3)
+	var keeper := NpcKeeper.of(shell.session)
+	PeopleRig.talk(shell, RAMON)
+	var kept := RunSnapshot.take(shell.travel)
+	keeper.offers_heard.clear()
+	assert_true(keeper.errand_lines().is_empty())
+	RunSnapshot.put(shell.travel, bytes_to_var(var_to_bytes(kept)))
+	assert_eq(keeper.errand_lines(), PackedStringArray([WOOD % 0]))
+
+
 func test_every_favour_asked_has_its_words() -> void:
 	var asked: int = 0
 	for id: StringName in GameState.content.list_ids(&"npcs"):

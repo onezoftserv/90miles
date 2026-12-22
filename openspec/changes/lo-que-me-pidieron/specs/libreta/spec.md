@@ -22,3 +22,8 @@ Ashore, the libreta page SHALL show "Lo que te pidieron" ("What they asked of yo
 - **GIVEN** a host and a client whose player Ramón asked for his traps (with 1 player it is that player)
 - **WHEN** both open the libreta
 - **THEN** the client's lists them and the host's does not
+
+#### Scenario: Solo, left for later
+- **GIVEN** one offline player whom Ramón asked for wood, who leaves the run for later
+- **WHEN** they go on with it
+- **THEN** the libreta still lists what he asked
