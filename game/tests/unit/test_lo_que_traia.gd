@@ -81,3 +81,70 @@ func test_solo_opens_a_bundle_with_the_belt_worn() -> void:
 			assert_eq(room, bag.open_bundle(1), "%s with %d slots filled" % [id, filled])
 			if filled == 0:
 				assert_eq(room, 3)
+
+
+# --- 2: the chamber's flood ----------------------------------------------------------------------
+
+func _chamber_keeper() -> TideKeeper:
+	var tide: TideTuning = TideTuning.standard()
+	for run_seed: int in range(1, REEFS + 1):
+		var built := IslandLayout.build(IslandGenerator.generate(run_seed, REEF_INDEX, ReefSamples.chain()).layout)
+		if TideBand.chamber(built, tide, 7).is_empty():
+			continue
+		session.terrain = built.terrain
+		me.terrain = built.terrain
+		var keeper := TideKeeper.new()
+		keeper.name = TideKeeper.NAME
+		session.add_child(keeper)
+		keeper.setup(session, built, 7)
+		return keeper
+	return null
+
+
+# The player stands in the chamber holding slot 0 when the tide turns, and the water's roll is a hit.
+func _flood(keeper: TideKeeper) -> void:
+	session.climate.time_of_day_s = LOW_S
+	keeper.step()
+	me.position = IslandLayout.cell_center(keeper.chamber[0])
+	me.held_slot = 0
+	keeper.roll = func() -> float: return 0.0
+	watch_signals(keeper)
+	session.climate.time_of_day_s = keeper.tuning.turns_s[1] + 0.5
+	keeper.step()
+	assert_signal_emitted(keeper, "caught")
+
+
+func test_solo_the_flood_leaves_a_sealed_bundle_in_the_hand() -> void:
+	var keeper := _chamber_keeper()
+	assert_not_null(keeper)
+	me.inventory.add_bundle(JABA, [_stack(&"rope", 3)] as Array[InventorySlot])
+	_flood(keeper)
+	assert_eq(me.inventory.slots[0].item_id, JABA)
+	assert_eq(me.inventory.slots[0].bundle.size(), 1, "with what is inside")
+	assert_null(_laid(JABA), "no empty jaba floating")
+
+
+func test_solo_the_flood_leaves_worn_gear_on_the_body() -> void:
+	var keeper := _chamber_keeper()
+	_wear_belt()
+	_flood(keeper)
+	assert_true(me.inventory.slots[0].worn)
+	assert_null(_laid(BELT))
+
+
+func test_solo_the_flood_keeps_a_tools_uses_and_foods_rot() -> void:
+	var keeper := _chamber_keeper()
+	me.inventory.add(&"machete", 1, 2)
+	_flood(keeper)
+	var lying := _laid(&"machete")
+	assert_not_null(lying)
+	assert_eq(lying.uses_left, 2)
+
+
+func test_solo_the_flood_keeps_food_rotten() -> void:
+	var keeper := _chamber_keeper()
+	me.inventory.add(&"crab_raw", 1, -1, 0.0)
+	_flood(keeper)
+	var lying := _laid(&"crab_raw")
+	assert_not_null(lying)
+	assert_eq(lying.spoil_left_s, 0.0)

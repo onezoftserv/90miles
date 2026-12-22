@@ -834,19 +834,26 @@ func _catch_players() -> void:
 		caught.emit(player, _sweep(player))
 
 
-# Host: the water may take what `player` has in hand; it is left floating in the chamber.
+# Host: the water may take what `player` has in hand; it is left floating in the chamber as it was
+# (uses, freshness). Worn gear is on the body, and a sealed bundle stays held: no pick-up carries one.
 func _sweep(player: PlayerBody) -> StringName:
 	var chance: float = float(roll.call()) if roll.is_valid() else _dice.randf()
 	var slot: int = player.held_slot
 	if chance >= tuning.sweep_chance or tuning.sweep_units <= 0 or slot < 0 or slot >= player.inventory.slots.size():
 		return &""
-	var id: StringName = player.inventory.slots[slot].item_id
-	if id.is_empty():
+	var held: InventorySlot = player.inventory.slots[slot]
+	var id: StringName = held.item_id
+	if id.is_empty() or held.worn or not held.bundle.is_empty():
 		return &""
+	var uses: int = held.uses_left
+	var spoil_left_s: float = held.spoil_left_s if player.inventory.spoils(id) else -1.0
 	var taken: int = player.inventory.take_from_slot(slot, tuning.sweep_units)
 	if taken <= 0:
 		return &""
-	_session.spawn_pickup(id, taken, IslandLayout.cell_center(chamber[chamber.size() - 1]))
+	var lying: WorldItem = _session.spawn_pickup(id, taken, IslandLayout.cell_center(chamber[chamber.size() - 1]))
+	if lying != null:
+		lying.uses_left = uses
+		lying.spoil_left_s = spoil_left_s
 	return id
 
 
