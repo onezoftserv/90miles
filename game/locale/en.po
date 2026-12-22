@@ -241,6 +241,9 @@ msgstr "Thanks also to"
 msgid "Hambre"
 msgstr "Hunger"
 
+msgid "Hay pelos y sombreros que se ganan en el camino."
+msgstr "There are hairs and hats to be won on the way."
+
 msgid "Hombre"
 msgstr "Man"
 
@@ -399,6 +402,9 @@ msgstr "Again"
 
 msgid "Otro viaje con el mismo grupo."
 msgstr "Another trip with the same group."
+
+msgid "Pa' tu pinta: %s."
+msgstr "For your look: %s."
 
 msgid "Pantalla completa"
 msgstr "Fullscreen"

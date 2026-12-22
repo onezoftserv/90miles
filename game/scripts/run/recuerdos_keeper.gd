@@ -152,6 +152,9 @@ func close_run(summary: RunSummary) -> void:
 		var keepsake := Recuerdos.data(id)
 		if keepsake != null:
 			summary.new_keepsakes.append(Habla.field(keepsake, "name"))
+	# pelos-ganados: the hairs and hats this run won (a hat anyone wore reaches every peer as a flag).
+	for part: LookPart in Estrenos.newly_won(perfil, summary.flags):
+		summary.new_looks.append(Habla.field(part, "name"))
 
 
 func _on_downed_changed(active: bool) -> void:

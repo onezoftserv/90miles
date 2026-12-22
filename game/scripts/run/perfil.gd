@@ -52,6 +52,10 @@ const CAPTURED_COUNT: String = "captured"
 const FAMILY_COUNT: String = "family_%d"
 const LANDED_AS_COUNT: String = "landed_as_%s"
 const NPC_LANDED_COUNT: String = "npc_landed_%s"
+## pelos-ganados: the hairs and hats this install has won for Tu pinta.
+const PINTA_SECTION: String = "pinta"
+## A sanity bound on them.
+const MAX_LOOKS: int = 64
 ## A sanity bound on a count key read from the file.
 const MAX_COUNT_KEY: int = 48
 
@@ -94,6 +98,8 @@ var boost_ranks: Dictionary[String, int] = {}
 var run_log: Array[Dictionary] = []
 ## fruta-roja: plant ids identified in any run, in the order first kept.
 var plants: PackedStringArray = []
+## pelos-ganados: LookPart ids won, in the order won.
+var looks: PackedStringArray = []
 
 
 func _init(file_path: String = DEFAULT_PATH) -> void:
@@ -159,6 +165,7 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 				if ranks > 0:
 					made.boost_ranks[key] = ranks
 	made.plants = _ids(config.get_value(PLANTAS_SECTION, "known", PackedStringArray())).slice(0, MAX_PLANTS)
+	made.looks = _ids(config.get_value(PINTA_SECTION, "won", PackedStringArray())).slice(0, MAX_LOOKS)
 	var logged: Variant = config.get_value(BITACORA_SECTION, "runs", [])
 	if logged is Array:
 		for raw: Variant in (logged as Array).slice(0, MAX_LOG):
@@ -285,6 +292,8 @@ func save() -> bool:
 		config.set_value(BITACORA_SECTION, "runs", run_log)
 	if not plants.is_empty():
 		config.set_value(PLANTAS_SECTION, "known", plants)
+	if not looks.is_empty():
+		config.set_value(PINTA_SECTION, "won", looks)
 	if puntos > 0 or not boost_ranks.is_empty():
 		config.set_value(PUNTOS_SECTION, "banked", puntos)
 		for key: String in boost_ranks:

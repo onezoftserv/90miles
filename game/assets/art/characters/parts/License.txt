@@ -28,6 +28,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: hair_yusnavy.png, hair_tania.png, hair_marisol.png, hair_alfredo.png, hair_tomas.png and hair_yunior.png, drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block; hair_yunior.png sits 3 px lower, on body_boy.png, since el-chama; hair_marisol.png is posed over body_woman_panza.png since la-panza) and posed by tools/art/poses.py
 
+Work: 90 Millas heads to win (pelos-ganados)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: hair_yarey.png, hair_cinta_roja.png, hair_gorra_roja.png, hair_espendru.png and hair_barba.png, drawn from master palette keys by tools/art/companions.py (tools/art/companions.json), fitted to the MetroCity head of body_man.png (CC0, the first block) and posed by tools/art/poses.py
+
 Work: 90 Millas boy figure (el-chama)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
