@@ -87,6 +87,11 @@ func _draw() -> void:
 		draw_line(tip, tip + Vector2(-way * CHEVRON_PX, CHEVRON_PX), CAP, 1.0)
 
 
+## la-balsa-se-mece: how fast the crest of `beat` runs over the sea, in px a second.
+static func speed_px(crossing: Crossing, beat: CrossingBeat) -> float:
+	return maxf(absf(_x_of(crossing, beat, 1.0) - _x_of(crossing, beat, 0.0)) / maxf(crossing.swell.lead_s(crossing), 0.01), 1.0)
+
+
 static func _way(beat: CrossingBeat) -> float:
 	return -1.0 if beat.side() == CrossingBeat.Side.EAST else 1.0
 

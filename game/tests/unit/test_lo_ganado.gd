@@ -110,7 +110,9 @@ func test_the_closest_keepsake_is_the_one_begun() -> void:
 
 func test_with_none_begun_each_run_names_another_and_in_the_end_nothing() -> void:
 	var perfil := Perfil.load_from(perfil_path)
-	perfil.keepsakes = PackedStringArray(["foto_familia"])
+	perfil.keepsakes = PackedStringArray(["foto_familia", "llave_almendron"])
+	# una-meta-a-tu-alcance: a player who has landed may be told to try anything.
+	perfil.landings = 1
 	var said: Dictionary[String, bool] = {}
 	for i: int in 4:
 		perfil.runs = i
@@ -119,6 +121,7 @@ func test_with_none_begun_each_run_names_another_and_in_the_end_nothing() -> voi
 	perfil.keepsakes.clear()
 	for keepsake: KeepsakeData in Recuerdos.all():
 		perfil.keepsakes.append(String(keepsake.id))
+	perfil.endings.append("ending_solo")
 	assert_string_contains(Recuerdos.closest_text(perfil), "otro final", "then the endings left")
 	for id: StringName in Finales.ids():
 		perfil.endings.append(String(id))

@@ -6,6 +6,10 @@ extends RefCounted
 ## body's synced inventory, whether the local player has left on a crossing, the climate and the
 ## patrol boats. Steps, in the order they are decided:
 ##   AT_SEA     the local player left: "Aguanta hasta tierra".
+##   STORM_*    lo-que-hace-el-jefe: the storm key's hurricane is warned or blowing. A built raft not tied:
+##              "Amarra la balsa ya". Out in the open with the storm near or in: "Busca techo al norte".
+##              Sheltered then: "Aguanta aquí a que pase". Before that the goals below go on, and a
+##              raft ready to leave reads "Espera que pase el ciclón", for the sea is closed.
 ##   MEND       the raft is built and too worn to set out on (its launch is refused or warned):
 ##              "Remienda la balsa: 18/100" (primero-remienda).
 ##   WAIT_DARK  the raft is built and a patrol boat would see the launch: "Espera la noche pa' zarpar".
@@ -20,7 +24,7 @@ extends RefCounted
 ##   WORK       everything is in: "Dale a la balsa: 40%".
 ##   NONE       no raft site on this level: the row hides.
 
-enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND }
+enum Step { NONE, AT_SEA, WAIT_DARK, LAUNCH, GATHER, DELIVER, WORK, AWAITED, MEND, STORM_TIE, STORM_ROOF, STORM_HOLD, STORM_WAIT }
 
 const RAFT_SITE_NAME: NodePath = ^"RaftSite"
 const RAFT_NAME: NodePath = ^"Raft"
@@ -44,14 +48,41 @@ static func from(session: CoopSession, peer: int, layout: IslandLayoutData, text
 		return Goal.new(Step.AT_SEA, text.objective_line(&"at_sea", locale))
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite
 	var raft := session.get_node_or_null(RAFT_NAME) as Raft
+	var hurricane: HurricaneKeeper = HurricaneKeeper.of(session)
+	if hurricane != null and hurricane.sea_closed():
+		var storm: Goal = _in_storm(session, peer, hurricane, raft, text, locale)
+		if storm != null:
+			return storm
 	if raft != null and raft.max_integrity > 0.0 and IslandRoutes.loose(raft.integrity):
 		return Goal.new(Step.MEND, text.objective_line(&"mend", locale) % [ceili(raft.integrity), roundi(raft.max_integrity)])
 	if raft != null or (site != null and site.built):
+		if hurricane != null and hurricane.sea_closed():
+			return Goal.new(Step.STORM_WAIT, text.objective_line(&"storm_wait", locale))
 		return launch(session, layout, text, locale)
 	if site == null or site.recipe == null:
 		return Goal.new()
 	var body := session.body(peer)
 	return for_site(site, body.inventory if body != null else null, text, locale, mates_bags(session, peer))
+
+
+# What the hurricane asks of `peer`'s player now, or null while there is still time for the usual goals
+# (or no player of theirs stands on the island).
+static func _in_storm(session: CoopSession, peer: int, hurricane: HurricaneKeeper, raft: Raft, text: HudText, locale: String) -> Goal:
+	var body := session.body(peer)
+	if body == null or body.meters.dead or body.captive or session.off_island(peer):
+		return null
+	var left_s: float = hurricane.warned_left_s() if hurricane.is_warned() else 0.0
+	if raft != null and not raft.tied and hurricane.ties_open() and left_s > hurricane.tuning.goal_tie_until_s:
+		return Goal.new(Step.STORM_TIE, text.objective_line(&"storm_tie", locale))
+	if left_s > hurricane.tuning.goal_roof_from_s or session.terrain == null:
+		return null
+	var here: Vector2i = body.cell()
+	var roof: Vector2i = session.terrain.nearest_shelter(here)
+	if roof == here:
+		return Goal.new(Step.STORM_HOLD, text.objective_line(&"storm_hold", locale))
+	if roof == TerrainQuery.NO_CELL:
+		return Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_pit", locale))
+	return Goal.new(Step.STORM_ROOF, text.objective_line(&"storm_roof", locale) % text.line(VariantWatch.heading_key(roof - here), locale))
 
 
 ## entre-todos: what the teammates of `peer`'s player who could bring it carry: standing, connected and

@@ -86,6 +86,31 @@ func test_a_cover_goes_out_holds_and_comes_back_by_itself() -> void:
 	assert_eq(timed_out.size(), 0)
 
 
+# por-encima-de-lo-dicho: 400 px fit all of the first line but "loose.".
+func test_the_last_row_of_a_line_is_not_a_word_alone() -> void:
+	for said: String in [
+		"I counted the knots that are left. It's quicker than counting the ones that came loose.",
+		"Llegamos, que no es poco.",
+	]:
+		fade.fade_out(Color.BLACK, 0.0)
+		fade.fade_in(0.0)
+		fade.cover(Color.BLACK)
+		var text: Label = fade.text_label
+		text.offset_left = 120.0
+		text.offset_right = 520.0
+		text.text = said
+		var rows: int = text.get_line_count()
+		fade.set_line("Día 2", said)
+		assert_eq(text.get_line_count(), rows, "no more rows than before: %s" % said)
+		assert_almost_eq(text.position.x + text.size.x / 2.0, 320.0, 1.0, "in the middle")
+		if rows > 1:
+			var last: Rect2 = text.get_character_bounds(said.length() - 1)
+			var first_of_last: int = said.length() - 1
+			while first_of_last > 0 and is_equal_approx(text.get_character_bounds(first_of_last - 1).position.y, last.position.y):
+				first_of_last -= 1
+			assert_gt(said.substr(first_of_last).split(" ", false).size(), 2, "the last row: %s" % said.substr(first_of_last))
+
+
 func test_a_libreta_line_holds_the_cover_one_and_a_half_seconds() -> void:
 	fade.cover(Color.BLACK)
 	fade.set_line("Día 2 · Milla 20", "Llegamos, que no es poco.")

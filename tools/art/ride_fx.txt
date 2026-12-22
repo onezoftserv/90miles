@@ -1,0 +1,593 @@
+# What the sea does to a vessel (la-balsa-se-mece): splashes, splinters, wreckage and bubbles, drawn as text.
+# tools/art/ride_fx.py builds game/assets/art/sea/<picture>.png from it, a picture's frames side by side.
+#
+#   = <picture> <width>x<height>     starts a picture, its frames that big
+#   - [note]                         starts its next frame; the rows after it are the drawing, short rows and
+#                                    missing rows are empty:
+#       .  nothing      #  outline      f g c s  foam: white, pale, blue, grey
+#       o O p q         wood, dark to light
+#       k b B l         tarp, dark to light
+#       r R             the inner tube's rubber, dark and light
+#       m n p q y       weed, dark to light and its berries      u  its shade on the water
+
+# Water thrown up by a blow, and a small splash.
+= salpicon 48x36
+- 1
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.......................ggg
+......................gffgg
+.....................gfffggc
+....................gffffggc
+...................gfffffggc
+...................gfffffffgg
+...................gfffffffgg
+..................ggfffffffgggg
+.................gfffffffffgffgc
+.................gffffffffffffgc
+.................ggfffffffgfffgc
+..................ggffffffffgfgc
+...................ffffffffgffc
+...................gfffffffffcc
+.................fggcggfffggcggf
+.................gff..gffgg..ffg
+..................ggfffgfgfffgg
+....................ggg.g.ggg
+- 2
+.
+.
+.
+.
+.
+.
+.
+.
+.
+......................ggfgc
+......................gffgc
+......................fffgc
+......................fffgc
+......................gffgc
+..................gggggffgc
+.................gfffggffgc.ggg
+.................gfffggffgcgffgc
+.................ggfffgffggfffgc
+..................gfffgffggfffgc
+..................ggffgffcgffggc
+...................cffggfgffggc
+.............gggg...ggfgfgffgc
+............gfffffc..gfgfgffg....gg
+............gfffffggcgfggffgc.ggfffg
+............gggggfffggfgfffgcggffffgc
+.............cccccgfggfffffggffcgffgc
+..................cggfffffgggggc.ggg
+............ggggggggggffgfggggggggggc
+............gfffgggggggfffgg.ggggggfgc
+............ccgggggggggfggggg.gggggffc
+............ggg.......ggggg.......gggc
+............gf.........ggg.........fg
+............ggf.ff......g......ff.fgg
+..............g.ggff.ff.f.ff.ffgg.g
+..................gg.gg.g.gg.gg
+- 3
+.
+.
+.
+.
+.
+.
+.
+........................ggg
+.......................gffgc
+.......................gffgc
+.......................fffgc
+.......................gfgg
+.......................ggg
+...............ggg.....ggg
+..............gffffgc...g.......g
+..............gfffffg........ggffg
+..............gggggggg.......gfffgc
+...............ccc.ggg......ggfffgc
+....................g......ggggggg
+............................gg..c
+.
+.
+..............g..........ggfc
+...........ggggg.........gffc
+..........ggfgg.....gfgcggffc....gggg
+.........ggffg......fffggggcc....gggggc
+........gfffcc......cggggg........gggfgc
+........fffcc........gggg.gg........gffgc
+........ccccggggg.gg.........gg.ggggcgffgc
+.........gggg......................ggggffc
+........gggg..........................gggc
+.......gggg............................ggg
+......gggg.............................ggg
+.......g..ggg.......................ggg.g
+.............gggg.gg.........gg.gggg
+.....................gg.g.gg
+- 4
+.
+.
+.
+.
+.
+.
+.
+.
+.........................g
+........................ggc
+........................ggc
+........................gfc
+........................gfc
+........................ccc
+................g
+...............ggg
+..............gggg
+..............gfg...............gg
+.............ggfc...............ggg
+.............gfcc................gggc
+.............gfc..................gfc
+.............ccc..................gfc
+..................................ccc
+...........................g
+..........................ggg
+....................gg....gggg
+...................ggg.....ggg
+...............gg.ggggg....gfg..gg
+........ggggg.g....ggg.....gfc....g.ggg
+.......ggg........gggg.....ccc.........ggg
+......ggc.........gfg...................g.gg
+.....g.g..........ccc......................g
+.....gg..................................g
+.......ggg.............................ggg
+..........ggg.g...................g.ggg
+...............gg.........gg.gg.gg
+- 5
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.........................g
+.........................g
+.........................g
+.........................g
+........................ggc
+.........................g
+........................ggc
+.............g..........ggc
+.............g...........g
+.............g.....................gg
+.............g
+............g.......................g
+...........ggc
+............gc.cc.cc.cc..........cc.cg
+..........cggc..............g........gccc
+....c.....ggg...............gg........g..ccc
+...cc......g.........................ggc
+...c...............g.........g.......ggc
+...cc.................................g
+....c....................................ccc
+..........cc.........................cccc
+............c.ccc.cc.cc.c........cc.c
+- 6
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.........................g
+...................s.ss
+................s.s......g.......s.sss.s
+.....sss.................g..............s
+...ss.........................................s
+.........................g....................ss
+.s.......................g.....................s
+.ss
+..s.........................................ss
+........s................................sss
+.........s.sss.s..............s.s
+
+= salpicon_chico 24x20
+- 1
+.
+.
+.
+.
+.
+.
+.
+............g
+...........gfg
+..........gffgc
+........gfgffgc
+........ffgffggfc
+........gffgfgffc
+........cgfgfgfgc
+.........gggggggg
+........ggggggggg
+........gffgfgfff
+........ggg.g.ggg
+- 2
+.
+.
+.
+.
+.
+.
+...........gfc
+...........ffc
+...........gfg
+.....gggc..ggg
+.....gffgg.ggg..gggc
+.....gfgggg.g..ggffc
+.....cccggg.g.ggggcc
+......g...g...gg
+.....gggggg.g.gggggg
+.....fgg..gg.gg..ggfg
+.....gff.........ffg
+......ggfff.f.fffgg
+........ggg.g.ggg
+- 3
+.
+.
+.
+.
+.
+.
+............ggc
+...........ggfg
+............gfc
+............ccc
+......gg
+....ggg..........gggg
+...ggg.............ggg
+..gggg.............gggg
+..gggggg.gg.g.ggg.ggggg
+...gggg...........gggg
+...gg...............gg
+...gg...............gg
+.....gg.ggg.g.ggg.gg
+- 4
+.
+.
+.
+.
+.
+.
+.
+.
+.............g
+.............g
+.............g
+.............g
+............ggc
+..........c..g
+...g.ccc.c.......cccc
+..c..................gg
+..g...................g
+..c..................c.g
+......cc.c.......cccc
+..........c.c
+- 5
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.
+.........ss......s
+...ss........g....ss
+..s..........g.........s
+.s...........g.........s
+.s...........g........s
+.....ss.............ss
+.......s....s.ss
+
+# Splinters turning in the air: a long one, a short one, a chip with a nail. Four quarter turns each.
+= astillas 8x8
+- long, flat
+.
+.
+.
+########
+#pqpOpo#
+########
+- long, up
+...###
+...#p#
+..#pO#
+..#p#
+.#Oo#
+.#p#
+.###
+- long, on end
+..###
+..#q#
+..#p#
+..#p#
+..#O#
+..#p#
+..#o#
+..###
+- long, down
+.###
+.#p#
+.#Oo#
+..#p#
+..#pO#
+...#p#
+...###
+- short, flat
+.
+.
+.#####
+.#qpO#
+.#####
+- short, up
+.
+...##
+..#p#
+.#Oo#
+.##
+- short, on end
+.
+..###
+..#q#
+..#p#
+..#o#
+..###
+- short, down
+.
+.##
+.#p#
+..#Oo#
+...##
+- chip, flat
+.
+.
+..###
+.#qsp#
+..###
+- chip, up
+.
+...#
+..#p#
+..#sO#
+...#
+- chip, on end
+.
+..##
+.#qO#
+.#so#
+..##
+- chip, down
+.
+...#
+..#q#
+.#Os#
+..##
+
+# What is left of a raft: a long plank broken at one end, a short one, a log's end, an inner tube, and the
+# sail's rag in two frames as the water moves it.
+= restos 20x9
+- a long plank
+.
+.
+################
+#qqqqpqqqqqpqqq##
+#pspppppppOppppqp#
+#OOOoOOOOOOOoOOo##
+################
+- a short plank
+.
+.
+...#########
+..##qqqpqqqq#
+.#ppppOpppsp#
+..##OOOOoOOO#
+...#########
+- a log's end
+.
+..###########
+.#pppppppppOq#
+.#OpppOpppp#qp#
+.#OOOOOOOOO#pq#
+.#oooOoooooO#p#
+..############
+- an inner tube
+...##########
+..#RRrrrrrrRR#
+.#Rr########rR#
+.#R#........#r#
+.#rR########Rr#
+..#rRRRRRRRRr#
+...##########
+- the sail's rag
+.
+...######
+.##lBBBb###
+#lBBbBBBBBb##
+#BBbkbBBbBBBb#
+.##bBBbkbBBb##
+...###bb####
+......##
+- the sail's rag, moved
+.
+......#####
+..####lBBBb##
+.#lBBBBbBBBBb#
+#lBBbBBkbBBbb#
+.#bBBbbBBb###
+..##bb####
+....##
+
+# The water boiling where a hull has gone down.
+= burbujas 32x12
+- first
+.
+.
+.
+...........gg......gg
+.....gg...gffg....gffg...gg
+....gffg..gfcg.gg.gfcg..gffg
+....gfcg...gg.gffg.gg...gfcg
+.....gg..gg...gfcg....gg.gg
+........gffg...gg....gffg
+.........gg...........gg
+- spreading
+.
+..........g.........g
+...gg....gfg.......gfg....gg
+..gffg....g...gg....g....gffg
+..gfcg..g....gffg.....g..gfcg
+...gg..gfg...gfcg....gfg..gg
+.gg.....g.....gg......g.....gg
+gffg......gg......gg.......gffg
+.gg......gffg....gffg.......gg
+..........gg......gg
+- thinning
+.
+.....g...............g
+..g..............g........g
+.g.g.....g..........g....g.g
+..g.....g.g...g.........g.g
+....g....g...g.g...g.......g
+.g.............g..g.g....g
+g.g...g..........g......g.g
+.g.......g..g.......g....g
+...........g.......g.g
+- the last
+.
+.
+...s.............s......s
+.........s
+.s...............s........s
+......s......s
+...................s....s
+..s.....s
+..............s......s
+
+# Sargassum caught on a hull: a broad tuft, a round one, a trailing strand, two frames each as the sea moves it.
+= sargazo_prendido 16x13
+- a broad tuft
+.
+....qp....qp
+.qpqnpnq.qnpnyq
+qnppnmnppqnqmnpn
+npnmnpnmnpnpnqnm
+mnmpnmnpnmnmnmnu
+.umnunmnmunumnu
+..uuu.uuuu.uuu
+...u....u...u
+- a broad tuft, moved
+.
+...qp......qp
+..qnpnq.qpqnpnq
+.qnmnpnyqnpnmnpq
+qnpnpnmnpnqnpnmn
+nmnmnpnqnmnmnpnm
+umnunmnmnpnmumnu
+.uu.uunumnuuuuu
+.....u.uuu..u
+- a round one
+.
+.....qp
+...qpnpqp
+..qnpnmnyn
+.qnmnpnpnmn
+.npnqnmnpnm
+.mnmnpnqnmu
+..umnmnmnu
+...uunuuu
+.....u.u
+- a round one, moved
+.
+.
+....qpqp
+..qpnpnnqp
+.qnpnmnpnyn
+.nmnpnqnpnm
+qnpnmnmnmnu
+.mnmnpnmnu
+..uunmuuu
+....uu.u
+- a strand
+.
+...qp
+..qnpn
+..npnmq
+...mnpn
+..qpnmu
+.qnynm
+.npnmu
+..mnpnq
+...unmu
+...qnpu
+....mnu
+.....u
+- a strand, moved
+.
+....qp
+...qnpn
+..qnpnm
+..nmnpu
+...npnmq
+..qnynmu
+..npnmu
+...mnpu
+..qnmnu
+..nmpu
+...mnu
+....u

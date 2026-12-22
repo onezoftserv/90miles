@@ -4,6 +4,9 @@ extends RefCounted
 ## dictionary; island-generation will add a TileMapLayer-backed one. This base class is a
 ## featureless beach.
 
+## No cell at all.
+const NO_CELL: Vector2i = Vector2i(-1, -1)
+
 ## Water current in tiles/s when the island does not say otherwise: the trade wind, east.
 const DEFAULT_CURRENT: Vector2 = Vector2(1.0, 0.0)
 
@@ -23,6 +26,11 @@ func is_shaded(_cell: Vector2i) -> bool:
 	return false
 
 
+## al-agua: whether any cell of the island gives shade (`is_shaded`).
+func has_shade() -> bool:
+	return false
+
+
 ## True under a roof, a tarp or a canopy, which keep the rain off as well as the sun; the shade of a
 ## pit open to the sky is not a roof (la-pala).
 func is_roofed(_cell: Vector2i) -> bool:
@@ -33,6 +41,12 @@ func is_roofed(_cell: Vector2i) -> bool:
 ## whose ground the sea has not taken.
 func is_sheltered(_cell: Vector2i) -> bool:
 	return false
+
+
+## lo-que-hace-el-jefe: the nearest cell to `from` that shelters from the hurricane (`from` itself when it
+## does), or NO_CELL when nothing on the island does.
+func nearest_shelter(_from: Vector2i) -> Vector2i:
+	return NO_CELL
 
 
 static func is_water(terrain: DataEnums.Terrain) -> bool:

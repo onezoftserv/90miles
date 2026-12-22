@@ -84,7 +84,9 @@ func test_everybody_has_something_to_say_in_both_languages() -> void:
 			continue
 		var topics: Array[StringName] = []
 		for line: DialogueLineData in state.lines:
-			topics.append(line.slot)
+			# no-me-repito: the ways to tell one topic stand together.
+			if topics.is_empty() or topics.back() != line.slot:
+				topics.append(line.slot)
 			assert_false(line.conditions.is_empty(), "%s says when it holds" % line.id)
 			for text: String in [line.text_es, line.text_en]:
 				assert_ne(text, "", String(line.id))
@@ -194,6 +196,50 @@ func test_nobody_chats_in_the_hurricane_nor_right_after_a_loss() -> void:
 	assert_eq(companions.last_call, &"", "a while in peace first")
 	news._physics_process(NewsKeeper.MOURN_S)
 	assert_eq(companions.last_call, &"el_chino_noticias_companero_murio", "then a word for who is missing")
+
+
+func test_who_drowned_on_the_way_gets_their_minute_on_the_beach() -> void:
+	var body := _open()
+	_with_chino(body)
+	var companions := _keeper().companions
+	companions._join(&"papo", body.global_position + Vector2(-16.0, 0.0))
+	var news := _keeper().news
+	_flag(ACTA)
+	# At sea the host looks round too; what it sees there is still news to the beach.
+	body.left_island = true
+	companions._lost_at_sea(companions.members[&"papo"])
+	news._physics_process(NewsKeeper.FIRST_S)
+	body.left_island = false
+	news.island_ready()
+	assert_true(news.mourning, "nobody jokes on this island")
+	news._physics_process(NewsKeeper.FIRST_S)
+	assert_eq(companions.last_call, &"", "nor chats as soon as they land")
+	news._physics_process(NewsKeeper.MOURN_S)
+	assert_eq(companions.last_call, &"el_chino_noticias_companero_murio")
+	news.island_ready()
+	assert_false(news.mourning, "the next island is another day")
+	news._physics_process(NewsKeeper.FIRST_S)
+	assert_eq(companions.last_call, &"el_chino_noticias_acta")
+
+
+func test_a_second_loss_is_as_quiet_as_the_first() -> void:
+	var body := _open()
+	_with_chino(body)
+	var companions := _keeper().companions
+	companions._join(&"papo", body.global_position + Vector2(-16.0, 0.0))
+	companions._join(&"dayana", body.global_position + Vector2(0.0, 16.0))
+	var news := _keeper().news
+	companions._lost_at_sea(companions.members[&"papo"])
+	news.island_ready()
+	news.island_ready()
+	assert_false(news.mourning)
+	_flag(ACTA)
+	companions._lost_at_sea(companions.members[&"dayana"])
+	news._physics_process(NewsKeeper.FIRST_S)
+	assert_true(news.mourning)
+	assert_eq(companions.last_call, &"", "not a word in the first minute")
+	news._physics_process(NewsKeeper.MOURN_S)
+	assert_ne(companions.last_call, &"")
 
 
 func test_the_run_knows_what_the_crossing_did() -> void:

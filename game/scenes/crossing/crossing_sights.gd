@@ -143,6 +143,7 @@ func _draw() -> void:
 	var crossing := get_parent() as Crossing
 	if crossing == null or crossing.finished:
 		return
+	draw_set_transform(Vector2(CrossingRide.slip_px(crossing), 0.0))
 	for entry: Dictionary in on_sea(crossing):
 		var sight := entry["sight"] as SeaSightData
 		if sight.texture == null:
