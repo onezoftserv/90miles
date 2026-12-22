@@ -195,7 +195,7 @@ func test_a_stem_of_the_bank_plays_as_a_loop_and_fades_out() -> void:
 	assert_signal_emit_count(AudioManager, "music_level_set", 1, "the same level twice is one request")
 	assert_true(AudioManager.loop_playing(tuning.danger_id))
 	assert_eq(AudioManager.loop_target(tuning.danger_id), 1.0)
-	assert_eq(AudioManager.loop_player(tuning.danger_id).bus, AudioBuses.AMBIENCE)
+	assert_eq(AudioManager.loop_player(tuning.danger_id).bus, AudioBuses.MUSIC)
 	AudioManager.set_music_level(tuning.danger_id, 0.0)
 	AudioManager.step_loops(60.0)
 	assert_false(AudioManager.loop_playing(tuning.danger_id), "faded out and stopped")

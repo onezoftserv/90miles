@@ -3,10 +3,12 @@ extends Resource
 ## One sound of the sound bank (sound-pass design D3): the file the game plays for one id and how.
 ## Content data: replacing a file or retuning a level edits only the bank.
 
-## Efectos carries every cue and the patrol motor (a warning); Ambiente the sea, wind and night beds.
+## Efectos carries every cue and the patrol motor (a warning); Ambiente the sea, wind and night beds;
+## Música the scores, the songs and the radios (cada-cosa-a-su-volumen).
 enum Bus {
 	SFX,
 	AMBIENCE,
+	MUSIC,
 }
 
 ## What callers ask for: AudioManager.play_sfx(id) or set_loop_level(id, level).
