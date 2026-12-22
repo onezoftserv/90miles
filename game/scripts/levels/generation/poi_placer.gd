@@ -245,7 +245,8 @@ func _place_landing(rng: RandomNumberGenerator) -> bool:
 
 
 # Step 11: a beach cell in the raft band, nearest the band's middle (la-boya: a cell of the chain's
-# landing terrain, and beside the shallows when the chain asks).
+# landing terrain, and beside the shallows when the chain asks; el-palo-a-la-vista: a raft tied on the rim
+# of so small a place never lies over the middle, where its signature POI stands).
 func _place_raft_site(rng: RandomNumberGenerator) -> void:
 	var band: Vector2i = walk_band(chain.raft_site_walk_s)
 	var middle: int = (band.x + band.y) / 2
@@ -254,7 +255,7 @@ func _place_raft_site(rng: RandomNumberGenerator) -> void:
 	for i: int in terrain.size():
 		if terrain[i] != chain.landing_terrain or _taken.has(i) or walk[i] < band.x or walk[i] > band.y:
 			continue
-		if chain.raft_site_beside_water and not _beside(grid.cell_of(i), [T.SHALLOWS]):
+		if chain.raft_site_beside_water and (not _beside(grid.cell_of(i), [T.SHALLOWS]) or _raft_covers_signature(grid.cell_of(i))):
 			continue
 		var off: int = absi(walk[i] - middle)
 		if off < best:
@@ -267,6 +268,16 @@ func _place_raft_site(rng: RandomNumberGenerator) -> void:
 		return
 	raft_site = ties[rng.randi_range(0, ties.size() - 1)]
 	_taken[grid.index_of(raft_site)] = true
+
+
+# el-palo-a-la-vista: whether a raft on `site` is drawn over ground as far from the water as the
+# signature POI asks for (the buoy's mast, whose lower half and board it hid).
+func _raft_covers_signature(site: Vector2i) -> bool:
+	var signature := catalog.get_entry(&"pois", chain.signature_poi_id) as PoiData
+	if signature == null or signature.anchor_min_water_tiles <= 0:
+		return false
+	var side: int = -1 if is_land(site + Vector2i.LEFT) else (1 if is_land(site + Vector2i.RIGHT) else 0)
+	return IslandLayout.raft_ground(site, side).any(func(cell: Vector2i) -> bool: return is_land(cell) and to_water[grid.index_of(cell)] >= signature.anchor_min_water_tiles)
 
 
 # Step 12.

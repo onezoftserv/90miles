@@ -275,6 +275,8 @@ func test_the_pinned_buoy_generates_on_every_seed() -> void:
 		assert_eq(built.terrain.terrain_at(built.raft_site), T.STEEL_DECK, "seed %d: the raft's site on the deck" % seed_value)
 		assert_true(_beside_water(built, built.raft_site), "seed %d: tied alongside, on the rim" % seed_value)
 		assert_gte(_chebyshev(built.raft_site, mast), 2, "seed %d: the raft's landward side clear of the mast" % seed_value)
+		# el-palo-a-la-vista: and the raft, four tiles long, is not drawn over it.
+		assert_false(IslandLayout.raft_ground(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site)).has(mast), "seed %d: the raft never hides the mast" % seed_value)
 		for cell: Vector2i in built.landing_cells():
 			assert_eq(built.terrain.terrain_at(cell), T.STEEL_DECK, "seed %d: landed on the deck" % seed_value)
 		assert_eq(built.signs.size(), 1, "seed %d: one sign, the mast's" % seed_value)

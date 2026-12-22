@@ -103,7 +103,7 @@ func _place() -> void:
 		return
 	var built: IslandLayout = keeper.travel.island.built
 	var seed_value: int = hash(Vector2i(keeper.travel.run_seed(), index))
-	var cells: Array[Vector2i] = spots(built, table, seed_value, keeper.cells_taken())
+	var cells: Array[Vector2i] = spots(built, table, seed_value, keeper.cells_taken() + IslandLayout.raft_ground(built.raft_site, StructureArt.land_side(built.terrain, built.raft_site)))
 	if cells.is_empty():
 		return
 	var code: PackedInt32Array = DominoCode.roll(seed_value, table.dials)
