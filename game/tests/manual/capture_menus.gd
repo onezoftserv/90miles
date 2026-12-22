@@ -12,6 +12,9 @@ extends Node
 ##   run), menu_host_lost; menu-clarity adds menu_title_error, menu_lobby_rematch (a staged
 ##   two-player roster), menu_lobby_full (four, each in their own look), menu_lobby_confirm and menu_summary_arrival (a staged raft survivor).
 ## a-la-entrada adds menu_title_run (a run waits), menu_oficio, menu_comfort and menu_sound.
+## desde-que-abre adds boot_splash, only when --only names it: the title without its words and buttons, 640x360,
+## which is the picture the program opens on. After a change to the title's picture, run it with
+## --out=<game/assets/art/ui> and check the folder with tools/art/check.py.
 ## The solo run is started through the shell; its player is killed with a thirst hit by a hook. The
 ## host-lost screen is shown by calling the shell's handler, as a client's session would.
 
@@ -70,6 +73,8 @@ func _menus() -> void:
 		title.name_prompt.give()
 		await _frames(4)
 	await _shot("menu_title")
+	if only.has("boot_splash"):
+		await _splash(shell.screen as TitleScreen)
 	if _wanted("menu_title_error") and (shell.screen as TitleScreen).has_method("show_error"):
 		(shell.screen as TitleScreen).call("show_error", "No se pudo abrir el puerto 7777.")
 		await _frames(4)
@@ -251,6 +256,20 @@ func _host_alone() -> void:
 	shell.call("_on_host_lost")
 	await _frames(10)
 	await _shot("menu_host_lost")
+
+
+func _splash(title: TitleScreen) -> void:
+	var words: Array[CanvasItem] = [title.flavour, title.hint, title.version, title.buttons()[0].get_parent() as CanvasItem]
+	for part: CanvasItem in words:
+		part.visible = false
+	title.raft_frame(0)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	var image: Image = get_viewport().get_texture().get_image()
+	image.convert(Image.FORMAT_RGB8)
+	image.save_png(out_dir.path_join("boot_splash.png"))
+	for part: CanvasItem in words:
+		part.visible = true
 
 
 func _wanted(file: String) -> bool:

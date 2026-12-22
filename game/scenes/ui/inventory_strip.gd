@@ -811,6 +811,7 @@ func _rebuild(count: int) -> void:
 	for i: int in count:
 		var view := StripSlot.new()
 		view.name = "Slot%d" % (i + 1)
+		view.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		view.clicked.connect(_on_slot_clicked.bind(i))
 		_slots.add_child(view)
 		_views.append(view)

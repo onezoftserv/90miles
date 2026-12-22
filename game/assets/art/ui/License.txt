@@ -22,6 +22,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: oficio_*.png (112x64, where each oficio comes from; oficio_sello.png is 16x16), mark_*.png (11x11) and pinta_mirror.png (36x40), drawn by tools/art/oficios.py in the master palette
 
+Work: 90 Millas pointer and opening picture (desde-que-abre)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: pointer_arrow.png, pointer_hand.png and pointer_text.png (16x16), drawn by tools/art/pointers.py in the master palette, and boot_splash.png (640x360), the title's own picture without its words, shot by game/tests/manual/capture_menus.tscn --only=boot_splash
+
 Work: 90 Millas HUD window kit
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
