@@ -77,6 +77,9 @@ func test_solo_a_run_left_for_later_goes_on_with_what_was_asked() -> void:
 	var kept := RunSnapshot.take(shell.travel)
 	keeper.offers_heard.clear()
 	assert_true(keeper.errand_lines().is_empty())
+	PeopleRig.talk(shell, RAMON)
+	assert_eq(keeper.errand_lines(), PackedStringArray([WOOD % 0]), "a reminder brings it back too")
+	keeper.offers_heard.clear()
 	RunSnapshot.put(shell.travel, bytes_to_var(var_to_bytes(kept)))
 	assert_eq(keeper.errand_lines(), PackedStringArray([WOOD % 0]))
 
