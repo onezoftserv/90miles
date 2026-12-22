@@ -9,7 +9,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_greet_1"
 speaker_id = &"los_del_motor"
 text_es = "Llegaste a tiempo pa' votar. ¿Quién tiene la culpa: el que trajo el motor, el que lo armó o el que dijo «eso arranca»?"
-text_en = "You're just in time to vote. Whose fault is it: the one who brought the motor, the one who built it, or the one who said 'that'll start'?"
+text_en = "You're just in time to vote. Whose fault is it: the one who brought the motor, the one who built it, or the one who said \"that'll start\"?"
 emotion = 3
 
 [sub_resource type="Resource" id="Line_los_del_motor_greet_2"]
@@ -17,7 +17,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_greet_2"
 speaker_id = &"los_del_motor"
 text_es = "El motor es de una lavadora Aurika. Lavaba solo, exprimía a mano y cruzó la mitad del estrecho. Ahora ni lava ni cruza."
-text_en = "The motor's from an Aurika washing machine. It washed by itself, you wrung by hand, and it crossed half the Strait. Now it does neither."
+text_en = "The motor's from an Aurika washing machine. It washed by itself, you wrung by hand, and it crossed half the Straits. Now it does neither."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet"]
@@ -127,7 +127,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_chat_1"
 speaker_id = &"los_del_motor"
 text_es = "Llevamos dos días peleando y no hemos comido. Peleados, pero organizados: pelea uno a la vez."
-text_en = "Two days we've been fighting and nobody's eaten. Fighting, but organised: one at a time."
+text_en = "Two days we've been fighting and nobody's eaten. Fighting, but organized: one at a time."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_los_del_motor_chat_2"]
@@ -197,7 +197,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_pelea_3"
 speaker_id = &"los_del_motor"
 text_es = "¡Pido la palabra!"
-text_en = "I ask for the floor!"
+text_en = "I request the floor!"
 emotion = 3
 
 [sub_resource type="Resource" id="Line_los_del_motor_pelea_4"]
@@ -205,7 +205,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_pelea_4"
 speaker_id = &"los_del_motor"
 text_es = "¡Tú no pides na', que tú lo armaste!"
-text_en = "You're not asking for anything, you built it!"
+text_en = "You're not requesting anything, you built it!"
 emotion = 3
 
 [sub_resource type="Resource" id="Line_los_del_motor_pelea_5"]
@@ -281,7 +281,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_robbed_notice_1"
 speaker_id = &"los_del_motor"
 text_es = "Les robaron las cámaras. Por fin se callaron los tres."
-text_en = "You robbed their tubes. All three finally went quiet."
+text_en = "You stole their tubes. All three finally went quiet."
 emotion = 2
 
 [sub_resource type="Resource" id="State_robbed_notice"]
@@ -294,7 +294,7 @@ script = ExtResource("3_line")
 id = &"los_del_motor_robbed_talk_1"
 speaker_id = &"los_del_motor"
 text_es = "Ya no discutimos. No queda na' que discutir."
-text_en = "We don't argue any more. There's nothing left to argue about."
+text_en = "We don't argue anymore. There's nothing left to argue about."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_los_del_motor_robbed_talk_2"]

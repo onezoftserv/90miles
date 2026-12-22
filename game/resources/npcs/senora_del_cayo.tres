@@ -15,7 +15,7 @@ max_island = 1
 [resource]
 script = ExtResource("1_npc")
 description_es = "Una mujer de ochenta y pico que nació en el primer cayo y nunca salió de él. Cambia agua de lluvia por cuentos."
-description_en = "A woman in her eighties, born on the first cayo, who never left it. She trades rain water for stories."
+description_en = "A woman in her eighties, born on the first cay, who never left it. She trades rainwater for stories."
 category = 2
 age = 84
 dialogue_mode = 1
@@ -23,4 +23,4 @@ dialogue_id = &"senora_del_cayo_talk"
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
 id = &"senora_del_cayo"
 name_es = "La señora del cayo"
-name_en = "The lady of the cayo"
+name_en = "The lady of the cay"

@@ -17,7 +17,7 @@ script = ExtResource("3_line")
 id = &"turista_greet_2"
 speaker_id = &"turista"
 text_es = "La pulsera dice \"todo incluido\". Once días aquí. Nadie trae la toalla."
-text_en = "The wristband says \"all inclusive\". Eleven days here. Nobody brings the towel."
+text_en = "The wristband says \"all inclusive.\" Eleven days here. Nobody brings the towel."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet"]

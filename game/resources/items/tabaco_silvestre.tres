@@ -29,7 +29,7 @@ effects = Array[ExtResource("1_vwh7e")]([SubResource("Resource_c1k8n")])
 [resource]
 script = ExtResource("3_5mcsp")
 description_es = "Tabaco cimarrón. Enrollado en una hoja y prendido en la candela, te sube el ánimo. No es un puro de Vuelta Abajo, pero pa' una isla sin nombre 'tá bien."
-description_en = "Wild tobacco. Rolled in a leaf and lit at the candela, it lifts your spirits. It's no Vuelta Abajo puro, but for an island with no name it'll do."
+description_en = "Wild tobacco. Rolled in a leaf and lit at the fire, it lifts your spirits. It's no Vuelta Abajo puro, but for an island with no name it'll do."
 sprite = ExtResource("4_uqqjc")
 category = 2
 tags = Array[int]([12])

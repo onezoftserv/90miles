@@ -27,7 +27,7 @@ id = &"la_novia"
 heading_es = "Casilla del jabón"
 heading_en = "The box for soap"
 body_es = "Seis brazas a una muchacha con el vestido de novia en una jaba. Que el novio estaba allá, me dijo. No le cobré. Eso no se cobra."
-body_en = "Six fathoms to a girl with her wedding dress in a jaba. The groom was over there, she told me. I didn't charge her. You don't charge for that."
+body_en = "Six fathoms to a girl with her wedding dress in a bag. The groom was over there, she told me. I didn't charge her. You don't charge for that."
 
 [sub_resource type="Resource" id="Entry_la_azul"]
 script = ExtResource("2_entry")
@@ -51,7 +51,7 @@ entries = Array[ExtResource("2_entry")]([SubResource("Entry_veinte_brazas"), Sub
 generation = 0
 sprite = ExtResource("icon")
 description_es = "Una libreta de abastecimiento donde Ramón apuntó, en las casillas del arroz, las balsas a las que les vendió soga. Dice que la leas, que él se la sabe. Se lee una hoja a la vez."
-description_en = "A ration book where Ramón wrote down, in the boxes for rice, the rafts he sold rope to. He says to read it, he knows it by heart. It reads one page at a time."
+description_en = "A ration book where Ramón wrote down, in the boxes for rice, the rafts he sold rope to. He says to read it, he knows it by heart. You read one page at a time."
 category = 8
 tags = Array[int]([8])
 weight = 0.1

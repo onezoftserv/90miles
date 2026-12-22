@@ -29,7 +29,7 @@ id = &"abandono"
 heading_es = "La emisora oficial"
 heading_en = "The official station"
 body_es = "…y en los juegos internacionales nuestra delegación conquistó nueve medallas de oro y registró dos abandonos. Los atletas que abandonaron la delegación cedieron ante las vitrinas del enemigo y no representan a nuestro pueblo deportivo. En otras noticias, se sobrecumplió el plan de producción de… (ruido)"
-body_en = "…and at the international games our delegation won nine gold medals and recorded two abandonos. The athletes who abandoned the delegation gave in to the enemy's shop windows and do not represent our sporting people. In other news, the production plan has been overfulfilled for… (static)"
+body_en = "…and at the international games our delegation won nine gold medals and recorded two desertions. The athletes who deserted the delegation gave in to the enemy's shop windows and do not represent our sporting people. In other news, the production plan has been overfulfilled for… (static)"
 tone = &"oficial"
 
 [sub_resource type="Resource" id="Broadcast_la_bola"]
@@ -38,9 +38,9 @@ id = &"la_bola"
 heading_es = "Una emisora de Miami"
 heading_en = "A Miami station"
 body_es = "«Adelante, 'tamos al aire.» «Buenas. En agosto del noventa y cuatro corrió la bola de que venían barcos de Miami, y medio barrio se fue pa'l Malecón. Barco no vino ni uno, ¡coño! A la semana dijeron que ya no paraban a nadie, y ahí sí: hasta la puerta de mi casa se fue en una balsa. Yo vine después. La puerta llegó primero.»"
-body_en = "\"Go ahead, you're on the air.\" \"Evening. In August of ninety-four the bola went round that boats were coming from Miami, and half the barrio went to the Malecón. Not one damn boat came! A week later they said they weren't stopping anyone, and then, yes: even my front door left on a raft. I came later. The door got there first.\""
+body_en = "\"Go ahead, you're on the air.\" \"Evening. In August of ninety-four word went around that boats were coming from Miami, and half the barrio went to the Malecón. Not one damn boat came! A week later they said they weren't stopping anyone, and then, yes: even my front door left on a raft. I came later. The door got there first.\""
 body_es_soft = "«Adelante, 'tamos al aire.» «Buenas. En agosto del noventa y cuatro corrió la bola de que venían barcos de Miami, y medio barrio se fue pa'l Malecón. Barco no vino ni uno, ¡caramba! A la semana dijeron que ya no paraban a nadie, y ahí sí: hasta la puerta de mi casa se fue en una balsa. Yo vine después. La puerta llegó primero.»"
-body_en_soft = "«Go ahead, you're on the air.» «Evening. In August of ninety-four the bola went round that boats were coming from Miami, and half the barrio went to the Malecón. Not one boat came! A week later they said they weren't stopping anyone, and then, yes: even my front door left on a raft. I came later. The door got there first.»"
+body_en_soft = "\"Go ahead, you're on the air.\" \"Evening. In August of ninety-four word went around that boats were coming from Miami, and half the barrio went to the Malecón. Not one boat came! A week later they said they weren't stopping anyone, and then, yes: even my front door left on a raft. I came later. The door got there first.\""
 tone = &"llamada"
 
 [sub_resource type="Resource" id="Broadcast_el_parte_de_pesca"]
@@ -49,7 +49,7 @@ id = &"el_parte_de_pesca"
 heading_es = "Una emisora de Miami"
 heading_en = "A Miami station"
 body_es = "El parte de pesca pa' los que salen de los cayos: el dorado 'tá picando afuera, en la línea de sargazo. La corriente del Golfo corre hoy entre dos y cuatro nudos y medio, siempre pa'l norte. Y al que viene pa' Cayo Hueso le decimos lo de siempre: apunta más abajo, que ella te sube."
-body_en = "The fishing report for everyone heading out of the Keys: the dorado are biting offshore, on the sargassum line. The Gulf Stream is running between two and four and a half knots today, always north. And to anyone headed for Key West we say what we always say: aim lower, she'll carry you up."
+body_en = "The fishing report for everyone heading out of the Keys: the mahi are biting offshore, on the sargassum line. The Gulf Stream is running between two and four and a half knots today, always north. And to anyone headed for Key West we say what we always say: aim lower, she'll carry you up."
 tone = &"pesca"
 
 [sub_resource type="Resource" id="Broadcast_la_dedicatoria"]
@@ -90,7 +90,7 @@ id = &"cueva_de_la_radio"
 name_es = "La cueva de la radio"
 name_en = "The radio cave"
 description_es = "Una cueva bajita con un alambre de antena amarrao a un palo. La única sombra del cayo. Adentro, un radio de pilas sin pilas, y un loco que jura que sí tiene."
-description_en = "A low cave with a wire antenna tied to a pole. The key's only shade. Inside, a battery radio with no batteries, and a madman who swears it has some."
+description_en = "A low cave with a wire antenna tied to a pole. The cay's only shade. Inside, a battery radio with no batteries, and a madman who swears it has some."
 category = 2
 placement = 3
 min_distance_tiles = 10

@@ -23,7 +23,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Resource_hunger"), SubRes
 [resource]
 script = ExtResource("2_item")
 description_es = "Una toronja de la mata del patio. Amarga, amarga, y te deja la boca seca. Pero en el Período Especial con esto se hacía bistec: a la candela con ella."
-description_en = "A grapefruit from the yard tree. Bitter, bitter, and it leaves your mouth dry. But in the Special Period people made steak out of this: into the candela with it."
+description_en = "A grapefruit from the yard tree. Bitter, bitter, and it leaves your mouth dry. But in the Special Period people made steak out of this: into the fire with it."
 sprite = ExtResource("4_icon")
 category = 1
 tags = Array[int]([0])

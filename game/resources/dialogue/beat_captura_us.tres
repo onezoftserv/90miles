@@ -126,7 +126,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_one"
 speaker_id = &"rodriguez"
 text_es = "Por lo menos comiste. Los fósforos no te los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
-text_en = "At least you ate. I'm not taking your matches, I've signed already. Back you go, to the cayo before."
+text_en = "At least you ate. I'm not taking your matches, I've signed already. Back you go, to the cay before."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_one")])
 
@@ -135,7 +135,7 @@ script = ExtResource("6_ofart")
 id = &"us_out_many"
 speaker_id = &"rodriguez"
 text_es = "Por lo menos comieron. Los fósforos no se los quito, que ya firmé. Pa'trás, pa'l cayo de antes."
-text_en = "At least you all ate. I'm not taking your matches, I've signed already. Back you go, to the cayo before."
+text_en = "At least you all ate. I'm not taking your matches, I've signed already. Back you go, to the cay before."
 emotion = 6
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_many")])
 

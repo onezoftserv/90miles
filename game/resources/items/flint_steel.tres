@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 sprite = ExtResource("icon_flint_steel")
 description_es = "Una piedra y un pedazo de acero. Diez segundos de chispazos y hay candela, sin gastar na'."
-description_en = "A stone and a piece of steel. Ten seconds of sparks and there's candela, and nothing gets used up."
+description_en = "A stone and a piece of steel. Ten seconds of sparks and there's fire, and nothing gets used up."
 category = 3
 tags = Array[int]([2])
 weight = 0.2

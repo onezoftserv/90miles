@@ -52,7 +52,7 @@ after_s = 360.0
 refusal_es = "A los que robaron a los otros balseros no los convidan."
 refusal_en = "Whoever robbed the other balseros isn't invited."
 waiting_es = "«¡Quédense, que falta público!» La boda es en medio día. Vayan resolviendo."
-waiting_en = "\"Stay, we're short of an audience!\" The wedding is in half a day. Get your things done."
+waiting_en = "\"Stay, we need an audience!\" The wedding is in half a day. Get your things done."
 ready_es = "¡Empieza la boda en la playa! No los casan sin ustedes."
 ready_en = "The wedding on the beach is starting! They won't do it without you."
 outcome_es = "Se casaron con dos anillos de alambre. Hubo baile, hubo llanto y nadie pidió papeles."
@@ -87,7 +87,7 @@ when_closed = true
 [resource]
 script = ExtResource("1_piece")
 description_es = "Dos balseros se casan en la playa antes de irse. En dos balsas distintas no se van, y solteros tampoco."
-description_en = "Two rafters are marrying on the beach before they go. They won't leave on separate rafts, nor single."
+description_en = "Two balseros are getting married on the beach before they go. They won't leave on separate rafts, and they won't leave single."
 min_island = 2
 chance = 0.2
 scene = ExtResource("5_look")

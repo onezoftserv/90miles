@@ -92,7 +92,7 @@ script = ExtResource("3_line")
 id = &"mirta_trade_ok_2"
 speaker_id = &"mirta"
 text_es = "Llévatelo, que tú lo cuidas mejor que el Estado."
-text_en = "Take it, you'll mind it better than the State."
+text_en = "Take it, you'll look after it better than the State."
 
 [sub_resource type="Resource" id="State_trade_ok"]
 script = ExtResource("2_state")
@@ -151,7 +151,7 @@ script = ExtResource("3_line")
 id = &"mirta_trade_sold_out_1"
 speaker_id = &"mirta"
 text_es = "De eso ya no me queda."
-text_en = "I've none of that left."
+text_en = "I'm all out of that."
 
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")

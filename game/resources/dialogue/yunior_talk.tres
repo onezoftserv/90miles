@@ -39,7 +39,7 @@ script = ExtResource("3_line")
 id = &"yunior_greet_2"
 speaker_id = &"yunior"
 text_es = "Yunior, doce años, de Santa Cruz del Norte. Once días aquí comiendo uvas caletas, que el cangrejo crudo me cayó como una patada."
-text_en = "Yunior, twelve, from Santa Cruz del Norte. Eleven days here eating sea grapes, 'cause raw crab hit me like a kick."
+text_en = "Yunior, twelve, from Santa Cruz del Norte. Eleven days here eating sea grapes, 'cause raw crab hit me like a kick in the gut."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_yunior_greet_3"]
@@ -524,7 +524,7 @@ script = ExtResource("3_line")
 id = &"yunior_phone_call"
 speaker_id = &"yunior"
 text_es = "¡Una rayita, asere! Le di un timbrazo a mami. Sin saldo no se habla, pero un timbrazo quiere decir: 'toy vivo."
-text_en = "One bar, asere! I rang mom and hung up. No credit to talk, but one ring means: I'm alive."
+text_en = "One bar, asere! I let mom's phone ring once and hung up. No minutes to talk, but one ring means: I'm alive."
 emotion = 1
 
 [sub_resource type="Resource" id="State_phone_call"]
@@ -550,7 +550,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_beach_phone"
 speaker_id = &"narrator"
 text_es = "En la arena, el teléfono de Yunior coge señal. Entra un mensaje de su mamá: «Vi el timbrazo. Avísame cuando llegues»."
-text_en = "On the sand, Yunior's phone picks up a signal. A message from his mom comes in: 'Saw the ring. Tell me when you get there.'"
+text_en = "On the sand, Yunior's phone picks up a signal. A message from his mom comes in: \"Saw your missed call. Tell me when you get there.\""
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach_phone"]
@@ -563,7 +563,7 @@ script = ExtResource("3_line")
 id = &"yunior_ending_beach_watch"
 speaker_id = &"narrator"
 text_es = "En la muñeca lleva el reloj de su tío, con dos vueltas de correa. Le da cuerda: todavía camina."
-text_en = "On his wrist he wears his uncle's watch, the strap wrapped round twice. He winds it: it still runs."
+text_en = "On his wrist he wears his uncle's watch, the strap wrapped around twice. He winds it: it still runs."
 emotion = 7
 
 [sub_resource type="Resource" id="State_ending_beach_watch"]

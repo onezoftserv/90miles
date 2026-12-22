@@ -16,7 +16,7 @@ script = ExtResource("3_line")
 id = &"suset_greet_2"
 speaker_id = &"suset"
 text_es = "La lancha se hundió por exceso de peso y por falta de corcho. Eso lo pongo yo de examen."
-text_en = "The boat sank from too much weight and too little cork. I set that as an exam question."
+text_en = "The boat sank from too much weight and too little cork. I'd put that on the exam."
 emotion = 5
 
 [sub_resource type="Resource" id="State_greet"]
@@ -53,7 +53,7 @@ script = ExtResource("3_line")
 id = &"suset_chat_4"
 speaker_id = &"suset"
 text_es = "Yamilé habla por las dos. Yo calculo por las dos. Así hemos llega'o hasta aquí."
-text_en = "Yamilé talks for the two of us. I do the sums for the two of us. That's how we got this far."
+text_en = "Yamilé talks for the two of us. I do the math for the two of us. That's how we got this far."
 emotion = 7
 
 [sub_resource type="Resource" id="State_chat"]

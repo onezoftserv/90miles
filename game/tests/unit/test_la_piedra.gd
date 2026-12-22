@@ -67,7 +67,7 @@ func test_the_chain_is_the_rock_family_in_the_mid_band() -> void:
 	assert_eq(chain.layout_rule, ChainData.LayoutRule.BIRD_CLIFFS)
 	assert_true(chain.terrain_features.has(DataEnums.TerrainFeature.CLIFF_EDGES))
 	assert_eq(chain.name_es, "El cayo de piedra")
-	assert_eq(chain.name_en, "The rocky key")
+	assert_eq(chain.name_en, "The rocky cay")
 	assert_eq(chain.signature_poi_id, &"colonia_de_aves")
 	assert_eq(chain.beach_look, T.SHINGLE, "its beach is drawn as stones")
 	assert_true(chain.hazards.has(DataEnums.EnvHazard.CLIFF_FALL), "the cliffs are a hazard")

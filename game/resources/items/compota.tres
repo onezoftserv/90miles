@@ -28,7 +28,7 @@ effects = Array[ExtResource("1_effect")]([SubResource("Effect_0"), SubResource("
 [resource]
 script = ExtResource("2_item")
 description_es = "Fruta hervía y dejá refrescar en la lata. Quita el hambre, la sed y el sofocón del mediodía."
-description_en = "Fruit boiled and left to cool in the can. It takes the hunger, the thirst and the midday swelter."
+description_en = "Fruit boiled and left to cool in the can. Eases hunger, thirst and the midday heat."
 sprite = ExtResource("icon")
 category = 1
 tags = Array[int]([0])

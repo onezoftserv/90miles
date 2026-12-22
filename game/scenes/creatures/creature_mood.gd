@@ -164,7 +164,7 @@ func _draw_bark() -> void:
 		draw_arc(mouth, radius, from, from + 1.4, 6, ALERT, 1.0)
 	var font: Font = ThemeDB.fallback_font
 	if font != null:
-		draw_string(font, Vector2(-10.0, HEAD_Y - 4.0), BARK_TEXT, HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, ALERT)
+		draw_string(font, Vector2(-10.0, HEAD_Y - 4.0), Habla.t(BARK_TEXT), HORIZONTAL_ALIGNMENT_LEFT, -1.0, 8, ALERT)
 
 
 func _draw_shape() -> void:

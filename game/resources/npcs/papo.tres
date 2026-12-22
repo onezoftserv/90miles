@@ -73,7 +73,7 @@ dialogue_state = &"ending_table"
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un mecánico de cincuenta y dos años, de las guaguas del Estado, que le hizo tres balsas a otros antes de hacerse la suya. Lo encontraron solo en un cayo, arreglando la lancha varada. Carga un pomo de metal en el bolsillo de atrás."
-description_en = "A fifty-two-year-old mechanic from the state buses who built three rafts for others before building his own. Found alone on a cay, fixing the launch run aground. Keeps a metal flask in his back pocket."
+description_en = "A fifty-two-year-old mechanic from the state buses who built three rafts for others before building his own. Found alone on a cay, fixing the stranded launch. Keeps a metal flask in his back pocket."
 category = 1
 age = 52
 dialogue_mode = 1

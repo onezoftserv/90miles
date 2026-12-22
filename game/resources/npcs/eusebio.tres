@@ -13,7 +13,7 @@ max_island = 5
 [resource]
 script = ExtResource("1_npc")
 description_es = "Un vecino de sesenta años con una libretica y un lápiz detrás de la oreja. Vigila el arrecife por su cuenta y, por un detallito al día, deja de vigilar."
-description_en = "A sixty-year-old neighbour with a little notebook and a pencil behind his ear. He watches the reef on his own account and, for a little something each day, stops watching."
+description_en = "A sixty-year-old neighbor with a little notebook and a pencil behind his ear. He watches the reef on his own account and, for a little something each day, stops watching."
 category = 2
 age = 60
 dialogue_mode = 1

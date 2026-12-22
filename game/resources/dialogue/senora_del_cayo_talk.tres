@@ -85,7 +85,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_greet_2"
 speaker_id = &"senora_del_cayo"
 text_es = "Yo nací en este cayo y nunca me fui. He visto salir a medio mundo por esa orilla."
-text_en = "I was born on this cayo and never left. I've watched half the world set off from that shore."
+text_en = "I was born on this cay and never left. I've watched half the world set off from that shore."
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_greet_3"]
 script = ExtResource("3_line")
@@ -106,7 +106,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_chat_1"
 speaker_id = &"senora_del_cayo"
 text_es = "Los cuentos no se echan a perder ni pesan. Por eso es lo único que guardo."
-text_en = "Stories don't spoil and don't weigh. That's why they're the only thing I keep."
+text_en = "Stories don't spoil and don't weigh anything. That's why they're the only thing I keep."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_chat_2"]
@@ -137,7 +137,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_barrio_1"
 speaker_id = &"senora_del_cayo"
 text_es = "Un barrio con apagón, cola y un vecino que lo sabe to'. Mira tú, igualito al que me contaron en el ochenta."
-text_en = "A barrio with blackouts, a queue and a neighbour who knows it all. Look at that, just like the one they told me about in nineteen eighty."
+text_en = "A barrio with blackouts, a line and a neighbor who knows it all. Look at that, just like the one they told me about in nineteen eighty."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_barrio_2"]
@@ -159,7 +159,7 @@ script = ExtResource("3_line")
 id = &"senora_del_cayo_senora_cuento_porque_1"
 speaker_id = &"senora_del_cayo"
 text_es = "Eso mismo me dijo uno en el noventa y cuatro, con las mismas palabras y la misma cara."
-text_en = "A man told me the very same in 'ninety-four, in the same words, with the same face."
+text_en = "A man told me the very same in ninety-four, in the same words, with the same face."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_senora_del_cayo_senora_cuento_porque_2"]

@@ -11,7 +11,7 @@ id = &"los_primeros"
 heading_es = "Junto a la puerta"
 heading_en = "By the door"
 body_es = "Nélida y Armando. Los Cuatro de Regla. Chago, que volvió por el perro. El perro. Uno que puso na' más una raya: «no sé escribir pero estuve»."
-body_en = "Nélida and Armando. The Four from Regla. Chago, who came back for the dog. The dog. Someone who left only a line: \"I can't write but I was here\"."
+body_en = "Nélida and Armando. The Four from Regla. Chago, who came back for the dog. The dog. Someone who left only a line: \"I can't write but I was here.\""
 
 [sub_resource type="Resource" id="Entry_la_escalera"]
 script = ExtResource("2_entry")
@@ -19,7 +19,7 @@ id = &"la_escalera"
 heading_es = "Subiendo la escalera"
 heading_en = "Up the stairs"
 body_es = "Maritza, seis meses. Al la'o, con la misma letra y otro clavo: «Maritza Lucía. Nació allá. Pasé a avisar». Es la única raya que alguien vino a terminar."
-body_en = "Maritza, six months. Beside it, same hand, another nail: \"Maritza Lucía. Born over there. Came by to let you know\". It's the only mark somebody came back to finish."
+body_en = "Maritza, six months. Beside it, same hand, another nail: \"Maritza Lucía. Born over there. Came by to let you know.\" It's the only mark somebody came back to finish."
 
 [sub_resource type="Resource" id="Entry_arriba"]
 script = ExtResource("2_entry")
@@ -27,7 +27,7 @@ id = &"arriba"
 heading_es = "Arriba, donde da la luz"
 heading_en = "At the top, in the light"
 body_es = "Hay nombres tacha'os con cuidado, por la misma mano. No son muchos. Debajo dice: «A estos los nombro yo todas las noches, que no se me vaya ninguno»."
-body_en = "Some names are crossed out with care, all by the same hand. There aren't many. Underneath: \"These I say aloud every night, so none of them slips away\"."
+body_en = "Some names are crossed out with care, all by the same hand. There aren't many. Underneath: \"These I say aloud every night, so none of them slips away.\""
 
 [sub_resource type="Resource" id="Entry_el_hueco"]
 script = ExtResource("2_entry")

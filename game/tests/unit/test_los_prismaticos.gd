@@ -99,7 +99,7 @@ func test_the_binoculars_are_for_looking_out() -> void:
 	assert_eq(glasses.uses[0].action, ItemUseData.UseAction.LOOK_OUT)
 	var text := HudText.load_default()
 	assert_eq(text.use_verb(ItemUseData.UseAction.LOOK_OUT, "es"), "Otear")
-	assert_eq(text.use_verb(ItemUseData.UseAction.LOOK_OUT, "en"), "Look out")
+	assert_eq(text.use_verb(ItemUseData.UseAction.LOOK_OUT, "en"), "Scan")
 	assert_eq(text.use_verb(ItemUseData.UseAction.ACTIVATE, "es"), "Prender", "switching on stays for what switches on")
 
 

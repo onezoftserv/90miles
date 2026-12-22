@@ -16,4 +16,4 @@ gifts = Array[StringName]([&"net_tangled"])
 line_s = 3.5
 piece_name = PackedStringArray("la tortuga enredá", "the tangled turtle")
 taken_line = PackedStringArray("¡Libre! Se fue nadando y nos dejó la atarraya.", "Free! She swam off and left us the net.")
-lost_line = PackedStringArray("La tortuga se quedó enredá allá atrás...", "The turtle stayed tangled back there...")
+lost_line = PackedStringArray("La tortuga se quedó enredá allá atrás...", "The turtle's still tangled up back there...")

@@ -83,7 +83,15 @@ func deposit(player: PlayerBody) -> int:
 		moved += taken.size()
 	if moved > 0:
 		_push_state()
-	return moved
+	return moved + _hand_in(player)
+
+
+# el-motor-al-lado: a heavy find the recipe still needs, lying by the site, goes in with `player`'s
+# press (HeavyLoads.hand_in); it is never in their inventory. Units put in.
+func _hand_in(player: PlayerBody) -> int:
+	var session := CoopSession.of(self)
+	var keeper: HeavyLoads = HeavyLoads.of(session) if session != null else null
+	return keeper.hand_in(self, player) if keeper != null else 0
 
 
 ## lo-pesao: one unit of the heavy find `id` that `_player` carried here goes in, when the recipe

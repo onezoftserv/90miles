@@ -51,4 +51,4 @@ durability = 3
 uses = Array[ExtResource("5_lehjk")]([SubResource("Resource_rxdqw")])
 id = &"rum"
 name_es = "Botella de ron"
-name_en = "Rum (bottle)"
+name_en = "Bottle of rum"

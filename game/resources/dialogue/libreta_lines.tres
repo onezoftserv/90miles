@@ -147,7 +147,7 @@ script = ExtResource("3_dl")
 id = &"libreta_stop_2_3"
 speaker_id = &"player"
 text_es = "Aquí no hay bodega, ni cola, ni quién dé el último. Tampoco hay na', pero eso ya lo traía aprendido."
-text_en = "No bodega here, no line, nobody to ask \"¿el último?\". There's nothing either, but that I'd already learned."
+text_en = "No bodega here, no line, nobody to ask \"who's last?\" There's nothing either, but that I'd already learned."
 
 [sub_resource type="Resource" id="Line_libreta_stop_2_4"]
 script = ExtResource("3_dl")
@@ -174,7 +174,7 @@ script = ExtResource("3_dl")
 id = &"libreta_stop_3_2"
 speaker_id = &"player"
 text_es = "El arrecife no perdona un pie descalzo. Las chancletas las dejé en la orilla, pa' que la vieja creyera que yo volvía."
-text_en = "The reef doesn't forgive a bare foot. I left my chancletas on the shore so my vieja would think I was coming back."
+text_en = "The reef doesn't forgive a bare foot. I left my flip-flops on the shore so my vieja would think I was coming back."
 
 [sub_resource type="Resource" id="Line_libreta_stop_3_3"]
 script = ExtResource("3_dl")
@@ -440,7 +440,7 @@ speaker_id = &"player"
 text_es = "Una hoja de libreta bajo una piedra, pa'l que venga detrás:
 «%s»"
 text_en = "A notebook page under a stone, for whoever comes next:
-«%s»"
+\"%s\""
 
 [sub_resource type="Resource" id="State_left_note"]
 script = ExtResource("2_ds")
