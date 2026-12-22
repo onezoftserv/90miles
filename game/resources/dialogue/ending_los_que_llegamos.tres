@@ -91,8 +91,8 @@ emotion = 6
 script = ExtResource("3_dl")
 id = &"ending_los_que_llegamos_chair"
 speaker_id = &"narrator"
-text_es = "Sobra una silla. Nadie la quita."
-text_en = "There's one chair too many. Nobody takes it away."
+text_es = "Sobra una silla. Nadie la quita, y el café de ese puesto se lo toman entre to's."
+text_en = "There's one chair too many. Nobody takes it away, and the coffee poured for it goes around to everyone."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_wave"]

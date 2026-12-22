@@ -16,7 +16,7 @@ const REEF: StringName = &"reef_traps"
 const ARRIVAL: Dictionary = {"health": 100.0, "energy": 100.0}
 const SURVIVAL: SurvivalTuning = preload("res://resources/survival_tuning.tres")
 const BABY: String = "Al final de los créditos, en letra chiquita: Esteban, como su papá. Nacido en tierra firme. Polizón de la balsa."
-const CHAIR: String = "En la otra silla alguien dejó un coco sin abrir, con un buchito marcado con la uña. Pa' ella y pa'l polizón."
+const CHAIR: String = "En la silla de Marisol alguien dejó un coco sin abrir, con un buchito marcado con la uña. Con eso, según ella, hay pa' una semana."
 
 var settings_path: String = UserTmp.path("test_marisol_solo_settings.cfg")
 var shell: GameShell

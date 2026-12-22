@@ -15,29 +15,29 @@ text_en = "You told your vieja it was a job in Varadero. She didn't buy it. She 
 script = ExtResource("3_dl")
 id = &"libreta_promise_2"
 speaker_id = &"player"
-text_es = "Tu hermano se quedó cuidando la casa. Le prometiste mandar pa' las tejas en cuanto llegaras: el techo no aguanta otro ciclón. Son noventa millas."
-text_en = "Your brother stayed to mind the house. You promised to send money for the roof tiles as soon as you got there: that roof won't take another hurricane. It's ninety miles."
+text_es = "Tu hermano se quedó cuidando la casa. Le prometiste mandar pa' las tejas en cuanto llegaras: ahí, cuando llueve, llueve más adentro que afuera. Son noventa millas."
+text_en = "Your brother stayed to mind the house. You promised him money for roof tiles as soon as you got there: when it rains, it rains more inside than out. It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_3"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_3"
 speaker_id = &"player"
-text_es = "Tu hija cumple seis en marzo. Le prometiste una muñeca que cierre los ojos y un cake con merengue de verdad. Son noventa millas."
-text_en = "Your daughter turns six in March. You promised her a doll that shuts its eyes and a cake with real meringue. It's ninety miles."
+text_es = "Tu hija cumple seis en marzo. Le prometiste una muñeca que cierre los ojos y un cake con merengue de verdad. Pidió también un caballo, y te entró una tos. Son noventa millas."
+text_en = "Your daughter turns six in March. You promised her a doll that shuts its eyes and a cake with real meringue. She asked for a horse, too, and you got a cough. It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_4"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_4"
 speaker_id = &"player"
-text_es = "A tu abuelo se le acabaron las pastillas de la presión y en la farmacia no entra na' desde enero. Le dijiste que tú se las mandabas. Son noventa millas."
-text_en = "Your abuelo ran out of blood pressure pills and the pharmacy hasn't had a delivery since January. You told him you'd send them. It's ninety miles."
+text_es = "A tu abuelo se le acabaron las pastillas de la presión y en la farmacia no entra na' desde enero. Le dijiste que tú se las mandabas. «Y un ventilador», te dijo. Son noventa millas."
+text_en = "Your abuelo ran out of blood pressure pills, and the pharmacy's had nothing since January. You told him you'd send them. \"And a fan,\" he said. It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_5"]
 script = ExtResource("3_dl")
 id = &"libreta_promise_5"
 speaker_id = &"player"
-text_es = "Tu mujer te aguantó la linterna mientras amarrabas la balsa. No lloró. Dijo: «Cuando llegues, me sacas». Son noventa millas."
-text_en = "Your wife held the flashlight while you lashed the raft. She didn't cry. She said: \"When you get there, you get me out.\" It's ninety miles."
+text_es = "Tu mujer te aguantó la linterna mientras amarrabas la balsa. No lloró: te corrigió dos nudos y te dijo: «Cuando llegues, me sacas». Son noventa millas."
+text_en = "Your wife held the flashlight while you lashed the raft. She didn't cry: she corrected two of your knots and said: \"When you get there, you get me out.\" It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_6"]
 script = ExtResource("3_dl")
@@ -50,8 +50,8 @@ text_en = "Your neighbor got you the inner tubes and wouldn't take a peso. He sa
 script = ExtResource("3_dl")
 id = &"libreta_promise_7"
 speaker_id = &"player"
-text_es = "Tu mejor amigo iba a venir, y a última hora no pudo dejar sola a la madre. Te regaló su gorra y te dijo: «Ve tú por los dos». Son noventa millas."
-text_en = "Your best friend was coming, and at the last minute he couldn't leave his mother alone. He gave you his cap and said: \"You go for both of us.\" It's ninety miles."
+text_es = "Tu mejor amigo iba a venir, y a última hora no pudo dejar sola a la madre. Te regaló su gorra: «Ve tú por los dos. Y mándame unos tenis». Son noventa millas."
+text_en = "Your best friend was coming, and at the last minute he couldn't leave his mother alone. He gave you his cap: \"You go for both of us. And send me some sneakers.\" It's ninety miles."
 
 [sub_resource type="Resource" id="Line_libreta_promise_8"]
 script = ExtResource("3_dl")
@@ -376,22 +376,22 @@ lines = Array[ExtResource("3_dl")]([SubResource("Line_libreta_worn_1"), SubResou
 script = ExtResource("3_dl")
 id = &"libreta_mourning_1"
 speaker_id = &"player"
-text_es = "Hoy somos menos en la balsa. Remé por su lado también."
-text_en = "There are fewer of us on the raft today. I rowed their side too."
+text_es = "Hoy somos menos en la balsa. Remé por su lado también. Hasta la bronca por el remo se extraña."
+text_en = "There are fewer of us on the raft today. I rowed their side too. I even miss the fights over the oar."
 
 [sub_resource type="Resource" id="Line_libreta_mourning_2"]
 script = ExtResource("3_dl")
 id = &"libreta_mourning_2"
 speaker_id = &"player"
-text_es = "Guardé su parte del agua un rato largo. No supe hacer otra cosa."
-text_en = "I kept their share of the water for a long while. I didn't know what else to do."
+text_es = "Le guardé su parte del agua, por costumbre. Después me la tomé a nombre suyo, que botarla era pecao."
+text_en = "I kept their share of the water, out of habit. Then I drank it in their name, since wasting it would be a sin."
 
 [sub_resource type="Resource" id="Line_libreta_mourning_3"]
 script = ExtResource("3_dl")
 id = &"libreta_mourning_3"
 speaker_id = &"player"
-text_es = "No escribo su nombre aquí. Lo llevo conmigo hasta la otra orilla."
-text_en = "I won't write their name here. I'm carrying it with me to the other shore."
+text_es = "Su nombre va conmigo hasta la otra orilla. Y sin pagar pasaje, como le gustaba."
+text_en = "Their name is coming with me to the other shore. Riding free, just how they liked it."
 
 [sub_resource type="Resource" id="State_mourning"]
 script = ExtResource("2_ds")

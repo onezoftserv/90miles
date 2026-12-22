@@ -1,0 +1,68 @@
+{
+ "id": "song_bolero",
+ "about": "El Músico's bolero, in D minor: he says it is about a woman, everybody knows it is about a refrigerator.",
+ "bpm": 80,
+ "seed": 53,
+ "room": "patio",
+ "wet": 0.8,
+ "form": ["intro", "A", "B"],
+ "band": {
+  "clarinet": {
+   "db": 0
+  },
+  "mute": {
+   "voice": "trumpet_mute",
+   "db": -2
+  },
+  "guitar": {
+   "play": "guitar_bolero",
+   "db": -7,
+   "center": 57
+  },
+  "bass": {
+   "play": "bass_bolero",
+   "db": -3
+  },
+  "bongo": {
+   "voice": "bongo_hi",
+   "play": "bongo_bolero",
+   "db": -7
+  },
+  "maracas": {
+   "play": "maracas_soft",
+   "db": -14
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Dm | Gm | A7 | A7",
+   "who": ["guitar", "bass"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Dm | Gm | A7 | Dm",
+    "Bb | Gm | A7 | Dm"],
+   "who": ["guitar", "bass", "bongo", "maracas"],
+   "lines": {
+    "clarinet": [
+     "A4q. F4e E4q D4q | D5h Bb4q G4q | C#5q. E5e G4q A4q | F4h. rq",
+     "F5q. D5e Bb4q F4q | G4q Bb4q D5q C5q | Bb4q A4q G4q E4q | D4h. rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "F | C7 | Bb | A7",
+    "Gm | Dm | A7 | Dm"],
+   "who": ["guitar", "bass", "bongo", "maracas"],
+   "lines": {
+    "mute": [
+     "C5q F5e G5e A5q. F5e | G5q. E5e C5q rq | D5e F5q D5e Bb4q D5q | E5q. C#5e A4q rq",
+     "Bb4q D5q G5q. F5e | F5q. E5e D5h | E5q G5q Bb5q A5q | D5h. rq"],
+    "clarinet": [
+     "rw | rh re G4e*0.6 G4e*0.6 E4e*0.6 | rw | rh re E4e*0.6 E4e*0.6 C#4e*0.6",
+     "rw | rh re A4e*0.6 A4e*0.6 F4e*0.6 | rw | rq A4e*0.6 F4e*0.6 D4q*0.6 rq"]
+   }
+  }
+ }
+}

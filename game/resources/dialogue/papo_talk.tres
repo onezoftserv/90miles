@@ -228,8 +228,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_papo_ending_beach")])
 script = ExtResource("3_line")
 id = &"papo_ending_chair"
 speaker_id = &"narrator"
-text_es = "En la silla vacía alguien dejó un pomo de metal, abollado. Papo decía que con diez minutos se arreglaba cualquier cosa."
-text_en = "On the empty chair someone left a dented metal flask. Papo used to say ten minutes could fix anything."
+text_es = "En la silla vacía alguien dejó un pomo de metal, abollado. Nadie lo endereza: Papo llevaba años diciendo que eso eran diez minutos."
+text_en = "On the empty chair someone left a dented metal flask. Nobody straightens it out: Papo had been saying for years that it was a ten-minute job."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -325,8 +325,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 script = ExtResource("3_line")
 id = &"papo_ending_alone"
 speaker_id = &"narrator"
-text_es = "En la gasolinera hay un carro que no arranca. Por poco dices que conoces a uno que en diez minutos lo deja nuevo."
-text_en = "A car at the gas station won't start. You almost say you know a man who'd have it good as new in ten minutes."
+text_es = "En la gasolinera hay un carro que no arranca. Le das dos palmadas al capó, como hacía Papo, y arranca. «Cosa de na'», dices."
+text_en = "A car at the gas station won't start. You pat the hood twice, the way Papo did, and it starts. \"Nothing to it,\" you say."
 
 [sub_resource type="Resource" id="State_ending_alone"]
 script = ExtResource("2_state")

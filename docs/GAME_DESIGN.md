@@ -13,7 +13,7 @@ A 1–4 player co-op survival roguelite. Real-time, 2D top-down pixel art, built
 | Item | Decision |
 | --- | --- |
 | Genre | Survival roguelite, island-hopping crawler |
-| Players | 1–4 online co-op (host and join); solo is the same game |
+| Players | 1–4 online co-op (host and join; through Steam's invitations too in v2, the plan is `docs/v2/steam.md`); solo is the same game |
 | Engine | Godot 4.7, GDScript |
 | View | 2D top-down pixel art, 16×16 tiles |
 | Where it runs | v1 on Windows; Android as version 1.5, right after it, with touch controls and playing together with friends on Windows; the iPhone after v2 (owner, 2026-12-22) |
@@ -378,6 +378,8 @@ The game speaks like Cubans talk.
 | Political references | la libreta, la cola, los apagones, el Período Especial, slogans on walls, 1994 | Found texts, NPC stories, item descriptions |
 | Ironic slogans | Revolutionary slogans repurposed as item names and loading tips | UI, loading screens |
 | Profanity | coño, cojones, pinga, and stronger, in the right places | Reactions, shark attacks, storms |
+
+**Tone** (owner, 2026-12-22): "make sure the dialogs are not too depressing, lets try to keep it a bit fun. like the cubans that laugh of their problems". What happens on the Strait is serious and the people it happens to are funny about it: they laugh at their own troubles, at the system and with the quirks of whoever they miss. A sad line keeps its fact and ends on a laugh or on going on, never on silence (`reirse-de-to`).
 
 Rules: satire targets the system, slogans and daily life, not invented quotes from real politicians. A settings toggle softens profanity. Haiku receives a style guide and slang glossary. Spanish first.
 

@@ -1,0 +1,185 @@
+{
+ "about": "What each score of tools/audio/score was rendered to by tools/audio/music.py. Never edited by hand.",
+ "pieces": {
+  "ending_devuelto": {
+   "score": "e92414765207cc05",
+   "band": "d61928048206bb00",
+   "file": "a4054a5f1d0b9ae9",
+   "seconds": 57.931,
+   "frames": 2554759,
+   "loudest_db": -16.59,
+   "held_db": -18.58
+  },
+  "ending_llegada": {
+   "score": "f6884ac6a916fb9d",
+   "band": "d61928048206bb00",
+   "file": "7291a938eeaf42ab",
+   "seconds": 62.609,
+   "frames": 2761043,
+   "loudest_db": -18.3,
+   "held_db": -19.49
+  },
+  "ending_lost": {
+   "score": "e91dc2db53ddae61",
+   "band": "d61928048206bb00",
+   "file": "4618b5f46338d547",
+   "seconds": 68.571,
+   "frames": 3024000,
+   "loudest_db": -17.16,
+   "held_db": -18.95
+  },
+  "ending_nino": {
+   "score": "fcf072728233718b",
+   "band": "d61928048206bb00",
+   "file": "e6adcace63efe26f",
+   "seconds": 67.5,
+   "frames": 2976750,
+   "loudest_db": -17.17,
+   "held_db": -19.36
+  },
+  "ending_quedaron": {
+   "score": "81847ae012960f30",
+   "band": "d61928048206bb00",
+   "file": "4eceeaa929f9c90c",
+   "seconds": 68.571,
+   "frames": 3024000,
+   "loudest_db": -14.08,
+   "held_db": -18.02
+  },
+  "ending_solo": {
+   "score": "77c8b12d835de769",
+   "band": "d61928048206bb00",
+   "file": "908a066b7fcff691",
+   "seconds": 63.158,
+   "frames": 2785263,
+   "loudest_db": -15.29,
+   "held_db": -17.93
+  },
+  "ending_todos": {
+   "score": "269995b6036e9254",
+   "band": "d61928048206bb00",
+   "file": "d4976a4f4d39ddec",
+   "seconds": 54.194,
+   "frames": 2389935,
+   "loudest_db": -18.84,
+   "held_db": -20.46
+  },
+  "fiesta": {
+   "score": "0a4103a0dafeafc4",
+   "band": "d61928048206bb00",
+   "file": "ed0c02b9e1248ed4",
+   "seconds": 48.814,
+   "frames": 2152678,
+   "loudest_db": -16.57,
+   "held_db": -18.0
+  },
+  "landing_tune": {
+   "score": "9b6eafe0fc7be464",
+   "band": "d61928048206bb00",
+   "file": "a9317bca658a6a9b",
+   "seconds": 4.71,
+   "frames": 207690,
+   "loudest_db": -13.41,
+   "held_db": -14.44
+  },
+  "lost_tune": {
+   "score": "84c79f82dab3d73a",
+   "band": "d61928048206bb00",
+   "file": "405a86c6a372c28c",
+   "seconds": 6.967,
+   "frames": 307230,
+   "loudest_db": -13.23,
+   "held_db": -14.21
+  },
+  "music_boss": {
+   "score": "b0134547993f76e1",
+   "band": "d61928048206bb00",
+   "file": "d548c1abe3951fe2",
+   "seconds": 68.571,
+   "frames": 3024000,
+   "loudest_db": -17.48,
+   "held_db": -18.73
+  },
+  "music_danger": {
+   "score": "7b1ae3360279bc60",
+   "band": "d61928048206bb00",
+   "file": "9cae4b06ef1c375a",
+   "seconds": 50.909,
+   "frames": 2245091,
+   "loudest_db": -18.29,
+   "held_db": -20.0
+  },
+  "music_night": {
+   "score": "700f14e9d84c74ca",
+   "band": "d61928048206bb00",
+   "file": "e2ade2979aa9ce96",
+   "seconds": 64.865,
+   "frames": 2860541,
+   "loudest_db": -20.33,
+   "held_db": -21.64
+  },
+  "music_patrol": {
+   "score": "3b01c810ff2302e6",
+   "band": "d61928048206bb00",
+   "file": "1b90a0a04a70d843",
+   "seconds": 34.909,
+   "frames": 1539491,
+   "loudest_db": -18.6,
+   "held_db": -19.53
+  },
+  "music_title": {
+   "score": "0693c43efc092d8c",
+   "band": "d61928048206bb00",
+   "file": "458f1361875b16c0",
+   "seconds": 96.0,
+   "frames": 4233600,
+   "loudest_db": -18.36,
+   "held_db": -19.59
+  },
+  "radio_concurso": {
+   "score": "e934aa5191969513",
+   "band": "d61928048206bb00",
+   "file": "a478ddd7f3adb563",
+   "seconds": 29.091,
+   "frames": 1282909,
+   "loudest_db": -18.9,
+   "held_db": -19.85
+  },
+  "radio_faena": {
+   "score": "75ca45aac859785b",
+   "band": "d61928048206bb00",
+   "file": "317288000c83a9bf",
+   "seconds": 48.0,
+   "frames": 2116800,
+   "loudest_db": -18.48,
+   "held_db": -19.74
+  },
+  "song_bolero": {
+   "score": "bdfd8c94379c2481",
+   "band": "d61928048206bb00",
+   "file": "aafe7cfe2f5e6f18",
+   "seconds": 60.0,
+   "frames": 2646000,
+   "loudest_db": -14.14,
+   "held_db": -16.95
+  },
+  "song_guaguanco": {
+   "score": "61a2e9341a1245d6",
+   "band": "d61928048206bb00",
+   "file": "9d201006c33b22ea",
+   "seconds": 60.0,
+   "frames": 2646000,
+   "loudest_db": -17.66,
+   "held_db": -18.86
+  },
+  "song_son": {
+   "score": "6131b56f56d71bac",
+   "band": "d61928048206bb00",
+   "file": "4fc29b1868fe0c7a",
+   "seconds": 86.4,
+   "frames": 3810240,
+   "loudest_db": -16.1,
+   "held_db": -18.48
+  }
+ }
+}

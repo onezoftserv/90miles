@@ -173,8 +173,8 @@ emotion = 1
 script = ExtResource("3_dl")
 id = &"ending_el_nino_count"
 speaker_id = &"narrator"
-text_es = "Cuando llega a los que faltan se le traba la cuenta. No la termina. Se queda mirando el mar un rato largo."
-text_en = "When he gets to the ones who are missing, the count sticks. He doesn't finish it. He stands looking at the sea for a long while."
+text_es = "Cuando llega a los que faltan se le traba la cuenta. «Esos vienen atrás», dice, y les guarda el puesto en la cola."
+text_en = "When he gets to the ones who are missing, the count sticks. \"They're right behind us,\" he says, and saves their place in line."
 emotion = 2
 
 [sub_resource type="Resource" id="Cond_trato"]

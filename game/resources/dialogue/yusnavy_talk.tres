@@ -226,8 +226,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_yusnavy_ending_inning_1"
 script = ExtResource("3_line")
 id = &"yusnavy_ending_chair"
 speaker_id = &"narrator"
-text_es = "En la silla vacía hay una pelota de béisbol pelada, cosida con hilo de pescar. Yusnavy decía que era la de la prueba."
-text_en = "On the empty chair lies a bald baseball, stitched with fishing line. Yusnavy said it was the one from the tryout."
+text_es = "En la silla vacía hay una pelota de béisbol pelada, cosida con hilo de pescar. Yusnavy decía que era la de la prueba. Eso mismo decía de tres más."
+text_en = "On the empty chair lies a bald baseball, stitched with fishing line. Yusnavy said it was the one from the tryout. He said the same about three others."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -323,8 +323,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 script = ExtResource("3_line")
 id = &"yusnavy_ending_alone"
 speaker_id = &"narrator"
-text_es = "En el televisor de la gasolinera van por la novena. El que lanza es zurdo. No te quedas a ver quién gana."
-text_en = "The gas station TV is in the ninth inning. The pitcher is a lefty. You don't stay to see who wins."
+text_es = "En el televisor de la gasolinera van por la novena, y el que lanza es zurdo. Se te sale un «¡ponchao!», y el de la caja le sube el volumen."
+text_en = "The gas station TV is in the ninth inning, and the pitcher is a lefty. A \"Strike three!\" slips out of you, and the cashier turns up the volume."
 
 [sub_resource type="Resource" id="State_ending_alone"]
 script = ExtResource("2_state")

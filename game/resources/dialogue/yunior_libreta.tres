@@ -15,8 +15,8 @@ text_en = "Yunior. Twelve. Eats like a bird and talks like a radio."
 script = ExtResource("3_line")
 id = &"yunior_libreta_2"
 speaker_id = &"player"
-text_es = "Lo encontré solo en el cayo, esperando a un tío que no viene. Le di de comer y ya no se despega."
-text_en = "Found him alone on the cay, waiting for an uncle who isn't coming. I fed him and now he won't leave my side."
+text_es = "Lo encontré solo en el cayo, guardándole el puesto a un tío que llega tarde a to'. Le di de comer y ya no se despega."
+text_en = "Found him alone on the cay, saving a spot for an uncle who's late to everything. I fed him and now he won't leave my side."
 
 [sub_resource type="Resource" id="Line_yunior_libreta_3"]
 script = ExtResource("3_line")

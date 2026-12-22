@@ -14,7 +14,7 @@ const PHOTO: StringName = &"foto_del_hijo"
 const KNOT: StringName = &"nudo_pescador"
 const RUN_SEED: int = 7
 const FIRST_LINE_ES: String = "Rolandito. Mira cómo se ríe, el muy sinvergüenza. Nunca se quiso retratar serio."
-const BEACH_ES: String = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano, mirando pa' la carretera, por si acaso."
+const BEACH_ES: String = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano. Al rato ya le preguntó a tres carros, a un cartero y a un perro."
 
 var rig: PeopleRig = PeopleRig.new(self, "test_la_foto_solo")
 

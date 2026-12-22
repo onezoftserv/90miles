@@ -149,8 +149,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"otros_balseros_chat_3"
 speaker_id = &"otros_balseros"
-text_es = "Vimos una balsa vacía ayer. No dijimos na'. Le tiramos una flor de esas de la duna y seguimos."
-text_en = "We saw an empty raft yesterday. Nobody said a word. We threw it one of those dune flowers and went on."
+text_es = "Vimos una balsa vacía ayer. Mi socio, por educación, le preguntó quién era el último. Nadie contestó, y remamos el doble."
+text_en = "We saw an empty raft yesterday. My buddy, being polite, called out, \"Who's last in line?\" Nobody answered, and we rowed twice as hard."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_otros_balseros_chat_4"]
@@ -332,8 +332,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_robbed_no
 script = ExtResource("3_line")
 id = &"otros_balseros_robbed_talk_1"
 speaker_id = &"otros_balseros"
-text_es = "Contigo no hay na' que hablar. Nos dejaste sin cámaras a noventa millas de to'."
-text_en = "We've got nothing to say to you. You left us without tubes, ninety miles from everything."
+text_es = "Contigo no hay na' que hablar. Nos dejaste sin cámaras a noventa millas de to'. Y mi primo el peluquero tiene tijera."
+text_en = "We've got nothing to say to you. You left us without tubes, ninety miles from everything. And my cousin the hairdresser has scissors."
 emotion = 3
 
 [sub_resource type="Resource" id="Line_otros_balseros_robbed_talk_2"]
@@ -375,8 +375,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_ending_he
 script = ExtResource("3_line")
 id = &"otros_balseros_ending_robbed_1"
 speaker_id = &"otros_balseros"
-text_es = "A los otros balseros alguien les robó las cámaras en un cayo. Cuando lo cuentan, no dicen quién. Dicen: gente como nosotros."
-text_en = "Somebody robbed the other balseros of their tubes on a cay. When they tell it, they don't say who. They say: people like us."
+text_es = "A los otros balseros alguien les robó las cámaras en un cayo. Cuando lo cuentan, no dicen quién. Dicen: gente como nosotros, pero peor pelá."
+text_en = "Somebody robbed the other balseros of their tubes on a cay. When they tell it, they don't say who. They say: people like us, only with worse haircuts."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_robbed"]

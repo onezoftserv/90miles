@@ -244,7 +244,7 @@ func test_when_he_dies_his_ball_is_on_the_chair() -> void:
 	var texts: Array[String] = []
 	for page: Dictionary in pair.ending_pages:
 		texts.append(page["text"])
-	assert_true(texts.has("En la silla vacía hay una pelota de béisbol pelada, cosida con hilo de pescar. Yusnavy decía que era la de la prueba."), "his empty chair")
+	assert_true(texts.has("En la silla vacía hay una pelota de béisbol pelada, cosida con hilo de pescar. Yusnavy decía que era la de la prueba. Eso mismo decía de tres más."), "his empty chair")
 
 
 func test_a_raft_launched_far_from_him_leaves_him_behind() -> void:

@@ -92,8 +92,8 @@ text_en = "Come in, come in, the sun on this cay forgives nobody. I am Caridad. 
 script = ExtResource("3_line")
 id = &"caridad_greet_2"
 speaker_id = &"caridad"
-text_es = "Treinta años viendo pasar balsas por esa ventana. Unas pasan. Otras no. Siéntese, que de pie no se piensa."
-text_en = "Thirty years watching rafts go by that window. Some get past. Some do not. Sit down: nobody thinks standing up."
+text_es = "Treinta años viendo pasar balsas por esa ventana, y ni una sola ha pasado derecha. Siéntese, que de pie no se piensa."
+text_en = "Thirty years watching rafts go by that window, and not one has ever held a straight course. Sit down: nobody thinks standing up."
 emotion = 6
 
 [sub_resource type="Resource" id="State_01_greet"]
@@ -210,8 +210,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_el_queroseno_pro
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_active_1"
 speaker_id = &"caridad"
-text_es = "Los dos bidones están en los bajos, cerca de la orilla. Flotan medio hundidos, como dos cabezas."
-text_en = "The two drums are in the shallows near the shore. They float half sunk, like two heads."
+text_es = "Los dos bidones están en los bajos, cerca de la orilla. Flotan medio hundidos y sin apuro, como dos funcionarios después del almuerzo."
+text_en = "The two drums are in the shallows near the shore. They float half sunk and in no hurry, like two bureaucrats after lunch."
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_active_2"]
 script = ExtResource("3_line")
@@ -312,8 +312,8 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"caridad_el_queroseno_after_2"
 speaker_id = &"caridad"
-text_es = "El queroseno alcanza para unas cuantas noches. Las balsas, para muchas menos."
-text_en = "The kerosene will last a few nights. The rafts, far fewer."
+text_es = "El queroseno alcanza para unas cuantas noches. Si lo repartiera el Estado, alcanzaría para un informe."
+text_en = "The kerosene will last a few nights. If the State were handing it out, there would be just enough for a report."
 emotion = 6
 
 [sub_resource type="Resource" id="State_09_caridad_el_queroseno_after"]
@@ -419,8 +419,8 @@ text_en = "Here it is. A yellow envelope, sealed with the old kind of glue: \"Sr
 script = ExtResource("3_line")
 id = &"caridad_la_carta_done_alfredo_2"
 speaker_id = &"alfredo"
-text_es = "(bajito) Octavio Valdés... ¿el de la calle doce? Yo lo atendí, en Hialeah. Se murió en el dos mil tres, man. Fui al entierro."
-text_en = "(quietly) Octavio Valdés... from Twelfth Street? I was his doctor, in Hialeah. He died in two thousand three, man. I went to the funeral."
+text_es = "(bajito) Octavio Valdés... ¿el de la calle doce? Yo lo atendí, en Hialeah. Se murió en el dos mil tres. Fui al entierro, man: full house, y con croquetas."
+text_en = "(quietly) Octavio Valdés... from Twelfth Street? I was his doctor, in Hialeah. He died in two thousand three. I went to the funeral, man: full house, and croquetas."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_done_alfredo_3"]
@@ -450,8 +450,8 @@ text_en = "Do you still have the letter? Keep it out of the water. It can take t
 script = ExtResource("3_line")
 id = &"caridad_la_carta_after_2"
 speaker_id = &"caridad"
-text_es = "Octavio me enseñó a nadar cuando yo tenía seis años. Él se fue casi nadando. Yo me quedé en la orilla, enseñando."
-text_en = "Octavio taught me to swim when I was six. He left all but swimming. I stayed on the shore, teaching."
+text_es = "Octavio me enseñó a nadar cuando yo tenía seis años. Yo le enseñé a escribir sin faltas. Uno de los dos aprendió."
+text_en = "Octavio taught me to swim when I was six. I taught him to write without mistakes. One of us learned."
 emotion = 7
 
 [sub_resource type="Resource" id="State_16_caridad_la_carta_after"]
@@ -487,8 +487,8 @@ emotion = 7
 script = ExtResource("3_line")
 id = &"caridad_la_carta_after_told_2"
 speaker_id = &"caridad"
-text_es = "Anoche prendí el faro por Octavio. No es que él lo vaya a ver. Es que yo sí."
-text_en = "Last night I lit the lighthouse for Octavio. Not that he will see it. But I do."
+text_es = "Anoche prendí el faro por Octavio. Él me habría dicho que eso es botar el queroseno. Por eso mismo lo dejé prendido hasta que aclaró."
+text_en = "Last night I lit the lighthouse for Octavio. He would have told me it was a waste of kerosene. That is exactly why I left it on until daylight."
 emotion = 2
 
 [sub_resource type="Resource" id="State_18_caridad_la_carta_after"]
@@ -503,8 +503,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_after_t
 script = ExtResource("3_line")
 id = &"caridad_la_carta_told_1"
 speaker_id = &"caridad"
-text_es = "Dos mil tres. Veinte años escribiéndole a un muerto, y pasando en limpio cada carta para que no me viera una falta."
-text_en = "Two thousand three. Twenty years writing to a dead man, and copying out every letter clean so he would not catch a mistake."
+text_es = "Dos mil tres. Veinte años escribiéndole a un muerto, y yo pasando cada carta en limpio para que no me viera una falta. Con razón nunca me encontró ninguna."
+text_en = "Two thousand three. Twenty years writing to a dead man, and making a clean copy of every letter so he would not catch a mistake. No wonder he never caught one."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_told_2"]
@@ -519,8 +519,8 @@ emotion = 6
 script = ExtResource("3_line")
 id = &"caridad_la_carta_told_3"
 speaker_id = &"caridad"
-text_es = "Llévela igual. Léala en voz alta donde esté él. Eso también es llegar."
-text_en = "Take it anyway. Read it aloud wherever he lies. That is arriving too."
+text_es = "Llévela igual. Léala donde esté él, y bien alto, que era sordo de un oído. Eso también es llegar."
+text_en = "Take it anyway. Read it wherever he lies, and read it loud: he was deaf in one ear. That counts as arriving too."
 emotion = 7
 
 [sub_resource type="Resource" id="State_19_caridad_la_carta_told"]
@@ -728,8 +728,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_t
 script = ExtResource("3_line")
 id = &"caridad_ending_credits_los_que_llegamos"
 speaker_id = &"narrator"
-text_es = "En el cayo del faro, Caridad dejó la lámpara prendida hasta el mediodía, por si alguien seguía en el agua."
-text_en = "On the lighthouse cay, Caridad left the lamp burning until noon, in case someone was still out on the water."
+text_es = "En el cayo del faro, Caridad dejó la lámpara prendida hasta el mediodía, por si alguien venía tarde. Ella ponía la falta, pero abría la puerta."
+text_en = "On the lighthouse cay, Caridad left the lamp burning until noon, in case someone was running late. She'd mark you late, but she always opened the door."
 emotion = 2
 
 [sub_resource type="Resource" id="State_34_ending_credits_los_que_llegamos"]
@@ -780,8 +780,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_credits_e
 script = ExtResource("3_line")
 id = &"caridad_ending_letter_told"
 speaker_id = &"narrator"
-text_es = "En Hialeah, alguien leyó una carta en voz alta frente a una lápida del dos mil tres. Llegó tarde, y llegó."
-text_en = "In Hialeah, someone read a letter aloud in front of a headstone from two thousand three. It came late, but it came."
+text_es = "En Hialeah, alguien leyó una carta en voz alta frente a una lápida del dos mil tres. Llegó con veinte años de atraso: pa'l correo de Cuba, puntual."
+text_en = "In Hialeah, someone read a letter aloud in front of a headstone from two thousand three. It got there twenty years late: by Cuban mail standards, right on time."
 emotion = 7
 
 [sub_resource type="Resource" id="State_38_ending_letter_told"]
@@ -806,8 +806,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_letter_ke
 script = ExtResource("3_line")
 id = &"caridad_ending_letter_devuelto"
 speaker_id = &"narrator"
-text_es = "La carta de Caridad volvió a Cuba en la lancha, seca en su nailon. Nadie la abrió. Caridad tampoco: la puso con las otras."
-text_en = "Caridad's letter came back to Cuba on the patrol boat, dry in its plastic. Nobody opened it. Neither did Caridad: she put it with the others."
+text_es = "La carta de Caridad volvió a Cuba en la lancha, seca en su nailon. Nadie la abrió. Caridad tampoco: revisó que al sobre no le faltara un acento y la puso con las otras."
+text_en = "Caridad's letter came back to Cuba on the patrol boat, dry in its plastic. Nobody opened it. Neither did Caridad: she checked the envelope for a missing accent and put it with the others."
 emotion = 2
 
 [sub_resource type="Resource" id="State_40_ending_letter_devuelto"]
@@ -832,8 +832,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_lamp_unke
 script = ExtResource("3_line")
 id = &"caridad_ending_lamp_unkept_devuelto"
 speaker_id = &"narrator"
-text_es = "De regreso, la lancha pasó frente al faro prendido, con la casa vacía. En la cubierta nadie habló hasta que la luz quedó atrás."
-text_en = "On the way back the patrol boat went by the lit lighthouse and its empty house. Nobody on deck spoke until the light was behind them."
+text_es = "De regreso, la lancha pasó frente al faro prendido, con la casa vacía. En la cubierta to' el mundo se enderezó, como cuando entra la maestra al aula."
+text_en = "On the way back the patrol boat went by the lit lighthouse and its empty house. Everyone on deck sat up straight, the way a class does when the teacher walks in."
 emotion = 2
 
 [sub_resource type="Resource" id="State_42_ending_lamp_unkept_devuelto"]
@@ -845,8 +845,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_ending_lamp_unke
 script = ExtResource("3_line")
 id = &"caridad_ending_letter_found"
 speaker_id = &"narrator"
-text_es = "En Hialeah llegó una carta de una hermana muerta a un hermano muerto. Una vecina la puso en la tumba, con una piedra encima, pa' que no se volara."
-text_en = "In Hialeah, a letter came from a dead sister to a dead brother. A neighbor laid it on the grave with a stone on top, so it wouldn't blow away."
+text_es = "En Hialeah, una vecina puso la carta de Caridad en la tumba de Octavio, con una piedra encima. Dondequiera que 'tén los dos, ya ella le 'tá corrigiendo la respuesta."
+text_en = "In Hialeah, a neighbor laid Caridad's letter on Octavio's grave, with a stone on top. Wherever the two of them are, she's already correcting his reply."
 emotion = 7
 
 [sub_resource type="Resource" id="State_43_ending_letter_found"]

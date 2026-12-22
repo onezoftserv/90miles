@@ -29,8 +29,11 @@ func _init() -> void:
 func _ready() -> void:
 	# el-rebote: the swinger lunges into the swing (a stretch on its drawn body).
 	var look := get_parent().get_node_or_null(^"Look") if get_parent() != null else null
+	# la-gente-se-mueve: a miss has nobody to point at, so it goes the way the body is drawn facing.
+	if direction == Vector2.ZERO:
+		direction = look.call(&"facing_way") as Vector2 if look != null and look.has_method(&"facing_way") else Vector2.DOWN
 	if look != null and look.has_method(&"bounce_swing"):
-		look.call(&"bounce_swing")
+		look.call(&"bounce_swing", direction.normalized())
 
 
 func _process(delta: float) -> void:

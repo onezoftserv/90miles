@@ -194,7 +194,7 @@ func test_when_he_dies_his_card_is_on_the_chair() -> void:
 	var texts: Array[String] = []
 	for page: Dictionary in pair.ending_pages:
 		texts.append(page["text"])
-	assert_true(texts.has("En la silla vacía hay una tarjeta de internet, raspada y sin usar. El Chino siempre guardaba una pa' cuando llegara."), "his empty chair")
+	assert_true(texts.has("En la silla vacía hay una tarjeta de internet, raspada y sin usar. El Chino siempre guardaba una pa' cuando llegara. Nadie la coge: seguro que la cobra."), "his empty chair")
 
 
 func test_a_raft_launched_far_from_him_leaves_him_behind() -> void:

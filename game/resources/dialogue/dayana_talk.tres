@@ -358,8 +358,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_ending_table")])
 script = ExtResource("3_line")
 id = &"dayana_ending_calls"
 speaker_id = &"narrator"
-text_es = "Dayana pide un teléfono prestado y hace primero la llamada mala. Las buenas las deja pa'l final, pa' que la voz le aguante."
-text_en = "Dayana borrows a phone and makes the bad call first. She saves the good ones for last, so her voice will hold."
+text_es = "Dayana pide un teléfono prestado y hace primero la llamada mala, sentá y sin apuro. En las buenas grita tanto que ni falta le hacía el teléfono."
+text_en = "Dayana borrows a phone and makes the bad call first, sitting down and taking her time. On the good ones she shouts so loud she hardly needs the phone."
 
 [sub_resource type="Resource" id="State_ending_calls"]
 script = ExtResource("2_state")

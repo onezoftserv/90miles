@@ -28,6 +28,11 @@ const TILE_SIZE: float = 16.0
 const REST_BED: int = 3
 ## el-domino: `rest_state` of a player at the dominoes table (RestKeeper.State.DOMINO, by value too).
 const REST_TABLE: int = 4
+## la-gente-se-mueve: `rest_state` of a player asleep where they sat down: a siesta, the night, the wait in
+## the shade (RestKeeper.State.SIESTA, SLEEP and WAIT, by value too).
+const REST_SIESTA: int = 1
+const REST_SLEEP: int = 2
+const REST_WAIT: int = 5
 ## la-piedra: no step of the body's own this frame (down, captive or dragged).
 const NO_STEP: Vector2i = Vector2i(-(1 << 20), -(1 << 20))
 ## el-bote: a remainder laid at the feet is drawn dropping from the hands, this far up.

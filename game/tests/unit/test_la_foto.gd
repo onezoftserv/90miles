@@ -16,15 +16,15 @@ const FAVOUR: StringName = &"ramon_la_foto"
 const NASA: StringName = &"ramon_la_nasa"
 const KNOT: StringName = &"nudo_pescador"
 const FIRST_LINE_ES: String = "Rolandito. Mira cómo se ríe, el muy sinvergüenza. Nunca se quiso retratar serio."
-const BEACH_ES: String = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano, mirando pa' la carretera, por si acaso."
-const PIER_ES: String = "En el muelle Ramón le enseña la foto a to' el que pasa: «Rolandito. Flaco así. De Cojímar». Alguien dice que a lo mejor."
-const CHAIR_ES: String = "En la silla de Ramón alguien puso la foto de un muchacho flaco riéndose en una balsa azul. Nadie sabe quién es. Nosotros sí."
-const LEFT_ES: String = "Ramón se quedó en el último cayo con su foto. Seguro que 'tá ahí todavía, preguntándole al mar."
+const BEACH_ES: String = "Ramón se queda en la orilla con los pies en el agua y la foto en la mano. Al rato ya le preguntó a tres carros, a un cartero y a un perro."
+const PIER_ES: String = "En el muelle Ramón le enseña la foto a to' el que pasa. Uno dice que a lo mejor: en una pizzería hay un flaco así, que come más de lo que vende."
+const CHAIR_ES: String = "En la silla de Ramón 'tá la foto de un muchacho flaco riéndose en una balsa azul. Se ríe tanto que da pena 'tar triste al lao."
+const LEFT_ES: String = "Ramón se quedó en el último cayo con su foto. Seguro que 'tá ahí todavía, preguntándole al mar, y ya el mar le saca el cuerpo."
 const DECK_ES: String = "Al guardacostas Ramón no tiene que presentarse. «Otra vez tú, viejo». «Otra vez yo». Y le enseña la foto, por si acaso."
 const BOAT_ES: String = "En el muelle alguien pregunta si es verdad que un viejo de Cojímar nos llevó un tramo en su bote. Es verdad. Él viró pa'trás, a seguir buscando."
 ## The plain pages each slot sits after.
 const NINO_FIRST_ES: String = "Yunior es el primero en pisar la arena. Se vira pa' contar con los dedos, como le enseñaron en la escuela."
-const DEVUELTO_DECK_ES: String = "La cubierta del guardacostas huele a gasoil y a café recalentado."
+const DEVUELTO_DECK_ES: String = "La cubierta del guardacostas huele a gasoil y a café recalentado. Por lo menos no es de chícharo."
 ## A landing card's page is read in one go: Ramón's ending lines stay this short.
 const PAGE_CHARS: int = 160
 

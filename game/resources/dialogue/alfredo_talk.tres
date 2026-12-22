@@ -37,16 +37,16 @@ ref_id = &"apagado"
 script = ExtResource("3_line")
 id = &"alfredo_greet_dark_1"
 speaker_id = &"alfredo"
-text_es = "Doctor Alfredo Pérez, a sus órdenes. Si buscas a la maestra, llegas tarde. Yo también llegué tarde."
-text_en = "Doctor Alfredo Pérez, at your service. If you're looking for the teacher, you're late. So was I."
+text_es = "Doctor Alfredo Pérez, a sus órdenes. Si buscas a la maestra, llegas tarde. Yo también llegué tarde, y con una maestra eso va pa'l expediente."
+text_en = "Doctor Alfredo Pérez, at your service. If you're looking for the teacher, you're late. So was I, and with a teacher that goes on your record."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_alfredo_greet_dark_2"]
 script = ExtResource("3_line")
 id = &"alfredo_greet_dark_2"
 speaker_id = &"alfredo"
-text_es = "La encontré en su cama, man, con los espejuelos puestos y el libro abierto. El corazón. La enterré allá atrás, mirando pa'l norte."
-text_en = "I found her in her bed, man, glasses on and the book open. Her heart. I buried her out back, facing north."
+text_es = "La encontré en su cama, man, con los espejuelos puestos y el lápiz rojo en la mano. El corazón. La enterré allá atrás, mirando pa'l norte y bien derechita, que si no, me regaña."
+text_en = "I found her in her bed, man, glasses on and the red pencil in her hand. Her heart. I buried her out back, facing north, nice and straight, or I'd never hear the end of it."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_alfredo_greet_dark_3"]
@@ -314,8 +314,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_pier_1"),
 script = ExtResource("3_line")
 id = &"alfredo_ending_chair_1"
 speaker_id = &"narrator"
-text_es = "En la silla vacía, el maletín del doctor, abierto. Adentro, un pomo de pastillas vencidas con la etiqueta en inglés y una estampita de la Caridad."
-text_en = "On the empty chair, the doctor's bag, open. Inside, a bottle of expired pills with the label in English and a holy card of the Virgencita."
+text_es = "En la silla vacía, el maletín del doctor, abierto: un pomo de pastillas vencidas, una estampita de la Caridad y un mazo de tarjetas de su consulta. En Hialeah, claro."
+text_en = "On the empty chair, the doctor's bag, open: a bottle of expired pills, a holy card of the Virgencita and a stack of business cards for his practice. In Hialeah, of course."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_chair"]
@@ -327,8 +327,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_chair_1")
 script = ExtResource("3_line")
 id = &"alfredo_ending_stayed_behind_1"
 speaker_id = &"narrator"
-text_es = "Alguien dice «en Hialeah» sin darse cuenta, y se queda callado. El doctor se quedó atrás, con su maletín y sus tres pastillas."
-text_en = "Someone says \"in Hialeah\" without thinking, and goes quiet. The doctor stayed behind, with his bag and his three pills."
+text_es = "Alguien dice «en Hialeah» sin darse cuenta, y to's se echan a reír: eso se pega. El doctor se quedó atrás, con su maletín y sus tres pastillas, explicándole Hialeah a un cangrejo."
+text_en = "Someone says \"in Hialeah\" without thinking, and everybody laughs: it's catching. The doctor stayed behind with his bag and his three pills, explaining Hialeah to a crab."
 emotion = 2
 
 [sub_resource type="Resource" id="State_ending_stayed_behind"]
@@ -438,8 +438,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_ending_beach_kid
 script = ExtResource("3_line")
 id = &"alfredo_ending_alone"
 speaker_id = &"narrator"
-text_es = "La muchacha de la caja es de Hialeah. Vas a decirle que conociste a un doctor de allá, y no te sale."
-text_en = "The girl at the register is from Hialeah. You start to tell her you knew a doctor from there, and it won't come out."
+text_es = "La muchacha de la caja es de Hialeah. Le dices que conociste a un doctor de allá. «¿Y quién no?», te contesta."
+text_en = "The girl at the register is from Hialeah. You tell her you met a doctor from there. \"Who hasn't?\" she says."
 
 [sub_resource type="Resource" id="State_ending_alone"]
 script = ExtResource("2_state")

@@ -14,6 +14,7 @@ var pose: PlayerPose.Pose = PlayerPose.Pose.STANDING
 var _art: BodyArt = null
 var _composed: ComposedLook = null
 var _composed_slot: int = -1
+var _composed_pinta: String = ""
 
 
 func _ready() -> void:
@@ -40,14 +41,16 @@ func head_anchor_y() -> float:
 	return float(composed_look().head_anchor(PlayerPose.family(_pose_now())))
 
 
-## The composed look of the body's slot, kept until the slot changes: the anchor is read every frame
+## The composed look of the body's slot and pinta, kept until either changes: the anchor is read every frame
 ## by the name tag, the speech bubble and the prompt, and composing builds a catalog.
 func composed_look() -> ComposedLook:
 	var body := get_parent() as PlayerBody
 	var slot: int = body.look_slot if body != null else 0
-	if _composed == null or slot != _composed_slot:
-		_composed = LookComposer.compose(_body_art().look_for_slot(slot))
+	var pinta: String = body.pinta if body != null else ""
+	if _composed == null or slot != _composed_slot or pinta != _composed_pinta:
+		_composed = LookComposer.compose(Pinta.apply(_body_art().look_for_slot(slot), pinta))
 		_composed_slot = slot
+		_composed_pinta = pinta
 	return _composed
 
 
@@ -58,7 +61,18 @@ func _pose_now() -> PlayerPose.Pose:
 	var meters := body.get_node_or_null(^"SurvivalMeters") as SurvivalMeters
 	var dead: bool = meters != null and meters.dead
 	# Whether the body moves does not change the head's family (standing and walking share it).
-	return PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, false)
+	return PlayerPose.pick(body.movement_state, body.stealth_state, body.downed, dead, false, seat_of(body))
+
+
+## la-gente-se-mueve D5: whether `body` sits or sleeps where it is, from the states every peer has: tied to
+## the raft or at the dominoes it sits, in a nap or asleep out of a bed it sleeps.
+static func seat_of(body: PlayerBody) -> PlayerPose.Seat:
+	match body.rest_state:
+		PlayerBody.REST_SIESTA, PlayerBody.REST_SLEEP, PlayerBody.REST_WAIT:
+			return PlayerPose.Seat.SLEEPS
+		PlayerBody.REST_TABLE:
+			return PlayerPose.Seat.SITS
+	return PlayerPose.Seat.SITS if body.pinned and not body.gripped else PlayerPose.Seat.NONE
 
 
 func _body_art() -> BodyArt:
