@@ -120,10 +120,13 @@ func _behind_trees() -> Array[Node2D]:
 	return found.slice(0, POINTS)
 
 
-## Whether a tall piece standing in front of `cell` can cover what stands on it.
+## Whether a tall piece standing in front of `cell` can cover what stands on it. A crown four cells wide
+## still covers half of whoever stands two cells to the side, so this looks one cell further than the
+## rule that keeps the trees apart from things.
 func is_covered(cell: Vector2i) -> bool:
+	var side: int = GrowthRule.COVER_SIDE + 1
 	for y: int in range(0, GrowthRule.COVER_ROWS + 1):
-		for x: int in range(-GrowthRule.COVER_SIDE, GrowthRule.COVER_SIDE + 1):
+		for x: int in range(-side, side + 1):
 			var at: Vector2i = cell + Vector2i(x, y)
 			if _drawn.growth.get(at, Vector3i.ZERO).z > 0 and not cut_cells.has(at):
 				return true
