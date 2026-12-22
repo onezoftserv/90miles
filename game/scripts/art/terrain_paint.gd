@@ -386,14 +386,14 @@ static func _pebble_side(cell: Vector2i, terrain: GridTerrain, tide_pools: Array
 ## as shaded, so the shade is whole up to the roof line instead of fading at the posts.
 static func hut_shade_tile(cell: Vector2i, terrain: GridTerrain) -> Vector2i:
 	var depth: int = 0
-	while terrain.is_roofed(cell - Vector2i(0, depth + 1)):
+	while terrain.shaded.has(cell - Vector2i(0, depth + 1)):
 		depth += 1
 	var mask: int = 0
 	for corner: int in TerrainArt.CORNER_CELLS:
 		var whole: bool = true
 		for offset: Vector2i in TerrainArt.CORNER_CELLS[corner]:
 			var near: Vector2i = cell + offset
-			whole = whole and (terrain.is_roofed(near) or terrain.is_roofed(near + Vector2i.DOWN))
+			whole = whole and (terrain.shaded.has(near) or terrain.shaded.has(near + Vector2i.DOWN))
 		if whole:
 			mask |= corner
 	@warning_ignore("integer_division")
@@ -406,7 +406,7 @@ static func shade_mask(cell: Vector2i, terrain: GridTerrain) -> int:
 	for corner: int in TerrainArt.CORNER_CELLS:
 		var whole: bool = true
 		for offset: Vector2i in TerrainArt.CORNER_CELLS[corner]:
-			whole = whole and terrain.is_roofed(cell + offset)
+			whole = whole and terrain.shaded.has(cell + offset)
 		if whole:
 			mask |= corner
 	return mask

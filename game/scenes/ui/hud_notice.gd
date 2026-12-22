@@ -27,6 +27,9 @@ const POP_STEP_S: float = 1.0 / 30.0
 const FADE_S: float = 0.3
 ## The row's place, as the scene lays it out.
 const ROW_Y: float = 306.0
+## la-ficha-en-grande: how far the row stands over that with large letters, for the taller item line
+## under it.
+const LARGE_RISE_PX: float = 8.0
 ## letra-entera: the glyphs one row holds (400 px of 8 px glyphs) and the most rows a line takes.
 const GLYPHS: int = 50
 const ROWS_MAX: int = 2
@@ -232,7 +235,7 @@ func _place() -> void:
 	var dy: float = pop_px()
 	# letra-entera: a second row grows the window up, keeping its bottom where one row's is.
 	var tall: float = Letra.row_px() * _rows
-	var grow: float = tall - HudStyle.ROW_PX
+	var grow: float = tall - HudStyle.ROW_PX + (LARGE_RISE_PX if Letra.is_large() else 0.0)
 	panel.position.y = ROW_Y - grow + dy
 	line.position.y = ROW_Y - grow + dy
 	panel.size.y = tall

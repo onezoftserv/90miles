@@ -41,6 +41,8 @@ const BOTTOM_MARGIN: float = 4.0
 const LINE_HEIGHT: float = 10.0
 ## The item line's top sits this far above the slots' top edge.
 const LINE_RISE: float = 12.0
+## With large letters it stands this much closer to them.
+const LARGE_LINE_DROP: float = 1.0
 ## The item line's width over the 12 slots: 12 × 26 + 11 × 2 = 334 px.
 const LINE_WIDTH_PX: float = 12.0 * StripSlot.SIZE.x + 11.0 * SLOT_GAP
 ## Glyphs of the HUD's font that fit the item line: 41.
@@ -103,6 +105,9 @@ var _use_timer: PressTimer = PressTimer.new()
 # The use button is down and this press was already taken (started, refused, cancelled or done):
 # nothing more happens until it is let go.
 var _use_latched: bool = false
+var _use_press: PressLatch = PressLatch.new()
+var _give_press: PressLatch = PressLatch.new()
+var _card_press: PressLatch = PressLatch.new()
 # The use being held, with its slot and that slot's item when the hold began; null for none.
 var _use_plan: UsePlan = null
 var _use_slot: int = -1
@@ -331,8 +336,9 @@ func _process(delta: float) -> void:
 		_cancel_use()
 		_cancel_give()
 		# A press made now is taken: it does nothing once the strip shows again.
-		_use_latched = Input.is_action_pressed(USE_ACTION)
-		_give_latched = _give_pressed()
+		_use_latched = _use_press.follow(Input.is_action_pressed(USE_ACTION))
+		_card_press.let_go()
+		_give_latched = _give_press.follow(_give_pressed())
 		_hide_card()
 		return
 	visible = true
@@ -475,11 +481,23 @@ func _has_body() -> bool:
 	return is_instance_valid(body)
 
 
+# sin-apretar: the use button's hold, which one press keeps while a use fills.
+func _use_down() -> bool:
+	return _use_press.read(PlayerInput.one_press, Input.is_action_pressed(USE_ACTION), _use_plan != null)
+
+
+# sin-apretar: the card button's hold; one press keeps the card open until the next, while there is
+# something to read about.
+func _card_down(holds_item: bool) -> bool:
+	var down: bool = InputMap.has_action(CARD_ACTION) and Input.is_action_pressed(CARD_ACTION)
+	return _card_press.read(PlayerInput.one_press, down, holds_item and accepts_input())
+
+
 # One frame of the use button: a fresh press picks and checks the use, a held one times it.
 func _update_use(delta: float) -> void:
-	if not Input.is_action_pressed(USE_ACTION):
+	if not _use_down():
 		# dicho-a-tiempo: a use let go almost at once was a tap: say that it is held.
-		if _use_plan != null and _use_timer.running and _use_timer.elapsed_s < InteractPrompt.TAP_S:
+		if not PlayerInput.one_press and _use_plan != null and _use_timer.running and _use_timer.elapsed_s < InteractPrompt.TAP_S:
 			notice.show_line(text.line(&"hold_it", _locale()) % _use_key)
 		_use_latched = false
 		_cancel_use()
@@ -562,7 +580,7 @@ func give_receiver() -> PlayerBody:
 # host. Letting go, changing the selection or the slot's item, the teammate leaving reach, or a
 # use under way cancels. One press makes at most one hand-over.
 func _update_give(delta: float) -> void:
-	if not _give_pressed():
+	if not _give_press.read(PlayerInput.one_press, _give_pressed(), _give_slot >= 0):
 		_give_latched = false
 		_cancel_give()
 		return
@@ -710,7 +728,8 @@ func _update_card() -> void:
 		return
 	var holds_item: bool = ItemUser.item_at(body, selected) != null
 	_show_card_hint(holds_item)
-	if not holds_item or not InputMap.has_action(CARD_ACTION) or not Input.is_action_pressed(CARD_ACTION) or not accepts_input():
+	var wanted: bool = _card_down(holds_item)
+	if not holds_item or not wanted or not accepts_input():
 		_hide_card()
 		return
 	var held := body.inventory.slots[selected]
@@ -718,6 +737,7 @@ func _update_card() -> void:
 	var inputs: Array = [selected, held.item_id, held.count, held.uses_left, _locale(), body.inventory.tuning.weight_limit, floori(ItemCardText.spoil_left(held, card_tuning) / 10.0)]
 	# fruta-roja: an open card of an unknown plant turns into the whole card once it is named.
 	inputs.append(PlantLooks.hides(ItemUser.item_at(body, selected), body))
+	inputs.append(Letra.size)
 	inputs.append_array(_dimming_inputs())
 	if card.visible and inputs == _card_inputs:
 		return
@@ -783,9 +803,7 @@ func _layout() -> void:
 	for i: int in _views.size():
 		_views[i].position = row.position + Vector2(i * (StripSlot.SIZE.x + SLOT_GAP), 0.0)
 	_place(panel, row)
-	var line_rect := Rect2(row.position.x, row.position.y - LINE_RISE, row.size.x, LINE_HEIGHT)
-	_place(item_line_panel, line_rect)
-	_place(item_line, line_rect)
+	_place_line()
 	var weight_rect := Rect2(row.end.x + WEIGHT_GAP, row.position.y + WEIGHT_DROP, WEIGHT_WIDTH, LINE_HEIGHT)
 	_place(weight_panel, weight_rect)
 	_place(weight_label, weight_rect)
@@ -793,6 +811,16 @@ func _layout() -> void:
 		var hint_rect := Rect2(weight_rect.position.x, row.position.y - HINT_RISE, WEIGHT_WIDTH, LINE_HEIGHT)
 		_place(card_hint_panel, hint_rect)
 		_place(card_hint, hint_rect)
+
+
+# The item line over the slots, as tall as its letters (la-ficha-en-grande).
+func _place_line() -> void:
+	var row := strip_rect()
+	var tall: float = Letra.row_px()
+	var line_rect := Rect2(row.position.x, row.position.y - LINE_RISE - (tall - LINE_HEIGHT) + (LARGE_LINE_DROP if Letra.is_large() else 0.0), row.size.x, tall)
+	Letra.dress(item_line)
+	_place(item_line_panel, line_rect)
+	_place(item_line, line_rect)
 
 
 func _place(control: Control, rect: Rect2) -> void:
@@ -862,11 +890,18 @@ func _show_line() -> void:
 			if not stays.is_empty():
 				effects = stays
 		# salpreso (inventory-hud "Freshness on the item line"): "Pescado crudo (pasado)".
-		line = item_line_text(Spoilage.label(PlantLooks.shown_name(item, body, locale), Spoilage.state_at(body, selected), text, locale), _use_key, verb, teammate)
+		var shown_name: String = Spoilage.label(PlantLooks.shown_name(item, body, locale), Spoilage.state_at(body, selected), text, locale)
 		# coop-hands "Hand-over": the give key, while a teammate stands in reach (never solo).
 		var to := give_receiver() if not at_sea() else null
-		if to != null:
-			line = with_give(line, _give_key, text.line(&"give", locale), session.player_name(session.peer_of(to)))
+		var receiver: String = session.player_name(session.peer_of(to)) if to != null else ""
+		# la-ficha-en-grande: large letters are not all as wide, so the line gives up glyphs until it fits.
+		for glyphs: int in range(LINE_MAX_CHARS, 0, -1):
+			line = item_line_text(shown_name, _use_key, verb, teammate, glyphs)
+			if to != null:
+				line = with_give(line, _give_key, text.line(&"give", locale), receiver, glyphs)
+			if Letra.width_px(line) <= LINE_WIDTH_PX:
+				break
+	_place_line()
 	if item_line.text != line:
 		item_line.text = line
 	item_line.visible = not line.is_empty()

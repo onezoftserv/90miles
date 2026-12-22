@@ -9,6 +9,7 @@ signal connect_requested(address: String, port: int)
 signal back_requested
 
 const CONNECTING: String = "Conectando…"
+const ASKS: String = "IP del anfitrión"
 const FAILED: String = "No se pudo conectar."
 ## What to fix in a typed address, by NetPeers.Slip.
 const SLIPS: Dictionary[int, String] = {
@@ -37,7 +38,20 @@ func _ready() -> void:
 	connect_button.pressed.connect(_try)
 	address_field.text_submitted.connect(func(_text: String) -> void: _try())
 	back_button.pressed.connect(back_requested.emit)
+	PadKeyboard.serve(address_field, PadKeyboard.Kind.ADDRESS, ASKS)
+	address_field.select_all_on_focus = true
 	address_field.grab_focus()
+
+
+## letras-con-el-mando: the field opens with the address tried last, ready to be written over. With a
+## gamepad "Conectar" is the one under A, since joining the same friend again is what it is mostly for.
+func remember(address: String) -> void:
+	address_field.text = address
+	if address.is_empty():
+		return
+	address_field.select_all()
+	if InputLabels.current == InputLabels.Device.GAMEPAD:
+		connect_button.grab_focus()
 
 
 func _unhandled_input(event: InputEvent) -> void:

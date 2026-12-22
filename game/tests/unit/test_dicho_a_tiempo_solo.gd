@@ -101,6 +101,17 @@ func test_solo_a_tap_after_a_hold_is_no_question() -> void:
 	assert_signal_not_emitted(hud.prompt, "tapped_a_hold", "they have held one before")
 
 
+func test_solo_with_one_press_on_nobody_is_told_to_hold() -> void:
+	_run()
+	body.global_position = _palm().global_position + Vector2(0.0, 6.0)
+	hud.prompt.tick(STEP_S)
+	watch_signals(hud.prompt)
+	PlayerInput.one_press = true
+	_press(2)
+	PlayerInput.one_press = false
+	assert_signal_not_emitted(hud.prompt, "tapped_a_hold", "sin-apretar: one press is all they need")
+
+
 func test_solo_a_tap_on_what_somebody_else_took_is_no_error() -> void:
 	_run()
 	var palm := _palm()

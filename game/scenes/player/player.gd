@@ -80,6 +80,9 @@ var taken: bool = false
 ## A HUD panel holds the interact button (inventory-hud's crafting list, until interact is let go
 ## after it closes): the local intent carries no interact press meanwhile.
 var hud_holds_interact: bool = false
+## sin-apretar: this peer's HUD says so while what the local interact press began still goes on (a hold
+## that fills, a site being built, a drag), so one press of it can stay down (PlayerInput.one_press).
+var hud_keeps_press: bool = false
 ## The run menu is open on this peer in co-op (coop-networking "Pause", run-menu design D2): the
 ## local intent moves, runs and interacts with nothing, and keeps the last intent's crouch.
 var menu_holds_input: bool = false

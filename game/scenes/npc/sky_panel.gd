@@ -39,6 +39,13 @@ var tuning: LeccionTuning = LeccionTuning.standard()
 func _init() -> void:
 	super()
 	name = "SkyPanel"
+	view.position = WINDOW.position + SKY_AT
+	view.size = tuning.sky_size
+	add_child(view)
+
+
+# Its rows fit under the sky and keep their size.
+func _lay_out() -> void:
 	_panel.position = WINDOW.position
 	_panel.size = WINDOW.size
 	var rows_top: float = WINDOW.position.y + SKY_AT.y + tuning.sky_size.y + ROW_GAP_PX
@@ -47,9 +54,6 @@ func _init() -> void:
 		row.visible = index < ROWS
 		row.position = Vector2(WINDOW.position.x + PADDING.x, rows_top + LINE_HEIGHT * index)
 		row.size = Vector2(WINDOW.size.x - 2.0 * PADDING.x, LINE_HEIGHT)
-	view.position = WINDOW.position + SKY_AT
-	view.size = tuning.sky_size
-	add_child(view)
 
 
 func panel_rect() -> Rect2:

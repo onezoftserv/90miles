@@ -92,6 +92,8 @@ var squall_forecast: SquallForecast
 var norte_watch: NorteWatch
 ## vuelve-a-entrar: a client's word that the host has gone silent, on the notice row.
 var host_watch: HostWatch
+## amigo-sin-senal: the word that a teammate's signal went or came back, on the notice row.
+var friend_watch: FriendWatch
 ## las-noventa-millas: the local player tells the final bar going under; the weather window reads it.
 var flood_watch: FloodWatch
 ## el-hoyo-azul: the party's dives into a hole and the prize they raise, on the notice row.
@@ -176,6 +178,8 @@ var _staged_alpha: Dictionary[CanvasItem, float] = {}
 @onready var teammate_pointers: TeammatePointers = $TeammatePointers
 ## meter-voices: the lines players say when a meter of theirs runs low.
 var meter_voices: MeterVoices = null
+## sonidos-por-escrito: what is heard, in writing, for a player who asked for it.
+var written_sounds: WrittenSounds = null
 ## el-humito: the smoke of the people inland this peer's player has not met.
 var smoke: SmokeSigns = null
 ## companion-badge: a badge per NPC travelling with the party, under the raft chip.
@@ -218,14 +222,16 @@ static func phase_name(climate: ClimateState, locale: String = Habla.locale) -> 
 	return HudText.load_default().clock_word(key, locale)
 
 
-## "Muerto", "Desconectado", "Caído" or "" for a teammate.
-static func state_word(player: PlayerBody, dropped: bool) -> String:
+## "Muerto", "Desconectado", "Caído", "Sin señal" or "" for a teammate, the first that applies.
+static func state_word(player: PlayerBody, dropped: bool, silent: bool = false) -> String:
 	if player.meters.dead:
 		return "Muerto"
 	if dropped:
 		return "Desconectado"
 	if player.downed:
 		return "Caído"
+	if silent:
+		return TeammateBlock.SILENT_WORD
 	return ""
 
 
@@ -267,6 +273,9 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	meter_voices.name = &"MeterVoices"
 	add_child(meter_voices)
 	meter_voices.bind(session)
+	written_sounds = WrittenSounds.new()
+	add_child(written_sounds)
+	move_child(written_sounds, strip.get_index())
 	floats.locale = CoopSession.locale_of(session)
 	floats.bind(session)
 	# el-humito: the smoke of the people inland, at the view's edge.
@@ -317,6 +326,10 @@ func bind(run_session: CoopSession, local_peer_id: int, is_solo: bool) -> void:
 	host_watch = HostWatch.new()
 	add_child(host_watch)
 	host_watch.bind(session, local_peer_id, notice)
+	# amigo-sin-senal: and everyone when a teammate does.
+	friend_watch = FriendWatch.new()
+	add_child(friend_watch)
+	friend_watch.bind(session, local_peer_id, notice)
 	# las-noventa-millas: the local player tells the last tide taking the final bar.
 	flood_watch = FloodWatch.new()
 	add_child(flood_watch)
@@ -728,6 +741,8 @@ func refresh() -> void:
 	# en-alta-mar: while a cutter bears down its warning is the one thing to read.
 	if meter_voices != null:
 		meter_voices.held = screen_shown or cutter_bears_down()
+	if written_sounds != null:
+		written_sounds.held = screen_shown
 	refresh_weather()
 	refresh_watching()
 	_refresh_fall(locale)
@@ -748,7 +763,7 @@ func refresh() -> void:
 		_teammates.add_child(TEAMMATE_SCENE.instantiate())
 	for i: int in others.size():
 		var player := session.body(others[i])
-		var state := state_word(player, session.is_dropped(others[i]))
+		var state := state_word(player, session.is_dropped(others[i]), session.is_silent(others[i]))
 		var block := _teammates.get_child(i) as TeammateBlock
 		block.show_teammate(session.player_name(others[i]), player.meters.health, state, player.look_slot)
 		# Thirst is already replicated to every peer (player.tscn's synchronizer): nothing new is sent.

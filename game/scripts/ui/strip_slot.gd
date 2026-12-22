@@ -53,6 +53,12 @@ const CURE_ALPHA_LOW: float = 0.25
 const CURE_ALPHA_HIGH: float = 1.0
 const CURE_ALPHA_STEADY: float = 0.8
 const CURE_WIDTH: float = 1.0
+## lo-pasao-se-ve: marks told by their shape, over the icon, for whoever cannot tell the colours apart. A
+## smell rises from food that has turned, one wisp from pasado and two from podrido, its right end at
+## SMELL_AT; a cure carries a small cross in the corner a worn item's mark has (nothing worn cures).
+const SMELL_AT: Vector2 = Vector2(24.0, 2.0)
+const SMELL: Array[Vector2] = [Vector2(1.0, 0.0), Vector2(0.0, 1.0), Vector2(1.0, 2.0), Vector2(0.0, 3.0), Vector2(1.0, 4.0), Vector2(0.0, 5.0)]
+const SMELL_STEP_PX: float = 4.0
 
 var selected: bool = false
 ## The use button would refuse this slot's use now.
@@ -63,6 +69,8 @@ var ring: float = 0.0
 var worn: bool = false
 ## la-cura: whether the item cures a status the player has now (the strip sets it).
 var cure: bool = false
+## salpreso: how the food shown is (FRESH for anything that never spoils).
+var food: Spoilage.State = Spoilage.State.FRESH
 ## The key's text shows here only while the slot is selected; the count's always.
 var key_label: Label = _label(KEY_RECT, HORIZONTAL_ALIGNMENT_LEFT)
 var name_label: Label = _label(NAME_RECT, HORIZONTAL_ALIGNMENT_CENTER)
@@ -70,6 +78,7 @@ var count_label: Label = _label(COUNT_RECT, HORIZONTAL_ALIGNMENT_RIGHT)
 var icon: TextureRect = TextureRect.new()
 var count_digits: HudDigits = HudDigits.new()
 var key_digits: HudDigits = HudDigits.new()
+var _marks: Control = Control.new()
 # The slot's key, shown only while selected.
 var _key: String = ""
 var _last_use: bool = false
@@ -111,7 +120,9 @@ func _init() -> void:
 	count_digits.right_aligned = true
 	count_digits.anchor = COUNT_END
 	key_digits.anchor = KEY_AT
-	for child: Control in [icon, name_label, count_label, key_label, count_digits, key_digits]:
+	_marks.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_marks.draw.connect(_draw_marks)
+	for child: Control in [icon, name_label, _marks, count_label, key_label, count_digits, key_digits]:
 		add_child(child)
 	set_process(false)
 
@@ -134,12 +145,12 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 		name_label.text = ""
 		count_label.text = ""
 		_last_use = false
+		_set_food(Spoilage.State.FRESH)
 	else:
 		var sprite: Texture2D = look.sprite if look != null else item.sprite
 		icon.texture = sprite
 		icon.visible = sprite != null
-		# salpreso: food that has turned shows it on its icon (drawing only).
-		icon.modulate = SPOIL_TINTS[Spoilage.state(item, held)]
+		_set_food(Spoilage.state(item, held))
 		var shown: String = look.get_display_name(locale) if look != null else item.get_display_name(locale)
 		name_label.text = "" if sprite != null else shown.left(LETTERS)
 		count_label.text = count_text(held.count, item.durability, held.uses_left)
@@ -204,6 +215,7 @@ func set_cure(value: bool) -> void:
 	_cure_s = 0.0
 	set_process(_needs_process())
 	queue_redraw()
+	_marks.queue_redraw()
 
 
 ## la-cura: the frame's alpha `t` seconds into a pulse: dimmest at 0, brightest half a period in.
@@ -233,12 +245,25 @@ func set_selected(value: bool) -> void:
 	_show_key()
 
 
-## Dims (true) or lights the slot's contents; the well stays as it is.
+## Dims (true) or lights the slot's contents; the well and its marks stay as they are.
 func set_dimmed(value: bool) -> void:
 	dimmed = value
-	var tint: Color = DIM if value else Color.WHITE
-	for part: CanvasItem in [icon, name_label, count_digits, key_digits]:
-		part.modulate = tint
+	for part: CanvasItem in [name_label, count_digits, key_digits]:
+		part.modulate = DIM if value else Color.WHITE
+	_tint_icon()
+
+
+# salpreso: food that has turned shows it on its icon and by its smell (drawing only).
+func _set_food(state: Spoilage.State) -> void:
+	if state != food:
+		food = state
+		_marks.queue_redraw()
+	_tint_icon()
+
+
+# The icon wears both: the food's tint, and the dimming of a use that would be refused.
+func _tint_icon() -> void:
+	icon.modulate = SPOIL_TINTS[food] * (DIM if dimmed else Color.WHITE)
 
 
 ## Whether the count shows in the orange of a tool's last use.
@@ -266,6 +291,26 @@ func _draw() -> void:
 		return
 	var start: float = -PI / 2.0
 	draw_arc(RING_CENTER, RING_RADIUS, start, start + TAU * ring, RING_POINTS, RING_COLOR, RING_WIDTH)
+
+
+## How many wisps rise from the food shown: none, 1 (pasado) or 2 (podrido).
+func smells() -> int:
+	return int(food)
+
+
+func _draw_marks() -> void:
+	for wisp: int in smells():
+		var at := SMELL_AT - Vector2(2.0 + wisp * SMELL_STEP_PX, 0.0)
+		for dot: Vector2 in SMELL:
+			_marks.draw_rect(Rect2(at + dot, Vector2.ONE).grow(1.0), HudStyle.OUTLINE)
+		for dot: Vector2 in SMELL:
+			_marks.draw_rect(Rect2(at + dot, Vector2.ONE), HudStyle.CREAM)
+	if cure:
+		var middle: Vector2 = WORN_RECT.get_center().floor()
+		for arm: Vector2 in [Vector2(5.0, 1.0), Vector2(1.0, 5.0)]:
+			_marks.draw_rect(Rect2(middle - (arm / 2.0).floor(), arm).grow(1.0), HudStyle.OUTLINE)
+		for arm: Vector2 in [Vector2(5.0, 1.0), Vector2(1.0, 5.0)]:
+			_marks.draw_rect(Rect2(middle - (arm / 2.0).floor(), arm), CURE_COLOR)
 
 
 func _gui_input(event: InputEvent) -> void:

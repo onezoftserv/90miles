@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/creature_data.gd" id="1_creature"]
 [ext_resource type="Script" path="res://scripts/data/creature_spawn_rule_data.gd" id="2_rule"]
+[ext_resource type="Script" path="res://scripts/data/creature_counter_data.gd" id="3_counter"]
 [ext_resource type="SpriteFrames" path="res://assets/art/creatures/aguaviva_frames.tres" id="9_frames"]
 
 [sub_resource type="Resource" id="Resource_reef"]
@@ -12,6 +13,13 @@ terrain = Array[int]([1])
 count = Vector2i(1, 2)
 extra_from_stage = 3
 
+[sub_resource type="Resource" id="Resource_sandals"]
+script = ExtResource("3_counter")
+trigger = 4
+item_ids = Array[StringName]([&"sandals"])
+response = 5
+duration_s = -1.0
+
 [resource]
 script = ExtResource("1_creature")
 id = &"aguaviva"
@@ -21,8 +29,8 @@ sight_line_es = "Ese globito azul no es juguete: agua mala, pies pa' fuera."
 sight_line_en = "That blue balloon is no toy: man o' war, feet out of the water."
 description_es = "Un globito azul que flota a la deriva con unos hilos largos por debajo. No persigue a nadie, pero el que lo toca en el agua se queda ardiendo un rato largo y con una sed de madre."
 description_en = "A little blue balloon drifting along with long threads hanging beneath it. It chases nobody, but whoever touches it in the water burns for a long while and gets a hell of a thirst."
-hint_es = "Míralo antes de meterte en la orilla. Con un palo o la lanza lo apartas; con la mano limpia, te pica."
-hint_en = "Look for it before you step into the shallows. A stick or the spear pushes it away; a bare hand gets stung."
+hint_es = "Míralo antes de meterte en la orilla. Con un palo o la lanza lo apartas; con la mano limpia, te pica. En la arena, después de la marea, sigue picando: chancletas o rodéala."
+hint_en = "Look for it before you step into the shallows. A stick or the spear pushes it away; a bare hand gets stung. Left on the sand by the tide it still stings: wear sandals or go round."
 category = 0
 sprite_frames = ExtResource("9_frames")
 health = 2
@@ -37,6 +45,7 @@ visibility = 0
 retreat_time_s = 6.0
 leash_tiles = 6.0
 drifts_with_wind = true
+counters = Array[ExtResource("3_counter")]([SubResource("Resource_sandals")])
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Resource_reef")])
 drawn_shape = &"aguaviva"
 hurt_sound_id = &"hit_fish"

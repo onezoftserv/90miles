@@ -123,7 +123,7 @@ func test_the_lone_player_says_the_dark_house_line_once() -> void:
 	assert_not_null(bubble, "the lone player says it")
 	if bubble != null:
 		assert_eq(bubble.text, LINE_ES)
-		assert_eq(bubble.show_s, VariantWatch.LINE_S)
+		assert_eq(bubble.show_s, VariantWatch.show_s(LINE_ES))
 	# Never again on this island.
 	watch.step(60.0)
 	await wait_physics_frames(10)
