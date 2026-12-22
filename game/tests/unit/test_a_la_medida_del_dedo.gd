@@ -51,13 +51,23 @@ func _frame(screen: Vector2i = WIDE_PHONE) -> PhoneFrame:
 	return frame
 
 
-func _tap(frame: PhoneFrame, at: Vector2) -> void:
+# A fingertip rolls a little between landing and lifting, by `rolls` of the picture's pixels.
+func _tap(frame: PhoneFrame, at: Vector2, rolls: Vector2 = Vector2.ZERO) -> void:
 	for down: bool in [true, false]:
 		var event := InputEventScreenTouch.new()
-		event.position = frame.picture.position + at * frame.fit.scale
+		event.position = frame.picture.position + (at if down else at + rolls) * frame.fit.scale
 		event.pressed = down
 		get_window().push_input(event, true)
 		await _frames(1)
+		if down and rolls != Vector2.ZERO:
+			_drag(frame, at + rolls)
+			await _frames(1)
+
+
+func _drag(frame: PhoneFrame, to: Vector2) -> void:
+	var drag := InputEventScreenDrag.new()
+	drag.position = frame.picture.position + to * frame.fit.scale
+	get_window().push_input(drag, true)
 
 
 func _tap_on(frame: PhoneFrame, button: Button) -> void:
@@ -249,6 +259,137 @@ func test_a_finger_drags_the_list_by_a_button_and_then_a_tap_chooses() -> void:
 	assert_eq(Array(perfil.chosen()), [screen.ids[1]])
 
 
+# A finger's screen, a long profile in it and its list.
+func _recuerdos(frame: PhoneFrame) -> RecuerdosScreen:
+	Input.emulate_touch_from_mouse = true
+	var perfil: Perfil = _long_played(frame)
+	var screen := RECUERDOS_SCENE.instantiate() as RecuerdosScreen
+	frame.shell.screen.add_child(screen)
+	screen.show_profile(perfil)
+	return screen
+
+
+func test_a_tap_beside_a_row_that_rolls_is_still_a_tap() -> void:
+	var frame := _frame()
+	var screen := _recuerdos(frame)
+	await _frames(3)
+	var list := screen.get_node(^"%List").get_parent().get_parent() as ScrollContainer
+	var first: Button = screen.buttons()[0]
+	for above: float in [5.0, 9.0, 13.0]:
+		await _tap(frame, first.get_global_rect().position + Vector2(40.0, -above), Vector2(0.7, 0.0))
+		assert_true(screen.perfil.chosen().has(String(screen.ids[0])), "%d pixels above it" % above)
+		await _tap_on(frame, first)
+		assert_eq(screen.perfil.chosen().size(), 0)
+	assert_eq(list.scroll_vertical, 0, "and the list did not move")
+
+
+func test_a_row_cut_by_the_lists_edge_is_chosen_where_it_is() -> void:
+	var frame := _frame()
+	var screen := _recuerdos(frame)
+	await _frames(3)
+	var list := screen.get_node(^"%List").get_parent().get_parent() as ScrollContainer
+	var bottom: float = list.get_global_rect().end.y
+	for scrolled: int in [0, 10, 25]:
+		list.scroll_vertical = scrolled
+		await _frames(2)
+		var cut: Array[Button] = screen.buttons().filter(func(button: Button) -> bool:
+			var rect: Rect2 = button.get_global_rect()
+			return rect.position.y < bottom - 4.0 and rect.end.y > bottom)
+		if cut.is_empty():
+			continue
+		var row: Button = cut[0]
+		var top: float = row.get_global_rect().position.y
+		for part: float in [0.5, 0.9]:
+			var before: int = screen.perfil.chosen().size()
+			await _tap(frame, Vector2(60.0, lerpf(top, bottom, part)))
+			assert_ne(screen.perfil.chosen().size(), before, "%s at %.1f of what shows, scrolled %d" % [row.text, part, scrolled])
+			assert_eq(list.scroll_vertical, scrolled, "the list stays")
+	assert_true(list.follow_focus, "for a gamepad it follows again")
+
+
+func test_a_finger_on_a_list_that_glides_only_stops_it() -> void:
+	var frame := _frame()
+	var screen := _recuerdos(frame)
+	await _frames(3)
+	var list := screen.get_node(^"%List").get_parent().get_parent() as ScrollContainer
+	var from: Vector2 = screen.buttons()[5].get_global_rect().get_center()
+	var finger := InputEventScreenTouch.new()
+	finger.position = frame.picture.position + from * frame.fit.scale
+	finger.pressed = true
+	get_window().push_input(finger, true)
+	for step: int in 6:
+		_drag(frame, from - Vector2(0.0, 12.0 * (step + 1)))
+		await _frames(1)
+	var up := InputEventScreenTouch.new()
+	up.position = frame.picture.position + (from - Vector2(0.0, 72.0)) * frame.fit.scale
+	get_window().push_input(up, true)
+	await _frames(1)
+	assert_eq(frame._gliding, [list] as Array[ScrollContainer], "let go, it still moves")
+	var points: int = screen.perfil.puntos
+	await _tap(frame, list.get_global_rect().get_center())
+	assert_eq([screen.perfil.chosen().size(), screen.perfil.puntos], [0, points], "nothing chosen and nothing spent")
+	assert_eq(frame._gliding.size(), 0, "and it stopped")
+	await _tap(frame, list.get_global_rect().get_center())
+	assert_ne([screen.perfil.chosen().size(), screen.perfil.puntos], [0, points], "the next tap chooses")
+
+
+func test_the_checks_themselves_find_what_is_wrong() -> void:
+	var frame := _frame()
+	var root := Control.new()
+	root.theme = FingerMenus.theme()
+	root.size = PhoneFit.BASE
+	frame.shell.screen.add_child(root)
+	var button := func(at: Vector2, words: String = "Volver") -> Button:
+		var made := Button.new()
+		made.text = words
+		made.position = at
+		return made
+	var label := func(at: Vector2, words: String = "Un viaje largo") -> Label:
+		var made := Label.new()
+		made.text = words
+		made.position = at
+		return made
+	var trimmed := func(control: Control) -> Control:
+		control.set(&"text_overrun_behavior", TextServer.OVERRUN_TRIM_ELLIPSIS)
+		control.custom_minimum_size.x = 50.0
+		control.set_deferred(&"size", Vector2(50.0, FingerMenus.TALL))
+		return control
+	var covering := PanelContainer.new()
+	covering.size = Vector2(200.0, 80.0)
+	var small := PanelContainer.new()
+	small.size = Vector2(60.0, 40.0)
+	var held := Control.new()
+	held.add_child(label.call(Vector2(20.0, 0.0)))
+	small.add_child(held)
+	var cutting := Control.new()
+	cutting.clip_contents = true
+	cutting.size = Vector2(40.0, 40.0)
+	cutting.add_child(label.call(Vector2.ZERO))
+	for wrong: Array in [
+		["is over", [button.call(Vector2.ZERO), button.call(Vector2(10.0, 10.0))]],
+		["is over", [button.call(Vector2.ZERO), label.call(Vector2(10.0, 10.0))]],
+		["is over", [label.call(Vector2.ZERO), label.call(Vector2(10.0, 4.0))]],
+		["is over", [button.call(Vector2.ZERO), covering]],
+		["loses its end", [trimmed.call(label.call(Vector2.ZERO))]],
+		["loses its end", [trimmed.call(button.call(Vector2.ZERO, "Un viaje muy largo"))]],
+		["runs out of", [small]],
+		["runs out of", [cutting]],
+		["is off the picture", [label.call(Vector2(600.0, 0.0))]],
+	]:
+		for control: Control in wrong[1]:
+			root.add_child(control)
+		await _frames(3)
+		var found: PackedStringArray = FingerChecks.slips(root)
+		assert_eq(found.size(), 1, str(found))
+		assert_true(" ".join(found).contains(wrong[0]), "%s: %s" % [wrong[0], found])
+		for control: Control in wrong[1]:
+			control.free()
+	root.add_child(button.call(Vector2.ZERO))
+	root.add_child(label.call(Vector2(0.0, 60.0)))
+	await _frames(3)
+	assert_eq(FingerChecks.slips(root), PackedStringArray(), "nothing wrong, nothing found")
+
+
 func test_an_arrow_goes_back_to_the_look_before() -> void:
 	var frame := _frame()
 	var screen := (load("res://scenes/shell/pinta_screen.tscn") as PackedScene).instantiate() as PintaScreen
@@ -282,6 +423,15 @@ func test_back_is_in_the_bar_and_never_over_a_menu() -> void:
 	var back: TouchButton = controls.button(&"back")
 	assert_true(back.shown)
 	assert_gte(back.center.x - back.radius, wide.bar() + PhoneFit.BASE.x, "off the picture")
+	# The camera hole in that bar, a shorter phone, and both.
+	for glass: Array in [[Vector2(2400.0, 1080.0), 2272.0], [Vector2(2160.0, 1080.0), 2160.0], [Vector2(2340.0, 1080.0), 2260.0], [Vector2(1480.0, 720.0), 1480.0]]:
+		var narrow := PhoneFit.new(glass[0], Rect2(Vector2.ZERO, Vector2(glass[1], glass[0].y)))
+		assert_true(narrow.has_bars(), str(glass))
+		controls.lay_out(narrow)
+		assert_gte(back.center.x - back.radius, narrow.bar() + PhoneFit.BASE.x - 0.01, "off the picture on %s" % str(glass))
+		assert_lte(back.center.x + back.radius, narrow.right() + 0.01, "and on the glass on %s" % str(glass))
+		assert_gte(back.radius, 15.0, "and still a finger's")
+	controls.lay_out(wide)
 	controls.set_mode(TouchControls.Mode.WINDOW)
 	assert_eq(back.center, beside_the_hand)
 	controls.lay_out(PhoneFit.new(Vector2(PHONE_WITH_NO_BARS)))

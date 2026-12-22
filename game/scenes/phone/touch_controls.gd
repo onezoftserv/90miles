@@ -135,10 +135,15 @@ func _put(id: StringName, at: Vector2, radius: float) -> void:
 	_by_id[id].radius = radius
 
 
-# Back is beside the hand while a window is open, and in the bar, off the picture, in a menu.
+# Back is beside the hand while a window is open, and in the bar, off the picture, in a menu: smaller where
+# the camera hole leaves little of the bar.
 func _put_back() -> void:
-	var inward: float = 27.0 if mode == Mode.MENU and fit.has_bars() else 78.0
-	_put(&"back", Vector2(fit.right() - inward, fit.bottom() - 24.0), 20.0)
+	if mode != Mode.MENU or not fit.has_bars():
+		_put(&"back", Vector2(fit.right() - 78.0, fit.bottom() - 24.0), 20.0)
+		return
+	var free: float = fit.right() - fit.bar() - PhoneFit.BASE.x
+	var radius: float = minf(20.0, free / 2.0)
+	_put(&"back", Vector2(fit.right() - clampf(free - radius, radius, 27.0), fit.bottom() - 24.0), radius)
 
 
 # Left and right: beside up and down for the night sky, and either side of the name while watching a teammate.

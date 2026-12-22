@@ -41,7 +41,11 @@ var fit: PhoneFit = PhoneFit.new(PhoneFit.BASE)
 var _picture_finger: int = -1
 # The button or field that finger landed on, or null.
 var _pressed: Control = null
-var _pointed: Vector2 = Vector2.ZERO
+# Where that finger is, in the picture's pixels.
+var _finger_at: Vector2 = Vector2.ZERO
+# The lists that still move after a finger let them go, and those that wait for the finger to be lifted.
+var _gliding: Array[ScrollContainer] = []
+var _held_lists: Array[ScrollContainer] = []
 var _keyboard_px: int = 0
 var _safe: Rect2 = Rect2()
 var _safe_s: float = 0.0
@@ -57,6 +61,10 @@ var _before: Dictionary[StringName, Variant] = {}
 @onready var view: SubViewport = $Picture/View
 @onready var controls: TouchControls = $Glass/TouchControls
 @onready var readout: Label = $Glass/Readout
+
+
+func _enter_tree() -> void:
+	get_tree().node_added.connect(_on_node)
 
 
 func _ready() -> void:
@@ -86,7 +94,6 @@ func _ready() -> void:
 	shell.process_mode = Node.PROCESS_MODE_PAUSABLE
 	shell.settings_path = settings_path
 	view.gui_focus_changed.connect(_on_focus)
-	get_tree().node_added.connect(_on_node)
 	view.add_child(shell)
 	controls.shell = shell
 	get_window().size_changed.connect(_lay_out)
@@ -119,8 +126,12 @@ func readout_numbers() -> Rect2:
 
 # Every window the game opens passes here before it is shown.
 func _on_node(node: Node) -> void:
-	if node is ScrollContainer:
-		(node as ScrollContainer).scroll_deadzone = FingerMenus.DEADZONE
+	var list := node as ScrollContainer
+	if list != null:
+		list.scroll_deadzone = FingerMenus.DEADZONE
+		list.scroll_started.connect(_glides.bind(list, true))
+		list.scroll_ended.connect(_glides.bind(list, false))
+		list.tree_exiting.connect(_glides.bind(list, false))
 	elif FingerMenus.knows(node):
 		node.ready.connect(FingerMenus.lay_out.bind(node), CONNECT_ONE_SHOT)
 
@@ -278,11 +289,17 @@ func _land(finger: int, at: Vector2) -> void:
 	if _close_list(_on_picture(at)):
 		return
 	_picture_finger = finger
+	var gliding: Array[ScrollContainer] = _gliding.duplicate()
+	_hold_lists()
 	var on: Vector2 = _aimed(_on_picture(at))
 	_point(on, false)
+	_finger_at = _on_picture(at)
 	_pressed = _under()
 	_let_through(_pressed)
 	_click(on, true)
+	# A finger on a list that still glides stops it, and chooses nothing.
+	if _pressed != null and gliding.any(func(list: ScrollContainer) -> bool: return list.is_ancestor_of(_pressed)):
+		_pressed.notification(Control.NOTIFICATION_SCROLL_BEGIN)
 
 
 func _lift(finger: int, at: Vector2) -> void:
@@ -292,10 +309,11 @@ func _lift(finger: int, at: Vector2) -> void:
 	# A fingertip rolls as it lifts: near what it pressed, it lifts from there.
 	if is_instance_valid(_pressed) and _pressed.is_visible_in_tree() and not _list_open() and _off(_pressed, on) < TAP_REACH:
 		on = _inside(_pressed, on)
-	_point(on, true)
+	_point(on, true, _on_picture(at))
 	_click(on, false)
 	_picture_finger = -1
 	_pressed = null
+	_free_lists()
 	_write_in(on)
 
 
@@ -303,7 +321,34 @@ func _lift_picture_finger() -> void:
 	if _picture_finger >= 0:
 		_picture_finger = -1
 		_pressed = null
+		# Off the button first: let go over it, it would be pressed.
+		_point(Vector2(-1.0, -1.0), true, _finger_at)
 		_click(Vector2(-1.0, -1.0), false)
+		_free_lists()
+
+
+func _glides(list: ScrollContainer, on: bool) -> void:
+	_gliding.erase(list)
+	if on:
+		_gliding.append(list)
+
+
+# A list brings what has the focus into sight, for a gamepad. Under a finger, which gives the focus to what it
+# lands on, the list stays where it is.
+func _hold_lists() -> void:
+	_held_lists.clear()
+	for node: Node in view.find_children("*", "ScrollContainer", true, false):
+		var list := node as ScrollContainer
+		if list.follow_focus:
+			list.follow_focus = false
+			_held_lists.append(list)
+
+
+func _free_lists() -> void:
+	for list: Variant in _held_lists:
+		if is_instance_valid(list):
+			(list as ScrollContainer).follow_focus = true
+	_held_lists.clear()
 
 
 func _on_picture(at: Vector2) -> Vector2:
@@ -393,13 +438,14 @@ func _tappable() -> Array[Control]:
 	return found
 
 
-func _point(at: Vector2, held: bool) -> void:
+# The pointer goes to `at`, which is not always where the `finger` is: a tap beside a button is on it.
+func _point(at: Vector2, held: bool, finger: Vector2 = at) -> void:
 	var event := InputEventMouseMotion.new()
 	event.button_mask = MOUSE_BUTTON_MASK_LEFT if held else 0
 	# A list scrolls by how far the finger went.
-	event.relative = (at - _pointed) * fit.scale if held else Vector2.ZERO
+	event.relative = (finger - _finger_at) * fit.scale if held else Vector2.ZERO
 	event.screen_relative = event.relative
-	_pointed = at
+	_finger_at = finger
 	_send_pointer(event, at)
 
 
