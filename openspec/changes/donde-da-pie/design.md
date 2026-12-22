@@ -10,6 +10,6 @@ Rejected:
 
 ## Reference games
 - Shattered Pixel Dungeon, `Terrain.WATER` and `Terrain.flags`: shallow water is walked through; only chasms take you. Borrowed.
-- Brogue CE, `T_IS_DEEP_WATER` (`playerMoves`, `updateEnvironment`): only deep water sweeps items off and moves the swimmer. Borrowed: the line between the two waters is the rule.
-- DCSS, `feat_is_water` against `DNGN_DEEP_WATER`: shallow water slows and nothing more. Borrowed: slow, not adrift.
+- Brogue CE, `T_IS_DEEP_WATER` (`applyGradualTileEffectsToCreature`): only deep water can take things from the pack. Borrowed: the line between the two waters is the rule.
+- DCSS, `feat_is_water` against `DNGN_DEEP_WATER` (`terrain.cc`): shallow water slows and nothing more. Borrowed: slow, not adrift.
 - Don't Starve Together (wiki: Drowning): the edge of the land is where you are safe, and falling in needs a step off it. Same aim.

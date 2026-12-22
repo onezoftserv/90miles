@@ -426,8 +426,16 @@ func _offered_on_raft() -> Array[RecipeData]:
 		# el-ciclon: the raft says which of them it takes at all now (the tie, only before the storm).
 		if offers_on_raft(recipe) and (not is_instance_valid(raft) or raft.offers(recipe)):
 			found.append(recipe)
-	found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool: return a.name_es < b.name_es)
+	# primero-remienda: a raft that lacks something opens its list on the mend; a whole one, by name.
+	found.sort_custom(func(a: RecipeData, b: RecipeData) -> bool:
+		if _mends_now(a) != _mends_now(b):
+			return _mends_now(a)
+		return a.name_es < b.name_es)
 	return found
+
+
+func _mends_now(recipe: RecipeData) -> bool:
+	return is_instance_valid(raft) and recipe.output_kind == RecipeData.OutputKind.VESSEL_REPAIR and raft.integrity < raft.max_integrity
 
 
 # The raft's head line, then the rows, then the highlighted recipe's lines, from the bound player's

@@ -813,6 +813,7 @@ objective_lines = Dictionary[StringName, PackedStringArray]({
 &"deliver": PackedStringArray("Lleva to' pa' la balsa", "Take it all to the raft"),
 &"awaited": PackedStringArray("Otros traen lo que falta", "The others have the rest"),
 &"work": PackedStringArray("Dale a la balsa: %d%%", "Work the raft: %d%%"),
+&"mend": PackedStringArray("Remienda la balsa: %d/%d", "Mend the raft: %d/%d"),
 &"wait_dark": PackedStringArray("Espera la noche pa' zarpar", "Wait for dark to set off"),
 &"launch_default": PackedStringArray("Zarpa pa'l norte", "Set off north"),
 &"at_sea": PackedStringArray("Aguanta hasta tierra", "Hold on till land")

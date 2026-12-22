@@ -145,3 +145,28 @@ func test_a_bare_palm_and_a_named_secret_refuse_nothing() -> void:
 	palm.coconuts = 1
 	palm.interactable.hides_contents = true
 	assert_eq(_rows(palm.interactable), PackedStringArray(), "what the prompt does not name stays unnamed")
+
+
+# lo-que-si-puedes: with a full bag the button goes to what the player can do. A log lying in the raft's
+# site, nearer than the site, used to keep it with "Pesa mucho".
+func test_what_does_not_fit_gives_way_to_the_raft() -> void:
+	var lying := _lying(&"rope")
+	lying.global_position = body.global_position
+	var site := (load("res://scenes/structures/build_site.tscn") as PackedScene).instantiate() as BuildSite
+	site.recipe = GameState.content.get_entry(&"recipes", &"raft") as RecipeData
+	body.get_parent().add_child(site)
+	autofree(site)
+	site.global_position = body.global_position + Vector2(16.0, 0.0)
+	var near: Array[Interactable] = [lying.interactable, site.interactable]
+	assert_same(InteractionPicker.pick(body.global_position, near, body), lying.interactable, "with room, the nearest")
+	_fill()
+	assert_same(InteractionPicker.pick(body.global_position, near, body), site.interactable, "full, the one that answers")
+	near = [lying.interactable] as Array[Interactable]
+	assert_same(InteractionPicker.pick(body.global_position, near, body), lying.interactable, "alone, it still says why")
+
+
+func test_a_thirsty_player_with_no_room_still_gets_the_well() -> void:
+	var well := _well(&"lighthouse_well")
+	_fill()
+	body.meters.thirst = 40.0
+	assert_true(InteractionPicker._fits(well, body), "a drink on the spot is something to do")
