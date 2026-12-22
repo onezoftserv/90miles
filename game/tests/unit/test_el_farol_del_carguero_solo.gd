@@ -80,7 +80,7 @@ func test_the_lone_player_lights_it_and_the_fisherman_sees_it_at_night() -> void
 	assert_true(IslandLayout.WALKABLE.has(shell.island.built.terrain.terrain_at(cell)), "on a floor they can reach")
 	body.global_position = lamp.global_position
 	var words := HudText.load_default()
-	assert_eq(InteractPrompt.head_text(lamp, body, "E", words, "es"), "[E] Falta combustible para el farol")
+	assert_eq(InteractPrompt.head_text(lamp, body, "E", words, "es"), "[E] Falta combustible pa'l farol")
 	lamp.use(body)
 	assert_eq(lamp.state, Generator.State.OFF, "nothing without a jug")
 	body.inventory.add(FUEL, 1)

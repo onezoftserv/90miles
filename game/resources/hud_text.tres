@@ -301,7 +301,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"fix_generator": PackedStringArray("la planta", "the generator"),
 &"start_farol": PackedStringArray("el farol", "the lamp"),
 &"start_farol_barco": PackedStringArray("el farol del barco", "the ship's lamp"),
-&"farol_barco_no_fuel": PackedStringArray("para el farol", "for the lamp"),
+&"farol_barco_no_fuel": PackedStringArray("pa'l farol", "for the lamp"),
 &"start_lampara": PackedStringArray("la lámpara del faro", "the lighthouse lamp"),
 &"farol_no_fuel": PackedStringArray("pa'l farol", "for the lamp"),
 &"wave_drone": PackedStringArray("al dron", "the drone"),
