@@ -201,7 +201,10 @@ func _tick_theft(creature: Creature, world: CreatureWorld, delta: float) -> void
 func _roll_theft(creature: Creature, world: CreatureWorld) -> void:
 	if state != State.PERCH or not _rides(world, rider) or world.rider_state(rider) == Crossing.Rider.IN_WATER:
 		return
-	if CreatureWorld.carries_negator(creature.data, rider):
+	var keeps_off: StringName = CreatureWorld.negator_of(creature.data, rider)
+	if not keeps_off.is_empty():
+		if not rider.inventory.held_food().is_empty():
+			rider.hear_keepsake(keeps_off)
 		return
 	if world.rng.randf() >= creature.data.steal_chance:
 		return

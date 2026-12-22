@@ -130,6 +130,17 @@ func test_closing_the_game_undoes_nothing() -> void:
 	await wait_process_frames(4)
 
 
+# los-recuerdos-hablan: what it said on the island the run was left on counts too.
+func test_a_keepsake_that_spoke_does_not_say_it_again() -> void:
+	_shell.start_solo()
+	_body().hear_keepsake(&"pluma_galleguito")
+	_kept().save()
+	await _cut()
+	assert_true(_shell.go_on_solo())
+	assert_eq(_body().keepsakes_heard, [&"pluma_galleguito"] as Array[StringName])
+	await wait_process_frames(4)
+
+
 # What was put down or put away is still the player's; the island's own things never stand in for it.
 func test_what_was_put_down_is_not_lost() -> void:
 	_shell.start_solo()

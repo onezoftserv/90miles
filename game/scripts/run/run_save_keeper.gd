@@ -256,6 +256,7 @@ func _own_cost(body: PlayerBody) -> Dictionary:
 		"meters": RunSnapshot.fields_out(body.meters, RunSnapshot.KEPT[RunSnapshot.METERS]),
 		"timed": RunSnapshot.list_out(body.meters._timed, RunSnapshot.TIMED), "falls": body.falls,
 		"lent": oficio._lent.duplicate() if oficio != null else {},
+		"heard": body.keepsakes_heard.duplicate(),
 	}
 
 

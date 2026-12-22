@@ -52,6 +52,11 @@ enum CountScope {
 @export var spent_es: String = ""
 ## The same in English.
 @export var spent_en: String = ""
+## los-recuerdos-hablan: what the notice row says the first time in a run it does its work, for one whose work
+## nothing else shows, in Spanish.
+@export var acted_es: String = ""
+## The same in English.
+@export var acted_en: String = ""
 
 @export_group("Unlock")
 ## Profile event that unlocks it in user://profile.cfg; NONE: unlocked from the start. Seeded runs never unlock.

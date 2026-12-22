@@ -620,6 +620,13 @@ func eased_hit() -> float:
 	return Experiencia.raft_hit_factor(Experiencia.run_level())
 
 
+## los-recuerdos-hablan: a rock or debris hit the party's raft and it is still in one piece: whoever's keepsake
+## took some of the hit hears so.
+func tell_hazard_held() -> void:
+	if not is_board_route() and integrity.intact():
+		Recuerdos.tell_riders(_living_bodies(), ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+
+
 ## las-rarezas: what the gear of a living rider aboard makes of a leak or a squall's hit, as a share of
 ## the usual (the hand pump); two pumps bail no better than one, and nobody aboard bails nothing.
 func bail_factor(stat: ModifierData.Stat) -> float:
@@ -878,6 +885,7 @@ func hole_vessel(beat: CrossingBeat) -> void:
 		return
 	var east: bool = beat.lane > steer.position + vessel_span_tiles().y + EPSILON_S
 	vessel.hit(tuning.debris_hit * (hazard_factor() * eased_hit() if vessel == integrity else 1.0))
+	tell_hazard_held()
 	if vessel.intact():
 		leaks.open(vessel_peer, east, tuning.max_leaks)
 	_dirty = true
