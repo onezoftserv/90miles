@@ -129,6 +129,23 @@ func test_solo_the_letter_lets_the_player_go_once_and_the_card_remembers() -> vo
 	assert_false(multiplayer.has_multiplayer_peer() and multiplayer.multiplayer_peer is ENetMultiplayerPeer, "no port opened")
 
 
+# la-luz-de-caridad (npcs-dialogue "The found letter and the captain"): a letter found on the dark lighthouse.
+func test_solo_a_found_letter_tells_him_she_is_dead() -> void:
+	_start()
+	await _go(COAST)
+	body.inventory.add(LETTER, 1)
+	session.run_record.set_flag(&"caridad_carta_hallada")
+	await _capture()
+	var at: int = lines.find(&"captura_trato_hallada")
+	assert_gt(at, lines.find(&"captura_trato_libro"), "he asks after her, and is told")
+	assert_eq(peers[at], CoopSession.HOST_ID, "by the carrier")
+	assert_eq(lines[at + 1], &"captura_trato_gorra", "he takes off his cap")
+	assert_eq(lines[at + 2], &"captura_trato_singular", "and lets the player go")
+	assert_false(lines.has(&"captura_trato_carta_singular"), "nobody gave it by hand")
+	assert_eq(_index(), 3)
+	assert_true(session.run_record.has_flag(FLAG))
+
+
 func test_solo_a_medico_who_passes_pleads_and_the_letter_waits() -> void:
 	_start()
 	await _go(COAST)

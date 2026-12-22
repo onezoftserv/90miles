@@ -2,6 +2,20 @@
 
 [ext_resource type="Script" path="res://scripts/data/item_data.gd" id="1_item"]
 [ext_resource type="Texture2D" path="res://assets/art/items/carta_de_caridad.png" id="icon_carta_de_caridad"]
+[ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="2_effect"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="3_condition"]
+
+[sub_resource type="Resource" id="Condition_not_given"]
+script = ExtResource("3_condition")
+kind = 5
+ref_id = &"caridad_carta"
+negate = true
+
+[sub_resource type="Resource" id="Effect_found"]
+script = ExtResource("2_effect")
+kind = 13
+ref_id = &"caridad_carta_hallada"
+conditions = Array[ExtResource("3_condition")]([SubResource("Condition_not_given")])
 
 [resource]
 script = ExtResource("1_item")
@@ -15,6 +29,7 @@ weight = 0.05
 spawn_weight = 0.0
 trade_value = -1
 kept_overboard = true
+pickup_effects = Array[ExtResource("2_effect")]([SubResource("Effect_found")])
 id = &"carta_de_caridad"
 name_es = "Carta de Caridad"
 name_en = "Caridad's letter"

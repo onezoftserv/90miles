@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_alfredo_greet_1"]
 script = ExtResource("3_line")
@@ -24,6 +25,42 @@ emotion = 5
 script = ExtResource("2_state")
 state = &"greet"
 lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_greet_1"), SubResource("Line_alfredo_greet_2")])
+
+[sub_resource type="Resource" id="Condition_dark_house"]
+script = ExtResource("4_condition")
+kind = 41
+ref_id = &"apagado"
+
+[sub_resource type="Resource" id="Line_alfredo_greet_dark_1"]
+script = ExtResource("3_line")
+id = &"alfredo_greet_dark_1"
+speaker_id = &"alfredo"
+text_es = "Doctor Alfredo Pérez, a sus órdenes. Si buscan a la maestra, llegan tarde. Yo también llegué tarde."
+text_en = "Doctor Alfredo Pérez, at your service. If you're looking for the teacher, you're late. So was I."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_alfredo_greet_dark_2"]
+script = ExtResource("3_line")
+id = &"alfredo_greet_dark_2"
+speaker_id = &"alfredo"
+text_es = "La encontré en su cama, man, con los espejuelos puestos y el libro abierto. El corazón. La enterré allá atrás, mirando pa'l norte."
+text_en = "I found her in her bed, man, glasses on and the book open. Her heart. I buried her out back, facing north."
+emotion = 2
+
+[sub_resource type="Resource" id="Line_alfredo_greet_dark_3"]
+script = ExtResource("3_line")
+id = &"alfredo_greet_dark_3"
+speaker_id = &"alfredo"
+text_es = "Dejó su lista y una carta pa' Octavio Valdés. A ese entierro fui yo, en Hialeah, en el dos mil tres. Llévenla igual: alguien tiene que leérsela."
+text_en = "She left her list and a letter for Octavio Valdés. I went to that funeral, in Hialeah, in two thousand three. Take it anyway: somebody has to read it to him."
+emotion = 7
+
+[sub_resource type="Resource" id="State_greet_dark"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_dark_house")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_greet_dark_1"), SubResource("Line_alfredo_greet_dark_2"), SubResource("Line_alfredo_greet_dark_3")])
 
 [sub_resource type="Resource" id="Line_alfredo_join_1"]
 script = ExtResource("3_line")
@@ -342,5 +379,5 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_alfredo_food_refused")])
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"alfredo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_dark"), SubResource("State_join"), SubResource("State_prompt"), SubResource("State_prompt_dose"), SubResource("State_chat"), SubResource("State_dose_given"), SubResource("State_dose_full"), SubResource("State_pill"), SubResource("State_no_pill"), SubResource("State_no_pills_talk"), SubResource("State_refuse_vessel"), SubResource("State_ending_pier"), SubResource("State_ending_chair"), SubResource("State_ending_stayed_behind"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused")])
 id = &"alfredo_talk"

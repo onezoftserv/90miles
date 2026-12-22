@@ -26,6 +26,8 @@ extends Interactable
 ## dry tank only to a player holding it (whatever shares its cell, the buoy mast's sign, takes the button
 ## otherwise); its `night_flag` is set by the host the first moment it runs in a lit phase; its look
 ## (exhaust, where its lamp glows) is its data's.
+## la-luz-de-caridad (island-generation "The dark lighthouse's lamp"): its `start_flag` is set by the host
+## when it is started; PoiFittings stands one with a `variant_id` only on that chain variant's island.
 
 ## Its node name is this and the POI's id.
 const NAME_PREFIX: String = "Generator_"
@@ -303,6 +305,9 @@ func _on_interacted(by: Node) -> void:
 				return
 			starts += 1
 			_set_state(State.RUNNING, News.STARTED)
+			# la-luz-de-caridad: lighting it at any hour sets its start flag (the lighthouse's lamp).
+			if not data.start_flag.is_empty() and _session != null:
+				_session.run_record.set_flag(data.start_flag)
 
 
 # Host: one fuel item leaves `player`'s inventory (the one in hand when it is one, else the first),

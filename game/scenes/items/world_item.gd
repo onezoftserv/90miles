@@ -206,7 +206,11 @@ func _on_interacted(by: Node) -> void:
 	# fruta-roja: a touch that lands (the guao's burn on a bare hand) names the plant.
 	var touched: bool = false
 	for effect: EffectData in item.pickup_effects:
-		touched = touched or effect.conditions.is_empty() or ConditionCheck.all_hold(effect.conditions, player)
+		# la-luz-de-caridad: an effect of any kind lands only while its own conditions hold (the letter's
+		# flag, for one nobody gave).
+		if not effect.conditions.is_empty() and not ConditionCheck.all_hold(effect.conditions, player):
+			continue
+		touched = true
 		EffectApplier.apply(effect, player, null)
 	if touched and PlantLooks.is_plant(item):
 		IdentifyKeeper.name_for(player, item.id)

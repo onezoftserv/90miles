@@ -147,8 +147,8 @@ func test_every_favour_line_is_written_in_both_numbers_and_languages() -> void:
 	for line: DialogueLineData in favour.lines:
 		ids.append(line.id)
 	assert_eq(ids, [&"captura_trato_sobre", &"captura_trato_libro", &"captura_trato_carta_singular",
-		&"captura_trato_carta_plural", &"captura_trato_singular", &"captura_trato_plural", &"captura_puerto",
-		&"captura_trato_acta"] as Array[StringName], "the envelope, the book, the carrier, his answer, off to port, the act")
+		&"captura_trato_carta_plural", &"captura_trato_hallada", &"captura_trato_gorra", &"captura_trato_singular", &"captura_trato_plural", &"captura_puerto",
+		&"captura_trato_acta"] as Array[StringName], "the envelope, the book, the carrier (la-luz-de-caridad: or, with a letter found on the dark lighthouse, what the house was like and his cap), his answer, off to port, the act")
 	var cuban: int = 0
 	for line: DialogueLineData in favour.lines + spent.lines:
 		assert_false(line.text_es.is_empty() or line.text_en.is_empty(), "%s in both languages" % line.id)
@@ -165,11 +165,12 @@ func test_every_favour_line_is_written_in_both_numbers_and_languages() -> void:
 			cuban += 1
 		var name := String(line.id)
 		if name.ends_with("_singular") or name.ends_with("_plural"):
-			assert_eq(line.conditions.size(), 1, "%s is one number" % name)
-			if line.conditions.size() == 1:
+			# la-luz-de-caridad: the answer about a letter she gave also waits for one that was not found.
+			assert_eq(line.conditions.size(), 2 if name.begins_with("captura_trato_carta") else 1, "%s is one number" % name)
+			if not line.conditions.is_empty():
 				assert_eq(line.conditions[0].kind, ConditionData.Kind.PLAYERS_AT_LEAST)
 				assert_eq(line.conditions[0].negate, name.ends_with("_singular"), "%s: singular is fewer than two" % name)
-		assert_eq(line.speaker_id, CaptureScene.PLAYER_SPEAKER if name.begins_with("captura_trato_carta") else &"rodriguez", "%s's speaker" % name)
+		assert_eq(line.speaker_id, CaptureScene.PLAYER_SPEAKER if name.begins_with("captura_trato_carta") or name == "captura_trato_hallada" else &"rodriguez", "%s's speaker" % name)
 	assert_gte(cuban, 3, "in person he speaks Baracoa Spanish")
 	assert_true(favour.lines[0].text_es.contains("Octavio Valdés"), "he reads the envelope")
 	assert_true(favour.lines[1].text_es.contains("Caridad"), "and knows the hand")

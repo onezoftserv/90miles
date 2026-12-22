@@ -107,7 +107,8 @@ func test_the_beacon_kind_is_appended_and_the_old_kinds_keep_their_numbers() -> 
 	assert_eq(K.LIT_FIRE_NEARBY, 34)
 	assert_eq(K.ITEM_IN_HAND, 39, "the last kind before this change keeps its number")
 	assert_eq(K.BEACON_LIT, 40, "appended")
-	assert_eq(K.size(), 41)
+	assert_eq(K.CHAIN_VARIANT_IS, 41, "appended after it (la-luz-de-caridad)")
+	assert_eq(K.size(), 42)
 
 
 func test_the_tuning_makes_the_cliff_tops_beacons_and_counts_twenty_seconds_of_night() -> void:

@@ -624,13 +624,40 @@ text_es = "La tengo en los márgenes del libro de navegación que 'tá en mi pue
 text_en = "It's all over the margins of the navigation book on my bridge. Caridad, the teacher at the lighthouse. Does she still correct everybody's spelling?"
 emotion = 7
 
+[sub_resource type="Resource" id="Cond_trato_found"]
+script = ExtResource("4_gvtwb")
+ref_id = &"caridad_carta_hallada"
+
+[sub_resource type="Resource" id="Cond_trato_given"]
+script = ExtResource("4_gvtwb")
+ref_id = &"caridad_carta_hallada"
+negate = true
+
+[sub_resource type="Resource" id="Line_trato_hallada"]
+script = ExtResource("6_ofart")
+id = &"captura_trato_hallada"
+speaker_id = &"player"
+text_es = "Ya no corrige a nadie, capitán. La casa 'taba a oscuras, y la carta ahí, esperando quién la llevara."
+text_en = "She doesn't correct anybody now, captain. The house was dark, and the letter was there, waiting for someone to carry it."
+emotion = 2
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_trato_found")])
+
+[sub_resource type="Resource" id="Line_trato_gorra"]
+script = ExtResource("6_ofart")
+id = &"captura_trato_gorra"
+speaker_id = &"rodriguez"
+text_es = "(se quita la gorra) Tantos años patrullando frente a esa luz, y no subí ni una vez a darle las buenas noches."
+text_en = "(takes off his cap) All these years patrolling past that light, and I never once went up to say good night to her."
+emotion = 2
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_trato_found")])
+
 [sub_resource type="Resource" id="Line_trato_carta_one"]
 script = ExtResource("6_ofart")
 id = &"captura_trato_carta_singular"
 speaker_id = &"player"
 text_es = "Hasta los nudos me corrigió, capitán. Y me dio la carta pa' su hermano."
 text_en = "She even corrected my knots, captain. And she gave me the letter for her brother."
-conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one"), SubResource("Cond_trato_given")])
 
 [sub_resource type="Resource" id="Line_trato_carta_many"]
 script = ExtResource("6_ofart")
@@ -638,7 +665,7 @@ id = &"captura_trato_carta_plural"
 speaker_id = &"player"
 text_es = "Hasta los nudos nos corrigió, capitán. Y nos dio la carta pa' su hermano."
 text_en = "She even corrected our knots, captain. And she gave us the letter for her brother."
-conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many"), SubResource("Cond_trato_given")])
 
 [sub_resource type="Resource" id="Line_trato_one"]
 script = ExtResource("6_ofart")
@@ -693,7 +720,7 @@ script = ExtResource("2_tfpqk")
 state = &"plea"
 conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_trato_letter"), SubResource("Cond_trato_unspent"), SubResource("Cond_trato_no_plea")])
 priority = 3
-lines = Array[ExtResource("6_ofart")]([SubResource("Line_trato_sobre"), SubResource("Line_trato_libro"), SubResource("Line_trato_carta_one"), SubResource("Line_trato_carta_many"), SubResource("Line_trato_one"), SubResource("Line_trato_many"), SubResource("Resource_puerto"), SubResource("Line_trato_acta")])
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_trato_sobre"), SubResource("Line_trato_libro"), SubResource("Line_trato_carta_one"), SubResource("Line_trato_carta_many"), SubResource("Line_trato_hallada"), SubResource("Line_trato_gorra"), SubResource("Line_trato_one"), SubResource("Line_trato_many"), SubResource("Resource_puerto"), SubResource("Line_trato_acta")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_wcjqc"), SubResource("Effect_trato_spent"), SubResource("Resource_he16p")])
 
 [sub_resource type="Resource" id="State_trato_paid"]

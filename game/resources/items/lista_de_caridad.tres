@@ -1,0 +1,64 @@
+[gd_resource type="Resource" script_class="TextData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/text_data.gd" id="1_text"]
+[ext_resource type="Script" path="res://scripts/data/text_entry_data.gd" id="2_entry"]
+[ext_resource type="Script" path="res://scripts/data/item_use_data.gd" id="3_use"]
+[ext_resource type="Texture2D" path="res://assets/art/items/lista_de_caridad.png" id="icon"]
+
+[sub_resource type="Resource" id="Entry_noventa_y_uno"]
+script = ExtResource("2_entry")
+id = &"noventa_y_uno"
+heading_es = "Noviembre de 1991"
+heading_en = "November 1991"
+body_es = "Vine por una temporada. Anoche pasó una balsa a oscuras y no la vi hasta que aclaró. Desde hoy las apunto todas: fecha, cuántos iban y si llevaban luz."
+body_en = "I came for one season. Last night a raft went by in the dark and I did not see it until dawn. From today I write them all down: the date, how many, and whether they had a light."
+
+[sub_resource type="Resource" id="Entry_noventa_y_cuatro"]
+script = ExtResource("2_entry")
+id = &"noventa_y_cuatro"
+heading_es = "Agosto de 1994"
+heading_en = "August 1994"
+body_es = "Cuarenta y una balsas en una semana. No hay queroseno para tantas noches, así que les grito el rumbo desde la torre. Siempre contesta alguno: «¡Gracias, seño!»."
+body_en = "Forty-one rafts in one week. There is no kerosene for so many nights, so I shout the heading from the tower. Someone always answers: \"¡Gracias, seño!\""
+
+[sub_resource type="Resource" id="Entry_la_pared"]
+script = ExtResource("2_entry")
+id = &"la_pared"
+heading_es = "Sobre los nombres de la pared"
+heading_en = "On the names on the wall"
+body_es = "Los raya cada cual con su clavo. Cuando sé que uno no llegó, lo tacho yo. Cuando no sé, lo dejo. Casi nunca sé. Falta una tilde en la mitad."
+body_en = "Each one scratches their own, with a nail. When I know that someone did not make it, I cross them out. When I do not know, I leave them. I almost never know. Half are missing an accent."
+
+[sub_resource type="Resource" id="Entry_la_ultima"]
+script = ExtResource("2_entry")
+id = &"la_ultima"
+heading_es = "Esta semana"
+heading_en = "This week"
+body_es = "Ya no puedo con la escalera. La lámpara está limpia, arriba en la torre: con un bidón alumbra cinco noches. La carta de Octavio está aquí. Úsenlas bien las dos."
+body_en = "I can't manage the stairs any more. The lamp is clean, up in the tower: one jug gives it five nights. Octavio's letter is here. Make good use of both."
+
+[sub_resource type="Resource" id="Use_read"]
+script = ExtResource("3_use")
+action = 4
+time_s = 2.0
+spends_use = false
+
+[resource]
+script = ExtResource("1_text")
+presentation = 7
+pick_mode = 2
+entries = Array[ExtResource("2_entry")]([SubResource("Entry_noventa_y_uno"), SubResource("Entry_noventa_y_cuatro"), SubResource("Entry_la_pared"), SubResource("Entry_la_ultima")])
+generation = 0
+sprite = ExtResource("icon")
+description_es = "Una libreta de guardia, azul, con esquineras rojas y letra de maestra. Son balsas: fecha, cuántos iban y si llevaban luz. Treinta años de balsas, sin una falta."
+description_en = "A blue watch log with red corners, in a teacher's hand. It is rafts: the date, how many aboard and whether they had a light. Thirty years of rafts, without one spelling mistake."
+category = 8
+tags = Array[int]([8])
+short_name_es = "lista"
+short_name_en = "list"
+weight = 0.2
+spawn_weight = 0.0
+uses = Array[ExtResource("3_use")]([SubResource("Use_read")])
+id = &"lista_de_caridad"
+name_es = "La lista de Caridad"
+name_en = "Caridad's list"
