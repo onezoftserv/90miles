@@ -1,0 +1,2 @@
+## 7. Milestone E
+- [x] `no-me-repito`: what comes up in nearly every run is no longer said with the same words each time (2026-12-22). A second way to speak of the rain, the fog, the heat, a capture and each kind of island for the ten companions, and of the first four for the people who live on the islands; eight lines and not three for each of the player's own meters at half and at a quarter; more answers from the five traders; and among the six yachts nobody praises a freighter any more. 262 lines in Spanish and English.

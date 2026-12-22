@@ -1067,13 +1067,79 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_caridad_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_turbonada_b"
+speaker_id = &"caridad"
+text_es = "Llueve, y el cielo no le ha pedido permiso a nadie. Aprenda usted de él, y ponga los pomos."
+text_en = "It is raining, and the sky has asked no one's permission. Learn from it, and put out the bottles."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_caridad_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_neblina_b"
+speaker_id = &"caridad"
+text_es = "En la neblina todos los barcos son iguales. Es lo más justo que hace el mar en todo el año."
+text_en = "In the fog all ships are equal. It is the fairest thing the sea does all year."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_caridad_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_caloron_b"
+speaker_id = &"caridad"
+text_es = "Con este calor hasta la Polar se mueve, y es para buscar la sombra. Haga usted lo mismo."
+text_en = "In this heat even Polaris moves, and only to find some shade. Do the same."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_caridad_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"caridad_noticias_acta_b"
+speaker_id = &"caridad"
+text_es = "Al que dijo que la Tierra se movía también le llenaron una planilla. Queda usted en buena compañía."
+text_en = "They also filled out a form on the man who said the Earth goes around the Sun. You are in good company."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_noticias_murio"), SubResource("Line_caridad_noticias_turbonada"), SubResource("Line_caridad_noticias_neblina"), SubResource("Line_caridad_noticias_caloron"), SubResource("Line_caridad_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_noticias_murio"), SubResource("Line_caridad_noticias_turbonada"), SubResource("Line_caridad_noticias_turbonada_b"), SubResource("Line_caridad_noticias_neblina"), SubResource("Line_caridad_noticias_neblina_b"), SubResource("Line_caridad_noticias_caloron"), SubResource("Line_caridad_noticias_caloron_b"), SubResource("Line_caridad_noticias_acta"), SubResource("Line_caridad_noticias_acta_b")])
+
+[sub_resource type="Resource" id="Line_caridad_el_queroseno_offer_b_1"]
+script = ExtResource("3_line")
+id = &"caridad_el_queroseno_offer_b_1"
+speaker_id = &"caridad"
+text_es = "La lámpara del faro está limpia, la mecha está nueva y queroseno no hay. Igual que la bodega: mostrador, pesa y bodeguero, y nada que despachar."
+text_en = "The lighthouse lamp is clean, the wick is new, and there is no kerosene. Just like the ration store: a counter, a scale and a clerk, and nothing to sell."
+
+[sub_resource type="Resource" id="Line_caridad_el_queroseno_offer_b_2"]
+script = ExtResource("3_line")
+id = &"caridad_el_queroseno_offer_b_2"
+speaker_id = &"caridad"
+text_es = "La lancha del abastecimiento perdió dos bidones en los bajos, cerca de aquí. Yo los veo desde arriba, y ellos se hacen los desentendidos."
+text_en = "The supply launch lost two drums in the shallows near here. I can see them from the top of the tower, and they pretend not to see me."
+
+[sub_resource type="Resource" id="Line_caridad_el_queroseno_offer_b_3"]
+script = ExtResource("3_line")
+id = &"caridad_el_queroseno_offer_b_3"
+speaker_id = &"caridad"
+text_es = "Tráigame los dos y esta noche el faro alumbra para usted. Con uno solo alumbro media noche, y siempre es la otra media la que hace falta."
+text_en = "Bring me both, and tonight the lighthouse shines for you. With only one I can light half the night, and it is always the other half that is needed."
+
+[sub_resource type="Resource" id="State_caridad_el_queroseno_offer_b"]
+script = ExtResource("2_state")
+state = &"caridad_el_queroseno_offer"
+lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_el_queroseno_offer_b_1"), SubResource("Line_caridad_el_queroseno_offer_b_2"), SubResource("Line_caridad_el_queroseno_offer_b_3")])
 
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"caridad"
-states = Array[ExtResource("2_state")]([SubResource("State_00_prompt"), SubResource("State_01_greet"), SubResource("State_02_greet"), SubResource("State_03_chat"), SubResource("State_04_caridad_el_queroseno_offer"), SubResource("State_05_caridad_el_queroseno_prompt"), SubResource("State_06_caridad_el_queroseno_active"), SubResource("State_07_caridad_el_queroseno_done"), SubResource("State_08_caridad_el_queroseno_done"), SubResource("State_09_caridad_el_queroseno_after"), SubResource("State_10_caridad_el_queroseno_met_after"), SubResource("State_11_caridad_la_carta_offer"), SubResource("State_12_caridad_la_carta_prompt"), SubResource("State_13_caridad_la_carta_active"), SubResource("State_14_caridad_la_carta_done"), SubResource("State_15_caridad_la_carta_done"), SubResource("State_16_caridad_la_carta_after"), SubResource("State_17_caridad_la_carta_after"), SubResource("State_18_caridad_la_carta_after"), SubResource("State_19_caridad_la_carta_told"), SubResource("State_20_caridad_la_carta_kept"), SubResource("State_21_caridad_leccion_tonight"), SubResource("State_22_caridad_leccion_ask"), SubResource("State_23_caridad_leccion_again"), SubResource("State_24_caridad_leccion_wait"), SubResource("State_25_caridad_leccion_cloudy"), SubResource("State_26_caridad_leccion_found"), SubResource("State_27_caridad_leccion_found_shared"), SubResource("State_28_caridad_leccion_found_two"), SubResource("State_29_caridad_leccion_found_three"), SubResource("State_30_caridad_leccion_wrong_guard"), SubResource("State_31_caridad_leccion_wrong_bright"), SubResource("State_32_caridad_leccion_wrong"), SubResource("State_33_ending_credits_todos"), SubResource("State_34_ending_credits_los_que_llegamos"), SubResource("State_35_ending_credits_solo"), SubResource("State_36_ending_credits_devuelto"), SubResource("State_37_ending_credits_el_nino"), SubResource("State_38_ending_letter_told"), SubResource("State_39_ending_letter_kept"), SubResource("State_40_ending_letter_devuelto"), SubResource("State_41_ending_lamp_unkept"), SubResource("State_42_ending_lamp_unkept_devuelto"), SubResource("State_43_ending_letter_found"), SubResource("State_44_ending_letter_found_devuelto"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_00_prompt"), SubResource("State_01_greet"), SubResource("State_02_greet"), SubResource("State_03_chat"), SubResource("State_04_caridad_el_queroseno_offer"), SubResource("State_05_caridad_el_queroseno_prompt"), SubResource("State_06_caridad_el_queroseno_active"), SubResource("State_07_caridad_el_queroseno_done"), SubResource("State_08_caridad_el_queroseno_done"), SubResource("State_09_caridad_el_queroseno_after"), SubResource("State_10_caridad_el_queroseno_met_after"), SubResource("State_11_caridad_la_carta_offer"), SubResource("State_12_caridad_la_carta_prompt"), SubResource("State_13_caridad_la_carta_active"), SubResource("State_14_caridad_la_carta_done"), SubResource("State_15_caridad_la_carta_done"), SubResource("State_16_caridad_la_carta_after"), SubResource("State_17_caridad_la_carta_after"), SubResource("State_18_caridad_la_carta_after"), SubResource("State_19_caridad_la_carta_told"), SubResource("State_20_caridad_la_carta_kept"), SubResource("State_21_caridad_leccion_tonight"), SubResource("State_22_caridad_leccion_ask"), SubResource("State_23_caridad_leccion_again"), SubResource("State_24_caridad_leccion_wait"), SubResource("State_25_caridad_leccion_cloudy"), SubResource("State_26_caridad_leccion_found"), SubResource("State_27_caridad_leccion_found_shared"), SubResource("State_28_caridad_leccion_found_two"), SubResource("State_29_caridad_leccion_found_three"), SubResource("State_30_caridad_leccion_wrong_guard"), SubResource("State_31_caridad_leccion_wrong_bright"), SubResource("State_32_caridad_leccion_wrong"), SubResource("State_33_ending_credits_todos"), SubResource("State_34_ending_credits_los_que_llegamos"), SubResource("State_35_ending_credits_solo"), SubResource("State_36_ending_credits_devuelto"), SubResource("State_37_ending_credits_el_nino"), SubResource("State_38_ending_letter_told"), SubResource("State_39_ending_letter_kept"), SubResource("State_40_ending_letter_devuelto"), SubResource("State_41_ending_lamp_unkept"), SubResource("State_42_ending_lamp_unkept_devuelto"), SubResource("State_43_ending_letter_found"), SubResource("State_44_ending_letter_found_devuelto"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez"), SubResource("State_greet_de_siempre_b"), SubResource("State_greet_de_siempre_c"), SubResource("State_greet_otra_vez_b"), SubResource("State_noticias"), SubResource("State_caridad_el_queroseno_offer_b")])
 id = &"caridad_talk"

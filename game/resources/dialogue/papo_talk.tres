@@ -158,12 +158,6 @@ speaker_id = &"papo"
 text_es = "Agua. Le falta algo, pero se agradece."
 text_en = "Water. It's missing something, but I appreciate it."
 
-[sub_resource type="Resource" id="State_flask_filled"]
-script = ExtResource("2_state")
-state = &"flask_filled"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_filled_1"), SubResource("Line_papo_flask_filled_2")])
-
 [sub_resource type="Resource" id="Line_papo_flask_rum"]
 script = ExtResource("3_line")
 id = &"papo_flask_rum"
@@ -184,11 +178,18 @@ speaker_id = &"papo"
 text_es = "Ya 'tá lleno. Guárdalo pa' ti, que tú también tienes garganta."
 text_en = "It's full already. Keep it for you, you've got a throat too."
 
+[sub_resource type="Resource" id="Line_papo_flask_full_2"]
+script = ExtResource("3_line")
+id = &"papo_flask_full_2"
+speaker_id = &"papo"
+text_es = "No le cabe más, mijo. Date tú un buche, que el radiador tuyo también cuenta."
+text_en = "It won't take any more, mijo. Take a swig yourself: your radiator counts too."
+
 [sub_resource type="Resource" id="State_flask_full"]
 script = ExtResource("2_state")
 state = &"flask_full"
 pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_full")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_full"), SubResource("Line_papo_flask_full_2")])
 
 [sub_resource type="Resource" id="Line_papo_flask_empty_1"]
 script = ExtResource("3_line")
@@ -205,12 +206,6 @@ speaker_id = &"papo"
 text_es = "Ni una gota. Así no se aprieta ni una tuerca."
 text_en = "Not a drop. Can't tighten a single nut like this."
 emotion = 2
-
-[sub_resource type="Resource" id="State_flask_empty"]
-script = ExtResource("2_state")
-state = &"flask_empty"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_empty_1"), SubResource("Line_papo_flask_empty_2")])
 
 [sub_resource type="Resource" id="Line_papo_ending_beach"]
 script = ExtResource("3_line")
@@ -254,12 +249,6 @@ text_es = "Motor sin gasolina no camina, y mecánico sin jama tampoco. ¿Qué ha
 text_en = "An engine with no gas won't go, and a mechanic with no grub won't either. What's to eat, mijo?"
 emotion = 5
 
-[sub_resource type="Resource" id="State_hungry"]
-script = ExtResource("2_state")
-state = &"hungry"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_hungry_1"), SubResource("Line_papo_hungry_2")])
-
 [sub_resource type="Resource" id="Line_papo_fed_1"]
 script = ExtResource("3_line")
 id = &"papo_fed_1"
@@ -276,12 +265,6 @@ text_es = "En las guaguas del Estado almorzábamos pan con na'. Esto es un banqu
 text_en = "On the state's guaguas we had bread with nothing for lunch. This is a banquet, mijo."
 emotion = 5
 
-[sub_resource type="Resource" id="State_fed"]
-script = ExtResource("2_state")
-state = &"fed"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_fed_1"), SubResource("Line_papo_fed_2")])
-
 [sub_resource type="Resource" id="Line_papo_food_full"]
 script = ExtResource("3_line")
 id = &"papo_food_full"
@@ -290,12 +273,6 @@ text_es = "No, no, mijo, que reviento como una goma vieja. Guárdalo pa' despué
 text_en = "No, no, mijo, I'll blow like an old tire. Save it for later."
 emotion = 5
 
-[sub_resource type="Resource" id="State_food_full"]
-script = ExtResource("2_state")
-state = &"food_full"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_full")])
-
 [sub_resource type="Resource" id="Line_papo_food_refused"]
 script = ExtResource("3_line")
 id = &"papo_food_refused"
@@ -303,12 +280,6 @@ speaker_id = &"papo"
 text_es = "¿Eso? No, mijo. Lo crudo, lo podrío y lo que no conozco no entra en este motor."
 text_en = "That? No, mijo. Raw, rotten or something I don't know: none of it goes in this engine."
 emotion = 3
-
-[sub_resource type="Resource" id="State_food_refused"]
-script = ExtResource("2_state")
-state = &"food_refused"
-pick = 2
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused")])
 
 [sub_resource type="Resource" id="Line_ending_table"]
 script = ExtResource("3_line")
@@ -682,6 +653,107 @@ script = ExtResource("k_condition")
 kind = 29
 chain_family = 7
 
+[sub_resource type="Resource" id="Line_papo_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_turbonada_b"
+speaker_id = &"papo"
+text_es = "Eso es un salidero en la tubería de arriba, mijo. No lo arregles: ponle un pomo."
+text_en = "That's a leak in the pipe upstairs, mijo. Don't fix it: put a bottle under it."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_neblina_b"
+speaker_id = &"papo"
+text_es = "Se empañó el parabrisas, mijo. Y a este cielo no le pusieron limpiaparabrisas."
+text_en = "The windshield's fogged up, mijo. And nobody put wipers on this sky."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_caloron_b"
+speaker_id = &"papo"
+text_es = "Se me quieren derretir las chancletas, y esa goma era de tractor. Parquéate en la sombra, mijo."
+text_en = "My flip-flops are about to melt, and they're made of tractor tire. Park yourself in the shade, mijo."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_acta_b"
+speaker_id = &"papo"
+text_es = "Yo con las planillas hacía juntas pa'l carburador, mijo. Sellan bonito."
+text_en = "I used to cut carburetor gaskets out of those forms, mijo. Nice tight seal."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_final_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_final_b"
+speaker_id = &"papo"
+text_es = "Última parada, mijo. El que va pa' la Yuma, que vaya pasando pa'lante."
+text_en = "Last stop, mijo. Anybody headed for la Yuma, move on up to the front."
+emotion = 1
+slot = &"final"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_final")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_manglar_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_manglar_b"
+speaker_id = &"papo"
+text_es = "Esto es como el motor de un almendrón: mucho cable, y nadie sabe pa' dónde va."
+text_en = "This is like the engine of an almendrón: wires all over, and nobody knows where they go."
+emotion = 5
+slot = &"manglar"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_manglar")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_faro_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_faro_b"
+speaker_id = &"papo"
+text_es = "Eso es un bombillo fundío con casa propia, mijo. En La Habana ya tendría cola pa' mudarse."
+text_en = "That's a burned-out bulb with a house of its own, mijo. In Havana there'd be a line to move in."
+emotion = 5
+slot = &"faro"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_faro"), SubResource("Cond_noticias_faro_2"), SubResource("Cond_noticias_faro_3")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_piedra_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_piedra_b"
+speaker_id = &"papo"
+text_es = "Si oyes un ruido raro subiendo, son mis rodillas, mijo. Piezas originales."
+text_en = "If you hear a funny noise on the way up, it's my knees, mijo. Original parts."
+emotion = 5
+slot = &"piedra"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_piedra")])
+
+[sub_resource type="Resource" id="Cond_noticias_yates"]
+script = ExtResource("k_condition")
+kind = 41
+ref_id = &"yates"
+
+[sub_resource type="Resource" id="Cond_noticias_no_yates"]
+script = ExtResource("k_condition")
+kind = 41
+ref_id = &"yates"
+negate = true
+
+[sub_resource type="Resource" id="Line_papo_noticias_naufragio_b"]
+script = ExtResource("3_line")
+id = &"papo_noticias_naufragio_b"
+speaker_id = &"papo"
+text_es = "A ese barco lo que le falta es un empujón, mijo. Uno grande. Búscate veinte socios."
+text_en = "All that ship needs is a push, mijo. A big one. Go find twenty friends."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
 [sub_resource type="Resource" id="Line_papo_noticias_naufragio"]
 script = ExtResource("3_line")
 id = &"papo_noticias_naufragio"
@@ -690,15 +762,231 @@ text_es = "¡Un barco entero de piezas! Déjame un ratico aquí y te saco un Che
 text_en = "A whole ship full of parts! Give me a little while and I'll get you a Chevy out of it."
 emotion = 5
 slot = &"naufragio"
-conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio")])
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_no_yates")])
+
+[sub_resource type="Resource" id="Line_papo_noticias_yates"]
+script = ExtResource("3_line")
+id = &"papo_noticias_yates"
+speaker_id = &"papo"
+text_es = "Seis motores de lujo debajo del agua, mijo. A mí eso me duele más que una muela."
+text_en = "Six luxury engines under water, mijo. That hurts me worse than a toothache."
+emotion = 5
+slot = &"naufragio"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_naufragio"), SubResource("Cond_noticias_yates")])
 
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_papo_noticias_murio"), SubResource("Line_papo_noticias_companero_murio"), SubResource("Line_papo_noticias_volvio"), SubResource("Line_papo_noticias_turbonada"), SubResource("Line_papo_noticias_neblina"), SubResource("Line_papo_noticias_caloron"), SubResource("Line_papo_noticias_rota"), SubResource("Line_papo_noticias_companero_quedo"), SubResource("Line_papo_noticias_acta"), SubResource("Line_papo_noticias_ciclon"), SubResource("Line_papo_noticias_final"), SubResource("Line_papo_noticias_cielo"), SubResource("Line_papo_noticias_manglar"), SubResource("Line_papo_noticias_faro"), SubResource("Line_papo_noticias_piedra"), SubResource("Line_papo_noticias_naufragio")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_noticias_murio"), SubResource("Line_papo_noticias_companero_murio"), SubResource("Line_papo_noticias_volvio"), SubResource("Line_papo_noticias_turbonada"), SubResource("Line_papo_noticias_turbonada_b"), SubResource("Line_papo_noticias_neblina"), SubResource("Line_papo_noticias_neblina_b"), SubResource("Line_papo_noticias_caloron"), SubResource("Line_papo_noticias_caloron_b"), SubResource("Line_papo_noticias_rota"), SubResource("Line_papo_noticias_companero_quedo"), SubResource("Line_papo_noticias_acta"), SubResource("Line_papo_noticias_acta_b"), SubResource("Line_papo_noticias_ciclon"), SubResource("Line_papo_noticias_final"), SubResource("Line_papo_noticias_final_b"), SubResource("Line_papo_noticias_cielo"), SubResource("Line_papo_noticias_manglar"), SubResource("Line_papo_noticias_manglar_b"), SubResource("Line_papo_noticias_faro"), SubResource("Line_papo_noticias_faro_b"), SubResource("Line_papo_noticias_piedra"), SubResource("Line_papo_noticias_piedra_b"), SubResource("Line_papo_noticias_naufragio"), SubResource("Line_papo_noticias_naufragio_b"), SubResource("Line_papo_noticias_yates")])
+
+[sub_resource type="Resource" id="Line_papo_fed_3"]
+script = ExtResource("3_line")
+id = &"papo_fed_3"
+speaker_id = &"papo"
+text_es = "Ya cogió carga la batería, mijo. Tírame una tuerca, que la aprieto con los dientes."
+text_en = "That charged the battery, mijo. Toss me a lug nut, I'll tighten it with my teeth."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_fed_4"]
+script = ExtResource("3_line")
+id = &"papo_fed_4"
+speaker_id = &"papo"
+text_es = "Por un plato así en el taller se paraba el trabajo. Bueno, se paraba igual, pero con alegría."
+text_en = "A plate like this would've stopped all work at the shop. Well, it stopped anyway, but not this happily."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_fed_5"]
+script = ExtResource("3_line")
+id = &"papo_fed_5"
+speaker_id = &"papo"
+text_es = "Sabroso, mijo. Y no me suena na' raro por dentro, que a mi edad es lo que uno oye primero."
+text_en = "Delicious, mijo. And no strange noises inside, which at my age is what you listen for first."
+emotion = 1
+
+[sub_resource type="Resource" id="State_fed"]
+script = ExtResource("2_state")
+state = &"fed"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_fed_1"), SubResource("Line_papo_fed_2"), SubResource("Line_papo_fed_3"), SubResource("Line_papo_fed_4"), SubResource("Line_papo_fed_5")])
+
+[sub_resource type="Resource" id="Line_papo_hungry_3"]
+script = ExtResource("3_line")
+id = &"papo_hungry_3"
+speaker_id = &"papo"
+text_es = "'Toy en la reserva, mijo. En la reserva de la reserva. ¿Queda algo de comer?"
+text_en = "I'm running on the reserve tank, mijo. The reserve's reserve. Anything left to eat?"
+emotion = 6
+
+[sub_resource type="Resource" id="Line_papo_hungry_4"]
+script = ExtResource("3_line")
+id = &"papo_hungry_4"
+speaker_id = &"papo"
+text_es = "Me pita la barriga y yo sin tocar el claxon. Dame algo cocinao, mijo."
+text_en = "My belly's honking and I never touched the horn. Give me something cooked, mijo."
+emotion = 6
+
+[sub_resource type="Resource" id="State_hungry"]
+script = ExtResource("2_state")
+state = &"hungry"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_hungry_1"), SubResource("Line_papo_hungry_2"), SubResource("Line_papo_hungry_3"), SubResource("Line_papo_hungry_4")])
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_3"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_3"
+speaker_id = &"papo"
+text_es = "Agua en el radiador, mijo. Ahora sí subo la loma."
+text_en = "Water in the radiator, mijo. Now I can make it up the hill."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_4"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_4"
+speaker_id = &"papo"
+text_es = "Gracias. El agua es como los frenos: nadie se acuerda de ella hasta que falta."
+text_en = "Thanks. Water's like brakes: nobody thinks about it till it's gone."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_papo_flask_filled_5"]
+script = ExtResource("3_line")
+id = &"papo_flask_filled_5"
+speaker_id = &"papo"
+text_es = "Se agradece. Y el ron también lo tomo, ¿eh? Por si un día te equivocas de pomo."
+text_en = "Much obliged. And I take rum too, you know. In case you ever mix up the bottles."
+emotion = 1
+
+[sub_resource type="Resource" id="State_flask_filled"]
+script = ExtResource("2_state")
+state = &"flask_filled"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_filled_1"), SubResource("Line_papo_flask_filled_2"), SubResource("Line_papo_flask_filled_3"), SubResource("Line_papo_flask_filled_4"), SubResource("Line_papo_flask_filled_5")])
+
+[sub_resource type="Resource" id="Line_papo_flask_empty_3"]
+script = ExtResource("3_line")
+id = &"papo_flask_empty_3"
+speaker_id = &"papo"
+text_es = "Se me prendió el bombillito del agua, mijo. Cuando ese se prende, uno se arrima a la cuneta."
+text_en = "My water light just came on, mijo. When that one comes on, you pull over."
+emotion = 3
+
+[sub_resource type="Resource" id="Line_papo_flask_empty_4"]
+script = ExtResource("3_line")
+id = &"papo_flask_empty_4"
+speaker_id = &"papo"
+text_es = "Recalentao y sin una gota. Si me ves echando humo no te asustes: échame agua."
+text_en = "Overheating, and not a drop left. If you see smoke coming off me, don't panic: add water."
+emotion = 3
+
+[sub_resource type="Resource" id="State_flask_empty"]
+script = ExtResource("2_state")
+state = &"flask_empty"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_flask_empty_1"), SubResource("Line_papo_flask_empty_2"), SubResource("Line_papo_flask_empty_3"), SubResource("Line_papo_flask_empty_4")])
+
+[sub_resource type="Resource" id="Line_papo_food_full_2"]
+script = ExtResource("3_line")
+id = &"papo_food_full_2"
+speaker_id = &"papo"
+text_es = "Tanque lleno, mijo. Si echas más, se bota."
+text_en = "Tank's full, mijo. Pour any more and it spills."
+emotion = 5
+
+[sub_resource type="Resource" id="State_food_full"]
+script = ExtResource("2_state")
+state = &"food_full"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_full"), SubResource("Line_papo_food_full_2")])
+
+[sub_resource type="Resource" id="Line_papo_food_refused_2"]
+script = ExtResource("3_line")
+id = &"papo_food_refused_2"
+speaker_id = &"papo"
+text_es = "Eso es gasolina adulterá, mijo: crudo, pasao o sin saber qué es, me funde el motor."
+text_en = "That's watered-down gas, mijo: raw, spoiled or who knows what, it'll blow my engine."
+emotion = 3
+
+[sub_resource type="Resource" id="State_food_refused"]
+script = ExtResource("2_state")
+state = &"food_refused"
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_food_refused"), SubResource("Line_papo_food_refused_2")])
+
+[sub_resource type="Resource" id="Line_papo_con_dayana_1"]
+script = ExtResource("3_line")
+id = &"papo_con_dayana_1"
+speaker_id = &"papo"
+text_es = "Enfermera, esto que me duele, ¿es el filtro o la bomba?"
+text_en = "Nurse, this pain here: is it the filter or the pump?"
+
+[sub_resource type="Resource" id="Line_papo_con_dayana_2"]
+script = ExtResource("3_line")
+id = &"papo_con_dayana_2"
+speaker_id = &"dayana"
+text_es = "Es el ron, mi amor. Cámbialo por agua cada mil kilómetros."
+text_en = "It's the rum, love. Change it for water every thousand miles."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_dayana"]
+script = ExtResource("2_state")
+state = &"con_dayana"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_con_dayana_1"), SubResource("Line_papo_con_dayana_2")])
+
+[sub_resource type="Resource" id="Line_papo_con_alfredo_1"]
+script = ExtResource("3_line")
+id = &"papo_con_alfredo_1"
+speaker_id = &"papo"
+text_es = "Doctor, ¿es verdad que en Hialeah el carro arranca to' los días?"
+text_en = "Doctor, is it true that in Hialeah the car starts every day?"
+
+[sub_resource type="Resource" id="Line_papo_con_alfredo_2"]
+script = ExtResource("3_line")
+id = &"papo_con_alfredo_2"
+speaker_id = &"alfredo"
+text_es = "Every day, Papo. Y uno se queja igual, pero con aire acondicionado."
+text_en = "Every day, Papo. You still complain, but with air conditioning."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_alfredo"]
+script = ExtResource("2_state")
+state = &"con_alfredo"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_con_alfredo_1"), SubResource("Line_papo_con_alfredo_2")])
+
+[sub_resource type="Resource" id="Line_papo_con_marisol_1"]
+script = ExtResource("3_line")
+id = &"papo_con_marisol_1"
+speaker_id = &"papo"
+text_es = "Mija, cuando nazca, si no arranca a la primera, me llamas."
+text_en = "Mija, when it's born, if it doesn't start first try, call me."
+
+[sub_resource type="Resource" id="Line_papo_con_marisol_2"]
+script = ExtResource("3_line")
+id = &"papo_con_marisol_2"
+speaker_id = &"marisol"
+text_es = "Si arranca a la primera no es cubano, Papo."
+text_en = "If it starts first try it's not Cuban, Papo."
+emotion = 5
+
+[sub_resource type="Resource" id="State_con_marisol"]
+script = ExtResource("2_state")
+state = &"con_marisol"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_con_marisol_1"), SubResource("Line_papo_con_marisol_2")])
+
+[sub_resource type="Resource" id="Line_papo_join_again_b_1"]
+script = ExtResource("3_line")
+id = &"papo_join_again_b_1"
+speaker_id = &"papo"
+text_es = "¿Y entonces, nos vamos? Tengo las herramientas en una mano y el pomo en la otra."
+text_en = "So, are we off? I've got my tools in one hand and my flask in the other."
+emotion = 1
+
+[sub_resource type="Resource" id="State_join_again_b"]
+script = ExtResource("2_state")
+state = &"join_again"
+lines = Array[ExtResource("3_line")]([SubResource("Line_papo_join_again_b_1")])
+choices = Array[ExtResource("j_choice_data")]([SubResource("Choice_come"), SubResource("Choice_stay")])
 
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"papo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_join"), SubResource("State_join_again"), SubResource("State_prompt"), SubResource("State_prompt_flask"), SubResource("State_chat"), SubResource("State_flask_filled"), SubResource("State_flask_rum"), SubResource("State_flask_full"), SubResource("State_flask_empty"), SubResource("State_ending_beach"), SubResource("State_ending_chair"), SubResource("State_hungry"), SubResource("State_fed"), SubResource("State_food_full"), SubResource("State_food_refused"), SubResource("State_ending_table"), SubResource("State_ending_alone"), SubResource("State_ending_deck"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_join_2"), SubResource("State_noticias"), SubResource("State_con_dayana"), SubResource("State_con_alfredo"), SubResource("State_con_marisol"), SubResource("State_join_again_b")])
 id = &"papo_talk"

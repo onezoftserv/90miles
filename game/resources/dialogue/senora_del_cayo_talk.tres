@@ -328,10 +328,40 @@ emotion = 5
 slot = &"caloron"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
 
+[sub_resource type="Resource" id="Line_senora_del_cayo_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_noticias_turbonada_b"
+speaker_id = &"senora_del_cayo"
+text_es = "La lluvia viene a contarme lo que pasó en el Golfo. Casi to' es chisme."
+text_en = "The rain comes to tell me what's been going on in the Gulf. Most of it's gossip."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_noticias_neblina_b"
+speaker_id = &"senora_del_cayo"
+text_es = "El cayo todavía 'tá en bata de casa. Habla bajito, que no ha tomado café."
+text_en = "The cay's still in its bathrobe. Keep your voice down, it hasn't had its coffee."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_noticias_caloron_b"
+speaker_id = &"senora_del_cayo"
+text_es = "Con este calor hasta mi sombra se acostó. Acuéstate al lao, que cabe otra."
+text_en = "In this heat even my shadow lay down. Lie down beside it, there's room for another."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_noticias_turbonada"), SubResource("Line_senora_del_cayo_noticias_neblina"), SubResource("Line_senora_del_cayo_noticias_caloron")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_noticias_turbonada"), SubResource("Line_senora_del_cayo_noticias_turbonada_b"), SubResource("Line_senora_del_cayo_noticias_neblina"), SubResource("Line_senora_del_cayo_noticias_neblina_b"), SubResource("Line_senora_del_cayo_noticias_caloron"), SubResource("Line_senora_del_cayo_noticias_caloron_b")])
 
 [resource]
 script = ExtResource("1_dialogue")

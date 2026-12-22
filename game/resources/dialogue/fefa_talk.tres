@@ -187,10 +187,25 @@ speaker_id = &"fefa"
 text_es = "Trato hecho, mijo. Y que conste en acta."
 text_en = "Done deal, mijo. Let the minutes show it."
 
+[sub_resource type="Resource" id="Line_fefa_trade_ok_2"]
+script = ExtResource("3_line")
+id = &"fefa_trade_ok_2"
+speaker_id = &"fefa"
+text_es = "Hecho, mi vida. Yo no vi na', y mira que yo lo veo to'."
+text_en = "Done, love. I didn't see a thing, and I see everything."
+
+[sub_resource type="Resource" id="Line_fefa_trade_ok_3"]
+script = ExtResource("3_line")
+id = &"fefa_trade_ok_3"
+speaker_id = &"fefa"
+text_es = "Llévatelo tapao, mijo, que la gente habla. Yo la primera."
+text_en = "Cover it up on your way out, mijo: people talk. Starting with me."
+
 [sub_resource type="Resource" id="State_trade_ok"]
 script = ExtResource("2_state")
 state = &"trade_ok"
-lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_ok_1")])
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_ok_1"), SubResource("Line_fefa_trade_ok_2"), SubResource("Line_fefa_trade_ok_3")])
 
 [sub_resource type="Resource" id="Line_fefa_trade_gift_1"]
 script = ExtResource("3_line")
@@ -199,10 +214,18 @@ speaker_id = &"fefa"
 text_es = "¡Ay, qué detalle! Eso no se apunta en ninguna libreta."
 text_en = "Oh, how kind! That goes in nobody's notebook."
 
+[sub_resource type="Resource" id="Line_fefa_trade_gift_2"]
+script = ExtResource("3_line")
+id = &"fefa_trade_gift_2"
+speaker_id = &"fefa"
+text_es = "¿Pa' mí? Ay, mijo, hoy en el informe sales con alas y to'."
+text_en = "For me? Oh, mijo, in today's report you're getting wings and a halo."
+
 [sub_resource type="Resource" id="State_trade_gift"]
 script = ExtResource("2_state")
 state = &"trade_gift"
-lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_gift_1")])
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_gift_1"), SubResource("Line_fefa_trade_gift_2")])
 
 [sub_resource type="Resource" id="Line_fefa_trade_short_1"]
 script = ExtResource("3_line")
@@ -211,10 +234,18 @@ speaker_id = &"fefa"
 text_es = "Con eso no me alcanza, mi vida."
 text_en = "That won't cover it, love."
 
+[sub_resource type="Resource" id="Line_fefa_trade_short_2"]
+script = ExtResource("3_line")
+id = &"fefa_trade_short_2"
+speaker_id = &"fefa"
+text_es = "Te falta, mi vida. Y yo de contar sé: he contao cuadras completas."
+text_en = "You're short, love. And I know how to count: I've counted whole blocks."
+
 [sub_resource type="Resource" id="State_trade_short"]
 script = ExtResource("2_state")
 state = &"trade_short"
-lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_short_1")])
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_short_1"), SubResource("Line_fefa_trade_short_2")])
 
 [sub_resource type="Resource" id="Line_fefa_trade_no_value_1"]
 script = ExtResource("3_line")
@@ -223,10 +254,18 @@ speaker_id = &"fefa"
 text_es = "Eso ni la chiva lo quiere."
 text_en = "Not even the goat wants that."
 
+[sub_resource type="Resource" id="Line_fefa_trade_no_value_2"]
+script = ExtResource("3_line")
+id = &"fefa_trade_no_value_2"
+speaker_id = &"fefa"
+text_es = "¿Y eso qué cosa es? Guárdalo, mijo, antes que me pregunten a mí."
+text_en = "And what's that supposed to be? Put it away, mijo, before somebody asks me."
+
 [sub_resource type="Resource" id="State_trade_no_value"]
 script = ExtResource("2_state")
 state = &"trade_no_value"
-lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_no_value_1")])
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_no_value_1"), SubResource("Line_fefa_trade_no_value_2")])
 
 [sub_resource type="Resource" id="Line_fefa_trade_sold_out_1"]
 script = ExtResource("3_line")
@@ -235,10 +274,18 @@ speaker_id = &"fefa"
 text_es = "De eso ya no queda, mijo. Voló."
 text_en = "None of that left, mijo. It flew."
 
+[sub_resource type="Resource" id="Line_fefa_trade_sold_out_2"]
+script = ExtResource("3_line")
+id = &"fefa_trade_sold_out_2"
+speaker_id = &"fefa"
+text_es = "Se acabó, mijo. Aquí lo único que no se acaba es el chisme."
+text_en = "All gone, mijo. The only thing that never runs out here is gossip."
+
 [sub_resource type="Resource" id="State_trade_sold_out"]
 script = ExtResource("2_state")
 state = &"trade_sold_out"
-lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_sold_out_1")])
+pick = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_trade_sold_out_1"), SubResource("Line_fefa_trade_sold_out_2")])
 
 [sub_resource type="Resource" id="Condition_de_siempre"]
 script = ExtResource("4_condition")
@@ -439,10 +486,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_fefa_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_turbonada_b"
+speaker_id = &"fefa"
+text_es = "¡Corre, mijo, que se moja la ropa! La mía y la ajena, que también la tengo vigilada."
+text_en = "Run, mijo, the laundry's getting wet! Mine and everybody else's: I keep an eye on that too."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_fefa_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_neblina_b"
+speaker_id = &"fefa"
+text_es = "No se ve ni la casa de enfrente, mijo. Treinta años y es la primera vez. ¡Qué nervios!"
+text_en = "I can't even see the house across the way, mijo. First time in thirty years. My poor nerves!"
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_fefa_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_caloron_b"
+speaker_id = &"fefa"
+text_es = "Ponte algo en la cabeza, mijo, que este sol no respeta ni a la presidenta del comité."
+text_en = "Put something on your head, mijo: this sun doesn't even respect the head of the committee."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_fefa_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"fefa_noticias_acta_b"
+speaker_id = &"fefa"
+text_es = "¿A ver esa planilla? No, mijo, esto 'tá mal lleno. Si me dejan a mí, sales hasta con diploma."
+text_en = "Let me see that form. No, mijo, this is all filled out wrong. If they'd left it to me, you'd have gotten a diploma."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_noticias_murio"), SubResource("Line_fefa_noticias_turbonada"), SubResource("Line_fefa_noticias_neblina"), SubResource("Line_fefa_noticias_caloron"), SubResource("Line_fefa_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_fefa_noticias_murio"), SubResource("Line_fefa_noticias_turbonada"), SubResource("Line_fefa_noticias_turbonada_b"), SubResource("Line_fefa_noticias_neblina"), SubResource("Line_fefa_noticias_neblina_b"), SubResource("Line_fefa_noticias_caloron"), SubResource("Line_fefa_noticias_caloron_b"), SubResource("Line_fefa_noticias_acta"), SubResource("Line_fefa_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")

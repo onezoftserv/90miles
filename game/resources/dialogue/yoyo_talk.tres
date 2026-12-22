@@ -338,10 +338,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_yoyo_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_turbonada_b"
+speaker_id = &"yoyo"
+text_es = "¡Se me 'tá llenando la lancha de agua! Bueno, ya tenía. Ahora 'tá más limpia."
+text_en = "My boat's filling up with water! Well, it already had some. Now it's cleaner."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_neblina_b"
+speaker_id = &"yoyo"
+text_es = "Día perfecto pa' un viaje discreto. Na' más falta el motor. Y saber pa' dónde."
+text_en = "Perfect day for a discreet trip. All I'm missing is the motor. And knowing which way."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_caloron_b"
+speaker_id = &"yoyo"
+text_es = "Me senté en el motor y me quemé. Es lo más que ha calentao en un mes."
+text_en = "I sat on the motor and burned myself. That's the hottest it's run in a month."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_yoyo_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"yoyo_noticias_acta_b"
+speaker_id = &"yoyo"
+text_es = "Si te preguntan, no me conoces. Si ya dijiste que sí, di que te caigo mal."
+text_en = "If they ask, you don't know me. If you already said you do, say you can't stand me."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_noticias_murio"), SubResource("Line_yoyo_noticias_turbonada"), SubResource("Line_yoyo_noticias_neblina"), SubResource("Line_yoyo_noticias_caloron"), SubResource("Line_yoyo_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_yoyo_noticias_murio"), SubResource("Line_yoyo_noticias_turbonada"), SubResource("Line_yoyo_noticias_turbonada_b"), SubResource("Line_yoyo_noticias_neblina"), SubResource("Line_yoyo_noticias_neblina_b"), SubResource("Line_yoyo_noticias_caloron"), SubResource("Line_yoyo_noticias_caloron_b"), SubResource("Line_yoyo_noticias_acta"), SubResource("Line_yoyo_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")

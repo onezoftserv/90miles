@@ -343,10 +343,50 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_eusebio_noticias_turbonada_b"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_turbonada_b"
+speaker_id = &"eusebio"
+text_es = "Informe del día: llovió. Por primera vez en la vida, to' el mundo me lo confirma."
+text_en = "Report of the day: it rained. For the first time in my life, everybody backs me up."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_neblina_b"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_neblina_b"
+speaker_id = &"eusebio"
+text_es = "En la neblina to' el mundo es sospechoso, hasta yo. Ya me puse en la lista."
+text_en = "In the fog everybody's a suspect, even me. I already put myself on the list."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_caloron_b"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_caloron_b"
+speaker_id = &"eusebio"
+text_es = "Con este sol se me borra la tinta. Qué alivio pa' to' el mundo."
+text_en = "This sun's fading my ink. What a relief for everybody."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="Line_eusebio_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"eusebio_noticias_acta_b"
+speaker_id = &"eusebio"
+text_es = "¿Una planilla, y sin consultarme? Yo tenía material. Y del bueno."
+text_en = "A form, and without consulting me? I had material. Good material, too."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("k_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_noticias_murio"), SubResource("Line_eusebio_noticias_turbonada"), SubResource("Line_eusebio_noticias_neblina"), SubResource("Line_eusebio_noticias_caloron"), SubResource("Line_eusebio_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_eusebio_noticias_murio"), SubResource("Line_eusebio_noticias_turbonada"), SubResource("Line_eusebio_noticias_turbonada_b"), SubResource("Line_eusebio_noticias_neblina"), SubResource("Line_eusebio_noticias_neblina_b"), SubResource("Line_eusebio_noticias_caloron"), SubResource("Line_eusebio_noticias_caloron_b"), SubResource("Line_eusebio_noticias_acta"), SubResource("Line_eusebio_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")

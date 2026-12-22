@@ -381,10 +381,20 @@ emotion = 5
 slot = &"acta"
 conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
 
+[sub_resource type="Resource" id="Line_rosita_noticias_acta_b"]
+script = ExtResource("3_line")
+id = &"rosita_noticias_acta_b"
+speaker_id = &"rosita"
+text_es = "¿Una planilla? Dámela, que con eso prendo el fogón y te cuelo un café."
+text_en = "A form? Hand it over: I'll light the stove with it and make you some coffee."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
 [sub_resource type="Resource" id="State_noticias"]
 script = ExtResource("2_state")
 state = &"noticias"
-lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_noticias_murio"), SubResource("Line_rosita_noticias_acta")])
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_noticias_murio"), SubResource("Line_rosita_noticias_acta"), SubResource("Line_rosita_noticias_acta_b")])
 
 [resource]
 script = ExtResource("1_dialogue")
