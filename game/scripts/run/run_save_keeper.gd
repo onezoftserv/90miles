@@ -218,11 +218,23 @@ func _shared_cost() -> Dictionary:
 		"squall": {"value": pressure.value, "broken": pressure.broken, "dry_left_s": pressure.dry_left_s} if pressure != null else {},
 		"items": _items(),
 		# seguir-sin-perder: `items` has the pots and the racks in it (a run kept before does not say).
-		"pots_counted": true, "raft": raft.integrity if raft != null else 0.0,
+		"pots_counted": true,
+		"carriers_gone": _carriers_gone(), "raft": raft.integrity if raft != null else 0.0,
 		"members": RunSnapshot._members_out(NpcKeeper.of(travel.session).companions), "flags": kept_flags,
 		"sky": travel.session.sky.to_state(), "played_s": played.call(),
 		"stay_s": spawner.world.stay_s if spawner != null else 0.0,
 	}
+
+
+# seguir-sin-perder: the routes whose carrier no longer floats off this island: it left.
+func _carriers_gone() -> Array[StringName]:
+	var gone: Array[StringName] = []
+	var routes := travel.session.get_node_or_null(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	if routes != null:
+		for id: StringName in routes.sightings:
+			if is_instance_valid(routes.sightings[id]) and routes.sightings[id].gone:
+				gone.append(id)
+	return gone
 
 
 # Everything of the players' by item: what they carry, what they put away or gave to something being

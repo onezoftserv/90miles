@@ -107,6 +107,9 @@ func _shared_worst(run: Dictionary, now: Dictionary, left: Dictionary) -> void:
 		landing["cargo"] = _still_there(landing["cargo"], left)
 		landing["raft"] = minf(landing["raft"], now["raft"])
 		landing["heavy"] = _heavy_still_there(landing.get("heavy", []), left)
+		# el-almendron-flotante: a carrier that brought the party and has left the shore since stays gone.
+		var gone: Array = now.get("carriers_gone", [])
+		landing["results"] = landing["results"].filter(func(result: Dictionary) -> bool: return not gone.has(result[&"route_id"]))
 		# fogon-a-bordo: and of the stew that crossed, what is still about.
 		if now.get("pots_counted", false):
 			for result: Dictionary in landing["results"]:

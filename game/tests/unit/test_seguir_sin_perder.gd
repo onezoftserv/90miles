@@ -220,6 +220,21 @@ func test_a_stew_not_touched_is_still_on_the_stove() -> void:
 		assert_eq(_lying(&"fish_cooked"), 2, "the portions, time %d" % again)
 
 
+# 7
+func test_a_car_that_left_the_shore_is_not_there_again() -> void:
+	_shell.start_solo()
+	await _sail(_result(CAR, 100.0, 100.0))
+	var routes := _shell.session.get_node(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	var car := routes.sightings.get(CAR) as RouteSighting
+	assert_not_null(car, "it floats off the landing")
+	if car == null:
+		return
+	car.set_care(car.freed, car.fed, true)
+	await _close_and_go_on()
+	routes = _shell.session.get_node(NodePath(SandbarIsland.ROUTES_NAME)) as IslandRoutes
+	assert_false(routes.sightings.has(CAR))
+
+
 func _to_the_storm_key() -> void:
 	Journey.use(Ciclon.storm_journey())
 	ChainVariants.pin(Ciclon.CHAIN, &"")
