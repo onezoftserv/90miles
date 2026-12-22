@@ -8,8 +8,8 @@ script = ExtResource("2_profile")
 id = &"enet"
 backend_script = "res://scripts/net/enet_backend.gd"
 feature_tag = ""
-join_timeout_s = 0.0
-lobby_note = PackedStringArray("Los demás se unen por IP en el puerto UDP %d. Por internet, abre ese puerto en tu router.", "Others join by IP on UDP port %d. Over the internet, forward that port on your router.")
+join_timeout_s = 10.0
+lobby_note = PackedStringArray("Eso vale en la misma red. Por internet, abre el puerto UDP %d en tu router y da tu IP pública.", "That works on the same network. Over the internet, forward UDP port %d on your router and give your public IP.")
 
 [resource]
 script = ExtResource("1_table")
@@ -17,14 +17,18 @@ default_id = &"enet"
 profiles = Array[ExtResource("2_profile")]([SubResource("Resource_enet")])
 failure_texts = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("No se pudo conectar.", "Could not connect."),
-2: PackedStringArray("El anfitrión no respondió.", "The host did not answer."),
+2: PackedStringArray("Nadie respondió en esa dirección. Revisa la IP, que la partida esté abierta y que el cortafuegos del anfitrión deje pasar el juego.", "Nobody answered at that address. Check the IP, that the game is open, and that the host's firewall lets the game through."),
 3: PackedStringArray("La partida está llena.", "The game is full."),
 4: PackedStringArray("Esa partida ya no existe.", "That game no longer exists."),
 6: PackedStringArray("Esta versión del juego no puede hacer eso.", "This version of the game cannot do that."),
 7: PackedStringArray("La plataforma en línea no está disponible.", "The online platform is not available."),
 8: PackedStringArray("Inicia sesión en la plataforma para jugar en línea.", "Sign in to the platform to play online."),
 9: PackedStringArray("Tu cuenta no puede jugar en línea.", "Your account cannot play online."),
-10: PackedStringArray("No se pudo abrir el puerto %d.", "Could not open port %d."),
+10: PackedStringArray("No se pudo abrir el puerto %d. Si hay otra partida abierta en esta computadora, ciérrala y prueba otra vez.", "Could not open port %d. If another game is open on this computer, close it and try again."),
 11: PackedStringArray("Se perdió la conexión con el anfitrión.", "The connection to the host was lost."),
-12: PackedStringArray("Esa dirección no sirve.", "That address is not valid.")
+12: PackedStringArray("Esa dirección no sirve.", "That address is not valid."),
+13: PackedStringArray("Tu juego es la versión %s y el del anfitrión la %s. Tienen que tener la misma.", "Your game is version %s and the host's is %s. They have to be the same."),
+14: PackedStringArray("Tu juego y el del anfitrión no son la misma copia. Actualicen los dos y prueben otra vez.", "Your game and the host's are not the same copy. Update both and try again."),
+15: PackedStringArray("No se encontró ese nombre en la red. Usa la IP del anfitrión.", "That name was not found on the network. Use the host's IP."),
+16: PackedStringArray("Se cortó la conexión antes de entrar. Prueba otra vez.", "The connection dropped before you got in. Try again.")
 })

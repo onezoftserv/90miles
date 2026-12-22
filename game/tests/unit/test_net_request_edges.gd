@@ -142,7 +142,7 @@ func test_a_backend_failure_inside_the_call_leaves_the_game_offline() -> void:
 	assert_true(_offline(), "the game is offline")
 	assert_null(NetManager.host_info())
 	assert_eq(NetManager.last_failure, NetFailure.Reason.PORT_UNAVAILABLE)
-	assert_eq(NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args), "No se pudo abrir el puerto %d." % taken)
+	assert_eq(NetManager.failure_text(NetManager.last_failure, NetManager.last_failure_args), "No se pudo abrir el puerto %d. Si hay otra partida abierta en esta computadora, ciérrala y prueba otra vez." % taken)
 	assert_signal_not_emitted(NetManager, "host_failed", "a failure inside the call emits nothing")
 
 

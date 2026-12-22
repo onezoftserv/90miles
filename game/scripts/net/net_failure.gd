@@ -18,4 +18,12 @@ enum Reason {
 	PORT_UNAVAILABLE,
 	HOST_LEFT,
 	INVALID_TARGET,
+	## The two copies of the game have different version numbers (arguments: own, the host's).
+	VERSION_DIFFERS,
+	## The same number, but not the same game inside.
+	BUILD_DIFFERS,
+	## A name nobody knows on this network (typed instead of an IP).
+	NAME_UNKNOWN,
+	## The host was reached and then lost before the lobby or the run showed.
+	JOIN_DROPPED,
 }
