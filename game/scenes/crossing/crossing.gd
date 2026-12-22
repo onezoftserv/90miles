@@ -2059,10 +2059,12 @@ func catch_all() -> void:
 			body.set_captive(true, null, true)
 			body.spot_meter.clear()
 			rammed.append(body)
-	# la-avioneta: the American cutter's own scene.
 	var scene := CaptureScene.of(self)
 	if scene != null:
-		scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
+		# la-avioneta: the American cutter's own scene. Only when this ram leaves nobody free: a scene
+		# asked for and never played would stage the next capture at sea.
+		if CaptureRules.free_count(CaptureRules.members_of(CoopSession.of(self))) == 0:
+			scene.play_next(cutter.tuning.capture_dialogue_id, CaptureScene.Backdrop.AMERICAN_CUTTER if cutter.tuning.american else CaptureScene.Backdrop.CUBAN_CUTTER)
 		# Before the crossing ends: the island that loads then lands whoever is taken.
 		scene.on_rowed_out(rammed, _shore_px())
 	_finish(true)

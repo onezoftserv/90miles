@@ -149,3 +149,20 @@ func test_the_secret_cay_gets_no_second_wreck() -> void:
 	assert_null(keeper.marker(), "the cay shares the reef's index, not its wreck")
 	assert_eq(HeavyLoads.of(shell.session).loads_near(at, keeper.tuning.wreck_heavy_id, 32.0).size(), 0)
 	assert_eq(loot, [] as Array[StringName], "no loot is laid twice")
+
+
+func test_an_island_capture_after_a_ram_is_staged_on_the_island() -> void:
+	var shell := _shell(2)
+	var session := shell.session
+	var rammed := CrossingRig.launch_on(session, &"raft", [2] as Array[int], 100.0, 60.0)
+	_follow(shell, rammed)
+	rammed.catch_all()
+	await wait_process_frames(3)
+	var one := session.body(1)
+	var patrol := (GameState.content.get_entry(&"creatures", &"patrol_boat") as CreatureData).patrol
+	CaptureRules.capture(one, session.body(2), patrol)
+	CaptureScene.of(session).on_captured(one, null)
+	await wait_process_frames(3)
+	var scene := CaptureScene.of(session)
+	assert_true(scene.playing, "nobody is left free")
+	assert_eq(scene.backdrop, CaptureScene.Backdrop.ISLAND, "the island's own capture")
