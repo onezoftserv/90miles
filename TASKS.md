@@ -39,6 +39,8 @@ A merged OpenSpec change lives in `openspec/changes/archive/`; one still in `ope
 - [x] Autoloads: `GameState`, `NetManager`, `WeatherManager`, `DialogueService`, `AudioManager` (stubs)
 - [x] Folder layout from README; `tests/smoke.gd` that boots and quits
 - [x] CI: GitHub Action running the headless smoke test and GUT. GUT runs on several runners side by side (since 2026-12-14), one process a core on each (since 2026-12-22): `tools/ci/gut_run.py` deals the test scripts into groups of about equal length, so a new file moves no other, and `tools/ci/test_gut_run.py` checks every script runs once. "Godot headless checks" is the verdict over them and the import, smoke and tool tests.
+- [x] `papeles-ligeros`: a pull request that changes documents alone (`docs/`, `openspec/`, `tasks/`, the Markdown at the top) skips the unit tests and the co-op run (2026-12-22); any doubt, and every push to main, runs everything (`tools/ci/changed.py`)
+- [x] Task entries in `tasks/`, one file a pull request, folded into this list by `tools/tasks.py` (2026-12-22), so parallel pull requests stop conflicting here
 
 ## 3. Milestone A — Two players on a handmade island
 
@@ -659,8 +661,8 @@ Each review is its own OpenSpec change; findings go back into the docs and the a
 
 - [x] `la-espera` (OpenSpec change, built 2026-12-22): with the raft ready and a boat watching, the rest button in shade waits for the dark: the day runs 6 times faster while everyone rests, at the same cost in thirst and hunger (finding 1)
 - [x] `en-alta-mar` (OpenSpec change, built 2026-12-22): a capture at sea stands before the sea and the cutter that did it; the libreta and the spoken needs wait while a cutter bears down; the patrol plane comes 20 to 45 s after landing (findings 2 to 5)
-- [ ] A reason seen from the beach to go inland on islands 3 and 4 (finding 6)
-- [ ] Somebody on islands 1 and 2 (finding 7)
+- [x] `el-humito`: while somebody not met is out of view, smoke climbs at the view's edge toward them (2026-12-22, finding 6)
+- [x] Islands 1 and 2 with nobody on them (finding 7): left as they are; the review says why
 
 ### Designed, never listed (added 2026-12-22)
 
