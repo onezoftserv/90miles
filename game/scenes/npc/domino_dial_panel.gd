@@ -5,10 +5,16 @@ extends HudHoldPanel
 ## interact sets it and goes to the next, and on the last dial sends the try to the host. The
 ## host's answer shows under the dials: how many are in their place and how many are in the code
 ## but on another dial. A wrong try makes no noise and costs nothing but time. Pause leaves.
+## con-su-dibujo: each dial is a domino's half with its pips, the one in hand in the ring between its arrows.
 
 const TITLE_ROW: int = 0
-const DIALS_ROW: int = 2
-const TRY_ROW: int = 4
+## The dials take the rows from this one to the turning keys'.
+const DIALS_ROW: int = 1
+const TURN_ROW: int = 4
+const TRY_ROW: int = 5
+const FACE_STEP_PX: float = 26.0
+## As wide as its longest words need, by the size of the letters.
+const WIDE_PX: Array[float] = [160.0, 216.0]
 
 var locks: DominoKeeper = null
 ## The pips set on each dial, and the dial in hand.
@@ -17,6 +23,7 @@ var selected: int = 0
 # The last try and its score; empty before the first.
 var _tried: PackedInt32Array = PackedInt32Array()
 var _score: Vector2i = Vector2i.ZERO
+var _faces: Array[DominoFace] = []
 
 
 func _init() -> void:
@@ -74,13 +81,30 @@ func _choose() -> void:
 	set_dial()
 
 
+func panel_rect() -> Rect2:
+	var rect: Rect2 = super()
+	rect.size.x = WIDE_PX[Letra.size]
+	return rect
+
+
+func _lay_out() -> void:
+	super()
+	var top: float = _rows[DIALS_ROW].position.y
+	var room: float = _rows[TURN_ROW].position.y - top
+	for index: int in _faces.size():
+		_faces[index].position = Vector2(_rows[TITLE_ROW].position.x + index * FACE_STEP_PX, top + floorf((room - DominoFace.SIZE.y) / 2.0))
+
+
 func _refresh() -> void:
 	_clear_rows()
 	_set_row(TITLE_ROW, text.line(&"domino_title", locale))
-	var shown: PackedStringArray = []
-	for index: int in dials.size():
-		shown.append(("[%d]" if index == selected else " %d ") % dials[index])
-	_set_row(DIALS_ROW, " ".join(shown), false, true)
+	while _faces.size() < dials.size():
+		_faces.append(DominoFace.new())
+		add_child(_faces[-1])
+	for index: int in _faces.size():
+		_faces[index].visible = index < dials.size()
+		if _faces[index].visible:
+			_faces[index].show_pips(dials[index], index == selected)
 	if not _tried.is_empty():
 		var tried: PackedStringArray = []
 		for value: int in _tried:
@@ -88,5 +112,5 @@ func _refresh() -> void:
 		_set_row(TRY_ROW, text.line(&"domino_tried", locale) % "-".join(tried))
 		_set_row(TRY_ROW + 1, text.line(&"domino_in_place", locale) % _score.x)
 		_set_row(TRY_ROW + 2, text.line(&"domino_out_of_place", locale) % _score.y)
-	_set_row(PANEL_LINES - 2, text.line(&"domino_turn", locale) % [_key(UP_ACTION), _key(DOWN_ACTION)])
+	_set_row(TURN_ROW, text.line(&"domino_turn", locale) % [_key(UP_ACTION), _key(DOWN_ACTION)])
 	_set_row(PANEL_LINES - 1, text.line(&"domino_foot", locale) % [_key(INTERACT_ACTION), _close_key()])

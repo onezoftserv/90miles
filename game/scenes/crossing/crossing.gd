@@ -81,6 +81,8 @@ var sea: GridTerrain = GridTerrain.new()
 var origin: Vector2 = Vector2.ZERO
 ## The crossing's number in its session: its node name and where its sea lies.
 var serial: int = 0
+## Host, la-misma-mar: the seed of this crossing's dice (SeaDice), which its creatures are dealt from too.
+var sea_seed: int = 0
 ## The vessel's lateral position and its paddlers (crossing "Paddling").
 var steer: CrossingSteer = CrossingSteer.new()
 ## The open leaks (crossing "Leaks").
@@ -180,6 +182,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 	session.set_meta(SESSION_SERIAL_META, number + 1)
 	var crossing := SCENE.instantiate() as Crossing
 	crossing.name = node_name_for(number)
+	crossing.sea_seed = rng.seed if rng != null else 0
 	session.add_child(crossing)
 	var rolled: CrossingPlan = null
 	if session.multiplayer.is_server():
@@ -190,7 +193,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 		var stage: int = 0
 		var final: bool = false
 		var closes_act: int = -1
-		# el-fardo: the island left (1-based) keys the bale's dice; no keeper, island 1.
+		# el-fardo: the island left (1-based) keys the bale's dice, and says who may be met; no keeper, island 1.
 		var left_index: int = 1
 		for child: Node in session.get_children():
 			if child.has_method(&"ramp_stage") and child.has_method(&"is_final_crossing"):
@@ -203,7 +206,7 @@ static func launch(session: CoopSession, started: RouteData, peer_ids: Array[int
 				break
 		# el-norte: the sea the party waited into on the island it leaves rolls the crossing rougher.
 		stage += norte_stages(session)
-		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final)
+		rolled = CrossingPlan.roll(started, band, WeatherManager.sky, rng, crossing.tuning, peer_ids.size(), stage, final, left_index)
 		# el-lanchero (crossing "The tow"): a tow the party earned cuts this plan and is spent.
 		rolled = LancheroTow.applied(rolled, session, crossing.tuning)
 		# el-hoyo-azul (crossing "The outboard on the raft"): a fitted outboard pushes the raft over the
@@ -569,7 +572,7 @@ func advance(delta: float) -> void:
 ## shows (the sea's centre when nothing was).
 func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 	if not is_board_route():
-		integrity.hit(amount)
+		integrity.hit(amount * eased_hit())
 		_dirty = true
 		if shark:
 			_shark_dump(_peers)
@@ -591,6 +594,12 @@ func hit_vessel(amount: float, shark: bool = false) -> Vector2:
 ## los-recuerdos: times the vessel factor of the keepsakes its living riders carry (the knot: x0.75).
 func hazard_factor() -> float:
 	return VesselFittings.factor(fittings, ModifierData.Stat.VESSEL_HAZARD_DAMAGE) * Recuerdos.riders_factor(_living_bodies(), ModifierData.Stat.VESSEL_HAZARD_DAMAGE)
+
+
+## la-mano-del-mar: what any hit takes off the shared raft at the run's Experiencia level, as a share of
+## the usual (1 at level 0). Leaks and boards are as ever.
+func eased_hit() -> float:
+	return Experiencia.raft_hit_factor(Experiencia.run_level())
 
 
 ## las-rarezas: what the gear of a living rider aboard makes of a leak or a squall's hit, as a share of
@@ -616,7 +625,7 @@ func deck_shaded() -> bool:
 
 ## Every vessel takes the hit at once (a squall): the shared one, or every intact board.
 func hit_every_vessel(amount: float) -> void:
-	integrity.hit(amount)
+	integrity.hit(amount * eased_hit())
 	for peer: int in boards:
 		boards[peer].hit(amount)
 	_dirty = true
@@ -850,7 +859,7 @@ func hole_vessel(beat: CrossingBeat) -> void:
 	elif not integrity.intact():
 		return
 	var east: bool = beat.lane > steer.position + vessel_span_tiles().y + EPSILON_S
-	vessel.hit(tuning.debris_hit * (hazard_factor() if vessel == integrity else 1.0))
+	vessel.hit(tuning.debris_hit * (hazard_factor() * eased_hit() if vessel == integrity else 1.0))
 	if vessel.intact():
 		leaks.open(vessel_peer, east, tuning.max_leaks)
 	_dirty = true

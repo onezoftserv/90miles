@@ -64,6 +64,7 @@ func test_a_rider_rammed_with_a_teammate_ashore_is_taken_and_lands_free() -> voi
 	await wait_process_frames(3)
 	assert_false(CaptureScene.of(session).playing, "peer 1 is free: no whole-party capture")
 	assert_true(two.taken, "taken")
+	assert_true(session.run_record.has_flag(RunRecord.CAUGHT_FLAG), "lo-vivido-cuenta: the run remembers it")
 	assert_false(two.captive, "no captive is left at sea")
 	assert_eq(two.inventory.count_id(&"rope"), 0, "the items go")
 	assert_eq(_lying(shell, COMPASS), 1, "the secret item lies on the landing beach")

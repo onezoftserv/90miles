@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 sprite = ExtResource("icon_wreck_drum")
 description_es = "Un tanque de 55 galones, vacío y con la tapa puesta. Solo lo llevas rodando; entre dos se carga. Amarrao a la balsa, flota por ella."
-description_en = "A 55-gallon drum, empty, lid on. Alone you roll it; two can carry it. Lashed to the raft, it floats for her."
+description_en = "A 55-gallon drum, empty, lid on. Alone you roll it; two can carry it. Lashed to the raft, it does the floating."
 category = 4
 tags = Array[int]([4])
 weight = 20.0

@@ -20,7 +20,7 @@ effects = Array[ExtResource("1_24pw2")]([SubResource("Resource_t7ifa")])
 [resource]
 script = ExtResource("3_m86a0")
 description_es = "Jutía asada. Allá en el monte el guajiro la comía cuando no había otra cosa; aquí tampoco hay otra cosa."
-description_en = "Roast hutía. Back in the monte the guajiro ate it when there was nothing else; out here there's nothing else either."
+description_en = "Roast hutía. Back in the hills the guajiros ate it when there was nothing else; out here there's nothing else either."
 sprite = ExtResource("4_ak774")
 category = 1
 tags = Array[int]([0, 14])

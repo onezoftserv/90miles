@@ -75,7 +75,7 @@ script = ExtResource("3_dl")
 id = &"tip_debris_1"
 speaker_id = &"narrator"
 text_es = "Los palos le dan al que va en el agua. Quédate arriba de la balsa, y si caes, sube en seguida."
-text_en = "Driftwood hits whoever is in the water. Stay on the raft, and if you fall in, climb back at once."
+text_en = "Debris hits whoever is in the water. Stay on the raft, and if you fall in, climb back at once."
 
 [sub_resource type="Resource" id="State_debris"]
 script = ExtResource("2_ds")

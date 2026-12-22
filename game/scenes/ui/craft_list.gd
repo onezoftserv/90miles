@@ -2,17 +2,17 @@ class_name CraftList
 extends Control
 ## The workbench crafting list (inventory-hud "Workbench crafting list", "Crafting list contents",
 ## "Choosing a recipe"; design D2, D7): opened by the local player's interact press on a bench, at
-## the left edge above the strip's lines (4,162 to 244,302) on a HUD panel. It never pauses. It
-## lists, sorted by the recipes' list order, then what can be made as it opens (la-lista-entera), then
+## the left edge above the strip's lines (4,154 to 288,302) on a HUD panel. It never pauses. Its left
+## column (con-su-dibujo) lists, sorted by the recipes' list order, then what can be made as it opens (la-lista-entera), then
 ## Spanish name, every known workbench recipe
 ## that makes an item and every known build-site recipe whose output is a structure, read from the recipe files and the player's
 ## crafter, so a new recipe file shows with no script change; the highlighted one lists each input
 ## and tag as carried/needed, each required tool as "Con qué <tool phrase>" and the speed-up tool as
-## "Más rápido con: <a tool that does it>". What is carried short is dimmed, the speed-up tool never; a
-## workbench row missing anything is dimmed, a build-site row never. Rows and the highlighted
+## "Más rápido con: <a tool that does it>", in the right column, each beside its picture in a slot of the
+## strip's: lit for what is carried, dark for what is short. What is carried short is dimmed, the speed-up
+## tool never; a workbench row missing anything is dimmed, a build-site row never. Rows and the highlighted
 ## recipe's lines stay inside the panel: a list too long for it scrolls, keeping the highlighted
-## row on show. The rows leave room for the longest recipe's lines (cabos-sueltos), so moving the
-## highlight never moves a row. The arrows, D-pad up and
+## row on show. The two columns share no line, so moving the highlight never moves a row. The arrows, D-pad up and
 ## down, the wheel (routed from RunHud) and the pointer move the highlight; interact (E, A) or a
 ## click chooses. A choice this peer can see is refused (a dimmed row, or a site of that recipe
 ## still unfinished) shows its line and keeps the list open; otherwise the craft request goes to
@@ -31,21 +31,31 @@ signal craft_sent(recipe_id: StringName, station_path: NodePath)
 signal opened
 signal closed
 
-const RECT: Rect2 = Rect2(4.0, 162.0, 240.0, 140.0)
+const RECT: Rect2 = HudHoldPanel.RECT
 ## Lines start inside the panel's edge.
-const PADDING: Vector2 = Vector2(4.0, 3.0)
+const PADDING: Vector2 = HudHoldPanel.PADDING
 const LINE_HEIGHT: float = 10.0
-## The highlighted recipe's lines start this far below the last row.
-const DETAIL_GAP: float = 4.0
-const DETAIL_INDENT: float = 8.0
+## con-su-dibujo: the names' column, at the normal size and with large letters: the longest name of a recipe
+## fits it. The highlighted recipe's own column takes the rest, past a rule in the middle of the gap.
+const NAMES_PX: float = 122.0
+const LARGE_NAMES_PX: float = 152.0
+const COLUMN_GAP_PX: float = 9.0
+## The bar under the highlighted row reaches this far past its words.
+const BAR_PX: float = HudHoldPanel.BAR_PX
+## A slot with the picture of what a line names, the space to its words, and between two of them.
+const WELL_PX: float = 18.0
+const WELL_GAP_PX: float = 4.0
+const PART_GAP_PX: float = 1.0
+const WELL: StringName = &"HudSlot"
+const WELL_SHORT: StringName = &"HudSlotEmpty"
 ## dicho-a-tiempo: the last line names the keys that move the highlight and make it.
 const FOOT_LINES: int = 1
-## Lines the panel holds, rows and the highlighted recipe's lines together, inside its padding, below
-## the gap and over the keys' line: 12.
-const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y - DETAIL_GAP) / LINE_HEIGHT) - FOOT_LINES
-## The arrow keys as the foot draws them; any other key goes by its own name.
-const ARROWS: Dictionary[String, String] = {"Up": "↑", "Down": "↓"}
-const DIM: Color = Color(1.0, 1.0, 1.0, 0.4)
+## Lines a column holds inside the panel's padding, over the keys' line, and with large letters.
+const PANEL_LINES: int = floori((RECT.size.y - 2.0 * PADDING.y) / LINE_HEIGHT) - FOOT_LINES
+const LARGE_PANEL_LINES: int = 12
+## The foot draws a gamepad's "Cruz ↑" as its arrow alone, like an arrow key; any other key goes by its name.
+const ARROWS: PackedStringArray = ["↑", "↓"]
+const DIM: Color = Color(1.0, 1.0, 1.0, 0.5)
 const FULL: Color = Color(1.0, 1.0, 1.0, 1.0)
 const FOOT: Color = Color(1.0, 1.0, 1.0, 0.7)
 ## The highlighted row, in the selection's sun yellow; the others keep the theme's label colour.
@@ -91,16 +101,21 @@ var _heads: Array[Label] = []
 # One label per row on show: row label k shows recipe _first_row + k.
 var _rows: Array[Label] = []
 var _first_row: int = 0
+# con-su-dibujo: the highlighted recipe's column: its name beside its picture, then one line and one slot
+# per thing it says; a line with no picture hides its slot.
+var _title: Label = null
+var _title_well: Panel = null
 var _details: Array[Label] = []
+var _wells: Array[Panel] = []
+var _pictures: Dictionary[String, Texture2D] = {}
+var _bar: ColorRect = null
+var _rule: ColorRect = null
 var _foot: Label = null
 ## The highlighted recipe's words, beside the list.
 var note: RecipeNote = RecipeNote.new()
 # la-lista-entera: how many recipes lie above the first row on show, and below the last.
 var _above: Label = null
 var _below: Label = null
-# cabos-sueltos "Rows stay put under the pointer": the most detail lines any listed recipe has, set
-# when the list opens; the rows leave that many lines free whichever recipe is highlighted.
-var _detail_room: int = 0
 # The body whose interact press this list holds, until interact is let go.
 var _held_body: PlayerBody = null
 # recetas-de-oficio: the oficio of the bound player this list listens to, or null.
@@ -133,13 +148,32 @@ func _ready() -> void:
 	# reads over it.
 	z_index = 1
 	visible = false
+	_bar = _strip(HudStyle.BAR)
+	_rule = _strip(HudStyle.TRACK)
 	add_child(note)
 
 
 ## la-ficha-en-grande: the list's window at the size the words are read at. With large letters it holds
 ## the same lines, wider and up from over the notice row.
 static func window() -> Rect2:
-	return HudHoldPanel.window((PANEL_LINES + FOOT_LINES) * Letra.list_row_px() + DETAIL_GAP) if Letra.is_large() else RECT
+	return HudHoldPanel.window((panel_lines() + FOOT_LINES) * Letra.list_row_px())
+
+
+static func panel_lines() -> int:
+	return LARGE_PANEL_LINES if Letra.is_large() else PANEL_LINES
+
+
+## con-su-dibujo: how wide the names' column is, and where the highlighted recipe's starts and how wide it is.
+static func names_px() -> float:
+	return LARGE_NAMES_PX if Letra.is_large() else NAMES_PX
+
+
+static func sheet_left() -> float:
+	return window().position.x + PADDING.x + names_px() + COLUMN_GAP_PX
+
+
+static func sheet_px() -> float:
+	return window().end.x - PADDING.x - sheet_left()
 
 
 ## Follows `player` from now on; an open list closes.
@@ -203,9 +237,7 @@ func open_raft(at: Raft) -> void:
 func _start() -> void:
 	highlighted = 0
 	_first_row = 0
-	_detail_room = 0
-	for recipe: RecipeData in _recipes:
-		_detail_room = maxi(_detail_room, _detail_lines(recipe).size())
+	_pictures.clear()
 	_hold()
 	_open = true
 	visible = true
@@ -343,8 +375,13 @@ func detail_texts() -> PackedStringArray:
 	var texts: PackedStringArray = []
 	for label: Label in _details:
 		if label.visible:
-			texts.append(label.text)
+			texts.append(label.text.replace("\n", " "))
 	return texts
+
+
+## con-su-dibujo: the name over them, "" when its column has no room for it.
+func title_text() -> String:
+	return _title.text.replace("\n", " ") if _title != null and _title.visible else ""
 
 
 func detail_dimmed(index: int) -> bool:
@@ -461,21 +498,15 @@ func _show() -> void:
 	panel.size = rect.size
 	_show_foot(rect, line_px)
 	var head_lines: int = _show_head(locale)
-	var lines: Array[Array] = []
-	# cabos-sueltos: the room below the rows is the longest recipe's, not the highlighted one's, so
-	# moving the highlight (the pointer above all) never moves a row out from under the pointer.
-	var room: int = mini(_detail_room, PANEL_LINES - 1 - head_lines)
-	if not _recipes.is_empty():
-		lines = _detail_lines(_recipes[highlighted])
-		lines.resize(mini(lines.size(), room))
-	var shown: int = mini(_recipes.size(), PANEL_LINES - room - head_lines)
+	var shown: int = mini(_recipes.size(), panel_lines() - head_lines)
 	_first_row = clampi(_first_row, highlighted - shown + 1, highlighted)
 	_first_row = clampi(_first_row, 0, _recipes.size() - shown)
 	_rows = _pool(_rows, shown, true)
-	var row_width: float = rect.size.x - 2.0 * PADDING.x
+	var row_width: float = names_px()
 	var past: int = _recipes.size() - _first_row - shown
 	_above = _show_more(_above, MORE_ABOVE, _first_row, head_lines, rect, line_px)
 	_below = _show_more(_below, MORE_BELOW, past, head_lines + shown - 1, rect, line_px)
+	_bar.visible = false
 	for slot: int in shown:
 		var index: int = _first_row + slot
 		var recipe := _recipes[index]
@@ -491,18 +522,111 @@ func _show() -> void:
 		row.modulate = DIM if _is_dimmed(recipe) else FULL
 		if index == highlighted:
 			row.add_theme_color_override(&"font_color", HIGHLIGHT)
+			_bar.visible = true
+			_bar.position = Vector2(rect.position.x + PADDING.x - BAR_PX, row.position.y)
+			_bar.size = Vector2(row_width + 2.0 * BAR_PX, line_px)
 		else:
 			row.remove_theme_color_override(&"font_color")
 	# la-ficha-del-banco: what the highlighted recipe is and is for.
 	note.show_words(_recipes[highlighted].get_description(locale) if not _recipes.is_empty() else "", rect)
+	_show_sheet(rect.position.y + PADDING.y + head_lines * line_px, rect.end.y - PADDING.y - FOOT_LINES * line_px)
+
+
+# con-su-dibujo: the highlighted recipe's column between `top` and `foot`: its picture and name, then what it
+# brings and asks for, each beside its picture. The name goes when there is no room for it: its row says it.
+func _show_sheet(top: float, foot: float) -> void:
+	var lines: Array[Array] = _detail_lines(_recipes[highlighted]) if not _recipes.is_empty() else ([] as Array[Array])
+	var left: float = sheet_left()
+	var tall: float = 0.0
+	for line: Array in lines:
+		tall += _part_px(line) + PART_GAP_PX
+	_rule.visible = not _recipes.is_empty()
+	_rule.position = Vector2(left - ceilf(COLUMN_GAP_PX / 2.0), top)
+	_rule.size = Vector2(1.0, foot - top)
+	if _title == null:
+		_title = Label.new()
+		_title_well = _well()
+		_ready_label(_title)
+	var name_rows: PackedStringArray = Letra.wrap(_recipes[highlighted].get_display_name(_locale()), sheet_px() - WELL_PX - WELL_GAP_PX) if not _recipes.is_empty() else PackedStringArray()
+	var head_px: float = maxf(WELL_PX, name_rows.size() * Letra.list_row_px()) + PART_GAP_PX
+	_title.visible = not name_rows.is_empty() and tall + head_px <= foot - top
+	_title_well.visible = _title.visible
+	var at: float = top
+	if _title.visible:
+		_place_part(_title, _title_well, "\n".join(name_rows), picture_of(_recipes[highlighted]), at, false)
+		at += head_px
 	_details = _pool(_details, lines.size(), false)
-	var top: float = rect.position.y + PADDING.y + (shown + head_lines) * line_px + DETAIL_GAP
+	while _wells.size() < lines.size():
+		_wells.append(_well())
+	for i: int in _wells.size():
+		_wells[i].visible = false
 	for i: int in lines.size():
-		var label := _details[i]
-		label.text = Letra.cut(lines[i][0], row_width - DETAIL_INDENT)
-		_fit(label, row_width - DETAIL_INDENT)
-		label.position = Vector2(rect.position.x + PADDING.x + DETAIL_INDENT, top + i * line_px)
-		label.modulate = DIM if lines[i][1] else FULL
+		_place_part(_details[i], _wells[i], "\n".join(_part_rows(lines[i])), lines[i][2], at, lines[i][1])
+		at += _part_px(lines[i]) + PART_GAP_PX
+
+
+# A line's words, broken into the rows the column has room for.
+func _part_rows(line: Array) -> PackedStringArray:
+	return Letra.wrap(line[0], sheet_px() - _part_indent(line[0], line[2] != null))
+
+
+# A line with no picture stands under the other lines' words, unless that would cost it a row more.
+func _part_indent(words: String, pictured: bool) -> float:
+	var beside: float = WELL_PX + WELL_GAP_PX
+	if pictured or Letra.wrap(words, sheet_px() - beside).size() == Letra.wrap(words, sheet_px()).size():
+		return beside
+	return 0.0
+
+
+func _part_px(line: Array) -> float:
+	return maxf(_part_rows(line).size() * Letra.list_row_px(), WELL_PX if line[2] != null else 0.0)
+
+
+func _place_part(label: Label, well: Panel, words: String, picture: Texture2D, top: float, short: bool) -> void:
+	var indent: float = _part_indent(words.replace("\n", " "), picture != null)
+	var rows: int = words.count("\n") + 1
+	var tall: float = maxf(rows * Letra.list_row_px(), WELL_PX if picture != null else 0.0)
+	label.text = words
+	Letra.dress(label, true)
+	label.size = Vector2(sheet_px() - indent, tall)
+	label.position = Vector2(sheet_left() + indent, top)
+	label.modulate = DIM if short else FULL
+	well.visible = picture != null
+	if picture == null:
+		return
+	well.theme_type_variation = WELL_SHORT if short else WELL
+	well.position = Vector2(sheet_left(), top + floorf((tall - WELL_PX) / 2.0))
+	well.size = Vector2(WELL_PX, WELL_PX)
+	var icon := well.get_child(0) as TextureRect
+	icon.texture = picture
+	icon.modulate = DIM if short else FULL
+	# A picture smaller than a tile stands in the slot's middle, at whole pixels.
+	icon.size = picture.get_size()
+	icon.position = ((well.size - icon.size) / 2.0).floor()
+
+
+func _well() -> Panel:
+	var well := Panel.new()
+	well.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var icon := TextureRect.new()
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	well.add_child(icon)
+	add_child(well)
+	return well
+
+
+func _strip(color: Color) -> ColorRect:
+	var strip := ColorRect.new()
+	strip.color = color
+	strip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	strip.visible = false
+	add_child(strip)
+	return strip
+
+
+## con-su-dibujo: the picture of what `recipe` makes: its own, else its item's; null for one with neither.
+static func picture_of(recipe: RecipeData) -> Texture2D:
+	return recipe.icon if recipe.icon != null else HudText.item_picture(recipe.output_item_id)
 
 
 ## The panel's last line: the keys that move the highlight and choose, for the device in use.
@@ -527,14 +651,14 @@ func _show_more(label: Label, format: String, count: int, line: int, rect: Rect2
 		add_child(label)
 	label.visible = count > 0
 	label.text = format % count
-	_fit(label, rect.size.x - 2.0 * PADDING.x)
+	_fit(label, names_px())
 	label.position = rect.position + PADDING + Vector2(0.0, line * line_px)
 	return label
 
 
 func _arrow(action: StringName, locale: String) -> String:
 	var named: String = InputLabels.label_for(action, device, text, locale)
-	return ARROWS.get(named, named.right(1) if ARROWS.values().has(named.right(1)) else named)
+	return named.right(1) if ARROWS.has(named.right(1)) else named
 
 
 func _show_foot(rect: Rect2, line_px: float) -> void:
@@ -572,6 +696,7 @@ func _show_head(locale: String) -> int:
 		_heads[i].visible = i < texts.size()
 		if _heads[i].visible:
 			_heads[i].text = Letra.cut(texts[i], row_width)
+			_heads[i].modulate = FULL if i == 0 else HudStyle.QUIET
 			_fit(_heads[i], row_width)
 			_heads[i].position = window().position + PADDING + Vector2(0.0, i * Letra.list_row_px())
 	return texts.size()
@@ -585,7 +710,7 @@ func _is_dimmed(recipe: RecipeData) -> bool:
 	return not recipe.build_site and not body.crafter.can_craft(recipe)
 
 
-# Each line of `recipe` as [text, dimmed]: inputs and tags as carried/needed, tools, the speed-up.
+# Each line of `recipe` as [text, dimmed, picture]: inputs and tags as carried/needed, tools, the speed-up.
 func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	var locale := _locale()
 	var inventory := body.inventory
@@ -593,23 +718,30 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 	var carried_format: String = text.line(&"carried", locale)
 	# pa-que-sirve: raft work says what it brings before what it asks for.
 	for does: String in RaftWork.does_lines(recipe, raft if is_instance_valid(raft) else null, text, locale):
-		lines.append([does, false])
+		lines.append([does, false, null])
 	for id: StringName in recipe.inputs:
 		var have: int = inventory.count_id(id)
-		lines.append([carried_format % [have, recipe.inputs[id], HudText.item_name(id, locale)], have < recipe.inputs[id]])
+		lines.append([carried_format % [have, recipe.inputs[id], HudText.item_name(id, locale)], have < recipe.inputs[id], HudText.item_picture(id)])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
 		var carried: int = inventory.count_tag(tag, true)
-		lines.append([carried_format % [carried, recipe.input_tags[tag], text.tag_name(tag, locale)], carried < recipe.input_tags[tag]])
+		lines.append([carried_format % [carried, recipe.input_tags[tag], text.tag_name(tag, locale)], carried < recipe.input_tags[tag], _found("tag%d" % tag, HudText.tag_picture.bind(tag, inventory))])
 	for capability: DataEnums.Capability in recipe.tools:
-		lines.append([text.line(&"needs_tool", locale) % text.tool_phrase(capability, locale), inventory.capability_slot(capability) < 0])
+		lines.append([text.line(&"needs_tool", locale) % text.tool_phrase(capability, locale), inventory.capability_slot(capability) < 0, _found("tool%d" % capability, HudText.tool_picture.bind(capability, inventory))])
 	if recipe.fast_tool != DataEnums.Capability.NONE:
-		lines.append([text.line(&"faster", locale) % HudText.tool_name(recipe.fast_tool, locale), false])
+		lines.append([text.line(&"faster", locale) % HudText.tool_name(recipe.fast_tool, locale), false, _found("fast%d" % recipe.fast_tool, HudText.tool_picture.bind(recipe.fast_tool))])
 	# la-lista-entera: a recipe named for the work ("Torcer soga") says what comes out of it.
 	if recipe.output_kind == RecipeData.OutputKind.ITEM and not recipe.build_site and not recipe.output_item_id.is_empty():
 		var made: String = HudText.item_name(recipe.output_item_id, locale)
 		if made != recipe.get_display_name(locale):
-			lines.append([text.line(&"makes", locale) % [recipe.output_count, made], false])
+			lines.append([text.line(&"makes", locale) % [recipe.output_count, made], false, null])
 	return lines
+
+
+# The picture `find` finds, looked for once each time the list opens: it goes through every item.
+func _found(key: String, find: Callable) -> Texture2D:
+	if not _pictures.has(key):
+		_pictures[key] = find.call()
+	return _pictures[key]
 
 
 # A line as wide as the panel leaves it, at the size the words are read at.
@@ -618,19 +750,24 @@ func _fit(label: Label, width: float) -> void:
 	label.size = Vector2(width, Letra.list_row_px())
 
 
+func _ready_label(label: Label) -> void:
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.clip_text = true
+	label.focus_mode = Control.FOCUS_NONE
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(label)
+
+
 # `labels` with exactly `count` shown, made as needed; rows take clicks and the pointer, never focus.
 func _pool(labels: Array[Label], count: int, as_rows: bool) -> Array[Label]:
 	while labels.size() < count:
 		var label := Label.new()
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.clip_text = true
-		label.focus_mode = Control.FOCUS_NONE
-		label.mouse_filter = Control.MOUSE_FILTER_STOP if as_rows else Control.MOUSE_FILTER_IGNORE
+		_ready_label(label)
 		if as_rows:
+			label.mouse_filter = Control.MOUSE_FILTER_STOP
 			var slot: int = labels.size()
 			label.mouse_entered.connect(_on_row_pointed.bind(slot))
 			label.gui_input.connect(_on_row_input.bind(slot))
-		add_child(label)
 		labels.append(label)
 	for i: int in labels.size():
 		labels[i].visible = i < count

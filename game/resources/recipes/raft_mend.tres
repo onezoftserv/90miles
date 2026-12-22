@@ -1,9 +1,11 @@
 [gd_resource type="Resource" script_class="RecipeData" format=3]
 
 [ext_resource type="Script" path="res://scripts/data/recipe_data.gd" id="1_recipe"]
+[ext_resource type="Texture2D" path="res://assets/art/items/driftwood.png" id="icon"]
 
 [resource]
 script = ExtResource("1_recipe")
+icon = ExtResource("icon")
 description_es = "Un palo y una soga donde más hace falta."
 description_en = "A piece of driftwood and a rope where they're needed most."
 inputs = Dictionary[StringName, int]({

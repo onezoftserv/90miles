@@ -767,7 +767,7 @@ func _update_card() -> void:
 		return
 	_card_inputs = inputs
 	card_builds += 1
-	card.show_card(card_text(selected))
+	card.show_card(card_text(selected), PlantLooks.shown_icon(ItemUser.item_at(body, selected), body))
 
 
 func _hide_card() -> void:
@@ -939,7 +939,8 @@ func _show_line() -> void:
 	_place_line()
 	item_line.visible = not line.is_empty()
 	item_line_panel.visible = item_line.visible
-	notice.show_rest(effects)
+	# con-su-dibujo: nothing is used while a window of the player's is open, so what it would do waits.
+	notice.show_rest("" if list_open.call() else effects)
 
 
 ## Whether slot `index` holds an item with a use the use button would refuse now (dimmed).

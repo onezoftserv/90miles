@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/npc/trader_data.gd" id="1_trader"]
 [ext_resource type="Script" path="res://scripts/npc/trade_offer_data.gd" id="2_offer"]
 [ext_resource type="Script" path="res://scripts/data/effect_data.gd" id="3_effect"]
+[ext_resource type="Texture2D" path="res://assets/art/items/rain_cup.png" id="i_limonada"]
 
 [sub_resource type="Resource" id="Offer_salt"]
 script = ExtResource("2_offer")
@@ -31,6 +32,7 @@ id = &"limonada"
 effects = Array[ExtResource("3_effect")]([SubResource("Effect_1")])
 name_es = "Un vaso de limonada"
 name_en = "A glass of lemonade"
+icon = ExtResource("i_limonada")
 value = 2
 stock = 4
 

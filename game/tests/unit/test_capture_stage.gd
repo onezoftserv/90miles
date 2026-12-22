@@ -6,7 +6,7 @@ extends GutTest
 ##   weather, teammates, strip, prompt, marks, floats, chips and call windows and keeps the scene panel;
 ##   input stays open; the camera eases to the docked boat and its landing; it all goes back at the end.
 ## - With no boat in sight the camera stays.
-## - The panel is 440 px wide at x 100, its bottom at y 330, with a 36×36 portrait frame; Rodríguez's
+## - The panel is 446 px wide at x 97, its bottom at y 330, with a 36×36 portrait frame; Rodríguez's
 ##   lines show his portrait, a plea the pleader's own figure.
 ## - The arrow and "[E]" show once the line is revealed, blinking, on the host and in solo; a client sees
 ##   the drain bar over the hold of the Spanish text.
@@ -184,8 +184,8 @@ func test_a_solo_capture_shows_rodriguezs_portrait_then_the_arrow_and_interact_s
 	var panel: ScenePanel = shell.hud.scene_panel
 	panel.step(0.0)
 	assert_true(panel.visible)
-	assert_eq(panel.card_rect().position.x, 100.0)
-	assert_eq(panel.card_rect().size.x, 440.0)
+	assert_eq(panel.card_rect().position.x, 97.0)
+	assert_eq(panel.card_rect().size.x, 446.0)
 	assert_eq(panel.card_rect().end.y, 330.0, "its bottom at y 330")
 	assert_eq(panel.frame_rect().size, Vector2(36.0, 36.0))
 	assert_eq(panel.portrait_rect().size, Vector2(32.0, 32.0))

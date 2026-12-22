@@ -10,7 +10,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_greet_1"
 speaker_id = &"otros_balseros"
 text_es = "¡Epa, familia! No te asustes, que nosotros somos de los mismos: sin papeles, sin agua y con to' el optimismo."
-text_en = "Hey, family! Don't be scared, we're the same kind as you: no papers, no water and all the optimism."
+text_en = "Hey, family! Don't be scared, we're the same kind as you: no papers, no water and all the optimism in the world."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_otros_balseros_greet_2"]
@@ -251,7 +251,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_otros_balseros_trade_gif
 script = ExtResource("3_line")
 id = &"otros_balseros_trade_short_1"
 speaker_id = &"otros_balseros"
-text_es = "Con eso no, mi vida, que somos tres bocas."
+text_es = "Con eso no, mi vida, que aquí hay bocas que mantener."
 text_en = "Not for that, sweetheart, there's mouths to feed here."
 
 [sub_resource type="Resource" id="Line_otros_balseros_trade_short_2"]
@@ -294,7 +294,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_trade_sold_out_1"
 speaker_id = &"otros_balseros"
 text_es = "De eso no queda. Parecemos la bodega del barrio."
-text_en = "None left. We're just like the corner store."
+text_en = "None left. We're just like the bodega back home."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_otros_balseros_trade_sold_out_2"]
@@ -376,7 +376,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_robbed_talk_2"
 speaker_id = &"otros_balseros"
 text_es = "Yo pensé que de la isla se salía pa' dejar eso atrás. Y mira: venía en la balsa de al lao."
-text_en = "I thought you left the island to leave that behind. And look: it was on the raft next door."
+text_en = "I thought people left the island to leave that behind. And look: it was on the raft next door."
 emotion = 2
 
 [sub_resource type="Resource" id="Line_otros_balseros_robbed_talk_3"]
@@ -569,7 +569,7 @@ script = ExtResource("3_line")
 id = &"otros_balseros_chat_storm_passed_1"
 speaker_id = &"otros_balseros"
 text_es = "Pasó, y seguimos completos. Faltaba uno, pero era que yo no me había contado."
-text_en = "It passed and we're all here. We were one short, but I hadn't counted myself."
+text_en = "It passed and we're all here. We came up one short, but that was me: I hadn't counted myself."
 emotion = 5
 
 [sub_resource type="Resource" id="Line_otros_balseros_chat_storm_passed_2"]

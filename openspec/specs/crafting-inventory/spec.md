@@ -1305,7 +1305,7 @@ A found page with a `while_flag` SHALL be laid only on islands that load while t
 - **THEN** the page lies beside island 4's point, island 3 having loaded before the flag was set
 
 ### Requirement: Yunior's errands lie where he travels
-While Yunior travels with the party (`companion_yunior_alive`), the run SHALL lay the solar charger (`cargador_solar`) beside the flotsam line from island 3 on and his uncle's watch (`reloj_del_tio`) beside an empty raft from island 4 on, each on one island of the run, by "A found page that waits for a run flag". The watch may instead be on the drowned man of the shipwreck reef, who has it only while the run has not given it out: a page that lays an item, and the drowned man giving the watch, SHALL leave the run flag `found_page:<item>`, and an item whose flag was set otherwise SHALL be laid by no page. Both are oddities that never appear as random loot, worth 3 and 4 in trade, and kept when their carrier goes overboard. Solo: the one player finds both.
+While Yunior travels with the party (`companion_yunior_alive`), the run SHALL lay the solar charger (`cargador_solar`) beside the flotsam line from island 3 on and his uncle's watch (`reloj_del_tio`) beside an empty raft from island 4 on, each on one island of the run, by "A found page that waits for a run flag". When the run reaches the last cay with him and has not given one of them out, that one SHALL lie by the last cay's wrack, on the bar and on the buoy, never on top of another pick-up. The watch may instead be on the drowned man of the shipwreck reef, who has it only while the run has not given it out: a page that lays an item, and the drowned man giving the watch, SHALL leave the run flag `found_page:<item>`, and an item whose flag was set otherwise SHALL be laid by no page. Both are oddities that never appear as random loot, worth 3 and 4 in trade, and kept when their carrier goes overboard. Solo: the one player finds both.
 
 #### Scenario: Solo, not before he joins
 - **GIVEN** one offline player who never meets Yunior
@@ -1331,6 +1331,11 @@ While Yunior travels with the party (`companion_yunior_alive`), the run SHALL la
 - **GIVEN** one offline player with Yunior who took the watch from the drowned man
 - **WHEN** they reach a later island with an empty raft
 - **THEN** no watch lies there; and had an empty raft given it first, the drowned man would have had only his letters
+
+#### Scenario: Solo, he joined on the last reef
+- **GIVEN** one offline player whom Yunior joined on island 5, the last before the final cay, in a run that gave out neither thing
+- **WHEN** they land on the final cay with him
+- **THEN** the charger and the watch lie by its wrack where a player can walk, and the charger handed over there makes his call at once
 
 ### Requirement: A snare catches a hutía
 The snare SHALL list the hutía after the land crab among the creatures it catches, so a hutía that came within reach of a set snare during the night can be the dawn's catch on the same odds, hold and wear as a crab. A snare that noted both catches one of them. The net SHALL keep catching crabs only. Taking raw hutía out of a trap SHALL be Pesca practice for a trap's catch. Solo: one offline player sets, waits and takes it alone.

@@ -165,7 +165,7 @@ script = ExtResource("3_line")
 id = &"yunior_chat_3b"
 speaker_id = &"yunior"
 text_es = "Ahora sí carga, ¿tú viste? La rayita sube. Na' más falta la señal, y eso es cosa de la Yuma."
-text_en = "Now it really charges, see? The little bar goes up. Only the signal's missing, and that's up to the Yuma."
+text_en = "Now it really is charging, see? The little bar's going up. All that's missing is a signal, and that's up to la Yuma."
 emotion = 1
 
 [sub_resource type="Resource" id="State_chat_phone"]
@@ -259,7 +259,7 @@ script = ExtResource("3_line")
 id = &"yunior_flask_empty_1"
 speaker_id = &"yunior"
 text_es = "Se me acabó el agua. ¿Tú sabes lo que es tener sed rodeado de agua? Candela."
-text_en = "I'm out of water. You know what it's like being thirsty with water all around? Candela."
+text_en = "I'm out of water. You know what it's like being thirsty with water all around? Brutal."
 emotion = 6
 
 [sub_resource type="Resource" id="Line_yunior_flask_empty_2"]
@@ -291,7 +291,7 @@ script = ExtResource("3_line")
 id = &"yunior_fed_1"
 speaker_id = &"yunior"
 text_es = "¡Tremendo! Esto 'tá más rico que el pan de la bodega. Bueno, eso no es difícil."
-text_en = "Tremendo! This is tastier than the ration-store bread. Well, that's not hard."
+text_en = "Tremendo! This is tastier than the bread at the bodega. Well, that's not hard."
 emotion = 1
 
 [sub_resource type="Resource" id="Line_yunior_fed_2"]
@@ -496,7 +496,7 @@ script = ExtResource("3_line")
 id = &"yunior_phone_call"
 speaker_id = &"yunior"
 text_es = "¡Una rayita, asere! Le di un timbrazo a mami. Sin saldo no se habla, pero un timbrazo quiere decir: 'toy vivo."
-text_en = "One bar, asere! I let mom's phone ring once and hung up. No minutes to talk, but one ring means: I'm alive."
+text_en = "One bar, asere! I let Mom's phone ring once and hung up. No minutes to talk, but one ring means: I'm alive."
 emotion = 1
 
 [sub_resource type="Resource" id="State_phone_call"]
@@ -958,7 +958,7 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_nebli
 script = ExtResource("3_line")
 id = &"yunior_noticias_caloron_b"
 speaker_id = &"yunior"
-text_es = "Regla oficial: con este calor se para el partido y to' el mundo toma agua. La regla es mía."
+text_es = "Regla oficial: con este calor se suspende el partido y to' el mundo toma agua. La regla es mía."
 text_en = "Official rule: in this heat the game stops and everybody drinks water. It's my rule."
 emotion = 5
 slot = &"caloron"

@@ -183,6 +183,8 @@ func shoo(creature: Creature, by: Node2D) -> bool:
 		return false
 	caught = true
 	end_chase()
+	if creature.world != null:
+		creature.world.record.set_flag(RunRecord.HUNTED_FLAG)
 	var session := CoopSession.of(creature)
 	for id: StringName in creature.data.loot:
 		var count: int = creature.data.loot[id]

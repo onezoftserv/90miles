@@ -23,7 +23,7 @@ script = ExtResource("3_line")
 id = &"yunior_libreta_3"
 speaker_id = &"player"
 text_es = "Los tiburones lo vuelven loco. Y cuando él grita, a to' el mundo se le cae el ánimo."
-text_en = "Sharks drive him crazy. And when he screams, everybody's spirits sink."
+text_en = "Sharks scare him out of his wits. And when he screams, everybody's spirits sink."
 
 [sub_resource type="Resource" id="State_met"]
 script = ExtResource("2_state")
