@@ -313,6 +313,11 @@ func current_line(locale: String = Habla.locale) -> String:
 					return HudText.pick(text.fin_east if beat.side() == CrossingBeat.Side.EAST else text.fin_west, locale)
 	for beat: CrossingBeat in crossing.early_beats():
 		return HudText.pick(text.early_rock if beat.kind == CrossingBeat.Kind.ROCK else text.early_debris, locale)
+	# detalles-de-la-fauna: a bloom a navigator aboard sees coming.
+	var bloom := DriftField.called_on(crossing)
+	if bloom != null:
+		var side: int = DriftField.side_of(bloom, crossing)
+		return HudText.pick(text.bloom_ahead if side == 0 else (text.bloom_west if side < 0 else text.bloom_east), locale)
 	# lo-que-se-lleva-el-mar, pesca-de-arrastre, botella-al-mar, el-fardo, fogon-a-bordo: the viewer's
 	# dropped item, the stern line's fish, the bottle fished out, the bale in sight or taken, the stove
 	# doused or a portion eaten.

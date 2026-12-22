@@ -29,13 +29,18 @@ const HANDLED: Array[EffectData.Kind] = [
 
 ## The line for `action` by `actor` on `target` (null: on themself), or "" with no action.
 static func text(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale) -> String:
-	return cut(SEPARATOR.join(parts(action, actor, target, words, locale)))
+	var line: String = SEPARATOR.join(parts(action, actor, target, words, locale))
+	if line.length() > MAX_CHARS:
+		line = SEPARATOR.join(parts(action, actor, target, words, locale, false, true))
+	return cut(line)
 
 
 ## item-card: the line's parts, one per thing the use does, uncut ("Sed +15", "Calor -20"); empty
 ## with no action. The item card wraps them over its own rows. `plain` leaves out how much of a
 ## gain would land now ("(+6 útil)"): the card says what the item is worth, whoever holds it.
-static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale, plain: bool = false) -> PackedStringArray:
+## `brief` (detalles-de-la-fauna: a line too long for the notice row) names one cured status, the
+## first the taker has or else the first of all, and "y más" for the rest.
+static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, words: HudText, locale: String = Habla.locale, plain: bool = false, brief: bool = false) -> PackedStringArray:
 	if action == null:
 		return PackedStringArray()
 	var gains: Array[Vector2] = UseOutcome.useful_gains(action, actor, target)
@@ -121,8 +126,18 @@ static func parts(action: ItemUseData, actor: PlayerBody, target: PlayerBody, wo
 					var status: String = words.status_word(effect.status, locale)
 					parts.append(words.line(&"effect_maybe", locale) % status if effect.chance < 1.0 else status)
 	if cure_at >= 0:
-		parts[cure_at] = words.line(&"effect_cure", locale) % _list(cures, words, locale)
+		var cured: String = _list(cures, words, locale)
+		if brief and cures.size() > 1:
+			cured = words.status_word(_first_borne(cures, target if target != null else actor), locale) + words.line(&"effect_more", locale)
+		parts[cure_at] = words.line(&"effect_cure", locale) % cured
 	return parts
+
+
+static func _first_borne(cures: Array[DataEnums.Status], taker: PlayerBody) -> DataEnums.Status:
+	for status: DataEnums.Status in cures:
+		if taker != null and taker.meters.has_status(status):
+			return status
+	return cures[0]
 
 
 # "2" for 2.0, "1.5" for 1.5.
