@@ -307,6 +307,12 @@ var frame_every_s: float = 0.0
 var hold_end_frames: int = 0
 
 var shell: GameShell
+## aguante: a shell to play in, on its title or its summary, instead of one made for this run. The
+## bot starts the run as that screen does and leaves the shell as the run left it.
+var lent_shell: GameShell = null
+## aguante: halfway through this crossing (1 the first) the bot stops and leaves the run under way
+## (0: never).
+var quit_crossing: int = 0
 var session: CoopSession
 var sky: WorldSky
 var agents: Array[Agent] = []
@@ -532,18 +538,25 @@ func _start() -> void:
 	seed(run_seed)
 	_dice.seed = hash([run_seed, "run-bot", int(policy), players])
 	_settings_path = UserTmp.path("run_bot_%d_%d_%d.cfg" % [run_seed, int(policy), players])
-	var config := ConfigFile.new()
-	config.set_value("player", "name", "Yuni")
-	config.set_value("player", "name_asked", true)
-	config.set_value("display", "fullscreen", false)
-	config.save(_settings_path)
-	var perfil: Perfil = _meta_profile()
-	shell = SHELL_SCENE.instantiate() as GameShell
-	shell.settings_path = _settings_path
-	_host.add_child(shell)
+	var perfil: Perfil = null
+	if lent_shell != null:
+		shell = lent_shell
+	else:
+		var config := ConfigFile.new()
+		config.set_value("player", "name", "Yuni")
+		config.set_value("player", "name_asked", true)
+		config.set_value("display", "fullscreen", false)
+		config.save(_settings_path)
+		perfil = _meta_profile()
+		shell = SHELL_SCENE.instantiate() as GameShell
+		shell.settings_path = _settings_path
+		_host.add_child(shell)
 	shell.seed_source = func() -> int: return run_seed
 	shell.clock = func() -> float: return game_s
-	(shell.screen as TitleScreen).solo_requested.emit()
+	if shell.screen is SummaryScreen:
+		(shell.screen as SummaryScreen).restart_requested.emit()
+	else:
+		(shell.screen as TitleScreen).solo_requested.emit()
 	WeatherManager.stop()
 	sky = WeatherManager.sky
 	sky.weather.set(&"_rng", _seeded("weather"))
@@ -672,6 +685,8 @@ func _finish() -> void:
 
 
 func _end() -> void:
+	if lent_shell != null:
+		return
 	if is_instance_valid(shell):
 		shell.back_to_title()
 		shell.queue_free()
@@ -4660,6 +4675,9 @@ func _at_sea() -> void:
 		if not _over and is_instance_valid(crossing) and not crossing.finished:
 			await _watch()
 		sea_s += dt
+		if quit_crossing > 0 and _stops.size() >= quit_crossing and is_instance_valid(crossing) and sea_s > crossing.plan.length_s * 0.5:
+			_stopped = true
+			_over = true
 		if log_events and is_instance_valid(crossing):
 			# What the sea took, and when: a hit is noted at once, a leak's slow drain as a total.
 			var now: float = crossing.integrity.value
