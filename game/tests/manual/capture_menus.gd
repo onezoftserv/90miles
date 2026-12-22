@@ -10,7 +10,7 @@ extends Node
 ##   menu_join, menu_join_failed, menu_lobby_host, menu_pause_solo, menu_run_settings,
 ##   menu_run_controls, menu_run_abandon, menu_summary_death, menu_pause_coop (a host alone in a
 ##   run), menu_host_lost; menu-clarity adds menu_title_error, menu_lobby_rematch (a staged
-##   two-player roster), menu_lobby_confirm and menu_summary_arrival (a staged raft survivor).
+##   two-player roster), menu_lobby_full (four, each in their own look), menu_lobby_confirm and menu_summary_arrival (a staged raft survivor).
 ## a-la-entrada adds menu_title_run (a run waits), menu_oficio, menu_comfort and menu_sound.
 ## The solo run is started through the shell; its player is killed with a thirst hit by a hook. The
 ## host-lost screen is shown by calling the shell's handler, as a client's session would.
@@ -145,6 +145,10 @@ func _menus() -> void:
 			lobby.show_roster({1: "Yuni", 5: "Papo"} as Dictionary[int, String])
 			await _frames(4)
 			await _shot("menu_lobby_rematch")
+			lobby.show_roster({1: "Yuni", 5: "Papo", 6: "Dayana", 7: "El Flaco de la B"} as Dictionary[int, String], 1,
+				{1: [0, ""], 5: [1, "body_man:2:hair_5"], 6: [2, "body_woman:1:hair_3"], 7: [3, ""]} as Dictionary[int, Array])
+			await _frames(4)
+			await _shot("menu_lobby_full")
 			lobby.call("ask_close")
 			await _frames(4)
 			await _shot("menu_lobby_confirm")
