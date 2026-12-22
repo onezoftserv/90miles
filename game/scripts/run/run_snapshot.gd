@@ -173,6 +173,10 @@ static func meet_again(travel: IslandTravel, old: int, new: int) -> void:
 		books.append([keepers.talks[id], TALK])
 	for book: Array in books:
 		fields_in(book[0], _under_new_key(fields_out(book[0], book[1]), old, new), book[1])
+	for member: CompanionKeeper.Member in keepers.companions.members.values():
+		if member.feeder_key == old:
+			member.feeder = instance_from_id(new) as PlayerBody
+			member.feeder_key = 0
 
 
 ## Puts `kept` (from `take`) back on `travel`'s run, which has just begun with the same seed.
@@ -340,7 +344,7 @@ static func _members_out(keeper: CompanionKeeper) -> Dictionary:
 		var member: CompanionKeeper.Member = keeper.members[id]
 		var kept: Dictionary = fields_out(member, MEMBER)
 		kept[&"state"] = member.state.to_dict() if member.state != null else {}
-		kept[&"fed_by_player"] = is_instance_valid(member.feeder)
+		kept[&"fed_by"] = member.feeder.get_instance_id() if is_instance_valid(member.feeder) else member.feeder_key
 		out[id] = kept
 	return out
 
@@ -353,8 +357,13 @@ static func _members_in(keeper: CompanionKeeper, kept: Dictionary) -> void:
 			continue
 		fields_in(member, kept[id], MEMBER)
 		member.state = CompanionState.from_variant(kept[id][&"state"])
-		if kept[id][&"fed_by_player"]:
-			member.feeder = keeper.session().body(keeper.multiplayer.get_unique_id())
+		var host: PlayerBody = keeper.session().body(keeper.multiplayer.get_unique_id())
+		# A file from before kept only that a player had fed him.
+		var fed_by: int = kept[id].get(&"fed_by", host.get_instance_id() if kept[id].get(&"fed_by_player", false) else 0)
+		if fed_by == host.get_instance_id():
+			member.feeder = host
+		else:
+			member.feeder_key = fed_by
 
 
 # `kept` with every mention of the player's old object, in keys and inside them, changed to the new one's.

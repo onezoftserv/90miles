@@ -116,3 +116,49 @@ func test_one_player_and_one_tube_after_somebody_was_left() -> void:
 	assert_eq(dayana.where, CompanionKeeper.Where.ISLAND)
 	WeatherManager.stop()
 	NetManager.leave()
+
+
+# Keeps the run for later and leaves; nobody else is aboard to be told.
+func _leave_alone() -> void:
+	assert_true((RunSaveKeeper.of(host.session) as PartySaveKeeper).leave(), "kept")
+	shells.go_home(host)
+
+
+# Papo fed Yunior first. The host goes on once without Papo, and once more with them.
+func test_yunior_still_follows_the_friend_who_fed_him_after_going_on() -> void:
+	_setup_net()
+	var papo := await shells.join_lobby("Papo")
+	assert_true(await shells.begin_run(), "in the run")
+	await wait_seconds(PartySaveKeeper.COMING_MS / 1000.0 + 0.5)
+	var companions := CompanionKeeper.of(host.session)
+	var yunior := _add_aboard(companions, &"yunior", [1, shells.peer_id(papo)] as Array[int])
+	yunior.feeder = host.session.body(shells.peer_id(papo))
+	host.travel.travel(host.travel.next_id())
+	await wait_seconds(0.5)
+	await _leave_for_later(papo)
+	shells.go_on_group()
+	assert_true(await shells.begin_run(), "in the run alone")
+	await wait_seconds(1.0)
+	assert_null(CompanionKeeper.of(host.session).members[&"yunior"].feeder, "not the host's: Papo's, who is away")
+	_leave_alone()
+	await _go_on_with(papo)
+	var feeder: PlayerBody = CompanionKeeper.of(host.session).members[&"yunior"].feeder
+	assert_eq(feeder, host.session.body(shells.peer_id(papo)), "he walks after Papo")
+	_teardown_net()
+
+
+# Exactly 1 player hosting, with nobody joined: their own feeding holds.
+func test_one_player_hosting_is_still_his_feeder_after_going_on() -> void:
+	_setup_net()
+	assert_true(await shells.begin_run(), "in the run")
+	await wait_seconds(PartySaveKeeper.COMING_MS / 1000.0 + 0.5)
+	var yunior := _add_aboard(CompanionKeeper.of(host.session), &"yunior", [1] as Array[int])
+	yunior.feeder = host.session.body(1)
+	host.travel.travel(host.travel.next_id())
+	await wait_seconds(0.5)
+	_leave_alone()
+	shells.go_on_group()
+	assert_true(await shells.begin_run(), "in the run again")
+	await wait_seconds(1.0)
+	assert_eq(CompanionKeeper.of(host.session).members[&"yunior"].feeder, host.session.body(1))
+	_teardown_net()

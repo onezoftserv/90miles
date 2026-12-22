@@ -184,6 +184,8 @@ class Member extends RefCounted:
 	## yunior, host: the player who fed it first (FIRST_FEEDER: it walks after them; their body,
 	## which a reclaim keeps), and the creatures (instance ids) that have frightened it this landing.
 	var feeder: PlayerBody = null
+	## Host (yunior): the key of a feeder who has not come back to a run gone on with; 0 for none.
+	var feeder_key: int = 0
 	var panicked: Dictionary[int, bool] = {}
 	## los-encargos, host: it has made its last-island call (once a run; a reload does not repeat it).
 	var last_called: bool = false
@@ -1281,6 +1283,7 @@ func _feed(member: Member, by: PlayerBody, item: ItemData, gain: float) -> Strin
 	# yunior: a meal while its feeder cannot be followed makes the giver its feeder.
 	if block.follow_mode == CompanionData.FollowMode.FIRST_FEEDER and _feeder_of(member) == null:
 		member.feeder = by
+		member.feeder_key = 0
 	return FED
 
 
