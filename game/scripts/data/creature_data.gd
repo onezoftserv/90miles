@@ -139,6 +139,11 @@ enum BossKind {
 @export_multiline var hint_es: String = ""
 ## Codex counter text in English.
 @export_multiline var hint_en: String = ""
+## la-gaviota-de-verdad: how to keep the next one, added to the notice of the first theft of this kind in
+## a run, in Spanish; empty adds nothing.
+@export_multiline var theft_tip_es: String = ""
+## la-gaviota-de-verdad: the English tip.
+@export_multiline var theft_tip_en: String = ""
 ## el-album: what a balsero says the first time they ever see one (Don't Starve Together's examine
 ## line), in Spanish; empty says nothing.
 @export_multiline var sight_line_es: String = ""

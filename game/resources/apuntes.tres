@@ -47,8 +47,8 @@ mark_states = Array[StringName]([&"INVESTIGATE", &"CIRCLE"])
 [sub_resource type="Resource" id="Apunte_seagull"]
 script = ExtResource("2_row")
 creature_id = &"seagull"
-text_es = "La gaviota no le roba al que la mira: espera a que uno vire la cara. Igualita que el bodeguero con la pesa."
-text_en = "The gull doesn't rob whoever is watching it: it waits for you to look away. Just like the bodega man with his scales."
+text_es = "A la gaviota le da igual que la mires: se lleva la primera comida suelta y vuelve. Igualita que el bodeguero con la pesa."
+text_en = "The gull doesn't care if you're watching: it takes the first loose food and comes back. Just like the bodega man with his scales."
 aware_states = Array[StringName]([&"SWOOP", &"FLEE"])
 
 [sub_resource type="Resource" id="Apunte_gull_colony"]
