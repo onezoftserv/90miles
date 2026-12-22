@@ -41,26 +41,33 @@ SAILOR = (
 FIN = ("....aa..", "...sad..", "..saad..", ".saadd..", "saaaddd.", "aaaadddd")
 
 
-def app_icon():
-    image = canvas(SIZE, SIZE)
-    for y, key in enumerate("P" * 7 + "r" * 8 + "R" * 9 + "o" * 21):
-        rect(image, 0, y, SIZE, 1, key)
+def behind(edge=0):
+    """The sky, the sun and the sea alone, carried on `edge` pixels past the icon on every side."""
+    side = SIZE + 2 * edge
+    image = canvas(side, side)
+    for y in range(-edge, HORIZON):
+        rect(image, 0, y + edge, side, 1, "P" if y < 7 else ("r" if y < 15 else ("R" if y < 24 else "o")))
     # the bands of the sky meet in a row of dashes, not in a straight cut
     for row, key in ((7, "P"), (15, "r"), (24, "R")):
-        for x in range(SIZE):
+        for x in range(-edge, SIZE + edge):
             if noise(x // 5, row, 501) < 0.5:
-                dot(image, x, row, key)
-    ellipse(image, 32, 35, 25, 25, "t")
-    ellipse(image, 32, 35, 23, 23, "y")
-    for y in range(HORIZON, SIZE):
+                dot(image, x + edge, row + edge, key)
+    ellipse(image, 32 + edge, 35 + edge, 25, 25, "t")
+    ellipse(image, 32 + edge, 35 + edge, 23, 23, "y")
+    for y in range(HORIZON, SIZE + edge):
         down = y - HORIZON
-        rect(image, 0, y, SIZE, 1, "9" if down < 2 else ("K" if down < 9 else "J"))
-        for x in range(SIZE):
+        rect(image, 0, y + edge, side, 1, "9" if down < 2 else ("K" if down < 9 else "J"))
+        for x in range(-edge, SIZE + edge):
             wide = 20 - down * 0.4
             if abs(x - 31.5) < wide and noise(x // 4, y // 2, 502) < 0.42 and down % 2 == 0:
-                dot(image, x, y, "y" if down < 9 else "o")
+                dot(image, x + edge, y + edge, "y" if down < 9 else "o")
             elif noise(x // 5, y, 503) < 0.1:
-                dot(image, x, y, "z")
+                dot(image, x + edge, y + edge, "z")
+    return image
+
+
+def afloat():
+    """What is on that water, alone: the raft, whoever rides it, and the fin, with the foam round them."""
     raft = canvas(SIZE, SIZE)
     rect(raft, 31, 4, 3, 46, "B")
     rect(raft, 31, 4, 1, 46, "6")
@@ -98,23 +105,28 @@ def app_icon():
         rect(raft, 27 - wide // 2 + 1, y, wide, 1, "D" if y > 51 else "a")
     rect(raft, 22, 51, 7, 1, "s")
     outline(raft, "k")
-    over(image, raft)
     sailor = canvas(12, 16)
     stamp(sailor, SAILOR, 1, 1)
     outline(sailor, "k")
-    over(image, sailor, 5, 31)
+    over(raft, sailor, 5, 31)
     fin = canvas(10, 9)
     stamp(fin, FIN, 1, 1)
     outline(fin, "k")
-    over(image, fin, 52, 47)
-    rect(image, 50, 54, 13, 2, "z")
-    rect(image, 52, 56, 9, 1, "x")
+    over(raft, fin, 52, 47)
+    rect(raft, 50, 54, 13, 2, "z")
+    rect(raft, 52, 56, 9, 1, "x")
     # the water closes over what floats
     for x in range(3, 52):
-        if key_at(image, x, 56) == "k":
-            dot(image, x, 56, "x")
-        if key_at(image, x, 55) == "k":
-            dot(image, x, 55, "J")
+        if key_at(raft, x, 56) == "k":
+            dot(raft, x, 56, "x")
+        if key_at(raft, x, 55) == "k":
+            dot(raft, x, 55, "J")
+    return raft
+
+
+def app_icon():
+    image = behind()
+    over(image, afloat())
     for y in range(SIZE):
         for x in range(SIZE):
             cx, cy = min(x, SIZE - 1 - x), min(y, SIZE - 1 - y)
