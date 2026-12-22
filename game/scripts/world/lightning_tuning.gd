@@ -25,6 +25,12 @@ const PATH: String = "res://resources/lightning_tuning.tres"
 ## lightning.
 @export var show_clear_tiles: float
 
+@export_group("At sea")
+## Seconds between strikes in the blow of a crossing's squall (spread as on land).
+@export var sea_interval_s: float
+## Tiles from the deck's centre, nearest and furthest, where a bolt that finds no sail up falls.
+@export var sea_reach_tiles: Vector2
+
 @export_group("Telling")
 ## Tiles from a player within which the first bolt on an island makes them say the line.
 @export var near_line_tiles: float

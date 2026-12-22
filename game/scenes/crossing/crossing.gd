@@ -100,6 +100,8 @@ var early: Dictionary[int, bool] = {}
 var bailers: Dictionary[int, float] = {}
 ## vela-de-lona (crossing "Tarp sail"): a fitted raft's sail: its state, its pace and its points.
 var sail: CrossingSail = CrossingSail.new()
+## el-rayo-en-el-palo: the lightning of this crossing's squall.
+var lightning: SeaLightning = null
 ## tarp-sail, gulf-stream: the sideways drift of a route that rides a wind or a current.
 var drift: CrossingDrift = CrossingDrift.new()
 ## lo-que-se-lleva-el-mar (crossing "What the sea takes"): what fell from riders' hands and floats.
@@ -359,6 +361,8 @@ func setup(session: CoopSession, started: RouteData, peer_ids: Array[int], start
 	stove.setup(self)
 	if rolled != null and session.multiplayer.is_server():
 		troll.roll_bites(self)
+	# el-rayo-en-el-palo: the squall's lightning, on every peer.
+	lightning = SeaLightning.furnish_sea(self)
 	# Drawing only (el-guardacostas): the cutter, its light and its beam.
 	add_child(CrossingCutterLook.new())
 	# Drawing only (el-bote-del-68): the Miami fisherman's boat and his line, on the Strait.
@@ -524,6 +528,9 @@ func advance(delta: float) -> void:
 	swell.step(self)
 	troll.step(self, delta)
 	stove.step(self, delta)
+	# el-rayo-en-el-palo: before the beats, so the first bolt finds the sail as the blow does.
+	if lightning != null:
+		lightning.step(delta)
 	var reached_s: float = elapsed_s + EPSILON_S
 	for item: RefCounted in plan.due(_fired_to_s, reached_s):
 		_fire(item as CrossingBeat)
