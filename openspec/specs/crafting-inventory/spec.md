@@ -1908,7 +1908,7 @@ Gull feathers (`plumas`, `docs/ITEMS.md` Materials: "Plumas de gaviota", "Gull f
 - One feather SHALL stand for the one tinder that the fogata (3 driftwood + 1 tinder), the fogatica (2 driftwood + 1 tinder) and the raft's tin stove (1 driftwood + 1 tinder) ask for, exactly as one dry grass does.
 - A player carrying both feathers and dry grass spends whichever comes first in their strip.
 - A feather SHALL stack to 10 and weigh 0.1. It has no use of its own, no harvest hold and no risk.
-- Its text SHALL say, in the Cuban voice, that it lights but stinks: "Plumas de gaviota del farallón, secas y livianitas. Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." ("Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burnt-feather stink off you.")
+- Its text SHALL say, in the Cuban voice, that it lights but stinks: "Plumas de gaviota del farallón, secas y livianitas. Prenden como yesca, pero la peste a pluma quemá no te la quita nadie." ("Gull feathers off the cliff, dry and light as anything. They catch like tinder, but nobody's getting that burned-feather stink off you.")
 - It SHALL have its own 16×16 icon (art-pass "Item icons" and "Item icons read at a glance").
 
 A lone player lights fires with feathers as a party does.

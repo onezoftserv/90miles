@@ -154,7 +154,7 @@ The shipped journey (`journey.tres`) SHALL give every island a stop: islands 1, 
 - **THEN** the party lands on island 4 `lighthouse_caridad` at mile 35, stage 2
 
 ### Requirement: The island 3 fork
-The shipped journey's island 3 stop SHALL hold `reef_traps` (weight 1), `mangrove_maze` (weight 1) and `rock_colony` (weight 0.25) and offer two of them, dealt by the run seed, so island 3 is a fork on every run. Island 3's mile (20), stage and act are the same whichever is taken; the second act opens there under the name "Los cayos" ("The keys"). Run seed 0 deals `reef_traps` and `mangrove_maze`. A run offered the mangrove or the rocky key at island 3 is not offered it again at island 4. With exactly 1 player, offline, the lone player's heading picks it.
+The shipped journey's island 3 stop SHALL hold `reef_traps` (weight 1), `mangrove_maze` (weight 1) and `rock_colony` (weight 0.25) and offer two of them, dealt by the run seed, so island 3 is a fork on every run. Island 3's mile (20), stage and act are the same whichever is taken; the second act opens there under the name "Los cayos" ("The cays"). Run seed 0 deals `reef_traps` and `mangrove_maze`. A run offered the mangrove or the rocky key at island 3 is not offered it again at island 4. With exactly 1 player, offline, the lone player's heading picks it.
 
 #### Scenario: Island 3 is a fork
 - **GIVEN** the shipped journey
