@@ -134,6 +134,8 @@ var screen_shown: bool = false
 ## The crafting list or the sign note is open and holds the input: the use button does nothing
 ## meanwhile.
 var list_open: bool = false
+## la-mano-ocupada: the windows open now (`follow_list`), by instance id.
+var _open_lists: Dictionary[int, bool] = {}
 ## The world's view (GameShell's WorldView), which world-anchored marks are mapped through; null
 ## draws them at the world canvas's own pixels.
 var world_view: Control = null
@@ -443,22 +445,18 @@ func _ready() -> void:
 	prompt.marks = marks
 	craft_list.notice = notice
 	craft_list.input_open = input_open
-	craft_list.opened.connect(func() -> void: list_open = true)
-	craft_list.closed.connect(func() -> void: list_open = false)
+	follow_list(craft_list)
 	prompt.bench_pressed.connect(craft_list.open)
 	prompt.tapped_a_hold.connect(_say_hold)
 	prompt.raft_pressed.connect(craft_list.open_raft)
 	sign_note.input_open = input_open
-	sign_note.opened.connect(func() -> void: list_open = true)
-	sign_note.closed.connect(func() -> void: list_open = false)
+	follow_list(sign_note)
 	prompt.sign_pressed.connect(sign_note.open)
 	add_child(cajon_panel)
-	cajon_panel.opened.connect(func() -> void: list_open = true)
-	cajon_panel.closed.connect(func() -> void: list_open = false)
+	follow_list(cajon_panel)
 	prompt.cajon_pressed.connect(cajon_panel.show_for)
 	add_child(set_piece_panel)
-	set_piece_panel.opened.connect(func() -> void: list_open = true)
-	set_piece_panel.closed.connect(func() -> void: list_open = false)
+	follow_list(set_piece_panel)
 	prompt.set_piece_pressed.connect(set_piece_panel.show_for)
 	marks.to_hud = world_to_hud
 	site_arrow.to_hud = world_to_hud
@@ -469,6 +467,19 @@ func _ready() -> void:
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+
+
+## la-mano-ocupada: `list_open` is true while `window` (it has `opened` and `closed`) is open, and
+## stays so while any other window followed here still is.
+func follow_list(window: Node) -> void:
+	var id: int = window.get_instance_id()
+	var gone: Callable = func() -> void:
+		_open_lists.erase(id)
+		list_open = not _open_lists.is_empty()
+	window.connect(&"opened", func() -> void:
+		_open_lists[id] = true
+		list_open = true)
+	window.connect(&"closed", gone)
 
 
 func _process(_delta: float) -> void:
