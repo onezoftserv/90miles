@@ -314,8 +314,8 @@ emotion = 4
 script = ExtResource("3_line")
 id = &"rosita_greet_otra_vez_2"
 speaker_id = &"rosita"
-text_es = "Ya tú sabes: la balsa a los palos gordos, con dos sogas. Y cuando llegue, pa' dentro de mi casa, o un hueco en la duna."
-text_en = "You know how it goes: the raft to the thick posts, with two ropes. And when it hits, into my house, or a pit in the dune."
+text_es = "Ya tú sabes: la balsa a los palos gordos, con dos sogas. Y cuando llegue el ciclón, pa' dentro de mi casa; si no te da tiempo, cava un hueco en la duna."
+text_en = "You know how it goes: the raft to the thick posts, with two ropes. And when the hurricane hits, into my house; if there's no time, dig a pit in the dune."
 
 [sub_resource type="Resource" id="State_greet_otra_vez"]
 script = ExtResource("2_state")
@@ -324,8 +324,70 @@ conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez"
 priority = 1
 lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_otra_vez_1"), SubResource("Line_rosita_greet_otra_vez_2"), SubResource("Line_rosita_greet_bote")])
 
+[sub_resource type="Resource" id="Line_rosita_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"rosita_greet_otra_vez_b_1"
+speaker_id = &"rosita"
+text_es = "¡Mijo! Cuando te veo a ti, meto la ropa pa' dentro: ya yo sé lo que viene atrás."
+text_en = "Mijo! When I see you, I bring the wash in: I know what's coming behind you."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_otra_vez_b_1"), SubResource("Line_rosita_greet_otra_vez_2"), SubResource("Line_rosita_greet_bote")])
+
+[sub_resource type="Resource" id="Condition_not_passed"]
+script = ExtResource("4_condition")
+ref_id = &"huracan_paso"
+negate = true
+
+[sub_resource type="Resource" id="State_greet_tied_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_tied"), SubResource("Condition_not_passed"), SubResource("Condition_otra_vez")])
+priority = 2
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_greet_otra_vez_1"), SubResource("Line_rosita_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_murio"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"alguien_murio"
+
+[sub_resource type="Resource" id="Line_rosita_noticias_murio"]
+script = ExtResource("3_line")
+id = &"rosita_noticias_murio"
+speaker_id = &"rosita"
+text_es = "Ay, mijo, ya supe. Aquí se pone un plato más y se cuenta un cuento del que falta. Uno de reírse, que los otros se cuentan solos."
+text_en = "Ay, mijo, I heard. Here we set one more plate and tell a story about whoever's missing. A funny one: the other kind tell themselves."
+emotion = 7
+slot = &"murio"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_murio")])
+
+[sub_resource type="Resource" id="Cond_noticias_acta"]
+script = ExtResource("4_condition")
+kind = 5
+ref_id = &"ya_hay_acta"
+
+[sub_resource type="Resource" id="Line_rosita_noticias_acta"]
+script = ExtResource("3_line")
+id = &"rosita_noticias_acta"
+speaker_id = &"rosita"
+text_es = "¿Te hicieron una planilla? ¿Y te dieron almuerzo, por lo menos? ¡Qué falta de educación! Siéntate."
+text_en = "They filled out a form on you? Did they give you lunch, at least? No manners at all! Sit down."
+emotion = 5
+slot = &"acta"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_acta")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_rosita_noticias_murio"), SubResource("Line_rosita_noticias_acta")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"rosita"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt"), SubResource("State_greet_otra_vez")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_greet_storm"), SubResource("State_greet_after"), SubResource("State_greet_tied"), SubResource("State_chat"), SubResource("State_chat_storm"), SubResource("State_chat_after"), SubResource("State_chat_loose"), SubResource("State_chat_after_tied"), SubResource("State_chat_after_lost"), SubResource("State_chat_after_cama"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_tied_otra_vez"), SubResource("State_noticias")])
 id = &"rosita_talk"

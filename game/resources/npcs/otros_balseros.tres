@@ -119,3 +119,4 @@ ending_roles = Array[ExtResource("7_role")]([SubResource("Role_helped"), SubReso
 id = &"otros_balseros"
 name_es = "Los balseros"
 name_en = "The balseros"
+remembers_across_runs = true

@@ -63,7 +63,7 @@ func test_solo_a_line_with_no_room_over_the_speaker_hangs_under_them() -> void:
 	# As at sea, where the crossing's bar and its line lie right over the raft.
 	var bar := Panel.new()
 	bar.position = Vector2(160.0, 70.0)
-	bar.size = Vector2(320.0, 30.0)
+	bar.size = Vector2(320.0, 36.0)
 	bar.add_to_group(RunHud.AVOID_GROUP)
 	hud.add_child(bar)
 	var bubble: SpeechBubble = await _say_at(Vector2(320.0, 150.0))

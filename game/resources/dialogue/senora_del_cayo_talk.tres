@@ -210,8 +210,131 @@ script = ExtResource("2_state")
 state = &"prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"senora_del_cayo"
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_otra_vez_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Buenas otra vez. Siéntate, que esa sombra te la guardé."
+text_en = "Good day again. Sit down, I saved you that shade."
+emotion = 7
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_otra_vez_2"
+speaker_id = &"senora_del_cayo"
+text_es = "El agua sigue costando un cuento. Y que sea bueno, que yo me acuerdo de to'."
+text_en = "The water still costs a story. And make it a good one: I remember everything."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_otra_vez_1"), SubResource("Line_senora_del_cayo_greet_otra_vez_2")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_b_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_otra_vez_b_1"
+speaker_id = &"senora_del_cayo"
+text_es = "A ti yo te he visto llegar por esa orilla. Siéntate, que el mar no tiene turno pa' hoy."
+text_en = "I've watched you come in by that shore before. Sit down, the sea's all booked up for today."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_b_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_otra_vez_b_2"
+speaker_id = &"senora_del_cayo"
+text_es = "Te cambio agua por un cuento, como siempre. Los buenos los repito sola por la noche, con voces y to'."
+text_en = "I'll trade you water for a story, as always. The good ones I tell myself at night, voices and all."
+emotion = 7
+
+[sub_resource type="Resource" id="State_greet_otra_vez_b"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_otra_vez_b_1"), SubResource("Line_senora_del_cayo_greet_otra_vez_b_2")])
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_c_1"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_otra_vez_c_1"
+speaker_id = &"senora_del_cayo"
+text_es = "Llegaste. Le dije al cangrejo que volvías y no me creyó. Me debe una muela."
+text_en = "You're here. I told the crab you'd be back and he didn't believe me. He owes me a claw."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_greet_otra_vez_c_2"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_greet_otra_vez_c_2"
+speaker_id = &"senora_del_cayo"
+text_es = "Agua hay, de lluvia y colá. Se paga con un cuento, que dinero aquí no se ha visto nunca."
+text_en = "There's water, good strained rainwater. You pay with a story: nobody's ever seen money here."
+
+[sub_resource type="Resource" id="State_greet_otra_vez_c"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_greet_otra_vez_c_1"), SubResource("Line_senora_del_cayo_greet_otra_vez_c_2")])
+
+[sub_resource type="Resource" id="Cond_noticias_turbonada"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"squall"
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_noticias_turbonada"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_noticias_turbonada"
+speaker_id = &"senora_del_cayo"
+text_es = "Ahí viene mi aguador. No habla, no cobra y llega cuando le da la gana."
+text_en = "Here comes my water boy. He doesn't talk, he doesn't charge, and he shows up when he feels like it."
+emotion = 5
+slot = &"turbonada"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_turbonada")])
+
+[sub_resource type="Resource" id="Cond_noticias_neblina"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"neblina"
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_noticias_neblina"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_noticias_neblina"
+speaker_id = &"senora_del_cayo"
+text_es = "El mar se tapó la cara. Hoy no recibe."
+text_en = "The sea has covered its face. It isn't receiving visitors today."
+emotion = 5
+slot = &"neblina"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_neblina")])
+
+[sub_resource type="Resource" id="Cond_noticias_caloron"]
+script = ExtResource("4_condition")
+kind = 23
+ref_id = &"caloron"
+
+[sub_resource type="Resource" id="Line_senora_del_cayo_noticias_caloron"]
+script = ExtResource("3_line")
+id = &"senora_del_cayo_noticias_caloron"
+speaker_id = &"senora_del_cayo"
+text_es = "Hoy el sol se queda a almorzar. Siéntate en la sombra y no le des conversación."
+text_en = "The sun's staying for lunch today. Sit in the shade and don't get it talking."
+emotion = 5
+slot = &"caloron"
+conditions = Array[ExtResource("4_condition")]([SubResource("Cond_noticias_caloron")])
+
+[sub_resource type="Resource" id="State_noticias"]
+script = ExtResource("2_state")
+state = &"noticias"
+lines = Array[ExtResource("3_line")]([SubResource("Line_senora_del_cayo_noticias_turbonada"), SubResource("Line_senora_del_cayo_noticias_neblina"), SubResource("Line_senora_del_cayo_noticias_caloron")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"senora_del_cayo"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_senora_cuento_barrio"), SubResource("State_senora_cuento_porque"), SubResource("State_senora_cuento_quien"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_senora_cuento_barrio"), SubResource("State_senora_cuento_porque"), SubResource("State_senora_cuento_quien"), SubResource("State_prompt"), SubResource("State_greet_otra_vez"), SubResource("State_greet_otra_vez_b"), SubResource("State_greet_otra_vez_c"), SubResource("State_noticias")])
 id = &"senora_del_cayo_talk"

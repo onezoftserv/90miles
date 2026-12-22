@@ -131,3 +131,4 @@ ending_roles = Array[ExtResource("5_role")]([SubResource("Role_inning"), SubReso
 id = &"yusnavy"
 name_es = "Yusnavy"
 name_en = "Yusnavy"
+remembers_across_runs = true

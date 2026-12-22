@@ -142,7 +142,7 @@ static func attempt_island(run_seed: int, index: int, chain: ChainData, catalog:
 	# again; its failures are the placer's.
 	if not placer.landing.is_empty() and failures.is_empty():
 		island.layout = IslandLayoutWriter.emit(chain, index, placer, catalog)
-		island.built = IslandLayout.build(island.layout)
+		island.built = IslandLayout.build(island.layout, catalog)
 		island.island_hash = IslandLayoutWriter.digest(island.layout)
 		island.layout.set_meta(IslandSource.ART_KEY_META, StringName(island.island_hash))
 		failures.append_array(IslandValidator.check(chain, island.built, island.pois, catalog))
@@ -163,7 +163,7 @@ static func _renamed(spare: GeneratedIsland, chain: ChainData, index: int, catal
 		renamed = spare.layout
 	renamed.id = StringName("%s_%d" % [chain.id, index])
 	island.layout = renamed
-	island.built = IslandLayout.build(renamed)
+	island.built = IslandLayout.build(renamed, catalog)
 	island.island_hash = IslandLayoutWriter.digest(renamed)
 	renamed.set_meta(IslandSource.ART_KEY_META, StringName(island.island_hash))
 	return island
