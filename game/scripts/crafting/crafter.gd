@@ -103,6 +103,20 @@ func work_at() -> Vector2:
 	return thing.global_position if is_instance_valid(thing) else body.global_position
 
 
+## las-manos-en-la-obra: the recipe being made at a bench now (null: none, or a build's site), the seconds of
+## it done and the seconds it takes, for the row every peer draws it from.
+func recipe_at_bench() -> RecipeData:
+	return _recipe if is_instance_valid(_station) else null
+
+
+func bench_worked_s() -> float:
+	return _elapsed_s
+
+
+func bench_time_s() -> float:
+	return recipe_time(_recipe) if _recipe != null else 0.0
+
+
 ## Whether the player carries every input and tool of `recipe`; podrido food is no input by tag (la-sal).
 func can_craft(recipe: RecipeData) -> bool:
 	var inventory := body.inventory
@@ -337,8 +351,13 @@ func _advance_station(delta: float) -> void:
 	if _elapsed_s < recipe_time(_recipe):
 		return
 	var recipe := _recipe
+	var bench_at: Vector2 = _station.global_position
 	cancel()
 	if _finish(recipe):
+		# las-manos-en-la-obra: the thing made goes from over the bench to the hands, on every peer.
+		var session := CoopSession.of(body)
+		if session != null and not recipe.output_item_id.is_empty():
+			session.show_take(recipe.output_item_id, bench_at + MakingLook.OVER_PX, body)
 		crafted.emit(recipe)
 
 

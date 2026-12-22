@@ -386,7 +386,7 @@ func _on_dug(by: Node) -> void:
 		digger.meters.spend_energy(dig_table.hand_energy)
 	for at: int in mini(table.loot_ids.size(), table.loot_counts.size()):
 		var drop: Vector2 = buried.position + Vector2(DROP_STEPS[at % DROP_STEPS.size()]) * float(IslandLayout.TILE)
-		session().spawn_pickup(table.loot_ids[at], table.loot_counts[at], drop)
+		session().spawn_pickup(table.loot_ids[at], table.loot_counts[at], drop, 0.0, buried.position)
 	set_dug.rpc(index)
 
 
@@ -400,6 +400,7 @@ func set_dug(index: int) -> void:
 		var buried := cache()
 		if buried != null:
 			buried.dug = true
+			PropPop.open(buried)
 	cache_dug.emit(index)
 
 

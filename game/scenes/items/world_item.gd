@@ -27,6 +27,11 @@ const MAX_HARVEST_HOLD_S: float = 30.0
 const FLY_S: float = 0.35
 const FLY_HOP_PX: float = 10.0
 const FLY_MAX_PX: float = 64.0
+## las-manos-en-la-obra D2: a weapon thrown from the hand goes flat and fast instead, as far as it reaches,
+## once the arm has swung; what is set down drops from the hands with hardly a hop.
+const THROW_S: float = 0.12
+const LOW_HOP_PX: float = 2.0
+const THROW_MAX_PX: float = 160.0
 ## el-bote (Don't Starve Together's loot that bounces once where it lands): a thrown item hops
 ## this high again, this long, as it lands, in whole pixels. Drawing only.
 const BOUNCE_S: float = 0.14
@@ -71,6 +76,11 @@ var fly_from: Vector2 = Vector2.INF
 var fly_left_s: float = 0.0
 ## el-bote: seconds of the landing hop left (0: lying still).
 var bounce_left_s: float = 0.0
+## las-manos-en-la-obra: it is a weapon thrown from a hand; and seconds it still waits, unseen, for the swing
+## that threw it or knocked it loose to land (-1: not asked yet).
+var thrown: bool = false
+var _wait_s: float = -1.0
+var _streak: ThrowStreak = null
 
 var _radius_tiles: float = 0.0
 var _clock_s: float = 0.0
@@ -90,8 +100,11 @@ func _ready() -> void:
 		shimmer_phase_s = float(hash(String(name)) & 0xffff) / 65536.0 * tuning.shimmer_period_s
 	_apply_hold()
 	set_physics_process(false)
-	if fly_from.is_finite() and fly_from.distance_to(position) <= FLY_MAX_PX and fly_from != position:
-		fly_left_s = FLY_S
+	thrown = item != null and not set_down and fly_from.is_finite() and item.weapon_class == ItemData.WeaponClass.THROWN and item.throw_mode == ItemData.ThrowMode.LANDS
+	if fly_from.is_finite() and fly_from.distance_to(position) <= (THROW_MAX_PX if thrown else FLY_MAX_PX) and fly_from != position:
+		fly_left_s = flight_s()
+		if thrown:
+			_streak = ThrowStreak.trail(look, fly_from - position)
 	step(0.0)
 
 
@@ -165,21 +178,44 @@ func step(delta: float) -> void:
 	look.set(&"shimmer", shimmering())
 
 
+## Seconds its flight takes.
+func flight_s() -> float:
+	return THROW_S if thrown else FLY_S
+
+
 ## loot-fling: where the look is drawn now, from where it lies: on the arc while flying, else zero.
 func fly_offset() -> Vector2:
 	if fly_left_s <= 0.0:
 		if bounce_left_s <= 0.0:
 			return Vector2.ZERO
 		return Vector2(0.0, -roundf(sin(PI * (1.0 - bounce_left_s / BOUNCE_S)) * BOUNCE_PX))
-	var t: float = 1.0 - fly_left_s / FLY_S
-	return (fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * FLY_HOP_PX)
+	var t: float = 1.0 - fly_left_s / flight_s()
+	return ((fly_from - position) * (1.0 - t) + Vector2(0.0, -sin(PI * t) * (LOW_HOP_PX if thrown or set_down else FLY_HOP_PX))).round()
+
+
+# las-manos-en-la-obra D1: whether it is still in the hand, or in the creature, that the swing under way will
+# let it out of: the swing is drawn a moment after the hit, and what it frees comes with the blow.
+func _held_back(delta: float) -> bool:
+	if _wait_s < 0.0 and delta > 0.0:
+		var frame := get_parent() as Node2D
+		var out_of: Vector2 = frame.to_global(fly_from) if frame != null else fly_from
+		_wait_s = SwingArc.until_blow(self, global_position) - THROW_S if thrown else SwingArc.until_blow(self, out_of)
+		_wait_s = maxf(_wait_s, 0.0)
+	else:
+		_wait_s = maxf(_wait_s - delta, 0.0) if _wait_s > 0.0 else _wait_s
+	look.visible = _wait_s <= 0.0
+	return _wait_s > 0.0
 
 
 func _fly(delta: float) -> void:
 	if fly_left_s > 0.0:
+		if _held_back(delta):
+			return
 		fly_left_s = maxf(0.0, fly_left_s - delta)
 		if fly_left_s <= 0.0:
 			bounce_left_s = BOUNCE_S
+			if _streak != null:
+				_streak.queue_free()
 	elif bounce_left_s > 0.0:
 		bounce_left_s = maxf(0.0, bounce_left_s - delta)
 	else:

@@ -118,7 +118,7 @@ func drawn_share() -> float:
 func _draw_bounce(creature: Creature, frame_height: float, delta: float) -> void:
 	if _seen_hits < 0:
 		_seen_hits = creature.hit_serial
-	elif creature.hit_serial != _seen_hits:
+	elif creature.hit_serial != _seen_hits and SwingArc.until_blow(self, creature.global_position) <= 0.0:
 		_seen_hits = creature.hit_serial
 		bounce.kick(bounce.tuning.hit_kick)
 	var windup: float = clampf(creature.windup, 0.0, 1.0)

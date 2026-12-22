@@ -24,7 +24,8 @@ func _process(delta: float) -> void:
 	if creature == null:
 		return
 	var serial: Variant = creature.get(&"hit_serial")
-	if typeof(serial) == TYPE_INT and serial != _seen:
+	# las-manos-en-la-obra D1: a swing's blow is seen when its stroke lands; any other shows at once.
+	if typeof(serial) == TYPE_INT and serial != _seen and (not _has_seen or not creature is Node2D or SwingArc.until_blow(self, (creature as Node2D).global_position) <= 0.0):
 		# el-chispazo: a spark for each new blow; the count a joining peer first reads is no blow.
 		# Beside the creature, not under it, so the white flash's modulate does not wash its edge out.
 		var beside := creature.get_parent() as Node2D

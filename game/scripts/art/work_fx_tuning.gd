@@ -25,18 +25,19 @@ const STANDARD_PATH: String = "res://resources/work_fx_tuning.tres"
 @export var squash_px: float = 1.0
 
 @export_group("Chips")
-@export var chips_min: int = 2
-@export var chips_max: int = 3
+@export var chips_min: int = 4
+@export var chips_max: int = 6
 ## Pixels above the thing's origin the chips start from.
 @export var chip_rise_px: float = 6.0
 ## Each chip leaves sideways at up to this speed and upward between the two rise speeds (px/s),
-## then falls at the gravity (px/s2) and is gone after its life.
+## then falls at the gravity (px/s2), lies where it lands while the work goes on (las-manos-en-la-obra) and
+## is gone `chip_life_s` after it stops.
 @export var chip_side_px_s: float = 34.0
 @export var chip_up_min_px_s: float = 30.0
 @export var chip_up_max_px_s: float = 60.0
 @export var chip_gravity_px_s2: float = 260.0
-@export var chip_life_s: float = 0.36
-## At most this many chips are in the air on one peer; a tick past it throws none.
+@export var chip_life_s: float = 0.45
+## At most this many chips on one peer, in the air or lying; past it the oldest lying one goes.
 @export var chips_cap: int = 48
 
 @export_group("Sound")

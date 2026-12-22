@@ -134,7 +134,7 @@ func test_a_client_sees_ticks_on_the_hosts_players_build_until_it_stops() -> voi
 	assert_gt(copy.progress(), 0.0, "from the progress the host pushed")
 	assert_true(site.progress() >= copy.progress(), "the client's progress never leads the host's")
 	assert_eq(log.ticks[0], &"wood", "in wood")
-	assert_between(log.chips[0], 2, 3, "with two or three chips")
+	assert_between(log.chips[0], 4, 6, "with four to six chips")
 	assert_true(log.sounds.has(&"work_wood"), "the tick is heard on the client")
 	var seen_builder := client.body(CoopSession.HOST_ID)
 	assert_true(log.workers[0].has(seen_builder), "the teammate beside it is the worker")
@@ -186,7 +186,7 @@ func test_a_second_client_sees_the_first_clients_build() -> void:
 	var both := func() -> bool: return own_log.ticks.size() >= 2 and team_log.ticks.size() >= 2
 	assert_true(await wait_until(both, TIMEOUT_S), "the worker and its teammate both land ticks")
 	assert_eq(team_log.ticks[0], &"wood")
-	assert_between(team_log.chips[0], 2, 3)
+	assert_between(team_log.chips[0], 4, 6)
 	assert_true(team_log.workers[0].has(second.body(worker_id)), "the teammate's view beats the worker's body")
 	assert_false(team_log.workers[0].has(net.own_body(second)), "not its own")
 	assert_true(own_log.workers[0].has(own), "the worker's own view beats its own body")

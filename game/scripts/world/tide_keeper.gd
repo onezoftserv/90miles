@@ -882,7 +882,7 @@ func _on_cache_searched(by: Node) -> void:
 	for row: TideLoot in rolled:
 		if not GameState.content.has_entry(&"items", row.item_id):
 			continue
-		_session.spawn_pickup(row.item_id, row.count, cache.position + Vector2(DROP_STEPS[at % DROP_STEPS.size()]) * (TILE * 0.5))
+		_session.spawn_pickup(row.item_id, row.count, cache.position + Vector2(DROP_STEPS[at % DROP_STEPS.size()]) * (TILE * 0.5), 0.0, cache.position)
 		at += 1
 	_open_cache()
 	for peer: int in multiplayer.get_peers():
@@ -895,6 +895,7 @@ func _open_cache() -> void:
 	if cache == null or cache.opened:
 		return
 	cache.opened = true
+	PropPop.open(cache)
 	cache_opened.emit()
 
 

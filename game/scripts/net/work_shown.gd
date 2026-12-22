@@ -8,8 +8,10 @@ extends RefCounted
 ## fills smoothly; the host's next state, or an empty row, puts it right. It is drawing only: nothing
 ## here changes the run, and a client never uses or finishes anything from it.
 
-## A row is these four values, in this order.
+## A row is these four values, in this order; las-manos-en-la-obra: a craft at a bench has a fifth, the recipe
+## being made, so every peer can show what it is.
 const ROW_SIZE: int = 4
+const CRAFT_ROW_SIZE: int = 5
 ## The longest prompt id a client takes (the ids are short words like `dig_cache_tool`).
 const MAX_PROMPT_LENGTH: int = 32
 ## The longest hold a client takes, in seconds: a sanity bound on a host message, far above any hold.
@@ -24,6 +26,8 @@ var at: Vector2 = Vector2.ZERO
 ## Seconds held when the row was written, and the seconds the hold takes.
 var progress_s: float = 0.0
 var duration_s: float = 0.0
+## las-manos-en-la-obra: the recipe being made at the bench, or empty.
+var recipe_id: StringName = &""
 ## Local time in seconds; PlayerNet hands its own clock, tests their own.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 # When the row was taken, by `clock`.
@@ -50,6 +54,16 @@ static func to_net(hold: InteractionHold, by: Node) -> Array:
 	return [target.prompt_id_for(by), target.global_position, hold.progress_s, target.hold_time_for(by)]
 
 
+## las-manos-en-la-obra: the row the host writes while `crafter` makes something at a bench: `prompt_id`, the
+## bench's place, the seconds worked, the seconds it takes and the recipe; [] when it makes nothing there.
+static func craft_to_net(crafter: Crafter, prompt_id: StringName) -> Array:
+	var recipe: RecipeData = crafter.recipe_at_bench() if crafter != null else null
+	var takes_s: float = crafter.bench_time_s() if recipe != null else 0.0
+	if takes_s <= 0.0:
+		return []
+	return [prompt_id, crafter.work_at(), minf(crafter.bench_worked_s(), takes_s), takes_s, String(recipe.id)]
+
+
 ## How far along `by`'s `hold` is, 0 to 1, or -1 when no timed press is under way.
 static func hold_fraction(hold: InteractionHold, by: Node) -> float:
 	if not hold_under_way(hold, by):
@@ -57,15 +71,17 @@ static func hold_fraction(hold: InteractionHold, by: Node) -> float:
 	return clampf(hold.progress_s / hold.target.hold_time_for(by), 0.0, 1.0)
 
 
-## True when `state` is a row a client may take: [] (nothing shown) or four values of the right types,
-## finite and within the bounds.
+## True when `state` is a row a client may take: [] (nothing shown), or four values, or five with a recipe's id,
+## of the right types, finite and within the bounds.
 static func valid(state: Variant) -> bool:
 	if not state is Array:
 		return false
 	var row: Array = state
 	if row.is_empty():
 		return true
-	if row.size() != ROW_SIZE:
+	if row.size() != ROW_SIZE and row.size() != CRAFT_ROW_SIZE:
+		return false
+	if row.size() == CRAFT_ROW_SIZE and (not (row[ROW_SIZE] is StringName or row[ROW_SIZE] is String) or String(row[ROW_SIZE]).length() > MAX_PROMPT_LENGTH):
 		return false
 	if not (row[0] is StringName or row[0] is String) or not row[1] is Vector2:
 		return false
@@ -94,6 +110,7 @@ func take(state: Variant) -> void:
 	at = row[1]
 	progress_s = float(row[2])
 	duration_s = float(row[3])
+	recipe_id = StringName(row[ROW_SIZE]) if row.size() == CRAFT_ROW_SIZE else &""
 	_taken_s = clock.call()
 
 
@@ -103,6 +120,7 @@ func clear() -> void:
 	at = Vector2.ZERO
 	progress_s = 0.0
 	duration_s = 0.0
+	recipe_id = &""
 
 
 ## True while a teammate's timed press is shown.

@@ -24,6 +24,9 @@ extends Node2D
 
 ## A tick of work landed at `at` (world pixels) in `material` (a WorkFxRow id).
 signal ticked(at: Vector2, material: StringName)
+## las-manos-en-la-obra: the same of a material with no sound yet (the bench): told apart, so nothing that
+## answers to heard work (the work radio) answers to it.
+signal ticked_silent(at: Vector2, material: StringName)
 
 const TILE_PX: float = 16.0
 const NODE_NAME: StringName = &"WorkFx"
@@ -38,16 +41,11 @@ const WORKER_REACH_PX: float = 24.0
 const SHOWN_MATCH_PX: float = 4.0
 
 
-class Chip extends RefCounted:
-	var at: Vector2 = Vector2.ZERO
-	var velocity: Vector2 = Vector2.ZERO
-	var left_s: float = 0.0
-	var colour: Color = Color.WHITE
-
-
 class Wobble extends RefCounted:
 	# Untyped: a sprite may be freed under a wobble.
 	var sprites: Array = []
+	# las-manos-en-la-obra: a thing that draws itself, moved on the renderer alone (DrawnShift).
+	var drawn: Variant = null
 	var homes: Array[Vector2] = []
 	var age_s: float = 0.0
 	var side: float = 1.0
@@ -72,7 +70,9 @@ var _worked_s: Dictionary[int, float] = {}
 # Each build's progress when last seen and when it last rose, by instance id.
 var _site_progress: Dictionary[int, float] = {}
 var _site_rose_s: Dictionary[int, float] = {}
-var _chips: Array[Chip] = []
+## las-manos-en-la-obra: what the ticks throw off the things worked.
+var chips := WorkChips.new()
+var lids := LidGive.new()
 var _wobbles: Dictionary[int, Wobble] = {}
 # el-rebote: who holds each worked thing this frame, by its instance id (holds only; a build's
 # workers are the bodies beside it).
@@ -83,6 +83,7 @@ func _init() -> void:
 	name = NODE_NAME
 	z_index = CHIPS_Z
 	add_to_group(&"art_view")
+	add_child(chips)
 
 
 func _process(delta: float) -> void:
@@ -126,7 +127,9 @@ func step(delta: float) -> void:
 		if tuning.ticks_between(before_s, before_s + delta) > 0:
 			_land(worked[key], prompts[key])
 	_step_wobbles(delta)
-	_step_chips(delta)
+	chips.step(delta, worked, tuning.chip_gravity_px_s2)
+	lids.step(session)
+	_show_meal()
 
 
 ## What is being worked on this peer now: the things, for checks.
@@ -139,15 +142,15 @@ func worked_now() -> Array[Node2D]:
 	return things
 
 
-## Chips in the air now.
+## Chips in the air or lying now.
 func chip_count() -> int:
-	return _chips.size()
+	return chips.chips.size()
 
 
-## The colours of the chips in the air.
+## The colours of those chips.
 func chip_colours() -> PackedColorArray:
 	var colours: PackedColorArray = []
-	for chip: Chip in _chips:
+	for chip: WorkChips.Chip in chips.chips:
 		colours.append(chip.colour)
 	return colours
 
@@ -162,13 +165,29 @@ func settle() -> void:
 	for key: int in _wobbles:
 		_put_back(_wobbles[key])
 	_wobbles.clear()
-	_chips.clear()
-	queue_redraw()
+	chips.clear()
 
 
-func _draw() -> void:
-	for chip: Chip in _chips:
-		draw_rect(Rect2(to_local(chip.at).floor(), Vector2.ONE), chip.colour)
+# las-manos-en-la-obra: what this peer's own player eats or drinks is in its hand while the use is held: the
+# ring its selected slot shows (the hold runs in the HUD and is sent only when it is done).
+func _show_meal() -> void:
+	var own: PlayerBody = session.body(local_peer)
+	if own == null or not is_instance_valid(prompt) or not prompt.owner is RunHud:
+		return
+	var strip: InventoryStrip = (prompt.owner as RunHud).strip
+	var view: StripSlot = strip.slot_view(strip.selected) if is_instance_valid(strip) else null
+	var look := own.get_node_or_null(NodePath(LOOK_NAME)) as PlayerLook
+	if view == null or view.ring <= 0.0 or look == null:
+		return
+	if InputMap.has_action(InventoryStrip.GIVE_ACTION) and Input.is_action_pressed(InventoryStrip.GIVE_ACTION):
+		return
+	var item: ItemData = ItemUser.item_at(own, strip.selected)
+	var plan := UsePlan.choose(own, strip.selected, session)
+	if item == null or plan.target != null or plan.use_index < 0 or plan.use_index >= item.uses.size():
+		return
+	var action: ItemUseData.UseAction = item.uses[plan.use_index].action
+	if action in [Mouthful.EAT, Mouthful.DRINK]:
+		look.hands.mouthful.told(item, action, view.ring)
 
 
 # --- what is worked --------------------------------------------------------------------------------
@@ -182,8 +201,12 @@ func _read_holds(worked: Dictionary[int, Node2D], prompts: Dictionary[int, Strin
 		var hold: InteractionHold = body.interaction_hold
 		if hold.completed or hold.progress_s <= 0.0 or not is_instance_valid(hold.target):
 			# faena-ajena: on a client, a teammate's hold as the host sent it.
-			if body.work_shown.active() and session.peer_of(body) != local_peer:
-				_add_shown(body, worked, prompts)
+			# las-manos-en-la-obra: and a craft at the bench, everyone's own too (no prompt times it): the
+			# crafter's where it runs, else the host's row.
+			if body.crafter != null and body.crafter.recipe_at_bench() != null:
+				_add_shown(body, BodyTask.BENCH, body.crafter.work_at(), worked, prompts)
+			elif body.work_shown.active() and (session.peer_of(body) != local_peer or body.work_shown.prompt_id == BodyTask.BENCH):
+				_add_shown(body, body.work_shown.prompt_id, body.work_shown.at, worked, prompts)
 			continue
 		_add_hold(hold.target, body, worked, prompts)
 	var own: PlayerBody = session.body(local_peer)
@@ -204,11 +227,10 @@ func _add_hold(target: Interactable, by: PlayerBody, worked: Dictionary[int, Nod
 	_holders[target.get_instance_id()] = by
 
 
-# faena-ajena: a teammate's hold the host sent: this peer's interactable nearest the row's place, within
-# SHOWN_MATCH_PX, in the row's material.
-func _add_shown(by: PlayerBody, worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
-	var shown: WorkShown = by.work_shown
-	if tuning.row_for(shown.prompt_id) == null or not is_inside_tree():
+# faena-ajena: a teammate's hold the host sent: this peer's interactable nearest `at`, within SHOWN_MATCH_PX,
+# in `prompt_id`'s material.
+func _add_shown(by: PlayerBody, prompt_id: StringName, at: Vector2, worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
+	if tuning.row_for(prompt_id) == null or not is_inside_tree():
 		return
 	var thing: Interactable = null
 	var nearest: float = SHOWN_MATCH_PX
@@ -216,14 +238,14 @@ func _add_shown(by: PlayerBody, worked: Dictionary[int, Node2D], prompts: Dictio
 		var candidate := node as Interactable
 		if candidate == null or candidate.is_queued_for_deletion() or candidate.multiplayer != session.multiplayer:
 			continue
-		var distance: float = candidate.global_position.distance_to(shown.at)
+		var distance: float = candidate.global_position.distance_to(at)
 		if distance <= nearest:
 			nearest = distance
 			thing = candidate
 	if thing == null:
 		return
 	worked[thing.get_instance_id()] = thing
-	prompts[thing.get_instance_id()] = shown.prompt_id
+	prompts[thing.get_instance_id()] = prompt_id
 	_holders[thing.get_instance_id()] = by
 
 
@@ -270,9 +292,12 @@ func _land(thing: Node2D, prompt_id: StringName) -> void:
 	_sound(row, at)
 	if not HurtCues.reduce_flashes:
 		_wobble(thing)
-		_throw_chips(row, at)
+		chips.throw(thing, row.colours, tuning)
 	_beat_workers(thing)
-	ticked.emit(at, row.id)
+	if row.sound_id.is_empty():
+		ticked_silent.emit(at, row.id)
+	else:
+		ticked.emit(at, row.id)
 
 
 ## el-rebote: the bodies working `thing` now: its holder, or for a build every player within
@@ -314,37 +339,6 @@ func _sound(row: WorkFxRow, at: Vector2) -> void:
 		out.call(&"play_sfx_at", row.sound_id, level, tuning.pan(gap, TILE_PX))
 
 
-func _throw_chips(row: WorkFxRow, at: Vector2) -> void:
-	if row.colours.is_empty():
-		return
-	var count: int = _rng.randi_range(tuning.chips_min, maxi(tuning.chips_max, tuning.chips_min))
-	for i: int in count:
-		if _chips.size() >= tuning.chips_cap:
-			return
-		var chip := Chip.new()
-		chip.at = at + Vector2(_rng.randf_range(-3.0, 3.0), -tuning.chip_rise_px)
-		chip.velocity = Vector2(_rng.randf_range(-tuning.chip_side_px_s, tuning.chip_side_px_s),
-			-_rng.randf_range(tuning.chip_up_min_px_s, tuning.chip_up_max_px_s))
-		chip.left_s = tuning.chip_life_s
-		chip.colour = row.colours[_rng.randi_range(0, row.colours.size() - 1)]
-		_chips.append(chip)
-
-
-func _step_chips(delta: float) -> void:
-	if _chips.is_empty():
-		return
-	var kept: Array[Chip] = []
-	for chip: Chip in _chips:
-		chip.left_s -= delta
-		if chip.left_s <= 0.0:
-			continue
-		chip.velocity.y += tuning.chip_gravity_px_s2 * delta
-		chip.at += chip.velocity * delta
-		kept.append(chip)
-	_chips = kept
-	queue_redraw()
-
-
 # --- the wobble ------------------------------------------------------------------------------------
 
 # The sprites of `thing`'s look: its own `Look` child's, or its owner's when `thing` is an
@@ -365,6 +359,17 @@ func _sprites_of(thing: Node2D) -> Array[Node2D]:
 	return sprites
 
 
+# las-manos-en-la-obra: what draws itself with no sprite of a look (a mound, a chest, a palm): the
+# interactable, or what it stands in. Never a body, which moves, nor the session or a level.
+func _drawn_of(thing: Node2D) -> Node2D:
+	if thing.has_method(&"look"):
+		return thing
+	var holder := thing.get_parent() as Node2D
+	if holder == null or holder is PlayerBody or holder is Creature or holder is CoopSession or not thing is Interactable:
+		return null
+	return holder if holder.has_method(&"look") else null
+
+
 func _wobble(thing: Node2D) -> void:
 	var key: int = thing.get_instance_id()
 	if _wobbles.has(key):
@@ -373,9 +378,11 @@ func _wobble(thing: Node2D) -> void:
 		_wobbles[key].side = -_wobbles[key].side
 		return
 	var sprites: Array[Node2D] = _sprites_of(thing)
-	if sprites.is_empty():
-		return
 	var wobble := Wobble.new()
+	if sprites.is_empty():
+		wobble.drawn = _drawn_of(thing)
+		if wobble.drawn == null:
+			return
 	wobble.side = 1.0 if _rng.randf() < 0.5 else -1.0
 	for sprite: Node2D in sprites:
 		wobble.sprites.append(sprite)
@@ -402,6 +409,8 @@ func _step_wobbles(delta: float) -> void:
 			var sprite: Variant = wobble.sprites[i]
 			if is_instance_valid(sprite):
 				(sprite as Node2D).position = wobble.homes[i] + shift
+		if is_instance_valid(wobble.drawn):
+			DrawnShift.shift(wobble.drawn as Node2D, shift)
 
 
 func _put_back(wobble: Wobble) -> void:
@@ -409,3 +418,5 @@ func _put_back(wobble: Wobble) -> void:
 		var sprite: Variant = wobble.sprites[i]
 		if is_instance_valid(sprite):
 			(sprite as Node2D).position = wobble.homes[i]
+	if is_instance_valid(wobble.drawn):
+		DrawnShift.shift(wobble.drawn as Node2D, Vector2.ZERO)

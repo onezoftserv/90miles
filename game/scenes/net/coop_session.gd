@@ -313,6 +313,8 @@ var _unaware: Dictionary[int, bool] = {}
 var _joined: int = 0
 ## Host: numbers the pick-ups it spawns, so every peer gives a node the same name.
 var _pickup_serial: int = 0
+# las-manos-en-la-obra: the last flight shown of each item: [peer, physics frame].
+var _took: Dictionary[StringName, Array] = {}
 ## Host: the same for creatures, build sites and structures.
 var _creature_serial: int = 0
 var _companion_serial: int = 0
@@ -1450,6 +1452,7 @@ func show_handed(from_peer: int, to_peer: int, item_id: String) -> void:
 	if not _is_from_host() or item_id.length() > 64:
 		return
 	item_handed.emit(from_peer, to_peer, StringName(item_id))
+	TakeFly.hand_over(self, body(from_peer), body(to_peer), StringName(item_id))
 
 
 ## The asking client: the host refused its hand-over.
@@ -1841,8 +1844,9 @@ func show_swing(peer_id: int, toward: Vector2, landed: bool, weapon_id: String) 
 	var arc := SwingArc.new()
 	arc.direction = toward.normalized()
 	arc.landed = landed
-	var weapon := GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null
-	arc.weapon = weapon.sprite if weapon != null else null
+	if landed and toward != Vector2.ZERO:
+		arc.struck_at = player.global_position + toward
+	arc.arm(GameState.content.get_entry(&"items", StringName(weapon_id)) as ItemData if not weapon_id.is_empty() else null)
 	player.add_child(arc)
 
 
@@ -1878,7 +1882,13 @@ func show_take(item_id: StringName, at: Vector2, taker: PlayerBody) -> void:
 	var peer: int = peer_of(taker)
 	if peer <= 0:
 		return
+	_took[item_id] = [peer, Engine.get_physics_frames()]
 	draw_take.rpc(item_id, at, peer)
+
+
+## las-manos-en-la-obra: whether the flight of `item_id` to `taker` was already shown on this tick.
+func took_now(item_id: StringName, taker: PlayerBody) -> bool:
+	return _took.get(item_id, []) == [peer_of(taker), Engine.get_physics_frames()]
 
 
 @rpc("authority", "call_local", "reliable")
@@ -1908,6 +1918,7 @@ func draw_kill(at: Vector2, id: String = "") -> void:
 	if not at.is_finite():
 		return
 	var puff := DeathPuff.new()
+	puff.stand(entities, at, StringName(id))
 	add_child(puff)
 	puff.global_position = at
 	# The host counted it where it died. A client counts only a kind it knows.

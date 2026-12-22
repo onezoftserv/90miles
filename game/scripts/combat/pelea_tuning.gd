@@ -44,7 +44,7 @@ const PATH: String = "res://resources/pelea_tuning.tres"
 @export_group("Feedback")
 ## Seconds the struck creature is drawn white, and the swing arc is drawn.
 @export var flash_s: float = 0.12
-@export var swing_s: float = 0.16
+@export var swing_s: float = 0.25
 
 static var _standard: PeleaTuning = null
 

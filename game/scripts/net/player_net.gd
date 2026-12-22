@@ -270,6 +270,8 @@ func _write_shadow() -> void:
 	net_spot = body.spot_fraction()
 	body.spot_shown = net_spot
 	var work: Array = WorkShown.to_net(body.interaction_hold, body)
+	if work.is_empty():
+		work = WorkShown.craft_to_net(body.crafter, BodyTask.BENCH)
 	if work != net_work:
 		net_work = work
 	var inventory_state: Array = body.inventory.to_net()

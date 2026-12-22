@@ -67,7 +67,7 @@ func _on_interacted(by: Node) -> void:
 	var picked: StringName = _pick_entry()
 	var session := CoopSession.of(self)
 	if session != null and not note_id.is_empty():
-		session.spawn_pickup(note_id, 1, position + Vector2(0.0, IslandLayout.TILE))
+		session.spawn_pickup(note_id, 1, position + Vector2(0.0, IslandLayout.TILE), 0.0, position)
 	receive_state.rpc(true, picked, true)
 
 
@@ -84,6 +84,8 @@ func receive_state(is_open: bool, picked: StringName, live: bool) -> void:
 	entry_id = picked
 	interactable.enabled = false
 	queue_redraw()
+	if live:
+		PropPop.open(self)
 	opened_with.emit(picked)
 	var chosen := entry(picked)
 	if live and chosen != null:
