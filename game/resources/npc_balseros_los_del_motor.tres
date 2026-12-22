@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="BalserosData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/balseros_data.gd" id="1_balseros"]
+
+[resource]
+script = ExtResource("1_balseros")
+piece_id = &"other_raft"
+crew_size = Vector2i(3, 3)
+mate_looks = Array[StringName]([&"motor_cunado", &"motor_callado"])
+camp_tiles = 6.0
+trades = false
+favour_empties = true
+with_raft = true
+argue_state = &"pelea"
+robbed_flag = &"otra_balsa_robada"

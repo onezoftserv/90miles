@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Tres balseros varados discuten junto a su balsa: el motor no arranca y nadie tiene la culpa. Necesitan un mecánico, y ustedes sus cámaras."
+description_en = "Three stranded balseros argue beside their raft: the motor won't start and it's nobody's fault. They need a mechanic, and you need their tubes."
+min_island = 2
+chance = 0.2
+id = &"other_raft"
+name_es = "La otra balsa"
+name_en = "The other raft"

@@ -20,6 +20,21 @@ const PATH: String = "res://resources/npc_balseros_%s.tres"
 ## They call to a visible player within this many tiles, once an island.
 @export var sight_tiles: float = 8.0
 
+## la-balsa-del-motor: whether they trade. A group that does not still has its trader file's goods in its
+## pile: what a robbery takes.
+@export var trades: bool = true
+## Their favour pays with the pile: once done, it is gone.
+@export var favour_empties: bool = false
+## Their raft lies beside them, broken until their favour is done.
+@export var with_raft: bool = false
+
+@export_group("Arguing")
+## la-balsa-del-motor: the dialogue state whose lines they call out one after another, each its next
+## speaker, while a player they see is within `argue_tiles` and their favour is not done. Empty: none.
+@export var argue_state: StringName = &""
+@export var argue_every_s: float = 7.0
+@export var argue_tiles: float = 7.0
+
 @export_group("Competing")
 ## The items the mates walk out for: a palm's coconuts and the pick-ups the island laid. Each must be
 ## one of the trader's goods. Empty: they stay at camp.

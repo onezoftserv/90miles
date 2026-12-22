@@ -9,6 +9,7 @@ extends GutTest
 const GROUP: StringName = &"otros_balseros"
 const PIECE: StringName = &"balseros_camp"
 const ROBBED: StringName = &"balseros_robados"
+const MOTOR: StringName = &"los_del_motor"
 const TUBE: StringName = &"inner_tube"
 const COCO: StringName = &"coco"
 const COAST: StringName = &"coast_cay"
@@ -27,6 +28,7 @@ func before_each() -> void:
 	WeatherManager.sky.start_at(MORNING_S)
 	ChainVariants.pin(COAST, &"")
 	SetPieceSites.pin(PIECE, true)
+	SetPieceSites.pin(&"other_raft", true)
 
 
 func after_each() -> void:
@@ -79,6 +81,10 @@ func test_the_camp_a_find_a_robbery_and_a_joiner() -> void:
 		assert_eq(papos.mate_of(GROUP, at).look_id, hosts.mate_of(GROUP, at).look_id, "the same people")
 		assert_almost_eq(papos.mate_of(GROUP, at).position, hosts.mate_of(GROUP, at).position, Vector2(0.01, 0.01))
 	assert_eq(papos.pile_of(GROUP).goods, hosts.pile_of(GROUP).goods, "the same pile")
+	# la-balsa-del-motor: set piece 2 beside it: the broken raft and a line of the argument on both.
+	assert_almost_eq(papos.raft_of(MOTOR).global_position, hosts.raft_of(MOTOR).global_position, Vector2(0.01, 0.01), "the same raft")
+	hosts.bicker.rpc(String(MOTOR), 1)
+	assert_true(await shells.wait(func() -> bool: return papos.last_argued == hosts.last_argued and papos.last_argued != &"", SYNC_S), "and the same argument")
 	# One process holds both peers' sky: the host stops sending it on a change (as test_el_fardo_net.gd).
 	if host.session.sky.changed.is_connected(host.session.send_sky):
 		host.session.sky.changed.disconnect(host.session.send_sky)
@@ -130,9 +136,9 @@ func test_a_malformed_message_is_ignored() -> void:
 	assert_true(await shells.wait(func() -> bool: return _camped(host), LAND_S))
 	var group := _group(host)
 	var mates: int = group.camp_of(GROUP).looks.size()
-	group.set_camp(String(GROUP), 2, PackedStringArray(["nobody"]), PackedVector2Array([Vector2.ZERO]), Vector2.ZERO)
-	group.set_camp(String(GROUP), 2, PackedStringArray(["balsero_gorra"]), PackedVector2Array(), Vector2.ZERO)
-	group.set_camp(String(GROUP), 2, PackedStringArray(), PackedVector2Array(), Vector2(INF, 0.0))
+	group.set_camp(String(GROUP), 2, PackedStringArray(["nobody"]), PackedVector2Array([Vector2.ZERO]), Vector2.ZERO, PackedVector2Array())
+	group.set_camp(String(GROUP), 2, PackedStringArray(["balsero_gorra"]), PackedVector2Array(), Vector2.ZERO, PackedVector2Array())
+	group.set_camp(String(GROUP), 2, PackedStringArray(), PackedVector2Array(), Vector2(INF, 0.0), PackedVector2Array())
 	group.walk(String(GROUP), 9, PackedVector2Array([Vector2.ZERO]), "")
 	group.walk(String(GROUP), 0, PackedVector2Array([Vector2(NAN, 0.0)]), "")
 	assert_false(group.mate_of(GROUP, 0).is_walking(), "a path that is no path is ignored")
