@@ -1754,7 +1754,7 @@ FRAMES = {
     "morena": ((28, 28), 7, _HIDER),
     "serpiente": ((28, 28), 7, _HIDER),
     "boa": ((36, 30), 8, {**_HIDER, "hold": (3.0, True, [7, 5])}),
-    "picua": ((32, 14), 5, {"idle": (4.0, True, [0, 1, 0, 2]), "move": (10.0, True, [0, 1, 0, 2]), "dart": (10.0, True, [3, 4])}),
+    "picua": ((32, 14), 5, {"idle": (4.0, True, [0, 1, 0, 2]), "move": (10.0, True, [0, 1, 0, 2]), "dart": (10.0, True, [3, 4]), "bite": (8.0, False, [3, 0])}),
     "remora": ((22, 12), 4, {"idle": (2.0, True, [0, 1]), "cling": (3.0, True, [2, 3])}),
     "agujon": ((34, 16), 4, {"idle": (3.0, True, [0, 1]), "leap": (6.0, True, [2, 3])}),
     "rata": ((26, 16), 10, {"idle": (4.0, True, [0, 0, 1, 0]), "move": (12.0, True, [2, 3, 4, 5]), "steal": (4.0, True, [6, 7]), "pinch": (6.0, True, [8, 9])}),

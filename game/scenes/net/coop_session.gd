@@ -1875,15 +1875,16 @@ func hear_feat(key: StringName) -> void:
 
 
 ## Host (el-recogido): `taker` took `item_id` from the ground at `at` (global pixels); every peer
-## draws its icon flying into their hands.
-func show_take(item_id: StringName, at: Vector2, taker: PlayerBody) -> void:
+## draws its icon flying into their hands. las-manos-en-la-obra: `fished`, it comes out of the water where each
+## peer drew the line; nothing else that reaches an angler does.
+func show_take(item_id: StringName, at: Vector2, taker: PlayerBody, fished: bool = false) -> void:
 	if not multiplayer.is_server() or taker == null:
 		return
 	var peer: int = peer_of(taker)
 	if peer <= 0:
 		return
 	_took[item_id] = [peer, Engine.get_physics_frames()]
-	draw_take.rpc(item_id, at, peer)
+	draw_take.rpc(item_id, at, peer, fished)
 
 
 ## las-manos-en-la-obra: whether the flight of `item_id` to `taker` was already shown on this tick.
@@ -1892,7 +1893,7 @@ func took_now(item_id: StringName, taker: PlayerBody) -> bool:
 
 
 @rpc("authority", "call_local", "reliable")
-func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
+func draw_take(item_id: StringName, at: Vector2, peer_id: int, fished: bool = false) -> void:
 	var player := body(peer_id)
 	if player == null or not at.is_finite():
 		return
@@ -1900,6 +1901,7 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
 	var fly := TakeFly.new()
 	fly.from = at
 	fly.target = player
+	fly.fished = fished
 	# fruta-roja: an unknown plant flies as its run's look.
 	fly.texture = PlantLooks.shown_icon(item, self) if item != null else null
 	add_child(fly)
@@ -1907,19 +1909,20 @@ func draw_take(item_id: StringName, at: Vector2, peer_id: int) -> void:
 
 ## Host (la-pelea): a creature of `id` died at `at` (global pixels); every peer draws the puff, and
 ## each client counts the kill in its own run record, so its album keeps the run's kills as the
-## host's does (coop-full-run).
-func show_kill(at: Vector2, id: StringName = &"") -> void:
+## host's does (coop-full-run). los-bichos-vivos: `who` is the creature's node name, the same on every peer:
+## a client's copies stand where they were a moment ago, so in a bunch the place alone names the wrong one.
+func show_kill(at: Vector2, id: StringName = &"", who: StringName = &"") -> void:
 	if multiplayer.is_server():
-		draw_kill.rpc(at, String(id))
+		draw_kill.rpc(at, String(id), String(who))
 
 
 @rpc("authority", "call_local", "reliable")
-func draw_kill(at: Vector2, id: String = "") -> void:
+func draw_kill(at: Vector2, id: String = "", who: String = "") -> void:
 	if not at.is_finite():
 		return
 	var puff := DeathPuff.new()
 	# los-bichos-vivos: an animal that is seen to fall raises its own dust as it lands.
-	puff.quiet = FallenLook.lay(entities, at, StringName(id)) != null
+	puff.quiet = FallenLook.lay(entities, at, StringName(id), who if not _is_unsafe_node_name(who) else "") != null
 	add_child(puff)
 	puff.global_position = at
 	# The host counted it where it died. A client counts only a kind it knows.

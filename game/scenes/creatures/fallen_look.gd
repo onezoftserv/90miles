@@ -44,6 +44,8 @@ var _tall_px: float = 0.0
 var _rest_y: float = 0.0
 var _height_px: float = 0.0
 var _blank_px: float = 0.0
+## It died on dry ground, whatever its kind does in the water (a boa in the scrub, a stranded jellyfish).
+var _dry: bool = false
 var _line_y: float = 0.0
 var _lie_s: float = 0.0
 var _bursts: int = 0
@@ -53,9 +55,10 @@ var _waits: bool = true
 
 
 ## Lays what is left of the creature of `kind` that died at `at` (global pixels), one of `creatures`' children,
-## beside it, and hides its own look for the frame it still has. Null when there is none, or it leaves none.
-static func lay(creatures: Node, at: Vector2, kind: StringName) -> FallenLook:
-	var dead: Creature = _find(creatures, at, kind)
+## beside it, and hides its own look for the frame it still has. `who` is its node name, if the host said it.
+## Null when there is none, or it leaves none.
+static func lay(creatures: Node, at: Vector2, kind: StringName, who: String = "") -> FallenLook:
+	var dead: Creature = _find(creatures, at, kind, who)
 	if dead == null:
 		return null
 	var look := dead.get_node_or_null(^"Look") as CreatureLook
@@ -75,7 +78,12 @@ static func lay(creatures: Node, at: Vector2, kind: StringName) -> FallenLook:
 	return made
 
 
-static func _find(creatures: Node, at: Vector2, kind: StringName) -> Creature:
+# The one named, and nobody else: with a name that is gone already no neighbour is taken for it. The nearest of its
+# kind only when no name was said.
+static func _find(creatures: Node, at: Vector2, kind: StringName, who: String) -> Creature:
+	if not who.is_empty():
+		var named := creatures.get_node_or_null(NodePath(who)) as Creature
+		return named if named != null and named.data != null and named.data.id == kind else null
 	var best: Creature = null
 	var best_gap: float = NEAR_PX
 	for node: Node in creatures.get_children():
@@ -118,7 +126,7 @@ func step(delta: float) -> void:
 		lying = true
 		fell.emit()
 		_turn()
-		if death == CreatureArtEntry.Death.FALL:
+		if death == CreatureArtEntry.Death.FALL or (_dry and death != CreatureArtEntry.Death.BIG):
 			BeastFx.stamp(self, position + Vector2(0.0, _line_y), BeastFx.Kind.PUFF, _line_y + 1.0)
 		elif death != CreatureArtEntry.Death.BIG:
 			BeastFx.stamp(self, position + Vector2(0.0, _line_y), BeastFx.Kind.SPLASH if death == CreatureArtEntry.Death.SINK else BeastFx.Kind.RING)
@@ -132,7 +140,7 @@ func step(delta: float) -> void:
 		up = roundf(_height_px * (1.0 - fallen * fallen) + sin(PI * fallen) * _tuning.fall_hop_px)
 		if lying and death == CreatureArtEntry.Death.SINK:
 			up = -floorf((age_s - fall_s) * _tuning.sink_px_s)
-		elif lying and death == CreatureArtEntry.Death.FLOAT:
+		elif lying and death == CreatureArtEntry.Death.FLOAT and not _dry:
 			up = roundf(0.5 + 0.5 * sin((age_s - fall_s) * TAU / BOB_S)) - 1.0
 	_draw_at(up)
 
@@ -159,6 +167,7 @@ func _take(dead: Creature, look: CreatureLook, entry: CreatureArtEntry) -> void:
 	_height_px = look.drawn_lift()
 	_blank_px = maxf(_tall_px - entry.head_px, 0.0)
 	_line_y = entry.foot_px
+	_dry = not entry.water_line or dead.state_name() == &"BEACHED"
 	_way = -look.motion.toward(dead)
 	_lie_s = _tuning.lie_in_water_s if entry.water_line else _tuning.lie_s if dead.data.loot.is_empty() else _tuning.lie_with_loot_s
 	_sprite = Sprite2D.new()

@@ -19,6 +19,9 @@ func step(session: CoopSession) -> void:
 		var body := node as PlayerBody
 		if body == null or body.is_queued_for_deletion() or HurtCues.reduce_flashes:
 			continue
+		# What the hand works where it stands (a line, a net) opens nothing.
+		if body.interaction_hold != null and is_instance_valid(body.interaction_hold.target) and body.interaction_hold.target is HandWork:
+			continue
 		var task: BodyTask = BodyTask.of(body)
 		if task == null or not OPENS.has(task.prompt_id) or task.takes_s - task.done_s() > GIVES_S:
 			continue

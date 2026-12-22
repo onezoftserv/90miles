@@ -72,7 +72,12 @@ A creature that enters a state its entry names as a fright SHALL be drawn held w
 - **THEN** it hops where it stood first, and its drawing is on its body again within a third of a second
 
 ### Requirement: A death is seen
-A killed creature SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once. One killed by a swing stands as it was until the stroke is seen to land (las-manos-en-la-obra), and falls then.
+A killed creature, the very one the host killed and no neighbour of its kind, SHALL leave its picture on every peer: white for 0.05 s, knocked away from the nearest player with a hop, on its back on the ground, and gone in three steps within a second. A creature of the sea SHALL turn or float up and go under behind its water line, unless it dies on dry ground, where nothing splashes or floats; a boss SHALL take a second and a half to go down, with three bursts of dust or water; a nest, a swarm and a creature with no frames leave only the puff. The picture SHALL be nothing the rules can find, the loot SHALL lie where it always does, and at most eight SHALL lie at once. One killed by a swing stands as it was until the stroke is seen to land (las-manos-en-la-obra), and falls then.
+
+#### Scenario: Two crabs side by side on a client
+- **GIVEN** a client whose picture of two crabs is a tenth of a second old
+- **WHEN** the host kills one of them where the client still has the other
+- **THEN** the client sees that one fall and the living one stays in sight
 
 #### Scenario: Solo, a crab is killed
 - **GIVEN** one offline player with a machete beside a land crab
@@ -105,7 +110,7 @@ A flyer of the ambient wildlife that gets away SHALL crouch and fly on until it 
 ## MODIFIED Requirements
 
 ### Requirement: A creature anticipates and recoils
-A creature whose body gives the warning SHALL crouch or draw back as its windup grows, by whole pixels in thirds, its picture's size unchanged, and hold still but for a one pixel tremble in the last part. A creature that is struck SHALL be drawn pushed 3, 2 and 1 px away from the nearest player and back on its place within a quarter of a second; a heavy one is pushed one pixel. All of it is drawn on every peer from the synced windup and hit count.
+A creature whose body gives the warning SHALL turn to the one it will bite, and crouch or draw back as its windup grows, by whole pixels in thirds, its picture's size unchanged, and hold still but for a one pixel tremble in the last part. A creature that is struck SHALL be drawn pushed 3, 2 and 1 px away from the nearest player and back on its place within a quarter of a second; a heavy one is pushed one pixel. All of it is drawn on every peer from the synced windup and hit count.
 
 #### Scenario: A crab's bite
 - **WHEN** a raid crab's windup reaches 0.9 and then the bite goes

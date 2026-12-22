@@ -77,6 +77,9 @@ var _wobbles: Dictionary[int, Wobble] = {}
 # el-rebote: who holds each worked thing this frame, by its instance id (holds only; a build's
 # workers are the bodies beside it).
 var _holders: Dictionary[int, PlayerBody] = {}
+# las-manos-en-la-obra: what each body's shown work was found on, by the body's instance id: [the place, the
+# thing's instance id]. Looked for again only when the place changes or the thing goes.
+var _shown_on: Dictionary[int, Array] = {}
 
 
 func _init() -> void:
@@ -105,6 +108,7 @@ func bind(run_session: CoopSession, peer_id: int, hud_prompt: InteractPrompt = n
 	_worked_s.clear()
 	_site_progress.clear()
 	_site_rose_s.clear()
+	_shown_on.clear()
 	_bound = true
 
 
@@ -232,6 +236,21 @@ func _add_hold(target: Interactable, by: PlayerBody, worked: Dictionary[int, Nod
 func _add_shown(by: PlayerBody, prompt_id: StringName, at: Vector2, worked: Dictionary[int, Node2D], prompts: Dictionary[int, StringName]) -> void:
 	if tuning.row_for(prompt_id) == null or not is_inside_tree():
 		return
+	var thing: Interactable = _thing_at(by, at)
+	if thing == null:
+		return
+	worked[thing.get_instance_id()] = thing
+	prompts[thing.get_instance_id()] = prompt_id
+	_holders[thing.get_instance_id()] = by
+
+
+# The interactable `by`'s work is shown on, nearest `at`: the one found before while it stands there.
+func _thing_at(by: PlayerBody, at: Vector2) -> Interactable:
+	var known: Array = _shown_on.get(by.get_instance_id(), [])
+	if not known.is_empty() and known[0] == at and is_instance_id_valid(known[1] as int):
+		var same := instance_from_id(known[1] as int) as Interactable
+		if same != null and not same.is_queued_for_deletion() and same.global_position.distance_to(at) <= SHOWN_MATCH_PX:
+			return same
 	var thing: Interactable = null
 	var nearest: float = SHOWN_MATCH_PX
 	for node: Node in get_tree().get_nodes_in_group(Interactable.GROUP):
@@ -242,11 +261,9 @@ func _add_shown(by: PlayerBody, prompt_id: StringName, at: Vector2, worked: Dict
 		if distance <= nearest:
 			nearest = distance
 			thing = candidate
-	if thing == null:
-		return
-	worked[thing.get_instance_id()] = thing
-	prompts[thing.get_instance_id()] = prompt_id
-	_holders[thing.get_instance_id()] = by
+	if thing != null:
+		_shown_on[by.get_instance_id()] = [at, thing.get_instance_id()]
+	return thing
 
 
 # Builds and raft jobs of this peer's world whose shared progress rose a moment ago. A site's first

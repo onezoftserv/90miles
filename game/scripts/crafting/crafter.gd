@@ -360,10 +360,12 @@ func _advance_station(delta: float) -> void:
 	var recipe := _recipe
 	var bench_at: Vector2 = _station.global_position
 	cancel()
+	var had: int = body.inventory.count_id(recipe.output_item_id) if not recipe.output_item_id.is_empty() else 0
 	if _finish(recipe):
-		# las-manos-en-la-obra: the thing made goes from over the bench to the hands, on every peer.
+		# las-manos-en-la-obra: the thing made goes from over the bench to the hands, on every peer; not when there
+		# was no room for it and it lies at their feet.
 		var session := CoopSession.of(body)
-		if session != null and not recipe.output_item_id.is_empty():
+		if session != null and not recipe.output_item_id.is_empty() and body.inventory.count_id(recipe.output_item_id) > had:
 			session.show_take(recipe.output_item_id, bench_at + MakingLook.OVER_PX, body)
 		crafted.emit(recipe)
 

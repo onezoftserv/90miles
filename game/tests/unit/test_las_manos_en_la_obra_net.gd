@@ -186,6 +186,31 @@ func test_the_client_sees_the_hosts_line_in_the_water() -> void:
 	assert_true(await wait_until(func() -> bool: return fishing.kind == FishingLook.Kind.NONE, TIMEOUT_S), "and the line come in")
 
 
+func test_the_client_sees_the_jug_the_host_dips() -> void:
+	var host := net.add_host(_shore)
+	var client := await net.join(_shore)
+	assert_not_null(client)
+	if client == null:
+		return
+	var dipper := host.body(CoopSession.HOST_ID)
+	_still(dipper)
+	_still(net.own_body(client))
+	for session: CoopSession in [host, client]:
+		for y: int in range(-8, 12):
+			(session.terrain as GridTerrain).set_cell(Vector2i(8, y), T.SHALLOWS)
+	dipper.global_position = Vector2(136.0, 72.0)
+	dipper.inventory.from_net([])
+	dipper.inventory.add(&"plastic_jug", 1)
+	dipper.held_slot = 0
+	var seen := client.body(CoopSession.HOST_ID)
+	assert_true(await wait_until(func() -> bool: return seen.global_position.distance_to(dipper.global_position) < 1.0 and seen.inventory.count_id(&"plastic_jug") == 1, TIMEOUT_S))
+	assert_null(ToolVerbs.held_item(seen), "the client is not told what the hand holds")
+	_still(dipper, true)
+	var fishing: FishingLook = _look(seen).hands.fishing
+	assert_true(await wait_until(func() -> bool: return fishing.kind == FishingLook.Kind.SCOOP, TIMEOUT_S), "the client sees the dip")
+	assert_eq(fishing._icon, (GameState.content.get_entry(&"items", &"plastic_jug") as ItemData).sprite, "with the jug in it")
+
+
 func test_a_gift_flies_from_hand_to_hand_on_both() -> void:
 	var host := net.add_host(_shore)
 	var client := await net.join(_shore)

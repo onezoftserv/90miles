@@ -9,6 +9,9 @@ extends Node2D
 ## and clear of the prompt's mark.
 const OVER_PX: Vector2 = Vector2(14.0, -17.0)
 const OVER_Z: int = 3
+## Where the sheets of a second, third and fourth player at the same bench go, from the first one's place.
+const PLACES: Array[Vector2] = [Vector2.ZERO, Vector2(-28.0, 0.0), Vector2(0.0, -22.0), Vector2(-28.0, -22.0)]
+const GROUP: StringName = &"making_looks"
 ## The shape not made yet: the picture in black, this much of it.
 const UNMADE: Color = Color(0.0, 0.0, 0.0, 0.35)
 ## The sheet of paper it is drawn on, so it reads over the bench's clutter: how far past the picture it goes,
@@ -21,6 +24,9 @@ const FOOT: Color = Color("dca68d")
 ## What is being made (null: nothing), and how many of its rows are done.
 var texture: Texture2D = null
 var rows: int = 0
+## The bench it is over (INF: none), and which of its PLACES is this sheet's.
+var bench_at: Vector2 = Vector2.INF
+var place: int = 0
 var _recipe_id: StringName = &""
 var _struck: bool = false
 
@@ -28,6 +34,7 @@ var _struck: bool = false
 func _init() -> void:
 	z_index = OVER_Z
 	visible = false
+	add_to_group(GROUP)
 
 
 ## Follows `task` (null, or not a craft at a bench: nothing is shown).
@@ -39,8 +46,12 @@ func follow(task: BodyTask) -> void:
 		queue_redraw()
 	visible = texture != null
 	if texture == null:
+		bench_at = Vector2.INF
 		return
-	global_position = (task.at + OVER_PX).round()
+	if task.at != bench_at:
+		bench_at = task.at
+		place = _free_place()
+	global_position = (task.at + OVER_PX + PLACES[place]).round()
 	var done: int = clampi(floori(task.fraction * texture.get_height()), 0, texture.get_height())
 	if done != rows:
 		rows = done
@@ -55,6 +66,19 @@ func beat(struck: bool, show_behind: bool) -> void:
 		_struck = struck
 		if visible:
 			queue_redraw()
+
+
+# The first place over this bench no other maker's sheet has.
+func _free_place() -> int:
+	var taken: Dictionary[int, bool] = {}
+	for node: Node in get_tree().get_nodes_in_group(GROUP) if is_inside_tree() else []:
+		var other := node as MakingLook
+		if other != null and other != self and other.bench_at == bench_at and other.multiplayer == multiplayer:
+			taken[other.place] = true
+	for index: int in PLACES.size():
+		if not taken.has(index):
+			return index
+	return 0
 
 
 func _picture_of(recipe_id: StringName) -> Texture2D:

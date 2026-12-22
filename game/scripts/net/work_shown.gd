@@ -36,15 +36,19 @@ var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
 var _taken_s: float = 0.0
 
 
-## True while `hold` is a timed press under way: on a thing that still stands and is enabled, held for
-## some time, not yet done, with a hold time above 0 for `by`.
-static func hold_under_way(hold: InteractionHold, by: Node) -> bool:
+## The seconds `by`'s timed press takes while `hold` is one under way: on a thing that still stands and is
+## enabled, held for some time and not yet done; else 0.
+static func under_way_s(hold: InteractionHold, by: Node) -> float:
 	if hold == null or hold.completed or hold.progress_s <= 0.0:
-		return false
+		return 0.0
 	var target: Interactable = hold.target
 	if not is_instance_valid(target) or target.is_queued_for_deletion() or not target.enabled:
-		return false
-	return target.hold_time_for(by) > 0.0
+		return 0.0
+	return target.hold_time_for(by)
+
+
+static func hold_under_way(hold: InteractionHold, by: Node) -> bool:
+	return under_way_s(hold, by) > 0.0
 
 
 ## The row the host writes for `by`'s `hold`: [prompt id, the thing's position, seconds held, seconds it

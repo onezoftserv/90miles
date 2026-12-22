@@ -20,7 +20,9 @@ var recipe_id: StringName = &""
 
 ## `body`'s task now, or null with free hands.
 static func of(body: PlayerBody) -> BodyTask:
-	var holds: bool = WorkShown.hold_under_way(body.interaction_hold, body)
+	# Asked once a call: a net in hand looks at every creature for its verb.
+	var hold_s: float = WorkShown.under_way_s(body.interaction_hold, body)
+	var holds: bool = hold_s > 0.0
 	var crafts: bool = not holds and body.crafter != null and body.crafter.is_crafting()
 	if not holds and not crafts and not body.work_shown.active():
 		return null
@@ -29,8 +31,8 @@ static func of(body: PlayerBody) -> BodyTask:
 		var target: Interactable = body.interaction_hold.target
 		task.prompt_id = target.prompt_id_for(body)
 		task.at = target.global_position
-		task.takes_s = target.hold_time_for(body)
-		task.fraction = WorkShown.hold_fraction(body.interaction_hold, body)
+		task.takes_s = hold_s
+		task.fraction = clampf(body.interaction_hold.progress_s / hold_s, 0.0, 1.0)
 		return task
 	if crafts:
 		task.prompt_id = BENCH if body.crafter.recipe_at_bench() != null else &""

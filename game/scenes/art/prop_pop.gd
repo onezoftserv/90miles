@@ -44,6 +44,8 @@ static func thud(parent: Node2D, at: Vector2, dust: PackedColorArray = GroundDus
 
 func _init() -> void:
 	z_index = OVER_Z
+	# After WorkFx, whose wobble and shake (LidGive) move the same drawing: the jump has a frame's last word.
+	process_priority = 1
 
 
 func _ready() -> void:
@@ -58,8 +60,8 @@ func _process(delta: float) -> void:
 		return
 	if now != _step:
 		_step = now
-		_lift()
 		queue_redraw()
+	_lift()
 
 
 func _exit_tree() -> void:

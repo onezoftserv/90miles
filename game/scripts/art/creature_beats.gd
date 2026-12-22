@@ -13,6 +13,7 @@ const STOPPED_S: float = 0.045
 ## How much longer than its picture a strike is held turned to the one struck: never a frame of open jaws
 ## the other way.
 const STRIKE_TAIL_S: float = 0.05
+const SLEEP: StringName = &"sleep"
 
 ## What it is off its place by now, across the ground; how much lower its body is (its legs bend, or
 ## its back goes under water; negative stands out of the water); and how high it is off the ground.
@@ -85,13 +86,15 @@ func step(creature: Creature, entry: CreatureArtEntry, state: StringName, prey: 
 		_hits = creature.hit_serial
 	var windup: float = clampf(creature.windup, 0.0, 1.0)
 	if windup > 0.0:
-		_toward = _way(creature, prey)
+		_toward = _aimed(creature, entry, prey)
 	elif _windup >= _tuning.release_from and entry.bite_states.is_empty():
 		_bite(entry, prey)
 	_windup = windup
 	if creature.asleep != _asleep:
 		_asleep = creature.asleep
-		_low_s = -delta
+		# One with no picture of lying down (a drugged shark, a nest) has nothing to go down to.
+		if creature.data.sprite_frames != null and creature.data.sprite_frames.has_animation(SLEEP):
+			_low_s = -delta
 	_place(creature, entry, prey, at, travel_px, delta)
 
 
@@ -133,6 +136,14 @@ func wants_prey(creature: Creature, entry: CreatureArtEntry, state: StringName) 
 ## Whether it is on its way down to sleep: still its standing body, lower and lower.
 func lying_down() -> bool:
 	return _asleep and _low_s < INF
+
+
+# The way a warning points: the brain that bites turns the creature to the one it chose, who need not be the nearest.
+# A night thief never turns to whom it pinches and a circling shark looks along its circle: those have the nearest.
+func _aimed(creature: Creature, entry: CreatureArtEntry, prey: Vector2) -> Vector2:
+	if entry.bite_px > 0.0 and creature.facing != Vector2.ZERO and creature.data.behavior != CreatureData.Behavior.NIGHT_THIEF:
+		return creature.facing.normalized()
+	return _way(creature, prey)
 
 
 # The way to the one it is after, else where it looks.

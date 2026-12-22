@@ -45,7 +45,7 @@ While a body works, what it works with SHALL be drawn in its hands, up before ea
 - **THEN** their hands work and hold nothing
 
 ### Requirement: What is made shows on the bench
-While a player crafts at a bench, every peer SHALL draw over the bench what is being made: its shape on a sheet, which fills with the thing's own picture from the bottom as the work goes, and the bench SHALL tick with chips and a wobble as other work does, with no sound yet: neither its own nor the work radio. When it is done the thing SHALL fly from there to the maker's hands. A recipe a peer does not know SHALL show nothing. The craft itself, its time and its cost do not change. The same with exactly 1 player, offline.
+While a player crafts at a bench, every peer SHALL draw over the bench what is being made: its shape on a sheet, which fills with the thing's own picture from the bottom as the work goes, and the bench SHALL tick with chips and a wobble as other work does, with no sound yet: neither its own nor the work radio. When it is done the thing SHALL fly from there to the maker's hands, unless there was no room for it and it lies at their feet. Players at one bench SHALL each have their own sheet, side by side. A recipe a peer does not know SHALL show nothing. The craft itself, its time and its cost do not change. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a snare
 - **GIVEN** a 1-player run, offline, with driftwood and a rope at a bench
@@ -63,7 +63,7 @@ While a player crafts at a bench, every peer SHALL draw over the bench what is b
 - **THEN** the thing being made shows there too
 
 ### Requirement: Fishing is seen
-A player who fishes SHALL be drawn fishing on every peer, from the timed hold that peer already has. With the line: the arm goes back, the float flies out over the nearest deep water and lands with a splash, it rides the water with rings round it on a line that hangs from the hand, dips once or twice while a wait of three seconds or more lasts, and goes under at the end. With the net: it opens in the air, falls on the shallows, sinks under its floats and is drawn in. With the spear: it is held over the water and strikes at the end. With a container: it is dipped and lifted. A catch SHALL come out of the water where the line was and go to the player's hands; when there is none, or the player lets go, the line SHALL come back with nothing on it. Nothing drawn before the end SHALL tell whether anything bites. The hold, its time, its cost and its odds do not change. A body in the water shows only its head, turned to the water it fishes, and what it holds SHALL NOT cover its face. The same with exactly 1 player, offline.
+A player who fishes SHALL be drawn fishing on every peer, from the timed hold that peer already has. With the line: the arm goes back, the float flies out over the nearest deep water and lands with a splash, it rides the water with rings round it on a line that hangs from the hand, dips once or twice while a wait of three seconds or more lasts, and goes under at the end. With the net: it opens in the air, falls on the shallows, sinks under its floats and is drawn in. With the spear: it is held over the water and strikes at the end. With a container: it is dipped and lifted. A catch, and nothing else that reaches them, SHALL come out of the water where the line was and go to the player's hands; when there is none, or the player lets go, the line SHALL come back with nothing on it. Nothing drawn before the end SHALL tell whether anything bites. The hold, its time, its cost and its odds do not change. A body in the water shows only its head, turned to the water it fishes, and what it holds SHALL NOT cover its face. The same with exactly 1 player, offline.
 
 #### Scenario: Solo, a fish on the line
 - **GIVEN** a 1-player run, offline, on the shore by deep water with a fishing line in hand
@@ -79,6 +79,11 @@ A player who fishes SHALL be drawn fishing on every peer, from the timed hold th
 - **GIVEN** a solo player two seconds into a cast
 - **WHEN** they let go
 - **THEN** the line comes in within half a second and their arms come down
+
+#### Scenario: A coconut handed to one who fishes
+- **GIVEN** a player whose line is in the water
+- **WHEN** a teammate gives them a coconut
+- **THEN** it flies from the teammate's hands, and nothing comes out of the water
 
 #### Scenario: A client watches the host fish
 - **GIVEN** a host and a client on the same shore

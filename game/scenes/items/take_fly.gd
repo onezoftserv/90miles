@@ -27,6 +27,8 @@ const HOP_MAX_PX: float = 16.0
 var from: Vector2 = Vector2.ZERO
 var target: Node2D = null
 var texture: Texture2D = null
+## A catch: it comes out of the water where this peer drew the line, and not from `from`.
+var fished: bool = false
 
 var _age_s: float = 0.0
 
@@ -52,9 +54,8 @@ static func hand_over(session: Node, giver: PlayerBody, taker: PlayerBody, item_
 
 
 func _ready() -> void:
-	# A fish comes out of the water where this peer drew the line.
 	var look := target.get_node_or_null(^"Look") as PlayerLook if is_instance_valid(target) else null
-	if look != null:
+	if look != null and fished:
 		from = look.hands.fishing.caught(self, from)
 	global_position = from
 

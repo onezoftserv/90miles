@@ -199,8 +199,7 @@ func _held_back(delta: float) -> bool:
 	if _wait_s < 0.0 and delta > 0.0:
 		var frame := get_parent() as Node2D
 		var out_of: Vector2 = frame.to_global(fly_from) if frame != null else fly_from
-		_wait_s = SwingArc.until_blow(self, global_position) - THROW_S if thrown else SwingArc.until_blow(self, out_of)
-		_wait_s = maxf(_wait_s, 0.0)
+		_wait_s = SwingArc.until_thrown(self, out_of) if thrown else SwingArc.until_blow(self, out_of)
 	else:
 		_wait_s = maxf(_wait_s - delta, 0.0) if _wait_s > 0.0 else _wait_s
 	look.visible = _wait_s <= 0.0

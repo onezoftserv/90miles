@@ -132,6 +132,25 @@ static func until_blow(asker: Node, at: Vector2) -> float:
 	return wait_s
 
 
+## How long a thing thrown from `from` (global pixels) is still in the hand: by the thrower, for it may come to
+## rest far from what it struck (a shark in deep water).
+static func until_thrown(asker: Node, from: Vector2) -> float:
+	if asker == null or not asker.is_inside_tree():
+		return 0.0
+	var wait_s: float = 0.0
+	var nearest: float = NEAR_PX
+	for node: Node in asker.get_tree().get_nodes_in_group(GROUP):
+		var arc := node as SwingArc
+		var thrower := arc.get_parent() as Node2D if arc != null else null
+		if thrower == null or arc.is_queued_for_deletion() or arc.style != Style.THROW or arc.multiplayer != asker.multiplayer:
+			continue
+		var gap: float = thrower.global_position.distance_to(from)
+		if gap <= nearest:
+			nearest = gap
+			wait_s = maxf(arc.blow_in_s() - WorldItem.THROW_S, 0.0)
+	return wait_s
+
+
 func _draw() -> void:
 	_drawn_frame = frame()
 	var stroke: int = _drawn_frame - STROKE_FRAME

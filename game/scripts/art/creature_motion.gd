@@ -63,7 +63,7 @@ func read(creature: Creature, entry: CreatureArtEntry, state: StringName, riding
 	low_px = beats.low_px
 	height_px = beats.hop_px
 	# It faces the one it warns and bites, whichever way it came.
-	heading = beats.aim() if beats.striking() or (entry.bite_px > 0.0 and entry.tell == CreatureArtEntry.Tell.BODY) else Vector2.ZERO
+	heading = beats.aim() if beats.striking() or beats.bite_t() >= 0.0 or (entry.bite_px > 0.0 and entry.tell == CreatureArtEntry.Tell.BODY) else Vector2.ZERO
 	_fly(entry, state, riding, delta)
 	_sink(creature, entry, state)
 	if flight != null and flight.splashed:
@@ -227,7 +227,7 @@ func _prey(creature: Creature, glided: Vector2) -> Vector2:
 	var best := Vector2.INF
 	for node: Node in creature.get_tree().get_nodes_in_group(PlayerBody.GROUP):
 		var body := node as PlayerBody
-		if body == null or body.multiplayer != creature.multiplayer:
+		if body == null or body.multiplayer != creature.multiplayer or not CoopSession.is_alive(body) or body.left_island or body.captive or body.taken:
 			continue
 		var way: Vector2 = body.global_position - from
 		if best == Vector2.INF or way.length_squared() < best.length_squared():

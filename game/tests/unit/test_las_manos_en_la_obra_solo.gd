@@ -143,6 +143,35 @@ func _sparks(beast: Node) -> int:
 	return beast.get_parent().get_children().filter(func(child: Node) -> bool: return child is HitSpark).size()
 
 
+func test_a_ball_is_in_the_hand_until_it_is_thrown_however_far_it_comes_down() -> void:
+	_start()
+	var ball: StringName = &""
+	for id: StringName in GameState.content.list_ids(&"items"):
+		if _item(id).weapon_class == ItemData.WeaponClass.THROWN and _item(id).throw_mode == ItemData.ThrowMode.LANDS:
+			ball = id
+			break
+	assert_ne(ball, &"")
+	var from: Vector2 = me.position + PlayerBody.HANDS_PX
+	# It struck a shark three tiles out, and lies on the beach at the thrower's feet.
+	session.show_swing(CoopSession.HOST_ID, Vector2(80.0, 0.0), true, String(ball))
+	var arc: SwingArc = null
+	for child: Node in me.get_children():
+		if child is SwingArc:
+			arc = child as SwingArc
+	arc.set_process(false)
+	assert_eq(arc.style, SwingArc.Style.THROW)
+	var lies := session.spawn_pickup(ball, 1, me.position + Vector2(20.0, 0.0), 0.0, from)
+	lies.set_process(false)
+	assert_true(lies.thrown)
+	lies.step(STEP_S)
+	assert_false(lies.look.visible, "one ball: the one still in the hand")
+	for i: int in ceili(arc.life_s * SwingArc.BLOW_SHARE / STEP_S) + 1:
+		lies.step(STEP_S)
+	assert_true(lies.look.visible, "and it leaves with the stroke")
+	# Nobody else's swing holds it.
+	assert_eq(SwingArc.until_thrown(me, me.global_position + Vector2(200.0, 0.0)), 0.0)
+
+
 func test_a_miss_or_no_swing_holds_nothing_back() -> void:
 	_start()
 	assert_eq(SwingArc.until_blow(me, me.global_position), 0.0, "no swing: at once (a trap, a fire)")
@@ -189,6 +218,46 @@ func test_the_thing_dug_gives_and_never_moves() -> void:
 	assert_eq(cache.position, at, "its node, which the simulation reads, stays")
 	fx.settle()
 	assert_eq(cache.position, at)
+
+
+func test_what_is_worked_on_is_found_once() -> void:
+	_start()
+	var fx := _fx()
+	var cache := _buried(session.to_local(me.global_position) + Vector2(8.0, 4.0), 6.0)
+	var at: Vector2 = cache.global_position
+	assert_eq(fx._thing_at(me, at), cache)
+	assert_eq(fx._shown_on[me.get_instance_id()], [at, cache.get_instance_id()])
+	var nearer := _buried(cache.position, 6.0)
+	assert_eq(fx._thing_at(me, at), cache, "not looked for again while it stands")
+	cache.free()
+	assert_eq(fx._thing_at(me, at), nearer, "and once it is gone, it is")
+	assert_eq(fx._thing_at(me, at + Vector2(500.0, 0.0)), null, "nor kept for another place")
+
+
+# How often the time its hold takes was asked for: a net in hand looks at every creature to answer.
+class Asked:
+	extends Interactable
+
+	var asked: int = 0
+
+	func hold_time_for(by: Node) -> float:
+		asked += 1
+		return super.hold_time_for(by)
+
+
+func test_a_body_asks_what_its_hold_takes_once_a_look() -> void:
+	_start()
+	var thing := Asked.new()
+	thing.hold_time_s = 5.0
+	session.add_child(thing)
+	thing.position = session.to_local(me.global_position) + Vector2(8.0, 0.0)
+	_let_go()
+	_hold(0.3)
+	thing.asked = 0
+	var task: BodyTask = BodyTask.of(me)
+	assert_eq(thing.asked, 1)
+	assert_eq(task.takes_s, 5.0)
+	assert_almost_eq(task.fraction, WorkShown.hold_fraction(me.interaction_hold, me), 0.0001)
 
 
 func test_the_tool_carried_for_the_work_is_in_the_hands() -> void:
@@ -254,6 +323,59 @@ func test_what_is_made_fills_on_the_bench_and_flies_to_the_hands() -> void:
 	if flies.size() == 1:
 		assert_eq(flies[0].from, bench.global_position + MakingLook.OVER_PX, "from where it was drawn")
 	assert_eq(WorkShown.craft_to_net(me.crafter), [], "nothing made, nothing sent")
+
+
+func test_what_does_not_fit_falls_at_the_feet_and_not_into_the_hands() -> void:
+	_start()
+	var bench := Workbench.new()
+	session.add_child(bench)
+	bench.global_position = me.global_position + Vector2(0.0, -10.0)
+	me.inventory.add(&"driftwood", 3)
+	me.inventory.add(&"rope", 3)
+	for i: int in 40:
+		if me.inventory.add(&"stone", 1) == 0:
+			break
+	for slot: InventorySlot in me.inventory.slots:
+		if slot.is_empty():
+			slot.item_id = &"stone"
+			slot.count = 1
+	assert_true(me.crafter.start(GameState.content.get_entry(&"recipes", RECIPE) as RecipeData, bench))
+	me.crafter.advance(me.crafter.bench_time_s() + 0.1)
+	assert_eq(me.inventory.count_id(RECIPE), 0, "no room")
+	assert_eq(_flies(session).size(), 0, "so nothing is shown going to the hands")
+
+
+func test_two_at_one_bench_make_two_things_side_by_side() -> void:
+	_start()
+	var sheets: Array[MakingLook] = []
+	var task := BodyTask.new()
+	task.prompt_id = BodyTask.BENCH
+	task.recipe_id = RECIPE
+	task.takes_s = 4.0
+	task.at = Vector2(100.0, 100.0)
+	for index: int in 4:
+		var sheet := MakingLook.new()
+		add_child_autofree(sheet)
+		sheet.follow(task)
+		sheets.append(sheet)
+	assert_eq(sheets[0].global_position, task.at + MakingLook.OVER_PX, "one alone is where it always was")
+	var places: Dictionary[Vector2, bool] = {}
+	for sheet: MakingLook in sheets:
+		assert_true(sheet.visible)
+		places[sheet.global_position] = true
+	assert_eq(places.size(), 4, "and none covers another")
+	sheets[0].follow(null)
+	sheets[1].follow(task)
+	assert_eq(sheets[1].place, 1, "nobody's sheet jumps when a neighbour is done")
+	sheets[0].follow(task)
+	assert_eq(sheets[0].place, 0)
+	var other := BodyTask.new()
+	other.prompt_id = BodyTask.BENCH
+	other.recipe_id = RECIPE
+	other.takes_s = 4.0
+	other.at = Vector2(300.0, 100.0)
+	sheets[3].follow(other)
+	assert_eq(sheets[3].place, 0, "at another bench it is the first again")
 
 
 func _craft_step(fx: WorkFx) -> void:
@@ -363,6 +485,19 @@ func test_a_cast_is_seen_and_what_bites_only_at_the_end() -> void:
 	assert_eq(me.inventory.count_id(fish), 1)
 	assert_false(fishing.landed)
 	assert_eq(_flies(session).size(), 0, "no fish flies")
+
+
+func test_only_what_the_line_caught_comes_out_of_the_water() -> void:
+	var fishing: FishingLook = _shore()
+	_fish(0.1, false)
+	_fish(2.0)
+	assert_true(fishing.out())
+	var giver: Vector2 = me.global_position + Vector2(-20.0, 0.0)
+	session.show_take(&"coco", giver, me)
+	var flies := _flies(session)
+	assert_eq(flies.size(), 1)
+	assert_eq(flies[0].from, giver, "a coco from a teammate comes from the teammate")
+	assert_false(fishing.landed, "and nothing hangs from the line")
 
 
 func test_letting_go_brings_the_line_in() -> void:
@@ -534,6 +669,32 @@ func test_a_thing_opened_pops_and_stays_where_it_stands() -> void:
 			(child as PropPop)._process(PropPop.STEP_S * PropPop.JUMP.size() + 0.01)
 	await wait_process_frames(2)
 	assert_eq(_pops(cache), 0, "it is over in half a second")
+
+
+# Counts how often the jump is told to the renderer.
+class Jump:
+	extends PropPop
+
+	var lifted: int = 0
+
+	func _lift() -> void:
+		lifted += 1
+		super._lift()
+
+
+func test_a_chest_jumps_as_it_opens_though_its_lid_was_shaking() -> void:
+	_start()
+	var fx := _fx()
+	var chest := Sprite2D.new()
+	session.add_child(chest)
+	var pop := Jump.new()
+	pop.set_process(false)
+	chest.add_child(pop)
+	assert_gt(pop.process_priority, fx.process_priority, "the jump has the last word of a frame")
+	pop.lifted = 0
+	for i: int in 12:
+		pop._process(STEP_S)
+	assert_eq(pop.lifted, 12, "and says it every frame, whatever the work's view said before it")
 
 
 func test_a_falling_body_is_never_hidden_and_raises_dust() -> void:

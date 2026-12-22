@@ -231,6 +231,8 @@ func _begin(asked: Kind, body: PlayerBody, look: PlayerLook, task: BodyTask) -> 
 			if kind == Kind.SPEAR and _faces_us_from_water():
 				water.x += BESIDE_PX
 	var held: ItemData = ToolVerbs.held_item(body)
+	if held == null and kind == Kind.SCOOP:
+		held = _container_of(body)
 	_icon = held.sprite if held != null else null
 	_tip = held.tip if held != null else Vector2i.DOWN
 	# The nibbles are this player's own, the same on every peer.
@@ -239,6 +241,14 @@ func _begin(asked: Kind, body: PlayerBody, look: PlayerLook, task: BodyTask) -> 
 		var share: float = (hash([body.name, index, roundi(water.x)]) & 0xff) / 255.0
 		if _takes_s >= NIBBLE_WAIT_S:
 			_nibble_at.append(_takes_s * lerpf(NIBBLES[index].x, NIBBLES[index].y, share))
+
+
+# What a teammate dips, on a client, which is not told what their hand holds: the container in their bag.
+static func _container_of(body: PlayerBody) -> ItemData:
+	for slot: InventorySlot in body.inventory.slots:
+		if not slot.is_empty() and Spoilage.tuning().scoop_container_ids.has(slot.item_id):
+			return body.inventory.item_for(slot.item_id)
+	return null
 
 
 # Tells what has just happened to the float or the net since `before_s`.

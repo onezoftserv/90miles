@@ -150,6 +150,56 @@ func test_solo_a_feral_dog_springs_once_and_bites_where_its_run_ends() -> void:
 		look.step(FRAME)
 		assert_ne(look.sprite.animation, &"bite", "a blow is no bite")
 	assert_signal_emit_count(look, "snapped", 1)
+	# The last bite of its charge sends it straight home, and is seen as the others are.
+	for state: StringName in [&"DART", &"HOME"]:
+		_state(dog, state)
+		look.step(FRAME)
+	assert_signal_emit_count(look, "snapped", 2)
+	for frame: int in 30:
+		look.step(FRAME)
+	for state: StringName in [&"STALK", &"HOME"]:
+		_state(dog, state)
+		look.step(FRAME)
+	assert_signal_emit_count(look, "snapped", 2, "one that gives up bites nobody on its way home")
+
+
+func test_solo_a_barracuda_bites_with_its_jaws_open_and_on_the_side_of_the_one_it_bites() -> void:
+	rig = CreatureRig.make(self)
+	rig.player(Vector2i(8, 10))
+	var fish := rig.creature(&"picua", Vector2i(9, 10))
+	var look := _look(fish)
+	fish.facing = Vector2.LEFT
+	_state(fish, &"DART")
+	for frame: int in 6:
+		look.step(FRAME)
+	_state(fish, &"BACK")
+	fish.facing = Vector2.RIGHT
+	watch_signals(look)
+	var bitten: Array[int] = []
+	for frame: int in 30:
+		look.step(FRAME)
+		if look.sprite.animation == &"bite":
+			assert_true(look.sprite.flip_h, "to the swimmer, though it already turns to go")
+			if not bitten.has(look.sprite.frame):
+				bitten.append(look.sprite.frame)
+	assert_eq(bitten, [0, 1] as Array[int], "open, then shut")
+	assert_eq(_frames(&"picua").get_frame_texture(&"bite", 0), _frames(&"picua").get_frame_texture(&"dart", 0), "the open jaws of its dart")
+	assert_signal_emit_count(look, "snapped", 1)
+	assert_false(look.sprite.flip_h, "and off it goes")
+
+
+func test_solo_el_viejo_never_freezes_while_it_waits_for_you() -> void:
+	rig = CreatureRig.make(self)
+	rig.player(Vector2i(5, 10))
+	var old := rig.creature(&"el_viejo", Vector2i(8, 10))
+	var look := _look(old)
+	_state(old, &"HUNT")
+	look.step(FRAME)
+	look.sprite.play(&"hunt")
+	for frame: int in 30:
+		look.step(FRAME)
+	assert_eq(look.sprite.animation, &"hunt")
+	assert_gt(look.sprite.speed_scale, 0.0, "its tail goes on, though it stays off the shore")
 
 
 func test_solo_a_shark_bites_the_one_it_strikes_and_not_the_open_sea() -> void:

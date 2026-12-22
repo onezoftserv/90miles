@@ -84,7 +84,7 @@ head_px = 17.0
 mark_from = 0.0
 bite_px = 6.0
 mouth_px = 16.0
-bite_states = PackedStringArray("back")
+bite_states = PackedStringArray("back", "home")
 startle_states = PackedStringArray("growl")
 leap_states = PackedStringArray("dart")
 
@@ -327,7 +327,7 @@ water_line = true
 water_line_px = 27.0
 under_water = 0.5
 stride_px = 12.0
-gait = PackedStringArray("hunt", "return", "driven_off")
+gait = PackedStringArray("return")
 tell = 1
 tell_back_px = 0.0
 tell_low_px = 0.0

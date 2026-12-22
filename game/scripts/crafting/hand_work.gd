@@ -246,7 +246,7 @@ func work(body: PlayerBody) -> Verb:
 func _show_in_hand(body: PlayerBody, item_id: StringName) -> void:
 	var session := CoopSession.of(body)
 	if session != null:
-		session.show_take(item_id, body.global_position, body)
+		session.show_take(item_id, body.global_position, body, true)
 
 
 # lo-que-pico: `count` fish for `body`: into the bag, and what does not fit at their feet, said.

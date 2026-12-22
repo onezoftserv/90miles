@@ -107,6 +107,7 @@ func test_a_crab_raises_its_own_claws_and_its_pinch_reaches_the_player_as_it_lan
 func test_an_ambusher_holds_its_jaws_open_through_the_bite_then_is_a_hiding_place() -> void:
 	var body := rig.player(Vector2i(4, 10))
 	var eel := rig.creature(&"morena", Vector2i(3, 10))
+	eel.facing = Vector2.RIGHT
 	var look := _look(eel)
 	_state(eel, &"HIDDEN")
 	look.step(FRAME)
@@ -140,6 +141,7 @@ func test_an_ambusher_holds_its_jaws_open_through_the_bite_then_is_a_hiding_plac
 func test_a_crocodile_opens_its_jaws_widest_as_it_bites() -> void:
 	rig.player(Vector2i(4, 10))
 	var croc := rig.creature(&"cocodrilo", Vector2i(3, 10))
+	croc.facing = Vector2.RIGHT
 	var look := _look(croc)
 	_state(croc, &"RISE")
 	croc.windup = 0.9
@@ -154,6 +156,32 @@ func test_a_crocodile_opens_its_jaws_widest_as_it_bites() -> void:
 	for frame: int in 30:
 		look.step(FRAME)
 	assert_eq(look.position, Vector2.ZERO)
+
+
+func test_a_warning_points_at_the_one_it_will_bite_and_not_at_whoever_is_nearest() -> void:
+	var near := rig.player(Vector2i(2, 10))
+	rig.player(Vector2i(5, 10))
+	var iguana := rig.creature(&"iguana", Vector2i(3, 10))
+	var look := _look(iguana)
+	look.step(FRAME)
+	iguana.facing = Vector2.RIGHT
+	iguana.windup = 0.9
+	look.step(FRAME)
+	assert_eq(look.motion.heading, Vector2.RIGHT, "its brain turned it to the one it goes for")
+	# A rat never turns to the ankle it wants: the nearest, who has to be one that can be bitten.
+	var rat := rig.creature(&"rata", Vector2i(3, 10))
+	var low := _look(rat)
+	rat.facing = Vector2.UP
+	rat.windup = 0.9
+	low.step(FRAME)
+	assert_eq(low.motion.heading, Vector2.LEFT)
+	near.captive = true
+	low.step(FRAME)
+	assert_eq(low.motion.heading, Vector2.RIGHT, "nobody bites one the coast guard has")
+	near.captive = false
+	near.meters.dead = true
+	low.step(FRAME)
+	assert_eq(low.motion.heading, Vector2.RIGHT, "nor one who is gone")
 
 
 func test_a_warning_a_body_cannot_say_alone_has_a_small_mark_yellow_then_red() -> void:
@@ -235,6 +263,15 @@ func test_a_sleeper_goes_down_standing_and_gets_up_from_the_ground() -> void:
 	for frame: int in 40:
 		look.step(FRAME)
 	assert_eq(look.sprite.position.y, rest)
+	# A drugged shark has no picture of lying down, so it has nothing to go down to.
+	var shark := rig.creature(&"reef_shark", Vector2i(8, 10))
+	var swims := _look(shark)
+	swims.step(FRAME)
+	for asleep: bool in [true, false]:
+		shark.asleep = asleep
+		for frame: int in 40:
+			swims.step(FRAME)
+			assert_eq(swims.motion.low_px, 0.0)
 
 
 # --- death ----------------------------------------------------------------------------------------
@@ -295,6 +332,46 @@ func test_solo_an_animal_killed_by_a_swing_falls_when_its_stroke_lands() -> void
 	arc._process(arc.life_s * 0.5)
 	left.step(FRAME)
 	assert_gt(left.age_s, 0.0, "it falls as the stroke lands")
+
+
+func test_solo_the_one_killed_is_the_one_hidden() -> void:
+	var session := await _session()
+	var near := _beside(session, &"land_crab")
+	var far := _beside(session, &"land_crab", Vector2(40.0, 0.0))
+	# As a client hears of it: its copies stand where they were, and the one next to the place is another.
+	session.draw_kill(near.global_position, "land_crab", String(far.name))
+	assert_true(_look(near).visible, "the living one is still there")
+	assert_false(_look(far).visible)
+	assert_eq(_fallen(session).size(), 1)
+	assert_eq(_fallen(session)[0].position.x, far.position.x, "and falls where it was seen")
+	session.draw_kill(near.global_position, "land_crab", "NobodyByThatName")
+	assert_true(_look(near).visible, "a name already gone takes no neighbour with it")
+	assert_eq(_fallen(session).size(), 1)
+	session.draw_kill(near.global_position, "land_crab", "../../" + String(near.name))
+	assert_true(_look(far).get_parent() == far and _fallen(session).size() <= 2, "a path is no name")
+
+
+func test_solo_on_dry_ground_nothing_splashes_or_floats() -> void:
+	var session := await _session()
+	var kinds := func() -> Array[StringName]:
+		var out: Array[StringName] = []
+		for node: Node in session.entities.get_children():
+			if node is BeastFx and not node.is_queued_for_deletion():
+				out.append((node as BeastFx).animation)
+				node.free()
+		return out
+	for row: Array in [[&"boa", &"", [&"puff"]], [&"aguaviva", &"BEACHED", [&"puff"]], [&"aguaviva", &"DRIFT", [&"ring"]], [&"morena", &"", [&"splash"]]]:
+		var dead := _beside(session, row[0])
+		if not (row[1] as StringName).is_empty():
+			dead.brain.state = dead.brain.names().find(row[1])
+		kinds.call()
+		dead.struck(500.0, session.body(CoopSession.HOST_ID))
+		var left := _fallen(session)[0]
+		left.set_process(false)
+		for frame: int in 20:
+			left.step(FRAME)
+		assert_eq(kinds.call(), row[2], "%s %s" % [row[0], row[1]])
+		left.free()
 
 
 func test_solo_with_fewer_flashes_the_dead_are_never_white() -> void:

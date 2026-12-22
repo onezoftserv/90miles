@@ -107,6 +107,34 @@ func test_an_animal_glides_on_the_clients_screen_and_is_seen_to_die_there() -> v
 	assert_true(await wait_until(func() -> bool: return not seen.call(), TIMEOUT_S), "and lie no longer than it should")
 
 
+func test_in_a_bunch_the_client_sees_the_right_one_die() -> void:
+	var host := net.add_host(_flat)
+	var client := await net.join(_flat)
+	assert_not_null(client)
+	if client == null:
+		return
+	var data := GameState.content.get_entry(&"creatures", &"land_crab") as CreatureData
+	var crabs: Array[Creature] = [host.spawn_creature(data, Vector2(60.0, 120.0)), host.spawn_creature(data, Vector2(90.0, 120.0))]
+	for crab: Creature in crabs:
+		crab.set_physics_process(false)
+	var copy_of := func(crab: Creature) -> Creature: return client.entities.get_node_or_null(NodePath(String(crab.name))) as Creature
+	assert_true(await wait_until(func() -> bool: return copy_of.call(crabs[0]) != null and copy_of.call(crabs[1]) != null, TIMEOUT_S))
+	await wait_process_frames(6)
+	var living := copy_of.call(crabs[1]) as Creature
+	# They change places on the host, and the first dies before the client hears of the change.
+	crabs[0].position = Vector2(90.0, 120.0)
+	crabs[1].position = Vector2(60.0, 120.0)
+	var world := CreatureWorld.new()
+	world.record = host.run_record
+	crabs[0].world = world
+	assert_true(crabs[0].struck(500.0, host.body(CoopSession.HOST_ID)))
+	var seen := func() -> bool: return client.entities.get_children().any(func(node: Node) -> bool: return node is FallenLook)
+	assert_true(await wait_until(seen, TIMEOUT_S))
+	assert_true((living.get_node(^"Look") as CreatureLook).visible, "the living one is not taken for the dead one")
+	assert_true(await wait_until(func() -> bool: return copy_of.call(crabs[1]) != null and client.entities.get_children().filter(func(node: Node) -> bool: return node is Creature).size() == 1, TIMEOUT_S))
+	assert_true((living.get_node(^"Look") as CreatureLook).visible)
+
+
 func test_a_companion_glides_on_the_clients_screen() -> void:
 	var host := net.add_host(_flat)
 	var client := await net.join(_flat)
