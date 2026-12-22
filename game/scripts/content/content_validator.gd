@@ -120,7 +120,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_hud_words(where, data))
 		errors.append_array(_check_variant_overrides(where, data))
 		errors.append_array(_check_set_pieces(catalog, where, data))
-		errors.append_array(_check_hull(where, data))
+		errors.append_array(_check_hull(catalog, where, data))
 		errors.append_array(_check_generator(catalog, where, data))
 		errors.append_array(_check_bed(where, data))
 		errors.append_array(_check_stay(where, data))
@@ -129,6 +129,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_take_down_word(where, data))
 		errors.append_array(_check_own_dice(where, data))
 		errors.append_array(_check_pry(where, data))
+		errors.append_array(_check_dives(where, data))
 		errors.append_array(check_sign_reads(where, data))
 		errors.append_array(check_sign_talk(catalog, where, data))
 		errors.append_array(check_perch_lines(where, data))
@@ -136,14 +137,39 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 
 
 # el-cofre-del-capitan (island-generation "Set pieces aboard a ship"): a chain's ship has a plan that can be
-# stamped, with every spot, sign and set piece where it says.
-static func _check_hull(where: String, data: ContentData) -> PackedStringArray:
+# stamped, with every spot, sign and set piece where it says. la-sala-de-maquinas: and the spots its POI
+# names (the dives', the pry job's) are on that plan.
+static func _check_hull(catalog: ContentCatalog, where: String, data: ContentData) -> PackedStringArray:
 	var errors: PackedStringArray = []
 	var chain := data as ChainData
 	if chain == null or chain.hull == null:
 		return errors
 	for problem: String in chain.hull.problems():
 		errors.append("%s: hull: %s" % [where, problem])
+	if not catalog.has_entry(&"pois", chain.signature_poi_id):
+		return errors
+	var poi := catalog.get_entry(&"pois", chain.signature_poi_id) as PoiData
+	for spot: StringName in [poi.dive_spot, poi.pry.spot if poi.pry != null else &""] as Array[StringName]:
+		if not spot.is_empty() and chain.hull.spot(spot) == HullPlanData.NO_CELL:
+			errors.append("%s: hull: its POI %s names the spot %s, which the plan lacks" % [where, poi.id, spot])
+	return errors
+
+
+# la-sala-de-maquinas (island-generation "The flooded engine room"): a POI that names what its dives call
+# or sound like has dives, a range for the caller, and a sound the bank holds.
+static func _check_dives(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var poi := data as PoiData
+	if poi == null:
+		return errors
+	if poi.dive_count <= 0 or poi.dive_prize_id.is_empty():
+		if not poi.dive_calls_id.is_empty() or not poi.dive_sound.is_empty() or not poi.dive_spot.is_empty():
+			errors.append("%s: it says how its dives go, and has none" % where)
+		return errors
+	if not poi.dive_calls_id.is_empty() and poi.dive_calls_range_tiles <= 0.0:
+		errors.append("%s: what its dives call needs a range to hunt in" % where)
+	if not poi.dive_sound.is_empty() and not _sound_in_bank(poi.dive_sound):
+		errors.append("%s: its dives' sound %s is not in the sound bank" % [where, poi.dive_sound])
 	return errors
 
 

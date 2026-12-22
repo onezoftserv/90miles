@@ -154,6 +154,12 @@ Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: cofre_capitan.png (four 26x28 frames of a sailor's chest painted sea blue with three drawers, brass corners and a lock on each: shut, then the top, the middle and the bottom drawer pulled out and empty), in master palette colours; the builder rims each frame
 
+Work: 90 Millas engine room hand work (la-sala-de-maquinas)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casco_motor.png (two 40x28 frames of the freighter's drowned diesel from above, a long block with six covers and a flywheel: with a red outboard chained across it, and without; the game draws them through the water), in master palette colours; the builder rims each frame
+
 Work: 90 Millas quarry (la-cantera)
 Author: 90 Millas
 Licence: All rights reserved (see LICENSE)

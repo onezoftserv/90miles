@@ -76,6 +76,7 @@ var _line_state: int = 0
 var _line_end_s: float = -1.0
 # The deck keeper whose plates are heard (held weakly: the island takes it along).
 var _deck: WeakRef = null
+var _dive: WeakRef = null
 
 
 func _init() -> void:
@@ -95,6 +96,7 @@ func _exit_tree() -> void:
 	if trade != null and trade.answered.is_connected(_on_answered):
 		trade.answered.disconnect(_on_answered)
 	_hear_deck(null)
+	_hear_dive(null)
 
 
 ## Follows `run_session` from now on as `peer_id`'s player.
@@ -123,6 +125,7 @@ func step() -> void:
 	_step_line()
 	_watch_trade()
 	_hear_deck(DeckKeeper.of(session))
+	_hear_dive(HoleDive.of(session))
 
 
 # --- the swell ------------------------------------------------------------------------------------
@@ -350,6 +353,24 @@ func _on_plate_gave(cell: Vector2i, peer: int) -> void:
 	_place(_deck.get_ref().tuning.break_sound, IslandLayout.cell_center(cell))
 	if peer == local_peer:
 		_play(tuning.swell_swept_id)
+
+
+# la-sala-de-maquinas: the pulls at the drowned engine, where its POI has a sound for them.
+func _hear_dive(keeper: HoleDive) -> void:
+	var held := _dive.get_ref() as HoleDive if _dive != null else null
+	if keeper == held:
+		return
+	if held != null and held.dive_counted.is_connected(_on_dive_counted):
+		held.dive_counted.disconnect(_on_dive_counted)
+	_dive = weakref(keeper) if keeper != null else null
+	if keeper != null:
+		keeper.dive_counted.connect(_on_dive_counted)
+
+
+func _on_dive_counted(_count: int, _needed: int) -> void:
+	var keeper := _dive.get_ref() as HoleDive
+	if keeper != null and not keeper.poi.dive_sound.is_empty():
+		_place(keeper.poi.dive_sound, IslandLayout.cell_center(keeper.middle_cell))
 
 
 # --- the tide -------------------------------------------------------------------------------------

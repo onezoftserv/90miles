@@ -2601,6 +2601,38 @@
       "outline": "#222034"
     },
     {
+      "out": "structures/casco_motor.png",
+      "frame": [
+        40,
+        28
+      ],
+      "frames": [
+        [
+          {
+            "hand": "casco_motor.png",
+            "rect": [
+              0,
+              0,
+              40,
+              28
+            ]
+          }
+        ],
+        [
+          {
+            "hand": "casco_motor.png",
+            "rect": [
+              40,
+              0,
+              40,
+              28
+            ]
+          }
+        ]
+      ],
+      "outline": "#222034"
+    },
+    {
       "out": "structures/sign_pintada.png",
       "frame": [
         16,
