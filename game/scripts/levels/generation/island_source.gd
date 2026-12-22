@@ -24,6 +24,9 @@ static var _tasks: Dictionary[String, int] = {}
 # What the threads made, by key, until the main thread takes it (under _made_lock).
 static var _made: Dictionary[String, GeneratedIsland] = {}
 static var _made_lock: Mutex = Mutex.new()
+# el-desembarco-ligero: the reading (IslandLayout) of each island a thread made, by island hash, until
+# the island that lands takes it (under _made_lock).
+static var _built: Dictionary[String, IslandLayout] = {}
 
 
 ## {layout: IslandLayoutData, island_hash: String (empty for a handmade layout as drawn), chain:
@@ -215,6 +218,23 @@ static func _prepare_dressing(layout: IslandLayoutData, index: int, run_seed: in
 	_tasks[key] = WorkerThreadPool.add_task(_dress_on_thread.bind(key, run_seed, index, layout, own), false, "parajes %s %d" % [layout.id, index])
 
 
+## el-desembarco-ligero: `layout` read as an IslandLayout: the reading its preparation made, given once
+## and to one island (an island may write on its own), or a new one.
+static func take_built(layout: IslandLayoutData) -> IslandLayout:
+	var island_hash: String = hash_of(layout)
+	if not island_hash.is_empty():
+		_made_lock.lock()
+		var ahead: IslandLayout = _built.get(island_hash)
+		if ahead != null and ahead.is_of(layout):
+			_built.erase(island_hash)
+		else:
+			ahead = null
+		_made_lock.unlock()
+		if ahead != null:
+			return ahead
+	return IslandLayout.build(layout)
+
+
 ## Waits for every island under way and keeps them (a run's end; tests).
 static func settle() -> void:
 	for key: String in _tasks.keys():
@@ -250,11 +270,16 @@ static func _generate_on_thread(key: String, run_seed: int, index: int, chain: C
 
 
 # el-suelo-sin-tirones: the ground's drawing is worked out on the island's thread too, so the landing
-# only sets the tiles (TerrainPaint.kept_for).
+# only sets the tiles (TerrainPaint.kept_for) and reads no layout (take_built).
 static func _paint_ahead(made: GeneratedIsland, own: ContentCatalog) -> void:
-	if made == null or made.layout == null:
+	if made == null or made.layout == null or made.island_hash.is_empty():
 		return
 	var built: IslandLayout = IslandLayout.build(made.layout)
+	_made_lock.lock()
+	_built[made.island_hash] = built
+	while _built.size() > CACHE_SIZE:
+		_built.erase(_built.keys()[0])
+	_made_lock.unlock()
 	var paint := TerrainPaint.of(built.terrain, made.layout, built, &"", null, own)
 	paint.work()
 	TerrainPaint.keep(paint)
@@ -294,6 +319,7 @@ static func remember(key: String, generated: GeneratedIsland) -> void:
 static func clear_cache() -> void:
 	settle()
 	_cache.clear()
+	_built.clear()
 	_order.clear()
 
 

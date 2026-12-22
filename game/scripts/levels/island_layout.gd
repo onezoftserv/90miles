@@ -71,6 +71,11 @@ static func build(layout: IslandLayoutData) -> IslandLayout:
 	return built
 
 
+## Whether this is a reading of `layout` itself, not of one that reads the same.
+func is_of(layout: IslandLayoutData) -> bool:
+	return _layout == layout
+
+
 ## Where arriving players stand, in join order: the co-op spawn points. The first is also the
 ## solo spawn, so a lone arrival always stands on the first landing cell.
 func landing_cells() -> Array[Vector2i]:
