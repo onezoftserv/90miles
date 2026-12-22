@@ -115,16 +115,3 @@ func spend_radio(record: RunRecord) -> void:
 ## Seconds the cutter's window spans: from its warning to after the chase.
 func window_s() -> float:
 	return lead_s + sweep_s + chase_s + after_s
-
-
-## atencion-atencion: how many ways `pairs` holds.
-static func ways(pairs: PackedStringArray) -> int:
-	return ceili(pairs.size() / 2.0)
-
-
-## atencion-atencion: way number `index` (wrapping) of `pairs`, in `locale`; "" with none.
-static func way(pairs: PackedStringArray, index: int, locale: String) -> String:
-	if pairs.is_empty():
-		return ""
-	var at: int = posmod(index, ways(pairs)) * 2
-	return CrossingText.pick(pairs.slice(at, at + 2), locale)

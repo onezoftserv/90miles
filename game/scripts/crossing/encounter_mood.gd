@@ -11,7 +11,7 @@ extends Resource
 @export var cheer: float = 0.0
 @export var sorrow: float = 0.0
 @export var gifts: Array[StringName] = []
-## Spanish then English.
+## Spanish then English, in as many ways (LineWays: pairs, flattened).
 @export var sight_line: PackedStringArray = PackedStringArray()
 @export var taken_line: PackedStringArray = PackedStringArray()
 @export var lost_line: PackedStringArray = PackedStringArray()

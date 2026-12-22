@@ -46,8 +46,6 @@ var spotted_at_s: float = -1.0
 var outcome: Outcome = Outcome.NONE
 ## The crossing time the outcome came, or −1.
 var outcome_at_s: float = -1.0
-# atencion-atencion: which way of each line this peer shows on this pass, once it has shown.
-var _ways: Dictionary[String, int] = {}
 
 
 ## The plan's cutter beat, or null. la-avioneta: the numbers and lines follow whose cutter it is, on
@@ -267,10 +265,6 @@ func line_for(crossing: Crossing, locale: String) -> String:
 
 
 # atencion-atencion: the way of `pairs` this peer shows for `line` (its number `from`, for the loudhailer's
-# turns) on this pass: chosen the first time it is asked for, then the same.
+# turns) on this crossing.
 func _way(crossing: Crossing, line: String, pairs: PackedStringArray, locale: String, from: int = 0) -> String:
-	var key: String = "%s_%d" % [line, from]
-	if not _ways.has(key):
-		var stem: String = "%s_%s" % ["guardacostas_us" if tuning.american else "guardacostas", line]
-		_ways[key] = crossing.session().way_of(stem, CutterTuning.ways(pairs), from) if crossing.session() != null else from
-	return CutterTuning.way(pairs, _ways[key], locale)
+	return crossing.words.line(crossing.session(), "%s_%s" % ["guardacostas_us" if tuning.american else "guardacostas", line], pairs, locale, from)

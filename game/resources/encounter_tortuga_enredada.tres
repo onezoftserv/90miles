@@ -15,5 +15,5 @@ sorrow = 8.0
 gifts = Array[StringName]([&"net_tangled"])
 line_s = 3.5
 piece_name = PackedStringArray("la tortuga enredá", "the tangled turtle")
-taken_line = PackedStringArray("¡Libre! Se fue nadando y nos dejó la atarraya.", "Free! She swam off and left us the net.")
-lost_line = PackedStringArray("La tortuga se quedó enredá allá atrás...", "The turtle's still tangled up back there...")
+taken_line = PackedStringArray("¡Libre! Se fue nadando y nos dejó la atarraya.", "Free! She swam off and left us the net.", "¡Ya 'tá suelta! Ni las gracias dio, pero nos dejó la atarraya.", "She's loose! Not so much as a thank-you, but she left us the net.", "¡Salió echando! Y dicen que las tortugas son lentas. Dejó la atarraya.", "Off she shot! And they say turtles are slow. She left us the net.")
+lost_line = PackedStringArray("La tortuga se quedó enredá allá atrás...", "The turtle's still tangled up back there...", "La tortuga se quedó con su enredo, como uno cuando va a hacer un trámite.", "The turtle is still in her tangle, like anybody with paperwork to do.", "La tortuga sigue enredá. Ojalá pase alguien con más maña.", "The turtle's still tangled. Let's hope somebody handier comes along.")

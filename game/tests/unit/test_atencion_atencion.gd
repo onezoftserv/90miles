@@ -55,7 +55,7 @@ func test_each_thing_is_said_in_several_ways_in_both_languages_and_no_two_are_th
 		for list: String in RIDERS + HAILS:
 			var pairs: PackedStringArray = tuning.get(list)
 			assert_eq(pairs.size() % 2, 0, list)
-			assert_gte(CutterTuning.ways(pairs), 8 if list == "loudhailer" else 3, list)
+			assert_gte(LineWays.count(pairs), 8 if list == "loudhailer" else 3, list)
 			for way: String in pairs:
 				assert_eq(pairs.count(way), 1, way)
 
@@ -107,8 +107,8 @@ func test_on_duty_they_speak_by_the_book_and_the_jet_ski_and_the_riders_do_not()
 	for tuning: CutterTuning in CUTTERS:
 		for list: String in HAILS:
 			var pairs: PackedStringArray = tuning.get(list)
-			for n: int in CutterTuning.ways(pairs):
-				formal.append(CutterTuning.way(pairs, n, "es"))
+			for n: int in LineWays.count(pairs):
+				formal.append(LineWays.way(pairs, n, "es"))
 	for line: String in formal:
 		for word: String in ["pa'", "na'", "to'", "'tá", "'toy", "asere"]:
 			assert_false(line.contains(word), line)

@@ -23,7 +23,7 @@ extends Resource
 ## How long each line shows.
 @export var line_s: float = 3.5
 ## Spanish then English: its name in the grab prompt; the line every rider reads when it is taken;
-## the line when it drifts past.
+## the line when it drifts past. Each line in as many ways (LineWays: pairs, flattened).
 @export var piece_name: PackedStringArray = PackedStringArray()
 @export var taken_line: PackedStringArray = PackedStringArray()
 @export var lost_line: PackedStringArray = PackedStringArray()

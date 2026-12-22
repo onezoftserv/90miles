@@ -50,8 +50,8 @@ func test_the_data_reads() -> void:
 		assert_eq(ways.size() % 2, 0, "each way in Spanish then English")
 		assert_gte(ways.size(), 2)
 	assert_gte(tuning.loudhailer.size(), 4)
-	assert_eq(CutterTuning.way(tuning.loudhailer, 0, "es"), tuning.loudhailer[0])
-	assert_eq(CutterTuning.way(tuning.loudhailer, 1, "en"), tuning.loudhailer[3])
+	assert_eq(LineWays.way(tuning.loudhailer, 0, "es"), tuning.loudhailer[0])
+	assert_eq(LineWays.way(tuning.loudhailer, 1, "en"), tuning.loudhailer[3])
 
 
 func test_a_crossing_that_closes_act_1_gets_one_cutter_in_a_clear_window() -> void:
