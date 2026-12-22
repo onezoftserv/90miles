@@ -1,0 +1,518 @@
+class_name BalserosKeeper
+extends NpcRole
+## los-otros-balseros (npcs-dialogue "The other balseros' camp", "The other balseros compete", "Robbing
+## the other balseros"): a standing NPC with a BalserosData file is a group of other balseros. The one
+## who talks is the NPC itself (NpcTalk's favour, TradeKeeper's trade); this role stands the rest.
+## - Host: the group camps where its set piece's dice say (SetPieceSites.rolled), always on the variants
+##   its file names, never on the last island. Its mates and its pile go on free cells round the talker
+##   and every peer is told (`set_camp`); a joiner is told on arrival.
+## - Host, by day: one mate at a time walks to the nearest coconut on a palm or thing the island laid,
+##   takes one unit if it is still there with no player beside it, and brings it to the pile (the
+##   group's trade stock). Each leg is one message (`walk`); the peers walk the mate themselves.
+## - Host: a completed hold on the pile robs the group: its goods to the robber, Ánimo off every living
+##   player on the island, and the run flag they remember it by. From then on they trade nothing, ask
+##   nothing and say so, and a later island shows no pile.
+## - Every peer: the pile shows the trade's stock, so nothing more is sent for it.
+## Solo is the same: one player trades, helps or robs, and nothing is sent.
+
+## Every peer: group `npc_id` stands with its mates and its pile.
+signal camp_set(npc_id: StringName)
+## Host: a mate of group `npc_id` brought one `item_id` to the pile.
+signal brought(npc_id: StringName, item_id: StringName)
+## Host: the player of `peer_id` robbed group `npc_id`.
+signal robbed(npc_id: StringName, peer_id: int)
+
+const NODE_NAME: StringName = &"Balseros"
+## Their dialogue states.
+const ROBBED_TALK: StringName = &"robbed_talk"
+const CALL_HAIL: StringName = &"call_hail"
+const CALL_THIEVES: StringName = &"call_thieves"
+const CALL_ROBBED: StringName = &"call_robbed"
+const ROBBED_NOTICE: StringName = &"robbed_notice"
+const NO_CELL: Vector2i = Vector2i(-1, -1)
+## The mates and the pile stand at least this far from each other and from the talker, in tiles.
+const APART_TILES: float = 1.5
+## The pile keeps this far from what else a hand reaches for by the landing (the bench, the raft site,
+## the arrow post), in tiles, where the camp has room.
+const PILE_CLEAR_TILES: float = 2.5
+## The ground they camp on, where the camp has room.
+const SAND: Array[DataEnums.Terrain] = [DataEnums.Terrain.BEACH, DataEnums.Terrain.DUNE]
+## Sanity bounds on a host message.
+const MAX_MATES: int = 6
+const MAX_PATH: int = 512
+const MAX_PX: float = 65536.0
+
+## This peer: the notice said when a group was robbed.
+var last_notice: String = ""
+# Host: NPC id -> its camp on the island the host is on.
+var _camps: Dictionary[StringName, Camp] = {}
+# Every peer: NPC id -> {index, looks, spots, pile}, as the host said.
+var _told: Dictionary[StringName, Dictionary] = {}
+# Host: the walking grid of the island the camps are on.
+var _grid: AStarGrid2D = null
+var _hud: RunHud = null
+
+
+## Host: one group's stay on one island.
+class Camp extends RefCounted:
+	var index: int = 0
+	var looks: Array[StringName] = []
+	var spots: PackedVector2Array = PackedVector2Array()
+	var pile: Vector2 = Vector2.ZERO
+	var hailed: bool = false
+	## Item id -> units taken this stay.
+	var taken: Dictionary[StringName, int] = {}
+	var wait_s: float = 0.0
+	var trip: Trip = null
+
+
+## Host: one mate's way out and back.
+class Trip extends RefCounted:
+	var mate: int = 0
+	var item_id: StringName = &""
+	## The palm or the pick-up it goes to.
+	var target: Variant = null
+	var path: PackedVector2Array = PackedVector2Array()
+	var leg_s: float = 0.0
+	var left_s: float = 0.0
+	var back: bool = false
+	var got: bool = false
+
+
+func node_name() -> StringName:
+	return NODE_NAME
+
+
+func _ready() -> void:
+	keeper.placed.connect(_show)
+	keeper.trade.state_changed.connect(_show_pile)
+
+
+func balseros_of(id: StringName) -> BalserosData:
+	return BalserosData.of(id)
+
+
+func open(hud: RunHud) -> void:
+	_hud = hud
+
+
+## Host: group `id`'s camp on this island, or null.
+func camp_of(id: StringName) -> Camp:
+	return _camps.get(id, null)
+
+
+## Whether the party robbed group `id` this run (the run's flags reach every peer).
+func was_robbed(id: StringName) -> bool:
+	var data := balseros_of(id)
+	return data != null and not data.robbed_flag.is_empty() and session().run_record.has_flag(data.robbed_flag)
+
+
+## Whether group `data` camps on island `index` of the run `run_seed`, `variant` its island's variant.
+static func camps(data: BalserosData, run_seed: int, index: int, variant: StringName) -> bool:
+	if Journey.is_last(index):
+		return false
+	var piece := GameState.content.get_entry(SetPieceSites.SET_PIECES, data.piece_id) as SetPieceData
+	if piece == null:
+		return false
+	if not variant.is_empty() and data.always_variants.has(variant) and run_seed != 0 and SetPieceSites.allows(piece.id):
+		return true
+	return SetPieceSites.rolled(piece, run_seed, index)
+
+
+func is_gone(id: StringName, index: int) -> bool:
+	var data := balseros_of(id)
+	if data == null:
+		return false
+	var island: SandbarIsland = keeper.travel.island
+	var variant: StringName = ChainVariants.variant_id(island.layout) if is_instance_valid(island) else &""
+	return not camps(data, keeper.travel.run_seed(), index, variant)
+
+
+func closes_trade(id: StringName) -> bool:
+	return was_robbed(id)
+
+
+func talk(id: StringName, player: PlayerBody, npc_talk: NpcTalk) -> Dictionary:
+	if not was_robbed(id):
+		return {}
+	var key: int = player.get_instance_id()
+	var first: bool = npc_talk.mark_met(key)
+	return {"lines": npc_talk.state_lines(ROBBED_TALK, key), "first": first, "paid": false}
+
+
+func prompt(id: StringName, _by: PlayerBody, npc_talk: NpcTalk, locale: String, _met: bool) -> String:
+	# Robbed, they take no favour from anyone: the plain talk's words, whatever the player holds.
+	return npc_talk.form_text(NpcTalk.PROMPT, locale) if was_robbed(id) else ""
+
+
+# --- the camp --------------------------------------------------------------------------------------
+
+func island_ready() -> void:
+	if not is_host():
+		return
+	var index: int = keeper.travel.history.current_index()
+	_camps.clear()
+	_grid = null
+	for id: StringName in keeper.cells_placed():
+		var data := balseros_of(id)
+		if data == null:
+			continue
+		var camp := _pitch(id, data, index)
+		_camps[id] = camp
+		set_camp.rpc(String(id), index, _packed(camp.looks), camp.spots, camp.pile)
+
+
+func tell_joiner(peer_id: int) -> void:
+	for id: StringName in _camps:
+		var camp := _camps[id]
+		set_camp.rpc_id(peer_id, String(id), camp.index, _packed(camp.looks), camp.spots, camp.pile)
+
+
+# Host: the mates' and the pile's places round the talker: free dry cells within the camp's reach, the
+# nearest first, each apart from the others. A mate with no place is not there.
+func _pitch(id: StringName, data: BalserosData, index: int) -> Camp:
+	var camp := Camp.new()
+	camp.index = index
+	camp.wait_s = data.gather_every_s
+	var centre: Vector2 = keeper.body_of(id).position
+	camp.pile = centre
+	var built: IslandLayout = keeper.travel.island.built
+	var spots: Array[Vector2] = []
+	for cell: Vector2i in NpcPlacement.free_cells(built, keeper.cells_taken()):
+		var spot: Vector2 = IslandLayout.cell_center(cell)
+		if spot.distance_to(centre) <= data.camp_tiles * IslandLayout.TILE:
+			spots.append(spot)
+	# The sand first, then the nearest.
+	var on_sand := func(spot: Vector2) -> bool: return SAND.has(built.terrain.terrain_at(CreatureNav.cell_of(spot)))
+	spots.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+		if on_sand.call(a) != on_sand.call(b):
+			return on_sand.call(a)
+		return a.distance_squared_to(centre) < b.distance_squared_to(centre))
+	var used: Array[Vector2] = [centre]
+	var busy: Array[Vector2i] = [built.workbench, built.raft_site, RumboKeeper.cell_on(keeper.travel)]
+	var free_of_all := func(spot: Vector2) -> bool:
+		return not busy.any(func(cell: Vector2i) -> bool: return cell != NO_CELL and IslandLayout.cell_center(cell).distance_to(spot) < PILE_CLEAR_TILES * IslandLayout.TILE)
+	for clear: bool in [true, false]:
+		var at: int = spots.find_custom(func(spot: Vector2) -> bool: return _apart(spot, used) and (not clear or free_of_all.call(spot)))
+		if at >= 0:
+			camp.pile = spots[at]
+			used.append(camp.pile)
+			break
+	for look: StringName in data.mates(keeper.travel.run_seed(), id):
+		var at: int = spots.find_custom(func(spot: Vector2) -> bool: return _apart(spot, used))
+		if at < 0:
+			break
+		camp.looks.append(look)
+		camp.spots.append(spots[at])
+		used.append(spots[at])
+	return camp
+
+
+static func _apart(spot: Vector2, used: Array[Vector2]) -> bool:
+	return not used.any(func(other: Vector2) -> bool: return other.distance_to(spot) < APART_TILES * IslandLayout.TILE)
+
+
+## Every peer, from the host: group `npc_id` on island `index`: its mates' looks and places and its
+## pile's place (session coordinates).
+@rpc("authority", "call_local", "reliable")
+func set_camp(npc_id: String, index: int, looks: PackedStringArray, spots: PackedVector2Array, pile: Vector2) -> void:
+	var id := StringName(npc_id)
+	if not _is_from_host() or balseros_of(id) == null or looks.size() != spots.size() or looks.size() > MAX_MATES:
+		return
+	if not _valid(pile) or not _all_valid(spots):
+		return
+	for look: String in looks:
+		if not balseros_of(id).mate_looks.has(StringName(look)):
+			return
+	_told[id] = {"index": index, "looks": looks, "spots": spots, "pile": pile}
+	_show(id)
+
+
+# This peer: the mates and the pile stand with the talker's figure, once, when the host's word is about
+# the island this peer is on. They are the figure's children, so they go with it.
+func _show(id: StringName) -> void:
+	var body := keeper.body_of(id)
+	if body == null or not _told.has(id) or body.has_node(NodePath(BalserosPile.NAME)):
+		return
+	var camp: Dictionary = _told[id]
+	if camp["index"] != keeper.travel.history.current_index():
+		return
+	# Sorted with the players one by one, not as one figure.
+	body.y_sort_enabled = true
+	var looks: PackedStringArray = camp["looks"]
+	var spots: PackedVector2Array = camp["spots"]
+	for at: int in looks.size():
+		var mate := BalseroMate.new()
+		mate.setup(StringName(looks[at]), at, spots[at] - body.position)
+		body.add_child(mate)
+	var pile := BalserosPile.new()
+	pile.position = (camp["pile"] as Vector2) - body.position
+	pile.hold_time_s = balseros_of(id).rob_hold_s
+	pile.interacted.connect(_on_robbed.bind(id))
+	body.add_child(pile)
+	_show_pile(id)
+	camp_set.emit(id)
+
+
+## This peer: group `id`'s pile, or null.
+func pile_of(id: StringName) -> BalserosPile:
+	var body := keeper.body_of(id)
+	return body.get_node_or_null(NodePath(BalserosPile.NAME)) as BalserosPile if body != null else null
+
+
+## This peer: mate `at` of group `id`, or null.
+func mate_of(id: StringName, at: int) -> BalseroMate:
+	var body := keeper.body_of(id)
+	return body.get_node_or_null(NodePath(BalseroMate.NAME_FORMAT % at)) as BalseroMate if body != null else null
+
+
+func _show_pile(id: StringName) -> void:
+	var pile := pile_of(id)
+	if pile != null:
+		pile.show_goods(keeper.trade.goods_of(id))
+
+
+# --- competing (host) ------------------------------------------------------------------------------
+
+func _physics_process(delta: float) -> void:
+	if is_host():
+		step(delta)
+
+
+## Host: one step of every group on the island the party is on.
+func step(delta: float) -> void:
+	for id: StringName in _camps:
+		var data := balseros_of(id)
+		var body := keeper.body_of(id)
+		if body == null:
+			continue
+		var camp := _camps[id]
+		if not camp.hailed and not NpcSight.seen(session(), body.global_position, data.sight_tiles).is_empty():
+			camp.hailed = true
+			keeper.call_out.rpc(String(id), String(CALL_THIEVES if was_robbed(id) else CALL_HAIL), camp.index)
+		if camp.trip != null:
+			_step_trip(id, data, camp, delta)
+		elif not camp.looks.is_empty() and data.gather_phases.has(sky().clock.phase()):
+			camp.wait_s -= delta
+			if camp.wait_s <= 0.0:
+				camp.wait_s = data.gather_every_s
+				_set_out(id, data, camp)
+
+
+# Host: a mate sets out for the nearest thing worth the walk, if there is one.
+func _set_out(id: StringName, data: BalserosData, camp: Camp) -> void:
+	var mate: int = _mates_out(camp) % camp.looks.size()
+	var from: Vector2 = camp.spots[mate]
+	var best: Trip = null
+	var best_px: float = data.gather_tiles * IslandLayout.TILE
+	for found: Trip in _worth_it(data, camp):
+		var at: Vector2 = _place(found.target)
+		if from.distance_to(at) < best_px and not _guarded(at, data):
+			best = found
+			best_px = from.distance_to(at)
+	if best == null:
+		return
+	best.mate = mate
+	best.path = _path(from, _place(best.target))
+	if best.path.size() < 2 or _length(best.path) > 2.0 * data.gather_tiles * IslandLayout.TILE:
+		return
+	best.leg_s = _length(best.path) / (data.walk_tiles_s * IslandLayout.TILE)
+	best.left_s = best.leg_s
+	camp.trip = best
+	walk.rpc(String(id), mate, best.path, "")
+
+
+func _mates_out(camp: Camp) -> int:
+	var count: int = 0
+	for item_id: StringName in camp.taken:
+		count += camp.taken[item_id]
+	return count
+
+
+# Host: a trip to each palm with coconuts to spare and each thing the island laid that the group takes
+# and has not had its fill of.
+func _worth_it(data: BalserosData, camp: Camp) -> Array[Trip]:
+	var found: Array[Trip] = []
+	var island: SandbarIsland = keeper.travel.island
+	if not is_instance_valid(island):
+		return found
+	var targets: Array[Node2D] = []
+	targets.assign(island.palms)
+	var lying: Dictionary[StringName, int] = {}
+	for pickup: WorldItem in island.laid_pickups():
+		targets.append(pickup)
+		lying[pickup.item_id] = lying.get(pickup.item_id, 0) + pickup.count
+	var keeps: int = data.ground_keeps_each * session().peer_ids().size()
+	for target: Node2D in targets:
+		var item_id: StringName = _spare(target, data)
+		if target is WorldItem and lying.get(item_id, 0) <= keeps:
+			continue
+		if data.gather_items.has(item_id) and camp.taken.get(item_id, 0) < data.gather_most:
+			var trip := Trip.new()
+			trip.target = target
+			trip.item_id = item_id
+			found.append(trip)
+	return found
+
+
+# What a mate could take one of from `target` now, or empty.
+static func _spare(target: Variant, data: BalserosData) -> StringName:
+	if not is_instance_valid(target) or (target as Node).is_queued_for_deletion():
+		return &""
+	if target is Palm:
+		return Palm.COCONUT_ID if (target as Palm).coconuts > data.palm_keeps else &""
+	var lying := target as WorldItem
+	if lying == null or lying.count <= 0 or lying.concealed or lying.harvest_hold_s > 0.0:
+		return &""
+	return lying.item_id
+
+
+# Where `node` is in the session's space, as every spot here.
+func _place(node: Variant) -> Vector2:
+	return session().to_local((node as Node2D).global_position)
+
+
+# Whether a living player stands near enough to `at` to keep what lies there.
+func _guarded(at: Vector2, data: BalserosData) -> bool:
+	for peer_id: int in session().peer_ids():
+		var player := session().body(peer_id)
+		if is_instance_valid(player) and CoopSession.is_alive(player) and not player.left_island \
+				and _place(player).distance_to(at) <= data.player_gap_tiles * IslandLayout.TILE:
+			return true
+	return false
+
+
+# Host: the trip under way: at the end of the way out the unit is taken, if it still can be; at the end
+# of the way back it goes to the pile. Robbed meanwhile, they keep it out of sight.
+func _step_trip(id: StringName, data: BalserosData, camp: Camp, delta: float) -> void:
+	var trip := camp.trip
+	trip.left_s -= delta
+	if trip.left_s > 0.0:
+		return
+	if trip.back:
+		camp.trip = null
+		if trip.got and not was_robbed(id) and keeper.trade.restock(id, trip.item_id):
+			brought.emit(id, trip.item_id)
+		return
+	if _spare(trip.target, data) == trip.item_id and not _guarded(_place(trip.target), data):
+		trip.got = true
+		camp.taken[trip.item_id] = camp.taken.get(trip.item_id, 0) + 1
+		if trip.target is Palm:
+			(trip.target as Palm).coconuts -= 1
+		else:
+			var lying := trip.target as WorldItem
+			lying.count -= 1
+			if lying.count <= 0:
+				lying.interactable.enabled = false
+				lying.queue_free()
+	trip.back = true
+	trip.left_s = trip.leg_s
+	var home: PackedVector2Array = trip.path.duplicate()
+	home.reverse()
+	walk.rpc(String(id), trip.mate, home, String(trip.item_id) if trip.got else "")
+
+
+# The way from `from` to beside `to` on the island's ground (deep water is no way), or nothing.
+func _path(from: Vector2, to: Vector2) -> PackedVector2Array:
+	if _grid == null:
+		var built: IslandLayout = keeper.travel.island.built
+		_grid = CreatureNav.build(built.terrain, built.size).land
+	var path := PackedVector2Array()
+	var start: Vector2i = CreatureNav.cell_of(from)
+	var goal: Vector2i = CreatureNav.cell_of(to)
+	if not CreatureNav.is_open(_grid, start) or not CreatureNav.is_open(_grid, goal):
+		return path
+	for cell: Vector2i in _grid.get_id_path(start, goal):
+		path.append(CreatureNav.center_of(cell))
+	# It stops beside the thing, not on it.
+	if path.size() > 2:
+		path.remove_at(path.size() - 1)
+	return path
+
+
+static func _length(path: PackedVector2Array) -> float:
+	var px: float = 0.0
+	for at: int in range(1, path.size()):
+		px += path[at].distance_to(path[at - 1])
+	return px
+
+
+## Every peer, from the host: mate `mate` of group `npc_id` walks `path` (session coordinates), carrying
+## `item_id` (empty: nothing).
+@rpc("authority", "call_local", "reliable")
+func walk(npc_id: String, mate: int, path: PackedVector2Array, item_id: String) -> void:
+	var id := StringName(npc_id)
+	if not _is_from_host() or balseros_of(id) == null or path.size() > MAX_PATH or not _all_valid(path):
+		return
+	var figure := mate_of(id, mate)
+	if figure == null:
+		return
+	var own: PackedVector2Array = PackedVector2Array()
+	for point: Vector2 in path:
+		own.append(point - keeper.body_of(id).position)
+	var item: ItemData = null
+	if balseros_of(id).gather_items.has(StringName(item_id)):
+		item = GameState.content.get_entry(&"items", StringName(item_id)) as ItemData
+	figure.walk(own, balseros_of(id).walk_tiles_s, item.sprite if item != null else null)
+
+
+# --- the robbery -----------------------------------------------------------------------------------
+
+# Host: `by` completed the hold on group `id`'s pile.
+func _on_robbed(by: Node, id: StringName) -> void:
+	var player := by as PlayerBody
+	if is_host() and NpcRole.can_act(player) and not player.captive:
+		rob(id, player)
+
+
+## Host: `player` robs group `id` of everything in its pile (see the class comment). False with nothing
+## in it.
+func rob(id: StringName, player: PlayerBody) -> bool:
+	var data := balseros_of(id)
+	var pile := pile_of(id)
+	var goods: Dictionary[StringName, int] = keeper.trade.goods_of(id)
+	if data == null or pile == null or goods.is_empty() or was_robbed(id):
+		return false
+	keeper.trade.sell_out(id)
+	for item_id: StringName in goods:
+		var left: int = goods[item_id] - player.inventory.add(item_id, goods[item_id])
+		if left > 0:
+			session().spawn_pickup(item_id, left, keeper.body_of(id).position + pile.position)
+	session().run_record.set_flag(data.robbed_flag)
+	for peer_id: int in session().peer_ids():
+		var each := session().body(peer_id)
+		if is_instance_valid(each) and CoopSession.is_alive(each) and not each.left_island:
+			each.meters.add(DataEnums.Meter.MORALE, data.rob_morale)
+	keeper.call_out.rpc(String(id), String(CALL_ROBBED), 0)
+	tell_robbed.rpc(String(id))
+	robbed.emit(id, session().peer_of(player))
+	return true
+
+
+## Every peer, from the host: group `npc_id` was robbed; the notice shows on the HUD.
+@rpc("authority", "call_local", "reliable")
+func tell_robbed(npc_id: String) -> void:
+	var id := StringName(npc_id)
+	if not _is_from_host() or balseros_of(id) == null:
+		return
+	last_notice = keeper.talk_of(id).form_text(ROBBED_NOTICE, CoopSession.locale_of(session()))
+	if not last_notice.is_empty() and is_instance_valid(_hud) and _hud.notice != null:
+		_hud.notice.show_line(last_notice, HudNotice.SHOW_S, HudNotice.Priority.ALERT)
+
+
+static func _packed(ids: Array[StringName]) -> PackedStringArray:
+	var out := PackedStringArray()
+	for id: StringName in ids:
+		out.append(String(id))
+	return out
+
+
+static func _valid(at: Vector2) -> bool:
+	return at.is_finite() and absf(at.x) <= MAX_PX and absf(at.y) <= MAX_PX
+
+
+static func _all_valid(points: PackedVector2Array) -> bool:
+	for point: Vector2 in points:
+		if not _valid(point):
+			return false
+	return true

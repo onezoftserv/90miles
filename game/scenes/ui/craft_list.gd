@@ -496,7 +496,7 @@ func _detail_lines(recipe: RecipeData) -> Array[Array]:
 		var have: int = inventory.count_id(id)
 		lines.append([carried_format % [have, recipe.inputs[id], HudText.item_name(id, locale)], have < recipe.inputs[id]])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
-		var carried: int = inventory.count_tag(tag)
+		var carried: int = inventory.count_tag(tag, true)
 		lines.append([carried_format % [carried, recipe.input_tags[tag], text.tag_name(tag, locale)], carried < recipe.input_tags[tag]])
 	for capability: DataEnums.Capability in recipe.tools:
 		lines.append([text.line(&"needs_tool", locale) % text.tool_phrase(capability, locale), inventory.capability_slot(capability) < 0])

@@ -192,7 +192,7 @@ const ROOF_BAND_ROWS: int = 16
 const RIDGE_SAG_PX: int = 2
 ## The structures' dark tones: the back wall and the outline, never the thatch.
 const DARK_TONES: PackedStringArray = ["222034", "45283c", "323c39"]
-## The hut-shade rows of decals/shade.png (TerrainView.HUT_SHADE_ROW): one corner set per depth band.
+## The hut-shade rows of decals/shade.png (TerrainPaint.HUT_SHADE_ROW): one corner set per depth band.
 const HUT_SHADE_ROW: int = 5
 const SHADE_SOURCE: int = 1
 

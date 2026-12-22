@@ -377,7 +377,7 @@ func test_island_four_deals_two_of_the_reef_the_lighthouse_and_the_rocky_key() -
 
 func test_the_stony_beach_is_drawn_as_shingle() -> void:
 	var built: IslandLayout = _island(3).built
-	var drawn: GridTerrain = TerrainView.drawn_grid(built.terrain, CHAIN)
+	var drawn: GridTerrain = TerrainPaint.drawn_grid(built.terrain, CHAIN)
 	assert_ne(drawn, built.terrain, "a drawing of its own")
 	var beach: int = 0
 	for cell: Vector2i in built.terrain.cells:
@@ -390,8 +390,8 @@ func test_the_stony_beach_is_drawn_as_shingle() -> void:
 	assert_gt(beach, 0)
 	assert_eq(built.terrain.terrain_at(built.landing_cells()[0]), T.BEACH, "the simulation still lands on beach")
 	var reef: IslandLayout = IslandGenerator.generate(1, INDEX, catalog.get_entry(&"chains", &"reef_traps") as ChainData).built
-	assert_eq(TerrainView.drawn_grid(reef.terrain, &"reef_traps"), reef.terrain, "a reef's sand stays sand")
-	assert_eq(TerrainView.drawn_grid(reef.terrain, &"no_such_chain"), reef.terrain, "and a handmade island's")
+	assert_eq(TerrainPaint.drawn_grid(reef.terrain, &"reef_traps"), reef.terrain, "a reef's sand stays sand")
+	assert_eq(TerrainPaint.drawn_grid(reef.terrain, &"no_such_chain"), reef.terrain, "and a handmade island's")
 
 
 func test_rock_shingle_and_cliff_meet_without_a_seam() -> void:

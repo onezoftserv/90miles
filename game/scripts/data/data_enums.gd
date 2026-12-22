@@ -105,6 +105,8 @@ enum ItemTag {
 	TINDER,
 	MEAT,
 	SECRET,
+	## la-sal: a raw catch salt keeps (fish, lobster, crab).
+	CATCH,
 }
 
 enum Capability {

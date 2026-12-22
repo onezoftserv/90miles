@@ -183,9 +183,12 @@ static func apply_now(effect: EffectData, actor: PlayerBody, target: PlayerBody)
 		EffectData.Kind.REVIVE:
 			subject.meters.revive()
 		EffectData.Kind.GIVE_ITEM:
-			subject.inventory.add(effect.ref_id, effect.count)
+			# lo-tuyo: what has no room is laid at the subject's feet, as an item's remainder is.
+			var short: int = effect.count - subject.inventory.add(effect.ref_id, effect.count)
+			if short > 0:
+				subject.inventory.overflowed.emit(effect.ref_id, short)
 		EffectData.Kind.TAKE_ITEM:
-			subject.inventory.remove_id(effect.ref_id, effect.count)
+			subject.inventory.remove_id(effect.ref_id, effect.count, effect.sound_only)
 		EffectData.Kind.TAKE_ITEMS_WITH_CAPABILITY:
 			for player: PlayerBody in _players_hit(effect, subject):
 				player.inventory.take_capability(effect.capability, DataEnums.ItemTag.KEEPSAKE)

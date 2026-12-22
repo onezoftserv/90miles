@@ -30,12 +30,13 @@ const PARTY_CHECK_S: float = 1.0
 ## tuning-pass-1: the harvest holds (CraftingTuning.harvest_hold_s).
 const HARVEST_TUNING: CraftingTuning = preload("res://resources/crafting_tuning.tres")
 
-## The island to build. Setting it rebuilds the terrain, bounds and lists below, so set it before
+## The island to build. Setting it renews the terrain, bounds and lists below, so set it before
 ## the island enters the tree.
 @export var layout: IslandLayoutData = preload("res://resources/islands/sandbar.tres"):
 	set(value):
 		layout = value
-		_rebuild()
+		_built = null
+		_terrain = null
 
 ## Off only in tests that count pick-ups or inventories; the run keeps its crabs, gulls and shark.
 var with_creatures: bool = true
@@ -43,15 +44,30 @@ var with_creatures: bool = true
 ## and adds to its creatures (la-travesia "The ramp"). The island keeper sets it before the island
 ## enters the tree; the first island keeps 1.
 var journey_index: int = 1
-var built: IslandLayout = IslandLayout.build(layout)
-var terrain: GridTerrain = built.terrain
+## The layout as read (IslandLayout), on the first ask for it, so an island given its layout never reads
+## the default one too, and one whose preparation read it takes that reading (el-desembarco-ligero).
+var built: IslandLayout:
+	get:
+		if _built == null:
+			_built = IslandSource.take_built(layout)
+		return _built
+## The ground the players read: the built terrain, then the tide's (furnish).
+var terrain: GridTerrain:
+	get:
+		return _terrain if _terrain != null else built.terrain
+	set(value):
+		_terrain = value
 ## The game's one sky's climate (weather-daynight); the session and the bodies read it.
 var climate: ClimateState = WeatherManager.sky.climate
 ## The island in pixels: the run camera stays inside it.
-var bounds: Rect2i = Rect2i(Vector2i.ZERO, built.size * IslandLayout.TILE)
+var bounds: Rect2i:
+	get:
+		return Rect2i(Vector2i.ZERO, built.size * IslandLayout.TILE)
 ## The palms in layout order, the same on every peer.
 var palms: Array[Palm] = []
 
+var _built: IslandLayout = null
+var _terrain: GridTerrain = null
 var _session: CoopSession
 var _weather_id: StringName = &""
 ## Host: each placed pick-up's spec and its node (null, or freed, once taken).
@@ -67,13 +83,6 @@ var _party_clock: Timer = null
 var _first_laying: bool = true
 ## el-ciclon, host: rafts the hurricane smashed on this island.
 var smashed_count: int = 0
-
-
-# The member initialisers above build the default layout; this is the same reading for another one.
-func _rebuild() -> void:
-	built = IslandLayout.build(layout)
-	terrain = built.terrain
-	bounds = Rect2i(Vector2i.ZERO, built.size * IslandLayout.TILE)
 
 
 func _ready() -> void:
@@ -512,7 +521,7 @@ func _place_creatures() -> void:
 	_session.add_child(spawner)
 	spawner.stage = Journey.stage(journey_index)
 	spawner.journey_index = journey_index
-	spawner.setup(_session, layout)
+	spawner.setup(_session, layout, null, built)
 	spawner.start()
 
 
@@ -547,6 +556,10 @@ func _on_route_started(route_id: StringName, _peer_ids: Array[int]) -> void:
 	var raft := _session.get_node_or_null(NodePath(RAFT_NAME))
 	if raft is Raft:
 		(raft as Raft).end_job()
+		# lo-pesao: one heavy find beside the raft crosses with it (a drum its job gave back too).
+		var heavy := HeavyLoads.of(_session)
+		if heavy != null:
+			heavy.load_cargo(raft as Raft)
 		# el-cajon: the locker's stacks cross with the raft (the island keeper holds them at sea).
 		# fogon-a-bordo: the stove and its pot cross too (IslandRoutes read them as the route started).
 		var cargo: Array[InventorySlot] = (raft as Raft).unload_for_crossing()
@@ -742,6 +755,17 @@ func _grow_party(players: int) -> void:
 # tuning-pass-1 "Harvest holds": the hold of a pick-up, from its set and item (CraftingTuning).
 static func _harvest_hold(spec: Dictionary) -> float:
 	return HARVEST_TUNING.harvest_hold(spec.get("group", &""), spec["item_id"])
+
+
+## Host, los-otros-balseros: the pick-ups the island itself laid that still lie there (what a player put
+## down, a kill's loot and a rule's finds are not among them).
+func laid_pickups() -> Array[WorldItem]:
+	var lying: Array[WorldItem] = []
+	for entry: Dictionary in _placed:
+		var node: Variant = entry["node"]
+		if is_instance_valid(node) and node is WorldItem and not (node as WorldItem).is_queued_for_deletion():
+			lying.append(node as WorldItem)
+	return lying
 
 
 func _on_party_check() -> void:

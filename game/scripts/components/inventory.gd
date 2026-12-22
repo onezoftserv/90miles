@@ -5,8 +5,8 @@ extends Node
 ## what `from_net` hands them. Items with more than 1 durability do not stack.
 
 signal changed
-## remainder-drop: `count` of `item_id` had no room when it arrived as a remainder (the weight or
-## the slots). Whoever owns the inventory decides where it goes; the body lays it at its feet.
+## remainder-drop: `count` of `item_id` had no room when it arrived as a remainder or from an item's
+## use (the weight or the slots). Whoever owns the inventory decides where it goes; the body lays it at its feet.
 signal overflowed(item_id: StringName, count: int)
 
 ## jaba-amarra: a replicated bundle is read up to this many stacks, whatever a message says.
@@ -336,29 +336,31 @@ func take_from_slot(index: int, count: int) -> int:
 	return taken
 
 
-func count_id(id: StringName) -> int:
+## How many units of `id` are carried; `sound_only` leaves out the food gone podrido (la-sal).
+func count_id(id: StringName, sound_only: bool = false) -> int:
 	var total: int = 0
 	for slot: InventorySlot in slots:
-		if slot.item_id == id:
+		if slot.item_id == id and not (sound_only and _rotten(slot)):
 			total += slot.count
 	return total
 
 
-func count_tag(tag: DataEnums.ItemTag) -> int:
+func count_tag(tag: DataEnums.ItemTag, sound_only: bool = false) -> int:
 	var total: int = 0
 	for slot: InventorySlot in slots:
-		if not slot.is_empty() and _has_tag(slot.item_id, tag):
+		if not slot.is_empty() and _has_tag(slot.item_id, tag) and not (sound_only and _rotten(slot)):
 			total += slot.count
 	return total
 
 
-## Removes `count` of `id` (all or nothing). Returns whether it did.
-func remove_id(id: StringName, count: int = 1) -> bool:
-	if count_id(id) < count:
+## Removes `count` of `id` (all or nothing), never from a podrido stack with `sound_only`. Returns
+## whether it did.
+func remove_id(id: StringName, count: int = 1, sound_only: bool = false) -> bool:
+	if count_id(id, sound_only) < count:
 		return false
 	var left: int = count
 	for slot: InventorySlot in slots:
-		if slot.item_id != id or left <= 0:
+		if slot.item_id != id or left <= 0 or (sound_only and _rotten(slot)):
 			continue
 		var taken: int = mini(slot.count, left)
 		slot.count -= taken
@@ -369,10 +371,13 @@ func remove_id(id: StringName, count: int = 1) -> bool:
 	return true
 
 
-## Removes up to `count` items with `tag`; returns the ids taken, one entry per unit.
-func take_tag(tag: DataEnums.ItemTag, count: int) -> Array[StringName]:
+## Removes up to `count` items with `tag`, never from a podrido stack with `sound_only`; returns the
+## ids taken, one entry per unit.
+func take_tag(tag: DataEnums.ItemTag, count: int, sound_only: bool = false) -> Array[StringName]:
 	var taken: Array[StringName] = []
 	for slot: InventorySlot in slots:
+		if sound_only and _rotten(slot):
+			continue
 		while taken.size() < count and not slot.is_empty() and _has_tag(slot.item_id, tag):
 			taken.append(slot.item_id)
 			slot.count -= 1
@@ -644,6 +649,11 @@ func held_food() -> StringName:
 		if not slot.is_empty() and _has_tag(slot.item_id, DataEnums.ItemTag.FOOD):
 			return slot.item_id
 	return &""
+
+
+# la-sal: whether `slot` holds food gone podrido.
+func _rotten(slot: InventorySlot) -> bool:
+	return not slot.is_empty() and Spoilage.state(item_for(slot.item_id), slot) == Spoilage.State.PODRIDO
 
 
 func _has_tag(id: StringName, tag: DataEnums.ItemTag) -> bool:

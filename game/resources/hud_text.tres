@@ -94,6 +94,7 @@ prompt_verbs = Dictionary[StringName, PackedStringArray]({
 &"grab": PackedStringArray("Agarrar", "Grab"),
 &"grab_cooler": PackedStringArray("Agarrar", "Grab"),
 &"rob_boat": PackedStringArray("Registrar", "Search"),
+&"rob_balseros": PackedStringArray("Robarles", "Steal"),
 &"brace": PackedStringArray("Agarrarse", "Hold on"),
 &"cast_line": PackedStringArray("Echar", "Pay out"),
 &"reel_line": PackedStringArray("Recoger", "Reel in"),
@@ -243,6 +244,7 @@ prompt_labels = Dictionary[StringName, PackedStringArray]({
 &"grab": PackedStringArray("el tablón", "the plank"),
 &"grab_cooler": PackedStringArray("la nevera", "the cooler"),
 &"rob_boat": PackedStringArray("la lancha de la guardia", "the guard's boat"),
+&"rob_balseros": PackedStringArray("lo que tienen", "what they have"),
 &"brace": PackedStringArray("a las amarras", "to the lashings"),
 &"cast_line": PackedStringArray("el cordel por la popa", "the line astern"),
 &"reel_line": PackedStringArray("el cordel", "the line"),
@@ -312,7 +314,8 @@ tag_names = Dictionary[int, PackedStringArray]({
 11: PackedStringArray("Medicina", "Medicine"),
 12: PackedStringArray("Algo raro", "Something odd"),
 13: PackedStringArray("Yesca", "Tinder"),
-14: PackedStringArray("Carne", "Meat")
+14: PackedStringArray("Carne", "Meat"),
+16: PackedStringArray("Pesca cruda", "Raw catch")
 })
 tool_phrases = Dictionary[int, PackedStringArray]({
 1: PackedStringArray("abrir el coco", "open the coconut"),
@@ -346,6 +349,7 @@ tool_phrases = Dictionary[int, PackedStringArray]({
 refusals = Dictionary[StringName, PackedStringArray]({
 &"at_sea": PackedStringArray("En plena travesía no se puede.", "Not in the middle of the crossing."),
 &"condition": PackedStringArray("Te falta con qué %s.", "You need something to %s."),
+&"rotten_catch": PackedStringArray("Eso ya 'tá podrío. Ni la sal lo salva.", "That's gone rotten. Not even salt saves it."),
 &"need_fire": PackedStringArray("Hace falta un fuego al lado.", "You need a fire close by."),
 &"down": PackedStringArray("'Tás en el suelo.", "You're down."),
 &"empty": PackedStringArray("No tienes na' ahí.", "There's nothing there."),

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="SetPieceData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/set_piece_data.gd" id="1_piece"]
+
+[resource]
+script = ExtResource("1_piece")
+description_es = "Otra balsa llegó primero. Son dos o tres, acampados junto a una mata, con lo suyo amontonado al la'o. Compiten por los cocos y los palos: se les puede cambiar, ayudar o robar."
+description_en = "Another raft got here first. Two or three people camped by a palm with their things piled beside them. They compete for the coconuts and the driftwood: trade with them, help them or rob them."
+min_island = 2
+chance = 0.5
+once_per_run = false
+id = &"balseros_camp"
+name_es = "Los otros balseros"
+name_en = "The other balseros"

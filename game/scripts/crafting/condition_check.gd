@@ -116,7 +116,7 @@ static func _evaluate(condition: ConditionData, actor: PlayerBody, party: Array[
 		K.NPC_IN_PARTY:
 			return _companion_with(actor, condition.ref_id)
 		K.HAS_ITEM:
-			return inventory.count_id(condition.ref_id) >= maxi(roundi(condition.amount), 1)
+			return inventory.count_id(condition.ref_id, condition.sound_only) >= maxi(roundi(condition.amount), 1)
 		K.HAS_ITEM_TAG:
 			return inventory.count_tag(condition.item_tag) >= maxi(roundi(condition.amount), 1)
 		K.HAS_CAPABILITY:

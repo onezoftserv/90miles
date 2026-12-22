@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BalserosData" format=3]
+
+[ext_resource type="Script" path="res://scripts/npc/balseros_data.gd" id="1_balseros"]
+
+[resource]
+script = ExtResource("1_balseros")
+piece_id = &"balseros_camp"
+always_variants = Array[StringName]([&"caserio"])
+crew_size = Vector2i(2, 3)
+mate_looks = Array[StringName]([&"balsero_gorra", &"balsero_flaco", &"balsera_trenza", &"balsera_rubia", &"balsero_viejo"])
+gather_items = Array[StringName]([&"coco", &"driftwood"])
+robbed_flag = &"balseros_robados"

@@ -63,3 +63,28 @@ func test_solo_a_remainder_that_fits_stays_in_the_bag() -> void:
 	await wait_process_frames(2)
 	assert_eq(body.inventory.count_id(&"caldero"), 1)
 	assert_eq(_lying(session, &"caldero"), 0)
+
+
+# lo-tuyo: what an item's use gives is never lost to a full bag.
+func test_solo_a_kit_taken_apart_with_a_full_bag_leaves_every_piece() -> void:
+	var body: PlayerBody = await _solo_body()
+	var session := CoopSession.of(body)
+	for slot: InventorySlot in body.inventory.slots:
+		slot.clear()
+	assert_eq(body.inventory.add(&"rain_catcher_kit", 1), 1)
+	for i: int in body.inventory.slots.size() - 1:
+		body.inventory.add(&"knife", 1)
+	var kit := GameState.content.get_entry(&"items", &"rain_catcher_kit") as ItemData
+	var gives: Dictionary[StringName, int] = {}
+	var apart: int = -1
+	for index: int in kit.uses.size():
+		for effect: EffectData in kit.uses[index].effects:
+			if effect.kind == EffectData.Kind.GIVE_ITEM:
+				apart = index
+				gives[effect.ref_id] = gives.get(effect.ref_id, 0) + effect.count
+	assert_gt(gives.size(), 1, "the tarp and the sticks")
+	assert_true(ItemUser.use(body, 0, apart))
+	await wait_process_frames(2)
+	assert_eq(body.inventory.count_id(&"rain_catcher_kit"), 0)
+	for id: StringName in gives:
+		assert_eq(body.inventory.count_id(id) + _lying(session, id), gives[id], "%s: carried or at the feet" % id)

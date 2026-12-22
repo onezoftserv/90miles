@@ -4,7 +4,9 @@ extends Node
 ##   godot --headless --fixed-fps 60 --path game res://tests/manual/perf_probe.tscn -- \
 ##       [--seed=1] [--islands=coast_cay,reef_traps:5,...] [--frames=600] [--party=1] [--hour=12] [--top=12]
 ## A stop is a chain id with an optional island number (default 3). Each prints a "PERF frame ..."
-## line (wall ms: mean, median, 99th percentile, worst; nodes), then the dearest scripts by the
+## line (wall ms: mean, median, 99th percentile, worst; the landing's own call and the worst frame after
+## it, the island having been prepared ahead as a run does; nodes), the worst frame while a day runs by
+## (the tide's turns), then the dearest scripts by the
 ## time of their _process and _physics_process ("PERF script ..."), timed by calling them by hand.
 ## Times are of the machine that runs it: compare two builds on one machine, never two machines.
 
@@ -53,6 +55,8 @@ func _main() -> void:
 	await _wait(30)
 	for stop: String in stops:
 		var parts: PackedStringArray = stop.split(":")
+		IslandSource.prepare(StringName(parts[0]), int(parts[1]) if parts.size() > 1 else 3, run_seed)
+		IslandSource.settle()
 		var began: int = Time.get_ticks_usec()
 		shell.travel.call(&"_relocate", StringName(parts[0]), int(parts[1]) if parts.size() > 1 else 3)
 		var travel_ms: float = (Time.get_ticks_usec() - began) / 1000.0
@@ -94,6 +98,7 @@ func _stop(stop: String, travel_ms: float, worst_in: float, shell: GameShell) ->
 	print("PERF frame %-18s island=%s mean=%.2f p50=%.2f p99=%.2f max=%.2f travel=%.0f first=%.0f nodes=%d flow=%d" % [
 		stop, shell.travel.current_id if &"current_id" in shell.travel else "", total / walls.size(), walls[walls.size() / 2], walls[int(walls.size() * 0.99)],
 		walls[walls.size() - 1], travel_ms, worst_in, get_tree().get_node_count(), shell.flow])
+	await _tide(stop)
 	var cost: Dictionary[String, PackedFloat64Array] = {}
 	var rounds: int = 60
 	for i: int in rounds:
@@ -108,6 +113,18 @@ func _stop(stop: String, travel_ms: float, worst_in: float, shell: GameShell) ->
 	for what: String in names.slice(0, top):
 		print("PERF script %-18s %-58s ms/frame=%.3f worst=%.2f nodes=%d" % [
 			stop, what, cost[what][0] / 1000.0 / rounds, cost[what][2] / 1000.0, roundi(cost[what][1] / rounds)])
+
+
+# The worst frame while the clock runs through a day's tide turns, an hour or so at a time.
+func _tide(stop: String) -> void:
+	var worst: float = 0.0
+	for i: int in 45:
+		WeatherManager.sky.advance(17.0)
+		for k: int in 4:
+			var began: int = Time.get_ticks_usec()
+			await get_tree().process_frame
+			worst = maxf(worst, (Time.get_ticks_usec() - began) / 1000.0)
+	print("PERF day    %-18s worst frame=%.0f ms" % [stop, worst])
 
 
 # Calls every scripted node's processing once by hand, one more simulated step, timing each.

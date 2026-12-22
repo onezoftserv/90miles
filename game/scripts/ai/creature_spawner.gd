@@ -66,15 +66,23 @@ var _own_streams: Dictionary[StringName, RandomNumberGenerator] = {}
 var _own_missed: Dictionary[String, bool] = {}
 ## la-moto: the dice of the patrols that name their own stream, by that name.
 var _patrol_streams: Dictionary[StringName, RandomNumberGenerator] = {}
+# el-desembarco-ligero: the cells a creature may spawn on, in the grid's order, with each one's terrain
+# (as a bit) and tiles from land. They read only the island as built, which never changes, and every
+# rule asks for some of them at every phase.
+var _spot_cells: Array[Vector2i] = []
+var _spot_kinds: PackedInt32Array = []
+var _spot_near: PackedInt32Array = []
 
 
-## Reads the island. Nothing spawns until `spawn_permanent` or `start`.
-func setup(for_session: CoopSession, layout_data: IslandLayoutData, catalog: ContentCatalog = null) -> void:
+## Reads the island. Nothing spawns until `spawn_permanent` or `start`. `as_built`: the island's own
+## reading of the layout, when the caller has it (the spawner only reads it).
+func setup(for_session: CoopSession, layout_data: IslandLayoutData, catalog: ContentCatalog = null, as_built: IslandLayout = null) -> void:
 	session = for_session
 	layout = layout_data
 	_catalog = catalog if catalog != null else GameState.content
 	session.creature_catalog = _catalog
-	built = IslandLayout.build(layout)
+	built = as_built if as_built != null else IslandLayout.build(layout)
+	_spot_cells.clear()
 	nav = CreatureNav.build(built.terrain, built.size)
 	world.terrain = built.terrain
 	world.nav = nav
@@ -438,23 +446,45 @@ func _beach_spots(group: PackedVector2Array, count: int) -> Array[Vector2]:
 
 
 func _offshore_spots(data: CreatureData, rule: CreatureSpawnRuleData, count: int, dice: RandomNumberGenerator) -> Array[Vector2]:
-	var margin: int = maxi(rule.min_shore_distance_tiles, data.keep_off_shore_tiles)
-	var cells: Array[Vector2i] = []
-	for cell: Vector2i in built.terrain.cells:
-		var near: int = nav.land_distance(cell)
-		var kind: DataEnums.Terrain = built.terrain.cells[cell]
-		if not rule.terrain.has(kind) or near < margin or near > OFFSHORE_MAX_TILES:
-			continue
-		# el-hoyo-azul: water shut in by land (the blue hole) is no one's sea: nothing is spawned there.
-		if TerrainQuery.is_water(kind) and not nav.open_sea(cell):
-			continue
-		cells.append(cell)
+	var cells: Array[Vector2i] = _cells_for(rule.terrain, maxi(rule.min_shore_distance_tiles, data.keep_off_shore_tiles))
 	var picked: Array[Vector2] = []
 	if rule.group_radius_tiles > 0.0 and not cells.is_empty() and count > 0:
 		return _school_spots(cells, count, rule.group_radius_tiles, dice)
 	for i: int in mini(count, cells.size()):
 		picked.append(CreatureNav.center_of(cells.pop_at(dice.randi_range(0, cells.size() - 1))))
 	return picked
+
+
+# The cells of `kinds` at least `margin` tiles from land and within OFFSHORE_MAX_TILES of it, in the
+# grid's order: the caller's own list, to draw from.
+func _cells_for(kinds: Array[DataEnums.Terrain], margin: int) -> Array[Vector2i]:
+	if _spot_cells.is_empty():
+		_read_spots()
+	var wanted: int = 0
+	for kind: DataEnums.Terrain in kinds:
+		wanted |= 1 << kind
+	var found: Array[Vector2i] = []
+	for i: int in _spot_cells.size():
+		if wanted & _spot_kinds[i] != 0 and _spot_near[i] >= margin:
+			found.append(_spot_cells[i])
+	return found
+
+
+# Every cell a rule could spawn on: within OFFSHORE_MAX_TILES of land, and el-hoyo-azul: no water shut
+# in by land (the blue hole), which is no one's sea.
+func _read_spots() -> void:
+	_spot_kinds.clear()
+	_spot_near.clear()
+	for cell: Vector2i in built.terrain.cells:
+		var near: int = nav.land_distance(cell)
+		if near > OFFSHORE_MAX_TILES:
+			continue
+		var kind: DataEnums.Terrain = built.terrain.cells[cell]
+		if TerrainQuery.is_water(kind) and not nav.open_sea(cell):
+			continue
+		_spot_cells.append(cell)
+		_spot_kinds.append(1 << kind)
+		_spot_near.append(near)
 
 
 # las-picuas: a school: one cell drawn from `cells`, then the rest drawn from the cells within

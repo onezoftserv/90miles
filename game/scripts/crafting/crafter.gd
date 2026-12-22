@@ -97,14 +97,14 @@ func is_crafting() -> bool:
 	return _recipe != null or _site != null
 
 
-## Whether the player carries every input and tool of `recipe`.
+## Whether the player carries every input and tool of `recipe`; podrido food is no input by tag (la-sal).
 func can_craft(recipe: RecipeData) -> bool:
 	var inventory := body.inventory
 	for id: StringName in recipe.inputs:
 		if inventory.count_id(id) < recipe.inputs[id]:
 			return false
 	for tag: DataEnums.ItemTag in recipe.input_tags:
-		if inventory.count_tag(tag) < recipe.input_tags[tag]:
+		if inventory.count_tag(tag, true) < recipe.input_tags[tag]:
 			return false
 	for capability: DataEnums.Capability in recipe.tools:
 		if inventory.capability_slot(capability) < 0:
@@ -234,7 +234,7 @@ func make_on_ground(spot: Vector2) -> Node2D:
 	for id: StringName in recipe.inputs:
 		inventory.remove_id(id, recipe.inputs[id])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
-		inventory.take_tag(tag, recipe.input_tags[tag])
+		inventory.take_tag(tag, recipe.input_tags[tag], true)
 	for capability: DataEnums.Capability in recipe.tools:
 		for i: int in recipe.tool_wear:
 			inventory.spend_use(inventory.capability_slot(capability))
@@ -413,7 +413,7 @@ func _finish(recipe: RecipeData) -> bool:
 	for id: StringName in recipe.inputs:
 		inventory.remove_id(id, recipe.inputs[id])
 	for tag: DataEnums.ItemTag in recipe.input_tags:
-		inventory.take_tag(tag, recipe.input_tags[tag])
+		inventory.take_tag(tag, recipe.input_tags[tag], true)
 	for capability: DataEnums.Capability in recipe.tools:
 		for i: int in recipe.tool_wear:
 			inventory.spend_use(inventory.capability_slot(capability))
