@@ -16,7 +16,8 @@ const VIEW: Vector2 = Vector2(640.0, 360.0)
 ## The strip under the HUD's objective row, where the hint and the short lines go.
 const LINE_RECT: Rect2 = Rect2(170.0, 45.0, 300.0, 12.0)
 ## letra-clara: the HUD's clock, journey and objective rows end above this; windows below it that
-## lie on the strip push the line down, LINE_GAP_PX under them.
+## lie on the strip push the line down, LINE_GAP_PX under them. el-sueno-que-paga: so does a window
+## beside those rows that reaches down past them (the meters, for a line wide enough to touch them).
 const HUD_ROWS_END_Y: float = 42.0
 const LINE_GAP_PX: float = 2.0
 const TEXT_COLOR: Color = Color(1.0, 0.93, 0.87)
@@ -115,7 +116,7 @@ func _place_line() -> void:
 			for i: int in 4:
 				var moved: bool = false
 				for blocker: Rect2 in windows:
-					if blocker.intersects(rect) and blocker.position.y > HUD_ROWS_END_Y:
+					if blocker.intersects(rect) and blocker.end.y > HUD_ROWS_END_Y:
 						rect.position.y = blocker.end.y + LINE_GAP_PX
 						moved = true
 				if not moved:

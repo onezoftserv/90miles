@@ -190,7 +190,7 @@ func test_the_hint_shows_only_where_a_rest_is_possible() -> void:
 	_stand_on(SUN)
 	assert_eq(keeper.hint_text(), "")
 	var fire := _night_by_a_fire()
-	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir")
+	assert_eq(keeper.hint_text(), "[R] Acostarte a dormir (5 h y descansas)")
 	fire.remove_from_group(PlayerBody.FIRE_GROUP)
 	assert_eq(keeper.hint_text(), "")
 

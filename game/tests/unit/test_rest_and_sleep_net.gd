@@ -118,6 +118,9 @@ func test_a_client_moving_wakes_only_itself() -> void:
 	assert_eq(hosts.state_of(1), S.SLEEP, "the host's player sleeps on")
 	assert_true(await wait_until(func() -> bool: return rates.back() == 1.0, TIMEOUT_S), "but the night is back to its pace")
 	assert_true(await wait_until(func() -> bool: return clients.count_text() == "1 de 2 durmiendo", TIMEOUT_S))
+	# el-sueno-que-paga: the client knows how much of the night it slept, as the host counted it.
+	assert_gt(hosts.slept_s(peer), 0.0)
+	assert_almost_eq(clients.night_slept_s(), hosts.slept_s(peer), 0.001)
 
 
 ## la-espera: by day beside a raft that waits for the dark, one resting does not hurry the other.

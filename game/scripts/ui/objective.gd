@@ -144,12 +144,15 @@ static func launch_waits(session: CoopSession) -> bool:
 ## la-espera: whether the raft of `session`'s island is built and its launch must wait for the dark:
 ## the row reads WAIT_DARK then, and the RestKeeper lets the party wait lying down.
 static func raft_waits(session: CoopSession) -> bool:
+	return raft_built(session) and launch_waits(session)
+
+
+## Whether the raft of `session`'s island is built.
+static func raft_built(session: CoopSession) -> bool:
 	if session == null or not is_instance_valid(session):
 		return false
 	var site := session.get_node_or_null(RAFT_SITE_NAME) as BuildSite
-	if not session.get_node_or_null(RAFT_NAME) is Raft and (site == null or not site.built):
-		return false
-	return launch_waits(session)
+	return session.get_node_or_null(RAFT_NAME) is Raft or (site != null and site.built)
 
 
 ## Where the raft launches from: the built raft, else the level's site.
