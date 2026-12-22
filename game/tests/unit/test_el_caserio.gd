@@ -333,7 +333,9 @@ func test_the_well_and_the_dock() -> void:
 	var looks := DecorArtData.standard()
 	for id: StringName in [&"pozo_oxidado", &"muelle"]:
 		var look: DecorLook = looks.look_for(id, built.terrain.terrain_at(decor[id]))
-		assert_true(look != null and look.upright and look.texture != null, "%s is drawn upright" % id)
+		assert_true(look != null and look.texture != null, "%s is drawn" % id)
+		# las-cosas-del-caserio: the dock is a wreck lying over the water.
+		assert_eq(look.upright, id != &"muelle", "%s stands, the dock lies flat" % id)
 
 
 func test_the_coast_matches_the_standards() -> void:

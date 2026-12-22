@@ -221,3 +221,9 @@ Author: 90 Millas
 Licence: All rights reserved (see LICENSE)
 Source: 90 Millas (own work)
 Files: faro_apagado.png (32x80: faro.png repainted by hand: panes out, paint gone, rust, creeper up the west side, the door ajar) and casa_farero_cerrada.png (48x48: casa_farero.png repainted by hand: boards over the windows, a black bow on the door, tiles gone, weeds), in master palette colours; the builder rims each frame
+
+Work: 90 Millas fishing village things hand work (las-cosas-del-caserio)
+Author: 90 Millas
+Licence: All rights reserved (see LICENSE)
+Source: 90 Millas (own work)
+Files: casa_pescador_azul.png (the village's north house, 48x48: casa_pescador.png repainted by hand: blue planks, a string of fish and an oar in the shed, a starfish on the corner), casa_pescador_guano.png (the south house, 48x48: the same house repainted by hand: salmon planks under a roof of palm thatch, washing in the shed, a tyre by the corner), muelle_pescadores.png (the wrecked dock, 80x24: posts, two beams and the planks that are left, a rope on one post and a tyre on the side), boda_arco.png (the wedding's arch, 48x48: two posts, palm leaves, flowers and a string of bottle caps), boda_mesa.png (32x24: a white cloth, the cake, rum, a beer and glasses), boda_radio.png (16x24: a radio cassette player on a crate), cola_cosas.png (four 16x16 frames: a blue jug, a bucket, a checked bag of bottles, a stone with a straw hat) and cola_lista.png (16x24: the queue's list on a stick), in master palette colours; the builder rims each frame
