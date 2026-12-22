@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/data/route_data.gd" id="1_route"]
 [ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="2_condition"]
+[ext_resource type="Script" path="res://scripts/audio/place_voice.gd" id="v_voice"]
 
 [sub_resource type="Resource" id="Resource_dawn"]
 script = ExtResource("2_condition")
@@ -28,6 +29,12 @@ scope = 4
 meter = 4
 amount = 75.0
 
+[sub_resource type="Resource" id="Resource_voice"]
+script = ExtResource("v_voice")
+sound_id = &"dolphin_talk"
+gap_min_s = 4.0
+gap_max_s = 9.0
+
 [resource]
 script = ExtResource("1_route")
 description_es = "Los delfines pasan pegaditos a la orilla al amanecer, si el día 'tá claro. Quien tenga fuerza pa' nadar se va con ellos; dentro del grupo no se acerca un tiburón. Si te coge el sol, a esperar a mañana."
@@ -50,6 +57,8 @@ duration_s = Vector2(60, 60)
 shark_multiplier = 0.0
 riders_swim = true
 swim_drain_multiplier = 0.2
+launch_sound_id = &"dolphin_chatter"
+ride_voice = SubResource("Resource_voice")
 id = &"dolphins"
 name_es = "Detrás de los delfines"
 name_en = "Follow the dolphins"

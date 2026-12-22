@@ -131,6 +131,7 @@ static func _validate_type(catalog: ContentCatalog, type: StringName) -> PackedS
 		errors.append_array(_check_pry(where, data))
 		errors.append_array(check_sunken_vault(where, data))
 		errors.append_array(_check_dives(where, data))
+		errors.append_array(_check_route_sounds(where, data))
 		errors.append_array(check_sign_reads(where, data))
 		errors.append_array(check_sign_talk(catalog, where, data))
 		errors.append_array(check_perch_lines(where, data))
@@ -450,6 +451,19 @@ static func _check_radio(where: String, data: ContentData) -> PackedStringArray:
 	return errors
 
 
+# la-balsa-suena: the sounds a route names are in the sound bank, and its voice under way is sound.
+static func _check_route_sounds(where: String, data: ContentData) -> PackedStringArray:
+	var errors: PackedStringArray = []
+	var route := data as RouteData
+	if route == null:
+		return errors
+	errors.append_array(_check_voice(where, route.ride_voice))
+	for sound: StringName in [route.launch_sound_id, route.hit_sound_id, route.paddle_sound_id, route.deck_step_id] as Array[StringName]:
+		if not sound.is_empty() and not _sound_in_bank(sound):
+			errors.append("%s: its sound %s is not in the sound bank" % [where, sound])
+	return errors
+
+
 # cada-cayo-suena: the voice of a POI or a set piece is sound and its sound is in the sound bank.
 static func _check_voice(where: String, voice: PlaceVoice) -> PackedStringArray:
 	var errors: PackedStringArray = []
@@ -492,7 +506,7 @@ static func _check_generator(catalog: ContentCatalog, where: String, data: Conte
 		errors.append("%s: its generator lights %s, which is not a POI" % [where, generator.light_poi_id])
 	errors.append_array(_check_generator_words(where, generator))
 	# el-generador-suena: a sound it names is in the sound bank.
-	for sound: StringName in [generator.hum_id, generator.cough_id]:
+	for sound: StringName in [generator.hum_id, generator.cough_id, generator.started_id]:
 		if not sound.is_empty() and not _sound_in_bank(sound):
 			errors.append("%s: its generator's sound %s is not in the sound bank" % [where, sound])
 	if generator.outage_piece_id.is_empty():

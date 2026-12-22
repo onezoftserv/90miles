@@ -76,6 +76,8 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 @export var mast_crackle_s: float = 1.1
 @export var bolt_splash_id: StringName = &"big_splash"
 @export var bolt_splash_db: float = -4.0
+## lo-que-trae-la-mar: and the sea hisses where it went in.
+@export var bolt_hiss_id: StringName = &"stove_hiss"
 
 @export_group("People")
 ## el-griterio: a boatman's motor fixed (BoatmanKeeper.fixed_of turning true): it catches.
@@ -88,6 +90,9 @@ const STANDARD_PATH: String = "res://resources/creature_sounds.tres"
 ## This peer's own trade taken (a deal or a gift), and refused. Its panel, so not placed.
 @export var trade_done_id: StringName = &"trade_done"
 @export var trade_refused_id: StringName = &"refuse"
+
+## la-candela-y-el-ciclon: a generator's cough as it stops, runs dry or is cut, against its cough as it catches.
+@export var cough_stop_pitch: float = 0.72
 
 @export_group("Tide")
 ## el-repunte: the island's tide turning on this peer (TideKeeper.low): coming in, and going out.

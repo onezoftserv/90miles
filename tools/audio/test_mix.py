@@ -61,6 +61,13 @@ class MixTest(unittest.TestCase):
         self.assertIn("volume_db = -10.0\n", fixed.split('id = &"b"')[1], "b moves to -16 - (-6)")
         self.assertEqual(mix.measure(MIX, fixed, self.game)[1], [])
 
+    def test_a_sound_with_more_takes_is_moved_too(self):
+        """la-balsa-suena: a list of takes stands between an entry's stream and its volume."""
+        _write_wav(self.game / "b2.wav", 0.5)
+        bank = BANK.replace('stream = ExtResource("2")\n', 'stream = ExtResource("2")\ntakes = Array[AudioStream]([ExtResource("3")])\n')
+        fixed = mix.apply(MIX, bank, self.game)
+        self.assertIn("volume_db = -10.0\n", fixed.split('id = &"b"')[1])
+
     def test_a_sound_in_no_tier_or_two_tiers_is_refused(self):
         lone = {"window_s": 0.05, "tiers": {"t": {"target_db": -16.0, "tolerance_db": 20.0, "ids": ["a"]}}}
         self.assertIn("b is in no tier", mix.measure(lone, BANK, self.game)[1])

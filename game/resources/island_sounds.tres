@@ -1,0 +1,36 @@
+[gd_resource type="Resource" script_class="IslandSoundTuning" format=3]
+
+[ext_resource type="Script" path="res://scripts/audio/island_sound_tuning.gd" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+fire_id = &"fire_crackle"
+fire_near_tiles = 2.0
+fire_hear_tiles = 9.0
+fire_catch_id = &"fire_catch"
+fire_feed_id = &"fire_feed"
+fire_low_id = &"fire_low"
+fire_out_id = &"fire_stamp"
+fire_drown_id = &"stove_hiss"
+roast_on_id = &"sizzle_on"
+roast_done_id = &"roast_ready"
+pot_add_id = &"drop_plop"
+storm_ids = Array[StringName]([&"huracan"])
+storm_warn_id = &"cyclone_warn"
+storm_howl_id = &"cyclone_howl"
+storm_gone_id = &"cyclone_gone"
+storm_near_s = 45.0
+storm_near_level = 0.35
+gust_weathers = Array[StringName]([&"squall", &"huracan"])
+gust_id = &"gust"
+gust_gap_s = Vector2(5.0, 12.0)
+gust_db = Vector2(-9.0, 0.0)
+mark_id = &"ground_crackle"
+scorch_id = &"scorch"
+scorch_after_s = 0.7
+palm_shake_id = &"palm_shake"
+bucket_down_id = &"well_down"
+bucket_up_id = &"well_up"
+well_fixed_id = &"rope_tie"
+night_id = &"night_falls"
+settle_s = 2.0

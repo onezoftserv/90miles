@@ -60,6 +60,7 @@ duration_s = Vector2(60, 60)
 riders_swim = true
 swim_drain_multiplier = 0.4
 offered_on_last_island = false
+launch_sound_id = &"big_splash"
 id = &"binoculars_swim"
 name_es = "Prismáticos y a nadar"
 name_en = "Binoculars and swim"

@@ -1,0 +1,314 @@
+class_name SeaSigns
+extends Node
+## lo-que-trae-la-mar: one per peer, under the run's HUD beside SeaSounds. Each frame it reads the crossing this
+## peer's player rides, from state every peer already holds, and plays what the sea brings, from its side:
+## - What to dodge, while there is time: a waterspout turning nearer, and the water breaking on a rock the vessel
+##   runs into if nobody paddles (CrossingCourse), gone the moment it is clear. Both are loops that grow.
+## - A fin coming up, the tiger's own sting, the lunge, and the tail of one that was shooed.
+## - The lookout's whistle when they call something early; a mat of sargassum taking hold.
+## - Who and what comes by (EncounterTuning "Sounds"): another raft, a castaway, a turtle, dolphins.
+## - The stern line thrown, running and creaking as it loads, and a fish that got away.
+## - What somebody held falling in, and sinking for good; a bottle uncorked; the stove put out, and a plate eaten.
+## - The current taking the vessel east past the line's warning.
+## - The last crossing's lights: Florida nearer and nearer, and the false ones buzzing for whoever believes them.
+## The first sight of a crossing only seeds. It writes nothing to the session, adds no synced property or RPC and
+## never draws from the simulation's dice, so it never changes the simulation, and it works the same solo and
+## offline.
+
+var session: CoopSession = null
+## The peer whose player this is.
+var local_peer: int = CoopSession.HOST_ID
+var tuning: SeaSoundTuning = null
+## Plays what this notices, around this peer's player.
+var out := CueOut.new()
+
+# The crossing last read (its instance id, 0 for none), and what it had shown: the fins up, struck and shooed, the
+# beats called early, the mats met, and each encounter's state and whether it was seen.
+var _key: int = 0
+var _fins: Dictionary[int, bool] = {}
+var _struck: Dictionary[int, bool] = {}
+var _shooed: Dictionary[int, bool] = {}
+var _early: Dictionary[int, bool] = {}
+var _mats: Dictionary[int, bool] = {}
+var _met: Dictionary[StringName, int] = {}
+var _seen: Dictionary[StringName, bool] = {}
+# The stern line: its state, when its last fight ended, and how far along it is to its next creak (0 to 1).
+var _line: int = 0
+var _line_end_s: float = -1.0
+var _creak: float = 1.0
+# When each rider last lost something, had it sink, and the plops still to come (peer -> seconds).
+var _dropped: Dictionary[int, float] = {}
+var _sank: Dictionary[int, float] = {}
+var _plops: Dictionary[int, float] = {}
+var _bottle: int = 0
+var _doused_s: float = -1.0
+var _eaten_s: float = -1.0
+var _dragged: bool = false
+var _bound: bool = false
+
+
+func _init() -> void:
+	name = "SeaSigns"
+
+
+func _process(delta: float) -> void:
+	step(EarClock.s(delta))
+
+
+func _exit_tree() -> void:
+	out.hush()
+
+
+## Follows `run_session` from now on as `peer_id`'s player.
+func bind(run_session: CoopSession, peer_id: int) -> void:
+	session = run_session
+	local_peer = peer_id
+	if tuning == null:
+		tuning = SeaSoundTuning.standard()
+	out.bind(run_session, peer_id)
+	_bound = true
+	step(0.0)
+
+
+## One frame of reading, `delta` seconds after the last.
+func step(delta: float) -> void:
+	if not _bound or not is_instance_valid(session):
+		return
+	var crossing: Crossing = Crossing.ridden_by(session, local_peer)
+	if crossing == null or crossing.plan == null or crossing.rider_state(local_peer) == Crossing.Rider.DEAD:
+		_key = 0
+		out.hush()
+		return
+	var fresh: bool = crossing.get_instance_id() != _key
+	_key = crossing.get_instance_id()
+	if fresh:
+		_forget()
+	# A crossing first seen is read as any other step, without a one-shot of what it already shows.
+	_step_course(crossing)
+	_step_sharks(crossing, fresh)
+	_step_watch(crossing, fresh)
+	_step_mats(crossing, fresh)
+	_step_met(crossing, fresh)
+	_step_line(crossing, delta, fresh)
+	_step_overboard(crossing, delta, fresh)
+	_step_deck(crossing, fresh)
+	_step_shore(crossing)
+
+
+func _forget() -> void:
+	for marks: Dictionary[int, bool] in [_fins, _struck, _shooed, _early, _mats]:
+		marks.clear()
+	_met.clear()
+	_seen.clear()
+	_dropped.clear()
+	_sank.clear()
+	_plops.clear()
+
+
+# --- what to dodge --------------------------------------------------------------------------------
+
+func _step_course(crossing: Crossing) -> void:
+	var spout: CrossingBeat = crossing.waterspout_coming()
+	if spout != null:
+		var near: float = 1.0 - (spout.time_s - crossing.elapsed_s) / maxf(crossing.tuning.waterspout_warn_s, 0.1)
+		out.ask(tuning.spout_id, _grown(tuning.spout_from, near), _lane_side(crossing, spout))
+	else:
+		out.ask(tuning.spout_id, 0.0)
+	var rock: CrossingBeat = rock_ahead(crossing)
+	if rock != null:
+		var near: float = 1.0 - (rock.time_s - crossing.elapsed_s) / maxf(crossing.tuning.hazard_lead_s, 0.1)
+		out.ask(tuning.rock_ahead_id, _grown(tuning.rock_from, near), _lane_side(crossing, rock))
+	else:
+		out.ask(tuning.rock_ahead_id, 0.0)
+
+
+## The next rock `crossing`'s vessel runs into if nobody touches the paddle, once it is on the sea; or null.
+func rock_ahead(crossing: Crossing) -> CrossingBeat:
+	var next: CrossingBeat = null
+	for item: RefCounted in crossing.plan.events:
+		var beat := item as CrossingBeat
+		var left_s: float = beat.time_s - crossing.elapsed_s
+		if beat.kind != CrossingBeat.Kind.ROCK or left_s <= 0.0 or left_s > crossing.tuning.hazard_lead_s:
+			continue
+		if (next == null or beat.time_s < next.time_s) and CrossingCourse.hits(crossing, beat):
+			next = beat
+	return next
+
+
+# A loop's level `near` (0 to 1) of the way, from `from` to full.
+func _grown(from: float, near: float) -> float:
+	return lerpf(from, 1.0, clampf(near, 0.0, 1.0))
+
+
+# The side a lane beat bears down on, from the vessel.
+func _lane_side(crossing: Crossing, beat: CrossingBeat) -> float:
+	return clampf((beat.lane - crossing.steer.position) / maxf(tuning.lane_tiles, 0.1), -1.0, 1.0) * tuning.lane_pan
+
+
+# --- fins, the lookout and the mats ---------------------------------------------------------------
+
+func _step_sharks(crossing: Crossing, fresh: bool) -> void:
+	for index: int in crossing.fins:
+		var beat: CrossingBeat = crossing.plan.beat_at(index)
+		var gone: bool = crossing.shooed.has(index)
+		if not _fins.has(index):
+			_fins[index] = true
+			if not fresh and not gone:
+				out.place(tuning.boss_fin_id if crossing.is_boss_pass(index) else tuning.fin_id, crossing.fins[index])
+		if beat != null and not _struck.has(index) and crossing.elapsed_s >= beat.time_s - tuning.lunge_lead_s:
+			_struck[index] = true
+			if not fresh and not gone:
+				out.place(tuning.lunge_id, crossing.fins[index])
+	for index: int in crossing.shooed:
+		if _shooed.has(index):
+			continue
+		_shooed[index] = true
+		# A pass the stern line's blood put off (CrossingTroll.draw_shark) never had a fin.
+		if not fresh and crossing.fins.has(index):
+			out.place(tuning.shooed_id, crossing.fins[index])
+
+
+func _step_watch(crossing: Crossing, fresh: bool) -> void:
+	for index: int in crossing.early:
+		if _early.has(index):
+			continue
+		_early[index] = true
+		var body: PlayerBody = crossing.body_of(crossing.lookout) if crossing.lookout != 0 else null
+		if not fresh and is_instance_valid(body):
+			out.place(tuning.watch_id, body.global_position, 0.0, 0.0, tuning.watch_pitch)
+
+
+func _step_mats(crossing: Crossing, fresh: bool) -> void:
+	for index: int in crossing.plan.events.size():
+		var beat: CrossingBeat = crossing.plan.beat_at(index)
+		if not beat.is_sargassum() or _mats.has(index) or crossing.elapsed_s < beat.time_s:
+			continue
+		_mats[index] = true
+		if not fresh and crossing.beat_hits_vessel(beat):
+			out.play(tuning.mat_id, 0.0, _lane_side(crossing, beat))
+
+
+# --- who comes by ---------------------------------------------------------------------------------
+
+func _step_met(crossing: Crossing, fresh: bool) -> void:
+	for encounter: CrossingEncounter in crossing.encounters:
+		var id: StringName = encounter.tuning.piece_id
+		var was: int = _met.get(id, 0)
+		_met[id] = encounter.state
+		if not _seen.has(id):
+			_see(crossing, encounter, fresh)
+		if fresh or encounter.state == was:
+			continue
+		if encounter.state == CrossingEncounter.LOST:
+			out.play(encounter.tuning.lost_sound_id, tuning.away_db)
+		elif encounter.tuning.hailed:
+			# Whoever was hailed answers from their own raft.
+			var beat: CrossingBeat = _beat_of(crossing, encounter)
+			out.place(encounter.tuning.taken_sound_id, crossing.beat_center(beat) if beat != null else crossing.deck_center())
+		else:
+			_place_rider(encounter.tuning.taken_sound_id, crossing, encounter.state)
+
+
+# The moment whoever comes by is out there to see: heard once, from there.
+func _see(crossing: Crossing, encounter: CrossingEncounter, fresh: bool) -> void:
+	var beat: CrossingBeat = _beat_of(crossing, encounter)
+	if beat == null or not crossing.beat_on_sea(beat) or not crossing.beat_shown(beat):
+		return
+	_seen[encounter.tuning.piece_id] = true
+	var mood: EncounterMood = encounter.mood(crossing)
+	var own: bool = mood != null and not mood.sight_sound_id.is_empty()
+	if not fresh:
+		out.place(mood.sight_sound_id if own else encounter.tuning.sight_sound_id, crossing.beat_center(beat))
+
+
+func _beat_of(crossing: Crossing, encounter: CrossingEncounter) -> CrossingBeat:
+	var piece: int = encounter.piece(crossing.tuning)
+	var at: int = crossing.plan.find_piece(piece) if piece >= 0 else -1
+	return crossing.plan.beat_at(at) if at >= 0 else null
+
+
+# --- the stern line -------------------------------------------------------------------------------
+
+# The bite, the line parting and the fish landed are WorldSounds'.
+func _step_line(crossing: Crossing, delta: float, fresh: bool) -> void:
+	var troll: CrossingTroll = crossing.troll
+	var was: int = _line
+	var ended: bool = not is_equal_approx(troll.outcome_at_s, _line_end_s)
+	_line = int(troll.state)
+	_line_end_s = troll.outcome_at_s
+	var at: Vector2 = troll.point.global_position if is_instance_valid(troll.point) else crossing.deck_center()
+	if not fresh:
+		if was == CrossingTroll.State.IN and _line == CrossingTroll.State.OUT:
+			out.place(tuning.line_throw_id, at)
+		if ended and troll.outcome == CrossingTroll.Outcome.GOT_AWAY:
+			out.place(tuning.line_away_id, at)
+	var fighting: bool = troll.state == CrossingTroll.State.FIGHT
+	out.ask(tuning.line_run_id, 1.0 if fighting and troll.running else 0.0, out.side_of(at))
+	if not fighting or troll.reeler == 0 or troll.tension < tuning.creak_from:
+		_creak = 1.0
+		return
+	# Faster and faster as it loads, not only from one creak to the next.
+	_creak += delta / maxf(lerpf(tuning.creak_slow_s, tuning.creak_fast_s, troll.tension), 0.05)
+	if _creak >= 1.0:
+		_creak = 0.0
+		out.place(tuning.line_creak_id, at, lerpf(tuning.creak_soft_db, 0.0, troll.tension))
+
+
+# --- what goes in the water, and what happens on the deck -----------------------------------------
+
+func _step_overboard(crossing: Crossing, delta: float, fresh: bool) -> void:
+	for peer: int in crossing.peers():
+		var fell_s: float = crossing.overboard.dropped_at.get(peer, -1.0)
+		var sank_s: float = crossing.overboard.sank_at.get(peer, -1.0)
+		if not fresh and fell_s > _dropped.get(peer, -1.0):
+			# The rider's own splash first, then what they held.
+			_plops[peer] = tuning.plop_after_s
+		if not fresh and sank_s > _sank.get(peer, -1.0):
+			_place_rider(tuning.sink_id, crossing, peer)
+		_dropped[peer] = fell_s
+		_sank[peer] = sank_s
+	for peer: int in _plops.keys():
+		_plops[peer] -= delta
+		if _plops[peer] <= 0.0:
+			_plops.erase(peer)
+			_place_rider(tuning.plop_id, crossing, peer)
+
+
+func _step_deck(crossing: Crossing, fresh: bool) -> void:
+	var bottle: int = crossing.bottle.taker
+	if not fresh and _bottle == 0 and bottle != 0:
+		_place_rider(tuning.cork_id, crossing, bottle)
+	_bottle = bottle
+	var stove: CrossingStove = crossing.stove
+	if not fresh and stove.doused_at_s > _doused_s:
+		out.place(tuning.stove_out_id, stove.point.global_position if is_instance_valid(stove.point) else crossing.deck_center())
+	if not fresh and stove.eaten_at_s > _eaten_s:
+		_place_rider(tuning.eat_id, crossing, stove.eater)
+	_doused_s = stove.doused_at_s
+	_eaten_s = stove.eaten_at_s
+	var dragged: bool = crossing.drift.warning(crossing.route)
+	if not fresh and dragged and not _dragged:
+		# The Gulf Stream only ever pushes east.
+		out.play(tuning.current_id, 0.0, tuning.lane_pan)
+	_dragged = dragged
+
+
+func _place_rider(id: StringName, crossing: Crossing, peer: int) -> void:
+	var body: PlayerBody = crossing.body_of(peer)
+	if is_instance_valid(body):
+		out.place(id, body.global_position, 0.0 if peer == local_peer else tuning.mate_db)
+
+
+# --- the last crossing's lights -------------------------------------------------------------------
+
+func _step_shore(crossing: Crossing) -> void:
+	var lights: FalseShore = crossing.fe
+	var body: PlayerBody = crossing.body_of(local_peer)
+	if not lights.true_shown(crossing):
+		out.ask(tuning.shore_id, 0.0)
+		out.ask(tuning.false_shore_id, 0.0)
+		return
+	var from_s: float = lights.window(crossing).x
+	out.ask(tuning.shore_id, _grown(tuning.shore_from, inverse_lerp(from_s, crossing.plan.length_s, crossing.elapsed_s)))
+	var fooled: bool = lights.false_shown(crossing) and is_instance_valid(body) and lights.believes(body.meters)
+	out.ask(tuning.false_shore_id, 1.0 if fooled else 0.0, lights.side(crossing) * tuning.lane_pan)
