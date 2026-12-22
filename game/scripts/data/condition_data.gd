@@ -27,6 +27,8 @@ enum Kind {
 	STATUS_ACTIVE,
 	COMPANION_STATUS_ACTIVE,
 	TRUST_AT_LEAST,
+	## te-conozco: the actor met the NPC `ref_id` in at least `amount` finished runs before this one
+	## (PlayerBody.known_by, from their profile).
 	RETURNING,
 	WEATHER_IS,
 	WEATHER_IS_CLEAR,
@@ -140,7 +142,7 @@ func get_reference_fields() -> Dictionary[StringName, StringName]:
 			folder = &"chains"
 		Kind.POI_REACHED, Kind.POI_PRESENT:
 			folder = &"pois"
-		Kind.NPC_PRESENT, Kind.NPC_IN_PARTY, Kind.NPC_STATE_IS, Kind.TRUST_AT_LEAST:
+		Kind.NPC_PRESENT, Kind.NPC_IN_PARTY, Kind.NPC_STATE_IS, Kind.TRUST_AT_LEAST, Kind.RETURNING:
 			folder = &"npcs"
 		Kind.BACKGROUND_PRESENT:
 			folder = &"backgrounds"

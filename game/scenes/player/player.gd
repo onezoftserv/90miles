@@ -96,6 +96,9 @@ var background_id: StringName = &""
 ## los-recuerdos: the keepsakes this player brought into the run (host state, set once by
 ## Recuerdos.equip).
 var keepsake_ids: Array[StringName] = []
+## te-conozco: NPC id -> the runs before this one in which this player met them (host state, set once
+## from their profile, Conocidos), read by a RETURNING condition.
+var known_by: Dictionary[StringName, int] = {}
 ## los-puntos: the profile's boosts are on this player this run (host state, set once).
 var boosts_applied: bool = false
 ## los-puntos: the downed seconds the boosts add (Experiencia.apply_to adds them to the level's).

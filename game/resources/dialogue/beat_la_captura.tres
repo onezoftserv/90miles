@@ -800,9 +800,90 @@ priority = 4
 lines = Array[ExtResource("6_ofart")]([SubResource("Line_chalupa_no_one"), SubResource("Line_chalupa_no_many"), SubResource("Resource_puerto"), SubResource("Resource_s2ays")])
 on_enter_effects = Array[ExtResource("7_ove2u")]([SubResource("Resource_bts8o"), SubResource("Resource_3eaqt"), SubResource("Resource_5ja3a")])
 
+[sub_resource type="Resource" id="Cond_de_siempre"]
+script = ExtResource("4_gvtwb")
+kind = 22
+ref_id = &"rodriguez"
+scope = 2
+amount = 4.0
+
+[sub_resource type="Resource" id="Line_de_siempre_one"]
+script = ExtResource("6_ofart")
+id = &"captura_open_de_siempre_singular"
+speaker_id = &"rodriguez"
+text_es = "Contigo ya ni lleno planilla: tengo una con tus datos y na' más le cambio la fecha."
+text_en = "For you I don't even fill in the planilla: I've one with your details and I just change the date."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
+
+[sub_resource type="Resource" id="Line_de_siempre_many"]
+script = ExtResource("6_ofart")
+id = &"captura_open_de_siempre_plural"
+speaker_id = &"rodriguez"
+text_es = "Con ustedes ya ni lleno planilla: tengo una con los datos y na' más le cambio la fecha."
+text_en = "For you lot I don't even fill in the planilla: I've one with the details and I just change the date."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
+
+[sub_resource type="Resource" id="Line_de_siempre_file"]
+script = ExtResource("6_ofart")
+id = &"captura_open_de_siempre_file"
+speaker_id = &"rodriguez"
+text_es = "Un día de estos esta lancha no encuentra a nadie, y esa noche yo duermo bien."
+text_en = "One of these days this boat won't find anybody, and that night I'll sleep well."
+emotion = 7
+
+[sub_resource type="Resource" id="State_open_de_siempre"]
+script = ExtResource("2_tfpqk")
+state = &"open"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_de_siempre")])
+priority = 1
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_de_siempre_one"), SubResource("Line_de_siempre_many"), SubResource("Line_de_siempre_file")])
+next_state = &"act"
+
+[sub_resource type="Resource" id="Cond_otra_vez"]
+script = ExtResource("4_gvtwb")
+kind = 22
+ref_id = &"rodriguez"
+scope = 2
+
+[sub_resource type="Resource" id="Line_otra_vez_one"]
+script = ExtResource("6_ofart")
+id = &"captura_open_otra_vez_singular"
+speaker_id = &"rodriguez"
+text_es = "Esa cara yo la tengo en una planilla. Otra balsa, otro mes, y abajo la firma mía."
+text_en = "I've got that face on a planilla. Another raft, another month, and my signature at the bottom."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_one")])
+
+[sub_resource type="Resource" id="Line_otra_vez_many"]
+script = ExtResource("6_ofart")
+id = &"captura_open_otra_vez_plural"
+speaker_id = &"rodriguez"
+text_es = "Aquí hay caras que ya tengo en una planilla. Otra balsa, otro mes, y abajo la firma mía."
+text_en = "There are faces here I've already got on a planilla. Another raft, another month, and my signature at the bottom."
+emotion = 3
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Resource_acta_many")])
+
+[sub_resource type="Resource" id="Line_otra_vez_file"]
+script = ExtResource("6_ofart")
+id = &"captura_open_otra_vez_file"
+speaker_id = &"rodriguez"
+text_es = "El expediente ya va por el segundo tomo. Vamos a ponerle otra hoja."
+text_en = "The file's on its second volume. Let's add another page."
+emotion = 5
+
+[sub_resource type="Resource" id="State_open_otra_vez"]
+script = ExtResource("2_tfpqk")
+state = &"open"
+conditions = Array[ExtResource("4_gvtwb")]([SubResource("Cond_otra_vez")])
+priority = 1
+lines = Array[ExtResource("6_ofart")]([SubResource("Line_otra_vez_one"), SubResource("Line_otra_vez_many"), SubResource("Line_otra_vez_file")])
+next_state = &"act"
+
 [resource]
 script = ExtResource("1_flm6x")
 kind = 1
 npc_id = &"rodriguez"
-states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("State_chalupa_open"), SubResource("State_chalupa_no"), SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("State_trato"), SubResource("State_trato_paid"), SubResource("Resource_b4yn8"), SubResource("Resource_aqui"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
+states = Array[ExtResource("2_tfpqk")]([SubResource("State_marisol"), SubResource("State_chalupa_open"), SubResource("State_chalupa_no"), SubResource("Resource_87rpk"), SubResource("Resource_ff3jm"), SubResource("State_open_de_siempre"), SubResource("State_open_otra_vez"), SubResource("Resource_fw2k8"), SubResource("Resource_1hwbd"), SubResource("Resource_b0u37"), SubResource("Resource_hiunf"), SubResource("Resource_45kvm"), SubResource("Resource_5oyhc"), SubResource("State_trato"), SubResource("State_trato_paid"), SubResource("Resource_b4yn8"), SubResource("Resource_aqui"), SubResource("Resource_o22tp"), SubResource("Resource_req8o")])
 id = &"beat_la_captura"

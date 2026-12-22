@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_el_loco_greet_1"]
 script = ExtResource("3_line")
@@ -104,8 +105,65 @@ script = ExtResource("2_state")
 state = &"prompt"
 lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_prompt_1")])
 
+[sub_resource type="Resource" id="Condition_de_siempre"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"el_loco"
+amount = 4.0
+
+[sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_de_siempre_1"
+speaker_id = &"el_loco"
+text_es = "Interrumpimos este programa: llegó la visita de siempre. Eso lo dijo el radio, no yo."
+text_en = "We interrupt this programme: the usual visitor is here. The radio said it, not me."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_el_loco_greet_de_siempre_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_de_siempre_2"
+speaker_id = &"el_loco"
+text_es = "Tú ya eres una sección fija, mi hermano: después del tiempo y antes de la música."
+text_en = "You're a regular segment now, my brother: after the weather and before the music."
+emotion = 1
+
+[sub_resource type="Resource" id="State_greet_de_siempre"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_de_siempre_1"), SubResource("Line_el_loco_greet_de_siempre_2")])
+
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"el_loco"
+
+[sub_resource type="Resource" id="Line_el_loco_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_otra_vez_1"
+speaker_id = &"el_loco"
+text_es = "¡Shh! Radio Bemba dijo que tú volvías. Lo dieron antes que el tiempo."
+text_en = "Shh! Radio Bemba said you'd be back. It was on before the weather."
+emotion = 4
+
+[sub_resource type="Resource" id="Line_el_loco_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"el_loco_greet_otra_vez_2"
+speaker_id = &"el_loco"
+text_es = "Siéntate, que la sombra sigue gratis. Yo pregunté, por si acaso."
+text_en = "Sit down, the shade's still free. I asked, just in case."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_el_loco_greet_otra_vez_1"), SubResource("Line_el_loco_greet_otra_vez_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"el_loco"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
 id = &"el_loco_talk"

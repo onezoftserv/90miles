@@ -12,6 +12,7 @@ age = 44
 dialogue_mode = 1
 speech_registers = Array[StringName]([&"loudhailer", &"in_person"])
 dialogue_id = &"beat_la_captura"
+remembers_across_runs = true
 presence = 2
 id = &"rodriguez"
 name_es = "El Capitán Rodríguez"

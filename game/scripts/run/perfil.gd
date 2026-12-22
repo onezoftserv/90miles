@@ -11,6 +11,8 @@ const FILE_NAME: String = "perfil.cfg"
 const VERSION: int = 1
 const META: String = "perfil"
 const SECTION: String = "libreta"
+## te-conozco: a sanity bound on the libreta lines remembered (there are about forty).
+const MAX_READ: int = 96
 ## la-cruz: the cross the last lone balsero left (the island, the cell and the epitaph's id).
 const CRUZ_SECTION: String = "cruz"
 const NO_CELL: Vector2i = Vector2i(-1, -1)
@@ -67,6 +69,8 @@ var path: String
 ## The last line of the last finished run; empty before any run has ended with a line.
 var last_line_es: String = ""
 var last_line_en: String = ""
+## te-conozco: the ids of the libreta lines read in the runs before, the last read at the end.
+var read_lines: PackedStringArray = []
 ## la-cruz: where the last lone balsero fell, for the next run: the id the island's layout was built
 ## from, the island's number in the run, the cell (NO_CELL when the sea kept them) and the id of the
 ## epitaph. No name, no cause and no count. Empty layout: no cross waits.
@@ -133,6 +137,7 @@ static func load_from(file_path: String = DEFAULT_PATH) -> Perfil:
 	var en: Variant = config.get_value(SECTION, "last_line_en", "")
 	made.last_line_es = es if es is String else ""
 	made.last_line_en = en if en is String else ""
+	made.read_lines = _ids(config.get_value(SECTION, "read", PackedStringArray())).slice(-MAX_READ)
 	var layout: Variant = config.get_value(CRUZ_SECTION, "layout", "")
 	var index: Variant = config.get_value(CRUZ_SECTION, "index", 0)
 	var cell: Variant = config.get_value(CRUZ_SECTION, "cell", NO_CELL)
@@ -231,6 +236,18 @@ func keep_line(es: String, en: String) -> bool:
 	return save()
 
 
+## te-conozco: keeps `ids` as the libreta lines read last, each once, up to MAX_READ. Does not save.
+func keep_read(ids: PackedStringArray) -> void:
+	for id: String in ids:
+		if id.is_empty():
+			continue
+		var at: int = read_lines.find(id)
+		if at >= 0:
+			read_lines.remove_at(at)
+		read_lines.append(id)
+	read_lines = read_lines.slice(-MAX_READ)
+
+
 ## la-cruz: whether a cross waits for the next run.
 func has_cruz() -> bool:
 	return not cruz_layout.is_empty() and cruz_index >= 1
@@ -270,6 +287,8 @@ func save() -> bool:
 	config.set_value(META, "version", VERSION)
 	config.set_value(SECTION, "last_line_es", last_line_es)
 	config.set_value(SECTION, "last_line_en", last_line_en)
+	if not read_lines.is_empty():
+		config.set_value(SECTION, "read", read_lines)
 	if has_cruz():
 		config.set_value(CRUZ_SECTION, "layout", String(cruz_layout))
 		config.set_value(CRUZ_SECTION, "index", cruz_index)

@@ -379,7 +379,8 @@ func test_rosita_stands_at_the_house_and_her_lines_read_right() -> void:
 	# el-bote-amarrado: and with the family's boat tied (greet), loose, tied or lost (chat).
 	# Re-pinned 2026-12-15 (la-cama): six chat states, the sixth her invitation to stay once anyone of
 	# the run has slept a whole day in her bed.
-	assert_eq(gated.get(&"greet", 0), 3, "her greeting during and after the storm, and once the boat is tied")
+	# Re-pinned 2026-12-22 (te-conozco): a fourth greeting, for a player she met in another run.
+	assert_eq(gated.get(&"greet", 0), 4, "her greeting during and after the storm, once the boat is tied, and for a known face")
 	assert_eq(gated.get(&"chat", 0), 6, "and her talk, by the storm, the boat and the bed")
 	var warned: String = ""
 	for state: DialogueStateData in talk.states:

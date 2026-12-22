@@ -311,6 +311,7 @@ category = 0
 age = 61
 dialogue_mode = 1
 dialogue_id = &"ramon_talk"
+remembers_across_runs = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_first_reef"), SubResource("Rule_cove"), SubResource("Rule_last_island"), SubResource("Rule_first_mangrove"), SubResource("Rule_first_rock")])
 max_per_run = 3
 quests = Array[ExtResource("3_quest")]([SubResource("Quest_la_nasa"), SubResource("Quest_las_nasas"), SubResource("Quest_la_foto")])

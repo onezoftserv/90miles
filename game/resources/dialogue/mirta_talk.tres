@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scripts/data/dialogue_data.gd" id="1_dialogue"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_state_data.gd" id="2_state"]
 [ext_resource type="Script" path="res://scripts/data/dialogue_line_data.gd" id="3_line"]
+[ext_resource type="Script" path="res://scripts/data/condition_data.gd" id="4_condition"]
 
 [sub_resource type="Resource" id="Line_mirta_greet_1"]
 script = ExtResource("3_line")
@@ -159,8 +160,64 @@ state = &"trade_sold_out"
 pick = 2
 lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_trade_sold_out_1")])
 
+[sub_resource type="Resource" id="Condition_de_siempre"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"mirta"
+amount = 4.0
+
+[sub_resource type="Resource" id="Line_mirta_greet_de_siempre_1"]
+script = ExtResource("3_line")
+id = &"mirta_greet_de_siempre_1"
+speaker_id = &"mirta"
+text_es = "Mira quién viene. Contigo los pargos ya ni se espantan, y eso que 'tán secos."
+text_en = "Look who's here. The snappers don't even flinch at you anymore, and they're dried."
+emotion = 5
+
+[sub_resource type="Resource" id="Line_mirta_greet_de_siempre_2"]
+script = ExtResource("3_line")
+id = &"mirta_greet_de_siempre_2"
+speaker_id = &"mirta"
+text_es = "El inspector preguntó quién me visita tanto. Le dije que el sol. Anda, enséñame qué traes hoy."
+text_en = "The inspector asked who visits me so much. I told him the sun. Come on, show me what you've got today."
+emotion = 5
+
+[sub_resource type="Resource" id="State_greet_de_siempre"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_de_siempre")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_de_siempre_1"), SubResource("Line_mirta_greet_de_siempre_2")])
+
+[sub_resource type="Resource" id="Condition_otra_vez"]
+script = ExtResource("4_condition")
+kind = 22
+ref_id = &"mirta"
+
+[sub_resource type="Resource" id="Line_mirta_greet_otra_vez_1"]
+script = ExtResource("3_line")
+id = &"mirta_greet_otra_vez_1"
+speaker_id = &"mirta"
+text_es = "A ti te conozco las manos. No fueron las que me llevaron los pargos, así que pasa."
+text_en = "I know those hands. They weren't the ones that took my snappers, so come on in."
+emotion = 1
+
+[sub_resource type="Resource" id="Line_mirta_greet_otra_vez_2"]
+script = ExtResource("3_line")
+id = &"mirta_greet_otra_vez_2"
+speaker_id = &"mirta"
+text_es = "Lo demás sigue igual: ni se fía ni se regala, se cambia. Enséñame lo que traes en la mano."
+text_en = "The rest is the same: no credit, no gifts, we swap. Show me what you've got in your hand."
+
+[sub_resource type="Resource" id="State_greet_otra_vez"]
+script = ExtResource("2_state")
+state = &"greet"
+conditions = Array[ExtResource("4_condition")]([SubResource("Condition_otra_vez")])
+priority = 1
+lines = Array[ExtResource("3_line")]([SubResource("Line_mirta_greet_otra_vez_1"), SubResource("Line_mirta_greet_otra_vez_2")])
+
 [resource]
 script = ExtResource("1_dialogue")
 npc_id = &"mirta"
-states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out")])
+states = Array[ExtResource("2_state")]([SubResource("State_greet"), SubResource("State_chat"), SubResource("State_prompt"), SubResource("State_trade_ok"), SubResource("State_trade_gift"), SubResource("State_trade_short"), SubResource("State_trade_no_value"), SubResource("State_trade_sold_out"), SubResource("State_greet_de_siempre"), SubResource("State_greet_otra_vez")])
 id = &"mirta_talk"

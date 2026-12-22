@@ -16,6 +16,7 @@ category = 2
 age = 67
 dialogue_mode = 1
 dialogue_id = &"el_loco_talk"
+remembers_across_runs = true
 spawn_rules = Array[ExtResource("2_rule")]([SubResource("Rule_island")])
 id = &"el_loco"
 name_es = "El Loco"
