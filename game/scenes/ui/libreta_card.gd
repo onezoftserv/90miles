@@ -10,6 +10,9 @@ extends Control
 ## holds anything: the player moves and acts under it, and the interact prompt keeps clear of it. A
 ## page leaves by itself after its reading time (1 s plus 1 s per 15 characters), or at once on an
 ## interact press, which still reaches the game. Pages asked for while one shows wait their turn.
+## la-pantalla-responde: the paper slides in from under the rows (at the foot of the screen, from below),
+## a page that follows another is a sideways flick, and it slides out as a copy (HudGhost): the card
+## itself is gone at once, as before.
 
 signal page_shown(header: String, body: String)
 ## The last page left and nothing waits.
@@ -36,6 +39,8 @@ const MAX_LINES: int = SignNote.MAX_LINES
 const DISMISS_ACTION: StringName = &"interact"
 ## A press this soon after a page shows is the press that was already under way: it dismisses nothing.
 const DISMISS_AFTER_S: float = 0.4
+## la-pantalla-responde: the paper walks to a new place this near; a further one it leaves and enters.
+const WALK_MAX_PX: float = 32.0
 
 ## en-alta-mar: while a cutter bears down (its HUD, asked by name) no page shows: the one on show steps
 ## aside with the time it has left, and comes back after.
@@ -112,13 +117,16 @@ func dismiss() -> void:
 func clear() -> void:
 	_queue.clear()
 	if _showing:
-		_next()
+		_next(false)
 
 
 func _process(delta: float) -> void:
 	if not _showing:
 		return
 	held = _is_held()
+	var turned: bool = visible == held
+	if turned:
+		_come_or_go(not held)
 	visible = not held
 	if held:
 		return
@@ -128,7 +136,30 @@ func _process(delta: float) -> void:
 	if _left_s <= 0.0:
 		_next()
 	elif origin() != _origin:
-		_lay_out(header_label.text, text_label.text)
+		_go_to_place(turned)
+
+
+# la-pantalla-responde: the paper comes in from its side, or its copy leaves that way.
+func _come_or_go(comes: bool) -> void:
+	var side: Vector2 = Vector2.DOWN if _origin.y + card.size.y >= SEA_BOTTOM_Y - 0.5 else Vector2.UP
+	if comes:
+		HudPop.play(self, HudPop.SLIDE, side)
+	else:
+		HudGhost.leave(self, side)
+
+
+# la-pantalla-responde: its place changed under it (the note label came over it, the bubble pushed it to
+# the foot of the screen). `unseen`: it was not on show there, so it only comes in at the new one.
+func _go_to_place(unseen: bool) -> void:
+	var from: Vector2 = _origin
+	var near: bool = from.distance_to(origin()) <= WALK_MAX_PX
+	if not near and not unseen:
+		_come_or_go(false)
+	_lay_out(header_label.text, text_label.text)
+	if near and not unseen:
+		HudPop.walk(self, HudPop.offset_of(self) + from - _origin)
+	else:
+		_come_or_go(true)
 
 
 # The press is not taken: it still reaches the player, so the card never blocks play.
@@ -137,8 +168,11 @@ func _input(event: InputEvent) -> void:
 		dismiss()
 
 
-func _next() -> void:
+func _next(farewell: bool = true) -> void:
+	var turned: bool = _showing and visible
 	if _queue.is_empty():
+		if farewell:
+			_come_or_go(false)
 		_showing = false
 		visible = false
 		emptied.emit()
@@ -154,6 +188,10 @@ func _next() -> void:
 		_lay_out(page["header"], page["body"])
 	held = _is_held()
 	visible = not held
+	if turned:
+		HudPop.play(self, HudPop.POP, Vector2.RIGHT)
+	else:
+		_come_or_go(true)
 	page_shown.emit(page["header"], page["body"])
 
 

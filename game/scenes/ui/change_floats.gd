@@ -18,6 +18,8 @@ const OUTLINE_PX: int = 2
 ## letra-clara: the share of a float's time it shows whole before it fades.
 const HOLD_SHARE: float = 0.6
 const TAG_NAME: StringName = &"NameTag"
+## la-pantalla-responde: floats on show give way to a prompt this fast.
+const GIVE_WAY_PX_PER_S: float = 240.0
 
 ## The run's session (its players), or null.
 var session: CoopSession = null
@@ -29,6 +31,8 @@ var screen_shown: bool = false:
 		screen_shown = value
 		visible = not value
 var locale: String = Habla.locale
+## la-pantalla-responde: the interact prompt, which a float rises over, or null.
+var prompt: InteractPrompt = null
 
 var _tuning: HurtCueTuning = HurtCues.tuning()
 var _text: HudText = HudText.load_default()
@@ -198,12 +202,29 @@ func _move(followed: _Followed, delta: float) -> void:
 	var canvas: Transform2D = followed.player.get_global_transform_with_canvas()
 	var anchor: Vector2 = to_hud.call(canvas.origin)
 	var top: Vector2 = to_hud.call(canvas * Vector2(0.0, _top_of(followed.player)))
+	var clear_px: float = _over_prompt(followed, anchor.x, roundf(top.y) - HEAD_GAP_PX)
+	var alone: bool = followed.floats.size() == 1 and followed.floats[0].age_s <= delta
+	followed.clear_px = clear_px if alone else move_toward(followed.clear_px, clear_px, GIVE_WAY_PX_PER_S * delta)
+	top.y -= roundf(followed.clear_px)
 	for item: _Float in followed.floats:
 		var t: float = clampf(item.age_s / _tuning.float_s, 0.0, 1.0)
 		var bottom: float = roundf(top.y) - HEAD_GAP_PX - item.lift_px - roundf(_tuning.float_rise_px * rise_at(t))
 		var label_size: Vector2 = item.label.size
 		item.label.position = Vector2(roundf(anchor.x - label_size.x / 2.0), bottom - label_size.y)
 		item.label.modulate.a = alpha_at(t)
+
+
+# How much higher the floats over one body start, so the prompt covers none of them on their way up from
+# `bottom` (HUD pixels, centred on `x`): over a prompt that stands in it, else 0.
+func _over_prompt(followed: _Followed, x: float, bottom: float) -> float:
+	if not is_instance_valid(prompt) or not prompt.is_visible_in_tree():
+		return 0.0
+	var box: Vector2 = Vector2.ZERO
+	for item: _Float in followed.floats:
+		box = box.max(item.label.size + Vector2(0.0, item.lift_px))
+	var way := Rect2(x - box.x / 2.0, bottom - box.y - _tuning.float_rise_px, box.x, box.y + _tuning.float_rise_px)
+	var rect: Rect2 = prompt.prompt_rect()
+	return maxf(bottom - rect.position.y + HEAD_GAP_PX, 0.0) if way.intersects(rect) else 0.0
 
 
 ## letra-clara: the share of its rise a float has made at `t` (0 to 1 of its time): it pops up fast and
@@ -241,6 +262,7 @@ class _Followed:
 	var statuses: StatusWatch = StatusWatch.new()
 	var floats: Array[_Float] = []
 	var labels: Array[Label] = []
+	var clear_px: float = 0.0
 
 	func _init(body: PlayerBody, tuning: HurtCueTuning) -> void:
 		player = body

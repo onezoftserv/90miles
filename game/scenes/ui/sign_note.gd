@@ -108,6 +108,8 @@ func open(at: IslandSign) -> void:
 	_open = true
 	_lay_out()
 	visible = true
+	# la-pantalla-responde: the paper slides in, and out as a copy; the note itself opens and closes at once.
+	HudPop.play(self, HudPop.SLIDE, Vector2.UP)
 	opened.emit()
 	# el-fallo: a POI's sign whose reading lands something tells the host (any other sign does nothing).
 	at.note_opened()
@@ -117,6 +119,7 @@ func close() -> void:
 	if not _open:
 		return
 	_open = false
+	HudGhost.leave(self, Vector2.UP)
 	visible = false
 	sign_node = null
 	closed.emit()

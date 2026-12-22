@@ -31,6 +31,10 @@ func _ready() -> void:
 ## "Cancelar" focused. `shaded` dims what lies behind (over a menu screen; the run menu has its own).
 func ask(question_text: String, line_text: String, action_text: String, shaded: bool = false) -> void:
 	shade.visible = shaded
+	# la-pantalla-responde: over a menu screen it comes up with its own dark; the run menu moves it itself.
+	if shaded:
+		HudPop.play($Panel as Control, HudPop.SLIDE, Vector2.DOWN)
+		HudShade.dim(shade)
 	question.text = question_text
 	line.text = line_text
 	line.visible = not line_text.is_empty()

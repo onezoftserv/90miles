@@ -462,6 +462,7 @@ func _ready() -> void:
 	add_child(floats)
 	move_child(floats, marks.get_index() + 1)
 	floats.to_hud = world_to_hud
+	floats.prompt = prompt
 
 
 func _process(_delta: float) -> void:
@@ -1010,6 +1011,11 @@ func refresh_weather() -> void:
 		shown = norte_watch.hint(locale)
 	if shown.is_empty():
 		shown = wind_name(session.climate.weather_id, locale)
+	# la-pantalla-responde: the window drops in, pops at another name and thins out; a countdown runs still.
+	if shown.is_empty():
+		HudGhost.leave(weather_panel, Vector2.UP)
+	elif not weather_panel.visible or not HudPop.only_digits_moved(weather_label.text, shown):
+		HudPop.play(weather_panel, HudPop.POP, Vector2.UP)
 	weather_label.text = shown
 	weather_panel.visible = not shown.is_empty()
 

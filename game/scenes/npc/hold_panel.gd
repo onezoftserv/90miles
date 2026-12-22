@@ -136,6 +136,8 @@ func _start(at: Node2D, reach: float) -> bool:
 	_refresh()
 	visible = true
 	if not was_open:
+		# la-pantalla-responde: it comes from the side it hangs on; it closes at once.
+		HudPop.play(self, HudPop.SLIDE, Vector2.LEFT)
 		opened.emit()
 	return true
 

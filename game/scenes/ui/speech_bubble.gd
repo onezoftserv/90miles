@@ -41,6 +41,9 @@ const UNDER_PX: float = 14.0
 ## que-se-lea: the side it hangs on is settled after this long; the HUD's pieces take a frame or two to
 ## find their own places.
 const SETTLE_S: float = 0.25
+## la-pantalla-responde: a plate that has to move (the prompt came or went under it) walks this many
+## pixels each sixtieth of a second, on its drawing only.
+const WALK_PX_PER_S: float = 240.0
 const LOOK_NAME: StringName = &"BodyLook"
 const TAG_NAME: StringName = &"NameTag"
 
@@ -58,6 +61,9 @@ static var _made: int = 0
 
 # que-se-lea: the plate hangs under the speaker, its tail up.
 var _under: bool = false
+# la-pantalla-responde: where the plate was on the last frame, and how far behind its place it is drawn.
+var _was_at: Vector2 = Vector2.INF
+var _behind: Vector2 = Vector2.ZERO
 
 @onready var label: Label = $Label
 @onready var voice_player: AudioStreamPlayer2D = $Voice
@@ -104,10 +110,22 @@ func _height_for(width: float) -> float:
 func _process(delta: float) -> void:
 	_age_s += delta
 	refresh()
+	_walk(delta)
 	_left_s -= delta
 	modulate.a = clampf(_left_s / FADE_S, 0.0, 1.0)
 	if _left_s <= 0.0:
 		queue_free()
+
+
+# The drawing goes to the plate's new place instead of jumping there. Steps as small as the head's own
+# bob are closed in the frame they come.
+func _walk(delta: float) -> void:
+	var at: Vector2 = position + label.position
+	if _was_at != Vector2.INF and _age_s > POP_S:
+		_behind = (_behind + _was_at - at).move_toward(Vector2.ZERO, WALK_PX_PER_S * delta)
+	_was_at = at
+	label.offset_transform_enabled = _behind.round() != Vector2.ZERO
+	label.offset_transform_position = _behind.round()
 
 
 ## el-globo: pixels the bubble is still below its place as it pops in (POP_PX on its first frame,
@@ -120,6 +138,7 @@ func _draw() -> void:
 	if label == null or label.text.is_empty():
 		return
 	var plate := Rect2(label.position, label.size).grow_individual(PLATE_PAD.x, PLATE_PAD.y, PLATE_PAD.x, PLATE_PAD.y)
+	draw_set_transform(_behind.round())
 	draw_rect(plate, PLATE)
 	draw_rect(plate, PLATE_EDGE, false, 1.0)
 	# el-globo: a tail under the plate's middle points at the speaker (DST's speech sits over the

@@ -6,6 +6,11 @@ extends Control
 ## horizon band and the bottom band. The art comes in two kit icons, a straight and a diagonal arrow,
 ## turned by quarter turns into eight directions: pixel art is never turned to any other angle. It
 ## reads the site by name, never another build site or anything secret. Drawing only.
+## la-pantalla-responde: when the site leaves the view the arrow nudges twice the way it points, and then
+## stands still: not when a window that covered it goes, nor again within QUIET_MS.
+
+## la-pantalla-responde: the arrow came up because the site left the view. For a sound.
+signal arrow_appeared
 
 ## The band the arrow's rect keeps to: under the top windows, above the bottom band.
 const FRAME: Rect2 = Rect2(8.0, 96.0, 624.0, 204.0)
@@ -19,6 +24,10 @@ const DIRECTIONS: Array[Vector2i] = [
 	Vector2i(1, 0), Vector2i(1, 1), Vector2i(0, 1), Vector2i(-1, 1),
 	Vector2i(-1, 0), Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
 ]
+
+## la-pantalla-responde: a nudge's step, and how long after one the arrow says nothing.
+const NUDGE_STEP_S: float = 0.04
+const QUIET_MS: int = 4000
 
 ## The two 9×9 kit arrows (set in run_hud.tscn): straight pointing east, diagonal pointing north-east.
 @export var straight: Texture2D = null
@@ -36,6 +45,10 @@ var avoid: Callable = func() -> Array[Rect2]: return []
 
 var _rect: Rect2 = Rect2()
 var _octant: int = -1
+# la-pantalla-responde: the site was off screen last frame, the arrow has still to say so, and when it did.
+var _away: bool = false
+var _untold: bool = false
+var _told_ms: int = -QUIET_MS
 
 
 func _ready() -> void:
@@ -48,6 +61,7 @@ func tick() -> void:
 	var rect := Rect2()
 	var octant: int = -1
 	var target := site()
+	_see_leave(target)
 	if not held and target != null and is_instance_valid(session) and not session.has_left(local_peer):
 		var point: Vector2 = to_hud.call(target.get_global_transform_with_canvas().origin)
 		if not VIEW.has_point(point):
@@ -64,6 +78,20 @@ func tick() -> void:
 		_rect = rect
 		_octant = octant
 		queue_redraw()
+	if _untold and octant >= 0:
+		_untold = false
+		_told_ms = Time.get_ticks_msec()
+		HudPop.play(self, HudPop.NOD, Vector2(DIRECTIONS[octant]), NUDGE_STEP_S)
+		arrow_appeared.emit()
+
+
+func _see_leave(target: Node2D) -> void:
+	var away: bool = target != null and not VIEW.has_point(to_hud.call(target.get_global_transform_with_canvas().origin))
+	if away and not _away:
+		_untold = Time.get_ticks_msec() - _told_ms >= QUIET_MS
+	elif not away:
+		_untold = false
+	_away = away
 
 
 ## The level's raft site, or the raft built on it, or null.

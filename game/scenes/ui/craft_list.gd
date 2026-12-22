@@ -207,6 +207,9 @@ func _start() -> void:
 	for recipe: RecipeData in _recipes:
 		_detail_room = maxi(_detail_room, _detail_lines(recipe).size())
 	_hold()
+	# la-pantalla-responde: it comes from the side it hangs on; it closes at once.
+	if not _open:
+		HudPop.play(self, HudPop.SLIDE, Vector2.LEFT)
 	_open = true
 	visible = true
 	_show()

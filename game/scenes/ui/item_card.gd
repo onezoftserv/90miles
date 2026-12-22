@@ -62,6 +62,9 @@ func show_card(card: ItemCardText) -> void:
 		label.position = Vector2(tuning.pad_px, tuning.pad_px + i * tuning.row_height())
 		label.size = Vector2(rect.size.x - 2.0 * tuning.pad_px, tuning.row_height())
 		label.add_theme_color_override(&"font_color", tone_color(card.tone(i)))
+	# la-pantalla-responde: it comes up from the strip it speaks of.
+	if not visible:
+		HudPop.play(self, HudPop.SLIDE, Vector2.DOWN)
 	visible = true
 
 

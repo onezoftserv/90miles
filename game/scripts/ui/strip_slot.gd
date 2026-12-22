@@ -13,6 +13,10 @@ extends Panel
 
 ## A left click landed on this slot.
 signal clicked
+## la-pantalla-responde: the item in it was refused (its icon shakes), or some of it was used up or went
+## (its icon dips; the last of it dips out). For a sound.
+signal refused
+signal spent
 
 const SIZE: Vector2 = Vector2(26.0, 26.0)
 const LETTERS: int = 3
@@ -87,6 +91,7 @@ var _last_use: bool = false
 var _shown_id: StringName = &""
 var _shown_count: int = 0
 var _has_shown: bool = false
+var _shown_uses: int = 0
 var _hop_left_s: float = 0.0
 var _cure_s: float = 0.0
 
@@ -139,6 +144,7 @@ const SPOIL_TINTS: Array[Color] = [Color(1, 1, 1), Color(0.8, 0.86, 0.55), Color
 ## fruta-roja: `look`, when given, is the run's look an unknown plant shows instead of itself.
 func show_item(item: ItemData, held: InventorySlot, key: String, locale: String = Habla.locale, look: PlantLook = null) -> void:
 	_key = key
+	_see_spent(item, held)
 	if item == null or held.is_empty():
 		icon.texture = null
 		icon.visible = false
@@ -170,6 +176,29 @@ func show_item(item: ItemData, held: InventorySlot, key: String, locale: String 
 	_has_shown = true
 	_shown_id = id_now
 	_shown_count = count_now
+	_shown_uses = 0 if id_now == &"" else held.uses_left
+
+
+# la-pantalla-responde: less of the same item than the slot showed: its icon dips. None left: what was on
+# show dips out as a copy. A slot that shows another item now has only been filled.
+func _see_spent(item: ItemData, held: InventorySlot) -> void:
+	if not _has_shown or _shown_id == &"":
+		return
+	if item == null or held.is_empty():
+		HudGhost.leave(icon, Vector2.DOWN)
+		HudGhost.leave(name_label, Vector2.DOWN)
+		spent.emit()
+	elif held.item_id == _shown_id and (held.count < _shown_count or held.count == _shown_count and held.uses_left < _shown_uses):
+		HudPop.play(icon, HudPop.DIP, Vector2.DOWN)
+		HudPop.play(name_label, HudPop.DIP, Vector2.DOWN)
+		spent.emit()
+
+
+## la-pantalla-responde: the item was refused: its icon says no, as the crafting list's row does.
+func refuse() -> void:
+	HudPop.play(icon, HudPop.REFUSE, Vector2.RIGHT)
+	HudPop.play(name_label, HudPop.REFUSE, Vector2.RIGHT)
+	refused.emit()
 
 
 ## el-pop: the icon hops HOP_PX up and lands, over HOP_S (DST's inventory pop as a thing goes in).

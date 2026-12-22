@@ -519,6 +519,7 @@ func _begin_use() -> void:
 	if reason != ItemUser.Reason.OK:
 		notice.show_line(refusal_line(reason, selected, plan.use_index, plan.target))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_use_plan = plan
 	_use_slot = selected
@@ -605,6 +606,7 @@ func _begin_give() -> void:
 	if reason != HandOver.Reason.OK:
 		notice.show_line(HandOver.refusal_line(reason, session.player_name(session.peer_of(to)), text, _locale()))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_give_slot = selected
 	_give_item_id = body.inventory.slots[selected].item_id
@@ -621,6 +623,7 @@ func _begin_set_down() -> void:
 	if reason != SetDown.Reason.OK:
 		notice.show_line(SetDown.refusal_line(reason, text, _locale()))
 		AudioManager.play_sfx(REFUSE_SOUND)
+		slot_view(selected).refuse()
 		return
 	_dropping = true
 	_give_slot = selected
@@ -669,6 +672,7 @@ func _on_give_refused(reason: int, to_peer: int) -> void:
 		return
 	notice.show_line(HandOver.refusal_line(reason as HandOver.Reason, session.player_name(to_peer), text, _locale()))
 	AudioManager.play_sfx(REFUSE_SOUND)
+	slot_view(selected).refuse()
 
 
 ## The item line with the give key added when a teammate is in reach and it fits `width` pixels:

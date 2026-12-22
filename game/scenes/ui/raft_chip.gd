@@ -7,7 +7,12 @@ extends PanelContainer
 ## and red with RaftReadout. Ashore it reads the session's built raft (`Raft`, whose state the host
 ## sends every peer); at sea the viewer's crossing HUD hands it the vessel (`sea_source`), and that
 ## HUD's strip then leaves its own integrity words out. No raft, no chip. RunHud places and feeds it
-## every frame; it only redraws on a change. It never moves or blinks. Drawing only.
+## every frame; it only redraws on a change. Its rect never moves and it never blinks. Drawing only.
+## la-pantalla-responde: a blow, a repair and a new fitting show on it for a moment (ChipCue).
+
+## la-pantalla-responde: a blow of `change_margin` or more took `lost` from the vessel on show. For a
+## sound.
+signal raft_hit(lost: float)
 
 const GROUP: StringName = RaftReadout.CHIP_GROUP
 const RAFT_NAME: NodePath = ^"Raft"
@@ -27,6 +32,7 @@ var _pips: Control = Control.new()
 var _bar: Control = Control.new()
 var _known: Array[StringName] = []
 var _shown_key: String = ""
+var _cue: ChipCue = ChipCue.new(_bar, _pips)
 
 
 func _ready() -> void:
@@ -62,11 +68,13 @@ func _ready() -> void:
 	_pips.custom_minimum_size = Vector2(pips_width(), PIP_SIZE.y)
 	_pips.draw.connect(_draw_pips)
 	row.add_child(_pips)
+	add_child(_cue, false, Node.INTERNAL_MODE_BACK)
 	visible = false
 
 
 ## Shows `next` at `top_left`, `width` wide; null hides the chip.
 func show_readout(next: RaftReadout, source: Node, top_left: Vector2, width: float) -> void:
+	var before: RaftReadout = readout
 	readout = next
 	sea_source = source if next != null else null
 	visible = next != null
@@ -83,6 +91,10 @@ func show_readout(next: RaftReadout, source: Node, top_left: Vector2, width: flo
 	_label.add_theme_color_override(&"font_color", next.color())
 	_pips.queue_redraw()
 	_bar.queue_redraw()
+	var lost: float = _cue.see(before, next)
+	if lost > 0.0:
+		HudPop.jolt(self)
+		raft_hit.emit(lost)
 
 
 ## The readout for `session` as this peer holds it: the vessel of the viewer's crossing when one
@@ -148,8 +160,9 @@ func _draw_pips() -> void:
 	var fitted: Array[bool] = pips()
 	var top: float = floorf((_pips.size.y - PIP_SIZE.y) / 2.0)
 	for i: int in fitted.size():
-		var at := Vector2(float(i) * (PIP_SIZE.x + PIP_GAP_PX), top)
-		_pips.draw_rect(Rect2(at, PIP_SIZE), HudStyle.CREAM if fitted[i] else HudStyle.TRACK)
+		var at := Vector2(float(i) * (PIP_SIZE.x + PIP_GAP_PX), top - _cue.pip_rise(_known[i]))
+		var on: Color = ChipCue.FRESH_COLOR if _cue.is_fresh(_known[i]) else HudStyle.CREAM
+		_pips.draw_rect(Rect2(at, PIP_SIZE), on if fitted[i] else HudStyle.TRACK)
 		if not fitted[i]:
 			_pips.draw_rect(Rect2(at + Vector2.ONE, PIP_SIZE - Vector2(2.0, 2.0)), HudStyle.OUTLINE)
 
@@ -160,3 +173,4 @@ func _draw_bar() -> void:
 	_bar.draw_rect(Rect2(Vector2(0.0, top), Vector2(_bar.size.x, BAR_HEIGHT_PX)), HudStyle.TRACK)
 	if readout != null:
 		_bar.draw_rect(Rect2(Vector2(0.0, top), Vector2(bar_fill_px(), BAR_HEIGHT_PX)), readout.color())
+		_cue.draw_part(readout, top, _bar.size.x, BAR_HEIGHT_PX)
