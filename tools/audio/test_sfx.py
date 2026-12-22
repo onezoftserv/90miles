@@ -62,6 +62,8 @@ GENERATED_IDS = {
     "line_bite", "line_snap", "jetski_motor",
     # 2026-12-22, change el-casco-por-dentro: the wreck's rotten plates.
     "deck_creak", "deck_break",
+    # 2026-12-22, change el-animo-se-oye: a flock taking off, a sand crab, and Ánimo up and down.
+    "wings_up", "crab_scurry", "morale_up", "morale_down",
 }
 LOOPS = {"night", "patrol_motor", "music_danger", "music_patrol"}
 # 2026-12-10, changes radio-de-faena and el-monte-suena.

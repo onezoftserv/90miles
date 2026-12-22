@@ -53,5 +53,5 @@ enum Escape {
 @export var fade_in_s: float = 0.6
 ## It sidesteps a player this near (tiles) without leaving; 0 means it ignores players.
 @export var shy_tiles: float = 1.0
-## SoundBank id played as one scatters; empty plays nothing.
+## SoundBank id heard near one as it scatters (WorldSounds); its bank interval makes a flock one sound. Empty is silent.
 @export var scatter_sound_id: StringName = &""
