@@ -14,3 +14,6 @@ closes: Touch controls
 - [ ] Words for a phone where a line names Windows, "esta computadora", a key or the gamepad; Controles as a picture of the glass
 - [ ] The phone shakes in the hand with what shakes a gamepad
 - [ ] The time away does not count as time played; the licences inside the program, as they go in the zip
+- [ ] Speed on a real phone: a mid-range one should hold 30 pictures a second alone but perhaps not 60, and not four players it hosts; measure one, then choose 30 or 60, and draw looks and sounds off the screen less often there
+- [ ] The waits a phone makes long: the engine's bare first picture, "Seguir" making the island on the title's own thread, and the first time night, fog or the blur is drawn
+- [ ] The first store copy: a key of its own, the page's texts and pictures, the questions on age and data, the closed test Google asks of a personal account, and free or paid (people in Cuba can download free apps only)
