@@ -175,7 +175,7 @@ func test_a_lone_player_climbs_the_tower_and_sees_whats_ahead() -> void:
 	for route: RouteData in routes.offered:
 		assert_true(routes.is_discovered(route.id), "%s is seen from the top" % route.id)
 	var line: String = shell.hud.rumbo_words.last_line
-	assert_eq(line, "Desde arriba se ve lo que queda: El cayo del arrecife.", "the lone player reads what lies ahead")
+	assert_eq(line, "Desde arriba se ve lo que queda: el cayo del arrecife.", "the lone player reads what lies ahead")
 	assert_eq(shell.hud.notice.shown_text(), line, "on the notice row")
 	# A second climb costs the same and finds nothing new.
 	var found: Array = []
