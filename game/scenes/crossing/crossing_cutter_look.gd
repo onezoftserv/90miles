@@ -81,6 +81,8 @@ static func animation_for(phase: CrossingCutter.Phase) -> StringName:
 static func frame_index(phase: CrossingCutter.Phase, elapsed_s: float) -> int:
 	if phase != CrossingCutter.Phase.CALLED and phase != CrossingCutter.Phase.CHASE:
 		return 0
+	if HurtCues.reduce_flashes:
+		return 0
 	return 0 if fmod(maxf(elapsed_s, 0.0), BLINK_S) < BLINK_S * 0.5 else 1
 
 

@@ -10,6 +10,8 @@ const TUNING_PATH: String = "res://resources/hurt_cue_tuning.tres"
 ## With it on, nothing flashes, blinks or shakes: the blink is a steady tint, and the edge flash,
 ## the bar flash and the shake are gone. Slices, floats and the glow stay.
 static var reduce_flashes: bool = false
+## comodidad "Temblor de pantalla": the share of the camera's shake this screen shows (1, or 0 for none).
+static var shake_share: float = 1.0
 
 static var _tuning: HurtCueTuning = null
 

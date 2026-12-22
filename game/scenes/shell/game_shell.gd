@@ -46,6 +46,8 @@ const FADE_SCENE: PackedScene = preload("res://scenes/shell/screen_fade.tscn")
 const RUN_START_TIME_S: float = 0.0
 ## The title's line when hosting failed and the backend table has no line for the reason (an
 ## unreadable table): ENet's own wording.
+## comodidad "Temblor de pantalla": the share of the shake kept, by GameSettings.Shake.
+const SHAKE_SHARES: Array[float] = [1.0, 0.4, 0.0]
 const HOST_FAILED: String = "No se pudo abrir el puerto %d."
 
 ## Where the settings live; tests point it elsewhere.
@@ -135,7 +137,7 @@ func _ready() -> void:
 	add_child(fade)
 	apply_display()
 	apply_pixel_filter()
-	apply_flashes()
+	apply_comfort()
 	apply_speech()
 	apply_language()
 	apply_volume()
@@ -209,7 +211,7 @@ func show_settings() -> void:
 	settings_screen.bind(settings)
 	settings_screen.back_requested.connect(show_title)
 	settings_screen.display_changed.connect(_on_display_changed)
-	settings_screen.flashes_changed.connect(apply_flashes)
+	settings_screen.comfort_changed.connect(apply_comfort)
 	settings_screen.speech_changed.connect(apply_speech)
 	settings_screen.language_changed.connect(apply_language)
 	settings_screen.volume_changed.connect(apply_volume)
@@ -244,9 +246,12 @@ func show_recuerdos() -> void:
 		(screen as TitleScreen).focus_button(&"Recuerdos"))
 
 
-## damage-feedback "Reducir destellos": every hit and change cue reads it from HurtCues.
-func apply_flashes() -> void:
+## comodidad: what every cue, window and grip on this screen reads.
+func apply_comfort() -> void:
 	HurtCues.reduce_flashes = settings.reduce_flashes
+	HurtCues.shake_share = SHAKE_SHARES[settings.screen_shake]
+	Letra.size = settings.text_size
+	PlayerInput.hold_to_break_free = settings.hold_to_break_free
 
 
 ## las-malas-palabras "Sin malas palabras": every line and found text reads it from Habla.
@@ -672,7 +677,7 @@ func _enter_run() -> void:
 	menu.settings = settings
 	menu.abandon_confirmed.connect(back_to_title, CONNECT_DEFERRED)
 	menu.display_changed.connect(_on_display_changed)
-	menu.flashes_changed.connect(apply_flashes)
+	menu.comfort_changed.connect(apply_comfort)
 	menu.speech_changed.connect(apply_speech)
 	menu.language_changed.connect(apply_language)
 	menu.keys_changed.connect(apply_keys)

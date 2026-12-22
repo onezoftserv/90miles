@@ -25,7 +25,7 @@ func test_paper_variations_become_the_run_ones() -> void:
 	await wait_process_frames(1)
 	assert_eq((screen.get_node(^"Panel") as PanelContainer).theme_type_variation, &"HudPanel")
 	assert_eq(screen.fullscreen_box.theme_type_variation, &"HudCheckBox")
-	assert_eq(screen.reduce_flashes_box.theme_type_variation, &"HudCheckBox")
+	assert_eq(screen.soft_speech_box.theme_type_variation, &"HudCheckBox")
 	for label: Label in screen.find_children("*", "Label", true, false):
 		assert_false(label.theme_type_variation in [&"PanelLabel", &"PanelHeading"], "'%s' left paper" % label.text)
 

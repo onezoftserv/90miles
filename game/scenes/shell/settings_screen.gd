@@ -1,13 +1,13 @@
 class_name SettingsScreen
 extends Control
-## ui-shell "Settings": the player name, fullscreen, the scale, the pixel filter and "Reducir
-## destellos", saved as soon as they change.
+## ui-shell "Settings": the player name, fullscreen, the scale, the pixel filter, the language, the
+## volume and the "Comodidad" window, saved as soon as they change.
 
 signal back_requested
 ## Fullscreen, the scale or the pixel filter changed: the shell re-applies the display.
 signal display_changed
-## "Reducir destellos" changed: the shell hands it to every hit and change cue.
-signal flashes_changed
+## comodidad: something in the "Comodidad" window changed; the shell hands it to whoever reads it.
+signal comfort_changed
 ## "Sin malas palabras" changed: the shell hands it to Habla (las-malas-palabras).
 signal speech_changed
 ## el-ingles: "Idioma" changed; the shell applies it and redraws the screen.
@@ -23,12 +23,18 @@ const OFICIO_NONE: String = "—"
 const OFICIO_SCENE: String = "res://scenes/shell/oficio_screen.tscn"
 ## la-pinta: loaded when the row is pressed, never preloaded.
 const PINTA_SCENE: String = "res://scenes/shell/pinta_screen.tscn"
+## comodidad: loaded when the row is pressed, never preloaded.
+const COMFORT_SCENE: String = "res://scenes/shell/comfort_screen.tscn"
 
 var settings: GameSettings = GameSettings.new()
 ## recetas-de-oficio: the oficio window while it is open, else null.
 var oficio_screen: OficioScreen = null
 ## la-pinta: the look window while it is open, else null.
 var pinta_screen: PintaScreen = null
+## comodidad: the comfort window while it is open, else null.
+var comfort_screen: ComfortScreen = null
+# Shown by the run menu, so the windows over it are dark too.
+var _in_run: bool = false
 
 @onready var panel: Control = $Panel
 @onready var name_label: Label = %NameLabel
@@ -38,7 +44,7 @@ var pinta_screen: PintaScreen = null
 @onready var fullscreen_box: CheckBox = %Fullscreen
 @onready var scale_picker: OptionButton = %Scale
 @onready var filter_picker: OptionButton = %PixelFilter
-@onready var reduce_flashes_box: CheckBox = %ReduceFlashes
+@onready var comfort_button: Button = %Comfort
 @onready var language_picker: OptionButton = %Language
 @onready var soft_speech_box: CheckBox = %SoftSpeech
 @onready var volume_down: Button = %VolumeDown
@@ -60,7 +66,7 @@ func _ready() -> void:
 	fullscreen_box.toggled.connect(_on_fullscreen)
 	scale_picker.item_selected.connect(_on_scale)
 	filter_picker.item_selected.connect(_on_filter)
-	reduce_flashes_box.toggled.connect(_on_reduce_flashes)
+	comfort_button.pressed.connect(open_comfort)
 	soft_speech_box.toggled.connect(_on_soft_speech)
 	for label: String in Habla.LOCALE_LABELS:
 		language_picker.add_item(label)
@@ -80,7 +86,6 @@ func bind(source: GameSettings) -> void:
 	fullscreen_box.set_pressed_no_signal(settings.fullscreen)
 	scale_picker.select(settings.ui_scale)
 	filter_picker.select(settings.pixel_filter)
-	reduce_flashes_box.set_pressed_no_signal(settings.reduce_flashes)
 	soft_speech_box.set_pressed_no_signal(settings.soft_speech)
 	language_picker.select(maxi(Habla.LOCALES.find(settings.language), 0))
 	_show_volume()
@@ -96,6 +101,7 @@ func _show_fullscreen() -> void:
 ## Inside a run the session already sent the name, so the run menu shows every setting but it
 ## (run-menu design D4); the focus moves to the first setting left.
 func hide_name() -> void:
+	_in_run = true
 	name_field.release_focus()
 	# recetas-de-oficio: the background was sent with the run too, so its row goes as well.
 	for row: Control in [name_label, name_field, oficio_button, pinta_button]:
@@ -151,7 +157,7 @@ func _show_oficio() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if oficio_screen != null or pinta_screen != null:
+	if oficio_screen != null or pinta_screen != null or comfort_screen != null:
 		return
 	if event.is_action_pressed(&"ui_cancel"):
 		_back()
@@ -208,10 +214,27 @@ func _show_volume() -> void:
 	volume_up.disabled = settings.volume >= GameSettings.MAX_VOLUME
 
 
-func _on_reduce_flashes(on: bool) -> void:
-	settings.reduce_flashes = on
-	settings.save()
-	flashes_changed.emit()
+## comodidad: opens the "Comodidad" window over the settings, on paper or dark as they are; it saves
+## each change itself.
+func open_comfort() -> void:
+	if comfort_screen != null:
+		return
+	comfort_screen = (load(COMFORT_SCENE) as PackedScene).instantiate() as ComfortScreen
+	add_child(comfort_screen)
+	MenuLook.hold_behind(panel, true)
+	comfort_screen.changed.connect(comfort_changed.emit)
+	comfort_screen.closed.connect(_on_comfort_closed)
+	comfort_screen.ask(settings)
+	if _in_run:
+		MenuLook.to_run(comfort_screen)
+
+
+func _on_comfort_closed() -> void:
+	MenuLook.hold_behind(panel, false)
+	if comfort_screen != null:
+		comfort_screen.queue_free()
+		comfort_screen = null
+	comfort_button.grab_focus()
 
 
 func _on_soft_speech(on: bool) -> void:

@@ -56,13 +56,19 @@ func _ready() -> void:
 	add_to_group(GROUP)
 	position = OFFSET
 	_left_s = maxf(show_s, READ_BASE_S + READ_S_PER_GLYPH * text.length())
+	Letra.dress(label)
 	label.text = text
 	# As wide as its words, up to WRAP_PX, centred over the speaker.
 	var width: float = minf(label.get_minimum_size().x, WRAP_PX)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.position.x = -roundf(width / 2.0)
-	label.size.x = width
 	label.custom_minimum_size.x = width
+	label.size = Vector2(width, 0.0)
+	# The label first wraps at the width it had and keeps that height: a plate with empty rows over
+	# the line. Once wrapped at its own width it is as tall as its rows.
+	label.get_line_count()
+	label.update_minimum_size()
+	label.size = Vector2(width, 0.0)
 	if voice != null:
 		voice_player.stream = voice
 		voice_player.play()

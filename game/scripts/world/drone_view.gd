@@ -132,6 +132,8 @@ func altitude_now() -> float:
 
 ## Whether the light is on now (half of each blink).
 func light_on() -> bool:
+	if HurtCues.reduce_flashes:
+		return true
 	var blink: float = maxf(tuning.blink_s, 0.05)
 	return fposmod(clock_s, blink) < blink * 0.5
 
