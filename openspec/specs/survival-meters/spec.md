@@ -776,7 +776,7 @@ When a player dies on walkable land of the island, the host SHALL stand a cross 
 - **THEN** their libreta gained one line, from the visit pool
 
 ### Requirement: Luto
-When a player dies, the host SHALL apply the ally's-death morale change to every player still alive and each of them SHALL carry that death, marked with the number of the island the party was on (the island left, for a death during a crossing). A player's morale ceiling is 100 less 15 for each death carried, and never less than 55; morale SHALL never rise above the ceiling, and lowering the ceiling takes morale down to it at once. The ceiling reaches every peer. A dead player carries nothing. The game never shows how many deaths a player carries. Luto needs a teammate: with exactly 1 player nobody else can die, so a solo player never carries it (see "The rite" for what solo has instead).
+When a player dies, the host SHALL apply the ally's-death morale change to every player still alive and each of them SHALL carry that death, marked with the number of the island the party was on (the island left, for a death during a crossing). A player's morale ceiling is 100 less 15 for each death carried, and never less than 55; morale SHALL never rise above the ceiling, and lowering the ceiling takes morale down to it at once. The ceiling reaches every peer. A dead player carries nothing. When a dead teammate comes back (coop-networking "A dead friend comes back once"), each living player puts down one death of the island the party leaves, and the ceiling rises with it. The game never shows how many deaths a player carries. Luto needs a teammate: with exactly 1 player nobody else can die, so a solo player never carries it (see "The rite" for what solo has instead).
 
 #### Scenario: A teammate dies
 - **GIVEN** three players on island 2, one of them with morale 60
@@ -797,6 +797,11 @@ When a player dies, the host SHALL apply the ally's-death morale change to every
 - **GIVEN** one offline player on island 3
 - **WHEN** they play the island through
 - **THEN** their ceiling is 100 throughout and nothing was sent
+
+#### Scenario: The teammate is back
+- **GIVEN** a player carrying the death of a teammate who died on this island
+- **WHEN** the party lands on the next one and the teammate comes back
+- **THEN** the player's ceiling is 100 again
 
 ### Requirement: The rite
 From island 2 on, an on-graph island with a sand cell beside water SHALL have a rite point on its shore, on the same cell on every peer, and a memorial set piece SHALL have one beside it. A living player who carries a death from an earlier island may hold interact at either for 3 s; so may anyone at a memorial that has not been tended. If the holder carries 2 driftwood and no cross stands at that point, the rite plants a cross (the wood is taken, and the cross stands there carrying the rite's aura); otherwise it casts a flower to the sea and takes nothing. The host then lifts every death from an earlier island off the holder and off each living teammate within 5 tiles of the point, gives +10 morale to each player it lifted something from (and to the holder of a memorial's first rite), and each of those players' libretas gains one line. A memorial that has been tended carries the rite's aura instead of its own. Deaths from the island the party is on are not lifted. Solo alternative: a solo player carries no luto, so the shore's point offers them nothing; the rite at a memorial is theirs as an optional comfort, with the same +10, the same change to the place and a line in la libreta.
@@ -1189,7 +1194,7 @@ The host SHALL write the burn's time left to the player's synced `burn_left_s` w
 - **THEN** the client's "Quemao" row shows with the host's time
 
 ### Requirement: A burn is said
-When a player's burn starts, every peer SHALL put one of the `burnt` lines of the meter voices over that player in the quick-chat bubble, once per burn, unless the player cannot speak now. A burn already on says nothing more. Feedback only. Alone, the one player says it.
+When a player's burn starts, every peer SHALL put one of the `burnt` lines of the meter voices over that player in the quick-chat bubble (with its cure in the bag, a line that names the cure: "A wound is said"), once per burn, as soon as the player can speak. A burn already on says nothing more. Feedback only. Alone, the one player says it.
 
 #### Scenario: Solo, said once
 - **GIVEN** one offline player
@@ -1593,3 +1598,37 @@ Each peer SHALL know how many seconds of the night its own player has slept: the
 - **GIVEN** a host and one client asleep by a fire
 - **WHEN** the client's player gets up
 - **THEN** the client knows the same seconds slept as the host counted
+
+### Requirement: A wound is said
+When bleeding, a sting, poison or sunstroke starts on a player, every peer SHALL put a line over that player that says it with what cures it and how else it passes, once an island for each, as soon as the player can speak and if it is still on. When the player carries an item that cures it, the line SHALL name that item instead, each time one starts, unless it is a plant the party has not identified. Two that start together are said one after the other, the worst first. Feedback only: no harm, time or cure depends on it. Alone, the one player says it.
+
+#### Scenario: Solo, bleeding with nothing for it
+- **GIVEN** one offline player with an empty bag
+- **WHEN** they start to bleed, stop, and bleed again on the same island
+- **THEN** a line that names aloe and says the bleeding dries up on its own was shown once
+
+#### Scenario: Solo, the cure in the bag
+- **GIVEN** one offline player carrying aloe
+- **WHEN** they start to bleed, on two occasions
+- **THEN** each time a line says that they carry aloe
+
+#### Scenario: Aloe does nothing for poison
+- **GIVEN** one offline player carrying aloe and no noni
+- **WHEN** they are poisoned
+- **THEN** the line names noni, and not the aloe they carry
+
+#### Scenario: An unnamed fruit is not given away
+- **GIVEN** a player carrying a noni the party has not identified
+- **WHEN** they are poisoned
+- **THEN** no line says that they carry noni
+
+### Requirement: The medal says it raised you
+When a keepsake's free revive stands a player up at zero health, that player's own screen SHALL say on the notice row, with a sound, that the medal raised them and will not again this run. The host tells a client it happened to, and nobody else is told. With exactly 1 player, offline, it SHALL be the same and nothing is sent.
+
+#### Scenario: Solo
+- **WHEN** a lone player carrying the Caridad medal would go down
+- **THEN** they stand with the revive's health and the notice says the medal raised them and will not again this run
+
+#### Scenario: A client's player
+- **WHEN** the medal raises a client's player on the host
+- **THEN** that client's screen says it and the host's does not

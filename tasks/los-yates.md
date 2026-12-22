@@ -1,3 +1,0 @@
-## 5. Milestone C
-closes: La tabla: the yacht vault
-- [x] `los-yates`: the shipwreck reef's second face, the yacht graveyard (2026-12-22): `yates`, weight 0.5. `YachtFlatPainter` adds a flat of shallows and six berths to the freighter's key, without her; each yacht is a vault under water with its goods in sight, one 3 s dive opens one, and with the third open the sand buries the rest (`SunkenVaultData`, the `SunkenVaults` keeper on every peer). El Tigre's beat goes round them (`Creature.beat`). The board at weight 0.5 with the yacht club's shed. Tests `test_los_yates.gd`, `test_los_yates_solo.gd` (1 player, offline), `test_los_yates_net.gd`

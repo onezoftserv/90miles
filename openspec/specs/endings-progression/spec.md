@@ -591,17 +591,22 @@ XP and levels SHALL live on the host. The host SHALL send each player's XP to ev
 - **THEN** the joiner holds the same XP for both players as the host
 
 ### Requirement: Practice feedback
-The player who gains a level SHALL read one line on the HUD's notice row for 4 s, on their own peer only: "Le vas cogiendo la vuelta: <skill> <level>", or at their last level "Ya eres un bárbaro: <skill> <level>", with the skill in standard menu Spanish. A starting level and the state a joiner receives show no line. The run menu SHALL show one row with the local player's four levels, at most 240 px wide. Solo: the same.
+The player who gains a level SHALL read one line on the HUD's notice row for 5 s, on their own peer only: "Le vas cogiendo la vuelta: <skill> <level>", or at their last level "Ya eres un bárbaro: <skill> <level>", with the skill in standard menu Spanish, and after it what the levels give now, worked out from the numbers the game uses: how much faster they fish or work, how much more their remedies heal, that falling overboard tires them less, or, from the level that holds the course, that the Gulf Stream no longer pushes them off it. It SHALL fit the notice's two rows at both letter sizes in both languages. A starting level and the state a joiner receives show no line. The run menu SHALL show one row with the local player's four levels, at most 240 px wide. Solo: the same.
 
 #### Scenario: Solo, the line and the row
 - **GIVEN** one offline Pescador who reaches Construcción 1
 - **WHEN** the HUD is read and the run menu opened
-- **THEN** the notice row reads "Le vas cogiendo la vuelta: Construcción 1" and the menu's row "Pes 1 · Con 1 · Med 0 · Nav 0"
+- **THEN** the notice row reads "Le vas cogiendo la vuelta: Construcción 1. Trabajas un 7% más rápido." and the menu's row "Pes 1 · Con 1 · Med 0 · Nav 0"
 
 #### Scenario: Somebody else's level
 - **GIVEN** a host and a client
 - **WHEN** the host's player gains a level
 - **THEN** the client's notice row shows no line for it
+
+#### Scenario: Navigation holds the course
+- **GIVEN** one offline player with Navegación 1
+- **WHEN** they reach Navegación 2
+- **THEN** the notice says the Gulf Stream no longer pushes them off course
 
 ### Requirement: The ending scene
 A run that lands or ends as `devuelto` SHALL get its ending by the design's order (devuelto, el niño, solo for one survivor, todos, los que llegamos). Its handwritten scene, an ENDING dialogue file whose first line is the title, SHALL open the landing card before the libreta, written over the ending's picture when it has one ("The ending's picture"). For `devuelto` the scene SHALL be the whole card, under the heading "Devuelto". A player dead at a landing SHALL see no card. A scene line that names conditions SHALL show only when they hold against the run's flags at its end (a flag set, a quest done, all of, any of, each one negated or not); a line with none always shows.

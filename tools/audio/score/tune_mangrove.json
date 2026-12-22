@@ -1,0 +1,93 @@
+{
+ "id": "tune_mangrove",
+ "about": "The mangrove: a changüí from the far east of the island, in G. Tres, thumb box, scraper and mountain bongos; a clarinet on tiptoe through the roots and a trombone that laughs at it.",
+ "bpm": 106,
+ "clave": "2-3",
+ "seed": 14,
+ "room": "patio",
+ "wet": 0.7,
+ "form": ["intro", "A", "B", "A", "C"],
+ "band": {
+  "clarinet": {
+   "db": -1
+  },
+  "wah": {
+   "voice": "trombone_wah",
+   "db": -4
+  },
+  "tres": {
+   "play": "tres_changui",
+   "db": -4,
+   "center": 66
+  },
+  "tres_solo": {
+   "voice": "tres",
+   "db": 2
+  },
+  "marimbula": {
+   "play": "bass_marimbula",
+   "db": -2,
+   "low": 31
+  },
+  "guayo": {
+   "play": "guayo_changui",
+   "db": -11
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -15
+  },
+  "bongo": {
+   "voice": "bongo_lo",
+   "play": "bongo_monte",
+   "db": -5
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "G | D7 | D7 | G",
+   "who": ["tres", "marimbula", "guayo"],
+   "lines": {"wah": "rw | rw | rw | rh re D4e C4e B3e"},
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "G | D7 | D7 | G",
+    "G | C D7 | G D7 | G"],
+   "who": ["tres", "marimbula", "guayo", "maracas", "bongo"],
+   "lines": {
+    "clarinet": [
+     "G4e B4e D5e B4e re G4e A4e B4e | C5q. A4e F#4q D4q | D4e F#4e A4e C5e re A4e B4e C5e | B4q. G4e D4q rq",
+     "G4e B4e D5e G5e re D5e E5e D5e | E5q C5e E5e D5q F#4e A4e | B4e D5e B4e G4e A4e F#4e D4e F#4e | G4q rq G4q rq"],
+    "wah": [
+     "rw | rw | rw | rh re B3e D4e B3e",
+     "rw | rw | rw | re G3e Bb3e B3e G3q rq"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Em | B7 | Em | A7",
+    "C | G | A7 | D7"],
+   "who": ["marimbula", "guayo", "maracas", "bongo"],
+   "lines": {
+    "tres_solo": [
+     "E4e G4e B4e E5e re B4e G4e E4e | D#4e F#4e A4e B4e re A4e F#4e D#4e | E4e G4e B4e G5e re E5e B4e G4e | C#5q. A4e G4e E4e C#4q",
+     "C5e E5e re G4e C5e E5e G5q | D5e B4e re G4e B4e D5e G5q | C#5e E5e re G4e A4e C#5e E5q | D5e C5e A4e F#4e D4q rq"]
+   }
+  },
+  "C": {
+   "chords": [
+    "G | D7 | D7 | G",
+    "G | D7 | D7 | G"],
+   "who": ["tres", "marimbula", "guayo", "maracas", "bongo"],
+   "lines": {
+    "clarinet": [
+     "re D5e re D5e B4e D5e re B4e | re C5e re C5e A4e C5e re A4e | re F#4e re A4e C5e A4e re F#4e | re G4e re B4e D5e B4e G4q",
+     "re G5e re G5e D5e G5e re D5e | re F#5e re F#5e D5e F#5e re C5e | re C5e re C5e A4e C5e re F#4e | re G4e re B4e D5e B4e G4q"],
+    "wah": [
+     "G3q. B3e D4q B3q | A3q. C4e A3e F#3e D3q | D3q. F#3e A3q C4q | B3e Bb3e B3e G3e D3q rq",
+     "G3q. B3e D4q E4q | D4q. C4e A3e F#3e D3q | re D4e C4e A3e re F#3e A3e D3e | G3e Bb3e B3e D4e G3q rq"]
+   }
+  }
+ }
+}

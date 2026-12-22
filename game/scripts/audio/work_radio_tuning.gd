@@ -6,8 +6,9 @@ extends Resource
 
 const STANDARD_PATH: String = "res://resources/work_radio_tuning.tres"
 
-## The sound bank loop the radio plays. An id the bank does not list stays silent.
-@export var loop_id: StringName = &"radio_faena"
+## la-vitrola: what is on the air, loops of the sound bank: each time the radio is heard anew the next one is on,
+## and one that has played once through gives way to the next. An id the bank does not list stays silent.
+@export var programmes: Array[StringName] = [&"radio_faena"]
 ## The loop's level (0 to 1, on top of its bank level) beside the camp.
 @export_range(0.0, 1.0, 0.01) var level: float = 1.0
 ## The day phases (DataEnums.DayPhase) in which the radio may play. Night is never one: silence at
@@ -38,8 +39,8 @@ func level_at(tiles: float) -> float:
 ## What is wrong with the numbers, one line each; empty when they are sound.
 func problems() -> PackedStringArray:
 	var found: PackedStringArray = []
-	if loop_id == &"":
-		found.append("loop_id is empty")
+	if programmes.is_empty() or programmes.has(&""):
+		found.append("programmes is empty or names nothing")
 	if phases.is_empty():
 		found.append("the radio never plays")
 	if phases.has(DataEnums.DayPhase.NIGHT):

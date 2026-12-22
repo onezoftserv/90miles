@@ -1,0 +1,112 @@
+{
+ "id": "tune_storm",
+ "about": "The storm key: a guaracha in G minor that cannot sit still, because the barometer is falling and somebody still has to bring the washing in.",
+ "bpm": 130,
+ "clave": "2-3",
+ "seed": 17,
+ "room": "patio",
+ "form": ["intro", "A", "B", "A2", "C"],
+ "band": {
+  "trumpet": {
+   "db": -1
+  },
+  "trombone": {
+   "db": -3
+  },
+  "flute": {
+   "db": -3
+  },
+  "piano": {
+   "play": "piano_montuno",
+   "db": -7,
+   "center": 65,
+   "gate": 0.7,
+   "double": true
+  },
+  "bass": {
+   "play": "bass_tumbao",
+   "db": -3
+  },
+  "conga": {
+   "play": "conga_marcha",
+   "db": -7.5
+  },
+  "cascara": {
+   "play": "cascara",
+   "db": -9
+  },
+  "maracas": {
+   "play": "maracas",
+   "db": -15
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_mambo",
+   "db": -12
+  },
+  "clave": {
+   "play": "clave_son",
+   "db": -9
+  }
+ },
+ "sections": {
+  "intro": {
+   "chords": "Gm | Cm D7 | Gm | Cm D7",
+   "who": ["piano", "bass", "cascara", "clave"],
+   "fill": false
+  },
+  "A": {
+   "chords": [
+    "Gm | Gm | D7 | D7",
+    "D7 | D7 | Gm | G7"],
+   "who": ["piano", "bass", "conga", "cascara", "maracas", "clave"],
+   "lines": {
+    "trumpet": [
+     "re G4e Bb4e D5e re D5e Eb5e D5e | Bb4q. G4e rh | re F#4e A4e C5e re C5e D5e C5e | A4q. F#4e rh",
+     "re A4e C5e Eb5e re Eb5e D5e C5e | F#5q. Eb5e D5e C5e A4q | Bb4e G4e re Bb4e D5e G5e re D5e | F5q D5e B4e G4q rq"],
+    "flute": [
+     "rw | rh G5et A5et Bb5et D6q | rw | rh F#5et G5et A5et C6q",
+     "rw | rw | rw | rw"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Cm | F7 | Bb | Eb",
+    "Cm | D7 | Gm | D7"],
+   "who": ["piano", "bass", "conga", "cascara", "maracas", "clave"],
+   "lines": {
+    "flute": [
+     "re Eb5e D5e Eb5e G5q Eb5e C5e | Eb5q. F5e re Eb5e C5q | re D5e F5e Bb5e G5q F5e D5e | G5q. Bb5e re G5e Eb5q",
+     "re G5e F5e G5e C6q G5e Eb5e | F#5q. A5e re C6e A5e re | Bb5e D6e re Bb5e G5e Bb5e D5q | F#5e A5e C6e A5e D5q rq"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Gm | Gm | D7 | D7",
+    "D7 | D7 | Gm | G7"],
+   "who": ["piano", "bass", "conga", "cascara", "maracas", "clave"],
+   "lines": {
+    "trumpet": [
+     "re G4e Bb4e D5e re D5e Eb5e D5e | Bb4q. G4e rh | re F#4e A4e C5e re C5e D5e C5e | A4q. F#4e rh",
+     "re A4e C5e Eb5e re Eb5e D5e C5e | F#5q. Eb5e D5e C5e A4q | Bb4e G4e re Bb4e D5e G5e re D5e | F5q D5e B4e G4q rq"],
+    "trombone": [
+     "G3h. rq | rh re Bb3e D4e G3e | A3h. rq | rh re C4e A3e F#3e",
+     "F#3h A3h | C4h A3h | Bb3h G3h | F3q. D4e B3q rq"]
+   }
+  },
+  "C": {
+   "chords": [
+    "Gm | Cm D7 | Gm | Cm D7",
+    "Gm | Cm D7 | Gm | Cm D7"],
+   "who": ["piano", "bass", "conga", "maracas", "clave", "bell"],
+   "lines": {
+    "trombone": [
+     "re G3e Bb3e D4e re Bb3e G3q | re C4e Eb4e C4e re D4e F#3q | re G3e Bb3e D4e re Bb3e G3q | re C4e Eb4e C4e re D4e F#3q",
+     "re G3e Bb3e D4e re Bb3e G3q | re C4e Eb4e C4e re D4e F#3q | re G3e Bb3e D4e re Bb3e G3q | re C4e Eb4e C4e D4q rq"],
+    "trumpet": [
+     "rw | rw | rw | rw",
+     "D5+Bb4e D5+Bb4e re D5+Bb4e re Bb4+G4e D5+Bb4q | Eb5+C5e Eb5+C5e re C5+Eb5e re D5+F#4e A4+F#4q | D5+Bb4e D5+Bb4e re D5+Bb4e re Bb4+G4e D5+Bb4q | Eb5+C5e Eb5+C5e re Eb5+C5e D5+A4q rq"]
+   }
+  }
+ }
+}

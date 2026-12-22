@@ -1,0 +1,101 @@
+{
+ "id": "sea_storm",
+ "about": "The crossing in bad weather: a bembé in six, all drums and bells, trombones for the swell and a comparsa horn shouting into the wind. Nobody aboard is calm and everybody is bailing in time.",
+ "bpm": 126,
+ "seed": 33,
+ "room": "mar",
+ "form": ["A", "B", "A2", "C"],
+ "band": {
+  "trombone": {
+   "db": -1
+  },
+  "trumpet": {
+   "db": -7,
+   "octave": 1
+  },
+  "violins": {
+   "db": -3
+  },
+  "corneta": {
+   "db": -3
+  },
+  "marimba": {
+   "play": "guitar_68_wide",
+   "db": -10,
+   "center": 62
+  },
+  "bass": {
+   "play": "bass_68",
+   "db": -3
+  },
+  "conga": {
+   "play": "conga_68",
+   "db": -4.5
+  },
+  "bombo": {
+   "play": "bombo_68",
+   "db": -6
+  },
+  "bell": {
+   "voice": "campana",
+   "play": "campana_68",
+   "db": -9
+  },
+  "shekere": {
+   "play": "shekere_68",
+   "db": -9
+  }
+ },
+ "sections": {
+  "A": {
+   "chords": [
+    "Em | D | C | B7",
+    "Em | D | C | B7"],
+   "who": ["marimba", "bass", "conga", "bombo", "bell", "shekere"],
+   "lines": {
+    "trombone": [
+     "E4q G4qt F#4et E4h | D4q F#4qt E4et D4h | C4q E4qt G4et C5h | B4qt A4et F#4qt D#4et B3h",
+     "G4qt G4et B4q A4qt G4et E4q | F#4qt F#4et A4q G4qt F#4et D4q | E4qt E4et G4q F#4qt E4et C4q | D#4et F#4et A4et B4q A4et F#4et D#4et B3q"]
+   }
+  },
+  "B": {
+   "chords": [
+    "Am | Em | B7 | Em",
+    "Am | Em | F#7 | B7"],
+   "who": ["marimba", "bass", "conga", "bombo", "bell", "shekere"],
+   "lines": {
+    "violins": [
+     "C5et D5et E5et A5q G5et F#5et E5et C5q | B4et E5et F#5et G5h ret F#5et E5et | A4et B4et D#5et F#5q E5et D#5et C5et A4q | G4et B4et E5et G5h rq",
+     "E5et A5et B5et C6q B5et A5et G5et E5q | B4et E5et G5et B5h ret A5et G5et | A#4et C#5et E5et F#5q E5et C#5et A#4et F#4q | B4et D#5et F#5et A5et F#5et D#5et B4h"]
+   }
+  },
+  "A2": {
+   "chords": [
+    "Em | D | C | B7",
+    "Em | D | C | B7"],
+   "who": ["marimba", "bass", "conga", "bombo", "bell", "shekere"],
+   "lines": {
+    "trombone": [
+     "E4q G4qt F#4et E4h | D4q F#4qt E4et D4h | C4q E4qt G4et C5h | B4qt A4et F#4qt D#4et B3h",
+     "G4qt G4et B4q A4qt G4et E4q | F#4qt F#4et A4q G4qt F#4et D4q | E4qt E4et G4q F#4qt E4et C4q | D#4et F#4et A4et B4q A4et F#4et D#4et B3q"],
+    "trumpet": [
+     "E4q G4qt F#4et E4h | D4q F#4qt E4et D4h | C4q E4qt G4et C5h | B4qt A4et F#4qt D#4et B3h",
+     "G4qt G4et B4q A4qt G4et E4q | F#4qt F#4et A4q G4qt F#4et D4q | E4qt E4et G4q F#4qt E4et C4q | D#4et F#4et A4et B4q A4et F#4et D#4et B3q"]
+   }
+  },
+  "C": {
+   "chords": [
+    "Em | Em | D | D",
+    "C | C | B7 | B7"],
+   "who": ["bass", "conga", "bombo", "bell", "shekere"],
+   "lines": {
+    "corneta": [
+     "B5qt G5et E5q B5qt G5et E5q | F#5qt E5et B4h. | A5qt F#5et D5q A5qt F#5et D5q | E5qt D5et A4h.",
+     "G5qt E5et C5q G5qt E5et C5q | B5qt A5et G5h. | A5qt F#5et D#5q A5qt F#5et D#5q | F#5qt A5et B5h."],
+    "trombone": [
+     "rw | rq E3q G3q B3q | rw | rq D3q F#3q A3q",
+     "rw | rq C3q E3q G3q | rw | rq B3qt A3et F#3qt D#3et B3q"]
+   }
+  }
+ }
+}

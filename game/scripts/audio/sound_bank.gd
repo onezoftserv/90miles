@@ -55,6 +55,10 @@ const LOOPS_FOLDER: String = "res://assets/audio/loops/"
 @export var lost_music: StringName = &"ending_lost"
 ## la-musica: the level a Músico's song plays at for a player who hears it.
 @export_range(0.0, 1.0) var song_level: float = 1.0
+## la-vitrola: the level (0 to 1) from which a score asked for takes the turn of those under it (SoundData.turn).
+## A radio heard from far off, under this, silences nobody.
+@export_range(0.0, 1.0) var turn_level: float = 0.1
+
 @export_group("Ambience")
 ## Loop levels (0 to 1, on top of each loop's bank level).
 @export var sea_island: float = 0.55

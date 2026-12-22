@@ -1,2 +1,0 @@
-### Whole-run review (2026-12-22)
-- [x] `con-que-cumplir`: whoever asks can be answered (2026-12-22). Counted over 100 runs: the motor's crew asked for nails that were not on the island on half of theirs, the last buoy never had the Gulf Stream's compass and charts, and a Yunior found on island 5 could never get his charger or his uncle's watch. The nails (and Dayana's rag) are laid near whoever asks when the island and the party are short, the buoy has its instruments, and the last cay's wrack holds Yunior's two things

@@ -1,5 +1,5 @@
 class_name JourneyRow
-extends PanelContainer
+extends HBoxContainer
 ## la-travesia, ui-shell "Journey row": the run's one progress figure (Brogue's depth number, in
 ## miles), a thin dark row under the clock at BAND. Left, "Milla 20 de 90"; right, a track of the
 ## journey's 90 miles, to scale: a pip at each stop's mile (cream once reached, the sun yellow and
@@ -17,9 +17,9 @@ extends PanelContainer
 ## What a stop's pip says.
 enum Stop { REACHED, CURRENT, AHEAD }
 
-const BAND: Rect2 = Rect2(152.0, 20.0, 228.0, 10.0)
-## The words' column: "Milla 90 de 90" is 14 glyphs.
-const WORDS_WIDTH_PX: float = 112.0
+const BAND: Rect2 = Rect2(210.0, 17.0, 220.0, 10.0)
+## The words' column, as wide as the clock's over it, so the track starts under the day's strip.
+const WORDS_WIDTH_PX: float = 94.0
 ## Seconds an act's name shows on arrival.
 const ACT_SHOW_S: float = 4.0
 const PIP_SIZE: Vector2 = Vector2(3.0, 3.0)
@@ -40,20 +40,17 @@ var _mile_text: String = ""
 
 
 func _ready() -> void:
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_theme_constant_override(&"separation", 4)
-	add_child(row)
 	_label.name = &"Words"
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_label.custom_minimum_size = Vector2(WORDS_WIDTH_PX, 0.0)
+	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_label.clip_text = true
-	row.add_child(_label)
+	add_child(_label)
 	_track.name = &"Track"
 	_track.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_track.draw.connect(_draw_track)
-	row.add_child(_track)
+	add_child(_track)
 
 
 func _process(delta: float) -> void:

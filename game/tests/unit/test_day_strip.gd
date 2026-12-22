@@ -38,19 +38,19 @@ func test_the_parts_cover_the_strip_in_order() -> void:
 
 
 func test_the_part_edges() -> void:
-	# 48 px for 720 s (primera-vez; 54 before): dawn ends at 60 s (4 px), midday runs 120-300 s
-	# (8-20 px), dusk starts at 360 s (24 px) and night at 420 s (28 px).
+	# 72 px for 720 s (el-tablero; 48 before): dawn ends at 60 s (6 px), midday runs 120-300 s
+	# (12-30 px), dusk starts at 360 s (36 px) and night at 420 s (42 px).
 	var edges: Array[int] = []
 	for part: DayStrip.Part in DayStrip.parts():
 		edges.append(part.to_px)
-	assert_eq(edges, [4, 8, 20, 24, 28, 48] as Array[int])
+	assert_eq(edges, [6, 12, 30, 36, 42, 72] as Array[int])
 
 
 func test_the_marker_stands_at_the_time() -> void:
 	assert_eq(DayStrip.marker_px(_at(6, 0)), 0)
-	assert_eq(DayStrip.marker_px(_at(9, 0)), 6, "an eighth of 48 px")
-	assert_eq(DayStrip.marker_px(_at(18, 0)), 24)
-	assert_eq(DayStrip.marker_px(_at(5, 59)), 47, "the last column")
+	assert_eq(DayStrip.marker_px(_at(9, 0)), 9, "an eighth of 72 px")
+	assert_eq(DayStrip.marker_px(_at(18, 0)), 36)
+	assert_eq(DayStrip.marker_px(_at(5, 59)), 71, "the last column")
 
 
 func test_the_time_left() -> void:
