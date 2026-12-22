@@ -96,7 +96,7 @@ Batch 12 also edits existing entries (no new files; do these in the batch that c
 - Chains: the `almendron` and `tabla` route rows on `coast_village`, `storm_resort`, `mangrove_maze` and `wreck_yachts`, the empty-raft and raft-for-sale `poi_chances`.
 - POI loot: `fishermen_houses` (toronja, camara_bici, tanque_55, botija), `village_dock` (bidon_combustible), `resort_generator` (tanque_55, bidon_combustible, botija), the galley (azucar: done in `el-milordo`, 1 to 2 in the freighter hull's `cocina` group).
 
-Not built: the patrol plane (`cutter_us`, `beat_captura_us`, the reworked `the_drone`) waits for the guardacostas-stealth work. The drone itself is built as `docs/ISLANDS.md` set piece 9 has it (`el-dron`, 2026-12-15): 10%, far chains, a wave sets a Miami fisherman flag.
+Not built: the patrol plane (`cutter_us`, `beat_captura_us`, the reworked `the_drone`) has its own box in `TASKS.md` (the guardacostas-stealth work it waited for has shipped). The drone itself is built as `docs/ISLANDS.md` set piece 9 has it (`el-dron`, 2026-12-15): 10%, far chains, a wave sets a Miami fisherman flag.
 
 Ids are proposals. POI ids such as `fishermen_houses`, `village_dock`, `resort_generator`, `hull_camp`, `camp_ruin` and `keepers_house` follow the chain tables; confirm them in content-batch-8.
 

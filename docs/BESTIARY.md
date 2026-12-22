@@ -2,7 +2,7 @@
 
 Every threat, with lore, behavior spec, numbers for the first balance pass, and the reference-game behavior it adapts. Creatures are `.tres` resources; behaviors are state machines in `game/scripts/ai/`.
 
-Difficulty scales by **distance** (islands 1–2: coast, 3–5: mid, 6–8: far) and by **party size**, the living, connected players when the island is set up (patrols +1 per 2 players, spawn rates ×1.2 per extra player).
+Difficulty scales by **distance** (islands 1–2: coast, 3–4: mid, 5: far, 6: final) and by **party size**, the living, connected players when the island is set up (patrols +1 per 2 players, spawn rates ×1.2 per extra player).
 
 **Cut creatures bleed** (`la-herida`, 2026-12-13). A weapon's hit status works on creatures too: a landed broken-bottle blow that does not kill leaves the creature bleeding 1 health a second for 10 s (the rate per status lives in the fight's tuning). The drip is no blow: no flash, no new turn on anyone, and it runs while the creature is netted, asleep or fleeing. A new cut keeps the longer time and the stronger rate, never adds them. Bleeding to death is a kill like a blow's: loot, the run's count, the puff. Every peer draws red drops falling off it while it bleeds; a boss bleeds like the rest.
 
@@ -330,4 +330,4 @@ The `ambient` machine is shared with the sperm whale and the pelican. A forecast
 
 ## Density check
 
-With these additions: 39 creature types, 5 bosses, 11 weather events. Per island the generator picks 3–5 creature types from the chain's list, so a 7-island run shows ~20 and two runs rarely repeat the same mix.
+With these additions: 39 creature types, 5 bosses, 11 weather events. Per island the generator picks 3–5 creature types from the chain's list, so a 6-island run shows ~20 and two runs rarely repeat the same mix.
