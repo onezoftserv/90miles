@@ -89,8 +89,9 @@ func test_the_numbers_and_words_live_in_data() -> void:
 			assert_eq(pair.size() % 2, 0, "Spanish then English, in each of its ways")
 			for line: String in pair:
 				assert_lte(HudStyle.wrap(line, CrossingHud.line_width()).size(), CrossingHud.LINE_ROWS, "the crossing's line fits: %s" % line)
-		assert_eq(encounter.chance_at(0), 0.0, "never leaving the sandbar")
-		assert_almost_eq(encounter.chance_at(2), encounter.chance + encounter.stage_chance * 2, 0.0001)
+		assert_eq(encounter.chance_at(0, 1), 0.0, "never leaving the sandbar")
+		assert_almost_eq(encounter.chance_at(0, 2), encounter.chance, 0.0001, "from the coast cay on")
+		assert_almost_eq(encounter.chance_at(2, 4), encounter.chance + encounter.stage_chance * 2, 0.0001)
 	assert_eq(_tuning(TURTLE).gifts, [&"net_tangled"] as Array[StringName], "the turtle leaves the net she was caught in")
 	assert_eq(_tuning(POD).sorrow, 0.0, "a pod that swims on costs nothing")
 	assert_true(_tuning(POD).gifts.is_empty(), "and gives nothing but luck")
@@ -102,10 +103,10 @@ func test_only_their_own_chance_puts_them_in_a_plan_and_never_from_the_sandbar()
 	var met: Dictionary[StringName, int] = {CASTAWAY: 0, TURTLE: 0, POD: 0}
 	var plans: int = 200
 	for seed_value: int in plans:
-		for stage: int in [0, 2]:
+		for left: int in [1, 4]:
 			var rng := RandomNumberGenerator.new()
 			rng.seed = seed_value
-			var plan := CrossingPlan.roll(route, DataEnums.DistanceBand.COAST, WeatherManager.sky, rng, crossing_tuning, 1, stage)
+			var plan := CrossingPlan.roll(route, DataEnums.DistanceBand.COAST, WeatherManager.sky, rng, crossing_tuning, 1, Journey.stage(left), false, left)
 			for id: StringName in met:
 				var here: int = 0
 				for item: RefCounted in plan.events:
@@ -114,7 +115,7 @@ func test_only_their_own_chance_puts_them_in_a_plan_and_never_from_the_sandbar()
 						here += 1
 						assert_between(absi(beat.lane), crossing_tuning.flotsam_lanes.x, crossing_tuning.flotsam_lanes.y, "in a lane a rider can reach")
 				assert_lte(here, 1)
-				if stage == 0:
+				if left == 1:
 					assert_eq(here, 0, "no %s off the sandbar (seed %d)" % [id, seed_value])
 				else:
 					met[id] += here

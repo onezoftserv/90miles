@@ -87,6 +87,6 @@ func _refresh() -> void:
 	var rows: PackedStringArray = SetPieceRows.rows_for(site.piece, shown, locale, entry_rows)
 	for index: int in rows.size():
 		var entry: int = SetPieceRows.entry_at(index, entry_rows)
-		_set_row(index, rows[index], index == 0 or (entry >= 0 and is_dimmed(entry)), entry >= 0 and entry == highlighted)
+		_set_row(index, rows[index], entry >= 0 and is_dimmed(entry), entry >= 0 and entry == highlighted)
 	_clear_rows(rows.size())
 	_set_row(PANEL_LINES - 1, text.line(FOOT_KEY, locale) % [_key(INTERACT_ACTION), _close_key()])

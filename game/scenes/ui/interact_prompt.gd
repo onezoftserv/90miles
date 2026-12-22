@@ -135,6 +135,8 @@ var _pressed_s: float = 0.0
 var _stood: bool = false
 var _bar_value: float = NO_BAR
 var _working: bool = false
+# con-su-dibujo: the lines that say how things are, in the quiet gray, so what to do and to mind stand out.
+var _facts: PackedStringArray = []
 var _mark_at: Vector2 = NO_MARK
 var _mark_s: float = 0.0
 
@@ -446,6 +448,13 @@ static func _fitting_names(raft: Raft, locale: String) -> PackedStringArray:
 	return names
 
 
+## con-su-dibujo: what the raft is, before anything that is to be minded: its state, then its fittings.
+static func raft_facts(raft: Raft, words: HudText, locale: String) -> PackedStringArray:
+	var facts := PackedStringArray([raft_state_line(raft, words, locale)])
+	facts.append_array(raft_fittings_lines(raft, words, locale))
+	return facts
+
+
 ## The lines a raft's launch prompt adds: its state, its fittings when it has any, then (la-travesia
 ## "Las amarras") the refusal line while it stands under the refusal line (the launch is refused), or
 ## the warning while it stands under the warning line (the launch still goes), or (tuning-pass-2) the
@@ -453,8 +462,7 @@ static func _fitting_names(raft: Raft, locale: String) -> PackedStringArray:
 static func raft_lines(raft: Raft, words: HudText, locale: String) -> PackedStringArray:
 	if raft.max_integrity <= 0.0:
 		return PackedStringArray()
-	var shown := PackedStringArray([raft_state_line(raft, words, locale)])
-	shown.append_array(raft_fittings_lines(raft, words, locale))
+	var shown := raft_facts(raft, words, locale)
 	# el-ciclon: while the storm key's hurricane is warned or blowing the launch is refused.
 	var hurricane := HurricaneKeeper.of(CoopSession.of(raft))
 	if hurricane != null and hurricane.sea_closed():
@@ -568,6 +576,7 @@ func tick(delta: float) -> void:
 	shown.append_array(Candela.lines(target, body, text, _locale()))
 	shown.append_array(waiting_lines(target, body, text, _locale()))
 	_bar_value = NO_BAR
+	_facts = PackedStringArray()
 	var site := target.get_parent() as BuildSite
 	if site != null and site.recipe != null:
 		var bar: Array[float] = [NO_BAR]
@@ -579,6 +588,7 @@ func tick(delta: float) -> void:
 		shown.append(text.line(&"palm_bare", _locale()))
 	var raft := target.get_parent() as Raft
 	if raft != null and target == raft.interactable:
+		_facts = raft_facts(raft, text, _locale())
 		shown.append_array(raft_lines(raft, text, _locale()))
 		shown.append_array(launch_lines(raft, body, session, text, _locale()))
 		shown.append_array(tired_lines(body, text, _locale()))
@@ -974,6 +984,7 @@ func _set_lines(shown: PackedStringArray, indents: Array[float]) -> void:
 		var left: float = PAD_PX + indents[i]
 		Letra.dress(label)
 		label.text = shown[i]
+		label.modulate = HudStyle.QUIET if i > 0 and _facts.has(shown[i]) else Color.WHITE
 		label.position = Vector2(left, i * Letra.row_px() + TEXT_TOP)
 		label.size = Vector2(size.x - left - PAD_PX, Letra.row_px() - TEXT_TOP)
 
@@ -982,6 +993,7 @@ func _hide() -> void:
 	_mark_at = NO_MARK
 	_press.reset()
 	target = null
+	_facts = PackedStringArray()
 	_bar_value = NO_BAR
 	ring.set_value(0.0)
 	visible = false

@@ -33,7 +33,7 @@ script = ExtResource("2_sight")
 id = &"almendron"
 texture = ExtResource("t_almendron")
 region = Rect2(0, 0, 64, 24)
-line = PackedStringArray("¡Un almendrón! Y seguro que todavía cobra el pasaje.", "A '50s taxi! And I bet it still charges the fare.", "¡Mira eso, un almendrón! Ese llega: lleva setenta años sin saber rendirse.", "Look at that, an almendrón! It'll make it: seventy years and it never learned to quit.", "Un almendrón. Le saqué la mano y siguió de largo, como siempre.", "An almendrón. I stuck my hand out and it went right by, as usual.")
+line = PackedStringArray("¡Un almendrón! Y seguro que todavía cobra el pasaje.", "An almendrón! And I bet that old taxi still charges the fare.", "¡Mira eso, un almendrón! Ese llega: lleva setenta años sin saber rendirse.", "Look at that, an almendrón! It'll make it: seventy years and it never learned to quit.", "Un almendrón. Le saqué la mano y siguió de largo, como siempre.", "An almendrón. I stuck my hand out and it went right by, as usual.")
 
 [sub_resource type="Resource" id="s_lista_de_la_cola"]
 script = ExtResource("2_sight")

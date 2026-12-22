@@ -147,8 +147,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_met_afte
 script = ExtResource("3_line")
 id = &"turista_el_coco_prompt_1"
 speaker_id = &"turista"
-text_es = "Darle el coco a %s"
-text_en = "Give %s the coconut"
+text_es = "Darle el coco al turista"
+text_en = "Give the tourist the coconut"
 
 [sub_resource type="Resource" id="State_turista_el_coco_prompt"]
 script = ExtResource("2_state")
@@ -159,8 +159,8 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_turista_el_coco_prompt_1
 script = ExtResource("3_line")
 id = &"turista_prompt_1"
 speaker_id = &"turista"
-text_es = "Hablar con %s"
-text_en = "Talk to %s"
+text_es = "Hablar con el turista"
+text_en = "Talk to the tourist"
 
 [sub_resource type="Resource" id="State_prompt"]
 script = ExtResource("2_state")

@@ -189,7 +189,7 @@ route_id = &"esperanza_ii"
 chance = 0.4
 starter_npc_id = &"ramon"
 hint_es = "Hay veces que Ramón amarra La Esperanza II en la caleta de la bahía, debajo de las piedras. Por tres clavos te lleva, pero caben cuatro y él se cuenta."
-hint_en = "Some runs Ramón moors La Esperanza II in the cove of the bay, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
+hint_en = "Sometimes Ramón moors La Esperanza II in the bay's cove, under the rocks. For three nails he'll take you, but she holds four and he counts himself."
 
 [sub_resource type="Resource" id="Resource_not_sunk"]
 script = ExtResource("90_condition")
@@ -202,7 +202,7 @@ route_id = &"almendron"
 extra_requirements = Array[ExtResource("90_condition")]([SubResource("Resource_not_sunk")])
 chance = 0.6
 hint_es = "Los pescadores desarmaron un almendrón y dejaron las piezas detrás de las casas, en la orilla de la punta, y el carro está varao ahí mismo. Con los tanques, la soga, los palos, los clavos, la propela y el bidón del muelle, pa'l Norte."
-hint_en = "The fishermen stripped an almendrón and left its parts behind the houses, on the point's shore, and the car itself lies aground right there. With the drums, the rope, the sticks, the nails, the propeller and the fuel jug from the dock, north you go."
+hint_en = "The fishermen stripped an almendrón and left its parts behind the houses, on the point's shore, and the car itself lies aground right there. With the dented drums, the rope, the driftwood, the nails, the propeller and the fuel drum from the dock, north you go."
 
 [resource]
 script = ExtResource("1_layout")

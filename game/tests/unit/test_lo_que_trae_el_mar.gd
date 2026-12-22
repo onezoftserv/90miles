@@ -91,7 +91,7 @@ func test_every_note_says_where_to_look() -> void:
 		assert_true(note.contains("isla") or note.contains("cayo"), note)
 	for note: String in tuning.notes_en:
 		assert_string_contains(note, "pole with a rag")
-		assert_true(note.contains("next island") or note.contains("next cay"), note)
+		assert_string_contains(note, "next cay")
 
 
 func test_they_are_said_in_cuban() -> void:

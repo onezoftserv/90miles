@@ -114,7 +114,7 @@ script = ExtResource("3_line")
 id = &"caridad_greet_maestro_2"
 speaker_id = &"caridad"
 text_es = "Enseñé navegación doce años en la academia naval del Mariel, hasta que me botaron. El faro no prende desde el noventa y uno. Yo sí."
-text_en = "I taught navigation for twelve years at the naval academy in Mariel, until they threw me out. The lighthouse has not burned since ninety-one. I still do."
+text_en = "I taught navigation for twelve years at the naval academy in Mariel, until they threw me out. The light has not burned since ninety-one. I still do."
 
 [sub_resource type="Resource" id="State_02_greet"]
 script = ExtResource("2_state")
@@ -247,7 +247,7 @@ script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_2"
 speaker_id = &"caridad"
 text_es = "Esta noche el faro prende. Cuando cruce, mírelo de vez en cuando por encima del hombro. Una luz a la espalda también es un rumbo."
-text_en = "Tonight the lighthouse burns. When you cross, look back at it now and then over your shoulder. A light behind you is a heading too."
+text_en = "Tonight the light burns. When you cross, look back at it now and then over your shoulder. A light behind you is a heading too."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_done_3"]
@@ -275,7 +275,7 @@ script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_maestro_2"
 speaker_id = &"caridad"
 text_es = "Esta noche el faro prende. Cuando cruce, mírelo de vez en cuando por encima del hombro. Una luz a la espalda también es un rumbo."
-text_en = "Tonight the lighthouse burns. When you cross, look back at it now and then over your shoulder. A light behind you is a heading too."
+text_en = "Tonight the light burns. When you cross, look back at it now and then over your shoulder. A light behind you is a heading too."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_done_maestro_3"]
@@ -283,7 +283,7 @@ script = ExtResource("3_line")
 id = &"caridad_el_queroseno_done_maestro_3"
 speaker_id = &"caridad"
 text_es = "Y esto va de maestra a maestro: la Virgen de la Caridad, como yo. A mí ya no me tiene que levantar nadie. A quien la lleve, quién sabe."
-text_en = "And this goes from one teacher to another: the Virgin of Charity, like me. Nobody needs to lift me up anymore. Whoever carries it, who knows."
+text_en = "And this goes from one teacher to another: the Virgin of Charity. La Caridad, like me. Nobody needs to lift me up anymore. As for whoever carries it, who knows."
 emotion = 7
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_done_maestro_4"]
@@ -327,7 +327,7 @@ script = ExtResource("3_line")
 id = &"caridad_el_queroseno_met_after_1"
 speaker_id = &"caridad"
 text_es = "Sus amigos ya me trajeron el queroseno. Esta noche el faro prende, y ustedes salen debajo de la luz."
-text_en = "Your friends already brought me the kerosene. Tonight the lighthouse burns, and you set out under its light."
+text_en = "Your friends already brought me the kerosene. Tonight the lighthouse is lit, and you set out under its light."
 emotion = 1
 
 [sub_resource type="Resource" id="State_10_caridad_el_queroseno_met_after"]
@@ -354,7 +354,7 @@ emotion = 5
 script = ExtResource("3_line")
 id = &"caridad_la_carta_offer_3"
 speaker_id = &"caridad"
-text_es = "Llévensela. La dirección está en el sobre, con mi letra de maestra. Octavio la reconoce aunque esté mojada."
+text_es = "Llévesela. La dirección está en el sobre, con mi letra de maestra. Octavio la reconoce aunque esté mojada."
 text_en = "Take it to him. The address is on the envelope, in my teacher's hand. Octavio will know it even wet."
 emotion = 7
 
@@ -413,7 +413,7 @@ script = ExtResource("3_line")
 id = &"caridad_la_carta_done_alfredo_1"
 speaker_id = &"caridad"
 text_es = "Aquí está. Sobre amarillo, cerrado con goma de la de antes: «Sr. Octavio Valdés, Hialeah». No la abra."
-text_en = "Here it is. A yellow envelope, sealed with the old kind of glue: \"Mr. Octavio Valdés, Hialeah.\" Do not open it."
+text_en = "Here it is. A yellow envelope, sealed with the old kind of glue: \"Sr. Octavio Valdés, Hialeah.\" Do not open it."
 
 [sub_resource type="Resource" id="Line_caridad_la_carta_done_alfredo_2"]
 script = ExtResource("3_line")
@@ -464,7 +464,7 @@ lines = Array[ExtResource("3_line")]([SubResource("Line_caridad_la_carta_after_1
 script = ExtResource("3_line")
 id = &"caridad_la_carta_after_alfredo_1"
 speaker_id = &"caridad"
-text_es = "Ese señor sigue mirándome como quien tiene algo atravesado. Si es sobre Octavio, díganmelo, que yo ya estoy grande."
+text_es = "Ese señor sigue mirándome como quien tiene algo atravesado. Si es sobre Octavio, dígamelo, que yo ya estoy grande."
 text_en = "That gentleman keeps looking at me like a man with something stuck in his throat. If it is about Octavio, tell me. I am old enough."
 
 [sub_resource type="Resource" id="State_17_caridad_la_carta_after"]
@@ -679,7 +679,7 @@ script = ExtResource("3_line")
 id = &"caridad_leccion_wrong_guard"
 speaker_id = &"caridad"
 text_es = "No. Esa es una de las guardianas de la Polar: le da vueltas, como todas. Siga las dos del borde del Carro, y pruebe dentro de una hora."
-text_en = "No. That is one of Polaris's guardians: it circles it, like all the rest. Follow the two at the lip of the Dipper, and try again in an hour."
+text_en = "No. That is one of the guardians: it circles Polaris, like all the rest. Follow the two at the lip of the Dipper, and try again in an hour."
 
 [sub_resource type="Resource" id="State_30_caridad_leccion_wrong_guard"]
 script = ExtResource("2_state")
@@ -1117,7 +1117,7 @@ script = ExtResource("3_line")
 id = &"caridad_el_queroseno_offer_b_1"
 speaker_id = &"caridad"
 text_es = "La lámpara del faro está limpia, la mecha está nueva y queroseno no hay. Igual que la bodega: mostrador, pesa y bodeguero, y nada que despachar."
-text_en = "The lighthouse lamp is clean, the wick is new, and there is no kerosene. Just like the ration store: a counter, a scale and a clerk, and nothing to sell."
+text_en = "The lighthouse lamp is clean, the wick is new, and there is no kerosene. Just like the bodega: a counter, a scale and a clerk, and nothing to sell."
 
 [sub_resource type="Resource" id="Line_caridad_el_queroseno_offer_b_2"]
 script = ExtResource("3_line")

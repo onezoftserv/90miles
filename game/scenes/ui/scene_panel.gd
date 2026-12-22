@@ -3,7 +3,7 @@ extends Control
 ## guardacostas-capture design.md §9 (owner decision 11a, spec "The capture scene"), staged by
 ## art-guardacostas D10 and D11 (specs "Capture staging", "Capture advance cue"): the scene panel, the
 ## first piece of npcs-dialogue's Dialogue UI. While the session's CaptureScene plays, every peer's HUD
-## shows a light card (HudNote, as the sign note) 440 px wide whose bottom sits at y 330 of the 640×360
+## shows a light card (HudNote, as the sign note) 446 px wide whose bottom sits at y 330 of the 640×360
 ## view: at its left the speaker's 32×32 portrait in a dark 36×36 frame (an NPC's from its data, a
 ## player's own figure in their slot's clothing for a plea), then the speaker's name and the current line
 ## in this peer's language, revealed at 40 chars/s and word-wrapped to at most MAX_LINES. Once the line is
@@ -11,11 +11,11 @@ extends Control
 ## client, which cannot skip, sees a 1 px bar under the text drain over the line's hold. No choices. The
 ## host paces the lines; this panel only draws what the scene holds, so every peer shows the same line.
 
-const WIDTH: float = 440.0
+const WIDTH: float = 446.0
 ## The card's left edge and the y its bottom sits on.
-const LEFT: float = 100.0
+const LEFT: float = 97.0
 const BOTTOM: float = 330.0
-const PADDING: Vector2 = Vector2(4.0, 3.0)
+const PADDING: Vector2 = Vector2(6.0, 5.0)
 const LINE_HEIGHT: float = 10.0
 ## The most lines a scene line may take; a test holds every line of la_captura to it.
 const MAX_LINES: int = 7
@@ -24,11 +24,13 @@ const EXTRA_LARGE_LINES: int = 1
 ## The portrait and its dark frame.
 const PORTRAIT_SIZE: Vector2 = Vector2(32.0, 32.0)
 const FRAME_SIZE: Vector2 = Vector2(36.0, 36.0)
-## The text's left edge inside the card: past the frame and a 4 px gap.
-const TEXT_LEFT: float = PADDING.x + FRAME_SIZE.x + 4.0
+## The text's left edge inside the card: past the frame and a 6 px gap.
+const TEXT_LEFT: float = PADDING.x + FRAME_SIZE.x + 6.0
 const TEXT_WIDTH: float = WIDTH - TEXT_LEFT - PADDING.x
 const CARD_VARIATION: StringName = &"HudNote"
 const TEXT_VARIATION: StringName = &"HudNoteText"
+## con-su-dibujo: who speaks, in the brown of the libreta's headers.
+const NAME_VARIATION: StringName = &"HudNoteHead"
 const FRAME_VARIATION: StringName = &"HudPanel"
 ## The advance arrow: the kit's arrow_down, 0.3 s on and 0.2 s off.
 const ARROW_TEXTURE: Texture2D = preload("res://assets/art/ui/arrow_down.png")
@@ -84,7 +86,7 @@ func _init() -> void:
 		node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(node)
 	for label: Label in [_name, _text, _key]:
-		label.theme_type_variation = TEXT_VARIATION
+		label.theme_type_variation = NAME_VARIATION if label == _name else TEXT_VARIATION
 	_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_layout(1)

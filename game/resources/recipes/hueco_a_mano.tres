@@ -5,7 +5,7 @@
 [resource]
 script = ExtResource("1_recipe")
 description_es = "Sin pala, con las uñas: un hueco en la arena pa' meterse cuando viene el ciclón. Abajo el viento no te coge. Eso sí, si el mar llega hasta ahí, se llena."
-description_en = "No shovel, just your nails: a hole in the sand to get into when the hurricane comes. Down there the wind can't get you. But if the sea reaches it, it fills up."
+description_en = "No shovel, just your nails: a pit in the sand to get into when the hurricane comes. Down there the wind can't get you. But if the sea reaches it, it fills up."
 station = 0
 time_s = 12.0
 placement_terrain = Array[int]([3, 4])

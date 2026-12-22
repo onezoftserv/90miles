@@ -7,7 +7,7 @@
 script = ExtResource("1_item")
 sprite = ExtResource("icon_propela")
 description_es = "Una propela de bronce de una lancha que ya no existe. Encajá en el eje del almendrón, el carro camina por el agua. En tierra no sirve pa' na', y pesa."
-description_en = "A bronze propeller off a launch that no longer exists. Fitted to the almendrón's drive shaft, the car walks on water. On land it's good for nothing, and it's heavy."
+description_en = "A bronze propeller off a launch that no longer exists. Fit it to the almendrón's drive shaft and the car walks on water. On land it's good for nothing, and it's heavy."
 category = 4
 tags = Array[int]([4])
 stack_size = 1

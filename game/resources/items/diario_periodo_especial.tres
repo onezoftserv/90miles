@@ -11,7 +11,7 @@ id = &"apagon"
 heading_es = "8 de marzo de 1993"
 heading_en = "March 8, 1993"
 body_es = "Apagón de dieciséis horas. Cocinamos con leña en el patio: arroz y un huevo pa' los tres. El huevo, pa' la niña. Corregí las pruebas con una vela."
-body_en = "A sixteen-hour apagón. We cooked on wood in the yard: rice and one egg for the three of us. The egg went to the girl. I graded the tests by candlelight."
+body_en = "A sixteen-hour blackout. We cooked on wood in the yard: rice and one egg for the three of us. The egg went to the girl. I graded the tests by candlelight."
 
 [sub_resource type="Resource" id="Entry_milordo"]
 script = ExtResource("2_entry")

@@ -67,20 +67,20 @@ func test_its_own_dice_move_nothing_else_in_the_plan() -> void:
 	without.encounters = others
 	var met: int = 0
 	for seed_value: int in 200:
-		for stage: int in [0, 2]:
+		for left: int in [1, 4]:
 			var plans: Array[CrossingPlan] = []
 			for each: CrossingTuning in [with_raft, without]:
 				var rng := RandomNumberGenerator.new()
 				rng.seed = seed_value
-				plans.append(CrossingPlan.roll(route, DataEnums.DistanceBand.COAST, WeatherManager.sky, rng, each, 1, stage))
+				plans.append(CrossingPlan.roll(route, DataEnums.DistanceBand.COAST, WeatherManager.sky, rng, each, 1, Journey.stage(left), false, left))
 			var at: int = plans[0].find_piece(_piece())
 			if at >= 0:
 				met += 1
-				assert_eq(stage, 2, "never off the sandbar")
+				assert_eq(left, 4, "never off the sandbar")
 				assert_between(absi(plans[0].beat_at(at).lane), tuning.lanes.x, tuning.lanes.y, "clear of the deck")
 			var kept: Array = plans[0].events.filter(func(beat: CrossingBeat) -> bool: return beat.kind != K.FLOTSAM or beat.extra != _piece()).map(func(beat: CrossingBeat) -> String: return "%s" % [[beat.time_s, beat.kind, beat.lane, beat.extra]])
 			var plain: Array = plans[1].events.map(func(beat: CrossingBeat) -> String: return "%s" % [[beat.time_s, beat.kind, beat.lane, beat.extra]])
-			assert_eq(kept, plain, "seed %d stage %d" % [seed_value, stage])
+			assert_eq(kept, plain, "seed %d leaving island %d" % [seed_value, left])
 	assert_between(met, 10, 50, "about one crossing in seven: %d of 200" % met)
 
 
